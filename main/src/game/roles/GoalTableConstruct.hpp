@@ -1,0 +1,136 @@
+/* game/roles/GoalTableConstruct.hpp - the constructor 0x00473030 of the goal table (thiscall, no arguments; ret 0; returns this;
+   the object is 0x14DC bytes, allocated by the caller). Its body is in GoalTable_Construct.cpp; the two XML loads it makes are
+   in GoalTable_LoadJobInfo.cpp (GameData\JobInfo.xml) and GoalTable_LoadJobSoundList.cpp (GameData\jobSoundList.xml).
+
+   The table: entries[kind][word] (kind < GoalTable::kRows, word < GoalTable::kColumns) are dwords of the object, each a pointer to
+   a list object (0xC bytes: allocator byte, head pointer at +4, size at +8) of GoalTableRecord values. Callees that are not
+   rebuilt are called by address through the typedefs below; their argument order and cleanup follow the disassembly. */
+#ifndef S4R_GOALTABLECONSTRUCT_HPP
+#define S4R_GOALTABLECONSTRUCT_HPP
+
+#include "msvc6.h"
+#include "msvc6_string.h"
+#include "s4.h"
+#include "io/xml/AdvXmlBridge.h"
+#include "game/roles/GoalTable.hpp"
+#include "game/roles/GoalTableRecord.hpp"
+
+namespace game::roles {
+
+/* the callees of the constructor that are not rebuilt; called by address */
+namespace goal_table_raw {
+/* 0x00585FC0 (thiscall, the GfxManager in ecx, two stack arguments: the kind, the index; ret 8): the lookup of a settler job */
+using GfxLookupFn = uint32_t(CC_THISCALL *)(void *gfx, uint32_t kind, uint32_t index);
+/* 0x00585FA0 (thiscall, three stack arguments: the kind, the lookup value, the third value; ret 0xC): returns a byte (al) */
+using GfxByteFn = uint8_t(CC_THISCALL *)(void *gfx, uint32_t kind, uint32_t value, uint32_t third);
+/* 0x004474D0 (thiscall, two stack arguments, both 0 here; ret 8): allocates a 0x20-byte list head and returns it (eax) */
+using ListNewFn = void *(CC_THISCALL *)(void *unused, uint32_t first, uint32_t second);
+/* 0x00474340 (thiscall, one stack argument: the out dword; ret 4): *out = the first node (head->next), returns out */
+using ListBeginFn = uint32_t *(CC_THISCALL *)(void *list, uint32_t *out);
+/* 0x00447470 (thiscall, three stack arguments: the out iterator, the position, the record; ret 0xC): inserts a copy of the record */
+using ListInsertFn = void *(CC_THISCALL *)(void *list, void *out, uint32_t position, const GoalTableRecord *record);
+/* 0x004598A0 (thiscall, three stack arguments: the out iterator, the first and the last node; ret 0xC): erases the range */
+using ListEraseFn = void *(CC_THISCALL *)(void *list, void *out, uint32_t first, uint32_t last);
+/* 0x00496220 (thiscall, the name table in ecx, one stack argument: the name (std::string *); ret 4): the value of the name */
+using NameValueFn = int32_t(CC_THISCALL *)(void *map, const msvc6::MsvcString *name);
+/* 0x005994E0 (cdecl, no arguments; ret 0): the object of the anim list names (the object's vfunc slot 8 gives the value of a name) */
+using AnimDefinesFn = void *(CC_CDECL *)();
+/* 0x0058A8C0 (cdecl, the file name and the out size; ret 0): reads the file and returns its buffer */
+using ReadFileTextFn = uint8_t *(CC_CDECL *)(const char *name, uint32_t *size);
+/* 0x004F69B0 (cdecl, the format and one string; ret 0): the trace print of the load errors */
+using PrintFn = void(CC_CDECL *)(const char *format, const char *name);
+} /* namespace goal_table_raw */
+
+/* the constructor body (see GoalTable_Construct.cpp); the object at self has 0x14DC bytes */
+constexpr uint32_t kGoalTableObjectBytes = 0x14DC;
+
+/* the constructor body: zeroes the table, builds the lists of the two tables, loads JobInfo.xml and then jobSoundList.xml */
+GoalTable *ConstructGoalTable(GoalTable *self);
+/* GameData\JobInfo.xml: fills the job lists of the table. False when the file cannot be read (then the sound list is not loaded). */
+bool ConstructLoadJobInfo(GoalTable *self);
+/* GameData\jobSoundList.xml: fills the job sound table at 0x00732F80 (the constructor zeroes it first) */
+void ConstructLoadJobSoundList(GoalTable *self);
+
+/* the table cell of a kind and a word: the dword at (kind * kColumns + word) * 4 from the object, computed in 32 bits as the original does */
+inline uint32_t *GoalTableCell(GoalTable *self, uint32_t kind, uint32_t word)
+{
+    const uint32_t offset = (kind * static_cast<uint32_t>(GoalTable::kColumns) + word) * 4u;
+    return reinterpret_cast<uint32_t *>(reinterpret_cast<uintptr_t>(self) + offset);
+}
+
+/* the GfxManager of the game (the global at 0x00A32A1C) */
+inline void *GoalTableGfxManager()
+{
+    return GAME_VAR(void *, 0x00A32A1C);
+}
+
+/* the C library's atoi, through the import slot 0x005C176C (cdecl) */
+inline int32_t GoalTableAtoi(const char *text)
+{
+    using AtoiFn = int32_t(CC_CDECL *)(const char *);
+    return ((AtoiFn)IAT_PTR(0x005C176Cu))(text);
+}
+
+/* the text of a child (its first child of the name), "" when the child is missing */
+inline const char *GoalTableChildText(AdvXmlDocument *document, const AdvXmlElement *element, const char *name)
+{
+    return AdvXml_Text(document, AdvXml_Child(element, name, 0));
+}
+
+/* the value of a name in the anim list names (0x005994E0 and its vfunc slot 8 at 0x20); -1 when the name is not one of them */
+inline int32_t GoalTableAnimValue(const char *text)
+{
+    void *defines = reinterpret_cast<goal_table_raw::AnimDefinesFn>(0x005994E0u)();
+    return ((int32_t(CC_THISCALL *)(void *, const char *))VFUNC(defines, 8))(defines, text);
+}
+
+/* the value of a name in the name table (0x496220 with the table in ecx); the name is copied into a std::string for the call */
+inline int32_t GoalTableNameValue(void *map, const char *text)
+{
+    msvc6::MsvcString name;
+    name.Init(text);
+    const int32_t value = reinterpret_cast<goal_table_raw::NameValueFn>(0x00496220u)(map, &name);
+    name.Free();
+    return value;
+}
+
+/* a new list object (0xC bytes): the allocator byte (uninitialised in the original; written as 0), the head from 0x4474D0 at +4 and
+   size 0 at +8. Null when the allocation fails (the original then stores 0). */
+inline void *GoalTableNewList()
+{
+    uint8_t *list = static_cast<uint8_t *>(game_new(0x0Cu));
+    if (list == nullptr) {
+        return nullptr;
+    }
+    list[0] = 0;
+    *reinterpret_cast<void **>(list + 4) = reinterpret_cast<goal_table_raw::ListNewFn>(0x004474D0u)(list, 0u, 0u);
+    *reinterpret_cast<uint32_t *>(list + 8) = 0;
+    return list;
+}
+
+/* the original's erase of a list's whole range (0x474340 gives the first node, the head is the dword at +4; 0x4598A0 erases
+   first..head). A new list
+   has its head as the only node, so this is a no-op there, as in the original. */
+inline void GoalTableEraseAll(void *list)
+{
+    uint32_t first = 0;
+    reinterpret_cast<goal_table_raw::ListBeginFn>(0x00474340u)(list, &first);
+    const uint32_t head = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(list) + 4);
+    uint32_t out[2] = {0, 0};
+    reinterpret_cast<goal_table_raw::ListEraseFn>(0x004598A0u)(list, out, first, head);
+}
+
+/* inserts a copy of the record at the end of the list (0x447470 with the list's head as the position) */
+inline void GoalTableInsertRecord(void *list, const GoalTableRecord *record)
+{
+    const uint32_t head = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(list) + 4);
+    uint32_t out[2] = {0, 0};
+    reinterpret_cast<goal_table_raw::ListInsertFn>(0x00447470u)(list, out, head, record);
+}
+
+} /* namespace game::roles */
+
+/* hook entry: the constructor 0x00473030 (thiscall, no arguments; ret 0; eax = this) */
+game::roles::GoalTable *CC_THISCALL S4R_GoalTable_Construct(game::roles::GoalTable *self); /* 0x473030 */
+
+#endif

@@ -64,7 +64,7 @@ void game::simulation::CDecoObjects::ClearCells()
         cells[i] = 0;
 }
 
-/* 0x4100E0 (thiscall on the deco manager, no arguments; ret 0; not rebuilt): the ObjectInfo.xml loader */
+/* 0x4100E0 (thiscall on the deco manager, no arguments; ret 0): the ObjectInfo.xml loader, LoadObjectInfo (CDecoObjects_LoadObjectInfo.cpp) */
 #define LoadObjectInfoXml ((void (CC_THISCALL *)(CDecoObjects *))0x004100E0u)
 
 /* 0x40EAC0 (thiscall, no arguments; ret 0). The listing: al = flag1C; when it is 0 the call 0x4100E0 (thiscall on this, the

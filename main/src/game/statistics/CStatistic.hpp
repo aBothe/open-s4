@@ -222,6 +222,13 @@ struct CStatistic {
     /* 0x4B9560 (thiscall, two stack arguments: the player and the kind; ret 8): the dword at +0x764 + 4 * kind of the player's
        block (stride 0x1128). The name is a guess: the field's meaning is not known. */
     uint32_t    PlayerKindWord764(uint32_t player, uint32_t kind);
+    /* 0x4B94C0 (thiscall, three stack arguments: the player, the kind and the amount; ret 0xC; returns eax = the address of the
+       kind-83 entry of the player's kindWord764 table, the second counter): adds the amount to kindWord764[kind] and then to the
+       second counter. Kinds are not checked. The names are guesses. */
+    uint32_t   *AddToKindWord764(uint32_t player, uint32_t kind, uint32_t amount);
+    /* 0x4B9510 (thiscall, three stack arguments; ret 0xC; the same return as AddToKindWord764): subtracts the amount from the same
+       two counters, in the same order. */
+    uint32_t   *SubtractFromKindWord764(uint32_t player, uint32_t kind, uint32_t amount);
     /* 0x4B9470 (thiscall, two stack arguments: the player and the kind; ret 8): the dword at +0x614 + 4 * kind of the player's
        block (stride 0x1128): the kind table that AddToKindCounters adds to. The name is a guess. */
     uint32_t    PlayerKindWord614(uint32_t player, uint32_t kind);
@@ -285,6 +292,10 @@ void CC_THISCALL S4R_CStatistic_CountKindTable3(game::statistics::CStatistic *se
 void CC_THISCALL S4R_CStatistic_CountKindTable4(game::statistics::CStatistic *self, int player, int kind);
 /* 0x4B9420 (thiscall, three stack arguments; ret 0xC): thunk to CStatistic::AddToKindCounters; returns the eax of the original */
 uint32_t CC_THISCALL S4R_CStatistic_AddToKindCounters(game::statistics::CStatistic *self, uint32_t player, uint32_t kind, int32_t amount);
+/* 0x4B94C0 (thiscall, three stack arguments; ret 0xC): thunk to CStatistic::AddToKindWord764; returns the eax of the original */
+uint32_t *CC_THISCALL S4R_CStatistic_AddToKindWord764(game::statistics::CStatistic *self, uint32_t player, uint32_t kind, uint32_t amount);
+/* 0x4B9510 (thiscall, three stack arguments; ret 0xC): thunk to CStatistic::SubtractFromKindWord764; returns the eax of the original */
+uint32_t *CC_THISCALL S4R_CStatistic_SubtractFromKindWord764(game::statistics::CStatistic *self, uint32_t player, uint32_t kind, uint32_t amount);
 
 /* the per-tick update, 0x4ba120 and its parts (CStatistic.cpp) */
 void CC_THISCALL S4R_Statistic_Update(char *self);

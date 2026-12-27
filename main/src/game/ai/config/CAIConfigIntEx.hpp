@@ -3,9 +3,8 @@
    slot 4 (0x510090) return the address of the value, slot 9 (0x50ED00) is the deleting destructor. Its other slots are the
    CConfigVar defaults (config/CConfigVar.cpp), the same as CAIConfigInt's.
    The layout is a guess from these functions: the vptr at +0, four CConfigVar flag bytes, the value at +8 (the address that slots 3
-   and 4 return). The constructor is 0x50EC90 (thiscall: key, value, third and fourth as stack arguments; ret 0x10). It writes +0x0C, +0x10 and
-   +0x14 as well, so the object is at least 0x18 bytes; the static_assert of the size (0x0C) is therefore too small. The constructor
-   is not rebuilt: the registrars call it through its address (CAIConfigIntEx.cpp).
+   and 4 return). The constructor 0x50EC90 is rebuilt as Construct (below); it writes +0x0C, +0x10 and +0x14 as well, so the object
+   is 0x18 bytes. The registrars call the constructor through its address (CAIConfigIntEx.cpp), which reaches the hook.
    Namespace game::ai::config. */
 #ifndef S4R_CAICONFIGINTEX_HPP
 #define S4R_CAICONFIGINTEX_HPP
@@ -48,6 +47,13 @@ public:
     const void *m_vptr;   /* +0x00: the vtable 0x5F6F4C (set by the constructor, not read) */
     uint8_t     m_flags[4]; /* +0x04: the CConfigVar flag bytes (not read yet) */
     int32_t     m_value;  /* +0x08: the value (its address is returned by slots 3 and 4) */
+    int32_t     m_third;  /* +0x0C: the constructor's third value (set from the value when not given) */
+    int32_t     m_fourth; /* +0x10: the constructor's fourth value (set from the third, then the value, when not given) */
+    const char *m_key;    /* +0x14: the key argument of the constructor */
+
+    /* 0x50EC90 (thiscall, four stack arguments: key, value, third, fourth; ret 0x10; returns this). 0x80000000 means "not given".
+     * Calls the CConfigVar base constructor (0x599320) with the section and the key, then stores the vptr 0x5F6F4C and the values. */
+    CAIConfigIntEx *Construct(const char *key, int32_t value, int32_t third, int32_t fourth);
 public:
     /* static registrations: each constructs one global with its key and values */
     static game::ai::config::CAIConfigIntEx *RegisterWarmachineMode();   /* 0x50EF40 (cdecl; global 0x00806F40) */
@@ -64,11 +70,16 @@ public:
 }
 
 static_assert(offsetof(game::ai::config::CAIConfigIntEx, m_value) == 0x08, "CAIConfigIntEx layout");
-static_assert(sizeof(game::ai::config::CAIConfigIntEx) == 0x0C, "CAIConfigIntEx layout");
+static_assert(offsetof(game::ai::config::CAIConfigIntEx, m_third) == 0x0C, "CAIConfigIntEx layout");
+static_assert(offsetof(game::ai::config::CAIConfigIntEx, m_fourth) == 0x10, "CAIConfigIntEx layout");
+static_assert(offsetof(game::ai::config::CAIConfigIntEx, m_key) == 0x14, "CAIConfigIntEx layout");
+static_assert(sizeof(game::ai::config::CAIConfigIntEx) == 0x18, "CAIConfigIntEx layout");
 
 /* hook entry points (the rebuilt code of CAIConfigIntEx.cpp; thiscall, with the stack arguments of each slot) */
 int32_t *CC_THISCALL S4R_CAIConfigIntEx_ValueAddress(game::ai::config::CAIConfigIntEx *self);
 game::ai::config::CAIConfigIntEx *CC_THISCALL S4R_CAIConfigIntEx_DeletingDestructor(game::ai::config::CAIConfigIntEx *self, int32_t flags);
+/* 0x50EC90 (thiscall, four stack arguments: key, value, third, fourth; ret 0x10; returns this) */
+game::ai::config::CAIConfigIntEx *CC_THISCALL S4R_CAIConfigIntEx_Construct(game::ai::config::CAIConfigIntEx *self, const char *key, int32_t value, int32_t third, int32_t fourth);
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackThresholdTotal(); /* 0x0050EE50 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterSoldierLimitAbsolute(); /* 0x0050EEA0 (cdecl; ret 0; eax = the object) */

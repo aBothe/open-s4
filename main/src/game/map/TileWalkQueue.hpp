@@ -38,6 +38,15 @@ public:
        Returns the count (1 for the seed itself). */
     static uint32_t FloodFill(TileIdSet *set, uint32_t tid, uint32_t pos);
 
+    /* 0x520400 (cdecl, two stack arguments: the tile record index, the value; plain ret; returns al, bool): flood from the record
+       (table id = bit 27 of its flags, seed = its packed position) into a 0x100-byte set, then whether the set holds value. */
+    static bool FloodContainsValue(uint32_t recordIndex, uint32_t value);
+
+    /* 0x520460 (cdecl, two stack arguments: the tile record index, the value; plain ret; returns eax: the counter). The flood of
+       the record into a 0x100-byte set; the counter goes up for the set's ids that are (or are not) links of the record, and for
+       the record's links by their flags and masks (see the .cpp). The name is a guess from the counts. */
+    static int32_t CountFloodMismatches(uint32_t recordIndex, uint32_t value);
+
     /* The mark bytes of the walk start at +0xD (the slots of Push start there too; the two share memory, see the open points). */
     uint8_t *Marks() { return reinterpret_cast<uint8_t *>(this) + 0xD; }
 
@@ -59,5 +68,7 @@ CC_THISCALL game::map::TileWalkQueue *S4R_TileWalkQueue_Reset(void *self);
 CC_CDECL game::map::TileWalkQueue *S4R_TileWalkQueue_ResetInstance();
 CC_THISCALL void S4R_TileWalkQueue_Push(void *self, uint32_t a, uint32_t b);
 CC_CDECL uint32_t S4R_TileWalkQueue_FloodFill(void *set, uint32_t tid, uint32_t pos);
+CC_CDECL bool S4R_TileWalkQueue_FloodContainsValue(uint32_t recordIndex, uint32_t value); /* 0x520400 (cdecl, ret 0) */
+CC_CDECL int32_t S4R_TileWalkQueue_CountFloodMismatches(uint32_t recordIndex, uint32_t value); /* 0x520460 (cdecl, ret 0) */
 
 #endif

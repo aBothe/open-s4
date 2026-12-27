@@ -404,6 +404,13 @@ void SaveGameWriter::SaveEcoSectors(void *manager)
 }
 }
 
+/* 0x4A1E40 (thiscall, the manager in ecx; ret 0): the hook for the pre-pass; the body is PrepareEcoSectors */
+void CC_THISCALL S4R_SaveGameWriter_PrepareEcoSectors(void *manager)
+{
+    game::savegame::SaveGameWriter::PrepareEcoSectors(manager);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* ---------- the hook entry points: the original addresses of the parts, forwarding to the methods ---------- */
 
 void CC_THISCALL S4R_Animals_Save(void *self, io::CMapFile *f)

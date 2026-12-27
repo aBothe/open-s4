@@ -387,6 +387,7 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot67(game::ecosector::CEcoManager *self, v
 int32_t CC_THISCALL S4R_CEcoManager_Slot68(game::ecosector::CEcoManager *self, void *source, uint32_t first, uint32_t second, uint32_t third); /* 0x4FAAB0 (slot 68, ret 0x10) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot64(game::ecosector::CEcoManager *self, void *source, util::DwordVector *out); /* 0x4FA650 (slot 64, ret 8) */
 void CC_THISCALL S4R_CEcoManager_DtorBody(game::ecosector::CEcoManager *self); /* 0x4F76C0 (the destructor body, ret 0) */
+void CC_THISCALL S4R_CEcoManager_DestroyElementArrays(void *fieldsAfterVptr); /* 0x4F75F0 (thiscall, ret 0; ecx = this + 4) */
 void CC_THISCALL S4R_CEcoManager_SetVtableOnly(game::ecosector::CEcoManager *self); /* 0x4F75A0 (ret 0) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot8(game::ecosector::CEcoManager *self, game::ecosector::CEcoManager *manager, uint32_t mode, uint32_t player, game::ecosector::CEcoRecordList *records); /* 0x4F7CB0 (slot 8, ret 0x10) */
 uint32_t CC_THISCALL S4R_CEcoManager_StepSiteSearch(game::ecosector::CEcoManager *self, uint32_t kind, uint32_t *kindDword); /* 0x4FAEF0 (ret 8) */

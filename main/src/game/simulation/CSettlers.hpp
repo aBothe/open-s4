@@ -55,6 +55,10 @@ public:
        as ecx. */
     void ClearGrids();
 
+    /* 0x456610 (thiscall, no arguments; ret 0): loads GameData\settlerValues.xml into the settler type table (0x72E148) and the
+       global tables after it. Written in CSettlers_LoadXml.cpp. */
+    void LoadXml();
+
     /* 0x4551D0 (thiscall, five stack arguments: x, y, the player, the kind, the count; ret 0x14; returns the settler's id, or 0
        when the settler count has reached 0x7FFF): adds a settler of the kind at (x, y) for the player. The cell's owner (the low
        nibble of its tile record) decides whether a kind-1 settler gets a flee role object (CFleeRole::Construct, 0x2C bytes) or the
@@ -162,6 +166,7 @@ void CC_THISCALL S4R_CSettlers_CountSettler(game::simulation::CSettlers *self, i
 void CC_THISCALL S4R_CSettlers_PlaceSettler(game::simulation::CSettlers *self, void *settler);
 void *CC_STDCALL S4R_CSettlers_CreateRole(int player, int index);
 void CC_THISCALL S4R_CSettlers_ClearGrids(game::simulation::CSettlers *self); /* 0x454AF0 (ret 0) */
+void CC_THISCALL S4R_CSettlers_LoadXml(game::simulation::CSettlers *self); /* 0x456610 (ret 0) */
 game::simulation::CSettlers *CC_THISCALL S4R_CSettlers_Construct(game::simulation::CSettlers *self); /* 0x454A30 (ret 0; returns self) */
 uint32_t CC_THISCALL S4R_CSettlers_ReleaseSettlerToBuilding(game::simulation::CSettlers *self, uint32_t buildingId, uint32_t settlerId); /* 0x455A90 (ret 8) */
 uint32_t CC_THISCALL S4R_CSettlers_ReleasePairedSettler(game::simulation::CSettlers *self, uint32_t buildingId, int32_t settlerClass); /* 0x455B50 (ret 8) */

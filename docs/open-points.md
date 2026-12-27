@@ -609,3 +609,17 @@ the original yet (`S4REBUILD=0`); that would settle whether a port causes it.
 - Skipped, still original: 0x56AFC0, 0x56C680 (large GUI procedures), 0x510550, 0x51BB20, 0x51BCD0, 0x51C550, 0x51ED70,
   0x520400, 0x505590, 0x5092A0, 0x4BBB20, 0x4BBC30, 0x4B2680, 0x4B20A0, 0x4B94C0, 0x4B9510, 0x4E6560, 0x4E9C00, 0x49DE20,
   0x49FD50, 0x4679E0, 0x50DEB0, 0x50DEF0, 0x50DF40, 0x50EC90 (classes or x87 arithmetic not worked out).
+
+## Tenth wave: AdvXMLParser and the XML loaders
+
+- The five game loaders that used the statically linked XML parser now use AdvXMLParser 1.1.4: ObjectInfo.xml (0x4100E0),
+  BuildingInfo.xml and BuildingTrigger.xml (0x420B50), settlerValues.xml (0x456610), VehicleInfo.xml (0x46C810),
+  JobInfo.xml and jobSoundList.xml (0x473030). Their tables were compared byte for byte (pointer fields left out) with the
+  original loaders on Romans 1: identical.
+- Not tested: the loaders' paths for a missing or damaged file (the bridge itself rejects a damaged document).
+- The old parser (`main/src/io/xml`, apart from the bridge) is still built and hooked. No rebuilt or original loader is
+  known to need it any more; removing it is a separate step (check the call at 0x591C40 and `xmltest.ps1` first).
+- 32 further functions are ported but their hooks are commented out in `dllmain.cpp` (block "Ported but NOT hooked"):
+  no test reached them and nobody compared them with the listing. 0x50EC90 and 0x4E9C00 of the same wave are hooked.
+- Untraced: the catch funclet of 0x4100E0 (handler 0x5B1A17).
+

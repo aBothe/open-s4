@@ -17,6 +17,16 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/info/LoadBuildingInfoXml.hpp"
+#include "game/roles/GoalTableConstruct.hpp"
+#include "game/astar/FindLandingForListedObject.hpp"
+#include "game/map/CountSettlersOnSector.hpp"
+#include "game/map/BlockObjectCursor.hpp"
+#include "util/FloatPairFunctions.hpp"
+#include "game/ai/TallyCounts.hpp"
+#include "game/trace/FrameStatisticsLine.hpp"
+#include "game/trace/TraceText.hpp"
+#include "msvc6_string.h"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
 #include "util/FourSlotKeyTable.hpp"
@@ -845,6 +855,47 @@ struct Hook {
 static const hooks::Hook kHooks[] = {
     /* WinMain stays the first entry: tools/checkrets.py finds the table by it and skips anything above */
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
+    /* Ported but NOT hooked: none of these ran in any test, and they have not been compared with the listing.
+       To enable one: review it, move its line out of this comment and test the route that reaches it.
+       {0x004F75F0, {0x6A, 0xFF, 0x68, 0x63, 0x9F}, (void *)S4R_CEcoManager_DestroyElementArrays, "game::ecosector::CEcoManager element arrays destroy (0x4F75F0; ecx = this + 4)"},
+       {0x004F69F0, {0x83, 0xEC, 0x20, 0x8D, 0x44}, (void *)S4R_CTrace_WriteLogLine, "CTrace::WriteLogLine (0x4F69F0; log line)"},
+       {0x0043C370, {0x56, 0x57, 0x8B, 0xF9, 0x33}, (void *)S4R_CTradingBuildingRole_FirstPileIdWithoutState, "game::roles::buildings::CTradingBuildingRole::FirstPileIdWithoutState (0x43C370; thiscall; ret 0)"},
+       {0x0043E0E0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_CTradingBuildingRole_SumAmountOfPilesOfKind, "game::roles::buildings::CTradingBuildingRole::SumAmountOfPilesOfKind (0x43E0E0; thiscall; ret 4)"},
+       {0x0043E2E0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_CTradingBuildingRole_SumCounterOfPilesOfKind, "game::roles::buildings::CTradingBuildingRole::SumCounterOfPilesOfKind (0x43E2E0; thiscall; ret 4)"},
+       {0x00441B30, {0x53, 0x55, 0x8B, 0xE9, 0x57}, (void *)S4R_CTradingBuildingRole_SumAmountOfPilesInState3, "game::roles::buildings::CTradingBuildingRole::SumAmountOfPilesInState3 (0x441B30; thiscall; ret 0)"},
+       {0x00441510, {0x51, 0x53, 0x8B, 0xD9, 0x55}, (void *)S4R_CTradingBuildingRole_IdOfFirstPileWithStateOneAndStock, "game::roles::buildings::CTradingBuildingRole::IdOfFirstPileWithStateOneAndStock (0x441510; thiscall; ret 0)"},
+       {0x0043E930, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CTradingBuildingRole_AcceptsTradeObject, "game::roles::buildings::CTradingBuildingRole::AcceptsTradeObject (0x43E930; thiscall; ret 4)"},
+       {0x0043C4A0, {0x56, 0x57, 0x8B, 0xF9, 0x33}, (void *)S4R_CTradingBuildingRole_SetPileKindAndStateById, "game::roles::buildings::CTradingBuildingRole::SetPileKindAndStateById (0x43C4A0; thiscall; ret 8)"},
+       {0x004A1E40, {0xB8, 0x10, 0x00, 0x01, 0x00}, (void *)S4R_SaveGameWriter_PrepareEcoSectors, "SaveGameWriter::PrepareEcoSectors (0x4A1E40; thiscall, manager in ecx; ret 0)"},
+       {0x00581450, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::trace::S4R_TraceText_Assign_581450, "TraceText::Assign (0x581450)"},
+       {0x005815E0, {0xA1, 0x58, 0x15, 0x5C, 0x00}, (void *)game::trace::S4R_TraceText_AssignFrom_5815E0, "TraceText::AssignFrom (0x5815E0)"},
+       {0x00581760, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)game::trace::S4R_FrameStatisticsLine_Update_581760, "FrameStatisticsLine::Update (0x581760)"},
+       {0x0050DEB0, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_TallyCounts_Score, "TallyCounts::Score (0x50DEB0)"},
+       {0x0050DEF0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_TallyCounts_Add, "TallyCounts::Add (0x50DEF0)"},
+       {0x0050DF40, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_TallyCounts_Covers, "TallyCounts::Covers (0x50DF40)"},
+       {0x00501690, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)msvc6::S4R_MsvcListHead_Clear, "MsvcListHead::Clear (0x501690)"},
+       {0x0051BB20, {0xD9, 0x44, 0x24, 0x04, 0xD8}, (void *)S4R_FloatPairSignCode, "S4R_FloatPairSignCode (0x51BB20; cdecl; two stack arguments a b; plain ret; returns eax; naked x87)"},
+       {0x0051BCD0, {0x51, 0xD9, 0x44, 0x24, 0x08}, (void *)S4R_HexDistanceFloat, "S4R_HexDistanceFloat (0x51BCD0; cdecl; two stack arguments; plain ret; returns st0; naked x87; float twin of HexDistance)"},
+       {0x0051C550, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_BlockObjectCursor_Initialise, "game::map::BlockObjectCursor::Initialise (0x51C550; thiscall; five stack arguments; ret 0x14; returns this)"},
+       {0x0051C5D0, {0x51, 0x53, 0x8B, 0xD9, 0x55}, (void *)S4R_BlockObjectCursor_Next, "game::map::BlockObjectCursor::Next (0x51C5D0; thiscall; ret 0; bool)"},
+       {0x0051DBE0, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CountSettlersOnSector, "game::map::CountSettlersOnSector (0x51DBE0; cdecl; seven stack arguments; plain ret)"},
+       {0x0051ED70, {0xA0, 0x09, 0x3E, 0x87, 0x00}, (void *)S4R_CTiling_FindWordPoolMarks, "CTiling::FindWordPoolMarks (0x51ED70; cdecl; no arguments; plain ret)"},
+       {0x005211B0, {0xB8, 0x08, 0x00, 0x02, 0x00}, (void *)S4R_CTiling_FloodEcoSectorTiles, "game::map::CTiling::FloodEcoSectorTiles (0x5211B0; cdecl; one stack argument; plain ret; void)"},
+       {0x00520400, {0x81, 0xEC, 0x00, 0x01, 0x00}, (void *)S4R_TileWalkQueue_FloodContainsValue, "game::map::TileWalkQueue::FloodContainsValue (0x520400; cdecl; two stack arguments; plain ret; bool)"},
+       {0x00520460, {0x81, 0xEC, 0x14, 0x01, 0x00}, (void *)S4R_TileWalkQueue_CountFloodMismatches, "game::map::TileWalkQueue::CountFloodMismatches (0x520460; cdecl; two stack arguments; plain ret; returns eax)"},
+       {0x004B94C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_AddToKindWord764, "game::statistics::CStatistic::AddToKindWord764 (0x4B94C0; thiscall; ret 0xC)"},
+       {0x004B9510, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_SubtractFromKindWord764, "game::statistics::CStatistic::SubtractFromKindWord764 (0x4B9510; thiscall; ret 0xC)"},
+       {0x004679E0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_FindLandingForListedObject, "game::astar::FindLandingForListedObject (0x4679E0; cdecl; ret 0)"},
+       {0x0047F870, {0x56, 0x57, 0x8B, 0xF9, 0x8B}, (void *)game::script::S4R_SLuaHolder_ForEachGlobalCount, "SLuaHolder::ForEachGlobalCount (0x47F870; thiscall; ret 4)"},
+       {0x0056C680, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_CPlayerStatisticGraph_MessageProc1C, "CPlayerStatisticGraph::MessageProc1C (dialog 0x1C; 0x56C680)"},
+       {0x0056AFC0, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_CPlayerStatisticGraph_MessageProc4B, "CPlayerStatisticGraph::MessageProc4B (dialog 0x4B; 0x56AFC0)"},
+     */
+    {0x00420B50, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)game::info::S4R_LoadBuildingInfoXml_420B50, "LoadBuildingInfoXml (0x420B50; thiscall; ret 0)"},
+    {0x00473030, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_GoalTable_Construct, "game::roles::GoalTable::Construct (0x473030; thiscall; returns this; JobInfo and jobSoundList loads)"},
+    {0x004E9C00, {0x6A, 0xFF, 0x68, 0xB9, 0x94}, (void *)S4R_MsvcString_ClearAndRelease, "BasicString<char>::ClearAndRelease (0x4E9C00; std::string erase and release)"},
+    {0x0050EC90, {0x53, 0x8B, 0x5C, 0x24, 0x10}, (void *)S4R_CAIConfigIntEx_Construct, "CAIConfigIntEx::Construct (0x50EC90)"},
+    {0x004100E0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CDecoObjects_LoadObjectInfo, "game::simulation::CDecoObjects::LoadObjectInfo (0x4100E0; thiscall; ret 0)"},
+    {0x00456610, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CSettlers_LoadXml, "game::simulation::CSettlers::LoadXml (0x456610; thiscall; no arguments; ret 0)"},
     {0x004A47F0, {0x6A, 0xFF, 0x68, 0xDB, 0x62}, (void *)S4R_CFutureEvents_Create, "CFutureEvents::Create (0x4A47F0; cdecl; no argument; new block + construct; returns object or 0)"},
     {0x004A96D0, {0x51, 0x8A, 0x0D, 0x88, 0x4B}, (void *)S4R_CInputProcessor_ReleaseSelectionIds, "CInputProcessor selection id release (0x4A96D0; cdecl; atexit; flag 0x794B88 bit 0; frees 0x794C0C)"},
     {0x004EAAE0, {0x8A, 0x0D, 0xCC, 0x8E, 0x7B}, (void *)game::StateList::Clear, "game::StateList::Clear (0x4EAAE0; cdecl; plain ret)"},

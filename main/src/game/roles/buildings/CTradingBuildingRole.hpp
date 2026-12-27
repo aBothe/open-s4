@@ -542,6 +542,35 @@ public:
        whose object is a pile (kind 0x10) with slot 15 equal to the entry's second dword adds its slot 10 value. The block is freed. */
     int32_t SumMatchedPileSlot10(game::simulation::ObjectBase *building);
 
+    /* 0x43C370 (thiscall, no arguments; ret 0; returns eax): the id of the first trade pile whose role State is 0, else 0.
+       The name is a guess. Defined in CTradingBuildingRole_PileScan.cpp. */
+    uint32_t FirstPileIdWithoutState();
+
+    /* 0x43E0E0 (thiscall, one argument: the pile kind; ret 4; returns eax): the sum of GetAmountByte over the trade piles whose
+       GetPileKind is the argument; 0 without a loop when the argument is below 0 or 0x2B and up. The name is a guess. */
+    uint32_t SumAmountOfPilesOfKind(int32_t pileKind);
+
+    /* 0x43E2E0 (thiscall, one argument: the pile kind; ret 4; returns eax): as SumAmountOfPilesOfKind, but the sum is of the
+       Counter of each matching pile's role (the same range check). The name is a guess. */
+    uint32_t SumCounterOfPilesOfKind(int32_t pileKind);
+
+    /* 0x441B30 (thiscall, no arguments; ret 0; returns eax): the sum of GetAmountByte over the trade piles whose role State is 3. */
+    uint32_t SumAmountOfPilesInState3();
+
+    /* 0x441510 (thiscall, no arguments; ret 0; returns eax): the id (the word at +8) of the first trade pile whose role State is 1 and
+       whose GetAmountByte plus role Counter is not zero; else 0. The name is a guess. */
+    uint32_t IdOfFirstPileWithStateOneAndStock();
+
+    /* 0x43E930 (thiscall, one argument: an object; ret 4; returns al): true when the building of word17C is of kind 8 and the types
+       (+0x0C) of the building and the object fit: both 0x20 and BlockShipActive, or 0x21 on either side and CellHoldsDonkey or
+       HasPendingOrCellIdFour of the object. The name is a guess. Defined in CTradingBuildingRole_TradeChecks.cpp. */
+    bool AcceptsTradeObject(game::simulation::ObjectBase *object);
+
+    /* 0x43C4A0 (thiscall, two stack arguments: the pile id (dword), the kind byte; ret 8; eax is not zero-defined): for each pile id
+       of the footprint's pile count that equals the id, the pile's pileKind becomes the byte and its role gets SetState(1). The loop
+       leaves eax as the original does: the count when it ran, else the footprint pointer; the thunk returns that value. The name is a guess. */
+    uint32_t SetPileKindAndStateById(uint32_t pileId, uint8_t pileKind);
+
     /* fields after the interface's 0x178 bytes; only those used by rebuilt code are named */
     game::buildings::BuildingFootprint *footprint; /* +0x178 */
     uint16_t  word17C;                             /* +0x17C */
@@ -638,6 +667,13 @@ static_assert(sizeof(CTradingBuildingRole::Entry2A0) == 0x0C, "Entry2A0 is 12 by
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ConstructForLoad(game::roles::buildings::CTradingBuildingRole *self, msvc6::IStream *stream); /* 0x43B4A0 (ret 4) */
 game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_Construct(game::roles::buildings::CTradingBuildingRole *self); /* 0x43B240 (ret 0) */
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_FirstPileIdWithoutState(game::roles::buildings::CTradingBuildingRole *self); /* 0x43C370 (ret 0) */
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_SumAmountOfPilesOfKind(game::roles::buildings::CTradingBuildingRole *self, int32_t pileKind); /* 0x43E0E0 (ret 4) */
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_SumCounterOfPilesOfKind(game::roles::buildings::CTradingBuildingRole *self, int32_t pileKind); /* 0x43E2E0 (ret 4) */
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_SumAmountOfPilesInState3(game::roles::buildings::CTradingBuildingRole *self); /* 0x441B30 (ret 0) */
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_IdOfFirstPileWithStateOneAndStock(game::roles::buildings::CTradingBuildingRole *self); /* 0x441510 (ret 0) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_AcceptsTradeObject(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *object); /* 0x43E930 (ret 4) */
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_SetPileKindAndStateById(game::roles::buildings::CTradingBuildingRole *self, uint32_t pileId, uint32_t pileKind); /* 0x43C4A0 (ret 8) */
 game::roles::IBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ScalarDeleting(game::roles::buildings::CTradingBuildingRole *self, unsigned flags);
 int CC_THISCALL S4R_CTradingBuildingRole_TypeId(game::roles::buildings::CTradingBuildingRole *self);
 void CC_THISCALL S4R_CTradingBuildingRole_StepAndDraw(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);

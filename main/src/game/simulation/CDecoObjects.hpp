@@ -22,7 +22,7 @@ public:
 
     /* +0x00: the deco objects' block pool */
     util::BlockPool pool;
-    uint8_t pad18[4];
+    int32_t objectXmlVersion;        /* +0x18: the ObjectXMLVersion value read by LoadObjectInfo (zeroed by Construct) */
     uint8_t flag1C;                  /* +0x1C: a bool the savegame writes first (SaveDecoObjects); not read by the rebuilt code */
 
     /* 0x40DCD0 (cdecl, one argument: the size; ret 0): a block of the pool (util::BlockPool::AllocBlock) */
@@ -45,9 +45,13 @@ public:
     void Load(io::CMapFile &file);
 
     /* 0x40EAC0 (thiscall, no arguments; ret 0): when flag1C is clear, the object table is loaded from GameData\ObjectInfo.xml
-       (0x4100E0, thiscall on this, not rebuilt); then flag1C becomes 1. Called by CMapGeneratorHost::Construct and by an
+       (0x4100E0, thiscall on this: LoadObjectInfo once it is hooked); then flag1C becomes 1. Called by CMapGeneratorHost::Construct and by an
        original caller at 0x4E47DF. */
     void EnsureObjectInfoLoaded();
+
+    /* 0x4100E0 (thiscall, no arguments; ret 0): the object table from GameData\ObjectInfo.xml, parsed by AdvXMLParser through
+       io/xml/AdvXmlBridge.h (CDecoObjects_LoadObjectInfo.cpp). EnsureObjectInfoLoaded calls it by address. */
+    void LoadObjectInfo();
 
     /* 0x40EA10 (thiscall, one argument: the id; ret 4): removes the deco object of the id. For an id other than 0 the object's
        position (x: the low word, y: the high word, signed) and its word0C go to 0x40ECA0 (thiscall on this, with 0 as the last
@@ -150,6 +154,7 @@ public:
 };
 
 static_assert(offsetof(CDecoObjects, pool) == 0x00, "pool");
+static_assert(offsetof(CDecoObjects, objectXmlVersion) == 0x18, "objectXmlVersion");
 static_assert(offsetof(CDecoObjects, flag1C) == 0x1C, "flag1C");
 static_assert(sizeof(CDecoObjects::KindRecord) == 8, "KindRecord is 8 bytes (the table at +0x962C)");
 
@@ -164,6 +169,7 @@ void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size);
 /* 0x4116E0 (cdecl, one argument: the size; ret 0): the same code as 0x40DCD0 (a second copy of AllocBlock in the original, the same pool) */
 void *CC_CDECL S4R_CDecoObjects_AllocBlock_4116E0(int size);
 void CC_THISCALL S4R_CDecoObjects_Load(game::simulation::CDecoObjects *self, io::CMapFile *file); /* 0x40E370 (ret 4) */
+void CC_THISCALL S4R_CDecoObjects_LoadObjectInfo(game::simulation::CDecoObjects *self); /* 0x4100E0 (ret 0) */
 void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self); /* 0x40E100 */
 game::simulation::CDecoObjects *CC_THISCALL S4R_CDecoObjects_Construct(game::simulation::CDecoObjects *self); /* 0x40DF80 (ret 0; returns self) */
 void CC_THISCALL S4R_CDecoObjects_EnsureObjectInfoLoaded(game::simulation::CDecoObjects *self); /* 0x40EAC0 (ret 0) */

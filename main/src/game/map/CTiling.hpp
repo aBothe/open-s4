@@ -441,6 +441,11 @@ public:
        0x7FFFFFFF in 0x51F067, the second one is read as counter, not a limit on words) and Tick (budget 0x10). */
     static void CompactWordPool(int32_t budget);
 
+    /* 0x51ED70 (cdecl, no arguments; plain ret; void, no caller in the exe reads eax): sets the first-free mark (0x869D38) to the
+       first word index of the pool 0x873E04 whose head byte is free, scanning bytes 4 apart, and the top mark (0x86BDFC) to the
+       last free index before a byte at or above 0xFE, plus 2. Name is a guess from the two marks it stores. */
+    static void FindWordPoolMarks();
+
     /* 0x5226A0 (thiscall, no arguments; ret 0; vtable slot 2): the body behind Update. When the flag at 0x9A40F8 is set it calls
        CompactWordPool (0x51EE50, cdecl, the argument 0x10), then tail-jumps to slot 5 of the fog object (CFogging::Current). */
     static void Tick();
@@ -715,6 +720,10 @@ public:
     /* 0x521270 (cdecl, one stack argument: the seed tile; plain ret; no caller in S4_Main.exe): the walk of FloodEcoSectorCells with
        the sector of the seed as the test (the low word of +4): the tiles linked to the seed with the seed's sector are marked in kVisitBits. */
     static void FloodSectorTiles(uint32_t seed);
+    /* 0x5211B0 (cdecl, one stack argument: the seed tile; plain ret; void, no caller in the exe): the walk of FloodEcoSectorCells
+       without the cell count: the seed's eco sector is the test; the tiles linked to the walk with that eco sector are queued and
+       marked in kVisitBits. The queue holds 0x8000 entries and has no bound check, as the original. */
+    static void FloodEcoSectorTiles(uint32_t seed);
     /* 0x5227C0 (stdcall, three arguments (pass, x, y), ret 0xC): the cell leaves its tile (see the .cpp) */
     static void CellLeavesTile(uint32_t pass, int32_t x, int32_t y);
     /* 0x522A40 (stdcall, three arguments (pass, x, y), ret 0xC): the cell takes a flagged tile (see the .cpp) */
@@ -822,5 +831,7 @@ void CC_CDECL S4R_CTiling_BuildTileNeighbourLists();                            
 void CC_CDECL S4R_CTiling_FillEnclosedArea(int32_t x, int32_t y);                                  /* 0x5232F0 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_SplitOwnerEcoSectors(uint32_t owner);                                     /* 0x521BA0 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_CompactWordPool(int32_t budget);                                          /* 0x51EE50 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_FindWordPoolMarks();                                                     /* 0x51ED70 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_FloodEcoSectorTiles(uint32_t seed);                                       /* 0x5211B0 (cdecl, ret 0) */
 
 #endif

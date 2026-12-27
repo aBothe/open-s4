@@ -30,6 +30,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/roles/KindEntry.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/simulation/CSettlers.hpp"
@@ -74,30 +75,6 @@ struct FootprintSource {
 };
 static_assert(sizeof(FootprintSource) == 0x10, "FootprintSource is 0x10 bytes");
 
-/* one record of the kind table at 0x6E2E68 (0x24 bytes; the index is race * 47 + kind), read by 0x42A3C0 (ApplyKind); the
-   fields are the offsets of that listing. The table is not named in the other files. */
-struct KindEntry {
-    int32_t  count;        /* +0x00: signed; above zero the record gives one sound entry, else the kind's case table */
-    uint8_t  index;        /* +0x04: the sound slot of the entry (and of the job counter) */
-    uint8_t  pad05;
-    uint8_t  param;        /* +0x06: the limit of the entry (zero: the graphics job count) */
-    uint8_t  pad07;
-    uint32_t soundId;      /* +0x08 */
-    uint8_t  chance;       /* +0x0C */
-    uint8_t  trigger;      /* +0x0D */
-    uint8_t  pad0E[2];
-    int32_t  level;        /* +0x10: signed; above zero the level part is set */
-    uint16_t word14;       /* +0x14: the word of the role at +0x168 */
-    uint16_t word16;       /* +0x16: the word of the role at +0x16A */
-    uint8_t  levelLimit;   /* +0x18 */
-    uint8_t  levelFlags;   /* +0x19 */
-    uint8_t  pad1A[2];
-    uint32_t extraSoundId; /* +0x1C */
-    uint8_t  extraChance;  /* +0x20 */
-    uint8_t  extraTrigger; /* +0x21 */
-    uint8_t  pad22[2];
-};
-static_assert(sizeof(KindEntry) == 0x24, "KindEntry is 0x24 bytes");
 
 /* a percent chance: 100 always plays; otherwise the draw rand() % 100 must not exceed the chance */
 bool ChanceHit(uint8_t chance)

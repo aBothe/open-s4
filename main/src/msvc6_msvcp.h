@@ -34,6 +34,10 @@
 #define msvcp_wstring_tidy                       ((void(CC_THISCALL*)(msvc6::MsvcWString*, bool))IAT_PTR(0x005C14DC))
 #define msvcp_wstring_copy                       ((void(CC_THISCALL*)(msvc6::MsvcWString*, unsigned))IAT_PTR(0x005C14B4)) /* _Copy(n) */
 #define msvcp_ostream_put_char                   ((void*(CC_CDECL*)(void*, char))IAT_PTR(0x005C14E0))
+#define msvcp_ostream_put_ulong                  ((void*(CC_THISCALL*)(void*, uint32_t))IAT_PTR(0x005C14E4)) /* operator<<(unsigned long) */
+#define msvcp_setw                               ((void*(CC_CDECL*)(void*, int))IAT_PTR(0x005C1484)) /* setw(out, width): the _Smanip is written to out, out is returned */
+#define msvcp_ostream_put_text                   ((void*(CC_CDECL*)(void*, const char*))IAT_PTR(0x005C1488)) /* std::operator<<(ostream &, const char *) */
+#define msvcrt_threadid                          ((uint32_t(CC_CDECL*)(void))IAT_PTR(0x005C170C))
 #define msvcp_wstring_npos                       ((const unsigned*)IAT_PTR(0x005C1508))
 #define msvcp_wstring_assign_substr              ((msvc6::MsvcWString*(CC_THISCALL*)(msvc6::MsvcWString*, const msvc6::MsvcWString*, unsigned, unsigned))IAT_PTR(0x005C150C))
 #define msvcp_fpz                                ((const int64_t *)IAT_PTR(0x005C14F4)) /* std::_Fpz, the zero fpos_t */

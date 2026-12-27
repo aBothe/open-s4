@@ -594,7 +594,7 @@ void CTradingBuildingRole::Slot3(game::simulation::CBuilding *building)
     switch (active) {
     case 1:
         /* the footprint's byte +0x1DE (the field name is not known) and slot 30 (IBuildingRole::AcquireTarget, rebuilt) */
-        if (footprint->pad1DE[0] == 0 ||
+        if (footprint->inhabitant == 0 ||
             AcquireTarget(building) != 0) {
             active = 3;
             flag05 = 0;
@@ -2946,7 +2946,7 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
     if (type == 0x20) {
         game::roles::buildings::CTradingBuildingRole::StatByteA() = byte1D;
         if (byte1D != 0)
-            game::roles::buildings::CTradingBuildingRole::StatFootprint() = footprint->pad1DE[0];
+            game::roles::buildings::CTradingBuildingRole::StatFootprint() = footprint->inhabitant;
     } else if (type == 0x21) {
         game::roles::buildings::CTradingBuildingRole::StatFootprint() = 0;
     }

@@ -57,7 +57,7 @@ CDecoObjects *CDecoObjects::Construct()
     freeSizeList.Dismiss();
 
     /* step 4 */
-    __builtin_memset(pad18, 0, sizeof(pad18));
+    objectXmlVersion = 0;
     flag1C = 0;
     __builtin_memset(reinterpret_cast<uint8_t *>(this) + 0x962C, 0, 0x246u * sizeof(uint32_t));
 

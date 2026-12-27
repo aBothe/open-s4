@@ -27,6 +27,10 @@ struct MsvcListHead {
     /* 0x420500 (thiscall, two stack arguments: the out pointer, then the node; ret 8): unlinks the node from its
      * neighbours, frees it, decrements the size and writes the node's old next link to the out pointer. */
     void Erase(MsvcListNode **out, MsvcListNode *node);
+
+    /* 0x501690 (thiscall, no argument; ret 0; eax = 0 on exit): unlinks and frees every element (the size counts down),
+     * then frees the sentinel and sets head and size to 0. Reached through the adjustor thunk 0x5BA2AB (this + 0x2040). */
+    void Clear();
 };
 
 static_assert(offsetof(MsvcListHead, allocByte) == 0x00, "allocByte");
@@ -37,6 +41,8 @@ static_assert(sizeof(MsvcListHead) == 0x0C, "size of the list head fields");
 /* the hooks of 0x4204B0 and 0x420500: each thunk calls the member on the list object */
 MsvcListHead *CC_THISCALL S4R_MsvcListHead_Init(MsvcListHead *self, const uint8_t *allocRef);
 void CC_THISCALL S4R_MsvcListHead_Erase(MsvcListHead *self, MsvcListNode **out, MsvcListNode *node);
+/* 0x501690 (thiscall, no argument; ret 0; returns eax = 0, the value the original leaves in eax) */
+int32_t CC_THISCALL S4R_MsvcListHead_Clear(MsvcListHead *self);
 
 } /* namespace msvc6 */
 

@@ -33,8 +33,12 @@ struct StatisticPlayerRecord {
     uint32_t kindCounters[83];
     /* +0x75C: the second counter of AddToKindCounters (+0x760 of the block). */
     uint32_t kindCounterTotal;
-    /* +0x760 .. +0x9FF: the word table of PlayerKindWord764 (+0x764 of the block, a dword per kind) and other fields. Not declared. */
-    uint8_t  pad760[0xA00 - 0x760];
+    /* +0x760: the word table of PlayerKindWord764 (+0x764 of the block), kind k at +4 * k. Entry 83 (+0x8AC) is also the second
+       counter of AddToKindWord764 and SubtractFromKindWord764; its meaning is a guess (a total). Kinds above 83 are not checked
+       by the original and overrun into the next fields. */
+    uint32_t kindWord764[84];
+    /* +0x8B0 .. +0x9FF: fields that are not declared yet. */
+    uint8_t  pad8B0[0xA00 - 0x8B0];
     /* +0xA00: the dword that AddToRecordA04 adds to (+0xA04 of the block). */
     int32_t  addRecordA04;
     /* +0xA04: the count of each kind (43 dwords, +0xA08 of the block; Add, Subtract, KindCount). Signed, as the original compares them. */
@@ -112,6 +116,7 @@ static_assert(offsetof(StatisticPlayerRecord, settlerEventsOther) == 0x224, "set
 static_assert(offsetof(StatisticPlayerRecord, removeKindTotal) == 0x60C, "removeKindTotal");
 static_assert(offsetof(StatisticPlayerRecord, kindCounters) == 0x610, "kindCounters");
 static_assert(offsetof(StatisticPlayerRecord, kindCounterTotal) == 0x75C, "kindCounterTotal");
+static_assert(offsetof(StatisticPlayerRecord, kindWord764) == 0x760, "kindWord764");
 static_assert(offsetof(StatisticPlayerRecord, addRecordA04) == 0xA00, "addRecordA04");
 static_assert(offsetof(StatisticPlayerRecord, kindCount) == 0xA04, "kindCount");
 static_assert(offsetof(StatisticPlayerRecord, kindCountTotal) == 0xAB0, "kindCountTotal");

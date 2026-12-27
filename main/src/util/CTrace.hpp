@@ -46,6 +46,11 @@ public:
     /* 0x4F6960 (thiscall, one argument: the source trace; ret 4): copies the source's value (+8) into this object and returns this
        (eax). The serial, the count and the list link are not touched. */
     CTrace *CopyValueFrom(const CTrace *source);
+
+    /* 0x4F69F0 (thiscall, no arguments; ret 0; returns the log stream in eax): writes one log line to the global log stream at
+       0x7D2738: the time (width 8), the thread id (width 9), this serial (width 6), the registered count (width 6), two spaces, then
+       the value as text, or "<unknown object type>" when the value is null. */
+    void *WriteLogLine();
 };
 
 /* the hook entries (thiscall) */
@@ -55,5 +60,6 @@ CTrace *CC_THISCALL S4R_CTrace_Init(CTrace *self, uint32_t unused);
 void CC_THISCALL S4R_CTrace_Register(CTrace *self, uint32_t value);
 void CC_THISCALL S4R_CTrace_LinkAtHead(CTrace *self, uint32_t unused);
 CTrace *CC_THISCALL S4R_CTrace_CopyValueFrom(CTrace *self, const CTrace *source);
+void *CC_THISCALL S4R_CTrace_WriteLogLine(CTrace *self); /* 0x4F69F0 (thiscall, ret 0; eax = the log stream) */
 
 #endif

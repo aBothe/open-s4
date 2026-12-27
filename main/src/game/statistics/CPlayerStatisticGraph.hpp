@@ -13,7 +13,8 @@ public:
     int32_t   labelColumn;  /* +0x00 */
     int32_t   series;       /* +0x04 */
     int32_t   mode;         /* +0x08: 0, 1, 2 = archive table A (scaled to the largest value), B, C */
-    int32_t   pad0C;
+    uint8_t   suppressRedraw; /* +0x0C: 1 while the init message (msg 0) runs; the clicks it sends back then change the state without a redraw (guess from the tails of the click bodies) */
+    uint8_t   pad0D[3];
     float     largest;      /* +0x10: the largest value of the last drawing, at least 10 */
     int32_t   players[9];   /* +0x14: the player of each curve */
     int32_t   playerCount;  /* +0x38 */
@@ -61,6 +62,17 @@ public:
      * are the dialog and its first of three text controls; scaleAddr is the address of the float that is multiplied by the float at
      * 0x602A08 for xScale. The three texts are the format (0x661570), the literal at 0x62CC10 and the text of the mode (see the .cpp). */
     void SetModeTexts(int dialog, int firstLabel, uintptr_t scaleAddr);
+
+    /* 0x56C680 (cdecl; msg, wParam, lParam; returns al, true unless the event engine is missing): the message procedure of the
+       statistic panel dialog 0x1C, on Panel1C(). See CPlayerStatisticGraph_MessageProc1C.cpp. */
+    static bool MessageProc1C(int32_t msg, int32_t wParam, int32_t lParam);
+    /* 0x56AFC0 (cdecl; msg, wParam, lParam; returns al): the message procedure of the statistic panel dialog 0x4B, on Panel4B(). See
+       CPlayerStatisticGraph_MessageProc4B.cpp. */
+    static bool MessageProc4B(int32_t msg, int32_t wParam, int32_t lParam);
+    /* 0x56C680's wheel and control steps of largest, shared with 0x56AFC0 (see CPlayerStatisticGraph_Largest.cpp): largest - largest * 0.1,
+       at least 10, then redrawRescaled; largest + largest * 0.1, above 9999 it becomes 9999, then redrawRescaled. */
+    void ShrinkLargest(void (*redrawRescaled)());
+    void GrowLargest(void (*redrawRescaled)());
 };
 
 static_assert(offsetof(CPlayerStatisticGraph, players) == 0x14, "CPlayerStatisticGraph::players");
@@ -80,5 +92,7 @@ void CC_CDECL S4R_CPlayerStatisticGraph_DrawAxisMarks4B(); /* 0x569D50 */
 void CC_CDECL S4R_CPlayerStatisticGraph_DrawAxisMarks1C(); /* 0x56B530 */
 void CC_CDECL S4R_CPlayerStatisticGraph_RedrawRescaled4B(); /* 0x56AE30 */
 void CC_CDECL S4R_CPlayerStatisticGraph_RedrawRescaled1C(); /* 0x56C4F0 */
+bool CC_CDECL S4R_CPlayerStatisticGraph_MessageProc1C(int32_t msg, int32_t wParam, int32_t lParam); /* 0x56C680 */
+bool CC_CDECL S4R_CPlayerStatisticGraph_MessageProc4B(int32_t msg, int32_t wParam, int32_t lParam); /* 0x56AFC0 */
 
 #endif

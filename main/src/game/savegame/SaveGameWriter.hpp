@@ -47,10 +47,12 @@ public:
     void SaveBuildings(const game::buildings::CBuildingLists &lists);                           /* 0x423F30: chunks 0xA2 and 0xB6 */
     void SaveMapObjects(void *manager);                           /* 0x475610: chunk 0xAA */
     void SaveEcoSectors(void *manager);                           /* 0x4A0140: chunk 0xB4 */
+    /* 0x4A1E40 (thiscall on the manager, no stack arguments; ret 0; eax not read): the eco sectors' pre-pass. The manager is
+       the argument, not this, so it is static; the hook thunk below calls it. */
+    static void PrepareEcoSectors(void *manager);
 
 private:
     void WriteObjectText(void *manager, unsigned chunk, game::simulation::ObjectKind kind, bool restoreMask); /* the text chunks of the shared list */
-    void PrepareEcoSectors(void *manager);                        /* 0x4A1E40: the eco sectors' pre-pass */
     io::CMapFile *file_;
 };
 
@@ -58,5 +60,6 @@ private:
 }
 
 void CC_CDECL S4R_SaveGameWriter_SetProgress(int32_t percent); /* 0x55E400 (ret 0) */
+void CC_THISCALL S4R_SaveGameWriter_PrepareEcoSectors(void *manager); /* 0x4A1E40 (thiscall: manager in ecx; ret 0) */
 
 #endif

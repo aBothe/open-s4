@@ -471,7 +471,7 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
         (&game::buildings::CBuildingLists::Instance()), static_cast<int>(player), static_cast<int>(object->type), 1));
     game::roles::buildings::CMineRole::StatByteA() = byte1D;
     if (byte1D != 0)
-        game::roles::buildings::CMineRole::StatFootprint() = static_cast<const game::buildings::BuildingFootprint *>(tableEntry)->pad1DE[0];
+        game::roles::buildings::CMineRole::StatFootprint() = static_cast<const game::buildings::BuildingFootprint *>(tableEntry)->inhabitant;
     game::roles::buildings::CMineRole::StatByteE() = static_cast<uint8_t>(AverageTable1A8());
 
     /* the id list (+0x18C to +0x190): both values of each listed object, no test (the pairs are written in full) */

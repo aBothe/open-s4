@@ -114,4 +114,6 @@ GNU General Public License, version 3 ([LICENSE](LICENSE)).
 
 `S4Rebuild.dll` contains [Lua](https://www.lua.org/) 3.2.1, Copyright (c) 1994-1999 TeCGraf, PUC-Rio, under its own permissive licence ([COPYRIGHT](dependencies/lua-3.2.1/COPYRIGHT)).
 
+`S4Rebuild.dll` also contains AdvXMLParser 1.1.4, Copyright (c) 1999, 2000 Sebastien Andrivet, under its own permissive licence ([LICENSE](dependencies/advxmlparser-1.1.4/LICENSE)).
+
 S4Rebuild is a fan project. It is not affiliated with the makers or publishers of The Settlers, and you need your own copy of the game.

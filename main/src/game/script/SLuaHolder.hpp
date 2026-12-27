@@ -18,6 +18,8 @@ struct SLuaHolder {
     int DoString(const char *s) const { Select(); return lua::DoString(s) == 0 ? 1 : 0; }
     /* makes this holder's state the current one */
     void Select() const { CurrentState() = L; }
+    /* 0x47F870 body (see SLuaHolderForEachCount.cpp): foreach over a global table, returns the callback's call count */
+    int ForEachGlobalCount(const char *name) const;
     /* 0x47F100 (stdcall, three arguments; ret 0xC; the result is 0 or 1 in eax): lua_doBuffer(data, size, name) (0x5A75A0),
        returns 1 when the status is 0, else 0. The holder is not used; the original's callers load it into ecx anyway. */
     static int DoBuffer(const void *data, unsigned size, const char *name)
@@ -31,6 +33,7 @@ int CC_STDCALL S4R_SLuaHolder_DoBuffer(const void *data, unsigned size, const ch
 int CC_THISCALL S4R_SLuaHolder_DoString(SLuaHolder *self, const char *s); /* 0x47F3A0 */
 void CC_THISCALL S4R_SLuaHolder_ForEachGlobal(SLuaHolder *self, const char *name); /* 0x47F900: foreach over a global table (ret 4) */
 void CC_CDECL S4R_SLuaHolder_ForEachCallback(void); /* 0x47F990: the C closure of foreach (Lua C function, plain ret) */
+int CC_THISCALL S4R_SLuaHolder_ForEachGlobalCount(SLuaHolder *self, const char *name); /* 0x47F870: foreach that returns the count (ret 4) */
 
 } /* namespace game::script */
 
