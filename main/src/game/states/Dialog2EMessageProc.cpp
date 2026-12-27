@@ -31,7 +31,6 @@ constexpr int kDialog2E = 0x2E;
 constexpr unsigned kCommandType = 0x1CE;
 
 /* the busy byte 0xA18140: 1 while the record loop of msg 0 runs (also read by msgs 2 and 3) */
-uint8_t &BusyByte() { return GAME_VAR(uint8_t, 0x00A18140); }
 
 /* the selection word 0xA1813C: the wParam of the commands of the keys 0x6E6..0x6EB, set by the keys and cleared by msg 0 */
 int32_t &SelectionWord() { return GAME_VAR(int32_t, 0x00A1813C); }
@@ -40,7 +39,6 @@ int32_t &SelectionWord() { return GAME_VAR(int32_t, 0x00A1813C); }
 int32_t &SliderValue(int slot) { return GAME_VAR(int32_t, 0x00A18144 + 4 * slot); }
 
 /* the flag byte 0x794830: the selection of control 0x6F2 is its inverse (the flag of the enable calls of GuiRefreshPanels) */
-uint8_t &FlagByte() { return GAME_VAR(uint8_t, 0x00794830); }
 
 /* the four records of msg 0: 12-byte entries from 0x794834: the code byte at +0, the value dword at +4, the percent byte at +8 */
 const uintptr_t kRecordBase = 0x00794834;
@@ -83,11 +81,11 @@ void ApplyRecord(engine::IGuiEngine *gui, uint8_t code, int32_t value, uint8_t p
 void RefreshTexts()
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    BusyByte() = 1;
-    gui->SelectControl(kDialog2E, 0x6F2, FlagByte() == 0);
+    ::GuiRefreshPanels::Dialog2EBusyFlag() = 1;
+    gui->SelectControl(kDialog2E, 0x6F2, ::GuiRefreshPanels::Dialog2EFlag() == 0);
     for (int k = 0; k < kRecordCount; ++k)
         ApplyRecord(gui, RecordCode(k), RecordValue(k), RecordPercent(k));
-    BusyByte() = 0;
+    ::GuiRefreshPanels::Dialog2EBusyFlag() = 0;
     SelectionWord() = 0;
     S4R_RefreshDialog2EEnables();
     engine::IGuiEngine::Current()->SelectControl(kDialog2E, 0x6EF, true);
@@ -111,12 +109,12 @@ void OnKey(unsigned wParam)
     const unsigned word = wParam & WORD_MASK;
     const bool bit16 = Bit16(wParam) != 0;
     if (word > 0xB48) {
-        if (word == 0xB60 && BusyByte() == 0)
+        if (word == 0xB60 && ::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             SetSelectionAndClick(bit16 ? 5 : 0);
         return;
     }
     if (word == 0xB48) {
-        if (BusyByte() == 0)
+        if (::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             SetSelectionAndClick(bit16 ? 0x26 : 0);
         return;
     }
@@ -145,19 +143,19 @@ void OnKey(unsigned wParam)
         SendLogicThenSound(kCommandType, SelectionWord(), static_cast<unsigned>(-1));
         break;
     case 6:
-        if (BusyByte() == 0)
+        if (::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             SetSelectionAndClick(bit16 ? 0x22 : 0);
         break;
     case 7:
-        if (BusyByte() == 0)
+        if (::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             SetSelectionAndClick(bit16 ? 8 : 0);
         break;
     case 8:
-        if (BusyByte() == 0)
+        if (::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             SetSelectionAndClick(bit16 ? 3 : 0);
         break;
     case 9:
-        if (BusyByte() != 0)
+        if (::GuiRefreshPanels::Dialog2EBusyFlag() != 0)
             break;
         SendLogicThenSound(0x1D0, 0, Bit16(wParam));
         S4R_RefreshDialog2EEnables();
@@ -174,7 +172,7 @@ void OnKey(unsigned wParam)
         break;
     }
     case 11:
-        if (BusyByte() == 0)
+        if (::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             SetSelectionAndClick(bit16 ? 6 : 0);
         break;
     default:
@@ -198,7 +196,7 @@ bool CC_CDECL S4R_Dialog2E_MessageProc(int msg, int wParam, int lParam)
         S4R_GuiSound(Bit16(w));
         return true;
     case 2:
-        if (BusyByte() == 0)
+        if (::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             S4R_RefreshDialog2ESliders();
         return true;
     case MSG_EVENT:

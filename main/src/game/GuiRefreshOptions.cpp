@@ -12,13 +12,10 @@
 namespace {
 
 /* the busy flag of dialog 0x26 (0xA30C9C): set while its values are refreshed; the dialog procedures read it (not rebuilt) */
-uint8_t &OptionsBusyFlag() { return GAME_VAR(uint8_t, 0x00A30C9C); }
 
 /* the busy flag of dialog 0x25 (0xA30CA8): set while its values are refreshed (not rebuilt) */
-uint8_t &SoundBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA8); }
 
 /* the busy flag of dialog 0x27 (0xA30CA4): set while the message level checkboxes are refreshed (not rebuilt) */
-uint8_t &MsgLevelBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA4); }
 
 /* the message level mask of the running game: CStateGame +0x140, the msgLevelMask of SGameOptions (+0xE4 based). The original
    reads it again before every checkbox, so this is read again for each one too. */
@@ -32,7 +29,7 @@ void CC_CDECL S4R_RefreshOptionsDialog26Values(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    OptionsBusyFlag() = 1;
+    ::GuiRefreshOptions::OptionsBusyFlag() = 1;
     const ::game::states::game::SGameOptions *const options = ::game::states::game::CStateGame::Current()->Options();
     gui->SelectControl(0x26, 0x473, options->extendedTooltip != 0);
     gui->SelectControl(0x26, 0x47A, options->borderScroll != 0);
@@ -41,7 +38,7 @@ void CC_CDECL S4R_RefreshOptionsDialog26Values(void)
     /* the AI level (CGameSettings::ChosenAILevel, 0x7B874C) picks the text of control 0x476 */
     const int textId = game::CGameSettings::ChosenAILevel() == 0 ? 0x379 : 0x37B;
     gui->SetText(0x26, 0x476, resources::CTextManager::Current()->GetText(textId));
-    OptionsBusyFlag() = 0;
+    ::GuiRefreshOptions::OptionsBusyFlag() = 0;
 }
 
 /* 0x5647C0 (see the header) */
@@ -67,7 +64,7 @@ void CC_CDECL S4R_RefreshSoundDialog25Values(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    SoundBusyFlag() = 1;
+    ::GuiRefreshOptions::SoundBusyFlag() = 1;
     const ::game::states::game::SGameOptions *const options = ::game::states::game::CStateGame::Current()->Options();
     gui->SelectControl(0x25, 0x4C2, options->musicEnabled != 0);
     gui->SelectControl(0x25, 0x4C3, options->soundFXEnabled != 0);
@@ -77,7 +74,7 @@ void CC_CDECL S4R_RefreshSoundDialog25Values(void)
     gui->SetSliderPosition(0x25, 0x4C8, options->voiceChatVolume);
     gui->SetSliderPosition(0x25, 0x4CD, options->voiceChatMicro);
     gui->SelectControl(0x25, 0x4D1, options->mp3UserFolder != 0);
-    SoundBusyFlag() = 0;
+    ::GuiRefreshOptions::SoundBusyFlag() = 0;
 }
 
 /* 0x566AC0 (see the header) */
@@ -100,7 +97,7 @@ void CC_CDECL S4R_RefreshSoundDialog25Texts(void)
    dword (0x30000, 0x50000, 0x90000, 0x5000000, 0x9000000). Control 0x4B0 (mask 0x3000000) is last; the flag is cleared after it. */
 void CC_CDECL S4R_RefreshOptionsDialog27Checks(void)
 {
-    MsgLevelBusyFlag() = 1;
+    ::GuiRefreshOptions::MsgLevelBusyFlag() = 1;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     gui->SelectControl(0x27, 0x4B6, (MsgLevelMask() & 0x3) != 0);
     gui->SelectControl(0x27, 0x4B5, (MsgLevelMask() & 0x5) != 0);
@@ -115,7 +112,7 @@ void CC_CDECL S4R_RefreshOptionsDialog27Checks(void)
     gui->SelectControl(0x27, 0x4AB, (MsgLevelMask() & 0x5000000) != 0);
     gui->SelectControl(0x27, 0x4AA, (MsgLevelMask() & 0x9000000) != 0);
     gui->SelectControl(0x27, 0x4B0, (MsgLevelMask() & 0x3000000) != 0);
-    MsgLevelBusyFlag() = 0;
+    ::GuiRefreshOptions::MsgLevelBusyFlag() = 0;
 }
 
 /* 0x565E30 (see the header): nothing when the text manager does not exist (0xA32A3C). Otherwise the fourteen texts of the

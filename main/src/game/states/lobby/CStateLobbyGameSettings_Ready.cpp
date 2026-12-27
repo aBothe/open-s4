@@ -21,7 +21,7 @@ bool CStateLobbyGameSettings::CheckReady()
     int players = 0;
     const int count = settings->m_playerCount;
     if (count > 0) {
-        const Record *const records = GAME_VAR(Record *, 0x007B765C);
+        const Record *const records = ::game::states::lobby::CStateLobbyGameSettings::Records();
         const uint8_t skip = SkipApply();
         for (int i = 0; i < count; i++) {
             if (settings->m_1a0[i] != 0 && settings->m_playerType[i] != 0)

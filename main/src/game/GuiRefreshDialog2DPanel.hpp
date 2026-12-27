@@ -13,4 +13,18 @@
    0x5A5 and of 0x794AB0 on 0x58E, "%u" of 0x794AB4 on 0x5A8. The original's SEH frame holds only trivial event objects (nothing to unwind). */
 void CC_CDECL S4R_RefreshDialog2DPanel(void);
 
+namespace GuiRefreshDialog2DPanel {
+
+/* 0x00A094FF */
+inline uint8_t &PendingMessageFlag() { return GAME_VAR(uint8_t, 0x00A094FF); }
+
+} /* namespace GuiRefreshDialog2DPanel */
+
+namespace GuiRefreshDialog2DPanel {
+
+/* 0x00A09500 */
+inline uint8_t &RowSelectFlag() { return GAME_VAR(uint8_t, 0x00A09500); }
+
+} /* namespace GuiRefreshDialog2DPanel */
+
 #endif

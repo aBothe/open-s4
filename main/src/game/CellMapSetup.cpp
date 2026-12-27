@@ -20,6 +20,8 @@
 #include "game/map/Landscape.hpp"
 #include "game/map/NeighbourStrides.hpp"
 #include "util/TSparseMapU8.hpp"
+#include "game/movement/WalkTables.hpp"
+#include "CWorldManager.hpp"
 
 namespace game {
 
@@ -46,7 +48,7 @@ void SetupCellMaps(int32_t size)
     const uint32_t cells = static_cast<uint32_t>(size) * static_cast<uint32_t>(size);
 
     /* 1. the cell count and the size */
-    GAME_VAR(int32_t, 0x006829AC) = static_cast<int32_t>(cells);
+    ::game::movement::WalkTables::CellLimit() = static_cast<int32_t>(cells);
     ::game::map::Landscape::SizeGlobal() = size;
 
     /* 2. the neighbour strides of the six neighbours and of the rings (NeighbourStrides objects without fields) */
@@ -62,10 +64,11 @@ void SetupCellMaps(int32_t size)
     ReplaceZeroedBlock(land.CellWords(), cells * 2);
     ReplaceZeroedBlock(land.ObjectStore(), cells * 2);
 
-    /* 4. the byte arrays: the level bytes, the step flags and the global at 0x681E50 (not named yet) */
+    /* 4. the byte arrays: the level bytes, the step flags and the global at 0x681E50 (CWorldManager::ChainTail) */
     ReplaceZeroedBlock(land.LevelBytes(), cells);
     ReplaceZeroedBlock(land.StepFlags(), cells);
-    ReplaceZeroedBlock(GAME_VAR(uint8_t *, 0x00681E50), cells);
+    uint8_t *&chainTail = reinterpret_cast<uint8_t *&>(::CWorldManager::ChainTail());
+    ReplaceZeroedBlock(chainTail, cells);
 
     /* 5. the icon layer: the old object is released through its scalar deleting destructor, then a new one is built */
     util::TSparseMapU8 *&iconLayer = util::TSparseMapU8::IconLayer();

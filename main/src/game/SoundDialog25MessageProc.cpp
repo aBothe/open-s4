@@ -53,7 +53,6 @@ constexpr unsigned EVENT_SOUND = 0x20; /* the event type of the sound controls (
 constexpr int CONTROL_NONE = -1;
 
 /* the busy flag of the sound dialog (0xA30CA8): set by the refresh, while the controls must not act */
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA8); }
 
 /* the game options (CStateGame + 0xE4), the fields of SGameOptions */
 game::states::game::SGameOptions &Options() { return *game::states::game::CStateGame::Current()->Options(); }
@@ -74,7 +73,7 @@ void SendSoundEvent()
 /* msg 2: the value of the control becomes lParam, then the event (no sound) */
 void ValueEvent(unsigned control, int value)
 {
-    if (BusyFlag() != 0)
+    if (::GuiRefreshOptions::SoundBusyFlag() != 0)
         return;
     game::states::game::SGameOptions &opt = Options();
     switch (control) {
@@ -90,7 +89,7 @@ void ValueEvent(unsigned control, int value)
 /* msg 3: the control with its flag or event (see the header comment) */
 void ToggleEvent(unsigned control, unsigned wParam)
 {
-    if (BusyFlag() != 0)
+    if (::GuiRefreshOptions::SoundBusyFlag() != 0)
         return;
     if (control < CTRL_TOGGLE_FIRST || control > CTRL_TOGGLE_LAST)
         return;
@@ -158,7 +157,7 @@ bool CC_CDECL S4R_SoundDialog25MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_INIT:
-        BusyFlag() = 0;
+        ::GuiRefreshOptions::SoundBusyFlag() = 0;
         S4R_RefreshSoundDialog25Texts();
         S4R_RefreshSoundDialog25Values();
         break;

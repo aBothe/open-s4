@@ -15,7 +15,6 @@ using namespace game::states::game; /* CStateGame, SGameOptions and the panel co
 constexpr int32_t kDialog = 0x24;
 
 /* the busy flag of the refresh (0xA30CA0) */
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA0); }
 
 void Enable(int32_t ctrl, bool enable)
 {
@@ -43,7 +42,7 @@ void CC_CDECL S4R_RefreshDialog24Buttons(void)
     if (engine::IGuiEngine::Current() == nullptr)
         return;
 
-    BusyFlag() = 1;
+    ::GuiRefreshDialog24Buttons::Dialog24BusyFlag() = 1;
 
     const SGameOptions &o = *CStateGame::Current()->Options();
     Enable(kControlTextureQualityLow, o.textureQualityLowEnabled != 0);
@@ -90,5 +89,5 @@ void CC_CDECL S4R_RefreshDialog24Buttons(void)
     ResetRadio(kControlObjectHardwareOff);
     Select(o.objectHardware != 0 ? kControlObjectHardwareOn : kControlObjectHardwareOff);
 
-    BusyFlag() = 0;
+    ::GuiRefreshDialog24Buttons::Dialog24BusyFlag() = 0;
 }

@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
+#include "game/GuiRefreshAddOnPicture.hpp"
 
 /* The Add-On splash (factory 0x4C06A0, vtable 0x5D8970, 4 bytes): the start screen of the add-on (dialog 8 of
  * "Menu\GuiSetAOStartscreens.dat", procedure 0x532AD0 original) shown before the add-on's menus. Esc ends it and
@@ -11,8 +12,6 @@
 namespace game::states::addons {
 class CStateAOSplash : public CGameState {
 public:
-
-    static int &Param() { return GAME_VAR(int, 0x007B43CC); }
     static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B43C4); } /* bit 0: the last render time is set */
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43C8); }
     static uint8_t &EscFlag() { return GAME_VAR(uint8_t, 0x00A0A530); } /* cleared by Esc (its use is not known) */

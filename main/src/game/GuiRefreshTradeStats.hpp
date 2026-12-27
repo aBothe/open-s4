@@ -13,4 +13,11 @@
    last step enables or shows 0x421 and 0x424 by the game mode (+0x290 of CGameSettings) and the type. */
 void CC_CDECL S4R_RefreshTradeStatPanel(void);
 
+namespace GuiRefreshTradeStats {
+
+/* 0x00A094E4 */
+inline uint8_t &TradeStatsBusyFlag() { return GAME_VAR(uint8_t, 0x00A094E4); }
+
+} /* namespace GuiRefreshTradeStats */
+
 #endif

@@ -22,6 +22,8 @@
  *            slot 0 (flag 1), the attribute buffer is released, then the base destructor 0x58F740 (original) runs.
  *   0x5919B0 FindAttribute (thiscall, one stack argument: a C string; ret 4): the first attribute whose name (MsvcString at
  *            attribute +4) equals the string; returns the attribute, or the sentinel 0xA32B30 (a global of the original) when none.
+ *   0x591920 CreateChildElement (the body of slot 4, reached through the original thunk 0x5919A0; thiscall, one stack argument:
+ *            the owner; ret 4; returns the child or null). The name of the slot's role is a guess.
  */
 #ifndef S4R_IO_XML_XMLELEMENT_HPP
 #define S4R_IO_XML_XMLELEMENT_HPP
@@ -54,6 +56,9 @@ public:
     /* 0x5919B0 (thiscall, one stack argument: the name; ret 4): the attribute with that name among the attributes, or the sentinel 0xA32B30 */
     void *FindAttribute(const char *name);
 
+    /* 0x591920 (thiscall, one stack argument: the owner; ret 4; returns the child in eax, or null) */
+    XmlElement *CreateChildElement(game::COwnedObjectList *owner);
+
     uint8_t flag2C;                 /* +0x2C: the low byte of the constructor's source argument */
     void **attributeBegin;              /* +0x30 */
     void **attributeEnd;                /* +0x34 */
@@ -75,6 +80,7 @@ XmlElement *CC_THISCALL S4R_XmlElement_Construct(XmlElement *self, game::COwnedO
 XmlElement *CC_THISCALL S4R_XmlElement_ScalarDeletingDtor(XmlElement *self, uint32_t flags); /* 0x591560; ret 4 */
 void CC_THISCALL S4R_XmlElement_DestroyChildren(XmlElement *self);                                           /* 0x5915C0; ret 0 */
 void *CC_THISCALL S4R_XmlElement_FindAttribute(XmlElement *self, const char *name);                         /* 0x5919B0; ret 4 */
+XmlElement *CC_THISCALL S4R_XmlElement_CreateChildElement(XmlElement *self, game::COwnedObjectList *owner); /* 0x591920; ret 4 */
 
 } // namespace xml
 } // namespace io

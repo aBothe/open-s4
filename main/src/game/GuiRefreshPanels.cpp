@@ -11,10 +11,8 @@ namespace {
 const int kDialog2E = 0x2E;
 
 /* the byte 0x794830: the flag of the enable calls; the selection of control 0x6F2 is its inverse. The name is not known. */
-uint8_t &Dialog2EFlag() { return GAME_VAR(uint8_t, 0x00794830); }
 
 /* the busy flag 0xA18140 is 1 while S4R_RefreshDialog2EEnables runs; its meaning is not known */
-uint8_t &Dialog2EBusyFlag() { return GAME_VAR(uint8_t, 0x00A18140); }
 
 /* the four records of the loop: 12-byte entries from 0x794834. The code byte is at +0 and the value dword at +4 of each entry. The loop
    ends at 0x794868, where CSettlerStatisticInfo starts, so the records are not part of that object. */
@@ -27,7 +25,7 @@ int32_t RecordValue(int k) { return GAME_VAR(int32_t, kRecordBase + 4 + 12 * k);
    valueCtrl (S4R_SetValueTextDialog2E, the same order as the listing) */
 void EnablePairAndShowValue(engine::IGuiEngine *gui, int32_t a, int32_t b, int32_t valueCtrl, int32_t value)
 {
-    const bool flag = Dialog2EFlag() != 0;
+    const bool flag = ::GuiRefreshPanels::Dialog2EFlag() != 0;
     gui->EnableControl(kDialog2E, a, flag);
     gui->EnableControl(kDialog2E, b, flag);
     S4R_SetValueTextDialog2E(valueCtrl, value);
@@ -71,9 +69,9 @@ void CC_CDECL S4R_RefreshDialog2EEnables(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    Dialog2EBusyFlag() = 1;
-    gui->SelectControl(kDialog2E, 0x6F2, Dialog2EFlag() == 0);
+    ::GuiRefreshPanels::Dialog2EBusyFlag() = 1;
+    gui->SelectControl(kDialog2E, 0x6F2, ::GuiRefreshPanels::Dialog2EFlag() == 0);
     for (int k = 0; k < kRecordCount; ++k)
         ApplyRecord(gui, RecordCode(k), RecordValue(k));
-    Dialog2EBusyFlag() = 0;
+    ::GuiRefreshPanels::Dialog2EBusyFlag() = 0;
 }

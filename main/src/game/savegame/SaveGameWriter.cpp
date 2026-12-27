@@ -247,7 +247,7 @@ void SaveGameWriter::SaveGeneral()
     obj.b82c = 7;
     obj.f850 = *(const uint32_t *)(A + 0x2C);
     obj.f854 = *(const uint32_t *)(A + 0x30);
-    CopyNarrow(obj.dir, sizeof obj.dir, GAME_VAR(const char *, 0x007B4400));
+    CopyNarrow(obj.dir, sizeof obj.dir, ::game::savegame::SaveGameWriter::Dialog23ExtraText());
 
     S4R_CGameChunkGeneral_Crc(&obj);
     file_->WriteObjectChunk(0x82, 0, &obj, 0);

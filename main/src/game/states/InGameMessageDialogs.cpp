@@ -27,6 +27,7 @@
 #include "game/GuiRefreshResourceCollector.hpp"
 #include "game/GuiRefreshSelectionInfo.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/roles/buildings/CEyeCatcherRole.hpp"
 
 using namespace game::states::dialogproc;
 
@@ -54,7 +55,7 @@ bool CC_CDECL S4R_Dialog0F_MessageProc(int msg, int wParam, int lParam)
     constexpr int CONTROL = 0x1D9;
     switch (msg) {
     case MSG_TEXTS: {
-        uint8_t mode = GAME_VAR(uint8_t, 0x00794650);
+        uint8_t mode = ::game::roles::buildings::CEyeCatcherRole::StatTypeLow();
         bool visible = (mode == 0x28 || mode == 0x29 || mode == 0x2A);
         engine::IGuiEngine::Current()->SetControlVisibility(DIALOG, CONTROL, visible);
         S4R_RefreshEyeCatcherStats();
@@ -124,17 +125,17 @@ bool CC_CDECL S4R_Dialog1B_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        GAME_VAR(uint8_t, 0x00A18154) = 0;
+        ::GuiRefreshDialogs::GoodsBusyFlag() = 0;
         S4R_InitGoodsControlTable();
         S4R_RefreshGoodsSelection();
         return true;
     case MSG_SOUND:
-        if (GAME_VAR(uint8_t, 0x00A18154) != 0)
+        if (::GuiRefreshDialogs::GoodsBusyFlag() != 0)
             return true;
         S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT:
-        if (GAME_VAR(uint8_t, 0x00A18154) != 0)
+        if (::GuiRefreshDialogs::GoodsBusyFlag() != 0)
             return true;
         if (((unsigned)lParam & WORD_MASK) != 0x143)
             return true;
@@ -160,16 +161,16 @@ bool CC_CDECL S4R_Dialog1F_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        GAME_VAR(uint8_t, 0x00A30CBC) = 0;
+        ::GuiRefresh::Dialog1FBusyFlag() = 0;
         S4R_RefreshDialog1FValues();
         return true;
     case MSG_SOUND:
-        if (GAME_VAR(uint8_t, 0x00A30CBC) != 0)
+        if (::GuiRefresh::Dialog1FBusyFlag() != 0)
             return true;
         S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT:
-        if (GAME_VAR(uint8_t, 0x00A30CBC) != 0)
+        if (::GuiRefresh::Dialog1FBusyFlag() != 0)
             return true;
         if (((unsigned)lParam & WORD_MASK) != 0x546)
             return true;
@@ -258,7 +259,7 @@ bool CC_CDECL S4R_Dialog12_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        GAME_VAR(uint8_t, 0x00A094EC) = 0;
+        ::GuiRefreshResourceCollector::RefreshBusyFlag() = 0;
         S4R_RefreshResourceCollectorPanel();
         return true;
     case MSG_SOUND:
@@ -273,7 +274,7 @@ bool CC_CDECL S4R_Dialog12_MessageProc(int msg, int wParam, int lParam)
         else if (word == 0x43D)
             SendLogicThenSound(0x194, 0, 0);
         else if (word == 0x43E) {
-            if (GAME_VAR(uint8_t, 0x00A094EC) != 0)
+            if (::GuiRefreshResourceCollector::RefreshBusyFlag() != 0)
                 return true;
             SendLogicThenSound(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
         }
@@ -299,7 +300,7 @@ bool CC_CDECL S4R_Dialog14_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        GAME_VAR(uint8_t, 0x00A094F8) = 0;
+        ::GuiRefreshSelectionInfo::RefreshBusyFlag() = 0;
         S4R_RefreshSelectionInfo();
         return true;
     case MSG_SOUND:
@@ -312,7 +313,7 @@ bool CC_CDECL S4R_Dialog14_MessageProc(int msg, int wParam, int lParam)
         else if (word == 0x56C)
             SendLogicThenSound(0x194, 0, 0);
         else if (word == 0x56D) {
-            if (GAME_VAR(uint8_t, 0x00A094F8) != 0)
+            if (::GuiRefreshSelectionInfo::RefreshBusyFlag() != 0)
                 return true;
             SendLogicThenSound(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
         }

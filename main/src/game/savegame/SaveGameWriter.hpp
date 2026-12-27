@@ -20,6 +20,8 @@ namespace savegame {
 
 class SaveGameWriter {
 public:
+    /* 0x007B4400: the extra text of dialog 0x23 (a text pointer), copied into the save header */
+    static const char *&Dialog23ExtraText() { return GAME_VAR(const char *, 0x007B4400); }
     explicit SaveGameWriter(io::CMapFile *file) : file_(file) {}
 
     io::CMapFile *File() const { return file_; }

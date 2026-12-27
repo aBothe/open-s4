@@ -11,4 +11,18 @@
    S4R_SetValueTextDialog2E on one control; other codes do nothing. The busy flag is cleared. */
 void CC_CDECL S4R_RefreshDialog2EEnables(void);
 
+namespace GuiRefreshPanels {
+
+/* 0x00A18140 */
+inline uint8_t &Dialog2EBusyFlag() { return GAME_VAR(uint8_t, 0x00A18140); }
+
+} /* namespace GuiRefreshPanels */
+
+namespace GuiRefreshPanels {
+
+/* 0x00794830 */
+inline uint8_t &Dialog2EFlag() { return GAME_VAR(uint8_t, 0x00794830); }
+
+} /* namespace GuiRefreshPanels */
+
 #endif

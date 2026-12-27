@@ -18,7 +18,6 @@ namespace {
 constexpr int DIALOG_1E = 0x1E;
 
 /* the selection of the radio controls (0xA30CB8), shared with Dialog1EMessageProc.cpp */
-uint32_t &Selection() { return GAME_VAR(uint32_t, 0x00A30CB8); }
 
 /* the GUI engine (0xA32A0C) */
 engine::IGuiEngine *Gui() { return engine::IGuiEngine::Current(); }
@@ -28,7 +27,7 @@ engine::IGuiEngine *Gui() { return engine::IGuiEngine::Current(); }
 /* 0x567CC0 (cdecl, no arguments; ret 0; see the header comment above). */
 void CC_CDECL S4R_Dialog1EControls(void)
 {
-    Selection() = 0;
+    ::Dialog1EControls::Selection() = 0;
     if (resources::CTextManager::Current() == nullptr)
         return;
     if (game::CGameType::Current()->IsType3()) {

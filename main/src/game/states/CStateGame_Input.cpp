@@ -50,6 +50,8 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
+#include "game/CPlayTimeReminder.hpp"
+#include "game/script/ScriptNumberCommands.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -939,9 +941,9 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
                          "fmuls  %[k]\n\t"
                          "calll  *%[ftol]\n\t"
                          : "=a"(v)
-                         : [t] "m"(t), [k] "m"(*(const float *)0x005D6548), [ftol] "m"(kFtol)
+                         : [t] "m"(t), [k] "m"(::game::script::SecondsPerTick()), [ftol] "m"(kFtol)
                          : "edx", "ecx", "st", "memory");
-        CStateGame::SaveTime() = v;
+        ::game::CPlayTimeReminder::LastReminder() = v;
     }
     int shape = engine::IGfxEngine::Current()->GetCursorShape();
     engine::IGfxEngine::Current()->SetCursorShape(true, 4);

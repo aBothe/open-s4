@@ -103,7 +103,6 @@ const KindTooltip *KindTooltips() { return reinterpret_cast<const KindTooltip *>
 const StatEntry *StatEntries() { return reinterpret_cast<const StatEntry *>(0x005FB2D8u); }
 
 /* the busy flag of the refresh (0xA094F4): 1 while the refresh runs; the dispatcher writes it too */
-uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094F4); }
 
 /* 0x660A44 = "+%u" (read-only data): a positive count */
 const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660A44); }
@@ -117,7 +116,7 @@ int32_t CC_CDECL S4R_RefreshWorkshopPanel(void)
     if (gui == nullptr)
         return 0;
 
-    RefreshBusyFlag() = 1;
+    ::GuiRefreshWorkshop::RefreshBusyFlag() = 1;
 
     const WorkshopInfoView &info = *reinterpret_cast<const WorkshopInfoView *>(&game::info::CVehicleProductionInfo::Instance());
     const int32_t race = info.race;
@@ -199,7 +198,7 @@ int32_t CC_CDECL S4R_RefreshWorkshopPanel(void)
 
     /* the pending select flag is read, the busy flag is cleared, and a set flag selects control 0x565 and is cleared */
     const bool selectRequested = PendingSelectFlag() != 0;
-    RefreshBusyFlag() = 0;
+    ::GuiRefreshWorkshop::RefreshBusyFlag() = 0;
     if (!selectRequested)
         return 0; /* the original's eax is the flag's low byte here: 0 */
 

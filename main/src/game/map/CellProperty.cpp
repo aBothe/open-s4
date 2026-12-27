@@ -80,10 +80,6 @@ bool EitherOdd(int32_t x, int32_t y)
 }
 
 /* the mode global at 0xA325A4 (its name is not known; read as a signed value by the getters that use it) */
-int32_t ModeGlobal()
-{
-    return GAME_VAR(int32_t, 0x00A325A4);
-}
 
 /* one row of the property table at 0x665500: the tag byte, the getter (zero ends the table), the name text and a zero dword */
 struct PropertyRow {
@@ -259,7 +255,7 @@ uint32_t CellProperty::Fogging(int32_t x, int32_t y)
 {
     const uint32_t index = CellOf(x, y);
     CFogging *fogging = CFogging::Current();
-    const uint32_t mode = static_cast<uint32_t>(ModeGlobal());
+    const uint32_t mode = static_cast<uint32_t>(::game::map::CellProperty::InGameMode());
     switch (mode) {
     case 0:
         return fogging->CellLevelsPrimary(static_cast<int32_t>(index));
@@ -327,7 +323,7 @@ uint32_t CellProperty::WarMapEntityWord(int32_t x, int32_t y)
     if (EitherOdd(x, y)) {
         return 0;
     }
-    const int32_t remainder = ModeGlobal() % 5;
+    const int32_t remainder = ::game::map::CellProperty::InGameMode() % 5;
     const uint32_t index = BlockOf(x, y) * 5u + static_cast<uint32_t>(remainder);
     return *reinterpret_cast<const uint16_t *>(0x009A4692u + index * 4u);
 }
@@ -398,7 +394,7 @@ uint32_t CellProperty::XOrY(int32_t x, int32_t y)
 uint32_t CellProperty::RecordByteForMode(int32_t x, int32_t y)
 {
     const game::map::MapSector &sector = game::map::MapSector::Record(BlockOf(x, y));
-    const int32_t mode    = ModeGlobal();
+    const int32_t mode    = ::game::map::CellProperty::InGameMode();
     if (mode > 0) {
         return sector.Bucket(static_cast<uint32_t>(mode) - 1u); /* the byte at +0x1F + mode, i.e. +0x20 + (mode - 1) */
     }
@@ -408,7 +404,7 @@ uint32_t CellProperty::RecordByteForMode(int32_t x, int32_t y)
 /* 0x580890 (stdcall; ret 8): the word at 0x7DB3A8 + 42 * BlockOf + 2 * mode (the original's index is 21 * block + mode in words) */
 uint32_t CellProperty::RecordWordForMode(int32_t x, int32_t y)
 {
-    const uint32_t mode = static_cast<uint32_t>(ModeGlobal());
+    const uint32_t mode = static_cast<uint32_t>(::game::map::CellProperty::InGameMode());
     return game::map::MapSector::Record(BlockOf(x, y)).Word(mode);
 }
 

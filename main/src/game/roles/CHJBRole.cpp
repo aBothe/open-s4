@@ -32,6 +32,7 @@
 #include "game/CGameType.hpp"
 #include "game/cheats/CHJBMgr.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/map/CFogging.hpp"
 
 /* the logic's sender (CLogic +0x24) gets its slot 4 with (code, 0, x, y, 0, 0, 0); returns eax. The sender is read from the
    logic at each call, as the originals do. */
@@ -87,7 +88,7 @@ void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
     if (settler->HasFlag(game::simulation::ObjectFlags::OutOfAction))
         return;
     game::cheats::CHJBMgr::ActivePlayer() = static_cast<int>(settler->Player());
-    GAME_VAR(uint32_t, 0x00629BC8) = static_cast<uint32_t>(settler->id);
+    ::game::cheats::CHJBMgr::ResetFlag() = static_cast<uint32_t>(settler->id);
     game::cheats::CHJBMgr::Current()->Enabled();   /* vtable slot 0 (CHJBMgr has no subclass); the bool is not read */
 }
 
@@ -307,7 +308,7 @@ uint32_t CHJBRole::SendAndSearch(game::simulation::ObjectBase *settler, int32_t 
 
     const uint32_t owner = settler->Player();
     game::map::SpiralSearch ctx{};
-    ctx.Init(fx, fy, 6u); /* kind 6: count = SearchCount() (0x66E5D6) */
+    ctx.Init(fx, fy, 6u); /* kind 6: count = ::game::map::CFogging::SpreadCount() (0x66E5D6) */
     ctx.mask = game::ai::AIMaskTables::SearchMasks()[owner];
     ctx.limit = 0xFCu;
 

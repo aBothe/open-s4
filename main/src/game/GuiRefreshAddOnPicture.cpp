@@ -34,10 +34,8 @@
 namespace {
 
 /* the add-on picture index: a dword, -1 for none (its name is not known; the first switch works on index + 1) */
-int32_t &PictureIndex() { return GAME_VAR(int32_t, 0x007B43CC); }
 
 /* the scroller of the picture text (CTextScroller at 0xA09D30) */
-game::CTextScroller &PictureScroller() { return GAME_VAR(game::CTextScroller, 0x00A09D30); }
 
 /* the byte 0xA0A530 (CStateAOSplash::EscFlag): set once the picture's speech has started; a set flag skips the refresh */
 uint8_t &SpeechStarted() { return game::states::addons::CStateAOSplash::EscFlag(); }
@@ -61,7 +59,7 @@ void SetPictureImageAndText(uint32_t idx)
     }
     engine::IGuiEngine::Current()->SetImages(8, 0x7F, image, 0);
     const char *text = resources::CTextManager::Current()->GetText(textId);
-    PictureScroller().SetText(text);
+    ::game::CTextScroller::AddOnScroller().SetText(text);
 }
 
 /* the second switch: the number of the speech file of the index (idx = index + 1), 0 for the default */
@@ -90,10 +88,10 @@ void CC_CDECL S4R_RefreshAddOnPicture(void)
     if (resources::CTextManager::Current() == nullptr)
         return;
 
-    SetPictureImageAndText(static_cast<uint32_t>(PictureIndex()) + 1u);
+    SetPictureImageAndText(static_cast<uint32_t>(::GuiRefreshAddOnPicture::PictureIndex()) + 1u);
 
     char buf[0x100];
-    const uint32_t idx = static_cast<uint32_t>(PictureIndex()) + 1u;
+    const uint32_t idx = static_cast<uint32_t>(::GuiRefreshAddOnPicture::PictureIndex()) + 1u;
     const int number = idx <= 10u ? SpeechNumber(idx) : 0;
     if (idx <= 10u && number != 0) {
         crt_snprintf(buf, 0xFF, util::StaticStringAt(0x00A0A520).CStr(), number);

@@ -56,7 +56,6 @@ static_assert(sizeof(KindRecord) == 20, "KindRecord");
 static_assert(offsetof(KindRecord, tooltipText2) == 4, "tooltipText2");
 
 /* the busy byte of the panel refresh (0xA094E4): 1 while the refresh runs, 0 when it is done */
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A094E4); }
 
 const int8_t *TradePairs() { return reinterpret_cast<const int8_t *>(0x00794674u); }
 const ControlPair *ControlPairs() { return reinterpret_cast<const ControlPair *>(0x005FA8B4u); }
@@ -79,7 +78,7 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void)
     const int32_t race = static_cast<int8_t>(CTradingBuildingRole::StatRace());
     const int32_t type = static_cast<int8_t>(CTradingBuildingRole::StatTypeLow());
 
-    BusyFlag() = 1;
+    ::GuiRefreshTradeStats::TradeStatsBusyFlag() = 1;
     gui->SetImages(kDialog, kImageCtrl, game::GuiKindImages::StatisticImage(race, type, 0), 0);
     gui->SetText(kDialog, kTypeTextCtrl, game::GuiKindImages::TypeText(race, type));
 
@@ -141,5 +140,5 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void)
         gui->EnableControl(kDialog, kEnableCtrlA, true);
     }
 
-    BusyFlag() = 0;
+    ::GuiRefreshTradeStats::TradeStatsBusyFlag() = 0;
 }

@@ -27,17 +27,13 @@
 #include "game/GuiRefreshDialog13.hpp"
 #include "game/states/InGameMessageDialogsStorageWorkshop.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/roles/buildings/CMineRole.hpp"
 
 using namespace game::states::dialogproc;
 
 namespace {
 
 /* the busy, pending and state bytes of the three dialogs (the refresh functions named in the headers keep them) */
-uint8_t &StorageBusyFlag() { return GAME_VAR(uint8_t, 0x00A09508); }
-uint8_t &StoragePendingFlag() { return GAME_VAR(uint8_t, 0x00A0950B); }
-uint8_t &WorkshopBusyFlag() { return GAME_VAR(uint8_t, 0x00A094F4); }
-uint8_t &VehicleBusyFlag() { return GAME_VAR(uint8_t, 0x00A094F0); }
-uint8_t &VehicleStateType() { return GAME_VAR(uint8_t, 0x00794AC0); } /* the low byte of the type word (see CMineRole) */
 
 /* the same event as SendLogic(type, 0, 0), built by the imported constructor of EventEngine.dll (the original calls it) */
 void SendImportedLogic(unsigned type)
@@ -56,8 +52,8 @@ bool CC_CDECL S4R_Dialog17_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        StorageBusyFlag() = 0;
-        StoragePendingFlag() = 1;
+        ::GuiRefreshStatPanels::StorageBusyFlag() = 0;
+        ::GuiRefreshStatPanels::StoragePendingFlag() = 1;
         S4R_RefreshStorageStats();
         return true;
     case MSG_SOUND:
@@ -70,7 +66,7 @@ bool CC_CDECL S4R_Dialog17_MessageProc(int msg, int wParam, int lParam)
         else if (word == 0x646)
             SendImportedLogic(0x194);
         else if (word == 0x647) {
-            if (StorageBusyFlag() != 0)
+            if (::GuiRefreshStatPanels::StorageBusyFlag() != 0)
                 return true;
             SendLogic(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
         } else if (word == 0x657) {
@@ -103,7 +99,7 @@ bool CC_CDECL S4R_Dialog18_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        WorkshopBusyFlag() = 0;
+        ::GuiRefreshWorkshop::RefreshBusyFlag() = 0;
         S4R_RefreshWorkshopPanel();
         return true;
     case MSG_SOUND:
@@ -116,7 +112,7 @@ bool CC_CDECL S4R_Dialog18_MessageProc(int msg, int wParam, int lParam)
         else if (word == 0x554)
             SendImportedLogic(0x194);
         else if (word == 0x555) {
-            if (WorkshopBusyFlag() != 0)
+            if (::GuiRefreshWorkshop::RefreshBusyFlag() != 0)
                 return true;
             SendLogic(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
         } else if (word == 0x565) {
@@ -151,7 +147,7 @@ bool CC_CDECL S4R_Dialog13_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        VehicleBusyFlag() = 0;
+        ::GuiRefreshDialog13::Dialog13BusyFlag() = 0;
         S4R_RefreshDialog13Panel();
         return true;
     case MSG_SOUND:
@@ -164,16 +160,16 @@ bool CC_CDECL S4R_Dialog13_MessageProc(int msg, int wParam, int lParam)
         else if (word == 0x44A)
             SendImportedLogic(0x194);
         else if (word == 0x44B) {
-            if (VehicleBusyFlag() != 0)
+            if (::GuiRefreshDialog13::Dialog13BusyFlag() != 0)
                 return true;
             SendLogic(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
         } else if (word == 0x472) {
-            if (VehicleBusyFlag() != 0)
+            if (::GuiRefreshDialog13::Dialog13BusyFlag() != 0)
                 return true;
             if (Bit16((unsigned)wParam) != 0) {
-                if (VehicleStateType() == 0x15)
+                if (::game::roles::buildings::CMineRole::StatTypeLow() == 0x15)
                     SendLogic(0x1C4, 0, 0);
-                else if (VehicleStateType() == 0x16)
+                else if (::game::roles::buildings::CMineRole::StatTypeLow() == 0x16)
                     SendLogic(0x1C5, 0, 0);
                 /* other state types: no event, the sound still plays (the original's jump to the sound) */
             } else {

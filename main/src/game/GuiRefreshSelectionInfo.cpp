@@ -28,7 +28,6 @@ constexpr int32_t kCtrlNumber = 0x577;     /* the number 0x7944C0 as "%u" */
 constexpr int kBufSize = 0x20;
 
 /* the busy flag of the panel refreshes (0xA094F8; the dispatcher clears it before the call; not named elsewhere) */
-uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094F8); }
 
 /* the selected object's type (the low byte of its type word, 0x7944B0; signed in the original) */
 int32_t SelType() { return GAME_VAR(int8_t, 0x007944B0); }
@@ -73,7 +72,7 @@ void CC_CDECL S4R_RefreshSelectionInfo(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    RefreshBusyFlag() = 1;
+    ::GuiRefreshSelectionInfo::RefreshBusyFlag() = 1;
 
     const int32_t race = SelRace();
     const int32_t type = SelType();
@@ -117,5 +116,5 @@ void CC_CDECL S4R_RefreshSelectionInfo(void)
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), SelNumber());
     gui->SetText(kDialog, kCtrlNumber, buf);
 
-    RefreshBusyFlag() = 0;
+    ::GuiRefreshSelectionInfo::RefreshBusyFlag() = 0;
 }

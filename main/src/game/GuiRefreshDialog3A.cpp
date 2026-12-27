@@ -78,7 +78,7 @@ void CC_CDECL S4R_RefreshDialog3ARows(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    GAME_VAR(uint8_t, 0x00A18220) = 1;
+    ::GuiRefreshDialog3A::Dialog3ABusyFlag() = 1;
     CStateGame *const state = CStateGame::Current();
     if (SelectedRow(state) < 0)
         SelectedRow(state) = 0;
@@ -121,5 +121,5 @@ void CC_CDECL S4R_RefreshDialog3ARows(void)
     gui->EnableControl(kDialog3A, kFooterCtrl0, footerEnabled);
     gui->EnableControl(kDialog3A, kFooterCtrl1, footerEnabled);
     gui->EnableControl(kDialog3A, kFooterCtrl2, footerEnabled);
-    GAME_VAR(uint8_t, 0x00A18220) = 0;
+    ::GuiRefreshDialog3A::Dialog3ABusyFlag() = 0;
 }

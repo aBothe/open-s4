@@ -6,6 +6,8 @@
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
 #include "game/states/lobby/CMapEntry.hpp"
+#include "game/GuiRefreshRandomMapParameters.hpp"
+#include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 
 /* The map settings of a multiplayer game (RTTI CStateLobbyMapSettings, vtable 0x5D9640, the 0x14-byte object of the
  * factory 0x4D18F0). Rebuilt: the factory 0x4D18F0, the ctor 0x4D1950, the deleting dtor 0x4D1D70, the dtor 0x4D1D90,
@@ -27,9 +29,7 @@ public:
 
 
     static uint8_t &NetError() { return GAME_VAR(uint8_t, 0x007B7788); } /* set by the ctor (0); the HandleEvent (original) reads it */
-    static uint8_t &Arg() { return GAME_VAR(uint8_t, 0x007B76EC); } /* the flag of the ctor (the low byte) */
     static int &IsMulti() { return GAME_VAR(int, 0x007B76F4); } /* the list mode: 0 (SingleText), 1 (MultiText) or 2 (UserText); the ctor sets 1 when the flag is set, the HandleEvent sets 2 too */
-    static int &Sub() { return GAME_VAR(int, 0x007B7710); } /* 0 (the ctor) */
     static int &SelectedIndex() { return GAME_VAR(int, 0x007B7704); } /* the index given to SelectEntry by ScanMaps (-1 when the list is empty) */
     static msvc6::MsvcString &SelectedText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B7714); } /* the player text of the selected map (a copy of the settings +0x2C4) */
     static uint8_t &Flag24() { return GAME_VAR(uint8_t, 0x007B7724); } /* 1 when the selected entry's flags 0x30..0x33 sum to more than 1 */

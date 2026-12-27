@@ -171,7 +171,7 @@ void CC_CDECL CStateLobbyGameSettings::CodeStep()
         return;
     }
     const int index = ::game::CGameSettings::FindLocalPlayerIndex();
-    const Record *records = GAME_VAR(Record *, 0x007B765C);
+    const Record *records = ::game::states::lobby::CStateLobbyGameSettings::Records();
     CStateLobbyGameSettings::CodeFlag() = records[index].m_text24.len != 6;
 }
 

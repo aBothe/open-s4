@@ -7,6 +7,7 @@
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
+#include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 
 namespace {
 
@@ -68,11 +69,6 @@ uint8_t &RowsBusyFlag() { return GAME_VAR(uint8_t, 0x00A094DC); }
 int32_t RaceIndex() { return GAME_VAR(int32_t, 0x00A094E0); }
 
 /* the header bytes: the type (signed), the count (signed), the signed "+" count, the select flag and the visibility flag */
-int32_t HeaderType() { return GAME_VAR(int8_t, 0x00794258); }
-int32_t HeaderCount() { return GAME_VAR(int8_t, 0x00794260); }
-int32_t HeaderPlusCount() { return GAME_VAR(int8_t, 0x0079425F); }
-uint8_t HeaderSelectFlag() { return GAME_VAR(uint8_t, 0x0079425C); }
-uint8_t HeaderVisibleFlag() { return GAME_VAR(uint8_t, 0x0079425B); }
 
 /* the row pair of a row: the kind byte (unsigned, read as signed where the original uses movsx) and the signed argument byte */
 uint8_t RowKind(int32_t row) { return GAME_VAR(uint8_t, kRowPairsBase + kRowPairStride * static_cast<uintptr_t>(row)); }
@@ -139,16 +135,16 @@ void CC_CDECL S4R_RefreshRaceRows(void)
     RowsBusyFlag() = 1;
 
     const int32_t race = RaceIndex();
-    const int32_t type = HeaderType();
+    const int32_t type = static_cast<int8_t>(::game::roles::buildings::CMilitaryBuildingRole::StatTypeLow());
     gui->SetImages(kDialog, kRaceImageCtrl, game::GuiKindImages::StatisticImage(race, type, 0), 0);
     gui->SetText(kDialog, kTypeTextCtrl, game::GuiKindImages::TypeText(race, type));
 
     char buf[0x100];
-    const int32_t count = HeaderCount();
+    const int32_t count = static_cast<int8_t>(::game::roles::buildings::CMilitaryBuildingRole::StatCount1());
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(count));
     gui->SetText(kDialog, kCountTextCtrl, buf);
 
-    const int32_t plus = HeaderPlusCount();
+    const int32_t plus = static_cast<int8_t>(::game::roles::buildings::CMilitaryBuildingRole::StatCount0());
     if (plus > 0) {
         winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(plus));
         gui->SetText(kDialog, kPlusCountCtrl, buf);
@@ -157,8 +153,8 @@ void CC_CDECL S4R_RefreshRaceRows(void)
         gui->SetControlVisibility(kDialog, kPlusCountCtrl, false);
     }
 
-    gui->SelectControl(kDialog, kSelectCtrl, HeaderSelectFlag() == 0);
-    gui->SetControlVisibility(kDialog, kSelectCtrl, HeaderVisibleFlag() != 0);
+    gui->SelectControl(kDialog, kSelectCtrl, ::game::roles::buildings::CMilitaryBuildingRole::StatWorking() == 0);
+    gui->SetControlVisibility(kDialog, kSelectCtrl, ::game::roles::buildings::CMilitaryBuildingRole::StatByteB() != 0);
 
     for (int32_t k = 0; k < kRowsPerColumn; ++k) {
         RefreshRow(gui, k);

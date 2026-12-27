@@ -7,7 +7,6 @@
 namespace {
 
 /* the flag cleared by the call (byte 0xA161B4; its readers are not known yet) */
-uint8_t &ClockFlag() { return GAME_VAR(uint8_t, 0x00A161B4); }
 
 } /* namespace */
 
@@ -15,7 +14,7 @@ uint8_t &ClockFlag() { return GAME_VAR(uint8_t, 0x00A161B4); }
    eax left by 0x5420B0 is not read. */
 void CC_CDECL S4R_RefreshGameClock(void)
 {
-    ClockFlag() = 0;
+    ::GuiRefreshGameClock::ClockFlag() = 0;
     if (resources::CTextManager::Current() != nullptr)
         S4R_RefreshGameClockPanel();
 }

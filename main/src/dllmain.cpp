@@ -17,6 +17,7 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/names/CNameValueMap.hpp"
 #include "game/persistence/CLoadedObjectMap.hpp"
 #include "game/simulation/AddToOwnerBucket.hpp"
 #include "WrapperTrace.hpp"
@@ -803,6 +804,8 @@ struct Hook {
 }
 
 static const hooks::Hook kHooks[] = {
+    {0x00548070, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMDRandomMapParameters_DialogProcedure, "game::states::addons::CStateMDRandomMapParameters dialog procedure (0x548070; cdecl; ret)"},
+    {0x0048FF30, {0x6A, 0xFF, 0x68, 0x34, 0x5D}, (void *)game::names::S4R_CNameValueMap_Build, "CNameValueMap::Build"},
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
     {0x004F69B0, {0x8B, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_Trace, "Trace"},
     {0x00583710, {0x83, 0xEC, 0x10, 0x8D, 0x44}, (void *)S4R_GetFileVersion, "GetFileVersion", true},
@@ -7122,6 +7125,7 @@ static const hooks::Hook kHooks[] = {
     {0x00591580, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)io::xml::S4R_XmlElement_Construct, "io::xml::XmlElement::Construct (0x591580)"},
     {0x005915C0, {0x6A, 0xFF, 0x68, 0x13, 0xFB}, (void *)io::xml::S4R_XmlElement_DestroyChildren, "io::xml::XmlElement::DestroyChildren (0x5915C0)"},
     {0x005919B0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)io::xml::S4R_XmlElement_FindAttribute, "io::xml::XmlElement::FindAttribute (0x5919B0)"},
+    {0x00591920, {0x6A, 0xFF, 0x68, 0x53, 0xFB}, (void *)io::xml::S4R_XmlElement_CreateChildElement, "io::xml::XmlElement::CreateChildElement (0x591920; thiscall; one argument; ret 4; returns the child)"},
     {0x0058B910, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_ElementContentModel_ReadElementDecl, "io::xml::ElementContentModel::ReadElementDecl (0x58B910)"},
     {0x0058B490, {0x6A, 0xFF, 0x68, 0x00, 0xF4}, (void *)io::xml::S4R_XmlMisc_ReadMisc, "io::xml::XmlMisc::ReadMisc (0x58B490)"},
     {0x0058C340, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_AttDefaultValue_Read, "io::xml::AttDefaultValue::Read (0x58C340)"},
@@ -7352,6 +7356,7 @@ static const hooks::Hook kHooks[] = {
     {0x00590490, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)io::xml::S4R_AttDefaultList_Construct, "io::xml::AttDefaultList::Construct (0x590490; thiscall; two arguments; ret 8; returns this)"},
     {0x005904B0, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)io::xml::S4R_AttDefaultList_ScalarDeletingDtor, "io::xml::AttDefaultList scalar deleting dtor (0x5904B0; thiscall; ret 4)"},
     {0x005904D0, {0x51, 0x8B, 0x01, 0x56, 0x8B}, (void *)io::xml::S4R_AttDefaultList_ForwardSlot2, "io::xml::AttDefaultList::ForwardSlot2 (0x5904D0; vtable 0x604D30 slot 1; thiscall; ret 4)"},
+    {0x005906B0, {0x6A, 0xFF, 0x68, 0xB3, 0xF9}, (void *)io::xml::S4R_AttDefaultList_CreateChildList, "io::xml::AttDefaultList::CreateChildList (0x5906B0; thiscall; one argument; ret 4; returns the child)"},
     {0x00590740, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)io::xml::S4R_XmlNamedNode_Construct, "io::xml::XmlNamedNode::Construct (0x590740; thiscall; two arguments; ret 8; returns this)"},
     {0x00590760, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)io::xml::S4R_XmlNamedNode_ScalarDeletingDtor, "io::xml::XmlNamedNode scalar deleting dtor (0x590760; thiscall; ret 4)"},
     {0x00591560, {0x56, 0x8B, 0xF1, 0xE8, 0x58}, (void *)io::xml::S4R_XmlElement_ScalarDeletingDtor, "io::xml::XmlElement scalar deleting dtor (0x591560; thiscall; ret 4)"},

@@ -30,7 +30,6 @@ namespace {
 constexpr unsigned EVENT_COMMAND = 0x1D4;
 
 /* the busy flag of the list (0xA17AA4): set while S4R_RefreshSelectionFlags runs; the controls send nothing then */
-uint8_t &Dialog32BusyFlag() { return GAME_VAR(uint8_t, 0x00A17AA4); }
 
 /* the mode of the list (0xA17AA0): read by the refresh 0x54B260 and by the controls 0xD0, 0xDA, 0xDB and 0xDC */
 int32_t &Dialog32Mode() { return GAME_VAR(int32_t, 0x00A17AA0); }
@@ -88,7 +87,7 @@ unsigned ModeCommand(unsigned ctl, int32_t mode)
 /* a control with a fixed command: nothing while the busy flag is set; else the command with lParam = bit 16 of wParam, then the sound */
 void SendCommand(unsigned command, unsigned wParam)
 {
-    if (Dialog32BusyFlag() != 0)
+    if (::GuiRefresh::SelectionBusyFlag() != 0)
         return;
     SendLogicThenSound(EVENT_COMMAND, command, Bit16(wParam));
 }
@@ -96,7 +95,7 @@ void SendCommand(unsigned command, unsigned wParam)
 /* a control whose command depends on the mode: nothing while the busy flag is set; the sound plays even when the mode gives no command */
 void SendModeCommand(unsigned ctl, unsigned wParam)
 {
-    if (Dialog32BusyFlag() != 0)
+    if (::GuiRefresh::SelectionBusyFlag() != 0)
         return;
     const unsigned command = ModeCommand(ctl, Dialog32Mode());
     if (command != 0)
@@ -113,7 +112,7 @@ bool CC_CDECL S4R_Dialog32_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        Dialog32BusyFlag() = 0;
+        ::GuiRefresh::SelectionBusyFlag() = 0;
         Dialog32Mode() = LocalPlayerRecordWord();
         Dialog32Refresh();
         S4R_RefreshSelectionFlags();

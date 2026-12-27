@@ -13,6 +13,7 @@
 #include "resources/CTextManager.hpp"
 #include "Win32Imports.h"
 #include "engine/WinApi.hpp"
+#include "game/GuiRefreshDialog2DPanel.hpp"
 
 using game::states::menus::CStateMainMenu;
 using game::states::addons::CStateMDRandomMapParameters;
@@ -49,7 +50,6 @@ const int32_t *Dialog30ControlsSecond() { return reinterpret_cast<const int32_t 
 const int32_t *Dialog30ControlsThird() { return reinterpret_cast<const int32_t *>(0x005FFB84); }
 
 /* the busy flag of the selection list of dialog 0x32 (0xA17AA4): set while S4R_RefreshSelectionFlags runs */
-uint8_t &SelectionBusyFlag() { return GAME_VAR(uint8_t, 0x00A17AA4); }
 /* the 43 (index, flag) byte pairs of the selection list, from 0x794080 (the flag of pair k is at 0x794081 + 2k) */
 const int8_t *SelectionPairs() { return reinterpret_cast<const int8_t *>(0x00794080); }
 /* the control id of each index of the selection list (dword table at 0xA17AA8) */
@@ -179,7 +179,6 @@ static void SetCountTextOn(int dialog, int ctrl, int value)
 }
 
 /* the page of the slot labels (0x7B76BC): not named, set elsewhere */
-static int32_t SlotLabelDialog() { return GAME_VAR(int32_t, 0x007B76BC); }
 
 /* the control of a player's slot label: the table at 0x5FDD30 has rows of 0x2C bytes (11 dwords, one row per player of the nine); the
    first dword of the row is the control id */
@@ -213,7 +212,7 @@ void CC_CDECL S4R_RefreshSlotNumbers(int32_t player)
     const int32_t slot = settings->m_21c[player];
     const uint8_t flag = settings->m_1a0[player];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    const int32_t dialog = SlotLabelDialog();
+    const int32_t dialog = ::GuiRefresh::SettingsPageDialog();
     if (slot == -1) {
         /* the original returns here when the flag is clear, the player is in the slots and the player is not -1 */
         if (flag == 0 && inSlots && player != -1)
@@ -277,7 +276,7 @@ void CC_CDECL S4R_RefreshDialog30Counts(void)
    the flag address (0x794081 + 2k) is below 0x7940D7: 43 pairs. */
 void CC_CDECL S4R_RefreshSelectionFlags(void)
 {
-    SelectionBusyFlag() = 1;
+    ::GuiRefresh::SelectionBusyFlag() = 1;
     const int8_t *pairs = SelectionPairs();
     const int32_t *controls = SelectionControls();
     for (int k = 0; k < 43; ++k) {
@@ -287,13 +286,12 @@ void CC_CDECL S4R_RefreshSelectionFlags(void)
         if (control >= 0)
             engine::IGuiEngine::Current()->SelectControl(0x32, control, selected);
     }
-    SelectionBusyFlag() = 0;
+    ::GuiRefresh::SelectionBusyFlag() = 0;
 }
 
 namespace {
 
 /* the busy flag of dialog 0x1F (0xA30CBC): set while its values are refreshed (not rebuilt) */
-uint8_t &Dialog1FBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CBC); }
 
 /* the byte 0x794870: when it is 0, control 0x546 of dialog 0x1F is selected (its meaning is not known) */
 uint8_t &Dialog1FSelectFlag() { return GAME_VAR(uint8_t, 0x00794870); }
@@ -332,7 +330,7 @@ void CC_CDECL S4R_RefreshDialog1FValues(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    Dialog1FBusyFlag() = 1;
+    ::GuiRefresh::Dialog1FBusyFlag() = 1;
     gui->SelectControl(0x1F, 0x546, Dialog1FSelectFlag() == 0);
     char buf[32];
     for (int k = 0; k < kDialog1FSlotCount; ++k) {
@@ -354,7 +352,7 @@ void CC_CDECL S4R_RefreshDialog1FValues(void)
     gui->SetText(0x1F, 0x54B, buf);
     wsprintfA(buf, "(%u/%u)", Dialog1FNumerator(), Dialog1FDenominator());
     gui->SetText(0x1F, 0x54C, buf);
-    Dialog1FBusyFlag() = 0;
+    ::GuiRefresh::Dialog1FBusyFlag() = 0;
 }
 
 namespace {
@@ -375,7 +373,6 @@ static_assert(sizeof(SDialog1ERecord) == 0x18, "SDialog1ERecord");
 const int kDialog1ERecordCount = 6; /* 0x794110 .. 0x7941A0 */
 SDialog1ERecord *Dialog1ERecords() { return reinterpret_cast<SDialog1ERecord *>(0x00794110); }
 int32_t Dialog1ETotal() { return GAME_VAR(int32_t, 0x007941A0); }
-bool Dialog1EButtonsEnabled() { return GAME_VAR(uint8_t, 0x007941A4) != 0; }
 
 } /* namespace */
 
@@ -403,7 +400,7 @@ void CC_CDECL S4R_RefreshDialog1ERows(void)
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     for (int ctrl = 0x4F4; ctrl <= 0x4F8; ++ctrl)
-        gui->EnableControl(0x1E, ctrl, Dialog1EButtonsEnabled());
+        gui->EnableControl(0x1E, ctrl, ::GuiRefresh::Dialog1EButtonsEnabledByte() != 0);
     S4R_SetDialog1ERow(0x4EE, Dialog1ETotal(), -1, 0, -1, 0, -1, 0);
     for (int i = 0; i < kDialog1ERecordCount; ++i) {
         const SDialog1ERecord &r = Dialog1ERecords()[i];
@@ -468,7 +465,7 @@ bool FillPercentRow(int32_t dialog, const game::GuiPercentRow *row, int32_t text
 void CC_CDECL S4R_RefreshPercentRow2D(game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl)
 {
     if (FillPercentRow(0x2D, row, textCtrl, sliderCtrl) && textCtrl != 0x5A2)
-        GAME_VAR(uint8_t, 0x00A09500) = 0;
+        ::GuiRefreshDialog2DPanel::RowSelectFlag() = 0;
 }
 
 /* 0x52DAF0 (cdecl, three arguments; ret 0): the same row on dialog 0x2C, without the flag. */

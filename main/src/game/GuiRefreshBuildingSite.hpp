@@ -13,4 +13,11 @@
    of byte 0x794AFC) and of control 0x1A1 (byte 0x794B10). The busy flag is cleared. */
 void CC_CDECL S4R_RefreshBuildingSitePanel(void);
 
+namespace GuiRefreshBuildingSite {
+
+/* 0x00A094D0 */
+inline uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094D0); }
+
+} /* namespace GuiRefreshBuildingSite */
+
 #endif

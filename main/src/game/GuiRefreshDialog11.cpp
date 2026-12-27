@@ -36,8 +36,8 @@ void CC_CDECL S4R_RefreshDialog11Rows(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    GAME_VAR(uint8_t, 0x00A18210) = 1;
-    gui->SelectControl(kDialog11, kSelectCtrl, GAME_VAR(uint8_t, 0x00793FB1) == 0);
+    ::GuiRefreshDialog11::Byte18210() = 1;
+    gui->SelectControl(kDialog11, kSelectCtrl, ::GuiRefreshDialog11::Byte793FB1() == 0);
     for (uint32_t i = 0; i < kRowRecordCount; ++i) {
         const uint32_t record = kRowRecordBase + i * kRowRecordStride;
         const int32_t key = GAME_VAR(int32_t, record);
@@ -49,5 +49,5 @@ void CC_CDECL S4R_RefreshDialog11Rows(void)
             }
         }
     }
-    GAME_VAR(uint8_t, 0x00A18210) = 0;
+    ::GuiRefreshDialog11::Byte18210() = 0;
 }

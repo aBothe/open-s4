@@ -49,7 +49,6 @@ constexpr unsigned EVENT_PANEL = 0x1F; /* the event type of the controls (meanin
 constexpr int CONTROL_NONE = -1;
 
 /* the busy flag of the panel (0xA30CA0): set by the button refresh, while the controls must not act */
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA0); }
 
 /* the game options (CStateGame + 0xE4); the original reads the fields through the CStateGame pointer, as here */
 game::states::game::SGameOptions &Options() { return *game::states::game::CStateGame::Current()->Options(); }
@@ -70,7 +69,7 @@ void SendPanelEvent(PanelSetting setting, unsigned value)
 /* msg 3: the control with its event (see the header comment) */
 void ControlEvent(unsigned control, unsigned wParam)
 {
-    if (BusyFlag() != 0)
+    if (::GuiRefreshDialog24Buttons::Dialog24BusyFlag() != 0)
         return;
     if (control < CTRL_FIRST || control > CTRL_LAST)
         return;
@@ -151,7 +150,7 @@ bool CC_CDECL S4R_PanelDialog24MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_INIT:
-        BusyFlag() = 0;
+        ::GuiRefreshDialog24Buttons::Dialog24BusyFlag() = 0;
         S4R_RefreshDialog36Texts();
         S4R_RefreshDialog24Buttons();
         break;

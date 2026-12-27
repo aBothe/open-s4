@@ -20,4 +20,25 @@ void CC_CDECL S4R_RefreshStorageStats(void);
    cleared, and control 0x158 is selected when the pending select flag (PendingSelectFlag, 0xA094F1) was set (the flag is cleared then). */
 void CC_CDECL S4R_RefreshBarracksStats(void);
 
+namespace GuiRefreshStatPanels {
+
+/* 0x00A094CC */
+inline uint8_t &BarracksBusyFlag() { return GAME_VAR(uint8_t, 0x00A094CC); }
+
+} /* namespace GuiRefreshStatPanels */
+
+namespace GuiRefreshStatPanels {
+
+/* 0x00A09508 */
+inline uint8_t &StorageBusyFlag() { return GAME_VAR(uint8_t, 0x00A09508); }
+
+} /* namespace GuiRefreshStatPanels */
+
+namespace GuiRefreshStatPanels {
+
+/* 0x00A0950B */
+inline uint8_t &StoragePendingFlag() { return GAME_VAR(uint8_t, 0x00A0950B); }
+
+} /* namespace GuiRefreshStatPanels */
+
 #endif

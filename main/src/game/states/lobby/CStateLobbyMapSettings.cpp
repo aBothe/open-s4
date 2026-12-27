@@ -38,6 +38,7 @@
 #include "game/GuiRefresh.hpp"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
+#include "game/GuiRefreshRandomMapParameters.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CMapEntry;
@@ -101,7 +102,7 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
     flag = (uint8_t)flagArg;
     word08 = 0;
     byte0C = 1;
-    CStateLobbyMapSettings::Arg() = flag;
+    ::GuiRefreshRandomMapParameters::Byte76EC() = flag;
 
     if (::game::net::CNetGame::Current() != nullptr) {
         void **vt = *(void ***)::game::net::CNetGame::Current();
@@ -125,7 +126,7 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
     AssignNamedText(CStateLobbyMapSettings::MultiText(), "Multiplayer", flag);
     AssignNamedText(CStateLobbyMapSettings::UserText(), "User", flag);
 
-    CStateLobbyMapSettings::Sub() = 0;
+    ::game::states::addons::CStateMDRandomMapParameters::Unnamed7710() = 0;
     CStateLobbyMapSettings::IsMulti() = (flag != 0) ? 1 : 0;
     Open();
     CStateLobbyMapSettings::Cursor() = CStateLobbyMapSettings::Entries();
@@ -239,7 +240,7 @@ static int InvertWhen(int v, uint8_t invert)
  *   1: the signed key24: (first <= second) ? -1 : 1
  *   2: the signed key20: the same
  *   3: the unsigned flag30 byte: (first < second) ? 1 : -1
- *   4: the unsigned flag33 byte when the global flag Arg() is not 0, else flag31; the same as 3
+ *   4: the unsigned flag33 byte when the global flag ::GuiRefreshRandomMapParameters::Byte76EC() is not 0, else flag31; the same as 3
  * Each result is inverted when byte0C is not 0. */
 int CStateLobbyMapSettings::CompareEntries(int first, int second)
 {
@@ -268,7 +269,7 @@ int CStateLobbyMapSettings::CompareEntries(int first, int second)
                 return InvertWhen(a->flag30 < b->flag30 ? 1 : -1, invert);
             break;
         case 4: {
-            const bool useFlag33 = CStateLobbyMapSettings::Arg() != 0;
+            const bool useFlag33 = ::GuiRefreshRandomMapParameters::Byte76EC() != 0;
             const uint8_t av = useFlag33 ? a->flag33 : a->flag31;
             const uint8_t bv = useFlag33 ? b->flag33 : b->flag31;
             if (av != bv)
@@ -321,7 +322,7 @@ static bool AddOnsPresent(const ::game::CGameSettings *s)
 
 /* 0x4D1DF0 (thiscall, no stack arguments, ret 0): the map scanner. Clears the list, then finds the maps in
  * "Map\<Singleplayer or Multiplayer>\*.MAP": each file is loaded as the game settings (LoadMap); a map is kept when it
- * loads, is not a campaign or editor map, has its add-ons and passes the list filter of the mode (Arg() selects the flag
+ * loads, is not a campaign or editor map, has its add-ons and passes the list filter of the mode (::GuiRefreshRandomMapParameters::Byte76EC() selects the flag
  * 0x308 or 0x309). A kept map gets its entry in the list at the count. The selection is 0 (the first map), or -1 when there
  * is none. Returns the count. The original leaves the entry of a filtered-out map in its slot (not counted), and the next
  * file replaces the slot's pointer, so that object is not freed (kept; see BUGS.md). */
@@ -393,8 +394,8 @@ int CStateLobbyMapSettings::ScanMaps()
                 keep = AddOnsPresent(s);
 
             if (keep) {
-                /* the list filter: the flag 0x308 (multiplayer) when Arg() is set, else 0x309 (single player) */
-                const bool listed = (Arg() != 0) ? (s->m_listAsMultiplayer != 0) : (s->m_listAsSinglePlayer != 0);
+                /* the list filter: the flag 0x308 (multiplayer) when ::GuiRefreshRandomMapParameters::Byte76EC() is set, else 0x309 (single player) */
+                const bool listed = (::GuiRefreshRandomMapParameters::Byte76EC() != 0) ? (s->m_listAsMultiplayer != 0) : (s->m_listAsSinglePlayer != 0);
                 if (!listed) {
                     /* filtered out: the entry stays in its slot and is not counted (the original's behaviour) */
                     continue;
@@ -409,7 +410,7 @@ int CStateLobbyMapSettings::ScanMaps()
                 e->flag30 = s->m_313;
                 e->flag32 = s->m_310;
                 e->flag33 = s->m_311;
-                e->flag31 = (Arg() != 0) ? 0 : s->m_312;
+                e->flag31 = (::GuiRefreshRandomMapParameters::Byte76EC() != 0) ? 0 : s->m_312;
                 e->flag34 = s->m_314;
                 e->flag35 = 0;
                 e->reserved3C = 0;
@@ -497,7 +498,7 @@ void CStateLobbyMapSettings::SelectEntry(int index)
     msvc6::MsvcString name;
     name.InitEmpty();
     name.Assign(e->strB);
-    ::game::CGameSettings::Current()->LoadMap(name, 1, 0, 1, 0, Sub(), -1, -1, 0, 0);
+    ::game::CGameSettings::Current()->LoadMap(name, 1, 0, 1, 0, ::game::states::addons::CStateMDRandomMapParameters::Unnamed7710(), -1, -1, 0, 0);
 
     const int dlg = ::game::states::menus::CStateMainMenu::CurrentDialog();
     engine::IGuiEngine *gui = engine::IGuiEngine::Current();
@@ -522,7 +523,7 @@ void CStateLobbyMapSettings::SelectEntry(int index)
     Globals::Minerals() = e->mapData28;
     Globals::Cycle() = e->cycle;
     SelectedText().Assign(s->m_playerText);
-    if (Arg() != 0)
+    if (::GuiRefreshRandomMapParameters::Byte76EC() != 0)
         e->flag31 = 0;
     Flag24() = (e->flag33 + e->flag32 + e->flag31 + e->flag30 > 1) ? 1 : 0;
 
@@ -675,7 +676,7 @@ void CStateLobbyMapSettings::RefreshList()
         gui->SetFontTemplate(dialog, ctrl[2], font);
 
         gui->SetControlVisibility(dialog, ctrl[3], e->flag30 != 0);
-        gui->SetControlVisibility(dialog, ctrl[4], (Arg() != 0 ? e->flag34 : e->flag31) != 0);
+        gui->SetControlVisibility(dialog, ctrl[4], (::GuiRefreshRandomMapParameters::Byte76EC() != 0 ? e->flag34 : e->flag31) != 0);
         gui->SetControlVisibility(dialog, ctrl[5], e->flag32 != 0);
     }
 

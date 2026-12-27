@@ -13,10 +13,8 @@ namespace {
 const int kDialog36 = 0x36;
 
 /* the busy flag (0xA18128): 1 while this refresh runs; its meaning is not known */
-uint8_t &Dialog36BusyFlag() { return GAME_VAR(uint8_t, 0x00A18128); }
 
 /* the current key of dialog 0x36 (0xA18130) */
-int32_t Dialog36Key() { return GAME_VAR(int32_t, 0x00A18130); }
 
 /* the rows: 43 records of 16 bytes from 0xA17E78 (row r at 0xA17E78 + 16r). The fields are the key (+0), ctrlA (+4), ctrlB (+8, -1 when the row
    has no second control) and the value (+0xC: the rule byte, sign-extended, written by this refresh). */
@@ -56,12 +54,12 @@ int32_t LocalPlayer() { return game::CPlayerManager::LocalPlayer(); }
 void CC_CDECL S4R_RefreshDialog36Flags(void)
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    Dialog36BusyFlag() = 1;
+    ::GuiRefreshDialog36Flags::Dialog36BusyFlag() = 1;
     for (int32_t k = 0; k < 4; ++k)
         KeyFlag(k) = 1;
 
     /* the rows 1..42 (row 0 is not visited by this refresh) */
-    const int32_t key = Dialog36Key();
+    const int32_t key = ::GuiRefreshDialog36Flags::Dialog36Key();
     for (int32_t r = 1; r < 43; ++r) {
         const bool active = RowRule(r) > 0;
         const int32_t rowKey = RowKey(r);
@@ -102,5 +100,5 @@ void CC_CDECL S4R_RefreshDialog36Flags(void)
         }
     }
 
-    Dialog36BusyFlag() = 0;
+    ::GuiRefreshDialog36Flags::Dialog36BusyFlag() = 0;
 }

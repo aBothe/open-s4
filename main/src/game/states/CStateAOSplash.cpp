@@ -44,7 +44,7 @@ CStateAOSplash::CStateAOSplash(int param)
     /* the game's vtable 0x005D8970 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005D8970;
     SetGuiModeIfNeeded();
-    CStateAOSplash::Param() = param;
+    ::GuiRefreshAddOnPicture::PictureIndex() = param;
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
 }
@@ -131,10 +131,10 @@ bool CC_CDECL S4R_CStateAOSplash_DialogProc(int event, int ctrl, int param)
     case 3:
         switch (ctrl & 0xFFFF) {
         case CTRL_AO_SPLASH_UP:
-            GAME_VAR(::game::CTextScroller, 0x00A09D30).Up();
+            ::game::CTextScroller::AddOnScroller().Up();
             break;
         case CTRL_AO_SPLASH_DOWN:
-            GAME_VAR(::game::CTextScroller, 0x00A09D30).Down();
+            ::game::CTextScroller::AddOnScroller().Down();
             break;
         case CTRL_AO_SPLASH_OK: {
             S4R_GuiSound(2);
@@ -158,9 +158,9 @@ bool CC_CDECL S4R_CStateAOSplash_DialogProc(int event, int ctrl, int param)
     case 10: {
         int16_t wheel = (int16_t)((unsigned)ctrl >> 16);
         if (wheel > 0)
-            GAME_VAR(::game::CTextScroller, 0x00A09D30).Up();
+            ::game::CTextScroller::AddOnScroller().Up();
         else if (wheel < 0)
-            GAME_VAR(::game::CTextScroller, 0x00A09D30).Down();
+            ::game::CTextScroller::AddOnScroller().Down();
         break;
     }
     default:

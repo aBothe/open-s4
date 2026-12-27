@@ -43,6 +43,7 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CPlayerManager.hpp"
 #include "engine/CellKind.hpp"
+#include "config/CConfigManager.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -296,7 +297,7 @@ void CLogic::Update()
     ((void (CC_THISCALL *)(void *))VFUNC(a, 4))(a);
     ((void (CC_THISCALL *)(void *))VFUNC(b, 24))(b);
     UpdateCursor();
-    if (!NoAmbientSound())
+    if (!::config::CConfigManager::MP3UserFolder())
         UpdateAmbientSound();
 }
 

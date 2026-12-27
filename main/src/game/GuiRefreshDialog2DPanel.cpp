@@ -45,9 +45,7 @@ const char *PercentFormat() { return reinterpret_cast<const char *>(0x00660A48);
 const char *UnsignedFormat() { return reinterpret_cast<const char *>(0x0062CC14); }
 
 /* the pending flag (0xA094FF): sends the two messages before the button is disabled */
-uint8_t &PendingMessageFlag() { return GAME_VAR(uint8_t, 0x00A094FF); }
 /* the select flag (0xA09500): set by the percent rows, selects control 0x5A4 when set */
-uint8_t &RowSelectFlag() { return GAME_VAR(uint8_t, 0x00A09500); }
 
 /* a dword of the tables and of the counts */
 int32_t Dword(uintptr_t address) { return GAME_VAR(int32_t, address); }
@@ -85,12 +83,12 @@ void CC_CDECL S4R_RefreshDialog2DPanel(void)
 
     const game::GuiPercentRow *const rowB = Row(kFixedRowB);
     if (rowB->part == 0 && rowB->rest == 0) {
-        if (PendingMessageFlag() != 0) {
+        if (::GuiRefreshDialog2DPanel::PendingMessageFlag() != 0) {
             SendPendingMessages();
-            PendingMessageFlag() = 0;
+            ::GuiRefreshDialog2DPanel::PendingMessageFlag() = 0;
         }
         engine::IGuiEngine::Current()->EnableControl(kDialog, kButtonCtrl, false);
-        RowSelectFlag() = 0;
+        ::GuiRefreshDialog2DPanel::RowSelectFlag() = 0;
     } else {
         engine::IGuiEngine::Current()->EnableControl(kDialog, kButtonCtrl, true);
     }
@@ -105,8 +103,8 @@ void CC_CDECL S4R_RefreshDialog2DPanel(void)
     winapi::user32::wsprintfA(buf, UnsignedFormat(), static_cast<uint32_t>(Dword(0x00794AB4)));
     engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlC, buf);
 
-    if (RowSelectFlag() != 0) {
+    if (::GuiRefreshDialog2DPanel::RowSelectFlag() != 0) {
         engine::IGuiEngine::Current()->SelectControl(kDialog, kButtonCtrl, true);
-        RowSelectFlag() = 0;
+        ::GuiRefreshDialog2DPanel::RowSelectFlag() = 0;
     }
 }

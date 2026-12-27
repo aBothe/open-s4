@@ -5,6 +5,8 @@
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
 #include "game/states/SGameOptions.hpp"
+#include "game/CPlayTimeReminder.hpp"
+#include "game/net/CMessageStacks.hpp"
 
 /* The game result event (0x37): wParam = the winning team. It is the event that ends a game with a win: a victory
    condition sends it, and so does the chat cheat "!win". Per the project notes it is used for nothing else; the
@@ -47,14 +49,10 @@ public:
     static int &ChatMask() { return GAME_VAR(int, 0x007B8C70); } /* the players the chat goes to, bit n = player n + 1 */
     static DWORD &DesyncTimeRandom() { return GAME_VAR(DWORD, 0x007B65E8); }
     static DWORD &DesyncTimeUpdate() { return GAME_VAR(DWORD, 0x007B65EC); }
-    static int &SaveTime() { return GAME_VAR(int, 0x007B75BC); }
     static uint8_t &ExtrasEconomyGame() { return GAME_VAR(uint8_t, 0x00A30E38); } /* set when dialog 8 opens */
     static unsigned &RenderSkipLimit() { return GAME_VAR(unsigned, 0x007B65B0); } /* render history below this: render although on time */
     static unsigned &CurrentTick() { return GAME_VAR(unsigned, 0x00A329FC); }
     static int &SavedCursor() { return GAME_VAR(int, 0x007B4590); }
-    /* the hardware flags of FillOptions (CStateGame_Options.cpp); not config variables */
-    /* tested against the event engine's target handle (CStateGame_Run.cpp) */
-    static unsigned &SyncPlayerMask() { return GAME_VAR(unsigned, 0x0066480C); }
 
     static CStateGame *&Current() { return GAME_VAR(CStateGame *, 0x00A32A04); } /* the pointer at 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */
     /* the game speed (0x652250): 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */

@@ -36,15 +36,13 @@ constexpr int32_t BUTTON_LPARAM[] = { 0, 5, -5, 1, -1 };
 constexpr unsigned EVENT_DIALOG1E = 0x1E1;         /* the logic event of the buttons */
 
 /* the selection of the radio controls (0xA30CB8): stored by msg 3, cleared by the routine 0x567CC0, sent as wParam */
-uint32_t &Selection() { return GAME_VAR(uint32_t, 0x00A30CB8); }
 
 /* the byte 0x7941A4: the buttons of the dialog are enabled (set by the refresh 0x567A40); the events are sent only then */
-bool ButtonsEnabled() { return GAME_VAR(uint8_t, 0x007941A4) != 0; }
 
 /* a CEvn_Logic 0x1E1 (wParam the selection, player 0, lParam as given) sent to the event engine */
 void SendButtonEvent(int32_t lParam)
 {
-    engine::CEvn_Logic ev(EVENT_DIALOG1E, Selection(), 0);
+    engine::CEvn_Logic ev(EVENT_DIALOG1E, ::Dialog1EControls::Selection(), 0);
     ev.lParam = static_cast<unsigned>(lParam);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
@@ -67,9 +65,9 @@ bool CC_CDECL S4R_Dialog1E_MessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT: {
         const unsigned control = (unsigned)wParam & WORD_MASK;
         if (control >= CONTROL_RADIO_FIRST && control <= CONTROL_RADIO_LAST) {
-            Selection() = RADIO_SELECTION[control - CONTROL_RADIO_FIRST];
+            ::Dialog1EControls::Selection() = RADIO_SELECTION[control - CONTROL_RADIO_FIRST];
         } else if (control >= CONTROL_BUTTON_FIRST && control <= CONTROL_BUTTON_LAST) {
-            if (ButtonsEnabled())
+            if (::GuiRefresh::Dialog1EButtonsEnabledByte() != 0)
                 SendButtonEvent(BUTTON_LPARAM[control - CONTROL_BUTTON_FIRST]);
         }
         return true;

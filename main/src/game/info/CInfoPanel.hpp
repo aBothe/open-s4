@@ -9,6 +9,8 @@ namespace game::info {
 
 class CInfoPanel {
 public:
+    /* 0x007943A0: the count of the entries (signed), read on every pass of the info panel */
+    static int32_t &EntryCount() { return GAME_VAR(int32_t, 0x007943A0); }
     /* +0x793FC0 (guess): a table of 16-byte records; bytes +0, +1 and +2 of a record are read as signed values. */
     static constexpr uint32_t kRecordTable = 0x00793FC0;
 

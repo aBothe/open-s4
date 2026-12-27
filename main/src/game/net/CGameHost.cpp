@@ -91,7 +91,7 @@ bool CGameHost::TickReady(bool commit)
         return blocked();
     }
     /* the sync mask (0x66480C, the player bits) against tick658: only with deliverAsync */
-    if ((game::states::game::CStateGame::SyncPlayerMask() & static_cast<uint32_t>(stacks->tick658)) && deliverAsync) {
+    if ((static_cast<unsigned>(::game::net::CMessageStacks::SyncPlayerMask()) & static_cast<uint32_t>(stacks->tick658)) && deliverAsync) {
         uint32_t mask = 0;
         if (!stacks->CheckTick(Tick2() + 1, &mask)) {
             WaitForPlayers(mask);

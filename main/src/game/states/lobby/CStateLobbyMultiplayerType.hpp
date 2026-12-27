@@ -5,6 +5,7 @@
 #include "msvc6.h"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
+#include "config/CConfigManager.hpp"
 
 /* The multiplayer type menu (the screen of "Multiplayer" with its three buttons): factory 0x4D3A10 (the state, 4 bytes,
  * vtable 0x5D9724). Its dialog is 1 (procedure 0x549480 original); the buttons 0x9D8, 0x9D9 and 0x9DB send the commands
@@ -16,7 +17,6 @@ public:
     static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B873A); } /* bit 0: the last render time is set */
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8734); }
     static int &Flag() { return GAME_VAR(int, 0x007B8D58); } /* selects CopyText_7B8C98 / 7B8C38 (flag set) or 7B8B88 / 7B8CF0 */
-    static int &Type() { return GAME_VAR(int, 0x007B8D48); } /* 1: the first text of each pair */
     static msvc6::MsvcString &TextA() { return GAME_VAR(msvc6::MsvcString, 0x007B8C38); }
     static msvc6::MsvcString &TextB() { return GAME_VAR(msvc6::MsvcString, 0x007B8C98); }
     static msvc6::MsvcString &TextC() { return GAME_VAR(msvc6::MsvcString, 0x007B8B88); }

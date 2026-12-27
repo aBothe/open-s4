@@ -26,6 +26,7 @@
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/LobbyGameSettingsDialogProc.hpp"
+#include "game/GuiRefresh.hpp"
 
 namespace dp = ::game::states::dialogproc;
 
@@ -77,14 +78,11 @@ constexpr SlotEventCtrl kSlotEvents[8] = {
 };
 
 /* the GUI engine's control ids of the procedure's pages */
-int32_t Page() { return ::game::states::lobby::CStateLobbyGameSettings::PageDialog(); }
+int32_t Page() { return ::GuiRefresh::SettingsPageDialog(); }
 ::engine::IGuiEngine *Gui() { return ::engine::IGuiEngine::Current(); }
 
 /* the globals of the procedure (their names are not known; see the file comment) */
-int32_t &SelectedSlot() { return GAME_VAR(int32_t, 0x00661518); }
-uint8_t &ClickGate() { return GAME_VAR(uint8_t, 0x00A15860); }
 uint8_t &OpenBusy() { return GAME_VAR(uint8_t, 0x00A1585A); }
-uint8_t &SkipFlag7672() { return GAME_VAR(uint8_t, 0x007B7672); }
 int32_t &LineTopLimit() { return GAME_VAR(int32_t, 0x00A15854); }
 
 /* the settings object (0x7B65C0); the procedure reads it without a check where the original does not check */
@@ -144,7 +142,7 @@ void ResolveSelectedSlot()
     bool store = false;
     if (local > 0)
         store = true;
-    else if (::game::states::lobby::CStateLobbyGameSettings::SkipApply() == 0 || SkipFlag7672() != 0)
+    else if (::game::states::lobby::CStateLobbyGameSettings::SkipApply() == 0 || ::game::states::lobby::CStateLobbyGameSettings::SkipFlag7672() != 0)
         store = true;
     else if (local < 0)
         store = false;
@@ -152,7 +150,7 @@ void ResolveSelectedSlot()
         store = IsLocalSlotZero();
     if (!store)
         return;
-    SelectedSlot() = local;
+    ::game::states::lobby::CStateLobbyGameSettings::SelectedSlot() = local;
     if (local >= 0)
         Redraw();
 }
@@ -180,7 +178,7 @@ void OnTextInput()
  * disabled (the pair of slot i when its m_1a0 byte is 0), then the click sound and event 0x4E */
 void OnDisableSlots()
 {
-    ClickGate() = 0;
+    ::game::states::lobby::CStateLobbyGameSettings::ClickGate() = 0;
     Gui()->EnableControl(Page(), kCtrlLocalToggle, false);
     ::game::CGameSettings *settings = Settings();
     for (int slot = 0; slot < kPlayerCount; slot++) {
@@ -233,7 +231,7 @@ void OnSlotButton(int slot)
     settings = Settings();
     if (dirty || Entry21c(settings, slot) == local) {
         /* the slot is taken: the selected slot, event 0x51 (local, slot), both entries become -1, then the click sound */
-        SelectedSlot() = slot;
+        ::game::states::lobby::CStateLobbyGameSettings::SelectedSlot() = slot;
         Send(kEventSlotOpen, static_cast<unsigned>(local), static_cast<unsigned>(slot));
         Entry21c(settings, local) = -1;
         Entry21c(settings, slot) = -1;
@@ -280,7 +278,7 @@ void OnClick(unsigned wParam)
     }
     for (const SlotEventCtrl &entry : kSlotEvents) {
         if (entry.ctrl == ctrl) {
-            Send(entry.type, entry.wParam, static_cast<unsigned>(SelectedSlot()));
+            Send(entry.type, entry.wParam, static_cast<unsigned>(::game::states::lobby::CStateLobbyGameSettings::SelectedSlot()));
             ClickSound();
             return;
         }
@@ -305,7 +303,7 @@ void OnClick(unsigned wParam)
     }
     if (ctrl >= kCtrlSelectFirst && ctrl <= kCtrlSelectLast) {
         ClickSound();
-        SelectedSlot() = static_cast<int32_t>(ctrl - kCtrlSelectFirst);
+        ::game::states::lobby::CStateLobbyGameSettings::SelectedSlot() = static_cast<int32_t>(ctrl - kCtrlSelectFirst);
         Redraw();
     }
 }
@@ -321,9 +319,9 @@ bool CC_CDECL S4R_LobbyGameSettingsDialogProc(int msg, int wParam, int lParam)
         OnOpen();
         return true;
     }
-    if (SelectedSlot() < 0)
+    if (::game::states::lobby::CStateLobbyGameSettings::SelectedSlot() < 0)
         ResolveSelectedSlot();
-    if (ClickGate() == 0)
+    if (::game::states::lobby::CStateLobbyGameSettings::ClickGate() == 0)
         return true;
     if (static_cast<unsigned>(msg) > 11)
         return true;

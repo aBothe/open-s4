@@ -6,4 +6,11 @@
 
 void CC_CDECL S4R_Dialog1EControls(void); /* 0x567CC0 (cdecl, no arguments; ret 0) */
 
+namespace Dialog1EControls {
+
+/* 0x00A30CB8 */
+inline uint32_t &Selection() { return GAME_VAR(uint32_t, 0x00A30CB8); }
+
+} /* namespace Dialog1EControls */
+
 #endif

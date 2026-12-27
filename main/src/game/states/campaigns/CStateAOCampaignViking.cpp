@@ -21,6 +21,7 @@
 #include "game/states/campaigns/ButtonText.hpp"
 #include "game/states/campaigns/ButtonEnable.hpp"
 #include "game/states/campaigns/ScreenLayout.hpp"
+#include "game/CTextScroller.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -118,7 +119,7 @@ void CC_CDECL S4R_CStateAOCampaignViking_InitTexts() { CStateAOCampaignViking::I
    0x81 in dialog 8, shown control 0x7C in dialog 8, four lines visible. Guess of the owner (see the header). */
 ::game::CTextScroller *CC_CDECL CStateAOCampaignViking::InitScroller()
 {
-    return GAME_VAR(::game::CTextScroller, 0x00A09D30).Init(8, 0x81, 8, 0x7C, 4);
+    return ::game::CTextScroller::AddOnScroller().Init(8, 0x81, 8, 0x7C, 4);
 }
 
 /* 0x5325B0: thunk to CStateAOCampaignViking::InitScroller (cdecl, no arguments; ret; eax = the scroller) */

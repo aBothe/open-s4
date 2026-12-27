@@ -11,4 +11,11 @@ void CC_CDECL S4R_RefreshGameClock(void);
 /* 0x5420B0 (cdecl, no arguments; ret 0): the clock, the map name, the icons and the team or player table (GuiRefreshGameClockPanel.cpp) */
 void CC_CDECL S4R_RefreshGameClockPanel(void);
 
+namespace GuiRefreshGameClock {
+
+/* 0x00A161B4 */
+inline uint8_t &ClockFlag() { return GAME_VAR(uint8_t, 0x00A161B4); }
+
+} /* namespace GuiRefreshGameClock */
+
 #endif

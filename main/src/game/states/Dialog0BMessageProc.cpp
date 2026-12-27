@@ -35,10 +35,6 @@ using namespace game::states::dialogproc;
 namespace {
 
 /* the busy byte of the dialog 0xB row records (0xA18210): set by S4R_RefreshDialog11Rows while it runs */
-uint8_t &Dialog11BusyByte()
-{
-    return GAME_VAR(uint8_t, 0x00A18210);
-}
 
 /* the lParam of msg 7 that picks the logic 0x1E6 (the others pick 0x1B6) */
 constexpr unsigned LPARAM_1E6 = 0x10001;
@@ -122,7 +118,7 @@ bool CC_CDECL S4R_Dialog0B_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT: {
         if (word == KEY_BUSY) {
-            if (Dialog11BusyByte() == 0)
+            if (::GuiRefreshDialog11::Byte18210() == 0)
                 SendLogic(0x1B8, 0, bit16 ? 1u : 0u);
             return true;
         }

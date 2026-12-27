@@ -14,6 +14,8 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "msvc6_crt.h"
+#include "game/GuiRefreshRandomMapParameters.hpp"
+#include "game/AddOnFlags.hpp"
 
 using game::states::menus::CStateMainMenu;
 using game::states::addons::CStateMDRandomMapParameters;
@@ -21,12 +23,8 @@ using game::states::addons::CStateMDRandomMapParameters;
 namespace {
 
 /* the add-on flags (0xA15880, bit 0) and the byte after them (0xA15881): see GuiRefreshRandomMapParameters.cpp */
-uint8_t &AddOnFlags() { return GAME_VAR(uint8_t, 0x00A15880); }
-uint8_t &Byte15881() { return GAME_VAR(uint8_t, 0x00A15881); }
 /* 0xA17290 (not named): the select flag of control 0x7D6; cleared by this refresh before the counts */
-uint8_t &Byte17290() { return GAME_VAR(uint8_t, 0x00A17290); }
 /* 0xA171D0 (not named): enables control 0x7D5; when set, the preview text of control 0x7BF is shown */
-uint8_t &Byte171D0() { return GAME_VAR(uint8_t, 0x00A171D0); }
 /* 0x7B7740 (not named): a narrow text of the screen (the control 0x7D3); a null pointer shows the empty text */
 const char *&NarrowText7740() { return GAME_VAR(const char *, 0x007B7740); }
 
@@ -51,8 +49,8 @@ void SendEvent(unsigned type, unsigned wParam)
 void SendAddOnEvents()
 {
     const bool anyAddOn = addons::CAddOn::Current()->IsAvailable() || addons::CMissionCD2::Current()->IsAvailable();
-    SendEvent(0x4B, anyAddOn ? AddOnFlags() : 0u);
-    SendEvent(0x4C, addons::CMissionCD2::Current()->IsAvailable() ? Byte15881() : 0u);
+    SendEvent(0x4B, anyAddOn ? ::AddOnFlags::Bits() : 0u);
+    SendEvent(0x4C, addons::CMissionCD2::Current()->IsAvailable() ? ::GuiRefreshRandomMapParameters::Byte15881() : 0u);
 }
 
 /* 0x547C4B-0x547D9A: the text of the map size (control 0x7AC). Each size 0x100 .. 0x400 in steps of 0x40 has its text; any other size is
@@ -88,9 +86,9 @@ void CC_CDECL S4R_RefreshRandomMapParameterValues(void)
 {
     /* 0x547921: the images of control 0x7D6, then the select flags and the enable flag of 0x7D5 after the counts refresh */
     engine::IGuiEngine::Current()->SetImages(CStateMainMenu::CurrentDialog(), 0x7D6, 0x1F, 0x1F);
-    Byte17290() = 0;
+    ::GuiRefreshRandomMapParameters::Byte17290() = 0;
     S4R_RefreshRandomMapCounts();
-    engine::IGuiEngine::Current()->EnableControl(CStateMainMenu::CurrentDialog(), 0x7D5, Byte171D0() != 0);
+    engine::IGuiEngine::Current()->EnableControl(CStateMainMenu::CurrentDialog(), 0x7D5, ::GuiRefreshRandomMapParameters::Byte171D0() != 0);
 
     /* 0x547955: the add-on events, only with the event engine */
     if (engine::IEventEngine::Current() != nullptr)
@@ -111,7 +109,7 @@ void CC_CDECL S4R_RefreshRandomMapParameterValues(void)
         SetDialogText(0x7C3, TextOf(kCycleTextIds[cycle - 1]));
 
     /* 0x547BCD: the select flag of control 0x7D6 */
-    engine::IGuiEngine::Current()->SelectControl(CStateMainMenu::CurrentDialog(), 0x7D6, Byte17290() != 0);
+    engine::IGuiEngine::Current()->SelectControl(CStateMainMenu::CurrentDialog(), 0x7D6, ::GuiRefreshRandomMapParameters::Byte17290() != 0);
 
     /* 0x547BEC: the narrow text of the screen (control 0x7D3); the empty text when it is null */
     SetDialogText(0x7D3, NarrowText7740() != nullptr ? NarrowText7740() : MsvcString_Nullstr);
@@ -173,7 +171,7 @@ void CC_CDECL S4R_RefreshRandomMapParameterValues(void)
 
     /* 0x547F87-0x547FB3: when the flag 0xA171D0 is set, the object of 0x65D6D0 writes the preview text of the block (virtual slot 7 of
        the object: thiscall, the block and the buffer) and the text is set on control 0x7BF */
-    if (Byte171D0() != 0) {
+    if (::GuiRefreshRandomMapParameters::Byte171D0() != 0) {
         char textBuf[0x100];
         void *obj = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
         ((void (CC_THISCALL *)(void *, const void *, char *))VFUNC(obj, 7))(obj, &CStateMDRandomMapParameters::Block(), textBuf);

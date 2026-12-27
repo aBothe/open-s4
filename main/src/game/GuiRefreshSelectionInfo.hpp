@@ -12,4 +12,11 @@
    the checkbox 0x56D, the visibility of 0x56D and 0x573, the number 0x7944C0 (0x577); the flag is cleared. */
 void CC_CDECL S4R_RefreshSelectionInfo(void);
 
+namespace GuiRefreshSelectionInfo {
+
+/* 0x00A094F8 */
+inline uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094F8); }
+
+} /* namespace GuiRefreshSelectionInfo */
+
 #endif

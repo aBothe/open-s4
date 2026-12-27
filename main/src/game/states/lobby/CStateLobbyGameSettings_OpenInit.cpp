@@ -20,6 +20,7 @@
 #include "game/GuiStrings.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/GuiRefresh.hpp"
 
 namespace game::states::lobby {
 
@@ -29,9 +30,6 @@ constexpr int kSlotCount = 8;         /* the slot records (labels and pairs) */
 constexpr int kLineControlCount = 4;  /* the line list's controls 0x8C0..0x8C3 */
 
 /* the globals of the init (names not known; the dialog procedure file names the rest) */
-uint8_t &ClickGate() { return GAME_VAR(uint8_t, 0x00A15860); }
-int32_t &SelectedSlot() { return GAME_VAR(int32_t, 0x00661518); }
-uint8_t &SkipFlag7672() { return GAME_VAR(uint8_t, 0x007B7672); }
 int32_t &UserLogoImage() { return GAME_VAR(int32_t, 0x007B7698); }
 uint8_t &SelectFlag76C2() { return GAME_VAR(uint8_t, 0x007B76C2); }
 
@@ -40,13 +38,13 @@ uint8_t &SelectFlag76C2() { return GAME_VAR(uint8_t, 0x007B76C2); }
 /* 0x53A2C0 (see the file comment) */
 void CC_CDECL CStateLobbyGameSettings::OpenDialogInit()
 {
-    ClickGate() = 1;
-    SelectedSlot() = -1;
+    ::game::states::lobby::CStateLobbyGameSettings::ClickGate() = 1;
+    ::game::states::lobby::CStateLobbyGameSettings::SelectedSlot() = -1;
     ::resources::CTextManager *text = ::resources::CTextManager::Current();
     if (text == nullptr)
         return;
 
-    const int32_t dialog = PageDialog();
+    const int32_t dialog = ::GuiRefresh::SettingsPageDialog();
     ::engine::IGuiEngine *gui = ::engine::IGuiEngine::Current();
     gui->SetText(dialog, 0x863, text->GetText(0x7E6));
     gui->SetText(dialog, 0x864, text->GetText(0x7E4));
@@ -57,7 +55,7 @@ void CC_CDECL CStateLobbyGameSettings::OpenDialogInit()
     gui->SetText(dialog, 0x8C4, text->GetText(0x810));
 
     const SlotRecord *slots = SlotTable();
-    if (SkipFlag7672() == 0) {
+    if (::game::states::lobby::CStateLobbyGameSettings::SkipFlag7672() == 0) {
         for (int i = 0; i < kSlotCount; i++) {
             gui->EnableControl(dialog, slots[i].pairFirst, false);
             gui->EnableControl(dialog, slots[i].pairSecond, false);

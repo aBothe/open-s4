@@ -9,6 +9,7 @@
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
+#include "game/roles/buildings/CMineRole.hpp"
 
 namespace {
 
@@ -27,17 +28,8 @@ constexpr int32_t kCtrlPendingSelect = 0x472;
 constexpr uint8_t kSliderHidden = 0xFF;
 
 /* the state bytes (written by the game's state code) */
-int8_t &StateRace() { return GAME_VAR(int8_t, 0x00794AC1); }        /* the first argument of the image and the text */
-int8_t &StateType() { return GAME_VAR(int8_t, 0x00794AC0); }        /* the second argument; also tested against 0x15 and 0x16 */
-int8_t &FlagShown() { return GAME_VAR(int8_t, 0x00794AC2); }        /* nonzero shows control 0x453 */
-int8_t &SelectShown() { return GAME_VAR(int8_t, 0x00794AC3); }      /* nonzero shows control 0x44B */
-int8_t &SelectUnchecked() { return GAME_VAR(int8_t, 0x00794AC4); }  /* the selection of control 0x44B is the inverse of this byte */
-int8_t &SliderPosition() { return GAME_VAR(int8_t, 0x00794AC6); }   /* 0xFF hides the slider 0x471 */
-int8_t &PlusCount() { return GAME_VAR(int8_t, 0x00794AC7); }        /* "+%u" on 0x44E when above 0 */
-int8_t &Count() { return GAME_VAR(int8_t, 0x00794AC8); }            /* "%u" on 0x44D */
 
 /* the busy flag of this refresh (0xA094F0): 1 while the function runs, 0 when it ends */
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A094F0); }
 
 /* the value rows: 2 bytes each, the kind (signed; above 0 shows the row) at +0 and the value (signed) at +1. Five rows at 0x794ACC and
    ten rows at 0x794AD6 (contiguous: the second table follows the first). */
@@ -112,20 +104,20 @@ void CC_CDECL S4R_RefreshDialog13Panel(void)
     if (gui == nullptr)
         return;
 
-    BusyFlag() = 1;
+    ::GuiRefreshDialog13::Dialog13BusyFlag() = 1;
 
     /* the image and the type text: both from the two state bytes (signed, as movsx in the original); the image is the statistic with flag 0 */
-    gui->SetImages(kDialog, kCtrlImage, game::GuiKindImages::StatisticImage(StateRace(), StateType(), 0), 0);
-    gui->SetText(kDialog, kCtrlTypeText, game::GuiKindImages::TypeText(StateRace(), StateType()));
+    gui->SetImages(kDialog, kCtrlImage, game::GuiKindImages::StatisticImage(static_cast<int8_t>(::game::roles::buildings::CMineRole::StatRace()), static_cast<int8_t>(::game::roles::buildings::CMineRole::StatTypeLow()), 0), 0);
+    gui->SetText(kDialog, kCtrlTypeText, game::GuiKindImages::TypeText(static_cast<int8_t>(::game::roles::buildings::CMineRole::StatRace()), static_cast<int8_t>(::game::roles::buildings::CMineRole::StatTypeLow())));
 
     char buf[0x100];
 
     /* the count 0x794AC8 as "%u" (a signed byte shown as its unsigned 32-bit form, as the original) */
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(static_cast<int32_t>(Count())));
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(::game::roles::buildings::CMineRole::StatCount1()))));
     gui->SetText(kDialog, kCtrlValueText, buf);
 
     /* the count 0x794AC7: "+%u" and visible above 0; otherwise hidden (no text change) */
-    const int32_t plus = PlusCount();
+    const int32_t plus = static_cast<int8_t>(::game::roles::buildings::CMineRole::StatCount0());
     if (plus > 0) {
         winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(plus));
         gui->SetText(kDialog, kCtrlPlusText, buf);
@@ -135,10 +127,10 @@ void CC_CDECL S4R_RefreshDialog13Panel(void)
     }
 
     /* the flag control follows the byte 0x794AC2 (a bool: nonzero shows it) */
-    gui->SetControlVisibility(kDialog, kCtrlFlagShown, FlagShown() != 0);
+    gui->SetControlVisibility(kDialog, kCtrlFlagShown, static_cast<int8_t>(::game::roles::buildings::CMineRole::StatByteA()) != 0);
 
     /* the slider: the byte is unsigned for the 0xFF test, signed for the position */
-    const uint8_t slider = static_cast<uint8_t>(SliderPosition());
+    const uint8_t slider = static_cast<uint8_t>(static_cast<int8_t>(::game::roles::buildings::CMineRole::StatByteE()));
     if (slider != kSliderHidden) {
         gui->SetSliderPosition(kDialog, kCtrlSlider, static_cast<int8_t>(slider));
         gui->SetControlVisibility(kDialog, kCtrlSlider, true);
@@ -147,8 +139,8 @@ void CC_CDECL S4R_RefreshDialog13Panel(void)
     }
 
     /* the selection is the inverse of the byte 0x794AC4 (sete); the visibility follows 0x794AC3 */
-    gui->SelectControl(kDialog, kCtrlSelect, SelectUnchecked() == 0);
-    gui->SetControlVisibility(kDialog, kCtrlSelect, SelectShown() != 0);
+    gui->SelectControl(kDialog, kCtrlSelect, static_cast<int8_t>(::game::roles::buildings::CMineRole::StatWorking()) == 0);
+    gui->SetControlVisibility(kDialog, kCtrlSelect, static_cast<int8_t>(::game::roles::buildings::CMineRole::StatByteB()) != 0);
 
     /* the value rows: five at 0x794ACC with the pairs of 0x5FB18C, then ten at 0x794AD6 with the pairs of 0x5FB1B4 */
     for (int i = 0; i < kRowsFirstCount; ++i)
@@ -157,12 +149,12 @@ void CC_CDECL S4R_RefreshDialog13Panel(void)
         ShowRow(gui, kRowsSecond + kRowStride * i, kPairsSecond + kPairStride * i, buf);
 
     /* control 0x472 is shown for the state byte 0x794AC0 equal to 0x15 or 0x16 (read again, as the original) */
-    const uint8_t stateType = static_cast<uint8_t>(StateType());
+    const uint8_t stateType = static_cast<uint8_t>(static_cast<int8_t>(::game::roles::buildings::CMineRole::StatTypeLow()));
     gui->SetControlVisibility(kDialog, kCtrlPendingSelect, stateType == 0x15 || stateType == 0x16);
 
     /* the busy flag is cleared; when the pending select flag is set, control 0x472 is selected and the flag cleared */
     const bool pending = PendingSelectFlag() != 0;
-    BusyFlag() = 0;
+    ::GuiRefreshDialog13::Dialog13BusyFlag() = 0;
     if (pending) {
         gui->SelectControl(kDialog, kCtrlPendingSelect, true);
         PendingSelectFlag() = 0;

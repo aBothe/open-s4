@@ -41,8 +41,6 @@ constexpr unsigned kEventDialogCommand = 0x1E3;
 constexpr unsigned kCommandOfCtrl[8] = {8, 7, 6, 5, 4, 3, 2, 1};
 
 /* the key of this dialog (0xA18130) and the busy flag of its refresh (0xA18128); their meanings are not known */
-int32_t &Key() { return GAME_VAR(int32_t, 0x00A18130); }
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A18128); }
 
 /* a command of the dialog: CEvn_Logic (type 0x1E3, wParam = the number, lParam = the checked bit, sender 0), sent to the event
  * engine (the inline events of the original: the extra word is the event engine's current handle, as the constructor sets it) */
@@ -58,10 +56,10 @@ void SendCommand(engine::IEventEngine *events, unsigned number, bool checked)
 void SetKey(unsigned ctrl, bool checked)
 {
     switch (ctrl) {
-    case 0x34A: Key() = 0; break;
-    case 0x34B: Key() = checked ? 1 : 0; break;
-    case 0x34C: Key() = checked ? 2 : 0; break;
-    default:    Key() = checked ? 3 : 0; break; /* 0x34D */
+    case 0x34A: ::GuiRefreshDialog36Flags::Dialog36Key() = 0; break;
+    case 0x34B: ::GuiRefreshDialog36Flags::Dialog36Key() = checked ? 1 : 0; break;
+    case 0x34C: ::GuiRefreshDialog36Flags::Dialog36Key() = checked ? 2 : 0; break;
+    default:    ::GuiRefreshDialog36Flags::Dialog36Key() = checked ? 3 : 0; break; /* 0x34D */
     }
     S4R_RefreshDialog36Rows();
     S4R_RefreshDialog36Flags();
@@ -79,7 +77,7 @@ void OnClick(engine::IEventEngine *events, unsigned wParam)
         SetKey(ctrl, checked);
         S4R_GuiSound(kSoundClick);
     } else if (ctrl >= kFirstSendControl && ctrl <= kLastSendControl) {
-        if (BusyFlag() == 0)
+        if (::GuiRefreshDialog36Flags::Dialog36BusyFlag() == 0)
             SendCommand(events, kCommandOfCtrl[ctrl - kFirstSendControl], checked);
     } else if (ctrl >= kFirstRowEventControl) {
         S4R_PostDialog36RowEvent(static_cast<int32_t>(ctrl));

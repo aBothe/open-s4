@@ -16,4 +16,11 @@
    the dialog 0x3A procedure 0x55C0B0 (its call is at 0x55C114). */
 void CC_CDECL S4R_RefreshDialog3ARows(void);
 
+namespace GuiRefreshDialog3A {
+
+/* 0x00A18220 */
+inline uint8_t &Dialog3ABusyFlag() { return GAME_VAR(uint8_t, 0x00A18220); }
+
+} /* namespace GuiRefreshDialog3A */
+
 #endif

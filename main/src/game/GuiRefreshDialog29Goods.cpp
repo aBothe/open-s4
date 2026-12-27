@@ -9,6 +9,8 @@
 #include "engine/IGuiEngine.hpp"
 #include "engine/WinApi.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/objects/CCart.hpp"
+#include "game/roles/settlers/CDonkeyRole.hpp"
 
 namespace {
 
@@ -16,19 +18,13 @@ namespace {
 const int kDialog29 = 0x29;
 
 /* the mode word (0x794294): 0x15 is the cart's snapshot mode, 0x16 and 0x18 are the two special panels */
-int32_t Mode() { return GAME_VAR(int32_t, 0x00794294); }
 
 /* the flags of the panel (bytes, guessed from the writes of CCart::Slot37): 0x79438B (the plan flag, shown on control 0x6B5), 0x79438A
    (the sector match, chooses the image of control 0x6D6 in mode 0x15 and shows 0x6D6 otherwise), 0x794388 (the within-limits flag
    of control 0x6D7) and 0x794389 (the direct-damage flag: the text format of the entries and the counter) */
 uint8_t PlanFlag() { return GAME_VAR(uint8_t, 0x0079438B); }
-uint8_t SectorMatchFlag() { return GAME_VAR(uint8_t, 0x0079438A); }
-uint8_t WithinLimitsFlag() { return GAME_VAR(uint8_t, 0x00794388); }
-uint8_t DirectDamageFlag() { return GAME_VAR(uint8_t, 0x00794389); }
 
 /* the garrison counter (0x79438C, two counters) and the global limit sum (0x794390) of CCart::Slot37 */
-int32_t GarrisonCounter() { return GAME_VAR(int32_t, 0x0079438C); }
-int32_t GarrisonLimitSum() { return GAME_VAR(int32_t, 0x00794390); }
 
 /* the goods table: fifteen 12-byte entries from 0x794298 (kind, current count, maximum); the loop stops at 0x79434C */
 const int kGoodsCount = 15;
@@ -68,7 +64,7 @@ void CC_CDECL S4R_RefreshDialog29Goods(void)
     if (gui == nullptr)
         return;
 
-    const int32_t mode = Mode();
+    const int32_t mode = static_cast<int32_t>(::game::roles::settlers::CDonkeyRole::SnapshotSize());
     if (mode == 0x16) {
         gui->SetControlVisibility(kDialog29, 0x6D7, false);
         gui->SetControlVisibility(kDialog29, 0x6D6, false);
@@ -88,16 +84,16 @@ void CC_CDECL S4R_RefreshDialog29Goods(void)
         gui->SetControlVisibility(kDialog29, 0x6B5, PlanFlag() != 0);
         if (mode == 0x15) {
             gui->SetControlVisibility(kDialog29, 0x6D6, true);
-            if (SectorMatchFlag() == 0)
+            if (::game::simulation::CCart::ResultSectorLevels() == 0)
                 gui->SetImages(kDialog29, 0x6D6, 0x112, 0x113);
             else
                 gui->SetImages(kDialog29, 0x6D6, 0x110, 0x111);
         } else {
-            gui->SetControlVisibility(kDialog29, 0x6D6, SectorMatchFlag() != 0);
+            gui->SetControlVisibility(kDialog29, 0x6D6, ::game::simulation::CCart::ResultSectorLevels() != 0);
         }
-        gui->SetControlVisibility(kDialog29, 0x6D7, WithinLimitsFlag() != 0);
+        gui->SetControlVisibility(kDialog29, 0x6D7, ::game::simulation::CCart::ResultWithinLimits() != 0);
         gui->SetImages(kDialog29, 0x6B4, ImageTableC(LocalPlayerKind()), 0);
-        gui->SetText(kDialog29, 0x6B2, Texts()->GetText(DirectDamageFlag() == 0 ? 0x8B6 : 0x373));
+        gui->SetText(kDialog29, 0x6B2, Texts()->GetText(::game::simulation::CCart::ResultDirectDamage() == 0 ? 0x8B6 : 0x373));
         gui->SetControlVisibility(kDialog29, 0x6D8, true);
     }
 
@@ -108,7 +104,7 @@ void CC_CDECL S4R_RefreshDialog29Goods(void)
         const int32_t imageControl = ImageControl(i);
         if (kind > 0) {
             char buf[32];
-            if (DirectDamageFlag() != 0)
+            if (::game::simulation::CCart::ResultDirectDamage() != 0)
                 engine::winapi::user32::wsprintfA(buf, "%u/%u", static_cast<uint32_t>(GoodsCurrent(i)), static_cast<uint32_t>(GoodsMaximum(i)));
             else
                 engine::winapi::user32::wsprintfA(buf, "%u", static_cast<uint32_t>(GoodsCurrent(i)));
@@ -125,13 +121,13 @@ void CC_CDECL S4R_RefreshDialog29Goods(void)
 
     /* the counter line: "%u/%u" with the limit sum when the direct-damage flag is set, otherwise "%u" */
     char counter[32];
-    if (DirectDamageFlag() != 0)
-        engine::winapi::user32::wsprintfA(counter, "%u/%u", static_cast<uint32_t>(GarrisonCounter()), static_cast<uint32_t>(GarrisonLimitSum()));
+    if (::game::simulation::CCart::ResultDirectDamage() != 0)
+        engine::winapi::user32::wsprintfA(counter, "%u/%u", static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultCounters())), static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultLimitSum())));
     else
-        engine::winapi::user32::wsprintfA(counter, "%u", static_cast<uint32_t>(GarrisonCounter()));
+        engine::winapi::user32::wsprintfA(counter, "%u", static_cast<uint32_t>(static_cast<int32_t>(::game::simulation::CCart::ResultCounters())));
     gui->SetText(kDialog29, 0x6C5, counter);
 
-    const int32_t endMode = Mode();
+    const int32_t endMode = static_cast<int32_t>(::game::roles::settlers::CDonkeyRole::SnapshotSize());
     const bool hidden = endMode == 0x18 || endMode == 0x16;
     gui->SetControlVisibility(kDialog29, 0x6C5, !hidden);
     gui->SetControlVisibility(kDialog29, 0x6D5, !hidden);

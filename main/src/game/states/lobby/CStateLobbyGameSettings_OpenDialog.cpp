@@ -3,6 +3,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/LobbyGameSettingsDialogProc.hpp"
+#include "game/GuiRefresh.hpp"
 
 namespace {
 constexpr int kDialogSkipApply = 4;     /* the dialog when SkipApply (0x7B7673) is set */
@@ -18,7 +19,7 @@ void CStateLobbyGameSettings::OpenDialog()
 {
     const int dialog = SkipApply() ? kDialogSkipApply : kDialogDefault;
     m_dialog = dialog;
-    PageDialog() = dialog;
+    ::GuiRefresh::SettingsPageDialog() = dialog;
     engine::IGuiEngine::Current()->OpenDialog(dialog, S4R_LobbyGameSettingsDialogProc);
 }
 

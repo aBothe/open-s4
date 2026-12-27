@@ -3,6 +3,7 @@
 #define S4R_CLOGIC_HPP
 
 #include "msvc6.h"
+#include "config/CConfigManager.hpp"
 
 /* CLogic.cpp: CLogic, the object at *0xA32A28 (its other members are original) */
 namespace game {
@@ -46,7 +47,6 @@ public:
 
     static CLogic *&Current() { return GAME_VAR(CLogic *, 0x00A32A28); } /* the pointer at 0xA32A28 */
     /* not zero: the ambient sounds are not updated (0x7B8BA0) */
-    static int &NoAmbientSound() { return GAME_VAR(int, 0x007B8BA0); }
     void Update();             /* 0x4b2860: the logic step of a tick */
     void SpreadLevels();       /* 0x4b2de0 */
     void UpdateCursor();       /* 0x4b2a20 */

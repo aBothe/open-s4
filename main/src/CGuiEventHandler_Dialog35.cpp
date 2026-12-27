@@ -41,14 +41,12 @@ constexpr unsigned kEventDialogCommand = 0x1D1;
 constexpr int kSoundClick = 2;
 
 /* the selected row (0xA17E4C) and the key of the rows (0xA17E50): the globals of this dialog (their names are guesses) */
-int32_t &SelectedRow() { return GAME_VAR(int32_t, 0x00A17E4C); }
-int32_t &Key() { return GAME_VAR(int32_t, 0x00A17E50); }
 
 /* a command of the dialog: CEvn_Logic (type 0x1D1, wParam = the selected row, lParam, sender 0), sent to the event engine (the
  * inline events of the original: the extra word is the event engine's current handle, as the constructor sets it) */
 void SendCommand(engine::IEventEngine *events, int32_t lParam)
 {
-    engine::CEvn_Logic ev(kEventDialogCommand, static_cast<unsigned>(SelectedRow()), 0);
+    engine::CEvn_Logic ev(kEventDialogCommand, static_cast<unsigned>(::GuiRefreshDialogs::Dialog35SelectedRow()), 0);
     ev.lParam = static_cast<unsigned>(lParam);
     events->SendAMessage(ev);
 }
@@ -57,10 +55,10 @@ void SendCommand(engine::IEventEngine *events, int32_t lParam)
  * and the counts of the rows are shown (0x54F510) */
 void ShowKey(int32_t key, int32_t row)
 {
-    Key() = key;
+    ::GuiRefreshDialogs::Dialog35Key() = key;
     S4R_RefreshDialog35Rows();
     engine::IGuiEngine::Current()->SelectControl(kDialog, kRowControl, true);
-    SelectedRow() = row;
+    ::GuiRefreshDialogs::Dialog35SelectedRow() = row;
     S4R_RefreshDialog35Counts();
 }
 
@@ -70,7 +68,7 @@ void OnClick(engine::IEventEngine *events, unsigned wParam)
     const unsigned ctrl = wParam & 0xFFFF;
     const bool checked = (wParam & 0x10000) != 0;
     if (ctrl >= kFirstCommandCtrl && ctrl <= kLastCommandCtrl) {
-        if (SelectedRow() != 0)
+        if (::GuiRefreshDialogs::Dialog35SelectedRow() != 0)
             SendCommand(events, kCommandOfCtrl[ctrl - kFirstCommandCtrl]);
     } else if (ctrl == kFirstKeyCtrl) {
         ShowKey(0, 0x16);
@@ -84,7 +82,7 @@ void OnClick(engine::IEventEngine *events, unsigned wParam)
         if (checked)
             S4R_SelectDialog35Row(static_cast<int32_t>(ctrl));
         else
-            SelectedRow() = 0;
+            ::GuiRefreshDialogs::Dialog35SelectedRow() = 0;
     } else {
         return; /* no sound for the other controls */
     }

@@ -26,11 +26,8 @@ const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660
 int32_t Magnitude(int32_t value) { return value < 0 ? -value : value; }
 
 /* the busy byte of the storage refresh (0xA09508: 1 while it runs; the event handler reads it) and its pending selection (0xA0950B) */
-uint8_t &StorageBusyFlag() { return GAME_VAR(uint8_t, 0x00A09508); }
-uint8_t &StoragePendingFlag() { return GAME_VAR(uint8_t, 0x00A0950B); }
 
 /* the busy byte of the barracks refresh (0xA094CC); its pending selection is PendingSelectFlag() of GuiRefresh.hpp */
-uint8_t &BarracksBusyFlag() { return GAME_VAR(uint8_t, 0x00A094CC); }
 
 /* ---- the storage (0x52E060) ---- */
 
@@ -84,7 +81,7 @@ void StorageRow(engine::IGuiEngine *gui, int i, char *buf)
         gui->SetFontTemplate(kStorageDialog, textCtrl, 1);
     else
         gui->SetFontTemplate(kStorageDialog, imageCtrl, 2);
-    StoragePendingFlag() = 0;
+    ::GuiRefreshStatPanels::StoragePendingFlag() = 0;
 }
 
 /* ---- the barracks (0x526F00) ---- */
@@ -140,7 +137,7 @@ void CC_CDECL S4R_RefreshStorageStats(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    StorageBusyFlag() = 1;
+    ::GuiRefreshStatPanels::StorageBusyFlag() = 1;
 
     /* the race and the type are read as signed bytes (movsx in the original) */
     const int32_t race = static_cast<int8_t>(CStorageBuildingRole::StatRace());
@@ -173,11 +170,11 @@ void CC_CDECL S4R_RefreshStorageStats(void)
     for (int i = 0; i < kStoragePairCount; ++i)
         StorageRow(gui, i, buf);
 
-    const bool pending = StoragePendingFlag() != 0;
-    StorageBusyFlag() = 0;
+    const bool pending = ::GuiRefreshStatPanels::StoragePendingFlag() != 0;
+    ::GuiRefreshStatPanels::StorageBusyFlag() = 0;
     if (pending) {
         engine::IGuiEngine::Current()->SelectControl(kStorageDialog, kStoragePendingSelectCtrl, true);
-        StoragePendingFlag() = 0;
+        ::GuiRefreshStatPanels::StoragePendingFlag() = 0;
     }
 }
 
@@ -187,7 +184,7 @@ void CC_CDECL S4R_RefreshBarracksStats(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    BarracksBusyFlag() = 1;
+    ::GuiRefreshStatPanels::BarracksBusyFlag() = 1;
 
     /* the race and the type are read as signed bytes (movsx in the original) */
     const int32_t race = static_cast<int8_t>(CBarrackRole::StatRace());
@@ -241,7 +238,7 @@ void CC_CDECL S4R_RefreshBarracksStats(void)
     }
 
     const bool pending = PendingSelectFlag() != 0;
-    BarracksBusyFlag() = 0;
+    ::GuiRefreshStatPanels::BarracksBusyFlag() = 0;
     if (pending) {
         engine::IGuiEngine::Current()->SelectControl(kBarracksDialog, kBarracksPendingSelectCtrl, true);
         PendingSelectFlag() = 0;

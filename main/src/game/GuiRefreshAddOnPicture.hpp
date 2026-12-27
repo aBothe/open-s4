@@ -9,4 +9,11 @@
 /* 0x532740 (cdecl, no arguments; plain ret; the eax left behind is not read: the caller 0x532B1A sets al itself) */
 void CC_CDECL S4R_RefreshAddOnPicture(void); /* GuiRefreshAddOnPicture.cpp */
 
+namespace GuiRefreshAddOnPicture {
+
+/* 0x007B43CC */
+inline int32_t &PictureIndex() { return GAME_VAR(int32_t, 0x007B43CC); }
+
+} /* namespace GuiRefreshAddOnPicture */
+
 #endif

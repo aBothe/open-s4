@@ -5,6 +5,7 @@
 #include "game/GuiRefreshDialog1A.hpp"
 #include "game/GuiKindImages.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "game/info/CInfoPanel.hpp"
 
 namespace {
 
@@ -16,7 +17,6 @@ const int kEntries = 5;
 
 /* the count of the entries (0x7943A0, signed); the enable flag of the first eight calls is count > 0, and each entry is shown when its index
    is below the count (read on every pass, as the original does) */
-int32_t EntryCount() { return GAME_VAR(int32_t, 0x007943A0); }
 
 /* the owner global (0x7943A4): the first argument of the image and of the text of each entry */
 int32_t EntryOwner() { return GAME_VAR(int32_t, 0x007943A4); }
@@ -46,13 +46,13 @@ void CC_CDECL S4R_RefreshDialog1ASliders(void)
         return;
 
     /* the eight enable calls on dialog 0x1A: the flag is count > 0 (signed) */
-    const bool enable = EntryCount() > 0;
+    const bool enable = ::game::info::CInfoPanel::EntryCount() > 0;
     static const int32_t kEnabledControls[] = {0x308, 0x309, 0xB40, 0x30A, 0x30B, 0x30C, 0x30D, 0x30E};
     for (const int32_t ctrl : kEnabledControls)
         gui->EnableControl(kDialog1A, ctrl, enable);
 
     for (int32_t i = 0; i < kEntries; ++i) {
-        if (i < EntryCount()) {
+        if (i < ::game::info::CInfoPanel::EntryCount()) {
             SliderValue(i) = EntryValue(i);
 
             /* the image: SetImages(0x1A, image control, image, 0); the image2 argument 0 is the value that the original leaves on the stack.

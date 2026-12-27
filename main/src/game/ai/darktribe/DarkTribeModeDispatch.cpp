@@ -12,11 +12,11 @@
 #include "msvc6.h"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "game/ai/darktribe/DarkTribeModeDispatch.hpp"
+#include "game/map/CellProperty.hpp"
 
 namespace {
 
 /* 0xA325A4: the mode of the in-game state, a signed dword (its name is not known; see CellProperty.cpp) */
-inline int32_t &InGameMode() { return GAME_VAR(int32_t, 0x00A325A4); }
 
 } /* namespace */
 
@@ -27,7 +27,7 @@ int32_t CC_STDCALL S4R_DarkTribeDispatchByMode_581260(int32_t x, int32_t y)
         return 0;
 
     /* the original takes mode - 1 as an unsigned value, so modes 1..5 are the cases 0..4 and every other mode is the default */
-    const uint32_t index = static_cast<uint32_t>(InGameMode()) - 1u;
+    const uint32_t index = static_cast<uint32_t>(::game::map::CellProperty::InGameMode()) - 1u;
     void *object = self;
     switch (index) {
     case 0:

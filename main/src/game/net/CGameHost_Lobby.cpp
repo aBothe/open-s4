@@ -16,6 +16,7 @@
 #include "game/net/SSlotRequest.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "CInputProcessor.hpp"
+#include "game/AddOnFlags.hpp"
 
 /* 0x577DB0 (handler table slot 0xA4; thiscall, one stack argument that is not read; ret 4; al = 0, always false): every node of
    the second list (+0x10C) is erased through EraseListBNode (unlinked, deleted, count down) until the list is empty. Then the
@@ -113,7 +114,7 @@ bool game::net::CGameHost::OnSlotChangeRequest(const void *message)
                     continue;
                 }
                 if (race == 4) {
-                    if ((game::states::menus::CStateMainMenu::SetupFlags() & 1) != 0)
+                    if ((::AddOnFlags::Bits() & 1) != 0)
                         break;
                     --race;
                     continue;
@@ -127,7 +128,7 @@ bool game::net::CGameHost::OnSlotChangeRequest(const void *message)
                 ++race;
             for (;;) {
                 if (race == 3 || race == 4) {
-                    if (race == 4 && (game::states::menus::CStateMainMenu::SetupFlags() & 1) != 0)
+                    if (race == 4 && (::AddOnFlags::Bits() & 1) != 0)
                         break;
                     ++race;
                     if (race == 6)

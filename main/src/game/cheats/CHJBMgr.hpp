@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "WrapperTrace.hpp"
+#include "resources/CGfxManager.hpp"
 
 /* CHJBMgr.cpp */
 
@@ -26,7 +27,6 @@ public:
     /* the player the cheat is on for, 0 none (0x72C41C) */
     static int &ActivePlayer() { return GAME_VAR(int, 0x0072C41C); }
     /* set to 1 when the cheat's graphics file 0x19 loaded (0xA329F5) */
-    static uint8_t &GfxLoadedFlag() { return GAME_VAR(uint8_t, 0x00A329F5); }
     const void *vtable;    /* +0x00 */
     int         asker;     /* +0x04: the player who asked, 0 none */
     uint8_t     votes[9];  /* +0x08: the answers of players 1..8 (index 0 unused) */

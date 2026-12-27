@@ -41,7 +41,6 @@ constexpr int SOUND_ON = 1;                        /* the GUI sound of the optio
 constexpr unsigned EVENT_OPTION = 0x21;            /* the plain event each option sends */
 
 /* the busy flag of dialog 0x26 (0xA30C9C; the byte GuiRefreshOptions.cpp also uses): set while the values are refreshed */
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A30C9C); }
 
 /* the options the panel shows: the object at 0xA32A04 is the running game (CStateGame), whose options start at +0xE4 */
 game::states::game::SGameOptions &Options() { return *game::states::game::CStateGame::Current()->Options(); }
@@ -50,7 +49,7 @@ game::states::game::SGameOptions &Options() { return *game::states::game::CState
    Nothing happens while the busy flag is set. */
 void OnControlEvent(unsigned control, unsigned wParam)
 {
-    if (BusyFlag() != 0)
+    if (::GuiRefreshOptions::OptionsBusyFlag() != 0)
         return;
     switch (control) {
     case CONTROL_EXT_TOOLTIP:
@@ -85,7 +84,7 @@ bool CC_CDECL S4R_OptionsDialog26_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        BusyFlag() = 0;
+        ::GuiRefreshOptions::OptionsBusyFlag() = 0;
         S4R_RefreshOptionsDialog26Texts();
         S4R_RefreshOptionsDialog26Values();
         return true;
@@ -93,7 +92,7 @@ bool CC_CDECL S4R_OptionsDialog26_MessageProc(int msg, int wParam, int lParam)
         S4R_GuiSound(Bit16((unsigned)wParam));
         return true;
     case MSG_VALUE:
-        if (((unsigned)wParam & WORD_MASK) == CONTROL_SCROLL_STEP && BusyFlag() == 0)
+        if (((unsigned)wParam & WORD_MASK) == CONTROL_SCROLL_STEP && ::GuiRefreshOptions::OptionsBusyFlag() == 0)
             Options().scrollStep = lParam;
         return true;
     case MSG_EVENT:

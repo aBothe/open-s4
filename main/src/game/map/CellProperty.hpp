@@ -12,6 +12,8 @@ namespace game::map {
 
 class CellProperty {
 public:
+    /* 0x00A325A4: the game mode the cell getters read */
+    static int32_t &InGameMode() { return GAME_VAR(int32_t, 0x00A325A4); }
     /* 0x580C70 (stdcall; ret 8; table tag 0x4B "Flag: Deco Object"): bit 6 of the cell flags */
     static uint32_t FlagDecoObject(int32_t x, int32_t y);
     /* 0x580CA0 (stdcall; ret 8; tag 0x68 "Flag: Dig"): bit 4 of the cell flags */

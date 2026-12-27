@@ -41,6 +41,9 @@ public:
     bool Run() override;                                     /* 0x4dbc00: a frame at most every 30 ms */
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4daf60: the message handler (CStateMDRandomMapParameters_Event.cpp) */
     void Open();                                             /* 0x4dbc70: OpenDialog(g_currentDialog, 0x548070) */
+    /* 0x548070 (cdecl, three stack arguments: message, wParam, lParam; plain ret; returns al): the dialog procedure of the
+       screen (CStateMDRandomMapParameters_Dialog.cpp) */
+    static bool CC_CDECL DialogProcedure(int32_t message, int32_t wParam, int32_t lParam);
     static CGameState *CC_CDECL Create(int param);           /* 0x4dab20 */
     /* the map preview: DrawPreview locks the owner image of the screen (control 0x7E6), renders the map image into it and
        unlocks it; RenderPreview draws the map (w x h, the source image is 16 bit) and the players' icons into dst (pitch in
@@ -88,5 +91,7 @@ void CC_THISCALL S4R_CStateMDRandomMapParameters_dtor(::game::states::addons::CS
 void CC_THISCALL S4R_CStateMDRandomMapParameters_Open(::game::states::addons::CStateMDRandomMapParameters *self);
 bool CC_THISCALL S4R_CStateMDRandomMapParameters_HandleEvent(::game::states::addons::CStateMDRandomMapParameters *self,
                                                               const engine::CEvn_Event *ev); /* 0x4daf60 */
+/* hook entry of 0x548070 (cdecl, three stack arguments; plain ret) */
+bool CC_CDECL S4R_CStateMDRandomMapParameters_DialogProcedure(int32_t message, int32_t wParam, int32_t lParam);
 
 #endif

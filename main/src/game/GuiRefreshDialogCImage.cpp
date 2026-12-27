@@ -17,7 +17,6 @@ constexpr int32_t kImageForKind2 = 0x100;
 constexpr int32_t kImageForKind3 = 0xFF;
 
 /* the state kind (0x7B8950) */
-int32_t StateKind() { return GAME_VAR(int32_t, 0x007B8950); }
 
 } /* namespace */
 
@@ -29,7 +28,7 @@ void CC_CDECL S4R_RefreshDialogCImage(void)
         return;
 
     int32_t image;
-    switch (StateKind()) {
+    switch (::GuiRefreshDialogCImage::StateKind()) {
     case 1: image = kImageForKind1; break;
     case 2: image = kImageForKind2; break;
     case 3: image = kImageForKind3; break;

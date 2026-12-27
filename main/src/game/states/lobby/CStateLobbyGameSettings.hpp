@@ -5,6 +5,7 @@
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "game/states/CGameState.hpp"
+#include "game/GuiRefresh.hpp"
 
 /* The network game settings screen (STATE_NETGAME, factory 0x4CD040): vtable 0x5D9460 (slot 0 deleting dtor 0x4CD630,
  * slot 1 Run 0x4CE330, slot 2 HandleEvent 0x4CE550, slot 3 0x4CDB60 (ret 4), slot 4 0x4D0EF0 (ret 8)). The ctor 0x4CD0A0
@@ -124,7 +125,14 @@ public:
        m_4ad is set and fewer players of type 1 than m_sessionPlayerCount exist (CStateLobbyGameSettings_Ready.cpp) */
     static bool CheckReady();
 
-    static int32_t &PageDialog() { return GAME_VAR(int32_t, 0x007B76BC); } /* the page of the settings screen (its name is a guess) */
+    /* 0x00661518: the selected slot of the settings screen */
+    static int32_t &SelectedSlot() { return GAME_VAR(int32_t, 0x00661518); }
+    /* 0x00A15860: the click gate of the slot buttons */
+    static uint8_t &ClickGate() { return GAME_VAR(uint8_t, 0x00A15860); }
+    /* 0x007B7672: the skip flag of the settings screen */
+    static uint8_t &SkipFlag7672() { return GAME_VAR(uint8_t, 0x007B7672); }
+    /* 0x007B765C: the record table of the settings screen (a pointer stored at the address) */
+    static Record *&Records() { return GAME_VAR(Record *, 0x007B765C); }
     /* one record of the slot table at 0x5FDD30 (eight records of 0x2C bytes): the slot number label of the slot, and the pair of slot controls at +0x24 */
     struct SlotRecord {
         int32_t label;        /* +0x00: the control of the slot number */

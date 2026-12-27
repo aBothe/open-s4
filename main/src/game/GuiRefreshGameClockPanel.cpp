@@ -7,6 +7,8 @@
                 and races hidden); the stat grid shows the team values of the kind table; rows 3..8 are then hidden.
      flag != 0: player view. Each player 1..8 gets its row (hidden when above NumPlayers) and the statistic grid,
                 font template 1 when the player's count equals the highest count of the others, else 2. */
+#include "game/statistics/CStatistic.hpp"
+#include "game/states/campaigns/CStateMD2Briefing.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_crt.h"
@@ -48,11 +50,12 @@ int KindTipB(int kind) { return GAME_VAR(int, 0x005FE9B8 + 20u * static_cast<uin
 game::CEndStatistic &Stat() { return game::CEndStatistic::Instance(); }
 
 /* 0x542FB0 (cdecl, one argument: the kind; returns the image id of the icon) */
-int32_t IconImage(int32_t kind) { return reinterpret_cast<int32_t (CC_CDECL *)(int32_t)>(0x00542FB0)(kind); }
+int32_t IconImage(int32_t kind) { return S4R_CStateMD2Briefing_TextIdOf(kind); }
 
 /* 0x4B8F00 (thiscall on the end statistic, ret 8): the count of a kind for a player */
 int32_t KindCount(int player, int kind) {
-    return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t)>(0x004B8F00)(&Stat(), player, kind);
+    return static_cast<int32_t>(S4R_CStatistic_KindCount(reinterpret_cast<game::statistics::CStatistic *>(&Stat()), static_cast<uint32_t>(player),
+                                                     static_cast<uint32_t>(kind)));
 }
 
 /* the clock: the game time in seconds, scaled by 71 / 1000 (float at 0x5FDC58), as h:m:s */
@@ -265,7 +268,7 @@ void CC_CDECL S4R_RefreshGameClockPanel(void)
         gui->SetTooltipID(kDialog, ctrl, KindTipA(kind), KindTipB(kind));
     }
 
-    if (GAME_VAR(uint8_t, 0x00A161B4) == 0)
+    if (::GuiRefreshGameClock::ClockFlag() == 0)
         RefreshTeamView(gui);
     else
         RefreshPlayerView(gui);

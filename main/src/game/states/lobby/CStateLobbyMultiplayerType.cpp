@@ -25,6 +25,7 @@
 #include "game/states/lobby/LobbyCommon.hpp"
 #include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
 #include "game/states/CStateMainMenu.hpp"
+#include "config/CConfigManager.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -92,12 +93,12 @@ bool CStateLobbyMultiplayerType::HandleEvent(const CEvn_Event *ev)
         engine::IGfxEngine::Current()->SetCursorShape(true, MT_CURSOR_ON);
         msvc6::MsvcString text;
         if (CStateLobbyMultiplayerType::Flag() != 0) {
-            if (CStateLobbyMultiplayerType::Type() == 1)
+            if (::config::CConfigManager::Language() == 1)
                 CopyText_7B8C98(&text);
             else
                 CopyText_7B8C38(&text);
         } else {
-            if (CStateLobbyMultiplayerType::Type() == 1)
+            if (::config::CConfigManager::Language() == 1)
                 CopyText_7B8CF0(&text);
             else
                 CopyText_7B8B88(&text);

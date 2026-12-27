@@ -30,7 +30,6 @@ constexpr unsigned EVENT_CHECKBOX = 0x22;           /* the plain event each chec
 constexpr int SOUND_ON = 1;                         /* the GUI sound of the checkboxes */
 
 /* the busy flag of dialog 0x27 (0xA30CA4): set while the checkboxes are refreshed (GuiRefreshOptions.cpp reads it too) */
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA4); }
 
 /* the message level mask of the running game (the same dword the checkbox refresh reads) */
 int32_t &MsgLevelMask() { return game::states::game::CStateGame::Current()->Options()->msgLevelMask; }
@@ -80,7 +79,7 @@ bool CC_CDECL S4R_OptionsDialog27_MessageProc(int event, int ctrl, int param)
         return false;
     switch (event) {
     case MSG_TEXTS:
-        BusyFlag() = 0;
+        ::GuiRefreshOptions::MsgLevelBusyFlag() = 0;
         S4R_RefreshOptionsDialog27Texts();
         S4R_RefreshOptionsDialog27Checks();
         return true;
@@ -88,7 +87,7 @@ bool CC_CDECL S4R_OptionsDialog27_MessageProc(int event, int ctrl, int param)
         S4R_GuiSound(Bit16((unsigned)ctrl));
         return true;
     case MSG_EVENT:
-        if (BusyFlag() != 0)
+        if (::GuiRefreshOptions::MsgLevelBusyFlag() != 0)
             return true;
         OnCheckbox((unsigned)ctrl & WORD_MASK, (unsigned)ctrl);
         return true;

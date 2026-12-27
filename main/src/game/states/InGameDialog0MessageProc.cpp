@@ -39,7 +39,6 @@ constexpr unsigned EVENT_REPLY = 0x12;             /* sent by control 0x265, lPa
 
 /* the flag byte (0xA30C94: set while the flags are blocked) and the flag word (0xA30C90) of the four flag controls */
 uint8_t &FlagsBlocked() { return GAME_VAR(uint8_t, 0x00A30C94); }
-uint32_t &FlagWord() { return GAME_VAR(uint32_t, 0x00A30C90); }
 
 /* the dialog switch of 0x25E..0x263: nothing when the dialog is open already; the events are the same for every dialog,
  * except that the event 0x260 of dialog 3 is a logic event (the listing builds it with the logic vtable) */
@@ -65,11 +64,11 @@ void SetFlagCase(unsigned wParam, uint32_t bit)
     if (FlagsBlocked() != 0)
         return;
     if ((static_cast<unsigned>(wParam) & 0x10000) != 0)
-        FlagWord() |= bit;
+        ::CGuiEventHandler::MenuButtonFlags() |= bit;
     else
-        FlagWord() &= ~bit;
+        ::CGuiEventHandler::MenuButtonFlags() &= ~bit;
     S4R_GuiSound(SOUND_CLICK);
-    engine::CEvn_Event ev(EVENT_FLAGS, FlagWord(), 0);
+    engine::CEvn_Event ev(EVENT_FLAGS, ::CGuiEventHandler::MenuButtonFlags(), 0);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
@@ -93,7 +92,7 @@ bool CC_CDECL S4R_InGameDialog0_MessageProc(int msg, int wParam, int lParam)
     switch (msg) {
     case MSG_TEXTS:                                 /* msg 0 */
         FlagsBlocked() = 0;
-        FlagWord() = 0;
+        ::CGuiEventHandler::MenuButtonFlags() = 0;
         return true;
     case MSG_SOUND:                                 /* msg 1 */
         S4R_GuiSound(Bit16((unsigned)wParam));

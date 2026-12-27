@@ -356,7 +356,7 @@ bool CGameHost::Poll()
  * the data limit does not count the 0x20 bytes of the event, so the object can be overrun. */
 bool CGameHost::FlushEventQueue()
 {
-    if (game::states::game::CStateGame::SyncPlayerMask() & CurrentTarget())
+    if (static_cast<unsigned>(::game::net::CMessageStacks::SyncPlayerMask()) & CurrentTarget())
         return true;
     if (queueCount == 0) {
         struct __attribute__((packed)) {

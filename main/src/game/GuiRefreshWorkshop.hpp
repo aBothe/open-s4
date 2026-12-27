@@ -11,4 +11,11 @@
    pass it on: the dispatcher at 0x52C4BE (which returns its own bool) and the ret 4 wrapper at 0x561972 (which returns eax). */
 int32_t CC_CDECL S4R_RefreshWorkshopPanel(void);
 
+namespace GuiRefreshWorkshop {
+
+/* 0x00A094F4 */
+inline uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094F4); }
+
+} /* namespace GuiRefreshWorkshop */
+
 #endif

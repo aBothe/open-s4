@@ -34,7 +34,6 @@ constexpr unsigned kEventCommand = 0x24;
 constexpr uint32_t kFlagOffset[kFlagControls] = {0x170, 0x18C, 0x1A8, 0x1C4, 0x1E0, 0x1FC, 0x218, 0x234};
 
 /* the busy flag of the refresh (0xA18220, set by S4R_RefreshDialog3ARows) and the opening flag (0xA18223) */
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A18220); }
 uint8_t &OpeningFlag() { return GAME_VAR(uint8_t, 0x00A18223); }
 
 /* the byte of CStateGame at the offset (the owner is read without a null check, as the original does) */
@@ -58,7 +57,7 @@ void OnClick(unsigned wParam)
     if (ctrl < kFirstControl || ctrl > kLastControl)
         return;
     if (ctrl < kFirstEventControl) {
-        if (BusyFlag() != 0)
+        if (::GuiRefreshDialog3A::Dialog3ABusyFlag() != 0)
             return;
         StateByte(kFlagOffset[ctrl - kFirstControl]) = static_cast<uint8_t>(game::states::dialogproc::Bit16(wParam));
         SendEvent(kEventFlag, 0);
@@ -80,7 +79,7 @@ bool CC_CDECL S4R_Dialog3A_MessageProc(int msg, int wParam, int lParam)
     switch (msg) {
     case MSG_TEXTS:
         OpeningFlag() = 1;
-        BusyFlag() = 0;
+        ::GuiRefreshDialog3A::Dialog3ABusyFlag() = 0;
         S4R_RefreshDialog3ARows();
         OpeningFlag() = 0;
         return true;

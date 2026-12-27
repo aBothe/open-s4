@@ -18,6 +18,7 @@
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateVictoryScreen.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "game/GuiRefreshDialogCImage.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -33,7 +34,7 @@ CStateVictoryScreen::CStateVictoryScreen(int param)
 {
     /* the game's vtable 0x005DA578 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005DA578;
-    CStateVictoryScreen::Param() = param;
+    ::GuiRefreshDialogCImage::StateKind() = param;
     SetGuiModeIfNeeded();
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);

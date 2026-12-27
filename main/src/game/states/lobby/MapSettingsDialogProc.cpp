@@ -17,6 +17,8 @@
 #include "msvc6_crt.h"
 #include "msvc6_string.h"
 #include "msvc6_msvcp.h"
+#include "game/GuiRefreshRandomMapParameters.hpp"
+#include "game/AddOnFlags.hpp"
 
 namespace {
 
@@ -42,8 +44,6 @@ const uint8_t kCmd3Index[CMD3_TABLE_SIZE] = {
 };
 
 /* the option flag byte (0xA15880) and its copy (0x7B7750, not named elsewhere) */
-uint8_t &OptionFlag() { return GAME_VAR(uint8_t, 0x00A15880); }
-uint8_t &OptionCopy() { return GAME_VAR(uint8_t, 0x007B7750); }
 /* the value sent by cmd 11 (0xA1587C, cleared by cmd 0) */
 uint32_t &SentValue() { return GAME_VAR(uint32_t, 0x00A1587C); }
 
@@ -96,8 +96,8 @@ void SetGameNameFromEdit(int wParam)
  * (exactly 0x1F is padded with one NUL, longer names are cut); then the click sound and the event 0x40 */
 void OptionNameAndEvent40()
 {
-    OptionCopy() = OptionFlag();
-    if (OptionFlag() != 0 && CStateLobbyMapSettings::Arg() != 0) {
+    ::game::states::addons::CStateMDRandomMapParameters::ButtonFlags() = ::AddOnFlags::Bits();
+    if (::AddOnFlags::Bits() != 0 && ::GuiRefreshRandomMapParameters::Byte76EC() != 0) {
         msvc6::MsvcWString temp;
         temp.InitEmpty();
         msvcp_wstring_concat_cstr(&temp, L"(Troja) ", &CStateMDRandomMapParameters::GameName());
@@ -127,7 +127,7 @@ void Cmd3Action(int idx, int wParam)
     switch (idx) {
     case 0: { /* 0x53DF2A: the flag is set when one of the two add-ons is available; event 0x3F */
         const bool on = ::addons::CAddOn::Current()->IsAvailable() || ::addons::CMissionCD2::Current()->IsAvailable();
-        OptionFlag() = on ? static_cast<uint8_t>(OptionFlag() | 1) : static_cast<uint8_t>(OptionFlag() & 0xFE);
+        ::AddOnFlags::Bits() = on ? static_cast<uint8_t>(::AddOnFlags::Bits() | 1) : static_cast<uint8_t>(::AddOnFlags::Bits() & 0xFE);
         SendPlainEvent(0x3F);
         break;
     }
@@ -223,8 +223,8 @@ void Cmd3Action(int idx, int wParam)
         if (!::addons::CAddOn::Current()->IsAvailable() && !::addons::CMissionCD2::Current()->IsAvailable())
             break;
         const bool on = ((static_cast<unsigned>(wParam) >> 16) & 1) != 0;
-        OptionFlag() = on ? static_cast<uint8_t>(OptionFlag() | 1) : static_cast<uint8_t>(OptionFlag() & 0xFE);
-        SendEvent(0x4B, OptionFlag(), 0);
+        ::AddOnFlags::Bits() = on ? static_cast<uint8_t>(::AddOnFlags::Bits() | 1) : static_cast<uint8_t>(::AddOnFlags::Bits() & 0xFE);
+        SendEvent(0x4B, ::AddOnFlags::Bits(), 0);
         break;
     }
     default: /* CMD3_NONE */

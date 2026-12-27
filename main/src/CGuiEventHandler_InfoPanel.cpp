@@ -48,7 +48,6 @@ constexpr uint32_t kRowsImported = 3;
 constexpr unsigned kWideWParam = 0x16;
 
 /* the count of the entries (0x7943A0) */
-int32_t EntryCount() { return GAME_VAR(int32_t, 0x007943A0); }
 
 /* the selected row (0x7943D8, the name is a guess): it is set to -1 before the row events */
 int32_t &SelectedRow() { return GAME_VAR(int32_t, 0x007943D8); }
@@ -85,7 +84,7 @@ void SendRowEventImported(unsigned wParam)
 void OnSliderBlock()
 {
     S4R_CInfoPanel_RefreshSliders();
-    const int32_t count = EntryCount();
+    const int32_t count = ::game::info::CInfoPanel::EntryCount();
     for (int32_t i = 0; i < count; ++i)
         EntryValue(i) = SliderValue(i);
     SendLogic(kEventSlider, 0);

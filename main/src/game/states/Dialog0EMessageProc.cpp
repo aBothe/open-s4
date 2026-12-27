@@ -26,7 +26,7 @@ namespace {
    lParam = bit 16 of the message's wParam (the original tests it with shr 0x10 and test dl,1) */
 void SendBusyGatedLogicThenSound(unsigned type, unsigned wParam)
 {
-    if (GAME_VAR(uint8_t, 0x00A094D0) != 0)
+    if (::GuiRefreshBuildingSite::RefreshBusyFlag() != 0)
         return;
     SendLogicThenSound(type, 0, Bit16(wParam));
 }
@@ -40,7 +40,7 @@ bool CC_CDECL S4R_Dialog0E_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        GAME_VAR(uint8_t, 0x00A094D0) = 0;
+        ::GuiRefreshBuildingSite::RefreshBusyFlag() = 0;
         S4R_RefreshBuildingSitePanel();
         return true;
     case MSG_SOUND:

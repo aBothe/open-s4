@@ -18,7 +18,6 @@ namespace game::info {
 namespace {
 
 /* the count of the table (0x7943A0), read on every pass */
-int32_t EntryCount() { return GAME_VAR(int32_t, 0x007943A0); }
 
 /* the tables of 5 dwords (dialog 0x1A controls) and of the entries (controls), and the slider values of the entries */
 int32_t *ImageControls() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x0066173Cu)); }
@@ -55,7 +54,7 @@ void CInfoPanel::SetRowText(int32_t index, uint8_t blank, int32_t dialog, int32_
 /* 0x55D700 (cdecl, no arguments; ret): see CInfoPanel.hpp */
 void CInfoPanel::RefreshSliders()
 {
-    for (int32_t i = 0; i < EntryCount(); ++i) {
+    for (int32_t i = 0; i < ::game::info::CInfoPanel::EntryCount(); ++i) {
         int32_t value = GetSliderPosition(engine::IGuiEngine::Current(), 0x1A, ImageControls()[i]);
         if (value < 0) {
             value = 0;

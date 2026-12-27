@@ -59,6 +59,7 @@ using game::simulation::ObjectBase;
 #include "game/roles/GoalTable.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
+#include "game/GameRunFlags.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -627,7 +628,7 @@ bool CC_CDECL S4R_GameRun_Exit()
         ((void (CC_THISCALL *)(void *))vtable[1])(tiling);
     }
     CWorldManager::ReleaseGlobals();
-    GAME_VAR(uint8_t, 0x007B8B64) = 0;
+    ::GameRunFlags::Byte7B8B64() = 0;
     return true;
 }
 

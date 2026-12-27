@@ -28,7 +28,6 @@ constexpr int32_t kSiteFlag1B8Ctrl = 0x1A1;
 const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660A44); }
 
 /* the busy flag 0xA094D0: 1 while this refresh runs (the dialog procedure of the panel tests it); its name is not known */
-uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094D0); }
 
 /* the six rows at 0x794B04, two bytes each. Rows 0..2 are the material gaps: the kind (StatMat7Kind, StatMat32Kind, StatMat14Kind) and
    the signed gap (StatMat7Gap, StatMat32Gap, StatMat14Gap). Rows 3..5 are the piles: the pile's slot 15 (StatPile7Slot15, ...) and the
@@ -99,7 +98,7 @@ void CC_CDECL S4R_RefreshBuildingSitePanel(void)
     /* the type and the race are read as signed bytes (movsx in the original) */
     const int32_t type = static_cast<int8_t>(CBuildingSiteRole::StatType());
     const int32_t race = static_cast<int8_t>(CBuildingSiteRole::StatRace());
-    RefreshBusyFlag() = 1;
+    ::GuiRefreshBuildingSite::RefreshBusyFlag() = 1;
     /* the site's image is the statistic with flag 1 (the step of the cell is added) */
     gui->SetImages(kSiteDialog, kSiteImageCtrl, game::GuiKindImages::StatisticImage(race, type, 1), 0);
     gui->SetText(kSiteDialog, kSiteTypeTextCtrl, game::GuiKindImages::TypeText(race, type));
@@ -144,5 +143,5 @@ void CC_CDECL S4R_RefreshBuildingSitePanel(void)
     gui->SelectControl(kSiteDialog, kSiteSelectCtrl, CBuildingSiteRole::StatOwnerBit12() == 0);
     gui->SelectControl(kSiteDialog, kSiteFlag1B8Ctrl, CBuildingSiteRole::StatFlag1B8() != 0);
 
-    RefreshBusyFlag() = 0;
+    ::GuiRefreshBuildingSite::RefreshBusyFlag() = 0;
 }

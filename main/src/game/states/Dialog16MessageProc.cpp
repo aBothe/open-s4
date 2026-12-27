@@ -29,10 +29,6 @@ using namespace game::states::dialogproc;
 namespace {
 
 /* the busy byte of the barracks refresh (0xA094CC): set while S4R_RefreshBarracksStats runs, cleared at msg 0 */
-uint8_t &BusyByte()
-{
-    return GAME_VAR(uint8_t, 0x00A094CC);
-}
 
 /* the event sent with a 0x158 wParam: the logic 0x1CC then the plain event 0x260, the same pair as the dialog 0x2C */
 void SendLogicThenEventThenSound(unsigned logicType, unsigned eventType)
@@ -59,11 +55,11 @@ bool CC_CDECL S4R_Dialog16_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        BusyByte() = 0;
+        ::GuiRefreshStatPanels::BarracksBusyFlag() = 0;
         S4R_RefreshBarracksStats();
         return true;
     case MSG_SOUND:
-        if (BusyByte() == 0)
+        if (::GuiRefreshStatPanels::BarracksBusyFlag() == 0)
             S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
@@ -73,7 +69,7 @@ bool CC_CDECL S4R_Dialog16_MessageProc(int msg, int wParam, int lParam)
         case 0x148: SendLogicThenSound(0x198, 0, 0); break;
         case 0x149: SendLogicThenSound(0x194, 0, 0); break;
         case 0x14A:
-            if (BusyByte() != 0)
+            if (::GuiRefreshStatPanels::BarracksBusyFlag() != 0)
                 break;
             if (bit16)
                 SendLogicThenSound(0x196, 0, 0);

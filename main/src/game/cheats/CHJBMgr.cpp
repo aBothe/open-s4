@@ -47,7 +47,7 @@ bool CHJBMgr::Enabled()
         c              = ok ? 1 : 0;
         EnabledCache() = c;
         if (ok)
-            GfxLoadedFlag() = 1;
+            ::resources::CGfxManager::LoadFile25() = 1;
     }
     return c > 0;
 }

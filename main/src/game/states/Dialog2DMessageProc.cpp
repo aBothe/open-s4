@@ -46,8 +46,6 @@ constexpr int PLAIN_EVENT_AFTER_1CC = 0x260;      /* EVENT_PLAIN_AFTER_1CC of th
 
 /* the flags of the dialog (bytes): 0xA094FF is the pending flag, 0xA09500 the row select flag (both named in
    GuiRefreshDialog2DPanel.cpp), 0xA094FC the flag of the toggle 0x5A0 (a guess from its writes) */
-uint8_t &PendingFlag() { return GAME_VAR(uint8_t, 0x00A094FF); }
-uint8_t &RowSelectFlag() { return GAME_VAR(uint8_t, 0x00A09500); }
 uint8_t &Flag5A0() { return GAME_VAR(uint8_t, 0x00A094FC); }
 
 /* the local player (0x7D2080), the sender of the three logics of the rows */
@@ -92,9 +90,9 @@ bool CC_CDECL S4R_Dialog2D_MessageProc(int msg, int wParam, int lParam)
     case MSG_TEXTS: {
         const char *text = resources::CTextManager::Current()->GetText(TEXT_ID);
         engine::IGuiEngine::Current()->SetText(DIALOG_2D, CONTROL_TEXT, text);
-        PendingFlag() = 0;
+        ::GuiRefreshDialog2DPanel::PendingMessageFlag() = 0;
         Flag5A0() = 0;
-        RowSelectFlag() = 1;
+        ::GuiRefreshDialog2DPanel::RowSelectFlag() = 1;
         S4R_RefreshDialog2DPanel();
         return true;
     }
@@ -121,15 +119,15 @@ bool CC_CDECL S4R_Dialog2D_MessageProc(int msg, int wParam, int lParam)
             break;
         case WORD_TOGGLE_5A0:
             if (Bit16((unsigned)wParam))
-                ToggleSet(CONTROL_5A4, PendingFlag(), Flag5A0(), 0x1C2);
+                ToggleSet(CONTROL_5A4, ::GuiRefreshDialog2DPanel::PendingMessageFlag(), Flag5A0(), 0x1C2);
             else
                 ToggleClear(Flag5A0());
             break;
         case WORD_TOGGLE_5A4:
             if (Bit16((unsigned)wParam))
-                ToggleSet(CONTROL_5A0, Flag5A0(), PendingFlag(), 0x1C1);
+                ToggleSet(CONTROL_5A0, Flag5A0(), ::GuiRefreshDialog2DPanel::PendingMessageFlag(), 0x1C1);
             else
-                ToggleClear(PendingFlag());
+                ToggleClear(::GuiRefreshDialog2DPanel::PendingMessageFlag());
             break;
         default:
             break;

@@ -13,4 +13,11 @@
    (by +0x100) are set with SelectControl, after the radio groups 0x494, 0x490 and 0x492 are reset. The busy flag is cleared. */
 void CC_CDECL S4R_RefreshDialog24Buttons(void);
 
+namespace GuiRefreshDialog24Buttons {
+
+/* 0x00A30CA0 */
+inline uint8_t &Dialog24BusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA0); }
+
+} /* namespace GuiRefreshDialog24Buttons */
+
 #endif

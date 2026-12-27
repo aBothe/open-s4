@@ -88,7 +88,6 @@ constexpr int TIP_FE_B = 22;  /* control 0xFE, second set of the tooltips */
 /* the state of the bar (0xA17B6C; written by the init and msg 3, read by msg 3 and the command event) */
 int32_t &BarState() { return GAME_VAR(int32_t, 0x00A17B6C); }
 /* the mode byte of the bar (0xA17B70; 0 or 1, set by the init) */
-uint8_t &BarMode() { return GAME_VAR(uint8_t, 0x00A17B70); }
 
 engine::IGuiEngine *Gui() { return engine::IGuiEngine::Current(); }
 
@@ -140,14 +139,14 @@ void InitDialog()
     const uint8_t kind = GAME_VAR(uint8_t, 0x007945C8);
     const VehicleBarArt &art = ArtRecord(index);
     if (kind == KIND_A || kind == KIND_B) {
-        BarMode() = 0;
+        ::GuiRefreshDialogs::VehicleBarMode() = 0;
         gui->SetControlVisibility(DIALOG, CTRL_FF, false);
         SetArtImages(gui, CTRL_FD, art, IMG_FD_B);
         SetArtTooltip(gui, CTRL_FD, art, TIP_FD_B);
         SetArtImages(gui, CTRL_FE, art, IMG_FE_B);
         SetArtTooltip(gui, CTRL_FE, art, TIP_FE_B);
     } else {
-        BarMode() = 1;
+        ::GuiRefreshDialogs::VehicleBarMode() = 1;
         gui->SetControlVisibility(DIALOG, CTRL_FF, true);
         SetArtImages(gui, CTRL_FD, art, IMG_FD_A);
         SetArtTooltip(gui, CTRL_FD, art, TIP_FD_A);
@@ -175,17 +174,17 @@ void ControlEvent(unsigned control, unsigned wParam)
     case 0xF8: if (state != 0) SendCommand(state, CMD_LPARAM_F8); break;
     case 0xF9: if (state != 0) SendCommand(state, CMD_LPARAM_F9); break;
     case 0xFD:
-        if (Bit16(wParam)) BarState() = BarMode() != 0 ? 1 : 4;
+        if (Bit16(wParam)) BarState() = ::GuiRefreshDialogs::VehicleBarMode() != 0 ? 1 : 4;
         else BarState() = 0;
         S4R_GuiSound(SOUND_CLICK);
         return;
     case 0xFE:
-        if (Bit16(wParam)) BarState() = BarMode() != 0 ? 3 : 5;
+        if (Bit16(wParam)) BarState() = ::GuiRefreshDialogs::VehicleBarMode() != 0 ? 3 : 5;
         else BarState() = 0;
         S4R_GuiSound(SOUND_CLICK);
         return;
     case 0xFF:
-        if (Bit16(wParam)) BarState() = BarMode() != 0 ? 2 : 0;
+        if (Bit16(wParam)) BarState() = ::GuiRefreshDialogs::VehicleBarMode() != 0 ? 2 : 0;
         else BarState() = 0;
         S4R_GuiSound(SOUND_CLICK);
         return;

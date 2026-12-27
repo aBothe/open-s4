@@ -159,7 +159,7 @@ int CC_CDECL S4R_LuaScaledQuotient60(void)
     SLuaHolder *holder = CurrentHolder();
     holder->Select();
     const int32_t raw = game::CGameClock::Instance().GetTick();
-    const double scaled = (double)(uint32_t)raw * (double)GAME_VAR(float, 0x005D6548);
+    const double scaled = (double)(uint32_t)raw * (double)::game::script::SecondsPerTick();
     const int32_t truncated = (int32_t)scaled;
     const int32_t quotient = truncated / 60;
     return PushNumber(holder, (double)quotient);

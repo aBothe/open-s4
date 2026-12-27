@@ -89,6 +89,7 @@ using ::game::states::menus::CStateMainMenu;
 #include "game/states/lobby/CStateLobbyLoadMP.hpp"
 #include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
 #include "msvc6_crt.h"
+#include "game/AddOnFlags.hpp"
 
 using engine::CEvn_Event;
 using io::CFile;
@@ -535,9 +536,9 @@ static void SetDialogText(int ctrl, int textId)
 static void UpdateAddOnFlag(IExtraCD *cd)
 {
     if (cd->IsAvailable())
-        ::game::states::menus::CStateMainMenu::SetupFlags() |= 1;
+        ::AddOnFlags::Bits() |= 1;
     else
-        ::game::states::menus::CStateMainMenu::SetupFlags() &= ~1;
+        ::AddOnFlags::Bits() &= ~1;
 }
 
 void CC_CDECL S4R_InitGameSetupDialog()
@@ -548,11 +549,11 @@ void CC_CDECL S4R_InitGameSetupDialog()
     /* bit 0: the races of the Add-On or of Mission CD 2/3 can be used */
     if (::addons::CAddOn::Current())
         UpdateAddOnFlag(::addons::CAddOn::Current());
-    if (!(::game::states::menus::CStateMainMenu::SetupFlags() & 1)) {
+    if (!(::AddOnFlags::Bits() & 1)) {
         if (::addons::CMissionCD2::Current())
             UpdateAddOnFlag(::addons::CMissionCD2::Current());
-        if (!(::game::states::menus::CStateMainMenu::SetupFlags() & 1) && ::addons::CMissionCD3::Current() && ::addons::CMissionCD3::Current()->IsAvailable())
-            ::game::states::menus::CStateMainMenu::SetupFlags() |= 1;
+        if (!(::AddOnFlags::Bits() & 1) && ::addons::CMissionCD3::Current() && ::addons::CMissionCD3::Current()->IsAvailable())
+            ::AddOnFlags::Bits() |= 1;
     }
 
     SetDialogText(0x970, 0x7E1);
@@ -572,14 +573,14 @@ void CC_CDECL S4R_InitGameSetupDialog()
     engine::IGuiEngine::Current()->SetControlVisibility(CStateMainMenu::CurrentDialog(), 0x9CD, newRaces);
     newRaces = ::addons::CAddOn::Current()->IsAvailable() || ::addons::CMissionCD2::Current()->IsAvailable();
     engine::IGuiEngine::Current()->SetControlVisibility(CStateMainMenu::CurrentDialog(), 0x9CC, newRaces);
-    engine::IGuiEngine::Current()->SelectControl(CStateMainMenu::CurrentDialog(), 0x9CC, ::game::states::menus::CStateMainMenu::SetupFlags() & 1);
+    engine::IGuiEngine::Current()->SelectControl(CStateMainMenu::CurrentDialog(), 0x9CC, ::AddOnFlags::Bits() & 1);
 
     bool anyAddOn = ::addons::CMissionCD::Current()->IsAvailable() || ::addons::CAddOn::Current()->IsAvailable() ||
                     ::addons::CMissionCD2::Current()->IsAvailable() || ::addons::CMissionCD3::Current()->IsAvailable();
     engine::IGuiEngine::Current()->EnableControl(CStateMainMenu::CurrentDialog(), 0x9CB, anyAddOn);
     engine::IGuiEngine::Current()->EnableControl(CStateMainMenu::CurrentDialog(), 0x991, CStateMainMenu::CurrentDialog() == DLG_SETUP_SINGLE);
     S4R_Log("game setup dialog 0x%X: new races checkbox %s, %s, add-on settings %s", CStateMainMenu::CurrentDialog(),
-            newRaces ? "shown" : "hidden", (::game::states::menus::CStateMainMenu::SetupFlags() & 1) ? "checked" : "unchecked", anyAddOn ? "enabled" : "disabled");
+            newRaces ? "shown" : "hidden", (::AddOnFlags::Bits() & 1) ? "checked" : "unchecked", anyAddOn ? "enabled" : "disabled");
 }
 
 /* ------------------------------------------------------------------------ */

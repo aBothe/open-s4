@@ -40,6 +40,8 @@
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/GameRunFlags.hpp"
+#include "game/roles/GoalTable.hpp"
 
 namespace game::states::game {
 
@@ -65,7 +67,7 @@ bool CStateGame::InitGameRun()
             game_delete(blockA);
     });
     void *const objA = blockA ? reinterpret_cast<ThisCallCtor>(0x00473030)(blockA) : nullptr;
-    GAME_VAR(void *, 0x00A32A24) = objA;
+    ::game::roles::GoalTable::Current() = static_cast<::game::roles::GoalTable *>(objA);
     guardA.Dismiss();
 
     /* B: 0x24 bytes, CMapObjectMgr::Construct (0x475150); the global at 0xA32A2C */
@@ -186,7 +188,7 @@ bool CStateGame::InitGameRun()
 
     S4R_CGameScriptManager_Start(::game::script::CGameScriptManager::OfGameRun());
     ::game::animals::CAnimalManager::Instance().Initialise();
-    GAME_VAR(uint8_t, 0x007B8B64) = 1;
+    ::GameRunFlags::Byte7B8B64() = 1;
     return true;
 }
 

@@ -33,6 +33,9 @@
 #include "engine/EvnEventType.hpp"
 #include "BBSupportImports.h"
 #include "UnwindGuard.hpp"
+#include "game/CPlayTimeReminder.hpp"
+#include "game/script/ScriptNumberCommands.hpp"
+#include "CGuiEventHandler.hpp"
 
 /* 0x4e5270 (cdecl, no arguments; the game run's exit, rebuilt in game/CGameRun.cpp; its bool result is not read here) */
 bool CC_CDECL S4R_GameRun_Exit();
@@ -209,8 +212,8 @@ CStateGame *CStateGame::Construct(int)
     }
 
     const uint32_t startTick = static_cast<uint32_t>(static_cast<::game::CGameType *>(CStateGame::Current()->Session20())->tick);
-    SaveTime() = static_cast<int>(static_cast<long long>(static_cast<double>(startTick) *
-                                                         static_cast<double>(GAME_VAR(const float, 0x005D6548))));
+    ::game::CPlayTimeReminder::LastReminder() = static_cast<int>(static_cast<long long>(static_cast<double>(startTick) *
+                                                         static_cast<double>(::game::script::SecondsPerTick())));
     recordGuard.Dismiss();
     clockGuard.Dismiss();
     baseGuard.Dismiss();
@@ -257,7 +260,7 @@ void CStateGame::DestructBody()
  * then cleared. Each global is read again after the calls, as the listing does. */
 void CStateGame::ReleaseGuiObjects()
 {
-    void *&controller = GAME_VAR(void *, 0x00A32A30);
+    void *&controller = reinterpret_cast<void *&>(::CGuiEventHandler::Current());
     if (controller != nullptr) {
         ::engine::IEventEngine::Current()->UnRegisterHandle(controller);
         if (controller != nullptr) {

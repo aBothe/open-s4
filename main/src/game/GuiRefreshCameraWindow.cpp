@@ -23,7 +23,7 @@ constexpr int32_t kCameraTriangleShift = 0x10;
 void ClearFollowedObject()
 {
     game::CCameraFollow::FollowId() = 0;
-    GAME_VAR(uint32_t, 0x00A18264) = 0;
+    ::game::CCameraFollow::FollowTag() = 0;
     GAME_VAR(uint32_t, 0x00A18268) = 0;
 }
 

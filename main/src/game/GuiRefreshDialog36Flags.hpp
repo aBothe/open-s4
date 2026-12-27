@@ -14,4 +14,18 @@
    (0x7D207C) and the local player (0x7D2080) is not k + 1; otherwise it is hidden. The busy flag is cleared. */
 void CC_CDECL S4R_RefreshDialog36Flags(void);
 
+namespace GuiRefreshDialog36Flags {
+
+/* 0x00A18128 */
+inline uint8_t &Dialog36BusyFlag() { return GAME_VAR(uint8_t, 0x00A18128); }
+
+} /* namespace GuiRefreshDialog36Flags */
+
+namespace GuiRefreshDialog36Flags {
+
+/* 0x00A18130 */
+inline int32_t &Dialog36Key() { return GAME_VAR(int32_t, 0x00A18130); }
+
+} /* namespace GuiRefreshDialog36Flags */
+
 #endif

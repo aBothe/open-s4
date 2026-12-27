@@ -17,6 +17,8 @@ struct CEvn_Logic;
 
 namespace game::net {
 struct CMessageStacks {
+    /* 0x0066480C: the mask of the players that take part in the sync check (signed dword) */
+    static int32_t &SyncPlayerMask() { return GAME_VAR(int32_t, 0x0066480C); }
     const void     *vtable;         /* +0x00: VTBL_CMessageStacks (RTTI CMsgStacks) */
     uint8_t         ready04;        /* +0x04: the result of 0x57DDE0 (the stacks are made), stored by Construct */
     char            pad05[3];

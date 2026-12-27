@@ -4,14 +4,13 @@
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
+#include "game/GuiRefreshDialogCImage.hpp"
 
 /* The victory screen (state factory 0x4DD7F0, vtable 0x5DA578; 4 bytes) after winning a mission (dialog 0xC of
    the start screens, its dialog procedure 0x540B80 is original). Any key or mouse click ends it. */
 namespace game::states::menus {
 class CStateVictoryScreen : public CGameState {
 public:
-
-    static int &Param() { return GAME_VAR(int, 0x007B8950); } /* the parameter the state was created with */
     static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B8956); }
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8958); }
 

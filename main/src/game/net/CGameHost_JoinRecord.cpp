@@ -55,9 +55,9 @@ bool CGameHost::OnJoinRecord(const void *mode)
         record.engineAddress = net->CallReturnDword10();
         record.version0 = util::SAppGlobals::FileVersionMS();
         record.version1 = util::SAppGlobals::FileVersionLS();
-        record.version2 = GAME_VAR(uint32_t, 0x00A326A4);
-        record.version3 = GAME_VAR(uint32_t, 0x00A326A0);
-        record.version4 = GAME_VAR(uint32_t, 0x00A326A8);
+        record.version2 = static_cast<uint32_t>(::util::SAppGlobals::DisplayValue0());
+        record.version3 = static_cast<uint32_t>(::util::SAppGlobals::DisplayValue1());
+        record.version4 = static_cast<uint32_t>(::util::SAppGlobals::DisplayValue2());
         record.settings4A7 = settings->m_4a7;
         {
             msvc6::MsvcWString name;

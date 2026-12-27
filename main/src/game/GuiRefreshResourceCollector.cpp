@@ -33,7 +33,6 @@ constexpr int32_t kStatTextCtrl = 0x443;   /* the value 0x793F35 as "%u" */
 const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660A44); }
 
 /* the busy flag of the refresh functions (0xA094EC): 1 while this function runs; the other refresh functions set it the same way */
-uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094EC); }
 
 /* the tooltip table at 0x5FAA0C: the record of the index (signed, 20 bytes each); the two text ids are the dwords at +0 and +4 */
 void TooltipOf(int32_t index, int32_t &text, int32_t &text2)
@@ -57,7 +56,7 @@ void CC_CDECL S4R_RefreshResourceCollectorPanel(void)
     const int32_t race = static_cast<int8_t>(CFarmBuildingRole::StatRace());
     const int32_t type = static_cast<int8_t>(CFarmBuildingRole::StatTypeLow());
 
-    RefreshBusyFlag() = 1;
+    ::GuiRefreshResourceCollector::RefreshBusyFlag() = 1;
 
     gui->SetImages(kPanelDialog, kImageCtrl, game::GuiKindImages::StatisticImage(race, type, 0), 0);
     gui->SetText(kPanelDialog, kTypeTextCtrl, game::GuiKindImages::TypeText(race, type));
@@ -116,5 +115,5 @@ void CC_CDECL S4R_RefreshResourceCollectorPanel(void)
         gui->SetControlVisibility(kPanelDialog, kStatImageCtrl, false);
     }
 
-    RefreshBusyFlag() = 0;
+    ::GuiRefreshResourceCollector::RefreshBusyFlag() = 0;
 }

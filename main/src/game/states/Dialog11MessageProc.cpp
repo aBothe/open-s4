@@ -43,7 +43,6 @@ constexpr unsigned CONTROL_424 = 0x424;
 constexpr int PLAIN_EVENT_AFTER_1CC = 0x260;      /* EVENT_PLAIN_AFTER_1CC of the header */
 
 /* the flags of the dialog (bytes; the names are guesses from their writes and reads) */
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A094E4); }       /* gates the word 0x403 */
 uint8_t &FlagE7() { return GAME_VAR(uint8_t, 0x00A094E7); }        /* set by the 0x424 toggle on, read by 0x421 */
 uint8_t &FlagE8() { return GAME_VAR(uint8_t, 0x00A094E8); }        /* set by the 0x421 toggle on, read by 0x424 */
 
@@ -82,7 +81,7 @@ bool CC_CDECL S4R_Dialog11_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        BusyFlag() = 0;
+        ::GuiRefreshTradeStats::TradeStatsBusyFlag() = 0;
         FlagE8() = 0;
         FlagE7() = 0;
         S4R_RefreshTradeStatPanel();
@@ -98,7 +97,7 @@ bool CC_CDECL S4R_Dialog11_MessageProc(int msg, int wParam, int lParam)
         case WORD_EVENT_0: SendLogicThenSound(0x198, 0, 0); break;
         case WORD_EVENT_1: SendLogicThenSound(0x194, 0, 0); break;
         case WORD_EVENT_BUSY:
-            if (BusyFlag() != 0)
+            if (::GuiRefreshTradeStats::TradeStatsBusyFlag() != 0)
                 break;
             SendLogicThenSound(0x196, 0, Bit16((unsigned)wParam) ? 0u : 1u);
             break;

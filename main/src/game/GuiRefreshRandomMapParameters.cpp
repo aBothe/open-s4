@@ -13,6 +13,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "msvc6_crt.h"
+#include "game/AddOnFlags.hpp"
 
 using game::states::menus::CStateMainMenu;
 using game::states::addons::CStateMDRandomMapParameters;
@@ -20,15 +21,10 @@ using game::states::addons::CStateMDRandomMapParameters;
 namespace {
 
 /* the add-on flags (0xA15880): bit 0 is set when an add-on is available; it is also the first button flag of the screen */
-uint8_t &AddOnFlags() { return GAME_VAR(uint8_t, 0x00A15880); }
 /* 0xA15881 (not named): cleared by this refresh */
-uint8_t &Byte15881() { return GAME_VAR(uint8_t, 0x00A15881); }
 /* 0xA17290 (not named): cleared by this refresh before and inside the body */
-uint8_t &Byte17290() { return GAME_VAR(uint8_t, 0x00A17290); }
 /* 0xA171D0 (not named): set to 1 by the body */
-uint8_t &Byte171D0() { return GAME_VAR(uint8_t, 0x00A171D0); }
 /* 0x7B76EC (not named): when set, the edit controls 0x7CC/0x7D3 are set up */
-uint8_t Byte76EC() { return GAME_VAR(uint8_t, 0x007B76EC); }
 
 /* the add-on objects: CAddOn, CMissionCD2 and CMissionCD3 (their IsAvailable is virtual slot 2 of IExtraCD) */
 bool AddOnAvailable() { return addons::CAddOn::Current()->IsAvailable() || addons::CMissionCD2::Current()->IsAvailable(); }
@@ -41,22 +37,22 @@ void CC_CDECL S4R_RefreshRandomMapParameters(void)
     /* the add-on flag: CAddOn or CMissionCD2 (both objects must exist), then CMissionCD3 while the flag is still clear */
     if (addons::CAddOn::Current() != nullptr && addons::CMissionCD2::Current() != nullptr) {
         if (AddOnAvailable())
-            AddOnFlags() = static_cast<uint8_t>(AddOnFlags() | 1u);
+            ::AddOnFlags::Bits() = static_cast<uint8_t>(::AddOnFlags::Bits() | 1u);
         else
-            AddOnFlags() = static_cast<uint8_t>(AddOnFlags() & 0xFEu);
+            ::AddOnFlags::Bits() = static_cast<uint8_t>(::AddOnFlags::Bits() & 0xFEu);
     }
-    if ((AddOnFlags() & 1u) == 0 && addons::CMissionCD3::Current() != nullptr && addons::CMissionCD3::Current()->IsAvailable())
-        AddOnFlags() = static_cast<uint8_t>(AddOnFlags() | 1u);
+    if ((::AddOnFlags::Bits() & 1u) == 0 && addons::CMissionCD3::Current() != nullptr && addons::CMissionCD3::Current()->IsAvailable())
+        ::AddOnFlags::Bits() = static_cast<uint8_t>(::AddOnFlags::Bits() | 1u);
 
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     const int dialog = CStateMainMenu::CurrentDialog();
-    const uint8_t flags = AddOnFlags();
+    const uint8_t flags = ::AddOnFlags::Bits();
     CStateMDRandomMapParameters::ButtonFlags() = flags;
-    Byte15881() = 0;
+    ::GuiRefreshRandomMapParameters::Byte15881() = 0;
     CStateMDRandomMapParameters::ButtonFlagB() = 0;
     gui->SetImages(dialog, 0x7D6, 0x1F, 0x1F);
 
-    Byte17290() = 0;
+    ::GuiRefreshRandomMapParameters::Byte17290() = 0;
     resources::CTextManager *const texts = resources::CTextManager::Current();
     if (texts == nullptr)
         return;
@@ -78,8 +74,8 @@ void CC_CDECL S4R_RefreshRandomMapParameters(void)
 
     block.unk10 = 0xA;
     block.mapSize = 0x200;
-    Byte171D0() = 1;
-    Byte17290() = 0;
+    ::GuiRefreshRandomMapParameters::Byte171D0() = 1;
+    ::GuiRefreshRandomMapParameters::Byte17290() = 0;
 
     /* the nine entries: size 0x10, value -1, the rest 0 */
     for (int i = 0; i < 9; ++i) {
@@ -97,7 +93,7 @@ void CC_CDECL S4R_RefreshRandomMapParameters(void)
     gui->SetText(dialog, 0x7CB, texts->GetText(0x805));
     gui->SetText(dialog, 0x7C2, texts->GetText(0x802));
 
-    if (Byte76EC() != 0) {
+    if (::GuiRefreshRandomMapParameters::Byte76EC() != 0) {
         gui->SetText(dialog, 0x7CC, texts->GetText(0x80C));
         gui->SetEditProperties(dialog, 0x7D3, 8, engine::guiengine::EditFlags::AllChars);
     }

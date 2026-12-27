@@ -34,4 +34,25 @@ void CC_CDECL S4R_RefreshOptionsDialog27Checks(void);
    message level checkboxes of dialog 0x27 go to the controls 0x49C .. 0x4A9 and 0x4A3. */
 void CC_CDECL S4R_RefreshOptionsDialog27Texts(void);
 
+namespace GuiRefreshOptions {
+
+/* 0x00A30C9C */
+inline uint8_t &OptionsBusyFlag() { return GAME_VAR(uint8_t, 0x00A30C9C); }
+
+} /* namespace GuiRefreshOptions */
+
+namespace GuiRefreshOptions {
+
+/* 0x00A30CA4 */
+inline uint8_t &MsgLevelBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA4); }
+
+} /* namespace GuiRefreshOptions */
+
+namespace GuiRefreshOptions {
+
+/* 0x00A30CA8 */
+inline uint8_t &SoundBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA8); }
+
+} /* namespace GuiRefreshOptions */
+
 #endif

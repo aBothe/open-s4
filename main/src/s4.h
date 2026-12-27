@@ -145,7 +145,8 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define CHUNKFILE_SIZE                      sizeof(io::CMapFile)
 #define CHUNKFILE(p)                        ((io::CMapFile *)(p))
 /* menu helpers */
-#define MainScreenErrorDialogProc           ((GuiDialogProc)0x0053EF70) /* dialog 0x14 */
+bool CC_CDECL S4R_InGameInfoDialog(int msg, int wParam, int lParam); /* 0x53EF70: dialog 0x14 */
+#define MainScreenErrorDialogProc           ((GuiDialogProc)S4R_InGameInfoDialog)
 
 /* configuration manager internals (CConfigManager.cpp): config::CConfigManager's PlayerNameW(), AiNames(), AiNamesEnd(), URLs */
 #define game_operator_plus      msvc6::OperatorPlusCStrLeft

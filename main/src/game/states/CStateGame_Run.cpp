@@ -46,6 +46,7 @@
 #include "game/states/CStateMainMenu.hpp"
 #include "game/states/CStateVideo.hpp"
 #include "game/GuiTooltips.hpp"
+#include "game/net/CMessageStacks.hpp"
 
 using ::game::CEndStatistic;
 using engine::CEvn_Event;
@@ -439,13 +440,13 @@ bool CStateGame::Run()
                             /* every 256 ticks: advance the shared random seed and send it */
                             util::CRandom &random = ::game::CGameType::Current()->random;
                             random.Step();
-                            if (!(CStateGame::SyncPlayerMask() & EventTarget())) {
+                            if (!(static_cast<unsigned>(::game::net::CMessageStacks::SyncPlayerMask()) & EventTarget())) {
                                 CEvn_Logic ev(CMD_RANDOM_SEED, random.seed >> 16, (uint8_t)::game::CPlayerManager::LocalPlayer());
                                 ::game::net::CNetGame::Current()->Send(&ev);
                                 SeedSyncTick() = static_cast<unsigned>(::game::CGameClock::Instance().GetTick());
                             }
                         }
-                        if (low == 0 && !(CStateGame::SyncPlayerMask() & EventTarget())) {
+                        if (low == 0 && !(static_cast<unsigned>(::game::net::CMessageStacks::SyncPlayerMask()) & EventTarget())) {
                             CEvn_Logic ev(CMD_SYNC_FA6, ::game::simulation::CMapObjectMgr::LogicCrc(), (uint8_t)::game::CPlayerManager::LocalPlayer());
                             ::game::net::CNetGame::Current()->Send(&ev);
                         }

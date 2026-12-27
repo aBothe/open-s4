@@ -12,4 +12,11 @@
    "%u" on control 0x443, the image of the index on control 0x442 with its tooltip; the two are hidden otherwise. The busy flag is cleared. */
 void CC_CDECL S4R_RefreshResourceCollectorPanel(void);
 
+namespace GuiRefreshResourceCollector {
+
+/* 0x00A094EC */
+inline uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094EC); }
+
+} /* namespace GuiRefreshResourceCollector */
+
 #endif
