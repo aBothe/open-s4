@@ -68,10 +68,10 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
             slot.state28 = 0;
         } else {
             const uint32_t value = static_cast<uint32_t>(settings->m_258[i]);
-            if (value < GAME_VAR(uint32_t, 0x00A31B00))
+            if (value < PlayerValueLimitLow())
                 slot.state28 = 0;
             else
-                slot.state28 = value < GAME_VAR(uint32_t, 0x00A31BF0) ? 1 : 2;
+                slot.state28 = value < PlayerValueLimitHigh() ? 1 : 2;
         }
         slot.playerType = ::game::CGameSettings::Current()->m_playerType[i];
         if (anyValue)

@@ -85,6 +85,13 @@ void CMemStream::InitOwned(bool wide)
 void CMemStream::Dtor()
 {
     vptr = STREAM_VTABLE;
+    ResetBuffer();
+}
+
+/* 0x4081E0 (thiscall, no arguments; ret 0; no vptr store): the owned buffer is freed when its mode is 4, then the fields are
+   zeroed and the two callbacks go back to the do-nothing defaults. */
+void CMemStream::ResetBuffer()
+{
     if (mode == 4 && base)
         LIB_FREE(base);
     mode = 0;
@@ -206,6 +213,7 @@ void CC_THISCALL S4R_CMemStream_InitWrap(CMemStream *self, uint8_t *buf, uint32_
 void CC_THISCALL S4R_CMemStream_InitEmpty(CMemStream *self) { self->InitEmpty(); }
 void CC_THISCALL S4R_CMemStream_InitOwned(CMemStream *self, bool wide) { self->InitOwned(wide); }
 void CC_THISCALL S4R_CMemStream_Dtor(CMemStream *self) { self->Dtor(); }
+void CC_THISCALL S4R_CMemStream_ResetBuffer(CMemStream *self) { self->ResetBuffer(); }
 void CC_THISCALL S4R_CMemStream_AddSize(CMemStream *self, uint32_t n) { self->CountBytes(n); }
 void CC_FASTCALL S4R_CMemStream_WriteBytes(CMemStream *self, const void *src, uint32_t n) { self->StoreBytes(src, n); }
 void CC_THISCALL S4R_CMemStream_AddFour(CMemStream *self) { self->CountDword(); }

@@ -36,7 +36,8 @@ public:
     void InitWrap(uint8_t *buf, uint32_t bufSize); /* 0x408140: a stream over an existing buffer */
     void InitEmpty();                            /* 0x408170: a stream without a buffer */
     void InitOwned(bool wide);                   /* 0x4081A0: owns its buffer (mode 3, or 4 when wide) */
-    void Dtor();                                 /* 0x408130 + 0x4081E0: frees the owned buffer when mode is 4 */
+    void Dtor();                                 /* 0x408130: sets the vtable, then ResetBuffer */
+    void ResetBuffer();                          /* 0x4081E0 (thiscall, no arguments; ret 0): frees the owned buffer when mode is 4 and zeroes the fields */
 
     /* reading and writing: calls through the vtable */
     void Read(void *dst, uint32_t n)
@@ -124,6 +125,7 @@ void CC_THISCALL S4R_CMemStream_InitWrap(io::stream::CMemStream *self, uint8_t *
 void CC_THISCALL S4R_CMemStream_InitEmpty(io::stream::CMemStream *self);                   /* 0x408170 */
 void CC_THISCALL S4R_CMemStream_InitOwned(io::stream::CMemStream *self, bool wide);        /* 0x4081A0 */
 void CC_THISCALL S4R_CMemStream_Dtor(io::stream::CMemStream *self);                        /* 0x408130 */
+void CC_THISCALL S4R_CMemStream_ResetBuffer(io::stream::CMemStream *self);                 /* 0x4081E0 (ret 0) */
 void CC_THISCALL S4R_CMemStream_AddSize(io::stream::CMemStream *self, uint32_t n);         /* 0x408410 */
 void CC_FASTCALL S4R_CMemStream_WriteBytes(io::stream::CMemStream *self, const void *src, uint32_t n); /* 0x408420 */
 void CC_THISCALL S4R_CMemStream_AddFour(io::stream::CMemStream *self);                     /* 0x408460 */

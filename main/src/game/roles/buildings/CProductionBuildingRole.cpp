@@ -30,6 +30,7 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/CellOffsetTable.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -333,7 +334,6 @@ CC_THISCALL uint8_t S4R_CProductionBuildingRole_ReturnTrueSlot11(game::roles::bu
 }
 
 namespace {
-#define SPIRAL_CURSOR_TABLE   0x0066E6ED  /* the spiral of the cell offsets: 4-byte steps, dx at -1 and dy at 0 (signed) */
 
 /* 0x423B60 (thiscall, the vector, the position, the count, the value; ret 0xC): inserts one byte element */
 void InsertOneByte(void *vec, void *pos, const void *value)
@@ -354,7 +354,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot6(game::simulation::Ob
     RoleBaseInit(this, obj);
     active = 1;
 
-    const int8_t *spiral = reinterpret_cast<const int8_t *>(SPIRAL_CURSOR_TABLE);
+    const int8_t *spiral = game::CellOffsetTable::Steps();
     const uint8_t *tbl = reinterpret_cast<const uint8_t *>(typeEntry);
     int32_t count = static_cast<int8_t>(tbl[0x39]);
     game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(obj);

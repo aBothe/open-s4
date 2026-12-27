@@ -14,6 +14,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/trade/CInternationalTrader.hpp"
 #include "game/info/CInfoRecord.hpp"
+#include "game/CPlayerManager.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/EvnEventType.hpp"
 
@@ -24,7 +25,7 @@ namespace {
 /* the player count of the trade (the dword at 0x7D207C) */
 int32_t PlayerCount()
 {
-    return GAME_VAR(int32_t, 0x007D207C);
+    return game::CPlayerManager::NumPlayers();
 }
 
 /* the layout the original writes (the record's class is not known: a side bar record of kind 0x0D) */

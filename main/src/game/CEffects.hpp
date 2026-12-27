@@ -322,7 +322,115 @@ public:
     /* 0x4A38F0 (thiscall, six stack arguments, ret 0x18; eax result; vtable slot 8): when the free-list head is 0 the last
        argument is the result. Otherwise the head is unlinked, filled with Entry::Fill, linked again, and the result is its
        lifetime plus the last argument. */
-    int32_t PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
+    __attribute__((noinline)) int32_t PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
+    /* vtable slot 8 (PlaceEntry; thiscall, six stack arguments, ret 0x18; eax result) */
+    int32_t CallPlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+    {
+        S4R_COUNT_WRAPPER(CEffects_PlaceEntry);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_PlaceEntry))
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 8))(this, a1, a2, a3, a4, a5, a6);
+        return PlaceEntry(a1, a2, a3, a4, a5, a6);
+    }
+
+    /* vtable slot 4 (PlaceResourceEntry; thiscall, seven stack arguments, ret 0x1C; eax result) */
+    int32_t CallPlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
+    {
+        S4R_COUNT_WRAPPER(CEffects_PlaceResourceEntry);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_PlaceResourceEntry))
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 4))(this, resource, a2, x, y, tickOffset, frameOverride, flag);
+        return PlaceResourceEntry(resource, a2, x, y, tickOffset, frameOverride, flag);
+    }
+
+    /* vtable slot 5 (PlaceSettlerEntry; thiscall, six stack arguments, ret 0x18; eax result) */
+    int32_t CallPlaceSettlerEntry(int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
+    {
+        S4R_COUNT_WRAPPER(CEffects_PlaceSettlerEntry);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_PlaceSettlerEntry))
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 5))(this, job, a2, x, y, record, tickOffset);
+        return PlaceSettlerEntry(job, a2, x, y, record, tickOffset);
+    }
+
+    /* vtable slot 9 (ReleaseEntry; thiscall, one stack argument, ret 4) */
+    void CallReleaseEntry(int32_t index)
+    {
+        S4R_COUNT_WRAPPER(CEffects_ReleaseEntry);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_ReleaseEntry)) {
+            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(this, 9))(this, index);
+            return;
+        }
+        ReleaseEntry(index);
+    }
+
+    /* vtable slot 10 (AddEntry; thiscall, three stack arguments, ret 0xC; eax result) */
+    uint32_t CallAddEntry(uint32_t frame, int32_t x, int32_t y)
+    {
+        S4R_COUNT_WRAPPER(CEffects_AddEntry);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_AddEntry))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t)>(VFUNC(this, 10))(this, frame, x, y);
+        return AddEntry(frame, x, y);
+    }
+
+    /* vtable slot 13 (SampleEntry; thiscall, five stack arguments, ret 0x14) */
+    void CallSampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d)
+    {
+        S4R_COUNT_WRAPPER(CEffects_SampleEntry);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_SampleEntry)) {
+            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, uint32_t *, uint32_t *, uint32_t *, uint32_t *)>(VFUNC(this, 13))(this, index, a, b, c, d);
+            return;
+        }
+        SampleEntry(index, a, b, c, d);
+    }
+
+    /* vtable slot 14 (SetEntryScale; thiscall, two stack arguments, ret 8) */
+    void CallSetEntryScale(int32_t index, int32_t value)
+    {
+        S4R_COUNT_WRAPPER(CEffects_SetEntryScale);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_SetEntryScale)) {
+            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, int32_t)>(VFUNC(this, 14))(this, index, value);
+            return;
+        }
+        SetEntryScale(index, value);
+    }
+
+    /* vtable slot 15 (RefillEntry; thiscall, four stack arguments, ret 0x10; eax result) */
+    int32_t CallRefillEntry(int32_t index, int32_t a2, int32_t a3, int32_t a4)
+    {
+        S4R_COUNT_WRAPPER(CEffects_RefillEntry);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_RefillEntry))
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 15))(this, index, a2, a3, a4);
+        return RefillEntry(index, a2, a3, a4);
+    }
+
+    /* vtable slot 20 (FillFromFreeHead; thiscall, three stack arguments, ret 0xC; eax result) */
+    int32_t CallFillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3)
+    {
+        S4R_COUNT_WRAPPER(CEffects_FillFromFreeHead);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_FillFromFreeHead))
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 20))(this, arg1, index, arg3);
+        return FillFromFreeHead(arg1, index, arg3);
+    }
+
+    /* vtable slot 21 (SetPartnerPair; thiscall, three stack arguments, ret 0xC) */
+    void CallSetPartnerPair(uint32_t index, int32_t a2, int32_t a3)
+    {
+        S4R_COUNT_WRAPPER(CEffects_SetPartnerPair);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_SetPartnerPair)) {
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t)>(VFUNC(this, 21))(this, index, a2, a3);
+            return;
+        }
+        SetPartnerPair(index, a2, a3);
+    }
+
+    /* vtable slot 22 (RefillFromPartner; thiscall, one stack argument, ret 4) */
+    void CallRefillFromPartner(uint32_t index)
+    {
+        S4R_COUNT_WRAPPER(CEffects_RefillFromPartner);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_RefillFromPartner)) {
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 22))(this, index);
+            return;
+        }
+        RefillFromPartner(index);
+    }
 
     /* ---- the fields of the object (each offset is pinned by a static_assert below) ---- */
     uint32_t vtable;                            /* +0x00 the vtable pointer (0x5D6F74); not used by the rebuilt code */

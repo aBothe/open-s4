@@ -55,6 +55,7 @@
 #include "game/EntityAction.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/simulation/CLogic.hpp"
+#include "game/CEffects.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -621,10 +622,9 @@ ObjectFlags CSettler::ReleaseFromWorld()
     if (sendEvent && HasFlag(ObjectFlags::Visible)) {
         const unsigned r = game::CGameType::Current()->random.Next();
         const int count = r < 0x547Au ? 1 : (r < 0xA8F5u ? 2 : 3);
-        /* the event manager at 0xA32A28 holds the sender at +0x24; its slot 5 gets six arguments (the callee is not named yet) */
+        /* the event manager at 0xA32A28 holds the sender at +0x24 (the effects); its slot 5 is PlaceSettlerEntry */
         void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(CLogic::Current()) + 0x24);
-        ((void (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(sender, 5))(
-            sender, count, 0x29, pos.X(), pos.Y(), static_cast<int>(Player()), 0);
+        static_cast<game::CEffects *>(sender)->CallPlaceSettlerEntry(count, 0x29, pos.X(), pos.Y(), static_cast<int>(Player()), 0);
     }
 
     /* the settler manager (0x72C450) releases the object of the id (CSettlers::ReleaseById, 0x455570) */

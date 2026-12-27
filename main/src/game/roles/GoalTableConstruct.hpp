@@ -14,6 +14,7 @@
 #include "io/xml/AdvXmlBridge.h"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/GoalTableRecord.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game::roles {
 
@@ -61,7 +62,7 @@ inline uint32_t *GoalTableCell(GoalTable *self, uint32_t kind, uint32_t word)
 /* the GfxManager of the game (the global at 0x00A32A1C) */
 inline void *GoalTableGfxManager()
 {
-    return GAME_VAR(void *, 0x00A32A1C);
+    return resources::CGfxManager::Current();
 }
 
 /* the C library's atoi, through the import slot 0x005C176C (cdecl) */

@@ -13,6 +13,7 @@
 #include "game/animals/CAnimal.hpp"
 #include "util/DwordVector.hpp"
 #include "game/simulation/CLogic.hpp"
+#include "game/CEffects.hpp"
 #include "resources/CGfxManager.hpp"
 
 namespace game {
@@ -28,7 +29,6 @@ namespace animals {
 #define CELL_FLAG_BLOCKED   4             /* the cell flag (0x681CF0) that keeps a view spawn away */
 #define WORD_FLAG_MASK      0xC300        /* a block word: bits 15, 14 set and bits 9, 8 clear */
 #define WORD_FLAG_SET       0xC000
-#define EFFECTS_SLOT        8             /* the virtual method of the effects object that places the kind */
 
 /* the map */
 #define CELL_RECORD_WORD0(idx) (game::map::MapSector::Table()[(idx)].word0)
@@ -146,9 +146,8 @@ int CAnimalManager::PlaceKind(int x, int y, int n, int kind)
     if (!((unsigned)x < (unsigned)W && (unsigned)y < (unsigned)W))
         return 0;
     uint32_t count = KindTableCount(resources::CGfxManager::Current(), kind);
-    void *logic = game::simulation::CLogic::Current();
-    void *obj = *(void **)((char *)logic + 0x24);
-    return ((int (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(obj, EFFECTS_SLOT))(obj, (int)count, 0, x, y, n, 0);
+    game::simulation::CLogic *logic = game::simulation::CLogic::Current();
+    return logic->effects->CallPlaceEntry(static_cast<int32_t>(count), 0, x, y, n, 0);
 }
 
 }

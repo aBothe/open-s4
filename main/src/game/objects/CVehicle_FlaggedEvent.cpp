@@ -12,6 +12,7 @@
 #include "game/objects/CVehicle.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/simulation/CLogic.hpp"
+#include "game/CEffects.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
@@ -39,7 +40,6 @@ int32_t FlaggedEventBaseValue(const ObjectBase *obj)
 }
 
 /* the signature of a virtual send with seven stack arguments (the sender's slots 4 and 6 take fewer; see the calls) */
-using SendSeven = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 using SendSix = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 using SendFive = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 
@@ -59,7 +59,7 @@ void CVehicle::FlaggedEvent(uint32_t arg4, uint32_t arg5)
     /* the first send: slot 4 for race 1 of kind 4, else slot 6 (the vehicle's own position is its second argument) */
     uint32_t sendResult;
     if ((playerAndRace & 0x0Fu) == 1u && type == 4u) {
-        sendResult = reinterpret_cast<SendSeven>(VFUNC(sender, 4))(sender, 0x17u, 0u, x, x, 1u, 0u, 1u);
+        sendResult = static_cast<uint32_t>(logic->effects->CallPlaceResourceEntry(0x17, 0, static_cast<int32_t>(x), static_cast<int32_t>(x), 1, 0, 1));
     } else {
         const uint32_t ownPos = *reinterpret_cast<const uint32_t *>(&pos);
         sendResult = reinterpret_cast<SendSix>(VFUNC(sender, 6))(sender, info->arg3C, ownPos, arg5, 1u, 0u, 0u);
@@ -68,7 +68,7 @@ void CVehicle::FlaggedEvent(uint32_t arg4, uint32_t arg5)
 
     /* the second send, only when the type data's arg40 is not 0 */
     if (info->arg40 != 0u) {
-        reinterpret_cast<SendSeven>(VFUNC(sender, 4))(sender, info->arg40, info->arg44, x, static_cast<uint32_t>(y), next, 0u, 1u);
+        logic->effects->CallPlaceResourceEntry(static_cast<int32_t>(info->arg40), static_cast<int32_t>(info->arg44), static_cast<int32_t>(x), y, static_cast<int32_t>(next), 0, 1);
     }
 
     /* the damage: (base * scale38 + 127) >> 8 (signed; the product wraps as 32 bits), and 1 when that is 0 */

@@ -393,6 +393,17 @@ constructor (0x4E73E0).
 - Entries of 41 to 1499 bytes were in the lists of the first two waves, but some of those lists were not read
   completely (entries left unread are not marked).
 
+Third wave (hook total 6936): the unhooked entries of 41 to 1499 bytes were listed again (284) and gave 7 hooks:
+`util::DumpQuotedString` (0x40BBC0) and `DumpQuotedCString` (0x40BB60), `CAIAgentAttack::ResetCountUnlessSectorRecordNear`
+(0x5038A0), `CTradingBuildingRole::DrawPathCellLine` (0x43DA20), `CMemStream::ResetBuffer` (0x4081E0),
+`SlotGrid::EnsureColumnCount` (0x57DE90) and a printf-style trace (0x4F6970). Most of the rest is standard-library
+code. Parts of the lists were not read to the end.
+
+- Real game code still open from this wave: the `Settlers4.ini` writer 0x582000 and the file helpers 0x581C90,
+  0x588C30, 0x588DF0, 0x589D10 (exception frames, `std::string` temporaries); 0x416140, 0x416050, 0x4435F0, 0x4414E0,
+  0x44B4D0, 0x433410, 0x459140 (owning class not identified); 0x469300, 0x475A50, 0x4423F0 (large).
+- 0x47A500 is the unwind action of `CPlayerGameData::FreeSlotList`, called with `this + 0x80`: a hook needs its own thunk.
+
 ## 4. Merge candidates (report only, no code change)
 
 From the vtable scan of the role classes (`RoleCatalog.hpp`, 28 vtables; the scan script is in a scratchpad, not in the

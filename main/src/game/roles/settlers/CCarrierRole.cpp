@@ -412,8 +412,8 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
             return;
         }
         CarryOrRelease(settler, 1, 0);
-        void *ctx = static_cast<game::simulation::CSettler *>(settler)->role;
-        ((void (CC_THISCALL *)(void *, int))VFUNC(ctx, 12))(ctx, (int)targetId);
+        game::roles::ISettlerRole *ctx = static_cast<game::simulation::CSettler *>(settler)->role;
+        ctx->CallSetWord20(static_cast<uint32_t>(targetId));
         struct {
             void *vtbl;
             uint32_t one;

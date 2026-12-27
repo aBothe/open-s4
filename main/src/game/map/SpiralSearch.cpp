@@ -2,6 +2,7 @@
    SpiralSearch::CellObjectId (0x51E360: the object id of a cell whose object has kind 1 through 0x402D70, else 0), with
    their hook thunks. The object table is 0x738A4C (one pointer per id). */
 #include "game/map/SpiralSearch.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -12,9 +13,6 @@ namespace game::map {
 
 namespace {
 
-/* the step table: 4 bytes per step, the signed dx and dy first (0x66E6EC, the table of WalkTables::Spiral); the name is by use */
-inline int8_t &StepDx(uint32_t step) { return GAME_VAR(int8_t, 0x0066E6ECu + 4u * step); }
-inline int8_t &StepDy(uint32_t step) { return GAME_VAR(int8_t, 0x0066E6ECu + 4u * step + 1u); }
 /* the count table: a word per kind, 4 bytes apart (0x66E5BE, the table that CFogging::SightRingCount also reads); name by use */
 inline uint16_t &CountForKind(uint32_t kind) { return CFogging::SightRingCount(kind); }
 
@@ -55,8 +53,8 @@ uint32_t SpiralSearch::Step(game::simulation::ObjectBase **found)
         int32_t cellY = 0;
         for (;;) {
             const int32_t step = index;
-            cellX = startX + StepDx(static_cast<uint32_t>(step));
-            cellY = startY + StepDy(static_cast<uint32_t>(step));
+            cellX = startX + game::CellOffsetTable::StepDx(static_cast<uint32_t>(step));
+            cellY = startY + game::CellOffsetTable::StepDy(static_cast<uint32_t>(step));
             index = step + 1;
             if (static_cast<uint32_t>(cellX) < static_cast<uint32_t>(size) &&
                 static_cast<uint32_t>(cellY) < static_cast<uint32_t>(size))

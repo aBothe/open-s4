@@ -1006,9 +1006,7 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
     if (HasEntryWithKey(static_cast<uint32_t>(object->id)))
         return 4;
 
-    using Slot35Fn = uint32_t(CC_THISCALL *)(CFerryShip *, uint32_t, uint32_t);
-    const uint32_t pickedPacked =
-        reinterpret_cast<Slot35Fn>(VFUNC(this, 35))(this, static_cast<uint32_t>(object->kind), id);
+    const uint32_t pickedPacked = CallPickNearbyCell(static_cast<uint32_t>(object->kind), id);
     if (pickedPacked == 0)
         return 2;
     int32_t x = static_cast<int32_t>(pickedPacked & 0xFFFFu);

@@ -35,8 +35,6 @@ using game::tasks::CEntityTask;
 namespace game::simulation {
 
 /* the two flags of the step (bytes): either one runs the helper 0x470E50 (their names are not known) */
-/* the graphics object (the global CGfxManager) and the result buffer that the sprite is written to */
-#define SHIP_GFX_OBJECT           0x00A32A1Cu
 /* the globals that the step sets */
 /* the fields of the ship */
 #define SHIP_VSLOT_SPRITE         46            /* virtual slot of the speed branch (vtable +0xB8) */

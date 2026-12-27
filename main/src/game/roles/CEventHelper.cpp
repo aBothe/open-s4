@@ -53,7 +53,7 @@ bool CEventHelper::Take(ISettlerRole *self, game::simulation::ObjectBase *settle
     }
     void *target = HELPER_RTDYNAMICCAST(CObjectList::Instance()[self->targetId], 0, game::RttiTypes::IEntity(), HelperDstType(), 0);
     if (target != nullptr) {
-        ((void(CC_THISCALL *)(void *, int))VFUNC(target, 31))(target, settler->id);
+        reinterpret_cast<game::simulation::CFerryShip *>(target)->EraseEntry(static_cast<uint32_t>(settler->id));
         ((void(CC_THISCALL *)(void *, int))VFUNC(target, 16))(target, settler->id);
     }
     return false;

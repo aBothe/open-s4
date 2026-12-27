@@ -629,6 +629,8 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/CellWordTable.hpp"
 #include "game/CountedHandle.hpp"
 #include "util/ProfileTimerReport.hpp"
+#include "util/DumpQuotedString.hpp"
+#include "util/TraceFormatted.hpp"
 #include "config/ConfigMapKey.hpp"
 #include "game/states/InGameDialogProcs.hpp"
 #include "game/states/Dialog1EControls.hpp"
@@ -7540,6 +7542,13 @@ static const hooks::Hook kHooks[] = {
     {0x0058F740, {0x6A, 0xFF, 0x68, 0x33, 0xF9}, (void *)S4R_COwnedObjectList_DestroyBody, "COwnedObjectList::DestroyBody (0x58F740; thiscall; ret 0; no unwind frame)"},
     {0x0058F860, {0x53, 0x8B, 0xD9, 0x56, 0x8B}, (void *)S4R_COwnedObjectList_PushResultsTo, "COwnedObjectList::PushResultsTo (0x58F860; thiscall; ret 4; guessed name)"},
     {0x004E73E0, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_CEvn_Logic_ConstructDefault, "engine::CEvn_Logic::ConstructDefault (0x4E73E0)"},
+    {0x0040BBC0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_DumpQuotedString, "util::DumpQuotedString (0x40BBC0; cdecl; debug dump of a std::string in quotes)"},
+    {0x0040BB60, {0x53, 0x8B, 0x1D, 0xE0, 0x14}, (void *)S4R_DumpQuotedCString, "util::DumpQuotedCString (0x40BB60; cdecl; debug dump of a char pointer in quotes)"},
+    {0x005038A0, {0x8B, 0x41, 0x24, 0x56, 0x57}, (void *)S4R_CAIAgentAttack_ResetCountUnlessSectorRecordNear, "game::ai::agents::CAIAgentAttack::ResetCountUnlessSectorRecordNear (0x5038A0)"},
+    {0x0043DA20, {0xA1, 0xB4, 0xC3, 0x72, 0x00}, (void *)S4R_DrawPathCellLine_43DA20, "game::roles::buildings::CTradingBuildingRole::DrawPathCellLine (0x43DA20; stdcall; ret 8)"},
+    {0x004081E0, {0x56, 0x8B, 0xF1, 0x57, 0x33}, (void *)io::stream::S4R_CMemStream_ResetBuffer, "io::stream::CMemStream::ResetBuffer (0x4081E0; thiscall; ret 0)"},
+    {0x0057DE90, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SlotGrid_EnsureColumnCount, "game::SlotGrid::EnsureColumnCount (0x57DE90 thiscall one arg ret 4 owner guess)"},
+    {0x004F6970, {0x8B, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_TraceFormatted, "S4R_TraceFormatted (0x4F6970 cdecl printf-style trace at level 0; name is a guess)"},
     {0x0041A650, {0x8B, 0xC1, 0x50, 0x8A, 0x48}, (void *)S4R_CPile_AddReserve, "game::simulation::CPile::AddReserve (0x41A650)"},
     {0x0059AEF0, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_ProfileTimer_Start, "util::ProfileTimer::Start (0x59AEF0)"},
     {0x0059AF10, {0x56, 0x8B, 0xF1, 0x8D, 0x46}, (void *)S4R_ProfileTimer_Stop, "util::ProfileTimer::Stop (0x59AF10)"},

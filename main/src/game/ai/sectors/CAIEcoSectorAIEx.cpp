@@ -165,8 +165,9 @@ void CAIEcoSectorAIEx::InitPool()
         node[1] = n - 1;
         node[2] = n + 1;
     }
-    GAME_VAR(int32_t, 0x007D890Cu) = 0x1FE; /* node 511, the last one: prev 510 */
-    GAME_VAR(int32_t, 0x007D8910u) = -1;    /* node 511: next */
+    /* node 511, the last one: prev 510, next -1 (the loop above writes nodes 1 to 510 only) */
+    PoolNode(511)[1] = 0x1FE;
+    PoolNode(511)[2] = -1;
 }
 
 /* 0x507BA0 (thiscall, no arguments; ret 0): the destructor body (see the header). The item vector's copy loop of the original runs

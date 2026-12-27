@@ -8,12 +8,11 @@
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/movement/WalkTables.hpp"
 
 namespace game::astar {
 
 namespace {
-/* the shape offsets: one dword per entry at 0x681E58 (19 entries), added to the cell index */
-constexpr uint32_t kShapeOffsetTable = 0x00681E58u;
 /* the shape steps: signed bytes, dx then dy, four bytes per entry, at 0x5F8130 (19 entries) */
 constexpr uint32_t kShapeStepTable = 0x005F8130u;
 /* the ring steps: signed bytes, dx then dy, four bytes per entry, at 0x5F81C4 (54 entries) */
@@ -45,11 +44,11 @@ int FindPathLandingCell(unsigned start, unsigned goal, int32_t *out)
     const int32_t y = static_cast<int32_t>(anchor) >> 16;
     const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t cellBase = static_cast<uint32_t>(width * y) + static_cast<uint32_t>(x);
-    const uint16_t *shape = GAME_VAR(const uint16_t *, 0x00A094C8u);
+    const uint16_t *shape = game::map::Landscape::Get().ShipWords();
 
     int shapeIndex = 0;
     for (; shapeIndex < kShapeCount; ++shapeIndex) {
-        const uint32_t cell = static_cast<uint32_t>(GAME_VAR(int32_t, kShapeOffsetTable + 4u * static_cast<uint32_t>(shapeIndex))) + cellBase;
+        const uint32_t cell = static_cast<uint32_t>(game::movement::WalkTables::RingOffsets()[shapeIndex]) + cellBase;
         if ((shape[cell] & 0xC300u) == 0xC000u) {
             break;
         }
@@ -65,7 +64,7 @@ int FindPathLandingCell(unsigned start, unsigned goal, int32_t *out)
         return 0;
     }
 
-    const uint8_t *flags = GAME_VAR(const uint8_t *, 0x00681CF0u);
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     for (int i = 0; i < kRingCount; ++i) {
         const uint32_t entry = kRingStepTable + 4u * static_cast<uint32_t>(i);
         const int32_t ex = dx + static_cast<int8_t>(GAME_VAR(uint8_t, entry));

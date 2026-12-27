@@ -22,6 +22,7 @@
 #include "game/roles/TypedBuildingRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/info/CBuildingSiteInfo.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -94,7 +95,7 @@ int32_t CBuildingSiteRole::CanPlaceAt(int32_t x, int32_t y)
     if (words[cell] != 0)
         return 0;
     for (uint32_t d = 4u; d < 0x1Cu; d += 4u) {
-        const int32_t offset = GAME_VAR(int32_t, 0x00681E58u + d);
+        const int32_t offset = game::movement::WalkTables::RingOffsets()[d / 4u];
         const uint16_t w = words[static_cast<int32_t>(cell + offset)];
         if (static_cast<uint32_t>(w) - 1u <= 5u)
             return 0;
@@ -544,7 +545,6 @@ int32_t MaterialGap(uint16_t pileId, uint8_t need, uint8_t delivered, void *sect
 }
 
 /* the statistics block of slot 22 at 0x794AF0 (the event's lParam); the names are guesses from the writes */
-#define SITE_STAT_BLOCK          0x00794AF0u
 
 /* 0x42D4F0 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22, the site's statistics writer (the same shape
    as the eye catcher's slot 22). The owner's cell (CellOfPoint4C 0x420290) gives the record at 0x9040FC (sector id in the high word,
@@ -646,7 +646,7 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     }
 
     const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
-    engine::CEvn_Event ev(eventType, 0u, SITE_STAT_BLOCK);
+    engine::CEvn_Event ev(eventType, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CBuildingSiteInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

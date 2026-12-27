@@ -37,12 +37,35 @@ bool SlotGrid::AppendColumn()
     return true;
 }
 
+/* 0x57DE90 (thiscall on the grid, one stack argument: the wanted column count; ret 4; al = 1). Original listing:
+ *   if (filledColumns >= count) return true;
+ *   for (missing = count - filledColumns; missing != 0; --missing) AppendColumn();   // ecx = this on every call
+ *   return true;
+ * The compare is unsigned (jae). */
+bool SlotGrid::EnsureColumnCount(uint32_t columnCount)
+{
+    if (filledColumns >= columnCount)
+        return true;
+    for (uint32_t missing = columnCount - filledColumns; missing != 0; --missing)
+        AppendColumn();
+    return true;
+}
+
 } /* namespace game */
 
 /* hook thunk: 0x57DEC0 */
 bool CC_THISCALL S4R_SlotGrid_AppendColumn(game::SlotGrid *self)
 {
     const bool result = self->AppendColumn();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* hook thunk: 0x57DE90 */
+bool CC_THISCALL S4R_SlotGrid_EnsureColumnCount(game::SlotGrid *self, uint32_t columnCount)
+{
+    const bool result = self->EnsureColumnCount(columnCount);
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return result;

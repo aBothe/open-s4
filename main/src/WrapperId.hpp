@@ -7,6 +7,18 @@
 
 #define S4R_WRAPPERS(X) \
     X(CEffects_PopRing, 0x4A32D0, "wrapper:CEffects::CallPopRing") \
+    X(CEffects_PlaceEntry, 0x4A38F0, "wrapper:CEffects::CallPlaceEntry") \
+    X(CEffects_PlaceResourceEntry, 0x4A3750, "wrapper:CEffects::CallPlaceResourceEntry") \
+    X(CEffects_PlaceSettlerEntry, 0x4A3960, "wrapper:CEffects::CallPlaceSettlerEntry") \
+    X(CEffects_ReleaseEntry, 0x4A39E0, "wrapper:CEffects::CallReleaseEntry") \
+    X(CEffects_AddEntry, 0x4A3A50, "wrapper:CEffects::CallAddEntry") \
+    X(CEffects_SampleEntry, 0x4A3B50, "wrapper:CEffects::CallSampleEntry") \
+    X(CEffects_SetEntryScale, 0x4A3C10, "wrapper:CEffects::CallSetEntryScale") \
+    X(CEffects_RefillEntry, 0x4A3C60, "wrapper:CEffects::CallRefillEntry") \
+    X(CEffects_FillFromFreeHead, 0x4A3D60, "wrapper:CEffects::CallFillFromFreeHead") \
+    X(CEffects_SetPartnerPair, 0x4A3DE0, "wrapper:CEffects::CallSetPartnerPair") \
+    X(CEffects_RefillFromPartner, 0x4A3E20, "wrapper:CEffects::CallRefillFromPartner") \
+    X(CFerryShip_PickNearbyCell, 0x466B70, "wrapper:CFerryShip::CallPickNearbyCell") \
     X(CGroupMgr_RemoveWord, 0x4747E0, "wrapper:CGroupMgr::CallRemoveWord") \
     X(CGroupMgr_ClearEntries, 0x474610, "wrapper:CGroupMgr::CallClearEntries") \
     X(CGroupMgr_ProcessTable, 0x474900, "wrapper:CGroupMgr::CallProcessTable") \
@@ -60,6 +72,7 @@
     X(CTiling_SetCellBit9, 0x522750, "wrapper:CTiling::CallSetCellBit9") \
     X(CTiling_ClearExcludedCellRing, 0x5228D0, "wrapper:CTiling::CallClearExcludedCellRing") \
     X(CTiling_ClearCellBit9, 0x5229C0, "wrapper:CTiling::CallClearCellBit9") \
+    X(CTiling_ChangeCellOwner, 0x522B40, "wrapper:CTiling::CallChangeCellOwner") \
     X(CFileEx_GetSize, 0x58A2B0, "wrapper:CFileEx::CallGetSize") \
     X(CFogging_SectorRowsDone, 0x51A450, "wrapper:CFogging::CallSectorRowsDone") \
     X(ISettlerRole_SetWord20, 0x444A90, "wrapper:ISettlerRole::CallSetWord20") \

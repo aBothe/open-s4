@@ -16,6 +16,7 @@
 #include "msvc6_stream.h"
 #include "msvc6/MsvcListHead.hpp"
 #include "game/simulation/CLogic.hpp"
+#include "game/CEffects.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "resources/CSoundManager.hpp"
@@ -260,6 +261,12 @@ static void *EventSender()
     return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(CLogic::Current()) + 0x24);
 }
 
+/* the same object as EventSender, typed: the effects of the event manager (CLogic +0x24) */
+static game::CEffects *EventEffects()
+{
+    return CLogic::Current()->effects;
+}
+
 #define CMANAKOPTER_VTBL ((void *)0x005CBBE4)  /* the vtable of CManakopter (the constructor stores it after the base) */
 
 /* 0x46F940 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The original's frame
@@ -333,9 +340,6 @@ CManakopter *CManakopter::ConstructForLoad(msvc6::IStream &stream)
    arguments are passed as their bit patterns (0xC1200000, 0xC2480000), as the original pushes them. */
 CManakopter *CManakopter::Construct(int id, uint32_t lo, uint32_t hi, uint32_t owner)
 {
-    using SlotTwentyFn = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
-    using SlotTwentyOneFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
-    using SlotFourteenFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t);
     constexpr uint32_t kMinusTen = 0xC1200000u;   /* -10.0f */
     constexpr uint32_t kMinusFifty = 0xC2480000u; /* -50.0f */
 
@@ -350,16 +354,11 @@ CManakopter *CManakopter::Construct(int id, uint32_t lo, uint32_t hi, uint32_t o
     vtbl = CMANAKOPTER_VTBL;
     playerAndRace = static_cast<uint8_t>((owner << 4) | 3u);
 
-    void *sender = EventSender();
-    eventValue74 = reinterpret_cast<SlotTwentyFn>(VFUNC(sender, 20))(sender, 0x6Fu, eventValue48, 0u);
-    sender = EventSender();
-    eventValue70 = reinterpret_cast<SlotTwentyFn>(VFUNC(sender, 20))(sender, 0x6Du, eventValue48, 1u);
-    sender = EventSender();
-    reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, kMinusTen, kMinusFifty);
-    sender = EventSender();
-    reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, kMinusTen, kMinusFifty);
-    sender = EventSender();
-    reinterpret_cast<SlotFourteenFn>(VFUNC(sender, 14))(sender, eventValue48, 0x3Cu);
+    eventValue74 = static_cast<uint32_t>(EventEffects()->CallFillFromFreeHead(0x6Fu, eventValue48, 0u));
+    eventValue70 = static_cast<uint32_t>(EventEffects()->CallFillFromFreeHead(0x6Du, eventValue48, 1u));
+    EventEffects()->CallSetPartnerPair(eventValue74, kMinusTen, kMinusFifty);
+    EventEffects()->CallSetPartnerPair(eventValue70, kMinusTen, kMinusFifty);
+    EventEffects()->CallSetEntryScale(eventValue48, 0x3C);
 
     field78 = 999;
     field7C = 3;
@@ -388,8 +387,6 @@ CManakopter *CManakopter::Construct(int id, uint32_t lo, uint32_t hi, uint32_t o
    bare ret 8). The end is re-read after each kill, as the original does. */
 void CManakopter::Delete()
 {
-    using SlotNineFn = void(CC_THISCALL *)(void *, uint32_t);
-    using SlotFourFn = void(CC_THISCALL *)(void *, int, int, int, int, int, int, int);
 
     S4R_Trace(reinterpret_cast<const char *>(0x0062C69Cu), static_cast<int>(id));
     while (listBegin != nullptr && listEnd - listBegin != 0)
@@ -416,12 +413,9 @@ void CManakopter::Delete()
     listEnd = reinterpret_cast<SettlerEntry *>(kept);
 
     /* the event sender gets slot 9 three times: eventValue48, eventValue70, eventValue74 */
-    void *sender = EventSender();
-    reinterpret_cast<SlotNineFn>(VFUNC(sender, 9))(sender, eventValue48);
-    sender = EventSender();
-    reinterpret_cast<SlotNineFn>(VFUNC(sender, 9))(sender, eventValue70);
-    sender = EventSender();
-    reinterpret_cast<SlotNineFn>(VFUNC(sender, 9))(sender, eventValue74);
+    EventEffects()->CallReleaseEntry(eventValue48);
+    EventEffects()->CallReleaseEntry(eventValue70);
+    EventEffects()->CallReleaseEntry(eventValue74);
 
     /* the sound manager stops the two sounds, each time reading the global (null: nothing) */
     if (resources::CSoundManager::Current() != nullptr)
@@ -431,10 +425,9 @@ void CManakopter::Delete()
     }
 
     /* the sender's slot 4 with seven arguments (the callee takes them off the stack, as the original's caller does not) */
-    sender = EventSender();
     const int lo = static_cast<int>(pos.x);
     const int hi = static_cast<int16_t>(pos.y);
-    reinterpret_cast<SlotFourFn>(VFUNC(sender, 4))(sender, 0x72, 0x65, lo, hi, 0, 0, 0);
+    EventEffects()->CallPlaceResourceEntry(0x72, 0x65, lo, hi, 0, 0, 0);
 
     /* 0x46EC80: the flying entity's slot 4; the manakopter has the fields it reads (+0x08, +0x25, +0x54) */
     reinterpret_cast<IFlyingEntity *>(this)->DetachAllObservers();
@@ -455,10 +448,7 @@ static const uint8_t &ManakopterHealthByteGlobal() { return GAME_VAR(const uint8
    The locals x and y are the slot-13 outputs; the sound block at the end reads them, so the step uses nx and ny. */
 void CManakopter::Slot25()
 {
-    using SlotThirteenFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t *, int32_t *, int32_t *, uint32_t *);
-    using SlotFifteenFn = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t);
     using SlotTwentyOneFn = void(CC_THISCALL *)(void *, uint32_t, float, float);
-    using SlotTwentyTwoFn = void(CC_THISCALL *)(void *, uint32_t);
     using SlotTwentyThreeFn = bool(CC_THISCALL *)(void *, uint32_t);
 
     if (HasFlag(ObjectFlags::OutOfAction))
@@ -469,8 +459,7 @@ void CManakopter::Slot25()
     uint32_t unusedB = 0;
     int32_t x = 0;
     int32_t y = 0;
-    void *sender = EventSender();
-    reinterpret_cast<SlotThirteenFn>(VFUNC(sender, 13))(sender, eventValue48, &unusedA, &x, &y, &unusedB);
+    EventEffects()->CallSampleEntry(eventValue48, &unusedA, reinterpret_cast<uint32_t *>(&x), reinterpret_cast<uint32_t *>(&y), &unusedB);
 
     /* the new position is y << 16 + x (the word of +0x18 is written, the old one is kept for 0x526060) */
     const uint32_t packed = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
@@ -490,7 +479,7 @@ void CManakopter::Slot25()
             field88 += 5;
             const float f84 = static_cast<float>(field84);
             const float f88 = static_cast<float>(field88);
-            sender = EventSender();
+            void *sender = EventSender();
             reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, f84, f88);
             sender = EventSender();
             reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, f84, f88);
@@ -518,7 +507,7 @@ void CManakopter::Slot25()
         field88 -= 5;
         const float f84 = static_cast<float>(field84);
         const float f88 = static_cast<float>(field88);
-        sender = EventSender();
+        void *sender = EventSender();
         reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, f84, f88);
         sender = EventSender();
         reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, f84, f88);
@@ -537,20 +526,16 @@ void CManakopter::Slot25()
             dx = (x <= targetX) ? 1 : -1;
         const int32_t nx = x + dx;
         const int32_t ny = y + dy;
-        sender = EventSender();
-        const uint32_t result = reinterpret_cast<SlotFifteenFn>(VFUNC(sender, 15))(
-            sender, eventValue48, static_cast<uint32_t>(nx), static_cast<uint32_t>(ny), 0u);
-        sender = EventSender();
-        reinterpret_cast<SlotTwentyTwoFn>(VFUNC(sender, 22))(sender, eventValue74);
-        sender = EventSender();
-        reinterpret_cast<SlotTwentyTwoFn>(VFUNC(sender, 22))(sender, eventValue70);
+        const uint32_t result = static_cast<uint32_t>(EventEffects()->CallRefillEntry(eventValue48, nx, ny, 0));
+        EventEffects()->CallRefillFromPartner(eventValue74);
+        EventEffects()->CallRefillFromPartner(eventValue70);
         if (result != 0)
             RegisterForLogicUpdate(static_cast<int>(result));
     }
 
 afterSteps:
     /* the sender's slot 23 answers whether the step is done; the sounds follow */
-    sender = EventSender();
+    void *sender = EventSender();
     const bool busy = reinterpret_cast<SlotTwentyThreeFn>(VFUNC(sender, 23))(sender, eventValue70);
     auto *sound = resources::CSoundManager::Current();
 

@@ -18,6 +18,7 @@
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) are called as they are. */
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "s4.h"
 #include "game/GoalFinder.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -489,8 +490,6 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 #define SLAVE_STATE_CALLED     0x11        /* the role's state of a called settler: type 5 needs it, type 25 sets it */
 #define CELL_FLAG_CLEAR_20     0xDF        /* the cell flag bit 0x20 that 0x45B090 clears */
 #define SPIRAL_STEPS           0x23        /* slot 33 tries 0x23 spiral cells per call (the cursor +0x34 moves by one per cell) */
-#define SPIRAL_DX_DY_TABLE     0x0066E6EC  /* signed bytes dx, dy at stride 4: the spiral offsets from the centre (guess) */
-#define SPIRAL_RING_COUNT_TABLE 0x0066E5BE /* uint16 at stride 4, indexed by the site's radius: the spiral's step count (guess) */
 #define BUILDING_SITE_PTR      0x178       /* the building role's pointer to its site record (past the end of IBuildingRole; guess) */
 #define SITE_OFFSET_INDEX      0x1DE       /* the site's signed byte: the offset index of the spiral table (guess) */
 #define SITE_OFFSET_RADIUS     0x1EC       /* the site's dword: the radius of the spiral */
@@ -608,7 +607,7 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
     uint32_t siteRecord = game::roles::SettlerTypeEntry::At(offsetIndex + 70 * static_cast<unsigned>(kind)).recordAddress;
     uint32_t callbackAddr = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(siteRecord));
     auto callback = reinterpret_cast<int(CC_CDECL *)(int, int, int)>(static_cast<uintptr_t>(callbackAddr));
-    int limit = *reinterpret_cast<uint16_t *>(SPIRAL_RING_COUNT_TABLE + 4 * radius);
+    int limit = game::CellOffsetTable::LastStepOfRing(static_cast<uint32_t>(radius));
     int32_t startCursor = field34;
     int32_t end = static_cast<int32_t>(static_cast<uint32_t>(startCursor) + SPIRAL_STEPS);
     if (startCursor >= end)
@@ -623,8 +622,8 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
             field34 = 0;
             return false;
         }
-        int dx = reinterpret_cast<const int8_t *>(SPIRAL_DX_DY_TABLE)[4 * cursor];
-        int dy = reinterpret_cast<const int8_t *>(SPIRAL_DX_DY_TABLE)[4 * cursor + 1];
+        int dx = game::CellOffsetTable::StepDx(static_cast<uint32_t>(cursor));
+        int dy = game::CellOffsetTable::StepDy(static_cast<uint32_t>(cursor));
         int x = centreX + dx;
         int y = centreY + dy;
         uint32_t w = static_cast<uint32_t>(game::map::Landscape::Get().Size());

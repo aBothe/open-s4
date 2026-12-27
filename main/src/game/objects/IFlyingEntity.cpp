@@ -32,6 +32,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/simulation/CLogic.hpp"
+#include "game/CEffects.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -315,7 +316,7 @@ void game::simulation::IFlyingEntity::ConstructBase(int32_t id, uint32_t value44
 
     /* the sender's slot 10 gives the value at +0x48 for (kind, lo, hi); thiscall, the callee pops its three arguments */
     void *sender = EventSenderObject();
-    field48 = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(sender, 10))(sender, value44, lo, hi);
+    field48 = static_cast<game::CEffects *>(sender)->CallAddEntry(value44, lo, hi);
 }
 
 /* the hook entry for 0x46E880 (thiscall: the flying entity in ecx; four stack arguments: id, kind, lo, hi; ret 0x10) */

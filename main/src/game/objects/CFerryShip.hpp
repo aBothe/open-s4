@@ -101,6 +101,14 @@ public:
        0x465C90 (thiscall, the id and the two cell coordinates; ret 0xC; not rebuilt) is called. On success returns the
        packed cell (y << 16) + x; otherwise 0. The name is a guess. */
     uint32_t PickNearbyCell(uint32_t unused, uint32_t id);
+    /* vtable slot 35 (PickNearbyCell; thiscall, two stack arguments, ret 8; eax result): the only body of the family, so it is called directly */
+    uint32_t CallPickNearbyCell(uint32_t unused, uint32_t id)
+    {
+        S4R_COUNT_WRAPPER(CFerryShip_PickNearbyCell);
+        if (S4R_WRAPPER_VIRTUAL(CFerryShip_PickNearbyCell))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 35))(this, unused, id);
+        return PickNearbyCell(unused, id);
+    }
 
     /* 0x465C90 (stdcall, three stack arguments: the object id, the pointers to x and y; ret 0xC; the answer is al; static, the
        ferry is not used). The helper of PickNearbyCell: the neighbour cells of (*x, *y) are tried in order; a settler needs a

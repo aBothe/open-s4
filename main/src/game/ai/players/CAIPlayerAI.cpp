@@ -361,8 +361,9 @@ void CAIPlayerAI::InitPool()
         CAIPlayerAI::PoolPrev(n) = n - 1;
         CAIPlayerAI::PoolNext(n) = n + 1;
     }
-    GAME_VAR(int32_t, 0x007DA614u) = 7;
-    GAME_VAR(int32_t, 0x007DA618u) = -1;
+    /* node 8 is the one past the eight pool nodes (0x7DA614 = PoolAddress(8)): its prev is the last node, its next -1 */
+    CAIPlayerAI::PoolPrev(8) = 7;
+    CAIPlayerAI::PoolNext(8) = -1;
 }
 
 /* the free-object test of AddFreeObjectsToSlotList: the holder record of the id (AttachRecord with flag 0) is null, or its dword at

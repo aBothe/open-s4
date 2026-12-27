@@ -28,6 +28,7 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CLogic.hpp"
+#include "game/CEffects.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
@@ -59,7 +60,6 @@ namespace game::simulation {
 /* the health getter's virtual slot (0x28 / 4) */
 #define VEHICLE_GET_HEALTH_SLOT 10
 /* the table of the eight health frames of a vehicle (dwords; 0x51 .. 0x58 in the game) */
-#define VEHICLE_HEALTH_FRAME_TABLE 0x0062C2D4u
 
 /* 0x46AAD0: the amount above the type's cap is halved (at least 1) and taken from the health */
 void CVehicle::TakeDamage(int amount)
@@ -83,8 +83,7 @@ void CVehicle::TakeDamage(int amount)
     void *manager = game::simulation::CLogic::Current();
     void *sender = *(void **)((uint8_t *)manager + VEHICLE_EVENT_SENDER_OFFSET);
     /* seven arguments: the original pushes 0, 0, 0 and then the position words, the event and its first argument */
-    ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sender, VEHICLE_EVENT_SEND_SLOT))(
-        sender, VEHICLE_ZERO_HEALTH_EVENT_ARG, VEHICLE_ZERO_HEALTH_EVENT, pos0.X(), pos0.Y(), 0, 0, 0);
+    static_cast<game::CEffects *>(sender)->CallPlaceResourceEntry(VEHICLE_ZERO_HEALTH_EVENT_ARG, VEHICLE_ZERO_HEALTH_EVENT, pos0.X(), pos0.Y(), 0, 0, 0);
 }
 
 /* 0x467D30: the frame of the vehicle's sprite by its health; the eight frames of the game's table (see the header) */
@@ -101,7 +100,7 @@ int CVehicle::HealthFrame()
     const uint32_t health = CallGetHealth();
     const uint32_t q = (health * 7u) / divisor;
     const uint32_t index = 7u - q;
-    return *(const int *)(uintptr_t)(VEHICLE_HEALTH_FRAME_TABLE + index * 4u);
+    return HealthFrameAt(index);
 }
 
 /* 0x46A020: the motion of the vehicle by the clock. See CVehicle.hpp for the fields. */

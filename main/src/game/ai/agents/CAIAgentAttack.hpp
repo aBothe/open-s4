@@ -57,6 +57,7 @@ public:
     uint8_t SetTarget(uint32_t id);  /* 0x503840 (ret 4) */
     uint8_t FindTarget(uint32_t targetPlayerId, uint32_t mode);  /* 0x5038E0 (ret 8) */
     uint8_t CheckTarget(uint8_t flag);  /* 0x503A90 (ret 4) */
+    void ResetCountUnlessSectorRecordNear();  /* 0x5038A0 (thiscall, no argument; ret 0) */
 };
 }
 
@@ -93,6 +94,7 @@ uint8_t CC_THISCALL S4R_CAIAgentAttack_StartAttack(game::ai::agents::CAIAgentAtt
 uint8_t CC_THISCALL S4R_CAIAgentAttack_SetTarget(game::ai::agents::CAIAgentAttack *self, uint32_t id);                    /* 0x503840 (ret 4) */
 uint8_t CC_THISCALL S4R_CAIAgentAttack_FindTarget(game::ai::agents::CAIAgentAttack *self, uint32_t targetPlayerId, uint32_t mode); /* 0x5038E0 (ret 8) */
 uint8_t CC_THISCALL S4R_CAIAgentAttack_CheckTarget(game::ai::agents::CAIAgentAttack *self, uint8_t flag);                 /* 0x503A90 (ret 4) */
+void CC_THISCALL S4R_CAIAgentAttack_ResetCountUnlessSectorRecordNear(game::ai::agents::CAIAgentAttack *self); /* 0x5038A0 (thiscall, no argument; ret 0) */
 
 /* CAIAgentAttack_Nodes.cpp */
 uint8_t CC_THISCALL S4R_CAIAgentAttack_AssignAttackers(game::ai::agents::CAIAgentAttack *self, uint32_t arg);            /* 0x503B00 (ret 4) */

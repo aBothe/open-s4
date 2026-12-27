@@ -155,6 +155,11 @@ public:
     static uint8_t &SelectFlag76C2() { return GAME_VAR(uint8_t, 0x007B76C2); }
     /* 0x007B765C: the record table of the settings screen (a pointer stored at the address) */
     static Record *&Records() { return GAME_VAR(Record *, 0x007B765C); }
+    /* 0x00A31B00: the lower limit of a player's value (m_258) that gives the slot state 0 (the names are guesses: the value
+       limits of Update, state 1 below PlayerValueLimitHigh, state 2 from there) */
+    static uint32_t &PlayerValueLimitLow() { return GAME_VAR(uint32_t, 0x00A31B00); }
+    /* 0x00A31BF0: the upper limit of the same value; below it the slot state is 1, from it on 2 */
+    static uint32_t &PlayerValueLimitHigh() { return GAME_VAR(uint32_t, 0x00A31BF0); }
     /* one record of the slot table at 0x5FDD30 (eight records of 0x2C bytes): the slot number label of the slot, and the pair of slot controls at +0x24 */
     struct SlotRecord {
         int32_t label;        /* +0x00: the control of the slot number */

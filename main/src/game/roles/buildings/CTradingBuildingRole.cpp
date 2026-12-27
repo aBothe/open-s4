@@ -244,6 +244,18 @@ void CC_CDECL S4R_DrawIconLine_4029C0(int32_t x0, int32_t y0, int32_t x1, int32_
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x43DA20 (stdcall, two arguments: the x and the y of a path cell; ret 8; the callback of EnumeratePath): the icon line
+   from the previous cell (the globals IconLinkX and IconLinkY, read before the line) to this cell, then this cell is kept as the
+   previous one. */
+void CC_STDCALL S4R_DrawPathCellLine_43DA20(int32_t x, int32_t y)
+{
+    DrawIconLine(static_cast<int32_t>(game::roles::buildings::CTradingBuildingRole::IconLinkX()),
+                 game::roles::buildings::CTradingBuildingRole::IconLinkY(), x, y);
+    game::roles::buildings::CTradingBuildingRole::IconLinkX() = static_cast<uint32_t>(x);
+    game::roles::buildings::CTradingBuildingRole::IconLinkY() = y;
+    S4R_NO_TAIL_JUMP();
+}
+
 namespace game {
 namespace roles {
 namespace buildings {

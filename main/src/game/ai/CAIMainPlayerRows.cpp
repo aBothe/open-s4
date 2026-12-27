@@ -4,14 +4,14 @@
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
+#include "game/CPlayerManager.hpp"
 
 namespace game::ai {
 
 namespace {
 /* the player records: 0x30 bytes each, record i-1 at 0x007D1A08 + 0x30 * (i - 1), the state is the dword at +0
-   (the name of the record is not known). The player count is the dword at 0x007D207C (signed). */
+   (the name of the record is not known). The player count is CPlayerManager::NumPlayers(). */
 constexpr uintptr_t kPlayerRecords = 0x007D1A08;
-constexpr uintptr_t kPlayerCount = 0x007D207C;
 constexpr uintptr_t kRecordSize = 0x30;
 constexpr uint32_t kStateA = 2;
 constexpr uint32_t kStateB = 3;
@@ -24,7 +24,7 @@ constexpr int kPlayerAddedSlot = 7;
    The state is read again after the call, as the original does. */
 void CAIMainSelectPlayerRows(void)
 {
-    const int32_t count = GAME_VAR(int32_t, kPlayerCount);
+    const int32_t count = game::CPlayerManager::NumPlayers();
     for (int32_t player = 1; player <= count; ++player) {
         uint32_t *state = reinterpret_cast<uint32_t *>(kPlayerRecords + kRecordSize * static_cast<uintptr_t>(player - 1));
         if (*state != kStateA && *state != kStateB)

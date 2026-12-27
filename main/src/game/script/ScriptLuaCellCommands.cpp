@@ -31,6 +31,8 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/GoalFinder.hpp"
 #include "game/map/CellProperty.hpp"
+#include "game/CellOffsetTable.hpp"
+#include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/MapCell.hpp"
@@ -52,8 +54,6 @@ namespace {
 /* the flags byte of a cell (+3) and its mark (bit 7) */
 #define CELL_FLAGS_BYTE  3u
 #define CELL_FLAG_MARK   0x80u
-#define OWNER_RECORD_BASE 0x009040F8u
-#define OWNER_RECORD_SIZE 20u
 
 /* the object fields of 0x4825E0 (guesses by use) */
 #define OBJECT_KIND_BYTE     0x0Au
@@ -62,10 +62,7 @@ namespace {
 #define OBJECT_FLAGS_BYTE    0x20u
 
 /* the tables read by address (see the file comment) */
-#define RING_LOW_WORDS        0x0066E5B8u /* 4-byte steps: the first offset of the ring of a shape */
 #define RING_COUNT_WORDS      0x0066E5BEu /* 4-byte steps: the count of the ring (RingOffsetCount) */
-#define RING_HIGH_WORDS       0x0066E5C4u /* 4-byte steps: the end of the ring (before the -1) */
-#define RING_OFFSET_BASE      0x0066E6ECu /* 4-byte steps: dx at +0, dy at +1 */
 #define SPIRAL_RECORD_BASE    0x0068CFB0u /* 0x350-byte records: the radius byte at +0x38 */
 #define SPIRAL_RECORD_SIZE    0x350u
 #define SPIRAL_RADIUS_OFFSET  0x38u
@@ -125,11 +122,6 @@ uint8_t ByteAt(uintptr_t address)
     return *reinterpret_cast<const uint8_t *>(address);
 }
 
-int SignedByteAt(uintptr_t address)
-{
-    return *reinterpret_cast<const int8_t *>(address);
-}
-
 /* the word at an address (the ring tables are read as words) */
 uint16_t WordAt(uintptr_t address)
 {
@@ -139,12 +131,12 @@ uint16_t WordAt(uintptr_t address)
 /* the ring offset i: dx and dy (signed bytes) of the (dx, dy) pairs at 0x66E6EC */
 int RingOffsetX(int i)
 {
-    return SignedByteAt(RING_OFFSET_BASE + 4u * (uintptr_t)i);
+    return game::CellOffsetTable::StepDx(static_cast<uint32_t>(i));
 }
 
 int RingOffsetY(int i)
 {
-    return SignedByteAt(RING_OFFSET_BASE + 4u * (uintptr_t)i + 1u);
+    return game::CellOffsetTable::StepDy(static_cast<uint32_t>(i));
 }
 
 /* the cell index of (x, y) on a map of `size` cells (both coordinates already in range) */
@@ -281,8 +273,8 @@ void CC_CDECL S4R_LuaCommand_482350(void)
     game::map::MapCell *cells = Cells();
 
     /* first pass */
-    const int lo = (flag == 0) ? (int)WordAt(RING_LOW_WORDS + 4u * (uintptr_t)clamped) : 0;
-    const int hi = (int)WordAt(RING_HIGH_WORDS + 4u * (uintptr_t)clamped) - 1;
+    const int lo = (flag == 0) ? (int)game::CellOffsetTable::RingLowStep(static_cast<uint32_t>(clamped)) : 0;
+    const int hi = (int)game::CellOffsetTable::RingHighStep(static_cast<uint32_t>(clamped)) - 1;
     if (lo <= hi) {
         for (int i = lo; i <= hi; ++i) {
             const int x = x0 + RingOffsetX(i);
@@ -313,7 +305,7 @@ void CC_CDECL S4R_LuaCommand_482350(void)
             if (static_cast<uint8_t>(Cells()[index].kind) <= 8)
                 continue;
             const uint16_t owner = OwnerOfCell(index);
-            if ((ByteAt(OWNER_RECORD_BASE + OWNER_RECORD_SIZE * (uintptr_t)owner) & 0x0Fu) == 0u) {
+            if (game::map::TileRecord::At(owner).OwningPlayer() == 0u) {
                 void *tiling = game::map::CTiling::Current();
                 ((Slot3Fn)VirtualAt(tiling, SLOT_7))(tiling, x, y, 1);
             }

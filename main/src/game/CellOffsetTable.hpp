@@ -18,6 +18,14 @@ struct CellOffsetTable {
     static uint16_t LastStepOfRing(uint32_t radius) { return *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * radius); }
     /* 0x66E5FA: the index of the last step of the neighbour ring (FindPlaceNear, 0x457DE0 scans the steps 0..this inclusive) */
     static uint16_t NeighbourLastStep() { return *reinterpret_cast<const uint16_t *>(0x0066E5FAu); }
+    /* 0x66E6EC: the dx of step `step` (signed byte at 4 * step); the dy of the step is StepDy (the next byte) */
+    static int8_t &StepDx(uint32_t step) { return GAME_VAR(int8_t, 0x0066E6ECu + 4u * step); }
+    /* 0x66E6ED: the dy of step `step` (signed byte at 4 * step + 1) */
+    static int8_t &StepDy(uint32_t step) { return GAME_VAR(int8_t, 0x0066E6EDu + 4u * step); }
+    /* 0x66E5B8: the first step of the ring of a radius (a word per radius at +4 * radius) */
+    static uint16_t RingLowStep(uint32_t radius) { return *reinterpret_cast<const uint16_t *>(0x0066E5B8u + 4u * radius); }
+    /* 0x66E5C4: the end of the ring of a radius (a word per radius at +4 * radius), before the -1 that the scans apply */
+    static uint16_t RingHighStep(uint32_t radius) { return *reinterpret_cast<const uint16_t *>(0x0066E5C4u + 4u * radius); }
 };
 
 }

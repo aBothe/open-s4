@@ -61,8 +61,8 @@ void CStorageBuildingRole::ProduceForNextKey()
     if (poppedWord == 0)
         return;
 
-    /* virtual slot 14 (0x38 of the vtable) is FindPileIdForKey, called through the vtable as the original does */
-    const uint32_t pileId = ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(this, 14))(this, field17C);
+    /* FindPileIdForKey (vtable slot 14, 0x43A6F0): the only body of that slot for CStorageBuildingRole, no subclass */
+    const uint32_t pileId = FindPileIdForKey(field17C);
     if (pileId != 0) {
         game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[pileId];
         game::simulation::CPile *pile = nullptr;

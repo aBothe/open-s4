@@ -18,6 +18,10 @@ public:
      * then filledColumns is incremented. Returns true. */
     bool AppendColumn();
 
+    /* 0x57DE90 (thiscall on the grid, one stack argument: the wanted column count; ret 4; al = 1): appends columns with
+     * AppendColumn until filledColumns reaches the count. Nothing happens when enough columns already exist. */
+    bool EnsureColumnCount(uint32_t columnCount);
+
     uint8_t  unknownHead[0x08];  /* +0x00 .. +0x07: not read by AppendColumn */
     int32_t  rowCount;           /* +0x08: rows filled per column (the loop bound, signed) */
     uint8_t  unknown0C[0x04];    /* +0x0C: not read by AppendColumn */
@@ -33,5 +37,8 @@ static_assert(offsetof(SlotGrid, cells) == 0x14, "SlotGrid::cells");
 
 /* hook thunk: 0x57DEC0 (thiscall, no stack arguments, ret 0) */
 bool CC_THISCALL S4R_SlotGrid_AppendColumn(game::SlotGrid *self);
+
+/* hook thunk: 0x57DE90 (thiscall, one stack argument, ret 4) */
+bool CC_THISCALL S4R_SlotGrid_EnsureColumnCount(game::SlotGrid *self, uint32_t columnCount);
 
 #endif

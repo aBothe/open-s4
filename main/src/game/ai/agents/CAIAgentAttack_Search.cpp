@@ -28,6 +28,7 @@
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/ai/AIMapCells.hpp"
 
 using game::ai::agents::CAIAgentAttack;
 
@@ -234,4 +235,22 @@ uint8_t CAIAgentAttack::CheckTarget(uint8_t flag)
 uint8_t CC_THISCALL S4R_CAIAgentAttack_CheckTarget(CAIAgentAttack *self, uint8_t flag)
 {
     return self->CheckTarget(flag);
+}
+
+namespace game::ai::agents {
+/* 0x5038A0 (thiscall, no argument; ret 0): ResetCountUnlessSectorRecordNear. The owner's sector number (+0x104) is searched
+   on the ring of 15 around the count position (countLo, countHi) with 0x508C90; when no cell of the ring has a record with
+   that low word, the count position is cleared to 0. The name is a guess from the test and the position fields. */
+void CAIAgentAttack::ResetCountUnlessSectorRecordNear()
+{
+    if (!game::ai::RingFindsRecordLow(&this->countLo, &this->countHi, this->owner->sectorNumber, 0xF)) {
+        this->countLo = 0;
+        this->countHi = 0;
+    }
+}
+} /* namespace game::ai::agents */
+
+void CC_THISCALL S4R_CAIAgentAttack_ResetCountUnlessSectorRecordNear(CAIAgentAttack *self)
+{
+    self->ResetCountUnlessSectorRecordNear();
 }
