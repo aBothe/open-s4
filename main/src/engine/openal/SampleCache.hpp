@@ -1,5 +1,6 @@
 /* SampleCache.hpp - the effects decoded so far. Stereo samples are kept as two mono buffers, because OpenAL does not
- * pan a stereo buffer. */
+ * pan a stereo buffer. Keyed by address: the game only passes samples inside its image of snd\0.snd, which stays in place
+ * while the sound manager lives; a caller with temporary buffers would need the content in the key. */
 #ifndef S4R_OPENAL_SAMPLECACHE_HPP
 #define S4R_OPENAL_SAMPLECACHE_HPP
 
