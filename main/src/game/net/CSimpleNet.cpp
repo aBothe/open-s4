@@ -21,6 +21,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "s4.h"
 #include "game/net/CSimpleNet.hpp"
+#include "game/net/NetLog.hpp"
 #include "io/PackedEncoder.hpp"
 #include "io/PackedDecoder.hpp"
 #include "msvc6_list.h"
@@ -567,6 +568,7 @@ void CSimpleNet::SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, ui
         header |= (len & 0x3FFu) << 22;
     }
     block.header = header;
+    NetLog::Queued(arg1, header, src, len);
 
     if (queuedFlag != 0) {
         Node *const head = reinterpret_cast<Node *>(resendList.sentinel);
@@ -622,6 +624,7 @@ bool CSimpleNet::ReceivePacket(uint32_t *data, uint32_t *length)
         const uint32_t header = receiveHeader;
         if ((header & 2u) != 0) {
             /* an ack packet: slot 20 gets its sequence, and the receive is done */
+            NetLog::Ack("from", receivedFrom.address, header);
             ((void (CC_THISCALL *)(void *, uint32_t))((*reinterpret_cast<void *const *const *>(this))[0x50 / 4]))(this, (header >> 2) & 0x3FFu);
             return true;
         }
@@ -648,6 +651,8 @@ bool CSimpleNet::ReceivePacket(uint32_t *data, uint32_t *length)
             receivedLength = static_cast<uint32_t>(received) - 4u;
         }
 
+        NetLog::Received(receivedFrom.address, header, reinterpret_cast<const uint8_t *>(*data), *length);
+
         if ((header & 1u) != 0) {
             /* the sender asked for an ack: a 2-byte word with the sequence bits, sent to the sender address */
             uint32_t ackWord = 2u | (header & 0xFFCu);
@@ -660,6 +665,7 @@ bool CSimpleNet::ReceivePacket(uint32_t *data, uint32_t *length)
                 ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(this))[0x54 / 4]))(this, buf, 1);
                 return false;
             }
+            NetLog::Ack("to", senderAddr.address, header);
             /* two byte counters grow by the 2 bytes of the ack */
             sentCount18C += 2;
             sentCount190 += 2;
@@ -820,6 +826,7 @@ bool CSimpleNet::SendRecordTo(const uint8_t *record)
     const uint32_t len = (header >> 22) + 4u;
     const int sent = S4R_WINSOCK_sendto(senderSocket, record + 0xE, static_cast<int>(len), 0,
                                         reinterpret_cast<const void *>(0x00A32458), 0x10);
+    NetLog::Wire(*reinterpret_cast<const uint32_t *>(record + 8), header, len, sent);
     if (sent == -1) {
         char *const buf = textBuffer;
         crt_sprintf(buf, reinterpret_cast<const char *>(0x006654D0), S4R_SIMPLENET_WSAGetLastError());

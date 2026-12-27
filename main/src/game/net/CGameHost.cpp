@@ -19,6 +19,7 @@
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
 #include "game/net/CSimpleNet.hpp"
+#include "game/net/NetLog.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/CStateLobbyConnect.hpp"
@@ -79,6 +80,7 @@ bool CGameHost::TickReady(bool commit)
         return false;
     /* the blocked branch of the listing (0x57966C): the FlushEventQueue (0x579DE0) call, then the counter and the flag */
     auto blocked = [this]() {
+        NetLog::Hold(NetLog::HoldReason::kTickNotDue, stacks->tick658, stacks->tick654, 0);
         FlushEventQueue();
         stacks->tick654++;
         unk40 = 0;
@@ -94,11 +96,13 @@ bool CGameHost::TickReady(bool commit)
     if ((static_cast<unsigned>(::game::net::CMessageStacks::SyncPlayerMask()) & static_cast<uint32_t>(stacks->tick658)) && deliverAsync) {
         uint32_t mask = 0;
         if (!stacks->CheckTick(Tick2() + 1, &mask)) {
+            NetLog::Hold(NetLog::HoldReason::kPlayerMissing, stacks->tick658, stacks->tick654, mask);
             WaitForPlayers(mask);
             return false;
         }
     }
     if (!stacks->ChannelEmpty(0)) {
+        NetLog::Hold(NetLog::HoldReason::kChannelNotEmpty, stacks->tick658, stacks->tick654, 0);
         if (BBSupportDbgReport(
                 1, reinterpret_cast<const char *>(0x00663D10), 0xBCA, reinterpret_cast<const char *>(0x006640F0)) == 1)
             __asm__ volatile("int3");

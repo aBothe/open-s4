@@ -32,6 +32,9 @@ The launcher starts the game suspended and loads `S4Rebuild.dll` into it. The DL
 
 What the DLL does is logged to `S4Rebuild.log` next to it. Set `S4REBUILD=0` to install nothing, so the original code runs; this is useful for comparing `Log\TraceNNN.txt` between the two.
 
+## Network log
+`S4REBUILD_NETLOG=1` adds lines that start with `net` to `S4Rebuild.log`: the game's own traces, every packet (queued, on the wire, received, acknowledged), the measured latency of each player, why a tick is held back, and once a second the frames and ticks run and how late they were. `launcher\S4Rebuild-netlog.cmd` starts the game with it, `launcher\S4Rebuild-original.cmd` starts the original code for a control run; copy them next to `S4Rebuild.exe`. The clocks of two PCs differ, so match their logs by sequence and tick numbers.
+
 ## OpenGL
 The DLL draws the game through OpenGL with its own DirectDraw; Direct3D is not used. As in the original, `LandscapeHardware` and `ObjectHardware` of `GameSettings.cfg` choose hardware rendering (cleaner shadows) or the engine's software renderer. The system DirectDraw and `Exe\ddraw.dll` are not used by GfxEngine. Details: [docs/rebuild-differences.md](docs/rebuild-differences.md).
 

@@ -22,6 +22,7 @@
 #include "game/net/CClient.hpp"
 #include "game/net/CClientList.hpp"
 #include "game/net/CSimpleNet.hpp"
+#include "game/net/NetLog.hpp"
 #include "game/net/SPollMessage.hpp"
 #include "game/net/CGameHost_Receive.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
@@ -122,6 +123,7 @@ void RecordStamps(CGameHost *self, SPollMessage *msg)
             continue;
         const uint32_t elapsed = winapi::winmm::timeGetTime() - msg->Stamp();
         CGameSettings::Current()->m_258[i] = static_cast<int32_t>(elapsed);
+        game::net::NetLog::Latency(i, elapsed);
         S4R_CStateLobbyGameSettings_RedrawStep();
         const uint32_t now = winapi::winmm::timeGetTime();
         const int32_t index = self->clients->IndexOfAddress(CurrentSender(self->engine));

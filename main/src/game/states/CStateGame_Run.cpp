@@ -49,6 +49,7 @@
 #include "game/states/CStateVideo.hpp"
 #include "game/GuiTooltips.hpp"
 #include "game/net/CMessageStacks.hpp"
+#include "game/net/NetLog.hpp"
 
 using ::game::CEndStatistic;
 using engine::CEvn_Event;
@@ -444,6 +445,7 @@ bool CStateGame::Run()
         }
 
         bool caughtUp = false;
+        int  ticksRun = 0; /* for the network log */
         if (!NoTicks()) {
             /* the game ticks: one, or up to MAX_CATCH_UP while catching up */
             int   ticks = 0;
@@ -493,6 +495,7 @@ bool CStateGame::Run()
                     (*reinterpret_cast<::game::net::CGameHost **>(net + 8))->FlushEventQueue();
                     net[6] = 0;
                     ticks++;
+                    ticksRun++;
                 }
                 if (!CatchUp())
                     break;
@@ -511,6 +514,10 @@ bool CStateGame::Run()
                 if (!engine::IEventEngine::Current()->DispatchSystemMessages())
                     return false;
             }
+        }
+        {
+            const ::game::net::CMessageStacks &stacks = *::game::net::CNetGame::Current()->host->stacks;
+            ::game::net::NetLog::Frame(step, late, ticksRun, stacks.Tick2(), stacks.Tick());
         }
         /* quirk of the original kept: after catching up, the frame is shown a second time and
            the next tick time, already set to now + step, gets another step added */

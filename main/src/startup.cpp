@@ -21,6 +21,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "io/CFile.hpp"
 #include "game/CTextMsgHandler.hpp"
+#include "game/net/NetLog.hpp"
 #include "startup.hpp"
 
 using engine::IEventEngine;
@@ -40,6 +41,7 @@ void CC_CDECL S4R_Trace(const char *fmt, ...)
     crt_vsnprintf(buf, sizeof buf - 1, fmt, ap);
     va_end(ap);
     buf[sizeof buf - 1] = '\0'; /* not in the original: _vsnprintf does not terminate on overflow */
+    game::net::NetLog::Trace(buf);
     BBSupportTracePrint(0, buf);
 }
 
@@ -55,6 +57,7 @@ extern "C" void CC_CDECL S4R_TraceLevel(int level, const char *fmt, ...)
     crt_vsnprintf(buf, sizeof buf - 1, fmt, ap);
     va_end(ap);
     buf[sizeof buf - 1] = '\0';
+    game::net::NetLog::Trace(buf);
     BBSupportTracePrint(1, buf);
     const uint32_t uLevel = static_cast<uint32_t>(level); /* the original compares unsigned (jb / setae) */
     if (uLevel < 1)
