@@ -119,7 +119,7 @@ bool CC_CDECL CGameStateHandler::PrepareDirectGameStart()
     for (uint32_t i = 0; i < (uint32_t)settings->m_sessionPlayerCount; i++)
         settings->m_slot[i] = (int)i;
     for (uint32_t i = 0; i < (uint32_t)settings->m_sessionPlayerCount; i++)
-        settings->m_158[i] = 0;
+        settings->m_158[i] = (int)i; /* as CGameSettings::Reset */
     MA_CloseMapFile();
 
     HANDLE file = CreateFileA(path.CStr(), GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);

@@ -6,8 +6,6 @@
  *   destructor (0x4ED920, 0x4EDAB0, 0x4EDF10). LoadMap (0x4EE590): a map through MapAccess.dll with its description,
  *   briefing texts, players, teams, races and preview, or a savegame header. The map checksum test (0x4EE140), small
  *   members (0x4EFDD0-0x4EFF60) and ShowHtml (0x4ED430).
- *   Bug 80 is fixed here: Reset also zeroes the figure index m_158, which the original leaves uninitialised and the
- *   network lobby reads (see BUGS.md).
  */
 
 /*
@@ -159,9 +157,8 @@ void CGameSettings::Reset()
         m_startX[i]      = 0;
         m_startY[i]      = 0;
         m_race[i]     = 5;
-        /* fix of bug 80: the original leaves m_158 (the figure index) uninitialised */
-        m_158[i]      = 0;
-        m_slot[i]     = i;
+        m_158[i]      = i; /* the figure (user logo) index */
+        m_slot[i]     = 0;
         m_258[i]      = 0;
         m_1a0[i]      = 1;
         m_1ac[i]      = 0;
