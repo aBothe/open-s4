@@ -617,8 +617,10 @@ the original yet (`S4REBUILD=0`); that would settle whether a port causes it.
   JobInfo.xml and jobSoundList.xml (0x473030). Their tables were compared byte for byte (pointer fields left out) with the
   original loaders on Romans 1: identical.
 - Not tested: the loaders' paths for a missing or damaged file (the bridge itself rejects a damaged document).
-- The old parser (`main/src/io/xml`, apart from the bridge) is still built and hooked. No rebuilt or original loader is
-  known to need it any more; removing it is a separate step (check the call at 0x591C40 and `xmltest.ps1` first).
+- The old parser is removed: `main/src/io/xml` (only the AdvXMLParser bridge header is left), its input reader
+  `io/TextLineReader`, the self test (`XmlParserTest.cpp`, `xmltest.ps1`) and their 134 hooks. Those addresses run the
+  game's original code again, so no damaged-file or writer path changed. Sections above that name these hooks or
+  `xmltest.ps1` are history.
 - 32 further functions are ported but their hooks are commented out in `dllmain.cpp` (block "Ported but NOT hooked"):
   no test reached them and nobody compared them with the listing. 0x50EC90 and 0x4E9C00 of the same wave are hooked.
 - Untraced: the catch funclet of 0x4100E0 (handler 0x5B1A17).

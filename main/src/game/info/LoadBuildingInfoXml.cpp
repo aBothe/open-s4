@@ -22,7 +22,6 @@
 #include "s4.h"
 #include "io/FileCommon.hpp"
 #include "io/xml/AdvXmlBridge.h"
-#include "io/xml/XmlRunTimeName.hpp"
 #include "config/CConfigManager.hpp"
 #include "game/names/CNameValueMap.hpp"
 #include "game/names/NameValueMapHolder.hpp"
@@ -54,6 +53,12 @@ constexpr uint32_t kKindTableZeroDwordCount = 0x843;
 /* the chance of a sound or effect that the file does not give (zero in the file becomes this) */
 constexpr int32_t kDefaultChance = 100;
 /* the trigger job table of the footprint holds the first slots only (the original writes it at +0x298 + 4 * slot) */
+
+/* the C string at 0x006829C4: zeros in the file image, filled (or left empty) by the game at run time */
+const char *RunTimeName()
+{
+    return reinterpret_cast<const char *>(0x006829C4u);
+}
 
 /* the C library's atoi, through the import slot 0x5C176C (cdecl) */
 int32_t Atoi(const char *text)
@@ -289,7 +294,7 @@ void LoadKindAndRadii(AdvXmlDocument *document, const AdvXmlElement *element, ga
     record.byte1DD = static_cast<uint8_t>(ChildNameValue(document, element, "kind"));
 
     const char *inhabitantText = ChildText(document, element, "inhabitant");
-    record.inhabitant = TextsEqual(inhabitantText, io::xml::RunTimeName()) ? 0 : static_cast<uint8_t>(ConfigValue(inhabitantText));
+    record.inhabitant = TextsEqual(inhabitantText, RunTimeName()) ? 0 : static_cast<uint8_t>(ConfigValue(inhabitantText));
 
     record.tool = static_cast<uint8_t>(ChildConfigValue(document, element, "tool"));
 

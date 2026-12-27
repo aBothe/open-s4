@@ -42,11 +42,7 @@
 #include "game/unnamed/Request4A5400.hpp"
 #include "game/unnamed/Lists4207C0.hpp"
 #include "util/HexDigits.hpp"
-#include "io/xml/XmlTextWriter.hpp"
-#include "io/xml/UnknownEntityException.hpp"
 #include "game/unnamed/CountedPointerArray.hpp"
-#include "io/xml/XmlEntityReference.hpp"
-#include "io/xml/XmlWhitespace.hpp"
 #include "game/unnamed/GlobalInitialisers.hpp"
 #include "game/unnamed/OnceGuards.hpp"
 #include "game/unnamed/DwordQuadAt9A4160.hpp"
@@ -64,8 +60,6 @@
 #include "game/unnamed/StaticStringsAt7B76E8.hpp"
 #include "game/unnamed/StaticStringsAt7B43D8.hpp"
 #include "game/unnamed/StaticStringsAt7B7618.hpp"
-#include "io/xml/XmlFlaggedNamedNode.hpp"
-#include "io/xml/XmlTypeTokens.hpp"
 #include "game/names/CNameValueMap.hpp"
 #include "game/persistence/CLoadedObjectMap.hpp"
 #include "game/simulation/AddToOwnerBucket.hpp"
@@ -152,7 +146,6 @@ bool CC_CDECL S4R_GameRun_Exit();  /* CGameRun.cpp */
 #include "msvc6/MsvcListHead.hpp"
 #include "msvc6/MsvcPairIterBool.hpp"
 #include "msvc6/MsvcNodeCursor.hpp"
-#include "io/TextLineReader.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
 #include "game/ecosector/CEcoPointerList.hpp"
@@ -600,7 +593,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "util/BoundedCopy.hpp"
 #include "game/CLineList.hpp"
 #include "game/states/StatDetailEntry.hpp"
-#include "io/xml/PredefinedEntityTable.hpp"
 #include "config/ConfigSection.hpp"
 #include "game/RaceName.hpp"
 #include "util/CopyOut.hpp"
@@ -619,22 +611,12 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/OpenFileList.hpp"
 #include "game/KindIdTables.hpp"
 #include "util/CKeyValueText.hpp"
-#include "io/xml/XmlDeclaration.hpp"
-#include "io/xml/EntityDeclaration.hpp"
-#include "io/xml/XmlNode.hpp"
-#include "io/xml/XmlParseError.hpp"
-#include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
-#include "io/xml/XmlCDataNode.hpp"
 #include "game/script/ScriptDebugAccessViolation.hpp"
 #include "game/script/ScriptDebugSetConfig.hpp"
 #include "io/stream/ReadEscapedChar.hpp"
 #include "io/stream/ReadQuotedString.hpp"
 #include "game/info/SideBarRecordFill41E0B0.hpp"
-#include "io/xml/XmlProlog.hpp"
-#include "io/xml/XmlRootElement.hpp"
-#include "io/xml/XmlNodeScalarDtor593A20.hpp"
-#include "io/xml/XmlDocumentFactory.hpp"
 #include "config/ConfigSectionLookup.hpp"
 #include "game/script/ScriptLuaCommandsMore.hpp"
 #include "util/SyncRingsDump.hpp"
@@ -644,9 +626,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/roles/settlers/PriestSpellEvent_4B7850.hpp"
 #include "game/CellWordTable.hpp"
 #include "game/CountedHandle.hpp"
-#include "io/xml/AttDefaultList.hpp"
-#include "io/xml/XmlNamedNode.hpp"
-#include "io/xml/XmlNodeScalarDtors.hpp"
 #include "util/ProfileTimerReport.hpp"
 #include "config/ConfigMapKey.hpp"
 #include "game/states/InGameDialogProcs.hpp"
@@ -679,11 +658,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/CGameSettings_StartSetup.hpp"
 #include "game/script/ScriptWaitDialogNatives.hpp"
 #include "game/roles/ReadFloatTokenThunk.hpp"
-#include "io/xml/XmlMisc.hpp"
-#include "io/xml/AttDefaultValue.hpp"
-#include "io/xml/EntityValue.hpp"
-#include "io/xml/ContentNode.hpp"
-#include "io/xml/ContentText.hpp"
 #include "game/GuiRefreshDialogCImage.hpp"
 #include "game/GuiRefreshGameClock.hpp"
 #include "game/GuiRefreshCameraWindow.hpp"
@@ -720,8 +694,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/net/SimpleNetPopFront.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/simulation/CMapObjectMgr_DebugDump.hpp"
-#include "io/xml/ElementContentModel.hpp"
-#include "io/xml/KeywordAssign.hpp"
 #include "util/PerfTimer.hpp"
 #include "util/ZeroedDwordTable.hpp"
 #include "game/script/ScriptNumberCommandsRest.hpp"
@@ -731,14 +703,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/ai/NearestKeyedEntry.hpp"
 #include "game/script/ScriptLuaCellCommands.hpp"
 #include "game/script/ScriptLuaSearchCommands.hpp"
-#include "io/xml/DocTypeDeclaration.hpp"
-#include "io/xml/EntityDecl.hpp"
-#include "io/xml/NDataDeclaration.hpp"
-#include "io/xml/NameToken.hpp"
-#include "io/xml/ParameterEntityRef.hpp"
-#include "io/xml/MixedContent.hpp"
-#include "io/xml/ContentParticle.hpp"
-#include "io/xml/AttListDeclaration.hpp"
 #include "game/GuiRefreshDialog38.hpp"
 #include "game/GuiRefreshDialog3A.hpp"
 #include "game/GuiRefreshBuildings.hpp"
@@ -760,10 +724,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/GuiRefreshSelectionInfo.hpp"
 #include "game/GuiRefreshWorkshop.hpp"
 #include "config/CEncodedTextFile.hpp"
-#include "io/xml/XmlElement.hpp"
-#include "io/xml/XmlComment.hpp"
-#include "io/xml/XmlProcessingInstruction.hpp"
-#include "io/xml/XmlDocument.hpp"
 #include "config/MinimapColorConfigs.hpp"
 #include "util/DupCString.hpp"
 #include "game/script/ScriptPileNatives.hpp"
@@ -1004,8 +964,6 @@ static const hooks::Hook kHooks[] = {
     {0x0054F720, {0xB8, 0x80, 0x7B, 0xA1, 0x00}, (void *)S4R_FillDialog35RecordTable, "unnamed table fill of dialog 0x35 (0x54F720; cdecl; ret 0)"},
     {0x005505D0, {0xB8, 0x80, 0x7E, 0xA1, 0x00}, (void *)S4R_FillDialog36RecordTable, "unnamed table fill of dialog 0x36 (0x5505D0; cdecl; ret 0)"},
     {0x0046B990, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_OwnerTables_LoadVehicles, "game::simulation::OwnerTables::LoadVehicles (0x46B990; thiscall; ret 4)"},
-    {0x00593850, {0x6A, 0xFF, 0x68, 0x09, 0xFE}, (void *)io::xml::S4R_XmlDocument_ConstructDocument, "io::xml::XmlDocument::ConstructDocument (0x593850; thiscall; ret 0; returns this)"},
-    {0x00593A40, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)io::xml::S4R_XmlDocument_DestroyDocumentBody, "io::xml::XmlDocument::DestroyDocumentBody (0x593A40; thiscall; ret 0)"},
     {0x00402FC0, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_ReleaseSlot, "util::ReleaseSlot copy (0x402FC0; thiscall; ret 0)"},
     {0x00431380, {0x8A, 0x0D, 0x58, 0xC3, 0x72}, (void *)S4R_CAIConfigInt_OnceGuardManakopterRequiredMana, "game::ai::config::CAIConfigInt once guard (0x431380; cdecl; ret 0)"},
     {0x004313E0, {0x8A, 0x0D, 0x58, 0xC3, 0x72}, (void *)S4R_CAIConfigInt_OnceGuardManakopterRequiredBoards, "game::ai::config::CAIConfigInt once guard (0x4313E0; cdecl; ret 0)"},
@@ -1060,22 +1018,8 @@ static const hooks::Hook kHooks[] = {
     {0x0058E6E0, {0x8A, 0x0D, 0x90, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58E6E0, "once-guard 0xA32A90 bit 2 (0x58E6E0; cdecl; ret 0)"},
     {0x0058E8C0, {0x8A, 0x0D, 0x92, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58E8C0, "once-guard 0xA32A92 bit 1 (0x58E8C0; cdecl; ret 0)"},
     {0x0058EA30, {0x8A, 0x0D, 0xC0, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58EA30, "once-guard 0xA32AC0 bit 1 (0x58EA30; cdecl; ret 0)"},
-    {0x00590690, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)io::xml::S4R_AttDefaultList_IsKind, "io::xml::AttDefaultList::IsKind (0x590690; vtable slot 3; thiscall; one argument; ret 4)"},
-    {0x00590790, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)io::xml::S4R_XmlNamedNode_IsKind, "io::xml::XmlNamedNode::IsKind (0x590790; vtable slot 3; thiscall; one argument; ret 4)"},
-    {0x00592B70, {0x6A, 0xFF, 0x68, 0xF3, 0xFC}, (void *)io::xml::S4R_XmlComment_CloneWithOwner, "io::xml::XmlComment::CloneWithOwner (0x592B70; vtable slot 4 body; thiscall; one argument; ret 4)"},
-    {0x005931E0, {0x6A, 0xFF, 0x68, 0x63, 0xFD}, (void *)io::xml::S4R_XmlProcessingInstruction_CloneWithOwner, "io::xml::XmlProcessingInstruction::CloneWithOwner (0x5931E0; vtable slot 4 body; thiscall; one argument; ret 4)"},
-    {0x00593790, {0x6A, 0xFF, 0x68, 0xD3, 0xFD}, (void *)io::xml::S4R_XmlCDataNode_CloneWithOwner, "io::xml::XmlCDataNode::CloneWithOwner (0x593790; vtable slot 4 body; thiscall; one argument; ret 4)"},
-    {0x005918E0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_TrimXmlWhitespace, "io::xml::TrimXmlWhitespace (0x5918E0; cdecl; one argument; plain ret)"},
-    {0x005914A0, {0xA1, 0x5C, 0x2A, 0xA3, 0x00}, (void *)io::xml::S4R_XmlEntityReference_ResolvePredefinedCharacter, "io::xml::XmlEntityReference::ResolvePredefinedCharacter (0x5914A0; thiscall; no arguments; ret 0; bool)"},
-    {0x00590B40, {0x6A, 0xFF, 0x68, 0x28, 0xFA}, (void *)io::xml::S4R_XmlEntityReference_ConstructWithDefaultOwner, "io::xml::XmlEntityReference::ConstructWithDefaultOwner (0x590B40; thiscall; one argument; ret 4)"},
-    {0x00590E30, {0x6A, 0xFF, 0x68, 0x8B, 0xFA}, (void *)io::xml::S4R_XmlEntityReference_CreateChild, "io::xml::XmlEntityReference::CreateChild (0x590E30; thiscall; one argument; ret 4)"},
     {0x0050D6A0, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CountedPointerArray_ReleaseEachAndClear, "game::unnamed::CountedPointerArray::ReleaseEachAndClear (0x50D6A0; thiscall; no arguments; ret 0)"},
     {0x00513F00, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CountedPointerArray_ReleaseEachAndClear, "game::unnamed::CountedPointerArray::ReleaseEachAndClear (0x513F00; thiscall; no arguments; ret 0)"},
-    {0x00594080, {0x6A, 0xFF, 0x68, 0xC8, 0xFE}, (void *)S4R_UnknownEntityException_ConstructWithName, "io::xml::UnknownEntityException::ConstructWithName (0x594080; thiscall; one argument; ret 4)"},
-    {0x005904F0, {0x6A, 0xFF, 0x68, 0x92, 0xF9}, (void *)io::xml::S4R_XmlElement_GatherChildTextTrimRight, "io::xml::XmlElement::GatherChildTextTrimRight (0x5904F0; thiscall; one argument; ret 4)"},
-    {0x00591730, {0x6A, 0xFF, 0x68, 0x32, 0xFB}, (void *)io::xml::S4R_XmlElement_GatherChildTextTrimmedUnlessFlag, "io::xml::XmlElement::GatherChildTextTrimmedUnlessFlag (0x591730; thiscall; one argument; ret 4)"},
-    {0x00593E00, {0x6A, 0xFF, 0x68, 0x92, 0xFE}, (void *)io::xml::S4R_XmlElement_GatherChildTextTrimmed, "io::xml::XmlElement::GatherChildTextTrimmed (0x593E00; thiscall; one argument; ret 4)"},
-    {0x00590FD0, {0x51, 0x8D, 0x44, 0x24, 0x02}, (void *)S4R_PredefinedEntityTable_ConstructMap, "io::xml::PredefinedEntityTable::ConstructMap (0x590FD0; no arguments; ret 0)"},
     {0x00595810, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ConfigSection_StoreIntArray, "config::ConfigSection::StoreIntArray (0x595810; thiscall; ret 0xC)"},
     {0x00595920, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ConfigSection_StoreInt, "config::ConfigSection::StoreInt (0x595920; thiscall; ret 8)"},
     {0x00595A30, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ConfigSection_StoreFloat, "config::ConfigSection::StoreFloat (0x595A30; thiscall; ret 8; float argument)"},
@@ -1084,26 +1028,15 @@ static const hooks::Hook kHooks[] = {
     {0x00595610, {0x6A, 0xFF, 0x68, 0x34, 0xFF}, (void *)S4R_ConfigSection_DestructBody, "config::ConfigSection::DestructBody (0x595610; thiscall; plain ret)"},
     {0x00596270, {0x6A, 0xFF, 0x68, 0x6E, 0x00}, (void *)S4R_CConfigManager_DestructBody, "config::CConfigManager::DestructBody (0x596270; thiscall; plain ret)"},
     {0x0059EB10, {0xA0, 0x04, 0x41, 0xA3, 0x00}, (void *)S4R_Crc32_InitTable, "util::Crc32::InitTable (the same code as 0x406A30; 0x59EB10; cdecl; ret)"},
-    {0x005A1660, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_XmlTextWriter_EnterLevel, "io::xml::XmlTextWriter::EnterLevel (0x5A1660; thiscall; ret 0)"},
-    {0x005A1690, {0x56, 0x8B, 0xF1, 0xF6, 0x06}, (void *)S4R_XmlTextWriter_LeaveLevel, "io::xml::XmlTextWriter::LeaveLevel (0x5A1690; thiscall; ret 0)"},
     {0x005A1A50, {0x56, 0x57, 0x8B, 0xF9, 0x8B}, (void *)S4R_COwnedObjectList_CallElementsSlot5, "game::COwnedObjectList::CallElementsSlot5 (0x5A1A50; thiscall; ret 4)"},
     {0x005A1C50, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_WriteHexDigitsBackward, "util::WriteHexDigitsBackward (0x5A1C50; cdecl; plain ret)"},
-    {0x005A16C0, {0x8B, 0x41, 0x0C, 0xC6, 0x41}, (void *)S4R_XmlTextWriter_MarkLevelLeft, "io::xml::XmlTextWriter::MarkLevelLeft (0x5A16C0; thiscall; ret 0)"},
-    {0x005A16D0, {0x51, 0x8A, 0x01, 0x89, 0x4C}, (void *)S4R_XmlTextWriter_FlushPending, "io::xml::XmlTextWriter::FlushPending (0x5A16D0; thiscall; ret 0)"},
     {0x005A01A0, {0x6A, 0xFF, 0x68, 0xF8, 0x05}, (void *)io::S4R_PackedCodeTable_Destruct, "io::PackedCodeTable::Destruct (0x5A01A0; thiscall; ret 0)"},
-    {0x005A22D0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)io::xml::S4R_XmlComment_Write, "io::xml::XmlComment::Write (0x5A22D0; thiscall; ret 4)"},
-    {0x005A24A0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)io::xml::S4R_XmlProcessingInstruction_Write, "io::xml::XmlProcessingInstruction::Write (0x5A24A0; thiscall; ret 4)"},
-    {0x005A2700, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)io::xml::S4R_XmlCDataNode_Write, "io::xml::XmlCDataNode::Write (0x5A2700; thiscall; ret 4)"},
     {0x004963D0, {0x56, 0xE8, 0xAA, 0x9A, 0xFF}, (void *)S4R_NameValueMapHolder_ReleaseTable, "NameValueMapHolder::ReleaseTable (0x4963D0)"},
     {0x004207C0, {0x6A, 0xFF, 0x68, 0x4A, 0x23}, (void *)S4R_Lists4207C0_Release, "game::unnamed::Lists4207C0::Release (0x4207C0)"},
     {0x004A5400, {0x6A, 0xFF, 0x68, 0x18, 0x63}, (void *)S4R_Request4A5400_Run, "game::unnamed::Request4A5400::Run (0x4A5400)"},
     {0x004C1640, {0x6A, 0xFF, 0x68, 0x0E, 0x72}, (void *)S4R_CStateBriefing_HandleEvent, "CStateBriefing::HandleEvent"},
     {0x004D2690, {0x6A, 0xFF, 0x68, 0x16, 0x82}, (void *)S4R_CStateLobbyMapSettings_HandleEvent, "CStateLobbyMapSettings::HandleEvent"},
     {0x0049CD00, {0x6A, 0xFF, 0x68, 0x1B, 0x60}, (void *)S4R_CEcoSector_ServeKindQueues, "game::ecosector::CEcoSector::ServeKindQueues (0x49CD00; thiscall; ret 0)"},
-    {0x005A17A0, {0x6A, 0xFF, 0x68, 0xAB, 0x06}, (void *)io::xml::S4R_XmlTextNode_Write, "io::xml::XmlTextNode::Write slot 5 (0x5A17A0; thiscall; one argument; ret 4)"},
-    {0x005A1A80, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)io::xml::S4R_AttDefaultList_Write, "io::xml::AttDefaultList::Write slot 5 (0x5A1A80; thiscall; one argument; ret 4)"},
-    {0x005A1FF0, {0x51, 0x53, 0x55, 0x8B, 0x6C}, (void *)io::xml::S4R_XmlElement_Write, "io::xml::XmlElement::Write (0x5A1FF0; thiscall; one argument; ret 4)"},
-    {0x005A28D0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)io::xml::S4R_XmlDeclaration_Write, "io::xml::XmlDeclaration::Write (0x5A28D0; thiscall; one argument; ret 4; returns eax)"},
     {0x00598020, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CConfigManager_RegisterTable, "config::CConfigManager::RegisterTable (0x598020; thiscall; table and count; ret 8; virtual slot 7)"},
     {0x005990C0, {0x6A, 0xFF, 0x68, 0x22, 0x04}, (void *)S4R_CConfigManager_Register, "config::CConfigManager::Register (0x5990C0; thiscall; three args; ret 0xC; virtual slot 12)"},
     {0x00598D60, {0x6A, 0xFF, 0x68, 0xB9, 0x03}, (void *)S4R_CConfigManager_Save, "config::CConfigManager::Save (0x598D60; thiscall; two args; ret 8; bool; virtual slot 9)"},
@@ -1115,19 +1048,6 @@ static const hooks::Hook kHooks[] = {
     {0x00597B80, {0x6A, 0xFF, 0x68, 0x32, 0x02}, (void *)S4R_CConfigManager_ParseIntList, "CConfigManager::ParseIntList (0x597B80)"},
     {0x00542C60, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)::game::states::menus::CStateEcoStatistic::DialogProc, "CStateEcoStatistic::DialogProc (0x542C60; cdecl; dialog 0x16)"},
     {0x00538AF0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)::game::states::menus::CStateEndStatistic::DetailsDialogProc, "CStateEndStatistic::DetailsDialogProc (0x538AF0; cdecl; dialog 0x15)"},
-    {0x0058E3B0, {0x6A, 0xFF, 0x68, 0x29, 0xF8}, (void *)io::xml::S4R_XmlTypeToken_ConstructAttDefaultList, "io::xml::XmlTypeTokens::ConstructAttDefaultList (0x58E3B0; no arguments; plain ret)"},
-    {0x0058E4D0, {0x6A, 0xFF, 0x68, 0x49, 0xF8}, (void *)io::xml::S4R_XmlTypeToken_ConstructXmlElement, "io::xml::XmlTypeTokens::ConstructXmlElement (0x58E4D0; no arguments; plain ret)"},
-    {0x0058E940, {0x6A, 0xFF, 0x68, 0xA9, 0xF8}, (void *)io::xml::S4R_XmlTypeToken_ConstructXmlCDataNode, "io::xml::XmlTypeTokens::ConstructXmlCDataNode (0x58E940; no arguments; plain ret)"},
-    {0x0058E5F0, {0x6A, 0xFF, 0x68, 0x69, 0xF8}, (void *)io::xml::S4R_XmlTypeToken_ConstructXmlComment, "io::xml::XmlTypeTokens::ConstructXmlComment (0x58E5F0; no arguments; plain ret)"},
-    {0x0058E760, {0x6A, 0xFF, 0x68, 0x92, 0xF8}, (void *)io::xml::S4R_XmlTypeToken_ConstructXmlProcessingInstruction, "io::xml::XmlTypeTokens::ConstructXmlProcessingInstruction (0x58E760; no arguments; plain ret)"},
-    {0x0058F2B0, {0x6A, 0xFF, 0x68, 0xF1, 0xF8}, (void *)io::xml::S4R_XmlTextNode_ConstructText, "io::xml::XmlTextNode::ConstructText (0x58F2B0; thiscall; two arguments; ret 8)"},
-    {0x0058F660, {0x6A, 0xFF, 0x68, 0x0B, 0xF9}, (void *)io::xml::S4R_XmlTextNode_CloneWithOwner, "io::xml::XmlTextNode::CloneWithOwner (0x58F660; thiscall; one argument; ret 4)"},
-    {0x005927C0, {0x6A, 0xFF, 0x68, 0xC1, 0xFC}, (void *)io::xml::S4R_XmlComment_ConstructComment, "io::xml::XmlComment::ConstructComment (0x5927C0; thiscall; two arguments; ret 8)"},
-    {0x00592680, {0x6A, 0xFF, 0x68, 0xA1, 0xFC}, (void *)io::xml::S4R_XmlComment_ConstructCommentWithDefaultOwner, "io::xml::XmlComment::ConstructCommentWithDefaultOwner (0x592680; thiscall; one argument; ret 4)"},
-    {0x00592DD0, {0x6A, 0xFF, 0x68, 0x28, 0xFD}, (void *)io::xml::S4R_XmlProcessingInstruction_ConstructInstruction, "io::xml::XmlProcessingInstruction::ConstructInstruction (0x592DD0; thiscall; three arguments; ret 12)"},
-    {0x00592C30, {0x6A, 0xFF, 0x68, 0x08, 0xFD}, (void *)io::xml::S4R_XmlProcessingInstruction_ConstructInstructionWithDefaultOwner, "io::xml::XmlProcessingInstruction::ConstructInstructionWithDefaultOwner (0x592C30; thiscall; two arguments; ret 8)"},
-    {0x005908C0, {0x6A, 0xFF, 0x68, 0xE9, 0xF9}, (void *)io::xml::S4R_XmlFlaggedNamedNode_ConstructFlagged, "io::xml::XmlFlaggedNamedNode::ConstructFlagged (0x5908C0; thiscall; two arguments; ret 8)"},
-    {0x00590AC0, {0x6A, 0xFF, 0x68, 0x0B, 0xFA}, (void *)io::xml::S4R_XmlFlaggedNamedNode_CreateChild, "io::xml::XmlFlaggedNamedNode::CreateChild (0x590AC0; thiscall; one argument; ret 4)"},
     {0x004F0F20, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_CPlayerInfo_Destroy, "CPlayerInfo::Destroy (0x4F0F20; thiscall; ret 0)"},
     {0x004CCF20, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_StaticStringsAt7B7618_Destroy, "game::unnamed::StaticStringsAt7B7618::Destroy (0x4CCF20; thiscall; ret 0)"},
     {0x004C0D90, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_StaticStringsAt7B43D8_Destroy, "game::unnamed::StaticStringsAt7B43D8::Destroy (0x4C0D90; thiscall; ret 0)"},
@@ -2902,7 +2822,6 @@ static const hooks::Hook kHooks[] = {
     {0x0041F2B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CBuilding_RemoveFromWorld, "CBuilding::RemoveFromWorld (vtable slot 4; 0x41F2B0; name guessed)"},
     {0x0041F8E0, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CBuilding_StepAndDraw, "CBuilding::StepAndDraw (slot 5; 0x41F8E0)"},
     {0x00514FE0, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)msvc6::S4R_MsvcNodeCursor_SeekNonEmpty, "msvc6::MsvcNodeCursor::SeekNonEmpty (guess: owner not known; 0x514FE0; seeks the first node with a positive count and returns bool)"},
-    {0x0058AAB0, {0x8B, 0x51, 0x08, 0x56, 0x8B}, (void *)S4R_TextLineReader_NextChar, "TextLineReader::NextChar (guess: owner not known; 0x58AAB0; folds CR and CRLF into LF and counts lines and columns)"},
     {0x0057FF80, {0x81, 0xEC, 0x20, 0x04, 0x00}, (void *)S4R_CSimpleNet_SendPacket, "CSimpleNet::SendPacket (vtable slot 8; 0x57FF80; name guessed; packs a record into 0xA31C28; queues it when flagged; and sends it through slot 18)"},
     {0x0057FC00, {0x83, 0xEC, 0x18, 0x8B, 0x44}, (void *)S4R_CSimpleNet_ReceivePacket, "CSimpleNet::ReceivePacket (vtable slot 7; 0x57FC00; name guessed)"},
     {0x0057FE70, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CSimpleNet_RemoveAcknowledged, "CSimpleNet::RemoveAcknowledged (vtable slot 20; 0x57FE70; name guessed)"},
@@ -6394,9 +6313,6 @@ static const hooks::Hook kHooks[] = {
     {0x00573500, {0x57, 0x8B, 0x7C, 0x24, 0x0C}, (void *)S4R_CClientList_FillConstructRange, "game::net::CClientList::FillConstructRange (0x573500; stdcall; ret 0xC)"},
     {0x00573530, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CClientList_AssignFillRange, "game::net::CClientList::AssignFillRange (0x573530; cdecl; ret 0; returns end)"},
     {0x00573580, {0x8B, 0x4C, 0x24, 0x08, 0x8B}, (void *)S4R_CClientList_CopyBackward, "game::net::CClientList::CopyBackward (0x573580; cdecl; ret 0; returns new begin)"},
-    {0x0058B7B0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_TextLineReader_ReadQuoted, "TextLineReader::ReadQuoted (guess; 0x58B7B0; stdcall; ret 4)"},
-    {0x0058B810, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_TextLineReader_ReadQuotedSymbols, "TextLineReader::ReadQuotedSymbols (guess; 0x58B810; stdcall; ret 4)"},
-    {0x0058B880, {0x8A, 0x4C, 0x24, 0x04, 0x80}, (void *)S4R_TextLineReader_IsSymbolChar, "TextLineReader::IsSymbolChar (guess; 0x58B880; cdecl; ret)"},
     /* wave: seventh wave */
     {0x0041AA00, {0x8B, 0x41, 0x18, 0x56, 0x8B}, (void *)S4R_CPile_RequestProduction, "game::simulation::CPile::RequestProduction (0x41AA00; thiscall; ret 0)"},
     {0x00534CB0, {0xA1, 0x4C, 0xAD, 0xA0, 0x00}, (void *)S4R_CStateCredits_Scroll, "game::states::menus::CStateCredits::Scroll (0x534CB0; cdecl; ret 0)"},
@@ -6491,10 +6407,6 @@ static const hooks::Hook kHooks[] = {
     {0x0058A870, {0x8B, 0xC1, 0x33, 0xC9, 0x89}, (void *)S4R_CUnnamedVptrA_Construct, "game::unnamed::CUnnamedVptrA::Construct (0x58A870; thiscall; ret 0)"},
     {0x0058A890, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CUnnamedVptrA_ScalarDeletingDtor, "game::unnamed::CUnnamedVptrA::ScalarDeletingDtor (0x58A890; thiscall; ret 4)"},
     {0x0058AA90, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CUnnamedVptrB_ScalarDeletingDtor, "game::unnamed::CUnnamedVptrB::ScalarDeletingDtor (0x58AA90; thiscall; ret 4)"},
-    {0x0058AC20, {0x57, 0x8B, 0xF9, 0xE8, 0x88}, (void *)S4R_TextLineReader_ReadDecimal, "TextLineReader::ReadDecimal (0x58AC20; thiscall; ret 4; name guess)"},
-    {0x0058AC70, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_TextLineReader_ReadHex, "TextLineReader::ReadHex (0x58AC70; thiscall; ret 4; name guess)"},
-    {0x0058AD00, {0x56, 0x8B, 0xF1, 0xE8, 0xA8}, (void *)S4R_TextLineReader_NextCharIs, "TextLineReader::NextCharIs (guess; 0x58AD00; thiscall; ret 4)"},
-    {0x0058AFD0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_TextLineReader_Init, "TextLineReader::Init (guess; 0x58AFD0; thiscall; ret 8)"},
     /* wave: tenth wave */
     {0x004313B0, {0x6A, 0x05, 0x68, 0xB0, 0x8D}, (void *)S4R_CAIConfigInt_RegisterDTManakopterRequiredBoards, "game::ai::config::CAIConfigInt::RegisterDTManakopterRequiredBoards (0x4313B0; cdecl; static registration)"},
     {0x00431410, {0x6A, 0x05, 0x68, 0xCC, 0x8D}, (void *)S4R_CAIConfigInt_RegisterDTManakopterRequiredIron, "game::ai::config::CAIConfigInt::RegisterDTManakopterRequiredIron (0x431410; cdecl; static registration)"},
@@ -6633,8 +6545,6 @@ static const hooks::Hook kHooks[] = {
     {0x0050FE20, {0xE8, 0xBB, 0x96, 0x08, 0x00}, (void *)S4R_CAIScripting_DbgSaveCfgVars, "game::ai::CAIScripting::DbgSaveCfgVars (Lua; 0x50FE20; cdecl; ret 0)"},
     {0x00572EB0, {0x8B, 0x51, 0x08, 0x85, 0xD2}, (void *)S4R_CClientList_Count, "game::net::CClientList::Count (0x572EB0; thiscall; ret 0; returns eax)"},
     {0x0057D770, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CMessageStack_SetState, "game::net::CMessageStack::SetState (0x57D770; thiscall; ret 4; name guess)"},
-    {0x0058AD90, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_TextLineReader_SkipBlanks, "TextLineReader::SkipBlanks (0x58AD90; thiscall; ret 0; name guess)"},
-    {0x0058ADE0, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_TextLineReader_ReadEquals, "TextLineReader::ReadEquals (0x58ADE0; thiscall; ret 0; name guess)"},
     /* wave: thirteenth wave */
     {0x004800C0, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaCommand_4800C0, "game::script::S4R_LuaCommand_4800C0 (0x4800C0; cdecl; no arguments; ret 0)"},
     {0x00480750, {0x83, 0xEC, 0x14, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_480750, "game::script::S4R_LuaCommand_480750 (0x480750; cdecl; no arguments; ret 0)"},
@@ -6652,10 +6562,6 @@ static const hooks::Hook kHooks[] = {
     {0x0050FB40, {0x56, 0xE8, 0x8A, 0xFC, 0xFF}, (void *)S4R_CAIScripting_SetFlagBits, "game::ai::CAIScripting::SetFlagBits (Lua SetFlagBits; 0x50FB40; cdecl; ret 0)"},
     {0x0050FBA0, {0x56, 0xE8, 0x2A, 0xFC, 0xFF}, (void *)S4R_CAIScripting_ClearFlagBits, "game::ai::CAIScripting::ClearFlagBits (Lua ClearFlagBits; 0x50FBA0; cdecl; ret 0)"},
     {0x0050FC00, {0x56, 0xE8, 0xCA, 0xFB, 0xFF}, (void *)S4R_CAIScripting_DarkTribeUseDarkGardeners, "game::ai::CAIScripting::DarkTribeUseDarkGardeners (Lua DarkTribeUseDarkGardeners; 0x50FC00; cdecl; ret 0)"},
-    {0x0058B400, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_TextLineReader_ReadStandalone, "TextLineReader::ReadStandalone (guess name; 0x58B400; stdcall; ret 8)"},
-    {0x0058B560, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_TextLineReader_ReadRepeated, "TextLineReader::ReadRepeated (guess name; 0x58B560; thiscall; ret 4)"},
-    {0x0058CA00, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_TextLineReader_ReadExternalId, "TextLineReader::ReadExternalId (guess; 0x58CA00; thiscall; ret 4; owner ecx unused)"},
-    {0x0058CAA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_TextLineReader_ReadPublicId, "TextLineReader::ReadPublicId (guess; 0x58CAA0; thiscall; ret 4; owner ecx unused)"},
     /* wave: fourteenth wave */
     {0x004043E0, {0x83, 0xEC, 0x34, 0x8B, 0x44}, (void *)S4R_CMapFile_FindChunk, "io::CMapFile::FindChunk (0x4043E0; thiscall; ret 0x10)"},
     {0x0048D2C0, {0x83, 0xEC, 0x20, 0x53, 0x55}, (void *)S4R_CSupplyKindTable_Erase, "game::ecosector::supply::CSupplyKindTable::Erase (0x48D2C0; thiscall; ret 8)"},
@@ -6705,8 +6611,6 @@ static const hooks::Hook kHooks[] = {
     {0x0057E2D0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CMessageStacks_SetStateAt, "game::net::CMessageStacks::SetStateAt (0x57E2D0; thiscall; ret 0xC)"},
     {0x0057E9C0, {0x6A, 0xFF, 0x68, 0xEB, 0xE9}, (void *)S4R_CGameHost_CreateEngine, "game::net::CGameHost::CreateEngine (0x57E9C0; cdecl; ret 0; SEH frame normal path only)"},
     {0x00582500, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CMapFile_PeSectionRawOffset, "io::CMapFile::PeSectionRawOffset (0x582500; cdecl; ret 0)"},
-    {0x0058AB00, {0x8B, 0x41, 0x08, 0x8B, 0x51}, (void *)S4R_TextLineReader_StepBack, "io::TextLineReader::StepBack (0x58AB00; thiscall; ret 0)"},
-    {0x0058AB50, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_TextLineReader_MatchKeyword, "TextLineReader::MatchKeyword (0x58AB50; thiscall; ret 4; bool in al)"},
     {0x0059B430, {0xA0, 0xF8, 0x2C, 0xA3, 0x00}, (void *)util::S4R_RegistryHolder_Exit, "util::RegistryHolder::Exit (0x59B430; cdecl; ret 0)"},
     {0x0059B5D0, {0x8B, 0x44, 0x24, 0x08, 0x55}, (void *)util::S4R_RegistryHolder_SortLoop, "util::RegistryHolder::SortLoop (0x59B5D0; cdecl; ret 0)"},
     {0x0059B6C0, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)util::S4R_RegistryHolder_SortUnguarded, "util::RegistryHolder::SortUnguarded (0x59B6C0; cdecl; ret 0)"},
@@ -6726,7 +6630,6 @@ static const hooks::Hook kHooks[] = {
     {0x0050EB40, {0x51, 0x8B, 0x4C, 0x24, 0x08}, (void *)S4R_CAIResourceMap_CountAtOrAbove, "game::ai::CAIResourceMap::CountAtOrAbove (0x50EB40; cdecl; ret 0)"},
     {0x00511850, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIDarkTribeSectorAI_RegisterAgent, "game::ai::sectors::CAIDarkTribeSectorAI::RegisterAgent (0x511850; thiscall; ret 0x10)"},
     {0x00575080, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CGameHost_SendLobbyPing, "game::net::CGameHost::SendLobbyPing (0x575080; thiscall; plain ret)"},
-    {0x0058B000, {0x6A, 0xFF, 0x68, 0xC3, 0xF3}, (void *)S4R_TextLineReader_BuildFromReader, "io::TextLineReader::BuildFromReader (0x58B000; cdecl; ret 0)"},
     {0x0059B460, {0x51, 0x56, 0x57, 0x8B, 0xF1}, (void *)util::S4R_RegistryHolder_ClearVector, "util::RegistryHolder::ClearVector (0x59B460; thiscall; ret 0)"},
     /* wave: seventeenth wave */
     {0x00476EF0, {0x8B, 0x41, 0x2C, 0xC3, 0x90}, (void *)S4R_DequeRecordCount, "msvc6::DequeRecord::Count (0x476EF0; thiscall; ret 0)"},
@@ -6739,7 +6642,6 @@ static const hooks::Hook kHooks[] = {
     {0x005011E0, {0x81, 0xEC, 0xE8, 0x00, 0x00}, (void *)S4R_CAIDarkTribe_NoObjectNear_5011E0, "game::ai::darktribe::CAIDarkTribe::NoObjectNear (0x5011E0; stdcall; ret 0xC; returns bool)"},
     {0x00504630, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CAIAgent_SetOwner, "game::ai::agents::CAIAgent::SetOwner (0x504630; thiscall; ret 4)"},
     {0x00510130, {0x6A, 0xFF, 0x68, 0xBB, 0xA7}, (void *)S4R_CAISectorAI_Construct, "game::ai::sectors::CAISectorAI::Construct (0x510130; thiscall; ret 4; returns this)"},
-    {0x0058AA20, {0x8B, 0x41, 0x14, 0x8B, 0x49}, (void *)S4R_TextLineReader_RaiseError, "io::TextLineReader::RaiseError (0x58AA20; thiscall; ret 4; never returns)"},
     /* wave: eighteenth wave */
     {0x00476E40, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_DequeRecordDrain, "msvc6::DequeRecord::Drain (0x476E40; thiscall; ret 0)"},
     {0x00476FD0, {0x81, 0xEC, 0xFC, 0x00, 0x00}, (void *)S4R_EcoVector_InsertQueues, "game::ecosector::EcoVector::InsertQueues (0x476FD0; thiscall; ret 0xC)"},
@@ -6977,11 +6879,6 @@ static const hooks::Hook kHooks[] = {
     {0x00575490, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CKeyValueText_ParseInt, "CKeyValueText::ParseInt (0x575490; thiscall; two stack arguments; ret 8)"},
     {0x005773C0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CGameHost_QueueListB, "CGameHost::QueueListB (0x5773C0; thiscall; one stack argument; ret 4)"},
     {0x005774C0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CGameHost_ExpireListB, "CGameHost::ExpireListB (0x5774C0; thiscall; no arguments; plain ret)"},
-    {0x0058B150, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_XmlDeclaration_Read, "io::xml::XmlDeclaration::Read (0x58B150; thiscall; ret 4)"},
-    {0x0058B1D0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_XmlDeclaration_ReadVersionInfo, "io::xml::XmlDeclaration::ReadVersionInfo (0x58B1D0; stdcall; ret 8)"},
-    {0x0058B240, {0x83, 0xEC, 0x10, 0x56, 0x8B}, (void *)io::xml::S4R_XmlDeclaration_ReadVersionNumber, "io::xml::XmlDeclaration::ReadVersionNumber (0x58B240; stdcall; ret 8)"},
-    {0x0058B2F0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_XmlDeclaration_ReadEncodingDecl, "io::xml::XmlDeclaration::ReadEncodingDecl (0x58B2F0; stdcall; ret 8)"},
-    {0x0058B360, {0x83, 0xEC, 0x10, 0x56, 0x8B}, (void *)io::xml::S4R_XmlDeclaration_ReadEncName, "io::xml::XmlDeclaration::ReadEncName (0x58B360; stdcall; ret 8)"},
     {0x00590300, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_COwnedObjectList_FindValue, "COwnedObjectList::FindValue (0x590300; thiscall; ret 8)"},
     {0x00590050, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_COwnedObjectList_EraseAt, "COwnedObjectList::EraseAt (0x590050; thiscall; ret 4)"},
     {0x00590090, {0x51, 0x8B, 0x54, 0x24, 0x08}, (void *)S4R_COwnedObjectList_Remove, "COwnedObjectList::Remove (0x590090; thiscall; ret 4)"},
@@ -6992,15 +6889,6 @@ static const hooks::Hook kHooks[] = {
     {0x00599B40, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, (void *)S4R_CConfigVarString_DestructBody, "config::CConfigVarString::DestructBody (guess; 0x599B40; vtable 0x604E5C)"},
     {0x00599B20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CConfigVarString_DeletingDestructor, "config::CConfigVarString::DeletingDestructor (guess; 0x599B20; slot 9)"},
     /* XML cluster */
-    {0x0058C670, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)io::xml::S4R_EntityDeclaration_ReadEntityDef, "io::xml::EntityDeclaration::ReadEntityDef (guess; 0x58C670; thiscall; ret 4; owner ecx passed on)"},
-    {0x0058C780, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)io::xml::S4R_EntityDeclaration_ReadParameterEntityDef, "io::xml::EntityDeclaration::ReadParameterEntityDef (guess; 0x58C780; thiscall; ret 4; owner ecx passed on)"},
-    {0x0058DFA0, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_XmlParseError_Construct, "io::xml::XmlParseError::Construct (guess; 0x58DFA0; thiscall; three arguments; ret 0xC)"},
-    {0x0058DFD0, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)S4R_XmlParseError_ScalarDeletingDtor, "io::xml::XmlParseError::ScalarDeletingDtor (guess; 0x58DFD0; thiscall; one argument; ret 4)"},
-    {0x0058F090, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)io::xml::S4R_XmlNode_ScalarDeletingDtor, "io::xml::XmlNode::ScalarDeletingDtor (0x58F090; thiscall; ret 4)"},
-    {0x0058F0B0, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, (void *)io::xml::S4R_XmlNode_DestroyBase, "io::xml::XmlNode::DestroyBase (0x58F0B0; thiscall; ret 0)"},
-    {0x0058F110, {0x51, 0x8B, 0x49, 0x14, 0xE8}, (void *)io::xml::S4R_XmlNode_RemoveFromOwner, "io::xml::XmlNode::RemoveFromOwner (0x58F110; thiscall; ret 0)"},
-    {0x0058F240, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)io::xml::S4R_XmlTextNode_ScalarDeletingDtor, "io::xml::XmlTextNode::ScalarDeletingDtor (0x58F240; thiscall; ret 4)"},
-    {0x0058F260, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)io::xml::S4R_XmlTextNode_DestroyBody, "io::xml::XmlTextNode::DestroyBody (0x58F260; thiscall; ret 0)"},
     /* batches 80-87 */
     {0x0040A100, {0x6A, 0xFF, 0x68, 0x1B, 0x0E}, (void *)S4R_Load_CAnyWherePileRole, "persistence::Load CAnyWherePileRole (0x40A100)"},
     {0x0040A160, {0x6A, 0xFF, 0x68, 0x3B, 0x0E}, (void *)S4R_Load_CBuildingSitePileRole, "persistence::Load CBuildingSitePileRole (0x40A160)"},
@@ -7046,9 +6934,6 @@ static const hooks::Hook kHooks[] = {
     {0x00565E30, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshOptionsDialog27Texts, "game GUI refresh options dialog 0x27 texts (0x565E30; cdecl; ret 0; free function; guess owner)"},
     {0x00568260, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog1FValues, "game GUI refresh dialog 0x1F values (0x568260; cdecl; ret 0; free function; guess owner)"},
     {0x0056D530, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGuiEventHandler_SetMenuFontsAndSendEvent, "CGuiEventHandler::SetMenuFontsAndSendEvent (0x56D530; cdecl; ret 0)"},
-    {0x0058EF50, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)io::xml::S4R_XmlNode_Construct, "io::xml::XmlNode::Construct (0x58EF50; thiscall; two arguments; ret 8)"},
-    {0x005932A0, {0x6A, 0xFF, 0x68, 0x81, 0xFD}, (void *)io::xml::S4R_XmlCDataNode_ConstructCDataWithDefaultOwner, "io::xml::XmlCDataNode::ConstructCDataWithDefaultOwner (0x5932A0; thiscall; one argument; ret 4)"},
-    {0x005933E0, {0x6A, 0xFF, 0x68, 0xA1, 0xFD}, (void *)io::xml::S4R_XmlCDataNode_ConstructCData, "io::xml::XmlCDataNode::ConstructCData (0x5933E0; thiscall; two arguments; ret 8)"},
     {0x0059BC40, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)io::archive::S4R_CLibraryArchive_Init, "CLibraryArchive::Init (0x59BC40; thiscall; one argument; ret 4)"},
     {0x0059BD10, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)io::archive::S4R_CLibraryArchive_CloseAll, "CLibraryArchive::CloseAll (0x59BD10; thiscall; no arguments)"},
     {0x0059D5F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)io::archive::S4R_CLibraryArchive_ClearTables, "CLibraryArchive::ClearTables (0x59D5F0; thiscall; no arguments)"},
@@ -7317,14 +7202,6 @@ static const hooks::Hook kHooks[] = {
     {0x00560D90, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CGuiEventHandler_OpenTypePanel, "CGuiEventHandler::OpenTypePanel (0x560D90)"},
     {0x005618F0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CGuiEventHandler_RefreshTypePanel, "CGuiEventHandler::RefreshTypePanel (0x5618F0)"},
     {0x00561B10, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CGuiEventHandler_RefreshInfoPanel, "CGuiEventHandler::RefreshInfoPanel (0x561B10)"},
-    {0x0058F3C0, {0x51, 0x8A, 0x41, 0x18, 0x53}, (void *)io::xml::S4R_XmlTextNode_CopyValue, "io::xml::XmlTextNode::CopyValue slot 1 (0x58F3C0; thiscall; ret 4)"},
-    {0x0058F500, {0x51, 0x8A, 0x41, 0x18, 0x53}, (void *)io::xml::S4R_XmlTextNode_CopyValue, "io::xml::XmlTextNode::CopyValue slot 2 (0x58F500; thiscall; ret 4)"},
-    {0x0058F640, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)io::xml::S4R_XmlTextNode_IsNodeType, "io::xml::XmlTextNode::IsNodeType slot 3 (0x58F640; thiscall; ret 4)"},
-    {0x00591900, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)io::xml::S4R_XmlElement_IsKind, "io::xml::XmlElement::IsKind (guess; 0x591900; vtable 0x604D94 slot 3; kind 1)"},
-    {0x00592B50, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)io::xml::S4R_XmlComment_IsKind, "io::xml::XmlComment::IsKind (guess; 0x592B50; vtable 0x604DAC slot 3; kind 8)"},
-    {0x005931C0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)io::xml::S4R_XmlProcessingInstruction_IsKind, "io::xml::XmlProcessingInstruction::IsKind (guess; 0x5931C0; vtable 0x604DC4 slot 3; kind 7)"},
-    {0x00593770, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)io::xml::S4R_XmlCDataNode_IsKind, "io::xml::XmlCDataNode::IsKind (0x593770; vtable 0x604DDC slot 3; kind 4)"},
-    {0x00593FB0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)io::xml::S4R_XmlDocument_IsKind, "io::xml::XmlDocument::IsKind (guess; 0x593FB0; vtable 0x604DF4 slot 3; kind 9)"},
     {0x00599700, {0x8B, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_CConfigVarInt_GetCell, "config::CConfigVar int cell get (0x599700; vtable 0x604E0C slot 0)"},
     {0x00599710, {0xDB, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_CConfigVarInt_GetCellAsFloat, "config::CConfigVar int cell get as float (0x599710; vtable 0x604E0C slot 1)"},
     {0x00599720, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CConfigVar_SetCellRaw, "config::CConfigVar int cell set (0x599720; vtable 0x604E0C slot 8)"},
@@ -7348,12 +7225,6 @@ static const hooks::Hook kHooks[] = {
     {0x004F0A10, {0x68, 0xBF, 0x00, 0x00, 0x00}, (void *)S4R_MinimapColorConfigs_InitBlue, "config::MinimapColorConfigs::InitBlue (0x4F0A10; cdecl; plain ret; returns eax)"},
     {0x004FF5B0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIDarkTribe_BlockIndexOfWord_4FF5B0, "darktribe::CAIDarkTribe::BlockIndexOfWord (0x4FF5B0; stdcall; ret 0xC; source already rebuilt)"},
     {0x0052F270, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshDialog28Text, "game GUI refresh dialog 28 text (0x52F270; cdecl; ret 0; free function)"},
-    {0x0058E700, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)io::xml::S4R_XmlComment_DestroyBody, "io::xml::XmlComment::DestroyBody (0x58E700; thiscall; ret 0)"},
-    {0x005927A0, {0x56, 0x8B, 0xF1, 0xE8, 0x58}, (void *)io::xml::S4R_XmlComment_ScalarDeletingDtor, "io::xml::XmlComment::ScalarDeletingDtor (0x5927A0; thiscall; ret 4)"},
-    {0x0058E8E0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)io::xml::S4R_XmlProcessingInstruction_DestroyBody, "io::xml::XmlProcessingInstruction::DestroyBody (0x58E8E0; thiscall; ret 0)"},
-    {0x00592DB0, {0x56, 0x8B, 0xF1, 0xE8, 0x28}, (void *)io::xml::S4R_XmlProcessingInstruction_ScalarDeletingDtor, "io::xml::XmlProcessingInstruction::ScalarDeletingDtor (0x592DB0; thiscall; ret 4)"},
-    {0x0058EA50, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)io::xml::S4R_XmlCDataNode_DestroyBody, "io::xml::XmlCDataNode::DestroyBody (0x58EA50; thiscall; ret 0)"},
-    {0x005933C0, {0x56, 0x8B, 0xF1, 0xE8, 0x88}, (void *)io::xml::S4R_XmlCDataNode_ScalarDeletingDtor, "io::xml::XmlCDataNode::ScalarDeletingDtor (0x5933C0; thiscall; ret 4)"},
     {0x0052DBB0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog2CRows, "GuiRefresh Dialog2C five rows (0x52DBB0; cdecl; ret 0)"},
     {0x00554920, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog9Rows, "GuiRefreshDialogs row records dialog 9 (0x554920; cdecl; ret 0)"},
     {0x00557C60, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog10Rows, "GuiRefreshDialogs row records dialog 0xA (0x557C60; cdecl; ret 0)"},
@@ -7395,12 +7266,6 @@ static const hooks::Hook kHooks[] = {
     {0x0052C0B0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshWorkshopPanel, "S4R_RefreshWorkshopPanel (0x52C0B0; workshop panel dialog 0x18; GuiRefreshWorkshop.cpp)"},
     {0x0058F720, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_COwnedObjectList_DeletingDestructor, "COwnedObjectList deleting destructor (vtable 0x604D18 slot 0; 0x58F720)"},
     {0x00481E20, {0xFF, 0x15, 0x48, 0x10, 0x5C}, (void *)game::simulation::S4R_CMapObjectMgr_DebugDumpOwnersIfDevelopment, "CMapObjectMgr::DebugDumpOwnersIfDevelopment (0x481E20; plain ret)"},
-    {0x0058AA50, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_XmlParseError_CopyConstruct, "io::xml::XmlParseError::CopyConstruct (0x58AA50; thiscall; ret 4; returns this)"},
-    {0x0058B8C0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)io::xml::S4R_ElementContentModel_ReadMarkupDecl, "io::xml::ElementContentModel::ReadMarkupDecl (guess; 0x58B8C0; thiscall; ret 4)"},
-    {0x0058BA00, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_ElementContentModel_ReadContentSpec, "io::xml::ElementContentModel::ReadContentSpec (guess; 0x58BA00; thiscall; ret 4)"},
-    {0x0058BBB0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_ElementContentModel_ReadGroupWithSuffix, "io::xml::ElementContentModel::ReadGroupWithSuffix (guess; 0x58BBB0; thiscall; ret 4)"},
-    {0x0058BBF0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_ElementContentModel_ReadGroup, "io::xml::ElementContentModel::ReadGroup (guess; 0x58BBF0; thiscall; ret 8)"},
-    {0x0058AD30, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_KeywordAssign_ReadKeywordAssign, "io::xml::KeywordAssign::ReadKeywordAssign (guess; 0x58AD30; thiscall; ret 4)"},
     {0x0059AE90, {0xA1, 0xF0, 0x2C, 0xA3, 0x00}, (void *)S4R_PerfTimer_InitCounters, "PerfTimer::InitCounters (0x59AE90)"},
     {0x0059B050, {0x56, 0x8B, 0xF1, 0x56, 0xFF}, (void *)S4R_PerfTimer_Reset, "PerfTimer::Reset (0x59B050)"},
     {0x0059B070, {0x83, 0xC1, 0x10, 0x51, 0xFF}, (void *)S4R_PerfTimer_Mark, "PerfTimer::Mark (0x59B070)"},
@@ -7442,19 +7307,6 @@ static const hooks::Hook kHooks[] = {
     {0x00483070, {0x83, 0xEC, 0x10, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_483070, "Lua command 483070 (0x00483070; cdecl; ret 0; pushes a number)"},
     {0x00483280, {0x83, 0xEC, 0x08, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_483280, "Lua command 483280 (0x00483280; cdecl; ret 0; pushes a number)"},
     {0x00483A10, {0x81, 0xEC, 0x90, 0x00, 0x00}, (void *)game::script::S4R_LuaCommand_483A10, "Lua command 483A10 (0x00483A10; cdecl; ret 0; pushes a number)"},
-    {0x0058B5A0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_DocTypeDeclaration_ReadDocTypeDecl, "io::xml::DocTypeDeclaration::ReadDocTypeDecl (guess; 0x58B5A0; thiscall; ret 4; owner in ecx)"},
-    {0x0058C4C0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_EntityDecl_ReadEntityDecl, "io::xml::EntityDecl::ReadEntityDecl (guess; 0x58C4C0; thiscall; ret 4; owner in ecx)"},
-    {0x0058C6B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_NDataDeclaration_ReadNDataDecl, "io::xml::NDataDeclaration::ReadNDataDecl (guess; 0x58C6B0; thiscall; ret 4; owner unused)"},
-    {0x0058AE20, {0x83, 0xEC, 0x10, 0x56, 0x8B}, (void *)io::xml::S4R_NameToken_ReadName, "io::xml::NameToken::ReadName (guess; 0x58AE20; thiscall; ret 4; span via 0x58DFF0)"},
-    {0x0058AEE0, {0x83, 0xEC, 0x10, 0x56, 0x8B}, (void *)io::xml::S4R_NameToken_ReadNmtoken, "io::xml::NameToken::ReadNmtoken (guess; 0x58AEE0; thiscall; ret 4; span via 0x58DFF0)"},
-    {0x0058B6F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_ParameterEntityRef_ReadParameterEntityRef, "io::xml::ParameterEntityRef::ReadParameterEntityRef (guess; 0x58B6F0; thiscall; ret 4; owner unused)"},
-    {0x0058BA50, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_MixedContent_ReadMixedContent, "io::xml::MixedContent::ReadMixedContent (guess; 0x58BA50; thiscall; ret 4; owner unused)"},
-    {0x0058BC90, {0x6A, 0xFF, 0x68, 0x99, 0xF4}, (void *)io::xml::S4R_ContentParticle_ReadContentParticle, "io::xml::ContentParticle::ReadContentParticle (guess; 0x58BC90; thiscall; ret 4; owner in ecx)"},
-    {0x0058BD90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_AttListDeclaration_ReadAttListDecl, "io::xml::AttListDeclaration::ReadAttListDecl (guess; 0x58BD90; thiscall; ret 4; owner in ecx)"},
-    {0x0058BE80, {0x6A, 0xFF, 0x68, 0xD9, 0xF4}, (void *)io::xml::S4R_AttListDeclaration_ReadAttDef, "io::xml::AttListDeclaration::ReadAttDef (guess; 0x58BE80; thiscall; ret 4; owner in ecx)"},
-    {0x0058BF90, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_AttListDeclaration_ReadAttType, "io::xml::AttListDeclaration::ReadAttType (guess; 0x58BF90; thiscall; ret 4; owner in ecx)"},
-    {0x0058C040, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_AttListDeclaration_ReadNotationType, "io::xml::AttListDeclaration::ReadNotationType (guess; 0x58C040; thiscall; ret 4; owner unused)"},
-    {0x0058C1D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_AttListDeclaration_ReadEnumeration, "io::xml::AttListDeclaration::ReadEnumeration (guess; 0x58C1D0; thiscall; ret 4; owner unused)"},
     {0x0049B9B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CEcoSector_SendForBuilding, "game::ecosector::CEcoSector::SendForBuilding (0x49B9B0; thiscall; two stack arguments; ret 8; eax result)"},
     {0x0049BD40, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CEcoSector_ShowEventMessage, "game::ecosector::CEcoSector::ShowEventMessage (0x49BD40; stdcall; five stack arguments; ret 0x14)"},
     {0x005706B0, {0x8B, 0x44, 0x24, 0x08, 0x48}, (void *)S4R_GuiKindImages_StatisticImage, "GuiKindImages::StatisticImage (0x5706B0; cdecl; three arguments; ret 0)"},
@@ -7465,17 +7317,6 @@ static const hooks::Hook kHooks[] = {
     {0x004849F0, {0x6A, 0xFF, 0x68, 0x99, 0x4A}, (void *)game::script::S4R_LuaOpenWaitDialog, "game::script::LuaOpenWaitDialog (Lua native; event 0x273 and countdown; 0x4849F0)"},
     {0x00460200, {0x81, 0xEC, 0x00, 0x01, 0x00}, (void *)S4R_ReadFloatTokenOut, "game::roles::ReadFloatToken out-pointer thunk (0x460200)"},
     {0x00442750, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)S4R_WordFill, "util::FillWords (0x442750; stdcall; ret 0xC)"},
-    {0x00591520, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)io::xml::S4R_XmlElement_ConstructDefault, "io::xml::XmlElement::ConstructDefault (0x591520)"},
-    {0x00591580, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)io::xml::S4R_XmlElement_Construct, "io::xml::XmlElement::Construct (0x591580)"},
-    {0x005915C0, {0x6A, 0xFF, 0x68, 0x13, 0xFB}, (void *)io::xml::S4R_XmlElement_DestroyChildren, "io::xml::XmlElement::DestroyChildren (0x5915C0)"},
-    {0x005919B0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)io::xml::S4R_XmlElement_FindAttribute, "io::xml::XmlElement::FindAttribute (0x5919B0)"},
-    {0x00591920, {0x6A, 0xFF, 0x68, 0x53, 0xFB}, (void *)io::xml::S4R_XmlElement_CreateChildElement, "io::xml::XmlElement::CreateChildElement (0x591920; thiscall; one argument; ret 4; returns the child)"},
-    {0x0058B910, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_ElementContentModel_ReadElementDecl, "io::xml::ElementContentModel::ReadElementDecl (0x58B910)"},
-    {0x0058B490, {0x6A, 0xFF, 0x68, 0x00, 0xF4}, (void *)io::xml::S4R_XmlMisc_ReadMisc, "io::xml::XmlMisc::ReadMisc (0x58B490)"},
-    {0x0058C340, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_AttDefaultValue_Read, "io::xml::AttDefaultValue::Read (0x58C340)"},
-    {0x0058C7B0, {0x6A, 0xFF, 0x68, 0x98, 0xF5}, (void *)io::xml::S4R_EntityValue_Read, "io::xml::EntityValue::Read (0x58C7B0)"},
-    {0x0058D140, {0x6A, 0xFF, 0x68, 0x68, 0xF6}, (void *)io::xml::S4R_ContentNode_ReadContentNode, "io::xml::ContentNode::ReadContentNode (0x58D140)"},
-    {0x0058D470, {0x83, 0xEC, 0x10, 0x56, 0x8B}, (void *)io::xml::S4R_ContentText_ReadContentText, "io::xml::ContentText::ReadContentText (0x58D470)"},
     {0x004E6500, {0x53, 0x8B, 0x1D, 0x7C, 0x20}, (void *)S4R_CAIMain_SelectPlayerRows_4E6500, "CAIMain::SelectPlayerRows (0x4E6500; cdecl; no arguments; ret 0)"},
     {0x004E5390, {0x83, 0xEC, 0x28, 0x53, 0x56}, (void *)S4R_CGameSettings_SetupPlayers_4E5390, "CGameSettings::SetupPlayers (0x4E5390; cdecl; no arguments; ret 0)"},
     {0x004FEAD0, {0x6A, 0xFF, 0x68, 0xD8, 0xA2}, (void *)S4R_CAIDarkTribe_CellsConstruct_4FEAD0, "CAIDarkTribe::CellVectorConstruct (0x4FEAD0; thiscall; no arguments; ret 0; returns this)"},
@@ -7697,16 +7538,6 @@ static const hooks::Hook kHooks[] = {
     {0x0050C1D0, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)S4R_CPlayerKindCursor_SeekFound, "game::ai::CPlayerKindCursor::SeekFound (0x50C1D0)"},
     {0x0058F6E0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_COwnedObjectList_Construct, "COwnedObjectList::Construct (0x58F6E0; thiscall; two arguments; ret 8; returns this)"},
     {0x0058F740, {0x6A, 0xFF, 0x68, 0x33, 0xF9}, (void *)S4R_COwnedObjectList_DestroyBody, "COwnedObjectList::DestroyBody (0x58F740; thiscall; ret 0; no unwind frame)"},
-    {0x00590490, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)io::xml::S4R_AttDefaultList_Construct, "io::xml::AttDefaultList::Construct (0x590490; thiscall; two arguments; ret 8; returns this)"},
-    {0x005904B0, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)io::xml::S4R_AttDefaultList_ScalarDeletingDtor, "io::xml::AttDefaultList scalar deleting dtor (0x5904B0; thiscall; ret 4)"},
-    {0x005904D0, {0x51, 0x8B, 0x01, 0x56, 0x8B}, (void *)io::xml::S4R_AttDefaultList_ForwardSlot2, "io::xml::AttDefaultList::ForwardSlot2 (0x5904D0; vtable 0x604D30 slot 1; thiscall; ret 4)"},
-    {0x005906B0, {0x6A, 0xFF, 0x68, 0xB3, 0xF9}, (void *)io::xml::S4R_AttDefaultList_CreateChildList, "io::xml::AttDefaultList::CreateChildList (0x5906B0; thiscall; one argument; ret 4; returns the child)"},
-    {0x00590740, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)io::xml::S4R_XmlNamedNode_Construct, "io::xml::XmlNamedNode::Construct (0x590740; thiscall; two arguments; ret 8; returns this)"},
-    {0x00590760, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)io::xml::S4R_XmlNamedNode_ScalarDeletingDtor, "io::xml::XmlNamedNode scalar deleting dtor (0x590760; thiscall; ret 4)"},
-    {0x00591560, {0x56, 0x8B, 0xF1, 0xE8, 0x58}, (void *)io::xml::S4R_XmlElement_ScalarDeletingDtor, "io::xml::XmlElement scalar deleting dtor (0x591560; thiscall; ret 4)"},
-    {0x00590890, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_XmlNodeSub_ScalarDeletingDtor_590890, "unnamed XmlNode subclass scalar deleting dtor (guess owner; 0x590890; thiscall; ret 4)"},
-    {0x00590BC0, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_XmlNodeSub_ScalarDeletingDtor_590BC0, "unnamed XmlNode subclass scalar deleting dtor (guess owner; 0x590BC0; thiscall; ret 4)"},
-    {0x00590DB0, {0x56, 0x8B, 0xF1, 0xE8, 0x28}, (void *)S4R_XmlNodeSub_ScalarDeletingDtor_590DB0, "unnamed scalar deleting dtor calling 0x590BE0 (guess owner; 0x590DB0; thiscall; ret 4)"},
     {0x0058F860, {0x53, 0x8B, 0xD9, 0x56, 0x8B}, (void *)S4R_COwnedObjectList_PushResultsTo, "COwnedObjectList::PushResultsTo (0x58F860; thiscall; ret 4; guessed name)"},
     {0x0059AF10, {0x56, 0x8B, 0xF1, 0x8D, 0x46}, (void *)S4R_ProfileTimer_Stop, "util::ProfileTimer::Stop (0x59AF10)"},
     {0x0059AF30, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_ProfileTimer_ElapsedMs, "util::ProfileTimer::ElapsedMs (0x59AF30; x87 result in st0)"},
@@ -7721,10 +7552,6 @@ static const hooks::Hook kHooks[] = {
     {0x005891C0, {0x6A, 0x18, 0xE8, 0x7B, 0x70}, (void *)io::S4R_PackedEncoder_New, "io::PackedEncoder::New (0x5891C0)"},
     {0x00589210, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::S4R_PackedEncoder_Delete, "io::PackedEncoder::Delete (0x589210)"},
     {0x0050F7D0, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)S4R_CAIScripting_ReadFirstArg, "CAIScripting::ReadFirstArg (0x50F7D0)"},
-    {0x0058B120, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)io::xml::S4R_XmlProlog_Read, "XmlProlog::Read (0x58B120; thiscall; ret 4)"},
-    {0x0058B0A0, {0x6A, 0xFF, 0x68, 0xD8, 0xF3}, (void *)io::xml::S4R_XmlRootElement_ReadRoot, "XmlRootElement::ReadRoot (0x58B0A0; thiscall; ret 4)"},
-    {0x00593A20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)io::xml::S4R_XmlNodeScalarDtor593A20, "XmlNodeScalarDtor (0x593A20; thiscall; ret 4)"},
-    {0x00593FD0, {0x6A, 0xFF, 0x68, 0xB3, 0xFE}, (void *)io::xml::S4R_XmlDocumentFactory_Create, "XmlDocumentFactory::Create (0x593FD0; thiscall; ret)"},
     {0x00598180, {0x6A, 0xFF, 0x68, 0xAB, 0x02}, (void *)S4R_CConfigManager_FindSection, "config::CConfigManager::FindSection (0x598180; thiscall; two args; ret 8)"},
     {0x00598E50, {0x6A, 0xFF, 0x68, 0xD9, 0x03}, (void *)S4R_CConfigManager_SectionKeyCount, "config::CConfigManager::SectionKeyCount (slot 10 of 0x604EF0; 0x598E50; thiscall; ret 4)"},
     {0x00482BB0, {0x68, 0x00, 0xCA, 0x9A, 0x3B}, (void *)game::script::S4R_LuaCommand_482BB0, "game::script::LuaCommand 482BB0 (0x482BB0; allocation test of 1000000000 bytes)"},
@@ -7835,7 +7662,6 @@ static const hooks::Hook kHooks[] = {
     {0x00562320, {0x8B, 0xC1, 0x33, 0xC9, 0xC7}, (void *)S4R_CMenuItemList_InitializeFields, "CMenuItemList::InitializeFields (0x562320)"},
     {0x004F7F20, {0x6A, 0xFF, 0x68, 0x18, 0xA0}, (void *)S4R_CEcoManager_RecordNearObjects, "CEcoManager::RecordNearObjects (vtable slot 6; 0x4F7F20)"},
     {0x0047A5E0, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CWarriorBehavior_InitRecordTable, "CWarriorBehavior::InitRecordTable (static initializer; entry 0x47A5E0; body 0x47A5F0)"},
-    {0x00591110, {0x6A, 0xFF, 0x68, 0xF5, 0xFA}, (void *)S4R_PredefinedEntityTable_Initialize, "io::xml::PredefinedEntityTable::Initialize (0x591110; no this; ret 0)"},
     {0x00595CF0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_ConfigSection_Write, "config::ConfigSection::Write (0x595CF0; thiscall; path; ret 4; bool)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
