@@ -53,6 +53,7 @@ bool CGameHost::OnJoinRecord(const void *mode)
     if (reinterpret_cast<uintptr_t>(mode) == 1) {
         SJoinRecord record = {};
         record.flag = 1;
+        net->UseLocalAddressTowards(static_cast<uint32_t>(settings->m_hostAddress)); /* not part of the original */
         record.engineAddress = net->CallReturnDword10();
         record.version0 = util::SAppGlobals::FileVersionMS();
         record.version1 = util::SAppGlobals::FileVersionLS();

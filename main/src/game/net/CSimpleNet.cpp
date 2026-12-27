@@ -145,6 +145,52 @@ uint32_t CSimpleNet::ReturnDword10()
     return localAddress;
 }
 
+uint32_t CSimpleNet::UseLocalAddressTowards(uint32_t peer)
+{
+    /* connect on a datagram socket sends nothing: it only binds the socket to the route's address */
+    using ConnectFunction = int(CC_STDCALL *)(uint32_t, const void *, int);
+    using NameFunction = int(CC_STDCALL *)(uint32_t, void *, int *);
+    using SocketFunction = uint32_t(CC_STDCALL *)(int, int, int);
+    using CloseFunction = int(CC_STDCALL *)(uint32_t);
+    const HMODULE library = GetModuleHandleA("ws2_32.dll");
+    if (library == nullptr || peer == 0)
+        return 0;
+    const auto openSocket = reinterpret_cast<SocketFunction>(GetProcAddress(library, "socket"));
+    const auto connectSocket = reinterpret_cast<ConnectFunction>(GetProcAddress(library, "connect"));
+    const auto socketName = reinterpret_cast<NameFunction>(GetProcAddress(library, "getsockname"));
+    const auto closeSocket = reinterpret_cast<CloseFunction>(GetProcAddress(library, "closesocket"));
+
+    const uint32_t socket = openSocket(2, 2, 0);
+    if (socket == 0xFFFFFFFFu)
+        return 0;
+    /* sockaddr_in: family, port 0xC21 in network order, address, 8 zero bytes */
+    uint8_t target[0x10] = {2, 0, 0x0C, 0x21};
+    __builtin_memcpy(target + 4, &peer, 4);
+    uint8_t name[0x10] = {};
+    int nameLength = sizeof(name);
+    const bool routed = connectSocket(socket, target, sizeof(target)) == 0 && socketName(socket, name, &nameLength) == 0;
+    closeSocket(socket);
+    if (!routed)
+        return 0;
+
+    uint32_t route = 0;
+    __builtin_memcpy(&route, name + 4, 4);
+    if (route == localAddress)
+        return 0;
+    /* only an address the game listed (it has a receiver socket); a node's record starts at +8, its address first */
+    uint8_t *const sentinel = static_cast<uint8_t *>(addressList.sentinel);
+    for (uint8_t *node = *reinterpret_cast<uint8_t **>(sentinel); node != sentinel; node = *reinterpret_cast<uint8_t **>(node)) {
+        if (*reinterpret_cast<uint32_t *>(node + 8) != route)
+            continue;
+        const uint32_t previous = localAddress;
+        __builtin_memcpy(&localAddress, node + 8, 0xA4);
+        senderAddr.address = route;
+        S4R_Trace("SimpleNet: local address %s is used to reach the other player", CallStoreAddressAndConvert(route));
+        return previous;
+    }
+    return 0;
+}
+
 uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword10(CSimpleNet *self)
 {
     const uint32_t result = self->ReturnDword10();

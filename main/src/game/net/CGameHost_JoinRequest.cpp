@@ -91,6 +91,19 @@ bool CGameHost::OnJoinRequest(const void *payload)
         return true;
     }
 
+    /* not part of the original: a host on two networks tells the client its address on the client's network. The settings
+       already hold the old address. */
+    const uint32_t previousAddress = static_cast<game::net::CSimpleNet *>(engine)->UseLocalAddressTowards(senderAddress);
+    if (previousAddress != 0) {
+        const int address = static_cast<int>(static_cast<game::net::CSimpleNet *>(engine)->CallReturnDword10());
+        if (settings->m_hostAddress == static_cast<int>(previousAddress))
+            settings->m_hostAddress = address;
+        for (unsigned i = 0; i < 9; ++i) {
+            if (settings->m_address[i] == static_cast<int>(previousAddress))
+                settings->m_address[i] = address;
+        }
+    }
+
     bool seated = false;
     if (settings->m_isSavegame != 0) {
         const int32_t slotRequest = static_cast<int8_t>(reinterpret_cast<const uint8_t *>(&record)[kSlotRequestOffset]);

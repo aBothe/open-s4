@@ -129,6 +129,11 @@ public:
      * `mov eax, [ecx+0x10]; ret`. */
     __attribute__((noinline)) uint32_t ReturnDword10();
 
+    /* not part of the original: of the listed local addresses, takes the one Windows would send from to reach the peer as the
+       local address (the original takes the last listed one, which may be on another network). Returns the address that was
+       replaced, or 0 when nothing changed. */
+    uint32_t UseLocalAddressTowards(uint32_t peer);
+
     /* Vtable slot 9 at 0x57ED70 (thiscall, no stack argument; ret): returns the dword at +0x17C. The whole function is
      * `mov eax, [ecx+0x17C]; ret`. */
     uint32_t ReturnDword17C();

@@ -1130,6 +1130,10 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
         return true;
     case GameEventType::SessionTimeAdjust:
         /* the session moves the frame time */
+        /* fix of a bug of the original: on a host the adjustment can arrive before the first timed frame, while the time is
+           still 0; Run then never starts it and the ticks run back to back once no player holds them */
+        if (NextFrameTime() == 0)
+            NextFrameTime() = timeGetTime();
         NextFrameTime() += ev->wParam;
         S4R_Trace((const char *)0x00652254 /* "StateGame: Time adjusted from network! %d" */, ev->wParam);
         return true;
