@@ -133,11 +133,29 @@ public:
 
     /* the nodes of the three lists at the head of the object. Only their release (0x59CC20) is known: the strings each
      * frees and where its link is; the names say that and no more */
-    struct ThreeStringNode { char *strings[3]; uint32_t unknown; ThreeStringNode *next; };
-    struct TwoStringNode { char *strings[2]; uint32_t unknown; TwoStringNode *next; };
+    /* a root of the library build (0x14 bytes, the list at +0): strings are the root path, the file mask and the prefix inside the library */
+    struct ThreeStringNode { char *strings[3]; uint32_t flags; ThreeStringNode *next; };
+    /* a directory of the build (0x10 bytes, the list at +4; index is its number, -1 when none), a queued directory
+     * (strings[0] is its relative path) or a source descriptor (strings[0] the root path, strings[1] the "Root:" text) */
+    struct TwoStringNode { char *strings[2]; uint32_t index; TwoStringNode *next; };
+    /* a file of the build (0x18 bytes, the list at +8: the same bytes as a OneStringNode) */
+    struct FileNode {
+        char *name;                 /* +0x00 */
+        uint32_t directoryIndex;    /* +0x04: the directory's index, -1 at the root */
+        uint32_t flags;             /* +0x08: bit 0 packed (root flag 4), bit 1 encrypted (root flag 8) */
+        uint32_t size;              /* +0x0C: the size from the find data */
+        TwoStringNode *source;      /* +0x10: the source descriptor of the scan that found it */
+        FileNode *next;             /* +0x14 */
+    };
     struct OneStringNode { char *string; uint32_t unknown[4]; OneStringNode *next; };
     /* 0x59cc20 (thiscall, no arguments, plain ret): frees the three lists, each node's strings before the node */
     void ReleaseNodeLists();
+    /* 0x59bfa0 (thiscall, four stack arguments: libraryPath, comment, flags, readSize; ret 0x10): builds the library file from
+     * the roots (the three-string list at +0): the directories and files are collected per root into the lists at +4 and +8, the
+     * comment (a file path when bit 0 of flags is set) is written first, then the file data and the tables. Returns 0, or the
+     * result code of the build (1 no roots, 2 cancelled, 3 create failed, 4 duplicate name, 5 or 6 a failed file write).
+     * Not called by S4_Main.exe (no reference to 0x59bfa0 in the image). Defined in CLibraryArchive_BuildLibrary.cpp. */
+    int BuildLibrary(const char *libraryPath, const char *comment, uint32_t flags, uint32_t readSize);
     /* 0x59ce80 (thiscall, four stack arguments, ret 0x10): packs the whole source file into a buffer (encrypted when the low
      * byte of `encrypt` is set), stores the record checksum in *checksum and writes the packed bytes to dest. Returns the
      * packed size, or 0 when the read or the write is short (the buffers are then left allocated). The object is not read. */
@@ -190,6 +208,7 @@ io::archive::SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(io::archive::C
 io::archive::SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(io::archive::CLibraryArchive *self, uint32_t key);
 uint32_t CC_THISCALL S4R_CLibraryArchive_PackToHandle(io::archive::CLibraryArchive *self, void *dest, void *src, uint32_t *checksum, uint32_t encrypt); /* 0x59ce80 */
 int CC_THISCALL S4R_CLibraryArchive_WriteFileRecord(io::archive::CLibraryArchive *self, const char *path, void *dest, uint32_t readSize, io::archive::SArchiveWriteState *state); /* 0x59ccf0 */
+int CC_THISCALL S4R_CLibraryArchive_BuildLibrary(io::archive::CLibraryArchive *self, const char *libraryPath, const char *comment, uint32_t flags, uint32_t readSize); /* 0x59bfa0 */
 /* 0x59dae0: the file of that name in the directory (stdcall, the hook entry point too) */
 io::archive::SArchiveFile *CC_STDCALL S4R_ArchiveFindFile(const char *name, io::archive::SArchiveDir *dir);
 

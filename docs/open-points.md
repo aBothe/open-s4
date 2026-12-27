@@ -389,7 +389,7 @@ code. New hooks: `CPile::AddReserve` (0x41A650), `util::ProfileTimer::Start` (0x
 constructor (0x4E73E0).
 
 - 0x5693F0 (1930 bytes, GUI tool tips and control state, x87, three jump tables) is game code and not rebuilt.
-- 0x59BFA0 (about 3 KB, path handling, thiscall `ret 0x10`) is not rebuilt and was not read completely.
+- 0x59BFA0 is ported as `CLibraryArchive::BuildLibrary` (not referenced).
 - Entries of 41 to 1499 bytes were in the lists of the first two waves, but some of those lists were not read
   completely (entries left unread are not marked).
 
@@ -438,11 +438,12 @@ Seventh wave (hook total 6955): `CFile` member destructor (0x4039F0), `StateList
 
 - Not run by any test: 0x4039F0 (no unwind action), 0x577540 (multiplayer only; reviewed against the listing).
   `FillFromRecord` runs on the dark-test map with an unchanged seed trace; no effect was checked by eye.
-- Game code still original: 0x4034F0 (sparse map save; its loop cannot end, BUGS.md 277), 0x4E9F30 (state event
-  handler slot 0: a 0x77-case switch with nine callees to rebuild first).
 - The netgame.ini reader (0x5754C0, hook total 6956) is ported too. No test reaches it (it needs a multiplayer lobby);
   two reviews compared it with the listing. The stack cleanup of its virtual calls into the engine and the BBGC client
   is taken from the call sites.
+- The state event handler switch (0x4E9F30), the sparse map save (0x4034F0, its endless loop kept, BUGS.md 177) and
+  the file library builder (0x59BFA0, not referenced) are ported (hook total 6959). Of the switch, the problem report
+  case (event 0x0B) was not run; the builder cannot run. Both were reviewed against the listing.
 
 ## 4. Merge candidates (report only, no code change)
 

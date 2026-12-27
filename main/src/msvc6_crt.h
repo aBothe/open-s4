@@ -10,6 +10,7 @@
 
 #define crt_itoa                                 ((char*(CC_CDECL*)(int, char*, int))IAT_PTR(0x005C160C))
 #define crt_stricmp                              ((int(CC_CDECL*)(const char*, const char*))IAT_PTR(0x005C161C))
+#define crt_strcmpi                              ((int(CC_CDECL*)(const char*, const char*))IAT_PTR(0x005C15D4))
 #define crt_wcscpy                               ((wchar_t*(CC_CDECL*)(wchar_t*, const wchar_t*))IAT_PTR(0x005C1698))
 #define crt_strstr                               ((char*(CC_CDECL*)(const char*, const char*))IAT_PTR(0x005C169C))
 #define crt_strtol                               ((long(CC_CDECL*)(const char*, char**, int))IAT_PTR(0x005C16EC))

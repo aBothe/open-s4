@@ -55,6 +55,10 @@ public:
      * the CMapFile chunk finder 0x4043E0; the closing call is CMapFile::ReleaseChunk (0x404780). */
     uint8_t LoadChunk(io::CMapFile *file, uint32_t id);
 
+    /* 0x4034F0 (thiscall, two stack arguments: the chunk file and the chunk id; ret 8; returns 1; vtable slot 1): writes the map as
+     * one chunk through CMapFile::WriteChunk (0x404AF0). Defined in util/TSparseMapU8Save.cpp, with the bug of the original kept. */
+    uint8_t Save(io::CMapFile *file, uint32_t id);
+
     /* 0x4035F0 (thiscall, no arguments, ret 0; the body of the destructor): the vtable becomes 0x5C1A5C, the bucket vector's begin is
      * freed (operator delete 0x5AFEF6) and its three pointers are zeroed. The copy loop in front of it runs zero times. */
     /* 0x403060 (thiscall, three stack arguments: the sentinel key, the bucket count and the flag byte; ret 0xC; the thunk returns
@@ -89,6 +93,7 @@ static_assert(offsetof(TSparseMapU8, field24) == 0x24, "field24");
 
 /* the hook entries (thunks in TSparseMapU8.cpp) */
 uint8_t CC_THISCALL S4R_TSparseMapU8_LoadChunk(util::TSparseMapU8 *self, io::CMapFile *file, uint32_t id); /* 0x403270 (ret 8) */
+uint8_t CC_THISCALL S4R_TSparseMapU8_Save(util::TSparseMapU8 *self, io::CMapFile *file, uint32_t id);                       /* 0x4034F0 (ret 8; returns 1) */
 void CC_THISCALL S4R_TSparseMapU8_ReleaseBuckets(util::TSparseMapU8 *self);                                  /* 0x4035F0 (ret 0) */
 void *CC_THISCALL S4R_TSparseMapU8_ScalarDeleting(util::TSparseMapU8 *self, uint32_t flags);                /* 0x4035D0 (ret 4) */
 void CC_STDCALL S4R_TSparseMapU8_Ignored(uint32_t first, uint32_t second);                                  /* 0x4036B0 (stdcall, two arguments; ret 8): a no-op */

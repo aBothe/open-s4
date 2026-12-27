@@ -3,6 +3,7 @@
 #define S4R_CSYSTEMEVENTHANDLER_HPP
 
 #include "msvc6.h"
+#include "engine/IEventEngine.hpp"
 
 /* CSystemEventHandler.cpp. The object made at start-up (game_new(4), g_pSystemEventHandler) and registered
  * with the event engine. Its class name is a guess: no RTTI of its own was found, the vtable 0x5DC640 is
@@ -26,11 +27,10 @@ static_assert(sizeof(CSystemEventHandler) == 4, "CSystemEventHandler is the 4-by
 
 /* 0x4E9F00: stores the vtable, returns the object (THISCALL, no arguments on the stack) */
 void *CC_THISCALL S4R_CSystemEventHandler_ctor(game::CSystemEventHandler *self);
-/* 0x4E9F10 (slot 1) and 0x4EAA00 (the destructor body). Slot 0 (0x4E9F30) stays original: its calling convention is
- * two stack arguments, ret 8, ECX unused (EventEngine.dll 0x184014C0 pushes the event, then the listener object), so it is not
- * thiscall. It is a message switch on the event's type (0x77 cases, byte table 0x4EA988, jump table 0x4EA954) with an EH frame
- * (FuncInfo 0x616E20, try states 1-8, catch CBBFileException at 0x4EA48E). Not ported: the file block (states 1-8) and the
- * dialog and Autoreport cases are not proven yet. */
+/* 0x4E9F30 (slot 0; CSystemEventHandler_OnEvent.cpp): the switch on the event's type. Not thiscall: two stack arguments,
+ * the handler and the event, ret 8 (EventEngine.dll 0x184014C0 pushes them) */
+uint32_t CC_STDCALL S4R_CSystemEventHandler_OnEvent(game::CSystemEventHandler *self, const engine::CEvn_Event *event);
+/* 0x4E9F10 (slot 1) and 0x4EAA00 (the destructor body) */
 game::CSystemEventHandler *CC_THISCALL S4R_CSystemEventHandler_ScalarDeleting(game::CSystemEventHandler *self, uint32_t flags);
 void CC_THISCALL S4R_CSystemEventHandler_DestructBody(game::CSystemEventHandler *self);
 

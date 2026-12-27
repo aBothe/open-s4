@@ -2,7 +2,7 @@
  * @file CSystemEventHandler.cpp
  * @brief CSystemEventHandler (= CGameStateEventHandle)
  * @details
- *   extended: the scalar deleting destructor 0x4E9F10 (slot 1) and the body 0x4EAA00. Slot 0 (0x4E9F30, the event switch) stays original: see the header.
+ *   extended: the scalar deleting destructor 0x4E9F10 (slot 1) and the body 0x4EAA00. Slot 0 (0x4E9F30, the event switch) is in CSystemEventHandler_OnEvent.cpp.
  *
  *   the 4-byte system event handler made at start-up (vtable 0x5DC640; the class name is a guess): its constructor (0x4E9F00)
  */

@@ -11,9 +11,9 @@ namespace archive {
 
 struct SArchiveWriteState {
     uint32_t written;      /* +0x00: the packed size of the file (packed), or the bytes written so far (copied) */
-    uint32_t unknown04;    /* +0x04: not accessed by the writer */
-    uint32_t total;        /* +0x08: the stored bytes of all the records written through this state */
-    uint32_t unknown0C;    /* +0x0C: not accessed by the writer */
+    uint32_t fileSize;     /* +0x04: set by the library builder before each file: the file's size (the writer does not read it) */
+    uint32_t total;        /* +0x08: the stored bytes of all the records written through this state (never set by the builder) */
+    uint32_t sizeSum;      /* +0x0C: set once by the library builder: the sum of the sizes of all files of the library */
     uint32_t count;        /* +0x10: the number of records written (incremented on each success) */
     uint32_t unknown14;    /* +0x14: not accessed by the writer */
     uint32_t flags;        /* +0x18: bit 0 = packed (0x59CE80), bit 1 = encrypted with the archive key (packed only) */

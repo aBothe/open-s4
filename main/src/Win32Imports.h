@@ -34,6 +34,9 @@ inline auto const &MapViewOfFile = ImportSlot<void*(CC_STDCALL*)(void*, uint32_t
 inline auto const &CreateFileMappingA = ImportSlot<void*(CC_STDCALL*)(void*, void*, uint32_t, uint32_t, uint32_t, const char*)>(0x005C1334);
 inline auto const &IsBadReadPtr = ImportSlot<int32_t(CC_STDCALL*)(const void*, uint32_t)>(0x005C135C);
 inline auto const &OutputDebugStringA = ImportSlot<int(CC_STDCALL*)(const char*)>(0x005C138C);
+inline auto const &FindFirstFileA = ImportSlot<void*(CC_STDCALL*)(const char*, void*)>(0x005C1368);
+inline auto const &FindNextFileA = ImportSlot<int(CC_STDCALL*)(void*, void*)>(0x005C1324);
+inline auto const &FindClose = ImportSlot<int(CC_STDCALL*)(void*)>(0x005C1384);
 } /* namespace kernel32 */
 
 namespace oleaut32 {
@@ -57,6 +60,7 @@ inline auto const &SetClipboardData = ImportSlot<void*(CC_STDCALL*)(uint32_t, vo
 inline auto const &CloseClipboard = ImportSlot<int32_t(CC_STDCALL*)()>(0x005C18EC);
 inline auto const &LoadImageA = ImportSlot<HANDLE(CC_STDCALL*)(HINSTANCE, const char*, UINT, int, int, UINT)>(0x005C18F0);
 inline auto const &wsprintfA = ImportSlot<int(CC_CDECL*)(char*, const char*, ...)>(0x005C1900);
+inline auto const &MessageBoxA = ImportSlot<int32_t(CC_STDCALL*)(void*, const char*, const char*, uint32_t)>(0x005C1898);
 } /* namespace user32 */
 
 namespace winmm {
