@@ -2,11 +2,42 @@
 #include "engine/gfxengine/opengl/quirks/SoftwareOnlyQuirk.hpp"
 #include "engine/gfxengine/opengl/GlApi.hpp"
 #include "engine/gfxengine/opengl/GlContext.hpp"
+#include <string.h>
 
 /* dllmain.cpp (declared in s4.h, which does not go with GL/gl.h) */
 void S4R_Log(const char *fmt, ...);
 
 namespace engine::gfxengine::opengl::quirks {
+
+namespace {
+
+/* the driver's extensions, several names to a line: what the old driver could do instead */
+void LogExtensions()
+{
+    const char *names = reinterpret_cast<const char *>(glGetString(GL_EXTENSIONS));
+    char line[201];
+    unsigned length = 0;
+    while (names != nullptr && *names != '\0') {
+        const unsigned name = static_cast<unsigned>(strcspn(names, " "));
+        if (length != 0 && length + 1 + name >= sizeof line) {
+            S4R_Log("OpenGL extensions: %s", line);
+            length = 0;
+        }
+        if (name != 0 && name < sizeof line) {
+            if (length != 0)
+                line[length++] = ' ';
+            memcpy(line + length, names, name);
+            length += name;
+            line[length] = '\0';
+        }
+        names += name;
+        names += strspn(names, " ");
+    }
+    if (length != 0)
+        S4R_Log("OpenGL extensions: %s", line);
+}
+
+} /* namespace */
 
 bool SoftwareOnlyQuirk::Needed()
 {
@@ -17,8 +48,10 @@ bool SoftwareOnlyQuirk::Needed()
 bool SoftwareOnlyQuirk::Detect(HWND hwnd)
 {
     Active() = GlContext::Instance().Use(hwnd) && Needed();
-    if (Active())
+    if (Active()) {
         S4R_Log("OpenGL: the driver cannot run the hardware renderer, software rendering only");
+        LogExtensions();
+    }
     return Active();
 }
 
