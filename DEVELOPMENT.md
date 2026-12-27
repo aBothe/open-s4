@@ -38,6 +38,7 @@ The DLL draws the game through OpenGL with its own DirectDraw; Direct3D is not u
 ## Sound through OpenAL
 With `soft_oal.dll` next to `S4_Main.exe`, the launcher removes the import of `SoundEngine.dll` from the import table of the suspended process, so neither it nor `mss32.dll` is loaded, and `S4Rebuild.dll` fills the game's 28 import slots with its own engine (`main\src\engine\openal`; effects and music are decoded with dr_wav and dr_mp3). `build.cmd` copies `dependencies\openal-soft\soft_oal.dll` to `build\` when it is there ([how to get it](dependencies/openal-soft/README.S4R.md)).
 
+- The launcher first opens an OpenAL device itself; when that fails, the original sound engine is kept.
 - `S4OPENAL=0` keeps the original sound engine. `S4REBUILD=0` keeps it too, unless `S4OPENAL=1`.
 - `S4REBUILD_AUDIOTRACE=1` logs every effect that is played.
 - The `SoundEngine::` hooks and their rebuilt code (`engine\soundengine`) are only used with the original engine.

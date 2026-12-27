@@ -8,7 +8,8 @@
  *
  * With soft_oal.dll next to them, the import of SoundEngine.dll is removed from the import table in the memory of the new
  * process, so that SoundEngine.dll and mss32.dll are never loaded; S4Rebuild.dll then provides the sound engine on OpenAL.
- * S4OPENAL=0 keeps the original sound, and so does S4REBUILD=0 unless S4OPENAL=1.
+ * S4OPENAL=0 keeps the original sound, and so does S4REBUILD=0 unless S4OPENAL=1. It is also kept when OpenAL cannot open
+ * a sound device: the launcher tries that first, because the import cannot be given back once the game runs.
  */
 #include <windows.h>
 
@@ -25,13 +26,40 @@ static bool Flag(const char *name, char value)
     return GetEnvironmentVariableA(name, text, sizeof text) == 1 && text[0] == value;
 }
 
+/* opens the default device and a context as the engine will (engine/openal/OpenAl.cpp), and closes them again */
+static bool OpenAlWorks(const char *library)
+{
+    HMODULE openAl = LoadLibraryA(library);
+    if (!openAl)
+        return false;
+    void *(*openDevice)(const char *)         = (void *(*)(const char *))(void *)GetProcAddress(openAl, "alcOpenDevice");
+    char (*closeDevice)(void *)               = (char (*)(void *))(void *)GetProcAddress(openAl, "alcCloseDevice");
+    void *(*createContext)(void *, const int *) =
+        (void *(*)(void *, const int *))(void *)GetProcAddress(openAl, "alcCreateContext");
+    void (*destroyContext)(void *) = (void (*)(void *))(void *)GetProcAddress(openAl, "alcDestroyContext");
+    bool works = false;
+    if (openDevice && closeDevice && createContext && destroyContext) {
+        void *device = openDevice(NULL);
+        if (device) {
+            void *context = createContext(device, NULL);
+            if (context) {
+                destroyContext(context);
+                works = true;
+            }
+            closeDevice(device);
+        }
+    }
+    FreeLibrary(openAl);
+    return works;
+}
+
 static bool WantsOpenAl(const char *dir)
 {
     if (Flag("S4OPENAL", '0') || (Flag("S4REBUILD", '0') && !Flag("S4OPENAL", '1')))
         return false;
     char path[MAX_PATH + 16];
     wsprintfA(path, "%ssoft_oal.dll", dir);
-    return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+    return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES && OpenAlWorks(path);
 }
 
 /* Removes the import descriptor of SoundEngine.dll in the not yet initialised process: the loader runs with the first
