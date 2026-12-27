@@ -73,6 +73,10 @@ struct CEvn_Logic : CEvn_Event {
         vtable = IAT_PTR(0x005C10AC);
     }
     static void FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_);
+    /* 0x4E73E0 (thiscall, no argument; ret 0): the element constructor of the CRingBuffer<CEvn_Logic> entries. It calls the
+     * imported default constructor (IAT 0x5C1094), then stores the game's own CEvn_Logic vtable 0x5DC46C (slot 2 is
+     * VectorDeletingDestructor), as the original does. */
+    static void ConstructDefault(CEvn_Logic *self);
     /* 0x57C0B0 (cdecl, two stack arguments: dst, src; plain ret; returns dst): copies the event src into dst (+4 to +0x17, +0x18,
      * +0x1C, the player byte +0x1E and the byte +0x1F; the unnamed byte +0x1D is not copied), then dst gets the vtable 0x603F70.
      * A null dst returns at once; a null src faults, as the original does. */
@@ -87,6 +91,7 @@ struct CEvn_Logic : CEvn_Event {
 
 void *CC_THISCALL S4R_CEvn_Logic_VectorDeletingDestructor(engine::CEvn_Logic *self, uint8_t flags); /* 0x402FE0 */
 void *CC_CDECL S4R_CEvn_Logic_CopyTo(void *dst, const void *src); /* 0x57C0B0 (cdecl, ret 0; returns dst) */
+void CC_THISCALL S4R_CEvn_Logic_ConstructDefault(engine::CEvn_Logic *self); /* 0x4E73E0 (thiscall, no argument; ret 0) */
 /* ??0CEvn_Event@@QAE@IIIE@Z (EventEngine.dll): CEvn_Event(type, wParam, lParam, flag) */
 #define CEvn_Event_ctor ((engine::CEvn_Event * (CC_THISCALL *)(engine::CEvn_Event *, unsigned, unsigned, unsigned, uint8_t))IAT_PTR(0x005C10B0))
 inline void engine::CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_)
@@ -96,6 +101,11 @@ inline void engine::CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, unsig
     ev->player  = player_;
     ev->logic18 = 0;
     ev->logic1c = 0;
+}
+inline void engine::CEvn_Logic::ConstructDefault(CEvn_Logic *self)
+{
+    ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1094))(self);
+    self->vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005DC46Cu));
 }
 inline void *engine::CEvn_Logic::CopyTo(void *dst, const void *src)
 {

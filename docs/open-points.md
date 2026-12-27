@@ -370,7 +370,9 @@ both seed traces and the XML checks ran; the Game Settings screen matches the or
 Wave of 2026-12-27, evening (hook total 6926): 8 new ports, and 30 of the 32 hooks that had been commented out in
 `kHooks` were compared with the listing and enabled. Savetest, loadtest, both seed traces (equal to the DLL before the
 wave) and the random map ran. The statistic graph dialog procedures 0x56C680 and 0x56AFC0 ran when driven by hand.
-The other 36 new hooks ran in no test, as far as the hit counts of these runs were read.
+None of the 38 new hooks appears in the hit counts of the load and seed runs (the savetest and random map
+counts were not kept). Of the 30 re-enabled hooks, only the two graph procedures are known to have run; the
+others were compared with the listing only.
 
 - Still commented out in `kHooks`: 0x5815E0 and 0x581760 (inlined MSVC6 string code not compared).
 - 0x59F300 (`PackedEncoder::Construct`) is rebuilt but has no hook and was not compared.
@@ -379,6 +381,17 @@ The other 36 new hooks ran in no test, as far as the hit counts of these runs we
   cannot end once a branch is taken), 0x49DE20, 0x503E20, 0x505590, 0x5092A0, 0x509A00, 0x510550, 0x526E00, 0x526E40.
 - Most of the other unhooked entries that were looked at are VC6 `std::` list, deque, vector and tree code, stream
   code, or blocks inside a larger function.
+
+Small-function wave after it (hook total 6929): the unhooked game and exception-framed entries of 40 bytes or less that
+have a reference (496) were triaged. Nearly all are static initialiser and destructor glue of the config variables
+(already covered by the `CONFIG_VAR` hooks of `config/configvars.inc`), STL and CRT helpers, or wrappers of unrebuilt
+code. New hooks: `CPile::AddReserve` (0x41A650), `util::ProfileTimer::Start` (0x59AEF0), `CEvn_Logic` element
+constructor (0x4E73E0).
+
+- 0x5693F0 (1930 bytes, GUI tool tips and control state, x87, three jump tables) is game code and not rebuilt.
+- 0x59BFA0 (about 3 KB, path handling, thiscall `ret 0x10`) is not rebuilt and was not read completely.
+- Entries of 41 to 1499 bytes were in the lists of the first two waves, but some of those lists were not read
+  completely (entries left unread are not marked).
 
 ## 4. Merge candidates (report only, no code change)
 
