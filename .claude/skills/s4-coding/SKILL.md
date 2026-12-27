@@ -20,16 +20,18 @@ Apply the rules to new code and to the functions you touch. Do not sweep other f
 - Do not abbreviate where a full word is possible (`CellRectangle`). Names from the game (RTTI), a library or an API, and
   `i`, `x`, `y`, stay.
 - Original class names come from RTTI (`tools\rtti.py`).
-- Comment each rebuilt function with its original address. The signature already states the calling convention and the
-  arguments.
+- Comment each rebuilt function with its original address, calling convention, arguments and `ret` size, for example
+  `/* 0x4FDF10 (thiscall, one argument: the index; ret 4; returns al) */`. Mistakes here have been frequent, so this is
+  kept even where the signature seems to say it.
 
 ## Expressive names, few comments
 Names carry the meaning, so that the code reads as the game's logic without commentary.
 - Name members, functions, parameters, variables, constants and types after what they hold or do in the game
   (`PlayerKind1ByOwnerTotal`, `ReleaseMapCell`), not after their place or type (`PlayerWordE3C`, `value2`, `DoSlot5`).
   Where a comment would explain a line or a block, first try a better name or a small named helper.
-- The comment an item normally needs is its origin: the original address of a function, global or table. Do not repeat
-  what the name, the signature, the type or a `static_assert` already says (offset, size, "returns the count").
+- The comment an item normally needs is its origin: the original address of a function, global or table (for a function
+  with its convention, see above). Do not repeat what the name, the type or a `static_assert` already says (offset, size,
+  "returns the count").
 - Comment only what the code cannot say:
   - a guessed or unknown meaning: one line saying so and what the name rests on;
   - a reason or a surprise: an order of side effects that matters, a hidden `eax` result, an unchecked index range;
