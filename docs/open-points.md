@@ -156,8 +156,9 @@ run (`S4REBUILD_COUNT=1`) settles each one.
   `S4REBUILD_ATTACK_GATE_OFF`): it reaches CHECK and stays there because the targets search (0x5020F0) returns 0 on
   every tick. Cause not found (BUGS 115 is open: the finder flag is stored as a byte).
 - **Not run in the latest tests:** Dark Tribe, load menus, credits, tutorial, slideshow, statistics and victory states
-  (see the README rows for what was checked when). The Settle and Bonus Add-On screens and MD2/XMD3 need the add-on
-  files (tested only with `S4REBUILD_FORCE_ADDONS`, where the original draws the same corrupt screen).
+  (see the README rows for what was checked when). The Settle and Bonus Add-On screens need a click run. MD2 ran in the
+  German Gold+ installation up to the briefings; OK reports the missing map (`Map\Campaign\mcd2_*.map` is not installed
+  there). MD3 is in neither installation, so its menus have not run.
 - **Network.** The lobby classes are hooked; their network parts are not (section 3.7). `CStateLobbyGameSettings` and
   `CStateLobbyLoadMP` have never run in the game: the path to them is not mapped and they need a network session.
 - **Reviewed but never run** (no test reaches them): the placed constructors of CPlant and CShadowHerb, the load

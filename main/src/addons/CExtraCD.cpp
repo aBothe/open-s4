@@ -24,6 +24,8 @@
  *   0x7B8B54    CMissionCD2  Gfx\40.*, 41.*          Menu\GuiSetMD2Startscreens.dat
  *   0x7B8B58    CMissionCD3  Gfx\40.*, 41.*          Menu\GuiSetXMD3Startscreens.dat
  *
+ * MD2 and MD3 list the same files, so MD3 also needs its start screen GUI set (the Gold+ edition has no MD3 and no
+ * such file in game.lib).
  * An add-on counts as installed when all its files exist. Changed from the original, which also requires the registry
  * key HKLM\SOFTWARE\BlueByte\Settlers4\ExtraN (N = 1..4); the rebuild does not read the registry for this.
  * The answer is computed once and cached in the object.
@@ -119,9 +121,9 @@ static bool ForcedByTestSwitch(const char *name)
 }
 
 /* shared body of the four Detect() functions. The original also requires the add-on's registry key; dropped here. */
-bool CExtraCD::DetectExtra(const char *const *files, const char *name)
+bool CExtraCD::DetectExtra(const char *const *files, const char *name, const char *alsoNeeded)
 {
-    bool filesOk = S4R_AllFilesExist(files);
+    bool filesOk = S4R_AllFilesExist(files) && (!alsoNeeded || S4R_FileExists(alsoNeeded));
     if (ForcedByTestSwitch(name)) {
         S4R_Log("add-on %-11s forced by S4REBUILD_FORCE_ADDONS (files %s): available", name,
                 filesOk ? "present" : "MISSING");

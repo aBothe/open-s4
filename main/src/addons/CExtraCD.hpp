@@ -24,7 +24,8 @@ public:
     bool  m_available; /* +9 */
 
 protected:
-    static bool DetectExtra(const char *const *files, const char *name); /* shared body of the Detect() functions */
+    /* shared body of the Detect() functions; alsoNeeded: one more file that must exist, or NULL */
+    static bool DetectExtra(const char *const *files, const char *name, const char *alsoNeeded = nullptr);
     void ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIfNotShown, bool alwaysLoad, int a, int b);
 };
 }

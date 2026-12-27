@@ -40,12 +40,10 @@ using ::game::states::addons::CStateXMD3Campaigns;
 #define XMD3C_MAIN_SCREEN_PROC   S4R_MainScreenDialogProc       /* 0x540420 */
 
 /* the events (CEvn_Event type) of the buttons and of the campaign states */
-#define XMD3C_EV_MISSION_1E      0x251E   /* controls 0xB7B..0xB7E (wParam 0..3): no handler here */
-#define XMD3C_EV_MISSION_1F      0x251F   /* controls 0xB7F..0xB82 (wParam 0..3): no handler here */
 #define XMD3C_EV_CAMPAIGN_18     0x2521   /* controls 0xB83..0xB86 (wParam = mission): push campaign 0x18 (inline) */
 #define XMD3C_EV_CAMPAIGN_17     0x2520   /* controls 0xB87..0xB8A (wParam = mission): push campaign 0x17 */
-#define XMD3C_EV_CAMPAIGN_15     0x2513   /* campaign 0x15, pushed at the end of the list (PushBack) */
-#define XMD3C_EV_CAMPAIGN_16     0x2514   /* campaign 0x16 (PushState) */
+#define XMD3C_EV_CAMPAIGN_15     0x251E   /* controls 0xB7B..0xB7E (wParam 0..3): push campaign 0x15 (PushBack) */
+#define XMD3C_EV_CAMPAIGN_16     0x251F   /* controls 0xB7F..0xB82 (wParam 0..3): push campaign 0x16 (PushState) */
 #define XMD3C_CMD_BACK           0x2522   /* back to the main menu (Esc sends it too) */
 
 #define XMD3C_CAMPAIGN_15        0x15
@@ -63,14 +61,14 @@ static const XMD3ClickEvent kXmd3ClickEvents[XMD3C_CLICK_COUNT] = {
     {0, 0},                                  /* 0xB78: AI level 0, see DialogProc */
     {0, 0},                                  /* 0xB79: AI level 1 */
     {XMD3C_CMD_BACK, 0},                     /* 0xB7A: back */
-    {XMD3C_EV_MISSION_1E, 0},                /* 0xB7B */
-    {XMD3C_EV_MISSION_1E, 1},                /* 0xB7C */
-    {XMD3C_EV_MISSION_1E, 2},                /* 0xB7D */
-    {XMD3C_EV_MISSION_1E, 3},                /* 0xB7E */
-    {XMD3C_EV_MISSION_1F, 0},                /* 0xB7F */
-    {XMD3C_EV_MISSION_1F, 1},                /* 0xB80 */
-    {XMD3C_EV_MISSION_1F, 2},                /* 0xB81 */
-    {XMD3C_EV_MISSION_1F, 3},                /* 0xB82 */
+    {XMD3C_EV_CAMPAIGN_15, 0},                /* 0xB7B */
+    {XMD3C_EV_CAMPAIGN_15, 1},                /* 0xB7C */
+    {XMD3C_EV_CAMPAIGN_15, 2},                /* 0xB7D */
+    {XMD3C_EV_CAMPAIGN_15, 3},                /* 0xB7E */
+    {XMD3C_EV_CAMPAIGN_16, 0},                /* 0xB7F */
+    {XMD3C_EV_CAMPAIGN_16, 1},                /* 0xB80 */
+    {XMD3C_EV_CAMPAIGN_16, 2},                /* 0xB81 */
+    {XMD3C_EV_CAMPAIGN_16, 3},                /* 0xB82 */
     {XMD3C_EV_CAMPAIGN_18, 0},               /* 0xB83 */
     {XMD3C_EV_CAMPAIGN_18, 1},               /* 0xB84 */
     {XMD3C_EV_CAMPAIGN_18, 2},               /* 0xB85 */
@@ -151,13 +149,13 @@ bool CStateXMD3Campaigns::HandleEvent(const CEvn_Event *ev)
             return false;
         S4R_SendCommand(XMD3C_CMD_BACK);
         return true;
-    case XMD3C_EV_CAMPAIGN_15: { /* 0x2513: campaign 0x15, pushed at the end of the list */
+    case XMD3C_EV_CAMPAIGN_15: { /* 0x251E: campaign 0x15, pushed at the end of the list */
         SaveAILevelIfChanged();
         int param = (int)((ev->wParam << 16) | XMD3C_CAMPAIGN_15);
         PushBackState(&game::states::addons::CStateXMD3Briefing::Create, param);
         break;
     }
-    case XMD3C_EV_CAMPAIGN_16: { /* 0x2514: campaign 0x16, pushed after the current state */
+    case XMD3C_EV_CAMPAIGN_16: { /* 0x251F: campaign 0x16, pushed after the current state */
         SaveAILevelIfChanged();
         int param = (int)((ev->wParam << 16) | XMD3C_CAMPAIGN_16);
         CGameStateHandler::PushState(&game::states::addons::CStateXMD3Briefing::Create, param);
