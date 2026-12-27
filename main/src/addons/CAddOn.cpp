@@ -2,10 +2,10 @@
  * @file CAddOn.cpp
  * @brief CAddOn
  * @details
- *   CAddOn (CAddOn.hpp): Add-On (Trojans), detected by the files FILES_ADDON and the registry key Extra2
+ *   CAddOn (CAddOn.hpp): Add-On (Trojans), detected by the files FILES_ADDON
  */
 
-/* CAddOn.cpp - CAddOn (CAddOn.hpp): Add-On (Trojans), detected by the files FILES_ADDON and the registry key Extra2 */
+/* CAddOn.cpp - CAddOn (CAddOn.hpp): Add-On (Trojans), detected by the files FILES_ADDON */
 #include "s4.h"
 #include "addons/CAddOn.hpp"
 #include "addons/IExtraCD.hpp"
@@ -20,7 +20,7 @@ using addons::IExtraCD;
 /* 0x4e3cf0 */
 IExtraCD *CC_CDECL S4R_NewAddOn() { return new CAddOn; }
 
-bool CAddOn::Detect() { return DetectExtra(FILES_ADDON, "Extra2", "AddOn"); } /* 0x4e44d0 */
+bool CAddOn::Detect() { return DetectExtra(FILES_ADDON, "AddOn"); } /* 0x4e44d0 */
 
 /* 0x4e4520 */
 void CAddOn::ShowStartScreen(int a, int b)

@@ -5,8 +5,8 @@
  *   Add-on detection (CMissionCD, CAddOn, CMissionCD2 = "Die Neue Welt", CMissionCD3), the map add-on check, random
  *   races, and the add-on's GUI set loader (CExtraCD::LoadGuiSet, 0x4E4180). The cached detection and the screen
  *   switching are the base's own code. Test switch (not in the original, off by default):
- *   `S4REBUILD_FORCE_ADDONS=MissionCD2,MissionCD3` reports the named add-ons as installed, skipping their file and
- *   registry checks, so their menus can be reached on a machine without that CD (this machine has neither "Die Neue
+ *   `S4REBUILD_FORCE_ADDONS=MissionCD2,MissionCD3` reports the named add-ons as installed, skipping their file
+ *   check, so their menus can be reached on a machine without that CD (this machine has neither "Die Neue
  *   Welt" nor "Große Feldzüge"). The files of those add-ons are then missing: the menus may show missing graphics.
  *   The log names the forced add-on.
  */
@@ -17,15 +17,15 @@
  * The game knows four add-ons. Each is an object of a class derived from
  * CExtraCD (itself derived from the interface IExtraCD):
  *
- *   object      class        registry key    required files          start screens
- *   ----------  -----------  --------------  ----------------------  ------------------------------
- *   0x7B8B4C    CMissionCD   ...\Extra1      Gfx\18.*                Menu\GuiSetMDStartscreens.dat
- *   0x7B8B50    CAddOn       ...\Extra2      Gfx\18.*, 28.*, ...     Menu\GuiSetAOStartscreens.dat
- *   0x7B8B54    CMissionCD2  ...\Extra3      Gfx\40.*, 41.*          Menu\GuiSetMD2Startscreens.dat
- *   0x7B8B58    CMissionCD3  ...\Extra4      Gfx\40.*, 41.*          Menu\GuiSetXMD3Startscreens.dat
+ *   object      class        required files          start screens
+ *   ----------  -----------  ----------------------  ------------------------------
+ *   0x7B8B4C    CMissionCD   Gfx\18.*                Menu\GuiSetMDStartscreens.dat
+ *   0x7B8B50    CAddOn       Gfx\18.*, 28.*, ...     Menu\GuiSetAOStartscreens.dat
+ *   0x7B8B54    CMissionCD2  Gfx\40.*, 41.*          Menu\GuiSetMD2Startscreens.dat
+ *   0x7B8B58    CMissionCD3  Gfx\40.*, 41.*          Menu\GuiSetXMD3Startscreens.dat
  *
- * An add-on counts as installed when all its files exist AND the registry key
- * HKLM\SOFTWARE\BlueByte\Settlers4\ExtraN exists (WOW6432Node on 64-bit Windows).
+ * An add-on counts as installed when all its files exist. Changed from the original, which also requires the registry
+ * key HKLM\SOFTWARE\BlueByte\Settlers4\ExtraN (N = 1..4); the rebuild does not read the registry for this.
  * The answer is computed once and cached in the object.
  *
  * Class hierarchy (from the game's RTTI): IExtraCD <- CExtraCD <- CMissionCD, CAddOn,
@@ -38,20 +38,16 @@
  * directly as well, so those keep hooks (S4R_ExtraCD_* below).
  */
 #include "s4.h"
-#include "addons/CRegistry.hpp"
 #include "game/CScreenManager.hpp"
 #include "io/CFileEx.hpp"
 #include "io/FileLookup.hpp"
 #include "addons/CExtraCD.hpp"
 #include "addons/SStartScreens.hpp"
-#include "msvc6_crt.h"
 
 using game::CScreenManager;
 using io::CFileEx;
 using addons::CExtraCD;
 using io::S4R_FileExists;
-
-#define REGISTRY_ROOT "SOFTWARE\\BlueByte\\Settlers4\\"
 
 /* 0x4e3eb0: the body of the destructor: vtable CExtraCD, Reset (0x4e3f30), vtable IExtraCD. The original keeps its
  * SEH frame (handler 0x5b90d8, not read) around the body. The body has no try block and its only call (Reset) frees a
@@ -101,7 +97,7 @@ bool CC_CDECL S4R_AllFilesExist(const char *const *files)
 }
 
 /* test switch (not part of the original): S4REBUILD_FORCE_ADDONS=MissionCD2,MissionCD3 reports the named add-ons as installed,
- * whatever their files and registry key say, so their menus can be reached on a machine without that CD. The list is
+ * whatever their files say, so their menus can be reached on a machine without that CD. The list is
  * comma-separated, names as in the log ("MissionCD", "AddOn", "MissionCD2", "MissionCD3"). Unset: the original detection. */
 static bool ForcedByTestSwitch(const char *name)
 {
@@ -122,27 +118,18 @@ static bool ForcedByTestSwitch(const char *name)
     return false;
 }
 
-/* shared body of the four Detect() functions */
-bool CExtraCD::DetectExtra(const char *const *files, const char *keyName, const char *name)
+/* shared body of the four Detect() functions. The original also requires the add-on's registry key; dropped here. */
+bool CExtraCD::DetectExtra(const char *const *files, const char *name)
 {
-    char key[0x400];
-    bool ok = false;
-
     bool filesOk = S4R_AllFilesExist(files);
-    if (filesOk) {
-        crt_snprintf(key, sizeof key, "%s%s", REGISTRY_ROOT, keyName);
-        addons::CRegistry *registry = addons::CRegistry::Current();
-        ok = registry->KeyExists(key);
-    }
     if (ForcedByTestSwitch(name)) {
-        S4R_Log("add-on %-11s forced by S4REBUILD_FORCE_ADDONS (files %s, registry key %s): available", name,
-                filesOk ? "present" : "MISSING", ok ? "found" : "not found");
+        S4R_Log("add-on %-11s forced by S4REBUILD_FORCE_ADDONS (files %s): available", name,
+                filesOk ? "present" : "MISSING");
         return true;
     }
     /* not in the original: report the answer, it decides which menu entries are shown */
-    S4R_Log("add-on %-11s files %s, registry key %s%s -> %s", name, filesOk ? "present" : "MISSING",
-            REGISTRY_ROOT, keyName, filesOk ? (ok ? "found: available" : "MISSING: not available") : "not checked: not available");
-    return ok;
+    S4R_Log("add-on %-11s files %s", name, filesOk ? "present: available" : "MISSING: not available");
+    return filesOk;
 }
 
 /* 0x4e43f0 - back to the main menu's screen set */

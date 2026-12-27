@@ -2,10 +2,10 @@
  * @file CMissionCD3.cpp
  * @brief CMissionCD3
  * @details
- *   CMissionCD3 (CMissionCD3.hpp): Mission CD 3, detected by the files FILES_MISSIONCD3 and the registry key Extra
+ *   CMissionCD3 (CMissionCD3.hpp): Mission CD 3, detected by the files FILES_MISSIONCD3
  */
 
-/* CMissionCD3.cpp - CMissionCD3 (CMissionCD3.hpp): Mission CD 3, detected by the files FILES_MISSIONCD3 and the registry key Extra4 */
+/* CMissionCD3.cpp - CMissionCD3 (CMissionCD3.hpp): Mission CD 3, detected by the files FILES_MISSIONCD3 */
 #include "s4.h"
 #include "addons/CMissionCD3.hpp"
 #include "addons/IExtraCD.hpp"
@@ -20,7 +20,7 @@ using addons::IExtraCD;
 /* 0x4e3df0 */
 IExtraCD *CC_CDECL S4R_NewMissionCD3() { return new CMissionCD3; }
 
-bool CMissionCD3::Detect() { return DetectExtra(FILES_MISSIONCD3, "Extra4", "MissionCD3"); } /* 0x4e45f0 */
+bool CMissionCD3::Detect() { return DetectExtra(FILES_MISSIONCD3, "MissionCD3"); } /* 0x4e45f0 */
 
 /* 0x4e4640 */
 void CMissionCD3::ShowStartScreen(int a, int b)

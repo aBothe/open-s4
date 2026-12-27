@@ -5,7 +5,7 @@
  *   CMissionCD2 (CMissionCD2.hpp): Mission CD 2 ("Die Neue Welt"), detected by the files FILES_MISSIONCD2 and the
  */
 
-/* CMissionCD2.cpp - CMissionCD2 (CMissionCD2.hpp): Mission CD 2 ("Die Neue Welt"), detected by the files FILES_MISSIONCD2 and the registry key Extra3 */
+/* CMissionCD2.cpp - CMissionCD2 (CMissionCD2.hpp): Mission CD 2 ("Die Neue Welt"), detected by the files FILES_MISSIONCD2 */
 #include "s4.h"
 #include "addons/CMissionCD2.hpp"
 #include "addons/IExtraCD.hpp"
@@ -20,7 +20,7 @@ using addons::IExtraCD;
 /* 0x4e3d70 */
 IExtraCD *CC_CDECL S4R_NewMissionCD2() { return new CMissionCD2; }
 
-bool CMissionCD2::Detect() { return DetectExtra(FILES_MISSIONCD2, "Extra3", "MissionCD2"); } /* 0x4e4550 */
+bool CMissionCD2::Detect() { return DetectExtra(FILES_MISSIONCD2, "MissionCD2"); } /* 0x4e4550 */
 
 /* 0x4e45a0 */
 void CMissionCD2::ShowStartScreen(int a, int b)
