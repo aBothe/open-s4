@@ -65,7 +65,18 @@
     X(ISettlerRole_SetWord20, 0x444A90, "wrapper:ISettlerRole::CallSetWord20") \
     X(ISettlerRole_StartWalkTasks, 0x459260, "wrapper:ISettlerRole::CallStartWalkTasks") \
     X(MovingEntity_ClearEvents, 0x471340, "wrapper:MovingEntity::CallClearEvents") \
-    X(CWalking_PendingNextPos, 0x524CC0, "wrapper:CWalking::CallPendingNextPos")
+    X(CWalking_PendingNextPos, 0x524CC0, "wrapper:CWalking::CallPendingNextPos") \
+    X(CConfigManager_GetInt, 0x598270, "wrapper:CConfigManager::GetInt") \
+    X(CConfigManager_GetString, 0x598950, "wrapper:CConfigManager::GetString") \
+    X(CConfigManager_GetEntry, 0x596790, "wrapper:CConfigManager::GetEntry") \
+    X(CConfigManager_RegisterTable, 0x598020, "wrapper:CConfigManager::RegisterTable") \
+    X(CConfigManager_Save, 0x598D60, "wrapper:CConfigManager::Save") \
+    X(CConfigManager_GetKeyCount, 0x598E50, "wrapper:CConfigManager::GetKeyCount") \
+    X(CConfigManager_Register, 0x5990C0, "wrapper:CConfigManager::Register") \
+    X(CConfigManager_LoadFile, 0x5966F0, "wrapper:CConfigManager::LoadFile") \
+    X(CConfigManager_LookupValue, 0x597EF0, "wrapper:CConfigManager::CallLookupValue") \
+    X(CConfigManager_GetIntIfPresent, 0x598470, "wrapper:CConfigManager::CallGetIntIfPresent") \
+    X(CConfigManager_HasKey, 0x598F30, "wrapper:CConfigManager::CallHasKey")
 
 namespace hooks {
 

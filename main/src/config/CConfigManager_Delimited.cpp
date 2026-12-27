@@ -39,7 +39,7 @@ int32_t CConfigManager::LookupDelimitedValue(MsvcString *name)
 
     /* the name's text, or the empty text when the string has no buffer: LookupValue (virtual slot 8) */
     const char *text = name->CStr();
-    const int32_t value = ((int32_t (CC_THISCALL *)(CConfigManager *, const char *))VFUNC(this, 8))(this, text);
+    const int32_t value = CallLookupValue(text);
     return value;
 }
 

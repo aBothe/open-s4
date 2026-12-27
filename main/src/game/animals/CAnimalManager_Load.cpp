@@ -33,14 +33,12 @@ namespace animals {
 /* the config object: GetInt(section, key, default) and SectionExists(section, 0) */
 static int ConfigInt(const char *section, const char *key, int def)
 {
-    void *cfg = config::CConfigManager::Current();
-    return ((int (CC_THISCALL *)(void *, const char *, const char *, int))VFUNC(cfg, 13))(cfg, section, key, def);
+    return config::CConfigManager::Current()->CallGetIntIfPresent(section, key, def);
 }
 
 static bool ConfigSectionExists(const char *section)
 {
-    void *cfg = config::CConfigManager::Current();
-    return ((char (CC_THISCALL *)(void *, const char *, int))VFUNC(cfg, 11))(cfg, section, 0) != 0;
+    return config::CConfigManager::Current()->CallHasKey(section, nullptr);
 }
 
 /* the key of race rule i (1-based, 0x30 bytes each) */

@@ -10,6 +10,19 @@
 #include "config/ConfigTableEntry.hpp"
 #include "engine/ScreenMode.hpp"
 #include "engine/GraphicsFlags.hpp"
+#include "WrapperTrace.hpp"
+
+namespace config {
+class CConfigManager;
+class CConfigVar;
+}
+/* hook entries declared before the class: the inline wrappers below call them (their definitions are in CConfigManagerValues.cpp
+   and CConfigManager_Register.cpp) */
+int32_t CC_THISCALL S4R_CConfigManager_GetInt(config::CConfigManager *self, const char *sec, const char *key, int32_t def); /* 0x598270 */
+msvc6::MsvcString *CC_THISCALL S4R_CConfigManager_GetString(config::CConfigManager *self, msvc6::MsvcString *out, const char *sec, const char *key, const msvc6::MsvcString *def); /* 0x598950 */
+void CC_THISCALL S4R_CConfigManager_RegisterTable(config::CConfigManager *self, const config::ConfigTableEntry *table, int32_t count); /* 0x598020 */
+void CC_THISCALL S4R_CConfigManager_Register(config::CConfigManager *self, const char *sec, const char *key, config::CConfigVar *variable); /* 0x5990C0 */
+bool CC_THISCALL S4R_CConfigManager_Save(config::CConfigManager *self, const char *sec, const char *path); /* 0x598D60 */
 
 /* BaseLib configuration manager (singleton behind GetConfig 0x5994E0, vtable 0x604EF0) */
 namespace config {
@@ -132,16 +145,28 @@ public:
     }
     int GetInt(const char *sec, const char *key, int def)
     {
-        return ((int (CC_THISCALL *)(CConfigManager *, const char *, const char *, int))VFUNC(this, 3))(this, sec, key, def);
+        S4R_COUNT_WRAPPER(CConfigManager_GetInt);
+        if (S4R_WRAPPER_VIRTUAL(CConfigManager_GetInt))
+            return ((int (CC_THISCALL *)(CConfigManager *, const char *, const char *, int))VFUNC(this, 3))(this, sec, key, def);
+        return S4R_CConfigManager_GetInt(this, sec, key, def);
     }
     /* returns std::string: hidden out pointer first */
     msvc6::MsvcString *GetString(msvc6::MsvcString *ret, const char *sec, const char *key, const msvc6::MsvcString *def)
     {
-        return ((msvc6::MsvcString * (CC_THISCALL *)(CConfigManager *, msvc6::MsvcString *, const char *, const char *, const msvc6::MsvcString *))
-                    VFUNC(this, 5))(this, ret, sec, key, def);
+        S4R_COUNT_WRAPPER(CConfigManager_GetString);
+        if (S4R_WRAPPER_VIRTUAL(CConfigManager_GetString))
+            return ((msvc6::MsvcString * (CC_THISCALL *)(CConfigManager *, msvc6::MsvcString *, const char *, const char *, const msvc6::MsvcString *))
+                        VFUNC(this, 5))(this, ret, sec, key, def);
+        return S4R_CConfigManager_GetString(this, ret, sec, key, def);
     }
     /* number of keys of a section (the playlist loader, CSoundManager.cpp, takes it as the number of entries) */
-    int GetKeyCount(const char *sec) { return ((int (CC_THISCALL *)(CConfigManager *, const char *))VFUNC(this, 10))(this, sec); }
+    int GetKeyCount(const char *sec)
+    {
+        S4R_COUNT_WRAPPER(CConfigManager_GetKeyCount);
+        if (S4R_WRAPPER_VIRTUAL(CConfigManager_GetKeyCount))
+            return ((int (CC_THISCALL *)(CConfigManager *, const char *))VFUNC(this, 10))(this, sec);
+        return SectionKeyCount(sec);
+    }
     /* 0x596780 (thiscall, one stack argument: the path; virtual slot 1 of VTBL_ConfigManager 0x604EF0; returns eax): calls
        slot 16 with (path, 0) and returns what that call returns. The name is a guess. */
     uint32_t Slot1(const char *path);
@@ -159,24 +184,63 @@ public:
     void DestructBody();
     void *GetEntry(const char *sec, const char *key)
     {
-        return ((void *(CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 6))(this, sec, key);
+        S4R_COUNT_WRAPPER(CConfigManager_GetEntry);
+        if (S4R_WRAPPER_VIRTUAL(CConfigManager_GetEntry))
+            return ((void *(CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 6))(this, sec, key);
+        return FindVar(sec, key);
     }
     void RegisterTable(const void *table, int count)
     {
-        ((void (CC_THISCALL *)(CConfigManager *, const void *, int))VFUNC(this, 7))(this, table, count);
+        S4R_COUNT_WRAPPER(CConfigManager_RegisterTable);
+        if (S4R_WRAPPER_VIRTUAL(CConfigManager_RegisterTable))
+            ((void (CC_THISCALL *)(CConfigManager *, const void *, int))VFUNC(this, 7))(this, table, count);
+        else
+            S4R_CConfigManager_RegisterTable(this, static_cast<const config::ConfigTableEntry *>(table), count);
     }
     /* virtual slot 9 (0x598D60): returns the result of ConfigSection::Write, false when there is no section (bool in al) */
     bool Save(const char *sec, const char *path)
     {
-        return ((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 9))(this, sec, path);
+        S4R_COUNT_WRAPPER(CConfigManager_Save);
+        if (S4R_WRAPPER_VIRTUAL(CConfigManager_Save))
+            return ((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 9))(this, sec, path);
+        return S4R_CConfigManager_Save(this, sec, path);
     }
     void Register(const char *sec, const char *key, void *var)
     {
-        ((void (CC_THISCALL *)(CConfigManager *, const char *, const char *, void *))VFUNC(this, 12))(this, sec, key, var);
+        S4R_COUNT_WRAPPER(CConfigManager_Register);
+        if (S4R_WRAPPER_VIRTUAL(CConfigManager_Register))
+            ((void (CC_THISCALL *)(CConfigManager *, const char *, const char *, void *))VFUNC(this, 12))(this, sec, key, var);
+        else
+            S4R_CConfigManager_Register(this, sec, key, static_cast<config::CConfigVar *>(var));
     }
     bool LoadFile(const char *path, const char *sec)
     {
-        return ((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 16))(this, path, sec);
+        S4R_COUNT_WRAPPER(CConfigManager_LoadFile);
+        if (S4R_WRAPPER_VIRTUAL(CConfigManager_LoadFile))
+            return ((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 16))(this, path, sec);
+        return LoadFileImpl(path, sec);
+    }
+    /* the virtual-slot routes of the three calls below are the ones of the members they name (LookupValue 0x597EF0, GetIntIfPresent 0x598470, HasKey 0x598F30) */
+    int32_t CallLookupValue(const char *name)
+    {
+        S4R_COUNT_WRAPPER(CConfigManager_LookupValue);
+        if (S4R_WRAPPER_VIRTUAL(CConfigManager_LookupValue))
+            return ((int32_t (CC_THISCALL *)(CConfigManager *, const char *))VFUNC(this, 8))(this, name);
+        return LookupValue(name);
+    }
+    int32_t CallGetIntIfPresent(const char *sec, const char *key, int32_t defaultValue)
+    {
+        S4R_COUNT_WRAPPER(CConfigManager_GetIntIfPresent);
+        if (S4R_WRAPPER_VIRTUAL(CConfigManager_GetIntIfPresent))
+            return ((int32_t (CC_THISCALL *)(CConfigManager *, const char *, const char *, int32_t))VFUNC(this, 13))(this, sec, key, defaultValue);
+        return GetIntIfPresent(sec, key, defaultValue);
+    }
+    bool CallHasKey(const char *sec, const char *key)
+    {
+        S4R_COUNT_WRAPPER(CConfigManager_HasKey);
+        if (S4R_WRAPPER_VIRTUAL(CConfigManager_HasKey))
+            return ((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 11))(this, sec, key);
+        return HasKey(sec, key);
     }
     /* the body of virtual slot 16 (0x5966F0; the hook S4R_CConfigManager_LoadFile): builds the 0x18-byte string temporary of the
        original frame (ctor 0x5A2D50 from the path), calls LoadFileSections (0x596A70, the core of the load) inside a catch(...)

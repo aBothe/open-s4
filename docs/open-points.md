@@ -549,6 +549,18 @@ No test reached the new hooks of this round except the save list's destructor.
 - 51 hooks, all four exports among them: equal to the original for ten settings (map sizes 256x256 and others, every mirror axis, several land mass and mineral values).
 - Ported but not hooked, because no run of the original calls them (GenerateRandomMap calls several of them directly, so some do run): CellField::PickPair, MapGenDiamond::Construct, MapGenDiamondB::Construct, MapGenDiamondB::RelaxCell, MapGenGrid::Allocate, MapGenGrid::SetCell, MapGenLcg::PickBranch, MapGenPath::CountFreeNeighbours, MapGenPath::Trace, MapGenPath::Walk, MapGenPointList::FindClearCell, MapGenRandomSource::BuildGlobalTable, RebuiltInitRandomMap, TerrainPasses::GetRandomMapGeneratorInterfaceVersion, WordGrid::Clear.
 
+## EconomyAI.dll (engine::economyai), 2026-12-27
+
+The game's own AI economy DLL (loaded at its preferred base 0x19800000 with the game; the code below 0x19814800 is its
+own, above that are CRT glue and unwind funclets). 147 hooks. Checked: seed traces of romans1 (12 s) and vikings1 (60 s)
+are identical with all 147 hooks on and all left out; `tools/checkdllrets.py` reports 0 mismatches. 87 hooks were reached
+by the vikings1, mayans1 and save-load runs; the other 60 were only reviewed against the listing.
+
+Not ported: the large functions of the range (for example the state machine 0x198115A0, 0x198130D0, 0x19803670,
+0x19801300), 0x1980B370 and 0x1980C6B0, the list's Clear 0x19802E40. SEH frames of the ports are not reproduced.
+Class and member names are guesses. `EcoDecisionPlanner` and `EcoSectorPlanner` both describe the vtable 0x19816298 and
+should become one class.
+
 ## Ported but not yet run
 
 - `CCart::ConstructForLoad` (0x45FD40): no test save has a cart.

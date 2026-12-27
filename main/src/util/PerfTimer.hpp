@@ -22,6 +22,10 @@ public:
     /* the milliseconds per tick of the counter (0xA32CC8), set by the frequency setup 0x59AEC0 */
     static double &MillisecondsPerTick() { return GAME_VAR(double, 0x00A32CC8); }
 
+    /* the flag that the frequency setup 0x59AEC0 has run (0xA32CF0) and the counts per second it read (0xA32BC0) */
+    static uint32_t &FrequencyReady() { return GAME_VAR(uint32_t, 0x00A32CF0); }
+    static int64_t &Frequency() { return GAME_VAR(int64_t, 0x00A32BC0); }
+
     /* 0x59AE90 (thiscall, no argument; plain ret): if the frequency is not set yet (the DWORD at 0xA32CF0), it calls the original
      * frequency setup 0x59AEC0; then start and total become 0. Returns this (eax). mark, ring and count are not touched. */
     PerfTimer *InitCounters();

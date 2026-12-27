@@ -608,6 +608,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "engine/videoengine/VideoEngineHooks.hpp"
 #include "engine/bbsupport/BBSupportHooks.hpp"
 #include "engine/mapaccess/MapAccessHooks.hpp"
+#include "engine/economyai/EconomyAIHooks.hpp"
 #include "game/persistence/LoadFactories.hpp"
 #include "io/OpenFileList.hpp"
 #include "game/KindIdTables.hpp"
@@ -7977,6 +7978,7 @@ static void InstallHooks()
     engine::videoengine::S4R_InstallVideoEngineHooks();
     engine::bbsupport::S4R_InstallBBSupportHooks();
     engine::mapaccess::S4R_InstallMapAccessHooks();
+    engine::economyai::S4R_InstallEconomyAIHooks();
     InstallCallerTraps();
     if (g_trapping)
         S4R_Log("%u assumed unused hooks trapped (logging only)", trapped);

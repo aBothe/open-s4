@@ -14,7 +14,8 @@ TABLES = (('EventEngine.dll', 'eventengine/EventEngineHooks.cpp'),
           ('SoundEngine.dll', 'soundengine/SoundEngineHooks.cpp'),
           ('VideoEngine.dll', 'videoengine/VideoEngineHooks.cpp'),
           ('BB_Support.dll', 'bbsupport/BBSupportHooks.cpp'),
-          ('MapAccess.dll', 'mapaccess/MapAccessHooks.cpp'))
+          ('MapAccess.dll', 'mapaccess/MapAccessHooks.cpp'),
+          ('EconomyAI.dll', 'economyai/EconomyAIHooks.cpp'))
 
 dll = pefile.PE(DLL, fast_load=True)
 dimg, dbase = dll.get_memory_mapped_image(), dll.OPTIONAL_HEADER.ImageBase
@@ -23,7 +24,8 @@ walkers = src[src.index('def original_rets'):src.index('# find the table')]
 # checked by hand: the rebuilt side ends in a tail jump (or a helper call) that the walker cannot follow
 KNOWN = {0x1840125D, 0x18401F18, 0x18401F68, 0x19001D69, 0x19001F60, 0x19002362, 0x1900236F,
          0x188075D0,
-         0x18804B60}  # the event switch ends in a jump table
+         0x18804B60,  # the event switch ends in a jump table
+         0x1980F5B0}  # EconomyAI: a switch compiled to a jump table
 bad_total = 0
 for name, table in TABLES:
     pe = pefile.PE(os.path.join(game, name))

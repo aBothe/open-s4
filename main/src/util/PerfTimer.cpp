@@ -13,25 +13,22 @@
 
 namespace util {
 
-#define PERFTIMER_FREQUENCY_READY_FLAG GAME_VAR(uint32_t, 0x00A32CF0)
-#define PERFTIMER_FREQUENCY            GAME_VAR(int64_t, 0x00A32BC0)
-
-#define PERFTIMER_RING_MASK            0x0Fu
+constexpr uint32_t kRingMask = 0x0Fu;
 
 /* 0x59AEC0 (cdecl, no arguments; plain ret): the flag at 0xA32CF0 is set, QueryPerformanceFrequency writes the frequency into
  * 0xA32BC0, and the milliseconds per tick go to 0xA32CC8: (1.0 / frequency) * 1000.0. The original does this in x87 (fild, fdivr,
  * fmul, fstp); the x87 control word of Win32 keeps 53-bit precision, so the double operations give the same bits. */
 void SetupFrequency()
 {
-    PERFTIMER_FREQUENCY_READY_FLAG = 1;
-    QueryPerformanceFrequency(reinterpret_cast<LARGE_INTEGER *>(&PERFTIMER_FREQUENCY));
-    PerfTimer::MillisecondsPerTick() = (1.0 / static_cast<double>(PERFTIMER_FREQUENCY)) * 1000.0;
+    PerfTimer::FrequencyReady() = 1;
+    QueryPerformanceFrequency(reinterpret_cast<LARGE_INTEGER *>(&PerfTimer::Frequency()));
+    PerfTimer::MillisecondsPerTick() = (1.0 / static_cast<double>(PerfTimer::Frequency())) * 1000.0;
 }
 
 /* 0x59AE90 (thiscall; plain ret): the frequency setup is called when the flag at 0xA32CF0 is 0. */
 PerfTimer *PerfTimer::InitCounters()
 {
-    if (PERFTIMER_FREQUENCY_READY_FLAG == 0) {
+    if (FrequencyReady() == 0) {
         SetupFrequency();
     }
     start = 0;
@@ -60,7 +57,7 @@ uint32_t PerfTimer::AddSinceMark()
     QueryPerformanceCounter(reinterpret_cast<LARGE_INTEGER *>(&sample));
     const uint64_t lap = sample - mark;
     total += lap;
-    ring[count & PERFTIMER_RING_MASK] = lap;
+    ring[count & kRingMask] = lap;
     count = count + 1u;
     return count;
 }

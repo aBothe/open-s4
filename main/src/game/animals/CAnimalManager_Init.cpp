@@ -39,8 +39,7 @@ namespace animals {
 
 static int InitConfigInt(const char *key, int def)
 {
-    void *cfg = config::CConfigManager::Current();
-    return ((int (CC_THISCALL *)(void *, const char *, const char *, int))VFUNC(cfg, 13))(cfg, "ANIMAL_DATA", key, def);
+    return config::CConfigManager::Current()->CallGetIntIfPresent("ANIMAL_DATA", key, def);
 }
 
 /* a packed cell position: x in the low word, y in the high word */
