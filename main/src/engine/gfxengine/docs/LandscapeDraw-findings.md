@@ -51,7 +51,7 @@ Types (applied):
 ## 3. Verification (all commits build; checkrets 0 mismatches each time)
 
 - `tools\checkrets.py`: 3491 hooks, 0 mismatches.
-- Seed trace romans1, landscape hook skipped (`seedrun.ps1 -Mission romans1 -Skip LandscapeDraw`): 11 of 11 lines
+- Seed trace romans1, landscape hook skipped (`seedrun.ps1 -Skip LandscapeDraw`): 11 of 11 lines
   identical on the last runs (one run compared 10 of 11 because of timing).
 - Renames are behaviour-neutral by construction (same bytes read); the seed trace agrees.
 - Commits on `gfxengine-landscape`: `2855d004` (port WIP, hook), `9cf2e349` (render config names), `62fbf9cd` (layer
@@ -87,7 +87,7 @@ untouched original too.
 
 ## 6. Test environment notes
 
-- The seed trace and the visual checks use the map route `S4REBUILD_MAP=1,1` (`run.ps1 -KeepRunning`). `S4REBUILD_MAP` is
-  a rebuild switch; the original ignores it, so the original needs `mission.ps1 -Original`.
+- The seed trace and the visual checks use the map route (`run.ps1 -KeepRunning -Map "Campaign\roman01.map"`). The map
+  argument is a rebuild feature; the original ignores it, so the original needs `mission.ps1 -Original`.
 - Two agents left the game or the config in an odd state during tests. `Config\GameSettings.cfg` was left changed at
   03:27 and needs a restore from `build\test\cfgbak_235928` (not done: outside the test scripts' window).

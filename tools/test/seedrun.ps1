@@ -9,6 +9,7 @@
 #          the direct and the menu start give identical traces (romans1).
 # Example: seedrun.ps1 -Map "Campaign\viking01.map" -Skip "CLogic::Update,CLogic::SpreadLevels"
 #          seedrun.ps1 -Map "User\1-dark-test.map"
+[CmdletBinding()] # an unknown parameter is an error, not silently the default map
 param([string]$Map = "Campaign\roman01.map", [string]$Skip = "", [int]$PlaySec = 5, [int]$Every = 10, [string]$Menu = "")
 . "$PSScriptRoot\common.ps1"
 if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }

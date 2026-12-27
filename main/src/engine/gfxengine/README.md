@@ -7,7 +7,7 @@ compiles every `.cpp` below `main\src`, so the files here go into `S4Rebuild.dll
 Checked so far:
 - `build.cmd` compiles with no errors; `tools\checkrets.py` 0 mismatches (it covers only the game's own hook table,
   not the five GfxEngine hooks, which are checked by the trace comparison below).
-- `tools\test\seedrun.ps1 -Mission romans1`: 33 of 33 GfxEngine hooks installed (0 of 33 with the skip list); the tick trace is identical (6/6). One run before that gave 6 / 5 (the skip run had one tick line fewer, a timing difference of the short mission); the script prints IDENTICAL on the lines it compares, so a count mismatch is only visible in the first line of its output.
+- `tools\test\seedrun.ps1` (romans1): 33 of 33 GfxEngine hooks installed (0 of 33 with the skip list); the tick trace is identical (6/6). One run before that gave 6 / 5 (the skip run had one tick line fewer, a timing difference of the short mission); the script prints IDENTICAL on the lines it compares, so a count mismatch is only visible in the first line of its output.
 - The `GFX ENGINE:` trace lines of the all-hooks run and of the `S4REBUILD_SKIP` run (the original code) are identical
   (75 lines); only the window handle values differ.
 - `tools\test\random-map.ps1`: the random map renders (landscape, buildings, HUD).

@@ -127,8 +127,8 @@ After a batch of 3 new functions (or before a commit), run in this order, one at
 $env:S4REBUILD_COUNT = '1'
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\savetest.ps1 -Name n
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\loadtest.ps1 -Save n -Name m
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Mission romans1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Mission dark-test
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Map "User\1-dark-test.map"
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\random-map.ps1
 ```
 **An exit code of 0 does not mean it worked.** After the load test do both, before the next script:
@@ -141,7 +141,7 @@ error dialog, a black screen or a missing building. After each other script, sea
 
 To check that your hooks do not change the simulation (use the **full** hook label; a short name matches nothing):
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Mission romans1 -Skip "CDarkTempleRole::Slot5 (vtable slot 5; 0x42F540)"
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Skip "CDarkTempleRole::Slot5 (vtable slot 5; 0x42F540)"
 ```
 This one command does **two** runs (hooks on, then skipped). Their logs are kept as
 `build\test\seed-<mission>-fast-all.log` and `-fast-skip.log`; `S4Rebuild.log` only holds the last one, so look for hit

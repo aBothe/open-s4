@@ -81,7 +81,7 @@ A rebuilt method reads as the game's logic, with the layout and the magic number
 - Build: `$env:PYTHON = '<scratchpad>\venv\Scripts\python.exe'; cmd /c .\build.cmd` in the repository folder. Check for
   new errors (warnings from the existing macro redefinitions were already there).
 - Stack cleanup: `& $env:PYTHON -I tools\checkrets.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" build\S4Rebuild.dll` must say 0 mismatches.
-- Behaviour: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Mission romans1 -Skip "<full hook names>"`
+- Behaviour: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Skip "<full hook names>"`
   and compare with the hooks on. Use the full `kHooks` names; short names skip nothing. Skip every hook whose body you
   touched. `grep -n` the function in `dllmain.cpp` first: a function with no `kHooks[]` entry (or one reached only
   through a vtable patch) cannot be skipped and the trace does not exercise it; say so in the commit and the report.
