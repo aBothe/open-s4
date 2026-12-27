@@ -24,6 +24,7 @@
 #include "util/BlockPool.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
+#include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 #include "CInputProcessor.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
@@ -252,7 +253,7 @@ uint32_t game::simulation::CWarShip::NearestRival()
             void *const raw = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(current) + 0x58);
             void *const cast = msvc6::RTDynamicCast(
                 raw, 0, game::RttiTypes::RoleSource(), game::RttiTypes::RoleTarget900(), 0);
-            if (cast != nullptr && ((uint8_t(CC_THISCALL *)(void *, uint32_t))VFUNC(cast, 15))(cast, reference) != 0) {
+            if (cast != nullptr && reinterpret_cast<game::roles::buildings::CWorkshopBuildingRole *>(cast)->HasIdWhereValue(static_cast<int>(reference))) {
                 const uint32_t id = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(raw, 14))(raw, reference);
                 game::simulation::ObjectBase *const other = game::simulation::CObjectList::Instance()[id];
                 if (other != nullptr && other->kind == game::simulation::ObjectKind::Pile) {

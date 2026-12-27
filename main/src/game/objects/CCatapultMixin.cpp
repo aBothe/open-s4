@@ -476,6 +476,8 @@ void CC_THISCALL S4R_CCatapultMixin_FindBestTarget(game::simulation::CCatapultMi
     S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
 }
 
+/* The slot calls of StepState, Callback1, Callback7 and CallSlot2 stay virtual: CWarShip casts its own mixin
+   (other offset, other slot bodies) to CCatapultMixin and calls StepState. */
 uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t clock, uint32_t flags)
 {
     void *const self = this;

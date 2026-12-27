@@ -11,7 +11,7 @@
  *          0x619: the logic event 0x192 (lParam 0); then, when the handler exists, the panel swap to dialog 0x4B (procedure
  *                 0x56AFC0, not rebuilt) and the redraw S4R_CGuiEventHandler_DrawPanel4B.
  *          0x61A: the logic event 0x192 (lParam 0); then, when the handler exists, the panel swap to dialog 0x4C (procedure
- *                 0x5693F0, not rebuilt) and the redraw S4R_CGuiEventHandler_DrawPanel4C.
+ *                 CLocalStatisticGraph::DialogProc, 0x5693F0) and the redraw S4R_CGuiEventHandler_DrawPanel4C.
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  *   every other message returns true.
  * The panel swap is game/states/DialogPanelSwap.hpp.
@@ -20,6 +20,7 @@
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "game/statistics/CLocalStatisticGraph.hpp"
 #include "game/states/DialogPanelSwap.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
@@ -34,12 +35,18 @@ constexpr unsigned CONTROL_FIRST = 0x618;
 constexpr unsigned CONTROL_LAST = 0x61A;
 
 /* the swap of a panel dialog and its redraw; the original makes both only when the handler exists */
-void SwapAndDraw(int dialog, uint32_t procAddress, void (*draw)())
+void SwapAndDraw(int dialog, GuiDialogProc proc, void (*draw)())
 {
     if (CGuiEventHandler::Current() == nullptr)
         return;
-    SwapPanelDialog(dialog, reinterpret_cast<GuiDialogProc>(procAddress));
+    SwapPanelDialog(dialog, proc);
     draw();
+}
+
+/* the procedure at an address of a dialog that is not rebuilt */
+GuiDialogProc ProcAt(uint32_t address)
+{
+    return reinterpret_cast<GuiDialogProc>(address);
 }
 
 /* a click: the logic event 0x192 (lParam 0), then the panel swap of the control */
@@ -47,9 +54,9 @@ void OnClick(unsigned control)
 {
     SendLogic(0x192, 0, 0);
     switch (control) {
-    case 0x618: SwapAndDraw(0x1C, 0x0056C680, S4R_CGuiEventHandler_DrawPanel1C); break;
-    case 0x619: SwapAndDraw(0x4B, 0x0056AFC0, S4R_CGuiEventHandler_DrawPanel4B); break;
-    default:    SwapAndDraw(0x4C, 0x005693F0, S4R_CGuiEventHandler_DrawPanel4C); break;
+    case 0x618: SwapAndDraw(0x1C, ProcAt(0x0056C680), S4R_CGuiEventHandler_DrawPanel1C); break;
+    case 0x619: SwapAndDraw(0x4B, ProcAt(0x0056AFC0), S4R_CGuiEventHandler_DrawPanel4B); break;
+    default:    SwapAndDraw(0x4C, S4R_CLocalStatisticGraph_DialogProc, S4R_CGuiEventHandler_DrawPanel4C); break;
     }
 }
 

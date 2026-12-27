@@ -7549,6 +7549,7 @@ static const hooks::Hook kHooks[] = {
     {0x004081E0, {0x56, 0x8B, 0xF1, 0x57, 0x33}, (void *)io::stream::S4R_CMemStream_ResetBuffer, "io::stream::CMemStream::ResetBuffer (0x4081E0; thiscall; ret 0)"},
     {0x0057DE90, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SlotGrid_EnsureColumnCount, "game::SlotGrid::EnsureColumnCount (0x57DE90 thiscall one arg ret 4 owner guess)"},
     {0x004F6970, {0x8B, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_TraceFormatted, "S4R_TraceFormatted (0x4F6970 cdecl printf-style trace at level 0; name is a guess)"},
+    {0x005693F0, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_CLocalStatisticGraph_DialogProc, "game::statistics::CLocalStatisticGraph::DialogProc (0x5693F0; cdecl; ret 0)"},
     {0x0041A650, {0x8B, 0xC1, 0x50, 0x8A, 0x48}, (void *)S4R_CPile_AddReserve, "game::simulation::CPile::AddReserve (0x41A650)"},
     {0x0059AEF0, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_ProfileTimer_Start, "util::ProfileTimer::Start (0x59AEF0)"},
     {0x0059AF10, {0x56, 0x8B, 0xF1, 0x8D, 0x46}, (void *)S4R_ProfileTimer_Stop, "util::ProfileTimer::Stop (0x59AF10)"},

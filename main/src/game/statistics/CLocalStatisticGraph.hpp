@@ -12,7 +12,9 @@ public:
     int32_t   labelColumn; /* +0x00 */
     int32_t   series;      /* +0x04 */
     int32_t   mode;        /* +0x08: 0, 1, 2 = archive table A (scaled to the largest value), B, C */
-    int32_t   pad0C;
+    uint8_t   openInProgress; /* +0x0C: 1 while the open event runs (the mode clicks and 0x5CC do not draw then); a guessed name, from the
+                                 writes of the open event 0x56941A and the checks of the clicks */
+    uint8_t   pad0D[3];
     float     largest;     /* +0x10: the largest value of the last drawing, at least 10 */
     uint8_t   pad14[2];
     uint8_t   rescale;     /* +0x16: set: take the new largest value and redraw through 0x569260 */
@@ -51,8 +53,13 @@ public:
     /* 0x5691F0 (stdcall, three arguments, ret 0xC; the LineDDA callback of the axis marks and the curves): the pixel (x, y) of the
      * locked image gets the colour word when y is above 0 (signed compare). The image has pitch words per row, at pixels. */
     static void PlotPoint(int32_t x, int32_t y, uint16_t colour);
+
+    /* 0x5693F0 (cdecl; event, control, parameter; ret 0; returns al): the message procedure of the panel dialog 0x4C, passed to the panel
+     * swap. false only without the event engine. See CLocalStatisticGraph_DialogProc.cpp. */
+    static bool DialogProc(int32_t event, int32_t control, int32_t parameter);
 };
 
+static_assert(offsetof(CLocalStatisticGraph, openInProgress) == 0x0C, "CLocalStatisticGraph::openInProgress");
 static_assert(offsetof(CLocalStatisticGraph, mode) == 0x08, "CLocalStatisticGraph::mode");
 static_assert(offsetof(CLocalStatisticGraph, largest) == 0x10, "CLocalStatisticGraph::largest");
 static_assert(offsetof(CLocalStatisticGraph, rescale) == 0x16, "CLocalStatisticGraph::rescale");
@@ -66,5 +73,6 @@ void CC_CDECL S4R_CLocalStatisticGraph_SetHeaderTexts(); /* 0x569220 */
 void CC_CDECL S4R_CLocalStatisticGraph_DrawAxisMarks(); /* 0x568700 */
 void CC_CDECL S4R_CLocalStatisticGraph_RedrawRescaled(); /* 0x569260 */
 void CC_STDCALL S4R_CLocalStatisticGraph_PlotPoint(int32_t x, int32_t y, uint16_t colour); /* 0x5691F0 (stdcall, ret 0xC) */
+bool CC_CDECL S4R_CLocalStatisticGraph_DialogProc(int32_t event, int32_t control, int32_t parameter); /* 0x5693F0 */
 
 #endif

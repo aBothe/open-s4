@@ -404,6 +404,19 @@ code. Parts of the lists were not read to the end.
   0x44B4D0, 0x433410, 0x459140 (owning class not identified); 0x469300, 0x475A50, 0x4423F0 (large).
 - 0x47A500 is the unwind action of `CPlayerGameData::FreeSlotList`, called with `this + 0x80`: a hook needs its own thunk.
 
+Fourth wave (hook total 6937): the message procedure of statistics dialog 0x4C (0x5693F0,
+`CLocalStatisticGraph::DialogProc`). Opening the panel, the time spans, series buttons, zoom and tabs were clicked through.
+
+Notes of that wave:
+
+- No reference found (static scan of calls and address constants), so not ported: 0x416050, 0x416140, 0x4435F0, 0x4414E0,
+  0x433410, 0x44B4D0, 0x459140, 0x44D890, 0x582000 (Settlers4.ini writer), 0x581C90, 0x588DF0, 0x589D10 (0x588C30 is
+  only called from 0x588DF0).
+- `CCatapultMixin::StepState`, `Callback1/7` and `CallSlot2` must keep their slot calls virtual: `CWarShip` passes its own
+  mixin, with other slot bodies. Direct calls crashed romans1 at tick 2.
+- Still virtual because a `void` slot returns a value in eax: the mixin's slots 3 and 4.
+- Width differences seen at globals, not changed: 0x732C78 (uint8 / int32), 0x8076C8 (int32 / uint32), 0x66E5C4.
+
 ## 4. Merge candidates (report only, no code change)
 
 From the vtable scan of the role classes (`RoleCatalog.hpp`, 28 vtables; the scan script is in a scratchpad, not in the
