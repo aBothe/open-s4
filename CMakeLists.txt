@@ -55,6 +55,12 @@ if(EXISTS "${ZIG_LIB_DIR}/libc/include/generic-mingw")
     target_compile_options(S4RLua PRIVATE -isystem ${ZIG_LIB_DIR}/libc/include/generic-mingw)
 endif()
 target_link_libraries(S4Rebuild PRIVATE S4RLua)
+# dr_wav and dr_mp3 for the OpenAL sound engine (main/src/engine/openal), built for the GNU ABI as build.cmd does.
+# soft_oal.dll is loaded at run time (dependencies/openal-soft/README.S4R.md).
+add_library(S4RDecoders OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/main/src/engine/openal/Decoders.c)
+target_include_directories(S4RDecoders PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/dr_libs)
+target_compile_options(S4RDecoders PRIVATE -target x86-windows-gnu -w -O2)
+target_link_libraries(S4Rebuild PRIVATE S4RDecoders)
 target_include_directories(S4Rebuild PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/main/src)
 target_compile_options(S4Rebuild PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTIMIZE_FLAGS})
 # The DLL is built for i686 (the game is 32-bit); the link goes through zig's gnu target, as in build.cmd.

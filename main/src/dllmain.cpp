@@ -27,6 +27,7 @@
 #include "game/trace/FrameStatisticsLine.hpp"
 #include "game/trace/TraceText.hpp"
 #include "msvc6_string.h"
+#include "engine/openal/SoundImports.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
 #include "util/FourSlotKeyTable.hpp"
@@ -8098,6 +8099,8 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
     PreloadSystemDbgHelp();
     game::movement::WalkKinds::RegisterBuiltin();
     game::movement::ship::CWalkingShip::RegisterKind();
+    /* before InstallHooks, which does nothing with S4REBUILD=0: the launcher may have removed the sound import anyway */
+    engine::openal::SoundImports::InstallIfRequested(hDll);
     InstallHooks();
     return TRUE;
 }

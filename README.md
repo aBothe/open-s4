@@ -57,6 +57,9 @@ The size must be at least 800x600 and one that your monitor offers. Otherwise th
 
 On screens taller than 1024 pixels the map also fills the corner below the side panel, which the original leaves empty.
 
+### Sound without the Miles Sound System
+Optionally, sound and music play through **OpenAL** instead of the game's old Miles libraries. It is switched on by one extra file, `soft_oal.dll`: the 32-bit build of [OpenAL Soft](https://github.com/kcat/openal-soft/releases) 1.25.2 (`bin\Win32\soft_oal.dll` in its `-bin.zip`). Put it next to `S4Rebuild.exe`. Without it the game sounds as before. Voice chat is not available with it.
+
 ## Installation
 
 You need **The Settlers IV Gold, version 2.50.1516** (for example the GOG release). Other versions are not supported.
@@ -113,6 +116,8 @@ Building from source, the source layout and the technical documents: [DEVELOPMEN
 GNU General Public License, version 3 ([LICENSE](LICENSE)).
 
 `S4Rebuild.dll` contains [Lua](https://www.lua.org/) 3.2.1, Copyright (c) 1994-1999 TeCGraf, PUC-Rio, under its own permissive licence ([COPYRIGHT](dependencies/lua-3.2.1/COPYRIGHT)).
+
+`S4Rebuild.dll` also contains [dr_wav and dr_mp3](https://github.com/mackron/dr_libs) by David Reid, public domain or MIT-0 ([LICENSE](dependencies/dr_libs/LICENSE)). The optional `soft_oal.dll` is OpenAL Soft, a separate library under the LGPL ([COPYING](dependencies/openal-soft/COPYING)).
 
 `S4Rebuild.dll` also contains AdvXMLParser 1.1.4, Copyright (c) 1999, 2000 Sebastien Andrivet, under its own permissive licence ([LICENSE](dependencies/advxmlparser-1.1.4/LICENSE)).
 

@@ -35,6 +35,13 @@ What the DLL does is logged to `S4Rebuild.log` next to it. Set `S4REBUILD=0` to 
 ## OpenGL
 The DLL draws the game through OpenGL with its own DirectDraw; Direct3D is not used. As in the original, `LandscapeHardware` and `ObjectHardware` of `GameSettings.cfg` choose hardware rendering (cleaner shadows) or the engine's software renderer. The system DirectDraw and `Exe\ddraw.dll` are not used by GfxEngine. Details: [docs/rebuild-differences.md](docs/rebuild-differences.md).
 
+## Sound through OpenAL
+With `soft_oal.dll` next to `S4_Main.exe`, the launcher removes the import of `SoundEngine.dll` from the import table of the suspended process, so neither it nor `mss32.dll` is loaded, and `S4Rebuild.dll` fills the game's 28 import slots with its own engine (`main\src\engine\openal`; effects and music are decoded with dr_wav and dr_mp3). `build.cmd` copies `dependencies\openal-soft\soft_oal.dll` to `build\` when it is there ([how to get it](dependencies/openal-soft/README.S4R.md)).
+
+- `S4OPENAL=0` keeps the original sound engine. `S4REBUILD=0` keeps it too, unless `S4OPENAL=1`.
+- `S4REBUILD_AUDIOTRACE=1` logs every effect that is played.
+- The `SoundEngine::` hooks and their rebuilt code (`engine\soundengine`) are only used with the original engine.
+
 ## Compatibility fix
 The game ships `DbgHelp.dll` 5.0 from Windows 2000. Current AMD drivers import `MiniDumpWriteDump` from dbghelp, and when they get the old copy the game stops with an "entry point not found" dialog while the graphics engine starts. To avoid this, `S4Rebuild.dll` loads the system `dbghelp.dll` first. It does so even when `S4REBUILD=0` is set.
 

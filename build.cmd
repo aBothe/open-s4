@@ -19,6 +19,7 @@ call :findTools || exit /b 1
 call :setFlags
 call :compileGame || exit /b 1
 call :compileXmlParser || exit /b 1
+call :compileDecoders || exit /b 1
 call :linkDll || exit /b 1
 call :buildLauncher || exit /b 1
 del /q build\*.pdb build\*.lib 2>nul
@@ -64,6 +65,8 @@ set LDFLAGS=-target x86-windows-gnu
 set XMLDIR=dependencies\advxmlparser-1.1.4
 set XMLFLAGS=-target x86-windows-gnu -std=c++11 -O2 -g0 -w -I %XMLDIR%\src -I main\src
 set XMLOBJECTS=build\xml\Elements.o build\xml\Reader.o build\xml\Utils.o build\xml\Writer.o build\xml\AdvXmlBridge.o
+rem dr_wav and dr_mp3 (engine\openal\Decoders.c), built for the GNU ABI as well
+set AUDIOOBJECTS=build\audio\Decoders.o
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
@@ -82,9 +85,17 @@ for %%F in (%XMLDIR%\src\Elements.cpp %XMLDIR%\src\Reader.cpp %XMLDIR%\src\Utils
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
+rem the audio decoders, and OpenAL Soft next to the DLL when it is there (dependencies\openal-soft\README.S4R.md)
+:compileDecoders
+if not exist build\audio mkdir build\audio
+%ZIG% cc %LDFLAGS% -O2 -g0 -w -I dependencies\dr_libs -c main\src\engine\openal\Decoders.c -o %AUDIOOBJECTS% || exit /b 1
+if exist dependencies\openal-soft\soft_oal.dll copy /y dependencies\openal-soft\soft_oal.dll build\ >nul
+exit /b 0
+
+rem ---------------------------------------------------------------------------------------------------------------------
 rem S4Rebuild.dll; linked as C++ so libc++ (for the XML parser) comes along
 :linkDll
-%ZIG% c++ %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp %XMLOBJECTS% ^
+%ZIG% c++ %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32
 exit /b %ERRORLEVEL%
 

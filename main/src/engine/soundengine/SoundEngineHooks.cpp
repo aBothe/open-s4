@@ -255,6 +255,8 @@ const DllHook kSoundEngineHooks[] = {
 /* Installs every entry of the table on the DLL loaded at 0x19000000 (InstallDllHooks checks the expected bytes first). */
 void S4R_InstallSoundEngineHooks()
 {
+    if (!GetModuleHandleA("SoundEngine.dll"))
+        return; /* OpenAL is used instead (engine/openal/SoundImports.cpp) */
     engine::InstallDllHooks("SoundEngine.dll", 0x19000000, engine::soundengine::kSoundEngineHooks,
                             sizeof(engine::soundengine::kSoundEngineHooks) / sizeof(engine::soundengine::kSoundEngineHooks[0]));
 }
