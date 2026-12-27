@@ -75,6 +75,8 @@ public:
     static uintptr_t *&LastJob() { return GAME_VAR(uintptr_t *, 0x00A329F0); }
     /* number of directions of a job, by file */
     static const int *DirectionCounts() { return reinterpret_cast<const int *>(0x00604A30); }
+    /* per file (bytes): 1 for the files whose sil list is walked by FindImageEntry (guess: the files that have a sequence index) */
+    static const uint8_t *SequenceIndexFlags() { return reinterpret_cast<const uint8_t *>(0x00604AD8); }
     /* the files of the landscape objects (5), of two kinds of objects (3, 3) and of the accessory icons (7) */
     static int &FileObjects() { return GAME_VAR(int, 0x0066629C); }
     static int &FileObjects2() { return GAME_VAR(int, 0x006662A0); }
@@ -88,6 +90,8 @@ public:
     bool     DisableGfxFile(int file);
     void     SetAltLandscape(bool on) { m_altLandscape = on; }
     unsigned GetJobFrameCount(unsigned file, unsigned job, int dir);
+    /* 0x5880B0 (thiscall, six arguments; ret 0x18; returns true on every path): the outputs are described in CGfxManager.cpp */
+    bool     FindImageEntry(unsigned file, unsigned value, int *indexOut, int *entryOut, int *subEntryOut, int *frameOut);
     bool     PutAccessoryIcons();
     bool     PutLandscapeObjects();
     bool     LoadGfx(int file, bool mapped, int version);
@@ -129,6 +133,7 @@ bool     CC_THISCALL S4R_CGfxManager_PutAccessoryIcons(resources::CGfxManager *s
 bool     CC_THISCALL S4R_CGfxManager_PutLandscapeObjects(resources::CGfxManager *self);
 unsigned CC_THISCALL S4R_CGfxManager_GetJobFrameCount(resources::CGfxManager *self, unsigned file, unsigned job, int dir);
 bool     CC_THISCALL S4R_CGfxManager_GetJobRange(resources::CGfxManager *self, unsigned file, int job, int *first, int *last);
+bool     CC_THISCALL S4R_CGfxManager_FindImageEntry(resources::CGfxManager *self, unsigned file, unsigned value, int *indexOut, int *entryOut, int *subEntryOut, int *frameOut); /* 0x5880B0 */
 msvc6::MsvcString *CC_CDECL S4R_GfxConcat(msvc6::MsvcString *out, const msvc6::MsvcString *a, const char *b);
 void     CC_THISCALL S4R_GfxGetGuiImage(resources::CGfxManager *self, uintptr_t *out, unsigned idx);
 void     CC_THISCALL S4R_GfxGetGuiImage2(resources::CGfxManager *self, uintptr_t *out, int idx, int unused);

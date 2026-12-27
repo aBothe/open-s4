@@ -39,6 +39,10 @@ struct CFile {                  /* io::CFile : IFile, 0x30 bytes (RTTI ".?AVCFil
     /* 0x403AD0 (thiscall, no arguments; ret 0): the base-part store of the IFile interface: stores the vptr 0x5C1B48 at +0x00 and
        nothing else */
     void SetVtableOnly();
+
+    /* 0x588970 (thiscall, two arguments: the mode bits (low byte), the std::string to append to; ret 8): appends the fopen
+       mode letters of the bits (a 0x20, r 0x04, w 0x08, + 0x10, t 0x01, b 0x02); t and b set field14 (the text flag) to 1 and 0 */
+    void AppendModeText(uint8_t mode, msvc6::MsvcString *text);
 };
 }
 #define VTBL_IFile_base     ((const void *)0x005C1B48)
@@ -61,6 +65,7 @@ int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot0(io::CFile *self, int32_t unused);
 int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot1(io::CFile *self, int32_t unused);
 void CC_THISCALL S4R_CFile_NoOpSlot2(io::CFile *self, int32_t unused); /* 0x403AC0 */
 void CC_THISCALL S4R_CFile_SetVtableOnly(io::CFile *self);             /* 0x403AD0 */
+void CC_THISCALL S4R_CFile_AppendModeText(io::CFile *self, uint8_t mode, msvc6::MsvcString *text); /* 0x588970 */
 msvc6::MsvcString *CC_THISCALL S4R_CFile_ReturnNameAddress(io::CFile *self);
 int32_t CC_THISCALL S4R_CFile_Slot5(io::CFile *self, void *obj); /* 0x403B10 */
 extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int line, ...);

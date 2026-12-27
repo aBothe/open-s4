@@ -33,6 +33,7 @@
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
 #include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 
 using io::CFile;
 using io::CFileEx;
@@ -64,6 +65,53 @@ void ModeString(CFile *self, unsigned mode, char *out)
         strcat(out, "b");
         self->field14 = 0;
     }
+}
+
+/* Appends a literal to a std::string the way the original's inlined basic_string::append does: the length is checked
+ * against npos (_Xlen throws when the string cannot grow), the string grows (_Grow, keep = false), the characters are copied
+ * and the string is terminated. */
+static void AppendLiteral(MsvcString *text, const char *literal)
+{
+    unsigned literalLength = 0;
+    while (literal[literalLength] != 0)
+        ++literalLength;
+    if (!(*msvcp_string_npos - text->len > literalLength))
+        msvcp_xlen();
+    if (literalLength == 0)
+        return;
+    if (!msvcp_string_grow(text, text->len + literalLength, false))
+        return;
+    __builtin_memcpy(text->ptr + text->len, literal, literalLength);
+    text->len += literalLength;
+    text->ptr[text->len] = 0;
+}
+
+/* 0x588970 (thiscall, two arguments: the mode bits (low byte), the std::string to append to; ret 8). Appends the letters
+ * in the original's order: a, r, w, +, then t (which sets field14 to 1) and b (which sets it to 0). */
+void io::CFile::AppendModeText(uint8_t mode, MsvcString *text)
+{
+    if ((mode & 0x20) != 0)
+        AppendLiteral(text, "a");
+    if ((mode & 0x04) != 0)
+        AppendLiteral(text, "r");
+    if ((mode & 0x08) != 0)
+        AppendLiteral(text, "w");
+    if ((mode & 0x10) != 0)
+        AppendLiteral(text, "+");
+    if ((mode & 0x01) != 0) {
+        AppendLiteral(text, "t");
+        field14 = 1;
+    }
+    if ((mode & 0x02) != 0) {
+        AppendLiteral(text, "b");
+        field14 = 0;
+    }
+}
+
+void CC_THISCALL S4R_CFile_AppendModeText(io::CFile *self, uint8_t mode, MsvcString *text)
+{
+    self->AppendModeText(mode, text);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x588F20: CFile::Open(const char *name, int mode, const char *file, int line) */

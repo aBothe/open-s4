@@ -575,3 +575,14 @@ With `ObjectHardware` and `LandscapeHardware` = 1, on `Map\User\2-building-test.
 the start sometimes shows a horizontal strip of landscape that was not drawn (buildings are drawn over it). Seen once in
 five runs with and once in five without `S4REBUILD_GFXWIPE`, so it does not come from the wiped code. Not compared with
 the original yet (`S4REBUILD=0`); that would settle whether a port causes it.
+
+## Seventh wave of one-function agents (11 ports)
+
+- Ported: CSettler::ChangeTypeForBuilding (0x453F20), CVehicle::ConstructCreated (0x468F60), CVehicleInfoMgr::LoadXml (0x46C810),
+  CGameHost::OnJoinRequest (0x577AD0), OnJoinRecordFromClient (0x57A310), OnGameInitFinished (0x57AB40), CSimpleNet::Construct
+  (0x57EA30), CGameSettings::ReadMapFileChecksum (0x4EE380), CTextManager::Load (0x4F5250), CGfxManager::FindImageEntry
+  (0x5880B0), CFile::AppendModeText (0x588970).
+- Not exercised by a test: the four network functions (they need a multiplayer lobby), ChangeTypeForBuilding and
+  ReadMapFileChecksum (no known caller), the parser-error path of LoadXml.
+- Skipped, still original: 0x5754C0 (netgame.ini reader, about 7 KB, SEH with a catch block; port it in two halves),
+  0x485480 (x87 code with an event), 0x469300 (CVehicle::LoadBase, stream reads), 0x577540 (frame layout not mapped).

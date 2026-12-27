@@ -115,6 +115,8 @@ public:
     bool        LoadMap(msvc6::MsvcString name, int human, int hostAddress, int preview, int checksums, int setup, int aiType,
                         int mode, int twoPlayers, int notTwo);
     bool        CheckMap(const msvc6::MsvcString &name, int checksum);
+    /* 0x4EE380 (thiscall, one argument: the map name; ret 4): the map part of LoadMap (CGameSettings.cpp) */
+    void        ReadMapFileChecksum(const msvc6::MsvcString &name);
     int         CountHumans() const;
     msvc6::MsvcString *GetMapTitle(msvc6::MsvcString *out) const;
     void        SetPlayerName2(int player, const msvc6::MsvcWString &name);
@@ -173,6 +175,7 @@ game::CGameSettings *CC_THISCALL S4R_CGameSettings_ctor(game::CGameSettings *sel
 void        CC_THISCALL S4R_CGameSettings_dtor(game::CGameSettings *self);
 void        CC_THISCALL S4R_CGameSettings_Reset(game::CGameSettings *self);
 bool        CC_THISCALL S4R_CGameSettings_CheckMap(game::CGameSettings *self, const msvc6::MsvcString *name, int checksum);
+void        CC_THISCALL S4R_CGameSettings_ReadMapFileChecksum(game::CGameSettings *self, const msvc6::MsvcString *name); /* 0x4EE380 (ret 4) */
 bool        CC_THISCALL S4R_CGameSettings_LoadMap(game::CGameSettings *self, msvc6::MsvcString name, int human, int hostAddress, int preview,
                                                   int checksums, int setup, int aiType, int mode, int twoPlayers, int notTwo);
 int         CC_THISCALL S4R_CGameSettings_CountHumans(game::CGameSettings *self);

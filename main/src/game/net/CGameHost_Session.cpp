@@ -22,8 +22,6 @@
 
 /* 0x575100 (thiscall, no arguments; plain ret): the receive step of the poll, which pops the engine's messages and handles
  * each one (S4R_CGameHost_ReceiveMessages, CGameHost_Receive.cpp) */
-/* 0x57EA30 (thiscall on the block, no arguments; returns the block; not rebuilt): the network engine's constructor */
-#define NetEngineConstruct ((void *(CC_THISCALL *)(void *))0x0057EA30)
 #include "game/CPlayerManager.hpp"
 #include "game/StateList.hpp"
 #include "game/CTextMsgHandler.hpp"
@@ -416,8 +414,8 @@ bool CGameHost::FlushEventQueue()
     return true;
 }
 
-/* 0x57E9C0 (cdecl, no arguments; ret 0; returns eax): see the header. The constructor 0x57EA30 is called through its address; its
-   result is this, the listing's last instruction. */
+/* 0x57E9C0 (cdecl, no arguments; ret 0; returns eax): see the header. The constructor 0x57EA30 is CSimpleNet::Construct; its
+   result is the block, the listing's last instruction. */
 void *CGameHost::CreateEngine()
 {
     if (game::net::SWinsockLibrary::WSAStartup() == nullptr)
@@ -425,7 +423,7 @@ void *CGameHost::CreateEngine()
     void *const block = game_new(0x11AC);
     if (!block)
         return NULL;
-    return NetEngineConstruct(block);
+    return reinterpret_cast<game::net::CSimpleNet *>(block)->Construct();
 }
 
 /* 0x579490 (thiscall, no arguments; ret 0; always true): see the header. The two pushes are the inlined PushStateInlined of the

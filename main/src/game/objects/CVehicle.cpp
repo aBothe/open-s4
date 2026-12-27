@@ -1293,21 +1293,13 @@ uint8_t CC_THISCALL S4R_CVehicle_QueueWalkTasks(game::simulation::CVehicle *self
     return result;
 }
 
-/* 0x468F60 (thiscall, seven stack arguments; ret 0x1C; returns this). Not rebuilt: the port did not match the listing
-   (the byte +0x45 and +0x21 stores are missing, and a health store the listing does not have). The body is the original's,
-   called by its address; the callers (CWheeler, CCatapult) use this member. */
-game::simulation::CVehicle *game::simulation::CVehicle::ConstructCreated(int32_t x, int32_t y, uint32_t player, uint32_t id,
-                                                                         uint32_t type, int32_t heading, uint32_t finished)
-{
-    using Fn = CVehicle *(CC_THISCALL *)(CVehicle *, int32_t, int32_t, uint32_t, uint32_t, uint32_t, int32_t, uint32_t);
-    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00468F60u))(this, x, y, player, id, type, heading, finished);
-}
-
-/* 0x469300 (thiscall, one argument: the stream; ret 4; returns this). Not rebuilt: the port body was not verified against the listing
-   (the throw path, the text reads and the task loop), so the original runs, called by its address; the callers use this member. */
+/* 0x469300 (thiscall, one argument: the stream; ret 4; returns this). Not rebuilt yet: its body reads text values through
+   the stream (a float by single-character reads and atof, a signed char), runs the record loop of PersistenceRegistry::ReadObject
+   and __RTDynamicCast, and has an unwind frame (handler 0x5B40CD) that is not traced. The original runs, called by its address. */
 game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream &stream)
 {
     using Fn = CVehicle *(CC_THISCALL *)(CVehicle *, msvc6::IStream *);
     return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00469300u))(this, &stream);
 }
+
 

@@ -298,6 +298,11 @@ public:
      * and reads its address back. See CSimpleNet.cpp. */
     bool OpenSockets();
 
+    /* 0x57EA30 (thiscall on the block of 0x11AC bytes that CreateEngine allocates, no stack argument; plain ret; returns this):
+     * the constructor body. It builds the two list sentinels, the message (from the empty literal at 0x6829C4), the zeroed fields
+     * and then runs StartWinsock, CollectLocalAddresses and OpenSockets in turn while each returns true. See CSimpleNet_Construct.cpp. */
+    CSimpleNet *Construct();
+
     /* ---- data members: the offsets are the ones the original uses (each one is pinned by a static_assert below) ---- */
 
     const void *vtable;               /* +0x00: the vtable (0x6044AC), stored by DestructBody */
@@ -363,6 +368,7 @@ bool CC_THISCALL S4R_CSimpleNet_SendRecordTo(game::net::CSimpleNet *self, const 
 bool CC_THISCALL S4R_CSimpleNet_SendBroadcastOverNodes(game::net::CSimpleNet *self, const uint8_t *record); /* 0x580210 */
 bool CC_THISCALL S4R_CSimpleNet_CollectLocalAddresses(game::net::CSimpleNet *self); /* 0x57F520 */
 bool CC_THISCALL S4R_CSimpleNet_OpenSockets(game::net::CSimpleNet *self); /* 0x57F760 */
+void *CC_THISCALL S4R_CSimpleNet_Construct(game::net::CSimpleNet *self); /* 0x57EA30 */
 
 static_assert(sizeof(game::net::CSimpleNet::SendBlock) == 0x812, "CSimpleNet::SendBlock is 0x812 bytes");
 static_assert(sizeof(game::net::CSimpleNet::NodeList) == 0xC, "CSimpleNet::NodeList is 0xC bytes");

@@ -19,7 +19,7 @@
  *   0x4EFDD0  number of human players, 0x4EFDF0 the file name of a path, 0x4EFF30 that of the map,
  *   0x4EFF60  set the second name of a player
  *   0x4ED430  ShowHtml: open a file or URL with the shell (in the same source file)
- * Not rebuilt (no caller): 0x4EE380, LoadMap's map part without the settings.
+ *   0x4EE380  ReadMapFileChecksum: LoadMap's map part without the settings (no caller)
  */
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
@@ -401,6 +401,38 @@ bool CGameSettings::CheckMap(const msvc6::MsvcString &name, int checksum)
     bool ok = checksum == sum;
     path.Free();
     return ok;
+}
+
+/* 0x4EE380 (thiscall, one argument: the map name, a MsvcString by reference; ret 4; the result is not used). The map part of
+   LoadMap: the name is copied to m_mapFile, the path is the name (bug of the original kept, as in CheckMap: a "Map\" in front is
+   overwritten), and the map is opened through MapAccess. On an open error m_mapId is 0 and nothing else is read. Otherwise the
+   player count and the map data are read, and m_mapChecksum is the checksum. The path's release is the unwind action. */
+void CGameSettings::ReadMapFileChecksum(const msvc6::MsvcString &name)
+{
+    m_mapId       = 0;
+    m_mapChecksum = 0;
+    m_mapFile.Assign(name);
+    msvc6::MsvcString path;
+    path.InitEmpty();
+    msvc6::UnwindGuard releasePath([&path] { path.ReleaseShared(); });
+    const char *text = name.CStr();
+    if (crt_strstr(text, "Map\\") != text)
+        path.Assign("Map\\");
+    /* bug of the original kept: the "Map\" just put in front is overwritten by the name */
+    path.Assign(m_mapFile);
+    wchar_t wpath[0x200];
+    MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, path.CStr(), -1, wpath, 0x200);
+    int err = 0;
+    MA_OpenMapFile(wpath, &m_mapId, &err, 1);
+    if (err != 0) {
+        m_mapId = 0;
+        return;
+    }
+    int players = 0, mapSize = 0, mapType = 0, mapFlags = 0, dataTwentyEight = 0, dataTwentyFour = 0;
+    MA_GetNumberOfPlayers(&players);
+    MA_GetMapData(&mapSize, &mapType, &mapFlags, &dataTwentyEight, &dataTwentyFour);
+    m_mapChecksum = MapChecksum(m_mapId, players, mapSize, mapType, mapFlags);
+    MA_CloseMapFile();
 }
 
 /* the description of a map in the current language: $NAME$ stands for the texts NAME_DESC and NAME_TIPS of the
@@ -830,6 +862,11 @@ void CC_THISCALL S4R_CGameSettings_Reset(CGameSettings *self) { self->Reset(); }
 bool CC_THISCALL S4R_CGameSettings_CheckMap(CGameSettings *self, const msvc6::MsvcString *name, int checksum)
 {
     return self->CheckMap(*name, checksum);
+}
+void CC_THISCALL S4R_CGameSettings_ReadMapFileChecksum(CGameSettings *self, const msvc6::MsvcString *name)
+{
+    self->ReadMapFileChecksum(*name);
+    S4R_NO_TAIL_JUMP();
 }
 bool CC_THISCALL S4R_CGameSettings_LoadMap(CGameSettings *self, msvc6::MsvcString name, int human, int hostAddress, int preview,
                                            int checksums, int setup, int aiType, int mode, int twoPlayers, int notTwo)

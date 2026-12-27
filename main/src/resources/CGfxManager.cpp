@@ -33,7 +33,7 @@
  *
  * The C++ try/catch blocks of the original (catch (CBBFileException&) around the BaseLib file functions)
  * are emulated with CATCH_TYPE_TRY. Not rebuilt (no caller anywhere): 0x584640 (a loader of .gf5/.gf6
- * files), 0x587EB0, 0x587F90, 0x587FF0, 0x588080 and 0x5880B0 which only they call.
+ * files), 0x587EB0, 0x587F90, 0x587FF0 and 0x588080 which only they call.
  */
 #include "s4.h"
 #include "util/GameHeap.hpp"
@@ -855,9 +855,157 @@ CFileEx *CC_THISCALL S4R_CGfxManager_MapFile(CGfxManager *self, MsvcString name,
 void CC_THISCALL S4R_CGfxManager_ShowError(CGfxManager *self, MsvcString text) { self->ShowError(text); }
 bool CC_THISCALL S4R_CGfxManager_PutAccessoryIcons(CGfxManager *self) { return self->PutAccessoryIcons(); }
 bool CC_THISCALL S4R_CGfxManager_PutLandscapeObjects(CGfxManager *self) { return self->PutLandscapeObjects(); }
+/* An index list entry: data[5 + index] (the header is 0x14 bytes, i.e. five dwords). */
+static uintptr_t IndexEntry(const GfxIndexList &list, int32_t index)
+{
+    return list.data[5 + index];
+}
+
+/* (entry - listBase - 0x14) / 4, signed: the index of an entry (a pointer into the list at listBase) */
+static int32_t IndexListPosition(uintptr_t entry, uintptr_t listBase)
+{
+    return (static_cast<int32_t>(entry - listBase) - 0x14) / 4;
+}
+
+/* 0x5880B0 (thiscall, six arguments: file, value, and four int out pointers; ret 0x18; returns true on every path).
+ * Finds the image number `value` of `file` in its index lists: a dil entry (a direction), and in the next level an entry of
+ * the jil list (the other files) or of the sil list (flagged files). The names are guesses from the listing:
+ *   indexOut    (out3): -1, or for flagged files the job (building files: jil) or sequence (other files: sil) of the direction
+ *   entryOut    (out4): the dil index (direction) of the image; the last one when no entry holds it
+ *   subEntryOut (out5): the index of the image's entry inside that direction
+ *   frameOut    (out6): the image's offset from the first image of its entry, or the frame count minus one
+ * The GUI file (m_guiFile) returns `value` in indexOut and leaves out5 and out6 untouched.
+ * Kept as the original does: the walk back over dil entries is not bounded. */
+bool CGfxManager::FindImageEntry(unsigned file, unsigned value, int *indexOut, int *entryOut, int *subEntryOut, int *frameOut)
+{
+    *entryOut = -1;
+    if (static_cast<int>(file) == m_guiFile) {
+        *indexOut = static_cast<int>(value);
+        return true;
+    }
+    *indexOut = -1;
+
+    if (file >= 10 && file < 20) {
+        /* building files: the dil entries are the directions, each entry a pointer into gil[file] */
+        const int32_t directionCount = static_cast<int32_t>(dil[file].count);
+        const uintptr_t gilBase = reinterpret_cast<uintptr_t>(gil[file].data);
+        int32_t directionIndex = 0;
+        int32_t imageIndex = 0;
+        bool found = false;
+        for (; directionIndex < directionCount; ++directionIndex) {
+            imageIndex = IndexListPosition(IndexEntry(dil[file], directionIndex), gilBase);
+            if (static_cast<uint32_t>(imageIndex) >= value) {
+                found = true;
+                break;
+            }
+        }
+        if (found) {
+            *entryOut = directionIndex;
+            if (static_cast<uint32_t>(imageIndex) != value) {
+                /* the entry before holds the image: walk back over the entries that start at the gil list's first image */
+                *entryOut = directionIndex - 1;
+                if (IndexEntry(dil[file], *entryOut) == gilBase + 0x14) {
+                    do {
+                        --*entryOut;
+                    } while (IndexEntry(dil[file], *entryOut) == gilBase + 0x14);
+                }
+            }
+            if (SequenceIndexFlags()[file] != 0) {
+                /* the job of the direction: the one before the first jil entry (a pointer into dil[file]) past it */
+                const uintptr_t dilBase = reinterpret_cast<uintptr_t>(dil[file].data);
+                const uint32_t jobs = jil[file].count;
+                uint32_t job = 0;
+                while (job < jobs && IndexListPosition(IndexEntry(jil[file], static_cast<int32_t>(job)), dilBase) <= *entryOut)
+                    ++job;
+                *indexOut = static_cast<int32_t>(job) - 1;
+            }
+            /* the offset of the direction's first image from the image number */
+            const int32_t directionStart = IndexListPosition(IndexEntry(dil[file], *entryOut), gilBase);
+            *frameOut = directionStart - static_cast<int32_t>(value);
+            *subEntryOut = 0;
+            return true;
+        }
+
+        /* no entry reaches the image: the last direction, its frame count minus one */
+        *entryOut = directionCount - 1;
+        *subEntryOut = 0;
+        *frameOut = static_cast<int32_t>(GetJobFrameCount(file, static_cast<unsigned>(*entryOut), 0)) - 1;
+        if (SequenceIndexFlags()[file] != 0)
+            *indexOut = static_cast<int32_t>(jil[file].count) - 1;
+        return true;
+    }
+
+    /* other files: the jil entries are the jobs, each a pointer into the dil list of its job; the dil entries index gil */
+    const uint32_t jobCount = jil[file].count;
+    if (jobCount != 0) {
+        const uint32_t lastDirectionIndex = static_cast<uint32_t>(DirectionCounts()[file]) - 1;
+        const uintptr_t gilBase = reinterpret_cast<uintptr_t>(gil[file].data);
+        for (uint32_t job = 0; job < jobCount; ++job) {
+            const uintptr_t *directions = reinterpret_cast<const uintptr_t *>(IndexEntry(jil[file], static_cast<int32_t>(job)));
+            uint32_t direction = 0;
+            bool found = false;
+            int32_t imagePosition = 0;
+            if (lastDirectionIndex != 0) {
+                do {
+                    imagePosition = IndexListPosition(directions[direction], gilBase);
+                    if (static_cast<uint32_t>(imagePosition) >= value) {
+                        found = true;
+                        break;
+                    }
+                    ++direction;
+                } while (direction < lastDirectionIndex);
+            }
+            if (!found)
+                continue;
+
+            *entryOut = static_cast<int32_t>(job);
+            *subEntryOut = static_cast<int32_t>(direction);
+            if (static_cast<uint32_t>(imagePosition) != value) {
+                /* the image is in the entry before: the previous direction, or the last one of the previous job */
+                if (*subEntryOut != 0)
+                    --*subEntryOut;
+                else
+                    --*entryOut;
+            }
+            const uintptr_t *holder = reinterpret_cast<const uintptr_t *>(IndexEntry(jil[file], *entryOut));
+            const int32_t holderPosition = IndexListPosition(holder[*subEntryOut], gilBase);
+            *frameOut = static_cast<int32_t>(value) - holderPosition;
+            if (SequenceIndexFlags()[file] != 0) {
+                const uint32_t sequenceCount = sil[file].count;
+                bool sequenceFound = false;
+                for (uint32_t sequence = 0; sequence < sequenceCount; ++sequence) {
+                    const uint32_t sequencePosition = (static_cast<uint32_t>(IndexEntry(sil[file], static_cast<int32_t>(sequence))) - 0x14) >> 2;
+                    if (sequencePosition > static_cast<uint32_t>(*entryOut)) {
+                        *indexOut = static_cast<int32_t>(sequence) - 1;
+                        sequenceFound = true;
+                        break;
+                    }
+                }
+                if (!sequenceFound)
+                    *indexOut = static_cast<int32_t>(sequenceCount) - 1;
+            }
+            return true;
+        }
+    }
+
+    /* no job reaches the image: the last job and the last direction of the file */
+    *entryOut = static_cast<int32_t>(jobCount) - 1;
+    *subEntryOut = static_cast<int32_t>(dil[file].count) - 1;
+    *frameOut = static_cast<int32_t>(GetJobFrameCount(file, static_cast<unsigned>(*entryOut), static_cast<int>(dil[file].count) - 1)) - 1;
+    if (SequenceIndexFlags()[file] != 0)
+        *indexOut = static_cast<int32_t>(sil[file].count) - 1;
+    return true;
+}
+
 unsigned CC_THISCALL S4R_CGfxManager_GetJobFrameCount(CGfxManager *self, unsigned file, unsigned job, int dir)
 {
     return self->GetJobFrameCount(file, job, dir);
+}
+bool CC_THISCALL S4R_CGfxManager_FindImageEntry(CGfxManager *self, unsigned file, unsigned value, int *indexOut, int *entryOut, int *subEntryOut, int *frameOut)
+{
+    const bool result = self->FindImageEntry(file, value, indexOut, entryOut, subEntryOut, frameOut);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 bool CC_THISCALL S4R_CGfxManager_GetJobRange(CGfxManager *self, unsigned file, int job, int *first, int *last)
 {

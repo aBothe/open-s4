@@ -16,12 +16,9 @@ public:
        is not reproduced. */
     CTextManager *Construct(int language);
 
-    /* 0x4F5250 (thiscall, two arguments: the file name and a flag; ret 8; not rebuilt, it has a catch block): reads a text file
-       into the table */
-    void Load(const char *path, int append)
-    {
-        reinterpret_cast<void (CC_THISCALL *)(CTextManager *, const char *, int)>(0x004F5250)(this, path, append);
-    }
+    /* 0x4F5250 (thiscall, two arguments: the file name and the append flag; ret 8; returns al): reads a text file into the
+       table (CTextManager.cpp). The original's catch of a BaseLib file exception returns false. */
+    bool Load(const char *path, bool append);
 
     /* 0x4F5090 (thiscall, three arguments: the data, its length and the append flag; ret 0xC): splits the text dat data into
        the table. Each record is an int length and that many bytes; a missing record gets an empty string unless append is set.
@@ -36,5 +33,6 @@ public:
 /* the hook entry (thiscall, ret 4) */
 resources::CTextManager *CC_THISCALL S4R_CTextManager_Construct(resources::CTextManager *self, int language); /* 0x4F4ED0 */
 bool CC_THISCALL S4R_CTextManager_ExtractStrings(resources::CTextManager *self, const uint8_t *data, int32_t length, bool append); /* 0x4F5090 */
+bool CC_THISCALL S4R_CTextManager_Load(resources::CTextManager *self, const char *path, bool append); /* 0x4F5250 */
 
 #endif

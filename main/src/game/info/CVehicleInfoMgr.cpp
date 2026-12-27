@@ -3,7 +3,7 @@
  * @brief CVehicleInfoMgr (namespace game::info; vtable 0x005CB158, slot 0 is the init 0x0046C790)
  * @details
  *   `src/game/info/CVehicleInfoMgr.cpp` (with `CVehicleInfoMgr.hpp`)
- *   the init 0x0046C790 (`Init`, hooked); the XML loader it calls (0x0046C810) stays original.
+ *   the init 0x0046C790 (`Init`, hooked); the XML loader it calls (0x0046C810, `LoadXml`) is in CVehicleInfoMgr_LoadXml.cpp.
  */
 
 /* game/info/CVehicleInfoMgr.cpp - the init of the vehicle info manager. Rebuilt from 0x0046C790:
@@ -11,7 +11,7 @@
    2. Set the flag, clear the 0x2B2-dword record table at 0x007320C8.
    3. For each node of the list at 0x005CB058 (12 bytes: d, c, p; the list ends at a null p), copy the 23 dwords at p to the record
       at index d + 6*c, and set the byte at that record's +0x58 to 1.
-   4. Unless loadFile is nonzero, call the XML loader 0x0046C810 on this. */
+   4. Unless loadFile is nonzero, call the XML loader (0x0046C810, LoadXml) on this. */
 #include <string.h>
 
 #include "StoreVtable.hpp"
@@ -64,8 +64,7 @@ void CVehicleInfoMgr::Init(uint8_t force, uint8_t loadFile) {
     }
 
     if (loadFile == 0) {
-        using LoadXmlFn = void(CC_THISCALL *)(void *);
-        reinterpret_cast<LoadXmlFn>(static_cast<uintptr_t>(kLoadXmlAddr))(this);
+        LoadXml();
     }
 }
 

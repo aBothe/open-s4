@@ -1,9 +1,62 @@
 /* resources/CTextManager.cpp - CTextManager: the constructor (0x4F4ED0). */
 #include "s4.h"
 #include "resources/CTextManager.hpp"
+#include "io/CFile.hpp"
+#include "io/CFileEx.hpp"
+#include "util/GameHeap.hpp"
 #include "BBSupportImports.h"
 
+using msvc6::CatchTypeFrame; /* the CATCH_TYPE_TRY macro names it unqualified */
+
 namespace resources {
+
+/* the table of the text file: 0xEFC entries of 4 bytes (0x3BF0 bytes), zeroed when first allocated */
+constexpr uint32_t kTableBytes = 0x3BF0;
+
+/* the try block of Load (0x4F5250): the file is opened, the table is allocated when it is null, the file's size is taken and a
+   buffer of that size is read. Returns false when a CBBFileException was thrown: the original's catch resumes after the try, and
+   the buffer, when one was allocated, is then not freed (bug of the original kept). */
+static bool __attribute__((noinline)) TryReadTextFile(CTextManager *self, io::CFileEx *file, const char *path, uint8_t **buffer,
+                                                      int32_t *readCount, int32_t *size)
+{
+    volatile CatchTypeFrame frame;
+    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+        S4R_CFileEx_OpenC(FileEx_Base(file), path, 6, 0, FILEEX_H, 0x5C);
+        if (self->table == nullptr) {
+            self->table = util::NewBytes<uint32_t>(kTableBytes);
+            __builtin_memset(self->table, 0, kTableBytes);
+        }
+        *size       = static_cast<int32_t>(S4R_CFileEx_GetSize(file));
+        *buffer     = util::NewBytes<uint8_t>(static_cast<size_t>(*size));
+        *readCount  = S4R_CFileEx_Read(FileEx_Base(file), *buffer, 1, *size, FILEEX_H, 0x6E);
+        CatchType_End(frame);
+        return true;
+    }
+    return false;
+}
+
+/* 0x4F5250 (thiscall, two arguments: the file name and the append flag; ret 8; returns al). The file is read whole into a buffer
+   and split by ExtractStrings. A short read gives false. The file is closed twice on the normal path (after the read, then in the
+   destructor), as the original does. */
+bool CTextManager::Load(const char *path, bool append)
+{
+    io::CFileEx file;
+    FileEx_Construct(&file);
+    uint8_t *buffer    = nullptr;
+    int32_t  readCount = 0;
+    int32_t  size      = 0;
+    if (!TryReadTextFile(this, &file, path, &buffer, &readCount, &size)) {
+        FileEx_Destruct(&file);
+        return false;
+    }
+    S4R_CFileEx_Close(FileEx_Base(&file), FILEEX_H, 0x92);
+    bool result = false;
+    if (readCount >= size)
+        result = ExtractStrings(buffer, size, append);
+    util::Free(buffer);
+    FileEx_Destruct(&file);
+    return result;
+}
 
 /* 0x4F4ED0 (thiscall, ret 4). The language's file "Txt\\S4_Texts.dat<n>" is loaded; for a language other than 1 the files of the
    languages 0 and 1 follow (the arguments of Load as in the listing). The two format strings are read from the game's data
@@ -112,6 +165,13 @@ resources::CTextManager *CC_THISCALL S4R_CTextManager_Construct(resources::CText
 bool CC_THISCALL S4R_CTextManager_ExtractStrings(resources::CTextManager *self, const uint8_t *data, int32_t length, bool append)
 {
     const bool result = self->ExtractStrings(data, length, append);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CTextManager_Load(resources::CTextManager *self, const char *path, bool append)
+{
+    const bool result = self->Load(path, append);
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -168,7 +168,15 @@ public:
        name is a guess. */
     void ChangeType(unsigned newType, uint8_t sendGoal, uint8_t addToSector);
 
-    uint8_t roleOwned;                 /* +0x60: nonzero when the role object belongs to the settler (freed with it) */
+    /* 0x453F20 (thiscall, two stack arguments: the new type and the building id; ret 8; void). Nothing when OutOfAction is set.
+       Otherwise ChangeType(newType, sendGoal 1, addToSector 0), then the role's slot 12 (CallSetWord20) gets the building id (the
+       role is read after the change: the change can give a new role), then the settler gets the CEntityEvent {0x5C2524, event 1,
+       type 0, data0 = building id, 0, 0} through its vtable slot 20. No caller is in the image (no call, vtable slot or immediate
+       refers to 0x453F20), so the name is a guess and eax at exit is not used. The original's EH frame (FuncInfo 0x60FE00) has one
+       unwind action (0x5B3770: store the event's vtable, 0x41A220) and nothing runs on the normal path: not reproduced. */
+    void ChangeTypeForBuilding(unsigned newType, unsigned buildingId);
+
+    uint8_t roleOwned;                /* +0x60: nonzero when the role object belongs to the settler (freed with it) */
     game::roles::ISettlerRole *role;   /* +0x64: the settler's role object (its vtable is the role's class) */
 };
 
@@ -179,6 +187,7 @@ static_assert(offsetof(CSettler, role) == 0x64, "role");
 
 /* the hook entries (thiscall unless noted) */
 void CC_THISCALL S4R_CSettler_ChangeType(game::simulation::CSettler *self, unsigned newType, unsigned sendGoal, unsigned addToSector); /* 0x453C50 (ret 0xC) */
+void CC_THISCALL S4R_CSettler_ChangeTypeForBuilding(game::simulation::CSettler *self, unsigned newType, unsigned buildingId); /* 0x453F20 (ret 8) */
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simulation::CSettler *self, unsigned word0C, int id);
 void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self);
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructFromStream(game::simulation::CSettler *self, msvc6::IStream *stream); /* 0x4536F0 (ret 4) */

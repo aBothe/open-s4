@@ -838,6 +838,17 @@ struct Hook {
 static const hooks::Hook kHooks[] = {
     /* WinMain stays the first entry: tools/checkrets.py finds the table by it and skips anything above */
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
+    {0x00453F20, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSettler_ChangeTypeForBuilding, "game::simulation::CSettler::ChangeTypeForBuilding (0x453F20 ret 8 void; name guessed; no caller in image)"},
+    {0x00468F60, {0x6A, 0xFF, 0x68, 0x6C, 0x40}, (void *)S4R_CVehicle_ConstructCreated, "CVehicle::ConstructCreated"},
+    {0x0046C810, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CVehicleInfoMgr_LoadXml, "game::info::CVehicleInfoMgr::LoadXml (0x46C810; thiscall; ret 0)"},
+    {0x00577AD0, {0x83, 0xEC, 0x68, 0x53, 0x55}, (void *)S4R_CGameHost_OnJoinRequest, "game::net::CGameHost::OnJoinRequest (0x577AD0; thiscall; ret 4; al = 1; handler slot 0x9C)"},
+    {0x0057A310, {0x81, 0xEC, 0x6C, 0x04, 0x00}, (void *)S4R_CGameHost_OnJoinRecordFromClient, "game::net::CGameHost::OnJoinRecordFromClient (0x57A310; handler slot 0x40; thiscall; ret 4; al = 1; name is a guess)"},
+    {0x0057AB40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_OnGameInitFinished, "game::net::CGameHost::OnGameInitFinished (0x57AB40; handler slot 0x7C; thiscall; ret 4; al = 1; name is a guess; SEH frame not reproduced)"},
+    {0x0057EA30, {0x6A, 0xFF, 0x68, 0x31, 0xEA}, (void *)S4R_CSimpleNet_Construct, "CSimpleNet::Construct (0x57EA30)"},
+    {0x005880B0, {0x51, 0x53, 0x55, 0x8B, 0x6C}, (void *)S4R_CGfxManager_FindImageEntry, "CGfxManager::FindImageEntry (0x5880B0; thiscall; ret 0x18)"},
+    {0x00588970, {0x51, 0x8A, 0x44, 0x24, 0x08}, (void *)S4R_CFile_AppendModeText, "CFile::AppendModeText (0x588970; thiscall; ret 8)"},
+    {0x004EE380, {0x6A, 0xFF, 0x68, 0x4C, 0x99}, (void *)S4R_CGameSettings_ReadMapFileChecksum, "CGameSettings::ReadMapFileChecksum"},
+    {0x004F5250, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CTextManager_Load, "CTextManager::Load"},
     {0x00423950, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_EcoVector_InsertDword, "game::ecosector::EcoVector::InsertDword (0x423950; thiscall; ret 8; returns iterator)"},
     {0x0042CA20, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CBuildingSiteRole_PostEventToPiles, "CBuildingSiteRole::PostEventToPiles (0x42CA20; thiscall; ret 4; eax not reproduced)"},
     {0x0043AA50, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CStorageBuildingRole_ProduceForNextKey, "game::roles::buildings::CStorageBuildingRole::ProduceForNextKey (0x43AA50; thiscall; ret 0; void)"},

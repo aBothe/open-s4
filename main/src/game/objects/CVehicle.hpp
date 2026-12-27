@@ -368,5 +368,6 @@ void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self
 void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self);
 int CC_THISCALL S4R_CVehicle_UpdateProgress(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self);
+game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_ConstructCreated(game::simulation::CVehicle *self, int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished); /* 0x468F60 (ret 0x1C) */
 
 #endif
