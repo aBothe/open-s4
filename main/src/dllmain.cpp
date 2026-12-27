@@ -631,6 +631,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "util/ProfileTimerReport.hpp"
 #include "util/DumpQuotedString.hpp"
 #include "util/TraceFormatted.hpp"
+#include "game/buildings/BuildingFootprint.hpp"
 #include "config/ConfigMapKey.hpp"
 #include "game/states/InGameDialogProcs.hpp"
 #include "game/states/Dialog1EControls.hpp"
@@ -7553,6 +7554,14 @@ static const hooks::Hook kHooks[] = {
     {0x00469300, {0x6A, 0xFF, 0x68, 0xCD, 0x40}, (void *)S4R_CVehicle_LoadBase, "game::simulation::CVehicle::LoadBase (0x469300; thiscall; ret 4; returns this)"},
     {0x004B2680, {0x6A, 0xFF, 0x68, 0xF8, 0x6A}, (void *)S4R_CLogic_Construct, "game::simulation::CLogic::Construct (0x4B2680; thiscall; no argument; ret 0; returns this)"},
     {0x0049FD50, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CEcoSectorManager_Construct, "game::ecosector::CEcoSectorManager::Construct (0x49FD50; thiscall; ret 0)"},
+    {0x005963E0, {0x6A, 0xFF, 0x68, 0x92, 0x00}, (void *)S4R_CConfigManager_SetCommandLine, "config::CConfigManager::SetCommandLine (slot 2 of 0x604EF0; 0x5963E0; thiscall; ret 0xC; bool in al)"},
+    {0x00410AB0, {0x51, 0x8A, 0x44, 0x24, 0x08}, (void *)S4R_DwordVector_ConstructWithValue_410AB0, "util::ConstructDwordVectorWithValue (0x410AB0; cdecl; two arguments; ret 0; returns the vector)"},
+    {0x00454990, {0x8A, 0x0D, 0x48, 0xC4, 0x72}, (void *)S4R_PairedBufferRecord_DestroyArrayAtExit, "game::unnamed::PairedBufferRecord::DestroyArrayAtExit (0x454990; cdecl; ret 0; at-exit array 0x72E148 guard 0x72C448)"},
+    {0x00420680, {0x8A, 0x0D, 0xA8, 0xCF, 0x68}, (void *)S4R_BuildingFootprint_DestroyTableAtExit, "game::buildings::BuildingFootprint::DestroyTableAtExit (0x420680; cdecl; ret 0; at-exit table 0x68CFB0 guard 0x68CFA8)"},
+    {0x00485480, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameScriptManager_TimeLimitVictory, "game::script::CGameScriptManager::TimeLimitVictory (0x485480; cdecl; ret 0; the mode 3 callback at +0x638; victory event 0x37 from 60 minutes on)"},
+    {0x004FDB80, {0x6A, 0xFF, 0x68, 0x20, 0xA2}, (void *)S4R_CEcoTreeNode_AddSiteCandidates, "game::ecosector::CEcoTreeNode::AddSiteCandidates (0x4FDB80; thiscall; ret 0xC)"},
+    {0x005674E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_InGameDialog1D_MessageProc, "In-game dialog 0x1D message procedure (0x5674E0; controls 0x4D4..0x4E0)"},
+    {0x00475A50, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CMapObjectMgr_Load, "game::simulation::CMapObjectMgr::Load (0x475A50; thiscall; ret 4)"},
     {0x0041A650, {0x8B, 0xC1, 0x50, 0x8A, 0x48}, (void *)S4R_CPile_AddReserve, "game::simulation::CPile::AddReserve (0x41A650)"},
     {0x0059AEF0, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_ProfileTimer_Start, "util::ProfileTimer::Start (0x59AEF0)"},
     {0x0059AF10, {0x56, 0x8B, 0xF1, 0x8D, 0x46}, (void *)S4R_ProfileTimer_Stop, "util::ProfileTimer::Stop (0x59AF10)"},

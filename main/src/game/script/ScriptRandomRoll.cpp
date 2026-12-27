@@ -81,25 +81,12 @@ namespace game::script {
 
 namespace {
 
-const uint32_t kRandomSeedOffset = 0x4C;       /* the seed dword of the shared random, in the state object at 0xA32A04 */
-const uint32_t kRandomCountOffset = 0x50;      /* the call count dword of the shared random, in the same object */
 const uint32_t kFtol = 0x005B043E;             /* _ftol (the CRT thunk the original calls) */
 const float kRandomScale = 1.52587890625e-05f; /* 1/65536, the float at 0x5D6534 */
 const double kLowerLimit = 1.0;                /* the double at 0x5D6540 */
 const double kUpperLimit = 10000.0;            /* the double at 0x5D6538 */
 
 #define S4R_ROLL_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "memory"
-
-/* one draw of the shared game random: count++, seed = seed * 0x6C078965 + 1, returns the high word of the seed (0..0xFFFF) */
-uint32_t DrawHighWord()
-{
-    uint8_t *state = reinterpret_cast<uint8_t *>(game::CGameClock::Current());
-    uint32_t *count = reinterpret_cast<uint32_t *>(state + kRandomCountOffset);
-    uint32_t *seed = reinterpret_cast<uint32_t *>(state + kRandomSeedOffset);
-    *count = *count + 1u;
-    *seed = *seed * 0x6C078965u + 1u;
-    return *seed >> 16;
-}
 
 /* _ftol(r * (1/65536) * x), with the product in x87 extended precision as the original computes it (fild, fmul, fmul, call
    _ftol). The value is below 10000, so the low dword of the 64-bit result is the number. */
@@ -138,7 +125,7 @@ int CC_CDECL S4R_LuaRandomRoll(void)
     const double x = lua::GetNumber(lua::Lua2C(1));
     int32_t result = 0;
     if (x >= kLowerLimit && x <= kUpperLimit)
-        result = ScaledRoll(x, DrawHighWord());
+        result = ScaledRoll(x, game::CGameClock::Instance().DrawRandomHighWord());
     return PushResult(holder, result);
 }
 

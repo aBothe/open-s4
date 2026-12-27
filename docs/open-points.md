@@ -426,6 +426,16 @@ their caller now uses them directly.
   class layout is not proven). 0x4423F0 and 0x47A500 are VC6 `std::vector` / `std::list` instances.
 - No reference found: 0x4BBB20, 0x4BBC30, 0x4E6560, 0x49DE20, 0x505590, 0x5092A0, 0x510550. 0x4B20A0 is a `std::list` instance.
 
+Sixth wave (hook total 6948): config command-line loader (0x5963E0), `CEcoTreeNode::AddSiteCandidates` (0x4FDB80),
+mode-3 time limit victory (0x485480), `CMapObjectMgr::Load` (0x475A50), dialog 0x1D procedure (0x5674E0), two at-exit
+table destructors (0x420680, 0x454990) and a vector constructor (0x410AB0). 186 referenced entries without a hook were
+classified; most are standard-library instances.
+
+- Not run by any test: 0x485480, 0x4FDB80 (checked against the listing only), 0x5674E0 (dialog 4, control 0x2EC), 0x410AB0.
+- Game code still original: 0x4034F0 (sparse map save), 0x4039F0, 0x408770, 0x408E60, 0x40C560 (tree helpers or owner
+  not proven), 0x4A22C0 (x87 fill), 0x4E9F30 (system event handler), 0x4EAAA0, 0x5754C0 (netgame.ini reader, 7 KB),
+  0x577540 (CGameHost handler 0xA0; the probe byte at +0x83C conflicts with `CGameHostRecordTest`'s int at +0x840).
+
 ## 4. Merge candidates (report only, no code change)
 
 From the vtable scan of the role classes (`RoleCatalog.hpp`, 28 vtables; the scan script is in a scratchpad, not in the

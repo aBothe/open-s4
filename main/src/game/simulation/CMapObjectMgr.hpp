@@ -7,6 +7,8 @@
 #include "msvc6_deque.h"
 #include "game/ecosector/EcoVector.hpp"
 
+namespace io { class CMapFile; }
+
 namespace game::simulation {
 
 class CMapObjectMgr {
@@ -69,6 +71,15 @@ public:
        of the killed list after the push (begin.cur, 0 when none). CMapObjectMgr_Kill.cpp */
     uint32_t Kill(uint32_t id, int attacker);
 
+    /* the list vectors (+0x00 and +0x14) resized to 32 records, each new record a copy of value (the original's inline code in
+       0x475150 and 0x475A50: count below 32 inserts at the end, above 32 erases from index 32). Count48 is the signed count. */
+    static void ResizeListsTo32(game::ecosector::EcoVector &lists, const msvc6::DequeRecord<uint16_t> &value);
+
+    /* 0x475A50 (thiscall, one stack argument: the chunk file; ret 4): loads the map objects of a save (chunk 0xAA): the trace
+       "CMapObjectMgr load", the text of the chunk in an istringstream, the version (1), the id counters, the logic checksum and
+       the current slot, then the update lists and the killed lists (CMapObjectMgr_Load.cpp). */
+    void Load(io::CMapFile &file);
+
     /* 0x455550 (thiscall, one stack argument: the id; ret 4; the caller's ecx is not used): Kill(id, 0) on the manager */
     static void ReleaseId(int id);
 
@@ -100,6 +111,9 @@ void CC_THISCALL S4R_CMapObjectMgr_ReleaseId(void *unusedEcx, int id);
 
 /* the hook entry for 0x476940 (thiscall: the manager in ecx; the slot and the id are the stack arguments) */
 uint32_t CC_THISCALL S4R_CMapObjectMgr_UnregisterFromLogicUpdate(game::simulation::CMapObjectMgr *self, int slot, int id);
+
+/* the hook entry for 0x475A50 (thiscall; one stack argument; ret 4) */
+void CC_THISCALL S4R_CMapObjectMgr_Load(game::simulation::CMapObjectMgr *self, io::CMapFile *file);
 
 /* the hook entry for 0x476A90 (thiscall; one stack argument; ret 4) */
 void CC_THISCALL S4R_CMapObjectMgr_DumpObjectOwners(game::simulation::CMapObjectMgr *self, int32_t detail);

@@ -263,6 +263,10 @@ public:
     /* 0x596900 (thiscall, two stack arguments: the text and its end; ret 8; returns bool in al): every section of the text, the
        "[name]" headers and the lines after them (CConfigManager_ParseSections.cpp); false for a null text */
     bool ParseSections(const char *text, int32_t end);
+    /* 0x5963E0 (thiscall, three stack arguments: the section, the argument count (signed) and the arguments; ret 0xC; returns bool
+       in al): the command line as the section "[section]" with one argument per line, parsed by ParseSections
+       (CConfigManager_ParseCommandLineSection.cpp). The wrapper SetCommandLine calls it through virtual slot 2 */
+    bool ParseCommandLineSection(const char *section, int32_t argumentCount, char **arguments);
     /* 0x5970A0 (thiscall, four stack arguments: the section, the text, the position (int *) and the end (int *); ret 0x10): the
        key lines of one section, up to the next header (CConfigManager_ParseSectionLines.cpp) */
     void ParseSectionLines(ConfigSection *section, const char *text, int32_t *position, const int32_t *end);
@@ -329,6 +333,7 @@ int32_t CC_STDCALL S4R_CConfigManager_ParseConfigEntry(msvc6::MsvcString *line, 
 msvc6::MsvcString *CC_STDCALL S4R_CConfigManager_ReadLine(msvc6::MsvcString *result, const char *text, int32_t *position, const int32_t *end); /* 0x596E70 */
 msvc6::MsvcString *CC_STDCALL S4R_CConfigManager_ReadSectionName(msvc6::MsvcString *result, const char *text, int32_t *position, const int32_t *end); /* 0x596C20 */
 bool CC_THISCALL S4R_CConfigManager_ParseSections(config::CConfigManager *self, const char *text, int32_t end); /* 0x596900 */
+bool CC_THISCALL S4R_CConfigManager_SetCommandLine(config::CConfigManager *self, const char *section, int32_t argumentCount, char **arguments); /* 0x5963E0 */
 bool CC_THISCALL S4R_CConfigManager_LoadFileSections(config::CConfigManager *self, config::CEncodedTextFile *file, const char *section); /* 0x596A70 */
 void CC_THISCALL S4R_CConfigManager_SetVtableOnly(config::CConfigManager *self); /* 0x599CA0 */
 void CC_THISCALL S4R_CConfigManager_DestructBody(config::CConfigManager *self); /* 0x596270 */

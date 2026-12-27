@@ -44,9 +44,18 @@ constexpr uint16_t kSettlerWord0C = 0x44;
 
 static_assert(kListBytes == 0x30, "list records are 0x30 bytes");
 
+/* the destructor action of a list vector (EcoVector::DestroyQueueRecords, 0x476D10) */
+void DestroyLists(Lists &lists)
+{
+    lists.DestroyQueueRecords();
+}
+
+}
+
 /* 0x476FA0 is Lists::Count48(), 0x476FD0 is InsertQueues, 0x4775A0 is EraseQueues: the vector of 32 records a list holds at
-   the start. Count below 32: insert the missing records at the end; above 32: erase the records from index 32 to the end. */
-void ResizeTo32(Lists &lists, const Record &value)
+   the start. Count below 32: insert the missing records at the end; above 32: erase the records from index 32 to the end.
+   Shared with CMapObjectMgr_Load.cpp (0x475A50). The original's compares are signed here; the counts are never negative. */
+void CMapObjectMgr::ResizeListsTo32(Lists &lists, const Record &value)
 {
     const int32_t count = lists.Count48();
     if (count < kListsPerVector) {
@@ -54,14 +63,6 @@ void ResizeTo32(Lists &lists, const Record &value)
     } else if (count > kListsPerVector) {
         lists.EraseQueues(lists.begin + kListsPerVector * kListBytes, lists.end);
     }
-}
-
-/* the destructor action of a list vector (EcoVector::DestroyQueueRecords, 0x476D10) */
-void DestroyLists(Lists &lists)
-{
-    lists.DestroyQueueRecords();
-}
-
 }
 
 /* 0x475150 */
@@ -112,9 +113,9 @@ CMapObjectMgr *CMapObjectMgr::Construct()
     Record empty{};
     msvc6::UnwindGuard drainEmpty([&] { empty.Drain(); });
 
-    ResizeTo32(updates, empty);
+    ResizeListsTo32(updates, empty);
     currentSlot = 0;
-    ResizeTo32(killed, empty);
+    ResizeListsTo32(killed, empty);
 
     LogicCrc() = 1;
 

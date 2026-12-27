@@ -19,6 +19,10 @@ uint32_t *CopyDwords(const uint32_t *first, const uint32_t *last, uint32_t *dest
 /* 0x40DF00 (cdecl, one argument: the vector; ret): the largest dword of the vector (unsigned), 0 when it is empty */
 uint32_t MaxDword(const DwordVector *vec);
 
+/* 0x410AB0 (cdecl, two arguments: the vector, a pointer to the first dword; ret 0; returns the vector): the one-element
+   constructor, in DwordVectorConstructWithValue.cpp */
+DwordVector *ConstructDwordVectorWithValue(DwordVector *vector, const uint32_t *value);
+
 }
 
 static_assert(sizeof(util::DwordVector) == 0x10, "util::DwordVector size");
@@ -29,5 +33,6 @@ void CC_THISCALL S4R_DwordVector_InsertN_42F6E0(util::DwordVector *self, uint32_
 util::DwordVector *CC_THISCALL S4R_DwordVector_Construct_5015F0(util::DwordVector *self, const uint8_t *allocByte); /* 0x5015F0 (thiscall, ret 4; returns self): the empty-vector constructor, any msvc6::Vector<T> (the code does not depend on T) */
 uint32_t *CC_CDECL S4R_CopyDwords(const uint32_t *first, const uint32_t *last, uint32_t *dest);
 uint32_t CC_CDECL S4R_DwordVector_MaxDword(const util::DwordVector *vec); /* 0x40DF00 (cdecl, ret): util::MaxDword */
+util::DwordVector *CC_CDECL S4R_DwordVector_ConstructWithValue_410AB0(util::DwordVector *vector, const uint32_t *value); /* 0x410AB0 (cdecl, two arguments; ret 0; returns the vector) */
 
 #endif

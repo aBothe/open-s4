@@ -14,7 +14,8 @@ namespace {
 constexpr uint32_t kAddSiteNodeBytes = 0x68u;                  /* the size of the node (operator new) */
 /* 0x4FE710 (thiscall; ret 0xC): the library's vector::insert(pos, count, value) of the list, not rebuilt */
 using PointerListInsertFn = void(CC_THISCALL *)(CEcoPointerList *self, uint32_t pos, uint32_t count, const uint32_t *value);
-/* 0x4FDB80 (thiscall, three stack arguments: x, y, candidates; ret 0xC): the node's candidate pass, not rebuilt */
+/* 0x4FDB80 (thiscall, three stack arguments: x, y, candidates; ret 0xC; returns al): the node's candidate pass, rebuilt as
+   CEcoTreeNode::AddSiteCandidates; this call still goes through the original address (its result is not used here) */
 using NodeAddSitesFn = void(CC_THISCALL *)(CEcoTreeNode *self, uint32_t x, uint32_t y, CEcoSiteCandidateList *candidates);
 } /* namespace */
 

@@ -27,6 +27,10 @@ struct PairedBufferRecord {
     /* 0x4549F0 (thiscall, no arguments; ret 0): frees the second buffer (+0x1C), clears +0x1C..+0x24, then frees the first
        buffer (+0x0C) and clears +0x0C..+0x14. operator delete is called even for a null buffer, as the original does. */
     void Destroy();
+
+    /* 0x454990 (cdecl, no arguments; ret 0): the at-exit destructor of the 350-record array at 0x72E148 (registered by 0x454980).
+       Once only: bit 0 of the guard byte at 0x72C448 is set first. The CRT iterator destroys the records, last first, with Destroy. */
+    static void DestroyArrayAtExit();
 };
 
 static_assert(sizeof(PairedBufferRecord) == 0x2C, "PairedBufferRecord is 0x2C bytes");
@@ -39,5 +43,7 @@ static_assert(offsetof(PairedBufferRecord, secondBegin) == 0x1C, "secondBegin");
 void CC_THISCALL S4R_PairedBufferRecord_Destroy(game::unnamed::PairedBufferRecord *self);
 /* hook thunk of PairedBufferRecord::Construct (0x4549C0; thiscall; ret 0; returns self) */
 game::unnamed::PairedBufferRecord *CC_THISCALL S4R_PairedBufferRecord_Construct(game::unnamed::PairedBufferRecord *self);
+/* 0x454990 (cdecl, no arguments; ret 0): PairedBufferRecord::DestroyArrayAtExit */
+void CC_CDECL S4R_PairedBufferRecord_DestroyArrayAtExit(void);
 
 #endif

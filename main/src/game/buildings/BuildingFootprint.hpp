@@ -85,6 +85,11 @@ struct BuildingFootprint {
         return reinterpret_cast<BuildingFootprint *>(0x0068CFB0u)[index];
     }
 
+    /* 0x420680 (cdecl, no arguments; ret 0): the at-exit destructor of the 415-record table at 0x68CFB0 (registered by 0x420670).
+       Once only: bit 0 of the guard byte at 0x68CFA8 is set first. The CRT iterator calls Lists4207C0::Release on each record,
+       last first. */
+    static void DestroyTableAtExit();
+
     /* the pile at index (16 bytes each, from +0x3C) */
     BuildingPileRecord &Pile(uint32_t index)
     {
@@ -140,5 +145,8 @@ static_assert(offsetof(BuildingFootprint, mask340) == 0x340, "BuildingFootprint:
 static_assert(sizeof(BuildingFootprint) == 0x350, "BuildingFootprint is 0x350 bytes");
 
 } /* namespace game::buildings */
+
+/* 0x420680 (cdecl, no arguments; ret 0): BuildingFootprint::DestroyTableAtExit */
+void CC_CDECL S4R_BuildingFootprint_DestroyTableAtExit(void);
 
 #endif

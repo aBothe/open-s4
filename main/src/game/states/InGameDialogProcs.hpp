@@ -12,6 +12,9 @@ bool CC_CDECL S4R_InGameDialog03_MessageProc(int msg, int wParam, int lParam);
 /* 0x56E9E0 (dialog 4): the controls 0x2E9..0x2EC (game/states/InGameDialog04MessageProc.cpp) */
 bool CC_CDECL S4R_InGameDialog04_MessageProc(int msg, int wParam, int lParam);
 
+/* 0x5674E0 (dialog 0x1D): the controls 0x4D4..0x4E0 (game/states/InGameDialog1DMessageProc.cpp) */
+bool CC_CDECL S4R_InGameDialog1D_MessageProc(int msg, int wParam, int lParam);
+
 /* 0x56F860 (dialog 7): the controls 0x3FD..0x400 (game/states/InGameDialog07MessageProc.cpp) */
 bool CC_CDECL S4R_InGameDialog07_MessageProc(int msg, int wParam, int lParam);
 

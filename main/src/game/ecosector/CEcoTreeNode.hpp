@@ -1,11 +1,14 @@
-/* A node of a quadtree over the map's sectors. The type name is a guess; the bytes +0x3C and +0x60..+0x67 and the
-   meaning of arg08 and buffer40 are not known. */
+/* A node of a quadtree over the map's sectors. The type name is a guess; the byte +0x3C (the level store of Construct, dead)
+   and +0x60..+0x67 are not known, and the meaning of arg08 is not known. The leaf's candidate vector sits at +0x40..+0x48. */
 #ifndef S4R_CECOTREENODE_HPP
 #define S4R_CECOTREENODE_HPP
 
 #include "msvc6.h"
 
 namespace game::ecosector {
+
+struct CEcoSiteCandidate;
+struct CEcoSiteCandidateList;
 
 struct CEcoTreeNode {
     static uint32_t ChildCount();  /* 0x4FDE80 (ret 0) */
@@ -19,7 +22,7 @@ struct CEcoTreeNode {
     /* 0x4FDF10 (thiscall, one stack argument: the index; ret 4; returns al): destroys and frees the child; false when
        there is none */
     bool RemoveChild(int32_t index);
-    /* 0x4FD920 (thiscall, no arguments; ret 0): frees buffer40 even when it is zero. The original's SEH frame only
+    /* 0x4FD920 (thiscall, no arguments; ret 0): frees candidateBegin even when it is zero. The original's SEH frame only
        unwinds and is not reproduced. */
     void Destroy();
     /* 0x4FD8E0 (thiscall, four stack arguments: level, second, x, y; ret 0x10; returns this) */
@@ -32,6 +35,10 @@ struct CEcoTreeNode {
     /* 0x4FDA00 (thiscall, no arguments; ret 0; returns true, al = 1, always): rebuilds the values of the subtree from
        the map sectors. The name is a guess. */
     bool Aggregate();
+    /* 0x4FDB80 (thiscall, three stack arguments: siteX, siteY, candidates; ret 0xC; returns al). A leaf (level 0x10) appends
+       every candidate of the list to its own candidate vector. Above a leaf, the child that holds (siteX, siteY) gets the
+       candidates; a child is created when none holds it. Both paths call Aggregate() on this node. */
+    bool AddSiteCandidates(int32_t siteX, int32_t siteY, game::ecosector::CEcoSiteCandidateList *candidates);
 
     uint32_t x;
     uint32_t y;
@@ -43,9 +50,9 @@ struct CEcoTreeNode {
         uint16_t histogram[8];
     };
     uint32_t unknown3C;
-    uint32_t buffer40;                                 /* meaning not known */
-    uint32_t unknown44;
-    uint32_t unknown48;
+    CEcoSiteCandidate *candidateBegin;                 /* +0x40: the leaf's candidate vector (8-byte items), begin */
+    CEcoSiteCandidate *candidateEnd;                   /* +0x44: end */
+    CEcoSiteCandidate *candidateStorageEnd;            /* +0x48: end of the storage */
     uint32_t children[4];
     uint32_t leafCount;
     uint8_t unknown60[0x08];
@@ -56,9 +63,9 @@ static_assert(offsetof(CEcoTreeNode, arg08) == 0x08, "CEcoTreeNode::arg08");
 static_assert(offsetof(CEcoTreeNode, level) == 0x0C, "CEcoTreeNode::level");
 static_assert(offsetof(CEcoTreeNode, x) == 0x00, "CEcoTreeNode::x");
 static_assert(offsetof(CEcoTreeNode, y) == 0x04, "CEcoTreeNode::y");
-static_assert(offsetof(CEcoTreeNode, buffer40) == 0x40, "CEcoTreeNode::buffer40");
-static_assert(offsetof(CEcoTreeNode, unknown44) == 0x44, "CEcoTreeNode::unknown44");
-static_assert(offsetof(CEcoTreeNode, unknown48) == 0x48, "CEcoTreeNode::unknown48");
+static_assert(offsetof(CEcoTreeNode, candidateBegin) == 0x40, "CEcoTreeNode::candidateBegin");
+static_assert(offsetof(CEcoTreeNode, candidateEnd) == 0x44, "CEcoTreeNode::candidateEnd");
+static_assert(offsetof(CEcoTreeNode, candidateStorageEnd) == 0x48, "CEcoTreeNode::candidateStorageEnd");
 static_assert(offsetof(CEcoTreeNode, children) == 0x4C, "CEcoTreeNode::children");
 static_assert(offsetof(CEcoTreeNode, leafCount) == 0x5C, "CEcoTreeNode::leafCount");
 static_assert(offsetof(CEcoTreeNode, histogram) == 0x2C, "CEcoTreeNode::histogram");
@@ -82,5 +89,7 @@ game::ecosector::CEcoTreeNode *CC_THISCALL S4R_CEcoTreeNode_Construct(game::ecos
 uint16_t CC_THISCALL S4R_CEcoTreeNode_HistogramWord(const game::ecosector::CEcoTreeNode *self, int32_t index);
 /* 0x4FDA00 (thiscall, ret 0; returns al = 1) */
 bool CC_THISCALL S4R_CEcoTreeNode_Aggregate(game::ecosector::CEcoTreeNode *self);
+/* 0x4FDB80 (thiscall, three stack arguments; ret 0xC; returns al) */
+bool CC_THISCALL S4R_CEcoTreeNode_AddSiteCandidates(game::ecosector::CEcoTreeNode *self, int32_t siteX, int32_t siteY, game::ecosector::CEcoSiteCandidateList *candidates);
 
 #endif

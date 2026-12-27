@@ -30,6 +30,9 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/CGameClock.hpp"
+#include "game/statistics/CStatistic.hpp"
+#include "game/script/ScriptNumberCommands.hpp"
 #include "UnwindGuard.hpp"
 
 using game::script::CGameScriptManager;
@@ -576,6 +579,250 @@ void CC_CDECL CGameScriptManager::ScriptIdle()
     CheckVictory(NULL, NULL);
 }
 
+namespace {
+/* the game time at which the time limit step sends a winner, in whole minutes (the check is "minutes < 60: return") */
+const int32_t kTimeLimitMinutes = 60;
+/* the seven kinds counted by the step: bytes at +0x68 of the game type, the same table as the goods statistic */
+const uint32_t kCountedKindsOffset = 0x68;
+const uint32_t kCountedKindCount = 7;
+/* one dword per player (player 1 first) at 0x8076E0: 1 is side A, any other value side B */
+const uintptr_t kPlayerSideFlags = 0x008076E0u;
+/* _ftol (the CRT thunk the original calls) */
+const uint32_t kFtol = 0x005B043E;
+
+/* the whole seconds of the game time: _ftol(tick * SecondsPerTick()), the product in x87 extended precision as the original
+   computes it (fild of the tick as an unsigned dword, fmul by the float 0.071 at 0x5D6548, call _ftol) */
+int32_t SecondsOfTicks(uint32_t tick)
+{
+    const int64_t wide = static_cast<int64_t>(tick);
+    int32_t seconds;
+    __asm__ volatile("fildll %[t]\n\t"
+                     "fmuls  %[k]\n\t"
+                     "calll  *%[ftol]\n\t"
+                     : "=a"(seconds)
+                     : [t] "m"(wide), [k] "m"(::game::script::SecondsPerTick()), [ftol] "m"(kFtol)
+                     : "edx", "ecx", "st", "memory");
+    return seconds;
+}
+
+bool PlayerIsSideA(int32_t player)
+{
+    return reinterpret_cast<const uint32_t *>(kPlayerSideFlags)[player - 1] == 1u;
+}
+} /* namespace */
+
+/* The original (0x485480 to its ret at 0x485668; the nops after it are padding), as disassembled:
+ *   485480  mov eax, dword ptr fs:[0]
+ *   485486  push -1
+ *   485488  push 0x5b4b59
+ *   48548d  push eax
+ *   48548e  mov dword ptr fs:[0], esp
+ *   485495  sub esp, 0x3c
+ *   485498  push edi
+ *   485499  call 0x4850b0
+ *   48549e  xor edi, edi
+ *   4854a0  push edi
+ *   4854a1  push edi
+ *   4854a2  call 0x485230
+ *   4854a7  add esp, 8
+ *   4854aa  test al, al
+ *   4854ac  jne 0x485659
+ *   4854b2  mov eax, dword ptr [0xa32a04]
+ *   4854b7  mov dword ptr [esp + 0x24], edi
+ *   4854bb  mov eax, dword ptr [eax + 0x20]
+ *   4854be  mov dword ptr [esp + 0x20], eax
+ *   4854c2  fild qword ptr [esp + 0x20]
+ *   4854c6  fmul dword ptr [0x5d6548]
+ *   4854cc  call 0x5b043e
+ *   4854d1  mov ecx, eax
+ *   4854d3  mov eax, 0x88888889
+ *   4854d8  imul ecx
+ *   4854da  add edx, ecx
+ *   4854dc  sar edx, 5
+ *   4854df  mov ecx, edx
+ *   4854e1  shr ecx, 0x1f
+ *   4854e4  add edx, ecx
+ *   4854e6  cmp edx, 0x3c
+ *   4854e9  jl 0x485659
+ *   4854ef  mov eax, dword ptr [0xa326c0]
+ *   4854f4  mov edx, dword ptr [0x7d207c]
+ *   4854fa  add eax, 0x68
+ *   4854fd  push ebx
+ *   4854fe  xor ecx, ecx
+ *   485500  push ebp
+ *   485501  push esi
+ *   485502  mov dword ptr [esp + 0x24], edx
+ *   485506  mov dword ptr [esp + 0x2c], eax
+ *   48550a  mov dword ptr [esp + 0x14], edi
+ *   48550e  mov dword ptr [esp + 0x10], edi
+ *   485512  mov dword ptr [esp + 0x1c], edi
+ *   485516  mov dword ptr [esp + 0x20], edi
+ *   48551a  mov dword ptr [esp + 0x28], ecx
+ *   48551e  mov eax, dword ptr [esp + 0x2c]
+ *   485522  xor edx, edx
+ *   485524  mov esi, 1
+ *   485529  xor ebx, ebx
+ *   48552b  mov dl, byte ptr [ecx + eax]
+ *   48552e  xor eax, eax
+ *   485530  mov ebp, edx
+ *   485532  mov edx, dword ptr [esp + 0x24]
+ *   485536  cmp edx, esi
+ *   485538  mov dword ptr [esp + 0x18], eax
+ *   48553c  jl 0x485572
+ *   48553e  mov edi, 0x8076e0
+ *   485543  push ebp
+ *   485544  push esi
+ *   485545  mov ecx, 0x795938
+ *   48554a  call 0x4b8f00
+ *   48554f  cmp dword ptr [edi], 1
+ *   485552  jne 0x48555a
+ *   485554  add dword ptr [esp + 0x18], eax
+ *   485558  jmp 0x48555c
+ *   48555a  add ebx, eax
+ *   48555c  mov eax, dword ptr [esp + 0x24]
+ *   485560  inc esi
+ *   485561  add edi, 4
+ *   485564  cmp esi, eax
+ *   485566  jle 0x485543
+ *   485568  mov ecx, dword ptr [esp + 0x28]
+ *   48556c  mov eax, dword ptr [esp + 0x18]
+ *   485570  xor edi, edi
+ *   485572  mov ebp, dword ptr [esp + 0x14]
+ *   485576  mov esi, dword ptr [esp + 0x10]
+ *   48557a  add ebp, eax
+ *   48557c  add esi, ebx
+ *   48557e  cmp eax, ebx
+ *   485580  mov dword ptr [esp + 0x14], ebp
+ *   485584  mov dword ptr [esp + 0x10], esi
+ *   485588  jle 0x485590
+ *   48558a  inc dword ptr [esp + 0x1c]
+ *   48558e  jmp 0x485596
+ *   485590  jge 0x485596
+ *   485592  inc dword ptr [esp + 0x20]
+ *   485596  inc ecx
+ *   485597  cmp ecx, 7
+ *   48559a  mov dword ptr [esp + 0x28], ecx
+ *   48559e  jl 0x48551e
+ *   4855a4  mov ecx, dword ptr [esp + 0x1c]
+ *   4855a8  mov eax, dword ptr [esp + 0x20]
+ *   4855ac  cmp ecx, eax
+ *   4855ae  jle 0x4855b7
+ *   4855b0  mov eax, 1
+ *   4855b5  jmp 0x48560a
+ *   4855b7  jge 0x4855c0
+ *   4855b9  mov eax, 2
+ *   4855be  jmp 0x48560a
+ *   4855c0  mov ecx, dword ptr [esp + 0x10]
+ *   4855c4  mov eax, dword ptr [esp + 0x14]
+ *   4855c8  cmp eax, ecx
+ *   4855ca  jle 0x4855d3
+ *   4855cc  mov eax, 1
+ *   4855d1  jmp 0x48560a
+ *   4855d3  mov edx, dword ptr [esp + 0x10]
+ *   4855d7  mov eax, dword ptr [esp + 0x14]
+ *   4855db  cmp eax, edx
+ *   4855dd  jge 0x4855e6
+ *   4855df  mov eax, 2
+ *   4855e4  jmp 0x48560a
+ *   4855e6  mov eax, dword ptr [0xa32a04]
+ *   4855eb  mov edx, dword ptr [eax + 0x4c]
+ *   4855ee  lea ecx, [eax + 0x4c]
+ *   4855f1  imul edx, edx, 0x6c078965
+ *   4855f7  mov ebx, dword ptr [ecx + 4]
+ *   4855fa  lea eax, [edx + 1]
+ *   4855fd  inc ebx
+ *   4855fe  mov dword ptr [ecx], eax
+ *   485600  mov dword ptr [ecx + 4], ebx
+ *   485603  shr eax, 0x10
+ *   485606  and eax, 1
+ *   485609  inc eax
+ *   48560a  mov ecx, dword ptr [0x5c10a8]
+ *   485610  pop esi
+ *   485611  mov dword ptr [esp + 0x30], ecx
+ *   485615  mov ecx, dword ptr [0xa32a10]
+ *   48561b  pop ebp
+ *   48561c  cmp ecx, edi
+ *   48561e  mov dword ptr [esp + 0x30], 0x37
+ *   485626  mov dword ptr [esp + 0x34], eax
+ *   48562a  mov dword ptr [esp + 0x38], edi
+ *   48562e  mov byte ptr [esp + 0x40], 0
+ *   485633  pop ebx
+ *   485634  je 0x485645
+ *   485636  mov eax, dword ptr [ecx + 0x18]
+ *   485639  cmp eax, edi
+ *   48563b  je 0x485645
+ *   48563d  mov edx, dword ptr [eax]
+ *   48563f  mov dword ptr [esp + 0x38], edx
+ *   485643  jmp 0x485649
+ *   485645  mov dword ptr [esp + 0x38], edi
+ *   485649  lea eax, [esp + 0x28]
+ *   48564d  mov dword ptr [esp + 0x48], edi
+ *   485651  push eax
+ *   485652  push ecx
+ *   485653  call dword ptr [0x5c10a4]
+ *   485659  mov ecx, dword ptr [esp + 0x40]
+ *   48565d  pop edi
+ *   48565e  mov dword ptr fs:[0], ecx
+ *   485665  add esp, 0x48
+ *   485668  ret
+ */
+
+/* 0x485480 (cdecl, no arguments; ret 0; void): the callback at +0x638 of mode 3. The player state events (0x4850B0) and the
+   victory check (0x485230) run first; a victory there ends the step. Then the game time in minutes (whole seconds of the tick
+   of the clock, divided by 60) must reach 60, else nothing is sent. The seven counted kinds of the game type are summed per
+   side (side A: player flag 1; a player's count is KindCount(player, kind)); a kind is led by the side with the larger sum.
+   The winner is the side that leads more kinds, then the side with the larger total; on a full tie one draw of the shared
+   random decides: 1 + (high word & 1). The event 0x37 (winner, lParam 0) goes to the event engine, even when that is null.
+   The name is a guess from the victory event and the minutes check.
+   Not reproduced: the SEH frame of the original (no object with a destructor is alive in it), and the dword 0 that the
+   original stores at event +0x18, past CEvn_Event (0x18 bytes); the reading of that dword by SendAMessage is not checked. */
+void CC_CDECL CGameScriptManager::TimeLimitVictory()
+{
+    SendPlayerStateEvents();
+    if (CheckVictory(NULL, NULL))
+        return;
+    const int32_t seconds = SecondsOfTicks(static_cast<uint32_t>(game::CGameClock::Instance().GetTick()));
+    if (seconds / 60 < kTimeLimitMinutes)
+        return;
+
+    const uint8_t *kinds = reinterpret_cast<const uint8_t *>(game::CGameType::Current());
+    const int32_t playerCount = game::CPlayerManager::NumPlayers();
+    int32_t totalSideA = 0;
+    int32_t totalSideB = 0;
+    int32_t leadsSideA = 0;
+    int32_t leadsSideB = 0;
+    for (uint32_t index = 0; index < kCountedKindCount; index++) {
+        const uint32_t kind = kinds[kCountedKindsOffset + index];
+        int32_t sumSideA = 0;
+        int32_t sumSideB = 0;
+        for (int32_t player = 1; player <= playerCount; player++) {
+            const int32_t count = static_cast<int32_t>(
+                game::statistics::CStatistic::Instance().KindCount(static_cast<uint32_t>(player), kind));
+            if (PlayerIsSideA(player))
+                sumSideA += count;
+            else
+                sumSideB += count;
+        }
+        totalSideA += sumSideA;
+        totalSideB += sumSideB;
+        if (sumSideA > sumSideB)
+            leadsSideA++;
+        else if (sumSideA < sumSideB)
+            leadsSideB++;
+    }
+
+    uint32_t winner;
+    if (leadsSideA != leadsSideB)
+        winner = leadsSideA > leadsSideB ? 1u : 2u;
+    else if (totalSideA != totalSideB)
+        winner = totalSideA > totalSideB ? 1u : 2u;
+    else
+        winner = (game::CGameClock::Instance().DrawRandomHighWord() & 1u) + 1u;
+
+    engine::CEvn_Event ev(0x37, winner, 0);
+    engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
 /* hook thunks of 0x4850B0 and 0x485230 (file scope) */
 void CC_CDECL S4R_CGameScriptManager_SendPlayerStateEvents()
 {
@@ -589,6 +836,14 @@ bool CC_CDECL S4R_CGameScriptManager_CheckVictory(const char *a, const char *b)
     const bool result = game::script::CGameScriptManager::CheckVictory(a, b);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* hook thunk of 0x485480 (file scope) */
+void CC_CDECL S4R_CGameScriptManager_TimeLimitVictory()
+{
+    game::script::CGameScriptManager::TimeLimitVictory();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x485090 (cdecl, one argument; ret 0): the thunk; the result is 0 or 1 in the whole eax */

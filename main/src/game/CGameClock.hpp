@@ -26,13 +26,30 @@ public:
     /* stores the current game tick in the global instance (CStateGame_Run writes it for each network tick) */
     void SetTickValue(uint32_t value) { tick = static_cast<int32_t>(value); }
 
+    /* one draw of the shared game random (ScriptRandomRoll, the Lua roll 0x484500, and the time limit step 0x485480):
+       count++, seed = seed * 0x6C078965 + 1, returns the high word of the new seed */
+    uint32_t DrawRandomHighWord()
+    {
+        randomCount = randomCount + 1u;
+        randomSeed = randomSeed * 0x6C078965u + 1u;
+        return randomSeed >> 16;
+    }
+
     /* +0x00..+0x1F: the game object's own fields, not read by the clock */
     uint8_t pad00[kTickOffset];
     /* +0x20: the current game tick */
     int32_t tick;
+    /* +0x24..+0x4B: not named here */
+    uint8_t pad24[0x4C - 0x24];
+    /* +0x4C: the seed of the shared game random (see DrawRandomHighWord) */
+    uint32_t randomSeed;
+    /* +0x50: the call count of the shared game random */
+    uint32_t randomCount;
 };
 
 static_assert(offsetof(CGameClock, tick) == CGameClock::kTickOffset, "CGameClock::tick is at +0x20");
+static_assert(offsetof(CGameClock, randomSeed) == 0x4C, "CGameClock::randomSeed is at +0x4C");
+static_assert(offsetof(CGameClock, randomCount) == 0x50, "CGameClock::randomCount is at +0x50");
 
 } /* namespace game */
 

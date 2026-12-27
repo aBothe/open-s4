@@ -47,6 +47,10 @@ public:
     static void CC_CDECL ScriptIdle();                /* 0x485460 (cdecl, no arguments; ret 0): the idle step, see the .cpp */
     static void CC_CDECL SendPlayerStateEvents();     /* 0x4850B0 (cdecl, no arguments; ret 0): the player state events, see the .cpp */
     static bool CC_CDECL CheckVictory(const char *a, const char *b); /* 0x485230 (cdecl, two arguments; ret 0; the result is al), see the .cpp */
+    /* 0x485480 (cdecl, no arguments; ret 0; void): the callback at +0x638, set for game type mode 3 (CStateGame_InitGameRun.cpp).
+       It runs the player state events and the victory check, then, from 60 minutes of game time on, sends the victory event 0x37
+       with the winner by the kind counts (the name is a guess from that). */
+    static void CC_CDECL TimeLimitVictory();
     /* 0x485090 (cdecl, one argument (the player); ret 0; the result is 0 or 1 in eax): true when CBuildingLists::ReachedFlaggedCount
        (player, 1) answers false, i.e. the player has no flagged object of the five kinds. The name is a guess from the use. */
     static bool CC_CDECL PlayerHasNoListedBuilding(int player);
@@ -120,6 +124,7 @@ void CC_THISCALL S4R_CGameScriptManager_SaveBody(game::script::CGameScriptManage
 const char *CC_CDECL S4R_CGameScriptManager_ScriptBaseName(const char *path);                        /* 0x47EF90 */
 void CC_CDECL S4R_CGameScriptManager_SendPlayerStateEvents(); /* 0x4850B0 */
 bool CC_CDECL S4R_CGameScriptManager_CheckVictory(const char *a, const char *b); /* 0x485230 */
+void CC_CDECL S4R_CGameScriptManager_TimeLimitVictory(); /* 0x485480 */
 int CC_CDECL S4R_CGameScriptManager_PlayerHasNoListedBuilding(int player); /* 0x485090 */
 int CC_CDECL S4R_CGameScriptManager_LookupNameValue(const char *name); /* 0x484B90 */
 void CC_THISCALL S4R_CGameScriptManager_Init(game::script::CGameScriptManager *self); /* 0x47D7F0 */
