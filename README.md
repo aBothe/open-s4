@@ -6,7 +6,28 @@ Nothing in your installation is overwritten. S4Rebuild is two extra files next t
 
 > **Goal:** keep as much of the original game experience as possible, above all the graphics and the gameplay, and add only better compatibility, slight extensions and bug fixes.
 
+## Contents
+
+- [What is better](#what-is-better)
+  - [LAN games on PCs with more than one network](#lan-games-on-pcs-with-more-than-one-network)
+  - [A known crash when moving ships](#a-known-crash-when-moving-ships)
+  - [Graphics work on current Windows](#graphics-work-on-current-windows-opengl-instead-of-directx)
+  - [Much faster drawing](#much-faster-drawing)
+  - [Building markers](#building-markers-no-longer-drag-the-game-down)
+  - [Your own screen resolution](#your-own-screen-resolution)
+- [Installation](#installation)
+- [Cheats](#cheats)
+- [A rebuild in progress](#a-rebuild-in-progress)
+- [For developers](#for-developers)
+- [License](#license)
+
 ## What is better
+
+### LAN games on PCs with more than one network
+On a PC connected to two networks at once, for example by cable and WLAN, the original game may tell the other players an address they cannot reach. The lobby and its chat work, but the game never starts properly: each side waits for the other and then replaces them with a computer player. S4Rebuild picks the address that actually leads to the other player, so you no longer have to switch WLAN off. The PC with two networks needs S4Rebuild.
+
+A second fix for the same situation: after the other players were dropped, the hosting PC could run the game far too fast. It now keeps the normal speed.
+
 
 ### A known crash when moving ships
 The original game can stop with `Fatal error: Exception 0xc0000005 at 0x00468bd0` while you move ships. The likely cause, found by reading the game's code: a harbor keeps a ship on its list after that ship is gone, and then reads from it anyway. S4Rebuild now removes such an entry. We could not reproduce the crash, so we cannot confirm that it is gone. If you still see the error, please report it.
@@ -57,9 +78,6 @@ The size must be at least 800x600 and one that your monitor offers. Otherwise th
 
 On screens taller than 1024 pixels the map also fills the corner below the side panel, which the original leaves empty.
 
-### Sound without the Miles Sound System
-Sound and music no longer go through the game's old Miles libraries: S4Rebuild plays them itself, with nothing extra to install. Voice chat is not available this way. To get the old sound back, set the environment variable `S4MILES=1`.
-
 ## Installation
 
 You need **The Settlers IV Gold, version 2.50.1516** (for example the GOG release). Other versions are not supported.
@@ -107,7 +125,7 @@ State of the main program `S4_Main.exe` (game and engine code, measured on 2026-
 By size the picture is further along: 81 % of the code has been rewritten, because most of the remaining functions are tiny.
 
 ### What to expect
-This is work in progress. Single-player campaigns, saving and loading and random maps are what gets tested. **Multiplayer and windowed mode are untested**, and OpenGL has so far been tried on one AMD graphics chip only.
+This is work in progress. Single-player campaigns, saving and loading and random maps are what gets tested. Multiplayer has had only a short LAN game between two PCs, both with S4Rebuild. **Windowed mode is untested**, and OpenGL has mainly been tried on AMD graphics.
 
 ## For developers
 Building from source, the source layout and the technical documents: [DEVELOPMENT.md](DEVELOPMENT.md). Bugs of the original game and how they are handled: [BUGS.md](BUGS.md).
