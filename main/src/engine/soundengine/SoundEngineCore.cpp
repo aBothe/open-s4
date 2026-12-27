@@ -257,12 +257,13 @@ void SoundEngineCore::FreeTables()
     if (samples) {
         for (int32_t i = 0; i < sampleSlotCount; ++i) {
             SoundSlot &slot = samples[i];
-            if (slot.lockedBuffer)
-                Iat<AilVoid1>(0x1900516C)(slot.lockedBuffer); /* AIL_mem_free_lock */
-            slot.lockedBuffer = nullptr;
+            /* the handle first: see StopSample */
             if (slot.handle)
                 Iat<AilVoid1>(0x190050D4)(slot.handle); /* AIL_release_sample_handle */
             slot.handle = nullptr;
+            if (slot.lockedBuffer)
+                Iat<AilVoid1>(0x1900516C)(slot.lockedBuffer); /* AIL_mem_free_lock */
+            slot.lockedBuffer = nullptr;
         }
         Free(samples);
         samples = nullptr;
@@ -494,11 +495,13 @@ void SoundEngineCore::StopSample(int32_t id)
     if (sampleIndex < 0)
         return;
     SoundSlot &slot = samples[sampleIndex];
+    /* bug of the original fixed: it frees the buffer first, while Miles' mixer thread is still reading it (the sample
+     * found above is playing), which crashed in mss32.dll when a briefing's speech was stopped */
+    if (slot.handle)
+        Iat<AilVoid1>(0x1900510C)(slot.handle); /* AIL_end_sample */
     if (slot.lockedBuffer)
         Iat<AilVoid1>(0x1900516C)(slot.lockedBuffer); /* AIL_mem_free_lock */
     slot.lockedBuffer = nullptr;
-    if (slot.handle)
-        Iat<AilVoid1>(0x1900510C)(slot.handle); /* AIL_end_sample */
     slot.id = 0;
 }
 
