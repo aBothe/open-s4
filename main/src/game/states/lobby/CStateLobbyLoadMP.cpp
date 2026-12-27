@@ -37,7 +37,8 @@ using ::game::states::lobby::RunFrame;
 #define NET_GAME_TICK   S4R_CNetGame_Poll /* 0x57C860: CNetGame's per-frame poll (ret 0) */
 /* boundary: the GameSettings ctor (0x4CD0A0, thiscall, ret 4, original), run first by the LoadMP ctor with the int */
 #define GS_CTOR_BASE    ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)
-/* 0x5394C0 (cdecl, no arguments; not rebuilt): the step run after the map record is filled (name by its place) */
+/* 0x5394C0 (cdecl, no arguments; RedrawDialog, rebuilt and hooked; called by address): the step run after the map record is
+ * filled (name by its place) */
 #define LobbyLoadStep ((void (CC_CDECL *)(void))0x005394C0)
 
 namespace game::states::lobby {

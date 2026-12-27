@@ -410,7 +410,7 @@ CConfigManager *CC_THISCALL S4R_CConfigManager_DeletingDtor(CConfigManager *self
    The original frame holds a 0x18-byte string temporary at ebp-0x28 (ebp-0x10 is the saved esp): the ctor 0x5A2D50 (thiscall, one
    argument, ret 4) fills it from the path, the destructor 0x5A2FC0 (thiscall, ret 0) frees it. A catch(...) of the original that
    returns false (xor al, al) covers both the ctor, which throws for a missing file (a first start without GameSettings.cfg), and
-   the core 0x596A70 (thiscall, the temporary and the section, ret 8, returns al). The exceptions are the game's MSVC ones, which a
+   the core LoadFileSections (0x596A70, thiscall, the temporary and the section, ret 8, returns al). The exceptions are the game's MSVC ones, which a
    C++ catch of this DLL does not take: CATCH_ALL_TRY. */
 bool CConfigManager::LoadFileImpl(const char *path, const char *section)
 {
@@ -423,7 +423,7 @@ bool CConfigManager::LoadFileImpl(const char *path, const char *section)
     if (CATCH_ALL_TRY(frame)) {
         ((void (CC_THISCALL *)(CEncodedTextFile *, const char *))0x005A2D50)(file, path);
         constructed = true;
-        ok = ((bool (CC_THISCALL *)(CConfigManager *, void *, const char *))0x00596A70)(this, file, section);
+        ok = LoadFileSections(file, section);
         CatchAll_End(frame);
     } else {
         ok = false;

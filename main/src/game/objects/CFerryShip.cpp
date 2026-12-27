@@ -967,15 +967,117 @@ void CC_THISCALL S4R_CFerryShip_StepWalkerAndEntries(game::simulation::CFerryShi
 
 namespace game::simulation {
 
+/* 0x466840 (thiscall, one argument: the object id; ret 4; returns a code in eax): TryTakeObject, see CFerryShip.hpp. The
+   SEH frame of the original (handler 0x5B3FB0, state -1 for the whole body, no unwind action and no catch block) is not
+   reproduced. The event 0x18 goes to the object before the cell search and the event 0x11 to the ferry after it; that order
+   is kept. The guard is CJobGate::CanAdd (0x466C10): the ferry's counters +0xC0, +0xC4 and +0xC8 have the same offsets there. */
 int32_t CFerryShip::TryTakeObject(uint32_t id)
 {
-    using Fn = int32_t(CC_THISCALL *)(CFerryShip *, uint32_t);
-    /* 0x466840 (thiscall, one argument: the object id; ret 4; returns a code in eax). Not rebuilt: the port was not verified
-       against the listing, so the original runs, called by its address. */
-    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00466840u))(this, id);
+    if (!HasFlag(ObjectFlags::Bit25))
+        return 2;
+
+    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast);
+    ObjectBase *const listed = CObjectList::Instance()[id];
+    ObjectBase *const vehicleCandidate =
+        (listed != nullptr && (listed->kind == ObjectKind::Vehicle || listed->kind == ObjectKind::VehicleAlt)) ? listed : nullptr;
+    void *const vehicle = rtDynamicCast(vehicleCandidate, 0, game::RttiTypes::CVehicle(),
+                                        reinterpret_cast<const void *>(kTypeCWheeler), 0);
+    ObjectBase *const settlerCandidate = (listed != nullptr && listed->kind == ObjectKind::Settler) ? listed : nullptr;
+    void *const settler = rtDynamicCast(settlerCandidate, 0, reinterpret_cast<const void *>(kTypeCSettler),
+                                        reinterpret_cast<const void *>(kTypeCSettler), 0);
+
+    /* a settler is preferred over a vehicle; neither gives the refusal code 2 */
+    void *target = nullptr;
+    if (settler != nullptr)
+        target = settler;
+    else if (vehicle != nullptr)
+        target = vehicle;
+    else
+        return 2;
+    ObjectBase *const object = reinterpret_cast<ObjectBase *>(target);
+
+    if (!reinterpret_cast<game::jobs::CJobGate *>(this)->CanAdd(static_cast<unsigned>(object->kind), object->type))
+        return 3;
+    /* the owner is the high nibble of the byte at +0x20 */
+    if (((object->playerAndRace ^ playerAndRace) & 0xF0u) != 0)
+        return 4;
+    using Slot18Fn = unsigned(CC_THISCALL *)(ObjectBase *, int);
+    if (reinterpret_cast<Slot18Fn>(VFUNC(object, 18))(object, 0) != 0)
+        return 4;
+    if (HasEntryWithKey(static_cast<uint32_t>(object->id)))
+        return 4;
+
+    using Slot35Fn = uint32_t(CC_THISCALL *)(CFerryShip *, uint32_t, uint32_t);
+    const uint32_t pickedPacked =
+        reinterpret_cast<Slot35Fn>(VFUNC(this, 35))(this, static_cast<uint32_t>(object->kind), id);
+    if (pickedPacked == 0)
+        return 2;
+    int32_t x = static_cast<int32_t>(pickedPacked & 0xFFFFu);
+    int32_t y = static_cast<int32_t>(pickedPacked) >> 16;
+
+    game::tasks::CEntityEvent ev;
+    ev.vtbl = ENTITY_EVENT_VTBL;
+    ev.event = 0x18;
+    ev.type = 0;
+    ev.data0 = static_cast<int>(this->id);
+    ev.data1 = x;
+    ev.data2 = y;
+    object->CallPostEvent(&ev);
+
+    /* the first neighbour offset (count + 1 of them; the count is the word at 0x66E5E6, the entry of index 10, not
+       searchIndexA8) whose cell lies in the map and whose kind byte is 8 or less takes the cell */
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint32_t neighbourCount = *reinterpret_cast<const uint16_t *>(0x0066E5E6u);
+    bool cellFound = false;
+    for (uint32_t k = 0; k <= neighbourCount && !cellFound; ++k) {
+        const int32_t sx = x + static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * k));
+        const int32_t sy = y + static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * k));
+        if (static_cast<uint32_t>(sx) >= width || static_cast<uint32_t>(sy) >= width)
+            continue;
+        const uint32_t cell = static_cast<uint32_t>(sy) * width + static_cast<uint32_t>(sx);
+        if (static_cast<uint8_t>(game::map::Landscape::Get().KindAt(cell)) > 8u)
+            continue;
+        x = sx;
+        y = sy;
+        cellFound = true;
+    }
+
+    const uint32_t packedCell = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+    game::tasks::CEntityEvent frame;
+    frame.vtbl = ENTITY_EVENT_VTBL;
+    frame.event = 0x11;
+    frame.type = 0xD;
+    frame.data0 = 0;
+    frame.data1 = static_cast<int>(packedCell);
+    frame.data2 = 0;
+    CallPostEvent(&frame);
+
+    /* the pending state is 2 when the ferry stands on the cell, else 1 */
+    const int32_t positionPacked = static_cast<int32_t>(pos);
+    const bool atCell = (static_cast<uint32_t>(positionPacked) & 0xFFFFu) == static_cast<uint32_t>(x) && (positionPacked >> 16) == y;
+    dwordCC = atCell ? 2u : 1u;
+
+    FerryEntry record{};
+    record.kind = static_cast<uint32_t>(object->kind);
+    record.subkind = object->type;
+    record.count = 1;
+    record.objectId = object->id;
+    entries.PushBack(record);
+
+    const bool heavy = object->kind == ObjectKind::VehicleAlt && (object->type == 4 || object->type == 5);
+    dwordC4 += heavy ? 5u : 1u;
+    return 0;
 }
 
 } /* namespace game::simulation */
+
+int32_t CC_THISCALL S4R_CFerryShip_TryTakeObject(game::simulation::CFerryShip *self, uint32_t id)
+{
+    const int32_t result = self->TryTakeObject(id);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
+}
+
 namespace game::simulation {
 
 /* 0x464E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, see CFerryShip.hpp */

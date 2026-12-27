@@ -16,7 +16,7 @@
  *   DtorBody (0x50CBA0, the non-deleting destructor body): sets the vtables 0x5F6930 and 0x5F6924 and the sub-object vtable 0x5F6988
  *   at +0x23C; calls 0x514720 on +0x23C, +0x1C4, +0x174, +0x124, +0xD4, +0x84; 0x5030F0 on +0x214; game_delete (0x5AFEF6) on the
  *   pointer at +0x78; clears +0x78..+0x80; calls slot 0 of each list item (count at +0x48, items at +0x4C) and clears the list; then the
- *   scheduler DtorBody 0x5031F0 on +0x1C. The original's exception frame is not reproduced.
+ *   scheduler DtorBody 0x5031F0 on +0x1C. The exception frame is reproduced: the unwind map (0x618270) is UnwindDtorBodyFrom.
  *   Open: the sub-object offsets used by DtorBody (+0x84 to +0x23C) do not match the Load/Save list (+0x68 to +0x238); unresolved.
  *   StepItems (0x50CF40) and ApplyNodes (0x50D470) are rebuilt here; 0x50D0D0 is not rebuilt. The list item type of ApplyNodes is not named yet.
  */
@@ -38,6 +38,7 @@
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "UnwindGuard.hpp"
 #include "game/ai/ObjectKindSectorKey.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
@@ -228,29 +229,100 @@ void CAIPlayerAI::ApplyNodes()
     }
 }
 
-/* 0x50CBA0: the destructor body. The vptr writes and the sub-object calls are those of the original. */
+/* 0x50CBA0 (thiscall, no arguments; ret 0): the destructor body. The original keeps its state in the frame at [esp+0x1C]
+ * (-1 when no member is pending). unwindState is that state: the guard runs UnwindDtorBodyFrom(unwindState) when a throw leaves
+ * the body, and on the normal path the state is -1 by then, so the guard does nothing. The state k is set before the member of
+ * state k is destroyed. The vptr writes and the sub-object calls are those of the original. */
 void CAIPlayerAI::DtorBody()
 {
-    char *base = reinterpret_cast<char *>(this);
+    char *const base = reinterpret_cast<char *>(this);
+    int32_t unwindState = -1;
+    msvc6::UnwindGuard onThrow([this, &unwindState] { UnwindDtorBodyFrom(unwindState); });
+
     vptr = 0x005F6930;
     *reinterpret_cast<uint32_t *>(base + 0x04) = 0x005F6924;
 
     *reinterpret_cast<uint32_t *>(base + kDtorPart23C) = 0x005F6988;
+    unwindState = 8;
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart23C)->DtorBody();
+    unwindState = 7;
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kDtorPart214));
+    unwindState = 6;
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart1C4)->DtorBody();
+    unwindState = 5;
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart174)->DtorBody();
+    unwindState = 4;
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart124)->DtorBody();
+    unwindState = 3;
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPartD4)->DtorBody();
+    unwindState = 2;
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart84)->DtorBody();
 
+    /* still state 2 in the original: the event items are freed inline, the same as the unwind action of state 2 */
+    FreeEventItems();
+
+    unwindState = 0;
+    ReleaseListItems();
+
+    unwindState = -1;
+    S4R_CAIScheduler_DtorBody(reinterpret_cast<game::ai::agents::CAIScheduler *>(base + kDtorScheduler));
+}
+
+/* 0x618270 (the unwind map of the frame of 0x50CBA0, the states 8 to 0): the state k is unwound to k-1 by its action, the walk ends
+ * at -1. The actions (the listing is 0x5BA710 to 0x5BA780): state 8 destroys +0x214, 7 +0x1C4, 6 +0x174, 5 +0x124, 4 +0xD4,
+ * 3 +0x84, 2 the event items, 1 the list, 0 the scheduler +0x1C. */
+void CAIPlayerAI::UnwindDtorBodyFrom(int32_t state)
+{
+    char *const base = reinterpret_cast<char *>(this);
+    for (; state >= 0; --state) {
+        switch (state) {
+        case 8:
+            S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kDtorPart214));
+            break;
+        case 7:
+            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart1C4)->DtorBody();
+            break;
+        case 6:
+            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart174)->DtorBody();
+            break;
+        case 5:
+            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart124)->DtorBody();
+            break;
+        case 4:
+            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPartD4)->DtorBody();
+            break;
+        case 3:
+            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart84)->DtorBody();
+            break;
+        case 2:
+            FreeEventItems();
+            break;
+        case 1:
+            ReleaseListItems();
+            break;
+        default:
+            S4R_CAIScheduler_DtorBody(reinterpret_cast<game::ai::agents::CAIScheduler *>(base + kDtorScheduler));
+            break;
+        }
+    }
+}
+
+/* the event items' block is freed (game_delete, 0x5AFEF6), then first, last and end are zeroed (0x507B70 on the object at +0x6C,
+ * whose dword +0xC is eventItems.first) */
+void CAIPlayerAI::FreeEventItems()
+{
     void *const owned78 = eventItems.first;
     game_delete(owned78);
     eventItems.first = nullptr;
     eventItems.last = nullptr;
     eventItems.end = nullptr;
+}
 
-    /* the list: the count is read again on every pass, as the original does */
+/* the list at +0x48: each item gets slot 0 (stdcall, the item as its argument) and its slot is zeroed; the count is read on every
+ * pass, as the original does; the count is zeroed at the end (the loop of 0x50CBA0's state 0 and 0x50D6A0) */
+void CAIPlayerAI::ReleaseListItems()
+{
+    char *const base = reinterpret_cast<char *>(this);
     for (int32_t i = 0; i < listCount; ++i) {
         void **slot = reinterpret_cast<void **>(base + 0x4C + i * 4);
         void *item = *slot;
@@ -258,8 +330,6 @@ void CAIPlayerAI::DtorBody()
         *slot = nullptr;
     }
     listCount = 0;
-
-    S4R_CAIScheduler_DtorBody(reinterpret_cast<game::ai::agents::CAIScheduler *>(base + kDtorScheduler));
 }
 
 /* 0x50C890 (slot 3): when the player is not null, DtorBody, then the index of the player in the table at 0x7D9074 (692 bytes
@@ -570,4 +640,11 @@ void CC_STDCALL S4R_CAIPlayerAI_Load(CAIPlayerAI *self, io::stream::CMemStream *
 void CC_STDCALL S4R_CAIPlayerAI_Save(CAIPlayerAI *self, io::stream::CMemStream *stream)
 {
     self->Save(*stream);
+}
+
+/* 0x50CBA0: thunk to CAIPlayerAI::DtorBody (thiscall, no arguments, ret 0) */
+void CC_THISCALL S4R_CAIPlayerAI_DtorBody(CAIPlayerAI *self)
+{
+    self->DtorBody();
+    S4R_NO_TAIL_JUMP();
 }

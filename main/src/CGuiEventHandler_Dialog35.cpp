@@ -107,8 +107,9 @@ bool CC_CDECL S4R_Dialog35_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case GUI_EVENT_OPEN:
-        /* 0x54F720 (unnamed, not rebuilt; cdecl, no arguments; ret 0): its first part sets the table 0xA17B80 to -1 and the
-         * flag 0xA17E28 to 1; the rest is not read yet, so the call stays by address */
+        /* 0x54F720 (cdecl, no arguments; ret 0; rebuilt as S4R_FillDialog35RecordTable in GuiDialogRecordTables.cpp and hooked
+         * at this address): fills the 43 records of the table 0xA17B80 and the flags of the dialog. Its eax result is not read,
+         * so the call stays by address */
         ((void (CC_CDECL *)(void))0x0054F720)();
         engine::IGuiEngine::Current()->SelectControl(kDialog, kOpenControl, true);
         return true;

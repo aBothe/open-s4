@@ -712,6 +712,9 @@ public:
     /* 0x521030 (cdecl, one stack argument: the seed record; ret 0): the flood over the link lists of the records whose flags share
        a bit of the seed's class (flags & 0x3C000000); marks kVisitBits. The caller (SplitRecordRuns) tests the sectors itself. */
     static void FloodFlagClass(uint32_t seed);
+    /* 0x521270 (cdecl, one stack argument: the seed tile; plain ret; no caller in S4_Main.exe): the walk of FloodEcoSectorCells with
+       the sector of the seed as the test (the low word of +4): the tiles linked to the seed with the seed's sector are marked in kVisitBits. */
+    static void FloodSectorTiles(uint32_t seed);
     /* 0x5227C0 (stdcall, three arguments (pass, x, y), ret 0xC): the cell leaves its tile (see the .cpp) */
     static void CellLeavesTile(uint32_t pass, int32_t x, int32_t y);
     /* 0x522A40 (stdcall, three arguments (pass, x, y), ret 0xC): the cell takes a flagged tile (see the .cpp) */
@@ -812,6 +815,7 @@ uint32_t CC_CDECL S4R_CTiling_SetPendingRecord(uint32_t flags, uint32_t index, u
 uint32_t CC_CDECL S4R_CTiling_MergeOwnerEcoSectors(uint32_t owner, uint32_t ecoSector);              /* 0x521FB0 (cdecl, ret 0; eax result) */
 uint32_t CC_CDECL S4R_CTiling_FloodEcoSectorCells(uint32_t seed);                                    /* 0x521330 (cdecl, ret 0; eax result) */
 void CC_CDECL S4R_CTiling_FloodFlagClass(uint32_t seed);                                            /* 0x521030 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_FloodSectorTiles(uint32_t seed);                                           /* 0x521270 (cdecl, ret 0) */
 void CC_STDCALL S4R_CTiling_CellLeavesTile(uint32_t pass, int32_t x, int32_t y);                    /* 0x5227C0 (stdcall, ret 0xC) */
 void CC_STDCALL S4R_CTiling_CellTakesFlaggedTile(uint32_t pass, int32_t x, int32_t y);              /* 0x522A40 (stdcall, ret 0xC) */
 void CC_CDECL S4R_CTiling_BuildTileNeighbourLists();                                              /* 0x520720 (cdecl, ret 0) */

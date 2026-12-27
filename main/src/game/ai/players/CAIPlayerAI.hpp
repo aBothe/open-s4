@@ -83,11 +83,22 @@ public:
      * tribe, 0 for the normal player) and then set their own vtables. Static: the object is an argument. The EH frame of the original
      * is cleanup-only and is not reproduced. */
     static void ConstructBase(void *object, int32_t player, uint32_t flag);
-    /* 0x50CBA0 (not hooked; the non-deleting destructor body of the class). Sets the vptrs 0x5F6930 (+0) and 0x5F6924 (+4),
-     * destroys the sub-objects at +0x23C, +0x214 (through 0x5030F0), +0x1C4, +0x174, +0x124, +0xD4 and +0x84 (through 0x514720),
-     * frees the pointer at +0x78 (game_delete), clears +0x78..+0x80, calls slot 0 of each list item (stdcall), clears the list,
-     * then the scheduler destructor body 0x5031F0 on +0x1C. The original's exception frame is not reproduced (as in CExtraCD). */
+    /* 0x50CBA0 (thiscall, no arguments; ret 0; hooked as S4R_CAIPlayerAI_DtorBody): the non-deleting destructor body of the class.
+     * Sets the vptrs 0x5F6930 (+0) and 0x5F6924 (+4), destroys the sub-objects at +0x23C, +0x214 (through 0x5030F0), +0x1C4, +0x174,
+     * +0x124, +0xD4 and +0x84 (through 0x514720), frees the pointer at +0x78 (game_delete), clears +0x78..+0x80, calls slot 0 of each
+     * list item (stdcall), clears the list, then the scheduler destructor body 0x5031F0 on +0x1C. Its exception frame is reproduced:
+     * the nine-state unwind map at 0x618270 is UnwindDtorBodyFrom (a guard in DtorBody runs it). */
     void DtorBody();
+    /* the unwind actions of the destructor's frame (0x618270): from the state down to 0, state k destroys the member of state k-1
+     * (0x5BA777 +0x214, 0x5BA769 +0x1C4, 0x5BA75B +0x174, 0x5BA74D +0x124, 0x5BA73F +0xD4, 0x5BA731 +0x84, 0x5BA726 the event items
+     * (0x507B70), 0x5BA71B the list (0x50D6A0), 0x5BA710 the scheduler +0x1C); the state -1 stops the walk. */
+    void UnwindDtorBodyFrom(int32_t state);
+    /* the state-2 region of DtorBody and the unwind action of state 2 (0x507B70): game_delete on the event items' block, then first,
+     * last and end are zeroed. */
+    void FreeEventItems();
+    /* the list loop of DtorBody and the unwind action of state 1 (0x50D6A0): each item's slot 0 (stdcall, the item as argument), its
+     * slot zeroed, the count read on every pass, then the count is zeroed. */
+    void ReleaseListItems();
     /* the sub-object and pointer offsets the destructor uses (checked against the disassembly of 0x50CBA0) */
     enum : uint32_t {
         kDtorPart23C = 0x23C,
@@ -170,5 +181,6 @@ bool CC_THISCALL S4R_CAIPlayerAI_ContainsSectorNumber(game::ai::players::CAIPlay
 int32_t CC_THISCALL S4R_CAIPlayerAI_AddFreeObjectsToSlotList(game::ai::players::CAIPlayerAI *self); /* 0x50D380 (ret 0) */
 void *CC_CDECL S4R_CAIPlayerAI_Create(int32_t player, io::stream::CMemStream *arg);                  /* 0x50C740 (cdecl, ret 0; eax) */
 void *CC_THISCALL S4R_CAIPlayerAI_ConstructBase(void *object, int32_t player, uint32_t flag);       /* 0x50C910 (thiscall, ret 8; eax = object) */
+void CC_THISCALL S4R_CAIPlayerAI_DtorBody(game::ai::players::CAIPlayerAI *self);                     /* 0x50CBA0 (thiscall, ret 0) */
 
 #endif

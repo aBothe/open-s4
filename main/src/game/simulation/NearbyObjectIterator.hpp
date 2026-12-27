@@ -29,6 +29,11 @@ public:
        first call after Start (or after a found object) continues the chain of the last object found (its nextId). */
     bool Next();
 
+    /* 0x51CF60 (cdecl, four stack arguments: x, y, radius and the player; ret 0; al is the result, the upper bits of eax are not
+       written): true when an object of the player (the high nibble of playerAndRace) lies within the radius of (x, y), in the 5 x 5
+       blocks around it. Both sector heads of every block are walked, with the same distance as Next. */
+    static bool HasObjectOfPlayerWithin(int32_t x, int32_t y, int32_t radius, int32_t player);
+
     uint8_t blockList[0xE0];       /* +0x00: the game::map::BlockList the Start call fills (its layout is BlockList's) */
     int32_t originX;               /* +0xE0 */
     int32_t originY;               /* +0xE4 */
@@ -51,5 +56,6 @@ static_assert(offsetof(NearbyObjectIterator, object) == 0xF4, "object");
 /* the hook entries (thiscall) */
 game::simulation::NearbyObjectIterator *CC_THISCALL S4R_NearbyObjectIterator_Start(game::simulation::NearbyObjectIterator *self, int32_t x, int32_t y, int32_t radius); /* 0x51C730 (ret 0xC) */
 uint8_t CC_THISCALL S4R_NearbyObjectIterator_Next(game::simulation::NearbyObjectIterator *self); /* 0x51C780 (ret 0) */
+uint8_t CC_CDECL S4R_NearbyObjectIterator_HasObjectOfPlayerWithin(int32_t x, int32_t y, int32_t radius, int32_t player); /* 0x51CF60 (cdecl, ret 0) */
 
 #endif

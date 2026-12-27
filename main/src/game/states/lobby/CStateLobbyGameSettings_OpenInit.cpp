@@ -1,6 +1,6 @@
 /* game/states/lobby/CStateLobbyGameSettings_OpenInit.cpp - CStateLobbyGameSettings::OpenDialogInit (0x53A2C0; cdecl, no
  * arguments; ret 0): the init of the network game settings dialog. Message 0 of the dialog procedure
- * (LobbyGameSettingsDialogProc.cpp) runs it first, then the redraw (0x5394C0, not rebuilt yet).
+ * (LobbyGameSettingsDialogProc.cpp) runs it first, then the redraw (0x5394C0, RedrawDialog: rebuilt and hooked, called by address).
  *
  * It sets the click gate (0xA15860) to 1 and the selected slot (0x661518) to -1. Then, when the text manager (0xA32A3C)
  * exists: the texts of the controls 0x863..0x867, 0x86A and 0x8C4; when the byte 0x7B7672 is 0, every pair of slot

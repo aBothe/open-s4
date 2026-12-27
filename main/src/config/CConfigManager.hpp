@@ -25,6 +25,7 @@ struct ConfigMapNil {
 };
 
 class CConfigVar;
+struct CEncodedTextFile;
 
 class CConfigManager {
 public:
@@ -174,8 +175,8 @@ public:
         return ((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 16))(this, path, sec);
     }
     /* the body of virtual slot 16 (0x5966F0; the hook S4R_CConfigManager_LoadFile): builds the 0x18-byte string temporary of the
-       original frame (ctor 0x5A2D50 from the path), calls 0x596A70 (thiscall, the name object and the section; ret 8; the core of
-       the load, not rebuilt) inside a catch(...) that returns false, then destroys the temporary (0x5A2FC0) */
+       original frame (ctor 0x5A2D50 from the path), calls LoadFileSections (0x596A70, the core of the load) inside a catch(...)
+       that returns false, then destroys the temporary (0x5A2FC0) */
     bool LoadFileImpl(const char *path, const char *section);
     /* 0x597B80 (thiscall, four stack arguments: the text (const std::string &), the values, the count and the maximum (int pointers);
        ret 0x10; no result): reads the comma-separated elements of the text into values, counting them in *count (CConfigManager_ParseIntList.cpp) */
@@ -184,6 +185,22 @@ public:
        ret 0xC; returns the kind in eax: 0 no '=', 2 bracketed name, 3 value with '.', 4 quoted value, 1 other):
        splits "name[index] = value" in place (CConfigManager_ParseConfigEntry.cpp) */
     static int32_t CC_STDCALL ParseConfigEntry(msvc6::MsvcString *line, msvc6::MsvcString *key, msvc6::MsvcString *operand);
+    /* 0x596E70 (static: the original ignores ecx, so stdcall; four stack arguments: the result (std::string *), the text, the
+       position (int *, moved past the line and its CR LF) and the end (int *); ret 0x10; returns the result in eax): reads one line
+       of the text, its leading blanks dropped; a line that starts with ';' is "" (CConfigManager_ReadLine.cpp) */
+    static msvc6::MsvcString *CC_STDCALL ReadLine(msvc6::MsvcString *result, const char *text, int32_t *position, const int32_t *end);
+    /* 0x596C20 (static: stdcall in effect, four stack arguments as ReadLine; ret 0x10; returns the result in eax): the name of the
+       next "[name]" header of the text, "" when the text ends first (CConfigManager_ReadSectionName.cpp) */
+    static msvc6::MsvcString *CC_STDCALL ReadSectionName(msvc6::MsvcString *result, const char *text, int32_t *position, const int32_t *end);
+    /* 0x596900 (thiscall, two stack arguments: the text and its end; ret 8; returns bool in al): every section of the text, the
+       "[name]" headers and the lines after them (CConfigManager_ParseSections.cpp); false for a null text */
+    bool ParseSections(const char *text, int32_t end);
+    /* 0x5970A0 (thiscall, four stack arguments: the section, the text, the position (int *) and the end (int *); ret 0x10): the
+       key lines of one section, up to the next header (CConfigManager_ParseSectionLines.cpp) */
+    void ParseSectionLines(ConfigSection *section, const char *text, int32_t *position, const int32_t *end);
+    /* 0x596A70 (thiscall, two stack arguments: the file and the section (null for all); ret 8; returns bool in al): the core of the
+       file load: every section of the file, or only the named one (CConfigManager_LoadFileSections.cpp); called by LoadFileImpl */
+    bool LoadFileSections(CEncodedTextFile *file, const char *section);
     /* 0x598180 (thiscall, two stack arguments: the name (const std::string &) and the create flag; ret 8): the section of the name
        in the list (+0x14), or a new one appended to the list when create is set; 0 when there is none (ConfigSectionLookup.cpp) */
     ConfigSection *FindSection(const msvc6::MsvcString *name, bool create);
@@ -241,8 +258,13 @@ config::CConfigManager *CC_THISCALL S4R_CConfigManager_DeletingDtor(config::CCon
 bool CC_THISCALL S4R_CConfigManager_LoadFile(config::CConfigManager *self, const char *path, const char *section); /* 0x5966F0 */
 void CC_THISCALL S4R_CConfigManager_ParseIntList(config::CConfigManager *self, const msvc6::MsvcString *text, int32_t *values, int32_t *count, const int32_t *maximum); /* 0x597B80 */
 int32_t CC_STDCALL S4R_CConfigManager_ParseConfigEntry(msvc6::MsvcString *line, msvc6::MsvcString *key, msvc6::MsvcString *operand); /* 0x597600 */
+msvc6::MsvcString *CC_STDCALL S4R_CConfigManager_ReadLine(msvc6::MsvcString *result, const char *text, int32_t *position, const int32_t *end); /* 0x596E70 */
+msvc6::MsvcString *CC_STDCALL S4R_CConfigManager_ReadSectionName(msvc6::MsvcString *result, const char *text, int32_t *position, const int32_t *end); /* 0x596C20 */
+bool CC_THISCALL S4R_CConfigManager_ParseSections(config::CConfigManager *self, const char *text, int32_t end); /* 0x596900 */
+bool CC_THISCALL S4R_CConfigManager_LoadFileSections(config::CConfigManager *self, config::CEncodedTextFile *file, const char *section); /* 0x596A70 */
 void CC_THISCALL S4R_CConfigManager_SetVtableOnly(config::CConfigManager *self); /* 0x599CA0 */
 void CC_THISCALL S4R_CConfigManager_DestructBody(config::CConfigManager *self); /* 0x596270 */
+void CC_THISCALL S4R_CConfigManager_ParseSectionLines(config::CConfigManager *self, config::ConfigSection *section, const char *text, int32_t *position, const int32_t *end); /* 0x5970A0 */
 msvc6::MsvcWString *CC_CDECL S4R_CConfigManager_CopyPlayerName(msvc6::MsvcWString *out); /* 0x4BDAE0 */
 
 /* hook entry (thiscall, ret 4) */

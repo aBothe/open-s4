@@ -207,9 +207,6 @@ config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-
 
 ### 3.1 Map and tiling
 
-- **0x521270**: the flood fill. Its caller is not identified. It calls the eco sector routine (rebuilt as
-  `CEcoSectorManager::ReassignSector`) from return address 0x0052287F. Settle with the caller trampoline
-  (`S4REBUILD_CALLERS=1`) or `tools/test/cdb-walk.ps1`.
 - **0x51E883, 0x51E8D3, 0x51E946**: the callers of `UnlinkTile` and `AllocRecord`. Their function is not named.
 - **0x51FBDD, 0x51FCCB, 0x520F16, 0x52144C**: call sites of `TileWalkQueue::Push` inside the walks.
 - The owner of `game::map::TileIdSet` (0x51E9F0, 0x51EA00) is not identified.
@@ -225,7 +222,6 @@ config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-
 
 ### 3.3 Player, sector and eco AI
 
-- **CAIPlayerAI helper** 0x50CBA0 (with the pool at 0x7D9070 and the stream global 0x7D8950).
 - **CEcoManager**: slot 6 (`RecordNearObjects`, 0x4F7F20) is rebuilt (2026-12-27); no test calls it.
 - **Dark Tribe attack helpers.** 0x502840 (attack check) is rebuilt but no test route reaches it (read against the listing only).
 - **Unreached ports of the same batch:** CSupplyKindMap::Erase (0x48DC00), CSupplyKindTable::Erase (0x48D2C0) and
@@ -271,23 +267,17 @@ config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-
 - **Decorative walkers**: the caller 0x42E680 of `CNotifyExceptMushroomfarmer::Filter` is original.
 - **Search callers**: 0x523A14, 0x524EF4, 0x52512A and 0x5254AF (the CAStar64 search callers from the walkers) are
   outside the family and are original by design.
-- **In-game GUI**: 0x5394C0 (called by rebuilt code), 0x54F720,
-  0x5505D0.
-- **Game host and network**: 0x5747F0, 0x577AD0, 0x57A310 (join-record family, layout `SJoinRecord`), 0x577260, 0x578220,
-  0x57AB40 (need unwind guards), 0x577ED0 (argument layout unresolved), 0x5754C0, 0x57EA30 (network
-  engine constructor; reads uninitialised stack bytes).
-- **Lobby** (needs multiplayer tests: two game instances, or a host and a client on one machine): HandleEvent of
-  CStateLobbyConnect (0x4CC4A0), the CStateLobbyGameSettings constructor (0x4CD0A0, FuncInfo 0x5B7D8F not decoded),
-  0x4CD740.
+- **Game host and network**: 0x577AD0, 0x57A310 (join-record family, layout `SJoinRecord`), 0x57AB40 (need unwind guards),
+  0x5754C0, 0x57EA30 (network engine constructor; reads uninitialised stack bytes).
+- **Lobby** (needs multiplayer tests): HandleEvent of CStateLobbyConnect (0x4CC4A0).
 - **Map and object loading**: 0x473030, 0x475A50 (map object loader; FuncInfo 0x6113F0 has 8 states and a try block),
-  0x46B990 (`LoadVehicles`: the read of [ebp+0xB] is not explained), 0x456610 (settlerValues.xml loader).
-- **Config and XML**: the config reader (0x596E70, 0x5970A0, 0x596C20, 0x596900, 0x596A70, 0x5963E0), the
-  CEncodedTextFile constructor 0x5A2D50 (callees 0x589F90 and 0x58A0E0, 9 unwind states); 0x408770 (`RegisterClass`:
-  the signature of its tree insert 0x409380 is not reconciled). VC6 `std::` tree, vector and deque instances stay original.
+  0x456610 (settlerValues.xml loader).
+- **Config and XML**: 0x5963E0 (the command line reader; `ret 0xC`); 0x408770 (`RegisterClass`: the signature of its tree
+  insert 0x409380 is not reconciled). VC6 `std::` tree, vector and deque instances stay original.
 - **Others**: 0x420B50 (the largest; loads BuildingInfo.xml through unidentified helpers, about 590 calls), 0x4034F0 (TSparseMapU8 save: its chain loop looks endless
   as read), 0x4100E0, 0x4783A0 with 0x478B80 (deque assignment).
-- **Looked at, game code, not ported** (no blocker recorded): 0x466840, 0x471CC0, 0x4F57C0, 0x50BED0
-  (chain walk, BUGS 242), 0x51CF60, 0x582EC0, 0x593850, 0x593A40, 0x594270, 0x595CF0, 0x599BB0, 0x599D30, 0x59A150, 0x59EC00 (looks like CRT), and functions of the XML reader.
+- **Looked at, not ported**: 0x582EC0 (shaped like an exception funclet), 0x594270, 0x599D30 and 0x59A150 (STL
+  instances), 0x59EC00 (looks like CRT), and functions of the XML reader.
 - **Lua 3.2.1 core** (about 0x5A3470-0x5AFE00, 438 functions, 45 KB, statically linked): **replaced** (2026-12-25) by
   the upstream library in `dependencies/lua-3.2.1`, built into the DLL. `lua/LuaCore.cpp` calls it, and the 61 wrapped
   entries of the exe are hooked to the same functions. The other 377 functions are no longer reached: campaign start,
@@ -363,6 +353,13 @@ gathered, so which of the new hooks ran is not known; the multiplayer paths of 0
 - 0x5904F0 and 0x593E00 are slot 2 of AttDefaultList and XmlDocument, but the members are still named as XmlElement's.
 - 0x5A28D0 (named XmlDeclaration::Write) is slot 5 of the XmlDocument vtable 0x604DF4.
 - Not ported: the network host 0x5754C0 (about 7 KB to 0x57703D, about 20 unported callees, needs multiplayer).
+
+Wave of the config reader, lobby and network ports (hook total 6931). Random map, mayans1 and romans1 save and load,
+both seed traces and the XML checks ran; the Game Settings screen matches the original redraw.
+- `OnSeatPlayers` (0x5747F0) also runs when a single player random map starts. A wrong record offset there left every
+  computer player unseated, and OK on Game Settings did nothing.
+- Not run by any test: the other network handlers (0x577ED0, 0x577260, 0x578220; they need a multiplayer lobby) and
+  `FloodSectorTiles` (0x521270, no caller in the exe).
 
 ## 4. Merge candidates (report only, no code change)
 
@@ -504,7 +501,7 @@ Barrack; WorkUp), 16 (BuildingSite, Deliver), 18 (FarmBuilding, SmallTemple).
 - `ShowVersionTxt` (0x582300), `CStateLobbyLoadMP::FillMapRecord` (0x4D14C0), `CStateLobbyGameSettings::ApplyChange`
   (0x4CEF90). `ApplyChange` is reached once by the random map run; `FillMapRecord` by no test (read against the listing).
   `ShowVersionTxt` runs at every start, but without a `Version.txt` only its exception path is exercised.
-- 0x5394C0, called by these, is not rebuilt; its convention (cdecl, no arguments) is read from its start only.
+- 0x5394C0, called by these, is rebuilt (`CStateLobbyGameSettings::RedrawDialog`).
 
 ## Engine DLL hooks (EventEngine, GuiEngine2, SoundEngine, VideoEngine, BB_Support, MapAccess), 2026-12-24
 

@@ -206,6 +206,7 @@ bool CC_THISCALL S4R_CFerryShip_ReleaseUnmarkedEntries(game::simulation::CFerryS
 bool CC_THISCALL S4R_CFerryShip_AddFlaggedEntry(game::simulation::CFerryShip *self, uint32_t id); /* 0x466E30 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CFerryShip_KindCheck(game::simulation::CFerryShip *self, uint32_t kind, int32_t *x, int32_t *y); /* 0x465E30 (thiscall, ret 0xC) */
 bool CC_THISCALL S4R_CFerryShip_ObjectCheck(game::simulation::CFerryShip *self, uint32_t id, int32_t cellA, int32_t cellB); /* 0x465B50 (thiscall, ret 0xC) */
+int32_t CC_THISCALL S4R_CFerryShip_TryTakeObject(game::simulation::CFerryShip *self, uint32_t id); /* 0x466840 (thiscall, ret 4) */
 
 
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulation::CFerryShip *self, int32_t id, uint32_t arg2,

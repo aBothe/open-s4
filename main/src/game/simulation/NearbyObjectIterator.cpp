@@ -15,6 +15,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectFlags.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/movement/WalkTables.hpp"
 
 namespace game::simulation {
 
@@ -25,6 +26,15 @@ inline int32_t AbsOfOffset(int32_t v)
 {
     const int32_t s = v >> 31;
     return (v ^ s) - s;
+}
+
+/* the distance of two axis offsets: the sum when their signs differ, else the larger of the two absolute values
+   (the original's compare keeps the first when the second is smaller) */
+inline int32_t CellDistanceOfOffsets(int32_t dx, int32_t dy)
+{
+    const int32_t absX = AbsOfOffset(dx);
+    const int32_t absY = AbsOfOffset(dy);
+    return ((dx ^ dy) < 0) ? absX + absY : (absY < absX ? absX : absY);
 }
 
 }
@@ -78,11 +88,7 @@ bool NearbyObjectIterator::Next()
             const uint32_t packed = static_cast<uint32_t>(static_cast<int>(candidate->pos));
             const int32_t dx = (static_cast<int32_t>(packed) >> 16) - originY; /* the high word, signed */
             const int32_t dy = static_cast<int32_t>(packed & 0xFFFFu) - originX; /* the low word, unsigned */
-            const int32_t absX = AbsOfOffset(dx);
-            const int32_t absY = AbsOfOffset(dy);
-            /* the signs differ: the sum; else the larger of the two (the original's compare keeps the first when the second is smaller) */
-            const int32_t distance = ((dx ^ dy) < 0) ? absX + absY : (absY < absX ? absX : absY);
-            if (distance <= radius) {
+            if (CellDistanceOfOffsets(dx, dy) <= radius) {
                 index = next;
                 object = candidate;
                 return true;
@@ -92,6 +98,39 @@ bool NearbyObjectIterator::Next()
         /* 0x51C814: the next id of the chain is the candidate's nextId */
         next = static_cast<uint32_t>(candidate->nextId);
     }
+}
+
+/* 0x51CF60 (cdecl, arguments x, y, radius and player; ret 0; al is the result). Its own walk: the window of Collect, and in every
+   block both sector heads (+0 and +4 of the 20-byte record at 0x9A4690, the entries of WalkTables::CellLists) with their chains.
+   An object of the player whose distance from (x, y) is at most the radius ends the search with 1.
+
+   Bug of the original kept: an empty table entry in a chain is dereferenced (its player byte at 0x20 is read from address 0x20). */
+bool NearbyObjectIterator::HasObjectOfPlayerWithin(int32_t x, int32_t y, int32_t radius, int32_t player)
+{
+    NearbyObjectIterator search;
+    search.Start(x, y, radius); /* 0x51C3E0: the block window (BlockList::Collect) */
+    const game::map::BlockList &blocks = reinterpret_cast<const game::map::BlockList &>(search);
+
+    for (int32_t blockIndexInList = 0; blockIndexInList < static_cast<int32_t>(blocks.count); ++blockIndexInList) {
+        const game::map::BlockCell &block = blocks.cells[blockIndexInList];
+        /* the record of the block: 20 bytes, five walk entries of four bytes; the head is the first word of entries 0 and 1 */
+        const int32_t recordEntry = 5 * (block.x + (block.y << 6));
+        for (int32_t head = 0; head < 2; ++head) {
+            uint32_t id = game::movement::WalkTables::CellLists()[recordEntry + head].head;
+            while (id != 0) {
+                ObjectBase *candidate = CObjectList::Instance()[id];
+                if (static_cast<int32_t>(candidate->Player()) == player) {
+                    const uint32_t packed = static_cast<uint32_t>(static_cast<int>(candidate->pos));
+                    const int32_t dx = static_cast<int32_t>(packed & 0xFFFFu) - x;
+                    const int32_t dy = (static_cast<int32_t>(packed) >> 16) - y;
+                    if (CellDistanceOfOffsets(dx, dy) <= radius)
+                        return true;
+                }
+                id = candidate->nextId;
+            }
+        }
+    }
+    return false;
 }
 
 }
@@ -107,6 +146,14 @@ game::simulation::NearbyObjectIterator *CC_THISCALL S4R_NearbyObjectIterator_Sta
 uint8_t CC_THISCALL S4R_NearbyObjectIterator_Next(game::simulation::NearbyObjectIterator *self)
 {
     const bool result = self->Next();
+    S4R_NO_TAIL_JUMP();
+    return result ? 1 : 0;
+}
+
+/* 0x51CF60 (cdecl, four stack arguments; ret 0) */
+uint8_t CC_CDECL S4R_NearbyObjectIterator_HasObjectOfPlayerWithin(int32_t x, int32_t y, int32_t radius, int32_t player)
+{
+    const bool result = game::simulation::NearbyObjectIterator::HasObjectOfPlayerWithin(x, y, radius, player);
     S4R_NO_TAIL_JUMP();
     return result ? 1 : 0;
 }

@@ -340,6 +340,12 @@ public:
     /* 0x578840 (handler table entry 0xD4; thiscall, one stack argument: the record; ret 4; al = 1): a map block arrives; when all
        blocks are here the map file is written and the map is checked and loaded. The name is a guess. See CGameHost_MapBlocks.cpp. */
     bool OnMapBlockArrived(const void *record);
+    /* 0x577260 (handler table entry 0x98; thiscall, one stack argument: the message; ret 4; al = 1): a 0x160-byte message becomes a
+       record for QueueListB (the map check). The name is a guess. See CGameHost_MapCheck.cpp. */
+    bool OnMapCheckRecord(const void *message);
+    /* 0x578220 (handler table entry 0xA8; thiscall, one stack argument: the message; ret 4; al = 1): a lobby record, then the map check
+       and the map download request. The name is a guess. See CGameHost_MapCheck.cpp. */
+    bool OnSettingsRecord(const void *message);
     /* 0x57B4B0 (handler table slot 0x10C; thiscall, one stack argument: the SSlotSwapRequest; ret 4; al = 1): swaps the two
        slots' per-player data of the settings (the names too), then RedrawStep. Negative indexes change nothing. The name is a
        guess. See CGameHost_SlotSwap.cpp. */
@@ -348,6 +354,13 @@ public:
        host address (when unset, the first client's address), the player's name (and name 2), the slot fields. Then RedrawStep.
        The name is a guess. See CGameHost_LobbyRecord.cpp. */
     void ApplyLobbyRecord(const SLobbyRecord *record);
+    /* 0x577ED0 (thiscall, one stack argument: the deliver-async flag; ret 4): builds each player's SLobbyRecord from the settings
+       and sends it to every client through SendToEachClient (kind 0x402, or 0x408 when the flag is set) */
+    void SendLobbyPlayerRecords(uint32_t deliverAsync);
+    /* 0x5747F0 (handler; thiscall, one stack argument that is not read; ret 4; al = 1): seats the local player (slot 0, with the
+       host address) and then the computer players and free slots (SeatJoiningPlayer), then S4R_ListForward(sendTarget, 0x3F1, 0).
+       Name is a guess. See CGameHost_SeatPlayers.cpp. */
+    bool OnSeatPlayers(const void *arg);
 };
 static_assert(sizeof(CGameHost) == 0x4F0, "CGameHost: game_new(0x4F0) in NetGame::Start");
 static_assert(offsetof(CGameHost, lobbyStamp20) == 0x20, "CGameHost::lobbyStamp20");
@@ -362,6 +375,8 @@ bool CC_THISCALL S4R_CGameHost_Poll(game::net::CGameHost *self);                
 bool CC_THISCALL S4R_CGameHost_FlushEventQueue(game::net::CGameHost *self);                          /* 0x579DE0 (ret 0) */
 void CC_THISCALL S4R_CGameHost_WaitForPlayers(game::net::CGameHost *self, uint32_t mask);            /* 0x579750 (ret 4) */
 void CC_THISCALL S4R_CGameHost_ApplyLobbyRecord(game::net::CGameHost *self, const game::net::SLobbyRecord *record); /* 0x578F90 (ret 4) */
+void CC_THISCALL S4R_CGameHost_SendLobbyPlayerRecords(game::net::CGameHost *self, uint32_t deliverAsync); /* 0x577ED0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSeatPlayers(game::net::CGameHost *self, const void *arg); /* 0x5747F0 (ret 4) */
 int32_t CC_THISCALL S4R_CGameHost_FindLocalSlot(game::net::CGameHost *self);                         /* 0x578EC0 (ret 0) */
 void CC_THISCALL S4R_CGameHost_SendToEachClient(game::net::CGameHost *self, int32_t kind, const void *payload, uint32_t payloadLen,
                                                 const void *extra, uint32_t extraLen, uint32_t sendMode); /* 0x57B130 (ret 0x18) */
@@ -445,5 +460,7 @@ void CC_CDECL S4R_CGameHost_SendSlotRequest(const game::net::SSlotRequest *reque
 void CC_CDECL S4R_CGameHost_SendSlotValueRequest(const game::net::SSlotRequest *request); /* 0x57D3F0 */
 bool CC_THISCALL S4R_CGameHost_OnMapBlockRequest(game::net::CGameHost *self, const void *arg); /* 0x5783F0 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnMapBlockArrived(game::net::CGameHost *self, const void *record); /* 0x578840 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnMapCheckRecord(game::net::CGameHost *self, const void *arg);     /* 0x577260 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSettingsRecord(game::net::CGameHost *self, const void *arg);     /* 0x578220 (ret 4) */
 
 #endif

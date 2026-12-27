@@ -199,3 +199,84 @@ void CC_THISCALL S4R_CEntityEventDequeIter_Add(msvc6::DequeIterator<game::tasks:
     self->Add(n);
     S4R_NO_TAIL_JUMP();
 }
+
+namespace {
+
+using EntityEventDeque = msvc6::DequeRecord<game::tasks::CEntityEvent>;
+using EntityEventDequeIter = msvc6::DequeIterator<game::tasks::CEntityEvent>;
+
+/* the game's cap of the event record: a push at 16 events is refused and the count is returned (the reason of the cap is not known) */
+constexpr uint32_t kEntityEventRecordCapacity = 16;
+
+/* the block of the record is 0xFF0 bytes: 170 events of 0x18 bytes (the DequeIterator block of 0x1000 bytes does not match) */
+constexpr uint32_t kEntityEventBlockBytes = 0xFF0;
+
+/* the back of the record gets block: the map grows when the end's slot is the last one (0x4721F0 copies the used slots to the
+   middle of a map of twice the size and frees the old map); the begin keeps its cursor, the end is the block's start. The count
+   does not change. */
+void LinkBlockAtBack(EntityEventDeque *record, game::tasks::CEntityEvent *block)
+{
+    if (record->end.node < record->map + record->mapSize - 1) {
+        record->end.node += 1;
+        *record->end.node = block;
+        record->end.Init(block, record->end.node);
+        return;
+    }
+    const int32_t usedSlots = static_cast<int32_t>(record->end.node - record->begin.node) + 1;
+    int32_t bytes = static_cast<int32_t>(2 * usedSlots) * 4;
+    if (bytes < 0)
+        bytes = 0;
+    game::tasks::CEntityEvent **grown = static_cast<game::tasks::CEntityEvent **>(msvc6::DequeAlloc(static_cast<uint32_t>(bytes)));
+    game::tasks::CEntityEvent **copied = grown + usedSlots / 2;
+    game::tasks::CEntityEvent **dst = copied;
+    for (game::tasks::CEntityEvent **src = record->begin.node; src != record->end.node + 1; ++src, ++dst)
+        *dst = *src;
+    msvc6::DequeFree(record->map);
+    record->map = grown;
+    record->mapSize = static_cast<uint32_t>(2 * usedSlots);
+    copied[usedSlots] = block;
+    record->begin.Init(record->begin.cur, copied);
+    record->end.Init(block, copied + usedSlots);
+}
+
+} /* namespace */
+
+/* 0x471CC0 (thiscall, one stack argument: the event to copy in; ret 4; returns the new element count in eax): push_back of the
+   CEntityEvent record (msvc6::DequeRecord). A record of 16 events takes no more and returns its count. The event is copied into
+   the end's place (0x471830); a block that the place fills is followed by a new block at the back, allocated after the copy. An
+   empty record gets a map of two slots and its first element in the middle of the block. */
+uint32_t CC_THISCALL S4R_CEntityEventDequeRecord_PushBack(EntityEventDeque *self, const game::tasks::CEntityEvent *value)
+{
+    if (self->count >= kEntityEventRecordCapacity) {
+        S4R_NO_TAIL_JUMP();
+        return self->count;
+    }
+    if (self->count != 0 && self->end.cur != self->end.blockEnd) {
+        game::tasks::CEntityEvent *place = self->end.cur;
+        self->end.cur = place + 1;
+        game::tasks::CEntityEvent::ConstructCopy(place, value);
+        if (self->end.cur == self->end.blockEnd) {
+            game::tasks::CEntityEvent *block = static_cast<game::tasks::CEntityEvent *>(msvc6::DequeAlloc(kEntityEventBlockBytes));
+            LinkBlockAtBack(self, block);
+        }
+        self->count += 1;
+        S4R_NO_TAIL_JUMP();
+        return self->count;
+    }
+    game::tasks::CEntityEvent *block = static_cast<game::tasks::CEntityEvent *>(msvc6::DequeAlloc(kEntityEventBlockBytes));
+    if (self->count == 0) {
+        self->mapSize = 2;
+        self->map = static_cast<game::tasks::CEntityEvent **>(msvc6::DequeAlloc(2 * sizeof(game::tasks::CEntityEvent *)));
+        self->map[1] = block;
+        self->begin.Init(block + EntityEventDequeIter::BlockElems / 2, &self->map[1]);
+        self->end = self->begin;
+    } else {
+        LinkBlockAtBack(self, block);
+    }
+    game::tasks::CEntityEvent *place = self->end.cur;
+    self->end.cur = place + 1;
+    game::tasks::CEntityEvent::ConstructCopy(place, value);
+    self->count += 1;
+    S4R_NO_TAIL_JUMP();
+    return self->count;
+}

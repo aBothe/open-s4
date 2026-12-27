@@ -12,7 +12,7 @@
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
 
 namespace {
-/* not rebuilt: 0x4CF370 (thiscall, returns al) and the GUI refresh 0x5394C0 (cdecl) */
+/* not rebuilt: 0x4CF370 (thiscall, returns al); the GUI refresh 0x5394C0 is RedrawDialog (rebuilt, called by address) */
 using RefreshGuiFn = void (CC_CDECL *)(void);
 
 constexpr uint32_t kLoopbackAddress = 0x0100007F;

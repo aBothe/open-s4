@@ -12,7 +12,7 @@
 /*
  * CStateLobbyGameSettings.cpp - CStateLobbyGameSettings, the network game settings screen (STATE_NETGAME). Rebuilt:
  * the factory 0x4CD040, Run 0x4CE330, the deleting dtor 0x4CD630, slot 4 FillRecord 0x4D0EF0, the redraw step 0x57D300 and
- * the code step 0x4CE440 and the body 0x4CD690 (DtorBody). Still original (called through the boundary defines below): the ctor 0x4CD0A0.
+ * the code step 0x4CE440, the body 0x4CD690 (DtorBody) and the ctor 0x4CD0A0 (Construct, ConstructTail).
  * Slot 3 0x4CDB60 is in CStateLobbyGameSettings_Update.cpp. The state code 0x4CF410 is CGameSettings::StateCode.
  */
 #include "game/net/CGameHost.hpp"
@@ -33,6 +33,9 @@
 #include "resources/CGfxManager.hpp"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
+#include "UnwindGuard.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/states/CStateBriefing.hpp"
 
 using ::game::states::lobby::CStateLobbyGameSettings;
 using ::game::states::lobby::RunFrame;
@@ -45,20 +48,23 @@ using ::game::states::lobby::RunFrame;
 /* the MSVCP60 append of a string (basic_string::append(const char *, size), thiscall) */
 /* the MSVCP60 assign that the listing of ClearTexts calls (basic_string::_Copy(unsigned), thiscall, one argument) */
 /* the library's destructor of a std::string (char), called once per string of the array at +0x41D0 (its IAT slot) */
-#define GS_CTOR          ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)     /* ret 4: the ctor (SEH, original) */
+/* boundary: the element constructor of a player record (SLobbyPlayerSlot, 0x4D0550, thiscall, ret 0; original) */
+#define GS_RECORD_CTOR          ((void(CC_THISCALL *)(void *))0x004D0550)
+/* the MSVCP60 default constructor of std::string (0x5C14CC, the element constructor of the listing's vector construction) */
+#define GS_STRING_DEFAULT_CTOR  ((void(CC_THISCALL *)(void *))IAT_PTR(0x005C14CC))
 
 namespace game::states::lobby {
 
 using ::game::states::CGameState;
 
-/* 0x4CD040: the factory (STATE_NETGAME): the object is allocated (game_new, 0x805C bytes), the original ctor 0x4CD0A0
- * runs on it with the int, and its result is returned; a failed allocation returns null. */
-CGameState *CC_CDECL CStateLobbyGameSettings::Create(int unused)
+/* 0x4CD040: the factory (STATE_NETGAME): the object is allocated (game_new, 0x805C bytes), the constructor (Construct,
+ * 0x4CD0A0) runs on it with the flag, and the object is returned; a failed allocation returns null. */
+CGameState *CC_CDECL CStateLobbyGameSettings::Create(int flag)
 {
     void *mem = util::Alloc<CStateLobbyGameSettings>();
     if (mem == nullptr)
         return nullptr;
-    return (CGameState *)GS_CTOR(mem, unused);
+    return static_cast<CStateLobbyGameSettings *>(mem)->Construct(flag);
 }
 
 /* 0x4CE330: a frame at most every 30 ms (the RunFrame of LobbyCommon). Then every dirty flag (+0x8054..+0x805B) is
@@ -290,6 +296,122 @@ static void AppendInline(msvc6::MsvcString &s, const char *text, unsigned n)
     }
 }
 
+/* the error dialog of a failed step of the constructor: the cursor is reset and the message box state (text 0x95E) is queued;
+ * the caller writes its trace line first. The flag 0x7B93DC is set after the push, as the listing does. */
+static void QueueErrorDialog()
+{
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    ::game::CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
+    ::game::CGameStateHandler::StateListChanged() = 1;
+}
+
+/* the logo copy of the constructor, run when the first EnableGfxFile(1, 8, true, -1) failed: each of the eight strings texts[k]
+ * is copied to "Logo\Current\HerFig_k.png" (CopyFileA without the no-overwrite flag); then the RTCompiler check (a non-zero
+ * result is an error) and EnableGfxFile again. Returns false when an error dialog was queued. The path string is released on
+ * every exit, as the listing releases it before it leaves. */
+static bool CopyLogosAndCheckCompiler(const msvc6::MsvcString *texts)
+{
+    msvc6::MsvcString path;
+    path.InitEmpty();
+    msvc6::UnwindGuard releasePath([&] { path.ReleaseShared(); });
+    for (int k = 0; k < 8; k++) {
+        char fileName[0x40];
+        crt_sprintf(fileName, "\\HerFig_%d.png", k);
+        AssignLogoDir(path);
+        AppendInline(path, fileName, (unsigned)strlen(fileName));
+        const char *from = texts[k].CStr();
+        const char *to = path.CStr();
+        if (CopyFileA(from, to, FALSE) == 0) {
+            S4R_Trace("::CopyFile() %s -> %s failed!", from, to);
+            QueueErrorDialog();
+            return false;
+        }
+    }
+    if (CStateLobbyGameSettings::CheckRtCompiler() != 0) {
+        S4R_Trace("Display Error-Dialog (No RTCompiler-Error)");
+        QueueErrorDialog();
+        return false;
+    }
+    if (!::resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1)) {
+        S4R_Trace("Display Error-Dialog (Userflags compile error)");
+        QueueErrorDialog();
+        return false;
+    }
+    return true;
+}
+
+/* 0x4CD0A0 (thiscall, one stack argument: the flag; ret 4; returns this). The original's unwind frame has two actions: the eight
+ * records (state 1) and the 1000 strings (state 2). Here they are two guards, dismissed once the whole setup has run. The base
+ * vtable (CGameState 0x5D816C) is stored first, the derived one (0x5D9460) after the strings, as the listing does. The base's own
+ * unwind action (0x4BD2E0, the CGameState part) has nothing to release here and is not called. */
+CStateLobbyGameSettings *CStateLobbyGameSettings::Construct(int flag)
+{
+    const int32_t textCount = static_cast<int32_t>(sizeof(m_texts) / sizeof(m_texts[0]));
+    StoreVtable<0x005D816C>(this);
+    msvc6::EhVectorConstructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, GS_RECORD_CTOR, CStateLobbyGameSettings_DestroyRecord);
+    msvc6::UnwindGuard destroyRecords([this] {
+        msvc6::EhVectorDestructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, CStateLobbyGameSettings_DestroyRecord);
+    });
+    msvc6::EhVectorConstructorIterator(m_texts, sizeof(m_texts[0]), textCount, GS_STRING_DEFAULT_CTOR, msvcp_string_dtor);
+    msvc6::UnwindGuard destroyTexts([this] {
+        msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), textCount, msvcp_string_dtor);
+    });
+    StoreVtable<0x005D9460>(this);
+    ConstructTail(flag);
+    destroyTexts.Dismiss();
+    destroyRecords.Dismiss();
+    return this;
+}
+
+/* the rest of the constructor after the vtable and the two arrays: the dirty flags and the free slots of the map, the title of the
+ * map as the summary record (FillRecord), the local player's index, the random entries, the Userflags and the logo files, and the
+ * open of the dialog. The early exits are the listing's error branches, each with its dialog queued. */
+void CStateLobbyGameSettings::ConstructTail(int flag)
+{
+    m_41c4 = (flag != 0) ? 1 : 0;
+    ::game::CGameSettings *settings = ::game::CGameSettings::Current();
+    for (int i = 0; i < GS_DIRTY_COUNT; ++i) {
+        m_dirty[i] = 0;
+        /* slot 0 is never marked; the other slots are marked unless they are a player of type 2 or 3 with race 3 */
+        if (settings == nullptr || settings->m_gameMode != 2 || settings->m_4a6 == 0 || i == 0)
+            continue;
+        const int playerType = settings->m_playerType[i];
+        const bool keepsSlot = (playerType == 2 || playerType == 3) && settings->m_race[i] == 3;
+        if (!keepsSlot)
+            settings->m_isFreeSlot[i] = 1;
+    }
+
+    {
+        msvc6::MsvcString title;
+        msvc6::UnwindGuard freeTitle([&] { title.Free(); });
+        settings->GetMapTitle(&title);
+        FillRecord(&SummaryRecord(), &title);
+    }
+
+    settings = ::game::CGameSettings::Current();
+    m_localPlayerIndex = static_cast<int32_t>(static_cast<int8_t>(settings->m_localPlayerIndex));
+    if (settings->m_30c == 3 && settings->m_isSavegame == 0)
+        ::game::CGameSettings::RandomizeEntries();
+
+    ::resources::CGfxManager::Current()->DisableGfxFile(1);
+    ::game::states::campaigns::CStateBriefing::CopyGfx35To1();
+    CheckRtCompiler();
+    if (!CollectLogoFiles()) {
+        S4R_Trace("Display Error-Dialog (No Userflags found)");
+        QueueErrorDialog();
+        return;
+    }
+    if (!::resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1) && !CopyLogosAndCheckCompiler(m_texts))
+        return;
+
+    Update(false);
+    OpenDialog();
+    ApplyChange(0, 0);
+    DrawMapPreview();
+    if (CursorFlag7674() == 0)
+        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+}
+
 /* 0x4CEF90 (thiscall, two stack arguments a and b; ret 8): the apply of one change, called by Run with (-1, -1) and by the dtor
  * body with (0, 0). Gfx file 1 is disabled first (0x587EA0 = CGfxManager::DisableGfxFile). Then, when the settings and the network
  * object exist, the local player's index comes from FindLocalPlayerIndex (0x4F1530). With a >= 0 and b >= 0, each of the eight
@@ -443,4 +565,12 @@ void CC_THISCALL S4R_CStateLobbyGameSettings_ApplyChange(CStateLobbyGameSettings
 {
     self->ApplyChange(a, b);
     S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry point for 0x4CD0A0: the constructor, thiscall, one stack argument (the flag), ret 4; returns this in eax */
+CStateLobbyGameSettings *CC_THISCALL S4R_CStateLobbyGameSettings_Construct(CStateLobbyGameSettings *self, int flag)
+{
+    CStateLobbyGameSettings *result = self->Construct(flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

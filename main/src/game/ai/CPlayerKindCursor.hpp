@@ -38,6 +38,11 @@ public:
        chain ends first. Returns the new found (the value the original leaves in eax). */
     uint32_t SeekCounted();
 
+    /* 0x50BED0 (thiscall, no arguments; ret 0): SeekCountedAfterFound (the name is a guess). The walk starts at the object after
+       found (its next id, the word at +0x2A) and tests the counting bits, but the step to the next object is missing: an object
+       without the bits repeats the same test forever (bug of the original kept, BUGS.md row 242). Sets found and returns it. */
+    uint32_t SeekCountedAfterFound();
+
 private:
     /* the shared walk; headOf(player, kind) gives the first object of a kind (0 when none). skipChainAtZero: when found is 0, the
        chain is not read (0x50C270 only; the other two read the table entry of id 0 as it is). */
@@ -59,5 +64,6 @@ uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextWordHead(game::ai::CPlayerKindCur
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextBuilding(game::ai::CPlayerKindCursor *self); /* 0x50C270 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekCounted(game::ai::CPlayerKindCursor *self); /* 0x50C1A0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekFound(game::ai::CPlayerKindCursor *self); /* 0x50C1D0 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekCountedAfterFound(game::ai::CPlayerKindCursor *self); /* 0x50BED0 (thiscall, ret 0) */
 
 #endif

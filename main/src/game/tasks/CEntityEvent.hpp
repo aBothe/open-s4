@@ -66,6 +66,7 @@ msvc6::DequeIterator<game::tasks::CEntityEvent> *CC_THISCALL S4R_CEntityEventDeq
 msvc6::DequeIterator<game::tasks::CEntityEvent> *CC_THISCALL S4R_CEntityEventDequeIter_Decrement(msvc6::DequeIterator<game::tasks::CEntityEvent> *self); /* 0x472410 (thiscall, ret 0; returns this) */
 void CC_THISCALL S4R_CEntityEventDequeIter_Add(msvc6::DequeIterator<game::tasks::CEntityEvent> *self, int n); /* 0x472330 (thiscall, ret 4) */
 game::tasks::CEntityEvent **CC_THISCALL S4R_CEntityEventDequeRecord_AllocMap(msvc6::DequeRecord<game::tasks::CEntityEvent> *self); /* 0x4721D0 (thiscall, ret 0; returns the map) */
+uint32_t CC_THISCALL S4R_CEntityEventDequeRecord_PushBack(msvc6::DequeRecord<game::tasks::CEntityEvent> *self, const game::tasks::CEntityEvent *value); /* 0x471CC0 (thiscall, ret 4; returns the new count) */
 
 void CC_THISCALL S4R_CEntityEvent_Dump(game::tasks::CEntityEvent *self, void *stream); /* 0x472B90 (thiscall, ret 4) */
 

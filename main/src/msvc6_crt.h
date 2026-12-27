@@ -33,6 +33,7 @@
 #define crt_mbscmp                               ((int(CC_CDECL*)(const char*, const char*))IAT_PTR(0x005C16E4))
 #define crt_strrchr                              ((char*(CC_CDECL*)(const char*, int))IAT_PTR(0x005C16F4))
 #define crt_strchr                               ((char*(CC_CDECL*)(const char*, int))IAT_PTR(0x005C16F8))
+#define crt_wcsncpy                              ((wchar_t*(CC_CDECL*)(wchar_t*, const wchar_t*, size_t))IAT_PTR(0x005C16F0))
 #define crt_mbsninc                              ((unsigned char*(CC_CDECL*)(const char*, size_t))IAT_PTR(0x005C16FC))
 #define crt_mbsncmp                              ((int(CC_CDECL*)(const char*, const char*, size_t))IAT_PTR(0x005C1700))
 #define crt_mbsdec                               ((char*(CC_CDECL*)(const char*, const char*))IAT_PTR(0x005C1704))

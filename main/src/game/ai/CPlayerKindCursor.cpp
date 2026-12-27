@@ -95,6 +95,21 @@ uint32_t CPlayerKindCursor::SeekCounted()
     return id;
 }
 
+/* 0x50BED0 (thiscall; ret 0): SeekCountedAfterFound. See the header. The original reads the next id of found first, then loops
+   on the test only: bug of the original kept, an object without the counting bits is never left (BUGS.md row 242). Reached from
+   0x50BF00 only when found does not count. */
+uint32_t CPlayerKindCursor::SeekCountedAfterFound()
+{
+    uint32_t id = ChainNext(found);
+    while (id != 0 && !CountsForKind(id)) {
+        /* bug of the original kept: no ChainNext here, so the same id is tested again. The empty asm keeps the compiler from
+           assuming the loop ends (forward progress), so the endless loop stays a loop. */
+        __asm__ volatile("" ::: "memory");
+    }
+    found = id;
+    return id;
+}
+
 } /* namespace game::ai */
 
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekCounted(game::ai::CPlayerKindCursor *self)
@@ -121,6 +136,13 @@ uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextWordHead(game::ai::CPlayerKindCur
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextBuilding(game::ai::CPlayerKindCursor *self)
 {
     const uint32_t result = self->NextBuilding();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekCountedAfterFound(game::ai::CPlayerKindCursor *self)
+{
+    const uint32_t result = self->SeekCountedAfterFound();
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -15,8 +15,7 @@
  * HandleEvent 0x4CE550 is rebuilt in CStateLobbyGameSettings_Events.cpp.
  * Rebuilt here: the factory 0x4CD040, Run 0x4CE330, the deleting dtor 0x4CD630, the body 0x4CD690 (DtorBody), slot 4 0x4D0EF0 (FillRecord), the redraw
  * step 0x57D300 (RedrawStep), the code step 0x4CE440 (CodeStep), the line helpers 0x4CEEE0 (AddNamedLine) and 0x57D350
- * (ShowNamedLine). Still
- * original: the ctor 0x4CD0A0. Slot 3 0x4CDB60 is in CStateLobbyGameSettings_Update.cpp. The fields below are the ones Run, the dtor and
+ * (ShowNamedLine), and the ctor 0x4CD0A0 (Construct). Slot 3 0x4CDB60 is in CStateLobbyGameSettings_Update.cpp. The fields below are the ones Run, the dtor and
  * FillRecord use. The eight player records at +0x004 are the array that FillRecord and the LoadMP state fill. */
 namespace game::states::lobby {
 class CStateLobbyGameSettings : public ::game::states::CGameState {
@@ -77,7 +76,12 @@ public:
         void Destroy();
     };
 
-    static ::game::states::CGameState *CC_CDECL Create(int unused); /* 0x4cd040 */
+    static ::game::states::CGameState *CC_CDECL Create(int flag); /* 0x4cd040 */
+
+    /* 0x4cd0a0 (thiscall, one stack argument: the flag; ret 4; returns this): the constructor (CStateLobbyGameSettings.cpp).
+       The base vtable, the eight records and the 1000 strings are built under two unwind guards; the rest is ConstructTail. */
+    CStateLobbyGameSettings *Construct(int flag);
+    void ConstructTail(int flag);
     bool Run() override;                     /* 0x4ce330 */
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4ce550 (CStateLobbyGameSettings_Events.cpp) */
     /* 0x4cdb60 (slot 3; thiscall, one stack argument; ret 4): copies the settings into the slots and the summary record; with
@@ -93,10 +97,18 @@ public:
      * of the listing; the buffer is reused or released as the listing decides), then stores 0 at +0x41C8. (CStateLobbyGameSettings.cpp) */
     void ClearTexts();
 
+    /* 0x4cd740 (thiscall, no argument; ret 0; returns al): fills m_texts with the "Logo\*.PNG" files the probe accepts (up to
+       1000), then returns whether at least eight were found (CStateLobbyGameSettings_Logos.cpp) */
+    bool CollectLogoFiles();
+
     /* 0x57d300 (cdecl, no arguments; ret 0): the redraw step. When the current state is a settings screen (RTTI cast by
      * __RTDynamicCast, 0x5B03B0), its vtable slot 3 runs with 1. Then, when the CGameHost (0xA31BF8) is the host,
      * the event 0x403 with 0 goes to its sendTarget (0x59BB90, not rebuilt). */
     static void CC_CDECL RedrawStep();
+
+    /* 0x5394c0 (cdecl, no arguments; ret 0): the redraw of the settings dialog: visibility, enable flags, images, texts and
+       tooltips of the controls from CGameSettings, the player records and the summary record (CStateLobbyGameSettings_RedrawDialog.cpp) */
+    static void CC_CDECL RedrawDialog();
 
     /* 0x4ceee0 (thiscall, two stack arguments: the name and the text; ret 8; the object in ecx is not used, so this is static):
      * the line "name: text" is added to the lobby's list (CLineList::AddLineShowLast). The name is cut after twelve
@@ -121,7 +133,7 @@ public:
     static int32_t CheckRtCompiler();
 
     /* 0x4cf370 (ecx not read, so static; ret 0; returns al): false when a slot with its m_1a0 byte set has a player type, when
-       (without SkipApply) a record of a slot without that byte does not have a second text of six characters, or when
+       (with SkipApply set, 0x7B7673) a record of a slot without that byte does not have a second text of six characters, or when
        m_4ad is set and fewer players of type 1 than m_sessionPlayerCount exist (CStateLobbyGameSettings_Ready.cpp) */
     static bool CheckReady();
 
@@ -131,6 +143,8 @@ public:
     static uint8_t &ClickGate() { return GAME_VAR(uint8_t, 0x00A15860); }
     /* 0x007B7672: the skip flag of the settings screen */
     static uint8_t &SkipFlag7672() { return GAME_VAR(uint8_t, 0x007B7672); }
+    /* 0x007B7674: when zero, the constructor resets the cursor shape after it opened the dialog (the name is a guess) */
+    static uint8_t &CursorFlag7674() { return GAME_VAR(uint8_t, 0x007B7674); }
     /* 0x007B765C: the record table of the settings screen (a pointer stored at the address) */
     static Record *&Records() { return GAME_VAR(Record *, 0x007B765C); }
     /* one record of the slot table at 0x5FDD30 (eight records of 0x2C bytes): the slot number label of the slot, and the pair of slot controls at +0x24 */
@@ -159,7 +173,7 @@ public:
     uint8_t m_41c4;                          /* +0x41C4: copied into record +0x05A by FillRecord */
     uint8_t m_bulk2[0x41C8 - 0x41C5];        /* +0x41C5..+0x41C7: not named */
     int32_t m_41c8;                          /* +0x41C8: set to 0 as the last store of ClearTexts (0x4CDA80) */
-    uint8_t m_bulk3[0x41D0 - 0x41CC];        /* +0x41CC..+0x41CF: not named */
+    int32_t m_localPlayerIndex;              /* +0x41CC: the settings' local player index (CGameSettings +0x4A5, sign-extended), set by ConstructTail; its readers are not known */
     msvc6::MsvcString m_texts[0x3E8];        /* +0x41D0..+0x804F: 1000 strings, destroyed by DtorBody (their use is not known) */
     int     m_dialog;                        /* +0x8050: the dialog the body closes (CloseDialog in 0x4CD690) */
     uint8_t m_dirty[GS_DIRTY_COUNT];         /* +0x8054: one flag per changed setting, cleared by Run */
@@ -179,13 +193,14 @@ static_assert(__builtin_offsetof(CStateLobbyGameSettings::Record, m_0ab) == 0x0A
 static_assert(sizeof(CStateLobbyGameSettings) == 0x805C, "CStateLobbyGameSettings is 0x805C bytes (factory 0x4CD040)");
 /* offsets without offsetof (the class is polymorphic): the base, then the blocks in order */
 static_assert(sizeof(::game::states::CGameState) + sizeof(CStateLobbyGameSettings::m_records) + sizeof(CStateLobbyGameSettings::m_41c4)
-              + sizeof(CStateLobbyGameSettings::m_bulk2) + sizeof(CStateLobbyGameSettings::m_41c8) + sizeof(CStateLobbyGameSettings::m_bulk3)
+              + sizeof(CStateLobbyGameSettings::m_bulk2) + sizeof(CStateLobbyGameSettings::m_41c8) + sizeof(CStateLobbyGameSettings::m_localPlayerIndex)
               + sizeof(CStateLobbyGameSettings::m_texts) == 0x8050, "m_dialog at 0x8050");static_assert(0x8050 + sizeof(CStateLobbyGameSettings::m_dialog) == 0x8054, "m_dirty at 0x8054");
 }
 
 /* hook entry points (original addresses in the comments); the thiscall ones take the state in ECX */
 bool CC_THISCALL S4R_CStateLobbyGameSettings_Run(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4ce330 */
 void CC_CDECL S4R_CStateLobbyGameSettings_RedrawStep(); /* 0x57d300 */
+void CC_CDECL S4R_CStateLobbyGameSettings_RedrawDialog(); /* 0x5394c0 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_Update(::game::states::lobby::CStateLobbyGameSettings *self, bool refreshGui); /* 0x4cdb60 (ret 4) */
 bool CC_THISCALL S4R_CStateLobbyGameSettings_HandleEvent(::game::states::lobby::CStateLobbyGameSettings *self, const engine::CEvn_Event *ev); /* 0x4ce550 (ret 4) */
 void CC_CDECL S4R_CStateLobbyGameSettings_CodeStep(); /* 0x4ce440 */
@@ -195,11 +210,13 @@ void CC_THISCALL S4R_CStateLobbyGameSettings_DtorBody(::game::states::lobby::CSt
 ::game::states::lobby::CStateLobbyGameSettings *CC_THISCALL S4R_CStateLobbyGameSettings_DeletingDtor(::game::states::lobby::CStateLobbyGameSettings *self, int flags); /* 0x4cd630 */
 int CC_THISCALL S4R_CStateLobbyGameSettings_FillRecord(::game::states::lobby::CStateLobbyGameSettings *self, ::game::states::lobby::CStateLobbyGameSettings::Record *rec, const msvc6::MsvcString *name); /* 0x4d0ef0 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_ClearTexts(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4cda80 */
+bool CC_THISCALL S4R_CStateLobbyGameSettings_CollectLogoFiles(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4cd740 (ret 0; returns al) */
 void CC_THISCALL S4R_CStateLobbyGameSettings_RecordDestroy(::game::states::lobby::CStateLobbyGameSettings::Record *rec); /* 0x4cd650 */
 int32_t CC_CDECL S4R_CStateLobbyGameSettings_CheckRtCompiler(); /* 0x4cf910 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_ApplyChange(::game::states::lobby::CStateLobbyGameSettings *self, int a, int b); /* 0x4cef90 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_AddNamedLine(::game::states::lobby::CStateLobbyGameSettings *self, const wchar_t *name, const wchar_t *text); /* 0x4ceee0 */
 void CC_CDECL S4R_CStateLobbyGameSettings_ShowNamedLine(const wchar_t *name, const wchar_t *text); /* 0x57d350 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_OpenDialog(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4cf330 (ret 0) */
+::game::states::lobby::CStateLobbyGameSettings *CC_THISCALL S4R_CStateLobbyGameSettings_Construct(::game::states::lobby::CStateLobbyGameSettings *self, int flag); /* 0x4cd0a0 (ret 4; returns this) */
 
 #endif

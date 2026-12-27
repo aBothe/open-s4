@@ -7,6 +7,10 @@
 #include "msvc6.h"
 #include "util/BlockPool.hpp"
 
+namespace io {
+class CMapFile;
+}
+
 namespace game::simulation {
 
 struct OwnerTables {
@@ -23,6 +27,10 @@ struct OwnerTables {
        0xC4, 0xC4, 0xD4, 0x128, 0xD4, 0xD4, 0xD4, 0x140), takes the largest as the block size of the pool (blocks of 0x20 per
        chunk, no debug), frees the list and clears the tables (ClearOwnerTables). */
     OwnerTables *Construct();
+
+    /* 0x46B990 (thiscall, one stack argument: the map file; ret 4): the vehicle chunk 0xA6 of a save (OwnerTables_LoadVehicles.cpp).
+       Clears the tables first, then reads the chunk through an istringstream. */
+    void LoadVehicles(io::CMapFile &file);
 };
 
 static_assert(offsetof(OwnerTables, counter18) == 0x18, "OwnerTables::counter18");
@@ -34,5 +42,6 @@ static_assert(sizeof(OwnerTables) == 0x1CC, "OwnerTables size");
 
 /* the hook entry (thiscall, no arguments; ret 0; returns self) */
 game::simulation::OwnerTables *CC_THISCALL S4R_OwnerTables_Construct(game::simulation::OwnerTables *self); /* 0x46B620 */
+void CC_THISCALL S4R_OwnerTables_LoadVehicles(game::simulation::OwnerTables *self, io::CMapFile *file); /* 0x46B990 (ret 4) */
 
 #endif

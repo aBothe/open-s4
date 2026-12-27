@@ -4,7 +4,7 @@
  * the checked bit. The key (0xA18130) selects the rows of the dialog; the busy flag (0xA18128) stops the commands while the
  * refresh of the flags runs (see game/GuiRefreshDialog36Flags.hpp).
  *
- * Messages (GuiEngine2): 0 open: the unnamed helper 0x5505D0 runs and control 0x34A is selected in dialog 0x36. 1 hover: GUI
+ * Messages (GuiEngine2): 0 open: the table fill 0x5505D0 runs and control 0x34A is selected in dialog 0x36. 1 hover: GUI
  * sound 1 when bit 16 of lParam is set, else 0 (the original reads lParam here, while the other dialogs read wParam). 3 click on
  * the control id (low word of wParam): see OnClick. 8 and 9 the tooltips (plain and ext; the text id of lParam, -1 is the
  * empty text). All other messages return true.
@@ -102,7 +102,8 @@ bool CC_CDECL S4R_Dialog36_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case GUI_EVENT_OPEN:
-        /* 0x5505D0 (unnamed, not rebuilt; cdecl, no arguments; ret 0): called by address */
+        /* 0x5505D0 (cdecl, no arguments; ret 0; rebuilt as S4R_FillDialog36RecordTable in GuiDialogRecordTables.cpp and hooked
+         * at this address): fills the 43 records of the table 0xA17E80. Its eax result is not read, so the call stays by address */
         ((void (CC_CDECL *)(void))0x005505D0)();
         engine::IGuiEngine::Current()->SelectControl(kDialog, kOpenControl, true);
         return true;
