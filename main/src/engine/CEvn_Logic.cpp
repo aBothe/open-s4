@@ -42,3 +42,9 @@ void *CC_THISCALL S4R_CEvn_Logic_VectorDeletingDestructor(CEvn_Logic *self, uint
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+void CC_THISCALL S4R_CEvn_Logic_ConstructDefault(CEvn_Logic *self)
+{
+    CEvn_Logic::ConstructDefault(self);
+    S4R_NO_TAIL_JUMP();
+}

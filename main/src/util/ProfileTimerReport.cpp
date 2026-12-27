@@ -136,6 +136,12 @@ const char *ProfileTimer::Report(uint32_t first, uint32_t second)
 } /* namespace util */
 
 /* hook entry points (thiscall; the stop is a plain ret, the report ret 8, the elapsed value is returned in st(0)) */
+void CC_THISCALL S4R_ProfileTimer_Start(util::ProfileTimer *self)
+{
+    self->Start();
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_ProfileTimer_Stop(util::ProfileTimer *self)
 {
     self->Stop();
