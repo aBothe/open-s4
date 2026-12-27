@@ -27,6 +27,7 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
@@ -37,9 +38,6 @@
 #include "game/script/SLuaHolder.hpp"
 
 /* the globals and fields these commands read (guesses by use; see the file comment) */
-#define SCRIPT_COUNT_GLOBAL      0x007D207Cu /* the count the player arguments must stay below (also in ScriptLuaCommands.cpp) */
-#define MAP_WIDTH_GLOBAL         0x006829A8u /* the map width (Landscape::SizeGlobal) */
-#define SPIRAL_LAST_WORD         0x0066E5FAu /* the last spiral index of the path search (a word; not named yet) */
 #define OBJECT_FLAGS_DWORD       0x14u       /* the object's dword: bit 25 is a flag of the mode test */
 #define OBJECT_POSITION          0x18u       /* the object's position: x low word, y high word */
 #define OBJECT_ALT_POSITION      0x50u       /* the second position, read by 0x483280 */
@@ -74,7 +72,7 @@ int PushNumberResult(double value)
 /* a player id 1..count of the range test of the original (signed: jl 1, jge count + 1) */
 bool BelowScriptCount(int id)
 {
-    return id >= 1 && id < (int)GAME_VAR(uint32_t, SCRIPT_COUNT_GLOBAL) + 1;
+    return id >= 1 && id < game::CPlayerManager::NumPlayers() + 1;
 }
 
 /* the player 1..8 with a team (the table at 0x8076DC is read by the player index) */
@@ -228,7 +226,7 @@ int CC_CDECL S4R_LuaCommand_483A10(void)
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if (PlayerHasTeam(a1) && PlayerHasTeam(a4) && game::CPlayerManager::Team(a1) == game::CPlayerManager::Team(a4) &&
         (uint32_t)a2 < size && (uint32_t)a3 < size && (uint32_t)a5 < size && (uint32_t)a6 < size) {
-        const uint32_t last = GAME_VAR(uint16_t, SPIRAL_LAST_WORD);
+        const uint32_t last = game::CellOffsetTable::NeighbourLastStep();
         const int8_t *const spiral = game::movement::WalkTables::Spiral();
         for (uint32_t i = 0; i <= last; ++i) {
             const int cellX = a2 + spiral[4 * i];

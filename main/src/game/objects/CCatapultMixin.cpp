@@ -234,8 +234,8 @@ int32_t game::simulation::CCatapultMixin::SendWalkerToTarget(CVehicle *owner, ui
     const int32_t ownerY = ownerPos >> 16;
     const int32_t targetX = static_cast<int32_t>(targetPos & 0xFFFFu);
     const int32_t targetY = static_cast<int32_t>(targetPos) >> 16;
-    /* the walker's goal (virtual slot 11, the packed position, -1 for none) is read before the distance */
-    const int32_t goal = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(owner->walker, 11))(static_cast<void *>(owner->walker));
+    /* the walker's goal (CWalking::Goal, the walker's slot 11: one body in the family, the packed position, -1 for none) is read before the distance */
+    const int32_t goal = static_cast<int32_t>(owner->walker->Goal());
     const int32_t dist = game::map::HexDistance(targetX - ownerX, targetY - ownerY);
     bool send = true;
     if (goal >= 0 && dist > 4) {

@@ -237,7 +237,7 @@ void CAIMain::PlayerRemoved(int player)
     void *obj = this->players[player];
     if (!obj)
         return;
-    ((void (CC_STDCALL *)(void *))VFUNC(obj, 0))(obj);
+    game::ai::players::CAIPlayerAI::Release(static_cast<game::ai::players::CAIPlayerAI *>(obj));
     this->players[player] = nullptr;
     this->flags &= ~(1u << player);
 }

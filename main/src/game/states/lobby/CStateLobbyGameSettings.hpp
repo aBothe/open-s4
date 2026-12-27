@@ -145,6 +145,14 @@ public:
     static uint8_t &SkipFlag7672() { return GAME_VAR(uint8_t, 0x007B7672); }
     /* 0x007B7674: when zero, the constructor resets the cursor shape after it opened the dialog (the name is a guess) */
     static uint8_t &CursorFlag7674() { return GAME_VAR(uint8_t, 0x007B7674); }
+    /* 0x00A1585A: the open-in-progress flag, set while the open message runs (OpenBusy; the name is a guess) */
+    static uint8_t &OpenBusy() { return GAME_VAR(uint8_t, 0x00A1585A); }
+    /* 0x00A15854: the line count of the list at 0xA0BB90 (LineTopLimit; the name is a guess) */
+    static int32_t &LineTopLimit() { return GAME_VAR(int32_t, 0x00A15854); }
+    /* 0x007B7698: the user's logo image of the settings screen (UserLogoImage) */
+    static int32_t &UserLogoImage() { return GAME_VAR(int32_t, 0x007B7698); }
+    /* 0x007B76C2: the select flag of the control 0x8C4, the local player's toggle (SelectFlag76C2) */
+    static uint8_t &SelectFlag76C2() { return GAME_VAR(uint8_t, 0x007B76C2); }
     /* 0x007B765C: the record table of the settings screen (a pointer stored at the address) */
     static Record *&Records() { return GAME_VAR(Record *, 0x007B765C); }
     /* one record of the slot table at 0x5FDD30 (eight records of 0x2C bytes): the slot number label of the slot, and the pair of slot controls at +0x24 */

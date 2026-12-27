@@ -817,8 +817,9 @@ struct Hook {
 static const hooks::Hook kHooks[] = {
     /* WinMain stays the first entry: tools/checkrets.py finds the table by it and skips anything above */
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
-    /* Ported but NOT hooked: none of these ran in any test, and they have not been compared with the listing.
-       To enable one: review it, move its line out of this comment and test the route that reaches it.
+    /* Ported but NOT hooked: their inlined MSVC6 string code has not been compared with the listing.
+       {0x005815E0, {0xA1, 0x58, 0x15, 0x5C, 0x00}, (void *)game::trace::S4R_TraceText_AssignFrom_5815E0, "TraceText::AssignFrom (0x5815E0)"},
+       {0x00581760, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)game::trace::S4R_FrameStatisticsLine_Update_581760, "FrameStatisticsLine::Update (0x581760)"}, */
        {0x004F75F0, {0x6A, 0xFF, 0x68, 0x63, 0x9F}, (void *)S4R_CEcoManager_DestroyElementArrays, "game::ecosector::CEcoManager element arrays destroy (0x4F75F0; ecx = this + 4)"},
        {0x004F69F0, {0x83, 0xEC, 0x20, 0x8D, 0x44}, (void *)S4R_CTrace_WriteLogLine, "CTrace::WriteLogLine (0x4F69F0; log line)"},
        {0x0043C370, {0x56, 0x57, 0x8B, 0xF9, 0x33}, (void *)S4R_CTradingBuildingRole_FirstPileIdWithoutState, "game::roles::buildings::CTradingBuildingRole::FirstPileIdWithoutState (0x43C370; thiscall; ret 0)"},
@@ -830,8 +831,6 @@ static const hooks::Hook kHooks[] = {
        {0x0043C4A0, {0x56, 0x57, 0x8B, 0xF9, 0x33}, (void *)S4R_CTradingBuildingRole_SetPileKindAndStateById, "game::roles::buildings::CTradingBuildingRole::SetPileKindAndStateById (0x43C4A0; thiscall; ret 8)"},
        {0x004A1E40, {0xB8, 0x10, 0x00, 0x01, 0x00}, (void *)S4R_SaveGameWriter_PrepareEcoSectors, "SaveGameWriter::PrepareEcoSectors (0x4A1E40; thiscall, manager in ecx; ret 0)"},
        {0x00581450, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::trace::S4R_TraceText_Assign_581450, "TraceText::Assign (0x581450)"},
-       {0x005815E0, {0xA1, 0x58, 0x15, 0x5C, 0x00}, (void *)game::trace::S4R_TraceText_AssignFrom_5815E0, "TraceText::AssignFrom (0x5815E0)"},
-       {0x00581760, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)game::trace::S4R_FrameStatisticsLine_Update_581760, "FrameStatisticsLine::Update (0x581760)"},
        {0x0050DEB0, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_TallyCounts_Score, "TallyCounts::Score (0x50DEB0)"},
        {0x0050DEF0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_TallyCounts_Add, "TallyCounts::Add (0x50DEF0)"},
        {0x0050DF40, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_TallyCounts_Covers, "TallyCounts::Covers (0x50DF40)"},
@@ -851,7 +850,6 @@ static const hooks::Hook kHooks[] = {
        {0x0047F870, {0x56, 0x57, 0x8B, 0xF9, 0x8B}, (void *)game::script::S4R_SLuaHolder_ForEachGlobalCount, "SLuaHolder::ForEachGlobalCount (0x47F870; thiscall; ret 4)"},
        {0x0056C680, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_CPlayerStatisticGraph_MessageProc1C, "CPlayerStatisticGraph::MessageProc1C (dialog 0x1C; 0x56C680)"},
        {0x0056AFC0, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_CPlayerStatisticGraph_MessageProc4B, "CPlayerStatisticGraph::MessageProc4B (dialog 0x4B; 0x56AFC0)"},
-     */
     {0x00420B50, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)game::info::S4R_LoadBuildingInfoXml_420B50, "LoadBuildingInfoXml (0x420B50; thiscall; ret 0)"},
     {0x00473030, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_GoalTable_Construct, "game::roles::GoalTable::Construct (0x473030; thiscall; returns this; JobInfo and jobSoundList loads)"},
     {0x004E9C00, {0x6A, 0xFF, 0x68, 0xB9, 0x94}, (void *)S4R_MsvcString_ClearAndRelease, "BasicString<char>::ClearAndRelease (0x4E9C00; std::string erase and release)"},
@@ -7665,6 +7663,14 @@ static const hooks::Hook kHooks[] = {
     {0x004F7F20, {0x6A, 0xFF, 0x68, 0x18, 0xA0}, (void *)S4R_CEcoManager_RecordNearObjects, "CEcoManager::RecordNearObjects (vtable slot 6; 0x4F7F20)"},
     {0x0047A5E0, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CWarriorBehavior_InitRecordTable, "CWarriorBehavior::InitRecordTable (static initializer; entry 0x47A5E0; body 0x47A5F0)"},
     {0x00595CF0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_ConfigSection_Write, "config::ConfigSection::Write (0x595CF0; thiscall; path; ret 4; bool)"},
+    {0x00401BD0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_Landscape_SetCellKind, "game::map::Landscape::SetCellKind (0x401BD0; cdecl; two stack arguments; ret 0)"},
+    {0x00434620, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CCastleRole_FindEmptyIdSlot, "game::roles::buildings::CCastleRole::FindEmptyIdSlot (0x434620; thiscall one stack argument; ret 4)"},
+    {0x0049A860, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEcoSector_RemoveSettlerFromSlot, "CEcoSector::RemoveSettlerFromSlot (0x49A860)"},
+    {0x0049DA50, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CEcoSector_AddToWords302, "CEcoSector::AddToWords302 (0x49DA50)"},
+    {0x004B93D0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CStatistic_KindWord764PlusCountAt22C, "game::statistics::CStatistic::KindWord764PlusCountAt22C (0x4B93D0; thiscall; ret 8)"},
+    {0x004B95E0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_AddToPlayerWord9FC, "game::statistics::CStatistic::AddToPlayerWord9FC (0x4B95E0; thiscall; ret 8)"},
+    {0x00523700, {0x8B, 0x0D, 0xA8, 0x29, 0x68}, (void *)S4R_Landscape_SectorAt, "game::map::Landscape::SectorAt (0x523700; stdcall; two arguments x; y; ret 8)"},
+    {0x0059E630, {0x8B, 0x54, 0x24, 0x04, 0x81}, (void *)io::archive::S4R_CLibraryArchive_SizeFile, "io::archive::CLibraryArchive::SizeFile (0x59E630; thiscall; one argument; ret 4)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

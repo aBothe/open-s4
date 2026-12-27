@@ -37,9 +37,6 @@ constexpr unsigned kControlClockOn     = 0xA82;
 constexpr unsigned kControlStatistic   = 0xAEB;
 constexpr int      kTextStatistic      = 0xACE; /* the text that the file manager gets for control 0xAEB */
 
-/* the byte 0xA161B4: the clock flag that S4R_RefreshGameClock clears (not named in GuiRefreshGameClock.cpp either) */
-uint8_t &ClockFlag() { return GAME_VAR(uint8_t, 0x00A161B4); }
-
 /* 0x542E5D (control 0xAEB): the click sound, then the text through the file manager into a string and the object 0x653FA8 */
 void SendStatisticText(int param)
 {
@@ -78,11 +75,11 @@ bool CC_CDECL CStateEcoStatistic::DialogProc(int event, int ctrl, int param)
             SendPlainEvent(kEventEcoClose);
             break;
         case kControlClockOff:
-            ClockFlag() = 0;
+            ::GuiRefreshGameClock::ClockFlag() = 0;
             S4R_RefreshGameClockPanel();
             break;
         case kControlClockOn:
-            ClockFlag() = 1;
+            ::GuiRefreshGameClock::ClockFlag() = 1;
             S4R_RefreshGameClockPanel();
             break;
         case kControlStatistic:

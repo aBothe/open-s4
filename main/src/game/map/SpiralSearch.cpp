@@ -2,6 +2,7 @@
    SpiralSearch::CellObjectId (0x51E360: the object id of a cell whose object has kind 1 through 0x402D70, else 0), with
    their hook thunks. The object table is 0x738A4C (one pointer per id). */
 #include "game/map/SpiralSearch.hpp"
+#include "game/map/CFogging.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -15,7 +16,7 @@ namespace {
 inline int8_t &StepDx(uint32_t step) { return GAME_VAR(int8_t, 0x0066E6ECu + 4u * step); }
 inline int8_t &StepDy(uint32_t step) { return GAME_VAR(int8_t, 0x0066E6ECu + 4u * step + 1u); }
 /* the count table: a word per kind, 4 bytes apart (0x66E5BE, the table that CFogging::SightRingCount also reads); name by use */
-inline uint16_t &CountForKind(uint32_t kind) { return GAME_VAR(uint16_t, 0x0066E5BEu + 4u * kind); }
+inline uint16_t &CountForKind(uint32_t kind) { return CFogging::SightRingCount(kind); }
 
 } /* namespace */
 

@@ -53,6 +53,10 @@ public:
     /* 0x42DA80 (thiscall, one argument: size; ret 4; returns an int) */
     int Slot27(int size);
 
+    /* 0x434620 (thiscall, one stack argument: the kind byte; ret 4; returns eax: the index of the first id slot whose id
+       is 0 and whose kind byte (12-byte records from typeEntry, first at +0xE9) equals the kind, else -1) */
+    int32_t FindEmptyIdSlot(uint32_t kind);
+
     void    *typeEntry;
     uint8_t  count;          /* meaning not known */
     char     pad17D[0x198 - 0x17D];
@@ -110,6 +114,7 @@ void CC_THISCALL S4R_CCastleRole_SetEntry(game::roles::buildings::CCastleRole *s
 void CC_THISCALL S4R_CCastleRole_StepAndDraw(game::roles::buildings::CCastleRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
 void CC_THISCALL S4R_CCastleRole_Slot6(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *object);
 int CC_THISCALL S4R_CCastleRole_Slot27(game::roles::buildings::CCastleRole *self, int size);
+int32_t CC_THISCALL S4R_CCastleRole_FindEmptyIdSlot(game::roles::buildings::CCastleRole *self, uint32_t kind); /* 0x434620 (ret 4) */
 /* 0x42D990 (thiscall, one argument: the stream; ret 4; returns the object) */
 game::roles::buildings::CCastleRole *CC_THISCALL S4R_CCastleRole_ConstructFromStream(game::roles::buildings::CCastleRole *self, void *stream);
 

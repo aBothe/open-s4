@@ -169,6 +169,26 @@ void CEcoSector::AddStock(int kind, int amount)
     }
 }
 
+/* 0x49DA50 (thiscall, two stack arguments: the kind and the amount; ret 8): AddStock for words302 (+0x302). Same test and clamp. */
+void CEcoSector::AddToWords302(int kind, int amount)
+{
+    if (kind > 0 && kind < 0x2B) {
+        int sum = (int)words302[kind] + amount;
+        words302[kind] = (uint16_t)(sum < 0 ? 0 : sum);
+    }
+}
+
+/* 0x49A860 (thiscall, one stack argument: the object id; ret 4): a settler (kind 1) of the id leaves its slot, and the Word24 entry
+   of its type loses one. The type is read after Remove, as the original does; a missing object does nothing. */
+void CEcoSector::RemoveSettlerFromSlot(unsigned id)
+{
+    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+    if (object == nullptr || object->kind != game::simulation::ObjectKind::Settler)
+        return;
+    Remove(id);
+    AddToWord24(static_cast<int>(object->type), -1);
+}
+
 /* 0x49A900 (thiscall, one argument: the index, ret 4): Word24. The word of the index in the table at +0x24, zero-extended. */
 uint32_t CEcoSector::Word24(int index)
 {
@@ -463,6 +483,8 @@ int32_t CC_THISCALL S4R_CEcoSector_FindPairV1A8(CEcoSector *self, uint32_t owner
     return index;
 }
 void CC_THISCALL S4R_CEcoSector_AddStock(CEcoSector *self, int kind, int amount) { self->AddStock(kind, amount); }
+void CC_THISCALL S4R_CEcoSector_AddToWords302(CEcoSector *self, int kind, int amount) { self->AddToWords302(kind, amount); }
+void CC_THISCALL S4R_CEcoSector_RemoveSettlerFromSlot(CEcoSector *self, unsigned id) { self->RemoveSettlerFromSlot(id); }
 
 /* 0x49D9B0 (thiscall, two stack arguments: the kind and the part; ret 8). A kind outside 1 to 0x2A (signed) gives 0. Part 0 is the
    stock word (+0x2AC), part 1 the word at +0x302, and any other part the sum of the two, zero-extended like the original's xor/mov ax. */

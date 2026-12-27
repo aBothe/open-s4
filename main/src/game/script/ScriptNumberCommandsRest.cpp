@@ -24,6 +24,7 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/ScriptNumberCommandsRest.hpp"
 #include "game/simulation/CDecoObjects.hpp"
+#include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -84,13 +85,13 @@ uint32_t CellIndex(int32_t x, int32_t y)
 /* the object word of a cell (0x6829A4, one word per cell) */
 uint16_t CellObjectWord(int32_t x, int32_t y)
 {
-    return (*reinterpret_cast<uint16_t *const *>(0x006829A4u))[CellIndex(x, y)];
+    return game::map::Landscape::Get().ObjectStore()[CellIndex(x, y)];
 }
 
 /* the cell flag byte (0x681CF0, one byte per cell) */
 uint8_t CellFlagByte(int32_t x, int32_t y)
 {
-    return (*reinterpret_cast<uint8_t *const *>(0x00681CF0u))[CellIndex(x, y)];
+    return game::map::Landscape::Get().CellFlags()[CellIndex(x, y)];
 }
 
 /* the object of a word id (0x738A4C: one pointer per id); null for id 0 */
@@ -373,7 +374,7 @@ void AddSettlerWithEvent(int32_t x, int32_t y, uint32_t kind)
     ev.vtbl = reinterpret_cast<void *>(uintptr_t(0x005C2524u));
     ev.event = 0x1C;
     ev.type = 0;
-    ev.data0 = GAME_VAR(int32_t, 0x00732BC0u);
+    ev.data0 = static_cast<int32_t>(game::simulation::FlyingEntityBuckets::Instance().unknown0);
     ev.data1 = 0;
     ev.data2 = 0;
     void *object = *reinterpret_cast<void *const *>(uintptr_t(0x00738A4Cu) + 4u * id);

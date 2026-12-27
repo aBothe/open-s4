@@ -104,6 +104,9 @@ public:
     void UnmapView(uint8_t *p);
     /* 0x59e8a0: whether the file exists in the archive (and not on disk) */
     bool HasFile(const char *name);
+    /* 0x59e630 (thiscall, one argument: the path; ret 4): the size of the file of that path, the unpacked size when it is
+       packed, else the stored size; -1 when the path is not in the archive or the file is on disk (index 0xFFFC) */
+    int SizeFile(const char *name);
     /* 0x59e600: the size of the file with that key (the unpacked size of a packed file, else the stored size); -1 when none */
     int SizeKey(uint32_t key);
     /* 0x59e180: reads up to size bytes of the file with that key into dst; returns the count, -1 on error, -2 at the end */
@@ -181,6 +184,7 @@ int CC_THISCALL S4R_CLibraryArchive_SeekKey(io::archive::CLibraryArchive *self, 
 uint8_t *CC_THISCALL S4R_CLibraryArchive_MapKey(io::archive::CLibraryArchive *self, uint32_t key);
 void CC_THISCALL S4R_CLibraryArchive_UnmapView(io::archive::CLibraryArchive *self, uint8_t *p);
 bool CC_THISCALL S4R_CLibraryArchive_HasFile(io::archive::CLibraryArchive *self, const char *name);
+int CC_THISCALL S4R_CLibraryArchive_SizeFile(io::archive::CLibraryArchive *self, const char *name); /* 0x59e630 */
 bool CC_THISCALL S4R_CLibraryArchive_SplitName(io::archive::CLibraryArchive *self, const char *name, char *dirBuf, char *fileBuf);
 io::archive::SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(io::archive::CLibraryArchive *self, const char *name);
 io::archive::SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(io::archive::CLibraryArchive *self, uint32_t key);

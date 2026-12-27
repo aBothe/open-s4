@@ -39,7 +39,7 @@ uint32_t CountSettlersOnSector(int32_t x, int32_t y, int32_t radius, const uint3
                 if (HexDistance(objectX - x, objectY - y) <= radius)
                 {
                     const Landscape landscape = Landscape::Get();
-                    const uint32_t tileId = landscape.TileIds()[landscape.Size() * objectY + objectX];
+                    const uint32_t tileId = landscape.TerritoryIndex()[landscape.Size() * objectY + objectX];
                     if (static_cast<uint32_t>(TileRecord::At(tileId).Sector()) == sector)
                     {
                         ++count;

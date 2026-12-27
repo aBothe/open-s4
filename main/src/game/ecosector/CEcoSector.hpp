@@ -54,6 +54,12 @@ public:
        (0x49B550). The last record takes the index's place and the end goes back by one record. */
     bool RemoveTripleV1B8(uint32_t owner, uint32_t id, uint32_t value);
     void AddStock(int kind, int amount); /* 0x49da10 (ret 8): the stock word of the kind (1 to 0x2A) plus the amount, not below 0 */
+    /* 0x49DA50 (thiscall, two stack arguments: the kind and the amount; ret 8): AddStock for the word table at +0x302 (words302).
+       Only the kinds 1 to 0x2A count; a sum below zero is stored as 0. */
+    void AddToWords302(int kind, int amount);
+    /* 0x49A860 (thiscall, one stack argument: the object id; ret 4): when the object of the id is a settler (kind 1), it leaves its
+       slot (Remove) and the Word24 entry of its type loses one (AddToWord24(type, -1)). A missing or other object does nothing. */
+    void RemoveSettlerFromSlot(unsigned id);
     /* 0x49D9B0 (thiscall, two stack arguments: the kind and the part; ret 8): 0 for a kind outside 1 to 0x2A; part 0 gives the stock
        word (+0x2AC), part 1 the word of +0x302, any other part the sum of the two (zero-extended words). */
     uint32_t KindWordSum(int kind, uint32_t part);
@@ -347,6 +353,8 @@ void CC_THISCALL S4R_CEcoSector_Push(game::ecosector::CEcoSector *self, int slot
 void CC_THISCALL S4R_CEcoSector_PushCounted(game::ecosector::CEcoSector *self, int slot, unsigned id); /* 0x49A790 (ret 8) */
 void CC_THISCALL S4R_CEcoSector_Remove(game::ecosector::CEcoSector *self, unsigned id);
 void CC_THISCALL S4R_CEcoSector_AddStock(game::ecosector::CEcoSector *self, int kind, int amount);
+void CC_THISCALL S4R_CEcoSector_AddToWords302(game::ecosector::CEcoSector *self, int kind, int amount); /* 0x49DA50 (ret 8) */
+void CC_THISCALL S4R_CEcoSector_RemoveSettlerFromSlot(game::ecosector::CEcoSector *self, unsigned id); /* 0x49A860 (ret 4) */
 uint32_t CC_THISCALL S4R_CEcoSector_KindWordSum(game::ecosector::CEcoSector *self, int kind, uint32_t part); /* 0x49D9B0 (ret 8) */
 void CC_THISCALL S4R_CEcoSector_AddToWord24(game::ecosector::CEcoSector *self, int index, int amount); /* 0x49A910 */
 uint32_t CC_THISCALL S4R_CEcoSector_Word24(game::ecosector::CEcoSector *self, int index); /* 0x49A900 (ret 4) */

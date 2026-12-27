@@ -367,6 +367,19 @@ both seed traces and the XML checks ran; the Game Settings screen matches the or
 - Not run by any test: the other network handlers (0x577ED0, 0x577260, 0x578220; they need a multiplayer lobby) and
   `FloodSectorTiles` (0x521270, no caller in the exe).
 
+Wave of 2026-12-27, evening (hook total 6926): 8 new ports, and 30 of the 32 hooks that had been commented out in
+`kHooks` were compared with the listing and enabled. Savetest, loadtest, both seed traces (equal to the DLL before the
+wave) and the random map ran. The statistic graph dialog procedures 0x56C680 and 0x56AFC0 ran when driven by hand.
+The other 36 new hooks ran in no test, as far as the hit counts of these runs were read.
+
+- Still commented out in `kHooks`: 0x5815E0 and 0x581760 (inlined MSVC6 string code not compared).
+- 0x59F300 (`PackedEncoder::Construct`) is rebuilt but has no hook and was not compared.
+- Unhooked and without any call or data reference in the exe (found by a scan for `E8`/`E9` targets and address
+  dwords), so probably dead: 0x415B60, 0x416280, 0x433410, 0x443580, 0x44D890, 0x4414E0, 0x459140, 0x49B720 (its loop
+  cannot end once a branch is taken), 0x49DE20, 0x503E20, 0x505590, 0x5092A0, 0x509A00, 0x510550, 0x526E00, 0x526E40.
+- Most of the other unhooked entries that were looked at are VC6 `std::` list, deque, vector and tree code, stream
+  code, or blocks inside a larger function.
+
 ## 4. Merge candidates (report only, no code change)
 
 From the vtable scan of the role classes (`RoleCatalog.hpp`, 28 vtables; the scan script is in a scratchpad, not in the

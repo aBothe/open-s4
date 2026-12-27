@@ -622,3 +622,11 @@ uint8_t *CC_CDECL S4R_Landscape_RecordOrFirst(int32_t index)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x523700: the hook thunk of Landscape::SectorAt (stdcall, two arguments; ret 8; eax result) */
+uint32_t CC_STDCALL S4R_Landscape_SectorAt(uint32_t x, uint32_t y)
+{
+    const uint32_t result = game::map::Landscape::Get().SectorAt(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

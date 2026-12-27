@@ -41,7 +41,7 @@ void CC_CDECL ScriptPointEvent_481BE0()
             continue;
         }
         const uint32_t cell = static_cast<uint32_t>(cy) * static_cast<uint32_t>(width) + static_cast<uint32_t>(cx);
-        const uint32_t id = GAME_VAR(uint16_t *, 0x00681E08)[cell];
+        const uint32_t id = game::map::Landscape::Get().CellWords()[cell];
         if (id == 0) {
             continue;
         }

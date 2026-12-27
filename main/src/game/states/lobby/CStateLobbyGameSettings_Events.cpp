@@ -46,7 +46,7 @@ bool CStateLobbyGameSettings::HandleEvent(const engine::CEvn_Event *ev)
 {
     switch (ev->type) {
     case 0x0D: /* wParam: a key */
-        if (ev->wParam == 0x1B && GAME_VAR(uint8_t, 0x007B7674) == 0)
+        if (ev->wParam == 0x1B && CursorFlag7674() == 0)
             SendEvent(0x4D);
         return true;
 

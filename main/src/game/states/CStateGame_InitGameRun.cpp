@@ -115,8 +115,8 @@ bool CStateGame::InitGameRun()
     guardD.Dismiss();
 
     /* the group manager's slot 2 (no arguments), then the event tables of the input processor */
-    void *const groupMgr = CGroupMgr::Current();
-    reinterpret_cast<ThisCallProc>(VFUNC(groupMgr, 2))(groupMgr);
+    CGroupMgr *const groupMgr = CGroupMgr::Current();
+    groupMgr->CallClearEntries();
     S4R_ResetEventTables4AA550(reinterpret_cast<uint8_t *>(0x00794B98));
 
     /* E: 0x1C bytes, the CLogicRingBuffer; its element buffer (0x8004 bytes) is built while E is being set up */

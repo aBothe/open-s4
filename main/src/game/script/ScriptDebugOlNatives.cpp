@@ -15,6 +15,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/CTiling.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptDebugOlNatives.hpp"
@@ -35,13 +36,13 @@ SLuaHolder *CurrentLuaHolder()
 /* the cell flag byte at index (the table pointer at 0x681CF0) */
 uint8_t CellFlagByte(uint32_t index)
 {
-    return reinterpret_cast<const uint8_t *>(*reinterpret_cast<uintptr_t *>(0x00681CF0u))[index];
+    return game::map::Landscape::Get().CellFlags()[index];
 }
 
 /* the cell word at index (the table pointer at 0x681DFC) */
 uint16_t CellWord(uint32_t index)
 {
-    return reinterpret_cast<const uint16_t *>(*reinterpret_cast<uintptr_t *>(0x00681DFCu))[index];
+    return game::map::Landscape::Get().TileIds()[index];
 }
 
 /* the low nibble of the first dword of the entry of an id (20-byte entries at 0x9040F8) */
@@ -53,15 +54,14 @@ uint32_t EntryNibble(uint32_t id)
 /* virtual slot 7 of the global object at 0x5F916C, thiscall with (x, y, player) */
 void CallCellSlot(int32_t x, int32_t y, int32_t player)
 {
-    void *g = *reinterpret_cast<void **>(0x005F916Cu);
+    void *g = game::map::CTiling::Current();
     reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t)>(VFUNC(g, 7))(g, x, y, player);
 }
 
 /* 0x425D50 (thiscall on the object at 0x6E4F80, three stack arguments (x, y, -1); ret 0xC) */
 void CallSite425D50(int32_t x, int32_t y)
 {
-    S4R_CBuildingLists_FindManakopterSite425D50(reinterpret_cast<game::buildings::CBuildingLists *>(static_cast<uintptr_t>(0x006E4F80u)),
-                                                x, y, -1);
+    S4R_CBuildingLists_FindManakopterSite425D50(&game::buildings::CBuildingLists::Instance(), x, y, -1);
 }
 
 }

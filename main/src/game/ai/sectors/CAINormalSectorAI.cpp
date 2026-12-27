@@ -629,8 +629,7 @@ void CAINormalSectorAI::PruneChildren()
             ++index;
             continue;
         }
-        void *obj = child;
-        ((void (CC_STDCALL *)(void *))VFUNC(obj, 0))(obj);
+        CAIEcoSectorAIEx::DeletingDtor(child);
         --count;
         if (index < count)
             children[index] = children[count];
@@ -648,8 +647,8 @@ bool CAINormalSectorAI::RemoveChild(uint32_t key)
         return false;
     char *self = reinterpret_cast<char *>(this);
     CAIEcoSectorAIEx **children = reinterpret_cast<CAIEcoSectorAIEx **>(self + kChildren);
-    void *child = children[index];
-    ((void (CC_STDCALL *)(void *))VFUNC(child, 0))(child);
+    CAIEcoSectorAIEx *const child = children[index];
+    CAIEcoSectorAIEx::DeletingDtor(child);
     int32_t &count = *reinterpret_cast<int32_t *>(self + kChildCount);
     --count;
     if (index < count)

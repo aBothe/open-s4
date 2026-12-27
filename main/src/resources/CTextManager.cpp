@@ -5,6 +5,7 @@
 #include "io/CFileEx.hpp"
 #include "util/GameHeap.hpp"
 #include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 using msvc6::CatchTypeFrame; /* the CATCH_TYPE_TRY macro names it unqualified */
 
@@ -70,7 +71,7 @@ CTextManager *CTextManager::Construct(int language)
     char format[19];
     __builtin_memcpy(format, reinterpret_cast<const void *>(0x0065DB80), sizeof format);
     BBSupportTracePrintF(1u,reinterpret_cast<const char *>(0x0065DB60), language);
-    const SprintfFn print = GAME_VAR(SprintfFn, 0x005C1780); /* MSVCRT sprintf */
+    const SprintfFn print = crt_sprintf; /* MSVCRT sprintf (the import slot 0x5C1780) */
     char path[32];
     print(path, format, language);
     table = nullptr;

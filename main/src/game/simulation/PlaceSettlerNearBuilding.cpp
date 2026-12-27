@@ -36,6 +36,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "game/CellOffsetTable.hpp"
 
 using game::simulation::CBuilding;
 using game::simulation::CObjectList;
@@ -50,11 +51,9 @@ constexpr uint32_t kSettlerKindBase = 0x1Du;
 
 /* the word 0x66E5FA: the count of the neighbour offsets; the offsets are visited for i = 0 .. count (inclusive).
    It is the count word of the search ring 15 (RingOffsetCount(15) of game/ai/AIMapCells.hpp). */
-constexpr uintptr_t kNeighbourCountAddress = 0x0066E5FAu;
-
 uint32_t NeighbourCountInclusive()
 {
-    return GAME_VAR(uint16_t, kNeighbourCountAddress);
+    return game::CellOffsetTable::NeighbourLastStep();
 }
 
 } /* namespace */
@@ -125,8 +124,8 @@ void CC_STDCALL S4R_PlaceSettlerNearBuilding(uint32_t buildingId, uint32_t k)
     game::map::Landscape::Get().CellWords()[cell] = 0;               /* the object word of the cell */
     settler->AddFlag(ObjectFlags::Held);                              /* 0x8000 */
 
-    /* the building's virtual slot 29 (one argument: the id) */
-    reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(building, 29))(building, static_cast<int32_t>(settlerId));
+    /* the building's slot 29 (CBuilding::AppendIdNode, one argument: the id) */
+    building->AppendIdNode(static_cast<int32_t>(settlerId));
     /* the role's virtual slot 19 (the building and the id): CallForwardSlot18 of IBuildingRole */
     building->role->CallForwardSlot18(building, settlerId);
 }

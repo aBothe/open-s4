@@ -151,6 +151,14 @@ public:
         return ::game::map::TileRecord::At(TerritoryIndex()[cell]).OwningPlayer();
     }
 
+    /* 0x523700 (stdcall, two arguments x, y; ret 8; eax result): the sector of the cell's tile, the low word of the tile's
+       sector dword (+4 of its record). The cell is y * Size() + x; the name is a guess from the callers (AIMapCells, CAIDarkTribe). */
+    uint32_t SectorAt(uint32_t x, uint32_t y) const
+    {
+        const uint32_t cell = static_cast<uint32_t>(Size()) * y + x;
+        return ::game::map::TileRecord::At(TerritoryIndex()[cell]).Sector();
+    }
+
     /* the index of the cell at a position: y * the map width + x (the position is in whole cells). This is what the walker and the
        role code compute as y * width + x. */
     map::CellIndex Index(map::MapPosition p) const
@@ -169,6 +177,13 @@ public:
        down (wrapping), and the kinds 0x1C (for the masked byte 0x50) and 0x10 (for 0x30) are set when CanChangeGround allows it.
        The name is a guess. The file is Landscape.cpp. */
     static void UpdateCellGroundDown(int32_t cell);
+
+    /* 0x401BD0 (cdecl, two stack arguments: the cell index, then the terrain kind; ret 0; eax is left as the cell index, see
+       S4R_Landscape_SetCellKind). Sets the kind byte (byte +1 of the record) to the kind's low byte. Bit 0 of the cell flag byte
+       (CellFlags) follows bit 0x10 of KindFlags(kind). The step byte (StepFlags) becomes (v & 0xFB) | 3 when bit 0x04 of KindFlags
+       is set, else (v & 0xFA) | 2; for the kinds 0x1C and 0x1D its bits 0x07 are then cleared. The name is a guess. The file is
+       Landscape_SetCellKind.cpp. */
+    static void SetCellKind(uint32_t cell, uint32_t kind);
 
     /* 0x437B10 (cdecl, one argument: the cell index; ret 0; ecx is not used): the largest of three height differences around the
        cell, each the absolute difference of the heights (MapCell::height) of two cells: the west and east neighbours, the cells one
@@ -281,10 +296,16 @@ int32_t CC_CDECL S4R_Landscape_TransitionStep(uint32_t kind, uint32_t transition
 /* 0x4A4EF0: the hook thunk of Landscape::SpreadTransition (cdecl, four arguments; eax result) */
 int32_t CC_CDECL S4R_Landscape_SpreadTransition(int32_t x, int32_t y, int32_t level, int32_t transition);
 
+/* the hook entry of Landscape::SectorAt (0x523700, stdcall, two arguments x, y; ret 8; eax result) */
+uint32_t CC_STDCALL S4R_Landscape_SectorAt(uint32_t x, uint32_t y);
+
 /* the hook entry of Landscape::UpdateCellGround (0x4019E0, cdecl, one argument; ret 0) */
 void CC_CDECL S4R_Landscape_UpdateCellGround(int32_t cell);
 /* the hook entry of Landscape::UpdateCellGroundDown (0x401AD0, cdecl, one argument; ret 0) */
 void CC_CDECL S4R_Landscape_UpdateCellGroundDown(int32_t cell);
+/* the hook entry of Landscape::SetCellKind (0x401BD0, cdecl, two arguments; ret 0). The original leaves the cell index in eax
+   and no caller is known to read it; the entry returns it anyway, as the original's register would hold it. */
+int32_t CC_CDECL S4R_Landscape_SetCellKind(int32_t cell, uint32_t kind);
 /* the hook entry of Landscape::MaxSlopeAt (0x437B10, cdecl, one argument; ret 0) */
 int32_t CC_CDECL S4R_Landscape_MaxSlopeAt(int32_t cell);
 /* the hook entries of the functions added after MaxSlopeAt (cdecl, two arguments x, y; ret 0) */

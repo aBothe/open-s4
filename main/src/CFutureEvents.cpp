@@ -27,8 +27,6 @@
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 /* the tick is game::CGameClock::Instance().GetTick(), which reads the dword at +0x20
  * of the object whose pointer is at 0xA32A04 */
-/* the handler table of the expired kinds: ten thiscall functions, one per kind below 10 (the names are not known yet) */
-#define FUTURE_EXPIRE_HANDLERS ((void *const *)0x006501BC)
 /* the kinds below this have an expiry handler (FutureEventKind) */
 #define FUTURE_HANDLED_KINDS 10
 
@@ -124,7 +122,7 @@ void CFutureEvents::Sweep()
         } else {
             const uint8_t kind = rec.kind;
             if (kind < FUTURE_HANDLED_KINDS)
-                reinterpret_cast<void(CC_THISCALL *)(void *)>(FUTURE_EXPIRE_HANDLERS[kind])(&rec);
+                reinterpret_cast<void(CC_THISCALL *)(void *)>(ExpireHandlers()[kind])(&rec);
             expire = true;
         }
         const uint16_t next = rec.next;

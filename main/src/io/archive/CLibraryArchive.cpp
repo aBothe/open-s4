@@ -689,6 +689,24 @@ bool CLibraryArchive::HasFile(const char *name)
     return true;
 }
 
+/* 0x59e630: the size of the file of that path (the unpacked size when it is packed); -1 when the path is not in the
+ * archive or the file is on disk. The original frame holds two 0x104-byte name buffers (0x208 bytes). */
+int CLibraryArchive::SizeFile(const char *name)
+{
+    char dirName[0x104], fileName[0x104];
+    if (!SplitName(name, dirName, fileName))
+        return -1;
+    SArchiveDir *dir = FindDir(dirName);
+    if (!dir)
+        return -1;
+    SArchiveFile *f = S4R_ArchiveFindFile(fileName, dir);
+    if (!f || f->index == 0xFFFC)
+        return -1;
+    if (f->flags & 1)
+        return (int)f->unpacked;
+    return (int)f->stored;
+}
+
 /* hook entry points */int CC_THISCALL S4R_CLibraryArchive_Mount(CLibraryArchive *self, const char *name, uint32_t unused) { return self->Mount(name, unused); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const char *name) { return self->AddDir(name); }
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags)
@@ -711,6 +729,7 @@ int CC_THISCALL S4R_CLibraryArchive_SeekKey(CLibraryArchive *self, uint32_t key,
 uint8_t *CC_THISCALL S4R_CLibraryArchive_MapKey(CLibraryArchive *self, uint32_t key) { return self->MapKey(key); }
 void CC_THISCALL S4R_CLibraryArchive_UnmapView(CLibraryArchive *self, uint8_t *p) { self->UnmapView(p); }
 bool CC_THISCALL S4R_CLibraryArchive_HasFile(CLibraryArchive *self, const char *name) { return self->HasFile(name); }
+int CC_THISCALL S4R_CLibraryArchive_SizeFile(CLibraryArchive *self, const char *name) { return self->SizeFile(name); }
 bool CC_THISCALL S4R_CLibraryArchive_SplitName(CLibraryArchive *self, const char *name, char *dirBuf, char *fileBuf) { return self->SplitName(name, dirBuf, fileBuf); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name) { return self->FindDir(name); }
 SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key) { return self->FindOpen(key); }

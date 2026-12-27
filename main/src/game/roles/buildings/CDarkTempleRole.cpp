@@ -821,8 +821,7 @@ game::roles::buildings::CDarkTempleRole *game::roles::buildings::CDarkTempleRole
         const int32_t key = reinterpret_cast<const int32_t *>(0x005C53F0u)[i];
         if (key > 0) {
             *reinterpret_cast<uint8_t *>(0x0072C2E4u + static_cast<uintptr_t>(key)) = static_cast<uint8_t>(i);
-            game::ai::CAIMain *const ai = game::ai::CAIMain::Current();
-            void *const entry = reinterpret_cast<void *(CC_THISCALL *)(void *, int32_t)>(VFUNC(ai, 13))(ai, key);
+            void *const entry = game::ai::CAIMain::GlobalForKind(key);
             reinterpret_cast<void **>(0x0072C32Cu)[i] = entry;
         }
     }

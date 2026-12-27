@@ -162,7 +162,7 @@ uint8_t *ObjectOfId(int id)
 /* the owner (a word a cell) of the cell index: the table at the pointer 0x9A4124 */
 uint16_t OwnerOfCell(int index)
 {
-    return GAME_VAR(uint16_t *, 0x009A4124u)[index];
+    return game::map::Landscape::Get().TerritoryIndex()[index];
 }
 
 /* the body shared by 0x481EE0 and 0x482180: the map test is on x - 2 and y - 2 below the map size minus 4; a kind above 8

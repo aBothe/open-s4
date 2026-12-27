@@ -11,6 +11,7 @@
  * is the atexit registration (push 0x4A96D0 at 0x4A96C1), so the rebuild returns nothing.
  */
 #include "s4.h"
+#include "CInputProcessor.hpp"
 
 /* 0x4A96D0 (cdecl, no argument, ret; the flag byte at 0x794B88 bit 0 makes it a one-time release) */
 void CC_CDECL S4R_CInputProcessor_ReleaseSelectionIds(void)
@@ -20,10 +21,11 @@ void CC_CDECL S4R_CInputProcessor_ReleaseSelectionIds(void)
         return;
     flags = static_cast<uint8_t>(flags | 1u);
 
-    void *const begin = GAME_VAR(void *, 0x00794C0C);
+    game::CInputProcessor &input = game::CInputProcessor::Instance();
+    void *const begin = input.selectedIds.first;
     msvc6::OperatorDelete(begin);
-    GAME_VAR(void *, 0x00794C0C) = nullptr;
-    GAME_VAR(void *, 0x00794C10) = nullptr;
-    GAME_VAR(void *, 0x00794C14) = nullptr;
+    input.selectedIds.first = nullptr;
+    input.selectedIds.last = nullptr;
+    input.selectedIds.end = nullptr;
     S4R_NO_TAIL_JUMP();
 }

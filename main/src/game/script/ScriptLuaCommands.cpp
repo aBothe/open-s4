@@ -33,6 +33,7 @@
 #include "game/NearbySiteSearch.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CLogic.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "CInputProcessor.hpp"
@@ -45,11 +46,8 @@
 #define lua_tonumber   lua::GetNumber
 #define lua_pushnumber lua::PushNumber
 
-/* the globals and tables these commands read */
-#define SCRIPT_COUNT_GLOBAL     0x007D207Cu /* a count the id arguments of 0x4826D0 must stay below (not named yet) */
-#define EVENT_MANAGER_GLOBAL    0x00A32A28u
-#define GFX_ENGINE_GLOBAL       0x00A32A08u
-#define BUILDING_LISTS_OBJECT   0x006E4F80u
+/* the globals and tables these commands read: the player count, the event manager (CLogic), the gfx engine and the
+   building lists are named by their owners */
 #define SENDER_OFFSET           0x24u
 
 /* the object fields these commands read (guesses by use; see the file comment) */
@@ -106,7 +104,7 @@ bool PlayerHasTeam(int player)
 /* the event manager's sender: the object at +0x24 of the global at 0xA32A28 */
 void *EventSender()
 {
-    void *manager = GAME_VAR(void *, EVENT_MANAGER_GLOBAL);
+    void *manager = game::simulation::CLogic::Current();
     return *reinterpret_cast<void *const *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(manager) + SENDER_OFFSET));
 }
 
@@ -141,8 +139,7 @@ void *PtrAt(const void *obj, uint32_t offset)
 /* 0x424940 (thiscall on the building lists, six stack arguments): NearbySiteSearch */
 int Callee424940(int a1, int a2, int a3, int a4, int p5, int p6)
 {
-    return S4R_SearchNearbySites_424940(reinterpret_cast<game::buildings::CBuildingLists *>(static_cast<uintptr_t>(BUILDING_LISTS_OBJECT)),
-                                        a1, a2, a3, a4, p5, p6);
+    return S4R_SearchNearbySites_424940(&game::buildings::CBuildingLists::Instance(), a1, a2, a3, a4, p5, p6);
 }
 
 /* 0x43CD00 (thiscall on the data pointer of an object; not named yet) */
@@ -154,7 +151,7 @@ int Callee43CD00(void *data)
 /* the building lists object at 0x6E4F80 */
 game::buildings::CBuildingLists *BuildingLists()
 {
-    return reinterpret_cast<game::buildings::CBuildingLists *>(static_cast<uintptr_t>(BUILDING_LISTS_OBJECT));
+    return &game::buildings::CBuildingLists::Instance();
 }
 
 /* the body of 0x482AB0 and 0x482B00 (cdecl, one argument: the player; ret 0): the player 1..8 goes to the AI object's slot 8 */
@@ -243,7 +240,7 @@ void CC_CDECL S4R_LuaCommand_482B00(void)
 void CC_CDECL S4R_LuaCommand_482C50(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    if (GAME_VAR(void *, GFX_ENGINE_GLOBAL) == nullptr)
+    if (::engine::IGfxEngine::Current() == nullptr)
         return;
     const int a2 = ArgInt(holder, 2);
     const int a1 = ArgInt(holder, 1);
@@ -358,7 +355,7 @@ void CC_CDECL S4R_LuaCommand_4826D0(void)
     const int a4 = ArgInt(holder, 4);
     const int a5 = ArgInt(holder, 5);
 
-    const uint32_t count = GAME_VAR(uint32_t, SCRIPT_COUNT_GLOBAL);
+    const uint32_t count = static_cast<uint32_t>(game::CPlayerManager::NumPlayers());
     const uint32_t size  = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if ((uint32_t)(a1 - 1) < count && a3 >= 0 && a3 < 8 && (uint32_t)a4 < size && (uint32_t)a5 < size) {
         const uint32_t flags = ((uint32_t)a2 | 8u) << 24;
@@ -372,7 +369,7 @@ void CC_CDECL S4R_LuaCommand_4826D0(void)
    sender's slot 4 gets (a1, a2, a3, a4, a5, 0, 0). */
 void CC_CDECL S4R_LuaCommand_4838D0(void)
 {
-    if (GAME_VAR(void *, EVENT_MANAGER_GLOBAL) == nullptr)
+    if (game::simulation::CLogic::Current() == nullptr)
         return;
 
     SLuaHolder *holder = CurrentLuaHolder();
@@ -401,7 +398,7 @@ namespace {
 /* a player id 1..count of the range test of 0x4800C0 / 0x480EB0 (signed: jl 1, jge count + 1) */
 bool BelowScriptCount(int id)
 {
-    return id >= 1 && id < (int)GAME_VAR(uint32_t, SCRIPT_COUNT_GLOBAL) + 1;
+    return id >= 1 && id < game::CPlayerManager::NumPlayers() + 1;
 }
 
 /* the word at +0x00 of the 20-byte record of the tile under `object` (+0x18: x in the low word, y in the high word).

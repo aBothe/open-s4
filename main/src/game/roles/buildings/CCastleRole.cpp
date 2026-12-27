@@ -87,6 +87,26 @@ void CCastleRole::Slot6(game::simulation::ObjectBase *object)
     percent1BF = CASTLE_PERCENT_FULL;
 }
 
+/* 0x434620 (thiscall, one stack argument: the kind byte; ret 4; returns eax: the index of the first id slot with id 0
+   whose record kind equals the kind, else -1). The records are 12 bytes, the first kind byte at +0xE9 of typeEntry; the
+   names are a guess from this search. The original does not check the record index against the record count. */
+int32_t CCastleRole::FindEmptyIdSlot(uint32_t kind)
+{
+    constexpr uintptr_t kFirstRecordKindOffset = 0xE9;
+    constexpr uintptr_t kRecordStride = 0xC;
+
+    int32_t slotCount = 0;
+    if (idsBegin != nullptr)
+        slotCount = static_cast<int32_t>(idsEnd - idsBegin);
+    const uint8_t *record = static_cast<const uint8_t *>(typeEntry) + kFirstRecordKindOffset;
+    for (int32_t slot = 0; slot < slotCount; ++slot, record += kRecordStride)
+    {
+        if (*record == static_cast<uint8_t>(kind) && idsBegin[slot] == 0)
+            return slot;
+    }
+    return -1;
+}
+
 /* 0x42DA80 (thiscall, one argument: size; ret 4; returns the military role's slot 27) */
 int CCastleRole::Slot27(int size)
 {
@@ -142,6 +162,13 @@ CC_THISCALL void S4R_CCastleRole_ReleaseBuffers(game::roles::buildings::CCastleR
 CC_THISCALL int S4R_CCastleRole_TypeId(game::roles::buildings::CCastleRole *self)
 {
     auto result = self->TypeId();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int32_t S4R_CCastleRole_FindEmptyIdSlot(game::roles::buildings::CCastleRole *self, uint32_t kind)
+{
+    auto result = self->FindEmptyIdSlot(kind);
     S4R_NO_TAIL_JUMP();
     return result;
 }

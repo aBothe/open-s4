@@ -37,7 +37,6 @@
 /* the globals and the fields these commands read (guesses by use where the original has no name) */
 #define SELECTION_BEGIN_GLOBAL  0x00794C0Cu /* the selection's u16 ids: begin */
 #define SELECTION_END_GLOBAL    0x00794C10u /* the selection's u16 ids: end */
-#define BUILDING_LISTS_OBJECT   0x006E4F80u
 #define OBJECT_KIND_BYTE        0x0Au
 #define OBJECT_TYPE_WORD        0x0Cu
 #define OBJECT_NEXT_WORD        0x2Au
@@ -114,7 +113,7 @@ void *VirtualAt(void *obj, uint32_t slot)
 /* the building lists object at 0x6E4F80 */
 game::buildings::CBuildingLists *BuildingLists()
 {
-    return reinterpret_cast<game::buildings::CBuildingLists *>(static_cast<uintptr_t>(BUILDING_LISTS_OBJECT));
+    return &game::buildings::CBuildingLists::Instance();
 }
 
 /* the team of a player 1..8 is above zero (the original's range test and setg on the team table) */

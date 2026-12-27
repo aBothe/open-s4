@@ -6,7 +6,9 @@
 #include "s4.h"
 #include "game/ai/NearestKeyedEntry.hpp"
 #include "game/ai/KeyedObjectEntry.hpp"
+#include "game/map/CTiling.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::ai {
 
@@ -16,12 +18,9 @@ constexpr uint32_t kListHeadLookupAddr = 0x00426020u;
 constexpr uint32_t kListHeadOwnerAddr = 0x006E4F80u;
 /* the object table (one pointer per id) */
 constexpr uint32_t kObjectTableAddr = 0x00738A4Cu;
-/* table A (a word per cell, pointer at 0x9A4124) and the 20-byte records at 0x9040FC */
-constexpr uint32_t kTableAPointerAddr = 0x009A4124u;
+/* the 20-byte records at 0x9040FC (table A, the tile id grid of pass 0, is CTiling::TileIdGrid(0)) */
 constexpr uint32_t kRecordBase = 0x009040FCu;
 constexpr uint32_t kRecordSize = 20u;
-/* the map width (a dword at 0x6829A8) */
-constexpr uint32_t kWidthAddr = 0x006829A8u;
 /* the distance bound: an entry must measure below it */
 constexpr int32_t kDistanceBound = 0x4000;
 
@@ -37,8 +36,8 @@ uint8_t FindNearestKeyedEntry(uint32_t a1, uint32_t a2, uint32_t x, uint32_t y, 
     int32_t best = kDistanceBound;
     uint32_t bestId = 0;
     if (id != 0) {
-        const int32_t width = GAME_VAR(int32_t, kWidthAddr);
-        const uint16_t *tableA = GAME_VAR(const uint16_t *, kTableAPointerAddr);
+        const int32_t width = game::map::Landscape::SizeGlobal();
+        const uint16_t *tableA = game::map::CTiling::TileIdGrid(0);
         do {
             KeyedObjectEntry *const entry = reinterpret_cast<KeyedObjectEntry *const *>(static_cast<uintptr_t>(kObjectTableAddr))[id];
 

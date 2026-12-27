@@ -29,10 +29,6 @@ namespace {
 constexpr int kSlotCount = 8;         /* the slot records (labels and pairs) */
 constexpr int kLineControlCount = 4;  /* the line list's controls 0x8C0..0x8C3 */
 
-/* the globals of the init (names not known; the dialog procedure file names the rest) */
-int32_t &UserLogoImage() { return GAME_VAR(int32_t, 0x007B7698); }
-uint8_t &SelectFlag76C2() { return GAME_VAR(uint8_t, 0x007B76C2); }
-
 } // namespace
 
 /* 0x53A2C0 (see the file comment) */

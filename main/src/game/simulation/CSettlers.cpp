@@ -391,7 +391,7 @@ bool CSettlers::FindSettlerCell(int *x, int *y, int sector)
     const int width = game::map::Landscape::Get().Size();
     const int xv = *x;
     const int yv = *y;
-    const int count = *reinterpret_cast<const uint16_t *>(0x0066E5FAu);
+    const int count = game::CellOffsetTable::NeighbourLastStep();
     int i = 0;
     while (i <= count) {
         const int8_t *offset = game::CellOffsetTable::Steps() + 4 * i;

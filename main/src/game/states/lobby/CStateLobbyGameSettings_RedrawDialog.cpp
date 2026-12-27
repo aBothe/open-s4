@@ -55,9 +55,6 @@ constexpr int32_t kNoValue = 6;
 /* the dialog's text buffer for wcstombs and wsprintfA (0x100 bytes in the original frame) */
 constexpr int kTextBufferSize = 0x100;
 
-/* the global byte of the dialog that is set while the redraw runs (0xA1585A) */
-uint8_t &OpenBusy() { return GAME_VAR(uint8_t, 0x00A1585A); }
-
 int32_t Dialog() { return ::GuiRefresh::SettingsPageDialog(); }
 ::engine::IGuiEngine *GuiEngine() { return ::engine::IGuiEngine::Current(); }
 ::game::CGameSettings *Settings() { return ::game::CGameSettings::Current(); }

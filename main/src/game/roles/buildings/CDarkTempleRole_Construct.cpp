@@ -41,8 +41,7 @@ void FillDarkTempleTables()
         const int32_t key = reinterpret_cast<const int32_t *>(kKeyTable)[i];
         if (key > 0) {
             indexTable[key] = static_cast<uint8_t>(i);
-            game::ai::CAIMain *const ai = game::ai::CAIMain::Current();
-            void *const entry = reinterpret_cast<void *(CC_THISCALL *)(void *, int32_t)>(VFUNC(ai, 13))(ai, key);
+            void *const entry = game::ai::CAIMain::GlobalForKind(key);
             entryTable[i] = entry;
         }
     }

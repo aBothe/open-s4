@@ -58,8 +58,10 @@ uint32_t game::roles::buildings::CTradingBuildingRole::SetPileKindAndStateById(u
     for (int32_t index = 0; index < count; ++index) {
         if (static_cast<uint32_t>(pileIds[index]) != pileId)
             continue;
+        /* the original keeps the object only when it is a pile (kind 0x10); otherwise its role read faults on null, as here */
         game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[pileIds[index]];
-        game::simulation::CPile *const pile = static_cast<game::simulation::CPile *>(object);
+        const bool isPile = object != nullptr && static_cast<uint8_t>(object->kind) == 0x10;
+        game::simulation::CPile *const pile = isPile ? static_cast<game::simulation::CPile *>(object) : nullptr;
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         pile->pileKind = pileKind;
         role->SetState(1);

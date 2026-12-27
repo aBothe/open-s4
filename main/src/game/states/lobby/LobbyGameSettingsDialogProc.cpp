@@ -81,10 +81,6 @@ constexpr SlotEventCtrl kSlotEvents[8] = {
 int32_t Page() { return ::GuiRefresh::SettingsPageDialog(); }
 ::engine::IGuiEngine *Gui() { return ::engine::IGuiEngine::Current(); }
 
-/* the globals of the procedure (their names are not known; see the file comment) */
-uint8_t &OpenBusy() { return GAME_VAR(uint8_t, 0x00A1585A); }
-int32_t &LineTopLimit() { return GAME_VAR(int32_t, 0x00A15854); }
-
 /* the settings object (0x7B65C0); the procedure reads it without a check where the original does not check */
 ::game::CGameSettings *Settings() { return ::game::CGameSettings::Current(); }
 
@@ -158,10 +154,10 @@ void ResolveSelectedSlot()
 /* the message 0: the init (0x53A2C0), then the redraw, both with the open flag set */
 void OnOpen()
 {
-    OpenBusy() = 1;
+    ::game::states::lobby::CStateLobbyGameSettings::OpenBusy() = 1;
     ::game::states::lobby::CStateLobbyGameSettings::OpenDialogInit(); /* 0x53A2C0 (CStateLobbyGameSettings_OpenInit.cpp) */
     Redraw();
-    OpenBusy() = 0;
+    ::game::states::lobby::CStateLobbyGameSettings::OpenBusy() = 0;
 }
 
 /* the text field 0x869 (a click): its text goes out as event 0x26 when it is not null; the field is cleared and selected */
@@ -247,7 +243,7 @@ void OnSlotButton(int slot)
 /* the line list's top moves by delta (the list is the shared CLineList at 0xA0BB90, 0x538EE0), then the click sound */
 void ScrollLines(int delta)
 {
-    S4R_CLineList_SetTop(&::game::CLineList::Shared(), LineTopLimit() + delta);
+    S4R_CLineList_SetTop(&::game::CLineList::Shared(), ::game::states::lobby::CStateLobbyGameSettings::LineTopLimit() + delta);
     ClickSound();
 }
 
@@ -328,7 +324,7 @@ bool CC_CDECL S4R_LobbyGameSettingsDialogProc(int msg, int wParam, int lParam)
     const unsigned word = static_cast<unsigned>(wParam);
     switch (msg) {
     case dp::MSG_SOUND:                        /* 1: the hover sound, when bit 16 is set and the dialog is not opening */
-        if (OpenBusy() == 0 && dp::Bit16(word) != 0)
+        if (::game::states::lobby::CStateLobbyGameSettings::OpenBusy() == 0 && dp::Bit16(word) != 0)
             S4R_GuiSound(1);
         return true;
     case 2:                                    /* 2: the hover sound of the text field */
