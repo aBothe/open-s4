@@ -132,6 +132,16 @@ void CRandomMaps::Init(void *params)
     S4R_CMapFile_SetClosedFlag(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(dword10)));
 }
 
+/* 0x4F1D60 (thiscall, no arguments; ret 0): the static initializer's part, see CRandomMaps.hpp */
+void CRandomMaps::InitializeFields()
+{
+    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005E8EF8u));
+    flag04 = 0;
+    dword08 = 0;
+    dword0C = 0;
+    dword10 = 0;
+}
+
 /* 0x4F1D80 (thiscall, one argument: the flags; ret 4; vtable slot 16): the 0x4F1DB0 stub sets the vtable and jumps to the
  * cleanup at 0x4F1DC0 (slot 1); then the object is deleted when bit 0 of the flags is set. Returns this. */
 CRandomMaps *CRandomMaps::ScalarDeletingDtor(uint32_t flags)
@@ -608,6 +618,13 @@ CRandomMaps *CC_THISCALL S4R_CRandomMaps_ScalarDeletingDtor(CRandomMaps *self, u
 void CC_THISCALL S4R_CRandomMaps_Init(CRandomMaps *self, void *params)
 {
     self->Init(params);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4F1D60 (thiscall, ret 0) */
+void CC_THISCALL S4R_CRandomMaps_InitializeFields(CRandomMaps *self)
+{
+    self->InitializeFields();
     S4R_NO_TAIL_JUMP();
 }
 

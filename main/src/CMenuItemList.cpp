@@ -6,6 +6,18 @@
 #include "msvc6_crt.h"
 #include "game/GuiStrings.hpp"
 
+/* 0x562320 (thiscall, no arguments; ret 0): the static initializer's part: selected -1; count, rowCount and scroll 0 */
+void CMenuItemList::InitializeFields()
+{
+    selected = -1;
+    count = 0;
+    rowCount = 0;
+    scroll = 0;
+}
+
+/* 0x562320 (thiscall, ret 0): the static initializer's call; nothing reads eax after it */
+void CC_THISCALL S4R_CMenuItemList_InitializeFields(CMenuItemList *self) { self->InitializeFields(); }
+
 /* 0x562540 (thiscall, no arguments; ret 0; al = 1): stores 0 at +0x18A04 and -1 at +0x18A00 */
 bool CMenuItemList::Reset()
 {

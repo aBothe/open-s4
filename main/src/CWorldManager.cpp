@@ -59,6 +59,21 @@ void CWorldManager::ReleaseGlobals()
     }
 }
 
+void CWorldManager::Construct()
+{
+    *reinterpret_cast<const void **>(this) = VTBL_CWorldManager;
+    game::map::Landscape::SizeGlobal() = 0;
+    game::movement::WalkTables::CellLimit() = 0;
+    util::TSparseMapU8::IconLayer() = nullptr;
+}
+
+CWorldManager *CC_THISCALL S4R_CWorldManager_Construct(CWorldManager *self)
+{
+    self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return self; /* the original leaves this in eax */
+}
+
 void CWorldManager::DtorBody()
 {
     *reinterpret_cast<const void **>(this) = VTBL_CWorldManager;
@@ -139,5 +154,73 @@ void CC_CDECL S4R_CWorldManager_ZeroGlobal_4014C0(void)
 void CC_CDECL S4R_CWorldManager_ZeroGlobal_401530(void)
 {
     CWorldManager::ChainTail() = nullptr;
+    S4R_NO_TAIL_JUMP();
+}
+
+/* one exit release of the original (0x4011D0..0x401550): when its guard bit is clear, it sets the bit, frees the global (when
+   set) and zeroes the global. A set bit leaves everything as it is. */
+template <typename T>
+static void ReleaseAtExitOnce(uint8_t &flags, uint8_t bit, T *&slot)
+{
+    if (flags & bit)
+        return;
+    flags = static_cast<uint8_t>(flags | bit);
+    T *p = slot;
+    if (p)
+        OPERATOR_DELETE(p);
+    slot = nullptr;
+}
+
+void CC_CDECL S4R_CWorldManager_ReleaseAtExit_4011D0(void)
+{
+    ReleaseAtExitOnce(CWorldManager::ExitReleaseFlags(), 0x01, game::map::Landscape::Get().TileIds());
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ReleaseAtExit_401240(void)
+{
+    ReleaseAtExitOnce(CWorldManager::ExitReleaseFlags(), 0x02, game::map::Landscape::Get().PassWords());
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ReleaseAtExit_4012B0(void)
+{
+    ReleaseAtExitOnce(CWorldManager::ExitReleaseFlags(), 0x04, game::map::Landscape::Get().Cells());
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ReleaseAtExit_401320(void)
+{
+    ReleaseAtExitOnce(CWorldManager::ExitReleaseFlags(), 0x08, game::map::Landscape::Get().CellFlags());
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ReleaseAtExit_401390(void)
+{
+    ReleaseAtExitOnce(CWorldManager::ExitReleaseFlags(), 0x10, game::map::Landscape::Get().CellWords());
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ReleaseAtExit_401400(void)
+{
+    ReleaseAtExitOnce(CWorldManager::ExitReleaseFlags(), 0x20, game::map::Landscape::Get().ObjectStore());
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ReleaseAtExit_401470(void)
+{
+    ReleaseAtExitOnce(CWorldManager::ExitReleaseFlags(), 0x40, game::map::Landscape::Get().LevelBytes());
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ReleaseAtExit_4014E0(void)
+{
+    ReleaseAtExitOnce(CWorldManager::ExitReleaseFlags(), 0x80, game::map::Landscape::Get().StepFlags());
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ReleaseAtExit_401550(void)
+{
+    ReleaseAtExitOnce(CWorldManager::ExitReleaseFlagsSecond(), 0x01, CWorldManager::ChainTail());
     S4R_NO_TAIL_JUMP();
 }

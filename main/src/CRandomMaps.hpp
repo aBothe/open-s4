@@ -60,6 +60,10 @@ public:
      * ReleaseOwned(), then deletes the object (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
     CRandomMaps *ScalarDeletingDtor(uint32_t flags);
 
+    /* 0x4F1D60 (thiscall, no arguments; ret 0; the static initializer calls it, nothing reads eax): the vtable 0x5E8EF8, flag04 0,
+     * dword08, dword0C and dword10 0 */
+    void InitializeFields();
+
     /* Vtable slot 0 at 0x4F1E00 (thiscall, one argument: params; ret 4): calls vtable slot 1 (ReleaseOwned) of this, sets
      * flag04, then creates the host at +0x08 (0x140 bytes, its constructor 0x4F1640 gets params and returns the object),
      * the 0xC800 buffer at +0x0C and the 0x47C object at +0x10 (CMapFile, constructed by 0x403810 and flagged by 0x4043D0).
@@ -150,6 +154,7 @@ bool CC_STDCALL S4R_CRandomMaps_ParseMapName(const char *s, msvc6::MsvcString *o
 CRandomMaps *CC_THISCALL S4R_CRandomMaps_ScalarDeletingDtor(CRandomMaps *self, uint32_t flags); /* 0x4F1D80 */
 void CC_THISCALL S4R_CRandomMaps_Init(CRandomMaps *self, void *params); /* 0x4F1E00 (ret 4) */
 void CC_THISCALL S4R_CRandomMaps_ReleaseOwned(CRandomMaps *self); /* 0x4F1DC0 */
+void CC_THISCALL S4R_CRandomMaps_InitializeFields(CRandomMaps *self); /* 0x4F1D60 (ret 0) */
 bool CC_THISCALL S4R_CRandomMaps_RunGenerator(CRandomMaps *self); /* 0x4F1EE0 */
 uint32_t CC_THISCALL S4R_CRandomMaps_ForwardToSlot5(CRandomMaps *self, void *a, const void *s); /* 0x4F2220 */
 uint32_t CC_THISCALL S4R_CRandomMaps_Slot8(CRandomMaps *self, const void *s, uint32_t b); /* 0x4F26B0 */

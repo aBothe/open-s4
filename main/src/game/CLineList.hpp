@@ -36,6 +36,9 @@ public:
 
     char *Line(int32_t index) { return lines + index * kLineSize; }
 
+    /* 0x538E00 (thiscall, no arguments; ret 0): the constructor part of the static initializer 0x5392C0: anchor is -1, count,
+       controlCount and top are 0. The lines are not touched. */
+    void InitializeFields();
     bool Reset();                                         /* 0x539010 (thiscall, no arguments; ret 0): empties the lines */
     bool SetControls(int32_t n, const Control *records);  /* 0x539070 (thiscall; ret 8): hides the controls, then takes n records */
     bool AddLine(const char *text);                       /* 0x538E30 (thiscall; ret 4): appends a line (drops the first when full) */
@@ -60,6 +63,7 @@ static_assert(offsetof(CLineList, top) == 0x9CC4, "CLineList::top at +0x9CC4");
 static_assert(sizeof(CLineList::Control) == 0xC, "CLineList::Control is 12 bytes");
 }
 
+void CC_THISCALL S4R_CLineList_InitializeFields(game::CLineList *self); /* 0x538E00 (ret 0) */
 bool CC_THISCALL S4R_CLineList_Reset(game::CLineList *self);
 bool CC_THISCALL S4R_CLineList_SetControls(game::CLineList *self, int32_t n, const game::CLineList::Control *records);
 bool CC_THISCALL S4R_CLineList_AddLine(game::CLineList *self, const char *text);

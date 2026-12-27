@@ -31,6 +31,9 @@ static_assert(offsetof(CEcoFlaggedPairList, items) == 0x04, "CEcoFlaggedPairList
 
 } /* namespace game::ecosector */
 
+/* 0x4FBFF0 (thiscall, one argument, ret 4, returns this): the vector's operator=. ecx and the argument point at the whole
+   16-byte vector, so the items start at +4; the flag byte is not copied. */
+game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_Assign(game::ecosector::CEcoFlaggedPairList *self, const game::ecosector::CEcoFlaggedPairList *src);
 game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_CopyFrom(game::ecosector::CEcoFlaggedPairList *self, const game::ecosector::CEcoFlaggedPairList *src);
 void CC_THISCALL S4R_CEcoFlaggedPairList_ClearItems(game::ecosector::CEcoFlaggedPairList *self);
 game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_InitZero(game::ecosector::CEcoFlaggedPairList *self); /* 0x4FE0C0 (ret 0) */

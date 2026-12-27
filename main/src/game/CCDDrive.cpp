@@ -8,6 +8,19 @@
 #define S4R_CCDDRIVE_NAMES ((const char *const *)0x005DA904)
 #define S4R_CCDDRIVE_NAME_COUNT 8
 
+/* the vtable of CCDDrive (RTTI ".?AVCCDDrive@@") */
+static constexpr uintptr_t kCCDDriveVtable = 0x005DA930;
+
+/* 0x4DFDA0 (thiscall, no arguments, ret 0; this comes back in eax): stores the vtable, zeroes the cache at +4 and the nine letter bytes at +8 */
+CCDDrive::CCDDrive() : vtable(kCCDDriveVtable), driveTypeCache(0), driveLetters() {}
+
+CCDDrive *CC_THISCALL S4R_CCDDrive_ctor(CCDDrive *self)
+{
+    new (self) CCDDrive();
+    S4R_NO_TAIL_JUMP();
+    return self;
+}
+
 /* 0x4DFDC0 (cdecl): a null or empty path finds nothing; otherwise FindFirstFileA decides, and its handle is closed */
 bool CC_CDECL CCDDrive::FileExists(const char *path)
 {

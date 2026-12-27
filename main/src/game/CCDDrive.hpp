@@ -9,6 +9,10 @@
 
 class CCDDrive {
 public:
+    /* 0x4DFDA0 (thiscall, no arguments, ret 0; this comes back in eax): stores the vtable 0x5DA930, zeroes the cache and the nine
+     * drive letter bytes. Defined in CCDDrive.cpp. */
+    CCDDrive();
+
     /* the vtable pointer (0x5DA930 for CCDDrive itself) */
     uintptr_t vtable;
     /* +4: the drive type cache; DriveType sets it to -1 when it is zero (the value is never read here) */
@@ -41,6 +45,7 @@ public:
 };
 
 /* the hook entries (thiscall, one stack argument) */
+CCDDrive *CC_THISCALL S4R_CCDDrive_ctor(CCDDrive *self); /* 0x4DFDA0 (ret 0, returns self) */
 uint32_t CC_THISCALL S4R_CCDDrive_DriveType(CCDDrive *self, char letter);
 int CC_THISCALL S4R_CCDDrive_ProbeDrive(CCDDrive *self, char letter);
 char CC_THISCALL S4R_CCDDrive_SetDriveLetter(CCDDrive *self, int32_t index);

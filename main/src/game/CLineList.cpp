@@ -8,6 +8,15 @@
 
 using game::CLineList;
 
+/* 0x538E00 (thiscall, no arguments; ret 0): anchor -1; count, controlCount and top 0 */
+void CLineList::InitializeFields()
+{
+    anchor = -1;
+    count = 0;
+    controlCount = 0;
+    top = 0;
+}
+
 /* 0x539010 (thiscall, no arguments; ret 0): every line becomes the empty text engine::IGuiEngine::EmptyText() (copied with its NUL), the
    count becomes 0 and the anchor -1. Returns true. */
 bool CLineList::Reset()
@@ -170,6 +179,8 @@ int32_t CC_THISCALL S4R_CLineList_FillControl(CLineList *self, int32_t line, int
     return result;
 }
 
+/* 0x538E00 (thiscall, ret 0): the static initializer's call; nothing reads eax after it */
+void CC_THISCALL S4R_CLineList_InitializeFields(CLineList *self) { self->InitializeFields(); }
 bool CC_THISCALL S4R_CLineList_Reset(CLineList *self) { return self->Reset(); }
 bool CC_THISCALL S4R_CLineList_SetControls(CLineList *self, int32_t n, const CLineList::Control *records) { return self->SetControls(n, records); }
 bool CC_THISCALL S4R_CLineList_AddLine(CLineList *self, const char *text) { return self->AddLine(text); }

@@ -227,7 +227,7 @@ config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-
 ### 3.3 Player, sector and eco AI
 
 - **CAIPlayerAI helper** 0x50CBA0 (with the pool at 0x7D9070 and the stream global 0x7D8950).
-- **CEcoManager**: vtable slot 6 (0x4F7F20).
+- **CEcoManager**: slot 6 (`RecordNearObjects`, 0x4F7F20) is rebuilt (2026-12-27); no test calls it.
 - **Dark Tribe attack helpers.** 0x502840 (attack check) is rebuilt but no test route reaches it (read against the listing only).
 - **Unreached ports of the same batch:** CSupplyKindMap::Erase (0x48DC00), CSupplyKindTable::Erase (0x48D2C0) and
   RegistryHolder::ShutdownVector (0x59B4C0, runs at shutdown only) have no hit count from a test run.
@@ -308,6 +308,18 @@ config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-
 - **Random map parameters menu**: HandleEvent is rebuilt; the dialog procedure 0x548070 is original.
 - **Packed format**: the shared tables
   (0x667260, 0x667B60, 0x667BE0, 0x6675C8, 0x667E48, 0x6676A8, 0x667760) are read from the binary.
+
+### 3.8 Wave of 2026-12-27
+
+Ported 20 entries (hook total 6759). Called by no test run: `RecordNearObjects`, `PredefinedEntityTable::Initialize`,
+the array and float cases of `ConfigSection::Write`, `CEcoFlaggedPairList::Assign`.
+
+Looked at and left original, with the reason:
+- 0x4D2690 (lobby map settings HandleEvent): unnamed callees and event numbers, unwind states not decoded.
+- 0x4C1640 (briefing OK): unwind states not decoded; an earlier port broke loading a mayans1 save, cause unknown.
+- 0x49CD00, 0x5754C0: unwind tables and callee signatures not decoded.
+- 0x5906B0, 0x591920 (XML factories): portable once their FuncInfo (0x61D328, 0x61D580) is decoded.
+- Most other small candidates are static-object initialisers and exit destructors of objects whose class is unknown.
 
 ## 4. Merge candidates (report only, no code change)
 

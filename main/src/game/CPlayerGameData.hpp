@@ -49,9 +49,15 @@ public:
         uint16_t  slot;   /* +0x08 */
     };
 
+    /* unlinks and frees every node of the slot list (the sentinel stays); count88 goes down by one per node */
+    void FreeSlotNodes();
+
     /* 0x4B8A30 (thiscall, the player as one argument; ret 4): frees every node of the list, then appends one node
        for each eco sector slot owned by the player */
     void ResetSlotList(int player);
+
+    /* 0x4F1040 (thiscall, no arguments; ret 0): the destructor body: frees the nodes, then the sentinel; the list pointer and count go to 0 */
+    void FreeSlotList();
 
     /* 0x4B8AB0 (thiscall, the word as one argument; ret 4): appends a node holding the word */
     void AppendSlot(uint16_t slot);
@@ -79,6 +85,7 @@ void CC_STDCALL S4R_CPlayerGameData_LoadBlock(void *stream, void *dst, uint32_t 
 void CC_STDCALL S4R_CPlayerGameData_SaveBlock(void *stream, const void *src, uint32_t size); /* 0x4B8980 */
 /* the slot list (thiscall, ret 4) */
 void CC_THISCALL S4R_CPlayerGameData_ResetSlotList(game::CPlayerGameData *self, int player); /* 0x4B8A30 */
+void CC_THISCALL S4R_CPlayerGameData_FreeSlotList(game::CPlayerGameData *self); /* 0x4F1040 (ret 0) */
 void CC_THISCALL S4R_CPlayerGameData_AppendSlot(game::CPlayerGameData *self, uint16_t slot); /* 0x4B8AB0 */
 void CC_THISCALL S4R_CPlayerGameData_RemoveSlot(game::CPlayerGameData *self, uint16_t slot); /* 0x4B8B10 */
 void CC_THISCALL S4R_CPlayerGameData_Reset(game::CPlayerGameData *self); /* 0x4B88C0 (ret 0) */

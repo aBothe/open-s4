@@ -86,9 +86,8 @@ void CPlayerGameData::Reset()
 }
 
 
-/* 0x4B8A30 (thiscall, ret 4): the list is emptied first (each node is unlinked, freed and the count goes down), then
-   a node is appended for every eco sector slot of the player, found by FindSlotOfOwner and FindSlotOfOwnerAfter. */
-void CPlayerGameData::ResetSlotList(int player)
+/* unlinks and frees each node between the sentinel and itself; count88 goes down by one per node */
+void CPlayerGameData::FreeSlotNodes()
 {
     SlotNode *sentinel = static_cast<SlotNode *>(listSentinel84);
     SlotNode *node = sentinel->next;
@@ -100,6 +99,22 @@ void CPlayerGameData::ResetSlotList(int player)
         count88 -= 1;
         node = next;
     }
+}
+
+/* 0x4F1040 (thiscall, no arguments; ret 0): the nodes, then the sentinel itself, are freed; the list is empty afterwards */
+void CPlayerGameData::FreeSlotList()
+{
+    FreeSlotNodes();
+    OPERATOR_DELETE(listSentinel84);
+    listSentinel84 = nullptr;
+    count88 = 0;
+}
+
+/* 0x4B8A30 (thiscall, ret 4): the list is emptied first (each node is unlinked, freed and the count goes down), then
+   a node is appended for every eco sector slot of the player, found by FindSlotOfOwner and FindSlotOfOwnerAfter. */
+void CPlayerGameData::ResetSlotList(int player)
+{
+    FreeSlotNodes();
 
     game::ecosector::CEcoSectorManager &sectors = game::ecosector::CEcoSectorManager::Instance();
     int slot = sectors.FindSlotOfOwner(player);
@@ -164,6 +179,12 @@ void CC_STDCALL S4R_CPlayerGameData_Save(game::CPlayerGameData *self, void *stre
 void CC_THISCALL S4R_CPlayerGameData_ResetSlotList(game::CPlayerGameData *self, int player)
 {
     self->ResetSlotList(player);
+}
+
+/* 0x4F1040 (thiscall, ret 0): the destructor body of the slot list (the static destructor calls it) */
+void CC_THISCALL S4R_CPlayerGameData_FreeSlotList(game::CPlayerGameData *self)
+{
+    self->FreeSlotList();
 }
 
 /* 0x4B8AB0 (thiscall, ret 4) */

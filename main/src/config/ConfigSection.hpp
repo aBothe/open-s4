@@ -16,6 +16,10 @@ namespace config {
 struct ConfigSection {
     msvc6::MsvcString name; /* +0x00: the section's name (std::string, copied by the constructor) */
     msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>> keys; /* +0x10: the std::map of the section's keys (0x10 bytes: head +0x14, size +0x1C) */
+
+    /* 0x595CF0 (thiscall, one stack argument: the file path; ret 4; bool in al): writes the section as text to the file (the
+       header, the [name] line, one line per key, "}"). The key elements are CConfigVar pointers (ConfigSection_Write.cpp) */
+    bool Write(const char *path);
 };
 
 static_assert(sizeof(ConfigSection) == 0x20, "ConfigSection is 0x20 bytes");
@@ -25,5 +29,8 @@ static_assert(offsetof(ConfigSection, keys) + offsetof(msvc6::Tree<msvc6::TreeNo
 static_assert(offsetof(ConfigSection, keys) + offsetof(msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>>, size) == 0x1C, "keys size");
 
 }
+
+/* hook thunk of config::ConfigSection::Write (0x595CF0): thiscall, one stack argument (the path), ret 4; bool in al */
+bool CC_THISCALL S4R_ConfigSection_Write(config::ConfigSection *self, const char *path);
 
 #endif

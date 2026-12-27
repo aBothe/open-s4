@@ -9,7 +9,7 @@
 namespace game::ecosector {
 
 struct CEcoPairList {
-    CEcoPairList &Assign(const CEcoPairList &src);  /* 0x4FBFF0 (thiscall, one argument, ret 4, returns this): operator= */
+    CEcoPairList &Assign(const CEcoPairList &src);  /* 0x4FBFF0: operator= (the hook is in CEcoFlaggedPairList) */
 
     uint32_t *begin;        /* +0x00: first item; 0 when empty */
     uint32_t *end;          /* +0x04: one past the last item */
@@ -21,7 +21,5 @@ static_assert(offsetof(CEcoPairList, end) == 0x04, "CEcoPairList::end");
 static_assert(offsetof(CEcoPairList, storageEnd) == 0x08, "CEcoPairList::storageEnd");
 
 } /* namespace game::ecosector */
-
-game::ecosector::CEcoPairList *CC_THISCALL S4R_CEcoPairList_Assign(game::ecosector::CEcoPairList *self, const game::ecosector::CEcoPairList *src);
 
 #endif

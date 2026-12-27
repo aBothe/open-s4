@@ -1,4 +1,4 @@
-# Class coverage (RTTI classes of S4_Main.exe, 2026-12-25)
+# Class coverage (RTTI classes of S4_Main.exe, 2026-12-27)
 
 Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "declared" = a `class` or `struct` definition (forward declarations do not count) under `main\src`; "hook entries" = the hook-table entries whose name mentions the class. Library and template classes (MSVC runtime, BaseLib, CRT) are listed too and show as not declared. Approximate, see docs/open-points.md.
 
@@ -93,7 +93,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 47 |
 | CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 13 |
 | CCatapult | 5C9D40 | covered (declared, hooked) | game/objects/CCatapult.hpp | 17 |
-| CCDDrive | 5DA930 | covered (declared, hooked) | game/CCDDrive.hpp | 3 |
+| CCDDrive | 5DA930 | covered (declared, hooked) | game/CCDDrive.hpp | 4 |
 | CClient | 603B98 | covered (declared, hooked) | game/net/CClient.hpp | 5 |
 | CClientList | 603C74 | covered (declared, hooked) | game/net/CClientList.hpp | 16 |
 | CClipboard | 5DBF30 | covered (declared, hooked) | CClipboard.hpp | 4 |
@@ -108,7 +108,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CDiggerRole | 5C6BBC | covered (declared, hooked) | game/roles/settlers/CDiggerRole.hpp | 16 |
 | CDonkeyRole | 5C6D18 | covered (declared, hooked) | game/roles/settlers/CDonkeyRole.hpp | 27 |
 | CDoorRole | 5C6EA4 | covered (declared, hooked) | game/roles/settlers/CDoorRole.hpp | 17 |
-| CEcoManager | 5F5264 | covered (declared, hooked) | game/ecosector/CEcoManager.hpp | 98 |
+| CEcoManager | 5F5264 | covered (declared, hooked) | game/ecosector/CEcoManager.hpp | 99 |
 | CEconomyGameInfo | 5D7498 | covered (declared, hooked) | game/info/CEconomyGameInfo.hpp | 2 |
 | CEcoSector | 5D6BBC | covered (declared, hooked) | game/ecosector/CEcoSector.hpp | 48 |
 | CEffects | 5D6F60 | covered (declared, hooked) | game/CEffects.hpp | 42 |
@@ -186,7 +186,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CPile | 5C3A80 | covered (declared, hooked) | game/objects/CPile.hpp | 29 |
 | CPioneerRole | 5C7CB0 | covered (declared, hooked) | game/roles/settlers/CPioneerRole.hpp | 13 |
 | CPlant | 5C2A5C | covered (declared, hooked) | game/objects/CPlant.hpp | 14 |
-| CPlayerGameData | 5E8D18 | covered (declared, hooked) | game/CPlayerGameData.hpp | 3 |
+| CPlayerGameData | 5E8D18 | covered (declared, hooked) | game/CPlayerGameData.hpp | 4 |
 | CPlayerInfo | 5E8D0C | covered (declared, hooked) | game/info/CPlayerInfo.hpp | 3 |
 | CPlayerManager | 5E8D00 | covered (declared, hooked) | game/CPlayerManager.hpp | 9 |
 | CPortGoodsOutBarInfo | 5D74EC | covered (declared, hooked) | game/info/CPortGoodsOutBarInfo.hpp | 2 |
@@ -195,7 +195,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CPriestRole | 5C7E0C | covered (declared, hooked) | game/roles/settlers/CPriestRole.hpp | 18 |
 | CProductionBuildingRole | 5C4DAC | covered (declared, hooked) | game/roles/buildings/CProductionBuildingRole.hpp | 20 |
 | CProductionPileRole | 5C3C20 | covered (declared, hooked) | game/roles/piles/CProductionPileRole.hpp | 9 |
-| CRandomMaps | 5E8EF8 | covered (declared, hooked) | CRandomMaps.hpp | 17 |
+| CRandomMaps | 5E8EF8 | covered (declared, hooked) | CRandomMaps.hpp | 18 |
 | CRegistry | 5E9034 | covered (declared, hooked) | addons/CRegistry.hpp | 2 |
 | CResidenceBuildingRole | 5C4B18 | covered (declared, hooked) | game/roles/buildings/CResidenceBuildingRole.hpp | 17 |
 | CResourceCollectorInfo | 5D73A8 | covered (declared, hooked) | game/info/CResourceCollectorInfo.hpp | 2 |
@@ -305,13 +305,13 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CWalkingNormal | 5F93C8 | covered (declared, hooked) | game/movement/CWalkingNormal.hpp | 2 |
 | CWalkingShip | 5F94AC | covered (declared, hooked) | game/movement/ship/CWalkingShip.hpp | 6 |
 | CWalkingWorker | 5F9414 | covered (declared, hooked) | game/movement/CWalkingWorker.hpp | 5 |
-| CWarriorBehavior | 5CC704 | covered (declared, hooked) | game/roles/CWarriorBehavior.hpp | 26 |
+| CWarriorBehavior | 5CC704 | covered (declared, hooked) | game/roles/CWarriorBehavior.hpp | 27 |
 | CWarShip | 5CB238 | covered (declared, hooked) | game/objects/CWarShip.hpp | 14 |
 | CWeaponSideBarInfo | 5D74E0 | covered (declared, hooked) | game/info/CWeaponSideBarInfo.hpp | 2 |
 | CWheeler | 5CB800 | covered (declared, hooked) | game/objects/CWheeler.hpp | 7 |
 | CWorkshopBuildingRole | 5C64F4 | covered (declared, hooked) | game/roles/buildings/CWorkshopBuildingRole.hpp | 29 |
 | CWorkUpBuildingRole | 5C4E30 | covered (declared, hooked) | game/roles/buildings/CWorkUpBuildingRole.hpp | 20 |
-| CWorldManager | 5C1A54 | covered (declared, hooked) | CWorldManager.hpp | 11 |
+| CWorldManager | 5C1A54 | covered (declared, hooked) | CWorldManager.hpp | 21 |
 | Error | 5C1F94 | not declared |  | 0 |
 | IAIDarkTribeEcoAI | 5F57B0 | not declared |  | 0 |
 | IAIEcoManager | 5F53BC | not declared |  | 2 |

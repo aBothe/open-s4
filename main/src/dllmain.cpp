@@ -549,6 +549,9 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptArgChecks.hpp"
 #include "util/BoundedCopy.hpp"
 #include "game/CLineList.hpp"
+#include "game/states/StatDetailEntry.hpp"
+#include "io/xml/PredefinedEntityTable.hpp"
+#include "config/ConfigSection.hpp"
 #include "game/RaceName.hpp"
 #include "util/CopyOut.hpp"
 #include "game/script/ScriptLuaNatives.hpp"
@@ -4234,7 +4237,7 @@ static const hooks::Hook kHooks[] = {
     {0x004F8540, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CEcoRecord_CopyConstruct, "game::ecosector::CEcoRecord::CopyConstruct (0x4F8540)"},
     {0x004F84F0, {0x51, 0x8B, 0xC1, 0x8A, 0x4C}, (void *)S4R_CEcoRecord_InitEmpty, "game::ecosector::CEcoRecord::InitEmpty (0x4F84F0)"},
     {0x004FC7E0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CEcoRecordList_Insert, "game::ecosector::CEcoRecordList::Insert (0x4FC7E0)"},
-    {0x004FBFF0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CEcoPairList_Assign, "game::ecosector::CEcoPairList::Assign (0x4FBFF0)"},
+    {0x004FBFF0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CEcoFlaggedPairList_Assign, "game::ecosector::CEcoFlaggedPairList::Assign (0x4FBFF0)"},
     {0x004FBF50, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEcoFlaggedPairList_CopyFrom, "game::ecosector::CEcoFlaggedPairList::CopyFrom (0x4FBF50)"},
     {0x004FBFC0, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CEcoFlaggedPairList_ClearItems, "game::ecosector::CEcoFlaggedPairList::ClearItems (0x4FBFC0)"},
     {0x004FAE40, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CEcoManager_Slot73, "game::ecosector::CEcoManager (slot 73)"},
@@ -7465,6 +7468,26 @@ static const hooks::Hook kHooks[] = {
     {0x005A7580, {0x8B, 0x54, 0x24, 0x04, 0x57}, (void *)lua::DoString, "lua::DoString (0x5A7580; Lua 3.2.1; cdecl)"},
     {0x005A75A0, {0x8B, 0x44, 0x24, 0x0C, 0x81}, (void *)lua::DoBuffer, "lua::DoBuffer (0x5A75A0; Lua 3.2.1; cdecl)"},
     {0x005A7640, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)lua::EqualObj, "lua::EqualObj (0x5A7640; Lua 3.2.1; cdecl)"},
+    {0x00401590, {0x8B, 0xC1, 0x33, 0xC9, 0xC7}, (void *)S4R_CWorldManager_Construct, "CWorldManager::Construct (0x401590)"},
+    {0x004011D0, {0x8A, 0x0D, 0xE8, 0x1C, 0x68}, (void *)S4R_CWorldManager_ReleaseAtExit_4011D0, "CWorldManager exit release TileIds guard 0x01 (0x4011D0)"},
+    {0x00401240, {0x8A, 0x0D, 0xE8, 0x1C, 0x68}, (void *)S4R_CWorldManager_ReleaseAtExit_401240, "CWorldManager exit release PassWords guard 0x02 (0x401240)"},
+    {0x004012B0, {0x8A, 0x0D, 0xE8, 0x1C, 0x68}, (void *)S4R_CWorldManager_ReleaseAtExit_4012B0, "CWorldManager exit release Cells guard 0x04 (0x4012B0)"},
+    {0x00401320, {0x8A, 0x0D, 0xE8, 0x1C, 0x68}, (void *)S4R_CWorldManager_ReleaseAtExit_401320, "CWorldManager exit release CellFlags guard 0x08 (0x401320)"},
+    {0x00401390, {0x8A, 0x0D, 0xE8, 0x1C, 0x68}, (void *)S4R_CWorldManager_ReleaseAtExit_401390, "CWorldManager exit release CellWords guard 0x10 (0x401390)"},
+    {0x00401400, {0x8A, 0x0D, 0xE8, 0x1C, 0x68}, (void *)S4R_CWorldManager_ReleaseAtExit_401400, "CWorldManager exit release ObjectStore guard 0x20 (0x401400)"},
+    {0x00401470, {0x8A, 0x0D, 0xE8, 0x1C, 0x68}, (void *)S4R_CWorldManager_ReleaseAtExit_401470, "CWorldManager exit release LevelBytes guard 0x40 (0x401470)"},
+    {0x004014E0, {0x8A, 0x0D, 0xE8, 0x1C, 0x68}, (void *)S4R_CWorldManager_ReleaseAtExit_4014E0, "CWorldManager exit release StepFlags guard 0x80 (0x4014E0)"},
+    {0x00401550, {0x8A, 0x0D, 0xE9, 0x1C, 0x68}, (void *)S4R_CWorldManager_ReleaseAtExit_401550, "CWorldManager exit release ChainTail second guard 0x01 (0x401550)"},
+    {0x004DFDA0, {0x8B, 0xC1, 0x33, 0xC9, 0x8D}, (void *)S4R_CCDDrive_ctor, "CCDDrive::CCDDrive (0x4DFDA0)"},
+    {0x004F1040, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CPlayerGameData_FreeSlotList, "game::CPlayerGameData::FreeSlotList (0x4F1040)"},
+    {0x004F1D60, {0x8B, 0xC1, 0x33, 0xC9, 0xC7}, (void *)S4R_CRandomMaps_InitializeFields, "CRandomMaps::InitializeFields (0x4F1D60)"},
+    {0x00535A90, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_StatDetailEntry_ReleaseStrings, "game::states::menus::StatDetailEntry::ReleaseStrings (0x535A90)"},
+    {0x00538E00, {0x8B, 0xC1, 0x33, 0xC9, 0xC7}, (void *)S4R_CLineList_InitializeFields, "game::CLineList::InitializeFields (0x538E00)"},
+    {0x00562320, {0x8B, 0xC1, 0x33, 0xC9, 0xC7}, (void *)S4R_CMenuItemList_InitializeFields, "CMenuItemList::InitializeFields (0x562320)"},
+    {0x004F7F20, {0x6A, 0xFF, 0x68, 0x18, 0xA0}, (void *)S4R_CEcoManager_RecordNearObjects, "CEcoManager::RecordNearObjects (vtable slot 6; 0x4F7F20)"},
+    {0x0047A5E0, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CWarriorBehavior_InitRecordTable, "CWarriorBehavior::InitRecordTable (static initializer; entry 0x47A5E0; body 0x47A5F0)"},
+    {0x00591110, {0x6A, 0xFF, 0x68, 0xF5, 0xFA}, (void *)S4R_PredefinedEntityTable_Initialize, "io::xml::PredefinedEntityTable::Initialize (0x591110; no this; ret 0)"},
+    {0x00595CF0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_ConfigSection_Write, "config::ConfigSection::Write (0x595CF0; thiscall; path; ret 4; bool)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -63,6 +63,10 @@ public:
        The name is a guess. */
     uint32_t Step(game::simulation::ObjectBase *settler, uint32_t tick, uint32_t stepFlags);
 
+    /* 0x47A5F0 (cdecl, no arguments; plain ret; static; the static initializer of the record table 0x778A68, called once at
+       start-up through the entry 0x47A5E0; defined in CWarriorBehavior_RecordInit.cpp) */
+    static void InitRecordTable();
+
     static constexpr uint8_t kFarEnemy = 0x02; /* stateFlags: the enemy came from the far search */
 
     /* the table that `record` points into: the handlers of a warrior state, called with the mixin as this */
@@ -145,6 +149,7 @@ bool CC_THISCALL S4R_CWarriorBehavior_InReach(game::roles::CWarriorBehavior *sel
                                               uint32_t targetId); /* 0x47B570 (ret 8) */
 bool CC_STDCALL S4R_CWarriorBehavior_BlockFlagForPlayer(const game::simulation::ObjectBase *obj); /* 0x47B510 (ret 4) */
 bool CC_STDCALL S4R_CWarriorBehavior_BlockInfluenceAboveTeam(const game::simulation::ObjectBase *obj); /* 0x47B4C0 (ret 4) */
+void CC_CDECL S4R_CWarriorBehavior_InitRecordTable(); /* 0x47A5F0 (entry 0x47A5E0; cdecl, no arguments; ret 0) */
 
 /* the record handlers (CWarriorBehavior_Search.cpp): ret 4 with one stack argument, ret 8 with two */
 uint8_t CC_THISCALL S4R_CWarriorBehavior_AlwaysSearches(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler);

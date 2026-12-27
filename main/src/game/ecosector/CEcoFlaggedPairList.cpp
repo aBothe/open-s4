@@ -50,6 +50,12 @@ CEcoFlaggedPairList *CEcoFlaggedPairList::InitZero()
 
 } /* namespace game::ecosector */
 
+game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_Assign(game::ecosector::CEcoFlaggedPairList *self, const game::ecosector::CEcoFlaggedPairList *src)
+{
+    self->items.Assign(src->items);
+    return self;
+}
+
 game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_CopyFrom(game::ecosector::CEcoFlaggedPairList *self, const game::ecosector::CEcoFlaggedPairList *src)
 {
     return self->CopyFrom(src);

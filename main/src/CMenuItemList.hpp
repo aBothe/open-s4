@@ -22,6 +22,9 @@ public:
 
     static CMenuItemList &Instance() { return GAME_VAR(CMenuItemList, 0x00A18278); } /* the object at 0xA18278 */
 
+    /* 0x562320 (thiscall, no arguments; ret 0): the static initializer's part: selected -1; count, rowCount and scroll 0 */
+    void InitializeFields();
+
     /* 0x562540 (thiscall, no arguments; ret 0; returns true in al): count = 0 and selected = -1 */
     bool Reset();
 
@@ -73,6 +76,7 @@ static_assert(sizeof(CMenuItemList) == 0x18A10, "CMenuItemList size");
 
 /* the hook entry points; the original addresses are in the comments */
 int32_t CC_THISCALL S4R_CMenuItemList_WrapItem(CMenuItemList *self, int32_t item, int32_t row);     /* 0x562600 */
+void CC_THISCALL S4R_CMenuItemList_InitializeFields(CMenuItemList *self);                      /* 0x562320 (ret 0) */
 bool CC_THISCALL S4R_CMenuItemList_Reset(CMenuItemList *self);                                 /* 0x562540 */
 bool CC_THISCALL S4R_CMenuItemList_RemoveAt(CMenuItemList *self, int32_t index);               /* 0x5624C0 */
 bool CC_THISCALL S4R_CMenuItemList_Add(CMenuItemList *self, uint32_t id, const char *text);    /* 0x562360 */
