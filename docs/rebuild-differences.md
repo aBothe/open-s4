@@ -3,6 +3,7 @@
 Bugs of the original are in [BUGS.md](../BUGS.md). This file lists where the rebuilt code behaves differently on purpose, or in a way that does not change the game's results.
 
 - **Menus wait between ticks:** the original's main loop calls the tick (0x4EAB90) again at once, so every menu keeps one processor core busy. Outside a running game the rebuild sleeps up to 5 ms, or until window input, after each tick (`CGameStateHandler::WaitWhileInMenus`). The running game is unchanged.
+- **A paused game is drawn only when something changes:** the original draws the unchanged picture again and again. The rebuild draws for 2 s after input to the game, a change of the view (border scrolling), a change of the foreground window or a screenshot request, and otherwise waits (`PausedRedrawWanted` in CStateGame_Run.cpp).
 - **Settings reader 0x4E69F0** keeps its success flag in a local instead of in the argument slot (bug 62).
 - **CFile** builds its fopen mode text ("rb" ...) in a stack buffer instead of a `std::string`, so it makes one heap allocation less.
 - **BaseLib file functions** free their temporary strings before they throw instead of while unwinding.

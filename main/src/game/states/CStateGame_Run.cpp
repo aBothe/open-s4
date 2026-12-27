@@ -42,6 +42,7 @@
 #include "game/states/CStateVictoryScreen.hpp"
 #include "game/states/campaigns/CStateCampaign3X3.hpp"
 #include "game/CPlayerManager.hpp"
+#include "util/SAppGlobals.hpp"
 #include "config/CConfigManager.hpp"
 #include "game/states/CStateEndStatistic.hpp"
 #include "game/states/CStateMainMenu.hpp"
@@ -322,6 +323,33 @@ static bool InputRecent()
     return !GetLastInputInfo(&last) || GetTickCount() - last.dwTime < 200;
 }
 
+/* not part of the original: a paused picture changes only with input to the game, with a scroll (the mouse resting at a
+ * screen edge scrolls without new input) and when the window comes back. After any of these it is drawn for a while, which
+ * also covers the frames the renderer needs to set itself up again after the window was minimized. */
+static bool PausedRedrawWanted(CStateGame &game)
+{
+    constexpr DWORD kRedrawMilliseconds = 2000;
+    static DWORD changedAt;
+    static HWND  lastForeground;
+    static BOOL  lastMinimized;
+    static int   lastViewX, lastViewY, lastZoom;
+
+    const HWND window     = util::SAppGlobals::MainWindow();
+    const HWND foreground = GetForegroundWindow();
+    const BOOL minimized  = IsIconic(window);
+    const bool changed    = (foreground == window && InputRecent()) || foreground != lastForeground ||
+                         minimized != lastMinimized || game.ViewX() != lastViewX || game.ViewY() != lastViewY ||
+                         game.Zoom() != lastZoom || ::game::CGameStateHandler::ScreenshotRequested();
+    lastForeground = foreground;
+    lastMinimized  = minimized;
+    lastViewX      = game.ViewX();
+    lastViewY      = game.ViewY();
+    lastZoom       = game.Zoom();
+    if (changed)
+        changedAt = GetTickCount();
+    return GetTickCount() - changedAt < kRedrawMilliseconds;
+}
+
 bool CStateGame::Run()
 {
     FrameDrawn()       = 0;
@@ -363,6 +391,14 @@ bool CStateGame::Run()
     if (!engine::IEventEngine::Current()->DispatchSystemMessages())
         return false;
     ::game::net::CNetGame::Current()->Pump();
+
+    /* rebuild only: the original keeps drawing the same picture while the game is paused */
+    if (NoTicks() && Started() && !PausedRedrawWanted(*this)) {
+        constexpr DWORD kPausedWaitMilliseconds = 10;
+        NextFrameTime() = 0; /* the next frame starts the pacing anew */
+        MsgWaitForMultipleObjectsEx(0, NULL, kPausedWaitMilliseconds, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+        return true;
+    }
 
     if (!Timed()) {
         engine::IGuiEngine::Current()->RenderGui();
