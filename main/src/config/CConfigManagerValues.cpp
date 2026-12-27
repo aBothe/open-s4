@@ -17,6 +17,7 @@
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
 #include "config/CConfigManager.hpp"
+#include "config/CConfigVar.hpp"
 #include "config/ConfigSection.hpp"
 
 using config::CConfigManager;
@@ -72,7 +73,7 @@ int32_t CConfigManager::GetIntValue(const char *sec, const char *key, int32_t de
             element = ElementOf(node);
     }
     if (element != nullptr)
-        return ((int32_t(CC_THISCALL *)(void *))VFUNC(element, 0))(element);
+        return static_cast<config::CConfigVar *>(element)->IntValue();
 
     {
         MsvcString keyCopy;
@@ -113,7 +114,7 @@ float CConfigManager::GetFloatValue(const char *sec, const char *key, float def)
             element = ElementOf(node);
     }
     if (element != nullptr)
-        return ((float(CC_THISCALL *)(void *))VFUNC(element, 1))(element);
+        return static_cast<config::CConfigVar *>(element)->FloatValue();
 
     {
         MsvcString keyCopy;
@@ -158,7 +159,7 @@ MsvcString *CConfigManager::GetStringValue(MsvcString *out, const char *sec, con
             element = ElementOf(node);
     }
     if (element != nullptr) {
-        ((void *(CC_THISCALL *)(void *, MsvcString *))VFUNC(element, 2))(element, out);
+        static_cast<config::CConfigVar *>(element)->DefaultString(out);
         return out;
     }
 

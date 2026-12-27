@@ -87,7 +87,7 @@ static void GardenersReset(CAITaskForce *node, game::ai::sectors::CAIDarkTribeSe
     int32_t dist = S4R_AIMapCell_Distance_5080A0(static_cast<int32_t>(target.x - at.x), static_cast<int32_t>(target.y - at.y));
     if (dist > AI_DT_GARDENERS_DIST_LIMIT)
         node->waitTime = time + AI_DT_GARDENERS_DIST_STEP * static_cast<uint32_t>(dist);
-    AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, value, 0);
+    node->CallSlot8(AI_DT_GARDENERS_ORDER_KIND, value, 0);
 }
 
 /* 0x504F40 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0. */
@@ -99,7 +99,7 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
     while (node != nullptr) {
         CAITaskForce *next = node->listNext;
         if (node->childCount <= 0) {
-            AI_NODE_SLOT2(node, 1);
+            node->CallScalarDtor(1);
             node = next;
             continue;
         }
@@ -122,7 +122,7 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
         uint32_t id = node->objectId;
         game::map::CellCoord idPos = game::map::CellCoord::FromPacked(id);
         if (game::ai::FindSectorCell(&idPos.x, &idPos.y, AI_DT_GARDENERS_RANGE) != 0) {
-            AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, static_cast<uint32_t>(static_cast<int>(idPos.Packed())), 0);
+            node->CallSlot8(AI_DT_GARDENERS_ORDER_KIND, static_cast<uint32_t>(static_cast<int>(idPos.Packed())), 0);
         } else {
             void *obj = owner->part414;
             uint32_t value = GardenersValueOfId(obj, id);
@@ -131,7 +131,7 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
             } else {
                 game::map::CellCoord valuePos = game::map::CellCoord::FromPacked(value);
                 game::ai::FindSectorCell(&valuePos.x, &valuePos.y, AI_DT_GARDENERS_RANGE);   /* the result is not used by the original */
-                AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, static_cast<uint32_t>(static_cast<int>(idPos.Packed())), 0);   /* as the original: the order takes the id's unpacked position (the value's unpacking above is not used) */
+                node->CallSlot8(AI_DT_GARDENERS_ORDER_KIND, static_cast<uint32_t>(static_cast<int>(idPos.Packed())), 0);   /* as the original: the order takes the id's unpacked position (the value's unpacking above is not used) */
             }
         }
         node = next;

@@ -52,14 +52,10 @@ constexpr int SOUND_HOVER_OFF = 0;                 /* the GUI sound 0 after the 
 constexpr int SOUND_TEXT = 1;                      /* the GUI sound 1 after the text control */
 constexpr int SOUND_LIST = 2;                      /* the click sound after the list moves */
 
-/* the scroll position of the menu list (0xA30C84) and the font word of row k (0xA18284 + 0x10 * k) */
-int32_t &MenuScrollPosition() { return GAME_VAR(int32_t, 0x00A30C84); }
-int32_t &MenuRowFont(unsigned k) { return GAME_VAR(int32_t, 0x00A18284 + 0x10 * k); }
-
 /* the menu list refreshes at the scroll position moved by delta, then the click sound */
 void MoveMenuList(int32_t delta)
 {
-    CMenuItemList::Instance().Refresh(MenuScrollPosition() + delta);
+    CMenuItemList::Instance().Refresh(CGuiEventHandler::MenuScrollPosition() + delta);
     S4R_GuiSound(SOUND_LIST);
 }
 
@@ -101,7 +97,7 @@ bool CC_CDECL S4R_MenuDialog_MessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT:                                 /* msg 3 */
         if (control >= CONTROL_ROW_FIRST && control <= CONTROL_ROW_LAST) {
             const unsigned k = control - CONTROL_ROW_FIRST;
-            engine::CEvn_Event ev(EVENT_ROW, (unsigned)MenuRowFont(k), 0);
+            engine::CEvn_Event ev(EVENT_ROW, (unsigned)CGuiEventHandler::MenuRowFont(k), 0);
             engine::IEventEngine::Current()->SendAMessage(ev);
             S4R_GuiSound(SOUND_HOVER_OFF);
         } else if (control == CONTROL_MOVE_UP) {

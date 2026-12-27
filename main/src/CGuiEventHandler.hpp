@@ -16,6 +16,17 @@ public:
     /* the handler object the game keeps at 0xA32A30 (MenuDialog, CStateGame's options and the in-game panel); NULL when none */
     static CGuiEventHandler *&Current() { return GAME_VAR(CGuiEventHandler *, 0x00A32A30); }
 
+    /* the flags of the last SelectMenuButtons call (0xA30C90, written only there in the rebuilt code) */
+    static uint32_t &MenuButtonFlags() { return GAME_VAR(uint32_t, 0x00A30C90); }
+    /* the scroll position given to CMenuItemList::Refresh by the row functions (0xA30C84) */
+    static int32_t &MenuScrollPosition() { return GAME_VAR(int32_t, 0x00A30C84); }
+    /* the font word of menu row k, controls 0x3BE + k (0xA18284, 0xA18294, 0xA182A4, 0xA182B4) */
+    static int32_t &MenuRowFont(unsigned k) { return GAME_VAR(int32_t, 0x00A18284 + 0x10 * k); }
+    /* the wait dialog's countdown: non-zero picks the countdown from the start tick (guess: a flag) (0xA18224) */
+    static uint8_t &WaitCountdownActive() { return GAME_VAR(uint8_t, 0x00A18224); }
+    /* the countdown's start value in seconds (0xA18228) */
+    static int32_t &WaitCountdownStart() { return GAME_VAR(int32_t, 0x00A18228); }
+
     /* 0x5634D0 (cdecl, no arguments; ret 0; not virtual): closes the dialog at +0x28 (dialog28) of the handler at 0xA32A30 when it
        is open, and sets it to -1. The eax of the original (the CloseDialog result) is not read by any caller. */
     static void CloseDialog28();

@@ -79,13 +79,14 @@ bool WaitForMessage(void *engine, int32_t timeoutMs)
 /* slot 7 (thiscall, two arguments: the message pointer out and a dword out; ret 8; returns bool): pop the front message */
 bool PopMessage(void *engine, SPollMessage **msg, uint32_t *extra)
 {
-    return reinterpret_cast<bool (CC_THISCALL *)(void *, SPollMessage **, uint32_t *)>(VFUNC(engine, 7))(engine, msg, extra);
+    /* CSimpleNet::ReceivePacket takes the out pointers as dword slots: the message pointer is the data out */
+    return static_cast<CSimpleNet *>(engine)->ReceivePacket(reinterpret_cast<uint32_t *>(msg), extra);
 }
 
 /* slot 9 (thiscall, no arguments; plain ret; returns the dword at +0x17C): the sender address of the message popped last */
 uint32_t CurrentSender(void *engine)
 {
-    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(engine, 9))(engine);
+    return static_cast<CSimpleNet *>(engine)->ReturnDword17C();
 }
 
 CSimpleNet *Net(CGameHost *self) { return static_cast<CSimpleNet *>(self->engine); }

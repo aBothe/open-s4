@@ -509,7 +509,7 @@ bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n
     const int32_t kind = static_cast<int8_t>(typeRecord[0x1DE]);
     const int32_t race = static_cast<int32_t>(building->Race());
     const uint32_t countRow = *reinterpret_cast<const uint32_t *>(typeRecord + 0x1EC);
-    const int32_t count = GAME_VAR(uint16_t, 0x0066E5BEu + 4u * countRow);
+    const int32_t count = game::CellOffsetTable::LastStepOfRing(countRow);
 
     /* the entry n of the row: eight bytes, the offset of the search (ox at +5, oy at +6, both signed) */
     const uint8_t *const entries = game::roles::SettlerTypeEntry::At(static_cast<uint32_t>(kind + 70 * race)).Record();
@@ -826,8 +826,8 @@ uint32_t IBuildingRole::BaseInit(game::simulation::ObjectBase *object)
     footprint = &game::buildings::BuildingFootprint::At(83u * race + buildingType);
     ownerId = object->id;
 
-    /* the object's virtual slot 6, with the footprint's byte as its one argument (cdecl-free: thiscall, the object is ecx) */
-    reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(VFUNC(object, 6))(object, footprint->byte1F4);
+    /* the building's slot 6 is ObjectBase::AddHealth (0x472890; vtcmp: DIRECT over the building class), with the footprint's byte */
+    static_cast<game::simulation::CBuilding *>(object)->AddHealth(static_cast<int>(footprint->byte1F4));
 
     /* the worker: its eax is left to our caller */
     return LoadSoundSlots();
@@ -1023,7 +1023,7 @@ bool IBuildingRole::ForwardSlot18(int a, int b)
 void IBuildingRole::ForwardSlot20(int unused)
 {
     (void)unused;
-    ((void (CC_THISCALL *)(void *, int))VFUNC(this, 20))(this, (int)targetId);
+    CallInit(static_cast<int>(targetId));
 }
 
 /* 0x42A680 (thiscall, one argument; ret 4): virtual slot 29, empty */

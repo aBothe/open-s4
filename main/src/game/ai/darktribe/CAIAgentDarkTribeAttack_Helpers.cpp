@@ -145,7 +145,7 @@ void CAIAgentDarkTribeAttack::OrderMode(uint32_t mode)
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if (((node->flags >> 4) & 0xFF) == mode)
-            AI_NODE_ORDER(node, AI_DT_ATTACK_ORDER_SEVEN, packed, 0);
+            node->CallSlot8(AI_DT_ATTACK_ORDER_SEVEN, packed, 0);
     }
 }
 
@@ -162,7 +162,7 @@ uint32_t CAIAgentDarkTribeAttack::OrderLinked()
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if (node->partner != nullptr) {
-            AI_NODE_ORDER(node, AI_DT_ATTACK_ORDER_LINK, packed, 0);
+            node->CallSlot8(AI_DT_ATTACK_ORDER_LINK, packed, 0);
             count += 1;
             if (static_cast<int32_t>(count) >= static_cast<int32_t>(this->valueB))
                 break;
@@ -186,7 +186,7 @@ uint32_t CAIAgentDarkTribeAttack::OrderNine()
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if ((node->flags & AI_DT_ATTACK_FLAGS_MASK) == 0x30) {
-            AI_NODE_ORDER(node, AI_DT_ATTACK_ORDER_NINE, packed, 0);
+            node->CallSlot8(AI_DT_ATTACK_ORDER_NINE, packed, 0);
             count += 1;
         }
     }
@@ -204,11 +204,11 @@ uint32_t CAIAgentDarkTribeAttack::OrderFlagged()
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if (node->flags & AI_DT_ATTACK_FLAG_SET) {
-            AI_NODE_ORDER(node, AI_DT_ATTACK_ORDER_E, packed, 0);
+            node->CallSlot8(AI_DT_ATTACK_ORDER_E, packed, 0);
             count += 1;
             CAITaskForce *link = node->partner;
             if (link != nullptr)
-                AI_NODE_ORDER(link, AI_DT_ATTACK_ORDER_SIX, 0, 0);
+                link->CallSlot8(AI_DT_ATTACK_ORDER_SIX, 0, 0);
         }
     }
     return count;
@@ -225,7 +225,7 @@ uint32_t CAIAgentDarkTribeAttack::CountMode8(uint32_t flag)
         CAITaskForce *node = it.cur;
         if ((node->flags & AI_DT_ATTACK_FLAGS_MASK) == 0x10) {
             count += 1;
-            AI_NODE_ORDER(node, flag != 0 ? AI_DT_ATTACK_ORDER_C : AI_DT_ATTACK_ORDER_B, 0, 0);
+            node->CallSlot8(flag != 0 ? AI_DT_ATTACK_ORDER_C : AI_DT_ATTACK_ORDER_B, 0, 0);
         }
     }
     return count;
@@ -480,7 +480,7 @@ uint32_t CAIAgentDarkTribeAttack::OrderKindList(uint32_t scatter)
             }
         }
         const uint32_t packed = (static_cast<uint32_t>(y + dy) << 16) + static_cast<uint32_t>(x + dx);
-        AI_NODE_ORDER(node, kKindListOrder, packed, 0);
+        node->CallSlot8(kKindListOrder, packed, 0);
         ++count;
         node = next;
     }

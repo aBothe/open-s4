@@ -83,6 +83,12 @@ public:
         else
             UpdateByState();
     }
+    /* vtable slot 31 (thiscall, no arguments; ret 0): CAnimal's own slot is pure (0x5B037A); the body is
+       CLandAnimal::Lifecycle (0x418570), so the call stays virtual */
+    void CallLifecycle()
+    {
+        ((void (CC_THISCALL *)(void *))VFUNC(this, 31))(this);
+    }
     /* the handlers of UpdateByState's jump table (guessed names): A (0x4137D3), B (0x41380A), and the sound at the end of B */
     void StepMoveByRemainder();
     void StepSoundRoll();

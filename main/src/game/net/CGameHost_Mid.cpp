@@ -196,7 +196,7 @@ bool game::net::CGameHost::OnEventPacket(const void *message)
    result less the two bytes of the message kind. */
 uint32_t game::net::CGameHost::ReceivedPayloadLength()
 {
-    return ((uint32_t(CC_THISCALL *)(void *))VFUNC(engine, 10))(engine) - 2u;
+    return static_cast<game::net::CSimpleNet *>(engine)->ReturnDword19C() - 2u;
 }
 
 /* 0x57AF90 (thiscall, one stack argument: the record; ret 4; returns al = 1): the record (the low word of the payload length) is
@@ -404,8 +404,9 @@ bool game::net::CGameHost::OnSendGameSettings(const void *)
     util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(packet + 0x02), reinterpret_cast<const uint16_t *>(name), 0x40);
     const char *const mapFile = settings->m_mapFile.ptr != nullptr ? settings->m_mapFile.ptr : kEmptyNarrow;
     util::BoundedCopy::Chars(reinterpret_cast<char *>(packet + 0x42), mapFile, 0x100);
-    const unsigned address = ((unsigned (CC_THISCALL *)(void *))VFUNC(engine, 9))(engine);
-    ((void (CC_THISCALL *)(void *, unsigned, int, const void *, int, int, int))VFUNC(engine, 8))(engine, address, 0xC21, packet, 0x162, 0, 1);
+    game::net::CSimpleNet *const net = static_cast<game::net::CSimpleNet *>(engine);
+    const unsigned address = net->ReturnDword17C();
+    net->CallSendPacket(address, 0xC21, packet, 0x162, 0, 1);
     return true;
 }
 

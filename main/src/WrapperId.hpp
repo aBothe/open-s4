@@ -12,6 +12,11 @@
     X(CGroupMgr_ProcessTable, 0x474900, "wrapper:CGroupMgr::CallProcessTable") \
     X(CGroupMgr_DrainEntry, 0x474970, "wrapper:CGroupMgr::CallDrainEntry") \
     X(CGroupMgr_AddWord, 0x4746B0, "wrapper:CGroupMgr::CallAddWord") \
+    X(CGroupMgr_DispatchTasks, 0x474C70, "wrapper:CGroupMgr::CallDispatchTasks") \
+    X(CRingBuffer_PutTailEntry, 0x4E72A0, "wrapper:CRingBuffer_CEvn_Logic::CallPutTailEntry") \
+    X(CRingBuffer_SaveHead, 0x4E7370, "wrapper:CRingBuffer_CEvn_Logic::CallSaveHead") \
+    X(CRingBuffer_SavedHeadIsNotTail, 0x4E7380, "wrapper:CRingBuffer_CEvn_Logic::CallSavedHeadIsNotTail") \
+    X(CRingBuffer_TakeSavedEntry, 0x4E7390, "wrapper:CRingBuffer_CEvn_Logic::CallTakeSavedEntry") \
     X(CHJBMgr_Ask, 0x44DF70, "wrapper:CHJBMgr::CallAsk") \
     X(CHJBMgr_Answer, 0x44DFD0, "wrapper:CHJBMgr::CallAnswer") \
     X(CAIMain_IsActive, 0x50AF30, "wrapper:CAIMain::CallIsActive") \

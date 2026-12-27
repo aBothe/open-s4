@@ -199,7 +199,7 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
                 *(uint16_t *)buf = 0x40F;
                 __builtin_memcpy(buf + 2, ev, 0x20);
                 __builtin_memcpy(buf + 0x22, (const void *)(uintptr_t)ev->logic18, len);
-                ((void (CC_THISCALL *)(void *, unsigned, int, const void *, int, int, int))VFUNC(engine, 8))(engine, game::CPlayerManager::Info(p).netAddress, 0xC21, buf, (int)(len + 0x22), 1, 1);
+                static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(game::CPlayerManager::Info(p).netAddress, 0xC21, buf, (int)(len + 0x22), 1, 1);
                 S4R_Trace("GameHost.cpp: Delivering Async Msg to Owner %d!", p);
             }
         }
@@ -239,8 +239,8 @@ bool CGameHost::DropPlayer(unsigned addr)
             if (game::CGameSettings::Current()->m_playerType[j] != 1)
                 continue;
             game::CGameSettings::Current()->m_hostAddress = game::CGameSettings::Current()->m_address[j];
-            S4R_Trace("GameHost.cpp: Host lost! New Host is %s", ((const char *(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 11))(engine, (unsigned)game::CGameSettings::Current()->m_hostAddress));
-            if (((bool (CC_THISCALL *)(void *, unsigned))VFUNC(engine, 15))(engine, (unsigned)game::CGameSettings::Current()->m_hostAddress)) {
+            S4R_Trace("GameHost.cpp: Host lost! New Host is %s", static_cast<game::net::CSimpleNet *>(engine)->CallStoreAddressAndConvert((unsigned)game::CGameSettings::Current()->m_hostAddress));
+            if (static_cast<game::net::CSimpleNet *>(engine)->CallIsListedOrCurrent((unsigned)game::CGameSettings::Current()->m_hostAddress)) {
                 isHost = 1;
                 b09    = 0;
                 S4R_Trace("GameHost.cpp: We are new Host!!!");
@@ -260,7 +260,7 @@ bool CGameHost::DropPlayer(unsigned addr)
     S4R_Trace("GameHost.cpp: Message stack index#%d set to AI in Tick %d!", (int)i, Tick2());
     if (!clients->Remove((unsigned)game::CGameSettings::Current()->m_address[i]))
         S4R_Trace("GameHost.cpp: Player index#%d could not be removed from client list!", (int)i);
-    ((void (CC_THISCALL *)(void *, unsigned))VFUNC(engine, 13))(engine, (unsigned)game::CGameSettings::Current()->m_address[i]);
+    static_cast<game::net::CSimpleNet *>(engine)->CallRemoveMessagesForAddress((unsigned)game::CGameSettings::Current()->m_address[i]);
     int p = 1;
     for (; p <= game::CPlayerManager::NumPlayers(); p++)
         if (game::CPlayerManager::Info(p).netAddress == addr)
@@ -883,11 +883,12 @@ bool CC_THISCALL S4R_CGameHost_StampPlayerStacks(CGameHost *self, const int8_t *
 /* 0x577D50 (thiscall, one stack argument (not read); ret 4; al = 1): the client that the engine's slot 9 names leaves the session */
 bool CGameHost::OnClientGone(const void *)
 {
-    const unsigned address = ((uint32_t(CC_THISCALL *)(void *))VFUNC(engine, 9))(engine);
+    game::net::CSimpleNet *const net = static_cast<game::net::CSimpleNet *>(engine);
+    const unsigned address = net->ReturnDword17C();
     S4R_CGameSettings_ClaimSlot(static_cast<int32_t>(address), -1);
-    ((void(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 13))(engine, address);
+    net->CallRemoveMessagesForAddress(address);
     if (!clients->Remove(address)) {
-        const char *const name = ((const char *(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 11))(engine, address);
+        const char *const name = net->CallStoreAddressAndConvert(address);
         S4R_Trace("GameHost.cpp: Unable to removed client ip %s!", name);
     }
     S4R_CStateLobbyGameSettings_RedrawStep();

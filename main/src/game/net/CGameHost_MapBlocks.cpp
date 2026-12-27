@@ -23,6 +23,7 @@
 #include "game/CGameSettings.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/net/CGameHost.hpp"
+#include "game/net/CSimpleNet.hpp"
 #include "game/states/lobby/LobbyPreviewRefresh.hpp"
 #include "io/CFile.hpp"
 #include "msvc6_runtime.hpp"
@@ -39,15 +40,10 @@ constexpr uint16_t kMapBlockKind = 0x413;
 /* the kind of the engine's send that all these packets use (slot 8) */
 constexpr uint32_t kMapBlockSendKind = 0xC21;
 
-/* engine slot 9: the address of the current sender (thiscall, no argument) */
-using EngineSenderAddressFn = uint32_t(CC_THISCALL *)(void *);
-/* engine slot 8: send to an address (thiscall, six arguments: address, kind, buffer, size, queued flag, compress flag) */
-using EngineSendFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t, const void *, uint32_t, uint32_t, uint32_t);
-
-/* the sender's address, from the engine (slot 9) */
+/* the sender's address, from the engine (slot 9, CSimpleNet::ReturnDword17C) */
 uint32_t EngineSenderAddress(void *engine)
 {
-    return reinterpret_cast<EngineSenderAddressFn>(VFUNC(engine, 9))(engine);
+    return static_cast<game::net::CSimpleNet *>(engine)->ReturnDword17C();
 }
 
 /* a request from one sender: the buffer of the map file for its slot is read (see the file comment) */
@@ -104,7 +100,7 @@ void SendMapBlocksToAll(game::net::CGameHost &host)
             const uint32_t offset = block * kMapBlockSize;
             const uint32_t count  = offset + kMapBlockSize <= size ? kMapBlockSize : size - offset;
             __builtin_memcpy(packet + 6, static_cast<const uint8_t *>(host.ownedPtr98[slot]) + offset, count);
-            reinterpret_cast<EngineSendFn>(VFUNC(host.engine, 8))(host.engine, address, kMapBlockSendKind, packet, kMapBlockPacketSize, 1, 1);
+            static_cast<game::net::CSimpleNet *>(host.engine)->CallSendPacket(address, kMapBlockSendKind, packet, kMapBlockPacketSize, 1, 1);
             S4R_Trace("GameHost.cpp: Map block sent. Block %d!", block);
             host.unk58[slot] = block + 1;
             continue;

@@ -225,7 +225,7 @@ void FlaggedObjectStep(uint32_t id)
     ev.data0 = 0x12;
     ev.data1 = 0;
     ev.data2 = 0;
-    reinterpret_cast<void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *)>(VFUNC(object, PLACE_ENTITY_EVENT_SLOT))(object, &ev);
+    object->CallPostEvent(&ev); /* slot 20 (PostEvent in the vehicles, NoOp4c in ObjectBase): the same call as before */
 }
 
 /* the original's operator new import (0x5B0242, cdecl, one size argument) */

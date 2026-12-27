@@ -123,7 +123,7 @@ uint8_t CAIAgentAttack::AssignAttackers(uint32_t arg)
     while (size > 0 && assigned < limit) {
         CAITaskForce *top = heap[1];
         top->SetSubtype(AI_NODE_SUBTYPE_ASSIGNED);
-        AI_NODE_ORDER(top, AI_NODE_ORDER_ASSIGN, static_cast<uint32_t>(total), 0);
+        top->CallSlot8(AI_NODE_ORDER_ASSIGN, static_cast<uint32_t>(total), 0);
         ++assigned;
 
         /* the last slot replaces the top and sifts down */
@@ -209,7 +209,7 @@ int32_t CAIAgentAttack::NotifyMode3Nodes()
                 return count;
         }
         ++count;
-        AI_NODE_ORDER(it.cur, AI_NODE_ORDER_NOTIFY, this->targetPlayer, 0);
+        it.cur->CallSlot8(AI_NODE_ORDER_NOTIFY, this->targetPlayer, 0);
     }
     return count;
 }
@@ -290,7 +290,7 @@ int32_t CAIAgentAttack::ProcessNodes()
                         (node->flags & AI_NODE_FLAG_NOTIFIED) == 0 &&
                         now < node->flagsStamp + AI_NODE_NOTIFY_WAIT;
         if (!notified)
-            AI_NODE_ORDER(node, AI_NODE_ORDER_NOTIFY, static_cast<uint32_t>(target), 0);
+            node->CallSlot8(AI_NODE_ORDER_NOTIFY, static_cast<uint32_t>(target), 0);
     }
 }
 } /* namespace game::ai::agents */

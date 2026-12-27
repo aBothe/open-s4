@@ -71,7 +71,7 @@ void CAnimal::LogicUpdate()
     game::movement::CWalking *walker = this->walker;
     uint32_t answer = static_cast<uint32_t>(walker->CallScan((int)pos, 0));
     if ((answer & 8) != 0) {
-        ((void (CC_THISCALL *)(void *))VFUNC(this, 31))(this);
+        CallLifecycle();
         return;
     }
     SetState2AndMoveTo(answer);

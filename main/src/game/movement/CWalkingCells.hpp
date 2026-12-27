@@ -26,6 +26,8 @@ public:
     static uint32_t Reset();
     /* 0x51BDF0 (cdecl, no arguments; plain ret): clears the dword at 0x8327A4, the flag that Reset sets to 1 */
     static void ClearResetFlag();
+    /* the flag at 0x8327A4: Reset sets it to 1, ClearResetFlag to 0 (its reader is not known) */
+    static uint32_t &ResetFlag() { return GAME_VAR(uint32_t, 0x008327A4u); }
 };
 
 }

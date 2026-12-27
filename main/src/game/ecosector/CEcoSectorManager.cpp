@@ -191,7 +191,7 @@ static void SendEvent(char *obj, unsigned lParam)
     CEvn_Event ev(0x1B, 0, lParam);
     ev.extra   = 0;
     ev.handled = 0;
-    ((void (CC_THISCALL *)(void *, CEvn_Event *))VFUNC(obj, 20))(obj, &ev);
+    reinterpret_cast<game::simulation::ObjectBase *>(obj)->CallPostEvent(&ev); /* slot 20, as the original's virtual call */
 }
 
 /* ------------------------------------------------------------------------ */

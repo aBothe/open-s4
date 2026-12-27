@@ -294,7 +294,7 @@ void game::simulation::CWarShip::LoadFromNearbyPile()
         return;
     }
     game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[id]);
-    const uint32_t slotA = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 55))(this);
+    const uint32_t slotA = CallClassConstant();
     const int32_t diff = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
     const int32_t take = static_cast<int32_t>(slotA * static_cast<uint32_t>(diff));
     const int32_t room = static_cast<int32_t>(typeData->ammoCapacity54) - static_cast<int32_t>(ammoCount);
@@ -302,7 +302,7 @@ void game::simulation::CWarShip::LoadFromNearbyPile()
     if (!(take < room)) {
         smaller = room;
     }
-    const uint32_t slotB = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 55))(this);
+    const uint32_t slotB = CallClassConstant();
     const int32_t count = smaller / static_cast<int32_t>(slotB);
     pile->TakeAmount(count);
     ammoCount = static_cast<uint8_t>(ammoCount + static_cast<uint8_t>(smaller));

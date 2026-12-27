@@ -16,7 +16,9 @@
 #include "config/CConfigManager.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/net/CGameHost.hpp"
+#include "game/net/CSimpleNet.hpp"
 #include "game/net/SJoinRecord.hpp"
+#include "util/SAppGlobals.hpp"
 
 using game::net::CGameHost;
 using game::net::SJoinRecord;
@@ -45,14 +47,14 @@ void AddClientToList(void *clients, uint32_t address, uint32_t index)
 bool CGameHost::OnJoinRecord(const void *mode)
 {
     game::CGameSettings *const settings = game::CGameSettings::Current();
-    void *const engine = this->engine;
+    game::net::CSimpleNet *const net = static_cast<game::net::CSimpleNet *>(this->engine);
 
     if (reinterpret_cast<uintptr_t>(mode) == 1) {
         SJoinRecord record = {};
         record.flag = 1;
-        record.engineAddress = ((uint32_t(CC_THISCALL *)(void *))VFUNC(engine, 4))(engine);
-        record.version0 = GAME_VAR(uint32_t, 0x00A326B0);
-        record.version1 = GAME_VAR(uint32_t, 0x00A326B4);
+        record.engineAddress = net->CallReturnDword10();
+        record.version0 = util::SAppGlobals::FileVersionMS();
+        record.version1 = util::SAppGlobals::FileVersionLS();
         record.version2 = GAME_VAR(uint32_t, 0x00A326A4);
         record.version3 = GAME_VAR(uint32_t, 0x00A326A0);
         record.version4 = GAME_VAR(uint32_t, 0x00A326A8);
@@ -69,11 +71,11 @@ bool CGameHost::OnJoinRecord(const void *mode)
 
     /* the old host address (ebx) and the engine's slot 9 address: the settings take it when the host is listed */
     const uint32_t oldHost = static_cast<uint32_t>(settings->m_hostAddress);
-    if (((uint32_t(CC_THISCALL *)(void *))VFUNC(engine, 9))(engine) != 0) {
-        settings->m_hostAddress = static_cast<int>(((uint32_t(CC_THISCALL *)(void *))VFUNC(engine, 9))(engine));
+    if (net->ReturnDword17C() != 0) {
+        settings->m_hostAddress = static_cast<int>(net->ReturnDword17C());
         for (unsigned i = 0; i < 9; ++i) {
             if (static_cast<uint32_t>(settings->m_address[i]) == oldHost)
-                settings->m_address[i] = static_cast<int>(((uint32_t(CC_THISCALL *)(void *))VFUNC(engine, 9))(engine));
+                settings->m_address[i] = static_cast<int>(net->ReturnDword17C());
         }
     }
     S4R_Trace("GameHost.cpp: Filling client list !!");
@@ -82,12 +84,11 @@ bool CGameHost::OnJoinRecord(const void *mode)
     for (unsigned i = 0; i < 9; ++i) {
         if (settings->m_address[i] == 0)
             continue;
-        const uint32_t localAddress = ((uint32_t(CC_THISCALL *)(void *))VFUNC(engine, 4))(engine);
+        const uint32_t localAddress = net->CallReturnDword10();
         if (static_cast<uint32_t>(settings->m_address[i]) == localAddress)
             continue;
         AddClientToList(this->clients, static_cast<uint32_t>(settings->m_address[i]), i);
-        const char *text = ((const char *(CC_THISCALL *)(void *, uint32_t))VFUNC(engine, 11))(
-            engine, static_cast<uint32_t>(settings->m_address[i]));
+        const char *text = net->CallStoreAddressAndConvert(static_cast<uint32_t>(settings->m_address[i]));
         S4R_Trace("GameHost.cpp: Adding client %s to list !", text);
     }
     return true;

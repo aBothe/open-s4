@@ -60,7 +60,6 @@ namespace game::ai::darktribe {
 #define AI_DT_CHECK_FINDER_SLOT_TWO    2
 #define AI_DT_CHECK_FINDER_SLOT_THREE  3
 #define AI_DT_CHECK_FINDER_CELL_MODE   2       /* the third argument of the finder's slot 3 */
-#define AI_DT_CHECK_KIND_SLOT          0xF     /* the object's vtable slot 15: its kind */
 #define AI_DT_CHECK_OBJ_TYPE_OFFSET    0x0A    /* the object's type byte (0x10 is the building type this check takes) */
 #define AI_DT_CHECK_OBJ_TYPE_VALUE     0x10
 #define AI_DT_CHECK_OBJ_FLAGS_OFFSET   0x14    /* the object's flags word (bit 25: the building has a role with a score) */
@@ -159,7 +158,7 @@ int32_t CAIAgentDarkTribeAttack::Check()
             if (obj == nullptr || raw[AI_DT_CHECK_OBJ_TYPE_OFFSET] != AI_DT_CHECK_OBJ_TYPE_VALUE) {
                 viaFlag = true;
             } else {
-                const uint32_t kind = ((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, AI_DT_CHECK_KIND_SLOT))(obj);
+                const uint32_t kind = reinterpret_cast<game::simulation::ObjectBase *>(obj)->CallSlot15();
                 if (kind == AI_DT_CHECK_KIND_A || kind == AI_DT_CHECK_KIND_B) {
                     if (raw[AI_DT_CHECK_OBJ_BYTE_A] > raw[AI_DT_CHECK_OBJ_BYTE_B])
                         viaFlag = true;
@@ -208,7 +207,7 @@ int32_t CAIAgentDarkTribeAttack::Check()
         if (found) {
             const uint32_t packed = (targetY << 16) + targetX;
             const uint32_t order = (this->targets != 0) ? AI_DT_CHECK_MODE_BIG : AI_DT_CHECK_MODE_NONE;
-            AI_NODE_ORDER(node, order, packed, 0);
+            node->CallSlot8(order, packed, 0);
             continue;
         }
 
@@ -220,7 +219,7 @@ int32_t CAIAgentDarkTribeAttack::Check()
             counter -= 1;
             continue;
         }
-        AI_NODE_ORDER(node, AI_DT_CHECK_ORDER_HOME, ownerPacked, 0);
+        node->CallSlot8(AI_DT_CHECK_ORDER_HOME, ownerPacked, 0);
         this->state = AI_DT_CHECK_STATE_RETURN;
         counter -= 1;
     }

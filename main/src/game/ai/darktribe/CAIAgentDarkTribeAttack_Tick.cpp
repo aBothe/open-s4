@@ -274,11 +274,11 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if ((node->flags & 0xFF0) == AI_DT_ATTACK_ORDER_ALL_MODE_A) {
-            AI_NODE_ORDER(node, AI_DT_ATTACK_ORDER_FINISHED, 0, 0);
+            node->CallSlot8(AI_DT_ATTACK_ORDER_FINISHED, 0, 0);
             CAITaskForce *link = node->partner;
             if (link != nullptr) {
                 link->SetSubtype(2);
-                AI_NODE_ORDER(link, AI_DT_ATTACK_ORDER_LINK_SIX, 0, 0);
+                link->CallSlot8(AI_DT_ATTACK_ORDER_LINK_SIX, 0, 0);
             }
         }
     }

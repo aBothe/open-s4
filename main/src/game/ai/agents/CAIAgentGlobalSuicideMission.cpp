@@ -55,10 +55,6 @@ static T &AIField(void *base, uint32_t offset)
     return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
 }
 
-/* the vtable slot 8 of an object (the original's virtual call with three arguments) */
-#define AI_CALL_SLOT8(obj, a, b, c) \
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(obj, 8))((obj), (a), (b), (c))
-
 namespace game::ai::agents {
 /* 0x50CAE0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
 void CAIAgentGlobalSuicideMission::DtorBody()
@@ -140,7 +136,7 @@ static void S4R_CAIAgentGlobalSuicideMission_NotifyTarget(CAITaskForce *target, 
     bool skip = (target->flags & 0xFF0) == 0x40 && target->objectId == found && !(target->flags & 0x4000000) &&
                 now < target->flagsStamp + 0x3E8;
     if (!skip)
-        AI_CALL_SLOT8(target, 4, found, 0);
+        target->CallSlot8(4, found, 0);
 }
 
 namespace game::ai::agents {
@@ -210,7 +206,7 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     } else {
         /* no target at all: the record gets the cell's packed position (slot 8, arguments 1, packed, 0) */
         uint32_t packed = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
-        AI_CALL_SLOT8(target, 1, packed, 0);
+        target->CallSlot8(1, packed, 0);
     }
     return packedValue | 0x200;
 }

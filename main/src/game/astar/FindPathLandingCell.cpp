@@ -7,6 +7,7 @@
 #include "game/astar/FindPathLandingCell.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/MapPosition.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::astar {
 
@@ -42,7 +43,7 @@ int FindPathLandingCell(unsigned start, unsigned goal, int32_t *out)
     const uint32_t anchor = *reinterpret_cast<const uint32_t *>(result);
     const int32_t x = static_cast<int32_t>(anchor & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(anchor) >> 16;
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8u);
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t cellBase = static_cast<uint32_t>(width * y) + static_cast<uint32_t>(x);
     const uint16_t *shape = GAME_VAR(const uint16_t *, 0x00A094C8u);
 

@@ -128,7 +128,7 @@ void CAIAgentDarkTribeSquadManager::LinkNodes(uint32_t slot)
         if (list == nullptr || chain == nullptr)
             return;
         list->LinkPartner(chain);
-        AI_NODE_ORDER(list, 6, 0xFFFFFFFFu, 0);
+        list->CallSlot8(6, 0xFFFFFFFFu, 0);
     }
 }
 
@@ -239,7 +239,7 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
                 if (S4R_CAITaskForce_FirstMemberPosition(node, &at.x, reinterpret_cast<int32_t *>(&at.y))) {
                     if (owner->FindAssignPosition(&at.x, &at.y, 15, 50)) {
                         uint32_t packed = static_cast<uint32_t>(static_cast<int>(at.Packed()));
-                        AI_NODE_ORDER(node, 1, packed, 0);
+                        node->CallSlot8(1, packed, 0);
                     }
                 }
             }

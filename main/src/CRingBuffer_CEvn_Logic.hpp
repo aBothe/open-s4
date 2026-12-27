@@ -14,6 +14,7 @@
 
 #include <stddef.h>
 #include "msvc6.h"
+#include "WrapperTrace.hpp"
 
 class CRingBuffer_CEvn_Logic {
 public:
@@ -31,27 +32,56 @@ public:
     bool HeadIsNotTail() const;
 
     /* 0x4E7370 (vtable slot 4; thiscall, no arguments; ret 0): copies head into savedHead (+0x10). */
-    void SaveHead();
+    __attribute__((noinline)) void SaveHead();
 
     /* 0x4E7380 (vtable slot 5; thiscall, no arguments; ret 0): true when savedHead differs from tail. */
-    bool SavedHeadIsNotTail() const;
+    __attribute__((noinline)) bool SavedHeadIsNotTail() const;
 
     /* 0x4E72A0 (vtable slot 1 of 0x5DC41C and of 0x5DC3FC; thiscall, one stack argument (the source entry); ret 4): when the tail
      * moved on by one is not the head, copies bytes 4 to 0x1F of the source into the entry at the tail (bytes 0 to 3 of the entry
      * are not written) and moves the tail on; returns true. When the buffer is full it returns false and changes nothing. */
-    bool PutTailEntry(const void *source);
+    __attribute__((noinline)) bool PutTailEntry(const void *source);
 
     /* 0x4E7390 (vtable slot 6; thiscall, no arguments; ret 0): returns the entry at savedHead and moves savedHead on, modulo the
      * capacity (the same as TakeHeadEntry, with savedHead). */
-    void *TakeSavedEntry();
+    __attribute__((noinline)) void *TakeSavedEntry();
 
-    /* virtual dispatchers of slots 4, 5 and 6 for the owners of this base (CLogicRingBuffer::DrainSaved): they keep the
-       vtable and the return types of the call sites (slot 5 returns the eax of the call, the callers keep its low byte) */
-    void CallSaveHead() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this); }
-    uint32_t CallSavedHeadIsNotTail() { return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 5))(this); }
-    void *CallTakeSavedEntry() { return reinterpret_cast<void *(CC_THISCALL *)(void *)>(VFUNC(this, 6))(this); }
-    /* vtable slot 1 (thiscall, the source entry as its one argument; ret 4: the eax, the callers keep its low byte) */
-    uint32_t CallPutTailEntry(const void *source) { return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, const void *)>(VFUNC(this, 1))(this, source); }
+    /* vtable slot 4 (SaveHead; thiscall, no arguments; ret 0): the vtable route when S4R_WRAPPER_VIRTUAL, else SaveHead */
+    void CallSaveHead()
+    {
+        S4R_COUNT_WRAPPER(CRingBuffer_SaveHead);
+        if (S4R_WRAPPER_VIRTUAL(CRingBuffer_SaveHead))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this);
+        else
+            SaveHead();
+    }
+
+    /* vtable slot 5 (SavedHeadIsNotTail; thiscall, no arguments; ret 0): the eax of the call; the callers keep its low byte */
+    uint32_t CallSavedHeadIsNotTail()
+    {
+        S4R_COUNT_WRAPPER(CRingBuffer_SavedHeadIsNotTail);
+        if (S4R_WRAPPER_VIRTUAL(CRingBuffer_SavedHeadIsNotTail))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 5))(this);
+        return SavedHeadIsNotTail() ? 1u : 0u;
+    }
+
+    /* vtable slot 6 (TakeSavedEntry; thiscall, no arguments; ret 0) */
+    void *CallTakeSavedEntry()
+    {
+        S4R_COUNT_WRAPPER(CRingBuffer_TakeSavedEntry);
+        if (S4R_WRAPPER_VIRTUAL(CRingBuffer_TakeSavedEntry))
+            return reinterpret_cast<void *(CC_THISCALL *)(void *)>(VFUNC(this, 6))(this);
+        return TakeSavedEntry();
+    }
+
+    /* vtable slot 1 (PutTailEntry; thiscall, the source entry as its one argument; ret 4: the eax, the callers keep its low byte) */
+    uint32_t CallPutTailEntry(const void *source)
+    {
+        S4R_COUNT_WRAPPER(CRingBuffer_PutTailEntry);
+        if (S4R_WRAPPER_VIRTUAL(CRingBuffer_PutTailEntry))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, const void *)>(VFUNC(this, 1))(this, source);
+        return PutTailEntry(source) ? 1u : 0u;
+    }
 
     void    *vtable;     /* +0x00: the vtable (0x5DC41C; stored by the deleting destructor) */
     uint32_t capacity;   /* +0x04: the number of entries; the divisor of the head's wrap (0x4E7340) */

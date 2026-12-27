@@ -851,7 +851,7 @@ void game::roles::buildings::CMineRole::FillFirstPile()
     game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileId];
     if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
         return;
-    const int32_t amount = ((int32_t(CC_THISCALL *)(void *))VFUNC(pile, 10))(pile);   /* slot 10: the pile's amount byte */
+    const int32_t amount = static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetAmountByte());   /* the pile's amount byte; slot 10 of CPile is GetAmountByte (only CPile has this kind) */
     const int32_t room = game::simulation::CPile::kCapacity - static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->byte47) - amount;
     if (room > 0)
         static_cast<game::simulation::CPile *>(pile)->AddAmount(room);

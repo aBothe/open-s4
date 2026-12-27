@@ -15,6 +15,7 @@
 #include "game/RttiTypes.hpp"
 #include "StoreVtable.hpp"
 #include "game/CNetInputProcessor.hpp"
+#include "game/CGroupMgr.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -227,10 +228,10 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     }
     case engine::EvnEventType::kMoveOrder: { /* slot 13: the list of the event goes to the manager at 0x62C8DC (slot 10) and is freed */
         void *block = reinterpret_cast<void *>(static_cast<uintptr_t>(event->logic18));
-        void *mgr = ::CGroupMgr::Current();
+        ::CGroupMgr *const mgr = ::CGroupMgr::Current();
         const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
-        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, void *, uint32_t, int32_t, uint32_t)>(VFUNC(mgr, 10))(
-            mgr, count, block, wParam & 0xFFFFu, static_cast<int32_t>(wParam) >> 16, lParam);
+        mgr->CallDispatchTasks(static_cast<int32_t>(count), static_cast<const uint16_t *>(block), wParam & 0xFFFFu,
+                               static_cast<uint32_t>(static_cast<int32_t>(wParam) >> 16), lParam);
         msvc6::OperatorDelete(block);
         break;
     }

@@ -15,7 +15,7 @@ namespace util {
 
 #define PERFTIMER_FREQUENCY_READY_FLAG GAME_VAR(uint32_t, 0x00A32CF0)
 #define PERFTIMER_FREQUENCY            GAME_VAR(int64_t, 0x00A32BC0)
-#define PERFTIMER_MS_PER_TICK          GAME_VAR(double, 0x00A32CC8)
+
 #define PERFTIMER_RING_MASK            0x0Fu
 
 /* 0x59AEC0 (cdecl, no arguments; plain ret): the flag at 0xA32CF0 is set, QueryPerformanceFrequency writes the frequency into
@@ -25,7 +25,7 @@ void SetupFrequency()
 {
     PERFTIMER_FREQUENCY_READY_FLAG = 1;
     QueryPerformanceFrequency(reinterpret_cast<LARGE_INTEGER *>(&PERFTIMER_FREQUENCY));
-    PERFTIMER_MS_PER_TICK = (1.0 / static_cast<double>(PERFTIMER_FREQUENCY)) * 1000.0;
+    PerfTimer::MillisecondsPerTick() = (1.0 / static_cast<double>(PERFTIMER_FREQUENCY)) * 1000.0;
 }
 
 /* 0x59AE90 (thiscall; plain ret): the frequency setup is called when the flag at 0xA32CF0 is 0. */

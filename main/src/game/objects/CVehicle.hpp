@@ -73,6 +73,9 @@ public:
     void CallDrawSprite() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 46))(this); }
     void CallApplyCurrentRecord() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 47))(this); }
     uint32_t CallHasByte6B() { return reinterpret_cast<uint32_t (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 51))(this); }
+    /* vtable slot 54 (thiscall, one stack argument, the walk result; ret 4): the kinds' bodies apply it as a move (CCart::ApplyDirection,
+       CShip::MoveToNeighbour), the base slot is pure. Overridden, so it is called through the vtable. */
+    void CallMoveByWalkResult(uint32_t walkResult) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 54))(this, walkResult); }
 
     /* 0x469250 (thiscall, no arguments; ret 0): the base destructor body of the vehicles (CVehicle vtable 0x5CA9AC). It
        sets the vtable, erases every node of the list at +0x98 (the erase 0x420500 per node, not rebuilt; the sentinel at

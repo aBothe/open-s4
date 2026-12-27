@@ -220,12 +220,9 @@ static_assert(sizeof(CAITaskForce) == 0x50, "CAITaskForce size");
 
 } /* namespace game::ai::taskforce */
 
-/* virtual calls on a task force by slot: slot 2 is the scalar destructor, slot 4 gives a key, slot 8 is the order */
+/* a virtual call on a task force by slot 4 (a key; no named member yet: the base body is "Unused", Squad's is KindCount).
+   The order (slot 8, CallSlot8) and the scalar destructor (slot 2, CallScalarDtor) are the members above. */
 #define AI_NODE_KEY(node, arg)  ((uint32_t (CC_THISCALL *)(void *, uint32_t))VFUNC((node), 4))((node), (arg))
-#define AI_NODE_ORDER(node, a, b, c) \
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC((node), 8))((node), (a), (b), (c))
-#define AI_NODE_SLOT2(node, arg) \
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC((node), 2))((node), (arg))
 
 /* hook entry points (CAITaskForce.cpp) */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForce_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x514700 (slot 2, ret 4) */

@@ -12,6 +12,7 @@
 #include "game/CGameStateHandler.hpp"
 #include "game/net/CClientList.hpp"
 #include "game/net/CGameHost.hpp"
+#include "game/states/CStateMainMenu.hpp"
 #include "game/net/SSlotRequest.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "CInputProcessor.hpp"
@@ -112,7 +113,7 @@ bool game::net::CGameHost::OnSlotChangeRequest(const void *message)
                     continue;
                 }
                 if (race == 4) {
-                    if ((GAME_VAR(uint8_t, 0x00A15880) & 1) != 0)
+                    if ((game::states::menus::CStateMainMenu::SetupFlags() & 1) != 0)
                         break;
                     --race;
                     continue;
@@ -126,7 +127,7 @@ bool game::net::CGameHost::OnSlotChangeRequest(const void *message)
                 ++race;
             for (;;) {
                 if (race == 3 || race == 4) {
-                    if (race == 4 && (GAME_VAR(uint8_t, 0x00A15880) & 1) != 0)
+                    if (race == 4 && (game::states::menus::CStateMainMenu::SetupFlags() & 1) != 0)
                         break;
                     ++race;
                     if (race == 6)

@@ -92,12 +92,12 @@ void FormatVariable(CFile *file, char *buffer, const char *name, CConfigVar *var
 {
     switch (static_cast<unsigned>(variable->m_flag5) - 1u) {
     case 0: {
-        int32_t number = ((int32_t(CC_THISCALL *)(void *))VFUNC(variable, 0))(variable);
+        int32_t number = variable->IntValue();
         crt_sprintf(buffer, "    %s = %d\r\n", name, number);
         break;
     }
     case 1: {
-        int32_t *numbers = ((int32_t * (CC_THISCALL *)(void *))VFUNC(variable, 4))(variable);
+        int32_t *numbers = variable->ArrayAddress();
         unsigned count = variable->m_flag6;
         if (numbers != nullptr && count != 0) {
             crt_sprintf(buffer, "    %s[%d] = ", name, count);
@@ -113,13 +113,13 @@ void FormatVariable(CFile *file, char *buffer, const char *name, CConfigVar *var
         break;
     }
     case 2: {
-        double number = ((double(CC_THISCALL *)(void *))VFUNC(variable, 1))(variable);
+        double number = variable->FloatValue();
         crt_sprintf(buffer, "    %s = %f\r\n", name, number);
         break;
     }
     case 3: {
-        MsvcString text; /* the out argument of slot 2: built by the callee */
-        ((MsvcString * (CC_THISCALL *)(void *, MsvcString *))VFUNC(variable, 2))(variable, &text);
+        MsvcString text; /* the out argument of DefaultString (slot 2): built by the callee */
+        variable->DefaultString(&text);
         value->Assign(text);
         text.ReleaseShared();
         crt_sprintf(buffer, "    %s = \"%s\"\r\n", name, value->CStr());

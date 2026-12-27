@@ -27,6 +27,7 @@
 #include "util/CTraceRing.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
+#include "game/CGroupMgr.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/LoadMapAndScripts.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -112,7 +113,7 @@ bool CStateGame::InitGameRun()
     guardD.Dismiss();
 
     /* the group manager's slot 2 (no arguments), then the event tables of the input processor */
-    void *const groupMgr = GAME_VAR(void *, 0x0062C8DC);
+    void *const groupMgr = CGroupMgr::Current();
     reinterpret_cast<ThisCallProc>(VFUNC(groupMgr, 2))(groupMgr);
     S4R_ResetEventTables4AA550(reinterpret_cast<uint8_t *>(0x00794B98));
 

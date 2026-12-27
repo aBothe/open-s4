@@ -25,6 +25,8 @@ public:
     /* 0x46CF30 (thiscall, no arguments; ret 0; virtual slot 55 of CWarShip 0x5CB250): returns 4, the same class constant as
        CCatapult::ConstantFour (virtual slot 57 of the catapult). */
     uint32_t ClassConstant();
+    /* the same slot 55 called through the vtable: the warship kinds (CMayaWarShip returns 8) override it, so it is not direct */
+    uint32_t CallClassConstant() { return reinterpret_cast<uint32_t (CC_THISCALL *)(CWarShip *)>(VFUNC(this, 55))(this); }
 
     /* 0x46CF20 (thiscall, no arguments; ret 0; virtual slot 0 of CWarShip 0x5CB250): returns the dword at the global 0x62C50C.
        Nothing else in the rebuild reads that global yet. The name is a guess. */

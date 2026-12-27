@@ -89,7 +89,7 @@ uint32_t game::movement::CWalkingCells::Reset()
     uint32_t *const words = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x0081FEA4u));
     for (uint32_t i = 0; i < 0x4A40u; ++i)
         words[i] = 0;
-    GAME_VAR(uint32_t, 0x008327A4u) = 1;
+    ResetFlag() = 1;
     return 0;
 }
 
@@ -103,7 +103,7 @@ uint32_t CC_CDECL S4R_CWalkingCells_Reset()
 /* 0x51BDF0 (cdecl, no arguments; plain ret): the flag of 0x8327A4 is cleared (Reset sets it to 1) */
 void game::movement::CWalkingCells::ClearResetFlag()
 {
-    GAME_VAR(uint32_t, 0x008327A4u) = 0;
+    ResetFlag() = 0;
 }
 
 void CC_CDECL S4R_CWalkingCells_ClearResetFlag()

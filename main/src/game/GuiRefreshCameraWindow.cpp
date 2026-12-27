@@ -2,6 +2,7 @@
    SetCameraTriangleSize methods of GfxEngine are called through their import slots (IAT 0x5C11B4 and 0x5C11B8), as no wrapper exists. */
 #include "s4.h"
 #include "game/GuiRefreshCameraWindow.hpp"
+#include "game/CCameraFollow.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CTextManager.hpp"
 
@@ -21,7 +22,7 @@ constexpr int32_t kCameraTriangleShift = 0x10;
 /* the followed object (set by the input processor): the id word at 0xA18262, the serial dwords at 0xA18264 and 0xA18268 */
 void ClearFollowedObject()
 {
-    GAME_VAR(uint16_t, 0x00A18262) = 0;
+    game::CCameraFollow::FollowId() = 0;
     GAME_VAR(uint32_t, 0x00A18264) = 0;
     GAME_VAR(uint32_t, 0x00A18268) = 0;
 }

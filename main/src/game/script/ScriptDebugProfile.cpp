@@ -14,6 +14,7 @@
 #include "game/script/ScriptIntArgument.hpp"
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/SLuaHolder.hpp"
+#include "game/script/CGameScriptManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/ProfileTimer.hpp"
@@ -25,7 +26,7 @@ namespace game::script {
 void ProfileCheckBuild()
 {
     /* the Lua state at 0x7792A0 has the frame at +0x0C; its first dword is stored at 0xA340E4 (the holder's current state) */
-    const uint32_t state = GAME_VAR(uint32_t, 0x007792A0u);
+    const uint32_t state = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(CGameScriptManager::OfGameRun()));
     const uint32_t frame = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(state + 0x0C));
     SLuaHolder::CurrentState() = reinterpret_cast<void *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(frame))));
 

@@ -48,10 +48,10 @@ void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
 {
     S4R_ObjectBase_WriteStamp(reinterpret_cast<game::simulation::ObjectBase *>(self), &stream); /* the stamp */
 
-    /* the two embedded objects, their Save (slot 1) */
-    void *sub1 = &self->supplyPriority, *sub2 = &self->transportPriority;
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(sub1, 1))(sub1, &stream);
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(sub2, 1))(sub2, &stream);
+    /* the two embedded objects, their slot 1 (the one body of each class in the family, called directly): the supply
+       table's Dump (not a Save by name: CBuildingSupplyPriority::Dump writes the table) and the transport priority's Save */
+    self->supplyPriority.Dump(stream);
+    self->transportPriority.Save(stream);
 
     FieldInt(stream, (int)0xCEE458C8u);
     FieldUInt(stream, 7);

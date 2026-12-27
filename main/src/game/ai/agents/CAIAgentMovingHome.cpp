@@ -103,13 +103,13 @@ uint32_t CAIAgentMovingHome::Tick(uint32_t arg1, uint32_t arg2)
                 }
                 if (mismatch == nullptr) {
                     entry->SetSubtype(5);
-                    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(entry, 8))(entry, 0, 0, 0);
+                    entry->CallSlot8(0, 0, 0);
                 } else {
-                    ((void (CC_THISCALL *)(void *, void *, uint32_t))VFUNC(entry, 5))(entry, mismatch, 2);
+                    entry->CallAddChild(mismatch, 2);
                     owner.OrderEntryToCell(*entry);
                 }
             } else if (entry != nullptr) {
-                ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(entry, 2))(entry, 1);
+                entry->CallScalarDtor(1);
             }
         }
         entry = next;

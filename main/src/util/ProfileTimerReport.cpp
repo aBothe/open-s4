@@ -11,11 +11,12 @@
 #include "msvc6_crt.h"
 #include "util/ProfileTimer.hpp"
 #include "util/ProfileTimerReport.hpp"
+#include "util/PerfTimer.hpp"
 
 namespace util {
 
 /* the milliseconds per tick of util::PerfTimer (0xA32CC8, set by the frequency setup) and the threshold 1000.0 (0x604F88) */
-#define PROFILE_MS_PER_TICK     GAME_VAR(double, 0x00A32CC8)
+
 #define PROFILE_TICK_THRESHOLD  1000.0 /* 0x00604F88 */
 /* the report buffer, 0x20 bytes at 0xA32CD0 (static, read by the callers as the text) */
 #define PROFILE_REPORT_BUFFER   (reinterpret_cast<char *>(static_cast<uintptr_t>(0x00A32CD0u)))
@@ -54,7 +55,7 @@ namespace util {
 double ProfileTimer::ElapsedMs() const
 {
     /* D: the counter difference, signed (fild qword); T: the tick difference, signed (fild dword) */
-    const double scaled = static_cast<double>(static_cast<int64_t>(end - start)) * PROFILE_MS_PER_TICK;
+    const double scaled = static_cast<double>(static_cast<int64_t>(end - start)) * PerfTimer::MillisecondsPerTick();
     const double ticks = static_cast<double>(static_cast<int32_t>(endTick - startTick));
     /* st(0) = scaled - ticks; when it is below the threshold the scaled counter value is the result, else the tick count */
     if (scaled - ticks < PROFILE_TICK_THRESHOLD)

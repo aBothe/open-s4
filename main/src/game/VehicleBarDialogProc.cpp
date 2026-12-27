@@ -22,6 +22,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/VehicleBarDialogProc.hpp"
+#include "game/CPlayerManager.hpp"
 #include "resources/CTextManager.hpp"
 
 namespace {
@@ -106,7 +107,7 @@ const VehicleBarArt &ArtRecord(int32_t index)
 /* the art index of the local player (the first dword of its 48-byte record in the player table) */
 int32_t PlayerArtIndex()
 {
-    const int32_t player = GAME_VAR(int32_t, 0x007D2080);
+    const int32_t player = ::game::CPlayerManager::LocalPlayer();
     return GAME_VAR(int32_t, PLAYER_TABLE + PLAYER_STRIDE * static_cast<uint32_t>(player));
 }
 

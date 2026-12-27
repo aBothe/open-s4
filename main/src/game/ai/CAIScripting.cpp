@@ -164,7 +164,7 @@ int32_t CAIScripting::ArgInt(int index)
    at is stored at 0xA340E4 (the frame the argument helper reads), then argument 1 is returned truncated. */
 int32_t CAIScripting::ReadFirstArg()
 {
-    const uint32_t state = GAME_VAR(uint32_t, 0x007792A0u);
+    const uint32_t state = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::script::CGameScriptManager::OfGameRun()));
     const uint32_t frame = *reinterpret_cast<const uint32_t *>(state + 0x0C);
     game::script::SLuaHolder::CurrentState() = reinterpret_cast<void *>(*reinterpret_cast<const uint32_t *>(frame));
     return ArgInt(1);

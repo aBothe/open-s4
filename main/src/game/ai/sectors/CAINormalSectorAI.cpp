@@ -528,7 +528,7 @@ void CAINormalSectorAI::OrderEntryToCell(taskforce::CAITaskForce &entry)
     entry.SetSubtype(static_cast<int32_t>(kOrderedSubtype));
     char *self = reinterpret_cast<char *>(this);
     const uint32_t cell = (*reinterpret_cast<uint32_t *>(self + kBaseY) << 16) + *reinterpret_cast<uint32_t *>(self + kBaseX);
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(&entry, 8))(&entry, 1u, cell, 0u);
+    entry.CallSlot8(1u, cell, 0u);
     const uint32_t timer = *reinterpret_cast<uint32_t *>(self + kOwnerTimer) + GlobalCounter7D8950();
     const uint32_t limit = *reinterpret_cast<uint32_t *>(self + kOwnerTimerLimit);
     char *scheduler = *reinterpret_cast<char **>(self + kPartC14Scheduler);

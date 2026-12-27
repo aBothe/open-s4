@@ -512,7 +512,7 @@ bool CC_CDECL CGameScriptManager::CheckVictory(const char *a, const char *b)
     int outPlayers = 0;
     int outTeams = 0;
     int winner = 0;
-    const int teamCount = GAME_VAR(int, 0x008076D4);
+    const int teamCount = ::game::PlayerTeams::LastTeam();
     for (int team = 1; team <= teamCount; team++) {
         bool allOut = true;
         for (const uint32_t *slot = TeamPlayers(team); *slot != 0; slot++) {
@@ -529,7 +529,7 @@ bool CC_CDECL CGameScriptManager::CheckVictory(const char *a, const char *b)
     bool result = false;
     bool checkAllOut = false;
     bool sendAllOut = false;
-    if (winner != 0 && outTeams == GAME_VAR(int, 0x008076CC) - 1) {
+    if (winner != 0 && outTeams == ::game::PlayerTeams::TeamsWithPlayers() - 1) {
         engine::CEvn_Event ev(0x37, static_cast<unsigned>(winner), packed);
         engine::IEventEngine::Current()->SendAMessage(ev);
         result = true;

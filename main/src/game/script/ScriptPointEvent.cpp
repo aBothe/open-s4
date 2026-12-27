@@ -12,6 +12,8 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptIntArgument.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/CellOffsetTable.hpp"
 
 namespace game::script {
 
@@ -23,8 +25,8 @@ void CC_CDECL ScriptPointEvent_481BE0()
 
     const int32_t baseX = (x < 16) ? 100 : x;
     const int32_t baseY = (y < 16) ? 100 : y;
-    const uint32_t count = GAME_VAR(uint16_t, 0x0066E5D2);
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const uint32_t count = game::CellOffsetTable::LastStepOfRing(5);
+    const int32_t width = game::map::Landscape::Get().Size();
 
     uint32_t i = 0;
     while (i <= count) {

@@ -71,8 +71,8 @@ void CStateGame::SetupMapLayers()
     engine::IGfxEngine::Current()->SetMiniMapColorCallback(S4R_GfxMiniMapColor);
     engine::IGfxEngine::Current()->SetIconCallbacks(S4R_GfxIconSelect, S4R_GfxIconGet);
     engine::IGfxEngine::Current()->EnableIconLayer(false);
-    void *visibility = ::game::map::MapVisibilityObject();
-    ((void (CC_THISCALL *)(void *))VFUNC(visibility, 4))(visibility);
+    /* the fog object (CFogging::Current, see MapVisibilityObject): its vtable slot 4 is CFogging::Update, the only body */
+    ::game::map::CFogging::Current()->CallUpdate();
 }
 
 /* 0x476D00: what GfxEngine draws for an object: the object's vfunc 5 */

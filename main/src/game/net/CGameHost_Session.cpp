@@ -271,8 +271,8 @@ bool CGameHost::Poll()
                 __builtin_memcpy(buf + 2, &ev, 0x20);
                 const unsigned to = static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]);
                 static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(to, 0xC21, buf, 0x22, 0, 1);
-                const char *const name = ((const char *(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 11))(
-                    engine, static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]));
+                const char *const name = static_cast<game::net::CSimpleNet *>(engine)->CallStoreAddressAndConvert(
+                    static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]));
                 S4R_Trace(reinterpret_cast<const char *>(verdict == 0 ? 0x00661BD4 : 0x00661BA4), i, name);
             }
             syncSamples[i] = 0;
@@ -444,7 +444,7 @@ bool CGameHost::StartGameStep()
     game::CGameStateHandler::PushStateInlined(reinterpret_cast<GameStateFactory>(static_cast<uintptr_t>(0x004DC020u)), 0x972);
     game::CGameStateHandler::PushStateInlined(reinterpret_cast<GameStateFactory>(static_cast<uintptr_t>(0x004CBEF0u)), 0);
     game::CGameStateHandler::StateListChanged() = 1;
-    ((void(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 13))(engine, clients->first->address);
+    static_cast<game::net::CSimpleNet *>(engine)->CallRemoveMessagesForAddress(clients->first->address);
     game::CGameSettings *const settings = game::CGameSettings::Current();
     if (settings) {
         S4R_CGameSettings_dtor(settings);
@@ -587,8 +587,8 @@ void CGameHost::WaitForPlayers(uint32_t mask)
             const int  tick2 = Tick2();
             CEvn_Event ev2(0xFA9u, static_cast<unsigned>(p), static_cast<unsigned>(tick2));
             engine::IEventEngine::Current()->SendAMessage(ev2);
-            ((void (CC_THISCALL *)(void *, unsigned))VFUNC(engine, 13))(
-                engine, static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]));
+            static_cast<game::net::CSimpleNet *>(engine)->CallRemoveMessagesForAddress(
+                static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]));
         } else {
             if (static_cast<int32_t>(WaitNoticeTimeoutMs() + stamp) >= static_cast<int32_t>(now))
                 continue;

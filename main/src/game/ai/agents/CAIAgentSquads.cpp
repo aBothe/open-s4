@@ -210,7 +210,7 @@ void CAIAgentSquads::LinkNodes(uint32_t slot)
         if (node == nullptr || head == nullptr)
             return;
         node->LinkPartner(head);
-        AI_NODE_ORDER(node, 6, 0xFFFFFFFFu, 0);
+        node->CallSlot8(6, 0xFFFFFFFFu, 0);
     }
 }
 } /* namespace game::ai::agents */
@@ -277,7 +277,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
         if (static_cast<uint32_t>(node->subtype) == 5) {
             int32_t act = node->childCount;
             if (act <= 0) {
-                AI_NODE_SLOT2(node, 1);
+                node->CallScalarDtor(1);
             } else {
                 int32_t idx = -1;
                 uint32_t flags = node->flags;
@@ -286,10 +286,10 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
                     idx = table.SetFlag(id, 1);
                 if (idx < 0) {
                     /* not in the table: order (0, 0, 0), removed from the owner's list, slot 2 */
-                    AI_NODE_ORDER(node, 0, 0, 0);
+                    node->CallSlot8(0, 0, 0);
                     owner->NotifyChain(node);
                     --nCand;
-                    AI_NODE_SLOT2(node, 1);
+                    node->CallScalarDtor(1);
                 } else {
                     table.entry[idx].d = node;
                     ++nCand;
@@ -345,7 +345,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
     /* the early exit: a node above twice lim (the largest active value) is removed and its slot 2 called */
     if (S < lim && maxAct > 2 * lim && unflagCount > 0 && maxNode != nullptr) {
         owner->NotifyChain(maxNode);
-        AI_NODE_SLOT2(maxNode, 1);
+        maxNode->CallScalarDtor(1);
         return 0x5000;
     }
 
@@ -356,7 +356,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
         CAITaskForce *bucket = S4R_CAITaskForceGroup_CreateTaskForce(&owner->group, 5);
         int32_t idx = table.FirstUnflagged(0);
         uint32_t id = table.entry[idx].id;
-        AI_NODE_ORDER(bucket, 2, id, 0);
+        bucket->CallSlot8(2, id, 0);
         table.entry[idx].flags |= 2;
         deficit += lim;
         ++nUnder;
@@ -386,7 +386,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
                     game::simulation::ObjectBase *obj2 = game::simulation::CObjectList::Instance()[id2];
                     uint32_t v = static_cast<uint32_t>(static_cast<int>(obj2->pos));
                     owner->GiveNodeTarget(n2, v, static_cast<uint32_t>(q));
-                    AI_NODE_ORDER(n2, 2, id2, 0);
+                    n2->CallSlot8(2, id2, 0);
                 }
                 n2 = nxt;
             }
@@ -475,7 +475,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
             }
             if (allowed && static_cast<int32_t>(table.entry[pick2].c) >= 2 * static_cast<int32_t>(table.entry[pick1].c)) {
                 uint32_t idB = table.entry[pick2].id;
-                AI_NODE_ORDER(pickNode, 2, idB, 0);
+                pickNode->CallSlot8(2, idB, 0);
             }
         }
     }

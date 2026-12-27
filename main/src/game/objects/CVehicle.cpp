@@ -690,7 +690,7 @@ void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self)
 /* 0x46A310 (see CVehicle.hpp): the walker result goes to virtual slot 54 (its ret 4 pops it); the flag is the second argument. */
 void game::simulation::CVehicle::AdvanceWalkResult(uint32_t walkResult, uint32_t flag)
 {
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 54))(this, walkResult);
+    CallMoveByWalkResult(walkResult);
 
     /* the flag is read after the call: bit 0 of its low byte, with the bits 0x70 of the byte +0x64 */
     if ((flags64 & 0x70) != 0 && (flag & 1) != 0) {

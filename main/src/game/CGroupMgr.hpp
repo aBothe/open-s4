@@ -149,6 +149,18 @@ public:
             AddWord(group, index, kind);
     }
 
+    /* vtable slot 10 (DispatchTasks; thiscall, the object in ecx, five stack arguments (count, ids, x, y, flags); ret 0x14). The body
+     * does not read the object, so the member is static and the direct route calls it without one. */
+    void CallDispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, uint32_t y, uint32_t flags)
+    {
+        S4R_COUNT_WRAPPER(CGroupMgr_DispatchTasks);
+        if (S4R_WRAPPER_VIRTUAL(CGroupMgr_DispatchTasks))
+            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, const uint16_t *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 10))(
+                this, count, ids, x, y, flags);
+        else
+            DispatchTasks(count, ids, x, y, flags);
+    }
+
     /* 0x474970 (vtable slot 8; thiscall, two stack arguments (a, b), ret 8): drains the entry (a, b). While its count at +0x68 is
      * positive, the virtual slot 6 is called with (a, b, the word at entry +0x6A + 2 * count); the count is then lowered by one unless
      * slot 6 already lowered it below the count it was called with */

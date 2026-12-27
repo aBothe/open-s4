@@ -132,7 +132,7 @@ bool CExtraCD::DetectExtra(const char *const *files, const char *keyName, const 
     if (filesOk) {
         crt_snprintf(key, sizeof key, "%s%s", REGISTRY_ROOT, keyName);
         addons::CRegistry *registry = addons::CRegistry::Current();
-        ok = ((bool (CC_THISCALL *)(void *, const char *))VFUNC(registry, 0))(registry, key);
+        ok = registry->KeyExists(key);
     }
     if (ForcedByTestSwitch(name)) {
         S4R_Log("add-on %-11s forced by S4REBUILD_FORCE_ADDONS (files %s, registry key %s): available", name,

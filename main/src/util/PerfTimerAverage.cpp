@@ -35,7 +35,7 @@ double PerfTimer::AverageLapMs() const
         return 0.0;
     /* total (signed qword) divided by the count, then the milliseconds per tick (0xA32CC8) */
     const double mean = static_cast<double>(static_cast<int64_t>(total)) / static_cast<double>(static_cast<uint64_t>(count));
-    return mean * GAME_VAR(double, 0x00A32CC8);
+    return mean * PerfTimer::MillisecondsPerTick();
 }
 
 } /* namespace util */

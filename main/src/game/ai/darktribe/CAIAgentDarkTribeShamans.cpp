@@ -64,7 +64,7 @@ uint32_t CAIAgentDarkTribeShamans::Tick(uint32_t time, uint32_t arg2)
     while (node != nullptr) {
         CAITaskForce *next = node->listNext;
         if (node->childCount <= 0) {
-            AI_NODE_SLOT2(node, 1);
+            node->CallScalarDtor(1);
         } else {
             uint32_t flags = node->flags;
             uint32_t mode = (flags >> AI_DT_SHAMANS_MODE_SHIFT) & 0xFF;
@@ -80,7 +80,7 @@ uint32_t CAIAgentDarkTribeShamans::Tick(uint32_t time, uint32_t arg2)
                 if (S4R_CAITaskForce_FirstMemberPosition(node, &at.x, reinterpret_cast<int32_t *>(&at.y))) {
                     if (owner->FindAssignPosition(&at.x, &at.y, 15, 120)) {
                         uint32_t packed = static_cast<uint32_t>(static_cast<int>(at.Packed()));
-                        AI_NODE_ORDER(node, 1, packed, 0);
+                        node->CallSlot8(1, packed, 0);
                     }
                 }
             }
