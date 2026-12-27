@@ -552,9 +552,10 @@ No test reached the new hooks of this round except the save list's destructor.
 ## EconomyAI.dll (engine::economyai), 2026-12-27
 
 The game's own AI economy DLL (loaded at its preferred base 0x19800000 with the game; the code below 0x19814800 is its
-own, above that are CRT glue and unwind funclets). 147 hooks. Checked: seed traces of romans1 (12 s) and vikings1 (60 s)
-are identical with all 147 hooks on and all left out; `tools/checkdllrets.py` reports 0 mismatches. 87 hooks were reached
-by the vikings1, mayans1 and save-load runs; the other 60 were only reviewed against the listing.
+own, above that are CRT glue and unwind funclets). 147 hooks. Checked: seed traces of romans1 (12 s), vikings1 (60 s)
+and mayans1 (60 s) are identical with all 147 hooks on and all left out; `tools/checkdllrets.py` reports 0 mismatches.
+Those runs call 88 of the hooks. 0 more are only called when a save is loaded, which was run but not compared with the
+original. The other 59 no run reaches; they, and part of the rest, were reviewed against the listing.
 
 Not ported: the large functions of the range (for example the state machine 0x198115A0, 0x198130D0, 0x19803670,
 0x19801300), 0x1980B370 and 0x1980C6B0, the list's Clear 0x19802E40. SEH frames of the ports are not reproduced.
