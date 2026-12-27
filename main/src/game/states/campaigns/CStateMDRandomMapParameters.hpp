@@ -14,6 +14,10 @@
 namespace game::states::addons {
 class CStateMDRandomMapParameters : public CGameState {
 public:
+    /* the "Neue Welt" check box of the random map screen and its label, shown when Mission CD 2 is available */
+    static constexpr int kNewWorldCheckbox      = 0x7E9;
+    static constexpr int kNewWorldCheckboxLabel = 0x7EA;
+
     /* the random map state block at 0x7B8860 (0xB8 bytes): written by the constructor, read by the dialog and the map
        preview. The names come from the values that the screen shows; the others are not named yet. */
     struct State {

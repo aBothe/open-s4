@@ -158,7 +158,10 @@ run (`S4REBUILD_COUNT=1`) settles each one.
 - **Not run in the latest tests:** Dark Tribe, load menus, credits, tutorial, slideshow, statistics and victory states
   (see the README rows for what was checked when). The Settle and Bonus Add-On screens need a click run. MD2 ran in the
   German Gold+ installation up to the briefings; OK reports the missing map (`Map\Campaign\mcd2_*.map` is not installed
-  there). MD3 is in neither installation, so its menus have not run.
+  there). MD3's main menu button shows there with the GOG `game.lib`; its menus have not been opened.
+- **Gold+ compatibility:** checked with the older `game.lib` on the main menu, a random map and the statistics screen. The
+  renumbered in-game panels and the fallback that reads the start screens' set for a map started without the menu have
+  not been exercised by hand.
 - **Network.** The lobby classes are hooked; their network parts are not (section 3.7). `CStateLobbyGameSettings` and
   `CStateLobbyLoadMP` have never run in the game: the path to them is not mapped and they need a network session.
 - **Reviewed but never run** (no test reaches them): the placed constructors of CPlant and CShadowHerb, the load

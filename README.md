@@ -82,7 +82,7 @@ On screens taller than 1024 pixels the map also fills the corner below the side 
 
 You need **The Settlers IV Gold, version 2.50.1516** (for example the GOG release). Other versions are not supported.
 
-**German Gold+ Edition:** its `game.lib` is older than the one of the GOG release. With `S4_Main.exe` 2.50.1516 and this older file, the statistics screen after a game is broken: a white spot at the top, an empty row, and a Back button that does nothing. Keep a copy of your `game.lib` and replace it with the one of the GOG release, if you own it. The newer file holds everything the older one does and also the Mission CD 3 menu and mission scripts.
+**German Gold+ Edition:** its `game.lib` is the older one of the CD release. S4Rebuild detects it and adapts to it ("Gold+ compatibility" in `Exe\S4Rebuild.log`), so keep your files as they are. This edition has no Mission CD 3 ("Große Feldzüge") data, so that button is not shown. In the installation tested it offers "Die Neue Welt" (Mission CD 2), with the "Neue Welt!" check box on the random map screen; the GOG release tested has neither.
 
 1. Download `S4Rebuild.exe` and `S4Rebuild.dll` from the [nightly release](https://github.com/aBothe/open-s4/releases/tag/nightly).
 2. Copy both into the game's `Exe` folder, next to `S4_Main.exe`.

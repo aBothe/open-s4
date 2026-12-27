@@ -37,6 +37,7 @@
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
 #include "resources/CTextManager.hpp"
+#include "addons/CGoldPlusCompatibility.hpp"
 #include "addons/CAddOn.hpp"
 #include "addons/CMissionCD2.hpp"
 #include "addons/CMissionCD3.hpp"
@@ -194,6 +195,7 @@ void S4R_LoadStartScreensGuiSet()
                                  0x6E);
         S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
         FileEx_Destruct(&f);
+        ::addons::CGoldPlusCompatibility::AdaptStartScreensGuiSet(::addons::SStartScreens::GuiSet());
         S4R_Log("start screens GUI set loaded");
     }
 }
@@ -701,7 +703,8 @@ static const MenuInit kInitialMenu[11][8] = {
 };
 
 /* control of each button position */
-static const int kPositionControl[12] = {0x9E7, 0x9F4, 0x9E3, 0x9E4, 0x9E6, 0x9E8, 0x9E9, 0x9EA, 0x9E5, 0x9F5, 0x9F6, 0x9F7};
+static const int kPositionControl[12] = {0x9E7, 0x9F4, 0x9E3, 0x9E4, 0x9E6, 0x9E8, 0x9E9, 0x9EA, 0x9E5, 0x9F5, 0x9F6,
+                                         ::addons::CGoldPlusCompatibility::kMissionCD3Button};
 
 /* order in which the original sets the texts and the visibility (it matters only for identical behaviour) */
 static const int kTextOrder[12]       = {2, 3, 8, 4, 0, 5, 6, 7, 1, 9, 10, 11};

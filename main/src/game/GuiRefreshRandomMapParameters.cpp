@@ -109,13 +109,13 @@ void CC_CDECL S4R_RefreshRandomMapParameters(void)
     gui->SetText(dialog, 0x7AB, texts->GetText(0xBB1));
     gui->SetText(dialog, 0x7E8, texts->GetText(0x129));
 
-    /* the add-on controls: 0x7E8 and 0x7E7 are shown from AddOnAvailable, 0x7E7 is enabled, 0x7E9 from CMissionCD2 */
+    /* the add-on controls: 0x7E8 and 0x7E7 are shown from AddOnAvailable, 0x7E7 is enabled, the "Neue Welt" check box from CMissionCD2 */
     gui->SetControlVisibility(dialog, 0x7E8, AddOnAvailable());
     gui->SetControlVisibility(dialog, 0x7E7, AddOnAvailable());
     gui->EnableControl(dialog, 0x7E7, true);
-    gui->SetControlVisibility(dialog, 0x7E9, addons::CMissionCD2::Current()->IsAvailable());
+    gui->SetControlVisibility(dialog, CStateMDRandomMapParameters::kNewWorldCheckbox, addons::CMissionCD2::Current()->IsAvailable());
     if (addons::CMissionCD2::Current()->IsAvailable())
-        gui->SetText(dialog, 0x7EA, texts->GetText(0xA1A));
+        gui->SetText(dialog, CStateMDRandomMapParameters::kNewWorldCheckboxLabel, texts->GetText(0xA1A));
 
     /* the last call of the original: 0x5478F0 (GuiRefreshRandomMapValues.cpp; no arguments) */
     S4R_RefreshRandomMapParameterValues();

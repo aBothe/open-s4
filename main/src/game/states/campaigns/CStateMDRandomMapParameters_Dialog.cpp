@@ -146,7 +146,7 @@ void AddOnFlagCommand(uint32_t wParam)
     SendEvent(kEventFlag4B, flags);
 }
 
-/* 0x54825A (control 0x7E9, no sound): bit 16 of the parameter goes to 0xA15881 and to the event 0x4C */
+/* 0x54825A (the "Neue Welt" check box, no sound): bit 16 of the parameter goes to 0xA15881 and to the event 0x4C */
 void AddOnSecondFlagCommand(uint32_t wParam)
 {
     void *second = ::addons::CMissionCD2::Current();
@@ -382,7 +382,7 @@ void ControlCommand(uint32_t wParam)
     case 0x7E4: CopyCodeCommand(); break;
     case 0x7E5: PasteCodeCommand(); break;
     case 0x7E7: AddOnFlagCommand(wParam); break;
-    case 0x7E9: AddOnSecondFlagCommand(wParam); break;
+    case CStateMDRandomMapParameters::kNewWorldCheckbox: AddOnSecondFlagCommand(wParam); break;
     default: break;
     }
 }
