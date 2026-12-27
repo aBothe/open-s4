@@ -13,6 +13,8 @@
 
 namespace config {
 
+class CConfigVar;
+
 struct ConfigSection {
     msvc6::MsvcString name; /* +0x00: the section's name (std::string, copied by the constructor) */
     msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>> keys; /* +0x10: the std::map of the section's keys (0x10 bytes: head +0x14, size +0x1C) */
@@ -20,6 +22,22 @@ struct ConfigSection {
     /* 0x595CF0 (thiscall, one stack argument: the file path; ret 4; bool in al): writes the section as text to the file (the
        header, the [name] line, one line per key, "}"). The key elements are CConfigVar pointers (ConfigSection_Write.cpp) */
     bool Write(const char *path);
+
+    /* 0x595920 (thiscall, two stack arguments: the key (const std::string &) and the int; ret 8): the key's variable is set to the
+     * value when the key holds a variable; otherwise a new int variable is inserted under the key (ConfigSection_Store.cpp) */
+    void StoreInt(const msvc6::MsvcString *key, int32_t value);
+    /* 0x595A30 (thiscall, two stack arguments: the key and the float; ret 8): the float twin of StoreInt */
+    void StoreFloat(const msvc6::MsvcString *key, float value);
+    /* 0x595B40 (thiscall, two stack arguments: the key and the string (const std::string &); ret 8): the string twin of StoreInt */
+    void StoreString(const msvc6::MsvcString *key, const msvc6::MsvcString *value);
+    /* 0x595810 (thiscall, three stack arguments: the key, the dwords (null = zeros) and their count; ret 0xC): the int array twin */
+    void StoreIntArray(const msvc6::MsvcString *key, const int32_t *values, uint32_t count);
+    /* 0x595C80 (thiscall, two stack arguments: the key and the variable; ret 8): the variable is stored under the key when the key has
+     * no variable yet (lower bound with the key, then the insert of 0x599BB0) */
+    void SetVariableIfMissing(const msvc6::MsvcString *key, CConfigVar *variable);
+    /* 0x595610 (thiscall, no arguments; plain ret): the body of the destructor: the owned variables, the key map, the shared nil and the
+     * name (ConfigSection_Destruct.cpp) */
+    void DestructBody();
 };
 
 static_assert(sizeof(ConfigSection) == 0x20, "ConfigSection is 0x20 bytes");
@@ -36,5 +54,13 @@ bool CC_THISCALL S4R_ConfigSection_Write(config::ConfigSection *self, const char
 /* 0x599BB0 (thiscall: ecx = the key map of a section, one stack argument: the key (const std::string &); ret 4; returns the address
  * of the element of the key, inserted when missing). Called on ConfigSection::keys (CConfigManagerValues.cpp). */
 void *CC_THISCALL S4R_ConfigSection_KeyValue_599BB0(msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>> *keys, const msvc6::MsvcString *key);
+
+/* hook thunks of the stores above (ConfigSection_Store.cpp): thiscall, the stack arguments of each address */
+void CC_THISCALL S4R_ConfigSection_StoreInt(config::ConfigSection *self, const msvc6::MsvcString *key, int32_t value); /* 0x595920 */
+void CC_THISCALL S4R_ConfigSection_StoreFloat(config::ConfigSection *self, const msvc6::MsvcString *key, float value); /* 0x595A30 */
+void CC_THISCALL S4R_ConfigSection_StoreString(config::ConfigSection *self, const msvc6::MsvcString *key, const msvc6::MsvcString *value); /* 0x595B40 */
+void CC_THISCALL S4R_ConfigSection_StoreIntArray(config::ConfigSection *self, const msvc6::MsvcString *key, const int32_t *values, uint32_t count); /* 0x595810 */
+void CC_THISCALL S4R_ConfigSection_SetVariableIfMissing(config::ConfigSection *self, const msvc6::MsvcString *key, config::CConfigVar *variable); /* 0x595C80 */
+void CC_THISCALL S4R_ConfigSection_DestructBody(config::ConfigSection *self); /* 0x595610 */
 
 #endif

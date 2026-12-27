@@ -1,4 +1,4 @@
-/* util/ReleaseSlot.cpp - 0x403040 (thiscall, ecx = the slot; ret 0): see ReleaseSlot.hpp.
+/* util/ReleaseSlot.cpp - 0x402FC0 (thiscall, ecx = the slot; ret 0): see ReleaseSlot.hpp.
  * Listing: mov esi,ecx; mov eax,[esi]; test eax,eax; je +; push eax; call 0x5AFEF6; add esp,4; mov [esi],0; pop esi; ret. */
 #include "util/ReleaseSlot.hpp"
 

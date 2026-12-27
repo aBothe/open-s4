@@ -7,6 +7,7 @@
 #include "msvc6_map.h"
 #include "msvc6_list.h"
 #include "config/ConfigSection.hpp"
+#include "config/ConfigTableEntry.hpp"
 #include "engine/ScreenMode.hpp"
 #include "engine/GraphicsFlags.hpp"
 
@@ -148,6 +149,9 @@ public:
     CConfigManager *DeletingDtor(uint8_t flags);
     /* 0x599CA0 (thiscall, no arguments; ret 0): the base-part store, stores VTBL_ConfigManagerBase (0x604EAC) and nothing else */
     void SetVtableOnly();
+    /* 0x596270 (thiscall, no arguments; plain ret): the body of the destructor: the sections and the list, the sections map, the shared
+     * nil of the map and the vtable (CConfigManager_Destruct.cpp) */
+    void DestructBody();
     void *GetEntry(const char *sec, const char *key)
     {
         return ((void *(CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 6))(this, sec, key);
@@ -156,9 +160,10 @@ public:
     {
         ((void (CC_THISCALL *)(CConfigManager *, const void *, int))VFUNC(this, 7))(this, table, count);
     }
-    void Save(const char *sec, const char *path)
+    /* virtual slot 9 (0x598D60): returns the result of ConfigSection::Write, false when there is no section (bool in al) */
+    bool Save(const char *sec, const char *path)
     {
-        ((void (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 9))(this, sec, path);
+        return ((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 9))(this, sec, path);
     }
     void Register(const char *sec, const char *key, void *var)
     {
@@ -172,6 +177,13 @@ public:
        original frame (ctor 0x5A2D50 from the path), calls 0x596A70 (thiscall, the name object and the section; ret 8; the core of
        the load, not rebuilt) inside a catch(...) that returns false, then destroys the temporary (0x5A2FC0) */
     bool LoadFileImpl(const char *path, const char *section);
+    /* 0x597B80 (thiscall, four stack arguments: the text (const std::string &), the values, the count and the maximum (int pointers);
+       ret 0x10; no result): reads the comma-separated elements of the text into values, counting them in *count (CConfigManager_ParseIntList.cpp) */
+    void ParseIntList(const msvc6::MsvcString *text, int32_t *values, int32_t *count, const int32_t *maximum);
+    /* 0x597600 (static: the original ignores ecx, so stdcall; three stack arguments: the line, the key and the operand (std::string &);
+       ret 0xC; returns the kind in eax: 0 no '=', 2 bracketed name, 3 value with '.', 4 quoted value, 1 other):
+       splits "name[index] = value" in place (CConfigManager_ParseConfigEntry.cpp) */
+    static int32_t CC_STDCALL ParseConfigEntry(msvc6::MsvcString *line, msvc6::MsvcString *key, msvc6::MsvcString *operand);
     /* 0x598180 (thiscall, two stack arguments: the name (const std::string &) and the create flag; ret 8): the section of the name
        in the list (+0x14), or a new one appended to the list when create is set; 0 when there is none (ConfigSectionLookup.cpp) */
     ConfigSection *FindSection(const msvc6::MsvcString *name, bool create);
@@ -190,6 +202,26 @@ public:
     /* 0x596790 (virtual slot 6; thiscall, two stack arguments: the section and the key; ret 8; returns the element): the key's
        element, or null when the section or the key is missing (CConfigManagerValues.cpp) */
     CConfigVar *FindVar(const char *sec, const char *key);
+
+    /* the body of virtual slot 7 (0x598020; RegisterTable): for each row {value, name}, the name is inserted into the sections map
+     * (0x496450) and the node's value is set to the row's value, also when the key existed (CConfigManager_Register.cpp) */
+    void RegisterTableEntries(const config::ConfigTableEntry *table, int32_t count);
+    /* the body of virtual slot 12 (0x5990C0; Register): the section is found or created, and the key's variable is set when the key has none
+     * (ConfigSection::SetVariableIfMissing; CConfigManager_Register.cpp) */
+    void RegisterVariable(const char *sec, const char *key, CConfigVar *variable);
+    /* the body of virtual slot 9 (0x598D60; Save): the section is found or created and written to the path (ConfigSection::Write) */
+    bool SaveSection(const char *sec, const char *path);
+    /* virtual slot 13 (0x598470; thiscall, ret 0xC; returns eax): the key's element as an int (its slot 0), or the third argument (the
+     * default, returned as its dword) when the section or the key is missing. Nothing is inserted. */
+    int32_t GetIntIfPresent(const char *sec, const char *key, int32_t defaultValue);
+    /* virtual slot 14 (0x5987E0; thiscall, ret 0xC; float on the x87 stack): the element as a float (its slot 1), or the default (the
+     * third argument's dword, loaded as a float) when missing */
+    float GetFloatIfPresent(const char *sec, const char *key, float defaultValue);
+    /* virtual slot 15 (0x598BA0; thiscall, ret 0x10; returns out): the element as a string (its slot 2), or a copy of def when missing */
+    msvc6::MsvcString *GetStringIfPresent(msvc6::MsvcString *out, const char *sec, const char *key, const msvc6::MsvcString *def);
+    /* 0x597DC0 (not virtual; thiscall, one stack argument: the name (std::string &), ret 4; returns eax): the name is replaced by its text
+     * from the second character up to the first '>' (to the end without one), then LookupValue (slot 8) of it is the result */
+    int32_t LookupDelimitedValue(msvc6::MsvcString *name);
 };
 
 static_assert(sizeof(CConfigManager) == 0x20, "CConfigManager is 0x20 bytes");
@@ -207,7 +239,10 @@ void CC_THISCALL S4R_CConfigManager_Slot1(config::CConfigManager *self, const ch
 config::CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(config::CConfigManager *self, uint8_t flags); /* 0x599CB0 */
 config::CConfigManager *CC_THISCALL S4R_CConfigManager_DeletingDtor(config::CConfigManager *self, uint8_t flags); /* 0x5963C0 */
 bool CC_THISCALL S4R_CConfigManager_LoadFile(config::CConfigManager *self, const char *path, const char *section); /* 0x5966F0 */
+void CC_THISCALL S4R_CConfigManager_ParseIntList(config::CConfigManager *self, const msvc6::MsvcString *text, int32_t *values, int32_t *count, const int32_t *maximum); /* 0x597B80 */
+int32_t CC_STDCALL S4R_CConfigManager_ParseConfigEntry(msvc6::MsvcString *line, msvc6::MsvcString *key, msvc6::MsvcString *operand); /* 0x597600 */
 void CC_THISCALL S4R_CConfigManager_SetVtableOnly(config::CConfigManager *self); /* 0x599CA0 */
+void CC_THISCALL S4R_CConfigManager_DestructBody(config::CConfigManager *self); /* 0x596270 */
 msvc6::MsvcWString *CC_CDECL S4R_CConfigManager_CopyPlayerName(msvc6::MsvcWString *out); /* 0x4BDAE0 */
 
 /* hook entry (thiscall, ret 4) */
@@ -218,6 +253,15 @@ int32_t CC_THISCALL S4R_CConfigManager_GetInt(config::CConfigManager *self, cons
 float CC_THISCALL S4R_CConfigManager_GetFloat(config::CConfigManager *self, const char *sec, const char *key, float def); /* 0x5985E0 */
 msvc6::MsvcString *CC_THISCALL S4R_CConfigManager_GetString(config::CConfigManager *self, msvc6::MsvcString *out, const char *sec, const char *key, const msvc6::MsvcString *def); /* 0x598950 */
 bool CC_THISCALL S4R_CConfigManager_HasKey(config::CConfigManager *self, const char *sec, const char *key); /* 0x598F30 */
+
+/* hook entries of the registration and the presence getters (thiscall, the stack arguments of each address) */
+void CC_THISCALL S4R_CConfigManager_RegisterTable(config::CConfigManager *self, const config::ConfigTableEntry *table, int32_t count); /* 0x598020 */
+void CC_THISCALL S4R_CConfigManager_Register(config::CConfigManager *self, const char *sec, const char *key, config::CConfigVar *variable); /* 0x5990C0 */
+bool CC_THISCALL S4R_CConfigManager_Save(config::CConfigManager *self, const char *sec, const char *path); /* 0x598D60 */
+int32_t CC_THISCALL S4R_CConfigManager_GetIntIfPresent(config::CConfigManager *self, const char *sec, const char *key, int32_t defaultValue); /* 0x598470 */
+float CC_THISCALL S4R_CConfigManager_GetFloatIfPresent(config::CConfigManager *self, const char *sec, const char *key, float defaultValue); /* 0x5987E0 */
+msvc6::MsvcString *CC_THISCALL S4R_CConfigManager_GetStringIfPresent(config::CConfigManager *self, msvc6::MsvcString *out, const char *sec, const char *key, const msvc6::MsvcString *def); /* 0x598BA0 */
+int32_t CC_THISCALL S4R_CConfigManager_LookupDelimitedValue(config::CConfigManager *self, msvc6::MsvcString *name); /* 0x597DC0 */
 config::CConfigVar *CC_THISCALL S4R_CConfigManager_FindVar(config::CConfigManager *self, const char *sec, const char *key); /* 0x596790 */
 
 #endif

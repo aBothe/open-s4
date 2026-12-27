@@ -33,6 +33,19 @@ void NameValueMapHolder::Destroy()
     msvc6::OperatorDelete(map);
 }
 
+/* 0x4963D0 (cdecl, no arguments; ret 0): the holder is made by Instance first (0x48FE80), then owns is cleared, the table is
+   destroyed by the original's 0x48FBC0 and freed; the map pointer stays in the holder, as the original leaves it. */
+void NameValueMapHolder::ReleaseTable()
+{
+    NameValueMapHolder *const holder = Instance();
+    CNameValueMap *const map = holder->map;
+    holder->owns = 0;
+    if (map == nullptr)
+        return;
+    reinterpret_cast<NameValueMapDestructorFn>(kNameValueMapDestructorAddress)(map);
+    msvc6::OperatorDelete(map);
+}
+
 /* 0x48FE80 (cdecl, no arguments; ret 0; returns the holder): see the header. */
 NameValueMapHolder *NameValueMapHolder::Instance()
 {
@@ -60,4 +73,10 @@ NameValueMapHolder *NameValueMapHolder::Instance()
 game::names::NameValueMapHolder *CC_CDECL S4R_NameValueMapHolder_Instance()
 {
     return game::names::NameValueMapHolder::Instance();
+}
+
+/* 0x4963D0 (cdecl, no arguments; ret 0) */
+void CC_CDECL S4R_NameValueMapHolder_ReleaseTable()
+{
+    game::names::NameValueMapHolder::ReleaseTable();
 }

@@ -138,6 +138,9 @@ public:
     /* 0x49C3F0 (thiscall, no arguments; ret 0): two passes over the table at 0x64FFE0 (kind dword, then a slot dword; the flags are
        bytes2A9[i]). See SectorTables.cpp. The name is a guess. */
     void ProcessKindFlags();
+    /* 0x49CD00 (thiscall, no arguments; ret 0): the per-entry helper of the table at +0x18 (SectorTables.cpp). It serves the
+       queues of the kinds by their transport priority rank. The name is by its use (CEcoSector_ServeKindQueues.cpp). */
+    void ServeKindQueues();
     /* 0x49A8D0 (thiscall, one stack argument: the object id; ret 4): the counterpart of MoveToSlot. The role of the object (+0x64) gets
        virtual slot 29 with 0 (the answer is dropped), then word22 goes down by one when it is not zero. Does not unlink the id. */
     void LeaveSlot(uint32_t id);
@@ -365,6 +368,7 @@ uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *sel
 void CC_THISCALL S4R_CEcoSector_MoveToSlot(game::ecosector::CEcoSector *self, uint32_t id, int32_t kind); /* 0x49A8A0 (ret 8) */
 void CC_THISCALL S4R_CEcoSector_ProcessPendingKinds(game::ecosector::CEcoSector *self); /* 0x49BF80 (ret 0) */
 void CC_THISCALL S4R_CEcoSector_ProcessKindFlags(game::ecosector::CEcoSector *self); /* 0x49C3F0 (ret 0) */
+void CC_THISCALL S4R_CEcoSector_ServeKindQueues(game::ecosector::CEcoSector *self); /* 0x49CD00 (ret 0) */
 void CC_THISCALL S4R_CEcoSector_LeaveSlot(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49A8D0 (ret 4) */
 int32_t CC_THISCALL S4R_CEcoSector_NearestFlagged(game::ecosector::CEcoSector *self, int32_t slot, int32_t x, int32_t y); /* 0x49B870 (ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoSector_ClaimNearest(game::ecosector::CEcoSector *self, uint32_t objectId, int32_t kind); /* 0x49B8F0 (ret 8) */

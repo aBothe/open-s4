@@ -73,6 +73,11 @@ public:
      * answers true for the argument. */
     bool FindNamed(const char *name, void *argument, void ***position);
 
+    /* 0x5A1A50 (thiscall, one stack argument: the argument passed to each element; ret 4; returns eax = the end slot
+     * read after the last element call, or the end when the list is empty). For each element from begin to end, its
+     * virtual slot 5 is called with the argument (the slot is a guess: it writes the element, as the XML writer uses it). */
+    void **CallElementsSlot5(void *argument);
+
     void *vtable;                       /* +0x00 */
     msvc6::MsvcString name;             /* +0x04 */
     uint8_t padding14[4];               /* +0x14 (not used by the functions) */
@@ -106,5 +111,6 @@ bool CC_THISCALL S4R_COwnedObjectList_FindNamed(game::COwnedObjectList *self, co
                                                 void ***position);                                                  /* 0x590290 */
 bool CC_THISCALL S4R_COwnedObjectList_FindNamedCopy(game::COwnedObjectList *self, const char *name, void *argument,
                                                     void ***position);                                              /* 0x5903E0 */
+void **CC_THISCALL S4R_COwnedObjectList_CallElementsSlot5(game::COwnedObjectList *self, void *argument); /* 0x5A1A50; ret 4; returns eax */
 
 #endif

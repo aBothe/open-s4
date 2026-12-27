@@ -23,6 +23,10 @@ struct PackedCodeTable {
     uint16_t   *counts;     /* +0: 274 symbol counts (0x224 bytes, the first ones are halved at each header) */
     int         blockLeft;  /* +4: symbols left before the next header (0x1000 after a header) */
     io::PackedCode *table;      /* +8: 274 entries (0x448 bytes) */
+
+    /* 0x5A01A0 (thiscall, no arguments; ret 0): frees the table (+8), then the counts (+0). The original's exception scope
+     * frees the counts again when the table's free throws (operator delete does not). */
+    void Destruct();
 };
 
 /* the encoder (0x18 bytes) */
@@ -58,6 +62,7 @@ int PackedCountsSort(uint16_t *counts, uint16_t *pairs);
 io::PackedEncoder *CC_CDECL S4R_PackedEncoder_New();                                         /* 0x5891c0 */
 void CC_CDECL S4R_PackedEncoder_Delete(io::PackedEncoder *self);                             /* 0x589210 */
 void CC_FASTCALL S4R_PackedEncoder_Construct(io::PackedEncoder *self);                       /* 0x59f300 */
+void CC_THISCALL S4R_PackedCodeTable_Destruct(io::PackedCodeTable *self); /* 0x5A01A0; ret 0 */
 void CC_FASTCALL S4R_PackedEncoder_Destruct(io::PackedEncoder *self);                        /* 0x59f390 */
 unsigned CC_CDECL S4R_PackedBlock(io::PackedEncoder *self, uint8_t *out, const uint8_t *in, unsigned n); /* 0x5891f0 */
 unsigned CC_THISCALL S4R_PackedEncoder_Block(io::PackedEncoder *self, uint8_t *out, const uint8_t *in, unsigned n); /* 0x59f410 */

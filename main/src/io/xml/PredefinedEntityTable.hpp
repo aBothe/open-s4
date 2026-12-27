@@ -49,6 +49,10 @@ public:
 
     /* 0x591110 (no this, no arguments; ret 0): the five predefined entities */
     static void Initialize();
+
+    /* 0x590FD0 (no this, no arguments; ret 0): constructs the map object at 0x00A32A50 empty, with two dummy bytes for the
+     * allocator and the comparator (passed as zeros; their values are not used). The map's constructor 0x5942D0 is called by its address. */
+    static void ConstructMap();
 };
 
 }
@@ -56,5 +60,7 @@ public:
 
 /* hook thunk of PredefinedEntityTable::Initialize (0x591110): no arguments, ret 0 */
 void CC_CDECL S4R_PredefinedEntityTable_Initialize(void);
+/* hook thunk of PredefinedEntityTable::ConstructMap (0x590FD0): no arguments, ret 0 */
+void CC_CDECL S4R_PredefinedEntityTable_ConstructMap(void);
 
 #endif

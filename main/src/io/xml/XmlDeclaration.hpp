@@ -20,12 +20,20 @@
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "io/TextLineReader.hpp"
+#include "io/xml/XmlTextWriter.hpp"
 
 namespace io {
 namespace xml {
 
 class XmlDeclaration {
 public:
+    /* 0x5A28D0 (the body of slot 5 of vtable 0x604DF4, the XmlDocument vtable: the entry at 0x604E08 holds it; no object
+     * has 0x604E08 as its vptr, so the object is the document, see XmlDocument.hpp; thiscall, one stack argument: the XML
+     * text writer; ret 4; returns eax): writes
+     * "<?xml version=\"" version "\" encoding=\"" encoding "\"?>", then the writer's line feed (FlushPending), then the child
+     * elements of the object (0x5A1A50, the walk of its child vector). No level is entered. Returns the eax of that walk. */
+    void **Write(XmlTextWriter *writer);
+
     /* 0x58B150 (thiscall, one argument: the reader; ret 4): "<?xml", the version (required), the encoding, the standalone
      * declaration, blanks, "?>" (required). Errors 0x11 (version), 0x12 ("?>") through RaiseError. */
     bool Read(TextLineReader *reader);
@@ -57,6 +65,7 @@ static_assert(offsetof(XmlDeclaration, standalone) == 0x4C, "standalone");
 
 /* thunks: the original calling conventions */
 bool CC_THISCALL S4R_XmlDeclaration_Read(XmlDeclaration *self, TextLineReader *reader);
+void **CC_THISCALL S4R_XmlDeclaration_Write(XmlDeclaration *self, XmlTextWriter *writer); /* 0x5A28D0; ret 4; returns eax */
 bool CC_STDCALL S4R_XmlDeclaration_ReadVersionInfo(TextLineReader *reader, msvc6::MsvcString *out);
 bool CC_STDCALL S4R_XmlDeclaration_ReadVersionNumber(TextLineReader *reader, msvc6::MsvcString *out);
 bool CC_STDCALL S4R_XmlDeclaration_ReadEncodingDecl(TextLineReader *reader, msvc6::MsvcString *out);

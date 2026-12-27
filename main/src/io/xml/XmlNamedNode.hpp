@@ -28,12 +28,18 @@ public:
 
     /* 0x590760 (thiscall, one stack argument: the flags; ret 4; returns this) */
     XmlNamedNode *ScalarDeletingDtor(uint32_t flags);
+
+    /* 0x590790 (slot 3 of the vtable 0x604D48, and of the vtables 0x604D60 and 0x604D78 that inherit this body; thiscall, one
+     * stack argument: the node kind; ret 4; bool in al): kind == 5, the DOM ENTITY_REFERENCE_NODE type. The original's other path
+     * calls 0x58F100, which only returns false. */
+    static bool IsKind(uint32_t kind);
 };
 
 /* thunks: the original calling conventions (this in ecx; the stack arguments as the original; the callee pops them) */
 XmlNamedNode *CC_THISCALL S4R_XmlNamedNode_Construct(XmlNamedNode *self, game::COwnedObjectList *owner,
                                                      const msvc6::MsvcString *source); /* 0x590740; ret 8 */
 XmlNamedNode *CC_THISCALL S4R_XmlNamedNode_ScalarDeletingDtor(XmlNamedNode *self, uint32_t flags); /* 0x590760; ret 4 */
+bool CC_THISCALL S4R_XmlNamedNode_IsKind(XmlNamedNode *self, uint32_t kind); /* 0x590790; ret 4 */
 
 } // namespace xml
 } // namespace io

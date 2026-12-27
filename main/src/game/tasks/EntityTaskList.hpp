@@ -33,6 +33,10 @@ struct EntityTaskList {
        itself, and sets the sentinel and the size to zero. The sentinel stays null afterwards, as the original leaves it. */
     void Clear();
 
+    /* 0x45A1D0 (the release list at 0x731DE8; cdecl on the global, no arguments; ret 0; returns the sentinel): the allocator byte,
+       a new sentinel that points to itself, the size zero (EntityTaskList_ConstructEmpty.cpp) */
+    EntityTaskNode *ConstructEmpty();
+
     uint8_t allocator;        /* +0x00: the MSVC6 std::list's allocator, a byte of no use (the original often leaves it
                                  unset, BUGS.md rows 138 and 140) */
     uint8_t pad01[3];
@@ -48,5 +52,6 @@ static_assert(offsetof(EntityTaskList, size) == 8, "EntityTaskList size at +8");
 game::tasks::EntityTaskNode **CC_THISCALL S4R_EntityTaskList_Insert(game::tasks::EntityTaskList *self, game::tasks::EntityTaskNode **out, game::tasks::EntityTaskNode *where, const game::tasks::CEntityTask *value);
 game::tasks::EntityTaskNode **CC_THISCALL S4R_EntityTaskList_EraseOne(game::tasks::EntityTaskList *self, game::tasks::EntityTaskNode **out, game::tasks::EntityTaskNode *where);
 game::tasks::EntityTaskNode **CC_THISCALL S4R_EntityTaskList_EraseRange(game::tasks::EntityTaskList *self, game::tasks::EntityTaskNode **out, game::tasks::EntityTaskNode *first, game::tasks::EntityTaskNode *last);
+game::tasks::EntityTaskNode *CC_CDECL S4R_CSlaveRole_ConstructReleaseList();   /* 0x45A1D0 (cdecl, no arguments; ret 0) */
 
 #endif /* S4R_ENTITYTASKLIST_HPP */

@@ -20,6 +20,10 @@ struct PairedBufferRecord {
     void   *secondCapacity; /* +0x24 */
     uint8_t unknown28[4];   /* +0x28: the record is 0x2C bytes */
 
+    /* 0x4549C0 (thiscall, no arguments; ret 0; returns this): the constructor. Both vectors start empty: the allocator bytes at +0x08
+       and +0x18 hold the top byte of the entry ecx in the original (no code reads an empty allocator); written as 0 here. */
+    PairedBufferRecord *Construct();
+
     /* 0x4549F0 (thiscall, no arguments; ret 0): frees the second buffer (+0x1C), clears +0x1C..+0x24, then frees the first
        buffer (+0x0C) and clears +0x0C..+0x14. operator delete is called even for a null buffer, as the original does. */
     void Destroy();
@@ -33,5 +37,7 @@ static_assert(offsetof(PairedBufferRecord, secondBegin) == 0x1C, "secondBegin");
 
 /* hook thunk of PairedBufferRecord::Destroy (0x4549F0) */
 void CC_THISCALL S4R_PairedBufferRecord_Destroy(game::unnamed::PairedBufferRecord *self);
+/* hook thunk of PairedBufferRecord::Construct (0x4549C0; thiscall; ret 0; returns self) */
+game::unnamed::PairedBufferRecord *CC_THISCALL S4R_PairedBufferRecord_Construct(game::unnamed::PairedBufferRecord *self);
 
 #endif

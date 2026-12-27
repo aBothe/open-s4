@@ -17,6 +17,25 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/unnamed/EmptyVectorRecords.hpp"
+#include "game/unnamed/UnnamedByteKeyTreeWrappers.hpp"
+#include "game/unnamed/Request4A5400.hpp"
+#include "game/unnamed/Lists4207C0.hpp"
+#include "util/HexDigits.hpp"
+#include "io/xml/XmlTextWriter.hpp"
+#include "io/xml/UnknownEntityException.hpp"
+#include "game/unnamed/CountedPointerArray.hpp"
+#include "io/xml/XmlEntityReference.hpp"
+#include "io/xml/XmlWhitespace.hpp"
+#include "game/unnamed/GlobalInitialisers.hpp"
+#include "game/unnamed/OnceGuards.hpp"
+#include "game/unnamed/DwordQuadAt9A4160.hpp"
+#include "game/unnamed/BufferTripleRecord.hpp"
+#include "game/unnamed/VptrBlockRecord.hpp"
+#include "game/unnamed/StaticStringsAt7B8AD8.hpp"
+#include "util/StaticStringInitialisers.hpp"
+#include "game/unnamed/TwoWordRecord.hpp"
+#include "game/unnamed/UnnamedStaticInitialisers.hpp"
 #include "game/simulation/OwnerTables.hpp"
 #include "game/names/NameValueMapHolder.hpp"
 #include "game/unnamed/CUnnamedStringVptrC.hpp"
@@ -816,6 +835,113 @@ struct Hook {
 static const hooks::Hook kHooks[] = {
     /* WinMain stays the first entry: tools/checkrets.py finds the table by it and skips anything above */
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
+    {0x00402FC0, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_ReleaseSlot, "util::ReleaseSlot copy (0x402FC0; thiscall; ret 0)"},
+    {0x00431380, {0x8A, 0x0D, 0x58, 0xC3, 0x72}, (void *)S4R_CAIConfigInt_OnceGuardManakopterRequiredMana, "game::ai::config::CAIConfigInt once guard (0x431380; cdecl; ret 0)"},
+    {0x004313E0, {0x8A, 0x0D, 0x58, 0xC3, 0x72}, (void *)S4R_CAIConfigInt_OnceGuardManakopterRequiredBoards, "game::ai::config::CAIConfigInt once guard (0x4313E0; cdecl; ret 0)"},
+    {0x00431440, {0x8A, 0x0D, 0x58, 0xC3, 0x72}, (void *)S4R_CAIConfigInt_OnceGuardManakopterRequiredIron, "game::ai::config::CAIConfigInt once guard (0x431440; cdecl; ret 0)"},
+    {0x004599B0, {0x8A, 0x0D, 0x98, 0x1D, 0x73}, (void *)S4R_CAIConfigInt_OnceGuardManaCostRot, "game::ai::config::CAIConfigInt once guard (0x4599B0; cdecl; ret 0)"},
+    {0x00459A10, {0x8A, 0x0D, 0x98, 0x1D, 0x73}, (void *)S4R_CAIConfigInt_OnceGuardManaCostTeleport, "game::ai::config::CAIConfigInt once guard (0x459A10; cdecl; ret 0)"},
+    {0x00459A70, {0x8A, 0x0D, 0x98, 0x1D, 0x73}, (void *)S4R_CAIConfigInt_OnceGuardManaCostEnslave, "game::ai::config::CAIConfigInt once guard (0x459A70; cdecl; ret 0)"},
+    {0x00459AD0, {0x8A, 0x0D, 0x98, 0x1D, 0x73}, (void *)S4R_CAIConfigInt_OnceGuardShamanManaPool, "game::ai::config::CAIConfigInt once guard (0x459AD0; cdecl; ret 0)"},
+    {0x0046F640, {0x8A, 0x0D, 0x58, 0x2C, 0x73}, (void *)S4R_CAIConfigInt_OnceGuardManakopterHitpoints, "game::ai::config::CAIConfigInt once guard (0x46F640; cdecl; ret 0)"},
+    {0x0046F6A0, {0x8A, 0x0D, 0x58, 0x2C, 0x73}, (void *)S4R_CAIConfigInt_OnceGuardManakopterArmor, "game::ai::config::CAIConfigInt once guard (0x46F6A0; cdecl; ret 0)"},
+    {0x0048B450, {0x8A, 0x0D, 0xE9, 0x93, 0x77}, (void *)S4R_ConfigVarOnceGuardAt779818, "config::CConfigVar once guard of 0x779818 (0x48B450; cdecl; ret 0)"},
+    {0x00481BC0, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_ZeroDwordPairAt7792C8, "unnamed: zero dword pair at 0x7792C8 (0x481BC0; cdecl; ret 0)"},
+    {0x004010C0, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_KindFlagTableAt681CF8_Init, "unnamed: kind flag table at 0x681CF8 init (0x4010C0; cdecl; ret 0)"},
+    {0x004875D0, {0xA1, 0xC0, 0x2B, 0x73, 0x00}, (void *)S4R_UnloadPassengersOfBucketsHead, "unnamed: unload passengers of the buckets head (0x4875D0; cdecl; ret 0)"},
+    {0x00497020, {0x6A, 0x24, 0xE8, 0x1B, 0x92}, (void *)S4R_TwoWordRecord_Construct, "unnamed: TwoWordRecord constructor (0x497020; stdcall; ret 8)"},
+    {0x00475020, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CGroupMgr_InitializeInstance, "CGroupMgr::InitializeInstance (0x475020; cdecl; ret 0)"},
+    {0x004206B0, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_NineEmptyVectors_Construct4206B0, "game::unnamed nine empty vectors at 0x2C0 (0x4206B0; thiscall; ret 0)"},
+    {0x0049FDD0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_EmptyVector_Construct49FDD0, "game::unnamed empty vector constructor (0x49FDD0; thiscall; ret 0)"},
+    {0x004549C0, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_PairedBufferRecord_Construct, "game::unnamed::PairedBufferRecord::Construct (0x4549C0; thiscall; ret 0)"},
+    {0x0045A1D0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_CSlaveRole_ConstructReleaseList, "EntityTaskList release list constructor (0x45A1D0; cdecl; ret 0)"},
+    {0x00408610, {0x51, 0x8D, 0x44, 0x24, 0x02}, (void *)S4R_ByteKeyTreeInsert408610, "game::unnamed byte key tree insert wrapper (0x408610; key and value from ecx; ret 0)"},
+    {0x0040BF60, {0x51, 0x8D, 0x44, 0x24, 0x02}, (void *)S4R_ByteKeyTreeInsert40BF60, "game::unnamed byte key tree insert wrapper (0x40BF60; key and value from ecx; ret 0)"},
+    {0x004A96A0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4A96A0, "StaticString init (0x4A96A0; thiscall, flag from ecx; ret 0)"},
+    {0x004A9980, {0x8B, 0x41, 0x04, 0xC7, 0x01}, (void *)S4R_VptrBlockRecord_ReleaseBlock, "VptrBlockRecord::ReleaseBlock (0x4A9980)"},
+    {0x004C0E60, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_StaticStringsAt7B43D8_Construct, "StaticStringsAt7B43D8::Construct (0x4C0E60)"},
+    {0x004CBEC0, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_StaticStringsAt7B75D8_Construct, "StaticStringsAt7B75D8::Construct (0x4CBEC0)"},
+    {0x004CCFF0, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_StaticStringsAt7B7618_Construct, "StaticStringsAt7B7618::Construct (0x4CCFF0)"},
+    {0x004D1840, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_StaticStringsAt7B76E8_Construct, "StaticStringsAt7B76E8::Construct (0x4D1840)"},
+    {0x004E26E0, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_StaticStringsAt7B8AD8_Construct, "StaticStringsAt7B8AD8::Construct (0x4E26E0)"},
+    {0x004E7F70, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4E7F70, "StaticString init (0x4E7F70; wide; thiscall; ret 0)"},
+    {0x004E8080, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4E8080, "StaticString init (0x4E8080)"},
+    {0x004E8120, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4E8120, "StaticString init (0x4E8120)"},
+    {0x004E81C0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4E81C0, "StaticString init (0x4E81C0)"},
+    {0x004E8260, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4E8260, "StaticString init (0x4E8260)"},
+    {0x004E8300, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4E8300, "StaticString init (0x4E8300)"},
+    {0x004E83A0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4E83A0, "StaticString init (0x4E83A0)"},
+    {0x004E9BB0, {0x51, 0x8B, 0xC1, 0x8A, 0x4C}, (void *)S4R_StaticString_Construct_4E9BB0, "StaticString construct (0x4E9BB0)"},
+    {0x004E9BE0, {0x8A, 0x0D, 0x78, 0x8E, 0x7B}, (void *)S4R_OnceGuard_4E9BE0, "once-guard 0x7B8E78 bit 1 (0x4E9BE0; cdecl; ret 0)"},
+    {0x004E9D40, {0x8A, 0x0D, 0x78, 0x8E, 0x7B}, (void *)S4R_OnceGuard_4E9D40, "once-guard 0x7B8E78 bit 2 (0x4E9D40; cdecl; ret 0)"},
+    {0x004E9D90, {0x8A, 0x0D, 0x78, 0x8E, 0x7B}, (void *)S4R_OnceGuard_4E9D90, "once-guard 0x7B8E78 bit 4 (0x4E9D90; cdecl; ret 0)"},
+    {0x004F0810, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_NegativeOnePair_4F0810, "NegativeOnePair (0x4F0810; cdecl; ret 0)"},
+    {0x004F0830, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_NegativeOnePair_4F0830, "NegativeOnePair (0x4F0830; cdecl; ret 0)"},
+    {0x004F5790, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4F5790, "StaticString init (0x4F5790)"},
+    {0x004FD9A0, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_BufferTripleRecord_ReleaseBuffer, "BufferTripleRecord::ReleaseBuffer (0x4FD9A0)"},
+    {0x00501AE0, {0x8A, 0x0D, 0x18, 0x28, 0x7D}, (void *)S4R_OnceGuard_501AE0, "once-guard 0x7D2818 bit 1 (0x501AE0; cdecl; ret 0)"},
+    {0x00523730, {0x8B, 0xC1, 0x8B, 0xD0, 0x33}, (void *)S4R_DwordQuadAt9A4160_Clear, "DwordQuadAt9A4160::Clear (0x523730)"},
+    {0x0052FB30, {0x6A, 0x07, 0x6A, 0x0E, 0x6A}, (void *)S4R_TextScrollerInit_52FB30, "TextScroller init (0x52FB30; cdecl; ret 0)"},
+    {0x00535A60, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_StatDetailEntry_Construct, "StatDetailEntry::Construct (0x535A60)"},
+    {0x00581BE0, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_NoCdFndInit_581BE0, "NoCdFnd init (0x581BE0; cdecl; ret 0)"},
+    {0x0058E4A0, {0x8A, 0x0D, 0x91, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58E4A0, "once-guard 0xA32A91 bit 1 (0x58E4A0; cdecl; ret 0)"},
+    {0x0058E5C0, {0x8A, 0x0D, 0x90, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58E5C0, "once-guard 0xA32A90 bit 1 (0x58E5C0; cdecl; ret 0)"},
+    {0x0058E6E0, {0x8A, 0x0D, 0x90, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58E6E0, "once-guard 0xA32A90 bit 2 (0x58E6E0; cdecl; ret 0)"},
+    {0x0058E8C0, {0x8A, 0x0D, 0x92, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58E8C0, "once-guard 0xA32A92 bit 1 (0x58E8C0; cdecl; ret 0)"},
+    {0x0058EA30, {0x8A, 0x0D, 0xC0, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58EA30, "once-guard 0xA32AC0 bit 1 (0x58EA30; cdecl; ret 0)"},
+    {0x00590690, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)io::xml::S4R_AttDefaultList_IsKind, "io::xml::AttDefaultList::IsKind (0x590690; vtable slot 3; thiscall; one argument; ret 4)"},
+    {0x00590790, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)io::xml::S4R_XmlNamedNode_IsKind, "io::xml::XmlNamedNode::IsKind (0x590790; vtable slot 3; thiscall; one argument; ret 4)"},
+    {0x00592B70, {0x6A, 0xFF, 0x68, 0xF3, 0xFC}, (void *)io::xml::S4R_XmlComment_CloneWithOwner, "io::xml::XmlComment::CloneWithOwner (0x592B70; vtable slot 4 body; thiscall; one argument; ret 4)"},
+    {0x005931E0, {0x6A, 0xFF, 0x68, 0x63, 0xFD}, (void *)io::xml::S4R_XmlProcessingInstruction_CloneWithOwner, "io::xml::XmlProcessingInstruction::CloneWithOwner (0x5931E0; vtable slot 4 body; thiscall; one argument; ret 4)"},
+    {0x00593790, {0x6A, 0xFF, 0x68, 0xD3, 0xFD}, (void *)io::xml::S4R_XmlCDataNode_CloneWithOwner, "io::xml::XmlCDataNode::CloneWithOwner (0x593790; vtable slot 4 body; thiscall; one argument; ret 4)"},
+    {0x005918E0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_TrimXmlWhitespace, "io::xml::TrimXmlWhitespace (0x5918E0; cdecl; one argument; plain ret)"},
+    {0x005914A0, {0xA1, 0x5C, 0x2A, 0xA3, 0x00}, (void *)io::xml::S4R_XmlEntityReference_ResolvePredefinedCharacter, "io::xml::XmlEntityReference::ResolvePredefinedCharacter (0x5914A0; thiscall; no arguments; ret 0; bool)"},
+    {0x00590B40, {0x6A, 0xFF, 0x68, 0x28, 0xFA}, (void *)io::xml::S4R_XmlEntityReference_ConstructWithDefaultOwner, "io::xml::XmlEntityReference::ConstructWithDefaultOwner (0x590B40; thiscall; one argument; ret 4)"},
+    {0x00590E30, {0x6A, 0xFF, 0x68, 0x8B, 0xFA}, (void *)io::xml::S4R_XmlEntityReference_CreateChild, "io::xml::XmlEntityReference::CreateChild (0x590E30; thiscall; one argument; ret 4)"},
+    {0x0050D6A0, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CountedPointerArray_ReleaseEachAndClear, "game::unnamed::CountedPointerArray::ReleaseEachAndClear (0x50D6A0; thiscall; no arguments; ret 0)"},
+    {0x00513F00, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CountedPointerArray_ReleaseEachAndClear, "game::unnamed::CountedPointerArray::ReleaseEachAndClear (0x513F00; thiscall; no arguments; ret 0)"},
+    {0x00594080, {0x6A, 0xFF, 0x68, 0xC8, 0xFE}, (void *)S4R_UnknownEntityException_ConstructWithName, "io::xml::UnknownEntityException::ConstructWithName (0x594080; thiscall; one argument; ret 4)"},
+    {0x005904F0, {0x6A, 0xFF, 0x68, 0x92, 0xF9}, (void *)io::xml::S4R_XmlElement_GatherChildTextTrimRight, "io::xml::XmlElement::GatherChildTextTrimRight (0x5904F0; thiscall; one argument; ret 4)"},
+    {0x00591730, {0x6A, 0xFF, 0x68, 0x32, 0xFB}, (void *)io::xml::S4R_XmlElement_GatherChildTextTrimmedUnlessFlag, "io::xml::XmlElement::GatherChildTextTrimmedUnlessFlag (0x591730; thiscall; one argument; ret 4)"},
+    {0x00593E00, {0x6A, 0xFF, 0x68, 0x92, 0xFE}, (void *)io::xml::S4R_XmlElement_GatherChildTextTrimmed, "io::xml::XmlElement::GatherChildTextTrimmed (0x593E00; thiscall; one argument; ret 4)"},
+    {0x00590FD0, {0x51, 0x8D, 0x44, 0x24, 0x02}, (void *)S4R_PredefinedEntityTable_ConstructMap, "io::xml::PredefinedEntityTable::ConstructMap (0x590FD0; no arguments; ret 0)"},
+    {0x00595810, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ConfigSection_StoreIntArray, "config::ConfigSection::StoreIntArray (0x595810; thiscall; ret 0xC)"},
+    {0x00595920, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ConfigSection_StoreInt, "config::ConfigSection::StoreInt (0x595920; thiscall; ret 8)"},
+    {0x00595A30, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ConfigSection_StoreFloat, "config::ConfigSection::StoreFloat (0x595A30; thiscall; ret 8; float argument)"},
+    {0x00595B40, {0x6A, 0xFF, 0x68, 0xBB, 0xFF}, (void *)S4R_ConfigSection_StoreString, "config::ConfigSection::StoreString (0x595B40; thiscall; ret 8)"},
+    {0x00595C80, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_ConfigSection_SetVariableIfMissing, "config::ConfigSection::SetVariableIfMissing (0x595C80; thiscall; ret 8)"},
+    {0x00595610, {0x6A, 0xFF, 0x68, 0x34, 0xFF}, (void *)S4R_ConfigSection_DestructBody, "config::ConfigSection::DestructBody (0x595610; thiscall; plain ret)"},
+    {0x00596270, {0x6A, 0xFF, 0x68, 0x6E, 0x00}, (void *)S4R_CConfigManager_DestructBody, "config::CConfigManager::DestructBody (0x596270; thiscall; plain ret)"},
+    {0x0059EB10, {0xA0, 0x04, 0x41, 0xA3, 0x00}, (void *)S4R_Crc32_InitTable, "util::Crc32::InitTable (the same code as 0x406A30; 0x59EB10; cdecl; ret)"},
+    {0x005A1660, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_XmlTextWriter_EnterLevel, "io::xml::XmlTextWriter::EnterLevel (0x5A1660; thiscall; ret 0)"},
+    {0x005A1690, {0x56, 0x8B, 0xF1, 0xF6, 0x06}, (void *)S4R_XmlTextWriter_LeaveLevel, "io::xml::XmlTextWriter::LeaveLevel (0x5A1690; thiscall; ret 0)"},
+    {0x005A1A50, {0x56, 0x57, 0x8B, 0xF9, 0x8B}, (void *)S4R_COwnedObjectList_CallElementsSlot5, "game::COwnedObjectList::CallElementsSlot5 (0x5A1A50; thiscall; ret 4)"},
+    {0x005A1C50, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_WriteHexDigitsBackward, "util::WriteHexDigitsBackward (0x5A1C50; cdecl; plain ret)"},
+    {0x005A16C0, {0x8B, 0x41, 0x0C, 0xC6, 0x41}, (void *)S4R_XmlTextWriter_MarkLevelLeft, "io::xml::XmlTextWriter::MarkLevelLeft (0x5A16C0; thiscall; ret 0)"},
+    {0x005A16D0, {0x51, 0x8A, 0x01, 0x89, 0x4C}, (void *)S4R_XmlTextWriter_FlushPending, "io::xml::XmlTextWriter::FlushPending (0x5A16D0; thiscall; ret 0)"},
+    {0x005A01A0, {0x6A, 0xFF, 0x68, 0xF8, 0x05}, (void *)io::S4R_PackedCodeTable_Destruct, "io::PackedCodeTable::Destruct (0x5A01A0; thiscall; ret 0)"},
+    {0x005A22D0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)io::xml::S4R_XmlComment_Write, "io::xml::XmlComment::Write (0x5A22D0; thiscall; ret 4)"},
+    {0x005A24A0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)io::xml::S4R_XmlProcessingInstruction_Write, "io::xml::XmlProcessingInstruction::Write (0x5A24A0; thiscall; ret 4)"},
+    {0x005A2700, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)io::xml::S4R_XmlCDataNode_Write, "io::xml::XmlCDataNode::Write (0x5A2700; thiscall; ret 4)"},
+    {0x004963D0, {0x56, 0xE8, 0xAA, 0x9A, 0xFF}, (void *)S4R_NameValueMapHolder_ReleaseTable, "NameValueMapHolder::ReleaseTable (0x4963D0)"},
+    {0x004207C0, {0x6A, 0xFF, 0x68, 0x4A, 0x23}, (void *)S4R_Lists4207C0_Release, "game::unnamed::Lists4207C0::Release (0x4207C0)"},
+    {0x004A5400, {0x6A, 0xFF, 0x68, 0x18, 0x63}, (void *)S4R_Request4A5400_Run, "game::unnamed::Request4A5400::Run (0x4A5400)"},
+    {0x004C1640, {0x6A, 0xFF, 0x68, 0x0E, 0x72}, (void *)S4R_CStateBriefing_HandleEvent, "CStateBriefing::HandleEvent"},
+    {0x004D2690, {0x6A, 0xFF, 0x68, 0x16, 0x82}, (void *)S4R_CStateLobbyMapSettings_HandleEvent, "CStateLobbyMapSettings::HandleEvent"},
+    {0x0049CD00, {0x6A, 0xFF, 0x68, 0x1B, 0x60}, (void *)S4R_CEcoSector_ServeKindQueues, "game::ecosector::CEcoSector::ServeKindQueues (0x49CD00; thiscall; ret 0)"},
+    {0x005A17A0, {0x6A, 0xFF, 0x68, 0xAB, 0x06}, (void *)io::xml::S4R_XmlTextNode_Write, "io::xml::XmlTextNode::Write slot 5 (0x5A17A0; thiscall; one argument; ret 4)"},
+    {0x005A1A80, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)io::xml::S4R_AttDefaultList_Write, "io::xml::AttDefaultList::Write slot 5 (0x5A1A80; thiscall; one argument; ret 4)"},
+    {0x005A1FF0, {0x51, 0x53, 0x55, 0x8B, 0x6C}, (void *)io::xml::S4R_XmlElement_Write, "io::xml::XmlElement::Write (0x5A1FF0; thiscall; one argument; ret 4)"},
+    {0x005A28D0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)io::xml::S4R_XmlDeclaration_Write, "io::xml::XmlDeclaration::Write (0x5A28D0; thiscall; one argument; ret 4; returns eax)"},
+    {0x00598020, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CConfigManager_RegisterTable, "config::CConfigManager::RegisterTable (0x598020; thiscall; table and count; ret 8; virtual slot 7)"},
+    {0x005990C0, {0x6A, 0xFF, 0x68, 0x22, 0x04}, (void *)S4R_CConfigManager_Register, "config::CConfigManager::Register (0x5990C0; thiscall; three args; ret 0xC; virtual slot 12)"},
+    {0x00598D60, {0x6A, 0xFF, 0x68, 0xB9, 0x03}, (void *)S4R_CConfigManager_Save, "config::CConfigManager::Save (0x598D60; thiscall; two args; ret 8; bool; virtual slot 9)"},
+    {0x00598470, {0x6A, 0xFF, 0x68, 0x02, 0x03}, (void *)S4R_CConfigManager_GetIntIfPresent, "config::CConfigManager::GetIntIfPresent (0x598470; thiscall; ret 0xC; virtual slot 13)"},
+    {0x005987E0, {0x6A, 0xFF, 0x68, 0x52, 0x03}, (void *)S4R_CConfigManager_GetFloatIfPresent, "config::CConfigManager::GetFloatIfPresent (0x5987E0; thiscall; ret 0xC; float; virtual slot 14)"},
+    {0x00598BA0, {0x6A, 0xFF, 0x68, 0xA2, 0x03}, (void *)S4R_CConfigManager_GetStringIfPresent, "config::CConfigManager::GetStringIfPresent (0x598BA0; thiscall; ret 0x10; virtual slot 15)"},
+    {0x00597DC0, {0x6A, 0xFF, 0x68, 0x49, 0x02}, (void *)S4R_CConfigManager_LookupDelimitedValue, "config::CConfigManager::LookupDelimitedValue (0x597DC0; thiscall; one arg; ret 4)"},
+    {0x00597600, {0x6A, 0xFF, 0x68, 0x11, 0x02}, (void *)S4R_CConfigManager_ParseConfigEntry, "CConfigManager::ParseConfigEntry (stdcall, 0x597600)"},
+    {0x00597B80, {0x6A, 0xFF, 0x68, 0x32, 0x02}, (void *)S4R_CConfigManager_ParseIntList, "CConfigManager::ParseIntList (0x597B80)"},
     {0x00542C60, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)::game::states::menus::CStateEcoStatistic::DialogProc, "CStateEcoStatistic::DialogProc (0x542C60; cdecl; dialog 0x16)"},
     {0x00538AF0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)::game::states::menus::CStateEndStatistic::DetailsDialogProc, "CStateEndStatistic::DetailsDialogProc (0x538AF0; cdecl; dialog 0x15)"},
     {0x0058E3B0, {0x6A, 0xFF, 0x68, 0x29, 0xF8}, (void *)io::xml::S4R_XmlTypeToken_ConstructAttDefaultList, "io::xml::XmlTypeTokens::ConstructAttDefaultList (0x58E3B0; no arguments; plain ret)"},

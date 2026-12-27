@@ -12,6 +12,8 @@
  *   0x58F260 DestroyBody (thiscall, no arguments; ret 0): releases value (ReleaseShared, cleared), then XmlNode::DestroyBase.
  *   0x58F3C0 and 0x58F500 CopyValue (virtual slots 1 and 2 of 0x604D00; thiscall, hidden result, ret 4): copy of value.
  *   0x58F640 IsNodeType (virtual slot 3; thiscall, ret 4): true for type 3 only.
+ *   0x5A17A0 Write (virtual slot 5, vtable 0x604D14; thiscall, one stack argument: the writer; ret 4): the value with each quote
+ *            written as "&quote;", in XmlTextNode_Write.cpp.
  * Constructed here: 0x58F2B0 (ConstructText) and the clone of slot 4, 0x58F660 (CloneWithOwner, allocates 0x28 bytes).
  *   0x58F120 is the other constructor of this vtable; it is not ported yet (XmlNode.hpp).
  */
@@ -21,6 +23,7 @@
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "io/xml/XmlNode.hpp"
+#include "io/xml/XmlTextWriter.hpp"
 
 namespace io {
 namespace xml {
@@ -47,6 +50,10 @@ public:
      * the DOM TEXT_NODE type. The original calls 0x58F100 (returns false) for every other type; that result is folded in here. */
     bool IsNodeType(uint32_t type) const;
 
+    /* 0x5A17A0 (vtable 0x604D00 slot 5; thiscall, one stack argument: the XML text writer; ret 4): writes the value to the writer's
+     * output with each quote character replaced by "&quote;". A single space is skipped unless the writer is suspended. */
+    void Write(io::xml::XmlTextWriter *writer);
+
     msvc6::MsvcString value; /* +0x18 (guess: the text of the node) */
 };
 
@@ -57,6 +64,7 @@ XmlTextNode *CC_THISCALL S4R_XmlTextNode_ScalarDeletingDtor(XmlTextNode *self, u
 void CC_THISCALL S4R_XmlTextNode_DestroyBody(XmlTextNode *self);                               /* 0x58F260 */
 msvc6::MsvcString *CC_THISCALL S4R_XmlTextNode_CopyValue(XmlTextNode *self, msvc6::MsvcString *out); /* 0x58F3C0 and 0x58F500; ret 4 */
 bool CC_THISCALL S4R_XmlTextNode_IsNodeType(XmlTextNode *self, uint32_t type);                   /* 0x58F640; ret 4 */
+void CC_THISCALL S4R_XmlTextNode_Write(XmlTextNode *self, io::xml::XmlTextWriter *writer);     /* 0x5A17A0; ret 4 */
 XmlTextNode *CC_THISCALL S4R_XmlTextNode_ConstructText(XmlTextNode *self, game::COwnedObjectList *owner,
                                                        const msvc6::MsvcString *source);     /* 0x58F2B0; ret 8 */
 XmlTextNode *CC_THISCALL S4R_XmlTextNode_CloneWithOwner(XmlTextNode *self, game::COwnedObjectList *owner); /* 0x58F660; ret 4 */

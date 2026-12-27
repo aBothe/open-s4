@@ -13,7 +13,7 @@
  * factory 0x4D18F0). Rebuilt: the factory 0x4D18F0, the ctor 0x4D1950, the deleting dtor 0x4D1D70, the dtor 0x4D1D90,
  * Run 0x4D2620, Open 0x4D3190, the map list clear 0x4D2530 and the list entry dtor 0x4D2580.
  * Also rebuilt: the map scanner ScanMaps 0x4D1DF0 (the ctor calls it), the selection SelectEntry 0x4D31C0 and the list
- * refresh RefreshEntries 0x4D3710. Not rebuilt: HandleEvent 0x4D2690 (slot 2 of the vtable, the original runs).
+ * refresh RefreshEntries 0x4D3710 and the event handler HandleEvent 0x4D2690 (slot 2 of the vtable; CStateLobbyMapSettings_Events.cpp).
  * The list (1000 slots from 0x7B778C) holds the maps found by the scanner; the list is freed by the dtor. */
 namespace game::states::lobby {
 
@@ -50,6 +50,7 @@ public:
     explicit CStateLobbyMapSettings(int flag); /* 0x4d1950 (the factory passes the flag; the low byte is kept) */
     ~CStateLobbyMapSettings() override;        /* 0x4d1d90 (deleting: 0x4d1d70) */
     bool Run() override;                       /* 0x4d2620 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4d2690 (ret 4; CStateLobbyMapSettings_Events.cpp) */
     void Open();                               /* 0x4d3190: OpenDialog(3 or 0x12, 0x53DC40) */
     void SortEntries();                        /* 0x4d3720: bubble sort of the map list by 0x4d3780 (void: eax is not a result) */
     int ScanMaps();                            /* 0x4d1df0 (thiscall, no stack arguments, ret 0): fills the list with the maps; returns their count */
@@ -78,6 +79,7 @@ static_assert(sizeof(CStateLobbyMapSettings) == 0x14, "CStateLobbyMapSettings is
 ::game::states::lobby::CStateLobbyMapSettings *CC_THISCALL S4R_CStateLobbyMapSettings_DeletingDtor(::game::states::lobby::CStateLobbyMapSettings *self, int flags); /* 0x4d1d70 */
 void CC_THISCALL S4R_CStateLobbyMapSettings_dtor(::game::states::lobby::CStateLobbyMapSettings *self);   /* 0x4d1d90 */
 bool CC_THISCALL S4R_CStateLobbyMapSettings_Run(::game::states::lobby::CStateLobbyMapSettings *self);    /* 0x4d2620 */
+bool CC_THISCALL S4R_CStateLobbyMapSettings_HandleEvent(::game::states::lobby::CStateLobbyMapSettings *self, const engine::CEvn_Event *ev); /* 0x4d2690 (ret 4) */
 void CC_THISCALL S4R_CStateLobbyMapSettings_Open(::game::states::lobby::CStateLobbyMapSettings *self);   /* 0x4d3190 */
 void CC_THISCALL S4R_CStateLobbyMapSettings_SortEntries(::game::states::lobby::CStateLobbyMapSettings *self); /* 0x4d3720 */
 void CC_THISCALL S4R_CStateLobbyMapSettings_ClearEntries(::game::states::lobby::CStateLobbyMapSettings *self); /* 0x4d2530 */

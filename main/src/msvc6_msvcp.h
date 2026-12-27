@@ -5,6 +5,7 @@
 #include "msvc6.h"
 
 #define msvcp_wstring_ctor                       ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C139C))
+#define msvcp_string_find                        ((unsigned(CC_THISCALL*)(const msvc6::MsvcString*, const char*, unsigned, unsigned))IAT_PTR(0x005C13A4))
 #define msvcp_string_copy_ctor                   ((msvc6::MsvcString*(CC_THISCALL*)(msvc6::MsvcString*, const msvc6::MsvcString*))IAT_PTR(0x005C13B0))
 #define msvcp_string_append                      ((msvc6::MsvcString*(CC_THISCALL*)(msvc6::MsvcString*, const char*, unsigned))IAT_PTR(0x005C13BC))
 #define msvcp_wstring_dtor                       ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C1410))
@@ -26,6 +27,8 @@
 #define msvcp_wstring_concat_cstr                ((msvc6::MsvcWString*(CC_CDECL*)(msvc6::MsvcWString*, const wchar_t*, const msvc6::MsvcWString*))IAT_PTR(0x005C14BC))
 #define msvcp_string_concat_cstr                 ((msvc6::MsvcString*(CC_CDECL*)(msvc6::MsvcString*, const msvc6::MsvcString*, const char*))IAT_PTR(0x005C14C0))
 #define msvcp_string_equals                      ((bool(CC_CDECL*)(const msvc6::MsvcString*, const msvc6::MsvcString*))IAT_PTR(0x005C14C4))
+/* std::operator<(const string &, const string &) (the original's ??M...std@@YA_N...), cdecl */
+#define msvcp_string_less                        ((bool(CC_CDECL*)(const msvc6::MsvcString*, const msvc6::MsvcString*))IAT_PTR(0x005C1518))
 #define msvcp_wstring_erase                      ((msvc6::MsvcWString*(CC_THISCALL*)(msvc6::MsvcWString*, unsigned, unsigned))IAT_PTR(0x005C14C8))
 #define msvcp_wstring_nullstr                    ((const wchar_t *)IAT_PTR(0x005C14D8))
 #define msvcp_wstring_tidy                       ((void(CC_THISCALL*)(msvc6::MsvcWString*, bool))IAT_PTR(0x005C14DC))

@@ -280,3 +280,94 @@ void *CC_THISCALL S4R_ConfigSection_KeyValue_599BB0(msvc6::Tree<msvc6::TreeNode<
     S4R_NO_TAIL_JUMP();
     return value;
 }
+
+namespace {
+
+/* the element of a key of a section, without inserting anything: the section is found or created (FindSection, create = true, as the
+ * original does), then the key is looked up; null when the section or the key is missing. The name and the key are released before
+ * the element is used by the caller. */
+config::CConfigVar *PresentElement(CConfigManager *manager, const char *sec, const char *key)
+{
+    ConfigSection *section = nullptr;
+    {
+        MsvcString name;
+        name.Init(sec);
+        msvc6::UnwindGuard release([&name] { name.ReleaseShared(); });
+        section = manager->FindSection(&name, true);
+    }
+    if (section == nullptr)
+        return nullptr;
+
+    MsvcString keyStr;
+    keyStr.Init(key);
+    msvc6::UnwindGuard release([&keyStr] { keyStr.ReleaseShared(); });
+    ValueNode *node = FindKeyNode(section, &keyStr);
+    if (node == KeyMapHead(section))
+        return nullptr;
+    return static_cast<config::CConfigVar *>(ElementOf(node));
+}
+
+} /* namespace */
+
+/* 0x598470 (virtual slot 13; thiscall, three stack arguments: the section, the key and the default; ret 0xC; returns eax): the
+ * element's int (its virtual slot 0), or the default when the section or the key is missing. The original also copies the low byte
+ * of the default into the key string's allocator byte. */
+int32_t CConfigManager::GetIntIfPresent(const char *sec, const char *key, int32_t defaultValue)
+{
+    config::CConfigVar *element = PresentElement(this, sec, key);
+    if (element == nullptr)
+        return defaultValue;
+    return element->IntValue();
+}
+
+int32_t CC_THISCALL S4R_CConfigManager_GetIntIfPresent(CConfigManager *self, const char *sec, const char *key, int32_t defaultValue)
+{
+    const int32_t value = self->GetIntIfPresent(sec, key, defaultValue);
+    S4R_NO_TAIL_JUMP();
+    return value;
+}
+
+/* 0x5987E0 (virtual slot 14; as 0x598470 with a float default, returned in st0): the element's float (its virtual slot 1), or the
+ * default when the section or the key is missing. */
+float CConfigManager::GetFloatIfPresent(const char *sec, const char *key, float defaultValue)
+{
+    config::CConfigVar *element = PresentElement(this, sec, key);
+    if (element == nullptr)
+        return defaultValue;
+    return element->FloatValue();
+}
+
+float CC_THISCALL S4R_CConfigManager_GetFloatIfPresent(CConfigManager *self, const char *sec, const char *key, float defaultValue)
+{
+    const float value = self->GetFloatIfPresent(sec, key, defaultValue);
+    S4R_NO_TAIL_JUMP();
+    return value;
+}
+
+/* 0x598BA0 (virtual slot 15; thiscall: the hidden result string, the section, the key and the default (const std::string *); ret 0x10;
+ * returns the result): the element's string (its virtual slot 2 writes the result), or a copy of the default when the section or the
+ * key is missing. Nothing is inserted. */
+MsvcString *CConfigManager::GetStringIfPresent(MsvcString *out, const char *sec, const char *key, const MsvcString *def)
+{
+    config::CConfigVar *element = PresentElement(this, sec, key);
+    if (element != nullptr) {
+        /* virtual slot 2 of the element (the string variable's Value, 0x5997F0; the original calls the slot, not 0x431180) */
+        ((MsvcString * (CC_THISCALL *)(void *, MsvcString *))VFUNC(element, 2))(element, out);
+        return out;
+    }
+
+    out->allocator = def->allocator;
+    out->ptr       = nullptr;
+    out->len       = 0;
+    out->res       = 0;
+    MSVCP60_AssignStr(out, def, 0, MSVCP60_npos);
+    return out;
+}
+
+MsvcString *CC_THISCALL S4R_CConfigManager_GetStringIfPresent(CConfigManager *self, MsvcString *out, const char *sec, const char *key,
+                                                              const MsvcString *def)
+{
+    MsvcString *result = self->GetStringIfPresent(out, sec, key, def);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

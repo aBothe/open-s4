@@ -215,7 +215,6 @@ config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-
 - The owner of `game::map::TileIdSet` (0x51E9F0, 0x51EA00) is not identified.
 - **0x526330**: the table C loop of 0x526260 (ship registry). Open: the meaning of the four entries per bucket (cell
   ids, packed) and the second counter table at 0x9F94C0. Tables B and C are at 0x9F8CB4 and 0x9F94B4.
-- **0x4C1640**: the CStateBriefing OK handler (BUGS rows 8 and 9).
 
 ### 3.2 Effects and the x87 helper
 
@@ -272,24 +271,23 @@ config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-
 - **Decorative walkers**: the caller 0x42E680 of `CNotifyExceptMushroomfarmer::Filter` is original.
 - **Search callers**: 0x523A14, 0x524EF4, 0x52512A and 0x5254AF (the CAStar64 search callers from the walkers) are
   outside the family and are original by design.
-- **In-game GUI**: 0x5394C0 (called by rebuilt code), 0x538AF0 and 0x542C60 (statistics dialog procedures), 0x54F720,
+- **In-game GUI**: 0x5394C0 (called by rebuilt code), 0x54F720,
   0x5505D0.
 - **Game host and network**: 0x5747F0, 0x577AD0, 0x57A310 (join-record family, layout `SJoinRecord`), 0x577260, 0x578220,
   0x57AB40 (need unwind guards), 0x577ED0 (argument layout unresolved), 0x5754C0, 0x57EA30 (network
   engine constructor; reads uninitialised stack bytes).
 - **Lobby** (needs multiplayer tests: two game instances, or a host and a client on one machine): HandleEvent of
-  CStateLobbyConnect (0x4CC4A0) and CStateLobbyMapSettings (0x4D2690), the CStateLobbyGameSettings constructor (0x4CD0A0,
-  FuncInfo 0x5B7D8F not decoded), 0x4CD740.
+  CStateLobbyConnect (0x4CC4A0), the CStateLobbyGameSettings constructor (0x4CD0A0, FuncInfo 0x5B7D8F not decoded),
+  0x4CD740.
 - **Map and object loading**: 0x473030, 0x475A50 (map object loader; FuncInfo 0x6113F0 has 8 states and a try block),
   0x46B990 (`LoadVehicles`: the read of [ebp+0xB] is not explained), 0x456610 (settlerValues.xml loader).
-- **Config and XML**: CConfigManager RegisterTable 0x598020 (the stack offsets of its string temporaries are unsettled),
-  Register 0x5990C0, Save 0x598D60; 0x596270, 0x596A70, 0x5A2D50 (inline MSVCP60 containers); 0x408770 (`RegisterClass`:
+- **Config and XML**: the config reader (0x596E70, 0x5970A0, 0x596C20, 0x596900, 0x596A70, 0x5963E0), the
+  CEncodedTextFile constructor 0x5A2D50 (callees 0x589F90 and 0x58A0E0, 9 unwind states); 0x408770 (`RegisterClass`:
   the signature of its tree insert 0x409380 is not reconciled). VC6 `std::` tree, vector and deque instances stay original.
 - **Others**: 0x420B50 (the largest; loads BuildingInfo.xml through unidentified helpers, about 590 calls), 0x4034F0 (TSparseMapU8 save: its chain loop looks endless
   as read), 0x4100E0, 0x4783A0 with 0x478B80 (deque assignment).
-- **Looked at, game code, not ported** (no blocker recorded): 0x466840, 0x471CC0, 0x4CCC20, 0x4CCCF0, 0x4F57C0, 0x50BED0
-  (chain walk, BUGS 242), 0x51CF60, 0x582EC0, 0x5931E0, 0x593790, 0x593850, 0x593A40, 0x594270, 0x595CF0, 0x596C20,
-  0x5970A0, 0x597B80, 0x599BB0, 0x599D30, 0x59A150, 0x59EC00 (looks like CRT), and functions of the XML reader.
+- **Looked at, game code, not ported** (no blocker recorded): 0x466840, 0x471CC0, 0x4F57C0, 0x50BED0
+  (chain walk, BUGS 242), 0x51CF60, 0x582EC0, 0x593850, 0x593A40, 0x594270, 0x595CF0, 0x599BB0, 0x599D30, 0x59A150, 0x59EC00 (looks like CRT), and functions of the XML reader.
 - **Lua 3.2.1 core** (about 0x5A3470-0x5AFE00, 438 functions, 45 KB, statically linked): **replaced** (2026-12-25) by
   the upstream library in `dependencies/lua-3.2.1`, built into the DLL. `lua/LuaCore.cpp` calls it, and the 61 wrapped
   entries of the exe are hooked to the same functions. The other 377 functions are no longer reached: campaign start,
@@ -351,6 +349,20 @@ Left as library code: the vector, list and map destructors and inserts (0x4A96D0
 0x405C90), and the unwind copy 0x4039F0.
 
 `tools/checkrets.py` finds `kHooks` by its WinMain entry: WinMain stays first, or the entries above it are not checked.
+
+Last wave (hook total 6906): 107 hooks, among them the static initialisers and once-guards, more XML writers and node
+functions, the config store, destructor, register, save and line-parser functions, the briefing and lobby map settings
+HandleEvent (0x4C1640, 0x4D2690), the sector queue routine 0x49CD00 and 0x4A5400. This settles 0x4C1640 (mayans1 save
+and load ran), 0x4D2690, 0x49CD00, 0x598020, 0x5990C0, 0x598D60 and 0x596270 from the lists above. Hit counts were not
+gathered, so which of the new hooks ran is not known; the multiplayer paths of 0x4D2690 cannot have run.
+
+- A port that returned 0 where 0x598470 / 0x5987E0 return their default argument changed the dark-test seed. Seed traces
+  catch config faults, so compare them after config changes.
+- 0x49CD00: the second-pass cleanup of kind 10 always pops from the back; the original pops from the front in one
+  distance case. Both leave the list empty.
+- 0x5904F0 and 0x593E00 are slot 2 of AttDefaultList and XmlDocument, but the members are still named as XmlElement's.
+- 0x5A28D0 (named XmlDeclaration::Write) is slot 5 of the XmlDocument vtable 0x604DF4.
+- Not ported: the network host 0x5754C0 (about 7 KB to 0x57703D, about 20 unported callees, needs multiplayer).
 
 ## 4. Merge candidates (report only, no code change)
 

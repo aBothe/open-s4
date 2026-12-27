@@ -24,12 +24,17 @@
 #include "msvc6_string.h"
 #include "game/COwnedObjectList.hpp"
 #include "io/xml/XmlNode.hpp"
+#include "io/xml/XmlTextWriter.hpp"
 
 namespace io {
 namespace xml {
 
 class XmlCDataNode : public XmlNode {
 public:
+    /* 0x593790 (vtable 0x604DDC slot 4, reached through the thunk 0x593840; thiscall, one stack argument: the owner list; ret 4;
+     * returns the new node, or null). The copy takes the value of this node through its virtual slot 1 (CopyValue). */
+    XmlCDataNode *CloneWithOwner(game::COwnedObjectList *owner);
+
     /* 0x58EA50 (thiscall, no arguments; ret 0): the derived part of the destructor, then the base part (DestroyBase). */
     void DestroyBody();
 
@@ -43,6 +48,10 @@ public:
      * CDATA_SECTION_NODE type. The original's other path calls 0x58F100, which only returns false. */
     static bool IsKind(uint32_t kind);
 
+    /* 0x5A2700 (vtable 0x604DDC slot 5; thiscall, one stack argument: the XML text writer; ret 4): writes "<![CDATA[", the value,
+     * "]]>" to the writer's output, then the writer's line feed (FlushPending) and the level-leave (MarkLevelLeft). Enters a level first. */
+    void Write(io::xml::XmlTextWriter *writer);
+
     msvc6::MsvcString value; /* +0x18 (guess: the text of the section) */
 };
 
@@ -54,9 +63,11 @@ XmlCDataNode *CC_THISCALL S4R_XmlCDataNode_ConstructCData(XmlCDataNode *self, ga
 XmlCDataNode *CC_THISCALL S4R_XmlCDataNode_ConstructCDataWithDefaultOwner(XmlCDataNode *self,
                                                                  const msvc6::MsvcString *value); /* 0x5932A0; ret 4 */
 bool CC_THISCALL S4R_XmlCDataNode_IsKind(XmlCDataNode *self, uint32_t kind); /* 0x593770; ret 4 */
+XmlCDataNode *CC_THISCALL S4R_XmlCDataNode_CloneWithOwner(XmlCDataNode *self, game::COwnedObjectList *owner); /* 0x593790; ret 4 */
 /* thunks of the destructor: the scalar deleting destructor returns this in eax */
 XmlCDataNode *CC_THISCALL S4R_XmlCDataNode_ScalarDeletingDtor(XmlCDataNode *self, uint32_t flags); /* 0x5933C0; ret 4 */
 void CC_THISCALL S4R_XmlCDataNode_DestroyBody(XmlCDataNode *self);                                 /* 0x58EA50 */
+void CC_THISCALL S4R_XmlCDataNode_Write(XmlCDataNode *self, io::xml::XmlTextWriter *writer); /* 0x5A2700; ret 4 */
 
 } // namespace xml
 } // namespace io

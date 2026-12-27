@@ -157,6 +157,17 @@ void CConfigVar::SetVtableOnly()
     StoreVtable(this, VTBL_ConfigVar);
 }
 
+/* the once-guard of the static initialisers (see the declaration): the flag bit is tested, set, and then the object's vptr is stored */
+void CConfigVar::OnceVtableGuard(uintptr_t flagAddress, uint8_t bit, uintptr_t objectAddress)
+{
+    uint8_t *const flags = reinterpret_cast<uint8_t *>(flagAddress);
+    if ((*flags & bit) != 0) {
+        return;
+    }
+    *flags = static_cast<uint8_t>(*flags | bit);
+    reinterpret_cast<CConfigVar *>(objectAddress)->SetVtableOnly();
+}
+
 void CC_THISCALL S4R_CConfigVar_SetVtableOnly(CConfigVar *self)
 {
     self->SetVtableOnly();

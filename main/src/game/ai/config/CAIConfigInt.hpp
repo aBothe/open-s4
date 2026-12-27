@@ -160,4 +160,15 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterTrojanMilitary
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterTrojanMilitarySpellChanceSoldier();   /* 0x515AE0 */
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterTrojanMilitarySpellChanceNone();   /* 0x515B30 */
 
+/* the once-guards of the static objects (cdecl, no arguments, ret 0; CAIConfigIntOnceGuards.cpp) */
+void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterRequiredMana();     /* 0x431380 */
+void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterRequiredBoards();   /* 0x4313E0 */
+void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterRequiredIron();     /* 0x431440 */
+void CC_CDECL S4R_CAIConfigInt_OnceGuardManaCostRot();                /* 0x4599B0 */
+void CC_CDECL S4R_CAIConfigInt_OnceGuardManaCostTeleport();           /* 0x459A10 */
+void CC_CDECL S4R_CAIConfigInt_OnceGuardManaCostEnslave();            /* 0x459A70 */
+void CC_CDECL S4R_CAIConfigInt_OnceGuardShamanManaPool();             /* 0x459AD0 */
+void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterHitpoints();        /* 0x46F640 */
+void CC_CDECL S4R_CAIConfigInt_OnceGuardManakopterArmor();            /* 0x46F6A0 */
+
 #endif

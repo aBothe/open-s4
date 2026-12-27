@@ -18,6 +18,10 @@ struct StaticStringsAt7B7618 {
 
     /* 0x4CCF20 (thiscall, no arguments; ret 0): releases the strings in the original's order (+0x34, +0x24, +0x14, +0x04) */
     void Destroy();
+
+    /* 0x4CCFF0 (thiscall, no arguments; ret 0): the four strings get the allocator byte of the object's address (the top byte
+       of ecx), then ptr, len and res are zero */
+    void Construct();
 };
 
 static_assert(offsetof(StaticStringsAt7B7618, wideStringAt04) == 0x04, "wideStringAt04");
@@ -29,5 +33,7 @@ static_assert(offsetof(StaticStringsAt7B7618, stringAt34) == 0x34, "stringAt34")
 
 /* hook thunk of StaticStringsAt7B7618::Destroy (0x4CCF20) */
 void CC_THISCALL S4R_StaticStringsAt7B7618_Destroy(game::unnamed::StaticStringsAt7B7618 *self);
+/* hook thunk of StaticStringsAt7B7618::Construct (0x4CCFF0) */
+void CC_THISCALL S4R_StaticStringsAt7B7618_Construct(game::unnamed::StaticStringsAt7B7618 *self);
 
 #endif

@@ -4,7 +4,7 @@
  * @details
  *   `src/game/states/lobby/CStateLobbyMapSettings.cpp` (+ `.hpp`)
  *   factory 0x4D18F0, ctor 0x4D1950, deleting dtor 0x4D1D70, dtor 0x4D1D90, Run 0x4D2620, Open 0x4D3190, list clear 0x4D2530, list entry dtor 0x4D2580
- *   The Map Settings screen (reached by Create on the Connect screen): the map list, the game settings controls and the wide game name ("%s's Game" when the name text is "dummy"). The map scanner ScanMaps 0x4D1DF0 (called by the ctor), SelectEntry 0x4D31C0 and RefreshEntries 0x4D3710 are rebuilt from the listings. HandleEvent 0x4D2690 is not rebuilt; it runs as the original.
+ *   The Map Settings screen (reached by Create on the Connect screen): the map list, the game settings controls and the wide game name ("%s's Game" when the name text is "dummy"). The map scanner ScanMaps 0x4D1DF0 (called by the ctor), SelectEntry 0x4D31C0 and RefreshEntries 0x4D3710 are rebuilt from the listings; HandleEvent 0x4D2690 is in CStateLobbyMapSettings_Events.cpp.
  *   Run in the game: the screen (Multiplayer, icon c, Create) was byte-identical to the original before the scanner port; the scanner, SelectEntry, the unwind frames (the original's SEH cleanup is not reproduced) and HandleEvent were not built or run.
  */
 
@@ -14,7 +14,7 @@
  * clear 0x4D2530, the list entry dtor 0x4D2580 and the sort comparator 0x4D3780 (CompareEntries; original addresses).
  * Also rebuilt: the map scanner ScanMaps 0x4D1DF0 (called by the ctor at its end; fills the list), the selection
  * SelectEntry 0x4D31C0 and the list refresh RefreshEntries 0x4D3710 (written from the listings; not yet built or run).
- * Not rebuilt: HandleEvent 0x4D2690 (the original runs through the vtable).
+ * HandleEvent 0x4D2690 is rebuilt in CStateLobbyMapSettings_Events.cpp (the vtable slot 2).
  * Also rebuilt: the dialog refresh RefreshDialog 0x53D690 and the list rows RefreshList 0x53CF90.
  * Original code called by address (boundary): the net object's deleting dtor (vtable slot 0),
  * the dialog procedure 0x53DC40, the player name copy 0x4BDAE0, the dtor of CGameSettings 0x4EDF10 (through the

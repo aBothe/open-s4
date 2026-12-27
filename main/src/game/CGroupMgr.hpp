@@ -18,6 +18,10 @@ public:
        code calls its slots with an object id and saves it as the GROUPS chunk. */
     static CGroupMgr *Current() { return GAME_VAR(CGroupMgr *, 0x0062C8DC); }
 
+    /* 0x475020 (cdecl, no arguments; ret 0): the static initialiser of the object at 0x733B00 (Instance()): the entries' dwords at +0x68
+     * are cleared, then the vptr 0x5CC298 is stored (CGroupMgr_InitializeInstance.cpp) */
+    static void InitializeInstance();
+
     /* the entry table index for (a, b): 11 * a + b */
     static uint32_t EntryIndex(uint32_t a, uint32_t b) { return 11u * a + b; }
 
@@ -200,6 +204,7 @@ void CC_THISCALL S4R_CGroupMgr_ProcessTable(CGroupMgr *self, uint32_t kind);
 bool CC_THISCALL S4R_CGroupMgr_RemoveWord(CGroupMgr *self, uint32_t group, uint32_t index, uint32_t kind);
 bool CC_THISCALL S4R_CGroupMgr_AddWord(CGroupMgr *self, uint32_t group, uint32_t index, uint32_t kind);
 void CC_STDCALL S4R_CGroupMgr_Load(CGroupMgr *group, io::stream::CMemStream *ar);
+void CC_CDECL S4R_CGroupMgr_InitializeInstance();   /* 0x475020 (cdecl, no arguments, ret 0) */
 void CC_STDCALL S4R_CGroupMgr_Save(CGroupMgr *group, io::stream::CMemStream *ar);
 /* the hook entry for 0x474C70 (vtable slot 10: stdcall shape, the object in ecx is ignored; ret 0x14) */
 void CC_STDCALL S4R_CGroupMgr_DispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, uint32_t y, uint32_t flags);

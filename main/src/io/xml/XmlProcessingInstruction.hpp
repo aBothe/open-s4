@@ -21,6 +21,7 @@
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "io/xml/XmlNode.hpp"
+#include "io/xml/XmlTextWriter.hpp"
 
 namespace io {
 namespace xml {
@@ -35,11 +36,21 @@ public:
      * 0x00A32A60 (XmlNode::DefaultOwnerList). */
     void ConstructInstructionWithDefaultOwner(const msvc6::MsvcString *name, const msvc6::MsvcString *value);
 
+    /* 0x5931E0 (vtable 0x604DC4 slot 4, reached through the thunk 0x593290; thiscall, one stack argument: the owner list; ret 4;
+     * returns the new node, or null). The copy takes the value of this node through its virtual slot 1 (CopyValue); the name is
+     * a copy of this node's name (ConstructInstruction takes this node's name at +0x04). */
+    XmlProcessingInstruction *CloneWithOwner(game::COwnedObjectList *owner);
+
     /* 0x58E8E0 (thiscall, no arguments; ret 0): the derived part of the destructor, then the base part (DestroyBase). */
     void DestroyBody();
 
     /* 0x5931C0 (slot 3; thiscall, one stack argument: the kind; ret 4): kind == 7 */
     static bool IsKind(uint32_t kind);
+
+    /* 0x5A24A0 (vtable 0x604DC4 slot 5; thiscall, one stack argument: the XML text writer; ret 4): writes "<?", the name, then
+     * " " and the value when the value is not empty, "?>" to the writer's output; then the writer's line feed (FlushPending) and
+     * the level-leave (MarkLevelLeft). Enters a level first. */
+    void Write(io::xml::XmlTextWriter *writer);
 
     msvc6::MsvcString value; /* +0x18 (guess: the text of the instruction) */
 };
@@ -54,10 +65,13 @@ XmlProcessingInstruction *CC_THISCALL S4R_XmlProcessingInstruction_ConstructInst
                                                                                         const msvc6::MsvcString *value); /* 0x592DD0; ret 0xC */
 XmlProcessingInstruction *CC_THISCALL S4R_XmlProcessingInstruction_ConstructInstructionWithDefaultOwner(
     XmlProcessingInstruction *self, const msvc6::MsvcString *name, const msvc6::MsvcString *value); /* 0x592C30; ret 8 */
+XmlProcessingInstruction *CC_THISCALL S4R_XmlProcessingInstruction_CloneWithOwner(XmlProcessingInstruction *self,
+                                                                                   game::COwnedObjectList *owner); /* 0x5931E0; ret 4 */
 /* thunks of the destructor: the scalar deleting destructor returns this in eax */
 XmlProcessingInstruction *CC_THISCALL S4R_XmlProcessingInstruction_ScalarDeletingDtor(XmlProcessingInstruction *self,
                                                                                       uint32_t flags); /* 0x592DB0; ret 4 */
 void CC_THISCALL S4R_XmlProcessingInstruction_DestroyBody(XmlProcessingInstruction *self);               /* 0x58E8E0 */
+void CC_THISCALL S4R_XmlProcessingInstruction_Write(XmlProcessingInstruction *self, io::xml::XmlTextWriter *writer); /* 0x5A24A0; ret 4 */
 
 } // namespace xml
 } // namespace io

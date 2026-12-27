@@ -21,6 +21,9 @@ public:
     /* 0x431300, 0x48B430, 0x4B30C0, 0x4F0970, 0x5996C0, 0x5996F0, 0x599770, 0x5997E0 and 0x599C90 (thiscall, no arguments, ret 0):
      * the base-part store of CConfigVar, the same vptr store as DtorBody without the rest of its body. Only the vptr at +0x00. */
     void SetVtableOnly();
+    /* the once-guard of a static CConfigVar (0x431380, 0x4313E0, 0x431440, 0x4599B0, 0x459A10, 0x459A70, 0x459AD0, 0x46F640, 0x46F6A0,
+     * 0x48B450): when bit is clear in the flag byte at flagAddress, the bit is set and SetVtableOnly runs on the object at objectAddress. */
+    static void OnceVtableGuard(uintptr_t flagAddress, uint8_t bit, uintptr_t objectAddress);
     /* 0x431350 (slot 9 of 0x5C5A40, thiscall, ret 4): the scalar deleting destructor. Runs DtorBody, then deletes the object when
      * flags bit 0 is set (test byte [esp+4], 1; call 0x5AFEF6). Returns this. */
     CConfigVar *DeletingDestructor(uint32_t flags);

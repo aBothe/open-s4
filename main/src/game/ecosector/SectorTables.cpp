@@ -3,7 +3,7 @@
  * @brief game
  * @details
  *   three loops over the 0x3FFF entries of the table at +0x18 of an object (0x4A0920, 0x4A0940, 0x4A0960): each non-NULL entry is passed as this to a helper (0x49CD00, 0x49BF80, 0x49C3F0). Called in a row from 0x4B2905.
- *   0x49BF80 is ported as CEcoSector::ProcessPendingKinds and 0x49C3F0 as CEcoSector::ProcessKindFlags (this file). 0x49CD00 is still original. Not built or tested in this wave.
+ *   0x49BF80 is ported as CEcoSector::ProcessPendingKinds and 0x49C3F0 as CEcoSector::ProcessKindFlags (this file). 0x49CD00 is ported as CEcoSector::ServeKindQueues (CEcoSector_ServeKindQueues.cpp). Not built or tested in this wave.
  */
 
 /*
@@ -28,22 +28,13 @@
 
 namespace game::ecosector {
 
-/* the loop shared by the two functions below */
-static void EachEntry(void *self, void (CC_THISCALL *fn)(void *))
+/* 0x4a0920: the helper at 0x49cd00 (CEcoSector::ServeKindQueues, CEcoSector_ServeKindQueues.cpp), the same loop with the member called directly */
+void CC_THISCALL S4R_SectorTable_0x4a0920(void *self)
 {
     void **p = (void **)((char *)self + 0x18);
     for (int i = 0; i < 0x3FFF; i++, p++)
         if (*p)
-            fn(*p);
-}
-
-/* 0x49CD00 (thiscall on one entry, no arguments; ret 0; not rebuilt): the per-entry helper of the table at +0x18 (name by its use) */
-#define EcoTableEntryStep ((void (CC_THISCALL *)(void *))0x0049CD00)
-
-/* 0x4a0920: the helper at 0x49cd00 */
-void CC_THISCALL S4R_SectorTable_0x4a0920(void *self)
-{
-    EachEntry(self, EcoTableEntryStep);
+            static_cast<CEcoSector *>(*p)->ServeKindQueues();
 }
 
 /* 0x4a0940: the helper at 0x49bf80 (CEcoSector::ProcessPendingKinds), the same loop with the member called directly */

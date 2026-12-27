@@ -31,12 +31,18 @@
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "game/COwnedObjectList.hpp"
+#include "io/xml/XmlTextWriter.hpp"
 
 namespace io {
 namespace xml {
 
 class XmlElement : public game::COwnedObjectList {
 public:
+    /* 0x5A1FF0 (vtable 0x604D94 slot 5; thiscall, one stack argument: the XML text writer; ret 4): writes "<name", each attribute
+     * after a space (slot 5 of each), then "/>" when there are no children, else ">", the children, "</name>". Enters a level of
+     * the writer first; the level is left with LeaveLevel (children) or MarkLevelLeft (no children). */
+    void Write(XmlTextWriter *writer);
+
     /* 0x591900 (slot 3; thiscall, one stack argument: the kind; ret 4): kind == 1 */
     static bool IsKind(uint32_t kind);
 
@@ -58,6 +64,23 @@ public:
 
     /* 0x591920 (thiscall, one stack argument: the owner; ret 4; returns the child in eax, or null) */
     XmlElement *CreateChildElement(game::COwnedObjectList *owner);
+
+    /* The three functions below concatenate the text of every child (virtual slot 2 of each child, which fills a scratch string
+     * and returns the text) and return it through the one stack argument (the result, ret 4; returns the result in eax).
+     * The text is trimmed as the function says. The names of their roles are guesses.
+     * Owner check (vtable slot 2 of each class; the bodies are the same code on the same COwnedObjectList base):
+     *   0x5904F0 is slot 2 of vtable 0x604D30 (AttDefaultList), 0x593E00 is slot 2 of vtable 0x604DF4 (XmlDocument), and only
+     *   0x591730 is slot 2 of vtable 0x604D94 (XmlElement). The two members for 0x5904F0 and 0x593E00 keep the XmlElement names
+     *   because dllmain.cpp binds those hook names; moving them to AttDefaultList and XmlDocument needs that edit. */
+
+    /* 0x5904F0 (slot 2 of AttDefaultList, see above): the concatenation, then the trailing whitespace is trimmed (0x58ED20) */
+    msvc6::MsvcString *GatherChildTextTrimRight(msvc6::MsvcString *result);
+
+    /* 0x593E00 (slot 2 of XmlDocument, see above): the concatenation, then both ends are trimmed (TrimXmlWhitespace) */
+    msvc6::MsvcString *GatherChildTextTrimmed(msvc6::MsvcString *result);
+
+    /* 0x591730 (slot 2 of XmlElement): the concatenation, then both ends are trimmed unless flag3C is set */
+    msvc6::MsvcString *GatherChildTextTrimmedUnlessFlag(msvc6::MsvcString *result);
 
     uint8_t flag2C;                 /* +0x2C: the low byte of the constructor's source argument */
     void **attributeBegin;              /* +0x30 */
@@ -81,6 +104,10 @@ XmlElement *CC_THISCALL S4R_XmlElement_ScalarDeletingDtor(XmlElement *self, uint
 void CC_THISCALL S4R_XmlElement_DestroyChildren(XmlElement *self);                                           /* 0x5915C0; ret 0 */
 void *CC_THISCALL S4R_XmlElement_FindAttribute(XmlElement *self, const char *name);                         /* 0x5919B0; ret 4 */
 XmlElement *CC_THISCALL S4R_XmlElement_CreateChildElement(XmlElement *self, game::COwnedObjectList *owner); /* 0x591920; ret 4 */
+void CC_THISCALL S4R_XmlElement_Write(XmlElement *self, XmlTextWriter *writer); /* 0x5A1FF0; ret 4 */
+msvc6::MsvcString *CC_THISCALL S4R_XmlElement_GatherChildTextTrimRight(XmlElement *self, msvc6::MsvcString *result); /* 0x5904F0; ret 4 */
+msvc6::MsvcString *CC_THISCALL S4R_XmlElement_GatherChildTextTrimmed(XmlElement *self, msvc6::MsvcString *result); /* 0x593E00; ret 4 */
+msvc6::MsvcString *CC_THISCALL S4R_XmlElement_GatherChildTextTrimmedUnlessFlag(XmlElement *self, msvc6::MsvcString *result); /* 0x591730; ret 4 */
 
 } // namespace xml
 } // namespace io
