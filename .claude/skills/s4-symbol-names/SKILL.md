@@ -16,9 +16,9 @@ table-type rules. This skill does not repeat them; it says how to find and apply
   ("The name is a guess: the field's meaning is not known.").
 - **Name the use, not the number.** `PlayerKind1ByOwnerTotal` says what the value counts; `PlayerWordE3C` says where it
   sits. Prefer a name that a reader of the caller would recognise.
-- **Record the evidence.** Each name's comment gives the original address, the offset, and the caller or string that
-  showed the meaning (for example "CountEvent (0x4B9020) adds one here"). A `static_assert(offsetof(...) == 0xNN)`
-  pins the offset.
+- **Record the evidence in the commit message**, one line per name (for example "CountEvent (0x4B9020) adds one here").
+  In the code the name speaks for itself ("Expressive names, few comments" in `s4-coding`): the origin address, a
+  `static_assert(offsetof(...) == 0xNN)` for the offset, and a note only for a guess.
 - **Names are not behaviour.** A rename must not change any byte the game reads or writes. Check it with the build,
   `tools\checkrets.py`, and a seed trace (see section 6).
 - **Lua and game-facing names stay.** Names of Lua commands (`SetFightingStrength`), hook names in `kHooks[]` that
@@ -62,7 +62,7 @@ Accept a name when at least two of these agree. Note the disagreement otherwise.
 ## 4. Make method code expressive
 A rebuilt method reads as the game's logic, with the layout and the magic numbers in one place. Apply `s4-coding`
 ("Members, not offsets", "Tables indexed by an id", "Constants") to the functions you touch. In addition:
-1. Use the field names in comments instead of offsets; keep the original address in the first line of the comment.
+1. Delete comments that the new names make redundant; keep the original address.
 2. Give the function a name that says its job when the `S4R_` name is a guess (the member name, not the address).
 3. A table-type change is verified like a rename (section 6): the trace must be identical.
 
@@ -72,7 +72,7 @@ A rebuilt method reads as the game's logic, with the layout and the magic number
 2. Gather evidence (section 2) and write the candidate name and its reasons in a short note.
 3. Rename: members, thunks, the callers inside `src\` (use `git grep -n <old>` to find them all), and any comment that
    quotes the old name. Keep old names out of `BUGS.md` rows unless the row is about that name.
-4. Update the comments with the address, offset, and the evidence.
+4. Trim the comments to what "Expressive names, few comments" in `s4-coding` allows.
 5. Add or update `static_assert(offsetof)` for every named field.
 6. Build, check, test (section 6), commit, push (section 7).
 

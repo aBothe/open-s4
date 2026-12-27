@@ -20,7 +20,23 @@ Apply the rules to new code and to the functions you touch. Do not sweep other f
 - Do not abbreviate where a full word is possible (`CellRectangle`). Names from the game (RTTI), a library or an API, and
   `i`, `x`, `y`, stay.
 - Original class names come from RTTI (`tools\rtti.py`).
-- Comment each rebuilt function with its original address, calling convention and `ret` size.
+- Comment each rebuilt function with its original address. The signature already states the calling convention and the
+  arguments.
+
+## Expressive names, few comments
+Names carry the meaning, so that the code reads as the game's logic without commentary.
+- Name members, functions, parameters, variables, constants and types after what they hold or do in the game
+  (`PlayerKind1ByOwnerTotal`, `ReleaseMapCell`), not after their place or type (`PlayerWordE3C`, `value2`, `DoSlot5`).
+  Where a comment would explain a line or a block, first try a better name or a small named helper.
+- The comment an item normally needs is its origin: the original address of a function, global or table. Do not repeat
+  what the name, the signature, the type or a `static_assert` already says (offset, size, "returns the count").
+- Comment only what the code cannot say:
+  - a guessed or unknown meaning: one line saying so and what the name rests on;
+  - a reason or a surprise: an order of side effects that matters, a hidden `eax` result, an unchecked index range;
+  - a bug of the original kept, and the listing above x87 code;
+  - in a file header: the rewrite boundary (the originals that are still called) and why a function is free.
+- A name is not a place to guess: without evidence, a neutral name (`job`, `previousListId`) and its one-line note are
+  better than a confident wrong name. The `s4-symbol-names` skill says how to find the evidence.
 
 ### Every class and struct has a namespace
 No exceptions, including small helper structs in a `.cpp` file.
@@ -69,12 +85,12 @@ No exceptions, including small helper structs in a `.cpp` file.
 
 ## Members, not offsets
 - Object data is reached through code symbols: named members and methods. When the original reads or writes a field at a
-  fixed offset (`mov eax, [ecx + 0x20]`), declare the field in the class, with its offset and size in a comment and
+  fixed offset (`mov eax, [ecx + 0x20]`), declare the field in the class and pin it with
   `static_assert(offsetof(Class, field) == 0xNN)`. A getter or setter does the reading when it needs a call or a check.
 - Table constants (a global array's address, a stride) may stay named constants in the `.cpp`'s anonymous namespace, but
   the object they index gets a type.
-- A field whose meaning is not known gets a neutral member named after its use (`job`, `walker`, `previousListId`), with
-  a comment saying where the name comes from. Unknown layout is recorded in the class header's comment.
+- A field whose meaning is not known gets a neutral member named after its use (`job`, `walker`, `previousListId`).
+  Unknown layout is recorded in the class header's comment.
 - A type counts as soon as its header exists, even if it is still a guess. When a type is introduced or extended, convert
   the raw offsets it covers in its folder and callers, and list the ones left in the commit message.
 - `offsetof` only in `static_assert`: never `offsetof(...)` arithmetic in place of an offset.
@@ -126,7 +142,7 @@ signature and `ret` size.
 Before writing a raw address or offset, look for its name: a member of the type (the header and its `static_assert`s), a
 constant or `GAME_VAR` name in the folder, a rebuilt member that already reaches the data, a DLL symbol (`disasm.py`
 annotations, `kHooks` labels). Grep the address and offset before writing, and again before the commit. If there is no
-name, add one and say in the comment where it comes from.
+name, add one.
 
 ## Constants: name the game values, keep the arithmetic
 - Name a value that means something in the game or the control flow: a probability or threshold, a kind or object id, a
