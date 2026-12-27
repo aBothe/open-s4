@@ -46,7 +46,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\compile.ps1" -Zi
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 || exit /b 1
 
 %ZIG% clang %CXXFLAGS% -c launcher\launcher.cpp -o build\obj\launcher.o || exit /b 1
-%ZIG% cc %LDFLAGS% -Wl,--subsystem,windows -o build\S4Rebuild.exe build\obj\launcher.o -luser32 -lkernel32 || exit /b 1
+rem the icon of S4Rebuild.exe (launcher\launcher.rc, s4rebuild.ico)
+%ZIG% rc /:auto-includes none /fo build\obj\launcher.res launcher\launcher.rc || exit /b 1
+%ZIG% cc %LDFLAGS% -Wl,--subsystem,windows -o build\S4Rebuild.exe build\obj\launcher.o build\obj\launcher.res -luser32 -lkernel32 || exit /b 1
 
 del /q build\*.pdb build\*.lib 2>nul
 if "%TESTS%"=="1" (echo Built build\S4Rebuild.dll with the tests and build\S4Rebuild.exe) else (echo Built build\S4Rebuild.dll and build\S4Rebuild.exe)

@@ -78,6 +78,16 @@ target_compile_options(S4RebuildLauncher PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTI
 target_link_options(S4RebuildLauncher PRIVATE -target x86-windows-gnu -Wl,--subsystem,windows)
 target_link_libraries(S4RebuildLauncher PRIVATE user32 kernel32)
 set_target_properties(S4RebuildLauncher PROPERTIES OUTPUT_NAME S4Rebuild)
+# The icon of S4Rebuild.exe (launcher/launcher.rc, s4rebuild.ico), compiled with "zig rc" as in build.cmd.
+set(S4R_LAUNCHER_RESOURCE ${CMAKE_CURRENT_BINARY_DIR}/launcher.res)
+add_custom_command(OUTPUT ${S4R_LAUNCHER_RESOURCE}
+    COMMAND ${ZIG_EXE} rc /:auto-includes none /fo ${S4R_LAUNCHER_RESOURCE} ${CMAKE_CURRENT_SOURCE_DIR}/launcher/launcher.rc
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/launcher/launcher.rc ${CMAKE_CURRENT_SOURCE_DIR}/s4rebuild.ico
+    VERBATIM)
+add_custom_target(S4RebuildLauncherResource DEPENDS ${S4R_LAUNCHER_RESOURCE})
+add_dependencies(S4RebuildLauncher S4RebuildLauncherResource)
+target_link_libraries(S4RebuildLauncher PRIVATE ${S4R_LAUNCHER_RESOURCE})
+set_property(TARGET S4RebuildLauncher APPEND PROPERTY LINK_DEPENDS ${S4R_LAUNCHER_RESOURCE})
 
 # IDE only: lists every file under main/src and main/test (headers such as s4.h, and the tests) so that
 # CLion's project tree and IntelliSense see them. Not built; the sources above are still compiled as before.
