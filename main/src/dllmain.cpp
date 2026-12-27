@@ -17,6 +17,11 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "engine/IGuiEngine.hpp"
+#include "game/states/lobby/SLobbyPlayerSlot.hpp"
+#include "util/FourSlotKeyTable.hpp"
+#include "util/FloatSectorCode.hpp"
+#include "util/IntegerSector.hpp"
 #include "util/BugreportStringInitialiser.hpp"
 #include "util/MapFormatInitialisers.hpp"
 #include "game/names/NameValuePair.hpp"
@@ -840,6 +845,49 @@ struct Hook {
 static const hooks::Hook kHooks[] = {
     /* WinMain stays the first entry: tools/checkrets.py finds the table by it and skips anything above */
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
+    {0x004A47F0, {0x6A, 0xFF, 0x68, 0xDB, 0x62}, (void *)S4R_CFutureEvents_Create, "CFutureEvents::Create (0x4A47F0; cdecl; no argument; new block + construct; returns object or 0)"},
+    {0x004A96D0, {0x51, 0x8A, 0x0D, 0x88, 0x4B}, (void *)S4R_CInputProcessor_ReleaseSelectionIds, "CInputProcessor selection id release (0x4A96D0; cdecl; atexit; flag 0x794B88 bit 0; frees 0x794C0C)"},
+    {0x004EAAE0, {0x8A, 0x0D, 0xCC, 0x8E, 0x7B}, (void *)game::StateList::Clear, "game::StateList::Clear (0x4EAAE0; cdecl; plain ret)"},
+    {0x004EBF10, {0x8B, 0x0D, 0x34, 0x2A, 0xA3}, (void *)config::CConfigManager::ZeroFullscreenMusicAndVideoSettings, "config::CConfigManager::ZeroFullscreenMusicAndVideoSettings (0x4EBF10; cdecl; plain ret)"},
+    {0x004ECC00, {0x83, 0xEC, 0x28, 0x8B, 0x44}, (void *)S4R_CheckGfxFlags, "S4R_CheckGfxFlags (0x4ECC00; cdecl; one argument; plain ret)"},
+    {0x004ECC40, {0x83, 0xEC, 0x28, 0x8B, 0x54}, (void *)S4R_CheckGfxFirstByte, "S4R_CheckGfxFirstByte (0x4ECC40; cdecl; one argument; plain ret)"},
+    {0x00508A30, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CObjectList_BuildingSectorKeyOrZero, "CObjectList::BuildingSectorKeyOrZero (0x508A30; cdecl; eax result)"},
+    {0x00508B10, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_PlayerTeams_SameTeamCountOf, "PlayerTeams::SameTeamCountOf (0x508B10; cdecl; eax result)"},
+    {0x00508B60, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_PlayerTeams_OtherTeamsCountOf, "PlayerTeams::OtherTeamsCountOf (0x508B60; cdecl; eax result)"},
+    {0x00509020, {0x8B, 0x4C, 0x24, 0x04, 0x56}, (void *)S4R_PlayerTeams_SameTeamCellWordSum, "PlayerTeams::SameTeamCellWordSum (0x509020; cdecl; eax result)"},
+    {0x005090A0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_PlayerTeams_OtherTeamsCellWordSum, "PlayerTeams::OtherTeamsCellWordSum (0x5090A0; cdecl; eax result)"},
+    {0x0050AAD0, {0x53, 0x8B, 0x1D, 0xD0, 0x76}, (void *)game::ai::S4R_CAIEvaluationTable_TraceAllTotals_50AAD0, "CAIEvaluationTable::TraceAllTotals (0x50AAD0; thiscall; ret 0)"},
+    {0x0050BC80, {0x56, 0x8B, 0xF1, 0xB9, 0x50}, (void *)S4R_CPlayerKindCursor_BeginSettler, "game::ai::CPlayerKindCursor::BeginSettler (0x50BC80; thiscall; ret 0)"},
+    {0x0050BEB0, {0x8B, 0x41, 0x08, 0x8B, 0x11}, (void *)S4R_CPlayerKindCursor_SeekWordHead, "game::ai::CPlayerKindCursor::SeekWordHead (guess; 0x50BEB0; thiscall; ret 0)"},
+    {0x0050BF50, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_CPlayerKindCursor_BeginWordHead, "game::ai::CPlayerKindCursor::BeginWordHead (0x50BF50; thiscall; ret 0)"},
+    {0x0050C220, {0x56, 0x8B, 0xF1, 0xB9, 0x80}, (void *)S4R_CPlayerKindCursor_BeginBuilding, "game::ai::CPlayerKindCursor::BeginBuilding (0x50C220; thiscall; ret 0)"},
+    {0x0050BD50, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CKindHeadCursor_Setup, "game::ai::CKindHeadCursor::Setup (0x50BD50; thiscall; ret 0xC)"},
+    {0x0050C020, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CKindHeadCursor_Setup, "game::ai::CKindHeadCursor::Setup (second copy 0x50C020; thiscall; ret 0xC)"},
+    {0x0053BFA0, {0x8A, 0x44, 0x24, 0x0C, 0x84}, (void *)S4R_SetControlFontByKind, "GuiRefresh::SetControlFontByKind (0x53BFA0; cdecl; three arguments; ret 0)"},
+    {0x0054B260, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_Dialog32_Refresh, "Dialog 0x32 refresh of the list controls by the mode (0x54B260; cdecl; ret 0)"},
+    {0x00511560, {0x6A, 0xFF, 0x68, 0xDC, 0xA9}, (void *)S4R_CAIDarkTribeSectorAI_DtorBody, "sectors::CAIDarkTribeSectorAI::DtorBody (0x511560; thiscall; ret 0)"},
+    {0x00512CF0, {0x6A, 0xFF, 0x68, 0x50, 0xAC}, (void *)S4R_CAINormalSectorAI_DtorBody, "sectors::CAINormalSectorAI::DtorBody (0x512CF0; thiscall; ret 0)"},
+    {0x00512650, {0x6A, 0xFF, 0x68, 0x1E, 0xAB}, (void *)S4R_CAINormalSectorAI_Construct, "sectors::CAINormalSectorAI::Construct (0x512650; thiscall; ret 8)"},
+    {0x0051BA40, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_IntegerSector_Of_51BA40, "util::IntegerSector::Of (0x51BA40; cdecl; plain ret)"},
+    {0x0051BC20, {0xD9, 0x44, 0x24, 0x08, 0xDC}, (void *)S4R_FloatSectorCode_Of_51BC20, "util::FloatSectorCode::Of (0x51BC20; cdecl; plain ret)"},
+    {0x005266D0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_FourSlotKeyTable_Contains_5266D0, "util::FourSlotKeyTable::Contains (0x5266D0; cdecl; plain ret)"},
+    {0x0056ACF0, {0x51, 0x8A, 0x41, 0x18, 0x53}, (void *)S4R_CPlayerInfo_CopyNameTo, "CPlayerInfo::CopyNameTo"},
+    {0x00572ED0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CClientList_AddClient, "game::net::CClientList::AddClient (0x572ED0; thiscall; ret 8; returns al)"},
+    {0x0057E1C0, {0x83, 0xEC, 0x24, 0x53, 0x56}, (void *)S4R_CMessageStacks_FrontOfFirstBusyStackViaStack, "game::net::CMessageStacks::FrontOfFirstBusyStackViaStack (0x57E1C0; thiscall; ret 4; returns out)"},
+    {0x00573700, {0x6A, 0xFF, 0x68, 0xE4, 0xE2}, (void *)S4R_CGame_InitNetwork_Construct, "CGame_InitNetwork::Construct (0x573700; thiscall; ret 4; returns this)"},
+    {0x005736A0, {0x6A, 0xFF, 0x68, 0x8B, 0xE2}, (void *)S4R_CGame_InitNetwork_Create, "CGame_InitNetwork::Create (0x5736A0; cdecl; ret 0; returns object or null)"},
+    {0x00466D70, {0x53, 0x8B, 0xD9, 0x55, 0x8B}, (void *)S4R_CFerryShip_RemoveEntryMatching, "game::simulation::CFerryShip::RemoveEntryMatching (0x466D70; thiscall; ret 4)"},
+    {0x0046F350, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_FlyingEntityBuckets_RemoveCountedAndKill, "game::simulation::FlyingEntityBuckets::RemoveCountedAndKill (0x46F350; thiscall; ret 4)"},
+    {0x00468B20, {0x56, 0x8B, 0xF1, 0x8B, 0x96}, (void *)S4R_CTransportShip_PostTargetPointAndSwapIds, "game::simulation::CTransportShip::PostTargetPointAndSwapIds (0x468B20; thiscall; ret 0)"},
+    {0x0046C2D0, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_OwnerTables_NearestOfBucket, "game::simulation::OwnerTables::NearestOfBucket (0x46C2D0; thiscall; ret 0x10)"},
+    {0x004CCC20, {0x6A, 0xFF, 0x68, 0xD9, 0x7C}, (void *)S4R_CNetGame_ResolveHostName, "CNetGame::ResolveHostName (0x4CCC20)"},
+    {0x004CCCF0, {0x6A, 0xFF, 0x68, 0xF9, 0x7C}, (void *)S4R_CGameHost_ResolveNameThroughEngine, "CGameHost::ResolveNameThroughEngine (0x4CCCF0)"},
+    {0x004D0550, {0x6A, 0xFF, 0x68, 0x8C, 0x7F}, (void *)S4R_SLobbyPlayerSlot_Construct, "SLobbyPlayerSlot::Construct (element constructor 0x4D0550)"},
+    {0x004D70A0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_IGuiEngine_CreateCurrentWithDialogProc543DB0, "IGuiEngine::CreateCurrent (0x4D70A0; dialog procedure 0x543DB0; stdcall; ret 4)"},
+    {0x004DF110, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_IGuiEngine_CreateCurrentWithDialogProc549870, "IGuiEngine::CreateCurrent (0x4DF110; dialog procedure 0x549870; stdcall; ret 4)"},
+    {0x004DF030, {0x8A, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CStateXMD3Briefing_ShowPreview, "CStateXMD3Briefing::ShowPreview (0x4DF030; stdcall; ret 4)"},
+    {0x004E2670, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_StaticStringsAt7B8AD8_Destruct, "StaticStringsAt7B8AD8::Destruct (0x4E2670; thiscall; ret 0)"},
+    {0x004F5580, {0x81, 0xEC, 0x00, 0x04, 0x00}, (void *)S4R_CTextManager_FillMissingWithKeyNames, "CTextManager::FillMissingWithKeyNames"},
     {0x00587EB0, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CGfxManager_GetJobFrameImage, "CGfxManager::GetJobFrameImage (0x587EB0; thiscall; ret 0x14; no caller)"},
     {0x00587F90, {0x51, 0x8B, 0x44, 0x24, 0x10}, (void *)S4R_CGfxManager_GetImageByNumber, "CGfxManager::GetImageByNumber (0x587F90; thiscall; ret 0xC; no caller)"},
     {0x00587FF0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CGfxManager_HasDirectionImage, "CGfxManager::HasDirectionImage (0x587FF0; thiscall; ret 0xC; no caller)"},

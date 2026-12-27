@@ -3,6 +3,7 @@
 #define S4R_CGAMEHOST_HPP
 
 #include "msvc6.h"
+#include "msvc6_string.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
@@ -305,6 +306,10 @@ public:
     /* 0x578D10 (handler table slot 0xAC; thiscall, one stack argument: the record; ret 4; al = 1): the record's index byte (byte 0)
        and the dword after it (bytes 1..4) go to settings m_258[index], then RedrawStep. The name is a guess. */
     bool OnSetSlotAddress(const void *record);
+    /* 0x4CCCF0 (thiscall, the name as one argument by value; ret 0x10; returns eax): a text of the name (shared when possible, else a
+     * copy) goes to the engine's slot 16 (CSimpleNet::ConvertAddressString, the inet_addr conversion), which releases that copy; then
+     * the name is released here. The name is a guess from the slot. */
+    uint32_t ResolveNameThroughEngine(msvc6::MsvcString name);
     /* 0x57A7A0 (handler table slot 0x5C; thiscall, one stack argument (the mode); ret 4; al = 1): mode 1 sends the join record
        (SJoinRecord, kind 0x3F5) to the host; any other mode refreshes the client list from the settings' player addresses.
        The name is a guess. See CGameHost_JoinRecord.cpp. */
@@ -449,6 +454,7 @@ bool CC_THISCALL S4R_CGameHost_OnShowMessage96E(game::net::CGameHost *self, cons
 bool CC_THISCALL S4R_CGameHost_OnShowMessage9BE(game::net::CGameHost *self, const void *arg);   /* 0x57B400 (ret 4) */
 void CC_THISCALL S4R_CGameHost_SendToHostAddress(game::net::CGameHost *self, int32_t kind, const void *payload, uint32_t payloadLen,
                                                  const void *extra, uint32_t extraLen, uint32_t sendMode); /* 0x57B250 (ret 0x18) */
+uint32_t CC_THISCALL S4R_CGameHost_ResolveNameThroughEngine(game::net::CGameHost *self, msvc6::MsvcString name); /* 0x4CCCF0 (ret 0x10) */
 bool CC_THISCALL S4R_CGameHost_OnStacksResetAndSend3F9(game::net::CGameHost *self, const void *arg); /* 0x57A5C0 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnStacksReset(game::net::CGameHost *self, const void *arg);           /* 0x57A970 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnReportPlayerClan(game::net::CGameHost *self, const void *arg);     /* 0x579260 (ret 4) */

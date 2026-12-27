@@ -26,6 +26,9 @@ public:
     ~CStateXMD3Briefing() override;                          /* 0x4de9d0 (deleting: 0x4de9b0) */
     bool Run() override;                                     /* 0x4defc0 */
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4dea20 */
+    /* 0x4DF030 (stdcall, one argument: show; ret 4): shows or hides the preview image 0xB6E of dialog 1; a static member, it reads
+     * no field of the object. The render is CStateMDRandomMapParameters::RenderPreview (0x4CF690). */
+    static void ShowPreview(bool show);
     void Open();                                             /* 0x4df0f0 */
     static CGameState *CC_CDECL Create(int param);           /* 0x4de3a0 */
     static void CC_CDECL SetTexts(int campaign, int mission); /* 0x4df260 */
@@ -50,6 +53,7 @@ void CC_THISCALL S4R_CStateXMD3Briefing_dtor(::game::states::addons::CStateXMD3B
 bool CC_THISCALL S4R_CStateXMD3Briefing_Run(::game::states::addons::CStateXMD3Briefing *self);
 bool CC_THISCALL S4R_CStateXMD3Briefing_HandleEvent(::game::states::addons::CStateXMD3Briefing *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateXMD3Briefing_Open(::game::states::addons::CStateXMD3Briefing *self);
+void CC_STDCALL S4R_CStateXMD3Briefing_ShowPreview(uint8_t show); /* 0x4DF030 */
 void CC_CDECL S4R_CStateXMD3Briefing_InitScroller(); /* 0x549750 */
 
 #endif

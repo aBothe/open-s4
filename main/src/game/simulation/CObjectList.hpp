@@ -51,6 +51,11 @@ public:
        is 1), else 0; an empty id gives 0. The sibling of KindEightIdOrZero (kind 1 instead of 8). */
     static uint32_t KindOneIdOrZero(uint32_t id);
 
+    /* 0x508A30 (cdecl, one argument: the id; ret 0; eax result): the sector key (the low word of the tile record of the cell
+       that the building's second point, CBuilding::point4C, names in the territory table) of the object of the id when it is a
+       building (kind byte +0x0A is 8), else 0. The name is a guess; no caller in main\src yet. */
+    static uint32_t BuildingSectorKeyOrZero(uint32_t id);
+
     /* 0x4B7A00 (cdecl, one id, plain ret; static): the object of the id when it is a settler (kind byte +0x0A is 1)
        and bit 0x02000000 of field14 (+0x14) is set; null otherwise (an empty id gives null too) */
     static ObjectBase *SettlerWithField14Bit2000000(uint32_t id);
@@ -87,6 +92,7 @@ void CC_CDECL S4R_CObjectList_AssignSerialIfUnmarked(int id); /* 0x476030 (ret 0
 void CC_STDCALL S4R_CObjectList_Delete(int id);
 uint32_t CC_CDECL S4R_CObjectList_KindEightIdOrZero(uint32_t id); /* 0x402D90 (cdecl, plain ret) */
 uint32_t CC_CDECL S4R_CObjectList_KindOneIdOrZero(uint32_t id);   /* 0x402D70 (cdecl, plain ret) */
+uint32_t CC_CDECL S4R_CObjectList_BuildingSectorKeyOrZero(uint32_t id); /* 0x508A30 (cdecl, plain ret; eax result) */
 game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_SettlerWithField14Bit2000000(uint32_t id); /* 0x4B7A00 (cdecl, plain ret) */
 game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group); /* 0x4B7A90 (cdecl, plain ret) */
 game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_BuildingWithoutField14Bit4000000(uint32_t id); /* 0x4B7A60 (cdecl, plain ret) */

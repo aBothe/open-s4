@@ -96,4 +96,5 @@ game::ai::sectors::CAIDarkTribeSectorAI *CC_THISCALL S4R_CAIDarkTribeSectorAI_Sc
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot7(game::ai::sectors::CAIDarkTribeSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x511880 (slot 7, ret 0x10) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_Entries16_Release(game::ai::sectors::CAIDarkTribeSectorAI::Entries16 *self); /* 0x50A140 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_RegisterAgent(game::ai::sectors::CAIDarkTribeSectorAI *self, void *agent, uint32_t number, uint32_t a, uint32_t b); /* 0x511850 (thiscall, ret 0x10) */
+void CC_THISCALL S4R_CAIDarkTribeSectorAI_DtorBody(game::ai::sectors::CAIDarkTribeSectorAI *self); /* 0x511560 (thiscall, no argument, ret 0) */
 #endif

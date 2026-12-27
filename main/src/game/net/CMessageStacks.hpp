@@ -68,6 +68,10 @@ struct CMessageStacks {
        an empty event (vtable 0x603F70, type, wParam, lParam, extra, handled, logic18, logic1c and player zero; +0x1D, +0x15..+0x17,
        +0x1F are not written). The chain through the event engine handle (0xA32A10) that the original reads is overwritten by zero. */
     engine::CEvn_Logic *FrontOfFirstBusyStack(engine::CEvn_Logic *out);
+    /* 0x57e1c0 (thiscall, one stack argument: out; ret 4; returns out): a second copy of FrontOfFirstBusyStack that reaches each
+       channel-0 stack through Stack (0x57E0E0) and copies the popped event with CopyTo. Same result as FrontOfFirstBusyStack.
+       CMessageStacks_FrontViaStack.cpp */
+    engine::CEvn_Logic *FrontOfFirstBusyStackViaStack(engine::CEvn_Logic *out);
     /* 0x57e180 (thiscall, one stack argument: the channel; ret 4; returns al): true when every player's stack of the channel is
        empty (count 0). */
     bool ChannelEmpty(int channel);
@@ -106,6 +110,7 @@ bool CC_THISCALL S4R_CMessageStacks_ChannelEmpty(game::net::CMessageStacks *self
 bool CC_THISCALL S4R_CMessageStacks_CheckTick(game::net::CMessageStacks *self, int tick, uint32_t *mask);             /* 0x57e350 (ret 8) */
 game::net::CMessageStack *CC_THISCALL S4R_CMessageStacks_Stack(game::net::CMessageStacks *self, int channel, int player); /* 0x57e0e0 (ret 8) */
 engine::CEvn_Logic *CC_THISCALL S4R_CMessageStacks_FrontOfFirstBusyStack(game::net::CMessageStacks *self, engine::CEvn_Logic *out); /* 0x57dfd0 (ret 4) */
+engine::CEvn_Logic *CC_THISCALL S4R_CMessageStacks_FrontOfFirstBusyStackViaStack(game::net::CMessageStacks *self, engine::CEvn_Logic *out); /* 0x57e1c0 (ret 4) */
 bool CC_THISCALL S4R_CMessageStacks_HasStateAt(game::net::CMessageStacks *self, int tick, uint32_t player); /* 0x57e310 (ret 8) */
 bool CC_THISCALL S4R_CMessageStacks_HasQueuedMessage(game::net::CMessageStacks *self, engine::CEvn_Logic *ev); /* 0x57df90 (ret 4) */
 

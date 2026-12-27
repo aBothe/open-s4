@@ -12,11 +12,25 @@ void StaticStringsAt7B8AD8::Construct()
     util::InitString(stringAt44, allocator);
 }
 
+/* 0x4E2670 (thiscall, no arguments; ret 0): the two strings are released in the order of the original (+0x48, then +0x14) */
+void StaticStringsAt7B8AD8::Destruct()
+{
+    stringAt44.ReleaseShared();
+    stringAt10.ReleaseShared();
+}
+
 } /* namespace game::unnamed */
 
 /* 0x4E26E0 (thiscall, no arguments; ret 0) */
 void CC_THISCALL S4R_StaticStringsAt7B8AD8_Construct(game::unnamed::StaticStringsAt7B8AD8 *self)
 {
     self->Construct();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4E2670 (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_StaticStringsAt7B8AD8_Destruct(game::unnamed::StaticStringsAt7B8AD8 *self)
+{
+    self->Destruct();
     S4R_NO_TAIL_JUMP();
 }

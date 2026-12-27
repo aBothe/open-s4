@@ -24,6 +24,9 @@ public:
     StateNode *Insert(StateNode *where, const GameState *value);
     /* std::list::push_back(value) (0x4bf960): the insert before the end sentinel */
     void PushBack(const GameState *value);
+    /* 0x4EAAE0 (cdecl, no argument; plain ret): the once-only clear of the list (guard bit 0x01 of the byte 0x7B8ECC): erases
+     * every node, frees the sentinel at 0x7B93CC and zeroes the sentinel pointer and the size */
+    static void CC_CDECL Clear();
 };
 }
 

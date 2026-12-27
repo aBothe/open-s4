@@ -37,6 +37,10 @@ public:
        NextWordHead() when that is 0. */
     uint32_t BeginWordHead();
 
+    /* 0x50BD50 and 0x50C020 (thiscall, three stack arguments: the mask, the kind, the kind limit; ret 0xC): Setup. Two identical copies
+       of the code of CBuildingKindCursor::Setup (0x50C2F0); the callers of each copy are not known. Returns the result of Init. */
+    bool Setup(uint32_t mask, uint32_t kindArg, uint32_t kindLimitArg);
+
 private:
     /* the shared walk; headOf(player, kind) gives the first object of a kind (0 when none) */
     template <typename HeadOf>
@@ -51,5 +55,6 @@ uint32_t CC_THISCALL S4R_CKindHeadCursor_NextSettler(game::ai::CKindHeadCursor *
 uint32_t CC_THISCALL S4R_CKindHeadCursor_NextWordHead(game::ai::CKindHeadCursor *self); /* 0x50C0A0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CKindHeadCursor_BeginSettler(game::ai::CKindHeadCursor *self); /* 0x50BD90 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CKindHeadCursor_BeginWordHead(game::ai::CKindHeadCursor *self); /* 0x50C060 (thiscall, ret 0) */
+bool CC_THISCALL S4R_CKindHeadCursor_Setup(game::ai::CKindHeadCursor *self, uint32_t mask, uint32_t kindArg, uint32_t kindLimitArg); /* 0x50BD50 and 0x50C020 (thiscall, ret 0xC) */
 
 #endif

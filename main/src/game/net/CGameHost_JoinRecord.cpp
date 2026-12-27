@@ -10,6 +10,7 @@
  *   address that differs from the engine's slot 4 address is added to the client list (0x572ED0, not rebuilt) and traced.
  *   The name is a guess. Not exercised by a test: it needs a multiplayer join.
  */
+#include "game/net/CClientList.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -35,10 +36,10 @@ void CopyNameUnits(wchar_t *dst, const wchar_t *src, unsigned count)
         dst[i] = 0;
 }
 
-/* 0x572ED0 (thiscall on the client list, two stack arguments: the address, the index; callee cleans; not rebuilt) */
+/* 0x572ED0 (thiscall on the client list, two stack arguments: the address, the index; callee cleans) */
 void AddClientToList(void *clients, uint32_t address, uint32_t index)
 {
-    reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t, uint32_t)>(0x00572ED0)(clients, address, index);
+    static_cast<game::net::CClientList *>(clients)->AddClient(address, index);
 }
 
 } // namespace

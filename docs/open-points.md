@@ -598,3 +598,14 @@ the original yet (`S4REBUILD=0`); that would settle whether a port causes it.
 - Skipped, still original: 0x589D10, 0x58A8C0, 0x588C30, 0x588DF0 (stack temporaries and unwind states not mapped),
   0x47F630, 0x47F720, 0x47F870 (Lua helpers with no reference in the exe), 0x4F69F0 (log stream writer), 0x4F75F0, 0x4EA110,
   0x581C90, 0x582000 (exception frames), 0x49B660, 0x51C5D0, 0x51DBE0, 0x520460, 0x5211B0 (classes or second halves not read).
+
+## Ninth wave (43 hooks)
+
+- Ported or newly hooked: network init (0x573700, 0x5736A0), client list append (0x572ED0), host name resolution
+  (0x4CCC20, 0x4CCCF0), lobby slot constructor (0x4D0550), GuiEngine creation (0x4D70A0, 0x4DF110), sector AI
+  constructor and destructors (0x512650, 0x512CF0, 0x511560), dialog 0x32 refresh (0x54B260), cursors of the AI,
+  team sums, and about twenty small helpers.
+- The sector AI SEH frames are not mirrored: a constructor that throws on out of memory does not unwind the parts built.
+- Skipped, still original: 0x56AFC0, 0x56C680 (large GUI procedures), 0x510550, 0x51BB20, 0x51BCD0, 0x51C550, 0x51ED70,
+  0x520400, 0x505590, 0x5092A0, 0x4BBB20, 0x4BBC30, 0x4B2680, 0x4B20A0, 0x4B94C0, 0x4B9510, 0x4E6560, 0x4E9C00, 0x49DE20,
+  0x49FD50, 0x4679E0, 0x50DEB0, 0x50DEF0, 0x50DF40, 0x50EC90 (classes or x87 arithmetic not worked out).

@@ -26,6 +26,9 @@ public:
     static IGuiEngine *&Current() { return GAME_VAR(IGuiEngine *, 0x00A32A0C); }
     /* the empty text "" of the game's data (0x6829C4): the text of controls without text, and a null-like string argument */
     static const char *EmptyText() { return reinterpret_cast<const char *>(0x006829C4); }
+    /* 0x4D70A0 and 0x4DF110 (stdcall, one argument: the GUI set; ret 4; returns al): creates the global engine (Current()) with the
+     * dialog procedure `proc` and resizes it to the main window; false when the engine exists already or the version is wrong. */
+    static bool CreateCurrent(void *guiSet, GuiDialogProc proc);
     bool Init(IGfxEngine *gfx, void *gfxManager, void *guiSet, int dialog, GuiDialogProc proc, int language)
     {
         return ((bool (CC_STDCALL *)(IGuiEngine *, IGfxEngine *, void *, void *, int, GuiDialogProc, int))IAT_PTR(0x005C12A8))(
@@ -68,6 +71,10 @@ public:
     void SetCtrlStatusCallback(void *callback) { ((void (CC_STDCALL *)(IGuiEngine *, void *))IAT_PTR(0x005C12C0))(this, callback); }
 };
 }
+/* hook thunks of IGuiEngine::CreateCurrent (0x4D70A0 with the procedure 0x543DB0, 0x4DF110 with the procedure 0x549870) */
+bool CC_STDCALL S4R_IGuiEngine_CreateCurrentWithDialogProc543DB0(void *guiSet);
+bool CC_STDCALL S4R_IGuiEngine_CreateCurrentWithDialogProc549870(void *guiSet);
+
 #define GetGuiInterfaceVersion ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C129C))
 #define IGuiEngine_ctor        ((engine::IGuiEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C123C))
 #define IGuiEngine_dtor        ((void (CC_THISCALL *)(engine::IGuiEngine *))IAT_PTR(0x005C1250))

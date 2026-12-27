@@ -43,6 +43,10 @@ public:
 
     void Reset();        /* 0x50AA80 (ret 0) */
     void EvaluateAll();  /* 0x50AAA0 (ret 0): Reset, then the evaluation of the players 1..count */
+    /* 0x50AAD0 (thiscall, no arguments; ret 0): for the players 1..HighestPlayer: one empty trace line, the header "Player %i
+       evaluation...", then the entry's TraceTotals. Entry p is read at entries[p]: no check of the count against kEntryCount, as
+       the original. */
+    void TraceAllTotals() const;
 };
 
 static_assert(sizeof(CAIEvaluationTable::Entry) == 0x58, "CAIEvaluationTable::Entry layout");
@@ -52,6 +56,7 @@ static_assert(sizeof(CAIEvaluationTable) == 9 * 0x58, "CAIEvaluationTable layout
 void CC_THISCALL S4R_CAIEvaluationTable_EntryReset(CAIEvaluationTable::Entry *self);  /* 0x50A490 */
 void CC_THISCALL S4R_CAIEvaluationTable_Reset(CAIEvaluationTable *self);              /* 0x50AA80 */
 void CC_THISCALL S4R_CAIEvaluationTable_EvaluateAll(CAIEvaluationTable *self);        /* 0x50AAA0 */
+void CC_THISCALL S4R_CAIEvaluationTable_TraceAllTotals_50AAD0(const CAIEvaluationTable *self); /* 0x50AAD0 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAIEvaluationTable_Entry_Evaluate_50A4E0(CAIEvaluationTable::Entry *self, uint32_t player); /* 0x50A4E0 (thiscall, ret 4) */
 
 }

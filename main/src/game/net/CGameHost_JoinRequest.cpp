@@ -56,10 +56,10 @@ void SendReply(void *engine, uint32_t address, uint16_t kind)
     static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(address, kReplyPacketId, &kind, sizeof(kind), 1, 1);
 }
 
-/* 0x572ED0 (thiscall on the client list, two stack arguments: the address, the index; callee cleans; not rebuilt) */
+/* 0x572ED0 (thiscall on the client list, two stack arguments: the address, the index; callee cleans) */
 void AddClientToList(void *clients, uint32_t address, uint32_t index)
 {
-    reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t, uint32_t)>(0x00572ED0)(clients, address, index);
+    static_cast<game::net::CClientList *>(clients)->AddClient(address, index);
 }
 
 } // namespace

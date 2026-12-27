@@ -5,7 +5,7 @@
  *   0x57A310 (handler table slot 0x40; thiscall, one stack argument: the message; ret 4; al = 1). The name is a guess.
  *   The version words of the record are compared with SAppGlobals (FileVersionMS and FileVersionLS) and with the three
  *   checksums that the traces name (config, script, gfx index). The client's address is registered at a slot through
- *   0x572ED0, which is not rebuilt: it is called through its address (the client list's insert with a growing vector).
+ *   0x572ED0 is CClientList::AddClient (CClientList_Add.cpp).
  *   The database statement and its traces are the original's; the statement's flag argument is 0 (the host's report in
  *   CGameHost_Mid.cpp uses 1 and another trace text).
  */
@@ -33,7 +33,7 @@ const char kJoinClanResult[]    = "BBGC: Error occured during proc_add_to_player
    the slot (its name is a guess; the function grows the vector and copies the clients with exception frames) */
 void InsertClientAddress(game::net::CClientList *clients, uint32_t address, uint32_t slot)
 {
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00572ED0)(clients, address, slot);
+    static_cast<game::net::CClientList *>(clients)->AddClient(address, slot);
 }
 
 } // namespace

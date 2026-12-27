@@ -135,6 +135,10 @@ public:
      * The rebuild writes only the final state. */
     CFutureEvents *Construct();
 
+    /* 0x4A47F0 (cdecl, no argument, ret 0): allocates a block of sizeof(CFutureEvents) (operator new 0x5B0242) and constructs it;
+     * returns the object, or 0 when the allocation fails. Defined in CFutureEvents_Create.cpp. */
+    static CFutureEvents *Create();
+
     /* 0x4A48F0 (thiscall, no stack argument, ret; the name is a guess): clears the 0x60000 bytes of the record table, sets
      * isSweeping to 0 and usedCount to -1, and chains the event records: the free head is FirstEventRecord, record
      * FirstEventRecord has prev FreeSentinelRecord and next FirstEventRecord + 1, each record i in the middle of the range has
@@ -167,6 +171,7 @@ void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self); /* 0x4A4A90 */
 int32_t CC_THISCALL S4R_CFutureEvents_Compact(CFutureEvents *self); /* 0x4A4B40 */
 void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self); /* 0x4A48F0 */
 CFutureEvents *CC_THISCALL S4R_CFutureEvents_Construct(CFutureEvents *self); /* 0x4A4850 (ret; returns this) */
+CFutureEvents *CC_CDECL S4R_CFutureEvents_Create(void); /* 0x4A47F0 (cdecl, no argument, ret 0; returns the object or 0) */
 int32_t CC_THISCALL S4R_CFutureEvents_ReturnZeroSlot7(CFutureEvents *self, int32_t unused); /* 0x4A4D70 */
 void CC_THISCALL S4R_CFutureEvents_Record_ApplyFlagsToObject(CFutureEvents::Record *self); /* 0x4A4D90 */
 void CC_THISCALL S4R_CFutureEvents_Record_NotifyObjectIfFlagged(CFutureEvents::Record *self); /* 0x4A4DD0 */

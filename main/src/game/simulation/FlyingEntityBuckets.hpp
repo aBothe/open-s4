@@ -48,6 +48,10 @@ public:
        Remove runs with the same owner, sub and id. */
     void RemoveCounted(uint32_t id);
 
+    /* 0x46F350 (thiscall, one stack argument: the id; ret 4; returns the eax of CMapObjectMgr::Kill): RemoveCountedAndKill (the name is a
+       guess). See FlyingEntityBuckets_RemoveCountedAndKill.cpp. */
+    uint32_t RemoveCountedAndKill(uint32_t id);
+
     /* 0x46EDE0 (thiscall: this is the list; no arguments; ret 0): zeroes the 18 heads (+4) and the 18 counts (+0x4C). The
        dword at +0 is not touched. */
     void ClearBuckets();
@@ -82,6 +86,8 @@ void CC_THISCALL S4R_FlyingEntityBuckets_Insert(game::simulation::FlyingEntityBu
 void CC_THISCALL S4R_FlyingEntityBuckets_Remove(game::simulation::FlyingEntityBuckets *self, int owner, int sub, uint32_t id);
 /* the hook entry of RemoveCounted: thiscall, the list in ecx, one stack argument (ret 4; 0x46F540) */
 void CC_THISCALL S4R_FlyingEntityBuckets_RemoveCounted(game::simulation::FlyingEntityBuckets *self, uint32_t id);
+/* the hook entry of RemoveCountedAndKill: thiscall, the list in ecx, one stack argument (ret 4; 0x46F350) */
+uint32_t CC_THISCALL S4R_FlyingEntityBuckets_RemoveCountedAndKill(game::simulation::FlyingEntityBuckets *self, uint32_t id);
 /* the hook entry of ClearBuckets: thiscall, the list in ecx, no stack arguments (ret 0; 0x46EDE0) */
 void CC_THISCALL S4R_FlyingEntityBuckets_ClearBuckets(game::simulation::FlyingEntityBuckets *self);
 /* the hook entry of ClearGlobal: cdecl, no arguments (ret 0; 0x46EDC0); returns the global list */

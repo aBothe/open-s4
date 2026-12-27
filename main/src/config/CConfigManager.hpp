@@ -112,6 +112,10 @@ public:
     static msvc6::MsvcString *NormUrlGerman() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8CF0); }
     static msvc6::MsvcString *ManualUrl() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8E10); }
     static msvc6::MsvcString *TipsUrl() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8E50); }
+    /* 0x4EBF10 (cdecl, no arguments; plain ret): stores 0 in Fullscreen and MusicEnabled (GAMESETTINGS) and in ShowVideos
+       (ADVGAMESETTINGS), through the entries of Current() (virtual slot 8 of each entry). The callers are not known; the name
+       says what it stores (CConfigManager_ZeroFullscreenMusicAndVideos.cpp) */
+    static void CC_CDECL ZeroFullscreenMusicAndVideoSettings();
 private:
     /* the config variables behind Graphics() */
     static int &StoredTextureQuality() { return GAME_VAR(int, 0x007B8B80); }

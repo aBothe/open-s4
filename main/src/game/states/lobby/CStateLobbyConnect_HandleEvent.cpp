@@ -136,11 +136,11 @@ void AppendExtension(msvc6::MsvcString &title)
     }
 }
 
-/* 0x4CCC20 (thiscall, the name as one argument by value, ret 0x10; returns eax): not rebuilt, the original runs by address.
- * Its result is the code that ErrorCode() keeps and that the sound 0x416 takes as its flag. */
+/* 0x4CCC20 (CNetGame::ResolveHostName, thiscall, the name as one argument by value, ret 0x10; returns eax). Its result is the code
+ * that ErrorCode() keeps and that the sound 0x416 takes as its flag. */
 uint32_t CallNetNameCode(game::net::CNetGame *netGame, msvc6::MsvcString name)
 {
-    return ((uint32_t(CC_THISCALL *)(game::net::CNetGame *, msvc6::MsvcString))0x004CCC20)(netGame, name);
+    return netGame->ResolveHostName(name);
 }
 
 /* 0x3A: the multiplayer type menu is pushed (param 1) and the list is changed; the net object and the settings are dropped */

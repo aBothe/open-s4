@@ -639,6 +639,7 @@ uint32_t CC_THISCALL S4R_ListDispatch(void *list, uint32_t type, uint32_t out); 
 void CC_THISCALL S4R_CInputProcessor_BuildEventList(game::CInputProcessor *self); /* 0x4A99F0 */
 uint8_t *CC_THISCALL S4R_ListConstruct(void *list, uint8_t *owner, uint32_t n, uint32_t tag); /* 0x59B810 */
 void CC_THISCALL S4R_ListClear(void *list); /* 0x59B8B0 */
+void CC_CDECL S4R_CInputProcessor_ReleaseSelectionIds(void); /* 0x4A96D0 (cdecl, no argument; atexit; flag 0x794B88 bit 0) */
 int32_t CC_THISCALL S4R_ListFindFree(void *list, uint32_t tag, int32_t key); /* 0x59B990 */
 void CC_THISCALL S4R_ListForward(void *list, uint32_t first, uint32_t second); /* 0x59BB90 */
 uint32_t CC_CDECL S4R_CInputProcessor_ObjectValue(const uint8_t *obj); /* 0x4A9790 */

@@ -57,6 +57,10 @@ struct CPlayerInfo {
     /* 0x4F0F20 (thiscall, no arguments; ret 0): the destructor body (vtable untouched). Releases the name (the wstring's
        buffer, through its reference count) and clears it. The array of nine records has it as its element destructor. */
     void Destroy();
+
+    /* 0x56ACF0 (thiscall, one argument: the out string; ret 4; returns the out string in eax): out becomes a copy of the name
+       (CPlayerInfo_CopyNameTo.cpp). */
+    msvc6::MsvcWString *CopyNameTo(msvc6::MsvcWString *out) const;
 };
 
 static_assert(sizeof(CPlayerInfo) == 0x30, "CPlayerInfo is 0x30 bytes");
@@ -75,5 +79,6 @@ void CC_STDCALL S4R_CPlayerInfo_Save(game::info::CPlayerInfo *self, void *stream
 void CC_THISCALL S4R_CPlayerInfo_Reset(game::info::CPlayerInfo *self); /* 0x4F10A0 (thiscall, ret 0) */
 game::info::CPlayerInfo *CC_THISCALL S4R_CPlayerInfo_Construct(game::info::CPlayerInfo *self); /* 0x4F0E80 (thiscall, ret 0; returns self) */
 void CC_THISCALL S4R_CPlayerInfo_Destroy(game::info::CPlayerInfo *self); /* 0x4F0F20 (thiscall, ret 0) */
+msvc6::MsvcWString *CC_THISCALL S4R_CPlayerInfo_CopyNameTo(game::info::CPlayerInfo *self, msvc6::MsvcWString *out); /* 0x56ACF0 (thiscall, ret 4; returns out) */
 
 #endif

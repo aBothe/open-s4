@@ -43,6 +43,20 @@ public:
        without the bits repeats the same test forever (bug of the original kept, BUGS.md row 242). Sets found and returns it. */
     uint32_t SeekCountedAfterFound();
 
+    /* 0x50BC80 (thiscall; ret 0): BeginSettler. kind = startKind, found = CSettlers::Lookup(player, kind). Unless found counts, NextSettler runs.
+       Returns found, or NextSettler's result (the value the original leaves in eax). */
+    uint32_t BeginSettler();
+
+    /* 0x50BF50 (thiscall; ret 0): BeginWordHead. The same start with the word table head (0x732058) and NextWordHead. */
+    uint32_t BeginWordHead();
+
+    /* 0x50C220 (thiscall; ret 0): BeginBuilding. The same start with CBuildingLists::FirstObject(player, kind) and NextBuilding. */
+    uint32_t BeginBuilding();
+
+    /* 0x50BEB0 (thiscall, no arguments; ret 0): SeekWordHead (the name is a guess). found = the word table head of (kind, player); when it
+       is 0 or counts, that is the result, otherwise SeekCountedAfterFound runs (the original jumps to 0x50BED0). Returns found. */
+    uint32_t SeekWordHead();
+
 private:
     /* the shared walk; headOf(player, kind) gives the first object of a kind (0 when none). skipChainAtZero: when found is 0, the
        chain is not read (0x50C270 only; the other two read the table entry of id 0 as it is). */
@@ -65,5 +79,9 @@ uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextBuilding(game::ai::CPlayerKindCur
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekCounted(game::ai::CPlayerKindCursor *self); /* 0x50C1A0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekFound(game::ai::CPlayerKindCursor *self); /* 0x50C1D0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekCountedAfterFound(game::ai::CPlayerKindCursor *self); /* 0x50BED0 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CPlayerKindCursor_BeginSettler(game::ai::CPlayerKindCursor *self); /* 0x50BC80 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CPlayerKindCursor_BeginWordHead(game::ai::CPlayerKindCursor *self); /* 0x50BF50 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CPlayerKindCursor_BeginBuilding(game::ai::CPlayerKindCursor *self); /* 0x50C220 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekWordHead(game::ai::CPlayerKindCursor *self); /* 0x50BEB0 (thiscall, ret 0) */
 
 #endif

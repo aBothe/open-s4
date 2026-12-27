@@ -25,6 +25,10 @@ public:
        Returns false after a trace line for a bad argument, a wrong version, a short record or a count mismatch. */
     bool ExtractStrings(const uint8_t *data, int32_t length, bool append);
 
+    /* 0x4F5580 (thiscall, no arguments; ret 0; returns the table in eax): every null entry of the table becomes "<key>", the key
+       being the config key name of its id (CTextManager_FillMissingKeys.cpp). A null table is returned as it is. */
+    uint32_t *FillMissingWithKeyNames();
+
     const void *vtbl;   /* +0x00: 0x5F4DA0 */
     uint32_t *table;    /* +0x04: the text table, allocated by Load */
 };
@@ -34,5 +38,6 @@ public:
 resources::CTextManager *CC_THISCALL S4R_CTextManager_Construct(resources::CTextManager *self, int language); /* 0x4F4ED0 */
 bool CC_THISCALL S4R_CTextManager_ExtractStrings(resources::CTextManager *self, const uint8_t *data, int32_t length, bool append); /* 0x4F5090 */
 bool CC_THISCALL S4R_CTextManager_Load(resources::CTextManager *self, const char *path, bool append); /* 0x4F5250 */
+uint32_t *CC_THISCALL S4R_CTextManager_FillMissingWithKeyNames(resources::CTextManager *self); /* 0x4F5580 */
 
 #endif

@@ -50,6 +50,7 @@ namespace engine { void S4R_GfxInstallRenderHooks(); }
 #include "msvc6.h"
 #include "msvc6_heap.h"
 #include "engine/ScreenMode.hpp"
+#include "engine/GraphicsFlags.hpp"
 
 namespace game::states::menus { struct SaveEntry; }
 
@@ -271,6 +272,8 @@ bool  CC_CDECL    S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode);       
 bool  CC_CDECL    S4R_InitGfxManager();                                                       /* 0x4ec900 */
 bool  CC_CDECL    S4R_CheckGfxMode(engine::ScreenMode::Id mode);                                                 /* 0x4ecbc0 */
 bool  CC_CDECL    S4R_SetGuiGfxMode(engine::ScreenMode::Id mode);                                                /* 0x4ecc90 */
+bool  CC_CDECL    S4R_CheckGfxFlags(GraphicsFlags flags);                                                /* 0x4ecc00 */
+bool  CC_CDECL    S4R_CheckGfxFirstByte(uint32_t firstByteValue);                                                /* 0x4ecc40 */
 void  CC_CDECL    S4R_SetWindowStyles();                                                      /* 0x4ed2b0 */
 SGfxObjectInfo *CC_FASTCALL S4R_GfxObjectInfo(unsigned id, int unused);                       /* 0x476d00 */
 SGfxColor      *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell);                               /* 0x402dd0 */
@@ -328,6 +331,7 @@ bool  CC_CDECL    S4R_MenuDialog_MessageProc(int msg, int wParam, int lParam);
 /* the message procedure of the initial dialog 0 of the in-game GUI (game/states/InGameDialog0MessageProc.cpp): 0x563590 */
 bool  CC_CDECL    S4R_InGameDialog0_MessageProc(int msg, int wParam, int lParam);
 bool  CC_CDECL    S4R_Dialog32_MessageProc(int msg, int wParam, int lParam); /* 0x54B4E0 (game/states/Dialog32MessageProc.cpp) */
+void  CC_CDECL    S4R_Dialog32_Refresh(void); /* 0x54B260 (game/states/Dialog32MessageProc.cpp) */
 void  CC_CDECL    S4R_GuiSound(int which);                                                    /* 0x5723d0: 0 hover off, 1 hover on, 2 click, ... */
 
 /* CGameSettings.cpp (CGameSettings and its hook targets: CGameSettings.hpp) */

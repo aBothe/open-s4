@@ -433,6 +433,14 @@ CAIDarkTribeSectorAI *CC_THISCALL S4R_CAIDarkTribeSectorAI_ScalarDtor(CAIDarkTri
     return r;
 }
 
+/* 0x511560: thunk to CAIDarkTribeSectorAI::DtorBody (thiscall, no argument, ret 0) */
+void CC_THISCALL S4R_CAIDarkTribeSectorAI_DtorBody(CAIDarkTribeSectorAI *self)
+{
+    self->DtorBody();
+    /* not a tail call: a jump at the end would hide this ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
+
 /* 0x50A140: thunk to CAIDarkTribeSectorAI::Entries16::Release (thiscall, no argument, ret 0) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_Entries16_Release(CAIDarkTribeSectorAI::Entries16 *self)
 {

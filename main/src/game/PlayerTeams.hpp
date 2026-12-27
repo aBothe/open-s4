@@ -48,8 +48,25 @@ public:
        the other teams (k is the index in the list; the lists are not terminated here) */
     static int32_t &SameTeamPlayer(int32_t t, int32_t k) { return reinterpret_cast<int32_t *>(0x00807790u)[8 * t + k]; }
     static int32_t &OtherTeamPlayer(int32_t t, int32_t k) { return reinterpret_cast<int32_t *>(0x008078B0u)[8 * t + k]; }
+
+    /* 0x508B10 (cdecl, three arguments: the player, the kind, the mode; ret 0; eax result): the sum of CBuildingLists::CountOf
+       (entry, kind, mode) over the SameTeamPlayer list of the player's team, read up to the first zero entry. The name is a guess. */
+    static int32_t SameTeamCountOf(int32_t player, int32_t kind, int32_t mode);
+    /* 0x508B60 (the same arguments; ret 0): the same over the OtherTeamPlayer list of the player's team. */
+    static int32_t OtherTeamsCountOf(int32_t player, int32_t kind, int32_t mode);
+    /* 0x509020 (cdecl, three arguments: the player, the column, the flag; ret 0; eax result): the sum of LookupCellWord
+       (entry, column, flag) over the SameTeamPlayer list of the player's team, read up to the first zero entry. The name is a guess. */
+    static uint32_t SameTeamCellWordSum(int32_t player, uint32_t column, uint32_t flag);
+    /* 0x5090A0 (the same arguments; ret 0): the same over the OtherTeamPlayer list. */
+    static uint32_t OtherTeamsCellWordSum(int32_t player, uint32_t column, uint32_t flag);
 };
 }
+
+/* hook entries of the four sums above (PlayerTeams_Sums.cpp; cdecl, plain ret) */
+int32_t CC_CDECL S4R_PlayerTeams_SameTeamCountOf(int32_t player, int32_t kind, int32_t mode);     /* 0x508B10 */
+int32_t CC_CDECL S4R_PlayerTeams_OtherTeamsCountOf(int32_t player, int32_t kind, int32_t mode);   /* 0x508B60 */
+uint32_t CC_CDECL S4R_PlayerTeams_SameTeamCellWordSum(int32_t player, uint32_t column, uint32_t flag);   /* 0x509020 */
+uint32_t CC_CDECL S4R_PlayerTeams_OtherTeamsCellWordSum(int32_t player, uint32_t column, uint32_t flag); /* 0x5090A0 */
 
 uint32_t CC_CDECL S4R_PlayerTeams_Reset();                          /* 0x5183A0 (cdecl; ret 0; eax = 0) */
 bool CC_CDECL S4R_PlayerTeams_SetPlayerTeam(int32_t player, int32_t team); /* 0x5183E0 (cdecl; ret 0) */

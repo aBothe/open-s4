@@ -3,6 +3,7 @@
 #define S4R_CNETGAME_HPP
 
 #include "msvc6.h"
+#include "msvc6_string.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CGameHost.hpp"
 
@@ -59,6 +60,10 @@ public:
        (0x57CC30, the host's fetch) with a player is sent to the engine as a CEvn_Logic copy, until one has no player.
        The eax of the original is a stack address and the callers ignore it. */
     void        Pump();
+    /* 0x4CCC20 (thiscall, the name as one argument by value; ret 0x10; returns eax): a copy of the name's text (up to a NUL) goes to
+     * the host's ResolveNameThroughEngine (0x4CCCF0); the name is released here. The name is a guess: the result is the code that the
+     * lobby connect keeps as its error code. */
+    uint32_t    ResolveHostName(msvc6::MsvcString name);
 };
 static_assert(sizeof(CNetGame) == 0x18, "CNetGame: game_new(0x18) in the callers");
 static_assert(offsetof(CNetGame, host) == 0x08, "CNetGame::host");
@@ -78,6 +83,7 @@ uint32_t CC_THISCALL S4R_CNetGame_HostAddress(game::net::CNetGame *self); /* 0x4
 void CC_THISCALL S4R_CNetGame_NetSaveDone(game::net::CNetGame *self); /* 0x57CC60 (ret 0) */
 bool CC_THISCALL S4R_CNetGame_Poll(game::net::CNetGame *self);       /* 0x57C860 (ret 0) */
 void CC_THISCALL S4R_CNetGame_Pump(game::net::CNetGame *self);       /* 0x57CB40 (ret 0) */
+uint32_t CC_THISCALL S4R_CNetGame_ResolveHostName(game::net::CNetGame *self, msvc6::MsvcString name); /* 0x4CCC20 (ret 0x10) */
 uint32_t CC_THISCALL S4R_CNetGame_Send(game::net::CNetGame *self, engine::CEvn_Event *ev); /* 0x57C980 (ret 4) */
 engine::CEvn_Logic *CC_THISCALL S4R_CNetGame_FetchHostEvent(game::net::CNetGame *self, engine::CEvn_Logic *out); /* 0x57CC30 (ret 4) */
 uint32_t CC_THISCALL S4R_CNetGame_SendNetMessage(game::net::CNetGame *self, uint32_t type, uint32_t wParam, uint32_t lParam, uint32_t player); /* 0x57C880 (ret 0x10) */

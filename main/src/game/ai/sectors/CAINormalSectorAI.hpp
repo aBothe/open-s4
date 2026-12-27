@@ -236,6 +236,7 @@ game::ai::sectors::CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_Construc
 void CC_STDCALL S4R_CAINormalSectorAI_Slot1(game::ai::sectors::CAINormalSectorAI *self);                                  /* 0x513BF0 (slot 1, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_Slot7(game::ai::sectors::CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x5134A0 (slot 7, ret 0x10) */
 game::ai::sectors::CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_ScalarDtor(game::ai::sectors::CAINormalSectorAI *self, uint32_t flags); /* 0x512CD0 (slot 4, ret 4) */
+void CC_THISCALL S4R_CAINormalSectorAI_DtorBody(game::ai::sectors::CAINormalSectorAI *self); /* 0x512CF0 (thiscall, no argument, ret 0) */
 void CC_THISCALL S4R_CAINormalSectorAI_ChildArray_Destroy(game::ai::sectors::CAINormalSectorAI::ChildArray *self); /* 0x513F40 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAINormalSectorAI_OrderEntryToCell(game::ai::sectors::CAINormalSectorAI *self, game::ai::taskforce::CAITaskForce *entry); /* 0x513E90 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CAINormalSectorAI_CellTally(game::ai::sectors::CAINormalSectorAI *self, uint32_t id, uint32_t *out); /* 0x5108A0 (thiscall, ret 8) */

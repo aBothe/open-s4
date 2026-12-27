@@ -58,6 +58,10 @@ void CC_CDECL S4R_RefreshDialog30Counts(void);
    dialog 0x32: the control is the value at 0xA17AA8[index] when that is not negative, selected when the flag byte is 1 */
 void CC_CDECL S4R_RefreshSelectionFlags(void);
 
+/* 0x53BFA0 (cdecl, three stack arguments: control, kind, flag; ret 0): the font template of the control on dialog 6, chosen by kind and flag
+   (see GuiRefresh.cpp) */
+void CC_CDECL S4R_SetControlFontByKind(int32_t control, int32_t kind, int32_t flag);
+
 /* 0x568260 (cdecl, no arguments; ret 0): nothing when the GUI engine does not exist (0xA32A0C). Otherwise the busy flag 0xA30CBC is set,
    control 0x546 of dialog 0x1F is selected when the byte 0x794870 is 0, the 36 slots at 0x794890 with a non-zero flag show their values
    on the controls of table 0x602894, then the values 0x794880, 0x794884, 0x79488C, 0x794874 and "(%u/%u)" of 0x794878 and 0x79487C go to

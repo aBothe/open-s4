@@ -32,6 +32,7 @@
 #define msvcp_wstring_erase                      ((msvc6::MsvcWString*(CC_THISCALL*)(msvc6::MsvcWString*, unsigned, unsigned))IAT_PTR(0x005C14C8))
 #define msvcp_wstring_nullstr                    ((const wchar_t *)IAT_PTR(0x005C14D8))
 #define msvcp_wstring_tidy                       ((void(CC_THISCALL*)(msvc6::MsvcWString*, bool))IAT_PTR(0x005C14DC))
+#define msvcp_wstring_copy                       ((void(CC_THISCALL*)(msvc6::MsvcWString*, unsigned))IAT_PTR(0x005C14B4)) /* _Copy(n) */
 #define msvcp_ostream_put_char                   ((void*(CC_CDECL*)(void*, char))IAT_PTR(0x005C14E0))
 #define msvcp_wstring_npos                       ((const unsigned*)IAT_PTR(0x005C1508))
 #define msvcp_wstring_assign_substr              ((msvc6::MsvcWString*(CC_THISCALL*)(msvc6::MsvcWString*, const msvc6::MsvcWString*, unsigned, unsigned))IAT_PTR(0x005C150C))

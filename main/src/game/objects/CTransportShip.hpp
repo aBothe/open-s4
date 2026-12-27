@@ -170,6 +170,10 @@ public:
        ignores it; ClearShipTarget (0x43FBB0) returns void. A null object reads address 0x50, as the original does. The name is a guess. */
     void PostPositionOfIdA8();
 
+    /* 0x468B20 (thiscall, no arguments; ret 0; eax = 0 at the ret): PostTargetPointAndSwapIds (the name is a guess). See
+       CTransportShip_PostTargetPoint.cpp. */
+    uint32_t PostTargetPointAndSwapIds();
+
     /* 0x468A90 (thiscall, one argument: the id; ret 4; not virtual): when the object of the id is kind 8, its point at +0x4C is stored
        in dwordB0, the point that ResetSecondaryDispatch posts. The eax at the ret (the object) is not reproduced: the only caller,
        ClearShipTarget, does not read it. The name is a guess. */
@@ -235,6 +239,7 @@ void CC_THISCALL S4R_CTransportShip_SetIdA8(game::simulation::CTransportShip *se
 void CC_THISCALL S4R_CTransportShip_SetIdAC(game::simulation::CTransportShip *self, uint32_t value); /* 0x4688A0 (ret 4) */
 uint32_t CC_THISCALL S4R_CTransportShip_GetObjectIdAC(game::simulation::CTransportShip *self); /* 0x4688B0 (ret 0; eax = +0xAC) */
 uint32_t CC_THISCALL S4R_CTransportShip_ResetSecondaryDispatch(game::simulation::CTransportShip *self); /* 0x468AC0 (ret 0) */
+uint32_t CC_THISCALL S4R_CTransportShip_PostTargetPointAndSwapIds(game::simulation::CTransportShip *self); /* 0x468B20 (ret 0) */
 void CC_THISCALL S4R_CTransportShip_PostPositionOfIdA8(game::simulation::CTransportShip *self); /* 0x4689F0 (ret 0) */
 void CC_THISCALL S4R_CTransportShip_SetPointB0FromObject(game::simulation::CTransportShip *self, uint32_t id); /* 0x468A90 (ret 4) */
 uint32_t CC_THISCALL S4R_CTransportShip_AddCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount); /* 0x468580 (ret 8) */

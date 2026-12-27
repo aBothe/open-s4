@@ -153,6 +153,9 @@ public:
        entry (up to and including the last one) with that key is removed by shifting the later entries down. The original's search
        reads the entry at the end pointer too (kept). */
     void EraseEntry(uint32_t key);
+    /* 0x466D70 (thiscall, one stack argument: a pointer to an entry whose objectId is the key; ret 4): RemoveEntryMatching (the name
+       is a guess). See CFerryShip_RemoveEntryMatching.cpp. */
+    void RemoveEntryMatching(const FerryEntry *pattern);
 
     /* 0x466C70 (thiscall, no arguments; ret 0): the compaction of the entries between +0xB4 and +0xB8. An entry whose count (+8) is
        not above zero is removed: the entries after it move down one (msvc6::Vector::CopyDown), and the end goes down by one entry.
@@ -221,6 +224,7 @@ game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulat
                                                                    uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
                                                                    uint32_t runSlot47Flag); /* 0x464E40 (thiscall, ret 0x1C) */
 bool CC_THISCALL S4R_CFerryShip_HasEntryWithKey(game::simulation::CFerryShip *self, uint32_t key); /* 0x466D10 (thiscall, ret 4) */
+void CC_THISCALL S4R_CFerryShip_RemoveEntryMatching(game::simulation::CFerryShip *self, const game::simulation::FerryEntry *pattern); /* 0x466D70 (thiscall, ret 4) */
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_ConstructForLoad(game::simulation::CFerryShip *self, void *stream); /* 0x464F50 (thiscall, ret 4) */
 
 #endif

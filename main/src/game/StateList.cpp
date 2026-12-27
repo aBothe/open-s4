@@ -50,6 +50,21 @@ StateNode *StateList::Insert(StateNode *where, const GameState *value)
     return node;
 }
 
+/* 0x4EAAE0 - the once-only clear of the list (guard bit 0x01 of the byte 0x7B8ECC): Erase from the first node up to the
+ * end sentinel, then the sentinel is freed and the list is empty (head and size zero). */
+void CC_CDECL StateList::Clear()
+{
+    uint8_t &guard = GAME_VAR(uint8_t, 0x007B8ECC);
+    if ((guard & 1u) != 0)
+        return;
+    guard = static_cast<uint8_t>(guard | 1u);
+    StateList &list = Instance();
+    list.Erase(list.head->next, list.head);
+    util::Free(list.head);
+    list.head = nullptr;
+    list.size = 0;
+}
+
 /* 0x4bf960 - std::list::push_back(value): the same linking as Insert before the end sentinel (the original
  * repeats the code of Insert; the result is the same node and the same size) */
 void StateList::PushBack(const GameState *value)

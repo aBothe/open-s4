@@ -28,6 +28,10 @@ struct OwnerTables {
        chunk, no debug), frees the list and clears the tables (ClearOwnerTables). */
     OwnerTables *Construct();
 
+    /* 0x46C2D0 (thiscall, four stack arguments: player, type, x, y; ret 0x10; returns the id in eax): NearestOfBucket (the name is a
+       guess; the object is taken as OwnerTables by its +0x160 table). See OwnerTables_NearestOfBucket.cpp. */
+    uint32_t NearestOfBucket(int32_t player, int32_t type, int32_t x, int32_t y);
+
     /* 0x46B990 (thiscall, one stack argument: the map file; ret 4): the vehicle chunk 0xA6 of a save (OwnerTables_LoadVehicles.cpp).
        Clears the tables first, then reads the chunk through an istringstream. */
     void LoadVehicles(io::CMapFile &file);
@@ -43,5 +47,6 @@ static_assert(sizeof(OwnerTables) == 0x1CC, "OwnerTables size");
 /* the hook entry (thiscall, no arguments; ret 0; returns self) */
 game::simulation::OwnerTables *CC_THISCALL S4R_OwnerTables_Construct(game::simulation::OwnerTables *self); /* 0x46B620 */
 void CC_THISCALL S4R_OwnerTables_LoadVehicles(game::simulation::OwnerTables *self, io::CMapFile *file); /* 0x46B990 (ret 4) */
+uint32_t CC_THISCALL S4R_OwnerTables_NearestOfBucket(game::simulation::OwnerTables *self, int32_t player, int32_t type, int32_t x, int32_t y); /* 0x46C2D0 (ret 0x10) */
 
 #endif

@@ -289,6 +289,19 @@ void CC_CDECL S4R_RefreshSelectionFlags(void)
     ::GuiRefresh::SelectionBusyFlag() = 0;
 }
 
+/* 0x53BFA0 (cdecl, three stack arguments; ret 0): SetFontTemplate(6, control, font). The font is chosen by kind: kind 0 gives 1 when the
+   low byte of flag is set and 2 when not; kind 1 gives 0xC; any other kind gives the flag dword. The names are guesses from what the code
+   does with the arguments. */
+void CC_CDECL S4R_SetControlFontByKind(int32_t control, int32_t kind, int32_t flag)
+{
+    int32_t font = flag;
+    if (kind == 0)
+        font = (static_cast<uint8_t>(flag) != 0) ? 1 : 2;
+    else if (kind == 1)
+        font = 0xC;
+    engine::IGuiEngine::Current()->SetFontTemplate(6, control, font);
+}
+
 namespace {
 
 /* the busy flag of dialog 0x1F (0xA30CBC): set while its values are refreshed (not rebuilt) */

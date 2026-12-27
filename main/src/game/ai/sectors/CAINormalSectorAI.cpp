@@ -717,6 +717,14 @@ CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_Construct(CAINormalSectorAI
     return result;
 }
 
+/* 0x512CF0: thunk to CAINormalSectorAI::DtorBody (thiscall, no argument, ret 0) */
+void CC_THISCALL S4R_CAINormalSectorAI_DtorBody(CAINormalSectorAI *self)
+{
+    self->DtorBody();
+    /* not a tail call: a jump at the end would hide this ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
+
 /* 0x5134A0 (slot 7): thunk to CAINormalSectorAI::Slot7 (thiscall, four stack arguments, ret 0x10) */
 void CC_THISCALL S4R_CAINormalSectorAI_Slot7(CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {

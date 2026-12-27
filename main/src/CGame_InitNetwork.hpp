@@ -11,8 +11,16 @@
 
 class CGame_InitNetwork {
 public:
+    const void *vptr;   /* +0x00: vtable 0x603D50 (stored by Construct) */
+
     /* 0x573960 (thiscall, no stack argument): stores the base class vtable 0x5D816C (CGameState). */
     void DtorBody();
+
+    /* 0x573700 (thiscall, one stack argument: the ini name, a const char * or null; ret 4; returns this): the constructor, see
+     * CGame_InitNetwork_Construct.cpp */
+    CGame_InitNetwork *Construct(const char *iniName);
+    /* 0x5736A0 (cdecl, one stack argument: the ini name; ret 0; returns the new object or null): game_new(4) and Construct */
+    static CGame_InitNetwork *Create(const char *iniName);
 
     /* 0x573940 (vtable slot 0 of 0x603D50; thiscall, one stack argument; ret 4): runs DtorBody, then frees the object
      * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
@@ -32,5 +40,7 @@ public:
 void *CC_THISCALL S4R_CGame_InitNetwork_DeletingDestructor(CGame_InitNetwork *self, uint8_t flags); /* 0x573940 */
 bool CC_THISCALL S4R_CGame_InitNetwork_PumpFrame(CGame_InitNetwork *self); /* 0x573970 */
 bool CC_THISCALL S4R_CGame_InitNetwork_HandleMessage(CGame_InitNetwork *self, const void *message); /* 0x5739B0 */
+CGame_InitNetwork *CC_THISCALL S4R_CGame_InitNetwork_Construct(CGame_InitNetwork *self, const char *iniName); /* 0x573700 (ret 4) */
+CGame_InitNetwork *CC_CDECL S4R_CGame_InitNetwork_Create(const char *iniName); /* 0x5736A0 (ret 0) */
 
 #endif

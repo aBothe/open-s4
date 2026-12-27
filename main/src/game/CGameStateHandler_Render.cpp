@@ -356,6 +356,25 @@ bool CC_CDECL S4R_CheckGfxMode(engine::ScreenMode::Id mode)
     return engine::IGfxEngine::Current()->CheckRenderConfiguration(cfg);
 }
 
+/* 0x4ECC00 (cdecl, one argument: the graphics flags; ret 0; returns al): the same check as S4R_CheckGfxMode with the flags (+4)
+   of the configuration replaced by the argument. The result is the bool that CheckRenderConfiguration returned. */
+bool CC_CDECL S4R_CheckGfxFlags(GraphicsFlags flags)
+{
+    SGfxRenderConfiguration cfg = RenderConfig();
+    cfg.flags                   = flags;
+    return engine::IGfxEngine::Current()->CheckRenderConfiguration(cfg);
+}
+
+/* 0x4ECC40 (cdecl, one argument: a dword, tested for zero; ret 0; returns al): the check of the configuration with its first byte
+   (f00, "always 0" in the settings) set to 1 when the argument is not zero, else 0. The meaning of f00 is not known: the name is
+   the place it has. */
+bool CC_CDECL S4R_CheckGfxFirstByte(uint32_t firstByteValue)
+{
+    SGfxRenderConfiguration cfg = RenderConfig();
+    cfg.f00                     = static_cast<uint8_t>(firstByteValue != 0u ? 1u : 0u);
+    return engine::IGfxEngine::Current()->CheckRenderConfiguration(cfg);
+}
+
 /* 0x4ECC90: after a state change between the menus and the game (or mode = new resolution):
    rebuild the render environment, the window and the GUI graphics sets */
 bool CC_CDECL S4R_SetGuiGfxMode(engine::ScreenMode::Id mode)

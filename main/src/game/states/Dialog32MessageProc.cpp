@@ -4,7 +4,7 @@
  * CGuiEventHandler's case 0x0F). Ported from the listing. The original's exception frame only restores fs:[0] on the way out.
  * The CEvn_Logic records are plain stack objects without destructor work, so the port has no unwind guard.
  *   msg 0: the busy flag 0xA17AA4 is cleared, the mode 0xA17AA0 is taken from the local player's table record (0x7D19B4 +
- *          0x30 * local: the dword at +0), then the refresh 0x54B260 (not rebuilt, cdecl, no arguments) and the refresh
+ *          0x30 * local: the dword at +0), then the refresh 0x54B260 (cdecl, no arguments; rebuilt here) and the refresh
  *          S4R_RefreshSelectionFlags (0x54B200) run.
  *   msg 1: the GUI sound of bit 16 of wParam (0 or 1).
  *   msg 3: the low word of wParam is the control 0xBD to 0xDC. The busy flag, when set, sends nothing. Each control sends the
@@ -41,10 +41,73 @@ int32_t LocalPlayerRecordWord()
     return GAME_VAR(int32_t, 0x007D19B4u + 0x30u * player);
 }
 
-/* 0x54B260 (cdecl, no arguments; ret 0; not rebuilt): the refresh of the list's controls by the mode */
+/* one dword of the list that the refresh writes: its address and its value (kNoControl: the original's -1 in eax) */
+struct ListSlotStore {
+    uintptr_t address;
+    int32_t value;
+};
+constexpr int32_t kNoControl = -1;
+
+/* the stores every mode makes, first; each address is written once in a table, so their order does not matter */
+constexpr ListSlotStore kCommonSlots[] = {
+    {0x00A17B00, 0xBD}, {0x00A17AC4, 0xBE}, {0x00A17B28, 0xBF}, {0x00A17AFC, 0xC0}, {0x00A17AF8, 0xC1},
+    {0x00A17AE4, 0xC2}, {0x00A17AE0, 0xC3}, {0x00A17AD0, 0xC4}, {0x00A17AB8, 0xC5}, {0x00A17AF0, 0xC6},
+    {0x00A17B0C, 0xC7}, {0x00A17B14, 0xC8}, {0x00A17B1C, 0xC9}, {0x00A17B24, 0xCA}, {0x00A17B18, 0xCB},
+    {0x00A17B30, 0xCC}, {0x00A17AC8, 0xCD}, {0x00A17AB4, 0xCE}, {0x00A17B2C, 0xCF}, {0x00A17ACC, 0xD1},
+    {0x00A17AD4, 0xD2}, {0x00A17B08, 0xD3}, {0x00A17AD8, 0xD4}, {0x00A17AE8, 0xD5}, {0x00A17B38, 0xD6},
+    {0x00A17B20, kNoControl}, {0x00A17B10, kNoControl}, {0x00A17ADC, kNoControl}, {0x00A17B44, kNoControl},
+};
+
+/* mode 1: the commands of controls 0xDA, 0xDC and 0xDB go to their slots */
+constexpr ListSlotStore kModeOneSlots[] = {
+    {0x00A17B04, 0xDA}, {0x00A17AF4, 0xDC}, {0x00A17ABC, 0xDB},
+    {0x00A17B40, kNoControl}, {0x00A17B48, kNoControl}, {0x00A17B4C, kNoControl}, {0x00A17B50, kNoControl},
+    {0x00A17AB0, kNoControl}, {0x00A17B3C, kNoControl}, {0x00A17AEC, kNoControl}, {0x00A17AC0, kNoControl},
+    {0x00A17B34, kNoControl}, {0x00A17AAC, kNoControl},
+};
+
+/* mode 2 */
+constexpr ListSlotStore kModeTwoSlots[] = {
+    {0x00A17AC0, 0xDB}, {0x00A17AEC, 0xD0}, {0x00A17B34, 0xDA}, {0x00A17AAC, 0xDC},
+    {0x00A17B40, kNoControl}, {0x00A17B48, kNoControl}, {0x00A17B4C, kNoControl}, {0x00A17B50, kNoControl},
+    {0x00A17AB0, kNoControl}, {0x00A17B3C, kNoControl}, {0x00A17B04, kNoControl}, {0x00A17AF4, kNoControl},
+    {0x00A17ABC, kNoControl},
+};
+
+/* mode 4 */
+constexpr ListSlotStore kModeFourSlots[] = {
+    {0x00A17B40, 0xDB}, {0x00A17B48, 0xD0}, {0x00A17B4C, 0xDA}, {0x00A17B50, 0xDC},
+    {0x00A17AAC, kNoControl}, {0x00A17B34, kNoControl}, {0x00A17AC0, kNoControl}, {0x00A17AB0, kNoControl},
+    {0x00A17B3C, kNoControl}, {0x00A17B04, kNoControl}, {0x00A17AF4, kNoControl}, {0x00A17ABC, kNoControl},
+    {0x00A17AEC, kNoControl},
+};
+
+/* every other mode (0, 3, 5 and up) */
+constexpr ListSlotStore kOtherModeSlots[] = {
+    {0x00A17AB0, 0xD0}, {0x00A17B3C, 0xDA},
+    {0x00A17B40, kNoControl}, {0x00A17B48, kNoControl}, {0x00A17B4C, kNoControl}, {0x00A17B50, kNoControl},
+    {0x00A17AEC, kNoControl}, {0x00A17AC0, kNoControl}, {0x00A17B34, kNoControl}, {0x00A17AAC, kNoControl},
+    {0x00A17B04, kNoControl}, {0x00A17AF4, kNoControl}, {0x00A17ABC, kNoControl},
+};
+
+void StoreSlots(const ListSlotStore *slots, unsigned count)
+{
+    for (unsigned i = 0; i < count; ++i)
+        *reinterpret_cast<int32_t *>(slots[i].address) = slots[i].value;
+}
+
+/* 0x54B260 (cdecl, no arguments; ret 0): nothing when the text manager does not exist; otherwise the common slots, then the slots of the mode */
 void Dialog32Refresh()
 {
-    reinterpret_cast<void (CC_CDECL *)(void)>(static_cast<uintptr_t>(0x0054B260u))();
+    if (resources::CTextManager::Current() == nullptr)
+        return;
+    StoreSlots(kCommonSlots, sizeof(kCommonSlots) / sizeof(kCommonSlots[0]));
+    switch (Dialog32Mode()) {
+    case 1: StoreSlots(kModeOneSlots, sizeof(kModeOneSlots) / sizeof(kModeOneSlots[0])); break;
+    case 2: StoreSlots(kModeTwoSlots, sizeof(kModeTwoSlots) / sizeof(kModeTwoSlots[0])); break;
+    case 4: StoreSlots(kModeFourSlots, sizeof(kModeFourSlots) / sizeof(kModeFourSlots[0])); break;
+    default: StoreSlots(kOtherModeSlots, sizeof(kOtherModeSlots) / sizeof(kOtherModeSlots[0])); break;
+    }
 }
 
 /* the command of a mode control: 0 when the mode gives none. Controls 0xD0 and 0xDB give none for the other modes. */
@@ -165,4 +228,11 @@ bool CC_CDECL S4R_Dialog32_MessageProc(int msg, int wParam, int lParam)
     default:
         return true;
     }
+}
+
+/* 0x54B260 (cdecl, no arguments; ret 0): the refresh of the list's controls by the mode (see Dialog32Refresh) */
+void CC_CDECL S4R_Dialog32_Refresh(void)
+{
+    Dialog32Refresh();
+    S4R_NO_TAIL_JUMP();
 }

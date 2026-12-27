@@ -28,6 +28,10 @@ struct SLobbyPlayerSlot {
     uint8_t            pad035[0x835 - 0x35];
     uint8_t            isFreeSlot;   /* +0x835 */
     uint8_t            pad836[2];
+
+    /* 0x4D0550 (thiscall, no arguments; plain ret; returns this): the element constructor. Sets closed = 1, team = 0, the name to
+     * the empty wide text, and the fields from startSlot to isLocal to 0. */
+    SLobbyPlayerSlot *Construct();
 };
 static_assert(sizeof(SLobbyPlayerSlot) == 0x838, "a slot is 0x838 bytes");
 static_assert(offsetof(SLobbyPlayerSlot, name) == 0x008, "SLobbyPlayerSlot::name");
@@ -37,5 +41,8 @@ static_assert(offsetof(SLobbyPlayerSlot, isLocal) == 0x034, "SLobbyPlayerSlot::i
 static_assert(offsetof(SLobbyPlayerSlot, isFreeSlot) == 0x835, "SLobbyPlayerSlot::isFreeSlot");
 
 } /* namespace game::states::lobby */
+
+/* 0x4D0550 (thiscall, no arguments; plain ret; returns this): the thunk of SLobbyPlayerSlot::Construct */
+void *CC_THISCALL S4R_SLobbyPlayerSlot_Construct(game::states::lobby::SLobbyPlayerSlot *self);
 
 #endif
