@@ -8,6 +8,7 @@
 
 #include "msvc6.h"
 #include "engine/bbsupport/CBBException.hpp"
+#include "io/FileExceptionCause.hpp"
 
 namespace engine {
 namespace bbsupport {
@@ -17,7 +18,7 @@ public:
     /* 0x180016CF (thiscall, ret 8; eax = this): the constructor (cause, name). The body is guarded by an unwind action: when it
        is left by a throw, the base part is destroyed (CBBException::Destruct, the vtable back to 0x180051D0). The original's frame
        is an __EH_prolog frame with FuncInfo 0x18005558; it has no try block and no catch. */
-    CBBFileException *Construct(int32_t cause_value, const char *name);
+    CBBFileException *Construct(io::FileExceptionCause cause_value, const char *name);
     /* 0x18001157 (thiscall, plain ret; eax = this): the constructor with (0, null), as the compiler's closure calls it */
     CBBFileException *ConstructDefault();
     /* 0x18001129 (thiscall, ret 4): operator=, copies the cause and the file name; the vtable is not changed; returns this */
@@ -34,7 +35,7 @@ public:
     unsigned Cause() const { return static_cast<unsigned>(cause); }
     const char *FileName() const { return fileName; }
 
-    int32_t cause;      /* +0x04: 1, 2 or 3 selects the message format, others use the generic one */
+    io::FileExceptionCause cause; /* +0x04 */
     char fileName[0x110]; /* +0x08: the file name, copied with CopyBoundedString */
 };
 

@@ -7,7 +7,7 @@
      +0 (dword): the anim value of the "id" of its child "sound" (-1 as 0)
      +4 (byte):  atoi of the text of child "sound" / "random" (0 becomes 100)
      +5 (byte):  atoi of the text of child "sound" / "frame"
-   A parse error throws CBBFileException(3, name) (ThrowFileException), as the other XML loads do. The document and the buffer are
+   A parse error throws CBBFileException(ReadError, name) (ThrowFileException), as the other XML loads do. The document and the buffer are
    freed at the end. */
 #include "s4.h"
 #include "io/FileCommon.hpp"
@@ -42,7 +42,7 @@ void ConstructLoadJobSoundList(GoalTable *self)
 
     AdvXmlDocument *document = AdvXml_Parse(reinterpret_cast<const char *>(buffer), static_cast<int>(size), nullptr);
     if (document == nullptr) {
-        ThrowFileException(3, kJobSoundFileName);
+        ThrowFileException(io::FileExceptionCause::ReadError, kJobSoundFileName);
         return;
     }
 

@@ -40,6 +40,7 @@
 #include "util/MessageBox.hpp"
 
 #include "io/CFileEx.hpp"
+#include "io/FileLookup.hpp"
 #include "WrapperTrace.hpp"
 #include "resources/CGfxManager.hpp"
 #include "msvc6.h"
@@ -537,6 +538,11 @@ uint8_t *CGfxManager::LoadFile(MsvcString name, unsigned *size, int version)
     uint8_t     *buf = NULL;
     unsigned     n   = 0;
     volatile int stage = -1;
+    if (!io::CanOpenFile(name.CStr())) {
+        BBSupportTracePrintF(2, "File %s could not be opened!", name.CStr());
+        EraseAndFree(&name);
+        return NULL;
+    }
     if (!LoadFileTry(&f, name.CStr(), &n, &buf, &stage)) {
         if (stage == 0)
             FileEx_Destruct(&f);
@@ -580,6 +586,10 @@ static bool __attribute__((noinline)) TryVOpen(CFileEx *f, const char *path, int
 /* 0x586FA0: open a file memory-mapped; the CFileEx, or NULL */
 CFileEx *CGfxManager::MapFile(MsvcString name, int version)
 {
+    if (!io::CanOpenFile(name.CStr())) {
+        EraseAndFree(&name);
+        return NULL;
+    }
     CFileEx *f = util::Alloc<CFileEx>();
     if (f)
         FileEx_ConstructOutOfLine(f);

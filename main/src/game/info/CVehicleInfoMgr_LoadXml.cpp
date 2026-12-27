@@ -114,7 +114,7 @@ void CVehicleInfoMgr::LoadXml()
 
     AdvXmlDocument *document = AdvXml_Parse(reinterpret_cast<const char *>(buffer), static_cast<int>(bufferSize), nullptr);
     if (document == nullptr) {
-        ThrowFileException(3, kVehicleInfoFileName);
+        ThrowFileException(io::FileExceptionCause::ReadError, kVehicleInfoFileName);
         return;
     }
     {

@@ -8016,8 +8016,6 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
         /* an int3 inside GfxEngine's code: the wiped original code ran (S4REBUILD_GFXWIPE) */
         !(code == EXCEPTION_BREAKPOINT && reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress) - 0x18C01000u < 0x2F03Au))
         return EXCEPTION_CONTINUE_SEARCH;
-    /* the startup throws (failed Version.txt open, caught by the game) use up the first entries: keep the limit high
-       enough that the throws after the save load are logged too */
     if (count++ >= 200)
         return EXCEPTION_CONTINUE_SEARCH;
     const CONTEXT *c = ep->ContextRecord;

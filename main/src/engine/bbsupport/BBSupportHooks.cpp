@@ -47,7 +47,7 @@ void CC_STDCALL BBSupportHook_DisableTraceLevel(unsigned level) { RebuiltBBSuppo
 /* 0x180016CF: CBBFileException::CBBFileException(int, const char *) (thiscall, ret 8; eax = this) */
 CBBFileException *CC_THISCALL BBSupportHook_CBBFileException_Construct(CBBFileException *self, int32_t cause, const char *name)
 {
-    return self->Construct(cause, name);
+    return self->Construct(static_cast<io::FileExceptionCause>(cause), name);
 }
 /* 0x18001157: the default-argument closure of the constructor (thiscall, plain ret; eax = this) */
 CBBFileException *CC_THISCALL BBSupportHook_CBBFileException_ConstructDefault(CBBFileException *self) { return self->ConstructDefault(); }

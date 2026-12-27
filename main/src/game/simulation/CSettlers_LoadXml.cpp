@@ -323,7 +323,7 @@ void CSettlers::LoadXml()
         /* the original traces "XML - Parsing error at line %u" with the line of the parser's exception; the bridge reports only the
            library's error code, which is passed in its place (NOT FAITHFUL: see the report) */
         reinterpret_cast<TraceFunction>(static_cast<uintptr_t>(0x004F69B0u))("XML - Parsing error at line %u", static_cast<uint32_t>(errorLine));
-        ThrowFileException(3, kSettlerValuesFileName);
+        ThrowFileException(io::FileExceptionCause::ReadError, kSettlerValuesFileName);
         return;
     }
     {

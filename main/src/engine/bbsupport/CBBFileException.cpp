@@ -22,7 +22,7 @@ const uintptr_t kFormatGeneric = 0x18007240u;        /* "An file error occurred 
 /* 0x180016CF (ret 8): the original stores the cause at +4, sets the vtable to 0x180051E8 and copies the name into +8 with
    CopyBoundedString (0x110 bytes). Its unwind action (FuncInfo 0x18005558, state 0) calls CBBException::Destruct on this when a
    throw leaves the body. The body is msvc6::UnwindGuard; eax returns this. */
-CBBFileException *CBBFileException::Construct(int32_t cause_value, const char *name)
+CBBFileException *CBBFileException::Construct(io::FileExceptionCause cause_value, const char *name)
 {
     msvc6::UnwindGuard onThrow([&] { CBBException::Destruct(); });
     cause = cause_value;
@@ -35,7 +35,7 @@ CBBFileException *CBBFileException::Construct(int32_t cause_value, const char *n
 /* 0x18001157: push 0; push 0; call 0x180016CF; ret (plain ret, the callee pops the two arguments) */
 CBBFileException *CBBFileException::ConstructDefault()
 {
-    return Construct(0, nullptr);
+    return Construct(io::FileExceptionCause::None, nullptr);
 }
 
 /* 0x18001129: cause = src->cause; the 0x110 bytes at src+8 are copied to +8 one by one; ret 4 (eax = this, unchanged) */
@@ -77,11 +77,10 @@ bool CBBFileException::GetErrorMessage(char *buffer, unsigned size)
 {
     char message[0x408];
     BB_memset(message, 0, sizeof message);
-    unsigned cause_value = static_cast<unsigned>(cause);
     const char *format = reinterpret_cast<const char *>(kFormatGeneric);
-    if (cause_value == 2) {
+    if (cause == io::FileExceptionCause::NotFound) {
         format = reinterpret_cast<const char *>(kFormatFileNotFound);
-    } else if (cause_value == 3) {
+    } else if (cause == io::FileExceptionCause::ReadError) {
         format = reinterpret_cast<const char *>(kFormatReadError);
     }
     engine::winapi::user32::wsprintfA(message, format, fileName);

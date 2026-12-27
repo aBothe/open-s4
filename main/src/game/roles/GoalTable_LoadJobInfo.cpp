@@ -116,7 +116,7 @@ bool ConstructLoadJobInfo(GoalTable *self)
 
     AdvXmlDocument *document = AdvXml_Parse(reinterpret_cast<const char *>(buffer), static_cast<int>(size), nullptr);
     if (document == nullptr) {
-        ThrowFileException(3, kJobInfoFileName);
+        ThrowFileException(io::FileExceptionCause::ReadError, kJobInfoFileName);
         return false;
     }
 

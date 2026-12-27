@@ -432,7 +432,7 @@ void LoadBuildingInfoDocument(void *self, uint8_t *buffer, uint32_t bufferSize)
     AdvXmlDocument *document = AdvXml_Parse(reinterpret_cast<const char *>(buffer), static_cast<int>(bufferSize), &errorLine);
     if (document == nullptr) {
         S4R_Trace("XML - Parsing error in BuildingInfo.xml at line %u", static_cast<unsigned>(errorLine));
-        ThrowFileException(3, kBuildingInfoFileName);
+        ThrowFileException(io::FileExceptionCause::ReadError, kBuildingInfoFileName);
         return;
     }
     {
@@ -487,7 +487,7 @@ void LoadBuildingTriggerDocument(uint8_t *buffer, uint32_t bufferSize)
     AdvXmlDocument *document = AdvXml_Parse(reinterpret_cast<const char *>(buffer), static_cast<int>(bufferSize), &errorLine);
     if (document == nullptr) {
         S4R_Trace("XML - Parsing error in BuildingTrigger.xml at line %u", static_cast<unsigned>(errorLine));
-        ThrowFileException(3, kBuildingTriggerFileName);
+        ThrowFileException(io::FileExceptionCause::ReadError, kBuildingTriggerFileName);
         return;
     }
     {

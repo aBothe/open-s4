@@ -70,7 +70,7 @@ void CC_THISCALL S4R_CFileEx_OpenC(void *base, const char *name, int mode, bool 
     int h          = io::archive::S4R_CLibraryArchive_OpenFile(&io::archive::CLibraryArchive::Instance(), name, 0);
     FX_HANDLE(f)   = h;
     if (h == -1)
-        ThrowFileException(2, name);
+        ThrowFileException(io::FileExceptionCause::NotFound, name);
     FX_ARCHIVE(f) = 1;
     FX_SIZE(f)    = io::archive::S4R_CLibraryArchive_SizeKey(&io::archive::CLibraryArchive::Instance(), FX_HANDLE(f));
 }
@@ -107,7 +107,7 @@ int CC_THISCALL S4R_CFileEx_Read(void *base, void *buf, int size, int count, con
         return (int)S4R_CFile_Read(&f->file, buf, size, count, file, line);
     int got = io::archive::S4R_CLibraryArchive_ReadKey(&io::archive::CLibraryArchive::Instance(), FX_HANDLE(f), buf, bytes);
     if (got == -1)
-        ThrowFileException(3, NULL);
+        ThrowFileException(io::FileExceptionCause::ReadError, NULL);
     if (got != bytes)
         count = got / size;
     return count;
@@ -218,7 +218,7 @@ bool CC_THISCALL S4R_CFileEx_MapFile(void *base, const char *name, const char *f
         int ah = io::archive::S4R_CLibraryArchive_OpenFile(&io::archive::CLibraryArchive::Instance(), name, 0);
         if (ah == -1) {
             S4R_FileTrace("CFile::MapFile can't open file `%s'", file, line, name);
-            ThrowFileException(2, name);
+            ThrowFileException(io::FileExceptionCause::NotFound, name);
         }
         FX_SIZE(f) = io::archive::S4R_CLibraryArchive_SizeKey(&io::archive::CLibraryArchive::Instance(), ah);
         FX_VIEW(f) = (int)(uintptr_t)io::archive::S4R_CLibraryArchive_MapKey(&io::archive::CLibraryArchive::Instance(), ah);

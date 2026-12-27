@@ -5,6 +5,7 @@
 
 #include "s4.h"
 #include "io/CFile.hpp"
+#include "io/FileExceptionCause.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 
@@ -32,7 +33,7 @@ io::MsvcFile *TrackedFopen(const char *name, const char *mode, const char *srcFi
 
 /* the game's archive file system (object at 0xA32D10): handle based */
 
-/* CBBFileException(int code, const char *name), BB_Support.dll; thrown with the game's _CxxThrowException */
+/* CBBFileException(int cause, const char *name), BB_Support.dll; thrown with the game's _CxxThrowException */
 #define CBBFileException_ctor      BBSupportFileExceptionConstruct
 #define game_CxxThrowException     msvc6::CxxThrowException
 #define TI_CBBFileException        ((const void *)0x0060D930)
@@ -41,12 +42,12 @@ io::MsvcFile *TrackedFopen(const char *name, const char *mode, const char *srcFi
 
 static inline io::MsvcFile *&FileFp(io::CFile *f) { return *(io::MsvcFile **)&f->field2c; }
 
-static inline void __attribute__((noinline)) ThrowFileException(int code, const char *name)
+static inline void __attribute__((noinline)) ThrowFileException(io::FileExceptionCause cause, const char *name)
 {
     alignas(8) uint8_t exc[CBBFILEEXCEPTION_SIZE];
-    if (code == 2) /* open failed; often caught by the caller, which then tries another file */
+    if (cause == io::FileExceptionCause::NotFound) /* often caught by the caller, which then tries another file */
         S4R_Log("file could not be loaded: %s", name);
-    CBBFileException_ctor(exc, code, name);
+    CBBFileException_ctor(exc, static_cast<int>(cause), name);
     game_CxxThrowException(exc, TI_CBBFileException);
     /* not marked noreturn, so the callers keep their own ret N (tools/checkrets.py) */
 }

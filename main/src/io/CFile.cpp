@@ -122,7 +122,7 @@ void CC_THISCALL S4R_CFile_OpenC(CFile *self, const char *name, int mode, const 
     MsvcFile *fp       = TrackedFopen(name, modeText, file, line);
     FileFp(self)   = fp;
     if (!fp)
-        ThrowFileException(2, name);
+        ThrowFileException(io::FileExceptionCause::NotFound, name);
 }
 
 /* 0x588EF0: CFile::Open(const std::string &name, int mode, const char *file, int line) */

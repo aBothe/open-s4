@@ -9,6 +9,7 @@
  * startup.cpp - helper functions used by WinMain during game start-up.
  * Every function documents the original address it replaces.
  */
+#include "io/FileLookup.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
 #include "util/SCommandLine.hpp"
@@ -469,7 +470,8 @@ void CC_CDECL S4R_ShowVersionTxt(void)
     file.field14 = 1;
     file.field2c = 0;
     file.vptr = VTBL_CFile;
-    TryShowVersionTxt(&file, buf);
+    if (io::CanOpenFile("Version.txt"))
+        TryShowVersionTxt(&file, buf);
     file.vptr = VTBL_CFile;
     S4R_CFile_Close(&file, FILE_H, 0);
     file.delimiters.Free();

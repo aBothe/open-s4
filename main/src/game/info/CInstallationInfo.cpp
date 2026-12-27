@@ -14,6 +14,7 @@
 #include "game/SGfxFileEntry.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
+#include "io/FileLookup.hpp"
 #include "util/Adler32.hpp"
 #include "util/GameHeap.hpp"
 #include "BBSupportImports.h"
@@ -108,6 +109,9 @@ uint32_t CInstallationInfo::LoadGfxIndex(int index, uint32_t flags) {
 uint32_t CInstallationInfo::FileRoutine(const char *name, uint32_t flags)
 {
     if (name == nullptr || name[0] == '\0')
+        return flags;
+    /* many of the listed files do not exist; the original finds that out by the exception of the open */
+    if (!io::CanOpenFile(name))
         return flags;
     io::CFileEx f;
     FileEx_Construct(&f);

@@ -154,7 +154,8 @@ Batch rule (every three additions):
   `loadtest.ps1 -Save n -Name m` (alone, nothing else running), `seedrun.ps1 -Mission romans1`,
   `seedrun.ps1 -Mission dark-test`, `random-map.ps1`, with `$env:S4REBUILD_COUNT='1'`.
 - Pass: no `C0000005` in `Exe\S4Rebuild.log` and a normal exit of each step. Known noise: "TIMEOUT waiting for
-  'starting the game'" and the first-chance `CRASH exception 0xE06D7363`.
+  'starting the game'". Missing files are asked for with `io::CanOpenFile` before the open and only log "file could not be
+  loaded"; a `CRASH exception 0xE06D7363` is a throw to look at (the game also throws C++ exceptions of its own).
 - Use `dark-test` for residence buildings (load `1-dark-test.map` through the env var).
 
 Keep runs short:
