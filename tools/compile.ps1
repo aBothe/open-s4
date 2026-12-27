@@ -24,6 +24,9 @@ $files += @(Get-ChildItem -Path "dependencies\lua-3.2.1\src" -Recurse -Filter *.
 $outDir = "build\main\obj"
 if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir | Out-Null }
 
+# The commit of this build, included by CStateMainMenu.cpp.
+& "$PSScriptRoot\gen_build_info.ps1" -OutDir (Join-Path $root "build\generated")
+
 # A different compiler or flag set invalidates every object.
 $stampPath = Join-Path $outDir "flags.txt"
 $stamp = "$Zig`n$flags`n$cFlags"
@@ -77,6 +80,8 @@ foreach ($f in $files) {
     # The test sources get the test switches and their include folder here, not in the flags, so main\src objects are
     # the same in both builds and switching between them recompiles nothing.
     $extra = if ($rel.StartsWith("main\test\")) { " -DS4R_TESTS -I main\test" } else { "" }
+    # Not part of the flags stamp: a new commit recompiles only the file that includes the generated header.
+    $extra += " -I build\generated"
     $use = if ($rel.EndsWith(".c")) { $cFlags } else { $flags }
     $cmd = "$Zig clang $use$extra -MD -MF `"$obj.d`" -c `"$f`" -o `"$obj`""
     $psi = New-Object System.Diagnostics.ProcessStartInfo

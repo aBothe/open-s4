@@ -1,2 +1,5 @@
 // Resources of S4Rebuild.exe: the first icon group is the one Explorer shows.
 1 ICON "../s4rebuild.ico"
+#define S4R_FILE_TYPE 1   // VFT_APP
+#define S4R_FILE_NAME "S4Rebuild.exe"
+#include "version_info.rc"

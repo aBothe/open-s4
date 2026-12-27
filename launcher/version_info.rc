@@ -1,0 +1,28 @@
+// The version resource of S4Rebuild.exe and S4Rebuild.dll (Explorer: Properties, Details), included by launcher.rc and
+// dll.rc, which define S4R_FILE_TYPE and S4R_FILE_NAME. The strings of the commit come from
+// tools\gen_build_info.ps1. The numbers are the version of the game the rebuild is made for. No windows.h is included.
+#include "BuildInfo.generated.hpp"
+
+1 VERSIONINFO
+FILEVERSION 2,50,1516,0
+PRODUCTVERSION 2,50,1516,0
+FILEOS 0x40004
+FILETYPE S4R_FILE_TYPE
+{
+    BLOCK "StringFileInfo"
+    {
+        BLOCK "040904B0"
+        {
+            VALUE "FileDescription", "S4Rebuild"
+            VALUE "FileVersion", S4R_PRODUCT_VERSION
+            VALUE "OriginalFilename", S4R_FILE_NAME
+            VALUE "ProductName", "S4Rebuild"
+            VALUE "ProductVersion", S4R_PRODUCT_VERSION
+            VALUE "Comments", S4R_COMMIT_COMMENT
+        }
+    }
+    BLOCK "VarFileInfo"
+    {
+        VALUE "Translation", 0x0409, 1200
+    }
+}

@@ -51,6 +51,7 @@
 #include "game/states/CStateMainMenu.hpp"
 #include "addons/IExtraCD.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/guiengine/GuiEngineLookup.hpp"
 #include "game/StateList.hpp"
 #include "game/net/CNetGame.hpp"
 #include "io/CFileSystem.hpp"
@@ -59,6 +60,14 @@
 #include "addons/SStartScreens.hpp"
 #include "engine/SDisplayInfo.hpp"
 #include "game/SErrorDialogText.hpp"
+/* the commit of this build (tools\gen_build_info.ps1); the fallback is for checks without the build's include path */
+#if __has_include("BuildInfo.generated.hpp")
+#include "BuildInfo.generated.hpp"
+#else
+#define S4R_COMMIT_HASH      "unknown"
+#define S4R_COMMIT_DATE      ""
+#define S4R_COMMIT_TIMESTAMP ""
+#endif
 
 using ::game::states::menus::CStateMainMenu;
 #include "game/states/CStateEndStatistic.hpp"
@@ -791,8 +800,19 @@ void CC_CDECL S4R_BuildMainScreen()
     S4R_Log("  (button texts of the other add-ons: MissionCD2 0xA15 \"%s\", MissionCD3 0xEAA \"%s\")", md2 ? md2 : "",
             md3 ? md3 : "");
 
+    /* not in the original: "S4Rebuild" and the commit of this build behind the game's version */
     char version[64];
-    wsprintfA(version, " V%d.%02d.%d", util::SAppGlobals::VersionMajor(), util::SAppGlobals::VersionMinor(), util::SAppGlobals::VersionBuild());
+    wsprintfA(version, " V%d.%02d.%d S4Rebuild %s %s", util::SAppGlobals::VersionMajor(), util::SAppGlobals::VersionMinor(),
+              util::SAppGlobals::VersionBuild(), S4R_COMMIT_HASH, S4R_COMMIT_DATE);
+    S4R_Log("  S4Rebuild commit %s of %s", S4R_COMMIT_HASH, S4R_COMMIT_TIMESTAMP);
+    /* the box of the original only fits the game's version: widen it to the left, its right edge stays (not found when
+     * the original GUI engine runs: the text is then cut off) */
+    constexpr uint16_t kVersionWidth = 300;
+    engine::guiengine::GuiControl *box = engine::guiengine::FindControl(GUI_DIALOG_MAIN, CTRL_VERSION);
+    if (box && box->w < kVersionWidth && box->x + box->w >= kVersionWidth) {
+        box->x = static_cast<uint16_t>(box->x + box->w - kVersionWidth);
+        box->w = kVersionWidth;
+    }
     engine::IGuiEngine::Current()->SetText(GUI_DIALOG_MAIN, CTRL_VERSION, version);
 
     /* "(c) " + copyright text; the original builds it in a std::string */

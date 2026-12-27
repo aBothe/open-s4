@@ -94,8 +94,10 @@ exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
 rem S4Rebuild.dll; linked as C++ so libc++ (for the XML parser) comes along
+rem its version resource (launcher\dll.rc) holds the commit; build\generated is written by tools\compile.ps1
 :linkDll
-%ZIG% c++ %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% ^
+%ZIG% rc /:auto-includes none /i build\generated /fo build\obj\dll.res launcher\dll.rc || exit /b 1
+%ZIG% c++ %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\dll.res ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32
 exit /b %ERRORLEVEL%
 
@@ -103,7 +105,7 @@ rem ----------------------------------------------------------------------------
 rem S4Rebuild.exe, the launcher that injects the DLL
 :buildLauncher
 %ZIG% clang %CXXFLAGS% -c launcher\launcher.cpp -o build\obj\launcher.o || exit /b 1
-rem the icon of S4Rebuild.exe (launcher\launcher.rc, s4rebuild.ico)
-%ZIG% rc /:auto-includes none /fo build\obj\launcher.res launcher\launcher.rc || exit /b 1
+rem the icon and version resource of S4Rebuild.exe (launcher\launcher.rc)
+%ZIG% rc /:auto-includes none /i build\generated /fo build\obj\launcher.res launcher\launcher.rc || exit /b 1
 %ZIG% cc %LDFLAGS% -Wl,--subsystem,windows -o build\S4Rebuild.exe build\obj\launcher.o build\obj\launcher.res %AUDIOOBJECTS% -luser32 -lkernel32 -lole32 || exit /b 1
 exit /b 0

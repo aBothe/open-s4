@@ -25,6 +25,7 @@ The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original cl
 
 ## Build and run
 1. Run `build.cmd`. It needs `zig` on PATH, or the Python package `ziglang` (`pip install ziglang`). If only a Python without `ziglang` is on PATH, set the environment variable `PYTHON` to the python that has it (a virtual environment works). `build.cmd test` also compiles the tests in `main\test` (the test switches, `S4R_TESTS`, are added per file); they run only with their environment variable set. Both builds share the objects of `main\src`, so switching between them recompiles only the test objects (about 10 s).
+   Every build stamps the commit it is made from (`tools\gen_build_info.ps1` writes `build\generated\BuildInfo.generated.hpp`): the short hash and date are shown in the main menu behind the game's version and are the product version of `S4Rebuild.exe` and `S4Rebuild.dll`. Uncommitted changes are not marked; without git it says `unknown`.
 2. Copy `build\S4Rebuild.exe` and `build\S4Rebuild.dll` next to `S4_Main.exe`.
 3. Start `S4Rebuild.exe`. Command-line arguments are passed on to the game.
 
