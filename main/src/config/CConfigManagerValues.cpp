@@ -159,7 +159,7 @@ MsvcString *CConfigManager::GetStringValue(MsvcString *out, const char *sec, con
             element = ElementOf(node);
     }
     if (element != nullptr) {
-        static_cast<config::CConfigVar *>(element)->DefaultString(out);
+        static_cast<config::CConfigVar *>(element)->StringValue(out);
         return out;
     }
 
@@ -352,7 +352,7 @@ MsvcString *CConfigManager::GetStringIfPresent(MsvcString *out, const char *sec,
     config::CConfigVar *element = PresentElement(this, sec, key);
     if (element != nullptr) {
         /* virtual slot 2 of the element (the string variable's Value, 0x5997F0; the original calls the slot, not 0x431180) */
-        ((MsvcString * (CC_THISCALL *)(void *, MsvcString *))VFUNC(element, 2))(element, out);
+        element->StringValue(out);
         return out;
     }
 

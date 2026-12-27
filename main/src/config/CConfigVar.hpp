@@ -32,12 +32,18 @@ public:
      * result is "". Its first store writes the low byte of the out argument into the allocator byte; it is kept as written. */
     msvc6::MsvcString *DefaultString(msvc6::MsvcString *out) const;
 
-    /* The three virtual reads below stay vtable calls: CAIConfigInt, CAIConfigIntEx and the TStaticConfigIntArray classes
+    /* The four virtual reads below stay vtable calls: CAIConfigInt, CAIConfigIntEx and the TStaticConfigIntArray classes
      * override them. They are named here so the callers read the same as the members. */
     /* vtable slot 0 (thiscall, no argument; ret 0; returns eax): the value as an int (CConfigVar's own body returns 0) */
     int32_t IntValue() { return reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(this, 0))(this); }
     /* vtable slot 1 (thiscall, no argument; ret 0; returns the float on the x87 stack): the value as a float */
     float FloatValue() { return reinterpret_cast<float (CC_THISCALL *)(void *)>(VFUNC(this, 1))(this); }
+    /* vtable slot 2 (thiscall, the hidden result string; ret 4): the current value as a string. The string variables override
+     * DefaultString here, so this must not call DefaultString directly (every string setting reads as "" then). */
+    void StringValue(msvc6::MsvcString *out)
+    {
+        reinterpret_cast<msvc6::MsvcString *(CC_THISCALL *)(void *, msvc6::MsvcString *)>(VFUNC(this, 2))(this, out);
+    }
     /* vtable slot 4 (thiscall, no argument; ret 0; returns eax): the address of the number array, null for the scalar variables */
     int32_t *ArrayAddress() { return reinterpret_cast<int32_t *(CC_THISCALL *)(void *)>(VFUNC(this, 4))(this); }
 };

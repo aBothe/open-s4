@@ -118,8 +118,8 @@ void FormatVariable(CFile *file, char *buffer, const char *name, CConfigVar *var
         break;
     }
     case 3: {
-        MsvcString text; /* the out argument of DefaultString (slot 2): built by the callee */
-        variable->DefaultString(&text);
+        MsvcString text; /* the out argument of StringValue (slot 2): built by the callee */
+        variable->StringValue(&text);
         value->Assign(text);
         text.ReleaseShared();
         crt_sprintf(buffer, "    %s = \"%s\"\r\n", name, value->CStr());
