@@ -37,6 +37,8 @@ inline auto const &OutputDebugStringA = ImportSlot<int(CC_STDCALL*)(const char*)
 inline auto const &FindFirstFileA = ImportSlot<void*(CC_STDCALL*)(const char*, void*)>(0x005C1368);
 inline auto const &FindNextFileA = ImportSlot<int(CC_STDCALL*)(void*, void*)>(0x005C1324);
 inline auto const &FindClose = ImportSlot<int(CC_STDCALL*)(void*)>(0x005C1384);
+inline auto const &GetEnvironmentVariableA = ImportSlot<uint32_t(CC_STDCALL*)(const char*, char*, uint32_t)>(0x005C1388);
+inline auto const &GetModuleFileNameA = ImportSlot<uint32_t(CC_STDCALL*)(void*, char*, uint32_t)>(0x005C1328);
 } /* namespace kernel32 */
 
 namespace oleaut32 {

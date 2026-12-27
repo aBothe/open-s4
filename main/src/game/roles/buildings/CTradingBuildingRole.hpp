@@ -408,6 +408,10 @@ public:
        a guess. */
     int32_t SumTradeAmounts(uint8_t flag);
 
+    /* 0x4414E0 (thiscall, one stack argument that the original never reads; ret 4; returns eax): the sum over the 43 indices of the
+       signed byte table180[i] minus the signed byte table1AB[i]. The name is a guess (no caller was found). */
+    int32_t SumTable180MinusTable1AB();
+
     /* 0x441690 (thiscall, no arguments; ret 0; not virtual). The owner's action: 0 when word17C and word17E are both zero or the owner (ownerId)
        is not of kind 8; 3 when PendingOrCellIdFour (0x440B30) of the owner is nonzero; 2 when CellObjectIdOf (0x4401A0) is; else 1 when the
        object of word17C has the type 0x20, or the object of word17E does (word17C first); else 0. The name is a guess. */
@@ -742,6 +746,7 @@ int32_t CC_THISCALL S4R_CTradingBuildingRole_SumCountersForIndex(game::roles::bu
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_AssignIdlePilesForIndex(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, int32_t index); /* 0x441F00 (ret 8) */
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_ChooseOwnerAction(game::roles::buildings::CTradingBuildingRole *self); /* 0x441690 (ret 0) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_SumTradeAmounts(game::roles::buildings::CTradingBuildingRole *self, uint32_t flag); /* 0x441430 (ret 4) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_SumTable180MinusTable1AB(game::roles::buildings::CTradingBuildingRole *self, uint32_t unusedArgument); /* 0x4414E0 (ret 4) */
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_AssignShipToTrade(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag); /* 0x43F450 (ret 0xC) */
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_AssignDonkeyToTrade(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag); /* 0x43FF90 (ret 0xC) */
 void CC_THISCALL S4R_CTradingBuildingRole_NotifyCarriersOfTarget(game::roles::buildings::CTradingBuildingRole *self, uint32_t targetId); /* 0x43E4E0 (ret 4) */

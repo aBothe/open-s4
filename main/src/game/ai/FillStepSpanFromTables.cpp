@@ -1,0 +1,37 @@
+/* game/ai/FillStepSpanFromTables.cpp - 0x505590 (thiscall: out in ecx, four stack arguments; ret 0x10; returns out). The name is a
+ * guess. The original, in order: out[0] = a0; out[1] = a1; out[2] = the word of the table 0x66E5BE at index a3, where a3 >= 0x4B
+ * is read as 0x4A (an unsigned compare); out[3] = the word of the table 0x66E5BC at index a2 (no clamp). The table words are
+ * loaded with the high half of the dword cleared. The table 0x66E5BE is CellOffsetTable::LastStepOfRing; 0x66E5BC is not named
+ * there and is read by its address. */
+#include "s4.h"
+#include "game/ai/FillStepSpanFromTables.hpp"
+
+namespace game::ai {
+
+namespace {
+
+constexpr uintptr_t kLastStepTableAddress = 0x0066E5BEu;
+constexpr uintptr_t kSecondTableAddress = 0x0066E5BCu;
+constexpr uint32_t kLastStepClampLimit = 0x4Bu;
+constexpr uint32_t kLastStepClampValue = 0x4Au;
+
+/* a table word at a dword stride, zero-extended to a dword */
+uint32_t StrideWordAt(uintptr_t tableAddress, uint32_t index)
+{
+    return *reinterpret_cast<const uint16_t *>(tableAddress + 4u * index);
+}
+
+} // namespace
+
+/* 0x505590 (thiscall: out in ecx, four stack arguments; ret 0x10; returns out) */
+uint32_t *CC_THISCALL S4R_FillStepSpanFromTables_505590(uint32_t *out, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
+{
+    out[0] = a0;
+    out[1] = a1;
+    const uint32_t clampedRadius = a3 < kLastStepClampLimit ? a3 : kLastStepClampValue;
+    out[2] = StrideWordAt(kLastStepTableAddress, clampedRadius);
+    out[3] = StrideWordAt(kSecondTableAddress, a2);
+    return out;
+}
+
+} // namespace game::ai

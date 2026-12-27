@@ -147,6 +147,10 @@ public:
        true. When no byte is nonzero, field17C becomes 0 and the answer is false. */
     bool TakeNextField194Kind();
 
+    /* 0x4435F0 (thiscall, one stack argument: the kind; ret 4; returns al): true when the table 0x629460 holds the kind at an index
+       whose byte of field194 is not zero (the first index with the kind decides; a zero byte goes on with the next index), else false. */
+    bool IsKindSetInField194(int32_t kind);
+
     /* 0x4434B0 (thiscall, two stack arguments after the object: the x and the y pointer; ret 0xC; void): the footprint point of the object.
        x = the signed byte +0x2A of tableEntry + the object's x cell (unsigned word of pos); y = the signed byte +0x2B + the object's y
        (signed high word of pos). */
@@ -234,6 +238,7 @@ void CC_THISCALL S4R_CWorkshopBuildingRole_AdjustField194(game::roles::buildings
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReleaseHolder(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x4439C0 (ret 0) */
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_AnyField194Set(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x4435D0 (ret 0) */
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_TakeNextField194Kind(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x443400 (ret 0) */
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_IsKindSetInField194(game::roles::buildings::CWorkshopBuildingRole *self, int32_t kind); /* 0x4435F0 (ret 4) */
 void CC_THISCALL S4R_CWorkshopBuildingRole_FootprintPoint(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, int32_t *x, int32_t *y); /* 0x4434B0 (ret 0xC) */
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_CheckPoolPosition(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index); /* 0x443460 (ret 8) */
 int32_t CC_STDCALL S4R_CWorkshopBuildingRole_ProductKindOfBuilding(game::simulation::ObjectBase *obj); /* 0x4434F0 (stdcall, ret 4) */

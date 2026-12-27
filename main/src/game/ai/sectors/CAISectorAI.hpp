@@ -61,6 +61,10 @@ public:
      * pointer) and clears the queue's first, last and end pointers (+0x14, +0x18, +0x1C). The original's exception frame is not
      * reproduced: the body only destroys members. */
     void DtorBody();
+    /* 0x510550 (thiscall, no arguments; ret 0): ChooseNearestKindPosition (CAISectorAI_ChooseNearestKindPosition.cpp). The name is a
+     * guess. Three nearest-object searches (0x508BB0) for the kinds 0x2E, 0x2F and 0x30 from the sector's position; the nearest one
+     * sets posX, posY, cell, sectorNumber (through 0x5080F0) and key0F4. */
+    void ChooseNearestKindPosition();
     /* 0x510CD0 (thiscall, four stack arguments: the node, value (a packed position), the list kind, the limit; ret 0x10): TakeNode.
      * Picks the nearest member of items[kind] for the squad node (CAISectorAI_TakeNode.cpp). Returns the id taken, or 0. */
     uint32_t TakeNode(void *node, uint32_t value, uint32_t kind, int32_t limit);
@@ -134,6 +138,7 @@ void CC_STDCALL S4R_CAISectorAI_Slot0(void *p); /* 0x510410 (slot 0, ret 4): del
 game::ai::sectors::CAISectorAI *CC_THISCALL S4R_CAISectorAI_ScalarDtor(game::ai::sectors::CAISectorAI *self, uint32_t flags); /* 0x5101B0 (slot 4, ret 4) */
 void CC_THISCALL S4R_CAISectorAI_ResolvePosition(game::ai::sectors::CAISectorAI *self); /* 0x510740 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAISectorAI_DtorBody(game::ai::sectors::CAISectorAI *self); /* 0x5104F0 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAISectorAI_ChooseNearestKindPosition(game::ai::sectors::CAISectorAI *self); /* 0x510550 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CAISectorAI_TakeNode(game::ai::sectors::CAISectorAI *self, void *node, uint32_t value, uint32_t kind, int32_t limit); /* 0x510CD0 (thiscall, ret 0x10) */
 void CC_THISCALL S4R_CAISectorAI_AssignToNode(game::ai::sectors::CAISectorAI *self, void *node, uint32_t pos, uint32_t kind, int32_t count); /* 0x510D90 (thiscall, ret 0x10) */
 bool CC_THISCALL S4R_CAISectorAI_FindAssignPosition(game::ai::sectors::CAISectorAI *self, uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4); /* 0x511B50 (thiscall, ret 0x10) */

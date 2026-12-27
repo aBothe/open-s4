@@ -247,6 +247,10 @@ bool CC_CDECL S4R_GameRun_Exit();  /* CGameRun.cpp */
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/CScreenManager.hpp"
 #include "game/statistics/CStatistic.hpp"
+#include "game/ReadCurrentGameMapFile.hpp"
+#include "game/ecosector/ObjectCellTileRecordHighWord.hpp"
+#include "game/ai/FillStepSpanFromTables.hpp"
+#include "game/ai/SumShortsOverBlocks.hpp"
 #include "game/CSystemEventHandler.hpp"
 #include "game/CTextScroller.hpp"
 #include "game/InstallationCheck.hpp"
@@ -7573,6 +7577,23 @@ static const hooks::Hook kHooks[] = {
     {0x004E9F30, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CSystemEventHandler_OnEvent, "game::CSystemEventHandler::OnEvent (slot 0 of 0x5DC640; 0x4E9F30; stdcall; ret 8)"},
     {0x004034F0, {0x83, 0xEC, 0x1C, 0x53, 0x8B}, (void *)S4R_TSparseMapU8_Save, "util::TSparseMapU8::Save (vtable slot 1; 0x4034F0; thiscall; ret 8; returns 1)"},
     {0x0059BFA0, {0xB8, 0xC8, 0x1D, 0x00, 0x00}, (void *)io::archive::S4R_CLibraryArchive_BuildLibrary, "CLibraryArchive::BuildLibrary (0x59BFA0; thiscall; four arguments; ret 0x10)"},
+    {0x004435F0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CWorkshopBuildingRole_IsKindSetInField194, "game::roles::buildings::CWorkshopBuildingRole::IsKindSetInField194 (0x4435F0)", true},
+    {0x00416050, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CAnimalManager_IsInCells134, "game::animals::CAnimalManager::IsInCells134 (0x416050)", true},
+    {0x00416140, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CAnimalManager_IsInCells144, "game::animals::CAnimalManager::IsInCells144 (0x416140)", true},
+    {0x004414E0, {0x56, 0xBE, 0x80, 0xFE, 0xFF}, (void *)S4R_CTradingBuildingRole_SumTable180MinusTable1AB, "game::roles::buildings::CTradingBuildingRole::SumTable180MinusTable1AB (0x4414E0)", true},
+    {0x0044D890, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CGeologistRole_CellFreeOrSearchTarget, "game::roles::settlers::CGeologistRole::CellFreeOrSearchTarget (0x44D890)", true},
+    {0x00433410, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CMilitaryBuildingRole_ReleaseObjectSlot, "game::roles::buildings::CMilitaryBuildingRole::ReleaseObjectSlot (0x433410)", true},
+    {0x0044B4D0, {0x8B, 0x4C, 0x24, 0x04, 0x8A}, (void *)S4R_ObjectStoreWordAtAnchor, "game::objects::ObjectStoreWordAtAnchor (0x44B4D0)", true},
+    {0x00459140, {0x83, 0xEC, 0x0C, 0x89, 0x4C}, (void *)S4R_WalkNeighbourCallbacks, "game::objects::WalkNeighbourCallbacks (0x459140)", true},
+    {0x004BBB20, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_FindNearestFlaggedInCellPair, "game::simulation::FindNearestFlaggedInCellPair (0x4BBB20)", true},
+    {0x004BBC30, {0x8B, 0x4C, 0x24, 0x0C, 0x56}, (void *)S4R_ClaimNearestFlaggedOwnedAtCell, "game::simulation::ClaimNearestFlaggedOwnedAtCell (0x4BBC30)", true},
+    {0x004E6560, {0x6A, 0xFF, 0x68, 0xAB, 0x92}, (void *)game::S4R_ReadCurrentGameMapFile_4E6560, "ReadCurrentGameMapFile (0x4E6560; cdecl; no arguments; ret 0; returns true)"},
+    {0x0049DE20, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)game::ecosector::S4R_ObjectCellTileRecordHighWord_49DE20, "ObjectCellTileRecordHighWord (0x49DE20; cdecl; one argument; ret 4; returns the high word of the tile record)"},
+    {0x00505590, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)game::ai::S4R_FillStepSpanFromTables_505590, "FillStepSpanFromTables (0x505590; thiscall, out in ecx; four arguments; ret 0x10; returns out)"},
+    {0x005092A0, {0x83, 0xEC, 0x0C, 0x8B, 0x44}, (void *)game::ai::S4R_SumShortsOverBlocks_5092A0, "SumShortsOverBlocks (0x5092A0; cdecl; four arguments; plain ret)"},
+    {0x00510550, {0x83, 0xEC, 0x54, 0x53, 0x55}, (void *)S4R_CAISectorAI_ChooseNearestKindPosition, "CAISectorAI::ChooseNearestKindPosition (0x510550; thiscall; ret 0)"},
+    {0x00581C90, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_ExtractCommandLineFile, "ExtractCommandLineFile (0x581C90; cdecl; ret 0; returns al)"},
+    {0x00582000, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WriteLobbyIniFile, "WriteLobbyIniFile (0x582000; cdecl; ret 0)"},
     {0x0041A650, {0x8B, 0xC1, 0x50, 0x8A, 0x48}, (void *)S4R_CPile_AddReserve, "game::simulation::CPile::AddReserve (0x41A650)"},
     {0x0059AEF0, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_ProfileTimer_Start, "util::ProfileTimer::Start (0x59AEF0)"},
     {0x0059AF10, {0x56, 0x8B, 0xF1, 0x8D, 0x46}, (void *)S4R_ProfileTimer_Stop, "util::ProfileTimer::Stop (0x59AF10)"},

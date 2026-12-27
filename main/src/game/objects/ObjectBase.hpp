@@ -292,5 +292,10 @@ unsigned CC_THISCALL S4R_ObjectBase_ReturnZero21(game::simulation::ObjectBase *s
 unsigned CC_THISCALL S4R_ObjectBase_ReturnZero22(game::simulation::ObjectBase *self, int unused);
 unsigned CC_THISCALL S4R_ObjectBase_ReturnZero23(game::simulation::ObjectBase *self, int unused);
 unsigned CC_THISCALL S4R_ObjectBase_ReturnZero24(game::simulation::ObjectBase *self, int unused);
+/* 0x44B4D0 (stdcall, one argument: the object; ret 4; returns ax): game::objects::ObjectStoreWordAtAnchor (the name is a guess) */
+uint16_t CC_STDCALL S4R_ObjectStoreWordAtAnchor(game::simulation::ObjectBase *obj);
+/* 0x459140 (thiscall on the target, two stack arguments: the source object and a record entry index; ret 8; returns al):
+   game::objects::WalkNeighbourCallbacks (the name is a guess) */
+bool CC_THISCALL S4R_WalkNeighbourCallbacks(game::simulation::ObjectBase *self, game::simulation::ObjectBase *source, int32_t index);
 
 #endif

@@ -123,6 +123,9 @@ public:
        spiral offsets from field48 are tested by CellTest; the best candidate by the metric is marked and becomes the target. */
     static bool CellTest(int x, int y, int a, bool b);
     bool SearchTarget(game::simulation::ObjectBase *settler);
+    /* 0x44D890 (thiscall, one argument: the settler; ret 4; returns al): true when the settler's cell is free (see the .cpp); else
+       SearchTarget runs with this and the answer is false. The name is a guess. */
+    bool CellFreeOrSearchTarget(game::simulation::ObjectBase *settler);
 
     /* 0x44C960 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Runs
        DestroyBody; the object is freed only when bit 0 of the flags is set. */
@@ -177,6 +180,7 @@ void CC_THISCALL S4R_CGeologistRole_HandleEvent(game::roles::settlers::CGeologis
 
 bool CC_STDCALL S4R_CGeologistRole_CellTest(int x, int y, int a, uint8_t b);
 bool CC_THISCALL S4R_CGeologistRole_SearchTarget(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler);
+bool CC_THISCALL S4R_CGeologistRole_CellFreeOrSearchTarget(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44D890 (ret 4) */
 void CC_THISCALL S4R_CGeologistRole_DestroyBody(game::roles::settlers::CGeologistRole *self);
 void CC_THISCALL S4R_CGeologistRole_ReportDeposits(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44D940, ret 4 */
 

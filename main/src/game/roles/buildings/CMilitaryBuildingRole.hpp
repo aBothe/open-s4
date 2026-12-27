@@ -298,6 +298,10 @@ public:
        player, the id, the building's id). The EH frame has no try block and is not reproduced. Callers: Slot25, ReconcileGarrison
        (0x4332C0) and the unnamed function at 0x433590 (the call at 0x4335AB). */
     void ReleaseIdToSettler(game::simulation::CBuilding *building, int32_t index);
+    /* 0x433410 (thiscall, one argument: the object; ret 4; void). The name is a guess: the object's id leaves the id list (see the
+       .cpp, CMilitaryBuildingRole_ReleaseObjectSlot.cpp). Calls AreaCheckOfObject, CBuilding::CellOfPoint4C, FillReservedSlot,
+       RefillClassTwoSlots and ReleaseIdToSettler. */
+    void ReleaseObjectSlot(game::simulation::ObjectBase *obj);
 
     /* 0x432430 (thiscall, two arguments: the building and the id of a settler; ret 8; bool in al). The name is a guess. The settler
        of race 3 (DarkTribe) gives true at once. Otherwise byte +0x1D is set. With the debug flag 0x6E7E4C set, 0x401D60 (cdecl)
@@ -433,6 +437,7 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseBuildingObjects(game::roles::b
 bool CC_THISCALL S4R_CMilitaryBuildingRole_ReserveClassPlace(game::roles::buildings::CMilitaryBuildingRole *self, int32_t cls); /* 0x433C20 (ret 4) */
 bool CC_THISCALL S4R_CMilitaryBuildingRole_TryReservePlace(game::roles::buildings::CMilitaryBuildingRole *self, int32_t cls, uint8_t testOnly); /* 0x433180 (ret 8) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseIdToSettler(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index); /* 0x4335C0 (ret 8) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseObjectSlot(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x433410 (ret 4) */
 bool CC_THISCALL S4R_CMilitaryBuildingRole_ApproachSettler(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x432430 (ret 8) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseField184Target(game::roles::buildings::CMilitaryBuildingRole *self, uint8_t flag); /* 0x432710 (ret 4) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReconcileGarrison(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x4332C0 (ret 4) */

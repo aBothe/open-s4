@@ -279,5 +279,9 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 274 | 0x509A00 (no caller found) | When the table entry is null or not a building (kind 8), the word at address 0x2A is read | not rebuilt |
 | 275 | 0x49B720 (no caller found) | The loop over `CBuildingLists::FirstObject` never advances the id, so it cannot end when the first id exists | not rebuilt |
 | 276 | SaveGameWriter::PrepareEcoSectors 0x4A1E40 | The sector position table on the stack has 0x4000 entries and the sector id (a tile record word) is not checked against that bound | guarded in the rebuild |
+| 277 | ExtractCommandLineFile, 0x581C90 (`main/src/ExtractCommandLineFile.cpp`) | The `strstr` result for `EXTRACT:"` is tested but not used: the first 9 bytes are cut from the start of the argument even when the text is found later in it | kept |
+| 278 | ExtractCommandLineFile, 0x581C90 (`main/src/ExtractCommandLineFile.cpp`) | The closing quote is cut by writing the byte at strlen-10; an argument that is only `EXTRACT:"` writes the byte before the 0x80-byte buffer (index -1) | kept |
+| 279 | ExtractCommandLineFile, 0x581C90 (`main/src/ExtractCommandLineFile.cpp`) | When the read throws after the block is allocated, the block is not freed (only the success path frees it) | kept |
+| 280 | WriteLobbyIniFile, 0x582000 (`main/src/WriteLobbyIniFile.cpp`) | The backslash-doubling loop never copies the terminator and the escaped buffer is not cleared, so the written length is stale stack up to a zero byte | kept (the port clears the buffer first: a deviation, the stale bytes cannot be reproduced) |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

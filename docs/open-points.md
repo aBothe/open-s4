@@ -445,6 +445,11 @@ Seventh wave (hook total 6955): `CFile` member destructor (0x4039F0), `StateList
   the file library builder (0x59BFA0, not referenced) are ported (hook total 6959). Of the switch, the problem report
   case (event 0x0B) was not run; the builder cannot run. Both were reviewed against the listing.
 
+The 17 entries that nothing references and that were listed here as unused are ported too (hook total 6976):
+0x416050, 0x416140, 0x4435F0, 0x4414E0, 0x433410, 0x44B4D0, 0x459140, 0x44D890, 0x4BBB20, 0x4BBC30, 0x4E6560,
+0x49DE20, 0x505590, 0x5092A0, 0x510550, 0x581C90, 0x582000. They cannot run, so they are checked against the listing
+only; several names are guesses. 0x588DF0 and 0x589D10 are BaseLib constructors (library code).
+
 ## 4. Merge candidates (report only, no code change)
 
 From the vtable scan of the role classes (`RoleCatalog.hpp`, 28 vtables; the scan script is in a scratchpad, not in the

@@ -16,6 +16,17 @@ class ObjectBase;
    Returns null without writing *out when the pair does not match or nothing is flagged. The argument names are guesses. */
 ObjectBase *ClaimNearestFlaggedInCellPair(int32_t mode, uint32_t arg2, uint32_t x, uint32_t y, uint32_t x2, uint32_t y2, uint32_t *out);
 
+/* 0x4BBB20 (cdecl, seven arguments: mode, arg2, x, y, x2, y2 and a flag byte; ret 0; returns eax: the object or null): the same
+   cell pair search without the removal from the sector (FindNearestFlaggedInCellPair.cpp; the name is a guess). */
+ObjectBase *FindNearestFlaggedInCellPair(int32_t mode, uint32_t arg2, uint32_t x, uint32_t y, uint32_t x2, uint32_t y2, uint8_t flag);
+
+/* 0x4BBC30 (cdecl, three arguments: the owner player, x, y; ret 0; returns eax: the object or null): the one-cell claim of the
+   nearest flagged object of the eco sector of the cell, when the sector's owner matches (ClaimNearestFlaggedOwnedAtCell.cpp; the
+   name is a guess). */
+ObjectBase *ClaimNearestFlaggedOwnedAtCell(uint32_t owner, uint32_t x, uint32_t y);
+
 }
 
 CC_CDECL void *S4R_ClaimNearestFlaggedInCellPair(int32_t mode, uint32_t arg2, uint32_t x, uint32_t y, uint32_t x2, uint32_t y2, uint32_t *out); /* 0x4BBCB0 (cdecl, ret 0) */
+CC_CDECL void *S4R_FindNearestFlaggedInCellPair(int32_t mode, uint32_t arg2, uint32_t x, uint32_t y, uint32_t x2, uint32_t y2, uint8_t flag); /* 0x4BBB20 (cdecl, ret 0) */
+CC_CDECL void *S4R_ClaimNearestFlaggedOwnedAtCell(uint32_t owner, uint32_t x, uint32_t y); /* 0x4BBC30 (cdecl, ret 0) */
