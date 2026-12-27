@@ -61,9 +61,10 @@ set LUADIR=dependencies\lua-3.2.1
 set CXXFLAGS=%CXXFLAGS% -I %LUADIR%\include -I %LUADIR%\src
 set CFLAGS=--target=i686-pc-windows-msvc -O2 -g0 -w -fno-ms-compatibility -fms-extensions -D_X86_ -DLUA_STATE_AT=0x00A340E4 -I %LUADIR%\include -I %LUADIR%\src ^
  -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
-set LDFLAGS=-target x86-windows-gnu
+rem win7: without a version zig builds libc++ for Windows 10, which imports functions Windows 7 lacks (GetSystemTimePreciseAsFileTime)
+set LDFLAGS=-target x86-windows.win7-gnu
 set XMLDIR=dependencies\advxmlparser-1.1.4
-set XMLFLAGS=-target x86-windows-gnu -std=c++11 -O2 -g0 -w -I %XMLDIR%\src -I main\src
+set XMLFLAGS=-target x86-windows.win7-gnu -std=c++11 -O2 -g0 -w -I %XMLDIR%\src -I main\src
 set XMLOBJECTS=build\xml\Elements.o build\xml\Reader.o build\xml\Utils.o build\xml\Writer.o build\xml\AdvXmlBridge.o
 rem miniaudio (engine\audio\Mixer.c), built for the GNU ABI as well; the launcher links it too (it tries the sound device)
 set AUDIOOBJECTS=build\audio\Mixer.o

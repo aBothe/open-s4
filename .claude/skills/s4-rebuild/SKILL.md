@@ -65,7 +65,7 @@ function calling a nested original that could be rewritten.
 2. **Write C++** by the rules of `s4-coding`, in the matching `main\src\<folder>\`.
 3. **Hook.** Add a `kHooks` line; take the 5 expected bytes from the exe with pefile, never type them by hand.
    Replace calls from already rebuilt code to the original with direct calls to the new function.
-4. **Build:** `build.cmd` (zig cc, `-target x86-windows-gnu`; `ziglang` Python package works).
+4. **Build:** `build.cmd` (zig cc, `-target x86-windows.win7-gnu`; `ziglang` Python package works).
    Then check the stack cleanup of all hooks: `tools\checkrets.py S4_Main.exe build\S4Rebuild.dll` (must report 0 mismatches).
    If zig is not on PATH, set `PYTHON` to a Python that has `ziglang`, `pefile` and `capstone`.
 5. **Install and test:** copy `build\S4Rebuild.dll` next to `S4_Main.exe` and follow "Testing rules" below.

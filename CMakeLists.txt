@@ -58,12 +58,12 @@ target_link_libraries(S4Rebuild PRIVATE S4RLua)
 # miniaudio, the sound output of main/src/engine/audio, built for the GNU ABI as build.cmd does; the launcher links it too.
 add_library(S4RMixer OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/main/src/engine/audio/Mixer.c)
 target_include_directories(S4RMixer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/miniaudio)
-target_compile_options(S4RMixer PRIVATE -target x86-windows-gnu -w -O2)
+target_compile_options(S4RMixer PRIVATE -target x86-windows.win7-gnu -w -O2)
 target_link_libraries(S4Rebuild PRIVATE S4RMixer ole32)
 target_include_directories(S4Rebuild PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/main/src)
 target_compile_options(S4Rebuild PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTIMIZE_FLAGS})
 # The DLL is built for i686 (the game is 32-bit); the link goes through zig's gnu target, as in build.cmd.
-target_link_options(S4Rebuild PRIVATE -target x86-windows-gnu)
+target_link_options(S4Rebuild PRIVATE -target x86-windows.win7-gnu)
 target_link_libraries(S4Rebuild PRIVATE version winmm advapi32 user32 kernel32 gdi32 opengl32)
 set_target_properties(S4Rebuild PROPERTIES PREFIX "" OUTPUT_NAME S4Rebuild)
 
@@ -80,7 +80,7 @@ endif()
 add_executable(S4RebuildLauncher launcher/launcher.cpp)
 target_include_directories(S4RebuildLauncher PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/main/src)
 target_compile_options(S4RebuildLauncher PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTIMIZE_FLAGS})
-target_link_options(S4RebuildLauncher PRIVATE -target x86-windows-gnu -Wl,--subsystem,windows)
+target_link_options(S4RebuildLauncher PRIVATE -target x86-windows.win7-gnu -Wl,--subsystem,windows)
 target_link_libraries(S4RebuildLauncher PRIVATE S4RMixer user32 kernel32 ole32)
 set_target_properties(S4RebuildLauncher PROPERTIES OUTPUT_NAME S4Rebuild)
 # The icon of S4Rebuild.exe (launcher/launcher.rc, s4rebuild.ico), compiled with "zig rc" as in build.cmd.
