@@ -337,8 +337,11 @@ Globals not merged: 0x794298 (donkey and cart readings may differ), the player t
 0x794294, 0xA326A0 to 0xA326A8, 0xA329F5.
 
 Next wave (hook total 6799): the eco and end statistic dialog procedures 0x542C60 and 0x538AF0, 13 XML functions (node
-constructors, clone, five type tokens), 9 destructors and config helpers, 11 constructors and teardowns. No test is known
-to open the two statistic dialogs. Owners unknown, so named after their address in `game/unnamed`: the four static
+constructors, clone, five type tokens), 9 destructors and config helpers, 11 constructors and teardowns. The end statistic details dialog was driven by hand (win by cheats, player bar, scroll, wheel, back);
+the eco statistic dialog needs an economy game and was not reached. Not run by any test or by that route: the text
+node clone, the comment constructor with the default owner, both processing instruction constructors, both
+`XmlFlaggedNamedNode` functions, the destructor at 0x590BE0 and `CAIDarkTribe::ReleaseMembers`.
+Owners unknown, so named after their address in `game/unnamed`: the four static
 string holders (0x7B7618, 0x7B43D8, 0x7B76E8, 0x7B75D8), the 350-record array at 0x72E148, the object of 0x590BE0.
 `OwnerTables`, `NameValueMapHolder` and `XmlFlaggedNamedNode` are guessed names.
 
