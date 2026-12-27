@@ -30,15 +30,15 @@ public:
     void Construct();
 
     /* slot 0, 0x4E1350 (thiscall, ret 0): for each entry of the config table at 0x5DB980 (ends at a null name) whose byte
-       at +4 is set, LoadConfigFile(name, 1). */
-    void LoadStartupConfigs();
+       at +4 is set, LoadConfigFile(name, checksum); the checksum starts at 1 and is returned. */
+    uint32_t LoadStartupConfigs();
 
-    /* slot 1, 0x4E13D0 (thiscall, ret 0): the file routine (0x4E0F60) on Script\Internal\StartResources.txt with flag 1. */
-    void RunStartResources();
+    /* slot 1, 0x4E13D0 (thiscall, ret 0): the file routine (0x4E0F60) on Script\Internal\StartResources.txt with flag 1; returns it. */
+    uint32_t RunStartResources();
 
     /* slot 2, 0x4E1390 (thiscall, ret 0): for each entry of the graphics table at 0x5DBA40 (ends at a negative index) whose
-       byte at +4 is set, LoadGfxIndex(index, 1). */
-    void LoadStartupGfx();
+       byte at +4 is set, LoadGfxIndex(index, checksum); the checksum starts at 1 and is returned. */
+    uint32_t LoadStartupGfx();
 
     /* 0x4E11F0 (cdecl, name and flags; ret 0): an empty or null name returns flags; otherwise the file routine on
        "Config\<name>.cfg" with flags. */
@@ -86,9 +86,9 @@ static_assert(sizeof(CInstallationInfo::Gfx34Entry) == 0x14, "CInstallationInfo:
 
 /* hook entry points (CInstallationInfo.cpp) */
 void S4R_CInstallationInfo_Construct(void); /* 0x4E1990: no this (see the .cpp) */
-void CC_THISCALL S4R_CInstallationInfo_LoadStartupConfigs(game::info::CInstallationInfo *self); /* 0x4E1350 (slot 0, ret 0) */
-void CC_THISCALL S4R_CInstallationInfo_RunStartResources(game::info::CInstallationInfo *self);  /* 0x4E13D0 (slot 1, ret 0) */
-void CC_THISCALL S4R_CInstallationInfo_LoadStartupGfx(game::info::CInstallationInfo *self);     /* 0x4E1390 (slot 2, ret 0) */
+uint32_t CC_THISCALL S4R_CInstallationInfo_LoadStartupConfigs(game::info::CInstallationInfo *self); /* 0x4E1350 (slot 0, ret 0) */
+uint32_t CC_THISCALL S4R_CInstallationInfo_RunStartResources(game::info::CInstallationInfo *self);  /* 0x4E13D0 (slot 1, ret 0) */
+uint32_t CC_THISCALL S4R_CInstallationInfo_LoadStartupGfx(game::info::CInstallationInfo *self);     /* 0x4E1390 (slot 2, ret 0) */
 uint32_t CC_CDECL S4R_CInstallationInfo_LoadConfigFile(const char *name, uint32_t flags);       /* 0x4E11F0 (ret 0) */
 uint32_t CC_CDECL S4R_CInstallationInfo_LoadGfxIndex(int index, uint32_t flags);                /* 0x4E1250 (ret 0) */
 uint32_t CC_CDECL S4R_CInstallationInfo_FileRoutine(const char *name, uint32_t flags);          /* 0x4E0F60 (ret 0) */

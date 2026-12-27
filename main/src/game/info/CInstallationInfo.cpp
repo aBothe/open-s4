@@ -2,7 +2,7 @@
  * @file CInstallationInfo.cpp
  * @brief CInstallationInfo (namespace game::info)
  * @details
- *   CInstallationInfo (CInstallationInfo.hpp), the installation check object (vtable 0x5DBCA0, global at 0x7B89EC): the constructor (0x4E1990), slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0), slot 2 LoadStartupGfx (0x4E1390), and their helpers LoadConfigFile (0x4E11F0) and LoadGfxIndex (0x4E1250). Slot 3 CheckInstallation (0x4E1920) is rebuilt at the end of this file, with its callee the Gfx\34 check (CheckGfx34, 0x4E19A0). The file routine 0x4E0F60 is FileRoutine. Checked: the build and checkrets only; not run in game.
+ *   CInstallationInfo (CInstallationInfo.hpp), the installation check object (vtable 0x5DBCA0, global at 0x7B89EC): the constructor (0x4E1990), slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0), slot 2 LoadStartupGfx (0x4E1390), and their helpers LoadConfigFile (0x4E11F0) and LoadGfxIndex (0x4E1250). Slot 3 CheckInstallation (0x4E1920) is rebuilt at the end of this file, with its callee the Gfx\34 check (CheckGfx34, 0x4E19A0). The file routine 0x4E0F60 is FileRoutine. The checksums of slots 0 to 2 were compared with the original in game; slot 3 and CheckGfx34: build and checkrets only.
  */
 
 /* game/info/CInstallationInfo.cpp - CInstallationInfo: the constructor (0x4E1990) and the start-up loads (slots 0 to 2,
@@ -50,25 +50,30 @@ void CInstallationInfo::Construct() {
     vtable = VTBL_CInstallationInfo;
 }
 
-/* 0x4E1350 (slot 0): the config table; the byte at +4 of an entry (the struct's pad) selects it */
-void CInstallationInfo::LoadStartupConfigs() {
+/* 0x4E1350 (slot 0): the config table; the byte at +4 of an entry (the struct's pad) selects it. The checksum starts at 1,
+ * runs through the selected files and is returned in eax: WinMain keeps it, and joining a multiplayer game compares it. */
+uint32_t CInstallationInfo::LoadStartupConfigs() {
+    uint32_t checksum = 1;
     for (const ::SConfigFileEntry *entry = CONFIG_STARTUP_TABLE; entry->name != nullptr; entry++) {
         if (static_cast<uint8_t>(entry->pad) != 0)
-            LoadConfigFile(entry->name, 1);
+            checksum = LoadConfigFile(entry->name, checksum);
     }
+    return checksum;
 }
 
-/* 0x4E13D0 (slot 1): the start resources script, through the file routine with flag 1 */
-void CInstallationInfo::RunStartResources() {
-    FileRoutine("Script\\Internal\\StartResources.txt", 1);
+/* 0x4E13D0 (slot 1): the checksum of the start resources script, seeded with 1, returned in eax */
+uint32_t CInstallationInfo::RunStartResources() {
+    return FileRoutine("Script\\Internal\\StartResources.txt", 1);
 }
 
-/* 0x4E1390 (slot 2): the graphics table; the loop ends at the first negative index */
-void CInstallationInfo::LoadStartupGfx() {
+/* 0x4E1390 (slot 2): the graphics table; the loop ends at the first negative index. The checksum chains as in slot 0. */
+uint32_t CInstallationInfo::LoadStartupGfx() {
+    uint32_t checksum = 1;
     for (const ::SGfxFileEntry *entry = GFX_STARTUP_TABLE; entry->index >= 0; entry++) {
         if (static_cast<uint8_t>(entry->pad) != 0)
-            LoadGfxIndex(entry->index, 1);
+            checksum = LoadGfxIndex(entry->index, checksum);
     }
+    return checksum;
 }
 
 /* 0x4E11F0 */
@@ -280,18 +285,24 @@ void S4R_CInstallationInfo_Construct(void) {
 }
 
 /* 0x4E1350 (slot 0) */
-void CC_THISCALL S4R_CInstallationInfo_LoadStartupConfigs(game::info::CInstallationInfo *self) {
-    self->LoadStartupConfigs();
+uint32_t CC_THISCALL S4R_CInstallationInfo_LoadStartupConfigs(game::info::CInstallationInfo *self) {
+    const uint32_t checksum = self->LoadStartupConfigs();
+    S4R_NO_TAIL_JUMP();
+    return checksum;
 }
 
 /* 0x4E13D0 (slot 1) */
-void CC_THISCALL S4R_CInstallationInfo_RunStartResources(game::info::CInstallationInfo *self) {
-    self->RunStartResources();
+uint32_t CC_THISCALL S4R_CInstallationInfo_RunStartResources(game::info::CInstallationInfo *self) {
+    const uint32_t checksum = self->RunStartResources();
+    S4R_NO_TAIL_JUMP();
+    return checksum;
 }
 
 /* 0x4E1390 (slot 2) */
-void CC_THISCALL S4R_CInstallationInfo_LoadStartupGfx(game::info::CInstallationInfo *self) {
-    self->LoadStartupGfx();
+uint32_t CC_THISCALL S4R_CInstallationInfo_LoadStartupGfx(game::info::CInstallationInfo *self) {
+    const uint32_t checksum = self->LoadStartupGfx();
+    S4R_NO_TAIL_JUMP();
+    return checksum;
 }
 
 /* 0x4E11F0 */
