@@ -44,6 +44,12 @@ public:
        CAnimalManager (0x416010 and 0x417860); the object's own type is not known. */
     void       *objectAt20;
     game::CEffects *effects;            /* +0x24: the effects (released by DtorBody through its slot 3) */
+    /* +0x28 .. +0x38: zeroed by Construct (0x4B2680); no reader found yet, so only the offset is named */
+    uint32_t    unknown28;
+    uint32_t    unknown2C;
+    uint32_t    unknown30;
+    uint32_t    unknown34;
+    uint32_t    unknown38;
 
     static CLogic *&Current() { return GAME_VAR(CLogic *, 0x00A32A28); } /* the pointer at 0xA32A28 */
     /* not zero: the ambient sounds are not updated (0x7B8BA0) */
@@ -55,6 +61,10 @@ public:
      * static objects, releases the objects at +0x20 (vtable slot 2) and +0x24 (slot 3), and sets the base vtable 0x5D6FE0.
      * The original's exception frame (fs:[0] and the state word) is not reproduced. */
     void DtorBody();
+    /* 0x4B2680 (thiscall, no argument; ret 0; eax result: this): the constructor. It stores the vtable 0x5D77C8, makes the unwind
+     * guard (its action stores the base vtable 0x5D6FE0), takes the future events object (0x4A47F0) into objectAt20 and the
+     * effects (0x4A2E80) into effects, zeroes the refresh fields and the unknown words, and starts the static timer 0x794F38. */
+    CLogic *Construct();
     /* 0x4B2710 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor, virtual slot 0 of the
      * vtable 0x5D77C8: DtorBody (0x4B2730), then game_delete when bit 0 of the flags is set */
     CLogic *ScalarDtor(uint8_t flags);
@@ -67,12 +77,16 @@ static_assert(offsetof(CLogic, selectionRefreshId) == 0x18, "selectionRefreshId"
 static_assert(offsetof(CLogic, recordStatistics) == 0x1C, "recordStatistics");
 static_assert(offsetof(CLogic, objectAt20) == 0x20, "objectAt20");
 static_assert(offsetof(CLogic, effects) == 0x24, "effects");
+static_assert(offsetof(CLogic, unknown28) == 0x28, "unknown28");
+static_assert(offsetof(CLogic, unknown38) == 0x38, "unknown38");
+static_assert(sizeof(CLogic) == 0x3C, "the logic object is 0x3C bytes");
 }
 void CC_THISCALL S4R_CLogic_Update(game::simulation::CLogic *self);
 void CC_THISCALL S4R_CLogic_SpreadLevels(game::simulation::CLogic *self);
 void CC_THISCALL S4R_CLogic_UpdateCursor(game::simulation::CLogic *self);
 void CC_THISCALL S4R_CLogic_UpdateAmbientSound(game::simulation::CLogic *self);
 void CC_THISCALL S4R_CLogic_DtorBody(game::simulation::CLogic *self); /* 0x4B2730 */
+game::simulation::CLogic *CC_THISCALL S4R_CLogic_Construct(game::simulation::CLogic *self); /* 0x4B2680 (ret 0; returns this) */
 game::simulation::CLogic *CC_THISCALL S4R_CLogic_ScalarDtor(game::simulation::CLogic *self, uint8_t flags); /* 0x4B2710 (ret 4) */
 uint32_t CC_CDECL S4R_CLogic_ModifierKeys(void); /* 0x4C73F0 (cdecl, no argument, ret 0) */
 

@@ -402,7 +402,8 @@ code. Parts of the lists were not read to the end.
 - Real game code still open from this wave: the `Settlers4.ini` writer 0x582000 and the file helpers 0x581C90,
   0x588C30, 0x588DF0, 0x589D10 (exception frames, `std::string` temporaries); 0x416140, 0x416050, 0x4435F0, 0x4414E0,
   0x44B4D0, 0x433410, 0x459140 (owning class not identified); 0x469300, 0x475A50, 0x4423F0 (large).
-- 0x47A500 is the unwind action of `CPlayerGameData::FreeSlotList`, called with `this + 0x80`: a hook needs its own thunk.
+- 0x47A500 is the VC6 `std::list` destructor instance (library code, not ported); the unwind action of the `CPlayerGameData`
+  constructor runs it on `this + 0x80`. `FreeSlotList` itself is 0x4F1040 (hooked).
 
 Fourth wave (hook total 6937): the message procedure of statistics dialog 0x4C (0x5693F0,
 `CLocalStatisticGraph::DialogProc`). Opening the panel, the time spans, series buttons, zoom and tabs were clicked through.
@@ -416,6 +417,14 @@ Notes of that wave:
   mixin, with other slot bodies. Direct calls crashed romans1 at tick 2.
 - Still virtual because a `void` slot returns a value in eax: the mixin's slots 3 and 4.
 - Width differences seen at globals, not changed: 0x732C78 (uint8 / int32), 0x8076C8 (int32 / uint32), 0x66E5C4.
+
+Fifth wave (hook total 6940): `CVehicle::LoadBase` (0x469300), `CLogic::Construct` (0x4B2680) and
+`CEcoSectorManager::Construct` (0x49FD50). The statistic graph procedures 0x56C680 and 0x56AFC0 had been rebuilt before;
+their caller now uses them directly.
+
+- Not ported: 0x475A50 (`CMapObjectMgr` load: parses text through MSVCP60 `istringstream` with a catch handler; the
+  class layout is not proven). 0x4423F0 and 0x47A500 are VC6 `std::vector` / `std::list` instances.
+- No reference found: 0x4BBB20, 0x4BBC30, 0x4E6560, 0x49DE20, 0x505590, 0x5092A0, 0x510550. 0x4B20A0 is a `std::list` instance.
 
 ## 4. Merge candidates (report only, no code change)
 
@@ -675,9 +684,8 @@ the original yet (`S4REBUILD=0`); that would settle whether a port causes it.
   constructor and destructors (0x512650, 0x512CF0, 0x511560), dialog 0x32 refresh (0x54B260), cursors of the AI,
   team sums, and about twenty small helpers.
 - The sector AI SEH frames are not mirrored: a constructor that throws on out of memory does not unwind the parts built.
-- Skipped, still original: 0x56AFC0, 0x56C680 (large GUI procedures), 0x510550, 0x51BB20, 0x51BCD0, 0x51C550, 0x51ED70,
-  0x520400, 0x505590, 0x5092A0, 0x4BBB20, 0x4BBC30, 0x4B2680, 0x4B20A0, 0x4B94C0, 0x4B9510, 0x4E6560, 0x4E9C00, 0x49DE20,
-  0x49FD50, 0x4679E0, 0x50DEB0, 0x50DEF0, 0x50DF40, 0x50EC90 (classes or x87 arithmetic not worked out).
+- Skipped then, still original: 0x510550, 0x505590, 0x5092A0, 0x4BBB20, 0x4BBC30, 0x4B2680, 0x4B20A0, 0x4E6560, 0x49DE20,
+  0x49FD50 (classes or x87 arithmetic not worked out).
 
 ## Tenth wave: AdvXMLParser and the XML loaders
 

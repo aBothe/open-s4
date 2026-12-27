@@ -47,6 +47,9 @@ public:
     void          CallEachSlot();                          /* 0x4a1f30: 0x49dae0 on every slot 1..count */
     void          RemoveSector(int index);                 /* 0x4a0d10 */
     void          Reset();                                 /* 0x49fe50: destroys all slots, empties ids */
+    /* 0x49FD50 (thiscall, no arguments; plain ret): the constructor body of the registry, run by the initializer 0x49FD20 (see the .cpp) */
+    void          Construct();
+    void          ClearRegistry();                         /* the clearing of Reset and Construct: 0x400F dwords, the counters, ids end = begin */
     /* 0x4A0530 (thiscall, one stack argument: the map file; ret 4): loads chunk 0xB4 of a save (CEcoSectorManager_Load.cpp). */
     void          Load(io::CMapFile &file);
     /* 0x49FDF0 (thiscall, no arguments; plain ret): the body of the destructor. Reset, then the nine ids vectors are destroyed
@@ -149,6 +152,7 @@ int  CC_THISCALL S4R_CEcoSectorManager_AddSectorWrap(game::ecosector::CEcoSector
 void CC_THISCALL S4R_CEcoSectorManager_Load(game::ecosector::CEcoSectorManager *self, io::CMapFile *file); /* 0x4A0530 (ret 4) */
 void CC_THISCALL S4R_CEcoSectorManager_Reset(game::ecosector::CEcoSectorManager *self);
 void CC_THISCALL S4R_CEcoSectorManager_DestructBody(game::ecosector::CEcoSectorManager *self); /* 0x49FDF0 (ret 0) */
+void CC_THISCALL S4R_CEcoSectorManager_Construct(game::ecosector::CEcoSectorManager *self); /* 0x49FD50 (ret 0) */
 int  CC_THISCALL S4R_CEcoSectorManager_CountTakenIn(game::ecosector::CEcoSectorManager *self, int sector);
 void CC_THISCALL S4R_CEcoSectorManager_RemoveId(game::ecosector::CEcoSectorManager *self, int owner, unsigned id);
 void CC_THISCALL S4R_CEcoSectorManager_AbsorbSector(game::ecosector::CEcoSectorManager *self, int survivor, int loser); /* 0x4A0F30 (ret 8) */

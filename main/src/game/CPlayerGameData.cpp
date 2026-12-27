@@ -89,7 +89,7 @@ void CPlayerGameData::Reset()
 
 /* 0x4F0F90 (thiscall, no arguments; ret 0; returns this): the constructor. The sentinel is allocated and linked to itself, the
    count is zero, the vtable is stored, then Reset runs; if Reset throws, the list is freed (the unwind action of the original,
-   0x47A500 on this + 0x80, is FreeSlotList). The stack byte the original copies into flag80 is not an argument; zero is stored. */
+   0x47A500, the std::list destructor, on this + 0x80). The stack byte the original copies into flag80 is not an argument; zero is stored. */
 CPlayerGameData *CPlayerGameData::Construct()
 {
     flag80 = 0;

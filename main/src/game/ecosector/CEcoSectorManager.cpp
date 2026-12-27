@@ -2,7 +2,7 @@
  * @file CEcoSectorManager.cpp
  * @brief CEcoSectorManager, CMapObject
  * @details
- *   CEcoSectorManager (CEcoSectorManager.hpp, the registry at 0x779890): every 32nd tick it brings, per player, the vector of settler ids to the wanted size (Update 0x49FEE0, Step 0x4A1190, Value 0x4A1620). Also rebuilt: the slots (SetSlot 0x4A0080, ClearSlot 0x4A00C0, RemoveSector 0x4A0D10 and its forward 0x4A0C70, Reset 0x49FE50), the ids (Count 0x49FF70, CountTakenIn 0x49FFA0, RemoveId 0x4A16C0), the bases (0x49FF10, 0x4A1600), the slot searches (0x4A1F60, 0x4A1FA0, 0x4A1F30, 0x4A09D0, 0x4A09C0) and the absorb of a loser sector (AbsorbSector 0x4A0F30). Also rebuilt: the destructor body (DestructBody 0x49FDF0). Original: the constructor (0x49FD20), AddSector 0x4A0C80. Load (0x4A0530) is in CEcoSectorManager_Load.cpp. InheritSplitSector (0x4A0D70) and FindNearestPile (0x4A1BA0) are rebuilt too
+ *   CEcoSectorManager (CEcoSectorManager.hpp, the registry at 0x779890): every 32nd tick it brings, per player, the vector of settler ids to the wanted size (Update 0x49FEE0, Step 0x4A1190, Value 0x4A1620). Also rebuilt: the slots (SetSlot 0x4A0080, ClearSlot 0x4A00C0, RemoveSector 0x4A0D10 and its forward 0x4A0C70, Reset 0x49FE50), the ids (Count 0x49FF70, CountTakenIn 0x49FFA0, RemoveId 0x4A16C0), the bases (0x49FF10, 0x4A1600), the slot searches (0x4A1F60, 0x4A1FA0, 0x4A1F30, 0x4A09D0, 0x4A09C0) and the absorb of a loser sector (AbsorbSector 0x4A0F30). Also rebuilt: the constructor body (Construct 0x49FD50; its initializer 0x49FD20 is original), the destructor body (DestructBody 0x49FDF0). Original: AddSector 0x4A0C80. Load (0x4A0530) is in CEcoSectorManager_Load.cpp. InheritSplitSector (0x4A0D70) and FindNearestPile (0x4A1BA0) are rebuilt too
  */
 
 /* CEcoSectorManager.cpp - CEcoSectorManager (CEcoSectorManager.hpp): every 32nd tick it brings, per player, the vector of
@@ -11,6 +11,7 @@
 #include "s4.h"
 #include "msvc6_ehvec.h"
 #include "util/SUShortVector.hpp"
+#include "game/unnamed/EmptyVectorRecords.hpp"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -443,6 +444,13 @@ void CEcoSectorManager::Reset()
             slots[i] = nullptr;
         }
     }
+    ClearRegistry();
+}
+
+/* the clearing of Reset and Construct: 0x400F dwords from this (up to ids, 0x1003C bytes), then minCleared, count, maxIndex and
+   serial are 1, 0, 0, 0x10000000, and every ids vector gets end = begin (the copy loop of the original: it copies nothing) */
+void CEcoSectorManager::ClearRegistry()
+{
     unsigned *dw = (unsigned *)this;
     for (int i = 0; i < 0x400F; i++)     /* rep stosd, 0x400F dwords */
         dw[i] = 0;
@@ -452,6 +460,23 @@ void CEcoSectorManager::Reset()
     serial     = 0x10000000;
     for (int k = 0; k < 9; k++)          /* the copy loop in the original copies nothing: end = begin */
         ids[k].last = ids[k].first;
+}
+
+/* the element constructor of the ids: 0x49FDD0 (S4R_EmptyVector_Construct49FDD0) as a void constructor; its eax result is not used */
+static void CC_THISCALL ConstructEmptyIdVector(void *element)
+{
+    S4R_EmptyVector_Construct49FDD0(element);
+}
+
+/* 0x49FD50 (thiscall, no arguments; plain ret; the original leaves this in eax, which its caller, the static initializer 0x49FD10,
+   does not read): the constructor body of the registry at 0x779890. The initializer 0x49FD20 passes that address in ecx, and the
+   destructor 0x49FDF0 is registered for the same object. The nine ids vectors are constructed first (0x5B03B6 with the empty vector
+   constructor 0x49FDD0 and the vector destructor 0x41E3C0), then the object is cleared as Reset does. */
+void CEcoSectorManager::Construct()
+{
+    msvc6::EhVectorConstructorIterator(ids, sizeof(SUShortVector), 9, ConstructEmptyIdVector,
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_SUShortVector_Free));
+    ClearRegistry();
 }
 
 /* 0x49FDF0 (thiscall, no arguments; plain ret): the destructor body. The original's frame has one unwind action (state 0 -> -1,
@@ -804,6 +829,7 @@ void CC_THISCALL S4R_CEcoSectorManager_CallEachSlot(CEcoSectorManager *self) { s
 void CC_THISCALL S4R_CEcoSectorManager_RemoveSector(CEcoSectorManager *self, int index) { self->RemoveSector(index); }
 void CC_THISCALL S4R_CEcoSectorManager_Reset(CEcoSectorManager *self) { self->Reset(); }
 void CC_THISCALL S4R_CEcoSectorManager_DestructBody(CEcoSectorManager *self) { self->DestructBody(); }
+void CC_THISCALL S4R_CEcoSectorManager_Construct(CEcoSectorManager *self) { self->Construct(); }
 int  CC_THISCALL S4R_CEcoSectorManager_CountTakenIn(CEcoSectorManager *self, int sector) { return self->CountTakenIn(sector); }
 void CC_THISCALL S4R_CEcoSectorManager_RemoveId(CEcoSectorManager *self, int owner, unsigned id) { self->RemoveId(owner, id); }
 

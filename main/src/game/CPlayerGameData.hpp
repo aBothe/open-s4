@@ -34,7 +34,7 @@ public:
     void       *listHead8C;    /* +0x8C: the first node of the slot list, stored by Reset (the sentinel itself when the list is empty) */
 
     /* 0x4F0F90 (thiscall, no arguments; ret 0; returns this): the constructor. The sentinel is made first; if Reset throws, the
-       list is freed (FreeSlotList, the original's unwind action 0x47A500 on this + 0x80). */
+       list is freed (the original's unwind action: std::list destructor 0x47A500 on this + 0x80). */
     CPlayerGameData *Construct();
 
     /* 0x4B88C0 (thiscall, no arguments; ret 0): Reset. Sets field04 to 0x536034CF, runs SPlayerBlock::Init (0x4B8860) on block08,

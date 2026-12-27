@@ -36,6 +36,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/movement/ship/CShipSearch.hpp"
+#include "UnwindGuard.hpp"
 
 using game::BuildingKind;
 
@@ -1292,13 +1293,124 @@ uint8_t CC_THISCALL S4R_CVehicle_QueueWalkTasks(game::simulation::CVehicle *self
     return result;
 }
 
-/* 0x469300 (thiscall, one argument: the stream; ret 4; returns this). Not rebuilt yet: its body reads text values through
-   the stream (a float by single-character reads and atof, a signed char), runs the record loop of PersistenceRegistry::ReadObject
-   and __RTDynamicCast, and has an unwind frame (handler 0x5B40CD) that is not traced. The original runs, called by its address. */
+/* 0x469300 (thiscall, one argument: the stream; ret 4; returns this): the base load constructor of a vehicle.
+   Frame: handler 0x5B40CD (__CxxFrameHandler, FuncInfo 0x610978), trylevel 0 after MovingEntity::Read, 1 while the
+   record list is empty and the list loads, 2 after the list loaded. Unwind actions: state 0 MovingEntity::Destruct (0x479CD0),
+   state 1 frees the list's block (0x46AC80: operator delete of _First, then the three pointers zeroed), state 2 the list's
+   destructor body (0x41EE10, not rebuilt: called by its address).
+   Stream order: MovingEntity::Read; the three list pointers zeroed; ObjectIdList::Load at +0x98; the vptr 0x5CA9AC; the
+   version (dword). A version of 0 stops there. Otherwise: ten bytes (short reads, low byte) at +0x64..+0x6D, the dword +0x70,
+   the global bool 0x731EF4, the bytes +0x74..+0x77 (short reads), the words +0x78..+0x80, a float text token (spaces
+   skipped, then characters up to a space, atof) at +0x84, the byte +0x45 (short read, low byte), and the dword count of
+   the records: each record is read by PersistenceRegistry::ReadObject (0x4088D0), cast by __RTDynamicCast to CEntityTask
+   (type 0x626D38, from CPersistence 0x626890) and inserted at the end of the list (0x46AFA0, insert of one).
+   A version of 2 or more reads the word +0x6E last. The original's throw after that (taken for `version <= 1 && version >= 3`)
+   is never true, so it is not ported.
+   Not reproduced: the byte at +0x88 (the list's allocator slot, which nothing reads) is copied from an uninitialised stack
+   byte in the original; the port leaves it. */
 game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream &stream)
 {
-    using Fn = CVehicle *(CC_THISCALL *)(CVehicle *, msvc6::IStream *);
-    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00469300u))(this, &stream);
+    using ObjectIdListDestroyFn = void(CC_THISCALL *)(ObjectIdList *);
+
+    /* state 0: MovingEntity::Read done; the unwind action is MovingEntity::Destruct (0x479CD0) */
+    MovingEntity::Read(&stream);
+    msvc6::UnwindGuard onBaseThrow([this] { MovingEntity::Destruct(); });
+
+    /* state 1: the record list is empty; the unwind action frees its block (0x46AC80) */
+    tasks.first = nullptr;
+    tasks.last = nullptr;
+    tasks.end = nullptr;
+    msvc6::UnwindGuard onTasksThrow([this] {
+        msvc6::OperatorDelete(tasks.first);
+        tasks.first = nullptr;
+        tasks.last = nullptr;
+        tasks.end = nullptr;
+    });
+    idList.Load(stream);
+
+    /* state 2: the list is loaded; the unwind action is the list's destructor body (0x41EE10) */
+    msvc6::UnwindGuard onListThrow([this] {
+        reinterpret_cast<ObjectIdListDestroyFn>(static_cast<uintptr_t>(0x0041EE10u))(&idList);
+    });
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CA9ACu));
+
+    uint32_t version = 0;
+    stream >> &version;
+    if (version >= 1) {
+        int16_t shortTemp = 0;
+        /* the original reads a short into one temporary and stores its low byte */
+        auto readLowByte = [&stream, &shortTemp]() -> uint8_t {
+            stream >> &shortTemp;
+            return static_cast<uint8_t>(shortTemp);
+        };
+        flags64 = readLowByte();
+        turnDistance = readLowByte();
+        turnState = readLowByte();
+        kindByte = readLowByte();
+        byte68 = readLowByte();
+        byte69 = readLowByte();
+        stepDivisor6A = readLowByte();
+        ammoCount = readLowByte();
+        taskCursor = readLowByte();
+        taskLoopStart = readLowByte();
+        stream >> &dword70;
+        /* the global bool 0x731EF4 (the ship event flags byte, CShip::EventFlag): read as a bool straight into the global */
+        stream >> reinterpret_cast<bool *>(&CShip::EventFlag());
+        byte74 = readLowByte();
+        count75 = readLowByte();
+        byte76 = readLowByte();
+        count77 = readLowByte();
+        stream >> &word78;
+        stream >> &word7A;
+        stream >> &word7C;
+        stream >> &word7E;
+        stream >> &word80;
+
+        /* the float: skip spaces, then read up to and including the next space (no bounds check, as the original) */
+        char buffer[256] = {};
+        do {
+            stream.InRead(buffer, 1);
+        } while (buffer[0] == ' ');
+        char *cursor = buffer + 1;
+        bool isSpace = false;
+        do {
+            stream.InRead(cursor, 1);
+            isSpace = (*cursor == ' ');
+            ++cursor;
+        } while (!isSpace);
+        progressScale = static_cast<float>(crt_atof(buffer));
+
+        stepRemaining = readLowByte();
+
+        uint32_t recordCount = 0;
+        stream >> &recordCount;
+        const void *const persistenceType = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00626890u));
+        const void *const entityTaskType = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00626D38u));
+        for (uint32_t index = 0; index < recordCount; ++index) {
+            void *const object = S4R_PersistenceRegistry_ReadObject(&stream);
+            CEntityTask *const record = static_cast<CEntityTask *>(
+                msvc6::RTDynamicCast(object, 0, persistenceType, entityTaskType, 1));
+            /* the original's element copy (0x413E30) ends with the CEntityTask vtable 0x5C3018, not the record's */
+            CEntityTask *const element = tasks.Insert(tasks.last, record);
+            element->vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C3018u));
+        }
+
+        if (version >= 2)
+            stream >> &flags6E;
+    }
+
+    onListThrow.Dismiss();
+    onTasksThrow.Dismiss();
+    onBaseThrow.Dismiss();
+    return this;
+}
+
+/* 0x469300 (thiscall, one argument: the stream; ret 4; returns this) as a hook entry */
+game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_LoadBase(game::simulation::CVehicle *self, msvc6::IStream *stream)
+{
+    game::simulation::CVehicle *const result = self->LoadBase(*stream);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 

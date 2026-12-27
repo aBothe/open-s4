@@ -21,6 +21,10 @@
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
 #include "game/simulation/CLogic.hpp"
+#include "CFutureEvents.hpp"
+#include "game/CEffects.hpp"
+#include "util/ProfileTimer.hpp"
+#include "UnwindGuard.hpp"
 #include "game/CGameType.hpp"
 #include "game/CGameClock.hpp"
 #include "game/statistics/CStatistic.hpp"
@@ -321,6 +325,35 @@ uint32_t CLogic::ModifierKeys()
     return flags;
 }
 
+/* 0x4B2680 (thiscall, no argument; ret 0; eax result: this): the constructor. The original's EH frame is state -1 until its state
+ * word is zeroed after the vtable store, and state 0 after it; its one unwind action (0x5B6AF0) runs 0x4A3000, which stores the base
+ * vtable 0x5D6FE0. The guard below is made at that point, so a throw from the two creations leaves that vtable. The static timer at
+ * 0x794F38 is a util::ProfileTimer (its constructor is the thunk 0x4B2670, which jumps to ProfileTimer::Init); this constructor only
+ * starts it. The words 0x794F58 and 0x794F5C are zeroed here; no other reader was found in S4_Main.exe. */
+CLogic *CLogic::Construct()
+{
+    vtable = reinterpret_cast<void *>(0x005D77C8u);
+    msvc6::UnwindGuard onThrow([this] { vtable = reinterpret_cast<void *>(0x005D6FE0u); });
+    panelRefreshFn = nullptr;
+    panelRefreshRecord = nullptr;
+    selectionRefreshFn = nullptr;
+    selectionRefreshRecord = nullptr;
+    selectionRefreshId = 0;
+    recordStatistics = 0;
+    objectAt20 = CFutureEvents::Create();
+    effects = game::CEffects::Create();
+    unknown28 = 0;
+    unknown2C = 0;
+    unknown38 = 0;
+    unknown34 = 0;
+    unknown30 = 0;
+    GAME_VAR(util::ProfileTimer, 0x00794F38).Start();
+    GAME_VAR(uint32_t, 0x00794F58) = 0;
+    GAME_VAR(uint32_t, 0x00794F5C) = 0;
+    onThrow.Dismiss();
+    return this;
+}
+
 /* 0x4B2730: the destructor body of CLogic (thiscall, no argument; ret 0). The calls are the destructors of the static objects
  * at the addresses below, in the original's order; the two owned objects are released through their vtables. */
 void CLogic::DtorBody()
@@ -368,6 +401,14 @@ CLogic *CC_THISCALL S4R_CLogic_ScalarDtor(CLogic *self, uint8_t flags)
 {
     CLogic *result = self->ScalarDtor(flags);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CLogic *CC_THISCALL S4R_CLogic_Construct(CLogic *self)
+{
+    CLogic *result = self->Construct();
+    /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return result;
 }

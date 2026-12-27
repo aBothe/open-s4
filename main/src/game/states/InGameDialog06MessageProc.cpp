@@ -7,9 +7,9 @@
  *   msg 1: the GUI sound 1 when bit 16 of wParam is set, else 0.
  *   msg 3: the low word of wParam is the control 0x618..0x61A; any other control does nothing. No click sound is played here.
  *          0x618: the logic event 0x192 (lParam 0); then, when the handler exists, the panel swap to dialog 0x1C (procedure
- *                 0x56C680, not rebuilt; called at its address) and the redraw S4R_CGuiEventHandler_DrawPanel1C.
+ *                 CPlayerStatisticGraph::MessageProc1C, 0x56C680) and the redraw S4R_CGuiEventHandler_DrawPanel1C.
  *          0x619: the logic event 0x192 (lParam 0); then, when the handler exists, the panel swap to dialog 0x4B (procedure
- *                 0x56AFC0, not rebuilt) and the redraw S4R_CGuiEventHandler_DrawPanel4B.
+ *                 CPlayerStatisticGraph::MessageProc4B, 0x56AFC0) and the redraw S4R_CGuiEventHandler_DrawPanel4B.
  *          0x61A: the logic event 0x192 (lParam 0); then, when the handler exists, the panel swap to dialog 0x4C (procedure
  *                 CLocalStatisticGraph::DialogProc, 0x5693F0) and the redraw S4R_CGuiEventHandler_DrawPanel4C.
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
@@ -21,6 +21,7 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/statistics/CLocalStatisticGraph.hpp"
+#include "game/statistics/CPlayerStatisticGraph.hpp"
 #include "game/states/DialogPanelSwap.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
@@ -43,19 +44,13 @@ void SwapAndDraw(int dialog, GuiDialogProc proc, void (*draw)())
     draw();
 }
 
-/* the procedure at an address of a dialog that is not rebuilt */
-GuiDialogProc ProcAt(uint32_t address)
-{
-    return reinterpret_cast<GuiDialogProc>(address);
-}
-
 /* a click: the logic event 0x192 (lParam 0), then the panel swap of the control */
 void OnClick(unsigned control)
 {
     SendLogic(0x192, 0, 0);
     switch (control) {
-    case 0x618: SwapAndDraw(0x1C, ProcAt(0x0056C680), S4R_CGuiEventHandler_DrawPanel1C); break;
-    case 0x619: SwapAndDraw(0x4B, ProcAt(0x0056AFC0), S4R_CGuiEventHandler_DrawPanel4B); break;
+    case 0x618: SwapAndDraw(0x1C, S4R_CPlayerStatisticGraph_MessageProc1C, S4R_CGuiEventHandler_DrawPanel1C); break;
+    case 0x619: SwapAndDraw(0x4B, S4R_CPlayerStatisticGraph_MessageProc4B, S4R_CGuiEventHandler_DrawPanel4B); break;
     default:    SwapAndDraw(0x4C, S4R_CLocalStatisticGraph_DialogProc, S4R_CGuiEventHandler_DrawPanel4C); break;
     }
 }
