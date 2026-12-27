@@ -4,7 +4,7 @@
 #include "VideoSound.hpp"
 
 namespace engine {
-namespace openal {
+namespace audio {
 namespace {
 
 using SetSoundSystem = int(__stdcall *)(void *open, unsigned parameter);
@@ -55,5 +55,5 @@ void VideoSound::Redirect()
     S4R_Log("videos: sound through DirectSound");
 }
 
-} // namespace openal
+} // namespace audio
 } // namespace engine

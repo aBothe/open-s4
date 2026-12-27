@@ -1,26 +1,26 @@
 /*
  * SoundImports.cpp - SoundImports and the functions behind the game's import slots (0x5C17FC .. 0x5C1868). The methods of
  * ISoundEngine are stdcall with `this` on the stack, the constructor and destructor thiscall. The game allocates the
- * 4-byte object, sets its own vtable and only ever passes the pointer back: the state is in OpenAlSoundEngine.
+ * 4-byte object, sets its own vtable and only ever passes the pointer back: the state is in MiniaudioSoundEngine.
  * Voice chat is not provided: VCStart reports failure, which the game only logs.
  */
 #include "s4.h"
 #include "msvc6.h"
-#include "OpenAlSoundEngine.hpp"
+#include "MiniaudioSoundEngine.hpp"
 #include "SoundImports.hpp"
 #include "VideoSound.hpp"
 
 namespace engine {
-namespace openal {
+namespace audio {
 namespace {
 
-OpenAlSoundEngine &Sound() { return OpenAlSoundEngine::Instance(); }
+MiniaudioSoundEngine &Sound() { return MiniaudioSoundEngine::Instance(); }
 
 unsigned CC_STDCALL GetSoundInterfaceVersion() { return 0x97; }
 void *CC_THISCALL Construct(void *self) { return self; }
 void CC_THISCALL Destruct(void *) { Sound().Shutdown(); }
 
-/* rate, stereo and bits configured Miles' mixer; OpenAL mixes in the device's own format */
+/* rate, stereo and bits configured Miles' mixer; miniaudio mixes in the device's own format */
 bool CC_STDCALL Init(void *, char *, int, bool, int, int sampleSlots, int streamSlots)
 {
     return Sound().Init(sampleSlots, streamSlots);
@@ -103,15 +103,15 @@ void SoundImports::InstallIfRequested(void *module)
     void **slots = reinterpret_cast<void **>(kFirstSlot);
     DWORD old = 0;
     if (!VirtualProtect(slots, kSlotCount * sizeof *slots, PAGE_READWRITE, &old)) {
-        S4R_Log("OpenAL sound: cannot write the import slots");
+        S4R_Log("sound: cannot write the import slots");
         return;
     }
-    OpenAlSoundEngine::Prepare(module);
+    MiniaudioSoundEngine::Prepare(module);
     for (unsigned i = 0; i < kSlotCount; i++)
         slots[i] = const_cast<void *>(imports[i]);
     VirtualProtect(slots, kSlotCount * sizeof *slots, old, &old);
-    S4R_Log("OpenAL sound engine in place of SoundEngine.dll");
+    S4R_Log("sound through miniaudio in place of SoundEngine.dll");
 }
 
-} // namespace openal
+} // namespace audio
 } // namespace engine

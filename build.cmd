@@ -19,7 +19,7 @@ call :findTools || exit /b 1
 call :setFlags
 call :compileGame || exit /b 1
 call :compileXmlParser || exit /b 1
-call :compileDecoders || exit /b 1
+call :compileMixer || exit /b 1
 call :linkDll || exit /b 1
 call :buildLauncher || exit /b 1
 del /q build\*.pdb build\*.lib 2>nul
@@ -65,8 +65,8 @@ set LDFLAGS=-target x86-windows-gnu
 set XMLDIR=dependencies\advxmlparser-1.1.4
 set XMLFLAGS=-target x86-windows-gnu -std=c++11 -O2 -g0 -w -I %XMLDIR%\src -I main\src
 set XMLOBJECTS=build\xml\Elements.o build\xml\Reader.o build\xml\Utils.o build\xml\Writer.o build\xml\AdvXmlBridge.o
-rem dr_wav and dr_mp3 (engine\openal\Decoders.c), built for the GNU ABI as well
-set AUDIOOBJECTS=build\audio\Decoders.o
+rem miniaudio (engine\audio\Mixer.c), built for the GNU ABI as well; the launcher links it too (it tries the sound device)
+set AUDIOOBJECTS=build\audio\Mixer.o
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
@@ -85,18 +85,17 @@ for %%F in (%XMLDIR%\src\Elements.cpp %XMLDIR%\src\Reader.cpp %XMLDIR%\src\Utils
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
-rem the audio decoders, and OpenAL Soft next to the DLL when it is there (dependencies\openal-soft\README.S4R.md)
-:compileDecoders
+rem the sound output
+:compileMixer
 if not exist build\audio mkdir build\audio
-%ZIG% cc %LDFLAGS% -O2 -g0 -w -I dependencies\dr_libs -c main\src\engine\openal\Decoders.c -o %AUDIOOBJECTS% || exit /b 1
-if exist dependencies\openal-soft\soft_oal.dll copy /y dependencies\openal-soft\soft_oal.dll build\ >nul
+%ZIG% cc %LDFLAGS% -O2 -g0 -w -I dependencies\miniaudio -c main\src\engine\audio\Mixer.c -o %AUDIOOBJECTS% || exit /b 1
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
 rem S4Rebuild.dll; linked as C++ so libc++ (for the XML parser) comes along
 :linkDll
 %ZIG% c++ %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% ^
-    -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32
+    -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32
 exit /b %ERRORLEVEL%
 
 rem ---------------------------------------------------------------------------------------------------------------------
@@ -105,5 +104,5 @@ rem S4Rebuild.exe, the launcher that injects the DLL
 %ZIG% clang %CXXFLAGS% -c launcher\launcher.cpp -o build\obj\launcher.o || exit /b 1
 rem the icon of S4Rebuild.exe (launcher\launcher.rc, s4rebuild.ico)
 %ZIG% rc /:auto-includes none /fo build\obj\launcher.res launcher\launcher.rc || exit /b 1
-%ZIG% cc %LDFLAGS% -Wl,--subsystem,windows -o build\S4Rebuild.exe build\obj\launcher.o build\obj\launcher.res -luser32 -lkernel32 || exit /b 1
+%ZIG% cc %LDFLAGS% -Wl,--subsystem,windows -o build\S4Rebuild.exe build\obj\launcher.o build\obj\launcher.res %AUDIOOBJECTS% -luser32 -lkernel32 -lole32 || exit /b 1
 exit /b 0

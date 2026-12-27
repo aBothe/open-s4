@@ -55,12 +55,11 @@ if(EXISTS "${ZIG_LIB_DIR}/libc/include/generic-mingw")
     target_compile_options(S4RLua PRIVATE -isystem ${ZIG_LIB_DIR}/libc/include/generic-mingw)
 endif()
 target_link_libraries(S4Rebuild PRIVATE S4RLua)
-# dr_wav and dr_mp3 for the OpenAL sound engine (main/src/engine/openal), built for the GNU ABI as build.cmd does.
-# soft_oal.dll is loaded at run time (dependencies/openal-soft/README.S4R.md).
-add_library(S4RDecoders OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/main/src/engine/openal/Decoders.c)
-target_include_directories(S4RDecoders PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/dr_libs)
-target_compile_options(S4RDecoders PRIVATE -target x86-windows-gnu -w -O2)
-target_link_libraries(S4Rebuild PRIVATE S4RDecoders)
+# miniaudio, the sound output of main/src/engine/audio, built for the GNU ABI as build.cmd does; the launcher links it too.
+add_library(S4RMixer OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/main/src/engine/audio/Mixer.c)
+target_include_directories(S4RMixer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/miniaudio)
+target_compile_options(S4RMixer PRIVATE -target x86-windows-gnu -w -O2)
+target_link_libraries(S4Rebuild PRIVATE S4RMixer ole32)
 target_include_directories(S4Rebuild PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/main/src)
 target_compile_options(S4Rebuild PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTIMIZE_FLAGS})
 # The DLL is built for i686 (the game is 32-bit); the link goes through zig's gnu target, as in build.cmd.
@@ -82,7 +81,7 @@ add_executable(S4RebuildLauncher launcher/launcher.cpp)
 target_include_directories(S4RebuildLauncher PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/main/src)
 target_compile_options(S4RebuildLauncher PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTIMIZE_FLAGS})
 target_link_options(S4RebuildLauncher PRIVATE -target x86-windows-gnu -Wl,--subsystem,windows)
-target_link_libraries(S4RebuildLauncher PRIVATE user32 kernel32)
+target_link_libraries(S4RebuildLauncher PRIVATE S4RMixer user32 kernel32 ole32)
 set_target_properties(S4RebuildLauncher PROPERTIES OUTPUT_NAME S4Rebuild)
 # The icon of S4Rebuild.exe (launcher/launcher.rc, s4rebuild.ico), compiled with "zig rc" as in build.cmd.
 set(S4R_LAUNCHER_RESOURCE ${CMAKE_CURRENT_BINARY_DIR}/launcher.res)

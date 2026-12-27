@@ -1,9 +1,9 @@
 /* VolumeFade.hpp - a running volume fade of a play id, stepped once per Perform (FadeRecord of SoundEngine.dll) */
-#ifndef S4R_OPENAL_VOLUMEFADE_HPP
-#define S4R_OPENAL_VOLUMEFADE_HPP
+#ifndef S4R_AUDIO_VOLUMEFADE_HPP
+#define S4R_AUDIO_VOLUMEFADE_HPP
 
 namespace engine {
-namespace openal {
+namespace audio {
 
 struct VolumeFade {
     int id; /* 0 = unused */
@@ -12,7 +12,7 @@ struct VolumeFade {
     double step;
 };
 
-} // namespace openal
+} // namespace audio
 } // namespace engine
 
 #endif

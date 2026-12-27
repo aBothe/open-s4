@@ -3,6 +3,3 @@ build
 .claude/worktrees/
 /0x*
 **/__pycache__/**
-
-# third-party binary, see dependencies/openal-soft/README.S4R.md
-dependencies/openal-soft/soft_oal.dll

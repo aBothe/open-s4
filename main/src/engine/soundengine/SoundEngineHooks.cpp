@@ -256,7 +256,7 @@ const DllHook kSoundEngineHooks[] = {
 void S4R_InstallSoundEngineHooks()
 {
     if (!GetModuleHandleA("SoundEngine.dll"))
-        return; /* OpenAL is used instead (engine/openal/SoundImports.cpp) */
+        return; /* miniaudio is used instead (engine/audio/SoundImports.cpp) */
     engine::InstallDllHooks("SoundEngine.dll", 0x19000000, engine::soundengine::kSoundEngineHooks,
                             sizeof(engine::soundengine::kSoundEngineHooks) / sizeof(engine::soundengine::kSoundEngineHooks[0]));
 }

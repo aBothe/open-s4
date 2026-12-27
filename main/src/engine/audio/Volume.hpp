@@ -1,10 +1,10 @@
-/* Volume.hpp - the game's volume (0..127) and pan (0..127) as OpenAL values. Volume is taken as linear amplitude; the curve
+/* Volume.hpp - the game's volume (0..127) and pan (0..127) as mixer values. Volume is taken as linear amplitude; the curve
  * of Miles has not been measured. */
-#ifndef S4R_OPENAL_VOLUME_HPP
-#define S4R_OPENAL_VOLUME_HPP
+#ifndef S4R_AUDIO_VOLUME_HPP
+#define S4R_AUDIO_VOLUME_HPP
 
 namespace engine {
-namespace openal {
+namespace audio {
 
 class Volume {
 public:
@@ -18,7 +18,7 @@ public:
     }
 };
 
-} // namespace openal
+} // namespace audio
 } // namespace engine
 
 #endif

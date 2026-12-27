@@ -19,7 +19,6 @@ if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test";
 $bak = Backup-Config
 Copy-Item "$Repo\build\S4Rebuild.dll" $Exe -Force
 Copy-Item "$Repo\build\S4Rebuild.exe" $Exe -Force
-if (Test-Path "$Repo\build\soft_oal.dll") { Copy-Item "$Repo\build\soft_oal.dll" $Exe -Force }
 if (Test-Path $Log) { Remove-Item $Log }
 if ($Original) { $env:S4REBUILD = "0" } else { Remove-Item Env:S4REBUILD -ErrorAction SilentlyContinue }
 

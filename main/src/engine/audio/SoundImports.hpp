@@ -1,9 +1,9 @@
-/* SoundImports.hpp - the 28 functions S4_Main.exe imports from SoundEngine.dll, on OpenAlSoundEngine */
-#ifndef S4R_OPENAL_SOUNDIMPORTS_HPP
-#define S4R_OPENAL_SOUNDIMPORTS_HPP
+/* SoundImports.hpp - the 28 functions S4_Main.exe imports from SoundEngine.dll, on MiniaudioSoundEngine */
+#ifndef S4R_AUDIO_SOUNDIMPORTS_HPP
+#define S4R_AUDIO_SOUNDIMPORTS_HPP
 
 namespace engine {
-namespace openal {
+namespace audio {
 
 class SoundImports {
 public:
@@ -12,7 +12,7 @@ public:
     static void InstallIfRequested(void *module);
 };
 
-} // namespace openal
+} // namespace audio
 } // namespace engine
 
 #endif

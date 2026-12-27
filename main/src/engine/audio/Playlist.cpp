@@ -3,7 +3,7 @@
 #include "Playlist.hpp"
 
 namespace engine {
-namespace openal {
+namespace audio {
 
 void Playlist::Clear()
 {
@@ -47,5 +47,5 @@ void Playlist::Next()
         m_index = m_count ? m_index - m_count : 0;
 }
 
-} // namespace openal
+} // namespace audio
 } // namespace engine

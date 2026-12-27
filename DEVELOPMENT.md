@@ -35,11 +35,11 @@ What the DLL does is logged to `S4Rebuild.log` next to it. Set `S4REBUILD=0` to 
 ## OpenGL
 The DLL draws the game through OpenGL with its own DirectDraw; Direct3D is not used. As in the original, `LandscapeHardware` and `ObjectHardware` of `GameSettings.cfg` choose hardware rendering (cleaner shadows) or the engine's software renderer. The system DirectDraw and `Exe\ddraw.dll` are not used by GfxEngine. Details: [docs/rebuild-differences.md](docs/rebuild-differences.md).
 
-## Sound through OpenAL
-With `soft_oal.dll` next to `S4_Main.exe`, the launcher removes the import of `SoundEngine.dll` from the import table of the suspended process, so neither it nor `mss32.dll` is loaded, and `S4Rebuild.dll` fills the game's 28 import slots with its own engine (`main\src\engine\openal`; effects and music are decoded with dr_wav and dr_mp3). `build.cmd` copies `dependencies\openal-soft\soft_oal.dll` to `build\` when it is there ([how to get it](dependencies/openal-soft/README.S4R.md)).
+## Sound
+The launcher removes the import of `SoundEngine.dll` from the import table of the suspended process, so neither it nor `mss32.dll` is loaded, and `S4Rebuild.dll` fills the game's 28 import slots with its own engine (`main\src\engine\audio`). [miniaudio](dependencies/miniaudio/README.S4R.md) mixes and decodes; only `Mixer.c` includes it, built for the GNU ABI.
 
-- The launcher first opens an OpenAL device itself; when that fails, the original sound engine is kept.
-- `S4OPENAL=0` keeps the original sound engine. `S4REBUILD=0` keeps it too, unless `S4OPENAL=1`.
+- The launcher first opens a sound device itself; when that fails, the original sound engine is kept.
+- `S4MILES=1` keeps the original sound engine. `S4REBUILD=0` keeps it too, unless `S4MILES=0`.
 - `S4REBUILD_AUDIOTRACE=1` logs every effect that is played.
 - The `SoundEngine::` hooks and their rebuilt code (`engine\soundengine`) are only used with the original engine.
 

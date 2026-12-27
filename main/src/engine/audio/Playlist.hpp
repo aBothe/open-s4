@@ -1,11 +1,11 @@
 /* Playlist.hpp - one of the game's music lists (SoundPlaylist of SoundEngine.dll) */
-#ifndef S4R_OPENAL_PLAYLIST_HPP
-#define S4R_OPENAL_PLAYLIST_HPP
+#ifndef S4R_AUDIO_PLAYLIST_HPP
+#define S4R_AUDIO_PLAYLIST_HPP
 
 #include "PlaylistTitle.hpp"
 
 namespace engine {
-namespace openal {
+namespace audio {
 
 class Playlist {
 public:
@@ -28,7 +28,7 @@ private:
     int m_index;
 };
 
-} // namespace openal
+} // namespace audio
 } // namespace engine
 
 #endif

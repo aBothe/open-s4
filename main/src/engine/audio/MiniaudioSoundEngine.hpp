@@ -1,23 +1,21 @@
-/* OpenAlSoundEngine.hpp - the sound engine on OpenAL: effects, music streams, playlists and fades behind ISoundEngine
+/* MiniaudioSoundEngine.hpp - the sound engine on miniaudio (Mixer.h): effects, music streams, playlists and fades behind ISoundEngine
  * (SoundImports.cpp), used instead of SoundEngine.dll when the launcher has removed that import. It keeps the
- * behaviour of SoundEngine.dll (SoundEngineCore, engine/soundengine in main/src). Every public method takes the lock: the
- * streams are refilled by the engine's own thread, as Miles did, so that music goes on while the game loads. */
-#ifndef S4R_OPENAL_OPENALSOUNDENGINE_HPP
-#define S4R_OPENAL_OPENALSOUNDENGINE_HPP
+ * behaviour of SoundEngine.dll (SoundEngineCore, engine/soundengine in main/src). Every public method takes the lock: a
+ * thread of the engine starts the next title when one ends, also while the game loads and does not call Perform. */
+#ifndef S4R_AUDIO_MINIAUDIOSOUNDENGINE_HPP
+#define S4R_AUDIO_MINIAUDIOSOUNDENGINE_HPP
 
 #include "MusicStream.hpp"
-#include "OpenAl.hpp"
 #include "Playlist.hpp"
-#include "SampleCache.hpp"
 #include "SampleSlot.hpp"
 #include "VolumeFade.hpp"
 
 namespace engine {
-namespace openal {
+namespace audio {
 
-class OpenAlSoundEngine {
+class MiniaudioSoundEngine {
 public:
-    static OpenAlSoundEngine &Instance();
+    static MiniaudioSoundEngine &Instance();
     static void Prepare(void *module); /* from DllMain: creates the lock, starts nothing */
 
     bool Init(int sampleSlots, int streamSlots);
@@ -63,8 +61,6 @@ private:
     bool StartFade(int id, int volume, int milliseconds);
     unsigned PlayTitle(int list, int volume);
 
-    OpenAl m_al;
-    SampleCache m_cache;
     SampleSlot m_samples[kMaxSamples];
     MusicStream m_streams[kMaxStreams];
     VolumeFade m_fades[kMaxSamples + kMaxStreams];
@@ -82,7 +78,7 @@ private:
     void *m_stopThread;
 };
 
-} // namespace openal
+} // namespace audio
 } // namespace engine
 
 #endif
