@@ -48,6 +48,11 @@ struct EcoVector {
        goes to game_delete. The eax left at the ret is not reproduced: no caller reads it. */
     void InsertBytes(uint32_t pos, uint32_t count, const void *value);
 
+    /* 0x423950 (thiscall, two stack arguments: pos and the address of the dword to insert; ret 8; returns in eax the iterator of the new
+       dword, begin + 4 * index with the index taken before the insert): vector<dword>::insert(pos, value). The storage is grown as
+       size + max(size, 1) dwords. The helper 0x417E00 (destroy of a range of dwords) is a plain ret 8 and is left out. */
+    uint32_t InsertDword(uint32_t pos, const void *value);
+
     /* 0x476D10 (thiscall, no arguments; ret 0): the destructor of a vector of EcoSectorQueue records (0x30 bytes, each a
        msvc6::DequeRecord<uint16_t> at +0). Every record is drained from its front (see msvc6_deque.h), then the storage is freed
        (operator delete) and begin, end and capacity are zeroed. Called for the eco sector's list at +0x188 by ~CEcoSector. */
@@ -57,6 +62,15 @@ struct EcoVector {
        address of a record of this vector (or end). Records are copied with the deque copy constructor (0x478290) and assigned
        with the deque assignment (0x4783A0, original). */
     void InsertQueues(uint32_t pos, uint32_t count, const msvc6::DequeRecord<uint16_t> *value);
+
+    /* 0x49DE90 (thiscall, two stack arguments: newCount in records, the address of the value record; ret 8; no result read by its
+       caller): vector<deque>::resize(count, value) for 0x30-byte records. Shrinking drains the records behind the new end; growing
+       fills the new records (with a new block when there is no room). Implemented in EcoVector_ResizeQueues.cpp. */
+    void ResizeQueues(uint32_t newCount, const msvc6::DequeRecord<uint16_t> *value);
+
+    /* 0x49E2F0 (thiscall, two stack arguments: pos (an address of the vector), the address of the byte; ret 8; returns the address of
+       the new byte): vector<byte>::insert(pos, value) for one byte. Implemented in EcoVector_InsertByte.cpp. */
+    uint32_t InsertByte(uint32_t pos, const uint8_t *value);
 
     /* 0x4775A0 (thiscall, two stack arguments first, last; ret 8; returns first): vector<deque>::erase(first, last). The records
        behind last are assigned down, the records left over at the end are emptied, and end moves down. */
@@ -129,6 +143,7 @@ int32_t CC_THISCALL S4R_EcoVector_Count48(const game::ecosector::EcoVector *self
 int32_t CC_THISCALL S4R_EcoVector_Count8(const game::ecosector::EcoVector *self); /* 0x4FC190 */
 int32_t CC_THISCALL S4R_EcoVector_Count16(const game::ecosector::EcoVector *self); /* 0x49E700 (ret 0) */
 void CC_THISCALL S4R_EcoVector_InsertBytes(game::ecosector::EcoVector *self, uint32_t pos, uint32_t count, const void *value); /* 0x423B60 (ret 0xC) */
+uint32_t CC_THISCALL S4R_EcoVector_InsertDword(game::ecosector::EcoVector *self, uint32_t pos, const void *value); /* 0x423950 (ret 8) */
 void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *self); /* 0x476D10 (ret 0) */
 void CC_THISCALL S4R_EcoVector_InsertQueues(game::ecosector::EcoVector *self, uint32_t pos, uint32_t count,
                                             const msvc6::DequeRecord<uint16_t> *value); /* 0x476FD0 (ret 0xC) */
@@ -148,5 +163,8 @@ void CC_CDECL S4R_DequeRecord_CopyConstruct(msvc6::DequeRecord<uint16_t> *dst, c
 void CC_STDCALL S4R_EcoVector_DrainQueueRange(uint32_t first, uint32_t last); /* 0x49E490 (ret 8) */
 void CC_STDCALL S4R_EcoVector_FillQueueRange(uint32_t dst, uint32_t count, uint32_t value); /* 0x49E7D0 (ret 0xC) */
 void CC_STDCALL S4R_EcoVector_FillRange(uint32_t dst, uint32_t count, uint32_t value); /* 0x49E8A0 (ret 0xC) */
+void CC_THISCALL S4R_EcoVector_ResizeQueues(game::ecosector::EcoVector *self, uint32_t newCount,
+                                            const msvc6::DequeRecord<uint16_t> *value); /* 0x49DE90 (ret 8) */
+uint32_t CC_THISCALL S4R_EcoVector_InsertByte(game::ecosector::EcoVector *self, uint32_t pos, const uint8_t *value); /* 0x49E2F0 (ret 8) */
 
 #endif

@@ -663,6 +663,18 @@ void CBuildingSiteRole::SendDeliveries(game::simulation::ObjectBase *obj)
     if (goldPile != 0) SendBatches(x, y, 0xEu, goldDelivered);
 }
 
+/* 0x42CA20 (thiscall, one argument: the event; ret 4). Each pile that is set gets the event through its CallPostEvent (vtable slot 20);
+   the pile id is read again before each call, as the original reads the word each time. */
+void CBuildingSiteRole::PostEventToPiles(void *event)
+{
+    if (boardPile != 0)
+        CObjectList::Instance()[boardPile]->CallPostEvent(event);
+    if (stonePile != 0)
+        CObjectList::Instance()[stonePile]->CallPostEvent(event);
+    if (goldPile != 0)
+        CObjectList::Instance()[goldPile]->CallPostEvent(event);
+}
+
 /* the count is delivered / 2; it is sent by 0x41B6F0 (on the fixed object at 0x68CF60; arguments x, y, kind, count; ret 0x10)
    in batches of eight, the last batch takes the rest. The helper is not rebuilt; it is called by address. */
 void CBuildingSiteRole::SendBatches(uint32_t x, int32_t y, uint32_t kind, uint32_t delivered)
@@ -1459,6 +1471,13 @@ CC_THISCALL void S4R_CBuildingSiteRole_Slot6(game::roles::buildings::CBuildingSi
 CC_THISCALL void S4R_CBuildingSiteRole_SendDeliveries(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
 {
     self->SendDeliveries(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x42CA20 (thiscall, one argument: the event; ret 4): the hook of CBuildingSiteRole::PostEventToPiles */
+CC_THISCALL void S4R_CBuildingSiteRole_PostEventToPiles(game::roles::buildings::CBuildingSiteRole *self, void *event)
+{
+    self->PostEventToPiles(event);
     S4R_NO_TAIL_JUMP();
 }
 

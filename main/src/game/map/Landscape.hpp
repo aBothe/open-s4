@@ -49,10 +49,18 @@ public:
 
     /* 0x4A5080 (cdecl, two stack arguments: the terrain kind and the transition 0 to 5; plain ret; static): the place of the
        kind in the four steps of a terrain transition (0 to 3), or kNoTransitionStep when the kind is not one of them.
-       Transition 4 answers 0 for every kind, a transition above 5 answers kNoTransitionStep. The only caller is the spreading
-       function 0x4A4EF0 (not rebuilt); the name is a guess. (Landscape_Transition.cpp) */
+       Transition 4 answers 0 for every kind, a transition above 5 answers kNoTransitionStep. The caller is SpreadTransition
+       (0x4A4EF0); the name is a guess. (Landscape_Transition.cpp) */
     static int32_t TransitionStep(uint32_t kind, uint32_t transition);
     static constexpr int32_t kNoTransitionStep = 4;
+
+    /* 0x4A4EF0 (cdecl, four stack arguments: x, y, level, transition; ret 0; eax result; recursive; the name is a guess): at level
+       3, the offsets of the scan table (0x66E6EC, up to the word at 0x66E5CA inclusive) are walked; a free in-map neighbour whose
+       TransitionStep is 4 stops the scan at the next in-map neighbour. For level 1 to 3 without that, the centre cell's step is
+       the result when it is at least level; else transition 4 calls the goal finder (slot 4, x, y, 1), the others set the cell
+       kind and tile, remove the deco object and update the world position. Then the six neighbours (0x5F7F68) recurse with
+       level - 1; the result is the last recursive call's. (Landscape_Transition.cpp) */
+    static int32_t SpreadTransition(int32_t x, int32_t y, int32_t level, int32_t transition);
 
     /* the terrain kind of a cell */
     engine::CellKind KindAt(uint32_t cell) const
@@ -270,6 +278,8 @@ public:
 
 /* 0x4A5080: the hook thunk of Landscape::TransitionStep */
 int32_t CC_CDECL S4R_Landscape_TransitionStep(uint32_t kind, uint32_t transition);
+/* 0x4A4EF0: the hook thunk of Landscape::SpreadTransition (cdecl, four arguments; eax result) */
+int32_t CC_CDECL S4R_Landscape_SpreadTransition(int32_t x, int32_t y, int32_t level, int32_t transition);
 
 /* the hook entry of Landscape::UpdateCellGround (0x4019E0, cdecl, one argument; ret 0) */
 void CC_CDECL S4R_Landscape_UpdateCellGround(int32_t cell);

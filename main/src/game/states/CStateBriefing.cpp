@@ -51,6 +51,40 @@ static const int *const kBriefingTextIds[4][4] = {
 
 CGameState *CC_CDECL CStateBriefing::Create(int param) { return new CStateBriefing(param); }
 
+/* the formats of CampaignMapFormats() and CampaignSpeechFormats(), index campaign - 1; the sixth string of each group is
+ * default-constructed and never assigned */
+static const int kCampaignFormatNames = 5;
+static const int kCampaignFormatSlots = 6;
+static const char *const kCampaignMapFormatTexts[kCampaignFormatNames] = {
+    "Map\\Campaign\\roman%02i.map", "Map\\Campaign\\viking%02i.map", "Map\\Campaign\\maya%02i.map",
+    "Map\\Campaign\\dark%02i.map", "Map\\Campaign\\troja%02i.map"};
+static const char *const kCampaignSpeechFormatTexts[kCampaignFormatNames] = {
+    "Snd\\Campaign\\roman%02i.mp3", "Snd\\Campaign\\viking%02i.mp3", "Snd\\Campaign\\maya%02i.mp3",
+    "Snd\\Campaign\\dark%02i.mp3", "Snd\\Campaign\\troja%02i.mp3"};
+
+/* 0x4C0F20 (cdecl, no arguments; ret 0; nothing reads eax): the CRT static initializer's part for the map formats; its
+ * thunk 0x4C0F10 registers the destructor (0x4C10F0) with atexit. The original stores a stack byte in each allocator
+ * byte; that byte is not read, so the port stores 0. */
+void CC_CDECL CStateBriefing::InitMapFormats()
+{
+    for (int i = 0; i < kCampaignFormatSlots; i++) {
+        CampaignMapFormats()[i].InitEmpty();
+        if (i < kCampaignFormatNames)
+            CampaignMapFormats()[i].Assign(kCampaignMapFormatTexts[i]);
+    }
+}
+
+/* 0x4C1120 (cdecl, no arguments; ret 0; nothing reads eax): the same for the speech formats (thunk 0x4C1110, destructor
+ * 0x4C12F0 registered by 0x4C12E0). */
+void CC_CDECL CStateBriefing::InitSpeechFormats()
+{
+    for (int i = 0; i < kCampaignFormatSlots; i++) {
+        CampaignSpeechFormats()[i].InitEmpty();
+        if (i < kCampaignFormatNames)
+            CampaignSpeechFormats()[i].Assign(kCampaignSpeechFormatTexts[i]);
+    }
+}
+
 /* 0x4D0670, called by the map starts of the briefings (StartMapFile and the other briefing states through
    CStateBriefing::CopyGfx35To1 (0x4D0670)): copies GFX\35.<ext> over GFX\1.<ext> for the ten extensions. A failed SetFileAttributes is
    logged and the copy goes on; a failed CopyFile is logged and the function returns false. */

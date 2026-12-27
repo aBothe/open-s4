@@ -33,12 +33,18 @@ public:
      * that links itself to the shared list (0x495E60; vptr 0x5D6AD8, owner at +8), then the 173 inserts. Returns this */
     CNameValueMap *Build();
 
+    /* 0x496220 (thiscall, one argument: the name, a std::string *; ret 4; eax = the value, 0 when the name is not in the map
+     * or is empty). The name is a guess from its use. */
+    int32_t ValueByName(const msvc6::MsvcString *name);
+
     msvc6::Tree<msvc6::TreeNode<NameValuePair>> map;   /* +0x00 */
 };
 static_assert(sizeof(CNameValueMap) == 0x10, "CNameValueMap is the 0x10-byte tree");
 
 /* the hook thunk of CNameValueMap::Build (0x48FF30) */
 CNameValueMap *CC_THISCALL S4R_CNameValueMap_Build(CNameValueMap *self);
+/* the hook thunk of CNameValueMap::ValueByName (0x496220) */
+int32_t CC_THISCALL S4R_CNameValueMap_ValueByName(CNameValueMap *self, const msvc6::MsvcString *name);
 
 } // namespace game::names
 

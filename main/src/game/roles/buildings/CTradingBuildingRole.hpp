@@ -255,6 +255,14 @@ public:
        SetOwnerValue(1) and 0x448640 run on it. Then field284 and flag288 are cleared. The name is a guess. */
     void ClearDonkeyTarget();
 
+    /* 0x43F290 (thiscall, one argument: the kind; ret 4; returns eax; not virtual): the room for the kind at the target (the ship of
+       field278 with flag27C: RoomForKey; else the donkey of field284 with flag288: KindFreeCapacity; else the cart of field290 with
+       flag294: CountRoomFor; else 0). Defined in CTradingBuildingRole_TargetCapacity.cpp. The name is a guess. */
+    int32_t TargetRoomForKind(int32_t kind);
+    /* 0x43F380 (thiscall, no arguments; ret 0; returns eax; not virtual): the free capacity of the same target (FreeSlotCapacity,
+       EmptyRecordCapacity or EmptyGoodsCapacity; else 0). Defined in CTradingBuildingRole_TargetCapacity.cpp. The name is a guess. */
+    int32_t TargetFreeCapacity();
+
     /* 0x43BB40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        the fields in the order of the original's dump (see the .cpp): the word at +0x17C, the tables at +0x180, +0x1AB, +0x1D6,
        +0x201 and +0x22C (43 signed bytes each), the run at +0x257, the pile ids, the ints and bools up to +0x298, the 12-byte
@@ -672,6 +680,8 @@ void CC_THISCALL S4R_CTradingBuildingRole_RefreshTable1D6Entry(game::roles::buil
 void CC_THISCALL S4R_CTradingBuildingRole_ClearShipTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x43FBB0 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_RouteCartGoods(game::roles::buildings::CTradingBuildingRole *self); /* 0x440DF0 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_ClearDonkeyTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x4405A0 (ret 0) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_TargetRoomForKind(game::roles::buildings::CTradingBuildingRole *self, int32_t kind); /* 0x43F290 (ret 4) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_TargetFreeCapacity(game::roles::buildings::CTradingBuildingRole *self); /* 0x43F380 (ret 0) */
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_PickTargetWord(game::roles::buildings::CTradingBuildingRole *self, uint32_t flag); /* 0x43CD10 (ret 4) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_KindShortfall(game::roles::buildings::CTradingBuildingRole *self, int32_t kind); /* 0x43C510 (ret 4) */
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_SweepTargetsForBuilding(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43ED70 (ret 4) */

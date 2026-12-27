@@ -734,10 +734,10 @@ bool CGameHost::OnAcceptIgnoredC(const void *) { return true; }
 /* 0x57B080: al = 1 */
 bool CGameHost::OnAcceptIgnoredD(const void *) { return true; }
 
-/* 0x577E50: 0x577ED0 (not rebuilt; thiscall, one stack argument (flag), ret 4) with flag 0; al = 1 */
+/* 0x577E50: SendLobbyPlayerRecords with flag 0; al = 1 */
 bool CGameHost::OnRefreshSlots(const void *)
 {
-    ((void(CC_THISCALL *)(void *, uint32_t))0x00577ED0)(this, 0u);
+    SendLobbyPlayerRecords(0u);
     return true;
 }
 
@@ -761,7 +761,7 @@ bool CGameHost::OnSendToEachClient3FA(const void *)
 bool CGameHost::OnStartLobbyMsg(const void *)
 {
     if (deliverAsync) {
-        ((void(CC_THISCALL *)(void *, uint32_t))0x00577ED0)(this, 1u);
+        SendLobbyPlayerRecords(1u);
         while (clients->first != NULL &&
                ((reinterpret_cast<uintptr_t>(clients->last) - reinterpret_cast<uintptr_t>(clients->first)) & ~uintptr_t(0x1F)) != 0)
             clients->EraseAt(0);

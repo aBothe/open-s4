@@ -68,7 +68,7 @@ void CConfigManager::ParseIntList(const MsvcString *text, int32_t *values, int32
 
         const int32_t lessThan = FindCharacter(&element, kLessThan, 0);
         const int32_t value = lessThan >= 0
-                                  ? ((int32_t(CC_THISCALL *)(CConfigManager *, const MsvcString *))0x00597DC0)(this, &element)
+                                  ? LookupDelimitedValue(&element)
                                   : CrtAtoi(element.CStr());
         values[*count] = value;
         *count += 1;

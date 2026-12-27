@@ -8,9 +8,8 @@
 #include "game/states/lobby/CLobbySession.hpp"
 
 /* The lobby connect screen (dialog 2): factory 0x4CBEF0 (the state, 0x5F4 bytes, vtable 0x5D9374), ctor 0x4CBF50,
- * deleting dtor 0x4CC110, dtor body 0x4CC210, Run 0x4CC280, Open 0x4CCE40. HandleEvent 0x4CC4A0 is NOT rebuilt: the
- * original runs through slot 2 of the vtable 0x5D9374 (the class inherits the base's HandleEvent, which the game never
- * calls because the vtable is the original's). The state keeps a list of 20 sessions (0x48 bytes each, from +0x04).
+ * deleting dtor 0x4CC110, dtor body 0x4CC210, Run 0x4CC280, Open 0x4CCE40, HandleEvent 0x4CC4A0 (slot 2 of the vtable
+ * 0x5D9374; rebuilt in CStateLobbyConnect_HandleEvent.cpp). The state keeps a list of 20 sessions (0x48 bytes each, from +0x04).
  * The list's end (+0x5A4) is the pointer g_lobbySessions. */
 namespace game::states::lobby {
 
@@ -39,7 +38,12 @@ public:
     explicit CStateLobbyConnect(int unused);   /* 0x4cbf50 (the factory passes one unused int) */
     ~CStateLobbyConnect() override;            /* 0x4cc210 (deleting: 0x4cc110) */
     bool Run() override;                       /* 0x4cc280 */
+    bool HandleEvent(const engine::CEvn_Event *event) override; /* 0x4cc4a0: the keys and the join, create, search and back commands */
     void Open();                               /* 0x4cce40: OpenDialog(2, 0x5335F0) */
+    /* the cases 0x3C (join the session of the clicked row) and 0x72 (close the error, reopen) of HandleEvent, split out in
+       CStateLobbyConnect_HandleEvent.cpp: no original address of their own */
+    void JoinSession();
+    void CloseErrorAndReopen();
     /* 0x532DE0 (cdecl, one argument; ret 0; no result): ScrollTarget = offset + Scroll(), GUI sound 2, then the event 0x3C is sent
        to the event engine. A static member: the original takes no object. */
     static void SetScrollTarget(int offset);
@@ -66,6 +70,7 @@ static_assert(sizeof(CStateLobbyConnect) == 0x5F4, "CStateLobbyConnect is the 0x
 ::game::states::lobby::CStateLobbyConnect *CC_THISCALL S4R_CStateLobbyConnect_DeletingDtor(::game::states::lobby::CStateLobbyConnect *self, int flags); /* 0x4cc110 */
 void CC_THISCALL S4R_CStateLobbyConnect_dtor(::game::states::lobby::CStateLobbyConnect *self);                   /* 0x4cc210 */
 bool CC_THISCALL S4R_CStateLobbyConnect_Run(::game::states::lobby::CStateLobbyConnect *self);                    /* 0x4cc280 */
+bool CC_THISCALL S4R_CStateLobbyConnect_HandleEvent(::game::states::lobby::CStateLobbyConnect *self, const engine::CEvn_Event *event); /* 0x4cc4a0 */
 void CC_THISCALL S4R_CStateLobbyConnect_Open(::game::states::lobby::CStateLobbyConnect *self);                    /* 0x4cce40 */
 void CC_THISCALL S4R_CStateLobbyConnect_InitSession(::game::states::lobby::CLobbySession *s);                     /* 0x4cc130 */
 void CC_THISCALL S4R_CStateLobbyConnect_FreeSession(::game::states::lobby::CLobbySession *s);                     /* 0x4cc170 */

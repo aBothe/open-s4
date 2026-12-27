@@ -356,7 +356,7 @@ void CFutureEvents::Record::CountAnimalQuotaAtPoints()
 /* 0x4A4E30 (expiry handler of kind 4). Nothing for a start position outside the map (unsigned compare with the map size). The ring
    table at 0x66E5BC gives the first and last offset of the index (two words; signed compare, nothing when first > last); each offset
    of the table at 0x66E6EC (signed bytes dx at +1, dy at +2 of its 4-byte entry) is added to the position, and 0x4A4EF0(x, y, 3,
-   value) is called (cdecl, not rebuilt) for the tiles that are at least 3 inside the map edge. */
+   value) is called (Landscape::SpreadTransition) for the tiles that are at least 3 inside the map edge. */
 void CFutureEvents::Record::ApplyToRing()
 {
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::Get().Size());
@@ -373,7 +373,7 @@ void CFutureEvents::Record::ApplyToRing()
         const uint32_t tileX = x + offset[-1];
         const uint32_t tileY = y + offset[0];
         if (tileX - 3u < size - 6u && tileY - 3u < size - 6u)
-            ((void (CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x004A4EF0u)(tileX, tileY, 3u, value);
+            game::map::Landscape::SpreadTransition(static_cast<int32_t>(tileX), static_cast<int32_t>(tileY), 3, static_cast<int32_t>(value));
     }
 }
 

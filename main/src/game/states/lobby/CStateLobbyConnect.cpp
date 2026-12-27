@@ -4,14 +4,14 @@
  * @details
  *   `src/game/states/lobby/CStateLobbyConnect.cpp` (+ `.hpp`)
  *   factory 0x4CBEF0, ctor 0x4CBF50, deleting dtor 0x4CC110, dtor 0x4CC210, session element ctor 0x4CC130 and dtor 0x4CC170, Run 0x4CC280, Open 0x4CCE40
- *   The lobby connect screen (dialog 2): every 3 s the network is started (at once the first time). A failed start shows message 0x962 and goes back to the multiplayer type menu; a start that reports an error plays GUI sound 0x416. HandleEvent 0x4CC4A0 (the keys and the join, create and search commands) is not rebuilt; it runs as the original.
+ *   The lobby connect screen (dialog 2): every 3 s the network is started (at once the first time). A failed start shows message 0x962 and goes back to the multiplayer type menu; a start that reports an error plays GUI sound 0x416. HandleEvent 0x4CC4A0 (the keys and the join, create and search commands) is in CStateLobbyConnect_HandleEvent.cpp.
  *   Checked against the listing: the eight rebuilt functions and their hook bytes. Run in the game: the screen (Multiplayer, then icon c) is byte-identical to the original; the net start and the failure path in Run were not exercised.
  */
 
 /*
  * CStateLobbyConnect.cpp - CStateLobbyConnect, the lobby connect screen (dialog 2). Rebuilt: the factory 0x4CBEF0, the
  * ctor 0x4CBF50, the deleting dtor 0x4CC110, the dtor body 0x4CC210, the element ctor 0x4CC130 and dtor 0x4CC170,
- * Run 0x4CC280 and Open 0x4CCE40 (original addresses). Not rebuilt: HandleEvent 0x4CC4A0 (the original runs).
+ * Run 0x4CC280 and Open 0x4CCE40 (original addresses). HandleEvent 0x4CC4A0 is in CStateLobbyConnect_HandleEvent.cpp.
  * Original code called by address (boundary): the CNetGame ctor 0x57C6B0 and start 0x57C730 (hooked elsewhere), the
  * net tick 0x57C860, the GUI sound 0x57D390 (S4R_PlayGuiSound, hooked elsewhere), the trace S4R_Trace 0x4F69B0, the allocator
  * 0x5B0242 / 0x5AFEF6, the CGameSettings ctor 0x4ED920 (hooked elsewhere; the object is made by placement new here),

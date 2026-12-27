@@ -184,6 +184,18 @@ public:
        event engine exists. The EH frame of the original is not reproduced (no catch; the local event has no destructor). */
     void SendSideBarInfo(game::info::CStorageSideBarInfo *info, uint8_t flag);
 
+    /* 0x43AA50 (thiscall, no arguments; ret 0; void): the key step of the storage. Returns at once when CountKeysSet is 0, when
+       CountPilesNotStateZero equals the footprint's pile count, or when the sector 0x49A950 refuses. Else the key (field17C) moves on
+       (NextKeySet); the key's byte must be set; the sector pops one record of its key (PopV198Word); FindPileIdForKey (virtual slot 14)
+       gives a pile whose amount plus byte47 is below 8 (kCapacity), and the sector then gets ProduceEntry (popped word, owner). When it
+       gives no pile, every listed pile of state 0 gets the key as its kind, SetState(1), the same ProduceEntry and RegisterForLogicUpdate(1).
+       The name is a guess from the calls. Its eax is not read by any caller found. */
+    void ProduceForNextKey();
+
+    /* 0x43ACA0 (thiscall, one stack argument: the kind (the low byte counts); ret 4; returns eax: the id of the pile, 0 when none): the
+       first listed pile whose state is 0 gets SetState(2) and its kind (+0x44). The name is a guess from the calls. */
+    uint32_t TakeFirstStateZeroPile(uint8_t kind);
+
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, SelectFootprint) */
     int32_t   field17C;     /* +0x17C: printed by the dump (int) */
@@ -243,5 +255,7 @@ void CC_THISCALL S4R_CStorageBuildingRole_RefreshSectorEntries(game::roles::buil
 void CC_THISCALL S4R_CStorageBuildingRole_SendSideBarInfo(game::roles::buildings::CStorageBuildingRole *self, game::info::CStorageSideBarInfo *info, uint8_t flag); /* 0x43A630 (ret 8) */
 game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_ConstructForLoad(game::roles::buildings::CStorageBuildingRole *self, void *stream); /* 0x439E90 (ret 4) */
 game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_Construct(game::roles::buildings::CStorageBuildingRole *self); /* 0x439D00 (ret 0) */
+void CC_THISCALL S4R_CStorageBuildingRole_ProduceForNextKey(game::roles::buildings::CStorageBuildingRole *self); /* 0x43AA50 (ret 0) */
+uint32_t CC_THISCALL S4R_CStorageBuildingRole_TakeFirstStateZeroPile(game::roles::buildings::CStorageBuildingRole *self, uint8_t kind); /* 0x43ACA0 (ret 4) */
 
 #endif

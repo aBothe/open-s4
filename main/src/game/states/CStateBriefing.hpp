@@ -23,6 +23,8 @@ public:
        "Map\Campaign\roman%02i.map"..., "Snd\Campaign\roman%02i.mp3"... */
     static msvc6::MsvcString *CampaignMapFormats() { return reinterpret_cast<msvc6::MsvcString *>(0x007B4430); }
     static msvc6::MsvcString *CampaignSpeechFormats() { return reinterpret_cast<msvc6::MsvcString *>(0x007B4490); }
+    static void CC_CDECL InitMapFormats();         /* 0x4C0F20: the static initializer's part for CampaignMapFormats() */
+    static void CC_CDECL InitSpeechFormats();      /* 0x4C1120: the static initializer's part for CampaignSpeechFormats() */
     /* [campaign * 12 + mission] */
     static const int *BriefingImages() { return reinterpret_cast<const int *>(0x005FD844); }
 

@@ -390,10 +390,10 @@ void CC_THISCALL S4R_CConfigManager_SetVtableOnly(CConfigManager *self)
 }
 
 /* 0x5963C0 (virtual slot 0 of VTBL_ConfigManager; thiscall, one stack argument: the flags; ret 4; returns this): the scalar deleting
-   destructor. The body 0x596270 stores VTBL_ConfigManager and destroys the list and the map; it is called by address. */
+   destructor. The body 0x596270 stores VTBL_ConfigManager and destroys the list and the map. */
 CConfigManager *CConfigManager::DeletingDtor(uint8_t flags)
 {
-    ((void (CC_THISCALL *)(CConfigManager *))0x00596270)(this);
+    DestructBody();
     if ((flags & 1) != 0)
         game_delete(this);
     return this;
@@ -421,7 +421,7 @@ bool CConfigManager::LoadFileImpl(const char *path, const char *section)
     bool ok = false;
     volatile CatchAllFrame frame;
     if (CATCH_ALL_TRY(frame)) {
-        ((void (CC_THISCALL *)(CEncodedTextFile *, const char *))0x005A2D50)(file, path);
+        S4R_CEncodedTextFile_Construct(file, path);
         constructed = true;
         ok = LoadFileSections(file, section);
         CatchAll_End(frame);

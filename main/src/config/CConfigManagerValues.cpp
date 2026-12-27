@@ -79,7 +79,7 @@ int32_t CConfigManager::GetIntValue(const char *sec, const char *key, int32_t de
         MsvcString keyCopy;
         keyCopy.Init(key);
         msvc6::UnwindGuard release([&keyCopy] { keyCopy.ReleaseShared(); });
-        ((void(CC_THISCALL *)(ConfigSection *, const MsvcString *, int32_t))0x00595920)(section, &keyCopy, def);
+        section->StoreInt(&keyCopy, def);
     }
     return def;
 }
@@ -120,7 +120,7 @@ float CConfigManager::GetFloatValue(const char *sec, const char *key, float def)
         MsvcString keyCopy;
         keyCopy.Init(key);
         msvc6::UnwindGuard release([&keyCopy] { keyCopy.ReleaseShared(); });
-        ((void(CC_THISCALL *)(ConfigSection *, const MsvcString *, float))0x00595A30)(section, &keyCopy, def);
+        section->StoreFloat(&keyCopy, def);
     }
     return def;
 }
@@ -167,7 +167,7 @@ MsvcString *CConfigManager::GetStringValue(MsvcString *out, const char *sec, con
         MsvcString keyCopy;
         keyCopy.Init(key);
         msvc6::UnwindGuard release([&keyCopy] { keyCopy.Free(); });
-        ((void(CC_THISCALL *)(ConfigSection *, const MsvcString *, const MsvcString *))0x00595B40)(section, &keyCopy, def);
+        section->StoreString(&keyCopy, def);
     }
     /* the result is a copy of the default: the result object is not constructed yet, so its fields are written directly */
     out->allocator = def->allocator;

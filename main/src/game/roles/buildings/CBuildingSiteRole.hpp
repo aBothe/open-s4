@@ -152,6 +152,11 @@ public:
     /* 0x42C8F0 (thiscall, one argument: the object; ret 4): virtual slot 24. Sends the delivered material of each pile */
     void SendDeliveries(game::simulation::ObjectBase *obj);
 
+    /* 0x42CA20 (thiscall, one argument: the event pointer; ret 4): posts the event to each pile that is set (boardPile, stonePile,
+       goldPile, in that order) through the pile object's CallPostEvent (vtable slot 20). No caller was found by the scans of the call
+       sites and the vtables, so the eax the original leaves at the ret is not reproduced. */
+    void PostEventToPiles(void *event);
+
     /* 0x42C6D0 (thiscall, no arguments; ret 0): virtual slot 9. See the .cpp */
     void Slot9();
 
@@ -373,6 +378,7 @@ uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrue(game::roles::buildings::CBu
 void CC_THISCALL S4R_CBuildingSiteRole_StepAndDraw(game::roles::buildings::CBuildingSiteRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x42B2F0 */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot6(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42B170 */
 void CC_THISCALL S4R_CBuildingSiteRole_SendDeliveries(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42C8F0 */
+void CC_THISCALL S4R_CBuildingSiteRole_PostEventToPiles(game::roles::buildings::CBuildingSiteRole *self, void *event); /* 0x42CA20 (ret 4) */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot8(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C3F0 */
 uint8_t CC_THISCALL S4R_CBuildingSiteRole_CrushBuilding(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C560 (ret 0) */
 void CC_THISCALL S4R_CBuildingSiteRole_Slot22(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x42D4F0 (ret 8) */

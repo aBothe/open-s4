@@ -553,6 +553,20 @@ No test reached the new hooks of this round except the save list's destructor.
 - `CMilitaryBuildingRole::UpdateTerritory` (0x401E30) and `CAIAgentDarkTribeAttack::OrderKindList` (0x5020F0): no test run calls them.
 - `CEcoSector::ConstructForLoad` (0x498070): the branches for record versions 5 and 6 (current saves are version 7).
 
+## Sixth wave of one-function agents (14 ports)
+
+Ported and reviewed against the listing; the reduced test set passed with them installed (not evidence that a given
+function ran):
+- No caller found in the image, so a test run may never reach them: `CStorageBuildingRole::ProduceForNextKey`
+  (0x43AA50), `TakeFirstStateZeroPile` (0x43ACA0), `CBuildingSiteRole::PostEventToPiles` (0x42CA20). The eax they leave
+  is not reproduced.
+- `CStateLobbyConnect::HandleEvent` (0x4CC4A0): the LAN create path ran; join and search were not checked (a join needs
+  a second game).
+- Not seen to run: `EcoVector::InsertDword` / `ResizeQueues` / `InsertByte`, the two `CTradingBuildingRole` target
+  getters, `CNameValueMap::ValueByName`, `Landscape::SpreadTransition`.
+- Left original: the MSVC6 template instances among the candidates (tree, vector and deque code, 0x4423F0-0x49F9E0),
+  and 0x4A22C0 (the x87 fill of `FillFreeHeadSpan`, not ported yet).
+
 ## GfxEngine: a black band with hardware rendering
 
 Seen with the Direct3D layer, before the OpenGL renderer replaced it; not checked since.

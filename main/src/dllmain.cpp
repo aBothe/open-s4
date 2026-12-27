@@ -17,6 +17,7 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/names/NameValuePair.hpp"
 #include "GuiDialogRecordTables.hpp"
 #include "game/unnamed/FlagByteAndBufferTripleAt7D20B8.hpp"
 #include "game/unnamed/EmptyVectorRecords.hpp"
@@ -837,6 +838,20 @@ struct Hook {
 static const hooks::Hook kHooks[] = {
     /* WinMain stays the first entry: tools/checkrets.py finds the table by it and skips anything above */
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
+    {0x00423950, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_EcoVector_InsertDword, "game::ecosector::EcoVector::InsertDword (0x423950; thiscall; ret 8; returns iterator)"},
+    {0x0042CA20, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CBuildingSiteRole_PostEventToPiles, "CBuildingSiteRole::PostEventToPiles (0x42CA20; thiscall; ret 4; eax not reproduced)"},
+    {0x0043AA50, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CStorageBuildingRole_ProduceForNextKey, "game::roles::buildings::CStorageBuildingRole::ProduceForNextKey (0x43AA50; thiscall; ret 0; void)"},
+    {0x0043ACA0, {0x53, 0x55, 0x8B, 0xE9, 0x56}, (void *)S4R_CStorageBuildingRole_TakeFirstStateZeroPile, "game::roles::buildings::CStorageBuildingRole::TakeFirstStateZeroPile (0x43ACA0; thiscall; ret 4; returns the pile id in eax)"},
+    {0x0043F290, {0x8A, 0x81, 0x7C, 0x02, 0x00}, (void *)S4R_CTradingBuildingRole_TargetRoomForKind, "game::roles::buildings::CTradingBuildingRole::TargetRoomForKind (0x43F290; thiscall; ret 4)"},
+    {0x0043F380, {0x8A, 0x81, 0x7C, 0x02, 0x00}, (void *)S4R_CTradingBuildingRole_TargetFreeCapacity, "game::roles::buildings::CTradingBuildingRole::TargetFreeCapacity (0x43F380; thiscall; ret 0)"},
+    {0x00496220, {0x51, 0x53, 0x55, 0x56, 0x89}, (void *)game::names::S4R_CNameValueMap_ValueByName, "CNameValueMap::ValueByName (0x496220; thiscall; one argument; ret 4; int in eax)"},
+    {0x00497240, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)game::names::S4R_NameValuePair_CopyInto, "NameValuePair::CopyInto"},
+    {0x0049DE90, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_EcoVector_ResizeQueues, "game::ecosector::EcoVector::ResizeQueues (0x49DE90; thiscall; ret 8)"},
+    {0x0049E2F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_EcoVector_InsertByte, "game::ecosector::EcoVector::InsertByte (0x49E2F0; thiscall; ret 8)"},
+    {0x004A4EF0, {0x83, 0xEC, 0x14, 0x8B, 0x44}, (void *)S4R_Landscape_SpreadTransition, "game::map::Landscape::SpreadTransition (0x4A4EF0; cdecl; four stack arguments; eax result; recursive; ret 0)"},
+    {0x004C0F20, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)::game::states::campaigns::CStateBriefing::InitMapFormats, "CStateBriefing::InitMapFormats (0x4C0F20)"},
+    {0x004C1120, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)::game::states::campaigns::CStateBriefing::InitSpeechFormats, "CStateBriefing::InitSpeechFormats (0x4C1120)"},
+    {0x004CC4A0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateLobbyConnect_HandleEvent, "CStateLobbyConnect::HandleEvent"},
     {0x005970A0, {0x6A, 0xFF, 0x68, 0xA8, 0x01}, (void *)S4R_CConfigManager_ParseSectionLines, "config::CConfigManager::ParseSectionLines (thiscall; ret 0x10; 0x5970A0)"},
     {0x005394C0, {0x6A, 0xFF, 0x68, 0xBB, 0xB8}, (void *)S4R_CStateLobbyGameSettings_RedrawDialog, "CStateLobbyGameSettings::RedrawDialog (0x5394C0; cdecl; no arguments; the settings dialog redraw)"},
     {0x0050CBA0, {0x6A, 0xFF, 0x68, 0x85, 0xA7}, (void *)S4R_CAIPlayerAI_DtorBody, "players::CAIPlayerAI::DtorBody (0x50CBA0; thiscall; ret 0)"},

@@ -9,6 +9,7 @@
  * bit 16 of wParam is set) or clear the selected row; every handled control plays the click sound. 8 and 9 the tooltips
  * (plain and ext; the text id of lParam, -1 is the empty text). All other messages return true.
  */
+#include "GuiDialogRecordTables.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -107,10 +108,8 @@ bool CC_CDECL S4R_Dialog35_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case GUI_EVENT_OPEN:
-        /* 0x54F720 (cdecl, no arguments; ret 0; rebuilt as S4R_FillDialog35RecordTable in GuiDialogRecordTables.cpp and hooked
-         * at this address): fills the 43 records of the table 0xA17B80 and the flags of the dialog. Its eax result is not read,
-         * so the call stays by address */
-        ((void (CC_CDECL *)(void))0x0054F720)();
+        /* 0x54F720: fills the 43 records of the dialog's table (GuiDialogRecordTables.cpp) */
+        S4R_FillDialog35RecordTable();
         engine::IGuiEngine::Current()->SelectControl(kDialog, kOpenControl, true);
         return true;
     case GUI_EVENT_HOVER:

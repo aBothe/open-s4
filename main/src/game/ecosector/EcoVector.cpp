@@ -39,6 +39,11 @@ inline uint8_t &ByteAt(uintptr_t address)
     return *reinterpret_cast<uint8_t *>(address);
 }
 
+inline uint32_t &DwordAt(uintptr_t address)
+{
+    return *reinterpret_cast<uint32_t *>(address);
+}
+
 using Queue = msvc6::DequeRecord<uint16_t>;
 using QueueIterator = msvc6::DequeIterator<uint16_t>;
 
@@ -202,6 +207,66 @@ void EcoVector::InsertBytes(uint32_t pos, uint32_t count, const void *value)
     capacity = static_cast<uint32_t>(block + newLen);
     begin = static_cast<uint32_t>(block);
     end = static_cast<uint32_t>(block + size + count);
+}
+
+/* 0x423950 (thiscall, two stack arguments pos and value; ret 8; returns the iterator of the new dword in eax). The listing's helpers:
+ * CopyDwords 0x423AF0, FillDwords 0x423B20, CopyDword 0x423D50, the element count 0x420470 (the size before the insert), game_new and
+ * game_delete. */
+uint32_t EcoVector::InsertDword(uint32_t pos, const void *value)
+{
+    const uint32_t index = static_cast<uint32_t>(static_cast<int32_t>(pos - begin) >> 2);
+
+    /* room for one more dword: the signed free count, compared as unsigned (a negative count is a large value and counts as room) */
+    if (static_cast<uint32_t>(static_cast<int32_t>(capacity - end) >> 2) >= 1) {
+        if (static_cast<uint32_t>(static_cast<int32_t>(end - pos) >> 2) >= 1) {
+            /* the last dword goes to [end, end + 4); then the dwords from pos to end - 4 move up by one dword, from the top down */
+            CopyDwords(end - 4, end, end);
+            if (pos != end - 4) {
+                uint32_t source = end - 4;
+                uint32_t destination = end;
+                do {
+                    const uint32_t word = DwordAt(source - 4);
+                    source -= 4;
+                    destination -= 4;
+                    DwordAt(destination) = word;
+                } while (source != pos);
+            }
+            /* the value is read after the move, as the original does (the pointer may point into the moved range) */
+            DwordAt(pos) = *static_cast<const uint32_t *>(value);
+        } else {
+            /* pos is the end: the value is stored at the end */
+            FillDwords(end, 1, value);
+        }
+        end += 4;
+        return begin + index * 4;
+    }
+
+    /* no room: a new block of size + max(size, 1) dwords; size is 0 when there is no block yet */
+    const uint32_t oldBegin = begin;
+    const uint32_t oldEnd = end;
+    const int32_t size = begin != 0 ? static_cast<int32_t>(end - begin) >> 2 : 0;
+    int32_t newCount = size + (static_cast<uint32_t>(size) > 1 ? size : 1);
+    /* a negative count is passed on as 0 */
+    if (newCount < 0)
+        newCount = 0;
+    const uintptr_t block = reinterpret_cast<uintptr_t>(game_new(static_cast<uint32_t>(newCount) * 4u));
+
+    /* the dwords before pos are copied to the start of the block */
+    uintptr_t destination = block;
+    for (uint32_t source = oldBegin; source != pos; source += 4, destination += 4)
+        CopyDword(static_cast<uint32_t>(destination), reinterpret_cast<const void *>(static_cast<uintptr_t>(source)));
+
+    /* the value follows them, then the dwords from pos to the old end */
+    CopyDword(static_cast<uint32_t>(destination), value);
+    destination += 4;
+    CopyDwords(pos, oldEnd, static_cast<uint32_t>(destination));
+
+    game_delete(reinterpret_cast<void *>(oldBegin));
+
+    capacity = static_cast<uint32_t>(block + static_cast<uint32_t>(newCount) * 4u);
+    begin = static_cast<uint32_t>(block);
+    end = static_cast<uint32_t>(block + (static_cast<uint32_t>(size) + 1u) * 4u);
+    return static_cast<uint32_t>(block + index * 4u);
 }
 
 /* 0x476D10 (thiscall, no arguments; ret 0). The records are EcoSectorQueue (0x30 bytes): the deque of each record is drained
@@ -514,6 +579,14 @@ void CC_THISCALL S4R_EcoVector_InsertBytes(game::ecosector::EcoVector *self, uin
 {
     self->InsertBytes(pos, count, value);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x423950 (thiscall, ret 8): the hook of EcoVector::InsertDword */
+uint32_t CC_THISCALL S4R_EcoVector_InsertDword(game::ecosector::EcoVector *self, uint32_t pos, const void *value)
+{
+    const uint32_t r = self->InsertDword(pos, value);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 /* 0x476D10 (thiscall, ret 0): the hook of EcoVector::DestroyQueueRecords */
