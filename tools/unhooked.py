@@ -7,9 +7,10 @@ usage: python tools/unhooked.py S4_Main.exe build/S4Rebuild.dll funcs.txt [list.
 Function starts are the union of the Ghidra functions, the hooked addresses (kHooks of the built DLL), the slots of
 the RTTI vtables, the targets of direct calls found in the code of all these, and the aligned code found in the gaps
 between them (VC6 starts functions on 16 bytes; this finds the callbacks reached only through a pointer). A function
-ends at the next start at the latest, so no byte counts twice.
+ends at the next start at the latest, so no byte counts twice. The addresses in tools/excluded.txt (replaced library
+code, not to be rebuilt) are left out of the unhooked figures and of list.txt.
 """
-import bisect, collections, re, struct, sys
+import bisect, collections, os, re, struct, sys
 import pefile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
@@ -160,20 +161,24 @@ def kind(a):
     return 'other'
 
 
-rest = sorted(starts - hooks)
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'excluded.txt'), encoding='utf-8') as f:
+    excluded = {int(line.split('#')[0], 16) for line in f if line.split('#')[0].strip()} - hooks
+rest = sorted(starts - hooks - excluded)
 kinds = {a: kind(a) for a in rest}
 print('hook entries %d, distinct addresses %d (%d without a Ghidra function)'
       % (len(hook_list), len(hooks), len(hooks - set(ghidra))))
 print('function starts %d: Ghidra %d, added by hooks %d, by vtables %d, by calls and gap scan %d (%d of them by the scan)'
       % (len(starts), len(ghidra), len(hooks - set(ghidra)), len(slots - set(ghidra) - hooks),
          len(starts - set(ghidra) - hooks - slots), len(scanned)))
-print('vtable slot functions without a hook: %d: %s' % (len(slots - hooks), ', '.join(
-    '0x%06X %d %s' % (a, len(bodies[a]), kinds[a]) for a in sorted(slots - hooks))))
+print('left out as replaced library code (tools/excluded.txt): %d functions, %d bytes'
+      % (len(excluded & starts), sum(len(bodies[a]) for a in excluded & starts)))
+print('vtable slot functions without a hook: %d: %s' % (len(slots - hooks - excluded), ', '.join(
+    '0x%06X %d %s' % (a, len(bodies[a]), kinds[a]) for a in sorted(slots - hooks - excluded))))
 g = [a for a in ghidra if a < MAIN_END]
 print('Ghidra functions and sizes only, 0x401000-0x%06X: %d of %d bytes hooked'
       % (MAIN_END, sum(ghidra[a][0] for a in g if a in hooks), sum(ghidra[a][0] for a in g)))
 for title, a0, a1 in (('0x401000-0x%06X' % MAIN_END, lo, MAIN_END), ('0x%06X-end' % MAIN_END, MAIN_END, hi)):
-    inside = [a for a in starts if a0 <= a < a1]
+    inside = [a for a in starts if a0 <= a < a1 and a not in excluded]
     total = sum(len(bodies[a]) for a in inside)
     done = [a for a in inside if a in hooks]
     hb = sum(len(bodies[a]) for a in done)

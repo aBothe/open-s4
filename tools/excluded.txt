@@ -1,0 +1,262 @@
+# Functions of S4_Main.exe that are NOT to be rebuilt: replaced library code. tools/unhooked.py leaves them out of the
+# remaining work. One address (hex) per line; anything after "#" is a comment.
+#
+# The statically linked XML parser. The game's loaders use AdvXMLParser 1.1.4 instead (dependencies/advxmlparser-1.1.4), so
+# the original parser only runs for code that was not replaced. Ranges 0x58AA20-0x5940FF and 0x5A1660-0x5A29FF, less the
+# functions there that are still hooked (they stay hooked), plus 0x423940 (only called by the BuildingInfo.xml loader).
+
+# ported once, removed in commit 6b1822f0
+58AA20  # io::TextLineReader::RaiseError
+58AA50  # io::xml::XmlParseError::CopyConstruct
+58AAB0  # TextLineReader::NextChar
+58AB00  # io::TextLineReader::StepBack
+58AB50  # TextLineReader::MatchKeyword
+58AC20  # TextLineReader::ReadDecimal
+58AC70  # TextLineReader::ReadHex
+58AD00  # TextLineReader::NextCharIs
+58AD30  # io::xml::KeywordAssign::ReadKeywordAssign
+58AD90  # TextLineReader::SkipBlanks
+58ADE0  # TextLineReader::ReadEquals
+58AE20  # io::xml::NameToken::ReadName
+58AEE0  # io::xml::NameToken::ReadNmtoken
+58AFD0  # TextLineReader::Init
+58B000  # io::TextLineReader::BuildFromReader
+58B0A0  # XmlRootElement::ReadRoot
+58B120  # XmlProlog::Read
+58B150  # io::xml::XmlDeclaration::Read
+58B1D0  # io::xml::XmlDeclaration::ReadVersionInfo
+58B240  # io::xml::XmlDeclaration::ReadVersionNumber
+58B2F0  # io::xml::XmlDeclaration::ReadEncodingDecl
+58B360  # io::xml::XmlDeclaration::ReadEncName
+58B400  # TextLineReader::ReadStandalone
+58B490  # io::xml::XmlMisc::ReadMisc
+58B560  # TextLineReader::ReadRepeated
+58B5A0  # io::xml::DocTypeDeclaration::ReadDocTypeDecl
+58B6F0  # io::xml::ParameterEntityRef::ReadParameterEntityRef
+58B7B0  # TextLineReader::ReadQuoted
+58B810  # TextLineReader::ReadQuotedSymbols
+58B880  # TextLineReader::IsSymbolChar
+58B8C0  # io::xml::ElementContentModel::ReadMarkupDecl
+58B910  # io::xml::ElementContentModel::ReadElementDecl
+58BA00  # io::xml::ElementContentModel::ReadContentSpec
+58BA50  # io::xml::MixedContent::ReadMixedContent
+58BBB0  # io::xml::ElementContentModel::ReadGroupWithSuffix
+58BBF0  # io::xml::ElementContentModel::ReadGroup
+58BC90  # io::xml::ContentParticle::ReadContentParticle
+58BD90  # io::xml::AttListDeclaration::ReadAttListDecl
+58BE80  # io::xml::AttListDeclaration::ReadAttDef
+58BF90  # io::xml::AttListDeclaration::ReadAttType
+58C040  # io::xml::AttListDeclaration::ReadNotationType
+58C1D0  # io::xml::AttListDeclaration::ReadEnumeration
+58C340  # io::xml::AttDefaultValue::Read
+58C4C0  # io::xml::EntityDecl::ReadEntityDecl
+58C670  # io::xml::EntityDeclaration::ReadEntityDef
+58C6B0  # io::xml::NDataDeclaration::ReadNDataDecl
+58C780  # io::xml::EntityDeclaration::ReadParameterEntityDef
+58C7B0  # io::xml::EntityValue::Read
+58CA00  # TextLineReader::ReadExternalId
+58CAA0  # TextLineReader::ReadPublicId
+58D140  # io::xml::ContentNode::ReadContentNode
+58D470  # io::xml::ContentText::ReadContentText
+58DFA0  # io::xml::XmlParseError::Construct
+58DFD0  # io::xml::XmlParseError::ScalarDeletingDtor
+58E3B0  # io::xml::XmlTypeTokens::ConstructAttDefaultList
+58E4D0  # io::xml::XmlTypeTokens::ConstructXmlElement
+58E5F0  # io::xml::XmlTypeTokens::ConstructXmlComment
+58E700  # io::xml::XmlComment::DestroyBody
+58E760  # io::xml::XmlTypeTokens::ConstructXmlProcessingInstruction
+58E8E0  # io::xml::XmlProcessingInstruction::DestroyBody
+58E940  # io::xml::XmlTypeTokens::ConstructXmlCDataNode
+58EA50  # io::xml::XmlCDataNode::DestroyBody
+58EF50  # io::xml::XmlNode::Construct
+58F090  # io::xml::XmlNode::ScalarDeletingDtor
+58F0B0  # io::xml::XmlNode::DestroyBase
+58F110  # io::xml::XmlNode::RemoveFromOwner
+58F240  # io::xml::XmlTextNode::ScalarDeletingDtor
+58F260  # io::xml::XmlTextNode::DestroyBody
+58F2B0  # io::xml::XmlTextNode::ConstructText
+58F3C0  # io::xml::XmlTextNode::CopyValue slot 1
+58F500  # io::xml::XmlTextNode::CopyValue slot 2
+58F640  # io::xml::XmlTextNode::IsNodeType slot 3
+58F660  # io::xml::XmlTextNode::CloneWithOwner
+590490  # io::xml::AttDefaultList::Construct
+5904B0  # io::xml::AttDefaultList scalar deleting dtor
+5904D0  # io::xml::AttDefaultList::ForwardSlot2
+5904F0  # io::xml::XmlElement::GatherChildTextTrimRight
+590690  # io::xml::AttDefaultList::IsKind
+5906B0  # io::xml::AttDefaultList::CreateChildList
+590740  # io::xml::XmlNamedNode::Construct
+590760  # io::xml::XmlNamedNode scalar deleting dtor
+590790  # io::xml::XmlNamedNode::IsKind
+590890  # unnamed XmlNode subclass scalar deleting dtor
+5908C0  # io::xml::XmlFlaggedNamedNode::ConstructFlagged
+590AC0  # io::xml::XmlFlaggedNamedNode::CreateChild
+590B40  # io::xml::XmlEntityReference::ConstructWithDefaultOwner
+590BC0  # unnamed XmlNode subclass scalar deleting dtor
+590DB0  # unnamed scalar deleting dtor calling 0x590BE0
+590E30  # io::xml::XmlEntityReference::CreateChild
+590FD0  # io::xml::PredefinedEntityTable::ConstructMap
+591110  # io::xml::PredefinedEntityTable::Initialize
+5914A0  # io::xml::XmlEntityReference::ResolvePredefinedCharacter
+591520  # io::xml::XmlElement::ConstructDefault
+591560  # io::xml::XmlElement scalar deleting dtor
+591580  # io::xml::XmlElement::Construct
+5915C0  # io::xml::XmlElement::DestroyChildren
+591730  # io::xml::XmlElement::GatherChildTextTrimmedUnlessFlag
+5918E0  # io::xml::TrimXmlWhitespace
+591900  # io::xml::XmlElement::IsKind
+591920  # io::xml::XmlElement::CreateChildElement
+5919B0  # io::xml::XmlElement::FindAttribute
+592680  # io::xml::XmlComment::ConstructCommentWithDefaultOwner
+5927A0  # io::xml::XmlComment::ScalarDeletingDtor
+5927C0  # io::xml::XmlComment::ConstructComment
+592B50  # io::xml::XmlComment::IsKind
+592B70  # io::xml::XmlComment::CloneWithOwner
+592C30  # io::xml::XmlProcessingInstruction::ConstructInstructionWithDefaultOwner
+592DB0  # io::xml::XmlProcessingInstruction::ScalarDeletingDtor
+592DD0  # io::xml::XmlProcessingInstruction::ConstructInstruction
+5931C0  # io::xml::XmlProcessingInstruction::IsKind
+5931E0  # io::xml::XmlProcessingInstruction::CloneWithOwner
+5932A0  # io::xml::XmlCDataNode::ConstructCDataWithDefaultOwner
+5933C0  # io::xml::XmlCDataNode::ScalarDeletingDtor
+5933E0  # io::xml::XmlCDataNode::ConstructCData
+593770  # io::xml::XmlCDataNode::IsKind
+593790  # io::xml::XmlCDataNode::CloneWithOwner
+593850  # io::xml::XmlDocument::ConstructDocument
+593A20  # XmlNodeScalarDtor
+593A40  # io::xml::XmlDocument::DestroyDocumentBody
+593E00  # io::xml::XmlElement::GatherChildTextTrimmed
+593FB0  # io::xml::XmlDocument::IsKind
+593FD0  # XmlDocumentFactory::Create
+594080  # io::xml::UnknownEntityException::ConstructWithName
+5A1660  # io::xml::XmlTextWriter::EnterLevel
+5A1690  # io::xml::XmlTextWriter::LeaveLevel
+5A16C0  # io::xml::XmlTextWriter::MarkLevelLeft
+5A16D0  # io::xml::XmlTextWriter::FlushPending
+5A17A0  # io::xml::XmlTextNode::Write slot 5
+5A1A80  # io::xml::AttDefaultList::Write slot 5
+5A1FF0  # io::xml::XmlElement::Write
+5A22D0  # io::xml::XmlComment::Write
+5A24A0  # io::xml::XmlProcessingInstruction::Write
+5A2700  # io::xml::XmlCDataNode::Write
+5A28D0  # io::xml::XmlDeclaration::Write
+
+# never ported: found by address range and callers, not analysed one by one
+423940
+58AA80
+58ABB0
+58B590
+58C4B0
+58C8F0
+58CAF0
+58CB2F
+58CCA0
+58CE80
+58CFA0
+58CFDF
+58D1D0
+58D380
+58D600
+58D710
+58D780
+58D8A0
+58D9F0
+58DB90
+58DC20
+58DD20
+58DE40
+58DE50
+58DE60
+58DE70
+58DE80
+58DE90
+58DEA0
+58DEB0
+58DEC0
+58DEE0
+58DF00
+58DF20
+58DF40
+58DF60
+58DF80
+58DFF0
+58E170
+58E380
+58E3A0
+58E490
+58E4C0
+58E5B0
+58E5E0
+58E6D0
+58E750
+58E8B0
+58E930
+58EA20
+58EAA0
+58ED20
+58F100
+58F120
+58F6D0
+58F7D0
+58F800
+58F8A0
+58FA60
+58FBA0
+58FCB0
+58FE80
+5900D0
+590100
+590170
+590240
+590390
+590450
+590730
+590780
+5907B0
+5908B0
+5909A0
+590A30
+590B30
+590C30
+590DA0
+590DD0
+590E90
+590EA0
+590F30
+590FC0
+590FF0
+591000
+591660
+5919A0
+591A00
+591A50
+591A80
+591AB0
+591C40
+591E00
+591F60
+5920C0
+592230
+5923A0
+592400
+592450
+5924A0
+5924F0
+592540
+592590
+5925E0
+592630
+5928D0
+592A10
+592C20
+592F40
+593080
+593290
+5934F0
+593630
+593840
+593AC0
+593D30
+594050
+5A1C90
+5A1E80

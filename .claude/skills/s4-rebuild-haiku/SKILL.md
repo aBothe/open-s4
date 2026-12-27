@@ -13,6 +13,9 @@ The repository is `A:\gog-games\Settlers 4 Gold\Exe\decomp\rebuild`. The game is
 The full rules are in `.claude\skills\s4-rebuild\SKILL.md`. Read a section there when this file does not cover your case.
 **Before writing C++, load the `s4-coding` skill** (Skill tool; `.claude\skills\s4-coding\SKILL.md`). It has the coding rules.
 
+**Do not port what `tools/excluded.txt` lists:** replaced library code (the old statically linked XML parser; the
+game uses AdvXMLParser). Check an address there before analysing it, also when a list of candidates names it.
+
 ## Always
 1. Run build, test and Python commands with the **PowerShell** tool. Use Bash only for `git`.
    `build.cmd` run from Bash silently does nothing.

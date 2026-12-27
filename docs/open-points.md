@@ -621,6 +621,8 @@ the original yet (`S4REBUILD=0`); that would settle whether a port causes it.
   `io/TextLineReader`, the self test (`XmlParserTest.cpp`, `xmltest.ps1`) and their 134 hooks. Those addresses run the
   game's original code again, so no damaged-file or writer path changed. Sections above that name these hooks or
   `xmltest.ps1` are history.
+- The parser is not to be rebuilt again: `tools/excluded.txt` lists its 252 addresses (134 once ported, 118 never
+  ported, the latter found by address range and callers), and `tools/unhooked.py` leaves them out of the remaining work.
 - 32 further functions are ported but their hooks are commented out in `dllmain.cpp` (block "Ported but NOT hooked"):
   no test reached them and nobody compared them with the listing. 0x50EC90 and 0x4E9C00 of the same wave are hooked.
 - Untraced: the catch funclet of 0x4100E0 (handler 0x5B1A17).

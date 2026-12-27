@@ -38,6 +38,9 @@ no game starts) and verify its key claims in the disassembly (see "Porting metho
 - S4_Main has no relocations: game globals and functions are fixed addresses (how to declare them: `s4-coding`).
 - Log: `Exe\S4Rebuild.log`; game trace: `Log\TraceNNN.txt`.
 
+**Do not port what `tools/excluded.txt` lists:** replaced library code (the old statically linked XML parser; the
+game uses AdvXMLParser). Check an address there before analysing it, also when a list of candidates names it.
+
 ## Workflow for a new function
 **Nested functions:** always rewrite the nested functions too. When a function calls original helpers of its own
 subsystem (the functions it calls that are part of the same work: a file lookup's helpers, a Lua command's
