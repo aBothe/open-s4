@@ -246,7 +246,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
     MSG msg; /* never filled: the loop pumps messages inside the event engine */
     memset(&msg, 0, sizeof msg);
     while (CGameStateHandler::Tick())
-        ;
+        CGameStateHandler::WaitWhileInMenus();
 
     if (::config::CConfigManager::Fullscreen())
         EnableWindow(NULL, TRUE);

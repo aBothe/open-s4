@@ -12,6 +12,7 @@
  * The original keeps the handler's data in globals, so its members are static here.
  */
 #include "s4.h"
+#include "game/states/CStateGame.hpp"
 #include "game/states/StateFactories.hpp"
 #include "util/SAppGlobals.hpp"
 #include "config/CConfigManager.hpp"
@@ -273,6 +274,15 @@ void CC_CDECL CGameStateHandler::Cleanup()
 }
 
 #define EVN_MOUSE_POSITION 0x15
+
+/* The original calls Tick again at once, so a menu keeps one processor core busy although its states only redraw every
+ * 30 ms (videos and credits by their own clocks). The running game paces itself in CStateGame::Run. */
+void CGameStateHandler::WaitWhileInMenus()
+{
+    constexpr DWORD kMenuWaitMilliseconds = 5; /* timeBeginPeriod(1) is set by Init */
+    if (::game::states::game::CStateGame::Current() == NULL)
+        MsgWaitForMultipleObjectsEx(0, NULL, kMenuWaitMilliseconds, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+}
 
 /*
  * 0x4eab90 - one iteration of the main loop.

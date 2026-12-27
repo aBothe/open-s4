@@ -18,6 +18,8 @@ public:
     static void CC_CDECL Shutdown();                                     /* 0x4eb4c0 */
     static void CC_CDECL Cleanup();                                      /* 0x583250 */
     static bool CC_CDECL Tick();                                         /* 0x4eab90 */
+    /* rebuild only: outside a game, sleeps until window input or a few milliseconds pass */
+    static void WaitWhileInMenus();
     static bool CC_CDECL PrepareDirectGameStart();                       /* 0x4eb620 */
     static void PushState(GameStateFactory factory, int param);          /* g_stateList.insert(end(), {factory, param}) */
     static void PushStateInlined(GameStateFactory factory, int param);   /* the same, as the compiler inlined it */
