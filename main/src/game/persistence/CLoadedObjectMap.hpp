@@ -25,7 +25,10 @@ public:
     };
 
     static msvc6::Tree<Node> &Tree() { return *reinterpret_cast<msvc6::Tree<Node> *>(0x00682A08); }
-    static Node *Nil() { return *reinterpret_cast<Node **>(0x00682A20); }
+    /* the nil node itself (written by the tree constructor) and its reference count (under _Lockit) */
+    static Node *&NilSlot() { return *reinterpret_cast<Node **>(0x00682A20); }
+    static int &NilRefs() { return *reinterpret_cast<int *>(0x00682A1C); }
+    static Node *Nil() { return NilSlot(); }
 
     /* 0x40C090 (cdecl, two stack arguments: the id and the object; plain ret): map[id] = object. */
     static void Set(uint32_t id, void *object);
@@ -51,5 +54,10 @@ void CC_CDECL S4R_CLoadedObjectMap_Set(uint32_t id, void *object); /* 0x40C090 (
 uint32_t CC_CDECL S4R_CLoadedObjectMap_ReadId(msvc6::IStream *in);   /* 0x408BD0 (plain ret) */
 void *CC_CDECL S4R_CLoadedObjectMap_Get(uint32_t id);   /* 0x40C310 (plain ret) */
 void *CC_CDECL S4R_CLoadedObjectMap_Find(uint32_t id);  /* 0x40C360 (plain ret) */
+
+/* 0x40C560 (thiscall, two stack arguments: pointers to the alloc byte and the compare byte; ret 8; returns the tree): the
+   constructor of the tree at 0x682A08 (CLoadedObjectMap_Construct.cpp) */
+msvc6::Tree<game::persistence::CLoadedObjectMap::Node> *CC_THISCALL S4R_CLoadedObjectMap_ConstructTree(
+    msvc6::Tree<game::persistence::CLoadedObjectMap::Node> *tree, const uint8_t *firstByte, const uint8_t *secondByte);
 
 #endif

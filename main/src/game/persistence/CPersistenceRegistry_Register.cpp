@@ -1,6 +1,8 @@
 /* game/persistence/CPersistenceRegistry_Register.cpp - 0x409770: the registration of the persistent classes. Each call of
- * 0x408770 (not rebuilt; cdecl: the address of the class's id variable, the factory that reads an object from a stream, and
- * the id, 0 for the next free one) adds one class to the registry. A flag keeps it to the first run. */
+ * RegisterClass (0x408770; cdecl: the address of the class's id variable, the factory that reads an object from a stream,
+ * and the id, 0 for the next free one) adds one class to the registry. A flag keeps it to the first run.
+ * RegisterClass: the insert-or-overwrite of the registry map, the lower-bound walk inlined as in the original; the tree's
+ * _Insert (0x409380) is library code and stays a call, its _Decrement is msvc6::TreeDecrementNode. */
 #include "msvc6.h"
 #include "game/persistence/CPersistenceRegistry.hpp"
 
@@ -34,7 +36,6 @@ const ClassEntry kClasses[] = {
     {0x00628AB8, 0x0040A820}, {0x00629C6C, 0x0040B9C0},
 };
 
-using RegisterClassFn = void (CC_CDECL *)(int *idVariable, void *factory, int id);
 }
 
 namespace game::persistence {
@@ -45,9 +46,83 @@ void RegisterClasses()
     if (registered != 0)
         return;
     for (const ClassEntry &entry : kClasses)
-        reinterpret_cast<RegisterClassFn>(0x00408770)(reinterpret_cast<int *>(entry.idVariable),
-                                                      reinterpret_cast<void *>(entry.factory), 0);
+        RegisterClass(reinterpret_cast<uint32_t *>(entry.idVariable), reinterpret_cast<void *>(entry.factory), 0);
     registered = 1;
+}
+
+}
+
+namespace {
+
+using game::persistence::PersistenceRegistryNode;
+
+/* the value_type of the registry map: the class id and the value, which is 0 when the node is made and is set to the
+   factory by RegisterClass afterwards */
+struct RegistryEntry {
+    uint32_t classId;
+    void    *factory;
+};
+
+/* _Tree::_Insert (0x409380; thiscall on the tree; four stack arguments: the result (the new node is written to it), the
+   node where the walk ended, its parent, the entry; ret 0x10). The original pushes a fifth argument, a bool pointer: the
+   caller's pair copy (0x409360, ret 8) reads it after the call as the pair's flag. The callee never reads it, and the flag
+   is not needed by Register, so it is not passed here. */
+using RegistryInsertFn = PersistenceRegistryNode **(CC_THISCALL *)(msvc6::Tree<PersistenceRegistryNode> *, PersistenceRegistryNode **,
+                                                                   PersistenceRegistryNode *, PersistenceRegistryNode *,
+                                                                   const RegistryEntry *);
+
+PersistenceRegistryNode *InsertNode(msvc6::Tree<PersistenceRegistryNode> &tree, PersistenceRegistryNode *where,
+                                    PersistenceRegistryNode *parent, const RegistryEntry &entry)
+{
+    PersistenceRegistryNode *inserted = nullptr;
+    reinterpret_cast<RegistryInsertFn>(0x00409380)(&tree, &inserted, where, parent, &entry);
+    return inserted;
+}
+
+}
+
+namespace game::persistence {
+
+/* 0x408770 (cdecl; three stack arguments; plain ret). */
+void RegisterClass(uint32_t *idVariable, void *factory, uint32_t id)
+{
+    if (id == 0) {                                      /* test ecx, ecx: the next free id, post-incremented */
+        uint32_t &next = NextFreeClassId();
+        id = next;
+        next = next + 1;
+    }
+    *idVariable = id;                                   /* mov [eax], ecx */
+
+    msvc6::Tree<PersistenceRegistryNode> &tree = PersistenceRegistry();
+    PersistenceRegistryNode *const nil = PersistenceRegistryNil();
+    PersistenceRegistryNode *parent = tree.head;        /* edi: the last node the walk visited (the head at first) */
+    PersistenceRegistryNode *where = tree.head->parent; /* esi: the root */
+    bool less = true;                                   /* al: id < the last visited node's id */
+    while (where != nil) {
+        parent = where;
+        less = id < where->classId;
+        where = less ? where->left : where->right;
+    }
+
+    RegistryEntry entry = {id, nullptr};
+    PersistenceRegistryNode *node;
+    if (tree.multi != 0) {                              /* cl = [0x6829E8]: the multimap form always inserts */
+        node = InsertNode(tree, where, parent, entry);
+    } else if (less && parent == tree.head->left) {     /* the walk ended at begin(): insert without a search */
+        node = InsertNode(tree, where, parent, entry);
+    } else {
+        PersistenceRegistryNode *previous = parent;
+        if (less) {
+            /* _Tree::_Decrement (0x409620) is msvc6::TreeDecrementNode: the same branches and nil on this node layout */
+            using RawNode = msvc6::TreeNode<msvc6::Opaque<4>>;
+            RawNode *iterator = reinterpret_cast<RawNode *>(previous);
+            msvc6::TreeDecrementNode(&iterator, reinterpret_cast<const RawNode *>(nil));
+            previous = reinterpret_cast<PersistenceRegistryNode *>(iterator);
+        }
+        /* the entry exists when its predecessor's id is not less than the id; else a new node after the parent */
+        node = previous->classId < id ? InsertNode(tree, where, parent, entry) : previous;
+    }
+    node->factory = reinterpret_cast<PersistenceFactory>(factory); /* mov [eax+0x10], factory */
 }
 
 }
@@ -55,5 +130,12 @@ void RegisterClasses()
 void CC_CDECL S4R_PersistenceRegistry_RegisterClasses()
 {
     game::persistence::RegisterClasses();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x408770 (cdecl, three stack arguments; plain ret; the original's eax after it is not read: RegisterClasses ignores it) */
+void CC_CDECL S4R_PersistenceRegistry_Register(uint32_t *idVariable, void *factory, uint32_t id)
+{
+    game::persistence::RegisterClass(idVariable, factory, id);
     S4R_NO_TAIL_JUMP();
 }

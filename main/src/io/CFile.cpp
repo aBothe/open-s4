@@ -217,6 +217,18 @@ void CC_THISCALL S4R_CFile_dtor(CFile *self)
     CFile_Destroy(self);
 }
 
+/* 0x4039F0 (thiscall, no arguments; ret 0): the destructor body of the io::CFile at +4 of the owner (ecx). The owner's class is not
+ * known. The steps are those of CFile_Destroy (0x403B40): the vptr 0x5C1B68, Close (FILE_H, line 0), the two names released, the
+ * vptr 0x5C1B48. The original runs them under an SEH frame (handler 0x5B0A00, state 2 around the Close call); the unwind action of
+ * that frame is in the handler's scope table, which the listing does not give, so the port has no unwind action. */
+void CC_THISCALL S4R_CFile_DestroyMemberAt4(void *owner)
+{
+    CFile *file = reinterpret_cast<CFile *>(static_cast<uint8_t *>(owner) + 4);
+    CFile_Destroy(file);
+    /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x403B20 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 6 of the vtable 0x5C1B68, the scalar deleting
    destructor: the body (0x403B40), then game_delete when bit 0 of the flags is set */
 io::CFile *io::CFile::ScalarDeleting(uint8_t flags)

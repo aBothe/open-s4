@@ -16,10 +16,31 @@ inline msvc6::Tree<PersistenceRegistryNode> &PersistenceRegistry()
     return *reinterpret_cast<msvc6::Tree<PersistenceRegistryNode> *>(0x006829E0);
 }
 
-inline PersistenceRegistryNode *PersistenceRegistryNil()
+/* the nil node itself (written by the tree constructor) and its reference count (under _Lockit) */
+inline PersistenceRegistryNode *&PersistenceRegistryNilSlot()
 {
     return *reinterpret_cast<PersistenceRegistryNode **>(0x006829F8);
 }
+
+inline int &PersistenceRegistryNilRefs()
+{
+    return *reinterpret_cast<int *>(0x006829F4);
+}
+
+inline PersistenceRegistryNode *PersistenceRegistryNil()
+{
+    return PersistenceRegistryNilSlot();
+}
+
+/* the id handed out to a class registered with id 0: post-increment (a guess from 0x408770; the global has no RTTI name) */
+inline uint32_t &NextFreeClassId()
+{
+    return *reinterpret_cast<uint32_t *>(0x006267B4);
+}
+
+/* 0x408770 (cdecl; three stack arguments: the class's id variable, its factory, the id (0: the next free one)): inserts or
+   overwrites the registry entry of the id and stores the id in the id variable (CPersistenceRegistry_Register.cpp) */
+void RegisterClass(uint32_t *idVariable, void *factory, uint32_t id);
 
 /* 0x409770 (cdecl, no arguments; ret 0): registers the persistent classes, once (CPersistenceRegistry_Register.cpp) */
 void RegisterClasses();
@@ -37,5 +58,13 @@ game::persistence::PersistenceRegistryNode *CC_THISCALL S4R_PersistenceRegistry_
    registry and calls the entry's factory with the stream. Throws (the original's two exception objects) when the stream
    has failed or the id is not in the registry (game/persistence/CPersistenceRegistry.cpp). */
 void *CC_CDECL S4R_PersistenceRegistry_ReadObject(void *stream);
+
+/* 0x408E60 (thiscall, two stack arguments: pointers to the alloc byte and the compare byte; ret 8; returns the tree):
+   the constructor of the registry tree (CPersistenceRegistry_Construct.cpp) */
+msvc6::Tree<game::persistence::PersistenceRegistryNode> *CC_THISCALL S4R_PersistenceRegistry_Construct(
+    msvc6::Tree<game::persistence::PersistenceRegistryNode> *tree, const uint8_t *firstByte, const uint8_t *secondByte);
+
+/* 0x408770 (cdecl, three stack arguments; plain ret): game::persistence::RegisterClass */
+void CC_CDECL S4R_PersistenceRegistry_Register(uint32_t *idVariable, void *factory, uint32_t id);
 
 #endif

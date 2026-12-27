@@ -23,6 +23,20 @@ public:
     static uint32_t &DrawHandlerAt(uint32_t kind) { return GAME_VAR(uint32_t, 0x00650070u + 4u * kind); }
     /* the resource id of a job: the dword at 0x5D6E04 + 4 * job */
     static uint32_t &JobIdAt(uint32_t job) { return GAME_VAR(uint32_t, 0x005D6E04u + 4u * job); }
+
+    /* One record of the effect table at 0x5D6E18 (28 bytes), indexed by the record argument of the fill at 0x4A22C0
+       (Entry::FillFromRecord). The names of the float fields are guesses from their use in that fill. */
+    struct Record {
+        uint32_t resourceId;        /* +0x00 the resource id: its low byte is the entry's id; its frame count is the entry's */
+        float targetYOffset;        /* +0x04 added to the target's screen y (guess) */
+        float speedScale;           /* +0x08 scales the speed of the movement (guess) */
+        float stepScale;            /* +0x0C scales the level of the movement into a count of ticks (guess) */
+        float reach;                /* +0x10 the distance is reduced by twice this, and the step is this times 1/distance (guess) */
+        uint32_t directionFunction; /* +0x14 the direction function, stdcall with two floats: DirectionCode (0x4A2070) or a stub (0x4A2060) */
+        uint32_t kind;              /* +0x18 the kind of the entry; a value above 0xB becomes 1 */
+    };
+    static_assert(sizeof(Record) == 28, "CEffects::Record is 28 bytes");
+    static Record &RecordAt(uint32_t index) { return *reinterpret_cast<Record *>(0x005D6E18u + 28u * index); }
     /* float constants of DirectionCode: K1 at 0x5D6F54, K2 = -K1 at 0x5D6F50, K3 = tan 22.5 degrees at 0x5D6F4C */
     static float &DirectionK1() { return GAME_VAR(float, 0x005D6F54u); }
     static float &DirectionK2() { return GAME_VAR(float, 0x005D6F50u); }
@@ -126,6 +140,14 @@ public:
            end point (less 48 and 90 in screen units), divided by t = (int)(0.2 * distance), or zeros when t is 0. The
            lifetime is t (1 when t is 0). The frame count is that of resource 0x15 (at least 1). */
         void FillMove(uint32_t from, uint32_t to, int32_t tickOffset);
+
+        /* 0x4A22C0 (thiscall, six stack arguments, ret 0x18; eax result: the kind): the fill of the entry from record recordIndex
+           (RecordAt). The from point (x in the low word, y in the high word) is placed on the screen and moved by (offsetX,
+           offsetY); the to point is placed on the screen; the vector from the origin to it gives the direction (the record's
+           function, with dx and dy as floats), the frame count (GfxResourceFrames of the record's resource) and the movement.
+           The kind and draw handler come from the record; the start tick is the clock's tick plus tickOffset. Called by
+           FillFreeHeadSpan through its address; the rebuilt FillFreeHeadSpan does not call it directly yet. */
+        uint32_t FillFromRecord(uint32_t recordIndex, uint32_t fromPoint, uint32_t toPoint, int32_t tickOffset, int32_t offsetX, int32_t offsetY);
 
         /* 0x4A26D0 (thiscall, three stack arguments, ret 0xC): kind 8 (frame). The frame id (stored at +1) gives the frame count
            (at least 1). mapX and mapY are stored as the map position and as the target map position; the screen offsets of
@@ -518,6 +540,8 @@ void CC_THISCALL S4R_CEffects_Entry_FillFromSource(game::CEffects::Entry *self, 
 void CC_THISCALL S4R_CEffects_Entry_FillResource(game::CEffects::Entry *self, int32_t resource, uint8_t sound, int32_t mapX, int32_t mapY, int32_t tickOffset, int32_t frameOverride, uint8_t flag);
 void CC_THISCALL S4R_CEffects_Entry_FillSettler(game::CEffects::Entry *self, int32_t job, uint8_t sound, int32_t mapX, int32_t mapY, int32_t record, int32_t tickOffset);
 void CC_THISCALL S4R_CEffects_Entry_FillMove(game::CEffects::Entry *self, uint32_t from, uint32_t to, int32_t tickOffset);
+/* 0x4A22C0 (thiscall, six stack arguments, ret 0x18; eax result: the kind): thunk to Entry::FillFromRecord */
+uint32_t CC_THISCALL S4R_CEffects_Entry_FillFromRecord(game::CEffects::Entry *self, uint32_t recordIndex, uint32_t fromPoint, uint32_t toPoint, int32_t tickOffset, int32_t offsetX, int32_t offsetY);
 int32_t CC_THISCALL S4R_CEffects_PlaceEntry(game::CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
 int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(game::CEffects *self, int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag);
 int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(game::CEffects *self, int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);

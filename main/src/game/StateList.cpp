@@ -50,6 +50,26 @@ StateNode *StateList::Insert(StateNode *where, const GameState *value)
     return node;
 }
 
+static_assert(sizeof(msvc6::ListNode<GameState>) == 0x10, "the list sentinel is 0x10 bytes (the original's push 0x10)");
+
+/* 0x4EAAA0 (cdecl, no arguments; ret 0): the static initializer of the list at 0x7B93C8: the allocator byte (+0), then the sentinel
+ * node, which points to itself, and size 0. The byte stored at +0 is read in the original from the stack (the top byte of the ecx that
+ * the function pushes), so its value is not defined; the port stores 0. */
+void CC_CDECL StateList::Initialize()
+{
+    StateList &list = Instance();
+    list.alloc = 0;
+    list.InitEmpty();
+}
+
+/* 0x4EAAA0 (cdecl, no arguments; ret 0): the thunk keeps the original convention */
+void CC_CDECL S4R_StateList_Initialize()
+{
+    StateList::Initialize();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4EAAE0 - the once-only clear of the list (guard bit 0x01 of the byte 0x7B8ECC): Erase from the first node up to the
  * end sentinel, then the sentinel is freed and the list is empty (head and size zero). */
 void CC_CDECL StateList::Clear()

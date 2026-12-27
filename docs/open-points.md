@@ -208,8 +208,8 @@ counted was LabelComponents, and only that hook was filtered).
 Unhooked function entries with what blocks them, as far as known (addresses checked against `kHooks` 2026-12-25). This is
 not the full list: `tools/unhooked.py` writes that (section 6). Unhooked bytes in `other` and exception-framed functions by
 area: network 0x572000-0x57FFFF 9 KB (42), in-game GUI 0x527000-0x56FFFF 19 KB (25), lobby 0x4CC000-0x4D4FFF 9 KB (14),
-config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-0x4874FF are done except two
-(0x485480, 0x485580).
+config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-0x4874FF are done (0x485480 is the
+time limit victory callback, not a Lua command; 0x485580 is no function).
 
 ### 3.1 Map and tiling
 
@@ -432,9 +432,14 @@ table destructors (0x420680, 0x454990) and a vector constructor (0x410AB0). 186 
 classified; most are standard-library instances.
 
 - Not run by any test: 0x485480, 0x4FDB80 (checked against the listing only), 0x5674E0 (dialog 4, control 0x2EC), 0x410AB0.
-- Game code still original: 0x4034F0 (sparse map save), 0x4039F0, 0x408770, 0x408E60, 0x40C560 (tree helpers or owner
-  not proven), 0x4A22C0 (x87 fill), 0x4E9F30 (system event handler), 0x4EAAA0, 0x5754C0 (netgame.ini reader, 7 KB),
-  0x577540 (CGameHost handler 0xA0; the probe byte at +0x83C conflicts with `CGameHostRecordTest`'s int at +0x840).
+Seventh wave (hook total 6955): `CFile` member destructor (0x4039F0), `StateList` initializer (0x4EAAA0), persistence
+`Register` and the two id tree constructors (0x408770, 0x408E60, 0x40C560), effect fill from the record table
+(0x4A22C0) and the `CGameHost` new-host handler (0x577540).
+
+- Not run by any test: 0x4039F0 (no unwind action), 0x577540 (multiplayer only; reviewed against the listing).
+  `FillFromRecord` runs on the dark-test map with an unchanged seed trace; no effect was checked by eye.
+- Game code still original: 0x4034F0 (sparse map save; its loop cannot end, BUGS.md 277), 0x4E9F30 (state event
+  handler slot 0: a 0x77-case switch with nine callees to rebuild first), 0x5754C0 (netgame.ini reader, 7 KB).
 
 ## 4. Merge candidates (report only, no code change)
 
@@ -672,8 +677,7 @@ the original yet (`S4REBUILD=0`); that would settle whether a port causes it.
   (0x5880B0), CFile::AppendModeText (0x588970).
 - Not exercised by a test: the four network functions (they need a multiplayer lobby), ChangeTypeForBuilding and
   ReadMapFileChecksum (no known caller), the parser-error path of LoadXml.
-- Skipped, still original: 0x5754C0 (netgame.ini reader, about 7 KB, SEH with a catch block; port it in two halves),
-  0x485480 (x87 code with an event), 0x469300 (CVehicle::LoadBase, stream reads), 0x577540 (frame layout not mapped).
+- Skipped, still original: 0x5754C0 (netgame.ini reader, about 7 KB, SEH with a catch block; port it in two halves).
 
 ## Eighth wave (17 ports)
 

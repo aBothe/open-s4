@@ -279,5 +279,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 274 | 0x509A00 (no caller found) | When the table entry is null or not a building (kind 8), the word at address 0x2A is read | not rebuilt |
 | 275 | 0x49B720 (no caller found) | The loop over `CBuildingLists::FirstObject` never advances the id, so it cannot end when the first id exists | not rebuilt |
 | 276 | SaveGameWriter::PrepareEcoSectors 0x4A1E40 | The sector position table on the stack has 0x4000 entries and the sector id (a tile record word) is not checked against that bound | guarded in the rebuild |
+| 277 | TSparseMap<unsigned char> save 0x4034F0 | The record loop (0x40354A..0x403569) never advances the node, so it cannot end when a bucket has a node; the write pointer also advances by 4 for 12-byte records | not rebuilt |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

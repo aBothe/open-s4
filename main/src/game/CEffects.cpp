@@ -124,6 +124,100 @@ int32_t InterpolateStep(int32_t from, int32_t to, int32_t delta, int32_t thresho
     return product / threshold + from;
 }
 
+/* ---- the x87 steps of the fill at 0x4A22C0 ----
+   The original runs each step as one x87 instruction under the control word 0x0C7F (single precision, round toward zero),
+   so SSE arithmetic would round differently. Each helper below is that instruction; its result is stored as a float, which
+   is exact because the precision is single. */
+
+/* fadd: a + b */
+float X87Add(float a, float b)
+{
+    float result;
+    __asm__ __volatile__("flds %1\n\tfadds %2\n\tfstps %0"
+                         : "=m"(result)
+                         : "m"(a), "m"(b)
+                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
+    return result;
+}
+
+/* fsub: a - b */
+float X87Sub(float a, float b)
+{
+    float result;
+    __asm__ __volatile__("flds %1\n\tfsubs %2\n\tfstps %0"
+                         : "=m"(result)
+                         : "m"(a), "m"(b)
+                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
+    return result;
+}
+
+/* fmul: a * b */
+float X87Mul(float a, float b)
+{
+    float result;
+    __asm__ __volatile__("flds %1\n\tfmuls %2\n\tfstps %0"
+                         : "=m"(result)
+                         : "m"(a), "m"(b)
+                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
+    return result;
+}
+
+/* fdiv: a / b */
+float X87Div(float a, float b)
+{
+    float result;
+    __asm__ __volatile__("flds %1\n\tfdivs %2\n\tfstps %0"
+                         : "=m"(result)
+                         : "m"(a), "m"(b)
+                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
+    return result;
+}
+
+/* fsqrt */
+float X87Sqrt(float a)
+{
+    float result;
+    __asm__ __volatile__("flds %1\n\tfsqrt\n\tfstps %0"
+                         : "=m"(result)
+                         : "m"(a)
+                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
+    return result;
+}
+
+/* fild offset, fadd value: offset + value (the offset is an integer, as the original's argument) */
+float X87OffsetPlus(int32_t offset, float value)
+{
+    float result;
+    __asm__ __volatile__("fildl %1\n\tfadds %2\n\tfstps %0"
+                         : "=m"(result)
+                         : "m"(offset), "m"(value)
+                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
+    return result;
+}
+
+/* fild denominator, fdivr numerator: numerator / denominator */
+float X87NumeratorDividedByInt(float numerator, int32_t denominator)
+{
+    float result;
+    __asm__ __volatile__("fildl %2\n\tfdivrs %1\n\tfstps %0"
+                         : "=m"(result)
+                         : "m"(numerator), "m"(denominator)
+                         : "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
+    return result;
+}
+
+/* the value on the x87 stack goes through the CRT's _ftol (0x5B043E, truncation); the result is its low dword in eax */
+int32_t X87TruncateToInt(float value)
+{
+    uint32_t ftolAddress = 0x005B043Eu;
+    int32_t result;
+    __asm__ __volatile__("flds %1\n\tcall *%2"
+                         : "=a"(result)
+                         : "m"(value), "m"(ftolAddress)
+                         : "ecx", "edx", "memory", "cc", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
+    return result;
+}
+
 } /* namespace */
 
 /* ---- Entry ---- */
@@ -456,6 +550,250 @@ uint32_t CEffects::Entry::DirectionCode(float a, float b)
         return static_cast<double>(s1) > static_cast<double>(s0) * k3 ? base + 2 : base + 3;
     }
     return static_cast<double>(s1) * k3 > static_cast<double>(s0) ? base : base + 1;
+}
+
+/* 0x4A22C0 (thiscall, six stack arguments: recordIndex, fromPoint, toPoint, tickOffset, offsetX, offsetY; ret 0x18; eax: the
+   kind). The original fill that FillFreeHeadSpan (0x4A3800) calls through its address. Its calls are the original's:
+   GfxResourceFrames (0x586810, thiscall, one argument, ret 4), the record's direction function (stdcall, two floats, ret 8),
+   the engine's ConvertMapPositionToWorldScreenOffsets (stdcall member: this and the arguments on the stack, ret 0x14) and
+   _ftol (0x5B043E). The original also writes floats into its own argument slots (the stack of the caller's arguments); the
+   caller reads none of them after the call, so they are locals here.
+   Listing of the original:
+   004a22c0  sub    esp, 0xc
+   004a22c3  mov    eax, dword ptr [esp + 0x10]
+   004a22c7  push   ebx
+   004a22c8  push   ebp
+   004a22c9  push   esi
+   004a22ca  mov    esi, ecx
+   004a22cc  push   edi
+   004a22cd  lea    ecx, [eax*8]
+   004a22d4  lea    edx, [esp + 0x24]
+   004a22d8  sub    ecx, eax
+   004a22da  push   edx
+   004a22db  mov    ebp, dword ptr [0x5c11fc]   ; GfxEngine.dll!?ConvertMapPositionToWorldScreenOffsets@IGfxEngine@@QAGXHHAAM0@Z
+   004a22e1  lea    edx, [esp + 0x14]
+   004a22e5  mov    ebx, dword ptr [ecx*4 + 0x5d6e18]
+   004a22ec  lea    edi, [ecx*4 + 0x5d6e18]
+   004a22f3  mov    ecx, dword ptr [esp + 0x28]
+   004a22f7  push   edx
+   004a22f8  mov    eax, ecx
+   004a22fa  mov    byte ptr [esi + 1], bl
+   004a22fd  sar    ecx, 0x10
+   004a2300  and    eax, 0xffff
+   004a2305  push   ecx
+   004a2306  mov    dword ptr [esi + 0x10], eax
+   004a2309  mov    dword ptr [esi + 0x14], ecx
+   004a230c  mov    byte ptr [esi + 2], 0
+   004a2310  push   eax
+   004a2311  mov    eax, dword ptr [0xa32a08]
+   004a2316  push   eax
+   004a2317  call   ebp
+   004a2319  fild   dword ptr [esp + 0x30]
+   004a231d  mov    eax, dword ptr [esp + 0x28]
+   004a2321  lea    ecx, [esp + 0x18]
+   004a2325  push   ecx
+   004a2326  mov    ecx, eax
+   004a2328  fadd   dword ptr [esp + 0x14]
+   004a232c  lea    edx, [esp + 0x18]
+   004a2330  and    eax, 0xffff
+   004a2335  sar    ecx, 0x10
+   004a2338  push   edx
+   004a2339  mov    edx, dword ptr [0xa32a08]
+   004a233f  fstp   dword ptr [esp + 0x18]
+   004a2343  fild   dword ptr [esp + 0x3c]
+   004a2347  push   ecx
+   004a2348  push   eax
+   004a2349  push   edx
+   004a234a  fadd   dword ptr [esp + 0x38]
+   004a234e  fstp   dword ptr [esp + 0x38]
+   004a2352  call   ebp
+   004a2354  fld    dword ptr [esp + 0x14]
+   004a2358  fsub   dword ptr [esp + 0x10]
+   004a235c  mov    eax, dword ptr [0xa32a04]
+   004a2361  mov    ecx, dword ptr [0xa32a1c]
+   004a2367  push   ebx
+   004a2368  mov    ebp, dword ptr [eax + 0x20]
+   004a236b  fstp   dword ptr [esp + 0x24]
+   004a236f  fld    dword ptr [esp + 0x1c]
+   004a2373  fsub   dword ptr [esp + 0x28]
+   004a2377  fst    dword ptr [esp + 0x34]
+   004a237b  fmul   dword ptr [esp + 0x34]
+   004a237f  fld    dword ptr [esp + 0x24]
+   004a2383  fmul   dword ptr [esp + 0x24]
+   004a2387  faddp  st(1)
+   004a2389  fsqrt  
+   004a238b  fstp   dword ptr [esp + 0x38]
+   004a238f  call   0x586810
+   004a2394  mov    edx, dword ptr [esp + 0x30]
+   004a2398  and    eax, 0xff
+   004a239d  sete   cl
+   004a23a0  add    cl, al
+   004a23a2  mov    eax, dword ptr [esp + 0x20]
+   004a23a6  push   edx
+   004a23a7  push   eax
+   004a23a8  mov    byte ptr [esi + 6], cl
+   004a23ab  call   dword ptr [edi + 0x14]
+   004a23ae  fld    dword ptr [esp + 0x34]
+   004a23b2  fcomp  dword ptr [0x5c5168]
+   004a23b8  mov    ecx, dword ptr [esp + 0x2c]
+   004a23bc  mov    byte ptr [esi + 5], al
+   004a23bf  add    ebp, ecx
+   004a23c1  mov    dword ptr [esi + 8], ebp
+   004a23c4  fnstsw ax
+   004a23c6  test   ah, 0x41
+   004a23c9  jne    0x4a2488
+   004a23cf  fld    dword ptr [edi + 0x10]
+   004a23d2  fadd   st(0), st(0)
+   004a23d4  fsubr  dword ptr [esp + 0x34]
+   004a23d8  fst    dword ptr [esp + 0x2c]
+   004a23dc  fcomp  dword ptr [0x5c5168]
+   004a23e2  fnstsw ax
+   004a23e4  test   ah, 0x41
+   004a23e7  jne    0x4a2488
+   004a23ed  fld    dword ptr [0x5c71e0]
+   004a23f3  fdiv   dword ptr [esp + 0x34]
+   004a23f7  fmul   dword ptr [edi + 0x10]
+   004a23fa  fst    dword ptr [esp + 0x34]
+   004a23fe  fmul   dword ptr [esp + 0x20]
+   004a2402  fst    dword ptr [esp + 0x28]
+   004a2406  fadd   dword ptr [esp + 0x10]
+   004a240a  fld    dword ptr [esp + 0x34]
+   004a240e  fmul   dword ptr [esp + 0x30]
+   004a2412  fld    st(0)
+   004a2414  fadd   dword ptr [esp + 0x24]
+   004a2418  fstp   dword ptr [esp + 0x24]
+   004a241c  fld    dword ptr [esp + 0x28]
+   004a2420  fadd   st(0), st(0)
+   004a2422  fsubr  dword ptr [esp + 0x20]
+   004a2426  fstp   dword ptr [esp + 0x20]
+   004a242a  fadd   st(0), st(0)
+   004a242c  fsubr  dword ptr [esp + 0x30]
+   004a2430  fld    dword ptr [esp + 0x2c]
+   004a2434  fmul   dword ptr [edi + 0xc]
+   004a2437  call   0x5b043e
+   004a243c  cmp    eax, 1
+   004a243f  mov    dword ptr [esp + 0x30], eax
+   004a2443  jge    0x4a244e
+   004a2445  mov    eax, 1
+   004a244a  mov    dword ptr [esp + 0x30], eax
+   004a244e  fild   dword ptr [esp + 0x30]
+   004a2452  inc    eax
+   004a2453  mov    dword ptr [esi + 0xc], eax
+   004a2456  fdivr  dword ptr [0x5c71e0]
+   004a245c  fld    dword ptr [esp + 0x2c]
+   004a2460  fmul   dword ptr [edi + 8]
+   004a2463  fmul   st(1)
+   004a2465  fmul   dword ptr [0x5d6f58]
+   004a246b  fld    st(1)
+   004a246d  fmul   dword ptr [esp + 0x20]
+   004a2471  fstp   dword ptr [esi + 0x20]
+   004a2474  fld    st(1)
+   004a2476  fmul   st(3)
+   004a2478  fsub   st(1)
+   004a247a  fstp   dword ptr [esi + 0x24]
+   004a247d  fmul   st(1)
+   004a247f  fstp   dword ptr [esi + 0x30]
+   004a2482  fstp   st(0)
+   004a2484  fstp   st(0)
+   004a2486  jmp    0x4a249e
+   004a2488  fld    dword ptr [esp + 0x10]
+   004a248c  xor    eax, eax
+   004a248e  mov    dword ptr [esi + 0xc], 1
+   004a2495  mov    dword ptr [esi + 0x20], eax
+   004a2498  mov    dword ptr [esi + 0x24], eax
+   004a249b  mov    dword ptr [esi + 0x30], eax
+   004a249e  fstp   dword ptr [esi + 0x18]
+   004a24a1  fld    dword ptr [esp + 0x24]
+   004a24a5  fadd   dword ptr [edi + 4]
+   004a24a8  fstp   dword ptr [esi + 0x1c]
+   004a24ab  mov    eax, dword ptr [edi + 0x18]
+   004a24ae  cmp    eax, 0xb
+   004a24b1  jle    0x4a24b8
+   004a24b3  mov    eax, 1
+   004a24b8  mov    byte ptr [esi], al
+   004a24ba  mov    edx, dword ptr [eax*4 + 0x650070]   ; 'P!J'
+   004a24c1  mov    dword ptr [esi + 0x34], edx
+   004a24c4  pop    edi
+   004a24c5  pop    esi
+   004a24c6  pop    ebp
+   004a24c7  pop    ebx
+   004a24c8  add    esp, 0xc
+   004a24cb  ret    0x18 */
+uint32_t CEffects::Entry::FillFromRecord(uint32_t recordIndex, uint32_t fromPoint, uint32_t toPoint, int32_t tickOffset,
+                                         int32_t offsetX, int32_t offsetY)
+{
+    const Record &record = RecordAt(recordIndex);
+    id = static_cast<uint8_t>(record.resourceId);
+    soundId = 0;
+    x = static_cast<int32_t>(fromPoint & 0xFFFFu);
+    y = static_cast<int32_t>(fromPoint) >> 16;
+
+    /* the screen position of the from point, moved by the offsets (the first x87 steps: fild offset, fadd screen) */
+    float fromScreenX = 0.0f;
+    float fromScreenY = 0.0f;
+    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, fromScreenX, fromScreenY);
+    const float originX = X87OffsetPlus(offsetX, fromScreenX);
+    const float originY = X87OffsetPlus(offsetY, fromScreenY);
+
+    /* the screen position of the to point, and the vector from the origin to it; distance is its length */
+    float toScreenX = 0.0f;
+    float toScreenY = 0.0f;
+    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(static_cast<int32_t>(toPoint & 0xFFFFu),
+                                                                          static_cast<int32_t>(toPoint) >> 16, toScreenX, toScreenY);
+    const float deltaX = X87Sub(toScreenX, originX);
+    const float deltaY = X87Sub(toScreenY, originY);
+    const float distance = X87Sqrt(X87Add(X87Mul(deltaY, deltaY), X87Mul(deltaX, deltaX)));
+
+    frameCount = static_cast<uint8_t>(ResourceFrameCount(record.resourceId));
+    const uint32_t directionCode = reinterpret_cast<uint32_t(CC_STDCALL *)(float, float)>(record.directionFunction)(deltaX, deltaY);
+    direction = static_cast<uint8_t>(directionCode);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), tickOffset);
+
+    /* the target starts at the origin; a movement replaces it with the end of the step */
+    float targetScreenX = originX;
+    float targetScreenY = originY;
+    bool moves = distance > 0.0f;
+    float reachLevel = 0.0f;
+    if (moves) {
+        reachLevel = X87Sub(distance, X87Add(record.reach, record.reach));
+        moves = reachLevel > 0.0f;
+    }
+    if (moves) {
+        const float stepShare = X87Mul(X87Div(1.0f, distance), record.reach);
+        const float stepDeltaX = X87Mul(stepShare, deltaX);
+        const float stepDeltaY = X87Mul(stepShare, deltaY);
+        targetScreenX = X87Add(stepDeltaX, originX);
+        targetScreenY = X87Add(stepDeltaY, originY);
+        const float remainingDeltaX = X87Sub(deltaX, X87Add(stepDeltaX, stepDeltaX));
+        const float remainingDeltaY = X87Sub(deltaY, X87Add(stepDeltaY, stepDeltaY));
+
+        int32_t steps = X87TruncateToInt(X87Mul(reachLevel, record.stepScale));
+        if (steps < 1) {
+            steps = 1;
+        }
+        lifetime = AddTicks(steps, 1);
+        const float fractionPerStep = X87NumeratorDividedByInt(1.0f, steps);
+        const float speed = X87Mul(X87Mul(X87Mul(reachLevel, record.speedScale), fractionPerStep), 4.0f);
+
+        AsFloat(screenX) = X87Mul(fractionPerStep, remainingDeltaX);
+        AsFloat(screenY) = X87Sub(X87Mul(fractionPerStep, remainingDeltaY), speed);
+        AsFloat(partnerOrScale) = X87Mul(speed, fractionPerStep);
+    } else {
+        lifetime = 1;
+        screenX = 0;
+        screenY = 0;
+        partnerOrScale = 0;
+    }
+    AsFloat(targetX) = targetScreenX;
+    AsFloat(targetY) = X87Add(targetScreenY, record.targetYOffset);
+
+    int32_t kindValue = static_cast<int32_t>(record.kind);
+    if (kindValue > 0xB) {
+        kindValue = 1;
+    }
+    kind = static_cast<uint8_t>(kindValue);
+    drawHandler = DrawHandlerOfKind(static_cast<uint32_t>(kindValue));
+    return static_cast<uint32_t>(kindValue);
 }
 
 /* ---- CEffects ---- */
@@ -1408,6 +1746,14 @@ int32_t CC_THISCALL S4R_CEffects_Entry_SetTarget(game::CEffects::Entry *self, in
 uint32_t CC_STDCALL S4R_CEffects_Entry_DirectionCode(float a, float b)
 {
     const uint32_t result = game::CEffects::Entry::DirectionCode(a, b);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4A22C0 (thiscall, six stack arguments, ret 0x18; eax: the kind): thunk to Entry::FillFromRecord */
+uint32_t CC_THISCALL S4R_CEffects_Entry_FillFromRecord(game::CEffects::Entry *self, uint32_t recordIndex, uint32_t fromPoint, uint32_t toPoint, int32_t tickOffset, int32_t offsetX, int32_t offsetY)
+{
+    const uint32_t result = self->FillFromRecord(recordIndex, fromPoint, toPoint, tickOffset, offsetX, offsetY);
     S4R_NO_TAIL_JUMP();
     return result;
 }
