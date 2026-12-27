@@ -20,6 +20,7 @@
  * NOTE: the original's InitDialog sets no mission picture (no SetImages anywhere in this class's code): see InitDialog.
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "resources/CGfxManager.hpp"

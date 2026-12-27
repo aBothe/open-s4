@@ -11,6 +11,7 @@
  * to the campaigns screen (CStateMD2Campaigns). Same flow as CStateMDBriefing with the Mission CD 2 constants.
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "resources/CGfxManager.hpp"

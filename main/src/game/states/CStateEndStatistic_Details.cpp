@@ -4,7 +4,7 @@
  * each). Both are cdecl without arguments and plain ret; no caller reads eax (the callers 0x538AAD, 0x538C38, 0x538CA4,
  * 0x538B3A and 0x535C89 overwrite eax after the call).
  * The rows come from the table StatDetailEntry::Table() (0xA0AD78), from the scroll position CStateEndStatistic::DetailScroll()
- * on. The scroll position is written by the dialog procedure 0x538AF0 (not rebuilt).
+ * on. The scroll position is written by the dialog procedure 0x538AF0 (CStateEndStatistic::DetailsDialogProc, _DetailsDialogProc.cpp).
  */
 #include "s4.h"
 #include "msvc6_string.h"

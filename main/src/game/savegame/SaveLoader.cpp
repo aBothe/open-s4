@@ -9,6 +9,7 @@
  * SaveLoader.cpp - the loader 0x4D5C50: the header of the chosen save into new game settings, the network object and the next state
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "game/savegame/LoadStateCommon.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameStateHandler.hpp"

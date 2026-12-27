@@ -19,6 +19,7 @@
  * The "Extras" button of the in-game toolbar (0x563F2D, inside a larger original function) opens 0x56F1D0.
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "CGuiEventHandler.hpp"
 #include "game/misc/CPerformanceDisplay.hpp"
 #include "game/states/CStateBriefing.hpp"

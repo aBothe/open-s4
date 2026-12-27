@@ -45,9 +45,18 @@ struct CPlayerInfo {
        stream's write (its vtable slot 4). */
     void Save(void *stream);
 
+    /* 0x4F0E80 (thiscall, no arguments; ret 0; returns this): the constructor (EH frame). The vtable is stored, the name is made
+       empty (the allocator byte is zeroed: the original copies an uninitialised stack byte there), then Reset runs; if Reset
+       throws, the name is freed (the original's unwind action is the wstring destructor). */
+    CPlayerInfo *Construct();
+
     /* 0x4F10A0 (thiscall, no arguments; ret 0): clears race, +0x08, +0x0C, +0x10 and colour to zero, then assigns the
        empty string to the name (the MSVCP60 assign with a zero length, through the IAT). Called by the constructor. */
     void Reset();
+
+    /* 0x4F0F20 (thiscall, no arguments; ret 0): the destructor body (vtable untouched). Releases the name (the wstring's
+       buffer, through its reference count) and clears it. The array of nine records has it as its element destructor. */
+    void Destroy();
 };
 
 static_assert(sizeof(CPlayerInfo) == 0x30, "CPlayerInfo is 0x30 bytes");
@@ -64,5 +73,7 @@ static_assert(offsetof(CPlayerInfo, active) == 0x2C, "CPlayerInfo::active");
 void CC_STDCALL S4R_CPlayerInfo_Load(game::info::CPlayerInfo *self, void *stream); /* 0x4F1160 (slot 0, ret 8) */
 void CC_STDCALL S4R_CPlayerInfo_Save(game::info::CPlayerInfo *self, void *stream); /* 0x4F1190 (slot 1, ret 8) */
 void CC_THISCALL S4R_CPlayerInfo_Reset(game::info::CPlayerInfo *self); /* 0x4F10A0 (thiscall, ret 0) */
+game::info::CPlayerInfo *CC_THISCALL S4R_CPlayerInfo_Construct(game::info::CPlayerInfo *self); /* 0x4F0E80 (thiscall, ret 0; returns self) */
+void CC_THISCALL S4R_CPlayerInfo_Destroy(game::info::CPlayerInfo *self); /* 0x4F0F20 (thiscall, ret 0) */
 
 #endif

@@ -23,6 +23,8 @@ struct ConfigMapNil {
     static int &Refs() { return GAME_VAR(int, 0x00779880); }
 };
 
+class CConfigVar;
+
 class CConfigManager {
 public:
     /* a node of the `sections` map with its element, std::pair<const std::string, int>: the key at +0x0C (the lower bound
@@ -182,6 +184,12 @@ public:
     float GetFloatValue(const char *sec, const char *key, float def);
     /* 0x598950 (virtual slot 5; thiscall: the hidden result string, the section, the key and the default string; ret 0x10; returns the result) */
     msvc6::MsvcString *GetStringValue(msvc6::MsvcString *out, const char *sec, const char *key, const msvc6::MsvcString *def);
+    /* 0x598F30 (virtual slot 11; thiscall, two stack arguments: the section and the key; ret 8; bool in al): true when the section
+       (created when missing) has the key with an element that is not null; a null section gives false, a null key true (CConfigManagerValues.cpp) */
+    bool HasKey(const char *sec, const char *key);
+    /* 0x596790 (virtual slot 6; thiscall, two stack arguments: the section and the key; ret 8; returns the element): the key's
+       element, or null when the section or the key is missing (CConfigManagerValues.cpp) */
+    CConfigVar *FindVar(const char *sec, const char *key);
 };
 
 static_assert(sizeof(CConfigManager) == 0x20, "CConfigManager is 0x20 bytes");
@@ -209,5 +217,7 @@ int32_t CC_THISCALL S4R_CConfigManager_LookupValue(config::CConfigManager *self,
 int32_t CC_THISCALL S4R_CConfigManager_GetInt(config::CConfigManager *self, const char *sec, const char *key, int32_t def); /* 0x598270 */
 float CC_THISCALL S4R_CConfigManager_GetFloat(config::CConfigManager *self, const char *sec, const char *key, float def); /* 0x5985E0 */
 msvc6::MsvcString *CC_THISCALL S4R_CConfigManager_GetString(config::CConfigManager *self, msvc6::MsvcString *out, const char *sec, const char *key, const msvc6::MsvcString *def); /* 0x598950 */
+bool CC_THISCALL S4R_CConfigManager_HasKey(config::CConfigManager *self, const char *sec, const char *key); /* 0x598F30 */
+config::CConfigVar *CC_THISCALL S4R_CConfigManager_FindVar(config::CConfigManager *self, const char *sec, const char *key); /* 0x596790 */
 
 #endif

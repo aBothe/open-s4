@@ -185,3 +185,98 @@ MsvcString *CC_THISCALL S4R_CConfigManager_GetString(CConfigManager *self, MsvcS
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+namespace {
+
+/* the section of a name: the name is built, FindSection(name, create = true) finds or creates the section, and the name is
+ * released (inline in the original, after the call) */
+ConfigSection *FindSectionNamed(CConfigManager *manager, const char *sec)
+{
+    MsvcString name;
+    name.Init(sec);
+    msvc6::UnwindGuard release([&name] { name.ReleaseShared(); });
+    return manager->FindSection(&name, true);
+}
+
+} /* namespace */
+
+/* 0x598F30 (virtual slot 11; thiscall, two stack arguments: the section and the key; ret 8; bool in al): a null section is false
+ * and is tested before the key; a null key is true (the original tests it after the section); otherwise the key's element
+ * is not null. The key is released after the lookup. */
+bool CConfigManager::HasKey(const char *sec, const char *key)
+{
+    ConfigSection *section = FindSectionNamed(this, sec);
+    if (section == nullptr)
+        return false;
+    if (key == nullptr)
+        return true;
+
+    void *element = nullptr;
+    {
+        MsvcString keyStr;
+        keyStr.Init(key);
+        msvc6::UnwindGuard release([&keyStr] { keyStr.ReleaseShared(); });
+        ValueNode *node = FindKeyNode(section, &keyStr);
+        if (node != KeyMapHead(section))
+            element = ElementOf(node);
+    }
+    return element != nullptr;
+}
+
+/* 0x596790 (virtual slot 6; thiscall, two stack arguments: the section and the key; ret 8; returns the element or null). The
+ * key is not tested for null: the original passes it to strlen (the same crash). */
+config::CConfigVar *CConfigManager::FindVar(const char *sec, const char *key)
+{
+    ConfigSection *section = FindSectionNamed(this, sec);
+    if (section == nullptr)
+        return nullptr;
+
+    void *element = nullptr;
+    {
+        MsvcString keyStr;
+        keyStr.Init(key);
+        msvc6::UnwindGuard release([&keyStr] { keyStr.ReleaseShared(); });
+        ValueNode *node = FindKeyNode(section, &keyStr);
+        if (node != KeyMapHead(section))
+            element = ElementOf(node);
+    }
+    return static_cast<config::CConfigVar *>(element);
+}
+
+/* 0x598F30 (thiscall, two stack arguments; ret 8; bool in al) */
+bool CC_THISCALL S4R_CConfigManager_HasKey(CConfigManager *self, const char *sec, const char *key)
+{
+    const bool result = self->HasKey(sec, key);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x596790 (thiscall, two stack arguments; ret 8; returns the element) */
+config::CConfigVar *CC_THISCALL S4R_CConfigManager_FindVar(CConfigManager *self, const char *sec, const char *key)
+{
+    config::CConfigVar *const result = self->FindVar(sec, key);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x599BB0 (thiscall: ecx = the key map; one stack argument: the key (const std::string &); ret 4; returns the address of the
+ * element): a copy of the key is made (its allocator byte copied from the argument, the other fields empty, then assign), the map's
+ * insert-or-find (0x59A150: the out iterator, then the key; ecx = the map) is called with it, the copy is released and the element
+ * (+0x1C of the node) is the result. The copy is an UnwindGuard, as the original's EH frame releases it. */
+void *CC_THISCALL S4R_ConfigSection_KeyValue_599BB0(msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>> *keys, const MsvcString *key)
+{
+    ValueNode *node = nullptr;
+    {
+        MsvcString keyCopy;
+        keyCopy.allocator = key->allocator;
+        keyCopy.ptr = nullptr;
+        keyCopy.len = 0;
+        keyCopy.res = 0;
+        keyCopy.Assign(*key);
+        msvc6::UnwindGuard release([&keyCopy] { keyCopy.ReleaseShared(); });
+        ((void(CC_THISCALL *)(void *, ValueNode **, const MsvcString *))0x0059A150)(keys, &node, &keyCopy);
+    }
+    void *const value = static_cast<void *>(&node->value);
+    S4R_NO_TAIL_JUMP();
+    return value;
+}

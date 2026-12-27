@@ -537,6 +537,49 @@ void CAIDarkTribe::Teardown()
     records.end = nullptr;
 }
 
+/* 0x4FEBB0 (thiscall on the sub-object at this + 0x28, ret 0): the members are freed in the order of Teardown: the cells, the
+ * list (each node popped and erased, then the sentinel), the search, the block counts, the blocks and the records; each first
+ * is zeroed with last and end. The object itself is this (the caller's pointer minus 0x28). */
+void CAIDarkTribe::ReleaseMembers()
+{
+    game_delete(cells.first);
+    cells.first = nullptr;
+    cells.last = nullptr;
+    cells.end = nullptr;
+
+    ListNode *sentinel = list.head;
+    ListNode *head = sentinel->next;
+    while (head != sentinel) {
+        ListNode *node = nullptr;
+        ListNode *nextScratch = nullptr;
+        NodeList::PopFront(&head, &node);
+        list.Erase(&nextScratch, node);
+    }
+    game_delete(sentinel);
+    list.head = nullptr;
+    list.count = 0;
+
+    game_delete(search.first);
+    search.first = nullptr;
+    search.last = nullptr;
+    search.end = nullptr;
+
+    game_delete(blockCounts.first);
+    blockCounts.first = nullptr;
+    blockCounts.last = nullptr;
+    blockCounts.end = nullptr;
+
+    game_delete(blocks.first);
+    blocks.first = nullptr;
+    blocks.last = nullptr;
+    blocks.end = nullptr;
+
+    game_delete(records.first);
+    records.first = nullptr;
+    records.last = nullptr;
+    records.end = nullptr;
+}
+
 /* 0x4FEED0 (slot 0, stdcall, ret 4): deleting destructor. Runs the teardown, then frees the object (unconditionally, as the
  * binary does; the flag argument is not read). The caller has checked for a null object. */
 void CAIDarkTribe::Destroy()
@@ -1305,6 +1348,8 @@ void *CC_THISCALL S4R_CAIDarkTribe_NodeList_Construct_501660(void *self, const u
 
 void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self) { Tribe(self)->BaseReset(); }
 void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self) { Tribe(self)->Teardown(); }
+/* 0x4FEBB0: the caller's pointer is the sub-object at this + 0x28 */
+void CC_THISCALL S4R_CAIDarkTribe_ReleaseMembers_4FEBB0(void *self) { Tribe(static_cast<uint8_t *>(self) - 0x28)->ReleaseMembers(); }
 
 void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self)
 {

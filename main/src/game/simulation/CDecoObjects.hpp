@@ -36,6 +36,10 @@ public:
     /* 0x40E100 (thiscall, no arguments; ret 0): zeroes the 0x2583 dwords from +0x20 (the cell arrays of this manager; rep stosd).
        CLogic::DtorBody calls it as the destructor body of the object at 0x682A38. */
     void ClearCells();
+    /* 0x40DF80 (thiscall, no arguments; ret 0; returns this): the constructor of the object at 0x682A38: the block pool (the largest
+       of seven sizes, 0x20 per chunk, no debug), the counter at +0x18 and the flag at +0x1C are zeroed, the 0x246 dwords from +0x962C
+       are zeroed, then ClearCells. See CDecoObjects_Construct.cpp. */
+    CDecoObjects *Construct();
     /* 0x40E370 (thiscall, one stack argument: the map file; ret 4): clears the cells and loads chunk 0xA4 of a save
        (CDecoObjects_Load.cpp). */
     void Load(io::CMapFile &file);
@@ -161,6 +165,7 @@ void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size);
 void *CC_CDECL S4R_CDecoObjects_AllocBlock_4116E0(int size);
 void CC_THISCALL S4R_CDecoObjects_Load(game::simulation::CDecoObjects *self, io::CMapFile *file); /* 0x40E370 (ret 4) */
 void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self); /* 0x40E100 */
+game::simulation::CDecoObjects *CC_THISCALL S4R_CDecoObjects_Construct(game::simulation::CDecoObjects *self); /* 0x40DF80 (ret 0; returns self) */
 void CC_THISCALL S4R_CDecoObjects_EnsureObjectInfoLoaded(game::simulation::CDecoObjects *self); /* 0x40EAC0 (ret 0) */
 void CC_THISCALL S4R_CDecoObjects_RemoveObject(game::simulation::CDecoObjects *self, int id); /* 0x40EA10 (thiscall, ret 4) */
 void CC_STDCALL S4R_CDecoObjects_DeleteCellObject(int id); /* 0x40EA50 (ret 4) */

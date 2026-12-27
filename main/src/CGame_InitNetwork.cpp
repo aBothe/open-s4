@@ -8,6 +8,8 @@
  * vtable (game::states::CGameState, 0x5D816C); the deleting destructor frees the object when bit 0 of the flags is set.
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
+#include "game/GameState.hpp"
 #include "CGame_InitNetwork.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/net/CNetGame.hpp"
@@ -42,15 +44,15 @@ void *CC_THISCALL S4R_CGame_InitNetwork_DeletingDestructor(CGame_InitNetwork *se
 
 namespace {
 
-/* a queue entry (0x10 bytes, from the allocator 0x5B0242): two links and the payload object at +8 (its vtable 0x4C4850 and a
- * zero word at +0xC) */
+/* a queue entry (0x10 bytes, from the allocator 0x5B0242): two links and a GameState at +8 (the state factory STATE_GAME,
+ * 0x4C4850, and the parameter 0 at +0xC) */
 struct Entry {
     void *link0;
     void *link4;
-    const void *payloadVtable;
-    uint32_t payloadWord;
+    ::GameState payload;
 };
 static_assert(sizeof(Entry) == 0x10, "a queue entry is 0x10 bytes");
+static_assert(offsetof(Entry, payload) == 8, "the payload state is at +8");
 
 /* 0x7B93CC: the queue object (its +4 is the last entry) */
 struct EntryQueue {
@@ -58,7 +60,6 @@ struct EntryQueue {
     Entry *tail;
 };
 
-#define QUEUE_PAYLOAD_VTABLE ((const void *)0x004C4850)
 /* 0x5B0242 (cdecl, one argument: the byte count): operator new */
 #define QUEUE_ALLOC(bytes) msvc6::OperatorNew(bytes)
 
@@ -107,8 +108,8 @@ bool CGame_InitNetwork::HandleMessage(const void *message)
     queue->tail = entry;
     static_cast<Entry *>(entry->link4)->link0 = entry;
     if (reinterpret_cast<uintptr_t>(entry) + 8u != 0u) {
-        entry->payloadVtable = QUEUE_PAYLOAD_VTABLE;
-        entry->payloadWord = 0;
+        entry->payload.factory = STATE_GAME;
+        entry->payload.param = 0;
     }
     ::game::StateList::Count() += 1;
     ::game::CGameStateHandler::StateListChanged() = 1;

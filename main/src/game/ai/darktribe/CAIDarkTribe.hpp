@@ -85,6 +85,10 @@ public:
     uint64_t Slot6(int32_t x, int32_t y, uint32_t flagArg);          /* 0x4FEF10 (slot 6): the list removal and the block visit */
 
     void Teardown();                                                 /* 0x4FECF0 */
+    /* 0x4FEBB0 (thiscall on the sub-object at this + 0x28, ret 0): frees the members of the object the same way as Teardown,
+       without the vtable store, the base reset, the Current() reset and the empty stub. It is the unwind cleanup of the
+       constructor (the funclet at 0x5BA343 passes this + 0x28). The port takes the object itself (the thunk subtracts 0x28). */
+    void ReleaseMembers();
     void BaseReset();                                                /* 0x4FF920: zeroes the tables and clears four vectors */
 
     /* the cell visits */
@@ -210,6 +214,7 @@ void CC_THISCALL S4R_CAIDarkTribe_ListPopFront_501770(uint32_t *headSlot, uint32
 void *CC_THISCALL S4R_CAIDarkTribe_NodeList_Construct_501660(void *self, const uint8_t *allocByte); /* 0x501660 (thiscall, ret 4; returns self) */
 void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self); /* 0x4FF920 (stdcall, ret 4) */
 void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self); /* 0x4FECF0 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAIDarkTribe_ReleaseMembers_4FEBB0(void *self); /* 0x4FEBB0 (thiscall on this + 0x28, ret 0) */
 void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self); /* 0x4FEED0 (slot 0, stdcall, ret 4) */
 void CC_STDCALL S4R_CAIDarkTribe_Slot1_4FEEF0(void *self); /* 0x4FEEF0 (slot 1, stdcall, ret 4): the teardown wrapper */
 void CC_STDCALL S4R_CAIDarkTribe_ExpandFrontier_500700(void *self); /* 0x500700 (stdcall, ret 4) */

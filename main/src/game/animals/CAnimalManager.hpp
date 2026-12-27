@@ -23,6 +23,15 @@ public:
     static uint8_t *KindRecords() { return reinterpret_cast<uint8_t *>(0x0068C9A4); }
     /* 0x4157E0 (fastcall): frees the quota object and the two lists (17 entries each, +0x60 and +0xA4) */
     void Clear();
+    /* 0x414C80 (thiscall, no arguments; ret 0; returns this): the constructor. The pool is made first (0x588820). If the rest
+       throws (only ClearBlocks can), the five lists of cells124..cells164 are freed and then the pool is released. The
+       original stores an uninitialised stack byte in each list's allocator byte; zero is stored here (the byte is not used). */
+    CAnimalManager *Construct();
+    /* 0x414DA0 (thiscall, no arguments; ret 0): the destructor body: Clear, the five lists are freed (cells164 first),
+       then the pool is released (0x588870). The same unwinding as Construct when Clear throws. */
+    void Destruct();
+    /* frees the buffers of cells164, cells154, cells144, cells134 and cells124, in that order (0x417DB0 of each) */
+    void FreeCellLists();
     /* 0x415870 (thiscall, no arguments; ret 0): zeroes the two blocks of nine dwords at +0x18 and +0x3C (block18, block3C) */
     void ClearBlocks();
     /* 0x415050 (thiscall, one stack argument: the chunk file; ret 4): loads the animals of a save (chunk 0xA5, the text of
@@ -146,6 +155,8 @@ static_assert(offsetof(CAnimalManager, quotas) == 0x184, "quotas");
 
 /* the hook entries (fastcall, the manager in ECX) */
 void CC_FASTCALL S4R_CAnimalManager_Clear(game::animals::CAnimalManager *self);
+game::animals::CAnimalManager *CC_THISCALL S4R_CAnimalManager_Construct(game::animals::CAnimalManager *self); /* 0x414C80 (ret 0) */
+void CC_THISCALL S4R_CAnimalManager_Destruct(game::animals::CAnimalManager *self); /* 0x414DA0 (ret 0) */
 void CC_THISCALL S4R_CAnimalManager_ClearBlocks(game::animals::CAnimalManager *self); /* 0x415870 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAnimalManager_Load(game::animals::CAnimalManager *self, io::CMapFile *file); /* 0x415050 (ret 4) */
 void CC_FASTCALL S4R_CAnimalManager_LoadAnimalData(game::animals::CAnimalManager *self);

@@ -1,0 +1,38 @@
+/* game/simulation/OwnerTables.hpp - the table object at 0x731EF8 (a guess: the name is not in the game; it holds a block pool at
+   +0x00, the creation-free counter at +0x18, and the counter tables that ClearOwnerTables (0x46BCD0) zeroes; the catapults free
+   their blocks to the pool at 0x731EF8). Its constructor is 0x46B620. */
+#ifndef S4R_OWNERTABLES_HPP
+#define S4R_OWNERTABLES_HPP
+
+#include "msvc6.h"
+#include "util/BlockPool.hpp"
+
+namespace game::simulation {
+
+struct OwnerTables {
+    /* +0x00..+0x17: the block pool (util::BlockPool) */
+    util::BlockPool pool;
+    /* +0x18: a counter that ClearOwnerTables zeroes (its use is not known) */
+    uint32_t        counter18;
+    /* +0x1C..+0x15F: the uint16 counters of the owners (see RemoveFromOwnerBucket.hpp), zeroed by ClearOwnerTables */
+    uint8_t         counters1C[0x144];
+    /* +0x160..+0x1CB: a second table, zeroed by ClearOwnerTables */
+    uint8_t         tables160[0x6C];
+
+    /* 0x46B620 (thiscall, no arguments; ret 0; returns this): the constructor. It builds a list of ten block sizes (0x140, 0xC4,
+       0xC4, 0xC4, 0xD4, 0x128, 0xD4, 0xD4, 0xD4, 0x140), takes the largest as the block size of the pool (blocks of 0x20 per
+       chunk, no debug), frees the list and clears the tables (ClearOwnerTables). */
+    OwnerTables *Construct();
+};
+
+static_assert(offsetof(OwnerTables, counter18) == 0x18, "OwnerTables::counter18");
+static_assert(offsetof(OwnerTables, counters1C) == 0x1C, "OwnerTables::counters1C");
+static_assert(offsetof(OwnerTables, tables160) == 0x160, "OwnerTables::tables160");
+static_assert(sizeof(OwnerTables) == 0x1CC, "OwnerTables size");
+
+} /* namespace game::simulation */
+
+/* the hook entry (thiscall, no arguments; ret 0; returns self) */
+game::simulation::OwnerTables *CC_THISCALL S4R_OwnerTables_Construct(game::simulation::OwnerTables *self); /* 0x46B620 */
+
+#endif

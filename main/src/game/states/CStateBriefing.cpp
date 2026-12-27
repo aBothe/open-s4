@@ -9,6 +9,7 @@
  * CStateBriefing.cpp - CStateBriefing, the mission briefing (dialog 0xA); OK loads the map and starts the game
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "engine/IGfxEngine.hpp"

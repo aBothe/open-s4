@@ -104,30 +104,7 @@ typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
 
 /* The settings of the game to be started (CGameSettings? object of 0x4C4 bytes) */
 
-/* State factories of states that are still original (the state list stores these functions) */
-#define STATE_MAIN_MENU         ((GameStateFactory)0x004D4A40) /* CStateMainMenu (rebuilt, the address is hooked) */
-#define STATE_STARTUP           ((GameStateFactory)0x004DC8E0)
-#define STATE_VIDEO             ((GameStateFactory)0x004DDE70) /* param = video index */
-#define STATE_GAME              ((GameStateFactory)0x004C4850) /* CStateGame */
-#define STATE_MESSAGE           ((GameStateFactory)0x004DC020) /* CStateMessageBox, param = text id */
-#define STATE_MULTIPLAYER       ((GameStateFactory)0x004D3A10)
-#define STATE_TUTORIAL          ((GameStateFactory)0x004DD060)
-#define STATE_CREDITS           ((GameStateFactory)0x004C3270)
-#define STATE_MENU_MISSIONCD    ((GameStateFactory)0x004D9DB0)
-#define STATE_MENU_ADDON        ((GameStateFactory)0x004BF450)
-#define STATE_MENU_MISSIONCD2   ((GameStateFactory)0x004D77F0)
-#define STATE_MENU_MISSIONCD3   ((GameStateFactory)0x004DF860)
-#define STATE_NETGAME_LOBBY     ((GameStateFactory)0x004D1120)
-#define STATE_NETGAME           ((GameStateFactory)0x004CD040)
-#define STATE_CAMPAIGN_DARK     ((GameStateFactory)0x004C2DF0) /* CStateCampaignDark */
-#define STATE_LOBBY_MAP_SETTINGS ((GameStateFactory)0x004D18F0) /* CStateLobbyMapSettings */
-/* rebuilt states: their factories (hooked, so the original addresses can stay in the list) */
-#define STATE_LOCAL_TYPE        ((GameStateFactory)0x004D4560) /* CStateLocalType */
-#define STATE_CAMPAIGN_3X3      ((GameStateFactory)0x004C2A10) /* CStateCampaign3X3 */
-#define STATE_BRIEFING          ((GameStateFactory)0x004C0EB0) /* CStateBriefing */
-#define STATE_END_STATISTIC     ((GameStateFactory)0x004C3ED0) /* CStateEndStatistic */
-#define STATE_LOAD_TYPE         ((GameStateFactory)0x004CB930) /* CStateLoadType ("Load Game" in the main menu) */
-#define STATE_LOAD_GAME         ((GameStateFactory)0x004CAB50) /* CStateLoadGame, param = kind of save */
+/* The state factories (STATE_MAIN_MENU, STATE_GAME, ...) are in game/states/StateFactories.hpp: a .cpp that uses one includes it */
 
 
 /* Main screen menu table built by S4R_BuildMainScreen: [button row][add-on combination] */

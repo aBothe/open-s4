@@ -336,6 +336,19 @@ Globals not merged: 0x794298 (donkey and cart readings may differ), the player t
 (two pointer types each). Merged with two readings of one address, meaning unsettled: 0x7B8BA0, 0x66E5D6, 0x629BC8,
 0x794294, 0xA326A0 to 0xA326A8, 0xA329F5.
 
+Next wave (hook total 6799): the eco and end statistic dialog procedures 0x542C60 and 0x538AF0, 13 XML functions (node
+constructors, clone, five type tokens), 9 destructors and config helpers, 11 constructors and teardowns. No test is known
+to open the two statistic dialogs. Owners unknown, so named after their address in `game/unnamed`: the four static
+string holders (0x7B7618, 0x7B43D8, 0x7B76E8, 0x7B75D8), the 350-record array at 0x72E148, the object of 0x590BE0.
+`OwnerTables`, `NameValueMapHolder` and `XmlFlaggedNamedNode` are guessed names.
+
+The scan of the unhooked referenced functions gave 458 library or runtime, 260 portable, 80 blocked, 1 dead. 99 of the
+portable ones are config variable thunks that the `CONFIG_VAR` hooks already cover, so the count is too high.
+Left as library code: the vector, list and map destructors and inserts (0x4A96D0, 0x4F57C0, 0x4EAAE0, 0x599EB0,
+0x405C90), and the unwind copy 0x4039F0.
+
+`tools/checkrets.py` finds `kHooks` by its WinMain entry: WinMain stays first, or the entries above it are not checked.
+
 ## 4. Merge candidates (report only, no code change)
 
 From the vtable scan of the role classes (`RoleCatalog.hpp`, 28 vtables; the scan script is in a scratchpad, not in the

@@ -12,6 +12,7 @@
  * The original keeps the handler's data in globals, so its members are static here.
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "util/SAppGlobals.hpp"
 #include "config/CConfigManager.hpp"
 #include "addons/CMissionCD.hpp"

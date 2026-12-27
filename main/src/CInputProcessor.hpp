@@ -437,6 +437,11 @@ public:
     /* 0x4AA680 (thiscall, no stack argument; ret): stores 84 dwords into the block at +4 (vtable pointers of the parts
      * of the block, each at its offset), in the order of the disassembly. */
     void SetBlockVtables();
+    /* 0x4A97E0 (thiscall, no stack argument; ret 0; returns this): the constructor. It makes the handler block (0x5DC bytes, at +4),
+       stores the vtables (0x5D7608 while the block is made, then 0x5D75FC), clears the boxIds vector (+0x54), the cursor marker
+       record (0x794C20, 0xB8 dwords), builds the handler table (SetBlockVtables), reserves selectedIds (0x80 words) and boxIds
+       (0x100 words), then resets the event tables (0x4AA550). See CInputProcessor_Construct.cpp. */
+    game::CInputProcessor *Construct();
 
     /* the selection held in selectedIds; Size() is 0 for a null or empty vector */
     bool HasSelection() const { return selectedIds.Size() != 0; }
@@ -514,6 +519,7 @@ static_assert(offsetof(CInputProcessor, selectedIds) == 0x70, "selectedIds");
 void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(game::CInputProcessor *self, uint8_t flags);
 void CC_THISCALL S4R_CInputProcessor_DtorBody(game::CInputProcessor *self);                       /* 0x4AA5F0 */
 void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(game::CInputProcessor *self);                /* 0x4AA680 */
+game::CInputProcessor *CC_THISCALL S4R_CInputProcessor_Construct(game::CInputProcessor *self);    /* 0x4A97E0 (ret 0; returns self) */
 void CC_THISCALL S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int id);               /* 0x4AF230 */
 uint32_t CC_THISCALL S4R_CInputProcessor_AddId(game::CInputProcessor *self, int id);              /* 0x4AF1B0 (ret 4; eax = flags or id) */
 void CC_THISCALL S4R_CInputProcessor_ClearIds(game::CInputProcessor *self);                    /* 0x4B0240 */

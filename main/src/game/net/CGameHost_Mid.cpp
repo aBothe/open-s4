@@ -10,6 +10,7 @@
  *   packet) and 0x57ADC0 (the single event record) are at the end of this file.
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CGameStateHandler.hpp"
@@ -29,10 +30,10 @@ namespace {
 /* the body of the four message box handlers: the message box state (factory 0x4DC020, CStateMessageBox::Create) with the text id,
    then the second state (factory and parameter), both at the end of the state list (PushStateInlined, the same as StateList::PushBack),
    then the list-changed flag is set */
-void PushMessageBoxThen(int textId, uintptr_t nextFactory, int nextParam)
+void PushMessageBoxThen(int textId, GameStateFactory nextFactory, int nextParam)
 {
-    game::CGameStateHandler::PushStateInlined(reinterpret_cast<GameStateFactory>(static_cast<uintptr_t>(0x004DC020u)), textId);
-    game::CGameStateHandler::PushStateInlined(reinterpret_cast<GameStateFactory>(nextFactory), nextParam);
+    game::CGameStateHandler::PushStateInlined(STATE_MESSAGE, textId);
+    game::CGameStateHandler::PushStateInlined(nextFactory, nextParam);
     game::CGameStateHandler::StateListChanged() = 1;
 }
 
@@ -80,28 +81,28 @@ void RebuildStacksAndNotify(game::net::CGameHost &host)
 /* 0x5778A0 (handler table slot 0xB8; thiscall, one stack argument that is not read; ret 4; al = 1): text 0x96A, then the state 0x4CBEF0 with 0 */
 bool game::net::CGameHost::OnShowMessage96A(const void *)
 {
-    PushMessageBoxThen(0x96A, 0x004CBEF0u, 0);
+    PushMessageBoxThen(0x96A, STATE_LOBBY_CONNECT, 0);
     return true;
 }
 
 /* 0x577970 (handler table slot 0xE4; the same body as 0x5778A0): text 0x96C, then the state 0x4CBEF0 with 0 */
 bool game::net::CGameHost::OnShowMessage96C(const void *)
 {
-    PushMessageBoxThen(0x96C, 0x004CBEF0u, 0);
+    PushMessageBoxThen(0x96C, STATE_LOBBY_CONNECT, 0);
     return true;
 }
 
 /* 0x577A20 (handler table slot 0xE8; the same body): text 0x96E, then the main menu state 0x4D4A40 with 0 */
 bool game::net::CGameHost::OnShowMessage96E(const void *)
 {
-    PushMessageBoxThen(0x96E, 0x004D4A40u, 0);
+    PushMessageBoxThen(0x96E, STATE_MAIN_MENU, 0);
     return true;
 }
 
 /* 0x57B400 (handler table slot 0x100; the same body): text 0x9BE, then the state 0x4CBEF0 with 0 */
 bool game::net::CGameHost::OnShowMessage9BE(const void *)
 {
-    PushMessageBoxThen(0x9BE, 0x004CBEF0u, 0);
+    PushMessageBoxThen(0x9BE, STATE_LOBBY_CONNECT, 0);
     return true;
 }
 

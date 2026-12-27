@@ -57,7 +57,6 @@ using msvc6::MsvcWString;
 
 
 /* addresses of the original code that this handler calls or uses as factories (the boundary of README.md) */
-#define ADDR_DIALOG_PROC         0x00548070   /* the screen's dialog procedure (original, not rebuilt yet) */
 #define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
 #define ADDR_TRACE_NET_ERROR     0x006528A4   /* "GameHost: Unrecoverable network error ..." */
 #define TEXT_NET_ERROR           0x962        /* the text of the network error (CTextManager, slot 1) */
@@ -251,7 +250,7 @@ static bool HandleNetErrorBack(CStateMDRandomMapParameters *self)
 {
     CStateMDRandomMapParameters::NetErrorShown() = 0;
     engine::IGuiEngine::Current()->CloseDialog(ERROR_DIALOG);
-    ::addons::CMissionCD::Current()->ShowStartScreen(::game::states::menus::CStateMainMenu::CurrentDialog(), (int)(uintptr_t)ADDR_DIALOG_PROC);
+    ::addons::CMissionCD::Current()->ShowStartScreen(::game::states::menus::CStateMainMenu::CurrentDialog(), (int)(uintptr_t)&S4R_CStateMDRandomMapParameters_DialogProcedure);
     self->Open();
     SendEventOf(EVT_LEAVE);
     return true;

@@ -6,6 +6,7 @@
  *   temporaries only) are not reproduced. Not exercised in a test: they need a multiplayer game.
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "game/net/SWinsockLibrary.hpp"
 #include "msvc6_string.h"
 #include "engine/IEventEngine.hpp"
@@ -441,8 +442,8 @@ bool CGameHost::StartGameStep()
     if (interval + unk24 >= Now())
         return true;
     unk24 = Now();
-    game::CGameStateHandler::PushStateInlined(reinterpret_cast<GameStateFactory>(static_cast<uintptr_t>(0x004DC020u)), 0x972);
-    game::CGameStateHandler::PushStateInlined(reinterpret_cast<GameStateFactory>(static_cast<uintptr_t>(0x004CBEF0u)), 0);
+    game::CGameStateHandler::PushStateInlined(STATE_MESSAGE, 0x972);
+    game::CGameStateHandler::PushStateInlined(STATE_LOBBY_CONNECT, 0);
     game::CGameStateHandler::StateListChanged() = 1;
     static_cast<game::net::CSimpleNet *>(engine)->CallRemoveMessagesForAddress(clients->first->address);
     game::CGameSettings *const settings = game::CGameSettings::Current();

@@ -17,6 +17,7 @@
 #include "game/roles/IPileRole.hpp"
 #include "game/roles/piles/PileRoleFactory.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
+#include "util/BlockPool.hpp"
 
 namespace game::simulation {
 
@@ -65,6 +66,15 @@ void CPileManager::ClearCreations()
     creations = 0;
 }
 
+/* 0x41AD20 (thiscall, no arguments; ret 0; returns this): the constructor, see the header. */
+CPileManager *CPileManager::Construct()
+{
+    reinterpret_cast<util::BlockPool *>(this)->Init(0x80, 0x20, 0);
+    creations = 0;
+    field1C = 0;
+    return this;
+}
+
 /* 0x41B620 (thiscall in the original, but ecx is never read; one stack argument: the id; ret 4): the pile pool's stub. Nothing
    happens; the argument is unused. */
 void CPileManager::IgnoreId(uint32_t id)
@@ -97,6 +107,12 @@ void CC_THISCALL S4R_CPileManager_ClearCreations(game::simulation::CPileManager 
 {
     self->ClearCreations();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41AD20 (thiscall, no arguments; ret 0; returns self) */
+game::simulation::CPileManager *CC_THISCALL S4R_CPileManager_Construct(game::simulation::CPileManager *self)
+{
+    return self->Construct();
 }
 
 void CC_STDCALL S4R_CPileManager_IgnoreId_41B620(uint32_t id)

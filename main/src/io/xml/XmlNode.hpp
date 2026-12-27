@@ -14,10 +14,13 @@
  *   0x58F0B0 DestroyBase (thiscall, no arguments; ret 0): vtable = XmlNode, name released (ReleaseShared), ptr/len/res cleared.
  *   0x58F110 RemoveFromOwner (thiscall, no arguments; ret 0): ownerList->Remove(this) (0x590090, ported as COwnedObjectList::Remove).
  *   0x58EF50 Construct (thiscall, two stack arguments: the owner list, the name source; ret 8): the base constructor.
+ * Ported by the derived classes: 0x58F2B0 (XmlTextNode::ConstructText), 0x58F660 (XmlTextNode::CloneWithOwner),
+ *   0x5927C0 and 0x592680 (XmlComment), 0x592DD0 and 0x592C30 (XmlProcessingInstruction), the start-up objects 0x58E3B0 ...
+ *   0x58E760 (XmlTypeTokens.cpp).
  * Not ported yet:
- *   0x58F120 and 0x58F2B0 (constructors of XmlTextNode that build "#text" and call 0x58EF50),
+ *   0x58F120 (the other constructor of XmlTextNode's vtable, which builds "#text" and calls 0x58EF50),
  *   0x58F100 (returns false; stdcall, one argument; the class of its caller is not known yet),
- *   0x58F660 and 0x58F6D0 (the SEH factory of a 0x28-byte node, and its wrapper; they need the constructors above).
+ *   0x58F6D0 (wrapper of 0x58F660, the slot 4 of XmlTextNode's vtable; it only passes the argument on).
  *   0x58F6E0 / 0x58F740 are the COwnedObjectList constructor and destructor, not XmlNode.
  */
 #ifndef S4R_IO_XML_XMLNODE_HPP

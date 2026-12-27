@@ -7,8 +7,8 @@
 
 /* The statistics of an economy game (state factory 0x4C3780, vtable 0x5D8DE4; 4 bytes), shown after the game
    ends instead of CStateEndStatistic when the game type is an economy game (CStateGame::Run). Dialog 0x16 with
-   the procedure 0x542C60 (original). Esc (key 0x0D) closes it; Esc (key 0x0B) sends command 0x5D, which this state
-   does not handle. */
+   the procedure DialogProc (0x542C60, CStateEcoStatistic_DialogProc.cpp). Esc (key 0x0D) closes it; Esc (key 0x0B) sends
+   command 0x5D, which this state does not handle. */
 namespace game::states::menus {
 class CStateEcoStatistic : public CGameState {
 public:
@@ -23,6 +23,7 @@ public:
     void Open();                                      /* 0x4c3a60 */
     bool CreateGui(void *guiSet);                     /* 0x4c3d00, a copy of 0x4d6050 for dialog 0x16 */
     static CGameState *CC_CDECL Create(int param);    /* 0x4c3780 */
+    static bool CC_CDECL DialogProc(int event, int ctrl, int param); /* 0x542c60: the message procedure of dialog 0x16 */
 };
 }
 ::game::states::menus::CStateEcoStatistic *CC_THISCALL S4R_CStateEcoStatistic_ctor(::game::states::menus::CStateEcoStatistic *self, int param);

@@ -12,7 +12,8 @@
  *   0x58F260 DestroyBody (thiscall, no arguments; ret 0): releases value (ReleaseShared, cleared), then XmlNode::DestroyBase.
  *   0x58F3C0 and 0x58F500 CopyValue (virtual slots 1 and 2 of 0x604D00; thiscall, hidden result, ret 4): copy of value.
  *   0x58F640 IsNodeType (virtual slot 3; thiscall, ret 4): true for type 3 only.
- * Not ported yet: the constructors 0x58F120 and 0x58F2B0 (see XmlNode.hpp), and the factory 0x58F660 (allocates 0x28 bytes).
+ * Constructed here: 0x58F2B0 (ConstructText) and the clone of slot 4, 0x58F660 (CloneWithOwner, allocates 0x28 bytes).
+ *   0x58F120 is the other constructor of this vtable; it is not ported yet (XmlNode.hpp).
  */
 #ifndef S4R_IO_XML_XMLTEXTNODE_HPP
 #define S4R_IO_XML_XMLTEXTNODE_HPP
@@ -28,6 +29,15 @@ class XmlTextNode : public XmlNode {
 public:
     /* 0x58F260 (thiscall, no arguments; ret 0): the derived part of the destructor, then the base part (DestroyBase). */
     void DestroyBody();
+
+    /* 0x58F2B0 (thiscall, two stack arguments: the owner list, the value; ret 8; returns this): the name "#text" is built in a
+     * temporary and passed to the base constructor 0x58EF50 (XmlNode::Construct); then the value is copied and the vtable 0x604D00
+     * is written. */
+    XmlTextNode *ConstructText(game::COwnedObjectList *owner, const msvc6::MsvcString *source);
+
+    /* 0x58F660 (vtable 0x604D00 slot 4, reached through the wrapper 0x58F6D0; thiscall, one stack argument: the owner list; ret 4;
+     * returns the new node in eax, or null when the allocation returns null). The copy takes the value of this node. */
+    XmlTextNode *CloneWithOwner(game::COwnedObjectList *owner);
 
     /* 0x58F3C0 (virtual slot 1) and 0x58F500 (slot 2), identical bodies (thiscall, one stack argument: the hidden result
      * buffer; ret 4; returns it in eax): the value is copied into the result (allocator byte, then assign(value, 0, npos)). */
@@ -47,6 +57,9 @@ XmlTextNode *CC_THISCALL S4R_XmlTextNode_ScalarDeletingDtor(XmlTextNode *self, u
 void CC_THISCALL S4R_XmlTextNode_DestroyBody(XmlTextNode *self);                               /* 0x58F260 */
 msvc6::MsvcString *CC_THISCALL S4R_XmlTextNode_CopyValue(XmlTextNode *self, msvc6::MsvcString *out); /* 0x58F3C0 and 0x58F500; ret 4 */
 bool CC_THISCALL S4R_XmlTextNode_IsNodeType(XmlTextNode *self, uint32_t type);                   /* 0x58F640; ret 4 */
+XmlTextNode *CC_THISCALL S4R_XmlTextNode_ConstructText(XmlTextNode *self, game::COwnedObjectList *owner,
+                                                       const msvc6::MsvcString *source);     /* 0x58F2B0; ret 8 */
+XmlTextNode *CC_THISCALL S4R_XmlTextNode_CloneWithOwner(XmlTextNode *self, game::COwnedObjectList *owner); /* 0x58F660; ret 4 */
 
 } // namespace xml
 } // namespace io

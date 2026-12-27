@@ -9,6 +9,7 @@
 /* CStateGame_Dtor.cpp - CStateGame's scalar deleting destructor */
 #include "game/cheats/ChatCheats.hpp"
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "addons/SStartScreens.hpp"
 #include "msvc6_ehvec.h"
 #include "msvc6_string.h"
@@ -204,9 +205,9 @@ CStateGame *CStateGame::Construct(int)
         }
     } else {
         /* the game could not be loaded: two states are queued (0x4DC020 with text 0x960, then 0x4D4A40) */
-        const ::GameState message = {reinterpret_cast<::GameStateFactory>(0x004DC020), 0x960};
+        const ::GameState message = {STATE_MESSAGE, 0x960};
         ::game::StateList::Instance().PushBack(&message);
-        const ::GameState next = {reinterpret_cast<::GameStateFactory>(0x004D4A40), 0};
+        const ::GameState next = {STATE_MAIN_MENU, 0};
         ::game::StateList::Instance().PushBack(&next);
         ::game::CGameStateHandler::StateListChanged() = 1;
     }

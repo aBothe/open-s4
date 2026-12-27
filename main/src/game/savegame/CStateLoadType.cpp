@@ -9,6 +9,7 @@
  * CStateLoadType.cpp - CStateLoadType, the kind of save game (dialog 5)
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "game/savegame/LoadStateCommon.hpp"
 
 #include "engine/IEventEngine.hpp"

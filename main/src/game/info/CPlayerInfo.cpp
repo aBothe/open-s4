@@ -2,12 +2,13 @@
  * @file CPlayerInfo.cpp
  * @brief CPlayerInfo (namespace game::info)
  * @details
- *   CPlayerInfo (CPlayerInfo.hpp), one player's 0x30-byte record (vtable 0x5E8D0C, nine records from 0x7D19B0): Load (0x4F1160, slot 0) and Save (0x4F1190, slot 1) of race and colour through the stream's vtable. The reset (0x4F10A0) is rebuilt too. The constructor (0x4F0E80) and the destructor (0x4F0F20) are original. Tested: savetest roundtrip in both directions (Reset 27 hits, Save 2 hits in the rebuilt run).
+ *   CPlayerInfo (CPlayerInfo.hpp), one player's 0x30-byte record (vtable 0x5E8D0C, nine records from 0x7D19B0): Load (0x4F1160, slot 0) and Save (0x4F1190, slot 1) of race and colour through the stream's vtable. The reset (0x4F10A0) and the destructor body (0x4F0F20, Destroy) are rebuilt too. The constructor (0x4F0E80) is Construct. Tested: savetest roundtrip in both directions (Reset 27 hits, Save 2 hits in the rebuilt run).
  */
 
-/* game/info/CPlayerInfo.cpp - CPlayerInfo: Load (0x4F1160, slot 0), Save (0x4F1190, slot 1) and Reset (0x4F10A0). The
-   constructor (0x4F0E80) stays original: it has the C++ exception frame and the wstring setup. */
+/* game/info/CPlayerInfo.cpp - CPlayerInfo: Load (0x4F1160, slot 0), Save (0x4F1190, slot 1), Reset (0x4F10A0) and the
+   constructor (0x4F0E80, Construct). */
 #include "s4.h"
+#include "UnwindGuard.hpp"
 #include "game/info/CPlayerInfo.hpp"
 
 namespace game::info {
@@ -28,6 +29,19 @@ void CPlayerInfo::Save(void *stream) {
     STREAM_WRITE(stream, &colour, 4);
 }
 
+/* 0x4F0E80 (thiscall, no arguments; ret 0; returns this): the constructor. See the header. */
+CPlayerInfo *CPlayerInfo::Construct() {
+    name.allocator = 0;
+    name.ptr = nullptr;
+    name.len = 0;
+    name.res = 0;
+    vtable = VTBL_CPlayerInfo;
+    msvc6::UnwindGuard freeName([this] { name.Free(); });
+    Reset();
+    freeName.Dismiss();
+    return this;
+}
+
 /* 0x4F10A0: the five dwords to zero (race at +4, +8, +0xC, +0x10, colour at +0x14), then the name is assigned L"" with
    a zero length (the inlined wstring assign of the original calls wcslen on the literal, which is 0; _Tidy is called) */
 void CPlayerInfo::Reset() {
@@ -39,11 +53,28 @@ void CPlayerInfo::Reset() {
     MSVCP60_WAssign(&name, L"", 0);
 }
 
+/* 0x4F0F20: the name's buffer is released through its count (the inlined release of the original), then ptr, len and res
+   are cleared (+0x1C, +0x20, +0x24). */
+void CPlayerInfo::Destroy() {
+    name.ReleaseShared();
+}
+
 } /* namespace game::info */
 
 /* 0x4F10A0 (thiscall, no arguments) */
 void CC_THISCALL S4R_CPlayerInfo_Reset(game::info::CPlayerInfo *self) {
     self->Reset();
+}
+
+/* 0x4F0E80 (thiscall, no arguments; ret 0; returns self) */
+game::info::CPlayerInfo *CC_THISCALL S4R_CPlayerInfo_Construct(game::info::CPlayerInfo *self) {
+    return self->Construct();
+}
+
+/* 0x4F0F20 (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CPlayerInfo_Destroy(game::info::CPlayerInfo *self) {
+    self->Destroy();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4F1160 (slot 0) */

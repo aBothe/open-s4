@@ -12,6 +12,7 @@
  * AOCampaignCommon.cpp.
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "addons/CAddOn.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"

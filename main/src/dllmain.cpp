@@ -17,6 +17,16 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/simulation/OwnerTables.hpp"
+#include "game/names/NameValueMapHolder.hpp"
+#include "game/unnamed/CUnnamedStringVptrC.hpp"
+#include "game/unnamed/PairedBufferRecord.hpp"
+#include "game/unnamed/StaticStringsAt7B75D8.hpp"
+#include "game/unnamed/StaticStringsAt7B76E8.hpp"
+#include "game/unnamed/StaticStringsAt7B43D8.hpp"
+#include "game/unnamed/StaticStringsAt7B7618.hpp"
+#include "io/xml/XmlFlaggedNamedNode.hpp"
+#include "io/xml/XmlTypeTokens.hpp"
 #include "game/names/CNameValueMap.hpp"
 #include "game/persistence/CLoadedObjectMap.hpp"
 #include "game/simulation/AddToOwnerBucket.hpp"
@@ -804,9 +814,46 @@ struct Hook {
 }
 
 static const hooks::Hook kHooks[] = {
+    /* WinMain stays the first entry: tools/checkrets.py finds the table by it and skips anything above */
+    {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
+    {0x00542C60, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)::game::states::menus::CStateEcoStatistic::DialogProc, "CStateEcoStatistic::DialogProc (0x542C60; cdecl; dialog 0x16)"},
+    {0x00538AF0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)::game::states::menus::CStateEndStatistic::DetailsDialogProc, "CStateEndStatistic::DetailsDialogProc (0x538AF0; cdecl; dialog 0x15)"},
+    {0x0058E3B0, {0x6A, 0xFF, 0x68, 0x29, 0xF8}, (void *)io::xml::S4R_XmlTypeToken_ConstructAttDefaultList, "io::xml::XmlTypeTokens::ConstructAttDefaultList (0x58E3B0; no arguments; plain ret)"},
+    {0x0058E4D0, {0x6A, 0xFF, 0x68, 0x49, 0xF8}, (void *)io::xml::S4R_XmlTypeToken_ConstructXmlElement, "io::xml::XmlTypeTokens::ConstructXmlElement (0x58E4D0; no arguments; plain ret)"},
+    {0x0058E940, {0x6A, 0xFF, 0x68, 0xA9, 0xF8}, (void *)io::xml::S4R_XmlTypeToken_ConstructXmlCDataNode, "io::xml::XmlTypeTokens::ConstructXmlCDataNode (0x58E940; no arguments; plain ret)"},
+    {0x0058E5F0, {0x6A, 0xFF, 0x68, 0x69, 0xF8}, (void *)io::xml::S4R_XmlTypeToken_ConstructXmlComment, "io::xml::XmlTypeTokens::ConstructXmlComment (0x58E5F0; no arguments; plain ret)"},
+    {0x0058E760, {0x6A, 0xFF, 0x68, 0x92, 0xF8}, (void *)io::xml::S4R_XmlTypeToken_ConstructXmlProcessingInstruction, "io::xml::XmlTypeTokens::ConstructXmlProcessingInstruction (0x58E760; no arguments; plain ret)"},
+    {0x0058F2B0, {0x6A, 0xFF, 0x68, 0xF1, 0xF8}, (void *)io::xml::S4R_XmlTextNode_ConstructText, "io::xml::XmlTextNode::ConstructText (0x58F2B0; thiscall; two arguments; ret 8)"},
+    {0x0058F660, {0x6A, 0xFF, 0x68, 0x0B, 0xF9}, (void *)io::xml::S4R_XmlTextNode_CloneWithOwner, "io::xml::XmlTextNode::CloneWithOwner (0x58F660; thiscall; one argument; ret 4)"},
+    {0x005927C0, {0x6A, 0xFF, 0x68, 0xC1, 0xFC}, (void *)io::xml::S4R_XmlComment_ConstructComment, "io::xml::XmlComment::ConstructComment (0x5927C0; thiscall; two arguments; ret 8)"},
+    {0x00592680, {0x6A, 0xFF, 0x68, 0xA1, 0xFC}, (void *)io::xml::S4R_XmlComment_ConstructCommentWithDefaultOwner, "io::xml::XmlComment::ConstructCommentWithDefaultOwner (0x592680; thiscall; one argument; ret 4)"},
+    {0x00592DD0, {0x6A, 0xFF, 0x68, 0x28, 0xFD}, (void *)io::xml::S4R_XmlProcessingInstruction_ConstructInstruction, "io::xml::XmlProcessingInstruction::ConstructInstruction (0x592DD0; thiscall; three arguments; ret 12)"},
+    {0x00592C30, {0x6A, 0xFF, 0x68, 0x08, 0xFD}, (void *)io::xml::S4R_XmlProcessingInstruction_ConstructInstructionWithDefaultOwner, "io::xml::XmlProcessingInstruction::ConstructInstructionWithDefaultOwner (0x592C30; thiscall; two arguments; ret 8)"},
+    {0x005908C0, {0x6A, 0xFF, 0x68, 0xE9, 0xF9}, (void *)io::xml::S4R_XmlFlaggedNamedNode_ConstructFlagged, "io::xml::XmlFlaggedNamedNode::ConstructFlagged (0x5908C0; thiscall; two arguments; ret 8)"},
+    {0x00590AC0, {0x6A, 0xFF, 0x68, 0x0B, 0xFA}, (void *)io::xml::S4R_XmlFlaggedNamedNode_CreateChild, "io::xml::XmlFlaggedNamedNode::CreateChild (0x590AC0; thiscall; one argument; ret 4)"},
+    {0x004F0F20, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_CPlayerInfo_Destroy, "CPlayerInfo::Destroy (0x4F0F20; thiscall; ret 0)"},
+    {0x004CCF20, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_StaticStringsAt7B7618_Destroy, "game::unnamed::StaticStringsAt7B7618::Destroy (0x4CCF20; thiscall; ret 0)"},
+    {0x004C0D90, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_StaticStringsAt7B43D8_Destroy, "game::unnamed::StaticStringsAt7B43D8::Destroy (0x4C0D90; thiscall; ret 0)"},
+    {0x004D17A0, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_StaticStringsAt7B76E8_Destroy, "game::unnamed::StaticStringsAt7B76E8::Destroy (0x4D17A0; thiscall; ret 0)"},
+    {0x004CBE50, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_StaticStringsAt7B75D8_Destroy, "game::unnamed::StaticStringsAt7B75D8::Destroy (0x4CBE50; thiscall; ret 0)"},
+    {0x004549F0, {0x51, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_PairedBufferRecord_Destroy, "game::unnamed::PairedBufferRecord::Destroy (0x4549F0; thiscall; ret 0)"},
+    {0x00590BE0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CUnnamedStringVptrC_Body, "game::unnamed::CUnnamedStringVptrC::Body (0x590BE0; thiscall; ret 0)"},
+    {0x00598F30, {0x6A, 0xFF, 0x68, 0x02, 0x04}, (void *)S4R_CConfigManager_HasKey, "config::CConfigManager::HasKey (0x598F30; thiscall; two args; ret 8; bool)"},
+    {0x00596790, {0x6A, 0xFF, 0x68, 0xD2, 0x00}, (void *)S4R_CConfigManager_FindVar, "config::CConfigManager::FindVar (0x596790; thiscall; two args; ret 8)"},
+    {0x00599BB0, {0x6A, 0xFF, 0x68, 0xD8, 0x04}, (void *)S4R_ConfigSection_KeyValue_599BB0, "config::ConfigSection::KeyValue (0x599BB0; thiscall on the key map; one arg; ret 4)"},
+    {0x0041AD20, {0x56, 0x6A, 0x00, 0x6A, 0x20}, (void *)S4R_CPileManager_Construct, "CPileManager::Construct (0x41AD20)"},
+    {0x0048FE80, {0x6A, 0xFF, 0x68, 0x2B, 0x52}, (void *)S4R_NameValueMapHolder_Instance, "NameValueMapHolder::Instance (0x48FE80)"},
+    {0x0046B620, {0x6A, 0xFF, 0x68, 0x30, 0x41}, (void *)S4R_OwnerTables_Construct, "OwnerTables::Construct (0x46B620)"},
+    {0x0040DF80, {0x6A, 0xFF, 0x68, 0xE0, 0x17}, (void *)S4R_CDecoObjects_Construct, "CDecoObjects::Construct (0x40DF80)"},
+    {0x00414C80, {0x6A, 0xFF, 0x68, 0xDE, 0x1C}, (void *)S4R_CAnimalManager_Construct, "CAnimalManager::Construct (0x414C80)"},
+    {0x00414DA0, {0x6A, 0xFF, 0x68, 0x3E, 0x1D}, (void *)S4R_CAnimalManager_Destruct, "CAnimalManager::Destruct (0x414DA0)"},
+    {0x004FEBB0, {0x6A, 0xFF, 0x68, 0x28, 0xA3}, (void *)S4R_CAIDarkTribe_ReleaseMembers_4FEBB0, "CAIDarkTribe::ReleaseMembers (0x4FEBB0)"},
+    {0x004F0F90, {0x6A, 0xFF, 0x68, 0x4E, 0x9A}, (void *)S4R_CPlayerGameData_Construct, "CPlayerGameData::Construct (0x4F0F90)"},
+    {0x004F0E80, {0x6A, 0xFF, 0x68, 0x2C, 0x9A}, (void *)S4R_CPlayerInfo_Construct, "CPlayerInfo::Construct (0x4F0E80)"},
+    {0x00454A30, {0x56, 0x57, 0x6A, 0x00, 0x6A}, (void *)S4R_CSettlers_Construct, "CSettlers::Construct (0x454A30)"},
+    {0x004A97E0, {0x6A, 0xFF, 0x68, 0x43, 0x63}, (void *)S4R_CInputProcessor_Construct, "CInputProcessor::Construct (0x4A97E0)"},
     {0x00548070, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMDRandomMapParameters_DialogProcedure, "game::states::addons::CStateMDRandomMapParameters dialog procedure (0x548070; cdecl; ret)"},
     {0x0048FF30, {0x6A, 0xFF, 0x68, 0x34, 0x5D}, (void *)game::names::S4R_CNameValueMap_Build, "CNameValueMap::Build"},
-    {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
     {0x004F69B0, {0x8B, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_Trace, "Trace"},
     {0x00583710, {0x83, 0xEC, 0x10, 0x8D, 0x44}, (void *)S4R_GetFileVersion, "GetFileVersion", true},
     {0x005836E0, {0x8B, 0x4C, 0x24, 0x04, 0x32}, (void *)S4R_IsDirectory, "IsDirectory", true},

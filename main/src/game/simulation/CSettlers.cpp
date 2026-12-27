@@ -30,6 +30,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/objects/TypeByteTable.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -50,6 +51,14 @@ namespace {
 
 /* the neighbour offsets: pairs of signed bytes, 4 bytes per step (the y byte at ebx-1, the x byte at ebx) */
 #define CELL_OFFSET_TABLE_END   ((const int8_t *)0x0066F68D)
+/* the tables of the constructor (0x454A30): the flag table of the types is TypeByteTable (0x72E0B4); the class byte table (0x72E0FC,
+   0x46 bytes like it) and the role table (0x72E148, 0xF0A dwords) are zeroed; the keyed records at 0x5C9120 (4 bytes each, the key
+   in byte 0, zero-terminated) give the two byte tables their values */
+constexpr uintptr_t kClassByteTableAddress = 0x0072E0FCu;
+constexpr uintptr_t kRoleTableAddress = 0x0072E148u;
+constexpr uintptr_t kKeyedRecordsAddress = 0x005C9120u;
+constexpr unsigned kByteTableSize = 0x46;
+constexpr unsigned kRoleTableDwords = 0xF0A;
 /* a word per cell: the object id that occupies it (0x681E08) */
 /* a word per cell: the record index of the cell (0x681DFC) */
 
@@ -175,6 +184,31 @@ uint32_t CSettlers::ReleasePairedSettler(uint32_t buildingId, int32_t settlerCla
     game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(buildingId), 0, 0};
     settler->CallPostEvent(&event);
     return settlerId;
+}
+
+/* 0x454A30 (thiscall, no arguments; ret 0; returns this): the constructor, see the header. The original's byte stores into the
+   tables are the same stores here; the order of the original is kept (pool, count, byte, the three tables, the keyed records, grids). */
+CSettlers *CSettlers::Construct()
+{
+    pool.Init(0x68, 0x20, 0);
+    settlerCount = 0;
+    *reinterpret_cast<uint8_t *>(&word1A) = 0; /* the byte at +0x1A (the original stores a byte, not the word) */
+
+    uint8_t *const typeFlags = const_cast<uint8_t *>(TypeByteTable::Entries());
+    uint8_t *const classBytes = reinterpret_cast<uint8_t *>(kClassByteTableAddress);
+    uint32_t *const roles = reinterpret_cast<uint32_t *>(kRoleTableAddress);
+    __builtin_memset(typeFlags, 0, kByteTableSize);
+    __builtin_memset(classBytes, 0, kByteTableSize);
+    __builtin_memset(roles, 0, kRoleTableDwords * sizeof(uint32_t));
+
+    /* a record is key, the type flag, the class byte, one unused byte; the walk stops at a key of zero */
+    for (const uint8_t *record = reinterpret_cast<const uint8_t *>(kKeyedRecordsAddress); record[0] != 0; record += 4) {
+        typeFlags[record[0]] = record[1];
+        classBytes[record[0]] = record[2];
+    }
+
+    __builtin_memset(grids, 0, sizeof(grids));
+    return this;
 }
 
 /* 0x454AF0 (thiscall, no arguments; ret 0): the three grids (+0x1C, +0x988, +0x12F4, 603 dwords each, back to back) are zeroed;
@@ -386,6 +420,12 @@ void CC_THISCALL S4R_CSettlers_ClearGrids(game::simulation::CSettlers *self)
 {
     self->ClearGrids();
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+}
+
+/* 0x454A30 (thiscall, no arguments; ret 0; returns self) */
+game::simulation::CSettlers *CC_THISCALL S4R_CSettlers_Construct(game::simulation::CSettlers *self)
+{
+    return self->Construct();
 }
 
 /* hook entry: 0x455570 (thiscall, one stack argument: the id; ret 4; see CSettlers::ReleaseById) */

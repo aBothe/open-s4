@@ -2,7 +2,7 @@
  * @file CStateEcoStatistic.cpp
  * @brief CStateEcoStatistic
  * @details
- *   CStateEcoStatistic, the statistics of an economy game after the end (dialog 0x16, procedure 0x542C60 original; state factory 0x4C3780, vtable 0x5D8DE4): the GUI and the Esc keys (bug 11), a frame at most every 30 ms. Checked: the build, the main menu start (659 of 659 hooks installed); the screen itself was not reached (needs an economy game to end).
+ *   CStateEcoStatistic, the statistics of an economy game after the end (dialog 0x16, procedure 0x542C60 = CStateEcoStatistic::DialogProc in CStateEcoStatistic_DialogProc.cpp; state factory 0x4C3780, vtable 0x5D8DE4): the GUI and the Esc keys (bug 11), a frame at most every 30 ms. Checked: the build, the main menu start (659 of 659 hooks installed); the screen itself was not reached (needs an economy game to end).
  */
 
 /*
@@ -22,7 +22,6 @@ using ::game::states::CGameState;
 using ::game::states::menus::CStateEcoStatistic;
 
 #define DLG_ECO_STATISTIC      0x16
-#define EcoStatisticDialogProc ((GuiDialogProc)0x00542C60) /* original */
 #define CMD_ECO_ESC            0x5D /* what Esc as key 0x0B sends; no case of this state handles it */
 #define CMD_ECO_CLOSE          0x77 /* Esc as key 0x0D; the state list goes on */
 
@@ -43,12 +42,12 @@ CStateEcoStatistic::CStateEcoStatistic(int)
 CStateEcoStatistic::~CStateEcoStatistic() { engine::IGuiEngine::Current()->CloseDialog(DLG_ECO_STATISTIC); }
 
 /* 0x4C3A60: the GUI set is loaded once, then the GUI engine is created or the dialog opened */
-void CStateEcoStatistic::Open() { S4R_OpenStartScreensWith(DLG_ECO_STATISTIC, EcoStatisticDialogProc); }
+void CStateEcoStatistic::Open() { S4R_OpenStartScreensWith(DLG_ECO_STATISTIC, DialogProc); }
 
 /* 0x4C3D00, a copy of 0x4D6050 for dialog 0x16 */
 bool CStateEcoStatistic::CreateGui(void *guiSet)
 {
-    return S4R_CreateGuiEngineWith(guiSet, DLG_ECO_STATISTIC, EcoStatisticDialogProc);
+    return S4R_CreateGuiEngineWith(guiSet, DLG_ECO_STATISTIC, DialogProc);
 }
 
 /* 0x4C39F0: a frame at most every 30 ms (the first call starts the clock) */

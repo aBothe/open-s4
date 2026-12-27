@@ -10,7 +10,7 @@
 /* The random map parameters screen of the Single Player map settings (vtable 0x5DA114 in the original, RTTI
  * CStateMDRandomMapParameters). The factory 0x4DAB20 (cdecl, one int) allocates the object (12 bytes, 0xC) and runs the
  * constructor 0x4DAB80 (flag = the factory's int: 0 opens dialog 7, otherwise dialog 6). The dialog is opened by Open
- * (0x4DBC70) on g_currentDialog with the procedure 0x548070 (not rebuilt yet). */
+ * (0x4DBC70) on g_currentDialog with the procedure 0x548070 (S4R_CStateMDRandomMapParameters_DialogProcedure). */
 namespace game::states::addons {
 class CStateMDRandomMapParameters : public CGameState {
 public:

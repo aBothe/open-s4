@@ -44,6 +44,12 @@ public:
        the local player, and gets the event 0x18 with the vehicle's id. The name is a guess. */
     uint32_t TakeNearestForVehicle(uint32_t vehicleId, uint32_t settlerClass);
 
+    /* 0x454A30 (thiscall, no arguments; ret 0; returns this): the constructor. The pool (blocks of 0x68, 0x20 per chunk), the count
+       and the byte at +0x1A are zeroed; then the per-type byte table (0x72E0B4, 0x46 bytes) and the flag table (0x72E0FC, 0x46 bytes)
+       and the role table (0x72E148, 0xF0A dwords) are zeroed; the records of the table at 0x5C9120 fill the two byte tables by their
+       key; the three grids are zeroed last. No exception frame. */
+    CSettlers *Construct();
+
     /* 0x454AF0 (thiscall, no arguments; ret 0): zeroes the three grids (they lie back to back, so the three zeroings of the
        original are one memset), then calls virtual slot 5 (+0x14) of the CHJBMgr object at the global 0x629BCC with that object
        as ecx. */
@@ -156,6 +162,7 @@ void CC_THISCALL S4R_CSettlers_CountSettler(game::simulation::CSettlers *self, i
 void CC_THISCALL S4R_CSettlers_PlaceSettler(game::simulation::CSettlers *self, void *settler);
 void *CC_STDCALL S4R_CSettlers_CreateRole(int player, int index);
 void CC_THISCALL S4R_CSettlers_ClearGrids(game::simulation::CSettlers *self); /* 0x454AF0 (ret 0) */
+game::simulation::CSettlers *CC_THISCALL S4R_CSettlers_Construct(game::simulation::CSettlers *self); /* 0x454A30 (ret 0; returns self) */
 uint32_t CC_THISCALL S4R_CSettlers_ReleaseSettlerToBuilding(game::simulation::CSettlers *self, uint32_t buildingId, uint32_t settlerId); /* 0x455A90 (ret 8) */
 uint32_t CC_THISCALL S4R_CSettlers_ReleasePairedSettler(game::simulation::CSettlers *self, uint32_t buildingId, int32_t settlerClass); /* 0x455B50 (ret 8) */
 uint32_t CC_THISCALL S4R_CSettlers_TakeNearestSettler(game::simulation::CSettlers *self, uint32_t ownerId, uint32_t a, uint32_t b); /* 0x4558E0 (ret 0xC) */

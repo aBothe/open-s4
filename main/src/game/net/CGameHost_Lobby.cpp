@@ -8,6 +8,7 @@
  *   and 0x57D0E0 (the GUI walk over the second list). 0x57A7A0 is in CGameHost_JoinRecord.cpp.
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/net/CClientList.hpp"
@@ -30,7 +31,7 @@ bool game::net::CGameHost::OnClearListBAndPushState(const void *)
         EraseListBNode(&next, node);
         node = next;
     }
-    game::CGameStateHandler::PushStateInlined(reinterpret_cast<GameStateFactory>(static_cast<uintptr_t>(0x004CD040u)), 0);
+    game::CGameStateHandler::PushStateInlined(STATE_NETGAME, 0);
     game::CGameStateHandler::StateListChanged() = 1;
     return false;
 }

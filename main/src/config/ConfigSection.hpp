@@ -33,4 +33,8 @@ static_assert(offsetof(ConfigSection, keys) + offsetof(msvc6::Tree<msvc6::TreeNo
 /* hook thunk of config::ConfigSection::Write (0x595CF0): thiscall, one stack argument (the path), ret 4; bool in al */
 bool CC_THISCALL S4R_ConfigSection_Write(config::ConfigSection *self, const char *path);
 
+/* 0x599BB0 (thiscall: ecx = the key map of a section, one stack argument: the key (const std::string &); ret 4; returns the address
+ * of the element of the key, inserted when missing). Called on ConfigSection::keys (CConfigManagerValues.cpp). */
+void *CC_THISCALL S4R_ConfigSection_KeyValue_599BB0(msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>> *keys, const msvc6::MsvcString *key);
+
 #endif

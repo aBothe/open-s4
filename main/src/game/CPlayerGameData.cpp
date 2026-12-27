@@ -2,7 +2,7 @@
  * @file CPlayerGameData.cpp
  * @brief CPlayerGameData (namespace game)
  * @details
- *   CPlayerGameData: Load 0x4B89B0 and Save 0x4B89F0 (slots 0 and 1) with their counted-block helpers 0x4B8930 and 0x4B8980. The constructor 0x4F0F90 (EH frame, vtable store) stays original. Read in full.
+ *   CPlayerGameData: Load 0x4B89B0 and Save 0x4B89F0 (slots 0 and 1) with their counted-block helpers 0x4B8930 and 0x4B8980. The constructor 0x4F0F90 (EH frame, vtable store) is Construct. Read in full.
  */
 
 /* game/CPlayerGameData.cpp - CPlayerGameData: Load (0x4B89B0, slot 0) and Save (0x4B89F0, slot 1), and their counted
@@ -11,6 +11,7 @@
  * bounds (stdcall: stream, min, max), slot 4 writes bytes (stdcall: stream, buf, count) and slot 5 writes a dword
  * (stdcall: stream, value). */
 #include "s4.h"
+#include "UnwindGuard.hpp"
 #include "game/CPlayerGameData.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -85,6 +86,24 @@ void CPlayerGameData::Reset()
     listHead8C = sentinel->next;
 }
 
+
+/* 0x4F0F90 (thiscall, no arguments; ret 0; returns this): the constructor. The sentinel is allocated and linked to itself, the
+   count is zero, the vtable is stored, then Reset runs; if Reset throws, the list is freed (the unwind action of the original,
+   0x47A500 on this + 0x80, is FreeSlotList). The stack byte the original copies into flag80 is not an argument; zero is stored. */
+CPlayerGameData *CPlayerGameData::Construct()
+{
+    flag80 = 0;
+    SlotNode *const sentinel = static_cast<SlotNode *>(OPERATOR_NEW(sizeof(SlotNode)));
+    sentinel->next = sentinel;
+    sentinel->prev = sentinel;
+    listSentinel84 = sentinel;
+    count88 = 0;
+    vtable = VTBL_CPlayerGameData;
+    msvc6::UnwindGuard freeSlotList([this] { FreeSlotList(); });
+    Reset();
+    freeSlotList.Dismiss();
+    return this;
+}
 
 /* unlinks and frees each node between the sentinel and itself; count88 goes down by one per node */
 void CPlayerGameData::FreeSlotNodes()
@@ -161,6 +180,12 @@ void CC_THISCALL S4R_CPlayerGameData_Reset(game::CPlayerGameData *self)
 {
     self->Reset();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4F0F90 (thiscall, no arguments; ret 0; returns self) */
+game::CPlayerGameData *CC_THISCALL S4R_CPlayerGameData_Construct(game::CPlayerGameData *self)
+{
+    return self->Construct();
 }
 
 /* 0x4B89B0 (slot 0) */

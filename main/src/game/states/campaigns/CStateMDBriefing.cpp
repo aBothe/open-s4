@@ -11,6 +11,7 @@
  * campaign screen that pushed the briefing (CStateMDCampaigns / the Mission CD campaign states).
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "resources/CGfxManager.hpp"

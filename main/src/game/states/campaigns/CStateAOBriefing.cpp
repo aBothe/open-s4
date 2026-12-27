@@ -12,6 +12,7 @@
  * CStateBriefing.cpp (the single player briefing) with the Add-On's dialog, map and speech files and campaign numbers.
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "addons/CAddOn.hpp"
 #include "resources/CTextManager.hpp"
 #include "resources/CSoundManager.hpp"

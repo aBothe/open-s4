@@ -18,6 +18,7 @@
  *   Not exercised by the tests here (it needs a multiplayer game): unverified.
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CGameSettings.hpp"
@@ -204,8 +205,8 @@ bool game::net::CGameHost::OnMapBlockArrived(const void *record)
     if (settings->CheckMap(settings->m_mapFile, settings->m_mapChecksum)) {
         engine::CEvn_Event ev(0x50u, 0u, 0u);
         engine::IEventEngine::Current()->SendAMessage(ev);
-        game::CGameStateHandler::PushStateInlined(reinterpret_cast<GameStateFactory>(static_cast<uintptr_t>(0x004DC020u)), 0x970);
-        game::CGameStateHandler::PushStateInlined(reinterpret_cast<GameStateFactory>(static_cast<uintptr_t>(0x004CBEF0u)), 0);
+        game::CGameStateHandler::PushStateInlined(STATE_MESSAGE, 0x970);
+        game::CGameStateHandler::PushStateInlined(STATE_LOBBY_CONNECT, 0);
         game::CGameStateHandler::StateListChanged() = 1;
     } else {
         /* the last two LoadMap flags of the listing: m_4ad & m_4a7 (the one before the last) and m_usePlayerName2 & m_4a7 (the last) */

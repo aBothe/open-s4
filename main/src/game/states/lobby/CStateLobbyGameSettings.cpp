@@ -17,6 +17,7 @@
  */
 #include "game/net/CGameHost.hpp"
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"

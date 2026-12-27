@@ -13,6 +13,7 @@
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
 #include "util/DwordVector.hpp"
+#include "UnwindGuard.hpp"
 
 namespace game {
 namespace animals {
@@ -57,6 +58,59 @@ void CAnimalManager::ClearBlocks()
         block3C[i] = 0;
 }
 
+/* 0x417DB0 (thiscall, no arguments) for each list, from cells164 down to cells124: the buffer is deleted (also when null, as the
+   original does) and first, last and end are zeroed; the allocator byte is kept */
+void CAnimalManager::FreeCellLists()
+{
+    util::DwordVector *const lists[5] = {&cells164, &cells154, &cells144, &cells134, &cells124};
+    for (util::DwordVector *list : lists) {
+        game_delete(list->first);
+        list->first = nullptr;
+        list->last = nullptr;
+        list->end = nullptr;
+    }
+}
+
+/* 0x414C80 (thiscall, no arguments; ret 0; returns this): the constructor. See the header. The order of the original: the pool
+   (blocks of 0xAC, 0x20 per chunk), the five lists, ClearBlocks, the 2 x 17 table entries, the quota object, the random state. */
+CAnimalManager *CAnimalManager::Construct()
+{
+    pool.Init(0xAC, 0x20, 0);
+    msvc6::UnwindGuard releasePool([this] { pool.ReleaseChunks(); });
+    msvc6::UnwindGuard freeLists([this] { FreeCellLists(); });
+
+    cells124.alloc = 0; cells124.first = nullptr; cells124.last = nullptr; cells124.end = nullptr;
+    cells134.alloc = 0; cells134.first = nullptr; cells134.last = nullptr; cells134.end = nullptr;
+    cells144.alloc = 0; cells144.first = nullptr; cells144.last = nullptr; cells144.end = nullptr;
+    cells154.alloc = 0; cells154.first = nullptr; cells154.last = nullptr; cells154.end = nullptr;
+    cells164.alloc = 0; cells164.first = nullptr; cells164.last = nullptr; cells164.end = nullptr;
+
+    ClearBlocks();
+    for (int i = 0; i < 17; ++i) {
+        tableA[i] = nullptr;
+        tableB[i] = nullptr;
+    }
+    quotas = nullptr;
+    viewRandom.seed = 0x29061971u;
+    viewRandom.counter = 0;
+
+    freeLists.Dismiss();
+    releasePool.Dismiss();
+    return this;
+}
+
+/* 0x414DA0 (thiscall, no arguments; ret 0): the destructor body. See the header. */
+void CAnimalManager::Destruct()
+{
+    msvc6::UnwindGuard releasePool([this] { pool.ReleaseChunks(); });
+    msvc6::UnwindGuard freeLists([this] { FreeCellLists(); });
+    Clear();
+    freeLists.Dismiss();
+    FreeCellLists();
+    releasePool.Dismiss();
+    pool.ReleaseChunks();
+}
+
 /* 0x415FE0 (thiscall, four arguments; ret 0x10): the quota object (+0x184) gets the four arguments in order
    (0x413FB0, ContinueAnimalMove). No null check, as the original. The callee leaves no defined value in eax and the
    only caller (the future event 0x4A53D0) does not read it, so 0 is returned. */
@@ -88,6 +142,19 @@ bool CAnimalManager::IsInCells154(int x, int y)
 void CC_FASTCALL S4R_CAnimalManager_Clear(game::animals::CAnimalManager *self)
 {
     self->Clear();
+}
+
+/* 0x414C80 (thiscall, no arguments; ret 0; returns this) */
+game::animals::CAnimalManager *CC_THISCALL S4R_CAnimalManager_Construct(game::animals::CAnimalManager *self)
+{
+    return self->Construct();
+}
+
+/* 0x414DA0 (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CAnimalManager_Destruct(game::animals::CAnimalManager *self)
+{
+    self->Destruct();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x415870 (thiscall, no arguments; ret 0) */

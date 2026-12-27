@@ -1,9 +1,9 @@
 /* io/xml/XmlComment.hpp - the comment node of the XML reader (namespace io::xml; GUESS from the DOM node type 8, COMMENT_NODE).
  *
- * Derived from XmlNode. Only its kind check is ported: the slot 3 of the vtable 0x604DAC (the class's own vtable is not
- * mapped, the constructors are not ported). The class is a guess until the constructors show the real name.
+ * Derived from XmlNode. Vtable 0x604DAC. Its constructors are ported here (0x5927C0 and 0x592680, which name the node "#comment");
+ * the kind check is ported too: the slot 3 of the vtable 0x604DAC. The class is a guess until the RTTI name is found.
  *
- * Layout, from the destructor 0x58E700 (the constructor is not ported):
+ * Layout, from the constructors 0x5927C0 and 0x592680 and the destructor 0x58E700:
  *   +0x00..+0x17 XmlNode (vtable, name at +0x04, ownerList at +0x14)
  *   +0x18 value, a MsvcString (16 bytes); released by DestroyBody. Its meaning is a guess (the text of the comment).
  *
@@ -26,6 +26,14 @@ namespace xml {
 
 class XmlComment : public XmlNode {
 public:
+    /* 0x5927C0 (thiscall, two stack arguments: the owner list, the value; ret 8; returns this): the name "#comment" is built in a
+     * temporary and passed to the base constructor 0x58EF50; then the value is copied and the vtable 0x604DAC is written. */
+    void ConstructComment(game::COwnedObjectList *owner, const msvc6::MsvcString *source);
+
+    /* 0x592680 (thiscall, one stack argument: the value; ret 4; returns this): the same, with the owner list of the global 0x00A32A60
+     * (XmlNode::DefaultOwnerList). */
+    void ConstructCommentWithDefaultOwner(const msvc6::MsvcString *source);
+
     /* 0x58E700 (thiscall, no arguments; ret 0): the derived part of the destructor, then the base part (DestroyBase). */
     void DestroyBody();
 
@@ -39,6 +47,10 @@ static_assert(offsetof(XmlComment, value) == 0x18, "value");
 
 /* thunk: the original calling convention (this in ecx, the kind as the one stack argument; ret 4) */
 bool CC_THISCALL S4R_XmlComment_IsKind(XmlComment *self, uint32_t kind); /* 0x592B50; ret 4 */
+XmlComment *CC_THISCALL S4R_XmlComment_ConstructComment(XmlComment *self, game::COwnedObjectList *owner,
+                                                        const msvc6::MsvcString *source); /* 0x5927C0; ret 8 */
+XmlComment *CC_THISCALL S4R_XmlComment_ConstructCommentWithDefaultOwner(XmlComment *self,
+                                                                        const msvc6::MsvcString *source); /* 0x592680; ret 4 */
 /* thunks of the destructor: the scalar deleting destructor returns this in eax */
 XmlComment *CC_THISCALL S4R_XmlComment_ScalarDeletingDtor(XmlComment *self, uint32_t flags); /* 0x5927A0; ret 4 */
 void CC_THISCALL S4R_XmlComment_DestroyBody(XmlComment *self);                               /* 0x58E700 */

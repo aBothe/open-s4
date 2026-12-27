@@ -1,6 +1,7 @@
 /* game/states/lobby/CStateLobbyGameSettings_Events.cpp - 0x4CE550: the event handler of the network game settings screen.
  * The SEH frame of the original (it only releases temporaries) is not reproduced. */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "msvc6_crt.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -17,14 +18,9 @@
 #include "util/GameHeap.hpp"
 
 namespace {
-/* the factories of the queued states (their addresses are the values the list holds) */
-constexpr uintptr_t kStateMessageBox = 0x004DC020, kStateAfterMessage = 0x004D4A40, kStateBriefing = 0x004C0EB0,
-                    kStateGame = 0x004C4850, kStateLoadGame = 0x004CAB50, kStateLobbyConnect = 0x004CBEF0,
-                    kStateLobbyMapSettings = 0x004D18F0;
-
-void QueueState(uintptr_t factory, int param)
+void QueueState(::GameStateFactory factory, int param)
 {
-    const ::GameState state = {reinterpret_cast<::GameStateFactory>(factory), param};
+    const ::GameState state = {factory, param};
     ::game::StateList::Instance().PushBack(&state);
 }
 
@@ -63,12 +59,12 @@ bool CStateLobbyGameSettings::HandleEvent(const engine::CEvn_Event *ev)
                 briefing = true;
         }
         if (briefing) {
-            QueueState(kStateBriefing, 0);
+            QueueState(STATE_BRIEFING, 0);
         } else {
             ::engine::IGfxEngine::Current()->SetCursorShape(true, 4);
             ::engine::IGuiEngine::Current()->EnableEventInput(false);
             ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(::game::CGameSettings::Current()->m_subtitle);
-            QueueState(kStateGame, 0);
+            QueueState(STATE_GAME, 0);
         }
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
@@ -87,18 +83,18 @@ bool CStateLobbyGameSettings::HandleEvent(const engine::CEvn_Event *ev)
         ::game::CGameSettings *settings = ::game::CGameSettings::Current();
         if (settings != nullptr && settings->m_isSavegame != 0 && settings->m_gameMode == 2) {
             ApplyOnDtor() = 0;
-            QueueState(kStateLoadGame, 3);
+            QueueState(STATE_LOAD_GAME, 3);
             ::game::CGameStateHandler::StateListChanged() = 1;
         } else {
             ApplyOnDtor() = 0;
             if (m_41c4 != 0) {
                 if (settings != nullptr) {
-                    QueueState(kStateLobbyMapSettings, settings->m_isSinglePlayer == 0 ? 1 : 0);
+                    QueueState(STATE_LOBBY_MAP_SETTINGS, settings->m_isSinglePlayer == 0 ? 1 : 0);
                     ::game::CGameStateHandler::StateListChanged() = 1;
                 }
             } else {
                 S4R_PlayGuiSound(0x419, 0);
-                QueueState(kStateLobbyConnect, 1);
+                QueueState(STATE_LOBBY_CONNECT, 1);
                 ::game::CGameStateHandler::StateListChanged() = 1;
             }
         }
@@ -203,8 +199,8 @@ bool CStateLobbyGameSettings::HandleEvent(const engine::CEvn_Event *ev)
         return true;
 
     case 0xFA1:
-        QueueState(kStateMessageBox, 0x9BF);
-        QueueState(kStateAfterMessage, 0);
+        QueueState(STATE_MESSAGE, 0x9BF);
+        QueueState(STATE_MAIN_MENU, 0);
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
 

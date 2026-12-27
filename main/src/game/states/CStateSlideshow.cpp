@@ -9,6 +9,7 @@
  * CStateSlideshow.cpp - CStateSlideshow, the startup slides (parameter 0) and the demo page state (parameter 1)
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"

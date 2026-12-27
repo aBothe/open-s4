@@ -74,7 +74,7 @@ bool CStateEndStatistic::HandleEvent(const CEvn_Event *ev)
         return true;
     case CMD_STAT_DETAILS:
         engine::IGuiEngine::Current()->CloseDialog(DLG_END_STATISTIC);
-        engine::IGuiEngine::Current()->OpenDialog(DLG_STAT_DETAILS, StatDetailsDialogProc);
+        engine::IGuiEngine::Current()->OpenDialog(DLG_STAT_DETAILS, CStateEndStatistic::DetailsDialogProc);
         CStateEndStatistic::InitDetails(ev->wParam);
         CStateEndStatistic::DetailsOpen() = 1;
         return true;

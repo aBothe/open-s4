@@ -20,6 +20,7 @@
  * CStateLoadGame.cpp - CStateLoadGame, the list of saves (dialog 6); OK loads the chosen one (SaveLoader.cpp)
  */
 #include "s4.h"
+#include "game/states/StateFactories.hpp"
 #include "game/savegame/LoadStateCommon.hpp"
 
 using game::savegame::LoadMenuGlobals;
@@ -62,7 +63,7 @@ CStateLoadGame::CStateLoadGame(int param)
     S4R_BuildSaveList(saveType, subType, 0);
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
-    S4R_Log("load game state created, kind %d, %d saves", saveType, game::states::menus::SaveListGlobals::Instance().count);
+    S4R_Log("load game state created, kind %d, %d saves", saveType, ::game::states::menus::SaveListGlobals::Instance().count);
 }
 
 CStateLoadGame::~CStateLoadGame() { engine::IGuiEngine::Current()->CloseDialog(DLG_LOAD_GAME); }
@@ -88,10 +89,10 @@ bool CStateLoadGame::HandleEvent(const CEvn_Event *ev)
         return true;
     case CMD_LG_OK: {
         engine::IGfxEngine::Current()->SetCursorShape(true, 4);
-        S4R_Log("loading save '%s'", game::states::menus::SaveListGlobals::Instance().saveName.CStr());
+        S4R_Log("loading save '%s'", ::game::states::menus::SaveListGlobals::Instance().saveName.CStr());
         MsvcString name;
         name.InitEmpty();
-        name.Assign(game::states::menus::SaveListGlobals::Instance().saveName);
+        name.Assign(::game::states::menus::SaveListGlobals::Instance().saveName);
         if (!S4R_LoadSave(name)) { /* destroys `name` */
             CGameStateHandler::PushStateInlined(STATE_MESSAGE, TEXT_LOAD_ERROR);
             CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);

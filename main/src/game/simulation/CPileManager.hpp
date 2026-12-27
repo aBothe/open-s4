@@ -67,13 +67,21 @@ public:
     uint8_t  poolBytes[0x18];
     /* +0x18: the number of piles created so far (the counter of Create, capped at kPileCreationCap; a signed compare in the original) */
     int      creations;
+    /* +0x1C: zeroed by the constructor (0x41AD20); use not known */
+    uint32_t field1C;
+
+    /* 0x41AD20 (thiscall, no arguments; ret 0; returns this): the constructor. The pool gets blocks of 0x80 bytes, 0x20 per chunk, no
+       debug (0x588820 on the pool at +0); creations and +0x1C are zeroed. */
+    CPileManager *Construct();
 };
 
 static_assert(offsetof(CPileManager, creations) == 0x18, "creations");
+static_assert(offsetof(CPileManager, field1C) == 0x1C, "field1C");
 
 }
 
 /* the hook entry (thiscall, nine stack arguments) */
+game::simulation::CPileManager *CC_THISCALL S4R_CPileManager_Construct(game::simulation::CPileManager *self); /* 0x41AD20 (ret 0; returns self) */
 int CC_THISCALL S4R_CPileManager_Create(game::simulation::CPileManager *self, int x, int y, uint8_t pileKind, int amount,
                                         unsigned roleKind, uint8_t byte4A, uint8_t byte49, uint16_t word4C, uint16_t word4E);
 void CC_THISCALL S4R_CPileManager_DepositNear(game::simulation::CPileManager *self, int x, int y, int value, int count);

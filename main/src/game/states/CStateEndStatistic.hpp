@@ -37,6 +37,8 @@ public:
        (0xA0BB88, right after the 100 entries of StatDetailEntry; the dialog procedure 0x538AF0 stores it) and the ten control ids
        of the first and the second text of a row (0x5FDBB4 and 0x5FDBDC) */
     static int &DetailScroll() { return GAME_VAR(int, 0x00A0BB88); }
+    /* the row count of the last InitDetails (0xA0BB8C, right after the scroll position) */
+    static int &DetailRowCount() { return GAME_VAR(int, 0x00A0BB8C); }
     static const int *DetailControlsA() { return reinterpret_cast<const int *>(0x005FDBB4); }
     static const int *DetailControlsB() { return reinterpret_cast<const int *>(0x005FDBDC); }
     static void *&Obj653FA8() { return GAME_VAR(void *, 0x00653FA8); }
@@ -52,6 +54,7 @@ public:
     static void CC_CDECL UpdateStatistic();        /* 0x540cf0: the value columns of the page (_Statistic.cpp) */
     static void CC_CDECL SetDetailHeaders();       /* 0x535bf0: the three header texts of dialog 0x15 (_Details.cpp) */
     static void CC_CDECL SetDetailRows();          /* 0x535b00: the ten rows of dialog 0x15 (font and two texts; _Details.cpp) */
+    static bool CC_CDECL DetailsDialogProc(int event, int ctrl, int param); /* 0x538af0: the message procedure of dialog 0x15 (CStateEndStatistic_DetailsDialogProc.cpp) */
     static void CC_CDECL InitDetails(int player);  /* 0x535c60: the rows of the details of one player (_InitDetails.cpp) */
 };
 }

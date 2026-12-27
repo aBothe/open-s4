@@ -45,9 +45,6 @@ const int *ColorIcons() { return reinterpret_cast<const int *>(0x005FDC04); }
 const int *RaceIcons() { return reinterpret_cast<const int *>(0x005FDC44); }
 const int *TeamIcons() { return reinterpret_cast<const int *>(0x005FDC20); }
 
-/* the row count of the last InitDetails (0xA0BB8C, right after the scroll position) */
-int &DetailRowCount() { return GAME_VAR(int, 0x00A0BB8C); }
-
 /* the player's word at +0x106C of its block (0x4BA280); the getter is not named in CStatistic yet. The blocks are 0x1128 bytes */
 uint32_t PlayerWord106C(const game::statistics::CStatistic &stats, uint32_t player)
 {
