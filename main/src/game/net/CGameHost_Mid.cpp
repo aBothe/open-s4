@@ -207,8 +207,8 @@ uint32_t game::net::CGameHost::ReceivedPayloadLength()
    record (0xA312BC). A CEvn_Logic built from them goes to SendAMessage. The globals are not named yet. The name is a guess. */
 bool game::net::CGameHost::OnRecordEvent(const void *record)
 {
-    constexpr uintptr_t kBuffer = 0xA3129C, kType = 0xA312A0, kWParam = 0xA312A4, kLParam = 0xA312A8;
-    constexpr uintptr_t kBlockPtr = 0xA312B4, kBlockArea = 0xA312BC, kLogicLen = 0xA312B8, kPlayer = 0xA312BA;
+    const uintptr_t kBuffer = EXE_ADDRESS(0xA3129C), kType = EXE_ADDRESS(0xA312A0), kWParam = EXE_ADDRESS(0xA312A4), kLParam = EXE_ADDRESS(0xA312A8);
+    const uintptr_t kBlockPtr = EXE_ADDRESS(0xA312B4), kBlockArea = EXE_ADDRESS(0xA312BC), kLogicLen = EXE_ADDRESS(0xA312B8), kPlayer = EXE_ADDRESS(0xA312BA);
     const uint16_t length = static_cast<uint16_t>(ReceivedPayloadLength());
     __builtin_memcpy(reinterpret_cast<void *>(kBuffer), record, length);
     uint32_t logicBlock = *reinterpret_cast<const uint32_t *>(kBlockPtr);

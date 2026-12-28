@@ -216,7 +216,7 @@ static void OnZoom(CStateGame *self, const CEvn_Event *ev)
                      "fmull  %[k]\n\t"
                      "calll  *%[ftol]\n\t"
                      : "=a"(step)
-                     : [v] "m"(v), [k] "m"(*(const double *)0x005D90A8), [ftol] "m"(kFtol)
+                     : [v] "m"(v), [k] "m"(*(const double *)EXE_ADDRESS(0x005D90A8)), [ftol] "m"(kFtol)
                      : "edx", "ecx", "st", "memory");
     int       zoom = 0xE0000 - step;
     long long z    = (unsigned)zoom;

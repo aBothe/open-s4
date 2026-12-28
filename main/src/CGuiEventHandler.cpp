@@ -327,7 +327,7 @@ int32_t CountdownTicks(int32_t start, int32_t tick)
     int32_t result;
     __asm__ volatile("fildl  %[start]\n\t"
                      "fildl  %[tick]\n\t"
-                     "fmuls  0x005D6548\n\t"
+                     "fmuls  _S4R_ExeImage+0x1D6548\n\t"
                      ".byte 0xDE, 0xE9\n\t" /* fsubp st(1), st: st(1) = st(1) - st(0), pop */
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
@@ -345,7 +345,7 @@ int32_t ScaledTicks(int32_t tick)
 {
     int32_t result;
     __asm__ volatile("fildl  %[tick]\n\t"
-                     "fmuls  0x005D6548\n\t"
+                     "fmuls  _S4R_ExeImage+0x1D6548\n\t"
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)

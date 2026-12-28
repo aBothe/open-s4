@@ -40,15 +40,15 @@ namespace game::simulation {
 namespace {
 
 /* the neighbour offsets of the ring scan (dx, dy bytes, four bytes per pair) at 0x66E6EC */
-inline const int8_t *NeighbourOffsetTable() { return reinterpret_cast<const int8_t *>(0x66E6ECu); }
+inline const int8_t *NeighbourOffsetTable() { return reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x66E6ECu)); }
 /* the dword table of the ratio entries (indexed by 7 - q) at 0x62C1F0 */
-inline uint32_t &RatioTableEntryAt(uint32_t index) { return *reinterpret_cast<uint32_t *>(0x62C1F0u + 4u * index); }
+inline uint32_t &RatioTableEntryAt(uint32_t index) { return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x62C1F0u) + 4u * index); }
 /* the level table of the Viking and the other races (indexed by 4 - q) at 0x62C1DC */
-inline uint32_t &LevelTableFirstEntry() { return *reinterpret_cast<uint32_t *>(0x62C1DCu); }
+inline uint32_t &LevelTableFirstEntry() { return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x62C1DCu)); }
 /* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
-inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(0x5D78ACu); }
+inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(EXE_ADDRESS(0x5D78ACu)); }
 /* the byte global at 0x732BB0 added to the health step (its name is not known) */
-inline const uint8_t &HealthStepByte() { return *reinterpret_cast<const uint8_t *>(0x732BB0u); }
+inline const uint8_t &HealthStepByte() { return *reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x732BB0u)); }
 /* the dword global at 0x5CB7F8 read by Slot36 (its name is not known) */
 /* the dword at 0x5CB7F8 added to the catapult's timer (lastTickD0): the name is a guess from that use */
 inline const uint32_t &CatapultTimerInterval() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005CB7F8u)); }
@@ -425,11 +425,11 @@ uint32_t game::simulation::CCatapult::LevelTableEntry()
         if (mana > cap) {
             mana = cap;
         }
-        return LevelTablePick(0x62C1DCu, (mana * 4u) / cap);
+        return LevelTablePick(EXE_ADDRESS(0x62C1DCu), (mana * 4u) / cap);
     }
     const uint32_t ammo = ammoCount;
     const uint32_t capacity = typeRecord->ammoCapacity54;
-    return LevelTablePick(0x62C1DCu, (ammo * 4u) / capacity);
+    return LevelTablePick(EXE_ADDRESS(0x62C1DCu), (ammo * 4u) / capacity);
 }
 
 CC_THISCALL uint32_t S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *self)

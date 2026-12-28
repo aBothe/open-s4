@@ -32,8 +32,8 @@ public:
     static const uint32_t kEntryVectorHeaderStride = 0x10;
     static const uint32_t kEntry24Size = 0x24;          /* the entries of that vector */
 
-    static const uint32_t kVtable = 0x5F5264;           /* CEcoManager's vtable, written first by the destructor body */
-    static const uint32_t kBaseVtable = 0x5F53BC;       /* IAIEcoManager's vtable, written last by the destructor body */
+    static inline const uint32_t kVtable = EXE_ADDRESS(0x5F5264);           /* CEcoManager's vtable, written first by the destructor body */
+    static inline const uint32_t kBaseVtable = EXE_ADDRESS(0x5F53BC);       /* IAIEcoManager's vtable, written last by the destructor body */
     static const uint32_t kPlayerCount = 0x53;          /* players: the per-player loops and the arrays of the destructor body */
     static const uint32_t kSubArrayC_Size = 0xA10;
 

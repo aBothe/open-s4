@@ -23,7 +23,13 @@
 typedef struct lua_State lua_State;
 /* S4REBUILD: altered from upstream, see README.S4R.md */
 #ifdef LUA_STATE_AT
-#define lua_state	(*(lua_State **)(LUA_STATE_AT))
+/* the address is one of the game build the DLL was written for; the DLL relocates it (main/src/engine/ExeImage.hpp) */
+#ifdef __cplusplus
+extern "C" unsigned char S4R_ExeImage[];
+#else
+extern unsigned char S4R_ExeImage[];
+#endif
+#define lua_state	(*(lua_State **)(S4R_ExeImage + ((LUA_STATE_AT) - 0x400000)))
 #else
 extern lua_State *lua_state;
 #endif

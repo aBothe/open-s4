@@ -273,7 +273,7 @@ struct ConfigVarDef {
 using config::ConfigVarDef;
 
 static const ConfigVarDef kConfigVars[] = {
-#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) {var, section, key, def, guard, bit},
+#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) {EXE_ADDRESS(var), section, key, def, EXE_ADDRESS(guard), bit},
 #include "config/configvars.inc"
 #undef CONFIG_VAR
 };

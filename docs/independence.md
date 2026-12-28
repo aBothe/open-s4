@@ -58,8 +58,10 @@ before any other initialiser. Use sites stay as they are. So far the translation
   the first hit is replaced by a jump to the translated function. Targets must be at least 5 bytes apart (they are).
  A debugger passes this exception on, so the test scripts for cdb need no change.
 - Static constants that hold an address are `static inline const`, not `constexpr`.
+- Inline assembly names the array (`_S4R_ExeImage+0x…`; `push offset` has to be written as `.byte 0x68` and `.long`), and
+  `lua.h` reaches the Lua state through it. No unrelocated operand in the DLL is an address the sources name.
 - Open: the hook-table keys (translated at install), 16 `case`/`static_assert` sites (a `case` with a 1516 literal will
-  not match a translated value), inline assembly literals, the translation table itself, and the check that no address
+  not match a translated value), the translation table itself, and the check that no address
   used by an installed hook is unlocated or only inferred.
 - The relocations also hold literal plus member offset (`0x5C53F4` for `0x5C53F0 + 4`): translate by the nearest
   preceding table entry. A base biased below its table needs a look when the table is built.

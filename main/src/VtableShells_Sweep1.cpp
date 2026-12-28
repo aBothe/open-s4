@@ -19,8 +19,8 @@ __attribute__((naked)) void CC_THISCALL S4R_CS4InvalidMapException_DtorBody_4041
 {
     __asm__ __volatile__(
         ".intel_syntax noprefix\n"
-        "mov dword ptr [ecx], 0x5C1B88\n"
-        "jmp dword ptr [0x5C1068]\n"
+        "mov dword ptr [ecx], offset _S4R_ExeImage+0x1C1B88\n"
+        "jmp dword ptr [_S4R_ExeImage+0x1C1068]\n"
         ".att_syntax\n");
 }
 

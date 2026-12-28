@@ -130,22 +130,22 @@ public:
     void SetIndexWave(int wave, int first, int count)
     {
         switch (wave) {
-        case 1: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C112C))(this, first, count); break;
-        case 2: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C110C))(this, first, count); break;
-        case 3: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1108))(this, first, count); break;
-        case 4: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1104))(this, first, count); break;
-        case 5: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1128))(this, first, count); break;
-        case 6: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1124))(this, first, count); break;
-        case 7: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C10FC))(this, first, count); break;
-        case 8: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1100))(this, first, count); break;
-        case 9: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1110))(this, first, count); break;
-        case 10: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1114))(this, first, count); break;
-        case 11: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1118))(this, first, count); break;
-        case 12: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C111C))(this, first, count); break;
-        case 13: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1120))(this, first, count); break;
-        case 14: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1170))(this, first, count); break;
-        case 15: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1174))(this, first, count); break;
-        case 16: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1178))(this, first, count); break;
+        case 1: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C112C)))(this, first, count); break;
+        case 2: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C110C)))(this, first, count); break;
+        case 3: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1108)))(this, first, count); break;
+        case 4: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1104)))(this, first, count); break;
+        case 5: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1128)))(this, first, count); break;
+        case 6: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1124)))(this, first, count); break;
+        case 7: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C10FC)))(this, first, count); break;
+        case 8: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1100)))(this, first, count); break;
+        case 9: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1110)))(this, first, count); break;
+        case 10: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1114)))(this, first, count); break;
+        case 11: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1118)))(this, first, count); break;
+        case 12: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C111C)))(this, first, count); break;
+        case 13: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1120)))(this, first, count); break;
+        case 14: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1170)))(this, first, count); break;
+        case 15: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1174)))(this, first, count); break;
+        case 16: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(EXE_ADDRESS(0x005C1178)))(this, first, count); break;
         default: break;
         }
     }

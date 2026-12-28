@@ -694,5 +694,5 @@ void CC_THISCALL S4R_CAIMain_NoOpSlot14(CAIMain *self, int arg)
    the callee's ret size. ecx is not read on entry (the original overwrites it). */
 __attribute__((naked)) void CC_THISCALL S4R_CAIMain_Slot2(void)
 {
-    __asm__("movl 0x65f36c, %ecx\n\tmovl (%ecx), %eax\n\tjmpl *(%eax)");
+    __asm__("movl _S4R_ExeImage+0x25F36C, %ecx\n\tmovl (%ecx), %eax\n\tjmpl *(%eax)");
 }

@@ -135,7 +135,7 @@ static void SendZoomEvent(CStateGame *g, bool signedDword)
     long long span = (long long)(unsigned)(g->Zoom() - ZOOM_MIN);
     unsigned  param;
     __asm__ volatile("fildll %[s]\n\t"
-                     "fmull  0x005D90B0\n\t"
+                     "fmull  _S4R_ExeImage+0x1D90B0\n\t"
                      "calll  *%[ftol]\n\t"
                      : "=a"(param)
                      : [s] "m"(span), [ftol] "m"(kFtol)

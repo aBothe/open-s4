@@ -8,7 +8,7 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForcePriestsRoman ((const void *)0x5F7934)
+#define VTBL_CAITaskForcePriestsRoman ((const void *)EXE_ADDRESS(0x5F7934))
 
 class CAITaskForcePriestsRoman : public CAITaskForcePriests {
 public:
