@@ -1,7 +1,7 @@
 /* config/ConfigSection.hpp - one configuration section ([NAME] of a Config\*.cfg file): the 0x20-byte element of the section list
- * of CConfigManager (CConfigManager::list, see FindSection 0x598180). The constructor 0x595370 (not rebuilt, thiscall, one
- * argument: the name, const std::string &; ret 4; returns this) copies the name into +0x00, sets the compare and alloc bytes of
- * the key map at +0x10 and +0x11, makes an empty key map there (head node allocated at +0x14, multi 0 at +0x18, size 0 at +0x1C).
+ * of CConfigManager (CConfigManager::list, see FindSection 0x598180). ConstructWithName (0x595370, rebuilt in
+ * ConfigSection_Construct.cpp) copies the name into +0x00, sets the compare and alloc bytes of the key map at +0x10 and +0x11,
+ * makes an empty key map there (head node allocated at +0x14, multi 0 at +0x18, size 0 at +0x1C).
  * The key map is a std::map<std::string, CConfigVar *>-like tree (the elements are configuration variables; GetInt 0x598270 calls
  * virtual slot 0 of the element). The type name is a guess. */
 #ifndef S4R_CONFIG_CONFIGSECTION_HPP
@@ -18,6 +18,10 @@ class CConfigVar;
 struct ConfigSection {
     msvc6::MsvcString name; /* +0x00: the section's name (std::string, copied by the constructor) */
     msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>> keys; /* +0x10: the std::map of the section's keys (0x10 bytes: head +0x14, size +0x1C) */
+
+    /* 0x595370 (thiscall, one stack argument: the name, a const std::string * (the pointer itself); ret 4; returns this): the
+     * constructor of a section block (ConfigSection_Construct.cpp). Called on a new 0x20-byte block by FindSection. */
+    ConfigSection *ConstructWithName(const msvc6::MsvcString *sectionName);
 
     /* 0x595CF0 (thiscall, one stack argument: the file path; ret 4; bool in al): writes the section as text to the file (the
        header, the [name] line, one line per key, "}"). The key elements are CConfigVar pointers (ConfigSection_Write.cpp) */
@@ -54,6 +58,10 @@ bool CC_THISCALL S4R_ConfigSection_Write(config::ConfigSection *self, const char
 /* 0x599BB0 (thiscall: ecx = the key map of a section, one stack argument: the key (const std::string &); ret 4; returns the address
  * of the element of the key, inserted when missing). Called on ConfigSection::keys (CConfigManagerValues.cpp). */
 void *CC_THISCALL S4R_ConfigSection_KeyValue_599BB0(msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>> *keys, const msvc6::MsvcString *key);
+
+/* hook thunk of config::ConfigSection::ConstructWithName (0x595370, ConfigSection_Construct.cpp): thiscall, one stack argument (the
+ * name), ret 4; returns this */
+config::ConfigSection *CC_THISCALL S4R_ConfigSection_ConstructWithName(config::ConfigSection *self, const msvc6::MsvcString *sectionName);
 
 /* hook thunks of the stores above (ConfigSection_Store.cpp): thiscall, the stack arguments of each address */
 void CC_THISCALL S4R_ConfigSection_StoreInt(config::ConfigSection *self, const msvc6::MsvcString *key, int32_t value); /* 0x595920 */

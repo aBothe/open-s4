@@ -21,6 +21,7 @@
    The first 'task' lookup (before 'dir') is made and its value is dropped, as the original does. */
 #include "s4.h"
 #include "io/FileCommon.hpp"
+#include "io/ReadWholeFile.hpp"
 #include "game/names/NameValueMapHolder.hpp"
 #include "game/roles/GoalTableConstruct.hpp"
 
@@ -109,7 +110,7 @@ void LoadJob(AdvXmlDocument *document, void *map, void *gfx, GoalTable *self, ui
 bool ConstructLoadJobInfo(GoalTable *self)
 {
     uint32_t size = 0;
-    uint8_t *buffer = reinterpret_cast<goal_table_raw::ReadFileTextFn>(0x0058A8C0u)(kJobInfoFileName, &size);
+    uint8_t *buffer = S4R_ReadWholeFile(kJobInfoFileName, &size);
     if (buffer == nullptr) {
         return false;
     }

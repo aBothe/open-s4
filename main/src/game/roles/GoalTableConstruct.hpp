@@ -36,8 +36,6 @@ using ListEraseFn = void *(CC_THISCALL *)(void *list, void *out, uint32_t first,
 using NameValueFn = int32_t(CC_THISCALL *)(void *map, const msvc6::MsvcString *name);
 /* 0x005994E0 (cdecl, no arguments; ret 0): the object of the anim list names (the object's vfunc slot 8 gives the value of a name) */
 using AnimDefinesFn = void *(CC_CDECL *)();
-/* 0x0058A8C0 (cdecl, the file name and the out size; ret 0): reads the file and returns its buffer */
-using ReadFileTextFn = uint8_t *(CC_CDECL *)(const char *name, uint32_t *size);
 /* 0x004F69B0 (cdecl, the format and one string; ret 0): the trace print of the load errors */
 using PrintFn = void(CC_CDECL *)(const char *format, const char *name);
 } /* namespace goal_table_raw */

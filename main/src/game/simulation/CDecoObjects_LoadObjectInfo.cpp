@@ -23,6 +23,7 @@
 #include "UnwindGuard.hpp"
 #include "s4.h"
 #include "io/FileCommon.hpp"
+#include "io/ReadWholeFile.hpp"
 #include "io/xml/AdvXmlBridge.h"
 #include "config/CConfigManager.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -30,9 +31,6 @@
 namespace game::simulation {
 
 namespace {
-
-/* 0x0058A8C0 (cdecl, two arguments: the file name, the out size; ret 0; returns the buffer). Not rebuilt: called by address. */
-using ReadFileTextFn = uint8_t *(CC_CDECL *)(const char *name, uint32_t *size);
 
 /* the file name of the 0x626B6C literal, also the name of the CBBFileException */
 constexpr const char kObjectInfoFileName[] = "GameData\\ObjectInfo.xml";
@@ -129,7 +127,7 @@ void LoadEntry(AdvXmlDocument *document, CDecoObjects *self, const AdvXmlElement
 void CDecoObjects::LoadObjectInfo()
 {
     uint32_t bufferSize = 0;
-    uint8_t *buffer = reinterpret_cast<ReadFileTextFn>(static_cast<uintptr_t>(0x0058A8C0u))(kObjectInfoFileName, &bufferSize);
+    uint8_t *buffer = S4R_ReadWholeFile(kObjectInfoFileName, &bufferSize);
     if (buffer == nullptr) {
         return;
     }

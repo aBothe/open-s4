@@ -577,6 +577,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/states/ProblemReportDialog.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
+#include "io/ReadWholeFile.hpp"
 #include "io/CMapFile.hpp"
 #include "io/Cipher.hpp"
 #include "io/FileLookup.hpp"
@@ -972,6 +973,8 @@ static const hooks::Hook kHooks[] = {
     {0x0057AB40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_OnGameInitFinished, "game::net::CGameHost::OnGameInitFinished (0x57AB40; handler slot 0x7C; thiscall; ret 4; al = 1; name is a guess; SEH frame not reproduced)"},
     {0x0057EA30, {0x6A, 0xFF, 0x68, 0x31, 0xEA}, (void *)S4R_CSimpleNet_Construct, "CSimpleNet::Construct (0x57EA30)"},
     {0x005880B0, {0x51, 0x53, 0x55, 0x8B, 0x6C}, (void *)S4R_CGfxManager_FindImageEntry, "CGfxManager::FindImageEntry (0x5880B0; thiscall; ret 0x18)"},
+    {0x00595370, {0x6A, 0xFF, 0x68, 0x14, 0xFF}, (void *)S4R_ConfigSection_ConstructWithName, "config::ConfigSection::ConstructWithName (0x595370; thiscall; one argument: the name; ret 4; returns this)"},
+    {0x0058A8C0, {0x6A, 0xFF, 0x68, 0x9A, 0xF3}, (void *)S4R_ReadWholeFile, "io::ReadWholeFile (0x58A8C0; cdecl; two arguments; ret 0)"},
     {0x00588970, {0x51, 0x8A, 0x44, 0x24, 0x08}, (void *)S4R_CFile_AppendModeText, "CFile::AppendModeText (0x588970; thiscall; ret 8)"},
     {0x004EE380, {0x6A, 0xFF, 0x68, 0x4C, 0x99}, (void *)S4R_CGameSettings_ReadMapFileChecksum, "CGameSettings::ReadMapFileChecksum"},
     {0x004F5250, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CTextManager_Load, "CTextManager::Load"},

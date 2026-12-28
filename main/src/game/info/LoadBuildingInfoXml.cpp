@@ -21,6 +21,7 @@
 #include "UnwindGuard.hpp"
 #include "s4.h"
 #include "io/FileCommon.hpp"
+#include "io/ReadWholeFile.hpp"
 #include "io/xml/AdvXmlBridge.h"
 #include "config/CConfigManager.hpp"
 #include "game/names/CNameValueMap.hpp"
@@ -33,9 +34,6 @@
 namespace game::info {
 
 namespace {
-
-/* 0x0058A8C0 (cdecl, two arguments: the file name, the out size; ret 0; returns the buffer). Not rebuilt: called by address. */
-using ReadFileTextFn = uint8_t *(CC_CDECL *)(const char *name, uint32_t *size);
 
 /* the two file names (the literals 0x6281F8 and 0x628214) */
 constexpr const char kBuildingInfoFileName[] = "GameData\\BuildingInfo.xml";
@@ -511,7 +509,7 @@ void LoadBuildingTriggerDocument(uint8_t *buffer, uint32_t bufferSize)
 void CC_THISCALL S4R_LoadBuildingInfoXml_420B50(void *self)
 {
     uint32_t infoSize = 0;
-    uint8_t *infoBuffer = reinterpret_cast<ReadFileTextFn>(static_cast<uintptr_t>(0x0058A8C0u))(kBuildingInfoFileName, &infoSize);
+    uint8_t *infoBuffer = S4R_ReadWholeFile(kBuildingInfoFileName, &infoSize);
     if (infoBuffer == nullptr)
         return;
     LoadBuildingInfoDocument(self, infoBuffer, infoSize);
@@ -519,7 +517,7 @@ void CC_THISCALL S4R_LoadBuildingInfoXml_420B50(void *self)
     __builtin_memset(&game::roles::KindEntry::At(0), 0,
                      kKindTableZeroDwordCount * 4u);
     uint32_t triggerSize = 0;
-    uint8_t *triggerBuffer = reinterpret_cast<ReadFileTextFn>(static_cast<uintptr_t>(0x0058A8C0u))(kBuildingTriggerFileName, &triggerSize);
+    uint8_t *triggerBuffer = S4R_ReadWholeFile(kBuildingTriggerFileName, &triggerSize);
     if (triggerBuffer == nullptr)
         return;
     LoadBuildingTriggerDocument(triggerBuffer, triggerSize);

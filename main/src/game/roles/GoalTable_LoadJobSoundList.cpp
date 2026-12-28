@@ -11,6 +11,7 @@
    freed at the end. */
 #include "s4.h"
 #include "io/FileCommon.hpp"
+#include "io/ReadWholeFile.hpp"
 #include "game/names/NameValueMapHolder.hpp"
 #include "game/roles/GoalTableConstruct.hpp"
 
@@ -35,7 +36,7 @@ void ConstructLoadJobSoundList(GoalTable *self)
     __builtin_memset(reinterpret_cast<void *>(kJobSoundTableAddress), 0, kJobSoundTableDwords * sizeof(uint32_t));
 
     uint32_t size = 0;
-    uint8_t *buffer = reinterpret_cast<goal_table_raw::ReadFileTextFn>(0x0058A8C0u)(kJobSoundFileName, &size);
+    uint8_t *buffer = S4R_ReadWholeFile(kJobSoundFileName, &size);
     if (buffer == nullptr) {
         return;
     }
