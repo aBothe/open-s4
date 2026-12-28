@@ -63,6 +63,11 @@ function Get-GameProcess {
 # (System.Windows.Forms.Screen keeps the size of its first use, e.g. the 800x600 menu).
 function Save-Screenshot([string]$Name) {
     if (-not $Name) { return }
+    # the whole screen is captured, so only while the game is in front: never the user's desktop
+    [uint32]$owner = 0
+    [S4Test.User32]::GetWindowThreadProcessId([S4Test.User32]::GetForegroundWindow(), [ref]$owner) | Out-Null
+    $front = Get-Process -Id $owner -ErrorAction SilentlyContinue
+    if (-not $front -or $front.ProcessName -notlike "S4_Main*") { Write-Host "the game window is not in front: no screenshot"; return }
     $w = [S4Test.User32]::GetSystemMetrics(0); $h = [S4Test.User32]::GetSystemMetrics(1)
     $bmp = New-Object System.Drawing.Bitmap $w, $h
     $g = [System.Drawing.Graphics]::FromImage($bmp)
