@@ -1,28 +1,28 @@
 /*
- * MapAccessDecoder.cpp - the decoder object of MapAccess.dll (engine::mapaccess::MapAccessDecoder): its factory, constructor,
+ * MapAccessCompressor.cpp - the compressor object of MapAccess.dll (engine::mapaccess::MapAccessCompressor): its factory, constructor,
  * destructor, the delete wrapper and the scratch size. Listings: 0x19C03060, 0x19C039C0, 0x19C03A50, 0x19C030B0, 0x19C03080.
  */
 #include "msvc6.h"
 #include "engine/mapaccess/MapAccessMemory.hpp"
 #include "engine/mapaccess/MapAccessModel.hpp"
-#include "engine/mapaccess/MapAccessDecoder.hpp"
+#include "engine/mapaccess/MapAccessCompressor.hpp"
 
 namespace engine {
 namespace mapaccess {
 
 /* 0x19C03060 (cdecl, ret 0): the block of 0x18 bytes, then the constructor (the listing jumps to 0x19C039C0 with ecx = block) */
-MapAccessDecoder *MapAccessDecoder::New()
+MapAccessCompressor *MapAccessCompressor::New()
 {
     void *block = AllocateOperatorNew(kObjectBytes);
     if (block == nullptr)
         return nullptr;
-    return static_cast<MapAccessDecoder *>(block)->Construct();
+    return static_cast<MapAccessCompressor *>(block)->Construct();
 }
 
 /* 0x19C039C0 (thiscall, ret 0; returns this). The listing: window = operator new(0x10000); [window + 0xFF00 .. +0x10000) = 0
    (rep stosd of 0x40 dwords); position = 0; model.Construct() on this + 8; fillWords = operator new(0x10000), every word 0xFFFF
    (the listing's loop writes the words at offsets 0, 2 .. 0xFFFE). */
-MapAccessDecoder *MapAccessDecoder::Construct()
+MapAccessCompressor *MapAccessCompressor::Construct()
 {
     window = static_cast<uint8_t *>(AllocateOperatorNew(kWindowBytes));
     __builtin_memset(window + kZeroedTailOffset, 0, kZeroedTailBytes);
@@ -36,7 +36,7 @@ MapAccessDecoder *MapAccessDecoder::Construct()
 
 /* 0x19C03A50 (thiscall, ret 0; the listing's eax is not a result). The listing: operator delete(fillWords), model.Destruct(),
    operator delete(window) */
-void MapAccessDecoder::Destruct()
+void MapAccessCompressor::Destruct()
 {
     FreeOperatorDelete(fillWords);
     model.Destruct();
@@ -44,7 +44,7 @@ void MapAccessDecoder::Destruct()
 }
 
 /* 0x19C030B0 (cdecl, one argument; ret 0): the listing calls Destruct (ecx = self) and operator delete(self) when self is not null */
-void MapAccessDecoder::Delete(MapAccessDecoder *self)
+void MapAccessCompressor::Delete(MapAccessCompressor *self)
 {
     if (self != nullptr) {
         self->Destruct();
@@ -53,47 +53,47 @@ void MapAccessDecoder::Delete(MapAccessDecoder *self)
 }
 
 /* 0x19C03080 (cdecl, one argument; ret 0): eax = bytes + (bytes >> 1) + 0x20 (unsigned) */
-uint32_t MapAccessDecoder::ScratchBufferSize(uint32_t bytes)
+uint32_t MapAccessCompressor::ScratchBufferSize(uint32_t bytes)
 {
     return bytes + (bytes >> 1) + 0x20;
 }
 
 /* hook entry points */
 
-/* 0x19C039C0: MapAccessDecoder::Construct (thiscall, ret 0; returns this) */
-MapAccessDecoder *CC_THISCALL S4R_MapAccessDecoder_Construct(MapAccessDecoder *self)
+/* 0x19C039C0: MapAccessCompressor::Construct (thiscall, ret 0; returns this) */
+MapAccessCompressor *CC_THISCALL S4R_MapAccessCompressor_Construct(MapAccessCompressor *self)
 {
-    MapAccessDecoder *result = self->Construct();
+    MapAccessCompressor *result = self->Construct();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x19C03A50: MapAccessDecoder::Destruct (thiscall, ret 0) */
-void CC_THISCALL S4R_MapAccessDecoder_Destruct(MapAccessDecoder *self)
+/* 0x19C03A50: MapAccessCompressor::Destruct (thiscall, ret 0) */
+void CC_THISCALL S4R_MapAccessCompressor_Destruct(MapAccessCompressor *self)
 {
     self->Destruct();
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x19C03060: MapAccessDecoder::New (cdecl, ret 0) */
-MapAccessDecoder *CC_CDECL S4R_MapAccessDecoder_New()
+/* 0x19C03060: MapAccessCompressor::New (cdecl, ret 0) */
+MapAccessCompressor *CC_CDECL S4R_MapAccessCompressor_New()
 {
-    MapAccessDecoder *result = MapAccessDecoder::New();
+    MapAccessCompressor *result = MapAccessCompressor::New();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x19C030B0: MapAccessDecoder::Delete (cdecl, ret 0) */
-void CC_CDECL S4R_MapAccessDecoder_Delete(MapAccessDecoder *self)
+/* 0x19C030B0: MapAccessCompressor::Delete (cdecl, ret 0) */
+void CC_CDECL S4R_MapAccessCompressor_Delete(MapAccessCompressor *self)
 {
-    MapAccessDecoder::Delete(self);
+    MapAccessCompressor::Delete(self);
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x19C03080: MapAccessDecoder::ScratchBufferSize (cdecl, ret 0) */
-uint32_t CC_CDECL S4R_MapAccessDecoder_ScratchBufferSize(uint32_t bytes)
+/* 0x19C03080: MapAccessCompressor::ScratchBufferSize (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_MapAccessCompressor_ScratchBufferSize(uint32_t bytes)
 {
-    const uint32_t size = MapAccessDecoder::ScratchBufferSize(bytes);
+    const uint32_t size = MapAccessCompressor::ScratchBufferSize(bytes);
     S4R_NO_TAIL_JUMP();
     return size;
 }

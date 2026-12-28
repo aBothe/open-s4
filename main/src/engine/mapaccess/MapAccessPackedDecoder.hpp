@@ -1,7 +1,7 @@
 /*
  * MapAccessPackedDecoder.hpp - engine::mapaccess::MapAccessPackedDecoder, the packed format's decoder object (0x98 bytes) as
  * MapAccess.dll (image base 0x19C00000) has it. The same layout as io::PackedDecoder; the tables are the DLL's own. The name
- * is a guess from the layout. It is a different object from MapAccessDecoder (0x18 bytes, the unpacker's object).
+ * is a guess from the layout. It is a different object from MapAccessCompressor (0x18 bytes, the compressor).
  *   +0x00 window:    the 64 KB window (its last 0x100 bytes are zero)
  *   +0x04 position:  the position in the window
  *   +0x08 table:     the code table (Table, 0x88 bytes): the counts, the 16 groups and the sorted symbols

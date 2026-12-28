@@ -16,7 +16,7 @@
 #include "engine/mapaccess/RebuiltMapAccess.hpp"
 #include "engine/mapaccess/MapAccessHooks.hpp"
 #include "engine/mapaccess/MapAccessModel.hpp"
-#include "engine/mapaccess/MapAccessDecoder.hpp"
+#include "engine/mapaccess/MapAccessCompressor.hpp"
 #include "engine/mapaccess/MapAccessPackedEncoder.hpp"
 #include "engine/mapaccess/MapAccessPackedDecoder.hpp"
 
@@ -136,11 +136,11 @@ const engine::DllHook kHooks[] = {
     {0x19C02CD0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapCatalog_SetRecordC), "MapAccess::MapCatalog::SetRecordC (0x19C02CD0)"},
     {0x19C02CF0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapCatalog_SetRecordA), "MapAccess::MapCatalog::SetRecordA (0x19C02CF0)"},
     {0x19C02EA0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapCatalog_ReadSetup), "MapAccess::MapCatalog::ReadSetup (0x19C02EA0)"},
-    {0x19C03060, {0x6A, 0x18, 0xE8, 0xFF, 0x32}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessDecoder_New), "MapAccess::MapAccessDecoder::New (0x19C03060)"},
-    {0x19C03080, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessDecoder_ScratchBufferSize), "MapAccess::MapAccessDecoder::ScratchBufferSize (0x19C03080)"},
-    {0x19C030B0, {0x56, 0x8B, 0x74, 0x24, 0x08}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessDecoder_Delete), "MapAccess::MapAccessDecoder::Delete (0x19C030B0)"},
-    {0x19C039C0, {0x6A, 0xFF, 0x68, 0xC3, 0x67}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessDecoder_Construct), "MapAccess::MapAccessDecoder::Construct (0x19C039C0)"},
-    {0x19C03A50, {0x6A, 0xFF, 0x68, 0xE3, 0x67}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessDecoder_Destruct), "MapAccess::MapAccessDecoder::Destruct (0x19C03A50)"},
+    {0x19C03060, {0x6A, 0x18, 0xE8, 0xFF, 0x32}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessCompressor_New), "MapAccess::MapAccessCompressor::New (0x19C03060)"},
+    {0x19C03080, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessCompressor_ScratchBufferSize), "MapAccess::MapAccessCompressor::ScratchBufferSize (0x19C03080)"},
+    {0x19C030B0, {0x56, 0x8B, 0x74, 0x24, 0x08}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessCompressor_Delete), "MapAccess::MapAccessCompressor::Delete (0x19C030B0)"},
+    {0x19C039C0, {0x6A, 0xFF, 0x68, 0xC3, 0x67}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessCompressor_Construct), "MapAccess::MapAccessCompressor::Construct (0x19C039C0)"},
+    {0x19C03A50, {0x6A, 0xFF, 0x68, 0xE3, 0x67}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessCompressor_Destruct), "MapAccess::MapAccessCompressor::Destruct (0x19C03A50)"},
     {0x19C04690, {0x56, 0x57, 0x8B, 0xF1, 0x68}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessModel_AllocateCounts), "MapAccess::MapAccessModel::AllocateCounts (0x19C04690)"},
     {0x19C046C0, {0x8B, 0x01, 0x50, 0xE8, 0x98}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessModel_FreeCounts), "MapAccess::MapAccessModel::FreeCounts (0x19C046C0)"},
     {0x19C046D0, {0x8B, 0x4C, 0x24, 0x04, 0x83}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessModel_SortSymbols), "MapAccess::MapAccessModel::SortSymbols (0x19C046D0)"},

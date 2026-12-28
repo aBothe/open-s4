@@ -1,5 +1,5 @@
 /*
- * MapAccessModel.hpp - engine::mapaccess::MapAccessModel, the 12-byte symbol model at +0x08 of MapAccessDecoder (MapAccess.dll,
+ * MapAccessModel.hpp - engine::mapaccess::MapAccessModel, the 12-byte symbol model at +0x08 of MapAccessCompressor (MapAccess.dll,
  * image base 0x19C00000). The name is a guess from the layout and the functions that use it.
  *   +0x00 counts:  274 signed 16-bit counts (0x224 bytes), allocated by AllocateCounts; Rescale halves them
  *   +0x04 limit:   0x1000 after Construct (guess: the total at which the model is rescaled; its reader is not rebuilt)
