@@ -874,17 +874,17 @@ uintptr_t *CSettler::FillDrawRecord()
         drawn.flagX = 0;
         drawn.flagY = 0;
     }
-    drawn.stateKind = 0;
+    drawn.selectionMark = game::simulation::SelectionMark::None;
 
     if (HasFlag(ObjectFlags::Selected)) {
-        drawn.stateKind = ((uint8_t (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 27))(role, this);
+        drawn.selectionMark = static_cast<game::simulation::SelectionMark>(((uint8_t (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 27))(role, this));
         const uint32_t cap = HealthCap();
         if (cap != 0) {
             const uint32_t q = (7u * static_cast<uint32_t>(health)) / cap;
             drawn.frame = static_cast<uint8_t>(9u - static_cast<uint8_t>(q));
         }
     } else if (HasFlag(ObjectFlags::SelectedAux)) {
-        drawn.stateKind = 0x5B;
+        drawn.selectionMark = game::simulation::SelectionMark::SettlerAuxiliary;
     }
 
     if (HasFlag(ObjectFlags::SettlerTask | ObjectFlags::Bit21 | ObjectFlags::Bit22 | ObjectFlags::Stunned)) {

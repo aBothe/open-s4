@@ -8,6 +8,7 @@
 #ifndef S4R_CPRIESTROLE_HPP
 #define S4R_CPRIESTROLE_HPP
 
+#include "game/objects/SelectionMark.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "msvc6.h"
@@ -69,8 +70,8 @@ public:
        17, 24 and 25; other types set the settler's flag 0x80000000) */
     void HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev);
 
-    /* 0x452840 (slot 27, thiscall, one argument that is not used; ret 4): returns 0x5E (meaning not known) */
-    int Slot27Value() const { return 0x5E; }
+    /* 0x452840 (slot 27, thiscall, one argument that is not used; ret 4): returns the priest's selection mark */
+    game::simulation::SelectionMark OwnSelectionMark() const { return game::simulation::SelectionMark::Priest; }
 
     /* 0x4520C0 (slot 3, thiscall, one argument; ret 4): the walk re-registration (0x526010) of the argument */
     void WalkRegister(void *arg);
@@ -139,7 +140,7 @@ int CC_THISCALL S4R_CPriestRole_RoleId(game::roles::settlers::CPriestRole *self)
 game::roles::settlers::CPriestRole *CC_THISCALL S4R_CPriestRole_ScalarDelete(game::roles::settlers::CPriestRole *self, unsigned flags);
 uint32_t CC_THISCALL S4R_CPriestRole_Slot0Value(game::roles::settlers::CPriestRole *self);
 void CC_THISCALL S4R_CPriestRole_WalkRegister(game::roles::settlers::CPriestRole *self, void *arg);
-int CC_THISCALL S4R_CPriestRole_Slot27Value(game::roles::settlers::CPriestRole *self, int unused);
+int CC_THISCALL S4R_CPriestRole_OwnSelectionMark(game::roles::settlers::CPriestRole *self, int unused);
 void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self, void *stream);
 void *CC_THISCALL S4R_CPriestRole_MakeWalker(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler); /* 0x452100, ret 4 */
 void CC_THISCALL S4R_CPriestRole_Dump(game::roles::settlers::CPriestRole *self, void *stream); /* 0x452030, ret 4 */

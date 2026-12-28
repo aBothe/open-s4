@@ -5,6 +5,7 @@
 #ifndef S4R_DRAWRECORD_HPP
 #define S4R_DRAWRECORD_HPP
 
+#include "game/objects/SelectionMark.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectFlags.hpp"
 
@@ -68,7 +69,7 @@ struct DrawRecord {
     char        pad10[0x14 - 0x10];
     uint8_t     frame;             /* +0x14: the health frame of ships and catapults */
     uint8_t     level;             /* +0x15: the level of war ships and catapults */
-    uint8_t     stateKind;         /* +0x16: the second kind byte: the selection marks */
+    SelectionMark selectionMark;       /* +0x16: the mark drawn over a selected object */
     char        pad17;
     int32_t     flagX;             /* +0x18: from the building type record +0x2C (military) */
     int32_t     flagY;             /* +0x1C: from the building type record +0x30 (military) */
@@ -92,7 +93,7 @@ struct DrawRecord {
 
 static_assert(offsetof(DrawRecord, word0C) == 0x0C, "word0C");
 static_assert(offsetof(DrawRecord, frame) == 0x14, "frame");
-static_assert(offsetof(DrawRecord, stateKind) == 0x16, "stateKind");
+static_assert(offsetof(DrawRecord, selectionMark) == 0x16, "selectionMark");
 static_assert(offsetof(DrawRecord, flagX) == 0x18, "flagX");
 static_assert(offsetof(DrawRecord, word20) == 0x20, "word20");
 static_assert(offsetof(DrawRecord, ownerImage) == 0x48, "ownerImage");

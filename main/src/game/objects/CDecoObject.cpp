@@ -139,7 +139,7 @@ game::simulation::DrawRecord *CDecoObject::DrawImage(uint8_t drawKind, uint32_t 
     S4R_GfxGetObjectImage(resources::CGfxManager::Current(), reinterpret_cast<resources::GfxImage *>(&record), graphicsJob, frame,
                           direction); /* 0x5864E0 */
     record.SetKindAndVisibility(drawKind, flags);
-    record.stateKind = 0;
+    record.selectionMark = game::simulation::SelectionMark::None;
     return &record;
 }
 

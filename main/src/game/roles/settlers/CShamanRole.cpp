@@ -17,6 +17,7 @@
    0x452DA0, 0x452DB0, 0x452DD0), and slot 17 0x452DF0 (shared with CGeologistRole, not rebuilt).
    The original base constructor 0x45B200, the second base's destructor body 0x45B2D0 and the second base's slot 0
    (0x47B350, ret 0xC, thiscall) are called as they are. */
+#include "game/objects/SelectionMark.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -371,30 +372,30 @@ void *CShamanRole::SecondaryBase()
 
 /* the index table of the original at 0x45D0C0 (the word +0x0C minus 0x1E): 0 selects 0x5C, 1 selects 0x5D, 2 selects 0x5F,
    3 selects 0x5E, 4 is the default (1) */
-static const uint8_t GOAL_WORD_CASE_TABLE[0x22] = {
+static const uint8_t RANK_MARK_CASE_TABLE[0x22] = {
     0, 1, 4, 0, 1, 4, 0, 1, 4, 0, 1, 4, 0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 1
 };
 
-/* 0x45D060 (slot 27, stdcall, one argument: the settler; ret 4; returns the code): the settler is read from the stack (the
-   object in ecx is not used). The goal word (+0x0C) minus 0x1E selects a case through GOAL_WORD_CASE_TABLE; words outside
-   30 to 63 give 1. The meaning of the codes is not known (named after the value only). */
-int game::roles::settlers::CShamanRole::GoalWordCode(game::simulation::ObjectBase *settler)
+/* 0x45D060 (slot 27, stdcall, one argument: the settler; ret 4; returns the selection mark): the settler is read from the stack
+   (the object in ecx is not used). The kind (+0x0C) minus 0x1E selects a case through RANK_MARK_CASE_TABLE: the level of a
+   soldier, a squad leader or a priest; kinds outside 30 to 63 give the plain settler mark. */
+game::simulation::SelectionMark game::roles::settlers::CShamanRole::RankSelectionMark(game::simulation::ObjectBase *settler)
 {
     const unsigned index = static_cast<unsigned>(settler->type) - 0x1E;
     if (index > 0x21) {
-        return 1;
+        return game::simulation::SelectionMark::Settler;
     }
-    switch (GOAL_WORD_CASE_TABLE[index]) {
+    switch (RANK_MARK_CASE_TABLE[index]) {
     case 0:
-        return 0x5C;
+        return game::simulation::SelectionMark::SoldierSecondLevel;
     case 1:
-        return 0x5D;
+        return game::simulation::SelectionMark::SoldierThirdLevel;
     case 2:
-        return 0x5F;
+        return game::simulation::SelectionMark::SquadLeader;
     case 3:
-        return 0x5E;
+        return game::simulation::SelectionMark::Priest;
     default:
-        return 1;
+        return game::simulation::SelectionMark::Settler;
     }
 }
 
@@ -782,9 +783,9 @@ CC_THISCALL void S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *s
     S4R_NO_TAIL_JUMP();
 }
 
-int CC_STDCALL S4R_CShamanRole_GoalWordCode(game::simulation::ObjectBase *settler)
+int CC_STDCALL S4R_CShamanRole_RankSelectionMark(game::simulation::ObjectBase *settler)
 {
-    int result = game::roles::settlers::CShamanRole::GoalWordCode(settler);
+    int result = static_cast<int>(game::roles::settlers::CShamanRole::RankSelectionMark(settler));
     S4R_NO_TAIL_JUMP();
     return result;
 }

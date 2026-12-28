@@ -8,7 +8,7 @@
 
 /* CPriestRole.cpp - CPriestRole (CPriestRole.hpp): 0x452490 (QueueStep, slot 9), 0x4521E0 (LogicStep, slot 10), 0x452030 (Dump, slot 1),
    0x452510 (HandleEvent, slot 14), 0x4520D0 (Assign, slot 11), 0x451EA0 (ScalarDelete, slot 2), 0x451E80 (RoleId, slot 18),
-   0x451E90 (Slot0Value, slot 0), 0x4520C0 (WalkRegister, slot 3), 0x452840 (Slot27Value, slot 27) */
+   0x451E90 (Slot0Value, slot 0), 0x4520C0 (WalkRegister, slot 3), 0x452840 (OwnSelectionMark, slot 27) */
 #include "CFutureEvents.hpp"
 #include "s4.h"
 #include "game/CPlayerManager.hpp"
@@ -712,9 +712,9 @@ CC_THISCALL void S4R_CPriestRole_WalkRegister(game::roles::settlers::CPriestRole
     self->WalkRegister(arg);
 }
 
-CC_THISCALL int S4R_CPriestRole_Slot27Value(game::roles::settlers::CPriestRole *self, int unused)
+CC_THISCALL int S4R_CPriestRole_OwnSelectionMark(game::roles::settlers::CPriestRole *self, int unused)
 {
-    return self->Slot27Value();
+    return static_cast<int>(self->OwnSelectionMark());
 }
 
 void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self, void *stream)

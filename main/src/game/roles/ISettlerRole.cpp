@@ -21,6 +21,7 @@
  */
 
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40, 0x4504B0 */
+#include "game/objects/SelectionMark.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/map/TileRecord.hpp"
 #include "StoreVtable.hpp"
@@ -801,10 +802,10 @@ namespace game {
 namespace roles {
 
 /* 0x459890 (thiscall, one argument; ret 4) */
-int ISettlerRole::BaseReturnOne(int unused)
+game::simulation::SelectionMark ISettlerRole::BaseSelectionMark(int unused)
 {
     (void)unused;
-    return 1;
+    return game::simulation::SelectionMark::Settler;
 }
 
 /* 0x459870 (thiscall, no arguments; ret 0) */
@@ -850,9 +851,9 @@ uint32_t ISettlerRole::BaseReturnZero26(int unused)
 }
 }
 
-CC_THISCALL int S4R_ISettlerRole_BaseReturnOne(game::roles::ISettlerRole *self, int unused)
+CC_THISCALL int S4R_ISettlerRole_BaseSelectionMark(game::roles::ISettlerRole *self, int unused)
 {
-    int result = self->BaseReturnOne(unused);
+    int result = static_cast<int>(self->BaseSelectionMark(unused));
     S4R_NO_TAIL_JUMP();
     return result;
 }

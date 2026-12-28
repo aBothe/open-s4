@@ -5,6 +5,7 @@
 #ifndef S4R_ISETTLERROLE_HPP
 #define S4R_ISETTLERROLE_HPP
 
+#include "game/objects/SelectionMark.hpp"
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
@@ -291,8 +292,8 @@ public:
     };
 
 public:
-    /* 0x459890 (thiscall, one argument; ret 4): virtual slot 27 of the settler base, returns 1 (the argument is not used) */
-    int BaseReturnOne(int unused);
+    /* 0x459890 (thiscall, one argument; ret 4): virtual slot 27 of the settler base, returns the plain settler mark (the argument is not used) */
+    game::simulation::SelectionMark BaseSelectionMark(int unused);
 
     /* 0x459870 (thiscall, no arguments; ret 0): virtual slot 28, returns 0 */
     int BaseReturnZero();
@@ -411,7 +412,7 @@ void CC_THISCALL S4R_ISettlerRole_StartWalkTasks(game::roles::ISettlerRole *self
                                                  game::tasks::EntityTaskList *walk, unsigned wordA, unsigned wordB, unsigned flags);
 void CC_THISCALL S4R_ISettlerRole_WalkStep(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 void CC_CDECL S4R_ISettlerRole_LookupWalkRecord(unsigned index, game::roles::ISettlerRole::WalkRecord *out);
-int CC_THISCALL S4R_ISettlerRole_BaseReturnOne(game::roles::ISettlerRole *self, int unused);
+int CC_THISCALL S4R_ISettlerRole_BaseSelectionMark(game::roles::ISettlerRole *self, int unused);
 int CC_THISCALL S4R_ISettlerRole_BaseReturnZero(game::roles::ISettlerRole *self);
 uint8_t CC_THISCALL S4R_ISettlerRole_BaseReturnFalse(game::roles::ISettlerRole *self, int unused);
 uint32_t CC_THISCALL S4R_ISettlerRole_BaseReturnZero23(game::roles::ISettlerRole *self);

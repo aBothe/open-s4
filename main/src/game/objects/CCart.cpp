@@ -2041,7 +2041,7 @@ game::simulation::DrawRecord *game::simulation::CCart::StepAndDraw()
         S4R_GfxGetImage30(gfx, out, static_cast<unsigned>(race), 0x2Eu, 2, 0u, 0u, 0);
         StoreProgress(record);
     }
-    MarkSelection(record, 0x49, 0x5A);
+    MarkSelection(record, game::simulation::SelectionMark::LandVehicle, game::simulation::SelectionMark::LandVehicleAuxiliary);
     return &record;
 }
 

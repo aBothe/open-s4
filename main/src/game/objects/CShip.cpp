@@ -95,7 +95,7 @@ game::simulation::DrawRecord *CShip::StepAndDraw()
     }
 
     StoreMoverRecord(record, 2);
-    MarkSelection(record, 0x1B, 0x59);
+    MarkSelection(record, game::simulation::SelectionMark::Ship, game::simulation::SelectionMark::ShipAuxiliary);
     record.frame = 0;
     if (!HasFlag(ObjectFlags::Bit25))
         StoreProgress(record);

@@ -51,7 +51,7 @@ game::simulation::DrawRecord *game::simulation::CWheeler::StepAndDraw()
     if (HasFlag(ObjectFlags::UnderConstruction)) {
         StoreProgress(record);
     }
-    MarkSelection(record, 0x49, 0x5A);
+    MarkSelection(record, game::simulation::SelectionMark::LandVehicle, game::simulation::SelectionMark::LandVehicleAuxiliary);
     return &record;
 }
 

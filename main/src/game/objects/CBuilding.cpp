@@ -1095,7 +1095,7 @@ game::simulation::DrawRecord *game::simulation::CBuilding::StepAndDraw()
     void **const roleVtbl = *reinterpret_cast<void ***>(role);
     reinterpret_cast<void(CC_THISCALL *)(void *, void *, void *)>(roleVtbl[5])(role, this, &record);
     record.SetKindAndVisibility(static_cast<uint8_t>(kind), flags);
-    record.stateKind = HasFlag(ObjectFlags::Selected) ? 0x1C : 0;
+    record.selectionMark = HasFlag(ObjectFlags::Selected) ? game::simulation::SelectionMark::Building : game::simulation::SelectionMark::None;
     return &record;
 }
 

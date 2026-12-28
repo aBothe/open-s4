@@ -235,12 +235,12 @@ void game::simulation::CVehicle::StoreProgress(DrawRecord &record) const
     record.progress = 0xFFFEu - static_cast<uint32_t>(progressStepPerDelivery) * static_cast<uint32_t>(countedDeliveries);
 }
 
-void game::simulation::CVehicle::MarkSelection(DrawRecord &record, uint8_t selected, uint8_t selectedAux) const
+void game::simulation::CVehicle::MarkSelection(DrawRecord &record, SelectionMark selected, SelectionMark selectedAux) const
 {
     if (HasFlag(ObjectFlags::Selected))
-        record.stateKind = selected;
+        record.selectionMark = selected;
     else if (HasFlag(ObjectFlags::SelectedAux))
-        record.stateKind = selectedAux;
+        record.selectionMark = selectedAux;
 }
 
 void game::simulation::CVehicle::DrawSprite()
