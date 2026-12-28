@@ -292,6 +292,7 @@ bool CC_CDECL S4R_GameRun_Exit();  /* CGameRun.cpp */
 #include "game/UnownedSweep10.hpp"
 #include "game/UnownedFunctions_Wave11.hpp"
 #include "config/CConfigManager_Wave11.hpp"
+#include "game/ecosector/EcoRangeDestroy.hpp"
 #include "game/CSystemEventHandler.hpp"
 #include "game/CTextScroller.hpp"
 #include "game/InstallationCheck.hpp"
@@ -7897,6 +7898,13 @@ static const hooks::Hook kHooks[] = {
     {0x0048FF00, {0xA0, 0x78, 0x98, 0x77, 0x00}, (void *)S4R_NameValueMapHolder_Destroy, "game::names::NameValueMapHolder::Destroy (0x48FF00)"},
     {0x0059F300, {0x6A, 0xFF, 0x68, 0x83, 0x05}, (void *)io::S4R_PackedEncoder_Construct, "io::PackedEncoder::Construct (0x59F300)"},
     {0x0059F410, {0x6A, 0xFF, 0x68, 0xB8, 0x05}, (void *)io::S4R_PackedEncoder_Block, "io::PackedEncoder::Block (0x59F410)"},
+    {0x0047F9E0, {0xFF, 0x05, 0xB4, 0x92, 0x77}, (void *)game::script::S4R_LuaForEachCount, "counting closure of SLuaHolder::ForEachGlobalCount (0x47F9E0; cdecl)"},
+    {0x0049A700, {0xFF, 0x41, 0x04, 0xC3, 0x90}, (void *)S4R_CEcoSector_IncrementCellCount, "CEcoSector::IncrementCellCount (0x49A700; thiscall; ret)"},
+    {0x0049A710, {0xFF, 0x49, 0x04, 0xC3, 0x90}, (void *)S4R_CEcoSector_DecrementCellCount, "CEcoSector::DecrementCellCount (0x49A710; thiscall; ret)"},
+    {0x0049E760, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)game::ecosector::S4R_EcoRangeDestroy, "EcoRangeDestroy (0x49E760; thiscall; ret 8; no effect)"},
+    {0x0049E770, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)game::ecosector::S4R_EcoRangeDestroy, "EcoRangeDestroy (0x49E770; thiscall; ret 8; no effect)"},
+    {0x0049E780, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)game::ecosector::S4R_EcoRangeDestroy, "EcoRangeDestroy (0x49E780; thiscall; ret 8; no effect)"},
+    {0x004A48D0, {0x8D, 0x41, 0xFC, 0xF7, 0xD8}, (void *)S4R_CFutureEvents_DtorBody, "CFutureEvents destructor body (0x4A48D0; thiscall; ret)"},
     {0x0041A650, {0x8B, 0xC1, 0x50, 0x8A, 0x48}, (void *)S4R_CPile_AddReserve, "game::simulation::CPile::AddReserve (0x41A650)"},
     {0x0059AEF0, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_ProfileTimer_Start, "util::ProfileTimer::Start (0x59AEF0)"},
     {0x0059AF10, {0x56, 0x8B, 0xF1, 0x8D, 0x46}, (void *)S4R_ProfileTimer_Stop, "util::ProfileTimer::Stop (0x59AF10)"},

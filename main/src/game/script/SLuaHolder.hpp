@@ -35,6 +35,8 @@ void CC_THISCALL S4R_SLuaHolder_ForEachGlobal(SLuaHolder *self, const char *name
 void CC_CDECL S4R_SLuaHolder_ForEachCallback(void); /* 0x47F990: the C closure of foreach (Lua C function, plain ret) */
 int CC_THISCALL S4R_SLuaHolder_ForEachGlobalCount(SLuaHolder *self, const char *name); /* 0x47F870: foreach that returns the count (ret 4) */
 
+void CC_CDECL S4R_LuaForEachCount(void); /* 0x47F9E0: the counting closure of ForEachGlobalCount */
+
 } /* namespace game::script */
 
 #endif

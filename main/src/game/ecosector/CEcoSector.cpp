@@ -1007,13 +1007,13 @@ void CEcoSector::ShowEventMessage(int32_t id, int32_t guard, int32_t x, int32_t 
     }
 }
 
-/* 0x49A700 (thiscall, no arguments; ret 0): cellCount goes up by one. Too short to hook (4 bytes), so the sector manager calls this. */
+/* 0x49A700 (thiscall, no arguments; ret 0): cellCount goes up by one. 4 bytes and padding; the sector manager calls this directly. */
 void CEcoSector::IncrementCellCount()
 {
     ++cellCount;
 }
 
-/* 0x49A710 (thiscall, no arguments; ret 0): cellCount goes down by one. Too short to hook (4 bytes). */
+/* 0x49A710 (thiscall, no arguments; ret 0): cellCount goes down by one. 4 bytes and padding. */
 void CEcoSector::DecrementCellCount()
 {
     --cellCount;
@@ -1034,4 +1034,14 @@ void CC_STDCALL S4R_CEcoSector_ShowEventMessage(int32_t id, int32_t guard, int32
 {
     game::ecosector::CEcoSector::ShowEventMessage(id, guard, x, y, param);
     S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEcoSector_IncrementCellCount(game::ecosector::CEcoSector *self) /* 0x49A700 */
+{
+    self->IncrementCellCount();
+}
+
+void CC_THISCALL S4R_CEcoSector_DecrementCellCount(game::ecosector::CEcoSector *self) /* 0x49A710 */
+{
+    self->DecrementCellCount();
 }

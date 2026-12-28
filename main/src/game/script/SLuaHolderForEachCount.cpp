@@ -83,6 +83,12 @@ int HasTableTag(int index)
 
 } /* namespace */
 
+/* 0x47F9E0 (cdecl, no stack argument): the counting closure at its own address */
+void CC_CDECL S4R_LuaForEachCount(void)
+{
+    ForEachCountCallback();
+}
+
 /* 0x47F870 (thiscall, one stack argument: the name of a global; ret 4; returns eax = the count of the callback's calls):
    the global with that name is handed to the Lua "foreach" function together with a counting C closure, when it is a table
    and foreach is a function. The count is reset after the block is opened and read after it is closed. */

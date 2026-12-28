@@ -237,10 +237,10 @@ public:
     /* 0x49DB90 (thiscall, no arguments; ret 0; eax = 0 at the ret): the claim counters are zeroed: bytes +0x14, +0x15, +0x16,
        words +0x18 and +0x1A, bytes +0x1C and +0x1D (the pad +0x17 is kept). Called by the sector manager's InheritSplitSector. */
     void ClearClaimCounters();
-    /* 0x49A700 (thiscall, no arguments; ret 0; 4 bytes, too short to hook, so no hook entry): cellCount goes up by one. Called by the
+    /* 0x49A700 (thiscall, no arguments; ret 0; 4 bytes and padding): cellCount goes up by one. Called by the
        sector manager when a cell joins the sector. The name is a guess from the use. */
     void IncrementCellCount();
-    /* 0x49A710 (thiscall, no arguments; ret 0; 4 bytes, no hook entry): cellCount goes down by one. Called when a cell leaves. */
+    /* 0x49A710 (thiscall, no arguments; ret 0; 4 bytes and padding): cellCount goes down by one. Called when a cell leaves. */
     void DecrementCellCount();
 
     /* Fields named after their offset have no known meaning; the constructor (CEcoSector_Ctor.cpp) and Save (0x499C30) give the
@@ -404,5 +404,7 @@ uint8_t CC_THISCALL S4R_CEcoSector_RemoveOwnerKeyEntry(game::ecosector::CEcoSect
 uint8_t CC_THISCALL S4R_CEcoSector_AddOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B0D0 (ret 8) */
 uint8_t CC_THISCALL S4R_CEcoSector_AddPairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49AB10 (ret 8) */
 uint8_t CC_THISCALL S4R_CEcoSector_AddTripleV1B8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value); /* 0x49ADA0 (ret 0xC) */
+void CC_THISCALL S4R_CEcoSector_IncrementCellCount(game::ecosector::CEcoSector *self); /* 0x49A700 */
+void CC_THISCALL S4R_CEcoSector_DecrementCellCount(game::ecosector::CEcoSector *self); /* 0x49A710 */
 
 #endif
