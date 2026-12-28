@@ -125,7 +125,7 @@ First run (2026-12-28, roman01, 50 ms, seed trace unchanged): 2266 dwords access
 
 ## Wipe test (point 4)
 
-`S4REBUILD_WIPE=1` (1516, no skipped hooks) fills every function of the exe with `int3`: hooked ones behind the 5-byte jump,
+`S4REBUILD_WIPE=1` (no skipped hooks; 1516 and 1508, each with its own starts and allow list) fills every function of the exe with `int3`: hooked ones behind the 5-byte jump,
 the others whole, unless they are on the allow list. That is 1.62 MB. The crash logger reports a hit. The reduced test set
 passes with it on.
 
@@ -229,7 +229,9 @@ a lower bound and says little about converting a class that still writes the ori
 - **Open:** the 1508 tutorial screen shows "Tutorial 2" to "Tutorial 12" and one empty button. Control and text ids
   equal the 1508 listing. The likely cause (unproven) is that the test installation has the Gold game data. The untouched
   1508 exe cannot run there to compare: its graphics engine cannot set 800x600.
-- **Not run on 1508:** the wipe test (no 1508 function starts or allow list yet) and, for the last batch, the load test.
+- **Wipe test on 1508:** passes only as far as the main menu (learn pass, then a strict run). Missions, save and load
+  have not been run with it; they need menu clicks. WinMain is on the 1508 list, so its CD check stays original.
+- **Not run on 1508 for the last batch:** the load test.
 
 ## Month names in the save date
 

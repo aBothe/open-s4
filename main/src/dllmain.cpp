@@ -8347,9 +8347,8 @@ static void InstallHooks()
     }
     unsigned ok = 0, skipped = 0, trapped = 0, unmapped = 0;
     /* S4REBUILD_WIPE=1: the exe's code becomes int3 except the hooks and the allow list (docs/independence.md). Not
-       with skipped hooks, which run the original, and only for the build the function starts were taken from. */
-    const bool wipe = engine::ExeWipe::Requested() && skip[0] == '\0' &&
-                      engine::RunningExeBuild() == engine::ExeBuild::Reference;
+       with skipped hooks, which run the original. */
+    const bool wipe = engine::ExeWipe::Requested() && skip[0] == '\0';
     static uintptr_t hooked[HOOK_COUNT];
     for (size_t i = 0; i < HOOK_COUNT; i++) {
         if (IsListed(skip, kHooks[i].name)) {

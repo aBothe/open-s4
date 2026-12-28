@@ -3,12 +3,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "engine/ExeImage.hpp"
 #include "engine/ExeWipe.hpp"
 #include "s4.h"
 
 namespace {
 
 #include "engine/versions/Starts1516.inc"
+#include "engine/versions/Starts1508.inc"
 
 struct DllFunctions {
     const char     *name;
@@ -26,6 +28,12 @@ constexpr AllowedFunction kAllowed[] = {
 #include "engine/versions/Allow1516.inc"
     {0, ""},
 };
+/* the exe functions of 2.50.1508; the entries of the engine DLLs are those of the list above */
+constexpr AllowedFunction kAllowed1508[] = {
+#include "engine/versions/Allow1508.inc"
+    {0, ""},
+};
+constexpr uintptr_t kFirstDllAddress = 0x01000000;
 
 /* one wiped module; original is its code as it was with the hooks installed, for learn mode */
 struct Region {
@@ -59,6 +67,12 @@ size_t FunctionAt(const uint32_t *starts, size_t count, uintptr_t address)
 
 bool IsAllowed(uintptr_t start)
 {
+    if (start < kFirstDllAddress && engine::RunningExeBuild() == engine::ExeBuild::Mapped) {
+        for (const AllowedFunction &entry : kAllowed1508)
+            if (entry.start == start)
+                return true;
+        return false;
+    }
     for (const AllowedFunction &entry : kAllowed)
         if (entry.start == start)
             return true;
@@ -153,7 +167,11 @@ bool engine::ExeWipe::Requested()
 
 unsigned engine::ExeWipe::WipeExe(const uintptr_t *hooked, size_t count)
 {
-    return WipeRegion(kFunctionStarts, sizeof kFunctionStarts / sizeof kFunctionStarts[0], kTextEnd, hooked, count);
+    if (engine::RunningExeBuild() == engine::ExeBuild::Mapped)
+        return WipeRegion(kFunctionStarts1508, sizeof kFunctionStarts1508 / sizeof kFunctionStarts1508[0], kTextEnd1508,
+                          hooked, count);
+    return WipeRegion(kFunctionStarts1516, sizeof kFunctionStarts1516 / sizeof kFunctionStarts1516[0], kTextEnd1516,
+                      hooked, count);
 }
 
 void engine::ExeWipe::WipeDll(const char *dllName, const uintptr_t *hooked, size_t count)
