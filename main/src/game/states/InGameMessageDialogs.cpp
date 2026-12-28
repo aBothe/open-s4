@@ -232,11 +232,11 @@ bool CC_CDECL S4R_Dialog2A_MessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
         if (word == 0x2CA)
-            SendLogicThenSound(0x1AB, 0, 0);
+            SendLogicThenSound(engine::EvnEventType::kPanelNextVehicle, 0, 0);
         else if (word == 0x2DA)
-            SendLogicThenSound(0x1A1, 0, 0);
+            SendLogicThenSound(engine::EvnEventType::kPanelUnload, 0, 0);
         else if (word == 0x2E6)
-            SendLogicThenSound(0x1A6, 0, 0);
+            SendLogicThenSound(engine::EvnEventType::kPanelVehicleOverview, 0, 0);
         return true;
     }
     case MSG_TOOLTIP:

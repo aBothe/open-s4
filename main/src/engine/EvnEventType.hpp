@@ -83,6 +83,18 @@ struct EvnEventType {
         /* 0x13B9: destroy vehicles (guess from CInputProcessor::SendDestroyVehicles, one command per selected id). */
         kDestroyVehicles = 0x13B9,
 
+        /* 0x1391: a vehicle unloads. CInputProcessor sends one per selected id for kPanelUnload; CNetInputProcessor calls the
+         * vehicle's slot 38. */
+        kUnloadVehicle = 0x1391,
+
+        /* 0x191..0x1E8: the commands of the in-game GUI to CInputProcessor (CEvn_Logic). The three of the ship panel (dialog 0x2A): */
+        /* 0x1A1: unload the selection (SendOrder1391ForEach). */
+        kPanelUnload = 0x1A1,
+        /* 0x1A6: back to the overview of the selected vehicles (SendEvent260AndRegister). */
+        kPanelVehicleOverview = 0x1A6,
+        /* 0x1AB: select the next vehicle of the same type (SelectNextVehicle). */
+        kPanelNextVehicle = 0x1AB,
+
         /* 0x259..0x27A: the GUI and selection messages (CGuiEventHandler::HandleEvent and its senders). */
         /* 0x259: the selection is reset; the handler resets the panel buttons (ResetPanelButtons). Sent by NotifySelectionReset
          * and BeginBoxSelection after 0x260 (guess: the name of the reset is from the handler). */

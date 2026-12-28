@@ -661,7 +661,7 @@ void CInputProcessor::SendLogicForEachSelected(unsigned type)
 /* 0x4AE7E0 (type 0x1391; thiscall, unused; ret 4) */
 bool CInputProcessor::SendOrder1391ForEach(int)
 {
-    SendLogicForEachSelected(0x1391);
+    SendLogicForEachSelected(engine::EvnEventType::kUnloadVehicle);
     return true;
 }
 

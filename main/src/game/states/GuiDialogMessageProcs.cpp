@@ -297,7 +297,7 @@ bool CC_CDECL S4R_Dialog28_MessageProc(int msg, int wParam, int lParam)
             S4R_GuiSound(SOUND_CLICK);
             break;
         case 0x6E3:
-            SendLogic(0x1A1, 0, 0);
+            SendLogic(engine::EvnEventType::kPanelUnload, 0, 0);
             S4R_GuiSound(SOUND_CLICK);
             break;
         case 0x6E4:

@@ -194,7 +194,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         static_cast<game::roles::buildings::CTradingBuildingRole *>(cast)->RefreshTable1D6Entry(static_cast<uint32_t>(lParam));
         break;
     }
-    case 0x1391: { /* slot 8 */
+    case engine::EvnEventType::kUnloadVehicle: { /* slot 8 */
         ObjectBase *obj = CObjectList::VehicleWithField14Bit2000000(wParam);
         if (obj != nullptr)
             reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(obj, 38))(obj);

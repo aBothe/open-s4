@@ -35,8 +35,8 @@ bool CC_CDECL S4R_Dialog29_MessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;
         switch (word) {
-        case 0x6B1: SendLogicThenSound(0x1AB, 0, 0); break;
-        case 0x6B5: SendLogicThenSound(0x1A1, 0, 0); break;
+        case 0x6B1: SendLogicThenSound(engine::EvnEventType::kPanelNextVehicle, 0, 0); break;
+        case 0x6B5: SendLogicThenSound(engine::EvnEventType::kPanelUnload, 0, 0); break;
         case 0x6D6: SendLogicThenSound(0x1A3, 0, 0); break;
         case 0x6D7: SendLogicThenSound(0x1A5, 0, 0); break;
         case 0x6D8: SendLogicThenSound(0x1C0, 0, 0); break;
