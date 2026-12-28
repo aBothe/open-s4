@@ -33,6 +33,8 @@ public static class User32 {
     [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, int d, IntPtr e);
     [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint f, IntPtr e);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint c, uint t);
     [DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
 }
@@ -42,11 +44,18 @@ public static class User32 {
 
 function Test-GameRunning { [bool](Get-Process S4_Main* -ErrorAction SilentlyContinue) }
 
+# The running game, brought to the front. Exits the calling script when the game is not running or not in front, so
+# that no click or key ever reaches the user's own windows.
 function Get-GameProcess {
-    $p = Get-Process S4_Main* -ErrorAction SilentlyContinue
-    if (-not $p) { Write-Output "S4_Main is not running"; exit 2 }
+    $p = Get-Process S4_Main* -ErrorAction SilentlyContinue |
+        Where-Object { -not $_.HasExited -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+    if (-not $p) { Write-Host "S4_Main is not running"; exit 2 }
     [S4Test.User32]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
     Start-Sleep -Milliseconds 200
+    $front = [S4Test.User32]::GetForegroundWindow()
+    [uint32]$owner = 0
+    [S4Test.User32]::GetWindowThreadProcessId($front, [ref]$owner) | Out-Null
+    if ($owner -ne $p.Id) { Write-Host "the game window is not in front: no input sent"; exit 3 }
     $p
 }
 

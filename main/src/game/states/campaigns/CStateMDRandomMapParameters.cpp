@@ -76,7 +76,7 @@ CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
         ::game::net::CNetGame::Current() = nullptr;
     }
     DeleteGameSettings();
-    ::addons::CMissionCD::Current()->ShowStartScreen(RANDOM_MAP_START_DLG, (int)(uintptr_t)DialogProcedure());
+    ::addons::CMissionCD::Current()->ShowStartScreen(RANDOM_MAP_START_DLG, (int)(uintptr_t)&S4R_CStateMDRandomMapParameters_DialogProcedure);
     if (::game::CGameSettings::Current() != nullptr) {
         Open();
         return;
@@ -159,7 +159,7 @@ bool CStateMDRandomMapParameters::Run()
 /* 0x4DBC70: the dialog is opened on ::game::states::menus::CStateMainMenu::CurrentDialog() (the dialog id that the caller set) with the screen's procedure */
 void CStateMDRandomMapParameters::Open()
 {
-    engine::IGuiEngine::Current()->OpenDialog(::game::states::menus::CStateMainMenu::CurrentDialog(), DialogProcedure());
+    engine::IGuiEngine::Current()->OpenDialog(::game::states::menus::CStateMainMenu::CurrentDialog(), (GuiDialogProc)&S4R_CStateMDRandomMapParameters_DialogProcedure);
 }
 
 /* 0x4DBC90 and 0x4DBD20: the map preview. The x87 operations are the original's, in the same order: fild, fmul and fdivr

@@ -223,5 +223,9 @@
 0053D8F0 0053BCD0 # BRANCH InitGameSetupDialog: only the two Mission CD 3 tests are absent; the rebuild skips them when there is no CD3 object
 0053F1D0 0053D590 # BRANCH BuildMainScreen: same table and calls; 11 positions, 8 combinations, no Mission CD 3 pass
 00540420 0053E670 # BRANCH MainScreenDialogProc: button range ends one control earlier
-00548070 00546220 # KEPT random map parameters dialog procedure: not ported, the exe's own is used
-00566BA0 00563D00 # KEPT sound dialog procedure: not ported, the exe's own is used
+00548070 00546220 # EQUIVALENT random map parameters dialog procedure: 1106 instructions and jump tables equal
+00566BA0 00563D00 # EQUIVALENT sound dialog procedure: 437 instructions and tables equal
+00502BC0 00500FA0 # EQUIVALENT CAIAgentDarkTribeAttack::Tick: all 345 instructions up to the jump table equal
+004E0050 004DE620 # BRANCH CCDDrive::FindOnDrive: 8 entries, colon in the formats, no trace calls
+005618F0 0055EA50 # EQUIVALENT CGuiEventHandler::RefreshTypePanel: 90 instructions and jump tables equal
+005472F0 005454C0 # EQUIVALENT GuiRefresh::RandomMapParameters: only the Mission CD 3 block is absent, the rebuild skips it without a CD3 object

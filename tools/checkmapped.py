@@ -19,12 +19,6 @@ DIR32, REL32 = 6, 20
 HOOK_ENTRY, REPLACEMENT_AT = 24, 12  # struct hooks::Hook of dllmain.cpp
 # Functions the other build does not have, which the rebuild reaches only behind a test of the running build. Their
 # unsafety is not passed on to what names them. Add one only after checking every reference to it.
-# Rebuilt functions that differ on the other build and are not ported yet: their hooks stay out there and the rebuild
-# passes the address of the exe's own function instead (behind a test of the running build).
-KEPT_ORIGINAL = {
-    0x00548070: "random map parameters dialog procedure: several hundred instructions differ on 2.50.1508",
-    0x00566BA0: "sound dialog procedure: relocated blocks on 2.50.1508",
-}
 GUARDED = {
     0x004DF860: "Mission CD 3 campaigns state: CStateMainMenu::HandleEvent tests the build, its constructor limits the "
                 "kSubMenu index, and CStateXMD3Briefing is only reached from the Mission CD 3 states",
@@ -163,7 +157,7 @@ for original, number, symbol, _ in hooks:
         differing += target not in unsafe
         unsafe.setdefault(target, "differs %08X" % original)
 direct = len(unsafe) - differing
-guarded = {node_of(number, symbol) for original, number, symbol, _ in hooks if original in GUARDED or original in KEPT_ORIGINAL}
+guarded = {node_of(number, symbol) for original, number, symbol, _ in hooks if original in GUARDED}
 work = list(unsafe)
 while work:
     target = work.pop()
@@ -176,7 +170,7 @@ while work:
 
 listed = set(references)
 left = sorted({original for original, number, symbol, _ in hooks
-               if original in listed and (node_of(number, symbol) in unsafe or original in KEPT_ORIGINAL)})
+               if original in listed and node_of(number, symbol) in unsafe})
 print("objects %d, hooks read %d" % (len(paths), len(hooks)))
 print("unsafe functions and tables: %d name an unknown address, %d are rebuilds of differing functions, %d with referrers"
       % (direct, differing, len(unsafe)))

@@ -422,13 +422,6 @@ bool CC_CDECL CStateMDRandomMapParameters::DialogProcedure(int32_t message, int3
     }
 }
 
-GuiDialogProc CStateMDRandomMapParameters::DialogProcedure()
-{
-    if (engine::RunningExeBuild() == engine::ExeBuild::Reference)
-        return (GuiDialogProc)&S4R_CStateMDRandomMapParameters_DialogProcedure;
-    return (GuiDialogProc)EXE_ADDRESS(0x00548070);
-}
-
 /* the hook entry of 0x548070 */
 bool CC_CDECL S4R_CStateMDRandomMapParameters_DialogProcedure(int32_t message, int32_t wParam, int32_t lParam)
 {

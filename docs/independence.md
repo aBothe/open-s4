@@ -224,8 +224,15 @@ a lower bound and says little about converting a class that still writes the ori
 
 - **Mission CD 3 classes:** 1508 does not have the add-on. `CStateMainMenu::HandleEvent`, the game setup dialog init, the
   main screen builder and its dialog procedure leave their Mission CD 3 parts out there.
-- **Not ported yet, the exe's own is used** (`KEPT_ORIGINAL` in `tools/checkmapped.py`): the random map parameters
-  dialog procedure (0x548070) and the sound dialog procedure (0x566BA0).
+- **Hooks:** every hook with a 1508 function is installed (7224 of 7252). The 28 without one are Mission CD 3 parts.
 - **Guarded** (`GUARDED` there): the Mission CD 3 campaigns state factory is only reached behind a build check.
 - **Open:** the 1508 tutorial screen shows "Tutorial 2" to "Tutorial 12" and one empty button. Control and text ids
-  equal the 1508 listing; not compared with the original running.
+  equal the 1508 listing. The likely cause (unproven) is that the test installation has the Gold game data. The untouched
+  1508 exe cannot run there to compare: its graphics engine cannot set 800x600.
+- **Not run on 1508:** the wipe test (no 1508 function starts or allow list yet) and, for the last batch, the load test.
+
+## Month names in the save date
+
+The two month tables (0x653EDC, 0x653F24; 12 entries of 6 bytes) are read from the exe. Writing them into the code as
+their first entry had broken the date of new saves. A constant may only be written into the code when the original never
+indexes it.

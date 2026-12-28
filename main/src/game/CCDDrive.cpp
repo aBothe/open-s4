@@ -219,15 +219,16 @@ bool CCDDrive::FindOnDrive(msvc6::MsvcString *out, const char *name, uint32_t fl
     if ((flags & 0x400000) != 0) {
         __builtin_memset(searched, 0, sizeof(searched));
         __builtin_memset(path, 0, sizeof(path));
-        for (int32_t index = 1; index < 9; ++index) {
+        for (int32_t index = 1; index < S4R_CCDDRIVE_NAME_COUNT; ++index) {
             letter = CallSetDriveLetter(this, index);
             if (letter == 0)
                 continue;
             if (searched[(uint8_t)letter] != 0)
                 continue;
             searched[(uint8_t)letter] = 1;
-            wsprintfA(path, "%c\\%s\\%s", (int)letter, S4R_CCDDRIVE_SUBDIR, name);
-            BBSupportTracePrint(1, path);
+            wsprintfA(path, engine::ForBuild<const char *>("%c\\%s\\%s", "%c:\\%s\\%s"), (int)letter, S4R_CCDDRIVE_SUBDIR, name);
+            if (engine::RunningExeBuild() == engine::ExeBuild::Reference)
+                BBSupportTracePrint(1, path);
             if (FileExists(path))
                 goto foundLetter;
         }
@@ -239,7 +240,7 @@ bool CCDDrive::FindOnDrive(msvc6::MsvcString *out, const char *name, uint32_t fl
         letter = CallSetDriveLetter(this, 1);
         goto foundLetter;
     }
-    for (int32_t index = 1; index < 9; ++index) {
+    for (int32_t index = 1; index < S4R_CCDDRIVE_NAME_COUNT; ++index) {
         if ((flags & (1u << index)) != 0) {
             letter = CallSetDriveLetter(this, index);
             if (letter != 0)
@@ -275,12 +276,13 @@ dotPath:
 
 letterText:
     if ((flags & 0x20000) == 0)
-        wsprintfA(text, "%c\\%s\\%s", (int)letter, S4R_CCDDRIVE_SUBDIR, name);
+        wsprintfA(text, engine::ForBuild<const char *>("%c\\%s\\%s", "%c:\\%s\\%s"), (int)letter, S4R_CCDDRIVE_SUBDIR, name);
     else
-        wsprintfA(text, "%c\\%s\\", (int)letter, S4R_CCDDRIVE_SUBDIR);
+        wsprintfA(text, engine::ForBuild<const char *>("%c\\%s\\", "%c:\\%s\\"), (int)letter, S4R_CCDDRIVE_SUBDIR);
 
 storeText:
-    BBSupportTracePrint(1, text);
+    if (engine::RunningExeBuild() == engine::ExeBuild::Reference)
+        BBSupportTracePrint(1, text);
     {
         unsigned n = (unsigned)strlen(text);
         StoreFoundPath(out, text, n);

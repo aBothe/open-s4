@@ -532,9 +532,7 @@ void CGuiEventHandler::ReplacePanel(const engine::CEvn_Event &message)
     }
     switch (record[0]) {
     case 0: Gui().OpenDialog(0x24, S4R_PanelDialog24MessageProc); panelDialog = 0x24; break;
-    case 1: Gui().OpenDialog(0x25, engine::RunningExeBuild() == engine::ExeBuild::Reference
-                                           ? S4R_SoundDialog25MessageProc
-                                           : (GuiDialogProc)EXE_ADDRESS(0x00566BA0)); /* not ported for 2.50.1508 */ panelDialog = 0x25; break;
+    case 1: Gui().OpenDialog(0x25, S4R_SoundDialog25MessageProc); panelDialog = 0x25; break;
     case 2: Gui().OpenDialog(0x26, S4R_OptionsDialog26_MessageProc); panelDialog = 0x26; break;
     case 3: Gui().OpenDialog(0x27, S4R_OptionsDialog27_MessageProc); panelDialog = 0x27; break;
     case 4: Gui().OpenDialog(0x3A, S4R_Dialog3A_MessageProc); panelDialog = 0x3A; break;

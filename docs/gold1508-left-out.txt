@@ -19,18 +19,12 @@ Regenerate after tools/mapaddresses.py --header.
 004DF9F0 CStateXMD3Campaigns::HandleEvent
 004DFC90 CStateXMD3Campaigns::Run
 004DFD00 CStateXMD3Campaigns::Open
-004E0050 CCDDrive::FindOnDrive (vtable slot 2; 0x4E0050)
 004E3DF0 new CMissionCD3
 004E3E40 CMissionCD3::DeletingDestructor
 004E45F0 CMissionCD3::Detect
 004E4640 CMissionCD3::ShowStartScreen
-00502BC0 darktribe::CAIAgentDarkTribeAttack::Tick (slot 1)
-005472F0 GuiRefresh::RandomMapParameters
-00548070 game::states::addons::CStateMDRandomMapParameters dialog procedure
 00549750 game::states::addons::CStateXMD3Briefing::InitScroller
 00549790 CStateXMD3Briefing::InitDialog
 00549870 CStateXMD3Briefing dialog proc
 00549D10 CStateXMD3Campaigns::InitButtons
 00549D70 CStateXMD3Campaigns dialog proc
-005618F0 CGuiEventHandler::RefreshTypePanel
-00566BA0 S4R_SoundDialog25MessageProc
