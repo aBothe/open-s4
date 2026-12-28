@@ -8049,12 +8049,19 @@ static const hooks::Hook kHooks[] = {
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
+#include "engine/versions/Unsafe1508.inc"
+
 /* where the hook of a 2.50.1516 function goes in the running game; 0 leaves it out */
 static uintptr_t HookAddress(uintptr_t original)
 {
     /* WinMain was rebuilt from 2.50.1516, which has no CD check: other builds keep their own */
     if (original == 0x00582800 && engine::RunningExeBuild() != engine::ExeBuild::Reference)
         return 0;
+    /* rebuilt code that reaches an address the other build's table lacks (tools/checkmapped.py) */
+    if (engine::RunningExeBuild() != engine::ExeBuild::Reference)
+        for (uintptr_t unsafe : kUnsafeOnMapped)
+            if (unsafe == original)
+                return 0;
     return engine::ResolveExeAddress(original);
 }
 

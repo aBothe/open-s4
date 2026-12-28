@@ -11,6 +11,8 @@ struct AddressPair {
 #include "engine/versions/Gold1508.inc"
 
 constexpr uint32_t kReferenceStamp = 0x3F8BE5BB; /* TimeDateStamp of 2.50.1516 */
+constexpr uintptr_t kFirstSection = 0x401000;    /* below it the PE headers, at the same place in every build */
+constexpr uintptr_t kDataStart = 0x5C1000;       /* .rdata and .data, behind the code */
 }
 
 /* gives every exe address a place inside the DLL (uninitialised, so it costs no file size); holds no data */
@@ -52,14 +54,21 @@ const AddressPair *PairBelow(uintptr_t address)
 }
 
 /* the address in the running game of an address of 2.50.1516, or 0 if it is not known there. An address close behind a
-   listed one is that one plus a member offset the compiler folded into it. */
+   listed one is that one plus a member offset the compiler folded into it. Data between two listed addresses that moved
+   by the same distance is taken to have moved with them (inferred, not matched). */
 uintptr_t Translate(uintptr_t address)
 {
-    if (gReference)
+    if (gReference || address < kFirstSection)
         return address;
     const AddressPair *pair = PairBelow(address);
-    if (!pair || address - pair->reference >= 0x400)
+    if (!pair)
         return 0;
+    if (address - pair->reference >= 0x400) {
+        const AddressPair *above = pair + 1;
+        if (address < kDataStart || above == gPairs + gPairCount ||
+            above->other - above->reference != pair->other - pair->reference)
+            return 0;
+    }
     return pair->other + (address - pair->reference);
 }
 

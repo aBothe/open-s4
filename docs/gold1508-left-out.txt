@@ -1,4 +1,4 @@
-Hooks left out on 2.50.1508 (no function with the same code found, so the original runs), and WinMain.
+Hooks left out on 2.50.1508 (no function with the same code found, or their code reaches an address the table lacks), so the original runs.
 Regenerate after tools/mapaddresses.py --header.
 
 004010C0 unnamed: kind flag table at 0x681CF8 init
@@ -157,6 +157,8 @@ Regenerate after tools/mapaddresses.py --header.
 0055A4B0 GuiRefreshDialogs row records dialog 0xC
 0055D780 GuiRefreshDialog1A::RefreshSliders
 0055F170 game::GuiTooltips dialog procedure of dialog 1
+0055F860 CGuiEventHandler::HandleEvent
+00560AA0 CGuiEventHandler::ReplaceSubPanel
 00560C70 CGuiEventHandler::ReplacePanel
 005618F0 CGuiEventHandler::RefreshTypePanel
 00561B10 CGuiEventHandler::RefreshInfoPanel
@@ -171,6 +173,8 @@ Regenerate after tools/mapaddresses.py --header.
 00581260 darktribe::DispatchByMode
 00581BE0 NoCdFnd init
 00582000 WriteLobbyIniFile
+005825A0 GetSystemLanguage
+00582800 WinMain
 00586860 GfxGetImageRect
 005A3E70 lua::Tag
 005A7640 lua::EqualObj

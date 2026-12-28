@@ -63,15 +63,18 @@ before any other initialiser. Use sites stay as they are. So far the translation
 - Table: `tools/mapaddresses.py <1516 exe> <other exe> main/src --header main/src/engine/versions/<name>.inc`. The DLL
   picks it by the exe's time stamp; hook addresses must be listed exactly. An exe without a table gets no hooks. A code
   address is listed only if the code there matches.
-- On 1508, 7078 of 7252 hooks install; the rest are in `gold1508-left-out.txt` (11 are Mission CD 3 classes) plus
-  `WinMain`. 433 address constants of the DLL have no 1508 address.
-- Open before 1508 can be trusted: nothing checks that the installed hooks use none of those 433 constants (reading
-  one gives `hlt` bytes, calling one is logged as a fault); addresses in `.rdata`/`.data` inferred from neighbours are
-  unverified; 16 `case`/`static_assert` sites compare with 1516 values; shifted text and dialog IDs and the savegame
-  version written into our C++ are not handled; and no test has run past the CD check.
-- Convert the literal, never a macro argument: some arguments are pointers computed at run time.
-- Addresses written without the leading `00`, or built from a base and an offset, are not found by
-  `tools/mapaddresses.py`.
+- On 1508, 7075 of 7252 hooks install; the rest are in `gold1508-left-out.txt` (11 are Mission CD 3 classes, `WinMain`
+  is one). 3 address constants of the DLL have no 1508 address, each in code that stays out.
+- Verified statically: `tools/checkmapped.py build/objs.rsp main/src/engine/versions/Gold1508.inc [list]` reads the
+  compiled objects, and lists the hooks whose code reaches an address the table lacks, directly or through calls and
+  data tables. The list is `engine/versions/Unsafe1508.inc`; regenerate it after changing code. Calls through vtables
+  and pointers set at run time are not followed.
+- `--unknown list.txt` writes the addresses it cannot resolve; `mapaddresses.py --extra list.txt` then matches the
+  instructions around each reference, or a read-only table by its content.
+- Inferred, not matched: data between two located addresses that moved by the same distance (also at run time, in
+  `ExeImage.cpp`). A wrong inference would not be noticed by the check.
+- Open before 1508 can be trusted: no test has run past the CD check; the 16 compile-time comparisons with 1516 values;
+  shifted text and dialog IDs and the savegame version.
 
 ## Testing on 1508
 

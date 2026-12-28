@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Finds the addresses of one S4_Main.exe build in another build.
 
-usage: mapaddresses.py <known exe> <other exe> <source directory> [--out map.txt] [--header table.inc]
+usage: mapaddresses.py <known exe> <other exe> <source directory> [--extra list.txt] [--out map.txt] [--header table.inc]
+
+--extra names further addresses, one hex number per line (tools/checkmapped.py --unknown writes them).
 
 The addresses are the 0x00...... literals of the sources (hook entries, globals, tables, vtables). Functions of the
 known build are searched in the other one with every address operand and relative branch masked out; the operands of
@@ -52,7 +54,7 @@ def source_addresses(directory):
                 # literals with and without leading zeros, and the offsets into the address array of inline assembly
                 found.update(int(m, 16) for m in re.findall(r"\b0x0{0,2}([456789Aa][0-9A-Fa-f]{5})(?=[uUlL]*(?![0-9A-Za-z_]))", text))
                 found.update(0x400000 + int(m, 16) for m in re.findall(r"_S4R_ExeImage\+0x([0-9A-Fa-f]+)", text))
-    return found
+    return found - {0x700000, 0x800000}  # bit masks of the sources, not addresses
 
 
 class Matcher:
@@ -97,17 +99,68 @@ class Matcher:
         return b"".join(pattern), covered - start
 
 
+def masked_pattern(image, start, length):
+    """The bytes at start as a pattern, with what looks like an address or a call distance left open."""
+    data = image.bytes(start, length)
+    raw = [re.escape(bytes([b])) for b in data]
+    for at in range(length - 3):
+        value = struct.unpack_from("<I", data, at)[0]
+        if image.base + 0x1000 <= value < image.end or (at and data[at - 1] in (0xE8, 0xE9)):
+            raw[at:at + 4] = [b"."] * 4
+    return b"".join(raw)
+
+
+def local_match(known, other, other_blob, address):
+    """The address the other build uses where the known one uses address, if the code around the references agrees."""
+    text_start, text_end = known.text
+    blob = known.bytes(text_start, text_end - text_start)
+    found = collections.Counter()
+    needle = struct.pack("<I", address)
+    at = blob.find(needle)
+    while at >= 0 and sum(found.values()) < 8:
+        for before, after in ((24, 16), (12, 12), (32, 4), (4, 32), (8, 8)):
+            if at < before:
+                continue
+            pattern = re.compile(masked_pattern(known, text_start + at - before, before + 4 + after), re.S)
+            hits = [m.start() for _, m in zip(range(2), pattern.finditer(other_blob))]
+            if len(hits) == 1:
+                found[struct.unpack_from("<I", other_blob, hits[0] + before)[0]] += 1
+                break
+        at = blob.find(needle, at + 1)
+    if not found:
+        return None
+    best, count = found.most_common(1)[0]
+    return best if count == sum(found.values()) else None
+
+
+def content_match(known, other, address):
+    """A read-only table found by what it holds, pointers left open."""
+    start, end = other.sections[".rdata"]
+    blob = other.bytes(start, end - start)
+    for length in (32, 64, 128):
+        hits = [m.start() for _, m in zip(range(2), re.compile(masked_pattern(known, address, length), re.S).finditer(blob))]
+        if len(hits) == 1:
+            return start + hits[0]
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("known")
     parser.add_argument("other")
     parser.add_argument("sources")
+    parser.add_argument("--extra", help="further addresses to locate")
     parser.add_argument("--out")
     parser.add_argument("--header", help="C++ table of the located addresses for engine/ExeImage.cpp")
     arguments = parser.parse_args()
     known, other = Image(arguments.known), Image(arguments.other)
     matcher = Matcher(known, other)
     addresses = {a for a in source_addresses(arguments.sources) if known.section(a)}
+    extra = set()
+    if arguments.extra:
+        with open(arguments.extra) as listed:
+            extra = {int(line, 16) for line in listed if line.strip()}
+        addresses |= {a for a in extra if known.section(a)}
     code = sorted(a for a in addresses if known.section(a) == ".text")
 
     # function starts: the source addresses in .text and every direct call target
@@ -251,6 +304,19 @@ def main():
             if not entry or not entry[0].match(other_blob, at - other.text[0]):
                 continue
         inferred[address] = at
+
+    # data of functions that changed as a whole: match only the instructions around each reference
+    by_context = {}
+    for address in addresses:
+        if address in result or address in inferred or known.section(address) == ".text":
+            continue
+        at = local_match(known, other, other_blob, address)
+        if at is None and known.section(address) == ".rdata":
+            at = content_match(known, other, address)
+        if at is not None and other.section(at) == known.section(address):
+            by_context[address] = at
+    inferred.update(by_context)
+    print("located by the code around a reference or by content: %d" % len(by_context))
 
     print("function starts %d, matched %d (%d by a unique signature)" % (len(signatures), len(matched), unique))
     for name in known.sections:
