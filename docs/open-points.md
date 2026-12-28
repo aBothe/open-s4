@@ -23,13 +23,13 @@ Measured 2026-12-28 unless a row says otherwise.
 
 | Metric | Value | How it was measured |
 |---|---|---|
-| Hook table entries of `S4_Main.exe` | 7248 | `tools/unhooked.py` ("hook entries"), includes the entries made by the `CONFIG_VAR` macro |
-| Literal `{0x00...}` entries in `dllmain.cpp`, comments excluded | 7022 | grep; the other 226 of the 7248 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
-| Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7248-hook build, 2026-12-28 |
+| Hook table entries of `S4_Main.exe` | 7250 | `tools/unhooked.py` ("hook entries"), includes the entries made by the `CONFIG_VAR` macro |
+| Literal `{0x00...}` entries in `dllmain.cpp`, comments excluded | 7024 | grep; the other 226 of the 7250 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
+| Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7250-hook build, 2026-12-28 |
 | GfxEngine hook table (`GfxEngineHooks.cpp`) | 286 entries, 74 memory wipe ranges | static count, 2026-12-28 |
 | EconomyAI.dll hooks | 147 | 2026-12-27 (dated, see section 1.7) |
-| Source files under `main\src` (`.cpp`, `.h`, `.hpp`) | 2766 | `git ls-files`, including the files of the same commit |
-| Source lines of these files | 382,293 | `cat` and `wc -l` |
+| Source files under `main\src` (`.cpp`, `.h`, `.hpp`) | 2769 | `git ls-files`, including the files of the same commit |
+| Source lines of these files | 383,732 | `cat` and `wc -l` |
 | RTTI class names of `S4_Main.exe` | 338: 308 covered (declared and hooked), 30 not declared | `tools/gen_class_coverage.py` (`docs/class-coverage.md`), 2026-12-28 |
 
 Coverage, by `tools/unhooked.py` (2026-12-28). The function list is Ghidra's plus the hook entries, the vtable slots, the
@@ -37,28 +37,36 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
 
 | Range | Functions hooked | Code bytes hooked | Unhooked |
 |---|---|---|---|
-| 0x401000-0x59FFFF (game and engine code) | 7180 of 12079 (59.4 %) | 1,433,836 of 1,542,324 (93.0 %) | 4899 functions, 108,488 B |
+| 0x401000-0x59FFFF (game and engine code) | 7182 of 12079 (59.5 %) | 1,434,596 of 1,542,324 (93.0 %) | 4897 functions, 107,728 B |
 | 0x5A0000 to the end of `.text` (XML library, Lua core, CRT, unwind funclets) | 68 of 4392 (1.5 %) | 4836 of 93,698 (5.2 %) | 4324 functions, 88,862 B |
 
-- Ghidra's own function list only, sizes only, no gap scan, range 0x401000-0x5A0000: 1,014,332 of 1,123,435 bytes (90.3 %).
+- Ghidra's own function list only, sizes only, no gap scan, range 0x401000-0x5A0000: 1,015,092 of 1,123,435 bytes (90.4 %).
   Same base as the earlier dates of this method: 48.1 % on 2026-12-23, 80.1 % on 2026-12-25.
-- Function starts: 16,723, of which Ghidra 11,719, added by hooks 2341 (no Ghidra function there), by vtables 16, by calls and
-  the gap scan 2647 (2638 of them by the scan).
+- Function starts: 16,723, of which Ghidra 11,719, added by hooks 2520 (no Ghidra function there), by vtables 16, by calls and
+  the gap scan 2468 (2461 of them by the scan).
 - **Method change.** The figures of 2026-12-25 (54.2 % of the functions, 81.1 % of the bytes: 6675 of 12316 and 1,280,521 of
   1,578,223) were measured on another function list, before the 252 library functions were excluded. They are not
   comparable with the table above. The jump in bytes is partly the method, not only new ports.
-- At 7248 hooks, unhooked in 0x401000-0x59FFFF by kind: static object glue 3057 (35,193 B), stubs of 16 bytes or less
-  1037 (10,028 B), other 638 (57,207 B), jump thunks 94 (543 B), unwind/catch funclets 63 (1,783 B), exception-framed 10
-  (3,734 B).
+- At 7250 hooks, unhooked in 0x401000-0x59FFFF by kind: static object glue 3057 (35,193 B), stubs of 16 bytes or less
+  1037 (10,028 B), other 638 (57,207 B), jump thunks 94 (543 B), unwind/catch funclets 63 (1,783 B), exception-framed 8
+  (2,974 B).
 - Size of the unhooked "other" and exception-framed functions in that range: 1-64 B: 506 functions, 14,517 B; 65-256 B:
-  85, 10,706 B; 257-1024 B: 50, 27,368 B; over 1024 B: 7, 8,350 B.
+  85, 10,706 B; 257-1024 B: 48, 26,608 B; over 1024 B: 7, 8,350 B.
 - **Sweep of 2026-12-28.** The 142 functions over 64 bytes were classified again (callers, data pointers, strings). The
   first pass called 36 of them game code. Of those, the ones that rebuilt code still calls by address were read in full by
   a second pass: all are MSVC6 STL instantiations (vector, deque, list and map members), so none was ported. The others
   were not read a second time; by the caller scan their callers are hooked, library code or unwind funclets. Weak points: the
   classes come from haiku agents; a few entries stayed unsure (0x403BF0, 0x408F20, 0x478B80, 0x49F860, 0x5948E0); calls
   through registers are not seen by the caller scan.
-- **What rebuilt code still calls unhooked** (93 addresses): the STL members above, the XML and config map helpers, 34
+- **Second read (2026-12-28, after the sweep).** All 142 functions over 64 bytes were read again from the disassembly.
+  It found two portable functions the sweep had missed, both now rebuilt: the whole-file reader 0x58A8C0 and the config
+  section constructor 0x595370. 0x588DF0 (a `CFile` constructor) has no caller or pointer in the image, and 0x588C30 is
+  called only by it: not ported, member types not known. The addresses marked as game code besides these (0x4D4DDD,
+  0x4E58F5, 0x4E62F5, 0x4E6E45, 0x4EA110, 0x41AE7C, 0x46B8D3, 0x4F41C9, 0x4F4106, 0x4E40BC, 0x4E9FA7) start in the middle
+  of a function (they use a frame set up earlier): pieces split off by the gap scan. Not all of their owners were
+  checked. Still unsure, probably containers: 0x405090, 0x40C3B0, 0x46ACE0, 0x46AFA0, 0x488540, 0x4795A0, 0x49E570,
+  0x49F9E0, 0x4FC250.
+- **What rebuilt code still calls unhooked** (counted before the two ports above): the STL members above, the XML and config map helpers, 34
   `atexit` destructor stubs of CSupplyPriorityVar, and a few stubs and compiler-generated destructors. Of the 506
   functions of 64 bytes or less, a caller and data-pointer scan finds 468 reachable: 194 `atexit` and guard stubs, 33 by
   their shape (CRT, allocator, import or delete calls) and 241 read by haiku agents. The 241 are config-variable static
@@ -527,7 +535,9 @@ the soldier roles (the callers pass `eax` on from a function rebuilt as `void`).
 warship and clipboard calls.
 
 Inline `GAME_VAR` uses that were not turned into accessors are GfxEngine DLL addresses, addresses computed at run time and
-entries of constant tables. Most `GAME_VAR` uses are the bodies of accessors.
+entries of constant tables. Since the later pass, `GAME_VAR` appears in function code only through accessors, some of
+them address-typed helpers (`Float32At`) or placeholders (`GlobalDwordAt5CA4DC`) whose meaning is not known. Constant
+table addresses are still passed as pointers in loaders, dialog tables and RTTI lists.
 
 ## Return values in eax: what is not covered (2026-12-28)
 
