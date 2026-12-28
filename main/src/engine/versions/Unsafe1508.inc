@@ -402,7 +402,6 @@ inline constexpr uintptr_t kUnsafeOnMapped[] = {
     0x004DD850,
     0x004DDA00,
     0x004DDCA0,
-    0x004DE3A0,
     0x004E3B20,
     0x004E4710,
     0x004E5030,

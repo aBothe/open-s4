@@ -318,6 +318,30 @@ def main():
     inferred.update(by_context)
     print("located by the code around a reference or by content: %d" % len(by_context))
 
+    # two functions of the known build cannot be the same function of the other one (classes the other build lacks match
+    # their twins): the one that moved like its neighbours keeps the address, the others have none
+    claims = collections.defaultdict(list)
+    for address, at in {**inferred, **result}.items():
+        if known.section(address) == ".text":
+            claims[at].append(address)
+    alone = sorted(claimants[0] for claimants in claims.values() if len(claimants) == 1)
+    moved = {**inferred, **result}
+    dropped = 0
+    for at, claimants in claims.items():
+        if len(claimants) == 1:
+            continue
+
+        def off(address):
+            index = bisect.bisect_left(alone, address)
+            neighbour = alone[max(index - 1, 0)]
+            return abs((at - address) - (moved[neighbour] - neighbour))
+
+        for address in sorted(claimants, key=off)[1:]:
+            result.pop(address, None)
+            inferred.pop(address, None)
+            dropped += 1
+    print("code addresses claimed twice, dropped: %d" % dropped)
+
     print("function starts %d, matched %d (%d by a unique signature)" % (len(signatures), len(matched), unique))
     for name in known.sections:
         wanted = [a for a in addresses if known.section(a) == name]

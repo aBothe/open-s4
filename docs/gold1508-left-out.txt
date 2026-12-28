@@ -458,6 +458,7 @@ Regenerate after tools/mapaddresses.py --header.
 004DDA00 CStateVictoryScreen::Open
 004DDCA0 CStateVictoryScreen::CreateGui
 004DE3A0 CStateXMD3Briefing factory
+004DE410 StaticString init map formats Mission CD 3
 004DE590 CStateXMD3Briefing ctor
 004DE9B0 CStateXMD3Briefing deleting dtor
 004DE9D0 CStateXMD3Briefing dtor
@@ -480,6 +481,10 @@ Regenerate after tools/mapaddresses.py --header.
 004E0050 CCDDrive::FindOnDrive (vtable slot 2; 0x4E0050)
 004E3B10 CErrorMessages::SetVtableOnly entry at 0x4E3B10 (jmp to 0x4E3B20; cdecl; ret 0)
 004E3B20 CErrorMessages::SetVtableOnly
+004E3DF0 new CMissionCD3
+004E3E40 CMissionCD3::DeletingDestructor
+004E45F0 CMissionCD3::Detect
+004E4640 CMissionCD3::ShowStartScreen
 004E4710 CStateGame::InitGameRun
 004E4BD0 UpdateCamera
 004E5030 CGameRun::Run

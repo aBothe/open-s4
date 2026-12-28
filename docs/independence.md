@@ -63,7 +63,7 @@ before any other initialiser. Use sites stay as they are. So far the translation
 - Table: `tools/mapaddresses.py <1516 exe> <other exe> main/src --header main/src/engine/versions/<name>.inc`. The DLL
   picks it by the exe's time stamp; hook addresses must be listed exactly. An exe without a table gets no hooks. A code
   address is listed only if the code there matches.
-- On 1508, 6520 of 7252 hooks install; the other 732 are in `gold1508-left-out.txt`. 3 address constants of the DLL
+- On 1508, 6515 of 7252 hooks install; the other 737 are in `gold1508-left-out.txt`. 3 address constants of the DLL
   have no 1508 address, each in code that stays out.
 - Verified statically: `tools/checkmapped.py build/objs.rsp main/src/engine/versions/Gold1508.inc [list]` reads the
   compiled objects, and lists the hooks whose code reaches an address the table lacks, directly or through calls and
@@ -81,7 +81,7 @@ All are handled by leaving hooks out, so that the original 1508 code runs; none 
 
 | Difference | Why its hooks stay out |
 |---|---|
-| Mission CD 3 classes (not in 1508) | no matching function |
+| Mission CD 3 classes (not in 1508) | no matching function; where their code equals a Mission CD 2 twin, the address goes to the twin only (`mapaddresses.py`) |
 | shifted text and dialog IDs | the ID is part of the instruction, so the whole function does not match |
 | savegame version (`0x15` against `0x19`) | the same |
 | otherwise changed functions | the same |

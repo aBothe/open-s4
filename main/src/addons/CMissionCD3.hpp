@@ -11,8 +11,9 @@
 namespace addons {
 class CMissionCD3 : public CExtraCD {   /* Extra4: Mission CD 3 */
 public:
-    /* the object of this add-on, null before Create() */
-    static IExtraCD *Current() { return current; }
+    /* the object of this add-on, null before it is made. On 2.50.1508 original code may have stored it, through a
+       factory that is not hooked: then it is read from the old slot. */
+    static IExtraCD *Current() { return current != nullptr ? current : GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B58)); }
     /* makes the object. Its pointer is also stored at 0x7B8B58, where the original stored it: functions of the exe that are
        not rebuilt (0x53DDA0, and more on 2.50.1508) read it there. */
     static IExtraCD *Create();
