@@ -5,12 +5,18 @@
 
 namespace {
 
+/* the dword at an address of the original's data */
+int32_t &Int32At(uintptr_t address)
+{
+    return GAME_VAR(int32_t, address);
+}
+
 /* the two dwords that the entry stores -1 into (the original's 0x4F0820 and 0x4F0840 bodies) */
 inline int32_t StoreNegativeOnePair(uintptr_t firstAddress, uintptr_t secondAddress)
 {
     int32_t value = -1;
-    GAME_VAR(int32_t, firstAddress) = value;
-    GAME_VAR(int32_t, secondAddress) = value;
+    Int32At(firstAddress) = value;
+    Int32At(secondAddress) = value;
     return value;
 }
 

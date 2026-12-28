@@ -18,6 +18,10 @@ inline void ReleaseStaticString(uintptr_t objectAddress)
     util::StaticStringAt(objectAddress).ReleaseShared();
 }
 
+/* the byte 0x7B8B73; bit 0x20 guards the wide player name. The same byte holds bits of the config variables
+ * (configvars.inc), so the name rests on this destructor only. */
+uint8_t &WidePlayerNameGuard() { return GAME_VAR(uint8_t, 0x007B8B73); }
+
 }
 
 /* 0x4DD010 (cdecl, ret 0): the string at 0x7B8930 (ptr 0x7B8934) */
@@ -30,7 +34,7 @@ void CC_CDECL S4R_StaticString_4DD010(void)
 /* 0x4E7FA0 (cdecl, ret 0): guard 0x7B8B73 bit 0x20, the wide player name (0x7B8D00) */
 void CC_CDECL S4R_StaticString_4E7FA0(void)
 {
-    uint8_t &guard = GAME_VAR(uint8_t, 0x007B8B73);
+    uint8_t &guard = WidePlayerNameGuard();
     if (guard & 0x20)
         return;
     guard = static_cast<uint8_t>(guard | 0x20);

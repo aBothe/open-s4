@@ -240,29 +240,41 @@ constexpr uint32_t kRowRecordBase = 0x00793FB4;
 constexpr uint32_t kRowRecordStride = 0x10;
 constexpr uint32_t kRowRecordCount = 10;
 
+/* the byte at an address of the original's data (the busy flags of the row refreshes, 0xA1820C and up) */
+uint8_t &ByteAt(uintptr_t address)
+{
+    return GAME_VAR(uint8_t, address);
+}
+
+/* the dword at an address of the original's data (the row records at 0x793FB4 and up) */
+int32_t &Int32At(uintptr_t address)
+{
+    return GAME_VAR(int32_t, address);
+}
+
 /* the row refresh of a dialog. Its select flag is the byte 0x793FB1 being 0. Each record whose key is in the table (key, control 1,
-   control 2) is shown by setRow with the record's value1 and value2; other keys are skipped. The busy flag is set while the
-   refresh runs and cleared after it. */
+   control 2) is shown by setRow with the record's value1 and value2; other keys are skipped. The busy flag at busyFlagAddress is set
+   while the refresh runs and cleared after it. */
 template <size_t N>
-void RefreshRowRecords(int32_t dialog, int32_t selectCtrl, uint32_t busyFlag, const int32_t (&table)[N][3],
+void RefreshRowRecords(int32_t dialog, int32_t selectCtrl, uintptr_t busyFlagAddress, const int32_t (&table)[N][3],
                        void (CC_CDECL *setRow)(int32_t, int32_t, int32_t, int32_t))
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    GAME_VAR(uint8_t, busyFlag) = 1;
+    ByteAt(busyFlagAddress) = 1;
     gui->SelectControl(dialog, selectCtrl, ::GuiRefreshDialog11::Byte793FB1() == 0);
     for (uint32_t i = 0; i < kRowRecordCount; ++i) {
         const uint32_t record = kRowRecordBase + i * kRowRecordStride;
-        const int32_t key = GAME_VAR(int32_t, record);
+        const int32_t key = Int32At(record);
         for (size_t k = 0; k < N; ++k) {
             if (table[k][0] == key) {
-                setRow(GAME_VAR(int32_t, record + 4), GAME_VAR(int32_t, record + 8), table[k][1], table[k][2]);
+                setRow(Int32At(record + 4), Int32At(record + 8), table[k][1], table[k][2]);
                 break;
             }
         }
     }
-    GAME_VAR(uint8_t, busyFlag) = 0;
+    ByteAt(busyFlagAddress) = 0;
 }
 
 /* dialog 9: keys 1..4, 0xE and 0x28..0x2A (the others of 1..0x2A are skipped) */

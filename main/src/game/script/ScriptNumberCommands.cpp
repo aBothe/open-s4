@@ -71,6 +71,15 @@ bool PlayerEntryPositive(int player)
     return (uint32_t)(player - 1) <= 7u && game::CPlayerManager::Team(player) > 0;
 }
 
+/* the first byte of the player record at 0x7D1B64 (144 bytes per player, indexed by the player number) */
+uint8_t PlayerRecordFirstByte(int player)
+{
+    return GAME_VAR(uint8_t, 0x007D1B64u + (uint32_t)player * 144u);
+}
+
+/* the value set by the script command 0x485190 (0x79F3A4), a count of the statistics (see CPlayerStatisticLegend.cpp) */
+int32_t &HiddenPlayerCount() { return GAME_VAR(int32_t, 0x0079F3A4); }
+
 }
 
 /* 0x483E90 (cdecl, arg1; plain ret): the value 0x50EB40(arg1) for arg1 in 1..255 (signed), else 0; pushed as a number */
@@ -173,7 +182,7 @@ int CC_CDECL S4R_LuaPlayerFlag144(void)
     const int player = IntArg(holder, 1);
     int32_t value = 1;
     if (PlayerEntryPositive(player)) {
-        const uint8_t record = GAME_VAR(uint8_t, 0x007D1B64u + (uint32_t)player * 144u);
+        const uint8_t record = PlayerRecordFirstByte(player);
         value = (int32_t)((uint8_t)(record - 1u) & 1u);
     }
     return PushNumber(holder, (double)value);
@@ -186,7 +195,7 @@ int CC_CDECL S4R_LuaSetValue79F3A4(void)
     SLuaHolder *holder = CurrentHolder();
     const int value = IntArg(holder, 1);
     if (value < game::CPlayerManager::NumPlayers() || value > 0)
-        GAME_VAR(int32_t, 0x0079F3A4) = value;
+        HiddenPlayerCount() = value;
     return value;
 }
 

@@ -84,6 +84,12 @@ int CC_CDECL S4R_LuaCellObjectByte21(void)
     return lua::PushNumberResult(-1.0);
 }
 
+/* the debug flag byte at 0x628594 (0 or 1), set by the Lua command below */
+static uint8_t &DebugFlagByte()
+{
+    return GAME_VAR(uint8_t, 0x00628594u);
+}
+
 /* 0x4819B0 (cdecl, one Lua argument; plain ret). The byte at 0x628594 becomes 1 when the argument is not 0, else 0. The eax left
    by the original is the argument with its low byte replaced by that flag (setne al). */
 int CC_CDECL S4R_LuaSetDebugFlag(void)
@@ -94,7 +100,7 @@ int CC_CDECL S4R_LuaSetDebugFlag(void)
     int v = (int)lua_tonumber(lua_getparam(1));
 
     const uint8_t flag = (v != 0) ? 1u : 0u;
-    GAME_VAR(uint8_t, 0x00628594u) = flag;
+    DebugFlagByte() = flag;
     return (int)(((uint32_t)v & 0xFFFFFF00u) | flag);
 }
 

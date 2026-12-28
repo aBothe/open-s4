@@ -35,7 +35,7 @@ void TileWalkQueue::Push(uint32_t a, uint32_t b)
     const uint32_t blockA = (a & 0xFFFFFFF0u) - 1;   /* eax: (a & ~0xF) - 1, the and on al keeps the other bytes of a */
     const uint32_t blockB = (b & 0xFFFFFFF0u) - 1;   /* edx */
     key_ = (blockB << 16) + blockA;
-    const uint32_t width = GAME_VAR(uint32_t, game::map::CTiling::kGridWidth);
+    const uint32_t width = static_cast<uint32_t>(game::map::CTiling::GridWidth());
     cell_ = width * blockB + blockA;
     local_ = (b - blockB) * 32u - blockA + a;
     /* the slot at +0xD + 4 * count gets -1; the count moves on, and goes back to zero after 0x90 entries */

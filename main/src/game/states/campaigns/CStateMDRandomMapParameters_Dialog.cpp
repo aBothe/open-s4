@@ -149,10 +149,10 @@ void AddOnFlagCommand(uint32_t wParam)
 /* 0x54825A (the "Neue Welt" check box, no sound): bit 16 of the parameter goes to 0xA15881 and to the event 0x4C */
 void AddOnSecondFlagCommand(uint32_t wParam)
 {
-    void *second = ::addons::CMissionCD2::Current();
+    ::addons::CExtraCD *const second = static_cast<::addons::CExtraCD *>(::addons::CMissionCD2::Current());
     if (second == nullptr)
         return;
-    if (!((bool (CC_THISCALL *)(void *))VFUNC(second, 2))(second))
+    if (!second->CExtraCD::IsAvailable())
         return;
     const uint8_t bit = ((wParam >> 16) & 1) != 0 ? 1 : 0;
     ::GuiRefreshRandomMapParameters::Byte15881() = bit;

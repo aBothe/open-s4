@@ -8,14 +8,13 @@
 #include "game/objects/VehicleTypeData.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/CGameClock.hpp"
+#include "game/info/CPlayerInfo.hpp"
 #include "game/movement/CWalking.hpp"
 #include "resources/CGfxManager.hpp"
 #include "util/CRandom.hpp"
 
 namespace {
 
-/* the player table at 0x7D19B4, 48 bytes per player; its first dword is the art index of the player (see CreateVehicle.cpp) */
-constexpr uintptr_t kPlayerTable = 0x007D19B4u;
 /* the vtable of CVehicle (0x5CA9AC) */
 constexpr uintptr_t kVehicleVtable = 0x005CA9ACu;
 /* operator new (0x5B0242, cdecl, one argument: the byte count) */
@@ -82,7 +81,8 @@ game::simulation::CVehicle *game::simulation::CVehicle::ConstructCreated(int32_t
 
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(kVehicleVtable);
 
-    const uint32_t artIndex = GAME_VAR(uint32_t, kPlayerTable + 48u * player);
+    /* the art index of the player is the race of its player record (see CreateVehicle.cpp) */
+    const uint32_t artIndex = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(player)).race);
     playerAndRace = static_cast<uint8_t>((player << 4) | artIndex);
     this->type = static_cast<uint16_t>(type);
     typeData = &game::simulation::VehicleTypeData::At(static_cast<uint32_t>(type & 0xFFFFu) + 6u * artIndex);

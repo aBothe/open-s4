@@ -49,6 +49,12 @@ int KindTipB(int kind) { return GAME_VAR(int, 0x005FE9B8 + 20u * static_cast<uin
 
 game::CEndStatistic &Stat() { return game::CEndStatistic::Instance(); }
 
+/* 0x5FDC58: the float that scales the game time in seconds to the clock (name is a guess from its use) */
+const float &ClockScaleFactor() { return GAME_VAR(float, 0x005FDC58); }
+
+/* 0x5FECE8: the int the original also hides with each row 3..8 (32-byte stride; a quirk kept as it is) */
+int &GridOverlapWord(int player) { return GAME_VAR(int, 0x005FECE8 + 32u * static_cast<uint32_t>(player)); }
+
 /* 0x542FB0 (cdecl, one argument: the kind; returns the image id of the icon) */
 int32_t IconImage(int32_t kind) { return S4R_CStateMD2Briefing_TextIdOf(kind); }
 
@@ -61,7 +67,7 @@ int32_t KindCount(int player, int kind) {
 /* the clock: the game time in seconds, scaled by 71 / 1000 (float at 0x5FDC58), as h:m:s */
 void SetClockText(::engine::IGuiEngine *gui) {
     const uint32_t scaled = 71u * static_cast<uint32_t>(Stat().GameTime());
-    const long double ms = static_cast<long double>(scaled) * static_cast<long double>(GAME_VAR(float, 0x005FDC58));
+    const long double ms = static_cast<long double>(scaled) * static_cast<long double>(ClockScaleFactor());
     const uint32_t t = static_cast<uint32_t>(static_cast<int64_t>(ms));
     char buf[0x32];
     crt_snprintf(buf, sizeof(buf), "%02u:%02u:%02u", t / 3600u, (t / 60u) % 60u, t % 60u);
@@ -190,7 +196,7 @@ void RefreshTeamView(::engine::IGuiEngine *gui) {
     for (int p = 3; p <= kRows; ++p) {
         const int row = p - 1;
         HideRow(gui, row);
-        gui->SetControlVisibility(kDialog, GAME_VAR(int, 0x005FECE8 + 32u * static_cast<uint32_t>(p)), false);
+        gui->SetControlVisibility(kDialog, GridOverlapWord(p), false);
         HideCells(gui, row);
     }
 }

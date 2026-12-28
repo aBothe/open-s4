@@ -11,10 +11,10 @@
  * arg5 is never read. The callees are called at their addresses with the original conventions. */
 #include "s4.h"
 #include "game/NearbySiteSearch.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace {
 
-constexpr uintptr_t kLimitAddress = 0x006829A8u;       /* int32: map limit, compared unsigned */
 constexpr uintptr_t kCountTableAddress = 0x0066E5BEu;  /* uint16 per index, index stride 4 */
 constexpr uintptr_t kOffsetTableAddress = 0x0066E6ECu; /* int8 x at +0, int8 y at +1, entry stride 4 */
 
@@ -51,7 +51,7 @@ int32_t CC_THISCALL S4R_SearchNearbySites_424940(game::buildings::CBuildingLists
         const int32_t x = static_cast<int32_t>(*reinterpret_cast<const int8_t *>(entry)) + arg1;
         const int32_t y = static_cast<int32_t>(*reinterpret_cast<const int8_t *>(entry + 1u)) + arg2;
 
-        const uint32_t limit = static_cast<uint32_t>(GAME_VAR(int32_t, kLimitAddress));
+        const uint32_t limit = static_cast<uint32_t>(::game::map::Landscape::SizeGlobal());
         if (static_cast<uint32_t>(x) >= limit || static_cast<uint32_t>(y) >= limit) {
             continue;
         }

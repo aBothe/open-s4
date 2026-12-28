@@ -49,6 +49,19 @@
 #include "game/states/CStateGame.hpp"
 #include "game/CGroupMgr.hpp"
 
+namespace {
+
+/* the dword table at 0x731D7C by the settler's race: the damage scale of the random step */
+uint32_t RaceDamageScale(uint32_t race) { return GAME_VAR(uint32_t, 0x00731D7C + 4u * race); }
+
+/* the dword table at 0x629FC0 by the settler's type: the factor of the spiral walk's values */
+uint32_t SpiralWalkScale(uint32_t type) { return GAME_VAR(uint32_t, 0x00629FC0 + 4u * type); }
+
+/* the dword table at 0x731CCC by the settler's type: the threshold of the second random step */
+uint32_t TypeChanceThreshold(uint32_t type) { return GAME_VAR(uint32_t, 0x00731CCC + 4u * type); }
+
+} /* namespace */
+
 /* the soldier's type id (slot 0, 0x45B2A0 reads it) */
 /* the soldier's kind number (slot 18, 0x45B290) */
 /* the byte copied into +0x49 by the constructor (the owner is not known) */
@@ -989,7 +1002,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
             }
             if ((reinterpret_cast<const uint8_t *>(this)[0x2D] & 0x08) != 0) {
                 const uint32_t race = static_cast<uint32_t>(settler->Race());
-                int32_t prod = static_cast<int32_t>(GAME_VAR(uint32_t, 0x00731D7C + 4u * race)) * dmg;
+                int32_t prod = static_cast<int32_t>(RaceDamageScale(race)) * dmg;
                 const uint32_t seed = ClockRandomStep();
                 const uint32_t byte2 = (seed >> 16) & 0xFFu;
                 if (byte2 < (static_cast<uint32_t>(prod) & 0xFFu))
@@ -1013,7 +1026,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
 
             if (type - 0x3Du <= 2u) {
                 /* types 0x3D..0x3F: the spiral walk over the target's neighbours */
-                const int32_t table = static_cast<int32_t>(GAME_VAR(uint32_t, 0x00629FC0 + 4u * type));
+                const int32_t table = static_cast<int32_t>(SpiralWalkScale(type));
                 const int32_t product = table * dmg;
                 const int32_t values[2] = {product / 100, product / 200};
                 const int32_t width = game::map::Landscape::Get().Size();
@@ -1045,7 +1058,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                     const uint32_t mask = (targetRace == 3u) ? 0x0Cu : 0x3Cu;
                     if ((mask & (1u << target->FlagClass())) != 0) {
                         const uint32_t seed1 = ClockRandomStep();
-                        if ((seed1 >> 16) < GAME_VAR(uint32_t, 0x00731CCC + 4u * type)) {
+                        if ((seed1 >> 16) < TypeChanceThreshold(type)) {
                             const uint32_t seed2 = ClockRandomStep();
                             const uint32_t value = 0x14u + ((seed2 >> 16) & 0x0Fu);
                             uint8_t *manager = reinterpret_cast<uint8_t *>(static_cast<void *>(game::simulation::CLogic::Current())) ;

@@ -63,12 +63,18 @@ struct EntryQueue {
 /* 0x5B0242 (cdecl, one argument: the byte count): operator new */
 #define QUEUE_ALLOC(bytes) msvc6::OperatorNew(bytes)
 
+/* 0x7B93CC as the entry queue (the same word is the state list's end sentinel, typed StateNode * in game::StateList) */
+EntryQueue *&Queue() { return GAME_VAR(EntryQueue *, 0x007B93CC); }
+
+/* 0xA31270: the frame counter of PumpFrame */
+int32_t &FrameCounter() { return GAME_VAR(int32_t, 0x00A31270); }
+
 } /* namespace */
 
 /* 0x573970 (see the header): the frame counter. The count is stored before the compare, as in the original. */
 bool CGame_InitNetwork::PumpFrame()
 {
-    int32_t &frames = GAME_VAR(int32_t, 0x00A31270);
+    int32_t &frames = FrameCounter();
     frames = static_cast<int32_t>(static_cast<uint32_t>(frames) + 1u);
     if (frames > 1000) {
         engine::IGfxEngine *const gfx = engine::IGfxEngine::Current();
@@ -98,7 +104,7 @@ bool CGame_InitNetwork::HandleMessage(const void *message)
         return true;
     if (kind != 0x18u)
         return false;
-    EntryQueue *const queue = GAME_VAR(EntryQueue *, 0x007B93CC);
+    EntryQueue *const queue = Queue();
     Entry *oldTail = queue->tail;
     Entry *const entry = static_cast<Entry *>(QUEUE_ALLOC(0x10u));
     entry->link0 = (queue != nullptr) ? static_cast<void *>(queue) : static_cast<void *>(entry);

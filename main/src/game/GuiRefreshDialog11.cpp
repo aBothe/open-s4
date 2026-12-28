@@ -27,6 +27,11 @@ const int32_t kDialog11Rows[15][3] = {
     {0x25, 0x1C6, 0x1C7}, {0x26, 0xB50, 0xB51}, {0x27, 0xB52, 0xB53}, {0x51, 0xB3E, 0xB3F}, {0x52, 0xB3A, 0xB3B},
 };
 
+/* the record i of the row table: key (+0), value1 (+4) and value2 (+8) */
+int32_t RowKey(uint32_t index) { return GAME_VAR(int32_t, kRowRecordBase + index * kRowRecordStride); }
+int32_t RowValue1(uint32_t index) { return GAME_VAR(int32_t, kRowRecordBase + index * kRowRecordStride + 4u); }
+int32_t RowValue2(uint32_t index) { return GAME_VAR(int32_t, kRowRecordBase + index * kRowRecordStride + 8u); }
+
 } /* namespace */
 
 /* 0x555CA0 (cdecl, no arguments; plain ret): dialog 0xB rows (see GuiRefreshDialog11.hpp). The busy flag 0xA18210 is not named in the
@@ -39,11 +44,10 @@ void CC_CDECL S4R_RefreshDialog11Rows(void)
     ::GuiRefreshDialog11::Byte18210() = 1;
     gui->SelectControl(kDialog11, kSelectCtrl, ::GuiRefreshDialog11::Byte793FB1() == 0);
     for (uint32_t i = 0; i < kRowRecordCount; ++i) {
-        const uint32_t record = kRowRecordBase + i * kRowRecordStride;
-        const int32_t key = GAME_VAR(int32_t, record);
+        const int32_t key = RowKey(i);
         for (size_t k = 0; k < sizeof(kDialog11Rows) / sizeof(kDialog11Rows[0]); ++k) {
             if (kDialog11Rows[k][0] == key) {
-                S4R_SetRowValueTextsDialog11(GAME_VAR(int32_t, record + 4), GAME_VAR(int32_t, record + 8), kDialog11Rows[k][1],
+                S4R_SetRowValueTextsDialog11(RowValue1(i), RowValue2(i), kDialog11Rows[k][1],
                                              kDialog11Rows[k][2]);
                 break;
             }

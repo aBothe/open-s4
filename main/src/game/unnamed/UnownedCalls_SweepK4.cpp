@@ -2,6 +2,7 @@
 #include "msvc6.h"
 #include "msvc6_runtime.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/unnamed/UnownedCalls_SweepK4.hpp"
 
 namespace {
@@ -16,6 +17,18 @@ using ClampFn = uint32_t(CC_CDECL *)(uint32_t value, uint32_t second);
 using TablePairFn = uint32_t *(CC_CDECL *)(uint32_t index, uint32_t *firstOut, uint32_t *secondOut);
 
 constexpr uint32_t kTableEntryStride = 48u; /* lea eax,[eax+eax*2]; shl eax,4 */
+
+/* 0x794F24: the table of the kind entries, indexed by the high nibble of a kind byte */
+void *const *KindEntryTable()
+{
+    return GAME_VAR(void *const *, 0x00794F24u);
+}
+
+/* 0x653E60: the GUI surface handle that CStateSlideshow::Surface names for the slides; this function destroys it */
+int32_t GuiSurfaceHandle()
+{
+    return GAME_VAR(int32_t, 0x00653E60u);
+}
 
 } /* namespace */
 
@@ -37,7 +50,7 @@ void CC_STDCALL S4R_UnownedCalls_CleanupFieldObject58(void *object, uint32_t unu
 bool CC_STDCALL S4R_UnownedCalls_KindEntryIsTwentyAt4(void *object)
 {
     uint32_t kindIndex = static_cast<uint32_t>(*(reinterpret_cast<uint8_t *>(object) + 0x20)) >> 4;
-    void *const *kindTable = GAME_VAR(void *const *, 0x00794F24u);
+    void *const *kindTable = KindEntryTable();
     void *entry = reinterpret_cast<KindLookupFn>(0x004B1BF0u)(kindTable[kindIndex], object);
     uint32_t wordAtFour = *(reinterpret_cast<uint32_t *>(entry) + 1);
     bool isTwenty = (wordAtFour == 0x20u);
@@ -58,7 +71,7 @@ uint32_t CC_CDECL S4R_UnownedCalls_ClampedTableValue(uint32_t index, uint32_t se
 uint32_t *CC_CDECL S4R_UnownedCalls_TableValuePair(uint32_t index, uint32_t *firstOut, uint32_t *secondOut)
 {
     uint32_t selected = 5u;
-    uint32_t count = GAME_VAR(uint32_t, 0x007D207Cu);
+    uint32_t count = static_cast<uint32_t>(game::CPlayerManager::NumPlayers());
     if (index - 1u < count)
         selected = *reinterpret_cast<uint32_t *>(0x007D19B4u + kTableEntryStride * index);
     uint32_t *result = reinterpret_cast<TablePairFn>(0x004B73E0u)(selected, firstOut, secondOut);
@@ -108,7 +121,7 @@ void CC_THISCALL S4R_UnownedCalls_ResetRecordByThisHighByte(void *record)
 /* 0x4E1E60 (cdecl, no arguments; returns al, the bool of IGfxEngine::DestroyGuiSurface; the rest of eax is the import's) */
 bool CC_CDECL S4R_UnownedCalls_DestroyEngineGuiSurface(void)
 {
-    bool destroyed = engine::IGfxEngine::Current()->DestroyGuiSurface(GAME_VAR(int32_t, 0x00653E60u));
+    bool destroyed = engine::IGfxEngine::Current()->DestroyGuiSurface(GuiSurfaceHandle());
     S4R_NO_TAIL_JUMP();
     return destroyed;
 }

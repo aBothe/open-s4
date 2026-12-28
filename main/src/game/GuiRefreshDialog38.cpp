@@ -29,6 +29,12 @@ const uint32_t kValue2Offset = 0xC;
 const uint32_t kKindCount = 8;
 const size_t kTextSize = 0x34;
 
+/* the dword at an address of the record table (the records of 0x7941B0 and up) */
+int32_t Int32At(uint32_t address)
+{
+    return GAME_VAR(int32_t, address);
+}
+
 } /* namespace */
 
 /* 0x552310 (cdecl, no arguments; plain ret): dialog 0x38 texts (see GuiRefreshDialog38.hpp). */
@@ -39,11 +45,11 @@ void CC_CDECL S4R_RefreshDialog38Texts(void)
         return;
     for (uint32_t i = 0; i < kRecordCount; ++i) {
         const uint32_t record = kRecordBase + i * kRecordStride;
-        const uint32_t kind = static_cast<uint32_t>(GAME_VAR(int32_t, record + kKindOffset));
+        const uint32_t kind = static_cast<uint32_t>(Int32At(record + kKindOffset));
         char value1Text[kTextSize];
         char value2Text[kTextSize];
-        engine::winapi::user32::wsprintfA(value1Text, game::GuiStrings::PercentU(), GAME_VAR(int32_t, record + kValue1Offset));
-        engine::winapi::user32::wsprintfA(value2Text, game::GuiStrings::PercentU(), GAME_VAR(int32_t, record + kValue2Offset));
+        engine::winapi::user32::wsprintfA(value1Text, game::GuiStrings::PercentU(), Int32At(record + kValue1Offset));
+        engine::winapi::user32::wsprintfA(value2Text, game::GuiStrings::PercentU(), Int32At(record + kValue2Offset));
         if (kind >= kKindCount)
             continue;
         gui->SetText(static_cast<int32_t>(kDialog38), static_cast<int32_t>(kValue1Ctrl + kind), value1Text);

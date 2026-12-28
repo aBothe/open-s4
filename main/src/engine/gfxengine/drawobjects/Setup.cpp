@@ -14,6 +14,7 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxRuntime.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
+#include "engine/gfxengine/CameraViewState.hpp"
 #include "engine/gfxengine/drawobjects/ExtraList.hpp"
 #include "engine/gfxengine/drawobjects/Pieces.hpp"
 
@@ -107,8 +108,8 @@ Status Pieces::Setup(Frame &f)
     /* 0x18C11C48: the grid metrics, the cell size and the origin (16.16 where the listing shifts by 16) */
     const int32_t rows = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10));
     const int32_t origin = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x38));
-    const int32_t cellWidth = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x8));
-    const int32_t cellHeight = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0xC));
+    const int32_t cellWidth = CameraViewState::View().width;
+    const int32_t cellHeight = CameraViewState::View().height;
     f.viewWidth = cellWidth;
     f.viewHeight = cellHeight;
     const uint32_t spanBase = (static_cast<uint32_t>(rows - origin) << 14) + static_cast<uint32_t>(cellWidth);
@@ -130,8 +131,8 @@ Status Pieces::Setup(Frame &f)
     const int32_t halfWidth = HalfOf(cellWidth);
     f.halfViewWidth = halfWidth;
     f.halfCellOffset = -halfWidth;
-    f.originX = static_cast<int32_t>(RoundedProduct(f.viewWidth, constants::kOriginScale, GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x24))));
-    f.originY = static_cast<int32_t>(RoundedProduct(f.viewHeight, constants::kOriginScale, GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x28))));
+    f.originX = static_cast<int32_t>(RoundedProduct(f.viewWidth, constants::kOriginScale, CameraViewState::ViewScroll().x));
+    f.originY = static_cast<int32_t>(RoundedProduct(f.viewHeight, constants::kOriginScale, CameraViewState::ViewScroll().y));
 
     /* the device: either hardware drawing (counted at +0x704) or the surface lock with the surface globals */
     GfxDevice *const device = GfxDevice::Current();
@@ -167,7 +168,7 @@ Status Pieces::Setup(Frame &f)
     const int32_t firstRow = scrollY - 7;
     ExtraList *const extra = ExtraList::Current();
     if (extra != nullptr) {
-        const int32_t sHalf = HalfOf(firstRow) + GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x24));
+        const int32_t sHalf = HalfOf(firstRow) + CameraViewState::ViewScroll().x;
         const int32_t firstX = sHalf - 30;
         const int32_t middle = HalfOf(lastRow - firstRow) + firstX;
         const int32_t lastX = sHalf + middle + f.columnSpan + 9;

@@ -23,6 +23,7 @@ constexpr uint32_t kHeaderClearDwords = 0xB0u;            /* the record bytes be
 constexpr uintptr_t kTailClearAddress = 0x006E2E68u;      /* zeroed once after the loop */
 constexpr uint32_t kTailClearDwords = 0x843u;
 constexpr uintptr_t kOnceFlagAddress = 0x006E4F74u;       /* byte: set to 0 at entry */
+uint8_t &OnceFlag() { return GAME_VAR(uint8_t, kOnceFlagAddress); }
 
 constexpr uintptr_t kCopyBytesCallee = 0x00423D30u;       /* cdecl (begin, end, dest), returns dest + length */
 constexpr uintptr_t kCopyDwordsCallee = 0x00417E80u;      /* cdecl (begin, end, dest), returns dest + length */
@@ -68,7 +69,7 @@ void ResetRecord(BuildingFootprint &record)
 
 void CC_THISCALL S4R_ResetBuildingInfoRows_420970(void *self)
 {
-    GAME_VAR(uint8_t, kOnceFlagAddress) = 0;
+    OnceFlag() = 0;
 
     BuildingFootprint *records = reinterpret_cast<BuildingFootprint *>(kFootprintTableAddress);
     for (uint32_t i = 0; i < kFootprintCount; ++i) {

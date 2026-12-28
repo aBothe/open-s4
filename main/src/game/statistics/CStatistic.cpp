@@ -875,13 +875,18 @@ void game::statistics::CStatistic::SetPlayerShares()
     }
 }
 
+namespace {
+/* the coded dword of a player's slot in the table at 0x7D1B98 (index slot + 36 * player) */
+const uint32_t &CodedSlotWordAt(uint32_t player, uint32_t slot) { return GAME_VAR(const uint32_t, 0x007D1B98u + 4u * (slot + 36u * player)); }
+} /* namespace */
+
 /* 0x4B7360 (cdecl, two arguments: the player and the slot; ret 0; static): see the header. Players outside 1..count and slots of 8 and up
    give 0; the slot's coded dword is XORed with 0xBDBDBE07 - slot * 0x38567497. */
 uint32_t game::statistics::CStatistic::CodedSlotWordTable(uint32_t player, uint32_t slot)
 {
     if (player - 1u >= static_cast<uint32_t>(game::CPlayerManager::NumPlayers()) || slot >= 8u)
         return 0;
-    const uint32_t word = GAME_VAR(const uint32_t, 0x007D1B98u + 4u * (slot + 36u * player));
+    const uint32_t word = CodedSlotWordAt(player, slot);
     return (0xBDBDBE07u - slot * 0x38567497u) ^ word;
 }
 

@@ -270,7 +270,6 @@ uint32_t game::roles::CWarriorBehavior::Step(game::simulation::ObjectBase *settl
 {
     using ObjectSlotFn = uint32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *);
     using EngageSlotFn = uint32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *, uint32_t, uint32_t);
-    using WalkerGoalFn = uint32_t(CC_THISCALL *)(game::movement::CWalking *);
     using WalkerSetGoalFn = uint32_t(CC_THISCALL *)(game::movement::CWalking *, int, uint32_t);
 
     /* read again at each use, as the original does: a handler or slot may change the record */
@@ -283,7 +282,7 @@ uint32_t game::roles::CWarriorBehavior::Step(game::simulation::ObjectBase *settl
     auto walker = [&]() { return static_cast<game::simulation::MovingEntity *>(settler)->walker; };
     auto walkerGoal = [&]() {
         game::movement::CWalking *const w = walker();
-        return reinterpret_cast<WalkerGoalFn>(VFUNC(w, 11))(w);
+        return static_cast<uint32_t>(static_cast<int>(w->Goal()));
     };
     auto sendWalker = [&]() {
         game::movement::CWalking *const w = walker();

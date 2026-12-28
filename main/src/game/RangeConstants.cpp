@@ -10,11 +10,17 @@ constexpr uintptr_t kConstantA = 0x00731D70u; /* dword, 0x8CCC */
 constexpr uintptr_t kConstantB = 0x00731D74u; /* dword, 0xA666 */
 constexpr uintptr_t kConstantC = 0x00731D78u; /* dword, 0xC000 */
 
+/* the dword at an address of the range constants (the three above) */
+uint32_t &Uint32At(uintptr_t address)
+{
+    return GAME_VAR(uint32_t, address);
+}
+
 } /* namespace */
 
 void CC_CDECL S4R_StoreRangeConstants_454900(void)
 {
-    GAME_VAR(uint32_t, kConstantA) = 0x00008CCCu;
-    GAME_VAR(uint32_t, kConstantB) = 0x0000A666u;
-    GAME_VAR(uint32_t, kConstantC) = 0x0000C000u;
+    Uint32At(kConstantA) = 0x00008CCCu;
+    Uint32At(kConstantB) = 0x0000A666u;
+    Uint32At(kConstantC) = 0x0000C000u;
 }

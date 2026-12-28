@@ -89,8 +89,8 @@ T &At(void *p, int offset)
 /* the manager's slot 7 with the settler id (0x62C8DC) */
 void NotifyManagerSlot7(int id)
 {
-    void *mgr = ::CGroupMgr::Current();
-    ((void (CC_THISCALL *)(void *, int))VFUNC(mgr, GUI_VT_OBJECT))(mgr, id);
+    ::CGroupMgr *const mgr = ::CGroupMgr::Current();
+    mgr->CallProcessTable(static_cast<uint32_t>(id));
 }
 
 /* one step of the random generator of CGameType::Current(); returns the whole new seed */

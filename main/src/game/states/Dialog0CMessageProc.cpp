@@ -50,22 +50,28 @@ const int32_t kRowOfCase[7] = {1, 4, 0, 2, 3, 6, 7};
 /* msg 7 with lParam 0x10001 and msg 7 otherwise: the lParam of the command of each case of kKeysRows */
 const unsigned kLParamOfCase[7] = {0x21, 0x1F, 0x22, 0x0D, 0x20, 0x2B, 0x2C};
 
+/* a dword of the command block (the globals at 0x7943E4 and up, named by their address in the listing) */
+uint32_t &CommandBlockDword(uintptr_t address)
+{
+    return GAME_VAR(uint32_t, address);
+}
+
 /* the block at 0x7943E0 that the command 0x1CA takes as its lParam: the listing writes these thirteen dwords before the send */
 void WriteCommandBlock()
 {
-    GAME_VAR(uint32_t, 0x007943E4) = 0x1B;
-    GAME_VAR(uint32_t, 0x007943E8) = 0x40;
-    GAME_VAR(uint32_t, 0x007943F8) = 0x41;
-    GAME_VAR(uint32_t, 0x00794408) = 0x42;
-    GAME_VAR(uint32_t, 0x00794418) = 0x43;
-    GAME_VAR(uint32_t, 0x00794428) = 0x44;
-    GAME_VAR(uint32_t, 0x00794438) = 0x45;
-    GAME_VAR(uint32_t, 0x00794448) = 0x46;
-    GAME_VAR(uint32_t, 0x00794458) = 0x47;
-    GAME_VAR(uint32_t, 0x00794468) = 0x48;
-    GAME_VAR(uint32_t, 0x00794478) = 0x49;
-    GAME_VAR(uint32_t, 0x00794488) = 0x4A;
-    GAME_VAR(uint32_t, 0x00794498) = 0x4B;
+    CommandBlockDword(0x007943E4) = 0x1B;
+    CommandBlockDword(0x007943E8) = 0x40;
+    CommandBlockDword(0x007943F8) = 0x41;
+    CommandBlockDword(0x00794408) = 0x42;
+    CommandBlockDword(0x00794418) = 0x43;
+    CommandBlockDword(0x00794428) = 0x44;
+    CommandBlockDword(0x00794438) = 0x45;
+    CommandBlockDword(0x00794448) = 0x46;
+    CommandBlockDword(0x00794458) = 0x47;
+    CommandBlockDword(0x00794468) = 0x48;
+    CommandBlockDword(0x00794478) = 0x49;
+    CommandBlockDword(0x00794488) = 0x4A;
+    CommandBlockDword(0x00794498) = 0x4B;
 }
 
 /* the send of a command with a plain 0x260 event after the first logic: with bit 16 the logic 0x1CC, the plain event 0x260 and the

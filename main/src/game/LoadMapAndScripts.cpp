@@ -42,7 +42,6 @@ namespace {
 /* VFUNC takes the slot index (the byte offset divided by 4) */
 constexpr int kFileManagerIsSaveSlot = 8;   /* byte offset 0x20: IsSave(name, out), thiscall, two arguments, bool */
 constexpr int kFileManagerMapSlot = 3;      /* byte offset 0x0C: the map object, thiscall, no arguments */
-constexpr int kAIManagerSlot = 3;           /* byte offset 0x0C of the AI manager (name not known): thiscall, no arguments */
 constexpr int kMapDeleteSlot = 0;           /* the map's deleting destructor, called with 1 */
 
 constexpr uint32_t kMapFileBlockSize = 0x47C;   /* the operator new size of the map object */
@@ -52,7 +51,6 @@ constexpr uint32_t kStateGameValueOffset = 0x28; /* the dword at +0x28 of the cu
 
 using FileManagerIsSaveFn = uint8_t (CC_THISCALL *)(void *self, const msvc6::MsvcString *name, void *out);
 using FileManagerMapFn = io::CMapFile *(CC_THISCALL *)(void *self);
-using AIManagerNoArgFn = void (CC_THISCALL *)(void *self);
 using MapDeleteFn = void (CC_THISCALL *)(void *self, uint32_t deleting);
 
 } // namespace
@@ -119,8 +117,8 @@ bool CC_CDECL S4R_LoadMapAndScripts_4E6360(const msvc6::MsvcString *name, uint32
     if (owned && map)
         ((MapDeleteFn)VFUNC(map, kMapDeleteSlot))(map, 1);
 
-    void *const aiManager = ::game::ai::CAIMain::Current();
-    ((AIManagerNoArgFn)VFUNC(aiManager, kAIManagerSlot))(aiManager);
+    /* the AI manager's slot 3 is CAIMain::Start (DIRECT in tools\vtcmp.py) */
+    ::game::ai::CAIMain::Current()->Start();
 
     const ::game::CGameSettings *settings = ::game::CGameSettings::Current();
     ::game::ai::CAIMain::SaveValue() = (settings->m_campaignMap != 0 && settings->m_campaign < 11) ? 0u : 0x10u;

@@ -22,6 +22,12 @@ constexpr int kRingCount = 54;
 /* the path search's mode word and result size (the caller's frame of the original) */
 constexpr unsigned kPathMode = 0x300u;
 constexpr unsigned kPathResultSize = 0x58u;
+
+/* one signed step component (0 = dx, 1 = dy) of a step table entry; the entry is a byte address in the table */
+int32_t StepComponent(uint32_t entry, uint32_t component)
+{
+    return static_cast<int8_t>(GAME_VAR(uint8_t, entry + component));
+}
 } // namespace
 
 int FindPathLandingCell(unsigned start, unsigned goal, int32_t *out)
@@ -58,8 +64,8 @@ int FindPathLandingCell(unsigned start, unsigned goal, int32_t *out)
     }
 
     const uint32_t stepAddr = kShapeStepTable + 4u * static_cast<uint32_t>(shapeIndex);
-    const int32_t dx = x + static_cast<int8_t>(GAME_VAR(uint8_t, stepAddr));
-    const int32_t dy = y + static_cast<int8_t>(GAME_VAR(uint8_t, stepAddr + 1u));
+    const int32_t dx = x + StepComponent(stepAddr, 0u);
+    const int32_t dy = y + StepComponent(stepAddr, 1u);
     if (dx < 0) {
         return 0;
     }
@@ -67,8 +73,8 @@ int FindPathLandingCell(unsigned start, unsigned goal, int32_t *out)
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     for (int i = 0; i < kRingCount; ++i) {
         const uint32_t entry = kRingStepTable + 4u * static_cast<uint32_t>(i);
-        const int32_t ex = dx + static_cast<int8_t>(GAME_VAR(uint8_t, entry));
-        const int32_t ey = dy + static_cast<int8_t>(GAME_VAR(uint8_t, entry + 1u));
+        const int32_t ex = dx + StepComponent(entry, 0u);
+        const int32_t ey = dy + StepComponent(entry, 1u);
         /* both coordinates must be on the map (unsigned compares, as the original's sbb pairs) */
         if (static_cast<uint32_t>(ey) < static_cast<uint32_t>(width) && static_cast<uint32_t>(ex) < static_cast<uint32_t>(width)) {
             const uint32_t flagIndex = static_cast<uint32_t>(width) * static_cast<uint32_t>(ey) + static_cast<uint32_t>(ex);

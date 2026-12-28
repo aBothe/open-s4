@@ -512,3 +512,14 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
 - Waves of 2026-12-25 to 2026-12-28: the wave notes that were in this file are reduced to their open items above. Hook totals per wave
   are in section 0. Each port was reviewed against its listing; the wave logs listed which of them the tests reached, and the
   open ones are in section 1.
+
+## Virtual calls and global addresses that stay (2026-12-28)
+
+Every `VFUNC` site was looked at once by haiku agents. Those left stay for one of these reasons: the receiver is a `void *`,
+`ObjectBase` or an interface pointer; its class has no vtable in the RTTI (`ObjectBase`, `CConfigManager`, `CMemStream`,
+`CTextManager` and others), so `tools/vtcmp.py` cannot prove the slot; the slot has several bodies in the class family; it
+is a DLL or engine object; or the call is the `S4REBUILD_SKIP` branch of a wrapper.
+
+Inline `GAME_VAR` uses that were not turned into accessors are GfxEngine DLL addresses, addresses computed at run time and
+entries of constant tables. Most `GAME_VAR` uses are the bodies of accessors.
+

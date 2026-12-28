@@ -75,6 +75,13 @@ game::simulation::DrawRecord *game::simulation::CHive::StepAndDraw()
     return deco.DrawImage(0x10, deco.byte24, 1);
 }
 
+namespace {
+
+/* the start index of the ring scan: the word at 0x66E5C4 (read as a dword, masked to 16 bits by the caller) */
+uint32_t RingStartIndexDword() { return GAME_VAR(uint32_t, 0x0066E5C4); }
+
+} /* namespace */
+
 /* 0x411270 (thiscall, no arguments; ret 0; bool in al): see CHive.hpp. The start index is the word at 0x66E5C4 (read as a dword and
    masked to 16 bits); the 80 ring offsets from it are tested, as the original (the index does not wrap). The offsets are signed
    bytes: dx at 0x66E6EC + 4i, dy at 0x66E6ED + 4i. The position is the packed dword of +0x18 (x the low word, unsigned; y the high
@@ -82,7 +89,7 @@ game::simulation::DrawRecord *game::simulation::CHive::StepAndDraw()
    shared table, its object must be a deco object (kind byte 0x20) and its type is passed to animals::IsAnimalTypeId. */
 bool game::simulation::CHive::HasAnimalNeighbour()
 {
-    const uint32_t start = GAME_VAR(uint32_t, 0x0066E5C4) & 0xFFFFu;
+    const uint32_t start = RingStartIndexDword() & 0xFFFFu;
     const uint32_t end = start + 0x50u;
     const int8_t *ring = game::movement::WalkTables::Spiral();
     for (uint32_t i = start; i < end; ++i) {

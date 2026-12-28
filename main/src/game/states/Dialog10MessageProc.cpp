@@ -20,6 +20,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/info/CPlayerInfo.hpp"
 #include "game/GuiRefreshRaceRows.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 
@@ -38,12 +39,12 @@ constexpr unsigned WORD_EVENT_1BC_MINUS1 = 0x3E8; /* logic 0x1BC with lParam -1 
 constexpr unsigned WORD_EVENT_WPARAM1 = 0x3E9;    /* the first of the logics 0x1BC with wParam 1, lParam 0 to 9 */
 constexpr unsigned WORD_EVENT_WPARAM0 = 0x3F3;    /* the first of the logics 0x1BC with wParam 0, lParam 0 to 9 */
 
-/* the player table: the first dword of the record of a player (48 bytes per player) */
-constexpr uint32_t PLAYER_TABLE = 0x007D19B4u;
-constexpr uint32_t PLAYER_RECORD_SIZE = 48u;
-
+/* 0xA094E0: the race index, set to the local player's race (CPlayerInfo::race); 0xA094DC: the rows-busy byte */
 constexpr uint32_t RACE_INDEX_ADDRESS = 0x00A094E0u;
 constexpr uint32_t ROWS_BUSY_ADDRESS = 0x00A094DCu;
+
+uint8_t &RowsBusyFlag() { return GAME_VAR(uint8_t, ROWS_BUSY_ADDRESS); }
+int32_t &RaceIndex() { return GAME_VAR(int32_t, RACE_INDEX_ADDRESS); }
 
 /* the event of a word of the range 0x3E9 to 0x3FC: the logic 0x1BC with wParam 1 (words 0x3E9 to 0x3F2) or 0 (words 0x3F3 to
    0x3FC) and lParam from the word's position (0 to 9); the words 0x3E9 and 0x3F3 start the two runs */
@@ -63,9 +64,9 @@ bool CC_CDECL S4R_Dialog10_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS: {
-        GAME_VAR(uint8_t, ROWS_BUSY_ADDRESS) = 0;
+        RowsBusyFlag() = 0;
         const uint32_t player = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
-        GAME_VAR(int32_t, RACE_INDEX_ADDRESS) = GAME_VAR(int32_t, PLAYER_TABLE + PLAYER_RECORD_SIZE * player);
+        RaceIndex() = game::info::CPlayerInfo::Record(static_cast<int>(player)).race;
         S4R_RefreshRaceRows();
         return true;
     }

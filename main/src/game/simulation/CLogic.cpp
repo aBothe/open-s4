@@ -309,10 +309,15 @@ void CLogic::Update()
  * GetAsyncKeyState sees them, through the import address at 0x5C187C. Alt (VK_MENU 0x12) gives 0x10, shift (0x10) gives 4 and
  * ctrl (0x11) gives 8, tested in that order. The set of alt and ctrl alone (0x18, shift not down) becomes 0x10. Returns eax
  * (the low word of the flags). */
+namespace {
+using GetAsyncKeyStateFn = int16_t (CC_STDCALL *)(int vKey);
+/* 0x5C187C: the import slot of GetAsyncKeyState, read at each call */
+GetAsyncKeyStateFn ImportGetAsyncKeyState() { return GAME_VAR(GetAsyncKeyStateFn, 0x005C187C); }
+} /* namespace */
+
 uint32_t CLogic::ModifierKeys()
 {
-    using GetAsyncKeyStateFn = int16_t (CC_STDCALL *)(int vKey);
-    const GetAsyncKeyStateFn getAsyncKeyState = GAME_VAR(GetAsyncKeyStateFn, 0x005C187C);
+    const GetAsyncKeyStateFn getAsyncKeyState = ImportGetAsyncKeyState();
     uint32_t flags = 0;
     if (static_cast<uint16_t>(getAsyncKeyState(0x12)) != 0)
         flags |= 0x10;

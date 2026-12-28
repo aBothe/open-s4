@@ -27,6 +27,12 @@ using resources::CTextManager;
 #define CONTROL_MASK        0xFFFF
 #define WPARAM_SOUND        0x10000          /* wParam flag: the sound 1 (not 0) */
 
+/* the bottom line's text pointer at 0xA15894 (NULL when none is set) */
+const char *BottomLineText()
+{
+    return GAME_VAR(const char *, 0x00A15894);
+}
+
 /* 0x53EF00 (no arguments): the texts of the info dialog: the two texts of the text table, and the bottom line (the
    string at 0xA15894, or the empty string of the C library when that is not set) */
 void S4R_InGameInfoDialog_UpdateTexts()
@@ -36,7 +42,7 @@ void S4R_InGameInfoDialog_UpdateTexts()
         return;
     engine::IGuiEngine::Current()->SetText(INFO_DIALOG, INFO_TEXT_LABEL, texts->GetText(TEXT_ID_FIRST));
     engine::IGuiEngine::Current()->SetText(INFO_DIALOG, INFO_TEXT_SECOND, texts->GetText(TEXT_ID_SECOND));
-    const char *bottom = GAME_VAR(const char *, 0x00A15894);
+    const char *bottom = BottomLineText();
     if (!bottom)
         bottom = msvc6::StringOps<char>::Nullstr();   /* the C library's empty string (its import slot) */
     engine::IGuiEngine::Current()->SetText(INFO_DIALOG, INFO_TEXT_BOTTOM, bottom);

@@ -87,6 +87,8 @@ constexpr int TIP_FE_B = 22;  /* control 0xFE, second set of the tooltips */
 
 /* the state of the bar (0xA17B6C; written by the init and msg 3, read by msg 3 and the command event) */
 int32_t &BarState() { return GAME_VAR(int32_t, 0x00A17B6C); }
+/* the kind byte of the vehicle that selects the bar's controls (0x7945C8; the name is a guess from its use in InitDialog) */
+uint8_t &VehicleKindByte() { return GAME_VAR(uint8_t, 0x007945C8); }
 /* the mode byte of the bar (0xA17B70; 0 or 1, set by the init) */
 
 engine::IGuiEngine *Gui() { return engine::IGuiEngine::Current(); }
@@ -136,7 +138,7 @@ void InitDialog()
     engine::IGuiEngine *gui = Gui();
     BarState() = 0;
     const int32_t index = PlayerArtIndex();
-    const uint8_t kind = GAME_VAR(uint8_t, 0x007945C8);
+    const uint8_t kind = VehicleKindByte();
     const VehicleBarArt &art = ArtRecord(index);
     if (kind == KIND_A || kind == KIND_B) {
         ::GuiRefreshDialogs::VehicleBarMode() = 0;

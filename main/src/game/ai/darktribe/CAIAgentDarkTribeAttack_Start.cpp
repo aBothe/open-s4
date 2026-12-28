@@ -38,6 +38,9 @@ uint32_t CallOrderSlot(game::ai::taskforce::CAITaskForce *node, uint32_t a, uint
     return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(vtable[8])(node, a, b, c);
 }
 
+/* the child count above which a partner sheds its excess members (0x7D2828; the name is a guess from its use) */
+int32_t PartnerChildLimit() { return GAME_VAR(int32_t, 0x007D2828); }
+
 } /* namespace */
 
 namespace game::ai::darktribe {
@@ -118,7 +121,7 @@ uint32_t CAIAgentDarkTribeAttack::StartAttack(uint32_t mode, uint32_t flag)
 
     CallOrderSlot(partner, 10, id, 0);
     partner->SetSubtype(7);
-    const int32_t childLimit = GAME_VAR(int32_t, 0x007D2828);
+    const int32_t childLimit = PartnerChildLimit();
     if (partner->childCount > childLimit) {
         int32_t excess = partner->childCount - childLimit;
         taskforce::CAITaskForceMember *member = partner->childHead;

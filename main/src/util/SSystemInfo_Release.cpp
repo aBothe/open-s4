@@ -8,10 +8,20 @@
 
 namespace util {
 
+namespace {
+
+/* the guard byte at 0x7B8A21: bit 0x01 is set once the strings are released */
+uint8_t &ReleaseGuardByte()
+{
+    return GAME_VAR(uint8_t, 0x007B8A21);
+}
+
+} /* namespace */
+
 /* 0x4E2650 (cdecl, no arguments, ret 0) */
 void SSystemInfo::ReleaseStrings()
 {
-    uint8_t &guard = GAME_VAR(uint8_t, 0x007B8A21);
+    uint8_t &guard = ReleaseGuardByte();
     if (guard & 0x01)
         return;
     guard = static_cast<uint8_t>(guard | 0x01);

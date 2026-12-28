@@ -2,6 +2,7 @@
  * here keeps the original's argument order, its ret size and its eax result, where a caller could read it. */
 #include "game/unowned/UnownedSweep13.hpp"
 
+#include "game/map/Landscape.hpp"
 #include "game/simulation/AddToOwnerBucket.hpp"
 #include "msvc6_vector.h"
 
@@ -23,13 +24,13 @@ uint32_t StoreRecordAndCallSlot32(void *self, void *record)
  * helpers are called by address. */
 uint32_t ScanCellBlockForPlacement(void *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4)
 {
-    const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     uint32_t rowFirstCell = (width * static_cast<uint32_t>(a4) + static_cast<uint32_t>(a3)) * 16u + width + 1u;
 
     for (uint32_t row = 1; row < 15; ++row) {
         uint32_t cell = rowFirstCell;
         for (uint32_t column = 1; column < 15; ++column, ++cell) {
-            const uint8_t *cellBytes = GAME_VAR(uint8_t *, 0x006829A0);
+            const uint8_t *cellBytes = game::map::Landscape::Get().Bytes();
             const uint32_t kindNibble = static_cast<uint32_t>(cellBytes[cell * 4 + 1] & 0xF0);
             if (static_cast<int32_t>(kindNibble) != a2) {
                 continue;
@@ -38,11 +39,11 @@ uint32_t ScanCellBlockForPlacement(void *self, int32_t a1, int32_t a2, int32_t a
             if (!accepted) {
                 continue;
             }
-            const uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0);
+            const uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
             if ((cellFlags[cell] & 1) != 0) {
                 continue;
             }
-            const uint16_t *cellWords = GAME_VAR(uint16_t *, 0x00681E08);
+            const uint16_t *cellWords = game::map::Landscape::Get().CellWords();
             if (cellWords[cell] == 0) {
                 const uint32_t placeFirst = static_cast<uint32_t>(a3) * 16u + column;
                 const uint32_t placeSecond = static_cast<uint32_t>(a4) * 16u + row;

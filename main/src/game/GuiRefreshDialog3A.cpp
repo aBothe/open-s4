@@ -70,6 +70,18 @@ int32_t RowInt(uint32_t row, uint32_t field)
     return GAME_VAR(int32_t, kRowBase + (row * kRowInts + field) * 4);
 }
 
+/* the image of an index of the first image table (0x6616E8; four bytes per entry) */
+int32_t ImageTable1Entry(int32_t index)
+{
+    return GAME_VAR(int32_t, kImageTable1 + 4u * static_cast<uint32_t>(index));
+}
+
+/* the image of an index of the second image table (0x661708; four bytes per entry) */
+int32_t ImageTable2Entry(int32_t index)
+{
+    return GAME_VAR(int32_t, kImageTable2 + 4u * static_cast<uint32_t>(index));
+}
+
 } /* namespace */
 
 /* 0x55BE50 (cdecl, no arguments; plain ret): dialog 0x3A rows (see GuiRefreshDialog3A.hpp). */
@@ -105,10 +117,10 @@ void CC_CDECL S4R_RefreshDialog3ARows(void)
         const char *text = reinterpret_cast<const msvc6::MsvcString *>(record)->CStr();
         const int32_t imageIndex = RecordInt(record, kRecordImage);
         gui->SetText(kDialog3A, label, text);
-        gui->SetImages(kDialog3A, icon, GAME_VAR(int32_t, kImageTable1 + 4u * static_cast<uint32_t>(imageIndex)), 0);
+        gui->SetImages(kDialog3A, icon, ImageTable1Entry(imageIndex), 0);
         gui->SetFontTemplate(kDialog3A, label, RecordByte(record, kRecordFont) != 0 ? kFontWhenSet : kFontWhenClear);
         const int32_t icon2Index = RecordInt(record, kRecordIcon2);
-        gui->SetImages(kDialog3A, icon2, GAME_VAR(int32_t, kImageTable2 + 4u * static_cast<uint32_t>(icon2Index)), 0);
+        gui->SetImages(kDialog3A, icon2, ImageTable2Entry(icon2Index), 0);
         gui->SelectControl(kDialog3A, select, RecordByte(record, kRecordSelected) != 0);
 
         if (static_cast<int32_t>(i) != SelectedRow(state) && icon2Index <= kIcon2Limit) {

@@ -33,12 +33,16 @@ namespace {
 constexpr uint32_t kInnerRing = 0x005F62D8;
 constexpr uint32_t kOuterRing = 0x005F6318;
 
+/* the block offset i of a ring: its dx and dy dwords, eight bytes per pair */
+int32_t RingDeltaX(uint32_t ring, uint32_t i) { return GAME_VAR(int32_t, ring + 8 * i); }
+int32_t RingDeltaY(uint32_t ring, uint32_t i) { return GAME_VAR(int32_t, ring + 8 * i + 4); }
+
 /* counts the blocks of one ring (dx, dy pairs) around (bx, by) whose byte has the player's bit or a bit of the mask */
 void TallyRing(uint32_t ring, uint32_t pairs, uint32_t bx, uint32_t by, uint32_t bit, uint32_t mask, uint32_t &own, uint32_t &enemy)
 {
     for (uint32_t i = 0; i < pairs; ++i) {
-        const uint32_t x = static_cast<uint32_t>(GAME_VAR(int32_t, ring + 8 * i)) + bx;
-        const uint32_t y = static_cast<uint32_t>(GAME_VAR(int32_t, ring + 8 * i + 4)) + by;
+        const uint32_t x = static_cast<uint32_t>(RingDeltaX(ring, i)) + bx;
+        const uint32_t y = static_cast<uint32_t>(RingDeltaY(ring, i)) + by;
         if (x < 0x40 && y < 0x40) {
             const uint32_t b = CAISectorAI::BlockMaskAt((y << 6) + x);
             own += (b & bit) != 0;

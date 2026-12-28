@@ -13,10 +13,17 @@
 #include "s4.h"
 #include "CInputProcessor.hpp"
 
+namespace {
+
+/* the flag byte of the one-time selection release (0x794B88; bit 0 is the "already released" bit) */
+uint8_t &SelectionReleaseFlags() { return GAME_VAR(uint8_t, 0x00794B88); }
+
+} /* namespace */
+
 /* 0x4A96D0 (cdecl, no argument, ret; the flag byte at 0x794B88 bit 0 makes it a one-time release) */
 void CC_CDECL S4R_CInputProcessor_ReleaseSelectionIds(void)
 {
-    uint8_t &flags = GAME_VAR(uint8_t, 0x00794B88);
+    uint8_t &flags = SelectionReleaseFlags();
     if ((flags & 1u) != 0)
         return;
     flags = static_cast<uint8_t>(flags | 1u);

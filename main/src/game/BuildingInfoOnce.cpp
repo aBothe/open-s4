@@ -16,6 +16,12 @@ void CallThiscallNoArgs(void *self, uintptr_t target)
     ((void(CC_THISCALL *)(void *))target)(self);
 }
 
+/* the byte at 0x6E4F74: 0 until the building info is loaded, then 1 */
+uint8_t &BuildingInfoLoadedFlag()
+{
+    return GAME_VAR(uint8_t, kFlagAddress);
+}
+
 } /* namespace */
 
 void CC_THISCALL S4R_LoadBuildingInfoOnce_420B10(void *self, uint8_t flag)
@@ -23,8 +29,8 @@ void CC_THISCALL S4R_LoadBuildingInfoOnce_420B10(void *self, uint8_t flag)
     if (flag != 0) {
         CallThiscallNoArgs(self, kInitCallee);
     }
-    if (GAME_VAR(uint8_t, kFlagAddress) == 0) {
+    if (BuildingInfoLoadedFlag() == 0) {
         CallThiscallNoArgs(self, kLoadCallee);
-        GAME_VAR(uint8_t, kFlagAddress) = 1;
+        BuildingInfoLoadedFlag() = 1;
     }
 }

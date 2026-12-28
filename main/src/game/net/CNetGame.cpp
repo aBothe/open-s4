@@ -154,12 +154,18 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, i
     return true;
 }
 
+/* the dword at 0xA31BE0 that NetSaveDone passes to the host's SetStackTimers */
+static uint32_t &NetSaveStackTimers()
+{
+    return GAME_VAR(uint32_t, 0x00A31BE0);
+}
+
 /* 0x57CC60 (thiscall, no arguments; ret 0): the host (+8) gets SetStackTimers (0x57BF60) with the dword at 0xA31BE0.
  * Nothing is done without a host. */
 void CNetGame::NetSaveDone()
 {
     if (host)
-        host->SetStackTimers(GAME_VAR(uint32_t, 0x00A31BE0));
+        host->SetStackTimers(NetSaveStackTimers());
 }
 
 MsvcString *CC_THISCALL S4R_CNetGame_AddressText(CNetGame *self, MsvcString *out, unsigned addr) { return self->AddressText(out, addr); }

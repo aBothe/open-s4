@@ -607,8 +607,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
             game::map::MapPosition at(settler->pos);
             int x = at.X();
             int y = at.Y();
-            void *view = game::map::CFogging::Current();
-            if (((uint8_t (CC_THISCALL *)(void *, int, int))VFUNC(view, 8))(view, x, y))
+            if (game::map::CFogging::Current()->CallIsCellVisible(x, y))
                 resources::CSoundManager::Current()->PlaySoundFXAt((unsigned)rec.value, x, y, 0); /* 0x4F35F0 */
         }
     }

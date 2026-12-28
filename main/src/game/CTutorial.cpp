@@ -27,6 +27,12 @@ void CC_CDECL S4R_CTutorial_SetVtableOnly()
     S4R_NO_TAIL_JUMP();
 }
 
+/* the signed byte at 0x793FB0 (the active menu kind, read by the script as gActiveMenu minus 0xD60) */
+static int8_t ActiveMenuByte()
+{
+    return GAME_VAR(int8_t, 0x00793FB0);
+}
+
 int32_t CTutorial::ManagerInt(uint32_t offset)
 {
     return GAME_VAR(int32_t, reinterpret_cast<uintptr_t>(CGameScriptManager::OfGameRun()) + offset);
@@ -101,7 +107,7 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
         break;
 
     case 0x1AC: /* 0x004BC21C: SetGlobalNumber("gActiveMenu", (signed byte at 0x00793FB0) + 0xD60); no test */
-        CGameScriptManager::OfGameRun()->SetGlobalNumber("gActiveMenu", static_cast<int32_t>(GAME_VAR(int8_t, 0x00793FB0)) + 0xD60);
+        CGameScriptManager::OfGameRun()->SetGlobalNumber("gActiveMenu", static_cast<int32_t>(ActiveMenuByte()) + 0xD60);
         break;
 
     /* 0x004BC297: SetGlobalNumber("gActiveMenu", kind * 8) (no test), then +0x528 > 0: FireEvent(0x13, kind * 8, a, b) */

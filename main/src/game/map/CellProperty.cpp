@@ -436,6 +436,13 @@ uint32_t CatapultTileIndex(int32_t x, int32_t y)
     return word < 0x8000u ? word : 0u;
 }
 
+/* the pointer at 0x7792A0 to the game's script manager (CGameScriptManager::OfGameRun); read here so that the map code does not
+   include the scripting layer */
+uint8_t *GameScriptManagerPointer()
+{
+    return GAME_VAR(uint8_t *, 0x007792A0u);
+}
+
 } /* namespace */
 
 /* 0x5808D0 (stdcall; ret 8): the cell word when it is not zero, through KindEightIdOrZero (cdecl 0x402D90); else 0 */
@@ -614,7 +621,7 @@ uint32_t CellProperty::LookupRowByTag(uint8_t tag)
     }
     for (;;) {
         if (second->tag == tag) {
-            uint8_t *manager = GAME_VAR(uint8_t *, 0x007792A0u);
+            uint8_t *manager = GameScriptManagerPointer();
             void *receiver = *reinterpret_cast<void **>(manager + 0x0C);
             ((void(CC_THISCALL *)(void *, uint32_t))0x0047F3A0u)(receiver, second->value);
             return 0;
