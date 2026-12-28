@@ -118,11 +118,16 @@ unsigned WipeRegion(const uint32_t *starts, size_t count, uint32_t textEnd, cons
     }
     gRegionCount++;
     /* which functions start with a jump of ours */
+    size_t unlisted = 0;
     for (size_t i = 0; i < hookedCount; i++) {
         const size_t index = FunctionAt(starts, count, hooked[i]);
         if (index != count && starts[index] == hooked[i])
             isHooked[index] = 1;
+        else
+            unlisted++; /* the fill of the function before would overwrite its jump */
     }
+    if (unlisted)
+        S4R_Log("wipe test: %u hooks have no start in the table", static_cast<unsigned>(unlisted));
     unsigned filled = 0;
     for (size_t i = 0; i < count; i++) {
         if (!isHooked[i] && IsAllowed(starts[i]))

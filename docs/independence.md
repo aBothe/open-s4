@@ -109,9 +109,13 @@ no test takes is wiped without being listed, so a run outside the set can still 
 `InstallDllHooks` wipes each hooked DLL the same way (`tools/dllstarts.py` writes `engine/versions/StartsDll.inc` from
 exports, relocations and calls). GfxEngine keeps its own wipe, which leaves only the import stubs and the CRT. The reduced
 test set passes. What the tests reach there and is therefore on the list includes **50 functions of game code that was
-never rebuilt**, mostly in EconomyAI (37), MapAccess (9, `MA_OpenMapFile` among them) and BB_Support (8). The entries
+never rebuilt**, mostly in EconomyAI (37), MapAccess (9, `MA_OpenMapFile` among them) and BB_Support (4). The entries
 marked `not rebuilt yet` in `Allow1516.inc` are the to-do list; the mark is mechanical (no import, thunk or STL trait), so
 some may turn out to be library code.
+
+Limits: the reasons are assigned by category. "Static initializer" covers everything reachable from the initializer
+table, whether a test reaches it or not, so it can hide helpers that were never rebuilt. The original `SoundEngine.dll`
+path was not run.
 
 Not trapped at all:
 
