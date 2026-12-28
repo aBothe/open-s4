@@ -99,7 +99,10 @@ extern "C" int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR args, 
     while (n > 0 && dir[n - 1] != '\\')
         n--;
     dir[n] = '\0';
-    wsprintfA(exe, "%sS4_Main.exe", dir);
+    /* S4REBUILD_EXE names another build of the game in the same folder, such as S4_Main_1508.exe */
+    char name[64] = "";
+    DWORD length = GetEnvironmentVariableA("S4REBUILD_EXE", name, sizeof name);
+    wsprintfA(exe, "%s%s", dir, length > 0 && length < sizeof name ? name : "S4_Main.exe");
     wsprintfA(dll, "%sS4Rebuild.dll", dir);
     if (GetFileAttributesA(exe) == INVALID_FILE_ATTRIBUTES || GetFileAttributesA(dll) == INVALID_FILE_ATTRIBUTES) {
         MessageBoxA(NULL, "S4Rebuild.exe must be in the folder of S4_Main.exe, together with S4Rebuild.dll.",
