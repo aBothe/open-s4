@@ -24,6 +24,7 @@
 #include "game/states/CStateGame.hpp"
 #include "config/CConfigManager.hpp"
 #include "BBSupportImports.h"
+#include "game/RaceKind.hpp"
 
 using msvc6::MsvcString;
 
@@ -191,7 +192,7 @@ void SaveGameWriter::SaveGeneral()
     if (1 < n) {
         int i = 1;
         do {
-            if (game::CPlayerManager::Info(i).race == 4) {
+            if (game::IsRace(game::CPlayerManager::Info(i).race, game::RaceKind::Trojans)) {
                 flags |= 0x40000;
                 break;
             }

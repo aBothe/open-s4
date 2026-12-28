@@ -11,6 +11,7 @@
 #include "util/CTraceRing.hpp"
 #include "game/ai/AILog.hpp"
 #include "game/PlayerTeams.hpp"
+#include "game/RaceKind.hpp"
 
 namespace {
 
@@ -107,11 +108,11 @@ void CAIEvaluationTable::Entry::EvaluateGoods(uint32_t player)
     values[2] = StatisticCount(player, 8);
     bool hasKind = true;
     uint32_t kind = 0;
-    if (race == 1)
+    if (game::IsRace(race, game::RaceKind::Vikings))
         kind = 5;
-    else if (race == 2)
+    else if (game::IsRace(race, game::RaceKind::Mayans))
         kind = 6;
-    else if (race == 4)
+    else if (game::IsRace(race, game::RaceKind::Trojans))
         kind = 0x26;
     else
         hasKind = false;

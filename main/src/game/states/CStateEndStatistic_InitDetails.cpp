@@ -19,6 +19,7 @@
 #include "game/CEndStatistic.hpp"
 #include "game/states/CStateEndStatistic.hpp"
 #include "game/states/StatDetailEntry.hpp"
+#include "game/RaceKind.hpp"
 
 using ::game::CEndStatistic;
 using ::game::states::menus::CStateEndStatistic;
@@ -164,7 +165,7 @@ void CC_CDECL CStateEndStatistic::InitDetails(int player)
     const int race = stats.Race(player);
 
     /* the rows 18.. of the race 3 (path B) or of the other races (path A) */
-    if (race == 3) {
+    if (game::IsRace(race, game::RaceKind::DarkTribe)) {
         rows.Entry(0x967, rows.Number(stats.PlayerKindWord614(player, 0x31)));
         rows.Blank();
     } else {
@@ -181,7 +182,7 @@ void CC_CDECL CStateEndStatistic::InitDetails(int player)
     }
 
     /* the rows of the race 3 (path C and D) or of the other races (the rows 28..37) */
-    if (race == 3) {
+    if (game::IsRace(race, game::RaceKind::DarkTribe)) {
         rows.Entry(0x971, rows.Number(stats.PlayerSlotWord114(player, 0x1D)));
         rows.Blank();
         rows.Entry(0x975, rows.Number(stats.PlayerSlotWord114(player, 0x20)));
@@ -239,7 +240,7 @@ void CC_CDECL CStateEndStatistic::InitDetails(int player)
     }
 
     /* the tail: the total of the race (not race 3), then the rows shared by all races */
-    if (race != 3) {
+    if (!game::IsRace(race, game::RaceKind::DarkTribe)) {
         rows.Entry(0x936, rows.Number(stats.PlayerSlotWord114(player, 0x2C)));
     }
     rows.Blank();

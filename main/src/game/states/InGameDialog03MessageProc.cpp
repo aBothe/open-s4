@@ -30,6 +30,7 @@
 #include "game/states/DialogMenuRecord.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
+#include "game/RaceKind.hpp"
 
 using namespace game::states::dialogproc;
 
@@ -63,7 +64,7 @@ void OpenTab1()
     const int race = LocalRace();
     const unsigned keys[MENU_ROW_COUNT] = {
         0x0F, 0x14, 0x11, 0x10, 0x12, 0x13, 0x15, 0x16,
-        race == 1 ? 0x19u : 0u,
+        game::IsRace(race, game::RaceKind::Vikings) ? 0x19u : 0u,
         0,
     };
     SendMenuOpen(2, keys);
@@ -77,13 +78,13 @@ void OpenTab2()
     const int race = LocalRace();
     unsigned row8 = 0x23;
     unsigned row9 = 0;
-    if (race == 1) {
+    if (game::IsRace(race, game::RaceKind::Vikings)) {
         row8 = 0x26;
         row9 = 0x27;
-    } else if (race == 2) {
+    } else if (game::IsRace(race, game::RaceKind::Mayans)) {
         row8 = 0x24;
         row9 = 0x25;
-    } else if (race == 4) {
+    } else if (game::IsRace(race, game::RaceKind::Trojans)) {
         row8 = 0x52;
         row9 = 0x51;
     }
@@ -110,7 +111,7 @@ void OpenTab4()
     const unsigned keys[MENU_ROW_COUNT] = {
         0x18, 0x2E, 0x2F, 0x2D, 0x30, 0x1B, 0x17, 0,
         0,
-        race == 1 ? 0u : 0x1Cu,
+        game::IsRace(race, game::RaceKind::Vikings) ? 0u : 0x1Cu,
     };
     SendMenuOpen(4, keys);
 }

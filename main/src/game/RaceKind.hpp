@@ -16,6 +16,12 @@ enum class RaceKind : uint8_t {
     Trojans = 4,
 };
 
+/* for the race fields and variables that are plain integers of several widths: compares without narrowing them */
+constexpr bool IsRace(int race, RaceKind kind)
+{
+    return race == static_cast<int>(kind);
+}
+
 }
 
 #endif

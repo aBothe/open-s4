@@ -29,6 +29,7 @@
 #include "game/states/CStateGame.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "game/RaceKind.hpp"
 
 using game::simulation::CBuilding;
 using game::simulation::CObjectList;
@@ -674,7 +675,7 @@ bool CDarkTribe::Slot5(uint32_t player, uint32_t x, uint32_t y)
     }
     const int count = game::CPlayerManager::NumPlayers();
     for (int i = 1; i <= count; ++i) {
-        if (game::CPlayerManager::Info(i).race != 3) {
+        if (!game::IsRace(game::CPlayerManager::Info(i).race, game::RaceKind::DarkTribe)) {
             continue;
         }
         const int radius = (static_cast<uint32_t>(i) != player) ? 0x3C : 0x28;

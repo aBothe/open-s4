@@ -47,6 +47,7 @@ using engine::IGfxEngine;
 #include "game/CGameStateHandler.hpp"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
+#include "game/RaceKind.hpp"
 using engine::SGfxRenderConfiguration;
 using engine::CEvn_Event;
 
@@ -426,17 +427,17 @@ bool CC_CDECL S4R_SetGuiGfxMode(engine::ScreenMode::Id mode)
         GfxLoadIfNotLoaded(0, 9);
     } else {
         int race = ::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).race;
-        if (race == 1) { /* Vikings */
+        if (game::IsRace(race, game::RaceKind::Vikings)) { /* Vikings */
             static const int unload[] = {0x1C, 0x12, 0, 9, 0x1D, 0x27, 0x28};
             for (int set : unload)
                 GfxUnloadIfLoaded(set);
             GfxLoadIfNotLoaded(0x13, 9);
-        } else if (race == 2) { /* Mayans */
+        } else if (game::IsRace(race, game::RaceKind::Mayans)) { /* Mayans */
             static const int unload[] = {0x1C, 0x12, 0, 9, 0x13, 0x27, 0x28};
             for (int set : unload)
                 GfxUnloadIfLoaded(set);
             GfxLoadIfNotLoaded(0x1D, 9);
-        } else if (race == 4) { /* Trojans */
+        } else if (game::IsRace(race, game::RaceKind::Trojans)) { /* Trojans */
             static const int unload[] = {0x1C, 0x12, 0, 9, 0x13, 0x1D, 0x28};
             for (int set : unload)
                 GfxUnloadIfLoaded(set);

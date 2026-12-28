@@ -18,6 +18,7 @@
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "CInputProcessor.hpp"
 #include "game/AddOnFlags.hpp"
+#include "game/RaceKind.hpp"
 
 /* 0x577DB0 (handler table slot 0xA4; thiscall, one stack argument that is not read; ret 4; al = 0, always false): every node of
    the second list (+0x10C) is erased through EraseListBNode (unlinked, deleted, count down) until the list is empty. Then the
@@ -110,11 +111,11 @@ bool game::net::CGameHost::OnSlotChangeRequest(const void *message)
             else
                 --race;
             for (;;) {
-                if (race == 3) {
+                if (game::IsRace(race, game::RaceKind::DarkTribe)) {
                     --race;
                     continue;
                 }
-                if (race == 4) {
+                if (game::IsRace(race, game::RaceKind::Trojans)) {
                     if ((::AddOnFlags::Bits() & 1) != 0)
                         break;
                     --race;
@@ -128,8 +129,8 @@ bool game::net::CGameHost::OnSlotChangeRequest(const void *message)
             else
                 ++race;
             for (;;) {
-                if (race == 3 || race == 4) {
-                    if (race == 4 && (::AddOnFlags::Bits() & 1) != 0)
+                if (game::IsRace(race, game::RaceKind::DarkTribe) || game::IsRace(race, game::RaceKind::Trojans)) {
+                    if (game::IsRace(race, game::RaceKind::Trojans) && (::AddOnFlags::Bits() & 1) != 0)
                         break;
                     ++race;
                     if (race == 6)

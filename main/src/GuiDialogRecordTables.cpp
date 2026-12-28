@@ -6,6 +6,7 @@
  */
 #include "msvc6.h"
 #include "game/CPlayerManager.hpp"
+#include "game/RaceKind.hpp"
 
 namespace {
 
@@ -45,12 +46,12 @@ void CC_CDECL S4R_FillDialog35RecordTable()
     StoreByte(0x00A17E30, 1);
     StoreDword(0x00A17E34, 0x339);
 
-    if (race == 1) {
+    if (game::IsRace(race, game::RaceKind::Vikings)) {
         StoreByte(0x00A17E39, 7);
         StoreByte(0x00A17E29, 8);
         StoreByte(0x00A17E41, 5);
         StoreByte(0x00A17E31, 8);
-    } else if (race == 2 || race == 4) {
+    } else if (game::IsRace(race, game::RaceKind::Mayans) || game::IsRace(race, game::RaceKind::Trojans)) {
         StoreByte(0x00A17E39, 7);
         StoreByte(0x00A17E29, 8);
         StoreByte(0x00A17E41, 6);
@@ -81,21 +82,21 @@ void CC_CDECL S4R_FillDialog35RecordTable()
     StoreDword(0x00A17DBC, 0x330);
     StoreDword(0x00A17DC0, 0x342);
 
-    if (race == 1) {
+    if (game::IsRace(race, game::RaceKind::Vikings)) {
         StoreDword(0x00A17CE8, 1);
         StoreDword(0x00A17CEC, 0x331);
         StoreDword(0x00A17CF0, 0x343);
         StoreDword(0x00A17CA8, 1);
         StoreDword(0x00A17CAC, 0x336);
         StoreDword(0x00A17CB0, 0x344);
-    } else if (race == 2) {
+    } else if (game::IsRace(race, game::RaceKind::Mayans)) {
         StoreDword(0x00A17DA8, 1);
         StoreDword(0x00A17DAC, 0x331);
         StoreDword(0x00A17DB0, 0x343);
         StoreDword(0x00A17B88, 1);
         StoreDword(0x00A17B8C, 0x336);
         StoreDword(0x00A17B90, 0x344);
-    } else if (race == 4) {
+    } else if (game::IsRace(race, game::RaceKind::Trojans)) {
         StoreDword(0x00A17E08, 1);
         StoreDword(0x00A17E0C, 0x331);
         StoreDword(0x00A17E10, 0x343);
@@ -121,18 +122,18 @@ void CC_CDECL S4R_FillDialog35RecordTable()
     StoreDword(0x00A17D8C, 0x331);
     StoreDword(0x00A17D90, 0x343);
 
-    if (race == 1) {
+    if (game::IsRace(race, game::RaceKind::Vikings)) {
         StoreDword(0x00A17BC8, 3);
         StoreDword(0x00A17BCC, 0x32D);
         StoreDword(0x00A17BD0, 0x33F);
-    } else if (race == 2) {
+    } else if (game::IsRace(race, game::RaceKind::Mayans)) {
         StoreDword(0x00A17C88, 3);
         StoreDword(0x00A17C8C, 0x336);
         StoreDword(0x00A17C90, 0x344);
         StoreDword(0x00A17BD8, 3);
         StoreDword(0x00A17BDC, 0x32D);
         StoreDword(0x00A17BE0, 0x33F);
-    } else if (race == 4) {
+    } else if (game::IsRace(race, game::RaceKind::Trojans)) {
         StoreDword(0x00A17DF8, 3);
         StoreDword(0x00A17DFC, 0x336);
         StoreDword(0x00A17E00, 0x344);
@@ -212,12 +213,12 @@ void CC_CDECL S4R_FillDialog36RecordTable()
     StoreByte(0x00A17E60, 1);
     StoreDword(0x00A17E64, 0x34B);
 
-    if (race == 1) {
+    if (game::IsRace(race, game::RaceKind::Vikings)) {
         StoreByte(0x00A17E69, 7);
         StoreByte(0x00A17E59, 8);
         StoreByte(0x00A17E71, 5);
         StoreByte(0x00A17E61, 8);
-    } else if (race == 2 || race == 4) {
+    } else if (game::IsRace(race, game::RaceKind::Mayans) || game::IsRace(race, game::RaceKind::Trojans)) {
         StoreByte(0x00A17E69, 7);
         StoreByte(0x00A17E59, 8);
         StoreByte(0x00A17E71, 6);
@@ -248,21 +249,21 @@ void CC_CDECL S4R_FillDialog36RecordTable()
     StoreDword(0x00A180BC, 0x35B);
     StoreDword(0x00A180C0, 0x365);
 
-    if (race == 1) {
+    if (game::IsRace(race, game::RaceKind::Vikings)) {
         StoreDword(0x00A17FE8, 1);
         StoreDword(0x00A17FEC, 0x35C);
         StoreDword(0x00A17FF0, 0x366);
         StoreDword(0x00A17FA8, 1);
         StoreDword(0x00A17FAC, 0x35D);
         StoreDword(0x00A17FB0, 0x367);
-    } else if (race == 2) {
+    } else if (game::IsRace(race, game::RaceKind::Mayans)) {
         StoreDword(0x00A180A8, 1);
         StoreDword(0x00A180AC, 0x35C);
         StoreDword(0x00A180B0, 0x366);
         StoreDword(0x00A17E88, 1);
         StoreDword(0x00A17E8C, 0x35D);
         StoreDword(0x00A17E90, 0x367);
-    } else if (race == 4) {
+    } else if (game::IsRace(race, game::RaceKind::Trojans)) {
         StoreDword(0x00A18108, 1);
         StoreDword(0x00A1810C, 0x35C);
         StoreDword(0x00A18110, 0x366);
@@ -288,18 +289,18 @@ void CC_CDECL S4R_FillDialog36RecordTable()
     StoreDword(0x00A1808C, 0x35C);
     StoreDword(0x00A18090, 0x366);
 
-    if (race == 1) {
+    if (game::IsRace(race, game::RaceKind::Vikings)) {
         StoreDword(0x00A17EC8, 3);
         StoreDword(0x00A17ECC, 0x358);
         StoreDword(0x00A17ED0, 0x362);
-    } else if (race == 2) {
+    } else if (game::IsRace(race, game::RaceKind::Mayans)) {
         StoreDword(0x00A17F88, 3);
         StoreDword(0x00A17F8C, 0x35D);
         StoreDword(0x00A17F90, 0x367);
         StoreDword(0x00A17ED8, 3);
         StoreDword(0x00A17EDC, 0x358);
         StoreDword(0x00A17EE0, 0x362);
-    } else if (race == 4) {
+    } else if (game::IsRace(race, game::RaceKind::Trojans)) {
         StoreDword(0x00A180F8, 3);
         StoreDword(0x00A180FC, 0x35D);
         StoreDword(0x00A18100, 0x367);

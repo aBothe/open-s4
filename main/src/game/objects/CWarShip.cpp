@@ -28,6 +28,7 @@
 #include "CInputProcessor.hpp"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
+#include "game/RaceKind.hpp"
 
 namespace {
 
@@ -245,7 +246,7 @@ uint32_t game::simulation::CWarShip::NearestRival()
     uint32_t best = 0;
     int32_t bestDistance = 0x4000;
     const uint8_t race = static_cast<uint8_t>(Race());
-    if (race == 1)
+    if (game::IsRace(race, game::RaceKind::Vikings))
         return 0;
     const uint32_t reference = typeData->ownerRef50;
     const uint32_t ownPos = static_cast<uint32_t>(static_cast<int>(this->pos));

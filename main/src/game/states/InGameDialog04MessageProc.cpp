@@ -28,6 +28,7 @@
 #include "game/states/DialogPanelSwap.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "game/states/InGameDialogProcs.hpp"
+#include "game/RaceKind.hpp"
 
 using namespace game::states::dialogproc;
 
@@ -104,11 +105,11 @@ void WriteStatisticTable()
     uint32_t key23 = 0x16;
     uint32_t key24 = 0;
     uint32_t key33 = 0x23;
-    if (race == 1) {
+    if (game::IsRace(race, game::RaceKind::Vikings)) {
         key22 = 0x19; key23 = 0x1A; key24 = 0x15; key33 = 0x26;
-    } else if (race == 2) {
+    } else if (game::IsRace(race, game::RaceKind::Mayans)) {
         key22 = 0x1B; key23 = 0x1C; key24 = 0x16; key33 = 0x29;
-    } else if (race == 4) {
+    } else if (game::IsRace(race, game::RaceKind::Trojans)) {
         key22 = 0x40; key23 = 0x41; key24 = 0x16; key33 = 0x3D;
     }
     SetStatKey(22, key22);

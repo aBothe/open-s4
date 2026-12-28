@@ -51,6 +51,7 @@
 #include "game/ai/players/CAIDarkTribePlayerAI.hpp"
 #include "game/ai/players/CAINormalPlayerAI.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/RaceKind.hpp"
 
 using game::ai::players::CAIPlayerAI;
 
@@ -593,7 +594,7 @@ void *CAIPlayerAI::Create(int32_t player, io::stream::CMemStream *arg)
 
     void *result = nullptr;
     if (object != nullptr) {
-        result = (race == 3) ? game::ai::players::CAIDarkTribePlayerAI::Construct(object, player)
+        result = (game::IsRace(race, game::RaceKind::DarkTribe)) ? game::ai::players::CAIDarkTribePlayerAI::Construct(object, player)
                              : game::ai::players::CAINormalPlayerAI::Construct(object, player);
     }
 

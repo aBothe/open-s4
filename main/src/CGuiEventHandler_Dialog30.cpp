@@ -14,6 +14,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/GuiRefresh.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/RaceKind.hpp"
 
 namespace {
 
@@ -50,11 +51,11 @@ constexpr int32_t kCommandOfCtrl[6] = {0x64, 0, 5, -5, 1, -1};
 int32_t RaceMode(int32_t race1, int32_t race2, int32_t race3, int32_t other)
 {
     const int32_t race = game::CPlayerManager::Info(game::CPlayerManager::LocalPlayer()).race;
-    if (race == 1)
+    if (game::IsRace(race, game::RaceKind::Vikings))
         return race1;
-    if (race == 2)
+    if (game::IsRace(race, game::RaceKind::Mayans))
         return race2;
-    if (race == 3)
+    if (game::IsRace(race, game::RaceKind::DarkTribe))
         return race3;
     return other;
 }

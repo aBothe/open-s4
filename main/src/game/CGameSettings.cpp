@@ -49,6 +49,7 @@ using io::CFile;
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
+#include "game/RaceKind.hpp"
 using game::CGameSettings;
 
 
@@ -939,7 +940,7 @@ void CGameSettings::ResolveRandomRaces()
         if ((Current()->m_218 & 1) &&
             (addons::CAddOn::CallIsAvailable() || addons::CMissionCD2::CallIsAvailable() || addons::CMissionCD3::Current()->IsAvailable())) {
             *race = crt_rand() & 3;
-            if (*race == 3)
+            if (game::IsRace(*race, game::RaceKind::DarkTribe))
                 *race = 4;
         } else {
             *race = crt_rand() % 3;

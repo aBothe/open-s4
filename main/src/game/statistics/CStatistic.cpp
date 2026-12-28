@@ -28,6 +28,7 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/objects/TypeByteTable.hpp"
+#include "game/RaceKind.hpp"
 using game::CGameSettings;
 using game::CGameType;
 using game::buildings::CBuildingLists;
@@ -870,7 +871,7 @@ void game::statistics::CStatistic::SetPlayerShares()
     for (int32_t player = 1; player <= count; ++player) {
         StatisticPlayerRecord &rec = players[player];
         const int32_t race = game::CPlayerManager::Info(player).race;
-        AsInt(rec.strengthBase) = (race == 3) ? 0x100 : share;
+        AsInt(rec.strengthBase) = (game::IsRace(race, game::RaceKind::DarkTribe)) ? 0x100 : share;
         S4R_PlayerStat_Update(reinterpret_cast<char *>(&rec), player);
     }
 }
