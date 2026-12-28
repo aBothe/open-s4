@@ -36,6 +36,14 @@ public:
      * frame of the original is not reproduced: its state numbers are dropped, so a throw from a callee runs no cleanup. */
     void *BuildKindRecords(int32_t kind, EcoPlanRequest *request);
 
+    /* 0x19813AA0 (virtual slot 10 of vtable 0x19816298, i.e. slot 15 of the 0x19816284 table; thiscall, two arguments: count,
+     * request; ret 8; returns eax). Guess: the state of the kind-B node that the request's keys select. count must be 4, 5 or 8
+     * (else 0). The request is read at +0x0C..+0x18 (its layout matches EcoPlanRequest, the second argument of
+     * BuildKindRecords; that the argument is the same type is a guess from the layout). The linked id is configuredValue (+0x1C)
+     * and the registry is valueOne (+0x2C, see above). Returns 0 when no node is found, else
+     * EcoNodeRegistry::ReadNodeReference of the node's id. */
+    int32_t ReadKindBNodeState(int32_t count, const EcoPlanRequest *request);
+
     /* 0x19811590 (thiscall, no arguments; ret 0): sets the vtable and tail-jumps to the base destructor 0x198010A0. Returns
      * the eax of that destructor, as the jump leaves it. */
     uint32_t DestroyBody();
@@ -80,6 +88,7 @@ EcoSectorPlanner *CC_THISCALL S4R_EcoSectorPlanner_Construct(EcoSectorPlanner *s
 void CC_THISCALL S4R_EcoSectorPlanner_ConfigureIndexPairs(EcoSectorPlanner *self, int32_t value);
 uint32_t CC_THISCALL S4R_EcoSectorPlanner_DestroyBody(EcoSectorPlanner *self);
 void *CC_THISCALL S4R_EcoSectorPlanner_BuildKindRecords(EcoSectorPlanner *self, int32_t kind, EcoPlanRequest *request);
+int32_t CC_THISCALL S4R_EcoSectorPlanner_ReadKindBNodeState(EcoSectorPlanner *self, int32_t count, const EcoPlanRequest *request);
 
 } /* namespace economyai */
 } /* namespace engine */

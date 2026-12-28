@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include "msvc6.h"
 #include "engine/economyai/nodes/EcoNodeList.hpp"
+#include "engine/economyai/nodes/EcoKeyedListNode.hpp"
 
 namespace engine {
 namespace economyai {
@@ -24,6 +25,27 @@ public:
      * them through 0x19801300, then deletes both temporaries (the part through its vtable slot 0 with flag 1, the entry through
      * its empty destructor body and operator delete). Either is skipped when its allocation returns 0. */
     int32_t InsertNode(int32_t prNr, int32_t partWordFirst, int32_t partWordSecond, int32_t partWordThird, int32_t partWordFourth);
+
+    /* 0x19801170 (thiscall, two stack arguments: actionId, prNr; ret 8; returns the result of EcoNodeList::Append on the nodes):
+     * a new EcoActionNode (operator new 0x14, constructed with the two arguments; null when the allocation fails) is appended.
+     * The original's exception frame (it frees nothing on the normal path) is not reproduced. */
+    int32_t AppendAction(int32_t actionId, int32_t prNr);
+
+    /* 0x19801CF0 (thiscall, one stack argument: a keyed node or 0; ret 4): when the node is not 0, the tree below it is walked
+     * with slot 7 (ApplySlotToKeyedTree). */
+    void ApplySlot7ToKeyedTreeIfPresent(EcoKeyedListNode *node);
+
+    /* 0x19801D80 (thiscall, one stack argument: keyed node; ret 4): ApplySlotToKeyedTree(node, 7) */
+    void ApplySlot7ToKeyedTree(EcoKeyedListNode *node);
+
+    /* 0x19801D10 (thiscall, one stack argument: keyed node; ret 4): ApplySlotToKeyedTree(node, 8). The original has no direct caller
+     * in its DLL: it is reached through a table or from outside. */
+    void ApplySlot8ToKeyedTree(EcoKeyedListNode *node);
+
+    /* the common body of 0x19801D80 and 0x19801D10 (both are the same code except the vtable slot): the children are walked in
+     * order (each one with nodeCount + 1 while it is walked), then vtable slot slotIndex is called with (this, node.storedValue,
+     * node.keyNode). The list of the children is read again at each step. */
+    void ApplySlotToKeyedTree(EcoKeyedListNode *node, uint32_t slotIndex);
 
     /* 0x19801950 (thiscall, two stack arguments; ret 8): state = slot 9 (+0x24) of the vtable with both arguments; when state is 1
      * or 2 the result of slot 10 (+0x28) with both arguments is returned, otherwise 0. */
@@ -46,6 +68,10 @@ static_assert(offsetof(EcoActionQueue, secondaryLimit) == 0x14, "EcoActionQueue:
 int32_t CC_THISCALL S4R_EcoActionQueue_InsertNode(EcoActionQueue *self, int32_t prNr, int32_t partWordFirst, int32_t partWordSecond,
                                                   int32_t partWordThird, int32_t partWordFourth);
 int32_t CC_THISCALL S4R_EcoActionQueue_ProbeAndApply(EcoActionQueue *self, int32_t firstArgument, int32_t secondArgument);
+int32_t CC_THISCALL S4R_EcoActionQueue_AppendAction(EcoActionQueue *self, int32_t actionId, int32_t prNr);
+void CC_THISCALL S4R_EcoActionQueue_ApplySlot7ToKeyedTreeIfPresent(EcoActionQueue *self, EcoKeyedListNode *node);
+void CC_THISCALL S4R_EcoActionQueue_ApplySlot7ToKeyedTree(EcoActionQueue *self, EcoKeyedListNode *node);
+void CC_THISCALL S4R_EcoActionQueue_ApplySlot8ToKeyedTree(EcoActionQueue *self, EcoKeyedListNode *node);
 
 } /* namespace economyai */
 } /* namespace engine */

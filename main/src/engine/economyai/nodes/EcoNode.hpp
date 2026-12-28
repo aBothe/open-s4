@@ -20,7 +20,8 @@ struct EcoNode {
     int32_t id;                    /* +0x0C */
     int32_t kind;                  /* +0x10 EcoNodeKind */
     int32_t stateFlag;             /* +0x14 */
-    uint8_t unknown18[8];          /* +0x18 */
+    int32_t field18;               /* +0x18: returned by EcoNodeRegistry::FindField18ByKeyAndId (meaning not known) */
+    uint8_t unknown1C[4];          /* +0x1C */
     int32_t linkedId;              /* +0x20 id of the node this one links to */
     uint8_t unknown24[8];          /* +0x24 */
     int32_t field2C;               /* +0x2C */
@@ -35,7 +36,8 @@ struct EcoNode {
         EcoNodeGroup *group48;     /* +0x48 for kind B: a group whose mode24 is read */
     };
     int32_t idListHead;            /* +0x4C zero-terminated list of ids; the list continues at +0x50, +0x54, ... */
-    uint8_t unknown50[8];          /* +0x50 */
+    uint8_t unknown50[4];          /* +0x50 */
+    int32_t field54;               /* +0x54: an entry of the id list at idListHead; CountKind2RecordsByKey54 compares it with its key */
     int32_t state58;               /* +0x58 */
     int32_t field5C;               /* +0x5C */
     int32_t field60;               /* +0x60 */

@@ -20,6 +20,11 @@ public:
     EcoGoalPlan *Construct(int32_t firstArgument, int32_t secondArgument, int32_t thirdArgument);
     /* 0x198047B0 (thiscall, one argument: flags, bit 0 frees the block; ret 4; returns this): deleting destructor */
     void *DeletingDestructor(uint32_t flags);
+    /* 0x19804A10 (thiscall, no arguments; ret 0): destructor body. Sets the vptr to 0x19816170, deletes the object at +0x2C
+     * through its vtable slot 0 (flag 1) when it is not null, frees the two 12-byte-entry blocks at +0x44 and +0x34 and clears
+     * their words, then stores the base vtable 0x198160D0. The copy loops of the listing compare a value with itself and never
+     * run. */
+    void DestructorBody();
     /* 0x19804FE0 (thiscall, no arguments; ret 0; returns al = 0): the plan's state at +0x6C decides what happens to the registry
      * node id at +0x20. State 1 with an id sets that node's state to 0 and clears the id; state 2 with an id sets it to 1 and keeps
      * the id; both states then set +0x14 to 3, except state 1 without an id, which changes nothing. Other states change nothing. */
@@ -70,6 +75,7 @@ EcoGoalPlan *CC_THISCALL S4R_EcoGoalPlan_Construct(EcoGoalPlan *self, int32_t fi
                                                    int32_t thirdArgument);
 void *CC_THISCALL S4R_EcoGoalPlan_DeletingDestructor(EcoGoalPlan *self, uint32_t flags);
 bool CC_THISCALL S4R_EcoGoalPlan_ApplyRegistryNodeState(EcoGoalPlan *self);
+void CC_THISCALL S4R_EcoGoalPlan_DestructorBody(EcoGoalPlan *self);
 
 } /* namespace engine::economyai */
 

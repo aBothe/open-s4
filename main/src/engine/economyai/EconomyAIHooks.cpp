@@ -65,6 +65,7 @@
 #include "engine/economyai/nodes/EcoNodeHoldingList.hpp"
 #include "engine/economyai/support/EcoStubFunctions.hpp"
 #include "engine/economyai/planning/EcoPhaseTimer.hpp"
+#include "engine/economyai/sector/EcoEconomyObject.hpp"
 
 namespace engine::economyai {
 
@@ -333,6 +334,50 @@ const DllHook kHooks[] = {
     {0x19814490, {0x56, 0x8B, 0xF1, 0x56, 0xFF}, reinterpret_cast<void *>(engine::economyai::S4R_EcoPhaseTimer_Reset), "EcoPhaseTimer::Reset (0x19814490)"},
     {0x198144C0, {0x56, 0x8B, 0xF1, 0x57, 0x8D}, reinterpret_cast<void *>(engine::economyai::S4R_EcoPhaseTimer_Sample), "EcoPhaseTimer::Sample (0x198144C0)"},
     {0x19814510, {0x8B, 0x81, 0xA0, 0x00, 0x00}, reinterpret_cast<void *>(engine::economyai::S4R_EcoPhaseTimer_AverageMilliseconds), "EcoPhaseTimer::AverageMilliseconds (0x19814510)"},
+    {0x19801170, {0x6A, 0xFF, 0x68, 0x3B, 0x4C}, reinterpret_cast<void *>(S4R_EcoActionQueue_AppendAction), "EcoActionQueue::AppendAction (0x19801170)"},
+    {0x19801CF0, {0x8B, 0x44, 0x24, 0x04, 0x85}, reinterpret_cast<void *>(S4R_EcoActionQueue_ApplySlot7ToKeyedTreeIfPresent), "EcoActionQueue::ApplySlot7ToKeyedTreeIfPresent (0x19801CF0)"},
+    {0x19801D10, {0x53, 0x8B, 0x5C, 0x24, 0x08}, reinterpret_cast<void *>(S4R_EcoActionQueue_ApplySlot8ToKeyedTree), "EcoActionQueue::ApplySlot8ToKeyedTree (0x19801D10)"},
+    {0x19801D80, {0x53, 0x8B, 0x5C, 0x24, 0x08}, reinterpret_cast<void *>(S4R_EcoActionQueue_ApplySlot7ToKeyedTree), "EcoActionQueue::ApplySlot7ToKeyedTree (0x19801D80)"},
+    {0x198027A0, {0x56, 0x8B, 0xF1, 0x6A, 0x18}, reinterpret_cast<void *>(S4R_EcoListOwner_AddOwnerNode), "EcoListOwner::AddOwnerNode (0x198027A0)"},
+    {0x198027E0, {0x6A, 0xFF, 0x68, 0xC6, 0x4E}, reinterpret_cast<void *>(S4R_EcoListOwner_InsertOwnerNodeSorted), "EcoListOwner::InsertOwnerNodeSorted (0x198027E0)"},
+    {0x19802E40, {0x57, 0x8B, 0xF9, 0x8B, 0x0F}, reinterpret_cast<void *>(S4R_EcoNodeList_Clear), "EcoNodeList::Clear (0x19802E40)"},
+    {0x198034A0, {0x6A, 0xFF, 0x68, 0xAB, 0x4F}, reinterpret_cast<void *>(S4R_EcoSectorAgent_AddDemandRecord), "EcoSectorAgent::AddDemandRecord (0x198034A0)"},
+    {0x19804300, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, reinterpret_cast<void *>(S4R_EcoSectorAgent_RunStateStep), "EcoSectorAgent::RunStateStep (0x19804300)"},
+    {0x19804A10, {0x6A, 0xFF, 0x68, 0x7E, 0x50}, reinterpret_cast<void *>(S4R_EcoGoalPlan_DestructorBody), "EcoGoalPlan::DestructorBody (0x19804A10)"},
+    {0x19804FD0, {0xB0, 0x01, 0xC3, 0x90, 0x90}, reinterpret_cast<void *>(S4R_EcoSectorAgent_ReturnsTrueSlot57), "EcoSectorAgent::ReturnsTrueSlot57 (0x19804FD0)"},
+    {0x19805180, {0xC2, 0x08, 0x00, 0x90, 0x90}, reinterpret_cast<void *>(S4R_EcoNoOperation_Ignore), "EcoNoOperation::Ignore (0x19805180; same body as 0x19805190)"},
+    {0x198051B0, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, reinterpret_cast<void *>(S4R_EcoListNode_ScalarDeletingDestructor), "EcoListNode::ScalarDeletingDestructor (0x198051B0; same body)"},
+    {0x19805270, {0xC7, 0x01, 0xD0, 0x60, 0x81}, reinterpret_cast<void *>(S4R_EcoListNode_StepDownToBaseVtable), "EcoListNode::StepDownToBaseVtable (0x19805270)"},
+    {0x19805470, {0xB0, 0x01, 0xC3, 0x90, 0x90}, reinterpret_cast<void *>(S4R_EcoSectorAgent_ReturnsTrueSlot66), "EcoSectorAgent::ReturnsTrueSlot66 (0x19805470)"},
+    {0x19805A40, {0xC7, 0x01, 0xD0, 0x60, 0x81}, reinterpret_cast<void *>(S4R_EcoListNode_StepDownToBaseVtable), "EcoListNode::StepDownToBaseVtable (0x19805A40)"},
+    {0x19805CC0, {0xB0, 0x01, 0xC3, 0x90, 0x90}, reinterpret_cast<void *>(S4R_EcoSectorAgent_ReturnsTrueSlot72), "EcoSectorAgent::ReturnsTrueSlot72 (0x19805CC0)"},
+    {0x19805DF0, {0x8B, 0x41, 0x28, 0x56, 0x8B}, reinterpret_cast<void *>(S4R_EcoSectorAgent_LookupKindEntry), "EcoSectorAgent::LookupKindEntry (0x19805DF0)"},
+    {0x19806050, {0xC7, 0x01, 0xD0, 0x60, 0x81}, reinterpret_cast<void *>(S4R_EcoListNode_StepDownToBaseVtable), "EcoListNode::StepDownToBaseVtable (0x19806050)"},
+    {0x19806930, {0x57, 0x8B, 0x79, 0x54, 0x83}, reinterpret_cast<void *>(S4R_EcoSectorAgent_StateProductionValue), "EcoSectorAgent::StateProductionValue (0x19806930)"},
+    {0x19807560, {0x6A, 0xFF, 0x68, 0xFB, 0x52}, reinterpret_cast<void *>(S4R_EcoSectorAgent_AddGoalPlanWithoutKindSeven), "EcoSectorAgent::AddGoalPlanWithoutKindSeven (0x19807560)"},
+    {0x19807AE0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, reinterpret_cast<void *>(S4R_EcoEconomyObject_Construct), "EcoEconomyObject::Construct (0x19807AE0)"},
+    {0x19807B00, {0xC3, 0x90, 0x90, 0x90, 0x90}, reinterpret_cast<void *>(S4R_EcoEconomyObject_DestructorBody), "EcoEconomyObject::DestructorBody (0x19807B00)"},
+    {0x19807B10, {0x8B, 0x81, 0x20, 0x03, 0x00}, reinterpret_cast<void *>(S4R_EcoEconomyObject_AddOrReplaceEntry), "EcoEconomyObject::AddOrReplaceEntry (0x19807B10)"},
+    {0x19807BC0, {0x51, 0x53, 0x55, 0x56, 0x57}, reinterpret_cast<void *>(S4R_EcoEconomyObject_FindEntryResult), "EcoEconomyObject::FindEntryResult (0x19807BC0)"},
+    {0x19807C50, {0x8B, 0x44, 0x24, 0x04, 0x56}, reinterpret_cast<void *>(S4R_EcoEconomyObject_CheckCode), "EcoEconomyObject::CheckCode (0x19807C50)"},
+    {0x19807DE0, {0x33, 0xC0, 0xC2, 0x04, 0x00}, reinterpret_cast<void *>(S4R_EcoEconomyObject_ReturnsZeroForArgument), "EcoEconomyObject::ReturnsZeroForArgument (0x19807DE0)"},
+    {0x19807E20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, reinterpret_cast<void *>(S4R_EcoListNode_ScalarDeletingDestructor), "EcoListNode::ScalarDeletingDestructor (0x19807E20; same body)"},
+    {0x19807E40, {0xC7, 0x01, 0xD0, 0x60, 0x81}, reinterpret_cast<void *>(S4R_EcoListNode_StepDownToBaseVtable), "EcoListNode::StepDownToBaseVtable (0x19807E40)"},
+    {0x19807E50, {0xC2, 0x08, 0x00, 0x90, 0x90}, reinterpret_cast<void *>(S4R_EcoNoOperation_Ignore), "EcoNoOperation::Ignore (0x19807E50; same body as 0x19805190)"},
+    {0x19808E90, {0x56, 0x8B, 0xF1, 0xB8, 0x01}, reinterpret_cast<void *>(S4R_EcoSectorAgent_StepEvaluatorWhenModeIsOne), "EcoSectorAgent::StepEvaluatorWhenModeIsOne (0x19808E90)"},
+    {0x19808EC0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, reinterpret_cast<void *>(S4R_EcoSectorAgent_StepEvaluatorWhenKeyUnlisted), "EcoSectorAgent::StepEvaluatorWhenKeyUnlisted (0x19808EC0)"},
+    {0x19809F70, {0x51, 0x56, 0x8B, 0x74, 0x24}, reinterpret_cast<void *>(S4R_EcoNodeRegistry_FindField18ByKeyAndId), "EcoNodeRegistry::FindField18ByKeyAndId (0x19809F70)"},
+    {0x19809FC0, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, reinterpret_cast<void *>(S4R_EcoNodeRegistry_AppendNodeUnlessKeyFound), "EcoNodeRegistry::AppendNodeUnlessKeyFound (0x19809FC0)"},
+    {0x1980A020, {0x51, 0x89, 0x4C, 0x24, 0x00}, reinterpret_cast<void *>(S4R_EcoNodeRegistry_FindNodeByField2CAndId), "EcoNodeRegistry::FindNodeByField2CAndId (0x1980A020)"},
+    {0x1980A110, {0x8B, 0x44, 0x24, 0x08, 0x53}, reinterpret_cast<void *>(S4R_EcoNodeRegistry_RemoveMatchingNodes), "EcoNodeRegistry::RemoveMatchingNodes (0x1980A110)"},
+    {0x1980A7C0, {0x8B, 0x41, 0x14, 0xC3, 0x90}, reinterpret_cast<void *>(S4R_EcoSectorStorage_SecondArgument), "EcoSectorStorage::SecondArgument (0x1980A7C0)"},
+    {0x1980A7D0, {0x8B, 0x41, 0x14, 0x85, 0xC0}, reinterpret_cast<void *>(S4R_EcoSectorStorage_TryClaimSecondArgument), "EcoSectorStorage::TryClaimSecondArgument (0x1980A7D0)"},
+    {0x1980A820, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, reinterpret_cast<void *>(S4R_EcoSectorStorage_ResetWhenSecondArgumentIs), "EcoSectorStorage::ResetWhenSecondArgumentIs (0x1980A820)"},
+    {0x1980A940, {0x6A, 0xFF, 0x68, 0xA3, 0x54}, reinterpret_cast<void *>(S4R_EcoNodeHoldingList_Construct), "EcoNodeHoldingList::Construct (0x1980A940)"},
+    {0x1980A9D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, reinterpret_cast<void *>(S4R_EcoNodeHoldingList_DeletingDestructor), "EcoNodeHoldingList::DeletingDestructor (0x1980A9D0)"},
+    {0x1980DB90, {0x8B, 0x49, 0x04, 0x33, 0xC0}, reinterpret_cast<void *>(S4R_EcoSectorStorage_CountKind2RecordsByKey54), "EcoSectorStorage::CountKind2RecordsByKey54 (0x1980DB90)"},
+    {0x19813AA0, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, reinterpret_cast<void *>(S4R_EcoSectorPlanner_ReadKindBNodeState), "EcoSectorPlanner::ReadKindBNodeState (0x19813AA0)"},
+    {0x198144B0, {0x83, 0xC1, 0x10, 0x51, 0xFF}, reinterpret_cast<void *>(S4R_EcoPhaseTimer_StampLastCounter), "EcoPhaseTimer::StampLastCounter (0x198144B0)"},
 };
 
 } /* namespace */

@@ -281,6 +281,18 @@ public:
      * the 27 initial records (each allocated and constructed, then AddRecord; the kind +0x18 selects four of them). The
      * exception frame of the listing is not reproduced (see EcoSectorStorage_InitialRecords.cpp). */
     void AddInitialRecords();
+    /* 0x1980A7C0 (thiscall, no arguments; ret 0; returns eax): the second argument (+0x14). */
+    uint32_t SecondArgument() const;
+    /* 0x1980A7D0 (thiscall, one argument: value; ret 4; returns al): when the second argument is 0 and the kind is 0 or equal
+     * to value, the second argument becomes value and the kind becomes 0; true. Otherwise false. */
+    bool TryClaimSecondArgument(uint32_t value);
+    /* 0x1980A820 (thiscall, one argument: value; ret 4; returns al): when the second argument equals value, it becomes 0, the
+     * records are removed (RemoveMatchingNodes with key 0 on the record list), the economy object (+0x08) is cleared, the record
+     * cursor becomes 0 and the counter 1; true. Otherwise false. */
+    bool ResetWhenSecondArgumentIs(uint32_t value);
+    /* 0x1980DB90 (thiscall, one argument: key54; ret 4; returns eax): the kind 2 records that are not excluded (stateFlag not 3)
+     * and whose field at +0x54 equals key54. */
+    int32_t CountKind2RecordsByKey54(int32_t key54);
 
     /* data members (the layout is not known beyond these fields) */
     uint32_t keyAtZero;                  /* +0x00: the first dword (set by the constructor from its parent's +0x0C) */
@@ -367,6 +379,10 @@ int32_t CC_THISCALL S4R_EcoSectorStorage_ScoreCodeAtPoints(EcoSectorStorage *sel
                                                            int32_t pointB, int32_t pointC, int32_t flagWord, int32_t value);
 bool CC_THISCALL S4R_EcoSectorStorage_CollectKindSlotCells(EcoSectorStorage *self, int32_t key, EcoCellEntryVector *cells,
                                                            uint32_t arg3, uint32_t *arg4);
+uint32_t CC_THISCALL S4R_EcoSectorStorage_SecondArgument(EcoSectorStorage *self);
+bool CC_THISCALL S4R_EcoSectorStorage_TryClaimSecondArgument(EcoSectorStorage *self, uint32_t value);
+bool CC_THISCALL S4R_EcoSectorStorage_ResetWhenSecondArgumentIs(EcoSectorStorage *self, uint32_t value);
+int32_t CC_THISCALL S4R_EcoSectorStorage_CountKind2RecordsByKey54(EcoSectorStorage *self, int32_t key54);
 
 } /* namespace engine::economyai */
 

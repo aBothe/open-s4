@@ -14,6 +14,7 @@
  *   0x1980FC30 NoUnclaimedKindBNodeWith     thiscall, ret 4
  *   0x1980FC80 MarkKindBNodesWithLinkedId   thiscall, ret 4
  *   0x1980FCD0 FindKindCNodeByField2C       thiscall, ret 4
+ *   0x1980A020 FindNodeByField2CAndId       thiscall, ret 0xC (EcoNodeRegistry_FieldSearch.cpp)
  * Calls into original code outside this range go through the aliases in EcoNodeRegistry.cpp (0x1980B890, 0x19802CC0).
  */
 #ifndef S4R_ECONOMYAI_ECONODEREGISTRY_HPP
@@ -56,6 +57,20 @@ public:
     bool MarkKindBNodesWithLinkedId(int32_t linkedId);
     /* 0x1980FCD0 (thiscall, ret 4): the first kind-C node whose field2C equals the argument, or NULL. */
     EcoNode *FindKindCNodeByField2C(int32_t key);
+    /* 0x1980A020 (thiscall, three arguments: key, out pointer, id; ret 0xC; returns al): the node whose field2C is the key (or a
+     * decimal prefix of it) with the id check, searched through the child lists at +0x30 of the matching nodes. The out pointer
+     * receives the node found; see EcoNodeRegistry_FieldSearch.cpp for the order of the tests. */
+    bool FindNodeByField2CAndId(int32_t key, EcoNode **foundNode, int32_t id);
+    /* 0x19809F70 (thiscall, two arguments: key, id; ret 8; returns eax): field18 of the node FindNodeByField2CAndId finds for
+     * (key, id), 0 when none matches. */
+    int32_t FindField18ByKeyAndId(int32_t key, int32_t id);
+    /* 0x19809FC0 (thiscall, two arguments: node, key; ret 8; returns al): appends node to the child list of the node that the
+     * search for key leaves, or to the registry list; false when the search with id 0 succeeds. */
+    bool AppendNodeUnlessKeyFound(EcoListNode *node, int32_t key);
+    /* 0x1980A110 (thiscall, two arguments: key, parent; ret 8): removes the nodes of the registry list (parent null) or of the
+     * child list of parent that match key (any node when key is 0), after removing their own matching children recursively.
+     * See EcoNodeRegistry_Remove.cpp. */
+    void RemoveMatchingNodes(int32_t key, EcoNode *parent);
 
     int32_t unknown00; /* +0x00: not read by the ported functions */
     /* +0x04: the list of nodes the functions walk */
@@ -79,6 +94,10 @@ bool CC_THISCALL S4R_EcoNodeRegistry_SetFieldsOfKindSevenChild(EcoNodeRegistry *
 bool CC_THISCALL S4R_EcoNodeRegistry_NoUnclaimedKindBNodeWith(EcoNodeRegistry *self, int32_t linkedId);
 bool CC_THISCALL S4R_EcoNodeRegistry_MarkKindBNodesWithLinkedId(EcoNodeRegistry *self, int32_t linkedId);
 EcoNode *CC_THISCALL S4R_EcoNodeRegistry_FindKindCNodeByField2C(EcoNodeRegistry *self, int32_t key);
+bool CC_THISCALL S4R_EcoNodeRegistry_FindNodeByField2CAndId(EcoNodeRegistry *self, int32_t key, EcoNode **foundNode, int32_t id);
+int32_t CC_THISCALL S4R_EcoNodeRegistry_FindField18ByKeyAndId(EcoNodeRegistry *self, int32_t key, int32_t id);
+bool CC_THISCALL S4R_EcoNodeRegistry_AppendNodeUnlessKeyFound(EcoNodeRegistry *self, EcoListNode *node, int32_t key);
+void CC_THISCALL S4R_EcoNodeRegistry_RemoveMatchingNodes(EcoNodeRegistry *self, int32_t key, EcoNode *parent);
 } /* namespace engine::economyai */
 
 #endif

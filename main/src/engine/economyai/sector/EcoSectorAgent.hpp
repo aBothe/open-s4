@@ -50,6 +50,46 @@ public:
      * EcoSectorAgent_RecomputeCellRecords.cpp. */
     bool RecomputeCellRecords();
 
+    /* 0x19808E90 (virtual slot 113 of 0x1981609C; thiscall, no arguments; ret 0; returns al): true when the mode at +0x30 is not 1;
+     * otherwise evaluator slot 4 (key2C) runs, phase14 becomes 3 and false is returned. See EcoSectorAgent_Checks.cpp. */
+    bool StepEvaluatorWhenModeIsOne();
+
+    /* 0x19808EC0 (virtual slot 114 of 0x1981609C; thiscall, no arguments; ret 0; returns al = 0): when the storage's id lists do not
+     * contain key2C, evaluator slot 4 runs and phase14 becomes 3. */
+    bool StepEvaluatorWhenKeyUnlisted();
+
+    /* 0x19804300 (thiscall, no arguments; ret 0; returns al = 1): vtable slot 44 of 0x1981609C. One step of the state machine
+     * kept at +0x38 (states 1..7): calls the evaluator (slot 25 or 69) or the storage's ReplaceKind2Keys, then sets the next
+     * state. The name is a guess. */
+    bool RunStateStep();
+
+    /* 0x19807560 (thiscall, no arguments; ret 0; returns al = 1): vtable slot 89 of 0x1981609C. Adds an EcoGoalPlan to the storage
+     * unless the storage holds a kind 7 node; the record's AddRecord result goes to +0x20. The name is a guess. */
+    bool AddGoalPlanWithoutKindSeven();
+
+    /* 0x19805DF0 (thiscall, one argument: the key; ret 4; returns eax): the economy object's lookup with the storage kind, the key and
+     * the threshold given by the evaluator's slot 73. The name is a guess. */
+    int32_t LookupKindEntry(int32_t key);
+
+    /* 0x19806930 (thiscall, no arguments; ret 0; returns eax): the production row of (kind, state54) gives kind; for state54 1 and
+     * 4..6 the result adds 2 * distance(packed points +0x44, +0x48) * productId to it. The name is a guess. */
+    int32_t StateProductionValue();
+
+    /* 0x19804FD0 (thiscall, no arguments; ret 0; returns al = 1): vtable slot 57 of 0x1981609C; the result is a constant (the
+     * name is a guess). */
+    bool ReturnsTrueSlot57();
+
+    /* 0x19805470 (thiscall, no arguments; ret 0; returns al = 1): vtable slot 66 of 0x1981609C; a constant (name a guess). */
+    bool ReturnsTrueSlot66();
+
+    /* 0x19805CC0 (thiscall, no arguments; ret 0; returns al = 1): vtable slot 72 of 0x1981609C; a constant (name a guess). */
+    bool ReturnsTrueSlot72();
+
+    /* 0x198034A0 (thiscall, no arguments; ret 0; returns al = 0; vtable slot 32 of 0x1981609C): adds a demand record built with
+     * idAt0C and the kind id of 0x1980DDC0 to the storage, keeps the AddRecord result at +0x20 and sets phase14 to 1. The name is a
+     * guess. Defined in EcoSectorAgent_AddDemandRecord.cpp. */
+    bool AddDemandRecord();
+
     /* data members (offsets from the listings; names are guesses from their use) */
     void *vtable;                    /* +0x00: 0x1981609C */
     uint8_t unknown04[0x08];         /* +0x04 .. +0x0B: base record fields, not named */
@@ -120,6 +160,16 @@ static_assert(sizeof(EcoSectorAgent::Entry) == 0x0C, "EcoSectorAgent::Entry size
 bool CC_THISCALL S4R_EcoSectorAgent_UpdateEntries(EcoSectorAgent *self);
 bool CC_THISCALL S4R_EcoSectorAgent_ChooseAction(EcoSectorAgent *self);
 bool CC_THISCALL S4R_EcoSectorAgent_RecomputeCellRecords(EcoSectorAgent *self);
+bool CC_THISCALL S4R_EcoSectorAgent_StepEvaluatorWhenModeIsOne(EcoSectorAgent *self);
+bool CC_THISCALL S4R_EcoSectorAgent_StepEvaluatorWhenKeyUnlisted(EcoSectorAgent *self);
+bool CC_THISCALL S4R_EcoSectorAgent_RunStateStep(EcoSectorAgent *self);
+bool CC_THISCALL S4R_EcoSectorAgent_AddGoalPlanWithoutKindSeven(EcoSectorAgent *self);
+int32_t CC_THISCALL S4R_EcoSectorAgent_LookupKindEntry(EcoSectorAgent *self, int32_t key);
+int32_t CC_THISCALL S4R_EcoSectorAgent_StateProductionValue(EcoSectorAgent *self);
+bool CC_THISCALL S4R_EcoSectorAgent_ReturnsTrueSlot57(EcoSectorAgent *self);
+bool CC_THISCALL S4R_EcoSectorAgent_ReturnsTrueSlot66(EcoSectorAgent *self);
+bool CC_THISCALL S4R_EcoSectorAgent_ReturnsTrueSlot72(EcoSectorAgent *self);
+bool CC_THISCALL S4R_EcoSectorAgent_AddDemandRecord(EcoSectorAgent *self);
 
 } /* namespace engine::economyai */
 

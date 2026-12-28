@@ -28,6 +28,10 @@ public:
     /* 0x19814490 (thiscall, no arguments; ret 0): stores the current counter at +0x00 and clears the sample count. */
     void Reset();
 
+    /* 0x198144B0 (thiscall, no arguments; ret 0): stores the current counter as lastStamp (+0x10), the start of the next
+     * Sample. Callers pass other timer objects too (0x1981A360 in 0x1980B6C0), so the name stays with the layout. */
+    void StampLastCounter();
+
     /* 0x198144C0 (thiscall, no arguments; ret 0): stores the current counter at +0x18, adds its difference to the qword at
      * +0x10 to +0x08 (the total) and records the difference in the sample ring; the sample count grows by one. */
     void Sample();
@@ -66,6 +70,7 @@ static_assert(offsetof(EcoPhaseTimer, sampleCount) == 0xA0, "EcoPhaseTimer::samp
 /* hook thunks (defined in EcoPhaseTimer.cpp) */
 void CC_CDECL S4R_EcoPhaseTimer_InitializeFrequency(void);
 long double CC_THISCALL S4R_EcoPhaseTimer_ElapsedMilliseconds(EcoPhaseTimer *self);
+void CC_THISCALL S4R_EcoPhaseTimer_StampLastCounter(EcoPhaseTimer *self);
 void CC_THISCALL S4R_EcoPhaseTimer_Reset(EcoPhaseTimer *self);
 void CC_THISCALL S4R_EcoPhaseTimer_Sample(EcoPhaseTimer *self);
 long double CC_THISCALL S4R_EcoPhaseTimer_AverageMilliseconds(EcoPhaseTimer *self);
