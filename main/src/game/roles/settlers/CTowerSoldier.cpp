@@ -234,7 +234,7 @@ int FindNeighbourBuilding(int player, uint32_t pos)
         if (id == 0)
             continue;
         const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
-        if (object->FlagClass() == 0)
+        if (object->FlagClass() == game::simulation::ObjectClass::Civilian)
             continue;
         const uint32_t owner = object->Player();
         if (static_cast<uint32_t>(game::CPlayerManager::Team(owner)) == playerTeam)
@@ -315,7 +315,7 @@ int FindRivalTarget(int group, map::MapPosition pos)
         if (id == 0)
             continue;
         const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
-        if (object->FlagClass() == 0)
+        if (object->FlagClass() == game::simulation::ObjectClass::Civilian)
             continue;
         const uint32_t owner = object->Player();
         if (static_cast<uint32_t>(game::CPlayerManager::Team(owner)) == value)
@@ -396,8 +396,8 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
             return;
         game::simulation::CSettlers::Instance().Report(settler->id, pos.X(), pos.Y());
         S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
-        MovingOf(settler).RemoveFlag(ClassValue(0x2u) | ObjectFlags::Held);
-        MovingOf(settler).AddFlag(ClassValue(0xDu) | ObjectFlags::Visible | ObjectFlags::Bit16);
+        MovingOf(settler).RemoveFlag(ObjectFlags::ClassMask | ObjectFlags::Held);
+        MovingOf(settler).AddFlag(ClassValue(game::simulation::ObjectClass::Garrison) | ObjectFlags::Visible | ObjectFlags::Bit16);
 
         const game::RaceKind race = MovingOf(settler).Race();
         const uint32_t typeIndex = MovingOf(settler).type + 70u * static_cast<uint32_t>(race);
@@ -547,7 +547,7 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
     self.byte2F = static_cast<uint8_t>(GoalIndexBase() + settlerGoalByte);
     ISettlerRole::MovingOf(settler).heading = static_cast<game::map::Heading>(self.byte2E);
     game::roles::GoalTable::SendIndexed(settler, 2);
-    if (ISettlerRole::MovingOf(settler).FlagClass() == 3)
+    if (ISettlerRole::MovingOf(settler).FlagClass() == game::simulation::ObjectClass::Bowman)
         SendToSender(self, settler, object, 5);
     (void)object;
 }
@@ -602,7 +602,7 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
         return;
     }
     game::roles::GoalTable::SendIndexed(settler, 1);
-    if (ISettlerRole::MovingOf(settler).FlagClass() == 3)
+    if (ISettlerRole::MovingOf(settler).FlagClass() == game::simulation::ObjectClass::Bowman)
         SendToSender(self, settler, object, 0);
     (void)object;
 }

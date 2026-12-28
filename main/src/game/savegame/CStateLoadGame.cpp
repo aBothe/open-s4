@@ -49,7 +49,7 @@ CStateLoadGame::CStateLoadGame(int param)
     /* the game's vtable 0x005D91A0 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005D91A0;
     SetGuiModeIfNeeded();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
     /* bug of the original kept: the table is cleared before S4R_BuildSaveList frees it, so the
        entries of the previous list are never freed */
     memset(::game::states::menus::CStateLoadGame::SaveTable(), 0, 1000 * sizeof(SaveEntry *));
@@ -62,7 +62,7 @@ CStateLoadGame::CStateLoadGame(int param)
     }
     S4R_BuildSaveList(saveType, subType, 0);
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
     S4R_Log("load game state created, kind %d, %d saves", saveType, ::game::states::menus::SaveListGlobals::Instance().count);
 }
 
@@ -88,7 +88,7 @@ bool CStateLoadGame::HandleEvent(const CEvn_Event *ev)
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     case CMD_LG_OK: {
-        engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
         S4R_Log("loading save '%s'", ::game::states::menus::SaveListGlobals::Instance().saveName.CStr());
         MsvcString name;
         name.InitEmpty();

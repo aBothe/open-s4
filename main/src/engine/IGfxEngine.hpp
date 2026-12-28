@@ -2,6 +2,7 @@
 #ifndef S4R_IGFXENGINE_HPP
 #define S4R_IGFXENGINE_HPP
 
+#include "engine/CursorShape.hpp"
 #include "msvc6.h"
 #include "ScreenMode.hpp"
 #include "engine/GfxGuiSurfaceDescription.hpp"
@@ -90,7 +91,7 @@ public:
     void SetOwnerIDCallback(GfxOwnerIdProc proc) { ((void (CC_STDCALL *)(IGfxEngine *, GfxOwnerIdProc))IAT_PTR(0x005C11D0))(this, proc); }
     bool IsGuiMode() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11E0))(this); }
     bool IsResolutionPossible(ScreenMode::Id mode) { return ((bool (CC_STDCALL *)(IGfxEngine *, ScreenMode::Id))IAT_PTR(0x005C1198))(this, mode); }
-    void SetCursorShape(bool show, int shape) { ((void (CC_STDCALL *)(IGfxEngine *, bool, int))IAT_PTR(0x005C11A4))(this, show, shape); }
+    void SetCursorShape(bool show, CursorShape shape) { ((void (CC_STDCALL *)(IGfxEngine *, bool, CursorShape))IAT_PTR(0x005C11A4))(this, show, shape); }
     bool RenderFrame(bool a, bool b) { return ((bool (CC_STDCALL *)(IGfxEngine *, bool, bool))IAT_PTR(0x005C1168))(this, a, b); }
     bool ShowFrame() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C116C))(this); }
     bool EnableVideoMode(bool on) { return ((bool (CC_STDCALL *)(IGfxEngine *, bool))IAT_PTR(0x005C1130))(this, on); }
@@ -101,7 +102,7 @@ public:
     }
     bool EndWriteToVideoSurface() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C1194))(this); }
     bool IsGfxEngineRebuilded() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11EC))(this); }
-    int  GetCursorShape() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11A8))(this); }
+    CursorShape GetCursorShape() { return ((CursorShape (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11A8))(this); }
     void FixCursor(bool fix, bool hide) { ((void (CC_STDCALL *)(IGfxEngine *, bool, bool))IAT_PTR(0x005C1148))(this, fix, hide); }
     void DrawRectangle(RECT *rect, uint16_t color) { ((void (CC_STDCALL *)(IGfxEngine *, RECT *, uint16_t))IAT_PTR(0x005C114C))(this, rect, color); }
     /* static: the screen offset of a map position (0x5C1230: GetScreenOffsetsByMapIndices, the output coordinates by reference) */

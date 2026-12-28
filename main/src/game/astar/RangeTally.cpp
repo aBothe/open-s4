@@ -66,7 +66,7 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
         uint32_t id = game::movement::WalkTables::CellLists()[5 * block].head;
         while (id != 0) {
             const game::simulation::ObjectBase *o = ObjectOfId(id);
-            const uint32_t type = o->FlagClass();
+            const uint32_t type = static_cast<uint32_t>(o->FlagClass());
             if (((1u << type) & 0x3Cu) != 0) {
                 const uint32_t pos = static_cast<uint32_t>(static_cast<int>(o->pos));
                 const int32_t row = static_cast<int32_t>(pos) >> 16;
@@ -126,8 +126,8 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
         while (id != 0) {
             const game::simulation::ObjectBase *obj = ObjectOfId(id);
             at(0x3C) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
-            const uint32_t type = obj->FlagClass();
-            if (type == 0xC) {
+            const game::simulation::ObjectClass type = obj->FlagClass();
+            if (type == game::simulation::ObjectClass::Building) {
                 const uint32_t pos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);
                 const int32_t row = static_cast<int32_t>(pos) >> 16;
                 const int32_t col = static_cast<int32_t>(pos & 0xFFFFu);
@@ -162,15 +162,15 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
                                 if (eid == 0)
                                     continue;
                                 const game::simulation::ObjectBase *o2 = ObjectOfId(eid);
-                                const uint32_t t2 = o2->FlagClass();
+                                const game::simulation::ObjectClass t2 = o2->FlagClass();
                                 const uint32_t k2 = o2->type;
                                 int32_t w = static_cast<int32_t>(static_cast<uint32_t>(game::movement::WalkTables::TypeValueB()[k2]) << 4);
                                 if (dist > 12)
                                     w /= dist;
-                                if (t2 == 3) {
+                                if (t2 == game::simulation::ObjectClass::Bowman) {
                                     ++n3;
                                     weight += 2 * w;
-                                } else if (t2 == 2) {
+                                } else if (t2 == game::simulation::ObjectClass::Swordsman) {
                                     ++n2;
                                     weight += w;
                                 }

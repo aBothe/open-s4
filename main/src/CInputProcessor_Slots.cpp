@@ -249,7 +249,7 @@ bool CInputProcessor::BeginTradeDestinationMode(const engine::CEvn_Event &event)
     selectionMode = SelectionMode::TradeDestination;
     modeArgument = event.lParam;
     engine::IGfxEngine::Current()->EnableIconLayer(true);
-    engine::IGfxEngine::Current()->SetCursorShape(true, 6);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::TradeDestination);
     return true;
 }
 
@@ -837,7 +837,7 @@ void CInputProcessor::DispatchSelectedKind()
     };
     switch (obj->kind) {
     case simulation::ObjectKind::Settler:
-        if (obj->FlagClass() == 7) {
+        if (obj->FlagClass() == game::simulation::ObjectClass::Specialist) {
             RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457BC0u), &game::info::CSpecialistsInfo::Instance());
         } else if (type == static_cast<uint16_t>(SettlerKind::Donkey)) {
             void *role = static_cast<simulation::CSettler *>(obj)->role;
@@ -902,7 +902,7 @@ bool CInputProcessor::EnterBuildingPlacement(const engine::CEvn_Event &event)
     modeArgument = event.lParam;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     gfx->EnableIconLayer(true);
-    gfx->SetCursorShape(true, 3);
+    gfx->SetCursorShape(true, engine::CursorShape::PlaceBuilding);
     return true;
 }
 
@@ -3535,7 +3535,7 @@ uint32_t CInputProcessor::ObjectValue(const uint8_t *obj)
     const ObjectBase &object = *reinterpret_cast<const ObjectBase *>(obj);
     const uint32_t kind = static_cast<uint32_t>(object.kind);
     const uint32_t word = object.type;
-    const uint32_t flags = object.FlagClass();
+    const uint32_t flags = static_cast<uint32_t>(object.FlagClass());
     /* 0x4A9710 (boundary; cdecl; kind, word, flags; ret 0) */
     return S4R_CInputProcessor_InfoValue(kind, word, flags);
 }

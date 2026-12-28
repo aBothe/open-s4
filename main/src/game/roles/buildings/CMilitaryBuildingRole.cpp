@@ -169,9 +169,9 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     RoleBaseInit(this, obj);                                           /* 0x42A160: the base init, the object as the argument */
 
     /* the object's flags: the low two bits are cleared, then 0x0203000C is or-ed in */
-    /* the class nibble gets 0xC on top: bits 2 and 3 are set, bits 0 and 1 cleared */
-    obj->RemoveFlag(game::simulation::ClassValue(0x3u));
-    obj->AddFlag(game::simulation::ClassValue(0xCu) | ObjectFlags::Bit16 | ObjectFlags::Bit17 | ObjectFlags::Bit25);
+    /* the class becomes Building (the original clears bits 0 and 1, then sets 0xC) */
+    obj->RemoveFlag(ObjectFlags::ClassMask);
+    obj->AddFlag(game::simulation::ClassValue(game::simulation::ObjectClass::Building) | ObjectFlags::Bit16 | ObjectFlags::Bit17 | ObjectFlags::Bit25);
 
     count = 0;
     class2SlotCounter = 0;
@@ -356,10 +356,10 @@ void CMilitaryBuildingRole::Slot20(int32_t id)
     const int32_t index = GarrisonIndexOf(id);
     if (index < 0) {
         game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
-        const uint32_t cls = CObjectList::Instance()[id]->FlagClass();
-        if (cls == 3) {
+        const game::simulation::ObjectClass cls = CObjectList::Instance()[id]->FlagClass();
+        if (cls == game::simulation::ObjectClass::Bowman) {
             class3ClassCounter = static_cast<uint8_t>(class3ClassCounter - 1);
-        } else if (cls == 2) {
+        } else if (cls == game::simulation::ObjectClass::Swordsman) {
             class2ClassCounter = static_cast<uint8_t>(class2ClassCounter - 1);
         }
         owner->CallNotifyObjectReleased(id);
@@ -459,11 +459,11 @@ void CMilitaryBuildingRole::Slot31(game::simulation::ObjectBase *obj, int32_t id
         return;
     if (static_cast<uint8_t>(other->kind) != 1)
         return;
-    const uint32_t cls = other->FlagClass();
-    if (cls == 3) {
+    const game::simulation::ObjectClass cls = other->FlagClass();
+    if (cls == game::simulation::ObjectClass::Bowman) {
         if (class3ClassCounter > 0)
             class3ClassCounter = static_cast<uint8_t>(class3ClassCounter - 1);
-    } else if (cls == 2) {
+    } else if (cls == game::simulation::ObjectClass::Swordsman) {
         if (class2ClassCounter > 0)
             class2ClassCounter = static_cast<uint8_t>(class2ClassCounter - 1);
     }
@@ -815,7 +815,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
 
     /* the per-type byte table at 0x72E0B4 (indexed by the type word, zero-extended) picks the list */
     const uint8_t listKind = game::simulation::TypeByteTable::Entries()[other->type];
-    if (listKind == 3) {
+    if (listKind == static_cast<uint8_t>(game::simulation::ObjectClass::Bowman)) {
         /* class 3: the first record of the type entry with its flag byte set (+0xE9, 12-byte records) and a zero id slot */
         const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);
         const int limit = entry[0xDC];
@@ -834,7 +834,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
         }
         count = static_cast<uint8_t>(count + 1);
         class3ClassCounter = static_cast<uint8_t>(class3ClassCounter - 1);
-    } else if (listKind == 2) {
+    } else if (listKind == static_cast<uint8_t>(game::simulation::ObjectClass::Swordsman)) {
         /* class 2: the first record with its flag byte clear and a zero id slot */
         const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);
         const int limit = entry[0xDC];
@@ -1546,8 +1546,8 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
         }
         ((void (CC_THISCALL *)(void *))VFUNC(obj, 26))(obj);
         obj->UnregisterFromLogicUpdate();
-        obj->RemoveFlag(game::simulation::ClassValue(0x2u) | ObjectFlags::Bit17);
-        obj->AddFlag(game::simulation::ClassValue(0xDu) | ObjectFlags::Visible | ObjectFlags::Bit16);
+        obj->RemoveFlag(ObjectFlags::ClassMask | ObjectFlags::Bit17);
+        obj->AddFlag(game::simulation::ClassValue(game::simulation::ObjectClass::Garrison) | ObjectFlags::Visible | ObjectFlags::Bit16);
         obj->CallSetPosAndRegister(static_cast<int32_t>(owner48));
         game::roles::GoalTable::SendOwnGoal(obj);
         AssignSlot(obj, index, dir, 1);
@@ -1569,15 +1569,15 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
         if (settlerId == 0)
             continue;
         game::simulation::ObjectBase *const settler = game::simulation::CObjectList::Instance()[settlerId];
-        const uint32_t cls = settler->FlagClass();
-        if (cls != 2 && cls != 3)
+        const game::simulation::ObjectClass cls = settler->FlagClass();
+        if (cls != game::simulation::ObjectClass::Swordsman && cls != game::simulation::ObjectClass::Bowman)
             continue;
         if (settler->HasNoFlag(ObjectFlags::SettlerGoal) || settler->HasFlag(ObjectFlags::Bit5))
             continue;
         const int32_t settlerBit = static_cast<int32_t>(1u << static_cast<uint32_t>(settler->Player())) >> 1;
         if ((P & static_cast<uint32_t>(settlerBit)) == 0)
             continue;
-        if (cls == 0) {
+        if (cls == game::simulation::ObjectClass::Civilian) {
             /* not reached: the class is 2 or 3 here; kept as the original's branch */
             AssignField182Target(building, 0);
             return;
@@ -1613,7 +1613,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseBuildingObjects(game:
 bool game::roles::buildings::CMilitaryBuildingRole::TryReservePlace(int32_t cls, uint8_t testOnly)
 {
     const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
-    if (cls == 3) {
+    if (cls == static_cast<int32_t>(game::simulation::ObjectClass::Bowman)) {
         const int32_t limit = entry[0xDE];
         if (class3Capacity >= limit || static_cast<int32_t>(count) + class3ClassCounter >= limit)
             return false;
@@ -1623,7 +1623,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::TryReservePlace(int32_t cls,
         }
         return true;
     }
-    if (cls == 2) {
+    if (cls == static_cast<int32_t>(game::simulation::ObjectClass::Swordsman)) {
         const int32_t limit = entry[0xDD];
         if (class2Capacity >= limit || static_cast<int32_t>(class2SlotCounter) + class2ClassCounter >= limit)
             return false;

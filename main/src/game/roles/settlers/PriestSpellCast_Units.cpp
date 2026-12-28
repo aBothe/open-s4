@@ -321,10 +321,10 @@ int32_t PriestSpellCast::DisarmEnemies()
     int32_t disarmed = 0;
     game::simulation::ObjectBase *found;
     while (static_cast<uint8_t>(search.Step(&found)) != 0) {
-        const uint32_t flagClass = found->FlagClass();
+        const game::simulation::ObjectClass flagClass = found->FlagClass();
         const game::RaceKind unitRace = found->Race();
         if (unitRace == game::RaceKind::DarkTribe) {
-            if (flagClass == 2 || flagClass == 3)
+            if (flagClass == game::simulation::ObjectClass::Swordsman || flagClass == game::simulation::ObjectClass::Bowman)
                 game::simulation::CMapObjectMgr::Current()->Kill(found->id, 0);
             continue;
         }
@@ -335,13 +335,13 @@ int32_t PriestSpellCast::DisarmEnemies()
         found->RemoveFlag(ObjectFlags::Visible);
         game::simulation::CMapObjectMgr::Current()->Kill(found->id, 0);
 
-        /* the weapon, by the unit's flag class (the meaning of the classes is not known) and, for class 4, its race */
+        /* the weapon, by the unit's ObjectClass and, for a SpecialUnit, its race */
         int32_t good = -1;
-        if (flagClass == 2) {
+        if (flagClass == game::simulation::ObjectClass::Swordsman) {
             good = 0x22;
-        } else if (flagClass == 3) {
+        } else if (flagClass == game::simulation::ObjectClass::Bowman) {
             good = 8;
-        } else if (flagClass == 4) {
+        } else if (flagClass == game::simulation::ObjectClass::SpecialUnit) {
             switch (unitRace) {
             case game::RaceKind::Romans:  good = 0x22; break;
             case game::RaceKind::Vikings: good = 5; break;

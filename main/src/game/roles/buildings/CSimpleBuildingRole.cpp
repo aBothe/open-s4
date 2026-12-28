@@ -213,7 +213,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
     if (candidateId != 0) {
         game::simulation::ObjectBase *candidate = game::simulation::CObjectList::Instance()[candidateId];
         const uint8_t *candidateEntry = SimpleEntryOf(SimpleRecordIndex(candidate->type, static_cast<uint32_t>(candidate->Race())));
-        if (SimpleTeamOf(candidate->Player()) == SimpleTeamOf(obj->Player()) && candidate->FlagClass() != 0) {
+        if (SimpleTeamOf(candidate->Player()) == SimpleTeamOf(obj->Player()) && candidate->FlagClass() != game::simulation::ObjectClass::Civilian) {
             const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(candidate, 10))(candidate);
             if (slot10 < static_cast<int32_t>(candidateEntry[2])) {
                 const uint8_t *table2c4 = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
@@ -254,7 +254,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
             continue;
         game::simulation::ObjectBase *settler = game::simulation::CObjectList::Instance()[settlerId];
         const uint8_t *settlerEntry = SimpleEntryOf(SimpleRecordIndex(settler->type, static_cast<uint32_t>(settler->Race())));
-        if (settler->FlagClass() == 0)
+        if (settler->FlagClass() == game::simulation::ObjectClass::Civilian)
             continue;
         if (SimpleTeamOf(settler->Player()) != SimpleTeamOf(obj->Player()))
             continue;

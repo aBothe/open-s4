@@ -108,7 +108,7 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
         } else {
             unsigned owner = obj->Player();
             ObjectKind kind = obj->kind;
-            if (obj->FlagClass() != 0 && kind == ObjectKind::Settler)
+            if (obj->FlagClass() != game::simulation::ObjectClass::Civilian && kind == ObjectKind::Settler)
                 kind = ::game::kSettlerWithRoleKey;
             ::game::MiniMapCategory category = palette.CategoryOf(kind);
             if (palette.LayerOn(category)) {

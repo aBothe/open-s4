@@ -415,8 +415,8 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         CStateGame::SelRect().bottom = y;
         CStateGame::SelRect().top    = self->LeftPressY();
         CStateGame::SelRect().right  = x;
-        if (engine::IGfxEngine::Current()->GetCursorShape() != 3 && engine::IGfxEngine::Current()->GetCursorShape() != 6 &&
-            engine::IGfxEngine::Current()->GetCursorShape() != 7 && engine::IGfxEngine::Current()->GetCursorShape() != 4)
+        if (engine::IGfxEngine::Current()->GetCursorShape() != engine::CursorShape::PlaceBuilding && engine::IGfxEngine::Current()->GetCursorShape() != engine::CursorShape::TradeDestination &&
+            engine::IGfxEngine::Current()->GetCursorShape() != engine::CursorShape::Waypoint && engine::IGfxEngine::Current()->GetCursorShape() != engine::CursorShape::Hourglass)
             engine::IGfxEngine::Current()->DrawRectangle(&CStateGame::SelRect(), IGfxEngine::ConvertRgbToHicol(0xFF, 0xFF, 0xFF));
         int      mapX, mapY;
         unsigned from = MapPointAt(self->LeftPressX(), self->LeftPressY(), mapX, mapY);
@@ -562,8 +562,8 @@ static void OnRightUp(CStateGame *self, const CEvn_Event *ev)
 /* 0x28: rebuild the list of the saves of this kind of game (cursor shape 4 meanwhile), then tell the GUI */
 static void OnSave()
 {
-    int shape = engine::IGfxEngine::Current()->GetCursorShape();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+    engine::CursorShape shape = engine::IGfxEngine::Current()->GetCursorShape();
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
     S4R_BuildSaveList(::game::CGameSettings::Current()->m_gameMode, ::game::CGameSettings::Current()->m_campaign, 0);
     engine::IGfxEngine::Current()->SetCursorShape(true, shape);
     S4R_SendCommand(engine::EvnEventType::kPanelRefresh, 0, reinterpret_cast<uintptr_t>(&game::states::menus::SaveListGlobals::Instance()));
@@ -946,8 +946,8 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
                          : "edx", "ecx", "st", "memory");
         ::game::CPlayTimeReminder::LastReminder() = v;
     }
-    int shape = engine::IGfxEngine::Current()->GetCursorShape();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+    engine::CursorShape shape = engine::IGfxEngine::Current()->GetCursorShape();
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
     MsvcString name;
     name.InitEmpty();
     if (ev->wParam == 1) {

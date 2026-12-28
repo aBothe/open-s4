@@ -4,6 +4,7 @@
 #define S4R_GAME_OBJECTS_OBJECTFLAGS_HPP
 
 #include "msvc6.h"
+#include "game/objects/ObjectClass.hpp"
 
 namespace game::simulation {
 
@@ -51,9 +52,9 @@ inline ObjectFlags &operator|=(ObjectFlags &a, ObjectFlags b) { return a = a | b
 inline ObjectFlags &operator&=(ObjectFlags &a, ObjectFlags b) { return a = a & b; }
 
 /* the class nibble, one definition for both directions: ClassValue(v) is the flag bits of class v (for AddFlag, RemoveFlag),
-   ClassOf(f) reads it back as a number (for comparisons and shifts; ObjectBase::FlagClass is ClassOf(flags)) */
-constexpr ObjectFlags ClassValue(unsigned v) { return static_cast<ObjectFlags>(v) & ObjectFlags::ClassMask; }
-constexpr unsigned ClassOf(ObjectFlags f) { return Bits(f & ObjectFlags::ClassMask); }
+   ClassOf(f) reads it back (ObjectBase::FlagClass is ClassOf(flags)); a table index or a bit of a class mask casts it to a number */
+constexpr ObjectFlags ClassValue(ObjectClass c) { return static_cast<ObjectFlags>(c) & ObjectFlags::ClassMask; }
+constexpr ObjectClass ClassOf(ObjectFlags f) { return static_cast<ObjectClass>(Bits(f & ObjectFlags::ClassMask)); }
 
 }
 

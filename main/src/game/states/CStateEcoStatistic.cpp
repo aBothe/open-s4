@@ -35,7 +35,7 @@ CStateEcoStatistic::CStateEcoStatistic(int)
     *(void **)this = (void *)0x005D8DE4;
     SetGuiModeIfNeeded();
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
 }
 
 /* 0x4C3880 */

@@ -277,7 +277,7 @@ static bool StartNetGame(void)
             if (isHost)
                 S4R_PlayGuiSound(0x41B, 1);
             else
-                engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+                engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
             CGameStateHandler::PushState(&::game::states::lobby::CStateLobbyGameSettings::Create, *((uint8_t *)::game::net::CNetGame::Current() + 4));
         }
         ::game::CGameStateHandler::StateListChanged() = 1;
@@ -326,7 +326,7 @@ CStateMainMenu::CStateMainMenu(int param)
     if (!engine::IGfxEngine::Current() || !engine::IGfxEngine::Current()->IsGuiMode())
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     S4R_OpenStartScreens();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
     S4R_Log("main menu state created, parameter %d", param);
 
     unsigned p = (unsigned)m_param;

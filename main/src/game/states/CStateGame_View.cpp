@@ -227,7 +227,7 @@ uint8_t CStateGame::TogglePause()
     *((uint8_t *)this + 0x48) = !flag2;
     if (pause) {
         CStateGame::SavedCursor() = engine::IGfxEngine::Current()->GetCursorShape();
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0x1F);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Sleep);
         engine::IGuiEngine::Current()->EnableEventInput(false);
     } else {
         engine::IGuiEngine::Current()->EnableEventInput(true);
@@ -292,7 +292,7 @@ void CStateGame::Begin()
 {
     Timed() = 1;
     StartTime() = timeGetTime();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
 }
 
 void CC_THISCALL S4R_CStateGame_Begin(CStateGame *self)

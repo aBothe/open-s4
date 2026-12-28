@@ -14,7 +14,7 @@
 void game::ai::ObjectKindAndSectorKey(uint32_t id, uint32_t *kind, uint32_t *key)
 {
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
-    const uint32_t kindNibble = obj->FlagClass();
+    const uint32_t kindNibble = static_cast<uint32_t>(obj->FlagClass());
     const uint32_t cell = obj->CellIndex();
     const uint16_t *const cellTiles = game::map::CTiling::TileIdGrid(0);
     const uint32_t tile = cellTiles[cell];

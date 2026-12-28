@@ -42,8 +42,6 @@ using ::game::states::lobby::CStateLobbyMultiplayerType;
 #define MT_CMD_CHECK        0x34    /* HandleEvent case 1: the check of the chosen type, then PostQuitMessage if it says so */
 #define MT_CMD_CONNECT      0x35    /* HandleEvent case 2: the lobby connect screen is pushed */
 #define MT_CMD_BACK         0x36    /* HandleEvent case 3: the main menu is pushed (Esc sends it too) */
-#define MT_CURSOR_ON        4       /* SetCursorShape(true, 4): the busy cursor while the check runs */
-#define MT_ARROW            0       /* SetCursorShape(true, 0) */
 
 namespace game::states::lobby {
 
@@ -90,7 +88,7 @@ bool CStateLobbyMultiplayerType::HandleEvent(const CEvn_Event *ev)
         S4R_SendCommand(MT_CMD_BACK);
         return true;
     case MT_CMD_CHECK: {
-        engine::IGfxEngine::Current()->SetCursorShape(true, MT_CURSOR_ON);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
         msvc6::MsvcString text;
         if (CStateLobbyMultiplayerType::Flag() != 0) {
             if (::config::CConfigManager::Language() == 1)
@@ -106,11 +104,11 @@ bool CStateLobbyMultiplayerType::HandleEvent(const CEvn_Event *ev)
         /* the text is passed by value: the registry check frees it (the original does the same) */
         if (CStateLobbyMultiplayerType::CheckRegistry(text))
             PostQuitMessage(0);
-        engine::IGfxEngine::Current()->SetCursorShape(true, MT_ARROW);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         return true;
     }
     case MT_CMD_CONNECT:
-        engine::IGfxEngine::Current()->SetCursorShape(true, MT_CURSOR_ON);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
         ::game::CGameStateHandler::PushState(&game::states::lobby::CStateLobbyConnect::Create, 1);
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;

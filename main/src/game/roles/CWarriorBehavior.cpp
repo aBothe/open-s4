@@ -80,7 +80,7 @@ CWarriorBehavior *CWarriorBehavior::Construct()
 void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsigned flags)
 {
     util::SoldierWatchRegister(obj); /* TEST ONLY: debug watch, active only with S4REBUILD_WATCH=1 */
-    unsigned state = obj->FlagClass();
+    unsigned state = static_cast<unsigned>(obj->FlagClass());
     unsigned kind = obj->type;
     if (state == 4 || kind == static_cast<unsigned>(SettlerKind::Saboteur)) {
         unsigned k = kind - static_cast<unsigned>(SettlerKind::Medic_01);

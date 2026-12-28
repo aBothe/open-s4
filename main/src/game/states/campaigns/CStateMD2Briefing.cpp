@@ -108,7 +108,7 @@ CStateMD2Briefing::CStateMD2Briefing(int param)
         ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(::game::CGameSettings::Current()->m_subtitle);
     }
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
 }
 
 /* 0x4D67D0: the dialog 1 is closed (the vtable is set back to the base state 0x5D816C by the compiler) */
@@ -208,7 +208,7 @@ static void StartMissionMap2(int campaign, int mission)
         /* bug of the original kept: the trace says "not found" also when the map was found but did not load */
         ShowMissionCd2Error(resources::CTextManager::Current()->GetText(MD2B_ERROR_TEXT_ID));
         BBSupportTracePrintF(3, "MissionCD2 Map '%s' not found!", path);
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         DeleteGameSettings();
         file.Free();
         return;
@@ -219,7 +219,7 @@ static void StartMissionMap2(int campaign, int mission)
         /* bug of the original kept: the English text of the error, not one of the text table */
         ShowMissionCd2Error("Error reading Campaign Map File!");
         BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         DeleteGameSettings();
         file.Free();
         return;
@@ -347,7 +347,7 @@ bool CStateMD2Briefing::HandleEvent(const CEvn_Event *ev)
     case MD2B_CMD_OK: /* 0x2331 */
         ::game::CScreenManager::Reset();
         resources::CSoundManager::Current()->StopSounds();
-        engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
         StartMissionMap2(m_campaign, m_mission);
         return true;
     case CMD_CLOSE_ERROR: /* 0x72: the error dialog closes, the briefing is shown again */

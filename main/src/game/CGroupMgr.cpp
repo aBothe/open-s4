@@ -224,16 +224,16 @@ void CGroupMgr::FillGroupSideBar(void *exchange, uint8_t flag, uint32_t unused)
             continue;
         }
         switch (obj->FlagClass()) {
-        case 2: case 3: case 4: case 5: case 6:
+        case game::simulation::ObjectClass::Swordsman: case game::simulation::ObjectClass::Bowman: case game::simulation::ObjectClass::SpecialUnit: case game::simulation::ObjectClass::SquadLeader: case game::simulation::ObjectClass::Priest:
             *state = 1;
             break;
-        case 7:
+        case game::simulation::ObjectClass::Specialist:
             *state = 2;
             break;
-        case 10: case 11:
+        case game::simulation::ObjectClass::Warship: case game::simulation::ObjectClass::TransportShip:
             *state = 3;
             break;
-        default: /* 8 and 9, and the other values: the state stays */
+        default: /* war machines, carts and the others: the state stays */
             break;
         }
     }

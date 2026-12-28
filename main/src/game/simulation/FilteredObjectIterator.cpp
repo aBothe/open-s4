@@ -84,7 +84,7 @@ bool FilteredObjectIterator::Next()
         const int32_t bit = (static_cast<int32_t>(1) << shift) >> 1;
         bool accepted = false;
         if ((mask & static_cast<uint32_t>(bit)) != 0 && candidate->HasFlag(ObjectFlags::Bit25)) {
-            if (filter == 0 || candidate->FlagClass() == 0xCu)
+            if (filter == 0 || candidate->FlagClass() == game::simulation::ObjectClass::Building)
                 accepted = WithinRadius(candidate, originX, originY, radius);
         }
         if (accepted) {

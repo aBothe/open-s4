@@ -422,7 +422,7 @@ void game::simulation::CCatapultMixin::FindBestTarget(ObjectBase *owner, TargetS
             ObjectBase *const entry = StepObjectAt(id);
             if ((enemies & ((1u << entry->Player()) >> 1)) != 0 && (TargetFilter(entry, recordMask) & 0xFFu) != 0) {
                 const int32_t distance = distanceTo(entry);
-                const int32_t priority = rec->classPriority[entry->FlagClass()];
+                const int32_t priority = rec->classPriority[static_cast<int>(entry->FlagClass())];
                 if (priority >= 4 && distance < nearDistance)
                     nearDistance = distance;
                 const int32_t score = priority + (distance > range ? 0 : 10);
@@ -436,7 +436,7 @@ void game::simulation::CCatapultMixin::FindBestTarget(ObjectBase *owner, TargetS
         }
     }
 
-    const int32_t buildingPriority = rec->classPriority[0xC];
+    const int32_t buildingPriority = rec->classPriority[static_cast<int>(game::simulation::ObjectClass::Building)];
     if (bestScore < buildingPriority + 10) {
         uint32_t buildingId = 0;
         int32_t buildingDistance = 0x4000;

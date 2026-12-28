@@ -35,9 +35,9 @@ void CAINearbyCounts::Fill(CAINearbyCounts *out, uint32_t x, uint32_t y, uint32_
         uint32_t oid = game::movement::WalkTables::CellLists()[5u * block].head;
         while (oid != 0) {
             const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
-            const uint32_t nibble = obj->FlagClass();
+            const game::simulation::ObjectClass nibble = obj->FlagClass();
             /* the test bl, 0x3C of the original: the nibble is 2 to 5 */
-            if (((1u << nibble) & 0x3Cu) != 0) {
+            if (((1u << static_cast<uint32_t>(nibble)) & 0x3Cu) != 0) {
                 const game::map::MapPosition pos = obj->pos;
                 const int32_t dx = static_cast<int32_t>(static_cast<uint32_t>(pos.X()) - x);
                 const int32_t dy = static_cast<int32_t>(static_cast<uint32_t>(pos.Y()) - y);
@@ -45,7 +45,7 @@ void CAINearbyCounts::Fill(CAINearbyCounts *out, uint32_t x, uint32_t y, uint32_
                     const uint32_t player = obj->Player();
                     const uint32_t playerBit = (1u << (player & 31u)) >> 1;
                     const bool allied = (playerBit & mask) != 0;
-                    const int32_t other = nibble != 3 ? 1 : 0;   /* the nibble-3 bucket is the even one */
+                    const int32_t other = nibble != game::simulation::ObjectClass::Bowman ? 1 : 0;   /* the nibble-3 bucket is the even one */
                     if (player == owner)
                         c[other] += 1;
                     c[2 + other + (allied ? 0 : 2)] += 1;

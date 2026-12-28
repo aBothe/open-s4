@@ -89,7 +89,7 @@ public:
         int32_t  level1C;    /* +0x1C: above 1 the far search has the second try 0x47CE60; InReach reads it as the minimum distance */
         int32_t  range20;    /* +0x20: the maximum distance of InReach (plus one for a target of kind 4); name is a guess */
         int32_t  farRange;   /* +0x24: the radius of the far searches; name is a guess */
-        int32_t  classPriority[15]; /* +0x28: the worth of a target by its class (flags & 0xF); the searches take the highest.
+        int32_t  classPriority[15]; /* +0x28: the worth of a target by its ObjectClass; the searches take the highest.
                                        A class 15 would read the next record, as in the original */
     };
 

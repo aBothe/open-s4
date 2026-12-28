@@ -278,7 +278,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte);
 /* 0x4DB3D2 (type 0x1B6B): the start button */
 static bool HandleStart(CStateMDRandomMapParameters *self)
 {
-    engine::IGfxEngine::Current()->SetCursorShape(true, 4);   /* 0x4DB3D2 */
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);   /* 0x4DB3D2 */
     game::net::CNetGame *old = ::game::net::CNetGame::Current();
     if (old != nullptr) {                          /* 0x4DB3E2 */
         CppDeleteObject(old, 0);                   /* vtable slot 0 with flag 1 */

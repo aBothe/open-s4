@@ -365,11 +365,11 @@ namespace buildings {
 int32_t CBarrackRole::RankOfKind(int32_t kind)
 {
     const uint8_t klass = game::simulation::TypeByteTable::Entries()[kind];
-    if (klass == 2)
+    if (klass == static_cast<uint8_t>(game::simulation::ObjectClass::Swordsman))
         return 0;
-    if (klass == 3)
+    if (klass == static_cast<uint8_t>(game::simulation::ObjectClass::Bowman))
         return 1;
-    if (klass == 4)
+    if (klass == static_cast<uint8_t>(game::simulation::ObjectClass::SpecialUnit))
         return 2;
     return -1;
 }

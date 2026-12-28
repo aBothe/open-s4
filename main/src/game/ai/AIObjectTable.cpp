@@ -129,14 +129,14 @@ uint32_t ObjectCellRecordLow(uint32_t id)
 /* 0x5084C0 (cdecl, one id): the kind nibble, the low 4 bits of field14 (+0x14) of the object */
 uint32_t ObjectKindNibble(uint32_t id)
 {
-    return CObjectList::Instance()[id]->FlagClass();
+    return static_cast<uint32_t>(CObjectList::Instance()[id]->FlagClass());
 }
 
 /* 0x5084E0 (cdecl, four arguments): see the header */
 void ObjectTypePosition(uint32_t id, uint32_t *type, int32_t *x, int32_t *y)
 {
     auto object = CObjectList::Instance()[id];
-    *type = object->FlagClass();
+    *type = static_cast<uint32_t>(object->FlagClass());
     const uint32_t packedPosition = static_cast<uint32_t>(static_cast<int>(object->pos));
     *x = static_cast<int32_t>(packedPosition & 0xFFFFu);
     *y = static_cast<int32_t>(packedPosition) >> 16;
@@ -171,7 +171,7 @@ bool ObjectKindNibbleFlagged(uint32_t id, uint32_t kind)
     const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (!object)
         return false;
-    return object->FlagClass() == kind && object->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
+    return static_cast<uint32_t>(object->FlagClass()) == kind && object->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
 }
 
 /* 0x508390 (cdecl, one id, plain ret): field14 of the object */

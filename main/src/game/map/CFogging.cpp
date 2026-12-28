@@ -843,7 +843,7 @@ void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
     uint32_t level;
     switch (type) {
     case ObjectKind::Settler:
-        if (obj->FlagClass() == 0 || obj->HasFlag(ObjectFlags::Held))
+        if (obj->FlagClass() == game::simulation::ObjectClass::Civilian || obj->HasFlag(ObjectFlags::Held))
             return;
         level = (word == static_cast<uint16_t>(SettlerKind::Thief)) ? 0x19u : 0x0Fu;
         break;

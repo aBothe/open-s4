@@ -68,7 +68,7 @@ uint32_t SpiralSearch::Step(game::simulation::ObjectBase **found)
         if (!obj->HasFlag(game::simulation::ObjectFlags::Bit25))
             continue;
         /* the class nibble of its flags must be in limit */
-        const uint32_t classBit = 1u << obj->FlagClass();
+        const uint32_t classBit = 1u << static_cast<uint32_t>(obj->FlagClass());
         if ((limit & classBit) == 0)
             continue;
         /* the owner's bit in mask: (1 << player) >> 1, as the original's shl and sar */

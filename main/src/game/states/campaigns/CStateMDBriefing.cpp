@@ -124,7 +124,7 @@ CStateMDBriefing::CStateMDBriefing(int param)
         ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(::game::CGameSettings::Current()->m_subtitle);
     }
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
     S4R_Log("mission cd briefing state created, campaign %d mission %d", m_campaign, m_mission + 1);
 }
 
@@ -242,7 +242,7 @@ bool CStateMDBriefing::HandleEvent(const CEvn_Event *ev)
     case CMD_MD_BRIEFING_OK: { /* 0x1B76 */
         ::game::CScreenManager::Reset();
         resources::CSoundManager::Current()->StopSounds();
-        engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
         StartMissionMap(m_campaign, m_mission);
         return true;
     }
@@ -300,7 +300,7 @@ static void StartMissionMap(int campaign, int mission)
         /* bug of the original kept: the trace says "not found" also when the map was found but did not load */
         ShowMissionCdError(resources::CTextManager::Current()->GetText(0xCDB));
         BBSupportTracePrintF(3, "MissionCD Map '%s' not found!", path);
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         DeleteGameSettings();
         file.Free();
         return;
@@ -311,7 +311,7 @@ static void StartMissionMap(int campaign, int mission)
         /* bug of the original kept: the English text of the error, not one of the text table */
         ShowMissionCdError("Error reading Campaign Map File!");
         BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         DeleteGameSettings();
         file.Free();
         return;

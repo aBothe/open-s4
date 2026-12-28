@@ -147,7 +147,7 @@ CStateBriefing::CStateBriefing(int param)
         ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(::game::CGameSettings::Current()->m_subtitle);
     }
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
     S4R_Log("briefing state created, campaign %d mission %d", m_campaign, m_mission + 1);
 
     if (m_campaign == 0)
@@ -345,7 +345,7 @@ static bool StartMapFile(const char *path, int campaign, int mission, bool fromC
             ShowError(DLG_BRIEFING, resources::CTextManager::Current()->GetText(0x95A));
         /* misleading message of the original kept: also when the map was found but not loaded */
         BBSupportTracePrintF(3, "Campaign map '%s' not found!", path);
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         DeleteGameSettings();
         file.Free();
         return false;
@@ -359,7 +359,7 @@ static bool StartMapFile(const char *path, int campaign, int mission, bool fromC
         /* bug of the original kept: an English text in the dialog, not one of the text table */
         ShowError(DLG_BRIEFING, "Error reading Campaign Map File!");
         BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         DeleteGameSettings();
         file.Free();
         return false;
@@ -448,7 +448,7 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
         return true;
     case CMD_BRIEFING_OK:
         resources::CSoundManager::Current()->StopSounds();
-        engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
         if (!::game::states::campaigns::CStateBriefing::IsCampaign()) {
             CGameStateHandler::PushState(STATE_GAME, 0);
             ::game::CGameStateHandler::StateListChanged() = 1;

@@ -142,7 +142,7 @@ int32_t CWarriorBehavior::FindNearTarget(ObjectBase *settler)
         ObjectBase *const entry = game::simulation::CObjectList::Instance()[id];
         if ((enemies & PlayerBit(entry)) == 0 || !EntryPasses(entry, recordMask))
             continue;
-        const int32_t priority = rec->classPriority[entry->FlagClass()];
+        const int32_t priority = rec->classPriority[static_cast<int>(entry->FlagClass())];
         if (priority > bestPriority) {
             best = static_cast<int32_t>(id);
             bestPriority = priority;
@@ -188,7 +188,7 @@ int32_t CWarriorBehavior::FindRangedTarget(ObjectBase *settler)
         if (id != 0) {
             ObjectBase *const entry = game::simulation::CObjectList::Instance()[id];
             if ((enemies & PlayerBit(entry)) != 0 && EntryPasses(entry, recordMask)) {
-                const int32_t priority = rec->classPriority[entry->FlagClass()];
+                const int32_t priority = rec->classPriority[static_cast<int>(entry->FlagClass())];
                 if (priority > bestPriority) {
                     best = static_cast<int32_t>(id);
                     bestPriority = priority;
@@ -239,7 +239,7 @@ int32_t CWarriorBehavior::FindRangedOrFlyingTarget(ObjectBase *settler)
     if (ranged == -1)
         return flying;
     const ObjectBase *const entry = game::simulation::CObjectList::Instance()[ranged];
-    return rec->classPriority[entry->FlagClass()] <= 3 ? flying : ranged;
+    return rec->classPriority[static_cast<int>(entry->FlagClass())] <= 3 ? flying : ranged;
 }
 
 /* 0x47C5C0 (thiscall, the settler; ret 4). A soldier that helps wounded allies takes the first wounded allied settler of the

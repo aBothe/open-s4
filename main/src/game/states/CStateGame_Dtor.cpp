@@ -90,7 +90,7 @@ CStateGame *CStateGame::Construct(int)
     CurrentTick() = 0;
     GameSpeed() = 1;
     if (gfx != nullptr)
-        gfx->SetCursorShape(true, 4);
+        gfx->SetCursorShape(true, engine::CursorShape::Hourglass);
 
     CStateGame::Current() = this;
     ::game::CGameType::Current() = clock;
@@ -134,7 +134,7 @@ CStateGame *CStateGame::Construct(int)
     if (InitGameRun()) {
         S4R_MiniMapPalette_Initialise();
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
-        ::engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+        ::engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
         ChatMask() = -1;
         FillOptions();
         ApplySoundOptions();

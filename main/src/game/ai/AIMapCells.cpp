@@ -310,7 +310,7 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
             uint32_t oid = game::movement::WalkTables::CellLists()[5 * sector].head;
             while (oid != 0) {
                 const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
-                if (obj->FlagClass() == 0 && obj->HasFlag(ObjectFlags::Visible) && obj->HasFlag(ObjectFlags::Bit25)) {
+                if (obj->FlagClass() == game::simulation::ObjectClass::Civilian && obj->HasFlag(ObjectFlags::Visible) && obj->HasFlag(ObjectFlags::Bit25)) {
                     const int32_t shift = obj->Player();
                     const int32_t bit = (1 << shift) >> 1;
                     if ((static_cast<uint32_t>(bit) & mask) != 0) {
@@ -356,7 +356,7 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
         uint32_t oid = game::movement::WalkTables::CellLists()[5 * sector].head;
         while (oid != 0) {
             const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
-            if ((kindMask & (1u << obj->FlagClass())) != 0) {
+            if ((kindMask & (1u << static_cast<uint32_t>(obj->FlagClass()))) != 0) {
                 const uint32_t bit = static_cast<uint32_t>((1 << (obj->Player())) >> 1);
                 if ((flagMask & bit) != 0) {
                     const game::map::MapPosition pos = obj->pos;
@@ -411,7 +411,7 @@ uint8_t CC_CDECL S4R_AIMapCell_EnemyInArea_51CDB0(int32_t x, int32_t y, int32_t 
             const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
             const int32_t ownerBit = (1 << obj->Player()) >> 1;
             if ((static_cast<uint32_t>(ownerBit) & enemyMask) != 0) {
-                const uint32_t kindBit = 1u << obj->FlagClass();
+                const uint32_t kindBit = 1u << static_cast<uint32_t>(obj->FlagClass());
                 if ((flagArg & kindBit) != 0) {
                     const game::map::MapPosition pos = obj->pos;
                     const int32_t packed = static_cast<int32_t>(static_cast<int>(pos));
@@ -510,7 +510,7 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
         uint32_t oid = game::map::CellObjectRecord::At(static_cast<uint32_t>(sector)).firstObjectId;
         while (oid != 0) {
             const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
-            if (obj->FlagClass() == 0xCu && obj->HasFlag(ObjectFlags::Bit25)) {
+            if (obj->FlagClass() == game::simulation::ObjectClass::Building && obj->HasFlag(ObjectFlags::Bit25)) {
                 const int32_t shift = obj->Player();
                 const int32_t bit = (1 << shift) >> 1;
                 if ((static_cast<uint32_t>(bit) & mask) != 0) {

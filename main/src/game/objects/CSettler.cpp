@@ -198,7 +198,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     AddFlag(ObjectFlags::Visible | ObjectFlags::Working | ObjectFlags::Bit25);
     AddFlag(static_cast<ObjectFlags>(game::simulation::TypeByteTable::Entries()[subType]));
 
-    if (FlagClass() == 0) {
+    if (FlagClass() == game::simulation::ObjectClass::Civilian) {
         unsigned cell = CellIndex();
         uint16_t cellWord = ((uint16_t *)game::map::Landscape::Get().TileIds())[cell];
         unsigned sectorId = ::game::map::TileRecord::At(cellWord).EcoSector();
@@ -258,7 +258,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     SetPlayer(typeIndex);
     SetRace(static_cast<game::RaceKind>(::game::CPlayerManager::Info(typeIndex).race));
     this->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Bit11 | ObjectFlags::Selectable | ObjectFlags::Bit17);
-    this->AddFlag(ClassValue(0xDu) | ObjectFlags::Bit16 | ObjectFlags::Bit25);
+    this->AddFlag(ClassValue(game::simulation::ObjectClass::Garrison) | ObjectFlags::Bit16 | ObjectFlags::Bit25);
     action = game::EntityAction::InPlace;
 
     Reregister();
@@ -606,7 +606,7 @@ uint32_t CSettler::KindObjectId(int roleKind)
 ObjectFlags CSettler::ReleaseFromWorld()
 {
     RemoveFlag(ObjectFlags::AreaWatchOff);
-    if (type < CSETTLER_TYPE_BOUND && FlagClass() == 0 && HasNoFlag(ObjectFlags::Held))
+    if (type < CSETTLER_TYPE_BOUND && FlagClass() == game::simulation::ObjectClass::Civilian && HasNoFlag(ObjectFlags::Held))
         AddFlag(ObjectFlags::AreaWatchOff);
 
     UnregisterUnlessHeld();
@@ -617,7 +617,7 @@ ObjectFlags CSettler::ReleaseFromWorld()
 
     /* the event path: a type below the bound, a low nibble of zero needs the role's slot 18 to answer 0x12, and bit 8 must be set */
     bool sendEvent = type < CSETTLER_TYPE_BOUND;
-    if (sendEvent && FlagClass() == 0)
+    if (sendEvent && FlagClass() == game::simulation::ObjectClass::Civilian)
         sendEvent = role->CallRoleId() == 0x12u;
     if (sendEvent && HasFlag(ObjectFlags::Visible)) {
         const unsigned r = game::CGameType::Current()->random.Next();
@@ -982,11 +982,11 @@ void CSettler::ChangeType(unsigned newType, uint8_t sendGoal, uint8_t addToSecto
             game::roles::SettlerTypeEntry::At(type + 70u * static_cast<unsigned>(Race()));
         if (entry.sectorGoal != 0)
             CPileManager::Instance()->DepositNear(pos.X(), pos.Y(), entry.sectorGoal, 1);
-        if (FlagClass() != 0)
+        if (FlagClass() != game::simulation::ObjectClass::Civilian)
             settlers.UnlinkFromGrid(this);
     }
     settlers.UncountSettler(Player(), type);
-    if (FlagClass() == 0)
+    if (FlagClass() == game::simulation::ObjectClass::Civilian)
         sector->AddToWord24(type, -1);
     if (role->CallRoleId() == 0x13u)
         role->ReleaseVirtual(this, -1);
@@ -1014,7 +1014,7 @@ void CSettler::ChangeType(unsigned newType, uint8_t sendGoal, uint8_t addToSecto
         game::roles::GoalTable::SendOwnGoal(this);
 
     settlers.CountSettler(static_cast<int>(Player()), type);
-    if (FlagClass() != 0) {
+    if (FlagClass() != game::simulation::ObjectClass::Civilian) {
         settlers.PlaceSettler(this);
         if (HasFlag(ObjectFlags::SelectedAux)) {
             RemoveFlag(ObjectFlags::SelectedAux);

@@ -480,7 +480,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
     }
 
     /* the original calls ObjectBase::CellIndex here and discards the result (a pure computation: left out) */
-    if (settler->FlagClass() == 0) {
+    if (settler->FlagClass() == game::simulation::ObjectClass::Civilian) {
         if (::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[settler->CellIndex()]).OwningPlayer() != (uint32_t)(settler->Player())) {
             /* mismatch: the settler becomes a flee role (the role's memory is 0x2C bytes) */
             void *mem = operator new(0x2C);
@@ -614,7 +614,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
     }
 
     /* 0x458EAD: the flag nibble of the settler selects the logic flag (CLogic +0x34) */
-    if ((1u << settler->FlagClass()) & 0x3C) {
+    if ((1u << static_cast<uint32_t>(settler->FlagClass())) & 0x3C) {
         game::simulation::CLogic *logic = game::simulation::CLogic::Current();
         *(int *)((uint8_t *)logic + 0x34) = 1;
     }
@@ -1048,7 +1048,7 @@ void game::roles::ISettlerRole::StartSettlerStep(game::simulation::ObjectBase *s
     if ((value & 0x0F) < 6)
     {
         duration = 9;
-        if (settler->FlagClass() == 2)
+        if (settler->FlagClass() == game::simulation::ObjectClass::Swordsman)
             duration = 7;
         settler->RegisterForLogicUpdate(duration);
         mover.stepRemaining = 0xFF;

@@ -192,7 +192,7 @@ void CInputProcessor::ResetSelectionDisplay()
     simulation::CLogic::Current()->ClearSelectionRefresh();
 
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
-    gfx->SetCursorShape(true, 0);
+    gfx->SetCursorShape(true, engine::CursorShape::Arrow);
     gfx->EnableIconLayer(false);
 
     util::TSparseMapU8 *icons = util::TSparseMapU8::IconLayer();

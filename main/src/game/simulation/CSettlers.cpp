@@ -161,8 +161,8 @@ uint32_t CSettlers::ReleasePairedSettler(uint32_t buildingId, int32_t settlerCla
     if ((settler->flags & needed) != needed || settler->HasFlag(ObjectFlags::Held)) {
         return 0;
     }
-    const unsigned settlerFlagClass = settler->FlagClass();
-    if ((settlerFlagClass != 2u && settlerFlagClass != 3u) || settlerFlagClass != static_cast<unsigned>(settlerClass)) {
+    const game::simulation::ObjectClass settlerFlagClass = settler->FlagClass();
+    if ((settlerFlagClass != game::simulation::ObjectClass::Swordsman && settlerFlagClass != game::simulation::ObjectClass::Bowman) || static_cast<unsigned>(settlerFlagClass) != static_cast<unsigned>(settlerClass)) {
         return 0;
     }
     if (building->Player() != settler->Player()) {
@@ -227,7 +227,7 @@ void CSettlers::ReleaseById(unsigned id)
     const unsigned player = obj->playerAndRace >> 4;
     const unsigned type = obj->type;
     if (type < 0x43u) {
-        if (obj->FlagClass() != 0) {
+        if (obj->FlagClass() != game::simulation::ObjectClass::Civilian) {
             UnlinkFromGrid(obj);
         } else {
             const unsigned cell = obj->CellIndex();

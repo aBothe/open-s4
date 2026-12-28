@@ -144,10 +144,10 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
     if (!refreshGui)
         return;
     reinterpret_cast<RefreshGuiFn>(0x005394C0)();
-    if (::engine::IGfxEngine::Current()->GetCursorShape() == 4 && summary.m_05c != 0) {
+    if (::engine::IGfxEngine::Current()->GetCursorShape() == engine::CursorShape::Hourglass && summary.m_05c != 0) {
         const int local = ::game::CGameSettings::FindLocalPlayerIndex();
         if (::game::CGameSettings::Current()->m_1ac[local] == 0)
-            ::engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+            ::engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
     }
 }
 

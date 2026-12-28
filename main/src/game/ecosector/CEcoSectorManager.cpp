@@ -687,7 +687,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
         if (id == 0)
             return;
         game::simulation::ObjectBase *const obj = ObjectTableAt(id);
-        if (obj->FlagClass() != 0)
+        if (obj->FlagClass() != game::simulation::ObjectClass::Civilian)
             return;
         CEcoSector *const sector = sectors[from];
         if (obj->HasFlag(game::simulation::ObjectFlags::InCellList))
@@ -736,7 +736,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
     if (id == 0)
         return;
     game::simulation::ObjectBase *const obj = ObjectTableAt(id);
-    if (obj->Player() != owner || obj->FlagClass() != 0)
+    if (obj->Player() != owner || obj->FlagClass() != game::simulation::ObjectClass::Civilian)
         return;
 
     void *const sub = ObjectSubAt64(obj);

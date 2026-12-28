@@ -38,7 +38,7 @@ CStateMessageBox::CStateMessageBox(int param)
     MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
     S4R_Log("error dialog: %s", text); /* test diagnostic: the in-game message box text goes to the log too */
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
 }
 
 /* 0x4DC260 */

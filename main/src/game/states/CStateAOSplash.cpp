@@ -46,7 +46,7 @@ CStateAOSplash::CStateAOSplash(int param)
     SetGuiModeIfNeeded();
     ::GuiRefreshAddOnPicture::PictureIndex() = param;
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
 }
 
 /* 0x4C07A0 */

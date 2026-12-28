@@ -300,7 +300,7 @@ static void AppendInline(msvc6::MsvcString &s, const char *text, unsigned n)
  * the caller writes its trace line first. The flag 0x7B93DC is set after the push, as the listing does. */
 static void QueueErrorDialog()
 {
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
     ::game::CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
     ::game::CGameStateHandler::StateListChanged() = 1;
 }
@@ -409,7 +409,7 @@ void CStateLobbyGameSettings::ConstructTail(int flag)
     ApplyChange(0, 0);
     DrawMapPreview();
     if (CursorFlag7674() == 0)
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
 }
 
 /* 0x4CEF90 (thiscall, two stack arguments a and b; ret 8): the apply of one change, called by Run with (-1, -1) and by the dtor

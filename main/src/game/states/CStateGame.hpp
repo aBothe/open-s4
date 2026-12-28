@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATEGAME_HPP
 #define S4R_CSTATEGAME_HPP
 
+#include "engine/CursorShape.hpp"
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
 #include "game/states/SGameOptions.hpp"
@@ -52,7 +53,7 @@ public:
     static uint8_t &ExtrasEconomyGame() { return GAME_VAR(uint8_t, 0x00A30E38); } /* set when dialog 8 opens */
     static unsigned &RenderSkipLimit() { return GAME_VAR(unsigned, 0x007B65B0); } /* render history below this: render although on time */
     static unsigned &CurrentTick() { return GAME_VAR(unsigned, 0x00A329FC); }
-    static int &SavedCursor() { return GAME_VAR(int, 0x007B4590); }
+    static engine::CursorShape &SavedCursor() { return GAME_VAR(engine::CursorShape, 0x007B4590); }
 
     static CStateGame *&Current() { return GAME_VAR(CStateGame *, 0x00A32A04); } /* the pointer at 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */
     /* the game speed (0x652250): 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */

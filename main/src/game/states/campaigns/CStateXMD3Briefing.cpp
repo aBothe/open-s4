@@ -117,7 +117,7 @@ static void PreloadMissionMap3(int campaign, int mission)
         /* bug of the original kept: the trace says "not found" also when the map was found but did not load */
         ShowMissionCd3Error(resources::CTextManager::Current()->GetText(XMD3B_ERROR_TEXT_ID));
         BBSupportTracePrintF(3, "MissionCD3 Map '%s' not found!", path);
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         DeleteGameSettings();
         file.Free();
         return;
@@ -128,7 +128,7 @@ static void PreloadMissionMap3(int campaign, int mission)
         /* bug of the original kept: the English text of the error, not one of the text table */
         ShowMissionCd3Error("Error reading Campaign Map File!");
         BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         DeleteGameSettings();
         file.Free();
         return;
@@ -151,7 +151,7 @@ static void StartPreloadedMission3(int campaign, int mission)
     resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1);
     if (::game::CGameSettings::Current() == NULL) {
         ShowMissionCd3Error("Error reading Campaign Map File!");
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         return;
     }
     engine::IGuiEngine::Current()->EnableEventInput(false);
@@ -202,7 +202,7 @@ CStateXMD3Briefing::CStateXMD3Briefing(int param)
         ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(::game::CGameSettings::Current()->m_subtitle);
     }
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
     PreloadMissionMap3(m_campaign, m_mission);
 }
 
@@ -353,7 +353,7 @@ bool CStateXMD3Briefing::HandleEvent(const CEvn_Event *ev)
     case XMD3B_CMD_OK: /* 0x2524 */
         ::game::CScreenManager::Reset();
         resources::CSoundManager::Current()->StopSounds();
-        engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
         StartPreloadedMission3(m_campaign, m_mission);
         return true;
     case CMD_CLOSE_ERROR: /* 0x72: the error dialog closes, the briefing is shown again */

@@ -392,10 +392,10 @@ uint32_t game::roles::settlers::CSoldierRole::SecondarySlot3(game::roles::CWarri
     primary->LogicStep(settler);
     *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(primary->pendingJob) + 0x10) = 0;
 
-    const uint32_t flagClass = settler->FlagClass();
-    if (flagClass == 3u)
+    const game::simulation::ObjectClass flagClass = settler->FlagClass();
+    if (flagClass == game::simulation::ObjectClass::Bowman)
         return SendSoldierEvent(settler->Race() == game::RaceKind::DarkTribe ? 7u : 0u, settler, targetId, 0xFu);
-    if (flagClass == 4u) {
+    if (flagClass == game::simulation::ObjectClass::SpecialUnit) {
         const uint32_t type = settler->type;
         if (type >= 0x29u && type <= 0x2Bu)
             return SendSoldierEvent(1u, settler, targetId, 0xFu);
@@ -409,7 +409,7 @@ uint32_t game::roles::settlers::CSoldierRole::SecondarySlot3(game::roles::CWarri
             return SendSoldierEvent(9u, settler, targetId, 0xFu);
         return type;
     }
-    return flagClass;
+    return static_cast<uint32_t>(flagClass);
 }
 
 CC_THISCALL uint32_t S4R_CSoldierRole_SecondarySlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode)
@@ -730,7 +730,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                         const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
                         if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 8u)
                             continue;
-                        if (obj->FlagClass() != 0x0Cu)
+                        if (obj->FlagClass() != game::simulation::ObjectClass::Building)
                             continue;
                         if (((obj->playerAndRace ^ settlerPlayerAndRace) & 0xF0u) != 0)
                             continue;
@@ -1056,7 +1056,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                 if (target->HasNoFlag(game::simulation::ObjectFlags::Stunned)) {
                     const uint32_t targetRace = target->playerAndRace & 0x0Fu;
                     const uint32_t mask = (targetRace == 3u) ? 0x0Cu : 0x3Cu;
-                    if ((mask & (1u << target->FlagClass())) != 0) {
+                    if ((mask & (1u << static_cast<uint32_t>(target->FlagClass()))) != 0) {
                         const uint32_t seed1 = ClockRandomStep();
                         if ((seed1 >> 16) < TypeChanceThreshold(type)) {
                             const uint32_t seed2 = ClockRandomStep();

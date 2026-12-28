@@ -150,7 +150,7 @@ void CLogic::SpreadLevels()
 }
 
 /* set the cursor shape unless it already is */
-static void CursorShape(int shape)
+static void ShowCursorShape(engine::CursorShape shape)
 {
     if (engine::IGfxEngine::Current()->GetCursorShape() != shape)
         engine::IGfxEngine::Current()->SetCursorShape(true, shape);
@@ -166,57 +166,57 @@ void CLogic::UpdateCursor()
         || mode == game::SelectionMode::PlaceBuildingRescan)
         return;
     if (mode == game::SelectionMode::WorkingArea) {
-        CursorShape(9);
+        ShowCursorShape(engine::CursorShape::WorkingArea);
         return;
     }
     if (mode == game::SelectionMode::MoveWithModifier8) {
-        CursorShape(0x13);
+        ShowCursorShape(engine::CursorShape::Patrol);
         return;
     }
     if (mode == game::SelectionMode::PickCameraTarget) {
-        CursorShape(0x22);
+        ShowCursorShape(engine::CursorShape::CameraTarget);
         return;
     }
     uint16_t *first = game::CInputProcessor::Instance().selectedIds.first;
     if (!first || ((char *)game::CInputProcessor::Instance().selectedIds.last - (char *)first) / 2 == 0) {
-        /* nothing selected: the normal cursor, unless shapes 6 or 7 are shown */
-        int shape = engine::IGfxEngine::Current()->GetCursorShape();
-        if (shape == 6 || shape == 7)
+        /* nothing selected: the normal cursor, unless the trade destination or waypoint pointer is shown */
+        engine::CursorShape shape = engine::IGfxEngine::Current()->GetCursorShape();
+        if (shape == engine::CursorShape::TradeDestination || shape == engine::CursorShape::Waypoint)
             return;
-        if (engine::IGfxEngine::Current()->GetCursorShape() != 0)
-            engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        if (engine::IGfxEngine::Current()->GetCursorShape() != engine::CursorShape::Arrow)
+            engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         return;
     }
     ObjectBase *obj = CObjectList::Instance()[*first];
     if (!obj) {
-        if (engine::IGfxEngine::Current()->GetCursorShape() != 0)
-            engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        if (engine::IGfxEngine::Current()->GetCursorShape() != engine::CursorShape::Arrow)
+            engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         return;
     }
     uint8_t keys  = static_cast<uint8_t>(CLogic::ModifierKeys());
     bool    alt   = (keys & 0x10) != 0;
-    int     shape = 0;
+    engine::CursorShape shape = engine::CursorShape::Arrow;
     if (obj->kind == ObjectKind::Settler) {
-        /* a settler: the cursor of its job; with flag 0x10 always shape 10 */
+        /* a settler: the cursor of its job; with flag 0x10 (Alt) always the walking pointer */
         switch (obj->settlerKind) {
-        case SettlerKind::Pioneer: shape = alt ? 10 : 0x15; break;
-        case SettlerKind::Geologist: shape = alt ? 10 : 0x0D; break;
-        case SettlerKind::Thief: shape = alt ? 10 : 0x1B; break;
-        case SettlerKind::Priest: shape = alt ? 10 : 0x0F; break;
-        case SettlerKind::Saboteur: shape = alt ? 10 : 0x18; break;
-        case SettlerKind::Gardener: shape = alt ? 10 : 0x0B; break;
+        case SettlerKind::Pioneer: shape = alt ? engine::CursorShape::Walk : engine::CursorShape::Pioneer; break;
+        case SettlerKind::Geologist: shape = alt ? engine::CursorShape::Walk : engine::CursorShape::Geologist; break;
+        case SettlerKind::Thief: shape = alt ? engine::CursorShape::Walk : engine::CursorShape::Thief; break;
+        case SettlerKind::Priest: shape = alt ? engine::CursorShape::Walk : engine::CursorShape::Priest; break;
+        case SettlerKind::Saboteur: shape = alt ? engine::CursorShape::Walk : engine::CursorShape::Saboteur; break;
+        case SettlerKind::Gardener: shape = alt ? engine::CursorShape::Walk : engine::CursorShape::Gardener; break;
         case SettlerKind::Donkey:
-        case SettlerKind::Carrier: shape = 0; break;
+        case SettlerKind::Carrier: shape = engine::CursorShape::Arrow; break;
         default:
             if (alt)
-                shape = 10;
+                shape = engine::CursorShape::Walk;
             else if (keys & 4)
-                shape = 7;
+                shape = engine::CursorShape::Waypoint;
             else
-                shape = (keys & 8) ? 0x13 : 0x11;
+                shape = (keys & 8) ? engine::CursorShape::Patrol : engine::CursorShape::Sword;
             break;
         }
-        CursorShape(shape);
+        ShowCursorShape(shape);
         return;
     }
     /* another object: the cursor of the object it refers to (+8) if that is of kind 2 or 4 */
@@ -224,17 +224,17 @@ void CLogic::UpdateCursor()
         if (target->kind == ObjectKind::VehicleAlt || target->kind == ObjectKind::Vehicle) {
             if (target->HasFlag(ObjectFlags::SelectableAux))
                 return;
-            const unsigned flagClass = target->FlagClass();
-            if (flagClass == 8 || flagClass == 10 || flagClass == 11)
-                shape = alt ? 10 : 0x11;
+            if (target->FlagClass() == game::simulation::ObjectClass::WarMachine || target->FlagClass() == game::simulation::ObjectClass::Warship
+                || target->FlagClass() == game::simulation::ObjectClass::TransportShip)
+                shape = alt ? engine::CursorShape::Walk : engine::CursorShape::Sword;
             else
-                shape = alt ? 10 : 0x20;
+                shape = alt ? engine::CursorShape::Walk : engine::CursorShape::Cart;
         }
     }
-    int now = engine::IGfxEngine::Current()->GetCursorShape();
-    if (now == 6 || now == 7)
+    const engine::CursorShape now = engine::IGfxEngine::Current()->GetCursorShape();
+    if (now == engine::CursorShape::TradeDestination || now == engine::CursorShape::Waypoint)
         return;
-    CursorShape(shape);
+    ShowCursorShape(shape);
 }
 
 /* 0x4B2D00: the music playlist (CSoundManager.cpp: 0 SETTLE, 1 FIGHT, 3 DARK). While +0x34 counts (set elsewhere,

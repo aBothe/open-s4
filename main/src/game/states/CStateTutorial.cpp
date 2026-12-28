@@ -118,10 +118,10 @@ bool CStateTutorial::StartTutorial(int index)
     if (gs[0x360] == 1 || gs[0x361] == 1) {
         ShowTutorialError();
         BBSupportTracePrintF(3, "Tutorial Map '%s' is not a Release Map!", path);
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         return true;
     }
-    engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
     engine::IGuiEngine::Current()->EnableEventInput(false);
     if (!::game::states::campaigns::CStateBriefing::CopyGfx35To1()) {
         CGameStateHandler::PushStateInlined(&::game::states::menus::CStateMessageBox::Create, 0x95E);

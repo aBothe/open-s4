@@ -34,7 +34,7 @@ CStateEndStatistic::CStateEndStatistic(int)
     *(void **)this = (void *)0x005D8EC8;
     SetGuiModeIfNeeded();
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
     S4R_Log("end statistic state created");
     MsvcString music;
     music.InitEmpty();

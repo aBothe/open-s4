@@ -144,7 +144,7 @@ static void AOBriefingStartMap(int campaign, int mission)
         ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
         engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
         BBSupportTracePrintF(3, "Add On Map '%s' not found!", path);
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         DeleteGameSettings();
         file.Free();
         return;
@@ -159,7 +159,7 @@ static void AOBriefingStartMap(int campaign, int mission)
         ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
         engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
         BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
-        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
         DeleteGameSettings();
         file.Free();
         return;
@@ -217,7 +217,7 @@ CStateAOBriefing::CStateAOBriefing(int param)
         ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(::game::CGameSettings::Current()->m_subtitle);
     }
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
     if (m_campaign == 0)
         return;
     /* the spoken briefing of the mission (speech file of campaign - 0xB, the mission number starts at 1) */
@@ -392,7 +392,7 @@ bool CStateAOBriefing::HandleEvent(const CEvn_Event *ev)
         ::game::CScreenManager::Reset();
         /* the original stops the sounds here (0x4F4470: the speech of the briefing keeps playing without it), not the music */
         resources::CSoundManager::Current()->StopSounds();
-        engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+        engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
         resources::CGfxManager::Current()->DisableGfxFile(1);
         if (!::game::states::campaigns::CStateBriefing::CopyGfx35To1()) {
             engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);

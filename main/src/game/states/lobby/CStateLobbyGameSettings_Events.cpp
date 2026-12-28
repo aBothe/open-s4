@@ -61,7 +61,7 @@ bool CStateLobbyGameSettings::HandleEvent(const engine::CEvn_Event *ev)
         if (briefing) {
             QueueState(STATE_BRIEFING, 0);
         } else {
-            ::engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+            ::engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
             ::engine::IGuiEngine::Current()->EnableEventInput(false);
             ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(::game::CGameSettings::Current()->m_subtitle);
             QueueState(STATE_GAME, 0);
@@ -111,7 +111,7 @@ bool CStateLobbyGameSettings::HandleEvent(const engine::CEvn_Event *ev)
 
     case 0x4E:
         if (m_41c4 != 0) {
-            ::engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+            ::engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
             S4R_RandomizeRaces(this);
             S4R_PlayGuiSound(0x405, 0);
         }
@@ -119,10 +119,10 @@ bool CStateLobbyGameSettings::HandleEvent(const engine::CEvn_Event *ev)
 
     case 0x50:
         if (ev->wParam != 0) {
-            ::engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+            ::engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
             ::engine::IGuiEngine::Current()->EnableEventInput(false);
         } else {
-            ::engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+            ::engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
             ::engine::IGuiEngine::Current()->EnableEventInput(true);
         }
         return true;

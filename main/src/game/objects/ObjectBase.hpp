@@ -187,7 +187,7 @@ public:
     void AddFlag(ObjectFlags f) { flags |= f; }
     void RemoveFlag(ObjectFlags f) { flags &= ~f; }
     /* the low nibble of the flags; the meaning of the values is not known */
-    unsigned FlagClass() const { return ClassOf(flags); }
+    ObjectClass FlagClass() const { return ClassOf(flags); }
 
     /* playerAndRace in halves: the owning player, and the race */
     unsigned Player() const { return playerAndRace >> 4; }

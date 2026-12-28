@@ -161,7 +161,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     kind = ObjectKind::Building;
     this->AddFlag(ObjectFlags::Visible | ObjectFlags::Working);
     if (CBuilding::StateTest(state))
-        this->AddFlag(ClassValue(0xCu));
+        this->AddFlag(ClassValue(game::simulation::ObjectClass::Building));
 
     reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
     /* the role's slot 6 with this (no null check, as the original: the caller always passes a role) */

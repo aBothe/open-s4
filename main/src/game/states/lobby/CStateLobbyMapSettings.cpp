@@ -328,7 +328,7 @@ static bool AddOnsPresent(const ::game::CGameSettings *s)
  * file replaces the slot's pointer, so that object is not freed (kept; see BUGS.md). */
 int CStateLobbyMapSettings::ScanMaps()
 {
-    engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
     engine::IGuiEngine::Current()->EnableEventInput(false);
     ClearEntries();
 
@@ -449,7 +449,7 @@ int CStateLobbyMapSettings::ScanMaps()
     SortEntries();
     SelectedIndex() = (count == 0) ? -1 : 0;
     SelectEntry(SelectedIndex());
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
     engine::IGuiEngine::Current()->EnableEventInput(true);
     return count;
 }

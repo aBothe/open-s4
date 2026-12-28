@@ -37,7 +37,7 @@ CStateVictoryScreen::CStateVictoryScreen(int param)
     ::GuiRefreshDialogCImage::StateKind() = param;
     SetGuiModeIfNeeded();
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
     engine::IGuiEngine::Current()->EnableEventInput(false);
 }
 

@@ -158,7 +158,7 @@ CStateLobbyConnect::CStateLobbyConnect(int)
     CStateLobbyConnect::WideName().Assign(*config::CConfigManager::PlayerNameW());
 
     Open();
-    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
 }
 
 /* 0x4CC210: the derived vtable is set, the dialog is closed, the sessions are released from the last to the first,

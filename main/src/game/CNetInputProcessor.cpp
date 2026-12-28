@@ -247,7 +247,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
                 ObjectBase *settler = CObjectList::SettlerWithField14Bit2000000(*ids);
                 if (settler == nullptr || settler->Player() != sender)
                     continue;
-                if (settler->HasFlag(game::simulation::ObjectFlags::Held) || settler->FlagClass() != 7u)
+                if (settler->HasFlag(game::simulation::ObjectFlags::Held) || settler->FlagClass() != game::simulation::ObjectClass::Specialist)
                     continue;
                 const uint32_t pos = PackedPosOf(settler);
                 const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16);
