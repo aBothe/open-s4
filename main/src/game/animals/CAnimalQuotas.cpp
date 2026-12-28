@@ -5,7 +5,7 @@
  *   its random block release 0x413F90 (`ReleaseRandom`). The quota counters (+0x08..+0x10) and the constructor 0x413F40 are still original.
  *
  *   `src/game/animals/CAnimalQuotas.cpp` (update)
- *   now also the constructor 0x413F40 (`Construct`: new random block, dwords +4..+0x28 zeroed; +0x2C..+0x37 untouched by the original) and the limits 0x4141E0, 0x414260, 0x4142C0 (`SetLimit`). Checked: Romans 1 seed trace identical with and without the hooks; the constructor runs once and the limits are set in the animal init (original). Also the four counters 0x4141F0 (`CountRandomKind`: the random block draws the rule 0xB + draw % 3, the rule object's slot 0x28 tests (rule, x, y)), 0x414270 (`CountKind14`), 0x4142D0 (`CountKind15`) and 0x414330 (`CountKind17`, the fourth triple at +0x2C). Checked: Romans 1 seed trace identical with and without the three; the calls: 40, 40 and 20 in a Romans 1 start (`CountKind17` was not reached there: its hook is verified by the stack check only).
+ *   now also the constructor 0x413F40 (`Construct`: new random block, dwords +4..+0x28 zeroed; +0x2C..+0x37 untouched by the original) and the limits 0x4141E0, 0x414260, 0x4142C0 (`SetLimit`). Checked: Romans 1 seed trace identical with and without the hooks; the constructor runs once and the limits are set in the animal init (original). Also the four counters 0x4141F0 (`CountRandomKind`: the random block draws the frame 0xB + draw % 3 and CEffects::AddEntry, slot 0x28, adds it at (x, y)), 0x414270 (`CountKind14`), 0x4142D0 (`CountKind15`) and 0x414330 (`CountKind17`, the fourth triple at +0x2C). Checked: Romans 1 seed trace identical with and without the three; the calls: 40, 40 and 20 in a Romans 1 start (`CountKind17` was not reached there: its hook is verified by the stack check only).
  */
 
 /*
@@ -66,48 +66,49 @@ void CAnimalQuotas::SetLimit(int slot, int value)
     }
 }
 
-/* adds an effect entry for the frame at (x, y) (CEffects::AddEntry, vtable slot 10); the quotas count its result */
-static int AnimalRuleAllows(int rule, int x, int y)
+/* adds an effect entry for the frame at (x, y) (CEffects::AddEntry, vtable slot 10); the result is the entry index, 0 when
+   none was free, and the quotas count the successful ones */
+static int AddAnimalEffect(int frame, int x, int y)
 {
-    return static_cast<int>(game::simulation::CLogic::Current()->effects->CallAddEntry(static_cast<uint32_t>(rule), x, y));
+    return static_cast<int>(game::simulation::CLogic::Current()->effects->CallAddEntry(static_cast<uint32_t>(frame), x, y));
 }
 
 /* a quota triple (limit, count, overflow): a counted position adds one to the count, and when the count reaches the
    limit the overflow goes up */
-static int CountInTriple(int *triple, int allowed)
+static int CountInTriple(int *triple, int entryIndex)
 {
-    if (!allowed)
+    if (!entryIndex)
         return 0;
     int count = triple[1] + 1;
     triple[1] = count;
     if (triple[0] <= count)
         triple[2]++;
-    return allowed; /* the original leaves the rule test's value in eax, and callers read it */
+    return entryIndex; /* the original leaves the entry index in eax, and callers read it */
 }
 
-/* 0x4141F0 (thiscall, two arguments): the draw of the random block (state, then count) picks the rule */
+/* 0x4141F0 (thiscall, two arguments): the draw of the random block (state, then count) picks the frame */
 int CAnimalQuotas::CountRandomKind(int x, int y)
 {
-    int rule = (int)((random->Next() % 3) + 0xB);
-    return CountInTriple(&limit1, AnimalRuleAllows(rule, x, y));
+    int frame = (int)((random->Next() % 3) + 0xB);
+    return CountInTriple(&limit1, AddAnimalEffect(frame, x, y));
 }
 
 /* 0x414270 (thiscall, two arguments) */
 int CAnimalQuotas::CountKind14(int x, int y)
 {
-    return CountInTriple(&limit2, AnimalRuleAllows(0xE, x, y));
+    return CountInTriple(&limit2, AddAnimalEffect(0xE, x, y));
 }
 
 /* 0x4142D0 (thiscall, two arguments) */
 int CAnimalQuotas::CountKind15(int x, int y)
 {
-    return CountInTriple(&limit3, AnimalRuleAllows(0xF, x, y));
+    return CountInTriple(&limit3, AddAnimalEffect(0xF, x, y));
 }
 
 /* 0x414330 (thiscall, two arguments): the fourth quota (+0x2C .. +0x34), not set by the initialiser */
 int CAnimalQuotas::CountKind17(int x, int y)
 {
-    return CountInTriple((int *)((char *)this + 0x2C), AnimalRuleAllows(0x11, x, y));
+    return CountInTriple((int *)((char *)this + 0x2C), AddAnimalEffect(0x11, x, y));
 }
 
 /* the hook entries */

@@ -21,10 +21,10 @@ public:
     /* 0x4141E0 / 0x414260 / 0x4142C0 (thiscall): the limit of quota slot 1, 2 or 3 (the first triple, the second
        at +0x14, the third at +0x20). The fourth one (+0x2C) is set by 0x414330, not rebuilt yet. */
     void SetLimit(int slot, int value);
-    /* 0x4141F0 (thiscall, two arguments): the random block draws the rule 0xB + (draw % 3); when the rule allows
-       the position (x, y), quota 1 counts it */
+    /* 0x4141F0 (thiscall, two arguments): the random block draws the frame 0xB + (draw % 3); when an effect of
+       that frame is added at (x, y), quota 1 counts it */
     int CountRandomKind(int x, int y);
-    /* 0x414270 / 0x4142D0 / 0x414330 (thiscall, two arguments): the rule 0xE / 0xF / 0x11 for (x, y) counts in
+    /* 0x414270 / 0x4142D0 / 0x414330 (thiscall, two arguments): the same with frame 0xE / 0xF / 0x11, counted in
        quota 2 / 3 / 4 */
     int CountKind14(int x, int y);
     int CountKind15(int x, int y);
