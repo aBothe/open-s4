@@ -26,9 +26,9 @@ public:
     };
 
     /* 0x4F0510 */
-    static uint32_t CC_CDECL KeyHash(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5);
+    static uint32_t CC_CDECL KeyHash(uint32_t lowHalfValue, uint32_t firstField, uint32_t secondField, uint32_t thirdField, uint32_t fourthField);
     /* 0x4F04E0 (slot 0) */
-    static uint32_t CC_STDCALL KeyHashSlot0(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5);
+    static uint32_t CC_STDCALL KeyHashSlot0(uint32_t lowHalfValue, uint32_t firstField, uint32_t secondField, uint32_t thirdField, uint32_t fourthField);
     /* 0x4F05D0 (cdecl): false for an empty name, true for an empty needle; otherwise a lowercase copy of name (at most 1023
      * bytes) is searched with strstr for needle (needle is used as it is) */
     static bool CC_CDECL Match(const char *name, const char *needle);

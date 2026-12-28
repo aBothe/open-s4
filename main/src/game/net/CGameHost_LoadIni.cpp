@@ -156,9 +156,9 @@ bool CGameHost::LoadIni(const char *iniName)
     iniFile.vptr = VTBL_IFile_base;
     iniFile.name.Init(Text(0x0062668C));                       /* "test" */
     iniFile.vptr = VTBL_CFile;
-    iniFile.field14 = 1;
+    iniFile.isTextMode = 1;
     iniFile.delimiters.Init(Text(0x00626684));                  /* " /\n\r\t" */
-    iniFile.field2c = 0;
+    iniFile.msvcFile = 0;
     IniFileReleaser iniFileReleaser{&iniFile};
 
     msvc6::MsvcString iniPath;                                  /* [ebp-0x44] */

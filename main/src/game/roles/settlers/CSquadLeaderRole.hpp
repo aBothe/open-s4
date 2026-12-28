@@ -71,7 +71,7 @@ public:
 
     /* 0x45D3A0 (on the mixin, one argument: the settler; ret 4; returns eax): slot 1 of the secondary vtable 0x5C7718. Calls the soldier's
        secondary slot 1 (0x45CD60) first and keeps its result r. When r has bit 0x10, the settler's flags have 0x2000 and the word at
-       +0x2C of the object has bits 0xF000, the field70 is either set to the settler's position (when it is not above 0) or compared
+       +0x2C of the object has bits 0xF000, the recordedPosition is either set to the settler's position (when it is not above 0) or compared
        with the settler's position through the cell grid (HexDistance of at least 3, then the tile records; see the .cpp). Then 0x45D530
        on the primary object with the settler. Returns r. The name is a guess. */
     static uint32_t MixinSlot1(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler);
@@ -83,7 +83,7 @@ public:
     /* 0x45D4F0 (on the mixin, three arguments: the settler and two more; ret 0xC; returns eax): slot 3 of the secondary vtable 0x5C7718.
        Calls 0x45D530 on the primary object with the settler, then returns the result of the soldier's slot 3 0x45CD90 on the mixin
        (called by address, eax passed through). */
-    static uint32_t MixinSlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3);
+    static uint32_t MixinSlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode);
 
     /* 0x44E510 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. It calls
        DestructorBody, then frees the object only when bit 0 of the flags is set. */
@@ -94,15 +94,24 @@ public:
     void DestructorBody();
 
     /* 0x45D250 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The soldier's dump CSoldierRole::Dump
-       (0x45B590, called directly) first, then ' ' 2 ' ', then ' ' field64 (unsigned) ' ', ' ' field68 (int) ' ', ' ' field6C (int) ' ' */
+       (0x45B590, called directly) first, then ' ' 2 ' ', then ' ' nextSpreadTick (unsigned) ' ', ' ' field68 (int) ' ', ' ' spreadDestination (int) ' ' */
     void Dump(msvc6::OStream &stream);
 
-    /* the squad leader's fields after the soldier's (meanings not known) */
-    uint32_t field64;   /* +0x64 */
-    int32_t  field68;   /* +0x68 */
-    int32_t  field6C;   /* +0x6C */
-    int32_t  field70;   /* +0x70: set to -1 by the loader */
+    /* the squad leader's fields after the soldier's (meanings not known unless the name says so) */
+    uint32_t nextSpreadTick;      /* +0x64: SpreadMembers does nothing before this tick; then it is the tick + 45 (the name is from that use) */
+    int32_t  field68;             /* +0x68: loaded, dumped and zeroed; no reader in the rebuilt code */
+    int32_t  spreadDestination;   /* +0x6C: the destination of the last SpreadMembers; not above 0 before the first one (the name is from that use) */
+    int32_t  recordedPosition;    /* +0x70: a position dword (x low word, y high word); -1 at the walk start, set to the settler's position
+                                     when it is not above 0 (the name is a guess from the use in MixinSlot1) */
 };
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CSquadLeaderRole, nextSpreadTick) == 0x64, "nextSpreadTick");
+static_assert(offsetof(CSquadLeaderRole, field68) == 0x68, "field68");
+static_assert(offsetof(CSquadLeaderRole, spreadDestination) == 0x6C, "spreadDestination");
+static_assert(offsetof(CSquadLeaderRole, recordedPosition) == 0x70, "recordedPosition");
+#pragma clang diagnostic pop
 
 }
 }
@@ -126,6 +135,6 @@ void CC_THISCALL S4R_CSquadLeaderRole_MixinInit(game::roles::CWarriorBehavior *s
 void CC_THISCALL S4R_CSquadLeaderRole_MixinSlot4(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45D520 */
 uint32_t CC_THISCALL S4R_CSquadLeaderRole_MixinSlot1(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45D3A0 */
 uint32_t CC_THISCALL S4R_CSquadLeaderRole_MixinSlot2(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45D4C0 */
-uint32_t CC_THISCALL S4R_CSquadLeaderRole_MixinSlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3); /* 0x45D4F0 */
+uint32_t CC_THISCALL S4R_CSquadLeaderRole_MixinSlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode); /* 0x45D4F0 */
 
 #endif

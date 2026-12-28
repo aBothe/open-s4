@@ -17,15 +17,15 @@ const float kTwelve = 12.0f;
  *   half = (X1 - X0 + H) / 2 -> [+0x2C] and kept on the x87 stack (fild);
  *   fdivr dword [0x1A8080F4] (12.0f / half); [+0x30] = X0 + (X1 - X0)/2; [+0x34] = Y0 + H/2; fstp dword [+0x38]
  * The x87 divide and the store are inline (the original's rounding of the quotient to single precision). */
-MapGenDiamondD *MapGenDiamondD::Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4,
-                                          int32_t a5, int32_t a6, int32_t a7, WordGrid *a8)
+MapGenDiamondD *MapGenDiamondD::Construct(int32_t left, int32_t top, int32_t right, int32_t bottom,
+                                          int32_t paintValue, int32_t margin, int32_t side, WordGrid *grid)
 {
-    MapGenDiamond::Construct(a1, a2, a3, a4, a5, a6, a7, a8);
+    MapGenDiamond::Construct(left, top, right, bottom, paintValue, margin, side, grid);
     vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A8080F8u));
 
-    const int32_t w = X1 - X0;
-    const int32_t h = Y1 - Y0;
-    HalfSum = (w + h) / 2;
+    const int32_t width = X1 - X0;
+    const int32_t height = Y1 - Y0;
+    HalfSum = (width + height) / 2;
 
     float ratio = 0.0f;
     const int32_t half = HalfSum;
@@ -38,13 +38,13 @@ MapGenDiamondD *MapGenDiamondD::Construct(int32_t a1, int32_t a2, int32_t a3, in
         : "memory");
     Ratio = ratio;
 
-    MidX = X0 + w / 2;
-    MidY = Y0 + h / 2;
+    MidX = X0 + width / 2;
+    MidY = Y0 + height / 2;
     return this;
 }
 
 /* 0x1A806B60 (thiscall, ret 8):
- *   edi = a2 (y); ebx = a1 (x); call 0x1A801D10 (Set on [+0x20] at (a1 - [+0x24], a2 - [+0x28]), v = 1);
+ *   edi = y; ebx = x; call 0x1A801D10 (Set on [+0x20] at (x - [+0x24], y - [+0x28]), v = 1);
  *   edx = [+0xC] * y + x; ecx = [0x1A809074]; word[edx] = low word of [+4] */
 void MapGenDiamondD::PaintCell(int32_t x, int32_t y)
 {
@@ -66,7 +66,7 @@ void CC_THISCALL MapGenHook_MapGenDiamondD_PaintCell(engine::mapgenerator::MapGe
 }
 
 engine::mapgenerator::MapGenDiamondD *CC_THISCALL MapGenHook_MapGenDiamondD_Construct(engine::mapgenerator::MapGenDiamondD *self,
-    int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, engine::mapgenerator::WordGrid *a8)
+    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t paintValue, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid)
 {
-    return self->Construct(a1, a2, a3, a4, a5, a6, a7, a8);
+    return self->Construct(left, top, right, bottom, paintValue, margin, side, grid);
 }

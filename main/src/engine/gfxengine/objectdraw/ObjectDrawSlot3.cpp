@@ -8,7 +8,7 @@
  *  - info is a pointer to an object block: +0 R1 (stream record), +4 the source row (256 pixels), +0x58 R2, +0x5C a
  *    16-bit mode. A record is a 12-byte header (u16 index of the columns, u16 index of the rows, u16 x and y offsets
  *    that become 16.16 values: round(word << 16 * OffsetScale), subtracted from x and y), then the stream.
- *  - The row is scaled by PixelShade::Scale with a1 when a1 < 0xFF, and the 256 pixels are copied to a local buffer.
+ *  - The row is scaled by PixelShade::Scale with shadeFactor when shadeFactor < 0xFF, and the 256 pixels are copied to a local buffer.
  *  - The stream codes and the accumulators are the same as ObjectDrawSlot4 (0 skip, 1 checkerboard shadow, >=2 one
  *    pixel of rowBuf[code]), so the blitter is ObjectDrawSlot4's state machine, with the dithered column added.
  * The 0x18CB7Dxx globals of the listing are members of Blit, not written to memory.
@@ -315,10 +315,10 @@ void ObjectDrawSlot3::Blit::Execute()
 /* the first record draw: listing 18C173CA..18C17B41 (record info+0x58). The header offsets are 16.16 here:
  * left = (x - round(u16(w2) << 16 * OffsetScale)) >> 16, top likewise from w3. A failed check goes on to the next
  * record (the listing's 18C17B42), so it is not an error. */
-static void DrawFirstRecord(const uint8_t *rec, uint32_t rowBuf, int32_t a1, int32_t x, int32_t y)
+static void DrawFirstRecord(const uint8_t *rec, uint32_t rowBuf, int32_t shadeFactor, int32_t x, int32_t y)
 {
     (void)rowBuf;
-    (void)a1;
+    (void)shadeFactor;
     const uint16_t w0 = Load16(rec);
     const uint16_t w1 = Load16(rec + 2);
     const int32_t xOff = ScaleRound((int32_t)((uint32_t)Load16(rec + 4) << 16), ObjectDrawGlobals::OffsetScale());
@@ -368,7 +368,7 @@ static void DrawFirstRecord(const uint8_t *rec, uint32_t rowBuf, int32_t a1, int
     b.Execute();
 }
 
-uint8_t CC_CDECL ObjectDrawSlot3::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawSlot3::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t queue, uint32_t queueCount)
 {
     const uint32_t rec1 = Load32(info);
     const uint32_t row = Load32(info + 4);
@@ -376,12 +376,12 @@ uint8_t CC_CDECL ObjectDrawSlot3::Run(uint32_t a1, int32_t x, int32_t y, uint32_
     if (row == 0)
         return 0;
 
-    /* the row: scaled by a1 when a1 < 0xFF, then copied to a local buffer (listing 18C17379..18C173AF) */
+    /* the row: scaled by shadeFactor when shadeFactor < 0xFF, then copied to a local buffer (listing 18C17379..18C173AF) */
     uint16_t localRow[256];
     uint32_t rowBuf = row;
-    if (static_cast<int32_t>(a1) < 0xff) {
+    if (static_cast<int32_t>(shadeFactor) < 0xff) {
         uint16_t *scaled = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(row));
-        engine::gfxengine::PixelShade::Scale(&scaled, static_cast<int32_t>(a1));
+        engine::gfxengine::PixelShade::Scale(&scaled, static_cast<int32_t>(shadeFactor));
         const uint16_t *src = scaled;
         for (int i = 0; i < 256; ++i)
             localRow[i] = src[i];
@@ -390,17 +390,17 @@ uint8_t CC_CDECL ObjectDrawSlot3::Run(uint32_t a1, int32_t x, int32_t y, uint32_
 
     /* the first record (info+0x58) is drawn when the second one (info+0) is there too (listing 18C173CA) */
     if (rec2 != 0 && rec1 != 0)
-        DrawFirstRecord(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(rec2)), rowBuf, (int32_t)a1, x, y);
+        DrawFirstRecord(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(rec2)), rowBuf, (int32_t)shadeFactor, x, y);
 
     /* the info+0 record with the mode word info+0x5C, then the record groups from where it left off */
     GroupFrame frame = {};
     frame.info = info;
-    frame.a1 = a1;
+    frame.shadeFactor = shadeFactor;
     frame.x = x;
     frame.y = y;
     frame.row = rowBuf;
-    frame.queue = a5;
-    frame.queueCount = a6;
+    frame.queue = queue;
+    frame.queueCount = queueCount;
     const ModeExit exit = DrawModeRecords(info, x, y, reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(rowBuf)), frame);
     DrawGroups(exit == ModeExit::Groups ? GroupStage::Info20 : exit == ModeExit::Group220 ? GroupStage::Info220 : GroupStage::Second,
                frame);

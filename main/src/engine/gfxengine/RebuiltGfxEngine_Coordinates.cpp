@@ -89,8 +89,8 @@ uint16_t RebuiltGfxEngine::ConvertRgbToHicol(int r, int g, int b)
 }
 
 /* 0x18C07A80 (stdcall member, ret 0x14): the world screen offsets of the map position (x, y) as floats.
- * tmp = the cell's byte * 1.65 * 0.75 cut to an integer (0 outside the map or without cells);
- *   offsetX = (x - 0.5 * y) * 24.0;  offsetY = y * 12.0 - tmp.
+ * cellHeightLift = the cell's byte * 1.65 * 0.75 cut to an integer (0 outside the map or without cells);
+ *   offsetX = (x - 0.5 * y) * 24.0;  offsetY = y * 12.0 - cellHeightLift.
  * The x87 instructions are those of the original (fild, fmul, fistp, fisub, fsubp st(1), fstp dword). */
 // Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
 // fstp dword), globals read directly, no MMX, no pushal.
@@ -143,19 +143,19 @@ uint16_t RebuiltGfxEngine::ConvertRgbToHicol(int r, int g, int b)
 //   18C07B0F  ret 0x14
 void RebuiltGfxEngine::ConvertMapPositionToWorldScreenOffsets(int x, int y, float &offsetX, float &offsetY)
 {
-    int32_t tmp = 0;
+    int32_t cellHeightLift = 0;
     const int32_t mapSize = LayerMapSize();
     if (x >= 0 && y >= 0 && x < mapSize && y < mapSize && LayerCells() != 0) {
-        tmp = MapProjection::CellHeight(x, y);
+        cellHeightLift = MapProjection::CellHeight(x, y);
         int64_t prod;
         __asm__ volatile("fildl  %[v]\n\t"
                          "fmuls  %[k1]\n\t"
                          "fmuls  %[k2]\n\t"
                          "fistpll %[prod]\n\t"
                          : [prod] "=m"(prod)
-                         : [v] "m"(tmp), [k1] "m"(MapViewGeometry::ScreenScaleFactor()), [k2] "m"(ConstantC1())
+                         : [v] "m"(cellHeightLift), [k1] "m"(MapViewGeometry::ScreenScaleFactor()), [k2] "m"(ConstantC1())
                          : "st", "memory");
-        tmp = static_cast<int32_t>(prod); /* mov edx,[esp+4]: the low dword */
+        cellHeightLift = static_cast<int32_t>(prod); /* mov edx,[esp+4]: the low dword */
     }
     const int32_t xv = x;
     const int32_t yv = y;
@@ -163,7 +163,7 @@ void RebuiltGfxEngine::ConvertMapPositionToWorldScreenOffsets(int x, int y, floa
     float oy;
     __asm__ volatile("fildl  %[y]\n\t"
                      "fmuls  %[k12]\n\t"
-                     "fisubl %[tmp]\n\t"
+                     "fisubl %[cellHeightLift]\n\t"
                      "fstps  %[oy]\n\t"
                      "fildl  %[x]\n\t"
                      "fildl  %[y]\n\t"
@@ -172,7 +172,7 @@ void RebuiltGfxEngine::ConvertMapPositionToWorldScreenOffsets(int x, int y, floa
                      "fmuls  %[k24]\n\t"
                      "fstps  %[ox]\n\t"
                      : [ox] "=m"(ox), [oy] "=m"(oy)
-                     : [x] "m"(xv), [y] "m"(yv), [tmp] "m"(tmp), [k12] "m"(ScreenRowFactor()),
+                     : [x] "m"(xv), [y] "m"(yv), [cellHeightLift] "m"(cellHeightLift), [k12] "m"(ScreenRowFactor()),
                        [k05] "m"(HalfConstant()), [k24] "m"(ScreenColumnFactor())
                      : "st", "st(1)", "st(2)", "memory");
     offsetX = ox;

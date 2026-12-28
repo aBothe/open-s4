@@ -468,8 +468,8 @@ void LoadKindEntry(AdvXmlDocument *document, const AdvXmlElement *element, game:
 
     const AdvXmlElement *effect = AdvXml_Child(element, "effect", 0); /* a sibling of "patch" */
     entry.level = ChildConfigValue(document, effect, "def");
-    entry.word14 = static_cast<uint16_t>(ChildInteger(document, effect, "x"));
-    entry.word16 = static_cast<uint16_t>(ChildInteger(document, effect, "y"));
+    entry.effectX = static_cast<uint16_t>(ChildInteger(document, effect, "x"));
+    entry.effectY = static_cast<uint16_t>(ChildInteger(document, effect, "y"));
     entry.levelLimit = ChildByte(document, effect, "duration");
     entry.levelFlags = ChildByte(document, effect, "smoke");
 

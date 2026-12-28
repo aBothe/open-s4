@@ -121,12 +121,12 @@ void CAISectorAI::Save(io::stream::CMemStream &stream)
 }
 
 /* 0x5104C0 (ret 0x14): slot 2. Writes the pair 0 and 0x20 through the last argument (the arguments before it are not read). */
-void CAISectorAI::Slot2(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out)
+void CAISectorAI::Slot2(uint32_t unusedArg1, uint32_t unusedArg2, uint32_t unusedArg3, uint32_t unusedArg4, uint32_t *out)
 {
-    (void)a1;
-    (void)a2;
-    (void)a3;
-    (void)a4;
+    (void)unusedArg1;
+    (void)unusedArg2;
+    (void)unusedArg3;
+    (void)unusedArg4;
     out[0] = 0;
     out[1] = 0x20;
 }
@@ -302,9 +302,9 @@ void CC_THISCALL S4R_CAISectorAI_ReleaseEmptyTaskForces(CAISectorAI *self, uint3
 }
 
 /* 0x5104C0: thunk to CAISectorAI::Slot2 */
-void CC_THISCALL S4R_CAISectorAI_Slot2(CAISectorAI *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out)
+void CC_THISCALL S4R_CAISectorAI_Slot2(CAISectorAI *self, uint32_t unusedArg1, uint32_t unusedArg2, uint32_t unusedArg3, uint32_t unusedArg4, uint32_t *out)
 {
-    self->Slot2(a1, a2, a3, a4, out);
+    self->Slot2(unusedArg1, unusedArg2, unusedArg3, unusedArg4, out);
 }
 
 /* 0x5104E0: thunk to CAISectorAI::Slot3 */

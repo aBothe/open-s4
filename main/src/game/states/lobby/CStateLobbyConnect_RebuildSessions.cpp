@@ -76,10 +76,10 @@ void CStateLobbyConnect::RebuildSessionList()
         const unsigned mapNameLen = msvc6::StringOps<char>::Length(mapName);
 
         s->word30 = rec->word156;
-        s->word34 = rec->word152;
+        s->sessionPlayerCount = rec->sessionPlayerCount;
         s->word38 = 0;
         s->flag3C = rec->byte15A;
-        s->word40 = rec->key;
+        s->hostAddress = rec->key;
 
         /* the map name's copy (with its NUL) is the path that _splitpath cuts into its parts */
         char path[0x104]; /* MAX_PATH: the listing's path buffer ends where the ext buffer starts (0x104 bytes) */
@@ -98,7 +98,7 @@ void CStateLobbyConnect::RebuildSessionList()
         const wchar_t *const wideName = reinterpret_cast<const wchar_t *>(rec->wideName);
         AssignWide(&s->name, wideName, static_cast<unsigned>(crt_wcslen(wideName)));
 
-        s->flag44 = rec->byte163;
+        s->isSavegame = rec->isSavegame;
         ++count;
     }
 

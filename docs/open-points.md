@@ -23,9 +23,9 @@ Measured 2026-12-28 unless a row says otherwise.
 
 | Metric | Value | How it was measured |
 |---|---|---|
-| Hook table entries of `S4_Main.exe` | 7238 | `tools/unhooked.py` ("hook entries"), includes the entries made by the `CONFIG_VAR` macro |
-| Literal `{0x00...}` entries in `dllmain.cpp`, comments excluded | 7012 | grep; the other 226 of the 7238 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
-| Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7238-hook build, 2026-12-28 |
+| Hook table entries of `S4_Main.exe` | 7241 | `tools/unhooked.py` ("hook entries"), includes the entries made by the `CONFIG_VAR` macro |
+| Literal `{0x00...}` entries in `dllmain.cpp`, comments excluded | 7015 | grep; the other 226 of the 7241 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
+| Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7241-hook build, 2026-12-28 |
 | GfxEngine hook table (`GfxEngineHooks.cpp`) | 286 entries, 74 memory wipe ranges | static count, 2026-12-28 |
 | EconomyAI.dll hooks | 147 | 2026-12-27 (dated, see section 1.7) |
 | Source files under `main\src` (`.cpp`, `.h`, `.hpp`) | 2766 | `git ls-files`, including the files of the same commit |
@@ -47,10 +47,10 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
 - **Method change.** The figures of 2026-12-25 (54.2 % of the functions, 81.1 % of the bytes: 6675 of 12316 and 1,280,521 of
   1,578,223) were measured on another function list, before the 252 library functions were excluded. They are not
   comparable with the table above. The jump in bytes is partly the method, not only new ports.
-- At 7238 hooks: static object glue 3057 (35,193 B) and 639 functions of kind "other" (57,245 B). Every "other" and
+- At 7241 hooks: static object glue 3057 (35,193 B) and 639 functions of kind "other" (57,245 B). Every "other" and
   exception-framed function and every stub has a class from the sweeps: glue, library, fragment, dead, or game code that is
-  rebuilt but not hooked (0x48FF00 `NameValueMapHolder::Destroy`, 0x59F300 `PackedEncoder::Construct`, 0x59F410 the packed
-  block writer, 0x47F9E0, 0x49E760-0x49E780, 0x49A700, 0x49A710, 0x4A48D0). The classes come from haiku agents and were not
+  rebuilt but not hooked (0x47F9E0,
+  0x49E760-0x49E780, 0x49A700, 0x49A710, 0x4A48D0). The classes come from haiku agents and were not
   independently checked. The two lists by kind and size below were measured at 6976 hooks.
 - Unhooked in 0x401000-0x59FFFF, by kind (approximate, from the first bytes and the Ghidra name): other 792 functions,
   65,666 B; static object glue 3057, 35,193 B; exception-framed 24, 11,497 B; stubs of 16 bytes or less 1141, 10,864 B;
@@ -386,7 +386,7 @@ Unhooked bytes in `other` and exception-framed functions by area (2025-12-25 mea
 - Globals with two readings or unsettled widths: 0x794298 (donkey and cart readings may differ), the player table 0x7D19B4, 0x77985C
   and 0x7B93CC (two pointer types each); merged with two readings of one address (meaning unsettled): 0x7B8BA0, 0x66E5D6, 0x629BC8,
   0x794294, 0xA326A0 to 0xA326A8, 0xA329F5. Width differences at 0x732C78 (uint8 / int32), 0x8076C8 (int32 / uint32), 0x66E5C4.
-- 0x59F300 is `PackedEncoder::Construct`: rebuilt, not hooked, not compared (see 1.8).
+- 0x59F300 is `PackedEncoder::Construct`: rebuilt and hooked (2026-12-28), not compared (see 1.8).
 - Still unhooked and referenced, by the scan of 2026-12-27: about 800 functions, about half in the library area from 0x595000; the
   scan gave 458 library or runtime, 260 portable, 80 blocked, 1 dead (99 of the portable ones are config variable thunks that
   the `CONFIG_VAR` hooks already cover). The rest has not been sorted.

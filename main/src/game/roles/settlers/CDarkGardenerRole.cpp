@@ -92,12 +92,12 @@ void CDarkGardenerRole::Start(game::simulation::ObjectBase *settler)
     settler->Reregister();
     settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17);
 
-    fields.dword40 = -1;
-    fields.dword44 = -1;
-    fields.dword38 = 0;
-    fields.dword3C = 0;
-    fields.dword48 = 0;
-    fields.dword4C = 0;
+    fields.targetX = -1;
+    fields.targetY = -1;
+    fields.spiralOriginX = 0;
+    fields.spiralOriginY = 0;
+    fields.roundCount = 0;
+    fields.spiralBase = 0;
     taskObjectId = 0;
     settlerId = settler->id;
 }
@@ -138,11 +138,11 @@ void CDarkGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
     }
 
     bool hit = false;
-    if (fields.dword40 != -1) {
-        hit = game::simulation::CDecoObjects::Instance().TestKindCells(fields.dword40, fields.dword44, 0xD8, 0u, 0u);
+    if (fields.targetX != -1) {
+        hit = game::simulation::CDecoObjects::Instance().TestKindCells(fields.targetX, fields.targetY, 0xD8, 0u, 0u);
         if (hit) {
             /* 0x40E8D0: S4R_CDecoObjects_MarkCell (thiscall on CDecoObjects; x, y, value, a4, a5) */
-            S4R_CDecoObjects_MarkCell(&game::simulation::CDecoObjects::Instance(), fields.dword40, fields.dword44, 0xD8, 1, 1);
+            S4R_CDecoObjects_MarkCell(&game::simulation::CDecoObjects::Instance(), fields.targetX, fields.targetY, 0xD8, 1, 1);
         }
     }
 
@@ -150,8 +150,8 @@ void CDarkGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
     ((void (CC_THISCALL *)(void *, int, int, int))VFUNC(manager, 3))(
         manager, settler->pos.X(), settler->pos.Y(), 0);
     if (hit) {
-        fields.dword40 = -1;
-        fields.dword44 = -1;
+        fields.targetX = -1;
+        fields.targetY = -1;
     }
     ReleaseStep(settler);
 }
@@ -241,8 +241,8 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
             settler->RegisterForLogicUpdate(1);
             return;
         }
-        fields.dword44 = ty;
-        fields.dword40 = tx;
+        fields.targetY = ty;
+        fields.targetX = tx;
         uint32_t spos = static_cast<uint32_t>(static_cast<int>(settler->pos));
         uint32_t target = (static_cast<uint32_t>(ty) << 16) + static_cast<uint32_t>(tx);
         int sx = static_cast<int>(spos & 0xFFFFu);
@@ -265,9 +265,9 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
             settler->RegisterForLogicUpdate(1);
             return;
         }
-        fields.dword4C += 0x40;
-        int count = fields.dword48 + 1;
-        fields.dword48 = count;
+        fields.spiralBase += 0x40;
+        int count = fields.roundCount + 1;
+        fields.roundCount = count;
         if (count > 0x38) {
             game::roles::GoalTable::SendOwnGoal(settler);
             return;
@@ -298,7 +298,7 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
     }
 
     if (ev->event == 0x11) {                                      /* 0x44706A */
-        if (fields.dword40 != -1)        /* here the two -1 stores are skipped too */
+        if (fields.targetX != -1)        /* here the two -1 stores are skipped too */
             ClearTargetCell();
         if (ev->type != 0xD)
             return;
@@ -314,10 +314,10 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
             word = 0xF1;
         } else {                                                  /* 0x4470C3 */
             SetTarget(settler, data1);
-            fields.dword38 = data1 & 0xFFFF;
-            fields.dword3C = data1 >> 16;
-            fields.dword4C = 0;
-            fields.dword48 = 0;
+            fields.spiralOriginX = data1 & 0xFFFF;
+            fields.spiralOriginY = data1 >> 16;
+            fields.spiralBase = 0;
+            fields.roundCount = 0;
             word = 0xA0;
         }
         game::roles::GoalTable::Send(settler, settler->Race(), word);   /* 0x4470EF */
@@ -332,13 +332,13 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
 
 /* 0x447230 (thiscall, one argument: the settler; ret 4; returns a byte: 1 when a target cell was set, else 0). The search for the
    next target cell. The key is the sector (TileRecord::Sector) of the tile of the settler's own cell. The neighbour offsets at
-   0x66E6EC + 4i (signed dx, dy), for i from dword4C up to dword4C + 0x40, give the candidate (X, Y) = the settler's cell + (dx, dy).
+   0x66E6EC + 4i (signed dx, dy), for i from spiralBase up to spiralBase + 0x40, give the candidate (X, Y) = the settler's cell + (dx, dy).
    A candidate counts when X and Y are below the map width (unsigned), its tile has the key sector, and the cell probe 0x447190
    (X, Y, 0) is nonzero. The count stops the loop after 32 candidates (the count is tested after each one). The candidate with
    the lowest metric wins (the first one on a tie is kept): M = (87 dyA)^2 + (50 (2 dxA - dyA))^2 + 4 ((87 dY)^2 + (50 (2 dX - dY))^2),
-   with (dxA, dyA) the candidate's offset from the settler and (dX, dY) its offset from (dword38, dword3C). When one won, the old
-   target's cell loses bit 0x20 (when dword40 is not -1), the winner's cell gets bit 0x20, dword44 and dword40 become the winner,
-   dword48 and dword4C become 0, and the target position is set (ISettlerRole::SetTargetPos, 0x459000). The original has no
+   with (dxA, dyA) the candidate's offset from the settler and (dX, dY) its offset from (spiralOriginX, spiralOriginY). When one won, the old
+   target's cell loses bit 0x20 (when targetX is not -1), the winner's cell gets bit 0x20, targetY and targetX become the winner,
+   roundCount and spiralBase become 0, and the target position is set (ISettlerRole::SetTargetPos, 0x459000). The original has no
    exception frame. The caller reads only al, so the upper bits of eax are not reproduced. */
 bool game::roles::settlers::CDarkGardenerRole::FindTargetCell(game::simulation::ObjectBase *settler)
 {
@@ -349,7 +349,7 @@ bool game::roles::settlers::CDarkGardenerRole::FindTargetCell(game::simulation::
     const uint32_t x0 = spos & 0xFFFFu;
     const uint16_t key = game::map::TileRecord::At(land.TileIds()[static_cast<uint32_t>(y0) * width + x0]).Sector();
 
-    const int32_t start = fields.dword4C;
+    const int32_t start = fields.spiralBase;
     const int32_t end = static_cast<int32_t>(static_cast<uint32_t>(start) + 0x40u);
     if (start >= end) {                       /* 0x447292: jge, reached only when start + 0x40 wraps */
         return false;
@@ -375,8 +375,8 @@ bool game::roles::settlers::CDarkGardenerRole::FindTargetCell(game::simulation::
         }
 
         count += 1;
-        const int32_t dY = Y - fields.dword3C;
-        const int32_t dX = X - fields.dword38;
+        const int32_t dY = Y - fields.spiralOriginY;
+        const int32_t dX = X - fields.spiralOriginX;
         const int32_t dyA = Y - y0;
         const int32_t dxA = X - static_cast<int32_t>(x0);
         const uint32_t t1 = 87u * static_cast<uint32_t>(dY);
@@ -399,31 +399,31 @@ bool game::roles::settlers::CDarkGardenerRole::FindTargetCell(game::simulation::
     }
 
     const int32_t mapWidth = static_cast<int32_t>(width);
-    if (fields.dword40 != -1) {
-        uint8_t *oldCell = land.CellFlags() + mapWidth * fields.dword44 + fields.dword40;
+    if (fields.targetX != -1) {
+        uint8_t *oldCell = land.CellFlags() + mapWidth * fields.targetY + fields.targetX;
         *oldCell &= 0xDF;
     }
     uint8_t *newCell = land.CellFlags() + mapWidth * bestY + bestX;
     *newCell |= 0x20;
-    fields.dword44 = bestY;
-    fields.dword40 = bestX;
-    fields.dword4C = 0;
-    fields.dword48 = 0;
+    fields.targetY = bestY;
+    fields.targetX = bestX;
+    fields.spiralBase = 0;
+    fields.roundCount = 0;
     SetTargetPos(settler, bestX, bestY);
     return true;
 }
 
-/* 0x447020 helper: the target cell mark (bit 5 of the cell's flags, at dword40 and dword44) is cleared when set, then both
+/* 0x447020 helper: the target cell mark (bit 5 of the cell's flags, at targetX and targetY) is cleared when set, then both
    words are -1 (the callers test them). */
 void game::roles::settlers::CDarkGardenerRole::ClearTargetCell()
 {
-    if (fields.dword40 != -1) {
+    if (fields.targetX != -1) {
         game::map::Landscape land = game::map::Landscape::Get();
-        uint8_t *cell = land.CellFlags() + land.Size() * fields.dword44 + fields.dword40;
+        uint8_t *cell = land.CellFlags() + land.Size() * fields.targetY + fields.targetX;
         *cell &= 0xDF;
     }
-    fields.dword40 = -1;
-    fields.dword44 = -1;
+    fields.targetX = -1;
+    fields.targetY = -1;
 }
 
 CC_THISCALL void S4R_CDarkGardenerRole_StateSwitch(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler)
@@ -485,18 +485,18 @@ bool game::roles::settlers::CDarkGardenerRole::ProbeCell(int x, int y, bool flag
     return (records[index * 4 + 1] & 0xF0) != 0x20;
 }
 
-/* 0x4467E0 (thiscall, no arguments; ret 0): the destructor body. The order of the original: the vtable 0x5C6A60; when dword40 is not
-   -1 the cell (dword40, dword44) loses bit 0x20; the queue (the list struct at +0x2C) nodes are erased one by one (0x447500, the
+/* 0x4467E0 (thiscall, no arguments; ret 0): the destructor body. The order of the original: the vtable 0x5C6A60; when targetX is not
+   -1 the cell (targetX, targetY) loses bit 0x20; the queue (the list struct at +0x2C) nodes are erased one by one (0x447500, the
    node after the erased one is taken first); the sentinel (+0x30) is freed (0x5AFEF6, also when it is the only node), the
    sentinel and the count (+0x34) become 0; the vtable 0x5C67A8 (ISettlerRole) is stored last. The EH frame of the original is
    not reproduced (it has no catch block). */
 void game::roles::settlers::CDarkGardenerRole::DestroyBody()
 {
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6A60);
-    if (fields.dword40 != -1) {
+    if (fields.targetX != -1) {
         const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
-        cellFlags[width * static_cast<uint32_t>(fields.dword44) + static_cast<uint32_t>(fields.dword40)] &= 0xDF;
+        cellFlags[width * static_cast<uint32_t>(fields.targetY) + static_cast<uint32_t>(fields.targetX)] &= 0xDF;
     }
 
     game::tasks::EntityTaskList *queue = reinterpret_cast<game::tasks::EntityTaskList *>(&byte2C);
@@ -574,12 +574,12 @@ void game::roles::settlers::CDarkGardenerRole::Dump(msvc6::OStream &stream)
     game::tasks::EntityTaskNode *head = static_cast<game::tasks::EntityTaskNode *>(fields.queueList);
     DumpQueueTasks(head, stream);
     stream << ' ' << DumpTaskIndex(head, count, settlerId) << ' ';
-    stream << ' ' << fields.dword38 << ' ';
-    stream << ' ' << fields.dword3C << ' ';
-    stream << ' ' << fields.dword40 << ' ';
-    stream << ' ' << fields.dword44 << ' ';
-    stream << ' ' << fields.dword48 << ' ';
-    stream << ' ' << fields.dword4C << ' ';
+    stream << ' ' << fields.spiralOriginX << ' ';
+    stream << ' ' << fields.spiralOriginY << ' ';
+    stream << ' ' << fields.targetX << ' ';
+    stream << ' ' << fields.targetY << ' ';
+    stream << ' ' << fields.roundCount << ' ';
+    stream << ' ' << fields.spiralBase << ' ';
 }
 
 void CC_THISCALL S4R_CDarkGardenerRole_Dump(game::roles::settlers::CDarkGardenerRole *self, void *stream)
@@ -642,12 +642,12 @@ game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRo
     }
 
     queueSkipCount = game::roles::ReadByteField(stream);
-    stream >> &fields.dword38;
-    stream >> &fields.dword3C;
-    stream >> &fields.dword40;
-    stream >> &fields.dword44;
-    stream >> &fields.dword48;
-    stream >> &fields.dword4C;
+    stream >> &fields.spiralOriginX;
+    stream >> &fields.spiralOriginY;
+    stream >> &fields.targetX;
+    stream >> &fields.targetY;
+    stream >> &fields.roundCount;
+    stream >> &fields.spiralBase;
 
     onQueue.Dismiss();
     onBase.Dismiss();

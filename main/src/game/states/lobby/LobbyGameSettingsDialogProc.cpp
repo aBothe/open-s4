@@ -125,7 +125,7 @@ bool IsLocalSlotZero()
         return false;
     const unsigned address = static_cast<unsigned>(settings->m_address[0]);
     ::game::net::CNetGame *net = ::game::net::CNetGame::Current();
-    if (net->flag0C == 0)
+    if (net->usesNetwork == 0)
         return address == 0x0100007Fu;
     return net->host->IsLocalAddress(address);
 }

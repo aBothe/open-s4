@@ -32,7 +32,7 @@ typedef uint32_t(CC_THISCALL *ThisRetFn)(void *self);
 
 /* thiscall, three stack arguments, callee cleans: the landscape surface wrapper's slot 7 (+0x1C, the Lock of the software
  * path: two out-pointers and the flag 1) */
-typedef uint32_t(CC_THISCALL *LockFn)(void *self, void *a1, void *a2, uint32_t a3);
+typedef uint32_t(CC_THISCALL *LockFn)(void *self, void *firstOutPointer, void *secondOutPointer, uint32_t lockFlags);
 
 inline void *AddrPtr(int32_t v) { return (void *)(uintptr_t)(uint32_t)v; }
 /* mov reg,[base+off] and mov [base+off],reg, for a 32-bit pointer base */

@@ -75,9 +75,9 @@ public:
     uint8_t initFlag6F4;    /* +0x6F4 the common init is done (the engine is initialized) */
     uint8_t initFlag6F5;    /* +0x6F5 the same flag, checked by IsSoftwareRenderingAvailable */
     uint8_t resolutionPossible[engine::ScreenMode::kCount]; /* +0x6F6 per display mode 0..4: the mode can be set (filled by the mode enumeration) */
-    uint8_t flag6FB;        /* +0x6FB read and cleared by IsGfxEngineRebuilded (its writer is not known yet) */
+    uint8_t rebuiltSinceLastCheck;        /* +0x6FB set when the device is created or its surfaces are restored; read and cleared by IsGfxEngineRebuilded */
     uint8_t reserved6FC[0x718 - 0x6FC];
-    uint8_t flag718;        /* +0x718 rendering is stopped (a lost primary surface, exclusive mode gone); ShowFrame stops */
+    uint8_t renderingStopped;        /* +0x718 rendering is stopped (a lost primary surface, exclusive mode gone); ShowFrame stops */
     uint8_t highTextureQuality;        /* +0x719 GraphicsFlags::HighTextureQuality; the software mode forces it */
     uint8_t pageFlipping;        /* +0x71A a fullscreen primary surface flips pages: not GraphicsFlags::ForceBlit */
     uint8_t reserved71B;
@@ -108,8 +108,8 @@ static_assert(offsetof(GfxDevice, zoomCursorSurface) == 0x14C, "GfxDevice::zoomC
 static_assert(offsetof(GfxDevice, initFlag6F4) == 0x6F4, "GfxDevice::initFlag6F4");
 static_assert(offsetof(GfxDevice, initFlag6F5) == 0x6F5, "GfxDevice::initFlag6F5");
 static_assert(offsetof(GfxDevice, resolutionPossible) == 0x6F6, "GfxDevice::resolutionPossible");
-static_assert(offsetof(GfxDevice, flag6FB) == 0x6FB, "GfxDevice::flag6FB");
-static_assert(offsetof(GfxDevice, flag718) == 0x718, "GfxDevice::flag718");
+static_assert(offsetof(GfxDevice, rebuiltSinceLastCheck) == 0x6FB, "GfxDevice::rebuiltSinceLastCheck");
+static_assert(offsetof(GfxDevice, renderingStopped) == 0x718, "GfxDevice::renderingStopped");
 static_assert(offsetof(GfxDevice, highTextureQuality) == 0x719, "GfxDevice::highTextureQuality");
 static_assert(offsetof(GfxDevice, pageFlipping) == 0x71A, "GfxDevice::pageFlipping");
 static_assert(offsetof(GfxDevice, cursor71C) == 0x71C, "GfxDevice::cursor71C");

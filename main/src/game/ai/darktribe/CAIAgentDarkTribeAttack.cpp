@@ -66,15 +66,15 @@ CAIAgentDarkTribeAttack *CAIAgentDarkTribeAttack::DeletingDtor(uint32_t flags)
     return this;
 }
 
-/* 0x501CE0 (ret 0, thiscall): Init. The kind, valueA and valueE start at zero and valueB at -1. Without an owner the
+/* 0x501CE0 (ret 0, thiscall): Init. The kind, candidateKind and valueE start at zero and candidateRank at -1. Without an owner the
    nextTime is zero. With an owner, the record P of the owner's player (AIPlayerRecordSlot + index * 0x17C) gives the
    factor at P+0x58, and one draw of the AI's generator adds the low byte of its seed's second word (bits 16 to 23) to
    tick + factor * 840 (the tick is game::ai::CAIMain::GameTick()). The valueC and valueD fields are not set here. */
 void CAIAgentDarkTribeAttack::Init()
 {
     this->state = 0;
-    this->valueA = 0;
-    this->valueB = 0xFFFFFFFFu;
+    this->candidateKind = 0;
+    this->candidateRank = 0xFFFFFFFFu;
     this->targets = 0;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     if (owner == nullptr) {
@@ -90,7 +90,7 @@ void CAIAgentDarkTribeAttack::Init()
 
 /* 0x501BA0 (ret 8): slot 3, the load (stdcall: the agent, the stream). The original first runs Init (0x501CE0), then reads
    the tag 0xA59F1000, the version (1 or 2), the base's part (0x503110), the tag 0xA59F1002, the kind (an index 0 to 7), the
-   dwords valueA, valueB, valueC, valueD and valueE, the nextTime only when the version is above 1 (otherwise zero), and the
+   dwords candidateKind, candidateRank, valueC, valueD and valueE, the nextTime only when the version is above 1 (otherwise zero), and the
    tag 0xA59F1001. */
 void CAIAgentDarkTribeAttack::Load(io::stream::CMemStream &stream)
 {
@@ -100,8 +100,8 @@ void CAIAgentDarkTribeAttack::Load(io::stream::CMemStream &stream)
     agents::CAIAgent::Load(stream);
     stream.ReadDwordExpect(AI_DT_ATTACK_TAG_FIELDS);
     this->state = stream.ReadIndex(0, 7);
-    stream >> this->valueA;
-    stream >> this->valueB;
+    stream >> this->candidateKind;
+    stream >> this->candidateRank;
     this->pos.x = stream.ReadDword();
     this->pos.y = stream.ReadDword();
     stream >> this->targets;
@@ -113,7 +113,7 @@ void CAIAgentDarkTribeAttack::Load(io::stream::CMemStream &stream)
 }
 
 /* 0x501C50 (ret 8): slot 4, the save (stdcall: the agent, the stream). Writes the tag 0xA59F1000, the version 2, the base's
-   part (0x503160), the tag 0xA59F1002, the kind, valueA to valueE, nextTime, and the tag 0xA59F1001. */
+   part (0x503160), the tag 0xA59F1002, the kind, candidateKind, candidateRank, valueC to valueE, nextTime, and the tag 0xA59F1001. */
 void CAIAgentDarkTribeAttack::Save(io::stream::CMemStream &stream)
 {
     stream.WriteTag(AI_DT_ATTACK_TAG_BEGIN);
@@ -121,8 +121,8 @@ void CAIAgentDarkTribeAttack::Save(io::stream::CMemStream &stream)
     agents::CAIAgent::Save(stream);
     stream.WriteTag(AI_DT_ATTACK_TAG_FIELDS);
     stream << this->state;
-    stream << this->valueA;
-    stream << this->valueB;
+    stream << this->candidateKind;
+    stream << this->candidateRank;
     stream << this->pos.x;
     stream << this->pos.y;
     stream << this->targets;

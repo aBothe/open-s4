@@ -109,13 +109,13 @@ int32_t CGatherBuildingRole::FindNearest(int x, int y, int32_t radius, bool chec
    1: slot 30 (AcquireTarget) with the building; true makes the state 3, false registers the building with 0x1F.
    2: flag05 above the type entry's count at +0x1E0 (unsigned): flag05 = 0, state 3, register 1; otherwise flag05 + 1 and
       register 0x0E.
-   3: word0C and field10 are cleared; when byte1D is set and the building has Working, the found object (foundId) gives its
+   3: word0C and candidatePosition are cleared; when byte1D is set and the building has Working, the found object (foundId) gives its
       slot 10 (signed compare with 8). Below 8 and the building type 7: the cell record of the building point (0x4202D0)
       goes to 0x51CC30 with the type entry's dword at +0x1EC; a result other than -1 is looked up in the cell table
-      (0x681E08) and kept in word0C and field10 when that object is of kind Animal with UnderConstruction or Bit25 set. Other types:
-      slot 26 (flag 0). When field10 is zero the building registers 0x1F. Otherwise the target loses Visible, the cell
+      (0x681E08) and kept in word0C and candidatePosition when that object is of kind Animal with UnderConstruction or Bit25 set. Other types:
+      slot 26 (flag 0). When candidatePosition is zero the building registers 0x1F. Otherwise the target loses Visible, the cell
       byte 0x681CF0 + the position gets 0x20, and the target's slot 20 gets the CEntityEvent {event 6 when word0C is zero,
-      else 5; type 0; data0 0; data1 word0C; data2 field10}. */
+      else 5; type 0; data0 0; data1 word0C; data2 candidatePosition}. */
 void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
 {
     if (building->HasFlag(ObjectFlags::Selected))
@@ -142,7 +142,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
     }
     case 3: {
         word0C = 0;
-        field10 = 0;
+        candidatePosition = 0;
         if (byte1D != 0 && building->HasFlag(ObjectFlags::Working)) {
             game::simulation::ObjectBase *found = CObjectList::Instance()[foundId];
             const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(found, 10))(found);
@@ -161,7 +161,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
                         if (cellObj != nullptr && cellObj->kind == game::simulation::ObjectKind::Animal
                             && cellObj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
                             word0C = cellWord;
-                            field10 = res;
+                            candidatePosition = res;
                         }
                     }
                 } else {
@@ -169,7 +169,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
                 }
             }
         }
-        if (field10 == 0) {
+        if (candidatePosition == 0) {
             building->RegisterForLogicUpdate(0x1F);
             break;
         }
@@ -177,8 +177,8 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
         target->RemoveFlag(ObjectFlags::Visible);
         const int32_t flagWidth = game::map::Landscape::Get().Size();
         uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
-        cellFlags[(field10 >> 16) * flagWidth + (field10 & 0xFFFF)] |= 0x20;
-        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, word0C == 0 ? 6 : 5, 0, 0, static_cast<int>(word0C), field10};
+        cellFlags[(candidatePosition >> 16) * flagWidth + (candidatePosition & 0xFFFF)] |= 0x20;
+        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, word0C == 0 ? 6 : 5, 0, 0, static_cast<int>(word0C), candidatePosition};
         target->CallPostEvent(&event);
         break;
     }
@@ -281,13 +281,13 @@ void CGatherBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag
 
 /* 0x4306A0 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup of the gather. The base init (0x42A160), then the
    pile of the type entry's first item is created at the object's cell plus the item's offsets (CPileManager::Create, with zero for
-   the amount and the flags); foundId gets its id; the pile gets the object's id (0x41A400); field20 comes from the record of the kind
+   the amount and the flags); foundId gets its id; the pile gets the object's id (0x41A400); candidateCallback comes from the record of the kind
    (the dword table at 0x72E154); the object is registered for the logic update with 2 and, when selected, slot 22 runs. */
 void CGatherBuildingRole::Slot6(game::simulation::ObjectBase *obj)
 {
     RoleBaseInit(this, obj);
     active = 1;
-    byte1C = 0;
+    searchWrapPending = 0;
     foundId = 0;
 
     const uint8_t *tbl = reinterpret_cast<const uint8_t *>(typeEntry);
@@ -308,7 +308,7 @@ void CGatherBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     const game::RaceKind kind = obj->Race();
     const uint32_t typeIndex = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(tbl[0x1DE])) + 70 * static_cast<int32_t>(static_cast<unsigned>(kind)));
     uint8_t *record = game::roles::SettlerTypeEntry::At(typeIndex).Record();
-    field20 = *reinterpret_cast<uint32_t *>(record);
+    candidateCallback = *reinterpret_cast<uint32_t *>(record);
 
     obj->RegisterForLogicUpdate(2);
     if (obj->HasFlag(ObjectFlags::Selected))
@@ -369,7 +369,7 @@ void CGatherBuildingRole::SetType(game::simulation::ObjectBase *building)
     int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
     const uint32_t idx = static_cast<uint32_t>(kind + 70 * static_cast<int32_t>(a));
     const uint8_t *record = game::roles::SettlerTypeEntry::At(idx).Record();
-    field20 = *reinterpret_cast<const uint32_t *>(record);
+    candidateCallback = *reinterpret_cast<const uint32_t *>(record);
 }
 
 }

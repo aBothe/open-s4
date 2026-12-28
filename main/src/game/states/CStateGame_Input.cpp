@@ -686,7 +686,7 @@ static void SendLogic(unsigned type, unsigned wParam, unsigned lParam = 0)
 }
 
 /* the start position of the local player */
-static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).field0C, (unsigned)::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).field08); }
+static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).homeCellY, (unsigned)::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).homeCellX); }
 
 
 /* 0x0D: a character typed */

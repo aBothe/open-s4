@@ -43,23 +43,23 @@ CSquadLeaderRole *CSquadLeaderRole::Construct()
 {
     CSoldierRole::Construct();
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7730);
-    field64 = 0;
+    nextSpreadTick = 0;
     field68 = 0;
-    field6C = 0;
+    spreadDestination = 0;
     mixin.vtable = (void *)0x005C7718;
     return this;
 }
 
 /* 0x45D250 (slot 1, thiscall, one argument: the stream; ret 4). Steps, as the original: 1. the soldier's dump 0x45B590
-   (CSoldierRole::Dump, called directly); 2. ' ', 2 (unsigned), ' '; 3. ' ', field64 (unsigned), ' '; 4. ' ', field68 (int), ' ';
-   5. ' ', field6C (int), ' '. */
+   (CSoldierRole::Dump, called directly); 2. ' ', 2 (unsigned), ' '; 3. ' ', nextSpreadTick (unsigned), ' '; 4. ' ', field68 (int), ' ';
+   5. ' ', spreadDestination (int), ' '. */
 void CSquadLeaderRole::Dump(msvc6::OStream &stream)
 {
     CSoldierRole::Dump(stream);
     stream << ' ' << 2u << ' ';
-    stream << ' ' << field64 << ' ';
+    stream << ' ' << nextSpreadTick << ' ';
     stream << ' ' << field68 << ' ';
-    stream << ' ' << field6C << ' ';
+    stream << ' ' << spreadDestination << ' ';
 }
 
 /* 0x45D1A0 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Steps, as the original:
@@ -78,10 +78,10 @@ CSquadLeaderRole &CSquadLeaderRole::Load(msvc6::IStream &stream)
     if (version != 2)
         game::roles::ThrowSettlerLoadError();
 
-    stream >> reinterpret_cast<unsigned *>(&field64);
+    stream >> reinterpret_cast<unsigned *>(&nextSpreadTick);
     stream >> &field68;
-    stream >> &field6C;
-    field70 = -1;
+    stream >> &spreadDestination;
+    recordedPosition = -1;
     return *this;
 }
 
@@ -91,10 +91,10 @@ CSquadLeaderRole &CSquadLeaderRole::Load(msvc6::IStream &stream)
 void CSquadLeaderRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
     reinterpret_cast<CShamanRole *>(this)->BeginWalk(settler);    /* 0x45B7D0, shared code */
-    field70 = -1;
-    field64 = 0;
+    recordedPosition = -1;
+    nextSpreadTick = 0;
     field68 = 0;
-    field6C = 0;
+    spreadDestination = 0;
 }
 
 /* 0x45D340 (thiscall, one argument: the settler; ret 4). Steps, as the original:
@@ -104,9 +104,9 @@ void CSquadLeaderRole::BeginWalk(game::simulation::ObjectBase *settler)
 void CSquadLeaderRole::UpdateField70(game::simulation::ObjectBase *settler)
 {
     CSoldierRole::Slot7(settler);
-    if (mixin.mode == 0 && field70 > 0)
+    if (mixin.mode == 0 && recordedPosition > 0)
         return;
-    field70 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(&settler->pos));
+    recordedPosition = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(&settler->pos));
 }
 
 /* 0x45D370 (on the mixin, three arguments: the object, the target, the flags; ret 0xC). Steps, as the original:
@@ -117,10 +117,10 @@ void game::roles::settlers::CSquadLeaderRole::MixinInit(game::roles::CWarriorBeh
 {
     sub->Init(obj, target, flags);
     CSquadLeaderRole *owner = static_cast<CSquadLeaderRole *>(CSoldierRole::PrimaryOfSecondary(sub));
-    owner->field64 = 0;
+    owner->nextSpreadTick = 0;
     owner->field68 = 0;
-    owner->field6C = 0;
-    owner->field70 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(&obj->pos));
+    owner->spreadDestination = 0;
+    owner->recordedPosition = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(&obj->pos));
 }
 
 /* 0x45D520 (on the mixin, one argument: the settler; ret 4): the soldier's secondary slot 4 (0x45CF80) with the same mixin. */
@@ -132,29 +132,29 @@ void game::roles::settlers::CSquadLeaderRole::MixinSlot4(game::roles::CWarriorBe
 // Origin (inferred): compiler-generated from ordinary C++: fild, fsqrt, fmul/fadd on doubles, _ftol in 0x45D530
 // Float to int: _ftol truncation
 /* 0x45D530 (thiscall, one argument: the settler; ret 4; no result): see the header. Steps, as the original:
-   1. Nothing while the game tick (+0x20 of the object at 0xA32A04) is below field64 (unsigned).
+   1. Nothing while the game tick (+0x20 of the object at 0xA32A04) is below nextSpreadTick (unsigned).
    2. group = the high nibble of word2C; the group manager (pointer at 0x62C8DC) counts the members (slot 3, player and group). With group
-      or count - 1 not above 0: field6C = 0.
+      or count - 1 not above 0: spreadDestination = 0.
    3. radius = trunc(sqrt(count) * 0.75 + 3.0); the destination is the walker's slot 8 (negative: the settler's position).
    4. The cells around the destination are listed (CellList::Fill), one per other member (slot 30 of the settler gives its mixin).
-      Unless field6C was not above 0 (first time), a member is only sent when its target is farther than radius both from the
+      Unless spreadDestination was not above 0 (first time), a member is only sent when its target is farther than radius both from the
       settler and from the listed cell. The mixin's slot 0 gets (member, cell, walk flags).
-   5. field6C = the destination, field64 = tick + 45. */
+   5. spreadDestination = the destination, nextSpreadTick = tick + 45. */
 void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
 {
     const uint32_t tick = static_cast<uint32_t>(game::CGameType::Running().tick);
-    if (tick < field64)
+    if (tick < nextSpreadTick)
         return;
     const uint32_t player = settler->Player();
     const uint32_t group = static_cast<uint32_t>(word2C) >> 12;
     if (static_cast<int32_t>(group) <= 0) {
-        field6C = 0;
+        spreadDestination = 0;
         return;
     }
     void *mgr = ::CGroupMgr::Current();
     const int32_t count = ((int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(mgr, 3))(mgr, player, group);
     if (count <= 1) {
-        field6C = 0;
+        spreadDestination = 0;
         return;
     }
     const uint32_t walkFlags = (mixin.flags & (1u << 21)) != 0 ? 0x200000u : 0x100000u;
@@ -171,7 +171,7 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
                        [ftol] "m"(kFtol)
                      : "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory");
     game::movement::CWalking *walker = static_cast<game::simulation::MovingEntity *>(settler)->walker;
-    const bool firstTime = field6C <= 0;
+    const bool firstTime = spreadDestination <= 0;
     int32_t dest = walker->CallPendingNextPos();
     if (dest < 0)
         dest = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(&settler->pos));
@@ -189,12 +189,12 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
         game::roles::CWarriorBehavior *beh = ((game::roles::CWarriorBehavior *(CC_THISCALL *)(void *))VFUNC(member, 30))(member);
         if (beh == nullptr)
             continue;
-        const uint32_t p = static_cast<uint32_t>(beh->target);
+        const uint32_t targetPosition = static_cast<uint32_t>(beh->target);
         const uint32_t cell = list.cells[list.index];
         list.index = list.index < list.count ? list.index + 1 : 0;
         if (!firstTime) {
-            const int32_t px = static_cast<int32_t>(p & 0xFFFFu);
-            const int32_t py = static_cast<int32_t>(p) >> 16;
+            const int32_t px = static_cast<int32_t>(targetPosition & 0xFFFFu);
+            const int32_t py = static_cast<int32_t>(targetPosition) >> 16;
             const uint32_t pos = *reinterpret_cast<const uint32_t *>(&settler->pos);
             if (game::map::HexDistance(static_cast<int32_t>(pos & 0xFFFFu) - px, (static_cast<int32_t>(pos) >> 16) - py) <= radius)
                 continue;
@@ -203,30 +203,30 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
         }
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t))VFUNC(beh, 0))(beh, member, cell, walkFlags);
     }
-    field6C = dest;
-    field64 = tick + 0x2D;
+    spreadDestination = dest;
+    nextSpreadTick = tick + 0x2D;
 }
 
 /* 0x45D3A0 (on the mixin, one argument: the settler; ret 4; returns eax). Steps, as the original:
-   1. r = the soldier's secondary slot 1 (0x45CD60, rebuilt as CSoldierRole::SecondarySlot1) with the settler; the full eax is kept.
+   1. goalValue = the soldier's secondary slot 1 (0x45CD60, rebuilt as CSoldierRole::SecondarySlot1) with the settler; the full eax is kept.
    2. The body runs only when r & 0x10, the word at the object's +0x2C has 0xF000 bits, and the settler's flags have 0x2000.
-   3. When field70 (the object's +0x70, the mixin's +0x40) is not above 0 (signed), field70 = the settler's position dword.
-   4. Otherwise the cell distance d = HexDistance(dx, dy) between field70 and the settler's position (x = low word, unsigned; y = high word,
+   3. When recordedPosition (the object's +0x70, the mixin's +0x40) is not above 0 (signed), recordedPosition = the settler's position dword.
+   4. Otherwise the cell distance d = HexDistance(dx, dy) between recordedPosition and the settler's position (x = low word, unsigned; y = high word,
       signed; dx = fx - sx, dy = fy - sy). When d is below 3 (signed), nothing more happens.
    5. The grid word at (fy * W + fx) and (sy * W + sx), W = the dword at 0x6829A8, from the array at 0x681DFC, gives two ids; the records
-      of 20 bytes at 0x9040FC + 20 * id have their low words compared. When they differ, field70 = the settler's position.
-      When they are equal, the settler's walker (+0x54) gets its virtual slot 2 with field70 and (mixin flags & 0x1060) | 0x2000.
+      of 20 bytes at 0x9040FC + 20 * id have their low words compared. When they differ, recordedPosition = the settler's position.
+      When they are equal, the settler's walker (+0x54) gets its virtual slot 2 with recordedPosition and (mixin flags & 0x1060) | 0x2000.
    6. 0x45D530 on the primary object with the settler, then return r. */
 uint32_t CSquadLeaderRole::MixinSlot1(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler)
 {
-    const uint32_t r = CSoldierRole::SecondarySlot1(sub, settler);
+    const uint32_t goalValue = CSoldierRole::SecondarySlot1(sub, settler);
     CSquadLeaderRole *owner = static_cast<CSquadLeaderRole *>(CSoldierRole::PrimaryOfSecondary(sub));
-    if ((r & 0x10u) != 0 && (owner->word2C & 0xF000u) != 0 && settler->HasFlag(game::simulation::ObjectFlags::SettlerGoal)) {
+    if ((goalValue & 0x10u) != 0 && (owner->word2C & 0xF000u) != 0 && settler->HasFlag(game::simulation::ObjectFlags::SettlerGoal)) {
         const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(&settler->pos);
-        if (owner->field70 <= 0) {
-            owner->field70 = static_cast<int32_t>(settlerPos);
+        if (owner->recordedPosition <= 0) {
+            owner->recordedPosition = static_cast<int32_t>(settlerPos);
         } else {
-            const uint32_t fieldPos = static_cast<uint32_t>(owner->field70);
+            const uint32_t fieldPos = static_cast<uint32_t>(owner->recordedPosition);
             const int32_t fx = static_cast<int32_t>(fieldPos & 0xFFFFu);
             const int32_t fy = static_cast<int32_t>(fieldPos) >> 16;
             const int32_t sx = static_cast<int32_t>(settlerPos & 0xFFFFu);
@@ -235,12 +235,12 @@ uint32_t CSquadLeaderRole::MixinSlot1(game::roles::CWarriorBehavior *sub, game::
             if (dist >= 3) {
                 const int32_t width = game::map::Landscape::Get().Size();
                 const uint16_t *grid = game::map::Landscape::Get().TileIds();
-                const uint32_t idField = grid[fy * width + fx];
-                const uint32_t idSettler = grid[sy * width + sx];
-                const game::map::TileRecord &fieldRecord = game::map::TileRecord::At(idField);
-                const game::map::TileRecord &settlerRecord = game::map::TileRecord::At(idSettler);
+                const uint32_t fieldTileId = grid[fy * width + fx];
+                const uint32_t settlerTileId = grid[sy * width + sx];
+                const game::map::TileRecord &fieldRecord = game::map::TileRecord::At(fieldTileId);
+                const game::map::TileRecord &settlerRecord = game::map::TileRecord::At(settlerTileId);
                 if (fieldRecord.Sector() != settlerRecord.Sector()) {
-                    owner->field70 = static_cast<int32_t>(settlerPos);
+                    owner->recordedPosition = static_cast<int32_t>(settlerPos);
                 } else {
                     game::movement::CWalking *walker = static_cast<game::simulation::MovingEntity *>(settler)->walker;
                     walker->CallSetPosition(static_cast<int>(fieldPos), static_cast<int>((sub->flags & 0x1060u) | 0x2000u));
@@ -249,7 +249,7 @@ uint32_t CSquadLeaderRole::MixinSlot1(game::roles::CWarriorBehavior *sub, game::
         }
     }
     owner->SpreadMembers(settler);    /* 0x45D530 */
-    return r;
+    return goalValue;
 }
 
 /* 0x45D4C0 (on the mixin, one argument: the settler; ret 4; returns eax). Steps, as the original: the soldier's secondary slot 2
@@ -257,18 +257,18 @@ uint32_t CSquadLeaderRole::MixinSlot1(game::roles::CWarriorBehavior *sub, game::
    settler; returns r. */
 uint32_t CSquadLeaderRole::MixinSlot2(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler)
 {
-    const uint32_t r = CSoldierRole::SecondarySlot2(sub, settler);
+    const uint32_t goalValue = CSoldierRole::SecondarySlot2(sub, settler);
     static_cast<CSquadLeaderRole *>(CSoldierRole::PrimaryOfSecondary(sub))->SpreadMembers(settler);    /* 0x45D530 */
-    return r;
+    return goalValue;
 }
 
 /* 0x45D4F0 (on the mixin, three arguments: the settler and two more; ret 0xC; returns eax). Steps, as the original: 0x45D530 on the
    primary object with the settler, then the soldier's secondary slot 3 (0x45CD90) on the mixin with the settler and the two arguments;
    its eax is returned. */
-uint32_t CSquadLeaderRole::MixinSlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3)
+uint32_t CSquadLeaderRole::MixinSlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode)
 {
     static_cast<CSquadLeaderRole *>(CSoldierRole::PrimaryOfSecondary(sub))->SpreadMembers(settler);    /* 0x45D530 */
-    return game::roles::settlers::CSoldierRole::SecondarySlot3(sub, settler, a2, a3); /* 0x45CD90: the soldier's secondary slot 3 */
+    return game::roles::settlers::CSoldierRole::SecondarySlot3(sub, settler, targetId, mode); /* 0x45CD90: the soldier's secondary slot 3 */
 }
 
 /* 0x44E500 (thiscall, no arguments; ret 0) */
@@ -406,9 +406,9 @@ CC_THISCALL uint32_t S4R_CSquadLeaderRole_MixinSlot2(game::roles::CWarriorBehavi
     return result;
 }
 
-CC_THISCALL uint32_t S4R_CSquadLeaderRole_MixinSlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3)
+CC_THISCALL uint32_t S4R_CSquadLeaderRole_MixinSlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode)
 {
-    uint32_t result = game::roles::settlers::CSquadLeaderRole::MixinSlot3(self, settler, a2, a3);
+    uint32_t result = game::roles::settlers::CSquadLeaderRole::MixinSlot3(self, settler, targetId, mode);
     S4R_NO_TAIL_JUMP();
     return result;
 }

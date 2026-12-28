@@ -4,8 +4,8 @@
    and lowered when a member leaves (slot 6).
    Rebuilt here (disassembly): slot 4 (0x5164E0, KindCount), slot 6 (0x5165B0, RemoveMember) and slot 7 (0x516630,
    ClearMembers), slot 5 (0x516530, AddMember: the base add 0x5147B0, then the counter), slot 8 (0x516650, Assign) and
-   slot 10 (0x5167F0, StepState: the state machine by byte35), and the state function 0x516260 (RunSubState: the switch on
-   byte35 with the shared tail).
+   slot 10 (0x5167F0, StepState: the state machine by subState), and the state function 0x516260 (RunSubState: the switch on
+   subState with the shared tail).
    Not rebuilt, called at their addresses: the RTTI-style test 0x5086A0, the queue pop 0x515C40,
    the test 0x515DA0, the route 0x516080 and 0x516250. The vtable's other slots are the base's.
    Rebuilt here too: InTargetSector (0x515F40).
@@ -26,7 +26,7 @@ namespace game::ai::taskforce {
 
 /* the object kind that StepState checks (0x508360 with 0xC; the meaning of the kind is not known) */
 #define AI_TF_SLOT10_KIND       0xC
-/* the values of byte35 (the sub-state) that StepState switches on (the names are by the value; the meanings are not known) */
+/* the values of subState (the sub-state) that StepState switches on (the names are by the value; the meanings are not known) */
 #define AI_TF_SUB_1             0x01
 #define AI_TF_SUB_2             0x02
 #define AI_TF_SUB_3             0x03
@@ -35,7 +35,7 @@ namespace game::ai::taskforce {
 #define AI_TF_SUB_66            0x66
 #define AI_TF_SUB_6B            0x6B
 #define AI_TF_SUB_6C            0x6C
-/* the further values of byte35 that RunSubState (0x516260) switches on */
+/* the further values of subState that RunSubState (0x516260) switches on */
 #define AI_TF_SUB_0             0x00
 #define AI_TF_SUB_64            0x64
 #define AI_TF_SUB_65            0x65
@@ -94,30 +94,30 @@ public:
     /* 0x516630 (thiscall, ret 0): clears the members (CAITaskForce::ClearChildren) and the four counters */
     void ClearMembers();
     /* 0x516650 (thiscall, three stack arguments (kind, id, bits), ret 0xC): SetObjectFlags (0x514C50); vtable slot 11 with -1;
-       byte35 and byte36 are 0; SetState(1); byte34 is 0. A kind above 10 returns 0. Else a case (table at 0x516798):
-       0 returns 1; 1 sets flag 0x2000, calls slot 11 with id, byte35 0x66, byte36 0, SetState(2), returns 1; 2 SetObjectDword,
-       byte35 1, byte36 0, SetState(2), returns 1; 3 sets flag 0x2000, returns 0 when the path scan (0x515C60) fails, else
-       byte35 0x66, byte36 6, SetState(2), returns 1; 4 SetObjectDword, byte35 3, byte36 0, SetState(1), returns 1;
-       5, 7, 8, 9 return 0; 6 byte35 0x6A, byte36 0, SetState(7), returns 1; 10 byte35 0x6B, byte36 0, SetState(2), returns 1.
+       subState and resumeSubState are 0; SetState(1); byte34 is 0. A kind above 10 returns 0. Else a case (table at 0x516798):
+       0 returns 1; 1 sets flag 0x2000, calls slot 11 with id, subState 0x66, resumeSubState 0, SetState(2), returns 1; 2 SetObjectDword,
+       subState 1, resumeSubState 0, SetState(2), returns 1; 3 sets flag 0x2000, returns 0 when the path scan (0x515C60) fails, else
+       subState 0x66, resumeSubState 6, SetState(2), returns 1; 4 SetObjectDword, subState 3, resumeSubState 0, SetState(1), returns 1;
+       5, 7, 8, 9 return 0; 6 subState 0x6A, resumeSubState 0, SetState(7), returns 1; 10 subState 0x6B, resumeSubState 0, SetState(2), returns 1.
        Returns the bool as a byte. */
     uint8_t Assign(uint32_t kind, uint32_t id, uint32_t bits);
-    /* 0x5167F0 (thiscall, ret 0), vtable slot 10: sets byte34 to 1, then switches on byte35. The cases 1, 3 and 4 check the
+    /* 0x5167F0 (thiscall, ret 0), vtable slot 10: sets byte34 to 1, then switches on subState. The cases 1, 3 and 4 check the
        object (0x508360 with AI_TF_SLOT10_KIND) and pass its Dword4C (0x508AB0) to vtable slot 11. The cases 1 and 3 call the
        state function 0x516260 on success. The cases 0x6B and 0x6C loop over the child list (0x5086A0 and 0x508390). The other
        values, and 0 and the values above 0x6C, go to 0x516260 alone. */
     void StepState();
-    /* 0x516260 (thiscall, no arguments, plain ret): the state function. byte34 is set to 8, then the switch on byte35 (read
-       directly through the index table at 0x516408, values 0..0x6A). The cases: 0 SetState(1); 0x64 byte35 = byte36; 0x65
+    /* 0x516260 (thiscall, no arguments, plain ret): the state function. byte34 is set to 8, then the switch on subState (read
+       directly through the index table at 0x516408, values 0..0x6A). The cases: 0 SetState(1); 0x64 subState = resumeSubState; 0x65
        the tail (member count against the threshold, the target queue, then 0x515C30 or 0x515C40 and 0x515F40, 0x516080,
-       0x516250); 0x66 0x516080 and 0x516250, flag 0x10000 cleared, byte34 0x20, byte35 0x65; 0x68 and 0x69 byte35 = 0 when
-       field14 of the object lacks bit 0x2000000 (0x508390); 0x6A byte35 = 0 when 0x515DA0 is false. Other values return. */
+       0x516250); 0x66 0x516080 and 0x516250, flag 0x10000 cleared, byte34 0x20, subState 0x65; 0x68 and 0x69 subState = 0 when
+       field14 of the object lacks bit 0x2000000 (0x508390); 0x6A subState = 0 when 0x515DA0 is false. Other values return. */
     void RunSubState();
     /* 0x508960 (cdecl, one argument: the member id; ret 0; returns eax): the object table entry of the id (0x738A4C, one pointer per id)
        is cast with __RTDynamicCast (0x5B03B0) from the type at 0x626AD8 to the type at 0x626D00 (not named). When the cast gives an
        object whose +0x54 sub-object is set, that sub-object's virtual slot 13 runs with 0 and its result is the value; otherwise 0.
        Static: it uses no task force. Called by the member loop of the squad (the limit count). */
     static uint32_t MemberValue(uint32_t memberId);
-    /* 0x5179D0 (thiscall, no arguments, ret 0): when byte35 is not AI_TF_SUB_2, RunSubState and return. Otherwise, when the state
+    /* 0x5179D0 (thiscall, no arguments, ret 0): when subState is not AI_TF_SUB_2, RunSubState and return. Otherwise, when the state
        is AI_TF_STATE_SIX it returns; else the route (0x516080), 0x516150 with 1, SetState(AI_TF_STATE_SIX), and byte34 is set
        to AI_TF_TICK_BYTE34. The owning vtable is not confirmed (0x5F7810 does not list it); the name is by what it does. */
     void Tick();

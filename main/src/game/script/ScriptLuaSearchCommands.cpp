@@ -111,26 +111,26 @@ bool CellFree(uint32_t cell)
     return (flags[cell] & 1u) == 0u;
 }
 
-/* the second half of 0x483A10 (after the first cell is accepted): the spiral offsets j = 0..last around (a5, a6) are tried for a
-   cell of player a4; the first one found is path-tested from the first cell. The original leaves the whole command when this
+/* the second half of 0x483A10 (after the first cell is accepted): the spiral offsets j = 0..last around (otherX, otherY) are tried for a
+   cell of player otherPlayer; the first one found is path-tested from the first cell. The original leaves the whole command when this
    loop runs out, so the caller returns this value either way. */
-bool SecondCellRoute(int a1, int a4, int a5, int a6, int cellX, int cellY, uint32_t last, uint32_t size)
+bool SecondCellRoute(int playerFlags, int otherPlayer, int otherX, int otherY, int cellX, int cellY, uint32_t last, uint32_t size)
 {
     const int8_t *const spiral = game::movement::WalkTables::Spiral();
     for (uint32_t j = 0; j <= last; ++j) {
-        const int x2 = a5 + spiral[4 * j];
-        const int y2 = a6 + spiral[4 * j + 1];
+        const int x2 = otherX + spiral[4 * j];
+        const int y2 = otherY + spiral[4 * j + 1];
         if ((uint32_t)x2 >= size || (uint32_t)y2 >= size)
             continue;
         const uint32_t cell2 = (uint32_t)y2 * size + (uint32_t)x2;
-        if (!CellFree(cell2) || OwnerOfCell(cell2) != (uint32_t)a4)
+        if (!CellFree(cell2) || OwnerOfCell(cell2) != (uint32_t)otherPlayer)
             continue;
 
-        /* the route search: start = the first cell, goal = the second; flags a1 | 0x700; the buffer of the original's frame */
+        /* the route search: start = the first cell, goal = the second; flags playerFlags | 0x700; the buffer of the original's frame */
         uint8_t path[PATH_BUFFER_BYTES];
         const uint32_t start = ((uint32_t)cellY << 16) + (uint32_t)cellX;
         const uint32_t goal  = ((uint32_t)y2 << 16) + (uint32_t)x2;
-        const unsigned flags = (unsigned)a1 | 0x700u;
+        const unsigned flags = (unsigned)playerFlags | 0x700u;
         const int result = S4R_AStarTiling_FindPath(start, goal, path, flags);
         return result == 1;
     }
@@ -210,33 +210,33 @@ int CC_CDECL S4R_LuaCommand_483280(void)
     return PushNumberResult(found ? 1.0 : 0.0);
 }
 
-/* 0x483A10 (cdecl; ret 0): the first cell is the spiral offset i = 0..last around (a2, a3) with the owner a1 and no flag; the
+/* 0x483A10 (cdecl; ret 0): the first cell is the spiral offset i = 0..last around (x, y) with the owner player and no flag; the
    first such cell goes to SecondCellRoute, which decides the result (the original leaves the loop there in every case) */
 int CC_CDECL S4R_LuaCommand_483A10(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    const int a4 = ArgInt(holder, 4);
-    const int a2 = ArgInt(holder, 2);
-    const int a3 = ArgInt(holder, 3);
-    const int a5 = ArgInt(holder, 5);
-    const int a6 = ArgInt(holder, 6);
+    const int player = ArgInt(holder, 1);
+    const int otherPlayer = ArgInt(holder, 4);
+    const int x = ArgInt(holder, 2);
+    const int y = ArgInt(holder, 3);
+    const int otherX = ArgInt(holder, 5);
+    const int otherY = ArgInt(holder, 6);
 
     bool found = false;
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
-    if (PlayerHasTeam(a1) && PlayerHasTeam(a4) && game::CPlayerManager::Team(a1) == game::CPlayerManager::Team(a4) &&
-        (uint32_t)a2 < size && (uint32_t)a3 < size && (uint32_t)a5 < size && (uint32_t)a6 < size) {
+    if (PlayerHasTeam(player) && PlayerHasTeam(otherPlayer) && game::CPlayerManager::Team(player) == game::CPlayerManager::Team(otherPlayer) &&
+        (uint32_t)x < size && (uint32_t)y < size && (uint32_t)otherX < size && (uint32_t)otherY < size) {
         const uint32_t last = game::CellOffsetTable::NeighbourLastStep();
         const int8_t *const spiral = game::movement::WalkTables::Spiral();
         for (uint32_t i = 0; i <= last; ++i) {
-            const int cellX = a2 + spiral[4 * i];
-            const int cellY = a3 + spiral[4 * i + 1];
+            const int cellX = x + spiral[4 * i];
+            const int cellY = y + spiral[4 * i + 1];
             if ((uint32_t)cellX >= size || (uint32_t)cellY >= size)
                 continue;
             const uint32_t cell = (uint32_t)cellY * size + (uint32_t)cellX;
-            if (!CellFree(cell) || OwnerOfCell(cell) != (uint32_t)a1)
+            if (!CellFree(cell) || OwnerOfCell(cell) != (uint32_t)player)
                 continue;
-            found = SecondCellRoute(a1, a4, a5, a6, cellX, cellY, last, size);
+            found = SecondCellRoute(player, otherPlayer, otherX, otherY, cellX, cellY, last, size);
             break;
         }
     }

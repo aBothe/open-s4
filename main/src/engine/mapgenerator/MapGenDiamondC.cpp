@@ -10,9 +10,9 @@ namespace engine {
 namespace mapgenerator {
 
 /* 0x1A8065D0 (thiscall, ret 0x1C): call 0x1A802B40 with the seven arguments, then mov [esi],0x1A8080DC; returns this */
-MapGenDiamondC *MapGenDiamondC::Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, WordGrid *a7)
+MapGenDiamondC *MapGenDiamondC::Construct(int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t margin, int32_t side, WordGrid *grid)
 {
-    MapGenDiamondB::Construct(a1, a2, a3, a4, a5, a6, a7);
+    MapGenDiamondB::Construct(left, top, right, bottom, margin, side, grid);
     vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A8080DCu));
     return this;
 }
@@ -54,7 +54,7 @@ void CC_THISCALL MapGenHook_MapGenDiamondC_Settle(engine::mapgenerator::MapGenDi
 }
 
 engine::mapgenerator::MapGenDiamondC *CC_THISCALL MapGenHook_MapGenDiamondC_Construct(engine::mapgenerator::MapGenDiamondC *self,
-    int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, engine::mapgenerator::WordGrid *a7)
+    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid)
 {
-    return self->Construct(a1, a2, a3, a4, a5, a6, a7);
+    return self->Construct(left, top, right, bottom, margin, side, grid);
 }

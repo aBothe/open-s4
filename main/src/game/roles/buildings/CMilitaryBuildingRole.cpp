@@ -1386,7 +1386,7 @@ int32_t game::roles::buildings::CMilitaryBuildingRole::AssignSlot(game::simulati
     const int32_t b = mode >= 0 ? mode : static_cast<int32_t>(record[0xE8]);
     if (mode != -2 || role->state == 0x11)
         settler->heading = static_cast<game::map::Heading>(static_cast<uint8_t>(b));
-    /* the garrison settler's role is a tower soldier: SetAssignment writes its +0x2C..+0x2E bytes and its field30 */
+    /* the garrison settler's role is a tower soldier: SetAssignment writes its +0x2C..+0x2E bytes and its lastEventTick */
     game::roles::settlers::CTowerSoldier *const soldier = static_cast<game::roles::settlers::CTowerSoldier *>(role);
     if (flag != 0)
         return static_cast<int32_t>(soldier->SetAssignment(static_cast<uint8_t>(idx), 3u, static_cast<uint8_t>(b)));

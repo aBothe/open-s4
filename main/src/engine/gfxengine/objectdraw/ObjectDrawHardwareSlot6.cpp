@@ -2,13 +2,13 @@
  * ObjectDrawHardwareSlot6.cpp - GfxEngine.dll 0x18C09110, a hardware object draw (table position 6).
  *
  * GUESS: the names of the draw and of its values. What the listing does:
- *  - the source row is SourceRowOf(info) (NULL: result 0); the record is RecordOf(a5, info) (NULL: result 1).
+ *  - the source row is SourceRowOf(info) (NULL: result 0); the record is RecordOf(recordSlot, info) (NULL: result 1).
  *  - header words 0 and 1 are the source columns and rows; words 2 and 3 are offsets, scaled with ScaleRound (fistp
  *    qword). left = (x - ScaleRound(word2)) >> 16 and top = (y - ScaleRound(word3)) >> 16, both integers.
  *  - four integer tests return 1 before the call: left > ClipRight; top > ClipBottom;
  *    left + (Sizes()[word0] >> 1) < ClipLeft; top + (Sizes()[word1] >> 1) < 0 (the halves are the listing's sar 1).
  *  - otherwise the helper 0x18C0BCB0 draws the picture with the row, the stream (record + 12), word 5, 0x20, the sizes
- *    of the record, the left and top as float bits, and a1 replicated into the three colour bytes (a1 * 0x10101), and 8.
+ *    of the record, the left and top as float bits, and shadeFactor replicated into the three colour bytes (shadeFactor * 0x10101), and 8.
  *  - the result is 1.
  */
 #include <stdint.h>
@@ -46,13 +46,13 @@ uint32_t FloatBitsOf(int32_t value)
 
 } /* namespace */
 
-uint8_t CC_CDECL ObjectDrawHardwareSlot6::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawHardwareSlot6::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t recordSlot, uint32_t unusedSixth)
 {
-    (void)a6;
+    (void)unusedSixth;
     uint16_t *const row = ObjectDrawGlobals::SourceRowOf(info);
     if (row == NULL)
         return 0;
-    const uint8_t *record = ObjectDrawGlobals::RecordOf(a5, info);
+    const uint8_t *record = ObjectDrawGlobals::RecordOf(recordSlot, info);
     if (record == NULL)
         return 1;
 
@@ -76,7 +76,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot6::Run(uint32_t a1, int32_t x, int32_t y,
 
     engine::gfxengine::objectdraw::ObjectDrawHardwareCachedPicture::Run((uint32_t)(uintptr_t)row, (uint32_t)(uintptr_t)(record + 12),
                                          words[5], 0x20, (uint32_t)srcCols, (uint32_t)srcRows,
-                                         FloatBitsOf(left), FloatBitsOf(top), 0, a1 * 0x10101u, 0, 8);
+                                         FloatBitsOf(left), FloatBitsOf(top), 0, shadeFactor * 0x10101u, 0, 8);
     return 1;
 }
 

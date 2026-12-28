@@ -55,8 +55,8 @@ constexpr uint32_t kInfoFlagOffset = 0x16; /* ebp-0x352 */
 constexpr uint32_t kSourceDwords = 0x60;
 constexpr uint32_t kRowDwords = 0x10;
 
-using Slot1Proc = void(CC_CDECL *)(uint32_t a1, uint32_t xy, uint32_t yOnly, uint32_t info);
-using Slot2Proc = void(CC_CDECL *)(uint32_t a1, int32_t x, int32_t y, uint32_t info);
+using Slot1Proc = void(CC_CDECL *)(uint32_t drawArgument, uint32_t xy, uint32_t yOnly, uint32_t info);
+using Slot2Proc = void(CC_CDECL *)(uint32_t drawArgument, int32_t x, int32_t y, uint32_t info);
 
 Slot1Proc TopDrawProc()
 {
@@ -73,9 +73,9 @@ uintptr_t AddressOf(uint32_t value) { return static_cast<uintptr_t>(value); }
 
 const uint8_t *HeaderOf(int32_t field) { return reinterpret_cast<const uint8_t *>(AddressOf(static_cast<uint32_t>(field))); }
 
-uint16_t ReadWord(const uint8_t *p) { return *reinterpret_cast<const uint16_t *>(p); }
+uint16_t ReadWord(const uint8_t *address) { return *reinterpret_cast<const uint16_t *>(address); }
 
-void WriteDword(uint8_t *p, uint32_t value) { *reinterpret_cast<uint32_t *>(p) = value; }
+void WriteDword(uint8_t *address, uint32_t value) { *reinterpret_cast<uint32_t *>(address) = value; }
 
 void CopyDwords(uint32_t *dst, const uint32_t *src, uint32_t count)
 {
@@ -84,10 +84,10 @@ void CopyDwords(uint32_t *dst, const uint32_t *src, uint32_t count)
     }
 }
 
-/* the colour key of the entry: (a1 & 0xFF) * 0x10101, as the listing builds it in esi */
-uint32_t ShadeKey(uint32_t a1)
+/* the colour key of the entry: (shadeValue & 0xFF) * 0x10101, as the listing builds it in esi */
+uint32_t ShadeKey(uint32_t shadeValue)
 {
-    const uint32_t shade = a1 & 0xFFu;
+    const uint32_t shade = shadeValue & 0xFFu;
     return (shade << 16) + (shade << 8) + shade;
 }
 
@@ -582,9 +582,9 @@ __attribute__((noinline)) void FillClipped()
 }
 
 /* the blit state of a -1 entry (18C13107..18C1314D); true when the entry is clipped (18C13137, 18C13147) */
-bool SetupWordBlit(const ListDraw &e, uint32_t palette)
+bool SetupWordBlit(const ListDraw &entry, uint32_t palette)
 {
-    const uint8_t *header = HeaderOf(e.field0C);
+    const uint8_t *header = HeaderOf(entry.field0C);
     const int32_t cols = ReadWord(header);
     const int32_t rows = ReadWord(header + 2);
     const int32_t *sizes = objectdraw::ObjectDrawGlobals::Sizes();
@@ -596,19 +596,19 @@ bool SetupWordBlit(const ListDraw &e, uint32_t palette)
     S4R_blitScratch.width = sizes[cols];
     S4R_blitScratch.height = sizes[rows];
     S4R_blitScratch.yLimit = 0;
-    S4R_blitScratch.y = e.y >> 16;
+    S4R_blitScratch.y = entry.y >> 16;
     S4R_blitScratch.surfaceMin = objectdraw::ObjectDrawGlobals::SurfaceMin();
     S4R_blitScratch.surfaceMax = objectdraw::ObjectDrawGlobals::SurfaceMax();
-    S4R_blitScratch.x = e.x >> 16;
+    S4R_blitScratch.x = entry.x >> 16;
     S4R_blitScratch.step = *objectdraw::ObjectDrawGlobals::Step();
 
     return S4R_blitScratch.x < 0 || S4R_blitScratch.x + S4R_blitScratch.width >= objectdraw::ObjectDrawGlobals::ClipRight();
 }
 
 /* the blit state of a -2 entry (18C13875..18C138F1); true when the entry is clipped (18C138F1, 18C13901) */
-bool SetupByteBlit(const ListDraw &e, uint32_t palette)
+bool SetupByteBlit(const ListDraw &entry, uint32_t palette)
 {
-    const uint8_t *header = HeaderOf(e.field0C);
+    const uint8_t *header = HeaderOf(entry.field0C);
     const int32_t cols = header[0];
     const int32_t rows = header[1];
     const int32_t *sizes = objectdraw::ObjectDrawGlobals::Sizes();
@@ -620,10 +620,10 @@ bool SetupByteBlit(const ListDraw &e, uint32_t palette)
     S4R_blitScratch.width = sizes[cols];
     S4R_blitScratch.height = sizes[rows];
     S4R_blitScratch.yLimit = 0;
-    S4R_blitScratch.y = e.y;
+    S4R_blitScratch.y = entry.y;
     S4R_blitScratch.surfaceMin = objectdraw::ObjectDrawGlobals::SurfaceMin();
     S4R_blitScratch.surfaceMax = objectdraw::ObjectDrawGlobals::SurfaceMax();
-    S4R_blitScratch.x = e.x;
+    S4R_blitScratch.x = entry.x;
     S4R_blitScratch.step = *objectdraw::ObjectDrawGlobals::Step();
 
     return S4R_blitScratch.x < 0 || S4R_blitScratch.x + S4R_blitScratch.width >= objectdraw::ObjectDrawGlobals::ClipRight();
@@ -639,29 +639,29 @@ void RunFill(bool clipped)
 }
 
 /* a -1 entry: the cache helper when the flag is set (18C13038), else the shade and the software blit (18C1309C) */
-void DrawWordEntry(const ListDraw &e, uint32_t key)
+void DrawWordEntry(const ListDraw &entry, uint32_t key)
 {
-    const uint8_t *header = HeaderOf(e.field0C);
+    const uint8_t *header = HeaderOf(entry.field0C);
     if ((GraphicsFlagsByte() & kCacheFlag) != 0) {
         const uint8_t *stream = header + 0xC;
         engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(
-            key - kWordKeyOffset, reinterpret_cast<uint16_t *>(AddressOf(static_cast<uint32_t>(e.field10))),
-            stream, ReadWord(header), ReadWord(header + 2), static_cast<float>(e.x), static_cast<float>(e.y),
-            ShadeKey(e.a1), 0, 0, 0);
+            key - kWordKeyOffset, reinterpret_cast<uint16_t *>(AddressOf(static_cast<uint32_t>(entry.field10))),
+            stream, ReadWord(header), ReadWord(header + 2), static_cast<float>(entry.x), static_cast<float>(entry.y),
+            ShadeKey(entry.a1), 0, 0, 0);
         return;
     }
     /* the palette is the entry's field10; the shade factor is the whole a1 (18C1309C) */
-    uint32_t palette = static_cast<uint32_t>(e.field10);
-    PixelShade::Scale(reinterpret_cast<uint16_t **>(&palette), static_cast<int32_t>(e.a1));
-    RunFill(SetupWordBlit(e, palette));
+    uint32_t palette = static_cast<uint32_t>(entry.field10);
+    PixelShade::Scale(reinterpret_cast<uint16_t **>(&palette), static_cast<int32_t>(entry.a1));
+    RunFill(SetupWordBlit(entry, palette));
 }
 
 /* a -2 entry: the palette copies (18C137B3..18C13807), then the cache helper (18C13822) or the shade and the blit (18C13866) */
-void DrawByteEntry(const ListDraw &e, uint32_t key)
+void DrawByteEntry(const ListDraw &entry, uint32_t key)
 {
-    const uint8_t *header = HeaderOf(e.field0C);
-    const uint32_t shade = static_cast<uint32_t>(static_cast<int32_t>(e.a1) >> 16);
-    const uint32_t *source = reinterpret_cast<const uint32_t *>(AddressOf(static_cast<uint32_t>(e.field10)));
+    const uint8_t *header = HeaderOf(entry.field0C);
+    const uint32_t shade = static_cast<uint32_t>(static_cast<int32_t>(entry.a1) >> 16);
+    const uint32_t *source = reinterpret_cast<const uint32_t *>(AddressOf(static_cast<uint32_t>(entry.field10)));
 
     /* the copies of 18C137B3..18C13807: the 0x180-byte palette source, the shade's palette row and the row at shade+8 */
     CopyDwords(reinterpret_cast<uint32_t *>(objectdraw::ObjectDrawGlobals::ScaleSource()), source, kSourceDwords);
@@ -669,54 +669,54 @@ void DrawByteEntry(const ListDraw &e, uint32_t key)
     CopyDwords(reinterpret_cast<uint32_t *>(objectdraw::ObjectDrawGlobals::PaletteCopy()), paletteRow, kRowDwords);
     /* (shade + 8) * 64 bytes on, in 32-bit arithmetic as the listing's shl and add */
     const uint32_t *recordRow = reinterpret_cast<const uint32_t *>(
-        AddressOf(static_cast<uint32_t>(e.field10) + ((shade + 8u) << 6)));
+        AddressOf(static_cast<uint32_t>(entry.field10) + ((shade + 8u) << 6)));
     CopyDwords(reinterpret_cast<uint32_t *>(objectdraw::ObjectDrawGlobals::RecordCopy()), recordRow, kRowDwords);
 
     if ((GraphicsFlagsByte() & kCacheFlag) != 0) {
         const uint8_t *stream = header + 8;
         engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(
             key, reinterpret_cast<uint16_t *>(objectdraw::ObjectDrawGlobals::ScaleSource()), stream, header[0], header[1],
-            static_cast<float>(e.x), static_cast<float>(e.y), ShadeKey(e.a1), 0, 0, 0);
+            static_cast<float>(entry.x), static_cast<float>(entry.y), ShadeKey(entry.a1), 0, 0, 0);
         return;
     }
     /* the palette starts at the scaled source (18C13807), the factor is a1 & 0xFF (18C13866) */
     uint32_t palette = static_cast<uint32_t>(AddressOf(GFX_ADDR(S4R_rowScratch)));
-    PixelShade::Scale(reinterpret_cast<uint16_t **>(&palette), static_cast<int32_t>(e.a1 & 0xFFu));
-    RunFill(SetupByteBlit(e, palette));
+    PixelShade::Scale(reinterpret_cast<uint16_t **>(&palette), static_cast<int32_t>(entry.a1 & 0xFFu));
+    RunFill(SetupByteBlit(entry, palette));
 }
 
 /* an object entry: the info callback (ecx = id, edx = -1; 18C13F6A) and slot 2 (a1, x, y, info) */
-void DrawObjectEntry(const ListDraw &e)
+void DrawObjectEntry(const ListDraw &entry)
 {
-    const SGfxObjectInfo *info = ExportGlobals::ObjectInfoProc()(e.id, -1);
-    ListDrawProc()(e.a1, e.x, e.y, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info)));
+    const SGfxObjectInfo *info = ExportGlobals::ObjectInfoProc()(entry.id, -1);
+    ListDrawProc()(entry.a1, entry.x, entry.y, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info)));
 }
 
 } /* namespace */
 
-void Pieces::Lists(Frame &f)
+void Pieces::Lists(Frame &frame)
 {
     /* the object list (18C13011..18C13F89) */
-    for (int32_t i = 0; i < f.listCount; ++i) {
-        const ListDraw &e = f.list[i];
+    for (int32_t i = 0; i < frame.listCount; ++i) {
+        const ListDraw &entry = frame.list[i];
         const uint32_t key = kKeyCounterStart + static_cast<uint32_t>(i);
-        if (e.id == kIdWordSizes) {
-            DrawWordEntry(e, key);
-        } else if (e.id == kIdByteSizes) {
-            DrawByteEntry(e, key);
+        if (entry.id == kIdWordSizes) {
+            DrawWordEntry(entry, key);
+        } else if (entry.id == kIdByteSizes) {
+            DrawByteEntry(entry, key);
         } else {
-            DrawObjectEntry(e);
+            DrawObjectEntry(entry);
         }
     }
 
     /* the top list (18C13FA6..18C13FF4): slot 1 with the info block at ebp-0x368 */
-    uint8_t *info = &f.columnMap[kInfoBlockOffset];
-    for (int32_t i = 0; i < f.topCount; ++i) {
-        const TopDraw &t = f.top[i];
-        WriteDword(info, t.stream);
-        WriteDword(info + 4, t.data);
+    uint8_t *info = &frame.columnMap[kInfoBlockOffset];
+    for (int32_t i = 0; i < frame.topCount; ++i) {
+        const TopDraw &topDraw = frame.top[i];
+        WriteDword(info, topDraw.stream);
+        WriteDword(info + 4, topDraw.data);
         info[kInfoFlagOffset] = 0;
-        TopDrawProc()(t.a1, t.xy << 16, t.xy & 0xFFFF0000u, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info)));
+        TopDrawProc()(topDraw.a1, topDraw.xy << 16, topDraw.xy & 0xFFFF0000u, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info)));
     }
 }
 

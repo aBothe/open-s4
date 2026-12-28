@@ -67,7 +67,7 @@ void CSimpleBuildingRole::Slot6(game::simulation::ObjectBase *obj)
 {
     RoleBaseInit(this, obj);                                      /* 0x42A160 */
     byte17C = 0;
-    byte1C = 0;
+    searchWrapPending = 0;
     active = 1;
     SetType(obj);
     obj->RegisterForLogicUpdate(2);
@@ -113,7 +113,7 @@ inline uint32_t SimpleTeamOf(uint32_t player)
    3: needs byte +0x1D and the object's Working flag, else 0x1F. Then by the object's type:
       2: slot 26 (obj, 1) (false gives 0x1F). The pile of targetId (+0x08) gets its position = the building's point48, the id of
          the pile goes to the id table (0x681E08) at the footprint cell of the building (CBuilding::FootprintCellIndex), the pile
-         loses Visible and Held, and its slot 20 gets {6, 0, 0, the 0x40EE20 result, field10}. The 0x40EE20 / 0x40EB20 helpers
+         loses Visible and Held, and its slot 20 gets {6, 0, 0, the 0x40EE20 result, candidatePosition}. The 0x40EE20 / 0x40EB20 helpers
          (on 0x682A38) give the result from the pile's record: 0 gives 0x0E; else 0x40EB20 is called with (cellX, cellY, result, 0).
       0x1B: the id table at the building's CellOfPoint4C gives an id; when it is nonzero and KindOneIdOrZero gives a settler, the
          settler gets its slot 20 event {3, 0, the byte at the entry's pointer +0x2C4, the settler's id}, with the team and flag
@@ -168,8 +168,8 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         const int32_t offX = static_cast<int8_t>(record[0x0D]);
         const int32_t offY = static_cast<int8_t>(record[0x0E]);
         const uint32_t slotByte6 = SimpleEntryOf(pileIndex)[6];
-        const int32_t cellY = (field10 >> 16) - offY;
-        const int32_t cellX = static_cast<int32_t>(field10 & 0xFFFF) - offX;
+        const int32_t cellY = (candidatePosition >> 16) - offY;
+        const int32_t cellX = static_cast<int32_t>(candidatePosition & 0xFFFF) - offX;
         const int32_t cellWidth = game::map::Landscape::Get().Size();
         const uint8_t *cells = game::map::Landscape::Get().Bytes();
         const uint8_t cellByte = cells[(cellWidth * cellY + cellX) * 4 + 1];
@@ -185,7 +185,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         const uint32_t footprintCell = building->FootprintCellIndex();
         game::map::Landscape::Get().CellWords()[footprintCell] = targetId;
         pile->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Held);
-        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0, static_cast<int>(helper), field10};
+        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0, static_cast<int>(helper), candidatePosition};
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
         target->CallPostEvent(&event);
         return;
@@ -231,7 +231,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
     int32_t steps = 30;
     bool found = false;
     for (int32_t i = 0; i < 30; ++i) {
-        const uint32_t k = static_cast<uint32_t>(word14) + static_cast<uint32_t>(i);
+        const uint32_t k = static_cast<uint32_t>(searchCursor0) + static_cast<uint32_t>(i);
         const int32_t x = x0 + offsets[4 * k];
         const int32_t y = y0 + offsets[4 * k + 1];
         if (static_cast<uint32_t>(x) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(y) >= static_cast<uint32_t>(width))
@@ -263,11 +263,11 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
     }
 
     /* the word +0x14 moves on by the steps; at or above the entry's limit (the word table at 0x66E5BE, by the count at +0x1EC) it wraps */
-    word14 = static_cast<uint16_t>(word14 + steps);
+    searchCursor0 = static_cast<uint16_t>(searchCursor0 + steps);
     const uint32_t count = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(typeEntry) + 0x1EC);
     const uint16_t limit = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0066E5BEu + 4u * count));
-    if (word14 >= limit)
-        word14 = 0;
+    if (searchCursor0 >= limit)
+        searchCursor0 = 0;
 
     if (found) {
         byte17C = 10;
@@ -363,13 +363,13 @@ void CSimpleBuildingRole::SetType(game::simulation::ObjectBase *building)
     uint32_t e = 83 * static_cast<unsigned>(a) + building->type;
     typeEntry = game::roles::buildings::BuildingFootprintTable::Records() + 848 * e;
     if (building->buildingKind == BuildingKind::Healerhut) {
-        field20 = 0;
+        candidateCallback = 0;
         return;
     }
     int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
     const uint32_t idx = static_cast<uint32_t>(kind + 70 * static_cast<int32_t>(a));
     const uint32_t *record = reinterpret_cast<const uint32_t *>(game::roles::SettlerTypeEntry::At(idx).Record());
-    field20 = record[2];
+    candidateCallback = record[2];
 }
 
 }

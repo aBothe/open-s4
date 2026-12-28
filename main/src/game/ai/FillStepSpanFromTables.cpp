@@ -24,13 +24,13 @@ uint32_t StrideWordAt(uintptr_t tableAddress, uint32_t index)
 } // namespace
 
 /* 0x505590 (thiscall: out in ecx, four stack arguments; ret 0x10; returns out) */
-uint32_t *CC_THISCALL S4R_FillStepSpanFromTables_505590(uint32_t *out, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
+uint32_t *CC_THISCALL S4R_FillStepSpanFromTables_505590(uint32_t *out, uint32_t first, uint32_t second, uint32_t secondIndex, uint32_t radius)
 {
-    out[0] = a0;
-    out[1] = a1;
-    const uint32_t clampedRadius = a3 < kLastStepClampLimit ? a3 : kLastStepClampValue;
+    out[0] = first;
+    out[1] = second;
+    const uint32_t clampedRadius = radius < kLastStepClampLimit ? radius : kLastStepClampValue;
     out[2] = StrideWordAt(kLastStepTableAddress, clampedRadius);
-    out[3] = StrideWordAt(kSecondTableAddress, a2);
+    out[3] = StrideWordAt(kSecondTableAddress, secondIndex);
     return out;
 }
 

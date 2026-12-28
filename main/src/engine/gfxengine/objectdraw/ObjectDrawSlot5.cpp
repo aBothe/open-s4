@@ -3,7 +3,7 @@
  *
  * Copy of the slot 4 draw (ObjectDrawSlot4.cpp, 0x18C1E790). The body from the first pushal on is the same listing text
  * as slot 4 (the instruction-by-instruction diff is empty, the global addresses included). What differs is the entry:
- *  - no call to PixelShade::Scale and a1 is not read: the row is 0x18C76758 as it is (its NULL check too, result 0);
+ *  - no call to PixelShade::Scale and shadeFactor is not read: the row is 0x18C76758 as it is (its NULL check too, result 0);
  *  - the record comes from table 0x18C7631C, not 0x18C6646C;
  *  - the two header offsets are word << 16 before the float scale (ScaleRound of the shifted word), then >> 16 as before.
  * Everything else (the sizes, the clip tests, the clipped / unclipped choice, the stream) is as in slot 4.
@@ -319,12 +319,12 @@ void ObjectDrawSlot5::Blit::Execute()
     }
 }
 
-uint8_t CC_CDECL ObjectDrawSlot5::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawSlot5::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth)
 {
-    /* a1 is not read: slot 5 does not scale the row */
-    (void)a1;
-    (void)a5;
-    (void)a6;
+    /* shadeFactor is not read: slot 5 does not scale the row */
+    (void)shadeFactor;
+    (void)unusedFifth;
+    (void)unusedSixth;
     if (ObjectDrawGlobals::RawSourceRow() == NULL)
         return 0;
     const uint8_t *record = ObjectDrawGlobals::SecondRecord(info);

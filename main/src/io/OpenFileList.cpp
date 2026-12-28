@@ -103,9 +103,9 @@ void OpenFileEntry::ReleaseStrings()
             return;
     }
     /* the order of the original: the +0x10 string, the name, then the +0x08 string */
-    util::Free(field10);
+    util::Free(sourceFile);
     util::Free(const_cast<char *>(name));
-    util::Free(field08);
+    util::Free(modeText);
 }
 
 /* 0x59EDB0 (cdecl; ret 0). The original first formats "DEBUGLIB Error (Line %ld, FILE '%s'): " from the line and the source file
@@ -231,11 +231,11 @@ OpenFileEntry *RecordOpenFile(MsvcFile *file, int32_t modeIndex, int32_t line, c
     ++count;
     entry->file = file;
     entry->name = CopyText(name);
-    entry->field08 = CopyText(mode);
-    entry->field0C = line;
-    entry->field10 = CopyText(srcFile);
+    entry->modeText = CopyText(mode);
+    entry->sourceLine = line;
+    entry->sourceFile = CopyText(srcFile);
     entry->modeIndex = modeIndex;
-    entry->field18 = flags;
+    entry->openFlags = flags;
     entry->field1C = 0;
     return entry;
 }
@@ -256,7 +256,7 @@ io::MsvcFile *TrackedFopen(const char *name, const char *mode, const char *srcFi
 
     if (io::OpenFileEntry *open = io::FindOpenFileByName(name)) {
         io::ReportDebugError("File `%s' is already open in fopen (due to earlier %s on line %d, file `%s')", srcFile, line, name,
-                             io::OpenFileList::ModeText(open->modeIndex), open->field0C, open->field10);
+                             io::OpenFileList::ModeText(open->modeIndex), open->sourceLine, open->sourceFile);
     }
 
     io::MsvcFile *file = crt_fopen(name, mode);

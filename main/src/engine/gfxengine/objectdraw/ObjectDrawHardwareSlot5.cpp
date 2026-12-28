@@ -7,7 +7,7 @@
  *    (position >> 16) - word * OffsetScale, as in the software draws (x87: fild, fmul, fsubp, fstp dword).
  *  - four float tests return 1 before the call (the same four as the slot 4 draw).
  *  - otherwise the helper 0x18C0BCB0 draws the picture with the row, the stream (record + 12), word 5, 0x40, the sizes
- *    of the record, the float left and top, and the constant 0xFFFFFF in the tenth argument. a1 is not read.
+ *    of the record, the float left and top, and the constant 0xFFFFFF in the tenth argument. shadeFactor is not read.
  *  - the result is 1.
  */
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -87,11 +87,11 @@ uint32_t FloatBits(float value)
 
 } /* namespace */
 
-uint8_t CC_CDECL ObjectDrawHardwareSlot5::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawHardwareSlot5::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth)
 {
-    (void)a1;
-    (void)a5;
-    (void)a6;
+    (void)shadeFactor;
+    (void)unusedFifth;
+    (void)unusedSixth;
     uint16_t *const row = ObjectDrawGlobals::RawSourceRow();
     if (row == NULL)
         return 0;

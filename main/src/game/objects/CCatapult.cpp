@@ -573,8 +573,8 @@ CC_THISCALL void S4R_CCatapult_ConvertEventIntoGoal(game::simulation::CCatapult 
 void game::simulation::CCatapult::Slot56(uint32_t objectId)
 {
     reinterpret_cast<game::simulation::CCart *>(this)->HandleObjectReached(objectId);   /* CCart::HandleObjectReached (0x46E100) */
-    const int32_t a8 = objectIdA8;
-    if (a8 <= 0) {
+    const int32_t storedObjectId = objectIdA8;
+    if (storedObjectId <= 0) {
         return;
     }
     const int32_t index = static_cast<uint32_t>(mixin.targetId);

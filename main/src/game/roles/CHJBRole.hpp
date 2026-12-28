@@ -27,12 +27,12 @@ public:
     uint8_t  pad34[0x38 - 0x34];
     uint8_t  mode38;    /* +0x38: the mode byte of the second base at +0x30 (its +0x08); slot 7 tests it for 0 */
     uint8_t  pad39[0x50 - 0x39];
-    uint32_t field50;   /* +0x50: a pending job pointer; slot 7 clears it and runs slot 10 when it is set */
+    uint32_t pendingJob;            /* +0x50: a pending job pointer; slot 7 clears it and runs slot 10 when it is set */
     uint8_t  pad54[0x70 - 0x54];
-    uint32_t field70;   /* +0x70: the last settler position returned by slot 7 (meaning not known) */
+    uint32_t lastSettlerPosition;   /* +0x70: the last settler position returned by slot 7 (packed; a guess from that use) */
     uint32_t field74;   /* +0x74: printed by the dump (meaning not known) */
-    uint32_t field78;   /* +0x78: printed by the dump (meaning not known) */
-    uint32_t field7C;   /* +0x7C: printed by the dump (meaning not known) */
+    uint32_t nextHealTick;          /* +0x78: the tick when slot 7 next adds health to the settler (a guess from the comparison) */
+    uint32_t nextSearchTick;        /* +0x7C: the tick when slot 7 next runs the cell search (a guess from the comparison) */
 
     /* 0x44E600 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. It calls 0x45D250 (the squad
        leader's dump, by address) on this object, then ' ' 1 ' ' and the dwords +0x74, +0x78 and +0x7C (unsigned), each
@@ -40,7 +40,7 @@ public:
     void Dump(msvc6::OStream &stream);
     /* 0x44E550 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CSquadLeaderRole::Load (0x45D1A0) runs
        on this, under the unwind action CSquadLeaderRole::DestructorBody (0x44E530); then the vtable 0x5C768C at +0 and 0x5C7674 at +0x30,
-       the version (must be 1; else the invalid-map exception) and the three dwords field74, field78 and field7C. */
+       the version (must be 1; else the invalid-map exception) and the three dwords field74, nextHealTick and nextSearchTick. */
     CHJBRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x44E690 (thiscall, one argument: the settler; ret 4): the entry of the vtable 0x5C768C at slot 3 (by the vtable window of
@@ -98,11 +98,11 @@ public:
 
 static_assert(offsetof(CHJBRole, word12) == 0x12, "word12");
 static_assert(offsetof(CHJBRole, mode38) == 0x38, "mode38");
-static_assert(offsetof(CHJBRole, field50) == 0x50, "field50");
-static_assert(offsetof(CHJBRole, field70) == 0x70, "field70");
+static_assert(offsetof(CHJBRole, pendingJob) == 0x50, "pendingJob");
+static_assert(offsetof(CHJBRole, lastSettlerPosition) == 0x70, "lastSettlerPosition");
 static_assert(offsetof(CHJBRole, field74) == 0x74, "field74");
-static_assert(offsetof(CHJBRole, field78) == 0x78, "field78");
-static_assert(offsetof(CHJBRole, field7C) == 0x7C, "field7C");
+static_assert(offsetof(CHJBRole, nextHealTick) == 0x78, "nextHealTick");
+static_assert(offsetof(CHJBRole, nextSearchTick) == 0x7C, "nextSearchTick");
 
 /* the hook entries (thiscall) */
 CHJBRole *CC_THISCALL S4R_CHJBRole_Construct(CHJBRole *self); /* 0x44E450 */

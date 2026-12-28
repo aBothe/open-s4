@@ -249,14 +249,14 @@ bool CSoundManager::OpenSoundFiles()
         int vb         = snd->vbptr[1];
         *(const void **)((char *)&snd->vbptr + vb) = VTBL_CFileEx_IFileEx;
         *(int *)((char *)&snd->vbptr + vb - 4)     = vb - 0x20;
-        snd->file.field14 = 1;
-        snd->field44      = 0;
-        snd->field48      = 0;
-        snd->flag38       = 0;
-        snd->flag39       = 0;
-        snd->file.field2c = 0;
-        snd->field40      = 0;
-        snd->field34      = 0;
+        snd->file.isTextMode = 1;
+        snd->mappingHandle = 0;
+        snd->mappedView    = 0;
+        snd->isFromArchive = 0;
+        snd->isMapped      = 0;
+        snd->file.msvcFile = 0;
+        snd->fileSize      = 0;
+        snd->mapPosition   = 0;
     }
     m_sndFile = snd; /* bug of the original kept: used without a NULL test */
     if (!TryFileExOpen(FileEx_Base(snd), "snd\\0.snd", 6, 1, SOUNDMANAGER_CPP, 0x3B6, true)) {
@@ -607,9 +607,9 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
             f.vptr = VTBL_IFile_base;
             f.name.Init("test");
             f.delimiters.InitEmpty();
-            f.field2c = 0;
+            f.msvcFile = 0;
             f.vptr    = VTBL_CFile;
-            f.field14 = 1;
+            f.isTextMode = 1;
             f.delimiters.Assign(" /\n\r\t", 5);
 
             bool ok = TryOpenClose(&f, &file);

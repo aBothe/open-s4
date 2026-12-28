@@ -154,10 +154,10 @@ void CEndStatistic::Store(game::statistics::CStatistic stats)
     if (hasGameInfo)
         gameInfo = *(int *)((char *)CGameType::Current() + 0x38);
     for (int p = 1; p <= numPlayers; p++) {
-        msvc6::MsvcWString tmp;
-        S4R_PlayerRecordName(&tmp, p);
-        MSVCP60_WAssignStr(&names[p], &tmp, 0, MSVCP60_Wnpos);
-        tmp.Free();
+        msvc6::MsvcWString playerName;
+        S4R_PlayerRecordName(&playerName, p);
+        MSVCP60_WAssignStr(&names[p], &playerName, 0, MSVCP60_Wnpos);
+        playerName.Free();
         race[p]  = game::CPlayerManager::Info(p).race;
         color[p] = static_cast<int>(game::CPlayerManager::Info(p).colour);
         team[p]  = game::CPlayerManager::Team(p);

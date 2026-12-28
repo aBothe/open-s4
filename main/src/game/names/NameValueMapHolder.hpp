@@ -37,6 +37,9 @@ static_assert(sizeof(NameValueMapHolder) == 8, "NameValueMapHolder is a pair of 
 /* hook entry: 0x48FE80 (cdecl, no arguments; ret 0; returns the holder) */
 game::names::NameValueMapHolder *CC_CDECL S4R_NameValueMapHolder_Instance();
 
+/* hook entry: 0x48FF00 (cdecl, no arguments; ret 0) */
+void CC_CDECL S4R_NameValueMapHolder_Destroy();
+
 /* hook entry: 0x4963D0 (cdecl, no arguments; ret 0) */
 void CC_CDECL S4R_NameValueMapHolder_ReleaseTable();
 

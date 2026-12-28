@@ -76,8 +76,8 @@ CSlaveRole *CSlaveRole::Construct()
     game::roles::ISettlerRole::Construct();
     *reinterpret_cast<uintptr_t *>(this) = SLAVE_VTABLE;
     Dword2C() = SLAVE_WALK_NOTHING;
-    field30 = -1;
-    field34 = 0;
+    reservedCellY = -1;
+    spiralCursor = 0;
     return this;
 }
 
@@ -97,8 +97,8 @@ CSlaveRole &CSlaveRole::Load(msvc6::IStream &stream)
         game::roles::ThrowSettlerLoadError();
 
     stream >> reinterpret_cast<int *>(&Dword2C());
-    stream >> reinterpret_cast<int *>(&field30);
-    stream >> reinterpret_cast<int *>(&field34);
+    stream >> reinterpret_cast<int *>(&reservedCellY);
+    stream >> reinterpret_cast<int *>(&spiralCursor);
     return *this;
 }
 
@@ -110,8 +110,8 @@ void CSlaveRole::Dump(msvc6::OStream &stream)
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (int)(Dword2C()) << (char)(' ');
-    s << (char)(' ') << (int)(field30) << (char)(' ');
-    s << (char)(' ') << (int)(field34) << (char)(' ');
+    s << (char)(' ') << (int)(reservedCellY) << (char)(' ');
+    s << (char)(' ') << (int)(spiralCursor) << (char)(' ');
 }
 
 /* 0x45A2C0 (thiscall, one argument: the flags; ret 4) */
@@ -155,8 +155,8 @@ void CSlaveRole::Reset(game::simulation::ObjectBase *settler)
 {
     CleanWalk(settler);
     Dword2C() = SLAVE_WALK_NOTHING;
-    field30 = -1;
-    field34 = 0;
+    reservedCellY = -1;
+    spiralCursor = 0;
 }
 
 /* 0x45B050 (thiscall, one argument; ret 4). The argument is not read by the original. */
@@ -551,19 +551,19 @@ static void AddReleaseRecord()
 }
 
 /* 0x45B090 (thiscall, no arguments; ret 0): when the role's x (+0x2C, the dword Dword2C) is not negative, the cell flag bit 0x20
-   of the cell at base + width * y + x is cleared (y is field30, the base the pointer at 0x681CF0, the width the global at
+   of the cell at base + width * y + x is cleared (y is reservedCellY, the base the pointer at 0x681CF0, the width the global at
    0x6829A8). Then both dwords become -1. Called by Release, StateSwitch (state 16) and the event switch (type 1). */
 void CSlaveRole::ReleaseCellFlag()
 {
     int32_t x = Dword2C();
     if (x < 0)
         return;
-    int32_t y = field30;
+    int32_t y = reservedCellY;
     uint8_t *cells = game::map::Landscape::Get().CellFlags();
     uint8_t *cell = cells + game::map::Landscape::Get().Size() * y + x;
     *cell &= CELL_FLAG_CLEAR_20;
     Dword2C() = -1;
-    field30 = -1;
+    reservedCellY = -1;
 }
 
 /* 0x45B060 (thiscall, two arguments: x, y; ret 8): the mirror of ReleaseCellFlag. The dword +0x2C becomes x, +0x30 becomes y,
@@ -571,7 +571,7 @@ void CSlaveRole::ReleaseCellFlag()
 void CSlaveRole::ReserveCell(int x, int y)
 {
     Dword2C() = x;
-    field30 = y;
+    reservedCellY = y;
     uint8_t *cells = game::map::Landscape::Get().CellFlags();
     cells[game::map::Landscape::Get().Size() * y + x] |= 0x20;
 }
@@ -608,7 +608,7 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
     uint32_t callbackAddr = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(siteRecord));
     auto callback = reinterpret_cast<int(CC_CDECL *)(int, int, int)>(static_cast<uintptr_t>(callbackAddr));
     int limit = game::CellOffsetTable::LastStepOfRing(static_cast<uint32_t>(radius));
-    int32_t startCursor = field34;
+    int32_t startCursor = spiralCursor;
     int32_t end = static_cast<int32_t>(static_cast<uint32_t>(startCursor) + SPIRAL_STEPS);
     if (startCursor >= end)
         return false; /* kept from 0x45ADB0: only true when the cursor wraps */
@@ -617,9 +617,9 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
     int32_t cursor = startCursor;
     for (;;) {
         ++cursor;
-        field34 = cursor;
+        spiralCursor = cursor;
         if (cursor > limit) {
-            field34 = 0;
+            spiralCursor = 0;
             return false;
         }
         int dx = game::CellOffsetTable::StepDx(static_cast<uint32_t>(cursor));
@@ -647,7 +647,7 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
                 return true;
             }
         }
-        if (field34 >= end)
+        if (spiralCursor >= end)
             return false;
     }
 }

@@ -2,12 +2,12 @@
  * ObjectDrawSlot6.cpp - GfxEngine.dll 0x18C16B70, a software object draw (slot 6 of ObjectProcs).
  * The same blitter as ObjectDrawSlot4 (0x18C1E790; the states and the stream are identical, the listings match apart
  * from the header). Only the lookups of the header differ: the source row is ObjectDrawGlobals::SourceRowOf(info), and
- * the record is ObjectDrawGlobals::RecordOf(a5, info) (index a5 + 20 * info).
+ * the record is ObjectDrawGlobals::RecordOf(recordSlot, info) (index recordSlot + 20 * info).
  *
  * GUESS: the names of the draw, its states and its stream codes. What the listing does, as far as it was read:
- *  - The record at ObjectDrawGlobals::RecordOf(a5, info): words 0 and 1 (source columns and rows) index the size table; words 2
+ *  - The record at ObjectDrawGlobals::RecordOf(recordSlot, info): words 0 and 1 (source columns and rows) index the size table; words 2
  *    and 3 are offsets scaled by OffsetScale() into pixels (ScaleRound). The stream starts 12 bytes into the record.
- *  - The source row (256 pixels) is scaled by PixelShade::Scale with factor a1; the result is rowBuf.
+ *  - The source row (256 pixels) is scaled by PixelShade::Scale with factor shadeFactor; the result is rowBuf.
  *  - Rows are walked from top to bottom. Per row the stream is read one source column per byte:
  *      byte >= 2: one output pixel of colour rowBuf[byte] (the accumulator adds the step per column and writes a
  *                 pixel for each whole 1.0 of it);
@@ -303,15 +303,15 @@ void ObjectDrawSlot6::Blit::Execute()
     }
 }
 
-uint8_t CC_CDECL ObjectDrawSlot6::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawSlot6::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t recordSlot, uint32_t unusedSixth)
 {
-    (void)a6;
+    (void)unusedSixth;
     /* listing 18C16B76..18C16B88: the row of this info; NULL gives 0 before the record is looked up */
     uint16_t *row = ObjectDrawGlobals::SourceRowOf(info);
     if (row == NULL)
         return 0;
-    /* listing 18C16B93..18C16B9C: the record index, in dwords, is a5 + 20 * info (lea eax, [eax + eax*4]; lea edx, [ecx + eax*4]) */
-    const uint8_t *record = ObjectDrawGlobals::RecordOf(a5, info);
+    /* listing 18C16B93..18C16B9C: the record index, in dwords, is recordSlot + 20 * info (lea eax, [eax + eax*4]; lea edx, [ecx + eax*4]) */
+    const uint8_t *record = ObjectDrawGlobals::RecordOf(recordSlot, info);
     if (record == NULL)
         return 1;
 
@@ -334,7 +334,7 @@ uint8_t CC_CDECL ObjectDrawSlot6::Run(uint32_t a1, int32_t x, int32_t y, uint32_
     if (Add32(top, height) < 0)
         return 1;
 
-    engine::gfxengine::PixelShade::Scale(&row, (int32_t)a1);
+    engine::gfxengine::PixelShade::Scale(&row, (int32_t)shadeFactor);
 
     Blit b = {};
     b.clipped = left < 0 || Add32(left, width) >= ObjectDrawGlobals::ClipRight();

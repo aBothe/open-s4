@@ -70,7 +70,7 @@ bool HelpsWoundedAllies(ObjectBase *settler)
     const auto *const soldier = static_cast<const settlers::CSoldierRole *>(msvc6::RTDynamicCast(
         static_cast<game::simulation::CSettler *>(settler)->role, 0, game::RttiTypes::ISettlerRole(),
         game::RttiTypes::CSoldierRole(), 0));
-    return soldier != nullptr && soldier->byte49 > 0;
+    return soldier != nullptr && soldier->attackCharges > 0;
 }
 
 /* the object id of the cell (x, y) of the spiral search, 0 when the cell is outside the map */

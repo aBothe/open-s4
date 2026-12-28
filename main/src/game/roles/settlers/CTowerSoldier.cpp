@@ -98,7 +98,7 @@ CTowerSoldier &CTowerSoldier::Load(msvc6::IStream &stream)
     byte2D = ReadByteField(stream);
     byte2E = ReadByteField(stream);
     byte2F = ReadByteField(stream);
-    stream >> &field30;
+    stream >> &lastEventTick;
     return *this;
 }
 
@@ -121,13 +121,13 @@ CTowerSoldier *CTowerSoldier::Construct()
     byte2D = 0;
     byte2E = 0;
     byte2F = 0;
-    field30 = 0;
+    lastEventTick = 0;
     return this;
 }
 
 /* 0x45F540 (thiscall, three arguments: the index (byte), the mode (dword) and the flag (byte); ret 0xC). The stores come in the
    order of the listing: +0x2C, +0x2D (the low byte of the mode), +0x2E; then the mode is compared with 3 (dword compare). Other
-   modes: field30 = 0 and eax = the mode. Mode 3: field30 = the clock's tick and eax = the clock object's pointer (the global
+   modes: lastEventTick = 0 and eax = the mode. Mode 3: lastEventTick = the clock's tick and eax = the clock object's pointer (the global
    0xA32A04). No EH frame. */
 uint32_t CTowerSoldier::SetAssignment(uint8_t index, uint32_t mode, uint8_t flag)
 {
@@ -135,10 +135,10 @@ uint32_t CTowerSoldier::SetAssignment(uint8_t index, uint32_t mode, uint8_t flag
     byte2D = static_cast<uint8_t>(mode);
     byte2E = flag;
     if (mode != 3) {
-        field30 = 0;
+        lastEventTick = 0;
         return mode;
     }
-    field30 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
+    lastEventTick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::CGameClock::Instance()));
 }
 
@@ -385,11 +385,11 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         MovingOf(settler).AddFlag(ClassValue(0xDu) | ObjectFlags::Visible | ObjectFlags::Bit16);
 
         const game::RaceKind race = MovingOf(settler).Race();
-        const uint32_t k = MovingOf(settler).type + 70u * static_cast<uint32_t>(race);
-        const game::roles::SettlerTypeEntry &entry = game::roles::SettlerTypeEntry::At(k);
+        const uint32_t typeIndex = MovingOf(settler).type + 70u * static_cast<uint32_t>(race);
+        const game::roles::SettlerTypeEntry &entry = game::roles::SettlerTypeEntry::At(typeIndex);
         const uint8_t *table = entry.WordTable();
-        const uint16_t p = *reinterpret_cast<const uint16_t *>(table + 2);
-        SendGoalToSettler(settler, race, p);
+        const uint16_t goalWord = *reinterpret_cast<const uint16_t *>(table + 2);
+        SendGoalToSettler(settler, race, goalWord);
 
         /* the direction to the target object (word +0x22) */
         const game::map::MapPosition target = CObjectList::Instance()[taskObjectId]->pos;
@@ -444,7 +444,7 @@ void CTowerSoldier::LogicStep(game::simulation::ObjectBase *settler)
 void CTowerSoldier::Slot17(int unused)
 {
     (void)unused;
-    field30 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
+    lastEventTick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
 }
 
 /* 0x45EEA0 (virtual slot 9; thiscall, one argument; ret 4). The same as CSlaveRole::ReleaseStep. */
@@ -507,13 +507,13 @@ static uint8_t SettlerGoalByte(const game::simulation::ObjectBase *s)
    types go to the sender's virtual slot 6 with the kind, the settler's position and the target's position */
 static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object, int kind)
 {
-    const uint32_t n = static_cast<unsigned>(ISettlerRole::MovingOf(settler).Race());
-    const uint32_t c = object->type + 83u * n;
-    const uint32_t m = self.byte2C;
-    /* the building-type table: 0x350-byte records, the index c */
-    const uint8_t *p = game::roles::buildings::BuildingTypeEntry(c);
-    const uint32_t valueA = *reinterpret_cast<const uint32_t *>(p + 4 * (3 * m + 57));
-    const uint32_t valueB = *reinterpret_cast<const uint32_t *>(p + 4 * (3 * m) + 0xE0);
+    const uint32_t raceIndex = static_cast<unsigned>(ISettlerRole::MovingOf(settler).Race());
+    const uint32_t buildingTypeIndex = object->type + 83u * raceIndex;
+    const uint32_t assignmentIndex = self.byte2C;
+    /* the building-type table: 0x350-byte records, the index buildingTypeIndex */
+    const uint8_t *buildingTypeEntry = game::roles::buildings::BuildingTypeEntry(buildingTypeIndex);
+    const uint32_t valueA = *reinterpret_cast<const uint32_t *>(buildingTypeEntry + 4 * (3 * assignmentIndex + 57));
+    const uint32_t valueB = *reinterpret_cast<const uint32_t *>(buildingTypeEntry + 4 * (3 * assignmentIndex) + 0xE0);
 
     void *logic = game::simulation::CLogic::Current();
     void *sender = *reinterpret_cast<void **>(static_cast<uint8_t *>(logic) + 0x24);
@@ -527,9 +527,9 @@ static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *sett
    direction byte takes the role's byte +0x2E; then the walker's goal (index 2) and, for the settler's state 3, the sender block */
 static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object, int found)
 {
-    const uint8_t cl = SettlerGoalByte(settler);
+    const uint8_t settlerGoalByte = SettlerGoalByte(settler);
     self.taskObjectId = static_cast<uint16_t>(found);
-    self.byte2F = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x00731E30) + cl);
+    self.byte2F = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x00731E30) + settlerGoalByte);
     ISettlerRole::MovingOf(settler).heading = static_cast<game::map::Heading>(self.byte2E);
     game::roles::GoalTable::SendIndexed(settler, 2);
     if (ISettlerRole::MovingOf(settler).FlagClass() == 3)
@@ -549,8 +549,8 @@ static void DefaultTask(CTowerSoldier &self, game::simulation::ObjectBase *settl
         return;
     }
     const uint32_t draw = game::CGameType::Running().random.Next() & 3;
-    const int value = 4 + (self.byte2D != 3 ? 0x1B : 0) - static_cast<int>(draw);
-    settler->RegisterForLogicUpdate(value);
+    const int logicUpdateValue = 4 + (self.byte2D != 3 ? 0x1B : 0) - static_cast<int>(draw);
+    settler->RegisterForLogicUpdate(logicUpdateValue);
 }
 
 /* the rival case (0x45ECAB): the rival target of the settler's owner group at the settler's position; a target (word +0x22)
@@ -593,7 +593,7 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
 }
 
 /* the third case (0x45EDBC): a neighbour building (the team table entry 0x731E50); the flag is set when the settler's
-   kind byte at 0x72E0B4 is 3; without a building, the tick delay (field30 + 45) decides between the default and the
+   kind byte at 0x72E0B4 is 3; without a building, the tick delay (lastEventTick + 45) decides between the default and the
    notification of the role */
 static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object)
 {
@@ -604,7 +604,7 @@ static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler
         AttachFound(self, settler, object, nb, 0x00731E50u, flag);
         return;
     }
-    const uint32_t threshold = self.field30 + 0x2D;
+    const uint32_t threshold = self.lastEventTick + 0x2D;
     if (static_cast<uint32_t>(game::CGameClock::Instance().GetTick()) < threshold) {
         DefaultTask(self, settler);
         return;
@@ -621,14 +621,14 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
         if (target != nullptr && target->HasFlag(ObjectFlags::Bit25)) {
             const uint32_t owner = MovingOf(settler).Player();
             const uint32_t tableValue = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007964F8u + 4392u * owner));
-            const int value = static_cast<int>(tableValue * byte2F + 0x7F) >> 8;
+            const int notifyValue = static_cast<int>(tableValue * byte2F + 0x7F) >> 8;
             const uint32_t targetOwner = target->Player();
             if (targetOwner == static_cast<uint32_t>(::game::CPlayerManager::LocalPlayer())) {
                 const uint32_t pos = static_cast<uint32_t>(static_cast<int>(target->pos));
                 game::AlertSlots::Instance().Add(PosX(pos), PosY(pos));
             }
-            target->CallNotifyWithValue(static_cast<uint32_t>(value), owner);
-            field30 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
+            target->CallNotifyWithValue(static_cast<uint32_t>(notifyValue), owner);
+            lastEventTick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
         }
     } else if (state != 17) {
         return;
@@ -702,7 +702,7 @@ void game::roles::settlers::CTowerSoldier::Dump(msvc6::OStream &stream)
     s << (char)(' ') << (int)(byte2D) << (char)(' ');
     s << (char)(' ') << (int)(byte2E) << (char)(' ');
     s << (char)(' ') << (int)(byte2F) << (char)(' ');
-    s << (char)(' ') << (unsigned)(field30) << (char)(' ');
+    s << (char)(' ') << (unsigned)(lastEventTick) << (char)(' ');
 }
 
 /* hook entry: 0x45E990 (see Dump) */

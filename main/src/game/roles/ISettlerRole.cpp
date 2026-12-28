@@ -144,11 +144,11 @@ float ReadFloatToken(msvc6::IStream &stream)
     do {
         stream.InRead(buf, 1);
     } while (buf[0] == ' ');
-    char *p = buf + 1;
+    char *cursor = buf + 1;
     for (;;) {
-        stream.InRead(p, 1);
-        const bool space = *p == ' ';
-        ++p;
+        stream.InRead(cursor, 1);
+        const bool space = *cursor == ' ';
+        ++cursor;
         if (space)
             break;
     }
@@ -753,8 +753,8 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::t
     /* the Gfx sequence: the first job of the settler's race and sequence word, then its frame count */
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const int race = static_cast<int>(MovingOf(settler).Race());
-    unsigned first = S4R_GfxSettlerFirstJob(gfx, race, MovingOf(settler).type);
-    unsigned frames = S4R_GfxSettlerFrames(gfx, race, static_cast<int>(first), 2);
+    unsigned firstJob = S4R_GfxSettlerFirstJob(gfx, race, MovingOf(settler).type);
+    unsigned frames = S4R_GfxSettlerFrames(gfx, race, static_cast<int>(firstJob), 2);
 
     /* the first record (type 7), the rest of it zero */
     game::tasks::CEntityTask rec = {};
@@ -765,7 +765,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::t
     rec.frames = static_cast<uint8_t>(frames);
     rec.x = static_cast<uint16_t>(wordA);
     rec.y = static_cast<uint16_t>(wordB);
-    rec.gfxJob = static_cast<uint16_t>(first);
+    rec.gfxJob = static_cast<uint16_t>(firstJob);
     rec.visible = 1;
     rec.forward = 1;
     walk->InsertBefore(headOf(), &rec);

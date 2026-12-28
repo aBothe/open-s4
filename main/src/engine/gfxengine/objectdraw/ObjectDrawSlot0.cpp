@@ -1,7 +1,7 @@
 /*
  * ObjectDrawSlot0.cpp - the software object draw at GfxEngine.dll 0x18C160A0 (ObjectDrawSlot0.hpp).
  *
- * What it draws: an RLE object, scaled by two offsets and the zoom factor. The info block (cdecl a4) has the stream
+ * What it draws: an RLE object, scaled by two offsets and the zoom factor. The info block (cdecl, fourth argument) has the stream
  * pointer at +0 (taken and cleared), a data block at +4 (0x180 bytes are copied to 0x18C74A40; a palette row is copied
  * from it, and from 0x18C737E0 + palette * 64), flags at +0x14 / +0x15 / +0x16 (a record index each, into the queues
  * after the draw) and the palette index at +0x2CB. Copies: 0x180 bytes from data to 0x18C74A40; 64 bytes from
@@ -16,7 +16,7 @@
  * are C++ locals here.
  *
  * The code keeps the original's control flow (labels, the same compares: signed jl/jg for the accumulators and
- * positions, unsigned for the byte compares) so the writes are the same. a1 is the factor of PixelShade::Scale.
+ * positions, unsigned for the byte compares) so the writes are the same. shadeFactor is the factor of PixelShade::Scale.
  * GUESS: the names of the extent table, the queues and the record fields.
  */
 #include <string.h>
@@ -513,10 +513,10 @@ void ObjectDrawSlot0::QueueC(Info *s, int32_t x, int32_t y)
 }
 
 /* ---- the entry: 0x18C160A0 ---- */
-uint8_t CC_CDECL ObjectDrawSlot0::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawSlot0::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth)
 {
-    (void)a5;
-    (void)a6;
+    (void)unusedFifth;
+    (void)unusedSixth;
     Info *s = reinterpret_cast<Info *>(static_cast<uintptr_t>(info));
     if (s->data == 0)
         return 0;
@@ -542,7 +542,7 @@ uint8_t CC_CDECL ObjectDrawSlot0::Run(uint32_t a1, int32_t x, int32_t y, uint32_
                               t0 + xs < ObjectDrawSlot0Globals::ClipLeft() || t1 + ys < 0;
         if (!rejected) {
             uint16_t *row = reinterpret_cast<uint16_t *>(ObjectDrawSlot0Globals::ScratchRow());
-            PixelShade::Scale(&row, static_cast<int32_t>(a1));
+            PixelShade::Scale(&row, static_cast<int32_t>(shadeFactor));
             Blit blit;
             blit.row = row;
             blit.stream = stream + 8;

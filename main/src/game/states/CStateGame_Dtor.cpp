@@ -175,7 +175,7 @@ CStateGame *CStateGame::Construct(int)
         BBSupportTracePrintF(1, "Starting Tick:  %d", ::game::CGameSettings::Current()->m_298);
         BBSupportTracePrintF(1, "Time Delay:\t    %d ms", ::game::CGameSettings::Current()->m_27c);
         BBSupportTracePrintF(1, "Playercount:    %d", ::game::CPlayerManager::NumPlayers());
-        BBSupportTracePrintF(1, "Network:\t\t   %s", ::game::net::CNetGame::Current()->flag04 ? "Host" : "Client");
+        BBSupportTracePrintF(1, "Network:\t\t   %s", ::game::net::CNetGame::Current()->isHost ? "Host" : "Client");
         BBSupportTracePrintF(1, "--------------------------------------------------");
 
         if (Flag54() != 0 && Field70() != 5) {

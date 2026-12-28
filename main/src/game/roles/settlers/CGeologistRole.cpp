@@ -43,7 +43,7 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
-#define GEOLOGIST_FIELD50_WALK 0xC1      /* +0x50 after BeginWalk; its meaning is not known */
+#define GEOLOGIST_NO_REPORT_BASE 0xC1      /* +0x50 after BeginWalk; its meaning is not known */
 
 namespace game {
 namespace roles {
@@ -89,11 +89,11 @@ CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
     }
 
     queueSkipCount = game::roles::ReadByteField(stream);
-    stream >> &field3C;
-    stream >> &field40;
-    stream >> &field44;
-    stream >> &field48;
-    stream >> &field4C;
+    stream >> &targetCellX;
+    stream >> &targetCellY;
+    stream >> &searchRounds;
+    stream >> &spiralBase;
+    stream >> &rotationStep;
     return *this;
 }
 
@@ -117,13 +117,13 @@ void CGeologistRole::BeginWalk(game::simulation::ObjectBase *settler)
     settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17);
     /* the walk's cleanup on the settler (0x526010, the walker's Reregister; the original passes the settler here too) */
     reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
-    field3C = 0;
-    field40 = 0;
+    targetCellX = 0;
+    targetCellY = 0;
     targetPos = 0;
-    field44 = 0;
-    field48 = 0;
-    field4C = 0;
-    field50 = GEOLOGIST_FIELD50_WALK;
+    searchRounds = 0;
+    spiralBase = 0;
+    rotationStep = 0;
+    reportedBase = GEOLOGIST_NO_REPORT_BASE;
 }
 
 /* 0x44CE10 (thiscall, one argument: the settler; ret 4; returns the walk) */
@@ -151,7 +151,7 @@ void CGeologistRole::ResetQueue(game::simulation::ObjectBase *settler)
             queueSkipCount--;
         } while (queueSkipCount != 0);
     }
-    field50 = GEOLOGIST_FIELD50_WALK;
+    reportedBase = GEOLOGIST_NO_REPORT_BASE;
 }
 
 /* 0x44D1B0 (virtual slot 9; thiscall, one argument: the settler; ret 4): the step after a release (see the header) */
@@ -202,11 +202,11 @@ void CGeologistRole::Dump(msvc6::OStream &stream)
         index = 0;
     stream << ' ' << static_cast<int>(index) << ' ';
 
-    stream << ' ' << field3C << ' ';
-    stream << ' ' << field40 << ' ';
-    stream << ' ' << field44 << ' ';
-    stream << ' ' << field48 << ' ';
-    stream << ' ' << field4C << ' ';
+    stream << ' ' << targetCellX << ' ';
+    stream << ' ' << targetCellY << ' ';
+    stream << ' ' << searchRounds << ' ';
+    stream << ' ' << spiralBase << ' ';
+    stream << ' ' << rotationStep << ' ';
 }
 
 /* 0x452D90 (thiscall, no arguments; ret 0) */
@@ -260,9 +260,9 @@ static void ClearTargetMark(int packed)
    left and right neighbours, the cell above (and its left neighbour) and the cell below (and its right neighbour) must all be 0.
    With b 0 the flag byte (0x681CF0) mask is 0x79; with b set the cell needs bit 0x20 and the mask is 0x59. A set mask bit fails.
    The word of 0x681E08 must be 0, or b must be set. */
-bool game::roles::settlers::CGeologistRole::CellTest(int x, int y, int a, bool b)
+bool game::roles::settlers::CGeologistRole::CellTest(int x, int y, int cellIsAbove, bool requireFlag20)
 {
-    (void)a;
+    (void)cellIsAbove;
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (!(static_cast<uint32_t>(x) < width && static_cast<uint32_t>(y) < width))
         return false;
@@ -283,7 +283,7 @@ bool game::roles::settlers::CGeologistRole::CellTest(int x, int y, int a, bool b
 
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     uint8_t mask = 0x79;
-    if (b) {
+    if (requireFlag20) {
         if ((flags[index] & 0x20) == 0)
             return false;
         mask = 0x59;
@@ -292,18 +292,18 @@ bool game::roles::settlers::CGeologistRole::CellTest(int x, int y, int a, bool b
         return false;
     if (game::map::Landscape::Get().CellWords()[index] == 0)
         return true;
-    return b;
+    return requireFlag20;
 }
 
 /* 0x44D550 (thiscall, one argument: the settler; ret 4; returns al). The order of the original:
    - the settler's tile record key (low word of the record of the tile at the cell) must equal the key of the cell above it;
      otherwise false;
-   - for the 0x40 spiral offsets from field48 (dy at the byte, dx at the byte before it; the table at 0x66E6ED, four bytes each):
+   - for the 0x40 spiral offsets from spiralBase (dy at the byte, dx at the byte before it; the table at 0x66E6ED, four bytes each):
      the candidate (x + dx, y + dy) passes CellTest(.., 0, 0) and CellTest(.., up, 1, 0); each passing candidate counts (the count
      stops the search after 0x20); the metric M = 3*((87C)^2 + (50(2D-C))^2) + (87A)^2 + (50(2B-A))^2 with
-     A = cy - field40, B = cx - field3C, C = cy - y, D = cx - x (unsigned 32-bit wrap); the smallest M wins, the first on a tie stays;
+     A = cy - targetCellY, B = cx - targetCellX, C = cy - y, D = cx - x (unsigned 32-bit wrap); the smallest M wins, the first on a tie stays;
    - no candidate: false. Otherwise the old target's marks are cleared (ClearTargetMark), the best cell and the cell above it are
-     marked 0x20, field48 and field44 become 0, the target becomes the best cell, and true. */
+     marked 0x20, spiralBase and searchRounds become 0, the target becomes the best cell, and true. */
 bool game::roles::settlers::CGeologistRole::SearchTarget(game::simulation::ObjectBase *settler)
 {
     const int32_t width = game::map::Landscape::Get().Size();
@@ -321,16 +321,16 @@ bool game::roles::settlers::CGeologistRole::SearchTarget(game::simulation::Objec
     int32_t bestY = 0;
     uint32_t bestMetric = 0xFFFFFFFFu;
     int32_t count = 0;
-    const int32_t end = field48 + 0x40;
-    for (int32_t i = field48; i < end; ++i) {
+    const int32_t end = spiralBase + 0x40;
+    for (int32_t i = spiralBase; i < end; ++i) {
         const int32_t dy = spiral[4 * i];
         const int32_t dx = spiral[4 * i - 1];
         const int32_t cx = x + dx;
         const int32_t cy = y + dy;
         if (CellTest(cx, cy, 0, false) && CellTest(cx, cy - 1, 1, false)) {
             ++count;
-            const uint32_t A = static_cast<uint32_t>(cy - field40);
-            const uint32_t B = static_cast<uint32_t>(cx - field3C);
+            const uint32_t A = static_cast<uint32_t>(cy - targetCellY);
+            const uint32_t B = static_cast<uint32_t>(cx - targetCellX);
             const uint32_t C = static_cast<uint32_t>(cy - y);
             const uint32_t D = static_cast<uint32_t>(cx - x);
             const uint32_t c87 = 87u * C;
@@ -357,8 +357,8 @@ bool game::roles::settlers::CGeologistRole::SearchTarget(game::simulation::Objec
     uint8_t *cells = game::map::Landscape::Get().CellFlags();
     cells[width * bestY + bestX] |= 0x20;
     cells[width * (bestY - 1) + bestX] |= 0x20;
-    field48 = 0;
-    field44 = 0;
+    spiralBase = 0;
+    searchRounds = 0;
     targetPos = static_cast<int>((static_cast<uint32_t>(bestY) << 16) + static_cast<uint32_t>(bestX));
     return true;
 }
@@ -406,7 +406,7 @@ void CGeologistRole::WorkStep(game::simulation::ObjectBase *settler)
       loop never ends while its control byte stays below 4. The volatile read only keeps the compiler from assuming it ends.
    6. The settler's player must be the local player (0x7D2080), or the function ends.
    7. count >= 5: the message 0x78F (base 0xC2), 0x790 (0xC5), 0x791 (0xC8), 0x792 (0xCB) or 0x793 (0xCE) goes to the settler's
-      player at (sx, sy). 1 <= count <= 4: ends when field50 already holds base; else field50 = base and the message 0x77F to
+      player at (sx, sy). 1 <= count <= 4: ends when reportedBase already holds base; else reportedBase = base and the message 0x77F to
       0x783 goes out in the same order. count 0: nothing. */
 void CGeologistRole::ReportDeposits(game::simulation::ObjectBase *settler)
 {
@@ -491,15 +491,15 @@ void CGeologistRole::ReportDeposits(game::simulation::ObjectBase *settler)
     }
     if (count == 0)
         return;
-    if (field50 == base)
+    if (reportedBase == base)
         return;
-    field50 = base;
+    reportedBase = base;
     if (index >= 0)
         game::CTextMsgHandler::ShowMessageAt(0x77F + index, static_cast<int32_t>(player), sx, sy);
 }
 
 /* 0x44D530 (thiscall, one argument: the settler; ret 4). The role's state (byte +4) becomes 0x11, then the settler registers
-   for the logic update with 1. Called by LogicStep, state 13, when field44 passes 0x38. Reads no other field. */
+   for the logic update with 1. Called by LogicStep, state 13, when searchRounds passes 0x38. Reads no other field. */
 void CGeologistRole::EnterWaitState(game::simulation::ObjectBase *settler)
 {
     state = 0x11;
@@ -534,9 +534,9 @@ void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
             game::roles::ISettlerRole::ReleaseStep(settler);
             return;
         }
-        field48 += 0x40;
-        ++field44;
-        if (field44 > 0x38) {
+        spiralBase += 0x40;
+        ++searchRounds;
+        if (searchRounds > 0x38) {
             EnterWaitState(settler);
             return;
         }
@@ -569,9 +569,9 @@ void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
         const int packed = static_cast<int>(settler->pos);
         const int x = packed & 0xFFFF;
         const int y = packed >> 16;
-        field4C = field4C + 1;
-        if (field4C > 5)
-            field4C = 0;
+        rotationStep = rotationStep + 1;
+        if (rotationStep > 5)
+            rotationStep = 0;
         if (CellTest(x, y, 0, true) && CellTest(x, y - 1, 1, true)) {
             mover.action = game::EntityAction::InPlace;
             settler->RegisterForLogicUpdate(static_cast<int>(duration));
@@ -595,7 +595,7 @@ void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
    on the event type (the table at 0x44D508, the targets at 0x44D4EA, 0x44D48C, 0x44D22F, 0x44D2DD, 0x44D41D). */
 void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
 {
-    field50 = GEOLOGIST_FIELD50_WALK;
+    reportedBase = GEOLOGIST_NO_REPORT_BASE;
     const game::RaceKind kind = settler->Race();
 
     switch (ev->type) {
@@ -624,10 +624,10 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
         if ((ev->objectId & 4) != 0) {
             word = 0xB2;
         } else {
-            field48 = 0;
-            field44 = 0;
-            field3C = x;
-            field40 = y;
+            spiralBase = 0;
+            searchRounds = 0;
+            targetCellX = x;
+            targetCellY = y;
         }
         SetTargetPos(settler, x, y);
         game::roles::GoalTable::Send(settler, kind, static_cast<uint16_t>(word));
@@ -848,9 +848,9 @@ CC_THISCALL void S4R_CGeologistRole_HandleEvent(game::roles::settlers::CGeologis
     S4R_NO_TAIL_JUMP();
 }
 
-bool CC_STDCALL S4R_CGeologistRole_CellTest(int x, int y, int a, uint8_t b)
+bool CC_STDCALL S4R_CGeologistRole_CellTest(int x, int y, int cellIsAbove, uint8_t requireFlag20)
 {
-    return game::roles::settlers::CGeologistRole::CellTest(x, y, a, b != 0);
+    return game::roles::settlers::CGeologistRole::CellTest(x, y, cellIsAbove, requireFlag20 != 0);
 }
 
 bool CC_THISCALL S4R_CGeologistRole_SearchTarget(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)

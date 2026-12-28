@@ -153,7 +153,7 @@ uint32_t GfxCacheManager::BltStrips(int32_t index, int32_t topHeight, int32_t bo
  * the key and the flag at index keyCount, then counts it. Every early return gives the eax of the original (the low
  * byte is the bool result; the upper bits are those of the value the original had in eax at that point).
  */
-uint32_t GfxCacheManager::AddEntry(float a1, float a2, int32_t width, int32_t height, uint32_t key, uint8_t flag,
+uint32_t GfxCacheManager::AddEntry(float x, float y, int32_t width, int32_t height, uint32_t key, uint8_t flag,
                                    uint32_t *outX, uint32_t *outY)
 {
     if (static_cast<int32_t>(keyCount) >= static_cast<int32_t>(kEntryCount))
@@ -198,8 +198,8 @@ uint32_t GfxCacheManager::AddEntry(float a1, float a2, int32_t width, int32_t he
     entry.y0 = static_cast<uint16_t>(top);
     entry.x1 = static_cast<uint16_t>(left + static_cast<uint32_t>(width));
     entry.y1 = static_cast<uint16_t>(top + static_cast<uint32_t>(height));
-    pairs[n].first = a1;
-    pairs[n].second = a2;
+    pairs[n].first = x;
+    pairs[n].second = y;
     keys[n] = key;
     flags[n] = flag;
 
@@ -376,11 +376,11 @@ uint32_t CC_THISCALL S4R_GfxCacheManager_BltStrips(GfxCacheManager *self, int32_
     return self->BltStrips(index, topHeight, bottomHeight, leftWidth, rightWidth, fxSet);
 }
 
-uint32_t CC_THISCALL S4R_GfxCacheManager_AddEntry(GfxCacheManager *self, float a1, float a2, int32_t width,
+uint32_t CC_THISCALL S4R_GfxCacheManager_AddEntry(GfxCacheManager *self, float x, float y, int32_t width,
                                                   int32_t height, uint32_t key, uint8_t flag, uint32_t *outX,
                                                   uint32_t *outY)
 {
-    return self->AddEntry(a1, a2, width, height, key, flag, outX, outY);
+    return self->AddEntry(x, y, width, height, key, flag, outX, outY);
 }
 
 uint32_t CC_THISCALL S4R_GfxCacheManager_ClearEntries(GfxCacheManager *self) { return self->ClearEntries(); }

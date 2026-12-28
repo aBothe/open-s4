@@ -14,7 +14,7 @@
      entity   = anim value of the 'entity' text, -1 as 0 (low byte)
      direction= atoi('dir') (low byte)
      duration = atoi('duration'), or the GfxManager lookup byte when that is 0 (low byte)
-     reserved08 = the GfxManager lookup byte (0x585FA0 with kind, jobPart, the clamped dir: 0 when dir is -1)
+     lookupByte = the GfxManager lookup byte (0x585FA0 with kind, jobPart, the clamped dir: 0 when dir is -1)
      trigger  = name value (map) of the 'trigger' text (low byte)
      x, y, jobPart = atoi('x'), atoi('y'), the anim value of 'jobPart' (-1 kept)
      visible, forward = atoi('visible') != 0, atoi('forward') != 0.
@@ -92,7 +92,7 @@ void LoadJob(AdvXmlDocument *document, void *map, void *gfx, GoalTable *self, ui
     record.entity = entityByte;
     record.direction = static_cast<uint8_t>(dir);
     record.duration = durationByte;
-    record.reserved08 = lookupByte;
+    record.lookupByte = lookupByte;
     record.trigger = static_cast<uint8_t>(trigger);
     record.x = static_cast<uint16_t>(x);
     record.y = static_cast<uint16_t>(y);

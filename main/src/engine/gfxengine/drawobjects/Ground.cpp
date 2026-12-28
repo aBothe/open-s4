@@ -40,8 +40,8 @@ constexpr ObjectProcSlot kGroundSlot = ObjectProcSlot::GroundAnimation; /* 0x18C
 constexpr uint8_t kMarkerBit = 0x80;
 
 /* the draws as the listing calls them: cdecl, the caller removes its arguments (four for slot 4, five for slot 6) */
-typedef uint8_t(CC_CDECL *Draw4Fn)(uint32_t a1, int32_t x, int32_t y, uint32_t info);
-typedef uint8_t(CC_CDECL *Draw5Fn)(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5);
+typedef uint8_t(CC_CDECL *Draw4Fn)(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info);
+typedef uint8_t(CC_CDECL *Draw5Fn)(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t recordSlot);
 
 template <typename Fn>
 Fn ObjectProc(ObjectProcSlot slot)

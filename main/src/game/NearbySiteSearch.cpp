@@ -19,45 +19,45 @@ constexpr uintptr_t kCountTableAddress = 0x0066E5BEu;  /* uint16 per index, inde
 constexpr uintptr_t kOffsetTableAddress = 0x0066E6ECu; /* int8 x at +0, int8 y at +1, entry stride 4 */
 
 constexpr uintptr_t kFlagCallee = 0x004262E0u;         /* cdecl (index): 1 for two building-kind codes, else 0 */
-constexpr uintptr_t kProbeCallee = 0x00427610u;        /* thiscall (x, y, a3, a4, delta), ret 0x14 */
-constexpr uintptr_t kPlaceCallee = 0x00424750u;        /* thiscall (x, y, a3, a4, zero), ret 0x14 */
+constexpr uintptr_t kProbeCallee = 0x00427610u;        /* thiscall (x, y, third, kindCode, delta), ret 0x14 */
+constexpr uintptr_t kPlaceCallee = 0x00424750u;        /* thiscall (x, y, third, kindCode, zero), ret 0x14 */
 constexpr uintptr_t kMarkCallee = 0x00426C20u;         /* thiscall (index, zero), ret 8 */
 
 typedef uint8_t (CC_CDECL *NearbyFlagFn)(int32_t index);
-typedef int32_t (CC_THISCALL *NearbyProbeFn)(void *self, int32_t x, int32_t y, int32_t a3, int32_t a4, int32_t delta);
-typedef int32_t (CC_THISCALL *NearbyPlaceFn)(void *self, int32_t x, int32_t y, int32_t a3, int32_t a4, int32_t zero);
+typedef int32_t (CC_THISCALL *NearbyProbeFn)(void *self, int32_t x, int32_t y, int32_t third, int32_t kindCode, int32_t delta);
+typedef int32_t (CC_THISCALL *NearbyPlaceFn)(void *self, int32_t x, int32_t y, int32_t third, int32_t kindCode, int32_t zero);
 typedef void (CC_THISCALL *NearbyMarkFn)(void *self, int32_t index, int32_t zero);
 
 } /* namespace */
 
-int32_t CC_THISCALL S4R_SearchNearbySites_424940(game::buildings::CBuildingLists *self, int32_t arg1, int32_t arg2, int32_t arg3, int32_t arg4,
-                                                 int32_t arg5, int32_t arg6)
+int32_t CC_THISCALL S4R_SearchNearbySites_424940(game::buildings::CBuildingLists *self, int32_t centerX, int32_t centerY, int32_t third, int32_t kindCode,
+                                                 int32_t unusedArg5, int32_t ringArgument)
 {
-    (void)arg5;
+    (void)unusedArg5;
 
-    int32_t index = arg6;
+    int32_t index = ringArgument;
     if (index < 0) {
         index = 0x18;
     } else if (index >= 0x4B) {
         index = 0x4A;
     }
 
-    const bool flag = reinterpret_cast<NearbyFlagFn>(kFlagCallee)(arg4) != 0;
+    const bool flag = reinterpret_cast<NearbyFlagFn>(kFlagCallee)(kindCode) != 0;
     const int32_t delta = flag ? 2 : 0;
 
     const uint32_t count = *reinterpret_cast<const uint16_t *>(kCountTableAddress + 4u * static_cast<uint32_t>(index));
     for (uint32_t i = 0; i < count; ++i) {
         const uintptr_t entry = kOffsetTableAddress + 4u * static_cast<uintptr_t>(i);
-        const int32_t x = static_cast<int32_t>(*reinterpret_cast<const int8_t *>(entry)) + arg1;
-        const int32_t y = static_cast<int32_t>(*reinterpret_cast<const int8_t *>(entry + 1u)) + arg2;
+        const int32_t x = static_cast<int32_t>(*reinterpret_cast<const int8_t *>(entry)) + centerX;
+        const int32_t y = static_cast<int32_t>(*reinterpret_cast<const int8_t *>(entry + 1u)) + centerY;
 
         const uint32_t limit = static_cast<uint32_t>(::game::map::Landscape::SizeGlobal());
         if (static_cast<uint32_t>(x) >= limit || static_cast<uint32_t>(y) >= limit) {
             continue;
         }
 
-        if (reinterpret_cast<NearbyProbeFn>(kProbeCallee)(self, x, y, arg3, arg4, delta) != 0) {
-            const int32_t result = reinterpret_cast<NearbyPlaceFn>(kPlaceCallee)(self, x, y, arg3, arg4, 0);
+        if (reinterpret_cast<NearbyProbeFn>(kProbeCallee)(self, x, y, third, kindCode, delta) != 0) {
+            const int32_t result = reinterpret_cast<NearbyPlaceFn>(kPlaceCallee)(self, x, y, third, kindCode, 0);
             if (flag) {
                 reinterpret_cast<NearbyMarkFn>(kMarkCallee)(self, result, 0);
             }

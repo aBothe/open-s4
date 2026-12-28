@@ -47,7 +47,7 @@ static_assert(offsetof(MapGenWalkField, OriginY) == 0x28, "MapGenWalkField::Orig
 
 /* hook thunks (the replacements installed at 0x1A806080 and 0x1A806610) */
 engine::mapgenerator::MapGenWalkField *CC_THISCALL MapGenHook_MapGenWalkField_Construct(engine::mapgenerator::MapGenWalkField *self, int32_t size, int32_t extent);
-void CC_THISCALL MapGenHook_MapGenWalkField_Bump(engine::mapgenerator::MapGenWalkField *self, int32_t a1, int32_t a2);
+void CC_THISCALL MapGenHook_MapGenWalkField_Bump(engine::mapgenerator::MapGenWalkField *self, int32_t x, int32_t y);
 /* hook thunk (the replacement installed at 0x1A8060A0, vtable slot 0 of MapGenWalkField) */
 void CC_THISCALL MapGenHook_MapGenWalkField_PlaceMirroredPoints(engine::mapgenerator::MapGenWalkField *self);
 

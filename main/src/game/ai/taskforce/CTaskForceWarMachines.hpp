@@ -1,7 +1,7 @@
 /* game/ai/taskforce/CTaskForceWarMachines.hpp - CTaskForceWarMachines (RTTI name; vtable 0x5F7708): the war machine task force.
    It derives from CAITaskForceEx and adds no fields. Slot 9 (0x5176D0, IsAddEntityOk) reads the member count (childCount at +0x0C) and the
    entity's kind. Slot 2 is the scalar deleting destructor (0x515300, ScalarDtor). Slot 10 (0x517830, RunStates) is the state
-   machine by byte35. Namespace game::ai::taskforce. */
+   machine by subState. Namespace game::ai::taskforce. */
 #ifndef S4R_CTASKFORCEWARMACHINES_HPP
 #define S4R_CTASKFORCEWARMACHINES_HPP
 
@@ -18,10 +18,10 @@ namespace game::ai::taskforce {
 /* the member limit of a war machine task force: a new member is accepted while childCount is below this */
 #define AI_TF_WAR_MACHINE_LIMIT    1
 
-/* the values of byte35 that RunStates handles (the names are by what each case does) */
+/* the values of subState that RunStates handles (the names are by what each case does) */
 #define AI_TF_WM_SUB_RESUME        0x64  /* RunStates returns without a change */
 #define AI_TF_WM_SUB_CHECK         0x65  /* the first member's value against 0x40 */
-#define AI_TF_WM_SUB_ROUTE         0x66  /* the route, then byte35 = 0x65 */
+#define AI_TF_WM_SUB_ROUTE         0x66  /* the route, then subState = 0x65 */
 #define AI_TF_WM_SUB_WAIT          0x67  /* the target queue against the position */
 
 class CTaskForceWarMachines : public CAITaskForceEx {
@@ -36,8 +36,8 @@ public:
     CTaskForceWarMachines *ScalarDtor(uint32_t flags);
 
     /* 0x517830 (vtable slot 10, thiscall, no arguments, ret 0): byte34 = 8, then up to ten steps of the state machine by
-       byte35. Each step is one of the AI_TF_WM_SUB_* cases; the others (and the states above 0x67) go to the default, which
-       clears byte35 and byte36 and, when the state was not 1, sets the state to 1 and stamps the AI clock. */
+       subState. Each step is one of the AI_TF_WM_SUB_* cases; the others (and the states above 0x67) go to the default, which
+       clears subState and resumeSubState and, when the state was not 1, sets the state to 1 and stamps the AI clock. */
     void RunStates();
 };
 

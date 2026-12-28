@@ -86,14 +86,14 @@ GfxGuiSurfaceEntry EntryFromDescription(const GfxGuiSurfaceDescription *desc)
 } /* namespace */
 
 /* 0x18C07EE0: CreateGuiSurface(desc), stdcall, ret 8. Makes a new surface in the first free slot (0..13). Without
- * the device, with flag718 set, without guiMode or without a free slot it returns -1. When the wrapper cannot be allocated
+ * the device, with renderingStopped set, without guiMode or without a free slot it returns -1. When the wrapper cannot be allocated
  * it returns 0 (the original's value, kept). A failed Create deletes the wrapper and returns -1. */
 int RebuiltGfxEngine::CreateGuiSurface(GfxGuiSurfaceDescription *desc)
 {
     GfxDevice *device = GfxDevice::Current();
     if (device == NULL)
         return -1;
-    if (device->flag718 != 0)
+    if (device->renderingStopped != 0)
         return -1;
 
     /* not initialized: the trace only (the original goes on) */
@@ -136,7 +136,7 @@ int RebuiltGfxEngine::CreateGuiSurface(GfxGuiSurfaceDescription *desc)
 int RebuiltGfxEngine::CreateGuiSurface(int surface, GfxGuiSurfaceDescription *desc)
 {
     GfxDevice *device = GfxDevice::Current();
-    if (device == NULL || device->flag718 != 0)
+    if (device == NULL || device->renderingStopped != 0)
         return -1;
 
     /* not initialized: the trace only (the original goes on) */

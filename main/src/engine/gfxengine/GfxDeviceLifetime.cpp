@@ -75,7 +75,7 @@ GfxDevice *GfxDeviceLifetime::Construct(GfxDevice *gfxDevice)
     memset(device->resolutionPossible, 0, sizeof(device->resolutionPossible));
     device->initFlag6F5 = 0;
     device->initFlag6F4 = 0;
-    device->flag6FB = 1;
+    device->rebuiltSinceLastCheck = 1;
     GfxPixelState::ColourClass() = 0;
     memset(device->surfaces110, 0, sizeof(device->surfaces110));
 

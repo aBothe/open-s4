@@ -305,14 +305,14 @@ int32_t CC_THISCALL S4R_CEcoSector_KeyedSectorByte(CEcoSector *self, uint32_t ke
 void CEcoSector::StepEachSlot()
 {
     const int32_t word20 = this->word20;
-    const int32_t word22 = this->word22;
+    const int32_t settlerSlotCount = this->settlerSlotCount;
     const int32_t word26 = words24[1];       /* +0x26 */
     const int32_t word28 = words24[2];       /* +0x28 */
     const int32_t word2A = words24[3];       /* +0x2A */
     const int32_t word2D0 = stock[18];       /* +0x2D0: an unnamed word inside the stock array (index 18) */
     const int32_t word2EA = stock[31];       /* +0x2EA: an unnamed word inside the stock array (index 31) */
 
-    if (word26 - word22 - word20 <= 0)
+    if (word26 - settlerSlotCount - word20 <= 0)
         return;
 
     int32_t a = (word2A < 5) ? 5 - word2A : 0;
@@ -718,11 +718,11 @@ uint8_t CC_THISCALL S4R_CEcoSector_ProduceEntry49B780(game::ecosector::CEcoSecto
     return result;
 }
 
-/* 0x49DA90 (thiscall, one stack argument: a byte; ret 4). Word24(1) (the word at +0x26) is compared (signed) with word22 + word20,
+/* 0x49DA90 (thiscall, one stack argument: a byte; ret 4). Word24(1) (the word at +0x26) is compared (signed) with settlerSlotCount + word20,
    plus byte1E when the argument is nonzero; the result is true when the word is above that sum. */
 uint8_t game::ecosector::CEcoSector::ExceedsLimit(uint8_t withByte1E)
 {
-    int32_t sum = static_cast<int32_t>(word22) + static_cast<int32_t>(word20);
+    int32_t sum = static_cast<int32_t>(settlerSlotCount) + static_cast<int32_t>(word20);
     if (withByte1E != 0)
         sum += static_cast<int32_t>(byte1E);
     return static_cast<int32_t>(Word24(1)) > sum ? 1 : 0;
@@ -743,7 +743,7 @@ void game::ecosector::CEcoSector::MoveToSlot(uint32_t id, int32_t kind)
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
     game::roles::ISettlerRole *const role = static_cast<game::simulation::CSettler *>(obj)->role;
     ((void (CC_THISCALL *)(void *, int32_t))VFUNC(role, 29))(role, kind);
-    ++word22;
+    ++settlerSlotCount;
 }
 
 void CC_THISCALL S4R_CEcoSector_MoveToSlot(game::ecosector::CEcoSector *self, uint32_t id, int32_t kind)
@@ -753,15 +753,15 @@ void CC_THISCALL S4R_CEcoSector_MoveToSlot(game::ecosector::CEcoSector *self, ui
 }
 
 /* 0x49A8D0 (thiscall, one stack argument: the object id; ret 4). The counterpart of MoveToSlot: the role of the object (CSettler::role at
-   +0x64, read as MoveToSlot reads it) gets virtual slot 29 with 0 (the answer is dropped), then word22 goes down by one when it is not
+   +0x64, read as MoveToSlot reads it) gets virtual slot 29 with 0 (the answer is dropped), then settlerSlotCount goes down by one when it is not
    zero. The original's eax is not kept: no caller reads it. */
 void game::ecosector::CEcoSector::LeaveSlot(uint32_t id)
 {
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
     game::roles::ISettlerRole *const role = static_cast<game::simulation::CSettler *>(obj)->role;
     ((void (CC_THISCALL *)(void *, int32_t))VFUNC(role, 29))(role, 0);
-    if (word22 != 0)
-        --word22;
+    if (settlerSlotCount != 0)
+        --settlerSlotCount;
 }
 
 void CC_THISCALL S4R_CEcoSector_LeaveSlot(game::ecosector::CEcoSector *self, uint32_t id)
@@ -1007,16 +1007,16 @@ void CEcoSector::ShowEventMessage(int32_t id, int32_t guard, int32_t x, int32_t 
     }
 }
 
-/* 0x49A700 (thiscall, no arguments; ret 0): field04 goes up by one. Too short to hook (4 bytes), so the sector manager calls this. */
-void CEcoSector::IncrementField04()
+/* 0x49A700 (thiscall, no arguments; ret 0): cellCount goes up by one. Too short to hook (4 bytes), so the sector manager calls this. */
+void CEcoSector::IncrementCellCount()
 {
-    ++field04;
+    ++cellCount;
 }
 
-/* 0x49A710 (thiscall, no arguments; ret 0): field04 goes down by one. Too short to hook (4 bytes). */
-void CEcoSector::DecrementField04()
+/* 0x49A710 (thiscall, no arguments; ret 0): cellCount goes down by one. Too short to hook (4 bytes). */
+void CEcoSector::DecrementCellCount()
 {
-    --field04;
+    --cellCount;
 }
 
 } /* namespace game::ecosector */

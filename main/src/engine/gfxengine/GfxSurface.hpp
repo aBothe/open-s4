@@ -25,8 +25,8 @@ struct GfxSurface {
         void *slot1To3[3];
         uint32_t (CC_THISCALL *Slot10)(GfxSurface *self, uint32_t a);       /* 0x10: called with 0 (minimap) or read (guess) */
         void *slot5To10[6];         /* slots 5..10 (not called by the rebuild) */
-        uint32_t (CC_THISCALL *Create)(GfxSurface *self, void *target, uint32_t w, uint32_t h, uint32_t a4, uint32_t a5,
-                                       uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10); /* 0x2C (guess: create the surface on target) */
+        uint32_t (CC_THISCALL *Create)(GfxSurface *self, void *target, uint32_t w, uint32_t h, uint32_t useVideoMemory, uint32_t wants3DDevice,
+                                       uint32_t isTexture, uint32_t pixelFormatKind, uint32_t isPrimary, uint32_t wantsFlipChain, uint32_t wantsBackBuffer); /* 0x2C (guess: create the surface on target) */
         uint32_t (CC_THISCALL *SetColorKey)(GfxSurface *self, uint32_t which, void *key);   /* 0x30 (guess: colour key, 8) */
         uint32_t (CC_THISCALL *GetPixelFormat)(GfxSurface *self, uint32_t *out);            /* 0x34 (guess) */
         uint32_t (CC_THISCALL *GetBitDepth)(GfxSurface *self, uint32_t *out);               /* 0x38 (guess) */

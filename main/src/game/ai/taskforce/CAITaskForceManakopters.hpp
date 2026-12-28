@@ -16,15 +16,15 @@ namespace game::ai::taskforce {
 class CAITaskForceManakopters : public CAITaskForceEx {
 public:
     /* 0x517E20 (vtable slot 8, thiscall, three stack arguments (kind, id, bits), ret 0xC; returns a bool): the same prologue as
-       AssignKind (0x517A20): SetObjectFlags, slot 11 with -1, byte35 and byte36 cleared, SetState(1), byte34 cleared. Then the kind
-       (0..12, else false) selects: 0 returns true; 1 SetFlag2000, slot 11 with id, byte35 0x6D, byte36 0, SetState(8), true;
-       11 byte35 0x6E, byte36 0, SetState(1), true; 12 byte35 0x6E, byte36 0, SetState(0xA), true. */
+       AssignKind (0x517A20): SetObjectFlags, slot 11 with -1, subState and resumeSubState cleared, SetState(1), byte34 cleared. Then the kind
+       (0..12, else false) selects: 0 returns true; 1 SetFlag2000, slot 11 with id, subState 0x6D, resumeSubState 0, SetState(8), true;
+       11 subState 0x6E, resumeSubState 0, SetState(1), true; 12 subState 0x6E, resumeSubState 0, SetState(0xA), true. */
     uint8_t AssignKindManakopters(uint32_t kind, uint32_t id, uint32_t bits);
 
-    /* 0x517D60 (vtable slot 10, thiscall, no arguments, ret 0): byte34 = 8, then byte35 selects a step. 0x67: the first member's
-       flying entity is checked (0x508780); when it is not ready, byte35 and byte36 are 0 and SetState(1). 0x6D: when objectId is
-       positive, every member is sent to the position position50 (0x508750), and byte35 becomes 0x67. 0x6E: every member's
-       flying entity unloads its passengers (0x508730), and byte35 becomes 0. Any other byte35 does nothing. */
+    /* 0x517D60 (vtable slot 10, thiscall, no arguments, ret 0): byte34 = 8, then subState selects a step. 0x67: the first member's
+       flying entity is checked (0x508780); when it is not ready, subState and resumeSubState are 0 and SetState(1). 0x6D: when objectId is
+       positive, every member is sent to the position position50 (0x508750), and subState becomes 0x67. 0x6E: every member's
+       flying entity unloads its passengers (0x508730), and subState becomes 0. Any other subState does nothing. */
     void StepState();
 
     /* 0x508730 (cdecl, one argument: the id; ret 0): the flying entity of the id (FlyingEntityOfId) unloads its passengers. */

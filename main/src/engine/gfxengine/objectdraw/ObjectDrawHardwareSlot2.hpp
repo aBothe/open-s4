@@ -17,8 +17,8 @@ namespace engine::gfxengine::objectdraw {
 class ObjectDrawHardwareSlot2 {
 public:
     /* 0x18C0A3E0 (cdecl, six stack arguments, result in al: 1, or 0 when the object has no main record or the
-     * sizes of the header are out of range). a5 and a6 are not read. */
-    static uint8_t CC_CDECL Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6);
+     * sizes of the header are out of range). the fifth and sixth arguments are not read. */
+    static uint8_t CC_CDECL Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth);
 
     /* the object block the draw reads (the info argument). Addresses are stored as dwords, as the listing reads them. */
     struct Info {

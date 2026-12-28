@@ -50,7 +50,7 @@ void CAnimal::SetRecord(int flag)
     stepRemaining = 0;
     frame = 0;
     gfxJob = rec.gfxJob;
-    byte74 = 0x48;
+    moveFlags = 0x48;
     action = game::EntityAction::None;
     if (flag == 0)
         return;
@@ -77,7 +77,7 @@ void CAnimal::SetRecord(int flag)
 
 /* 0x413BC0 (thiscall, one argument: the flag). The record of the chain (A = field58, B = [A+4], value = [B]) is taken;
    when it differs from the current record (field5C) it is stored and slot 32 gets the flag. Otherwise slot 32 gets 1
-   when the flag's low byte is set. The state (field60) becomes 0. */
+   when the flag's low byte is set. The state becomes 0. */
 void CAnimal::SetPending(int flag)
 {
     game::tasks::EntityTaskNode *value = taskList->sentinel->next;
@@ -87,7 +87,7 @@ void CAnimal::SetPending(int flag)
     } else if ((uint8_t)flag != 0) {
         SetRecord(1);
     }
-    field60 = 0;
+    state = 0;
 }
 
 /* 0x413C10 (thiscall, one argument: the flag). The record of the chain (A, B = [A+4], C = [B], value = [C]) is stored when
@@ -101,7 +101,7 @@ void CAnimal::SetState1(int flag)
     } else if ((uint8_t)flag != 0) {
         SetRecord(1);
     }
-    field60 = 1;
+    state = 1;
 }
 
 /* 0x413C60 (thiscall, one argument: the flag). The record of the chain (A, B = [A+4], C = [B], D = [C], value = [D]),
@@ -112,7 +112,7 @@ void CAnimal::SetState2(int flag)
     if (task != value)
         task = value;
     SetRecord(flag);
-    field60 = 2;
+    state = 2;
 }
 
 /* 0x413CA0 (thiscall, one argument: the flag). As SetState2, one more step of the chain (value = [E], E = [D]); the
@@ -123,7 +123,7 @@ void CAnimal::SetState3(int flag)
     if (task != value)
         task = value;
     SetRecord(flag);
-    field60 = 3;
+    state = 3;
 }
 
 /* 0x413CE0 (thiscall, no arguments). The chain goes one step further (value = [F], F = [E]); the record is stored
@@ -131,19 +131,19 @@ void CAnimal::SetState3(int flag)
 void CAnimal::SetState4()
 {
     task = taskList->sentinel->next->next->next->next->next;
-    field60 = 4;
+    state = 4;
     SetRecord(1);
     action = game::EntityAction::InPlace;
 }
 
 /* 0x413D10 (thiscall, no arguments): the state 5. The speed byte +0x78 gives the sub-state (its value minus 1, or 0 when
-   it is 0), which goes to the object manager with 1; the state is 5 and the field +0x7C is 0. */
+   it is 0), which goes to the object manager with 1; the state is 5 and stateTicks (+0x7C) is 0. */
 void CAnimal::SetState5()
 {
     uint8_t al = frames;
     frame = (uint8_t)(al == 0 ? 0 : (uint32_t)al - 1);
-    field60 = 5;
-    field7C = 0;
+    state = 5;
+    stateTicks = 0;
     OBJECT_SUBSTATE(this, 1);
 }
 

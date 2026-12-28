@@ -42,12 +42,12 @@ struct GfxSurfaceCalls {
     { return ((uint32_t(CC_THISCALL *)(void *, HDC *))Slot(s, 0x24))(s, dc); }
     static uint32_t ReleaseDC(GfxSurface *s, HDC dc)                            /* 0x28 */
     { return ((uint32_t(CC_THISCALL *)(void *, HDC))Slot(s, 0x28))(s, dc); }
-    static uint32_t Create(GfxSurface *s, void *target, uint32_t w, uint32_t h, uint32_t a4, uint32_t a5, uint32_t a6,
-                           uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10) /* 0x2C */
+    static uint32_t Create(GfxSurface *s, void *target, uint32_t w, uint32_t h, uint32_t useVideoMemory, uint32_t wants3DDevice, uint32_t isTexture,
+                           uint32_t pixelFormatKind, uint32_t isPrimary, uint32_t wantsFlipChain, uint32_t wantsBackBuffer) /* 0x2C */
     {
         return ((uint32_t(CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
-                                         uint32_t, uint32_t, uint32_t))Slot(s, 0x2C))(s, target, w, h, a4, a5, a6, a7,
-                                                                                      a8, a9, a10);
+                                         uint32_t, uint32_t, uint32_t))Slot(s, 0x2C))(s, target, w, h, useVideoMemory, wants3DDevice, isTexture, pixelFormatKind,
+                                                                                      isPrimary, wantsFlipChain, wantsBackBuffer);
     }
     static uint32_t SetColorKey(GfxSurface *s, uint32_t which, void *key)       /* 0x30 */
     { return ((uint32_t(CC_THISCALL *)(void *, uint32_t, void *))Slot(s, 0x30))(s, which, key); }

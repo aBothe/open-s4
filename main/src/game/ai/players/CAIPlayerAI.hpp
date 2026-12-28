@@ -133,7 +133,7 @@ public:
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F6930 (the base constructor's last store; 0x5F6114 while it runs) */
     uint32_t secondaryVptr; /* +0x04: the secondary vtable 0x5F6924 (0x5CC820 while the base constructor runs) */
-    uint8_t  flag08;        /* +0x08: the flag argument of the base constructor (1 for the dark tribe, 0 for the normal player) */
+    uint8_t  darkTribeFlag; /* +0x08: the flag argument of the base constructor (1 for the dark tribe, 0 for the normal player) */
     uint8_t  pad09[0x0C - 0x09];
     uint32_t playerIndex;   /* +0x0C: the constructor's argument (0x50C949); indexes the per-player tables */
     uint32_t race;          /* +0x10: the player's race (CPlayerManager::Race, stored by the base constructor) */
@@ -156,7 +156,7 @@ public:
 
 static_assert(offsetof(game::ai::players::CAIPlayerAI, vptr) == 0x00, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, secondaryVptr) == 0x04, "CAIPlayerAI layout");
-static_assert(offsetof(game::ai::players::CAIPlayerAI, flag08) == 0x08, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, darkTribeFlag) == 0x08, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, playerIndex) == 0x0C, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, race) == 0x10, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, valueList14) == 0x14, "CAIPlayerAI layout");

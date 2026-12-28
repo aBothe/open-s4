@@ -23,14 +23,14 @@ GfxFrameMiniMap::Result GfxFrameMiniMap::Draw(uint32_t &status)
         || GfxSurfaceCalls::IsLost(GfxDevice::Current()->minimapAreaSurface) == GfxSurfaceCalls::kSurfaceLost;
     if (GfxFrameState::MiniMapRefresh() != 0) {
         if (lost) {
-            GfxDevice::Current()->flag718 = 1;
+            GfxDevice::Current()->renderingStopped = 1;
             return Result::ReturnTrue;
         }
         GfxFrameState::MiniMapRefresh() = 0;
         GfxFrameCalls::MiniMapStep10EC0();
         GfxFrameCalls::MiniMapStep11720();
     } else if (lost) {
-        GfxDevice::Current()->flag718 = 1;
+        GfxDevice::Current()->renderingStopped = 1;
         return Result::ReturnTrue;
     }
     GfxFrameCalls::MiniMapStep10C90();
@@ -68,7 +68,7 @@ GfxFrameMiniMap::Result GfxFrameMiniMap::Draw(uint32_t &status)
     }
     if (status != 0) {
         ReportError(status, "BlitMiniMap");
-        return Result::ReturnFalse;     /* unlike the other blit errors, flag718 is not set */
+        return Result::ReturnFalse;     /* unlike the other blit errors, renderingStopped is not set */
     }
     return Result::Continue;
 }

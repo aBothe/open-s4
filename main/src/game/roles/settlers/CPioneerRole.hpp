@@ -78,8 +78,8 @@ public:
     static void ClearCellMark(game::simulation::ObjectBase *settler);
 
     /* 0x451990 (thiscall, one argument: the settler; ret 4; bool in al): the search for a work cell near the settler, in the
-       (dx, dy) pairs from dword3C on (32 of them). A cell of the settler's sector that CellCheck accepts is scored; the best
-       one gets the cell mark 0x20, becomes targetPos, and dword38 is cleared, dword3C % 6. Returns false when no cell was found.
+       (dx, dy) pairs from spiralBase on (32 of them). A cell of the settler's sector that CellCheck accepts is scored; the best
+       one gets the cell mark 0x20, becomes targetPos, and checkRounds is cleared, spiralBase % 6. Returns false when no cell was found.
        Called by LogicUpdate (state 0xD). */
     bool FindWorkCell(game::simulation::ObjectBase *settler);
 
@@ -103,15 +103,15 @@ public:
     void Dump(msvc6::OStream &stream);
 
     /* the base class ends at 0x30 (its size is padded to the int alignment) */
-    int      dword30;    /* +0x30: the x of the work place (0x11 event) */
-    int      dword34;    /* +0x34: the y of the work place */
-    int      dword38;    /* +0x38: a counter of the 0xD state (limit 0x1C) */
-    int      dword3C;    /* +0x3C: the tiles walked by the counter (added 0x20 per step) */
+    int      workPlaceX;    /* +0x30: the x of the work place (0x11 event) */
+    int      workPlaceY;    /* +0x34: the y of the work place */
+    int      checkRounds;    /* +0x38: the check rounds of the 0xD state (state CHECK gives up above 0x1C) */
+    int      spiralBase;    /* +0x3C: the first spiral index of a round (+0x20 per round, % 6 after a found cell) */
     game::tasks::EntityTaskList queue; /* +0x40: the role's task list */
 };
 
-static_assert(offsetof(CPioneerRole, dword30) == 0x30, "dword30");
-static_assert(offsetof(CPioneerRole, dword3C) == 0x3C, "dword3C");
+static_assert(offsetof(CPioneerRole, workPlaceX) == 0x30, "workPlaceX");
+static_assert(offsetof(CPioneerRole, spiralBase) == 0x3C, "spiralBase");
 static_assert(offsetof(CPioneerRole, queue) == 0x40, "queue");
 
 }

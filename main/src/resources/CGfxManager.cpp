@@ -80,14 +80,14 @@ static void FileEx_ConstructOutOfLine(CFileEx *f)
     int vb       = f->vbptr[1];
     *(const void **)((char *)&f->vbptr + vb) = VTBL_CFileEx_IFileEx;
     *(int *)((char *)&f->vbptr + vb - 4)     = vb - 0x20;
-    f->file.field14 = 1;
-    f->field44      = 0;
-    f->field48      = 0;
-    f->flag38       = 0;
-    f->flag39       = 0;
-    f->file.field2c = 0;
-    f->field40      = 0;
-    f->field34      = 0;
+    f->file.isTextMode = 1;
+    f->mappingHandle = 0;
+    f->mappedView    = 0;
+    f->isFromArchive = 0;
+    f->isMapped      = 0;
+    f->file.msvcFile = 0;
+    f->fileSize      = 0;
+    f->mapPosition   = 0;
 }
 
 /* virtual members of the IFileEx base */

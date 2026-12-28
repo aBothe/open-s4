@@ -535,9 +535,9 @@ void CBuilding::FootprintWalk()
                 cellA[cell] = static_cast<uint8_t>((cellA[cell] & 0xFAu) | 2u);
                 cellB[cell] = static_cast<uint8_t>(cellB[cell] & 0xC5u);
                 if (grid2[cell] != 0 && lookup(grid2[cell]) != 0) {
-                    const uint32_t v2 = grid2[cell] != 0 ? lookup(grid2[cell]) : 0u;
-                    void *obj = objectOf(v2);
-                    const int32_t r = reinterpret_cast<int32_t(CC_THISCALL *)(void *)>(slotOf(obj, 0x28))(obj);
+                    const uint32_t occupantId = grid2[cell] != 0 ? lookup(grid2[cell]) : 0u;
+                    void *occupant = objectOf(occupantId);
+                    const int32_t r = reinterpret_cast<int32_t(CC_THISCALL *)(void *)>(slotOf(occupant, 0x28))(occupant);
                     if (r > 0) {
                         cellA[cell] = static_cast<uint8_t>(cellA[cell] | 7u);
                         cellB[cell] = static_cast<uint8_t>(cellB[cell] | 2u);

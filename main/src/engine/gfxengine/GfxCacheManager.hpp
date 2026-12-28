@@ -85,7 +85,7 @@ struct GfxCacheManager {
     uint32_t BltStrips(int32_t index, int32_t topHeight, int32_t bottomHeight, int32_t leftWidth, int32_t rightWidth,
                        uint8_t fxSet);
     /* 0x18C03740, ret 0x20: adds an entry on the shelf layout (guess name); writes the position of the entry */
-    uint32_t AddEntry(float a1, float a2, int32_t width, int32_t height, uint32_t key, uint8_t flag, uint32_t *outX,
+    uint32_t AddEntry(float x, float y, int32_t width, int32_t height, uint32_t key, uint8_t flag, uint32_t *outX,
                       uint32_t *outY);
     /* 0x18C03D40: resets the shelf layout and the entry count (guess name); returns 0 */
     uint32_t ClearEntries();
@@ -133,7 +133,7 @@ uint32_t CC_THISCALL S4R_GfxCacheManager_CloseSurface0(GfxCacheManager *self);
 uint32_t CC_THISCALL S4R_GfxCacheManager_BltStrips(GfxCacheManager *self, int32_t index, int32_t topHeight,
                                                    int32_t bottomHeight, int32_t leftWidth, int32_t rightWidth,
                                                    uint8_t fxSet);
-uint32_t CC_THISCALL S4R_GfxCacheManager_AddEntry(GfxCacheManager *self, float a1, float a2, int32_t width,
+uint32_t CC_THISCALL S4R_GfxCacheManager_AddEntry(GfxCacheManager *self, float x, float y, int32_t width,
                                                   int32_t height, uint32_t key, uint8_t flag, uint32_t *outX,
                                                   uint32_t *outY);
 uint32_t CC_THISCALL S4R_GfxCacheManager_ClearEntries(GfxCacheManager *self);

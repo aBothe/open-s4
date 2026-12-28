@@ -648,7 +648,7 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SendTargetToPlant(game::simu
             if (found) {
                 if (wrapped)
                     words180[1] = 0;
-                field10 = static_cast<int32_t>((static_cast<uint32_t>(yy) << 16) + static_cast<uint32_t>(xx));
+                candidatePosition = static_cast<int32_t>((static_cast<uint32_t>(yy) << 16) + static_cast<uint32_t>(xx));
                 break;
             }
             if (wrapped) {
@@ -660,8 +660,8 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SendTargetToPlant(game::simu
             return false;
     }
 
-    const int32_t x3 = static_cast<int32_t>(static_cast<uint32_t>(field10) & 0xFFFFu) - entry.RecordOffsetX();
-    const int32_t y3 = (field10 >> 16) - entry.RecordOffsetY();
+    const int32_t x3 = static_cast<int32_t>(static_cast<uint32_t>(candidatePosition) & 0xFFFFu) - entry.RecordOffsetX();
+    const int32_t y3 = (candidatePosition >> 16) - entry.RecordOffsetY();
     const uint32_t kind = static_cast<uint32_t>(
         game::map::Landscape::Get().Cells()[game::map::Landscape::Get().Size() * y3 + x3].kind);
     game::simulation::CDecoObjects &decos = game::simulation::CDecoObjects::Instance();
@@ -675,7 +675,7 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SendTargetToPlant(game::simu
     settler->AddFlag(ObjectFlags::Visible);
 
     game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0,
-                                       static_cast<int>(code), field10};
+                                       static_cast<int>(code), candidatePosition};
     CObjectList::Instance()[targetId]->CallPostEvent(&event);
     byte1D = 0;
     return true;

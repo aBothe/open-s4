@@ -95,15 +95,15 @@ void game::animals::CAnimal::Dump(msvc6::OStream &os)
 {
     game::simulation::MovingEntity::Write(os);
     os << ' '; os << 2u; os << ' ';
-    os << ' '; os << static_cast<int>(byte74); os << ' ';
+    os << ' '; os << static_cast<int>(moveFlags); os << ' ';
     os << ' '; os << static_cast<int>(byte75); os << ' ';
     os << ' '; os << static_cast<int>(taskType); os << ' ';
     os << ' '; os << static_cast<int>(duration); os << ' ';
     os << ' '; os << static_cast<int>(frames); os << ' ';
-    os << ' '; os << static_cast<int>(byte79); os << ' ';
+    os << ' '; os << static_cast<int>(elapsedTicks); os << ' ';
     os << ' '; os << field84; os << ' ';
-    os << ' '; os << field7C; os << ' ';
-    os << ' '; os << static_cast<short>(field60); os << ' ';
+    os << ' '; os << stateTicks; os << ' ';
+    os << ' '; os << static_cast<short>(state); os << ' ';
 }
 
 void CC_THISCALL S4R_CAnimal_Dump(game::animals::CAnimal *self, void *stream)

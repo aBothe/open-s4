@@ -228,7 +228,7 @@ uint32_t CC_STDCALL S4R_CAIDarkTribe_EntryByteSum(void *unused, const uint8_t *e
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfId(void *self, uint32_t value); /* 0x500600 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_NearestEntry(void *self); /* 0x500910 (stdcall, ret 4) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot2_4FF040(void *self, uint32_t packed); /* 0x4FF040 (slot 2, stdcall, ret 8) */
-bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blockX, uint32_t blockY, uint32_t unusedArg4, util::DwordVector *vec); /* 0x500AA0 (stdcall, ret 0x14) */
+bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t unusedArg1, uint32_t blockX, uint32_t blockY, uint32_t unusedArg4, util::DwordVector *vec); /* 0x500AA0 (stdcall, ret 0x14) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos); /* 0x500330 (stdcall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos); /* 0x500310 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfWord_4FF5B0(void *self, int32_t x, int32_t y); /* 0x4FF5B0 (stdcall, ret 0xC) */

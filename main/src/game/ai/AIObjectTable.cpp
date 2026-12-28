@@ -137,9 +137,9 @@ void ObjectTypePosition(uint32_t id, uint32_t *type, int32_t *x, int32_t *y)
 {
     auto object = CObjectList::Instance()[id];
     *type = object->FlagClass();
-    const uint32_t dword18 = static_cast<uint32_t>(static_cast<int>(object->pos));
-    *x = static_cast<int32_t>(dword18 & 0xFFFFu);
-    *y = static_cast<int32_t>(dword18) >> 16;
+    const uint32_t packedPosition = static_cast<uint32_t>(static_cast<int>(object->pos));
+    *x = static_cast<int32_t>(packedPosition & 0xFFFFu);
+    *y = static_cast<int32_t>(packedPosition) >> 16;
 }
 
 /* 0x5089A0 (cdecl, one id): the word at +0x2A of a building (kind 0x08); 0 for no object or another kind */

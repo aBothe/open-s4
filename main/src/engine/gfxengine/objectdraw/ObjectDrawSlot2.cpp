@@ -3,11 +3,11 @@
  *
  * The draw makes up to five record passes, in this order (each skipped when its record is missing or off the clip):
  *  1. The main record (obj->stream, header from the stream, pixels from obj->record). Its source row is the
- *     384-byte copy of obj->record scaled by PixelShade::Scale with a1. Unless the shade is 0 or 0xFFFF, the row is
+ *     384-byte copy of obj->record scaled by PixelShade::Scale with shadeFactor. Unless the shade is 0 or 0xFFFF, the row is
  *     drawn twice (DrawMain): pass A (clip window rowB..SurfaceMax, yLimit = the bottom row) and pass B (dithered,
  *     window rowA..rowB, yLimit = the top row); the rows are the object's height scaled by the shade.
  *     With shade 0 or 0xFFFF the record is drawn once, unscaled (SurfaceMin..SurfaceMax).
- *  2. The overlay record (obj->overlayStream), its row obj->overlayRow scaled by a1, drawn once (DrawOverlay).
+ *  2. The overlay record (obj->overlayStream), its row obj->overlayRow scaled by shadeFactor, drawn once (DrawOverlay).
  *  3-5. The table records SecondRecord(obj->tableC / tableB / tableA), drawn once from the global row RawSourceRow()
  *     (DrawTable).
  * The result is 1, or 0 when obj->record is NULL (nothing is written then).
@@ -145,7 +145,7 @@ void DrawPass(const Place &p, const uint8_t *stream, uint16_t *row, int32_t clip
 
 /* the main record: the copies the listing makes of obj->record, the scale of the row, then the two scaled passes
  * (or the one unscaled pass when the shade is 0 or 0xFFFF) */
-void DrawMain(DrawObject *obj, const uint8_t *stream, uint32_t a1, int32_t x, int32_t y, uint32_t shade)
+void DrawMain(DrawObject *obj, const uint8_t *stream, uint32_t shadeFactor, int32_t x, int32_t y, uint32_t shade)
 {
     /* rep movsd 0x60 dwords of the record, then one palette row and one record row of 64 bytes */
     const uint32_t palette = obj->paletteIndex;
@@ -154,7 +154,7 @@ void DrawMain(DrawObject *obj, const uint8_t *stream, uint32_t a1, int32_t x, in
     memcpy(ObjectDrawGlobals::RecordCopy(), obj->record + (palette + 8u) * 64u, 64);
 
     uint16_t *row = reinterpret_cast<uint16_t *>(ObjectDrawGlobals::ScaleSource());
-    engine::gfxengine::PixelShade::Scale(&row, (int32_t)a1);
+    engine::gfxengine::PixelShade::Scale(&row, (int32_t)shadeFactor);
 
     const Header h = ReadHeader(stream);
     const Place p = Locate(h, x, y);
@@ -171,9 +171,9 @@ void DrawMain(DrawObject *obj, const uint8_t *stream, uint32_t a1, int32_t x, in
     const float &scale = ObjectDrawGlobals::OffsetScale();
     const int32_t rowStep = ScaleProduct(scale, ObjectDrawGlobals::RowScale());
     const int32_t heightRound = ScaleRound(h.rows, scale);
-    const uint32_t v = static_cast<uint32_t>(heightRound) * shade;
-    /* mul by 0x80008001, the high dword, then shr 15: about v / 65536 */
-    const uint32_t scaledRows = static_cast<uint32_t>(((uint64_t)0x80008001u * v) >> 32) >> 15;
+    const uint32_t heightTimesShade = static_cast<uint32_t>(heightRound) * shade;
+    /* mul by 0x80008001, the high dword, then shr 15: about heightTimesShade / 65536 */
+    const uint32_t scaledRows = static_cast<uint32_t>(((uint64_t)0x80008001u * heightTimesShade) >> 32) >> 15;
     int32_t yTop = Add32(Add32(p.top, (int32_t)scaledRows), -rowStep);
     int32_t yBottom = Add32(p.top, (int32_t)scaledRows);
 
@@ -207,8 +207,8 @@ void DrawMain(DrawObject *obj, const uint8_t *stream, uint32_t a1, int32_t x, in
     DrawPass(p, in, row, (int32_t)rowA, (int32_t)rowB, yTop, true);
 }
 
-/* the overlay record: its own stream, its row (scaled by a1) and one pass */
-void DrawOverlay(DrawObject *obj, uint32_t a1, int32_t x, int32_t y)
+/* the overlay record: its own stream, its row (scaled by shadeFactor) and one pass */
+void DrawOverlay(DrawObject *obj, uint32_t shadeFactor, int32_t x, int32_t y)
 {
     const uint8_t *stream = obj->overlayStream;
     if (stream == nullptr)
@@ -221,7 +221,7 @@ void DrawOverlay(DrawObject *obj, uint32_t a1, int32_t x, int32_t y)
         return;
 
     uint16_t *row = obj->overlayRow;
-    engine::gfxengine::PixelShade::Scale(&row, (int32_t)a1);
+    engine::gfxengine::PixelShade::Scale(&row, (int32_t)shadeFactor);
     DrawPass(p, stream + 12, row, ObjectDrawGlobals::SurfaceMin(), ObjectDrawGlobals::SurfaceMax(), 0, false);
 }
 
@@ -244,10 +244,10 @@ void DrawTable(uint8_t &slot, int32_t x, int32_t y)
 
 } /* namespace */
 
-uint8_t CC_CDECL ObjectDrawSlot2::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawSlot2::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth)
 {
-    (void)a5;
-    (void)a6;
+    (void)unusedFifth;
+    (void)unusedSixth;
     DrawObject *obj = reinterpret_cast<DrawObject *>(static_cast<uintptr_t>(info));
     if (obj->record == nullptr)
         return 0;
@@ -259,8 +259,8 @@ uint8_t CC_CDECL ObjectDrawSlot2::Run(uint32_t a1, int32_t x, int32_t y, uint32_
 
     /* without a main stream the listing goes straight to the table draws (18C1EFA8), the overlay stays set */
     if (stream != nullptr) {
-        DrawMain(obj, stream, a1, x, y, shade);
-        DrawOverlay(obj, a1, x, y);
+        DrawMain(obj, stream, shadeFactor, x, y, shade);
+        DrawOverlay(obj, shadeFactor, x, y);
     }
     DrawTable(obj->tableC, x, y);
     DrawTable(obj->tableB, x, y);

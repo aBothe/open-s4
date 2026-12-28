@@ -16,7 +16,7 @@ namespace engine::gfxengine::objectdraw {
 class ObjectDrawSlot1 {
 public:
     /* 0x18C1D060 (cdecl): draws the record at info. Returns 0 when the record has no row buffer, else 1. */
-    static uint8_t CC_CDECL Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6);
+    static uint8_t CC_CDECL Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth);
 
 private:
     /* the record that the draw reads and writes (the info argument); the offsets are the original's */

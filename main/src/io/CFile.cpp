@@ -59,11 +59,11 @@ void ModeString(CFile *self, unsigned mode, char *out)
         strcat(out, "+");
     if (mode & 0x01) {
         strcat(out, "t");
-        self->field14 = 1;
+        self->isTextMode = 1;
     }
     if (mode & 0x02) {
         strcat(out, "b");
-        self->field14 = 0;
+        self->isTextMode = 0;
     }
 }
 
@@ -87,7 +87,7 @@ static void AppendLiteral(MsvcString *text, const char *literal)
 }
 
 /* 0x588970 (thiscall, two arguments: the mode bits (low byte), the std::string to append to; ret 8). Appends the letters
- * in the original's order: a, r, w, +, then t (which sets field14 to 1) and b (which sets it to 0). */
+ * in the original's order: a, r, w, +, then t (which sets isTextMode to 1) and b (which sets it to 0). */
 void io::CFile::AppendModeText(uint8_t mode, MsvcString *text)
 {
     if ((mode & 0x20) != 0)
@@ -100,11 +100,11 @@ void io::CFile::AppendModeText(uint8_t mode, MsvcString *text)
         AppendLiteral(text, "+");
     if ((mode & 0x01) != 0) {
         AppendLiteral(text, "t");
-        field14 = 1;
+        isTextMode = 1;
     }
     if ((mode & 0x02) != 0) {
         AppendLiteral(text, "b");
-        field14 = 0;
+        isTextMode = 0;
     }
 }
 
@@ -194,9 +194,9 @@ CFile *CC_THISCALL S4R_CFile_ctor(CFile *self)
     self->name.InitEmpty();
     self->name.Assign("test");
     self->delimiters.InitEmpty();
-    self->field2c = 0;
+    self->msvcFile = 0;
     self->vptr    = VTBL_CFile;
-    self->field14 = 1;
+    self->isTextMode = 1;
     self->delimiters.Assign(" /\n\r\t");
     return self;
 }

@@ -54,7 +54,7 @@ CGameState *CC_CDECL CStateLobbyLoadMP::Create(int unused)
 }
 
 /* 0x4D1300 (cdecl, no arguments; ret 0; reads no ecx): prepares the global settings for the lobby. When the settings' flag
- * +0x4A7 is clear: +0x4A6 = 1, the host address is 127.0.0.1 when the session's flag0C is clear, else the session host's
+ * +0x4A7 is clear: +0x4A6 = 1, the host address is 127.0.0.1 when the session's usesNetwork is clear, else the session host's
  * LocalAddress (0x57B320); it is stored at +0x2C, the 9 slot addresses (+0xA4) are cleared and the local slot (+0x4A5) gets it.
  * Then for each session player (+0x58, unsigned count): +0x1AC = 6 for the computer types 2 and 3, else 0. Without a loaded save
  * the type becomes 1; else the computer players take their name from the AI names (0x4CEDA0, copied into +0x380) and the other
@@ -68,7 +68,7 @@ void CStateLobbyLoadMP::SetupSettings()
         g->m_4a6 = 1;
         ::game::net::CNetGame *net = ::game::net::CNetGame::Current();
         uint32_t ip;
-        if (net->flag0C == 0)
+        if (net->usesNetwork == 0)
             ip = 0x0100007F;
         else
             ip = net->host->LocalAddress();

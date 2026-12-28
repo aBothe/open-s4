@@ -35,11 +35,13 @@ namespace {
 /* the 11-argument cdecl draw 0x18C0AC40 (not rebuilt yet; called by its address, the caller cleans) */
 
 /* 0x18C0AC40 with the arguments in the order of the listing's pushes: the first argument is the index */
-void CallDraw18C0AC40(uint32_t index, uint32_t a1, uint32_t a2, uint32_t width, uint32_t height, uint32_t a7,
-                      uint32_t a8, uint32_t key, uint32_t ninth, uint32_t tenth, uint32_t eleventh)
+void CallDraw18C0AC40(uint32_t index, uint32_t colourRow, uint32_t stream, uint32_t width, uint32_t height,
+                      uint32_t offsetXBits, uint32_t offsetYBits, uint32_t recordKey, uint32_t entryFlag, uint32_t drawFlags,
+                      uint32_t recordFlag)
 {
-    ObjectDrawCacheEntry::Run(index, reinterpret_cast<uint16_t *>(a1), reinterpret_cast<const uint8_t *>(a2), width, height,
-                              __builtin_bit_cast(float, a7), __builtin_bit_cast(float, a8), key, ninth, tenth, eleventh);
+    ObjectDrawCacheEntry::Run(index, reinterpret_cast<uint16_t *>(colourRow), reinterpret_cast<const uint8_t *>(stream), width,
+                              height, __builtin_bit_cast(float, offsetXBits), __builtin_bit_cast(float, offsetYBits), recordKey,
+                              entryFlag, drawFlags, recordFlag);
 }
 
 /* the trace of the size check: IAT slot 0x18C31000 (BBSupportTracePrintF), level 0 */
@@ -62,33 +64,34 @@ void FillRun(uint32_t rowDst, int32_t first, int32_t count, uint16_t value)
 
 } /* namespace */
 
-uint8_t CC_CDECL ObjectDrawHardwareCachedPicture::Run(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5,
-                                                      uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10,
-                                                      uint32_t a11, uint32_t a12)
+uint8_t CC_CDECL ObjectDrawHardwareCachedPicture::Run(uint32_t colourRow, uint32_t stream, uint32_t objectId,
+                                                      uint32_t objectKind, uint32_t widthRaw, uint32_t heightRaw,
+                                                      uint32_t offsetXBits, uint32_t offsetYBits, uint32_t recordFlag,
+                                                      uint32_t recordKey, uint32_t entryFlag, uint32_t drawFlags)
 {
-    const int32_t width = (int32_t)a5;
-    const int32_t height = (int32_t)a6;
+    const int32_t width = (int32_t)widthRaw;
+    const int32_t height = (int32_t)heightRaw;
 
     /* 1. size limit (signed compares, as the listing's jg) */
     if (width > 0x200 || height > 0x200) {
-        TraceFn()(0u, "GFX ENGINE: The following object exceed the size limits: Object of type: %d Object ID: %d Width: %d Height: %d", a4, a3, a5, a6);
+        TraceFn()(0u, "GFX ENGINE: The following object exceed the size limits: Object of type: %d Object ID: %d Width: %d Height: %d", objectKind, objectId, widthRaw, heightRaw);
         TraceFn()(0u, "GFX ENGINE: This object will be ignored!");
         return 0;
     }
 
     /* 2. kinds other than 0x10, 0x20 and 0x40 go to the draw 0x18C0AC40 with the flag */
-    if (a4 != 0x10u && a4 != 0x20u && a4 != 0x40u) {
+    if (objectKind != 0x10u && objectKind != 0x20u && objectKind != 0x40u) {
         const float scale = ObjectDrawGlobals::OffsetScale();
         const float limit = GfxRecordTable::PictureSizeLimit();
         const uint32_t flag = (scale >= limit) ? 0u : 0x40u;
-        CallDraw18C0AC40(a3, a1, a2, a5, a6, a7, a8, a10, 0u, flag, a9);
+        CallDraw18C0AC40(objectId, colourRow, stream, widthRaw, heightRaw, offsetXBits, offsetYBits, recordKey, 0u, flag, recordFlag);
         return 1;
     }
 
     /* 3. a table pair with a non-zero first byte: the record goes to the record table */
     GfxTable40ED8 *table = GfxTable40ED8::Instance();
-    if (table->pairs[a3][0] != 0) {
-        engine::gfxengine::S4R_GfxRecordTable_Append(a10, a7, a8, table->pairs[a3][0], table->pairs[a3][1], a11, a12, a9);
+    if (table->pairs[objectId][0] != 0) {
+        engine::gfxengine::S4R_GfxRecordTable_Append(recordKey, offsetXBits, offsetYBits, table->pairs[objectId][0], table->pairs[objectId][1], entryFlag, drawFlags, recordFlag);
         return 1;
     }
 
@@ -104,7 +107,7 @@ uint8_t CC_CDECL ObjectDrawHardwareCachedPicture::Run(uint32_t a1, uint32_t a2, 
             if (manager == nullptr)
                 break;
             /* the listing pushes the two out pointers first, so outX is [ebp-4] and outY is [ebp-8] */
-            if ((uint8_t)engine::gfxengine::S4R_GfxCacheManager_AddEntry(manager, 0.0f, 0.0f, width, height, a10, (uint8_t)a11, &outX, &outY)) {
+            if ((uint8_t)engine::gfxengine::S4R_GfxCacheManager_AddEntry(manager, 0.0f, 0.0f, width, height, recordKey, (uint8_t)entryFlag, &outX, &outY)) {
                 placed = true;
                 break;
             }
@@ -117,15 +120,15 @@ uint8_t CC_CDECL ObjectDrawHardwareCachedPicture::Run(uint32_t a1, uint32_t a2, 
 
     /* 5. no entry: the draw 0x18C0AC40 with 0 and the flag as the 9th and 10th arguments */
     if (!placed) {
-        CallDraw18C0AC40(a3, a1, a2, a5, a6, a7, a8, a10, a11, 0u, a9);
+        CallDraw18C0AC40(objectId, colourRow, stream, widthRaw, heightRaw, offsetXBits, offsetYBits, recordKey, entryFlag, 0u, recordFlag);
         return 1;
     }
 
     /* 6. entry i is placed: lock it, decode the picture into the locked texture, unlock it */
     GfxCacheManager *manager = static_cast<GfxCacheManager *>(device->cacheManagers[entry]);
     /* the out slots of LockSurface4 are the arguments: the pitch slot starts with the height, the surface slot with kind */
-    uint32_t pitch = a6;
-    uint32_t surface = a4;
+    uint32_t pitch = heightRaw;
+    uint32_t surface = objectKind;
     engine::gfxengine::S4R_GfxCacheManager_LockSurface4(manager, &pitch, &surface);
 
     const int32_t pitchBytes = (int32_t)pitch;
@@ -133,16 +136,16 @@ uint8_t CC_CDECL ObjectDrawHardwareCachedPicture::Run(uint32_t a1, uint32_t a2, 
     const int32_t halfRow = (int32_t)((uint32_t)pitchBytes * outY) / 2;
     const uint32_t dst = surface + (uint32_t)(halfRow + (int32_t)outX) * 2u;
 
-    DecodeRows(reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(a1)),
-               reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(a2)), dst, width, pitchBytes);
+    DecodeRows(reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(colourRow)),
+               reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(stream)), dst, width, pitchBytes);
 
     /* the unlock, then SetPair (index, entry, the key count of the manager - 1) */
     engine::gfxengine::S4R_GfxCacheManager_UnlockSurface4(manager);
     const uint32_t lastKey = manager->keyCount - 1u;
-    engine::gfxengine::S4R_GfxTable40ED8_SetPair(table, a3, (uint8_t)entry, (uint8_t)lastKey);
+    engine::gfxengine::S4R_GfxTable40ED8_SetPair(table, objectId, (uint8_t)entry, (uint8_t)lastKey);
 
     /* the record again with the pair as SetPair left it */
-    engine::gfxengine::S4R_GfxRecordTable_Append(a10, a7, a8, table->pairs[a3][0], table->pairs[a3][1], a11, a12, a9);
+    engine::gfxengine::S4R_GfxRecordTable_Append(recordKey, offsetXBits, offsetYBits, table->pairs[objectId][0], table->pairs[objectId][1], entryFlag, drawFlags, recordFlag);
     return 1;
 }
 

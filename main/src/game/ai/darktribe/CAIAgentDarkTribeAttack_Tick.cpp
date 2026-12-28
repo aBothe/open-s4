@@ -168,7 +168,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
             return 0;
         this->pos.x = owner->posX;
         this->pos.y = owner->posY;
-        if (!AI_DT_ATTACK_FINDER_CALL(game::roles::settlers::CShamanRole::Manager(), p, this->valueA, &this->pos.x, &this->pos.y, flag))
+        if (!AI_DT_ATTACK_FINDER_CALL(game::roles::settlers::CShamanRole::Manager(), p, this->candidateKind, &this->pos.x, &this->pos.y, flag))
             return 0;
         if (flag != 0) {
             if (!BucketsReady())

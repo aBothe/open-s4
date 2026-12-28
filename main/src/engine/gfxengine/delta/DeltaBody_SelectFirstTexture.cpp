@@ -57,15 +57,15 @@ inline uint8_t &Byte(uint32_t address) { return *reinterpret_cast<uint8_t *>(sta
  * an int yet): each product is cut to single precision */
 inline double LiftScale(int32_t value)
 {
-    double v = ChopToFloat(static_cast<double>(value) * static_cast<double>(MapViewGeometry::ViewWidthFloat()));
-    v = ChopToFloat(v * static_cast<double>(landscape::ColumnFactor()));
-    return ChopToFloat(v * static_cast<double>(ThirtySecondScale()));
+    double product = ChopToFloat(static_cast<double>(value) * static_cast<double>(MapViewGeometry::ViewWidthFloat()));
+    product = ChopToFloat(product * static_cast<double>(landscape::ColumnFactor()));
+    return ChopToFloat(product * static_cast<double>(ThirtySecondScale()));
 }
 
-/* fistp qword: the truncated 64-bit integer of v goes to [esp+off] (low dword) and [esp+off+4] (high dword) */
-inline void StoreQword(uint32_t *S, uint32_t off, double v)
+/* fistp qword: the truncated 64-bit integer of value goes to [esp+off] (low dword) and [esp+off+4] (high dword) */
+inline void StoreQword(uint32_t *S, uint32_t off, double value)
 {
-    const uint64_t q = static_cast<uint64_t>(static_cast<int64_t>(v));
+    const uint64_t q = static_cast<uint64_t>(static_cast<int64_t>(value));
     S[off / 4] = static_cast<uint32_t>(q);
     S[off / 4 + 1] = static_cast<uint32_t>(q >> 32);
 }
@@ -83,7 +83,7 @@ DeltaBlock DeltaBody::SelectFirstTexture(DeltaBlock addr)
 
     /* temporaries, declared up front for the gotos */
     uint8_t cl = 0;                                        /* the byte register cl where a flag is computed into it */
-    double v = 0.0;                                        /* the value of an fistp */
+    double liftValue = 0.0;                                        /* the value of an fistp */
     GfxDevice *device = nullptr;                           /* the device of a TextureBatch call */
     uint32_t ret = 0;                                      /* the return of TileTriple::Resolve */
 
@@ -155,11 +155,11 @@ rowCheck:
     S[0x34 / 4] = (uint32_t)ecx;                           /* mov [esp+34],ecx */
     ecx = (int32_t)Byte((uint32_t)eax + 2);                /* xor ecx; mov cl,[eax+2] */
     esi = ecx;                                             /* mov esi,ecx */
-    v = LiftScale((int32_t)S[0x34 / 4]);                   /* fild [esp+34]; fmul; fmul; fmul */
+    liftValue = LiftScale((int32_t)S[0x34 / 4]);                   /* fild [esp+34]; fmul; fmul; fmul */
     esi = (int32_t)((((uint32_t)esi >> 7) - 1u));          /* shr esi,7; dec esi */
     esi &= ecx;                                            /* and esi,ecx */
     esi &= 0xF;                                            /* and esi,0xf */
-    StoreQword(S, 0xA8, v);                                /* fistp qword [esp+a8] */
+    StoreQword(S, 0xA8, liftValue);                                /* fistp qword [esp+a8] */
     edx = (int32_t)S[0xA8 / 4];                            /* mov edx,[esp+a8] */
     S[0x40 / 4] = (uint32_t)edx;                           /* mov [esp+40],edx */
     edx = SetLow8(edx, Byte((uint32_t)eax + 3));           /* mov dl,[eax+3] */

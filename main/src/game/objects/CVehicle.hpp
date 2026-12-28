@@ -280,7 +280,7 @@ public:
     uint8_t turnState;                 /* +0x66: the turn's new heading in the 16-step ring; bit 0x80 when it turns clockwise */
     uint8_t kindByte;                  /* +0x67: the vehicle's state byte (0x11 and 0 are read by 0x46AA00) */
     uint8_t byte68;                    /* +0x68: cleared by SetGfxJob */
-    uint8_t byte69;                    /* +0x69: the frame count of the graphics job, set by SetGfxJob */
+    uint8_t gfxFrameCount;             /* +0x69: the frame count of the graphics job, set by SetGfxJob (the modulus of byte68's cycle) */
     uint8_t stepDivisor6A;             /* +0x6A: divides the elapsed time into the walked distance (guess) */
     uint8_t ammoCount;                 /* +0x6B: taken from a pile up to typeData->ammoCapacity54 (guess) */
     uint8_t taskCursor;                /* +0x6C: 1-based index of the current record of `tasks` (0: none) */
@@ -307,7 +307,7 @@ static_assert(offsetof(CVehicle, kindByte) == 0x67, "kindByte");
 static_assert(offsetof(CVehicle, turnDistance) == 0x65, "turnDistance");
 static_assert(offsetof(CVehicle, turnState) == 0x66, "turnState");
 static_assert(offsetof(CVehicle, byte68) == 0x68, "byte68");
-static_assert(offsetof(CVehicle, byte69) == 0x69, "byte69");
+static_assert(offsetof(CVehicle, gfxFrameCount) == 0x69, "gfxFrameCount");
 static_assert(offsetof(CVehicle, flags6E) == 0x6E, "flags6E");
 static_assert(offsetof(CVehicle, flags64) == 0x64, "flags64");
 static_assert(offsetof(CVehicle, ammoCount) == 0x6B, "ammoCount");

@@ -16,9 +16,11 @@ namespace engine::gfxengine::objectdraw {
 class ObjectDrawHardwareCachedPicture {
 public:
     /* 0x18C0BCB0 (cdecl, 12 dword arguments, caller cleans, result in al: 1, or 0 when the size limit is exceeded).
-     * The argument names are GUESSES; a7 and a8 are float bits (passed through, never converted). */
-    static uint8_t CC_CDECL Run(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6,
-                                uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10, uint32_t a11, uint32_t a12);
+     * Argument names are GUESSES from the callers; offsetXBits and offsetYBits are float bits (passed through, never converted).
+     * recordFlag is 0 in every caller. */
+    static uint8_t CC_CDECL Run(uint32_t colourRow, uint32_t stream, uint32_t objectId, uint32_t objectKind,
+                                uint32_t widthRaw, uint32_t heightRaw, uint32_t offsetXBits, uint32_t offsetYBits,
+                                uint32_t recordFlag, uint32_t recordKey, uint32_t entryFlag, uint32_t drawFlags);
 
     /* the run-length decode of the listing's pixel loop (inside 0x18C0BCB0, between the pushal and popal):
      * writes the picture rows of `in` into the locked texture at `dst`, `w` pixels per row, `pitch` bytes per row */

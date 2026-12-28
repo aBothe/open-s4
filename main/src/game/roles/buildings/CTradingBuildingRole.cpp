@@ -1870,12 +1870,12 @@ static uint8_t ShipByteBD(const game::simulation::ObjectBase *ship)
 /* 0x43F860 (thiscall, no arguments; ret 0; not virtual). Choice 1 of RunOwnerRoleAction. Nothing runs unless flag27C is set, the ship
    of field278 is of kind 2 or 4, and the footprint has trade piles (tradePileCount, signed, above zero). The owner (ownerId, kind 8, else
    null) is read once. Each trade pile (pileIds; the object must be a pile of kind 0x10, else null) gives its virtual slot 15 value (the table
-   index) and its slot 10 value less its byte +0x46 (v10, signed). With the ship's byte +0xBD zero the amount is table1AB[index] and the
-   target is word17C; else the amount is table22C[index] and the target is word17E. The index needs a positive amount, v10 > 0, and
+   index) and its slot 10 value less its byte +0x46 (surplusAmount, signed). With the ship's byte +0xBD zero the amount is table1AB[index] and the
+   target is word17C; else the amount is table22C[index] and the target is word17E. The index needs a positive amount, surplusAmount > 0, and
    0x43E710 (target, index) nonzero. The flag: with +0xBD zero it is State == 1; else State == 3 when the ship's dword +0x120 is 1 and
    State == 4 when it is 2, and it also needs the 0x4B1060 answer (list2AC, the owner's id, the target, the index) and one of 0x43DF80
    (index) == 0x10, 0x43E030 (index) == 0x10, or 0x4687A0 (ship, index) nonzero. The flag must be set, 0x468670 (ship, index) nonzero and
-   0x468710 (ship) zero. count = min(v10, amount) (signed); State 4: count = Field10; State 3: count = min(count, 0x441BA0 (this, word17E's
+   0x468710 (ship) zero. count = min(surplusAmount, amount) (signed); State 4: count = Field10; State 3: count = min(count, 0x441BA0 (this, word17E's
    building of kind 8 or null)) (signed). The ship's 0x468580 (ship, index, count) answers the leftover (not the amount taken); the placed
    amount (count minus the leftover) goes to the pile's TakeAmount; when the pile's slot 10 is nonzero and +0xBD is zero, the role gets SetState(3). With +0xBD zero,
    table1AB[index] loses the rest (its low byte, unless it is 100) and the walk goes on. Else table22C[index] loses the rest, and when the
@@ -1902,7 +1902,7 @@ void CTradingBuildingRole::ServeShipPiles()
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
         const int32_t byte46 = static_cast<int32_t>(pile->byte46);
-        const int32_t v10 = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
+        const int32_t surplusAmount = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
 
         int32_t amount;
         uint32_t target;
@@ -1913,7 +1913,7 @@ void CTradingBuildingRole::ServeShipPiles()
             amount = static_cast<int8_t>(table22C[tableIndex]);
             target = word17E;
         }
-        if (amount <= 0 || v10 <= 0)
+        if (amount <= 0 || surplusAmount <= 0)
             continue;
         if (TargetKindShortfall(target, tableIndex) == 0)
             continue;
@@ -1944,7 +1944,7 @@ void CTradingBuildingRole::ServeShipPiles()
         if (static_cast<game::simulation::CTransportShip *>(ship)->IsLoadFull() != 0)
             continue;
 
-        int32_t count = (v10 < amount) ? v10 : amount;
+        int32_t count = (surplusAmount < amount) ? surplusAmount : amount;
         if (role->State() == 4)
             count = static_cast<int32_t>(role->Field10());
         if (role->State() == 3) {
@@ -1989,13 +1989,13 @@ void CTradingBuildingRole::ServeShipPiles()
 
 /* 0x440280 (thiscall, no arguments; ret 0; not virtual). Choice 2 of RunOwnerRoleAction. Runs only when flag288 is set. Like ServeShipPiles,
    but the carrier is the donkey of field284 (kind 1, else null) and its task (the dword +0x64, a CDonkeyRole; read as the original does). The
-   task's entries[1].byte08 selects table22C (set) or table1AB (clear); with byte08 clear the flag is State == 1, else field74 selects State 3
+   task's entries[1].byte08 selects table22C (set) or table1AB (clear); with byte08 clear the flag is State == 1, else swapPositionSource selects State 3
    (1) or State 4 (2). The flag also needs the 0x4B1060 answer (list2AC, the owner's id, the target, the index) and 0x43DF80 (index) == 0x10,
-   or 0x43E030 (index) == 0x10, or 0x448D20 (task, index) nonzero; then 0x448C10 (task, index) must be nonzero. The count is min(v10, amount),
+   or 0x43E030 (index) == 0x10, or 0x448D20 (task, index) nonzero; then 0x448C10 (task, index) must be nonzero. The count is min(surplusAmount, amount),
    Field10 when the state is 4, and min with 0x441BA0 (word17E's building of kind 8 or null) when it is 3. 0x448AE0 (task, index, count) answers
    the leftover (its eax is what the original leaves; not a count taken), so the placed amount is count minus the leftover, and the pile's
    TakeAmount takes that. With byte08 clear, table1AB[index] (unless 100) loses the placed amount and the walk goes on. Else table22C[index]
-   loses it; when field74 is 1, the role of word17E's building gets 0x441A20 (ownerId, index, count) and 0x441AC0 (count), and this gets
+   loses it; when swapPositionSource is 1, the role of word17E's building gets 0x441A20 (ownerId, index, count) and 0x441AC0 (count), and this gets
    0x441AC0 (count). Then, for every pile that reached this point, when its role is in state 4 and its slot 10 is above zero (signed),
    SetState(3) runs. The name is a guess. */
 void CTradingBuildingRole::ServeDonkeyPiles()
@@ -2016,7 +2016,7 @@ void CTradingBuildingRole::ServeDonkeyPiles()
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
         const int32_t byte46 = static_cast<int32_t>(pile->byte46);
-        const int32_t v10 = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
+        const int32_t surplusAmount = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
 
         /* the donkey of field284 (kind 1, else null); its task (the dword +0x64) is a CDonkeyRole and is read without a check, as the original does */
         game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(field284));
@@ -2034,7 +2034,7 @@ void CTradingBuildingRole::ServeDonkeyPiles()
             amount = static_cast<int8_t>(table1AB[tableIndex]);
             target = word17C;
         }
-        if (amount <= 0 || v10 <= 0)
+        if (amount <= 0 || surplusAmount <= 0)
             continue;
         if (TargetKindShortfall(target, tableIndex) == 0)
             continue;
@@ -2044,9 +2044,9 @@ void CTradingBuildingRole::ServeDonkeyPiles()
             flag = (role->State() == 1) ? 1 : 0;
         } else {
             flag = 0;
-            if (task->field74 == 1)
+            if (task->swapPositionSource == 1)
                 flag = (role->State() == 3) ? 1 : 0;
-            if (task->field74 == 2)
+            if (task->swapPositionSource == 2)
                 flag = (role->State() == 4) ? 1 : 0;
             /* 0x4B1060 (stdcall: the owner's id, the target, the index; ret 0xC) */
             const uint8_t listAnswer = S4R_MatchTradeSlotsIndex4B1060(static_cast<uint32_t>(owner->id), target, static_cast<uint32_t>(tableIndex));
@@ -2064,7 +2064,7 @@ void CTradingBuildingRole::ServeDonkeyPiles()
         if (task->CanAcceptKind(tableIndex) == 0)
             continue;
 
-        int32_t count = (v10 < amount) ? v10 : amount;
+        int32_t count = (surplusAmount < amount) ? surplusAmount : amount;
         if (role->State() == 4)
             count = static_cast<int32_t>(role->Field10());
         if (role->State() == 3) {
@@ -2090,7 +2090,7 @@ void CTradingBuildingRole::ServeDonkeyPiles()
         }
 
         table22C[tableIndex] = static_cast<uint8_t>(table22C[tableIndex] - placedLow);
-        if (task->field74 == 1) {
+        if (task->swapPositionSource == 1) {
             game::simulation::ObjectBase *t2 = TradingObjectAt(word17E);
             if (t2 == nullptr || TradingKindOf(t2) != 8)
                 t2 = nullptr;
@@ -2109,8 +2109,8 @@ void CTradingBuildingRole::ServeDonkeyPiles()
 /* 0x440C60 (thiscall, no arguments; ret 0; not virtual). Runs from RunFlagActions (flag294 is the switch). The cart of field290 (kind 2
    or 4) is the carrier; flag294 is cleared when the cart is not of those kinds, and the walk stops when flag294 is zero. For each trade pile
    (pileIds, the object must be a pile of kind 0x10, else null): when its role is in state 1, table1D6[index] is 2, table1AB[index] is above
-   zero (signed) and v10 (slot 10 less the byte +0x46, signed) is above zero, 0x43E710 (word17C, index) must be nonzero and 0x4617A0 (the cart,
-   index) must be nonzero. Then the count is min(v10, table1AB[index]) (signed); 0x461650 (the cart; index, count; ret 8) answers the leftover,
+   zero (signed) and surplusAmount (slot 10 less the byte +0x46, signed) is above zero, 0x43E710 (word17C, index) must be nonzero and 0x4617A0 (the cart,
+   index) must be nonzero. Then the count is min(surplusAmount, table1AB[index]) (signed); 0x461650 (the cart; index, count; ret 8) answers the leftover,
    the placed amount (count minus the leftover) is taken from the pile (TakeAmount), and table1AB[index] loses it (its low byte; unless it is
    100). The name is a guess. */
 void CTradingBuildingRole::ServeCartPiles()
@@ -2132,14 +2132,14 @@ void CTradingBuildingRole::ServeCartPiles()
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
         const int32_t byte46 = static_cast<int32_t>(pile->byte46);
-        const int32_t v10 = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
+        const int32_t surplusAmount = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
 
         if (role->State() != 1)
             continue;
         if (table1D6[tableIndex] != 2)
             continue;
         const int32_t amount = static_cast<int8_t>(table1AB[tableIndex]);
-        if (amount <= 0 || v10 <= 0)
+        if (amount <= 0 || surplusAmount <= 0)
             continue;
         if (TargetKindShortfall(word17C, tableIndex) == 0)
             continue;
@@ -2147,7 +2147,7 @@ void CTradingBuildingRole::ServeCartPiles()
         if (!reinterpret_cast<game::simulation::CCart *>(cart)->CanAcceptGoods(tableIndex))
             continue;
 
-        const int32_t count = (v10 < amount) ? v10 : amount;
+        const int32_t count = (surplusAmount < amount) ? surplusAmount : amount;
         /* 0x461650 (the cart; index, count; ret 8; not rebuilt) answers the leftover; the placed amount is count minus it */
         const int32_t leftover = reinterpret_cast<game::simulation::CCart *>(cart)->AddGoods(tableIndex, count);
         const int32_t placed = count - leftover;
@@ -2684,27 +2684,27 @@ void CTradingBuildingRole::AddToTable180(uint32_t index, int32_t delta)
 
 /* 0x43D540 (thiscall, one stack argument: the index; ret 4; not virtual). 0x4421D0 (one argument; ret 4) is the value with its low two bits
    cleared, sign-extended; 0x4420A0 (thiscall, index and value; ret 8) is the member ApplyIndexKind. The argument slot is written by the original and
-   reloaded for the value v, which is the same value the code uses. */
+   reloaded for the value entryValue, which is the same value the code uses. */
 void CTradingBuildingRole::RefreshTable1D6Entry(uint32_t index)
 {
     const int32_t i = static_cast<int32_t>(index);
-    const int32_t v = static_cast<int32_t>(table1D6[i]) & ~3;
-    ClearTable1D6Bits(i, v);
-    if (v >= 8) {
+    const int32_t entryValue = static_cast<int32_t>(table1D6[i]) & ~3;
+    ClearTable1D6Bits(i, entryValue);
+    if (entryValue >= 8) {
         table1D6[i] = 0;
     } else {
-        const int32_t mask = (v == 0) ? 4 : 8;
+        const int32_t mask = (entryValue == 0) ? 4 : 8;
         if (i >= 0 && i <= 0x2B)
             table1D6[i] = static_cast<int8_t>(table1D6[i] | mask);
     }
     game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
     if (owner != nullptr && TradingKindOf(owner) == 8) {
-        const int32_t v2 = static_cast<int32_t>(table1D6[i]) & ~3;
+        const int32_t updatedEntryValue = static_cast<int32_t>(table1D6[i]) & ~3;
         S4R_SetSlotPairByTable4B1750(static_cast<uint32_t>(owner->playerAndRace >> 4), reinterpret_cast<uint8_t *>(owner),
-                                     static_cast<uint32_t>(i), static_cast<uint32_t>(v2));
+                                     static_cast<uint32_t>(i), static_cast<uint32_t>(updatedEntryValue));
     }
-    if (v != 0)
-        ApplyIndexKind(static_cast<uint32_t>(i), static_cast<uint32_t>(v));
+    if (entryValue != 0)
+        ApplyIndexKind(static_cast<uint32_t>(i), static_cast<uint32_t>(entryValue));
 }
 
 /* 0x43F7A0 (one stack argument: the ship type; ret 4; ecx unused; static). al = 1 for the types 1, 2 and 3. */

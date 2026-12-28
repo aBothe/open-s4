@@ -10,11 +10,14 @@ namespace io {
 struct CFileEx {                /* io::CFileEx : io::CFile, virtual IFileEx, 0x54 bytes */
     io::CFile    file;              /* +0x00 */
     const int  *vbptr;             /* +0x30 */
-    int         field34;           /* +0x34 */
-    uint8_t     flag38, flag39;    /* +0x38 */
+    int         mapPosition;       /* +0x34: read position in a mapped file (FX_POS) */
+    uint8_t     isFromArchive;     /* +0x38: opened from the game archive (FX_ARCHIVE) */
+    uint8_t     isMapped;          /* +0x39: memory-mapped (FX_MAPPED) */
     uint8_t     pad3a[2];
-    int         field3c;           /* +0x3c */
-    int         field40, field44, field48;
+    int         archiveHandle;     /* +0x3c: archive handle (FX_HANDLE) */
+    int         fileSize;          /* +0x40: size of an archive or mapped file (FX_SIZE) */
+    int         mappingHandle;     /* +0x44: file mapping handle (FX_MAPPING) */
+    int         mappedView;        /* +0x48: mapped data (FX_VIEW) */
     int         vtordisp;          /* +0x4c */
     const void *vbaseVptr;         /* +0x50: the virtual base IFileEx */
 

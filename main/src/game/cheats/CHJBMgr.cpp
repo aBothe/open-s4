@@ -162,9 +162,9 @@ bool CHJBMgr::CheckDataFile()
     f.vptr = VTBL_IFile_base;
     f.name.Init("test");
     f.delimiters.InitEmpty();
-    f.field2c = 0;
+    f.msvcFile = 0;
     f.vptr    = VTBL_CFile;
-    f.field14 = 1;
+    f.isTextMode = 1;
     f.delimiters.Assign((const char *)0x00626684); /* " /\n\r\t" */
     volatile CatchAllFrame frame;
     if (CATCH_ALL_TRY(frame)) {

@@ -30,7 +30,7 @@ public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     void Load(io::stream::CMemStream &stream);                                             /* 0x5101D0 (slot 5), ret 8 */
     void Save(io::stream::CMemStream &stream);                                             /* 0x510270 (slot 6), ret 8 */
-    void Slot2(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out); /* 0x5104C0 (slot 2, ret 0x14) */
+    void Slot2(uint32_t unusedArg1, uint32_t unusedArg2, uint32_t unusedArg3, uint32_t unusedArg4, uint32_t *out); /* 0x5104C0 (slot 2, ret 0x14) */
     uint32_t Slot3(uint32_t a, uint32_t b, uint32_t c);                  /* 0x5104E0 (slot 3, ret 0xC) */
     bool Slot10(uint32_t a);                                             /* 0x5104B0 (slot 10, ret 4): the stub, returns false */
     /* 0x510460 (thiscall, two stack arguments; ret 8): the owner's notify of an item: when id is not 0 and items[id] is set,
@@ -71,9 +71,9 @@ public:
     /* 0x510D90 (thiscall, four stack arguments: the node, pos (packed), the list kind, the count; ret 0x10): AssignToNode. Gives the
      * node up to count members of items[kind], nearest first (CAISectorAI_AssignToNode.cpp). */
     void AssignToNode(void *node, uint32_t pos, uint32_t kind, int32_t count);
-    /* 0x511B50 (thiscall, four stack arguments: the x and y pointers, a3, a4; ret 0x10; returns bool): FindAssignPosition. Finds the
+    /* 0x511B50 (thiscall, four stack arguments: the x and y pointers, preferredMinDistance, maxBaseDistance; ret 0x10; returns bool): FindAssignPosition. Finds the
      * best building position of kind 0x31 near the start (*x, *y) and writes its packed position back (CAISectorAI_FindAssignPosition.cpp). */
-    bool FindAssignPosition(uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4);
+    bool FindAssignPosition(uint32_t *x, uint32_t *y, uint32_t preferredMinDistance, uint32_t maxBaseDistance);
     /* 0x510800 (thiscall, two stack arguments: the object id and the out pointer (ten dwords); ret 8; returns eax = the info of the
      * object's record): FillDefenceRecord (CAISectorAI_DefenceRecord.cpp). Calls 0x5090F0 (not rebuilt) with the sector's player, the
      * packed position of the object and out; takes RangeTally::Count of the position (radius 0x20) and stores its values 3 and 5 at
@@ -128,7 +128,7 @@ static_assert(sizeof(game::ai::sectors::CAISectorAI) == 0x108, "CAISectorAI layo
 /* hook entry points (the rebuilt code of CAISectorAI.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAISectorAI_Load(game::ai::sectors::CAISectorAI *self, io::stream::CMemStream *stream); /* 0x5101D0 (slot 5) */
 void CC_STDCALL S4R_CAISectorAI_Save(game::ai::sectors::CAISectorAI *self, io::stream::CMemStream *stream); /* 0x510270 (slot 6) */
-void CC_THISCALL S4R_CAISectorAI_Slot2(game::ai::sectors::CAISectorAI *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out); /* 0x5104C0 (slot 2, ret 0x14) */
+void CC_THISCALL S4R_CAISectorAI_Slot2(game::ai::sectors::CAISectorAI *self, uint32_t unusedArg1, uint32_t unusedArg2, uint32_t unusedArg3, uint32_t unusedArg4, uint32_t *out); /* 0x5104C0 (slot 2, ret 0x14) */
 bool CC_THISCALL S4R_CAISectorAI_Slot10(game::ai::sectors::CAISectorAI *self, uint32_t a); /* 0x5104B0 (slot 10, ret 4) */
 void CC_THISCALL S4R_CAISectorAI_NotifyItem(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t value); /* 0x510460 (ret 8) */
 void CC_THISCALL S4R_CAISectorAI_NotifyItemOfKind(game::ai::sectors::CAISectorAI *self, uint32_t id); /* 0x510440 (ret 4) */
@@ -143,7 +143,7 @@ void CC_THISCALL S4R_CAISectorAI_DtorBody(game::ai::sectors::CAISectorAI *self);
 void CC_THISCALL S4R_CAISectorAI_ChooseNearestKindPosition(game::ai::sectors::CAISectorAI *self); /* 0x510550 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CAISectorAI_TakeNode(game::ai::sectors::CAISectorAI *self, void *node, uint32_t value, uint32_t kind, int32_t limit); /* 0x510CD0 (thiscall, ret 0x10) */
 void CC_THISCALL S4R_CAISectorAI_AssignToNode(game::ai::sectors::CAISectorAI *self, void *node, uint32_t pos, uint32_t kind, int32_t count); /* 0x510D90 (thiscall, ret 0x10) */
-bool CC_THISCALL S4R_CAISectorAI_FindAssignPosition(game::ai::sectors::CAISectorAI *self, uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4); /* 0x511B50 (thiscall, ret 0x10) */
+bool CC_THISCALL S4R_CAISectorAI_FindAssignPosition(game::ai::sectors::CAISectorAI *self, uint32_t *x, uint32_t *y, uint32_t preferredMinDistance, uint32_t maxBaseDistance); /* 0x511B50 (thiscall, ret 0x10) */
 game::ai::entities::CAIEntityInfoEx *CC_THISCALL S4R_CAISectorAI_FillDefenceRecord(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t *out); /* 0x510800 (thiscall, ret 8) */
 game::ai::sectors::CAISectorAI *CC_THISCALL S4R_CAISectorAI_Construct(game::ai::sectors::CAISectorAI *self, uint8_t *secondary); /* 0x510130 (thiscall, ret 4) */
 uint32_t CC_CDECL S4R_CAISectorAI_TallyBlocks(uint32_t player, int32_t x, int32_t y, uint32_t *out); /* 0x5090F0 (cdecl) */

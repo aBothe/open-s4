@@ -14,7 +14,7 @@ namespace engine::gfxengine::objectdraw {
 class ObjectDrawSlot2 {
 public:
     /* 0x18C1EF70 (cdecl, result in al: 1, or 0 when the object has no main record) */
-    static uint8_t CC_CDECL Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6);
+    static uint8_t CC_CDECL Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth);
 
     /* the object the draw reads (GfxEngine's info record). The draw clears the stream fields it consumes. The field
      * names are GUESSES. The offsets are those the listing uses. */

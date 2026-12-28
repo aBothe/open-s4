@@ -24,13 +24,13 @@ constexpr uint32_t kRecordSize = 20u;
 /* the distance bound: an entry must measure below it */
 constexpr int32_t kDistanceBound = 0x4000;
 
-using ListHeadLookupFn = uint32_t(CC_THISCALL *)(void *self, uint32_t a1, uint32_t a2);
+using ListHeadLookupFn = uint32_t(CC_THISCALL *)(void *self, uint32_t listArgument, uint32_t listSecondArgument);
 } // namespace
 
-uint8_t FindNearestKeyedEntry(uint32_t a1, uint32_t a2, uint32_t x, uint32_t y, uint32_t key, uint32_t *out)
+uint8_t FindNearestKeyedEntry(uint32_t listArgument, uint32_t listSecondArgument, uint32_t x, uint32_t y, uint32_t key, uint32_t *out)
 {
     const uint32_t head = reinterpret_cast<ListHeadLookupFn>(static_cast<uintptr_t>(kListHeadLookupAddr))(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(kListHeadOwnerAddr)), a1, a2);
+        reinterpret_cast<void *>(static_cast<uintptr_t>(kListHeadOwnerAddr)), listArgument, listSecondArgument);
 
     uint32_t id = head;
     int32_t best = kDistanceBound;
@@ -78,7 +78,7 @@ uint8_t FindNearestKeyedEntry(uint32_t a1, uint32_t a2, uint32_t x, uint32_t y, 
 } // namespace game::ai
 
 /* the hook entry (cdecl) */
-uint8_t CC_CDECL S4R_FindNearestKeyedEntry(uint32_t a1, uint32_t a2, uint32_t x, uint32_t y, uint32_t key, uint32_t *out)
+uint8_t CC_CDECL S4R_FindNearestKeyedEntry(uint32_t listArgument, uint32_t listSecondArgument, uint32_t x, uint32_t y, uint32_t key, uint32_t *out)
 {
-    return game::ai::FindNearestKeyedEntry(a1, a2, x, y, key, out);
+    return game::ai::FindNearestKeyedEntry(listArgument, listSecondArgument, x, y, key, out);
 }

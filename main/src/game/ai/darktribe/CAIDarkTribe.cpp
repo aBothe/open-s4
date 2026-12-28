@@ -1393,9 +1393,9 @@ int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfId(void *self, uint32_t value) { retu
 int32_t CC_STDCALL S4R_CAIDarkTribe_NearestEntry(void *self) { return Tribe(self)->NearestEntry(); }
 uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot2_4FF040(void *self, uint32_t packed) { return Tribe(self)->Slot2(packed); }
 
-bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blockX, uint32_t blockY, uint32_t unusedArg4, util::DwordVector *vec)
+bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t unusedArg1, uint32_t blockX, uint32_t blockY, uint32_t unusedArg4, util::DwordVector *vec)
 {
-    (void)a1;
+    (void)unusedArg1;
     (void)unusedArg4;
     return CAIDarkTribe::ScanBlockCells(blockX, blockY, vec);
 }

@@ -10,8 +10,8 @@ namespace {
 using engine::mapgenerator::TerrainPasses;
 
 /* the lower and the higher of two height bytes (unsigned byte compares, as the listing) */
-uint8_t LowerHeight(uint8_t a, uint8_t b) { return a < b ? a : b; }
-uint8_t HigherHeight(uint8_t a, uint8_t b) { return a > b ? a : b; }
+uint8_t LowerHeight(uint8_t first, uint8_t second) { return first < second ? first : second; }
+uint8_t HigherHeight(uint8_t first, uint8_t second) { return first > second ? first : second; }
 
 /* the write of a kind when the cell has the kind to replace (the kind compare is on the zero-extended byte) */
 void ReplaceKindOfCell(TerrainPasses::Cell *cell, unsigned fromKind, uint8_t toKind)

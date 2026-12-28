@@ -2,7 +2,7 @@
  * ObjectDrawSlot1.cpp - the software object draw of GfxEngine.dll at 0x18C1D060 (see ObjectDrawSlot1.hpp).
  *
  * What it does (the stream format is read from the listing; names are GUESSES):
- *   The record's stream pointer p (+0) is cleared, and the row buffer (+4) is scaled by PixelShade::Scale with a1.
+ *   The record's stream pointer p (+0) is cleared, and the row buffer (+4) is scaled by PixelShade::Scale with shadeFactor.
  *   The first draw reads a 12-byte header at p: u16 A (source row length, and the index of the width table), u16 B
  *   (the index of the height table), u16 X and Y (16.16 offsets, multiplied by the zoom), u8 flags (0x10: half size),
  *   then the codes from p+12. A code c >= 2 is one source pixel, the 256-pixel row entry c; code 0 n skips n source
@@ -464,14 +464,14 @@ void ObjectDrawSlot1::DrawSecond(int32_t x, int32_t y, Record *rec)
         RunRows<false>(job);
 }
 
-uint8_t CC_CDECL ObjectDrawSlot1::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawSlot1::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth)
 {
-    (void)a5;
-    (void)a6;
+    (void)unusedFifth;
+    (void)unusedSixth;
     Record *rec = reinterpret_cast<Record *>(static_cast<uintptr_t>(info));
     if (rec->row == 0)
         return 0;
-    PixelShade::Scale(reinterpret_cast<uint16_t **>(&rec->row), static_cast<int32_t>(a1));
+    PixelShade::Scale(reinterpret_cast<uint16_t **>(&rec->row), static_cast<int32_t>(shadeFactor));
 
     const uint32_t stream = rec->stream;
     rec->stream = 0;

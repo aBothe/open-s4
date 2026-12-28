@@ -13,7 +13,7 @@ namespace engine::gfxengine::objectdraw {
 class ObjectDrawHardwareSlot4 {
 public:
     /* 0x18C0A2C0 (cdecl, six stack arguments, result in al: 1, or 0 when the source row 0x18C66540 is NULL) */
-    static uint8_t CC_CDECL Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6);
+    static uint8_t CC_CDECL Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth);
 };
 
 } /* namespace engine::gfxengine::objectdraw */

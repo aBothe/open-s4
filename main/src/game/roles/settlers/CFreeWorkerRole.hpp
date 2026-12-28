@@ -4,7 +4,7 @@
    StateSwitch), the walk advance (slot 8, 0x44AA70, WalkAdvance) and the dump (slot 1, 0x44A3A0, Dump) are rebuilt (see CFreeWorkerRole.cpp).
    The constructor (0x44A240) reads the role from the save stream.
    The derived fields start at 0x30 (ISettlerRole is 0x30 bytes); the float at +0x30 and +0x34 are read by the load and the dump
-   (field30, field34). The byte at +0x2D is inside the base interface's union with walkStepX (+0x2C) and is addressed as a byte. */
+   (walkIncrementX, walkIncrementY). The byte at +0x2D is inside the base interface's union with walkStepX (+0x2C) and is addressed as a byte. */
 #ifndef S4R_CFREEWORKERROLE_HPP
 #define S4R_CFREEWORKERROLE_HPP
 
@@ -30,7 +30,7 @@ public:
     static int &StoredValue() { return GAME_VAR(int, 0x00629750); }
     /* 0x44A1D0 (thiscall, no arguments; ret 0; returns this): the factory's constructor (type 5). The ISettlerRole
        constructor 0x4586C0, then the vtable 0x5C715C, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30
-       and +0x34 cleared (the last two are the floats that the load and the dump read, field30 and field34) */
+       and +0x34 cleared (the last two are the floats that the load and the dump read, walkIncrementX and walkIncrementY) */
     CFreeWorkerRole *Construct();
     /* 0x44A240 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710)
        first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C715C and the version, which must be 1
@@ -99,8 +99,8 @@ public:
        0x44A1C0 is ISettlerRole::SetVtableOnly; the object is freed (0x5AFEF6) only when bit 0 of the flags is set. */
     CFreeWorkerRole *ScalarDeleting(unsigned flags);
 
-    uint32_t field30;   /* +0x30: a float read by the load and the dump (not used as one by the rebuilt code) */
-    uint32_t field34;   /* +0x34: the same */
+    uint32_t walkIncrementX;   /* +0x30: the float bits added to walkX for each elapsed tick in the walk advance (state 0 branch; load and dump keep the bits) */
+    uint32_t walkIncrementY;   /* +0x34: the same for walkY */
 };
 
 }

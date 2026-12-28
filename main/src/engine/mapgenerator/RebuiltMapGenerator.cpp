@@ -39,8 +39,8 @@ const unsigned kControlSet = 0x0A031F;
 const unsigned kControlMask = 0x30F031F;
 
 /* the original's ftol (truncation toward zero) */
-int32_t Ftol(double v) { return static_cast<int32_t>(v); }
-int32_t FtolF(float v) { return static_cast<int32_t>(v); }
+int32_t Ftol(double value) { return static_cast<int32_t>(value); }
+int32_t FtolF(float value) { return static_cast<int32_t>(value); }
 
 /* the DLL's operator new / free (MapGenAllocator: 0x1A807CEC / 0x1A807CE0) */
 void *Alloc(unsigned size) { return MapGenAllocator::Allocate(size); }
@@ -64,34 +64,34 @@ void CallSlot0(void *obj)
 float ColorScale()
 {
     const uint32_t bits = 0x3DF8F8F9u;
-    float f;
-    memcpy(&f, &bits, sizeof f);
-    return f;
+    float scale;
+    memcpy(&scale, &bits, sizeof scale);
+    return scale;
 }
 
-uint16_t PaletteWord(uint8_t b0, uint8_t b1, uint8_t b2)
+uint16_t PaletteWord(uint8_t redByte, uint8_t greenByte, uint8_t blueByte)
 {
-    const float c = ColorScale();
-    const uint32_t r = static_cast<uint32_t>(FtolF(static_cast<float>(b0) * c));
-    const uint32_t g = static_cast<uint32_t>(FtolF(static_cast<float>(b1) * c));
-    const uint32_t b = static_cast<uint32_t>(FtolF(static_cast<float>(b2) * c));
-    return static_cast<uint16_t>((((r << 5) + g) << 5) + b);
+    const float colorScale = ColorScale();
+    const uint32_t red = static_cast<uint32_t>(FtolF(static_cast<float>(redByte) * colorScale));
+    const uint32_t green = static_cast<uint32_t>(FtolF(static_cast<float>(greenByte) * colorScale));
+    const uint32_t blue = static_cast<uint32_t>(FtolF(static_cast<float>(blueByte) * colorScale));
+    return static_cast<uint16_t>((((red << 5) + green) << 5) + blue);
 }
 
 /* one draw of the generator state (0x1A80907C): calls++; state = state * 0x6C078965 + 1; (state >> 16) % divisor */
 uint32_t NextRandom(uint32_t divisor)
 {
-    TerrainPasses::RandomState *rs = TerrainPasses::Random();
-    rs->Calls += 1;
-    rs->State = rs->State * 0x6C078965u + 1u;
-    return (rs->State >> 16) % divisor;
+    TerrainPasses::RandomState *randomState = TerrainPasses::Random();
+    randomState->Calls += 1;
+    randomState->State = randomState->State * 0x6C078965u + 1u;
+    return (randomState->State >> 16) % divisor;
 }
 
 /* one diamond of the preview: the stack object of the listing (0x3C bytes), constructed and drawn at once */
-void DrawShape(int32_t a1, int32_t a2, int32_t a3, int32_t a4, uint16_t color, int32_t side, WordGrid *grid)
+void DrawShape(int32_t left, int32_t top, int32_t right, int32_t bottom, uint16_t color, int32_t side, WordGrid *grid)
 {
     MapGenDiamondD shape;
-    shape.Construct(a1, a2, a3, a4, static_cast<int32_t>(color), 0x14, side, grid);
+    shape.Construct(left, top, right, bottom, static_cast<int32_t>(color), 0x14, side, grid);
     shape.DrawEdges();
 }
 
@@ -151,28 +151,28 @@ int32_t RebuiltMapGenerator::InitRandomMap(IMapGeneratorHost *host, RandomMapPar
 
     /* height threshold: (side * 0x88888889 high part, shifted by 3, plus 1 when negative) + 0x50, as a byte */
     const int64_t magic = static_cast<int64_t>(static_cast<int32_t>(0x88888889u)) * static_cast<int64_t>(side);
-    int32_t t = static_cast<int32_t>(magic >> 32) + side;
-    t >>= 3;
-    t += static_cast<uint32_t>(t) >> 31;
-    TerrainPasses::HeightThreshold() = static_cast<uint8_t>(t + 0x50);
+    int32_t thresholdBase = static_cast<int32_t>(magic >> 32) + side;
+    thresholdBase >>= 3;
+    thresholdBase += static_cast<uint32_t>(thresholdBase) >> 31;
+    TerrainPasses::HeightThreshold() = static_cast<uint8_t>(thresholdBase + 0x50);
 
     /* the random state: {seed, 0} */
-    TerrainPasses::RandomState *rs = static_cast<TerrainPasses::RandomState *>(Alloc(8));
-    if (rs != nullptr) {
-        rs->State = Seed();
-        rs->Calls = 0;
+    TerrainPasses::RandomState *randomState = static_cast<TerrainPasses::RandomState *>(Alloc(8));
+    if (randomState != nullptr) {
+        randomState->State = Seed();
+        randomState->Calls = 0;
     }
-    TerrainPasses::Random() = rs;
+    TerrainPasses::Random() = randomState;
 
     /* n: sqrt(side) / 2 truncated, rounded to a multiple of 4 (up when side > 0x200, else down) */
     const float root = static_cast<float>(sqrt(static_cast<double>(side)));
-    const int32_t n0 = Ftol(static_cast<double>(root) * 0.5);
-    int32_t n = n0;
-    const int32_t rem = n0 % 4;
-    if (rem != 0)
-        n = (side > 0x200) ? n0 + 4 - rem : n0 - rem;
+    const int32_t rootHalfSide = Ftol(static_cast<double>(root) * 0.5);
+    int32_t gridSide = rootHalfSide;
+    const int32_t remainder = rootHalfSide % 4;
+    if (remainder != 0)
+        gridSide = (side > 0x200) ? rootHalfSide + 4 - remainder : rootHalfSide - remainder;
 
-    MapGenPointList::Scale() = static_cast<float>(side - 100) / static_cast<float>(n);
+    MapGenPointList::Scale() = static_cast<float>(side - 100) / static_cast<float>(gridSide);
     Budget() = side / (0x96 - FieldExtent()) - static_cast<int32_t>(PointCount());
 
     /* the point records */
@@ -189,38 +189,38 @@ int32_t RebuiltMapGenerator::InitRandomMap(IMapGeneratorHost *host, RandomMapPar
      * the value at E+4 is n, not the record or field pointer) */
     if ((PickMode() & 3) == 0) {
         CellField *field = static_cast<CellField *>(Alloc(0x10));
-        FieldObject() = (field != nullptr) ? field->Construct(n / 2, FieldExtent()) : nullptr;
+        FieldObject() = (field != nullptr) ? field->Construct(gridSide / 2, FieldExtent()) : nullptr;
     } else {
         MapGenWalkField *walk = static_cast<MapGenWalkField *>(Alloc(0x10));
-        FieldObject() = (walk != nullptr) ? reinterpret_cast<CellField *>(walk->Construct(n / 2, FieldExtent())) : nullptr;
+        FieldObject() = (walk != nullptr) ? reinterpret_cast<CellField *>(walk->Construct(gridSide / 2, FieldExtent())) : nullptr;
     }
     CallSlot0(FieldObject());
 
     /* the scan state: its constructor 0x1A801D70 takes n (listing 0x1A8034CB reads E+4), not a pointer */
     MapGenScanState *scan = static_cast<MapGenScanState *>(Alloc(0x54));
-    MapGenGrid::Current() = (scan != nullptr) ? reinterpret_cast<MapGenGrid *>(scan->Construct(n)) : nullptr;
+    MapGenGrid::Current() = (scan != nullptr) ? reinterpret_cast<MapGenGrid *>(scan->Construct(gridSide)) : nullptr;
     CallScanOriginal(MapGenGrid::Current());
 
     /* the points: scale the field's (x, y) points into the host (SetTablePair index i + 1) */
     if (PointCount() != 0) {
         for (int32_t i = 0; i < static_cast<int32_t>(PointCount()); ++i) {
-            int32_t x = 0;
-            int32_t y = 0;
-            PointList()[i]->GetFirst(&x, &y);
-            float fx = static_cast<float>(x);
-            fx = fx + fx;
-            fx = fx + 1.0f;
-            fx = fx * MapGenPointList::Scale();
-            fx = fx + 50.0f;
-            const int32_t X = FtolF(fx);
-            float fy = static_cast<float>(y);
-            fy = fy + fy;
-            fy = fy + 1.0f;
-            fy = fy * MapGenPointList::Scale();
-            fy = fy + 50.0f;
-            const int32_t Y = FtolF(fy);
-            PointList()[i]->SetSecond(X, Y);
-            host->SetTablePair(i + 1, X, Y);
+            int32_t pointX = 0;
+            int32_t pointY = 0;
+            PointList()[i]->GetFirst(&pointX, &pointY);
+            float scaledXf = static_cast<float>(pointX);
+            scaledXf = scaledXf + scaledXf;
+            scaledXf = scaledXf + 1.0f;
+            scaledXf = scaledXf * MapGenPointList::Scale();
+            scaledXf = scaledXf + 50.0f;
+            const int32_t scaledX = FtolF(scaledXf);
+            float scaledYf = static_cast<float>(pointY);
+            scaledYf = scaledYf + scaledYf;
+            scaledYf = scaledYf + 1.0f;
+            scaledYf = scaledYf * MapGenPointList::Scale();
+            scaledYf = scaledYf + 50.0f;
+            const int32_t scaledY = FtolF(scaledYf);
+            PointList()[i]->SetSecond(scaledX, scaledY);
+            host->SetTablePair(i + 1, scaledX, scaledY);
         }
     }
 
@@ -241,23 +241,23 @@ int32_t RebuiltMapGenerator::CreatePreview(void *unused, uint16_t *out, int32_t 
     TerrainPasses::Random()->State = Seed();
     TerrainPasses::Random()->Calls = 0;
     PreviewWidth() = width;
-    const int32_t S = 2 * width;
+    const int32_t bufferSide = 2 * width;
 
     /* palette entries 7, 0x10, 0x20, 0x40 (byte sources of the DLL's table) */
-    const uint16_t c7 = PaletteWord(0x00, 0x16, 0x2F);
-    const uint16_t c10 = PaletteWord(0x00, 0x64, 0x00);
-    const uint16_t c20 = PaletteWord(0x28, 0x28, 0x1E);
-    const uint16_t c40 = PaletteWord(0x64, 0x46, 0x00);
+    const uint16_t colorBackground = PaletteWord(0x00, 0x16, 0x2F);
+    const uint16_t colorCell = PaletteWord(0x00, 0x64, 0x00);
+    const uint16_t colorRun = PaletteWord(0x28, 0x28, 0x1E);
+    const uint16_t colorMark = PaletteWord(0x64, 0x46, 0x00);
 
-    uint16_t *buffer = static_cast<uint16_t *>(Alloc(static_cast<unsigned>(2 * S * S)));
+    uint16_t *buffer = static_cast<uint16_t *>(Alloc(static_cast<unsigned>(2 * bufferSide * bufferSide)));
     PreviewWords() = buffer;
-    for (int32_t i = 0; i < S * S; ++i)
-        buffer[i] = c7;
+    for (int32_t i = 0; i < bufferSide * bufferSide; ++i)
+        buffer[i] = colorBackground;
 
     MapGenGrid *cells = MapGenGrid::Current();
-    const int32_t n = cells->Side();
-    const float s = static_cast<float>(S - 40) / static_cast<float>(n);
-    const uint32_t range = static_cast<uint32_t>(FtolF(s * 0.125f));
+    const int32_t cellSide = cells->Side();
+    const float cellScale = static_cast<float>(bufferSide - 40) / static_cast<float>(cellSide);
+    const uint32_t range = static_cast<uint32_t>(FtolF(cellScale * 0.125f));
 
     /* the work grid, freed on a throw (funclet of state 0) and afterwards by the epilogue */
     WordGrid *grid = nullptr;
@@ -271,65 +271,65 @@ int32_t RebuiltMapGenerator::CreatePreview(void *unused, uint16_t *out, int32_t 
         freeTemp.Dismiss();
     }
 
-    const int32_t nn = n * n;
+    const int32_t cellTotal = cellSide * cellSide;
     /* first pass: shapes of colour 0x10 at each cell with a non-zero value */
-    for (int32_t i = 0; i < nn; ++i) {
-        const int32_t x = i % n;
-        const int32_t y = i / n;
-        const int32_t X = FtolF(static_cast<float>(x) * s + 20.0f);
-        const int32_t Y = FtolF(static_cast<float>(y) * s + 20.0f);
+    for (int32_t i = 0; i < cellTotal; ++i) {
+        const int32_t x = i % cellSide;
+        const int32_t y = i / cellSide;
+        const int32_t shapeX = FtolF(static_cast<float>(x) * cellScale + 20.0f);
+        const int32_t shapeY = FtolF(static_cast<float>(y) * cellScale + 20.0f);
         if (cells->RawAt(i) == 0)
             continue;
 
-        const float Xf = static_cast<float>(X);
-        const float Yf = static_cast<float>(Y);
-        int32_t r = static_cast<int32_t>(NextRandom(range) + range);
-        float rf = static_cast<float>(r);
-        DrawShape(X - r, Y - r, FtolF(Xf + rf + s), FtolF(Yf + rf + s), c10, S, grid);
+        const float shapeXf = static_cast<float>(shapeX);
+        const float shapeYf = static_cast<float>(shapeY);
+        int32_t jitter = static_cast<int32_t>(NextRandom(range) + range);
+        float jitterFloat = static_cast<float>(jitter);
+        DrawShape(shapeX - jitter, shapeY - jitter, FtolF(shapeXf + jitterFloat + cellScale), FtolF(shapeYf + jitterFloat + cellScale), colorCell, bufferSide, grid);
 
-        r = static_cast<int32_t>(NextRandom(range) + range);
-        rf = static_cast<float>(r);
-        DrawShape(X - r, Y + r, FtolF(Xf + rf + s), FtolF(Yf + rf + s), c10, S, grid);
+        jitter = static_cast<int32_t>(NextRandom(range) + range);
+        jitterFloat = static_cast<float>(jitter);
+        DrawShape(shapeX - jitter, shapeY + jitter, FtolF(shapeXf + jitterFloat + cellScale), FtolF(shapeYf + jitterFloat + cellScale), colorCell, bufferSide, grid);
 
-        const float t = Yf + s;
-        r = static_cast<int32_t>(NextRandom(range) + range);
-        rf = static_cast<float>(r);
-        DrawShape(X + r, Y - r, FtolF(Xf + rf + s), FtolF(t - rf), c10, S, grid);
+        const float cellBottomFloat = shapeYf + cellScale;
+        jitter = static_cast<int32_t>(NextRandom(range) + range);
+        jitterFloat = static_cast<float>(jitter);
+        DrawShape(shapeX + jitter, shapeY - jitter, FtolF(shapeXf + jitterFloat + cellScale), FtolF(cellBottomFloat - jitterFloat), colorCell, bufferSide, grid);
 
-        r = static_cast<int32_t>(NextRandom(range) + range);
-        rf = static_cast<float>(r);
-        DrawShape(X + r, Y + r, FtolF(Xf + rf + s), FtolF(Yf + rf + s), c10, S, grid);
+        jitter = static_cast<int32_t>(NextRandom(range) + range);
+        jitterFloat = static_cast<float>(jitter);
+        DrawShape(shapeX + jitter, shapeY + jitter, FtolF(shapeXf + jitterFloat + cellScale), FtolF(shapeYf + jitterFloat + cellScale), colorCell, bufferSide, grid);
 
-        DrawShape(X, Y, FtolF(Xf + s), FtolF(t), c10, S, grid);
+        DrawShape(shapeX, shapeY, FtolF(shapeXf + cellScale), FtolF(cellBottomFloat), colorCell, bufferSide, grid);
     }
 
     /* second pass: colour by the cell value, with the extra shapes for runs of 0x66 */
-    for (int32_t i = 0; i < nn; ++i) {
-        const int32_t xi = i % n;
-        const int32_t yi = i / n;
-        const float X2f = static_cast<float>(FtolF(static_cast<float>(xi) * s + 20.0f));
-        const float Y2f = static_cast<float>(FtolF(static_cast<float>(yi) * s + 20.0f));
-        const int32_t X2 = static_cast<int32_t>(X2f);
-        const int32_t Y2 = static_cast<int32_t>(Y2f);
-        const int32_t v = cells->RawAt(i);
-        if (v == 0)
+    for (int32_t i = 0; i < cellTotal; ++i) {
+        const int32_t xi = i % cellSide;
+        const int32_t yi = i / cellSide;
+        const float cellXf = static_cast<float>(FtolF(static_cast<float>(xi) * cellScale + 20.0f));
+        const float cellYf = static_cast<float>(FtolF(static_cast<float>(yi) * cellScale + 20.0f));
+        const int32_t cellX = static_cast<int32_t>(cellXf);
+        const int32_t cellY = static_cast<int32_t>(cellYf);
+        const int32_t cellValue = cells->RawAt(i);
+        if (cellValue == 0)
             continue;
 
-        const uint16_t color = (v == 0x66) ? c20 : (v == 0x6A) ? c40 : c10;
-        const int32_t x2 = FtolF(X2f + s);
-        const int32_t y2 = FtolF(Y2f + s);
-        DrawShape(X2, Y2, x2, y2, color, S, grid);
+        const uint16_t color = (cellValue == 0x66) ? colorRun : (cellValue == 0x6A) ? colorMark : colorCell;
+        const int32_t cellRight = FtolF(cellXf + cellScale);
+        const int32_t cellBottom = FtolF(cellYf + cellScale);
+        DrawShape(cellX, cellY, cellRight, cellBottom, color, bufferSide, grid);
 
-        if (v == 0x66) {
-            if (xi < n - 1 && cells->RawAt(i + 1) == 0x66) {
-                const int32_t a1 = FtolF(s * 0.5f + X2f);
-                const int32_t a3 = Ftol(static_cast<double>(s) * 1.5 + static_cast<double>(X2f));
-                DrawShape(a1, Y2, a3, y2, color, S, grid);
+        if (cellValue == 0x66) {
+            if (xi < cellSide - 1 && cells->RawAt(i + 1) == 0x66) {
+                const int32_t leftX = FtolF(cellScale * 0.5f + cellXf);
+                const int32_t rightX = Ftol(static_cast<double>(cellScale) * 1.5 + static_cast<double>(cellXf));
+                DrawShape(leftX, cellY, rightX, cellBottom, color, bufferSide, grid);
             }
-            if (i < (n - 1) * n && cells->RawAt(i + n) == 0x66) {
-                const int32_t a2 = FtolF(s * 0.5f + Y2f);
-                const int32_t a4 = Ftol(static_cast<double>(s) * 1.5 + static_cast<double>(Y2f));
-                DrawShape(X2, a2, x2, a4, color, S, grid);
+            if (i < (cellSide - 1) * cellSide && cells->RawAt(i + cellSide) == 0x66) {
+                const int32_t topY = FtolF(cellScale * 0.5f + cellYf);
+                const int32_t bottomY = Ftol(static_cast<double>(cellScale) * 1.5 + static_cast<double>(cellYf));
+                DrawShape(cellX, topY, cellRight, bottomY, color, bufferSide, grid);
             }
         }
     }
@@ -338,10 +338,10 @@ int32_t RebuiltMapGenerator::CreatePreview(void *unused, uint16_t *out, int32_t 
     const uint16_t *src = buffer;
     for (int32_t y = 0; y < width; ++y) {
         for (int32_t x = 0; x < width; ++x) {
-            const uint32_t p00 = src[(2 * y) * S + 2 * x];
-            const uint32_t p01 = src[(2 * y) * S + 2 * x + 1];
-            const uint32_t p10 = src[(2 * y + 1) * S + 2 * x];
-            const uint32_t p11 = src[(2 * y + 1) * S + 2 * x + 1];
+            const uint32_t p00 = src[(2 * y) * bufferSide + 2 * x];
+            const uint32_t p01 = src[(2 * y) * bufferSide + 2 * x + 1];
+            const uint32_t p10 = src[(2 * y + 1) * bufferSide + 2 * x];
+            const uint32_t p11 = src[(2 * y + 1) * bufferSide + 2 * x + 1];
             const uint32_t sumR = (p00 & 0x7C00) + (p01 & 0x7C00) + (p10 & 0x7C00) + (p11 & 0x7C00);
             const uint32_t sumG = (p00 & 0x3E0) + (p01 & 0x3E0) + (p10 & 0x3E0) + (p11 & 0x3E0);
             const uint32_t sumB = (p00 & 0x1F) + (p01 & 0x1F) + (p10 & 0x1F) + (p11 & 0x1F);

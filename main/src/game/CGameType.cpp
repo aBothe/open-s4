@@ -12,7 +12,7 @@
 using game::CGameType;
 
 static_assert(offsetof(CGameType, type) == 0x3C, "CGameType layout");
-static_assert(offsetof(CGameType, flag67) == 0x67, "CGameType layout");
+static_assert(offsetof(CGameType, isLadderGame) == 0x67, "CGameType layout");
 
 bool CC_THISCALL S4R_CGameType_IsType4(CGameType *self) { return self->IsType4(); }
 bool CC_THISCALL S4R_CGameType_IsType3(CGameType *self) { return self->IsType3(); }

@@ -134,8 +134,8 @@ public:
     }
 
     /* the two dwords after the settler role's 0x30 bytes (the constructor and Reset set them) */
-    int32_t field30;    /* +0x30: set to -1 by the constructor and Reset (meaning not known) */
-    int32_t field34;    /* +0x34: set to 0 by the constructor and Reset (meaning not known) */
+    int32_t reservedCellY;    /* +0x30: the y of the cell reserved by ReserveCell (-1 when none); ReleaseCellFlag clears it */
+    int32_t spiralCursor;    /* +0x34: the cursor of the building-site spiral (SpiralStep); 0 after the constructor and Reset */
 
     /* +0x2C: the dword the constructor and Reset write (-1); the base role's byte2C is its low byte */
     int32_t &Dword2C();

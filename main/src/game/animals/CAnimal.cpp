@@ -61,11 +61,11 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
     pos = y * 0x10000 + x; /* overwrites the byte stored above (kept as in the original) */
     this->game::simulation::ObjectBase::kind = game::simulation::ObjectKind::Animal;   /* the parameter `kind` is the animal's kind index, not this byte */
     this->type = (uint16_t)kind;
-    field60 = 0;
+    state = 0;
     stepRemaining = 0;
     byte75 = 10;
-    field7C = 0;
-    field80 = -1;
+    stateTicks = 0;
+    soundHandle = -1;
     gfxJob = (uint16_t)KindTableCount(resources::CGfxManager::Current(), kind);
     return this;
 }
@@ -102,7 +102,7 @@ void CAnimal::SetKind(AnimalKind *kind)
     ((game::movement::CWalking *)this)->Reregister();
     posCopy = pos;
     task = taskList->sentinel->next;
-    field60 = 0;
+    state = 0;
 
     /* a random direction 0..5 from the running game's generator */
     heading = static_cast<game::map::Heading>(game::CGameType::Running().random.Next() % 6);
@@ -236,7 +236,7 @@ CAnimal *CAnimal::ConstructForLoad(msvc6::IStream &stream)
     if (version >= 1) {
         short byteWord = 0;
         stream >> (&byteWord);
-        byte74 = static_cast<uint8_t>(byteWord);
+        moveFlags = static_cast<uint8_t>(byteWord);
         stream >> (&byteWord);
         byte75 = static_cast<uint8_t>(byteWord);
         stream >> (&byteWord);
@@ -246,19 +246,19 @@ CAnimal *CAnimal::ConstructForLoad(msvc6::IStream &stream)
         stream >> (&byteWord);
         frames = static_cast<uint8_t>(byteWord);
         stream >> (&byteWord);
-        byte79 = static_cast<uint8_t>(byteWord);
+        elapsedTicks = static_cast<uint8_t>(byteWord);
         int value = 0;
         stream >> (&value);
         field84 = value;
         stream >> (&value);
-        field7C = value;
+        stateTicks = value;
     }
     if (version < 2)
         game::persistence::ThrowInvalidEntityVersion();
 
-    short field60Word = 0;
-    stream >> (&field60Word);
-    field60 = field60Word;
+    short stateWord = 0;
+    stream >> (&stateWord);
+    state = stateWord;
 
     onRingThrow.Dismiss();
     onBaseThrow.Dismiss();

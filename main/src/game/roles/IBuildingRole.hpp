@@ -125,13 +125,13 @@ public:
        cursor, pass 1 50 from the limit; the cursor moves on by the steps taken. A candidate cell (cx, cy) must lie in the map
        and have the building's eco sector at (cx + ox, cy + oy); the callback at +0x20 (cdecl, (cx, cy, 0)) then answers: a
        positive value is stored in word0C, zero rejects the cell, a negative value is accepted when the sector still matches.
-       field10 gets the packed position (cx + ox, cy + oy). When nothing is found and both cursors of the pair 0 wrap past the
-       count of the type record (0x66E5BE), the first wrap sets byte1C and the second one shows a message to the local player.
+       candidatePosition gets the packed position (cx + ox, cy + oy). When nothing is found and both cursors of the pair 0 wrap past the
+       count of the type record (0x66E5BE), the first wrap sets searchWrapPending and the second one shows a message to the local player.
        The name is a guess. The EH frame is not reproduced (the listing has none). */
     bool SearchCandidate(game::simulation::CBuilding *building, int n);
 
-    /* the pair n of the search: its cursor (the word at +0x14 + 4n) and its limit (the word at +0x16 + 4n); pair 0 is word14 and
-       word16, pair 1 is word18 and word1A */
+    /* the pair n of the search: its cursor (the word at +0x14 + 4n) and its limit (the word at +0x16 + 4n); pair 0 is searchCursor0 and
+       searchLimit0, pair 1 is searchCursor1 and searchLimit1 */
     uint16_t &PairStart(int n);
     uint16_t &PairLimit(int n);
 
@@ -144,15 +144,15 @@ public:
     int16_t   ticks;             /* +0x0A: the ticks since the last base step (16 bits; the dump prints it as signed) */
     uint16_t  word0C;            /* +0x0C: printed by the dump; SearchCandidate sets it to the callback's value (0 when negative) */
     char      pad0E[0x10 - 0x0E];
-    int32_t   field10;           /* +0x10: the packed position of the candidate found by SearchCandidate */
-    uint16_t  word14;            /* +0x14: pair 0 cursor of SearchCandidate (printed by the dump) */
-    uint16_t  word16;            /* +0x16: pair 0 limit of SearchCandidate (printed by the dump) */
-    uint16_t  word18;            /* +0x18: pair 1 cursor of SearchCandidate (printed by the dump) */
-    uint16_t  word1A;            /* +0x1A: pair 1 limit of SearchCandidate (printed by the dump) */
-    uint8_t   byte1C;            /* +0x1C: printed by the dump as a bool; SearchCandidate's wrap flag */
+    int32_t   candidatePosition;           /* +0x10: the packed position of the candidate found by SearchCandidate */
+    uint16_t  searchCursor0;            /* +0x14: pair 0 cursor of SearchCandidate (printed by the dump) */
+    uint16_t  searchLimit0;            /* +0x16: pair 0 limit of SearchCandidate (printed by the dump) */
+    uint16_t  searchCursor1;            /* +0x18: pair 1 cursor of SearchCandidate (printed by the dump) */
+    uint16_t  searchLimit1;            /* +0x1A: pair 1 limit of SearchCandidate (printed by the dump) */
+    uint8_t   searchWrapPending;            /* +0x1C: printed by the dump as a bool; SearchCandidate's wrap flag */
     uint8_t   byte1D;            /* +0x1D: cleared by Init; printed by the dump as a bool */
     char      pad1E[0x20 - 0x1E];
-    uint32_t  field20;           /* +0x20: a FUNCTION POINTER, not a vtable slot (0 = none). SearchCandidate calls it cdecl with
+    uint32_t  candidateCallback;           /* +0x20: a FUNCTION POINTER, not a vtable slot (0 = none). SearchCandidate calls it cdecl with
                                     (cx, cy, 0) and reads the int result. The simple and gather roles' type setters store it from
                                     the type record's table (the callback's name is not known). Keep the uint32_t type: other
                                     classes assign it. */
@@ -163,8 +163,8 @@ public:
     uint8_t   levelLimit;        /* +0x165: the level's count of steps before the level advances */
     uint8_t   levelCounter;      /* +0x166: the steps of the level so far */
     uint8_t   cycle;             /* +0x167: the cycle of the extra sound */
-    uint16_t  word168;           /* +0x168: printed by the dump */
-    uint16_t  word16A;           /* +0x16A: printed by the dump */
+    uint16_t  levelImageX;           /* +0x168: printed by the dump */
+    uint16_t  levelImageY;           /* +0x16A: printed by the dump */
     uint8_t   levelFlags;        /* +0x16C: bit 0 = the level part runs, bit 0x40 = the second level is set up */
     uint8_t   nextLimit;         /* +0x16D: the level limit of the first level (copied at the advance) */
     char      pad16E[0x170 - 0x16E];
@@ -241,21 +241,21 @@ static_assert(offsetof(IBuildingRole, ownerId) == 0x06, "ownerId");
 static_assert(offsetof(IBuildingRole, targetId) == 0x08, "targetId");
 static_assert(offsetof(IBuildingRole, ticks) == 0x0A, "ticks");
 static_assert(offsetof(IBuildingRole, word0C) == 0x0C, "word0C");
-static_assert(offsetof(IBuildingRole, field10) == 0x10, "field10");
-static_assert(offsetof(IBuildingRole, word14) == 0x14, "word14");
-static_assert(offsetof(IBuildingRole, word16) == 0x16, "word16");
-static_assert(offsetof(IBuildingRole, word18) == 0x18, "word18");
-static_assert(offsetof(IBuildingRole, word1A) == 0x1A, "word1A");
-static_assert(offsetof(IBuildingRole, byte1C) == 0x1C, "byte1C");
+static_assert(offsetof(IBuildingRole, candidatePosition) == 0x10, "candidatePosition");
+static_assert(offsetof(IBuildingRole, searchCursor0) == 0x14, "searchCursor0");
+static_assert(offsetof(IBuildingRole, searchLimit0) == 0x16, "searchLimit0");
+static_assert(offsetof(IBuildingRole, searchCursor1) == 0x18, "searchCursor1");
+static_assert(offsetof(IBuildingRole, searchLimit1) == 0x1A, "searchLimit1");
+static_assert(offsetof(IBuildingRole, searchWrapPending) == 0x1C, "searchWrapPending");
 static_assert(offsetof(IBuildingRole, byte1D) == 0x1D, "byte1D");
-static_assert(offsetof(IBuildingRole, field20) == 0x20, "field20");
+static_assert(offsetof(IBuildingRole, candidateCallback) == 0x20, "candidateCallback");
 static_assert(offsetof(IBuildingRole::SoundSlot, job) == 0x04, "job");
 static_assert(offsetof(IBuildingRole, jobs) == 0x4C, "jobs");
 static_assert(offsetof(IBuildingRole, soundSlots) == 0x9C, "soundSlots");
 static_assert(offsetof(IBuildingRole, level) == 0x164, "level");
 static_assert(offsetof(IBuildingRole, cycle) == 0x167, "cycle");
-static_assert(offsetof(IBuildingRole, word168) == 0x168, "word168");
-static_assert(offsetof(IBuildingRole, word16A) == 0x16A, "word16A");
+static_assert(offsetof(IBuildingRole, levelImageX) == 0x168, "levelImageX");
+static_assert(offsetof(IBuildingRole, levelImageY) == 0x16A, "levelImageY");
 static_assert(offsetof(IBuildingRole, levelFlags) == 0x16C, "levelFlags");
 static_assert(offsetof(IBuildingRole, nextLimit) == 0x16D, "nextLimit");
 static_assert(offsetof(IBuildingRole, extraSoundId) == 0x170, "extraSoundId");

@@ -61,11 +61,11 @@ public:
     /* 0x45DB70 (slot 3, thiscall, one argument: the settler; ret 4): the queue reset. The settler's walk registration
        (0x526010), then, when the list has entries, the settler's mark word +0x48 = 0xFFFF and its queue ref +0x58 = the
        role's kind30 field; the cursor +0x5C becomes the first node, moved on by the role's queueSkipCount count; the counter and the
-       role's entity (+0x0B) take the carry (count3C = 0, entity = carry40). */
+       role's entity (+0x0B) take the carry (nextWatchTick = 0, entity = carriedAmount). */
     void ResetQueue(game::simulation::ObjectBase *settler);
 
     /* 0x45DC90 (slot 6, thiscall, one argument: the settler; ret 4): the random walk of the stock. When the game tick has
-       reached count3C, count3C = tick + 0x452FF0(settler); then the settler-role base step 0x458C10 runs. */
+       reached nextWatchTick, nextWatchTick = tick + 0x452FF0(settler); then the settler-role base step 0x458C10 runs. */
     void RandomWalk(game::simulation::ObjectBase *settler);
 
     /* 0x45DCC0 (slot 7, thiscall, one argument: the settler; ret 4): the logic update of the states 6, 21 and 22; the other
@@ -121,16 +121,18 @@ public:
 
     /* the role's own fields (from +0x30) */
     game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
-    int      count3C;    /* +0x3C: a counter of the thief (0 after the constructor and the assign; the walk uses it) */
-    uint8_t  carry40;    /* +0x40: the carry flag: the cell mark of the release is set while it is non-zero */
+    int      nextWatchTick;    /* +0x3C: 0 after the constructor and the assign; RandomWalk sets it to the tick plus WatchAreaInterval once
+                                  the tick reaches it (the name is a guess from that use, the same as CSaboteurRole::nextWatchTick) */
+    uint8_t  carriedAmount;    /* +0x40: the goods the thief carries: the amount that the release and the deposit put into a pile
+                                  (the slot 15 result of the target object); the cell mark of the release is set while it is non-zero */
 };
 
 /* the class adds fields to ISettlerRole (which has fields), so it is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CThiefRole, queue) == 0x30, "queue");
-static_assert(offsetof(CThiefRole, count3C) == 0x3C, "count3C");
-static_assert(offsetof(CThiefRole, carry40) == 0x40, "carry40");
+static_assert(offsetof(CThiefRole, nextWatchTick) == 0x3C, "nextWatchTick");
+static_assert(offsetof(CThiefRole, carriedAmount) == 0x40, "carriedAmount");
 #pragma clang diagnostic pop
 
 }

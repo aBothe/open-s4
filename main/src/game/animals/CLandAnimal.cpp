@@ -39,7 +39,7 @@ namespace animals {
 CLandAnimal *CLandAnimal::Construct(int x, int y, int kind, int id)
 {
     CAnimal::Construct(x, y, kind, id);
-    fieldA8 = 0;
+    lastPosition = 0;
     vtbl = LAND_ANIMAL_VTBL;
     /* the ring list: every listed node is unlinked and freed (none for a new animal) */
     RingNode *sentinel = ring;
@@ -52,14 +52,14 @@ CLandAnimal *CLandAnimal::Construct(int x, int y, int kind, int id)
         ringCount--;
         node = following;
     }
-    field8C = 0;
-    field90 = 0;
-    field88 = 0;
-    field94 = 0;
-    field98 = 0;
-    field9C = 0;
+    searchCounter = 0;
+    keptDirectionSteps = 0;
+    scanCounter = 0;
+    cellTimeCount = 0;
+    samePositionCount = 0;
+    scanTarget = 0;
     taskList = reinterpret_cast<game::tasks::EntityTaskList *>((uint8_t *)this + 0x64);
-    fieldA4 = -1;
+    keptDirection = -1;
     return this;
 }
 
@@ -79,26 +79,26 @@ CLandAnimal *CLandAnimal::ConstructForLoad(msvc6::IStream &stream)
     if (version >= 1) {
         int value = 0;
         stream >> (&value);
-        field88 = value;
+        scanCounter = value;
         stream >> (&value);
-        field8C = value;
+        searchCounter = value;
         stream >> (&value);
-        field90 = value;
+        keptDirectionSteps = value;
         stream >> (&value);
-        field9C = value;
+        scanTarget = value;
         stream >> (&value);
         posCopy = value;
         stream >> (&value);
-        fieldA4 = value;
-        fieldA8 = -1;
-        field98 = 0;
-        field94 = 0;
+        keptDirection = value;
+        lastPosition = -1;
+        samePositionCount = 0;
+        cellTimeCount = 0;
     }
     uint8_t flag = 0;
     if (version >= 2) {
         int value = 0;
         stream >> (&value);
-        fieldA8 = value;
+        lastPosition = value;
         short flagWord = 0;
         stream >> (&flagWord);
         flag = static_cast<uint8_t>(flagWord);
@@ -106,9 +106,9 @@ CLandAnimal *CLandAnimal::ConstructForLoad(msvc6::IStream &stream)
     if (version >= 3) {
         int value = 0;
         stream >> (&value);
-        field98 = value;
+        samePositionCount = value;
         stream >> (&value);
-        field94 = value;
+        cellTimeCount = value;
     }
 
     /* the ring list: every listed node is unlinked and freed (none for a loaded animal, the base has emptied it) */
@@ -159,7 +159,7 @@ bool CLandAnimal::ScanPlayers()
     int x = pos.X();
     int y = pos.Y();
     int result = S4R_AIMapCell_Search_51CAE0(x, y, kind->searchRad, 0xFF, (int)mask);
-    field9C = result;
+    scanTarget = result;
     return result != -1;
 }
 
@@ -235,7 +235,7 @@ unsigned CLandAnimal::GetRecordSize()
 void CLandAnimal::ResetFlagsToState4(int unused)
 {
     (void)unused;
-    if (field60 != 5) {
+    if (state != 5) {
         this->RemoveFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
         SetState4();
     }
@@ -296,13 +296,13 @@ void game::animals::CLandAnimal::Dump(msvc6::OStream &os)
 {
     CAnimal::Dump(os);
     os << ' '; os << 3u; os << ' ';
-    os << ' '; os << field88; os << ' ';
-    os << ' '; os << field8C; os << ' ';
-    os << ' '; os << field90; os << ' ';
-    os << ' '; os << field9C; os << ' ';
+    os << ' '; os << scanCounter; os << ' ';
+    os << ' '; os << searchCounter; os << ' ';
+    os << ' '; os << keptDirectionSteps; os << ' ';
+    os << ' '; os << scanTarget; os << ' ';
     os << ' '; os << posCopy; os << ' ';
-    os << ' '; os << fieldA4; os << ' ';
-    os << ' '; os << fieldA8; os << ' ';
+    os << ' '; os << keptDirection; os << ' ';
+    os << ' '; os << lastPosition; os << ' ';
 
     uint8_t count = 0;
     const RingNode *const sentinel = ring;
@@ -320,8 +320,8 @@ void game::animals::CLandAnimal::Dump(msvc6::OStream &os)
     }
     os << ' '; os << static_cast<int>(count); os << ' ';
 
-    os << ' '; os << field98; os << ' ';
-    os << ' '; os << field94; os << ' ';
+    os << ' '; os << samePositionCount; os << ' ';
+    os << ' '; os << cellTimeCount; os << ' ';
 }
 
 void CC_THISCALL S4R_CLandAnimal_Dump(game::animals::CLandAnimal *self, void *stream)

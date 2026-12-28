@@ -222,21 +222,21 @@ int32_t X87TruncateToInt(float value)
 
 /* ---- Entry ---- */
 
-/* 0x4A2650 (thiscall, six stack arguments, ret 0x18): kind 7 (animal). The animal's direction is a5, its frame count and
-   lifetime come from GfxAnimalFrames, and the start tick is the clock's tick plus a6. */
-void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t mapX, int32_t mapY, int32_t a5, int32_t a6)
+/* 0x4A2650 (thiscall, six stack arguments, ret 0x18): kind 7 (animal). The animal's direction is directionArgument, its frame count and
+   lifetime come from GfxAnimalFrames(animalType), and the start tick is the clock's tick plus tickOffset. */
+void CEffects::Entry::Fill(int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset)
 {
     x = mapX;
     y = mapY;
-    id = static_cast<uint8_t>(a1);
-    soundId = static_cast<uint8_t>(a2);
-    const uint32_t frames = S4R_GfxAnimalFrames(GraphicsManager(), static_cast<unsigned>(a1));
+    id = static_cast<uint8_t>(animalType);
+    soundId = static_cast<uint8_t>(soundIdArgument);
+    const uint32_t frames = S4R_GfxAnimalFrames(GraphicsManager(), static_cast<unsigned>(animalType));
     directionCount = 6;
-    direction = static_cast<uint8_t>(a5);
+    direction = static_cast<uint8_t>(directionArgument);
     frameCount = static_cast<uint8_t>(frames);
     frameTicks = 0;
     lifetime = static_cast<int32_t>(frames);
-    startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), a6);
+    startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), tickOffset);
     StoreScreenOffsets(mapX, mapY);
     kind = kKindAnimal;
     drawHandler = DrawHandlerOfKind(kKindAnimal);
@@ -967,15 +967,15 @@ int32_t CEffects::FillFreeHeadSpan(uint32_t arg1, uint32_t arg2, uint32_t arg3, 
     return AddTicks(headEntry.lifetime, static_cast<int32_t>(arg4));
 }
 
-/* 0x4A3C60 (see the header): the entry is unlinked, its SetTarget runs with (index, a2, a3) as (mapX, mapY, flag), and it is linked again */
-int32_t CEffects::RefillEntry(int32_t index, int32_t a2, int32_t a3, int32_t a4)
+/* 0x4A3C60 (see the header): the entry is unlinked, its SetTarget runs with (index, targetX, targetY), and it is linked again */
+int32_t CEffects::RefillEntry(int32_t index, int32_t targetX, int32_t targetY, int32_t unusedArg4)
 {
-    (void)a4;
+    (void)unusedArg4;
     if (index == 0) {
         return 0;
     }
     UnlinkEntry(index);
-    const int32_t result = entries[static_cast<uint32_t>(index)].SetTarget(index, a2, a3);
+    const int32_t result = entries[static_cast<uint32_t>(index)].SetTarget(index, targetX, targetY);
     LinkEntry(index);
     return result;
 }
@@ -1001,7 +1001,7 @@ int32_t CEffects::FillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3)
 }
 
 /* 0x4A3DE0 (see the header): for an index whose entry is kind 0xB, the pair values go to screenX and screenY */
-void CEffects::SetPartnerPair(uint32_t index, int32_t a2, int32_t a3)
+void CEffects::SetPartnerPair(uint32_t index, int32_t pairScreenX, int32_t pairScreenY)
 {
     if (index == 0 || index >= kEntryCount) {
         return;
@@ -1010,8 +1010,8 @@ void CEffects::SetPartnerPair(uint32_t index, int32_t a2, int32_t a3)
     if (entry.kind != kKindPartnered) {
         return;
     }
-    entry.screenX = a2;
-    entry.screenY = a3;
+    entry.screenX = pairScreenX;
+    entry.screenY = pairScreenY;
 }
 
 /* 0x4A3EA0 (see the header): for an index whose entry is kind 0xB, returns 1 when its flag byte was set; clears it */
@@ -1252,7 +1252,7 @@ uint32_t CEffects::AddEntry(uint32_t frame, int32_t x, int32_t y)
 }
 
 /* 0x4A3750 (see the header): a resource effect when the position is inside the bound and the free list is not empty */
-int32_t CEffects::PlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
+int32_t CEffects::PlaceResourceEntry(int32_t resource, int32_t soundIdArgument, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
 {
     const uint32_t bound = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (static_cast<uint32_t>(x) < bound && static_cast<uint32_t>(y) < bound) {
@@ -1260,7 +1260,7 @@ int32_t CEffects::PlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, in
         if (index != 0) {
             UnlinkEntry(static_cast<int32_t>(index));
             Entry &entry = entries[index];
-            entry.FillResource(resource, static_cast<uint8_t>(a2), x, y, tickOffset, frameOverride, static_cast<uint8_t>(flag));
+            entry.FillResource(resource, static_cast<uint8_t>(soundIdArgument), x, y, tickOffset, frameOverride, static_cast<uint8_t>(flag));
             LinkEntry(static_cast<int32_t>(index));
             return AddTicks(entry.lifetime, tickOffset);
         }
@@ -1269,13 +1269,13 @@ int32_t CEffects::PlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, in
 }
 
 /* 0x4A3960 (see the header): a settler effect when the job is not 0 and the free list is not empty */
-int32_t CEffects::PlaceSettlerEntry(int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
+int32_t CEffects::PlaceSettlerEntry(int32_t job, int32_t soundIdArgument, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
 {
     const uint32_t index = FreeListHead();
     if (job != 0 && index != 0) {
         UnlinkEntry(static_cast<int32_t>(index));
         Entry &entry = entries[index];
-        entry.FillSettler(job, static_cast<uint8_t>(a2), x, y, record, tickOffset);
+        entry.FillSettler(job, static_cast<uint8_t>(soundIdArgument), x, y, record, tickOffset);
         LinkEntry(static_cast<int32_t>(index));
         return AddTicks(entry.lifetime, tickOffset);
     }
@@ -1300,13 +1300,13 @@ int32_t CEffects::PlaceMoveEntry(uint32_t from, uint32_t to, int32_t tickOffset)
 }
 
 /* 0x4A30D0 (see the header): the five limits, and the tick as of now */
-void CEffects::SetLimits(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
+void CEffects::SetLimits(int32_t firstLimit, int32_t secondLimit, int32_t thirdLimit, int32_t fourthLimit, int32_t fifthLimit)
 {
-    limits[0] = ClampLimit(a1);
-    limits[1] = ClampLimit(a2);
-    limits[2] = ClampLimit(a3);
-    limits[3] = ClampLimit(a4);
-    limits[4] = ClampLimit(a5);
+    limits[0] = ClampLimit(firstLimit);
+    limits[1] = ClampLimit(secondLimit);
+    limits[2] = ClampLimit(thirdLimit);
+    limits[3] = ClampLimit(fourthLimit);
+    limits[4] = ClampLimit(fifthLimit);
     tick = static_cast<uint32_t>(CGameClock::Instance().GetTick());
     cursorPos = -1;
     cursorRow = -1;
@@ -1351,17 +1351,17 @@ uint32_t CEffects::PopRing()
 }
 
 /* 0x4A38F0 (see the header): fills the free-list head with the animal effect (Entry::Fill) */
-int32_t CEffects::PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+int32_t CEffects::PlaceEntry(int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset)
 {
     const uint32_t index = FreeListHead();
     if (index == 0) {
-        return a6;
+        return tickOffset;
     }
     UnlinkEntry(static_cast<int32_t>(index));
     Entry &entry = entries[index];
-    entry.Fill(a1, a2, a3, a4, a5, a6);
+    entry.Fill(animalType, soundIdArgument, mapX, mapY, directionArgument, tickOffset);
     LinkEntry(static_cast<int32_t>(index));
-    return AddTicks(entry.lifetime, a6);
+    return AddTicks(entry.lifetime, tickOffset);
 }
 
 /* 0x4A33B0 (see the header): the load. The stream reads are the CMemStream slots: 3 (tag), 1 (ranges), 2 (a dword), 0 (bytes). */
@@ -1546,9 +1546,9 @@ void CC_THISCALL S4R_CEffects_UnlinkEntry(game::CEffects *self, int32_t index)
     S4R_NO_TAIL_JUMP();
 }
 
-int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index, int32_t a2, int32_t a3, int32_t a4)
+int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index, int32_t targetX, int32_t targetY, int32_t unusedArg4)
 {
-    const int32_t result = self->RefillEntry(index, a2, a3, a4);
+    const int32_t result = self->RefillEntry(index, targetX, targetY, unusedArg4);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1567,9 +1567,9 @@ int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(game::CEffects *self, uint32_t
     return result;
 }
 
-void CC_THISCALL S4R_CEffects_SetPartnerPair(game::CEffects *self, uint32_t index, int32_t a2, int32_t a3)
+void CC_THISCALL S4R_CEffects_SetPartnerPair(game::CEffects *self, uint32_t index, int32_t pairScreenX, int32_t pairScreenY)
 {
-    self->SetPartnerPair(index, a2, a3);
+    self->SetPartnerPair(index, pairScreenX, pairScreenY);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1618,9 +1618,9 @@ void CC_THISCALL S4R_CEffects_ReleaseEntry(game::CEffects *self, int32_t index)
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_THISCALL S4R_CEffects_Entry_Fill(game::CEffects::Entry *self, int32_t a1, int32_t a2, int32_t mapX, int32_t mapY, int32_t a5, int32_t a6)
+void CC_THISCALL S4R_CEffects_Entry_Fill(game::CEffects::Entry *self, int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset)
 {
-    self->Fill(a1, a2, mapX, mapY, a5, a6);
+    self->Fill(animalType, soundIdArgument, mapX, mapY, directionArgument, tickOffset);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1660,23 +1660,23 @@ void CC_THISCALL S4R_CEffects_Entry_FillMove(game::CEffects::Entry *self, uint32
     S4R_NO_TAIL_JUMP();
 }
 
-int32_t CC_THISCALL S4R_CEffects_PlaceEntry(game::CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+int32_t CC_THISCALL S4R_CEffects_PlaceEntry(game::CEffects *self, int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset)
 {
-    const int32_t result = self->PlaceEntry(a1, a2, a3, a4, a5, a6);
+    const int32_t result = self->PlaceEntry(animalType, soundIdArgument, mapX, mapY, directionArgument, tickOffset);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(game::CEffects *self, int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
+int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(game::CEffects *self, int32_t resource, int32_t soundIdArgument, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
 {
-    const int32_t result = self->PlaceResourceEntry(resource, a2, x, y, tickOffset, frameOverride, flag);
+    const int32_t result = self->PlaceResourceEntry(resource, soundIdArgument, x, y, tickOffset, frameOverride, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(game::CEffects *self, int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
+int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(game::CEffects *self, int32_t job, int32_t soundIdArgument, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
 {
-    const int32_t result = self->PlaceSettlerEntry(job, a2, x, y, record, tickOffset);
+    const int32_t result = self->PlaceSettlerEntry(job, soundIdArgument, x, y, record, tickOffset);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1688,9 +1688,9 @@ int32_t CC_THISCALL S4R_CEffects_PlaceMoveEntry(game::CEffects *self, uint32_t f
     return result;
 }
 
-void CC_THISCALL S4R_CEffects_SetLimits(game::CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5)
+void CC_THISCALL S4R_CEffects_SetLimits(game::CEffects *self, int32_t firstLimit, int32_t secondLimit, int32_t thirdLimit, int32_t fourthLimit, int32_t fifthLimit)
 {
-    self->SetLimits(a1, a2, a3, a4, a5);
+    self->SetLimits(firstLimit, secondLimit, thirdLimit, fourthLimit, fifthLimit);
     S4R_NO_TAIL_JUMP();
 }
 

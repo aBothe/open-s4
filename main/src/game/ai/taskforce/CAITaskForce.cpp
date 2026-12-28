@@ -188,8 +188,8 @@ CAITaskForce *CAITaskForce::Construct(uint32_t flagsA, int32_t listIndexIn, int3
     owner = nullptr;
     partner = nullptr;
     byte34 = 0;
-    byte35 = 0;
-    byte36 = 0;
+    subState = 0;
+    resumeSubState = 0;
     state = 0;
     flags = flagsA | flagsB;
     objectId = 0;
@@ -347,8 +347,8 @@ uint32_t CAITaskForce::Slot9(uint32_t a) {
 uint8_t CAITaskForce::AssignKind(uint32_t kind, uint32_t id, uint32_t bits) {
     SetObjectFlags(kind, id, bits);
     SetCurrent(-1);
-    byte35 = 0;
-    byte36 = 0;
+    subState = 0;
+    resumeSubState = 0;
     SetState(1);
     byte34 = 0;
     if (kind == 0) {
@@ -357,8 +357,8 @@ uint8_t CAITaskForce::AssignKind(uint32_t kind, uint32_t id, uint32_t bits) {
     if (kind == 5) {
         SetFlag2000();
         SetCurrent(static_cast<int32_t>(id));
-        byte35 = 0x66;
-        byte36 = 2;
+        subState = 0x66;
+        resumeSubState = 2;
         SetState(2);
         return 1;
     }
@@ -371,8 +371,8 @@ uint8_t CAITaskForce::AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits)
     static const uint8_t kKindCase[15] = {0, 1, 5, 2, 5, 5, 5, 1, 5, 3, 4, 5, 5, 5, 3};
     SetObjectFlags(kind, id, bits);
     SetCurrent(-1);
-    byte35 = 0;
-    byte36 = 0;
+    subState = 0;
+    resumeSubState = 0;
     SetState(1);
     byte34 = 0;
     if (kind > 0xE) {
@@ -384,8 +384,8 @@ uint8_t CAITaskForce::AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits)
     case 1:
         SetFlag2000();
         SetCurrent(static_cast<int32_t>(id));
-        byte35 = 0x66;
-        byte36 = 0;
+        subState = 0x66;
+        resumeSubState = 0;
         SetState(2);
         return 1;
     case 2:
@@ -394,19 +394,19 @@ uint8_t CAITaskForce::AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits)
         if (!S4R_CAITaskForceDerived_ScanPath_515C60(static_cast<CAITaskForceEx *>(this))) {
             return 0;
         }
-        byte35 = 0x66;
-        byte36 = 0;
+        subState = 0x66;
+        resumeSubState = 0;
         SetState(2);
         return 1;
     case 3:
         SetFlag2000();
-        byte35 = 0x70;
-        byte36 = 0;
+        subState = 0x70;
+        resumeSubState = 0;
         SetState(6);
         return 1;
     case 4:
-        byte35 = 0x6B;
-        byte36 = 0;
+        subState = 0x6B;
+        resumeSubState = 0;
         SetState(9);
         return 1;
     default:
@@ -549,8 +549,8 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskFo
     uint32_t *now = reinterpret_cast<uint32_t *>(0x007D8950);
     self->SetObjectFlags(kind, b, c);
     self->SetCurrent(-1);
-    self->byte35 = 0;
-    self->byte36 = 0;
+    self->subState = 0;
+    self->resumeSubState = 0;
     if (self->state != 1) {
         self->state = 1;
         self->stateStamp = *now;
@@ -561,8 +561,8 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskFo
         return 1;
     if (kind != 6)
         return 0;
-    self->byte36 = 0;
-    self->byte35 = 0x6A;
+    self->resumeSubState = 0;
+    self->subState = 0x6A;
     if (self->state != 7) {
         self->state = 7;
         self->stateStamp = *now;
@@ -784,8 +784,8 @@ void CC_STDCALL S4R_CAITaskForceBase_Load(game::ai::taskforce::CAITaskForce *sel
     stream.ReadIndex(1, 1);
     stream.ReadDwordExpect(kTagBaseState);
     self->byte34 = static_cast<uint8_t>(stream.ReadDword());
-    self->byte35 = static_cast<uint8_t>(stream.ReadDword());
-    self->byte36 = static_cast<uint8_t>(stream.ReadDword());
+    self->subState = static_cast<uint8_t>(stream.ReadDword());
+    self->resumeSubState = static_cast<uint8_t>(stream.ReadDword());
     self->state = static_cast<uint8_t>(stream.ReadDword());
     self->flags = stream.ReadDword();
     self->objectId = stream.ReadDword();
@@ -810,8 +810,8 @@ void CC_STDCALL S4R_CAITaskForceBase_Save(game::ai::taskforce::CAITaskForce *sel
     stream << 1;
     stream.WriteTag(kTagBaseState);
     stream << self->byte34;
-    stream << self->byte35;
-    stream << self->byte36;
+    stream << self->subState;
+    stream << self->resumeSubState;
     stream << self->state;
     stream << self->flags;
     stream << self->objectId;
@@ -1019,43 +1019,43 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CA
 }
 
 /* 0x517120 (thiscall, ret 0x10; the fourth dword is never read): the derived task force's kind search. Type 4 runs the cell
- * search 0x51CAE0 (original; a2, a3, 15, radius 0x24, mask (1 << flags) >> 1, where flags = +0x38 & 0xF); when that result is
- * not positive it falls back to S4R_AIMapCell_SearchShiftedBit_51D180 (a2, a3, 0x14, flags). Types 5 and 6 use
- * S4R_AIMapCell_SearchTable807724_51D150 (a2, a3, 0x14, flags). Any other type returns -1. */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+ * search 0x51CAE0 (original; startX, startY, 15, radius 0x24, mask (1 << flags) >> 1, where flags = +0x38 & 0xF); when that result is
+ * not positive it falls back to S4R_AIMapCell_SearchShiftedBit_51D180 (startX, startY, 0x14, flags). Types 5 and 6 use
+ * S4R_AIMapCell_SearchTable807724_51D150 (startX, startY, 0x14, flags). Any other type returns -1. */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t startX, int32_t startY, int32_t unusedArg)
 {
-    (void)unused;
+    (void)unusedArg;
     const uint32_t flags = self->flags & 0xFu;
     if (type == 4) {
         const int32_t mask = static_cast<int32_t>((1u << flags) >> 1);
-        const int32_t found = S4R_AIMapCell_Search_51CAE0(a2, a3, 0xF, 0x24, mask);
+        const int32_t found = S4R_AIMapCell_Search_51CAE0(startX, startY, 0xF, 0x24, mask);
         if (found > 0)
             return found;
-        return S4R_AIMapCell_SearchShiftedBit_51D180(a2, a3, 0x14, static_cast<int32_t>(flags));
+        return S4R_AIMapCell_SearchShiftedBit_51D180(startX, startY, 0x14, static_cast<int32_t>(flags));
     }
     if (type == 5 || type == 6)
-        return S4R_AIMapCell_SearchTable807724_51D150(a2, a3, 0x14, static_cast<int32_t>(flags));
+        return S4R_AIMapCell_SearchTable807724_51D150(startX, startY, 0x14, static_cast<int32_t>(flags));
     return -1;
 }
 
 /* 0x517650 (thiscall, ret 0x10; the fourth dword is never read): the derived task force's nearest-object search. Type 4 runs
- * S4R_AIMapCell_NearestSameCount_51DA40 (a2, a3, radius 0x14, mask (1 << flags) >> 1, flags = +0x38 & 0xF) into a local pair;
+ * S4R_AIMapCell_NearestSameCount_51DA40 (startX, startY, radius 0x14, mask (1 << flags) >> 1, flags = +0x38 & 0xF) into a local pair;
  * when its id is zero the result is -1, otherwise the object's packed position (+0x18). Type 6 uses
- * S4R_AIMapCell_SearchTable807724_51D150 (a2, a3, 0x14, flags). Types 5 and any other type return -1. */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+ * S4R_AIMapCell_SearchTable807724_51D150 (startX, startY, 0x14, flags). Types 5 and any other type return -1. */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t startX, int32_t startY, int32_t unusedArg)
 {
-    (void)unused;
+    (void)unusedArg;
     const uint32_t flags = self->flags & 0xFu;
     if (type == 4) {
         const int32_t mask = static_cast<int32_t>((1u << flags) >> 1);
         int32_t out[2] = {0, 0};
-        S4R_AIMapCell_NearestSameCount_51DA40(out, a2, a3, 0x14, static_cast<uint32_t>(mask));
+        S4R_AIMapCell_NearestSameCount_51DA40(out, startX, startY, 0x14, static_cast<uint32_t>(mask));
         if (out[0] == 0)
             return -1;
         return static_cast<int>(game::simulation::CObjectList::Instance()[out[0]]->pos);
     }
     if (type == 6)
-        return S4R_AIMapCell_SearchTable807724_51D150(a2, a3, 0x14, static_cast<int32_t>(flags));
+        return S4R_AIMapCell_SearchTable807724_51D150(startX, startY, 0x14, static_cast<int32_t>(flags));
     return -1;
 }
 
@@ -1063,11 +1063,11 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(game::ai::taskf
  * points: x and y are 0x10 + (draw % span) with span = the global at 0x7D8948 minus 0x20 (each draw is one AI generator step,
  * the high word of the new seed). For each point S4R_AIMapCell_FindUnflaggedOffset_509370 looks for an unflagged cell; the
  * first found is returned packed as (y << 16) + x. None found, or span <= 0, returns -1. Type 5 uses
- * S4R_AIMapCell_SearchTable807724_Radius8_51D0F0 (a2, a3, 0x14, flags); type 6 uses S4R_AIMapCell_SearchShiftedBit_51D180;
+ * S4R_AIMapCell_SearchTable807724_Radius8_51D0F0 (startX, startY, 0x14, flags); type 6 uses S4R_AIMapCell_SearchShiftedBit_51D180;
  * other types return -1. */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t startX, int32_t startY, int32_t unusedArg)
 {
-    (void)unused;
+    (void)unusedArg;
     if (type == 4) {
         const int32_t span = static_cast<int32_t>(game::map::CellStride()) - 0x20;
         if (span <= 0)
@@ -1084,28 +1084,28 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(game::ai::taskforc
     }
     const uint32_t flags = self->flags & 0xFu;
     if (type == 5)
-        return S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(a2, a3, 0x14, static_cast<int32_t>(flags));
+        return S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(startX, startY, 0x14, static_cast<int32_t>(flags));
     if (type == 6)
-        return S4R_AIMapCell_SearchShiftedBit_51D180(a2, a3, 0x14, static_cast<int32_t>(flags));
+        return S4R_AIMapCell_SearchShiftedBit_51D180(startX, startY, 0x14, static_cast<int32_t>(flags));
     return -1;
 }
 
 /* 0x5172B0 (thiscall, ret 0x10; the fourth dword is never read): the derived task force's type search. Type 4 and type 6 use
- * S4R_AIMapCell_SearchTable807724_51D150 (a2, a3, 0x14, flags); type 5 uses S4R_AIMapCell_SearchShiftedBit_51D180. Type 7
+ * S4R_AIMapCell_SearchTable807724_51D150 (startX, startY, 0x14, flags); type 5 uses S4R_AIMapCell_SearchShiftedBit_51D180. Type 7
  * runs the nearest same-count search 0x51DA40 with the mask at 0x807724 + 4*flags; when it finds nothing the result is -1,
  * otherwise the +0x4C dword of the found object (0x508AB0). Other types return -1. flags = +0x38 & 0xF. */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t startX, int32_t startY, int32_t unusedArg)
 {
-    (void)unused;
+    (void)unusedArg;
     const uint32_t flags = self->flags & 0xFu;
     if (type == 4 || type == 6)
-        return S4R_AIMapCell_SearchTable807724_51D150(a2, a3, 0x14, static_cast<int32_t>(flags));
+        return S4R_AIMapCell_SearchTable807724_51D150(startX, startY, 0x14, static_cast<int32_t>(flags));
     if (type == 5)
-        return S4R_AIMapCell_SearchShiftedBit_51D180(a2, a3, 0x14, static_cast<int32_t>(flags));
+        return S4R_AIMapCell_SearchShiftedBit_51D180(startX, startY, 0x14, static_cast<int32_t>(flags));
     if (type == 7) {
         const uint32_t mask = game::ai::AIMaskTables::SearchMasks()[flags];
         int32_t out[2] = {0, 0};
-        if (S4R_AIMapCell_NearestSameCount_51DA40(out, a2, a3, 0x14, mask) == 0)
+        if (S4R_AIMapCell_NearestSameCount_51DA40(out, startX, startY, 0x14, mask) == 0)
             return -1;
         return static_cast<int32_t>(S4R_AIObjectTable_Dword4C_508AB0(static_cast<uint32_t>(out[0])));
     }

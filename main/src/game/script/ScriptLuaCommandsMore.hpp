@@ -27,8 +27,8 @@ void CC_CDECL S4R_LuaCommand_483620(void);
 /* 0x483840 (cdecl; ret 0): two arguments (object id, action); for a building: action 0 calls its vtable slot 4, 1 demolishes it,
    2 calls RemoveFromMap with 0; other actions do nothing */
 void CC_CDECL S4R_LuaCommand_483840(void);
-/* 0x483D70 (cdecl; ret 0): four arguments (player, a2, a3, a4); pushes the byte that 0x51CF60 gives for them (0 when a test
-   fails: the player has a team, a2 and a3 are below the map size, a4 is 1..0x4A) */
+/* 0x483D70 (cdecl; ret 0): four arguments (player, x, y, radius); pushes the byte that 0x51CF60 gives for them (0 when a test
+   fails: the player has a team, x and y are below the map size, radius is 1..0x4A) */
 void CC_CDECL S4R_LuaCommand_483D70(void);
 
 } /* namespace game::script */

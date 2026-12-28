@@ -32,7 +32,7 @@ void CAnimal::Move(unsigned arg)
 {
     unsigned dir = arg & 0xF;
     if (dir >= 6) {
-        byte74 = (uint8_t)arg;
+        moveFlags = (uint8_t)arg;
         return;
     }
 
@@ -44,7 +44,7 @@ void CAnimal::Move(unsigned arg)
     game::movement::CWalking *walker = this->walker;
     bool free = static_cast<uint8_t>(walker->CallCellFlagClear((int)newCell)) != 0;
     if (!free || static_cast<uint8_t>(walker->CallCellClosed((int)newCell)) == 0) {
-        byte74 = (uint8_t)(arg | 0x88);
+        moveFlags = (uint8_t)(arg | 0x88);
         return;
     }
 
@@ -54,7 +54,7 @@ void CAnimal::Move(unsigned arg)
     heading = static_cast<game::map::Heading>(dir);
     stepRemaining = 0xFF;                       /* 0x47A030 */
     S4R_CWalking_UpdateRegistration(reinterpret_cast<game::movement::CWalking *>(this), static_cast<int>(oldPos)); /* 0x526060 */
-    byte74 = (uint8_t)arg;
+    moveFlags = (uint8_t)arg;
 }
 
 /* 0x413B20 (thiscall, one argument; ret 4): Move(arg); then the object manager gets byte +0x75 when the low four bits of
@@ -62,7 +62,7 @@ void CAnimal::Move(unsigned arg)
 void CAnimal::MoveTo(unsigned arg)
 {
     Move(arg);
-    if ((byte74 & 0xF) < 6)
+    if ((moveFlags & 0xF) < 6)
         RegisterForLogicUpdate((int)byte75);
     else
         RegisterForLogicUpdate(1);

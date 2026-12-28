@@ -36,7 +36,7 @@ GoalTableRecord MakeTableARecord(uint8_t lookupByte, uint32_t lookup)
     record.entity = 0;
     record.direction = 0xFF;
     record.duration = 1;
-    record.reserved08 = lookupByte;
+    record.lookupByte = lookupByte;
     record.trigger = 0;
     record.x = 0;
     record.y = 0;
@@ -57,7 +57,7 @@ GoalTableRecord MakeTableBRecordFirst(uint8_t lookupByte, uint32_t lookup)
     record.entity = 0;
     record.direction = 1;
     record.duration = 0xFF;
-    record.reserved08 = lookupByte;
+    record.lookupByte = lookupByte;
     record.trigger = 0;
     record.x = 0;
     record.y = 0;
@@ -77,7 +77,7 @@ GoalTableRecord MakeTableBRecordSecond(uint8_t lookupByte, uint32_t lookup)
     record.entity = 0;
     record.direction = 1;
     record.duration = 0xFF;
-    record.reserved08 = lookupByte;
+    record.lookupByte = lookupByte;
     record.trigger = 0;
     record.x = 0;
     record.y = 0;

@@ -258,20 +258,20 @@ void CC_CDECL S4R_LuaCommand_483840(void)
     }
 }
 
-/* 0x483D70 (cdecl; ret 0): four arguments (player, a2, a3, a4). The byte of 0x51CF60 (a2, a3, a4, player) is pushed when the
-   player has a team, a2 and a3 are below the map size (unsigned) and a4 is 1..0x4A; otherwise 0 */
+/* 0x483D70 (cdecl; ret 0): four arguments (player, x, y, radius). The byte of 0x51CF60 (x, y, radius, player) is pushed when the
+   player has a team, x and y are below the map size (unsigned) and radius is 1..0x4A; otherwise 0 */
 void CC_CDECL S4R_LuaCommand_483D70(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
     const int player = ArgInt(holder, 1);
-    const int a2 = ArgInt(holder, 2);
-    const int a3 = ArgInt(holder, 3);
-    const int a4 = ArgInt(holder, 4);
+    const int x = ArgInt(holder, 2);
+    const int y = ArgInt(holder, 3);
+    const int radius = ArgInt(holder, 4);
 
     int result = 0;
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
-    if (PlayerHasTeam(player) && (uint32_t)a2 < size && (uint32_t)a3 < size && a4 > 0 && a4 < 0x4B)
-        result = (int)(((Callee51CF60Fn)0x0051CF60u)(a2, a3, a4, player) & 0xFF);
+    if (PlayerHasTeam(player) && (uint32_t)x < size && (uint32_t)y < size && radius > 0 && radius < 0x4B)
+        result = (int)(((Callee51CF60Fn)0x0051CF60u)(x, y, radius, player) & 0xFF);
 
     holder->Select();
     lua_pushnumber((double)result);

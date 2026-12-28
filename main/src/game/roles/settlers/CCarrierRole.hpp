@@ -39,7 +39,7 @@ public:
 
     /* 0x445E80 (thiscall, two arguments: the settler, the value; ret 8): the release (virtual slot 16): statistics, cell
        marks, the work place and the eco sector, then the base release. */
-    void Release16(game::simulation::ObjectBase *settler, int value);
+    void Release16(game::simulation::ObjectBase *settler, int releaseSector);
 
     /* 0x4455F0 (thiscall, one argument: the settler; ret 4; virtual slot 7): the state switch of the carrier. States 6, 16 and
        20 to 23 run (the step, the release step, the walk tails, the object carry); the others return. */
@@ -93,7 +93,7 @@ public:
        0 for another index. */
     int32_t GetWordByIndex(uint32_t index);
 
-    /* 0x4466B0 (thiscall, no arguments; ret 0; virtual slot 28): the byte at +0x2D (the role's flag, see CBuilderRole::Byte2D), zero-extended */
+    /* 0x4466B0 (thiscall, no arguments; ret 0; virtual slot 28): the byte at +0x2D (the role's flag, see CBuilderRole::AtSite), zero-extended */
     uint8_t ReturnByte2D();
 
     /* 0x4466A0 (thiscall, one argument: the value; ret 4; virtual slot 29): stores the low byte of the argument at +0x2D and returns true */
@@ -103,15 +103,16 @@ public:
        the value as its target (ISettlerRole::SetTarget), when the id names an object of kind 1 (a settler). Nothing otherwise. */
     void SetSettlerTarget(int value);
 
-    /* 0x4466C0 (thiscall, three arguments: the settler, a, b; ret 0xC): the eco sector of the settler's cell gets
-       0x49A8D0 with the settler's id, byte +0x2D is cleared, and 0x453C50 runs on the settler with the old byte +0x2D, a, b.
-       The function does not test the byte itself. The names of a and b are not known yet (callers pass 1, 1 and 1, 0). */
-    void CarryOrRelease(game::simulation::ObjectBase *settler, int a, int b);
+    /* 0x4466C0 (thiscall, three arguments: the settler, sendGoal, addToSector; ret 0xC): the eco sector of the settler's cell gets
+       0x49A8D0 with the settler's id, byte +0x2D is cleared, and 0x453C50 (ChangeType) runs on the settler with the old byte +0x2D
+       as the new type, sendGoal and addToSector.
+       The function does not test the byte itself. Callers pass (1, 0) and (1, 1). */
+    void CarryOrRelease(game::simulation::ObjectBase *settler, int sendGoal, int addToSector);
 
     uint16_t word30;    /* +0x30: a target of the carrier (its id, tested against 0) */
     uint16_t word32;    /* +0x32: a second target of the carrier (tested against 0) */
-    uint16_t word34;    /* +0x34: a third carrier word, cleared by the constructor (its use is not known yet) */
-    uint16_t word36;    /* +0x36: a random word of 300 to 599 set by the constructor (its use is not known yet) */
+    uint16_t randomGoalCounter;    /* +0x34: counts the random goal steps (RandomGoal); at the limit it is cleared */
+    uint16_t randomGoalLimit;    /* +0x36: the random limit of 300 to 599 for randomGoalCounter; drawn by the constructor and at each reset */
 
     /* 0x445440 (thiscall, one argument: the walker object; ret 4; virtual slot 3): passes the argument to the cdecl
        registration of CWalking (0x526010, Reregister) and returns nothing. */
@@ -149,15 +150,15 @@ int32_t CC_THISCALL S4R_CCarrierRole_ReturnGlobal(game::roles::settlers::CCarrie
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnByte2D(game::roles::settlers::CCarrierRole *self);
 int32_t CC_THISCALL S4R_CCarrierRole_SetByte2D(game::roles::settlers::CCarrierRole *self, int32_t value);
 void CC_THISCALL S4R_CCarrierRole_SetSettlerTarget(game::roles::settlers::CCarrierRole *self, int value); /* 0x446730 */
-void CC_THISCALL S4R_CCarrierRole_CarryOrRelease(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int a, int b); /* 0x4466C0, ret 0xC */
-void CC_THISCALL S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int value);
+void CC_THISCALL S4R_CCarrierRole_CarryOrRelease(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int sendGoal, int addToSector); /* 0x4466C0, ret 0xC */
+void CC_THISCALL S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int releaseSector);
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self);
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_ConstructForLoad(game::roles::settlers::CCarrierRole *self, void *stream); /* 0x445190, ret 4 */
 
 static_assert(offsetof(game::roles::settlers::CCarrierRole, word30) == 0x30, "word30");
 static_assert(offsetof(game::roles::settlers::CCarrierRole, word32) == 0x32, "word32");
-static_assert(offsetof(game::roles::settlers::CCarrierRole, word34) == 0x34, "word34");
-static_assert(offsetof(game::roles::settlers::CCarrierRole, word36) == 0x36, "word36");
+static_assert(offsetof(game::roles::settlers::CCarrierRole, randomGoalCounter) == 0x34, "randomGoalCounter");
+static_assert(offsetof(game::roles::settlers::CCarrierRole, randomGoalLimit) == 0x36, "randomGoalLimit");
 
 void CC_THISCALL S4R_CCarrierRole_ReregisterWalker(game::roles::settlers::CCarrierRole *self, void *walker); /* 0x445440 */
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_DeletingDestructor(game::roles::settlers::CCarrierRole *self, uint32_t flags); /* 0x445160 */

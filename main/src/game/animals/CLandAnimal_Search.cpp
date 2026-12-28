@@ -161,7 +161,7 @@ int CLandAnimal::ChooseFeasible()
    or the base when none is free */
 int CLandAnimal::ChooseNearDirection()
 {
-    int base = TargetDirection(field9C) - 3;
+    int base = TargetDirection(scanTarget) - 3;
     if (base < 0)
         base += 6;
     int before = base - 1;
@@ -210,15 +210,15 @@ int CLandAnimal::TargetSearch()
     }
 
     int dir = -1;
-    if (field60 == 3) {
-        if (field90 < 0 || fieldA4 == -1)
-            fieldA4 = ChooseNearDirection();
-        dir = fieldA4;
-        int counter = field90 + 1;
-        field90 = counter;
+    if (state == 3) {
+        if (keptDirectionSteps < 0 || keptDirection == -1)
+            keptDirection = ChooseNearDirection();
+        dir = keptDirection;
+        int counter = keptDirectionSteps + 1;
+        keptDirectionSteps = counter;
         if (counter > 4)
-            field90 = -1;
-    } else if (field8C > 8) {
+            keptDirectionSteps = -1;
+    } else if (searchCounter > 8) {
         if (FeasibleHere()) {
             posCopy = (int)pos;
         } else {
@@ -227,7 +227,7 @@ int CLandAnimal::TargetSearch()
                 d = TargetDirection((unsigned)posCopy);
             dir = d;
         }
-        field8C = 0;
+        searchCounter = 0;
     }
 
     if (dir == -1)

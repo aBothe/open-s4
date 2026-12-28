@@ -18,8 +18,8 @@ public:
     /* 0x1A806AD0 (thiscall, ret 0x20): MapGenDiamond::Construct with all eight arguments, then vtable 0x1A8080F8,
      * HalfSum = ((X1 - X0) + (Y1 - Y0)) / 2, MidX = X0 + (X1 - X0) / 2, MidY = Y0 + (Y1 - Y0) / 2, Ratio = 12.0f / HalfSum
      * (single precision, computed on the x87 as the listing does). Returns this. */
-    MapGenDiamondD *Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4,
-                              int32_t a5, int32_t a6, int32_t a7, WordGrid *a8);
+    MapGenDiamondD *Construct(int32_t left, int32_t top, int32_t right, int32_t bottom,
+                              int32_t paintValue, int32_t margin, int32_t side, WordGrid *grid);
 
     /* 0x1A806B60 (thiscall, ret 8; vtable slot 2 of 0x1A8080F8): MarkCell(x, y), then Words()[y * Side + x] = (word)PaintValue */
     void PaintCell(int32_t x, int32_t y);
@@ -44,7 +44,7 @@ static_assert(sizeof(MapGenDiamondD) == 0x3C, "MapGenDiamondD size");
 
 /* hook thunks (the replacements installed at 0x1A806AD0 and 0x1A806B60) */
 engine::mapgenerator::MapGenDiamondD *CC_THISCALL MapGenHook_MapGenDiamondD_Construct(engine::mapgenerator::MapGenDiamondD *self,
-    int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, engine::mapgenerator::WordGrid *a8);
+    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t paintValue, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid);
 void CC_THISCALL MapGenHook_MapGenDiamondD_PaintCell(engine::mapgenerator::MapGenDiamondD *self, int32_t x, int32_t y);
 
 #endif

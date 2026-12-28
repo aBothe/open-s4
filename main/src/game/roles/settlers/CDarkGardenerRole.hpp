@@ -35,8 +35,8 @@ public:
     void QueueStep(game::simulation::ObjectBase *settler);
 
     /* 0x447230 (thiscall, one argument: the settler; ret 4; returns a byte): the search for the next target cell near the settler
-       (the candidates of the neighbour table from dword4C, the cell probe 0x447190, the lowest metric). When one is found the
-       target (dword40, dword44) is set, the cell marks are updated and ISettlerRole::SetTargetPos runs. Returns true when found. */
+       (the candidates of the neighbour table from spiralBase, the cell probe 0x447190, the lowest metric). When one is found the
+       target (targetX, targetY) is set, the cell marks are updated and ISettlerRole::SetTargetPos runs. Returns true when found. */
     bool FindTargetCell(game::simulation::ObjectBase *settler);
 
     /* 0x446BA0 (thiscall, one argument: the settler; ret 4). Virtual slot 3: starts the settler's queue at this role's
@@ -59,7 +59,7 @@ public:
     CDarkGardenerRole *ScalarDeleting(unsigned flags);
 
     /* 0x4467E0 (thiscall, no arguments; ret 0): the destructor body. Stores the vtable 0x5C6A60, clears the target cell mark
-       (dword40, dword44) when set, frees the queue nodes (EntityTaskList::Erase at +0x2C) and the sentinel, zeroes the queue and
+       (targetX, targetY) when set, frees the queue nodes (EntityTaskList::Erase at +0x2C) and the sentinel, zeroes the queue and
        stores the ISettlerRole vtable 0x5C67A8. The EH frame of the original (0x5B32A8) is not reproduced: it has no catch block. */
     void DestroyBody();
 
@@ -83,8 +83,8 @@ public:
     CDarkGardenerRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x446C80 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the state switch of the logic. State 6: the
-       settler's step byte (+0x45) is cleared and BaseStep runs. State 0x1F: ReleaseStep. State 0x10: when the target (dword40,
-       dword44) is set and the cell test 0x40E730 is true, 0x40E8D0 runs with it and the target is cleared after the walker call;
+       settler's step byte (+0x45) is cleared and BaseStep runs. State 0x1F: ReleaseStep. State 0x10: when the target (targetX,
+       targetY) is set and the cell test 0x40E730 is true, 0x40E8D0 runs with it and the target is cleared after the walker call;
        then the manager at 0x64F0C0 (slot 3) gets the settler's position, then ReleaseStep. Other states log (0x4F69B0). */
     void StateSwitch(game::simulation::ObjectBase *settler);
 
@@ -98,7 +98,7 @@ public:
        settler has EventHandled, then the settler is registered for one step. */
     void HandleEvent(game::simulation::ObjectBase *settler, game::tasks::CEntityEvent *ev);
 
-    /* the target mark: when dword40 is set, bit 5 of its cell flag is cleared; then dword40 and dword44 are -1 (used by the logic
+    /* the target mark: when targetX is set, bit 5 of its cell flag is cleared; then targetX and targetY are -1 (used by the logic
        step and the handler) */
     void ClearTargetCell();
 
@@ -107,12 +107,12 @@ public:
     struct Fields {
         void   *queueList;  /* +0x30: the sentinel node of the list (node[0] = next, node[1] = prev) */
         int     queueCount; /* +0x34: the number of entries of the list */
-        int     dword38;    /* +0x38: zeroed by Start; not identified */
-        int     dword3C;    /* +0x3C: zeroed by Start; not identified */
-        int     dword40;    /* +0x40: -1 after Start; not identified */
-        int     dword44;    /* +0x44: -1 after Start; not identified */
-        int     dword48;    /* +0x48: zeroed by Start; not identified */
-        int     dword4C;    /* +0x4C: zeroed by Start; not identified */
+        int     spiralOriginX;    /* +0x38: zeroed by Start; not identified */
+        int     spiralOriginY;    /* +0x3C: zeroed by Start; not identified */
+        int     targetX;    /* +0x40: -1 after Start; not identified */
+        int     targetY;    /* +0x44: -1 after Start; not identified */
+        int     roundCount;    /* +0x48: zeroed by Start; not identified */
+        int     spiralBase;    /* +0x4C: zeroed by Start; not identified */
     };
 
     Fields fields;  /* at +0x30 */
@@ -121,8 +121,8 @@ public:
 static_assert(sizeof(CDarkGardenerRole::Fields) == 0x20, "the fields are 0x20 bytes: +0x30 to +0x50");
 static_assert(offsetof(CDarkGardenerRole::Fields, queueList) == 0x00, "queueList at +0x30");
 static_assert(offsetof(CDarkGardenerRole::Fields, queueCount) == 0x04, "queueCount at +0x34");
-static_assert(offsetof(CDarkGardenerRole::Fields, dword38) == 0x08, "dword38 at +0x38");
-static_assert(offsetof(CDarkGardenerRole::Fields, dword4C) == 0x1C, "dword4C at +0x4C");
+static_assert(offsetof(CDarkGardenerRole::Fields, spiralOriginX) == 0x08, "spiralOriginX at +0x38");
+static_assert(offsetof(CDarkGardenerRole::Fields, spiralBase) == 0x1C, "spiralBase at +0x4C");
 
 }
 }

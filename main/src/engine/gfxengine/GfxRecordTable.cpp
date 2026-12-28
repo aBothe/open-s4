@@ -18,28 +18,28 @@ constexpr uint8_t kFlagDPointBit = 0x08;           /* flagD: the point filter fo
 constexpr uint8_t kFlagDPictureBit = 0x10;         /* flagD: the record goes to a picture manager */
 constexpr uint8_t kFlagDSlowBit = 0x40;            /* flagD: with the size test below */
 
-/* 0x18C03DF0 on a cache manager: the arguments in the order of the listing's call; p2 and p3 are float bits */
-void AddRecordToManager(void *manager, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6,
-                        uint32_t p7)
+/* 0x18C03DF0 on a cache manager: the arguments in the order of the listing's call; xBits and yBits are float bits */
+void AddRecordToManager(void *manager, uint32_t recordId, uint32_t xBits, uint32_t yBits, uint32_t colour, uint32_t flagD, uint32_t fraction,
+                        uint32_t slowFlag)
 {
-    static_cast<GfxCacheManager *>(manager)->AddRecord(static_cast<int32_t>(p1), __builtin_bit_cast(float, p2),
-        __builtin_bit_cast(float, p3), p4, static_cast<uint8_t>(p5), p6, static_cast<uint8_t>(p7));
+    static_cast<GfxCacheManager *>(manager)->AddRecord(static_cast<int32_t>(recordId), __builtin_bit_cast(float, xBits),
+        __builtin_bit_cast(float, yBits), colour, static_cast<uint8_t>(flagD), fraction, static_cast<uint8_t>(slowFlag));
 }
 
 } /* namespace */
 
-void GfxRecordTable::Append(uint32_t a0, uint32_t a1, uint32_t a2, uint8_t a3, uint8_t a4, uint8_t a5, uint8_t a6,
-                            uint8_t a7)
+void GfxRecordTable::Append(uint32_t colour, uint32_t xBits, uint32_t yBits, uint8_t managerIndex, uint8_t recordId, uint8_t flagDBits, uint8_t flagDExtraBits,
+                            uint8_t fraction)
 {
     int32_t index = Count();
     GfxRecord &record = Table()[index];
-    record.x = a0;
-    record.y = a1;
-    record.z = a2;
-    record.flagA = a3;
-    record.flagB = a4;
-    record.flagC = a7;
-    record.flagD = uint8_t(a5 | a6);
+    record.x = colour;
+    record.y = xBits;
+    record.z = yBits;
+    record.flagA = managerIndex;
+    record.flagB = recordId;
+    record.flagC = fraction;
+    record.flagD = uint8_t(flagDBits | flagDExtraBits);
 
     ++index;
     Count() = index;
@@ -134,10 +134,10 @@ uint32_t CC_CDECL S4R_GfxRecordTable_Clear()
     return GfxRecordTable::Clear();
 }
 
-void CC_CDECL S4R_GfxRecordTable_Append(uint32_t a0, uint32_t a1, uint32_t a2, uint8_t a3, uint8_t a4, uint8_t a5,
-                                        uint8_t a6, uint8_t a7)
+void CC_CDECL S4R_GfxRecordTable_Append(uint32_t colour, uint32_t xBits, uint32_t yBits, uint8_t managerIndex, uint8_t recordId, uint8_t flagDBits,
+                                        uint8_t flagDExtraBits, uint8_t fraction)
 {
-    GfxRecordTable::Append(a0, a1, a2, a3, a4, a5, a6, a7);
+    GfxRecordTable::Append(colour, xBits, yBits, managerIndex, recordId, flagDBits, flagDExtraBits, fraction);
     S4R_NO_TAIL_JUMP();
 }
 

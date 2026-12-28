@@ -15,7 +15,7 @@ class ObjectDrawSlot3 {
 public:
     struct GroupFrame;
     /* 0x18C17350 (cdecl, result in al) */
-    static uint8_t CC_CDECL Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6);
+    static uint8_t CC_CDECL Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t queue, uint32_t queueCount);
 
     /* where the listing continues after the mode draw (the code it jumps to is not in this draw's range):
      *   Groups     = 18C191F1 (the group of info+0x20, the next part of the draw)
@@ -67,7 +67,7 @@ public:
      * Every field is the value of the listing's stack slot at the point the groups are entered. */
     struct GroupFrame {
         uint32_t info;             /* ebp+0x14: the object block (pointer) */
-        uint32_t a1;               /* ebp+8: the scale factor of PixelShade::Scale (slot value at entry) */
+        uint32_t shadeFactor;            /* ebp+8: the scale factor of PixelShade::Scale (slot value at entry) */
         int32_t x;                 /* ebp+0xC */
         int32_t y;                 /* ebp+0x10 */
         uint32_t row;              /* ebp-4: the scaled source row of the base draw */

@@ -56,7 +56,7 @@ void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
     FieldInt(stream, (int)0xCEE458C8u);
     FieldUInt(stream, 7);
     FieldInt(stream, self->field0C);
-    FieldUInt(stream, self->field04);
+    FieldUInt(stream, self->cellCount);
     FieldInt(stream, self->owner);
     FieldInt(stream, self->byte13);
     FieldInt(stream, self->byte14);
@@ -68,7 +68,7 @@ void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
     FieldInt(stream, self->byte1D);
     FieldInt(stream, self->byte1E);
     FieldUShort(stream, self->word20);
-    FieldUShort(stream, self->word22);
+    FieldUShort(stream, self->settlerSlotCount);
     FieldInt(stream, self->field08);
     self->field08 = -1;                                /* the original's side effect */
 

@@ -49,7 +49,7 @@ const int32_t kFieldSwamp = 0x6A;
 const unsigned kMarkFirst = 0xFF;
 const unsigned kMarkSecond = 0xFE;
 
-/* the fifth argument of the shapes: the side of the square they are placed in */
+/* the margin argument of the diamond shapes (the sixth of MapGenDiamond::Construct, or the ninth of the E and F shapes) */
 const int32_t kShapeHeight = 0x32;
 
 /* the bits of the pick mode (0x1A809054) */
@@ -208,31 +208,31 @@ void RebuiltMapGenerator::DrawLandShapes(const GenerateState &state)
         }
 
         { /* 1A8044FC */
-            const int32_t r = static_cast<int32_t>(Draw() % range);
-            DrawShaded(px + r - radius, py + r - radius, px + r + radius, py + r + radius, 1, engine::CellKind::Grass);
+            const int32_t jitter = static_cast<int32_t>(Draw() % range);
+            DrawShaded(px + jitter - radius, py + jitter - radius, px + jitter + radius, py + jitter + radius, 1, engine::CellKind::Grass);
         }
 
         const float pyf = static_cast<float>(py); /* F+0x18 */
         { /* 1A804557 */
-            const int32_t r = static_cast<int32_t>(Draw() % range);
-            const int32_t y1 = Truncate((Scale() * 1.5f + pyf) - static_cast<float>(r));
-            DrawShaded(px + r - radius, py - r + radius, px + r + radius, y1, 1, engine::CellKind::Grass);
+            const int32_t jitter = static_cast<int32_t>(Draw() % range);
+            const int32_t y1 = Truncate((Scale() * 1.5f + pyf) - static_cast<float>(jitter));
+            DrawShaded(px + jitter - radius, py - jitter + radius, px + jitter + radius, y1, 1, engine::CellKind::Grass);
         }
 
         const float pxf = static_cast<float>(px); /* F+0xC */
         { /* 1A8045DC */
-            const int32_t r = static_cast<int32_t>(Draw() % range);
-            const int32_t x1 = Truncate((Scale() * 1.5f + pxf) - static_cast<float>(r));
-            DrawShaded(px - r + radius, py + r - radius, x1, py + r + radius, 1, engine::CellKind::Grass);
+            const int32_t jitter = static_cast<int32_t>(Draw() % range);
+            const int32_t x1 = Truncate((Scale() * 1.5f + pxf) - static_cast<float>(jitter));
+            DrawShaded(px - jitter + radius, py + jitter - radius, x1, py + jitter + radius, 1, engine::CellKind::Grass);
         }
 
         { /* 1A804664 */
-            const int32_t r = static_cast<int32_t>(Draw() % range);
+            const int32_t jitter = static_cast<int32_t>(Draw() % range);
             const float step = Scale() * 1.5f;
-            const float rf = static_cast<float>(r);
-            const int32_t y1 = Truncate((step + pyf) - rf);
-            const int32_t x1 = Truncate((step + pxf) - rf);
-            DrawShaded(px - r + radius, py - r + radius, x1, y1, 1, engine::CellKind::Grass);
+            const float jitterFloat = static_cast<float>(jitter);
+            const int32_t y1 = Truncate((step + pyf) - jitterFloat);
+            const int32_t x1 = Truncate((step + pxf) - jitterFloat);
+            DrawShaded(px - jitter + radius, py - jitter + radius, x1, y1, 1, engine::CellKind::Grass);
         }
 
         { /* 1A8046F2 */
@@ -263,17 +263,17 @@ void RebuiltMapGenerator::DrawMountainShapes(const GenerateState &state)
         int32_t right = 1; /* F+0x18 */
         int32_t down = 1;  /* F+8 */
 
-        int32_t n = i - 1;
-        if (n > 0 && (MapGenGrid::Current()->RawAt(n) == kFieldOpen || MapGenGrid::Current()->RawAt(n) == kFieldMountain))
+        int32_t neighbourIndex = i - 1;
+        if (neighbourIndex > 0 && (MapGenGrid::Current()->RawAt(neighbourIndex) == kFieldOpen || MapGenGrid::Current()->RawAt(neighbourIndex) == kFieldMountain))
             left = Truncate(Scale() * 0.5f);
-        n = i - side;
-        if (n > 0 && (MapGenGrid::Current()->RawAt(n) == kFieldOpen || MapGenGrid::Current()->RawAt(n) == kFieldMountain))
+        neighbourIndex = i - side;
+        if (neighbourIndex > 0 && (MapGenGrid::Current()->RawAt(neighbourIndex) == kFieldOpen || MapGenGrid::Current()->RawAt(neighbourIndex) == kFieldMountain))
             up = Truncate(Scale() * 0.5f);
-        n = i + 1;
-        if (n < cellCount && MapGenGrid::Current()->RawAt(n) == kFieldMountain)
+        neighbourIndex = i + 1;
+        if (neighbourIndex < cellCount && MapGenGrid::Current()->RawAt(neighbourIndex) == kFieldMountain)
             right = Truncate(Scale() * 0.5f);
-        n = i + side;
-        if (n < cellCount && MapGenGrid::Current()->RawAt(n) == kFieldMountain)
+        neighbourIndex = i + side;
+        if (neighbourIndex < cellCount && MapGenGrid::Current()->RawAt(neighbourIndex) == kFieldMountain)
             down = Truncate(Scale() * 0.5f);
 
         Draw();
@@ -411,13 +411,13 @@ void RebuiltMapGenerator::PlaceMineralSpots()
                     PointList()[point]->GetThird(&x, &y);
                     {
                         const uint32_t high = Draw();
-                        const uint32_t rem = high % static_cast<uint32_t>(Truncate(Scale()));
-                        x = Truncate((static_cast<float>(x) * Scale() + static_cast<float>(rem)) + 50.0f);
+                        const uint32_t remainder = high % static_cast<uint32_t>(Truncate(Scale()));
+                        x = Truncate((static_cast<float>(x) * Scale() + static_cast<float>(remainder)) + 50.0f);
                     }
                     {
                         const uint32_t high = Draw();
-                        const uint32_t rem = high % static_cast<uint32_t>(Truncate(Scale()));
-                        y = Truncate((static_cast<float>(y) * Scale() + static_cast<float>(rem)) + 50.0f);
+                        const uint32_t remainder = high % static_cast<uint32_t>(Truncate(Scale()));
+                        y = Truncate((static_cast<float>(y) * Scale() + static_cast<float>(remainder)) + 50.0f);
                     }
                     const int32_t index = y * TerrainPasses::MapSide() + x;
                     ++tries;
@@ -438,17 +438,17 @@ void RebuiltMapGenerator::PlaceMineralSpots()
 
                 source.Reset();
                 for (int32_t k = 0; k < 0x10; ++k) {
-                    const int32_t sx = source.NextValue() + x;
-                    const int32_t sy = source.NextValue() + y;
-                    if (!InsideMap(sx, sy))
+                    const int32_t sampleX = source.NextValue() + x;
+                    const int32_t sampleY = source.NextValue() + y;
+                    if (!InsideMap(sampleX, sampleY))
                         continue;
-                    if (TerrainPasses::PrimaryGrid()[sy * TerrainPasses::MapSide() + sx].Kind != engine::CellKind::Rock)
+                    if (TerrainPasses::PrimaryGrid()[sampleY * TerrainPasses::MapSide() + sampleX].Kind != engine::CellKind::Rock)
                         continue;
                     const uint32_t high = Draw();
                     const uint8_t divisor = MapGenPath::Divisor();
-                    const uint32_t rem = high % (0x10u - divisor);
-                    TerrainPasses::SecondaryGrid()[sy * TerrainPasses::MapSide() + sx].Unk3 =
-                        static_cast<uint8_t>(static_cast<uint8_t>(rem + divisor) | mineral);
+                    const uint32_t remainder = high % (0x10u - divisor);
+                    TerrainPasses::SecondaryGrid()[sampleY * TerrainPasses::MapSide() + sampleX].Unk3 =
+                        static_cast<uint8_t>(static_cast<uint8_t>(remainder + divisor) | mineral);
                 }
             }
             ++point;
@@ -492,19 +492,19 @@ void RebuiltMapGenerator::ScatterMinerals(MapGenRandomSource &source)
                 const int32_t y = i / TerrainPasses::MapSide();
                 source.Reset();
                 for (int32_t k = cells; k > 0; --k) {
-                    const int32_t sx = source.NextValue() + x;
-                    const int32_t sy = source.NextValue() + y;
-                    if (!InsideMap(sx, sy))
+                    const int32_t sampleX = source.NextValue() + x;
+                    const int32_t sampleY = source.NextValue() + y;
+                    if (!InsideMap(sampleX, sampleY))
                         continue;
-                    const int32_t index = sy * TerrainPasses::MapSide() + sx;
+                    const int32_t index = sampleY * TerrainPasses::MapSide() + sampleX;
                     if (TerrainPasses::PrimaryGrid()[index].Kind != engine::CellKind::Rock
                         || TerrainPasses::SecondaryGrid()[index].Unk3 != 0)
                         continue;
                     const uint32_t draw = Draw();
                     const uint8_t divisor = MapGenPath::Divisor();
-                    const uint32_t rem = draw % (0x10u - divisor);
-                    TerrainPasses::SecondaryGrid()[sy * TerrainPasses::MapSide() + sx].Unk3 =
-                        static_cast<uint8_t>(static_cast<uint8_t>(rem + divisor) | mineral);
+                    const uint32_t remainder = draw % (0x10u - divisor);
+                    TerrainPasses::SecondaryGrid()[sampleY * TerrainPasses::MapSide() + sampleX].Unk3 =
+                        static_cast<uint8_t>(static_cast<uint8_t>(remainder + divisor) | mineral);
                 }
             }
         }
@@ -513,8 +513,8 @@ void RebuiltMapGenerator::ScatterMinerals(MapGenRandomSource &source)
         if (static_cast<uint8_t>(TerrainPasses::PrimaryGrid()[i].Kind) <= static_cast<uint8_t>(engine::CellKind::Water6)) {
             const uint32_t high = Draw();
             const uint8_t divisor = MapGenPath::Divisor();
-            const uint32_t rem = high % (0x10u - divisor);
-            TerrainPasses::SecondaryGrid()[i].Unk3 = static_cast<uint8_t>(rem + divisor);
+            const uint32_t remainder = high % (0x10u - divisor);
+            TerrainPasses::SecondaryGrid()[i].Unk3 = static_cast<uint8_t>(remainder + divisor);
         }
     }
 }
@@ -549,12 +549,12 @@ void RebuiltMapGenerator::ClearStartAreas()
         source.Build();
         source.Reset();
         for (int32_t k = 0; k < 0x60; ++k) {
-            const int32_t sx = source.NextValue() + x;
-            const int32_t sy = source.NextValue() + y;
-            if (!InsideMap(sx, sy))
+            const int32_t sampleX = source.NextValue() + x;
+            const int32_t sampleY = source.NextValue() + y;
+            if (!InsideMap(sampleX, sampleY))
                 continue;
-            TerrainPasses::PrimaryGrid()[sy * TerrainPasses::MapSide() + sx].Kind = engine::CellKind::Grass;
-            TerrainPasses::SecondaryGrid()[sy * TerrainPasses::MapSide() + sx].Unk3 = 0;
+            TerrainPasses::PrimaryGrid()[sampleY * TerrainPasses::MapSide() + sampleX].Kind = engine::CellKind::Grass;
+            TerrainPasses::SecondaryGrid()[sampleY * TerrainPasses::MapSide() + sampleX].Unk3 = 0;
         }
     }
 }

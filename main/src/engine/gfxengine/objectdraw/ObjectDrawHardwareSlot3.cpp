@@ -22,23 +22,23 @@
  *  4. Second record (info+0x58, when not NULL): header signed words; the position from the offsets (left/top), culls
  *     as step 3, else blit with flag 1. A failed cull skips only this draw.
  *  5. First record (info+0, when not NULL): the same position with its own offsets; blit with flag 1, record flag
- *     = info+0x5C >> 8, key a1 * 0x10101. With info+0x5C == 0 the listing goes on with steps 6 to 10; otherwise it
+ *     = info+0x5C >> 8, key shadeFactor * 0x10101. With info+0x5C == 0 the listing goes on with steps 6 to 10; otherwise it
  *     goes straight to step 11.
  *  6. The four pointers info+0x20 (stride 4): blit each (x = y = 0, flag 0, body = the first record's size).
- *  7. Queue entry 1 (info+0x30 nonzero and *a6 < 0x1FF): a5[0..5] = {-1, round(X - offX1 * s), round(Y - offY1 * s),
- *     info+0x30, info+4, a1}, *a6 += 1.
+ *  7. Queue entry 1 (info+0x30 nonzero and *queueCount < 0x1FF): queue[0..5] = {-1, round(X - offX1 * s), round(Y - offY1 * s),
+ *     info+0x30, info+4, shadeFactor}, *queueCount += 1.
  *  8. The ten info+0x218 entries: blit each, x = float(x - offX + baseOffX), y = float(y - offY + baseOffY), flag 0.
  *  9. The 21 info+0xC8 entries (unsigned header): the scratch copies 0x18C74A40 (384 bytes of the entry's rowBuf
  *     pointer, info+0xCC), 0x18C74BC0 (the palette row of info+0x2CB) and 0x18C74C00 (the record row at
- *     info+0xCC + (palette + 8) * 64) are written for each entry. Entry 20 with *a6 < 0x1FF is not drawn: it writes
- *     queue entry 2 (a5[6..11] = {-2, round(X - (offX - x) * s), round(Y - (offY - y) * s), info+0x208, info+0x20C,
- *     (info+0x2CB << 16) + a1}, *a6 += 1). The other entries blit from 0x18C74A40 with flag 0.
+ *     info+0xCC + (palette + 8) * 64) are written for each entry. Entry 20 with *queueCount < 0x1FF is not drawn: it writes
+ *     queue entry 2 (queue[6..11] = {-2, round(X - (offX - x) * s), round(Y - (offY - y) * s), info+0x208, info+0x20C,
+ *     (info+0x2CB << 16) + shadeFactor}, *queueCount += 1). The other entries blit from 0x18C74A40 with flag 0.
  *  10. The five pointers info+0x34 (stride 4): blit each like step 6.
  *  11. Pair info+0x50 (with info+0x54 as the row): blit with flag 0. Pair info+0x48 (with info+0x4C as the row), only
  *     when the pair info+0x50 was drawn: x = info+0x18 - offX48 - offX50 + baseOffX, the y likewise.
  *  12. The six entries of info+0x68 (ptr, rowBuf, x, y): zeroes the ptr, then, when ptr and rowBuf are not NULL and
  *     the culls pass, ObjectDrawCacheEntry::Run(key = word +10, rowBuf, stream +12, w, h, X - (sx - x) * s,
- *     Y - (sy - y) * s, a1 * 0x10101, 0, 0, 0). The culls use the sizes of the record.
+ *     Y - (sy - y) * s, shadeFactor * 0x10101, 0, 0, 0). The culls use the sizes of the record.
  *  13. The second draw: info+0x16 (a byte, index into 0x18C7631C) and the row 0x18C76758; the culls as step 3 (no
  *     strips, unsigned header words); then ObjectDrawHardwareCachedPicture::Run. Result 1.
  *
@@ -196,10 +196,10 @@ bool Culled(float fx, float fy, int32_t sizeX, int32_t sizeY)
 
 /* what every draw of this object shares: the position, the strips and the key */
 struct Frame {
-    uint32_t a1;
+    uint32_t shadeFactor;        /* the shade factor of the object draw (Run's first argument) */
     uint32_t info;
-    uint32_t a5;
-    uint32_t a6;
+    uint32_t queue;        /* the queue entries, six dwords each */
+    uint32_t queueCount;   /* pointer to the queue counter */
     uint32_t row;          /* info+4: the 256-pixel source row */
     float X;               /* the x of the object, >> 16, as a float */
     float Y;               /* the y of the object, >> 16, as a float */
@@ -210,7 +210,7 @@ struct Frame {
     int32_t right;
     int32_t top;
     int32_t bottom;
-    uint32_t key;          /* a1 * 0x10101 */
+    uint32_t key;          /* shadeFactor * 0x10101 */
 };
 
 /* ObjectDrawHardwareBlit::Draw with the frame's strips and key. Addresses are passed as the listing has them. */
@@ -247,19 +247,19 @@ void DrawSecondRecord(const Frame &f, uint32_t rec2)
     Blit(f, static_cast<uint32_t>(SWordAt(rec2, 10)), f.row, rec2 + 12, w, h, x2, y2, 0, 1);
 }
 
-/* queue entry 1 (listing 18C0969E..18C09868 region, the writes at 18C09868 end): a5[0..5] */
+/* queue entry 1 (listing 18C0969E..18C09868 region, the writes at 18C09868 end): queue[0..5] */
 void QueueFirst(const Frame &f, int32_t offX1, int32_t offY1)
 {
-    if (DwordAt(f.info, 0x30) == 0 || static_cast<int32_t>(*DwordPtr(f.a6)) >= 0x1FF)
+    if (DwordAt(f.info, 0x30) == 0 || static_cast<int32_t>(*DwordPtr(f.queueCount)) >= 0x1FF)
         return;
-    uint32_t *entry = DwordPtr(f.a5);
+    uint32_t *entry = DwordPtr(f.queue);
     entry[0] = 0xFFFFFFFFu;
     entry[1] = static_cast<uint32_t>(OffsetRound(f.X, offX1, f.scale));
     entry[2] = static_cast<uint32_t>(OffsetRound(f.Y, offY1, f.scale));
     entry[3] = DwordAt(f.info, 0x30);
     entry[4] = f.row;
-    entry[5] = f.a1;
-    ++*DwordPtr(f.a6);
+    entry[5] = f.shadeFactor;
+    ++*DwordPtr(f.queueCount);
 }
 
 /* info+0x218 entries (stride 16: stream, rowBuf, x, y): drawn with flag 0 at the integer positions */
@@ -312,15 +312,15 @@ void DrawScratchEntries(const Frame &f)
         const int32_t lx = Add32(Sub32(ex, offX), f.baseOffX);
         const int32_t ty = Add32(Sub32(ey, offY), f.baseOffY);
 
-        if (i == 20 && static_cast<int32_t>(*DwordPtr(f.a6)) < 0x1FF) {
-            uint32_t *entry = DwordPtr(f.a5) + 6;
+        if (i == 20 && static_cast<int32_t>(*DwordPtr(f.queueCount)) < 0x1FF) {
+            uint32_t *entry = DwordPtr(f.queue) + 6;
             entry[0] = 0xFFFFFFFEu;
             entry[1] = static_cast<uint32_t>(xInt);
             entry[2] = static_cast<uint32_t>(yInt);
             entry[3] = DwordAt(f.info, 0x208);
             entry[4] = DwordAt(f.info, 0x20C);
-            entry[5] = (palette << 16) + f.a1;
-            ++*DwordPtr(f.a6);
+            entry[5] = (palette << 16) + f.shadeFactor;
+            ++*DwordPtr(f.queueCount);
             continue;
         }
         Blit(f, DwordAt(p, 4), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(ObjectDrawGlobals::ScaleSource())),
@@ -406,7 +406,7 @@ void DrawSecondDraw(const Frame &f)
 
 } /* namespace */
 
-uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t queue, uint32_t queueCount)
 {
     const uint32_t row = DwordAt(info, 4);
     if (row == 0)
@@ -533,10 +533,10 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t a1, int32_t x, int32_t y,
 
     /* 3. the position and the first culls (listing 18C094D0..18C09590) */
     Frame f;
-    f.a1 = a1;
+    f.shadeFactor = shadeFactor;
     f.info = info;
-    f.a5 = a5;
-    f.a6 = a6;
+    f.queue = queue;
+    f.queueCount = queueCount;
     f.row = row;
     f.scale = ObjectDrawGlobals::OffsetScale();
     f.X = static_cast<float>(x >> 16);
@@ -547,7 +547,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t a1, int32_t x, int32_t y,
     f.right = right;
     f.top = top;
     f.bottom = bottom;
-    f.key = a1 * 0x10101u;
+    f.key = shadeFactor * 0x10101u;
 
     const float xAdj = OffsetFloat(f.X, Add32(baseOffX, left), f.scale);
     const float yAdj = OffsetFloat(f.Y, Add32(baseOffY, top), f.scale);

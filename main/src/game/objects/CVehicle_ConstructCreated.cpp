@@ -31,7 +31,7 @@ void SetFirstJobOfType(game::simulation::CVehicle &vehicle, uint32_t artIndex, u
     vehicle.gfxJob = static_cast<uint16_t>(job);
     const uint32_t frames = S4R_GfxFrames30(resources::CGfxManager::Current(), static_cast<int>(artIndex),
                                             static_cast<uint16_t>(job));
-    vehicle.byte69 = static_cast<uint8_t>(frames);
+    vehicle.gfxFrameCount = static_cast<uint8_t>(frames);
 }
 
 /* the original's assignment of the temporary {owned, walker} to the pair at +0x50 (the owned byte) and +0x54 (the walker) of the

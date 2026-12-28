@@ -33,7 +33,7 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
         for (int i = 0; i < kPlayerCount; i++) {
             ::game::net::CNetGame *const net = ::game::net::CNetGame::Current();
             const uint32_t address = static_cast<uint32_t>(::game::CGameSettings::Current()->m_address[i]);
-            const bool     local = net->flag0C != 0 ? net->host->IsLocalAddress(address) : address == kLoopbackAddress;
+            const bool     local = net->usesNetwork != 0 ? net->host->IsLocalAddress(address) : address == kLoopbackAddress;
             if (local) {
                 own = i;
                 break;

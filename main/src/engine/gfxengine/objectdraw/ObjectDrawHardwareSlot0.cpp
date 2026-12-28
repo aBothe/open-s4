@@ -1,7 +1,7 @@
 /*
  * ObjectDrawHardwareSlot0.cpp - the hardware object draw at GfxEngine.dll 0x18C08C50 (ObjectDrawHardwareSlot0.hpp).
  *
- * The info block (cdecl a4): the stream pointer at +0 (taken and cleared), a data block at +4, flags at +0x14 (list B),
+ * The info block (cdecl, fourth argument): the stream pointer at +0 (taken and cleared), a data block at +4, flags at +0x14 (list B),
  * +0x15 (list C), +0x16 (list A) and the palette index at +0x2CB. x and y are 16.16 values; the draw uses x >> 16
  * (sar) and y >> 16.
  *
@@ -13,7 +13,7 @@
  *      xs = xi - b2 * ScaleFactor and ys = yi - b3 * ScaleFactor.
  *      The draw runs when xs <= 800 and ys <= 600 (the clip limits, 0x18C38FD8 / 0x18C38FDC), when
  *      extent[b0] + xs >= 0 (the int bound 0x18C39028) and extent[b1] + ys >= 0.0 (the float bound 0x18C336C8).
- *      It calls ObjectDrawCacheEntry::Run(key, scratch row, stream + 8, cols, rows, xs, ys, a1 * 0x10101, 0,
+ *      It calls ObjectDrawCacheEntry::Run(key, scratch row, stream + 8, cols, rows, xs, ys, shadeFactor * 0x10101, 0,
  *      flags, 0), with key = palette * 1000000 + the dword at stream + 4, and flags = 0x40 when ScaleFactor is below
  *      0x18C331BC (1.0 in the original), else 0.
  *   3. The three queues: list A (flag +0x16, record table at 0x18C75460, count 0x18C74234), list B (+0x14, records at
@@ -102,10 +102,10 @@ int32_t ObjectDrawHardwareSlot0::RoundLow(float value)
 }
 
 /* ---- the entry: 0x18C08C50 ---- */
-uint8_t CC_CDECL ObjectDrawHardwareSlot0::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawHardwareSlot0::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth)
 {
-    (void)a5;
-    (void)a6;
+    (void)unusedFifth;
+    (void)unusedSixth;
     Info *s = reinterpret_cast<Info *>(static_cast<uintptr_t>(info));
     if (s->data == 0)
         return 0;
@@ -138,7 +138,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot0::Run(uint32_t a1, int32_t x, int32_t y,
             const uint32_t key = palette * 1000000u + tail;
             const uint32_t drawFlags =
                 ObjectDrawSlot0Globals::ScaleFactor() < ObjectDrawHardwareSlot0Globals::SizeLimit() ? 0x40u : 0u;
-            const uint32_t recordKey = a1 * 0x10101u;
+            const uint32_t recordKey = shadeFactor * 0x10101u;
             engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(key, reinterpret_cast<uint16_t *>(ObjectDrawSlot0Globals::ScratchRow()),
                                       rec + 8, b0, b1, xs, ys, recordKey, 0, static_cast<uint8_t>(drawFlags), 0);
         }

@@ -84,7 +84,7 @@ void *EntityEventVtable()
      word at +0x14 and whose sector record (cell map of the object) has the word10 of this sector in its high word get the
      call 0x453C50 (1, 1, 0); the flag rises by one for each. The flag is set to 0 at the end.
    - flag > 0: the pass runs flag times. Each step first returns from the whole function when word20 is at least
-     Word24(1) - word22 (signed). The chain head (word +0xAC) gives a settler; its goal (a byte of the 44-byte role table at
+     Word24(1) - settlerSlotCount (signed). The chain head (word +0xAC) gives a settler; its goal (a byte of the 44-byte role table at
      0x72E148 at index kind + 70 * (its low nibble of +0x20)) gives the node link (AINode::KindLink) and the nearest pile
      (NearestPileInChain of the link, the low and high words of +0x18); the pile gets an entry (CPile::AddEntry, id, 1, 2).
      A zero pile ends the pass. When the local player owns the sector, the chain head is added to the input list
@@ -132,10 +132,10 @@ void CEcoSector::ProcessPendingKinds()
         const bool pendingEmpty = pendWords == 0;
 
         for (int32_t times = state; times > 0; --times) {
-            const int32_t word22 = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(this) + 0x22);
+            const int32_t settlerSlotCount = this->settlerSlotCount;
             const int32_t word24One = static_cast<int32_t>(Word24(1));
-            const int32_t word20 = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(this) + 0x20);
-            if (word20 >= word24One - word22)
+            const int32_t word20 = this->word20;
+            if (word20 >= word24One - settlerSlotCount)
                 return;
 
             const uint32_t head = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(this) + 0xAC);
@@ -206,7 +206,7 @@ void CEcoSector::ProcessPendingKinds()
    entries: the kind, then a slot value). The flag of pass i is the signed byte bytes2A9[i]; a flag of 0 skips the pass.
    - flag < 0: the first id of the kind's slot (slotHead[kind]) is removed from its slot (Remove), the object gets
      0x453C50 (1, 1, 0), and KeyValueStep(kind, 1) runs.
-   - flag > 0: when word20 is at least Word24(1) - word22 (signed), the function returns at once (the rest of the passes
+   - flag > 0: when word20 is at least Word24(1) - settlerSlotCount (signed), the function returns at once (the rest of the passes
      are skipped). The object is the head of slot 1 (slotHead[1], the word at +0xAC). Its goal is the byte of the 44-byte
      role table at 0x72E148 for index kind + 70 * (the low nibble of its byte +0x20). A goal gives the node link
      (KindLink), the nearest pile of that link (NearestPileInChain, the low and high words of the object's dword +0x18), and
@@ -236,7 +236,7 @@ void CEcoSector::ProcessKindFlags()
         }
 
         /* flag > 0 */
-        const int32_t threshold = static_cast<int32_t>(Word24(1)) - static_cast<int32_t>(word22);
+        const int32_t threshold = static_cast<int32_t>(Word24(1)) - static_cast<int32_t>(settlerSlotCount);
         if (static_cast<int32_t>(word20) >= threshold)
             return;
 

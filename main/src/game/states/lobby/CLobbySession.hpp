@@ -16,12 +16,12 @@ struct CLobbySession {
     msvc6::MsvcString  file;    /* +0x10 */
     msvc6::MsvcString  mapFile; /* +0x20 */
     uint32_t           word30;  /* +0x30: the record's word +0x156 */
-    uint32_t           word34;  /* +0x34: the record's word +0x152 */
+    uint32_t           sessionPlayerCount; /* +0x34: the record's word +0x152; the settings' m_sessionPlayerCount */
     uint32_t           word38;  /* +0x38: set to 0 */
     uint8_t            flag3C;  /* +0x3C: the record's byte +0x15A */
     uint8_t            pad3D[3];
-    uint32_t           word40;  /* +0x40: the record's key */
-    uint8_t            flag44;  /* +0x44: the record's byte +0x163 */
+    uint32_t           hostAddress; /* +0x40: the record's key; passed as the host address to LoadMap (a guess from that call) */
+    uint8_t            isSavegame;  /* +0x44: the record's byte +0x163; the settings' m_isSavegame */
     uint8_t            flag45;  /* +0x45: the record's byte +0x168 */
     uint8_t            pad46[2];
 };
@@ -29,11 +29,11 @@ static_assert(sizeof(CLobbySession) == 0x48, "CLobbySession is 0x48 bytes");
 static_assert(offsetof(CLobbySession, file) == 0x10, "CLobbySession::file");
 static_assert(offsetof(CLobbySession, mapFile) == 0x20, "CLobbySession::mapFile");
 static_assert(offsetof(CLobbySession, word30) == 0x30, "CLobbySession::word30");
-static_assert(offsetof(CLobbySession, word34) == 0x34, "CLobbySession::word34");
+static_assert(offsetof(CLobbySession, sessionPlayerCount) == 0x34, "CLobbySession::sessionPlayerCount");
 static_assert(offsetof(CLobbySession, word38) == 0x38, "CLobbySession::word38");
 static_assert(offsetof(CLobbySession, flag3C) == 0x3C, "CLobbySession::flag3C");
-static_assert(offsetof(CLobbySession, word40) == 0x40, "CLobbySession::word40");
-static_assert(offsetof(CLobbySession, flag44) == 0x44, "CLobbySession::flag44");
+static_assert(offsetof(CLobbySession, hostAddress) == 0x40, "CLobbySession::hostAddress");
+static_assert(offsetof(CLobbySession, isSavegame) == 0x44, "CLobbySession::isSavegame");
 static_assert(offsetof(CLobbySession, flag45) == 0x45, "CLobbySession::flag45");
 
 } /* namespace game::states::lobby */

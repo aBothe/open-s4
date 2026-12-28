@@ -147,23 +147,23 @@ void FileEx_Construct(CFileEx *f)
     f->file.name.Init("test");
     f->file.delimiters.allocator = 0;
     MSVCP60_Tidy(&f->file.delimiters, false);
-    f->file.field2c = 0;
+    f->file.msvcFile = 0;
     f->file.vptr    = VTBL_CFile;
-    f->file.field14 = 1;
+    f->file.isTextMode = 1;
     MSVCP60_Assign(&f->file.delimiters, " /\n\r\t", 5);
 
     int vb = f->vbptr[1]; /* offset of the virtual base IFileEx from vbptr (0x20) */
     f->file.vptr = VTBL_CFileEx;
     *(const void **)((char *)&f->vbptr + vb) = VTBL_CFileEx_IFileEx;
     *(int *)((char *)&f->vbptr + vb - 4)     = vb - 0x20; /* vtordisp */
-    f->file.field14 = 1;
-    f->field44      = 0;
-    f->field48      = 0;
-    f->flag38       = 0;
-    f->flag39       = 0;
-    f->file.field2c = 0;
-    f->field40      = 0;
-    f->field34      = 0;
+    f->file.isTextMode = 1;
+    f->mappingHandle = 0;
+    f->mappedView    = 0;
+    f->isFromArchive = 0;
+    f->isMapped      = 0;
+    f->file.msvcFile = 0;
+    f->fileSize      = 0;
+    f->mapPosition   = 0;
 }
 
 void *FileEx_Base(CFileEx *f) { return (char *)&f->vbptr + f->vbptr[1]; }
@@ -237,9 +237,9 @@ static bool StartNetGame(void)
     f.vptr        = VTBL_IFile_base;
     f.name.Init("test");
     MSVCP60_CtorAlloc(&f.delimiters, &alloc);
-    f.field2c = 0;
+    f.msvcFile = 0;
     f.vptr    = VTBL_CFile;
-    f.field14 = 1;
+    f.isTextMode = 1;
     MSVCP60_Assign(&f.delimiters, " /\n\r\t", 5);
 
     MsvcString fileName;

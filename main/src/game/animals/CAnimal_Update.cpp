@@ -57,11 +57,11 @@ void CAnimal::LogicUpdate()
 {
     if (ConvertEventIntoGoal())
         return;
-    if (field60 == 5) {
+    if (state == 5) {
         if ((uint32_t)this->HasFlag(ObjectFlags::OutOfAction))
             return;
-        field7C += 0xF;
-        if (field7C >= 0x1C2) {
+        stateTicks += 0xF;
+        if (stateTicks >= 0x1C2) {
             CAnimalManager::Instance().Remove(id);
             return;
         }
@@ -77,16 +77,16 @@ void CAnimal::LogicUpdate()
     SetState2AndMoveTo(answer);
 }
 
-/* 0x413780 (thiscall, no arguments; ret 0): virtual slot 30. The sound's byte79 = (generator byte +0x20) - byte2C; zero or
+/* 0x413780 (thiscall, no arguments; ret 0): virtual slot 30. The sound's elapsedTicks = (generator byte +0x20) - byte2C; zero or
    state 5 ends it. Otherwise byte2C takes the generator's dword +0x20 and the sub-state (taskType - 6, 0..21) selects a
    handler through the jump table (A: StepMoveByRemainder, B: StepSoundRoll, C: frame = 0, else nothing). */
 void CAnimal::UpdateByState()
 {
     uint8_t delta = (uint8_t)((uint32_t)game::CGameClock::Instance().GetTick() - (uint8_t)dword2C);
-    byte79 = delta;
+    elapsedTicks = delta;
     if (delta == 0)
         return;
-    if (field60 == 5)
+    if (state == 5)
         return;
     uint32_t value = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t sub = (uint32_t)taskType - 6;
@@ -108,27 +108,27 @@ void CAnimal::UpdateByState()
     }
 }
 
-/* the handler A of UpdateByState (0x4137D3): with byte74 bit 3 clear, frame becomes the remainder of (byte79 + frame) /
-   frames, and the entity gets the quotient of (byte79 << 8) / byte75. With bit 3 set, frame = 0 */
+/* the handler A of UpdateByState (0x4137D3): with moveFlags bit 3 clear, frame becomes the remainder of (elapsedTicks + frame) /
+   frames, and the entity gets the quotient of (elapsedTicks << 8) / byte75. With bit 3 set, frame = 0 */
 void CAnimal::StepMoveByRemainder()
 {
-    if ((byte74 & 8) != 0) {
+    if ((moveFlags & 8) != 0) {
         frame = 0;
         return;
     }
-    int sum = (int)byte79 + (int)frame;
+    int sum = (int)elapsedTicks + (int)frame;
     int divisor = (int)frames;
     int remainder = sum % divisor;
     frame = (uint8_t)remainder;
-    int speed = ((int)byte79 << 8) / (int)byte75;
+    int speed = ((int)elapsedTicks << 8) / (int)byte75;
     ReduceStepRemaining(static_cast<uint32_t>(speed)); /* 0x479FF0 */
 }
 
-/* the handler B of UpdateByState (0x41380A): frame becomes the remainder of (byte79 + frame) / frames. With the kind's
+/* the handler B of UpdateByState (0x41380A): frame becomes the remainder of (elapsedTicks + frame) / frames. With the kind's
    sound (not 0) and its interval: the interval 100 plays at once, otherwise (rand() % 100) + 1 must not exceed the interval */
 void CAnimal::StepSoundRoll()
 {
-    int sum = (int)byte79 + (int)frame;
+    int sum = (int)elapsedTicks + (int)frame;
     frame = (uint8_t)(sum % (int)frames);
     AnimalKind *kind = (AnimalKind *)kindEntry;
     if (kind->sound == 0)
@@ -145,7 +145,7 @@ void CAnimal::StepSoundRoll()
    object's slot 8 accepts the position, then the sound starts there and its handle goes to +0x80 */
 void CAnimal::PlaySoundAtPosition(int sound)
 {
-    if (UPD_SOUND_BUSY(resources::CSoundManager::Current(), field80) != 0)
+    if (UPD_SOUND_BUSY(resources::CSoundManager::Current(), soundHandle) != 0)
         return;
     const game::map::MapPosition at(static_cast<int>(static_cast<unsigned>(pos)));
     int x = at.X();
@@ -153,7 +153,7 @@ void CAnimal::PlaySoundAtPosition(int sound)
     game::map::CFogging *const view = game::map::CFogging::Current();
     if (view->CallIsCellVisible(x, y) == 0)
         return;
-    field80 = UPD_SOUND_PLAY(resources::CSoundManager::Current(), sound, x, y);
+    soundHandle = UPD_SOUND_PLAY(resources::CSoundManager::Current(), sound, x, y);
 }
 
 }

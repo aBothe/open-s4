@@ -1,6 +1,6 @@
 /* game/roles/settlers/CDiggerRole.hpp - the digger's settler role (RTTI CDiggerRole, vtable 0x5C6BBC), see s4.h.
    The role has no fields of its own: its object is the 0x30 bytes of ISettlerRole. The word at +0x2C (the walk's byte2C
-   and byte2D together) and the byte at +0x2E are not named by ISettlerRole: Word2C() and Byte2E() read them.
+   and byte2D together) and the byte at +0x2E are not named by ISettlerRole: TargetHeight() and Byte2E() read them.
    Still the original code: the stream constructor (0x447630) and the base functions. The cell check 0x447D70 is LevelSiteCell. */
 #ifndef S4R_CDIGGERROLE_HPP
 #define S4R_CDIGGERROLE_HPP
@@ -88,8 +88,10 @@ public:
        word Word2C() (+0x2C) and the byte Byte2E() (+0x2E, read as a short, the low byte kept). */
     CDiggerRole *ConstructForLoad(msvc6::IStream &stream);
 
-    /* the word at +0x2C (the walk's byte2C and byte2D together): not named by ISettlerRole (its +0x2C is a union member) */
-    uint16_t &Word2C();
+    /* the word at +0x2C: the height the settler's cell must reach. LogicUpdate's state 16 and WalkStep take it from the walk
+       table (CellTable and the site's grid); LevelSiteCell moves the cell's height towards it. Not named by ISettlerRole
+       (its +0x2C is a union member). */
+    uint16_t &TargetHeight();
 
     /* the byte at +0x2E: not named by ISettlerRole */
     uint8_t &Byte2E();

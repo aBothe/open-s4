@@ -1507,7 +1507,7 @@ uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
     role->targetId = 0;
     role->ticks = 0;
     role->word0C = 0;
-    role->field10 = 0;
+    role->candidatePosition = 0;
     role->byte1D = 0;
     role->nextLimit = 0;
     static_cast<game::roles::TypedBuildingRole *>(role)->typeRecord = nullptr;
@@ -1519,7 +1519,7 @@ uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
     /* 0x429A30: RoleClearFields, the hooked port, reached at the same address */
     S4R_RoleClearFields429A30(obj);
     role->level = 0;
-    role->field20 = 0;
+    role->candidateCallback = 0;
     /* not a tail call: the object is returned in eax after the call */
     S4R_NO_TAIL_JUMP();
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
@@ -1529,11 +1529,11 @@ void CC_THISCALL S4R_RoleClearFields429A30(void *self)
 {
     uint8_t *const obj = static_cast<uint8_t *>(self);
     game::roles::IBuildingRole *const role = static_cast<game::roles::IBuildingRole *>(self);
-    role->word14 = 0;
-    role->word16 = 0;
-    role->word18 = 0;
-    role->word1A = 0;
-    role->byte1C = 0;
+    role->searchCursor0 = 0;
+    role->searchLimit0 = 0;
+    role->searchCursor1 = 0;
+    role->searchLimit1 = 0;
+    role->searchWrapPending = 0;
     S4R_NO_TAIL_JUMP();
 }
 namespace {

@@ -65,8 +65,8 @@ int32_t StartSetup(int32_t race, int32_t startX, int32_t startY, int32_t colour,
 
     info::CPlayerInfo &rec = CPlayerManager::Info(index);
     rec.race               = race;
-    rec.field08            = static_cast<uint32_t>(startX);  /* the start x (the name of the field is not known) */
-    rec.field0C            = static_cast<uint32_t>(startY);  /* the start y (the name of the field is not known) */
+    rec.homeCellX          = static_cast<uint32_t>(startX);  /* the start x: the player's home cell (see CPlayerInfo) */
+    rec.homeCellY          = static_cast<uint32_t>(startY);  /* the start y */
     rec.colour             = static_cast<uint32_t>(colour);
     rec.netAddress         = static_cast<uint32_t>(address);
     rec.name.Assign(name);
@@ -76,7 +76,7 @@ int32_t StartSetup(int32_t race, int32_t startX, int32_t startY, int32_t colour,
     /* the local player: the address of the network's local host, or 127.0.0.1 when there is no network host with the flag */
     ::game::net::CNetGame *net = ::game::net::CNetGame::Current();
     bool                   local;
-    if (net->flag0C != 0)
+    if (net->usesNetwork != 0)
         local = net->host->IsLocalAddress(static_cast<unsigned>(address));
     else
         local = (static_cast<uint32_t>(address) == 0x0100007Fu);

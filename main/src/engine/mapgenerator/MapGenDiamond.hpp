@@ -21,10 +21,10 @@ namespace mapgenerator {
 
 class MapGenDiamond {
 public:
-    /* 0x1A801630 (thiscall, ret 0x20): sets the vtable and the grid, clears the grid (WordGrid::Clear on a8), then places
+    /* 0x1A801630 (thiscall, ret 0x20): sets the vtable and the grid, clears the grid (WordGrid::Clear on grid), then places
      * the rectangle: each side is either its argument or a random point (see the .cpp). Returns this. */
-    MapGenDiamond *Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4,
-                             int32_t a5, int32_t a6, int32_t a7, WordGrid *a8);
+    MapGenDiamond *Construct(int32_t left, int32_t top, int32_t right, int32_t bottom,
+                             int32_t paintValue, int32_t margin, int32_t side, WordGrid *grid);
 
     /* 0x1A801C60 (thiscall, ret 8; vtable slot 1): Grid->Set(x - OriginX, y - OriginY, 1) */
     void MarkCell(int32_t x, int32_t y);
@@ -45,7 +45,7 @@ public:
 
     void *vtable;       /* +0x00: 0x1A808078 */
     int32_t PaintValue;  /* +0x04: what the shape paints: a CellKind on the map (its group in E), a colour word in D */
-    int32_t RectHeight; /* +0x08 */
+    int32_t RectHeight; /* +0x08: the margin argument (the rectangle is clamped to it); the name is a guess */
     int32_t Side;       /* +0x0C */
     int32_t X0;         /* +0x10 */
     int32_t Y0;         /* +0x14 */
@@ -74,7 +74,7 @@ static_assert(sizeof(MapGenDiamond) == 0x2C, "MapGenDiamond size");
 
 /* hook thunks (the replacements installed at the original entries) */
 engine::mapgenerator::MapGenDiamond *CC_THISCALL MapGenHook_MapGenDiamond_Construct(engine::mapgenerator::MapGenDiamond *self,
-    int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, engine::mapgenerator::WordGrid *a8);
+    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t paintValue, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid);
 void CC_THISCALL MapGenHook_MapGenDiamond_MarkCell(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y);
 void CC_THISCALL MapGenHook_MapGenDiamond_DrawEdges(engine::mapgenerator::MapGenDiamond *self);
 void CC_THISCALL MapGenHook_MapGenDiamond_Flood(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y);

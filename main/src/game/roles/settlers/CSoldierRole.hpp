@@ -32,9 +32,9 @@ public:
     static uint16_t &GarrisonCount() { return GAME_VAR(uint16_t, 0x0066E5D2); } /* the count of the object loop in ConvertEventIntoGoal (guess) */
     static uint8_t *&ConfigTable() { return GAME_VAR(uint8_t *, 0x005D78A4); } /* the pointer to the config table of Slot7 (guess) */
     static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, 0x0066E5CE); } /* the limit (fourth field) of the NeighbourWalk in Slot7 (guess) */
-    static uint32_t &TickDelay() { return GAME_VAR(uint32_t, 0x00731E08); } /* the tick period of the byte49 step in Slot7 (guess) */
-    static uint32_t &Byte49Limit() { return GAME_VAR(uint32_t, 0x00731E18); } /* the bound of byte49 in Slot7, read as a dword (guess) */
-    static uint8_t &Flag49() { return GAME_VAR(uint8_t, 0x00731E18); }
+    static uint32_t &TickDelay() { return GAME_VAR(uint32_t, 0x00731E08); } /* the tick period of the attack-charge recharge in Slot7 (guess) */
+    static uint32_t &AttackChargesLimit() { return GAME_VAR(uint32_t, 0x00731E18); } /* the bound of attackCharges in Slot7, read as a dword (guess) */
+    static uint8_t &InitialAttackCharges() { return GAME_VAR(uint8_t, 0x00731E18); } /* the byte that starts attackCharges (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BF80); }
     /* 0x45B200 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor 0x452C70, the warrior
        behaviour mixin at +0x30 (0x47B320), a list sentinel at +0x58 (game_new 0x20 bytes), the vtables 0x5C967C at +0 and
@@ -57,7 +57,7 @@ public:
     /* 0x45B590 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump ISelectableSettlerRole::Dump
        (0x452D30) first, then ' ' 2 ' ', the mixin's target (int), the mixin's flags (unsigned), the queue's count (unsigned),
        then each queue entry through its record's virtual slot 1, then the count of entries before the goal's queue stop (or 0),
-       then ' ' (field50 != 0 ? 1 : 0) ' ', byte49 (int) and field4C (unsigned). */
+       then ' ' (field50 != 0 ? 1 : 0) ' ', attackCharges (int) and lastRechargeTick (unsigned). */
     void Dump(msvc6::OStream &stream);
 
     /* 0x45B2B0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of the primary vtable, the scalar deleting
@@ -102,7 +102,7 @@ public:
                                    uint32_t mode);
 
     /* 0x45CCD0 (thiscall on the role, two arguments: the settler, the target id; ret 8): the role's goal for a target object. The
-       mixin's Init (virtual slot 0, with the target's dword +0x48 and the flags 0x200000); the goal word of the entry at field60
+       mixin's Init (virtual slot 0, with the target's dword +0x48 and the flags 0x200000); the goal word of the entry at goalEntry
        (GoalTable::Word(entry, 0)) gives the lookup, sent to the settler's slot 28 with the word; the settler's flags lose 0x2200;
        unless the target's type is 0x18, the AI is told (SendAiEvent 0x12) with the settler's player and id and this role's targetId.
        The name is a guess from the use. */
@@ -125,21 +125,25 @@ public:
     /* the fields after the base (0x30 bytes); meanings past the mixin and the list are not known */
     game::roles::CWarriorBehavior mixin;        /* +0x30: the warrior behaviour mixin (its vtable is replaced by 0x5C9664) */
     uint8_t  byte48;                            /* +0x48 */
-    uint8_t  byte49;                            /* +0x49 */
+    uint8_t  attackCharges;                     /* +0x49: starts at InitialAttackCharges, goes down by one after each hit of state 0x22,
+                                                   goes up by one each TickDelay ticks (types 0x23 to 0x25) up to AttackChargesLimit;
+                                                   CWarriorBehavior_Search reads it as "has a charge" (the name is a guess from those uses) */
     uint8_t  pad4A[0x4C - 0x4A];
-    uint32_t field4C;                           /* +0x4C */
-    uint32_t field50;                           /* +0x50 */
+    uint32_t lastRechargeTick;                  /* +0x4C: the game tick of the last recharge step of attackCharges */
+    uint32_t field50;                           /* +0x50: a pending job pointer; slot 7 clears it and runs slot 10 when it is set */
     game::tasks::EntityTaskList queue;     /* +0x54: the soldier's task list */
-    uint32_t field60;                           /* +0x60 */
+    uint32_t goalEntry;                         /* +0x60: the goal table entry (a pointer) read by GoalTable::Word and by the damage (byte 3) */
 };
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CSoldierRole, mixin) == 0x30, "mixin");
 static_assert(offsetof(CSoldierRole, byte48) == 0x48, "byte48");
-static_assert(offsetof(CSoldierRole, field4C) == 0x4C, "field4C");
+static_assert(offsetof(CSoldierRole, attackCharges) == 0x49, "attackCharges");
+static_assert(offsetof(CSoldierRole, lastRechargeTick) == 0x4C, "lastRechargeTick");
+static_assert(offsetof(CSoldierRole, field50) == 0x50, "field50");
 static_assert(offsetof(CSoldierRole, queue) == 0x54, "queue");
-static_assert(offsetof(CSoldierRole, field60) == 0x60, "field60");
+static_assert(offsetof(CSoldierRole, goalEntry) == 0x60, "goalEntry");
 #pragma clang diagnostic pop
 static_assert(sizeof(CSoldierRole) == 0x64, "the derived soldier roles start at 0x64");
 

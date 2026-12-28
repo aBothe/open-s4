@@ -53,7 +53,7 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
     if (engine::winapi::user32::IsIconic(cfg.hwnd)) {
         GfxDevice *dev = GfxDevice::Current();
         GfxFrameState::WasMinimized() = 1;
-        dev->flag718 = 1;       /* bug of the original kept: no NULL check of the device */
+        dev->renderingStopped = 1;       /* bug of the original kept: no NULL check of the device */
         return true;
     }
 
@@ -67,7 +67,7 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
     if (GfxFrameState::ReinitCountdown() != 0) {
         if (GfxFrameState::WasMinimized() != 0) {
             GfxFrameState::WasMinimized() = 0;
-            dev->flag6FB = 1;
+            dev->rebuiltSinceLastCheck = 1;
             dev = GfxDevice::Current();
         }
         uint32_t left = GfxFrameState::ReinitCountdown() - 1;
@@ -77,23 +77,23 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
     }
 
     /* 0x18C0565A..0x18C05714: rendering was stopped: reinitialize the renderer */
-    if (dev->flag718 != 0 && dev != NULL) {
+    if (dev->renderingStopped != 0 && dev != NULL) {
         if (fullscreenByte != 0) {
-            dev->flag718 = 0;
+            dev->renderingStopped = 0;
             TraceFrame("GFX ENGINE: Continue with rendering...");
-            if (fullscreenByte != 0 && GfxDevice::Current()->flag718 != 0)
+            if (fullscreenByte != 0 && GfxDevice::Current()->renderingStopped != 0)
                 return true;
         }
         if (!GfxFrameCalls::SetupRenderObject(this)) {
             TraceFrame("GFX ENGINE: Problem while reinitializing the renderer!");
             return false;
         }
-        GfxDevice::Current()->flag718 = 0;
+        GfxDevice::Current()->renderingStopped = 0;
         GfxDevice *fresh = GfxDevice::Current();
         GfxFrameState::ViewChanged() = 1;
         LayerFullRedraw() = 1;
         GfxFrameState::ReinitCountdown() = 0xE;
-        fresh->flag6FB = 1;
+        fresh->rebuiltSinceLastCheck = 1;
         return true;
     }
 
@@ -101,7 +101,7 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
     if (guiModeByte != 0) {
         if (GfxGuiSurfaceTable::Draw())
             return true;
-        GfxDevice::Current()->flag718 = 1;
+        GfxDevice::Current()->renderingStopped = 1;
         return true;
     }
 
@@ -134,7 +134,7 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
         blitWanted = 1;
         if (status == 0) {
             ReportError(0, "RenderLandscape");
-            GfxDevice::Current()->flag718 = 1;
+            GfxDevice::Current()->renderingStopped = 1;
             return true;
         }
     }
@@ -151,7 +151,7 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
     }
     if (status == 0) {
         ReportError(0, "RenderLandscapeDelta");
-        GfxDevice::Current()->flag718 = 1;
+        GfxDevice::Current()->renderingStopped = 1;
         return true;
     }
 
@@ -165,7 +165,7 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
         status = GfxSurfaceCalls::Blit(d->finalRenderSurface, NULL, d->landscapeSurface, NULL, 0);
         if (status != 0) {
             ReportError(status, "BlitLandscapeSurfaceToFinal");
-            GfxDevice::Current()->flag718 = 1;
+            GfxDevice::Current()->renderingStopped = 1;
             return false;
         }
         GfxDevice::Current()->reserved71B = 1;
@@ -200,7 +200,7 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
         ReportError(hr, "BlitZoomCursor");
 
     if (!GfxGuiSurfaceTable::Draw())
-        GfxDevice::Current()->flag718 = 1;
+        GfxDevice::Current()->renderingStopped = 1;
 
     ::engine::gfxengine::misc::PerformanceDisplayOverlay::Draw(); /* the rebuild's own: on top of the GUI */
 

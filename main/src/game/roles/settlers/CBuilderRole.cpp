@@ -66,7 +66,7 @@ CBuilderRole *CBuilderRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
     *(void **)this = (void *)0x005C6720;
-    Byte2D() = 0;
+    AtSite() = 0;
     byte2C = 0;
     return this;
 }
@@ -102,7 +102,7 @@ void CBuilderRole::ReleaseWalk(game::movement::CWalking *walk)
 void CBuilderRole::ReleaseWalkAndClear(game::movement::CWalking *walk)
 {
     walk->Reregister();
-    Byte2D() = 0;
+    AtSite() = 0;
 }
 
 /* 0x444CE0 (thiscall, one argument: the settler; ret 4; returns the walk) */
@@ -186,7 +186,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
         MovingOf(settler).action = game::EntityAction::InPlace;
         settler->RegisterForLogicUpdate(frames);
         MovingOf(settler).heading = static_cast<game::map::Heading>(byte2C);
-        Byte2D() = 1;
+        AtSite() = 1;
         return;
     }
 
@@ -205,7 +205,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
 {
     switch (ev->type) {
     case BUILDER_EVENT_OBJECT: {
-        Byte2D() = 0;
+        AtSite() = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         if (target->HasNoFlag(ObjectFlags::Working) || targetId == 0) {
             ReleaseVirtual(settler, -1);
@@ -240,16 +240,16 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
     if (targetId != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
-        void *cast = CallRtDynamicCast(manager, game::RttiTypes::RoleSource(), game::RttiTypes::RoleTarget928());
-        if (cast != 0)
-            reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(cast)->DecrementCountersOf(settler->id);
+        void *siteRole = CallRtDynamicCast(manager, game::RttiTypes::RoleSource(), game::RttiTypes::RoleTarget928());
+        if (siteRole != 0)
+            reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(siteRole)->DecrementCountersOf(settler->id);
     }
 
-    bool wasOne = Byte2D() == 1;
+    bool wasAtSite = AtSite() == 1;
     if (ReleaseBase(settler, value))
         return 1;
 
-    if (wasOne && FindCellNear(settler, 3)) {
+    if (wasAtSite && FindCellNear(settler, 3)) {
         MovingOf(settler).frame = 1;
         game::roles::ISettlerRole::WalkSettler(settler, prevPos, static_cast<int>(Bits(ObjectFlags::SettlerGoal)));
         state = BUILDER_STATE_GOAL_WALK;
@@ -268,11 +268,11 @@ void CBuilderRole::Dump(msvc6::OStream &stream)
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<int>(static_cast<int8_t>(byte2C)) << ' ';
-    stream << ' ' << static_cast<int>(static_cast<int8_t>(Byte2D())) << ' ';
+    stream << ' ' << static_cast<int>(static_cast<int8_t>(AtSite())) << ' ';
 }
 
 /* the byte at +0x2D of the object (see the header) */
-uint8_t &CBuilderRole::Byte2D()
+uint8_t &CBuilderRole::AtSite()
 {
     return byte2D;
 }

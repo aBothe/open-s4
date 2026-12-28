@@ -292,8 +292,8 @@ bool RebuiltGfxEngine::IsGfxEngineRebuilded()
     GfxDevice *dev = GfxDevice::Current();
     if (dev == NULL)
         return true;
-    bool was = dev->flag6FB != 0;
-    dev->flag6FB = 0;
+    bool was = dev->rebuiltSinceLastCheck != 0;
+    dev->rebuiltSinceLastCheck = 0;
     return was;
 }
 
@@ -495,7 +495,7 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
 }
 
 /* 0x18C0F850: the frame. A minimised window or the 0x18C40A5C flag ends with success. Without the device, or with
- * flag718 set, it ends with failure. With videoModeActive clear, the frame goes to the original blit 0x18C0EA50.
+ * renderingStopped set, it ends with failure. With videoModeActive clear, the frame goes to the original blit 0x18C0EA50.
  * Otherwise the render surface (finalRenderSurface, 0 to w x h, w and h capped at 640 x 480) is blitted to the primary surface
  * (primarySurface) at (0x18C38FE0, 0x18C38FE4): IDirectDrawSurface::Blt through the wrapper's slot 0x14, DDBLT_WAIT, with the
  * global DDBLTFX at 0x18C66490. A failed blit is reported. */
@@ -510,7 +510,7 @@ bool RebuiltGfxEngine::ShowFrame()
         GFX_TRACE("GFX ENGINE: Call to ShowFrame without initializing the engine!");
         return false;
     }
-    if (dev->flag718 != 0)
+    if (dev->renderingStopped != 0)
         return false;
     if (videoModeActive == 0)
         return DeviceRenderFrame(dev);

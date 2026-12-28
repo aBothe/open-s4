@@ -62,7 +62,7 @@ DeltaBlock DeltaBody::BeginCell(DeltaBlock addr)
     uint8_t *B = reinterpret_cast<uint8_t *>(st.S);     /* byte view: [esp+N] = B[N] */
     int32_t eax = st.eax, ebx = st.ebx, ecx = st.ecx, edx = st.edx, ebp = st.ebp, edi = st.edi, esi = st.esi;
     int32_t m = 0;      /* the mod 8 values of the rows and the cells */
-    int64_t v64 = 0;    /* the fistp qword of a corner's lift */
+    int64_t cornerLift = 0;    /* the fistp qword of a corner's lift */
     double f = 0.0;     /* st0 of the x87 stack */
 
 /* copies the registers back into st and leaves the range at target (the dispatcher runs the block there) */
@@ -224,7 +224,7 @@ wrapColumnOffset:
     ecx = (int32_t)TileByte(ebp, 2);                    /* the light */
 
     /* 0x18C25AA2..0x18C25AE0: the lift (fistp qword into [esp+0xA8]); the row term of the light; the variations */
-    v64 = LiftOf(TileByte(ebp, 0));
+    cornerLift = LiftOf(TileByte(ebp, 0));
     eax = (int32_t)((uint32_t)ecx >> 7);                /* mov eax,ecx; shr eax,7 */
     eax = Sub32(eax, 1);                                /* dec eax */
     eax = eax & ecx;                                    /* and eax,ecx */
@@ -240,8 +240,8 @@ wrapColumnOffset:
     ebx = SetLow8(ebx, Lo(ebx) & 0x40);                 /* and bl,0x40 */
 
     /* 0x18C25AE0..0x18C25B01: [esp+0xA8] = the lift (fistp qword, the high dword in [esp+0xAC]); cl |= bl; [esp+0x27] = cl */
-    S[0xA8 / 4] = (uint32_t)v64;
-    S[0xAC / 4] = (uint32_t)((uint64_t)v64 >> 32);
+    S[0xA8 / 4] = (uint32_t)cornerLift;
+    S[0xAC / 4] = (uint32_t)((uint64_t)cornerLift >> 32);
     edx = (int32_t)S[0xA8 / 4];                         /* mov edx,[esp+0xa8] */
     ecx = SetLow8(ecx, Lo(ecx) | Lo(ebx));              /* or cl,bl */
     B[0x27] = Lo(ecx);                                  /* mov [esp+0x27],cl */
@@ -336,15 +336,15 @@ sampleBottomCorner:
     S[0x34 / 4] = (uint32_t)ecx;
     ecx = (int32_t)TileByte(eax, 2);                    /* mov cl,[eax+2] */
     esi = ecx;                                          /* mov esi,ecx */
-    v64 = LiftOf(TileByte(eax, 0));                     /* fild; fmul a508; fmul 33974; and esi (below); fmul 3345c */
+    cornerLift = LiftOf(TileByte(eax, 0));                     /* fild; fmul a508; fmul 33974; and esi (below); fmul 3345c */
     esi = (int32_t)((uint32_t)esi >> 7);                /* shr esi,7 */
     esi = Sub32(esi, 1);                                /* dec esi */
     esi = esi & ecx;                                    /* and esi,ecx */
     esi = esi & 0xF;                                    /* and esi,0xf */
 
     /* 0x18C25C36..0x18C25C5B: [esp+0xA8] = the lift; [esp+0x44] = its low dword; the variation A and B of the second cell */
-    S[0xA8 / 4] = (uint32_t)v64;
-    S[0xAC / 4] = (uint32_t)((uint64_t)v64 >> 32);
+    S[0xA8 / 4] = (uint32_t)cornerLift;
+    S[0xAC / 4] = (uint32_t)((uint64_t)cornerLift >> 32);
     edx = (int32_t)S[0xA8 / 4];                         /* mov edx,[esp+0xa8] */
     S[0x44 / 4] = (uint32_t)edx;                        /* mov [esp+0x44],edx */
     edx = SetLow8(edx, TileByte(eax, 3));               /* mov dl,[eax+3] */

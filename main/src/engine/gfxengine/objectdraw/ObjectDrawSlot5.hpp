@@ -13,7 +13,7 @@ namespace engine::gfxengine::objectdraw {
 class ObjectDrawSlot5 {
 public:
     /* 0x18C22550 (cdecl, result in al: 1, or 0 when the raw source row is missing) */
-    static uint8_t CC_CDECL Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6);
+    static uint8_t CC_CDECL Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth);
 
     /* one state per label of the listing (the names are GUESSES from what the label does); the addresses are the
      * clipped / unclipped copy of the label in 18C22550 (the same body as the slot 4 draw, shifted by the header) */

@@ -77,7 +77,7 @@ CGardenerRole *CGardenerRole::Construct()
    6. The count (unsigned): for each entry, the object of the persistence registry as a CEntityTask, inserted after the
       sentinel (0x447470, the same as the thief's list), the count +0x38 goes up by one.
    7. The byte +0x0C (queueSkipCount) is a 16-bit value (its low byte).
-   8. The ints +0x3C, +0x40, +0x44, +0x48, +0x4C and +0x50 (targetX, targetY, cellX, cellY, dword4C, dword50). */
+   8. The ints +0x3C, +0x40, +0x44, +0x48, +0x4C and +0x50 (targetX, targetY, cellX, cellY, roundCount, spiralBase). */
 CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
 {
     ISelectableSettlerRole::Load(stream);
@@ -104,8 +104,8 @@ CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
     stream >> &fields.targetY;
     stream >> &fields.cellX;
     stream >> &fields.cellY;
-    stream >> &fields.dword4C;
-    stream >> &fields.dword50;
+    stream >> &fields.roundCount;
+    stream >> &fields.spiralBase;
     return *this;
 }
 
@@ -168,8 +168,8 @@ void CGardenerRole::Start(game::simulation::ObjectBase *settler)
     fields.cellY = -1;
     fields.targetX = 0;
     fields.targetY = 0;
-    fields.dword4C = 0;
-    fields.dword50 = 0;
+    fields.roundCount = 0;
+    fields.spiralBase = 0;
     taskObjectId = 0;
 }
 
@@ -309,7 +309,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
            may take the event. Otherwise the role's target object (taskObjectId) loses its cell mark when it is a deco object
            without buildOver, its taskObjectId is cleared, the second cell mark is released, and the goal goes out at the
            entity's position: the flag 4 of the event's objectId picks the goal word 0xB0 (no target stored) or 0xAE (the
-           target is stored, and dword4C and dword50 are zeroed). */
+           target is stored, and roundCount and spiralBase are zeroed). */
         ClearCellMark(this);
         if (ev->subType != 13)
             return;
@@ -337,8 +337,8 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
         } else {
             fields.targetX = x;
             fields.targetY = y;
-            fields.dword50 = 0;
-            fields.dword4C = 0;
+            fields.spiralBase = 0;
+            fields.roundCount = 0;
             goalWord = 0xAE;
         }
         SetTargetPos(settler, x, y);
@@ -453,8 +453,8 @@ bool CGardenerRole::TestCell(int x, int y, int searchType, bool flag)
 }
 
 /* 0x44C5A0 (thiscall, two arguments: the settler, the search type; ret 8; returns al). The order of the original:
-   1. The window of the spiral table at 0x66E6EC (4 bytes an entry: dx at +0, dy at +1, signed) is dword50 .. dword50 + 0x2F;
-      the bound is re-read each step (dword50 + 0x30, unsigned wrap, compared signed); when the first index is not below it,
+   1. The window of the spiral table at 0x66E6EC (4 bytes an entry: dx at +0, dy at +1, signed) is spiralBase .. spiralBase + 0x2F;
+      the bound is re-read each step (spiralBase + 0x30, unsigned wrap, compared signed); when the first index is not below it,
       the search returns 0.
    2. For each index: the cell (x, y) = the settler's cell (+0x18: x low word, y high word) plus (dx, dy) must be inside the
       map (unsigned); its tile word (0x681DFC) record's low word (0x9040FC + 20 * word) must equal the settler's cell key.
@@ -463,12 +463,12 @@ bool CGardenerRole::TestCell(int x, int y, int searchType, bool flag)
       P = 87 dy, and, from the settler's cell (sx, sy): B = 2 (x - sx) - (y - sy), D = 87 (y - sy). A cell with a metric below the
       best (initially 0xFFFFFFFF) becomes the best. After the count is above 0x1F the search ends.
    4. No best cell: return 0. Otherwise the old cell mark (cellX, cellY, when cellX is not -1) loses bit 0x20, the best cell gets
-      bit 0x20, cellX, cellY become the best cell, dword4C and dword50 become 0. searchType 0: SetTargetPos (0x459000) and the
+      bit 0x20, cellX, cellY become the best cell, roundCount and spiralBase become 0. searchType 0: SetTargetPos (0x459000) and the
       goal 0xAE; searchType 1: the same with 0xAF; any other type traces 0x629B78 and returns 1 (no goal). */
 bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int searchType)
 {
-    const int32_t first = static_cast<int32_t>(fields.dword50);
-    const int32_t bound = static_cast<int32_t>(static_cast<uint32_t>(fields.dword50) + 0x30u);
+    const int32_t first = static_cast<int32_t>(fields.spiralBase);
+    const int32_t bound = static_cast<int32_t>(static_cast<uint32_t>(fields.spiralBase) + 0x30u);
     if (first >= bound)
         return false;
 
@@ -526,8 +526,8 @@ bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int search
     cellFlags[width * static_cast<uint32_t>(bestY) + static_cast<uint32_t>(bestX)] |= 0x20;
     fields.cellX = bestX;
     fields.cellY = bestY;
-    fields.dword50 = 0;
-    fields.dword4C = 0;
+    fields.spiralBase = 0;
+    fields.roundCount = 0;
 
     if (searchType == 0) {
         SetTargetPos(settler, bestX, bestY);
@@ -687,9 +687,9 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
             return;
         if (SearchCell(settler, 1))
             return;
-        fields.dword50 += 0x30;
-        const int count = fields.dword4C + 1;
-        fields.dword4C = count;
+        fields.spiralBase += 0x30;
+        const int count = fields.roundCount + 1;
+        fields.roundCount = count;
         if (count <= 0x38) {
             MovingOf(settler).frame = 0;
             settler->RegisterForLogicUpdate(1);
@@ -862,8 +862,8 @@ void game::roles::settlers::CGardenerRole::Dump(msvc6::OStream &stream)
     stream << ' ' << fields.targetY << ' ';
     stream << ' ' << fields.cellX << ' ';
     stream << ' ' << fields.cellY << ' ';
-    stream << ' ' << fields.dword4C << ' ';
-    stream << ' ' << fields.dword50 << ' ';
+    stream << ' ' << fields.roundCount << ' ';
+    stream << ' ' << fields.spiralBase << ' ';
 }
 
 void CC_THISCALL S4R_CGardenerRole_Dump(game::roles::settlers::CGardenerRole *self, void *stream)

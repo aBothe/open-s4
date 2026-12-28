@@ -24,9 +24,9 @@ int GoalTable::Lookup(GoalTable *self, game::RaceKind kind, unsigned word)
 }
 
 /* the entry of a settler kind and its word at +0x0C: 70 entries per kind, 44 bytes each */
-uint8_t *GoalTable::Entry(game::RaceKind kind, unsigned word0C)
+uint8_t *GoalTable::Entry(game::RaceKind kind, unsigned settlerType)
 {
-    return reinterpret_cast<uint8_t *>(&SettlerTypeEntry::At(word0C + ROLE_GOAL_ENTRIES_KIND * static_cast<unsigned>(kind)));
+    return reinterpret_cast<uint8_t *>(&SettlerTypeEntry::At(settlerType + ROLE_GOAL_ENTRIES_KIND * static_cast<unsigned>(kind)));
 }
 
 uint16_t GoalTable::Word(uint8_t *entry, int offset)

@@ -22,7 +22,7 @@
  *   0x18C034D0 (p1, p2, p3)                thiscall (ecx = the new object), ret 0xC: this[0] = p2, this[4] = p1,
  *                                          this[8] = p3
  *   0x18C22D10 (index, d0, d1, d2, mode)   thiscall (ecx = 0x18C737E0), ret 0x14
- *   Wrapper (GfxSurface) slot 0x2C Create  thiscall, 10 args, ret 0x28; a8 and a10 are read as bytes
+ *   Wrapper (GfxSurface) slot 0x2C Create  thiscall, 10 args, ret 0x28; isPrimary and wantsBackBuffer are read as bytes
  *   Wrapper slot 0x44 (0x18C04BB0)         thiscall, no args, plain ret: returns the wrapped surface (+0x08)
  *   IDirectDraw7 on surface34: CreateSurface (slot 6, 0x18), GetAvailableVidMem (slot 23, 0x5C)
  *

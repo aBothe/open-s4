@@ -9,7 +9,7 @@ The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original cl
 ## Status
 - **Works end to end:** start, main menu, configuration, graphics and sound setup, shutdown; single-player "The Three Races" campaign into a mission and back via the statistics; the running game (frame loop, input, tick order, logic step, camera, sound, statistics); writing a save that the original game loads; "Load Game" up to the loaded game, the loader included; Add-On and Mission CD campaign menus and briefings.
 - **Not yet reached:** the Settle and Bonus Add-On screens. MD2 ran in the German Gold+ installation up to the briefings; the MD3 menus were not opened.
-- **Counts** (2026-12-28): 7238 hook entries, `checkrets.py` 0 mismatches; 59.4 % of the functions (7170 of 12079) and 92.8 % of the code bytes in 0x401000-0x59FFFF are hooked; 308 of the 338 RTTI class names are declared and hooked. Details: [docs/open-points.md](docs/open-points.md).
+- **Counts** (2026-12-28): 7241 hook entries, `checkrets.py` 0 mismatches; 59.4 % of the functions (7173 of 12079) and 92.8 % of the code bytes in 0x401000-0x59FFFF are hooked; 308 of the 338 RTTI class names are declared and hooked. Details: [docs/open-points.md](docs/open-points.md).
 
 ## Documentation
 | File | Content |

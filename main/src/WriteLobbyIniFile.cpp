@@ -2,7 +2,7 @@
  *
  * 0x582000 (cdecl, no arguments; ret 0). Hooked; nothing in S4_Main.exe calls it. Original, in order:
  *   GetEnvironmentVariableA("SYSTEMROOT", systemRoot, 0x104)
- *   io::CFile file (name "test", delimiters " /\n\r\t", field14 = 1, field2c = 0)
+ *   io::CFile file (name "test", delimiters " /\n\r\t", isTextMode = 1, msvcFile = 0)
  *   std::string iniPath = systemRoot; iniPath += "\\Settlers4.ini";
  *   GetModuleFileNameA(NULL, systemRoot, 0x104); _splitpath(systemRoot, drive, directory, fileName, extension)
  *   try {
@@ -123,8 +123,8 @@ void CC_CDECL S4R_WriteLobbyIniFile(void)
     file.vptr    = VTBL_IFile_base;
     file.name.Init("test");
     file.delimiters.Init(" /\n\r\t");
-    file.field14 = 1;
-    file.field2c = 0;
+    file.isTextMode = 1;
+    file.msvcFile = 0;
     /* the io::CFile part is destroyed when an exception leaves the function (state 3 of the original's unwind map) */
     msvc6::UnwindGuard fileOnThrow([&file] { S4R_CFile_dtor(&file); });
 

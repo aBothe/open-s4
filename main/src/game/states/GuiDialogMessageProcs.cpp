@@ -201,7 +201,7 @@ bool CC_CDECL S4R_Dialog20_MessageProc(int msg, int wParam, int lParam)
 }
 
 /* 0x55F340 (cdecl; dialog 0x02, the camera window). Message 0: the view cell of the local player's CPlayerInfo record
-   (field08 is x, field0C is y; 0x7D19B8 + 0x30 * player) goes to 0xA1826C/0xA18270, then the routine 0x55F2E0
+   (homeCellX is x, homeCellY is y; 0x7D19B8 + 0x30 * player) goes to 0xA1826C/0xA18270, then the routine 0x55F2E0
    (S4R_SetupCameraWindow) runs. Message 1: the sound from bit 16 of wParam. Message 3 (the word of wParam): 0x282 sends the
    logic event 0x1E7 (no sound); 0x283, 0x284, 0x285 set the camera triangle size to 10, 24, 48 and set it on the engine
    (shifted left 16). Message 7 with the word 0x282 runs the hover (CameraHover). Message 7 and message 11 end in the camera
@@ -213,8 +213,8 @@ bool CC_CDECL S4R_Dialog02_CameraMessageProc(int msg, int wParam, int lParam)
     switch (msg) {
     case MSG_TEXTS: {
         const game::info::CPlayerInfo &record = game::info::CPlayerInfo::Record(game::CPlayerManager::LocalPlayer());
-        game::CCameraFollow::ViewCellX() = static_cast<int>(record.field08);
-        game::CCameraFollow::ViewCellY() = static_cast<int>(record.field0C);
+        game::CCameraFollow::ViewCellX() = static_cast<int>(record.homeCellX);
+        game::CCameraFollow::ViewCellY() = static_cast<int>(record.homeCellY);
         S4R_SetupCameraWindow();
         return true;
     }

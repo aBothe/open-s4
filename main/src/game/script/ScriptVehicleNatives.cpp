@@ -3,7 +3,7 @@
  * @brief Lua script commands about the vehicles and the ferries (namespace game::script): 0x4808A0 "AddVehicle"
  * @details
  *   AddVehicle (0x4808A0) reads seven integer arguments, each with the holder select and the argument check, in this order:
- *     1 x, 2 y, 3 player, 4 kind, 5 sub, 6 a6, 7 a7.
+ *     1 x, 2 y, 3 player, 4 kind, 5 sub, 6 slot39Argument, 7 notifyAi.
  *   The placement kind is 5 when kind is 0x406, else kind. Then the tests, in this order, each failing to the push of 0:
  *     - x and y are both below the map size (0x6829A8, unsigned);
  *     - the player is 1 to 8 (unsigned, minus one) with a team above 0 (0x8076DC);
@@ -11,8 +11,8 @@
  *     - util::PointAcceptedForKind (0x46C1F0, stdcall: x, y, placement kind) answers nonzero.
  *   Then AddToOwnerBucket (0x46BD00, thiscall on the pool at 0x731EF8, six stack arguments: x, y, player, kind, sub, 0) returns the
  *   new object id. That id is the result; it is pushed as a number, also when it is 0 or below.
- *   When the id is positive, the object of the id (0x738A4C) gets its virtual slot 39 (thiscall, one argument a6; ret 4), and
- *   when a7 is 1 the AI manager (0x65F01C) gets CallEvent(0x19, player, id, 1) (virtual slot 11).
+ *   When the id is positive, the object of the id (0x738A4C) gets its virtual slot 39 (thiscall, one argument slot39Argument; ret 4), and
+ *   when notifyAi is 1 the AI manager (0x65F01C) gets CallEvent(0x19, player, id, 1) (virtual slot 11).
  */
 
 #include "s4.h"
@@ -66,8 +66,8 @@ void CC_CDECL S4R_LuaAddVehicle(void)
     const int32_t player = ReadIntArgument(holder, 3);
     const int32_t kind = ReadIntArgument(holder, 4);
     const int32_t sub = ReadIntArgument(holder, 5);
-    const int32_t a6 = ReadIntArgument(holder, 6);
-    const int32_t a7 = ReadIntArgument(holder, 7);
+    const int32_t slot39Argument = ReadIntArgument(holder, 6);
+    const int32_t notifyAi = ReadIntArgument(holder, 7);
 
     int32_t result = 0;
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
@@ -83,8 +83,8 @@ void CC_CDECL S4R_LuaAddVehicle(void)
                                                                          static_cast<uint32_t>(kind), static_cast<uint32_t>(sub), 0u));
         if (result > 0) {
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(result)];
-            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(obj, 39))(obj, a6);
-            if (a7 == 1) {
+            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(obj, 39))(obj, slot39Argument);
+            if (notifyAi == 1) {
                 game::ai::CAIMain::Current()->CallEvent(0x19u, player, result, 1);
             }
         }

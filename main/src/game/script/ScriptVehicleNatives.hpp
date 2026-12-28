@@ -7,10 +7,10 @@
 
 namespace game::script {
 
-/* 0x4808A0 (cdecl, plain ret; Lua name "AddVehicle", seven arguments: x, y, player, kind, sub, a6, a7). The kind 0x406 counts as 5
+/* 0x4808A0 (cdecl, plain ret; Lua name "AddVehicle", seven arguments: x, y, player, kind, sub, slot39Argument, notifyAi). The kind 0x406 counts as 5
    for the placement test. When x and y are inside the map, the player is 1 to 8 with a team above 0 and the placement kind (1 to 5)
    is accepted at (x, y) (util::PointAcceptedForKind 0x46C1F0), the vehicle is added with AddToOwnerBucket (0x46BD00, the object
-   pool at 0x731EF8) and its id is the result. A positive id gets virtual slot 39 with a6, and when a7 is 1 the AI manager gets
+   pool at 0x731EF8) and its id is the result. A positive id gets virtual slot 39 with slot39Argument, and when notifyAi is 1 the AI manager gets
    its event 0x19 (player, id, 1). The number pushed is that id, or 0 when a test fails. */
 void CC_CDECL S4R_LuaAddVehicle(void);
 

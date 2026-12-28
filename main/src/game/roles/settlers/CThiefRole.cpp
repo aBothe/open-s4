@@ -105,8 +105,8 @@ CThiefRole *CThiefRole::Construct()
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
     *(void **)s = (void *)0x005C98C0;
-    count3C = 0;
-    carry40 = 0;
+    nextWatchTick = 0;
+    carriedAmount = 0;
     return this;
 }
 
@@ -137,7 +137,7 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
     if (version != 1)
         game::roles::ThrowSettlerLoadError();
 
-    carry40 = game::roles::ReadByteField(stream);
+    carriedAmount = game::roles::ReadByteField(stream);
 
     unsigned count = 0;
     stream >> &count;
@@ -174,18 +174,18 @@ void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
         } while (--At<uint8_t>(this, 0x0C) != 0);
     }
 
-    count3C = 0;
-    At<uint8_t>(this, 0x0B) = carry40;   /* the role's entity takes the carry flag */
+    nextWatchTick = 0;
+    At<uint8_t>(this, 0x0B) = carriedAmount;   /* the role's entity takes the carry flag */
 }
 
 /* 0x45DC90 (thiscall, one argument: the settler; ret 4): the random walk of the stock. When the game tick (the first
-   dword of g_pGameType, 0xA326C0) has reached count3C (unsigned compare), count3C = tick + 0x452FF0(settler); then the
+   dword of g_pGameType, 0xA326C0) has reached nextWatchTick (unsigned compare), nextWatchTick = tick + 0x452FF0(settler); then the
    settler-role base step 0x458C10 runs. */
 void CThiefRole::RandomWalk(game::simulation::ObjectBase *settler)
 {
     uint32_t tick = static_cast<uint32_t>(*reinterpret_cast<int *>(game::CGameType::Current()));
-    if (tick >= static_cast<uint32_t>(count3C))
-        count3C = static_cast<int>(static_cast<uint32_t>(WatchAreaInterval(settler)) + tick);
+    if (tick >= static_cast<uint32_t>(nextWatchTick))
+        nextWatchTick = static_cast<int>(static_cast<uint32_t>(WatchAreaInterval(settler)) + tick);
     reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->StepTarget(settler); /* 0x458C10: the settler-role step (slot 6) */
 }
 
@@ -245,8 +245,8 @@ void CThiefRole::Assign(game::roles::RoleEvent *ev)
     settlerId = (uint16_t)ev->subType;
     ev->flags |= 0x32000;
     reinterpret_cast<game::movement::CWalking *>(ev)->Reregister();
-    count3C = 0;
-    carry40 = 0;
+    nextWatchTick = 0;
+    carriedAmount = 0;
     entity = 0;
     /* the event's value at +0x18 (beyond the fields of RoleEvent; read as a dword) goes to the role's previous position */
     prevPos = At<int>(ev, 0x18);
@@ -274,7 +274,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     uint16_t oldWord26 = MovingOf(settler).gfxJob;
     uint8_t oldByte24 = MovingOf(settler).frame;
     game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
-    if (MovingOf(settler).gfxJob == THIEF_WORD26_WAIT && carry40 != 0)
+    if (MovingOf(settler).gfxJob == THIEF_WORD26_WAIT && carriedAmount != 0)
         MovingOf(settler).gfxJob = THIEF_WORD26_CARRY;
 
     switch (state) {
@@ -401,23 +401,23 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case THIEF_STATE_MOVING:   /* 0x45DDDD */
         MovingOf(settler).stepRemaining = 0;
         BaseStep(settler);
-        entity = carry40;
+        entity = carriedAmount;
         return;
 
     case THIEF_STATE_GIVE: {   /* 0x45DD89 */
         int half = 0;
         if (stepByte6(half)) {
             ReleaseStep(settler);
-            entity = carry40;
+            entity = carriedAmount;
             return;
         }
         /* the carry is deposited at the settler's position (the same call as the release), the settler's value is half - 1 */
         int x = settler->pos.X();
         int y = settler->pos.Y();
-        game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
+        game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carriedAmount, 1);
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), half - 1);
-        carry40 = 0;
-        entity = carry40;
+        carriedAmount = 0;
+        entity = carriedAmount;
         return;
     }
 
@@ -425,7 +425,7 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int half = 0;
         if (stepByte6(half)) {
             ReleaseStep(settler);
-            entity = carry40;
+            entity = carriedAmount;
             return;
         }
         if (word14 == 0) {
@@ -433,16 +433,16 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
             return;
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
-        carry40 = static_cast<uint8_t>(obj->CallSlot15());                 /* slot 15 (0x3C) of the object */
+        carriedAmount = static_cast<uint8_t>(obj->CallSlot15());                 /* slot 15 (0x3C) of the object */
         static_cast<game::simulation::CPile *>(CObjectList::Instance()[word14])->QueueStep((int)MovingOf(settler).id); /* 0x41A8C0 */
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), half);
-        entity = carry40;
+        entity = carriedAmount;
         return;
     }
 
     default:
         S4R_Trace(LogicUpdateWrongText());
-        entity = carry40;
+        entity = carriedAmount;
         return;
     }
 }
@@ -539,11 +539,11 @@ bool CThiefRole::FindCarryCell(game::simulation::ObjectBase *settler)
 bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value;
-    if (carry40 != 0) {
+    if (carriedAmount != 0) {
         int x = settler->pos.X();
         int y = settler->pos.Y();
-        game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
-        carry40 = 0;
+        game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carriedAmount, 1);
+        carriedAmount = 0;
     }
     ReleaseBase(settler, -1);
     return false;
@@ -559,7 +559,7 @@ void CThiefRole::Dump(msvc6::OStream &stream)
 {
     ISelectableSettlerRole::Dump(stream);
     stream << ' ' << 1u << ' ';
-    stream << ' ' << static_cast<int>(carry40) << ' ';
+    stream << ' ' << static_cast<int>(carriedAmount) << ' ';
     const uint32_t startSize = queue.size;
     stream << ' ' << startSize << ' ';
     game::tasks::EntityTaskNode *sentinel = queue.sentinel;
@@ -782,17 +782,17 @@ void CThiefRole_Event17(CThiefRole *self, game::simulation::ObjectBase *settler,
     }
     self->targetPos = entity;
     if ((objectId & 4) != 0) {
-        SendGoal(settler, self->carry40 != 0 ? 0xE3 : 0xE4);
+        SendGoal(settler, self->carriedAmount != 0 ? 0xE3 : 0xE4);
         return;
     }
     if (CThiefRole::CellOfOwnerTeam(settler, entity)) {
-        if (self->carry40 != 0) {
+        if (self->carriedAmount != 0) {
             SendGoal(settler, 0xE2);
             return;
         }
-    } else if (self->carry40 != 0) {
-        game::simulation::CPileManager::Instance()->DepositNear(settler->pos.X(), settler->pos.Y(), self->carry40, 1);
-        self->carry40 = 0;
+    } else if (self->carriedAmount != 0) {
+        game::simulation::CPileManager::Instance()->DepositNear(settler->pos.X(), settler->pos.Y(), self->carriedAmount, 1);
+        self->carriedAmount = 0;
     }
     SendGoal(settler, 0xE1);
 }

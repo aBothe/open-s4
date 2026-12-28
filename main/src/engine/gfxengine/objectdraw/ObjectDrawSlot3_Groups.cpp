@@ -8,20 +8,20 @@
  *   Info20   18C191F1  info+0x20: 4 record pointers. Record = 12-byte header (u16 w0, u16 w1, u16 hx, u16 hy),
  *                      the stream at +12. Placed at the base left/top (frame). No pre-check, no Scale.
  *            then the queue write (info+0x30 != 0 and *queueCount < 0x1FF): entry at queue: {-1, left16, top16,
- *            info+0x30, info+4, a1}, ++*queueCount.
+ *            info+0x30, info+4, shadeFactor}, ++*queueCount.
  *   Info220  18C19952  info+0x218 + 16*i (10 entries): {stream, row, x, y}. Stream header as above.
- *            left = sar16(round((x - hx) << 16) + frame.x), top likewise from y, hy. Pre-check, then Scale(row, a1).
+ *            left = sar16(round((x - hx) << 16) + frame.x), top likewise from y, hy. Pre-check, then Scale(row, shadeFactor).
  *   InfoC8   18C1A12D  info+0xC8 + 16*i (21 entries): {record, row, x, y}. The record header is 4 bytes
  *            (u8 w0, u8 w1, u8 hx, u8 hy), the stream at +8. Copies first (row -> 0x18C74A40, palette -> 0x18C74BC0,
- *            row -> 0x18C74C00), then Scale(0x18C74A40, a1). Entry 20 is a queue write, not a draw.
+ *            row -> 0x18C74C00), then Scale(0x18C74A40, shadeFactor). Entry 20 is a queue write, not a draw.
  *   Info34   18C1AA15  info+0x34 + 4*i (5 record pointers), placed at the base left and top = sar16(frame.top16).
  *            Pre-check once for the whole group.
  *   Pairs    18C1B127  info+0x50 (P) and info+0x54 (Q); info+0x48 (R) and info+0x4C (S). Both pairs are skipped
  *                      when P or Q is null (the +0x68 group still runs). P: left = sar16(round((info+0x18 - hx)<<16) + x),
- *                      top from info+0x1C and hy, Scale(Q, a1). R: left = sar16(left16 - round(hx<<16)), top from
- *                      top16 - round(hy<<16), Scale(S, a1). A failed pre-check of P still runs R.
+ *                      top from info+0x1C and hy, Scale(Q, shadeFactor). R: left = sar16(left16 - round(hx<<16)), top from
+ *                      top16 - round(hy<<16), Scale(S, shadeFactor). A failed pre-check of P still runs R.
  *   Info68   18C1C0C2  info+0x68 + 16*i (6 entries): {record, row, x, y}. The record pointer is cleared (written to 0)
- *                      after the two null checks. Pre-check, then Scale(row, a1).
+ *                      after the two null checks. Pre-check, then Scale(row, shadeFactor).
  *   Second   18C1C8AC  table 0x18C7631C[info+0x16] (no Scale, source = 0x18C76758). Header as the record (12 bytes).
  *
  * The blit body (DrawPlacement) is the same for every group: the U form (no window) when the placement lies inside
@@ -197,7 +197,7 @@ void DrawGroup20(const ObjectDrawSlot3::GroupFrame &f)
         SetMem<int32_t>(f.queue + 0x8, f.top16);
         SetMem<int32_t>(f.queue + 0xC, Mem<int32_t>(f.info + 0x30));
         SetMem<uint32_t>(f.queue + 0x10, Mem<uint32_t>(f.info + 0x4));
-        SetMem<uint32_t>(f.queue + 0x14, f.a1);
+        SetMem<uint32_t>(f.queue + 0x14, f.shadeFactor);
         SetMem<int32_t>(f.queueCount, Mem<int32_t>(f.queueCount) + 1);
     }
 }
@@ -225,7 +225,7 @@ void DrawGroup220(const ObjectDrawSlot3::GroupFrame &f)
             continue;
         if (Add32(top, SizeOf(static_cast<int32_t>(w1))) < 0)
             continue;
-        const uint32_t scaled = ScaleRow(row, static_cast<int32_t>(f.a1));
+        const uint32_t scaled = ScaleRow(row, static_cast<int32_t>(f.shadeFactor));
         DrawPlacement(Make(stream + 12, scaled, static_cast<int32_t>(w0), static_cast<int32_t>(w1), left, top));
     }
 }
@@ -251,7 +251,7 @@ void DrawGroupC8(const ObjectDrawSlot3::GroupFrame &f)
         CopyDwords(kRowCopy, row, 0x60);
         CopyDwords(kPaletteCopyB, kPaletteTable + palette * 64, 0x10);
         CopyDwords(kPaletteCopyC, row + (palette + 8) * 64, 0x10);
-        const uint32_t scaled = ScaleRow(kRowCopy, static_cast<int32_t>(f.a1));
+        const uint32_t scaled = ScaleRow(kRowCopy, static_cast<int32_t>(f.shadeFactor));
 
         if (left > ObjectDrawGlobals::ClipRight() || top > ObjectDrawGlobals::ClipBottom())
             continue;
@@ -266,7 +266,7 @@ void DrawGroupC8(const ObjectDrawSlot3::GroupFrame &f)
             SetMem<int32_t>(f.queue + 0x20, top);
             SetMem<uint32_t>(f.queue + 0x24, Mem<uint32_t>(f.info + 0x208));
             SetMem<uint32_t>(f.queue + 0x28, Mem<uint32_t>(f.info + 0x20C));
-            SetMem<uint32_t>(f.queue + 0x2C, (palette << 16) + f.a1);
+            SetMem<uint32_t>(f.queue + 0x2C, (palette << 16) + f.shadeFactor);
             SetMem<int32_t>(f.queueCount, Mem<int32_t>(f.queueCount) + 1);
             continue;
         }
@@ -313,7 +313,7 @@ void DrawPairs(const ObjectDrawSlot3::GroupFrame &f)
     if (!(left > ObjectDrawGlobals::ClipRight() || top > ObjectDrawGlobals::ClipBottom() ||
           Add32(SizeOf(static_cast<int32_t>(w0)), left) < ObjectDrawGlobals::ClipLeft() ||
           Add32(SizeOf(static_cast<int32_t>(w1)), top) < 0)) {
-        const uint32_t scaled = ScaleRow(Mem<uint32_t>(f.info + 0x54), static_cast<int32_t>(f.a1));
+        const uint32_t scaled = ScaleRow(Mem<uint32_t>(f.info + 0x54), static_cast<int32_t>(f.shadeFactor));
         DrawPlacement(Make(p + 12, scaled, static_cast<int32_t>(w0), static_cast<int32_t>(w1), left, top));
     }
 
@@ -333,7 +333,7 @@ void DrawPairs(const ObjectDrawSlot3::GroupFrame &f)
         Add32(SizeOf(static_cast<int32_t>(wq0)), left2) < ObjectDrawGlobals::ClipLeft() ||
         Add32(SizeOf(static_cast<int32_t>(wq1)), top2) < 0)
         return;
-    const uint32_t scaled = ScaleRow(s, static_cast<int32_t>(f.a1));
+    const uint32_t scaled = ScaleRow(s, static_cast<int32_t>(f.shadeFactor));
     DrawPlacement(Make(q + 12, scaled, static_cast<int32_t>(wq0), static_cast<int32_t>(wq1), left2, top2));
 }
 
@@ -363,7 +363,7 @@ void DrawGroup68(const ObjectDrawSlot3::GroupFrame &f)
             continue;
         if (Add32(SizeOf(static_cast<int32_t>(w1)), top) < 0)
             continue;
-        const uint32_t scaled = ScaleRow(row, static_cast<int32_t>(f.a1));
+        const uint32_t scaled = ScaleRow(row, static_cast<int32_t>(f.shadeFactor));
         DrawPlacement(Make(rec + 12, scaled, static_cast<int32_t>(w0), static_cast<int32_t>(w1), left, top));
     }
 }

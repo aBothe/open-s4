@@ -21,11 +21,11 @@ static bool __attribute__((noinline)) OpenAndMeasure(CFileEx *f, const char *nam
     if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
         S4R_CFileEx_OpenC(FileEx_Base(f), name, 6, false, FILEEX_H, 0x5C);
         out->size = (uint32_t)S4R_CFileEx_GetSize(f);
-        if (f->flag38) {
-            /* opened from disk: outside the library only */
+        if (f->isFromArchive) {
+            /* opened from the archive: the archive flag (0x100) only */
             out->library = 0x100;
         } else {
-            /* from the archive: inside the library, and outside it when the archive has it as well */
+            /* opened from disk: the disk flag (1), and the archive flag when the archive has the name as well */
             bool archive = io::archive::S4R_CLibraryArchive_HasFile(&io::archive::CLibraryArchive::Instance(), name);
             out->library = 1 | (archive ? 0x100u : 0u);
         }

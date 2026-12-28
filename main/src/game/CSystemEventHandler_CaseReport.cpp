@@ -9,7 +9,7 @@
  *   WriteReportFile()  (below), then StartAutoreport() (below); return true
  *
  * WriteReportFile (frame states 1-8, the try block of CBBFileException):
- *   CFile file: name "test", delimiters " /\n\r\t", field14 = 1, field2c = 0
+ *   CFile file: name "test", delimiters " /\n\r\t", isTextMode = 1, msvcFile = 0
  *   try { file.Open("Bugreport\\Message.txt" (0x7B8E80), mode 9); file.Write(description (0x7B45A4), strlen, 1); file.Close();
  *         the CFile destructor: vptr reset, Close again }
  *   catch (CBBFileException &) { the unwinder closes the file; execution resumes after the try (0x4EA2C8) }
@@ -117,8 +117,8 @@ void WriteReportFile()
     CFile file{};
     file.name.Init("test");
     file.delimiters.Init(" /\n\r\t");
-    file.field14 = 1;
-    file.field2c = 0;
+    file.isTextMode = 1;
+    file.msvcFile = 0;
     file.vptr = VTBL_CFile;
 
     volatile CatchTypeFrame frame;

@@ -181,8 +181,8 @@ IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
 /* the ostream writes of the dump (the MSVC6 operator<< overloads; the IAT addresses as in CEcoSector_Save.cpp) */
 
 /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1. Each field is written as " value " (a space, the
-   value, a space) in this order: the constant 4, active, flag05, ownerId, targetId, ticks, word0C, field10, word14,
-   word16, word18, word1A, byte1C (bool), byte1D (bool), level, levelLimit, levelCounter, cycle, word168, word16A,
+   value, a space) in this order: the constant 4, active, flag05, ownerId, targetId, ticks, word0C, candidatePosition, searchCursor0,
+   searchLimit0, searchCursor1, searchLimit1, searchWrapPending (bool), byte1D (bool), level, levelLimit, levelCounter, cycle, levelImageX, levelImageY,
    levelFlags, nextLimit, extraSoundId, extraChance, extraTrigger, the ten job pairs and the ten sound slots (the rest
    of the list; the reader 0x428D70 fails on a save that stops here). */
 void IBuildingRole::Dump(msvc6::OStream &stream)
@@ -196,19 +196,19 @@ void IBuildingRole::Dump(msvc6::OStream &stream)
     s << (char)(' ') << (uint16_t)(targetId) << (char)(' ');
     s << (char)(' ') << (short)(ticks) << (char)(' ');
     s << (char)(' ') << (uint16_t)(word0C) << (char)(' ');
-    s << (char)(' ') << (int)(field10) << (char)(' ');
-    s << (char)(' ') << (uint16_t)(word14) << (char)(' ');
-    s << (char)(' ') << (uint16_t)(word16) << (char)(' ');
-    s << (char)(' ') << (uint16_t)(word18) << (char)(' ');
-    s << (char)(' ') << (uint16_t)(word1A) << (char)(' ');
-    s << (char)(' ') << (bool)(byte1C != 0) << (char)(' ');
+    s << (char)(' ') << (int)(candidatePosition) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(searchCursor0) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(searchLimit0) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(searchCursor1) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(searchLimit1) << (char)(' ');
+    s << (char)(' ') << (bool)(searchWrapPending != 0) << (char)(' ');
     s << (char)(' ') << (bool)(byte1D != 0) << (char)(' ');
     s << (char)(' ') << (int)(level) << (char)(' ');
     s << (char)(' ') << (int)(levelLimit) << (char)(' ');
     s << (char)(' ') << (int)(levelCounter) << (char)(' ');
     s << (char)(' ') << (int)(cycle) << (char)(' ');
-    s << (char)(' ') << (short)(word168) << (char)(' ');
-    s << (char)(' ') << (short)(word16A) << (char)(' ');
+    s << (char)(' ') << (short)(levelImageX) << (char)(' ');
+    s << (char)(' ') << (short)(levelImageY) << (char)(' ');
     /* the rest of the original writer's list (0x4292D9..0x429510) */
     s << (char)(' ') << (int)(levelFlags) << (char)(' ');
     s << (char)(' ') << (int)(nextLimit) << (char)(' ');
@@ -297,19 +297,19 @@ IBuildingRole *IBuildingRole::LoadFromStream(msvc6::IStream &stream)
     stream >> (&targetId);
     stream >> (&ticks);
     stream >> (&word0C);
-    stream >> (&field10);
-    stream >> (&word14);
-    stream >> (&word16);
-    stream >> (&word18);
-    stream >> (&word1A);
-    ReadBoolField(stream, &byte1C);
+    stream >> (&candidatePosition);
+    stream >> (&searchCursor0);
+    stream >> (&searchLimit0);
+    stream >> (&searchCursor1);
+    stream >> (&searchLimit1);
+    ReadBoolField(stream, &searchWrapPending);
     ReadBoolField(stream, &byte1D);
     ReadByteField(stream, &level);
     ReadByteField(stream, &levelLimit);
     ReadByteField(stream, &levelCounter);
     ReadByteField(stream, &cycle);
-    ReadShortAsWord(stream, &word168);
-    ReadShortAsWord(stream, &word16A);
+    ReadShortAsWord(stream, &levelImageX);
+    ReadShortAsWord(stream, &levelImageY);
     ReadByteField(stream, &levelFlags);
     ReadByteField(stream, &nextLimit);
     /* the extra sound is read as a signed int (operator>>(int &)) and stored as its dword */
@@ -420,8 +420,8 @@ int IBuildingRole::ScaledCount(int n)
 {
     if (n <= 0)
         return 0;
-    int v = (n - 5) / 2;
-    return v > 0 ? v : 1;
+    int scaled = (n - 5) / 2;
+    return scaled > 0 ? scaled : 1;
 }
 
 /* 0x4295A0 (thiscall, no arguments; ret 0): the base part of virtual slot 8 (the derived slot 8 of CTradingBuildingRole and
@@ -457,21 +457,21 @@ void IBuildingRole::BaseSlot8()
     reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(slots[0x7C / 4])(owner, &message);
 }
 
-/* the pair n of SearchCandidate: the word at +0x14 + 4n (cursor) and at +0x16 + 4n (limit). Byte offsets from word14, so n
+/* the pair n of SearchCandidate: the word at +0x14 + 4n (cursor) and at +0x16 + 4n (limit). Byte offsets from searchCursor0, so n
    reaches the same words as the original's [this + n*4 + 0x14] for any n (the callers pass 0 and 1). */
 uint16_t &IBuildingRole::PairStart(int n)
 {
-    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(&word14) + 4 * n);
+    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(&searchCursor0) + 4 * n);
 }
 
 uint16_t &IBuildingRole::PairLimit(int n)
 {
-    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(&word16) + 4 * n);
+    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(&searchLimit0) + 4 * n);
 }
 
 /* 0x429A50 (thiscall, two arguments: the building, n; ret 8; the result is al): virtual slot 26 (see the header).
    Name is a guess. No EH frame in the listing; the callee 0x507950 (CAIMain::AiPlayerValue, rebuilt) gives a value that is
-   not used here. The callback in field20 is a function pointer, called cdecl with (cx, cy, 0). */
+   not used here. The callback in candidateCallback is a function pointer, called cdecl with (cx, cy, 0). */
 bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n)
 {
     game::ai::CAIMain::AiPlayerValue(static_cast<int32_t>(building->Player()));
@@ -500,7 +500,7 @@ bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n
     int32_t found = -1;      /* the pass that found a candidate, or -1 */
     int32_t foundIndex = -1; /* the offset index of the candidate */
 
-    if (field20 != 0) {
+    if (candidateCallback != 0) {
         /* the pair's limit is raised to the cursor plus 75 when it is lower */
         const int32_t minLimit = static_cast<int32_t>(PairStart(n)) + 0x4B;
         if (static_cast<int32_t>(PairLimit(n)) < minLimit)
@@ -509,12 +509,12 @@ bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n
         for (int pass = 0; pass < 2; ++pass) {
             uint16_t *const cursor = pass == 0 ? &PairStart(n) : &PairLimit(n);
             const int32_t margin = pass == 0 ? 0x4B : 0x32; /* 75 and 50 */
-            const int32_t v = *cursor;
-            const int32_t len = (v + margin < count) ? margin : count - v;
+            const int32_t cursorStart = *cursor;
+            const int32_t len = (cursorStart + margin < count) ? margin : count - cursorStart;
 
             int32_t i = 0;
             for (; i < len; ++i) {
-                const uint32_t idx = static_cast<uint32_t>(v + i);
+                const uint32_t idx = static_cast<uint32_t>(cursorStart + i);
                 const int32_t dx = game::movement::WalkTables::Spiral()[4u * idx];
                 const int32_t dy = game::CellOffsetTable::Steps()[4u * idx];
                 const int32_t cx = x + dx;
@@ -528,18 +528,18 @@ bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n
                 if (EcoSectorOfCell(cx + ox, cy + oy) != sector)
                     continue;
 
-                const int32_t r = ((int32_t(CC_CDECL *)(int32_t, int32_t, int32_t))static_cast<uintptr_t>(field20))(cx, cy, 0);
-                if (r == 0)
+                const int32_t callbackResult = ((int32_t(CC_CDECL *)(int32_t, int32_t, int32_t))static_cast<uintptr_t>(candidateCallback))(cx, cy, 0);
+                if (callbackResult == 0)
                     continue;
-                if (r > 0) {
-                    word0C = static_cast<uint16_t>(r);
+                if (callbackResult > 0) {
+                    word0C = static_cast<uint16_t>(callbackResult);
                 } else {
                     /* a negative answer: accepted when the shifted cell is still in the sector (read again) */
                     if (EcoSectorOfCell(cx + ox, cy + oy) != sector)
                         continue;
                     word0C = 0;
                 }
-                field10 = static_cast<int32_t>(static_cast<int>(game::map::MapPosition::Pack(cx + ox, cy + oy)));
+                candidatePosition = static_cast<int32_t>(static_cast<int>(game::map::MapPosition::Pack(cx + ox, cy + oy)));
                 found = pass;
                 foundIndex = static_cast<int32_t>(idx);
                 break;
@@ -552,7 +552,7 @@ bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n
     }
 
     if (found >= 0) {
-        byte1C = 0;
+        searchWrapPending = 0;
         if (found == 0 || foundIndex <= 0x96 || static_cast<uint32_t>(PairStart(n)) >= 0x96)
             PairStart(n) = 0;
         else
@@ -574,11 +574,11 @@ bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n
     }
     if (!wrapped)
         return false;
-    if (byte1C == 0) {
-        byte1C = 1;
+    if (searchWrapPending == 0) {
+        searchWrapPending = 1;
         return false;
     }
-    byte1C = 0;
+    searchWrapPending = 0;
 
     /* the message: text 0x9FA for the building type 1, 0x9EF for type 4, to the local player only */
     int32_t textId;
@@ -617,9 +617,9 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
 
         /* the kinds 0 and 1 play only every third step */
         if (kind == game::RaceKind::Romans || kind == game::RaceKind::Vikings) {
-            uint8_t r = (uint8_t)(slot.rate + 1);
-            slot.rate = r;
-            if (r <= 2)
+            uint8_t nextRate = (uint8_t)(slot.rate + 1);
+            slot.rate = nextRate;
+            if (nextRate <= 2)
                 continue;
             slot.rate = 0;
         }
@@ -731,8 +731,8 @@ void IBuildingRole::StoreLevelImage(game::simulation::DrawRecord &record) const
     game::simulation::DrawRecord::LevelImage &out = record.levels[0];
     out.image[0] = image[0];
     out.image[1] = image[1];
-    out.x = static_cast<int16_t>(word168);
-    out.y = static_cast<int16_t>(word16A);
+    out.x = static_cast<int16_t>(levelImageX);
+    out.y = static_cast<int16_t>(levelImageY);
 }
 
 /* 0x429930 (thiscall, two arguments: the draw record, the player; ret 8; see IBuildingRole.hpp). Nothing happens unless byte +0x1D
@@ -889,7 +889,7 @@ uint32_t IBuildingRole::LoadSoundSlots()
    case 1 (below 20): the slot kind - 0x1B gets active = 0;
    case 2 (below 30): jobs[kind - 0x25] = {0, 0} and the slot kind - 0x25 gets active = 0 and counter = 0.
    Then, for every case and for a kind outside the table, the level part: when the record's level is above zero, the level = level - 1 ...
-   The level record: level = the record's level; levelLimit = the record's byte; levelCounter = 0; cycle = 0; word168 and word16A from the
+   The level record: level = the record's level; levelLimit = the record's byte; levelCounter = 0; cycle = 0; levelImageX and levelImageY from the
    record; levelFlags = the record's byte; when that is nonzero: nextLimit = the record's byte, level = level - 1 and levelLimit = the
    resource frame count of the level (0x586810); then extraSoundId, extraTrigger and extraChance from the record.
    The EH frame is not in the listing. */
@@ -944,8 +944,8 @@ void IBuildingRole::ApplyKind(int kind)
         levelLimit = entry.levelLimit;
         levelCounter = 0;
         cycle = 0;
-        word168 = entry.word14;
-        word16A = entry.word16;
+        levelImageX = entry.effectX;
+        levelImageY = entry.effectY;
         levelFlags = entry.levelFlags;
         if (entry.levelFlags != 0) {
             nextLimit = entry.levelLimit;
@@ -1023,9 +1023,9 @@ void IBuildingRole::NoOpSlot31(int a, int b)
 
 CC_THISCALL game::roles::IBuildingRole *S4R_IBuildingRole_ScalarDeleting(game::roles::IBuildingRole *self, unsigned flags)
 {
-    game::roles::IBuildingRole *r = self->ScalarDeleting(flags);
+    game::roles::IBuildingRole *result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
-    return r;
+    return result;
 }
 
 /* 0x41E7C0 (thiscall, no arguments; ret 0): the constructor body of the interface, which stores the vptr only */
@@ -1077,9 +1077,9 @@ CC_THISCALL void S4R_IBuildingRole_Init(game::roles::IBuildingRole *self, int un
 CC_THISCALL int S4R_IBuildingRole_ScaledCount(game::roles::IBuildingRole *self, int n)
 {
     (void)self;
-    int r = game::roles::IBuildingRole::ScaledCount(n);
+    int result = game::roles::IBuildingRole::ScaledCount(n);
     S4R_NO_TAIL_JUMP();
-    return r;
+    return result;
 }
 
 CC_THISCALL void S4R_IBuildingRole_NoOpSlot9(game::roles::IBuildingRole *self)
@@ -1096,9 +1096,9 @@ CC_THISCALL void S4R_IBuildingRole_NoOpSlot12(game::roles::IBuildingRole *self)
 
 CC_THISCALL uint8_t S4R_IBuildingRole_ReturnFalse(game::roles::IBuildingRole *self, int unused)
 {
-    bool r = self->ReturnFalse(unused);
+    bool result = self->ReturnFalse(unused);
     S4R_NO_TAIL_JUMP();
-    return r ? 1 : 0;
+    return result ? 1 : 0;
 }
 
 CC_THISCALL void S4R_IBuildingRole_ForwardSlot14(game::roles::IBuildingRole *self, int value)
@@ -1115,9 +1115,9 @@ CC_THISCALL void S4R_IBuildingRole_NoOpSlot18(game::roles::IBuildingRole *self, 
 
 CC_THISCALL uint8_t S4R_IBuildingRole_ForwardSlot18(game::roles::IBuildingRole *self, int a, int b)
 {
-    bool r = self->ForwardSlot18(a, b);
+    bool result = self->ForwardSlot18(a, b);
     S4R_NO_TAIL_JUMP();
-    return r ? 1 : 0;
+    return result ? 1 : 0;
 }
 
 CC_THISCALL void S4R_IBuildingRole_ForwardSlot20(game::roles::IBuildingRole *self, int unused)
@@ -1140,9 +1140,9 @@ CC_THISCALL void S4R_IBuildingRole_NoOpSlot31(game::roles::IBuildingRole *self, 
 
 CC_THISCALL uint8_t S4R_IBuildingRole_AcquireTarget(game::roles::IBuildingRole *self, game::simulation::CBuilding *building)
 {
-    bool r = self->AcquireTarget(building);
+    bool result = self->AcquireTarget(building);
     S4R_NO_TAIL_JUMP();
-    return r ? 1 : 0;
+    return result ? 1 : 0;
 }
 
 CC_THISCALL void S4R_IBuildingRole_ReleaseTarget(game::roles::IBuildingRole *self, game::simulation::ObjectBase *obj)
@@ -1165,9 +1165,9 @@ CC_THISCALL void S4R_IBuildingRole_BaseSlot8(game::roles::IBuildingRole *self)
 
 CC_THISCALL uint8_t S4R_IBuildingRole_SearchCandidate(game::roles::IBuildingRole *self, game::simulation::CBuilding *building, int n)
 {
-    bool r = self->SearchCandidate(building, n);
+    bool result = self->SearchCandidate(building, n);
     S4R_NO_TAIL_JUMP();
-    return r ? 1 : 0;
+    return result ? 1 : 0;
 }
 
 /* 0x429930 (thiscall, the draw record pointer and the player; ret 8): the hook entry of StoreBaseImages */

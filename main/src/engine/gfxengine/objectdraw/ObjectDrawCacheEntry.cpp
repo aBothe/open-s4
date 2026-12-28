@@ -100,7 +100,7 @@ void ScaledPass(u32 dstStart, const u16 *sourceRow, const u8 *stream, u32 pitch,
                 i32 pictureHeight, i32 step)
 {
     u32 eax = 0, ebx = 0, ecx = 0, edx = 0, edi = 0, esi = 0, count = 0;
-    u32 tmp = 0, dx = 0;
+    u32 spanEnd = 0, pixel = 0;
     i64 sum = 0;
     const u32 rowPtr = static_cast<u32>(reinterpret_cast<uintptr_t>(sourceRow));
     i32 row = 0, savedCols = 0, acc = 0, savedAcc = 0;
@@ -258,9 +258,9 @@ afc4:
     ecx += static_cast<u32>(step);
     if (sum < 0)
         goto afc4;
-    dx = Rd16(rowPtr + eax * 2);
+    pixel = Rd16(rowPtr + eax * 2);
     do {
-        Wr16(edi, static_cast<u16>(dx));
+        Wr16(edi, static_cast<u16>(pixel));
         edi += 2;
         sum = static_cast<i64>(static_cast<i32>(ecx)) - 0x10000;
         ecx -= 0x10000u;
@@ -342,7 +342,7 @@ b09e:
     edx += eax;
     ecx = (ecx & 0xFFFF0000u) | ((ecx + eax) & 0xFFFFu);
     edx >>= 16;
-    tmp = edi + edx * 2;
+    spanEnd = edi + edx * 2;
     while (static_cast<i32>(edx) >= 8) {
         Wr32(edi, 0x70007000u);
         Wr32(edi + 4, 0x70007000u);
@@ -358,7 +358,7 @@ b09e:
         Wr16(edi, 0x7000);
         edi += 2;
     }
-    edi = tmp;
+    edi = spanEnd;
     eax = 0;
     goto afc4;
 

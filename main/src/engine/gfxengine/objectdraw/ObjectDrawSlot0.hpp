@@ -12,8 +12,8 @@ namespace engine::gfxengine::objectdraw {
 
 class ObjectDrawSlot0 {
 public:
-    /* 0x18C160A0 (cdecl, result in al: 1, or 0 when the info block has no data). a5 and a6 are not read. */
-    static uint8_t CC_CDECL Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6);
+    /* 0x18C160A0 (cdecl, result in al: 1, or 0 when the info block has no data). the fifth and sixth arguments are not read. */
+    static uint8_t CC_CDECL Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth);
 
 private:
     /* the info block the caller passes; only these fields are read or written */

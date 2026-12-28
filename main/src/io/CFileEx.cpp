@@ -29,13 +29,13 @@ using msvc6::MsvcString;
 static inline CFileEx *FX(void *base) { return (CFileEx *)((char *)base - 0x50); }
 
 /* the members of CFileEx, by name */
-#define FX_ARCHIVE(f) ((f)->flag38)  /* opened from the archive */
-#define FX_MAPPED(f)  ((f)->flag39)  /* memory-mapped */
-#define FX_POS(f)     ((f)->field34) /* read position in a mapped file */
-#define FX_HANDLE(f)  ((f)->field3c) /* archive handle */
-#define FX_SIZE(f)    ((f)->field40) /* size of an archive or mapped file */
-#define FX_MAPPING(f) ((f)->field44) /* file mapping handle */
-#define FX_VIEW(f)    ((f)->field48) /* mapped data */
+#define FX_ARCHIVE(f) ((f)->isFromArchive)
+#define FX_MAPPED(f)  ((f)->isMapped)
+#define FX_POS(f)     ((f)->mapPosition)
+#define FX_HANDLE(f)  ((f)->archiveHandle)
+#define FX_SIZE(f)    ((f)->fileSize)
+#define FX_MAPPING(f) ((f)->mappingHandle)
+#define FX_VIEW(f)    ((f)->mappedView)
 
 /* 0x58A210: BaseLib's error trace "DEBUGLIB Error (Line %ld, MsvcFile '%s'): " + message, at level 2 */
 extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int line, ...)

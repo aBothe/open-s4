@@ -944,8 +944,8 @@ uint32_t game::roles::buildings::CWorkshopBuildingRole::FillVehicleBarInfo(game:
             continue;
         const uint32_t index = key + 6u * static_cast<uint32_t>(game::CPlayerManager::Info(game::CPlayerManager::LocalPlayer()).race);
         const game::simulation::VehicleTypeData &type = game::simulation::VehicleTypeData::At(index);
-        entry.byte02 = type.byte00;
-        entry.byte03 = type.byte04;
+        entry.boards = type.byte00;
+        entry.ironbars = type.byte04;
     }
 
     info.field04 = 0x11;

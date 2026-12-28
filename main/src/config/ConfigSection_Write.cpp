@@ -1,7 +1,7 @@
 /* config/ConfigSection_Write.cpp - ConfigSection::Write (0x595CF0), the text dump of one configuration section.
  *
  * Original (thiscall, the section in ecx, one stack argument: the path; ret 4; bool in al). Its frame holds an io::CFile (name
- * "test", delimiters " /\n\r\t", field14 = 1, field2c = 0), a buffer of 0x270 bytes and a std::string value:
+ * "test", delimiters " /\n\r\t", isTextMode = 1, msvcFile = 0), a buffer of 0x270 bytes and a std::string value:
  *   try {
  *     file.Open(path, 0xA, trace, 0)
  *     "//" header comment, then "[name]\r\n{\r\n" (snprintf with the name)
@@ -164,9 +164,9 @@ bool ConfigSection::Write(const char *path)
 {
     CFile file{};
     file.name.Init("test");
-    file.field14 = 1;
+    file.isTextMode = 1;
     file.delimiters.Init(" /\n\r\t");
-    file.field2c = 0;
+    file.msvcFile = 0;
     file.vptr = VTBL_CFile;
 
     volatile CatchTypeFrame frame;

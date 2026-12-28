@@ -9,7 +9,7 @@ namespace mapgenerator {
 
 namespace {
 
-typedef void (CC_THISCALL *VoidPairSlot)(void *self, int32_t a, int32_t b);
+typedef void (CC_THISCALL *VoidPairSlot)(void *self, int32_t first, int32_t second);
 
 /* the function stored in slot `index` of the object's own vtable (the first dword of the object) */
 void *VTableSlot(const void *self, unsigned index)
@@ -18,70 +18,70 @@ void *VTableSlot(const void *self, unsigned index)
     return vt[index];
 }
 
-int32_t AbsOf(int32_t v)
+int32_t AbsOf(int32_t value)
 {
-    return v < 0 ? -v : v;
+    return value < 0 ? -value : value;
 }
 
-/* the offset of the random placement: rem - H/4, where rem = (step >> 16) mod (H/2) with an unsigned divide
+/* the offset of the random placement: remainder - H/4, where remainder = (step >> 16) mod (H/2) with an unsigned divide
  * (the listing uses sar 1 for H/2 and sar 2 with the cdq fix-up for H/4, which is C's signed division) */
-int32_t RandomOffset(int32_t h)
+int32_t RandomOffset(int32_t margin)
 {
     const uint32_t step = MapGenLcg::Current()->Next();
-    const uint32_t rem = (step >> 16) % static_cast<uint32_t>(h >> 1);
-    return static_cast<int32_t>(rem) - h / 4;
+    const uint32_t remainder = (step >> 16) % static_cast<uint32_t>(margin >> 1);
+    return static_cast<int32_t>(remainder) - margin / 4;
 }
 
 } /* namespace */
 
 /* 0x1A801630 (thiscall, ret 0x20). Listing order:
- *   vtable 0x1A808078; [+0x20] = a8; WordGrid::Clear(a8); [+4] = a5; [+8] = a6; [+0xC] = a7;
- *   X0 part: if a1 > a6 -> [+0x10] = a1 (offset 0); else [+0x10] = a6 and offset = RandomOffset(a6)
- *   Y0 part: if a2 > a6 -> [+0x14] = a2 (offset 0); else [+0x14] = a6 and offset = RandomOffset(a6)
- *   X1 part: if a3 < a7 - a6 -> [+0x18] = a3; else [+0x18] = a7 - a6 and offset = RandomOffset(a6)
- *   Y1 part: if a4 < a7 - a6 -> [+0x1C] = a4; else [+0x1C] = a7 - a6 and offset = RandomOffset(a6)
+ *   vtable 0x1A808078; [+0x20] = grid; WordGrid::Clear(grid); [+4] = paintValue; [+8] = margin; [+0xC] = side;
+ *   X0 part: if left > margin -> [+0x10] = left (offset 0); else [+0x10] = margin and offset = RandomOffset(margin)
+ *   Y0 part: if top > margin -> [+0x14] = top (offset 0); else [+0x14] = margin and offset = RandomOffset(margin)
+ *   X1 part: if right < side - margin -> [+0x18] = right; else [+0x18] = side - margin and offset = RandomOffset(margin)
+ *   Y1 part: if bottom < side - margin -> [+0x1C] = bottom; else [+0x1C] = side - margin and offset = RandomOffset(margin)
  *   X0 += offX, X1 += offX, Y0 += offY, Y1 += offY (the offsets are the registers ecx and edi at the end)
  *   [+0x24] = X0 - 10; [+0x28] = Y0 - 10.
  * The offX register is overwritten by the X1 part and the offY register by the Y1 part, as in the listing. */
-MapGenDiamond *MapGenDiamond::Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4,
-                                        int32_t a5, int32_t a6, int32_t a7, WordGrid *a8)
+MapGenDiamond *MapGenDiamond::Construct(int32_t left, int32_t top, int32_t right, int32_t bottom,
+                                        int32_t paintValue, int32_t margin, int32_t side, WordGrid *grid)
 {
     vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A808078u));
-    Grid = a8;
-    a8->Clear();
-    PaintValue = a5;
-    RectHeight = a6;
-    Side = a7;
+    Grid = grid;
+    grid->Clear();
+    PaintValue = paintValue;
+    RectHeight = margin;
+    Side = side;
 
     int32_t offX = 0; /* ecx */
     int32_t offY = 0; /* edi */
 
-    if (a1 > a6) {
-        X0 = a1;
+    if (left > margin) {
+        X0 = left;
     } else {
-        X0 = a6;
-        offX = RandomOffset(a6);
+        X0 = margin;
+        offX = RandomOffset(margin);
     }
 
-    if (a2 > a6) {
-        Y0 = a2;
+    if (top > margin) {
+        Y0 = top;
     } else {
-        Y0 = a6;
-        offY = RandomOffset(a6);
+        Y0 = margin;
+        offY = RandomOffset(margin);
     }
 
-    if (a3 < a7 - a6) {
-        X1 = a3;
+    if (right < side - margin) {
+        X1 = right;
     } else {
-        X1 = a7 - a6;
-        offX = RandomOffset(a6);
+        X1 = side - margin;
+        offX = RandomOffset(margin);
     }
 
-    if (a4 < a7 - a6) {
-        Y1 = a4;
+    if (bottom < side - margin) {
+        Y1 = bottom;
     } else {
-        Y1 = a7 - a6;
-        offY = RandomOffset(a6);
+        Y1 = side - margin;
+        offY = RandomOffset(margin);
     }
 
     X0 += offX;
@@ -117,7 +117,7 @@ void MapGenDiamond::DrawEdges()
     const int32_t xs[4] = {midX, X0, midX, X1};
     const int32_t ys[4] = {Y0, midY, Y1, midY};
 
-    int32_t x = 0, y = 0, nx = 0, ny = 0, dx = 0, dy = 0, c = 0;
+    int32_t x = 0, y = 0, nx = 0, ny = 0, dx = 0, dy = 0, branch = 0;
 
     for (int32_t i = 0; i < 4; ++i) {
         x = xs[i];
@@ -131,12 +131,12 @@ void MapGenDiamond::DrawEdges()
         if (x == nx && y == ny)
             continue;
 
-        c = MapGenLcg::PickBranch(AbsOf(dx), AbsOf(dy));
-        if (c == 1)
+        branch = MapGenLcg::PickBranch(AbsOf(dx), AbsOf(dy));
+        if (branch == 1)
             goto case1;
-        if (c == 2)
+        if (branch == 2)
             goto case2;
-        if (c == 3)
+        if (branch == 3)
             goto case3;
         goto markOnly;
 
@@ -342,9 +342,9 @@ void MapGenDiamond::Flood(int32_t x, int32_t y)
 /* ---- thunks: original calling convention and ret N ---- */
 
 engine::mapgenerator::MapGenDiamond *CC_THISCALL MapGenHook_MapGenDiamond_Construct(engine::mapgenerator::MapGenDiamond *self,
-    int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, engine::mapgenerator::WordGrid *a8)
+    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t paintValue, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid)
 {
-    return self->Construct(a1, a2, a3, a4, a5, a6, a7, a8);
+    return self->Construct(left, top, right, bottom, paintValue, margin, side, grid);
 }
 
 void CC_THISCALL MapGenHook_MapGenDiamond_MarkCell(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y)

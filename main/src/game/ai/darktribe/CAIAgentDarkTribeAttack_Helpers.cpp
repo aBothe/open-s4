@@ -164,7 +164,7 @@ uint32_t CAIAgentDarkTribeAttack::OrderLinked()
         if (node->partner != nullptr) {
             node->CallSlot8(AI_DT_ATTACK_ORDER_LINK, packed, 0);
             count += 1;
-            if (static_cast<int32_t>(count) >= static_cast<int32_t>(this->valueB))
+            if (static_cast<int32_t>(count) >= static_cast<int32_t>(this->candidateRank))
                 break;
         }
     }
@@ -298,8 +298,8 @@ void CAIAgentDarkTribeAttack::ClearFlags()
 void CAIAgentDarkTribeAttack::SetCandidate(uint32_t kind, uint32_t rank, uint32_t urgent)
 {
     if (static_cast<int32_t>(rank) < 0) {
-        this->valueA = 0;
-        this->valueB = 0xFFFFFFFFu;
+        this->candidateKind = 0;
+        this->candidateRank = 0xFFFFFFFFu;
         return;
     }
     if (rank == 0)
@@ -308,10 +308,10 @@ void CAIAgentDarkTribeAttack::SetCandidate(uint32_t kind, uint32_t rank, uint32_
         kind = 1;
     if (this->state != 0)
         return;
-    if (static_cast<int32_t>(this->valueB) >= static_cast<int32_t>(rank))
+    if (static_cast<int32_t>(this->candidateRank) >= static_cast<int32_t>(rank))
         return;
-    this->valueB = rank;
-    this->valueA = kind;
+    this->candidateRank = rank;
+    this->candidateKind = kind;
     if (urgent != 0 && this->key1 != 0 && this->parent != nullptr)
         S4R_CAIScheduler_SetKey(this->parent, this, 0);
     if (!HasKindNode(0)) {
@@ -319,8 +319,8 @@ void CAIAgentDarkTribeAttack::SetCandidate(uint32_t kind, uint32_t rank, uint32_
         return;
     }
     if (this->StartAttack(1, 0) == 0) {
-        this->valueA = 0;
-        this->valueB = 0xFFFFFFFFu;
+        this->candidateKind = 0;
+        this->candidateRank = 0xFFFFFFFFu;
         return;
     }
     SetFlagByMode(0xA);

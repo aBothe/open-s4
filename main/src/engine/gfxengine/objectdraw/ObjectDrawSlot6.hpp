@@ -13,7 +13,7 @@ namespace engine::gfxengine::objectdraw {
 class ObjectDrawSlot6 {
 public:
     /* 0x18C16B70 (cdecl, result in al: 1, or 0 when the source row is missing) */
-    static uint8_t CC_CDECL Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6);
+    static uint8_t CC_CDECL Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t recordSlot, uint32_t unusedSixth);
 
     /* one state per label of the listing (the names are GUESSES from what the label does) */
     enum class State {

@@ -11,31 +11,31 @@ namespace mapgenerator {
 
 namespace {
 
-typedef void (CC_THISCALL *MapObjectSlot6Fn)(void *self, int32_t a, int32_t b, int32_t c);
+typedef void (CC_THISCALL *MapObjectSlot6Fn)(void *self, int32_t first, int32_t second, int32_t id);
 
-int32_t AbsOf(int32_t v)
+int32_t AbsOf(int32_t value)
 {
-    return v < 0 ? -v : v;
+    return value < 0 ? -value : value;
 }
 
 /* slot 6 (offset 0x18) of the vtable of the map object (the DLL global at 0x1A809058), called with three arguments */
-void CallMapObjectSlot6(void *obj, int32_t a, int32_t b, int32_t c)
+void CallMapObjectSlot6(void *obj, int32_t first, int32_t second, int32_t id)
 {
     void *const *vt = *reinterpret_cast<void *const *const *>(obj);
-    reinterpret_cast<MapObjectSlot6Fn>(vt[6])(obj, a, b, c);
+    reinterpret_cast<MapObjectSlot6Fn>(vt[6])(obj, first, second, id);
 }
 
 } /* namespace */
 
-/* 0x1A8067C0 (thiscall, ret 0x2C): the base constructor gets (a1, a2, a3, a4, a8, a9, a10, a11); after it the vtable
- * 0x1A8080E8 and the three stored arguments a5, a6 and a7 (from the stack after the call). */
-MapGenDiamondE *MapGenDiamondE::Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7,
-                                          int32_t a8, int32_t a9, int32_t a10, WordGrid *a11)
+/* 0x1A8067C0 (thiscall, ret 0x2C): the base constructor gets (left, top, right, bottom, paintValue, margin, side, grid); after it the vtable
+ * 0x1A8080E8 and the three stored arguments firstId, idCount and rollPercent (from the stack after the call). */
+MapGenDiamondE *MapGenDiamondE::Construct(int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t firstId, int32_t idCount, int32_t rollPercent,
+                                          int32_t paintValue, int32_t margin, int32_t side, WordGrid *grid)
 {
-    MapGenDiamond::Construct(a1, a2, a3, a4, a8, a9, a10, a11);
-    Value2C = a5;
-    Value30 = a6;
-    Value34 = a7;
+    MapGenDiamond::Construct(left, top, right, bottom, paintValue, margin, side, grid);
+    FirstId = firstId;
+    IdCount = idCount;
+    RollPercent = rollPercent;
     vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A8080E8u));
     return this;
 }
@@ -49,18 +49,18 @@ void MapGenDiamondE::Scatter(int32_t x, int32_t y)
 
     MapGenLcg *lcg = MapGenLcg::Current();
     const uint32_t seed = lcg->Next();
-    const uint32_t divisor = static_cast<uint32_t>(100 - Value34);
+    const uint32_t divisor = static_cast<uint32_t>(100 - RollPercent);
     if ((seed >> 16) % divisor != 0)
         return;
 
     uint8_t tooClose = 0;
     for (uint32_t i = 0; i < TripleCount(); ++i) {
-        int32_t tx = 0;
-        int32_t ty = 0;
-        TripleTable()[i]->GetSecond(&tx, &ty);
-        if (AbsOf(x - tx) < 7)
+        int32_t pointX = 0;
+        int32_t pointY = 0;
+        TripleTable()[i]->GetSecond(&pointX, &pointY);
+        if (AbsOf(x - pointX) < 7)
             tooClose = 1;
-        else if (AbsOf(y - ty) < 7)
+        else if (AbsOf(y - pointY) < 7)
             tooClose = 1;
     }
     if (tooClose != 0)
@@ -70,8 +70,8 @@ void MapGenDiamondE::Scatter(int32_t x, int32_t y)
     if ((static_cast<uint8_t>(cells[Side * y + x].Kind) & 0xF0) != PaintValue)
         return;
 
-    const uint32_t seed2 = lcg->Next();
-    const int32_t id = Value2C + static_cast<int32_t>((seed2 >> 16) % static_cast<uint32_t>(Value30));
+    const uint32_t secondSeed = lcg->Next();
+    const int32_t id = FirstId + static_cast<int32_t>((secondSeed >> 16) % static_cast<uint32_t>(IdCount));
 
     CallMapObjectSlot6(TerrainPasses::MapObject(), x, y, id);
     if ((DrawFlags() & 1) != 0)
@@ -91,8 +91,8 @@ void CC_THISCALL MapGenHook_MapGenDiamondE_Scatter(engine::mapgenerator::MapGenD
 }
 
 engine::mapgenerator::MapGenDiamondE *CC_THISCALL MapGenHook_MapGenDiamondE_Construct(engine::mapgenerator::MapGenDiamondE *self,
-    int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7,
-    int32_t a8, int32_t a9, int32_t a10, engine::mapgenerator::WordGrid *a11)
+    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t firstId, int32_t idCount, int32_t rollPercent,
+    int32_t paintValue, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid)
 {
-    return self->Construct(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
+    return self->Construct(left, top, right, bottom, firstId, idCount, rollPercent, paintValue, margin, side, grid);
 }

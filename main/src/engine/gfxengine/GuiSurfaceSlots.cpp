@@ -25,7 +25,7 @@ GfxSurface *GuiSurfaceSlots::At(GfxDevice *device, int index)
 
 GfxSurface *GuiSurfaceSlots::Usable(GfxDevice *device, int index)
 {
-    if (device == NULL || !IsValidIndex(index) || device->flag718 != 0)
+    if (device == NULL || !IsValidIndex(index) || device->renderingStopped != 0)
         return NULL;
     return Of(device)[index];
 }
@@ -51,11 +51,11 @@ bool GuiSurfaceSlots::RestoreLost(GfxDevice *device)
             /* the texts of the original (0x18C38CBC and 0x18C38C80) */
             ReportError(hr, "RestoreGuiSurface");
             TraceLevel0("GFX ENGINE: Problem with gui surfaces! Stop rendering...");
-            device->flag718 = 1;
+            device->renderingStopped = 1;
             return false;
         }
     }
-    device->flag6FB = 1;
+    device->rebuiltSinceLastCheck = 1;
     return true;
 }
 

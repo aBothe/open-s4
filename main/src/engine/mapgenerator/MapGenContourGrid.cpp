@@ -85,29 +85,29 @@ void MapGenContourGrid::Trace()
     }
 
     /* ---- Phase 2: the counts and the limits (0x1A801FBE..0x1A802054). c = total - N */
-    const int32_t c = total - pointCount;
+    const int32_t extraCount = total - pointCount;
     const uint8_t halfN = static_cast<uint8_t>(pointCount >> 1);
     const uint8_t quarterN = static_cast<uint8_t>(pointCount >> 2);
-    int32_t p8 = CellField::TruncScaledInt(c, 0.15f);   /* ftol(c * 0.15f), float 0x1A808090 */
-    int32_t p12 = CellField::TruncScaledInt(c, 0.5f);   /* ftol(c * 0.5f), float 0x1A80808C */
-    int32_t p16 = p8;
+    int32_t bound8 = CellField::TruncScaledInt(extraCount, 0.15f);   /* ftol(c * 0.15f), float 0x1A808090 */
+    int32_t bound12 = CellField::TruncScaledInt(extraCount, 0.5f);   /* ftol(c * 0.5f), float 0x1A80808C */
+    int32_t bound16 = bound8;
     if ((mode & 3) != 0) {
-        p12 += halfN;
-        p16 = p8 + halfN;
+        bound12 += halfN;
+        bound16 = bound8 + halfN;
     }
     if ((mode & 2) != 0 && (mode & 1) != 0) {
-        p12 += quarterN;
-        p16 += quarterN;
+        bound12 += quarterN;
+        bound16 += quarterN;
     }
-    Bound8 = p8;
-    Bound12 = p12;
-    Bound16 = p16;
+    Bound8 = bound8;
+    Bound12 = bound12;
+    Bound16 = bound16;
 
     /* ---- Phase A: Bound8 marks of 0x66 found by a flood from a random cell (0x1A802064..0x1A8021E5) */
     for (int32_t i = 0; i < Bound8; ++i) {
-        int32_t x0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
-        int32_t y0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
-        bool found = FloodFindNearest(&x0, &y0, 1, 1);
+        int32_t drawX = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
+        int32_t drawY = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
+        bool found = FloodFindNearest(&drawX, &drawY, 1, 1);
         bool mark = found;
         if (!found) {
             int32_t tries = 0;
@@ -116,10 +116,10 @@ void MapGenContourGrid::Trace()
                     mark = false;
                     break;
                 }
-                x0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
-                y0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
+                drawX = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
+                drawY = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
                 ++tries;
-                found = FloodFindNearest(&x0, &y0, 1, 1);
+                found = FloodFindNearest(&drawX, &drawY, 1, 1);
                 if (!found) {
                     continue;
                 }
@@ -128,19 +128,19 @@ void MapGenContourGrid::Trace()
             }
         }
         if (mark) {
-            buf[side * y0 + x0] = 0x66;
-            int32_t ex = x0;
-            int32_t ey = y0;
-            if (x0 + 1 < side && buf[side * y0 + x0 + 1] == 1) {
-                ex = x0 + 1;
-            } else if (y0 + 1 < side && buf[(y0 + 1) * side + x0] == 1) {
-                ey = y0 + 1;
-            } else if (x0 - 1 > 0 && buf[side * y0 + x0 - 1] == 1) {
-                ex = x0 - 1;
-            } else if (y0 - 1 > 0 && buf[(y0 - 1) * side + x0] == 1) {
-                ey = y0 - 1;
+            buf[side * drawY + drawX] = 0x66;
+            int32_t neighbourX = drawX;
+            int32_t neighbourY = drawY;
+            if (drawX + 1 < side && buf[side * drawY + drawX + 1] == 1) {
+                neighbourX = drawX + 1;
+            } else if (drawY + 1 < side && buf[(drawY + 1) * side + drawX] == 1) {
+                neighbourY = drawY + 1;
+            } else if (drawX - 1 > 0 && buf[side * drawY + drawX - 1] == 1) {
+                neighbourX = drawX - 1;
+            } else if (drawY - 1 > 0 && buf[(drawY - 1) * side + drawX] == 1) {
+                neighbourY = drawY - 1;
             }
-            buf[side * ey + ex] = 0x66;
+            buf[side * neighbourY + neighbourX] = 0x66;
         }
     }
 
@@ -151,58 +151,58 @@ void MapGenContourGrid::Trace()
         list[k]->GetFirst(&px, &py);
         const int32_t startX = px * 2;
         const int32_t startY = py * 2;
-        int32_t fx = startX;
-        int32_t fy = startY;
-        const bool found = MapGenGrid::Current()->FloodFindNearest(&fx, &fy, 0x66, 1);
+        int32_t foundX = startX;
+        int32_t foundY = startY;
+        const bool found = MapGenGrid::Current()->FloodFindNearest(&foundX, &foundY, 0x66, 1);
         if (found) {
-            const int32_t d = Abs32(fy - startY) + Abs32(fx - startX);
-            if (d <= 2) {
-                list[k]->SetThird(fx, fy);
+            const int32_t distance = Abs32(foundY - startY) + Abs32(foundX - startX);
+            if (distance <= 2) {
+                list[k]->SetThird(foundX, foundY);
                 continue;
             }
         }
 
         /* not accepted: a random direction (0..7) starts a ring walk from the clamped start (0x1A80229A..0x1A802315) */
-        const int32_t kk = static_cast<int32_t>(CellField::NextDraw(8));
-        bool flag = false;
-        int32_t bx = startX;
-        int32_t by = startY;
-        int32_t next = (kk + 1 <= 7) ? kk + 1 : 0;
-        if (bx == 0) {
-            bx = 1;
+        const int32_t startDirection = static_cast<int32_t>(CellField::NextDraw(8));
+        bool placed = false;
+        int32_t ringX = startX;
+        int32_t ringY = startY;
+        int32_t nextDirection = (startDirection + 1 <= 7) ? startDirection + 1 : 0;
+        if (ringX == 0) {
+            ringX = 1;
         }
-        if (bx == side - 1) {
-            bx = side - 2;
+        if (ringX == side - 1) {
+            ringX = side - 2;
         }
-        if (by == 0) {
-            by = 1;
+        if (ringY == 0) {
+            ringY = 1;
         }
-        if (by == side - 1) {
-            by = side - 2;
+        if (ringY == side - 1) {
+            ringY = side - 2;
         }
-        if (next != kk) {
+        if (nextDirection != startDirection) {
             for (;;) {
-                if (flag) {
+                if (placed) {
                     break;
                 }
-                int32_t d = next;
+                int32_t direction = nextDirection;
                 /* 0x1A802327..0x1A80233E: with both mode bits, direction 4 becomes 5 unless kk is 5 */
-                if ((mode & 1) != 0 && (mode & 2) != 0 && d == 4 && kk != 5) {
-                    d = 5;
+                if ((mode & 1) != 0 && (mode & 2) != 0 && direction == 4 && startDirection != 5) {
+                    direction = 5;
                 }
-                const int32_t nx = DirX[d] + bx;
-                const int32_t ny = DirY[d] + by;
+                const int32_t nx = DirX[direction] + ringX;
+                const int32_t ny = DirY[direction] + ringY;
                 if (nx >= 0 && nx < side && ny >= 0 && ny < side) {
                     uint8_t *cell = buf + ny * side + nx;
                     if (*cell != 0x65) {
                         *cell = 0x66;
                         /* 0x1A802392..0x1A8023A1: the same function as SetThird (0x1A806A90) of the accepted branch */
                         list[k]->SetThird(nx, ny);
-                        flag = true;
+                        placed = true;
                     }
                 }
-                next = (d + 1 == 8) ? 0 : d + 1;
-                if (next == kk) {
+                nextDirection = (direction + 1 == 8) ? 0 : direction + 1;
+                if (nextDirection == startDirection) {
                     break;
                 }
             }
@@ -212,7 +212,7 @@ void MapGenContourGrid::Trace()
     /* ---- Phase C: c random floods (0x1A8023D8..0x1A8024E9). Two checks per round, counted by ebx and edi */
     int32_t countB = 0;
     int32_t countC = 0;
-    for (int32_t r = c; r > 0; --r) {
+    for (int32_t r = extraCount; r > 0; --r) {
         if (countB <= Bound12) {
             int32_t x = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
             int32_t y = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
@@ -233,31 +233,31 @@ void MapGenContourGrid::Trace()
 
     /* ---- Phase D: each point is walked from its doubled position with a random start of 3..5 (0x1A8024EE..0x1A8025E4) */
     for (int32_t k = 0; k < pointCount; ++k) {
-        const int32_t m = static_cast<int32_t>(CellField::NextDraw(3)) + 3;
-        int32_t next = (m + 1 <= 7) ? m + 1 : 0;
+        const int32_t startDirection = static_cast<int32_t>(CellField::NextDraw(3)) + 3;
+        int32_t nextDirection = (startDirection + 1 <= 7) ? startDirection + 1 : 0;
         int32_t px = 0;
         int32_t py = 0;
         list[k]->GetFirst(&px, &py);
-        const int32_t x2 = px * 2;
-        const int32_t y2 = py * 2;
-        bool flag = false;
-        if (next != m) {
+        const int32_t startX = px * 2;
+        const int32_t startY = py * 2;
+        bool placed = false;
+        if (nextDirection != startDirection) {
             for (;;) {
-                if (flag) {
+                if (placed) {
                     break;
                 }
-                const int32_t d = next;
-                const int32_t nx = DirX[d] + x2;
-                const int32_t ny = DirY[d] + y2;
+                const int32_t direction = nextDirection;
+                const int32_t nx = DirX[direction] + startX;
+                const int32_t ny = DirY[direction] + startY;
                 if (nx >= 0 && nx < side && ny >= 0 && ny < side) {
                     uint8_t *cell = buf + ny * side + nx;
                     if (*cell == 0x65) {
                         *cell = 0x68;
-                        flag = true;
+                        placed = true;
                     }
                 }
-                next = (d + 1 == 8) ? 0 : d + 1;
-                if (next == m) {
+                nextDirection = (direction + 1 == 8) ? 0 : direction + 1;
+                if (nextDirection == startDirection) {
                     break;
                 }
             }
@@ -270,50 +270,50 @@ void MapGenContourGrid::Trace()
         int32_t px = 0;
         int32_t py = 0;
         list[k]->GetFirst(&px, &py);
-        const int32_t sx = px * 2;
-        const int32_t sy = py * 2;
-        int32_t fx = sx;
-        int32_t fy = sy;
-        const bool found = FloodFindNearest(&fx, &fy, 1, 1);
+        const int32_t startX = px * 2;
+        const int32_t startY = py * 2;
+        int32_t foundX = startX;
+        int32_t foundY = startY;
+        const bool found = FloodFindNearest(&foundX, &foundY, 1, 1);
         bool accept = false;
         if (found) {
-            accept = Abs32(fy - sy) + Abs32(fx - sx) <= 3;
+            accept = Abs32(foundY - startY) + Abs32(foundX - startX) <= 3;
         }
         if (!accept) {
-            fx = sx;
-            fy = sy;
-            FloodFindNearest(&fx, &fy, 0, 0);
+            foundX = startX;
+            foundY = startY;
+            FloodFindNearest(&foundX, &foundY, 0, 0);
         }
-        buf[fy * side + fx] = 0x6A;
+        buf[foundY * side + foundX] = 0x6A;
     }
 
     /* ---- Phase F: each point's ring walk from its doubled position with a random start (0x1A8026BB..0x1A8027BC) */
     for (int32_t k = 0; k < pointCount; ++k) {
-        const int32_t k7 = static_cast<int32_t>(CellField::NextDraw(8));
+        const int32_t startDirection = static_cast<int32_t>(CellField::NextDraw(8));
         int32_t px = 0;
         int32_t py = 0;
         list[k]->GetFirst(&px, &py);
-        const int32_t sx = px * 2;
-        const int32_t sy = py * 2;
-        bool flag = false;
-        int32_t next = (k7 + 1 <= 7) ? k7 + 1 : 0;
-        if (next != k7) {
+        const int32_t startX = px * 2;
+        const int32_t startY = py * 2;
+        bool placed = false;
+        int32_t nextDirection = (startDirection + 1 <= 7) ? startDirection + 1 : 0;
+        if (nextDirection != startDirection) {
             for (;;) {
-                if (flag) {
+                if (placed) {
                     break;
                 }
-                const int32_t d = next;
-                const int32_t nx = DirX[d] + sx;
-                const int32_t ny = DirY[d] + sy;
+                const int32_t direction = nextDirection;
+                const int32_t nx = DirX[direction] + startX;
+                const int32_t ny = DirY[direction] + startY;
                 if (nx >= 0 && nx < side && ny >= 0 && ny < side) {
                     uint8_t *cell = buf + ny * side + nx;
                     if (*cell == 1 || *cell == 0x65) {
                         *cell = 0x69;
-                        flag = true;
+                        placed = true;
                     }
                 }
-                next = (d + 1 == 8) ? 0 : d + 1;
-                if (next == k7) {
+                nextDirection = (direction + 1 == 8) ? 0 : direction + 1;
+                if (nextDirection == startDirection) {
                     break;
                 }
             }

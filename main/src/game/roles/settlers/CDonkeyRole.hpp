@@ -81,7 +81,7 @@ public:
 
     /* 0x4490A0 (thiscall, two arguments: the position, the id; ret 8). The target (donkeyId) is the object of that id when it is a
        settler (else none). The target gets the goal of GoalTable::Send with its race and the word 0xED; then LogicStep (the role's
-       virtual slot 10) runs with the target; StartWalk(pos, 0) walks it; field40 becomes 5 and field3C takes the id. Bug of the
+       virtual slot 10) runs with the target; StartWalk(pos, 0) walks it; taskState becomes 5 and releaseObjectId takes the id. Bug of the
        original kept: the race of a missing target is read without a null test (a fault at address 0x20). The name is a guess. */
     void AssignWalk(uint32_t pos, uint32_t id);
 
@@ -99,7 +99,7 @@ public:
     void Dump(msvc6::OStream &stream);
 
     /* 0x4493D0 (thiscall, one argument: the flag (its low byte); ret 4; returns bool; virtual slot 33): resets the info record
-       CVehicleLoadInfo (0x4A95A0), copies the table and field50 into it, sets its +0x04 to 0x18, and sends event 0x25C (flag set)
+       CVehicleLoadInfo (0x4A95A0), copies the table and firstCarryKind into it, sets its +0x04 to 0x18, and sends event 0x25C (flag set)
        or 0x25A with the record as lParam to the event engine. Returns SendAMessage's answer. The EH frame of the original is not
        reproduced: its FuncInfo has no try block, and it only destroys the local event while unwinding. */
     bool Slot33(bool flag);
@@ -113,28 +113,28 @@ public:
        of the table at +0x54 is not zero (the entries at +0x54 and +0x60). Called by the check of slot 17 (0x4485E0). */
     bool HasTableEntry();
 
-    /* 0x448DD0 (thiscall, no arguments; ret 0): returns the dword at +0x34 (field34, zeroed by Assign). The name is a guess. */
+    /* 0x448DD0 (thiscall, no arguments; ret 0): returns the dword at +0x34 (firstTargetId, zeroed by Assign). The name is a guess. */
     int ReturnField34();
 
-    /* 0x448EB0 (thiscall, no arguments; ret 0): returns the dword at +0x38 (field38, zeroed by Assign). The name is a guess. */
+    /* 0x448EB0 (thiscall, no arguments; ret 0): returns the dword at +0x38 (secondTargetId, zeroed by Assign). The name is a guess. */
     int ReturnField38();
 
-    /* 0x448DE0 (thiscall, no arguments; ret 0): releases the first target (field34). When byte +0x2F is set and field34 names a
-       building (kind 8), the building's +0x58 object gets 0x43D230 with (donkeyId, 2); then field34 is cleared. When field38 names a
-       building, field38 becomes 0, field34 takes that id, the +0x58 object of the building gets 0x43CFC0 with (donkeyId, 2, byte
-       +0x68), and StartWalk runs with the position (+0x4C) of the building of field34 and flags 0. Otherwise TaskEndCheck, ReturnTargetToPrev
+    /* 0x448DE0 (thiscall, no arguments; ret 0): releases the first target (firstTargetId). When byte +0x2F is set and firstTargetId names a
+       building (kind 8), the building's +0x58 object gets 0x43D230 with (donkeyId, 2); then firstTargetId is cleared. When secondTargetId names a
+       building, secondTargetId becomes 0, firstTargetId takes that id, the +0x58 object of the building gets 0x43CFC0 with (donkeyId, 2, byte
+       +0x68), and StartWalk runs with the position (+0x4C) of the building of firstTargetId and flags 0. Otherwise TaskEndCheck, ReturnTargetToPrev
        (ReturnTargetToPrev) and SetOwnerValue(0) run. The name is a guess. */
     void ReleaseTarget34();
 
-    /* 0x448EC0 (thiscall, no arguments; ret 0): releases the second target (field38): field38 is cleared; when byte +0x2E is set,
-       the +0x58 object of the building of the old field38 gets 0x43D230 with (donkeyId, 2). Then, when field34 is zero,
+    /* 0x448EC0 (thiscall, no arguments; ret 0): releases the second target (secondTargetId): secondTargetId is cleared; when byte +0x2E is set,
+       the +0x58 object of the building of the old secondTargetId gets 0x43D230 with (donkeyId, 2). Then, when firstTargetId is zero,
        SetOwnerValue(0) and ReturnTargetToPrev run. The name is a guess. */
     void ReleaseTarget38();
 
     /* 0x449240 (thiscall, no arguments; ret 0): swaps the two targets. Does nothing unless donkeyId names a settler. The walk
-       position is the +0x4C dword of the building of field38 when field74 is 1, of field34 when field74 is 2 (a missing building is
+       position is the +0x4C dword of the building of secondTargetId when swapPositionSource is 1, of firstTargetId when swapPositionSource is 2 (a missing building is
        read at address 0x4C, as the original does), else prevPos (+0x1C). The settler of donkeyId gets WalkTo(position, 0); then
-       field34 and field38 are swapped, ResetSwapState runs on the role and byte +0x78 becomes 1. The name is a guess. */
+       firstTargetId and secondTargetId are swapped, ResetSwapState runs on the role and byte +0x78 becomes 1. The name is a guess. */
     void SwapTargets();
 
     /* 0x449370 (thiscall, no arguments; ret 0; returns false): the task-end check. QueueStep (slot 9) runs it when the task list
@@ -153,17 +153,17 @@ public:
        The name is a guess. */
     void WakeTarget();
 
-    /* 0x448EA0 (thiscall, one argument: the id; ret 4): the second target (field38) gets the id. The eax left at the ret is the
+    /* 0x448EA0 (thiscall, one argument: the id; ret 4): the second target (secondTargetId) gets the id. The eax left at the ret is the
        argument (not reproduced). The name is a guess. */
     void SetField38(uint32_t value);
 
-    /* 0x449800 (thiscall, no arguments; ret 0): the flag byte +0x68 (entries[1].byte08) and the dword +0x74 (field74) become zero,
+    /* 0x449800 (thiscall, no arguments; ret 0): the flag byte +0x68 (entries[1].byte08) and the dword +0x74 (swapPositionSource) become zero,
        the source of the walk position in SwapTargets. The name is a guess. */
     void ResetSwapState();
 
     /* 0x449790 (thiscall, one stack argument: the flag byte; ret 4; eax not reproduced, every caller ignores it). When the target
-       (TargetSettler of donkeyId) is found: flag 0 sets field74 to 0; another flag clears the bits 0x30000 of the target's flags, and
-       field74 becomes 1 when it was 0 or 2, 2 when it was 1 (other values stay). Then entries[1].byte08 takes the flag. */
+       (TargetSettler of donkeyId) is found: flag 0 sets swapPositionSource to 0; another flag clears the bits 0x30000 of the target's flags, and
+       swapPositionSource becomes 1 when it was 0 or 2, 2 when it was 1 (other values stay). Then entries[1].byte08 takes the flag. */
     void SetTaskFlag(uint8_t flag);
 
     /* 0x448D50 (thiscall, one argument: the settler; ret 4): the role's carried goods are dropped at the settler's position. For each
@@ -195,13 +195,13 @@ public:
 
     /* 0x448B90 (thiscall, two arguments: the kind, the amount; ret 8; returns the amount left, in eax). A negative amount does nothing
        and returns 0. Otherwise each record of the kind gives up min(count, amount) (its key is cleared when its count reaches zero),
-       the taken amount is added to field6C, and the amount left is returned. Then, when the target (donkeyId, read at +0x14 with no
+       the taken amount is added to carryTakenTotal, and the amount left is returned. Then, when the target (donkeyId, read at +0x14 with no
        test, as the original does) has the selection bits 0x600, slot 33 runs with 1. The name is a guess. */
     int TakeCarried(int kind, int amount);
 
     /* 0x448AE0 (thiscall, two arguments: the kind, the amount; ret 8; returns the amount left, in eax). Each record of the kind takes
        min(8 - count, amount) (signed), then each record with key 0 takes min(amount, 8) and gets the kind as key; the taken part of
-       the second pass is added to field70. Then, when the target (TargetSettler, no test, as the original) has the selection bits 0x600,
+       the second pass is added to carryAddedTotal. Then, when the target (TargetSettler, no test, as the original) has the selection bits 0x600,
        slot 33 runs with 1. The name is a guess. */
     int32_t AddCarried(int32_t kind, int32_t amount);
 
@@ -213,11 +213,11 @@ public:
        settler, or 0 when the target is none. The whole eax is read by the trading building's dispatch. The name is a guess. */
     uint32_t TargetPlayer();
 
-    /* 0x448F20 (thiscall, no arguments; ret 0): the job cleanup. Clears field6C; when byte +0x2E is set, the building of field38
+    /* 0x448F20 (thiscall, no arguments; ret 0): the job cleanup. Clears carryTakenTotal; when byte +0x2E is set, the building of secondTargetId
        gets DispatchTaskKindA (donkeyId, 2); when byte +0x2D is set and byte +0x48 is zero, the pile of word +0x4A gets its slot 15
        (the byte +0x48 is its low byte), CPile::QueueStep (donkeyId), word +0x4A becomes 0 and the role's slot 9 (ReleaseStep) runs
-       on the target. When byte +0x2F is set, the buildings of field34 (DispatchTaskKindA) and field38 (DispatchTaskKindB) get the
-       task; when field3C is positive, the object of field3C (kind 2 or 4) gets CBuilding::ReleaseSettler (donkeyId) and field3C
+       on the target. When byte +0x2F is set, the buildings of firstTargetId (DispatchTaskKindA) and secondTargetId (DispatchTaskKindB) get the
+       task; when releaseObjectId is positive, the object of releaseObjectId (kind 2 or 4) gets CBuilding::ReleaseSettler (donkeyId) and releaseObjectId
        becomes 0; then byte +0x78, when set, becomes 0 and TaskEndCheck runs. The name is a guess. */
     void CleanupJob();
 
@@ -236,36 +236,36 @@ public:
     int32_t CheckTarget(int32_t unused);
 
     uint32_t donkeyId;  /* +0x30: the id set by Assign (the settler's id; the original stores a dword) */
-    int      field34;   /* +0x34: zeroed by Assign (not named yet) */
-    int      field38;   /* +0x38: zeroed by Assign (not named yet) */
-    int      field3C;   /* +0x3C: not named yet */
-    int      field40;   /* +0x40: tested by IsIdle, zeroed by Assign */
+    int      firstTargetId;   /* +0x34: zeroed by Assign (not named yet) */
+    int      secondTargetId;   /* +0x38: zeroed by Assign (not named yet) */
+    int      releaseObjectId;   /* +0x3C: not named yet */
+    int      taskState;   /* +0x40: tested by IsIdle, zeroed by Assign */
     uint32_t field44;   /* +0x44: zeroed by the constructor (meaning not known) */
     uint8_t  byte48;    /* +0x48: a byte of the job step (the carry's second argument; meaning not known) */
     uint8_t  pad49;
     uint16_t word4A;    /* +0x4A: zeroed by the constructor (meaning not known) */
     uint16_t word4C;    /* +0x4C: SetTargetPos does nothing while it is zero (meaning not known) */
     uint8_t  pad4E[0x50 - 0x4E];
-    uint32_t field50;   /* +0x50: zeroed by the constructor (meaning not known) */
+    uint32_t firstCarryKind;   /* +0x50: zeroed by the constructor (meaning not known) */
     DonkeyTableEntry entries[2]; /* +0x54 and +0x60 */
-    uint32_t field6C;   /* +0x6C: zeroed by the constructor (meaning not known) */
-    uint32_t field70;   /* +0x70: the same */
-    uint32_t field74;   /* +0x74: the same */
-    uint8_t  byte78;    /* +0x78: the same */
+    uint32_t carryTakenTotal;   /* +0x6C: zeroed by the constructor (meaning not known) */
+    uint32_t carryAddedTotal;   /* +0x70: the same */
+    uint32_t swapPositionSource;   /* +0x74: the same */
+    uint8_t  taskEndPending;    /* +0x78: the same */
 };
 
 /* offsetof is not used here: ISettlerRole and CDonkeyRole both have data members, so the class is not standard-layout */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CDonkeyRole, donkeyId) == 0x30, "donkeyId");
-static_assert(offsetof(CDonkeyRole, field40) == 0x40, "field40");
+static_assert(offsetof(CDonkeyRole, taskState) == 0x40, "taskState");
 static_assert(offsetof(CDonkeyRole, field44) == 0x44, "field44");
 static_assert(offsetof(CDonkeyRole, word4A) == 0x4A, "word4A");
 static_assert(offsetof(CDonkeyRole, word4C) == 0x4C, "word4C");
-static_assert(offsetof(CDonkeyRole, field50) == 0x50, "field50");
+static_assert(offsetof(CDonkeyRole, firstCarryKind) == 0x50, "firstCarryKind");
 static_assert(offsetof(CDonkeyRole, entries) == 0x54, "entries");
-static_assert(offsetof(CDonkeyRole, field6C) == 0x6C, "field6C");
-static_assert(offsetof(CDonkeyRole, byte78) == 0x78, "byte78");
+static_assert(offsetof(CDonkeyRole, carryTakenTotal) == 0x6C, "carryTakenTotal");
+static_assert(offsetof(CDonkeyRole, taskEndPending) == 0x78, "taskEndPending");
 #pragma clang diagnostic pop
 static_assert(sizeof(CDonkeyRole) == 0x7C, "the donkey role up to its last known byte");
 

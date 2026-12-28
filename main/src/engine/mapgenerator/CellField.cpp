@@ -11,11 +11,11 @@
 
 namespace {
 
-/* |v| as the original's sign trick computes it ((v ^ s) - s with s = v >> 31) */
-int32_t Abs32(int32_t v)
+/* |value| as the original's sign trick computes it ((value ^ signMask) - signMask with signMask = value >> 31) */
+int32_t Abs32(int32_t value)
 {
-    const int32_t s = v >> 31;
-    return static_cast<int32_t>((static_cast<uint32_t>(v) ^ static_cast<uint32_t>(s)) - static_cast<uint32_t>(s));
+    const int32_t signMask = value >> 31;
+    return static_cast<int32_t>((static_cast<uint32_t>(value) ^ static_cast<uint32_t>(signMask)) - static_cast<uint32_t>(signMask));
 }
 
 } /* namespace */
@@ -49,7 +49,7 @@ uint32_t CellField::NextDraw(uint32_t divisor)
 }
 
 /* 0x1A801030, the steps "fild [a]; fadd qword [p]; call _ftol" */
-int32_t CellField::TruncSum(int32_t a, double p)
+int32_t CellField::TruncSum(int32_t value, double addend)
 {
     int32_t result;
     __asm__ volatile("fildl  %[a]\n\t"
@@ -57,13 +57,13 @@ int32_t CellField::TruncSum(int32_t a, double p)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(a), [p] "m"(p), [ftol] "m"(FtolSlot())
+                     : [a] "m"(value), [p] "m"(addend), [ftol] "m"(FtolSlot())
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
 
 /* 0x1A801030, the steps "fild [a]; fmul qword [0x1A808068]; call _ftol" */
-int32_t CellField::TruncScaled(int32_t a)
+int32_t CellField::TruncScaled(int32_t value)
 {
     int32_t result;
     __asm__ volatile("fildl  %[a]\n\t"
@@ -71,7 +71,7 @@ int32_t CellField::TruncScaled(int32_t a)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(a), [k] "m"(ThresholdFactor()), [ftol] "m"(FtolSlot())
+                     : [a] "m"(value), [k] "m"(ThresholdFactor()), [ftol] "m"(FtolSlot())
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
@@ -169,46 +169,46 @@ void CellField::PickPair(int32_t *first, int32_t *second, uint8_t flag)
 
     if (bit0 && !bit1) {
         if (flag != 0u) {
-            const int32_t r1 = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side)));
-            *first = r1;
-            const int32_t r2 = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - r1)));
-            *second = r2 + r1;
+            const int32_t firstDraw = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side)));
+            *first = firstDraw;
+            const int32_t secondDraw = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - firstDraw)));
+            *second = secondDraw + firstDraw;
         } else {
-            const int32_t r1 = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - 1)));
-            *first = r1;
-            const int32_t r2 = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - r1 - 1)));
-            *second = r2 + r1 + 1;
+            const int32_t firstDraw = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - 1)));
+            *first = firstDraw;
+            const int32_t secondDraw = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - firstDraw - 1)));
+            *second = secondDraw + firstDraw + 1;
         }
     } else if (!bit0 && bit1) {
         if (flag != 0u) {
-            const int32_t r1 = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side)));
-            *first = r1;
-            *second = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - r1)));
+            const int32_t firstDraw = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side)));
+            *first = firstDraw;
+            *second = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - firstDraw)));
         } else {
-            const int32_t r1 = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - 1)));
-            *first = r1;
-            *second = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - r1 - 1)));
+            const int32_t firstDraw = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - 1)));
+            *first = firstDraw;
+            *second = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - firstDraw - 1)));
         }
     } else if (bit0 && bit1) {
         if (flag != 0u) {
             const int32_t half = (side - (side >> 31)) >> 1;
-            const int32_t r1 = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(half)));
-            *first = r1;
-            const int32_t r2 = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - r1 - r1)));
-            *second = r2 + r1;
+            const int32_t firstDraw = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(half)));
+            *first = firstDraw;
+            const int32_t secondDraw = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - firstDraw - firstDraw)));
+            *second = secondDraw + firstDraw;
         } else {
             const int32_t sideMinusOne = side - 1;
             const int32_t half = (sideMinusOne - (sideMinusOne >> 31)) >> 1;
-            const int32_t r1 = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(half)));
-            *first = r1;
-            const int32_t r2 = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - r1 - r1 - 2)));
-            *second = r2 + r1 + 1;
+            const int32_t firstDraw = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(half)));
+            *first = firstDraw;
+            const int32_t secondDraw = static_cast<int32_t>(NextDraw(static_cast<uint32_t>(side - firstDraw - firstDraw - 2)));
+            *second = secondDraw + firstDraw + 1;
         }
     }
 }
 
-/* 0x1A801030 (thiscall, ret 0, 1513 bytes; vtable slot 0). Listing frame: A = the column weights (new side*4, zeroed), B = the
- * row weights (new side*4, zeroed), i = the point index (from 1), x and y = the current point, minX/minY = the argmins,
+/* 0x1A801030 (thiscall, ret 0, 1513 bytes; vtable slot 0). Listing frame: the arrays A and B are columnWeights and rowWeights (new side*4, zeroed),
+ * i = the point index (from 1), x and y = the current point, minX/minY = the argmins,
  * refinedX/refinedY, bestD = the best refined distance (not reset between the X and the Y search). */
 void CellField::PlacePoints()
 {
@@ -221,30 +221,30 @@ void CellField::PlacePoints()
     cells[y * side + x] = 0x65;
     PointList()[0]->SetFirst(x, y);
 
-    int32_t *a = static_cast<int32_t *>(MapGenAllocator::Allocate(static_cast<unsigned>(side) * 4u));
-    __builtin_memset(a, 0, static_cast<size_t>(side) * 4u);
-    int32_t *b = static_cast<int32_t *>(MapGenAllocator::Allocate(static_cast<unsigned>(side) * 4u));
-    __builtin_memset(b, 0, static_cast<size_t>(side) * 4u);
+    int32_t *columnWeights = static_cast<int32_t *>(MapGenAllocator::Allocate(static_cast<unsigned>(side) * 4u));
+    __builtin_memset(columnWeights, 0, static_cast<size_t>(side) * 4u);
+    int32_t *rowWeights = static_cast<int32_t *>(MapGenAllocator::Allocate(static_cast<unsigned>(side) * 4u));
+    __builtin_memset(rowWeights, 0, static_cast<size_t>(side) * 4u);
 
     if (PointCount() > 1) {
-        const double p = PowDouble(side);
+        const double sidePower = PowDouble(side);
         for (int32_t i = 1; i < static_cast<int32_t>(PointCount()); ++i) {
             /* the current point gets the base weight, then every row and column at distance k gets the curve value */
-            a[x] = TruncSum(a[x], p);
-            b[y] = TruncSum(b[y], p);
+            columnWeights[x] = TruncSum(columnWeights[x], sidePower);
+            rowWeights[y] = TruncSum(rowWeights[y], sidePower);
             for (int32_t k = 1; k < side; ++k) {
-                const int32_t v = TruncPow(side - k);
+                const int32_t curveValue = TruncPow(side - k);
                 if (x - k >= 0) {
-                    a[x - k] += v;
+                    columnWeights[x - k] += curveValue;
                 }
                 if (x + k < side) {
-                    a[x + k] += v;
+                    columnWeights[x + k] += curveValue;
                 }
                 if (y - k >= 0) {
-                    b[y - k] += v;
+                    rowWeights[y - k] += curveValue;
                 }
                 if (y + k < side) {
-                    b[y + k] += v;
+                    rowWeights[y + k] += curveValue;
                 }
             }
 
@@ -252,17 +252,17 @@ void CellField::PlacePoints()
             int32_t minX = 0;
             int32_t minY = 0;
             for (int32_t j = 1; j < side; ++j) {
-                if (a[minX] > a[j]) {
+                if (columnWeights[minX] > columnWeights[j]) {
                     minX = j;
                 }
-                if (b[minY] > b[j]) {
+                if (rowWeights[minY] > rowWeights[j]) {
                     minY = j;
                 }
             }
             PointList()[i]->SetFirst(minX, minY);
 
-            const int32_t thresholdX = TruncScaled(a[minX]);
-            const int32_t thresholdY = TruncScaled(b[minY]);
+            const int32_t thresholdX = TruncScaled(columnWeights[minX]);
+            const int32_t thresholdY = TruncScaled(rowWeights[minY]);
             int32_t bestD = 0;
 
             /* X refinement: a column cx other than minX whose weight is above minX's (plus its threshold) and whose distances to the
@@ -272,27 +272,27 @@ void CellField::PlacePoints()
                 if (cx == minX) {
                     continue;
                 }
-                if (a[minX] + thresholdX <= a[cx]) {
+                if (columnWeights[minX] + thresholdX <= columnWeights[cx]) {
                     continue;
                 }
-                int32_t d0 = side + side;
-                int32_t d1 = side + side;
+                int32_t nearestAtMin = side + side;
+                int32_t nearestAtCandidate = side + side;
                 for (int32_t j = 0; j < i; ++j) {
-                    int32_t xj = 0;
-                    int32_t yj = 0;
-                    PointList()[j]->GetFirst(&xj, &yj);
-                    const int32_t dist0 = Abs32(yj - minY) + Abs32(xj - minX);
-                    if (dist0 < d0) {
-                        d0 = dist0;
+                    int32_t earlierX = 0;
+                    int32_t earlierY = 0;
+                    PointList()[j]->GetFirst(&earlierX, &earlierY);
+                    const int32_t distanceToMin = Abs32(earlierY - minY) + Abs32(earlierX - minX);
+                    if (distanceToMin < nearestAtMin) {
+                        nearestAtMin = distanceToMin;
                     }
-                    const int32_t dist1 = Abs32(xj - cx) + Abs32(yj - minY);
-                    if (dist1 < d1) {
-                        d1 = dist1;
+                    const int32_t distanceToCandidate = Abs32(earlierX - cx) + Abs32(earlierY - minY);
+                    if (distanceToCandidate < nearestAtCandidate) {
+                        nearestAtCandidate = distanceToCandidate;
                     }
                 }
-                if (d1 > d0 && d1 > bestD) {
+                if (nearestAtCandidate > nearestAtMin && nearestAtCandidate > bestD) {
                     refinedX = cx;
-                    bestD = d1;
+                    bestD = nearestAtCandidate;
                 }
             }
 
@@ -302,27 +302,27 @@ void CellField::PlacePoints()
                 if (cy == minY) {
                     continue;
                 }
-                if (b[minY] + thresholdY <= b[cy]) {
+                if (rowWeights[minY] + thresholdY <= rowWeights[cy]) {
                     continue;
                 }
-                int32_t d0 = side + side;
-                int32_t d1 = side + side;
+                int32_t nearestAtMin = side + side;
+                int32_t nearestAtCandidate = side + side;
                 for (int32_t j = 0; j < i; ++j) {
-                    int32_t xj = 0;
-                    int32_t yj = 0;
-                    PointList()[j]->GetFirst(&xj, &yj);
-                    const int32_t dist0 = Abs32(xj - refinedX) + Abs32(yj - minY);
-                    if (dist0 < d0) {
-                        d0 = dist0;
+                    int32_t earlierX = 0;
+                    int32_t earlierY = 0;
+                    PointList()[j]->GetFirst(&earlierX, &earlierY);
+                    const int32_t distanceToMin = Abs32(earlierX - refinedX) + Abs32(earlierY - minY);
+                    if (distanceToMin < nearestAtMin) {
+                        nearestAtMin = distanceToMin;
                     }
-                    const int32_t dist1 = Abs32(yj - cy) + Abs32(xj - refinedX);
-                    if (dist1 < d1) {
-                        d1 = dist1;
+                    const int32_t distanceToCandidate = Abs32(earlierY - cy) + Abs32(earlierX - refinedX);
+                    if (distanceToCandidate < nearestAtCandidate) {
+                        nearestAtCandidate = distanceToCandidate;
                     }
                 }
-                if (d1 > d0 && d1 > bestD) {
+                if (nearestAtCandidate > nearestAtMin && nearestAtCandidate > bestD) {
                     refinedY = cy;
-                    bestD = d1;
+                    bestD = nearestAtCandidate;
                 }
             }
 
@@ -333,8 +333,8 @@ void CellField::PlacePoints()
         }
     }
 
-    MapGenAllocator::Free(a);
-    MapGenAllocator::Free(b);
+    MapGenAllocator::Free(columnWeights);
+    MapGenAllocator::Free(rowWeights);
 
     /* the extra cells: count = ftol(Extent * 0.01f * side * side - count0), each set from a random start that is free */
     const int32_t sideSquared = side * side;

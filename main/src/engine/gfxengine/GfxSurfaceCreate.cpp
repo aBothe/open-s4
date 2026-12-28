@@ -11,13 +11,13 @@
  *                    0x800 SYSTEMMEMORY, 0x1000 TEXTURE, 0x2000 3DDEVICE, 0x4000 VIDEOMEMORY
  * Parameters (the names are deduced from the paths below, not from the original's symbols):
  *   width, height       the surface size
- *   useVideoMemory      a4: 0 asks for system memory in the original, else video memory
- *   wants3DDevice       a5: adds DDSCAPS_3DDEVICE (0x2000) to a non-texture surface, and to the primary 0x218 path (0x2218)
- *   isTexture           a6: TEXTURE caps; with pixelFormatKind 2 the 4444 format (alpha mask)
- *   pixelFormatKind     a7: 1 is 555 (15-bit), 2 the 4444 format for textures, other is 565 (16-bit)
- *   isPrimary           a8: the primary surface path (PRIMARYSURFACE)
- *   wantsBackBuffer     a10: with isPrimary, FLIP|COMPLEX and one back buffer (0x21 and 0x218)
- *   wantsFlipChain      a9 with a10 (offscreen path): video memory flip chain with BACKBUFFERCOUNT (caps 0x4018, flags 0x1027)
+ *   useVideoMemory      0 asks for system memory in the original, else video memory
+ *   wants3DDevice       adds DDSCAPS_3DDEVICE (0x2000) to a non-texture surface, and to the primary 0x218 path (0x2218)
+ *   isTexture           TEXTURE caps; with pixelFormatKind 2 the 4444 format (alpha mask)
+ *   pixelFormatKind     1 is 555 (15-bit), 2 the 4444 format for textures, other is 565 (16-bit)
+ *   isPrimary           the primary surface path (PRIMARYSURFACE)
+ *   wantsBackBuffer     with isPrimary, FLIP|COMPLEX and one back buffer (0x21 and 0x218)
+ *   wantsFlipChain      with wantsBackBuffer (offscreen path): video memory flip chain with BACKBUFFERCOUNT (caps 0x4018, flags 0x1027)
  */
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"

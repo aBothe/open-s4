@@ -12,25 +12,25 @@ namespace {
 /* the constant at 0x1A8080A0 (20.0f, the word before the 0x1A8080A4 table) */
 const float kTwenty = 20.0f;
 
-int32_t AbsOf(int32_t v)
+int32_t AbsOf(int32_t value)
 {
-    return v < 0 ? -v : v;
+    return value < 0 ? -value : value;
 }
 } /* namespace */
 
-/* 0x1A802F60 (thiscall, ret 0x24): the base gets (a1, a2, a3, a4, a6, a7, a8, a9) (the listing pushes them in that order);
- * after the call: dl = byte a5 -> [+0x3C]; vtable 0x1A8080A4; half = (W + H) / 2 -> [+0x2C]; fild half; fdivr 20.0f;
+/* 0x1A802F60 (thiscall, ret 0x24): the base gets (left, top, right, bottom, paintValue, margin, side, grid) (the listing pushes them in that order);
+ * after the call: dl = byte flag -> [+0x3C]; vtable 0x1A8080A4; half = (W + H) / 2 -> [+0x2C]; fild half; fdivr 20.0f;
  * [+0x30] = X0 + W/2; [+0x34] = Y0 + H/2; fstp dword [+0x38]. */
-MapGenDiamondF *MapGenDiamondF::Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5,
-                                          int32_t a6, int32_t a7, int32_t a8, WordGrid *a9)
+MapGenDiamondF *MapGenDiamondF::Construct(int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t flag,
+                                          int32_t paintValue, int32_t margin, int32_t side, WordGrid *grid)
 {
-    MapGenDiamond::Construct(a1, a2, a3, a4, a6, a7, a8, a9);
-    Flag = static_cast<uint8_t>(a5);
+    MapGenDiamond::Construct(left, top, right, bottom, paintValue, margin, side, grid);
+    Flag = static_cast<uint8_t>(flag);
     vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A8080A4u));
 
-    const int32_t w = X1 - X0;
-    const int32_t h = Y1 - Y0;
-    HalfSum = (w + h) / 2;
+    const int32_t width = X1 - X0;
+    const int32_t height = Y1 - Y0;
+    HalfSum = (width + height) / 2;
 
     float ratio = 0.0f;
     const int32_t half = HalfSum;
@@ -43,8 +43,8 @@ MapGenDiamondF *MapGenDiamondF::Construct(int32_t a1, int32_t a2, int32_t a3, in
         : "memory");
     Ratio = ratio;
 
-    MidX = X0 + w / 2;
-    MidY = Y0 + h / 2;
+    MidX = X0 + width / 2;
+    MidY = Y0 + height / 2;
     return this;
 }
 
@@ -66,8 +66,8 @@ void MapGenDiamondF::Stamp(int32_t x, int32_t y)
  *   d = |x - [+0x30]| + |y - [+0x34]|
  *   fild d; fld st0; fmul dword [+0x38]; fcomp dword [0x1A8080A0 = 20.0f]
  *   if (st0 >= 20.0f): cell.Value++ (inc cl) and exit
- *   random: seed = Next() (count++, seed = seed * 0x6C078965 + 1); rem = (seed >> 16) % 3 (unsigned div)
- *           st0 = d * Ratio; fsubr 20.0f (20 - d * Ratio); fiadd rem; fiadd cell.Value; call _ftol; cell.Value = al
+ *   random: seed = Next() (count++, seed = seed * 0x6C078965 + 1); remainder = (seed >> 16) % 3 (unsigned div)
+ *           st0 = distance * Ratio; fsubr 20.0f (20 - distance * Ratio); fiadd remainder; fiadd cell.Value; call _ftol; cell.Value = al
  * The float work is inline x87 (the product is kept at double precision, as the 53-bit control word keeps it). */
 void MapGenDiamondF::ShadeCell(int32_t x, int32_t y)
 {
@@ -83,7 +83,7 @@ void MapGenDiamondF::ShadeCell(int32_t x, int32_t y)
     if (Flag == 0)
         return;
 
-    const int32_t d = AbsOf(x - MidX) + AbsOf(y - MidY);
+    const int32_t distance = AbsOf(x - MidX) + AbsOf(y - MidY);
 
     double product = 0.0;
     __asm__ volatile(
@@ -91,7 +91,7 @@ void MapGenDiamondF::ShadeCell(int32_t x, int32_t y)
         "fmuls   %[ratio]\n\t"
         "fstpl   %[out]\n\t"
         : [out] "=m"(product)
-        : [d] "m"(d), [ratio] "m"(Ratio)
+        : [d] "m"(distance), [ratio] "m"(Ratio)
         : "memory");
 
     if (!(product < static_cast<double>(kTwenty))) {
@@ -100,7 +100,7 @@ void MapGenDiamondF::ShadeCell(int32_t x, int32_t y)
     }
 
     const uint32_t seed = MapGenLcg::Current()->Next();
-    const int32_t rem = static_cast<int32_t>((seed >> 16) % 3u);
+    const int32_t remainder = static_cast<int32_t>((seed >> 16) % 3u);
     const int32_t value = cells[centre].Value;
 
     double result = 0.0;
@@ -112,7 +112,7 @@ void MapGenDiamondF::ShadeCell(int32_t x, int32_t y)
         "fiaddl  %[value]\n\t"
         "fstpl   %[out]\n\t"
         : [out] "=m"(result)
-        : [d] "m"(d), [ratio] "m"(Ratio), [twenty] "m"(kTwenty), [rem] "m"(rem), [value] "m"(value)
+        : [d] "m"(distance), [ratio] "m"(Ratio), [twenty] "m"(kTwenty), [rem] "m"(remainder), [value] "m"(value)
         : "memory");
 
     cells[centre].Value = static_cast<uint8_t>(static_cast<int32_t>(result));
@@ -122,9 +122,9 @@ void MapGenDiamondF::ShadeCell(int32_t x, int32_t y)
 } /* namespace engine */
 
 engine::mapgenerator::MapGenDiamondF *CC_THISCALL MapGenHook_MapGenDiamondF_Construct(engine::mapgenerator::MapGenDiamondF *self,
-    int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, int32_t a8, engine::mapgenerator::WordGrid *a9)
+    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t flag, int32_t paintValue, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid)
 {
-    return self->Construct(a1, a2, a3, a4, a5, a6, a7, a8, a9);
+    return self->Construct(left, top, right, bottom, flag, paintValue, margin, side, grid);
 }
 
 void CC_THISCALL MapGenHook_MapGenDiamondF_Stamp(engine::mapgenerator::MapGenDiamondF *self, int32_t x, int32_t y)

@@ -59,8 +59,8 @@ CFreeWorkerRole *CFreeWorkerRole::Construct()
     byte2C = 0;
     byte2D = 0;
     word2E = 0;
-    field30 = 0;
-    field34 = 0;
+    walkIncrementX = 0;
+    walkIncrementY = 0;
     return this;
 }
 
@@ -98,8 +98,8 @@ CFreeWorkerRole *CFreeWorkerRole::ConstructForLoad(msvc6::IStream &stream)
     byte2C = static_cast<uint8_t>(raw);
     stream >> (&raw);
     byte2D = static_cast<uint8_t>(raw);
-    field30 = __builtin_bit_cast(uint32_t, readFloatToken());
-    field34 = __builtin_bit_cast(uint32_t, readFloatToken());
+    walkIncrementX = __builtin_bit_cast(uint32_t, readFloatToken());
+    walkIncrementY = __builtin_bit_cast(uint32_t, readFloatToken());
     stream >> (&word2E);
 
     onThrow.Dismiss();
@@ -268,40 +268,40 @@ void CFreeWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
     case 0: {
         const unsigned b7 = static_cast<uint8_t>(frames);
         if (b7 != 0) {
-            const unsigned sum = static_cast<uint16_t>(elapsedTicks) + frame;
-            const uint8_t rem = static_cast<uint8_t>(sum % b7);
-            frame = rem;
-            if (rem == 0 && b7 > 1)
+            const unsigned framesWithTicks = static_cast<uint16_t>(elapsedTicks) + frame;
+            const uint8_t remainingFrame = static_cast<uint8_t>(framesWithTicks % b7);
+            frame = remainingFrame;
+            if (remainingFrame == 0 && b7 > 1)
                 frame = 1;
         } else {
             frame = 0;
         }
         /* elapsedTicks times: the walk target (+0x24, +0x28) gains the steps (+0x30, +0x34) */
-        const unsigned count = static_cast<uint16_t>(elapsedTicks);
-        for (unsigned i = 0; i < count; ++i) {
-            walkX = walkX + __builtin_bit_cast(float, field30);
-            walkY = walkY + __builtin_bit_cast(float, field34);
+        const unsigned tickCount = static_cast<uint16_t>(elapsedTicks);
+        for (unsigned i = 0; i < tickCount; ++i) {
+            walkX = walkX + __builtin_bit_cast(float, walkIncrementX);
+            walkY = walkY + __builtin_bit_cast(float, walkIncrementY);
         }
         break;
     }
     case 4:
     case 21: {
-        const uint8_t a = frame;
-        const uint16_t w = static_cast<uint16_t>(elapsedTicks);
-        if (a <= w)
+        const uint8_t walkFrame = frame;
+        const uint16_t elapsed = static_cast<uint16_t>(elapsedTicks);
+        if (walkFrame <= elapsed)
             frame = 0;
         else
-            frame = static_cast<uint8_t>(a - static_cast<uint8_t>(w));
+            frame = static_cast<uint8_t>(walkFrame - static_cast<uint8_t>(elapsed));
         break;
     }
     case 5:
     case 22: {
-        const unsigned t = static_cast<uint16_t>(elapsedTicks) + frame;
-        const unsigned b = static_cast<uint8_t>(frames);
-        if (t < b)
-            frame = static_cast<uint8_t>(t);
-        else if (b != 0)
-            frame = static_cast<uint8_t>(b - 1);
+        const unsigned advancedFrame = static_cast<uint16_t>(elapsedTicks) + frame;
+        const unsigned frameLimit = static_cast<uint8_t>(frames);
+        if (advancedFrame < frameLimit)
+            frame = static_cast<uint8_t>(advancedFrame);
+        else if (frameLimit != 0)
+            frame = static_cast<uint8_t>(frameLimit - 1);
         else
             frame = 0;
         break;
@@ -320,8 +320,8 @@ void CFreeWorkerRole::Dump(msvc6::OStream &stream)
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<int>(static_cast<uint8_t>(byte2C)) << ' ';
     stream << ' ' << static_cast<int>(static_cast<uint8_t>(byte2D)) << ' ';
-    stream.OutFloatBits(field30);
-    stream.OutFloatBits(field34);
+    stream.OutFloatBits(walkIncrementX);
+    stream.OutFloatBits(walkIncrementY);
     stream << ' ' << word2E << ' ';
 }
 
@@ -660,8 +660,8 @@ void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
         float f30 = 0.0f;
         float f34 = 0.0f;
         const int32_t m9 = WalkStepsOfStateZero(stepX, stepY, walkX, walkY, &f30, &f34);
-        field30 = __builtin_bit_cast(uint32_t, f30);
-        field34 = __builtin_bit_cast(uint32_t, f34);
+        walkIncrementX = __builtin_bit_cast(uint32_t, f30);
+        walkIncrementY = __builtin_bit_cast(uint32_t, f34);
         duration = static_cast<int8_t>(m9);
         settler->RegisterForLogicUpdate(m9 > 0 ? 9 : 1);
         return;

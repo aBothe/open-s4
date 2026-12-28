@@ -99,8 +99,8 @@ public:
         uint16_t next;            /* +0x3A the next entry of the cell chain or of the free list (0: none) */
 
         /* 0x4A2650 (thiscall, six stack arguments, ret 0x18): kind 7 (animal). The screen offsets of (x, y) are stored as floats
-           in targetX and targetY; the frame count is the lifetime; the start tick is the clock's tick plus a6. */
-        void Fill(int32_t a1, int32_t a2, int32_t mapX, int32_t mapY, int32_t a5, int32_t a6);
+           in targetX and targetY; the frame count is the lifetime; the start tick is the clock's tick plus tickOffset. */
+        void Fill(int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset);
 
         /* stores the screen offsets of the map position (mapX, mapY) as floats in targetX and targetY (the convention of the
            fills; the engine's ConvertMapPositionToWorldScreenOffsets, see the object at 0xA32A08) */
@@ -207,9 +207,9 @@ public:
     void UnlinkEntry(int32_t index);
 
     /* 0x4A3C60 (thiscall, four stack arguments, ret 0x10; eax result; the name is a guess): index 0 gives 0. Else UnlinkEntry,
-       Entry::SetTarget of the entry with (index, a2, a3) as (mapX, mapY, flag), then LinkEntry. The fourth argument is not
+       Entry::SetTarget of the entry with (index, targetX, targetY), then LinkEntry. The fourth argument is not
        read. */
-    int32_t RefillEntry(int32_t index, int32_t a2, int32_t a3, int32_t a4);
+    int32_t RefillEntry(int32_t index, int32_t targetX, int32_t targetY, int32_t unusedArg4);
 
     /* 0x4A3D60 (thiscall, three stack arguments, ret 0xC; eax result; the name is a guess): 0 for index 0 or >= 0x1000, and
        for a source entry of kind 0 or 0xB. Else the free-list head is unlinked, filled by Entry::FillFromSource (0x4A2DF0)
@@ -222,8 +222,8 @@ public:
     int32_t FillFreeHeadSpan(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6);
 
     /* 0x4A3DE0 (thiscall, three stack arguments, ret 0xC; the name is a guess): for an index 1..0xFFF whose entry is kind 0xB,
-       stores a2 at screenX and a3 at screenY (the pair of a partnered entry). */
-    void SetPartnerPair(uint32_t index, int32_t a2, int32_t a3);
+       stores pairScreenX at screenX and pairScreenY at screenY (the pair of a partnered entry). */
+    void SetPartnerPair(uint32_t index, int32_t pairScreenX, int32_t pairScreenY);
 
     /* 0x4A3E20 (thiscall, one stack argument, ret 4): for an index whose entry is kind 0xB and whose partner (partnerOrScale)
        is in 1..0xFFF with a kind other than 0 and 0xB, the entry is unlinked, refilled from the partner by Entry::CopyFrom
@@ -274,7 +274,7 @@ public:
 
     /* 0x4A30D0 (thiscall, five arguments, ret 0x14; vtable slot 0): the five arguments are clamped to 0..0x3FF and stored at
        limits. The clock's tick is stored at tick; cursorPos and cursorRow become -1 and ringPos 0. */
-    void SetLimits(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5);
+    void SetLimits(int32_t firstLimit, int32_t secondLimit, int32_t thirdLimit, int32_t fourthLimit, int32_t fifthLimit);
 
     /* 0x4A3180 (thiscall, one argument, ret 4; vtable slot 1): pos >> 4 is the row. When it differs from cursorRow, the 16
        group counts are cleared and the cells of that row from limits[0] (minus 1) to limits[4] (plus 1) are walked. Each
@@ -328,12 +328,12 @@ public:
     /* 0x4A3750 (thiscall, seven stack arguments, ret 0x1C; eax result; vtable slot 4): when x and y are both below the bound
        at 0x6829A8 and the free-list head is not 0, the head is unlinked, filled as a resource (Entry::FillResource), linked
        again, and the result is its lifetime plus tickOffset. Otherwise the result is tickOffset, or 1 when that is 0. */
-    int32_t PlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag);
+    int32_t PlaceResourceEntry(int32_t resource, int32_t soundIdArgument, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag);
 
     /* 0x4A3960 (thiscall, six stack arguments, ret 0x18; eax result; vtable slot 5): when job is not 0 and the free-list head
        is not 0, the head is unlinked, filled as a settler (Entry::FillSettler), linked again, and the result is its lifetime
        plus tickOffset. Otherwise the result is tickOffset. */
-    int32_t PlaceSettlerEntry(int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
+    int32_t PlaceSettlerEntry(int32_t job, int32_t soundIdArgument, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
 
     /* 0x4A3870 (thiscall, three stack arguments, ret 0xC; eax result; vtable slot 7): a move from the packed point 'from' to
        'to'. The result of PlaceResourceEntry (resource 0x14 at from) is the tick. When the free list is empty that result is
@@ -344,32 +344,32 @@ public:
     /* 0x4A38F0 (thiscall, six stack arguments, ret 0x18; eax result; vtable slot 8): when the free-list head is 0 the last
        argument is the result. Otherwise the head is unlinked, filled with Entry::Fill, linked again, and the result is its
        lifetime plus the last argument. */
-    __attribute__((noinline)) int32_t PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
+    __attribute__((noinline)) int32_t PlaceEntry(int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset);
     /* vtable slot 8 (PlaceEntry; thiscall, six stack arguments, ret 0x18; eax result) */
-    int32_t CallPlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+    int32_t CallPlaceEntry(int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset)
     {
         S4R_COUNT_WRAPPER(CEffects_PlaceEntry);
         if (S4R_WRAPPER_VIRTUAL(CEffects_PlaceEntry))
-            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 8))(this, a1, a2, a3, a4, a5, a6);
-        return PlaceEntry(a1, a2, a3, a4, a5, a6);
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 8))(this, animalType, soundIdArgument, mapX, mapY, directionArgument, tickOffset);
+        return PlaceEntry(animalType, soundIdArgument, mapX, mapY, directionArgument, tickOffset);
     }
 
     /* vtable slot 4 (PlaceResourceEntry; thiscall, seven stack arguments, ret 0x1C; eax result) */
-    int32_t CallPlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
+    int32_t CallPlaceResourceEntry(int32_t resource, int32_t soundIdArgument, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
     {
         S4R_COUNT_WRAPPER(CEffects_PlaceResourceEntry);
         if (S4R_WRAPPER_VIRTUAL(CEffects_PlaceResourceEntry))
-            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 4))(this, resource, a2, x, y, tickOffset, frameOverride, flag);
-        return PlaceResourceEntry(resource, a2, x, y, tickOffset, frameOverride, flag);
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 4))(this, resource, soundIdArgument, x, y, tickOffset, frameOverride, flag);
+        return PlaceResourceEntry(resource, soundIdArgument, x, y, tickOffset, frameOverride, flag);
     }
 
     /* vtable slot 5 (PlaceSettlerEntry; thiscall, six stack arguments, ret 0x18; eax result) */
-    int32_t CallPlaceSettlerEntry(int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
+    int32_t CallPlaceSettlerEntry(int32_t job, int32_t soundIdArgument, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
     {
         S4R_COUNT_WRAPPER(CEffects_PlaceSettlerEntry);
         if (S4R_WRAPPER_VIRTUAL(CEffects_PlaceSettlerEntry))
-            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 5))(this, job, a2, x, y, record, tickOffset);
-        return PlaceSettlerEntry(job, a2, x, y, record, tickOffset);
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 5))(this, job, soundIdArgument, x, y, record, tickOffset);
+        return PlaceSettlerEntry(job, soundIdArgument, x, y, record, tickOffset);
     }
 
     /* vtable slot 9 (ReleaseEntry; thiscall, one stack argument, ret 4) */
@@ -415,12 +415,12 @@ public:
     }
 
     /* vtable slot 15 (RefillEntry; thiscall, four stack arguments, ret 0x10; eax result) */
-    int32_t CallRefillEntry(int32_t index, int32_t a2, int32_t a3, int32_t a4)
+    int32_t CallRefillEntry(int32_t index, int32_t targetX, int32_t targetY, int32_t unusedArg4)
     {
         S4R_COUNT_WRAPPER(CEffects_RefillEntry);
         if (S4R_WRAPPER_VIRTUAL(CEffects_RefillEntry))
-            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 15))(this, index, a2, a3, a4);
-        return RefillEntry(index, a2, a3, a4);
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 15))(this, index, targetX, targetY, unusedArg4);
+        return RefillEntry(index, targetX, targetY, unusedArg4);
     }
 
     /* vtable slot 20 (FillFromFreeHead; thiscall, three stack arguments, ret 0xC; eax result) */
@@ -433,14 +433,14 @@ public:
     }
 
     /* vtable slot 21 (SetPartnerPair; thiscall, three stack arguments, ret 0xC) */
-    void CallSetPartnerPair(uint32_t index, int32_t a2, int32_t a3)
+    void CallSetPartnerPair(uint32_t index, int32_t pairScreenX, int32_t pairScreenY)
     {
         S4R_COUNT_WRAPPER(CEffects_SetPartnerPair);
         if (S4R_WRAPPER_VIRTUAL(CEffects_SetPartnerPair)) {
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t)>(VFUNC(this, 21))(this, index, a2, a3);
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t)>(VFUNC(this, 21))(this, index, pairScreenX, pairScreenY);
             return;
         }
-        SetPartnerPair(index, a2, a3);
+        SetPartnerPair(index, pairScreenX, pairScreenY);
     }
 
     /* vtable slot 22 (RefillFromPartner; thiscall, one stack argument, ret 4) */
@@ -522,10 +522,10 @@ void CC_THISCALL S4R_CEffects_SetEntryScale(game::CEffects *self, int32_t index,
 void CC_THISCALL S4R_CEffects_SetEntryDirection(game::CEffects *self, int32_t index, int32_t value);
 void CC_THISCALL S4R_CEffects_LinkEntry(game::CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_UnlinkEntry(game::CEffects *self, int32_t index);
-int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index, int32_t a2, int32_t a3, int32_t a4);
+int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index, int32_t targetX, int32_t targetY, int32_t unusedArg4);
 int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(game::CEffects *self, uint32_t arg1, uint32_t index, uint32_t arg3);
 int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(game::CEffects *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6);
-void CC_THISCALL S4R_CEffects_SetPartnerPair(game::CEffects *self, uint32_t index, int32_t a2, int32_t a3);
+void CC_THISCALL S4R_CEffects_SetPartnerPair(game::CEffects *self, uint32_t index, int32_t pairScreenX, int32_t pairScreenY);
 void CC_THISCALL S4R_CEffects_RefillFromPartner(game::CEffects *self, uint32_t index);
 uint8_t CC_THISCALL S4R_CEffects_TakePartnerFlag(game::CEffects *self, uint32_t index);
 void CC_THISCALL S4R_CEffects_SweepEntries(game::CEffects *self);
@@ -533,7 +533,7 @@ void CC_THISCALL S4R_CEffects_SweepCellsFromCursor(game::CEffects *self);
 void CC_THISCALL S4R_CEffects_ReleaseMember(game::CEffects *self);
 void CC_THISCALL S4R_CEffects_FreeEntry(game::CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseEntry(game::CEffects *self, int32_t index);
-void CC_THISCALL S4R_CEffects_Entry_Fill(game::CEffects::Entry *self, int32_t a1, int32_t a2, int32_t mapX, int32_t mapY, int32_t a5, int32_t a6);
+void CC_THISCALL S4R_CEffects_Entry_Fill(game::CEffects::Entry *self, int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset);
 void CC_THISCALL S4R_CEffects_Entry_CopyFrom(game::CEffects::Entry *self, const game::CEffects::Entry *src);
 void CC_FASTCALL S4R_CEffects_Entry_FillImageFrame(game::CEffects::Entry *self, void *out, uint32_t arg);
 void CC_THISCALL S4R_CEffects_Entry_FillFromSource(game::CEffects::Entry *self, uint32_t id, uint32_t index, const game::CEffects::Entry *src, uint32_t flag);
@@ -542,11 +542,11 @@ void CC_THISCALL S4R_CEffects_Entry_FillSettler(game::CEffects::Entry *self, int
 void CC_THISCALL S4R_CEffects_Entry_FillMove(game::CEffects::Entry *self, uint32_t from, uint32_t to, int32_t tickOffset);
 /* 0x4A22C0 (thiscall, six stack arguments, ret 0x18; eax result: the kind): thunk to Entry::FillFromRecord */
 uint32_t CC_THISCALL S4R_CEffects_Entry_FillFromRecord(game::CEffects::Entry *self, uint32_t recordIndex, uint32_t fromPoint, uint32_t toPoint, int32_t tickOffset, int32_t offsetX, int32_t offsetY);
-int32_t CC_THISCALL S4R_CEffects_PlaceEntry(game::CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
-int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(game::CEffects *self, int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag);
-int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(game::CEffects *self, int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
+int32_t CC_THISCALL S4R_CEffects_PlaceEntry(game::CEffects *self, int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset);
+int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(game::CEffects *self, int32_t resource, int32_t soundIdArgument, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag);
+int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(game::CEffects *self, int32_t job, int32_t soundIdArgument, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
 int32_t CC_THISCALL S4R_CEffects_PlaceMoveEntry(game::CEffects *self, uint32_t from, uint32_t to, int32_t tickOffset);
-void CC_THISCALL S4R_CEffects_SetLimits(game::CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5);
+void CC_THISCALL S4R_CEffects_SetLimits(game::CEffects *self, int32_t firstLimit, int32_t secondLimit, int32_t thirdLimit, int32_t fourthLimit, int32_t fifthLimit);
 uint32_t CC_THISCALL S4R_CEffects_PopRing(game::CEffects *self);
 int32_t CC_THISCALL S4R_CEffects_ReturnZero(game::CEffects *self, int32_t arg);
 game::CEffects *S4R_CEffects_Create(void);

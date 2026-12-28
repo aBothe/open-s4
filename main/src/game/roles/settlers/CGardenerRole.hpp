@@ -89,7 +89,7 @@ public:
     static bool TestCell(int x, int y, int searchType, bool flag);
 
     /* 0x44C5A0 (thiscall, two arguments: the settler, the search type; ret 8; returns al): the search of the best cell of the
-       window of the spiral table (dword50 to dword50 + 0x30), the sector key of the settler's cell. The EH-free body is the
+       window of the spiral table (spiralBase to spiralBase + 0x30), the sector key of the settler's cell. The EH-free body is the
        original's; see the .cpp. */
     bool SearchCell(game::simulation::ObjectBase *settler, int searchType);
 
@@ -118,8 +118,8 @@ public:
         int     targetY;    /* +0x40: the target cell y (set by the handler, zeroed by Start) */
         int     cellX;      /* +0x44: the cell mark x (-1 = none); the release clears its bit (ROLE_CELL_BIT_RELEASE) */
         int     cellY;      /* +0x48: the cell mark y (-1 = none) */
-        int     dword4C;    /* +0x4C: a counter of the logic step (zeroed by Start; the logic is original) */
-        int     dword50;    /* +0x50: an accumulator of the logic step, +0x30 per step (zeroed by Start) */
+        int     roundCount;    /* +0x4C: a counter of the logic step (zeroed by Start; the logic is original) */
+        int     spiralBase;    /* +0x50: an accumulator of the logic step, +0x30 per step (zeroed by Start) */
     };
 
     Fields fields;  /* at +0x30 (ISettlerRole is 0x30 bytes) */
@@ -131,8 +131,8 @@ static_assert(offsetof(CGardenerRole::Fields, targetX) == 0x0C, "targetX at +0x3
 static_assert(offsetof(CGardenerRole::Fields, targetY) == 0x10, "targetY at +0x40");
 static_assert(offsetof(CGardenerRole::Fields, cellX) == 0x14, "cellX at +0x44");
 static_assert(offsetof(CGardenerRole::Fields, cellY) == 0x18, "cellY at +0x48");
-static_assert(offsetof(CGardenerRole::Fields, dword4C) == 0x1C, "dword4C at +0x4C");
-static_assert(offsetof(CGardenerRole::Fields, dword50) == 0x20, "dword50 at +0x50");
+static_assert(offsetof(CGardenerRole::Fields, roundCount) == 0x1C, "roundCount at +0x4C");
+static_assert(offsetof(CGardenerRole::Fields, spiralBase) == 0x20, "spiralBase at +0x50");
 static_assert(sizeof(CGardenerRole) == 0x54, "the gardener object is 0x54 bytes (0x40AE80)");
 
 }

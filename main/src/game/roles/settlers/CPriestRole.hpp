@@ -115,14 +115,14 @@ public:
 
     /* the role's own fields (from +0x30; +0x18 to +0x2C are the ISettlerRole fields) */
     game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
-    int      target3C;   /* +0x3C: the index of the current target; -1 = none (the constructor sets -1) */
+    int      selectedSpell;   /* +0x3C: the spell chosen for the cast (0 to 7, passed as the spell of CastSpell and Threshold); -1 = none (the constructor sets -1) */
 };
 
 /* the class adds fields to ISettlerRole (which has fields), so it is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CPriestRole, queue) == 0x30, "queue");
-static_assert(offsetof(CPriestRole, target3C) == 0x3C, "target3C");
+static_assert(offsetof(CPriestRole, selectedSpell) == 0x3C, "selectedSpell");
 #pragma clang diagnostic pop
 static_assert(sizeof(CPriestRole) == 0x40, "the priest role object is allocated with 0x40 bytes (push 0x40 in 0x45614F)");
 

@@ -80,3 +80,8 @@ void CC_CDECL S4R_NameValueMapHolder_ReleaseTable()
 {
     game::names::NameValueMapHolder::ReleaseTable();
 }
+
+void CC_CDECL S4R_NameValueMapHolder_Destroy()
+{
+    game::names::NameValueMapHolder::Destroy();
+}

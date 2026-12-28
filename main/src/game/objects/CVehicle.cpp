@@ -127,7 +127,7 @@ void CVehicle::AdvanceMotion()
     const uint8_t kind = kindByte;
     if (kind == 16) {
         /* kind 16: the counter at +0x24 keeps the remainder of its step (the step is the modulus at +0x69) */
-        frame = (uint8_t)((frame + delta) % byte69);
+        frame = (uint8_t)((frame + delta) % gfxFrameCount);
         return;
     }
     if (kind != 6 && kind != 17) {
@@ -139,10 +139,10 @@ void CVehicle::AdvanceMotion()
     }
     uint32_t remainder;
     if (this->HasNoFlag(ObjectFlags::Bit18)) {
-        remainder = (frame + delta) % byte69;
+        remainder = (frame + delta) % gfxFrameCount;
     } else {
         /* the second counter at +0x68 with the modulus of twice the one at +0x69; the step's half is kept at +0x24 */
-        const uint32_t modulus = (uint32_t)byte69 << 1;
+        const uint32_t modulus = (uint32_t)gfxFrameCount << 1;
         remainder = (byte68 + delta) % modulus;
         byte68 = (uint8_t)remainder;
         remainder >>= 1;
@@ -591,7 +591,7 @@ void game::simulation::CVehicle::SetGfxJob(unsigned job)
     frame = 0;
     byte68 = 0;
     const game::RaceKind a = Race();
-    byte69 = (uint8_t)S4R_GfxFrames30(resources::CGfxManager::Current(), (int)static_cast<unsigned>(a), job);
+    gfxFrameCount = (uint8_t)S4R_GfxFrames30(resources::CGfxManager::Current(), (int)static_cast<unsigned>(a), job);
 }
 
 /* 0x46AA00 (see CVehicle.hpp): the kind byte is 0x11 or 0, and the state dword has bit 0x2000000 */
@@ -1349,7 +1349,7 @@ game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream 
         turnState = readLowByte();
         kindByte = readLowByte();
         byte68 = readLowByte();
-        byte69 = readLowByte();
+        gfxFrameCount = readLowByte();
         stepDivisor6A = readLowByte();
         ammoCount = readLowByte();
         taskCursor = readLowByte();

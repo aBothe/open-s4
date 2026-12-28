@@ -20,8 +20,8 @@ struct KindEntry {
     uint8_t  trigger;        /* +0x0D: the effect's sound frame */
     uint8_t  pad0E[2];
     int32_t  level;          /* +0x10: slot8 of the effect's def; signed: above zero the level part is set */
-    uint16_t word14;         /* +0x14: the effect's x; the word of the role at +0x168 */
-    uint16_t word16;         /* +0x16: the effect's y; the word of the role at +0x16A */
+    uint16_t effectX;        /* +0x14: the effect's x; the word of the role at +0x168 */
+    uint16_t effectY;        /* +0x16: the effect's y; the word of the role at +0x16A */
     uint8_t  levelLimit;     /* +0x18: the effect's duration */
     uint8_t  levelFlags;     /* +0x19: the effect's smoke */
     uint8_t  pad1A[2];

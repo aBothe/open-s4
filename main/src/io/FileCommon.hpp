@@ -40,7 +40,7 @@ io::MsvcFile *TrackedFopen(const char *name, const char *mode, const char *srcFi
 #define CBBFILEEXCEPTION_SIZE      0x118
 
 
-static inline io::MsvcFile *&FileFp(io::CFile *f) { return *(io::MsvcFile **)&f->field2c; }
+static inline io::MsvcFile *&FileFp(io::CFile *f) { return *(io::MsvcFile **)&f->msvcFile; }
 
 static inline void __attribute__((noinline)) ThrowFileException(io::FileExceptionCause cause, const char *name)
 {

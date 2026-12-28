@@ -56,7 +56,7 @@ public:
     int  GetGfxMode();             /* 0x18C05E00: the colour class global (0x18C39024) */
     int  GetOutputWidth();         /* 0x18C05E10: the configuration's width */
     int  GetOutputHeight();        /* 0x18C05E20: the configuration's height */
-    bool IsGfxEngineRebuilded();   /* 0x18C06B30: the device's flag6FB, read and cleared (true without a device) */
+    bool IsGfxEngineRebuilded();   /* 0x18C06B30: the device's rebuiltSinceLastCheck, read and cleared (true without a device) */
     int  GetCursorShape();         /* 0x18C0FA30: the cursor shape global; -1 reads as 0 and is stored as 0 */
     void EnableIconLayer(bool on); /* 0x18C06D20: the icon layer global (0x18C39079) */
 

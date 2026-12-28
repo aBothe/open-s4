@@ -77,10 +77,10 @@ uint8_t CC_CDECL S4R_AIMapCell_RingFreeOfFlag4_51DFE0(int32_t x, int32_t y, uint
 uint8_t CC_CDECL S4R_AIMapCell_RingAllFlag4_51E070(int32_t x, int32_t y, uint32_t ring); /* 0x51E070 (cdecl, three arguments, ret 0; al) */
 uint8_t CC_CDECL S4R_AIMapCell_NoForeignOwnerOnHighKind_51DF30(int32_t x, int32_t y, uint32_t ring, uint32_t player); /* 0x51DF30 (cdecl, four arguments, ret 0; al) */
 
-int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D150 (cdecl, four arguments) */
-int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D180 (cdecl, four arguments) */
-int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D1B0 (cdecl, four arguments) */
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t x, int32_t y, int32_t radius, uint32_t player); /* 0x51D150 (cdecl, four arguments) */
+int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t x, int32_t y, int32_t radius, uint32_t player); /* 0x51D180 (cdecl, four arguments) */
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t x, int32_t y, int32_t radius, uint32_t player); /* 0x51D1B0 (cdecl, four arguments) */
 int32_t CC_CDECL S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y, int32_t radius, uint32_t mask); /* 0x51DA40 (cdecl, plain ret) */
-int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D0F0 (cdecl, four arguments) */
-int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius4_51D120(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D120 (cdecl, four arguments) */
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(int32_t x, int32_t y, int32_t radius, uint32_t player); /* 0x51D0F0 (cdecl, four arguments) */
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius4_51D120(int32_t x, int32_t y, int32_t radius, uint32_t player); /* 0x51D120 (cdecl, four arguments) */
 #endif

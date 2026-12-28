@@ -123,13 +123,13 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
     if (state != 0x10 && state != 0x19)
         return;
 
-    int8_t counter = duration;
-    uint8_t limit = frames;
-    uint8_t take = (static_cast<int>(counter) > static_cast<int>(limit)) ? limit : static_cast<uint8_t>(counter);
-    int8_t left = static_cast<int8_t>(counter - take);
-    duration = left;
-    if (left > 0) {
-        settler->RegisterForLogicUpdate(take);
+    int8_t remainingDuration = duration;
+    uint8_t framesLimit = frames;
+    uint8_t ticksTaken = (static_cast<int>(remainingDuration) > static_cast<int>(framesLimit)) ? framesLimit : static_cast<uint8_t>(remainingDuration);
+    int8_t remainingAfterTake = static_cast<int8_t>(remainingDuration - ticksTaken);
+    duration = remainingAfterTake;
+    if (remainingAfterTake > 0) {
+        settler->RegisterForLogicUpdate(ticksTaken);
         return;
     }
 
@@ -140,11 +140,11 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
         }
     } else {
         /* the deco pool entry of the settler's kind (+0x20 low nibble) and its word at +0x0C; the table at 0x72E154 */
-        uint8_t *entry = game::roles::SettlerTypeEntry::At(settler->type + 70u * (static_cast<unsigned>(settler->Race()))).Record();
-        int x = (static_cast<int>(settler->pos) & 0xFFFF) - static_cast<int8_t>(entry[0x0D]);
-        int y = (static_cast<int>(settler->pos) >> 16) - static_cast<int8_t>(entry[0x0E]);
-        uint32_t old = dword2C;
-        game::simulation::CDecoObjects::Instance().RemoveAt(x, y, old, 0, 0); /* 0x40E9A0, original */
+        uint8_t *typeRecord = game::roles::SettlerTypeEntry::At(settler->type + 70u * (static_cast<unsigned>(settler->Race()))).Record();
+        int decoX = (static_cast<int>(settler->pos) & 0xFFFF) - static_cast<int8_t>(typeRecord[0x0D]);
+        int decoY = (static_cast<int>(settler->pos) >> 16) - static_cast<int8_t>(typeRecord[0x0E]);
+        uint32_t plantedDecoId = dword2C;
+        game::simulation::CDecoObjects::Instance().RemoveAt(decoX, decoY, plantedDecoId, 0, 0); /* 0x40E9A0, original */
         dword2C = 0;
     }
     ReleaseStep(settler);
@@ -156,18 +156,18 @@ void CMushroomFarmerRole::Update(game::simulation::ObjectBase *settler)
     game::simulation::MovingEntity &mover = MovingOf(settler);
     switch (state) {
     case 0x0D: {
-        int value = static_cast<int>(elapsedTicks) + static_cast<int>(mover.frame);
-        int divisor = static_cast<int>(static_cast<uint8_t>(frames));
-        mover.frame = static_cast<uint8_t>(value % divisor); /* idiv: the remainder; divisor 0 faults as in the original */
+        int frameSum = static_cast<int>(elapsedTicks) + static_cast<int>(mover.frame);
+        int framesPerCycle = static_cast<int>(static_cast<uint8_t>(frames));
+        mover.frame = static_cast<uint8_t>(frameSum % framesPerCycle); /* idiv: the remainder; divisor 0 faults as in the original */
         return;
     }
     case 0x15:
         mover.frame = static_cast<uint8_t>(mover.frame - static_cast<uint8_t>(elapsedTicks));
         return;
     case 0x16: {
-        uint8_t sum = static_cast<uint8_t>(mover.frame + static_cast<uint8_t>(elapsedTicks));
-        mover.frame = sum;
-        if (sum < static_cast<uint8_t>(frames))
+        uint8_t newFrame = static_cast<uint8_t>(mover.frame + static_cast<uint8_t>(elapsedTicks));
+        mover.frame = newFrame;
+        if (newFrame < static_cast<uint8_t>(frames))
             return;
         mover.frame = 0;
         return;
@@ -297,10 +297,10 @@ void game::roles::settlers::CMushroomFarmerRole::LogicStep(game::simulation::Obj
     case 33: {
         /* walk to the target: the target is the position plus the task's step; state 33 walks with the 0x2000 flag */
         mover.frame = 1;
-        const uint32_t x = static_cast<uint32_t>(targetPos.X()) & 0xFFFFu;
-        const int32_t y = targetPos.Y();
-        const uint32_t packed = (static_cast<uint32_t>(stepY + y) << 16) + static_cast<uint32_t>(static_cast<int32_t>(stepX));
-        const int target = static_cast<int>(x + packed);
+        const uint32_t targetX = static_cast<uint32_t>(targetPos.X()) & 0xFFFFu;
+        const int32_t targetY = targetPos.Y();
+        const uint32_t packed = (static_cast<uint32_t>(stepY + targetY) << 16) + static_cast<uint32_t>(static_cast<int32_t>(stepX));
+        const int target = static_cast<int>(targetX + packed);
         targetPos = game::map::MapPosition(target);
         WalkSettler(settler, target, state == 0x21 ? 0x2000 : 0);
         state = 6;

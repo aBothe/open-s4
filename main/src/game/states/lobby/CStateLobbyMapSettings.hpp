@@ -65,11 +65,11 @@ public:
     static ::game::states::CGameState *CC_CDECL Create(int flag); /* 0x4d18f0 */
 
     uint8_t  flag;       /* +0x04: the flag the factory passes (0 or not) */
-    uint32_t word08;     /* +0x08: 0 (the ctor) */
-    uint8_t  byte0C;     /* +0x0C: 1 (the ctor) */
+    uint32_t sortKind;   /* +0x08: the key kind of the map list's sort, 0 (the ctor); the list's key click sets it (kEventSortKey) */
+    uint8_t  isSortInverted; /* +0x0C: 1 (the ctor); a click on the same key toggles it, a new key sets it to 1 */
     int      dialogId;   /* +0x10: 3 when the flag is set, 0x12 otherwise (set by Open, read by the dtor) */
 };
-/* the member offsets (flag +0x04, word08 +0x08, byte0C +0x0C, dialogId +0x10) are not asserted: offsetof is not
+/* the member offsets (flag +0x04, sortKind +0x08, isSortInverted +0x0C, dialogId +0x10) are not asserted: offsetof is not
  * defined for the class (it has the base's virtual functions), the fields are in the comments above */
 static_assert(sizeof(CStateLobbyMapSettings) == 0x14, "CStateLobbyMapSettings is the 0x14-byte object of the factory");
 }

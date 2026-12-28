@@ -26,8 +26,8 @@ public:
     struct Entry {
         uint8_t kind;   /* +0: the vehicle kind */
         uint8_t count;  /* +1: the workshop's byte for the kind */
-        uint8_t byte02; /* +2: byte00 of the vehicle type */
-        uint8_t byte03; /* +3: byte04 of the vehicle type */
+        uint8_t boards;   /* +2: the vehicle type's Boards (its byte00; the LoadXml "Boards" child) */
+        uint8_t ironbars; /* +3: the vehicle type's Ironbars (its byte04; the LoadXml "Ironbars" child) */
     };
     Entry entries[3];      /* +0x8 */
 };

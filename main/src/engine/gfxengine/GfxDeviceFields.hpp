@@ -47,7 +47,7 @@ struct GfxDeviceFields {
     uint8_t initFlag6F4;              /* +0x6F4 */
     uint8_t initFlag6F5;              /* +0x6F5 */
     uint8_t resolutionPossible[engine::ScreenMode::kCount];    /* +0x6F6 */
-    uint8_t flag6FB;                  /* +0x6FB */
+    uint8_t rebuiltSinceLastCheck;    /* +0x6FB */
     void *pictureManagers[2];         /* +0x6FC 0x9A4 bytes each; they begin with a GfxCacheManager */
     uint32_t unknown704;              /* +0x704 */
     uint32_t unknown708;              /* +0x708 */

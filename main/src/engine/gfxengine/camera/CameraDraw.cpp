@@ -38,7 +38,7 @@ typedef uint32_t(CC_THISCALL *SurfaceRetFn)(GfxSurface *self);
 typedef uint32_t(CC_THISCALL *SurfaceBltFn)(GfxSurface *self, void *dst, GfxSurface *src, void *srcRect, uint32_t flags, void *fx);
 
 /* thiscall, three stack arguments, callee cleans; the landscape surface wrapper's slot 7 (+0x1C), called at 0x18C2C67D */
-typedef uint32_t(CC_THISCALL *SurfaceCall3Fn)(GfxSurface *self, void *a1, void *a2, uint32_t a3);
+typedef uint32_t(CC_THISCALL *SurfaceCall3Fn)(GfxSurface *self, void *firstOutPointer, void *secondOutPointer, uint32_t lockFlags);
 
 /* the error the D3D path treats as "skip the landscape" (the value of the original's cmp at 0x18C2C2EA) */
 constexpr uint32_t kLandscapeSkipHr = 0x887601C2u;

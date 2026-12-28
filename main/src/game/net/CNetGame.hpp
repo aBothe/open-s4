@@ -22,10 +22,10 @@ public:
     static uint32_t &SetupA() { return GAME_VAR(uint32_t, 0x00A31B80); }
     static uint32_t &SetupB() { return GAME_VAR(uint32_t, 0x00A31B50); }
     const void *vptr;       /* +0x00: vtable 0x604058 (INetworkEngine) */
-    uint8_t     flag04;     /* +0x04: first argument of Start (the local player creator flag; name is a guess) */
+    uint8_t     isHost;     /* +0x04: first argument of Start (the local creator); the game's end statistic prints it as Host or Client */
     uint8_t     pad05[2];   /* +0x05, +0x06: zeroed by the constructor */
     CGameHost  *host;       /* +0x08: the session's host (CGameHost), made by Start */
-    uint8_t     flag0C;     /* +0x0C: argument of the constructor (name is a guess) */
+    uint8_t     usesNetwork; /* +0x0C: argument of the constructor; clear gives the loopback address 127.0.0.1 (a guess from HostAddress) */
     uint8_t     pad0D[3];
     uint32_t    setup10;    /* +0x10: copied from the global 0xA31B80 by the constructor (its use is not known) */
     uint32_t    setup14;    /* +0x14: copied from the global 0xA31B50 by the constructor (its use is not known) */
@@ -53,10 +53,10 @@ public:
     /* 0x57CC60 (thiscall, no arguments; ret 0): called after a save when the session exists: when the host (+8) is set, the
        host's SetStackTimers (0x57BF60) gets the dword at 0xA31BE0 */
     void        NetSaveDone();
-    /* 0x57C860 (thiscall, no arguments; plain ret; returns al): with flag0C and a host, the host's 0x574970 gives the result
+    /* 0x57C860 (thiscall, no arguments; plain ret; returns al): with usesNetwork and a host, the host's 0x574970 gives the result
        (the original jumps there; the callers test al only); otherwise true */
     bool        Poll();
-    /* 0x57CB40 (thiscall, no arguments; ret 0): while flag0C and Poll() hold, Poll runs; then each event the host hands out
+    /* 0x57CB40 (thiscall, no arguments; ret 0): while usesNetwork and Poll() hold, Poll runs; then each event the host hands out
        (0x57CC30, the host's fetch) with a player is sent to the engine as a CEvn_Logic copy, until one has no player.
        The eax of the original is a stack address and the callers ignore it. */
     void        Pump();
@@ -67,7 +67,7 @@ public:
 };
 static_assert(sizeof(CNetGame) == 0x18, "CNetGame: game_new(0x18) in the callers");
 static_assert(offsetof(CNetGame, host) == 0x08, "CNetGame::host");
-static_assert(offsetof(CNetGame, flag0C) == 0x0C, "CNetGame::flag0C");
+static_assert(offsetof(CNetGame, usesNetwork) == 0x0C, "CNetGame::usesNetwork");
 static_assert(offsetof(CNetGame, setup10) == 0x10, "CNetGame::setup10");
 static_assert(offsetof(CNetGame, setup14) == 0x14, "CNetGame::setup14");
 }
@@ -79,7 +79,7 @@ void *CC_THISCALL S4R_CNetGame_ctor(game::net::CNetGame *self, bool flag);
 /* 0x57C6F0: the scalar deleting destructor (see CNetGame::DeletingDestructor) */
 void *CC_THISCALL S4R_CNetGame_DeletingDestructor(game::net::CNetGame *self, uint8_t flags);
 void CC_THISCALL S4R_CNetGame_DtorBody(game::net::CNetGame *self);       /* 0x57C710 (thiscall; plain ret) */
-uint32_t CC_THISCALL S4R_CNetGame_HostAddress(game::net::CNetGame *self); /* 0x4D3170 (thiscall; plain ret): flag0C ? host->LocalAddress : 0x0100007F */
+uint32_t CC_THISCALL S4R_CNetGame_HostAddress(game::net::CNetGame *self); /* 0x4D3170 (thiscall; plain ret): usesNetwork ? host->LocalAddress : 0x0100007F */
 void CC_THISCALL S4R_CNetGame_NetSaveDone(game::net::CNetGame *self); /* 0x57CC60 (ret 0) */
 bool CC_THISCALL S4R_CNetGame_Poll(game::net::CNetGame *self);       /* 0x57C860 (ret 0) */
 void CC_THISCALL S4R_CNetGame_Pump(game::net::CNetGame *self);       /* 0x57CB40 (ret 0) */

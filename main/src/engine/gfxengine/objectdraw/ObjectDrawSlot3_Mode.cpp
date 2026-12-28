@@ -12,7 +12,7 @@
  *                  Every failed check in the scaled setup exits to SecondDraw.
  * The U form has no window test; the C form tests every output pixel against rowMin..rowMax (the surface row).
  * Names are GUESSES; the offsets are the listing's own. The 0x18CB7Dxx/0x18CB7Exx spill globals are members of
- * Blit (not written); the stack slots [ebp+8], [ebp+0x18], [ebp+0x1C] (a1, a5, a6 reused by the listing) are locals.
+ * Blit (not written); the stack slots [ebp+8], [ebp+0x18], [ebp+0x1C] (shadeFactor, queue, queueCount: the listing reuses the slots) are locals.
  *
  * Pass table (what each listing pass gets):
  *   pass            listing          clipMin            clipMax    yRowLimit   dither

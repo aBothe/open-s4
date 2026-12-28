@@ -47,7 +47,7 @@ CSaboteurRole *CSaboteurRole::Construct()
     CSoldierRole::Construct();
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SABOTEUR_VTABLE);
     mixin.vtable = (void *)SABOTEUR_OWN_VTABLE;
-    field64 = 0;
+    nextWatchTick = 0;
     return this;
 }
 
@@ -64,9 +64,9 @@ CSaboteurRole &CSaboteurRole::Load(msvc6::IStream &stream)
     unsigned version = 0;
     stream >> &version;
     if (version == 2)
-        field64 = 0;
+        nextWatchTick = 0;
     else if (version == 3)
-        stream >> reinterpret_cast<unsigned *>(&field64);
+        stream >> reinterpret_cast<unsigned *>(&nextWatchTick);
     else
         game::roles::ThrowSettlerLoadError();
     return *this;
@@ -111,25 +111,25 @@ CSaboteurRole *CSaboteurRole::ScalarDeleting(unsigned flags)
 void CSaboteurRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
     reinterpret_cast<CShamanRole *>(this)->BeginWalk(settler);    /* 0x45B7D0, shared code */
-    field64 = 0;
+    nextWatchTick = 0;
 }
 
 /* 0x452AE0 (thiscall, one argument: the settler; ret 4). Name unknown. Steps, as the original:
-   1. tick = CGameType::Current()->tick (the dword at 0xA326C0 + 0). When the tick is not below field64 (unsigned),
-      field64 = tick + 0x452FF0(settler).
+   1. tick = CGameType::Current()->tick (the dword at 0xA326C0 + 0). When the tick is not below nextWatchTick (unsigned),
+      nextWatchTick = tick + 0x452FF0(settler).
    2. When the state byte (+0x04) is 0x10 it becomes 0x1B, and the target is CObjectList[word +0x22] (the taskObjectId of the role).
    3. The target must be non-null, with flags 0x2000000 and 0x30000 both set.
    4. The generator (the CRandom at 0xA32A04 + 0x4C) makes one step; its high word must be below the dword at 0x72E144 (unsigned).
    5. When the target's owner (byte +0x20 >> 4) is the local player, the message 0x990 is shown at the target's position
       (CTextMsgHandler::ShowMessageAt: the low word of the position is x, the high word signed is y).
-   6. The target's virtual slot 7 gets the byte +0x03 of the object at field60 (read as a pointer, as the original does) and the
+   6. The target's virtual slot 7 gets the byte +0x03 of the object at goalEntry (read as a pointer, as the original does) and the
       settler's owner (byte +0x20 >> 4).
    7. Every path ends in the base step 0x458C10 (S4R_CShamanRole_StepTarget, called with this as the role, as CCarrierRole does). */
 void CSaboteurRole::Slot6(game::simulation::ObjectBase *settler)
 {
     const uint32_t tick = static_cast<uint32_t>(game::CGameType::Current()->tick);
-    if (tick >= field64)
-        field64 = tick + static_cast<uint32_t>(WatchAreaInterval(settler));
+    if (tick >= nextWatchTick)
+        nextWatchTick = tick + static_cast<uint32_t>(WatchAreaInterval(settler));
 
     if (static_cast<int8_t>(state) == 0x10) {
         state = 0x1B;
@@ -142,7 +142,7 @@ void CSaboteurRole::Slot6(game::simulation::ObjectBase *settler)
                     game::CTextMsgHandler::ShowMessageAt(0x990, static_cast<int>(target->Player()),
                                                          static_cast<int>(posBits & 0xFFFFu), static_cast<int>(static_cast<int32_t>(posBits) >> 16));
                 }
-                const uint8_t *holder = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(field60));
+                const uint8_t *holder = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(goalEntry));
                 target->CallNotifyWithValue(holder[3], settler->Player());
             }
         }
@@ -152,16 +152,16 @@ void CSaboteurRole::Slot6(game::simulation::ObjectBase *settler)
 }
 
 /* 0x452BB0 (on the mixin, three arguments: the settler and two more; ret 0xC; returns eax). Steps, as the original:
-   1. The primary object's field64 (the mixin's dword +0x34) = the game tick + 0x2D.
+   1. The primary object's nextWatchTick (the mixin's dword +0x34) = the game tick + 0x2D.
    2. When the settler's flags have bit 0x10000000, 0x4530C0 on the primary object with the settler.
    3. Returns the result of 0x45CD90 on the mixin with the settler and the two arguments (eax passed through). */
-uint32_t game::roles::settlers::CSaboteurRole::MixinSlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3)
+uint32_t game::roles::settlers::CSaboteurRole::MixinSlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode)
 {
     CSaboteurRole *owner = static_cast<CSaboteurRole *>(CSoldierRole::PrimaryOfSecondary(sub));
-    owner->field64 = static_cast<uint32_t>(game::CGameType::Current()->tick) + 0x2D;
+    owner->nextWatchTick = static_cast<uint32_t>(game::CGameType::Current()->tick) + 0x2D;
     if (settler->HasFlag(game::simulation::ObjectFlags::AreaWatchOff))
         game::roles::ISettlerRole::SetAreaWatchFlags(settler);
-    return game::roles::settlers::CSoldierRole::SecondarySlot3(sub, settler, a2, a3); /* 0x45CD90: the soldier's secondary slot 3 */
+    return game::roles::settlers::CSoldierRole::SecondarySlot3(sub, settler, targetId, mode); /* 0x45CD90: the soldier's secondary slot 3 */
 }
 
 /* 0x4529A0 (thiscall, no arguments; ret 0): stores the vtable 0x5C7F80 at +0 and 0x5C7F68 at +0x30, then the original
@@ -177,12 +177,12 @@ void CSaboteurRole::ResetVtable()
 }
 
 /* 0x452A60 (slot 1, thiscall, one argument: the stream; ret 4). Steps, as the original: the soldier's dump 0x45B590
-   (CSoldierRole::Dump, called directly); then ' ', 3 (unsigned), ' '; then ' ', field64 (unsigned), ' '. */
+   (CSoldierRole::Dump, called directly); then ' ', 3 (unsigned), ' '; then ' ', nextWatchTick (unsigned), ' '. */
 void CSaboteurRole::Dump(msvc6::OStream &stream)
 {
     CSoldierRole::Dump(stream);
     stream << ' ' << 3u << ' ';
-    stream << ' ' << field64 << ' ';
+    stream << ' ' << nextWatchTick << ' ';
 }
 
 }
@@ -246,9 +246,9 @@ CC_THISCALL void S4R_CSaboteurRole_Slot6(game::roles::settlers::CSaboteurRole *s
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL uint32_t S4R_CSaboteurRole_MixinSlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t a2, uint32_t a3)
+CC_THISCALL uint32_t S4R_CSaboteurRole_MixinSlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode)
 {
-    uint32_t result = game::roles::settlers::CSaboteurRole::MixinSlot3(self, settler, a2, a3);
+    uint32_t result = game::roles::settlers::CSaboteurRole::MixinSlot3(self, settler, targetId, mode);
     S4R_NO_TAIL_JUMP();
     return result;
 }

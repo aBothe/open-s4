@@ -46,8 +46,8 @@ CPlayerInfo *CPlayerInfo::Construct() {
    a zero length (the inlined wstring assign of the original calls wcslen on the literal, which is 0; _Tidy is called) */
 void CPlayerInfo::Reset() {
     race = 0;
-    field08 = 0;
-    field0C = 0;
+    homeCellX = 0;
+    homeCellY = 0;
     netAddress = 0;
     colour = 0;
     MSVCP60_WAssign(&name, L"", 0);

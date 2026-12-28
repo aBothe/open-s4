@@ -1,6 +1,6 @@
 /* game/roles/settlers/CBuilderRole.hpp - the builder's settler role (RTTI CBuilderRole, vtable 0x5C6720), see s4.h.
    The role has no fields of its own: its object is the 0x30 bytes of ISettlerRole (the constructor 0x444A60 and the
-   scalar deleting destructor are of that size). The byte at +0x2D is not named by ISettlerRole: Byte2D() reads it.
+   scalar deleting destructor are of that size). The byte at +0x2D is not named by ISettlerRole: AtSite() reads it.
    Also rebuilt: the dump (slot 1, 0x444C40). Still the original code: the stream constructor (0x444B90) and the base functions. */
 #ifndef S4R_CBUILDERROLE_HPP
 #define S4R_CBUILDERROLE_HPP
@@ -74,8 +74,9 @@ public:
        byte2C and the byte2D (each read as a short, the low byte kept). */
     CBuilderRole *ConstructForLoad(msvc6::IStream &stream);
 
-    /* the byte at +0x2D: not named by ISettlerRole (its +0x2C is the byte2C union member) */
-    uint8_t &Byte2D();
+    /* the byte at +0x2D: 1 while the builder works at its site (set when LogicUpdate's state 16 starts the work; cleared by a
+       new object goal and by the walk release). Not named by ISettlerRole (its +0x2C is the byte2C union member). */
+    uint8_t &AtSite();
 };
 
 }

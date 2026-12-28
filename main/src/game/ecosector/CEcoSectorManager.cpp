@@ -662,7 +662,7 @@ static void *ObjectSubAt64(const game::simulation::ObjectBase *obj)
 /* 0x4A09E0 (thiscall, three stack arguments: cell, from, to; ret 0xC). Moves a map cell from eco sector `from` to eco sector `to`
  * (0 = none). The owner byte of sector[from] is read first (the original keeps it in the stack slot of `from`), then slot 11 of the AI
  * manager gets (0xC, cell, from, to). The pile of the cell (table 0x6829A4) and its kind-one object (table 0x681E08) follow the cell.
- * The counter of a sector goes up and down by IncrementField04 and DecrementField04 (0x49A700, 0x49A710, too short to hook); the sector's LeaveSlot and the pile's LeaveSector, EnterSector and
+ * The cell count of a sector goes up and down by IncrementCellCount and DecrementCellCount (0x49A700, 0x49A710, too short to hook); the sector's LeaveSlot and the pile's LeaveSector, EnterSector and
  * MoveBetweenSectors are members now. No EH frame. */
 void CEcoSectorManager::ReassignSector(int cell, int from, int to)
 {
@@ -672,7 +672,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
 
     if (to == 0) {
         /* the cell leaves the sector: the pile of the cell, then its kind-one object */
-        sectors[from]->DecrementField04();
+        sectors[from]->DecrementCellCount();
         const uint16_t pileWord = game::map::Landscape::Get().ObjectStore()[cell];
         if (pileWord != 0) {
             const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
@@ -703,7 +703,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
 
     if (from == 0) {
         /* the cell joins the sector: only its pile moves */
-        sectors[to]->IncrementField04();
+        sectors[to]->IncrementCellCount();
         const uint16_t pileWord = game::map::Landscape::Get().ObjectStore()[cell];
         if (pileWord != 0) {
             const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
@@ -713,8 +713,8 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
         return;
     }
 
-    sectors[to]->IncrementField04();
-    sectors[from]->DecrementField04();
+    sectors[to]->IncrementCellCount();
+    sectors[from]->DecrementCellCount();
     if (sectors[from]->owner != sectors[to]->owner)
         return;
     {
@@ -745,8 +745,8 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
     }
     void *const sub2 = ObjectSubAt64(obj);
     if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub2, 28))(sub2) != 0) {
-        --sectors[from]->word22;
-        ++sectors[to]->word22;
+        --sectors[from]->settlerSlotCount;
+        ++sectors[to]->settlerSlotCount;
     }
     if ((static_cast<uint32_t>(ObjectTableAt(id)->flags) & 0x40u) == 0)
         return;

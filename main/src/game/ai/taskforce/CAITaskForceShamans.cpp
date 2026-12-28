@@ -3,10 +3,10 @@
  * @brief CAITaskForceShamans (namespace game::ai::taskforce): the shamans task force
  * @details
  *   ScalarDtor (0x515390, vtable 0x5F766C slot 2) runs the shared body (0x50CB70).
- *   StepState (0x517AB0, vtable slot 10 of 0x5F766C, thiscall, ret 0): byte34 = 8, then a switch on byte35 over 0x6B..0x70.
- *   0x6B sends a message to each member (SendEvent1C), sets byte35 = 0x6C and SetState(9). 0x6C requires bit 0x8000 of each
+ *   StepState (0x517AB0, vtable slot 10 of 0x5F766C, thiscall, ret 0): byte34 = 8, then a switch on subState over 0x6B..0x70.
+ *   0x6B sends a message to each member (SendEvent1C), sets subState = 0x6C and SetState(9). 0x6C requires bit 0x8000 of each
  *   member's ObjectField14 (0x508390), then SetState(8). 0x6F requires IsShamanGoalStateAtMostZero on every member, then SetState(0xA).
- *   0x70 requires SendEvent3IfKind36 on every member, then byte35 = 0x6F. 0x6D, 0x6E and the rest call RunSubState (0x516260) by address.
+ *   0x70 requires SendEvent3IfKind36 on every member, then subState = 0x6F. 0x6D, 0x6E and the rest call RunSubState (0x516260) by address.
  *   SendEvent1C (0x5086A0, cdecl, (id, data0), ret 0) and SendEvent3IfKind36 (0x508800, cdecl, (id, data0), returns bool): the object
  *   table entry is cast to IAnimatedEntity (__RTDynamicCast 0x5B03B0; IEntity descriptor 0x626AD8, IAnimatedEntity 0x626AF0); a
  *   CEntityEvent (vtable 0x5C2524) with event 0x1C, or 3 for 0x508800, goes to vtable slot 20. 0x508800 also requires the kind word
@@ -47,7 +47,7 @@ static inline const void * ShamansTdIanimatedentity() { return reinterpret_cast<
 /* the word at +0x0C of the animated-entity part, the kind word of the object (the same offset as ObjectBase::word0C) */
 #define SHAMANS_ANIMATED_KIND_OFF 0x0C
 
-/* byte35 values (the state step) */
+/* subState values (the state step) */
 #define AI_TF_SHAMANS_STEP_A 0x6B
 #define AI_TF_SHAMANS_STEP_B 0x6C
 #define AI_TF_SHAMANS_STEP_C 0x6F
@@ -118,18 +118,18 @@ bool CAITaskForceShamans::IsShamanGoalStateAtMostZero(uint32_t id) {
    value outside 0x6B..0x70 go to RunSubState (0x516260). */
 void CAITaskForceShamans::StepState() {
     byte34 = 8;
-    const uint8_t mode = byte35;
+    const uint8_t mode = subState;
     switch (mode) {
     case AI_TF_SHAMANS_STEP_A: {
-        /* 0x517AD2: the members get a message with objectId; then byte35 = 0x6C and the state becomes 9 */
+        /* 0x517AD2: the members get a message with objectId; then subState = 0x6C and the state becomes 9 */
         if (childHead == nullptr || static_cast<int32_t>(objectId) <= 0) {
             return;
         }
         for (CAITaskForceMember *node = childHead; node != nullptr; node = node->next) {
             SendEvent1C(node->id, static_cast<int32_t>(objectId));
         }
-        byte35 = 0x6C;
-        byte36 = 0;
+        subState = 0x6C;
+        resumeSubState = 0;
         SetState(AI_TF_SHAMANS_STATE_A);
         return;
     }
@@ -164,7 +164,7 @@ void CAITaskForceShamans::StepState() {
         return;
     }
     case AI_TF_SHAMANS_STEP_D: {
-        /* 0x517BB3: every member must pass 0x508800 (with objectId); then byte35 = 0x6F */
+        /* 0x517BB3: every member must pass 0x508800 (with objectId); then subState = 0x6F */
         if (childHead == nullptr) {
             return;
         }
@@ -173,7 +173,7 @@ void CAITaskForceShamans::StepState() {
                 return;
             }
         }
-        byte35 = 0x6F;
+        subState = 0x6F;
         return;
     }
     default:

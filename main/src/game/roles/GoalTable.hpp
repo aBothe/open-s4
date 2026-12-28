@@ -23,7 +23,7 @@ public:
     static int Lookup(GoalTable *self, game::RaceKind kind, unsigned word);
 
     /* the goal table at 0x72E148 (guess: no RTTI): the 44-byte entry of a settler kind and its word at +0x0C */
-    static uint8_t *Entry(game::RaceKind kind, unsigned word0C);
+    static uint8_t *Entry(game::RaceKind kind, unsigned settlerType);
 
     /* the word at the given byte offset (0 or 2) of the words the entry points to (its pointer at +0x1C) */
     static uint16_t Word(uint8_t *entry, int offset);

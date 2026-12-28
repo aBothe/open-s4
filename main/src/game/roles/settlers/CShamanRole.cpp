@@ -171,9 +171,9 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
                     known = reinterpret_cast<int (CC_THISCALL *)(void *)>(ovt[15])(obj) == 0x14;
                 }
                 if (known) {
-                    uint8_t cl = static_cast<game::simulation::CPile *>(obj)->amountByte;
-                    uint8_t al = static_cast<game::simulation::CPile *>(obj)->byte46;
-                    if (cl > al) {
+                    uint8_t pileAmount = static_cast<game::simulation::CPile *>(obj)->amountByte;
+                    uint8_t pileByte46 = static_cast<game::simulation::CPile *>(obj)->byte46;
+                    if (pileAmount > pileByte46) {
                         tag = 7;
                         manager = false;
                     }
@@ -182,8 +182,8 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
             if (manager) {
                 void *mgr = CShamanRole::Manager();
                 void **mvtbl = *reinterpret_cast<void ***>(mgr);
-                int r = reinterpret_cast<int (CC_THISCALL *)(void *, int *, int *, int)>(mvtbl[3])(mgr, &y, &y, 2);
-                if (r == 0) {
+                int managerResult = reinterpret_cast<int (CC_THISCALL *)(void *, int *, int *, int)>(mvtbl[3])(mgr, &y, &y, 2);
+                if (managerResult == 0) {
                     proceed = false;
                     tag = 0;
                 } else {
@@ -192,8 +192,8 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
             }
             if (tag != 0) {
                 int kind = static_cast<int>(settler->Player());
-                int r = CPriestRole::CastSpell(kind, tag, pos.X(), pos.Y(), 0x10000001, settler->id);    /* 0x4B6E50 */
-                if (r > 0) {
+                int castResult = CPriestRole::CastSpell(kind, tag, pos.X(), pos.Y(), 0x10000001, settler->id);    /* 0x4B6E50 */
+                if (castResult > 0) {
                     if (tag == 2)
                         goalState -= CShamanRole::GoalStepA();
                     else

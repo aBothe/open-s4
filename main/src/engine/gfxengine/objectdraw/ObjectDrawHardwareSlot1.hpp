@@ -18,7 +18,7 @@ namespace engine::gfxengine::objectdraw {
 class ObjectDrawHardwareSlot1 {
 public:
     /* 0x18C09F30 (cdecl): draws the record at info. Returns 0 when the record has no row buffer, else 1. */
-    static uint8_t CC_CDECL Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6);
+    static uint8_t CC_CDECL Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth);
 
 private:
     /* the record that the draw reads and writes (the info argument); the offsets are the original's */
@@ -33,7 +33,7 @@ private:
 
     static void DrawFirst(Record *rec, uint32_t stream, uint32_t shade, int32_t x, int32_t y);
     static void DrawSecond(Record *rec, uint32_t shade, int32_t x, int32_t y);
-    /* the call of 0x18C0BCB0 with the twelve arguments of the listing (a1 is the last pushed) */
+    /* the call of 0x18C0BCB0 with the twelve arguments of the listing (shadeFactor is the last pushed) */
     static void Invoke(uint32_t row, uint32_t stream, uint32_t shade, float sx, float sy, uint32_t helperFlag,
                        uint32_t a, uint32_t b, uint32_t scaled);
 };

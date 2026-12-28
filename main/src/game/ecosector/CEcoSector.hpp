@@ -125,16 +125,16 @@ public:
        KeyValueStep(3, a) and then KeyValueStep(2, b), with a and b the clamped deficits of words2A and words28 (see the .cpp). */
     void StepEachSlot();
 
-    /* 0x49DA90 (thiscall, one stack argument: a byte; ret 4): true when Word24(1) (the word at +0x26) is above word22 + word20,
+    /* 0x49DA90 (thiscall, one stack argument: a byte; ret 4): true when Word24(1) (the word at +0x26) is above settlerSlotCount + word20,
        plus byte1E when the argument is nonzero (the original returns it in al; the caller reads the low byte) */
     uint8_t ExceedsLimit(uint8_t withByte1E);
     /* 0x49A8A0 (thiscall, two stack arguments: the object id and the kind; ret 8): the id leaves its slot (Remove), the settler's
-       role (CSettler::role) gets virtual slot 29 with the kind (its answer is not used), then word22 goes up by one */
+       role (CSettler::role) gets virtual slot 29 with the kind (its answer is not used), then settlerSlotCount goes up by one */
     void MoveToSlot(uint32_t id, int32_t kind);
     /* 0x49B9B0 (thiscall, two stack arguments: the building's id and the kind; ret 8; returns eax, the id of the object sent
        or 0): sends a settler for the building. Nothing happens for a kind with a nonzero class byte (table 0x72E0B4). The
        nearest flagged object of the kind's slot leaves it, takes the building's id and gets event 1. Without one, and while
-       the sector has room (Word24(1) - word22 above word20), the object comes from slot 1: with no required pile (the byte at
+       the sector has room (Word24(1) - settlerSlotCount above word20), the object comes from slot 1: with no required pile (the byte at
        +5 of the record at 0x72E148) it moves to the kind's slot (event 0x16); otherwise it first fetches from the pile of
        words130 (event 0x17), and without such a pile 0x49BD40 runs for the local player. The name is a guess. */
     uint32_t SendForBuilding(uint32_t buildingId, int32_t kind);
@@ -148,7 +148,7 @@ public:
        queues of the kinds by their transport priority rank. The name is by its use (CEcoSector_ServeKindQueues.cpp). */
     void ServeKindQueues();
     /* 0x49A8D0 (thiscall, one stack argument: the object id; ret 4): the counterpart of MoveToSlot. The role of the object (+0x64) gets
-       virtual slot 29 with 0 (the answer is dropped), then word22 goes down by one when it is not zero. Does not unlink the id. */
+       virtual slot 29 with 0 (the answer is dropped), then settlerSlotCount goes down by one when it is not zero. Does not unlink the id. */
     void LeaveSlot(uint32_t id);
     /* 0x49B870 (thiscall, three stack arguments: the slot, x and y; ret 0xC): the object of the slot's chain with flag 0x1000 that is
        nearest to (x, y) by game::map::HexDistance of the differences; returns its id, or 0 when none has the flag */
@@ -237,16 +237,16 @@ public:
     /* 0x49DB90 (thiscall, no arguments; ret 0; eax = 0 at the ret): the claim counters are zeroed: bytes +0x14, +0x15, +0x16,
        words +0x18 and +0x1A, bytes +0x1C and +0x1D (the pad +0x17 is kept). Called by the sector manager's InheritSplitSector. */
     void ClearClaimCounters();
-    /* 0x49A700 (thiscall, no arguments; ret 0; 4 bytes, too short to hook, so no hook entry): field04 goes up by one. Called by the
+    /* 0x49A700 (thiscall, no arguments; ret 0; 4 bytes, too short to hook, so no hook entry): cellCount goes up by one. Called by the
        sector manager when a cell joins the sector. The name is a guess from the use. */
-    void IncrementField04();
-    /* 0x49A710 (thiscall, no arguments; ret 0; 4 bytes, no hook entry): field04 goes down by one. Called when a cell leaves. */
-    void DecrementField04();
+    void IncrementCellCount();
+    /* 0x49A710 (thiscall, no arguments; ret 0; 4 bytes, no hook entry): cellCount goes down by one. Called when a cell leaves. */
+    void DecrementCellCount();
 
     /* Fields named after their offset have no known meaning; the constructor (CEcoSector_Ctor.cpp) and Save (0x499C30) give the
        widths and the array lengths. */
     void    *vtbl;                       /* +0x00 */
-    uint32_t field04;                    /* +0x04: saved; meaning not known */
+    uint32_t cellCount;                  /* +0x04: saved; the cells in the sector (IncrementCellCount when a cell joins, DecrementCellCount when one leaves; CEcoSectorManager::ReassignSector) */
     int32_t  field08;                    /* +0x08: -1 after construction and after Save */
     int32_t  field0C;                    /* +0x0C: saved; the destructor sets -1 first */
     uint16_t word10;                     /* +0x10: the word argument of the constructor */
@@ -263,7 +263,7 @@ public:
     uint8_t  byte1E;                     /* +0x1E: read by CEcoManager slots 79 and 80 (0 to 99) */
     uint8_t  pad1F;
     uint16_t word20;                     /* +0x20: the word the mode-1 step of StepMode keeps between 5 and 0x3E7 */
-    uint16_t word22;                     /* +0x22 */
+    uint16_t settlerSlotCount;           /* +0x22: settlers in a slot (MoveToSlot adds one, LeaveSlot takes one; the name is a guess from those steps) */
     uint16_t words24[0x43];              /* +0x24: the table of Word24 (read by Word24, AddToWord24) */
     uint16_t slotHead[0x43];             /* +0xAA: first id per slot */
     uint16_t words130[0x2B];             /* +0x130: a first id per index; 0x49A960 walks the chain from it */
@@ -302,7 +302,8 @@ public:
     /* 0x49EBD0: reads a signed count and that many words, each pushed to the back of words */
     static msvc6::IStream &LoadWordVector(msvc6::IStream &stream, msvc6::Vector<uint16_t> &words);
 };
-static_assert(offsetof(CEcoSector, field04) == 0x04, "CEcoSector::field04");
+static_assert(offsetof(CEcoSector, cellCount) == 0x04, "CEcoSector::cellCount");
+static_assert(offsetof(CEcoSector, settlerSlotCount) == 0x22, "CEcoSector::settlerSlotCount");
 static_assert(offsetof(CEcoSector, field08) == 0x08, "CEcoSector::field08");
 static_assert(offsetof(CEcoSector, field0C) == 0x0C, "CEcoSector::field0C");
 static_assert(offsetof(CEcoSector, word10) == 0x10, "CEcoSector::word10");

@@ -4,7 +4,7 @@
  * GUESS: the names of the draw, its states and its stream codes. What the listing does, as far as it was read:
  *  - The record at ObjectDrawGlobals::Record(info): words 0 and 1 (source columns and rows) index the size table; words 2
  *    and 3 are offsets scaled by OffsetScale() into pixels (ScaleRound). The stream starts 12 bytes into the record.
- *  - The source row (256 pixels) is scaled by PixelShade::Scale with factor a1; the result is rowBuf.
+ *  - The source row (256 pixels) is scaled by PixelShade::Scale with factor shadeFactor; the result is rowBuf.
  *  - Rows are walked from top to bottom. Per row the stream is read one source column per byte:
  *      byte >= 2: one output pixel of colour rowBuf[byte] (the accumulator adds the step per column and writes a
  *                 pixel for each whole 1.0 of it);
@@ -300,10 +300,10 @@ void ObjectDrawSlot4::Blit::Execute()
     }
 }
 
-uint8_t CC_CDECL ObjectDrawSlot4::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawSlot4::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth)
 {
-    (void)a5;
-    (void)a6;
+    (void)unusedFifth;
+    (void)unusedSixth;
     if (ObjectDrawGlobals::SourceRow() == NULL)
         return 0;
     const uint8_t *record = ObjectDrawGlobals::Record(info);
@@ -330,7 +330,7 @@ uint8_t CC_CDECL ObjectDrawSlot4::Run(uint32_t a1, int32_t x, int32_t y, uint32_
         return 1;
 
     uint16_t *row = ObjectDrawGlobals::SourceRow();
-    engine::gfxengine::PixelShade::Scale(&row, (int32_t)a1);
+    engine::gfxengine::PixelShade::Scale(&row, (int32_t)shadeFactor);
 
     Blit b = {};
     b.clipped = left < 0 || Add32(left, width) >= ObjectDrawGlobals::ClipRight();

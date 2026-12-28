@@ -153,12 +153,12 @@ void CPriestRole::DestroyBody()
    times 14. */
 int32_t CPriestRole::SpellDuration(int32_t race, int32_t spell)
 {
-    int32_t v = reinterpret_cast<const int32_t *const *>(0x005D7928)[race][spell + 2];
-    if (v < 1)
-        v = 1;
-    else if (v > 600)
-        v = 600;
-    return v * 14;
+    int32_t duration = reinterpret_cast<const int32_t *const *>(0x005D7928)[race][spell + 2];
+    if (duration < 1)
+        duration = 1;
+    else if (duration > 600)
+        duration = 600;
+    return duration * 14;
 }
 
 /* 0x4B71A0 (cdecl, two arguments: the race and the spell; ret 0): the entries of the tables at 0x5D7900 (lowest) and 0x5D7914
@@ -233,11 +233,11 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
         ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t, uint32_t))VFUNC(net, 3))(
             net, 3, 0xC, id, packed, (flags << 16) | static_cast<uint32_t>(y));
     } else {
-        int32_t v = reinterpret_cast<const int32_t *const *>(0x005D78EC)[race][spell + 2];
-        if (v < 0)
-            v = 0;
-        else if (v > 30)
-            v = 30;
+        int32_t tableValue = reinterpret_cast<const int32_t *const *>(0x005D78EC)[race][spell + 2];
+        if (tableValue < 0)
+            tableValue = 0;
+        else if (tableValue > 30)
+            tableValue = 30;
         PriestSpellCast cast;
         cast.time = SpellDuration(race, spell);
         cast.amount = SpellAmount(race, spell);
@@ -245,7 +245,7 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
         cast.race = race;
         cast.x = x;
         cast.y = y;
-        cast.tableValue = v;
+        cast.tableValue = tableValue;
         cast.flags = flags;
         cast.id = id;
         typedef int (CC_THISCALL *SpellFn)(PriestSpellCast *);
@@ -371,13 +371,13 @@ CPriestRole &CPriestRole::Load(msvc6::IStream &stream)
 
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
-    target3C = -1;
+    selectedSpell = -1;
     *reinterpret_cast<void **>(this) = (void *)0x005C7E0C;
 
     unsigned version = 0;
     stream >> &version;
     if (version == 2)
-        stream >> &target3C;
+        stream >> &selectedSpell;
     else if (version != 1)
         game::roles::ThrowSettlerLoadError();
 
@@ -414,7 +414,7 @@ void CPriestRole::QueueStep(game::simulation::ObjectBase *settler)
         mover.task = endNode->next;
     else
         mover.task = nullptr;
-    target3C = -1;
+    selectedSpell = -1;
     LogicStep(settler);
 }
 
@@ -462,8 +462,8 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         state = 6;
         MovingOf(settler).action = game::EntityAction::Walk;
 
-        if (target3C != -1) {
-            int threshold = Threshold(static_cast<unsigned>(settler->Race()), target3C);
+        if (selectedSpell != -1) {
+            int threshold = Threshold(static_cast<unsigned>(settler->Race()), selectedSpell);
             game::map::MapPosition here(targetPos);
             int dx = here.X() - settler->pos.X();
             int dy = here.Y() - settler->pos.Y();
@@ -489,7 +489,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         game::roles::ISettlerRole::WalkSettler(settler, prevPos, 0);
         state = 6;
         MovingOf(settler).action = game::EntityAction::Walk;
-        target3C = -1;
+        selectedSpell = -1;
         BaseStep(settler);
         return;
     }
@@ -497,12 +497,12 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
     case PRIEST_STATE_CHECK: {
         /* 0x45225A: the distance check of the role's position against the table of the target; */
         bool ok = false;
-        if (target3C >= 0 && target3C < 8) {
+        if (selectedSpell >= 0 && selectedSpell < 8) {
             int kind = settler->Player();
-            ok = CastSpell(kind, target3C, targetPos.X(), targetPos.Y(), 0x10000000,    /* 0x4B6E50 */
+            ok = CastSpell(kind, selectedSpell, targetPos.X(), targetPos.Y(), 0x10000000,    /* 0x4B6E50 */
                              (int)settler->id) > 0;
         }
-        target3C = -1;
+        selectedSpell = -1;
         if (ok) {
             MovingOf(settler).action = game::EntityAction::InPlace;
             settler->RegisterForLogicUpdate((int)(uint8_t)frames);
@@ -528,7 +528,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x452436: the object of the role (word at +0x20) is told the settler's id (slot 32); the target is cleared */
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_STATE))(target, (int)settler->id);
-        target3C = -1;
+        selectedSpell = -1;
         return;
     }
 
@@ -543,7 +543,7 @@ void CPriestRole::Assign(game::roles::RoleEvent *ev)
     settlerId = (uint16_t)ev->subType;
     ev->flags |= 0x32000;
     reinterpret_cast<game::movement::CWalking *>(ev)->Reregister();
-    target3C = -1;
+    selectedSpell = -1;
 }
 
 /* 0x452510 (thiscall, two arguments: the settler, the event; ret 8) */
@@ -552,7 +552,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
     switch (ev->type) {
     case PRIEST_EVENT_GOAL_CHECK: {
         /* 0x452589 */
-        target3C = (int)ev->subType;
+        selectedSpell = (int)ev->subType;
         SetTarget(settler, (int)ev->flags);
         GoalTable::Send(settler, settler->Race(), 0xC3);
         return;
@@ -566,14 +566,14 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         GoalTable::Send(settler, kind, settler->type);
         state = 0x1B;
         NotifyGui(0x15, settler->Player(), settler->id, (int)ev->objectId);
-        target3C = -1;
+        selectedSpell = -1;
         return;
     }
 
     case PRIEST_EVENT_CALL: {
         /* 0x452538: only the call with sub-type 13 is a goal; the others clear the target */
         if (ev->subType != PRIEST_EVENT_CALL_SUB) {
-            target3C = -1;
+            selectedSpell = -1;
             return;
         }
         if (game::roles::CEventHelper::Take(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, ev))
@@ -582,7 +582,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         int y = (int)ev->entity >> 16;
         game::roles::ISettlerRole::SetTargetPos(settler, x, y);
         GoalTable::Send(settler, settler->Race(), 0xFC);
-        target3C = -1;
+        selectedSpell = -1;
         return;
     }
 
@@ -596,7 +596,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         if (!ok) {
             settler->AddFlag(ObjectFlags::SettlerGoal);
             GoalTable::Send(settler, kind, settler->type);
-            target3C = -1;
+            selectedSpell = -1;
             return;
         }
         SetTarget(settler, result);
@@ -607,7 +607,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
         NotifyManagerSlot7((int)settler->id);
         NotifyGui(0x12, settler->Player(), (int)settler->id, (int)targetId);
-        target3C = -1;
+        selectedSpell = -1;
         return;
     }
 
@@ -620,7 +620,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         state = 0x1B;
         NotifyGui(0x15, settler->Player(), (int)settler->id, (int)targetId);
         targetId = 0;
-        target3C = -1;
+        selectedSpell = -1;
         return;
     }
 
@@ -639,7 +639,7 @@ void CPriestRole::Dump(msvc6::OStream &stream)
 {
     ISelectableSettlerRole::Dump(stream);
     stream << ' ' << 2u << ' ';
-    stream << ' ' << target3C << ' ';
+    stream << ' ' << selectedSpell << ' ';
     stream << ' ' << queue.size << ' ';
     game::tasks::EntityTaskNode *sentinel = queue.sentinel;
     for (game::tasks::EntityTaskNode *node = sentinel->next; node != sentinel; node = node->next) {
@@ -759,8 +759,8 @@ void game::roles::settlers::CPriestRole::Slot7(game::simulation::ObjectBase *set
     if (state == 6) {
         MovingOf(settler).stepRemaining = 0;
         BaseStep(settler);
-        if (target3C != -1) {
-            int threshold = Threshold(static_cast<unsigned>(settler->Race()), target3C);
+        if (selectedSpell != -1) {
+            int threshold = Threshold(static_cast<unsigned>(settler->Race()), selectedSpell);
             game::map::MapPosition here(targetPos);
             int dx = here.X() - settler->pos.X();
             int dy = here.Y() - settler->pos.Y();

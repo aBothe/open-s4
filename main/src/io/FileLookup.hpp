@@ -4,8 +4,8 @@
 
 #include "msvc6.h"
 
-/* the result of the lookup: the file's size, and the library bits (the low byte: the file is inside the file library,
- * the next byte: it is also outside it) */
+/* the result of the lookup: the file's size, and the source bits (the low byte: the file was opened from disk, the next
+ * byte: the archive has it) */
 namespace io {
 struct SFileLookup {
     uint32_t size;

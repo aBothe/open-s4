@@ -36,7 +36,7 @@ struct CGameType {
     uint8_t notSinglePlayer; /* +0x64: 1 when CGameSettings::m_isSinglePlayer is 0 */
     uint8_t unknown65;       /* +0x65: 0 after the constructor */
     uint8_t unknown66;       /* +0x66: not written by the constructor */
-    uint8_t flag67;          /* +0x67: a copy of CGameSettings::m_4ad */
+    uint8_t isLadderGame;        /* +0x67: a copy of CGameSettings::m_4ad (IsLadderGame, the ladder flag of the map load) */
     uint8_t settings2D4[7];  /* +0x68: the 7 bytes at CGameSettings::m_2d4 (m_2d4, m_2d8, m_2da) */
 
     /* 0x583830 (thiscall, no arguments, plain ret; eax = this): the constructor. Builds the clock from the current game
@@ -45,7 +45,7 @@ struct CGameType {
 
     bool IsType4() { return type == 4; } /* 0x5839f0 */
     bool IsType3() { return type == 3; } /* 0x583a00 */
-    bool Flag67() { return flag67 != 0; } /* 0x583a10 */
+    bool Flag67() { return isLadderGame != 0; } /* 0x583a10 */
 
     /* 0x4C50F0 and 0x4C4FB0 (thiscall, the result string as the argument; ret 4; return it): copies of the two names */
     msvc6::MsvcString *CopyTypeName(msvc6::MsvcString *result) const;
@@ -63,7 +63,7 @@ static_assert(offsetof(CGameType, settingsFlag34) == 0x34, "settingsFlag34");
 static_assert(offsetof(CGameType, typeName) == 0x40, "typeName");
 static_assert(offsetof(CGameType, modeIndex) == 0x50, "modeIndex");
 static_assert(offsetof(CGameType, notSinglePlayer) == 0x64, "notSinglePlayer");
-static_assert(offsetof(CGameType, flag67) == 0x67, "flag67");
+static_assert(offsetof(CGameType, isLadderGame) == 0x67, "isLadderGame");
 static_assert(offsetof(CGameType, settings2D4) == 0x68, "settings2D4");
 }
 game::CGameType *CC_THISCALL S4R_CGameType_Construct(game::CGameType *self); /* 0x583830 */

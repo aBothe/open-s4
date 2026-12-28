@@ -467,8 +467,8 @@ void CC_CDECL S4R_ShowVersionTxt(void)
     file.vptr = VTBL_IFile_base;
     file.name.Init("test");
     file.delimiters.Init(" /\n\r\t");
-    file.field14 = 1;
-    file.field2c = 0;
+    file.isTextMode = 1;
+    file.msvcFile = 0;
     file.vptr = VTBL_CFile;
     if (io::CanOpenFile("Version.txt"))
         TryShowVersionTxt(&file, buf);

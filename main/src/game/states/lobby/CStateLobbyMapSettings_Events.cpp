@@ -48,7 +48,7 @@ constexpr unsigned kEventPlayerSpinner = 0x44;   /* wParam: 0 decrements the pla
 constexpr unsigned kEventModeCycle = 0x45;       /* wParam: 0 cycles the mode back, else forward */
 constexpr unsigned kEventMinerals = 0x46;        /* wParam: 0 decrements the minerals, else increments them */
 constexpr unsigned kEventSelectRow = 0x47;       /* wParam: the list index to select */
-constexpr unsigned kEventSortKey = 0x48;         /* wParam: the sort key kind (word08) */
+constexpr unsigned kEventSortKey = 0x48;         /* wParam: the sort key kind (sortKind) */
 constexpr unsigned kEventOption = 0x4B;          /* wParam: the value of the option bit 0 of ButtonFlags */
 constexpr unsigned kEventCloseError = 0x72;      /* the network error box is closed */
 constexpr unsigned kEventRandomMap = 0x1B69;     /* pushes the random map parameters state */
@@ -366,11 +366,11 @@ bool CStateLobbyMapSettings::HandleEvent(const engine::CEvn_Event *ev)
         return true;
 
     case kEventSortKey:
-        if (ev->wParam == word08) {
-            byte0C = (byte0C == 0) ? 1 : 0;
+        if (ev->wParam == sortKind) {
+            isSortInverted = (isSortInverted == 0) ? 1 : 0;
         } else {
-            word08 = ev->wParam;
-            byte0C = 1;
+            sortKind = ev->wParam;
+            isSortInverted = 1;
         }
         RefreshEntries();
         return true;

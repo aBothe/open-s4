@@ -16,7 +16,7 @@ struct GoalTableRecord {
     uint8_t  entity;      /* +0x05: the 'entity' value (job) or 0 (table records) */
     uint8_t  direction;   /* +0x06: the 'dir' value (job) or 0xFF / 1 (table records) */
     uint8_t  duration;    /* +0x07: the 'duration' value, or the result of GfxManager's second lookup when that is 0 (job) */
-    uint8_t  reserved08;  /* +0x08: the result byte of the GfxManager lookup (job and table records) */
+    uint8_t  lookupByte;  /* +0x08: the result byte of the GfxManager lookup (job and table records) */
     uint8_t  trigger;     /* +0x09: the low byte of the 'trigger' name value (job) or 0 (table records) */
     uint16_t x;           /* +0x0A: the 'x' value (job) or 0 (table records) */
     uint16_t y;           /* +0x0C: the 'y' value (job) or 0 (table records) */

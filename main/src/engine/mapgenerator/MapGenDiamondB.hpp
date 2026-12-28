@@ -16,9 +16,9 @@ namespace mapgenerator {
 
 class MapGenDiamondB : public MapGenDiamond {
 public:
-    /* 0x1A802B40 (thiscall, ret 0x1C): MapGenDiamond::Construct(a1, a2, a3, a4, 0, a5, a6, a7), then the vtable 0x1A808094
+    /* 0x1A802B40 (thiscall, ret 0x1C): MapGenDiamond::Construct(left, top, right, bottom, 0, margin, side, grid), then the vtable 0x1A808094
      * and the neighbour tables. Returns this. */
-    MapGenDiamondB *Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, WordGrid *a7);
+    MapGenDiamondB *Construct(int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t margin, int32_t side, WordGrid *grid);
 
     /* 0x1A802E70 (thiscall, ret 8; vtable slot 2): if the cell (x, y) has kind 0x10, its value becomes the smallest value
      * among the six neighbours whose Grid cell is not zero (starting at 0xFF), plus one when that is below 0xFA.
@@ -44,7 +44,7 @@ static_assert(sizeof(MapGenDiamondB) == 0x5C, "MapGenDiamondB size");
 
 /* hook thunks (the replacements installed at 0x1A802B40 and 0x1A802E70) */
 engine::mapgenerator::MapGenDiamondB *CC_THISCALL MapGenHook_MapGenDiamondB_Construct(engine::mapgenerator::MapGenDiamondB *self,
-    int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, engine::mapgenerator::WordGrid *a7);
+    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid);
 void CC_THISCALL MapGenHook_MapGenDiamondB_RelaxCell(engine::mapgenerator::MapGenDiamondB *self, int32_t x, int32_t y);
 void CC_THISCALL MapGenHook_MapGenDiamondB_Trace(engine::mapgenerator::MapGenDiamondB *self, int32_t x, int32_t y);
 

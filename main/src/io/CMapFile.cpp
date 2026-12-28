@@ -127,14 +127,14 @@ void MapFileSub::Init(uint8_t f)
     file.name.len   = 0;
     file.name.res   = 0;
     file.name.Assign("test");
-    file.field14    = 1;
+    file.isTextMode = 1;
     file.delimiters.allocator = 0; /* the allocator byte is unused by the string */
     file.delimiters.ptr = NULL;
     file.delimiters.len = 0;
     file.delimiters.res = 0;
     file.delimiters.Assign(" /\n\r\t", 5);
     /* bug of the original kept: CFile::field28 is not initialised here */
-    file.field2c = 0;
+    file.msvcFile = 0;
     error        = 0;
     file.vptr    = VTBL_CFile;
 }

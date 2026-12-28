@@ -11,7 +11,7 @@
 
 namespace engine::gfxengine::objectdraw {
 
-typedef uint8_t(CC_CDECL *ObjectDrawProc)(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6);
+typedef uint8_t(CC_CDECL *ObjectDrawProc)(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t fifthArgument, uint32_t sixthArgument);
 
 } /* namespace engine::gfxengine::objectdraw */
 

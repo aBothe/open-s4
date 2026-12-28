@@ -53,20 +53,20 @@ static int32_t RecruitClamp(int32_t v, int32_t lo, int32_t hi)
     return v;
 }
 
-/* 0x5048E0 (cdecl, six arguments, ret 0): the scale of the recruitment. A and B are ((x * a1) >> 8) + y, where x = a2 (for A)
-   or a4 (for B) is clamped to +-0x1000 and y = a3 (for A) or a5 (for B) to +-0x400; C is a6 clamped to 0..0x400; the result
-   is min(min(A, B), C). */
-int32_t CAIAgentDarkTribeRecruitment::Scale(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+/* 0x5048E0 (cdecl, six arguments, ret 0): the scale of the recruitment. valueA and valueB are ((factor * sum) >> 8) + offset, where
+   factorA (or factorB) is clamped to +-0x1000 and offsetA (or offsetB) to +-0x400; cap is clamped to 0..0x400; the result
+   is min(min(valueA, valueB), cap). */
+int32_t CAIAgentDarkTribeRecruitment::Scale(int32_t sum, int32_t factorA, int32_t offsetA, int32_t factorB, int32_t offsetB, int32_t cap)
 {
-    int32_t x = RecruitClamp(a2, -0x1000, 0x1000);
-    int32_t y = RecruitClamp(a3, -0x400, 0x400);
-    int32_t A = ((x * a1) >> 8) + y;
-    int32_t x2 = RecruitClamp(a4, -0x1000, 0x1000);
-    int32_t y2 = RecruitClamp(a5, -0x400, 0x400);
-    int32_t B = ((x2 * a1) >> 8) + y2;
-    int32_t C = RecruitClamp(a6, 0, 0x400);
-    int32_t m = A < B ? A : B;
-    return m < C ? m : C;
+    const int32_t clampedFactorA = RecruitClamp(factorA, -0x1000, 0x1000);
+    const int32_t clampedOffsetA = RecruitClamp(offsetA, -0x400, 0x400);
+    const int32_t valueA = ((clampedFactorA * sum) >> 8) + clampedOffsetA;
+    const int32_t clampedFactorB = RecruitClamp(factorB, -0x1000, 0x1000);
+    const int32_t clampedOffsetB = RecruitClamp(offsetB, -0x400, 0x400);
+    const int32_t valueB = ((clampedFactorB * sum) >> 8) + clampedOffsetB;
+    const int32_t clampedCap = RecruitClamp(cap, 0, 0x400);
+    const int32_t minimumAB = valueA < valueB ? valueA : valueB;
+    return minimumAB < clampedCap ? minimumAB : clampedCap;
 }
 
 /* the game's values of the recruitment (the addresses are named by their use; the kinds' pairs are the scale's arguments) */
@@ -74,15 +74,16 @@ int32_t CAIAgentDarkTribeRecruitment::Scale(int32_t a1, int32_t a2, int32_t a3, 
 #define AI_RECRUIT_COUNT_MIN    0x32                            /* the tail adds to the values from 50 units */
 
 /* 0x504640 (slot 1, ret 8, thiscall). Returns 1 when the player has fewer than 20 units (the tick does nothing), else 0.
-   The arguments are not read. The sum S = c20 + c1d; the recruitment counts Ra and Rb are the scale minus c34 and c36 (clamped
-   to 0..5) when the flag bit 28 (resp. 29) of the player's slot is clear and S is at least the floor. The time term: Q =
-   (W * c1d + 0x80) >> 8 against c20 gives the values u (kind 0x20) and v (kind 0x1D). Then 0x509730 sets the kind 0x34 (Ra) and
-   0x36 (Rb); when S is below the record's P+0x14, the tail adds 4 to v and (W * 4 + 0x80) >> 8 to u (from 50 units) and sets
-   the kinds 0x1D (v) and 0x20 (u). */
-uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
+   The arguments are not read. The sum = kind20Count + kind1DCount; the targets kind34Target and kind36Target are the scale minus
+   kind34Count and kind36Count (clamped to 0..5) when the flag bit 28 (resp. 29) of the player's slot is clear and the sum is at
+   least the floor. The time term: timeTerm = (timeFactor * kind1DCount + 0x80) >> 8 against kind20Count gives the values
+   kind20Value (kind 0x20) and kind1DValue (kind 0x1D). Then 0x509730 sets the kind 0x34 and 0x36 targets; when the sum is below
+   the record's P+0x14, the tail adds 4 to kind1DValue and (timeFactor * 4 + 0x80) >> 8 to kind20Value (from 50 units) and sets
+   the kinds 0x1D and 0x20. */
+uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t unusedArg1, uint32_t unusedArg2)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)unusedArg1;
+    (void)unusedArg2;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     uint32_t p = owner->PlayerIndex();
     uint32_t count = static_cast<uint32_t>(game::ai::CAIMain::PlayerMana(static_cast<int32_t>(p)));
@@ -90,58 +91,58 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
         return 1;
     uint32_t flags = AIPlayerSlotFlags(p);
     uint8_t *record = AIPlayerRecord(p);
-    uint32_t c1d = CAIMain::PlayerKindCount(p, 0x1D);
-    uint32_t c20 = CAIMain::PlayerKindCount(p, 0x20);
-    uint32_t c34 = CAIMain::PlayerKindCount(p, 0x34);
-    uint32_t c36 = CAIMain::PlayerKindCount(p, 0x36);
+    uint32_t kind1DCount = CAIMain::PlayerKindCount(p, 0x1D);
+    uint32_t kind20Count = CAIMain::PlayerKindCount(p, 0x20);
+    uint32_t kind34Count = CAIMain::PlayerKindCount(p, 0x34);
+    uint32_t kind36Count = CAIMain::PlayerKindCount(p, 0x36);
     CAIMain::PlayerKindCount(p, 0x37);            /* the original's call, its result is not used */
     S4R_CBuildingLists_CountFor(p, 0x31, 2);         /* the original's call, its result is not used */
-    int32_t S = static_cast<int32_t>(c20 + c1d);
+    int32_t sum = static_cast<int32_t>(kind20Count + kind1DCount);
 
-    int32_t Ra = 0;
-    int32_t Rb = 0;
-    if (S >= RecruitClamp(CAIAgentDarkTribeRecruitment::SumFloor(), 0, 0x3E8)) {
+    int32_t kind34Target = 0;
+    int32_t kind36Target = 0;
+    if (sum >= RecruitClamp(CAIAgentDarkTribeRecruitment::SumFloor(), 0, 0x3E8)) {
         if (!(flags & (1u << 28))) {
-            int32_t r = Scale(S, CAIAgentDarkTribeRecruitment::KindALimit(), CAIAgentDarkTribeRecruitment::KindAY(), CAIAgentDarkTribeRecruitment::KindAX2(),
+            int32_t scaled = Scale(sum, CAIAgentDarkTribeRecruitment::KindALimit(), CAIAgentDarkTribeRecruitment::KindAY(), CAIAgentDarkTribeRecruitment::KindAX2(),
                          CAIAgentDarkTribeRecruitment::KindAY2(), CAIAgentDarkTribeRecruitment::KindACap());
-            Ra = RecruitClamp(r - static_cast<int32_t>(c34), 0, 5);
+            kind34Target = RecruitClamp(scaled - static_cast<int32_t>(kind34Count), 0, 5);
         }
         if (!(flags & (1u << 29))) {
-            int32_t r = Scale(S, CAIAgentDarkTribeRecruitment::KindBLimit(), CAIAgentDarkTribeRecruitment::KindBY(), CAIAgentDarkTribeRecruitment::KindBX2(),
+            int32_t scaled = Scale(sum, CAIAgentDarkTribeRecruitment::KindBLimit(), CAIAgentDarkTribeRecruitment::KindBY(), CAIAgentDarkTribeRecruitment::KindBX2(),
                          CAIAgentDarkTribeRecruitment::KindBY2(), CAIAgentDarkTribeRecruitment::KindBCap());
-            Rb = RecruitClamp(r - static_cast<int32_t>(c36), 0, 5);
+            kind36Target = RecruitClamp(scaled - static_cast<int32_t>(kind36Count), 0, 5);
         }
     }
 
-    int32_t W = RecruitClamp(CAIAgentDarkTribeRecruitment::TimeFactor(), 0, 0x1000);
-    int32_t u = 0;   /* the value of kind 0x20 */
-    int32_t v = 0;   /* the value of kind 0x1D */
-    int32_t Q = (W * static_cast<int32_t>(c1d) + 0x80) >> 8;
-    if (Q < static_cast<int32_t>(c20)) {
-        if (W > 0) {
-            int32_t w = static_cast<int32_t>(static_cast<int32_t>(c20 << 8) / W) - static_cast<int32_t>(c1d);
-            if (w >= 0)
-                v = w > 10 ? 10 : w;
+    int32_t timeFactor = RecruitClamp(CAIAgentDarkTribeRecruitment::TimeFactor(), 0, 0x1000);
+    int32_t kind20Value = 0;
+    int32_t kind1DValue = 0;
+    int32_t timeTerm = (timeFactor * static_cast<int32_t>(kind1DCount) + 0x80) >> 8;
+    if (timeTerm < static_cast<int32_t>(kind20Count)) {
+        if (timeFactor > 0) {
+            int32_t remainder = static_cast<int32_t>(static_cast<int32_t>(kind20Count << 8) / timeFactor) - static_cast<int32_t>(kind1DCount);
+            if (remainder >= 0)
+                kind1DValue = remainder > 10 ? 10 : remainder;
         }
     } else {
-        int32_t t = Q - static_cast<int32_t>(c20);
-        u = t < 0 ? 0 : (t > 10 ? 10 : t);
+        int32_t excess = timeTerm - static_cast<int32_t>(kind20Count);
+        kind20Value = excess < 0 ? 0 : (excess > 10 ? 10 : excess);
     }
 
-    uint32_t X = owner->keyObjectId;
-    CAIMain::SendKindValue(p, X, 0x34, static_cast<uint32_t>(Ra));
-    CAIMain::SendKindValue(p, X, 0x36, static_cast<uint32_t>(Rb));
+    uint32_t keyObjectId = owner->keyObjectId;
+    CAIMain::SendKindValue(p, keyObjectId, 0x34, static_cast<uint32_t>(kind34Target));
+    CAIMain::SendKindValue(p, keyObjectId, 0x36, static_cast<uint32_t>(kind36Target));
 
     /* the record's P+0x14 bounds the tail (signed compare, the original's jge) */
-    int32_t bound = *reinterpret_cast<int32_t *>(record + 0x14);
-    if (S >= bound)
+    int32_t recordBound = *reinterpret_cast<int32_t *>(record + 0x14);
+    if (sum >= recordBound)
         return 0;
     if (static_cast<int32_t>(count) >= static_cast<int32_t>(AI_RECRUIT_COUNT_MIN)) {
-        v += 4;
-        u += (W * 4 + 0x80) >> 8;
+        kind1DValue += 4;
+        kind20Value += (timeFactor * 4 + 0x80) >> 8;
     }
-    CAIMain::SendKindValue(p, X, 0x1D, static_cast<uint32_t>(v));
-    CAIMain::SendKindValue(p, X, 0x20, static_cast<uint32_t>(u));
+    CAIMain::SendKindValue(p, keyObjectId, 0x1D, static_cast<uint32_t>(kind1DValue));
+    CAIMain::SendKindValue(p, keyObjectId, 0x20, static_cast<uint32_t>(kind20Value));
     return 0;
 }
 
@@ -158,12 +159,12 @@ CAIAgentDarkTribeRecruitment *CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_Delet
     return self->DeletingDtor(flags);
 }
 
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_Tick(CAIAgentDarkTribeRecruitment *self, uint32_t arg1, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_Tick(CAIAgentDarkTribeRecruitment *self, uint32_t unusedArg1, uint32_t unusedArg2)
 {
-    return self->Tick(arg1, arg2);
+    return self->Tick(unusedArg1, unusedArg2);
 }
 
-int32_t CC_CDECL S4R_CAIAgentDarkTribeRecruitment_Scale(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+int32_t CC_CDECL S4R_CAIAgentDarkTribeRecruitment_Scale(int32_t sum, int32_t factorA, int32_t offsetA, int32_t factorB, int32_t offsetB, int32_t cap)
 {
-    return CAIAgentDarkTribeRecruitment::Scale(a1, a2, a3, a4, a5, a6);
+    return CAIAgentDarkTribeRecruitment::Scale(sum, factorA, offsetA, factorB, offsetB, cap);
 }

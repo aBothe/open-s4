@@ -10,10 +10,10 @@ namespace io {
 struct CFile {                  /* io::CFile : IFile, 0x30 bytes (RTTI ".?AVCFile@@") */
     const void *vptr;              /* +0x00 */
     msvc6::MsvcString name;        /* +0x04 */
-    int         field14;           /* +0x14 */
+    int         isTextMode;        /* +0x14: 1 after a 't' mode letter, 0 after 'b' (the text flag) */
     msvc6::MsvcString delimiters;  /* +0x18 */
-    int         field28;           /* +0x28 */
-    int         field2c;           /* +0x2c */
+    int         field28;           /* +0x28: meaning not known; the map file constructor leaves it unset (bug of the original kept) */
+    int         msvcFile;          /* +0x2c: the MsvcFile pointer of the fopen handle (see FileFp) */
 
     /* 0x403AA0 (virtual slot 0; one argument; ret 4): returns the constant 0 */
     int32_t ReturnZeroSlot0(int32_t unused);
@@ -41,7 +41,7 @@ struct CFile {                  /* io::CFile : IFile, 0x30 bytes (RTTI ".?AVCFil
     void SetVtableOnly();
 
     /* 0x588970 (thiscall, two arguments: the mode bits (low byte), the std::string to append to; ret 8): appends the fopen
-       mode letters of the bits (a 0x20, r 0x04, w 0x08, + 0x10, t 0x01, b 0x02); t and b set field14 (the text flag) to 1 and 0 */
+       mode letters of the bits (a 0x20, r 0x04, w 0x08, + 0x10, t 0x01, b 0x02); t and b set isTextMode to 1 and 0 */
     void AppendModeText(uint8_t mode, msvc6::MsvcString *text);
 };
 }

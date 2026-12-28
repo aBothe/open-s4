@@ -227,7 +227,7 @@ void CStateLobbyConnect::JoinSession()
         msvcp_string_copy_ctor(&mapName, &SelectedSession(*this).mapFile);
         const bool loaded = S4R_CGameSettings_LoadMap(game::CGameSettings::Current(), mapName,
                                                       0,                                             /* human */
-                                                      SelectedSession(*this).word40,                 /* host address: the session's key */
+                                                      SelectedSession(*this).hostAddress,            /* host address: the session's key */
                                                       1,                                             /* preview */
                                                       1,                                             /* checksums */
                                                       0,                                             /* setup */
@@ -252,9 +252,9 @@ void CStateLobbyConnect::JoinSession()
         settings->m_name.Assign(SelectedSession(*this).name);
         settings->m_gameMode = 2;
         settings->m_campaign = 0;
-        settings->m_sessionPlayerCount = (int)SelectedSession(*this).word34;
-        settings->m_isSavegame = SelectedSession(*this).flag44;
-        if (SelectedSession(*this).flag44 != 0) {
+        settings->m_sessionPlayerCount = (int)SelectedSession(*this).sessionPlayerCount;
+        settings->m_isSavegame = SelectedSession(*this).isSavegame;
+        if (SelectedSession(*this).isSavegame != 0) {
             msvc6::MsvcString *titleText = S4R_FileTitle(&title, &SelectedSession(*this).file);
             unwindState = kUnwindTitle;
             settings->m_savePath.Assign(*titleText);

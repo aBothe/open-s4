@@ -107,17 +107,17 @@ uint32_t MapCellIsRock(game::map::CellIndex cell)
 
 /* 0x5080A0 (cdecl): the absolute values are taken with the sign mask (xor, then subtract), so a = INT_MIN keeps the
    bit pattern 0x80000000 as the original does; the sum is taken when the signs differ, else the signed larger value */
-int32_t MapCellDistance(int32_t a, int32_t b)
+int32_t MapCellDistance(int32_t firstValue, int32_t secondValue)
 {
-    const uint32_t ua = static_cast<uint32_t>(a);
-    const uint32_t ub = static_cast<uint32_t>(b);
-    const uint32_t ma = a < 0 ? 0xFFFFFFFFu : 0u;
-    const uint32_t mb = b < 0 ? 0xFFFFFFFFu : 0u;
-    const int32_t absA = static_cast<int32_t>((ua ^ ma) - ma);
-    const int32_t absB = static_cast<int32_t>((ub ^ mb) - mb);
-    if (((ua ^ ub) & 0x80000000u) != 0)
-        return static_cast<int32_t>(static_cast<uint32_t>(absA) + static_cast<uint32_t>(absB));
-    return absA < absB ? absB : absA;
+    const uint32_t firstBits = static_cast<uint32_t>(firstValue);
+    const uint32_t secondBits = static_cast<uint32_t>(secondValue);
+    const uint32_t firstSignMask = firstValue < 0 ? 0xFFFFFFFFu : 0u;
+    const uint32_t secondSignMask = secondValue < 0 ? 0xFFFFFFFFu : 0u;
+    const int32_t firstAbsolute = static_cast<int32_t>((firstBits ^ firstSignMask) - firstSignMask);
+    const int32_t secondAbsolute = static_cast<int32_t>((secondBits ^ secondSignMask) - secondSignMask);
+    if (((firstBits ^ secondBits) & 0x80000000u) != 0)
+        return static_cast<int32_t>(static_cast<uint32_t>(firstAbsolute) + static_cast<uint32_t>(secondAbsolute));
+    return firstAbsolute < secondAbsolute ? secondAbsolute : firstAbsolute;
 }
 
 /* 0x51DD10 (cdecl, three stack arguments: player, x, y; ret 0; the result is eax). Steps of the original, in order:
@@ -155,8 +155,8 @@ int32_t PlayerCellCheck(uint32_t player, uint32_t x, uint32_t y)
     if ((x - 4u) < bound && (y - 4u) < bound) {
         for (uint32_t k = 0; k < 6u; ++k) {
             const uint32_t d = static_cast<uint32_t>(game::movement::WalkTables::NearOffsets()[k]);
-            for (uint32_t step = 1u; step <= 4u; ++step) {
-                const uint32_t cell = index + step * d;
+            for (uint32_t distanceStep = 1u; distanceStep <= 4u; ++distanceStep) {
+                const uint32_t cell = index + distanceStep * d;
                 if (::game::map::TileRecord::At(TableAWord(game::map::CellIndex(cell))).OwningPlayer() == player)
                     return 1;
             }
@@ -168,9 +168,9 @@ int32_t PlayerCellCheck(uint32_t player, uint32_t x, uint32_t y)
         const game::map::HexOffset &step = game::map::HexOffset::Neighbours()[k];
         const uint32_t dx = static_cast<uint32_t>(step.dx);
         const uint32_t dy = static_cast<uint32_t>(step.dy);
-        for (uint32_t step = 1u; step <= 4u; ++step) {
-            const uint32_t cx = x + step * dx;
-            const uint32_t cy = y + step * dy;
+        for (uint32_t distanceStep = 1u; distanceStep <= 4u; ++distanceStep) {
+            const uint32_t cx = x + distanceStep * dx;
+            const uint32_t cy = y + distanceStep * dy;
             if (cx >= width || cy >= width)
                 break;
             const uint32_t cell = cy * width + cx;
@@ -242,9 +242,9 @@ int32_t FindSectorCell(uint32_t *x, uint32_t *y, uint32_t range)
 
 } /* namespace game::ai */
 
-int32_t CC_CDECL S4R_AIMapCell_Distance_5080A0(int32_t a, int32_t b)
+int32_t CC_CDECL S4R_AIMapCell_Distance_5080A0(int32_t firstValue, int32_t secondValue)
 {
-    return game::ai::MapCellDistance(a, b);
+    return game::ai::MapCellDistance(firstValue, secondValue);
 }
 
 int32_t CC_CDECL S4R_AIMapCell_PlayerCellCheck_51DD10(uint32_t player, uint32_t x, uint32_t y)
@@ -294,12 +294,12 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cellWords = game::map::Landscape::Get().TileIds();
     const uint32_t cellWord = cellWords[y * width + x];
-    const int32_t n = ::game::map::TileRecord::At(cellWord).Sector();
+    const int32_t originSector = ::game::map::TileRecord::At(cellWord).Sector();
 
     int32_t counter = 0;
     int32_t bestDist = 0x4000;
     uint32_t bestPos = 0xFFFFFFFFu;
-    if (n > 0) {
+    if (originSector > 0) {
         game::map::BlockList list;
         list.Collect(x, y, radius);
         const int32_t count = static_cast<int32_t>(list.count);
@@ -317,9 +317,9 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
                         const game::map::MapPosition pos = obj->pos;
                         const int32_t x2 = pos.X();
                         const int32_t y2 = pos.Y();
-                        const uint32_t cw2 = cellWords[y2 * width + x2];
-                        const int32_t n2 = ::game::map::TileRecord::At(cw2).Sector();
-                        if (n2 == n) {
+                        const uint32_t objectCellWord = cellWords[y2 * width + x2];
+                        const int32_t objectSector = ::game::map::TileRecord::At(objectCellWord).Sector();
+                        if (objectSector == originSector) {
                             ++counter;
                             const int32_t dist = game::map::HexDistance(x2 - x, y2 - y);
                             if (dist < bestDist) {
@@ -438,9 +438,9 @@ int32_t S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y)
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const int32_t cx = *x;
     const int32_t cy = *y;
-    for (uintptr_t a = 0x0066E6ED; a < 0x00681CB1; a += 4) {
-        const int32_t ox = *reinterpret_cast<const int8_t *>(a - 1);
-        const int32_t oy = *reinterpret_cast<const int8_t *>(a);
+    for (uintptr_t offsetAddress = 0x0066E6ED; offsetAddress < 0x00681CB1; offsetAddress += 4) {
+        const int32_t ox = *reinterpret_cast<const int8_t *>(offsetAddress - 1);
+        const int32_t oy = *reinterpret_cast<const int8_t *>(offsetAddress);
         const int32_t x2 = cx + ox;
         const int32_t y2 = cy + oy;
         if (static_cast<uint32_t>(x2) < w && static_cast<uint32_t>(y2) < w) {
@@ -455,34 +455,33 @@ int32_t S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y)
     return -1;
 }
 
-/* The three wrappers around the cell search 0x51CAE0 (cdecl, five arguments: x, y, radius, kindMask, flagMask). Each takes the
- * same three leading arguments (a1, a2, a3, the third being the radius) and a fourth index (a4), and passes the kind mask 0x3C
- * and a flag mask chosen from a4:
- *   0x51D150: flag mask = the dword at 0x807724 + 4*a4;
- *   0x51D180: flag mask = (1 << a4) >> 1 (a4 is the shift count);
- *   0x51D1B0: flag mask = the dword at 0x807700 + 4*a4.
+/* The three wrappers around the cell search 0x51CAE0 (cdecl, five arguments: x, y, radius, kindMask, flagMask). Each takes
+ * x, y and the radius, and a player index, and passes the kind mask 0x3C and a flag mask chosen from the player:
+ *   0x51D150: flag mask = the dword at 0x807724 + 4*player (the enemy mask of the player);
+ *   0x51D180: flag mask = (1 << player) >> 1 (player is the shift count);
+ *   0x51D1B0: flag mask = the dword at 0x807700 + 4*player.
  * The wrappers call 0x51CAE0 at its original address, which now routes to S4R_AIMapCell_Search_51CAE0. */
 namespace {
 using CellSearchFn = int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t);
 constexpr uint32_t kCellSearchKindMask = 0x3C;
 }
 
-int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t x, int32_t y, int32_t radius, uint32_t player)
 {
-    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::SearchMasks()[a4]);
-    return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, kCellSearchKindMask, mask);
+    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::SearchMasks()[player]);
+    return S4R_AIMapCell_Search_51CAE0(x, y, radius, kCellSearchKindMask, mask);
 }
 
-int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
+int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t x, int32_t y, int32_t radius, uint32_t player)
 {
-    const int32_t mask = static_cast<int32_t>((1u << (a4 & 31u)) >> 1);
-    return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, kCellSearchKindMask, mask);
+    const int32_t mask = static_cast<int32_t>((1u << (player & 31u)) >> 1);
+    return S4R_AIMapCell_Search_51CAE0(x, y, radius, kCellSearchKindMask, mask);
 }
 
-int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t x, int32_t y, int32_t radius, uint32_t player)
 {
-    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::PlayerMasks()[a4]);
-    return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, kCellSearchKindMask, mask);
+    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::PlayerMasks()[player]);
+    return S4R_AIMapCell_Search_51CAE0(x, y, radius, kCellSearchKindMask, mask);
 }
 
 /* 0x51DA40 (cdecl, plain ret; returns 1 when the best id is positive, else 0): the nearest object of the origin cell's kind.
@@ -497,7 +496,7 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cellWords = game::map::Landscape::Get().TileIds();
     const uint32_t cellWord = cellWords[y * width + x];
-    const int32_t n = ::game::map::TileRecord::At(cellWord).Sector();
+    const int32_t originSector = ::game::map::TileRecord::At(cellWord).Sector();
 
     int32_t bestId = 0;
     int32_t bestDist = 0x4000;
@@ -518,9 +517,9 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
                     const game::map::MapPosition pos = static_cast<game::map::MapPosition>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);
                     const int32_t x2 = pos.X();
                     const int32_t y2 = pos.Y();
-                    const uint32_t cw2 = cellWords[y2 * width + x2];
-                    const int32_t n2 = ::game::map::TileRecord::At(cw2).Sector();
-                    if (n2 == n) {
+                    const uint32_t objectCellWord = cellWords[y2 * width + x2];
+                    const int32_t objectSector = ::game::map::TileRecord::At(objectCellWord).Sector();
+                    if (objectSector == originSector) {
                         const int32_t dist = game::map::HexDistance(x2 - x, y2 - y);
                         if (dist < bestDist) {
                             bestDist = dist;
@@ -539,16 +538,16 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
 
 /* 0x51D0F0 and 0x51D120 (cdecl, four arguments): the same wrappers as 0x51D150, with the radius 8 (0x51D0F0) or 4 (0x51D120)
  * instead of 0x3C; the mask is the dword at 0x807724 + 4*a4. They call the original 0x51CAE0. */
-int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(int32_t x, int32_t y, int32_t radius, uint32_t player)
 {
-    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::SearchMasks()[a4]);
-    return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, 8, mask);
+    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::SearchMasks()[player]);
+    return S4R_AIMapCell_Search_51CAE0(x, y, radius, 8, mask);
 }
 
-int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius4_51D120(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius4_51D120(int32_t x, int32_t y, int32_t radius, uint32_t player)
 {
-    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::SearchMasks()[a4]);
-    return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, 4, mask);
+    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::SearchMasks()[player]);
+    return S4R_AIMapCell_Search_51CAE0(x, y, radius, 4, mask);
 }
 
 /* 0x508D50 (cdecl, four arguments: the kind, x0, y0 and the ring index; plain ret): the offsets 0..count of the ring (see

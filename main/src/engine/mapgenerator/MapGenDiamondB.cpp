@@ -8,9 +8,9 @@ namespace engine {
 namespace mapgenerator {
 
 /* 0x1A802B40 (thiscall, ret 0x1C): the base constructor gets 0 as its fifth argument, then the tables and the vtable */
-MapGenDiamondB *MapGenDiamondB::Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, WordGrid *a7)
+MapGenDiamondB *MapGenDiamondB::Construct(int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t margin, int32_t side, WordGrid *grid)
 {
-    MapGenDiamond::Construct(a1, a2, a3, a4, 0, a5, a6, a7);
+    MapGenDiamond::Construct(left, top, right, bottom, 0, margin, side, grid);
     vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A808094u));
     const int32_t dx[6] = {-1, 0, 1, 1, 0, -1};
     const int32_t dy[6] = {0, 1, 1, 0, -1, -1};
@@ -47,7 +47,7 @@ void MapGenDiamondB::RelaxCell(int32_t x, int32_t y)
 }
 
 namespace {
-typedef void (CC_THISCALL *PairSlotFn)(void *self, int32_t a, int32_t b);
+typedef void (CC_THISCALL *PairSlotFn)(void *self, int32_t first, int32_t second);
 
 /* the function in slot `index` of the object's own vtable (the first dword of the object) */
 void *SlotOf(const void *self, unsigned index)
@@ -58,155 +58,155 @@ void *SlotOf(const void *self, unsigned index)
 } /* namespace */
 
 /* 0x1A802BB0 (thiscall, ret 8; frame 0x20 bytes, no buffers passed by address). The listing's stack slots map to these
- * locals: [esp+0x10] = L10 (the step value, 1 at entry, raised by each move and each Set), [esp+0x14] = L14 (scan counter,
- * 0..7), [esp+0x18] = L18 (neighbour counter of the rescan), [esp+0x1C] = L1C (saved k), [esp+0x20] = L20 (copy of x),
- * [esp+0x24]/[esp+0x28] = L24/L28 (best x/y), [esp+0x2C] = L2C (neighbour value), byte [esp+0x34] = B34 (seen flag; the
- * first argument slot), byte [esp+0x38] = B38 (done flag; the second argument slot). ebx = bx, ebp = by, edi = k.
+ * locals: [esp+0x10] = stepValue (1 at entry, raised by each move and each Set), [esp+0x14] = scanCount (0..7),
+ * [esp+0x18] = rescanCount (neighbour counter of the rescan), [esp+0x1C] = savedK, [esp+0x20] = savedX (copy of x),
+ * [esp+0x24]/[esp+0x28] = bestX/bestY, [esp+0x2C] = neighbourValue, byte [esp+0x34] = hasSetNeighbour (the first
+ * argument slot), byte [esp+0x38] = finished (the second argument slot). ebx = cellX, ebp = cellY, edi = k.
  * Labels follow the listing blocks: A/A2 (first probe), C28 (scan start), D33/C64 (scan), E1A (move), CC3/CCC (final
  * block), CFE/D0A/D15 (rescan of the six neighbours), E05, DB9, DE6, DEF, EXIT.
- * The Grid->Get of a neighbour is (dx[k] + bx - OriginX, dy[k] + by - OriginY); the Set and the slot 2 call take (bx, by). */
+ * The Grid->Get of a neighbour is (dx[k] + cellX - OriginX, dy[k] + cellY - OriginY); the Set and the slot 2 call take (cellX, cellY). */
 void MapGenDiamondB::Trace(int32_t x, int32_t y)
 {
-    int32_t bx = x;   /* ebx */
-    int32_t by = y;   /* ebp */
+    int32_t cellX = x;   /* ebx */
+    int32_t cellY = y;   /* ebp */
     int32_t k = 0;    /* edi */
-    int32_t L10 = 0;
-    int32_t L14 = 0;
-    int32_t L18 = 0;
-    int32_t L1C = 0;
-    int32_t L20 = x;
-    int32_t L24 = 0;
-    int32_t L28 = 0;
-    int32_t L2C = 0;
-    uint8_t B34 = 0;
-    uint8_t B38 = 0;
-    uint16_t g = 0;
+    int32_t stepValue = 0;
+    int32_t scanCount = 0;
+    int32_t rescanCount = 0;
+    int32_t savedK = 0;
+    int32_t savedX = x;
+    int32_t bestX = 0;
+    int32_t bestY = 0;
+    int32_t neighbourValue = 0;
+    uint8_t hasSetNeighbour = 0;
+    uint8_t finished = 0;
+    uint16_t gridValue = 0;
     int32_t j = 0;
-    int32_t old = 0;
-    int32_t v = 0;
+    int32_t previousStepValue = 0;
+    int32_t candidateValue = 0;
 
-    /* 1A802BB0 .. 1A802BE8: L10 = 1, probe neighbour 0 of the start */
-    L10 = 1;
-    if (Grid->Get(NeighbourDx[0] + bx - OriginX, NeighbourDy[0] + by - OriginY) != 0)
+    /* 1A802BB0 .. 1A802BE8: stepValue = 1, probe neighbour 0 of the start */
+    stepValue = 1;
+    if (Grid->Get(NeighbourDx[0] + cellX - OriginX, NeighbourDy[0] + cellY - OriginY) != 0)
         goto C28;
 
-    /* 1A802BF2 (A2): walk the other neighbours while by > 0; k wraps to 0 and by goes down */
+    /* 1A802BF2 (A2): walk the other neighbours while cellY > 0; k wraps to 0 and cellY goes down */
 A2:
-    if (by <= 0)
+    if (cellY <= 0)
         goto C28;
     ++k;
     if (k == 6) {
         k = 0;
-        --by;
+        --cellY;
     }
-    if (Grid->Get(NeighbourDx[k] + x - OriginX, NeighbourDy[k] + by - OriginY) == 0)
+    if (Grid->Get(NeighbourDx[k] + x - OriginX, NeighbourDy[k] + cellY - OriginY) == 0)
         goto A2;
 
     /* 1A802C28 (C28): scan start */
 C28:
     k = 0;
-    B34 = 0;
-    L14 = 0;
+    hasSetNeighbour = 0;
+    scanCount = 0;
 
-    /* 1A802C33 (D33): with B34 set, neighbour k must be set in the grid, else move (E1A) */
+    /* 1A802C33 (D33): with hasSetNeighbour set, neighbour k must be set in the grid, else move (E1A) */
 D33:
-    if (B34 != 0 && Grid->Get(NeighbourDx[k] + bx - OriginX, NeighbourDy[k] + by - OriginY) == 0)
+    if (hasSetNeighbour != 0 && Grid->Get(NeighbourDx[k] + cellX - OriginX, NeighbourDy[k] + cellY - OriginY) == 0)
         goto E1A;
 
     /* 1A802C64 (C64) */
-    if (L14 >= 7)
+    if (scanCount >= 7)
         goto EXIT;
-    if (Grid->Get(NeighbourDx[k] + bx - OriginX, NeighbourDy[k] + by - OriginY) != 0)
-        B34 = 1;
-    /* 1A802C99: k advances over 0..5, L1C keeps the new k */
+    if (Grid->Get(NeighbourDx[k] + cellX - OriginX, NeighbourDy[k] + cellY - OriginY) != 0)
+        hasSetNeighbour = 1;
+    /* 1A802C99: k advances over 0..5, savedK keeps the new k */
     if (k == 5) {
-        L1C = 0;
+        savedK = 0;
         k = 0;
     } else {
         ++k;
-        L1C = k;
+        savedK = k;
     }
     /* 1A802CB1 */
-    ++L14;
-    if (L14 != 7)
+    ++scanCount;
+    if (scanCount != 7)
         goto D33;
 
     /* 1A802CC3 (CC3): slot 2 on the current cell, then Set with the step value, the step value goes up */
-    reinterpret_cast<PairSlotFn>(SlotOf(this, 2))(this, bx, by);
-    old = L10;
-    L10 = old + 1;
-    Grid->Set(bx - OriginX, by - OriginY, static_cast<uint16_t>(old));
-    L24 = 0;
-    L28 = 0;
-    B38 = 0;
+    reinterpret_cast<PairSlotFn>(SlotOf(this, 2))(this, cellX, cellY);
+    previousStepValue = stepValue;
+    stepValue = previousStepValue + 1;
+    Grid->Set(cellX - OriginX, cellY - OriginY, static_cast<uint16_t>(previousStepValue));
+    bestX = 0;
+    bestY = 0;
+    finished = 0;
 
     /* 1A802CFE (CFE) */
 CFE:
-    if (B38 != 0)
+    if (finished != 0)
         goto D33;
 
     /* 1A802D0A (D0A): rescan the six neighbours for the best one */
-    L18 = 0;
+    rescanCount = 0;
 
     /* 1A802D15 (D15) */
 D15:
-    j = L18;
-    if (Grid->Get(NeighbourDx[j] + bx - OriginX, NeighbourDy[j] + by - OriginY) == 0)
+    j = rescanCount;
+    if (Grid->Get(NeighbourDx[j] + cellX - OriginX, NeighbourDy[j] + cellY - OriginY) == 0)
         goto E05;
-    g = Grid->Get(NeighbourDx[j] + bx - OriginX, NeighbourDy[j] + by - OriginY);
-    L2C = g;
-    g = Grid->Get(bx - OriginX, by - OriginY);
-    if (L2C == static_cast<int32_t>(g) - 1) {
-        bx = L20;
-        L24 = NeighbourDx[j] + L20;
-        L28 = NeighbourDy[j] + by;
+    gridValue = Grid->Get(NeighbourDx[j] + cellX - OriginX, NeighbourDy[j] + cellY - OriginY);
+    neighbourValue = gridValue;
+    gridValue = Grid->Get(cellX - OriginX, cellY - OriginY);
+    if (neighbourValue == static_cast<int32_t>(gridValue) - 1) {
+        cellX = savedX;
+        bestX = NeighbourDx[j] + savedX;
+        bestY = NeighbourDy[j] + cellY;
     } else {
-        bx = L20;
+        cellX = savedX;
     }
     /* 1A802DA4 */
-    ++L18;
-    if (L18 < 6)
+    ++rescanCount;
+    if (rescanCount < 6)
         goto D15;
     goto DB9;
 
-    /* 1A802E05 (E05): neighbour j is zero, the rescan goes on; L14 = 0 */
+    /* 1A802E05 (E05): neighbour j is zero, the rescan goes on; scanCount = 0 */
 E05:
-    if (L18 >= 6)
+    if (rescanCount >= 6)
         goto DB9;
-    L14 = 0;
-    v = L10;
+    scanCount = 0;
+    candidateValue = stepValue;
     goto DE6;
 
     /* 1A802DB9 (DB9): the best candidate is the current cell now; its grid value becomes the step value */
 DB9:
-    by = L28;
-    bx = L24;
-    L20 = bx;
-    v = Grid->Get(bx - OriginX, by - OriginY);
+    cellY = bestY;
+    cellX = bestX;
+    savedX = cellX;
+    candidateValue = Grid->Get(cellX - OriginX, cellY - OriginY);
 
     /* 1A802DE6 (DE6): step value = value & 0xFFFF; a value of 1 sets the done flag */
 DE6:
-    L10 = v & 0xFFFF;
-    if (L10 == 1)
-        B38 = 1;
+    stepValue = candidateValue & 0xFFFF;
+    if (stepValue == 1)
+        finished = 1;
 
     /* 1A802DEF (DEF): restore k; the rescan repeats (D33) unless all six were visited (CFE) */
-    k = L1C;
-    if (L18 == 6)
+    k = savedK;
+    if (rescanCount == 6)
         goto CFE;
     goto D33;
 
     /* 1A802E1A (E1A): move. Slot 2 on the current cell, Set with the step value, then the step follows neighbour k */
 E1A:
-    if (L14 >= 7)
+    if (scanCount >= 7)
         goto EXIT;
-    reinterpret_cast<PairSlotFn>(SlotOf(this, 2))(this, bx, by);
-    old = L10;
-    L10 = old + 1;
-    Grid->Set(bx - OriginX, by - OriginY, static_cast<uint16_t>(old));
-    bx += NeighbourDx[k];
-    by += NeighbourDy[k];
-    L20 = bx;
+    reinterpret_cast<PairSlotFn>(SlotOf(this, 2))(this, cellX, cellY);
+    previousStepValue = stepValue;
+    stepValue = previousStepValue + 1;
+    Grid->Set(cellX - OriginX, cellY - OriginY, static_cast<uint16_t>(previousStepValue));
+    cellX += NeighbourDx[k];
+    cellY += NeighbourDy[k];
+    savedX = cellX;
     goto C28;
 
 EXIT:
@@ -217,9 +217,9 @@ EXIT:
 } /* namespace engine */
 
 engine::mapgenerator::MapGenDiamondB *CC_THISCALL MapGenHook_MapGenDiamondB_Construct(engine::mapgenerator::MapGenDiamondB *self,
-    int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, engine::mapgenerator::WordGrid *a7)
+    int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t margin, int32_t side, engine::mapgenerator::WordGrid *grid)
 {
-    return self->Construct(a1, a2, a3, a4, a5, a6, a7);
+    return self->Construct(left, top, right, bottom, margin, side, grid);
 }
 
 void CC_THISCALL MapGenHook_MapGenDiamondB_RelaxCell(engine::mapgenerator::MapGenDiamondB *self, int32_t x, int32_t y)

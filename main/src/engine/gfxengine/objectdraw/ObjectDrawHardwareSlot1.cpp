@@ -159,10 +159,10 @@ void ObjectDrawHardwareSlot1::DrawSecond(Record *rec, uint32_t shade, int32_t x,
         Invoke(palette, stream, shade, sx, sy, rec->helperFlag, a, b, 0u);
 }
 
-uint8_t CC_CDECL ObjectDrawHardwareSlot1::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawHardwareSlot1::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth)
 {
-    (void)a5;
-    (void)a6;
+    (void)unusedFifth;
+    (void)unusedSixth;
     Record *rec = reinterpret_cast<Record *>(static_cast<uintptr_t>(info));
     if (rec->row == 0)
         return 0;
@@ -170,8 +170,8 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot1::Run(uint32_t a1, int32_t x, int32_t y,
     const uint32_t stream = rec->stream;
     rec->stream = 0;
     if (stream != 0)
-        DrawFirst(rec, stream, a1, x, y);
-    DrawSecond(rec, a1, x, y);
+        DrawFirst(rec, stream, shadeFactor, x, y);
+    DrawSecond(rec, shadeFactor, x, y);
     return 1;
 }
 

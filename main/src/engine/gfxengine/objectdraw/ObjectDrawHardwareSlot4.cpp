@@ -8,7 +8,7 @@
  *  - four float tests return 1 before the call: left > ClipRight; top > ClipBottom; ClipLeft > left + width;
  *    top + height < 0.0 (the width and height are Sizes()[word0] and Sizes()[word1]).
  *  - otherwise the helper 0x18C0BCB0 draws the picture with the row, the stream (record + 12), word 5, 0x20, the sizes
- *    of the record, the float left and top, and a1 replicated into the three colour bytes (a1 * 0x10101).
+ *    of the record, the float left and top, and shadeFactor replicated into the three colour bytes (shadeFactor * 0x10101).
  *  - the result is 1.
  */
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -88,10 +88,10 @@ uint32_t FloatBits(float value)
 
 } /* namespace */
 
-uint8_t CC_CDECL ObjectDrawHardwareSlot4::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawHardwareSlot4::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth)
 {
-    (void)a5;
-    (void)a6;
+    (void)unusedFifth;
+    (void)unusedSixth;
     uint16_t *const row = ObjectDrawGlobals::SourceRow();
     if (row == NULL)
         return 0;
@@ -120,7 +120,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot4::Run(uint32_t a1, int32_t x, int32_t y,
 
     engine::gfxengine::objectdraw::ObjectDrawHardwareCachedPicture::Run((uint32_t)(uintptr_t)row, (uint32_t)(uintptr_t)(record + 12),
                                          words[5], 0x20, (uint32_t)srcCols, (uint32_t)srcRows, FloatBits(left),
-                                         FloatBits(top), 0, a1 * 0x10101u, 0, 0);
+                                         FloatBits(top), 0, shadeFactor * 0x10101u, 0, 0);
     return 1;
 }
 

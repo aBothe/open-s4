@@ -53,10 +53,10 @@ protected:
     static void *&FtolSlot();
     static void *&PowSlot();
 
-    /* ftol(double(a) + p), the sum done on the x87 stack as the original does */
-    static int32_t TruncSum(int32_t a, double p);
-    /* ftol(double(a) * ThresholdFactor()) */
-    static int32_t TruncScaled(int32_t a);
+    /* ftol(double(value) + addend), the sum done on the x87 stack as the original does */
+    static int32_t TruncSum(int32_t value, double addend);
+    /* ftol(double(value) * ThresholdFactor()) */
+    static int32_t TruncScaled(int32_t value);
     /* ftol(pow(double(n), DistanceExponent())) */
     static int32_t TruncPow(int32_t n);
     /* pow(double(n), DistanceExponent()) kept as a double */

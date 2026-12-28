@@ -36,7 +36,7 @@ static void LifeSendRemoved(game::map::MapPosition pos)
 void CLandAnimal::Lifecycle()
 {
     /* state 4: SetState5 */
-    if (field60 == 4) {
+    if (state == 4) {
         SetState5();
         return;
     }
@@ -50,18 +50,18 @@ void CLandAnimal::Lifecycle()
     bool removed = false;
     if (!typeB) {
         if (!marked)
-            field94 = 0;
+            cellTimeCount = 0;
         else {
-            field94++;
-            if (field94 > 0)
+            cellTimeCount++;
+            if (cellTimeCount > 0)
                 removed = true;
         }
     } else {
         if (marked)
-            field94 = 0;
+            cellTimeCount = 0;
         else {
-            field94++;
-            if (field94 > 0)
+            cellTimeCount++;
+            if (cellTimeCount > 0)
                 removed = true;
         }
     }
@@ -75,14 +75,14 @@ void CLandAnimal::Lifecycle()
     /* the runaway kinds: the counter (+0x88) of the scan; a scan when the state is 3 or the counter is above 1 */
     AnimalKind *kind = (AnimalKind *)kindEntry;
     if (kind->runaway != 0) {
-        int counter = field88 + 1;
-        field88 = counter;
-        if (field60 == 3 || counter > 1) {
+        int counter = scanCounter + 1;
+        scanCounter = counter;
+        if (state == 3 || counter > 1) {
             bool found = ScanPlayers();
-            field88 = 0;
-            field60 = found ? 3 : 2;
+            scanCounter = 0;
+            state = found ? 3 : 2;
         }
-        if (field60 == 3) {
+        if (state == 3) {
             int d = TargetSearch();
             if (d >= 0) {
                 SetState3(0);
@@ -97,7 +97,7 @@ void CLandAnimal::Lifecycle()
         int d = TargetSearch();
         if (d >= 0) {
             SetState2AndMoveTo((unsigned)d);
-            field8C++;
+            searchCounter++;
             return;
         }
     }
@@ -111,7 +111,7 @@ void CLandAnimal::Lifecycle()
         int d = TargetSearch();
         if (d >= 0) {
             SetState2AndMoveTo((unsigned)d);
-            field8C++;
+            searchCounter++;
             return;
         }
         SetPendingAndTask(5);
@@ -120,17 +120,17 @@ void CLandAnimal::Lifecycle()
     }
 
     /* the common tail: the position of the last tick (+0xA8) and the counter of its repetition (+0x98) */
-    if (fieldA8 == (int)pos) {
-        field98++;
-        if (field98 > LIFE_MAX_SAME) {
+    if (lastPosition == (int)pos) {
+        samePositionCount++;
+        if (samePositionCount > LIFE_MAX_SAME) {
             CAnimalManager::Instance().Remove(id);
-            fieldA8 = (int)pos;
+            lastPosition = (int)pos;
             return;
         }
     } else {
-        field98 = 0;
+        samePositionCount = 0;
     }
-    fieldA8 = (int)pos;
+    lastPosition = (int)pos;
 }
 
 }

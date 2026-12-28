@@ -100,8 +100,8 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
     *(void **)this = (void *)MS_VTABLE;
     CStateLobbyMapSettings::NetError() = 0;
     flag = (uint8_t)flagArg;
-    word08 = 0;
-    byte0C = 1;
+    sortKind = 0;
+    isSortInverted = 1;
     ::GuiRefreshRandomMapParameters::Byte76EC() = flag;
 
     if (::game::net::CNetGame::Current() != nullptr) {
@@ -226,14 +226,14 @@ void CStateLobbyMapSettings::SortEntries()
     }
 }
 
-/* the result of one key: the value v, inverted (bitwise not) when byte0C is not 0 (the original's xor with the sbb of the flag) */
+/* the result of one key: the value v, inverted (bitwise not) when isSortInverted is not 0 (the original's xor with the sbb of the flag) */
 static int InvertWhen(int v, uint8_t invert)
 {
     return invert != 0 ? ~v : v;
 }
 
 /* 0x4D3780 (thiscall, two stack arguments: the indices first and second of the list; ret 8; returns an int, the sign orders the
- * pair). Six rounds, starting at the key kind word08: a kind above 4 is skipped, kinds 0 to 4 are compared in turn and then the
+ * pair). Six rounds, starting at the key kind sortKind: a kind above 4 is skipped, kinds 0 to 4 are compared in turn and then the
  * kind goes on as 0, 1, 2, ... (it wraps from 5 to 0 after the increment). The first key that differs gives the result; when all
  * six rounds are equal the result is 0. The kinds:
  *   0: crt_stricmp of the two strA strings (CStr gives the empty string for a null buffer); the raw result is returned
@@ -241,13 +241,13 @@ static int InvertWhen(int v, uint8_t invert)
  *   2: the signed key20: the same
  *   3: the unsigned flag30 byte: (first < second) ? 1 : -1
  *   4: the unsigned flag33 byte when the global flag ::GuiRefreshRandomMapParameters::Byte76EC() is not 0, else flag31; the same as 3
- * Each result is inverted when byte0C is not 0. */
+ * Each result is inverted when isSortInverted is not 0. */
 int CStateLobbyMapSettings::CompareEntries(int first, int second)
 {
     const CMapEntry *a = CStateLobbyMapSettings::Entries()[first];
     const CMapEntry *b = CStateLobbyMapSettings::Entries()[second];
-    const uint8_t invert = byte0C;
-    uint32_t kind = word08;
+    const uint8_t invert = isSortInverted;
+    uint32_t kind = sortKind;
     for (int round = 0; round < 6; ++round) {
         switch (kind) {
         case 0: {

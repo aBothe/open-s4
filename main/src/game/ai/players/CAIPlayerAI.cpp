@@ -511,7 +511,7 @@ void CAIPlayerAI::ConstructBase(void *object, int32_t player, uint32_t flag)
     /* the temporary vtables of the base body; the last two stores below are the final ones */
     self->vptr = 0x005F6114u;
     self->secondaryVptr = 0x005CC820u;
-    self->flag08 = static_cast<uint8_t>(flag);
+    self->darkTribeFlag = static_cast<uint8_t>(flag);
     self->playerIndex = static_cast<uint32_t>(player);
 
     /* the race, and the two lists of the race (the tables are arrays indexed by the race, not pointers) */

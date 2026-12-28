@@ -102,7 +102,7 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
 
     int16_t value = 0; /* the frame's short slot */
     stream >> (&field0C);
-    stream >> (&field04);
+    stream >> (&cellCount);
     owner  = ReadByteField(stream, value);
     byte13 = ReadByteField(stream, value);
     byte14 = ReadByteField(stream, value);
@@ -114,7 +114,7 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
     byte1D = ReadByteField(stream, value);
     byte1E = ReadByteField(stream, value);
     stream >> (&word20);
-    stream >> (&word22);
+    stream >> (&settlerSlotCount);
     /* the record holds a cell index here: word10 is the eco sector of that cell's tile */
     stream >> (&field08);
     if (field08 >= 0)

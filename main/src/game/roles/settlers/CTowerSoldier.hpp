@@ -83,11 +83,11 @@ public:
     uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
     /* 0x45F580 (virtual slot 17, thiscall, one argument; ret 4): the dword +0x20 of the object at the global 0xA32A04 is
-       copied to the role's +0x30 (field30). The argument is not read. */
+       copied to the role's +0x30 (lastEventTick). The argument is not read. */
     void Slot17(int unused);
 
     /* 0x45F540 (thiscall, three arguments: the index (byte), the mode (dword), the flag (byte); ret 0xC): the index goes to the
-       byte +0x2C, the low byte of the mode to +0x2D and the flag to +0x2E; then field30 becomes 0, or, when the mode is 3, the
+       byte +0x2C, the low byte of the mode to +0x2D and the flag to +0x2E; then lastEventTick becomes 0, or, when the mode is 3, the
        clock's tick (the same value as Slot17). Returns eax: the mode for the other modes, the clock object's pointer for mode 3.
        The original calls it on any settler role; CMilitaryBuildingRole::AssignSlot passes a tower soldier's role (the one
        whose +0x30 field exists). */
@@ -107,7 +107,7 @@ public:
        target (word +0x22, flag 0x2000000 at its +0x14) sends the value of the settler's building table to the target
        (virtual slot 7) and, when the target belongs to the local player, adds an alert (AlertSlots::Add), then stores the
        tick in +0x30. State 16 and 17 switch on the byte +0x2D: 0 does nothing, 1 takes a neighbour building (else the
-       rival case), 2 takes a rival target, 3 takes a building or a walker cell after a delay (field30 + 45 ticks). Other
+       rival case), 2 takes a rival target, 3 takes a building or a walker cell after a delay (lastEventTick + 45 ticks). Other
        values, and the default, send the settler its own goal (state 16) or a random task (state 17). Bug of the original
        kept: the object of word +0x20 is read without a null check. */
     void Slot6(game::simulation::ObjectBase *settler);
@@ -120,11 +120,11 @@ public:
        position, the virtual slot 9 (ReleaseStep) runs with the settler; otherwise NotifyTargetRole runs. */
     void WalkOrNotify(game::simulation::ObjectBase *settler);
 
-    uint32_t field30;   /* +0x30 (the first field of the class itself; the base is 0x30 bytes): unsigned, read by the stream constructor */
+    uint32_t lastEventTick;   /* +0x30 (the first field of the class itself; the base is 0x30 bytes): unsigned, read by the stream constructor */
 };
 
 static_assert(sizeof(ISettlerRole) == 0x30, "the base is 0x30 bytes");
-static_assert(offsetof(CTowerSoldier, field30) == 0x30, "CTowerSoldier field30");
+static_assert(offsetof(CTowerSoldier, lastEventTick) == 0x30, "CTowerSoldier lastEventTick");
 
 /* 0x45F230 (cdecl, two arguments: the player index, the position (x in the low word, y in the high word, signed); ret: the
    id of the object found, or 0). Used by the tower soldier's state machine (slot 6) and slot 14. The name is a guess from

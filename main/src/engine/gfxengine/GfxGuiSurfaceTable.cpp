@@ -36,7 +36,7 @@ bool GfxGuiSurfaceTable::Fail(uint32_t hr)
 {
     ReportError(hr, "BlitGuiSurface");
     engine::gfxengine::GfxImports::trace(0, "GFX ENGINE: Problem with gui surfaces! Stop rendering...");
-    GfxDevice::Current()->flag718 = 1;
+    GfxDevice::Current()->renderingStopped = 1;
     return false;
 }
 

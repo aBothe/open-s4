@@ -2,11 +2,11 @@
  * @file CreateVehicle.cpp
  * @brief game::simulation::CreateVehicle (0x46BDC0): the factory of vehicles, called by AddToOwnerBucket (0x46BD00).
  * @details
- *   The original (cdecl, six stack arguments a1, a2, owner, kindArg, a5, a6; the id in eax):
+ *   The original (cdecl, six stack arguments pairA, pairB, owner, kindArg, productKind, weightFlag; the id in eax):
  *   - kindArg 0x406 means kind 5. The owner's record word at 0x7D19B4 + 0x30 * owner is read: it is the sub kind of kinds 1 and 4.
  *   - The object id comes from the object list (0x475F50, cdecl, no arguments) before anything else.
  *   - The leaf is picked by kind and sub kind. Each leaf allocates a block (cdecl, one size argument), then runs the
- *     constructor (thiscall on the block, seven stack arguments, ret 0x1C): (a1, a2, owner, id, kind, a5, a6). Kind 5 passes
+ *     constructor (thiscall on the block, seven stack arguments, ret 0x1C): (pairA, pairB, owner, id, kind, productKind, weightFlag). Kind 5 passes
  *     kindArg itself as its kind, the others the mapped kind. A null block skips the constructor.
  *   - A kind or sub kind with no leaf: the debug report (BBSupportDbgReport, "The program can't use this vehicle at the
  *     moment!", line 0x2D2 of VehicleMgr.cpp); a breakpoint when it answers 1. The id is returned.
@@ -33,8 +33,8 @@ namespace {
 
 using AllocFn = void *(CC_CDECL *)(uint32_t);
 using ReleaseFn = void(CC_CDECL *)(void *);
-using CtorFn = void *(CC_THISCALL *)(void *self, uint32_t a1, uint32_t a2, uint32_t owner, uint32_t id, uint32_t kind,
-                                     uint32_t a5, uint32_t a6);
+using CtorFn = void *(CC_THISCALL *)(void *self, uint32_t pairA, uint32_t pairB, uint32_t owner, uint32_t id, uint32_t kind,
+                                     uint32_t productKind, uint32_t weightFlag);
 
 /* the object list's id allocator (0x475F50, cdecl, no arguments; the id or -1) */
 

@@ -68,10 +68,10 @@ CPioneerRole *CPioneerRole::Construct()
     void *sentinel = InitListSentinel(game_new(0x20));
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
-    dword30 = -1;
-    dword34 = -1;
-    dword38 = 0;
-    dword3C = 0;
+    workPlaceX = -1;
+    workPlaceY = -1;
+    checkRounds = 0;
+    spiralBase = 0;
     targetPos = game::map::MapPosition(0);
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7CB0);
     return this;
@@ -94,10 +94,10 @@ CPioneerRole &CPioneerRole::Load(msvc6::IStream &stream)
     if (version != 1)
         game::roles::ThrowSettlerLoadError();
 
-    stream >> &dword30;
-    stream >> &dword34;
-    stream >> &dword38;
-    stream >> &dword3C;
+    stream >> &workPlaceX;
+    stream >> &workPlaceY;
+    stream >> &checkRounds;
+    stream >> &spiralBase;
 
     unsigned count = 0;
     stream >> &count;
@@ -157,7 +157,7 @@ bool CPioneerRole::CellCheck(int x, int y, game::simulation::ObjectBase *settler
     return ((game::map::Landscape::Get().Cells()[idxA].word2 >> 15) & 1) != 0;
 }
 
-/* 0x451990 (thiscall, one argument: the settler; ret 4; bool in al). Scores the candidates of the 32 pairs from dword3C on.
+/* 0x451990 (thiscall, one argument: the settler; ret 4; bool in al). Scores the candidates of the 32 pairs from spiralBase on.
    QUIRK kept: a candidate outside the map makes the whole search return false at once (the original's early exit), so the
    later pairs are not tried. The loop stops after more than 16 accepted candidates. */
 bool CPioneerRole::FindWorkCell(game::simulation::ObjectBase *settler)
@@ -173,7 +173,7 @@ bool CPioneerRole::FindWorkCell(game::simulation::ObjectBase *settler)
     int bestX = -1;
     int bestY = -1;
     int accepted = 0;
-    for (int i = dword3C; i < dword3C + 0x20; ++i) {
+    for (int i = spiralBase; i < spiralBase + 0x20; ++i) {
         const int xx = sx + pairs[4 * i];
         const int yy = sy + pairs[4 * i + 1];
         if (!(static_cast<uint32_t>(yy) < uWidth && static_cast<uint32_t>(xx) < uWidth))
@@ -183,15 +183,15 @@ bool CPioneerRole::FindWorkCell(game::simulation::ObjectBase *settler)
         if (sector == sector0 && CellCheck(xx, yy, settler, 1)) {
             ++accepted;
             /* the cost: 3 * S + R, the squares wrap at 32 bits as the original's imul does */
-            const uint32_t c = static_cast<uint32_t>(yy - sy);
-            const uint32_t d2 = static_cast<uint32_t>(2 * (xx - sx) - (yy - sy));
-            const uint32_t sq1 = 87u * c;
-            const uint32_t sq2 = 50u * d2;
+            const uint32_t settlerDeltaY = static_cast<uint32_t>(yy - sy);
+            const uint32_t settlerSkew = static_cast<uint32_t>(2 * (xx - sx) - (yy - sy));
+            const uint32_t sq1 = 87u * settlerDeltaY;
+            const uint32_t sq2 = 50u * settlerSkew;
             const uint32_t sTerm = sq1 * sq1 + sq2 * sq2;
-            const uint32_t a = static_cast<uint32_t>(yy - dword34);
-            const uint32_t b2 = static_cast<uint32_t>(2 * (xx - dword30) - (yy - dword34));
-            const uint32_t rq1 = 87u * a;
-            const uint32_t rq2 = 50u * b2;
+            const uint32_t workDeltaY = static_cast<uint32_t>(yy - workPlaceY);
+            const uint32_t workSkew = static_cast<uint32_t>(2 * (xx - workPlaceX) - (yy - workPlaceY));
+            const uint32_t rq1 = 87u * workDeltaY;
+            const uint32_t rq2 = 50u * workSkew;
             const uint32_t rTerm = rq1 * rq1 + rq2 * rq2;
             const uint32_t cost = 3u * sTerm + rTerm;
             if (cost < bestCost) {
@@ -208,8 +208,8 @@ bool CPioneerRole::FindWorkCell(game::simulation::ObjectBase *settler)
         return false;
     game::map::Landscape::Get().CellFlags()[bestY * width + bestX] |= 0x20;
     targetPos = game::map::MapPosition::Pack(bestX, bestY);
-    dword38 = 0;
-    dword3C = dword3C % 6;
+    checkRounds = 0;
+    spiralBase = spiralBase % 6;
     return true;
 }
 
@@ -253,9 +253,9 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
             ReleaseStep(settler);
             return;
         }
-        dword3C += 0x20;
-        dword38 += 1;
-        if (dword38 <= 0x1C)
+        spiralBase += 0x20;
+        checkRounds += 1;
+        if (checkRounds <= 0x1C)
             settler->RegisterForLogicUpdate(1);
         else
             game::roles::GoalTable::SendOwnGoal(settler);
@@ -323,15 +323,15 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
             return;
         if (game::roles::CEventHelper::Take(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, ev))
             return;
-        unsigned value = ev->entity;
-        unsigned x = value & 0xFFFF;
-        int y = (int)value >> 16;
+        unsigned packedPosition = ev->entity;
+        unsigned x = packedPosition & 0xFFFF;
+        int y = (int)packedPosition >> 16;
         int mode;
         if ((ev->objectId & 4) == 0) {
-            dword38 = 0;
-            dword3C = 0;
-            dword30 = (int)x;
-            dword34 = y;
+            checkRounds = 0;
+            spiralBase = 0;
+            workPlaceX = (int)x;
+            workPlaceY = y;
             mode = 0xC0;
         } else {
             mode = 0xC1;
@@ -364,8 +364,8 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     }
 
     case PIONEER_EVENT_CALL: {
-        unsigned value = ev->entity;
-        game::simulation::CSettlers::Instance().Report((int)settler->id, (int)(value & 0xFFFF), (int)value >> 16);
+        unsigned packedPosition = ev->entity;
+        game::simulation::CSettlers::Instance().Report((int)settler->id, (int)(packedPosition & 0xFFFF), (int)packedPosition >> 16);
         settler->Reregister();
         settler->RemoveFlag(ObjectFlags::Held);
         settler->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
@@ -392,10 +392,10 @@ void CPioneerRole::Dump(msvc6::OStream &stream)
 {
     ISelectableSettlerRole::Dump(stream);
     stream << ' ' << 1u << ' ';
-    stream << ' ' << dword30 << ' ';
-    stream << ' ' << dword34 << ' ';
-    stream << ' ' << dword38 << ' ';
-    stream << ' ' << dword3C << ' ';
+    stream << ' ' << workPlaceX << ' ';
+    stream << ' ' << workPlaceY << ' ';
+    stream << ' ' << checkRounds << ' ';
+    stream << ' ' << spiralBase << ' ';
     const uint32_t startSize = queue.size;
     stream << ' ' << startSize << ' ';
     game::tasks::EntityTaskNode *sentinel = queue.sentinel;

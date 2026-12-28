@@ -110,40 +110,43 @@ public:
        0x479EC0) first, then 2, the bytes +0x74 to +0x79 (as int), the dword +0x84, the dword +0x7C and the word +0x60 (as short). */
     void Dump(msvc6::OStream &os);
 
-    int       field60;    /* +0x60: 0 */
+    int       state;      /* +0x60: 0..5, the state of the animal (SetState1..5, Lifecycle) */
     uint8_t   pad64[4];
     RingNode *ring;       /* +0x68: the sentinel of the ring list (freed by DtorBody) */
     int       ringCount;  /* +0x6C */
     void     *kindEntry;  /* +0x70: the AnimalKind of the animal (set by SetKind) */
-    uint8_t   byte74;     /* +0x74: 0x48 (set by SetRecord) */
+    uint8_t   moveFlags;  /* +0x74: 0x48 (set by SetRecord); bit 3 stops the frame, the low nibble selects the move */
     uint8_t   byte75;     /* +0x75: 10 */
     uint8_t   taskType; /* +0x76: the task's type (the sub-state for the animation table) */
     uint8_t   duration; /* +0x77: the task's duration */
     uint8_t   frames; /* +0x78: the task's frame count */
-    uint8_t   byte79;     /* +0x79: the generator's byte +0x20 minus byte2C (UpdateByState) */
+    uint8_t   elapsedTicks; /* +0x79: the game ticks since the last UpdateByState (the clock minus the stored tick) */
     uint8_t   pad7A[2];
-    int       field7C;    /* +0x7C: 0 */
-    int       field80;    /* +0x80: -1 */
+    int       stateTicks; /* +0x7C: 0; the counter of state 5 (+0xF per logic update, the animal leaves at 0x1C2) */
+    int       soundHandle; /* +0x80: -1; the handle of the sound the animal plays */
     int       field84;    /* +0x84: read by the debug dump (CAnimal::Dump); the meaning is not known */
-    int       field88;    /* +0x88 */
-    int       field8C;    /* +0x8C */
-    int       field90;    /* +0x90 */
-    int       field94;    /* +0x94 */
-    int       field98;    /* +0x98 */
-    int       field9C;    /* +0x9C */
+    int       scanCounter; /* +0x88: the scan counter of a runaway kind (Lifecycle) */
+    int       searchCounter; /* +0x8C: counts the target moves; TargetSearch resets it past 8 */
+    int       keptDirectionSteps; /* +0x90: the steps the kept direction is used (state 3), -1 when spent */
+    int       cellTimeCount; /* +0x94: the time on a marked (or unmarked, type B) cell; the animal is removed past 0 */
+    int       samePositionCount; /* +0x98: the ticks on the same position as the last tick; removed past LIFE_MAX_SAME */
+    int       scanTarget; /* +0x9C: the encoded target that ScanPlayers found, or -1 */
     int       posCopy;    /* +0xA0: the position (set by SetKind) */
-    int       fieldA4;    /* +0xA4: -1 (set by the land animal constructor) */
-    int       fieldA8;    /* +0xA8: 0 (set by the land animal constructor) */
+    int       keptDirection; /* +0xA4: -1; the direction kept in state 3 */
+    int       lastPosition; /* +0xA8: 0; the position of the last tick */
 };
 
 static_assert(sizeof(CAnimal) == 0xAC, "animal size");
 static_assert(offsetof(CAnimal, ring) == 0x68, "ring");
 static_assert(offsetof(CAnimal, byte75) == 0x75, "byte75");
-static_assert(offsetof(CAnimal, field80) == 0x80, "field80");
-static_assert(offsetof(CAnimal, fieldA4) == 0xA4, "fieldA4");
-static_assert(offsetof(CAnimal, byte74) == 0x74, "byte74");
+static_assert(offsetof(CAnimal, soundHandle) == 0x80, "soundHandle");
+static_assert(offsetof(CAnimal, keptDirection) == 0xA4, "keptDirection");
+static_assert(offsetof(CAnimal, moveFlags) == 0x74, "moveFlags");
 static_assert(offsetof(CAnimal, frames) == 0x78, "frames");
 static_assert(offsetof(CAnimal, field84) == 0x84, "field84");
+static_assert(offsetof(CAnimal, state) == 0x60, "state");
+static_assert(offsetof(CAnimal, stateTicks) == 0x7C, "stateTicks");
+static_assert(offsetof(CAnimal, lastPosition) == 0xA8, "lastPosition");
 
 /* 0x416D10 (cdecl, two arguments: the animal, the kind): the tasks of the kind are appended to the animal's ring
    (the list object at field58). The kinds 1..0x11 have their own job ids; the default case uses the animal's pointer

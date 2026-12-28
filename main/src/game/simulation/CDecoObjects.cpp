@@ -281,14 +281,14 @@ void CallTilingCell(uint32_t slot, int32_t x, int32_t y)
 }
 
 /* the shared body of MarkKindCells (set, ring slot 3, pile slot 4) and ClearKindCells (clear, ring slot 5, pile slot 6) */
-void UpdateKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4, bool set,
+void UpdateKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, bool set,
                      uint32_t ringSlot, uint32_t pileSlot)
 {
     uint8_t flag = 0;
     uint32_t endA = 0;
     uint32_t endB = 0;
     self->ReadKindRecord(kind, &flag, &endA, &endB);
-    const bool withPile = static_cast<uint8_t>(a4) != 0;
+    const bool withPile = static_cast<uint8_t>(pileFlag) != 0;
 
     if (flag != 0) {
         ApplyCellBit(x, y, 0x02, set);
@@ -372,45 +372,45 @@ uint32_t CC_STDCALL S4R_CDecoObjects_ChooseCode(uint32_t kind, uint32_t a, uint3
     return result;
 }
 
-/* 0x40EB20 (thiscall, four stack arguments: x, y, kind, a4; ret 0x10). The kind record gives the flag and the two range words;
+/* 0x40EB20 (thiscall, four stack arguments: x, y, kind, pileFlag; ret 0x10). The kind record gives the flag and the two range words;
    see UpdateKindCells (ring: slot 3 and the bit 0x40, pile: slot 4). Its eax is not read by any caller. */
-void game::simulation::CDecoObjects::MarkKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t a4)
+void game::simulation::CDecoObjects::MarkKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag)
 {
-    UpdateKindCells(this, x, y, kind, a4, true, 3, 4);
+    UpdateKindCells(this, x, y, kind, pileFlag, true, 3, 4);
 }
 
-void CC_THISCALL S4R_CDecoObjects_MarkKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4)
+void CC_THISCALL S4R_CDecoObjects_MarkKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag)
 {
-    self->MarkKindCells(x, y, kind, a4);
+    self->MarkKindCells(x, y, kind, pileFlag);
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x40ECA0 (thiscall, four stack arguments: x, y, kind, a4; ret 0x10): the inverse of MarkKindCells (ring: slot 5 and the bit 0x40
+/* 0x40ECA0 (thiscall, four stack arguments: x, y, kind, pileFlag; ret 0x10): the inverse of MarkKindCells (ring: slot 5 and the bit 0x40
    cleared, pile: slot 6). Its eax is not read by any caller. */
-void game::simulation::CDecoObjects::ClearKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t a4)
+void game::simulation::CDecoObjects::ClearKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag)
 {
-    UpdateKindCells(this, x, y, kind, a4, false, 5, 6);
+    UpdateKindCells(this, x, y, kind, pileFlag, false, 5, 6);
 }
 
-void CC_THISCALL S4R_CDecoObjects_ClearKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4)
+void CC_THISCALL S4R_CDecoObjects_ClearKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag)
 {
-    self->ClearKindCells(x, y, kind, a4);
+    self->ClearKindCells(x, y, kind, pileFlag);
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x40E730 (thiscall, five stack arguments: x, y, kind, a4, a5; ret 0x14). The cell and the ring must be inside the map with no
-   blocking flag (0x7B). With a4 == 0 the cell's word of 0x6829A4 must be zero too. The record's flag 0 gives the first ring
+/* 0x40E730 (thiscall, five stack arguments: x, y, kind, pileFlag, a5; ret 0x14). The cell and the ring must be inside the map with no
+   blocking flag (0x7B). With pileFlag == 0 the cell's word of 0x6829A4 must be zero too. The record's flag 0 gives the first ring
    (count = the range word of endA): each cell needs a zero word of 0x681E08 and no blocking flag. The second walk runs from the
    range word of endA to the range word of endB + a5 with the blocking flag test only. The original writes the record's flag byte
-   into the a4 slot of its stack; nothing reads a4 after that, so a local is used. */
-bool game::simulation::CDecoObjects::TestKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t a4, uint32_t a5)
+   into the pileFlag slot of its stack; nothing reads it after that, so a local is used. */
+bool game::simulation::CDecoObjects::TestKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, uint32_t a5)
 {
     if (!InMap(x, y))
         return false;
     const uint32_t index = static_cast<uint32_t>(MapWidth()) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
     if (CellFlags()[index] & 0x7B)
         return false;
-    if (static_cast<uint8_t>(a4) == 0 && WordTable6829A4()[index] != 0)
+    if (static_cast<uint8_t>(pileFlag) == 0 && WordTable6829A4()[index] != 0)
         return false;
 
     uint8_t flag = 0;
@@ -447,9 +447,9 @@ bool game::simulation::CDecoObjects::TestKindCells(int32_t x, int32_t y, uint32_
     return true;
 }
 
-bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4, uint32_t a5)
+bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, uint32_t a5)
 {
-    const bool result = self->TestKindCells(x, y, kind, a4, a5);
+    const bool result = self->TestKindCells(x, y, kind, pileFlag, a5);
     S4R_NO_TAIL_JUMP();
     return result;
 }

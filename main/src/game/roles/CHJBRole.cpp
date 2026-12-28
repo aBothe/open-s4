@@ -73,8 +73,8 @@ void CHJBRole::Dump(msvc6::OStream &stream)
     reinterpret_cast<game::roles::settlers::CSquadLeaderRole *>(this)->Dump(stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << field74 << ' ';
-    stream << ' ' << field78 << ' ';
-    stream << ' ' << field7C << ' ';
+    stream << ' ' << nextHealTick << ' ';
+    stream << ' ' << nextSearchTick << ' ';
 }
 
 /* 0x44E690 (thiscall, one argument: the settler; ret 4): see the header. The original's steps: a null settler returns at once;
@@ -93,11 +93,11 @@ void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
 }
 
 /* 0x44E6D0 (thiscall, one argument: the settler; ret 4; virtual slot 7; returns eax). Steps, as the original:
-   1. When field50 is set it is cleared and the primary's slot 10 runs on the settler; the result is returned unless state is 0x1B.
-   2. When the clock tick is past field78, field78 moves on by 0x14 (or to tick + 10 when that is not past the tick) and the
+   1. When pendingJob is set it is cleared and the primary's slot 10 runs on the settler; the result is returned unless state is 0x1B.
+   2. When the clock tick is past nextHealTick, nextHealTick moves on by 0x14 (or to tick + 10 when that is not past the tick) and the
       settler's slot 6 (AddHealth) gets 1.
-   3. When the tick is past field7C and the cell word of the settler's cell minus the word of its team's cell is positive, the
-      cell search (cdecl, 0x51D150, the settler's position, radius 13, the owner) finds a cell (found > 0): field7C moves on by
+   3. When the tick is past nextSearchTick and the cell word of the settler's cell minus the word of its team's cell is positive, the
+      cell search (cdecl, 0x51D150, the settler's position, radius 13, the owner) finds a cell (found > 0): nextSearchTick moves on by
       0x32 (or to tick + 10), the second base's slot 3 runs with (settler, the cell word at 0x681E08, 4), and SendAndSearch
       (0x44EBD0, the settler, fx, fy) gives the result.
    4. Health below 8: the random seed is stepped (StepSeed), and the settler gets AddHealth(((seed >> 16) & 0x40) + 0x18). The
@@ -105,29 +105,29 @@ void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
       SetPosAndRegister, the sender sends the position again, and the second base's slot 4 (with the settler) is the result.
    5. Health 8 or more: the flags & 0xC00000 call 0x45B860 (thiscall, the settler); otherwise 0x47B780 (thiscall on the second base,
       the settler, the dword that the global at 0xA326C0 points to, 0x10). Then, when the second base's mode byte (this + 0x38) is
-      0 and field70 is positive, field70 is the result; else the settler's position is stored in field70 and returned.
+      0 and lastSettlerPosition is positive, lastSettlerPosition is the result; else the settler's position is stored in lastSettlerPosition and returned.
    Bug of the original kept: the settler is used without a null check. */
 uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
 {
-    if (field50 != 0) {
-        field50 = 0;
-        const uint32_t r = ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
+    if (pendingJob != 0) {
+        pendingJob = 0;
+        const uint32_t pendingResult = ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
         if (state != 0x1B)
-            return r;
+            return pendingResult;
     }
 
     const uint32_t tick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
-    if (tick > field78) {
-        const uint32_t moved = field78 + 0x14u;
-        field78 = moved;
+    if (tick > nextHealTick) {
+        const uint32_t moved = nextHealTick + 0x14u;
+        nextHealTick = moved;
         if (moved <= tick)
-            field78 = tick + 10u;
+            nextHealTick = tick + 10u;
         settler->CallAddHealthCapped(1);
     }
 
-    void *sub = reinterpret_cast<uint8_t *>(this) + 0x30;
+    void *secondBase = reinterpret_cast<uint8_t *>(this) + 0x30;
 
-    if (tick > field7C) {
+    if (tick > nextSearchTick) {
         const uint32_t pos = *reinterpret_cast<const uint32_t *>(&settler->pos);
         const uint32_t owner = static_cast<uint32_t>(settler->Player());
         const int32_t cell = (static_cast<int32_t>(pos) >> 20) * 64 + static_cast<int32_t>((pos >> 4) & 0xFFFu);
@@ -138,16 +138,16 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
             const int32_t found = S4R_AIMapCell_SearchTable807724_51D150(static_cast<int32_t>(pos & 0xFFFFu),
                                                                         static_cast<int32_t>(pos) >> 16, 13, owner);
             if (found > 0) {
-                const uint32_t moved = field7C + 0x32u;
-                field7C = moved;
+                const uint32_t moved = nextSearchTick + 0x32u;
+                nextSearchTick = moved;
                 if (moved <= tick)
-                    field7C = tick + 10u;
+                    nextSearchTick = tick + 10u;
                 const int32_t fx = found & 0xFFFF;
                 const int32_t fy = found >> 16;
                 const int32_t index = game::map::Landscape::Get().Size() * fy + fx;
                 const uint16_t cellWord = game::map::Landscape::Get().CellWords()[index];
-                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t))VFUNC(sub, 3))(
-                    sub, settler, cellWord, 4u);
+                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t, uint32_t))VFUNC(secondBase, 3))(
+                    secondBase, settler, cellWord, 4u);
                 return SendAndSearch(settler, fx, fy);
             }
         }
@@ -159,25 +159,25 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
         settler->CallAddHealthCapped(static_cast<int32_t>(amount));
         SendHjbPosition(settler);
         settler->CallUnregisterAndHold();
-        const int32_t r = ChoosePosition(settler);
-        settler->CallSetPosAndRegister(r);
+        const int32_t position = ChoosePosition(settler);
+        settler->CallSetPosAndRegister(position);
         SendHjbPosition(settler);
-        return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(sub, 4))(sub, settler);
+        return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(secondBase, 4))(secondBase, settler);
     }
 
     if (settler->HasFlag(game::simulation::ObjectFlags::Bit22 | game::simulation::ObjectFlags::Stunned)) {
         reinterpret_cast<game::roles::settlers::CSoldierRole *>(this)->RoleStep(settler);
     } else {
-        const uint32_t first = *reinterpret_cast<uint32_t *>(static_cast<void *>(game::CGameType::Current()));
-        static_cast<game::roles::CWarriorBehavior *>(sub)->Step(settler, first, 0x10);
+        const uint32_t gameTypeWord = *reinterpret_cast<uint32_t *>(static_cast<void *>(game::CGameType::Current()));
+        static_cast<game::roles::CWarriorBehavior *>(secondBase)->Step(settler, gameTypeWord, 0x10);
     }
     if (mode38 == 0) {
-        const int32_t f70 = static_cast<int32_t>(field70);
-        if (f70 > 0)
-            return field70;
+        const int32_t lastPositionValue = static_cast<int32_t>(lastSettlerPosition);
+        if (lastPositionValue > 0)
+            return lastSettlerPosition;
     }
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&settler->pos);
-    field70 = pos;
+    lastSettlerPosition = pos;
     return pos;
 }
 
@@ -208,12 +208,12 @@ int32_t CHJBRole::ChoosePosition(game::simulation::ObjectBase *settler)
     int32_t radius = 0x20;
     do {
         const uint32_t seed = StepSeed();
-        const uint32_t r = seed >> 16;
-        int32_t dx = static_cast<int32_t>(r & 0xFu) + radius;
-        if ((r & 0x100u) != 0)
+        const uint32_t seedDraw = seed >> 16;
+        int32_t dx = static_cast<int32_t>(seedDraw & 0xFu) + radius;
+        if ((seedDraw & 0x100u) != 0)
             dx = -dx;
-        int32_t dy = static_cast<int32_t>((r >> 4) & 0xFu) + radius;
-        if ((r & 0x200u) != 0)
+        int32_t dy = static_cast<int32_t>((seedDraw >> 4) & 0xFu) + radius;
+        if ((seedDraw & 0x200u) != 0)
             dy = -dy;
 
         const int32_t res = FindKeyCell(x + dx, y + dy, id);
@@ -445,8 +445,8 @@ CHJBRole *CHJBRole::Construct()
     S4R_CSquadLeaderRole_Construct(reinterpret_cast<game::roles::settlers::CSquadLeaderRole *>(this));
     vtable = 0x005C768C;
     field74 = 0;
-    field78 = 0;
-    field7C = 0;
+    nextHealTick = 0;
+    nextSearchTick = 0;
     *reinterpret_cast<uintptr_t *>(reinterpret_cast<uint8_t *>(this) + 0x30) = 0x005C7674;
     return this;
 }
@@ -496,8 +496,8 @@ CHJBRole *CHJBRole::ConstructForLoad(msvc6::IStream &stream)
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
     stream >> (&field74);
-    stream >> (&field78);
-    stream >> (&field7C);
+    stream >> (&nextHealTick);
+    stream >> (&nextSearchTick);
     onThrow.Dismiss();
     return this;
 }

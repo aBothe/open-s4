@@ -137,9 +137,9 @@ void *PtrAt(const void *obj, uint32_t offset)
 }
 
 /* 0x424940 (thiscall on the building lists, six stack arguments): NearbySiteSearch */
-int Callee424940(int a1, int a2, int a3, int a4, int p5, int p6)
+int Callee424940(int x, int y, int player, int kind, int p5, int p6)
 {
-    return S4R_SearchNearbySites_424940(&game::buildings::CBuildingLists::Instance(), a1, a2, a3, a4, p5, p6);
+    return S4R_SearchNearbySites_424940(&game::buildings::CBuildingLists::Instance(), x, y, player, kind, p5, p6);
 }
 
 /* 0x43CD00 (thiscall on the data pointer of an object; not named yet) */
@@ -164,13 +164,13 @@ void AIPlayerCommand(int player)
 }
 
 /* the body of 0x482CE0 and 0x482E60: the four-argument query of 0x424940 with the given last argument (the value 0 when the
-   tests fail); the original's tests: a1 and a2 below the map size, a3 a player with a team, a4 in 1..0x52 */
-int QueryCommand(int a1, int a2, int a3, int a4, int last)
+   tests fail); the original's tests: x and y below the map size, player a player with a team, kind in 1..0x52 */
+int QueryCommand(int x, int y, int player, int kind, int last)
 {
     int value = 0;
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
-    if ((uint32_t)a1 < size && (uint32_t)a2 < size && PlayerHasTeam(a3) && a4 > 0 && a4 < 0x53)
-        value = Callee424940(a1, a2, a3, a4, 0, last);
+    if ((uint32_t)x < size && (uint32_t)y < size && PlayerHasTeam(player) && kind > 0 && kind < 0x53)
+        value = Callee424940(x, y, player, kind, 0, last);
     return value;
 }
 
@@ -180,15 +180,15 @@ int QueryCommand(int a1, int a2, int a3, int a4, int last)
 void CC_CDECL S4R_LuaCommand_482810(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    const int a2 = ArgInt(holder, 2);
-    const int a3 = ArgInt(holder, 3);
+    const int eventKind = ArgInt(holder, 1);
+    const int x = ArgInt(holder, 2);
+    const int y = ArgInt(holder, 3);
 
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
-    if (a1 >= 0 && a1 < 0x56 && (uint32_t)a3 < size && (uint32_t)a2 < size) {
+    if (eventKind >= 0 && eventKind < 0x56 && (uint32_t)y < size && (uint32_t)x < size) {
         void *sender = EventSender();
-        /* the arguments as pushed by the original: the first is a1, the seventh 0 */
-        ((SenderSlot4Fn)VirtualAt(sender, SLOT_4))(sender, a1, 0, a2, a3, 0, 0x2710, 0);
+        /* the arguments as pushed by the original: the first is eventKind, the seventh 0 */
+        ((SenderSlot4Fn)VirtualAt(sender, SLOT_4))(sender, eventKind, 0, x, y, 0, 0x2710, 0);
     }
 }
 
@@ -196,16 +196,16 @@ void CC_CDECL S4R_LuaCommand_482810(void)
 void CC_CDECL S4R_LuaCommand_4828E0(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    const int a2 = ArgInt(holder, 2);
-    const int a3 = ArgInt(holder, 3);
-    const int a4 = ArgInt(holder, 4);
+    const int x1 = ArgInt(holder, 1);
+    const int y1 = ArgInt(holder, 2);
+    const int x2 = ArgInt(holder, 3);
+    const int y2 = ArgInt(holder, 4);
 
     const uint32_t bound = static_cast<uint32_t>(game::map::Landscape::SizeGlobal()) - 2u;
-    if ((uint32_t)(a1 - 1) < bound && (uint32_t)(a2 - 1) < bound &&
-        (uint32_t)(a4 - 1) < bound && (uint32_t)(a3 - 1) < bound) {
-        const uint32_t first  = (static_cast<uint32_t>(a2) << 16) + static_cast<uint32_t>(a1);
-        const uint32_t second = (static_cast<uint32_t>(a4) << 16) + static_cast<uint32_t>(a3);
+    if ((uint32_t)(x1 - 1) < bound && (uint32_t)(y1 - 1) < bound &&
+        (uint32_t)(y2 - 1) < bound && (uint32_t)(x2 - 1) < bound) {
+        const uint32_t first  = (static_cast<uint32_t>(y1) << 16) + static_cast<uint32_t>(x1);
+        const uint32_t second = (static_cast<uint32_t>(y2) << 16) + static_cast<uint32_t>(x2);
         void *sender = EventSender();
         ((SenderSlot6Fn)VirtualAt(sender, SLOT_6))(sender, 0, (int)first, (int)second, 0, 0, 0);
     }
@@ -215,13 +215,13 @@ void CC_CDECL S4R_LuaCommand_4828E0(void)
 void CC_CDECL S4R_LuaCommand_4829E0(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    const int a2 = ArgInt(holder, 2);
-    const int a3 = ArgInt(holder, 3);
-    const int a4 = ArgInt(holder, 4);
+    const int kind = ArgInt(holder, 1);
+    const int x = ArgInt(holder, 2);
+    const int y = ArgInt(holder, 3);
+    const int parameter = ArgInt(holder, 4);
 
     void *sender = EventSender();
-    ((SenderSlot8Fn)VirtualAt(sender, SLOT_8))(sender, a1, 0, a2, a3, a4, 0);
+    ((SenderSlot8Fn)VirtualAt(sender, SLOT_8))(sender, kind, 0, x, y, parameter, 0);
 }
 
 /* 0x482AB0 (cdecl; ret 0) */
@@ -236,63 +236,63 @@ void CC_CDECL S4R_LuaCommand_482B00(void)
     AIPlayerCommand(ArgInt(CurrentLuaHolder(), 1));
 }
 
-/* 0x482C50 (cdecl; ret 0): the arguments are read (2 then 1), then ShowCachePage(engine, a1, a2) through the import */
+/* 0x482C50 (cdecl; ret 0): the arguments are read (2 then 1), then ShowCachePage(engine, page, frame) through the import */
 void CC_CDECL S4R_LuaCommand_482C50(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
     if (::engine::IGfxEngine::Current() == nullptr)
         return;
-    const int a2 = ArgInt(holder, 2);
-    const int a1 = ArgInt(holder, 1);
+    const int frame = ArgInt(holder, 2);
+    const int page = ArgInt(holder, 1);
     ::engine::IGfxEngine *const gfx = ::engine::IGfxEngine::Current();
-    gfx->ShowCachePage(a1, a2);
+    gfx->ShowCachePage(page, frame);
 }
 
 /* 0x482CE0 (cdecl; ret 0) */
 int CC_CDECL S4R_LuaCommand_482CE0(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    const int a2 = ArgInt(holder, 2);
-    const int a3 = ArgInt(holder, 3);
-    const int a4 = ArgInt(holder, 4);
-    return PushNumberResult((double)QueryCommand(a1, a2, a3, a4, 4));
+    const int x = ArgInt(holder, 1);
+    const int y = ArgInt(holder, 2);
+    const int player = ArgInt(holder, 3);
+    const int kind = ArgInt(holder, 4);
+    return PushNumberResult((double)QueryCommand(x, y, player, kind, 4));
 }
 
 /* 0x482E60 (cdecl; ret 0) */
 int CC_CDECL S4R_LuaCommand_482E60(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    const int a2 = ArgInt(holder, 2);
-    const int a3 = ArgInt(holder, 3);
-    const int a4 = ArgInt(holder, 4);
-    return PushNumberResult((double)QueryCommand(a1, a2, a3, a4, -1));
+    const int x = ArgInt(holder, 1);
+    const int y = ArgInt(holder, 2);
+    const int player = ArgInt(holder, 3);
+    const int kind = ArgInt(holder, 4);
+    return PushNumberResult((double)QueryCommand(x, y, player, kind, -1));
 }
 
 /* 0x482F80 (cdecl; ret 0) */
 int CC_CDECL S4R_LuaCommand_482F80(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    const int a2 = ArgInt(holder, 2);
-    const int a3 = ArgInt(holder, 3);
+    const int player = ArgInt(holder, 1);
+    const int kind = ArgInt(holder, 2);
+    const int mode = ArgInt(holder, 3);
 
     int value = 0;
-    if (PlayerHasTeam(a1) && a2 > 0 && a2 < 0x53 && (a3 == 0 || a3 == 1 || a3 == 2))
-        value = S4R_CBuildingLists_CountOf(BuildingLists(), a1, a2, a3);
+    if (PlayerHasTeam(player) && kind > 0 && kind < 0x53 && (mode == 0 || mode == 1 || mode == 2))
+        value = S4R_CBuildingLists_CountOf(BuildingLists(), player, kind, mode);
     return PushNumberResult((double)value);
 }
 
-/* 0x483560 (cdecl; ret 0): the first object of the list (player a1, kind a2) is followed through its next words; the
+/* 0x483560 (cdecl; ret 0): the first object of the list (player player, kind kind) is followed through its next words; the
    number pushed is 1 when a link ends with the flag byte of its data set, else 0 */
 int CC_CDECL S4R_LuaCommand_483560(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    const int a2 = ArgInt(holder, 2);
+    const int player = ArgInt(holder, 1);
+    const int kind = ArgInt(holder, 2);
 
-    int id = S4R_CBuildingLists_FirstObject(BuildingLists(), a1, a2);
+    int id = S4R_CBuildingLists_FirstObject(BuildingLists(), player, kind);
     if (id == 0)
         return PushNumberResult(0.0);
     for (;;) {
@@ -311,9 +311,9 @@ int CC_CDECL S4R_LuaCommand_483560(void)
 int CC_CDECL S4R_LuaCommand_483720(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    const int a2 = ArgInt(holder, 2);
-    return PushNumberResult((double)S4R_CBuildingLists_FirstObject(BuildingLists(), a1, a2));
+    const int player = ArgInt(holder, 1);
+    const int kind = ArgInt(holder, 2);
+    return PushNumberResult((double)S4R_CBuildingLists_FirstObject(BuildingLists(), player, kind));
 }
 
 /* 0x4837B0 (cdecl; ret 0) */
@@ -336,58 +336,58 @@ int CC_CDECL S4R_LuaCommand_4837B0(void)
 void CC_CDECL S4R_LuaCommand_483D30(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
+    const int enabled = ArgInt(holder, 1);
 
     game::map::CFogging *const dialog = game::map::CFogging::Current();
-    const uint32_t flag = ((uint32_t)a1 & ~0xFFu) | (a1 != 0 ? 1u : 0u);
+    const uint32_t flag = ((uint32_t)enabled & ~0xFFu) | (enabled != 0 ? 1u : 0u);
     ((ObjectSlot13Fn)VirtualAt(dialog, SLOT_13))(dialog, (int)flag);
 }
 
-/* 0x4826D0 (cdecl; ret 0): five arguments (a1..a5). When a1 - 1 is below the count at 0x7D207C, a3 is 0..7, and a4 and a5
-   are below the map size, the spell routine 0x4B6E50 runs with (a1, a3, a4, a5, (a2 | 8) << 24, 0). Then the AI object
-   gets slot 8 with a1 when a1 is 1..8 (the same body as 0x482AB0). The arguments are all read first, in order. */
+/* 0x4826D0 (cdecl; ret 0): five arguments (player..y). When player - 1 is below the count at 0x7D207C, spell is 0..7, and x and y
+   are below the map size, the spell routine 0x4B6E50 runs with (player, spell, x, y, (flagBits | 8) << 24, 0). Then the AI object
+   gets slot 8 with player when player is 1..8 (the same body as 0x482AB0). The arguments are all read first, in order. */
 void CC_CDECL S4R_LuaCommand_4826D0(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    const int a2 = ArgInt(holder, 2);
-    const int a3 = ArgInt(holder, 3);
-    const int a4 = ArgInt(holder, 4);
-    const int a5 = ArgInt(holder, 5);
+    const int player = ArgInt(holder, 1);
+    const int flagBits = ArgInt(holder, 2);
+    const int spell = ArgInt(holder, 3);
+    const int x = ArgInt(holder, 4);
+    const int y = ArgInt(holder, 5);
 
     const uint32_t count = static_cast<uint32_t>(game::CPlayerManager::NumPlayers());
     const uint32_t size  = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
-    if ((uint32_t)(a1 - 1) < count && a3 >= 0 && a3 < 8 && (uint32_t)a4 < size && (uint32_t)a5 < size) {
-        const uint32_t flags = ((uint32_t)a2 | 8u) << 24;
-        S4R_CPriestRole_CastSpell(a1, a3, a4, a5, flags, 0); /* 0x4B6E50 */
+    if ((uint32_t)(player - 1) < count && spell >= 0 && spell < 8 && (uint32_t)x < size && (uint32_t)y < size) {
+        const uint32_t flags = ((uint32_t)flagBits | 8u) << 24;
+        S4R_CPriestRole_CastSpell(player, spell, x, y, flags, 0); /* 0x4B6E50 */
     }
-    AIPlayerCommand(a1);
+    AIPlayerCommand(player);
 }
 
-/* 0x4838D0 (cdecl; ret 0): five arguments. Nothing is read when the event manager (0xA32A28) is null. a2 is set to 0
-   unless it is 0..0x6C; the call goes only when a1 is 0..0x55 and a3 and a4 are below the map size. Then the event
-   sender's slot 4 gets (a1, a2, a3, a4, a5, 0, 0). */
+/* 0x4838D0 (cdecl; ret 0): five arguments. Nothing is read when the event manager (0xA32A28) is null. variant is set to 0
+   unless it is 0..0x6C; the call goes only when effect is 0..0x55 and x and y are below the map size. Then the event
+   sender's slot 4 gets (effect, variant, x, y, parameter, 0, 0). */
 void CC_CDECL S4R_LuaCommand_4838D0(void)
 {
     if (game::simulation::CLogic::Current() == nullptr)
         return;
 
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    int a2       = ArgInt(holder, 2);
-    const int a3 = ArgInt(holder, 3);
-    const int a4 = ArgInt(holder, 4);
-    const int a5 = ArgInt(holder, 5);
+    const int effect = ArgInt(holder, 1);
+    int variant       = ArgInt(holder, 2);
+    const int x = ArgInt(holder, 3);
+    const int y = ArgInt(holder, 4);
+    const int parameter = ArgInt(holder, 5);
 
-    if (a2 < 0 || a2 >= 0x6D)
-        a2 = 0;
-    if (a1 < 0 || a1 >= 0x56)
+    if (variant < 0 || variant >= 0x6D)
+        variant = 0;
+    if (effect < 0 || effect >= 0x56)
         return;
 
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
-    if ((uint32_t)a4 < size && (uint32_t)a3 < size) {
+    if ((uint32_t)y < size && (uint32_t)x < size) {
         void *sender = EventSender();
-        ((SenderSlot4Fn)VirtualAt(sender, SLOT_4))(sender, a1, a2, a3, a4, a5, 0, 0);
+        ((SenderSlot4Fn)VirtualAt(sender, SLOT_4))(sender, effect, variant, x, y, parameter, 0, 0);
     }
 }
 
@@ -436,20 +436,20 @@ bool PlayerHasObjects(bool (*kind)(uint8_t), int player, int needed)
 
 }
 
-/* 0x4800C0 (cdecl; ret 0): three arguments (id, a2, tile type). For an id 1..count (0x7D207C), 0x455720 (thiscall on
-   0x72C450) gives the first object of (id, a2); pushes how many objects of that list stand on a tile of the type.
+/* 0x4800C0 (cdecl; ret 0): three arguments (id, kind, tile type). For an id 1..count (0x7D207C), 0x455720 (thiscall on
+   0x72C450) gives the first object of (id, kind); pushes how many objects of that list stand on a tile of the type.
    An object of the list that is not of kind 1 is read through a null pointer, as in the original. */
 int CC_CDECL S4R_LuaCommand_4800C0(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
     const int id   = ArgInt(holder, 1);
-    const int a2   = ArgInt(holder, 2);
+    const int kind   = ArgInt(holder, 2);
     const int type = ArgInt(holder, 3);
 
     int count = 0;
     if (BelowScriptCount(id)) {
         /* the CSettlers object (CSettlers::Instance); 0x455720 */
-        uint32_t next = S4R_CSettlers_Lookup(&game::simulation::CSettlers::Instance(), id, a2);
+        uint32_t next = S4R_CSettlers_Lookup(&game::simulation::CSettlers::Instance(), id, kind);
         while (next != 0) {
             const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[next]);
             if (object != nullptr && object[OBJECT_KIND_BYTE] != 1)
@@ -464,18 +464,18 @@ int CC_CDECL S4R_LuaCommand_4800C0(void)
     return result;
 }
 
-/* 0x480EB0 (cdecl; ret 0): as 0x4800C0, the list's head being the word 0x732058[id * 6 + a2] and the objects of kind
+/* 0x480EB0 (cdecl; ret 0): as 0x4800C0, the list's head being the word 0x732058[id * 6 + kind] and the objects of kind
    4 or 2. */
 int CC_CDECL S4R_LuaCommand_480EB0(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
     const int id   = ArgInt(holder, 1);
-    const int a2   = ArgInt(holder, 2);
+    const int kind   = ArgInt(holder, 2);
     const int type = ArgInt(holder, 3);
 
     int count = 0;
     if (BelowScriptCount(id)) {
-        uint32_t next = game::simulation::KindHeadTable::Head(a2, id);
+        uint32_t next = game::simulation::KindHeadTable::Head(kind, id);
         while (next != 0) {
             const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[next]);
             if (object != nullptr && object[OBJECT_KIND_BYTE] != 4 && object[OBJECT_KIND_BYTE] != 2)
@@ -549,26 +549,26 @@ int CC_CDECL S4R_LuaCommand_483F00(void)
     return result;
 }
 
-/* 0x485C00 (cdecl; ret 0): five arguments (a1..a5), the tests of 0x4826D0 with a team for the player: a2 below 0 is
+/* 0x485C00 (cdecl; ret 0): five arguments (player..y), the tests of 0x4826D0 with a team for the player: race below 0 is
    replaced by the player's dword 0x7D19B4 + player * 0x30, and must be below 5. Pushes what 0x4B6E50 returns for
-   (a1, a3, a4, a5, (a2 | 8) << 24, 0), else 0. */
+   (player, spell, x, y, (race | 8) << 24, 0), else 0. */
 int CC_CDECL S4R_LuaCommand_485C00(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    const int a1 = ArgInt(holder, 1);
-    int a2       = ArgInt(holder, 2);
-    const int a3 = ArgInt(holder, 3);
-    const int a4 = ArgInt(holder, 4);
-    const int a5 = ArgInt(holder, 5);
+    const int player = ArgInt(holder, 1);
+    int race       = ArgInt(holder, 2);
+    const int spell = ArgInt(holder, 3);
+    const int x = ArgInt(holder, 4);
+    const int y = ArgInt(holder, 5);
 
     int value = 0;
-    if ((uint32_t)(a1 - 1) <= 7u && game::CPlayerManager::Team(a1) > 0) {
-        if (a2 < 0)
-            a2 = game::info::CPlayerInfo::Record(static_cast<int>(a1)).race;
+    if ((uint32_t)(player - 1) <= 7u && game::CPlayerManager::Team(player) > 0) {
+        if (race < 0)
+            race = game::info::CPlayerInfo::Record(static_cast<int>(player)).race;
         const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
-        if (a2 < 5 && a3 >= 0 && a3 < 8 && (uint32_t)a5 < size && (uint32_t)a4 < size) {
-            const uint32_t flags = ((uint32_t)a2 | 8u) << 24;
-            value = S4R_CPriestRole_CastSpell(a1, a3, a4, a5, flags, 0); /* 0x4B6E50 */
+        if (race < 5 && spell >= 0 && spell < 8 && (uint32_t)y < size && (uint32_t)x < size) {
+            const uint32_t flags = ((uint32_t)race | 8u) << 24;
+            value = S4R_CPriestRole_CastSpell(player, spell, x, y, flags, 0); /* 0x4B6E50 */
         }
     }
     const int result = PushNumberResult((double)value);

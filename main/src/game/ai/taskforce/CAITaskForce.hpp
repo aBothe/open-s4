@@ -54,8 +54,8 @@ public:
     CAITaskForce *partner;           /* +0x2C: the task force linked with this one (both sides are cleared together) */
     uint8_t unknown30[4];            /* +0x30: not known */
     uint8_t byte34;                  /* +0x34: cleared by the restart of the derived task forces (0x516D20) */
-    uint8_t byte35;                  /* +0x35: a counter or sub-state (names are guesses), cleared by the restart */
-    uint8_t byte36;                  /* +0x36: cleared by the restart */
+    uint8_t subState;                /* +0x35: the sub-state the StepState switch reads; cleared by the restart */
+    uint8_t resumeSubState;          /* +0x36: the sub-state a finished wait returns to (subState = resumeSubState); cleared by the restart */
     uint8_t state;                   /* +0x37: the state; a change stamps stateStamp (0x5167D0) */
     uint32_t flags;                  /* +0x38: flag bits (0x1000 and 0x2000 are set by 0x5149D0 and 0x514A80) */
     uint32_t objectId;               /* +0x3C: an object id (its dword at +4 goes to objectDword) */
@@ -107,14 +107,14 @@ public:
        objectDword = 0; flagsStamp = the AI clock. */
     void SetObjectFlags(uint32_t kind, uint32_t id, uint32_t bits);
     /* 0x517A20 (thiscall, three stack arguments (kind, id, bits), ret 0xC; returns a bool): SetObjectFlags; vtable slot 11 with -1;
-       byte34, byte35 and byte36 are 0; SetState(1). Kind 0 returns true. Kind 5 calls SetFlag2000, slot 11 with id, byte35 0x66,
-       byte36 2, SetState(2) and returns true. Any other kind returns false. */
+       byte34, subState and resumeSubState are 0; SetState(1). Kind 0 returns true. Kind 5 calls SetFlag2000, slot 11 with id, subState 0x66,
+       resumeSubState 2, SetState(2) and returns true. Any other kind returns false. */
     uint8_t AssignKind(uint32_t kind, uint32_t id, uint32_t bits);
     /* 0x517C10 (thiscall, three stack arguments (kind, id, bits), ret 0xC; returns a bool): the same prologue as AssignKind, then
        the kind (0..14, else false) goes through a table to six cases: 0 returns true; 1 (kinds 1, 7) SetFlag2000, slot 11 with id,
-       byte35 0x66, byte36 0, SetState(2), true; 2 (kind 3) SetFlag2000, returns false when the path scan (0x515C60) fails, else
-       byte35 0x66, byte36 0, SetState(2), true; 3 (kinds 9, 14) SetFlag2000, byte35 0x70, byte36 0, SetState(6), true; 4 (kind 10)
-       byte35 0x6B, byte36 0, SetState(9), true; 5 (the other kinds) false. */
+       subState 0x66, resumeSubState 0, SetState(2), true; 2 (kind 3) SetFlag2000, returns false when the path scan (0x515C60) fails, else
+       subState 0x66, resumeSubState 0, SetState(2), true; 3 (kinds 9, 14) SetFlag2000, subState 0x70, resumeSubState 0, SetState(6), true; 4 (kind 10)
+       subState 0x6B, resumeSubState 0, SetState(9), true; 5 (the other kinds) false. */
     uint8_t AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits);
     /* 0x514A30 (thiscall, ret 8): the position of the first member; false (and -1, -1) without a member. */
     uint8_t FirstMemberPosition(uint32_t *xOut, int32_t *yOut);
@@ -277,10 +277,10 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_Route_517750(game::ai::taskforce::CA
 bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(game::ai::taskforce::CAITaskForceEx *self); /* 0x515FD0 (thiscall, plain ret, bool) */
 bool CC_THISCALL S4R_CAITaskForceDerived_SetCurrent_516130(game::ai::taskforce::CAITaskForceEx *self, int32_t value); /* 0x516130 (slot 11, thiscall, ret 4, returns true) */
 bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CAITaskForceEx *self);      /* 0x515C60 (thiscall, plain ret, bool) */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517120 (thiscall, ret 0x10) */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517650 (thiscall, ret 0x10) */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517490 (thiscall, ret 0x10) */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x5172B0 (thiscall, ret 0x10) */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t startX, int32_t startY, int32_t unusedArg); /* 0x517120 (thiscall, ret 0x10) */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t startX, int32_t startY, int32_t unusedArg); /* 0x517650 (thiscall, ret 0x10) */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t startX, int32_t startY, int32_t unusedArg); /* 0x517490 (thiscall, ret 0x10) */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t startX, int32_t startY, int32_t unusedArg); /* 0x5172B0 (thiscall, ret 0x10) */
 int32_t CC_CDECL S4R_AIWeightedPick_5170A0(const int32_t *values, const int32_t *weights, int32_t count); /* 0x5170A0 (cdecl, plain ret) */
 int32_t CC_CDECL S4R_CAITaskForceDerived_PickFromFour_517000(int32_t idx0, int32_t w0, int32_t idx1, int32_t w1, int32_t idx2, int32_t w2, int32_t w3, uint32_t mask); /* 0x517000 (cdecl, plain ret) */
 int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags); /* 0x5171B0 (stdcall, ret 8; slot 12) */

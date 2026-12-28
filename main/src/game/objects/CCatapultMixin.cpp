@@ -86,7 +86,7 @@ void CCatapultMixin::Slot3(uint32_t unusedA, uint32_t id, uint32_t unusedC)
     CVehicle *owner = OwnerOf(this);
     owner->TurnTowardObject(static_cast<int>(id));
     owner->SetGfxJob(0x23);
-    const uint32_t sum = static_cast<uint32_t>(owner->turnDistance) + static_cast<uint32_t>(owner->byte69);
+    const uint32_t sum = static_cast<uint32_t>(owner->turnDistance) + static_cast<uint32_t>(owner->gfxFrameCount);
     owner->kindByte = 0x10;
     owner->RegisterForLogicUpdate(sum);
 }

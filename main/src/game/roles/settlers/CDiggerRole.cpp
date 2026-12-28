@@ -76,7 +76,7 @@ void CDiggerRole::Dump(msvc6::OStream &stream)
 {
     game::roles::ISettlerRole::DumpBase(this, stream);
     stream << ' ' << 1u << ' ';
-    stream << ' ' << static_cast<uint16_t>(Word2C()) << ' ';
+    stream << ' ' << static_cast<uint16_t>(TargetHeight()) << ' ';
     stream << ' ' << static_cast<int>(Byte2E()) << ' ';
 }
 
@@ -85,7 +85,7 @@ CDiggerRole *CDiggerRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
     *(void **)this = (void *)0x005C6BBC;
-    Word2C() = 0;
+    TargetHeight() = 0;
     Byte2E() = 0;
     return this;
 }
@@ -155,16 +155,16 @@ bool CDiggerRole::LevelSiteCell(game::simulation::ObjectBase *settler)
     const int32_t y = settler->pos.Y();
     const int32_t index = width * y + x;
     uint8_t *const cell = cells + 4u * static_cast<uint32_t>(index);
-    const uint32_t word2C = Word2C();
+    const uint32_t targetHeight = TargetHeight();
     game::simulation::ObjectBase *const target = CObjectList::Instance()[targetId];
     /* the role of the target (+0x58); a missing target faults here, as the original does */
     game::roles::buildings::CBuildingSiteRole *const site = reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(ManagerOf(target));
     const uint8_t height = cell[0];
     uint8_t *const flag = flags + static_cast<uint32_t>(index);
 
-    if (height != word2C && word2C != 0) {
-        /* branch A: the height moves one step towards the word; the blocking heights of the neighbours */
-        const bool above = static_cast<int32_t>(height) > static_cast<int32_t>(word2C);
+    if (height != targetHeight && targetHeight != 0) {
+        /* branch A: the height moves one step towards the target height; the blocking heights of the neighbours */
+        const bool above = static_cast<int32_t>(height) > static_cast<int32_t>(targetHeight);
         uint8_t *const northCell = cells + 4u * static_cast<uint32_t>(index - width);
         uint8_t *const southCell = cells + 4u * static_cast<uint32_t>(index + width);
         const int32_t blockNorth = above ? static_cast<int32_t>(height) + 7 : static_cast<int32_t>(height) - 5;
@@ -186,11 +186,11 @@ bool CDiggerRole::LevelSiteCell(game::simulation::ObjectBase *settler)
     } else {
         /* branch B: the walk-table entry of the site's slot is cleared (the index arithmetic of LogicUpdate's state 16) */
         const uint32_t slot = static_cast<uint32_t>(site->gridSlot) + 30u * static_cast<uint32_t>(settler->Player());
-        const int32_t tx = target->pos.X();
-        const int32_t ty = target->pos.Y();
+        const int32_t targetCellX = target->pos.X();
+        const int32_t targetCellY = target->pos.Y();
         uint32_t offset = slot * 1025u;
-        offset += static_cast<uint32_t>(x - tx) << 5;
-        offset -= static_cast<uint32_t>(ty);
+        offset += static_cast<uint32_t>(x - targetCellX) << 5;
+        offset -= static_cast<uint32_t>(targetCellY);
         offset += static_cast<uint32_t>(y);
         *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x006E803Du + offset)) = 0;
         *flag = static_cast<uint8_t>(*flag & 0xEF);
@@ -226,9 +226,9 @@ void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
 
     game::simulation::ObjectBase *const building = CObjectList::Instance()[targetId];
     game::roles::buildings::CBuildingSiteRole *const site = reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(ManagerOf(building));
-    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(building->pos));
-    const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
-    const int32_t y0 = static_cast<int32_t>(pos) >> 16;
+    const uint32_t buildingPosition = static_cast<uint32_t>(static_cast<int>(building->pos));
+    const int32_t x0 = static_cast<int32_t>(buildingPosition & 0xFFFFu);
+    const int32_t y0 = static_cast<int32_t>(buildingPosition) >> 16;
     const uint32_t player = static_cast<uint32_t>(settler->Player());
     const uint32_t slot = static_cast<uint32_t>(site->gridSlot) + 30u * player;
 
@@ -247,33 +247,35 @@ void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
             if (row >= 31)
                 row = 0;
         }
-        const uint8_t g = grid[slot * 1025u + (col << 5) + row];
+        const uint8_t wantedHeight = grid[slot * 1025u + (col << 5) + row];
         bool hit = false;
-        int32_t xt = 0;
-        int32_t yt = 0;
-        if (g != 0) {
-            xt = static_cast<int32_t>(col) + x0 - 15;
-            yt = y0 + static_cast<int32_t>(row) - 15;
-            const int32_t b = cells[4 * (width * yt + xt)];
-            const int32_t gi = g;
-            if (gi != b && (flags[width * yt + xt] & 0x20) == 0) {
-                const int32_t north = width * (yt - 1) + xt;
-                const int32_t south = width * (yt + 1) + xt;
+        int32_t hitX = 0;
+        int32_t hitY = 0;
+        if (wantedHeight != 0) {
+            hitX = static_cast<int32_t>(col) + x0 - 15;
+            hitY = y0 + static_cast<int32_t>(row) - 15;
+            const int32_t groundHeight = cells[4 * (width * hitY + hitX)];
+            const int32_t wantedHeightWide = wantedHeight;
+            if (wantedHeightWide != groundHeight && (flags[width * hitY + hitX] & 0x20) == 0) {
+                const int32_t north = width * (hitY - 1) + hitX;
+                const int32_t south = width * (hitY + 1) + hitX;
                 const auto cellAt = [&](int32_t index) -> int32_t { return cells[4 * index]; };
                 bool clash;
-                if (gi < b) {
-                    clash = cellAt(north - 1) == b + 7 || cellAt(north) == b + 7 || cellAt(south) == b + 5 || cellAt(south + 1) == b + 5;
+                if (wantedHeightWide < groundHeight) {
+                    clash = cellAt(north - 1) == groundHeight + 7 || cellAt(north) == groundHeight + 7 ||
+                            cellAt(south) == groundHeight + 5 || cellAt(south + 1) == groundHeight + 5;
                 } else {
-                    clash = cellAt(north - 1) == b - 5 || cellAt(north) == b - 5 || cellAt(south) == b - 7 || cellAt(south + 1) == b - 7;
+                    clash = cellAt(north - 1) == groundHeight - 5 || cellAt(north) == groundHeight - 5 ||
+                            cellAt(south) == groundHeight - 7 || cellAt(south + 1) == groundHeight - 7;
                 }
                 hit = !clash;
             }
         }
         if (hit && counter <= 961) {
-            flags[width * yt + xt] = static_cast<uint8_t>(flags[width * yt + xt] | 0x20);
-            SetTargetPos(settler, xt, yt);
+            flags[width * hitY + hitX] = static_cast<uint8_t>(flags[width * hitY + hitX] | 0x20);
+            SetTargetPos(settler, hitX, hitY);
             const uint32_t slotNow = static_cast<uint32_t>(site->gridSlot) + 30u * static_cast<uint32_t>(settler->Player());
-            Word2C() = static_cast<uint16_t>(grid[slotNow * 1025u + (col << 5) + row]);
+            TargetHeight() = static_cast<uint16_t>(grid[slotNow * 1025u + (col << 5) + row]);
             ReleaseStep(settler);
             return;
         }
@@ -341,19 +343,19 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         Byte2E() = 1;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
-        int c1 = target->CellIndex();
-        int size = (game::map::Landscape::Get().Size());
-        int x1 = c1 % size;
-        int y1 = c1 / size;
-        int c2 = settler->CellIndex();
-        int x2 = c2 % size;
-        int y2 = c2 / size;
+        int targetCellIndex = target->CellIndex();
+        int width = (game::map::Landscape::Get().Size());
+        int targetX = targetCellIndex % width;
+        int targetY = targetCellIndex / width;
+        int settlerCellIndex = settler->CellIndex();
+        int settlerX = settlerCellIndex % width;
+        int settlerY = settlerCellIndex / width;
         int kind = (uint8_t)settler->Player();
         /* the manager's int at +0x180 is the base of the table rows: 30 per kind; the index is 1025 per row, then
            32 per column of the walk and the two cell rows (the arithmetic of the original, kept as it is) */
-        int rows = static_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->gridSlot + kind * 30;
-        int index = rows * 1025 + (x2 - x1) * 32 + y2 - y1;
-        Word2C() = CDiggerRole::CellTable()[index];
+        int walkTableSlot = static_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->gridSlot + kind * 30;
+        int walkTableIndex = walkTableSlot * 1025 + (settlerX - targetX) * 32 + settlerY - targetY;
+        TargetHeight() = CDiggerRole::CellTable()[walkTableIndex];
         if (LevelSiteCell(settler)) {
             MovingOf(settler).action = game::EntityAction::InPlace;
             settler->RegisterForLogicUpdate(duration);
@@ -422,7 +424,7 @@ uint8_t CDiggerRole::Release(game::simulation::ObjectBase *settler, int value)
 }
 
 /* the word at +0x2C and the byte at +0x2E of the object (see the header) */
-uint16_t &CDiggerRole::Word2C()
+uint16_t &CDiggerRole::TargetHeight()
 {
     return word2C;
 }
@@ -527,7 +529,7 @@ game::roles::settlers::CDiggerRole *game::roles::settlers::CDiggerRole::Construc
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    stream >> (&Word2C());
+    stream >> (&TargetHeight());
     short raw = 0;
     stream >> (&raw);
     Byte2E() = static_cast<uint8_t>(raw);

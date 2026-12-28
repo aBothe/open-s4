@@ -120,8 +120,8 @@ public:
     void DestroyBody();
 
     /* 0x44D550 (thiscall, one argument: the settler; ret 4; returns al): the search of the target cell of the walk. Up to 0x40
-       spiral offsets from field48 are tested by CellTest; the best candidate by the metric is marked and becomes the target. */
-    static bool CellTest(int x, int y, int a, bool b);
+       spiral offsets from spiralBase are tested by CellTest; the best candidate by the metric is marked and becomes the target. */
+    static bool CellTest(int x, int y, int cellIsAbove, bool requireFlag20);
     bool SearchTarget(game::simulation::ObjectBase *settler);
     /* 0x44D890 (thiscall, one argument: the settler; ret 4; returns al): true when the settler's cell is free (see the .cpp); else
        SearchTarget runs with this and the answer is false. The name is a guess. */
@@ -133,24 +133,24 @@ public:
 
     /* the fields after the settler role's 0x30 bytes (constructor 0x44C8D0, the save 0x44CBD0) */
     game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
-    int      field3C;       /* +0x3C: cleared by BeginWalk, written by the walk (original) */
-    int      field40;       /* +0x40: cleared by BeginWalk */
-    int      field44;       /* +0x44: cleared by BeginWalk */
-    int      field48;       /* +0x48: cleared by BeginWalk */
-    int      field4C;       /* +0x4C: cleared by BeginWalk */
-    int      field50;       /* +0x50: set to 0xC1 by BeginWalk (the state of the walk: meaning not known) */
+    int      targetCellX;   /* +0x3C: the x of the best cell found by SearchTarget; cleared by BeginWalk */
+    int      targetCellY;   /* +0x40: the y of that cell; cleared by BeginWalk */
+    int      searchRounds;  /* +0x44: the spiral rounds of SearchTarget (state 13 gives up above 0x38); cleared by BeginWalk */
+    int      spiralBase;    /* +0x48: the first spiral index of the round, +0x40 per round; cleared by BeginWalk */
+    int      rotationStep;  /* +0x4C: a counter 0 to 5 that state 31 advances; cleared by BeginWalk */
+    int      reportedBase;  /* +0x50: the deposit base code last reported by ReportDeposits; 0xC1 (none) after BeginWalk */
 };
 
 /* the class adds fields to ISettlerRole (which has fields), so it is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CGeologistRole, queue) == 0x30, "queue");
-static_assert(offsetof(CGeologistRole, field3C) == 0x3C, "field3C");
-static_assert(offsetof(CGeologistRole, field40) == 0x40, "field40");
-static_assert(offsetof(CGeologistRole, field44) == 0x44, "field44");
-static_assert(offsetof(CGeologistRole, field48) == 0x48, "field48");
-static_assert(offsetof(CGeologistRole, field4C) == 0x4C, "field4C");
-static_assert(offsetof(CGeologistRole, field50) == 0x50, "field50");
+static_assert(offsetof(CGeologistRole, targetCellX) == 0x3C, "targetCellX");
+static_assert(offsetof(CGeologistRole, targetCellY) == 0x40, "targetCellY");
+static_assert(offsetof(CGeologistRole, searchRounds) == 0x44, "searchRounds");
+static_assert(offsetof(CGeologistRole, spiralBase) == 0x48, "spiralBase");
+static_assert(offsetof(CGeologistRole, rotationStep) == 0x4C, "rotationStep");
+static_assert(offsetof(CGeologistRole, reportedBase) == 0x50, "reportedBase");
 #pragma clang diagnostic pop
 static_assert(sizeof(CGeologistRole) == 0x54, "the geologist object is 0x54 bytes");
 
@@ -178,7 +178,7 @@ void CC_THISCALL S4R_CGeologistRole_LogicStep(game::roles::settlers::CGeologistR
 void CC_THISCALL S4R_CGeologistRole_EnterWaitState(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44D530, ret 4 */
 void CC_THISCALL S4R_CGeologistRole_HandleEvent(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev); /* 0x44D200, ret 8 */
 
-bool CC_STDCALL S4R_CGeologistRole_CellTest(int x, int y, int a, uint8_t b);
+bool CC_STDCALL S4R_CGeologistRole_CellTest(int x, int y, int cellIsAbove, uint8_t requireFlag20);
 bool CC_THISCALL S4R_CGeologistRole_SearchTarget(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler);
 bool CC_THISCALL S4R_CGeologistRole_CellFreeOrSearchTarget(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler); /* 0x44D890 (ret 4) */
 void CC_THISCALL S4R_CGeologistRole_DestroyBody(game::roles::settlers::CGeologistRole *self);

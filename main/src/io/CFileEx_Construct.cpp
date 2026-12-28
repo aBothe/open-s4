@@ -23,9 +23,9 @@ io::CFileEx *io::CFileEx::Construct(const char *name, int mode, bool map, int32_
     file.name.InitEmpty();
     file.name.Assign("test");
     file.delimiters.InitEmpty();
-    file.field2c = 0;
+    file.msvcFile = 0;
     file.vptr    = VTBL_CFile;
-    file.field14 = 1;
+    file.isTextMode = 1;
     file.delimiters.Assign(" /\n\r\t");
 
     /* the io::CFile part is destroyed when a later step throws (state 3 of the original's unwind map) */
@@ -38,13 +38,13 @@ io::CFileEx *io::CFileEx::Construct(const char *name, int mode, bool map, int32_
     *(int *)((char *)&vbptr + virtualBaseOffset - 4)         = virtualBaseOffset - 0x20; /* vtordisp */
 
     if (mode != 0) {
-        field44      = 0;
-        field48      = 0;
-        flag38       = 0;
-        flag39       = 0;
-        file.field2c = 0;
-        field40      = 0;
-        field34      = 0;
+        mappingHandle = 0;
+        mappedView    = 0;
+        isFromArchive = 0;
+        isMapped      = 0;
+        file.msvcFile = 0;
+        fileSize      = 0;
+        mapPosition   = 0;
         S4R_CFileEx_OpenC(&vbaseVptr, name, mode, map, kFileExSourceFile, kFileExOpenLine);
     }
 

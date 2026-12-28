@@ -49,7 +49,7 @@ uint32_t MapGenPath::DrawRemainder()
 /* ---- x87 helpers ---- */
 
 /* 0x1A8071A8 .. 0x1A807203 use: fild a; fld 2.0; call _CIpow; fild b; fld 2.0; call _CIpow; faddp; fsqrt; call _ftol */
-int32_t MapGenPath::SquaredDistance(int32_t a, int32_t b)
+int32_t MapGenPath::SquaredDistance(int32_t first, int32_t second)
 {
     int32_t result;
     __asm__ volatile("fildl  %[a]\n\t"
@@ -63,13 +63,13 @@ int32_t MapGenPath::SquaredDistance(int32_t a, int32_t b)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(a), [b] "m"(b), [two] "m"(kTwo), [pow] "m"(PowSlot()), [ftol] "m"(FtolSlot())
+                     : [a] "m"(first), [b] "m"(second), [two] "m"(kTwo), [pow] "m"(PowSlot()), [ftol] "m"(FtolSlot())
                      : MAPGEN_X87_CLOBBERS);
     return result;
 }
 
 /* 0x1A807080 (the first distance): the same, then fmul 0.25 before _ftol */
-int32_t MapGenPath::QuarterDistance(int32_t a, int32_t b)
+int32_t MapGenPath::QuarterDistance(int32_t first, int32_t second)
 {
     int32_t result;
     __asm__ volatile("fildl  %[a]\n\t"
@@ -84,7 +84,7 @@ int32_t MapGenPath::QuarterDistance(int32_t a, int32_t b)
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [a] "m"(a), [b] "m"(b), [two] "m"(kTwo), [quarter] "m"(kQuarter), [pow] "m"(PowSlot()),
+                     : [a] "m"(first), [b] "m"(second), [two] "m"(kTwo), [quarter] "m"(kQuarter), [pow] "m"(PowSlot()),
                        [ftol] "m"(FtolSlot())
                      : MAPGEN_X87_CLOBBERS);
     return result;
@@ -186,7 +186,7 @@ void MapGenPath::Walk(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
     int32_t threshold = 3 * quarter;
     int32_t count = 0;     /* [esp+0x1C] */
     int32_t remaining = 0; /* [esp+0x18] */
-    int32_t pick = 0;      /* [esp+0x10] */
+    int32_t pickDirection = 0;      /* [esp+0x10] */
     bool flag = false;     /* byte [esp+0x74] */
     int32_t best = 0;      /* [esp+0x14] */
 
@@ -202,7 +202,7 @@ void MapGenPath::Walk(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
             if (d < best) {
                 best = d;
                 if (remaining == 0) {
-                    pick = k;
+                    pickDirection = k;
                 }
             }
         }
@@ -211,11 +211,11 @@ void MapGenPath::Walk(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
         {
             const uint32_t state = StepState();
             if ((state & 0x30000u) == 0 && remaining == 0 && best > 8) {
-                pick += 1;
-                if (pick == -1) {
-                    pick = 5;
-                } else if (pick == 6) {
-                    pick = 0;
+                pickDirection += 1;
+                if (pickDirection == -1) {
+                    pickDirection = 5;
+                } else if (pickDirection == 6) {
+                    pickDirection = 0;
                 }
                 remaining = 3;
             }
@@ -239,16 +239,16 @@ void MapGenPath::Walk(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
         }
 
         /* the step: the position moves by the pick's offset; the saved position is the one before the step */
-        const int32_t cy0 = cy;
-        const int32_t cx0 = cx;
-        cy += kDirY[pick];
-        cx += kDirX[pick];
+        const int32_t previousY = cy;
+        const int32_t previousX = cx;
+        cy += kDirY[pickDirection];
+        cx += kDirX[pickDirection];
 
         if (remaining != 0) {
             if ((remaining & 1) != 0) {
-                pick -= 1;
-                if (pick == -1) {
-                    pick = 5;
+                pickDirection -= 1;
+                if (pickDirection == -1) {
+                    pickDirection = 5;
                 }
             }
             remaining -= 1;
@@ -256,32 +256,32 @@ void MapGenPath::Walk(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
 
         /* the six neighbours of the new position */
         for (int32_t j = 0; j < 6; ++j) {
-            const int32_t aj = kDirX[j];
-            const int32_t bj = kDirY[j];
-            const int32_t yy = cy + bj;
-            const uint8_t kind = static_cast<uint8_t>(grid[yy * side + aj + cx].Kind);
-            const uint8_t high = static_cast<uint8_t>(kind & 0xF0);
-            const bool candidate = high == 0x30 || high == 0x40 || high == 0x10 || kind == 8;
+            const int32_t offsetX = kDirX[j];
+            const int32_t offsetY = kDirY[j];
+            const int32_t neighbourY = cy + offsetY;
+            const uint8_t kind = static_cast<uint8_t>(grid[neighbourY * side + offsetX + cx].Kind);
+            const uint8_t kindGroup = static_cast<uint8_t>(kind & 0xF0);
+            const bool candidate = kindGroup == 0x30 || kindGroup == 0x40 || kindGroup == 0x10 || kind == 8;
 
             if (candidate && kind != 0x10 && kind != 0x11) {
                 /* the six offsets of the neighbour: an empty cell marks the old centre 0x63 and the new centre 0x10 */
                 for (int32_t m = 0; m < 6; ++m) {
-                    const int32_t am = kDirX[m];
-                    const int32_t idx = (cy + bj + am) * side + (cx + aj + am);
-                    if (grid[idx].Kind == engine::CellKind::Water0) {
+                    const int32_t innerStepX = kDirX[m];
+                    const int32_t cellIndex = (cy + offsetY + innerStepX) * side + (cx + offsetX + innerStepX);
+                    if (grid[cellIndex].Kind == engine::CellKind::Water0) {
                         best = 0;
-                        grid[cy0 * side + cx0].Kind = engine::CellKind::River3;
+                        grid[previousY * side + previousX].Kind = engine::CellKind::River3;
                         grid[cy * side + cx].Kind = engine::CellKind::Grass;
                     }
                 }
-                grid[yy * side + aj + cx].Kind = engine::CellKind::Grass;
+                grid[neighbourY * side + offsetX + cx].Kind = engine::CellKind::Grass;
             }
 
-            if (grid[yy * side + aj + cx].Kind == engine::CellKind::Water0) {
+            if (grid[neighbourY * side + offsetX + cx].Kind == engine::CellKind::Water0) {
                 best = 0;
                 grid[cy * side + cx].Kind = engine::CellKind::River3;
             }
-            if (grid[yy * side + aj + cx].Kind == engine::CellKind::GrassStony) {
+            if (grid[neighbourY * side + offsetX + cx].Kind == engine::CellKind::GrassStony) {
                 flag = true;
             }
         }
@@ -342,48 +342,48 @@ void MapGenPath::Trace(int32_t x, int32_t y)
     }
 
     /* the original stores sy into the x slot and sx into the y slot; the values are used by these names below */
-    const int32_t dyv = sy - cy;
-    const int32_t dxv = sx - cx;
-    const int32_t absDy = dyv < 0 ? -dyv : dyv;
-    const int32_t absDx = dxv < 0 ? -dxv : dxv;
+    const int32_t deltaY = sy - cy;
+    const int32_t deltaX = sx - cx;
+    const int32_t absDy = deltaY < 0 ? -deltaY : deltaY;
+    const int32_t absDx = deltaX < 0 ? -deltaX : deltaX;
 
     if (absDx >= absDy) {
         /* x major: one cell per x step, the y of each step is rounded from the slope */
         Ext80 slope = {};
-        if (dyv != 0) {
+        if (deltaY != 0) {
             StoreRatio(slope, absDy, absDx);
         }
         int32_t curX = sx;
         int32_t yPrev = sy;
         for (int32_t k = 1; k <= absDx; ++k) {
             grid[side * yPrev + curX].Kind = engine::CellKind::Water0;
-            const int32_t yr = dyv < 0 ? RoundCoordinate(slope, sy, k) : RoundCoordinate(slope, sy, -k);
-            grid[side * yr + curX].Kind = engine::CellKind::Water0;
-            if (dxv >= 0) {
+            const int32_t roundedY = deltaY < 0 ? RoundCoordinate(slope, sy, k) : RoundCoordinate(slope, sy, -k);
+            grid[side * roundedY + curX].Kind = engine::CellKind::Water0;
+            if (deltaX >= 0) {
                 curX -= 1;
             } else {
                 curX += 1;
             }
-            yPrev = yr;
+            yPrev = roundedY;
         }
     } else {
         /* y major: one cell per y step, the x of each step is rounded from the slope */
         Ext80 slope = {};
-        if (dxv != 0) {
+        if (deltaX != 0) {
             StoreRatio(slope, absDx, absDy);
         }
         int32_t xPrev = sx;
         int32_t curY = sy;
         for (int32_t k = 1; k <= absDy; ++k) {
             grid[side * curY + xPrev].Kind = engine::CellKind::Water0;
-            const int32_t xr = dxv < 0 ? RoundCoordinate(slope, sx, k) : RoundCoordinate(slope, sx, -k);
-            grid[side * curY + xr].Kind = engine::CellKind::Water0;
-            if (dyv >= 0) {
+            const int32_t roundedX = deltaX < 0 ? RoundCoordinate(slope, sx, k) : RoundCoordinate(slope, sx, -k);
+            grid[side * curY + roundedX].Kind = engine::CellKind::Water0;
+            if (deltaY >= 0) {
                 curY -= 1;
             } else {
                 curY += 1;
             }
-            xPrev = xr;
+            xPrev = roundedX;
         }
     }
 }

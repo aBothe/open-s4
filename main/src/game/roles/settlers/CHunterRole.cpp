@@ -66,10 +66,10 @@ namespace settlers {
 void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
     const game::RaceKind kind = settler->Race();
-    unsigned word0C = settler->type;
+    unsigned settlerType = settler->type;
 
     if (ev->type == ROLE_EVENT_OBJECT) {
-        uint8_t *entry = GoalTable::Entry(kind, word0C);
+        uint8_t *entry = GoalTable::Entry(kind, settlerType);
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         targetId = target->id;
         if (!CheckGoal(settler))
@@ -80,13 +80,13 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     }
 
     if (ev->type == ROLE_EVENT_GATHER) {
-        uint8_t *entry = GoalTable::Entry(kind, word0C);
+        uint8_t *entry = GoalTable::Entry(kind, settlerType);
         SetTarget(settler, (int)ev->flags);
 
         /* the cell of the role loses the bit (the cell byte at mapFlags[y * size + x]) */
-        game::map::MapPosition at(targetPos);
-        unsigned x = at.X();
-        int y = at.Y();
+        game::map::MapPosition targetCell(targetPos);
+        unsigned x = targetCell.X();
+        int y = targetCell.Y();
         uint8_t *cell = game::map::Landscape::Get().CellFlags() + (unsigned)((game::map::Landscape::Get().Size()) * y) + x;
         *cell &= ROLE_CELL_BIT_RELEASE;
 
@@ -245,9 +245,9 @@ void CC_THISCALL S4R_CHunterRole_DtorBody(game::roles::settlers::CHunterRole *se
 
 game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ScalarDtor(game::roles::settlers::CHunterRole *self, uint32_t flags)
 {
-    game::roles::settlers::CHunterRole *r = self->ScalarDtor(flags);
+    game::roles::settlers::CHunterRole *result = self->ScalarDtor(flags);
     S4R_NO_TAIL_JUMP();
-    return r;
+    return result;
 }
 
 /* 0x450280 (thiscall, one argument: the settler; ret 4). Virtual slot 9. See the header. */
@@ -463,13 +463,13 @@ void game::roles::settlers::CHunterRole::Harvest(game::simulation::ObjectBase *s
     const int width = static_cast<int>(game::map::Landscape::Get().Size());
     const uint16_t *tiles = game::map::Landscape::Get().TileIds();
     const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(&settler->pos);
-    const int sx = static_cast<int>(settlerPos & 0xFFFFu);
-    const int sy = static_cast<int>(static_cast<int32_t>(settlerPos) >> 16);
+    const int settlerX = static_cast<int>(settlerPos & 0xFFFFu);
+    const int settlerY = static_cast<int>(static_cast<int32_t>(settlerPos) >> 16);
     const uint32_t targetPos = static_cast<uint32_t>(target);
-    const int tx = static_cast<int>(targetPos & 0xFFFFu);
-    const int ty = static_cast<int>(static_cast<int32_t>(targetPos) >> 16);
-    const uint16_t settlerTile = tiles[sy * width + sx];
-    const uint16_t targetTile = tiles[ty * width + tx];
+    const int targetX = static_cast<int>(targetPos & 0xFFFFu);
+    const int targetY = static_cast<int>(static_cast<int32_t>(targetPos) >> 16);
+    const uint16_t settlerTile = tiles[settlerY * width + settlerX];
+    const uint16_t targetTile = tiles[targetY * width + targetX];
     if (game::map::TileRecord::At(settlerTile).EcoSector() != game::map::TileRecord::At(targetTile).EcoSector()) {
         ReleaseTarget(settler);
         return;
@@ -496,8 +496,8 @@ void game::roles::settlers::CHunterRole::ReleaseTarget(game::simulation::ObjectB
         return;
     SetTask(0);
     game::simulation::ObjectBase *job = game::simulation::CObjectList::Instance()[targetId];
-    const int value = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(job) + 0x48);
-    SetTarget(settler, value);
+    const int jobTargetPos = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(job) + 0x48);
+    SetTarget(settler, jobTargetPos);
     game::roles::GoalTable::Send(settler, settler->Race(), 0x4D);
 }
 
@@ -515,8 +515,8 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
             return;
         mover.action = game::EntityAction::InPlace;
         mover.frame = static_cast<uint8_t>(static_cast<uint8_t>(frames) - 1);
-        const int d = static_cast<int>(duration);
-        settler->RegisterForLogicUpdate((d - (d < 0 ? -1 : 0)) >> 1);
+        const int durationTicks = static_cast<int>(duration);
+        settler->RegisterForLogicUpdate((durationTicks - (durationTicks < 0 ? -1 : 0)) >> 1);
         return;
     }
     case 7: /* 0x450136: walk to the target with flags 0 */
@@ -544,8 +544,8 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
             return;
         mover.frame = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        const int pos = *reinterpret_cast<int *>(reinterpret_cast<char *>(target) + 0x48);
-        WalkSettler(settler, pos, 0);
+        const int positionAtTarget = *reinterpret_cast<int *>(reinterpret_cast<char *>(target) + 0x48);
+        WalkSettler(settler, positionAtTarget, 0);
         state = 6;
         mover.action = game::EntityAction::Walk;
         BaseStep(settler);
@@ -562,8 +562,8 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
             return;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
-        const int index = ((int (CC_THISCALL *)(void *, int))VFUNC(role, 14))(role, byte2C);
-        game::simulation::ObjectBase *other = CObjectList::Instance()[static_cast<unsigned>(index)];
+        const int otherObjectId = ((int (CC_THISCALL *)(void *, int))VFUNC(role, 14))(role, byte2C);
+        game::simulation::ObjectBase *other = CObjectList::Instance()[static_cast<unsigned>(otherObjectId)];
         WalkSettler(settler, static_cast<int>(other->pos), 0x1000);
         state = 6;
         mover.action = game::EntityAction::Walk;
@@ -592,10 +592,10 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         const int settlerPos = static_cast<int>(settler->pos);
         mover.heading = game::map::HexDirection((target & 0xFFFF) - (settlerPos & 0xFFFF), (target >> 16) - (settlerPos >> 16));
         settler->RegisterForLogicUpdate(static_cast<int>(duration));
-        void *ai = static_cast<void *>(game::simulation::CLogic::Current());
-        void *callee = *reinterpret_cast<void **>(reinterpret_cast<char *>(ai) + 0x24);
-        ((void (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(callee, 6))(
-            callee, 0, settlerPos, static_cast<int>(TaskObjectPos()), static_cast<int>(duration) - 3, 0, 0);
+        void *logic = static_cast<void *>(game::simulation::CLogic::Current());
+        void *logicSubobject = *reinterpret_cast<void **>(reinterpret_cast<char *>(logic) + 0x24);
+        ((void (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(logicSubobject, 6))(
+            logicSubobject, 0, settlerPos, static_cast<int>(TaskObjectPos()), static_cast<int>(duration) - 3, 0, 0);
         return;
     }
     default: /* the other states, and the states outside the table (0x450222) */

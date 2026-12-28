@@ -12,7 +12,7 @@
  *     modeIndex = settings.m_30c; modeName = the name at 0x65D418[modeIndex]
  *     notSinglePlayer = settings.m_isSinglePlayer == 0; +0x65 = 0
  *     +0x34 = settings.m_2bc; +0x38 = settings.m_2c0; +0x68..+0x6E = the 7 bytes at settings.m_2d4
- *     flag67 = settings.m_4ad
+ *     isLadderGame = settings.m_4ad
  *   The settings object is CGameSettings::Current() (0x7B65C0). The string assignments are the listing's inline
  *   _Grow + copy + _Eos, done here by MSVCP60's assign through MsvcString::Assign.
  *   Unwind: when an assignment throws, the original releases the two names (the caller's clock guard is not yet armed).
@@ -74,7 +74,7 @@ CGameType *CGameType::Construct()
     const uint8_t *from = reinterpret_cast<const uint8_t *>(&settings->m_2d4);
     for (unsigned i = 0; i < sizeof settings2D4; ++i)
         settings2D4[i] = from[i];
-    flag67 = settings->m_4ad;
+    isLadderGame = settings->m_4ad;
     return this;
 }
 

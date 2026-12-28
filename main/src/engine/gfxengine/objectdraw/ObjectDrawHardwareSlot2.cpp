@@ -17,11 +17,11 @@
  *         the record row (record + (palette + 8) * 64) to 0x18C74C00;
  *       - the main record is drawn only when ClipLeft <= Sizes[mainCols] + fX and not (Sizes[mainRows] + fY < 0.0):
  *         blit 0x18C0B5C0 with flag 1 (it adds the record to the cache list), the row 0x18C74A40, the stream at +12,
- *         the main size, fX, fY, the record flag (+0x5C >> 8), key a1 * 0x10101 and the four overhangs.
+ *         the main size, fX, fY, the record flag (+0x5C >> 8), key shadeFactor * 0x10101 and the four overhangs.
  *  6. The overlay (+0x0C nonzero; it is cleared): four culls like step 4 with the main fX and fY but the overlay
  *     sizes (return to the tables, not the result), then blit 0x18C0B5C0 with flag 0: the overlay row (+0x10), the
  *     stream at its +12, its own size, x = float(mainX - overX), y = float(mainY - overY), record flag 0, key
- *     a1 * 0x10101 and the
+ *     shadeFactor * 0x10101 and the
  *     four overhangs. Without a main record (+0x00 zero) the overlay is skipped.
  *  7. +0x5C is cleared. The table records C (+0x16), B (+0x15) and A (+0x14) are drawn in that order: a nonzero index
  *     clears its byte, takes the record 0x18C7631C[index], places it at x - xOff * scale, y - yOff * scale and, when the
@@ -161,14 +161,14 @@ void Trace(const char *message)
     engine::gfxengine::GfxImports::trace(0u, message);
 }
 
-/* the listing's main-record and overlay blits take the key as a1 replicated into the three colour bytes */
-uint32_t KeyOf(uint32_t a1)
+/* the listing's main-record and overlay blits take the key as shadeFactor replicated into the three colour bytes */
+uint32_t KeyOf(uint32_t shadeFactor)
 {
-    return a1 * 0x10101u;
+    return shadeFactor * 0x10101u;
 }
 
 /* the overlay record: its blit (listing 18C0A72C..18C0A822). Called only when the main record was handled. */
-void DrawOverlay(Info *obj, uint32_t a1, float fX, float fY, int32_t mainX, int32_t mainY, int32_t overLeft,
+void DrawOverlay(Info *obj, uint32_t shadeFactor, float fX, float fY, int32_t mainX, int32_t mainY, int32_t overLeft,
                  int32_t overTop, int32_t overRight, int32_t overBottom)
 {
     const uint32_t overlay = obj->overlayStream;
@@ -197,7 +197,7 @@ void DrawOverlay(Info *obj, uint32_t a1, float fX, float fY, int32_t mainX, int3
     const float x = IntToFloat(Sub32(mainX, overX));
     const float y = IntToFloat(Sub32(mainY, overY));
     engine::gfxengine::objectdraw::ObjectDrawHardwareBlit::Draw(WordAt(overlay, 8), reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(obj->overlayRow)),
-                                 BytesAt(overlay + 12), cols, rows, x, y, 0, KeyOf(a1), overLeft, overRight, overTop,
+                                 BytesAt(overlay + 12), cols, rows, x, y, 0, KeyOf(shadeFactor), overLeft, overRight, overTop,
                                  overBottom, 0);
 }
 
@@ -240,10 +240,10 @@ void DrawTable(uint8_t &index, int32_t xPx, int32_t yPx)
 
 } /* namespace */
 
-uint8_t CC_CDECL ObjectDrawHardwareSlot2::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+uint8_t CC_CDECL ObjectDrawHardwareSlot2::Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth)
 {
-    (void)a5;
-    (void)a6;
+    (void)unusedFifth;
+    (void)unusedSixth;
     Info *const obj = reinterpret_cast<Info *>(static_cast<uintptr_t>(info));
     const uint32_t record = obj->record;
     if (record == 0)
@@ -356,9 +356,9 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot2::Run(uint32_t a1, int32_t x, int32_t y,
         if (colsOk && rowsOk) {
             engine::gfxengine::objectdraw::ObjectDrawHardwareBlit::Draw(WordAt(stream, 8), reinterpret_cast<uint16_t *>(ObjectDrawGlobals::ScaleSource()),
                                          BytesAt(stream + 12), mainCols, mainRows, fX, fY, obj->recordFlagWord >> 8,
-                                         KeyOf(a1), overLeft, overRight, overTop, overBottom, 1);
+                                         KeyOf(shadeFactor), overLeft, overRight, overTop, overBottom, 1);
         }
-        DrawOverlay(obj, a1, fX, fY, mainX, mainY, overLeft, overTop, overRight, overBottom);
+        DrawOverlay(obj, shadeFactor, fX, fY, mainX, mainY, overLeft, overTop, overRight, overBottom);
     }
 
     /* listing 18C0A822: the record flag is cleared, then the tables C, B and A */

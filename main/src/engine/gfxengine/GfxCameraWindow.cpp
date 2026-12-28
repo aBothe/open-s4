@@ -111,7 +111,7 @@ bool GfxCameraWindow::Draw(uint32_t &status)
     GfxViewState::OriginY() = 0;
     if (drawn == 0) {
         ReportError(0, "RenderCamWindow");
-        GfxDevice::Current()->flag718 = 1;
+        GfxDevice::Current()->renderingStopped = 1;
         return false;
     }
 
@@ -119,7 +119,7 @@ bool GfxCameraWindow::Draw(uint32_t &status)
     status = GfxSurfaceCalls::Blit(device->finalRenderSurface, &window, device->landscapeSurface, &window, 0);
     if (status != 0) {
         ReportError(status, "BlitNewCameraSurfaceToBuffer");
-        GfxDevice::Current()->flag718 = 1;
+        GfxDevice::Current()->renderingStopped = 1;
         return false;
     }
 

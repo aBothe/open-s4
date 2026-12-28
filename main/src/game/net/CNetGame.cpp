@@ -103,11 +103,11 @@ engine::CEvn_Logic *CNetGame::FetchHostEvent(engine::CEvn_Logic *out)
 /* 0x57C6B0 - constructor: fields as in the original (the host is made later by Start), returns this */
 void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
 {
-    self->flag04   = 0;
+    self->isHost   = 0;
     self->pad05[0] = 0;
     self->pad05[1] = 0;
     self->host     = NULL;
-    self->flag0C   = flag;
+    self->usesNetwork   = flag;
     self->setup10  = CNetGame::SetupA();
     self->setup14  = CNetGame::SetupB();
     self->vptr     = VTBL_CNetGame;
@@ -124,10 +124,10 @@ void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
  * Its C++ exception frame (the original's cleanup) is not reproduced: the helpers do not throw in these paths. */
 bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, int a3, const char *iniName)
 {
-    self->flag04 = localCreator;
+    self->isHost = localCreator;
     if (self->host == NULL) {
         void *p = game_new(0x4F0);
-        self->host = p ? static_cast<CGameHost *>(p)->Construct(self->flag0C != 0) : NULL;
+        self->host = p ? static_cast<CGameHost *>(p)->Construct(self->usesNetwork != 0) : NULL;
     }
     CGameHost *host = self->host;
     if (host->refusesStart)
@@ -135,10 +135,10 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, i
 
     if (iniName) {
         CGameHost_LoadIni_Original(host, iniName);
-        self->flag04 = game::CGameSettings::Current()->m_4a6; /* the settings' flag, set by the INI reader */
+        self->isHost = game::CGameSettings::Current()->m_4a6; /* the settings' flag, set by the INI reader */
         return true;
     }
-    if (!self->flag0C && a3) {
+    if (!self->usesNetwork && a3) {
         /* the object of 0x65C bytes (game_new) is made and set up by CMessageStacks::Construct (0x57DCF0) */
         void *obj = game_new(0x65C);
         void *made = NULL;
@@ -147,7 +147,7 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, i
         S4R_CGameHost_SetStacksOnce(host, (CMessageStacks *)made);
         return true;
     }
-    if (self->flag04)
+    if (self->isHost)
         host->SendMessagePairA(static_cast<uint32_t>(a2));
     else
         host->SendMessagePairB(static_cast<uint32_t>(a2));
@@ -176,11 +176,11 @@ void CC_THISCALL S4R_CNetGame_NetSaveDone(CNetGame *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x57C860 (thiscall, no argument; plain ret): with flag0C and a host, the host's 0x574970 answers (the original jumps there, and
+/* 0x57C860 (thiscall, no argument; plain ret): with usesNetwork and a host, the host's 0x574970 answers (the original jumps there, and
  * the callers test al only); otherwise true. The callers in the lobby states still call the address. */
 bool CNetGame::Poll()
 {
-    if (flag0C && host)
+    if (usesNetwork && host)
         return host->Poll();
     return true;
 }
@@ -192,7 +192,7 @@ bool CNetGame::Poll()
  * 1); no caller reads it, so the function is void here. */
 void CNetGame::Pump()
 {
-    while (flag0C && Poll()) {
+    while (usesNetwork && Poll()) {
     }
     for (;;) {
         /* the event buffer of the original (its vtable is set by the host's fetch, nothing is constructed here) */
@@ -287,11 +287,11 @@ void CC_THISCALL S4R_CNetGame_DtorBody(game::net::CNetGame *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4D3170 (thiscall, no stack argument; plain ret): when flag0C is set, the host's LocalAddress (0x57B320, rebuilt as
+/* 0x4D3170 (thiscall, no stack argument; plain ret): when usesNetwork is set, the host's LocalAddress (0x57B320, rebuilt as
  * S4R_CGameHost_LocalAddress) is returned for the host at +8; otherwise 127.0.0.1 (0x0100007F) */
 uint32_t CC_THISCALL S4R_CNetGame_HostAddress(game::net::CNetGame *self)
 {
-    if (self->flag0C != 0) {
+    if (self->usesNetwork != 0) {
         return S4R_CGameHost_LocalAddress(self->host);    /* a tail jump, as the original's */
     }
     return 0x0100007F;

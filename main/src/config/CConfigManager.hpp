@@ -141,7 +141,8 @@ private:
 public:
     void SetCommandLine(const char *sec, unsigned argc, char **argv)
     {
-        ((void (CC_THISCALL *)(CConfigManager *, const char *, unsigned, char **))VFUNC(this, 2))(this, sec, argc, argv);
+        /* direct: virtual slot 2 of 0x604EF0 has the single body 0x5963E0 = ParseCommandLineSection; the result is not read */
+        ParseCommandLineSection(sec, static_cast<int32_t>(argc), argv);
     }
     int GetInt(const char *sec, const char *key, int def)
     {

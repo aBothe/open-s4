@@ -22,8 +22,8 @@ namespace engine::gfxengine::drawobjects {
 namespace {
 
 /* the draws of slots 0 and 1, of slot 2 and of slot 3 */
-using DrawProc = uint8_t(CC_CDECL *)(uint32_t a1, int32_t x, int32_t y, const void *record);
-using SingleDrawProc = uint8_t(CC_CDECL *)(uint32_t a1, int32_t x, int32_t y, const void *record, ListDraw *next,
+using DrawProc = uint8_t(CC_CDECL *)(uint32_t shadeFactor, int32_t x, int32_t y, const void *record);
+using SingleDrawProc = uint8_t(CC_CDECL *)(uint32_t shadeFactor, int32_t x, int32_t y, const void *record, ListDraw *next,
                                           int32_t *count);
 constexpr uint32_t kMinVisibility = 0x3B;
 constexpr uint8_t kKindSlot0 = 1, kTopLevel = 0xC0;

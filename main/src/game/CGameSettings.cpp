@@ -228,7 +228,7 @@ int8_t CGameSettings::FindLocalPlayerIndex()
         ::game::net::CNetGame *session = ::game::net::CNetGame::Current();
         const int address = CGameSettings::Current()->m_address[i];
         bool local;
-        if (session->flag0C != 0)
+        if (session->usesNetwork != 0)
             local = session->host->IsLocalAddress((unsigned)address);
         else
             local = (address == 0x0100007F);
@@ -760,9 +760,9 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
         f.vptr = VTBL_IFile_base;
         f.name.Init("test");
         f.delimiters.InitEmpty();
-        f.field2c = 0;
+        f.msvcFile = 0;
         f.vptr    = VTBL_CFile;
-        f.field14 = 1;
+        f.isTextMode = 1;
         f.delimiters.Assign((const char *)0x00626684); /* " /\n\r\t" */
         S4R_CFile_Open(&f, &m_mapFile, 6, FILE_H, 0);
         m_mapFileSize = (int)S4R_CFile_GetSize(&f);

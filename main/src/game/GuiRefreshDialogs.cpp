@@ -123,18 +123,18 @@ int32_t *Dialog2ESliderValues() { return reinterpret_cast<int32_t *>(0x00A18144)
 /* 0x54D570 (cdecl, slot index and blank flag byte; ret 0): the signed byte02 and byte03 of the vehicle entry VehicleBarSlots()[index] */
 void CC_CDECL S4R_SetBarEntryLabels(int32_t index, bool blank)
 {
-    int32_t byte02 = 0;
-    int32_t byte03 = 0;
+    int32_t boards = 0;
+    int32_t ironbars = 0;
     if (!blank) {
         const CAddVehicleBarInfo::Entry &entry = CAddVehicleBarInfo::Instance().entries[VehicleBarSlots()[index]];
-        byte02 = static_cast<int8_t>(entry.byte02);
-        byte03 = static_cast<int8_t>(entry.byte03);
+        boards = static_cast<int8_t>(entry.boards);
+        ironbars = static_cast<int8_t>(entry.ironbars);
     }
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    FormatUnsigned(buf, static_cast<uint32_t>(byte02));
+    FormatUnsigned(buf, static_cast<uint32_t>(boards));
     gui->SetText(0x33, 0x102, buf);
-    FormatUnsigned(buf, static_cast<uint32_t>(byte03));
+    FormatUnsigned(buf, static_cast<uint32_t>(ironbars));
     gui->SetText(0x33, 0x103, buf);
 }
 
