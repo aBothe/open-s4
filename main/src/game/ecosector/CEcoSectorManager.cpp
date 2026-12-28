@@ -150,7 +150,7 @@ void CEcoSectorManager::ChangeTransportPriorityAndNotify(uint32_t good, int32_t 
         events->SendAMessage(ev);
 }
 
-uint8_t CC_CDECL S4R_CEcoSectorManager_SectorOwner(uint32_t id)
+uint32_t CC_CDECL S4R_CEcoSectorManager_SectorOwner(uint32_t id)
 {
     return CEcoSectorManager::SectorOwner(id);
 }

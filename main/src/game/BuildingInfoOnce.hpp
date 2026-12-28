@@ -9,4 +9,7 @@
 
 void CC_THISCALL S4R_LoadBuildingInfoOnce_420B10(void *self, uint8_t flag); /* 0x420B10; ret 4 */
 
+/* the byte at 0x6E4F74: 0 until the building info is loaded, then 1 (the once-flag; the name is a guess from its use) */
+uint8_t &BuildingInfoLoadedFlag();
+
 #endif

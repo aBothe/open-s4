@@ -104,7 +104,7 @@ const uint32_t SHAMAN_FIND_KIND_SUB3 = 0x19;
 } /* namespace */
 
 /* 0x49A9A0 (thiscall, one stack argument kind, ret 4): the word of the node's link table for the kind (node + 0x130 + 2 * kind) */
-uint16_t CC_THISCALL S4R_AINode_KindLink(void *node, uint32_t kind)
+uint32_t CC_THISCALL S4R_AINode_KindLink(void *node, uint32_t kind)
 {
     return *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(node) + 0x130 + kind * 2);
 }

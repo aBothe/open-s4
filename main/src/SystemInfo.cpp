@@ -42,7 +42,7 @@ using msvc6::MsvcString;
 //  004E3719  pop ebp
 //  004E371A  ret
 /* 0x4e36f0 - the CPUID instruction exists: EFLAGS bit 21 can be changed */
-bool CC_CDECL S4R_CpuidSupported()
+uint16_t CC_CDECL S4R_CpuidSupported()
 {
     uint32_t diff;
     uint32_t orig;

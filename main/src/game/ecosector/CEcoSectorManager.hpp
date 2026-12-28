@@ -132,7 +132,7 @@ static_assert(offsetof(game::ecosector::CEcoSectorManager, base) == 0x10018, "ma
 static_assert(offsetof(game::ecosector::CEcoSectorManager, ids) == 0x1003C, "manager layout");
 
 /* hook entry points (CEcoSectorManager.cpp; cdecl) */
-uint8_t CC_CDECL S4R_CEcoSectorManager_SectorOwner(uint32_t id);                  /* 0x5097E0 (ret 0) */
+uint32_t CC_CDECL S4R_CEcoSectorManager_SectorOwner(uint32_t id);                  /* 0x5097E0 (ret 0) */
 uint32_t CC_CDECL S4R_CEcoSectorManager_SectorSerial(uint32_t id);                /* 0x5097C0 (ret 0) */
 uint8_t CC_CDECL S4R_CEcoSectorManager_SerialMatches(uint32_t id, uint32_t serial); /* 0x509790 (ret 0) */
 uint32_t CC_CDECL S4R_CEcoSectorManager_SectorWord24One(uint32_t id);             /* 0x509810 (ret 0) */

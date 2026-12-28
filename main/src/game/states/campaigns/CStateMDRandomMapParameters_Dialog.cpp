@@ -31,6 +31,7 @@
 #include "game/GuiRefreshRandomMapParameters.hpp"
 #include "game/GuiRefreshRandomMapValues.hpp"
 #include "game/states/CStateMainMenu.hpp"
+#include "game/states/CStateEndStatistic.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/AddOnFlags.hpp"
@@ -68,7 +69,6 @@ constexpr int32_t kControlPreviewOwner = 0x7E6;
 
 /* the flag bytes and the objects of the original that this procedure reads and writes */
 void *&CodeClipboard() { return GAME_VAR(void *, 0x00653FA8); }       /* see the file comment */
-void *&RandomMapsObject() { return GAME_VAR(void *, 0x0065D6D0); }    /* CRandomMaps (vtable slots 0, 5 and 9 are used here) */
 const wchar_t *NamePrefix() { return reinterpret_cast<const wchar_t *>(0x00661540u); } /* the wide text the start puts before the name */
 const char *TooltipWithoutText() { return reinterpret_cast<const char *>(0x006829C4u); } /* the tooltip of text id -1 */
 
@@ -105,7 +105,7 @@ void WStringAppendFill(MsvcWString *string, unsigned count, wchar_t character) /
    false when the code is not valid). Thiscall: the object is in ecx, the stack holds the block (0x7B8860) and the code. */
 bool ParseCodeIntoBlock(const char *code)
 {
-    void *randomMaps = RandomMapsObject();
+    void *randomMaps = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
     return ((bool (CC_THISCALL *)(void *, CStateMDRandomMapParameters::State *, const char *))VFUNC(randomMaps, 5))(
         randomMaps, &CStateMDRandomMapParameters::Block(), code);
 }
@@ -191,7 +191,7 @@ void PreviewButtonCommand()
     const bool previewTextFlag = ::GuiRefreshRandomMapParameters::Byte171D0() != 0;
     ::GuiRefreshRandomMapParameters::Byte17290() = 1;
     if (previewTextFlag) {
-        void *randomMaps = RandomMapsObject();
+        void *randomMaps = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
         ((void (CC_THISCALL *)(void *, CStateMDRandomMapParameters::State *))VFUNC(randomMaps, 0))(
             randomMaps, &CStateMDRandomMapParameters::Block());
         Gui()->SetControlVisibility(CurrentDialog(), kControlPreviewOwner, true);

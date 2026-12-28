@@ -25,6 +25,7 @@
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/savegame/SaveFileAddOnsCheck.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "game/states/CStateEndStatistic.hpp"
 #include "CInputProcessor.hpp"
 
 using msvc6::CatchAllFrame;
@@ -113,10 +114,6 @@ struct PlayerNamesReleaser {
             names[slot].ReleaseShared();
     }
 };
-
-/* the file manager object at 0x65D6D0 (a guess of its name: it tests and names the map files; the same global is read by the
- * states, whose accessors are not reachable from this lower layer) */
-void *FileManagerObject() { return GAME_VAR(void *, 0x0065D6D0); }
 
 /* stores a value at a byte offset of the game record (the record is a byte layout of the original, so the fields are unaligned) */
 template <typename Value>
@@ -735,7 +732,7 @@ bool CGameHost::LoadIni(const char *iniName)
 
     /* 0x576D32: the map file test: vfunc slot 8 (offset 0x20) of the object at 0x65D6D0, with &m_mapFile and 0; the value is
      * 1 when it is false, 2 when it is true (0x576D48) */
-    void *mapObject = FileManagerObject();
+    void *mapObject = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
     const uint8_t mapFileTest = reinterpret_cast<uint8_t (CC_THISCALL *)(void *, const void *, int32_t)>(VFUNC(mapObject, 8))(
         mapObject, &settings->m_mapFile, 0);
     const int32_t mapFileTestValue = mapFileTest != 0 ? 2 : 1;

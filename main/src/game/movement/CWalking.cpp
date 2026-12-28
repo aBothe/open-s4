@@ -607,7 +607,11 @@ void CC_THISCALL S4R_CWalking_SetPos(game::movement::CWalking *self, int value) 
 void CC_THISCALL S4R_CWalking_SetStepCount(game::movement::CWalking *self, int value) { self->SetStepCount(value); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CWalking_SetNextPos(game::movement::CWalking *self, int value) { self->SetNextPos(game::map::MapPosition(value)); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CWalking_SetStateFlags(game::movement::CWalking *self, int value) { self->SetStateFlags(value); S4R_NO_TAIL_JUMP(); }
-void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags) { self->SetPosition(game::map::MapPosition(pos), flags); }
+int CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags)
+{
+    self->SetPosition(game::map::MapPosition(pos), flags);
+    return static_cast<int>(self->Goal()); /* the original leaves the goal (+0x10) in eax; CWarriorBehavior::Step returns it */
+}
 void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags) { self->SpreadJob(center, flags); }
 void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos) { self->GoalCheck(game::map::MapPosition(pos)); }
 void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags) { self->SetFlagsAndAttach(target, flags); }

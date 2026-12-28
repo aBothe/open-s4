@@ -523,3 +523,9 @@ is a DLL or engine object; or the call is the `S4REBUILD_SKIP` branch of a wrapp
 Inline `GAME_VAR` uses that were not turned into accessors are GfxEngine DLL addresses, addresses computed at run time and
 entries of constant tables. Most `GAME_VAR` uses are the bodies of accessors.
 
+## Return values in eax: what is not covered (2026-12-28)
+
+The scan for thunks that leave less in eax than their callers read covers direct `E8` callers only: not virtual slots, and
+not a caller that passes eax on to its own caller. `CShamanRole::TakeJob` (slot 10) is a `void` thunk whose eax
+`CSoldierRole::RoleStep` returns; the original's value differs per path and no reader of it is known.
+

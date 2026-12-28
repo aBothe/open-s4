@@ -68,7 +68,7 @@ CC_THISCALL bool S4R_ArmTask(void *self, void *target, void *second, unsigned fl
 /* the rebuilt KeyPairCount 0x43D330 (game/tasks/KeyPairCount.hpp; thiscall, two stack arguments: the value, the flag; ret 8) */
 CC_THISCALL int32_t S4R_KeyPairCount(void *self, unsigned value, unsigned flag);
 /* the rebuilt AINode::KindLink 0x49A9A0 (CAIShaman.hpp; thiscall, one stack argument, the kind; ret 4; the word of the node's link table) */
-uint16_t CC_THISCALL S4R_AINode_KindLink(void *node, uint32_t kind);
+uint32_t CC_THISCALL S4R_AINode_KindLink(void *node, uint32_t kind);
 /* the rebuilt ObjectTaskArm helpers 0x4401A0 and 0x440B30 (game/tasks/ObjectTaskArm.hpp; thiscall, one object argument; ret 4) */
 CC_THISCALL uint32_t S4R_ObjectTaskArm_CellObjectIdOf(void *unused, void *object);
 CC_THISCALL uint32_t S4R_ObjectTaskArm_PendingOrCellIdFour(void *self, void *object);

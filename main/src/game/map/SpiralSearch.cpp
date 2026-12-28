@@ -11,20 +11,13 @@
 
 namespace game::map {
 
-namespace {
-
-/* the count table: a word per kind, 4 bytes apart (0x66E5BE, the table that CFogging::SightRingCount also reads); name by use */
-inline uint16_t &CountForKind(uint32_t kind) { return CFogging::SightRingCount(kind); }
-
-} /* namespace */
-
 /* 0x46A8C0 */
 void SpiralSearch::Init(int32_t startX, int32_t startY, uint32_t kind)
 {
     index = 0;
     x = startX;
     y = startY;
-    count = CountForKind(kind);
+    count = CFogging::SightRingCount(kind); /* the word of the table 0x66E5BE at kind */
 }
 
 /* 0x51E360 (cdecl, one stack argument; plain ret): the word of the cell is the object id; the id when that object is

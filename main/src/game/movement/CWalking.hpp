@@ -310,7 +310,7 @@ void CC_THISCALL S4R_CWalking_SetPos(game::movement::CWalking *self, int value);
 void CC_THISCALL S4R_CWalking_SetStepCount(game::movement::CWalking *self, int value);
 void CC_THISCALL S4R_CWalking_SetNextPos(game::movement::CWalking *self, int value);
 void CC_THISCALL S4R_CWalking_SetStateFlags(game::movement::CWalking *self, int value);
-void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags);
+int CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags);
 void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags);
 void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos);
 int CC_THISCALL S4R_CWalkingBase_Walk(game::movement::CWalking *self, int pos);

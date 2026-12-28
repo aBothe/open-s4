@@ -388,7 +388,7 @@ uint32_t CC_CDECL S4R_CpuProbe_Subtract64(uint32_t bHigh, uint32_t bLow, uint32_
 }
 
 /* the CPUID check of 0x4E36F0 (SystemInfo.cpp): its caller tests only ax, which is the 0 or 1 of the flag */
-bool CC_CDECL S4R_CpuidSupported();
+uint16_t CC_CDECL S4R_CpuidSupported();
 
 /* 0x4E34C0: the CPU type. With CPUID the vendor and family probe (0x4E3810) gives it; without CPUID the 8086 probe (0x4E3720)
  * gives 0 or the 286 probe (0x4E3770) gives 2 or the 386 probe (0x4E37C0) gives 3, else 4. Bit 15 is set when the vendor
