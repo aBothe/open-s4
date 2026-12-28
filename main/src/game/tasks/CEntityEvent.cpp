@@ -10,6 +10,7 @@
 #include "msvc6_vector.h"
 #include "msvc6_deque.h"
 #include "game/tasks/CEntityEvent.hpp"
+#include "game/EntityConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "CS4InvalidMapException.hpp"
 
@@ -128,6 +129,12 @@ void CEntityEvent::InsertN(msvc6::Vector<CEntityEvent> &list, CEntityEvent *pos,
     reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00471430u))(&list, pos, count, value);
 }
 
+void CEntityEvent::ConstructRange(CEntityEvent *first, CEntityEvent *end)
+{
+    for (CEntityEvent *element = first; element != end; ++element)
+        element->vtbl = ENTITY_EVENT_VTBL;
+}
+
 } /* namespace game::tasks */
 
 /* 0x471870 (thiscall, one argument: the source; ret 4; returns this): hook entry of AssignFields */
@@ -136,6 +143,13 @@ game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_AssignFields(game::tasks
     game::tasks::CEntityEvent *r = self->AssignFields(src);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x471410 (stdcall, two stack arguments: the first element and the end; ret 8): hook entry of ConstructRange */
+void CC_STDCALL S4R_CEntityEvent_ConstructRange(game::tasks::CEntityEvent *first, game::tasks::CEntityEvent *end)
+{
+    game::tasks::CEntityEvent::ConstructRange(first, end);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x471830 (cdecl, the destination and the source; ret 0): hook entry of ConstructCopy */

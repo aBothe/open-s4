@@ -56,6 +56,11 @@ public:
        (must be 1; else the invalid-map exception), the bool at +0x48, the shorts at +0x49 and +0x4A, the dword at +0x4C and the dword
        at +0x50. */
     CHive *ConstructForLoad(msvc6::IStream &stream);
+    /* 0x410C80 (thiscall, four arguments: the source hive and three words passed on to the base constructor 0x40D770; ret 0x10; returns
+       this): the copy constructor. The base constructor runs first with the four arguments in their order; then the dword at +0x4C is 0,
+       the vptr is 0x5C27C4, the bytes +0x49 and +0x4A, the word +0x26, the dword +0x50 and the byte +0x24 are copied from the source, and
+       the bool byte +0x48 is 1. The three words are not named (the base constructor's arguments). */
+    CHive *ConstructCopy(const CHive *source, uint32_t baseArgument2, uint32_t baseArgument3, uint32_t baseArgument4);
     /* 0x410DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0,
        CDecoObject::SaveInterface) first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dwords at +0x4C and +0x50. */
     void Dump(msvc6::OStream &os);
@@ -75,5 +80,6 @@ bool CC_THISCALL S4R_CHive_HasAnimalNeighbour(game::simulation::CHive *self); /*
 game::simulation::CHive *CC_THISCALL S4R_CHive_ConstructPlaced(game::simulation::CHive *self, int x, int y, int word0C, int id, int flag); /* 0x410B70 (ret 0x14; returns this) */
 game::simulation::CHive *CC_THISCALL S4R_CHive_ConstructForLoad(game::simulation::CHive *self, void *stream); /* 0x410CF0 (ret 4; returns this) */
 void CC_THISCALL S4R_CHive_Dump(game::simulation::CHive *self, void *stream); /* 0x410DC0 */
+game::simulation::CHive *CC_THISCALL S4R_CHive_ConstructCopy(game::simulation::CHive *self, const game::simulation::CHive *source, uint32_t baseArgument2, uint32_t baseArgument3, uint32_t baseArgument4); /* 0x410C80 (ret 0x10; returns this) */
 
 #endif

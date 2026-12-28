@@ -44,6 +44,9 @@ public:
     bool AddLine(const char *text);                       /* 0x538E30 (thiscall; ret 4): appends a line (drops the first when full) */
     bool RemoveLine(int32_t index);                       /* 0x538F70 (thiscall; ret 4): removes a line, the top is kept on it */
     bool SetTop(int32_t newTop);                          /* 0x538EE0 (thiscall; ret 4): hides the controls, sets the top, fills them */
+    /* 0x538EB0 (thiscall, one stack argument: the line; ret 4; returns true in al): the anchor is the line when it is below count
+       (signed), else count - 1 */
+    bool SetAnchor(int32_t line);
     /* 0x539100 (thiscall, two stack arguments: the line and the control index; ret 8): shows the line's text in control ctrl, and
        the wrapped rest in the controls above it. Returns the control index left (see CLineList.cpp). */
     int32_t FillControl(int32_t line, int32_t ctrl);
@@ -71,5 +74,6 @@ bool CC_THISCALL S4R_CLineList_RemoveLine(game::CLineList *self, int32_t index);
 bool CC_THISCALL S4R_CLineList_SetTop(game::CLineList *self, int32_t newTop);
 void CC_CDECL S4R_CLineList_AddLineShowLast(const char *text);
 int32_t CC_THISCALL S4R_CLineList_FillControl(game::CLineList *self, int32_t line, int32_t ctrl); /* 0x539100 (thiscall, ret 8) */
+bool CC_THISCALL S4R_CLineList_SetAnchor(game::CLineList *self, int32_t line); /* 0x538EB0 (ret 4) */
 
 #endif

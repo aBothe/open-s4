@@ -347,9 +347,9 @@ CLogic *CLogic::Construct()
     unknown38 = 0;
     unknown34 = 0;
     unknown30 = 0;
-    GAME_VAR(util::ProfileTimer, 0x00794F38).Start();
-    GAME_VAR(uint32_t, 0x00794F58) = 0;
-    GAME_VAR(uint32_t, 0x00794F5C) = 0;
+    StartupTimer().Start();
+    StaticUnknownWord0() = 0;
+    StaticUnknownWord1() = 0;
     onThrow.Dismiss();
     return this;
 }
@@ -375,7 +375,7 @@ void CLogic::DtorBody()
     }
     void *b = *(void **)((char *)this + 0x24);
     if (b) {
-        ((void (CC_THISCALL *)(void *))VFUNC(b, 3))(b);
+        static_cast<game::CEffects *>(b)->ReleaseMember();
         *(void **)((char *)this + 0x24) = NULL;
     }
     *reinterpret_cast<const void **>(this) = (const void *)0x005D6FE0;

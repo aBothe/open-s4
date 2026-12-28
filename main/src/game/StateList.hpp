@@ -18,6 +18,8 @@ public:
     static StateNode *&Head() { return GAME_VAR(StateNode *, 0x007B93CC); }
     /* the size of the list (+8 of the list object, 0x7B93D0) */
     static int &Count() { return GAME_VAR(int, 0x007B93D0); }
+    /* the guard byte of the once-only Clear (bit 0x01, 0x7B8ECC) */
+    static uint8_t &ClearGuard() { return GAME_VAR(uint8_t, 0x007B8ECC); }
     /* std::list::erase(first, last): unlinks and frees the nodes from first up to last; returns last (0x4ed850) */
     StateNode *Erase(StateNode *first, StateNode *last);
     /* std::list::insert(where, value): a new node with the value before where; returns the node (0x4be800) */

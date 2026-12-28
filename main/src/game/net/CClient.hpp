@@ -35,6 +35,10 @@ struct CClient {
        then the vtable 0x603B98 is stored, the address is set, f10 and f14 take timeGetTime (a guess: time stamps), f1c = arg2,
        f0c = 0 and b04 = 0. */
     CClient *Construct(unsigned addr, unsigned arg2);
+
+    /* 0x572C90 (thiscall, no arguments; ret 0; returns this): the default constructor part: b04, f0c, f10, f14, f18 = 0, f1c = -1,
+       then the vtable 0x603B98. The address field is not written. */
+    CClient *ConstructEmpty();
 };
 }
 
@@ -43,5 +47,6 @@ void CC_THISCALL S4R_CClient_SetVtableOnly(game::net::CClient *self);
 game::net::CClient *CC_THISCALL S4R_CClient_ScalarDeleting(game::net::CClient *self, uint8_t flags); /* 0x572CC0 */
 game::net::CClient *CC_THISCALL S4R_CClient_CopyConstruct(game::net::CClient *self, const game::net::CClient *src); /* 0x572CE0 */
 game::net::CClient *CC_THISCALL S4R_CClient_Construct(game::net::CClient *self, unsigned addr, unsigned arg2); /* 0x572D20 */
+game::net::CClient *CC_THISCALL S4R_CClient_ConstructEmpty(game::net::CClient *self); /* 0x572C90 */
 
 #endif

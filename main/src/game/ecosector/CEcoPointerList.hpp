@@ -16,6 +16,9 @@ class CEcoPointerList {
 public:
     uint32_t Size() const;                  /* 0x4FE3E0 (thiscall, ret 0): (end - begin) / 4, or 0 when begin is null */
     uint32_t At(int32_t index) const;       /* 0x4FE400 (thiscall, ret 4): the element at index, or 0 when index is out of 0..Size() */
+    /* 0x4FE430 (thiscall, one argument: the index; ret 4): At(index); a null element gives 0; otherwise CEcoTreeNode::Aggregate
+       (0x4FDA00, called by address) runs on it and its eax is returned. */
+    uint32_t AggregateAt(int32_t index);
     uint32_t FindByKey(uint32_t a, uint32_t b) const;  /* 0x4FE600 (thiscall, two arguments, ret 8): the first element whose key pair (ReadKey) equals (a, b); 0 when none */
     uint32_t Lookup(int32_t kind, int32_t x, int32_t y) const;  /* 0x4FE4E0 (thiscall, three arguments, ret 0xC): the node at (x, y) for the kind (see the .cpp); 0 when none */
     uint32_t LookupInRange(int32_t kind, int32_t x, int32_t y, int32_t radius) const;  /* 0x4FE580 (thiscall, four arguments, ret 0x10): Lookup at (x, y), then every (x', y') in [x - radius, x + radius) */
@@ -76,5 +79,6 @@ bool CC_THISCALL S4R_CEcoPointerList_RemoveFromSubtree(void *list, uint32_t elem
 bool CC_THISCALL S4R_CEcoPointerList_RemoveLookupMatch(game::ecosector::CEcoPointerList *self, const game::ecosector::CEcoPointerList::LookupKey *key); /* 0x4FE360 */
 uint8_t CC_THISCALL S4R_CEcoPointerList_AddSite_4FE1D0(game::ecosector::CEcoPointerList *self, uint32_t kind, uint32_t x, uint32_t y, game::ecosector::CEcoSiteCandidateList *candidates); /* 0x4FE1D0 (ret 0x10) */
 void CC_THISCALL S4R_CEcoPointerList_ReleaseNodes(game::ecosector::CEcoPointerList *self); /* 0x4FE0F0 */
+uint32_t CC_THISCALL S4R_CEcoPointerList_AggregateAt_4FE430(game::ecosector::CEcoPointerList *self, int32_t index); /* 0x4FE430 (ret 4) */
 
 #endif

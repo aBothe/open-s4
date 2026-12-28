@@ -38,6 +38,12 @@ inline uint32_t &NextFreeClassId()
     return *reinterpret_cast<uint32_t *>(0x006267B4);
 }
 
+/* 1 once RegisterClasses has run (0x6829FE) */
+inline uint8_t &ClassesRegistered()
+{
+    return *reinterpret_cast<uint8_t *>(0x006829FE);
+}
+
 /* 0x408770 (cdecl; three stack arguments: the class's id variable, its factory, the id (0: the next free one)): inserts or
    overwrites the registry entry of the id and stores the id in the id variable (CPersistenceRegistry_Register.cpp) */
 void RegisterClass(uint32_t *idVariable, void *factory, uint32_t id);

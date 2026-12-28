@@ -23,6 +23,7 @@ public:
     void Perform() { ((void (CC_STDCALL *)(ISoundEngine *))IAT_PTR(0x005C1864))(this); }
     unsigned GetDigitalDriver() { return ((unsigned (CC_STDCALL *)(ISoundEngine *))IAT_PTR(0x005C180C))(this); }
     void StopPlayback() { ((void (CC_STDCALL *)(ISoundEngine *))IAT_PTR(0x005C1818))(this); }
+    void PausePlayback(bool pause) { ((void (CC_STDCALL *)(ISoundEngine *, bool))IAT_PTR(0x005C184C))(this, pause); }
     /* loop is a bool in the DLL; the game passes its callers' dword on unchanged */
     unsigned PlaySoundFromMemory(const void *data, const char *ext, unsigned size, int volume, int pan, int a, int loop)
     {

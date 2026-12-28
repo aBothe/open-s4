@@ -128,7 +128,7 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
         u = t < 0 ? 0 : (t > 10 ? 10 : t);
     }
 
-    uint32_t X = owner->key0F4;
+    uint32_t X = owner->keyObjectId;
     CAIMain::SendKindValue(p, X, 0x34, static_cast<uint32_t>(Ra));
     CAIMain::SendKindValue(p, X, 0x36, static_cast<uint32_t>(Rb));
 

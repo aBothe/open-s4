@@ -42,6 +42,9 @@ public:
     static uint32_t NormalTileCenter(int32_t x, int32_t y);
     /* 0x580EC0 (stdcall; ret 8; tag 0x6F "Owner Id"): the owning player of the cell's tile record (low nibble) */
     static uint32_t OwnerId(int32_t x, int32_t y);
+    /* 0x402F70 (fastcall, the cell index in ecx; plain ret): the owning player of the tile record of the cell (low nibble); the
+       index form of OwnerId. Implementation: game/map/CellProperty_OwningPlayer_Sweep12.cpp */
+    static uint32_t OwningPlayerOfCell(uint32_t cell);
     /* 0x580EF0 (stdcall; ret 8; tag 0x4F "Owner Bits 1"): the owner-bits byte of the 16 x 16 block that holds the cell (signed
        coordinates shifted right by 4; table 0x832828, two bytes per block, 0x80 per row of blocks) */
     static uint32_t OwnerBits1(int32_t x, int32_t y);
@@ -176,5 +179,6 @@ bool CC_CDECL S4R_CellProperty_SetRowTagByName(const char *name, int32_t tag); /
 uint32_t CC_CDECL S4R_CellProperty_LookupRowByTag(uint8_t tag);                 /* 0x581310 (cdecl; ret 0) */
 uint32_t CC_STDCALL S4R_CellProperty_FlagBit2(int32_t x, int32_t y);           /* 0x580B20 */
 uint32_t CC_STDCALL S4R_CellProperty_CastByte67(int32_t x, int32_t y);         /* 0x580AC0 */
+uint32_t CC_FASTCALL S4R_CellProperty_OwningPlayerOfCell(uint32_t cell);       /* 0x402F70 (fastcall; ret 0) */
 
 #endif

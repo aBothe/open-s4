@@ -1,4 +1,4 @@
-/* game/ecosector/ObjectCellTileRecordHighWord.cpp - 0x49DE20 (cdecl, one stack argument: the object; ret 4; returns the high
+/* game/ecosector/ObjectCellTileRecordHighWord.cpp - 0x49DE20 (cdecl, one stack argument: the object; ret; returns the high
  * word of the tile record of the object's cell, or 0). The name is a guess. The original, in order:
  *   1. object == 0, or the low nibble of its byte at +0x14 is set: return 0.
  *   2. cellIndex = the object's cell index (ObjectBase::CellIndex, 0x472930, thiscall, no arguments, ret 0).
@@ -27,7 +27,7 @@ uint32_t DwordAt(const void *base, uintptr_t offset)
 
 } // namespace
 
-/* 0x49DE20 (cdecl, one stack argument: the object; ret 4; returns eax = the high word of the tile record of the cell, or 0) */
+/* 0x49DE20 (cdecl, one stack argument: the object; ret; returns eax = the high word of the tile record of the cell, or 0) */
 uint32_t CC_CDECL S4R_ObjectCellTileRecordHighWord_49DE20(game::simulation::ObjectBase *object)
 {
     if (object == nullptr)

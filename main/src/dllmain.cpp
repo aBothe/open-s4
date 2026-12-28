@@ -251,6 +251,35 @@ bool CC_CDECL S4R_GameRun_Exit();  /* CGameRun.cpp */
 #include "game/ecosector/ObjectCellTileRecordHighWord.hpp"
 #include "game/ai/FillStepSpanFromTables.hpp"
 #include "game/ai/SumShortsOverBlocks.hpp"
+#include "util/FillDwords.hpp"
+#include "game/unnamed/FirstDwordEquals.hpp"
+#include "game/unnamed/DwordByteRecord.hpp"
+#include "game/unnamed/RecordCallAtIndex.hpp"
+#include "game/unnamed/IndexedElementCall.hpp"
+#include "game/unnamed/WordKeyListContains.hpp"
+#include "game/unnamed/ByteTripleRecord.hpp"
+#include "game/unnamed/IndexedPointerDispatch.hpp"
+#include "game/unnamed/ShiftBufferPointers.hpp"
+#include "game/unnamed/DrainMatchingEntries.hpp"
+#include "game/unnamed/LookupFieldByKey.hpp"
+#include "game/unnamed/RecordTable1128_SweepK4.hpp"
+#include "game/unnamed/UnownedCalls_SweepK4.hpp"
+#include "game/Sweep5_Accessors.hpp"
+#include "game/TableNameComparators_Sweep6.hpp"
+#include "game/unnamed/Sweep9_Helpers.hpp"
+#include "game/ai/AIObjectTable_Sweep9.hpp"
+#include "game/ai/CursorEntryTails_Sweep10.hpp"
+#include "util/WordBlockEquals_Sweep11.hpp"
+#include "util/SignedOrderCodeTable_Sweep11.hpp"
+#include "game/FlagSelectedId_Sweep11.hpp"
+#include "game/UnownedThiscallHelpers_Sweep11.hpp"
+#include "io/stream/StreamValueReaders_Sweep12.hpp"
+#include "io/stream/StreamBlockReaders_Sweep12.hpp"
+#include "game/persistence/UniqueStream_Sweep13.hpp"
+#include "game/unowned/UnownedSweep13.hpp"
+#include "CursorTransportPriority_Sweep14.hpp"
+#include "game/script/LuaArgumentBridge_Sweep14.hpp"
+#include "game/tasks/CEntityEventDequePopFront_Sweep14.hpp"
 #include "game/CSystemEventHandler.hpp"
 #include "game/CTextScroller.hpp"
 #include "game/InstallationCheck.hpp"
@@ -824,9 +853,8 @@ struct Hook {
 static const hooks::Hook kHooks[] = {
     /* WinMain stays the first entry: tools/checkrets.py finds the table by it and skips anything above */
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
-    /* Ported but NOT hooked: their inlined MSVC6 string code has not been compared with the listing.
-       {0x005815E0, {0xA1, 0x58, 0x15, 0x5C, 0x00}, (void *)game::trace::S4R_TraceText_AssignFrom_5815E0, "TraceText::AssignFrom (0x5815E0)"},
-       {0x00581760, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)game::trace::S4R_FrameStatisticsLine_Update_581760, "FrameStatisticsLine::Update (0x581760)"}, */
+    {0x005815E0, {0xA1, 0x58, 0x15, 0x5C, 0x00}, (void *)game::trace::S4R_TraceText_AssignFrom_5815E0, "TraceText::AssignFrom (0x5815E0)"},
+    {0x00581760, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)game::trace::S4R_FrameStatisticsLine_Update_581760, "FrameStatisticsLine::Update (0x581760)"},
        {0x004F75F0, {0x6A, 0xFF, 0x68, 0x63, 0x9F}, (void *)S4R_CEcoManager_DestroyElementArrays, "game::ecosector::CEcoManager element arrays destroy (0x4F75F0; ecx = this + 4)"},
        {0x004F69F0, {0x83, 0xEC, 0x20, 0x8D, 0x44}, (void *)S4R_CTrace_WriteLogLine, "CTrace::WriteLogLine (0x4F69F0; log line)"},
        {0x0043C370, {0x56, 0x57, 0x8B, 0xF9, 0x33}, (void *)S4R_CTradingBuildingRole_FirstPileIdWithoutState, "game::roles::buildings::CTradingBuildingRole::FirstPileIdWithoutState (0x43C370; thiscall; ret 0)"},
@@ -7588,12 +7616,163 @@ static const hooks::Hook kHooks[] = {
     {0x004BBB20, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_FindNearestFlaggedInCellPair, "game::simulation::FindNearestFlaggedInCellPair (0x4BBB20)", true},
     {0x004BBC30, {0x8B, 0x4C, 0x24, 0x0C, 0x56}, (void *)S4R_ClaimNearestFlaggedOwnedAtCell, "game::simulation::ClaimNearestFlaggedOwnedAtCell (0x4BBC30)", true},
     {0x004E6560, {0x6A, 0xFF, 0x68, 0xAB, 0x92}, (void *)game::S4R_ReadCurrentGameMapFile_4E6560, "ReadCurrentGameMapFile (0x4E6560; cdecl; no arguments; ret 0; returns true)"},
-    {0x0049DE20, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)game::ecosector::S4R_ObjectCellTileRecordHighWord_49DE20, "ObjectCellTileRecordHighWord (0x49DE20; cdecl; one argument; ret 4; returns the high word of the tile record)"},
+    {0x0049DE20, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)game::ecosector::S4R_ObjectCellTileRecordHighWord_49DE20, "ObjectCellTileRecordHighWord (0x49DE20; cdecl; one argument; ret; returns the high word of the tile record)"},
     {0x00505590, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)game::ai::S4R_FillStepSpanFromTables_505590, "FillStepSpanFromTables (0x505590; thiscall, out in ecx; four arguments; ret 0x10; returns out)"},
     {0x005092A0, {0x83, 0xEC, 0x0C, 0x8B, 0x44}, (void *)game::ai::S4R_SumShortsOverBlocks_5092A0, "SumShortsOverBlocks (0x5092A0; cdecl; four arguments; plain ret)"},
     {0x00510550, {0x83, 0xEC, 0x54, 0x53, 0x55}, (void *)S4R_CAISectorAI_ChooseNearestKindPosition, "CAISectorAI::ChooseNearestKindPosition (0x510550; thiscall; ret 0)"},
     {0x00581C90, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_ExtractCommandLineFile, "ExtractCommandLineFile (0x581C90; cdecl; ret 0; returns al)"},
     {0x00582000, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WriteLobbyIniFile, "WriteLobbyIniFile (0x582000; cdecl; ret 0)"},
+    {0x00471410, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEntityEvent_ConstructRange, "game::tasks::CEntityEvent::ConstructRange (0x471410; stdcall; ret 8)"},
+    {0x004974E0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CopyOut_Dword_4974E0, "util::CopyOut::Dword (0x4974E0; cdecl; ret 0; namespace util)"},
+    {0x0049FB70, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CopyOut_Byte_49FB70, "util::CopyOut::Byte (0x49FB70; cdecl; ret 0; namespace util)"},
+    {0x00496EE0, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)S4R_FillDwords_496EE0, "util::FillDwordsFromPointer (0x496EE0; stdcall; ret 0xc; namespace util)"},
+    {0x0048D8B0, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_FirstDwordEquals_48D8B0, "game::unnamed::FirstDwordEquals (0x48D8B0; thiscall; ret 4; namespace game::unnamed)"},
+    {0x0048E290, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_DwordByteRecord_AssignFromParts_48E290, "game::unnamed::DwordByteRecord::AssignFromParts (0x48E290; thiscall; ret 8; namespace game::unnamed)"},
+    {0x0047E280, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_RecordCallAtIndex_47E280, "game::unnamed::CallRecordAt via 0x47D620 (thiscall; two stack args; ret 8)"},
+    {0x0047E2A0, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_RecordCallAtIndex_47E2A0, "game::unnamed::CallRecordAt via 0x47D690 (thiscall; two stack args; ret 8)"},
+    {0x004A0980, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_IndexedElementCall_4A0980, "game::unnamed::CallIndexedElement via 0x49A730 (thiscall; three stack args; ret 0xc)"},
+    {0x004A09A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_IndexedElementCall_4A09A0, "game::unnamed::CallIndexedElement via 0x49A9C0 (thiscall; three stack args; ret 0xc)"},
+    {0x0047A2C0, {0x8B, 0x49, 0x04, 0x56, 0x8B}, (void *)S4R_WordKeyListContains_47A2C0, "game::unnamed::WordKeyListContains (thiscall; ret 4)"},
+    {0x00496410, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_ByteTripleRecord_Initialise_496410, "game::unnamed::ByteTripleRecord::Initialise (thiscall; ret 0xc)"},
+    {0x004A1890, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_IndexedPointerDispatch_4A1890, "unnamed indexed pointer dispatch (cdecl; four stack args; plain ret)"},
+    {0x0049B660, {0x51, 0x8B, 0x91, 0xAC, 0x01}, (void *)S4R_ShiftBufferPointers_49B660, "game::unnamed::ShiftBufferPointers (thiscall; plain ret)"},
+    {0x0049B720, {0x53, 0x55, 0x8B, 0xE9, 0x33}, (void *)S4R_DrainMatchingEntries_49B720, "game::unnamed::DrainMatchingEntries (thiscall; plain ret)"},
+    {0x00488750, {0x83, 0xEC, 0x10, 0x53, 0x8B}, (void *)S4R_LookupFieldByKey_488750, "game::unnamed::LookupFieldByKey (thiscall; ret 8)"},
+    {0x004B8F60, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordAtAB4, "game::unnamed::RecordTable1128 DwordAtAB4 (0x4B8F60; thiscall; ret 4)"},
+    {0x004B9000, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordAtB64, "game::unnamed::RecordTable1128 DwordAtB64 (0x4B9000; thiscall; ret 4)"},
+    {0x004B9180, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordAt118, "game::unnamed::RecordTable1128 DwordAt118 (0x4B9180; thiscall; ret 4)"},
+    {0x004B9400, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordAt610, "game::unnamed::RecordTable1128 DwordAt610 (0x4B9400; thiscall; ret 4)"},
+    {0x004B9590, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordAt8B0, "game::unnamed::RecordTable1128 DwordAt8B0 (0x4B9590; thiscall; ret 4)"},
+    {0x004B9760, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordAtB80, "game::unnamed::RecordTable1128 DwordAtB80 (0x4B9760; thiscall; ret 4)"},
+    {0x004B9800, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordAtB9C, "game::unnamed::RecordTable1128 DwordAtB9C (0x4B9800; thiscall; ret 4)"},
+    {0x004B9160, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordNumberAt4, "game::unnamed::RecordTable1128 DwordNumberAt4 (0x4B9160; thiscall; ret 8)"},
+    {0x004B9730, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordNumberAtB68, "game::unnamed::RecordTable1128 DwordNumberAtB68 (0x4B9730; thiscall; ret 8)"},
+    {0x004B9870, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordNumberAtC20, "game::unnamed::RecordTable1128 DwordNumberAtC20 (0x4B9870; thiscall; ret 8)"},
+    {0x004B9910, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordNumberAtD30, "game::unnamed::RecordTable1128 DwordNumberAtD30 (0x4B9910; thiscall; ret 8)"},
+    {0x004B99F0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordNumberAtE44, "game::unnamed::RecordTable1128 DwordNumberAtE44 (0x4B99F0; thiscall; ret 8)"},
+    {0x004B9A90, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_DwordNumberAtF54, "game::unnamed::RecordTable1128 DwordNumberAtF54 (0x4B9A90; thiscall; ret 8)"},
+    {0x004B95B0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_ByteNumberAtBCC, "game::unnamed::RecordTable1128 ByteNumberAtBCC (0x4B95B0; thiscall; ret 8)"},
+    {0x004BA260, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_RecordTable1128_SetDwordAt106C, "game::unnamed::RecordTable1128 SetDwordAt106C (0x4BA260; thiscall; ret 8)"},
+    {0x004B0F50, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_UnownedCalls_CleanupFieldObject58, "free function (0x4B0F50; stdcall; ret 12)"},
+    {0x004B1150, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_UnownedCalls_KindEntryIsTwentyAt4, "free function (0x4B1150; stdcall; ret 4)"},
+    {0x004B72D0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_UnownedCalls_ClampedTableValue, "free function (0x4B72D0; cdecl; returns eax of 0x4B6D30)"},
+    {0x004B73A0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_UnownedCalls_TableValuePair, "free function (0x4B73A0; cdecl; ret 0)"},
+    {0x004B7A30, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_UnownedCalls_FindIndexedObjectWithWord, "free function (0x4B7A30; cdecl; ret 0)"},
+    {0x004BC9F0, {0x6A, 0x04, 0xE8, 0x4B, 0x38}, (void *)S4R_UnownedCalls_NewVptr5D816C, "free function (0x4BC9F0; cdecl; ret 0)"},
+    {0x004C52E0, {0x51, 0x8B, 0xC1, 0x8A, 0x4C}, (void *)S4R_UnownedCalls_ResetRecordByThisHighByte, "free function (0x4C52E0; thiscall; ret 0)"},
+    {0x004E1E60, {0xA1, 0x60, 0x3E, 0x65, 0x00}, (void *)S4R_UnownedCalls_DestroyEngineGuiSurface, "free function (0x4E1E60; cdecl; ret 0)"},
+    {0x004E3B30, {0xA1, 0x44, 0x10, 0x5C, 0x00}, (void *)S4R_CS4ErrorException_ConstructFrom, "CS4ErrorException::ConstructFrom (0x4E3B30; thiscall; ret 4)"},
+    {0x004E3E70, {0x8B, 0xC1, 0x33, 0xC9, 0xC7}, (void *)S4R_ExtraCD_Construct, "addons::CExtraCD constructor (0x4E3E70; thiscall; ret 0)"},
+    {0x004E4BB0, {0xC7, 0x01, 0x1C, 0xC4, 0x5D}, (void *)S4R_CRingBuffer_CEvn_Logic_DestructorBody, "CRingBuffer_CEvn_Logic::DestructorBody (0x4E4BB0; thiscall; ret 0)"},
+    {0x004F3140, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_RecordTableFirstDword_4F3140, "Record table 0x5E9CEC first dword (0x4F3140)"},
+    {0x004F3160, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_RecordTableFirstDword_4F3160, "Record table 0x5F28FC first dword (0x4F3160)"},
+    {0x004F3180, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_RecordTableFirstDword_4F3180, "Record table 0x5E9E44 first dword (0x4F3180)"},
+    {0x004F6770, {0x8B, 0x51, 0x04, 0x85, 0xD2}, (void *)S4R_ElementCountOfPointerRange_4F6770, "Pointer range element count (0x4F6770)"},
+    {0x005082A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_EntryByteAtOffset0A_5082A0, "Entry byte at offset 0x0A (0x5082A0)"},
+    {0x005154C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_DwordTableAtBPlus14A_5154C0, "Dword table index b + 14a (0x5154C0)"},
+    {0x00573470, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_DwordAtRecordOffset10_573470, "Record dword at offset 0x10 (0x573470)"},
+    {0x00572BF0, {0xA1, 0x60, 0x12, 0xA3, 0x00}, (void *)S4R_CounterIncrementCapped_572BF0, "Counter increment capped at 0xFF (0x572BF0)"},
+    {0x0056DA40, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_SetFlagWhenA32A3CNonZero_56DA40, "Flag set when 0xA32A3C non-zero (0x56DA40)"},
+    {0x004FD3A0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CopyPairIfTargetNonNull_4FD3A0, "Copy dword pair when target non-null (0x4FD3A0)"},
+    {0x004FBB20, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_WordTableAt21Times_4FBB20, "Word table 0x7DB3A8 index 21 times (0x4FBB20)"},
+    {0x0059BDA0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)game::tables::S4R_CompareKeyWithElementName_59BDA0, "game::tables bsearch comparator key vs element name (0x59BDA0; cdecl; plain ret; returns eax)"},
+    {0x0059BDC0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)game::tables::S4R_CompareKeyWithElementName_59BDC0, "game::tables bsearch comparator key vs element name, second instance (0x59BDC0; cdecl; plain ret; returns eax)"},
+    {0x0059BDE0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)game::tables::S4R_CompareElementNames_59BDE0, "game::tables bsearch comparator element vs element names (0x59BDE0; cdecl; plain ret; returns eax)"},
+    {0x0059BE00, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)game::tables::S4R_CompareElementNames_59BE00, "game::tables bsearch comparator element vs element names, second instance (0x59BE00; cdecl; plain ret; returns eax)"},
+    {0x0059B030, {0xA1, 0xF0, 0x2C, 0xA3, 0x00}, (void *)S4R_PerfTimer_ResetAfterFrequencySetup, "util::PerfTimer::ResetAfterFrequencySetup (0x59B030; thiscall; returns this)"},
+    {0x0059B110, {0x83, 0xEC, 0x10, 0x8D, 0x44}, (void *)S4R_PerfTimer_LapSummaryText, "util::PerfTimer::LapSummaryText (0x59B110; thiscall; x87 naked listing; returns buffer 0xA32B80)"},
+    {0x0059B1B0, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)S4R_PerfTimer_LapHistoryText, "util::PerfTimer::LapHistoryText (0x59B1B0; thiscall; x87 naked listing; returns buffer 0xA32BC8)"},
+    {0x0059BE30, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CLibraryArchive_AddRoot, "io::archive::CLibraryArchive::AddRoot (0x59BE30; thiscall; four arguments; ret 0x10)"},
+    {0x00584640, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGfxManager_LoadGf5Or6File, "CGfxManager::LoadGf5Or6File (0x584640)", true},
+    {0x005896D0, {0x6A, 0xFF, 0x68, 0xA3, 0xF2}, (void *)io::S4R_CBlockCipher_DecryptFileWithKey, "CBlockCipher::DecryptFileWithKey (0x5896D0)", true},
+    {0x004F3660, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CSoundManager_PlayLoopingGuiSound_4F3660, "CSoundManager::PlayLoopingGuiSound (0x4F3660)"},
+    {0x004F4660, {0xA1, 0x14, 0x2A, 0xA3, 0x00}, (void *)S4R_CSoundManager_FadeSound_4F4660, "CSoundManager::FadeSound (0x4F4660)"},
+    {0x004F4AE0, {0xA1, 0x14, 0x2A, 0xA3, 0x00}, (void *)S4R_CSoundManager_PausePlayback_4F4AE0, "CSoundManager::PausePlayback (0x4F4AE0)"},
+    {0x004F67D0, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)S4R_FillDwords_4F67D0, "util::FillDwordsFromPointer (0x4F67D0)"},
+    {0x004F7680, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_ResetSixteenByteRecord_4F7680, "game::unnamed::ResetSixteenByteRecord (0x4F7680)"},
+    {0x004F76A0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_ResetSixteenByteRecord_4F76A0, "game::unnamed::ResetSixteenByteRecord (0x4F76A0)"},
+    {0x004FE1A0, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_ReleaseDwordBlockAt4_4FE1A0, "game::unnamed::ReleaseDwordBlock at +4 (0x4FE1A0)"},
+    {0x004FE430, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CEcoPointerList_AggregateAt_4FE430, "game::ecosector::CEcoPointerList::AggregateAt (0x4FE430)"},
+    {0x004FEE60, {0x6A, 0xFF, 0x68, 0x9B, 0xA3}, (void *)S4R_CAIDarkTribe_CreateForPlayer_4FEE60, "game::ai::darktribe::CAIDarkTribe::CreateForPlayer (0x4FEE60)"},
+    {0x00501610, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_ReleaseDwordBlockAt4_501610, "game::unnamed::ReleaseDwordBlock at +4 (0x501610)"},
+    {0x00503E20, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_ObjectFlagPairCall_503E20, "game::unnamed::ObjectFlagPairCall (0x503E20)"},
+    {0x00507B70, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_ReleaseDwordBlockAtC_507B70, "game::unnamed::ReleaseDwordBlock at +0xC (0x507B70)"},
+    {0x00508490, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_ReadFieldsAt0A0C18_508490, "game::ai::ReadObjectFieldsAt0A0C18 (0x508490)"},
+    {0x00508A80, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_BuildingFlag1DOrMinusOne_508A80, "game::ai::BuildingFlag1DOrMinusOne (0x508A80)"},
+    {0x00509760, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_AIObjectTable_SectorTableEntryPresent_509760, "game::ai::SectorTableEntryPresent (0x509760)"},
+    {0x00509A00, {0x8B, 0x01, 0x85, 0xC0, 0x7E}, (void *)S4R_AIObjectTable_ReplaceIdWithBuildingWord2A_509A00, "game::ai::ReplaceIdWithBuildingWord2A (0x509A00)"},
+    {0x005057E0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_ForwardThroughStoredPointer_5057E0, "game::unnamed::ForwardThroughStoredPointer (0x5057E0)"},
+    {0x0050AC30, {0x8B, 0xD1, 0x57, 0xB9, 0x90}, (void *)S4R_ClearDwordBlock_50AC30, "sweep10 owner unknown: clears 0x90 dwords at +0xC4 (0x50AC30; thiscall; ret 0)"},
+    {0x0050BC50, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_InitRangeCursor_50BC50, "sweep10 range setup (0x50BC50; thiscall; ret 0xC)"},
+    {0x0050BF20, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_InitRangeCursor_50BF20, "sweep10 range setup second copy (0x50BF20; thiscall; ret 0xC)"},
+    {0x0050C1F0, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_InitRangeCursor_50C1F0, "sweep10 range setup third copy (0x50C1F0; thiscall; ret 0xC)"},
+    {0x0050BD30, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)S4R_TailWhenEntryNotFlagged_50BD30, "sweep10 entry tail at this+4 to 0x50BCD0 (0x50BD30; thiscall; ret 0)"},
+    {0x0050BE50, {0x8B, 0x41, 0x18, 0x85, 0xC0}, (void *)S4R_TailWhenEntryNotFlagged_50BE50, "sweep10 entry tail at this+0x18 to 0x50BDD0 (0x50BE50; thiscall; ret 0)"},
+    {0x0050BE70, {0x8B, 0x41, 0x18, 0x85, 0xC0}, (void *)S4R_TailByFieldNonZero_50BE70, "sweep10 field tail nonzero 0x50BDD0 zero 0x50BD90 (0x50BE70; thiscall; ret 0)"},
+    {0x0050BE90, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_StoreSecondAndZeroFirst_50BE90, "sweep10 struct init arg2 0 arg1 (0x50BE90; thiscall; ret 8)"},
+    {0x0050BF00, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)S4R_TailWhenEntryNotFlagged_50BF00, "sweep10 entry tail at this+4 to 0x50BED0 (0x50BF00; thiscall; ret 0)"},
+    {0x0050C000, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)S4R_TailWhenEntryNotFlagged_50C000, "sweep10 entry tail at this+4 to 0x50BFA0 (0x50C000; thiscall; ret 0)"},
+    {0x0050C120, {0x8B, 0x41, 0x18, 0x85, 0xC0}, (void *)S4R_TailWhenEntryNotFlagged_50C120, "sweep10 entry tail at this+0x18 to 0x50C0A0 (0x50C120; thiscall; ret 0)"},
+    {0x0050C140, {0x8B, 0x41, 0x18, 0x85, 0xC0}, (void *)S4R_TailByFieldNonZero_50C140, "sweep10 field tail nonzero 0x50C0A0 zero 0x50C060 (0x50C140; thiscall; ret 0)"},
+    {0x0050C160, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_StoreSecondAndZeroFirst_50C160, "sweep10 struct init arg2 0 arg1 second copy (0x50C160; thiscall; ret 8)"},
+    {0x0050C180, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_FirstObjectThenSeekFound_50C180, "sweep10 FirstObject then SeekFound 0x50C1D0 (0x50C180; thiscall; ret 0)"},
+    {0x0050C2D0, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)S4R_TailWhenEntryNotFlagged_50C2D0, "sweep10 entry tail at this+4 to 0x50C270 (0x50C2D0; thiscall; ret 0)"},
+    {0x0050C3F0, {0x8B, 0x41, 0x18, 0x85, 0xC0}, (void *)S4R_TailWhenEntryNotFlagged_50C3F0, "sweep10 entry tail at this+0x18 to 0x50C370 (0x50C3F0; thiscall; ret 0)"},
+    {0x0050C410, {0x8B, 0x41, 0x18, 0x85, 0xC0}, (void *)S4R_TailByFieldNonZero_50C410, "sweep10 field tail nonzero 0x50C370 zero 0x50C330 (0x50C410; thiscall; ret 0)"},
+    {0x0050C700, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CallCdeclWithField0xC_50C700, "sweep10 cdecl 0x508AD0 with this+0xC (0x50C700; thiscall; ret 8)"},
+    {0x0050C720, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CellWordAtSelfRow_50C720, "game::CellWordAtSelfRow (0x50C720; thiscall; free function, owner unknown)"},
+    {0x0050CCB0, {0x53, 0x8B, 0xD9, 0x56, 0x33}, (void *)S4R_CallSlot8OnListed_50CCB0, "game::CallSlot8OnListed (0x50CCB0; thiscall; free function, owner unknown)"},
+    {0x0050DE40, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_WordsEqual21_50DE40, "util::WordsEqual21 (0x50DE40; cdecl)"},
+    {0x005183C0, {0x57, 0xB9, 0xC2, 0x00, 0x00}, (void *)S4R_PlayerTeams_ResetClosed, "game::PlayerTeams::ResetClosed (0x5183C0; cdecl)"},
+    {0x0051BA90, {0x8B, 0x44, 0x24, 0x08, 0x33}, (void *)S4R_SignedOrderCodeByte_51BA90, "util::SignedOrderCodeByte (0x51BA90; cdecl; table 0x5F7FF8)"},
+    {0x005232C0, {0x8A, 0x54, 0x24, 0x04, 0x55}, (void *)S4R_CountBytesWithMask_5232C0, "game::CountBytesWithMask (0x5232C0; thiscall; free function, owner unknown)"},
+    {0x005236E0, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_Landscape_CellFlagAt, "game::map::Landscape::CellFlagAt (0x5236E0; stdcall)"},
+    {0x00526E00, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ShipSearch_RegisterAndMarkWhenWordSet, "game::movement::ship::CShipSearch::RegisterAndMarkWhenWordSet (0x526E00; cdecl)"},
+    {0x00526E40, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ShipSearch_RemoveAndRecomputeWhenWordSet, "game::movement::ship::CShipSearch::RemoveAndRecomputeWhenWordSet (0x526E40; cdecl)"},
+    {0x00538EB0, {0x8B, 0x81, 0xBC, 0x9C, 0x00}, (void *)S4R_CLineList_SetAnchor, "game::CLineList::SetAnchor (0x538EB0; thiscall)"},
+    {0x005623F0, {0x8B, 0x81, 0x04, 0x8A, 0x01}, (void *)S4R_CMenuItemList_SetSelected, "CMenuItemList::SetSelected (0x5623F0; thiscall)"},
+    {0x00570B80, {0x8A, 0x44, 0x24, 0x0C, 0xF6}, (void *)S4R_FlagSelectedId_570B80, "game::FlagSelectedId (0x570B80; cdecl; base 0x396 delta 0xB)"},
+    {0x00570CD0, {0x8A, 0x44, 0x24, 0x0C, 0xF6}, (void *)S4R_FlagSelectedId_570CD0, "game::FlagSelectedId (0x570CD0; cdecl; base 0x38E delta 0x29)"},
+    {0x00571110, {0x8A, 0x44, 0x24, 0x0C, 0xF6}, (void *)S4R_FlagSelectedId_571110, "game::FlagSelectedId (0x571110; cdecl; base 0x393 delta 0x28)"},
+    {0x00571140, {0x8A, 0x4C, 0x24, 0x0C, 0x33}, (void *)S4R_FlagSelectedId_571140, "game::FlagSelectedId (0x571140; cdecl; base 0x39C delta 1)"},
+    {0x005712C0, {0x8A, 0x44, 0x24, 0x0C, 0xF6}, (void *)S4R_FlagSelectedId_5712C0, "game::FlagSelectedId (0x5712C0; cdecl; base 0x38C delta 0x20)"},
+    {0x00572C90, {0x8B, 0xC1, 0x33, 0xC9, 0x88}, (void *)S4R_CClient_ConstructEmpty, "game::net::CClient::ConstructEmpty (0x572C90; thiscall)"},
+    {0x00402F70, {0x8B, 0x15, 0x24, 0x41, 0x9A}, (void *)S4R_CellProperty_OwningPlayerOfCell, "game::map::CellProperty::OwningPlayerOfCell (0x402F70; fastcall ecx; ret 0; owner nibble of the tile record of a cell index)"},
+    {0x00408480, {0x6A, 0xFF, 0x68, 0x38, 0x0C}, (void *)io::stream::S4R_ReadThroughMemStream, "io::stream::ReadThroughMemStream (0x408480; cdecl; plain ret; name guess)"},
+    {0x004084F0, {0x6A, 0xFF, 0x68, 0x58, 0x0C}, (void *)io::stream::S4R_ReadCountedBlock, "io::stream::ReadCountedBlock (0x4084F0; cdecl; plain ret; name guess)"},
+    {0x00408A50, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::stream::S4R_ReadShortLowByte, "io::stream::ReadShortLowByte (0x408A50; cdecl; ret 0; returns al)"},
+    {0x00408A90, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)io::stream::S4R_ReadUnsignedShort, "io::stream::ReadUnsignedShort (0x408A90; cdecl; ret 0; returns ax)"},
+    {0x00408AD0, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)io::stream::S4R_ReadUnsignedInt, "io::stream::ReadUnsignedInt (0x408AD0; cdecl; ret 0; returns eax)"},
+    {0x00408B10, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::stream::S4R_ReadShortLowByteTwin, "io::stream::ReadShortLowByte twin (0x408B10; cdecl; ret 0; returns al)"},
+    {0x00408B50, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)io::stream::S4R_ReadSignedShort, "io::stream::ReadSignedShort (0x408B50; cdecl; ret 0; returns ax)"},
+    {0x00408B90, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)io::stream::S4R_ReadSignedInt, "io::stream::ReadSignedInt (0x408B90; cdecl; ret 0; returns eax)"},
+    {0x00408C10, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)io::stream::S4R_ReadDouble, "io::stream::ReadDouble (0x408C10; cdecl; ret 0; returns st0)"},
+    {0x00408C60, {0x81, 0xEC, 0x04, 0x01, 0x00}, (void *)io::stream::S4R_ReadTokenAsDouble, "io::stream::ReadTokenAsDouble (0x408C60; cdecl; ret 0; returns st0)"},
+    {0x00408CF0, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)io::stream::S4R_ReadEscapedByte, "io::stream::ReadEscapedByte (0x408CF0; cdecl; ret 0; returns al)"},
+    {0x00408D40, {0x6A, 0xFF, 0x68, 0x99, 0x0C}, (void *)io::stream::S4R_ReadQuotedStringValue, "io::stream::ReadQuotedStringValue (0x408D40; cdecl; ret 0; returns result)"},
+    {0x00408E20, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)io::stream::S4R_ReadBoolByte, "io::stream::ReadBoolByte (0x408E20; cdecl; ret 0; returns al)"},
+    {0x0040C2D0, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CLoadedObjectMap_ReadGetObject, "game::persistence::CLoadedObjectMap::ReadGetObject (0x40C2D0; cdecl; plain ret)"},
+    {0x0040C2F0, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CLoadedObjectMap_ReadFindObject, "game::persistence::CLoadedObjectMap::ReadFindObject (0x40C2F0; cdecl; plain ret)"},
+    {0x0040C470, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_ReadUniqueIdIfGood, "game::persistence::ReadUniqueIdIfGood (0x40C470; cdecl; ret 0)"},
+    {0x0040C4B0, {0xA1, 0x74, 0x68, 0x62, 0x00}, (void *)S4R_WriteLastUniqueIdSpaced, "game::persistence::WriteLastUniqueIdSpaced (0x40C4B0; cdecl; ret 0)"},
+    {0x0040C4E0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ConstructUniqueFromStream, "game::persistence::ConstructUniqueFromStream (0x40C4E0; thiscall; ret 4)"},
+    {0x0040C520, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_WriteUniqueIdOfObject, "game::persistence::WriteUniqueIdOfObject (0x40C520; thiscall; ret 4)"},
+    {0x00410C80, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_CHive_ConstructCopy, "game::simulation::CHive::ConstructCopy (0x410C80; thiscall; ret 0x10)"},
+    {0x00413A30, {0x8B, 0x44, 0x24, 0x04, 0x6A}, (void *)S4R_StoreRecordAndCallSlot32, "game::unowned::StoreRecordAndCallSlot32 (0x413A30; thiscall; ret 4)"},
+    {0x00415B60, {0x83, 0xEC, 0x18, 0x89, 0x4C}, (void *)S4R_ScanCellBlockForPlacement, "game::unowned::ScanCellBlockForPlacement (0x415B60; thiscall; ret 0x10)"},
+    {0x00416280, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_Landscape_FreeCellWithFreeNeighbour, "game::map::Landscape::FreeCellWithFreeNeighbour (0x416280; stdcall; ret 8)"},
+    {0x00420490, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_InitEmptyVectorWithAllocatorByte, "game::unowned::InitEmptyVectorWithAllocatorByte (0x420490; thiscall; ret 4)"},
+    {0x00420600, {0x83, 0xEC, 0x54, 0x53, 0x56}, (void *)S4R_DumpGridRowsIntoBuffer, "game::unowned::DumpGridRowsIntoBuffer (0x420600; thiscall; ret 4)"},
+    {0x0042E640, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_DecrementCounterAfterSlot16, "game::unowned::DecrementCounterAfterSlot16 (0x42E640; thiscall; ret 8)"},
+    {0x00433260, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CMilitaryBuildingRole_ReturnFieldByIndex, "game::roles::buildings::CMilitaryBuildingRole::ReturnFieldByIndex (0x433260; thiscall; ret 4)"},
+    {0x00443580, {0x53, 0x56, 0x57, 0x8B, 0xB9}, (void *)S4R_ScanIndexedRecordsWithinLimits, "game::unowned::ScanIndexedRecordsWithinLimits (0x443580; thiscall; ret 4)"},
+    {0x00459770, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_ForwardToSlot20WhenNonNull, "game::unowned::ForwardToSlot20WhenNonNull (0x459770; thiscall; ret 4)"},
+    {0x0046BD90, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_ForwardAddToOwnerBucketKind406, "game::unowned::ForwardAddToOwnerBucketKind406 (0x46BD90; thiscall; ret 0x10)"},
+    {0x004A1A60, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CursorChangeTransportPriority4A1A60, "cursor object: ChangeTransportPriority (0x49CCE0) and event 0x25C (0x4A1A60; cdecl; two arguments; plain ret; SEH frame not reproduced)", true},
+    {0x0047F630, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)S4R_LuaPushArguments47F630, "Lua argument bridge: push the type-coded list (0x47F630; cdecl; naked x87; plain ret)"},
+    {0x0047F720, {0x8B, 0x44, 0x24, 0x04, 0x55}, (void *)S4R_LuaReadResults47F720, "Lua result bridge: read the typed results (0x47F720; cdecl; naked x87; plain ret)"},
+    {0x00471FA0, {0x6A, 0xFF, 0x68, 0xB8, 0x45}, (void *)S4R_CEntityEventDequeRecord_PopFrontCopy, "msvc6::DequeRecord<CEntityEvent>::PopFront with the copy to out (0x471FA0; thiscall; ret 4; SEH frame via UnwindGuard)", true},
+    {0x00471920, {0x83, 0xEC, 0x38, 0x53, 0x8B}, (void *)S4R_CEntityEventDequeRecord_DispatchEvent, "game::tasks::DispatchEntityEventDequeEvent (0x471920; thiscall; ret 4)"},
     {0x0041A650, {0x8B, 0xC1, 0x50, 0x8A, 0x48}, (void *)S4R_CPile_AddReserve, "game::simulation::CPile::AddReserve (0x41A650)"},
     {0x0059AEF0, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_ProfileTimer_Start, "util::ProfileTimer::Start (0x59AEF0)"},
     {0x0059AF10, {0x56, 0x8B, 0xF1, 0x8D, 0x46}, (void *)S4R_ProfileTimer_Stop, "util::ProfileTimer::Stop (0x59AF10)"},

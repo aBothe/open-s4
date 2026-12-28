@@ -117,14 +117,14 @@ These cheats do not work in multiplayer games.
 
 S4Rebuild is a rewrite of the game's program code in C++, one function at a time. Rewritten functions run in place of the old ones; everything else is still the original machine code. That is why the game can already be played while the work goes on, and why the fixes above became possible.
 
-State of the main program `S4_Main.exe` (game and engine code, measured on 2026-12-25; libraries and the other DLLs are not counted):
+State of the main program `S4_Main.exe` (game and engine code, measured on 2026-12-28; libraries and the other DLLs are not counted; the method and all figures are in [docs/open-points.md](docs/open-points.md), section 0):
 
 | | Functions | Share |
 |---|---|---|
-| Rewritten | 6675 of 12316 | 54.2 % |
-| **Still to be mapped** | **5641** | **45.8 %** |
+| Rewritten | 7061 of 12079 | 58.5 % |
+| **Not rewritten yet** | **5018** | **41.5 %** |
 
-By size the picture is further along: 81 % of the code has been rewritten, because most of the remaining functions are tiny.
+By size the picture is further along: 92.6 % of the code bytes are rewritten, because most of the remaining functions are tiny.
 
 ### What to expect
 This is work in progress. Single-player campaigns, saving and loading and random maps are what gets tested. Multiplayer has had only a short LAN game between two PCs, both with S4Rebuild. **Windowed mode is untested**, and OpenGL has mainly been tried on AMD graphics.

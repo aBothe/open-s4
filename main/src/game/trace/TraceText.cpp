@@ -52,11 +52,35 @@ msvc6::MsvcString *TraceText::Assign(const char *text)
     return line;
 }
 
-/* 0x5815E0 (cdecl, one argument; ret 0): the whole string of source, as this.assign(source, 0, npos). The MSVCP60 import
- * handles a source that is the string itself. */
+/* 0x5815E0 (cdecl, one argument; ret 0): the whole string of source, as this.assign(source, 0, npos). The original is inlined
+ * (no MSVCP60 call for the copy). Original order: a source that is the string itself (TraceText::Current()) only makes the
+ * buffer unique (_Split, twice; the count to erase is size - size = 0, so nothing else runs). Otherwise, when the whole source
+ * is taken and its buffer is shareable (the count byte before it is below 0xFE), the buffer is shared: the old buffer is released
+ * (ReleaseShared), ptr, size and reserve are copied and the count byte is incremented. Any other case grows this to the count
+ * (_Grow with trim), copies the characters from the source's buffer (read after the grow) and terminates (_Eos). */
 void TraceText::AssignFrom(const msvc6::MsvcString &source)
 {
-    value.Assign(source);
+    if (&source == &value) {
+        msvcp_string_split(&value);
+        return;
+    }
+    const unsigned npos = msvc6::StringOps<char>::Npos();
+    const unsigned count = source.len < npos ? source.len : npos;
+    if (count != 0 && count == source.len && source.ptr != nullptr) {
+        uint8_t &sharedCount = reinterpret_cast<uint8_t *>(source.ptr)[-1];
+        if (sharedCount < 0xFE) {
+            value.ReleaseShared();
+            value.ptr = source.ptr;
+            value.len = source.len;
+            value.res = source.res;
+            ++sharedCount;
+            return;
+        }
+    }
+    if (msvcp_string_grow(&value, count, true)) {
+        __builtin_memcpy(value.ptr, source.CStr(), count);
+        msvcp_string_eos(&value, count);
+    }
 }
 
 /* hook thunk: 0x581450 */

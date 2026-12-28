@@ -69,7 +69,7 @@ uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t arg2)
     if (time == 0)
         return 0;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
-    uint32_t value = owner->key0F4;
+    uint32_t value = owner->keyObjectId;
     if (!S4R_AIObjectTable_Flag24Or25(value))
         return 0;
     uint32_t p = owner->PlayerIndex();

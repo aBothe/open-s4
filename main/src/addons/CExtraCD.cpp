@@ -180,6 +180,19 @@ void CC_THISCALL S4R_ExtraCD_ShowMainScreen(addons::CExtraCD *self, int a, int b
 /* 0x4e3eb0 (thiscall, no arguments; ret): thunk to the destructor body */
 void CC_THISCALL S4R_ExtraCD_Destructor(addons::CExtraCD *self) { self->CExtraCD::~CExtraCD(); }
 
+/* 0x4E3E70 (thiscall, no arguments; ret 0): the constructor of the base. CExtraCD is abstract here, so the listing is written as
+ * it stands: the original vptr 0x5DC2E0 (the original vtable, whose slots are hooked by their own entries), the dword at +4 zero
+ * (m_guiSet), and the bytes at +8 and +9 zero (m_checked, m_available). */
+void CC_THISCALL S4R_ExtraCD_Construct(addons::CExtraCD *self)
+{
+    uint8_t *bytes = reinterpret_cast<uint8_t *>(self);
+    *reinterpret_cast<uintptr_t *>(bytes) = 0x005DC2E0u;
+    *reinterpret_cast<uint32_t *>(bytes + 4) = 0;
+    bytes[8] = 0;
+    bytes[9] = 0;
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4e3e90: thunk to CExtraCD::DeletingDestructor */
 void *CC_THISCALL S4R_ExtraCD_DeletingDestructor(addons::CExtraCD *self, uint8_t flags)
 {

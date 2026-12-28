@@ -1,6 +1,6 @@
 // game/trace/TraceText.hpp - the global std::string at 0x7B8E90. Its role is a guess from its users: the trace line of the
 // debug output (0x581380 writes "%s (%i)" into it through 0x581450) and the frame statistics (0x581760 builds its text in it).
-// The rebuild covers 0x581450 and 0x5815E0; 0x581760 is still the original.
+// The rebuild covers 0x581450 and 0x5815E0; 0x581760 (FrameStatisticsLine::Update) reads it through Current().value.
 #ifndef S4R_GAME_TRACE_TRACETEXT_HPP
 #define S4R_GAME_TRACE_TRACETEXT_HPP
 
@@ -22,7 +22,8 @@ struct TraceText {
     msvc6::MsvcString *Assign(const char *text);
 
     /* 0x5815E0 (cdecl, one argument: the source string; ret 0): value.assign(source, 0, npos). The original's eax is not
-     * read by any caller that was found, so the rebuilt body returns nothing. */
+     * read by any caller that was found, so the rebuilt body returns nothing. A source that is value itself only splits the
+     * buffer. */
     void AssignFrom(const msvc6::MsvcString &source);
 };
 

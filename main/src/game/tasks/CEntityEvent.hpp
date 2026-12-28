@@ -47,6 +47,9 @@ struct CEntityEvent {
        the fill insert of VC6 for CEntityEvent. New elements are copy-constructed (0x471830: the vtable 0x5C2524 and the
        fields +4..+0x14), moved and filled elements are assigned (0x471870: the fields only). No caller reads eax. */
     static void InsertN(msvc6::Vector<CEntityEvent> &list, CEntityEvent *pos, unsigned count, const CEntityEvent *value);
+    /* 0x471410 (stdcall, two stack arguments: the first element and the end, exclusive; ret 8): stores the vtable 0x5C2524 at +0 of
+       each 0x18-byte element of the range and nothing else (the fill that the vector reallocation runs on new elements). */
+    static void CC_STDCALL ConstructRange(CEntityEvent *first, CEntityEvent *end);
 };
 
 static_assert(sizeof(CEntityEvent) == 0x18, "CEntityEvent is 0x18 bytes");
@@ -59,6 +62,7 @@ game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_DeletingDestructor(game:
 void CC_THISCALL S4R_CEntityEvent_SetVtableOnly(game::tasks::CEntityEvent *self);
 game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_AssignFields(game::tasks::CEntityEvent *self, const game::tasks::CEntityEvent *src); /* 0x471870 (thiscall, ret 4) */
 game::tasks::CEntityEvent *CC_CDECL S4R_CEntityEvent_ConstructCopy(game::tasks::CEntityEvent *dst, const game::tasks::CEntityEvent *src); /* 0x471830 (cdecl, ret 0) */
+void CC_STDCALL S4R_CEntityEvent_ConstructRange(game::tasks::CEntityEvent *first, game::tasks::CEntityEvent *end); /* 0x471410 (stdcall, ret 8) */
 game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_Read(game::tasks::CEntityEvent *self, msvc6::IStream *stream); /* 0x472B10 (thiscall, ret 4) */
 /* the DequeIterator<CEntityEvent> steps (msvc6_deque.h; 0x18-byte elements, blocks of 170) and the map allocation of a record */
 msvc6::DequeIterator<game::tasks::CEntityEvent> *CC_THISCALL S4R_CEntityEventDequeIter_Init(msvc6::DequeIterator<game::tasks::CEntityEvent> *self, game::tasks::CEntityEvent *elem, game::tasks::CEntityEvent **slot); /* 0x472300 (thiscall, ret 8; returns this) */
@@ -67,6 +71,7 @@ msvc6::DequeIterator<game::tasks::CEntityEvent> *CC_THISCALL S4R_CEntityEventDeq
 void CC_THISCALL S4R_CEntityEventDequeIter_Add(msvc6::DequeIterator<game::tasks::CEntityEvent> *self, int n); /* 0x472330 (thiscall, ret 4) */
 game::tasks::CEntityEvent **CC_THISCALL S4R_CEntityEventDequeRecord_AllocMap(msvc6::DequeRecord<game::tasks::CEntityEvent> *self); /* 0x4721D0 (thiscall, ret 0; returns the map) */
 uint32_t CC_THISCALL S4R_CEntityEventDequeRecord_PushBack(msvc6::DequeRecord<game::tasks::CEntityEvent> *self, const game::tasks::CEntityEvent *value); /* 0x471CC0 (thiscall, ret 4; returns the new count) */
+uint32_t CC_THISCALL S4R_CEntityEventDequeRecord_DispatchEvent(msvc6::DequeRecord<game::tasks::CEntityEvent> *self, const game::tasks::CEntityEvent *event); /* 0x471920 (thiscall, ret 4; returns the new count for event 0x10, 0 for 0x11, event - 0x11 otherwise) */
 
 void CC_THISCALL S4R_CEntityEvent_Dump(game::tasks::CEntityEvent *self, void *stream); /* 0x472B90 (thiscall, ret 4) */
 

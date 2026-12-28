@@ -63,7 +63,7 @@ public:
     void DtorBody();
     /* 0x510550 (thiscall, no arguments; ret 0): ChooseNearestKindPosition (CAISectorAI_ChooseNearestKindPosition.cpp). The name is a
      * guess. Three nearest-object searches (0x508BB0) for the kinds 0x2E, 0x2F and 0x30 from the sector's position; the nearest one
-     * sets posX, posY, cell, sectorNumber (through 0x5080F0) and key0F4. */
+     * sets posX, posY, cell, sectorNumber (through 0x5080F0) and keyObjectId. */
     void ChooseNearestKindPosition();
     /* 0x510CD0 (thiscall, four stack arguments: the node, value (a packed position), the list kind, the limit; ret 0x10): TakeNode.
      * Picks the nearest member of items[kind] for the squad node (CAISectorAI_TakeNode.cpp). Returns the id taken, or 0. */
@@ -101,7 +101,9 @@ public:
     uint32_t word0E8;       /* +0xE8: 0 from the normal constructor */
     uint32_t startX;        /* +0xEC: the low word of the normal constructor's packed position */
     uint32_t startY;        /* +0xF0: its high word */
-    uint32_t key0F4;        /* +0xF4: the key of the Dark Tribe's values (0x509730) */
+    /* +0xF4: the object id the sector's search picked (ChooseNearestKindPosition takes it from the found entry, the Dark Tribe
+       sets it to its id); read as an object id by the Dark Tribe agents. The name is a guess from those uses. */
+    uint32_t keyObjectId;
     uint32_t posX;          /* +0xF8: the sector's position x, from 0x509370 */
     uint32_t posY;          /* +0xFC: the sector's position y */
     uint32_t cell;          /* +0x100: posX + posY * the grid stride */
@@ -118,7 +120,7 @@ static_assert(offsetof(game::ai::sectors::CAISectorAI, items) == 0x20, "CAISecto
 static_assert(offsetof(game::ai::sectors::CAISectorAI, player) == 0x04, "CAISectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAISectorAI, group) == 0x5C, "CAISectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAISectorAI, word0E8) == 0xE8, "CAISectorAI layout");
-static_assert(offsetof(game::ai::sectors::CAISectorAI, key0F4) == 0xF4, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, keyObjectId) == 0xF4, "CAISectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAISectorAI, posX) == 0xF8, "CAISectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAISectorAI, sectorNumber) == 0x104, "CAISectorAI layout");
 static_assert(sizeof(game::ai::sectors::CAISectorAI) == 0x108, "CAISectorAI layout");

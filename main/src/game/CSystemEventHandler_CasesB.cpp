@@ -10,6 +10,7 @@
 #include "engine/ScreenMode.hpp"
 #include "config/CConfigManager.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
 #include "util/SAppGlobals.hpp"
 #include "msvc6_string.h"
 #include "game/CSystemEventHandler_CasesB.hpp"
@@ -28,7 +29,7 @@ void *&Listener()
 /* the flag of case 0x19 (0x7B8D58): read there, cleared when the "netgame" value differs; its meaning is not known */
 int32_t &CommandLineFlag()
 {
-    return GAME_VAR(int32_t, 0x007B8D58);
+    return ::game::states::lobby::CStateLobbyMultiplayerType::Flag();
 }
 
 /* the flag of case 0x16 (0x6556E0): 1 after a non-zero wParam, 0 after a zero one. Meaning is a guess from WM_ACTIVATE */

@@ -13,8 +13,9 @@ namespace trace {
 
 namespace {
 
-/* the format of the original's sprintf (0x665A98) */
-const char kStatisticsFormat[] = " - FPS: %3.2f Total: %3.0f%% Logic: %3.0f%% AI: %3.0f%% Script: ";
+/* the format of the original's sprintf (0x665A98): seven doubles, then the int NetSent */
+const char kStatisticsFormat[] = " - FPS: %3.2f Total: %3.0f%% Logic: %3.0f%% AI: %3.0f%% Script: %3.0f%% Tiling: %3.0f%% Animals: "
+                                 "%3.0f%% NetSent: %d";
 
 /* The erase(0, count) of the original with count = min(size, npos): the tail moves to the front (memmove), then the string is
  * grown to the new size without keeping the old buffer and terminated there. Nothing is done for count 0. */
@@ -59,24 +60,20 @@ msvc6::MsvcString &FrameStatisticsLine::CombinedText()
     return *reinterpret_cast<msvc6::MsvcString *>(0x007B8EA0u);
 }
 
-/* 0x581760 (cdecl; ret 0). Original order: statistics = a copy of the sprintf result (the formatted text is built, copied with
- * substr and released); StatisticsText = statistics; statistics is unshared, its front erased and released; combined =
- * ConcatStrings(TraceText, StatisticsText); CombinedText = combined; combined is unshared, its front erased and released.
- * The format takes four of the eight arguments; the others are never read. */
-void FrameStatisticsLine::Update(float fps, float total, float logic, float ai, float unusedArgument4, float unusedArgument5,
-                                 float unusedArgument6, int32_t unusedArgument7)
+/* 0x581760 (cdecl, eight arguments; ret 0). Original order: statistics = a copy of the sprintf result (the formatted text is
+ * built, copied with substr and released); StatisticsText = statistics; statistics is unshared, its front erased and released;
+ * combined = ConcatStrings(TraceText, StatisticsText); CombinedText = combined; combined is unshared, its front erased and
+ * released. The original pushes all seven doubles and the int; sprintf reads them in the format's order. */
+void FrameStatisticsLine::Update(float fps, float total, float logic, float ai, float script, float tiling, float animals,
+                                 int32_t netSent)
 {
-    (void)unusedArgument4;
-    (void)unusedArgument5;
-    (void)unusedArgument6;
-    (void)unusedArgument7;
-
     msvc6::MsvcString statistics;
     statistics.InitEmpty();
     msvc6::UnwindGuard onThrowStatistics([&statistics] { statistics.Free(); });
 
     char buffer[1024];
-    crt_sprintf(buffer, kStatisticsFormat, (double)fps, (double)total, (double)logic, (double)ai);
+    crt_sprintf(buffer, kStatisticsFormat, (double)fps, (double)total, (double)logic, (double)ai, (double)script, (double)tiling,
+                (double)animals, netSent);
 
     msvc6::MsvcString formatted;
     formatted.InitEmpty();
@@ -117,10 +114,10 @@ void FrameStatisticsLine::Update(float fps, float total, float logic, float ai, 
 }
 
 /* hook thunk: 0x581760 */
-void CC_CDECL S4R_FrameStatisticsLine_Update_581760(float fps, float total, float logic, float ai, float unusedArgument4,
-                                                    float unusedArgument5, float unusedArgument6, int32_t unusedArgument7)
+void CC_CDECL S4R_FrameStatisticsLine_Update_581760(float fps, float total, float logic, float ai, float script, float tiling,
+                                                    float animals, int32_t netSent)
 {
-    FrameStatisticsLine::Update(fps, total, logic, ai, unusedArgument4, unusedArgument5, unusedArgument6, unusedArgument7);
+    FrameStatisticsLine::Update(fps, total, logic, ai, script, tiling, animals, netSent);
     S4R_NO_TAIL_JUMP();
 }
 

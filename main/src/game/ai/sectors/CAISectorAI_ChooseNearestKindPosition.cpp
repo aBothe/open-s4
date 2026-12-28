@@ -6,10 +6,10 @@
  *   2. distance1 = 4 * out1[5] when the first search found, else 0x4000; distance2 = 2 * out2[5] when the second found, else
  *      0x4000; distance3 = out3[5] when the third found, else 0x4000. The values are read as signed.
  *   3. When distance1 < distance3 and distance1 < distance2: the first out is used. Else when distance2 < distance3: the second.
- *      Else when distance3 < 0x4000: the third. Else key0F4 = 0 and the function returns.
+ *      Else when distance3 < 0x4000: the third. Else keyObjectId = 0 and the function returns.
  *   4. The chosen out: posX = out[3], posY = out[4], cell = posY * stride (0x7D8948) + posX, then sectorNumber is set to
  *      0x5080F0 of the OLD sectorNumber (bug of the original kept: the argument is the field before the call, not cell), and
- *      key0F4 = out[0].
+ *      keyObjectId = out[0].
  * The out buffers of the searches that did not find are never read. */
 #include "s4.h"
 #include "game/ai/NearestKeyedEntry.hpp"
@@ -51,7 +51,7 @@ void CAISectorAI::ChooseNearestKindPosition()
         cell = stride * posY + posX;
         /* bug of the original kept: 0x5080F0 gets the sector number that is stored before the call, not the cell */
         sectorNumber = S4R_AIMapCell_RecordLow(sectorNumber);
-        key0F4 = choice[0];
+        keyObjectId = choice[0];
     };
 
     if (firstDistance < thirdDistance && firstDistance < secondDistance)
@@ -61,7 +61,7 @@ void CAISectorAI::ChooseNearestKindPosition()
     else if (thirdDistance < kNoDistance)
         applyChoice(thirdOut);
     else
-        key0F4 = 0;
+        keyObjectId = 0;
 }
 
 } // namespace game::ai::sectors

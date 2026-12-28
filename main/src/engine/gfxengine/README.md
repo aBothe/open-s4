@@ -6,8 +6,8 @@ compiles every `.cpp` below `main\src`, so the files here go into `S4Rebuild.dll
 
 Checked so far:
 - `build.cmd` compiles with no errors; `tools\checkrets.py` 0 mismatches (it covers only the game's own hook table,
-  not the five GfxEngine hooks, which are checked by the trace comparison below).
-- `tools\test\seedrun.ps1` (romans1): 33 of 33 GfxEngine hooks installed (0 of 33 with the skip list); the tick trace is identical (6/6). One run before that gave 6 / 5 (the skip run had one tick line fewer, a timing difference of the short mission); the script prints IDENTICAL on the lines it compares, so a count mismatch is only visible in the first line of its output.
+  not the 286 GfxEngine hook entries, which `tools\checkgfxrets.py` checks and the trace comparison below covers).
+- `tools\test\seedrun.ps1` (romans1): 33 of 33 GfxEngine hooks installed (0 of 33 with the skip list; an earlier run, the table has 286 entries now); the tick trace is identical (6/6). One run before that gave 6 / 5 (the skip run had one tick line fewer, a timing difference of the short mission); the script prints IDENTICAL on the lines it compares, so a count mismatch is only visible in the first line of its output.
 - The `GFX ENGINE:` trace lines of the all-hooks run and of the `S4REBUILD_SKIP` run (the original code) are identical
   (75 lines); only the window handle values differ.
 - `tools\test\random-map.ps1`: the random map renders (landscape, buildings, HUD).
@@ -96,8 +96,7 @@ them is the git tag `gfxengine-vars-in-dll`. The runs named below were made with
 ## Open
 
 - Object draws: 0x18C22550 (slot 5) draws the building-spot markers, so plain map runs never call it. The placement
-  test (`tools\test\selection.ps1`) with `S4REBUILD_DRAWDIFF=1` and `S4REBUILD_DRAWDIFF_SLOT=5` does: 758 calls, no
-  mismatches. In 0x18C1EF70 only the unscaled main draw was
+  test (`tools\test\selection.ps1`) runs it: 758 calls, no mismatches, when the since-removed `S4REBUILD_DRAWDIFF` and `S4REBUILD_DRAWDIFF_SLOT` switches compared it. In 0x18C1EF70 only the unscaled main draw was
   seen running; in 0x18C17350 the shade scale, the first record, the mode 0xFFFF and scaled modes, the groups of
   info+0x220 and info+0x68, the fallback to the info+0x58 record when info+0 is empty, the second draw and the queue write of entry 20 did not run. These are checked by reading
   the listing only.
@@ -118,7 +117,7 @@ them is the git tag `gfxengine-vars-in-dll`. The runs named below were made with
   0x18C13FF5..0x18C15753 is present in order, with the same constants, registers and jumps (compared by script).
   To do: merge its three groups and replace the emulated registers and flags with plain C++.
 - The delta draw calls the rebuilt software rasteriser directly; 0x18C2E8CB itself is not hooked.
-- The hardware object branches of `InitHardware` have not run (`ObjectHardware = 0` in every test).
+- The hardware object branches of `InitHardware` have not run in the counted runs (`ObjectHardware = 0` there). The hardware object draws above come from other runs, so check which setting they used.
 
 - The routes in the chain doc are named by what the code does: route 1 (`IsSoftwareRenderingAvailable`) is a capability
   probe that runs only when `mmx` is set; route 2 (`InitEngine` through `InitRenderObject`) is the real init. The choice

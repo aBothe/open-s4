@@ -211,6 +211,12 @@ public:
        CDecoObjects::TestKindCells (x, y, kind 0xD4, 0, 0) is true, else 0. */
     static int32_t DecoKindD4Cell(int32_t x, int32_t y);
 
+    /* 0x416280 (stdcall, two arguments x, y; ret 8; bool in al). The name is a guess. True when the cell (x, y) is free (its kind
+       nibble of the second byte is 0 or 0x30 and bit 0x20 of the third byte is clear) and one of the twelve offsets of 0x66E708
+       (dx, dy as signed bytes) reaches a cell that is free the same way. The cell index is y * width + x, the neighbour's is
+       x + dx + (y + dy) * width, and it counts only below the count at 0x6829AC (no check of x against the width: bug of the original kept). */
+    static bool FreeCellWithFreeNeighbour(int32_t x, int32_t y);
+
     /* 0x4384A0 (cdecl, two arguments x, y; ret 0). The name is a guess. The object id of the cell (ObjectStore) when that object's
        byte +0xA is 0x20, its word +0xC is 0xD4, 0xD5 or 0xD6, its dword +0x14 has 0x2000000 and its byte +0x44 is set; otherwise 0. */
     static int32_t DecoObjectD4To6At(int32_t x, int32_t y);
@@ -248,6 +254,9 @@ public:
 
     /* 0x438830 (cdecl, two arguments x, y; ret 0). The name is a guess. -1 when the cell flags (CellFlags) lack the bit 0x04, else 0. */
     static int32_t CellFlag4Clear(int32_t x, int32_t y);
+
+    /* 0x5236E0 (stdcall, two arguments x and y; ret 8; returns the cell byte of CellFlags zero-extended). The index is y * Size() + x. */
+    static uint32_t CellFlagAt(uint32_t x, uint32_t y);
 
     /* 0x438860 (cdecl, one argument: the index; ret 0; returns a pointer). The name and the table are guesses (the table at 0x629228 is
        not named elsewhere): the 16-byte record at 0x629228 + 16 * index for an index from 1 to 26, else the record at 0x629228. */
@@ -337,5 +346,7 @@ int32_t CC_CDECL S4R_Landscape_LevelNibble50(int32_t x, int32_t y);        /* 0x
 int32_t CC_CDECL S4R_Landscape_CellFlag4Set(int32_t x, int32_t y);         /* 0x438810 */
 int32_t CC_CDECL S4R_Landscape_CellFlag4Clear(int32_t x, int32_t y);       /* 0x438830 */
 uint8_t *CC_CDECL S4R_Landscape_RecordOrFirst(int32_t index);              /* 0x438860 */
+uint32_t CC_STDCALL S4R_Landscape_CellFlagAt(uint32_t x, uint32_t y);     /* 0x5236E0 */
+bool CC_STDCALL S4R_Landscape_FreeCellWithFreeNeighbour(int32_t x, int32_t y); /* 0x416280 (stdcall; ret 8) */
 
 #endif

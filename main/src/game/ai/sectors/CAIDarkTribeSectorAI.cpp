@@ -311,7 +311,7 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t i
 
     if (id > 0) {
         word0E8 = static_cast<uint32_t>(id);
-        key0F4 = static_cast<uint32_t>(id);
+        keyObjectId = static_cast<uint32_t>(id);
         const uint32_t at = static_cast<uint32_t>(static_cast<int>(game::ai::ObjectPackedPosition(static_cast<uint32_t>(id))));
         startX = at & 0xFFFFu;
         startY = static_cast<uint32_t>(static_cast<int32_t>(at) >> 16);

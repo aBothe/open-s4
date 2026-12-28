@@ -7,8 +7,9 @@
  *   +0x20 ring (16 QWORDs): the laps, the lap n goes to ring[n & 15]
  *   +0xA0 count (DWORD): the number of laps taken
  * The frequency setup 0x59AEC0 is rebuilt (S4R_PerfTimer_SetupFrequency; it stores the milliseconds per tick at 0xA32CC8).
- * Still original: the float reports of
- * the timer 0x59AF30, 0x59AF90, 0x59B0D0, 0x59B110 and 0x59B1B0 (x87 code, not rebuilt).
+ * The lap reports 0x59B110 (LapSummaryText) and 0x59B1B0 (LapHistoryText) are x87 code: they are inline asm copied from the
+ * listing (PerfTimer_Sweep7.cpp). The float reports of the timer 0x59AF30, 0x59AF90, 0x59B0D0 are rebuilt elsewhere
+ * (util::ProfileTimer, PerfTimerAverage.cpp).
  */
 #ifndef S4R_UTIL_PERFTIMER_HPP
 #define S4R_UTIL_PERFTIMER_HPP
@@ -45,6 +46,10 @@ public:
     /* 0x59B0D0 (thiscall, no argument; plain ret; x87 in the original): the mean lap in milliseconds (0.0 when no lap was taken). */
     double AverageLapMs() const;
 
+    /* 0x59B030 (thiscall, no argument; plain ret): the frequency setup 0x59AEC0 runs when its flag is 0, then Reset (0x59B050).
+     * Returns this (eax). */
+    PerfTimer *ResetAfterFrequencySetup();
+
     uint64_t start;
     uint64_t total;
     uint64_t mark;
@@ -68,5 +73,8 @@ int32_t CC_THISCALL S4R_PerfTimer_Mark(util::PerfTimer *self); /* 0x59B070 */
 uint32_t CC_THISCALL S4R_PerfTimer_AddSinceMark(util::PerfTimer *self); /* 0x59B080 */
 void CC_CDECL S4R_PerfTimer_SetupFrequency(); /* 0x59AEC0 */
 double CC_THISCALL S4R_PerfTimer_AverageLapMs(util::PerfTimer *self); /* 0x59B0D0 (x87: st0) */
+util::PerfTimer *CC_THISCALL S4R_PerfTimer_ResetAfterFrequencySetup(util::PerfTimer *self); /* 0x59B030 */
+char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::PerfTimer *self); /* 0x59B110 (naked x87 body; returns the buffer 0xA32B80) */
+char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::PerfTimer *self); /* 0x59B1B0 (naked x87 body; returns the buffer 0xA32BC8) */
 
 #endif

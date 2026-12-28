@@ -14,6 +14,11 @@ public:
     /* 0x4E3B80 (thiscall, no stack argument): calls the base destructor (IAT 0x5C1068, ecx = this). */
     void DtorBody();
 
+    /* 0x4E3B30 (thiscall, one stack argument (a pointer to a dword); ret 4; returns this): the constructor. Stores the base vptr
+     * (IAT 0x5C1044), copies the dword at source into +4, then stores this class's vptr 0x5DC0F0. The base vptr is taken from the
+     * import slot, as the listing does. */
+    void ConstructFrom(const uint32_t *source);
+
     /* 0x4E3B60 (vtable slot 0 of 0x5DC0F0; thiscall, one stack argument; ret 4): runs DtorBody, then frees the object
      * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
     void *DeletingDestructor(uint8_t flags);
@@ -24,6 +29,7 @@ public:
 };
 
 void *CC_THISCALL S4R_CS4ErrorException_DeletingDestructor(CS4ErrorException *self, uint8_t flags); /* 0x4E3B60 */
+void *CC_THISCALL S4R_CS4ErrorException_ConstructFrom(CS4ErrorException *self, const uint32_t *source); /* 0x4E3B30 (ret 4) */
 bool CC_THISCALL S4R_CS4ErrorException_CopyTextTo(CS4ErrorException *self, char *buf, uint32_t size); /* 0x4E3B90 (slot 1, ret 8) */
 
 #endif

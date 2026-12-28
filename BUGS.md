@@ -43,7 +43,7 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 37 | CGfxManager, image rectangle 0x586860 (`CGfxManager.cpp`) | For the kinds other than 1, 2, 4 and 8 the rectangle is computed from uninitialised stack values. | kept |
 | 38 | CGfxManager, job range 0x587D60 (`CGfxManager.cpp`) | For the last job the last entry is set to the count, and the loop up to it reads one entry past the list. | kept |
 | 39 | CGfxManager, animal image 0x5866B0 (`CGfxManager.cpp`) | The "Invalid Animal Job" trace test comes after the job was already clamped, so it never fires. | kept |
-| 40 | 0x584640, 0x587EB0, 0x587F90, 0x587FF0, 0x588080, 0x5880B0 | Dead CGfxManager code (no calls or pointers): a loader of `.gf5` / `.gf6` files and four helpers only it or nothing uses. | not rebuilt |
+| 40 | 0x584640, 0x587EB0, 0x587F90, 0x587FF0, 0x588080, 0x5880B0 | Dead CGfxManager code (no calls or pointers): a loader of `.gf5` / `.gf6` files and four helpers only it or nothing uses. | 0x584640 rebuilt, not run; see row 287 |
 | 41 | CGameType::Reset 0x4EDAB0 (`CGameSettings.cpp`) | Clears the preview image pointer without freeing it; LoadMap calls Reset first, so it leaks a preview loaded before, and its own "free the old preview" test never finds one. | kept |
 | 42 | CGameType 0x4EE140 (`CGameSettings.cpp`) and 0x4EE380 | `Map\` is put in front of a name that lacks it and at once overwritten by the name. | kept |
 | 43 | CGameType::LoadMap 0x4EE590 (`CGameSettings.cpp`) | Map property 2 (+0x4AF) is overwritten by bit 6 of the map flags read later; the second text of every player goes into the same string (the last one stays); the VARIANT of the preview image is not cleared. | kept |
@@ -283,5 +283,16 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 278 | ExtractCommandLineFile, 0x581C90 (`main/src/ExtractCommandLineFile.cpp`) | The closing quote is cut by writing the byte at strlen-10; an argument that is only `EXTRACT:"` writes the byte before the 0x80-byte buffer (index -1) | kept |
 | 279 | ExtractCommandLineFile, 0x581C90 (`main/src/ExtractCommandLineFile.cpp`) | When the read throws after the block is allocated, the block is not freed (only the success path frees it) | kept |
 | 280 | WriteLobbyIniFile, 0x582000 (`main/src/WriteLobbyIniFile.cpp`) | The backslash-doubling loop never copies the terminator and the escaped buffer is not cleared, so the written length is stale stack up to a zero byte | kept (the port clears the buffer first: a deviation, the stale bytes cannot be reproduced) |
+
+| 281 | ChooseNearestKindPosition 0x510550 (`game/ai/sectors/CAISectorAI_ChooseNearestKindPosition.cpp`) | After the nearest search, the sector number is set to 0x5080F0 of the sector number stored before the call, not of the cell. | kept |
+| 282 | `CGameHost` OnStacksResetAndSend3F9 0x57A5C0 (`game/net/CGameHost.hpp`) | With deliverAsync set, SendToEachClient(0x3F9) runs once per client, and each call sends to all clients, so every client gets the message once per client. | kept |
+| 283 | CMapObjectMgr::Load 0x475A50 (`game/simulation/CMapObjectMgr_Load.cpp`) | The list indices are not checked against 32: a count above 32 writes past the vector's 32 records. | kept |
+| 284 | CConfigManager::SetCommandLine 0x5963E0 (`config/CConfigManager_ParseCommandLineSection.cpp`) | A null argument pointer is passed to strlen. | kept |
+| 285 | CaseReport StartAutoreport 0x4EA2C8 (`game/CSystemEventHandler_CaseReport.cpp`) | logMarker is not checked for NULL: when the trace path has no "LOG", the text is read from address 4 plus the skip. | kept |
+| 286 | CaseReport StartAutoreport 0x4EA2C8 (`game/CSystemEventHandler_CaseReport.cpp`) | The process and thread handles returned by CreateProcessA are never closed. | kept |
+| 287 | CGfxManager loader of `.gf5` / `.gf6` 0x584640 | When the file cannot be mapped, the code goes on and reads the size of the file pointer that is NULL, so it crashes instead of failing. No caller is known. | kept |
+| 288 | Stream value reader for `double` 0x408C60 | The token is read into a 256-byte buffer without a length check: a token of 255 bytes or more overruns it. | kept |
+| 289 | Object id reader 0x40C470 | With a null stream it still reads the dword at address 4 and faults. | kept |
+| 290 | 0x420600 | The store overwrites a row of the table and has no other effect; the result is always 0x50. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

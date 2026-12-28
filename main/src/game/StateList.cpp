@@ -74,7 +74,7 @@ void CC_CDECL S4R_StateList_Initialize()
  * end sentinel, then the sentinel is freed and the list is empty (head and size zero). */
 void CC_CDECL StateList::Clear()
 {
-    uint8_t &guard = GAME_VAR(uint8_t, 0x007B8ECC);
+    uint8_t &guard = ClearGuard();
     if ((guard & 1u) != 0)
         return;
     guard = static_cast<uint8_t>(guard | 1u);

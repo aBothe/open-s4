@@ -1,6 +1,6 @@
 /* util/TSparseMapU8Save.cpp - TSparseMapU8::Save (vtable slot 1, 0x4034F0; thiscall, two stack arguments: the chunk file and the chunk
  * id; ret 8; returns 1). It writes the bucket lists as 12-byte records into a buffer and hands the buffer to CMapFile::WriteChunk
- * (0x404AF0). The bug of the original is kept (BUGS.md row 277): see the record loop below.
+ * (0x404AF0). The bug of the original is kept (BUGS.md row 177): see the record loop below.
  *
  * Listing 0x4034F0..0x4035C5, in the order of the rebuilt steps:
  *   count = field20 + 1; recordBytes = count * 12; buffer = operator new(recordBytes * 4)   (lea eax, [ebp*4]: four times the size)

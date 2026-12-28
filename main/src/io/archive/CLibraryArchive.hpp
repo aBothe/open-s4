@@ -156,6 +156,11 @@ public:
      * result code of the build (1 no roots, 2 cancelled, 3 create failed, 4 duplicate name, 5 or 6 a failed file write).
      * Not called by S4_Main.exe (no reference to 0x59bfa0 in the image). Defined in CLibraryArchive_BuildLibrary.cpp. */
     int BuildLibrary(const char *libraryPath, const char *comment, uint32_t flags, uint32_t readSize);
+    /* 0x59be30 (thiscall, four stack arguments: rootPath, flags, fileMask, prefix; ret 0x10): appends a root (a ThreeStringNode,
+     * 0x14 bytes) to the list at +0. The root path loses a trailing backslash; a null mask becomes "*"; a null prefix stays null.
+     * An empty root path returns before the append (the node is leaked, as in the original). Not called by S4_Main.exe (no call
+     * or absolute reference to 0x59be30 in the image). Defined in CLibraryArchive_AddRoot_Sweep7.cpp. */
+    void AddRoot(const char *rootPath, uint32_t flags, const char *fileMask, const char *prefix);
     /* 0x59ce80 (thiscall, four stack arguments, ret 0x10): packs the whole source file into a buffer (encrypted when the low
      * byte of `encrypt` is set), stores the record checksum in *checksum and writes the packed bytes to dest. Returns the
      * packed size, or 0 when the read or the write is short (the buffers are then left allocated). The object is not read. */
@@ -216,3 +221,5 @@ io::archive::SArchiveFile *CC_STDCALL S4R_ArchiveFindFile(const char *name, io::
 }
 
 #endif
+
+void CC_THISCALL S4R_CLibraryArchive_AddRoot(io::archive::CLibraryArchive *self, const char *rootPath, uint32_t flags, const char *fileMask, const char *prefix); /* 0x59be30 */

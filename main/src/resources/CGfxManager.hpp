@@ -111,6 +111,9 @@ public:
     bool     PutAccessoryIcons();
     bool     PutLandscapeObjects();
     bool     LoadGfx(int file, bool mapped, int version);
+    /* 0x584640 (thiscall, three stack arguments: file, mapped (raw byte; 1 = map), version; ret 0xC; returns al). Loader of
+       Gfx\<n>.gf6 (m_highColor) or .gf5, the 5xx/6xx variant of LoadGfx; unreferenced in S4_Main.exe */
+    bool     LoadGf5Or6File(int file, uint8_t mapped, int version);
     bool     LoadGil(int file, int version);
     bool     LoadDil(int file, int version);
     bool     LoadJil(int file, int version);
@@ -136,6 +139,7 @@ void     CC_THISCALL S4R_CGfxManager_SetAltLandscape(resources::CGfxManager *sel
 bool     CC_THISCALL S4R_CGfxManager_EnableGfxFile(resources::CGfxManager *self, int file, int type, bool mapped, int version);
 bool     CC_THISCALL S4R_CGfxManager_DisableGfxFile(resources::CGfxManager *self, int file);
 bool     CC_THISCALL S4R_CGfxManager_LoadGfx(resources::CGfxManager *self, int file, bool mapped, int version);
+bool     CC_THISCALL S4R_CGfxManager_LoadGf5Or6File(resources::CGfxManager *self, int file, uint8_t mapped, int version); /* 0x584640 */
 bool     CC_THISCALL S4R_CGfxManager_LoadGil(resources::CGfxManager *self, int file, int version);
 bool     CC_THISCALL S4R_CGfxManager_LoadDil(resources::CGfxManager *self, int file, int version);
 bool     CC_THISCALL S4R_CGfxManager_LoadJil(resources::CGfxManager *self, int file, int version);

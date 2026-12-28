@@ -112,6 +112,10 @@ public:
        read. The name is a guess. */
     uint8_t ReturnField180(int32_t unused);
 
+    /* 0x433260 (thiscall, one argument: the index; ret 4; eax result): index 2 returns the byte at +0x181 (field181), index 3 returns
+       ReturnField180 (0x433271, the same byte at +0x180); any other index returns 0. The name is a guess from the two bytes. */
+    uint32_t ReturnFieldByIndex(int32_t index);
+
     /* 0x432C00 (thiscall, one argument: the object; ret 4): virtual slot 3, shared with CCastleRole. Reads the object's health (slot 10);
        when it is below the byte +0x1F4 of the type entry, and the generator at (0xA32A04) + 0x4C gives a chance below 0x547A0000
        (upper word), the object's slot 6 gets 1 and 0x432AE0 gets the health (read again) and 10. Then 0x4332C0 and 0x4338D0 run on
@@ -408,6 +412,7 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_Slot22(game::roles::buildings::CMilit
 uint8_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot19(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x432790 (ret 8) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot17(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_ReturnField180(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused); /* 0x433271 */
+uint32_t CC_THISCALL S4R_CMilitaryBuildingRole_ReturnFieldByIndex(game::roles::buildings::CMilitaryBuildingRole *self, int32_t index); /* 0x433260 (ret 4) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot3(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x432C00 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_StartShield(game::roles::buildings::CMilitaryBuildingRole *self, int32_t time); /* 0x434860 (ret 4) */
 uint8_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot10(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x432F80 */

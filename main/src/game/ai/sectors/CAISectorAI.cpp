@@ -348,7 +348,7 @@ CAISectorAI *CAISectorAI::Construct(uint8_t *secondary)
     word0E8 = 0;
     startX = 0;
     startY = 0;
-    key0F4 = 0;
+    keyObjectId = 0;
     posX = 0;
     posY = 0;
     cell = 0;

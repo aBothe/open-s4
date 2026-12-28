@@ -29,6 +29,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/CEffects.hpp"
+#include "game/RttiTypes.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
@@ -1384,7 +1385,7 @@ game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream 
 
         uint32_t recordCount = 0;
         stream >> &recordCount;
-        const void *const persistenceType = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00626890u));
+        const void *const persistenceType = game::RttiTypes::CPersistence();
         const void *const entityTaskType = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00626D38u));
         for (uint32_t index = 0; index < recordCount; ++index) {
             void *const object = S4R_PersistenceRegistry_ReadObject(&stream);

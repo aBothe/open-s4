@@ -33,6 +33,10 @@ public:
      * count goes down by one, the scroll position goes down by one when index is below it, and Refresh runs. Returns true. */
     bool RemoveAt(int32_t index);
 
+    /* 0x5623F0 (thiscall, one stack argument: the item; ret 4; returns true in al): selected is the item when it is below count
+     * (signed), else count - 1. */
+    bool SetSelected(int32_t item);
+
     /* 0x562360 (thiscall, two stack arguments: the id and the text pointer; ret 8): false when count >= 200 or the text is longer than
      * 500 bytes. The id is stored at ids[count] before the length check (kept). Otherwise the text is copied with its NUL and count goes up.
      * Returns true. */
@@ -82,5 +86,6 @@ bool CC_THISCALL S4R_CMenuItemList_RemoveAt(CMenuItemList *self, int32_t index);
 bool CC_THISCALL S4R_CMenuItemList_Add(CMenuItemList *self, uint32_t id, const char *text);    /* 0x562360 */
 bool CC_THISCALL S4R_CMenuItemList_Refresh(CMenuItemList *self, int32_t scroll);               /* 0x562420 */
 bool CC_THISCALL S4R_CMenuItemList_SetRows(CMenuItemList *self, int32_t count, const CMenuItemList::Row *rows); /* 0x562560 */
+bool CC_THISCALL S4R_CMenuItemList_SetSelected(CMenuItemList *self, int32_t item); /* 0x5623F0 */
 
 #endif

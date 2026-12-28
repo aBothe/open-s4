@@ -50,7 +50,7 @@ Types (applied):
 
 ## 3. Verification (all commits build; checkrets 0 mismatches each time)
 
-- `tools\checkrets.py`: 3491 hooks, 0 mismatches.
+- `tools\checkrets.py` (2026-12-22): 3491 hooks, 0 mismatches.
 - Seed trace romans1, landscape hook skipped (`seedrun.ps1 -Skip LandscapeDraw`): 11 of 11 lines
   identical on the last runs (one run compared 10 of 11 because of timing).
 - Renames are behaviour-neutral by construction (same bytes read); the seed trace agrees.

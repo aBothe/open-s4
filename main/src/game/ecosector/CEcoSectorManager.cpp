@@ -208,9 +208,9 @@ int CEcoSectorManager::Value(int p)
         return 0;
     unsigned rec = static_cast<unsigned>(::game::CPlayerManager::Info(p).race) * 70384u;
     void *counts = &::game::buildings::CBuildingLists::Instance();
-    int a = S4R_CBuildingLists_CountOf(reinterpret_cast<game::buildings::CBuildingLists *>(counts), p, 0x2A, 1) * *(int *)(0x00695CC0 + rec);
-    int b = S4R_CBuildingLists_CountOf(reinterpret_cast<game::buildings::CBuildingLists *>(counts), p, 0x29, 1) * *(int *)(0x00695970 + rec);
-    int c = S4R_CBuildingLists_CountOf(reinterpret_cast<game::buildings::CBuildingLists *>(counts), p, 0x28, 1) * *(int *)(0x00695620 + rec);
+    int a = S4R_CBuildingLists_CountOf(reinterpret_cast<game::buildings::CBuildingLists *>(counts), p, 0x2A, 1) * RaceFactorKind2A(rec);
+    int b = S4R_CBuildingLists_CountOf(reinterpret_cast<game::buildings::CBuildingLists *>(counts), p, 0x29, 1) * RaceFactorKind29(rec);
+    int c = S4R_CBuildingLists_CountOf(reinterpret_cast<game::buildings::CBuildingLists *>(counts), p, 0x28, 1) * RaceFactorKind28(rec);
     return base[p] + a + b + c;
 }
 
@@ -223,7 +223,7 @@ void CEcoSectorManager::Step()
     for (int p = 1; p <= game::CPlayerManager::NumPlayers(); p++) {
         SUShortVector      *vec    = &ids[p];
         CEcoSectorIterator *iter   = &Iterators()[p - 1];
-        int                 target = *(int *)(0x0072CEE8 + 0x10C * (p - 1));
+        int                 target = WantedSize(p);
         int                 diff   = target - (int)vec->Size() - Value(p);
 
         if (diff < 0) {
@@ -335,7 +335,7 @@ int CEcoSectorManager::Base(int p)
 void CEcoSectorManager::UpdateBases()
 {
     for (int p = 1; p <= game::CPlayerManager::NumPlayers(); p++) {
-        int      x = *(int *)(0x0072CEE8 + 0x10C * (p - 1)) + 9;
+        int      x = WantedSize(p) + 9;
         int64_t  m = (int64_t)x * 0x66666667;
         int      q = (int)(m >> 32) >> 2;
         unsigned s = (unsigned)q >> 31;

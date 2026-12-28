@@ -36,6 +36,7 @@
 #include "msvc6_msvcp.h"
 #include "msvc6_string.h"
 #include "io/CFile.hpp"
+#include "util/SAppGlobals.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CSystemEventHandler_CaseReport.hpp"
 #include "game/states/CStateMainMenu.hpp"
@@ -78,7 +79,7 @@ constexpr WORD kStartupShowWindow = 6;
 /* the instance handle used by the original as DialogBoxParamA's hInstance (0xA325A8; the name is a guess from that use) */
 HINSTANCE ApplicationInstance()
 {
-    return GAME_VAR(HINSTANCE, 0x00A325A8);
+    return util::SAppGlobals::Instance();
 }
 
 /* the 0x2000-byte description text the report dialog writes at 0x7B45A4 (ProblemReportDialog.cpp) */

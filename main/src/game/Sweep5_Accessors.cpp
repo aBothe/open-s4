@@ -1,0 +1,109 @@
+/**
+ * @file Sweep5_Accessors.cpp
+ * @brief Small accessors of S4_Main.exe that no class owns in the listing (sweep K=5).
+ * @details
+ *   Free functions with neutral names: their owners are not known from the code. Each one reads or computes from fixed
+ *   game tables or globals, has no callee, and keeps the original's return value in eax.
+ */
+
+#include "msvc6.h"
+#include "game/Sweep5_Accessors.hpp"
+
+namespace {
+
+/* 8-byte records: the first dword of the record at the index. An index from `count` on gives the address of the string
+   "<INVALID>" (0x005F4350) instead. */
+uint32_t FirstDwordOfRecordOrInvalid(uint32_t tableAddress, uint32_t index, uint32_t count)
+{
+    if (index >= count)
+        return 0x005F4350;
+    return reinterpret_cast<const uint32_t *>(tableAddress)[index * 2];
+}
+
+} /* namespace */
+
+/* 0x4F3140 (cdecl, one argument: the index; ret; returns eax): record table 0x005E9CEC, 0x2B records */
+uint32_t CC_CDECL S4R_RecordTableFirstDword_4F3140(uint32_t index)
+{
+    return FirstDwordOfRecordOrInvalid(0x005E9CEC, index, 0x2B);
+}
+
+/* 0x4F3160 (cdecl, one argument: the index; ret; returns eax): record table 0x005F28FC, 0x123 records */
+uint32_t CC_CDECL S4R_RecordTableFirstDword_4F3160(uint32_t index)
+{
+    return FirstDwordOfRecordOrInvalid(0x005F28FC, index, 0x123);
+}
+
+/* 0x4F3180 (cdecl, one argument: the index; ret; returns eax): record table 0x005E9E44, 0x43 records */
+uint32_t CC_CDECL S4R_RecordTableFirstDword_4F3180(uint32_t index)
+{
+    return FirstDwordOfRecordOrInvalid(0x005E9E44, index, 0x43);
+}
+
+/* 0x4F6770 (thiscall, no argument; ret; returns eax): the element count of a block whose pointer pair is at this + 4
+   and this + 8: (end - begin) >> 2 (arithmetic shift), or 0 when begin is null. */
+uint32_t CC_THISCALL S4R_ElementCountOfPointerRange_4F6770(uint32_t *self)
+{
+    uint32_t begin = self[1];
+    if (begin == 0)
+        return 0;
+    return static_cast<uint32_t>(static_cast<int32_t>(self[2] - begin) >> 2);
+}
+
+/* 0x5082A0 (cdecl, one argument: the entry index; ret; returns eax): a pointer table at 0x00738A4C, the entry's byte
+   at offset 0x0A, zero-extended. No null check, as in the original. */
+uint32_t CC_CDECL S4R_EntryByteAtOffset0A_5082A0(uint32_t index)
+{
+    const uint8_t *entry = reinterpret_cast<const uint8_t *const *>(0x00738A4C)[index];
+    return entry[0x0A];
+}
+
+/* 0x5154C0 (cdecl, two arguments: a, b; ret; returns eax): dword table at 0x00807080 indexed by b + 14 * a
+   (the original computes 7 * a, then doubles it through lea). */
+uint32_t CC_CDECL S4R_DwordTableAtBPlus14A_5154C0(uint32_t a, uint32_t b)
+{
+    return reinterpret_cast<const uint32_t *>(0x00807080)[b + a * 14];
+}
+
+/* 0x573470 (thiscall, one stack argument: the index; ret 4; returns eax): the dword at 0x10 of the record
+   base + index * 32, where base is the dword at this + 8. */
+uint32_t CC_THISCALL S4R_DwordAtRecordOffset10_573470(uint8_t *self, uint32_t index)
+{
+    uint32_t base = *reinterpret_cast<const uint32_t *>(self + 8);
+    return *reinterpret_cast<const uint32_t *>(base + (index << 5) + 0x10);
+}
+
+/* 0x572BF0 (cdecl, no argument; ret; returns eax): a counter at 0x00A31260 incremented on each call. The stored value
+   is the new count; it is returned while below 0xFF, and -1 from 0xFF on (the store happens in both cases). */
+int32_t CC_CDECL S4R_CounterIncrementCapped_572BF0()
+{
+    int32_t *counter = reinterpret_cast<int32_t *>(0x00A31260);
+    int32_t value = *counter + 1;
+    *counter = value;
+    return value < 0xFF ? value : -1;
+}
+
+/* 0x56DA40 (cdecl, no argument; ret): if the dword at 0x00A32A3C is non-zero, set the dword at 0x0066197C to 1. */
+void CC_CDECL S4R_SetFlagWhenA32A3CNonZero_56DA40()
+{
+    if (*reinterpret_cast<const uint32_t *>(0x00A32A3C) != 0)
+        *reinterpret_cast<uint32_t *>(0x0066197C) = 1;
+}
+
+/* 0x4FD3A0 (cdecl, two arguments: target, source; ret): when target is not null, copy the two dwords at source to
+   target[0] and target[1]. */
+void CC_CDECL S4R_CopyPairIfTargetNonNull_4FD3A0(uint32_t *target, const uint32_t *source)
+{
+    if (target == 0)
+        return;
+    target[0] = source[0];
+    target[1] = source[1];
+}
+
+/* 0x4FBB20 (stdcall, three arguments: a (signed), b, c; ret 0xC; returns the word zero-extended in eax): the 16-bit table at
+   0x007DB3A8 indexed by 21 * (c * 64 + b) + (a >> 4), with an arithmetic shift on a. */
+uint32_t CC_STDCALL S4R_WordTableAt21Times_4FBB20(int32_t a, uint32_t b, uint32_t c)
+{
+    int32_t index = static_cast<int32_t>(21u * ((c << 6) + b)) + (a >> 4);
+    return reinterpret_cast<const uint16_t *>(0x007DB3A8)[index];
+}

@@ -21,6 +21,22 @@ void CS4ErrorException::DtorBody()
     CS4ErrorException_BaseDestructor(this);
 }
 
+/* 0x4E3B30 (thiscall, one stack argument; ret 4; returns this). The base object is written with the import's vptr, then the
+ * dword at +4 is copied (the listing's 0x4E3AD0 with ecx = this + 4), then this class's vptr is stored. */
+void CS4ErrorException::ConstructFrom(const uint32_t *source)
+{
+    *reinterpret_cast<uintptr_t *>(this) = reinterpret_cast<uintptr_t>(IAT_PTR(0x005C1044));
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 4) = *source;
+    *reinterpret_cast<uintptr_t *>(this) = 0x005DC0F0u;
+}
+
+void *CC_THISCALL S4R_CS4ErrorException_ConstructFrom(CS4ErrorException *self, const uint32_t *source)
+{
+    self->ConstructFrom(source);
+    S4R_NO_TAIL_JUMP();
+    return self;
+}
+
 void *CS4ErrorException::DeletingDestructor(uint8_t flags)
 {
     DtorBody();

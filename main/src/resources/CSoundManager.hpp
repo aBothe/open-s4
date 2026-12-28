@@ -44,6 +44,7 @@ public:
     int      CalcVolume(int a, int b, int c);                      /* 0x4f35b0 */
     void     CalcPosition(int x, int y, int *volume, int *pan);    /* 0x4f4b20 */
     unsigned PlaySoundFX(unsigned id, int volume, int pan, int a, int loop); /* 0x4f3680 */
+    unsigned PlayLoopingGuiSound(unsigned id);                     /* 0x4f3660 (CSoundManager_Sweep9.cpp) */
     unsigned PlaySoundFXAt(unsigned id, int x, int y, int loop);   /* 0x4f35f0 */
     unsigned PlayGuiSound(unsigned id);                            /* 0x4f3640 */
     unsigned PlaySpeech(const char *file, int volume, int a);      /* 0x4f37a0 */
@@ -55,6 +56,8 @@ public:
     void     StopSounds();                                         /* 0x4f4470 */
     void     StopSample(unsigned h);                               /* 0x4f44d0 */
     bool     IsRunning(unsigned h);                                /* 0x4f4b00 */
+    static bool FadeSound(unsigned h, int volume, int ms);         /* 0x4f4660 (CSoundManager_Sweep9.cpp) */
+    static void PausePlayback(bool pause);                         /* 0x4f4ae0 (CSoundManager_Sweep9.cpp) */
     unsigned ChangePlaylist(int list);                             /* 0x4f44f0 */
     void     Update();                                             /* 0x4f4c60: ambient sounds, once per game tick */
     bool     LoadDirPlaylist(const char *dir);                     /* 0x4f38d0 */
@@ -106,5 +109,8 @@ bool     CC_THISCALL S4R_CSoundManager_LoadRacePlaylists(resources::CSoundManage
 unsigned CC_THISCALL S4R_CSoundManager_CrossFade(resources::CSoundManager *self, unsigned first, unsigned soundId, int targetVolume, int fadeTime); /* 0x4F4520 */
 unsigned CC_THISCALL S4R_CSoundManager_FadeInSound(resources::CSoundManager *self, unsigned soundId, int startVolume, int targetVolume, int fadeTime); /* 0x4F45C0 */
 const char *CC_CDECL S4R_CSoundManager_SoundName(unsigned id); /* 0x4F31E0 (cdecl; one stack argument; plain ret) */
+unsigned CC_THISCALL S4R_CSoundManager_PlayLoopingGuiSound_4F3660(resources::CSoundManager *self, unsigned id); /* 0x4F3660 (ret 4) */
+bool CC_STDCALL S4R_CSoundManager_FadeSound_4F4660(unsigned handle, int volume, int ms); /* 0x4F4660 (ret 0xC) */
+void CC_STDCALL S4R_CSoundManager_PausePlayback_4F4AE0(bool pause); /* 0x4F4AE0 (ret 4) */
 
 #endif

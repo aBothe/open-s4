@@ -22,6 +22,10 @@ public:
      * +0x14 through slot 2 of its vtable with flag 3 (when set), then frees the object when bit 0 of flags is set. Returns this. */
     void *DeletingDestructor(uint8_t flags);
 
+    /* 0x4E4BB0 (thiscall, no arguments; ret 0; the destructor body without the delete): stores the vtable and releases the pointer at
+     * +0x14 through slot 2 with flag 3. The deleting destructor runs this body first. */
+    void DestructorBody();
+
     /* 0x4E7340 (vtable slot 2 of 0x5DC41C; thiscall, no arguments; ret 0): takes the entry at the head. Returns
      * entries + head * 0x20 and moves the head on: head = (head + 1) % capacity (the division by a zero capacity faults,
      * as in the original). */
@@ -102,6 +106,7 @@ static_assert(offsetof(CRingBuffer_CEvn_Logic, tail) == 0x0C, "tail");
 static_assert(offsetof(CRingBuffer_CEvn_Logic, savedHead) == 0x10, "savedHead");
 static_assert(offsetof(CRingBuffer_CEvn_Logic, owned14) == 0x14, "owned14");
 
+void CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DestructorBody(CRingBuffer_CEvn_Logic *self); /* 0x4E4BB0 (ret 0) */
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DeletingDestructor(CRingBuffer_CEvn_Logic *self, uint8_t flags); /* 0x4E73B0 */
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_TakeHeadEntry(CRingBuffer_CEvn_Logic *self); /* 0x4E7340 */
 bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_HeadIsNotTail(const CRingBuffer_CEvn_Logic *self); /* 0x4E7360 */

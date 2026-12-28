@@ -16,12 +16,18 @@
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
-void *CRingBuffer_CEvn_Logic::DeletingDestructor(uint8_t flags)
+/* 0x4E4BB0 (thiscall, no arguments; ret 0): the body of the destructor, see the header */
+void CRingBuffer_CEvn_Logic::DestructorBody()
 {
     void *child = owned14;
     *reinterpret_cast<const void **>(this) = VTBL_CRingBuffer_CEvn_Logic;
     if (child)
         ((void (CC_THISCALL *)(void *, int))VFUNC(child, 2))(child, 3);
+}
+
+void *CRingBuffer_CEvn_Logic::DeletingDestructor(uint8_t flags)
+{
+    DestructorBody();
     if (flags & 1)
         OPERATOR_DELETE(this);
     return this;
@@ -77,6 +83,13 @@ void *CRingBuffer_CEvn_Logic::TakeSavedEntry()
     uint8_t *const entry = reinterpret_cast<uint8_t *>(owned14) + oldSaved * 0x20;
     savedHead = (oldSaved + 1) % capacity;
     return entry;
+}
+
+/* 0x4E4BB0 (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DestructorBody(CRingBuffer_CEvn_Logic *self)
+{
+    self->DestructorBody();
+    S4R_NO_TAIL_JUMP();
 }
 
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DeletingDestructor(CRingBuffer_CEvn_Logic *self, uint8_t flags)

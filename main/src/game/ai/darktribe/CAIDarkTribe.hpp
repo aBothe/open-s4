@@ -151,6 +151,9 @@ public:
        the constructor 0x4FE9A0 runs on it (thiscall, one stack argument: the player, read as a dword; ret 4), which returns the block.
        A null block gives null. The original's exception frame (it frees the block when the constructor throws) is not kept. */
     static CAIDarkTribe *Create(const uint32_t *key);
+    /* 0x4FEE60 (stdcall, one stack argument: the player; ret 4; returns the object): the same factory as Create, with the player
+       as a dword instead of the pointer; the block is freed when the constructor throws (the unwind action of the original). */
+    static CAIDarkTribe *CreateForPlayer(uint32_t player);
     /* 0x4FF6E0 (stdcall, the object; ret 4): the object's start, run by Construct: resets the tables, visits every cell, takes the
        home position and cell from the player's first building and marks the records of the building chain (see the .cpp) */
     void Start();
@@ -242,6 +245,7 @@ void CC_STDCALL S4R_CAIDarkTribe_RemoveRecord_500260(void *self, int32_t index);
 game::ai::darktribe::CAIDarkTribe *CC_THISCALL S4R_CAIDarkTribe_Construct_4FE9A0(game::ai::darktribe::CAIDarkTribe *self, uint32_t player); /* 0x4FE9A0 (thiscall, ret 4) */
 bool CC_STDCALL S4R_CAIDarkTribe_NoObjectNear_5011E0(void *self, int32_t x, int32_t y); /* 0x5011E0 (stdcall, ret 0xC) */
 game::ai::darktribe::CAIDarkTribe *CC_STDCALL S4R_CAIDarkTribe_Create_501460(const uint32_t *key); /* 0x501460 (stdcall, ret 4; returns the object) */
+game::ai::darktribe::CAIDarkTribe *CC_STDCALL S4R_CAIDarkTribe_CreateForPlayer_4FEE60(uint32_t player); /* 0x4FEE60 (stdcall, ret 4; returns the object) */
 void CC_STDCALL S4R_CAIDarkTribe_RemoveIndex_500360(void *self, int32_t index); /* 0x500360 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value); /* 0x500560 (stdcall, ret 8) */
 util::DwordVector *CC_THISCALL S4R_CAIDarkTribe_CellsConstruct_4FEAD0(util::DwordVector *self); /* 0x4FEAD0 (thiscall, no arguments; ret 0; returns self; CAIDarkTribeCells.cpp) */

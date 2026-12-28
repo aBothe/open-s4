@@ -42,7 +42,7 @@ namespace game::persistence {
 
 void RegisterClasses()
 {
-    uint8_t &registered = GAME_VAR(uint8_t, 0x006829FE);
+    uint8_t &registered = ClassesRegistered();
     if (registered != 0)
         return;
     for (const ClassEntry &entry : kClasses)

@@ -43,6 +43,11 @@ public:
 
     /* 0x40C360 (cdecl, one stack argument: the id; plain ret): the object of the id, or nullptr when the map has no such id. */
     static void *Find(uint32_t id);
+
+    /* 0x40C2D0 (cdecl, one stack argument: the input stream; plain ret): Get(ReadId(in)) */
+    static void *ReadGetObject(msvc6::IStream &in);
+    /* 0x40C2F0 (cdecl, one stack argument: the input stream; plain ret): Find(ReadId(in)) */
+    static void *ReadFindObject(msvc6::IStream &in);
 };
 
 static_assert(offsetof(CLoadedObjectMap::Node, id) == 0x0C, "key");
@@ -54,6 +59,8 @@ void CC_CDECL S4R_CLoadedObjectMap_Set(uint32_t id, void *object); /* 0x40C090 (
 uint32_t CC_CDECL S4R_CLoadedObjectMap_ReadId(msvc6::IStream *in);   /* 0x408BD0 (plain ret) */
 void *CC_CDECL S4R_CLoadedObjectMap_Get(uint32_t id);   /* 0x40C310 (plain ret) */
 void *CC_CDECL S4R_CLoadedObjectMap_Find(uint32_t id);  /* 0x40C360 (plain ret) */
+void *CC_CDECL S4R_CLoadedObjectMap_ReadGetObject(msvc6::IStream *in);  /* 0x40C2D0 (cdecl; plain ret) */
+void *CC_CDECL S4R_CLoadedObjectMap_ReadFindObject(msvc6::IStream *in); /* 0x40C2F0 (cdecl; plain ret) */
 
 /* 0x40C560 (thiscall, two stack arguments: pointers to the alloc byte and the compare byte; ret 8; returns the tree): the
    constructor of the tree at 0x682A08 (CLoadedObjectMap_Construct.cpp) */
