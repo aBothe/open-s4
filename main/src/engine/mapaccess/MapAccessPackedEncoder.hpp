@@ -10,7 +10,7 @@
  *   +0x14 accumulator: the bits not yet written, most significant bit first
  *   +0x18 bits:        the number of bits in accumulator
  * Rebuilt: 0x19C04BB0 (WriteBlockHeader), 0x19C04CE0 (EmitLiterals), 0x19C04DB0 (EmitRun), 0x19C050C0 (AddBits),
- * 0x19C05130 (Finish). WriteBlockHeader calls 0x19C048B0 (the code lengths, not rebuilt yet) by address.
+ * 0x19C05130 (Finish). WriteBlockHeader calls MapAccessModel::BuildCodeTable (0x19C048B0) on the code table.
  */
 #ifndef S4R_ENGINE_MAPACCESS_MAPACCESSPACKEDENCODER_HPP
 #define S4R_ENGINE_MAPACCESS_MAPACCESSPACKEDENCODER_HPP

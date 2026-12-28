@@ -169,6 +169,8 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
         Word(slotOffset + kSlotVectorEnd) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(slotDestination));
     }
 
+    /* listing 0x1980D353..0x1980D621: an empty output ends the call with al = 0 (false), whatever the argument vector holds */
+    bool emptyOutput = false;
     /* the scan of the records; kRestartFlag repeats it from the start (listing 0x1980D13D) */
     for (;;) {
         Byte(kRestartFlag) = 0;
@@ -285,8 +287,10 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
         /* listing 0x1980D353: nothing to do when the output is empty or holds less than one entry */
         uint8_t *outBegin = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(Word(kOutBegin)));
         if (outBegin == nullptr ||
-            ((static_cast<uint32_t>(Word(kOutEnd)) - static_cast<uint32_t>(reinterpret_cast<uintptr_t>(outBegin))) & 0xFFFFFFF0u) == 0)
+            ((static_cast<uint32_t>(Word(kOutEnd)) - static_cast<uint32_t>(reinterpret_cast<uintptr_t>(outBegin))) & 0xFFFFFFF0u) == 0) {
+            emptyOutput = true;
             break;
+        }
 
         /* listing 0x1980D373..0x1980D5A1: the slot count of the output, then the average over slot pairs or the output */
         const int32_t slotCount = reinterpret_cast<SlotCountFn>(0x1980D700u)(this, &Byte(kSlotArray), 0, arg3, arg4);
@@ -381,7 +385,7 @@ bool EcoSectorStorage::CollectKindSlotCells(int32_t key, EcoCellEntryVector *cel
 
     uint8_t *argumentBegin = cells->begin;
     const int32_t argumentCount = (argumentBegin == nullptr) ? 0 : (static_cast<int32_t>(cells->end - argumentBegin) >> 4);
-    return argumentCount > 0;
+    return !emptyOutput && argumentCount > 0;
 }
 
 /* hook thunk for 0x1980CF90: thiscall, four arguments, ret 0x10, bool in al */

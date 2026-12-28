@@ -8,7 +8,7 @@ rem build.cmd        the product DLL (main\src only)
 rem build.cmd test   the same plus the tests in main\test (S4R_TESTS, added per file by tools\compile.ps1; the main\src objects are shared with the product): the tests run from the game when
 rem                  their env var is set (S4REBUILD_ENCTEST=1, ...); see tools\test\ for the scripts that run them
 rem
-rem Sections: :findTools, :setFlags, :compileGame, :compileXmlParser, :linkDll, :buildLauncher (run in this order by :main).
+rem Sections: :findTools, :setFlags, :compileGame, :compileDependencies, :linkDll, :buildLauncher (run in this order by :main).
 setlocal
 cd /d "%~dp0"
 set TESTS=0
@@ -18,12 +18,23 @@ if /i "%~1"=="test" set TESTS=1
 call :findTools || exit /b 1
 call :setFlags
 call :compileGame || exit /b 1
-call :compileXmlParser || exit /b 1
-call :compileMixer || exit /b 1
+call :compileDependencies || exit /b 1
 call :linkDll || exit /b 1
 call :buildLauncher || exit /b 1
-del /q build\*.pdb build\*.lib 2>nul
+del /q build\*.lib 2>nul
+if "%TESTS%"=="0" call :keepSymbols
 if "%TESTS%"=="1" (echo Built build\S4Rebuild.dll with the tests and build\S4Rebuild.exe) else (echo Built build\S4Rebuild.dll and build\S4Rebuild.exe)
+exit /b 0
+
+rem ---------------------------------------------------------------------------------------------------------------------
+rem The DLL and its PDB of each commit are kept in build\symbols\<commit>, to resolve the addresses of a crash log later
+rem (the log names the commit). A later build of the same commit replaces them.
+:keepSymbols
+for /f "tokens=3" %%H in ('findstr /c:"define S4R_COMMIT_HASH" build\generated\BuildInfo.generated.hpp') do set HASH=%%~H
+if "%HASH%"=="" exit /b 0
+if not exist build\symbols\%HASH% mkdir build\symbols\%HASH%
+copy /y build\S4Rebuild.dll build\symbols\%HASH% >nul
+copy /y build\*.pdb build\symbols\%HASH% >nul
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
@@ -78,18 +89,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\compile.ps1 -Zig "%ZIG
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------
-rem The vendored AdvXMLParser and its C interface (main\src\io\xml\AdvXmlBridge.h): built for the GNU ABI with libc++
-:compileXmlParser
-for %%F in (%XMLDIR%\src\Elements.cpp %XMLDIR%\src\Reader.cpp %XMLDIR%\src\Utils.cpp %XMLDIR%\src\Writer.cpp %XMLDIR%\bridge\AdvXmlBridge.cpp) do (
-    %ZIG% c++ %XMLFLAGS% -c %%F -o build\xml\%%~nF.o || exit /b 1
-)
-exit /b 0
-
-rem ---------------------------------------------------------------------------------------------------------------------
-rem the sound output
-:compileMixer
-if not exist build\audio mkdir build\audio
-%ZIG% cc %LDFLAGS% -O2 -g0 -w -I dependencies\miniaudio -c main\src\engine\audio\Mixer.c -o %AUDIOOBJECTS% || exit /b 1
+rem The vendored AdvXMLParser with its C interface (main\src\io\xml\AdvXmlBridge.h; built for the GNU ABI with libc++) and
+rem the sound output: tools\compile_dependencies.ps1, which keeps their objects outside the working tree
+:compileDependencies
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\compile_dependencies.ps1 -Zig "%ZIG%" || exit /b 1
 exit /b 0
 
 rem ---------------------------------------------------------------------------------------------------------------------

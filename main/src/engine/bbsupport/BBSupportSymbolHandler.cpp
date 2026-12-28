@@ -53,9 +53,11 @@ void AddModuleDirectoryToAltSymbolPath(const char *directory, unsigned directory
     if (BB_strstr(path, directory) != nullptr) {
         return;
     }
+    /* the original stores the ';' one byte past the end of the path (its index is the old length + 1), so the NUL that
+       GetEnvironmentVariableA wrote at the old length stays and the variable keeps only the old path: kept as it is */
     if (pathLength != 0 && path[pathLength - 1] != ';') {
-        path[pathLength] = ';';
         pathLength++;
+        path[pathLength] = ';';
     }
     BB_memcpy(path + pathLength, directory, directoryLength);
     pathLength += directoryLength;

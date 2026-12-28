@@ -10,7 +10,8 @@
  * (ScratchBufferSize) and 0x19C03AD0 (Compress, the packer; the SEH frame is not reproduced: the body has no C++ object
  * with a destructor and nothing in it throws). The constructor's SEH frame and the destructor's frame are not reproduced
  * (see MapAccessModel.hpp).
- * Not rebuilt: 0x19C03090 (the C interface that forwards to Compress by address), 0x19C030F0 and 0x19C03130.
+ * Rebuilt too: 0x19C03090 (CompressCInterface, the C interface that forwards to Compress by address).
+ * Not rebuilt: 0x19C03130 (a constructor of an object of the unlisted function at 0x19C02630).
  */
 #ifndef S4R_ENGINE_MAPACCESS_MAPACCESSCOMPRESSOR_HPP
 #define S4R_ENGINE_MAPACCESS_MAPACCESSCOMPRESSOR_HPP
@@ -72,6 +73,7 @@ MapAccessCompressor *CC_CDECL S4R_MapAccessCompressor_New();                    
 void CC_CDECL S4R_MapAccessCompressor_Delete(MapAccessCompressor *self);                      /* 0x19C030B0 (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_MapAccessCompressor_ScratchBufferSize(uint32_t bytes);               /* 0x19C03080 (cdecl, ret 0) */
 int32_t CC_THISCALL S4R_MapAccessCompressor_Compress(MapAccessCompressor *self, uint8_t *out, const uint8_t *in, uint32_t size); /* 0x19C03AD0 (thiscall, ret 0xC) */
+int32_t CC_CDECL S4R_MapAccessCompressor_CompressCInterface(MapAccessCompressor *self, uint8_t *out, const uint8_t *in, uint32_t size); /* 0x19C03090 (cdecl, ret 0) */
 
 } /* namespace mapaccess */
 } /* namespace engine */

@@ -8,6 +8,7 @@
 #include "msvc6.h"
 #include "engine/mapaccess/MapAccessPackedSymbol.hpp"
 #include "engine/mapaccess/MapAccessPackedCode.hpp"
+#include "engine/mapaccess/MapAccessModel.hpp"
 #include "engine/mapaccess/MapAccessPackedCodeTable.hpp"
 #include "engine/mapaccess/MapAccessPackedEncoder.hpp"
 
@@ -16,10 +17,6 @@ namespace mapaccess {
 
 namespace {
 
-/* 0x19C048B0 (thiscall, one argument: the 16 code lengths written out; ret 4; ecx = the code table): the code lengths.
-   Open (not rebuilt yet), called by address from WriteBlockHeader */
-typedef void(CC_THISCALL *CodeLengthsFunction)(MapAccessPackedCodeTable *codeTable, int32_t *lengths);
-const uintptr_t kCodeLengthsAddress = 0x19C048B0;
 /* the table of the match lengths (12-byte entries): by (length - 8) / 2 for the medium lengths, by (length - 0x26) / 32 for the long */
 const uintptr_t kMatchEntriesAddress = 0x19C094A8;
 /* the table of the distances (8-byte entries), by the distance's top bits */
@@ -156,7 +153,8 @@ void MapAccessPackedEncoder::WriteBlockHeader()
     AddBits(newTableCode.length, newTableCode.code);
 
     int32_t lengths[16];
-    reinterpret_cast<CodeLengthsFunction>(kCodeLengthsAddress)(codeTable, lengths);
+    /* the code table is the model's object (the same layout, see MapAccessPackedCodeTable.hpp) */
+    reinterpret_cast<MapAccessModel *>(codeTable)->BuildCodeTable(lengths);
     int32_t previous = 0;
     for (int index = 0; index < 16; index++) {
         int32_t delta = lengths[index] - previous + 1;

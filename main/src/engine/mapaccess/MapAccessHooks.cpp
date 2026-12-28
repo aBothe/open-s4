@@ -3,7 +3,7 @@
  * {original entry, its first 5 bytes, the replacement, the S4REBUILD_SKIP tag}. The expected bytes were read with pefile from
  * MapAccess.dll. Each entry was checked against the listing (ret N, stores, order, return values, IAT slots).
  * Also hooked: the CRC (0x19C025C0), the chunk check (0x19C02190) and the catalog's AddRecord, InitSetup and RemoveRecord (0x19C02A00,
- * 0x19C02AA0, 0x19C02AF0).
+ * 0x19C02AA0, 0x19C02AF0), the compressor's and the decoder's C interfaces (0x19C03090, 0x19C030F0) and BuildCodeTable (0x19C048B0).
  * Not hooked: MA_OpenMapFile (0x19C01130, SEH frame, not rebuilt yet). MA_GetPlayerData (0x19C01ED0) and MA_GetMapProperty (0x19C02330)
  * are hooked; their catalog callees (0x19C02BA0 .. 0x19C02D70) are read directly by the port and are not hooked.
  * The static initialiser at 0x19C01000 and the catalog constructor (0x19C028A0 / 0x19C028B0) run before any hook is installed, so
@@ -158,6 +158,9 @@ const engine::DllHook kHooks[] = {
     {0x19C052D0, {0x6A, 0xFF, 0x68, 0x98, 0x68}, reinterpret_cast<void *>(S4R_MapAccessPackedDecoder_Construct), "MapAccess::MapAccessPackedDecoder::Construct (0x19C052D0)"},
     {0x19C05340, {0x6A, 0xFF, 0x68, 0xB8, 0x68}, reinterpret_cast<void *>(S4R_MapAccessPackedDecoder_Destruct), "MapAccess::MapAccessPackedDecoder::Destruct (0x19C05340)"},
     {0x19C053A0, {0x81, 0xEC, 0x64, 0x04, 0x00}, reinterpret_cast<void *>(S4R_MapAccessPackedDecoder_Decode), "MapAccess::MapAccessPackedDecoder::Decode (0x19C053A0)"},
+    {0x19C03090, {0x8B, 0x44, 0x24, 0x10, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessCompressor_CompressCInterface), "MapAccess::MapAccessCompressor::CompressCInterface (0x19C03090)"},
+    {0x19C030F0, {0x8B, 0x44, 0x24, 0x14, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessPackedDecoder_DecodeCInterface), "MapAccess::MapAccessPackedDecoder::DecodeCInterface (0x19C030F0)"},
+    {0x19C048B0, {0x81, 0xEC, 0x6C, 0x04, 0x00}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessModel_BuildCodeTable), "MapAccess::MapAccessModel::BuildCodeTable (0x19C048B0)"},
 };
 
 } /* namespace */

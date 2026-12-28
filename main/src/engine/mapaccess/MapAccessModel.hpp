@@ -6,8 +6,8 @@
  *   +0x08 symbols: 274 dwords (0x448 bytes) copied from the table at 0x19C09060 by Construct; Rescale writes
  *                  (symbol index in the low word, count in the high word) into them and sorts them
  * Rebuilt: 0x19C047F0 (Construct), 0x19C04690 (AllocateCounts), 0x19C046C0 (FreeCounts), 0x19C04860 (Destruct),
- * 0x19C046D0 (SortSymbols) and 0x19C04790 (Rescale). Not rebuilt: 0x19C048B0, 0x19C04BB0 and 0x19C04CE0 (the model update,
- * their callers of Rescale). The constructor's SEH frame and the destructor's frame are not reproduced: no exception
+ * 0x19C046D0 (SortSymbols), 0x19C04790 (Rescale) and 0x19C048B0 (BuildCodeTable). Not rebuilt: the model update's callers
+ * 0x19C04BB0 (WriteBlockHeader, hooked in the encoder) and 0x19C04CE0 (EmitLiterals, hooked in the encoder). The constructor's SEH frame and the destructor's frame are not reproduced: no exception
  * passes through them in the game (operator new returns null).
  */
 #ifndef S4R_ENGINE_MAPACCESS_MAPACCESSMODEL_HPP
@@ -54,6 +54,11 @@ public:
     /* 0x19C04790 (thiscall, one argument out; ret 4; returns the sum of the counts): writes out[i] = (i, count i) for the 274
        symbols, halves every count (arithmetic shift), then SortSymbols(out - 1, 274). The sum is taken before the halving */
     int32_t Rescale(uint32_t *out);
+
+    /* 0x19C048B0 (thiscall, one argument: lengths, the 16 code lengths written out; ret 4). Rescale, then the 16 code lengths
+       of the symbols by their counts, and the code of every symbol into symbols (length + 4 in the low word, the code in the
+       high word). Defined in MapAccessModel_BuildCodeTable.cpp. */
+    void BuildCodeTable(int32_t *lengths);
 };
 
 static_assert(sizeof(MapAccessModel) == 12, "MapAccessModel is 12 bytes");
@@ -68,6 +73,7 @@ void CC_THISCALL S4R_MapAccessModel_FreeCounts(MapAccessModel *self);           
 void CC_THISCALL S4R_MapAccessModel_Destruct(MapAccessModel *self);                           /* 0x19C04860 (thiscall, ret 0) */
 void CC_CDECL S4R_MapAccessModel_SortSymbols(uint32_t *base, int32_t count);                  /* 0x19C046D0 (cdecl, ret 0) */
 int32_t CC_THISCALL S4R_MapAccessModel_Rescale(MapAccessModel *self, uint32_t *out);         /* 0x19C04790 (thiscall, ret 4) */
+void CC_THISCALL S4R_MapAccessModel_BuildCodeTable(MapAccessModel *self, int32_t *lengths);  /* 0x19C048B0 (thiscall, ret 4) */
 
 } /* namespace mapaccess */
 } /* namespace engine */

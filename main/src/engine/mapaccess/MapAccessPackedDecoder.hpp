@@ -9,7 +9,7 @@
  *   +0x94 bitCount:  the bits in the buffer
  * Rebuilt: 0x19C052D0 (Construct), 0x19C05340 (Destruct), 0x19C053A0 (Decode), and the table's 0x19C05200 (Table::Construct)
  * and 0x19C05270 (Table::Destruct). The constructor's and destructor's SEH frames are not reproduced (no exception passes).
- * Not rebuilt: 0x19C030F0 (the wrapper that calls Decode) and 0x19C030D0 (the object's creation).
+ * Rebuilt too: 0x19C030F0 (DecodeCInterface, the cdecl wrapper that calls Decode). Not rebuilt: 0x19C030D0 (the object's creation).
  */
 #ifndef S4R_ENGINE_MAPACCESS_MAPACCESSPACKEDDECODER_HPP
 #define S4R_ENGINE_MAPACCESS_MAPACCESSPACKEDDECODER_HPP
@@ -96,6 +96,8 @@ MapAccessPackedDecoder *CC_THISCALL S4R_MapAccessPackedDecoder_Construct(MapAcce
 void CC_THISCALL S4R_MapAccessPackedDecoder_Destruct(MapAccessPackedDecoder *self);                                        /* 0x19C05340 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_MapAccessPackedDecoder_Decode(MapAccessPackedDecoder *self, uint8_t *dst, int32_t *destinationLeft,
                                                    const uint8_t *in, int32_t *inLeft);                                    /* 0x19C053A0 (thiscall, ret 0x10) */
+uint32_t CC_CDECL S4R_MapAccessPackedDecoder_DecodeCInterface(MapAccessPackedDecoder *self, uint8_t *dst, int32_t *destinationLeft,
+                                                              const uint8_t *in, int32_t *inLeft); /* 0x19C030F0 (cdecl, ret 0) */
 
 } /* namespace mapaccess */
 } /* namespace engine */

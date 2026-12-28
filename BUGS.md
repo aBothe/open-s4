@@ -294,5 +294,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 288 | Stream value reader for `double` 0x408C60 | The token is read into a 256-byte buffer without a length check: a token of 255 bytes or more overruns it. | kept |
 | 289 | Object id reader 0x40C470 | With a null stream it still reads the dword at address 4 and faults. | kept |
 | 290 | 0x420600 | The store overwrites a row of the table and has no other effect; the result is always 0x50. | kept |
+| 291 | BB_Support.dll symbol path 0x180027AD | The `;` before the module directory is written one byte past the end of the old value, so the old NUL stays and the directory never becomes part of the symbol path variable. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).
