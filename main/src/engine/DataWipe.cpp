@@ -5,18 +5,21 @@
 #include <string.h>
 
 #include "engine/DataWipe.hpp"
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 
 namespace engine {
 namespace {
 
-/* data that stays in the exe for a reason: accesses inside are not reported (addresses of the running exe) */
+/* data that stays in the exe for a reason: accesses inside are not reported (addresses of 2.50.1516: tools/dataallow.py; other
+ * builds have no list yet, so everything is reported there) */
 struct AllowedData {
     uintptr_t   first;
     uintptr_t   end;
     const char *reason;
 };
 constexpr AllowedData kAllowed[] = {
+#include "engine/versions/DataAllow1516.inc"
     {0, 0, ""},
 };
 
@@ -51,9 +54,10 @@ LONG CALLBACK OnAccess(EXCEPTION_POINTERS *info)
         return EXCEPTION_CONTINUE_SEARCH;
     DWORD old;
     VirtualProtect(reinterpret_cast<void *>(address & ~0xFFFu), 0x1000, PAGE_READWRITE, &old);
-    for (const AllowedData &allowed : kAllowed)
-        if (address >= allowed.first && address < allowed.end)
-            return EXCEPTION_CONTINUE_EXECUTION;
+    if (RunningExeBuild() == ExeBuild::Reference)
+        for (const AllowedData &allowed : kAllowed)
+            if (address >= allowed.first && address < allowed.end)
+                return EXCEPTION_CONTINUE_EXECUTION;
     const uintptr_t instruction = reinterpret_cast<uintptr_t>(record->ExceptionAddress);
     if (FirstTime(address, instruction)) {
         HMODULE module = NULL;

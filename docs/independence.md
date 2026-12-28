@@ -123,6 +123,12 @@ in a closed page fails without a log line.
 First run (2026-12-28, roman01, 50 ms, seed trace unchanged): 2266 dwords accessed, 2259 of them from the rebuilt code,
 3 from the exe's own code, 4 from the C++ runtime. The static initializers run before the first round and are not in it.
 
+`tools/dataallow.py` turns the logs into the allow list (`engine/versions/DataAllow1516.inc`, 1516 only) and prints the
+to-do list. Allowed: RTTI type descriptors, and dwords that are not zero in the file with no write seen (a sample, so a
+table written only on an untested path would be listed wrongly). From the two seed trace maps (roman01 and dark-test,
+2026-12-29): 2861 dwords accessed, 104 allowed, 2757 to do, of which 2738 are zero in the file (globals and static
+objects, points 3 and 4) and 19 are initialised and written. Menus, saving and loading are not in these logs.
+
 ## Wipe test (point 4)
 
 `S4REBUILD_WIPE=1` (no skipped hooks; 1516 and 1508, each with its own starts and allow list) fills every function of the exe with `int3`: hooked ones behind the 5-byte jump,
