@@ -16,7 +16,7 @@ class CGroupMgr {
 public:
     /* 0x62C8DC: the pointer to the group manager (statically 0x733B00, the object that gets the vtable 0x5CC298). Other
        code calls its slots with an object id and saves it as the GROUPS chunk. */
-    static CGroupMgr *Current() { return GAME_VAR(CGroupMgr *, EXE_ADDRESS(0x0062C8DC)); }
+    static CGroupMgr *Current() { return GAME_VAR(CGroupMgr *, 0x0062C8DCu); }
 
     /* 0x475020 (cdecl, no arguments; ret 0): the static initialiser of the object at 0x733B00 (Instance()): the entries' dwords at +0x68
      * are cleared, then the vptr 0x5CC298 is stored (CGroupMgr_InitializeInstance.cpp) */
@@ -194,7 +194,7 @@ public:
     }
 
     /* the group manager object at 0x733B00 (it gets its vtable 0x5CC298 at 0x475048) */
-    static CGroupMgr &Instance() { return *reinterpret_cast<CGroupMgr *>(EXE_ADDRESS(0x00733B00)); }
+    static CGroupMgr &Instance() { return *reinterpret_cast<CGroupMgr *>(0x00733B00u); }
 
     /* 0x4749F0 (thiscall on the manager, ecx; three stack arguments (exchange, flag, unused); ret 0xC; no result: the callers do
      * not read eax, see CGroupMgr.cpp). The exchange, cast to CGroupSideBarInfo (__RTDynamicCast), gets Reset (slot 0) and then

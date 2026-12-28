@@ -11,7 +11,6 @@
  * Every function documents the original address it replaces. The globals are the ones CheckSystem
  * clears (util::SSystemInfo::Block(), 0x7B8AD8 .. 0x7B8B33).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/MessageBox.hpp"
 #include "CpuProbe.hpp"
@@ -336,5 +335,5 @@ void CC_CDECL S4R_ShowFatalError(const char *text)
     HWND active = GetActiveWindow();
     if (active != NULL)
         owner = GetLastActivePopup(active);
-    util::ShowMessage(owner, text, (LPCSTR)EXE_ADDRESS(0x00651AB4), 0x52010);
+    util::ShowMessage(owner, text, (LPCSTR)0x00651AB4u, 0x52010);
 }

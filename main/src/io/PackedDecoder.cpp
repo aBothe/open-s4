@@ -17,7 +17,6 @@
  * The per-file read of the archive is 0x59DB70 (CLibraryArchive::ReadEntry); it checks the record with the checksum 0x59EA20,
  * the same CRC-16 as the chunk records (S4R_RecordChecksum). The loader's file reads call the driver through 0x59DD00.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "io/PackedDecoder.hpp"
@@ -31,12 +30,12 @@ namespace io {
 
 namespace {
 
-#define PK_FIRST_GROUPS  ((const uint32_t *)EXE_ADDRESS(0x00667B60))   /* 32 dwords: the 16 groups of the first table */
-#define PK_FIRST_SORTED  ((const uint32_t *)EXE_ADDRESS(0x00667BE0))   /* 137 dwords (274 words): the symbols of the first table */
-#define PK_LEN_BITS      ((const int32_t *)EXE_ADDRESS(0x006675C8))    /* 8-byte entries by symbol: extra bits (i32) +0 */
-#define PK_LEN_BASE      ((const int32_t *)EXE_ADDRESS(0x006675CC))    /* the same entries: base (i32) +4 */
-#define PK_DIST_BITS     ((const int32_t *)EXE_ADDRESS(0x00667E48))    /* 8-byte entries by slot: extra bits (i32) +0 */
-#define PK_DIST_BASE     ((const int32_t *)EXE_ADDRESS(0x00667E4C))    /* the same entries: base (i32) +4 */
+#define PK_FIRST_GROUPS  ((const uint32_t *)0x00667B60u)   /* 32 dwords: the 16 groups of the first table */
+#define PK_FIRST_SORTED  ((const uint32_t *)0x00667BE0u)   /* 137 dwords (274 words): the symbols of the first table */
+#define PK_LEN_BITS      ((const int32_t *)0x006675C8u)    /* 8-byte entries by symbol: extra bits (i32) +0 */
+#define PK_LEN_BASE      ((const int32_t *)0x006675CCu)    /* the same entries: base (i32) +4 */
+#define PK_DIST_BITS     ((const int32_t *)0x00667E48u)    /* 8-byte entries by slot: extra bits (i32) +0 */
+#define PK_DIST_BASE     ((const int32_t *)0x00667E4Cu)    /* the same entries: base (i32) +4 */
 
 /* copies n bytes of the window at src (wrapping at 0x10000) to dst */
 void WindowToDst(const uint8_t *win, unsigned src, uint8_t *dst, unsigned n)

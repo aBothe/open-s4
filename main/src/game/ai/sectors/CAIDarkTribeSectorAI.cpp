@@ -33,7 +33,6 @@
  * The eight embedded sub-objects are called through their own vtables as stdcall (the object, then the stream): Load through
  * slot 3, Save through slot 4.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -127,7 +126,7 @@ void CAIDarkTribeSectorAI::Entries16::Release()
 void CAIDarkTribeSectorAI::DtorBody()
 {
     char *base = reinterpret_cast<char *>(this);
-    *reinterpret_cast<uint32_t *>(base + 0x00) = EXE_ADDRESS(0x005F7178);
+    *reinterpret_cast<uint32_t *>(base + 0x00) = 0x005F7178u;
     void *part = *reinterpret_cast<void **>(base + kPart414);
     if (part != nullptr) {
         void **vtable = *reinterpret_cast<void ***>(part);
@@ -277,19 +276,19 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t i
             *reinterpret_cast<uint32_t *>(base + offset + 0x28) = 0;
         *reinterpret_cast<uint32_t *>(base + offset) = vtable;
     };
-    agent(kPart14C, EXE_ADDRESS(0x0065FA64u), EXE_ADDRESS(0x005F7238u), false); /* dark gardeners */
-    agent(kPart174, EXE_ADDRESS(0x0065FA54u), EXE_ADDRESS(0x005F7220u), false); /* mushroom farms */
-    agent(kPart19C, EXE_ADDRESS(0x0065FA3Cu), EXE_ADDRESS(0x005F7208u), false); /* dark tribe recruitment */
-    agent(kPart1C4, EXE_ADDRESS(0x0065FA34u), EXE_ADDRESS(0x005F71F0u), false); /* shamans */
-    agent(kPart1EC, EXE_ADDRESS(0x0065FA28u), EXE_ADDRESS(0x005F71D8u), false); /* manakopters */
-    agent(kPart214, EXE_ADDRESS(0x0065FA0Cu), EXE_ADDRESS(0x005F71C0u), true);  /* dark tribe squad manager */
-    agent(kPart240, EXE_ADDRESS(0x0065F9FCu), EXE_ADDRESS(0x005F71A8u), true);  /* manakopterhalls */
+    agent(kPart14C, 0x0065FA64u, 0x005F7238u, false); /* dark gardeners */
+    agent(kPart174, 0x0065FA54u, 0x005F7220u, false); /* mushroom farms */
+    agent(kPart19C, 0x0065FA3Cu, 0x005F7208u, false); /* dark tribe recruitment */
+    agent(kPart1C4, 0x0065FA34u, 0x005F71F0u, false); /* shamans */
+    agent(kPart1EC, 0x0065FA28u, 0x005F71D8u, false); /* manakopters */
+    agent(kPart214, 0x0065FA0Cu, 0x005F71C0u, true);  /* dark tribe squad manager */
+    agent(kPart240, 0x0065F9FCu, 0x005F71A8u, true);  /* manakopterhalls */
 
     /* five task forces; the player index is read from the secondary base for each one */
     auto force = [base, secondary](uint32_t offset) {
         reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + offset)->Construct(
             *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC), 1, 1, 0x80000000u);
-        *reinterpret_cast<uint32_t *>(base + offset) = EXE_ADDRESS(0x005F6958u);
+        *reinterpret_cast<uint32_t *>(base + offset) = 0x005F6958u;
     };
     force(kPart26C);
     force(kPart2BC);
@@ -297,7 +296,7 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t i
     force(kPart35C);
     force(kPart3AC);
     reinterpret_cast<game::ai::CAIEventQueue *>(base + kPart3FC)->Construct();
-    vptr = EXE_ADDRESS(0x005F7178u);
+    vptr = 0x005F7178u;
 
     /* the agents are registered in the original's order (RegisterAgent, 0x511850: the agent, 0x64, 0x100, 8) */
     const uint32_t order[8] = {kPart19C, kPart14C, kPart1C4, kPart1EC, kPart214, kPart174, kPart108, kPart240};

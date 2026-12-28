@@ -12,23 +12,22 @@
  *       if c: building's virtual slot 3 (+0xC) on building.
  *   map->ReleaseChunk(chunkId, 0) (0x404780, thiscall, ret 8); chunkRecordsLoading = 0.
  * The virtual call on the building is left virtual on purpose: its target is not known to be a direct call. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/BuildingListsChunkRecords.hpp"
 #include "game/buildings/BuildingChunkRecord.hpp"
 
 namespace {
 
-const uintptr_t kBuildingTableAddress = EXE_ADDRESS(0x00738A4Cu);   /* dword pointers to the buildings, indexed by building id */
+const uintptr_t kBuildingTableAddress = 0x00738A4Cu;   /* dword pointers to the buildings, indexed by building id */
 constexpr uintptr_t kRecordStride = 0x14u;                   /* bytes per record of the chunk */
-const uintptr_t kFindChunkCallee = EXE_ADDRESS(0x004043E0u);          /* thiscall on the map (chunk id, 0, &count, 0); ret 0x10 */
-const uintptr_t kPlaceBuildingCallee = EXE_ADDRESS(0x00424750u);      /* thiscall (x, y, player, type, 0); ret 0x14 */
-const uintptr_t kStateTestCallee = EXE_ADDRESS(0x004262E0u);          /* cdecl (word); returns bool */
-const uintptr_t kMarkCallee = EXE_ADDRESS(0x00426C20u);               /* thiscall (building id, k); ret 8 */
-const uintptr_t kTypeTestACallee = EXE_ADDRESS(0x00426310u);          /* cdecl (type); returns bool */
-const uintptr_t kTypeTestCCallee = EXE_ADDRESS(0x00426340u);          /* cdecl (type); returns bool */
-const uintptr_t kRoleMarkCallee = EXE_ADDRESS(0x0042A690u);           /* thiscall on building->[+0x58] (building); ret 4 */
-const uintptr_t kReleaseChunkCallee = EXE_ADDRESS(0x00404780u);       /* thiscall on the map (chunk id, 0); ret 8 */
+const uintptr_t kFindChunkCallee = 0x004043E0u;          /* thiscall on the map (chunk id, 0, &count, 0); ret 0x10 */
+const uintptr_t kPlaceBuildingCallee = 0x00424750u;      /* thiscall (x, y, player, type, 0); ret 0x14 */
+const uintptr_t kStateTestCallee = 0x004262E0u;          /* cdecl (word); returns bool */
+const uintptr_t kMarkCallee = 0x00426C20u;               /* thiscall (building id, k); ret 8 */
+const uintptr_t kTypeTestACallee = 0x00426310u;          /* cdecl (type); returns bool */
+const uintptr_t kTypeTestCCallee = 0x00426340u;          /* cdecl (type); returns bool */
+const uintptr_t kRoleMarkCallee = 0x0042A690u;           /* thiscall on building->[+0x58] (building); ret 4 */
+const uintptr_t kReleaseChunkCallee = 0x00404780u;       /* thiscall on the map (chunk id, 0); ret 8 */
 
 constexpr uintptr_t kBuildingStateWordOffset = 0x0Cu;        /* word read by 0x4262E0 */
 constexpr uintptr_t kBuildingRoleOffset = 0x58u;             /* dword: the role object of the building */

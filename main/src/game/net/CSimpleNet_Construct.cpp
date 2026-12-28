@@ -14,7 +14,6 @@
  *   The unwind actions of the original's SEH frame (FuncInfo 0x61BF18) are kept as guards: the address list (state 0, FreeList),
  *   the resend list (state 1, FreeList), the message (state 2, ReleaseShared) and the temporary string (state 3, destructor).
  */
-#include "engine/ExeImage.hpp"
 #include "game/net/CSimpleNet.hpp"
 #include "UnwindGuard.hpp"
 #include "msvc6_msvcp.h"
@@ -24,11 +23,11 @@ namespace game::net {
 namespace {
 
 /* the vtable stored first by the constructor (a base part; nothing reads the vtable before it is replaced) */
-const void *const kBaseVtable = reinterpret_cast<const void *>(EXE_ADDRESS(0x00604518));
+const void *const kBaseVtable = reinterpret_cast<const void *>(0x00604518u);
 /* the class vtable, stored once the sentinels and the message are set */
-const void *const kCSimpleNetVtable = reinterpret_cast<const void *>(EXE_ADDRESS(0x006044AC));
+const void *const kCSimpleNetVtable = reinterpret_cast<const void *>(0x006044ACu);
 /* the text the message starts from: the zero-filled tail of .data, see CSimpleNet.hpp (read at run time, not assumed empty) */
-const char *const kLiteralText = reinterpret_cast<const char *>(EXE_ADDRESS(0x006829C4));
+const char *const kLiteralText = reinterpret_cast<const char *>(0x006829C4u);
 /* the sizes of the nodes of the two list sentinels: the address list's node, and the resend list's node (a SendBlock and its links) */
 constexpr uint32_t kAddressListSentinelBytes = 0xAC;
 constexpr uint32_t kResendListSentinelBytes = 0x81C;

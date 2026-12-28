@@ -24,10 +24,10 @@ public:
     uint32_t  pitch;       /* +0x20: of the locked image, in pixels */
     uint16_t *pixels;      /* +0x24 */
 
-    static CLocalStatisticGraph &Instance() { return GAME_VAR(CLocalStatisticGraph, EXE_ADDRESS(0x00A30CC0)); }
+    static CLocalStatisticGraph &Instance() { return GAME_VAR(CLocalStatisticGraph, 0x00A30CC0u); }
 
     /* 0x6029FC: the constant 179, the height of the plot area in pixels (the axis marks and the curves use it) */
-    static const float &Height() { return GAME_VAR(const float, EXE_ADDRESS(0x006029FC)); }
+    static const float &Height() { return GAME_VAR(const float, 0x006029FCu); }
 
     /* 0x5687D0 (cdecl, no arguments: static object; ret 0; no caller reads eax): draws the graph into the owner image 0x5BF */
     void Draw();

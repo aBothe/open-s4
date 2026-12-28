@@ -11,7 +11,7 @@ namespace util {
 
 struct BlockPool {
     /* the pool object at 0x731EF8 (the vehicles' pool) */
-    static BlockPool &Instance() { return GAME_VAR(BlockPool, EXE_ADDRESS(0x00731EF8)); }
+    static BlockPool &Instance() { return GAME_VAR(BlockPool, 0x00731EF8u); }
     int      blockSize;   /* +0x00: the size of a block (an allocation may not be larger) */
     int      tailOffset;  /* +0x04: the distance from a marked block to its tail mark (read by Mark) */
     int      perChunk;    /* +0x08: the blocks of a new chunk */
@@ -58,7 +58,7 @@ struct BlockPool {
     void Unmark(void **local) __attribute__((noinline));
 
     /* 0x60C4C8: the throw info of a const char * exception (the "Sizes mismatch." and the block overrun messages) */
-    static const void *ConstCharThrowInfo() { return reinterpret_cast<const void *>(EXE_ADDRESS(0x0060C4C8u)); }
+    static const void *ConstCharThrowInfo() { return reinterpret_cast<const void *>(0x0060C4C8u); }
 };
 
 static_assert(sizeof(BlockPool) == 0x18, "pool size");

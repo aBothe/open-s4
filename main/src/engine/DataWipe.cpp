@@ -5,7 +5,6 @@
 #include <string.h>
 
 #include "engine/DataWipe.hpp"
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 
 namespace engine {
@@ -54,10 +53,9 @@ LONG CALLBACK OnAccess(EXCEPTION_POINTERS *info)
         return EXCEPTION_CONTINUE_SEARCH;
     DWORD old;
     VirtualProtect(reinterpret_cast<void *>(address & ~0xFFFu), 0x1000, PAGE_READWRITE, &old);
-    if (RunningExeBuild() == ExeBuild::Reference)
-        for (const AllowedData &allowed : kAllowed)
-            if (address >= allowed.first && address < allowed.end)
-                return EXCEPTION_CONTINUE_EXECUTION;
+    for (const AllowedData &allowed : kAllowed)
+        if (address >= allowed.first && address < allowed.end)
+            return EXCEPTION_CONTINUE_EXECUTION;
     const uintptr_t instruction = reinterpret_cast<uintptr_t>(record->ExceptionAddress);
     if (FirstTime(address, instruction)) {
         HMODULE module = NULL;

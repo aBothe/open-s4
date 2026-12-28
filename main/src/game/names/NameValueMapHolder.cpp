@@ -12,11 +12,11 @@ namespace game::names {
 namespace {
 
 /* the holder is a global at a fixed address; bit 0 of the guard byte means it is made */
-const uintptr_t kHolderAddress = EXE_ADDRESS(0x00779878u);
-const uintptr_t kGuardAddress = EXE_ADDRESS(0x00779870u);
+const uintptr_t kHolderAddress = 0x00779878u;
+const uintptr_t kGuardAddress = 0x00779870u;
 /* 0x48FBC0: the destructor body of CNameValueMap (thiscall, no arguments; ret 0; not rebuilt) */
 typedef void (CC_THISCALL *NameValueMapDestructorFn)(CNameValueMap *self);
-const uintptr_t kNameValueMapDestructorAddress = EXE_ADDRESS(0x0048FBC0u);
+const uintptr_t kNameValueMapDestructorAddress = 0x0048FBC0u;
 
 } /* namespace */
 

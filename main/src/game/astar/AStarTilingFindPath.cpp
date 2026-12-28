@@ -19,7 +19,6 @@
  * the cost dword, the parent word at +4, the closed byte at +6, the cost byte at +7), 0x50 the popped tile, A1..A4 the
  * arguments. The original's push instructions shift its esp-relative operands by 4; the offsets here are the frame's own.
  */
-#include "engine/ExeImage.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
@@ -97,7 +96,7 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
     if ((eax & 0x20) != 0) {
         edx = eax & 0xF;
         ecx = CostFnAddress(S4R_AStarTiling_DistanceScaled);
-        G32(EXE_ADDRESS(0x0081FE0C)) = static_cast<uint32_t>(::game::CPlayerManager::Team(static_cast<int>(edx)));
+        G32(0x0081FE0Cu) = static_cast<uint32_t>(::game::CPlayerManager::Team(static_cast<int>(edx)));
     }
     AStarTiling::ModeDistanceFn() = ecx;
     ecx = static_cast<uint32_t>(static_cast<int32_t>(eax) >> 8) & 7;
@@ -138,19 +137,19 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
             edi = CostFnAddress(S4R_AStarTiling_PathCoastConstruct);
             AStarTiling::ModeCostFn() = CostFnAddress(S4R_AStarTiling_KindCost);
             AStarTiling::ModePathFn() = edi;
-            ebp = EXE_ADDRESS(0x005F7C70);
+            ebp = 0x005F7C70u;
             goto l_common_518A1E;
         case 4:   /* 0x51891D */
             edi = CostFnAddress(S4R_AStarTiling_PathSkipFlagged);
             AStarTiling::ModeCostFn() = CostFnAddress(S4R_AStarTiling_DirectionCost);
             AStarTiling::ModePathFn() = edi;
-            ebp = EXE_ADDRESS(0x005F7C90);
+            ebp = 0x005F7C90u;
             goto l_common_518A1E;
         case 5:   /* 0x51893C */
             ecx = eax & 0xF;
             edi = CostFnAddress(S4R_AStarTiling_PathGoalOnly);
             ebp = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&AStarTiling::ModeSlot()));
-            G32(EXE_ADDRESS(0x0081FE28)) = ecx;
+            G32(0x0081FE28u) = ecx;
             AStarTiling::ModeSlot() = 0x2C000000;
             ecx = game::ai::AIMaskTables::SearchMasks()[ecx];
             AStarTiling::ModeCostFn() = CostFnAddress(S4R_AStarTiling_ZeroCost);
@@ -171,7 +170,7 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
             AStarTiling::ModePathFn() = edi;
             AStarTiling::ModeSlotPointer() = ebp;
             AStarTiling::ModeDistanceFn() = CostFnAddress(S4R_AStarTiling_DistanceQuarter);
-            G32(EXE_ADDRESS(0x0081FE14)) = edx;
+            G32(0x0081FE14u) = edx;
             AStarTiling::LevelMask() = ecx;
             goto l_after_mode_518A24;
         }
@@ -232,7 +231,7 @@ int AStarTiling::FindPath(game::map::MapPosition start, game::map::MapPosition g
     esi = FR32(A1);
     ebp = FR32(A2);                /* the goal (x in the low word, y in the high word) */
 
-    G32(EXE_ADDRESS(0x0081FE34)) = esi;
+    G32(0x0081FE34u) = esi;
     AStarTiling::GoalPosition() = ebp;
     edx = static_cast<uint32_t>(static_cast<int32_t>(esi) >> 16);
     edx = static_cast<uint32_t>(static_cast<int32_t>(edx) * MapWidth());

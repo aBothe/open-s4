@@ -1,25 +1,30 @@
 /* game/CCDDrive.cpp - the CD drive check (0x4DFE10, 0x4DFE50, 0x4DFDC0), see game/CCDDrive.hpp */
-#include "engine/ExeImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "game/CCDDrive.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_msvcp.h"
 
-#define S4R_CCDDRIVE_NAMES ((const char *const *)EXE_ADDRESS(0x005DA904))
-/* the table of CD file names has one more entry in 2.50.1516 (0x5DA904-0x5DA928) than in 2.50.1508 */
-#define S4R_CCDDRIVE_NAME_COUNT engine::ForBuild(9, 8)
+#define S4R_CCDDRIVE_NAMES ((const char *const *)0x005DA904u)
+#define S4R_CCDDRIVE_NAME_COUNT 9 /* the table of CD file names, 0x5DA904-0x5DA928 */
+/* the directory between drive and name (0x5DA928) */
+#define S4R_CCDDRIVE_SUBDIR ((const char *)0x005DA928u)
+
+namespace {
+/* 2.50.1516 exists with two CD searches, which differ in 26 bytes: the exe with a CD check (the patched disc editions) has the
+ * directory "S4" and the path formats with a colon, the exe without (GOG) an empty directory and no colon. The rebuild behaves as
+ * the running exe does. */
+bool HasCdCheck() { return S4R_CCDDRIVE_SUBDIR[0] != '\0'; }
+} // namespace
 
 /* the vtable of CCDDrive (RTTI ".?AVCCDDrive@@") */
-static inline const uintptr_t kCCDDriveVtable = EXE_ADDRESS(0x005DA930);
+static inline const uintptr_t kCCDDriveVtable = 0x005DA930u;
 
 /* 0x4DFDA0 (thiscall, no arguments, ret 0; this comes back in eax): stores the vtable, zeroes the cache at +4 and the letter bytes
- * at +8: nine in 2.50.1516, eight in 2.50.1508 (its ninth byte at +0x10 is never written and never read there) */
+ * at +8 */
 CCDDrive::CCDDrive() : vtable(kCCDDriveVtable), driveTypeCache(0)
 {
-    const int zeroedLetterBytes = engine::ForBuild(9, 8);
-    for (int i = 0; i < zeroedLetterBytes; ++i)
+    for (int i = 0; i < S4R_CCDDRIVE_NAME_COUNT; ++i)
         driveLetters[i] = 0;
 }
 
@@ -58,14 +63,8 @@ uint32_t CCDDrive::DriveType(char letter)
 int CCDDrive::ProbeDrive(char letter)
 {
     char c = letter;
-    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
-        if (c >= 'a' && c <= 'z')
-            c = (char)(c - 0x20);
-    } else {
-        /* 2.50.1508 upper-cases only 'z' and above: its check for 'z' jumps on less */
-        if (c >= 'a' && c >= 'z')
-            c = (char)(c - 0x20);
-    }
+    if (c >= 'a' && c <= 'z')
+        c = (char)(c - 0x20);
     if (c < 'A' || c > 'Z')
         return 0;
     if (DriveType(c) != DRIVE_CDROM)
@@ -75,7 +74,7 @@ int CCDDrive::ProbeDrive(char letter)
         if (name == nullptr)
             continue;
         char path[0x100];
-        wsprintfA(path, engine::ForBuild<const char *>("%c\\%s", "%c:\\%s"), c, name);
+        wsprintfA(path, HasCdCheck() ? "%c:\\%s" : "%c\\%s", c, name);
         if (FileExists(path))
             return i;
     }
@@ -107,15 +106,14 @@ static bool ProbeFitsIndex(int32_t probe, int32_t index)
     return index == 7 && (probeIsEarly || probe == 6);
 }
 
-/* 0x4DFEF0 (vtable slot 1). Reference (2.50.1516): the letter is kept when its probe fits the index, else the entry becomes '.'.
- * 2.50.1508 (the else branch, from listing 0x4DE4C0): the indices are 1..7 (8 gives 0), and when the letter does not fit, the
- * letters 'A'..'Z' other than it are probed in turn; the first one that fits is stored, none gives 0. */
+/* 0x4DFEF0 (vtable slot 1): the letter is kept when its probe fits the index. Otherwise the exe without a CD check stores '.';
+ * the exe with one probes the letters 'A'..'Z' other than it in turn, stores the first that fits, and 0 when none does. */
 char CCDDrive::SetDriveLetter(int32_t index)
 {
-    if (index <= 0 || index >= engine::ForBuild(9, 8))
+    if (index <= 0 || index >= S4R_CCDDRIVE_NAME_COUNT)
         return 0;
     char letter = driveLetters[index];
-    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
+    if (!HasCdCheck()) {
         int32_t probe = ProbeDrive(letter);
         bool keep = probe != 0 && ProbeFitsIndex(probe, index);
         char result = keep ? letter : '.';
@@ -155,9 +153,6 @@ int CC_THISCALL S4R_CCDDrive_ProbeDrive(CCDDrive *self, char letter)
 }
 
 /* MSVCP60 std::string _Copy(n) (thiscall, one argument; import 0x5C155C), not in msvc6_string.h */
-/* the two empty strings of the original: the default name (0x6829C4) and the directory between drive and name (0x5DA928) */
-#define S4R_CCDDRIVE_SUBDIR       ((const char *)EXE_ADDRESS(0x005DA928))
-
 /* SetDriveLetter through the vtable (slot 1), as the listing calls it: the object's dword at +0 is the vtable */
 static char CallSetDriveLetter(CCDDrive *self, int32_t index)
 {
@@ -226,9 +221,8 @@ bool CCDDrive::FindOnDrive(msvc6::MsvcString *out, const char *name, uint32_t fl
             if (searched[(uint8_t)letter] != 0)
                 continue;
             searched[(uint8_t)letter] = 1;
-            wsprintfA(path, engine::ForBuild<const char *>("%c\\%s\\%s", "%c:\\%s\\%s"), (int)letter, S4R_CCDDRIVE_SUBDIR, name);
-            if (engine::RunningExeBuild() == engine::ExeBuild::Reference)
-                BBSupportTracePrint(1, path);
+            wsprintfA(path, HasCdCheck() ? "%c:\\%s\\%s" : "%c\\%s\\%s", (int)letter, S4R_CCDDRIVE_SUBDIR, name);
+            BBSupportTracePrint(1, path);
             if (FileExists(path))
                 goto foundLetter;
         }
@@ -276,13 +270,12 @@ dotPath:
 
 letterText:
     if ((flags & 0x20000) == 0)
-        wsprintfA(text, engine::ForBuild<const char *>("%c\\%s\\%s", "%c:\\%s\\%s"), (int)letter, S4R_CCDDRIVE_SUBDIR, name);
+        wsprintfA(text, HasCdCheck() ? "%c:\\%s\\%s" : "%c\\%s\\%s", (int)letter, S4R_CCDDRIVE_SUBDIR, name);
     else
-        wsprintfA(text, engine::ForBuild<const char *>("%c\\%s\\", "%c:\\%s\\"), (int)letter, S4R_CCDDRIVE_SUBDIR);
+        wsprintfA(text, HasCdCheck() ? "%c:\\%s\\" : "%c\\%s\\", (int)letter, S4R_CCDDRIVE_SUBDIR);
 
 storeText:
-    if (engine::RunningExeBuild() == engine::ExeBuild::Reference)
-        BBSupportTracePrint(1, text);
+    BBSupportTracePrint(1, text);
     {
         unsigned n = (unsigned)strlen(text);
         StoreFoundPath(out, text, n);

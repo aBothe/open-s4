@@ -12,9 +12,9 @@ namespace game::states::campaigns {
 class CStateCampaignDark : public CGameState {
 public:
 
-    static int &Progress() { return GAME_VAR(int, EXE_ADDRESS(0x007B4504)); } /* GetCampaignProgress(4) when the menu opens */
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B4560)); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B4564)); }
+    static int &Progress() { return GAME_VAR(int, 0x007B4504u); } /* GetCampaignProgress(4) when the menu opens */
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B4560u); }
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B4564u); }
 
     explicit CStateCampaignDark(int unused);          /* 0x4c2e50 */
     ~CStateCampaignDark() override;                   /* 0x4c2ed0 (deleting: 0x4c2eb0) */

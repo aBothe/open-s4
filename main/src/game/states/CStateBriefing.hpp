@@ -13,26 +13,26 @@ namespace game::states::campaigns {
 class CStateBriefing : public CGameState {       /* mission briefing (dialog 0xA); 0x10 bytes, vtable 0x5D8A54 */
 public:
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B442A)); }
-    static uint8_t &IsCampaign() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B4424)); }
-    static uint8_t &PictureShown() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B4425)); }
-    static int &Campaign() { return GAME_VAR(int, EXE_ADDRESS(0x007B441C)); }
-    static int &Mission() { return GAME_VAR(int, EXE_ADDRESS(0x007B4420)); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B43D0)); }
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B442Au); }
+    static uint8_t &IsCampaign() { return GAME_VAR(uint8_t, 0x007B4424u); }
+    static uint8_t &PictureShown() { return GAME_VAR(uint8_t, 0x007B4425u); }
+    static int &Campaign() { return GAME_VAR(int, 0x007B441Cu); }
+    static int &Mission() { return GAME_VAR(int, 0x007B4420u); }
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43D0u); }
     /* std::string formats built by static initializers (0x4C0F20, 0x4C1120), index campaign - 1:
        "Map\Campaign\roman%02i.map"..., "Snd\Campaign\roman%02i.mp3"... */
-    static msvc6::MsvcString *CampaignMapFormats() { return reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B4430)); }
-    static msvc6::MsvcString *CampaignSpeechFormats() { return reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B4490)); }
+    static msvc6::MsvcString *CampaignMapFormats() { return reinterpret_cast<msvc6::MsvcString *>(0x007B4430u); }
+    static msvc6::MsvcString *CampaignSpeechFormats() { return reinterpret_cast<msvc6::MsvcString *>(0x007B4490u); }
     static void CC_CDECL InitMapFormats();         /* 0x4C0F20: the static initializer's part for CampaignMapFormats() */
     static void CC_CDECL InitSpeechFormats();      /* 0x4C1120: the static initializer's part for CampaignSpeechFormats() */
     /* [campaign * 12 + mission] */
-    static const int *BriefingImages() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FD844)); }
+    static const int *BriefingImages() { return reinterpret_cast<const int *>(0x005FD844u); }
 
     /* the texts of the briefing dialog: std::strings at fixed addresses, filled by the briefing states and the save loader */
-    static msvc6::MsvcString &TitleText() { return *reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B43DC)); }    /* control 0x814 */
-    static msvc6::MsvcString &BodyText() { return *reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B43EC)); }     /* the scrolling text */
-    static msvc6::MsvcString &SubtitleText() { return *reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B43FC)); } /* control 0x815 */
-    static msvc6::MsvcString &PictureText() { return *reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B440C)); }  /* control 0x80A */
+    static msvc6::MsvcString &TitleText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43DCu); }    /* control 0x814 */
+    static msvc6::MsvcString &BodyText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43ECu); }     /* the scrolling text */
+    static msvc6::MsvcString &SubtitleText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43FCu); } /* control 0x815 */
+    static msvc6::MsvcString &PictureText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B440Cu); }  /* control 0x80A */
     explicit CStateBriefing(int param);            /* 0x4c1310: param = mission << 16 | campaign */
     ~CStateBriefing() override;                    /* 0x4c15f0 (deleting: 0x4c15d0) */
     bool Run() override;                           /* 0x4c1ee0 */

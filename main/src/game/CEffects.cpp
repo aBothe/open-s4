@@ -6,7 +6,6 @@
  * names of the fields and methods are in CEffects.hpp.
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/objects/DrawRecord.hpp"
@@ -25,8 +24,8 @@ namespace game {
 namespace {
 
 /* the game's global values used by the effects (addresses of the S4_Main.exe image) */
-const uint32_t kRecordOutputAddr = EXE_ADDRESS(0x00789968u);          /* the record PopRing draws into (edx of a draw handler) */
-const uint32_t kFillFreeHeadSpanOriginalAddr = EXE_ADDRESS(0x004A22C0u); /* the original fill of FillFreeHeadSpan (not rebuilt) */
+const uint32_t kRecordOutputAddr = 0x00789968u;          /* the record PopRing draws into (edx of a draw handler) */
+const uint32_t kFillFreeHeadSpanOriginalAddr = 0x004A22C0u; /* the original fill of FillFreeHeadSpan (not rebuilt) */
 
 /* the resource ids and fixed numbers of the effects */
 const uint32_t kMoveResource = 0x15u;                    /* the resource of the frame count of a move (FillMove) */
@@ -212,7 +211,7 @@ float X87NumeratorDividedByInt(float numerator, int32_t denominator)
 /* the value on the x87 stack goes through the CRT's _ftol (0x5B043E, truncation); the result is its low dword in eax */
 int32_t X87TruncateToInt(float value)
 {
-    uint32_t ftolAddress = EXE_ADDRESS(0x005B043Eu);
+    uint32_t ftolAddress = 0x005B043Eu;
     int32_t result;
     __asm__ __volatile__("flds %1\n\tcall *%2"
                          : "=a"(result)
@@ -1435,13 +1434,13 @@ void CEffects::Save(io::stream::CMemStream &stream)
    The engine call is the last store: SetEffectSystemInterfacePtr(this) on the engine (no null check in the original). */
 CEffects *CEffects::Construct()
 {
-    subObjectVtable = EXE_ADDRESS(0x005CC820u);
-    ownedObject = EXE_ADDRESS(0x005D6FE0u);
-    vtable = EXE_ADDRESS(0x005D6F74u);
-    subObjectVtable = EXE_ADDRESS(0x005D6F68u);
-    ownedObject = EXE_ADDRESS(0x005D6F60u);
+    subObjectVtable = 0x005CC820u;
+    ownedObject = 0x005D6FE0u;
+    vtable = 0x005D6F74u;
+    subObjectVtable = 0x005D6F68u;
+    ownedObject = 0x005D6F60u;
 
-    msvc6::UnwindGuard onThrow([this] { ownedObject = EXE_ADDRESS(0x005D6FE0u); });
+    msvc6::UnwindGuard onThrow([this] { ownedObject = 0x005D6FE0u; });
 
     /* limits .. entryValues (0x0C .. 0x401B0) are cleared: the fields, cellHead, the 0x2100 bytes after it and the entries */
     __builtin_memset(reinterpret_cast<uint8_t *>(this) + offsetof(CEffects, limits), 0,
@@ -1796,15 +1795,15 @@ uint32_t CC_THISCALL S4R_CEffects_AddEntry(game::CEffects *self, uint32_t frame,
 void game::CEffects::DestroySecondaryBody(void *secondary)
 {
     uint8_t *const base = static_cast<uint8_t *>(secondary);
-    *reinterpret_cast<uint32_t *>(base - 8) = EXE_ADDRESS(0x005D6F74u);
-    *reinterpret_cast<uint32_t *>(base - 4) = EXE_ADDRESS(0x005D6F68u);
-    *reinterpret_cast<uint32_t *>(base) = EXE_ADDRESS(0x005D6F60u);
+    *reinterpret_cast<uint32_t *>(base - 8) = 0x005D6F74u;
+    *reinterpret_cast<uint32_t *>(base - 4) = 0x005D6F68u;
+    *reinterpret_cast<uint32_t *>(base) = 0x005D6F60u;
 
     engine::IGfxEngine *const engine = engine::IGfxEngine::Current();
     if (engine != nullptr)
         engine->SetEffectSystemInterfacePtr(nullptr);
 
-    *reinterpret_cast<uint32_t *>(base) = EXE_ADDRESS(0x005D6FE0u);
+    *reinterpret_cast<uint32_t *>(base) = 0x005D6FE0u;
 }
 
 /* 0x4A3060 (thiscall, no arguments; ret 0): thunk to CEffects::DestroySecondaryBody */

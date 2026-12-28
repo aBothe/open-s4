@@ -2,7 +2,6 @@
  * game/objects/CMushroom.cpp - the class word (0x4114A0), the scalar deleting destructor (0x4114B0) and the destructor helper (0x411560)
  * of CMushroom (CMushroom.hpp).
  */
-#include "engine/ExeImage.hpp"
 #include "UnwindGuard.hpp"
 #include "s4.h"
 #include "game/persistence/EntityLoad.hpp"
@@ -19,7 +18,7 @@ using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
-#define MUSHROOM_VTBL        ((void *)EXE_ADDRESS(0x005C2910))              /* CMushroom */
+#define MUSHROOM_VTBL        ((void *)0x005C2910u)              /* CMushroom */
 
 /* 0x4114A0 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CMushroom::ClassWord()

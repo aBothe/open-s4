@@ -28,7 +28,7 @@ using WStringOps = msvc6::StringOps<wchar_t>;
 /* the wide literal (0x65D4E0) that the second part of the name is followed by */
 const wchar_t *LiteralSuffix()
 {
-    return reinterpret_cast<const wchar_t *>(EXE_ADDRESS(0x0065D4E0));
+    return reinterpret_cast<const wchar_t *>(0x0065D4E0u);
 }
 
 /* the copy of 0x4C1EB0 (SaveLoader's CopyWide): n wide characters, no terminator */

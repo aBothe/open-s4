@@ -7,7 +7,6 @@
  *   ScalarDtor (0x516AB0, vtable 0x5F7844 slot 2) runs the shared body (CAITaskForceEx::ScalarDtor, 0x50CB70).
  *   The class derives from CAITaskForceDerived. The Roman, Viking, Maya and Trojan variants are in their own files.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForcePriests.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
@@ -53,16 +52,16 @@ uint32_t CAITaskForcePriests::CreateByRace(uint32_t race, uint32_t player, uint3
     uint32_t vtable = 0;
     switch (race) {
     case 0:
-        vtable = EXE_ADDRESS(0x005F7934u);
+        vtable = 0x005F7934u;
         break;
     case 1:
-        vtable = EXE_ADDRESS(0x005F78F8u);
+        vtable = 0x005F78F8u;
         break;
     case 2:
-        vtable = EXE_ADDRESS(0x005F78BCu);
+        vtable = 0x005F78BCu;
         break;
     case 4:
-        vtable = EXE_ADDRESS(0x005F7880u);
+        vtable = 0x005F7880u;
         break;
     default:
         return 0;

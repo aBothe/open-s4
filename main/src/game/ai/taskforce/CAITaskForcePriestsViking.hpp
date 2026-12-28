@@ -8,7 +8,7 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForcePriestsViking ((const void *)EXE_ADDRESS(0x5F78F8))
+#define VTBL_CAITaskForcePriestsViking ((const void *)0x5F78F8u)
 
 class CAITaskForcePriestsViking : public CAITaskForcePriests {
 public:

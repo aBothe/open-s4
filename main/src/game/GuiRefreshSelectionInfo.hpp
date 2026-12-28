@@ -15,7 +15,7 @@ void CC_CDECL S4R_RefreshSelectionInfo(void);
 namespace GuiRefreshSelectionInfo {
 
 /* 0x00A094F8 */
-inline uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A094F8)); }
+inline uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094F8u); }
 
 } /* namespace GuiRefreshSelectionInfo */
 

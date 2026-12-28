@@ -29,8 +29,6 @@
  * file function throws) is not reproduced: an exception passes through these
  * frames to the caller's handler, and only the temporary strings leak.
  */
-#include "engine/ExeImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "game/info/CInstallationInfo.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
@@ -40,7 +38,6 @@
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
 #include "resources/CTextManager.hpp"
-#include "addons/CGoldPlusCompatibility.hpp"
 #include "addons/CAddOn.hpp"
 #include "addons/CMissionCD2.hpp"
 #include "addons/CMissionCD3.hpp"
@@ -199,7 +196,6 @@ void S4R_LoadStartScreensGuiSet()
                                  0x6E);
         S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
         FileEx_Destruct(&f);
-        ::addons::CGoldPlusCompatibility::AdaptStartScreensGuiSet(::addons::SStartScreens::GuiSet());
         S4R_Log("start screens GUI set loaded");
     }
 }
@@ -318,7 +314,7 @@ static const GameStateFactory kSubMenu[0x12] = {
 CStateMainMenu::CStateMainMenu(int param)
 {
     /* the game's vtable 0x005D9904 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005D9904);
+    *(void **)this = (void *)0x005D9904u;
     m_keySequence = 0;
     if (resources::CSoundManager::Current()) {
         resources::CSoundManager::Current()->SetMusicVolume(::config::CConfigManager::MusicOn() ? ::config::CConfigManager::MusicVolume() : 0);
@@ -335,7 +331,7 @@ CStateMainMenu::CStateMainMenu(int param)
     if (p == 5) {
         if (!StartNetGame())
             return; /* bug of the original kept: no menu music, and m_leave stays uninitialised */
-    } else if (p > engine::ForBuild(0x11u, 0x10u) || p == 4) {
+    } else if (p > 0x11u || p == 4) {
         S4R_Trace("MainMenu: Unknown Command!!");
     } else if (p != 0) {
         GameState next = {kSubMenu[p], 0};
@@ -471,8 +467,6 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
     case CMD_ADDON:          next = &::game::states::addons::CStateAOCampaigns::Create; break;
     case CMD_MISSIONCD2:     next = &::game::states::addons::CStateMD2Campaigns::Create; break;
     case CMD_MISSIONCD3: {
-        if (engine::RunningExeBuild() != engine::ExeBuild::Reference)
-            return false; /* 2.50.1508 has no Mission CD 3 and no case for this command */
         /* the only case of this function where the compiler inlined std::list::insert(end(), state) */
         CGameStateHandler::PushStateInlined(&::game::states::addons::CStateXMD3Campaigns::Create, 1);
         ::game::CGameStateHandler::StateListChanged() = 1;
@@ -527,8 +521,7 @@ bool CC_CDECL S4R_MainScreenDialogProc(int event, int ctrl, int param)
     case GUI_EVENT_CLICK: {
         S4R_GuiSound(2);
         unsigned i = (unsigned)(ctrl & 0xFFFF) - 0x9E3;
-        /* 2.50.1508 ends before the control of the Mission CD 3 button */
-        if (i >= engine::ForBuild(sizeof kControlPosition, sizeof kControlPosition - 1) || kControlPosition[i] < 0)
+        if (i >= sizeof kControlPosition || kControlPosition[i] < 0)
             break;
         /* send the command of the button to the current state (0x4D51A0 for the main menu) */
         S4R_SendCommand(CStateMainMenu::MainMenu(kControlPosition[i], ::game::states::menus::CStateMainMenu::MainMenuCombo()).command);
@@ -712,7 +705,7 @@ static const MenuInit kInitialMenu[11][8] = {
 
 /* control of each button position */
 static const int kPositionControl[12] = {0x9E7, 0x9F4, 0x9E3, 0x9E4, 0x9E6, 0x9E8, 0x9E9, 0x9EA, 0x9E5, 0x9F5, 0x9F6,
-                                         ::addons::CGoldPlusCompatibility::kMissionCD3Button};
+                                         0x9F7 /* Mission CD 3 */};
 
 /* order in which the original sets the texts and the visibility (it matters only for identical behaviour) */
 static const int kTextOrder[12]       = {2, 3, 8, 4, 0, 5, 6, 7, 1, 9, 10, 11};
@@ -738,8 +731,6 @@ static void FillMenuTable(void)
             const MenuInit *m = &kInitialMenu[pos][combo];
             SetEntry(&CStateMainMenu::MainMenu(pos, combo), m->command, m->textId, m->visible);
         }
-    if (CStateMainMenu::MenuCombinationCount() == 8)
-        return; /* 2.50.1508: no eleventh position and no Mission CD 3 */
     for (int combo = 0; combo < 16; combo++)
         SetEntry(&CStateMainMenu::MainMenu(11, combo), 0x2D, 0x7E0, 0);
 
@@ -810,12 +801,10 @@ void CC_CDECL S4R_BuildMainScreen()
         S4R_Log("  button %2d: command 0x%04X  text 0x%03X  %-7s \"%s\"", pos, e->command, e->textId,
                 e->visible ? "shown" : "hidden", text ? text : "");
     }
-    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
-        const char *md2 = resources::CTextManager::Current()->GetText(0xA15);
-        const char *md3 = resources::CTextManager::Current()->GetText(TEXT_MISSIONCD3);
-        S4R_Log("  (button texts of the other add-ons: MissionCD2 0xA15 \"%s\", MissionCD3 0xEAA \"%s\")", md2 ? md2 : "",
-                md3 ? md3 : "");
-    }
+    const char *md2 = resources::CTextManager::Current()->GetText(0xA15);
+    const char *md3 = resources::CTextManager::Current()->GetText(TEXT_MISSIONCD3);
+    S4R_Log("  (button texts of the other add-ons: MissionCD2 0xA15 \"%s\", MissionCD3 0xEAA \"%s\")", md2 ? md2 : "",
+            md3 ? md3 : "");
 
     /* not in the original: "S4Rebuild" and the commit of this build behind the game's version */
     char version[64];

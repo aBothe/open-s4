@@ -3,7 +3,6 @@
    CBarrackRole::Slot22 write the statistic bytes read here). The image of the statistic, the text of the type and the material image come
    from game::GuiKindImages. The listing of both functions was checked line by line.
    The pending flags (0xA0950B for the storage, the shared PendingSelectFlag 0xA094F1 for the barracks) ask for one selection at the end. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshStatPanels.hpp"
 #include "game/GuiKindImages.hpp"
@@ -44,17 +43,17 @@ constexpr int32_t kStoragePendingSelectCtrl = 0x657;
 /* the ten listed pairs at 0x7945AC: byte +0 is the key (slot 15 of the listed object, written by CStorageBuildingRole::Slot22), byte +1 the
    amount (slot 10) */
 constexpr int kStoragePairCount = 10;
-int32_t StoragePairKey(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>(EXE_ADDRESS(0x007945ACu)) + 2u * static_cast<uintptr_t>(i)); }
-int32_t StoragePairAmount(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>(EXE_ADDRESS(0x007945ADu)) + 2u * static_cast<uintptr_t>(i)); }
+int32_t StoragePairKey(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>(0x007945ACu) + 2u * static_cast<uintptr_t>(i)); }
+int32_t StoragePairAmount(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>(0x007945ADu) + 2u * static_cast<uintptr_t>(i)); }
 
 /* the control rows of the pairs: 8 bytes each at 0x5FC368, the text control at +0 and the image control at +4 (the original reads the
    text control at esi-4 and the image control at esi, with esi = 0x5FC36C + 8 * row) */
-int32_t StorageRowTextCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(EXE_ADDRESS(0x005FC368u)) + 8u * static_cast<uintptr_t>(i)); }
-int32_t StorageRowImageCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(EXE_ADDRESS(0x005FC36Cu)) + 8u * static_cast<uintptr_t>(i)); }
+int32_t StorageRowTextCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005FC368u) + 8u * static_cast<uintptr_t>(i)); }
+int32_t StorageRowImageCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005FC36Cu) + 8u * static_cast<uintptr_t>(i)); }
 
 /* the tooltip texts of a key: 20-byte records at 0x5FC018 (the text id at +0 and the second text id at +4; the key times 20) */
-int32_t StorageTooltipText(int32_t key) { return GAME_VAR(int32_t, static_cast<uintptr_t>(EXE_ADDRESS(0x005FC018u)) + 20u * static_cast<uintptr_t>(key)); }
-int32_t StorageTooltipText2(int32_t key) { return GAME_VAR(int32_t, static_cast<uintptr_t>(EXE_ADDRESS(0x005FC01Cu)) + 20u * static_cast<uintptr_t>(key)); }
+int32_t StorageTooltipText(int32_t key) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005FC018u) + 20u * static_cast<uintptr_t>(key)); }
+int32_t StorageTooltipText2(int32_t key) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005FC01Cu) + 20u * static_cast<uintptr_t>(key)); }
 
 /* one listed pair of the storage: a key of 0 hides both controls; otherwise the amount as "%u" (its magnitude) on the text control, the
    image of the key on the image control, the tooltip of the key, both controls shown, and the font: 1 on the text control when the amount is
@@ -99,13 +98,13 @@ constexpr int32_t kBarracksPendingSelectCtrl = 0x158;
 
 /* the table of five rows (0x5F9898): the text control at +0 and the image control at +4 of each 8-byte row */
 constexpr int kBarracksRowCount = 5;
-int32_t BarracksRowTextCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(EXE_ADDRESS(0x005F9898u)) + 8u * static_cast<uintptr_t>(i)); }
-int32_t BarracksRowImageCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(EXE_ADDRESS(0x005F989Cu)) + 8u * static_cast<uintptr_t>(i)); }
+int32_t BarracksRowTextCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005F9898u) + 8u * static_cast<uintptr_t>(i)); }
+int32_t BarracksRowImageCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005F989Cu) + 8u * static_cast<uintptr_t>(i)); }
 
 /* the five listed pairs at 0x794244: byte +0 is the key (slot 15 of the listed object, written by CBarrackRole::Slot22), byte +1 the
    amount (health) */
-int32_t BarracksPairKey(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>(EXE_ADDRESS(0x00794244u)) + 2u * static_cast<uintptr_t>(i)); }
-int32_t BarracksPairAmount(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>(EXE_ADDRESS(0x00794245u)) + 2u * static_cast<uintptr_t>(i)); }
+int32_t BarracksPairKey(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>(0x00794244u) + 2u * static_cast<uintptr_t>(i)); }
+int32_t BarracksPairAmount(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>(0x00794245u) + 2u * static_cast<uintptr_t>(i)); }
 
 /* the row of the table that a key fills (the jump table and the byte map of the original, read from the listing: keys 3, 5, 6, 8, 0xE,
    0x22 and 0x26 are the only ones that do something; every other key, also 0 and the keys outside 3..0x26, is skipped) */

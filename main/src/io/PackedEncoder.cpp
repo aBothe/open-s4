@@ -18,7 +18,6 @@
  * stack context of Block is wrong in places (the context lives on Block's stack), so the field names come from the
  * register uses of the helpers.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "io/PackedEncoder.hpp"
@@ -33,9 +32,9 @@ namespace io {
 
 namespace {
 
-#define PK_DEFAULT_TABLE ((const uint32_t *)EXE_ADDRESS(0x00667260))  /* 274 dwords: the default code table (len, code) */
-#define PK_LEN_TABLE     ((const uint8_t *)EXE_ADDRESS(0x006676A8))   /* 12-byte entries: sym (u16) +0, bits (i32) +4, base (u16) +8 */
-#define PK_DIST_TABLE    ((const uint8_t *)EXE_ADDRESS(0x00667760))   /* 8-byte entries: bits (i32) +0, code (u16) +4 */
+#define PK_DEFAULT_TABLE ((const uint32_t *)0x00667260u)  /* 274 dwords: the default code table (len, code) */
+#define PK_LEN_TABLE     ((const uint8_t *)0x006676A8u)   /* 12-byte entries: sym (u16) +0, bits (i32) +4, base (u16) +8 */
+#define PK_DIST_TABLE    ((const uint8_t *)0x00667760u)   /* 8-byte entries: bits (i32) +0, code (u16) +4 */
 
 struct LenEntry {
     unsigned sym;

@@ -7,7 +7,6 @@
  */
 
 /* CPioneerRole.cpp - CPioneerRole (CPioneerRole.hpp): 0x450DA0 (Construct), 0x4513E0 (LogicUpdate) and 0x451650 (HandleEvent) */
-#include "engine/ExeImage.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/EntityConstants.hpp"
@@ -74,7 +73,7 @@ CPioneerRole *CPioneerRole::Construct()
     checkRounds = 0;
     spiralBase = 0;
     targetPos = game::map::MapPosition(0);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C7CB0));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7CB0u);
     return this;
 }
 
@@ -88,7 +87,7 @@ CPioneerRole &CPioneerRole::Load(msvc6::IStream &stream)
 
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
-    *reinterpret_cast<void **>(this) = (void *)EXE_ADDRESS(0x005C7CB0);
+    *reinterpret_cast<void **>(this) = (void *)0x005C7CB0u;
 
     unsigned version = 0;
     stream >> &version;
@@ -649,7 +648,7 @@ CC_THISCALL void *S4R_CPioneerRole_MakeWalker(game::roles::settlers::CPioneerRol
    runs last (the base vtable). */
 void game::roles::settlers::CPioneerRole::Destruct()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C7CB0));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7CB0u);
 
     game::simulation::ObjectBase *settler = CObjectList::Instance()[settlerId];
     if (settler->HasNoFlag(ObjectFlags::Held))

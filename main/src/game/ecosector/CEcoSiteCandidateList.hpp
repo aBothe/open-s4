@@ -3,7 +3,6 @@
 #ifndef S4R_CECOSITECANDIDATELIST_HPP
 #define S4R_CECOSITECANDIDATELIST_HPP
 
-#include "engine/ExeImage.hpp"
 #include "game/ecosector/CEcoSiteCandidate.hpp"
 
 namespace game::ecosector {
@@ -17,7 +16,7 @@ struct CEcoSiteCandidateList {
     void Insert(CEcoSiteCandidate *pos, uint32_t count, const CEcoSiteCandidate *value)
     {
         using CandidateFillInsertFn = void(CC_THISCALL *)(CEcoSiteCandidateList *, CEcoSiteCandidate *, uint32_t, const CEcoSiteCandidate *);
-        reinterpret_cast<CandidateFillInsertFn>(EXE_ADDRESS(0x004FC250))(this, pos, count, value);
+        reinterpret_cast<CandidateFillInsertFn>(0x004FC250u)(this, pos, count, value);
     }
 };
 static_assert(sizeof(CEcoSiteCandidateList) == 0x10, "CEcoSiteCandidateList size");

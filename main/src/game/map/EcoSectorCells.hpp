@@ -13,7 +13,7 @@ namespace game::map {
 class EcoSectorCells {
 public:
     /* the table's address in S4_Main.exe; 0x4000 EcoSector entries */
-    static inline const uintptr_t kAddress = EXE_ADDRESS(0x008F3E0C);
+    static inline const uintptr_t kAddress = 0x008F3E0Cu;
     static constexpr uint32_t kEntryCount = 0x4000;
 
     /* the entry of an eco sector id; the caller checks the id, as the original does */

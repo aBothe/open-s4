@@ -16,7 +16,6 @@
  *          selection and lParam -1, below zero lParam 1 (then the GUI sound 2); zero does nothing.
  * All other messages return true.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -50,9 +49,9 @@ const SlotWord kSlotOfWord[] = {
 };
 
 /* the state of the dialog */
-int32_t &Selection() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A30D98)); }
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A30D9C)); }
-int32_t &Slot(unsigned slot) { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A30DA0u) + 4u * slot); }
+int32_t &Selection() { return GAME_VAR(int32_t, 0x00A30D98u); }
+uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A30D9Cu); }
+int32_t &Slot(unsigned slot) { return GAME_VAR(int32_t, 0x00A30DA0u + 4u * slot); }
 
 /* the slot of a word (the table above); false when the word is not a slot word */
 bool SlotOf(unsigned word, unsigned &slot)

@@ -17,7 +17,7 @@
 
 namespace game::info {
 
-#define VTBL_CPlayerInfo  ((const void *)EXE_ADDRESS(0x005E8D0C))
+#define VTBL_CPlayerInfo  ((const void *)0x005E8D0Cu)
 
 struct CPlayerInfo {
     const void            *vtable;      /* +0x00: VTBL_CPlayerInfo (the constructor stores it) */
@@ -35,7 +35,7 @@ struct CPlayerInfo {
     uint8_t                pad2D[3];    /* +0x2D: the record is 0x30 bytes */
 
     /* the record of player p: the vector of the nine records at 0x7D19B0 (record p at 0x7D19B0 + 0x30 * p) */
-    static CPlayerInfo &Record(int player) { return reinterpret_cast<CPlayerInfo *>(EXE_ADDRESS(0x007D19B0))[player]; }
+    static CPlayerInfo &Record(int player) { return reinterpret_cast<CPlayerInfo *>(0x007D19B0u)[player]; }
 
     /* 0x4F1160 (stdcall, the record and the stream as two arguments; ret 8): slot 0. Reads race (+4) and colour (+0x14),
        four bytes each, with the stream's read (its vtable slot 0). */

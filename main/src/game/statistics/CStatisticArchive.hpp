@@ -14,13 +14,13 @@
 
 namespace game::statistics {
 
-#define VTBL_CStatisticArchive   ((const void *)EXE_ADDRESS(0x005D7E00))
+#define VTBL_CStatisticArchive   ((const void *)0x005D7E00u)
 #define CSTATISTICARCHIVE_TAG    0x2D6ECC9Bu  /* the tag dword before the archive (Load checks it, Save writes it) */
 #define CSTATISTICARCHIVE_BLOCK  0x6E40u      /* the size of the three big tables */
 
 class CStatisticArchive {
 public:
-    static CStatisticArchive &Instance() { return GAME_VAR(CStatisticArchive, EXE_ADDRESS(0x0079F3C8)); } /* the global object */
+    static CStatisticArchive &Instance() { return GAME_VAR(CStatisticArchive, 0x0079F3C8u); } /* the global object */
 
     const void *vtable;      /* +0x00: VTBL_CStatisticArchive */
     int32_t     head04;      /* +0x04: 0xA (the constructor) */

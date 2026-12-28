@@ -15,7 +15,6 @@
  * The constructor is the one the original calls with the name "dark attack" (0x65E2C8). Its EH frame (0x5BA458) around the
  * Init call is not reproduced: Init cannot throw (the same as CAIAgentAttack's constructor).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
@@ -29,7 +28,7 @@ using game::ai::darktribe::CAIAgentDarkTribeAttack;
 
 namespace game::ai::darktribe {
 
-#define AI_VTABLE_DARKTRIBEATTACK ((const void *)EXE_ADDRESS(0x005F58A4))
+#define AI_VTABLE_DARKTRIBEATTACK ((const void *)0x005F58A4u)
 static const char *DarkTribeAttackName() { return "dark attack"; } /* 'dark attack' */
 
 /* the tags of the attack part, after the base's part (the original's values; Load expects them in this order) */

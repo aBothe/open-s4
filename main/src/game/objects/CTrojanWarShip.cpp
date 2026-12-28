@@ -2,7 +2,6 @@
  * @file CTrojanWarShip.cpp
  * @brief CTrojanWarShip (CTrojanWarShip.hpp): the Trojan kind's getter.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/objects/CTrojanWarShip.hpp"
 #include "game/objects/CWarShip.hpp"
@@ -12,7 +11,7 @@ namespace game::simulation {
 namespace {
 
 /* the kind word of the Trojan warship (the dword at 0x62C51C) */
-inline const uint32_t &TrojanKindWord() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0062C51C)); }
+inline const uint32_t &TrojanKindWord() { return *reinterpret_cast<const uint32_t *>(0x0062C51Cu); }
 
 }
 
@@ -20,7 +19,7 @@ inline const uint32_t &TrojanKindWord() { return *reinterpret_cast<const uint32_
 /* 0x46DD10 (thiscall, one argument: the stream; ret 4; returns this) */
 CTrojanWarShip *CTrojanWarShip::ConstructForLoad(msvc6::IStream &stream)
 {
-    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, EXE_ADDRESS(0x005CB640u), EXE_ADDRESS(0x005CB628u));
+    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, 0x005CB640u, 0x005CB628u);
     return this;
 }
 
@@ -80,8 +79,8 @@ CTrojanWarShip *CTrojanWarShip::Construct(int32_t x, uint32_t y, uint32_t player
                   uint32_t finished)
 {
     reinterpret_cast<game::simulation::CWarShip *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB640));
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB628));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB640u);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB628u);
     return this;
 }
 

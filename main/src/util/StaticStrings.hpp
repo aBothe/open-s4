@@ -20,7 +20,7 @@ inline msvc6::MsvcString &StaticStringAt(uintptr_t objectAddress)
 
 /* The guard of a destructor that runs once: a set bit means it already ran (the original returns at once). */
 /* the guard byte of the destructors of the strings at 0x7B8C38 to 0x7B8E50 (one bit per string; 0x7B8B74) */
-inline uint8_t &DestructorGuard() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B8B74)); }
+inline uint8_t &DestructorGuard() { return GAME_VAR(uint8_t, 0x007B8B74u); }
 
 inline void ReleaseStaticStringOnce(uint8_t &guard, uint8_t bit, uintptr_t objectAddress)
 {

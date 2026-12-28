@@ -17,7 +17,6 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -70,8 +69,8 @@ struct VehicleBarArt {
 };
 static_assert(sizeof(VehicleBarArt) == 140, "VehicleBarArt: 140 bytes per record (0x5FFF04 table)");
 
-const uintptr_t ART_TABLE = EXE_ADDRESS(0x005FFF04u); /* the first record (guess: the table of the vehicle bar art) */
-const uintptr_t PLAYER_TABLE = EXE_ADDRESS(0x007D19B4u); /* per player, 48 bytes; the first dword is the art index of the player */
+const uintptr_t ART_TABLE = 0x005FFF04u; /* the first record (guess: the table of the vehicle bar art) */
+const uintptr_t PLAYER_TABLE = 0x007D19B4u; /* per player, 48 bytes; the first dword is the art index of the player */
 constexpr uintptr_t PLAYER_STRIDE = 48u;
 
 /* the first dword pairs (image, tooltip) of each control: (first, first + 1) */
@@ -87,9 +86,9 @@ constexpr int IMG_FE_B = 20;  /* control 0xFE, second set of the images */
 constexpr int TIP_FE_B = 22;  /* control 0xFE, second set of the tooltips */
 
 /* the state of the bar (0xA17B6C; written by the init and msg 3, read by msg 3 and the command event) */
-int32_t &BarState() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A17B6C)); }
+int32_t &BarState() { return GAME_VAR(int32_t, 0x00A17B6Cu); }
 /* the kind byte of the vehicle that selects the bar's controls (0x7945C8; the name is a guess from its use in InitDialog) */
-uint8_t &VehicleKindByte() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007945C8)); }
+uint8_t &VehicleKindByte() { return GAME_VAR(uint8_t, 0x007945C8u); }
 /* the mode byte of the bar (0xA17B70; 0 or 1, set by the init) */
 
 engine::IGuiEngine *Gui() { return engine::IGuiEngine::Current(); }

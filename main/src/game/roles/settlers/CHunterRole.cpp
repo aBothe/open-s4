@@ -7,7 +7,6 @@
  */
 
 /* CHunterRole.cpp - CHunterRole (CHunterRole.hpp): 0x4502B0 (HandleEvent) and 0x450460 (Release) */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/simulation/CPileManager.hpp"
@@ -226,7 +225,7 @@ void CC_THISCALL S4R_CHunterRole_ReduceFrame(game::roles::settlers::CHunterRole 
 /* 0x44F930 (thiscall, no arguments; ret 0): the base vtable (ISettlerRole, 0x5C67A8) is stored at +0; nothing else. */
 void game::roles::settlers::CHunterRole::DtorBody()
 {
-    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C67A8));
+    vtable = reinterpret_cast<void *>(0x005C67A8u);
 }
 
 /* 0x44F9F0 (thiscall, one argument: the flags; ret 4; virtual slot 2): the body, then the object is freed when bit 0 is set. */
@@ -301,7 +300,7 @@ game::roles::settlers::CHunterRole *game::roles::settlers::CHunterRole::Construc
 {
     ISettlerRole::Load(stream);
     msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C79F8u));
+    vtable = reinterpret_cast<void *>(0x005C79F8u);
 
     unsigned version = 0;
     stream >> (&version);

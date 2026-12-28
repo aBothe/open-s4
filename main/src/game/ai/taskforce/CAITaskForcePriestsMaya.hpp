@@ -8,7 +8,7 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForcePriestsMaya ((const void *)EXE_ADDRESS(0x5F78BC))
+#define VTBL_CAITaskForcePriestsMaya ((const void *)0x5F78BCu)
 
 class CAITaskForcePriestsMaya : public CAITaskForcePriests {
 public:

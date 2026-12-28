@@ -1,7 +1,6 @@
 /* PriestSpellCast_Units.cpp - the priest spells that act on units (entries of the spell table at 0x5D79C8, see
    PriestSpellCast.hpp): 0x4B4ED0, 0x4B56E0, 0x4B5700, 0x4B5830, 0x4B5D10, 0x4B5D30, 0x4B5D50, 0x4B5FE0, 0x4B6370, 0x4B6B00
    and 0x4B6B30 */
-#include "engine/ExeImage.hpp"
 #include "CFutureEvents.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CPriestRole.hpp"
@@ -55,7 +54,7 @@ namespace settlers {
 namespace {
 
 /* the walker's virtual slot 5, through the entity (0x47A050; thiscall, one argument: a cell; ret 4; al). Not rebuilt. */
-const uint32_t kWalkerSlot5Address = EXE_ADDRESS(0x0047A050);
+const uint32_t kWalkerSlot5Address = 0x0047A050u;
 
 /* the role ids of the soldiers that ConvertEnemySoldiers takes (CSettler's role, slot 18): the soldier and the squad
    leader (the leader's id comes from RoleCatalog, not from a rebuilt RoleId()) */

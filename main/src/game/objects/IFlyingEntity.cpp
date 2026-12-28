@@ -40,7 +40,7 @@ namespace game::simulation {
 
 /* the step table of UnloadPassengers: 6 entries of 4 bytes, the signed (dx, dy) of a hex step in the first two bytes (a guess for the
    hex neighbours; the values are read from the game's memory, index -5..5) */
-static inline uintptr_t FlyingStepTable() { return EXE_ADDRESS(0x0066E70C); }
+static inline uintptr_t FlyingStepTable() { return 0x0066E70Cu; }
 
 /* the task record a settler gets from UnloadPassengers (0x18 bytes); the vtable 0x5C2524 is the entity task of the carry code (see
    CCarrierRole.cpp, a guess: CEntityTask). The first task has type 0x19; the second has type 0x11 and sub-type 0xD. */
@@ -98,7 +98,7 @@ bool IFlyingEntity::AddPassenger(uint32_t id)
    not called. The settler's handler may change the list, so the last element is read again after each pass. */
 void IFlyingEntity::UnloadPassengers()
 {
-    static void *const kTaskVtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524));
+    static void *const kTaskVtable = reinterpret_cast<void *>(0x005C2524u);
 
     while (passengers.Size() != 0) {
         const FlyingPassenger entry = passengers.last[-1];
@@ -139,7 +139,7 @@ void IFlyingEntity::UnloadPassengers()
    record; the trace and the bucket removal read the word +8 again after them, as the original does. */
 void IFlyingEntity::DetachAllObservers()
 {
-    static void *const kRecordVtable = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C2524)));
+    static void *const kRecordVtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
 
     DetachRecord record = {kRecordVtable, 9, 0, objectId, field25, 0};
     NotifyObjectIdsSlot20(&objectIdList54, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&record))); /* 0x47A240 */
@@ -195,9 +195,9 @@ void CC_THISCALL S4R_IFlyingEntity_SetTarget(game::simulation::IFlyingEntity *se
    store vtables, as in CBuilding::Destruct. */
 void game::simulation::IFlyingEntity::DestructBody()
 {
-    static void *const kFlyingEntityVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005CB9BCu)));
-    static void *const kAnimatedEntityVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C2530u)));
-    static void *const kTaskVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C2524u)));
+    static void *const kFlyingEntityVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CB9BCu));
+    static void *const kAnimatedEntityVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2530u));
+    static void *const kTaskVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
 
     *reinterpret_cast<void **>(this) = kFlyingEntityVtbl;
 
@@ -305,7 +305,7 @@ void game::simulation::IFlyingEntity::ConstructBase(int32_t id, uint32_t effect,
     objectIdList54.head = node;
     objectIdList54.size = 0;
 
-    vtbl = (void *)EXE_ADDRESS(0x005CB9BCu);
+    vtbl = (void *)0x005CB9BCu;
     heading = static_cast<game::map::Heading>(0);
     flags = 2;
     objectFlags |= 0x8000u;
@@ -334,7 +334,7 @@ void CC_THISCALL S4R_IFlyingEntity_ConstructBase(game::simulation::IFlyingEntity
 game::simulation::IFlyingEntity *game::simulation::IFlyingEntity::ConstructForLoad(msvc6::IStream &stream)
 {
     using ListFreeFn = void(CC_THISCALL *)(void *);
-    const auto freeObjectIdList = reinterpret_cast<ListFreeFn>(static_cast<uintptr_t>(EXE_ADDRESS(0x0041EE10u)));
+    const auto freeObjectIdList = reinterpret_cast<ListFreeFn>(static_cast<uintptr_t>(0x0041EE10u));
 
     reinterpret_cast<IAnimatedEntity *>(this)->LoadBase(&stream); /* 0x4709C0 */
     msvc6::UnwindGuard onBaseThrow([this] { reinterpret_cast<IAnimatedEntity *>(this)->DestructBody(); }); /* 0x40D8B0 */
@@ -343,7 +343,7 @@ game::simulation::IFlyingEntity *game::simulation::IFlyingEntity::ConstructForLo
     reinterpret_cast<ObjectIdList *>(&objectIdList54)->Load(stream); /* 0x47A340 */
     msvc6::UnwindGuard onListThrow([this, freeObjectIdList] { freeObjectIdList(&objectIdList54); });
 
-    vtbl = (void *)EXE_ADDRESS(0x005CB9BCu);
+    vtbl = (void *)0x005CB9BCu;
 
     unsigned version = 0;
     stream >> (&version);

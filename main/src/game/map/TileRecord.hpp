@@ -27,7 +27,7 @@ namespace game::map {
 
 class TileRecord {
 public:
-    static TileRecord &At(uint32_t index) { return reinterpret_cast<TileRecord *>(EXE_ADDRESS(0x009040F8))[index]; }
+    static TileRecord &At(uint32_t index) { return reinterpret_cast<TileRecord *>(0x009040F8u)[index]; }
 
     /* all flags of the tile; the low nibble is the owning player */
     uint32_t Flags() const { return flags_; }
@@ -79,7 +79,7 @@ public:
     /* the sector and the eco sector (+0x04, +0x06) set to 0, as a new tile starts (0x51E880) */
     void ClearSectors() { sector_ = 0; ecoSector_ = 0; }
     /* the word pool the link lists are taken from (the original's address 0x873E04) */
-    static uint16_t *WordPool() { return reinterpret_cast<uint16_t *>(EXE_ADDRESS(0x00873E04u)); }
+    static uint16_t *WordPool() { return reinterpret_cast<uint16_t *>(0x00873E04u); }
 
     /* 0x51F270 (cdecl, one stack argument: the index; plain ret; name is a guess): when the index is 10 to 0x7FFE (unsigned
        range check) and the record is in use (flags below 0xFFFFFFFD, unsigned), releases the record's link list with

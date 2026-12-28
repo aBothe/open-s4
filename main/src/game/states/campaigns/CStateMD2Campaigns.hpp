@@ -12,12 +12,12 @@ namespace game::states::addons {
 class CStateMD2Campaigns : public CGameState {
 public:
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B87B0)); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B87B4)); }
-    static int &ProgressCamp11() { return GAME_VAR(int, EXE_ADDRESS(0x007B4538)); } /* GetCampaignProgress(0x11) (A) */
-    static int &ProgressCamp13() { return GAME_VAR(int, EXE_ADDRESS(0x007B4540)); } /* GetCampaignProgress(0x13) (B) */
-    static int &ProgressCamp12() { return GAME_VAR(int, EXE_ADDRESS(0x007B453C)); } /* GetCampaignProgress(0x12) (C) */
-    static int &ProgressCamp14() { return GAME_VAR(int, EXE_ADDRESS(0x007B4544)); } /* GetCampaignProgress(0x14) (D) */
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B87B0u); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B87B4u); }
+    static int &ProgressCamp11() { return GAME_VAR(int, 0x007B4538u); } /* GetCampaignProgress(0x11) (A) */
+    static int &ProgressCamp13() { return GAME_VAR(int, 0x007B4540u); } /* GetCampaignProgress(0x13) (B) */
+    static int &ProgressCamp12() { return GAME_VAR(int, 0x007B453Cu); } /* GetCampaignProgress(0x12) (C) */
+    static int &ProgressCamp14() { return GAME_VAR(int, 0x007B4544u); } /* GetCampaignProgress(0x14) (D) */
 
     explicit CStateMD2Campaigns(int unused);                 /* 0x4d7850 */
     ~CStateMD2Campaigns() override;                          /* 0x4d7930 (deleting: 0x4d7910) */

@@ -17,7 +17,6 @@
    0x452DA0, 0x452DB0, 0x452DD0), and slot 17 0x452DF0 (shared with CGeologistRole, not rebuilt).
    The original base constructor 0x45B200, the second base's destructor body 0x45B2D0 and the second base's slot 0
    (0x47B350, ret 0xC, thiscall) are called as they are. */
-#include "engine/ExeImage.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
@@ -64,8 +63,8 @@ using game::simulation::CObjectList;
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
 
-#define SHAMAN_VTABLE          EXE_ADDRESS(0x005C93A8)   /* the primary vtable (+0x00) */
-#define SHAMAN_VTABLE_BASE2    EXE_ADDRESS(0x005C9390)   /* the second base's vtable (+0x30) */
+#define SHAMAN_VTABLE          0x005C93A8u   /* the primary vtable (+0x00) */
+#define SHAMAN_VTABLE_BASE2    0x005C9390u   /* the second base's vtable (+0x30) */
 
 /* the state 0x1B of the role (+0x04); its meaning is not known. CSlaveRole.cpp uses the same value. */
 #define JOB_STATE_MODULO_LOW   0x10   /* state 16: UpdateJob's modulo case */

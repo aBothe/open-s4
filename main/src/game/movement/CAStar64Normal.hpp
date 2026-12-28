@@ -12,7 +12,7 @@ namespace game::movement {
 class CAStar64Normal : public game::astar::CAStar64 {
 public:
     /* the object (it holds only the vtable) */
-    static CAStar64Normal &Instance() { return *reinterpret_cast<CAStar64Normal *>(EXE_ADDRESS(0x0081FE00)); }
+    static CAStar64Normal &Instance() { return *reinterpret_cast<CAStar64Normal *>(0x0081FE00u); }
     /* 0x5186C0 (cdecl, no arguments): the constructor, which sets the object's vtable */
     static void Construct();
 

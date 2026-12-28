@@ -18,7 +18,7 @@ namespace game::simulation {
 
 class CDecoObjects {
 public:
-    static CDecoObjects &Instance() { return GAME_VAR(CDecoObjects, EXE_ADDRESS(0x00682A38)); } /* the object at 0x682A38 */
+    static CDecoObjects &Instance() { return GAME_VAR(CDecoObjects, 0x00682A38u); } /* the object at 0x682A38 */
 
     /* +0x00: the deco objects' block pool */
     util::BlockPool pool;

@@ -20,7 +20,6 @@
  * key1 then key2. Rebuilt: Detach (0x5032E0, ret 4), Unlink (0x503300, ret 4), InsertSorted (0x503280, ret 4) and
  * SetKey (0x503370, ret 8). The constructor and Init are original; the destructors, ClearChildren and the tick are rebuilt too (see the Doxygen block).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
@@ -108,7 +107,7 @@ void CAIScheduler::ClearChildren()
 CAIScheduler *CAIScheduler::Construct()
 {
     CAIAgent::Construct("Scheduler");
-    *reinterpret_cast<uint32_t *>(this) = EXE_ADDRESS(0x005F59A8);
+    *reinterpret_cast<uint32_t *>(this) = 0x005F59A8u;
     this->count = 0;
     this->head = nullptr;
     return this;
@@ -131,7 +130,7 @@ void CAIScheduler::Init(CAIAgent *node, uint32_t a, uint32_t b, uint32_t c)
    The original SEH frame (fs:[0]) around this body is not modelled: nothing in this path throws. */
 void CAIScheduler::DtorBody()
 {
-    *reinterpret_cast<uint32_t *>(this) = EXE_ADDRESS(0x005F59A8);
+    *reinterpret_cast<uint32_t *>(this) = 0x005F59A8u;
     ClearChildren();
     CAIAgent::DtorBody();
 }

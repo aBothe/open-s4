@@ -11,7 +11,6 @@
  * the main-loop tick that switches between game states, and the shutdown code.
  * The original keeps the handler's data in globals, so its members are static here.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/CStateGame.hpp"
 #include "game/states/StateFactories.hpp"
@@ -107,9 +106,7 @@ bool CC_CDECL CGameStateHandler::Init()
     addons::CMissionCD::Create();
     addons::CAddOn::Create();
     addons::CMissionCD2::Create();
-    /* 2.50.1508 has no Mission CD 3 (its creator at 0x4E3DF0 is missing there) */
-    if (engine::RunningExeBuild() == engine::ExeBuild::Reference)
-        addons::CMissionCD3::Create();
+    addons::CMissionCD3::Create();
 
     if (!S4R_InitGfxEngine()) {
         S4R_Trace("INIT GFX-ENGINE FAILED");

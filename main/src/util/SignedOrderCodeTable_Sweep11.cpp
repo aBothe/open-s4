@@ -8,7 +8,7 @@ namespace util {
 uint32_t SignedOrderCodeByte(int32_t a, int32_t b)
 {
     const uint32_t index = (b < 0 ? 4u : 0u) + (a <= 0 ? 2u : 0u) + (a <= b ? 1u : 0u);
-    return reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005F7FF8u)))[index];
+    return reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x005F7FF8u))[index];
 }
 
 }

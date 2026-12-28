@@ -15,7 +15,7 @@ void CC_CDECL S4R_RefreshResourceCollectorPanel(void);
 namespace GuiRefreshResourceCollector {
 
 /* 0x00A094EC */
-inline uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A094EC)); }
+inline uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094ECu); }
 
 } /* namespace GuiRefreshResourceCollector */
 

@@ -21,13 +21,13 @@ constexpr uint32_t kTableEntryStride = 48u; /* lea eax,[eax+eax*2]; shl eax,4 */
 /* 0x794F24: the table of the kind entries, indexed by the high nibble of a kind byte */
 void *const *KindEntryTable()
 {
-    return GAME_VAR(void *const *, EXE_ADDRESS(0x00794F24u));
+    return GAME_VAR(void *const *, 0x00794F24u);
 }
 
 /* 0x653E60: the GUI surface handle that CStateSlideshow::Surface names for the slides; this function destroys it */
 int32_t GuiSurfaceHandle()
 {
-    return GAME_VAR(int32_t, EXE_ADDRESS(0x00653E60u));
+    return GAME_VAR(int32_t, 0x00653E60u);
 }
 
 } /* namespace */
@@ -40,7 +40,7 @@ void CC_STDCALL S4R_UnownedCalls_CleanupFieldObject58(void *object, uint32_t unu
     if (object != nullptr)
     {
         void *fieldObject = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(object) + 0x58);
-        reinterpret_cast<FieldCleanupFn>(EXE_ADDRESS(0x00441D30u))(fieldObject);
+        reinterpret_cast<FieldCleanupFn>(0x00441D30u)(fieldObject);
     }
     S4R_NO_TAIL_JUMP();
 }
@@ -51,7 +51,7 @@ bool CC_STDCALL S4R_UnownedCalls_KindEntryIsTwentyAt4(void *object)
 {
     uint32_t kindIndex = static_cast<uint32_t>(*(reinterpret_cast<uint8_t *>(object) + 0x20)) >> 4;
     void *const *kindTable = KindEntryTable();
-    void *entry = reinterpret_cast<KindLookupFn>(EXE_ADDRESS(0x004B1BF0u))(kindTable[kindIndex], object);
+    void *entry = reinterpret_cast<KindLookupFn>(0x004B1BF0u)(kindTable[kindIndex], object);
     uint32_t wordAtFour = *(reinterpret_cast<uint32_t *>(entry) + 1);
     bool isTwenty = (wordAtFour == 0x20u);
     S4R_NO_TAIL_JUMP();
@@ -61,8 +61,8 @@ bool CC_STDCALL S4R_UnownedCalls_KindEntryIsTwentyAt4(void *object)
 /* 0x4B72D0 (cdecl, two stack arguments; the eax of 0x4B6D30 is returned) */
 uint32_t CC_CDECL S4R_UnownedCalls_ClampedTableValue(uint32_t index, uint32_t second)
 {
-    uint32_t tableValue = *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x007D19B4u) + kTableEntryStride * index);
-    uint32_t result = reinterpret_cast<ClampFn>(EXE_ADDRESS(0x004B6D30u))(tableValue, second);
+    uint32_t tableValue = *reinterpret_cast<uint32_t *>(0x007D19B4u + kTableEntryStride * index);
+    uint32_t result = reinterpret_cast<ClampFn>(0x004B6D30u)(tableValue, second);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -73,8 +73,8 @@ uint32_t *CC_CDECL S4R_UnownedCalls_TableValuePair(uint32_t index, uint32_t *fir
     uint32_t selected = 5u;
     uint32_t count = static_cast<uint32_t>(game::CPlayerManager::NumPlayers());
     if (index - 1u < count)
-        selected = *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x007D19B4u) + kTableEntryStride * index);
-    uint32_t *result = reinterpret_cast<TablePairFn>(EXE_ADDRESS(0x004B73E0u))(selected, firstOut, secondOut);
+        selected = *reinterpret_cast<uint32_t *>(0x007D19B4u + kTableEntryStride * index);
+    uint32_t *result = reinterpret_cast<TablePairFn>(0x004B73E0u)(selected, firstOut, secondOut);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -82,7 +82,7 @@ uint32_t *CC_CDECL S4R_UnownedCalls_TableValuePair(uint32_t index, uint32_t *fir
 /* 0x4B7A30 (cdecl, two stack arguments; returns the object or 0) */
 void *CC_CDECL S4R_UnownedCalls_FindIndexedObjectWithWord(uint32_t index, uint32_t word)
 {
-    uint8_t *object = reinterpret_cast<uint8_t *>(reinterpret_cast<void *const *>(EXE_ADDRESS(0x00738A4Cu))[index]);
+    uint8_t *object = reinterpret_cast<uint8_t *>(reinterpret_cast<void *const *>(0x00738A4Cu)[index]);
     void *result = nullptr;
     if (object != nullptr && object[0xA] == 1 && (*reinterpret_cast<uint32_t *>(object + 0x14) & 0x2000000u) != 0)
     {
@@ -100,7 +100,7 @@ void *CC_CDECL S4R_UnownedCalls_NewVptr5D816C(void)
     void *block = msvc6::OperatorNew(4u);
     if (block == nullptr)
         return nullptr;
-    *reinterpret_cast<uintptr_t *>(block) = EXE_ADDRESS(0x005D816Cu);
+    *reinterpret_cast<uintptr_t *>(block) = 0x005D816Cu;
     S4R_NO_TAIL_JUMP();
     return block;
 }

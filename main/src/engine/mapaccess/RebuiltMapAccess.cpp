@@ -2,7 +2,6 @@
  * RebuiltMapAccess.cpp - the rebuilt exports and helpers of MapAccess.dll (engine::mapaccess::RebuiltMapAccess).
  * Each function keeps the listing's order of stores and reads. Windows and OLE functions are called directly; the DLL's own IAT slots are used for operator new and delete.
  */
-#include "engine/ExeImage.hpp"
 #include "engine/WinApi.hpp"
 #include <windows.h>
 #include <oleauto.h>
@@ -39,8 +38,8 @@ void FreeBlock(void *block)
 }
 
 /* the decoder's tables of the exe (PK_FIRST_GROUPS / PK_FIRST_SORTED in io/PackedDecoder.cpp) */
-const uint32_t *FirstGroupTable() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00667B60)); }
-const uint32_t *FirstSortedTable() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00667BE0)); }
+const uint32_t *FirstGroupTable() { return reinterpret_cast<const uint32_t *>(0x00667B60u); }
+const uint32_t *FirstSortedTable() { return reinterpret_cast<const uint32_t *>(0x00667BE0u); }
 
 /* 0x19C030D0 (the object, 0x98 bytes) and 0x19C052D0 (the state, as io::PackedDecoder::Construct): the window (0x10000 bytes, its
    last 0x100 zeroed), the counts (0x224 bytes, zeroed), the groups and the sorted symbols (the first table), an empty bit buffer.

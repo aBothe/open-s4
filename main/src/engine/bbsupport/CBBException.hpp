@@ -31,7 +31,7 @@ public:
     CBBException *VectorDeletingDestructor(unsigned flags);
 
     /* 0x60C650: the throw info of CBBException in S4_Main.exe (the throws of the map, entity and stream loaders) */
-    static const void *ThrowInfo() { return reinterpret_cast<const void *>(EXE_ADDRESS(0x0060C650u)); }
+    static const void *ThrowInfo() { return reinterpret_cast<const void *>(0x0060C650u); }
 };
 
 static_assert(offsetof(CBBException, vtable) == 0x00, "CBBException::vtable");

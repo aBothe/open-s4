@@ -8,12 +8,10 @@
 /*
  * CStateEndStatistic.cpp - CStateEndStatistic, the statistics after a game (dialog 0xD, details dialog 0x15)
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
 #include "engine/IGuiEngine.hpp"
-#include "engine/ForBuild.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -33,7 +31,7 @@ CGameState *CC_CDECL CStateEndStatistic::Create(int param) { return new CStateEn
 CStateEndStatistic::CStateEndStatistic(int)
 {
     /* the game's vtable 0x005D8EC8 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005D8EC8);
+    *(void **)this = (void *)0x005D8EC8u;
     SetGuiModeIfNeeded();
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);
@@ -104,19 +102,18 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
     case GUI_EVENT_OPEN:
         CStateEndStatistic::StrengthPage() = 1;
         CStateEndStatistic::InitStatistic();
-        engine::IGuiEngine::Current()->SelectControl(DLG_END_STATISTIC, engine::ForBuild<int32_t>(0xA19, 0xA18), true);
+        engine::IGuiEngine::Current()->SelectControl(DLG_END_STATISTIC, 0xA19, true);
         break;
     case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
     case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
     case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
     case GUI_EVENT_CLICK: {
-        /* the control IDs of this dialog are one less in 2.50.1508 (the switch of the original starts at 0xA06 there) */
         int id = ctrl & 0xFFFF;
-        const int32_t closeId = engine::ForBuild<int32_t>(0xA07, 0xA06);
-        const int32_t strengthOffId = engine::ForBuild<int32_t>(0xA18, 0xA17);
-        const int32_t strengthOnId = engine::ForBuild<int32_t>(0xA19, 0xA18);
-        const int32_t textId = engine::ForBuild<int32_t>(0xA65, 0xA64);
-        const int32_t clipboardId = engine::ForBuild<int32_t>(0xA71, 0xA70);
+        const int32_t closeId = 0xA07;
+        const int32_t strengthOffId = 0xA18;
+        const int32_t strengthOnId = 0xA19;
+        const int32_t textId = 0xA65;
+        const int32_t clipboardId = 0xA71;
         if (id == closeId) {
             S4R_GuiSound(2);
             S4R_SendCommand(CMD_STAT_CLOSE);

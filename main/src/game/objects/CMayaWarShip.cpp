@@ -2,7 +2,6 @@
  * @file CMayaWarShip.cpp
  * @brief CMayaWarShip (CMayaWarShip.hpp): the Maya kind's getter.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/objects/CMayaWarShip.hpp"
 #include "game/objects/CWarShip.hpp"
@@ -12,7 +11,7 @@ namespace game::simulation {
 namespace {
 
 /* the kind word of the Maya warship (the dword at 0x62C518) */
-inline const uint32_t &MayaKindWord() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0062C518)); }
+inline const uint32_t &MayaKindWord() { return *reinterpret_cast<const uint32_t *>(0x0062C518u); }
 
 }
 
@@ -20,7 +19,7 @@ inline const uint32_t &MayaKindWord() { return *reinterpret_cast<const uint32_t 
 /* 0x46DBC0 (thiscall, one argument: the stream; ret 4; returns this) */
 CMayaWarShip *CMayaWarShip::ConstructForLoad(msvc6::IStream &stream)
 {
-    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, EXE_ADDRESS(0x005CB544u), EXE_ADDRESS(0x005CB52Cu));
+    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, 0x005CB544u, 0x005CB52Cu);
     return this;
 }
 
@@ -94,8 +93,8 @@ CMayaWarShip *CMayaWarShip::Construct(int32_t x, uint32_t y, uint32_t player, ui
                   uint32_t finished)
 {
     reinterpret_cast<game::simulation::CWarShip *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB544));
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB52C));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB544u);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB52Cu);
     return this;
 }
 

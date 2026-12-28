@@ -10,7 +10,6 @@
  * CAIAgentRecruitment.cpp - CAIAgentRecruitment (CAIAgentRecruitment.hpp), the recruitment agent (vtable 0x5F5D88). Rebuilt:
  * the deleting destructor (0x5066C0) and the body (0x5066E0). The constructor and the tick are original.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -41,7 +40,7 @@ CAIAgentRecruitment *CAIAgentRecruitment::DeletingDtor(uint32_t flags)
 }
 
 #define AI_RECRUITMENT_NAME          ("recruitment")   /* 'recruitment' */
-#define AI_VTABLE_CAIAGENTRECRUITMENT ((const void *)EXE_ADDRESS(0x005F5D88))
+#define AI_VTABLE_CAIAGENTRECRUITMENT ((const void *)0x005F5D88u)
 
 /* 0x5066A0 (ret 0): the constructor (thiscall, no arguments; returns this in eax). The base constructor (0x5030A0) is called
    with the name 'recruitment' first; then this class's vtable, the owner and the field at +0x28 are stored. Init is not called. */

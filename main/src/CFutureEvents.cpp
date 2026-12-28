@@ -9,7 +9,6 @@
  * rebuild stores at this directly, which differs only for the impossible object address 4, where the original faults.
  * The block freed is this-4, and the destructor returns the block address on both paths.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "CFutureEvents.hpp"
 #include "engine/bbsupport/CBBException.hpp"
@@ -23,7 +22,7 @@
 #include "io/stream/CMemStream.hpp"
 
 /* the base vtable stored by the body (the same as CLogic's base vtable) */
-#define VTBL_CFutureEvents_Base ((const void *)EXE_ADDRESS(0x005D6FE0))
+#define VTBL_CFutureEvents_Base ((const void *)0x005D6FE0u)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 /* the tick is game::CGameClock::Instance().GetTick(), which reads the dword at +0x20
@@ -267,8 +266,8 @@ void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self)
  * cannot throw, so the frame has no effect on this path. */
 CFutureEvents *CFutureEvents::Construct()
 {
-    vtable = reinterpret_cast<const void *>(EXE_ADDRESS(0x005D71A8));
-    subObjectVtable = EXE_ADDRESS(0x005D71A0);
+    vtable = reinterpret_cast<const void *>(0x005D71A8u);
+    subObjectVtable = 0x005D71A0u;
     Init();
     return this;
 }
@@ -365,10 +364,10 @@ void CFutureEvents::Record::ApplyToRing()
         return;
     const uint32_t index = arg5 & 0xFFFFu;
     const uint32_t value = arg5 >> 16;
-    const int32_t first = *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BCu) + 4u * index);
-    const int32_t last = *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BEu) + 4u * index);
+    const int32_t first = *reinterpret_cast<const uint16_t *>(0x0066E5BCu + 4u * index);
+    const int32_t last = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index);
     for (int32_t n = first; n <= last; ++n) {
-        const int8_t *offset = reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6EDu) + 4u * static_cast<uint32_t>(n));
+        const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(n));
         const uint32_t tileX = x + offset[-1];
         const uint32_t tileY = y + offset[0];
         if (tileX - 3u < size - 6u && tileY - 3u < size - 6u)
@@ -479,7 +478,7 @@ struct LoadException {
 
 void ThrowLoadError()
 {
-    LoadException exc = {reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1B88))};
+    LoadException exc = {reinterpret_cast<const void *>(0x005C1B88u)};
     msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
 }
 

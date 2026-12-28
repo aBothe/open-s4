@@ -42,10 +42,10 @@ namespace game::simulation {
 using game::roles::SettlerRoleId;
 
 #define ROLE_ROW_STRIDE     44
-#define ROLE_VTBL_HOUSEWKR   ((void *)EXE_ADDRESS(0x005C7890))        /* CHouseWorkerRole */
-#define ROLE_VTBL_LAB79F8    ((void *)EXE_ADDRESS(0x005C79F8))        /* the role of type 8 */
-#define ROLE_VTBL_LAB7E0C    ((void *)EXE_ADDRESS(0x005C7E0C))        /* the role of type 9 */
-#define ROLE_VTBL_LAB6A60    ((void *)EXE_ADDRESS(0x005C6A60))        /* the role of type 0xE */
+#define ROLE_VTBL_HOUSEWKR   ((void *)0x005C7890u)        /* CHouseWorkerRole */
+#define ROLE_VTBL_LAB79F8    ((void *)0x005C79F8u)        /* the role of type 8 */
+#define ROLE_VTBL_LAB7E0C    ((void *)0x005C7E0Cu)        /* the role of type 9 */
+#define ROLE_VTBL_LAB6A60    ((void *)0x005C6A60u)        /* the role of type 0xE */
 #define ROLE_LIST_NODE_SIZE  0x20
 
 typedef void *(CC_THISCALL *RoleCtor)(void *);            /* a constructor: this in ecx, returns the object */

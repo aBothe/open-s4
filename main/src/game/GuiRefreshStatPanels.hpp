@@ -23,21 +23,21 @@ void CC_CDECL S4R_RefreshBarracksStats(void);
 namespace GuiRefreshStatPanels {
 
 /* 0x00A094CC */
-inline uint8_t &BarracksBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A094CC)); }
+inline uint8_t &BarracksBusyFlag() { return GAME_VAR(uint8_t, 0x00A094CCu); }
 
 } /* namespace GuiRefreshStatPanels */
 
 namespace GuiRefreshStatPanels {
 
 /* 0x00A09508 */
-inline uint8_t &StorageBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A09508)); }
+inline uint8_t &StorageBusyFlag() { return GAME_VAR(uint8_t, 0x00A09508u); }
 
 } /* namespace GuiRefreshStatPanels */
 
 namespace GuiRefreshStatPanels {
 
 /* 0x00A0950B */
-inline uint8_t &StoragePendingFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A0950B)); }
+inline uint8_t &StoragePendingFlag() { return GAME_VAR(uint8_t, 0x00A0950Bu); }
 
 } /* namespace GuiRefreshStatPanels */
 

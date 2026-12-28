@@ -1,6 +1,5 @@
 /* game/savegame/CUserLogoChunk.cpp - see CUserLogoChunk.hpp. The original's EH frames only destroy the file object and
    are not reproduced. */
-#include "engine/ExeImage.hpp"
 #include "game/savegame/CUserLogoChunk.hpp"
 
 #include "game/EntityConstants.hpp"
@@ -17,7 +16,7 @@ constexpr int OPEN_READ = 6;
 constexpr int OPEN_WRITE = 0xA;
 
 /* the extensions of the logo files: entries of 5 bytes (".gfx", ".gil", ...), ended by an empty one */
-const char *LogoExtensions() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x006268AC)); }
+const char *LogoExtensions() { return reinterpret_cast<const char *>(0x006268ACu); }
 constexpr int EXTENSION_BYTES = 5;
 
 void LogoPath(char *path, const char *extension)
@@ -28,7 +27,7 @@ void LogoPath(char *path, const char *extension)
 /* the invalid-map exception: an object that is only its vtable, thrown with _CxxThrowException. Does not return. */
 void ThrowInvalidMap()
 {
-    const void *exception = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1B88));
+    const void *exception = reinterpret_cast<const void *>(0x005C1B88u);
     msvc6::CxxThrowException(&exception, engine::bbsupport::CBBException::ThrowInfo());
 }
 

@@ -9,8 +9,6 @@
 /*
  * CStateMessageBox.cpp - CStateMessageBox, a text in the error dialog (dialog 0x14)
  */
-#include "engine/ExeImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "resources/CTextManager.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -34,9 +32,9 @@ CGameState *CC_CDECL CStateMessageBox::Create(int param) { return new CStateMess
 CStateMessageBox::CStateMessageBox(int param)
 {
     /* the game's vtable 0x005DA1F8 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005DA1F8);
+    *(void **)this = (void *)0x005DA1F8u;
     SetGuiModeIfNeeded();
-    const char *text = param >= engine::ForBuild<int>(0xEFC, 0xEAA) ? (const char *)(uintptr_t)param : resources::CTextManager::Current()->GetText(param);
+    const char *text = param >= 0xEFC ? (const char *)(uintptr_t)param : resources::CTextManager::Current()->GetText(param);
     MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
     S4R_Log("error dialog: %s", text); /* test diagnostic: the in-game message box text goes to the log too */
     Open();

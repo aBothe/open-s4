@@ -3,7 +3,6 @@
  * @brief CLogicRingBuffer (CLogicRingBuffer.hpp): the deleting destructor (0x4E4B90) and the drain of the saved entries (0x4E4B20).
  */
 
-#include "engine/ExeImage.hpp"
 #include "engine/IEventEngine.hpp"
 #include "s4.h"
 #include "CLogicRingBuffer.hpp"
@@ -78,7 +77,7 @@ uint32_t CLogicRingBuffer::LoadSavedEntries(void *stream)
             BBSupportTracePrint(3, "FATAL ERROR: Can't write to logic ringbuffer during load!");
             BBSupportTracePrintF(3, "->          Event#: %d", static_cast<unsigned>(i));
             const int answer = BBSupportDbgReport(
-                1,reinterpret_cast<const char *>(EXE_ADDRESS(0x00654938u)), 0x30u, "Internal error (L0)- aborting!\nInterner Fehler (L0) aufgetreten! Programm wird abgebrochen!");
+                1,reinterpret_cast<const char *>(0x00654938u), 0x30u, "Internal error (L0)- aborting!\nInterner Fehler (L0) aufgetreten! Programm wird abgebrochen!");
             if (answer == 1) {
                 __asm__ volatile("int3");
             }

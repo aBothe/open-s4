@@ -6,7 +6,6 @@
  * Only this helper is in this file. The helpers it calls (AStarTiling::FindPath 0x518730, util::PointAcceptedForKind 0x46C1F0)
  * are rebuilt and called through their hook entries.
  */
-#include "engine/ExeImage.hpp"
 #include "game/objects/CFerryShip.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -22,10 +21,10 @@ namespace game::simulation {
 namespace {
 
 /* the word count of the neighbour offsets at 0x66E5E6 (the list has count + 1 pairs) */
-inline const uint16_t &NeighbourOffsetCountWord() { return *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5E6u)); }
+inline const uint16_t &NeighbourOffsetCountWord() { return *reinterpret_cast<const uint16_t *>(0x0066E5E6u); }
 /* the dx and dy bytes of pair k: the table at 0x66E6EC, four bytes per pair */
-inline const int8_t &NeighbourOffsetDx(uint32_t k) { return *reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6ECu) + 4u * k); }
-inline const int8_t &NeighbourOffsetDy(uint32_t k) { return *reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6EDu) + 4u * k); }
+inline const int8_t &NeighbourOffsetDx(uint32_t k) { return *reinterpret_cast<const int8_t *>(0x0066E6ECu + 4u * k); }
+inline const int8_t &NeighbourOffsetDy(uint32_t k) { return *reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * k); }
 
 }
 

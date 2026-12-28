@@ -7,12 +7,11 @@
  * IEventHandler.cpp - the deleting destructor (0x4A99A0) reads the block at +4, stores the vtable 0x5D7608 at this, frees the
  * block read (no null test: operator delete takes a null pointer), then frees this when bit 0 of the flags is set.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "IEventHandler.hpp"
 
 /* the vtable stored by the destructor (0x5D7608, the base vtable that CInputProcessor ends with) */
-#define VTBL_IEventHandler ((const void *)EXE_ADDRESS(0x005D7608))
+#define VTBL_IEventHandler ((const void *)0x005D7608u)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 

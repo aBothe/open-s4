@@ -1,11 +1,10 @@
 /* ReleaseStubs_Sweep5.cpp - the free functions 0x4B7940 and 0x4B79F0 (see the header). */
-#include "engine/ExeImage.hpp"
 #include "game/ReleaseStubs_Sweep5.hpp"
 
 namespace {
 
 /* the text "Not supported in release builds!" in the game's read-only data */
-const uintptr_t kNotSupportedInReleaseTextAddress = EXE_ADDRESS(0x00651518);
+const uintptr_t kNotSupportedInReleaseTextAddress = 0x00651518u;
 
 } // namespace
 

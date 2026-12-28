@@ -11,8 +11,8 @@ namespace game::states::campaigns {
 class CStateLocalType : public CGameState {      /* "Single Player" screen (dialog 7); 4 bytes, vtable 0x5D9808 */
 public:
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B8752)); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B8740)); }
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B8752u); }
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8740u); }
 
     explicit CStateLocalType(int param);           /* 0x4d45c0 */
     ~CStateLocalType() override;                   /* 0x4d4650 (deleting: 0x4d4630) */

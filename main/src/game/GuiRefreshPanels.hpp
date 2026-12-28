@@ -14,14 +14,14 @@ void CC_CDECL S4R_RefreshDialog2EEnables(void);
 namespace GuiRefreshPanels {
 
 /* 0x00A18140 */
-inline uint8_t &Dialog2EBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A18140)); }
+inline uint8_t &Dialog2EBusyFlag() { return GAME_VAR(uint8_t, 0x00A18140u); }
 
 } /* namespace GuiRefreshPanels */
 
 namespace GuiRefreshPanels {
 
 /* 0x00794830 */
-inline uint8_t &Dialog2EFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794830)); }
+inline uint8_t &Dialog2EFlag() { return GAME_VAR(uint8_t, 0x00794830u); }
 
 } /* namespace GuiRefreshPanels */
 

@@ -16,7 +16,7 @@
 namespace {
 
 /* the flag byte of the one-time selection release (0x794B88; bit 0 is the "already released" bit) */
-uint8_t &SelectionReleaseFlags() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B88)); }
+uint8_t &SelectionReleaseFlags() { return GAME_VAR(uint8_t, 0x00794B88u); }
 
 } /* namespace */
 

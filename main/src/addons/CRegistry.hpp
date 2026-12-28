@@ -13,13 +13,13 @@ void CC_CDECL S4R_CRegistry_SetVtableOnly();
 namespace addons {
 class CRegistry {
 public:
-    static inline const uint32_t kVtable = EXE_ADDRESS(0x005E9034); /* stored at +0x00 of the object */
-    static inline const uint32_t kInstance = EXE_ADDRESS(0x007D20A0); /* the global object (the store at 0x004F3070 writes its vptr) */
+    static inline const uint32_t kVtable = 0x005E9034u; /* stored at +0x00 of the object */
+    static inline const uint32_t kInstance = 0x007D20A0u; /* the global object (the store at 0x004F3070 writes its vptr) */
 
     /* 0x004F3070 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();
     /* g_pRegistry (0x65D728): the pointer variable of the registry object (0x7D20A0), reference: assigned at start-up */
-    static CRegistry *&Current() { return GAME_VAR(CRegistry *, EXE_ADDRESS(0x0065D728)); }
+    static CRegistry *&Current() { return GAME_VAR(CRegistry *, 0x0065D728u); }
     bool KeyExists(const char *key); /* 0x4f3020: can HKLM\key be opened for reading? */
 };
 }

@@ -25,14 +25,14 @@ namespace settlers {
 
 class CPriestRole : public ISelectableSettlerRole {
 public:
-    static uint32_t &GlobalSlot0Value() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00629FE4)); } /* the role type id of slot 0 (the global of Slot0Value) */
-    static int32_t &SpellRaiseBase() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00795338)); } /* the base of the spell raise in CastSpell (guess) */
-    static int32_t &SpellLimitBase() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00795868)); } /* the base of the spell limit in CastSpell (guess) */
-    static int32_t &ThresholdValue() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00795068)); }
+    static uint32_t &GlobalSlot0Value() { return GAME_VAR(uint32_t, 0x00629FE4u); } /* the role type id of slot 0 (the global of Slot0Value) */
+    static int32_t &SpellRaiseBase() { return GAME_VAR(int32_t, 0x00795338u); } /* the base of the spell raise in CastSpell (guess) */
+    static int32_t &SpellLimitBase() { return GAME_VAR(int32_t, 0x00795868u); } /* the base of the spell limit in CastSpell (guess) */
+    static int32_t &ThresholdValue() { return GAME_VAR(int32_t, 0x00795068u); }
     /* the dword table at 0x005D78EC: the row pointer of each race (the row holds the spell values; dword 2 + spell) */
-    static const uint32_t *RowPointerTable() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005D78ECu)); }
+    static const uint32_t *RowPointerTable() { return reinterpret_cast<const uint32_t *>(0x005D78ECu); }
     /* the thiscall spell handlers, indexed by spell + 8 * race (dword table at 0x005D79C8) */
-    static void *const *SpellHandlerTable() { return reinterpret_cast<void *const *>(EXE_ADDRESS(0x005D79C8u)); }
+    static void *const *SpellHandlerTable() { return reinterpret_cast<void *const *>(0x005D79C8u); }
     /* 0x451E80 (slot 18, thiscall, no arguments; ret 0): the role id of the priest (9) */
     int RoleId() const { return static_cast<int>(game::roles::SettlerRoleId::PRIEST); }
 

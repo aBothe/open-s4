@@ -8,7 +8,6 @@
 
 /* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44B730 (Load), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
-#include "engine/ExeImage.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -65,7 +64,7 @@ CGardenerRole *CGardenerRole::Construct()
     fields.queue.allocator = 0;
     fields.queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     fields.queue.size = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C72C8));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8u);
     return this;
 }
 
@@ -87,7 +86,7 @@ CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
 
     fields.queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     fields.queue.size = 0;
-    *reinterpret_cast<void **>(this) = (void *)EXE_ADDRESS(0x005C72C8);
+    *reinterpret_cast<void **>(this) = (void *)0x005C72C8u;
 
     unsigned version = 0;
     stream >> &version;
@@ -550,7 +549,7 @@ bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int search
    body ResetBaseVtable (0x452CB0). The EH frame of the original is not reproduced (it has no catch block). */
 void CGardenerRole::DestroyBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C72C8));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8u);
 
     game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[settlerId];
     if (kindObject->HasNoFlag(ObjectFlags::Held))

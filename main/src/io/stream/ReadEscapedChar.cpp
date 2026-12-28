@@ -13,18 +13,18 @@ namespace {
 /* MSVCP60 operator>>(istream &, char &) (cdecl; returns the stream) */
 void *IstreamGetChar(void *stream, char *dest)
 {
-    return ((void *(CC_CDECL *)(void *, char *))IAT_PTR(EXE_ADDRESS(0x005C15A4)))(stream, dest);
+    return ((void *(CC_CDECL *)(void *, char *))IAT_PTR(0x005C15A4u))(stream, dest);
 }
 
 /* MSVCRT isxdigit and toupper (cdecl, int) */
 int CrtIsXDigit(int c)
 {
-    return ((int(CC_CDECL *)(int))IAT_PTR(EXE_ADDRESS(0x005C1694)))(c);
+    return ((int(CC_CDECL *)(int))IAT_PTR(0x005C1694u))(c);
 }
 
 int CrtToUpper(int c)
 {
-    return ((int(CC_CDECL *)(int))IAT_PTR(EXE_ADDRESS(0x005C1690)))(c);
+    return ((int(CC_CDECL *)(int))IAT_PTR(0x005C1690u))(c);
 }
 
 /* the value of an upper-case hex digit: '0'..'9' and 'A'..'F' (the listing subtracts 0x30 or 0x37) */

@@ -2,7 +2,6 @@
    The original is a loop over eight 16-byte records at 0x7941B0. Both values of a record are formatted with "%u" first; then a switch
    on the kind (cases 0..7, unsigned compare, anything else does nothing) sets value1 on control 0x3AC + kind and value2 on control
    0x3B4 + kind. The listing confirms each case: value1 is set before value2 in every case. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog38.hpp"
 #include "game/GuiStrings.hpp"
@@ -19,7 +18,7 @@ const uint32_t kValue1Ctrl = 0x3AC;
 const uint32_t kValue2Ctrl = 0x3B4;
 
 /* the eight records of 16 bytes at 0x7941B0: kind, value1, one unused dword, value2 (the loop of 0x552310 ends at 0x794220) */
-const uint32_t kRecordBase = EXE_ADDRESS(0x007941B0);
+const uint32_t kRecordBase = 0x007941B0u;
 const uint32_t kRecordStride = 0x10;
 const uint32_t kRecordCount = 8;
 const uint32_t kKindOffset = 0x0;

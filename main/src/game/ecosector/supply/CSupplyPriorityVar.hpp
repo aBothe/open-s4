@@ -4,11 +4,10 @@
 #ifndef S4R_CSUPPLYPRIORITYVAR_HPP
 #define S4R_CSUPPLYPRIORITYVAR_HPP
 
-#include "engine/ExeImage.hpp"
 #include "config/CConfigVar.hpp"
 #include "game/RaceKind.hpp"
 
-#define VTBL_CSupplyPriorityVar ((const void *)EXE_ADDRESS(0x005D68E0))
+#define VTBL_CSupplyPriorityVar ((const void *)0x005D68E0u)
 
 namespace game::ecosector::supply {
 

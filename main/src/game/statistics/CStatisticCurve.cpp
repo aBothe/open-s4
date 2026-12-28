@@ -1,6 +1,5 @@
 /* game/statistics/CStatisticCurve.cpp - the curve code of the statistic graph bodies 0x5687D0, 0x569E20 and 0x56B600. The x87 chains
    repeat the original instructions (the truncation is the game's _ftol). */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/statistics/CStatisticCurve.hpp"
 #include "engine/IGuiEngine.hpp"

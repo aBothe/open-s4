@@ -32,8 +32,8 @@ public:
      * GlobalLock. */
     __attribute__((noinline)) int32_t GetText(msvc6::MsvcString *out, int32_t maxLen);
 
-    static inline const uint32_t kVtable = EXE_ADDRESS(0x005DBF30);   /* CClipboard's vtable, stored at +0x00 */
-    static inline const uint32_t kInstance = EXE_ADDRESS(0x007B8A18); /* the global object the store at 0x4E2590 writes (its owner is a guess: the only user of the vtable) */
+    static inline const uint32_t kVtable = 0x005DBF30u;   /* CClipboard's vtable, stored at +0x00 */
+    static inline const uint32_t kInstance = 0x007B8A18u; /* the global object the store at 0x4E2590 writes (its owner is a guess: the only user of the vtable) */
 
     /* 0x4E2590 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();

@@ -3,8 +3,6 @@
    each: kind, count, byte02, byte03), CEyeCatcherBarInfo (entries of 16 bytes at +8: id, finishedCount, underConstructionCount, flags) and CGoodsStatisticInfo
    (+8 flag, pairs at +0xC). The dialog rows and art records are global tables of the original; their names are guesses from the use.
    The GUI engine is GuiEngine2 (IGuiEngine); the texts come from CTextManager (null: nothing for 0x554030). */
-#include "engine/ExeImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/GuiStrings.hpp"
@@ -31,7 +29,7 @@ namespace {
 
 /* the slot table of the vehicle bar (0xA17B5C): slot[0] is the entry of kind 1 (or 3 in the other mode), slot[1] of kind 4 (or 3),
    slot[2] of kind 5 (or 2). The names are guesses; the three slots are written by S4R_RefreshVehicleBarLabels. */
-int32_t *VehicleBarSlots() { return reinterpret_cast<int32_t *>(EXE_ADDRESS(0x00A17B5C)); }
+int32_t *VehicleBarSlots() { return reinterpret_cast<int32_t *>(0x00A17B5Cu); }
 
 /* the mode byte of the vehicle bar (0xA17B70): zero selects the kinds 4 and 5, nonzero the kinds 1, 2 and 3 */
 
@@ -39,19 +37,19 @@ int32_t *VehicleBarSlots() { return reinterpret_cast<int32_t *>(EXE_ADDRESS(0x00
    tooltip, tooltip2, spare); 42 rows */
 constexpr int kDialog35Rows = 42;
 /* dialog 0x35: the current key, the flag byte of a key and the count byte of a row (read at 0x54F510) */
-uint8_t &Dialog35KeyFlag(int32_t key) { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A17E28) + 8 * key); }
-int8_t Dialog35Count(int32_t row) { return GAME_VAR(int8_t, EXE_ADDRESS(0x00793F41) + row); }
+uint8_t &Dialog35KeyFlag(int32_t key) { return GAME_VAR(uint8_t, 0x00A17E28u + 8 * key); }
+int8_t Dialog35Count(int32_t row) { return GAME_VAR(int8_t, 0x00793F41u + row); }
 
-int32_t *Dialog35Rows() { return reinterpret_cast<int32_t *>(EXE_ADDRESS(0x00A17B88)); }
-int32_t *Dialog35Art() { return reinterpret_cast<int32_t *>(EXE_ADDRESS(0x00600368)); }
+int32_t *Dialog35Rows() { return reinterpret_cast<int32_t *>(0x00A17B88u); }
+int32_t *Dialog35Art() { return reinterpret_cast<int32_t *>(0x00600368u); }
 
 /* the dialog rows of 0x36 (0xA17E78, the same four dwords): 43 rows, and their art (0x600784) */
 constexpr int kDialog36Rows = 43;
-int32_t *Dialog36Rows() { return reinterpret_cast<int32_t *>(EXE_ADDRESS(0x00A17E78)); }
-int32_t *Dialog36Art() { return reinterpret_cast<int32_t *>(EXE_ADDRESS(0x00600784)); }
+int32_t *Dialog36Rows() { return reinterpret_cast<int32_t *>(0x00A17E78u); }
+int32_t *Dialog36Art() { return reinterpret_cast<int32_t *>(0x00600784u); }
 
 /* the goods control table (0xA18158): the control id of each goods key (dword per key, key 0 unused) */
-int32_t *GoodsControlOfKey() { return reinterpret_cast<int32_t *>(EXE_ADDRESS(0x00A18158)); }
+int32_t *GoodsControlOfKey() { return reinterpret_cast<int32_t *>(0x00A18158u); }
 
 /* 0x62CC14 = "%u", 0x660A44 = "+%u", 0x660A48 = "%u%%", 0x6829C4 = "" (the empty text), 0x661574 = "E" (100 and more), 0x661570 = "0" */
 void FormatUnsigned(char *buf, uint32_t value) { winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), value); }
@@ -100,23 +98,23 @@ const char *ZeroPercentText() { return "0%"; }
 /* the current key of dialog 0x36 (0xA18130); the end of the record scan of S4R_PostDialog36RowEvent is its address */
 /* the first address of the record scan of S4R_PostDialog36RowEvent (0xA17E90). The scan reads the key of a step at address - 8 and the
    value at the address itself; the steps are 16 bytes, and the first key is at 0xA17E88 (the counter 1 of the records) */
-uintptr_t Dialog36ScanStart() { return EXE_ADDRESS(0x00A17E90); }
+uintptr_t Dialog36ScanStart() { return 0x00A17E90u; }
 
 /* the controls that S4R_RefreshDialog35Rows and S4R_RefreshDialog36Rows hide first: nine dwords each, read-only data */
-const int32_t *Dialog35HiddenA() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x00661578)); }
-const int32_t *Dialog35HiddenB() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x0066159C)); }
-const int32_t *Dialog36HiddenA() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x00661620)); }
-const int32_t *Dialog36HiddenB() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x00661644)); }
+const int32_t *Dialog35HiddenA() { return reinterpret_cast<const int32_t *>(0x00661578u); }
+const int32_t *Dialog35HiddenB() { return reinterpret_cast<const int32_t *>(0x0066159Cu); }
+const int32_t *Dialog36HiddenA() { return reinterpret_cast<const int32_t *>(0x00661620u); }
+const int32_t *Dialog36HiddenB() { return reinterpret_cast<const int32_t *>(0x00661644u); }
 
 /* the ten control ids of the rows of the in-game save dialog 0x21 (read-only data at 0x601D98) */
-const int32_t *InGameSaveRowControls() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x00601D98)); }
+const int32_t *InGameSaveRowControls() { return reinterpret_cast<const int32_t *>(0x00601D98u); }
 
 /* the nine controls of dialog 0x37 (read-only data at 0x600BB0) and the state of each (nine dwords at 0x794B60; 0 hidden, 1 to 4 an image) */
-const int32_t *Dialog37Controls() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x00600BB0)); }
-const int32_t *Dialog37States() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x00794B60)); }
+const int32_t *Dialog37Controls() { return reinterpret_cast<const int32_t *>(0x00600BB0u); }
+const int32_t *Dialog37States() { return reinterpret_cast<const int32_t *>(0x00794B60u); }
 
 /* the four slider values of dialog 0x2E, kept by S4R_RefreshDialog2ESliders (dwords at 0xA18144) */
-int32_t *Dialog2ESliderValues() { return reinterpret_cast<int32_t *>(EXE_ADDRESS(0x00A18144)); }
+int32_t *Dialog2ESliderValues() { return reinterpret_cast<int32_t *>(0x00A18144u); }
 
 /* the busy flag of the goods selection of dialog 0x1B (0xA18154): set while S4R_RefreshGoodsSelection runs */
 
@@ -238,7 +236,7 @@ void CC_CDECL S4R_SetRowValueTextsDialog13(int32_t value1, int32_t value2, int32
 namespace {
 
 /* the ten records of 16 bytes at 0x793FB4 read by the row refreshes below: key, value1, value2 and one unused dword */
-const uint32_t kRowRecordBase = EXE_ADDRESS(0x00793FB4);
+const uint32_t kRowRecordBase = 0x00793FB4u;
 constexpr uint32_t kRowRecordStride = 0x10;
 constexpr uint32_t kRowRecordCount = 10;
 
@@ -303,35 +301,34 @@ const int32_t kDialog12Rows[7][3] = {
    (select control 0x18A, busy flag 0xA1820C) go to S4R_SetRowValueTextsDialog9. */
 void CC_CDECL S4R_RefreshDialog9Rows(void)
 {
-    RefreshRowRecords(9, 0x18A, EXE_ADDRESS(0x00A1820C), kDialog9Rows, S4R_SetRowValueTextsDialog9);
+    RefreshRowRecords(9, 0x18A, 0x00A1820Cu, kDialog9Rows, S4R_SetRowValueTextsDialog9);
 }
 
 /* 0x557C60 (cdecl, no arguments; ret 0): the row records of dialog 0xA (select control 0x1EF, busy flag 0xA18214) go to
    S4R_SetRowValueTextsDialog10. Nothing when the GUI engine does not exist. */
 void CC_CDECL S4R_RefreshDialog10Rows(void)
 {
-    /* dialog 0xA: keys 0xF..0x16 and 0x19 (0x17 and 0x18 are skipped). The key 0x19 controls are 0xB56 and 0xB57 in 2.50.1516 and
-       one less in 2.50.1508. */
+    /* dialog 0xA: keys 0xF..0x16 and 0x19 (0x17 and 0x18 are skipped). */
     const int32_t rows[9][3] = {
         {0x0F, 0x1DD, 0x1E7}, {0x10, 0x1DB, 0x1E6}, {0x11, 0x1DF, 0x1E8}, {0x12, 0x1F0, 0x1F1}, {0x13, 0x1E3, 0x1E9},
         {0x14, 0x1E5, 0x1EB}, {0x15, 0x1E4, 0x1EA}, {0x16, 0x1ED, 0x1EE},
-        {0x19, engine::ForBuild(0xB56, 0xB55), engine::ForBuild(0xB57, 0xB56)},
+        {0x19, 0xB56, 0xB57},
     };
-    RefreshRowRecords(0xA, 0x1EF, EXE_ADDRESS(0x00A18214), rows, S4R_SetRowValueTextsDialog10);
+    RefreshRowRecords(0xA, 0x1EF, 0x00A18214u, rows, S4R_SetRowValueTextsDialog10);
 }
 
 /* 0x559150 (cdecl, no arguments; ret 0): the row records of dialog 0xD (select control 0x211, busy flag 0xA18218) go to
    S4R_SetRowValueTextsDialog13. Nothing when the GUI engine does not exist. */
 void CC_CDECL S4R_RefreshDialog13Rows(void)
 {
-    RefreshRowRecords(0xD, 0x211, EXE_ADDRESS(0x00A18218), kDialog13Rows, S4R_SetRowValueTextsDialog13);
+    RefreshRowRecords(0xD, 0x211, 0x00A18218u, kDialog13Rows, S4R_SetRowValueTextsDialog13);
 }
 
 /* 0x55A4B0 (cdecl, no arguments; ret 0): the row records of dialog 0xC (select control 0x233, busy flag 0xA1821C) go to
    S4R_SetRowValueTextsDialog12. Nothing when the GUI engine does not exist. */
 void CC_CDECL S4R_RefreshDialog12Rows(void)
 {
-    RefreshRowRecords(0xC, 0x233, EXE_ADDRESS(0x00A1821C), kDialog12Rows, S4R_SetRowValueTextsDialog12);
+    RefreshRowRecords(0xC, 0x233, 0x00A1821Cu, kDialog12Rows, S4R_SetRowValueTextsDialog12);
 }
 
 /* 0x5546D0 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the text 0x370 goes to
@@ -678,7 +675,7 @@ void CC_CDECL S4R_InitGoodsControlTable(void)
     table[28] = 0x133; /* 0x00A181C8 */
     table[2] = 0x134; /* 0x00A18160 */
     table[3] = 0x135; /* 0x00A18164 */
-    table[5] = engine::ForBuild(0xB4D, 0xB4C); /* 0x00A1816C */
+    table[5] = 0xB4D; /* 0x00A1816C */
     table[34] = 0x136; /* 0x00A181E0 */
     table[8] = 0x137; /* 0x00A18178 */
     table[6] = 0x138; /* 0x00A18170 */
@@ -689,8 +686,8 @@ void CC_CDECL S4R_InitGoodsControlTable(void)
     table[11] = 0x13D; /* 0x00A18184 */
     table[12] = 0x13E; /* 0x00A18188 */
     table[16] = 0x13F; /* 0x00A18198 */
-    table[19] = engine::ForBuild(0xB4E, 0xB4D); /* 0x00A181A4 */
-    table[23] = engine::ForBuild(0xB4F, 0xB4E); /* 0x00A181B4 */
+    table[19] = 0xB4E; /* 0x00A181A4 */
+    table[23] = 0xB4F; /* 0x00A181B4 */
     table[24] = 0x140; /* 0x00A181B8 */
     table[35] = 0x141; /* 0x00A181E4 */
     table[36] = 0x142; /* 0x00A181E8 */
@@ -699,8 +696,8 @@ void CC_CDECL S4R_InitGoodsControlTable(void)
     table[26] = 0x147; /* 0x00A181C0 */
     table[30] = 0x7EE; /* 0x00A181D0 */
     table[39] = 0x7F0; /* 0x00A181F4 */
-    table[40] = engine::ForBuild(0xB33, 0xB32); /* 0x00A181F8 */
-    table[38] = engine::ForBuild(0xB37, 0xB36); /* 0x00A181F0 */
-    table[41] = engine::ForBuild(0xB38, 0xB37); /* 0x00A181FC */
-    table[42] = engine::ForBuild(0xB39, 0xB38); /* 0x00A18200 */
+    table[40] = 0xB33; /* 0x00A181F8 */
+    table[38] = 0xB37; /* 0x00A181F0 */
+    table[41] = 0xB38; /* 0x00A181FC */
+    table[42] = 0xB39; /* 0x00A18200 */
 }

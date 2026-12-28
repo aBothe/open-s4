@@ -27,7 +27,7 @@ namespace {
 /* 0xA17290 (not named): the select flag of control 0x7D6; cleared by this refresh before the counts */
 /* 0xA171D0 (not named): enables control 0x7D5; when set, the preview text of control 0x7BF is shown */
 /* 0x7B7740 (not named): a narrow text of the screen (the control 0x7D3); a null pointer shows the empty text */
-const char *&NarrowText7740() { return GAME_VAR(const char *, EXE_ADDRESS(0x007B7740)); }
+const char *&NarrowText7740() { return GAME_VAR(const char *, 0x007B7740u); }
 
 /* the text of a string id, as the text manager gives it (GetText, slot 1 of the original) */
 const char *TextOf(int id) { return resources::CTextManager::Current()->GetText(id); }

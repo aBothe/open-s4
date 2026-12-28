@@ -11,7 +11,6 @@
  *     - 0x425D50: thiscall on the object at 0x6E4F80 with (x, y, -1) (ret 0xC, not rebuilt; called by address).
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/CPlayerManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
@@ -50,7 +49,7 @@ uint16_t CellWord(uint32_t index)
 /* the low nibble of the first dword of the entry of an id (20-byte entries at 0x9040F8) */
 uint32_t EntryNibble(uint32_t id)
 {
-    return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x009040F8u) + 20u * id) & 0x0Fu;
+    return *reinterpret_cast<const uint32_t *>(0x009040F8u + 20u * id) & 0x0Fu;
 }
 
 /* virtual slot 7 of the global object at 0x5F916C (CTiling::ChangeCellOwner, 0x522B40; the only body of the slot, rebuilt),

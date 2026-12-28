@@ -5,7 +5,6 @@
  * The ship step 0x467600 is called at its original address (not rebuilt yet). The state word at +0x14 is read after
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
-#include "engine/ExeImage.hpp"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
@@ -60,7 +59,7 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CFerryShip_StepAndDraw(game::simul
 namespace game::simulation {
 uint32_t CFerryShip::TypeId()
 {
-    return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0062C2B8u)));
+    return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x0062C2B8u));
 }
 }
 
@@ -79,8 +78,8 @@ void CFerryShip::BaseDestructor()
 {
     using FreeFn = void(CC_CDECL *)(void *);
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<uintptr_t *>(base) = static_cast<uintptr_t>(EXE_ADDRESS(0x005CA328u));
-    reinterpret_cast<FreeFn>(static_cast<uintptr_t>(EXE_ADDRESS(0x005AFEF6u)))(entries.first);
+    *reinterpret_cast<uintptr_t *>(base) = static_cast<uintptr_t>(0x005CA328u);
+    reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u))(entries.first);
     entries.first = nullptr;
     entries.last = nullptr;
     entries.end = nullptr;
@@ -205,9 +204,9 @@ namespace {
 
 /* the neighbour table of the ferry's footprint: an entry of 4 bytes per index at 0x66E5BE (the count word), and the offset
    pairs 4 bytes apart from 0x66E6EC (x) and 0x66E6ED (y) (the index k of the pair; see the header) */
-const uint16_t &NeighbourCountAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BEu) + 4u * index); }
-const uint8_t &NeighbourOffsetXAt(uint32_t k) { return *reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x0066E6ECu) + 4u * k); }
-const uint8_t &NeighbourOffsetYAt(uint32_t k) { return *reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x0066E6EDu) + 4u * k); }
+const uint16_t &NeighbourCountAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index); }
+const uint8_t &NeighbourOffsetXAt(uint32_t k) { return *reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * k); }
+const uint8_t &NeighbourOffsetYAt(uint32_t k) { return *reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * k); }
 
 } /* namespace */
 
@@ -318,9 +317,9 @@ namespace {
 
 /* the stdcall helper of KindCheck for a kind other than 1 (0x46C1F0: x, y, kind; ret 0xC; not rebuilt, called by address) */
 using KindRuleFn = uint8_t(CC_STDCALL *)(int32_t, int32_t, uint32_t);
-const uintptr_t kKindRule = EXE_ADDRESS(0x0046C1F0);
+const uintptr_t kKindRule = 0x0046C1F0u;
 /* the six layer offsets of the cell index (dwords at 0x681E20 + 4 * n, shared with the map code) */
-const uintptr_t kLayerOffsetTable = EXE_ADDRESS(0x00681E20);
+const uintptr_t kLayerOffsetTable = 0x00681E20u;
 
 int32_t LayerOffset(uint32_t n)
 {
@@ -500,11 +499,11 @@ namespace {
 /* the original's RTTI cast (__RTDynamicCast, cdecl, 0x5B03B0): the object, the offset 0, the source type (IEntity, 0x626AD8),
    the target type (IMovingEntity, 0x626D00) and isReference 0 */
 using RtDynamicCastFn = void *(CC_CDECL *)(void *, long, const void *, const void *, int);
-const uintptr_t kRtDynamicCast = EXE_ADDRESS(0x005B03B0);
+const uintptr_t kRtDynamicCast = 0x005B03B0u;
 /* the type descriptors of ReleaseUnmarkedEntries (0x466140): the vehicle cast from CVehicle to CWheeler, the settler cast from
    CSettler to CSettler */
-const uintptr_t kTypeCWheeler = EXE_ADDRESS(0x0062C1B0);
-const uintptr_t kTypeCSettler = EXE_ADDRESS(0x0062A048);
+const uintptr_t kTypeCWheeler = 0x0062C1B0u;
+const uintptr_t kTypeCSettler = 0x0062A048u;
 /* the dword per object key (indexed by the key itself, 4 bytes each) that ApplyEntries reads */
 /* ReportSubkindCounts: the report word (CFerryShip::ReportWord, index 0 to 11) that gets the count of an entry, by subkind - 4
    (subkinds 4 to 63); -1 = none. The table is the original's: the byte index table at 0x466770 and the jump table at 0x46673C,
@@ -1107,7 +1106,7 @@ CFerryShip *CFerryShip::Construct(int32_t x, uint32_t y, uint32_t player, uint32
     dwordC8 = 0xF;
     pendingState = 0;
     lastKindByte = kindByte;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA328));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA328u);
     return this;
 }
 
@@ -1140,7 +1139,7 @@ CFerryShip *CFerryShip::ConstructForLoad(msvc6::IStream &stream)
         entries.end = nullptr;
     });
     dwordC8 = 0xF;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA328));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA328u);
 
     unsigned version = 0;
     stream >> &version;

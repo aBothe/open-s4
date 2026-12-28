@@ -10,7 +10,6 @@
  * procedure 0x549D70). Same code as CStateMD2Campaigns (the Mission CD 2 version), with the Mission CD 3 constants: the
  * events 0x251E..0x2522, the campaigns 0x15..0x18, and the control ids 0xB78.. (no progress-driven visibility).
  */
-#include "engine/ExeImage.hpp"
 #include "game/states/campaigns/CStateXMD3Briefing.hpp"
 #include "game/CGameSettings.hpp"
 #include "s4.h"
@@ -88,7 +87,7 @@ CGameState *CC_CDECL CStateXMD3Campaigns::Create(int unused) { return new CState
 CStateXMD3Campaigns::CStateXMD3Campaigns(int)
 {
     /* the game's vtable 0x005DA824 replaces the compiled one (see CStateMDCampaigns.cpp) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005DA824);
+    *(void **)this = (void *)0x005DA824u;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);

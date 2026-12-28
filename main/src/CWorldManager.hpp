@@ -28,12 +28,12 @@ public:
 
     /* the last buffer of the release chain, the global at 0x681E50 (a void pointer): ReleaseGlobals frees it in the chain and
      * the nine 0x4011B0..0x401530 helpers store 0 in their global. The name is a guess; only this class uses it. */
-    static void *&ChainTail() { return GAME_VAR(void *, EXE_ADDRESS(0x00681E50)); }
+    static void *&ChainTail() { return GAME_VAR(void *, 0x00681E50u); }
 
     /* the guard bytes of the nine exit releases 0x4011D0..0x401550: a bit set means that release already ran. The names are
      * guesses (only the bits are known). */
-    static uint8_t &ExitReleaseFlags() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00681CE8)); }
-    static uint8_t &ExitReleaseFlagsSecond() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00681CE9)); }
+    static uint8_t &ExitReleaseFlags() { return GAME_VAR(uint8_t, 0x00681CE8u); }
+    static uint8_t &ExitReleaseFlagsSecond() { return GAME_VAR(uint8_t, 0x00681CE9u); }
 };
 
 void *CC_THISCALL S4R_CWorldManager_DeletingDestructor(CWorldManager *self, uint8_t flags); /* 0x4015B0 */

@@ -6,7 +6,6 @@
  */
 
 /* CClientList.cpp - CClientList (CClientList.hpp) */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/net/CClientList.hpp"
 using game::net::CClientList;
@@ -114,7 +113,7 @@ CClientList *CClientList::Construct()
     first        = NULL;
     last         = NULL;
     capacityEnd  = NULL;
-    vtable       = reinterpret_cast<void **>(static_cast<uintptr_t>(EXE_ADDRESS(0x00603C74u)));
+    vtable       = reinterpret_cast<void **>(static_cast<uintptr_t>(0x00603C74u));
     return this;
 }
 
@@ -188,7 +187,7 @@ static_assert(sizeof(CClient) == 0x20, "CClient is 0x20 bytes: the destructor lo
 
 void CClientList::DestructBody()
 {
-    vtable = reinterpret_cast<void **>(static_cast<uintptr_t>(EXE_ADDRESS(0x00603C74u)));
+    vtable = reinterpret_cast<void **>(static_cast<uintptr_t>(0x00603C74u));
     for (CClient *c = first; c != last; c++)
         ((void (CC_THISCALL *)(void *, int))c->vtable[0])(c, 0);
     game_delete(first);

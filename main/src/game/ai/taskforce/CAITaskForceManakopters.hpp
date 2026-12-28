@@ -11,7 +11,7 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForceManakopters ((const void *)EXE_ADDRESS(0x005F7638))
+#define VTBL_CAITaskForceManakopters ((const void *)0x005F7638u)
 
 class CAITaskForceManakopters : public CAITaskForceEx {
 public:

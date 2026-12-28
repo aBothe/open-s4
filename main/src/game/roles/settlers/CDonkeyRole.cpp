@@ -14,7 +14,6 @@
    the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490,
    slot 14), slot 33 (0x4493D0). The task-end check 0x449370 (TaskEndCheck) is rebuilt.
    Rebuilt, not hooked yet: the field getters 0x448DD0 (ReturnField34) and 0x448EB0 (ReturnField38). */
-#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/tasks/KeyPairList.hpp"
 #include "game/objects/CPile.hpp"
@@ -58,7 +57,7 @@ using game::simulation::ObjectFlags;
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* the ISettlerRole vtable that the base destructor body stores (0x448100 in the original) */
-#define DONKEY_BASE_VTABLE EXE_ADDRESS(0x005C67A8)
+#define DONKEY_BASE_VTABLE 0x005C67A8u
 
 /* original functions still called */
 
@@ -94,7 +93,7 @@ CDonkeyRole *CDonkeyRole::ConstructForLoad(msvc6::IStream &stream)
     carryAddedTotal = 0;
     swapPositionSource = 0;
     taskEndPending = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C6D18u));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6D18u);
 
     unsigned version = 0;
     stream >> (&version);
@@ -137,7 +136,7 @@ CDonkeyRole *CDonkeyRole::ConstructForLoad(msvc6::IStream &stream)
 CDonkeyRole *CDonkeyRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)EXE_ADDRESS(0x005C6D18);
+    *(void **)this = (void *)0x005C6D18u;
     releaseObjectId = 0;
     field44 = 0;
     entries[1].byte08 = 0;

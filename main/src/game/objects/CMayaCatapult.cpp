@@ -2,7 +2,6 @@
  * @file CMayaCatapult.cpp
  * @brief CMayaCatapult (CMayaCatapult.hpp): the Maya kind's getter.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/objects/CMayaCatapult.hpp"
 #include "msvc6_stream.h"
@@ -16,7 +15,7 @@ namespace game::simulation {
 /* 0x464A00 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C218. */
 uint32_t CMayaCatapult::ReturnKindWord()
 {
-    return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0062C218));
+    return *reinterpret_cast<const uint32_t *>(0x0062C218u);
 }
 
 /* 0x464A40 (thiscall, no arguments; ret 0): DtorBody. A jump to CCatapult::DtorBody (0x463830) with the same this. */
@@ -105,8 +104,8 @@ CMayaCatapult *CMayaCatapult::Construct(int32_t x, uint32_t y, uint32_t player, 
                   uint32_t finished)
 {
     reinterpret_cast<CCatapult *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA064));
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA04C));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA064u);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005CA04Cu);
     return this;
 }
 
@@ -129,8 +128,8 @@ game::simulation::CMayaCatapult *game::simulation::CMayaCatapult::ConstructForLo
     base->ConstructForLoad(stream);
 
     msvc6::UnwindGuard onThrow([base] { base->DtorBody(); });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA064u));
-    base->mixin.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA04Cu));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA064u);
+    base->mixin.vtbl = reinterpret_cast<void *>(0x005CA04Cu);
 
     unsigned version = 0;
     stream >> (&version);

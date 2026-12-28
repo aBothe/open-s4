@@ -1,5 +1,4 @@
 /* game/CMapCheck.cpp - the key hash (0x4F0510) and slot 0 (0x4F04E0), see game/CMapCheck.hpp */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CMapCheck.hpp"
@@ -7,14 +6,14 @@
 namespace {
 
 /* the four seed words of the table fill (names unknown; see FillTable) */
-inline const uint32_t &SeedKeyWordA1() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065D500)); }
-inline const uint32_t &SeedKeyWordA2() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065D504)); }
-inline const uint32_t &SeedKeyWordB1() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065D514)); }
-inline const uint32_t &SeedKeyWordB2() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065D518)); }
+inline const uint32_t &SeedKeyWordA1() { return *reinterpret_cast<const uint32_t *>(0x0065D500u); }
+inline const uint32_t &SeedKeyWordA2() { return *reinterpret_cast<const uint32_t *>(0x0065D504u); }
+inline const uint32_t &SeedKeyWordB1() { return *reinterpret_cast<const uint32_t *>(0x0065D514u); }
+inline const uint32_t &SeedKeyWordB2() { return *reinterpret_cast<const uint32_t *>(0x0065D518u); }
 /* the text "ao_settle1" that record 1 gets */
 inline const char *SeedTextAoSettle1() { return "ao_settle1"; }
 /* the table of 16-byte records at 0x65D520 (record 2 is the zeroed end) */
-inline CMapCheck::Record *TableRecords() { return reinterpret_cast<CMapCheck::Record *>(EXE_ADDRESS(0x0065D520)); }
+inline CMapCheck::Record *TableRecords() { return reinterpret_cast<CMapCheck::Record *>(0x0065D520u); }
 
 }
 

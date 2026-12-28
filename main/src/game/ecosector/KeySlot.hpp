@@ -13,7 +13,7 @@ struct KeySlot {
     int32_t  slot; /* +4: the byte offset from bytes358 (-1 for the terminator) */
 
     /* 0x627FF8: the key table */
-    static const KeySlot *Table() { return reinterpret_cast<const KeySlot *>(EXE_ADDRESS(0x00627FF8u)); }
+    static const KeySlot *Table() { return reinterpret_cast<const KeySlot *>(0x00627FF8u); }
 };
 
 static_assert(sizeof(KeySlot) == 8, "KeySlot size");

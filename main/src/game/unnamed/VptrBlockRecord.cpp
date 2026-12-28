@@ -8,7 +8,7 @@ namespace game::unnamed {
 namespace {
 
 /* the final vtable of the record (the one CInputProcessor::Construct stores last) */
-const uint32_t kFinalVptr = EXE_ADDRESS(0x005D7608u);
+const uint32_t kFinalVptr = 0x005D7608u;
 
 } /* namespace */
 

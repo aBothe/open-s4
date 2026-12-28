@@ -23,7 +23,6 @@
  *     test  ah, 0x41                    ; not above 9999: keep
  * The original keeps the 80-bit product and sum and stores a float; plain float arithmetic here may differ in the last bit.
  * The value is display-only (the scale of the graph). */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/statistics/CPlayerStatisticGraph.hpp"
 
@@ -32,9 +31,9 @@ namespace game::statistics {
 namespace {
 
 /* 0.1 (the step), 10.0 (the lower limit), 9999.0 (the upper limit of a step; the clamp value is the same float) */
-const uintptr_t kStepFactorAddress = EXE_ADDRESS(0x00602A10);
-const uintptr_t kLowerLimitAddress = EXE_ADDRESS(0x00602A00);
-const uintptr_t kUpperStepLimitAddress = EXE_ADDRESS(0x00602A0C);
+const uintptr_t kStepFactorAddress = 0x00602A10u;
+const uintptr_t kLowerLimitAddress = 0x00602A00u;
+const uintptr_t kUpperStepLimitAddress = 0x00602A0Cu;
 
 float FloatAt(uintptr_t address)
 {

@@ -14,13 +14,13 @@ namespace game::states::lobby {
 class CStateLobbyMultiplayerType : public ::game::states::CGameState {
 public:
 
-    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B873A)); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B8734)); }
-    static int &Flag() { return GAME_VAR(int, EXE_ADDRESS(0x007B8D58)); } /* selects CopyText_7B8C98 / 7B8C38 (flag set) or 7B8B88 / 7B8CF0 */
-    static msvc6::MsvcString &TextA() { return GAME_VAR(msvc6::MsvcString, EXE_ADDRESS(0x007B8C38)); }
-    static msvc6::MsvcString &TextB() { return GAME_VAR(msvc6::MsvcString, EXE_ADDRESS(0x007B8C98)); }
-    static msvc6::MsvcString &TextC() { return GAME_VAR(msvc6::MsvcString, EXE_ADDRESS(0x007B8B88)); }
-    static msvc6::MsvcString &TextD() { return GAME_VAR(msvc6::MsvcString, EXE_ADDRESS(0x007B8CF0)); }
+    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B873Au); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8734u); }
+    static int &Flag() { return GAME_VAR(int, 0x007B8D58u); } /* selects CopyText_7B8C98 / 7B8C38 (flag set) or 7B8B88 / 7B8CF0 */
+    static msvc6::MsvcString &TextA() { return GAME_VAR(msvc6::MsvcString, 0x007B8C38u); }
+    static msvc6::MsvcString &TextB() { return GAME_VAR(msvc6::MsvcString, 0x007B8C98u); }
+    static msvc6::MsvcString &TextC() { return GAME_VAR(msvc6::MsvcString, 0x007B8B88u); }
+    static msvc6::MsvcString &TextD() { return GAME_VAR(msvc6::MsvcString, 0x007B8CF0u); }
 
     explicit CStateLobbyMultiplayerType(int unused);         /* 0x4d3a70 (the factory passes one unused int) */
     ~CStateLobbyMultiplayerType() override;                  /* 0x4d3b00 (deleting: 0x4d3ae0) */

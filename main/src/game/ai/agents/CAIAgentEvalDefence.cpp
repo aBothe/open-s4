@@ -12,7 +12,6 @@
  * the tick (slot 1, 0x505710: calls the owner's defence evaluation 0x5123B0, original), Load (slot 3, 0x505720) and
  * Save (slot 4, 0x505770). The base's Load and Save are called inside them (CAIAgent.cpp).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -22,7 +21,7 @@
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentEvalDefence;
 
-#define AI_VTABLE_CAIAGENTEVALDEFENCE ((const void *)EXE_ADDRESS(0x005F5D40))
+#define AI_VTABLE_CAIAGENTEVALDEFENCE ((const void *)0x005F5D40u)
 static inline const char * AiEvaldefName() { return "defence evaluation"; } /* 'defence evaluation' */
 
 /* the tags of the defence part, after the base's part (the original's values) */

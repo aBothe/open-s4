@@ -7,7 +7,6 @@
  */
 
 /* CFogging.cpp - the rebuilt methods of CFogging (CFogging.hpp) */
-#include "engine/ExeImage.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -51,7 +50,7 @@ static void GameFree(void *p)
 /* the kind table of the building sight (one byte per building index, 0x51AB14; the owner is not known) */
 static uint8_t &BuildingSightKind(uint32_t index)
 {
-    return GAME_VAR(uint8_t, EXE_ADDRESS(0x0051AB14) + index);
+    return GAME_VAR(uint8_t, 0x0051AB14u + index);
 }
 
 /* 0x51ad90 (ret 0): clears the state; the grid and the rule go to zero, the two heap blocks are freed */
@@ -620,7 +619,7 @@ void CC_STDCALL S4R_CFogging_WriteState(CFogging *self, void *stream) { self->Wr
    high byte of the object's address (the value the constructor stores at +0x40; 0 for the static object at 0x81fe48). */
 CFogging *CFogging::Construct()
 {
-    vtable = (void *)EXE_ADDRESS(0x005F7E40);
+    vtable = (void *)0x005F7E40u;
     byte40 = (uint8_t)((reinterpret_cast<uintptr_t>(this) >> 24) & 0xFF);
 
     FogRevealNode *head = util::NewBytes<FogRevealNode>(sizeof(FogRevealNode));
@@ -648,7 +647,7 @@ CFogging *CFogging::Construct()
     unknownFlag4D = 0;
     unknownFlag4E = 0;
 
-    vtable = (void *)EXE_ADDRESS(0x005F7DEC);
+    vtable = (void *)0x005F7DECu;
     return this;
 }
 

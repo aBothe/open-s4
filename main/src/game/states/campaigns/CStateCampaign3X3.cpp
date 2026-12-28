@@ -8,7 +8,6 @@
 /*
  * CStateCampaign3X3.cpp - CStateCampaign3X3, "The Three Races Campaign" (dialog 8), and the campaign progress stored in Config\MiscData2.cfg (0x4E9470)
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/Crc32.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -37,7 +36,7 @@ static inline const char * MiscData2Section() { return "MISCDATA2"; } /* "MISCDA
 
 /* Campaigns 1-4: a byte each in Data01..04 (encrypted, with a CRC), 5-9 / 11-16 / 17-20: 4 bits
    each in Data05 / Data06 / Data07, 10: bit 31 of Data05 (set when the campaigns 5-9 are won),
-   21-24: always 15 in 2.50.1516; 2.50.1508 has no such case and reads them from the data like the campaigns above 24. */
+   21-24: always 15. */
 int CC_CDECL S4R_GetCampaignProgress(int n)
 {
     CConfigManager *cfg = config::CConfigManager::Current();
@@ -55,10 +54,8 @@ int CC_CDECL S4R_GetCampaignProgress(int n)
         CStateCampaign3X3::MiscData07() = cfg->GetInt(MiscData2Section(), "Data07", 0);
         return ((unsigned)CStateCampaign3X3::MiscData07() >> (4 * n - 68)) & 0xF;
     }
-    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
-        if (n >= 21 && n < 25)
-            return 0xF;
-    }
+    if (n >= 21 && n < 25)
+        return 0xF;
 
     int *data = (int *)CStateCampaign3X3::MiscData01();
     data[0] = config::CConfigManager::Current()->GetInt(MiscData2Section(), "Data01", 0);
@@ -135,7 +132,7 @@ void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsW
         }
 
         /* the byte of campaign n is at 4 * (n - 1) of the 16 bytes */
-        ((uint8_t *)EXE_ADDRESS(0x007B8D0C))[campaign * 4] = (uint8_t)missionsWon;
+        ((uint8_t *)0x007B8D0Cu)[campaign * 4] = (uint8_t)missionsWon;
         const unsigned crc = S4R_Crc16Swapped(CStateCampaign3X3::MiscData01(), 16);
         CStateCampaign3X3::MiscData01()[3] = (uint8_t)crc;
         CStateCampaign3X3::MiscData01()[6] = (uint8_t)(crc >> 8);
@@ -157,7 +154,7 @@ CGameState *CC_CDECL CStateCampaign3X3::Create(int param) { return new CStateCam
 CStateCampaign3X3::CStateCampaign3X3(int)
 {
     /* the game's vtable 0x005D8B38 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005D8B38);
+    *(void **)this = (void *)0x005D8B38u;
     ::game::states::campaigns::SCampaignMenuState::MenuId() = 8;
     ::game::states::campaigns::SCampaignMenuState::Progress(1) = S4R_GetCampaignProgress(1);
     ::game::states::campaigns::SCampaignMenuState::Progress(2) = S4R_GetCampaignProgress(2);

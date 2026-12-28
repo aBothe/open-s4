@@ -8,14 +8,13 @@
  * destructor is the one of EventEngine.dll (IAT 0x5C108C, ??1IEventEngine@@UAE@XZ); the game calls it first, then frees the
  * object when bit 0 of the flags is set. The methods are the IAT wrappers of IEventEngine.hpp.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 
 using engine::IEventEngine;
 
 /* 0x5C108C (thiscall, no stack argument): the base destructor in EventEngine.dll */
-#define IEventEngine_BaseDestructor(self) ((void (CC_THISCALL *)(void *))IAT_PTR(EXE_ADDRESS(0x005C108C)))((self))
+#define IEventEngine_BaseDestructor(self) ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C108Cu))((self))
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 

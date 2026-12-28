@@ -2,7 +2,6 @@
  * @file UnownedAccessors_Sweep1.cpp
  * @brief game::unnamed accessors, constant returns and a forwarding method of game code with no known owner (UnownedAccessors_Sweep1.hpp).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/unnamed/UnownedAccessors_Sweep1.hpp"
 
@@ -55,7 +54,7 @@ bool ReturnTrue(const void *self, uint32_t ignoredFirstArgument, uint32_t ignore
 /* 0x4075B0 (thiscall; ret 0; eax = (0x5890D0(self + 4) != 0)) */
 uint32_t IsFlagAtSecondBaseSet(void *self)
 {
-    const FlagWordTestFn testFlagWord = reinterpret_cast<FlagWordTestFn>(EXE_ADDRESS(0x005890D0u));
+    const FlagWordTestFn testFlagWord = reinterpret_cast<FlagWordTestFn>(0x005890D0u);
     const uint32_t flagWordTest = testFlagWord(static_cast<uint8_t *>(self) + 4);
     return flagWordTest != 0 ? 1u : 0u;
 }

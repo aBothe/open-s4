@@ -17,8 +17,6 @@
  *    are whatever was on the stack. Here it is cleared (zeros).
  *  - the object is cleared before it is filled; the original's padding bytes are not written anyway.
  */
-#include "engine/ExeImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/savegame/GeneralEntry.hpp"
@@ -34,8 +32,8 @@ using game::savegame::GeneralEntry;
 using msvc6::MsvcString;
 using msvc6::MsvcTm;
 
-#define DATE_TABLE_DAY ((const char *)EXE_ADDRESS(0x00653F24))           /* the month names of the day-first form, 6 bytes each */
-#define DATE_TABLE_EN  ((const char *)EXE_ADDRESS(0x00653EDC))           /* the month names of the 12-hour form */
+#define DATE_TABLE_DAY ((const char *)0x00653F24u)           /* the month names of the day-first form, 6 bytes each */
+#define DATE_TABLE_EN  ((const char *)0x00653EDCu)           /* the month names of the 12-hour form */
 
 /* ---------- the CRC helpers (0x407F80, 0x407F30, 0x407EF0) ---------- */
 
@@ -192,7 +190,7 @@ uint32_t CGameChunkGeneral::Load(void *s)
         ReadBytes(s, &f84c, 4);
         uint8_t small = 0;
         ReadBytes(s, &small, 1);
-        if (small >= engine::ForBuild(0x19, 0x15))
+        if (small >= 0x19)
             small = 0;
         f08 = small;
         ReadBytes(s, &f0c, 4);

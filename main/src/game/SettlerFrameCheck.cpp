@@ -3,7 +3,6 @@
  * no class owns it. Callees: GfxSettlerFrames (0x585FA0, rebuilt), RaceName::Of (0x4F3100, rebuilt) and the job name 0x4F31A0
  * (not rebuilt, called through its original address).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "BBSupportImports.h"
 #include "game/SettlerFrameCheck.hpp"
@@ -32,9 +31,9 @@ static_assert(sizeof(JobNameEntry) == 8, "JobNameEntry");
 const char *CC_CDECL S4R_SettlerJobName(uint32_t job)
 {
     if (job >= static_cast<uint32_t>(kJobCount))
-        return reinterpret_cast<const char *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005F4350u)));
+        return reinterpret_cast<const char *>(static_cast<uintptr_t>(0x005F4350u));
     /* the table is read from its first name pointer, 0x5EA05C, so the entries of JobNameEntry start 4 bytes before it */
-    return reinterpret_cast<const JobNameEntry *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005EA058u)))[job].name;
+    return reinterpret_cast<const JobNameEntry *>(static_cast<uintptr_t>(0x005EA058u))[job].name;
 }
 
 /* 0x4E0470 (see the header) */
@@ -42,8 +41,8 @@ bool CC_CDECL S4R_CheckGfxSettlerFrames()
 {
     /* flags of the walk jobs: the table entries whose name contains WALK and whose index is in range */
     bool walk[kJobCount] = {};
-    const JobNameEntry *const end = reinterpret_cast<const JobNameEntry *>(EXE_ADDRESS(0x005DB7A8));
-    for (const JobNameEntry *e = reinterpret_cast<const JobNameEntry *>(EXE_ADDRESS(0x005DAA18)); e < end; ++e) {
+    const JobNameEntry *const end = reinterpret_cast<const JobNameEntry *>(0x005DB7A8u);
+    for (const JobNameEntry *e = reinterpret_cast<const JobNameEntry *>(0x005DAA18u); e < end; ++e) {
         if (e->job >= 0 && e->job < kJobCount && crt_strstr(e->name, "WALK") != nullptr)
             walk[e->job] = true;
     }

@@ -12,7 +12,6 @@
  * CStatistic.cpp - CStatistic (the statistics of the running game, at 0x795938): construction, copy and the
  * update every game tick (0x4BA120 and its parts), with the per-player statistic (0x4B9CE0)
  */
-#include "engine/ExeImage.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/statistics/StatisticKindBlock.hpp"
 #include "game/info/CPlayerInfo.hpp"
@@ -52,7 +51,7 @@ static_assert(offsetof(CStatistic, tail) == 0x9A6C, "tail");
 /* 0x4B8D00 */
 CStatistic *CStatistic::Construct()
 {
-    vtable = (const void *)EXE_ADDRESS(0x005D7D1C);
+    vtable = (const void *)0x005D7D1Cu;
     Reset();
     return this;
 }
@@ -224,7 +223,7 @@ int CC_CDECL S4R_StatValueB(int player)
 {
     if ((unsigned)(player - 1) >= (unsigned)game::CPlayerManager::NumPlayers())
         return 0;
-    return (int)(*(const uint32_t *)((uintptr_t)EXE_ADDRESS(0x007D1B70) + 0x90u * (unsigned)player) ^ 0x17A65B3Cu);
+    return (int)(*(const uint32_t *)((uintptr_t)0x007D1B70u + 0x90u * (unsigned)player) ^ 0x17A65B3Cu);
 }
 
 /* 0x4B7310 (cdecl, two arguments: the player and the slot; ret 0). The player must be in 1..NumPlayers and the slot in 0..7, else
@@ -278,7 +277,7 @@ int32_t game::statistics::CStatistic::SlotCount(uint32_t player, uint32_t slot, 
     const int32_t g1 = game::roles::settlers::CPriestRole::SpellRaiseBase();
     const int32_t x1 = static_cast<int32_t>(static_cast<uint32_t>(g1 >> s) << 8);
     const int32_t e1 = x1 / 100;
-    const int32_t *weights = reinterpret_cast<int32_t *const *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005D78D8u)))[race];
+    const int32_t *weights = reinterpret_cast<int32_t *const *>(static_cast<uintptr_t>(0x005D78D8u))[race];
     int32_t w = weights[2 + slot];
     if (w >= 1) {
         if (w > 1000)
@@ -879,7 +878,7 @@ void game::statistics::CStatistic::SetPlayerShares()
 
 namespace {
 /* the coded dword of a player's slot in the table at 0x7D1B98 (index slot + 36 * player) */
-const uint32_t &CodedSlotWordAt(uint32_t player, uint32_t slot) { return GAME_VAR(const uint32_t, EXE_ADDRESS(0x007D1B98u) + 4u * (slot + 36u * player)); }
+const uint32_t &CodedSlotWordAt(uint32_t player, uint32_t slot) { return GAME_VAR(const uint32_t, 0x007D1B98u + 4u * (slot + 36u * player)); }
 } /* namespace */
 
 /* 0x4B7360 (cdecl, two arguments: the player and the slot; ret 0; static): see the header. Players outside 1..count and slots of 8 and up

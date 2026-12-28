@@ -18,7 +18,6 @@
  * (this+0xDB) on event 0x17, and its Run (0x4C54A0) calls the end function in the next game tick.
  * The "Extras" button of the in-game toolbar (0x563F2D, inside a larger original function) opens 0x56F1D0.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "CGuiEventHandler.hpp"
@@ -227,7 +226,7 @@ void CStateGame::OnGameEnd()
     CEndStatistic::Instance().MarkGameEnd();
     {
         ::game::statistics::CStatistic copy;
-        copy.vtable = (const void *)EXE_ADDRESS(0x005D7D1C);
+        copy.vtable = (const void *)0x005D7D1Cu;
         memcpy(copy.players, reinterpret_cast<const char *>(&::game::statistics::CStatistic::Instance()) + 4, sizeof copy.players + sizeof copy.tail);
         CEndStatistic::Instance().Store(copy);
     }

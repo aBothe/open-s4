@@ -14,7 +14,6 @@
  * CAIAgentAttack_Search.cpp (targets) and CAIAgentAttack_Nodes.cpp (the owner's node lists). The base's Load and Save
  * are called inside (CAIAgent.cpp).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -27,7 +26,7 @@
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentAttack;
 
-#define AI_VTABLE_CAIAGENTATTACK ((const void *)EXE_ADDRESS(0x005F5A94))
+#define AI_VTABLE_CAIAGENTATTACK ((const void *)0x005F5A94u)
 static const char *AttackName() { return "attack"; } /* 'attack' */
 
 /* the tags of the attack part, after the base's part (the original's values) */

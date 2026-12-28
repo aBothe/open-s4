@@ -7,7 +7,6 @@
  *   sprite and the tail globals are set as in the cart. The one difference is the job: CWheeler uses the word +0x26 as it is,
  *   with no HasWork bump.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "msvc6_stream.h"
@@ -94,7 +93,7 @@ game::simulation::CWheeler *game::simulation::CWheeler::ConstructCreated(int32_t
     const int32_t baseX = (x == -1) ? 3 : x;
     const uint32_t baseY = (x == -1) ? 1u : y;
     CVehicle::ConstructCreated(baseX, static_cast<int32_t>(baseY), player, id, type, static_cast<int32_t>(heading), finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB800));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB800u);
     fieldA4 = 0;
     fieldA8 = 0;
     fieldAC = 0;
@@ -123,7 +122,7 @@ game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simu
 game::simulation::CWheeler *game::simulation::CWheeler::ConstructForLoad(msvc6::IStream &stream)
 {
     CVehicle::LoadBase(stream);
-    *(void **)this = (void *)(uintptr_t)EXE_ADDRESS(0x005CB800u);
+    *(void **)this = (void *)(uintptr_t)0x005CB800u;
 
     unsigned version = 0;
     stream >> (&version);

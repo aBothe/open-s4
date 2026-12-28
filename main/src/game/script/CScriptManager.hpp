@@ -14,7 +14,7 @@ namespace game::script {
 class CScriptManager {
 public:
     /* the current manager (0x7792EC), set by the constructor, cleared by the destructor: a pointer, not the object */
-    static CScriptManager *&Current() { return GAME_VAR(CScriptManager *, EXE_ADDRESS(0x007792EC)); }
+    static CScriptManager *&Current() { return GAME_VAR(CScriptManager *, 0x007792ECu); }
     /* the name the C function S4R_ScriptRegFunc is registered under: "reg_func" (0x5D6714) */
     static const char *RegName() { return "reg_func"; }
     explicit CScriptManager(SLuaHolder *holder);      /* 0x487c60 */

@@ -2,7 +2,6 @@
    fields of the block at 0x793F20 that CFarmBuildingRole writes (its names are in CFarmBuildingRole.hpp; the block is the object of
    CResourceCollectorInfo). The image of the statistic, the text of a type and the image of a stat index come from game::GuiKindImages.
    The tooltip table at 0x5FAA0C has 20-byte records. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshResourceCollector.hpp"
 #include "game/GuiKindImages.hpp"
@@ -39,13 +38,13 @@ const char *PlusUnsignedFormat() { return "+%u"; }
 /* the first text id of the tooltip record of the index (dword +0) */
 int32_t &TooltipTextId(int32_t index)
 {
-    return GAME_VAR(int32_t, EXE_ADDRESS(0x005FAA0Cu) + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
+    return GAME_VAR(int32_t, 0x005FAA0Cu + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
 }
 
 /* the second text id of the tooltip record of the index (dword +4) */
 int32_t &TooltipSecondTextId(int32_t index)
 {
-    return GAME_VAR(int32_t, EXE_ADDRESS(0x005FAA0Cu) + 4u + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
+    return GAME_VAR(int32_t, 0x005FAA0Cu + 4u + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
 }
 
 void TooltipOf(int32_t index, int32_t &text, int32_t &text2)

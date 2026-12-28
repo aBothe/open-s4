@@ -13,7 +13,6 @@
  * [esp+0x140], once before and once after its fourth register push. The EH frame only tracks the event objects, which have
  * no destructor, and is not reproduced.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
 #include "CMenuItemList.hpp"
@@ -42,7 +41,7 @@
  * Every store of the listing is here; +8..+0x17 are left as they are, as in the original. */
 void CGuiEventHandler::ResetFields()
 {
-    vptr             = (const void *)EXE_ADDRESS(0x00602040);
+    vptr             = (const void *)0x00602040u;
     panelFlag        = 0;
     reportPanel      = 0;
     lastProgressTick = 0;
@@ -103,7 +102,7 @@ constexpr int BAR_DIALOG = 0x3B;
 constexpr int TOOLTIP_DIALOG = 0x39;
 constexpr int NOTICE_DIALOG = 0x48;
 constexpr int WAIT_DIALOG = 0x4A;
-const uintptr_t BAR_PROC = EXE_ADDRESS(0x0055E150);
+const uintptr_t BAR_PROC = 0x0055E150u;
 
 /* GuiEngine2 entry points of the game's dialogs, on the GUI engine (members of engine::IGuiEngine) */
 void MoveDialog(int dialog, int x, int y)
@@ -327,7 +326,7 @@ int32_t CountdownTicks(int32_t start, int32_t tick)
     int32_t result;
     __asm__ volatile("fildl  %[start]\n\t"
                      "fildl  %[tick]\n\t"
-                     "fmuls  _S4R_ExeImage+0x1D6548\n\t"
+                     "fmuls  0x5D6548\n\t"
                      ".byte 0xDE, 0xE9\n\t" /* fsubp st(1), st: st(1) = st(1) - st(0), pop */
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
@@ -345,7 +344,7 @@ int32_t ScaledTicks(int32_t tick)
 {
     int32_t result;
     __asm__ volatile("fildl  %[tick]\n\t"
-                     "fmuls  _S4R_ExeImage+0x1D6548\n\t"
+                     "fmuls  0x5D6548\n\t"
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)

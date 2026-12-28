@@ -121,7 +121,7 @@ static uint8_t *AllocLineNode()
     if ((guard & 1u) == 0) {
         util::TSparseMapU8::SparsePoolInitGuard() = static_cast<uint8_t>(guard | 1u);
         S4R_BlockPool_InitWrapper4036E0(&pool, 0x10, 0u);
-        msvc6::AtExit(reinterpret_cast<void *>(EXE_ADDRESS(0x004036C0u)));
+        msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
     }
     void *slot = pool.freeHead;
     if (slot == nullptr) {
@@ -456,9 +456,9 @@ int CTradingBuildingRole::KindSlot28()
 namespace {
 
 /* the init guard byte of the icon node pool (bit 0 set once the pool is initialised) at 0xA340FD */
-inline uint8_t &IconNodePoolGuardByte() { return *reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00A340FD)); }
+inline uint8_t &IconNodePoolGuardByte() { return *reinterpret_cast<uint8_t *>(0x00A340FDu); }
 /* the pair table of the trade piles (the ids and values of slot 10 and 15) at 0x794674 */
-inline uint8_t *TradePairTable() { return reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00794674)); }
+inline uint8_t *TradePairTable() { return reinterpret_cast<uint8_t *>(0x00794674u); }
 
 /* the pool of the icon nodes (0xA34540) for slot 12 and slot 3: the guard is bit 0 of the byte at 0xA340FD (the walk of
  * TSparseMapU8 uses 0xA340FC, so the two pools are not initialised by each other). The first free runs the pool init 0x4036E0
@@ -471,7 +471,7 @@ void FreeIconNodeTrading(util::TSparseMapU8::Node *node)
         /* BlockPool::Init with the block size 12, perChunk 0x10, debug 0 */
         util::TSparseMapU8::Nodes().Init(12u, 0x10, 0);
         /* 0x5B0204 (cdecl atexit) with the pool's dtor 0x4036C0 */
-        msvc6::AtExit(reinterpret_cast<void *>(EXE_ADDRESS(0x004036C0)));
+        msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
     }
     util::TSparseMapU8::Nodes().FreeBlock(node);
 }
@@ -2404,7 +2404,7 @@ void CTradingBuildingRole::RefreshIfUnmatched()
    object, and the callees (the vptr store, free) do not throw. */
 void CTradingBuildingRole::ReleaseOwnedBlocks()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C639Cu)));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C639Cu));
     if (list2AC != nullptr) {
         /* 0x4B1180 (CInternationalTrader::SetVtableOnly, thiscall, no arguments; rebuilt) on the block, then the block is freed */
         reinterpret_cast<game::trade::CInternationalTrader *>(list2AC)->SetVtableOnly();
@@ -2419,7 +2419,7 @@ void CTradingBuildingRole::ReleaseOwnedBlocks()
     pileIds = nullptr;
     pileEnd = nullptr;
     pileCapacity = nullptr;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C4244u)));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C4244u));
 }
 
 /* the sector object of a sector index: the table of the eco sector objects at 0x7798A4 (one pointer per index) */
@@ -2981,7 +2981,7 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794660; wParam 0 */
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
-    engine::CEvn_Event event(eventType, 0, EXE_ADDRESS(0x00794660u));
+    engine::CEvn_Event event(eventType, 0, 0x00794660u);
     engine::IEventEngine::Current()->SendAMessage(event);
 }
 
@@ -3303,7 +3303,7 @@ void game::roles::buildings::CTradingBuildingRole::DrawIconLinkTo(uint16_t word)
 
     /* 0x519F80 is game::astar::EnumeratePath (rebuilt; cdecl, four arguments: start, goal, the callback 0x43DA20, the mode) */
     game::astar::EnumeratePath(game::map::MapPosition(ownerPoint), game::map::MapPosition(targetPoint),
-                               reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0043DA20u))), mode);
+                               reinterpret_cast<void *>(static_cast<uintptr_t>(0x0043DA20u)), mode);
 
     const int32_t targetPos = static_cast<int>(target->pos);
     S4R_DrawIconLine_4029C0(static_cast<int32_t>(game::roles::buildings::CTradingBuildingRole::IconLinkX()), game::roles::buildings::CTradingBuildingRole::IconLinkY(),
@@ -4043,7 +4043,7 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
 {
     /* the VC6 insert of the entry vector (a std::vector instance, kept as the original): position, count, value */
     using InsertEntriesFn = void (CC_THISCALL *)(void *vector, Entry2A0 *pos, unsigned count, const Entry2A0 *value);
-    const auto insertEntries = reinterpret_cast<InsertEntriesFn>(EXE_ADDRESS(0x004423F0));
+    const auto insertEntries = reinterpret_cast<InsertEntriesFn>(0x004423F0u);
 
     IBuildingRole::LoadFromStream(stream); /* 0x428D70 */
 
@@ -4068,7 +4068,7 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
         pileCapacity = nullptr;
         IBuildingRole::SetVtableOnly();
     });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C639Cu)));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C639Cu));
 
     void *const block = msvc6::OperatorNew(sizeof(game::trade::CInternationalTrader));
     {
@@ -4193,7 +4193,7 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
 game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBuildingRole::Construct()
 {
     S4R_RoleBaseConstruct428D10(this);
-    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C639Cu);
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C639Cu;
     /* the allocator bytes of the two vectors: the original stores an uninitialised stack byte (MSVC6's empty allocator), so 0 */
     pileIdsAlloc = 0;
     pileIds = nullptr;

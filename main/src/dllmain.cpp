@@ -19,7 +19,6 @@
  */
 #include "engine/DataWipe.hpp"
 #include "engine/ExeWipe.hpp"
-#include "engine/ExeImage.hpp"
 #include "game/info/LoadBuildingInfoXml.hpp"
 #include "game/roles/GoalTableConstruct.hpp"
 #include "game/astar/FindLandingForListedObject.hpp"
@@ -8050,32 +8049,14 @@ static const hooks::Hook kHooks[] = {
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
-#include "engine/versions/Unsafe1508.inc"
-
-/* where the hook of a 2.50.1516 function goes in the running game; 0 leaves it out */
-static uintptr_t HookAddress(uintptr_t original)
-{
-    /* WinMain was rebuilt from 2.50.1516, which has no CD check: other builds keep their own */
-    if (original == 0x00582800 && engine::RunningExeBuild() != engine::ExeBuild::Reference)
-        return 0;
-    /* rebuilt code that reaches an address the other build's table lacks (tools/checkmapped.py) */
-    if (engine::RunningExeBuild() != engine::ExeBuild::Reference)
-        for (uintptr_t unsafe : kUnsafeOnMapped)
-            if (unsafe == original)
-                return 0;
-    return engine::ResolveExeAddress(original);
-}
-
 static bool IsExpectedGameBuild()
 {
     BYTE             *base = (BYTE *)GetModuleHandleA(NULL);
     IMAGE_DOS_HEADER *dos  = (IMAGE_DOS_HEADER *)base;
     IMAGE_NT_HEADERS *nt   = (IMAGE_NT_HEADERS *)(base + dos->e_lfanew);
-    if (base != (BYTE *)0x400000 || engine::RunningExeBuild() == engine::ExeBuild::Unknown)
+    /* V2.50.1516 by its TimeDateStamp: the engine code of an other build would not match the hooks */
+    if (base != (BYTE *)0x400000 || nt->FileHeader.TimeDateStamp != 0x3F8BE5BB)
         return false;
-    /* a mapped build: the table was made from that exe's code, and some first bytes hold addresses that differ */
-    if (engine::RunningExeBuild() == engine::ExeBuild::Mapped)
-        return true;
     for (size_t i = 0; i < HOOK_COUNT; i++)
         if (memcmp((void *)kHooks[i].original, kHooks[i].expected, 5) != 0) {
             S4R_Log("unexpected code at %08X (%s)", (unsigned)kHooks[i].original, kHooks[i].name);
@@ -8203,8 +8184,8 @@ static void DumpTrapCounts()
    replaced and continues in the original routine. Logging only. */
 static volatile uint32_t g_callerLogs[2];
 static BYTE             *g_callerStubs;
-static const uintptr_t   kCallerAt[2]    = {EXE_ADDRESS(0x00521270u), EXE_ADDRESS(0x004A09E0u)};
-static const uintptr_t   kCallerNext[2]  = {EXE_ADDRESS(0x00521275u), EXE_ADDRESS(0x004A09E7u)};
+static const uintptr_t   kCallerAt[2]    = {0x00521270u, 0x004A09E0u};
+static const uintptr_t   kCallerNext[2]  = {0x00521275u, 0x004A09E7u};
 static const BYTE        kCallerReplay[2][8] = {{0xB8, 0x08, 0x00, 0x02, 0x00, 0, 0, 0},
                                                 {0x53, 0x55, 0x56, 0x8B, 0x74, 0x24, 0x14, 0}};
 static const size_t      kCallerReplayLen[2] = {5, 7};
@@ -8320,7 +8301,7 @@ static void InstallHooks()
         return;
     }
     if (!IsExpectedGameBuild()) {
-        S4R_Log("no address table for this exe (or its code differs): nothing installed, the original code runs");
+        S4R_Log("this exe is not V2.50.1516: nothing installed, the original code runs");
         return;
     }
     /* test switch (not part of the original): S4REBUILD_SKIP=name,name leaves those hooks out, so the
@@ -8345,7 +8326,7 @@ static void InstallHooks()
             g_trapping = false;
         }
     }
-    unsigned ok = 0, skipped = 0, trapped = 0, unmapped = 0;
+    unsigned ok = 0, skipped = 0, trapped = 0;
     /* S4REBUILD_WIPE=1: the exe's code becomes int3 except the hooks and the allow list (docs/independence.md). Not
        with skipped hooks, which run the original. */
     const bool wipe = engine::ExeWipe::Requested() && skip[0] == '\0';
@@ -8368,11 +8349,7 @@ static void InstallHooks()
             target = stub;
             trapped++;
         }
-        const uintptr_t at = HookAddress(kHooks[i].original);
-        if (!at) {
-            unmapped++;
-            continue;
-        }
+        const uintptr_t at = kHooks[i].original;
         if (Patch(at, target)) {
             ok++;
             hooked[ok - 1] = at;
@@ -8384,9 +8361,6 @@ static void InstallHooks()
     if (wipe)
         S4R_Log("wipe test: %u bytes of the exe's code filled with int3",
                 engine::ExeWipe::WipeExe(hooked, ok));
-    if (engine::RunningExeBuild() == engine::ExeBuild::Mapped)
-        S4R_Log("mapped exe build: %u hooks left out, %u address constants unresolved", unmapped,
-                (unsigned)engine::UnresolvedExeAddresses());
     /* the engine DLLs the game imports are loaded by now */
     engine::eventengine::S4R_InstallEventEngineHooks();
     engine::mapgenerator::S4R_InstallMapGeneratorHooks();
@@ -8428,8 +8402,6 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
 {
     static int count;
     DWORD      code = ep->ExceptionRecord->ExceptionCode;
-    if (engine::IsPendingRedirect(ep->ExceptionRecord))
-        return EXCEPTION_CONTINUE_SEARCH;
     /* 0xE06D7363: a C++ throw (MSVC _CxxThrowException) that nothing catches, the one of the fatal error "Exception 0xe06d7363" */
     if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
         code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_STACK_OVERFLOW && code != EXCEPTION_INT_DIVIDE_BY_ZERO &&

@@ -3,7 +3,6 @@
  * @brief CStdCargoCounter (reset 0x46AC80)
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/CStdCargoCounter.hpp"
 
@@ -40,7 +39,7 @@ void CStdCargoCounter::Count(uint32_t kind, uint32_t index)
     buffer = (void *)((uintptr_t)buffer + 1);
     if (kind == 1) {
         count8++;
-        uint32_t t = ((const uint8_t *)EXE_ADDRESS(0x0072E0FC))[index];
+        uint32_t t = ((const uint8_t *)0x0072E0FCu)[index];
         if (t == 0) {
             count14++;
             return;

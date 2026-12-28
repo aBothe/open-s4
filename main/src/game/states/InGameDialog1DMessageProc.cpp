@@ -19,7 +19,6 @@
  * imported destructor (IAT 0x5C109C). The port keeps that with msvc6::UnwindGuard; the fs:[0] restore is the C++ runtime's.
  * The value 0xA30CB0 is the global that S4R_RefreshDialog1D clears; its meaning is not known, so it is named by its use here.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
@@ -42,7 +41,7 @@ constexpr unsigned CONTROL_EVENT_LAST = 0x4DF;
 constexpr unsigned EVENT_TYPE = 0x1B9;
 
 /* 0x00A30CB0: the value the controls set and the events send as wParam (set to 0 by S4R_RefreshDialog1D) */
-int &Dialog1DValue() { return GAME_VAR(int, EXE_ADDRESS(0x00A30CB0)); }
+int &Dialog1DValue() { return GAME_VAR(int, 0x00A30CB0u); }
 
 /* the race of the local player: the dword of the record at 0x7D19B4 + 0x30 * the local player */
 int LocalRace()
@@ -68,7 +67,7 @@ void SendValueEvent(unsigned lParam)
     event.lParam = lParam;
     /* unwind action of the original's state 0, 1 or 2: destroy the temporary (IAT 0x5C109C) if SendAMessage throws */
     msvc6::UnwindGuard destroyOnThrow([&event] {
-        ((void (CC_THISCALL *)(void *))IAT_PTR(EXE_ADDRESS(0x005C109C)))(&event);
+        ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C109Cu))(&event);
     });
     engine::IEventEngine::Current()->SendAMessage(event);
     destroyOnThrow.Dismiss();

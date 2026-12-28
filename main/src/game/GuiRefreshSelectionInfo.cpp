@@ -4,7 +4,6 @@
    guesses from what the refresh reads.
    The images and the type text come from game::GuiKindImages. The GUI engine's SetImages takes a fourth int after the image: the
    original's spare zero is that argument, so the port passes zero. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshSelectionInfo.hpp"
 #include "game/GuiKindImages.hpp"
@@ -31,25 +30,25 @@ constexpr int kBufSize = 0x20;
 /* the busy flag of the panel refreshes (0xA094F8; the dispatcher clears it before the call; not named elsewhere) */
 
 /* the selected object's type (the low byte of its type word, 0x7944B0; signed in the original) */
-int32_t SelType() { return GAME_VAR(int8_t, EXE_ADDRESS(0x007944B0)); }
+int32_t SelType() { return GAME_VAR(int8_t, 0x007944B0u); }
 /* the race (the low nibble of the byte at +0x20, 0x7944B1; signed in the original) */
-int32_t SelRace() { return GAME_VAR(int8_t, EXE_ADDRESS(0x007944B1)); }
+int32_t SelRace() { return GAME_VAR(int8_t, 0x007944B1u); }
 /* the visibility of control 0x573 (0x7944B2, a byte copied from the object) */
-bool SelStateFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007944B2)) != 0; }
+bool SelStateFlag() { return GAME_VAR(uint8_t, 0x007944B2u) != 0; }
 /* the visibility of control 0x56D (0x7944B3, always 1 from its writer) */
-bool SelCheckVisible() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007944B3)) != 0; }
+bool SelCheckVisible() { return GAME_VAR(uint8_t, 0x007944B3u) != 0; }
 /* the selection of 0x56D is the inverse of this flag (0x7944B4, bit 12 of the dword at +0x14) */
-bool SelCheckFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007944B4)) != 0; }
+bool SelCheckFlag() { return GAME_VAR(uint8_t, 0x007944B4u) != 0; }
 /* the count shown as "+n" when above 0 (0x7944B7, from 0x4261D0; signed in the original) */
-int32_t SelPlusCount() { return GAME_VAR(int8_t, EXE_ADDRESS(0x007944B7)); }
+int32_t SelPlusCount() { return GAME_VAR(int8_t, 0x007944B7u); }
 /* the count shown as "%u" (0x7944B8, from 0x4261D0; signed in the original) */
-int32_t SelCount() { return GAME_VAR(int8_t, EXE_ADDRESS(0x007944B8)); }
+int32_t SelCount() { return GAME_VAR(int8_t, 0x007944B8u); }
 /* the row of the info table, 0 for none (0x7944BC, from a virtual call of the object's class; signed in the original) */
-int32_t SelRow() { return GAME_VAR(int8_t, EXE_ADDRESS(0x007944BC)); }
+int32_t SelRow() { return GAME_VAR(int8_t, 0x007944BCu); }
 /* the sign of this value picks the font of the row (0x7944BD, from a virtual call of the object's class; signed in the original) */
-int32_t SelRowSign() { return GAME_VAR(int8_t, EXE_ADDRESS(0x007944BD)); }
+int32_t SelRowSign() { return GAME_VAR(int8_t, 0x007944BDu); }
 /* the number shown on 0x577 (0x7944C0, from 0x4B72F0; a dword) */
-uint32_t SelNumber() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x007944C0)); }
+uint32_t SelNumber() { return GAME_VAR(uint32_t, 0x007944C0u); }
 
 /* the format "+%u" (read-only data; GuiRefreshDialogs.cpp uses the same string) */
 const char *PlusUnsignedFormat() { return "+%u"; }
@@ -57,12 +56,12 @@ const char *PlusUnsignedFormat() { return "+%u"; }
 /* the info table at 0x5FB9F8: 20-byte records; the dword at +0 is the tooltip text of the row, the dword at +4 the second text */
 int32_t RowTooltip(int32_t row)
 {
-    return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x005FB9F8))[row * 5];
+    return reinterpret_cast<const int32_t *>(0x005FB9F8u)[row * 5];
 }
 
 int32_t RowTooltip2(int32_t row)
 {
-    return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x005FB9F8))[row * 5 + 1];
+    return reinterpret_cast<const int32_t *>(0x005FB9F8u)[row * 5 + 1];
 }
 
 } /* namespace */

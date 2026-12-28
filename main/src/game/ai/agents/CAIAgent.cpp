@@ -12,7 +12,6 @@
  * and the save (slot 4, 0x503160) and the load (slot 3, 0x503110) of the agent. The list helpers the agent calls are in
  * CAIScheduler.cpp. The stream tags are those of the original.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -21,7 +20,7 @@
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIScheduler;
 
-#define AI_VTABLE_CAIAGENT ((const void *)EXE_ADDRESS(0x005F5990))
+#define AI_VTABLE_CAIAGENT ((const void *)0x005F5990u)
 
 /* the tags of an agent's part (the save and load of the original: the same order, the same values) */
 #define AI_AGENT_TAG_BEGIN  0xA59F0100u   /* before the one-value index */

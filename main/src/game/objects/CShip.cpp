@@ -7,7 +7,6 @@
  * byte draws the ship's sprite through the graphics object (rebuilt GfxGetImage30, the type data of the ship at +0x60 gives the
  * job and the second job) and sets the globals. The type data is read without a null check, as in the original.
  */
-#include "engine/ExeImage.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
@@ -42,7 +41,7 @@ namespace game::simulation {
 
 /* the base destructor is CVehicle::DestroyBase (0x469250, S4R_CVehicle_DestroyBase) */
 /* the ship's vtable (CShip) and the one int of the save at +0xA4 */
-#define SHIP_VTBL                 ((void *)EXE_ADDRESS(0x005CA4E4))
+#define SHIP_VTBL                 ((void *)0x005CA4E4u)
 
 CShip::~CShip() noexcept(false)
 {
@@ -112,7 +111,7 @@ game::simulation::CShip *game::simulation::CShip::Construct(int32_t x, int32_t y
 {
     ConstructCreated(x, y, player, id, type, heading, finished);
     timerA4 = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA4E4));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA4E4u);
     RegisterCellAndSetId(static_cast<uint32_t>(static_cast<int>(pos)));
     if ((finished & 0xFFu) == 0) {
         S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(this)); /* the CWalking registration, cdecl: this */

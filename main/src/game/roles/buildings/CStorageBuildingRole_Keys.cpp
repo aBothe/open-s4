@@ -48,7 +48,7 @@ void CStorageBuildingRole::ProduceForNextKey()
     const uint32_t sectorIndex = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
     game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
 
-    if (!reinterpret_cast<SectorSlotOneHasEntryFunction>(EXE_ADDRESS(0x0049A950))(sector))
+    if (!reinterpret_cast<SectorSlotOneHasEntryFunction>(0x0049A950u)(sector))
         return;
 
     /* 0x43ABE0 (NextKeySet, thiscall, one argument; ret 4) moves the key */

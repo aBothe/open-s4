@@ -45,7 +45,7 @@ const uint8_t kCmd3Index[CMD3_TABLE_SIZE] = {
 
 /* the option flag byte (0xA15880) and its copy (0x7B7750, not named elsewhere) */
 /* the value sent by cmd 11 (0xA1587C, cleared by cmd 0) */
-uint32_t &SentValue() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A1587C)); }
+uint32_t &SentValue() { return GAME_VAR(uint32_t, 0x00A1587Cu); }
 
 /* a CEvn_Event of the type with wParam and lParam, sent to the event engine (the engine is checked by the caller) */
 void SendEvent(unsigned type, unsigned wParam, unsigned lParam)

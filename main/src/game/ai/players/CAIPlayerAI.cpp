@@ -33,7 +33,6 @@
  * Load's sub-objects: vtable +0 for the parts A to F and H, +0xC for the part G (F, G and H only at version 2 or more);
  * Save's: +4 for the parts A to F and H, +0x10 for G.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
@@ -241,10 +240,10 @@ void CAIPlayerAI::DtorBody()
     int32_t unwindState = -1;
     msvc6::UnwindGuard onThrow([this, &unwindState] { UnwindDtorBodyFrom(unwindState); });
 
-    vptr = EXE_ADDRESS(0x005F6930);
-    *reinterpret_cast<uint32_t *>(base + 0x04) = EXE_ADDRESS(0x005F6924);
+    vptr = 0x005F6930u;
+    *reinterpret_cast<uint32_t *>(base + 0x04) = 0x005F6924u;
 
-    *reinterpret_cast<uint32_t *>(base + kDtorPart23C) = EXE_ADDRESS(0x005F6988);
+    *reinterpret_cast<uint32_t *>(base + kDtorPart23C) = 0x005F6988u;
     unwindState = 8;
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart23C)->DtorBody();
     unwindState = 7;
@@ -511,16 +510,16 @@ void CAIPlayerAI::ConstructBase(void *object, int32_t player, uint32_t flag)
     char *const base = reinterpret_cast<char *>(object);
 
     /* the temporary vtables of the base body; the last two stores below are the final ones */
-    self->vptr = EXE_ADDRESS(0x005F6114u);
-    self->secondaryVptr = EXE_ADDRESS(0x005CC820u);
+    self->vptr = 0x005F6114u;
+    self->secondaryVptr = 0x005CC820u;
     self->darkTribeFlag = static_cast<uint8_t>(flag);
     self->playerIndex = static_cast<uint32_t>(player);
 
     /* the race, and the two lists of the race (the tables are arrays indexed by the race, not pointers) */
     const int32_t race = S4R_CPlayerManager_Race(static_cast<uint32_t>(player));
     self->race = static_cast<uint32_t>(race);
-    self->valueList14 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065F188u))[race]));
-    self->valueList18 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065F1B4u))[race]));
+    self->valueList14 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0065F188u)[race]));
+    self->valueList18 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0065F1B4u)[race]));
 
     /* the scheduler at +0x1C */
     game::ai::agents::CAIScheduler *const scheduler =
@@ -542,7 +541,7 @@ void CAIPlayerAI::ConstructBase(void *object, int32_t player, uint32_t flag)
         game::ai::taskforce::CAITaskForce *const taskForce =
             reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + offset);
         taskForce->Construct(static_cast<uint32_t>(player), 1u, 1, 0x80000000u);
-        *reinterpret_cast<uint32_t *>(base + offset) = EXE_ADDRESS(0x005F6958u);
+        *reinterpret_cast<uint32_t *>(base + offset) = 0x005F6958u;
     }
 
     /* the global suicide mission agent at +0x214: CAIAgent::Construct with the name, owner cleared, vtable 0x5F6940 */
@@ -550,14 +549,14 @@ void CAIPlayerAI::ConstructBase(void *object, int32_t player, uint32_t flag)
         reinterpret_cast<game::ai::agents::CAIAgentGlobalSuicideMission *>(base + 0x214);
     static_cast<game::ai::agents::CAIAgent *>(suicide)->Construct("global suicide");
     suicide->owner = nullptr;
-    *reinterpret_cast<uint32_t *>(base + 0x214) = EXE_ADDRESS(0x005F6940u);
+    *reinterpret_cast<uint32_t *>(base + 0x214) = 0x005F6940u;
 
     /* the squad task force of the suicide target at +0x23C: CAITaskForceSquad::Construct (player, subtype 4, flags 0) */
     reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(base + 0x23C)->Construct(static_cast<uint32_t>(player), 4, 0u);
 
     /* the final vtables of the base body, then the owner of the agent is this object */
-    self->vptr = EXE_ADDRESS(0x005F6930u);
-    self->secondaryVptr = EXE_ADDRESS(0x005F6924u);
+    self->vptr = 0x005F6930u;
+    self->secondaryVptr = 0x005F6924u;
     suicide->SetOwner(self);
 
     /* the scheduler starts with the agent as its node and the values 0x96, 0x100 and 8 */

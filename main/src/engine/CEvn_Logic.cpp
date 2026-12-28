@@ -9,7 +9,6 @@
  * the cookie before the object, and the CRT iterator 0x5B0286 destroys the elements (stdcall: ptr, element size, count, dtor).
  * Without bit 2 the element destructor is called once through the IAT slot 0x5C109C.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_ehvec.h"
 #include "engine/IEventEngine.hpp"
@@ -23,14 +22,14 @@ void *CEvn_Logic::VectorDeletingDestructor(uint8_t flags)
 {
     if (flags & 2) {
         unsigned count = *reinterpret_cast<unsigned *>(reinterpret_cast<char *>(this) - 4);
-        void *dtor = IAT_PTR(EXE_ADDRESS(0x005C109C));
+        void *dtor = IAT_PTR(0x005C109Cu);
         S4R_EhVectorDestructorIterator(this, 0x20, static_cast<int32_t>(count), reinterpret_cast<void (CC_THISCALL *)(void *)>(dtor));
         void *block = reinterpret_cast<char *>(this) - 4;
         if (flags & 1)
             OPERATOR_DELETE(block);
         return block;
     }
-    ((void (CC_THISCALL *)(void *))IAT_PTR(EXE_ADDRESS(0x005C109C)))(this);
+    ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C109Cu))(this);
     if (flags & 1)
         OPERATOR_DELETE(this);
     return this;

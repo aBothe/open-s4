@@ -57,7 +57,6 @@
  *   run (its caller, PlayerAdded or the load, was not separated).
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
@@ -86,8 +85,8 @@ using game::ai::CAIMain;
    from the object at [0xA32A04] + 0x20) */
 
 /* vtables: the interface IAIMain is stored first by the constructor, the class's own vtable last */
-#define AI_VTABLE_IAIMAIN ((const void *)EXE_ADDRESS(0x005F6668))
-#define AI_VTABLE_CAIMAIN ((const void *)EXE_ADDRESS(0x005F6628))
+#define AI_VTABLE_IAIMAIN ((const void *)0x005F6668u)
+#define AI_VTABLE_CAIMAIN ((const void *)0x005F6628u)
 
 /* the static objects the manager's parts are built on (their classes are not rebuilt) */
 
@@ -651,7 +650,7 @@ void CAIMain::ForwardPlayerRecordField(int player)
 void *CAIMain::GlobalForKind(int kind)
 {
     static const uint8_t kCodeOfKind[26] = {0, 5, 5, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 2, 3, 4};
-    static const uintptr_t kObjects[5] = {EXE_ADDRESS(0x007D8FA8), EXE_ADDRESS(0x007D8F98), EXE_ADDRESS(0x007D8968), EXE_ADDRESS(0x007D8FC8), EXE_ADDRESS(0x007D8FB8)};
+    static const uintptr_t kObjects[5] = {0x007D8FA8u, 0x007D8F98u, 0x007D8968u, 0x007D8FC8u, 0x007D8FB8u};
     const uint32_t index = static_cast<uint32_t>(kind) - 0x1D;
     if (index > 0x19)
         return nullptr;
@@ -694,5 +693,5 @@ void CC_THISCALL S4R_CAIMain_NoOpSlot14(CAIMain *self, int arg)
    the callee's ret size. ecx is not read on entry (the original overwrites it). */
 __attribute__((naked)) void CC_THISCALL S4R_CAIMain_Slot2(void)
 {
-    __asm__("movl _S4R_ExeImage+0x25F36C, %ecx\n\tmovl (%ecx), %eax\n\tjmpl *(%eax)");
+    __asm__("movl 0x65F36C, %ecx\n\tmovl (%ecx), %eax\n\tjmpl *(%eax)");
 }

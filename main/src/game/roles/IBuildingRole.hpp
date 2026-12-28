@@ -39,12 +39,12 @@ namespace roles {
 
 class IBuildingRole {
 public:
-    static int32_t &BaseImageTick() { return GAME_VAR(int32_t, EXE_ADDRESS(0x0072C27C)); } /* guess: the tick of the last base image step (0x0072C27C, int32 use) */
-    static uint8_t &BaseImagesReady() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x0072C278)); } /* bit 0: the base images are stored (guess) */
-    static int32_t &BaseImageFrames() { return GAME_VAR(int32_t, EXE_ADDRESS(0x0072C274)); } /* the frame count of the base images (from S4R_GfxObjectFrames) */
-    static int32_t &BaseImageFrame() { return GAME_VAR(int32_t, EXE_ADDRESS(0x0072C280)); } /* the current base image frame (guess) */
+    static int32_t &BaseImageTick() { return GAME_VAR(int32_t, 0x0072C27Cu); } /* guess: the tick of the last base image step (0x0072C27C, int32 use) */
+    static uint8_t &BaseImagesReady() { return GAME_VAR(uint8_t, 0x0072C278u); } /* bit 0: the base images are stored (guess) */
+    static int32_t &BaseImageFrames() { return GAME_VAR(int32_t, 0x0072C274u); } /* the frame count of the base images (from S4R_GfxObjectFrames) */
+    static int32_t &BaseImageFrame() { return GAME_VAR(int32_t, 0x0072C280u); } /* the current base image frame (guess) */
     /* the vtable of the interface (RTTI IBuildingRole); the constructor stores it and the building roles' destructor bodies store it again */
-    static inline const uintptr_t kVtable = EXE_ADDRESS(0x005C4244);
+    static inline const uintptr_t kVtable = 0x005C4244u;
 
     /* one job of the building, eight bytes, ten of them at +0x4C: the job id (the second argument of the graphics job count
        0x586140) and the counter of the job's cycle */

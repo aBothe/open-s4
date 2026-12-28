@@ -19,9 +19,9 @@ public:
     CTrace *next;
 
     /* the globals of the trace list (names are guesses from their use) */
-    static uint32_t &LastSerial() { return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007D27E4u))); }
-    static uint32_t &RegisteredCount() { return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007D27E8u))); }
-    static CTrace *&ListHead() { return *reinterpret_cast<CTrace **>(static_cast<uintptr_t>(EXE_ADDRESS(0x007D27ECu))); }
+    static uint32_t &LastSerial() { return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007D27E4u)); }
+    static uint32_t &RegisteredCount() { return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007D27E8u)); }
+    static CTrace *&ListHead() { return *reinterpret_cast<CTrace **>(static_cast<uintptr_t>(0x007D27ECu)); }
 
     /* 0x4F6950 (thiscall, no arguments; ret): the base destructor. It only stores the CTrace vtable (0x5F4FE0) into the object, so a
        derived object is left with the CTrace vtable. The deleting destructor 0x4F68E0 calls it first. */

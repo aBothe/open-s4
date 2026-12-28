@@ -229,7 +229,7 @@ game::roles::buildings::CSmallTempleRole *game::roles::buildings::CSmallTempleRo
 {
     LoadFromStream(stream);
     msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C4A10u);
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C4A10u;
 
     unsigned version = 0;
     stream >> (&version);
@@ -355,7 +355,7 @@ static_assert(offsetof(TempleMessageRecord, slot15Value) == 0x14, "slot15Value")
 static_assert(offsetof(TempleMessageRecord, statValue) == 0x18, "statValue");
 
 /* the message record of slot 22 (0x7944A8), filled by Slot22 and sent with its event */
-TempleMessageRecord &TempleMessageRecordGlobal() { return *reinterpret_cast<TempleMessageRecord *>(EXE_ADDRESS(0x007944A8u)); }
+TempleMessageRecord &TempleMessageRecordGlobal() { return *reinterpret_cast<TempleMessageRecord *>(0x007944A8u); }
 
 }
 
@@ -456,7 +456,7 @@ void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBas
         if (ready) {
             const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(entry + 0x2C4);
             TempleStepRecord rec{};
-            rec.vtbl = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C2524u));
+            rec.vtbl = reinterpret_cast<const void *>(0x005C2524u);
             rec.type = 3;
             rec.value = *valueSource;
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];

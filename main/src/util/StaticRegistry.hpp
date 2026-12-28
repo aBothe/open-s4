@@ -22,9 +22,9 @@ struct RegistryHolder {
     util::PtrVector *vec;       /* +0x04 */
 
     /* the static at 0xA32CF8 (the holder of the registry, see S4R_RegistryHolder_Get) */
-    static RegistryHolder &Instance() { return GAME_VAR(RegistryHolder, EXE_ADDRESS(0x00A32CF8)); }
+    static RegistryHolder &Instance() { return GAME_VAR(RegistryHolder, 0x00A32CF8u); }
     /* the guard byte at 0xA32D00 of the static: bit 0 is set once the vector is created */
-    static uint8_t &Guard() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A32D00)); }
+    static uint8_t &Guard() { return GAME_VAR(uint8_t, 0x00A32D00u); }
 
     /* 0x59B4C0 (thiscall; ret 0): the shutdown of the registry's vector. Sorts the pointers by the dword at +4 of each
      * object (VC6 std::sort layout, see StaticRegistry.cpp), then calls the virtual slot 0 of every object in that order. */

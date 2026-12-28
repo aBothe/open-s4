@@ -2,7 +2,6 @@
  * @file CRomanCatapult.cpp
  * @brief CRomanCatapult (CRomanCatapult.hpp): the Roman kind's body, forwarded to the CCatapult base body.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
@@ -23,7 +22,7 @@ void CRomanCatapult::DtorBody()
 /* 0x464580 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C210 (the Roman kind's constant). */
 uint32_t CRomanCatapult::ReturnKindWord()
 {
-    return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0062C210));
+    return *reinterpret_cast<const uint32_t *>(0x0062C210u);
 }
 
 /* 0x464590 (thiscall, one stack argument: the flags, ret 4): DeletingDestructor. The body is DtorBody (0x4645B0); the free is the
@@ -93,8 +92,8 @@ CRomanCatapult *CRomanCatapult::Construct(int32_t x, uint32_t y, uint32_t player
                   uint32_t finished)
 {
     reinterpret_cast<CCatapult *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9E5Cu));
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9E44u));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9E5Cu);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005C9E44u);
     return this;
 }
 
@@ -117,8 +116,8 @@ game::simulation::CRomanCatapult *game::simulation::CRomanCatapult::ConstructFor
     base->ConstructForLoad(stream);
 
     msvc6::UnwindGuard onThrow([base] { base->DtorBody(); });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9E5Cu));
-    base->mixin.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9E44u));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9E5Cu);
+    base->mixin.vtbl = reinterpret_cast<void *>(0x005C9E44u);
 
     unsigned version = 0;
     stream >> (&version);

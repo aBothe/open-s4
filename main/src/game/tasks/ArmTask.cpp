@@ -40,7 +40,7 @@ namespace game::tasks {
 
 namespace {
 
-const uintptr_t kEntityEventVtbl = EXE_ADDRESS(0x005C2524);
+const uintptr_t kEntityEventVtbl = 0x005C2524u;
 
 }
 

@@ -3,7 +3,6 @@
  * table 0x7B4120, see CTutorial.hpp); the bit clears below act on dwords of that flag table.
  */
 #include "msvc6.h"
-#include "engine/ForBuild.hpp"
 #include "game/CTutorial.hpp"
 #include "game/TutorialFlagsInit.hpp"
 
@@ -18,8 +17,8 @@
 uint32_t CC_CDECL S4R_TutorialFlagsInit_4BC700(void)
 {
     CTutorial::StateWord0() = 0;
-    /* the flag table: 0x5D dwords in 2.50.1516, 0x5C in 2.50.1508 (CTutorial::FlagDword), all bits set by the original (rep stosd with -1) */
-    const uint32_t flagTableCount = engine::ForBuild<uint32_t>(0x5Du, 0x5Cu);
+    /* the flag table: 0x5D dwords (CTutorial::FlagDword), all bits set by the original (rep stosd with -1) */
+    const uint32_t flagTableCount = 0x5Du;
     for (uint32_t k = 0; k < flagTableCount; ++k)
         CTutorial::FlagDword(k) = 0xFFFFFFFFu;
     CTutorial::StateWord1() = TUTORIAL_STATE_WORD1_VALUE;

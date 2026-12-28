@@ -30,7 +30,6 @@
  * only (slot 0 for Load, slot 1 for Save), the item and the sub-object at +0x5C with the stream (slot 0 for Load, slot 1 for
  * Save).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -141,7 +140,7 @@ namespace game::ai::sectors {
    the free of the event queue's block, as the listing does. */
 void CAISectorAI::DtorBody()
 {
-    vptr = EXE_ADDRESS(0x005F7060);
+    vptr = 0x005F7060u;
     group.DtorBody();
     game_delete(events.items.first);
     events.items.first = nullptr;
@@ -339,11 +338,11 @@ namespace game::ai::sectors {
 /* 0x510130: the base constructor (thiscall, one stack argument; ret 4; returns this) */
 CAISectorAI *CAISectorAI::Construct(uint8_t *secondary)
 {
-    vptr = EXE_ADDRESS(0x005F7090u);
+    vptr = 0x005F7090u;
     player = secondary;
     events.Construct();
     group.Construct(PlayerIndex());
-    vptr = EXE_ADDRESS(0x005F7060u);
+    vptr = 0x005F7060u;
     for (taskforce::CAITaskForce *&item : items)
         item = nullptr;
     word0E8 = 0;

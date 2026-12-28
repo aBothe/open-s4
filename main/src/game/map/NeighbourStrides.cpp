@@ -1,5 +1,4 @@
 /* game/map/NeighbourStrides.cpp - NeighbourStrides (NeighbourStrides.hpp): 0x51BA10 and 0x51BD20 */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/NeighbourStrides.hpp"
 #include "game/map/HexOffset.hpp"
@@ -25,8 +24,8 @@ int32_t NeighbourStrides::FillSixStrides(int32_t width)
 /* 0x51BD20 (thiscall, one stack argument: the width; ret 4; eax = 0x5F8C74) */
 uint32_t NeighbourStrides::FillRingStrides(int32_t width)
 {
-    const uint32_t begin = EXE_ADDRESS(0x005F8130u);
-    const uint32_t end = EXE_ADDRESS(0x005F8C74u);
+    const uint32_t begin = 0x005F8130u;
+    const uint32_t end = 0x005F8C74u;
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     for (uint32_t p = begin; p < end; p += 4) {
         const int32_t lo = *reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(p));

@@ -2,7 +2,6 @@
  * @file CTrojanCatapult.cpp
  * @brief CTrojanCatapult (CTrojanCatapult.hpp): the Trojan kind's body, a forward to the catapult base body.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/objects/CTrojanCatapult.hpp"
 #include "msvc6_stream.h"
@@ -38,7 +37,7 @@ void CTrojanCatapult::FreeBlock(void *block)
 /* 0x464C10 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C21C. */
 uint32_t CTrojanCatapult::ReturnKindWord()
 {
-    return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0062C21C));
+    return *reinterpret_cast<const uint32_t *>(0x0062C21Cu);
 }
 
 /* 0x464CE0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)
@@ -91,8 +90,8 @@ CTrojanCatapult *CTrojanCatapult::Construct(int32_t x, uint32_t y, uint32_t play
                   uint32_t finished)
 {
     reinterpret_cast<CCatapult *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA168));
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA150));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA168u);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005CA150u);
     return this;
 }
 
@@ -115,8 +114,8 @@ game::simulation::CTrojanCatapult *game::simulation::CTrojanCatapult::ConstructF
     base->ConstructForLoad(stream);
 
     msvc6::UnwindGuard onThrow([base] { base->DtorBody(); });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA168u));
-    base->mixin.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA150u));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA168u);
+    base->mixin.vtbl = reinterpret_cast<void *>(0x005CA150u);
 
     unsigned version = 0;
     stream >> (&version);

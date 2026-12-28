@@ -1,8 +1,6 @@
 /* resources/CTextManager_FillMissingKeys.cpp - CTextManager::FillMissingWithKeyNames (0x4F5580). */
 #include "msvc6.h"
 #include "msvc6_crt.h"
-#include "engine/ExeImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "resources/CTextManager.hpp"
 
 namespace resources {
@@ -15,7 +13,7 @@ namespace resources {
    table is returned in eax on every path, as the original leaves it there. */
 uint32_t *CTextManager::FillMissingWithKeyNames()
 {
-    const uint32_t kCount = engine::ForBuild<uint32_t>(0xEFCu, 0xEAAu);
+    const uint32_t kCount = 0xEFCu;
     constexpr uint32_t kBufferBytes = 0x400;
     constexpr uint32_t kMaxFormattedBytes = 0x3FF;
 
@@ -26,7 +24,7 @@ uint32_t *CTextManager::FillMissingWithKeyNames()
         if (strings[id] != nullptr)
             continue;
         char buffer[kBufferBytes];
-        const char *key = ((const char *(CC_CDECL *)(unsigned))EXE_ADDRESS(0x004F3200))(id);
+        const char *key = ((const char *(CC_CDECL *)(unsigned))0x004F3200u)(id);
         crt_snprintf(buffer, kMaxFormattedBytes, "<%s>", key);
         buffer[kMaxFormattedBytes] = '\0';
         const uint32_t length = static_cast<uint32_t>(__builtin_strlen(buffer));

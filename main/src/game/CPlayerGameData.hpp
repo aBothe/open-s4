@@ -18,7 +18,7 @@
 
 namespace game {
 
-#define VTBL_CPlayerGameData      ((const void *)EXE_ADDRESS(0x005E8D18))
+#define VTBL_CPlayerGameData      ((const void *)0x005E8D18u)
 #define CPLAYERGAMEDATA_TAG       0x76234526u  /* the version dword of the record (the same in Load and Save) */
 
 class CPlayerGameData {

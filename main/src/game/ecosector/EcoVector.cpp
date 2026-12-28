@@ -7,7 +7,6 @@
  *   the production building role (CProductionBuildingRole.cpp, which passes its own header at +0x1A0 and keeps its cast).
  *   The EH frame of the original is not in play (the function has none).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ecosector/EcoVector.hpp"
 #include "msvc6_deque.h"
@@ -32,7 +31,7 @@ inline void CopyConstructQueue(uint32_t dst, uint32_t src)
 /* the deque assignment operator, still original (0x4783A0, thiscall, one stack argument; ret 4) */
 inline void AssignQueue(uint32_t dst, const msvc6::DequeRecord<uint16_t> *src)
 {
-    ((void(CC_THISCALL *)(void *, const void *))EXE_ADDRESS(0x004783A0u))(RecordAt(dst), src);
+    ((void(CC_THISCALL *)(void *, const void *))0x004783A0u)(RecordAt(dst), src);
 }
 
 inline uint8_t &ByteAt(uintptr_t address)

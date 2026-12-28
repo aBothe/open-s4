@@ -10,7 +10,6 @@
  * The float conversion of slot 7 is the plain (int) cast, the truncation that the game's _ftol (0x5B043E) performs; NaN and
  * out-of-range inputs are not checked against _ftol's result, and no game path reaches them.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "config/CConfigVar.hpp"
 #include "game/ai/config/CAIConfigInt.hpp"
@@ -21,59 +20,59 @@ namespace {
 
 /* The global objects of the registrations below, one accessor per Register function. Each name is the key of its registration,
  * taken from the function name (the key strings are not decoded here; guess from the names). The address is written only here. */
-inline CAIConfigInt &DTCostShamanVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D8FB8u)); }
-inline CAIConfigInt &DTManaCostRotVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00731DA0u)); }
-inline CAIConfigInt &DTManaCostTeleportVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00731DB0u)); }
-inline CAIConfigInt &DTManaCostEnslaveVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00731DC0u)); }
-inline CAIConfigInt &DTManakopterRequiredBoardsVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x0072C360u)); }
-inline CAIConfigInt &DTManakopterRequiredIronVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x0072C370u)); }
-inline CAIConfigInt &DTManakopterRequiredManaVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x0072C380u)); }
-inline CAIConfigInt &DTShamanManaPoolVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00731DD0u)); }
-inline CAIConfigInt &DTManakopterHitpointsVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00732C70u)); }
-inline CAIConfigInt &DTManakopterArmorVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00732C60u)); }
-inline CAIConfigInt &DTMaxSoldiersPerTaskForceVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D2820u)); }
-inline CAIConfigInt &DTBowmanToSwordsmanRatio256Var() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D28A8u)); }
-inline CAIConfigInt &DTFightersMinVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D28E8u)); }
-inline CAIConfigInt &DTGardenerMax1A256Var() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D2878u)); }
-inline CAIConfigInt &DTGardenerMax1BVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D2838u)); }
-inline CAIConfigInt &DTGardenerMax2A256Var() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D2898u)); }
-inline CAIConfigInt &DTGardenerMax2BVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D2848u)); }
-inline CAIConfigInt &DTGardenerMaxVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D28C8u)); }
-inline CAIConfigInt &DTShamanMax1A256Var() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D2888u)); }
-inline CAIConfigInt &DTShamanMax1BVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D2858u)); }
-inline CAIConfigInt &DTShamanMax2A256Var() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D28B8u)); }
-inline CAIConfigInt &DTShamanMax2BVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D2868u)); }
-inline CAIConfigInt &DTShamanMaxVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D28D8u)); }
-inline CAIConfigInt &SquadMinFightersVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D2900u)); }
-inline CAIConfigInt &SquadMinExtraFightersVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D2910u)); }
-inline CAIConfigInt &SquadMaxRecruitsVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D2920u)); }
-inline CAIConfigInt &DTCostMushroomFarmerVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D8FC8u)); }
-inline CAIConfigInt &DTCostDarkGardenerVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D8968u)); }
-inline CAIConfigInt &DTCostSwordmanVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D8FA8u)); }
-inline CAIConfigInt &DTCostBowmanVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D8F98u)); }
-inline CAIConfigInt &DTMushroomFarmDelayVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x007D8958u)); }
-inline CAIConfigInt &ProtectPortsVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807028u)); }
-inline CAIConfigInt &PortTowerMaxDistVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807008u)); }
-inline CAIConfigInt &UseWarShipsModeVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807038u)); }
-inline CAIConfigInt &MinNoWarShipsMode1Var() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00806FF8u)); }
-inline CAIConfigInt &MaxNoWarShipsMode1Var() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00806FE8u)); }
-inline CAIConfigInt &UseWarMachinesVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807018u)); }
-inline CAIConfigInt &RomanMilitarySpellChanceAttackVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x008072D0u)); }
-inline CAIConfigInt &RomanMilitarySpellChanceDefenceVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x008072E0u)); }
-inline CAIConfigInt &RomanMilitarySpellChanceSoldierVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807350u)); }
-inline CAIConfigInt &RomanMilitarySpellChanceNoneVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x008072F0u)); }
-inline CAIConfigInt &VikingMilitarySpellChanceAttackVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807370u)); }
-inline CAIConfigInt &VikingMilitarySpellChanceDefenceVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807290u)); }
-inline CAIConfigInt &VikingMilitarySpellChanceSoldierVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x008072A0u)); }
-inline CAIConfigInt &VikingMilitarySpellChanceNoneVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807280u)); }
-inline CAIConfigInt &VikingMilitarySpellThorsHammerVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x008072C0u)); }
-inline CAIConfigInt &MayaMilitarySpellChanceAttackVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807330u)); }
-inline CAIConfigInt &MayaMilitarySpellChanceDefenceVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807310u)); }
-inline CAIConfigInt &MayaMilitarySpellChanceSoldierVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807300u)); }
-inline CAIConfigInt &MayaMilitarySpellChanceNoneVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807320u)); }
-inline CAIConfigInt &TrojanMilitarySpellChanceDefenceVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807340u)); }
-inline CAIConfigInt &TrojanMilitarySpellChanceSoldierVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x00807360u)); }
-inline CAIConfigInt &TrojanMilitarySpellChanceNoneVar() { return GAME_VAR(CAIConfigInt, EXE_ADDRESS(0x008072B0u)); }
+inline CAIConfigInt &DTCostShamanVar() { return GAME_VAR(CAIConfigInt, 0x007D8FB8u); }
+inline CAIConfigInt &DTManaCostRotVar() { return GAME_VAR(CAIConfigInt, 0x00731DA0u); }
+inline CAIConfigInt &DTManaCostTeleportVar() { return GAME_VAR(CAIConfigInt, 0x00731DB0u); }
+inline CAIConfigInt &DTManaCostEnslaveVar() { return GAME_VAR(CAIConfigInt, 0x00731DC0u); }
+inline CAIConfigInt &DTManakopterRequiredBoardsVar() { return GAME_VAR(CAIConfigInt, 0x0072C360u); }
+inline CAIConfigInt &DTManakopterRequiredIronVar() { return GAME_VAR(CAIConfigInt, 0x0072C370u); }
+inline CAIConfigInt &DTManakopterRequiredManaVar() { return GAME_VAR(CAIConfigInt, 0x0072C380u); }
+inline CAIConfigInt &DTShamanManaPoolVar() { return GAME_VAR(CAIConfigInt, 0x00731DD0u); }
+inline CAIConfigInt &DTManakopterHitpointsVar() { return GAME_VAR(CAIConfigInt, 0x00732C70u); }
+inline CAIConfigInt &DTManakopterArmorVar() { return GAME_VAR(CAIConfigInt, 0x00732C60u); }
+inline CAIConfigInt &DTMaxSoldiersPerTaskForceVar() { return GAME_VAR(CAIConfigInt, 0x007D2820u); }
+inline CAIConfigInt &DTBowmanToSwordsmanRatio256Var() { return GAME_VAR(CAIConfigInt, 0x007D28A8u); }
+inline CAIConfigInt &DTFightersMinVar() { return GAME_VAR(CAIConfigInt, 0x007D28E8u); }
+inline CAIConfigInt &DTGardenerMax1A256Var() { return GAME_VAR(CAIConfigInt, 0x007D2878u); }
+inline CAIConfigInt &DTGardenerMax1BVar() { return GAME_VAR(CAIConfigInt, 0x007D2838u); }
+inline CAIConfigInt &DTGardenerMax2A256Var() { return GAME_VAR(CAIConfigInt, 0x007D2898u); }
+inline CAIConfigInt &DTGardenerMax2BVar() { return GAME_VAR(CAIConfigInt, 0x007D2848u); }
+inline CAIConfigInt &DTGardenerMaxVar() { return GAME_VAR(CAIConfigInt, 0x007D28C8u); }
+inline CAIConfigInt &DTShamanMax1A256Var() { return GAME_VAR(CAIConfigInt, 0x007D2888u); }
+inline CAIConfigInt &DTShamanMax1BVar() { return GAME_VAR(CAIConfigInt, 0x007D2858u); }
+inline CAIConfigInt &DTShamanMax2A256Var() { return GAME_VAR(CAIConfigInt, 0x007D28B8u); }
+inline CAIConfigInt &DTShamanMax2BVar() { return GAME_VAR(CAIConfigInt, 0x007D2868u); }
+inline CAIConfigInt &DTShamanMaxVar() { return GAME_VAR(CAIConfigInt, 0x007D28D8u); }
+inline CAIConfigInt &SquadMinFightersVar() { return GAME_VAR(CAIConfigInt, 0x007D2900u); }
+inline CAIConfigInt &SquadMinExtraFightersVar() { return GAME_VAR(CAIConfigInt, 0x007D2910u); }
+inline CAIConfigInt &SquadMaxRecruitsVar() { return GAME_VAR(CAIConfigInt, 0x007D2920u); }
+inline CAIConfigInt &DTCostMushroomFarmerVar() { return GAME_VAR(CAIConfigInt, 0x007D8FC8u); }
+inline CAIConfigInt &DTCostDarkGardenerVar() { return GAME_VAR(CAIConfigInt, 0x007D8968u); }
+inline CAIConfigInt &DTCostSwordmanVar() { return GAME_VAR(CAIConfigInt, 0x007D8FA8u); }
+inline CAIConfigInt &DTCostBowmanVar() { return GAME_VAR(CAIConfigInt, 0x007D8F98u); }
+inline CAIConfigInt &DTMushroomFarmDelayVar() { return GAME_VAR(CAIConfigInt, 0x007D8958u); }
+inline CAIConfigInt &ProtectPortsVar() { return GAME_VAR(CAIConfigInt, 0x00807028u); }
+inline CAIConfigInt &PortTowerMaxDistVar() { return GAME_VAR(CAIConfigInt, 0x00807008u); }
+inline CAIConfigInt &UseWarShipsModeVar() { return GAME_VAR(CAIConfigInt, 0x00807038u); }
+inline CAIConfigInt &MinNoWarShipsMode1Var() { return GAME_VAR(CAIConfigInt, 0x00806FF8u); }
+inline CAIConfigInt &MaxNoWarShipsMode1Var() { return GAME_VAR(CAIConfigInt, 0x00806FE8u); }
+inline CAIConfigInt &UseWarMachinesVar() { return GAME_VAR(CAIConfigInt, 0x00807018u); }
+inline CAIConfigInt &RomanMilitarySpellChanceAttackVar() { return GAME_VAR(CAIConfigInt, 0x008072D0u); }
+inline CAIConfigInt &RomanMilitarySpellChanceDefenceVar() { return GAME_VAR(CAIConfigInt, 0x008072E0u); }
+inline CAIConfigInt &RomanMilitarySpellChanceSoldierVar() { return GAME_VAR(CAIConfigInt, 0x00807350u); }
+inline CAIConfigInt &RomanMilitarySpellChanceNoneVar() { return GAME_VAR(CAIConfigInt, 0x008072F0u); }
+inline CAIConfigInt &VikingMilitarySpellChanceAttackVar() { return GAME_VAR(CAIConfigInt, 0x00807370u); }
+inline CAIConfigInt &VikingMilitarySpellChanceDefenceVar() { return GAME_VAR(CAIConfigInt, 0x00807290u); }
+inline CAIConfigInt &VikingMilitarySpellChanceSoldierVar() { return GAME_VAR(CAIConfigInt, 0x008072A0u); }
+inline CAIConfigInt &VikingMilitarySpellChanceNoneVar() { return GAME_VAR(CAIConfigInt, 0x00807280u); }
+inline CAIConfigInt &VikingMilitarySpellThorsHammerVar() { return GAME_VAR(CAIConfigInt, 0x008072C0u); }
+inline CAIConfigInt &MayaMilitarySpellChanceAttackVar() { return GAME_VAR(CAIConfigInt, 0x00807330u); }
+inline CAIConfigInt &MayaMilitarySpellChanceDefenceVar() { return GAME_VAR(CAIConfigInt, 0x00807310u); }
+inline CAIConfigInt &MayaMilitarySpellChanceSoldierVar() { return GAME_VAR(CAIConfigInt, 0x00807300u); }
+inline CAIConfigInt &MayaMilitarySpellChanceNoneVar() { return GAME_VAR(CAIConfigInt, 0x00807320u); }
+inline CAIConfigInt &TrojanMilitarySpellChanceDefenceVar() { return GAME_VAR(CAIConfigInt, 0x00807340u); }
+inline CAIConfigInt &TrojanMilitarySpellChanceSoldierVar() { return GAME_VAR(CAIConfigInt, 0x00807360u); }
+inline CAIConfigInt &TrojanMilitarySpellChanceNoneVar() { return GAME_VAR(CAIConfigInt, 0x008072B0u); }
 
 }
 
@@ -83,7 +82,7 @@ CAIConfigInt *CAIConfigInt::Construct(const char *key, int32_t value)
 {
     S4R_ConfigVarBase_ctor(reinterpret_cast<::config::CConfigVar *>(this),
         "AI", key, 1, 1);
-    this->m_vptr = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C5A14));
+    this->m_vptr = reinterpret_cast<const void *>(0x005C5A14u);
     this->m_value = value;
     return this;
 }

@@ -11,7 +11,6 @@
  * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slot 4 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
-#include "engine/ExeImage.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
@@ -65,26 +64,26 @@ using game::tasks::CEntityEvent;
 
 namespace game::simulation {
 
-#define CBUILDING_VTBL        ((void *)EXE_ADDRESS(0x005C464C))     /* CBuilding */
+#define CBUILDING_VTBL        ((void *)0x005C464Cu)     /* CBuilding */
 #define BUILDING_TRACE_FORMAT ("CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)") /* "CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)" */
 
 namespace {
 
 /* the global dword that the event code copies into a RemoveEvent41FBA0 as its vtable word (0x5C10A8) */
-const uint32_t &CEvnEventVtableGlobal() { return GAME_VAR(const uint32_t, EXE_ADDRESS(0x005C10A8u)); }
+const uint32_t &CEvnEventVtableGlobal() { return GAME_VAR(const uint32_t, 0x005C10A8u); }
 
 /* the screen-value recording of 0x470E50 (the names are guesses from its reads and writes): the player the pick is for,
    the colour mode, the saved colour, the visible rectangle, and the u16 vector of the picked building ids */
-const uint32_t &ScreenValuePlayer() { return GAME_VAR(const uint32_t, EXE_ADDRESS(0x00794BD0u)); }
-const int32_t &ScreenValueMode() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00794BFCu)); }
-uint32_t &ScreenValueSavedColour() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794BE4u)); }
-const int32_t &ScreenValueMinX() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00794BD4u)); }
-const int32_t &ScreenValueMinY() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00794BD8u)); }
-const int32_t &ScreenValueMaxX() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00794BDCu)); }
-const int32_t &ScreenValueMaxY() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00794BE0u)); }
-uint8_t *&ScreenValueBegin() { return GAME_VAR(uint8_t *, EXE_ADDRESS(0x00794BF0u)); }
-uint8_t *&ScreenValueEnd() { return GAME_VAR(uint8_t *, EXE_ADDRESS(0x00794BF4u)); }
-uint8_t *&ScreenValueCapacityEnd() { return GAME_VAR(uint8_t *, EXE_ADDRESS(0x00794BF8u)); }
+const uint32_t &ScreenValuePlayer() { return GAME_VAR(const uint32_t, 0x00794BD0u); }
+const int32_t &ScreenValueMode() { return GAME_VAR(const int32_t, 0x00794BFCu); }
+uint32_t &ScreenValueSavedColour() { return GAME_VAR(uint32_t, 0x00794BE4u); }
+const int32_t &ScreenValueMinX() { return GAME_VAR(const int32_t, 0x00794BD4u); }
+const int32_t &ScreenValueMinY() { return GAME_VAR(const int32_t, 0x00794BD8u); }
+const int32_t &ScreenValueMaxX() { return GAME_VAR(const int32_t, 0x00794BDCu); }
+const int32_t &ScreenValueMaxY() { return GAME_VAR(const int32_t, 0x00794BE0u); }
+uint8_t *&ScreenValueBegin() { return GAME_VAR(uint8_t *, 0x00794BF0u); }
+uint8_t *&ScreenValueEnd() { return GAME_VAR(uint8_t *, 0x00794BF4u); }
+uint8_t *&ScreenValueCapacityEnd() { return GAME_VAR(uint8_t *, 0x00794BF8u); }
 
 }
 
@@ -856,7 +855,7 @@ void game::simulation::CBuilding::RemoveFromWorld()
 
     /* the event: event 9, type 0, the id word, the byte at +0x25 (byte25; the meaning is not known) and 0 */
     game::tasks::CEntityEvent event;
-    event.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u));
+    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = 9;
     event.type = 0;
     event.data0 = static_cast<int>(id);
@@ -1029,7 +1028,7 @@ static void CopyEventRecord(game::tasks::CEntityEvent *dst, const game::tasks::C
 {
     uint32_t *d = reinterpret_cast<uint32_t *>(dst);
     const uint32_t *s = reinterpret_cast<const uint32_t *>(src);
-    d[0] = EXE_ADDRESS(0x005C2524u);
+    d[0] = 0x005C2524u;
     d[1] = s[1];
     d[2] = s[2];
     d[3] = s[3];
@@ -1077,7 +1076,7 @@ void game::simulation::CBuilding::PostEvent(const game::tasks::CEntityEvent *eve
     ++out;
 
     for (game::tasks::CEntityEvent *p = events.first; p != events.last; ++p)
-        *reinterpret_cast<uint32_t *>(p) = EXE_ADDRESS(0x005C2524u);
+        *reinterpret_cast<uint32_t *>(p) = 0x005C2524u;
     msvc6::OperatorDelete(events.first);
 
     events.first = fresh;
@@ -1314,18 +1313,18 @@ game::roles::IBuildingRole *game::simulation::CBuilding::LoadRole(void *stream, 
 {
     const void *const kRoleTypeDescriptors[22] = {
         game::RttiTypes::RoleTarget928(),
-        reinterpret_cast<const void *>(EXE_ADDRESS(0x006286B8u)), reinterpret_cast<const void *>(EXE_ADDRESS(0x00627B00u)),
-        reinterpret_cast<const void *>(EXE_ADDRESS(0x00627B28u)), reinterpret_cast<const void *>(EXE_ADDRESS(0x00628748u)),
+        reinterpret_cast<const void *>(0x006286B8u), reinterpret_cast<const void *>(0x00627B00u),
+        reinterpret_cast<const void *>(0x00627B28u), reinterpret_cast<const void *>(0x00628748u),
         game::RttiTypes::RoleTarget900(),
-        reinterpret_cast<const void *>(EXE_ADDRESS(0x00628690u)), reinterpret_cast<const void *>(EXE_ADDRESS(0x006288E8u)),
-        reinterpret_cast<const void *>(EXE_ADDRESS(0x00628728u)), reinterpret_cast<const void *>(EXE_ADDRESS(0x00628670u)),
-        reinterpret_cast<const void *>(EXE_ADDRESS(0x00628770u)), reinterpret_cast<const void *>(EXE_ADDRESS(0x00628140u)),
-        reinterpret_cast<const void *>(EXE_ADDRESS(0x006288C0u)),
+        reinterpret_cast<const void *>(0x00628690u), reinterpret_cast<const void *>(0x006288E8u),
+        reinterpret_cast<const void *>(0x00628728u), reinterpret_cast<const void *>(0x00628670u),
+        reinterpret_cast<const void *>(0x00628770u), reinterpret_cast<const void *>(0x00628140u),
+        reinterpret_cast<const void *>(0x006288C0u),
         game::RttiTypes::RoleTarget898(),
-        reinterpret_cast<const void *>(EXE_ADDRESS(0x00628648u)), reinterpret_cast<const void *>(EXE_ADDRESS(0x00628708u)),
-        reinterpret_cast<const void *>(EXE_ADDRESS(0x00628628u)), reinterpret_cast<const void *>(EXE_ADDRESS(0x00628160u)),
-        reinterpret_cast<const void *>(EXE_ADDRESS(0x00628878u)), reinterpret_cast<const void *>(EXE_ADDRESS(0x00628798u)),
-        reinterpret_cast<const void *>(EXE_ADDRESS(0x006286E0u)), reinterpret_cast<const void *>(EXE_ADDRESS(0x00628850u)),
+        reinterpret_cast<const void *>(0x00628648u), reinterpret_cast<const void *>(0x00628708u),
+        reinterpret_cast<const void *>(0x00628628u), reinterpret_cast<const void *>(0x00628160u),
+        reinterpret_cast<const void *>(0x00628878u), reinterpret_cast<const void *>(0x00628798u),
+        reinterpret_cast<const void *>(0x006286E0u), reinterpret_cast<const void *>(0x00628850u),
     };
     if (type > 0x15u) {
         /* the original's default: a throw (0x425CD0, rebuilt as ThrowUnknownRoleType); it does not return */

@@ -12,7 +12,7 @@ namespace game::movement {
 
 class CAStar64Worker : public game::astar::CAStar64 {
 public:
-    static CAStar64Worker &Instance() { return *reinterpret_cast<CAStar64Worker *>(EXE_ADDRESS(0x0081FDF0)); }
+    static CAStar64Worker &Instance() { return *reinterpret_cast<CAStar64Worker *>(0x0081FDF0u); }
     /* 0x5186E0 (cdecl, no arguments): the constructor, which sets the object's vtable */
     static void Construct();
 
@@ -24,7 +24,7 @@ public:
     static int CC_FASTCALL CellCost(unsigned cell, unsigned dir);
 
     /* 0x81FDF8: the class value of the start cell (set by the setup) */
-    static uint32_t &ClassValue() { return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x0081FDF8)); }
+    static uint32_t &ClassValue() { return *reinterpret_cast<uint32_t *>(0x0081FDF8u); }
 };
 
 }

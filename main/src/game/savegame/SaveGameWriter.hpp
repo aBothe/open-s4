@@ -21,7 +21,7 @@ namespace savegame {
 class SaveGameWriter {
 public:
     /* 0x007B4400: the extra text of dialog 0x23 (a text pointer), copied into the save header */
-    static const char *&Dialog23ExtraText() { return GAME_VAR(const char *, EXE_ADDRESS(0x007B4400)); }
+    static const char *&Dialog23ExtraText() { return GAME_VAR(const char *, 0x007B4400u); }
     explicit SaveGameWriter(io::CMapFile *file) : file_(file) {}
 
     io::CMapFile *File() const { return file_; }
@@ -33,8 +33,8 @@ public:
     static void SetProgress(int32_t percent);
     /* the progress counters of a save: the number of steps (0x6548CC, at least 1; CSavegame sets 0x14) and the steps done
        (0x7B8B60, reset to 0 by CSavegame; WriteSection counts it up and sets the percent from both) */
-    static int &ProgressTotal() { return GAME_VAR(int, EXE_ADDRESS(0x006548CC)); }
-    static int &ProgressDone() { return GAME_VAR(int, EXE_ADDRESS(0x007B8B60)); }
+    static int &ProgressTotal() { return GAME_VAR(int, 0x006548CCu); }
+    static int &ProgressDone() { return GAME_VAR(int, 0x007B8B60u); }
     bool SaveCurrent();                                           /* 0x4E7270: CURRENT (chunk 0x84) */
     bool SaveWorld();                                             /* 0x4025C0: WORLD (chunks 0xD2 ... 0xD1, 0xCC) */
     void SaveGeneral();                                           /* 0x4E6E90: GENERAL (chunk 0x82) */

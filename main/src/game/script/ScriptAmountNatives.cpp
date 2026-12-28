@@ -11,7 +11,6 @@
  *   below are guesses from their use.
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/CPlayerManager.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -33,17 +32,17 @@ SLuaHolder *CurrentLuaHolder()
 /* the word tables of the command (0x731EF8, 0x731F14, 0x731F18; the names are guesses) */
 const uint16_t *AmountWordsA()
 {
-    return reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x00731EF8u));
+    return reinterpret_cast<const uint16_t *>(0x00731EF8u);
 }
 
 const uint16_t *AmountWordsB()
 {
-    return reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x00731F14u));
+    return reinterpret_cast<const uint16_t *>(0x00731F14u);
 }
 
 const uint16_t *AmountWordsC()
 {
-    return reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x00731F18u));
+    return reinterpret_cast<const uint16_t *>(0x00731F18u);
 }
 
 }

@@ -50,7 +50,7 @@ constexpr int32_t kKindLimit = 0x123;
 int32_t Atoi(const char *text)
 {
     using AtoiFn = int32_t(CC_CDECL *)(const char *);
-    return ((AtoiFn)IAT_PTR(EXE_ADDRESS(0x005C176Cu)))(text);
+    return ((AtoiFn)IAT_PTR(0x005C176Cu))(text);
 }
 
 /* true when the element's name is exactly the text (the original's operator== of its std::string name) */

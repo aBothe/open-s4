@@ -12,7 +12,7 @@ struct CEvn_Logic;
 /* CMessageStack.cpp */
 
 /* A stack of messages of one player (the name is a guess): a std::list in +8 / +0xC */
-#define VTBL_CMessageStack ((const void *)EXE_ADDRESS(0x00604214))
+#define VTBL_CMessageStack ((const void *)0x00604214u)
 
 namespace game::net {
 struct CMessageStack {

@@ -8,7 +8,6 @@
  * step s, s cells). Argument order checked against the call sites in 0x526790: "push 2; push esi" gives (buffer, row 2),
  * "push edi; push esi" gives (buffer, start edi).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "game/map/MapCell.hpp"
@@ -65,8 +64,8 @@ void CShipCoastMap::Build()
     const int s = W + 4;
     int off[61];
     for (int k = 0; k < 61; k++) {
-        int dx = (int8_t)*(const int8_t *)(EXE_ADDRESS(0x005F8130) + 4 * k);
-        int dy = (int8_t)*(const int8_t *)(EXE_ADDRESS(0x005F8131) + 4 * k);
+        int dx = (int8_t)*(const int8_t *)(0x005F8130u + 4 * k);
+        int dy = (int8_t)*(const int8_t *)(0x005F8131u + 4 * k);
         off[k] = dy * s + dx;
     }
     const int n = s * s;

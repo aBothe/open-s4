@@ -45,7 +45,7 @@ constexpr int32_t kDialog4 = 4;
 constexpr int32_t kDialog5 = 5;
 
 /* the flag at 0x7B4404 (name not decoded): when it is set, group 5 selects its controls without the mode test */
-uint32_t &ShortcutFlag() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x007B4404)); }
+uint32_t &ShortcutFlag() { return GAME_VAR(uint32_t, 0x007B4404u); }
 /* the game type's mode index (CGameType +0x50); group 5 selects its controls when it is 3 */
 constexpr int kModeThree = 3;
 

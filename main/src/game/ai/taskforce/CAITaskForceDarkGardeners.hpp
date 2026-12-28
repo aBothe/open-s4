@@ -10,10 +10,10 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForceDarkGardeners ((const void *)EXE_ADDRESS(0x005F76A0))
+#define VTBL_CAITaskForceDarkGardeners ((const void *)0x005F76A0u)
 
 /* the vtable of the base the destructor leaves behind (CAITaskForceEx) */
-#define VTBL_CAITaskForceEx_Base ((uint32_t)EXE_ADDRESS(0x005F6988))
+#define VTBL_CAITaskForceEx_Base ((uint32_t)0x005F6988u)
 
 class CAITaskForceDarkGardeners : public CAITaskForceEx {
 public:

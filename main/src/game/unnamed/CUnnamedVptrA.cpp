@@ -3,7 +3,6 @@
  * @brief CUnnamedVptrA (namespace game::unnamed, dummy name): the base-part vptr store (0x0058A8B0, vtable 0x00604CD4).
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/unnamed/CUnnamedVptrA.hpp"
@@ -16,14 +15,14 @@ using game::unnamed::CUnnamedVptrA;
 /* 0x0058A8B0 (thiscall, no arguments; ret 0): stores the vptr 0x00604CD4 at +0x00 and nothing else */
 void CUnnamedVptrA::SetVtableOnly()
 {
-    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x00604cd4u)));
+    StoreVtable(this, reinterpret_cast<const void *>(0x00604cd4u));
 }
 
 /* 0x0058A870 (thiscall, no arguments; ret 0): vptr 0x00604CD4, +0x04 = 0, +0x10 = 1, +0x14 = 0, +0x18 = 0; returns this */
 void *CUnnamedVptrA::Construct()
 {
     textBegin = 0;
-    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x00604cd4u)));
+    StoreVtable(this, reinterpret_cast<const void *>(0x00604cd4u));
     lineNumber = 1;
     columnNumber = 0;
     previousColumnNumber = 0;

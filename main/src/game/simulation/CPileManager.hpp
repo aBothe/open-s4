@@ -21,7 +21,7 @@ namespace game::simulation {
 class CPileManager {
 public:
     /* the object at 0x68CF60 (the pile manager; a singleton at a fixed address, see the Globals rule) */
-    static CPileManager *Instance() { return reinterpret_cast<CPileManager *>(EXE_ADDRESS(0x0068CF60)); }
+    static CPileManager *Instance() { return reinterpret_cast<CPileManager *>(0x0068CF60u); }
 
     /* 0x41B1D0 (thiscall, nine arguments; ret 0x24): the creation of a pile. Returns 0 when the creation counter is at its cap
        (kPileCreationCap); otherwise the counter goes up, the role of roleKind is made by the factory (PileRoleFactory.hpp), an

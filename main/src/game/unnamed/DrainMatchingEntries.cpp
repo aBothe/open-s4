@@ -2,7 +2,6 @@
  * @file DrainMatchingEntries.cpp
  * @brief game::unnamed::DrainMatchingEntries (DrainMatchingEntries.hpp): table-driven loop of helper calls on one object.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/unnamed/DrainMatchingEntries.hpp"
 
@@ -12,11 +11,11 @@ using FirstIndexMethod = uint32_t(CC_THISCALL *)(void *self, uint32_t byteValue,
 using EntryProbe = uint32_t(CC_THISCALL *)(void *entry);
 using EntryAction = void(CC_THISCALL *)(void *target, uint32_t key);
 
-const uintptr_t kFirstIndexMethodAddress = EXE_ADDRESS(0x00426020);
-const uintptr_t kEntryProbeAddress = EXE_ADDRESS(0x004202D0);
-const uintptr_t kEntryActionAddress = EXE_ADDRESS(0x0043AED0);
-const uintptr_t kTableAddress = EXE_ADDRESS(0x00738A4C);
-const uintptr_t kGlobalCallerObjectAddress = EXE_ADDRESS(0x006E4F80);
+const uintptr_t kFirstIndexMethodAddress = 0x00426020u;
+const uintptr_t kEntryProbeAddress = 0x004202D0u;
+const uintptr_t kEntryActionAddress = 0x0043AED0u;
+const uintptr_t kTableAddress = 0x00738A4Cu;
+const uintptr_t kGlobalCallerObjectAddress = 0x006E4F80u;
 constexpr uintptr_t kKindOffset = 0x0A;
 constexpr uint8_t kRequiredKind = 8;
 constexpr uintptr_t kTargetOffset = 0x58;

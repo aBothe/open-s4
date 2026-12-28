@@ -3,7 +3,6 @@
  * Not ported: the other cases and the switch itself. The listener at 0x7B93D4 has no class yet; its vtable slot 2 takes
  * the event. The flags 0x7B8D58 and 0x6556E0 have no owner yet (names from their use, see below). */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -24,7 +23,7 @@ namespace {
 /* the listener (0x7B93D4): the object that gets the events the switch does not handle; vtable slot 2 takes the event */
 void *&Listener()
 {
-    return GAME_VAR(void *, EXE_ADDRESS(0x007B93D4));
+    return GAME_VAR(void *, 0x007B93D4u);
 }
 
 /* the flag of case 0x19 (0x7B8D58): read there, cleared when the "netgame" value differs; its meaning is not known */
@@ -36,14 +35,14 @@ int32_t &CommandLineFlag()
 /* the flag of case 0x16 (0x6556E0): 1 after a non-zero wParam, 0 after a zero one. Meaning is a guess from WM_ACTIVATE */
 uint8_t &WindowActiveFlag()
 {
-    return GAME_VAR(uint8_t, EXE_ADDRESS(0x006556E0));
+    return GAME_VAR(uint8_t, 0x006556E0u);
 }
 
 /* the render configuration the game hands to GfxEngine (0x7B9398); the same block as the static RenderConfig in
  * CGameStateHandler_Render.cpp */
 ::engine::SGfxRenderConfiguration &GameRenderConfiguration()
 {
-    return GAME_VAR(::engine::SGfxRenderConfiguration, EXE_ADDRESS(0x007B9398));
+    return GAME_VAR(::engine::SGfxRenderConfiguration, 0x007B9398u);
 }
 
 /* SW_MINIMIZE, the argument of ShowWindow in case 0x16 */
@@ -236,7 +235,7 @@ uint32_t Case11(const uint8_t *event)
 /* 0x4EA947: PostQuitMessage(0) (USER32, stdcall, through the import slot 0x5C1904) */
 uint32_t Case04(const uint8_t *)
 {
-    ((void(CC_STDCALL *)(int))IAT_PTR(EXE_ADDRESS(0x005C1904)))(0);
+    ((void(CC_STDCALL *)(int))IAT_PTR(0x005C1904u))(0);
     return 1;
 }
 

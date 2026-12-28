@@ -13,8 +13,8 @@ typedef msvc6::TreeNode<msvc6::Opaque<0x10>> PersistenceMapNode;
 /* The shared nil node of the maps of this base (0x77985C): the first constructed object allocates it; the original names
    it as the list head. Its reference count (0x779858) is incremented under _Lockit. */
 struct PersistenceMapNil {
-    static PersistenceMapNode *&Node() { return GAME_VAR(PersistenceMapNode *, EXE_ADDRESS(0x0077985C)); }
-    static int &Refs() { return GAME_VAR(int, EXE_ADDRESS(0x00779858)); }
+    static PersistenceMapNode *&Node() { return GAME_VAR(PersistenceMapNode *, 0x0077985Cu); }
+    static int &Refs() { return GAME_VAR(int, 0x00779858u); }
 };
 
 } /* namespace game::persistence */

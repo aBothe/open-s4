@@ -5,7 +5,6 @@
  *   CGameHost (CGameHost.hpp): 0x573B00, 0x574970, 0x579750 and 0x579DE0. Their C++ exception frames (cleanup of
  *   temporaries only) are not reproduced. Not exercised in a test: they need a multiplayer game.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "game/net/SWinsockLibrary.hpp"
@@ -134,7 +133,7 @@ int JudgeRatio(const int32_t *sum, int32_t samples, int32_t limit)
  * bug of the original kept: lobbyRequestStamp (+0x38) is not set, Poll reads it as a time. */
 CGameHost *CGameHost::Construct(bool async)
 {
-    vptr         = reinterpret_cast<const void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005D7608u)));
+    vptr         = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x005D7608u));
     handlerTable = game_new(0x7D0);
     deliverAsync = async;
     isHost       = 0;
@@ -168,7 +167,7 @@ CGameHost *CGameHost::Construct(bool async)
     queueSentinel  = sentinel;
     queueCount     = 0;
 
-    vptr = reinterpret_cast<const void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00603F64u)));
+    vptr = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F64u));
     __builtin_memset(unk58, 0, sizeof(unk58));
     __builtin_memset(unk78, 0, sizeof(unk78));
     __builtin_memset(ownedPtr98, 0, sizeof(ownedPtr98));
@@ -254,7 +253,7 @@ bool CGameHost::Poll()
                 static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(to, 0xC21, buf, 0x22, 0, 1);
                 const char *const name = static_cast<game::net::CSimpleNet *>(engine)->CallStoreAddressAndConvert(
                     static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]));
-                S4R_Trace(reinterpret_cast<const char *>(verdict == 0 ? EXE_ADDRESS(0x00661BD4) : EXE_ADDRESS(0x00661BA4)), i, name);
+                S4R_Trace(reinterpret_cast<const char *>(verdict == 0 ? 0x00661BD4u : 0x00661BA4u), i, name);
             }
             syncSamples[i] = 0;
             syncSum[i]     = 0;

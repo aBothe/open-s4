@@ -44,11 +44,11 @@ int32_t Case02(const engine::CEvn_Event *event)
     int32_t clientOrigin[2] = {0, 0};
     /* the window handle is at +0x18, past the game's CEvn_Event: the CEvn_Window layout of the same record */
     void *window = reinterpret_cast<const engine::eventengine::CEvn_Window *>(event)->hwnd;
-    ((int32_t(CC_STDCALL *)(void *, int32_t *))IAT_PTR(EXE_ADDRESS(0x005C18A4)))(window, clientOrigin);
+    ((int32_t(CC_STDCALL *)(void *, int32_t *))IAT_PTR(0x005C18A4u))(window, clientOrigin);
 
     engine::IGfxEngine *graphics = engine::IGfxEngine::Current();
     if (graphics != nullptr)
-        ((void(CC_STDCALL *)(engine::IGfxEngine *, int32_t, int32_t))IAT_PTR(EXE_ADDRESS(0x005C1188)))(graphics, clientOrigin[0], clientOrigin[1]);
+        ((void(CC_STDCALL *)(engine::IGfxEngine *, int32_t, int32_t))IAT_PTR(0x005C1188u))(graphics, clientOrigin[0], clientOrigin[1]);
     return kJumpToDefaultBlock;
 }
 

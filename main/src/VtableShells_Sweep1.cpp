@@ -3,7 +3,6 @@
  * @brief Destructor bodies and vtable-only constructor shells of CWorldManager, CS4InvalidMapException and the CPersistence errors
  *        (VtableShells_Sweep1.hpp).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "VtableShells_Sweep1.hpp"
 
@@ -19,8 +18,8 @@ __attribute__((naked)) void CC_THISCALL S4R_CS4InvalidMapException_DtorBody_4041
 {
     __asm__ __volatile__(
         ".intel_syntax noprefix\n"
-        "mov dword ptr [ecx], offset _S4R_ExeImage+0x1C1B88\n"
-        "jmp dword ptr [_S4R_ExeImage+0x1C1068]\n"
+        "mov dword ptr [ecx], 0x5C1B88\n"
+        "jmp dword ptr [0x5C1068]\n"
         ".att_syntax\n");
 }
 
@@ -28,7 +27,7 @@ __attribute__((naked)) void CC_THISCALL S4R_CS4InvalidMapException_DtorBody_4041
 void *CC_THISCALL S4R_CS4InvalidMapException_StoreVtableReturnThis_404210(CS4InvalidMapException *self, uint32_t ignoredArgument)
 {
     (void)ignoredArgument;
-    *reinterpret_cast<const void **>(self) = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1B88u));
+    *reinterpret_cast<const void **>(self) = reinterpret_cast<const void *>(0x005C1B88u);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -37,7 +36,7 @@ void *CC_THISCALL S4R_CS4InvalidMapException_StoreVtableReturnThis_404210(CS4Inv
 void *CC_THISCALL S4R_SerialErrorStoreVtableReturnThis_408990(void *self, uint32_t ignoredArgument)
 {
     (void)ignoredArgument;
-    *reinterpret_cast<const void **>(self) = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1F8Cu));
+    *reinterpret_cast<const void **>(self) = reinterpret_cast<const void *>(0x005C1F8Cu);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -46,7 +45,7 @@ void *CC_THISCALL S4R_SerialErrorStoreVtableReturnThis_408990(void *self, uint32
 void *CC_THISCALL S4R_ErrorStoreVtableReturnThis_4089A0(void *self, uint32_t ignoredArgument)
 {
     (void)ignoredArgument;
-    *reinterpret_cast<const void **>(self) = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1F94u));
+    *reinterpret_cast<const void **>(self) = reinterpret_cast<const void *>(0x005C1F94u);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -55,7 +54,7 @@ void *CC_THISCALL S4R_ErrorStoreVtableReturnThis_4089A0(void *self, uint32_t ign
 void *CC_THISCALL S4R_BadClassIdStoreVtableReturnThis_4089B0(void *self, uint32_t ignoredArgument)
 {
     (void)ignoredArgument;
-    *reinterpret_cast<const void **>(self) = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1F84u));
+    *reinterpret_cast<const void **>(self) = reinterpret_cast<const void *>(0x005C1F84u);
     S4R_NO_TAIL_JUMP();
     return self;
 }

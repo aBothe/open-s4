@@ -11,9 +11,9 @@ namespace game {
 
 struct InstallationTables {
     /* 0x5DB980: the Config\<name>.cfg entries; the table ends with a null name */
-    static const SConfigFileEntry *ConfigFiles() { return reinterpret_cast<const SConfigFileEntry *>(EXE_ADDRESS(0x005DB980)); }
+    static const SConfigFileEntry *ConfigFiles() { return reinterpret_cast<const SConfigFileEntry *>(0x005DB980u); }
     /* 0x5DBA40: the Gfx\<index>.gfx entries; the table ends with a negative number */
-    static const SGfxFileEntry *GfxFiles() { return reinterpret_cast<const SGfxFileEntry *>(EXE_ADDRESS(0x005DBA40)); }
+    static const SGfxFileEntry *GfxFiles() { return reinterpret_cast<const SGfxFileEntry *>(0x005DBA40u); }
 };
 
 } /* namespace game */

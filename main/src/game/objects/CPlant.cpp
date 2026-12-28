@@ -10,7 +10,6 @@
  * game/objects/CPlant.cpp - the class word (0x411AF0), the scalar deleting destructor (0x411B00) and the destructor helper (0x411BC0)
  * of CPlant (CPlant.hpp).
  */
-#include "engine/ExeImage.hpp"
 #include "UnwindGuard.hpp"
 #include "s4.h"
 #include "game/persistence/EntityLoad.hpp"
@@ -27,7 +26,7 @@ using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
-#define PLANT_VTBL        ((void *)EXE_ADDRESS(0x005C2A5C))                 /* CPlant */
+#define PLANT_VTBL        ((void *)0x005C2A5Cu)                 /* CPlant */
 
 /* 0x411AF0 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CPlant::ClassWord()

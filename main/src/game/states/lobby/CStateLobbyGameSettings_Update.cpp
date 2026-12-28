@@ -1,7 +1,6 @@
 /* game/states/lobby/CStateLobbyGameSettings_Update.cpp - 0x4CDB60: vtable slot 3 of the network game settings screen: copies
  * CGameSettings into the eight player slots and into the static summary record (0x7B7618).
  * The SEH frame of the original (it only releases temporary strings) is not reproduced. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -144,7 +143,7 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
 
     if (!refreshGui)
         return;
-    reinterpret_cast<RefreshGuiFn>(EXE_ADDRESS(0x005394C0))();
+    reinterpret_cast<RefreshGuiFn>(0x005394C0u)();
     if (::engine::IGfxEngine::Current()->GetCursorShape() == engine::CursorShape::Hourglass && summary.m_05c != 0) {
         const int local = ::game::CGameSettings::FindLocalPlayerIndex();
         if (::game::CGameSettings::Current()->m_1ac[local] == 0)

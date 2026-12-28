@@ -11,8 +11,8 @@ namespace game {
 namespace movement {
 
 /* the scan spiral (0x005F8131 to 0x005F8C75), used by CWalking, CWalkingCatapult and CWalkingShip scans */
-static inline const uint32_t kSpiralScanBegin = EXE_ADDRESS(0x005F8131u);
-static inline const uint32_t kSpiralScanEnd = EXE_ADDRESS(0x005F8C75u);
+static inline const uint32_t kSpiralScanBegin = 0x005F8131u;
+static inline const uint32_t kSpiralScanEnd = 0x005F8C75u;
 
 } /* namespace movement */
 } /* namespace game */

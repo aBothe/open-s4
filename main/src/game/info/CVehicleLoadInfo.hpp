@@ -16,12 +16,12 @@ class CVehicleLoadInfo : public CInfoRecord {
 public:
     /* The game's vtable of the class (slot 0: the shared Reset, slot 1: the size function); the constructor stores
        its address at +0x00. Not a vtable of ours. */
-    static inline const uint32_t kVTable = EXE_ADDRESS(0x005D742C);
+    static inline const uint32_t kVTable = 0x005D742Cu;
     /* The record size: slot 1 of the class returns it (S4R_CVehicleLoadInfo_GetSize). */
     static constexpr uint32_t kSize = 0x104;
 
     /* The object of the original: the global at 0x00794290. */
-    static CVehicleLoadInfo &Instance() { return GAME_VAR(CVehicleLoadInfo, EXE_ADDRESS(0x00794290)); }
+    static CVehicleLoadInfo &Instance() { return GAME_VAR(CVehicleLoadInfo, 0x00794290u); }
 
     /* 0x004A9060 (no arguments; ret): the constructor, clear +0x04, then the vtable store at +0x00. Named method, not a C++ constructor: the object
        is at a fixed address. */

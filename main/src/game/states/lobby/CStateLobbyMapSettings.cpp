@@ -20,7 +20,6 @@
  * the dialog procedure 0x53DC40, the player name copy 0x4BDAE0, the dtor of CGameSettings 0x4EDF10 (through the
  * rebuilt CGameSettings class), and the MSVCRT and MSVCP60 imports through the game's IAT.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -45,8 +44,8 @@ using ::game::states::CGameState;
 using ::game::states::lobby::CMapEntry;
 using ::game::states::lobby::CStateLobbyMapSettings;
 
-#define MS_VTABLE           EXE_ADDRESS(0x005D9640)  /* this state's vtable */
-#define MS_VTABLE_BASE      EXE_ADDRESS(0x005D816C)  /* CGameState's vtable, set by the dtor at the end */
+#define MS_VTABLE           0x005D9640u  /* this state's vtable */
+#define MS_VTABLE_BASE      0x005D816Cu  /* CGameState's vtable, set by the dtor at the end */
 #define MS_DIALOG_SINGLE    0x12        /* dialog id when the flag is 0 */
 #define MS_DIALOG_MULTI     3           /* dialog id when the flag is set */
 #define MS_TEXT_ID          0x315       /* the text of the default game name: "dummy" or the "%s's Game" format */
@@ -643,7 +642,7 @@ namespace game::states::lobby {
 void CStateLobbyMapSettings::RefreshList()
 {
     /* the controls of a row: name, value at +0x24, player count, three flag icons */
-    const int32_t (*const rows)[6] = reinterpret_cast<const int32_t (*)[6]>(EXE_ADDRESS(0x005FE328));
+    const int32_t (*const rows)[6] = reinterpret_cast<const int32_t (*)[6]>(0x005FE328u);
     ListRedrawing() = 1;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     const int dialog = ::game::states::menus::CStateMainMenu::CurrentDialog();

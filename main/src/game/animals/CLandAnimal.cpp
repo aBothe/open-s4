@@ -10,7 +10,6 @@
 /*
  * CLandAnimal.cpp - CLandAnimal (CLandAnimal.hpp): the constructor 0x417F30.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "game/animals/CLandAnimal.hpp"
@@ -32,8 +31,8 @@ using game::simulation::ObjectFlags;
 namespace game {
 namespace animals {
 
-#define LAND_ANIMAL_VTBL ((void *)EXE_ADDRESS(0x005C3558))
-#define LAND_ANIMAL_VTBL_ANIMAL ((void *)EXE_ADDRESS(0x005C2F90))     /* the CAnimal vtable: the object's type while its base is destroyed */
+#define LAND_ANIMAL_VTBL ((void *)0x005C3558u)
+#define LAND_ANIMAL_VTBL_ANIMAL ((void *)0x005C2F90u)     /* the CAnimal vtable: the object's type while its base is destroyed */
 #define LAND_BASE_DTOR(p) S4R_MovingEntity_Destruct(reinterpret_cast<game::simulation::MovingEntity *>(p)) /* MovingEntity's destructor, 0x479CD0 */
 
 /* 0x417F30 (thiscall, four arguments) */

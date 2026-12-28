@@ -1,11 +1,10 @@
 /* game/CErrorMessages.cpp - CErrorMessages::Text (0x4E3AF0), see game/CErrorMessages.hpp */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CErrorMessages.hpp"
 #include "BBSupportImports.h"
 
-#define ERROR_MESSAGE_TABLE ((const CErrorMessages::Entry *)EXE_ADDRESS(0x00654544))
+#define ERROR_MESSAGE_TABLE ((const CErrorMessages::Entry *)0x00654544u)
 
 const char *CC_STDCALL CErrorMessages::Text(const uint32_t *code)
 {

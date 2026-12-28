@@ -13,7 +13,7 @@ namespace ship {
 class CShipRegistryLeaves {
 public:
     /* table A at 0x9F90B4: one ShipCellBucket per bucket index ((y >> 4) << 6) + (x >> 4) */
-    static ShipCellBucket *TableA() { return reinterpret_cast<ShipCellBucket *>(EXE_ADDRESS(0x009F90B4)); }
+    static ShipCellBucket *TableA() { return reinterpret_cast<ShipCellBucket *>(0x009F90B4u); }
 
     /* 0x5265A0 (cdecl; returns the free slot's address or 0) */
     static uint32_t *FindFreeSlot(game::map::MapPosition pos);

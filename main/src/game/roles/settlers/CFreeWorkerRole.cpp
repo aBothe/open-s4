@@ -11,7 +11,6 @@
    Also rebuilt: the logic step (0x44AB80, slot 10, LogicStep, hooked as S4R_CFreeWorkerRole_LogicStep).
    The load constructor (0x44A240) is rebuilt. HandleEvent (0x44B0E0) and Release (0x44B330)
    are rebuilt below. */
-#include "engine/ExeImage.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
@@ -56,7 +55,7 @@ namespace settlers {
 CFreeWorkerRole *CFreeWorkerRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)EXE_ADDRESS(0x005C715C);
+    *(void **)this = (void *)0x005C715Cu;
     byte2C = 0;
     byte2D = 0;
     word2E = 0;
@@ -87,7 +86,7 @@ CFreeWorkerRole *CFreeWorkerRole::ConstructForLoad(msvc6::IStream &stream)
 
     game::roles::ISettlerRole::Load(stream);
     msvc6::UnwindGuard onThrow([this] { game::roles::ISettlerRole::SetVtableOnly(); }); /* 0x444C30 */
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C715Cu));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C715Cu);
 
     unsigned version = 0;
     stream >> (&version);

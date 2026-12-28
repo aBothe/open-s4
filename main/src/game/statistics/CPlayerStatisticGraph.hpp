@@ -38,8 +38,8 @@ public:
         const void *plot;       /* the LineDDA callback of the panel */
     };
 
-    static CPlayerStatisticGraph &Panel4B() { return GAME_VAR(CPlayerStatisticGraph, EXE_ADDRESS(0x00A30CE8)); }
-    static CPlayerStatisticGraph &Panel1C() { return GAME_VAR(CPlayerStatisticGraph, EXE_ADDRESS(0x00A30D40)); }
+    static CPlayerStatisticGraph &Panel4B() { return GAME_VAR(CPlayerStatisticGraph, 0x00A30CE8u); }
+    static CPlayerStatisticGraph &Panel1C() { return GAME_VAR(CPlayerStatisticGraph, 0x00A30D40u); }
 
     /* 0x569E20 and 0x56B600 (cdecl, no arguments: static objects; ret 0; no caller reads eax) */
     void Draw(const Panel &panel);

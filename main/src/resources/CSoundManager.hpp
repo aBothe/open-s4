@@ -20,24 +20,24 @@ struct AmbientSlot;     /* defined in CSoundManager.cpp */
 class CSoundManager {   /* 0x1D8 bytes */
 public:
     /* g_pMusic (0xA32A20): the pointer variable of the sound manager (reference: the game assigns it) */
-    static CSoundManager *&Current() { return GAME_VAR(CSoundManager *, EXE_ADDRESS(0x00A32A20)); }
+    static CSoundManager *&Current() { return GAME_VAR(CSoundManager *, 0x00A32A20u); }
     /* the samples expected in snd\0.sil: the two parts add up to 300 + 1 (checked by OpenSoundFiles) */
     static const int &ExpectedSamples1() { static const int value = 300; return value; }
     static const int &ExpectedSamples2() { static const int value = 1; return value; }
     /* the playlist handle StartPlaylist returned (-1 at start) */
-    static unsigned &MusicHandle() { return GAME_VAR(unsigned, EXE_ADDRESS(0x0065D830)); }
+    static unsigned &MusicHandle() { return GAME_VAR(unsigned, 0x0065D830u); }
     /* the names of the six playlists: SETTLE, FIGHT, SEA, DARK, STARTMENU, CREDITS */
-    static const char *const *PlaylistNames() { return reinterpret_cast<const char *const *>(EXE_ADDRESS(0x0065D7A0)); }
+    static const char *const *PlaylistNames() { return reinterpret_cast<const char *const *>(0x0065D7A0u); }
     /* {name, id} pairs per sound id: "SOUND_NO_SOUND", ... (SoundName reads the name at [id * 2]) */
-    static const char *const *SoundNames() { return reinterpret_cast<const char *const *>(EXE_ADDRESS(0x005F23B4)); }
+    static const char *const *SoundNames() { return reinterpret_cast<const char *const *>(0x005F23B4u); }
     /* the sound ids (0x6D of them): samples first .. first + count - 1 of snd\0.snd */
-    static const SoundFxEntry *SoundFx() { return reinterpret_cast<const SoundFxEntry *>(EXE_ADDRESS(0x005F47A0)); }
+    static const SoundFxEntry *SoundFx() { return reinterpret_cast<const SoundFxEntry *>(0x005F47A0u); }
     /* the six ambient sounds of Update: a bit of the map sector's ambient flags (low byte of the dword), the sound id, the slot */
-    static const uint32_t *AmbientMask() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065D7B8)); }
-    static const unsigned *AmbientSound() { return reinterpret_cast<const unsigned *>(EXE_ADDRESS(0x0065D7D0)); }
-    static AmbientSlot *AmbientSlots() { return reinterpret_cast<AmbientSlot *>(EXE_ADDRESS(0x0065D7E8)); }
+    static const uint32_t *AmbientMask() { return reinterpret_cast<const uint32_t *>(0x0065D7B8u); }
+    static const unsigned *AmbientSound() { return reinterpret_cast<const unsigned *>(0x0065D7D0u); }
+    static AmbientSlot *AmbientSlots() { return reinterpret_cast<AmbientSlot *>(0x0065D7E8u); }
     /* the six sounds of GUI events, see S4R_GuiSound */
-    static const unsigned *GuiSounds() { return reinterpret_cast<const unsigned *>(EXE_ADDRESS(0x00661980)); }
+    static const unsigned *GuiSounds() { return reinterpret_cast<const unsigned *>(0x00661980u); }
     CSoundManager();                                             /* 0x4f3380 */
     ~CSoundManager();                                              /* 0x4f3410 */
     bool     OpenSoundFiles();                                     /* 0x4f4690 */

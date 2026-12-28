@@ -14,7 +14,6 @@
    0x45CD60 and 0x45CFB0 as CSoldierRole::SecondarySlot1 and SecondarySlot2),
    the state functions (0x45B710, 0x45BE40, 0x45C550, 0x45C1E0, 0x45D010, 0x45D050,
    0x45D060) and the walk / save functions of slots 6 to 38. */
-#include "engine/ExeImage.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CSaboteurRole.hpp"
@@ -30,8 +29,8 @@
 #include "game/states/CStateGame.hpp"
 
 /* the vtable of the ISelectableSettlerRole part of CSaboteurRole, stored by the destructor body 0x4529A0 */
-#define SABOTEUR_VTABLE       EXE_ADDRESS(0x005C7F80)   /* the interface part at +0 */
-#define SABOTEUR_OWN_VTABLE   EXE_ADDRESS(0x005C7F68)   /* the saboteur's own vtable at +0x30 */
+#define SABOTEUR_VTABLE       0x005C7F80u   /* the interface part at +0 */
+#define SABOTEUR_OWN_VTABLE   0x005C7F68u   /* the saboteur's own vtable at +0x30 */
 #define SABOTEUR_WALK_TYPE    0                           /* the walk type passed to CWalking::Create (the first argument) */
 
 /* the destructor body that the saboteur's destructor tail-jumps to (ret 0, thiscall) */

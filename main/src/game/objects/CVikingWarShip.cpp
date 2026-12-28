@@ -2,7 +2,6 @@
  * @file CVikingWarShip.cpp
  * @brief CVikingWarShip (CVikingWarShip.hpp): the Viking kind's getter.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/objects/CVikingWarShip.hpp"
 #include "game/objects/CWarShip.hpp"
@@ -14,13 +13,13 @@ namespace game::simulation {
 /* 0x46D9F0 (thiscall, one argument: the stream; ret 4; returns this) */
 CVikingWarShip *CVikingWarShip::ConstructForLoad(msvc6::IStream &stream)
 {
-    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, EXE_ADDRESS(0x005CB448u), EXE_ADDRESS(0x005CB430u));
+    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, 0x005CB448u, 0x005CB430u);
     return this;
 }
 
 uint32_t CVikingWarShip::ReturnKindWord()
 {
-    return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0062C514));
+    return *reinterpret_cast<const uint32_t *>(0x0062C514u);
 }
 
 /* 0x46D9C0 (thiscall, one stack argument: the flags, ret 4): DeletingDestructor. The body is CWarShip::DtorBody (0x46CF60,
@@ -36,7 +35,7 @@ void *CVikingWarShip::DeletingDestructor(uint32_t flags)
 namespace {
 
 /* the global pointer at 0x5D78AC to a record (the original's; its dword at +8 is the count) */
-uint8_t *GlobalRecordPointer() { return GAME_VAR(uint8_t *, EXE_ADDRESS(0x005D78ACu)); }
+uint8_t *GlobalRecordPointer() { return GAME_VAR(uint8_t *, 0x005D78ACu); }
 
 /* the count at 0x5D78AC + 8 (the original's global pointer to a record); 1 when it is not positive */
 uint32_t StatCountOrOne()
@@ -155,8 +154,8 @@ CVikingWarShip *CVikingWarShip::Construct(int32_t x, uint32_t y, uint32_t player
                   uint32_t finished)
 {
     reinterpret_cast<game::simulation::CWarShip *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB448));
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB430));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB448u);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB430u);
     return this;
 }
 

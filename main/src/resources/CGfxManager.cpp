@@ -58,7 +58,7 @@ using engine::IGfxEngine;
 using msvc6::MsvcString;
 
 #define GFXMANAGER_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\GfxManager.cpp"
-#define VTBL_CGfxManager ((const void *)EXE_ADDRESS(0x00604B0C))
+#define VTBL_CGfxManager ((const void *)0x00604B0Cu)
 
 
 /* MSVCP60 std::string members not in msvc6.h */
@@ -692,13 +692,13 @@ void *CC_STDCALL S4R_GfxReload(int what, bool high, bool software)
         int file = m->m_altLandscape ? 0x29 : 2;
         int line = m->m_altLandscape ? 0x8AF : 0x8B7;
         if (!m->EnableGfxFile(file, 10, true, -1)) {
-            if (BBSupportDbgReport(1, GFXMANAGER_CPP, line, (const char *)EXE_ADDRESS(0x006666EC)) == 1)
+            if (BBSupportDbgReport(1, GFXMANAGER_CPP, line, (const char *)0x006666ECu) == 1)
                 __builtin_debugtrap();
         }
         uint8_t *data = resources::CGfxManager::Current()->gfx[file].data;
         if (data)
             return data + 0x14;
-        if (BBSupportDbgReport(1, GFXMANAGER_CPP, line + 3, (const char *)EXE_ADDRESS(0x006666EC)) == 1)
+        if (BBSupportDbgReport(1, GFXMANAGER_CPP, line + 3, (const char *)0x006666ECu) == 1)
             __builtin_debugtrap();
         return NULL;
     }

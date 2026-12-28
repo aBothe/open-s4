@@ -39,7 +39,7 @@ uint32_t CallOrderSlot(game::ai::taskforce::CAITaskForce *node, uint32_t a, uint
 }
 
 /* the child count above which a partner sheds its excess members (0x7D2828; the name is a guess from its use) */
-int32_t PartnerChildLimit() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D2828)); }
+int32_t PartnerChildLimit() { return GAME_VAR(int32_t, 0x007D2828u); }
 
 } /* namespace */
 

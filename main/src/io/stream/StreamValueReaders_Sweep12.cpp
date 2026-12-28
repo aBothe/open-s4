@@ -14,8 +14,8 @@ namespace {
 /* the throw of the failed read: an object of its vtable alone (0x5C1F8C), thrown with the info 0x60C8F8 (as CLoadedObjectMap::ReadId) */
 void ThrowStreamReadError()
 {
-    const void *exception = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1F8C));
-    msvc6::CxxThrowException(&exception, reinterpret_cast<const void *>(EXE_ADDRESS(0x0060C8F8)));
+    const void *exception = reinterpret_cast<const void *>(0x005C1F8Cu);
+    msvc6::CxxThrowException(&exception, reinterpret_cast<const void *>(0x0060C8F8u));
 }
 
 /* the state test after a read: failbit (2) or badbit (4) of the stream's iostate */
@@ -28,7 +28,7 @@ void RequireGoodStream(msvc6::IStream &stream)
 /* MSVCP60 operator>>(istream &, double &) (0x5C1540, thiscall, one argument; returns the stream) */
 void ReadDoubleFromImport(msvc6::IStream &stream, double *value)
 {
-    ((void *(CC_THISCALL *)(void *, double *))IAT_PTR(EXE_ADDRESS(0x005C1540)))(&stream, value);
+    ((void *(CC_THISCALL *)(void *, double *))IAT_PTR(0x005C1540u))(&stream, value);
 }
 
 }

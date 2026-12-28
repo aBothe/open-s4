@@ -24,9 +24,9 @@ namespace piles {
 
 class CStoragePileRole : public IPileRole {
 public:
-    static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x00627AD4)); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00627AD4u); } /* the role's type id (slot 0) */
     /* the vtable of the class (RTTI CStoragePileRole); stored by the pile role factory 0x41B4D0 */
-    static inline const uintptr_t kVtable = EXE_ADDRESS(0x005C3BCC);
+    static inline const uintptr_t kVtable = 0x005C3BCCu;
 
     /* 0x41C320 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (the factory's stream case). The base
        part IPileRole::LoadBase (0x41BE40) first, then the vptr and the version (must be 1). */

@@ -12,7 +12,6 @@
    0x45D250 (Dump, slot 1).
    Not rebuilt yet (original code): the constructor body 0x45D1A0 (exception frame and a stream read),
    and the other secondary slots. The other slots are the soldier's functions (CSoldierRole.cpp). */
-#include "engine/ExeImage.hpp"
 #include "game/RttiTypes.hpp"
 #include "msvc6_runtime.hpp"
 #include "UnwindGuard.hpp"
@@ -43,11 +42,11 @@ namespace settlers {
 CSquadLeaderRole *CSquadLeaderRole::Construct()
 {
     CSoldierRole::Construct();
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C7730));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7730u);
     nextSpreadTick = 0;
     field68 = 0;
     spreadDestination = 0;
-    mixin.vtable = (void *)EXE_ADDRESS(0x005C7718);
+    mixin.vtable = (void *)0x005C7718u;
     return this;
 }
 
@@ -71,8 +70,8 @@ void CSquadLeaderRole::Dump(msvc6::OStream &stream)
 CSquadLeaderRole &CSquadLeaderRole::Load(msvc6::IStream &stream)
 {
     CSoldierRole::Load(stream);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C7730));
-    mixin.vtable = (void *)EXE_ADDRESS(0x005C7718);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7730u);
+    mixin.vtable = (void *)0x005C7718u;
 
     unsigned version = 0;
     stream >> &version;
@@ -160,7 +159,7 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
     }
     const uint32_t walkFlags = (mixin.flags & (1u << 21)) != 0 ? 0x200000u : 0x100000u;
     int32_t radius = 0;
-    const uint32_t kFtol = EXE_ADDRESS(0x005B043E);
+    const uint32_t kFtol = 0x005B043Eu;
     __asm__ volatile("fildl %[n]\n\t"
                      "fsqrt\n\t"
                      "fmull %[k]\n\t"
@@ -351,8 +350,8 @@ game::roles::settlers::CSquadLeaderRole *game::roles::settlers::CSquadLeaderRole
    the soldier's destructor body 0x45B2D0, called directly (the original's tail jump). */
 void game::roles::settlers::CSquadLeaderRole::DestructorBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C7730));
-    mixin.vtable = (void *)EXE_ADDRESS(0x005C7718);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7730u);
+    mixin.vtable = (void *)0x005C7718u;
     CSoldierRole::DestructorBody();
 }
 
@@ -444,8 +443,8 @@ void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(msvc6::IStream *stream)
     const uint8_t state = reinterpret_cast<const uint8_t *>(stream)[disp + 4];
     if (state & 6) {
         SerialErrorObject exc;
-        exc.vtable = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1F8C));
-        msvc6::CxxThrowException(&exc, reinterpret_cast<const void *>(EXE_ADDRESS(0x0060C8F8)));
+        exc.vtable = reinterpret_cast<const void *>(0x005C1F8Cu);
+        msvc6::CxxThrowException(&exc, reinterpret_cast<const void *>(0x0060C8F8u));
     }
 
     void *const block = msvc6::OperatorNew(0x74);

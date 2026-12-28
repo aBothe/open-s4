@@ -9,7 +9,6 @@
 /* game/info/CSettlerStatisticInfo.cpp - the constructor and the slot-1 size function of the info record CSettlerStatisticInfo (vtable 0x005D7450,
    object 0x00794868). Both are rebuilt from the original code: the constructor 0x004A9120, the size function
    0x004A9140. */
-#include "engine/ExeImage.hpp"
 #include "game/info/CSettlerStatisticInfo.hpp"
 #include "game/info/CSettlerStatisticInfo.hpp"
 #include "game/RttiTypes.hpp"
@@ -52,12 +51,12 @@ uint32_t SumThreeAt(uintptr_t table, uint32_t index)
    (index key + 67 * player), or with the flag set the getter 0x49A900 of the owner object (zero when there is none). */
 uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t refresh, uint32_t detailFlag)
 {
-    static const uintptr_t kCaseTables[6] = {EXE_ADDRESS(0x0072CE4Cu), EXE_ADDRESS(0x0072CE58u), EXE_ADDRESS(0x0072CE64u), EXE_ADDRESS(0x0072CE70u), EXE_ADDRESS(0x0072CE7Cu), EXE_ADDRESS(0x0072CECCu)};
+    static const uintptr_t kCaseTables[6] = {0x0072CE4Cu, 0x0072CE58u, 0x0072CE64u, 0x0072CE70u, 0x0072CE7Cu, 0x0072CECCu};
     const uint8_t flagByte = static_cast<uint8_t>(detailFlag);
 
     /* __RTDynamicCast(source, 0, CInfoExchange, CSettlerStatisticInfo, 0) */
     void *const cast = msvc6::RTDynamicCast(
-        source, 0, game::RttiTypes::InfoExchange(), reinterpret_cast<const void *>(uintptr_t(EXE_ADDRESS(0x0062BEA0u))), 0);
+        source, 0, game::RttiTypes::InfoExchange(), reinterpret_cast<const void *>(uintptr_t(0x0062BEA0u)), 0);
     if (cast == nullptr) {
         return 0;
     }
@@ -85,7 +84,7 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t refresh, uint32_t
         const uint32_t typeOffset = key - 0x1Du;
         uint32_t caseIndex = 6;
         if (typeOffset <= 0x22u) {
-            caseIndex = *reinterpret_cast<const uint8_t *>(uintptr_t(EXE_ADDRESS(0x004575FCu)) + typeOffset);
+            caseIndex = *reinterpret_cast<const uint8_t *>(uintptr_t(0x004575FCu) + typeOffset);
         }
         uint32_t value = 0;
         if (caseIndex < 6) {
@@ -103,7 +102,7 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t refresh, uint32_t
     DwordAtStat(r, 0x0C) = static_cast<uint32_t>(S4R_CEcoSectorManager_Value(kStatisticHelper, static_cast<int>(player)));
     DwordAtStat(r, 0x10) = static_cast<uint32_t>(S4R_CEcoSectorManager_Base(kStatisticHelper, static_cast<int>(player)));
     DwordAtStat(r, 0x14) = DwordAtStat(r, 0x0C) - DwordAtStat(r, 0x10);
-    const uint32_t table = ReadGameDword(uintptr_t(EXE_ADDRESS(0x0072CDDCu)) + 4u * playerIndex);
+    const uint32_t table = ReadGameDword(uintptr_t(0x0072CDDCu) + 4u * playerIndex);
     DwordAtStat(r, 0x1C) = static_cast<uint32_t>(S4R_CEcoSectorManager_Count(kStatisticHelper, static_cast<int>(player)));
     DwordAtStat(r, 0x18) = table - DwordAtStat(r, 0x1C);
     if (flagByte != 0) {

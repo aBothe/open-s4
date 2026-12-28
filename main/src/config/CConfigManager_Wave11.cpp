@@ -3,8 +3,8 @@
 #include "msvc6.h"
 
 /* the callees, at their original addresses */
-extern "C" __attribute__((used)) const unsigned int s4r_w11c_target_5AFEF6 __asm__("s4r_w11c_target_5AFEF6") = EXE_ADDRESS(0x005AFEF6);
-extern "C" __attribute__((used)) const unsigned int s4r_w11c_target_5B0242 __asm__("s4r_w11c_target_5B0242") = EXE_ADDRESS(0x005B0242);
+extern "C" __attribute__((used)) const unsigned int s4r_w11c_target_5AFEF6 __asm__("s4r_w11c_target_5AFEF6") = 0x005AFEF6u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11c_target_5B0242 __asm__("s4r_w11c_target_5B0242") = 0x005B0242u;
 
 /* 0x5993B0 (cdecl, no argument; ret 0; exception frame with handler 0x5C048E; returns eax = the new object): BaseLib configuration manager, built by GetConfig (0x5994E0). */
 __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
@@ -12,7 +12,7 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
     __asm__ __volatile__(
         ".intel_syntax noprefix\n"
         "push -1\n"
-        ".byte 0x68\n\t.long _S4R_ExeImage+0x1C048E\n"
+        ".byte 0x68\n\t.long 0x5C048E\n"
         "mov eax, dword ptr fs:[0]\n"
         "push eax\n"
         "mov dword ptr fs:[0], esp\n"
@@ -30,7 +30,7 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
         "je L5993B0_5994C4\n"
         "push ebp\n"
         "push edi\n"
-        "mov dword ptr [esi], offset _S4R_ExeImage+0x204EAC\n"
+        "mov dword ptr [esi], 0x604EAC\n"
         "mov al, byte ptr [esp + 0x13]\n"
         "mov cl, byte ptr [esp + 0x13]\n"
         "push 0x24\n"
@@ -45,27 +45,27 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
         "mov ebp, edi\n"
         "mov dword ptr [edi + 4], ebx\n"
         "mov dword ptr [edi + 0x20], 1\n"
-        "call dword ptr [_S4R_ExeImage+0x1C1538]\n"
-        "cmp dword ptr [_S4R_ExeImage+0x379884], ebx\n"
+        "call dword ptr [0x5C1538]\n"
+        "cmp dword ptr [0x779884], ebx\n"
         "jne L5993B0_599443\n"
-        "mov dword ptr [_S4R_ExeImage+0x379884], edi\n"
+        "mov dword ptr [0x779884], edi\n"
         "mov dword ptr [edi], ebx\n"
-        "mov edx, dword ptr [_S4R_ExeImage+0x379884]\n"
+        "mov edx, dword ptr [0x779884]\n"
         "xor ebp, ebp\n"
         "mov dword ptr [edx + 8], ebx\n"
         "L5993B0_599443:\n"
-        "mov ecx, dword ptr [_S4R_ExeImage+0x379880]\n"
+        "mov ecx, dword ptr [0x779880]\n"
         "inc ecx\n"
-        "mov dword ptr [_S4R_ExeImage+0x379880], ecx\n"
+        "mov dword ptr [0x779880], ecx\n"
         "lea ecx, [esp + 0x14]\n"
-        "call dword ptr [_S4R_ExeImage+0x1C1534]\n"
+        "call dword ptr [0x5C1534]\n"
         "cmp ebp, ebx\n"
         "je L5993B0_599467\n"
         "push ebp\n"
         "call dword ptr [s4r_w11c_target_5AFEF6]\n"
         "add esp, 4\n"
         "L5993B0_599467:\n"
-        "mov edi, dword ptr [_S4R_ExeImage+0x379884]\n"
+        "mov edi, dword ptr [0x779884]\n"
         "push 0x24\n"
         "call dword ptr [s4r_w11c_target_5B0242]\n"
         "mov dword ptr [eax + 4], edi\n"
@@ -86,7 +86,7 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
         "mov dword ptr [esi + 0x18], eax\n"
         "mov dword ptr [esi + 0x1c], ebx\n"
         "pop edi\n"
-        "mov dword ptr [esi], offset _S4R_ExeImage+0x204EF0\n"
+        "mov dword ptr [esi], 0x604EF0\n"
         "mov eax, esi\n"
         "pop ebp\n"
         "pop esi\n"
@@ -111,15 +111,15 @@ __attribute__((naked)) void CC_CDECL S4R_CConfigManager_DeleteManager_599610()
 {
     __asm__ __volatile__(
         ".intel_syntax noprefix\n"
-        "mov ecx, dword ptr [_S4R_ExeImage+0x632B6C]\n"
+        "mov ecx, dword ptr [0xA32B6C]\n"
         "test ecx, ecx\n"
         "je L599610_59962A\n"
         "mov eax, dword ptr [ecx]\n"
         "push 1\n"
         "call dword ptr [eax]\n"
-        "mov dword ptr [_S4R_ExeImage+0x632B6C], 0\n"
+        "mov dword ptr [0xA32B6C], 0\n"
         "L599610_59962A:\n"
-        "mov byte ptr [_S4R_ExeImage+0x632B70], 1\n"
+        "mov byte ptr [0xA32B70], 1\n"
         "ret\n"
         ".att_syntax\n");
 }

@@ -26,11 +26,11 @@ class CDecoObject;
 class CPlant : public ObjectBase {
 public:
     /* the pointer at 0x5D78A8 to a record; the count at +8 gives the registration delay (the pointer's name is a guess) */
-    static uint8_t *AnchorRecord() { return GAME_VAR(uint8_t *, EXE_ADDRESS(0x005D78A8)); }
+    static uint8_t *AnchorRecord() { return GAME_VAR(uint8_t *, 0x005D78A8u); }
     /* 0x411AF0 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626C80 */
     int ClassWord();
     /* the dword at 0x626C80, returned by slot 0 (ClassWord) */
-    static int &SlotZeroWord() { return GAME_VAR(int, EXE_ADDRESS(0x00626C80)); }
+    static int &SlotZeroWord() { return GAME_VAR(int, 0x00626C80u); }
     /* 0x411B00 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
        of the flags the object goes back to the deco pool. Returns the object. */
     CPlant *ScalarDeleting(unsigned flags);

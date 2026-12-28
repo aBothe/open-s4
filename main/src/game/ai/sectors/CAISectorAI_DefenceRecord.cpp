@@ -15,7 +15,6 @@
  *   The original's exception frame is not reproduced: the body has no destructor call (C++ EH is off in this build).
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
@@ -31,8 +30,8 @@ namespace game::ai::sectors {
 
 namespace {
 /* the (dx, dy) dword pairs of the inner ring (8 blocks) and of the outer ring (16 blocks) */
-const uint32_t kInnerRing = EXE_ADDRESS(0x005F62D8);
-const uint32_t kOuterRing = EXE_ADDRESS(0x005F6318);
+const uint32_t kInnerRing = 0x005F62D8u;
+const uint32_t kOuterRing = 0x005F6318u;
 
 /* the block offset i of a ring: its dx and dy dwords, eight bytes per pair */
 int32_t RingDeltaX(uint32_t ring, uint32_t i) { return GAME_VAR(int32_t, ring + 8 * i); }

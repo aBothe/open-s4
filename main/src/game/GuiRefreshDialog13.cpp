@@ -2,7 +2,6 @@
    of CGuiEventHandler_Panels (kTypeRefresh). The listing was read to its last ret (0x52BA91). The image of the state and its text come
    from game::GuiKindImages (the race and the type), and the image of a row kind from game::GuiKindImages::MaterialImage. The state bytes
    0x794AC0..0x794AC8 and the rows are written by other code; their owner is not known, so they keep their addresses. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog13.hpp"
 #include "game/GuiKindImages.hpp"
@@ -34,8 +33,8 @@ constexpr uint8_t kSliderHidden = 0xFF;
 
 /* the value rows: 2 bytes each, the kind (signed; above 0 shows the row) at +0 and the value (signed) at +1. Five rows at 0x794ACC and
    ten rows at 0x794AD6 (contiguous: the second table follows the first). */
-const uintptr_t kRowsFirst = EXE_ADDRESS(0x00794ACC);
-const uintptr_t kRowsSecond = EXE_ADDRESS(0x00794AD6);
+const uintptr_t kRowsFirst = 0x00794ACCu;
+const uintptr_t kRowsSecond = 0x00794AD6u;
 constexpr int kRowsFirstCount = 5;
 constexpr int kRowsSecondCount = 10;
 constexpr uintptr_t kRowStride = 2;
@@ -43,13 +42,13 @@ constexpr uintptr_t kRowValueOffset = 1;
 
 /* the control pairs of the rows: 8 bytes each, the text control at +0 and the image control at +4. Five pairs at 0x5FB18C and ten pairs
    at 0x5FB1B4. */
-const uintptr_t kPairsFirst = EXE_ADDRESS(0x005FB18C);
-const uintptr_t kPairsSecond = EXE_ADDRESS(0x005FB1B4);
+const uintptr_t kPairsFirst = 0x005FB18Cu;
+const uintptr_t kPairsSecond = 0x005FB1B4u;
 constexpr uintptr_t kPairStride = 8;
 constexpr uintptr_t kPairImageOffset = 4;
 
 /* the tooltip ids of a row kind: 20 bytes per kind (table 0x5FAE3C), the two ids at +0 and +4 */
-const uintptr_t kTooltipTable = EXE_ADDRESS(0x005FAE3C);
+const uintptr_t kTooltipTable = 0x005FAE3Cu;
 constexpr uintptr_t kTooltipStride = 20;
 constexpr uintptr_t kTooltipSecondOffset = 4;
 

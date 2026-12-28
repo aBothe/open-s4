@@ -3,7 +3,6 @@
    Lookup(kind, x, y) for kinds 0x10, 0x20 and 0x40 with one to three levels of FindChild/Child) and LookupInRange (0x4FE580, Lookup at
    the centre, then over a square of radius r), with their thunks. The out-pointer slots of the key pair are local variables here; the
    caller never reads them back, so the result is the same. */
-#include "engine/ExeImage.hpp"
 #include "game/ecosector/CEcoPointerList.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
 #include "UnwindGuard.hpp"
@@ -215,11 +214,11 @@ uint8_t CEcoPointerList::AddSite(uint32_t kind, uint32_t x, uint32_t y, CEcoSite
         }
         node = created;
         const uint32_t element = node;
-        reinterpret_cast<PointerListInsertFn>(EXE_ADDRESS(0x004FE710))(this, end, 1u, &element);
+        reinterpret_cast<PointerListInsertFn>(0x004FE710u)(this, end, 1u, &element);
         index = static_cast<int32_t>(Size()) - 1;
     }
 
-    reinterpret_cast<NodeAddSitesFn>(EXE_ADDRESS(0x004FDB80))(reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(node)), x, y, candidates);
+    reinterpret_cast<NodeAddSitesFn>(0x004FDB80u)(reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(node)), x, y, candidates);
     return static_cast<uint8_t>(index);
 }
 

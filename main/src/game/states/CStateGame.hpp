@@ -46,18 +46,18 @@ public:
     int     &FieldD0() { return *(int *)((char *)this + 0xD0); }
     uint8_t &FieldD8() { return *((uint8_t *)this + 0xD8); }
 
-    static RECT &SelRect() { return GAME_VAR(RECT, EXE_ADDRESS(0x007B65D0)); }
-    static int &ChatMask() { return GAME_VAR(int, EXE_ADDRESS(0x007B8C70)); } /* the players the chat goes to, bit n = player n + 1 */
-    static DWORD &DesyncTimeRandom() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B65E8)); }
-    static DWORD &DesyncTimeUpdate() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B65EC)); }
-    static uint8_t &ExtrasEconomyGame() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A30E38)); } /* set when dialog 8 opens */
-    static unsigned &RenderSkipLimit() { return GAME_VAR(unsigned, EXE_ADDRESS(0x007B65B0)); } /* render history below this: render although on time */
-    static unsigned &CurrentTick() { return GAME_VAR(unsigned, EXE_ADDRESS(0x00A329FC)); }
-    static engine::CursorShape &SavedCursor() { return GAME_VAR(engine::CursorShape, EXE_ADDRESS(0x007B4590)); }
+    static RECT &SelRect() { return GAME_VAR(RECT, 0x007B65D0u); }
+    static int &ChatMask() { return GAME_VAR(int, 0x007B8C70u); } /* the players the chat goes to, bit n = player n + 1 */
+    static DWORD &DesyncTimeRandom() { return GAME_VAR(DWORD, 0x007B65E8u); }
+    static DWORD &DesyncTimeUpdate() { return GAME_VAR(DWORD, 0x007B65ECu); }
+    static uint8_t &ExtrasEconomyGame() { return GAME_VAR(uint8_t, 0x00A30E38u); } /* set when dialog 8 opens */
+    static unsigned &RenderSkipLimit() { return GAME_VAR(unsigned, 0x007B65B0u); } /* render history below this: render although on time */
+    static unsigned &CurrentTick() { return GAME_VAR(unsigned, 0x00A329FCu); }
+    static engine::CursorShape &SavedCursor() { return GAME_VAR(engine::CursorShape, 0x007B4590u); }
 
-    static CStateGame *&Current() { return GAME_VAR(CStateGame *, EXE_ADDRESS(0x00A32A04)); } /* the pointer at 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */
+    static CStateGame *&Current() { return GAME_VAR(CStateGame *, 0x00A32A04u); } /* the pointer at 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */
     /* the game speed (0x652250): 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */
-    static int &GameSpeed() { return GAME_VAR(int, EXE_ADDRESS(0x00652250)); }
+    static int &GameSpeed() { return GAME_VAR(int, 0x00652250u); }
     bool Run() override; /* 0x4c54a0: one frame (CStateGame_Run.cpp) */
     void OnGameEnd();    /* 0x4c5b90, called by Run */
     bool DrawGame();       /* 0x4c6110: render the frame of the game (CGameStateHandler_Render.cpp) */
@@ -107,7 +107,7 @@ public:
     int     &ViewY() { return *(int *)((char *)this + 0x38); }
     int     &Zoom() { return *(int *)((char *)this + 0x3C); }
     /* the float at 0x5D8FA8: the scale of ZoomScale (about 1 / 38000) */
-    static const float &ZoomScaleFactor() { return GAME_VAR(const float, EXE_ADDRESS(0x005D8FA8)); }
+    static const float &ZoomScaleFactor() { return GAME_VAR(const float, 0x005D8FA8u); }
     /* 0x4C60E0 (thiscall, no arguments; ret 0; the value is returned in st(0), so a double here): (uint32)(Zoom - 0xE0000) times
        the float of ZoomScaleFactor, computed in double, which holds the original's 80-bit product exactly in this range.
        CSoundManager::CalcVolume adds 20 to it and truncates. */

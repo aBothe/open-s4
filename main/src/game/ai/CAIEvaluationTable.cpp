@@ -1,7 +1,6 @@
 /*
  * CAIEvaluationTable.cpp - the per-player evaluation records of the AI; see CAIEvaluationTable.hpp.
  */
-#include "engine/ExeImage.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "s4.h"
 #include "game/ai/CAIEvaluationTable.hpp"
@@ -145,7 +144,7 @@ void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
     auto val = [&arr](uint32_t t) -> uint32_t & { return arr[2 * t + 1]; };
 
     uint32_t counter = 0;
-    for (const KindTypeRow *row = reinterpret_cast<const KindTypeRow *>(EXE_ADDRESS(0x0065EB88)); row->kind != 0; ++row, ++counter) {
+    for (const KindTypeRow *row = reinterpret_cast<const KindTypeRow *>(0x0065EB88u); row->kind != 0; ++row, ++counter) {
         const uint32_t count = CAIMain::PlayerKindCount(player, row->kind);
         if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
             e->format = EvalSettlerFormat();
@@ -159,8 +158,8 @@ void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
 
     const uint32_t kindBase = kKindStridePerPlayer * player;
     counter = 0;
-    for (const KindTypeRow *row = reinterpret_cast<const KindTypeRow *>(EXE_ADDRESS(0x0065EC88)); row->kind != 0; ++row, ++counter) {
-        const uint32_t count = reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0072D744))[row->kind + kindBase];
+    for (const KindTypeRow *row = reinterpret_cast<const KindTypeRow *>(0x0065EC88u); row->kind != 0; ++row, ++counter) {
+        const uint32_t count = reinterpret_cast<const uint32_t *>(0x0072D744u)[row->kind + kindBase];
         if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
             e->format = EvalSettlerExFormat();
             e->a = counter;
@@ -234,7 +233,7 @@ void CAIEvaluationTable::Entry::EvaluateMilBuildings(uint32_t player)
 
     uint32_t total = 0;
     uint32_t weighted = 0;
-    for (const KindWeightRow *row = reinterpret_cast<const KindWeightRow *>(EXE_ADDRESS(0x0065ECE0)); row->kind != 0; ++row) {
+    for (const KindWeightRow *row = reinterpret_cast<const KindWeightRow *>(0x0065ECE0u); row->kind != 0; ++row) {
         const uint32_t count = game::buildings::CBuildingLists::CountFor(player, row->kind, 2);
         total += count;
         weighted += row->weight * count;

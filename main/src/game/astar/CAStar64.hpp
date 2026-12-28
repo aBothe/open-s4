@@ -50,17 +50,17 @@ public:
     static int StepCost(unsigned cell, unsigned dir, unsigned mask, unsigned orBits);
 
     /* the callbacks and the setup helpers of the classes */
-    static PassableProc &Passable() { return *reinterpret_cast<PassableProc *>(EXE_ADDRESS(0x0081FE3C)); }
-    static CostProc &Cost() { return *reinterpret_cast<CostProc *>(EXE_ADDRESS(0x0081FE40)); }
+    static PassableProc &Passable() { return *reinterpret_cast<PassableProc *>(0x0081FE3Cu); }
+    static CostProc &Cost() { return *reinterpret_cast<CostProc *>(0x0081FE40u); }
 
     /* the search state (0x81F9E8 goal in window coordinates, 0x81F9EC window base, 0x81F9F0 visited bitmap, 0x8179E4 the start,
        0x8179E8 the record of each cell: cost << 8 | direction, bit 7 is "closed") */
-    static unsigned &GoalCell() { return *reinterpret_cast<unsigned *>(EXE_ADDRESS(0x0081F9E8)); }
-    static int &WindowBase() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x0081F9EC)); }
-    static uint32_t *VisitedBits() { return reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x0081F9F0)); }
-    static unsigned &StartCell() { return *reinterpret_cast<unsigned *>(EXE_ADDRESS(0x008179E4)); }
-    static uint32_t *Records() { return reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x008179E8)); }
-    static util::MinHeap &Open() { return *reinterpret_cast<util::MinHeap *>(EXE_ADDRESS(0x008079E0)); }
+    static unsigned &GoalCell() { return *reinterpret_cast<unsigned *>(0x0081F9E8u); }
+    static int &WindowBase() { return *reinterpret_cast<int *>(0x0081F9ECu); }
+    static uint32_t *VisitedBits() { return reinterpret_cast<uint32_t *>(0x0081F9F0u); }
+    static unsigned &StartCell() { return *reinterpret_cast<unsigned *>(0x008179E4u); }
+    static uint32_t *Records() { return reinterpret_cast<uint32_t *>(0x008179E8u); }
+    static util::MinHeap &Open() { return *reinterpret_cast<util::MinHeap *>(0x008079E0u); }
     /* 0x5194A0 (cdecl, no arguments, ret 0): empties the open list: its count (+0) and the key of the sentinel (+4) become 0. Static. */
     static void ResetOpen();
 

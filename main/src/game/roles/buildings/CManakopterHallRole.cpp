@@ -36,7 +36,7 @@ namespace buildings {
 CManakopterHallRole *CManakopterHallRole::Construct()
 {
     S4R_RoleBaseConstruct428D10(this);
-    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C5A6C));
+    vtable = reinterpret_cast<void *>(0x005C5A6Cu);
     field17C = 0;
     counter180 = 0;
     counter184 = 0;
@@ -248,7 +248,7 @@ uint8_t game::roles::buildings::CManakopterHallRole::CheckBuilding(game::simulat
     if (static_cast<int32_t>(counter184) < static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedCounter184()))
         return 0;
     const unsigned player = building->Player();
-    if (reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00732BC8))[player * 2] != 0)
+    if (reinterpret_cast<const uint32_t *>(0x00732BC8u)[player * 2] != 0)
         return 0;
     active = 3;
     building->RegisterForLogicUpdate(1);
@@ -267,7 +267,7 @@ uint8_t CC_THISCALL S4R_CManakopterHallRole_CheckBuilding(game::roles::buildings
 bool game::roles::buildings::CManakopterHallRole::FindPlacement(game::simulation::ObjectBase *building)
 {
     const unsigned player = building->Player();
-    if (reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00732BC8))[player * 2] != 0)
+    if (reinterpret_cast<const uint32_t *>(0x00732BC8u)[player * 2] != 0)
         return false;
     if (static_cast<int32_t>(field17C) >= static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedField17C())
         && static_cast<int32_t>(counter180) >= static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedCounter180())
@@ -435,7 +435,7 @@ void game::roles::buildings::CManakopterHallRole::OnGoodTeleported(int good)
         ++counter184;
         return;
     }
-    const uint32_t *names = reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005C58B8));
+    const uint32_t *names = reinterpret_cast<const uint32_t *>(0x005C58B8u);
     BBSupportTracePrintF(1, "Shaman teleported invalid good %s to ManakopterHall.",
         reinterpret_cast<const char *>(names[good * 2]), reinterpret_cast<const char *>(names[good * 2 + 1]));
 }
@@ -459,7 +459,7 @@ void game::roles::buildings::CManakopterHallRole::OnGoodsTeleported(int good, ui
         counter184 += amount;
         return;
     }
-    const uint32_t *names = reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005C58B8));
+    const uint32_t *names = reinterpret_cast<const uint32_t *>(0x005C58B8u);
     BBSupportTracePrintF(1, "Shaman teleported %d invalid goods %s to ManakopterHall.",
         static_cast<int>(amount), reinterpret_cast<const char *>(names[good * 2]), reinterpret_cast<const char *>(names[good * 2 + 1]));
 }
@@ -497,7 +497,7 @@ game::roles::buildings::CManakopterHallRole *game::roles::buildings::CManakopter
     LoadFromStream(stream);
 
     msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C5A6Cu));
+    vtable = reinterpret_cast<void *>(0x005C5A6Cu);
 
     unsigned version = 0;
     stream >> (&version);

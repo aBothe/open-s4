@@ -9,7 +9,7 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForcePriests ((const void *)EXE_ADDRESS(0x005F7844))
+#define VTBL_CAITaskForcePriests ((const void *)0x005F7844u)
 
 /* the object kind (the nibble from AIObjectTable) that a priest task force takes */
 #define AI_TF_PRIEST_KIND        6

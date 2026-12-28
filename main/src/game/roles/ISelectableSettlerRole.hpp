@@ -22,7 +22,7 @@ class ISelectableSettlerRole : public ISettlerRole {
 public:
     /* the pointer at 0x005D78A0 read by the goal check (AdjustForGoal): its dword at +8 scales the value when the goal object's
        flag 0x200000 is set. Not identified: no class owns it, so it is kept with the check. */
-    static uint8_t *&GoalScaleSource() { return GAME_VAR(uint8_t *, EXE_ADDRESS(0x005D78A0)); }
+    static uint8_t *&GoalScaleSource() { return GAME_VAR(uint8_t *, 0x005D78A0u); }
     /* 0x452C70 (thiscall, no arguments; ret 0; returns this): the constructor. The ISettlerRole constructor 0x4586C0, then
        the vtable 0x5C80DC and the word +0x2C cleared. The constructors of CDoorRole, CDarkGardenerRole and the others
        that call it are still original. */

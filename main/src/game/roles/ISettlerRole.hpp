@@ -106,7 +106,7 @@ public:
     static void LookupWalkRecord(unsigned index, WalkRecord *out);
 
     /* 0x732F80: the walk table, 8-byte WalkRecord entries (read by LookupWalkRecord) */
-    static WalkRecord *WalkTable() { return reinterpret_cast<WalkRecord *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00732F80u))); }
+    static WalkRecord *WalkTable() { return reinterpret_cast<WalkRecord *>(static_cast<uintptr_t>(0x00732F80u)); }
 
     /* 0x458CE0 (thiscall, the settler; ret 4): the base step of the walk of the settler roles. Sets the role's word +8 to
        the ticks since the settler's last step (the settler's dword at +0x2C), then the state switch (see ISettlerRole.cpp).

@@ -26,7 +26,6 @@
  *
  * GfxEngine.dll (the renderer itself) and the CGfxManager class stay original.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
 #include "util/SSystemInfo.hpp"
@@ -55,7 +54,7 @@ using engine::CEvn_Event;
 /* the graphics configuration the engine was created with (0x7B9398), read on each use */
 static SGfxRenderConfiguration &RenderConfig()
 {
-    return *reinterpret_cast<SGfxRenderConfiguration *>(EXE_ADDRESS(0x007B9398u));
+    return *reinterpret_cast<SGfxRenderConfiguration *>(0x007B9398u);
 }
 /* std::string::append(const char *, size_t) of MSVCP60 */
 
@@ -166,9 +165,9 @@ bool CC_CDECL S4R_InitGfxEngine()
 }
 
 /* the messages when nothing works (English and German, in the game's data) */
-static const char *SwDirectXMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065CF08)); } /* "Software 3D: The Settlers IV needs at least DirectX7.0 ..." */
+static const char *SwDirectXMessage() { return reinterpret_cast<const char *>(0x0065CF08u); } /* "Software 3D: The Settlers IV needs at least DirectX7.0 ..." */
 static const char *SwErrorMessage() { return "Software 3D: Error initializing Graphic Interface!\nSoftware 3D: Fehler beim Starten der Grafikausgabe!"; } /* "Software 3D: Error initializing Graphic Interface! ..." */
-static const char *HwDirectXMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065CDB4)); } /* "Hardware 3D: The Settlers IV needs at least DirectX7.0 ..." */
+static const char *HwDirectXMessage() { return reinterpret_cast<const char *>(0x0065CDB4u); } /* "Hardware 3D: The Settlers IV needs at least DirectX7.0 ..." */
 static const char *HwErrorMessage() { return "Hardware 3D: Error initializing Graphic Interface!\nHardware 3D: Fehler beim Starten der Grafikausgabe!"; } /* "Hardware 3D: Error initializing Graphic Interface! ..." */
 
 /* error codes 1..4 and 6 of InitEngine mean "DirectX missing" */
@@ -324,9 +323,8 @@ bool CC_CDECL S4R_InitGfxManager()
     void        *mem = util::Alloc<CGfxManager>();
     CGfxManager *mgr = NULL;
     if (mem) {
-        /* 2.50.1508 has no Mission CD 3 (its table slot for it is not the CD 3 object): only the Mission CD 2 test */
         bool missionCD = addons::CMissionCD2::CallIsAvailable();
-        if (!missionCD && engine::RunningExeBuild() == engine::ExeBuild::Reference)
+        if (!missionCD)
             missionCD = addons::CMissionCD3::Current()->IsAvailable();
         bool addOn     = addons::CAddOn::CallIsAvailable();
         mgr            = new (mem) CGfxManager(bits == 2, addOn, missionCD);

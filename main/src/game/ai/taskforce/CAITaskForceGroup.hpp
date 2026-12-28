@@ -20,7 +20,7 @@ namespace game::ai::taskforce {
 
 class CAITaskForce;
 
-#define VTBL_CAITaskForceGroup  ((const void *)EXE_ADDRESS(0x005F762C))
+#define VTBL_CAITaskForceGroup  ((const void *)0x005F762Cu)
 
 /* number of per-type lists and of per-type counts (the lists start at +0x68, the counts at +0x0C) */
 constexpr int kTaskForceTypeCount = 9;

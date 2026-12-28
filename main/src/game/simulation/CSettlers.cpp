@@ -21,7 +21,6 @@
  *   exits normally. Not exercised: `Report`, the settler save and `PlaceOrder`.
  */
 
-#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
@@ -51,13 +50,13 @@ namespace game::simulation {
 namespace {
 
 /* the neighbour offsets: pairs of signed bytes, 4 bytes per step (the y byte at ebx-1, the x byte at ebx) */
-#define CELL_OFFSET_TABLE_END   ((const int8_t *)EXE_ADDRESS(0x0066F68D))
+#define CELL_OFFSET_TABLE_END   ((const int8_t *)0x0066F68Du)
 /* the tables of the constructor (0x454A30): the flag table of the types is TypeByteTable (0x72E0B4); the class byte table (0x72E0FC,
    0x46 bytes like it) and the role table (0x72E148, 0xF0A dwords) are zeroed; the keyed records at 0x5C9120 (4 bytes each, the key
    in byte 0, zero-terminated) give the two byte tables their values */
-const uintptr_t kClassByteTableAddress = EXE_ADDRESS(0x0072E0FCu);
-const uintptr_t kRoleTableAddress = EXE_ADDRESS(0x0072E148u);
-const uintptr_t kKeyedRecordsAddress = EXE_ADDRESS(0x005C9120u);
+const uintptr_t kClassByteTableAddress = 0x0072E0FCu;
+const uintptr_t kRoleTableAddress = 0x0072E148u;
+const uintptr_t kKeyedRecordsAddress = 0x005C9120u;
 constexpr unsigned kByteTableSize = 0x46;
 constexpr unsigned kRoleTableDwords = 0xF0A;
 /* a word per cell: the object id that occupies it (0x681E08) */
@@ -326,7 +325,7 @@ uint32_t CSettlers::TakeNearestSettler(uint32_t ownerId, uint32_t a, uint32_t b)
 uint32_t CSettlers::PlaceOrder(int x, int y, int player, int kind, int left, int addCount)
 {
     const int8_t *offset = game::CellOffsetTable::Steps();
-    const uintptr_t end = EXE_ADDRESS(0x00681F6Du);
+    const uintptr_t end = 0x00681F6Du;
     for (; reinterpret_cast<uintptr_t>(offset) < end && left != 0; offset += 4) {
         const int width = game::map::Landscape::Get().Size();   /* read again after each AddSettler, as the original does */
         const int nx = x + offset[-1];
@@ -539,7 +538,7 @@ uint32_t CSettlers::TakeNearestForVehicle(uint32_t vehicleId, uint32_t settlerCl
         game::CInputProcessor::Instance().RemoveId(static_cast<int>(best));
 
     game::tasks::CEntityEvent event;
-    event.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u));
+    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = 0x18;
     event.type = 0;
     event.data0 = static_cast<int>(vehicleId);

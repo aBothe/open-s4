@@ -27,9 +27,9 @@ namespace piles {
 
 class CTradePileRole : public IPileRole {
 public:
-    static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x00627AD8)); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00627AD8u); } /* the role's type id (slot 0) */
     /* the vtable of the class (RTTI CTradePileRole); the constructor 0x41C480 stores it */
-    static inline const uintptr_t kVtable = EXE_ADDRESS(0x005C4098);
+    static inline const uintptr_t kVtable = 0x005C4098u;
 
     /* 0x41C480 (thiscall, no arguments; ret 0): the constructor. The word at +0x04 and the dwords at +0x08, +0x0C and +0x10 are
        cleared, then the vtable is stored (the factory allocates 0x14 bytes and calls it) */

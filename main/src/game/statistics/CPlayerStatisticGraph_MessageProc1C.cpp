@@ -18,7 +18,6 @@
  * Floating point: largest and xScale are display-only (statistic scale); plain float arithmetic may differ from the x87 code in the
  * last bit (the original keeps the 80-bit intermediate of each product and sum).
  * The event engine is checked first; without it the procedure returns false. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
@@ -44,8 +43,8 @@ constexpr int32_t CONTROL_LARGEST_DOWN = 0x643;
 constexpr int32_t CONTROL_LARGEST_UP = 0x644;
 
 /* the width of the image 299.0 (0x602BC4) and the factor 1/15 of the x scale (0x602A08) */
-const uintptr_t kWidthAddress1C = EXE_ADDRESS(0x00602BC4);
-const uintptr_t kLabelScaleAddress = EXE_ADDRESS(0x00602A08);
+const uintptr_t kWidthAddress1C = 0x00602BC4u;
+const uintptr_t kLabelScaleAddress = 0x00602A08u;
 
 float FloatAt(uintptr_t address)
 {

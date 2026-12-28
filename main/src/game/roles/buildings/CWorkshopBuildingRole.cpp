@@ -60,7 +60,7 @@ bool CWorkshopBuildingRole::TakeNextField194Kind()
     uint32_t index = kindCursor % 5u;
     for (int32_t i = 0; i < 5; ++i) {
         if (kindShares[index] != 0) {
-            currentKind = static_cast<uint8_t>(reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00629460))[index]);
+            currentKind = static_cast<uint8_t>(reinterpret_cast<const uint32_t *>(0x00629460u)[index]);
             index = (index + 1) % 5u;
             kindCursor = static_cast<uint8_t>(index);
             return true;
@@ -174,7 +174,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         const uint32_t kind = static_cast<uint32_t>(ProductKindOfBuilding(obj));
         const uint32_t player = obj->Player();
         const uint16_t result = reinterpret_cast<uint16_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t, uint32_t)>(
-            EXE_ADDRESS(0x0046BD00))(reinterpret_cast<void *>(EXE_ADDRESS(0x00731EF8u)), a, b, player, currentKind, kind, 1u);
+            0x0046BD00u)(reinterpret_cast<void *>(0x00731EF8u), a, b, player, currentKind, kind, 1u);
         holderId = result;
         if (result != 0)
             AdjustField194(currentKind, -1);
@@ -254,7 +254,7 @@ CWorkshopBuildingRole *CWorkshopBuildingRole::Construct()
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;
-    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C64F4));
+    vtable = reinterpret_cast<void *>(0x005C64F4u);
     ResetState();
     return this;
 }
@@ -277,7 +277,7 @@ CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(msvc6::IStream &s
         idsEnd = nullptr;
         idsCap = nullptr;
     });
-    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C64F4));
+    vtable = reinterpret_cast<void *>(0x005C64F4u);
 
     uint32_t version = 0;
     stream >> (&version);
@@ -774,7 +774,7 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_Slot22(game::roles::buildings::CWorks
    header comment. The table at 0x629408 has 8-byte entries (key, index); the byte is this + index + 0x194 (the index is not checked). */
 void game::roles::buildings::CWorkshopBuildingRole::AdjustField194(uint32_t key, int32_t delta)
 {
-    const uint32_t *table = reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00629408u));
+    const uint32_t *table = reinterpret_cast<const uint32_t *>(0x00629408u);
     uint32_t i = 0;
     if (table[0] != 0) {
         for (;;) {
@@ -920,11 +920,11 @@ uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReleaseHolder(game::roles::buildin
    in AdjustField194. */
 uint32_t game::roles::buildings::CWorkshopBuildingRole::FillVehicleBarInfo(game::info::CAddVehicleBarInfo &info, uint8_t flag)
 {
-    const uint32_t *const table = reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00629408u)); /* (key, index) pairs */
+    const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x00629408u); /* (key, index) pairs */
     for (int i = 0; i < 3; ++i) {
         const game::simulation::ObjectBase *const building = game::simulation::CObjectList::Instance()[ownerId];
-        const uint32_t key = building->type == 0x17 ? reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0062944Cu))[i]
-                                                    : reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00629438u))[i];
+        const uint32_t key = building->type == 0x17 ? reinterpret_cast<const uint32_t *>(0x0062944Cu)[i]
+                                                    : reinterpret_cast<const uint32_t *>(0x00629438u)[i];
         uint32_t n = 0;
         if (table[0] != 0) {
             for (;;) {

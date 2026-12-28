@@ -15,7 +15,6 @@
  * leaving, the random seed, results). Event types 0x191-0x1E8 and 0x1389-0x13BC go to the GUI
  * controller at this+0xB0. The game logic the cases call (selection, orders, view) is still original.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -193,7 +192,7 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
     ::game::info::CPlayerInfo &pl = ::game::CPlayerManager::Info(ev->wParam);
     pl.type = 2;
     MsvcWString prefixed;
-    MSVCP60_WConcat(&prefixed, (const wchar_t *)EXE_ADDRESS(0x006523A0) /* L"(AI) " */, &pl.name);
+    MSVCP60_WConcat(&prefixed, (const wchar_t *)0x006523A0u /* L"(AI) " */, &pl.name);
     pl.name.Assign(prefixed);
     prefixed.Free();
     CTextMsgHandler::ShowMessageFmt(0x8D2, ::game::CPlayerManager::Info(ev->wParam).colour, 0, 1, name);
@@ -958,7 +957,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             strcpy(buf, ::game::CGameSettings::Current()->m_mapFile.CStr());
             /* bug of the original kept: for a map name shorter than ".MAP" this points before buf */
             crt_mbsupr((unsigned char *)buf + strlen(buf) - strlen(".MAP"));
-            if (unsigned char *ext = crt_mbsstr((unsigned char *)buf, (const unsigned char *)EXE_ADDRESS(0x00652828) /* ".MAP" */))
+            if (unsigned char *ext = crt_mbsstr((unsigned char *)buf, (const unsigned char *)0x00652828u /* ".MAP" */))
                 *ext = 0;
             MsvcString path;
             path.InitEmpty();
@@ -969,7 +968,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             strcpy(buf, path.CStr());
             /* the part after the last '\' */
             const char *file = buf;
-            if (unsigned char *p = crt_mbsstr((unsigned char *)buf, (const unsigned char *)EXE_ADDRESS(0x00652298) /* "\\" */)) {
+            if (unsigned char *p = crt_mbsstr((unsigned char *)buf, (const unsigned char *)0x00652298u /* "\\" */)) {
                 for (;;) {
                     p++;
                     if (*p == 0) {
@@ -977,7 +976,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
                         break;
                     }
                     file = (const char *)p;
-                    p    = crt_mbsstr(p, (const unsigned char *)EXE_ADDRESS(0x00652298));
+                    p    = crt_mbsstr(p, (const unsigned char *)0x00652298u);
                     if (!p)
                         break;
                 }
@@ -1038,7 +1037,7 @@ static void ToGuiController(CStateGame *self, const CEvn_Event *ev, unsigned lin
 {
     void *ctl = *(void **)((char *)self + 0xB0);
     if (!((bool (CC_THISCALL *)(void *, const CEvn_Event *))VFUNC(ctl, 1))(ctl, ev) &&
-        BBSupportDbgReport(1, (const char *)EXE_ADDRESS(0x00652408) /* source file of StateGameII.cpp */, line, msg) == 1)
+        BBSupportDbgReport(1, (const char *)0x00652408u /* source file of StateGameII.cpp */, line, msg) == 1)
         __debugbreak();
 }
 

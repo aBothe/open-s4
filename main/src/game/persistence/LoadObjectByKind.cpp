@@ -22,8 +22,8 @@ namespace {
 #define LOAD_THROW msvc6::CxxThrowException
 
 /* the case targets, in kind order */
-const uint32_t kTargets[6] = {EXE_ADDRESS(0x006279C8), EXE_ADDRESS(0x00627730), EXE_ADDRESS(0x006279F0), EXE_ADDRESS(0x006276E0), EXE_ADDRESS(0x00627AB0), EXE_ADDRESS(0x00627708)};
-const uint32_t kExcVtable = EXE_ADDRESS(0x005C1B88);
+const uint32_t kTargets[6] = {0x006279C8u, 0x00627730u, 0x006279F0u, 0x006276E0u, 0x00627AB0u, 0x00627708u};
+const uint32_t kExcVtable = 0x005C1B88u;
 
 }
 

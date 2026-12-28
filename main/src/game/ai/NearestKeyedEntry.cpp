@@ -3,7 +3,6 @@
  * @brief game::ai::FindNearestKeyedEntry (0x508BB0, cdecl; see NearestKeyedEntry.hpp). The name is a guess.
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/NearestKeyedEntry.hpp"
 #include "game/ai/KeyedObjectEntry.hpp"
@@ -15,12 +14,12 @@ namespace game::ai {
 
 namespace {
 /* the list head lookup (thiscall on this object; two stack arguments; ret 8) */
-const uint32_t kListHeadLookupAddr = EXE_ADDRESS(0x00426020u);
-const uint32_t kListHeadOwnerAddr = EXE_ADDRESS(0x006E4F80u);
+const uint32_t kListHeadLookupAddr = 0x00426020u;
+const uint32_t kListHeadOwnerAddr = 0x006E4F80u;
 /* the object table (one pointer per id) */
-const uint32_t kObjectTableAddr = EXE_ADDRESS(0x00738A4Cu);
+const uint32_t kObjectTableAddr = 0x00738A4Cu;
 /* the 20-byte records at 0x9040FC (table A, the tile id grid of pass 0, is CTiling::TileIdGrid(0)) */
-const uint32_t kRecordBase = EXE_ADDRESS(0x009040FCu);
+const uint32_t kRecordBase = 0x009040FCu;
 constexpr uint32_t kRecordSize = 20u;
 /* the distance bound: an entry must measure below it */
 constexpr int32_t kDistanceBound = 0x4000;

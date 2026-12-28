@@ -14,9 +14,9 @@ namespace game::info {
 class CGoodDistributionInfo : public CInfoRecord {
 public:
     /* The object at 0x00794398 (a global of the original; the accessor is the only place of its address). */
-    static CGoodDistributionInfo &Instance() { return GAME_VAR(CGoodDistributionInfo, EXE_ADDRESS(0x00794398)); }
+    static CGoodDistributionInfo &Instance() { return GAME_VAR(CGoodDistributionInfo, 0x00794398u); }
     /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = EXE_ADDRESS(0x005d748c);
+    static inline const uint32_t kVtable = 0x005d748cu;
     /* The size of the record: slot 1 returns it (0x004a9290: mov eax, 0x44). */
     static constexpr uint32_t kSize = 0x44;
 

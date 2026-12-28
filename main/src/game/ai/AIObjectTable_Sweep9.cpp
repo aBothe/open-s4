@@ -2,15 +2,14 @@
  * @file AIObjectTable_Sweep9.cpp
  * @brief Four lookups of the sweep K=9 in the object table (0x738A4C) and the sector table (0x7798A4); see AIObjectTable_Sweep9.hpp.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/AIObjectTable_Sweep9.hpp"
 
 namespace game::ai {
 
 namespace {
-const uintptr_t kObjectTableAddress = EXE_ADDRESS(0x00738A4Cu); /* dword pointers to the objects, indexed by id */
-const uintptr_t kSectorTableAddress = EXE_ADDRESS(0x007798A4u);  /* dword pointers to the sector entries, indexed by id */
+const uintptr_t kObjectTableAddress = 0x00738A4Cu; /* dword pointers to the objects, indexed by id */
+const uintptr_t kSectorTableAddress = 0x007798A4u;  /* dword pointers to the sector entries, indexed by id */
 constexpr uint32_t kSectorTableIdLimit = 0x4000u;
 constexpr uint32_t kBuildingKind = 8u;
 
@@ -60,7 +59,7 @@ bool ReplaceIdWithBuildingWord2A(int32_t *idPointer, uint32_t *result)
         object = nullptr;
     const uint32_t word = *reinterpret_cast<const uint16_t *>(reinterpret_cast<uintptr_t>(object) + 0x2A);
     *idPointer = static_cast<int32_t>(word);
-    *result = ((uint32_t(CC_THISCALL *)(void *))EXE_ADDRESS(0x00420290u))(object);
+    *result = ((uint32_t(CC_THISCALL *)(void *))0x00420290u)(object);
     return true;
 }
 

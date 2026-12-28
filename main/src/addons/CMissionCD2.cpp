@@ -6,7 +6,6 @@
  */
 
 /* CMissionCD2.cpp - CMissionCD2 (CMissionCD2.hpp): Mission CD 2 ("Die Neue Welt"), detected by the files FILES_MISSIONCD2 */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/CMissionCD2.hpp"
 #include "addons/IExtraCD.hpp"
@@ -33,7 +32,7 @@ static const char *const FILES_MISSIONCD2[] = {
 IExtraCD *CMissionCD2::Create()
 {
     current = new CMissionCD2;
-    GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B54)) = current;
+    GAME_VAR(IExtraCD *, 0x007B8B54u) = current;
     return current;
 }
 

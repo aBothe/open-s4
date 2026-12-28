@@ -72,7 +72,7 @@ using TraceFunction = void(CC_CDECL *)(const char *format, uint32_t value);
 int32_t AtoiOf(const char *text)
 {
     using AtoiFunction = int32_t(CC_CDECL *)(const char *);
-    return ((AtoiFunction)IAT_PTR(EXE_ADDRESS(0x005C176Cu)))(text);
+    return ((AtoiFunction)IAT_PTR(0x005C176Cu))(text);
 }
 
 /* the text of a child named by the name (0x4238B0 / 0x590170: the first child; the empty token when missing) */
@@ -170,9 +170,9 @@ void LoadSearchList(AdvXmlDocument *document, game::names::CNameValueMap *map, c
     const AdvXmlElement *search = AdvXml_Child(record, kSearchName, 0);
     for (int index = 0; const AdvXmlElement *child = AdvXml_ChildAt(search, index); ++index) {
         const uint32_t value = static_cast<uint32_t>(ValueByNameOf(map, AdvXml_Text(document, child)));
-        const SettlerKindEntry *kind = reinterpret_cast<KindEntryLookupFunction>(static_cast<uintptr_t>(EXE_ADDRESS(0x00438860u)))(value);
+        const SettlerKindEntry *kind = reinterpret_cast<KindEntryLookupFunction>(static_cast<uintptr_t>(0x00438860u))(value);
         SettlerListItem item{kind->first, static_cast<uint8_t>(value), kind->flagA, kind->flagB, 0};
-        reinterpret_cast<VectorInsertFunction>(static_cast<uintptr_t>(EXE_ADDRESS(0x004583F0u)))(
+        reinterpret_cast<VectorInsertFunction>(static_cast<uintptr_t>(0x004583F0u))(
             reinterpret_cast<uint8_t *>(&entry) + kSearchVectorOffset, EntryDword(entry, kSearchListOffset), 1u, &item);
     }
 }
@@ -184,7 +184,7 @@ void LoadAnimList(AdvXmlDocument *document, const AdvXmlElement *record, game::r
     const AdvXmlElement *animLists = AdvXml_Child(record, kAnimListsName, 0);
     for (int index = 0; const AdvXmlElement *child = AdvXml_ChildAt(animLists, index); ++index) {
         int32_t value = ConfigValueOf(AdvXml_Text(document, child));
-        reinterpret_cast<VectorInsertFunction>(static_cast<uintptr_t>(EXE_ADDRESS(0x0041E3F0u)))(
+        reinterpret_cast<VectorInsertFunction>(static_cast<uintptr_t>(0x0041E3F0u))(
             reinterpret_cast<uint8_t *>(&entry) + kAnimVectorOffset, EntryDword(entry, kAnimListOffset), 1u, &value);
     }
 }
@@ -240,9 +240,9 @@ void FillRaceEntries()
 
             for (uint32_t byteIndex = 0; byteIndex < 8; ++byteIndex)
                 reinterpret_cast<uint8_t *>(&target)[byteIndex] = reinterpret_cast<const uint8_t *>(&source)[byteIndex];
-            reinterpret_cast<EntryPartCopyFunction>(static_cast<uintptr_t>(EXE_ADDRESS(0x004580D0u)))(&reinterpret_cast<uint8_t *>(&target)[8],
+            reinterpret_cast<EntryPartCopyFunction>(static_cast<uintptr_t>(0x004580D0u))(&reinterpret_cast<uint8_t *>(&target)[8],
                                                                                     &reinterpret_cast<uint8_t *>(&source)[8]);
-            reinterpret_cast<EntryPartCopyFunction>(static_cast<uintptr_t>(EXE_ADDRESS(0x00458270u)))(&reinterpret_cast<uint8_t *>(&target)[0x18],
+            reinterpret_cast<EntryPartCopyFunction>(static_cast<uintptr_t>(0x00458270u))(&reinterpret_cast<uint8_t *>(&target)[0x18],
                                                                                     &reinterpret_cast<uint8_t *>(&source)[0x18]);
             reinterpret_cast<uint8_t *>(&target)[kDamage2Offset] = reinterpret_cast<uint8_t *>(&source)[kDamage2Offset];
             reinterpret_cast<uint8_t *>(&target)[kDamage3Offset] = reinterpret_cast<uint8_t *>(&source)[kDamage3Offset];
@@ -257,9 +257,9 @@ void FillRaceEntries()
    and are copied to the dwords 0x62A0B4, 0x62A0B8 and 0x62A0BC. */
 void SetTableGlobals()
 {
-    const uintptr_t kPercentBase = EXE_ADDRESS(0x0072E8DFu);
+    const uintptr_t kPercentBase = 0x0072E8DFu;
     constexpr uintptr_t kPercentStride = 3080u; /* 8 * 385, per index j */
-    const uintptr_t kPercentTable = EXE_ADDRESS(0x00731D7Cu);
+    const uintptr_t kPercentTable = 0x00731D7Cu;
 
     const uint8_t firstPercentByte = ByteGlobal(kPercentBase);
     const int32_t firstBase = firstPercentByte > 0 ? firstPercentByte : 10;
@@ -269,12 +269,12 @@ void SetTableGlobals()
         DwordGlobal(kPercentTable + 4 * index) = indexByte > 0 ? DwordGlobal(kPercentTable) : (static_cast<int32_t>(indexByte) << 8) / 100;
     }
 
-    if (ByteGlobal(EXE_ADDRESS(0x0072E753u)) == 0)
-        ByteGlobal(EXE_ADDRESS(0x0072E753u)) = 3;
-    if (ByteGlobal(EXE_ADDRESS(0x0072E77Fu)) == 0)
-        ByteGlobal(EXE_ADDRESS(0x0072E77Fu)) = 5;
-    if (ByteGlobal(EXE_ADDRESS(0x0072E7ABu)) == 0)
-        ByteGlobal(EXE_ADDRESS(0x0072E7ABu)) = 7;
+    if (ByteGlobal(0x0072E753u) == 0)
+        ByteGlobal(0x0072E753u) = 3;
+    if (ByteGlobal(0x0072E77Fu) == 0)
+        ByteGlobal(0x0072E77Fu) = 5;
+    if (ByteGlobal(0x0072E7ABu) == 0)
+        ByteGlobal(0x0072E7ABu) = 7;
 
     /* (value << 16) / 100 of unsigned bytes that are not zero; a zero byte leaves its dword alone */
     const auto storeScaled = [](uintptr_t byteAddress, uintptr_t dwordAddress) {
@@ -282,21 +282,21 @@ void SetTableGlobals()
         if (value != 0)
             DwordGlobal(dwordAddress) = static_cast<int32_t>((static_cast<uint32_t>(value) << 16) / 100u);
     };
-    storeScaled(EXE_ADDRESS(0x0073006Bu), EXE_ADDRESS(0x00731D70u));
-    storeScaled(EXE_ADDRESS(0x00730097u), EXE_ADDRESS(0x00731D74u));
-    storeScaled(EXE_ADDRESS(0x007300C3u), EXE_ADDRESS(0x00731D78u));
+    storeScaled(0x0073006Bu, 0x00731D70u);
+    storeScaled(0x00730097u, 0x00731D74u);
+    storeScaled(0x007300C3u, 0x00731D78u);
 
-    if (ByteGlobal(EXE_ADDRESS(0x007303DBu)) == 0)
-        ByteGlobal(EXE_ADDRESS(0x007303DBu)) = 0x37;
-    DwordGlobal(EXE_ADDRESS(0x0062A0B4u)) = ByteGlobal(EXE_ADDRESS(0x007303DBu));
-    if (ByteGlobal(EXE_ADDRESS(0x00730407u)) == 0)
-        ByteGlobal(EXE_ADDRESS(0x00730407u)) = 0x41;
-    DwordGlobal(EXE_ADDRESS(0x0062A0B8u)) = ByteGlobal(EXE_ADDRESS(0x00730407u));
-    if (ByteGlobal(EXE_ADDRESS(0x00730433u)) == 0)
-        ByteGlobal(EXE_ADDRESS(0x00730433u)) = 0x4B;
-    DwordGlobal(EXE_ADDRESS(0x0062A0BCu)) = ByteGlobal(EXE_ADDRESS(0x00730433u));
+    if (ByteGlobal(0x007303DBu) == 0)
+        ByteGlobal(0x007303DBu) = 0x37;
+    DwordGlobal(0x0062A0B4u) = ByteGlobal(0x007303DBu);
+    if (ByteGlobal(0x00730407u) == 0)
+        ByteGlobal(0x00730407u) = 0x41;
+    DwordGlobal(0x0062A0B8u) = ByteGlobal(0x00730407u);
+    if (ByteGlobal(0x00730433u) == 0)
+        ByteGlobal(0x00730433u) = 0x4B;
+    DwordGlobal(0x0062A0BCu) = ByteGlobal(0x00730433u);
 
-    storeScaled(EXE_ADDRESS(0x0072E937u), EXE_ADDRESS(0x0072E144u));
+    storeScaled(0x0072E937u, 0x0072E144u);
 }
 
 } /* namespace */
@@ -319,7 +319,7 @@ void CSettlers::LoadXml()
     if (document == nullptr) {
         /* the original traces "XML - Parsing error at line %u" with the line of the parser's exception; the bridge reports only the
            library's error code, which is passed in its place (NOT FAITHFUL: see the report) */
-        reinterpret_cast<TraceFunction>(static_cast<uintptr_t>(EXE_ADDRESS(0x004F69B0u)))("XML - Parsing error at line %u", static_cast<uint32_t>(errorLine));
+        reinterpret_cast<TraceFunction>(static_cast<uintptr_t>(0x004F69B0u))("XML - Parsing error at line %u", static_cast<uint32_t>(errorLine));
         ThrowFileException(io::FileExceptionCause::ReadError, kSettlerValuesFileName);
         return;
     }

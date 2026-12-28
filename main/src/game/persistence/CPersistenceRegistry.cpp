@@ -70,12 +70,12 @@ void *CC_CDECL S4R_PersistenceRegistry_ReadObject(void *stream)
     const int32_t disp = static_cast<const int32_t *>(vtbl)[1];
     const uint8_t state = static_cast<const uint8_t *>(stream)[disp + 4];
     if (state & 6)
-        ThrowPersistenceError((const void *)EXE_ADDRESS(0x005C1F8C), (const void *)EXE_ADDRESS(0x0060C8F8));
+        ThrowPersistenceError((const void *)0x005C1F8Cu, (const void *)0x0060C8F8u);
 
     msvc6::Tree<PersistenceRegistryNode> &registry = game::persistence::PersistenceRegistry();
     PersistenceRegistryNode *const found = S4R_PersistenceRegistry_LowerBound(&registry, &id);
     if (found == registry.head || id < found->classId)
-        ThrowPersistenceError((const void *)EXE_ADDRESS(0x005C1F84), (const void *)EXE_ADDRESS(0x0060C8E8));
+        ThrowPersistenceError((const void *)0x005C1F84u, (const void *)0x0060C8E8u);
 
     return found->factory(stream);
 }

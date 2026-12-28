@@ -1,5 +1,4 @@
 /* util/Crc32.cpp - the hook entry of the checksum 0x4E99D0 (util::Crc32::Checksum16). */
-#include "engine/ExeImage.hpp"
 #include "util/Crc32.hpp"
 
 namespace util {
@@ -7,9 +6,9 @@ namespace util {
 namespace {
 
 /* the init flag byte of the table (bit 0: the table is built) */
-inline uint8_t &TableInitFlagByte() { return *reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00A34104)); }
+inline uint8_t &TableInitFlagByte() { return *reinterpret_cast<uint8_t *>(0x00A34104u); }
 /* the 256 dwords of the table */
-inline uint32_t *TableEntries() { return reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x00A34120)); }
+inline uint32_t *TableEntries() { return reinterpret_cast<uint32_t *>(0x00A34120u); }
 
 }
 

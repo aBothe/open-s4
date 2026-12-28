@@ -17,7 +17,7 @@
 
 namespace {
 /* 0x5F443C: a pointer to a name at [index * 8] (read as dwords [index * 2]), used as the key of SOUND_VOLUMES */
-const char *const *CrossFadeKeys() { return reinterpret_cast<const char *const *>(EXE_ADDRESS(0x005F443C)); }
+const char *const *CrossFadeKeys() { return reinterpret_cast<const char *const *>(0x005F443Cu); }
 const int kCentrePan = 0x40;        /* the pan of the centre, as m_pan (0x40 = centre) */
 const int kFullPlayVolume = 100;    /* the argument a of PlaySoundFX that PlaySoundFXAt also passes */
 }

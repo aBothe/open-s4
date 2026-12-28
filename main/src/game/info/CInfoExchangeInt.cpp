@@ -6,7 +6,6 @@
  */
 
 /* game/info/CInfoExchangeInt.cpp - the constructor and the slot 1 size function of CInfoExchangeInt (RTTI); the vtable and the object are in the header. */
-#include "engine/ExeImage.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/info/CInfoExchangeInt.hpp"
@@ -48,7 +47,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
         return eax;
     }
 
-    *reinterpret_cast<uint32_t *>(uintptr_t(EXE_ADDRESS(0x007940E4u))) = 10u;
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E4u)) = 10u;
     game::info::CInfoExchangeInt::Instance().exchangeFlag = 0u;
     const uint32_t type = object->type;
     eax = type;

@@ -28,12 +28,12 @@ namespace {
 /* the shared nil node of the section key maps (0xA32B78) and its reference count (0xA32B74), both under _Lockit */
 ValueNode *&KeyMapNilNode()
 {
-    return GAME_VAR(ValueNode *, EXE_ADDRESS(0x00A32B78));
+    return GAME_VAR(ValueNode *, 0x00A32B78u);
 }
 
 int &KeyMapNilRefs()
 {
-    return GAME_VAR(int, EXE_ADDRESS(0x00A32B74));
+    return GAME_VAR(int, 0x00A32B74u);
 }
 
 ValueNode *KeyMapHead(const ConfigSection *section)
@@ -50,7 +50,7 @@ CConfigVar *ElementOf(const ValueNode *node)
 /* 0x59A020 (thiscall: ecx = the iterator; no argument; plain ret): std::map's increment of *it */
 void IncrementKeyNode(ValueNode **iterator)
 {
-    ((void (CC_THISCALL *)(ValueNode **))EXE_ADDRESS(0x0059A020))(iterator);
+    ((void (CC_THISCALL *)(ValueNode **))0x0059A020u)(iterator);
 }
 
 /* 0x599EB0 (thiscall: ecx = the key map; stack: the out iterator, the first node and the last node; ret 0xC): std::map::erase(first,
@@ -58,7 +58,7 @@ void IncrementKeyNode(ValueNode **iterator)
 void EraseKeyRange(ConfigSection *section, ValueNode *first, ValueNode *last)
 {
     ValueNode *out = nullptr;
-    ((void (CC_THISCALL *)(void *, ValueNode **, ValueNode *, ValueNode *))EXE_ADDRESS(0x00599EB0))(&section->keys, &out, first, last);
+    ((void (CC_THISCALL *)(void *, ValueNode **, ValueNode *, ValueNode *))0x00599EB0u)(&section->keys, &out, first, last);
 }
 
 } /* namespace */

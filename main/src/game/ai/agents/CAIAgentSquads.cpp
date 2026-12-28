@@ -34,7 +34,6 @@
  * Random numbers: the AI generator at 0x7D894C (seed +0, counter +4), drawn in the original's order: the kind-4 draws
  * (pick D), the draws of the unflagged entries within distance 100 (pick E), and the 1..4 draw of nUnder.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -67,12 +66,12 @@ using game::ai::agents::SAISquadListEntry;
 using game::ai::agents::SAISquadTable;
 using game::ai::agents::SAISquadTableEntry;
 
-#define AI_VTABLE_CAIAGENTSQUADS ((const void *)EXE_ADDRESS(0x005F5F48))
+#define AI_VTABLE_CAIAGENTSQUADS ((const void *)0x005F5F48u)
 #define AI_SQUADS_NAME           ("squad management")   /* 'squad management' */
 
 /* the game's globals of the squad tick and its tables */
 #define AI_SQUADS_RECORD_STRIDE  0x17C
-static inline const uint32_t kTeamMembersTable = EXE_ADDRESS(0x008078B0u); /* the members of a team: zero-terminated, stride 0x20 */
+static inline const uint32_t kTeamMembersTable = 0x008078B0u; /* the members of a team: zero-terminated, stride 0x20 */
 #define AI_SQUADS_MEMBER_STRIDE  0x58
 
 

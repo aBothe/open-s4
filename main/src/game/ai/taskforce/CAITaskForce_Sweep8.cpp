@@ -1,12 +1,11 @@
 /* game/ai/taskforce/CAITaskForce_Sweep8.cpp - part of CAITaskForce (sweep slice 8): the subtype label getter at 0x5149C0.
  * Namespace game::ai::taskforce. */
-#include "engine/ExeImage.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
 namespace game::ai::taskforce {
 
 /* 0x65FE60: the table of eight label strings ("-", "R", "S-R", "S-MH", "S-SM", "S-D", "S-A", "S-E"), indexed by subtype. */
-static const char *const *const kSubtypeLabels = reinterpret_cast<const char *const *>(EXE_ADDRESS(0x0065FE60));
+static const char *const *const kSubtypeLabels = reinterpret_cast<const char *const *>(0x0065FE60u);
 
 /* 0x5149C0 (thiscall, no arguments, ret 0; returns the label pointer in eax): kSubtypeLabels[subtype], subtype at +0x08. */
 const char *CAITaskForce::SubtypeLabel() const

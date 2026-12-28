@@ -1,7 +1,6 @@
 /* game/GuiRefreshRaceRows.cpp - GUI refresh of dialog 0x10 (see GuiRefreshRaceRows.hpp). Free functions: no class is known as their owner.
    The busy flag 0xA094DC, the race index 0xA094E0, the header bytes at 0x794258..0x79425F, the row pairs at 0x794264 and the control pairs at
    0x5FA3E4 are not named by other code; they are read as the original reads them. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshRaceRows.hpp"
 #include "game/GuiKindImages.hpp"
@@ -40,20 +39,20 @@ const int32_t kBlockOfKind[kKindBlockCount] = {
 };
 
 /* the row pairs: 20 pairs of (kind byte, signed argument byte) at 0x794264; rows 0..9 are the left column and rows 10..19 the right one */
-const uintptr_t kRowPairsBase = EXE_ADDRESS(0x00794264);
+const uintptr_t kRowPairsBase = 0x00794264u;
 constexpr uintptr_t kRowPairStride = 2;
 constexpr uintptr_t kRowPairArgOffset = 1;
 constexpr int32_t kRightColumnFirstRow = 10;
 constexpr int32_t kRowsPerColumn = 10;
 
 /* the control pairs: (control A, control B) of each row, two dwords per row at 0x5FA3E4 */
-const uintptr_t kRowCtrlsBase = EXE_ADDRESS(0x005FA3E4);
+const uintptr_t kRowCtrlsBase = 0x005FA3E4u;
 constexpr uintptr_t kRowCtrlStride = 8;
 constexpr uintptr_t kRowCtrlBOffset = 4;
 
 /* the race records: one 200-byte record per race at 0x5FA000 (index 0xA094E0), ten blocks of 0x14 bytes: two image dwords and two tooltip
    dwords (the last dword of a block is not used here) */
-const uintptr_t kRaceRecordsBase = EXE_ADDRESS(0x005FA000);
+const uintptr_t kRaceRecordsBase = 0x005FA000u;
 constexpr uintptr_t kRaceRecordSize = 200;
 constexpr int32_t kBlockImage = 0x00;
 constexpr int32_t kBlockImage2 = 0x04;
@@ -64,10 +63,10 @@ constexpr int32_t kBlockText2 = 0x0C;
 const char *PlusUnsignedFormat() { return "+%u"; }
 
 /* the busy flag of the refresh */
-uint8_t &RowsBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A094DC)); }
+uint8_t &RowsBusyFlag() { return GAME_VAR(uint8_t, 0x00A094DCu); }
 
 /* the race index: the record of the race in the race records (and the first argument of the two helpers) */
-int32_t RaceIndex() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A094E0)); }
+int32_t RaceIndex() { return GAME_VAR(int32_t, 0x00A094E0u); }
 
 /* the header bytes: the type (signed), the count (signed), the signed "+" count, the select flag and the visibility flag */
 

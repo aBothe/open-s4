@@ -6,7 +6,6 @@
  *   S4R_AILog with the game's string at 0x6829C4 (one argument), S4R_AILog ("Player %i evaluation...", p), then the
  *   entry p's TraceTotals (0x50A550). The entry of p is at this + 0x58 * p.
  */
-#include "engine/ExeImage.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/ai/AILog.hpp"
 #include "game/PlayerTeams.hpp"
@@ -18,7 +17,7 @@ void CAIEvaluationTable::TraceAllTotals() const
 {
     const int32_t highestPlayer = game::PlayerTeams::HighestPlayer();
     for (int32_t player = 1; player <= highestPlayer; ++player) {
-        S4R_AILog(reinterpret_cast<const char *>(EXE_ADDRESS(0x006829C4)));
+        S4R_AILog(reinterpret_cast<const char *>(0x006829C4u));
         S4R_AILog("Player %i evaluation...", player);
         entries[player].TraceTotals();
     }

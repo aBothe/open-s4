@@ -12,8 +12,6 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
-#include "engine/ExeImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "Win32Imports.h"
 #include "engine/IEventEngine.hpp"
@@ -35,15 +33,15 @@ constexpr unsigned kCommandType = 0x1CE;
 /* the busy byte 0xA18140: 1 while the record loop of msg 0 runs (also read by msgs 2 and 3) */
 
 /* the selection word 0xA1813C: the wParam of the commands of the keys 0x6E6..0x6EB, set by the keys and cleared by msg 0 */
-int32_t &SelectionWord() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A1813C)); }
+int32_t &SelectionWord() { return GAME_VAR(int32_t, 0x00A1813Cu); }
 
 /* the four slider values 0xA18144 (slot 0), 0xA18148 (1), 0xA1814C (2) and 0xA18150 (3), kept by the record cases */
-int32_t &SliderValue(int slot) { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A18144) + 4 * slot); }
+int32_t &SliderValue(int slot) { return GAME_VAR(int32_t, 0x00A18144u + 4 * slot); }
 
 /* the flag byte 0x794830: the selection of control 0x6F2 is its inverse (the flag of the enable calls of GuiRefreshPanels) */
 
 /* the four records of msg 0: 12-byte entries from 0x794834: the code byte at +0, the value dword at +4, the percent byte at +8 */
-const uintptr_t kRecordBase = EXE_ADDRESS(0x00794834);
+const uintptr_t kRecordBase = 0x00794834u;
 const int kRecordCount = 4;
 uint8_t RecordCode(int k) { return GAME_VAR(uint8_t, kRecordBase + 12 * k); }
 int32_t RecordValue(int k) { return GAME_VAR(int32_t, kRecordBase + 4 + 12 * k); }
@@ -70,11 +68,11 @@ void ApplyRecord(engine::IGuiEngine *gui, uint8_t code, int32_t value, uint8_t p
 {
     switch (code) {
     case 3:    ShowRecord(gui, 2, 0x6EC, 0x6F9, 0x701, value, percent); break;
-    case 5:    ShowRecord(gui, 3, engine::ForBuild(0xB61, 0xB60), 0x6FB, 0x702, value, percent); break;
+    case 5:    ShowRecord(gui, 3, 0xB61, 0x6FB, 0x702, value, percent); break;
     case 6:    ShowRecord(gui, 3, 0x6FD, 0x6FB, 0x702, value, percent); break;
     case 8:    ShowRecord(gui, 1, 0x6EE, 0x6F8, 0x700, value, percent); break;
     case 0x22: ShowRecord(gui, 0, 0x6ED, 0x6F7, 0x6FF, value, percent); break;
-    case 0x26: ShowRecord(gui, 3, engine::ForBuild(0xB49, 0xB48), 0x6FB, 0x702, value, percent); break;
+    case 0x26: ShowRecord(gui, 3, 0xB49, 0x6FB, 0x702, value, percent); break;
     default:   break;
     }
 }
@@ -110,13 +108,12 @@ void OnKey(unsigned wParam)
 {
     const unsigned word = wParam & WORD_MASK;
     const bool bit16 = Bit16(wParam) != 0;
-    /* the keys 0xB48 and 0xB60 are 0xB47 and 0xB5F in 2.50.1508 */
-    if (word > engine::ForBuild(0xB48u, 0xB47u)) {
-        if (word == engine::ForBuild(0xB60u, 0xB5Fu) && ::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
+    if (word > 0xB48u) {
+        if (word == 0xB60u && ::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             SetSelectionAndClick(bit16 ? 5 : 0);
         return;
     }
-    if (word == engine::ForBuild(0xB48u, 0xB47u)) {
+    if (word == 0xB48u) {
         if (::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             SetSelectionAndClick(bit16 ? 0x26 : 0);
         return;

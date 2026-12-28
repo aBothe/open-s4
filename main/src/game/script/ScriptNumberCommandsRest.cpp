@@ -11,8 +11,6 @@
  *   (0x68CF60) and the statistic (0x795938).
  */
 
-#include "engine/ExeImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "game/objects/CPile.hpp"
 #include "lua/LuaCore.hpp"
@@ -100,7 +98,7 @@ uint8_t CellFlagByte(int32_t x, int32_t y)
 /* the object of a word id (0x738A4C: one pointer per id); null for id 0 */
 const uint8_t *ObjectOfId(uint16_t id)
 {
-    return *reinterpret_cast<const uint8_t *const *>(uintptr_t(EXE_ADDRESS(0x00738A4Cu)) + 4u * static_cast<uint32_t>(id));
+    return *reinterpret_cast<const uint8_t *const *>(uintptr_t(0x00738A4Cu) + 4u * static_cast<uint32_t>(id));
 }
 
 /* the kind word of an object (+0xC) */
@@ -112,25 +110,25 @@ uint16_t ObjectKind(const uint8_t *object)
 /* the count of the spiral ring table (0x66E5BE, a word at 4 * ring) */
 uint16_t SpiralCount(int ring)
 {
-    return *reinterpret_cast<const uint16_t *>(uintptr_t(EXE_ADDRESS(0x0066E5BEu)) + 4u * static_cast<uint32_t>(ring));
+    return *reinterpret_cast<const uint16_t *>(uintptr_t(0x0066E5BEu) + 4u * static_cast<uint32_t>(ring));
 }
 
 /* the signed dx of spiral entry i (the byte before the dy byte) */
 int32_t SpiralDx(uint32_t i)
 {
-    return *reinterpret_cast<const int8_t *>(uintptr_t(EXE_ADDRESS(0x0066E6ECu)) + 4u * i);
+    return *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6ECu) + 4u * i);
 }
 
 /* the signed dy of spiral entry i (0x66E6ED, 4 bytes an entry) */
 int32_t SpiralDy(uint32_t i)
 {
-    return *reinterpret_cast<const int8_t *>(uintptr_t(EXE_ADDRESS(0x0066E6EDu)) + 4u * i);
+    return *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6EDu) + 4u * i);
 }
 
 /* the team table (0x8076DC, one dword per player 1..8): a player with a positive entry */
 bool PlayerEntryPositive(int player)
 {
-    return (uint32_t)(player - 1) <= 7u && *reinterpret_cast<const int32_t *>(uintptr_t(EXE_ADDRESS(0x008076DCu)) + 4u * (uint32_t)player) > 0;
+    return (uint32_t)(player - 1) <= 7u && *reinterpret_cast<const int32_t *>(uintptr_t(0x008076DCu) + 4u * (uint32_t)player) > 0;
 }
 
 /* the free test of the rings of 486130 and 4863C0: every cell of the spiral up to `last` (inclusive) around (x, y) is on the
@@ -176,7 +174,7 @@ void CC_CDECL S4R_LuaMessageByName(void)
 
     if (name != nullptr && *name != '\0') {
         const int id = S4R_CGameScriptManager_LookupNameValue(name);
-        if (id != engine::ForBuild(0xEFC, 0xEAA))
+        if (id != 0xEFC)
             game::CTextMsgHandler::ShowMessageAtFmt(id, 0x10000000u, x, y, 0, 1);
     }
 }
@@ -341,9 +339,9 @@ void CC_CDECL S4R_LuaDebugEventByName(void)
     if (flag < 0 || flag > 1 || name == nullptr || *name == '\0')
         return;
     const int id = S4R_CGameScriptManager_LookupNameValue(name);
-    if (id == engine::ForBuild(0xEFC, 0xEAA))
+    if (id == 0xEFC)
         return;
-    const uint32_t value = *reinterpret_cast<const uint32_t *>(uintptr_t(EXE_ADDRESS(0x005CC9D8u)) + 8u * static_cast<uint32_t>(id));
+    const uint32_t value = *reinterpret_cast<const uint32_t *>(uintptr_t(0x005CC9D8u) + 8u * static_cast<uint32_t>(id));
 
     engine::IEventEngine *events = engine::IEventEngine::Current();
     if (events != nullptr) {
@@ -374,13 +372,13 @@ void AddSettlerWithEvent(int32_t x, int32_t y, uint32_t kind)
     const uint32_t id = S4R_CSettlers_AddSettler(&game::simulation::CSettlers::Instance(), static_cast<uint32_t>(x),
                                                  static_cast<uint32_t>(y), 3, kind, 0);
     game::tasks::CEntityEvent ev;
-    ev.vtbl = reinterpret_cast<void *>(uintptr_t(EXE_ADDRESS(0x005C2524u)));
+    ev.vtbl = reinterpret_cast<void *>(uintptr_t(0x005C2524u));
     ev.event = 0x1C;
     ev.type = 0;
     ev.data0 = static_cast<int32_t>(game::simulation::FlyingEntityBuckets::Instance().lastSpawnedId);
     ev.data1 = 0;
     ev.data2 = 0;
-    void *object = *reinterpret_cast<void *const *>(uintptr_t(EXE_ADDRESS(0x00738A4Cu)) + 4u * id);
+    void *object = *reinterpret_cast<void *const *>(uintptr_t(0x00738A4Cu) + 4u * id);
     reinterpret_cast<void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *)>(VFUNC(object, 20))(object, &ev);
 }
 

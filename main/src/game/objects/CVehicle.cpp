@@ -10,7 +10,6 @@
  *   (see CVehicle.hpp). Its callers are the ferry and transport step slots (0x466E00, 0x468E20, not rebuilt) and the
  *   ship step 0x467600 (not rebuilt).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/BlockPool.hpp"
 #include "game/objects/DrawRecord.hpp"
@@ -57,9 +56,9 @@ namespace game::simulation {
 #define VEHICLE_EVENT_SEND_SLOT 4
 /* the CVehicle vtable, the list erase (ecx = list, two stack arguments: the out iterator and the node; ret 8), the
    MovingEntity base destructor (0x479CD0) and the layout of the list and buffer fields of the destructor */
-#define VEHICLE_VTBL                ((void *)EXE_ADDRESS(0x005CA9ACu))
-#define VEHICLE_LIST_ERASE_ADDR     EXE_ADDRESS(0x00420500u)
-#define VEHICLE_BASE_DESTRUCT_ADDR  EXE_ADDRESS(0x00479CD0u)
+#define VEHICLE_VTBL                ((void *)0x005CA9ACu)
+#define VEHICLE_LIST_ERASE_ADDR     0x00420500u
+#define VEHICLE_BASE_DESTRUCT_ADDR  0x00479CD0u
 /* the health getter's virtual slot (0x28 / 4) */
 #define VEHICLE_GET_HEALTH_SLOT 10
 /* the table of the eight health frames of a vehicle (dwords; 0x51 .. 0x58 in the game) */
@@ -109,7 +108,7 @@ int CVehicle::HealthFrame()
 /* 0x46A020: the motion of the vehicle by the clock. See CVehicle.hpp for the fields. */
 /* the helpers (thiscall; not rebuilt): 0x46A160 gets the time and returns the part of it that moves (eax); 0x479FF0
    gets the distance of the step */
-#define VEHICLE_HELPER_46A160 EXE_ADDRESS(0x0046A160u)
+#define VEHICLE_HELPER_46A160 0x0046A160u
 
 void CVehicle::AdvanceMotion()
 {
@@ -248,7 +247,7 @@ void game::simulation::CVehicle::DrawSprite()
 {
     const game::RaceKind a = Race();
     const VehicleTypeData *type = typeData;
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(EXE_ADDRESS(0x005CA870))) + 20u * (turnState & 0x7Fu);
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870u)) + 20u * (turnState & 0x7Fu);
     const uint32_t word0 = *reinterpret_cast<const uint32_t *>(entry);
     const uint32_t dir = *reinterpret_cast<const uint32_t *>(entry + 4);
     const uint32_t frame = *reinterpret_cast<const uint32_t *>(entry + 8);
@@ -445,7 +444,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
     this->RemoveFlag(ObjectFlags::UnderConstruction);
 
     /* the 6-byte record of the bucket (word0C + 6 * owner): counter A drops to zero, counter B rises */
-    uint16_t *counters = reinterpret_cast<uint16_t *>(EXE_ADDRESS(0x00731F16));
+    uint16_t *counters = reinterpret_cast<uint16_t *>(0x00731F16u);
     uint16_t *countA = counters + 3 * (word0C + 6 * owner);
     if (*countA != 0)
         *countA = static_cast<uint16_t>(*countA - 1);
@@ -1041,7 +1040,7 @@ int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self)
 namespace {
 
 /* the byte at 0x731ED8 that AddHealthStep adds to the health (the name is from that use) */
-const uint8_t &HealthStepAmount() { return GAME_VAR(const uint8_t, EXE_ADDRESS(0x00731ED8u)); }
+const uint8_t &HealthStepAmount() { return GAME_VAR(const uint8_t, 0x00731ED8u); }
 
 } /* namespace */
 
@@ -1076,7 +1075,7 @@ uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-    const int8_t *table = reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x005F8130));
+    const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130u);
     for (uint32_t k = 0; k < 593; ++k) {
         const int32_t dx = table[4 * k];
         const int32_t dy = table[4 * k + 1];
@@ -1108,7 +1107,7 @@ uint32_t game::simulation::CVehicle::FindNearbyWord0C17()
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-    const int8_t *table = reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x005F8130));
+    const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130u);
     for (uint32_t k = 0; k < 465; ++k) {
         const int32_t dx = table[4 * k];
         const int32_t dy = table[4 * k + 1];
@@ -1160,7 +1159,7 @@ uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-    const int8_t *table = reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x005F8130));
+    const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130u);
     for (uint32_t k = 0; k < 91; ++k) {
         const int32_t dx = table[4 * k];
         const int32_t dy = table[4 * k + 1];
@@ -1215,7 +1214,7 @@ namespace {
 CEntityTask WalkTask(uint8_t type, uint8_t frames, uint16_t x, uint16_t y, uint16_t job, uint16_t word10)
 {
     CEntityTask task;
-    task.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C3018));
+    task.vtbl = reinterpret_cast<void *>(0x005C3018u);
     task.type = type;
     task.entity = 0;
     task.dir = 0xFF;
@@ -1339,9 +1338,9 @@ game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream 
 
     /* state 2: the list is loaded; the unwind action is the list's destructor body (0x41EE10) */
     msvc6::UnwindGuard onListThrow([this] {
-        reinterpret_cast<ObjectIdListDestroyFn>(static_cast<uintptr_t>(EXE_ADDRESS(0x0041EE10u)))(&idList);
+        reinterpret_cast<ObjectIdListDestroyFn>(static_cast<uintptr_t>(0x0041EE10u))(&idList);
     });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005CA9ACu)));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CA9ACu));
 
     uint32_t version = 0;
     stream >> &version;
@@ -1394,14 +1393,14 @@ game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream 
         uint32_t recordCount = 0;
         stream >> &recordCount;
         const void *const persistenceType = game::RttiTypes::CPersistence();
-        const void *const entityTaskType = reinterpret_cast<const void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00626D38u)));
+        const void *const entityTaskType = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00626D38u));
         for (uint32_t index = 0; index < recordCount; ++index) {
             void *const object = S4R_PersistenceRegistry_ReadObject(&stream);
             CEntityTask *const record = static_cast<CEntityTask *>(
                 msvc6::RTDynamicCast(object, 0, persistenceType, entityTaskType, 1));
             /* the original's element copy (0x413E30) ends with the CEntityTask vtable 0x5C3018, not the record's */
             CEntityTask *const element = tasks.Insert(tasks.last, record);
-            element->vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C3018u)));
+            element->vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C3018u));
         }
 
         if (version >= 2)

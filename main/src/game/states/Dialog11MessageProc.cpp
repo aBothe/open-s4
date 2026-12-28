@@ -43,8 +43,8 @@ constexpr unsigned CONTROL_424 = 0x424;
 constexpr int PLAIN_EVENT_AFTER_1CC = 0x260;      /* EVENT_PLAIN_AFTER_1CC of the header */
 
 /* the flags of the dialog (bytes; the names are guesses from their writes and reads) */
-uint8_t &FlagE7() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A094E7)); }        /* set by the 0x424 toggle on, read by 0x421 */
-uint8_t &FlagE8() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A094E8)); }        /* set by the 0x421 toggle on, read by 0x424 */
+uint8_t &FlagE7() { return GAME_VAR(uint8_t, 0x00A094E7u); }        /* set by the 0x424 toggle on, read by 0x421 */
+uint8_t &FlagE8() { return GAME_VAR(uint8_t, 0x00A094E8u); }        /* set by the 0x421 toggle on, read by 0x424 */
 
 /* the GUI selection of a control of this dialog (SelectControl(0x11, control, select)) */
 void SelectTradeControl(unsigned control, bool select)

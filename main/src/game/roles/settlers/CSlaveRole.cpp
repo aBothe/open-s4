@@ -16,7 +16,6 @@
    Rebuilt also: slot 33 0x45ADB0 (SpiralStep, the spiral search for a building's site) and its helper 0x45B060 (ReserveCell).
    The flying entity case of ReleaseTarget calls IFlyingEntity::AddPassenger (0x470230, game/objects/IFlyingEntity.cpp).
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) are called as they are. */
-#include "engine/ExeImage.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
@@ -57,7 +56,7 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
-#define SLAVE_VTABLE       EXE_ADDRESS(0x005C9504)   /* the vtable the constructor stores (the object's +0x00) */
+#define SLAVE_VTABLE       0x005C9504u   /* the vtable the constructor stores (the object's +0x00) */
 #define SLAVE_TEXT_FREEING ("SlaveRole: Freeing %i from %i")  /* "SlaveRole: Freeing %i from %i" */
 
 #define SLAVE_WALK_NOTHING 0xFFFFFFFF   /* the -1 of the constructor and Reset (+0x2C, +0x30) */
@@ -486,7 +485,7 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 /* ---- slot 14 (0x45A890, the event switch) and the cell flag helper 0x45B090 ---- */
 
 /* the globals of the event switch (addresses from the disassembly; the names are guesses, see the comments) */
-#define ENTITY_TASK_VTABLE     EXE_ADDRESS(0x005C3018)  /* the vtable stored at +0x00 of the release record (CEntityTask) */
+#define ENTITY_TASK_VTABLE     0x005C3018u  /* the vtable stored at +0x00 of the release record (CEntityTask) */
 #define SLAVE_TEXT_DIES        "SlaveRole: Target %i dies for %i"  /* the trace text of event type 9 (the same text as the game's) */
 
 #define SLAVE_STATE_CALLED     0x11        /* the role's state of a called settler: type 5 needs it, type 25 sets it */

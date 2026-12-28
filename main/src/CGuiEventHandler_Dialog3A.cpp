@@ -34,7 +34,7 @@ constexpr unsigned kEventCommand = 0x24;
 constexpr uint32_t kFlagOffset[kFlagControls] = {0x170, 0x18C, 0x1A8, 0x1C4, 0x1E0, 0x1FC, 0x218, 0x234};
 
 /* the busy flag of the refresh (0xA18220, set by S4R_RefreshDialog3ARows) and the opening flag (0xA18223) */
-uint8_t &OpeningFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A18223)); }
+uint8_t &OpeningFlag() { return GAME_VAR(uint8_t, 0x00A18223u); }
 
 /* the byte of CStateGame at the offset (the owner is read without a null check, as the original does) */
 uint8_t &StateByte(uint32_t offset)

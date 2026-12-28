@@ -27,7 +27,7 @@ namespace simulation {
 template <class Mixin>
 uint8_t ScanRingForTarget(void *self, Mixin &mixin, uint32_t x, int32_t y)
 {
-    const uint32_t count = *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5C6u));
+    const uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5C6u);
     const int8_t *ring = game::movement::WalkTables::Spiral();
     uint32_t i = 0;
     do {

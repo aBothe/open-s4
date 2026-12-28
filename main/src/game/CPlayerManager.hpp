@@ -29,37 +29,37 @@ void CC_CDECL S4R_CPlayerManager_InitPlayerBlock(int player); /* 0x4B6D90 (cdecl
 
 namespace game {
 
-#define VTBL_CPlayerManager  ((const void *)EXE_ADDRESS(0x005E8D00))
+#define VTBL_CPlayerManager  ((const void *)0x005E8D00u)
 
 class CPlayerManager {
 public:
-    static inline const uint32_t kVtable = EXE_ADDRESS(0x005E8D00); /* stored at +0x00 of the object */
-    static inline const uint32_t kInstance = EXE_ADDRESS(0x007D19AC); /* the global object (the store at 0x004F0E40 writes its vptr) */
+    static inline const uint32_t kVtable = 0x005E8D00u; /* stored at +0x00 of the object */
+    static inline const uint32_t kInstance = 0x007D19ACu; /* the global object (the store at 0x004F0E40 writes its vptr) */
     /* 0x7D19AC: the 0x8C bytes of the player data that a save's PLAYERS chunk holds (the global object's address) */
     static void *SaveData() { return reinterpret_cast<void *>(kInstance); }
 
     /* 0x004F0E40 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();
     /* the player count (0x7D207C) and the local player (0x7D2080): the globals, read and written in place */
-    static int &NumPlayers() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x007D207C)); }
-    static int &LocalPlayer() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x007D2080)); }
+    static int &NumPlayers() { return *reinterpret_cast<int *>(0x007D207Cu); }
+    static int &LocalPlayer() { return *reinterpret_cast<int *>(0x007D2080u); }
 
     /* the record of player i (1 to NumPlayers): CPlayerInfo at 0x7D19B0 + 0x30 * i */
     static info::CPlayerInfo &Info(int player)
     {
-        return *reinterpret_cast<info::CPlayerInfo *>(EXE_ADDRESS(0x007D19B0) + 0x30 * player);
+        return *reinterpret_cast<info::CPlayerInfo *>(0x007D19B0u + 0x30 * player);
     }
 
     /* the team of player i, the global table at 0x8076DC (0 when the player is not active); players with the same team
        are allied */
-    static int &Team(int player) { return reinterpret_cast<int *>(EXE_ADDRESS(0x008076DC))[player]; }
+    static int &Team(int player) { return reinterpret_cast<int *>(0x008076DCu)[player]; }
 
     /* the flags of the reset (the names are guessed from the code): 0x7D2070 is set to 1 at the end of ResetPlayers and
        cleared by ResetFlags; 0x7D2074 is cleared by ResetPlayers and ResetFlags and set by Query; 0x7D2078 is only
        cleared by ResetPlayers (its use is not known) */
-    static int &ResetDone() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x007D2070)); }
-    static int &QueryDone() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x007D2074)); }
-    static int &Field2078() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x007D2078)); }
+    static int &ResetDone() { return *reinterpret_cast<int *>(0x007D2070u); }
+    static int &QueryDone() { return *reinterpret_cast<int *>(0x007D2074u); }
+    static int &Field2078() { return *reinterpret_cast<int *>(0x007D2078u); }
 
     /* 0x4F11C0 (cdecl, no arguments; ret 0): calls ResetFlags, clears Field2078, NumPlayers and LocalPlayer, then for each
        of the nine records (i = 0 to 8) the CPlayerInfo reset (CPlayerInfo::Reset, rebuilt) and the game data's reset
@@ -86,7 +86,7 @@ public:
        the stride is kept as bytes) */
     static CPlayerGameData &GameData(int player)
     {
-        return *reinterpret_cast<CPlayerGameData *>(EXE_ADDRESS(0x007D1B60) + 0x90 * player);
+        return *reinterpret_cast<CPlayerGameData *>(0x007D1B60u + 0x90 * player);
     }
 
     /* 0x4F1430 (slot 0, stdcall, ret 8): the count (slot 1 of the stream, between 0 and 0xC), the local player (slot 2),

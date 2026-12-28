@@ -13,12 +13,12 @@ struct CEvn_Logic;
 
 /* The message stacks of all players of the session (host + 0x14; the name is a guess): per channel (+0xC
    channels) one stack per player; also the tick counters of the session. */
-#define VTBL_CMessageStacks ((const void *)EXE_ADDRESS(0x006042FC))
+#define VTBL_CMessageStacks ((const void *)0x006042FCu)
 
 namespace game::net {
 struct CMessageStacks {
     /* 0x0066480C: the mask of the players that take part in the sync check (signed dword) */
-    static int32_t &SyncPlayerMask() { return GAME_VAR(int32_t, EXE_ADDRESS(0x0066480C)); }
+    static int32_t &SyncPlayerMask() { return GAME_VAR(int32_t, 0x0066480Cu); }
     const void     *vtable;         /* +0x00: VTBL_CMessageStacks (RTTI CMsgStacks) */
     uint8_t         ready04;        /* +0x04: the result of 0x57DDE0 (the stacks are made), stored by Construct */
     char            pad05[3];

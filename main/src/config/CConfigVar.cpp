@@ -9,7 +9,6 @@
  * CConfigVar.cpp - CConfigVar / CStaticConfigVarInt: the 219 global configuration variables of the game (table:
  * configvars.inc): construction, destruction and the static initializers that register them
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "config/CConfigVar.hpp"
@@ -78,7 +77,7 @@ int32_t CC_THISCALL S4R_CConfigVar_ReturnZeroSlot0(CConfigVar *)
 }
 
 /* the float constant that slot 1 loads (fld dword ptr [0x5C5168]; the file holds 0.0) */
-static const float *const kZeroFloat = reinterpret_cast<const float *>(EXE_ADDRESS(0x005C5168));
+static const float *const kZeroFloat = reinterpret_cast<const float *>(0x005C5168u);
 
 /* 0x431320 (slot 1): fld dword ptr [0x5C5168]; ret (a float return on the x87 stack) */
 float CC_THISCALL S4R_CConfigVar_ReturnZeroFloatSlot1(CConfigVar *)
@@ -273,7 +272,7 @@ struct ConfigVarDef {
 using config::ConfigVarDef;
 
 static const ConfigVarDef kConfigVars[] = {
-#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) {EXE_ADDRESS(var), section, key, def, EXE_ADDRESS(guard), bit},
+#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) {var, section, key, def, guard, bit},
 #include "config/configvars.inc"
 #undef CONFIG_VAR
 };

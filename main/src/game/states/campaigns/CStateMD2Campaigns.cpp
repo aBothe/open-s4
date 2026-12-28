@@ -9,7 +9,6 @@
  * CStateMD2Campaigns.cpp - CStateMD2Campaigns, the Mission CD 2 campaigns menu (dialog 0 of the Mission CD 2 start screens,
  * procedure 0x544550). The buttons send events 0x232A..0x232D (missions of the campaigns) and 0x232F (back).
  */
-#include "engine/ExeImage.hpp"
 #include "game/states/campaigns/CStateMD2Briefing.hpp"
 #include "game/CGameSettings.hpp"
 #include "s4.h"
@@ -38,7 +37,7 @@ using ::game::states::addons::CStateMD2Campaigns;
 #define MD2C_CTRL_LEVEL1        0x721
 #define MD2C_CTRL_BACK          0x722
 #define MD2C_CLICK_COUNT        23
-#define MD2C_TEXT_EMPTY_ID      EXE_ADDRESS(0x6829C4) /* the empty tooltip text (the original's constant string) */
+#define MD2C_TEXT_EMPTY_ID      0x6829C4u /* the empty tooltip text (the original's constant string) */
 
 /* the events (CEvn_Event type) of the buttons and of the campaign states */
 #define MD2C_EV_CAMPAIGN_14     0x232D   /* controls 0x72D..0x731 (wParam = mission): push campaign 0x14 */
@@ -94,7 +93,7 @@ CGameState *CC_CDECL CStateMD2Campaigns::Create(int unused) { return new CStateM
 CStateMD2Campaigns::CStateMD2Campaigns(int)
 {
     /* the game's vtable 0x005D9AD8 replaces the compiled one (see CStateMDCampaigns.cpp) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005D9AD8);
+    *(void **)this = (void *)0x005D9AD8u;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);

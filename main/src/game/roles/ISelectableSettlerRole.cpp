@@ -11,7 +11,6 @@
    0x452D30 (the dump, slot 1), 0x452CC0 (the stream constructor, Load). Not rebuilt (original code): 0x458920 (the
    base dump of ISettlerRole, called by its address), 0x458C10, 0x4597F0, 0x459260, 0x459860,
    0x459870, 0x459890, 0x459470 (ISettlerRole's base release), 0x40C510 (returns the global 0x6829F0). */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
@@ -31,11 +30,11 @@ using game::simulation::CObjectList;
 /* the reduction of the goal check for a kind: the first byte of its row (table at 0x0072E8DC, see above) */
 static uint8_t GoalReductionOfKind(unsigned kind)
 {
-    return GAME_VAR(uint8_t, EXE_ADDRESS(0x0072E8DCu) + kind * GOAL_REDUCE_ROW);
+    return GAME_VAR(uint8_t, 0x0072E8DCu + kind * GOAL_REDUCE_ROW);
 }
 
 /* the ISettlerRole vtable that the base destructor body stores (0x452CB0) */
-#define ISELECTABLE_BASE_VTABLE  EXE_ADDRESS(0x005C67A8)
+#define ISELECTABLE_BASE_VTABLE  0x005C67A8u
 
 /* the macro of the hook thunks: the thunk keeps its own ret N (no tail jump, see CGeologistRole.cpp) */
 
@@ -46,7 +45,7 @@ namespace roles {
 ISelectableSettlerRole *ISelectableSettlerRole::Construct()
 {
     ISettlerRole::Construct();
-    *(void **)this = (void *)EXE_ADDRESS(0x005C80DC);
+    *(void **)this = (void *)0x005C80DCu;
     Word2C() = 0;
     return this;
 }
@@ -58,7 +57,7 @@ ISelectableSettlerRole *ISelectableSettlerRole::Construct()
 ISelectableSettlerRole &ISelectableSettlerRole::Load(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    *(void **)this = (void *)EXE_ADDRESS(0x005C80DC);
+    *(void **)this = (void *)0x005C80DCu;
     unsigned discarded = 0;
     stream >> &discarded;
     stream >> &Word2C();

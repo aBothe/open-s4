@@ -9,7 +9,6 @@
 /*
  * CStateCampaignDark.cpp - CStateCampaignDark, the Dark Tribe campaign menu (dialog 9)
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -43,7 +42,7 @@ CGameState *CC_CDECL CStateCampaignDark::Create(int unused) { return new CStateC
 CStateCampaignDark::CStateCampaignDark(int)
 {
     /* the game's vtable 0x005D8C1C replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005D8C1C);
+    *(void **)this = (void *)0x005D8C1Cu;
     /* the menu id of this screen is 7 (see CStateCampaign3X3) */
     ::game::states::campaigns::SCampaignMenuState::MenuId() = 7;
     CStateCampaignDark::Progress() = S4R_GetCampaignProgress(4);

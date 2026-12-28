@@ -3,14 +3,13 @@
  * @brief COwnedObjectList::PushResultsTo (0x58F860): the element walk that hands each result to the target (guessed name)
  */
 
-#include "engine/ExeImage.hpp"
 #include "game/COwnedObjectList.hpp"
 
 namespace {
 /* the element slot called with the target (slot 4, thiscall, one argument; returns eax) */
 constexpr unsigned kElementSlotPush = 4;
 /* the target's push (0x58F8A0; the owner list's push: thiscall, the target in ecx, one argument; ret 4). Not rebuilt yet: called by its address. */
-const uintptr_t kTargetPushAddr = EXE_ADDRESS(0x0058F8A0u);
+const uintptr_t kTargetPushAddr = 0x0058F8A0u;
 } // namespace
 
 namespace game {

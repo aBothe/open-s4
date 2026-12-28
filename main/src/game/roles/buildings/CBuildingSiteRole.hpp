@@ -54,33 +54,33 @@ public:
     static const float &ProgressZero() { static const float value = 0x0.0p+0f; /* 0 */ return value; } /* float constant used as the zero operand of ProgressPercent (guess) */
     static const float &ProgressK2() { static const float value = 0x1.47ae140000000p-7f; /* 0.009999999776 */ return value; } /* float constant of ProgressPercent (guess) */
     static const float &ProgressK3() { static const float value = 0x1.9000000000000p+6f; /* 100 */ return value; } /* float constant of ProgressPercent (guess) */
-    static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x00628974)); } /* the role type id returned by slot 0 */
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628974u); } /* the role type id returned by slot 0 */
 
     /* The statistics block of slot 22 at 0x794AF0 (the event's lParam); the names are guesses from the writes. Its dword +4 is the
        site info record: game::info::CBuildingSiteInfo::Instance().field04. */
-    static uint8_t &StatType() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794AF8)); } /* +8: low byte of the object's type word */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794AF9)); } /* +9: the object's race */
-    static uint8_t &StatFlagB() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794AFB)); } /* +0xB: set to 1 (the eye catcher's AFB is the same byte) */
-    static uint8_t &StatOwnerBit12() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794AFC)); } /* +0xC: bit 12 of the owner object's flags (the eye catcher's AFC) */
-    static uint8_t &StatEntryPos() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794AFD)); } /* +0xD: 1 when the type entry's dword +0x1EC is above zero */
-    static uint8_t &StatCellFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794AFE)); } /* +0xE: the helper 0x42D460 (the site's float test) */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794AFF)); } /* +0xF: CountOf(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B00)); } /* +0x10: CountOf(player, type, 1) */
-    static uint8_t &StatEntry1DE() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B01)); } /* +0x11: the entry's signed byte +0x1DE, through 0x49A900 */
-    static uint8_t &StatEntry1DF() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B02)); } /* +0x12: the entry's signed byte +0x1DF, through 0x49A960 */
-    static uint8_t &StatMat7Kind() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B04)); } /* +0x14: 7 when the material 7 gap is not zero, else 0 */
-    static uint8_t &StatMat7Gap() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B05)); } /* +0x15: the material 7 gap */
-    static uint8_t &StatMat32Kind() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B06)); } /* +0x16: 0x20 when the material 0x20 gap is not zero */
-    static uint8_t &StatMat32Gap() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B07)); } /* +0x17: the material 0x20 gap */
-    static uint8_t &StatMat14Kind() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B08)); } /* +0x18: 0xE when the material 0xE gap is not zero */
-    static uint8_t &StatMat14Gap() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B09)); } /* +0x19: the material 0xE gap */
-    static uint8_t &StatPile7Slot15() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B0A)); } /* +0x1A: the pile 7's virtual slot 15 */
-    static uint8_t &StatPile7Amount() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B0B)); } /* +0x1B: the pile 7's amount (slot 10) */
-    static uint8_t &StatPile32Slot15() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B0C)); } /* +0x1C: the pile 0x20's virtual slot 15 */
-    static uint8_t &StatPile32Amount() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B0D)); } /* +0x1D: the pile 0x20's amount (slot 10) */
-    static uint8_t &StatPile14Slot15() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B0E)); } /* +0x1E: the pile 0xE's virtual slot 15 */
-    static uint8_t &StatPile14Amount() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B0F)); } /* +0x1F: the pile 0xE's amount (slot 10) */
-    static uint8_t &StatFlag1B8() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794B10)); } /* +0x20: the site's claimMode */
+    static uint8_t &StatType() { return GAME_VAR(uint8_t, 0x00794AF8u); } /* +8: low byte of the object's type word */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794AF9u); } /* +9: the object's race */
+    static uint8_t &StatFlagB() { return GAME_VAR(uint8_t, 0x00794AFBu); } /* +0xB: set to 1 (the eye catcher's AFB is the same byte) */
+    static uint8_t &StatOwnerBit12() { return GAME_VAR(uint8_t, 0x00794AFCu); } /* +0xC: bit 12 of the owner object's flags (the eye catcher's AFC) */
+    static uint8_t &StatEntryPos() { return GAME_VAR(uint8_t, 0x00794AFDu); } /* +0xD: 1 when the type entry's dword +0x1EC is above zero */
+    static uint8_t &StatCellFlag() { return GAME_VAR(uint8_t, 0x00794AFEu); } /* +0xE: the helper 0x42D460 (the site's float test) */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x00794AFFu); } /* +0xF: CountOf(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794B00u); } /* +0x10: CountOf(player, type, 1) */
+    static uint8_t &StatEntry1DE() { return GAME_VAR(uint8_t, 0x00794B01u); } /* +0x11: the entry's signed byte +0x1DE, through 0x49A900 */
+    static uint8_t &StatEntry1DF() { return GAME_VAR(uint8_t, 0x00794B02u); } /* +0x12: the entry's signed byte +0x1DF, through 0x49A960 */
+    static uint8_t &StatMat7Kind() { return GAME_VAR(uint8_t, 0x00794B04u); } /* +0x14: 7 when the material 7 gap is not zero, else 0 */
+    static uint8_t &StatMat7Gap() { return GAME_VAR(uint8_t, 0x00794B05u); } /* +0x15: the material 7 gap */
+    static uint8_t &StatMat32Kind() { return GAME_VAR(uint8_t, 0x00794B06u); } /* +0x16: 0x20 when the material 0x20 gap is not zero */
+    static uint8_t &StatMat32Gap() { return GAME_VAR(uint8_t, 0x00794B07u); } /* +0x17: the material 0x20 gap */
+    static uint8_t &StatMat14Kind() { return GAME_VAR(uint8_t, 0x00794B08u); } /* +0x18: 0xE when the material 0xE gap is not zero */
+    static uint8_t &StatMat14Gap() { return GAME_VAR(uint8_t, 0x00794B09u); } /* +0x19: the material 0xE gap */
+    static uint8_t &StatPile7Slot15() { return GAME_VAR(uint8_t, 0x00794B0Au); } /* +0x1A: the pile 7's virtual slot 15 */
+    static uint8_t &StatPile7Amount() { return GAME_VAR(uint8_t, 0x00794B0Bu); } /* +0x1B: the pile 7's amount (slot 10) */
+    static uint8_t &StatPile32Slot15() { return GAME_VAR(uint8_t, 0x00794B0Cu); } /* +0x1C: the pile 0x20's virtual slot 15 */
+    static uint8_t &StatPile32Amount() { return GAME_VAR(uint8_t, 0x00794B0Du); } /* +0x1D: the pile 0x20's amount (slot 10) */
+    static uint8_t &StatPile14Slot15() { return GAME_VAR(uint8_t, 0x00794B0Eu); } /* +0x1E: the pile 0xE's virtual slot 15 */
+    static uint8_t &StatPile14Amount() { return GAME_VAR(uint8_t, 0x00794B0Fu); } /* +0x1F: the pile 0xE's amount (slot 10) */
+    static uint8_t &StatFlag1B8() { return GAME_VAR(uint8_t, 0x00794B10u); } /* +0x20: the site's claimMode */
     /* 0x42A800 (thiscall, no arguments; ret 0; returns the object): the default constructor. Calls the base constructor
        0x428D10 (original), stores the vptr 0x5C50E0 and zeroes the fields of the site; gridSlot = -1 and nextItem = 1 */
     CBuildingSiteRole *Construct();

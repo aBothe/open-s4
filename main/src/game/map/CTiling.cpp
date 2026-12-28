@@ -15,7 +15,6 @@
  *   130 of 131 lines compared, identical.
  */
 
-#include "engine/ExeImage.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "s4.h"
@@ -917,7 +916,7 @@ uint32_t game::map::CTiling::AllocRecord()
         RebuildFreeList();
         if (UsedTileCount() >= 0x7FF5) {
             if (BBSupportDbgReport(
-                    1, CTiling::SourceFile(), 0x167u, reinterpret_cast<const char *>(EXE_ADDRESS(0x00660728u))) == 1) {
+                    1, CTiling::SourceFile(), 0x167u, reinterpret_cast<const char *>(0x00660728u)) == 1) {
                 __asm__ __volatile__("int3");
             }
             return 0;
@@ -930,7 +929,7 @@ uint32_t game::map::CTiling::AllocRecord()
         idx = NextFreeTile();
         if (idx - 10u > 0x7FF4u) {
             if (BBSupportDbgReport(
-                    1, CTiling::SourceFile(), 0x17Du, reinterpret_cast<const char *>(EXE_ADDRESS(0x00660674u))) == 1) {
+                    1, CTiling::SourceFile(), 0x17Du, reinterpret_cast<const char *>(0x00660674u)) == 1) {
                 __asm__ __volatile__("int3");
             }
             return 0;
@@ -970,18 +969,18 @@ void game::map::CTiling::MarkOwnerBits(MapPosition pos, uint32_t owner)
         return;
     }
     byteAt(kBlockOwnerBits) |= bit;
-    byteAt(EXE_ADDRESS(0x008327A9u)) |= bit;
+    byteAt(0x008327A9u) |= bit;
     BlockFlagByte(offset) |= bit;
-    byteAt(EXE_ADDRESS(0x008328A9u)) |= bit;
+    byteAt(0x008328A9u) |= bit;
     if (blockX > 0) {
-        byteAt(EXE_ADDRESS(0x008327A7u)) |= bit;
-        byteAt(EXE_ADDRESS(0x00832827u)) |= bit;
-        byteAt(EXE_ADDRESS(0x008328A7u)) |= bit;
+        byteAt(0x008327A7u) |= bit;
+        byteAt(0x00832827u) |= bit;
+        byteAt(0x008328A7u) |= bit;
     }
     if (blockX < 0x3F) {
-        byteAt(EXE_ADDRESS(0x008327ABu)) |= bit;
-        byteAt(EXE_ADDRESS(0x0083282Bu)) |= bit;
-        byteAt(EXE_ADDRESS(0x008328ABu)) |= bit;
+        byteAt(0x008327ABu) |= bit;
+        byteAt(0x0083282Bu) |= bit;
+        byteAt(0x008328ABu) |= bit;
     }
 }
 
@@ -1040,12 +1039,12 @@ uint8_t game::map::CTiling::BlockFlags(int32_t x, int32_t y)
 {
     const uint32_t offset = BlockIndex(x, y).Offset(2u);
     auto at = [offset](uint32_t base) -> uint8_t { return *reinterpret_cast<uint8_t *>(base + offset); };
-    uint8_t value = static_cast<uint8_t>(at(EXE_ADDRESS(0x008328A8u)) | at(kBlockOwnerBits) | at(EXE_ADDRESS(0x008327A8u)));
+    uint8_t value = static_cast<uint8_t>(at(0x008328A8u) | at(kBlockOwnerBits) | at(0x008327A8u));
     if (x > 0) {
-        value = static_cast<uint8_t>(value | at(EXE_ADDRESS(0x008328A6u)) | at(EXE_ADDRESS(0x00832826u)) | at(EXE_ADDRESS(0x008327A6u)));
+        value = static_cast<uint8_t>(value | at(0x008328A6u) | at(0x00832826u) | at(0x008327A6u));
     }
     if (x < 0x3F) {
-        value = static_cast<uint8_t>(value | at(EXE_ADDRESS(0x008328AAu)) | at(EXE_ADDRESS(0x0083282Au)) | at(EXE_ADDRESS(0x008327AAu)));
+        value = static_cast<uint8_t>(value | at(0x008328AAu) | at(0x0083282Au) | at(0x008327AAu));
     }
     return value;
 }
@@ -1176,7 +1175,7 @@ void CC_CDECL S4R_CTiling_FreeRecord(uint32_t index)
 /* 0x51E6D0 (see the header) */
 void game::map::CTiling::RelinkTiles()
 {
-    uint32_t *const cellWords = reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x0083DB2Cu));
+    uint32_t *const cellWords = reinterpret_cast<uint32_t *>(0x0083DB2Cu);
     for (uint32_t k = 0; k < 0x1080u; ++k) {
         cellWords[k] = 0;
     }
@@ -3061,7 +3060,7 @@ void game::map::CTiling::BuildTileNeighbourLists()
         TileIdSet *const set = setOf(static_cast<uint32_t>(id));
         set->value_ = static_cast<uint32_t>(id);
         const uint32_t list = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(TileLinks::CreateFromSet(set)));
-        *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x009041D0u)) + static_cast<uint32_t>(id - 10) * 0x14u) = list;
+        *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x009041D0u) + static_cast<uint32_t>(id - 10) * 0x14u) = list;
     }
     S4R_TileLinks_ResetFirstFreeToTop();
     game_delete(sets);

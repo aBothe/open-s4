@@ -24,8 +24,7 @@
  *   0x7B8B54    CMissionCD2  Gfx\40.*, 41.*          Menu\GuiSetMD2Startscreens.dat
  *   0x7B8B58    CMissionCD3  Gfx\40.*, 41.*          Menu\GuiSetXMD3Startscreens.dat
  *
- * MD2 and MD3 list the same files, so MD3 also needs its start screen GUI set (the Gold+ edition has no MD3 and no
- * such file in game.lib).
+ * MD2 and MD3 list the same files, so MD3 also needs its start screen GUI set.
  * An add-on counts as installed when all its files exist. Changed from the original, which also requires the registry
  * key HKLM\SOFTWARE\BlueByte\Settlers4\ExtraN (N = 1..4); the rebuild does not read the registry for this.
  * The answer is computed once and cached in the object.
@@ -39,7 +38,6 @@
  * The objects are only created here, but original code calls the shared members
  * directly as well, so those keep hooks (S4R_ExtraCD_* below).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/CScreenManager.hpp"
 #include "io/CFileEx.hpp"
@@ -187,7 +185,7 @@ void CC_THISCALL S4R_ExtraCD_Destructor(addons::CExtraCD *self) { self->CExtraCD
 void CC_THISCALL S4R_ExtraCD_Construct(addons::CExtraCD *self)
 {
     uint8_t *bytes = reinterpret_cast<uint8_t *>(self);
-    *reinterpret_cast<uintptr_t *>(bytes) = EXE_ADDRESS(0x005DC2E0u);
+    *reinterpret_cast<uintptr_t *>(bytes) = 0x005DC2E0u;
     *reinterpret_cast<uint32_t *>(bytes + 4) = 0;
     bytes[8] = 0;
     bytes[9] = 0;

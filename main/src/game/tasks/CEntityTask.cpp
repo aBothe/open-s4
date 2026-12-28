@@ -16,7 +16,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "engine/bbsupport/CBBException.hpp"
 
-#define VTBL_ENTITYTASK ((const void *)EXE_ADDRESS(0x005C3018))
+#define VTBL_ENTITYTASK ((const void *)0x005C3018u)
 
 /* 0x413E30 (cdecl; ret 0): copy constructor: destination, source */
 void CC_CDECL S4R_CEntityTask_Copy(void *dst, const void *src)
@@ -77,7 +77,7 @@ void CC_THISCALL S4R_CEntityTask_Write(game::tasks::CEntityTask *self, msvc6::OS
 /* 0x413EB0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x62C728 */
 int32_t game::tasks::CEntityTask::ReturnGlobal62C728()
 {
-    return GAME_VAR(int32_t, EXE_ADDRESS(0x0062C728));
+    return GAME_VAR(int32_t, 0x0062C728u);
 }
 
 int32_t CC_THISCALL S4R_CEntityTask_ReturnGlobal62C728(game::tasks::CEntityTask *self)
@@ -227,7 +227,7 @@ namespace game::tasks {
 /* 0x472CE0 (thiscall, one stack argument: the stream; ret 4; returns this): the load of one task record (see the header) */
 CEntityTask *CEntityTask::Read(msvc6::IStream &stream)
 {
-    vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C3018u));
+    vtbl = reinterpret_cast<void *>(0x005C3018u);
     unsigned version = 0;
     stream >> &version;
     if (version != 1u) {

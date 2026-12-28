@@ -5,7 +5,6 @@
  *   `src/game/objects/CManakopter.cpp` (with `CManakopter.hpp`)
  *   CManakopter::TakeDamage (0x46FE90, virtual slot 8 of 0x5CBBE4). Calls ObjectBase::SubHealth (0x4728D0, rebuilt).
  */
-#include "engine/ExeImage.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
@@ -28,7 +27,7 @@
 namespace game::simulation {
 
 /* the threshold global of the manakopter's damage (0x732C68; its name is not known yet) */
-static int &ManakopterDamageThresholdGlobal() { return GAME_VAR(int, EXE_ADDRESS(0x00732C68)); }
+static int &ManakopterDamageThresholdGlobal() { return GAME_VAR(int, 0x00732C68u); }
 
 /* 0x46FE90: an amount above the threshold takes the excess from the health; otherwise 1 is taken */
 void CManakopter::TakeDamage(int amount)
@@ -48,7 +47,7 @@ void CManakopter::TakeDamage(int amount)
    (it reads 0xFFFFFFFF until then). The global is not named yet, so the method is named after the slot's result. */
 uint32_t CManakopter::TypeId()
 {
-    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0062C650u)));
+    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x0062C650u));
 }
 
 /* the operator delete of the original (0x5AFEF6, cdecl, one argument: the block; it is called even when the block is null) */
@@ -75,7 +74,7 @@ void CManakopter::DestructBody()
     field6C = 0;
 
     /* 2 */
-    vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB9BCu));
+    vtbl = reinterpret_cast<void *>(0x005CB9BCu);
 
     /* 3 */
     msvc6::MsvcListHead *const list = reinterpret_cast<msvc6::MsvcListHead *>(&walkers);
@@ -92,11 +91,11 @@ void CManakopter::DestructBody()
     walkers.count = 0;
 
     /* 4 */
-    vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2530u));
+    vtbl = reinterpret_cast<void *>(0x005C2530u);
 
     /* 5 */
     for (tasks::CEntityEvent *record = events.first; record != events.last; ++record)
-        record->vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u));
+        record->vtbl = reinterpret_cast<void *>(0x005C2524u);
     OPERATOR_DELETE(events.first);
     events.first = nullptr;
     events.last = nullptr;
@@ -269,7 +268,7 @@ static game::CEffects *EventEffects()
     return CLogic::Current()->effects;
 }
 
-#define CMANAKOPTER_VTBL ((void *)EXE_ADDRESS(0x005CBBE4))  /* the vtable of CManakopter (the constructor stores it after the base) */
+#define CMANAKOPTER_VTBL ((void *)0x005CBBE4u)  /* the vtable of CManakopter (the constructor stores it after the base) */
 
 /* 0x46F940 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The original's frame
    has three unwind actions: after the base load the state is 0 (IFlyingEntity::DestructBody, 0x46E990); after the passenger list is
@@ -278,7 +277,7 @@ static game::CEffects *EventEffects()
 CManakopter *CManakopter::ConstructForLoad(msvc6::IStream &stream)
 {
     using ListFreeFn = void(CC_THISCALL *)(void *);
-    const auto freePassengers = reinterpret_cast<ListFreeFn>(static_cast<uintptr_t>(EXE_ADDRESS(0x004705A0u)));
+    const auto freePassengers = reinterpret_cast<ListFreeFn>(static_cast<uintptr_t>(0x004705A0u));
 
     IFlyingEntity *const flying = reinterpret_cast<IFlyingEntity *>(this);
     flying->ConstructForLoad(stream); /* 0x46EA50 */
@@ -439,7 +438,7 @@ void CManakopter::Delete()
 }
 
 /* the byte global that the cell flag 4 copies into the health (0x732C78; its name is not known yet) */
-static const uint8_t &ManakopterHealthByteGlobal() { return GAME_VAR(const uint8_t, EXE_ADDRESS(0x00732C78u)); }
+static const uint8_t &ManakopterHealthByteGlobal() { return GAME_VAR(const uint8_t, 0x00732C78u); }
 
 /* 0x46FEC0 (thiscall, no arguments; ret 0): virtual slot 25 of CManakopter 0x5CBBE4 (the name is a guess). The x87 code is
    translated one for one: the floats are the int fields converted with fild and rounded with fstp dword.

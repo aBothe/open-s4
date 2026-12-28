@@ -54,7 +54,6 @@
  *   were not logged in any test run, so they are verified by reading and checkrets only. The ReleaseAndNotifyBuilding
  *   building branch may not run in romans1.
  */
-#include "engine/ExeImage.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/CPile.hpp"
@@ -524,8 +523,8 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
     for (;;) {
         const int32_t q = k % 6;
         const int32_t idx = 2 * ((q + 3) % 6) + 8;
-        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x0066E6ECu) + 4u * static_cast<uint32_t>(idx)));
-        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x0066E6EDu) + 4u * static_cast<uint32_t>(idx)));
+        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * static_cast<uint32_t>(idx)));
+        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(idx)));
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
         const uint32_t id = game::map::Landscape::Get().CellWords()[width * y + x];
@@ -554,8 +553,8 @@ uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
     for (;;) {
         const int32_t q = k % 6;
         const int32_t idx = 2 * ((q + 3) % 6) + 0x11;
-        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x0066E6ECu) + 4u * static_cast<uint32_t>(idx)));
-        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x0066E6EDu) + 4u * static_cast<uint32_t>(idx)));
+        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * static_cast<uint32_t>(idx)));
+        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(idx)));
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
         const uint32_t id = game::map::Landscape::Get().CellWords()[width * y + x];
@@ -637,7 +636,7 @@ void CCart::ApplyDirection(uint32_t flags)
     const uint32_t kind = bits & 0xFu;
     if (kind < 6u) {
         const uint32_t oldPos = static_cast<uint32_t>(static_cast<int>(pos));
-        const uint32_t newPos = *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005F7FC8u) + 4u * kind) + oldPos;
+        const uint32_t newPos = *reinterpret_cast<const uint32_t *>(0x005F7FC8u + 4u * kind) + oldPos;
         const int32_t width = game::map::Landscape::Get().Size();
         const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(newPos) >> 16) * static_cast<uint32_t>(width)
                               + (newPos & 0xFFFFu);
@@ -740,7 +739,7 @@ bool CCart::RefillGarrisonFromCounters()
                 return false;
 
             game::tasks::CEntityEvent event;
-            event.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u));
+            event.vtbl = reinterpret_cast<void *>(0x005C2524u);
             event.event = 0x18;
             event.type = 0;
             event.data0 = static_cast<int>(id);
@@ -966,7 +965,7 @@ void CCart::DrawSprite()
 {
     const game::RaceKind a = Race();
     const VehicleTypeData *type = typeData;
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(EXE_ADDRESS(0x005CA870))) + 20u * (turnState & 0x7Fu);
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870u)) + 20u * (turnState & 0x7Fu);
     const uint32_t word0 = *reinterpret_cast<const uint32_t *>(entry);
     const uint32_t dir = *reinterpret_cast<const uint32_t *>(entry + 4);
     const uint32_t frame = *reinterpret_cast<const uint32_t *>(entry + 8);
@@ -1754,17 +1753,17 @@ void game::simulation::CCart::DestructorBody()
 {
     using ElementDtorFn = void *(CC_THISCALL *)(void *, uint32_t);
     using FreeFn = void(CC_CDECL *)(void *);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C9B78u)));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C9B78u));
     garrisonPlans.last = garrisonPlans.first;
 
     uint8_t *slot = reinterpret_cast<uint8_t *>(garrisonSlots.first);
     while (slot != reinterpret_cast<uint8_t *>(garrisonSlots.last)) {
-        reinterpret_cast<ElementDtorFn>(static_cast<uintptr_t>(EXE_ADDRESS(0x00463660u)))(slot, 0u);
+        reinterpret_cast<ElementDtorFn>(static_cast<uintptr_t>(0x00463660u))(slot, 0u);
         slot += 0x10;
     }
     garrisonSlots.last = garrisonSlots.first;
 
-    const FreeFn freeBlock = reinterpret_cast<FreeFn>(static_cast<uintptr_t>(EXE_ADDRESS(0x005AFEF6u)));
+    const FreeFn freeBlock = reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u));
     freeBlock(garrisonPlans.first);
     garrisonPlans.first = nullptr;
     garrisonPlans.last = nullptr;
@@ -2056,8 +2055,8 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CCart_StepAndDraw(game::simulation
 /* the RTTI cast of the original (__RTDynamicCast, 0x5B03B0, cdecl): the object, the offset 0, the source and the target type
    descriptors, 0 (the same import as CGameRun.cpp's RTDynamicCast) */
 #define CART_RTDYNAMICCAST msvc6::RTDynamicCast
-static inline const void * CartTdNearestTo() { return reinterpret_cast<const void *>(EXE_ADDRESS(0x0062A048)); } /* the target type of the first cast (not named yet) */
-static inline const void * CartTdCart() { return reinterpret_cast<const void *>(EXE_ADDRESS(0x0062C1C8)); } /* CCart, the target type of CartOfVehicleId */
+static inline const void * CartTdNearestTo() { return reinterpret_cast<const void *>(0x0062A048u); } /* the target type of the first cast (not named yet) */
+static inline const void * CartTdCart() { return reinterpret_cast<const void *>(0x0062C1C8u); } /* CCart, the target type of CartOfVehicleId */
 
 /* 0x4B7B10 (cdecl, one id; plain ret; static): the vehicle or animal of the id (0x4B7AD0, CObjectList::VehicleWithField14Bit2000000),
    cast with __RTDynamicCast from CVehicle to CCart; null when the object is null or the cast fails */
@@ -2312,7 +2311,7 @@ game::simulation::CCart *game::simulation::CCart::ConstructForLoad(msvc6::IStrea
         garrisonSlots.end = nullptr;
         DestroyBase();
     });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9B78));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9B78u);
 
     unsigned version = 0;
     stream >> (&version);

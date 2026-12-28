@@ -12,7 +12,6 @@
  *             to the serial; a sector id of 0x4000 or more, or an empty entry, gives false
  * The sync trace ring is read through util::CTraceRing (CTraceRing.cpp), the AI random counter through AIRandom().
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -30,7 +29,7 @@ namespace {
 /* the check of a sector against its serial (0x509790): cdecl, two stack arguments */
 
 /* the pool of the objects at 0x7D2938: the head of the free list (a signed index); each node is 48 bytes from the base */
-static inline const uint32_t kEcoPoolBase = EXE_ADDRESS(0x007D2938u);
+static inline const uint32_t kEcoPoolBase = 0x007D2938u;
 #define AI_ECO_POOL_NODE    48u
 #define AI_ECO_POOL_OBJECT  48
 
@@ -113,9 +112,9 @@ void CAIEcoSectorAIEx::Execute()
    read from the callee's own frame and is not rebuilt), then the vptr is 0x5F6108. */
 CAIEcoSectorAIEx *CAIEcoSectorAIEx::Construct(CAINormalSectorAI *parent, uint32_t sectorId)
 {
-    vptr = EXE_ADDRESS(0x005F6114u);
+    vptr = 0x005F6114u;
     queue.Construct();
-    vptr = EXE_ADDRESS(0x005F6108u);
+    vptr = 0x005F6108u;
     sector = static_cast<int32_t>(sectorId);
     serial = static_cast<int32_t>(game::ecosector::CEcoSectorManager::SectorSerial(sectorId));
 
@@ -175,7 +174,7 @@ void CAIEcoSectorAIEx::InitPool()
    from the begin to the end, and both are the same value at its start, so it never copies: only the end is set to the begin. */
 void CAIEcoSectorAIEx::DtorBody()
 {
-    vptr = EXE_ADDRESS(0x005F6108);
+    vptr = 0x005F6108u;
     if (ownedB != nullptr) {
         void *object = ownedB;
         void **vtable = *reinterpret_cast<void ***>(object);

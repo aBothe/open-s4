@@ -10,7 +10,6 @@
  *
  * Names of the control ids and of the flags are guesses: they are named by the rule that drives them (see RedrawDialog).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_crt.h"
 #include "Win32Imports.h"
@@ -28,24 +27,24 @@ using Lobby = CStateLobbyGameSettings;
 using Slot = SLobbyPlayerSlot;
 
 /* the slot table: eight rows of eleven dwords (0x2C bytes) at 0x5FDD30, one row per player */
-const uintptr_t kSlotRowTable = EXE_ADDRESS(0x005FDD30);
+const uintptr_t kSlotRowTable = 0x005FDD30u;
 constexpr int       kSlotRowWords = 11;
 constexpr int       kSlotRowCount = 8;
 constexpr int       kSettingsSlotCount = 8; /* the entries of CGameSettings::m_21c that the local player is searched in */
 
 /* value tables (dwords) indexed by a player's field */
-const uintptr_t kTeamImageTable = EXE_ADDRESS(0x005FDE90);      /* by team */
-const uintptr_t kStartSlotImageTable = EXE_ADDRESS(0x005FDEB0); /* by start slot */
-const uintptr_t kRaceImageTable = EXE_ADDRESS(0x005FDED4);      /* by race */
-const uintptr_t kState28ImageTable = EXE_ADDRESS(0x005FDEEC);   /* by state28 */
-const uintptr_t kChoiceImageTable = EXE_ADDRESS(0x005FDEFC);    /* by choiceValue */
+const uintptr_t kTeamImageTable = 0x005FDE90u;      /* by team */
+const uintptr_t kStartSlotImageTable = 0x005FDEB0u; /* by start slot */
+const uintptr_t kRaceImageTable = 0x005FDED4u;      /* by race */
+const uintptr_t kState28ImageTable = 0x005FDEECu;   /* by state28 */
+const uintptr_t kChoiceImageTable = 0x005FDEFCu;    /* by choiceValue */
 /* rows of three dwords by player type (type * 12 bytes): the first image, the second image, the tooltip text id */
-const uintptr_t kPlayerTypeTable = EXE_ADDRESS(0x005FDF18);
+const uintptr_t kPlayerTypeTable = 0x005FDF18u;
 
 /* texts of the game's data: "-" (no value), "%u" and "%u / %u" */
-const uintptr_t kDashText = EXE_ADDRESS(0x00661524);
-const uintptr_t kNumberText = EXE_ADDRESS(0x0062CC14);
-const uintptr_t kNumberPairText = EXE_ADDRESS(0x00661528);
+const uintptr_t kDashText = 0x00661524u;
+const uintptr_t kNumberText = 0x0062CC14u;
+const uintptr_t kNumberPairText = 0x00661528u;
 
 /* the player type value that is a computer (CGameSettings: 1 human, 2 and 3 computer) */
 constexpr int32_t kHumanPlayerType = 1;

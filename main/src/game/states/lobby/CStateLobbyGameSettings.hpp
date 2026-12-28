@@ -23,15 +23,15 @@ public:
 
     struct Record;
     /* the static record of the summary panel (0x7B7618), which the constructor passes to FillRecord */
-    static Record &SummaryRecord() { return *reinterpret_cast<Record *>(EXE_ADDRESS(0x007B7618)); }
+    static Record &SummaryRecord() { return *reinterpret_cast<Record *>(0x007B7618u); }
 
-    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B76CE)); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B76C8)); }
-    static uint8_t &LastCode() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B76C1)); }
-    static uint8_t &SkipApply() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B7673)); }
-    static uint8_t &ApplyOnDtor() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B76C0)); }
-    static uint8_t &LobbyReadyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B76AC)); } /* the result of CheckReady (name is a guess) */
-    static uint8_t &CodeFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B76C4)); } /* set by CodeStep (its name is not known) */
+    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B76CEu); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B76C8u); }
+    static uint8_t &LastCode() { return GAME_VAR(uint8_t, 0x007B76C1u); }
+    static uint8_t &SkipApply() { return GAME_VAR(uint8_t, 0x007B7673u); }
+    static uint8_t &ApplyOnDtor() { return GAME_VAR(uint8_t, 0x007B76C0u); }
+    static uint8_t &LobbyReadyFlag() { return GAME_VAR(uint8_t, 0x007B76ACu); } /* the result of CheckReady (name is a guess) */
+    static uint8_t &CodeFlag() { return GAME_VAR(uint8_t, 0x007B76C4u); } /* set by CodeStep (its name is not known) */
 
     static constexpr int GS_DIRTY_COUNT = 8;   /* the flag bytes at +0x8054..+0x805B (Run loops over them) */
     static constexpr int GS_RECORD_COUNT = 8;  /* the player records at +0x004 (one per settings player slot) */
@@ -138,28 +138,28 @@ public:
     static bool CheckReady();
 
     /* 0x00661518: the selected slot of the settings screen */
-    static int32_t &SelectedSlot() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00661518)); }
+    static int32_t &SelectedSlot() { return GAME_VAR(int32_t, 0x00661518u); }
     /* 0x00A15860: the click gate of the slot buttons */
-    static uint8_t &ClickGate() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A15860)); }
+    static uint8_t &ClickGate() { return GAME_VAR(uint8_t, 0x00A15860u); }
     /* 0x007B7672: the skip flag of the settings screen */
-    static uint8_t &SkipFlag7672() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B7672)); }
+    static uint8_t &SkipFlag7672() { return GAME_VAR(uint8_t, 0x007B7672u); }
     /* 0x007B7674: when zero, the constructor resets the cursor shape after it opened the dialog (the name is a guess) */
-    static uint8_t &CursorFlag7674() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B7674)); }
+    static uint8_t &CursorFlag7674() { return GAME_VAR(uint8_t, 0x007B7674u); }
     /* 0x00A1585A: the open-in-progress flag, set while the open message runs (OpenBusy; the name is a guess) */
-    static uint8_t &OpenBusy() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A1585A)); }
+    static uint8_t &OpenBusy() { return GAME_VAR(uint8_t, 0x00A1585Au); }
     /* 0x00A15854: the line count of the list at 0xA0BB90 (LineTopLimit; the name is a guess) */
-    static int32_t &LineTopLimit() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A15854)); }
+    static int32_t &LineTopLimit() { return GAME_VAR(int32_t, 0x00A15854u); }
     /* 0x007B7698: the user's logo image of the settings screen (UserLogoImage) */
-    static int32_t &UserLogoImage() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007B7698)); }
+    static int32_t &UserLogoImage() { return GAME_VAR(int32_t, 0x007B7698u); }
     /* 0x007B76C2: the select flag of the control 0x8C4, the local player's toggle (SelectFlag76C2) */
-    static uint8_t &SelectFlag76C2() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B76C2)); }
+    static uint8_t &SelectFlag76C2() { return GAME_VAR(uint8_t, 0x007B76C2u); }
     /* 0x007B765C: the record table of the settings screen (a pointer stored at the address) */
-    static Record *&Records() { return GAME_VAR(Record *, EXE_ADDRESS(0x007B765C)); }
+    static Record *&Records() { return GAME_VAR(Record *, 0x007B765Cu); }
     /* 0x00A31B00: the lower limit of a player's value (m_258) that gives the slot state 0 (the names are guesses: the value
        limits of Update, state 1 below PlayerValueLimitHigh, state 2 from there) */
-    static uint32_t &PlayerValueLimitLow() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31B00)); }
+    static uint32_t &PlayerValueLimitLow() { return GAME_VAR(uint32_t, 0x00A31B00u); }
     /* 0x00A31BF0: the upper limit of the same value; below it the slot state is 1, from it on 2 */
-    static uint32_t &PlayerValueLimitHigh() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31BF0)); }
+    static uint32_t &PlayerValueLimitHigh() { return GAME_VAR(uint32_t, 0x00A31BF0u); }
     /* one record of the slot table at 0x5FDD30 (eight records of 0x2C bytes): the slot number label of the slot, and the pair of slot controls at +0x24 */
     struct SlotRecord {
         int32_t label;        /* +0x00: the control of the slot number */
@@ -168,7 +168,7 @@ public:
         int32_t pairSecond;   /* +0x28 */
     };
     static_assert(sizeof(SlotRecord) == 0x2C, "SlotRecord is 0x2C bytes");
-    static const SlotRecord *SlotTable() { return reinterpret_cast<const SlotRecord *>(EXE_ADDRESS(0x005FDD30)); }
+    static const SlotRecord *SlotTable() { return reinterpret_cast<const SlotRecord *>(0x005FDD30u); }
     /* 0x53a2c0 (cdecl, no arguments; ret 0): the init of the open: the gate on, the slot -1, the texts, the slot pairs, the labels, the line list; CStateLobbyGameSettings_OpenInit.cpp */
     static void CC_CDECL OpenDialogInit();
 

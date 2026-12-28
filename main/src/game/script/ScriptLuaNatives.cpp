@@ -8,7 +8,6 @@
  *   The meanings of the table at 0x794110 and of the flag at 0x628594 are not known; the names are guesses.
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -42,7 +41,7 @@ int CC_CDECL S4R_LuaTableValueByKey(void)
     int key = (int)lua_tonumber(lua_getparam(1));
 
     for (int i = 0; i < 6; ++i) {
-        const int32_t *entry = reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x00794110u) + 24u * (uint32_t)i);
+        const int32_t *entry = reinterpret_cast<const int32_t *>(0x00794110u + 24u * (uint32_t)i);
         if (entry[0] == key) {
             holder->Select();
             return lua::PushNumberResult((double)entry[1]);
@@ -88,7 +87,7 @@ int CC_CDECL S4R_LuaCellObjectByte21(void)
 /* the debug flag byte at 0x628594 (0 or 1), set by the Lua command below */
 static uint8_t &DebugFlagByte()
 {
-    return GAME_VAR(uint8_t, EXE_ADDRESS(0x00628594u));
+    return GAME_VAR(uint8_t, 0x00628594u);
 }
 
 /* 0x4819B0 (cdecl, one Lua argument; plain ret). The byte at 0x628594 becomes 1 when the argument is not 0, else 0. The eax left

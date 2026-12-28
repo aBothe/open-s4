@@ -15,7 +15,6 @@
  * The owner-side calls stay original (listed at their FUN_ macros below). The owner is the sector AI; the agent works on its task
  * force `intruders` (+0x964), whose members are paired with intruding units through CAITaskForceMember::pairedId.
  */
-#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
 #include "s4.h"
@@ -33,10 +32,10 @@
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentIntruderCombat;
 
-#define AI_VTABLE_CAIAGENTINTRUDERCOMBAT ((const void *)EXE_ADDRESS(0x005F5D58))
+#define AI_VTABLE_CAIAGENTINTRUDERCOMBAT ((const void *)0x005F5D58u)
 static const char *IntruderName() { return "intruder combat"; } /* 'intruder combat' */
 /* six kinds (0x2E, 0x30, 0x31, 0x2F, 0x32, 0x2D), read by NextScan */
-static const uint32_t *IntruderKindTable() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065E760)); }
+static const uint32_t *IntruderKindTable() { return reinterpret_cast<const uint32_t *>(0x0065E760u); }
 
 #define AI_PLAYER_INDEX        0x0C    /* the player index, in the player's data object */
 
@@ -232,7 +231,7 @@ SAIIntruderIterator *SAIIntruderIterator::Init(uint32_t playerId, uint32_t kind,
         this->kind = kind;
     this->value = value;
     const uint32_t entry = SAIIntruderIterator::PlayerNodeIndex(playerId);
-    uint8_t *const nodeAddr = reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x008078B0u) + entry * 32u);
+    uint8_t *const nodeAddr = reinterpret_cast<uint8_t *>(0x008078B0u + entry * 32u);
     this->node = nodeAddr;
     if (*reinterpret_cast<const int32_t *>(nodeAddr) == 0) {
         this->cursor = 0;

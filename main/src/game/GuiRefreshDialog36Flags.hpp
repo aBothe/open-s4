@@ -17,14 +17,14 @@ void CC_CDECL S4R_RefreshDialog36Flags(void);
 namespace GuiRefreshDialog36Flags {
 
 /* 0x00A18128 */
-inline uint8_t &Dialog36BusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A18128)); }
+inline uint8_t &Dialog36BusyFlag() { return GAME_VAR(uint8_t, 0x00A18128u); }
 
 } /* namespace GuiRefreshDialog36Flags */
 
 namespace GuiRefreshDialog36Flags {
 
 /* 0x00A18130 */
-inline int32_t &Dialog36Key() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A18130)); }
+inline int32_t &Dialog36Key() { return GAME_VAR(int32_t, 0x00A18130u); }
 
 } /* namespace GuiRefreshDialog36Flags */
 

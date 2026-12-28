@@ -16,16 +16,16 @@
 namespace game::cheats {
 class CHJBMgr {
 public:
-    static CHJBMgr *&Current() { return GAME_VAR(CHJBMgr *, EXE_ADDRESS(0x00629BCC)); } /* the pointer at 0x629BCC (g_pCheats) */
-    static CHJBMgr &Instance() { return GAME_VAR(CHJBMgr, EXE_ADDRESS(0x0072C408)); } /* the object at 0x72C408 */
+    static CHJBMgr *&Current() { return GAME_VAR(CHJBMgr *, 0x00629BCCu); } /* the pointer at 0x629BCC (g_pCheats) */
+    static CHJBMgr &Instance() { return GAME_VAR(CHJBMgr, 0x0072C408u); } /* the object at 0x72C408 */
     /* the cheat code table's "enabled" override (0x629BC0): 1 / -1 after Validate, 0 off; -1 asks the table (ChatCheats.cpp) */
-    static int &CheatsAllowed() { return GAME_VAR(int, EXE_ADDRESS(0x00629BC0)); }
+    static int &CheatsAllowed() { return GAME_VAR(int, 0x00629BC0u); }
     /* the cached answer of Enabled() (0x629BC4): -1 not yet asked, else 0 / 1 */
-    static int &EnabledCache() { return GAME_VAR(int, EXE_ADDRESS(0x00629BC4)); }
+    static int &EnabledCache() { return GAME_VAR(int, 0x00629BC4u); }
     /* -1 after Reset, 0 after Activate (0x629BC8) */
-    static int &ResetFlag() { return GAME_VAR(int, EXE_ADDRESS(0x00629BC8)); }
+    static int &ResetFlag() { return GAME_VAR(int, 0x00629BC8u); }
     /* the player the cheat is on for, 0 none (0x72C41C) */
-    static int &ActivePlayer() { return GAME_VAR(int, EXE_ADDRESS(0x0072C41C)); }
+    static int &ActivePlayer() { return GAME_VAR(int, 0x0072C41Cu); }
     /* set to 1 when the cheat's graphics file 0x19 loaded (0xA329F5) */
     const void *vtable;    /* +0x00 */
     int         asker;     /* +0x04: the player who asked, 0 none */

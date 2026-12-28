@@ -3,7 +3,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "ExeImage.hpp"
 #include "../s4.h"
 
 namespace engine {
@@ -13,10 +12,10 @@ static const struct {
     size_t      size;
     const char *name;
 } kMoved[] = {
-    {reinterpret_cast<const void *>(EXE_ADDRESS(0x00805E28)), 4, "CAIResourceMap::StepCount"},
-    {reinterpret_cast<const void *>(EXE_ADDRESS(0x00805E2C)), 4, "CAIResourceMap::CachedThreshold"},
-    {reinterpret_cast<const void *>(EXE_ADDRESS(0x00869D40)), 4, "SpareWordPoolDword"},
-    {reinterpret_cast<const void *>(EXE_ADDRESS(0x009F8CAC)), 4, "WalkTables::CellResetPending"},
+    {reinterpret_cast<const void *>(0x00805E28u), 4, "CAIResourceMap::StepCount"},
+    {reinterpret_cast<const void *>(0x00805E2Cu), 4, "CAIResourceMap::CachedThreshold"},
+    {reinterpret_cast<const void *>(0x00869D40u), 4, "SpareWordPoolDword"},
+    {reinterpret_cast<const void *>(0x009F8CACu), 4, "WalkTables::CellResetPending"},
 };
 
 static const unsigned kCount = sizeof(kMoved) / sizeof(kMoved[0]);

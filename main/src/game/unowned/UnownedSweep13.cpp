@@ -1,6 +1,5 @@
 /* game/unowned/UnownedSweep13.cpp - the functions of sweep 13 with no identified owner (see UnownedSweep13.hpp). Every function
  * here keeps the original's argument order, its ret size and its eax result, where a caller could read it. */
-#include "engine/ExeImage.hpp"
 #include "game/unowned/UnownedSweep13.hpp"
 
 #include "game/map/Landscape.hpp"
@@ -36,7 +35,7 @@ uint32_t ScanCellBlockForPlacement(void *self, int32_t animalKind, int32_t cellK
             if (static_cast<int32_t>(kindNibble) != cellKind) {
                 continue;
             }
-            const bool accepted = ((uint8_t(CC_THISCALL *)(void *, uint32_t))EXE_ADDRESS(0x004177B0))(self, cell) != 0;
+            const bool accepted = ((uint8_t(CC_THISCALL *)(void *, uint32_t))0x004177B0u)(self, cell) != 0;
             if (!accepted) {
                 continue;
             }
@@ -48,7 +47,7 @@ uint32_t ScanCellBlockForPlacement(void *self, int32_t animalKind, int32_t cellK
             if (cellWords[cell] == 0) {
                 const uint32_t placeFirst = static_cast<uint32_t>(blockColumn) * 16u + column;
                 const uint32_t placeSecond = static_cast<uint32_t>(blockRow) * 16u + row;
-                return ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))EXE_ADDRESS(0x00415890))(
+                return ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x00415890u)(
                     self, static_cast<int32_t>(placeFirst), static_cast<int32_t>(placeSecond), animalKind);
             }
         }
@@ -108,7 +107,7 @@ bool ScanIndexedRecordsWithinLimits(void *self, uint32_t unusedArgument)
     const int32_t byteCount = static_cast<int32_t>(*reinterpret_cast<uintptr_t *>(bytes + 0x18C) -
                                                    reinterpret_cast<uintptr_t>(begin));
     const uint32_t wordCount = static_cast<uint32_t>(byteCount >> 1);
-    void *const *recordTable = reinterpret_cast<void *const *>(EXE_ADDRESS(0x00738A4C));
+    void *const *recordTable = reinterpret_cast<void *const *>(0x00738A4Cu);
     for (uint32_t index = 0; index < wordCount; ++index) {
         const uint32_t recordId = begin[index];
         const uint8_t *record = static_cast<const uint8_t *>(recordTable[recordId]);

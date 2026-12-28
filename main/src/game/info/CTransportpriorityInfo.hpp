@@ -17,12 +17,12 @@ class CTransportpriorityInfo : public CInfoRecord {
 public:
     /* The game's vtable of the class (slot 0: the shared Reset, slot 1: the size function); the constructor stores
        its address at +0x00. Not a vtable of ours. */
-    static inline const uint32_t kVTable = EXE_ADDRESS(0x005D7480);
+    static inline const uint32_t kVTable = 0x005D7480u;
     /* The record size: slot 1 of the class returns it (S4R_CTransportpriorityInfo_GetSize). */
     static constexpr uint32_t kSize = 0x88;
 
     /* The object of the original: the global at 0x007944C8. */
-    static CTransportpriorityInfo &Instance() { return GAME_VAR(CTransportpriorityInfo, EXE_ADDRESS(0x007944C8)); }
+    static CTransportpriorityInfo &Instance() { return GAME_VAR(CTransportpriorityInfo, 0x007944C8u); }
 
     /* 0x004A9220 (no arguments; ret): the constructor, vtable store, then +0x04 dword, +0x08 byte and +0x0C dword cleared (no +0x09..+0x0B writes). Named method, not a C++ constructor: the object
        is at a fixed address. */

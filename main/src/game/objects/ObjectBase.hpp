@@ -60,12 +60,12 @@ public:
     uint32_t GiveOwnIdTo(uint32_t objectIndex);
 
     /* the class's vtable in the binary */
-    static void *Vtable() { return reinterpret_cast<void *>(EXE_ADDRESS(0x005CBEE0)); }
+    static void *Vtable() { return reinterpret_cast<void *>(0x005CBEE0u); }
     /* the global that slot 0 (StampValue) returns */
-    static int &Stamp() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x006829F0)); }
+    static int &Stamp() { return *reinterpret_cast<int *>(0x006829F0u); }
     /* the attacker of the damage that is being dealt: NotifyWithValue (slot 7) sets it around SubHealth (slot 8), which gives it
        to CMapObjectMgr::Kill; 0 otherwise */
-    static int &Attacker() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x00732F68)); }
+    static int &Attacker() { return *reinterpret_cast<int *>(0x00732F68u); }
 
     /* 0x472A30 (thiscall, no arguments; ret 0): the object manager at 0x62C8DC gets this object's id in its slot 7
        (ObjectBase_Members.cpp; the callers are the role release paths) */

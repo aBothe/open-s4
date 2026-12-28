@@ -24,7 +24,6 @@
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition, MapCellRecordLow, MapCellRecordNibble,
  * MapCellIsRock.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/map/MapPosition.hpp"
@@ -46,13 +45,13 @@ namespace {
 using GeoRecord = CAIAgentGeologists::GeoRecord;
 
 /* the two 16-bit tables FillRecord reads (stride 4); the end index is clamped to kRecordEndClamp when it is kRecordEndLimit or more */
-const uint32_t kRecordStartTable = EXE_ADDRESS(0x0066E5BC);
-const uint32_t kRecordEndTable = EXE_ADDRESS(0x0066E5BE);
+const uint32_t kRecordStartTable = 0x0066E5BCu;
+const uint32_t kRecordEndTable = 0x0066E5BEu;
 constexpr uint32_t kRecordEndLimit = 0x4B;
 constexpr uint32_t kRecordEndClamp = 0x4A;
 /* the walk tables of NextCell: signed bytes with stride 4 (the x step at kCellDxTable, the y step at kCellDyTable) */
-const uint32_t kCellDxTable = EXE_ADDRESS(0x0066E6EC);
-const uint32_t kCellDyTable = EXE_ADDRESS(0x0066E6ED);
+const uint32_t kCellDxTable = 0x0066E6ECu;
+const uint32_t kCellDyTable = 0x0066E6EDu;
 
 /* boundary calls: the originals, with their conventions (thiscall with ecx = the object; the stack arguments as the listing) */
 

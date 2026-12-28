@@ -2,7 +2,7 @@
 """usage: datastructures.py <S4_Main.exe 2.50.1516> <data wipe log> ...
 
 Groups the to-do dwords of the data wipe test by the structure they likely belong to: the nearest address at or below a
-dword that the sources name with EXE_ADDRESS. Prints the groups by the number of accessed dwords. A guess: a member named
+dword that the sources name as a literal. Prints the groups by the number of accessed dwords. A guess: a member named
 on its own splits its structure, and a gap without a named start joins two.
 """
 import bisect
@@ -25,7 +25,7 @@ for path in glob.glob(os.path.join(HERE, "..", "main", "src", "**", "*.*"), recu
     if "versions" in path or not path.endswith((".cpp", ".hpp", ".h")):
         continue
     with open(path, encoding="latin-1") as source:
-        for address in re.findall(r"EXE_ADDRESS\(\s*0x([0-9A-Fa-f]+)", source.read()):
+        for address in re.findall(r"\b0x([0-9A-Fa-f]{6,8})[uU]\b", source.read()):
             address = int(address, 16)
             if first <= address < end:
                 named.setdefault(address, os.path.relpath(path, os.path.join(HERE, "..", "main", "src")).replace("\\", "/"))

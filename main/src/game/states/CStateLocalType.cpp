@@ -11,7 +11,6 @@
 /*
  * CStateLocalType.cpp - CStateLocalType, the "Single Player" screen (dialog 7): campaign / free game, AI level
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/CGameSettings.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -37,7 +36,7 @@ CGameState *CC_CDECL CStateLocalType::Create(int param) { return new CStateLocal
 CStateLocalType::CStateLocalType(int)
 {
     /* the game's vtable 0x005D9808 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005D9808);
+    *(void **)this = (void *)0x005D9808u;
     SetGuiModeIfNeeded();
     ::game::CGameSettings::ChosenAILevel() = ::game::CGameSettings::ConfiguredAILevel();
     Open();

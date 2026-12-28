@@ -22,20 +22,20 @@ int CC_CDECL S4R_CTextMsgHandler_TextIdByKey(const char *name);
 namespace game {
 class CTextMsgHandler {
 public:
-    static inline const uint32_t kVtable = EXE_ADDRESS(0x005F4F04); /* stored at +0x00 of the object */
-    static inline const uint32_t kInstance = EXE_ADDRESS(0x007D20E0); /* the global object (its owner is not named in the repo) */
+    static inline const uint32_t kVtable = 0x005F4F04u; /* stored at +0x00 of the object */
+    static inline const uint32_t kInstance = 0x007D20E0u; /* the global object (its owner is not named in the repo) */
     /* the maximum number of visible messages (0x65DCA0) */
-    static unsigned &MaxMessages() { return GAME_VAR(unsigned, EXE_ADDRESS(0x0065DCA0)); }
+    static unsigned &MaxMessages() { return GAME_VAR(unsigned, 0x0065DCA0u); }
     /* the shown time, halved into the message's timer (0x7D20C8) */
-    static int &MsgDuration() { return GAME_VAR(int, EXE_ADDRESS(0x007D20C8)); }
+    static int &MsgDuration() { return GAME_VAR(int, 0x007D20C8u); }
     /* counts the ticks until Age (every 20th) (0x7D2728) */
-    static int &MsgTickCount() { return GAME_VAR(int, EXE_ADDRESS(0x007D2728)); }
+    static int &MsgTickCount() { return GAME_VAR(int, 0x007D2728u); }
     /* {text pointer, classification} per visible message (0x7D20E8) */
-    static int *MsgArray() { return reinterpret_cast<int *>(EXE_ADDRESS(0x007D20E8)); }
+    static int *MsgArray() { return reinterpret_cast<int *>(0x007D20E8u); }
     /* the config section of the classification: "WARNINGMSG_CLASSIFICATION" (0x65DE70) */
     static const char *CfgSection() { return "WARNINGMSG_CLASSIFICATION"; }
     /* {key name, ?} per text id (0xEFC records) (0x5EABD4) */
-    static const char *const *KeyTable() { return reinterpret_cast<const char *const *>(EXE_ADDRESS(0x005EABD4)); }
+    static const char *const *KeyTable() { return reinterpret_cast<const char *const *>(0x005EABD4u); }
 
     /* 0x004F5810 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();

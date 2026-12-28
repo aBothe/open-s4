@@ -1,7 +1,6 @@
 /* CDiggerRole.cpp - CDiggerRole (CDiggerRole.hpp): 0x4475C0, 0x4475F0, 0x447600, 0x4475E0, 0x447740, 0x447750, 0x447770,
    0x4477A0, 0x4477F0, 0x447A10, 0x447980, 0x447A60, 0x4476D0 (the dump), 0x447D70 (LevelSiteCell, the cell check). Not rebuilt:
    the stream constructor (0x447630) and the base functions. The walk step 0x447AB0 is WalkStep. */
-#include "engine/ExeImage.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -85,7 +84,7 @@ void CDiggerRole::Dump(msvc6::OStream &stream)
 CDiggerRole *CDiggerRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)EXE_ADDRESS(0x005C6BBC);
+    *(void **)this = (void *)0x005C6BBCu;
     TargetHeight() = 0;
     Byte2E() = 0;
     return this;
@@ -94,7 +93,7 @@ CDiggerRole *CDiggerRole::Construct()
 /* 0x447600 (thiscall, one argument: the flags; ret 4; returns this). The base destructor 0x447620 only sets the vtable. */
 CDiggerRole *CDiggerRole::ScalarDeleting(unsigned flags)
 {
-    *(void **)this = (void *)EXE_ADDRESS(0x005C67A8);
+    *(void **)this = (void *)0x005C67A8u;
     if (flags & 1)
         game_delete(this);
     return this;
@@ -193,7 +192,7 @@ bool CDiggerRole::LevelSiteCell(game::simulation::ObjectBase *settler)
         offset += static_cast<uint32_t>(x - targetCellX) << 5;
         offset -= static_cast<uint32_t>(targetCellY);
         offset += static_cast<uint32_t>(y);
-        *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x006E803Du) + offset)) = 0;
+        *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x006E803Du + offset)) = 0;
         *flag = static_cast<uint8_t>(*flag & 0xEF);
         *flag = static_cast<uint8_t>(*flag & 0xDF);
     }
@@ -236,7 +235,7 @@ void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
     const int32_t width = game::map::Landscape::Get().Size();
     uint8_t *const cells = game::map::Landscape::Get().Bytes();
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
-    uint8_t *const grid = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x006E7E4Eu)));
+    uint8_t *const grid = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x006E7E4Eu));
 
     uint32_t counter = 0;
     for (;;) {
@@ -524,7 +523,7 @@ game::roles::settlers::CDiggerRole *game::roles::settlers::CDiggerRole::Construc
 {
     ISettlerRole::Load(stream);
     msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C6BBCu));
+    vtable = reinterpret_cast<void *>(0x005C6BBCu);
 
     unsigned version = 0;
     stream >> (&version);

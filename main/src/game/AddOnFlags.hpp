@@ -7,7 +7,7 @@
 namespace AddOnFlags {
 
 /* 0x00A15880: bit 0 is the add-on content available flag (set by the main menu, the random map parameters and the map settings) */
-inline uint8_t &Bits() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A15880)); }
+inline uint8_t &Bits() { return GAME_VAR(uint8_t, 0x00A15880u); }
 
 } /* namespace AddOnFlags */
 

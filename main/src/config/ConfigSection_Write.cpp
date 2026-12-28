@@ -52,7 +52,7 @@ constexpr int kSnprintfLimit = 0x1FF;
 /* the nil node of the section key maps (the tree's sentinel, shared by all sections) */
 ValueNode *KeyMapNil()
 {
-    return GAME_VAR(ValueNode *, EXE_ADDRESS(0x00A32B78));
+    return GAME_VAR(ValueNode *, 0x00A32B78u);
 }
 
 /* the element of a key node: the CConfigVar pointer at +0x1C (ValueNode::value holds it as a 32-bit word) */

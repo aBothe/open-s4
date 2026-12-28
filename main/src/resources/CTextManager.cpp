@@ -1,6 +1,4 @@
 /* resources/CTextManager.cpp - CTextManager: the constructor (0x4F4ED0). */
-#include "engine/ExeImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "resources/CTextManager.hpp"
 #include "io/CFile.hpp"
@@ -13,10 +11,10 @@ using msvc6::CatchTypeFrame; /* the CATCH_TYPE_TRY macro names it unqualified */
 
 namespace resources {
 
-/* the table of the text file: 0xEFC entries of 4 bytes (0x3BF0 bytes; 0xEAA entries on 2.50.1508), zeroed when first allocated */
+/* the table of the text file: 0xEFC entries of 4 bytes (0x3BF0 bytes), zeroed when first allocated */
 static uint32_t TableBytes()
 {
-    return engine::ForBuild<uint32_t>(0x3BF0u, 0x3AA8u);
+    return 0x3BF0u;
 }
 
 /* the try block of Load (0x4F5250): the file is opened, the table is allocated when it is null, the file's size is taken and a
@@ -72,9 +70,9 @@ CTextManager *CTextManager::Construct(int language)
     typedef int (CC_CDECL *SprintfFn)(char *, const char *, ...);
     typedef void (CC_CDECL *TraceFn)(unsigned, const char *, ...);
 
-    vtbl = reinterpret_cast<const void *>(EXE_ADDRESS(0x005F4DA0));
+    vtbl = reinterpret_cast<const void *>(0x005F4DA0u);
     char format[19];
-    __builtin_memcpy(format, reinterpret_cast<const void *>(EXE_ADDRESS(0x0065DB80)), sizeof format);
+    __builtin_memcpy(format, reinterpret_cast<const void *>(0x0065DB80u), sizeof format);
     BBSupportTracePrintF(1u,"Init strings for language %i...", language);
     const SprintfFn print = crt_sprintf; /* MSVCRT sprintf (the import slot 0x5C1780) */
     char path[32];
@@ -100,8 +98,8 @@ CTextManager *CTextManager::Construct(int language)
    never reads that slot again, so a local does the same here. */
 bool CTextManager::ExtractStrings(const uint8_t *data, int32_t length, bool append)
 {
-    const int32_t kVersion = engine::ForBuild<int32_t>(0x15, 0xF);
-    const int32_t kCount = engine::ForBuild<int32_t>(0xEFC, 0xEAA);
+    const int32_t kVersion = 0x15;
+    const int32_t kCount = 0xEFC;
 
     bool ok = true;
     const bool padMissing = !append;

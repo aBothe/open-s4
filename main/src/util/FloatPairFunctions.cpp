@@ -14,7 +14,7 @@ __attribute__((naked)) int32_t S4R_FloatPairSignCode(float, float)
         "fld dword ptr [esp + 4]\n\t"            /* 0051bb28 */
         "fadd dword ptr [esp + 8]\n\t"           /* 0051bb2c */
         "fst dword ptr [esp + 4]\n\t"            /* 0051bb30 */
-        "fcomp dword ptr [_S4R_ExeImage+0x1C5168]\n\t"         /* 0051bb34 */
+        "fcomp dword ptr [0x5C5168]\n\t"         /* 0051bb34 */
         "fnstsw ax\n\t"                          /* 0051bb3a */
         "test ah, 1\n\t"                         /* 0051bb3c */
         "je .L_51bb48\n\t"                       /* 0051bb3f */
@@ -24,7 +24,7 @@ __attribute__((naked)) int32_t S4R_FloatPairSignCode(float, float)
         "xor edx, edx\n\t"                       /* 0051bb48 */
         ".L_51bb4a:\n\t"
         "fld dword ptr [esp + 4]\n\t"            /* 0051bb4a */
-        "fcomp dword ptr [_S4R_ExeImage+0x1C5168]\n\t"         /* 0051bb4e */
+        "fcomp dword ptr [0x5C5168]\n\t"         /* 0051bb4e */
         "fnstsw ax\n\t"                          /* 0051bb54 */
         "test ah, 0x40\n\t"                      /* 0051bb56 */
         "je .L_51bb62\n\t"                       /* 0051bb59 */
@@ -33,7 +33,7 @@ __attribute__((naked)) int32_t S4R_FloatPairSignCode(float, float)
         ".L_51bb62:\n\t"
         "xor ecx, ecx\n\t"                       /* 0051bb62 */
         ".L_51bb64:\n\t"
-        "fcom dword ptr [_S4R_ExeImage+0x1C5168]\n\t"          /* 0051bb64 */
+        "fcom dword ptr [0x5C5168]\n\t"          /* 0051bb64 */
         "fnstsw ax\n\t"                          /* 0051bb6a */
         "test ah, 1\n\t"                         /* 0051bb6c */
         "je .L_51bb78\n\t"                       /* 0051bb6f */
@@ -97,12 +97,12 @@ __attribute__((naked)) float S4R_HexDistanceFloat(float, float)
         "push ecx\n\t"                           /* 0051bcd0 */
         "fld dword ptr [esp + 8]\n\t"            /* 0051bcd1 */
         "push esi\n\t"                           /* 0051bcd5 */
-        "mov eax, offset _S4R_ExeImage+0x1B043E\n\t"                  /* 0051bcd6 (call of the stub 0x5b043e = _ftol; the stub is loaded into eax first, as the
+        "mov eax, 0x5B043E\n\t"                  /* 0051bcd6 (call of the stub 0x5b043e = _ftol; the stub is loaded into eax first, as the
                                                     direct absolute call crashes the assembler here; _ftol reads st0 only) */
         "call eax\n\t"                           /* 0051bcd6 (_ftol: the truncated first argument, in eax) */
         "fld dword ptr [esp + 0x10]\n\t"         /* 0051bcdb */
         "mov esi, eax\n\t"                       /* 0051bcdf */
-        "mov eax, offset _S4R_ExeImage+0x1B043E\n\t"                  /* 0051bce1 (the stub 0x5b043e = _ftol, as above) */
+        "mov eax, 0x5B043E\n\t"                  /* 0051bce1 (the stub 0x5b043e = _ftol, as above) */
         "call eax\n\t"                           /* 0051bce1 (_ftol: the truncated second argument, in eax) */
         "fld dword ptr [esp + 0xc]\n\t"          /* 0051bce6 */
         "fabs\n\t"                               /* 0051bcea */

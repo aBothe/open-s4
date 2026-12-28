@@ -6,7 +6,6 @@
  * settler when the kind is below 67 (CSettlers::AddSettler with count 0). Last, the chunk is released (CMapFile::ReleaseChunk).
  * The original's eax after the release is the release's result (the address of a local); it is returned as is.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/simulation/CSettlers.hpp"
 #include "game/simulation/AddToOwnerBucket.hpp"
@@ -24,7 +23,7 @@ constexpr uint32_t RECORD_OFFSET_KIND = 4;
 constexpr uint32_t RECORD_OFFSET_PLAYER = 5;
 constexpr uint32_t KIND_BUCKET_BASE = 200; /* kinds from 200 on are owner bucket entries of kind - 200 */
 constexpr uint32_t SETTLER_KIND_COUNT = 67; /* kinds below 67 are settlers (the grids have 67 columns) */
-const uint32_t OWNER_TABLES_ADDR = EXE_ADDRESS(0x00731EF8u);
+const uint32_t OWNER_TABLES_ADDR = 0x00731EF8u;
 constexpr uint32_t PRODUCT_KIND_NONE = 0xFFFFFFFFu;
 
 /* little-endian reads of the record fields (the records are not aligned) */

@@ -18,14 +18,14 @@
 
 namespace game::info {
 
-#define VTBL_CInstallationInfo  ((const void *)EXE_ADDRESS(0x005DBCA0))
+#define VTBL_CInstallationInfo  ((const void *)0x005DBCA0u)
 
 class CInstallationInfo {
 public:
     const void *vtable;   /* +0x00: VTBL_CInstallationInfo (the constructor stores it); the object has no other data */
 
     /* The one object, at its fixed address (0x7B89EC). */
-    static CInstallationInfo &Instance() { return *reinterpret_cast<CInstallationInfo *>(EXE_ADDRESS(0x007B89EC)); }
+    static CInstallationInfo &Instance() { return *reinterpret_cast<CInstallationInfo *>(0x007B89ECu); }
 
     /* 0x4E1990 (thiscall, ret 0): the constructor; stores the vtable. */
     void Construct();

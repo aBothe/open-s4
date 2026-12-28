@@ -15,7 +15,6 @@
  * the code step 0x4CE440, the body 0x4CD690 (DtorBody) and the ctor 0x4CD0A0 (Construct, ConstructTail).
  * Slot 3 0x4CDB60 is in CStateLobbyGameSettings_Update.cpp. The state code 0x4CF410 is CGameSettings::StateCode.
  */
-#include "engine/ExeImage.hpp"
 #include "game/net/CGameHost.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
@@ -50,9 +49,9 @@ using ::game::states::lobby::RunFrame;
 /* the MSVCP60 assign that the listing of ClearTexts calls (basic_string::_Copy(unsigned), thiscall, one argument) */
 /* the library's destructor of a std::string (char), called once per string of the array at +0x41D0 (its IAT slot) */
 /* boundary: the element constructor of a player record (SLobbyPlayerSlot, 0x4D0550, thiscall, ret 0; original) */
-#define GS_RECORD_CTOR          ((void(CC_THISCALL *)(void *))EXE_ADDRESS(0x004D0550))
+#define GS_RECORD_CTOR          ((void(CC_THISCALL *)(void *))0x004D0550u)
 /* the MSVCP60 default constructor of std::string (0x5C14CC, the element constructor of the listing's vector construction) */
-#define GS_STRING_DEFAULT_CTOR  ((void(CC_THISCALL *)(void *))IAT_PTR(EXE_ADDRESS(0x005C14CC)))
+#define GS_STRING_DEFAULT_CTOR  ((void(CC_THISCALL *)(void *))IAT_PTR(0x005C14CCu))
 
 namespace game::states::lobby {
 
@@ -116,7 +115,7 @@ bool CStateLobbyGameSettings::Run()
 void CC_CDECL CStateLobbyGameSettings::RedrawStep()
 {
     void *lobby = msvc6::RTDynamicCast(
-        ::game::states::CGameState::Current(), 0, (const void *)EXE_ADDRESS(0x00651678), (const void *)EXE_ADDRESS(0x006525E0), 0);
+        ::game::states::CGameState::Current(), 0, (const void *)0x00651678u, (const void *)0x006525E0u, 0);
     if (lobby != NULL) {
         void **vt = *(void ***)lobby;
         ((void (CC_THISCALL *)(void *, int))vt[3])(lobby, 1);
@@ -159,7 +158,7 @@ void CStateLobbyGameSettings::AddNamedLine(const wchar_t *name, const wchar_t *t
 void CC_CDECL CStateLobbyGameSettings::ShowNamedLine(const wchar_t *name, const wchar_t *text)
 {
     void *lobby = msvc6::RTDynamicCast(
-        ::game::states::CGameState::Current(), 0, (const void *)EXE_ADDRESS(0x00651678), (const void *)EXE_ADDRESS(0x006525E0), 0);
+        ::game::states::CGameState::Current(), 0, (const void *)0x00651678u, (const void *)0x006525E0u, 0);
     if (lobby != NULL) {
         void **vt = *(void ***)lobby;
         ((void (CC_THISCALL *)(void *, int))vt[3])(lobby, 1);
@@ -262,14 +261,14 @@ static void CC_THISCALL CStateLobbyGameSettings_DestroyRecord(void *record)
  * assigns m_name at record +4 (its buffer pointer at +8). Not resolved here: the original's behaviour is kept by calling it. */
 void CStateLobbyGameSettings::DtorBody()
 {
-    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x005D9460)));
+    StoreVtable(this, reinterpret_cast<const void *>(0x005D9460u));
     if (CStateLobbyGameSettings::SkipApply() != 0 && CStateLobbyGameSettings::ApplyOnDtor() != 0)
         ApplyChange(0, 0);
     engine::IGuiEngine::Current()->CloseDialog(m_dialog);
     ClearTexts();
     msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), (int32_t)(sizeof(m_texts) / sizeof(m_texts[0])), msvcp_string_dtor);
     msvc6::EhVectorDestructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, CStateLobbyGameSettings_DestroyRecord);
-    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x005D816C)));
+    StoreVtable(this, reinterpret_cast<const void *>(0x005D816Cu));
 }
 
 /* the logo directory "Logo\Current" assigned to a string: Grow (keep), copy, Eos (the listing's inline assign) */
@@ -348,7 +347,7 @@ static bool CopyLogosAndCheckCompiler(const msvc6::MsvcString *texts)
 CStateLobbyGameSettings *CStateLobbyGameSettings::Construct(int flag)
 {
     const int32_t textCount = static_cast<int32_t>(sizeof(m_texts) / sizeof(m_texts[0]));
-    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x005D816C)));
+    StoreVtable(this, reinterpret_cast<const void *>(0x005D816Cu));
     msvc6::EhVectorConstructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, GS_RECORD_CTOR, CStateLobbyGameSettings_DestroyRecord);
     msvc6::UnwindGuard destroyRecords([this] {
         msvc6::EhVectorDestructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, CStateLobbyGameSettings_DestroyRecord);
@@ -357,7 +356,7 @@ CStateLobbyGameSettings *CStateLobbyGameSettings::Construct(int flag)
     msvc6::UnwindGuard destroyTexts([this] {
         msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), textCount, msvcp_string_dtor);
     });
-    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x005D9460)));
+    StoreVtable(this, reinterpret_cast<const void *>(0x005D9460u));
     ConstructTail(flag);
     destroyTexts.Dismiss();
     destroyRecords.Dismiss();

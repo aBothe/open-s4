@@ -20,7 +20,6 @@
 /* CStateGame_GuiSet.cpp - CStateGame::LoadRaceGuiSet, the race's GUI set and the in-game GUI */
 #include "s4.h"
 #include "UnwindGuard.hpp"
-#include "addons/CGoldPlusCompatibility.hpp"
 #include "addons/SStartScreens.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/CPlayerManager.hpp"
@@ -69,7 +68,6 @@ void CStateGame::LoadRaceGuiSet()
     ::addons::SStartScreens::GuiSet() = game_new(S4R_CFileEx_GetSize(&f));
     S4R_CFileEx_Read(FileEx_Base(&f), ::addons::SStartScreens::GuiSet(), 1, S4R_CFileEx_GetSize(&f), FILEEX_H, 0x6E);
     S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
-    ::addons::CGoldPlusCompatibility::AdaptRaceGuiSet(::addons::SStartScreens::GuiSet()); /* not in the original */
 
     if (!SetupGui(::addons::SStartScreens::GuiSet())) {
         util::ShowMessage(util::SAppGlobals::MainWindow(), "Error initializing User Interface!\nFehler beim Erstellen des User Interfaces!",

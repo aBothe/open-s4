@@ -9,7 +9,6 @@
 /*
  * Landscape.cpp - Landscape::UpdateCellGround, original 0x4019E0 (cdecl, one argument, ret 0). No EH frame.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -178,8 +177,8 @@ bool NeighboursFree(int32_t x, int32_t y)
     const int32_t w = land.Size();
     const uint8_t *const flags = land.CellFlags();
     for (uint32_t i = 0; i < 7; ++i) {
-        const int8_t dx = *reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6ECu) + 4u * i);
-        const int8_t dy = *reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6EDu) + 4u * i);
+        const int8_t dx = *reinterpret_cast<const int8_t *>(0x0066E6ECu + 4u * i);
+        const int8_t dy = *reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * i);
         const int32_t index = (y + dy) * w + x + dx;
         if ((flags[index] & 0x7F) != 0)
             return false;
@@ -443,7 +442,7 @@ int32_t Landscape::CellFlag4Clear(int32_t x, int32_t y)
 /* 0x438860 (cdecl, one argument; ret 0; the names and the table are guesses): see Landscape.hpp. */
 uint8_t *Landscape::RecordOrFirst(int32_t index)
 {
-    const uintptr_t kRecordTable = EXE_ADDRESS(0x00629228u);
+    const uintptr_t kRecordTable = 0x00629228u;
     constexpr int32_t kRecordCount = 27;
     if (index <= 0 || index >= kRecordCount)
         return reinterpret_cast<uint8_t *>(kRecordTable);

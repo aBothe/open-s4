@@ -9,7 +9,6 @@
  *   Verification: build; checkrets 0 mismatches; Romans 1 seed trace identical with the pool hooks left out; a quick
  *   save of the rebuild loads in the original.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/BlockPool.hpp"
 #include "util/GameHeap.hpp"

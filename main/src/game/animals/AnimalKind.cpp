@@ -8,14 +8,13 @@
 /*
  * AnimalKind.cpp - the kind table of the animals (AnimalKind.hpp): 0x415300, 0x4152E0 and the name lookup 0x4F31C0.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/animals/AnimalKind.hpp"
 
 namespace game {
 namespace animals {
 
-#define KIND_NAMES   ((const char **)EXE_ADDRESS(0x005F271C)) /* name pointers, eight bytes apart (two dwords per entry) */
+#define KIND_NAMES   ((const char **)0x005F271Cu) /* name pointers, eight bytes apart (two dwords per entry) */
 
 /* 0x415300 (stdcall, one argument) */
 AnimalKind *FindKind(int index)

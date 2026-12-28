@@ -37,7 +37,6 @@
  * The embedded sub-objects are called through their own vtables as stdcall (the object, then the stream): Load through slot 0
  * (group 1) and slot 3 (group 2); Save through slot 1 (group 1) and slot 4 (group 2).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
@@ -68,7 +67,7 @@ using game::ai::sectors::CAINormalSectorAI;
 namespace {
 
 /* the per-sector flag bytes: 95 dwords per sector number, so 380 bytes per sector; bit 0 selects the flagged path of Slot1 */
-const uint32_t kSectorFlagTable = EXE_ADDRESS(0x00805F4C);
+const uint32_t kSectorFlagTable = 0x00805F4Cu;
 const uint32_t kSectorFlagStride = 380;
 
 /* the flag byte of the sector's table entry (the first byte of its 380-byte block; bit 0 selects the flagged path) */
@@ -99,7 +98,7 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 /* the global dword at 0x7D8950 (the counter used by record type 28) */
 uint32_t &GlobalCounter7D8950()
 {
-    return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x007D8950));
+    return *reinterpret_cast<uint32_t *>(0x007D8950u);
 }
 
 } /* namespace */
@@ -117,7 +116,7 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
     /* the five value lists: the vtable, then 0x50B510 */
     static const uint32_t kLists[5] = {kPart108, kPart294, kPart420, kPart5AC, kPart738};
     for (uint32_t i = 0; i < 5; ++i) {
-        *reinterpret_cast<uint32_t *>(base + kLists[i]) = EXE_ADDRESS(0x005F73FCu);
+        *reinterpret_cast<uint32_t *>(base + kLists[i]) = 0x005F73FCu;
         reinterpret_cast<CAIKeyedRecordList *>(base + kLists[i])->Reset();
     }
 
@@ -126,7 +125,7 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
     for (uint32_t i = 0; i < 7; ++i) {
         reinterpret_cast<taskforce::CAITaskForce *>(base + kForces[i])->Construct(
             *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC), 1, 1, 0x80000000u);
-        *reinterpret_cast<uint32_t *>(base + kForces[i]) = EXE_ADDRESS(0x005F6958u);
+        *reinterpret_cast<uint32_t *>(base + kForces[i]) = 0x005F6958u;
     }
 
     /* the agents; the named ones are a CAIAgent with +0x24 cleared and their own vtable */
@@ -137,22 +136,22 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
     };
     reinterpret_cast<agents::CAIAgentAttack *>(base + kPartAF4)->Ctor();
     reinterpret_cast<agents::CAIAgentEvalDefence *>(base + kPartB44)->Ctor();
-    agent(kPartB70, EXE_ADDRESS(0x0065FD04u), EXE_ADDRESS(0x005F73E4u)); /* offence evaluation */
-    agent(kPartB98, EXE_ADDRESS(0x0065FCF8u), EXE_ADDRESS(0x005F73CCu)); /* geologists */
-    agent(kPartBC0, EXE_ADDRESS(0x0065FCECu), EXE_ADDRESS(0x005F73B4u)); /* gardeners */
+    agent(kPartB70, 0x0065FD04u, 0x005F73E4u); /* offence evaluation */
+    agent(kPartB98, 0x0065FCF8u, 0x005F73CCu); /* geologists */
+    agent(kPartBC0, 0x0065FCECu, 0x005F73B4u); /* gardeners */
     reinterpret_cast<agents::CAIAgentIntruderCombat *>(base + kPartBE8)->Ctor();
-    agent(kPartC14, EXE_ADDRESS(0x0065FCE0u), EXE_ADDRESS(0x005F739Cu)); /* moving home */
+    agent(kPartC14, 0x0065FCE0u, 0x005F739Cu); /* moving home */
     S4R_CAIAgentNormalSector_Ctor_505F10(reinterpret_cast<agents::CAIAgent *>(base + kPartC3C));
     S4R_CAIAgentRecruitment_Ctor(reinterpret_cast<game::ai::agents::CAIAgentRecruitment *>(base + kPartC84));
-    agent(kPartCB0, EXE_ADDRESS(0x0065FCCCu), EXE_ADDRESS(0x005F7384u)); /* suicide missions */
+    agent(kPartCB0, 0x0065FCCCu, 0x005F7384u); /* suicide missions */
     reinterpret_cast<agents::CAIAgentSquads *>(base + kPartCD8)->Ctor();
-    agent(kPartD00, EXE_ADDRESS(0x0065FCC4u), EXE_ADDRESS(0x005F736Cu)); /* thieves */
-    agent(kPartD28, EXE_ADDRESS(0x0065FCB0u), EXE_ADDRESS(0x005F7354u)); /* tower occupation */
+    agent(kPartD00, 0x0065FCC4u, 0x005F736Cu); /* thieves */
+    agent(kPartD28, 0x0065FCB0u, 0x005F7354u); /* tower occupation */
 
     *reinterpret_cast<uint32_t *>(base + kChildCount) = 0;
     for (uint32_t i = 0; i < 0x200; ++i)
         reinterpret_cast<uint32_t *>(base + kChildren)[i] = 0;
-    vptr = EXE_ADDRESS(0x005F7324u);
+    vptr = 0x005F7324u;
 
     const uint32_t owner = *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC);
     /* 0x50C2F0 (thiscall, three stack arguments: a player mask, 0x2E, 0x30; ret 0xC): the two cursors at +0xD50 and +0xD74 */

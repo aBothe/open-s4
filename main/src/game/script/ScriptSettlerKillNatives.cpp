@@ -20,7 +20,6 @@
  *   (0x476070) is called with the cell's id.
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
@@ -46,7 +45,7 @@ SLuaHolder *CurrentLuaHolder()
 /* the walk's end for a kind: the word of the table 0x66E5BE at 4 bytes per kind */
 uint32_t WalkEndOfKind(uint32_t kind)
 {
-    return *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BEu) + 4u * kind);
+    return *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * kind);
 }
 
 }

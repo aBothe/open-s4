@@ -342,14 +342,14 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot3(game::simulation::Object
     const uint8_t *table = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(tableEntry) + 0x2C4);
 
     game::tasks::CEntityEvent ev;
-    ev.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u));
+    ev.vtbl = reinterpret_cast<void *>(0x005C2524u);
     ev.event = 3;
     ev.type = 0;
     ev.data0 = 0;
     ev.data1 = table[index];
     ev.data2 = 0;
     target->CallPostEvent(&ev);
-    ev.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u)); /* the original stores the vtable again before the next call */
+    ev.vtbl = reinterpret_cast<void *>(0x005C2524u); /* the original stores the vtable again before the next call */
     CallSlot18(obj, 1);
 }
 
@@ -555,7 +555,7 @@ game::roles::buildings::CWorkUpBuildingRole *game::roles::buildings::CWorkUpBuil
         idsEnd = nullptr;
         idsCap = 0;
     });
-    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C4E30));
+    vtable = reinterpret_cast<void *>(0x005C4E30u);
 
     uint32_t version = 0;
     stream >> (&version);

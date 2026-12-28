@@ -16,7 +16,6 @@
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
-#include "engine/ForBuild.hpp"
 #include "game/GuiRefreshGameClock.hpp"
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateEndStatistic.hpp"
@@ -34,13 +33,12 @@ namespace {
 
 constexpr int      kEcoStatisticDialog = 0x16;
 constexpr unsigned kEventEcoClose      = 0x77;  /* CMD_ECO_CLOSE of CStateEcoStatistic.cpp */
-/* the control and text IDs of 2.50.1508 are one lower than those of the 2.50.1516 reference build */
-unsigned ControlClose()     { return engine::ForBuild(0xA78u, 0xA77u); }
-unsigned ControlClockOff()  { return engine::ForBuild(0xA81u, 0xA80u); }
-unsigned ControlClockOn()   { return engine::ForBuild(0xA82u, 0xA81u); }
-unsigned ControlStatistic() { return engine::ForBuild(0xAEBu, 0xAEAu); }
+unsigned ControlClose()     { return 0xA78u; }
+unsigned ControlClockOff()  { return 0xA81u; }
+unsigned ControlClockOn()   { return 0xA82u; }
+unsigned ControlStatistic() { return 0xAEBu; }
 /* the text that the file manager gets for control 0xAEB */
-int TextStatistic()         { return engine::ForBuild(0xACE, 0xACD); }
+int TextStatistic()         { return 0xACE; }
 
 /* 0x542E5D (control 0xAEB): the click sound, then the text through the file manager into a string and the object 0x653FA8 */
 void SendStatisticText(int param)
@@ -74,7 +72,6 @@ bool CC_CDECL CStateEcoStatistic::DialogProc(int event, int ctrl, int param)
         S4R_GuiSound(Bit16((unsigned)ctrl));
         return true;
     case GUI_EVENT_CLICK: {
-        /* if chain: the control IDs are runtime values (engine::ForBuild), so they cannot be case labels */
         const unsigned control = (unsigned)ctrl & WORD_MASK;
         if (control == ControlClose()) {
             S4R_GuiSound(SOUND_CLICK);

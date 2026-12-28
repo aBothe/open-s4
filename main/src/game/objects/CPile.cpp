@@ -11,7 +11,6 @@
  * 0x419C70, the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0. The debug dump (slot 1, 0x419EF0)
  * is rebuilt too (Dump), the getter (slot 0, 0x419C40) and the helpers that the bodies call by address (see the macros below) stay original.
  */
-#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/CellRecordMap.hpp"
 #include "game/info/CPlayerInfo.hpp"
@@ -49,7 +48,7 @@ namespace game::simulation {
 /* the record table of GfxGetObjectImage3 (0xB4 dwords), and the two bytes the record copies to (+0x0A and a flag) */
 #define PILE_RECORD_DWORDS    0xB4u
 
-#define CPILE_VTBL            ((void *)EXE_ADDRESS(0x005C3A80))   /* CPile */
+#define CPILE_VTBL            ((void *)0x005C3A80u)   /* CPile */
 /* the cell arrays the constructor marks (the original's 0x681E04 and 0x681CF0 are byte arrays by the cell index; their names
    are not known) and the cells per row (0x6829A8) */
 
@@ -714,7 +713,7 @@ void game::simulation::CPile::ReleaseFromWorld()
     cellFlags[cell] = (uint8_t)(cellFlags[cell] & 0xFD);
 
     /* the CEntityEvent of the original's local: vtable 0x5C2524, event 9, type 0, data0 = the id, data1 and data2 zero */
-    CEntityEvent event = {(void *)EXE_ADDRESS(0x005C2524), 9, 0, static_cast<int>(id), 0, 0};
+    CEntityEvent event = {(void *)0x005C2524u, 9, 0, static_cast<int>(id), 0, 0};
     subRecord.VisitSlot20(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&event)));
     subRecord.VisitSlot17();
     game::simulation::CMapObjectMgr::Current()->UnregisterFromLogicUpdate(managerAnswer, static_cast<int>(id));

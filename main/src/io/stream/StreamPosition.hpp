@@ -17,7 +17,7 @@ struct StreamPosition {
     uint32_t pad14;
 
     /* std::mbstate_t _Stz of the exe's fpos template (a static of S4_Main) */
-    static int &ZeroState() { return GAME_VAR(int, EXE_ADDRESS(0x00A34100)); }
+    static int &ZeroState() { return GAME_VAR(int, 0x00A34100u); }
 
     /* 0x410800 (the fpos(streamoff) constructor, inlined at most sites): the file position is std::_Fpz, the state _Stz read
        under a _Lockit */

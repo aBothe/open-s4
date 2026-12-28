@@ -2,7 +2,6 @@
  * @file UnownedBuildingInfoStatics_Sweep1.cpp
  * @brief game::unnamed functions around the static BuildingInfoOnce object at 0x68CFAC and the NameValueMapHolder read (UnownedBuildingInfoStatics_Sweep1.hpp).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/unnamed/UnownedBuildingInfoStatics_Sweep1.hpp"
 #include "game/names/NameValueMapHolder.hpp"
@@ -19,13 +18,13 @@ typedef void(CC_THISCALL *BuildingInfoOnceLoadFn)(void *self, bool argument);
 namespace {
 
 /* the static BuildingInfoOnce object (see the file header) */
-inline void *BuildingInfoOnceObject() { return reinterpret_cast<void *>(EXE_ADDRESS(0x0068CFACu)); }
+inline void *BuildingInfoOnceObject() { return reinterpret_cast<void *>(0x0068CFACu); }
 }
 
 /* 0x420950 (thiscall; ret 0; eax = self) */
 void *ResetBuildingInfoRowsThenReturnSelf(void *self)
 {
-    reinterpret_cast<ResetBuildingInfoRowsFn>(EXE_ADDRESS(0x00420970u))(self);
+    reinterpret_cast<ResetBuildingInfoRowsFn>(0x00420970u)(self);
     return self;
 }
 
@@ -38,7 +37,7 @@ void ClearFlagByteAt6E4F74()
 /* 0x425D40 (ret 0): static object 0x68CFAC, argument false */
 void LoadStaticBuildingInfoOnceWithFalse()
 {
-    reinterpret_cast<BuildingInfoOnceLoadFn>(EXE_ADDRESS(0x00420B10u))(BuildingInfoOnceObject(), false);
+    reinterpret_cast<BuildingInfoOnceLoadFn>(0x00420B10u)(BuildingInfoOnceObject(), false);
 }
 
 /* 0x423900 (ret 0): nothing */

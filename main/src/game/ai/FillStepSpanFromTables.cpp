@@ -3,7 +3,6 @@
  * is read as 0x4A (an unsigned compare); out[3] = the word of the table 0x66E5BC at index a2 (no clamp). The table words are
  * loaded with the high half of the dword cleared. The table 0x66E5BE is CellOffsetTable::LastStepOfRing; 0x66E5BC is not named
  * there and is read by its address. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/FillStepSpanFromTables.hpp"
 
@@ -11,8 +10,8 @@ namespace game::ai {
 
 namespace {
 
-const uintptr_t kLastStepTableAddress = EXE_ADDRESS(0x0066E5BEu);
-const uintptr_t kSecondTableAddress = EXE_ADDRESS(0x0066E5BCu);
+const uintptr_t kLastStepTableAddress = 0x0066E5BEu;
+const uintptr_t kSecondTableAddress = 0x0066E5BCu;
 constexpr uint32_t kLastStepClampLimit = 0x4Bu;
 constexpr uint32_t kLastStepClampValue = 0x4Au;
 

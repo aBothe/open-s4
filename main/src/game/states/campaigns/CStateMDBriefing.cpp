@@ -10,7 +10,6 @@
  * screens, procedure 0x5452D0). OK loads the mission map and starts the game; Esc and the back button return to the
  * campaign screen that pushed the briefing (CStateMDCampaigns / the Mission CD campaign states).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
@@ -86,8 +85,8 @@ static const char *const kMdMapFormats[MD_MAP_FORMAT_COUNT] = {
    subtitle, text, picture text, title; field f of mission m is base[f * missions + m] (the missions per campaign:
    5, 5, 5, 3, 3, 1). The bonus campaign has one mission. */
 static const int *const kMdTextBase[MD_MAP_FORMAT_COUNT] = {
-    (const int *)EXE_ADDRESS(0x00653084), (const int *)EXE_ADDRESS(0x006530D4), (const int *)EXE_ADDRESS(0x00653124),
-    (const int *)EXE_ADDRESS(0x00653174), (const int *)EXE_ADDRESS(0x006531A4), (const int *)EXE_ADDRESS(0x006531D4),
+    (const int *)0x00653084u, (const int *)0x006530D4u, (const int *)0x00653124u,
+    (const int *)0x00653174u, (const int *)0x006531A4u, (const int *)0x006531D4u,
 };
 static const int kMdMissions[MD_MAP_FORMAT_COUNT] = {5, 5, 5, 3, 3, 1};
 
@@ -105,7 +104,7 @@ CGameState *CC_CDECL CStateMDBriefing::Create(int param) { return new CStateMDBr
 CStateMDBriefing::CStateMDBriefing(int param)
 {
     /* the game's vtable 0x005D9BBC replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005D9BBC);
+    *(void **)this = (void *)0x005D9BBCu;
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_BRIEFING_DLG, (int)(uintptr_t)DialogProc);

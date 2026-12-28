@@ -6,7 +6,6 @@
  */
 
 /* CTextScroller.cpp - CTextScroller (CTextScroller.hpp): the text scroller of the briefing and other dialogs */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "game/CTextScroller.hpp"

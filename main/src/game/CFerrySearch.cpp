@@ -7,7 +7,6 @@
  */
 
 /* CFerrySearch.cpp - CFerrySearch (CFerrySearch.hpp, a guess): 0x46C610 (Find) */
-#include "engine/ExeImage.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/RttiTypes.hpp"
@@ -26,7 +25,7 @@ namespace {
 /* a word per cell: the object id that occupies it */
 /* the original's __RTDynamicCast import (a jump to the runtime) and its type descriptors */
 #define FERRY_RTDYNAMICCAST  msvc6::RTDynamicCast
-#define FERRY_DST_TYPE       ((const void *)EXE_ADDRESS(0x0062A028))
+#define FERRY_DST_TYPE       ((const void *)0x0062A028u)
 
 }
 

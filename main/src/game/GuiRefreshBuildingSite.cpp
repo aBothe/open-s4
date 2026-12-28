@@ -1,7 +1,6 @@
 /* game/GuiRefreshBuildingSite.cpp - GUI refresh of the building site statistic (0x527850, dialog 0xE; the refresh of type 1 in
    CGuiEventHandler_Panels.cpp). The statistics block at 0x794AF0 is written by CBuildingSiteRole slot 22 (0x42D4F0); the bytes read here
    are the accessors of CBuildingSiteRole.hpp. The images and the type text come from game::GuiKindImages. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshBuildingSite.hpp"
 #include "game/GuiKindImages.hpp"
@@ -47,7 +46,7 @@ struct RowControls {
     int32_t image;
 };
 static_assert(sizeof(RowControls) == 8, "RowControls: two dwords per row");
-const RowControls *RowControlTable() { return reinterpret_cast<const RowControls *>(EXE_ADDRESS(0x005F9CF0)); }
+const RowControls *RowControlTable() { return reinterpret_cast<const RowControls *>(0x005F9CF0u); }
 
 /* the tooltip ids of a material kind: 20 bytes per kind at 0x5F99A0, the first two dwords are the ids (the rest is not read here) */
 struct MaterialTip {
@@ -58,7 +57,7 @@ struct MaterialTip {
 static_assert(sizeof(MaterialTip) == 20, "MaterialTip: 20 bytes per kind");
 const MaterialTip &TipOf(int32_t kind)
 {
-    const uint32_t address = EXE_ADDRESS(0x005F99A0u) + static_cast<uint32_t>(kind) * 20u;
+    const uint32_t address = 0x005F99A0u + static_cast<uint32_t>(kind) * 20u;
     return *reinterpret_cast<const MaterialTip *>(static_cast<uintptr_t>(address));
 }
 

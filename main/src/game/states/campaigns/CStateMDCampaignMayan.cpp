@@ -10,7 +10,6 @@
  * start screens). Factory 0x4D9610, ctor 0x4D9670, dtor 0x4D9700/0x4D9720, Run 0x4D98D0, HandleEvent 0x4D9770,
  * Open 0x4D9940, InitButtons 0x5456B0, DialogProc 0x5457F0 (all original addresses).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/CMissionCD.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -60,7 +59,7 @@ CGameState *CC_CDECL CStateMDCampaignMayan::Create(int unused) { return new CSta
 CStateMDCampaignMayan::CStateMDCampaignMayan(int)
 {
     /* the game's vtable 0x005D9CA0 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005D9CA0);
+    *(void **)this = (void *)0x005D9CA0u;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);

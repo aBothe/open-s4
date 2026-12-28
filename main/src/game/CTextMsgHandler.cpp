@@ -14,8 +14,6 @@
  * (Refresh, event 0x267 / 0x268 / 0x279 / 0x27A with the texts and classifications in an array at
  * 0x7D20E8). Their timers run down every 20th tick (HandleEvent, event 0x15).
  */
-#include "engine/ExeImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "resources/CTextManager.hpp"
 #include "config/CConfigManager.hpp"
@@ -110,7 +108,7 @@ static char *FormatText(const char *fmt, va_list ap)
 /* 0x4F3200 */
 const char *CTextMsgHandler::GetKey(unsigned textId)
 {
-    if (textId >= static_cast<unsigned>(engine::ForBuild<int>(0xEFC, 0xEAA)))
+    if (textId >= static_cast<unsigned>(0xEFC))
         return "<INVALID>"; /* "<INVALID>" */
     return *(const char *const *)((const char *)KeyTable() + textId * 8);
 }
@@ -123,7 +121,7 @@ int CTextMsgHandler::TextIdByKey(const char *name)
 {
     if (name == nullptr || *name == '\0')
         return -1;
-    for (unsigned id = 0; id < engine::ForBuild(0xEFCu, 0xEAAu); id++) {
+    for (unsigned id = 0; id < 0xEFCu; id++) {
         const char *a = name;
         const char *b = GetKey(id);
         while (*a != '\0' && *a == *b) {
@@ -226,7 +224,7 @@ bool CTextMsgHandler::ShowChat(const char *text, int player)
 /* 0x4F5B10 */
 bool CTextMsgHandler::ShowText(const char *text, int player, int x, int y, int force)
 {
-    SGameMessage *m = NewMessage(engine::ForBuild<int>(0xEFC, 0xEAA), player);
+    SGameMessage *m = NewMessage(0xEFC, player);
     m->cls   = PlayerClass(player);
     m->timer = -1;
     m->posX  = x;
@@ -497,7 +495,7 @@ void CTextMsgHandler::Refresh(int force, int lParamHighByte)
         if (id == 0x2A7)
             type = 0x27A;
     }
-    CEvn_Event ev(type, EXE_ADDRESS(0x007D20E8), (((unsigned)lParamHighByte & 0xFF) << 16) | (unsigned)count);
+    CEvn_Event ev(type, 0x007D20E8u, (((unsigned)lParamHighByte & 0xFF) << 16) | (unsigned)count);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
@@ -528,12 +526,12 @@ bool CC_STDCALL CTextMsgHandler::HandleEvent(void *, CEvn_Event *ev)
    a bit mask: the class' flag is 1 when its bits at 0x7D1580 meet the mask. Entries mapped to 5 are left. */
 void CC_CDECL S4R_ApplyClassMask(unsigned mask)
 {
-    for (const int *p = (const int *)EXE_ADDRESS(0x005E8AFC); (uintptr_t)p < EXE_ADDRESS(0x005E8B28); p++) {
+    for (const int *p = (const int *)0x005E8AFCu; (uintptr_t)p < 0x005E8B28u; p++) {
         int idx = *p;
-        int to  = ((int *)EXE_ADDRESS(0x007D1790))[idx];
+        int to  = ((int *)0x007D1790u)[idx];
         if (to == 5)
             continue;
-        ((int *)EXE_ADDRESS(0x007D1508))[to] = (((unsigned *)EXE_ADDRESS(0x007D1580))[idx] & mask) ? 1 : 0;
+        ((int *)0x007D1508u)[to] = (((unsigned *)0x007D1580u)[idx] & mask) ? 1 : 0;
     }
 }
 

@@ -17,7 +17,7 @@
 
 namespace game::ecosector::supply {
 
-#define VTBL_CBuildingSupplyPriority ((const void *)EXE_ADDRESS(0x005D68D4))
+#define VTBL_CBuildingSupplyPriority ((const void *)0x005D68D4u)
 
 struct CBuildingSupplyPriority : game::persistence::CPersistence {
     /* 0x488090 (thiscall, one argument: the tribe; ret 4): the base part, the vtable 0x5D68D4, the tribe's initializer */

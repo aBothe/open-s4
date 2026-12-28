@@ -19,7 +19,7 @@
 
 /* the AI's random generator: a pointer to it at 0x7D894C */
 /* the pointer at 0x7D894C: the AI's random block (set by CAIMain) */
-static inline util::CRandom *&AIRandomRef() { return GAME_VAR(util::CRandom *, EXE_ADDRESS(0x007D894C)); }
+static inline util::CRandom *&AIRandomRef() { return GAME_VAR(util::CRandom *, 0x007D894Cu); }
 static inline util::CRandom &AIRandom() { return *AIRandomRef(); }
 
 /* the per-player records of the AI: 0x805F50 + p * 0x17C is a dword pointer to a player record P (its fields are used
@@ -37,7 +37,7 @@ static inline util::CRandom &AIRandom() { return *AIRandomRef(); }
 /* the dword at 0x805F50 + p * 0x17C: a pointer to the player record P of player p (the table above) */
 static inline uint32_t *&AIPlayerRecordSlot(uint32_t p)
 {
-    return *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(EXE_ADDRESS(0x00805F50u)) + p * AI_PLAYER_RECORD_STRIDE);
+    return *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(0x00805F50u) + p * AI_PLAYER_RECORD_STRIDE);
 }
 
 /* per-player tables, a dword per player index: the team (0x8076DC: players are allied when their teams are equal, see
@@ -53,7 +53,7 @@ static inline uint32_t *&AIPlayerRecordSlot(uint32_t p)
 /* the dword at `offset` of the strength record of kind k (0x7D89B0 + k * 0x58; offset 0 is the strength the kind needs) */
 static inline int32_t &AIKindRecordDword(uint32_t kind, uint32_t offset)
 {
-    return *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007D89B0u)) + AI_KIND_RECORD_STRIDE * kind + offset);
+    return *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x007D89B0u) + AI_KIND_RECORD_STRIDE * kind + offset);
 }
 
 /* the fields of an object of the object list (CObjectList): the value at +4 (0x508230), the

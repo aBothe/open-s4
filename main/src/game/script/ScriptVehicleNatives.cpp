@@ -15,7 +15,6 @@
  *   when notifyAi is 1 the AI manager (0x65F01C) gets CallEvent(0x19, player, id, 1) (virtual slot 11).
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_runtime.hpp"
 #include "game/CPlayerManager.hpp"
@@ -53,7 +52,7 @@ SLuaHolder *CurrentLuaHolder()
 /* the object pool of the vehicles (0x731EF8), the `this` of AddToOwnerBucket */
 void *VehiclePool()
 {
-    return reinterpret_cast<void *>(EXE_ADDRESS(0x00731EF8u));
+    return reinterpret_cast<void *>(0x00731EF8u);
 }
 
 }
@@ -129,7 +128,7 @@ void CC_CDECL S4R_LuaAddWheelerToFerry(void)
 
     const int32_t placementKind = kind == 0x406 ? 5 : kind;
     const void *ferry = msvc6::RTDynamicCast(VehicleOfId(static_cast<uint32_t>(objectId)), 0, game::RttiTypes::CVehicle(),
-                                             reinterpret_cast<const void *>(EXE_ADDRESS(0x0062A028u)), 0);
+                                             reinterpret_cast<const void *>(0x0062A028u), 0);
     if (ferry == nullptr) {
         return;
     }
@@ -210,7 +209,7 @@ void CC_CDECL S4R_LuaKillVehicles(void)
         return;
     }
 
-    game::map::NeighbourWalk walk = {0, x, y, static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BEu) + 4u * static_cast<uint32_t>(radius)))};
+    game::map::NeighbourWalk walk = {0, x, y, static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * static_cast<uint32_t>(radius)))};
     int32_t cellX = 0;
     int32_t cellY = 0;
     while (walk.Step(&cellX, &cellY)) {
@@ -250,7 +249,7 @@ void CC_CDECL S4R_LuaGetFerryCargoInArea(void)
 
     CStdCargoCounter counter;
     counter.ClearAll();
-    counter.vtable = EXE_ADDRESS(0x005D6530u);
+    counter.vtable = 0x005D6530u;
 
     if (game::script::ScriptArgChecks::PlayerHasTeam(kFunctionName, player) &&
         game::script::ScriptArgChecks::CellInMap(kFunctionName, static_cast<uint32_t>(x), static_cast<uint32_t>(y)) &&

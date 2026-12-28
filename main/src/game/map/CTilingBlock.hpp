@@ -14,7 +14,7 @@ namespace game::map {
 class CTilingBlock {
 public:
     /* the block object at 0x8348C0 */
-    static CTilingBlock *Instance() { return reinterpret_cast<CTilingBlock *>(EXE_ADDRESS(0x008348C0u)); }
+    static CTilingBlock *Instance() { return reinterpret_cast<CTilingBlock *>(0x008348C0u); }
 
     /* 0x51F850 (thiscall, two stack arguments, ret 8): fills the 16 x 16 cell words of the block at tile
        (blockX + column, blockY + row). Each tile takes its owner nibble, its kind from table 0x681CF8 and the two flag bits

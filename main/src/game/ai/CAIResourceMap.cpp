@@ -300,13 +300,13 @@ void CAIResourceMap::Init()
     CAIResourceMap::CursorX() = 0;
     CAIResourceMap::CursorY() = 0;
 
-    uint32_t *table = reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x007DA928));
+    uint32_t *table = reinterpret_cast<uint32_t *>(0x007DA928u);
     for (int i = 0; i < 0xAD40; ++i)
         table[i] = 0;
 
     if (width > 0x400 || (width & 0xF) != 0) {
         /* the report of the original: the message, the line 0x308 and the file of AI_ResourceMap.cpp; a breakpoint when it answers 1 */
-        const int answer = BBSupportDbgReport(1, reinterpret_cast<const char *>(EXE_ADDRESS(0x0065F300)), 0x308,
+        const int answer = BBSupportDbgReport(1, reinterpret_cast<const char *>(0x0065F300u), 0x308,
                                                      "CInit(): Invalid map width or height!");
         if (answer == 1)
             __asm__ volatile("int3");

@@ -53,7 +53,6 @@
  * CEcoManager.cpp - the static members of CEcoManager (CEcoManager.hpp) and their thiscall hook thunks. Slots 71 and 72
  * (0x4FAE00, 0x4FAE20) forward to 0x4B9610 and 0x4B9660 and stay original.
  */
-#include "engine/ExeImage.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/roles/buildings/CResidenceBuildingRole.hpp"
 #include "game/map/MapSector.hpp"
@@ -106,14 +105,14 @@ using game::ecosector::CEcoManager;
 namespace {
 
 /* the word table of slot 74 (stride 4) and the byte table of slot 75 (stride 4, the second byte at +1) */
-const uint32_t kWordTable = EXE_ADDRESS(0x0066E5C0);
-const uint32_t kByteTable = EXE_ADDRESS(0x0066E6EC);
+const uint32_t kWordTable = 0x0066E5C0u;
+const uint32_t kByteTable = 0x0066E6ECu;
 /* the word slot 27 reads at 0x66E5BE + 4 * r: the last index of the neighbour pairs (the ring tables read it the same way) */
-const uint32_t kSlot27LastWords = EXE_ADDRESS(0x0066E5BE);
+const uint32_t kSlot27LastWords = 0x0066E5BEu;
 /* the dword table of slot 34 (stride 48) */
 /* the dword tables of slots 31 and 35 (stride 848) */
-const uint32_t kLookupTable848Slot31 = EXE_ADDRESS(0x0068D19C);
-const uint32_t kLookupTable848Slot35 = EXE_ADDRESS(0x0068D194);
+const uint32_t kLookupTable848Slot31 = 0x0068D19Cu;
+const uint32_t kLookupTable848Slot35 = 0x0068D194u;
 /* slot 52: the object's vtable slot 61 (+0xF4); the original passes the neighbour's x in ecx, so the probe is a thiscall with that x as its first argument */
 const uint32_t kObjectProbeSlot = 61;
 /* slot 23: the object's sub-object at +0x58 (its type is not named yet), passed as ecx to the function at 0x437670 */
@@ -137,11 +136,11 @@ const uint32_t kSlot16Argument2 = 0x0F;
    and the object as the stack argument; then the helper at 0x4B9610 (slot 71) or 0x4B9660 (slot 72), thiscall on the global object at
    0x795938 with the result as its one stack argument */
 const uint32_t kObjectVtableSlot80 = 0x00000080;
-const uint32_t kSlot72Helper = EXE_ADDRESS(0x004B9660);
+const uint32_t kSlot72Helper = 0x004B9660u;
 /* slot 39: the vtable call on the object (+0x80, this = the CEcoManager, as the original leaves ecx), the lookup at 0x426020 on the
    global object at 0x6E4F80 (thiscall, two stack arguments), the test at 0x4FBBB0 (thiscall on the object, one stack argument), the
    dword at +0x4 of the object compared with its result, and the word at +0x2A of the chain entry (the next id) */
-const uint32_t kSlot39Test = EXE_ADDRESS(0x004FBBB0);
+const uint32_t kSlot39Test = 0x004FBBB0u;
 const uint32_t kSlot39CompareOffset = 0x4;
 /* slot 40: the vector's begin and end (the vector's own pointers at +4 and +8), the insert helper of the vector at 0x42F6E0
    (thiscall on the vector, three stack arguments: the position, the count and a pointer to the value), and the flag mask tested
@@ -158,7 +157,7 @@ const uint32_t kObjectVtableSlot244 = 0x000000F4;
 /* slot 22: the vtable slot at +0x88 of the object (called with the vtable address as this, the object as the stack argument), and the
    table of 848-byte records at 0x68D1A0, read at the dword of the record whose index is 83 * result + column */
 const uint32_t kObjectVtableSlot88 = 0x00000088;
-const uint32_t kSlot22Table = EXE_ADDRESS(0x0068D1A0);
+const uint32_t kSlot22Table = 0x0068D1A0u;
 const uint32_t kSlot22Stride = 848;
 /* slot 7: the manager's table of entry pointers at +0x10 (indexed by the second argument), the search helper 0x4FE4E0 (thiscall on
    the entry, with the mode and the x and y cell coordinates, ret 0xC; it returns a 76-byte record or 0) and the vector insert helper
@@ -468,7 +467,7 @@ uint32_t CEcoManager::Slot41(const void *, int32_t value, uint32_t x, uint32_t y
 /* 0x4F9390 (slot 42, thiscall, four stack arguments, ret 0x10): as slot 41, with the table at 0x7DB3B8 */
 uint32_t CEcoManager::Slot42(const void *, int32_t value, uint32_t x, uint32_t y)
 {
-    return CellRecordWord(EXE_ADDRESS(0x007DB3B8), value, x, y);
+    return CellRecordWord(0x007DB3B8u, value, x, y);
 }
 
 /* the word at tableBase + 42 * cell + 2 * layer, cell = (y << 6) + x (42 bytes a cell), layer = value >> 4; 0 when x or y is
@@ -500,42 +499,42 @@ bool CEcoManager::CellRecordBit(uint32_t fieldAddress, uint32_t bit, uint32_t x,
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot53(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(EXE_ADDRESS(0x7DB3CF), 0, x, y);
+    return CellRecordBit(0x7DB3CFu, 0, x, y);
 }
 
 /* 0x4FA070 (slot 54, thiscall, three stack arguments, ret 0xC): bit 0 of the byte at 0x7DB3CF + 42 * cell, cell = (y << 6) + x;
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot54(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(EXE_ADDRESS(0x7DB3CF), 0, x, y);
+    return CellRecordBit(0x7DB3CFu, 0, x, y);
 }
 
 /* 0x4FA0B0 (slot 55, thiscall, three stack arguments, ret 0xC): bit 1 of the byte at 0x7DB3CF + 42 * cell, cell = (y << 6) + x;
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot55(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(EXE_ADDRESS(0x7DB3CF), 1, x, y);
+    return CellRecordBit(0x7DB3CFu, 1, x, y);
 }
 
 /* 0x4FA0F0 (slot 56, thiscall, three stack arguments, ret 0xC): bit 1 of the byte at 0x7DB3D0 + 42 * cell, cell = (y << 6) + x;
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot56(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(EXE_ADDRESS(0x7DB3D0), 1, x, y);
+    return CellRecordBit(0x7DB3D0u, 1, x, y);
 }
 
 /* 0x4FA130 (slot 57, thiscall, three stack arguments, ret 0xC): bit 2 of the byte at 0x7DB3CF + 42 * cell, cell = (y << 6) + x;
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot57(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(EXE_ADDRESS(0x7DB3CF), 2, x, y);
+    return CellRecordBit(0x7DB3CFu, 2, x, y);
 }
 
 /* 0x4FA170 (slot 58, thiscall, three stack arguments, ret 0xC): bit 2 of the byte at 0x7DB3D0 + 42 * cell, cell = (y << 6) + x;
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot58(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(EXE_ADDRESS(0x7DB3D0), 2, x, y);
+    return CellRecordBit(0x7DB3D0u, 2, x, y);
 }
 
 /* 0x4FA300 (slot 61, thiscall, four stack arguments, ret 0x10): the byte at 0x7DB3C8 + 42 * cell + value, cell = (y << 6) + x;
@@ -631,7 +630,7 @@ uint32_t CEcoManager::EntryRecordHighWord(const game::simulation::CBuilding *ent
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint32_t tile = (static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16) * width) + (packed & 0xFFFFu);
     const uint32_t id = game::map::Landscape::Get().TileIds()[tile];
-    const uint32_t *const records = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x009040FCu)));
+    const uint32_t *const records = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu));
     const uint32_t firstDword = records[id * 5u]; /* 20 bytes per record */
     return firstDword >> 16;
 }
@@ -1783,10 +1782,10 @@ CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void 
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_Reset),
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_DtorBody));
     msvc6::EhVectorConstructorIterator(base + kSecondArrayOffset, 0x10, kPlayerCount,
-                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(EXE_ADDRESS(0x004F7680u)),
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7680u),
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoListItemList_ReleaseStorage));
     msvc6::EhVectorConstructorIterator(base + kThirdArrayOffset, 0x10, kPlayerCount,
-                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(EXE_ADDRESS(0x004F76A0u)),
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F76A0u),
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoFlaggedPairList_ClearItems));
     *reinterpret_cast<void **>(base + kItemsOffset) = items;
     *reinterpret_cast<void **>(base + kParentOffset) = parent;
@@ -1810,7 +1809,7 @@ CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void 
    before its record, so the five bytes are copied from record byte -1 to byte +3. Column 0 of each row is not written. */
 void CEcoManager::InitEntryTable()
 {
-    const uintptr_t kSourceBase = EXE_ADDRESS(0x0068D334u);  /* the byte before the first record of the source table */
+    const uintptr_t kSourceBase = 0x0068D334u;  /* the byte before the first record of the source table */
     constexpr uint32_t kRecordStride = 0x350;
     constexpr uint32_t kColumnsPerRow = 83;
     constexpr uint32_t kColumnsWritten = 82;
@@ -1830,7 +1829,7 @@ void CEcoManager::InitEntryTable()
    pointer (at the record) are added up by their set bits; the word of the table at +0x81C takes the low word of that count. */
 void CEcoManager::InitWordCounts()
 {
-    const uintptr_t kSourceBase = EXE_ADDRESS(0x0068D5D8u);  /* the end pointer of the first record; its begin pointer is 4 bytes before */
+    const uintptr_t kSourceBase = 0x0068D5D8u;  /* the end pointer of the first record; its begin pointer is 4 bytes before */
     constexpr uint32_t kRecordStride = 0x350;
     constexpr uint32_t kColumnsPerRow = 83;
     constexpr uint32_t kColumnsWritten = 82;
@@ -1860,7 +1859,7 @@ void CEcoManager::InitWordCounts()
    InitEntryTable; the three bytes of the record (0, 1 and 2) go to the three byte tables of the object. */
 void CEcoManager::InitByteTableB5A()
 {
-    const uintptr_t kSourceBase = EXE_ADDRESS(0x0068D302u);
+    const uintptr_t kSourceBase = 0x0068D302u;
     constexpr uint32_t kRecordStride = 0x350;
     constexpr uint32_t kColumnsPerRow = 83;
     constexpr uint32_t kColumnsWritten = 82;

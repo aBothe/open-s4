@@ -19,7 +19,7 @@ class CSquadLeaderRole : public CSoldierRole {
 public:
     static const double &SpreadScale() { static const double value = 0x1.8000000000000p-1; /* 0.75 */ return value; } /* the constant k of SpreadMembers (guess) */
     static const double &SpreadOffset() { static const double value = 0x1.8000000000000p+1; /* 3 */ return value; } /* the constant b of SpreadMembers (guess) */
-    static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x0062C038)); }
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062C038u); }
     /* 0x45D170 (thiscall, no arguments; ret 0; returns this): the constructor. Calls the soldier's constructor 0x45B200,
        then stores the vtable 0x5C7730 at +0, the vtable 0x5C7718 at +0x30 and zeroes the dwords +0x64, +0x68, +0x6C. */
     CSquadLeaderRole *Construct();

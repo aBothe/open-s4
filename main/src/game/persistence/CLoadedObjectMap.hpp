@@ -24,10 +24,10 @@ public:
         void    *object;
     };
 
-    static msvc6::Tree<Node> &Tree() { return *reinterpret_cast<msvc6::Tree<Node> *>(EXE_ADDRESS(0x00682A08)); }
+    static msvc6::Tree<Node> &Tree() { return *reinterpret_cast<msvc6::Tree<Node> *>(0x00682A08u); }
     /* the nil node itself (written by the tree constructor) and its reference count (under _Lockit) */
-    static Node *&NilSlot() { return *reinterpret_cast<Node **>(EXE_ADDRESS(0x00682A20)); }
-    static int &NilRefs() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x00682A1C)); }
+    static Node *&NilSlot() { return *reinterpret_cast<Node **>(0x00682A20u); }
+    static int &NilRefs() { return *reinterpret_cast<int *>(0x00682A1Cu); }
     static Node *Nil() { return NilSlot(); }
 
     /* 0x40C090 (cdecl, two stack arguments: the id and the object; plain ret): map[id] = object. */

@@ -6,7 +6,6 @@
  */
 
 /* CAddOn.cpp - CAddOn (CAddOn.hpp): Add-On (Trojans), detected by the files FILES_ADDON */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/CAddOn.hpp"
 #include "addons/IExtraCD.hpp"
@@ -40,7 +39,7 @@ static const char *const FILES_ADDON[] = {
 IExtraCD *CAddOn::Create()
 {
     current = new CAddOn;
-    GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B50)) = current;
+    GAME_VAR(IExtraCD *, 0x007B8B50u) = current;
     return current;
 }
 

@@ -13,10 +13,10 @@ namespace game::states::addons {
 class CStateMDCampaignsEcoConflict : public CGameState {
 public:
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B884A)); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B8844)); }
-    static int &ProgressA() { return GAME_VAR(int, EXE_ADDRESS(0x007B4514)); } /* GetCampaignProgress(8) when the screen opens */
-    static int &ProgressB() { return GAME_VAR(int, EXE_ADDRESS(0x007B4518)); } /* GetCampaignProgress(9) */
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B884Au); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8844u); }
+    static int &ProgressA() { return GAME_VAR(int, 0x007B4514u); } /* GetCampaignProgress(8) when the screen opens */
+    static int &ProgressB() { return GAME_VAR(int, 0x007B4518u); } /* GetCampaignProgress(9) */
 
     explicit CStateMDCampaignsEcoConflict(int unused);       /* 0x4da350 (the factory passes one unused int) */
     ~CStateMDCampaignsEcoConflict() override;                /* 0x4da410 (deleting: 0x4da3f0) */

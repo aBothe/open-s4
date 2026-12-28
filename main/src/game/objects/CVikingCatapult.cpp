@@ -2,7 +2,6 @@
  * @file CVikingCatapult.cpp
  * @brief CVikingCatapult (CVikingCatapult.hpp): the Viking kind's getter.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/objects/CVikingCatapult.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -20,7 +19,7 @@ namespace {
 /* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
 uint8_t *StatRecordPointer()
 {
-    return GAME_VAR(uint8_t *, EXE_ADDRESS(0x005D78ACu));
+    return GAME_VAR(uint8_t *, 0x005D78ACu);
 }
 
 /* the count at 0x5D78AC + 8 (the original's global pointer to a record); 1 when it is not positive */
@@ -31,7 +30,7 @@ uint32_t StatCountOrOne()
 }
 
 /* the kind word of the Viking catapult (the dword at 0x62C214) */
-inline const uint32_t &VikingKindWord() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0062C214)); }
+inline const uint32_t &VikingKindWord() { return *reinterpret_cast<const uint32_t *>(0x0062C214u); }
 
 } /* namespace */
 
@@ -174,8 +173,8 @@ CVikingCatapult *CVikingCatapult::Construct(int32_t x, uint32_t y, uint32_t play
                   uint32_t finished)
 {
     reinterpret_cast<CCatapult *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9F60));
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9F48));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9F60u);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005C9F48u);
     return this;
 }
 
@@ -198,8 +197,8 @@ game::simulation::CVikingCatapult *game::simulation::CVikingCatapult::ConstructF
     base->ConstructForLoad(stream);
 
     msvc6::UnwindGuard onThrow([base] { base->DtorBody(); });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9F60u));
-    base->mixin.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9F48u));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9F60u);
+    base->mixin.vtbl = reinterpret_cast<void *>(0x005C9F48u);
 
     unsigned version = 0;
     stream >> (&version);

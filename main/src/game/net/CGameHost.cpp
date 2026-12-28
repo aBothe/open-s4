@@ -12,7 +12,6 @@
  * CGameHost.cpp - the network session of a game: CGameHost (at *(g_pNetGame + 8)), with the database report
  * ("GameHost.cpp" of the original). Not exercised in a test: it needs a multiplayer game.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CGameHost.hpp"
@@ -53,8 +52,8 @@ static_assert(offsetof(CGameHost, ownedPtr98) == 0x98, "CGameHost layout");
 static_assert(offsetof(CGameHost, listBHead) == 0x110, "CGameHost layout");
 static_assert(offsetof(CGameHost, listBCount) == 0x114, "CGameHost layout");
 /* the vtable of CGameHost (RTTI CGameHost) and the vtable the base class's part leaves behind at the end of the destructor body */
-static const void *CGameHostVtable() { return reinterpret_cast<const void *>(EXE_ADDRESS(0x00603F64)); }
-static const void *CGameHostBaseVtable() { return reinterpret_cast<const void *>(EXE_ADDRESS(0x005D7608)); }
+static const void *CGameHostVtable() { return reinterpret_cast<const void *>(0x00603F64u); }
+static const void *CGameHostBaseVtable() { return reinterpret_cast<const void *>(0x005D7608u); }
 
 /* the network engine's functions through its vtable (INetworkEngine; the slot numbers are the original's) */
 #define NET_SEND(eng, addr, id, buf, size) static_cast<game::net::CSimpleNet *>(eng)->CallSendPacket(addr, id, buf, size, 1, 1)
@@ -105,7 +104,7 @@ bool CGameHost::TickReady(bool commit)
     if (!stacks->ChannelEmpty(0)) {
         NetLog::Hold(NetLog::HoldReason::kChannelNotEmpty, stacks->tick658, stacks->tick654, 0);
         if (BBSupportDbgReport(
-                1, reinterpret_cast<const char *>(EXE_ADDRESS(0x00663D10)), 0xBCA, "Internal Error (N0) occured! Aborting...\nInterner Fehler (N0) aufgetreten. Das Programm wird beendet!") == 1)
+                1, reinterpret_cast<const char *>(0x00663D10u), 0xBCA, "Internal Error (N0) occured! Aborting...\nInterner Fehler (N0) aufgetreten. Das Programm wird beendet!") == 1)
             __asm__ volatile("int3");
         return false;
     }
@@ -654,15 +653,15 @@ void CC_THISCALL S4R_CGameHost_DestructBody(CGameHost *self)
 
 /* 0x574290 (vtable slot 1): the (offset, address) pairs stored into the table at this+4, in the original's order */
 static const uint32_t kHandlerTableEntries[][2] = {
-    {0x88, EXE_ADDRESS(0x00579610)}, {0x04, EXE_ADDRESS(0x00575440)}, {0x08, EXE_ADDRESS(0x00577060)}, {0x0C, EXE_ADDRESS(0x00575430)}, {0x10, EXE_ADDRESS(0x005770A0)}, {0x40, EXE_ADDRESS(0x0057A310)},
-    {0x48, EXE_ADDRESS(0x0057A5C0)}, {0x4C, EXE_ADDRESS(0x0057A710)}, {0x5C, EXE_ADDRESS(0x0057A7A0)}, {0x60, EXE_ADDRESS(0x0057A960)}, {0x68, EXE_ADDRESS(0x0057A970)}, {0x70, EXE_ADDRESS(0x0057AA90)},
-    {0x74, EXE_ADDRESS(0x0057AAB0)}, {0x7C, EXE_ADDRESS(0x0057AB40)}, {0x80, EXE_ADDRESS(0x0057ACD0)}, {0x84, EXE_ADDRESS(0x0057ADC0)}, {0x00, EXE_ADDRESS(0x0057B080)}, {0x90, EXE_ADDRESS(0x00574500)},
-    {0x8C, EXE_ADDRESS(0x00577120)}, {0x98, EXE_ADDRESS(0x00577260)}, {0xA0, EXE_ADDRESS(0x00577540)}, {0x9C, EXE_ADDRESS(0x00577AD0)}, {0xA8, EXE_ADDRESS(0x00578220)}, {0xAC, EXE_ADDRESS(0x00578D10)},
-    {0xA4, EXE_ADDRESS(0x00577DB0)}, {0x18, EXE_ADDRESS(0x00577E50)}, {0xB0, EXE_ADDRESS(0x00577E60)}, {0x1C, EXE_ADDRESS(0x005793B0)}, {0x20, EXE_ADDRESS(0x00579260)}, {0x24, EXE_ADDRESS(0x00579350)},
-    {0xB4, EXE_ADDRESS(0x00578F10)}, {0xB8, EXE_ADDRESS(0x005778A0)}, {0xBC, EXE_ADDRESS(0x0057AF90)}, {0xC0, EXE_ADDRESS(0x00579D60)}, {0xC4, EXE_ADDRESS(0x00579DA0)}, {0xC8, EXE_ADDRESS(0x00577040)},
-    {0xCC, EXE_ADDRESS(0x00577080)}, {0xD0, EXE_ADDRESS(0x005783F0)}, {0xD4, EXE_ADDRESS(0x00578840)}, {0xE0, EXE_ADDRESS(0x00577D50)}, {0xE4, EXE_ADDRESS(0x00577970)}, {0xE8, EXE_ADDRESS(0x00577A20)},
-    {0xEC, EXE_ADDRESS(0x00577950)}, {0xF4, EXE_ADDRESS(0x00578D70)}, {0xF0, EXE_ADDRESS(0x005747F0)}, {0xF8, EXE_ADDRESS(0x0057B870)}, {0xFC, EXE_ADDRESS(0x0057B380)}, {0x100, EXE_ADDRESS(0x0057B400)},
-    {0x104, EXE_ADDRESS(0x0057AE70)}, {0x108, EXE_ADDRESS(0x0057AD40)}, {0x10C, EXE_ADDRESS(0x0057B4B0)},
+    {0x88, 0x00579610u}, {0x04, 0x00575440u}, {0x08, 0x00577060u}, {0x0C, 0x00575430u}, {0x10, 0x005770A0u}, {0x40, 0x0057A310u},
+    {0x48, 0x0057A5C0u}, {0x4C, 0x0057A710u}, {0x5C, 0x0057A7A0u}, {0x60, 0x0057A960u}, {0x68, 0x0057A970u}, {0x70, 0x0057AA90u},
+    {0x74, 0x0057AAB0u}, {0x7C, 0x0057AB40u}, {0x80, 0x0057ACD0u}, {0x84, 0x0057ADC0u}, {0x00, 0x0057B080u}, {0x90, 0x00574500u},
+    {0x8C, 0x00577120u}, {0x98, 0x00577260u}, {0xA0, 0x00577540u}, {0x9C, 0x00577AD0u}, {0xA8, 0x00578220u}, {0xAC, 0x00578D10u},
+    {0xA4, 0x00577DB0u}, {0x18, 0x00577E50u}, {0xB0, 0x00577E60u}, {0x1C, 0x005793B0u}, {0x20, 0x00579260u}, {0x24, 0x00579350u},
+    {0xB4, 0x00578F10u}, {0xB8, 0x005778A0u}, {0xBC, 0x0057AF90u}, {0xC0, 0x00579D60u}, {0xC4, 0x00579DA0u}, {0xC8, 0x00577040u},
+    {0xCC, 0x00577080u}, {0xD0, 0x005783F0u}, {0xD4, 0x00578840u}, {0xE0, 0x00577D50u}, {0xE4, 0x00577970u}, {0xE8, 0x00577A20u},
+    {0xEC, 0x00577950u}, {0xF4, 0x00578D70u}, {0xF0, 0x005747F0u}, {0xF8, 0x0057B870u}, {0xFC, 0x0057B380u}, {0x100, 0x0057B400u},
+    {0x104, 0x0057AE70u}, {0x108, 0x0057AD40u}, {0x10C, 0x0057B4B0u},
 };
 
 /* 0x574290 (vtable slot 1; thiscall, no stack argument; plain ret; eax = the table pointer). The table pointer is read

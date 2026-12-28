@@ -8,9 +8,9 @@
 namespace game {
 
 struct ScreenshotCounter {
-    static int &Next() { return GAME_VAR(int, EXE_ADDRESS(0x007B89E0)); }
+    static int &Next() { return GAME_VAR(int, 0x007B89E0u); }
     /* the quality that SaveJpeg of Utility.DLL gets (Screenshot.cpp) */
-    static int &JpegQuality() { return GAME_VAR(int, EXE_ADDRESS(0x007B89D8)); }
+    static int &JpegQuality() { return GAME_VAR(int, 0x007B89D8u); }
 };
 
 } /* namespace game */

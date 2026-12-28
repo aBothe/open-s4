@@ -1,5 +1,4 @@
 /* game/misc/CPerformanceDisplay.cpp - see CPerformanceDisplay.hpp. */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include <stdio.h>
 #include "game/misc/CPerformanceDisplay.hpp"

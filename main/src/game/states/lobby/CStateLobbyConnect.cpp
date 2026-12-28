@@ -17,7 +17,6 @@
  * 0x5B0242 / 0x5AFEF6, the CGameSettings ctor 0x4ED920 (hooked elsewhere; the object is made by placement new here),
  * the GUI, GFX, event and MSVCP60 imports. The dialog procedure 0x5335F0 is rebuilt at the end of this file.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "config/CConfigManager.hpp"
 #include "util/GameHeap.hpp"
@@ -40,8 +39,8 @@ using ::game::states::CGameState;
 using ::game::states::lobby::CLobbySession;
 using ::game::states::lobby::CStateLobbyConnect;
 
-#define CONNECT_VTABLE_BASE   EXE_ADDRESS(0x005D816C)  /* CGameState's vtable, set by the ctor and the dtor */
-#define CONNECT_VTABLE        EXE_ADDRESS(0x005D9374)  /* this state's vtable */
+#define CONNECT_VTABLE_BASE   0x005D816Cu  /* CGameState's vtable, set by the ctor and the dtor */
+#define CONNECT_VTABLE        0x005D9374u  /* this state's vtable */
 #define CONNECT_DIALOG        2           /* OpenDialog(2, proc) in Open, CloseDialog(2) in the dtor */
 #define CONNECT_TEXT_ID       0x962       /* the message text of the failed network start */
 #define CONNECT_ERR_STARTUP   0x416       /* the error report id of a network start or check failure */

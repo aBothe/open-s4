@@ -31,7 +31,7 @@ uint32_t CC_THISCALL S4R_Unowned_ReadWordAt17C_43CD00(void *object)
 namespace {
 
 /* the global object pointer that 0x46C600 calls through (0x62C470; the owner is not known) */
-void *&GlobalObjectPointer() { return GAME_VAR(void *, EXE_ADDRESS(0x0062C470u)); }
+void *&GlobalObjectPointer() { return GAME_VAR(void *, 0x0062C470u); }
 
 } /* namespace */
 

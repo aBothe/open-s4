@@ -19,9 +19,9 @@ namespace buildings {
 
 class CCastleRole : public IBuildingRole {
 public:
-    static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x00628A1C)); }
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628A1Cu); }
     /* 0x0072C290: not the role's jobs; the name is a guess */
-    static uint32_t &ImageJobBlock() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0072C290)); }
+    static uint32_t &ImageJobBlock() { return GAME_VAR(uint32_t, 0x0072C290u); }
     /* 0x42D9B0 (thiscall, one argument: the stream; ret 4) */
     void Dump(msvc6::OStream &stream);
 

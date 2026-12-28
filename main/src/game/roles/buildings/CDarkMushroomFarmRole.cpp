@@ -514,7 +514,7 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SearchTargetCell(game::simul
         return false;
 
     const uint32_t limitRow = *reinterpret_cast<const uint32_t *>(entry + 0x1EC);
-    const int32_t limit = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0066E5BEu)) + 4u * limitRow);
+    const int32_t limit = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0066E5BEu) + 4u * limitRow);
     const uint32_t bound = static_cast<uint32_t>(game::map::Landscape::Get().Size());
 
     const uint32_t packedPos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point50);
@@ -527,8 +527,8 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SearchTargetCell(game::simul
 
     for (;;) {
         const int32_t i = words180[0];
-        const int32_t dx = *reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0066E6ECu)) + 4 * i);
-        const int32_t dy = *reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0066E6EDu)) + 4 * i);
+        const int32_t dx = *reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6ECu) + 4 * i);
+        const int32_t dy = *reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6EDu) + 4 * i);
         const int32_t xx = x + dx;
         const int32_t yy = y + dy;
         if (static_cast<uint32_t>(xx) < bound && static_cast<uint32_t>(yy) < bound) {
@@ -573,7 +573,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::CounterEventSlot30(game::sim
         void *wrapperVtbl;
         game::tasks::CEntityEvent event;
     };
-    EventArg arg = {reinterpret_cast<void *>(EXE_ADDRESS(0x005C5318u)), {reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u)), 5, 0, 0, 0, 0}};
+    EventArg arg = {reinterpret_cast<void *>(0x005C5318u), {reinterpret_cast<void *>(0x005C2524u), 5, 0, 0, 0, 0}};
     void **vt = *reinterpret_cast<void ***>(obj);
     ((void(CC_THISCALL *)(void *, void *, void *))vt[30])(obj, &arg.event, &arg);
 }
@@ -585,7 +585,7 @@ game::roles::buildings::CDarkMushroomFarmRole *game::roles::buildings::CDarkMush
     LoadFromStream(stream);
 
     msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C4908u));
+    vtable = reinterpret_cast<void *>(0x005C4908u);
 
     unsigned version = 0;
     stream >> (&version);

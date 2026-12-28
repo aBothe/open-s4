@@ -24,12 +24,12 @@ public:
     /* 0x40DB30 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626AD0 */
     int ClassWord();
     /* the dword at 0x626AD0, returned by slot 0 (ClassWord); its meaning is not known */
-    static int &SlotZeroWord() { return GAME_VAR(int, EXE_ADDRESS(0x00626AD0)); }
+    static int &SlotZeroWord() { return GAME_VAR(int, 0x00626AD0u); }
     /* the lookup table at 0x6268F0 of 8-byte entries (LookupTableKeyFirst and LookupTableKeySecond): the key at +0, the value at
        +4, and the key of the next entry at +8 (its names are guesses from the two lookups) */
-    static uint32_t &TableKeyAt(uint32_t index) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x006268F0) + 8 * index); }
-    static uint32_t &TableValueAt(uint32_t index) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x006268F4) + 8 * index); }
-    static uint32_t &TableNextKeyAt(uint32_t index) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x006268F8) + 8 * index); }
+    static uint32_t &TableKeyAt(uint32_t index) { return GAME_VAR(uint32_t, 0x006268F0u + 8 * index); }
+    static uint32_t &TableValueAt(uint32_t index) { return GAME_VAR(uint32_t, 0x006268F4u + 8 * index); }
+    static uint32_t &TableNextKeyAt(uint32_t index) { return GAME_VAR(uint32_t, 0x006268F8u + 8 * index); }
     /* 0x40DB00 (thiscall, one argument; ret 4): virtual slot 6. Always 1 */
     int ReturnOneArg(int unused);
     /* 0x40DB10 (thiscall, one argument; ret 4): virtual slot 8. Nothing */

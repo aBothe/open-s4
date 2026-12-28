@@ -5,7 +5,6 @@
  * The ship step 0x467600 is called at its original address (not rebuilt yet). The state word at +0x14 is read after
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
-#include "engine/ExeImage.hpp"
 #include "game/objects/CTransportShip.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
@@ -67,7 +66,7 @@ game::simulation::CTransportShip *game::simulation::CTransportShip::ConstructFor
     signedCountMode = 0;
     targetIdSelector = 0;
     drainCargoRequested = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA698u));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA698u);
 
     unsigned version = 0;
     stream >> (&version);
@@ -125,7 +124,7 @@ uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTran
    then frees through 0x468510 when bit 0 is set. */
 game::simulation::CTransportShip *game::simulation::CTransportShip::DeletingDestructor(unsigned flags)
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005CA698u)));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CA698u));
     this->CShip::~CShip();
     if (flags & 1u) {
         util::BlockPool::FreeShipPool(this);
@@ -471,16 +470,16 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
             obj = nullptr;
         /* with a null object this reads the role (+0x58) as the original does (a fault on Windows) */
         void *target = static_cast<game::simulation::CBuilding *>(obj)->role;
-        reinterpret_cast<Fn2>(static_cast<uintptr_t>(EXE_ADDRESS(0x0043D230u)))(target, id, 1u);
+        reinterpret_cast<Fn2>(static_cast<uintptr_t>(0x0043D230u))(target, id, 1u);
     }
-    reinterpret_cast<Fn1>(static_cast<uintptr_t>(EXE_ADDRESS(0x004687D0u)))(this, 0u);
+    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, 0u);
 
     const uint32_t idB = objectIdAC;
     if (idB != 0) {
         game::simulation::ObjectBase *objB = TransportObjectOfId(idB);
         if (objB != nullptr && objB->kind == game::simulation::ObjectKind::Building) {
-            reinterpret_cast<Fn1>(static_cast<uintptr_t>(EXE_ADDRESS(0x004688A0u)))(this, 0u);
-            reinterpret_cast<Fn1>(static_cast<uintptr_t>(EXE_ADDRESS(0x004687D0u)))(this, idB);
+            reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
+            reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, idB);
             void *target = static_cast<game::simulation::CBuilding *>(objB)->role;
             S4R_KeyPairList_Add(target, id, 1u, static_cast<uint32_t>(signedCountMode)); /* 0x43CFC0 (the bool result is not used) */
             PostPositionOfIdA8();
@@ -488,7 +487,7 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
         }
         DrainIfAnyCount();
     }
-    reinterpret_cast<Fn1>(static_cast<uintptr_t>(EXE_ADDRESS(0x00468BC0u)))(this, 0u);
+    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x00468BC0u))(this, 0u);
     ResetSecondaryDispatch();
 }
 
@@ -569,7 +568,7 @@ void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
     typedef void(CC_THISCALL *Fn2)(void *, uint32_t, uint32_t);
 
     const uint32_t id = objectIdAC;
-    reinterpret_cast<Fn1>(static_cast<uintptr_t>(EXE_ADDRESS(0x004688A0u)))(this, 0u);
+    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
     if (pendingTaskOnIdAc == 0)
         return;
 
@@ -580,8 +579,8 @@ void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
     /* with a null object this reads the role (+0x58) as the original does (a fault on Windows) */
     void *target = static_cast<game::simulation::CBuilding *>(obj)->role;
     const uint32_t idWord = id;
-    reinterpret_cast<Fn2>(static_cast<uintptr_t>(EXE_ADDRESS(0x0043D230u)))(target, idWord, 1u);
-    reinterpret_cast<Fn1>(static_cast<uintptr_t>(EXE_ADDRESS(0x00468BC0u)))(this, 0u);
+    reinterpret_cast<Fn2>(static_cast<uintptr_t>(0x0043D230u))(target, idWord, 1u);
+    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x00468BC0u))(this, 0u);
     ResetSecondaryDispatch();
 }
 
@@ -783,7 +782,7 @@ CTransportShip *CTransportShip::Construct(int32_t x, uint32_t y, uint32_t player
     signedCountMode = 0;
     targetIdSelector = 0;
     drainCargoRequested = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CA698));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA698u);
     for (TransportCargo &element : cargo) {
         element.key = 0;
         element.count = 0;

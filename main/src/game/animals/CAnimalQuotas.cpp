@@ -148,7 +148,7 @@ constexpr int kOffScreen = 3; /* GetScreenOffsetsByMapIndices: an animal over th
 
 constexpr int32_t kGrazingSearchEntry = 19; /* the first spiral entry three steps away */
 /* the dword at 0x66E634: its low word ends the spiral search of the butterflies (the name is a guess) */
-uint32_t GrazingSearchEnd() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0066E634)) & 0xFFFF; }
+uint32_t GrazingSearchEnd() { return GAME_VAR(uint32_t, 0x0066E634u) & 0xFFFF; }
 
 /* the cell of a spiral entry around (x, y); the entry is not range checked, as in the original */
 void SpiralCell(int32_t entry, int32_t x, int32_t y, int32_t &cellX, int32_t &cellY)

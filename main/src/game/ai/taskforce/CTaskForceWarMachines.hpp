@@ -10,7 +10,7 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CTaskForceWarMachines ((const void *)EXE_ADDRESS(0x005F7708))
+#define VTBL_CTaskForceWarMachines ((const void *)0x005F7708u)
 
 /* the object kind (the nibble from AIObjectTable) that a war machine task force takes */
 #define AI_TF_WAR_MACHINE_KIND     8

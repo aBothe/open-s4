@@ -11,7 +11,7 @@ namespace trace {
 /* 0x7B8E90 */
 TraceText &TraceText::Current()
 {
-    return *reinterpret_cast<TraceText *>(EXE_ADDRESS(0x007B8E90u));
+    return *reinterpret_cast<TraceText *>(0x007B8E90u);
 }
 
 /* 0x581450 (thiscall, one argument: the text; ret 4; returns this). Original order, for a non-null text: a temporary string

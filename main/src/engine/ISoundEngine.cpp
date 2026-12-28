@@ -8,14 +8,13 @@
  * destructor is the one of SoundEngine.dll (IAT 0x5C1814, ??1ISoundEngine@@UAE@XZ); the game calls it first, then frees the
  * object when bit 0 of the flags is set. The methods are the IAT wrappers of ISoundEngine.hpp.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/ISoundEngine.hpp"
 
 using engine::ISoundEngine;
 
 /* 0x5C1814 (thiscall, no stack argument): the base destructor in SoundEngine.dll */
-#define ISoundEngine_BaseDestructor(self) ((void (CC_THISCALL *)(void *))IAT_PTR(EXE_ADDRESS(0x005C1814)))((self))
+#define ISoundEngine_BaseDestructor(self) ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1814u))((self))
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 

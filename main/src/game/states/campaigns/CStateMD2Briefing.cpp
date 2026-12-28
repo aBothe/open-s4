@@ -10,7 +10,6 @@
  * screens, procedure 0x543DB0). OK (0x2331) loads the mission map and starts the game; Esc and the back button (0x2330) return
  * to the campaigns screen (CStateMD2Campaigns). Same flow as CStateMDBriefing with the Mission CD 2 constants.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
@@ -75,10 +74,10 @@ using msvc6::MsvcWString;
 /* the text ids of the Mission CD 2 campaigns: for each campaign four fields in this order: subtitle, text, picture text,
    title; field f of mission m is base[f][m] (5 missions per campaign). */
 static const int *const kMd2TextBase[MD2B_CAMPAIGN_FORMATS][4] = {
-    {(const int *)EXE_ADDRESS(0x00652E54), (const int *)EXE_ADDRESS(0x00652E68), (const int *)EXE_ADDRESS(0x00652E7C), (const int *)EXE_ADDRESS(0x00652E90)},
-    {(const int *)EXE_ADDRESS(0x00652EA4), (const int *)EXE_ADDRESS(0x00652EB8), (const int *)EXE_ADDRESS(0x00652ECC), (const int *)EXE_ADDRESS(0x00652EE0)},
-    {(const int *)EXE_ADDRESS(0x00652EF4), (const int *)EXE_ADDRESS(0x00652F08), (const int *)EXE_ADDRESS(0x00652F1C), (const int *)EXE_ADDRESS(0x00652F30)},
-    {(const int *)EXE_ADDRESS(0x00652F44), (const int *)EXE_ADDRESS(0x00652F58), (const int *)EXE_ADDRESS(0x00652F6C), (const int *)EXE_ADDRESS(0x00652F80)},
+    {(const int *)0x00652E54u, (const int *)0x00652E68u, (const int *)0x00652E7Cu, (const int *)0x00652E90u},
+    {(const int *)0x00652EA4u, (const int *)0x00652EB8u, (const int *)0x00652ECCu, (const int *)0x00652EE0u},
+    {(const int *)0x00652EF4u, (const int *)0x00652F08u, (const int *)0x00652F1Cu, (const int *)0x00652F30u},
+    {(const int *)0x00652F44u, (const int *)0x00652F58u, (const int *)0x00652F6Cu, (const int *)0x00652F80u},
 };
 
 /* 0x4D6210: the state factory (cdecl, one parameter) */
@@ -89,7 +88,7 @@ CGameState *CC_CDECL CStateMD2Briefing::Create(int param) { return new CStateMD2
 CStateMD2Briefing::CStateMD2Briefing(int param)
 {
     /* the game's vtable 0x005D99F4 replaces the compiled one (see CStateMDBriefing.cpp) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005D99F4);
+    *(void **)this = (void *)0x005D99F4u;
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
     ::addons::CMissionCD2::Current()->ShowStartScreen(1, (int)(uintptr_t)MD2B_PROC);

@@ -3,7 +3,6 @@
  * @brief game::astar::FindPathLandingCell (0x467AA0, cdecl; see FindPathLandingCell.hpp). The name is a guess.
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/astar/FindPathLandingCell.hpp"
 #include "game/astar/AStarTiling.hpp"
@@ -15,9 +14,9 @@ namespace game::astar {
 
 namespace {
 /* the shape steps: signed bytes, dx then dy, four bytes per entry, at 0x5F8130 (19 entries) */
-const uint32_t kShapeStepTable = EXE_ADDRESS(0x005F8130u);
+const uint32_t kShapeStepTable = 0x005F8130u;
 /* the ring steps: signed bytes, dx then dy, four bytes per entry, at 0x5F81C4 (54 entries) */
-const uint32_t kRingStepTable = EXE_ADDRESS(0x005F81C4u);
+const uint32_t kRingStepTable = 0x005F81C4u;
 constexpr int kShapeCount = 0x13;
 constexpr int kRingCount = 54;
 /* the path search's mode word and result size (the caller's frame of the original) */

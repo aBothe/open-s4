@@ -8,7 +8,6 @@
  * The cell itself is only marked when its kind (byte +1 of the 4-byte cell record at 0x6829A0) is 8 or below, i.e. water.
  * Names are by use: the kind, the ship word, the code table; verified by reading only.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "game/map/MapCell.hpp"
@@ -21,7 +20,7 @@ namespace game {
 namespace movement {
 namespace ship {
 
-#define MARK_CODE     ((const uint8_t *)EXE_ADDRESS(0x005F8132))      /* the code of entry k at +4k */
+#define MARK_CODE     ((const uint8_t *)0x005F8132u)      /* the code of entry k at +4k */
 
 void CShipMark::MarkCell(game::map::MapPosition cell)
 {

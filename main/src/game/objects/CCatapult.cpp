@@ -40,15 +40,15 @@ namespace game::simulation {
 namespace {
 
 /* the neighbour offsets of the ring scan (dx, dy bytes, four bytes per pair) at 0x66E6EC */
-inline const int8_t *NeighbourOffsetTable() { return reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x66E6ECu)); }
+inline const int8_t *NeighbourOffsetTable() { return reinterpret_cast<const int8_t *>(0x66E6ECu); }
 /* the dword table of the ratio entries (indexed by 7 - q) at 0x62C1F0 */
-inline uint32_t &RatioTableEntryAt(uint32_t index) { return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x62C1F0u) + 4u * index); }
+inline uint32_t &RatioTableEntryAt(uint32_t index) { return *reinterpret_cast<uint32_t *>(0x62C1F0u + 4u * index); }
 /* the level table of the Viking and the other races (indexed by 4 - q) at 0x62C1DC */
-inline uint32_t &LevelTableFirstEntry() { return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x62C1DCu)); }
+inline uint32_t &LevelTableFirstEntry() { return *reinterpret_cast<uint32_t *>(0x62C1DCu); }
 /* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
-inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(EXE_ADDRESS(0x5D78ACu)); }
+inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(0x5D78ACu); }
 /* the byte global at 0x732BB0 added to the health step (its name is not known) */
-inline const uint8_t &HealthStepByte() { return *reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x732BB0u)); }
+inline const uint8_t &HealthStepByte() { return *reinterpret_cast<const uint8_t *>(0x732BB0u); }
 /* the dword global at 0x5CB7F8 read by Slot36 (its name is not known) */
 /* the dword at 0x5CB7F8 added to the catapult's timer (lastTickD0): the name is a guess from that use */
 inline const uint32_t &CatapultTimerInterval() { static const uint32_t value = 20; return value; }
@@ -83,8 +83,8 @@ int CCatapult::ConstantFour()
    then DestroyBase (the original's jump to 0x469250). */
 void CCatapult::DtorBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9D58));
-    mixin.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9D40));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58u);
+    mixin.vtbl = reinterpret_cast<void *>(0x005C9D40u);
     DestroyBase();
 }
 
@@ -115,8 +115,8 @@ CCatapult *CCatapult::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t
     mixin.loadFromNeighbourPileEnabled = 1;
     mixin.targetId = 0;
     lastTickD0 = 0;                                                  /* Slot36 compares it with the clock */
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9D58));
-    mixinPtr->vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9D40));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58u);
+    mixinPtr->vtbl = reinterpret_cast<void *>(0x005C9D40u);
 
     /* mixin init 0x47B350 (CWarriorBehavior::Init, hooked; thiscall, three arguments: the object, -1, 0; ret 0xC) */
     reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->Init(this, -1, 0u);
@@ -293,7 +293,7 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
     const int32_t quotient = limit / divisor;
 
     game::tasks::CEntityEvent event;
-    event.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u));
+    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = 0xB;
     event.type = 0;
     event.data0 = quotient;
@@ -425,11 +425,11 @@ uint32_t game::simulation::CCatapult::LevelTableEntry()
         if (mana > cap) {
             mana = cap;
         }
-        return LevelTablePick(EXE_ADDRESS(0x62C1DCu), (mana * 4u) / cap);
+        return LevelTablePick(0x62C1DCu, (mana * 4u) / cap);
     }
     const uint32_t ammo = ammoCount;
     const uint32_t capacity = typeRecord->ammoCapacity54;
-    return LevelTablePick(EXE_ADDRESS(0x62C1DCu), (ammo * 4u) / capacity);
+    return LevelTablePick(0x62C1DCu, (ammo * 4u) / capacity);
 }
 
 CC_THISCALL uint32_t S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *self)
@@ -565,7 +565,7 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::tasks::CEntityEvent
                     const uint32_t cell = cells[hereY * width + hereX];
                     const int32_t value = static_cast<int32_t>(game::map::TileRecord::At(cell).EcoSector());
                     game::tasks::CEntityEvent local{};
-                    local.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u));
+                    local.vtbl = reinterpret_cast<void *>(0x005C2524u);
                     local.event = 9;
                     local.type = 0;
                     local.data0 = static_cast<int32_t>(id);
@@ -612,7 +612,7 @@ void game::simulation::CCatapult::Slot56(uint32_t objectId)
     const uint32_t cell = cells[hereY * width + hereX];
     const int32_t value = static_cast<int32_t>(game::map::TileRecord::At(cell).EcoSector());
     game::tasks::CEntityEvent local{};
-    local.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u));
+    local.vtbl = reinterpret_cast<void *>(0x005C2524u);
     local.event = 9;
     local.type = 0;
     local.data0 = static_cast<int32_t>(id);
@@ -669,8 +669,8 @@ game::simulation::CCatapult *game::simulation::CCatapult::ConstructForLoad(msvc6
 
     CCatapultMixin *const mixinPtr = &mixin;   /* lea ebx, [esi+0xB0] */
     reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->Construct();   /* 0x47B320 */
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9D58));
-    mixinPtr->vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9D40));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58u);
+    mixinPtr->vtbl = reinterpret_cast<void *>(0x005C9D40u);
 
     unsigned version = 0;
     stream >> (&version);

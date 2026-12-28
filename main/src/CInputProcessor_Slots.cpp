@@ -7,7 +7,6 @@
  *   SetOrderArgument (0x4ACB10, slot 168): this+0x14 = the dword at the argument's +8, returns true.
  *   All are thiscall with one stack argument (ret 4).
  */
-#include "engine/ExeImage.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/info/CFerryLoadInfo.hpp"
@@ -116,32 +115,32 @@ static void RegisterWithFlag(uint8_t flag69, const void *fn, const void *info);
    (CInfoPanel, CCameraFollow, CellOffsetTable, CTiling, BuildingInfoLoadedFlag); the names below are local guesses from
    the readers and writers, one line each */
 /* the key of the good distribution: set by RegisterGoodDistributionInfo (0x4AB5E0) from the event's wParam, read by SendSupplyPriorities */
-static inline uint32_t &GoodDistributionKey() { return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x007943D4u)); }
+static inline uint32_t &GoodDistributionKey() { return *reinterpret_cast<uint32_t *>(0x007943D4u); }
 /* the count of working area offsets: the dword at +0x1EC of a 848-byte building type record (0x68CFB0), see MarkWorkingAreaCells */
-static inline const int32_t &WorkingAreaOffsetCount(uint32_t row) { return *reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x0068D19Cu) + 848u * row); }
+static inline const int32_t &WorkingAreaOffsetCount(uint32_t row) { return *reinterpret_cast<const int32_t *>(0x0068D19Cu + 848u * row); }
 /* the first word of the start/end pair of ring hi (the end word is CellOffsetTable::LastStepOfRing); the name is a guess */
-static inline const uint16_t &RingFirstWord(uint32_t index) { return *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BCu) + 4u * index); }
+static inline const uint16_t &RingFirstWord(uint32_t index) { return *reinterpret_cast<const uint16_t *>(0x0066E5BCu + 4u * index); }
 /* a second step count, read as the last index of a ring loop (like CellOffsetTable::StepCount); the owner is not known */
-static inline const uint16_t &SecondStepCount() { return *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5D2u)); }
+static inline const uint16_t &SecondStepCount() { return *reinterpret_cast<const uint16_t *>(0x0066E5D2u); }
 /* the first control byte of the spiral table at 0x66E6EE, the start value of the ring walk of FindWorkingAreaCell */
-static inline const uint8_t &FirstSpiralControlByte() { return *reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x0066E6EEu)); }
+static inline const uint8_t &FirstSpiralControlByte() { return *reinterpret_cast<const uint8_t *>(0x0066E6EEu); }
 /* a byte that guards the one-time init of the icon node pool (bit 0 set by its first use in MarkWorkingAreaCells) */
-static inline uint8_t &MarkNodePoolInitFlag() { return *reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00A340FEu)); }
+static inline uint8_t &MarkNodePoolInitFlag() { return *reinterpret_cast<uint8_t *>(0x00A340FEu); }
 /* the table of the site search for kind 0x1F and the table for kind 0x20 (see S4R_SiteSearch428440) */
-static inline const int32_t *SiteEntryTableKind1F() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x005C48A4u)); }
-static inline const int32_t *SiteEntryTableKind20() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x005C48C4u)); }
+static inline const int32_t *SiteEntryTableKind1F() { return reinterpret_cast<const int32_t *>(0x005C48A4u); }
+static inline const int32_t *SiteEntryTableKind20() { return reinterpret_cast<const int32_t *>(0x005C48C4u); }
 /* the order of the six neighbours that the site search recurses into (indexed by the best candidate) */
-static inline const int32_t &NeighbourOrder(uint32_t index) { return *reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x005C48E4u) + index * 4u); }
+static inline const int32_t &NeighbourOrder(uint32_t index) { return *reinterpret_cast<const int32_t *>(0x005C48E4u + index * 4u); }
 /* the process-wide pointer to the CNetInputProcessor object (its slot 0 handles the game commands) */
-static inline void *const &NetInputProcessorObject() { return *reinterpret_cast<void *const *>(EXE_ADDRESS(0x00651514u)); }
+static inline void *const &NetInputProcessorObject() { return *reinterpret_cast<void *const *>(0x00651514u); }
 /* the image handle that the cursor marker's building image is written to (0x586370 in ShowCursorMarker) */
-static inline uintptr_t &CursorBuildingImage() { return *reinterpret_cast<uintptr_t *>(EXE_ADDRESS(0x00794C2Cu)); }
+static inline uintptr_t &CursorBuildingImage() { return *reinterpret_cast<uintptr_t *>(0x00794C2Cu); }
 /* the flag byte of the released tables: bit 0 set by S4R_ReleaseTables4B0AD0 once */
-static inline uint8_t &TablesReleasedFlag() { return *reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00794F18u)); }
+static inline uint8_t &TablesReleasedFlag() { return *reinterpret_cast<uint8_t *>(0x00794F18u); }
 /* the byte block that S4R_InitTables4B0AA0 stores its argument in (the initial state of the tables); its meaning is not known */
-static inline uint8_t *ByteBlockAt794F20() { return reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00794F20u)); }
+static inline uint8_t *ByteBlockAt794F20() { return reinterpret_cast<uint8_t *>(0x00794F20u); }
 /* the row-mask table of 16 dwords, indexed by a nibble of a row word (see S4R_RowMaskConflict523020) */
-static inline const uint32_t *RowMaskNibbleTable() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005F91CCu)); }
+static inline const uint32_t *RowMaskNibbleTable() { return reinterpret_cast<const uint32_t *>(0x005F91CCu); }
 
 /* 0x4AF330 (slot 8; thiscall, one stack argument, unused; ret 4) */
 bool CInputProcessor::EmptySelectionReturnFalse(int)
@@ -290,7 +289,7 @@ bool CInputProcessor::SetLogicCallback(const engine::CEvn_Event &event)
     if (record != nullptr && *reinterpret_cast<const int *>(record + 4) == 0x1C) {
         /* 0x426710 (cdecl, three arguments: the record, 0, the detail flag; original): the boundary */
         S4R_LogicRecordCommand426710(const_cast<uint8_t *>(record), 0u, infoDetailFlag);
-        SetPanelRefresh(reinterpret_cast<const void *>(EXE_ADDRESS(0x00426710u)), record, infoDetailFlag);
+        SetPanelRefresh(reinterpret_cast<const void *>(0x00426710u), record, infoDetailFlag);
     }
     return false;
 }
@@ -319,19 +318,19 @@ static bool RunRegister(uint8_t flag69, const void *fn, const void *info)
 
 bool CInputProcessor::RegisterSettlerStatisticInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(EXE_ADDRESS(0x004572E0u)), &game::info::CSettlerStatisticInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004572E0u), &game::info::CSettlerStatisticInfo::Instance());
     return false;
 }
 
 bool CInputProcessor::RegisterFreeCarrierInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(EXE_ADDRESS(0x00457800u)), &game::info::CFreeCarrierInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x00457800u), &game::info::CFreeCarrierInfo::Instance());
     return false;
 }
 
 bool CInputProcessor::RegisterSettlerProductionInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(EXE_ADDRESS(0x00457620u)), &game::info::CSettlerProductionInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x00457620u), &game::info::CSettlerProductionInfo::Instance());
     return false;
 }
 
@@ -349,7 +348,7 @@ bool CInputProcessor::SendEvent278(int)
 /* 0x4AB5A0 (table offset 188; thiscall, one stack argument, unused; ret 4) */
 bool CInputProcessor::RegisterGoodsStatisticInfo(int unused)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(EXE_ADDRESS(0x004A1760u)), &game::info::CGoodsStatisticInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A1760u), &game::info::CGoodsStatisticInfo::Instance());
     return false;
 }
 
@@ -357,7 +356,7 @@ bool CInputProcessor::RegisterGoodsStatisticInfo(int unused)
 bool CInputProcessor::RegisterGoodDistributionInfo(const engine::CEvn_Event &event)
 {
     GoodDistributionKey() = event.wParam;
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(EXE_ADDRESS(0x004A18C0u)), &game::info::CGoodDistributionInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A18C0u), &game::info::CGoodDistributionInfo::Instance());
     return false;
 }
 
@@ -371,7 +370,7 @@ static void SetLogicRecordAt10(const void *fn, const void *info, unsigned word)
 bool CInputProcessor::RegisterGroupInfo(int)
 {
     S4R_CInputProcessor_ForwardFixed4749F0(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CGroupSideBarInfo::Instance())), 0u, 0u);
-    SetLogicRecordAt10(reinterpret_cast<const void *>(EXE_ADDRESS(0x00475090u)), &game::info::CGroupSideBarInfo::Instance(), 0);
+    SetLogicRecordAt10(reinterpret_cast<const void *>(0x00475090u), &game::info::CGroupSideBarInfo::Instance(), 0);
     return false;
 }
 
@@ -380,7 +379,7 @@ bool CInputProcessor::RegisterMagicSpellInfo(int)
 {
     orderArgument = -1;
     S4R_CInputProcessor_ForwardFixed474B50(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CMagicSpellSideBarInfo::Instance())), 0u, 0u);
-    SetLogicRecordAt10(reinterpret_cast<const void *>(EXE_ADDRESS(0x004750B0u)), &game::info::CMagicSpellSideBarInfo::Instance(), 0);
+    SetLogicRecordAt10(reinterpret_cast<const void *>(0x004750B0u), &game::info::CMagicSpellSideBarInfo::Instance(), 0);
     return false;
 }
 
@@ -395,42 +394,42 @@ void CInputProcessor::RegisterFirstSelected(const void *fn, const void *info)
 /* 0x4ACD20 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterAddSoldierInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(EXE_ADDRESS(0x004268D0u)), &game::info::CAddSoldierSideBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x004268D0u), &game::info::CAddSoldierSideBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACD70 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterAddToolInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(EXE_ADDRESS(0x004268F0u)), &game::info::CAddToolSideBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x004268F0u), &game::info::CAddToolSideBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACDC0 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterWeaponInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(EXE_ADDRESS(0x00426910u)), &game::info::CWeaponSideBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426910u), &game::info::CWeaponSideBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACE10 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterPortGoodsOutInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(EXE_ADDRESS(0x00426930u)), &game::info::CPortGoodsOutBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426930u), &game::info::CPortGoodsOutBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACE60 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterPortGoodsTradeInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(EXE_ADDRESS(0x00426950u)), &game::info::CPortGoodsTradeBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426950u), &game::info::CPortGoodsTradeBarInfo::Instance());
     return false;
 }
 
 /* 0x4ACEB0 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterStorageInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(EXE_ADDRESS(0x00426970u)), &game::info::CStorageSideBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426970u), &game::info::CStorageSideBarInfo::Instance());
     return false;
 }
 
@@ -441,7 +440,7 @@ bool CInputProcessor::RegisterEyeCatcherInfo(int)
     S4R_LogicRecordCommand426990(&game::info::CEyeCatcherBarInfo::Instance(), 0u);
     /* 0x4ACFCF-0x4ACFDE: only the function and the record are written; the id is left as it is */
     simulation::CLogic *logic = simulation::CLogic::Current();
-    logic->selectionRefreshFn = reinterpret_cast<const void *>(EXE_ADDRESS(0x00426990u));
+    logic->selectionRefreshFn = reinterpret_cast<const void *>(0x00426990u);
     logic->selectionRefreshRecord = &game::info::CEyeCatcherBarInfo::Instance();
     return false;
 }
@@ -449,7 +448,7 @@ bool CInputProcessor::RegisterEyeCatcherInfo(int)
 /* 0x4AD000 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterAddVehicleInfo(int)
 {
-    RegisterFirstSelected(reinterpret_cast<const void *>(EXE_ADDRESS(0x00426AB0u)), &game::info::CAddVehicleBarInfo::Instance());
+    RegisterFirstSelected(reinterpret_cast<const void *>(0x00426AB0u), &game::info::CAddVehicleBarInfo::Instance());
     return false;
 }
 
@@ -491,8 +490,8 @@ bool CInputProcessor::SendTradeAmount(const engine::CEvn_Event &event)
 /* 0x4AACA0 (thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterEconomyGameInfo(int)
 {
-    RunRegister(1, reinterpret_cast<const void *>(EXE_ADDRESS(0x004BA690u)), &game::info::CEconomyGameInfo::Instance());
-    SetPanelRefresh(reinterpret_cast<const void *>(EXE_ADDRESS(0x004BA690u)), &game::info::CEconomyGameInfo::Instance(), 1);
+    RunRegister(1, reinterpret_cast<const void *>(0x004BA690u), &game::info::CEconomyGameInfo::Instance());
+    SetPanelRefresh(reinterpret_cast<const void *>(0x004BA690u), &game::info::CEconomyGameInfo::Instance(), 1);
     return true;
 }
 
@@ -537,7 +536,7 @@ bool CInputProcessor::CenterViewOnBuilding(const engine::CEvn_Event &event)
 /* 0x4AB630 (table entry; thiscall, unused; ret 4) */
 bool CInputProcessor::RegisterTransportPriorityInfo(int)
 {
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(EXE_ADDRESS(0x004A19B0u)), &game::info::CTransportpriorityInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A19B0u), &game::info::CTransportpriorityInfo::Instance());
     return false;
 }
 
@@ -733,7 +732,7 @@ bool CInputProcessor::SendEvent260AndRegister(int)
     }
     /* 0x4AE3E0-0x4AE3E6: the command record is cleared before the register call */
     simulation::CLogic::Current()->ClearPanelRefresh();
-    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(EXE_ADDRESS(0x0046C500u)), &game::info::CVehicleInfo::Instance());
+    RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x0046C500u), &game::info::CVehicleInfo::Instance());
     return false;
 }
 
@@ -837,17 +836,17 @@ void CInputProcessor::DispatchSelectedKind()
         ((void (CC_THISCALL *)(void *, unsigned))VFUNC(o, 37))(o, 0u);
     };
     const auto registerSelectionCounts = [&]() {
-        RegisterWithFlag(flag, reinterpret_cast<const void *>(EXE_ADDRESS(0x0046C500u)), &game::info::CVehicleInfo::Instance());
+        RegisterWithFlag(flag, reinterpret_cast<const void *>(0x0046C500u), &game::info::CVehicleInfo::Instance());
     };
     switch (obj->kind) {
     case simulation::ObjectKind::Settler:
         if (obj->FlagClass() == game::simulation::ObjectClass::Specialist) {
-            RegisterWithFlag(flag, reinterpret_cast<const void *>(EXE_ADDRESS(0x00457BC0u)), &game::info::CSpecialistsInfo::Instance());
+            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457BC0u), &game::info::CSpecialistsInfo::Instance());
         } else if (type == static_cast<uint16_t>(SettlerKind::Donkey)) {
             void *role = static_cast<simulation::CSettler *>(obj)->role;
             ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 33))(role, 0u);
         } else {
-            RegisterWithFlag(flag, reinterpret_cast<const void *>(EXE_ADDRESS(0x00457970u)), &game::info::CSoldierInfo::Instance());
+            RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457970u), &game::info::CSoldierInfo::Instance());
         }
         break;
     case simulation::ObjectKind::Vehicle:
@@ -1341,7 +1340,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
     const int32_t x0 = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y0 = static_cast<int32_t>(packed) >> 16;
     const int32_t steps = count > 5 ? 4 : 3;
-    const uint8_t *ring = reinterpret_cast<const uint8_t *>(count > 5 ? EXE_ADDRESS(0x005C4880u) : EXE_ADDRESS(0x005C4874u));
+    const uint8_t *ring = reinterpret_cast<const uint8_t *>(count > 5 ? 0x005C4880u : 0x005C4874u);
     int32_t prevHi = -1;
     int32_t running = count;
     for (int32_t j = 0; j < steps; j++) {
@@ -1352,7 +1351,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
             const uint16_t last = game::CellOffsetTable::LastStepOfRing(static_cast<uint32_t>(hi));
             const uint8_t value = ring[4 * j];
             for (uint32_t m = first; first <= last && m <= last; m++) {
-                const int8_t *offset = reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6EDu) + 4u * m);
+                const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * m);
                 const uint32_t px = static_cast<uint32_t>(x0 + offset[-1]);
                 const uint32_t py = static_cast<uint32_t>(y0 + offset[0]);
                 if (!(py < width && px < width)) {
@@ -1374,7 +1373,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
                 if ((markGuard & 1u) == 0u) {
                     MarkNodePoolInitFlag() = static_cast<uint8_t>(markGuard | 1u);
                     util::TSparseMapU8::Nodes().Init(12u, 0x10, 0u);
-                    msvc6::AtExit(reinterpret_cast<void *>(EXE_ADDRESS(0x004036C0u)));
+                    msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
                 }
                 util::TSparseMapU8::Node *node = static_cast<util::TSparseMapU8::Node *>(util::TSparseMapU8::Nodes().AllocBlock(12));
                 if (node != nullptr) {
@@ -1799,7 +1798,7 @@ bool CInputProcessor::SendSupplyPriorities(const engine::CEvn_Event &)
     for (size_t k = 0; k < recSize; k++) {
         rec[k] = 0;
     }
-    *reinterpret_cast<uint32_t *>(rec + 0x00) = EXE_ADDRESS(0x005D748Cu);
+    *reinterpret_cast<uint32_t *>(rec + 0x00) = 0x005D748Cu;
     *reinterpret_cast<uint32_t *>(rec + 0x04) = 0;
     rec[0x38] = 0;
     *reinterpret_cast<uint32_t *>(rec + 0x3C) = key;
@@ -2591,14 +2590,14 @@ bool CC_THISCALL S4R_CInputProcessor_SelectNextVehicle(game::CInputProcessor *se
 
 bool CC_THISCALL S4R_CInputProcessor_SelectNextBuilding(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SelectNextBuilding(*source, EXE_ADDRESS(0x00426090u));
+    const bool r = self->SelectNextBuilding(*source, 0x00426090u);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
 
 bool CC_THISCALL S4R_CInputProcessor_SelectNextBuildingOrder_B0C0(game::CInputProcessor *self, const engine::CEvn_Event *source)
 {
-    const bool r = self->SelectNextBuilding(*source, EXE_ADDRESS(0x00426040u));
+    const bool r = self->SelectNextBuilding(*source, 0x00426040u);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 4 (checkrets) */
     return r;
 }
@@ -4936,7 +4935,7 @@ static int32_t S4R_RecordOwner428440(uint32_t index)
 static bool S4R_LayersClear428440(int32_t cell)
 {
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
-    for (uintptr_t addr = reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets()); addr < EXE_ADDRESS(0x00681E38u); addr += 4u) {
+    for (uintptr_t addr = reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets()); addr < 0x00681E38u; addr += 4u) {
         const int32_t offset = *reinterpret_cast<const int32_t *>(addr);
         if ((flags[offset + cell] & 0x5Fu) != 0u) {
             return false;
@@ -5378,12 +5377,12 @@ uint32_t CC_CDECL S4R_CursorIndex4A1D00(void)
         S4R_NO_TAIL_JUMP();
         return 0;
     }
-    const uint32_t count = *reinterpret_cast<const uint16_t *>(uintptr_t(EXE_ADDRESS(0x0066E5FAu)));
+    const uint32_t count = *reinterpret_cast<const uint16_t *>(uintptr_t(0x0066E5FAu));
     const uint8_t *const cells = reinterpret_cast<const uint8_t *>(game::map::Landscape::Get().TerritoryIndex());
     const uint8_t *const objects = reinterpret_cast<const uint8_t *>(game::map::Landscape::Get().TileIds());
     for (uint32_t i = 0; i <= count; ++i) {
-        const int8_t dx = *reinterpret_cast<const int8_t *>(uintptr_t(EXE_ADDRESS(0x0066E6ECu) + 4u * i));
-        const int8_t dy = *reinterpret_cast<const int8_t *>(uintptr_t(EXE_ADDRESS(0x0066E6EDu) + 4u * i));
+        const int8_t dx = *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6ECu + 4u * i));
+        const int8_t dy = *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6EDu + 4u * i));
         const uint32_t nx = x + static_cast<uint32_t>(static_cast<int32_t>(dx));
         const uint32_t ny = y + static_cast<uint32_t>(static_cast<int32_t>(dy));
         if (!(nx < width && ny < width)) {

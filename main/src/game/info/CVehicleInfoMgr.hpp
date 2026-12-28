@@ -15,8 +15,8 @@ namespace game::info {
 
 class CVehicleInfoMgr {
 public:
-    static inline const uint32_t kVtable = EXE_ADDRESS(0x005CB158); /* stored at +0x00 of the object */
-    static inline const uint32_t kInstance = EXE_ADDRESS(0x00732B94); /* the global object (the store at 0x0046CDF0 writes its vptr) */
+    static inline const uint32_t kVtable = 0x005CB158u; /* stored at +0x00 of the object */
+    static inline const uint32_t kInstance = 0x00732B94u; /* the global object (the store at 0x0046CDF0 writes its vptr) */
 
     /* 0x0046CDF0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();
@@ -26,9 +26,9 @@ public:
     /* The record size in dwords; the copied record also gets a byte 1 at its offset 0x58. */
     static constexpr uint32_t kRecordDwords = 0x17;
     /* The done flag of the init: 1 once the table has been filled. */
-    static inline const uint32_t kFlagAddr = EXE_ADDRESS(0x00732B98);
+    static inline const uint32_t kFlagAddr = 0x00732B98u;
     /* The list of record sources: 12-byte nodes starting at 0x005CB058. */
-    static inline const uint32_t kListAddr = EXE_ADDRESS(0x005CB058);
+    static inline const uint32_t kListAddr = 0x005CB058u;
     /* 0x0046C790 (thiscall, two byte arguments; ret 8): force (nonzero: refill even when the flag is set) and loadFile (nonzero: skip
        the XML load). With force zero and the flag set, it returns at once. Otherwise it sets the flag, clears the table, copies every
        list record into it, and, unless loadFile is nonzero, calls LoadXml on this. */

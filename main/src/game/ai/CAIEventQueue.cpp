@@ -23,7 +23,6 @@
  *   vtable +0x14  write a dword (stream, value)
  *   vtable +0x18  write a tag (stream, tag)
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIEventQueue.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -46,7 +45,7 @@ namespace game::ai {
    of the original only undoes a failed construction and is not reproduced. */
 CAIEventQueue *CAIEventQueue::Construct()
 {
-    vptr = EXE_ADDRESS(0x005F6470u);
+    vptr = 0x005F6470u;
     items.first = nullptr;
     items.last = nullptr;
     items.end = nullptr;

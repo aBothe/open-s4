@@ -20,9 +20,9 @@ namespace game {
 class CEffects {
 public:
     /* the draw handler of a kind: the dword at 0x650070 + 4 * kind */
-    static uint32_t &DrawHandlerAt(uint32_t kind) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00650070u) + 4u * kind); }
+    static uint32_t &DrawHandlerAt(uint32_t kind) { return GAME_VAR(uint32_t, 0x00650070u + 4u * kind); }
     /* the resource id of a job: the dword at 0x5D6E04 + 4 * job */
-    static uint32_t &JobIdAt(uint32_t job) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x005D6E04u) + 4u * job); }
+    static uint32_t &JobIdAt(uint32_t job) { return GAME_VAR(uint32_t, 0x005D6E04u + 4u * job); }
 
     /* One record of the effect table at 0x5D6E18 (28 bytes), indexed by the record argument of the fill at 0x4A22C0
        (Entry::FillFromRecord). The names of the float fields are guesses from their use in that fill. */
@@ -36,16 +36,16 @@ public:
         uint32_t kind;              /* +0x18 the kind of the entry; a value above 0xB becomes 1 */
     };
     static_assert(sizeof(Record) == 28, "CEffects::Record is 28 bytes");
-    static Record &RecordAt(uint32_t index) { return *reinterpret_cast<Record *>(EXE_ADDRESS(0x005D6E18u) + 28u * index); }
+    static Record &RecordAt(uint32_t index) { return *reinterpret_cast<Record *>(0x005D6E18u + 28u * index); }
     /* float constants of DirectionCode: K1 at 0x5D6F54, K2 = -K1 at 0x5D6F50, K3 = tan 22.5 degrees at 0x5D6F4C */
     static const float &DirectionK1() { static const float value = 0x1.561b820000000p-1f; /* 0.668178618 */ return value; }
     static const float &DirectionK2() { static const float value = -0x1.561b820000000p-1f; /* -0.668178618 */ return value; }
     static const float &DirectionK3() { static const float value = 0x1.a8279a0000000p-2f; /* 0.414213568 */ return value; }
     /* the flags set by PopRing (0x789C32 set to 1, 0x789C31 set to 0) and the x and y of the last drawn entry */
-    static uint8_t &PopFlag32() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00789C32u)); }
-    static uint8_t &PopFlag31() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00789C31u)); }
-    static uint32_t &PopPosX() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00789C28u)); }
-    static uint32_t &PopPosY() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00789C2Cu)); }
+    static uint8_t &PopFlag32() { return GAME_VAR(uint8_t, 0x00789C32u); }
+    static uint8_t &PopFlag31() { return GAME_VAR(uint8_t, 0x00789C31u); }
+    static uint32_t &PopPosX() { return GAME_VAR(uint32_t, 0x00789C28u); }
+    static uint32_t &PopPosY() { return GAME_VAR(uint32_t, 0x00789C2Cu); }
     /* The kinds of an entry (byte +0). The draw handler of a kind is the dword at 0x650070 + 4 * kind (the fill functions
        copy it into entry +0x34, and PopRing calls it). */
     static const uint8_t kKindFree = 0;         /* not in use; the entry is on the free list */

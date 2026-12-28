@@ -8,7 +8,6 @@
 /*
  * CStateEcoStatistic.cpp - CStateEcoStatistic, the statistics of an economy game (dialog 0x16)
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -33,7 +32,7 @@ CGameState *CC_CDECL CStateEcoStatistic::Create(int param) { return new CStateEc
 CStateEcoStatistic::CStateEcoStatistic(int)
 {
     /* the game's vtable 0x005D8DE4 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005D8DE4);
+    *(void **)this = (void *)0x005D8DE4u;
     SetGuiModeIfNeeded();
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);

@@ -9,7 +9,6 @@
  */
 
 /* CMessageStack.cpp - CMessageStack (CMessageStack.hpp) */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CMessageStack.hpp"

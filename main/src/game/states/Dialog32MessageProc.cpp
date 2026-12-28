@@ -14,7 +14,6 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -33,7 +32,7 @@ constexpr unsigned EVENT_COMMAND = 0x1D4;
 /* the busy flag of the list (0xA17AA4): set while S4R_RefreshSelectionFlags runs; the controls send nothing then */
 
 /* the mode of the list (0xA17AA0): read by the refresh 0x54B260 and by the controls 0xD0, 0xDA, 0xDB and 0xDC */
-int32_t &Dialog32Mode() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A17AA0)); }
+int32_t &Dialog32Mode() { return GAME_VAR(int32_t, 0x00A17AA0u); }
 
 /* the first dword of the local player's record of the table at 0x7D19B4 (stride 0x30: the record's +4 in CPlayerInfo, the race) */
 int32_t LocalPlayerRecordWord()
@@ -50,44 +49,44 @@ constexpr int32_t kNoControl = -1;
 
 /* the stores every mode makes, first; each address is written once in a table, so their order does not matter */
 const ListSlotStore kCommonSlots[] = {
-    {EXE_ADDRESS(0x00A17B00), 0xBD}, {EXE_ADDRESS(0x00A17AC4), 0xBE}, {EXE_ADDRESS(0x00A17B28), 0xBF}, {EXE_ADDRESS(0x00A17AFC), 0xC0}, {EXE_ADDRESS(0x00A17AF8), 0xC1},
-    {EXE_ADDRESS(0x00A17AE4), 0xC2}, {EXE_ADDRESS(0x00A17AE0), 0xC3}, {EXE_ADDRESS(0x00A17AD0), 0xC4}, {EXE_ADDRESS(0x00A17AB8), 0xC5}, {EXE_ADDRESS(0x00A17AF0), 0xC6},
-    {EXE_ADDRESS(0x00A17B0C), 0xC7}, {EXE_ADDRESS(0x00A17B14), 0xC8}, {EXE_ADDRESS(0x00A17B1C), 0xC9}, {EXE_ADDRESS(0x00A17B24), 0xCA}, {EXE_ADDRESS(0x00A17B18), 0xCB},
-    {EXE_ADDRESS(0x00A17B30), 0xCC}, {EXE_ADDRESS(0x00A17AC8), 0xCD}, {EXE_ADDRESS(0x00A17AB4), 0xCE}, {EXE_ADDRESS(0x00A17B2C), 0xCF}, {EXE_ADDRESS(0x00A17ACC), 0xD1},
-    {EXE_ADDRESS(0x00A17AD4), 0xD2}, {EXE_ADDRESS(0x00A17B08), 0xD3}, {EXE_ADDRESS(0x00A17AD8), 0xD4}, {EXE_ADDRESS(0x00A17AE8), 0xD5}, {EXE_ADDRESS(0x00A17B38), 0xD6},
-    {EXE_ADDRESS(0x00A17B20), kNoControl}, {EXE_ADDRESS(0x00A17B10), kNoControl}, {EXE_ADDRESS(0x00A17ADC), kNoControl}, {EXE_ADDRESS(0x00A17B44), kNoControl},
+    {0x00A17B00u, 0xBD}, {0x00A17AC4u, 0xBE}, {0x00A17B28u, 0xBF}, {0x00A17AFCu, 0xC0}, {0x00A17AF8u, 0xC1},
+    {0x00A17AE4u, 0xC2}, {0x00A17AE0u, 0xC3}, {0x00A17AD0u, 0xC4}, {0x00A17AB8u, 0xC5}, {0x00A17AF0u, 0xC6},
+    {0x00A17B0Cu, 0xC7}, {0x00A17B14u, 0xC8}, {0x00A17B1Cu, 0xC9}, {0x00A17B24u, 0xCA}, {0x00A17B18u, 0xCB},
+    {0x00A17B30u, 0xCC}, {0x00A17AC8u, 0xCD}, {0x00A17AB4u, 0xCE}, {0x00A17B2Cu, 0xCF}, {0x00A17ACCu, 0xD1},
+    {0x00A17AD4u, 0xD2}, {0x00A17B08u, 0xD3}, {0x00A17AD8u, 0xD4}, {0x00A17AE8u, 0xD5}, {0x00A17B38u, 0xD6},
+    {0x00A17B20u, kNoControl}, {0x00A17B10u, kNoControl}, {0x00A17ADCu, kNoControl}, {0x00A17B44u, kNoControl},
 };
 
 /* mode 1: the commands of controls 0xDA, 0xDC and 0xDB go to their slots */
 const ListSlotStore kModeOneSlots[] = {
-    {EXE_ADDRESS(0x00A17B04), 0xDA}, {EXE_ADDRESS(0x00A17AF4), 0xDC}, {EXE_ADDRESS(0x00A17ABC), 0xDB},
-    {EXE_ADDRESS(0x00A17B40), kNoControl}, {EXE_ADDRESS(0x00A17B48), kNoControl}, {EXE_ADDRESS(0x00A17B4C), kNoControl}, {EXE_ADDRESS(0x00A17B50), kNoControl},
-    {EXE_ADDRESS(0x00A17AB0), kNoControl}, {EXE_ADDRESS(0x00A17B3C), kNoControl}, {EXE_ADDRESS(0x00A17AEC), kNoControl}, {EXE_ADDRESS(0x00A17AC0), kNoControl},
-    {EXE_ADDRESS(0x00A17B34), kNoControl}, {EXE_ADDRESS(0x00A17AAC), kNoControl},
+    {0x00A17B04u, 0xDA}, {0x00A17AF4u, 0xDC}, {0x00A17ABCu, 0xDB},
+    {0x00A17B40u, kNoControl}, {0x00A17B48u, kNoControl}, {0x00A17B4Cu, kNoControl}, {0x00A17B50u, kNoControl},
+    {0x00A17AB0u, kNoControl}, {0x00A17B3Cu, kNoControl}, {0x00A17AECu, kNoControl}, {0x00A17AC0u, kNoControl},
+    {0x00A17B34u, kNoControl}, {0x00A17AACu, kNoControl},
 };
 
 /* mode 2 */
 const ListSlotStore kModeTwoSlots[] = {
-    {EXE_ADDRESS(0x00A17AC0), 0xDB}, {EXE_ADDRESS(0x00A17AEC), 0xD0}, {EXE_ADDRESS(0x00A17B34), 0xDA}, {EXE_ADDRESS(0x00A17AAC), 0xDC},
-    {EXE_ADDRESS(0x00A17B40), kNoControl}, {EXE_ADDRESS(0x00A17B48), kNoControl}, {EXE_ADDRESS(0x00A17B4C), kNoControl}, {EXE_ADDRESS(0x00A17B50), kNoControl},
-    {EXE_ADDRESS(0x00A17AB0), kNoControl}, {EXE_ADDRESS(0x00A17B3C), kNoControl}, {EXE_ADDRESS(0x00A17B04), kNoControl}, {EXE_ADDRESS(0x00A17AF4), kNoControl},
-    {EXE_ADDRESS(0x00A17ABC), kNoControl},
+    {0x00A17AC0u, 0xDB}, {0x00A17AECu, 0xD0}, {0x00A17B34u, 0xDA}, {0x00A17AACu, 0xDC},
+    {0x00A17B40u, kNoControl}, {0x00A17B48u, kNoControl}, {0x00A17B4Cu, kNoControl}, {0x00A17B50u, kNoControl},
+    {0x00A17AB0u, kNoControl}, {0x00A17B3Cu, kNoControl}, {0x00A17B04u, kNoControl}, {0x00A17AF4u, kNoControl},
+    {0x00A17ABCu, kNoControl},
 };
 
 /* mode 4 */
 const ListSlotStore kModeFourSlots[] = {
-    {EXE_ADDRESS(0x00A17B40), 0xDB}, {EXE_ADDRESS(0x00A17B48), 0xD0}, {EXE_ADDRESS(0x00A17B4C), 0xDA}, {EXE_ADDRESS(0x00A17B50), 0xDC},
-    {EXE_ADDRESS(0x00A17AAC), kNoControl}, {EXE_ADDRESS(0x00A17B34), kNoControl}, {EXE_ADDRESS(0x00A17AC0), kNoControl}, {EXE_ADDRESS(0x00A17AB0), kNoControl},
-    {EXE_ADDRESS(0x00A17B3C), kNoControl}, {EXE_ADDRESS(0x00A17B04), kNoControl}, {EXE_ADDRESS(0x00A17AF4), kNoControl}, {EXE_ADDRESS(0x00A17ABC), kNoControl},
-    {EXE_ADDRESS(0x00A17AEC), kNoControl},
+    {0x00A17B40u, 0xDB}, {0x00A17B48u, 0xD0}, {0x00A17B4Cu, 0xDA}, {0x00A17B50u, 0xDC},
+    {0x00A17AACu, kNoControl}, {0x00A17B34u, kNoControl}, {0x00A17AC0u, kNoControl}, {0x00A17AB0u, kNoControl},
+    {0x00A17B3Cu, kNoControl}, {0x00A17B04u, kNoControl}, {0x00A17AF4u, kNoControl}, {0x00A17ABCu, kNoControl},
+    {0x00A17AECu, kNoControl},
 };
 
 /* every other mode (0, 3, 5 and up) */
 const ListSlotStore kOtherModeSlots[] = {
-    {EXE_ADDRESS(0x00A17AB0), 0xD0}, {EXE_ADDRESS(0x00A17B3C), 0xDA},
-    {EXE_ADDRESS(0x00A17B40), kNoControl}, {EXE_ADDRESS(0x00A17B48), kNoControl}, {EXE_ADDRESS(0x00A17B4C), kNoControl}, {EXE_ADDRESS(0x00A17B50), kNoControl},
-    {EXE_ADDRESS(0x00A17AEC), kNoControl}, {EXE_ADDRESS(0x00A17AC0), kNoControl}, {EXE_ADDRESS(0x00A17B34), kNoControl}, {EXE_ADDRESS(0x00A17AAC), kNoControl},
-    {EXE_ADDRESS(0x00A17B04), kNoControl}, {EXE_ADDRESS(0x00A17AF4), kNoControl}, {EXE_ADDRESS(0x00A17ABC), kNoControl},
+    {0x00A17AB0u, 0xD0}, {0x00A17B3Cu, 0xDA},
+    {0x00A17B40u, kNoControl}, {0x00A17B48u, kNoControl}, {0x00A17B4Cu, kNoControl}, {0x00A17B50u, kNoControl},
+    {0x00A17AECu, kNoControl}, {0x00A17AC0u, kNoControl}, {0x00A17B34u, kNoControl}, {0x00A17AACu, kNoControl},
+    {0x00A17B04u, kNoControl}, {0x00A17AF4u, kNoControl}, {0x00A17ABCu, kNoControl},
 };
 
 void StoreSlots(const ListSlotStore *slots, unsigned count)

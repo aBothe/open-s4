@@ -32,19 +32,19 @@ using KeyNode = msvc6::TreeNode<msvc6::Opaque<0x10>>;
  * released by ConfigSection::DestructBody (ConfigSection_Destruct.cpp) */
 KeyNode *&SharedNilNode()
 {
-    return GAME_VAR(KeyNode *, EXE_ADDRESS(0x00A32B78));
+    return GAME_VAR(KeyNode *, 0x00A32B78u);
 }
 
 int &SharedNilRefs()
 {
-    return GAME_VAR(int, EXE_ADDRESS(0x00A32B74));
+    return GAME_VAR(int, 0x00A32B74u);
 }
 
 /* 0x595510 (thiscall: ecx = the key map, the section's +0x10; plain ret): erases the key map, frees its head and releases the shared
  * nil node. Called by address: it is the unwind action of state 1 and is not rebuilt yet. */
 void EraseKeyMapOriginal(msvc6::Tree<KeyNode> *keys)
 {
-    ((void (CC_THISCALL *)(void *))EXE_ADDRESS(0x00595510))(keys);
+    ((void (CC_THISCALL *)(void *))0x00595510u)(keys);
 }
 
 } /* namespace */

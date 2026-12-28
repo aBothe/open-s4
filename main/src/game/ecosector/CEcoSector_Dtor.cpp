@@ -18,7 +18,6 @@
  * their original addresses, see the boundary below): the release of the array at +0x198 (0x49E210). The array at +0x188 is
  * released by EcoVector::DestroyQueueRecords (0x476D10, rebuilt). The semantics of 0x49E210 are not verified.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/EcoRangeDestroy.hpp"
@@ -78,7 +77,7 @@ static_assert(offsetof(S4R_EcoSectorDtorLayout, roundRobinKeysType16) == 0x398, 
 static_assert(offsetof(S4R_EcoSectorDtorLayout, storedDwordBytes) == 0x3A8, "CEcoSector layout");
 
 /* the CEcoSector vtable (RTTI) */
-#define S4R_CEcoSector_VTBL EXE_ADDRESS(0x005D6BBCu)
+#define S4R_CEcoSector_VTBL 0x005D6BBCu
 
 /* release the array's storage (game_delete at 0x5AFEF6) and clear its three pointers */
 static void S4R_EcoVectorFree(S4R_EcoVector *v)

@@ -463,7 +463,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(CBuildingSupplyPriority
 /* 0x4881C0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x0064EDB0 */
 int32_t game::ecosector::supply::CBuildingSupplyPriority::ReturnGlobal64EDB0()
 {
-    return GAME_VAR(int32_t, EXE_ADDRESS(0x0064EDB0));
+    return GAME_VAR(int32_t, 0x0064EDB0u);
 }
 
 int32_t CC_THISCALL S4R_CBuildingSupplyPriority_ReturnGlobal64EDB0(game::ecosector::supply::CBuildingSupplyPriority *self)

@@ -24,9 +24,9 @@ namespace piles {
 
 class CDeliverPileRole : public IPileRole {
 public:
-    static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x0062772C)); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062772Cu); } /* the role's type id (slot 0) */
     /* the vtable of the class (RTTI CDeliverPileRole); stored by the pile role factory 0x41B4D0 */
-    static inline const uintptr_t kVtable = EXE_ADDRESS(0x005C3958);
+    static inline const uintptr_t kVtable = 0x005C3958u;
     /* the size of the object the factory allocates (the role has no fields of its own) */
     static constexpr uint32_t kAllocationSize = 8;
 

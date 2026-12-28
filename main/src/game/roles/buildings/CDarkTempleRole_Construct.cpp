@@ -17,11 +17,11 @@ namespace {
 
 /* the once-only flag of the tables (0x72C344), the index table (67 bytes at 0x72C2E4), the entry table (six dwords at 0x72C32C) and
    the six keys (six signed dwords at 0x5C53F0) */
-const uintptr_t kTablesInitFlag = EXE_ADDRESS(0x0072C344u);
-const uintptr_t kIndexTable = EXE_ADDRESS(0x0072C2E4u);
+const uintptr_t kTablesInitFlag = 0x0072C344u;
+const uintptr_t kIndexTable = 0x0072C2E4u;
 constexpr uint32_t kIndexTableBytes = 67;
-const uintptr_t kEntryTable = EXE_ADDRESS(0x0072C32Cu);
-const uintptr_t kKeyTable = EXE_ADDRESS(0x005C53F0u);
+const uintptr_t kEntryTable = 0x0072C32Cu;
+const uintptr_t kKeyTable = 0x005C53F0u;
 constexpr int32_t kKeyCount = 6;
 
 /* the one-time fill of the index and entry tables (the body after the flag test of the original) */
@@ -61,7 +61,7 @@ CDarkTempleRole *CDarkTempleRole::Construct()
     itemsBegin = nullptr;
     itemsEnd = nullptr;
     itemsCap = nullptr;
-    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C540Cu);
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C540Cu;
 
     if (*reinterpret_cast<uint8_t *>(kTablesInitFlag) == 0)
         FillDarkTempleTables();

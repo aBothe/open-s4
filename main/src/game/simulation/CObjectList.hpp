@@ -17,16 +17,16 @@ class CObjectList {
 public:
     static constexpr unsigned CAPACITY = 0x10000;
 
-    static CObjectList &Instance() { return *reinterpret_cast<CObjectList *>(EXE_ADDRESS(0x00738A4C)); }
+    static CObjectList &Instance() { return *reinterpret_cast<CObjectList *>(0x00738A4Cu); }
 
     /* 0x778A50: the highest id in use. Register raises it, Delete lowers it. */
-    static int &LastId() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x00778A50)); }
+    static int &LastId() { return *reinterpret_cast<int *>(0x00778A50u); }
     /* 0x778A54: the highest id ever registered (Delete leaves it) */
-    static int &PeakId() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x00778A54)); }
+    static int &PeakId() { return *reinterpret_cast<int *>(0x00778A54u); }
     /* 0x62C97C: the serial number of the next object registered with one */
-    static int &NextSerial() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x0062C97C)); }
+    static int &NextSerial() { return *reinterpret_cast<int *>(0x0062C97Cu); }
     /* 0x62C978: where AllocId starts to search */
-    static int &SearchStart() { return *reinterpret_cast<int *>(EXE_ADDRESS(0x0062C978)); }
+    static int &SearchStart() { return *reinterpret_cast<int *>(0x0062C978u); }
 
     ObjectBase *&operator[](unsigned id) { return entries[id]; }
 

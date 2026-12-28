@@ -12,7 +12,7 @@
 #include "game/map/MapPosition.hpp"
 #include "game/map/MapSector.hpp"
 
-#define VTBL_CAIDarkTribe ((const void *)EXE_ADDRESS(0x005F5790))
+#define VTBL_CAIDarkTribe ((const void *)0x005F5790u)
 
 namespace game::ai::darktribe {
 
@@ -20,7 +20,7 @@ class CAIDarkTribe {
 public:
     /* 0x7D2814: the pointer to the live dark tribe AI object. The constructor (0x4FEAA3) stores `this` there, the teardown
      * (0x4FECF0) clears it, and 0x581260 (a dispatcher of the in-game state) checks it for null before calling 0x4FF4D0. */
-    static CAIDarkTribe *&Current() { return *reinterpret_cast<CAIDarkTribe **>(EXE_ADDRESS(0x007D2814)); }
+    static CAIDarkTribe *&Current() { return *reinterpret_cast<CAIDarkTribe **>(0x007D2814u); }
 
     /* the 8-byte records at +0x2028 (the position, then the flag word): VC6 layout of msvc6::Vector over a 64-bit element */
     using CellRecordVector = msvc6::Vector<uint64_t>;

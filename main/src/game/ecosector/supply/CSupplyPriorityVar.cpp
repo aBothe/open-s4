@@ -3,7 +3,6 @@
  * @brief CSupplyPriorityVar (CSupplyPriorityVar.hpp): the constructor and the static initializers of the variables
  *        of the section BUILDINGSUPPLYPRIORITY.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "config/CConfigVar.hpp"
 #include "game/ecosector/supply/CSupplyPriorityVar.hpp"
@@ -38,50 +37,50 @@ CSupplyPriorityVar *CSupplyPriorityVar::Place(uint32_t address, const char *key,
     int byTribe2, int byTribe3, int byTribe4)
 {
     CSupplyPriorityVar *var = &SupplyPriorityVariableAt(address);
-    return new (var) CSupplyPriorityVar(At(EXE_ADDRESS(0x0064EDE0)), key, shared, byTribe0, byTribe1, byTribe2, byTribe3, byTribe4);
+    return new (var) CSupplyPriorityVar(At(0x0064EDE0u), key, shared, byTribe0, byTribe1, byTribe2, byTribe3, byTribe4);
 }
 
 /* the initializers: the ints are the six after the two strings, the first pushed last (shared, then the tribes) */
-CSupplyPriorityVar *CSupplyPriorityVar::InitLogCharcoalmaker() { return Place(EXE_ADDRESS(0x00779838), At(EXE_ADDRESS(0x0064EF14)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitLogSawmill() { return Place(EXE_ADDRESS(0x00779758), At(EXE_ADDRESS(0x0064EF28)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitGrainAnimalranch() { return Place(EXE_ADDRESS(0x00779590), At(EXE_ADDRESS(0x0064EF34)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitGrainDonkeyfarm() { return Place(EXE_ADDRESS(0x00779450), At(EXE_ADDRESS(0x0064EF48)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitGrainMill() { return Place(EXE_ADDRESS(0x00779638), At(EXE_ADDRESS(0x0064EF5C)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitWaterBakery() { return Place(EXE_ADDRESS(0x007794F0), At(EXE_ADDRESS(0x0064EF68)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitWaterAnimalfarm() { return Place(EXE_ADDRESS(0x007796F8), At(EXE_ADDRESS(0x0064EF78)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitWaterDonkeyfarm() { return Place(EXE_ADDRESS(0x00779570), At(EXE_ADDRESS(0x0064EF8C)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitWaterMeadmakerhut() { return Place(EXE_ADDRESS(0x00779678), At(EXE_ADDRESS(0x0064EFA0)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitWaterTequilamakehut() { return Place(EXE_ADDRESS(0x00779510), At(EXE_ADDRESS(0x0064EFB4)), 0, 0, 0, 0x19, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitBreadCoalmine() { return Place(EXE_ADDRESS(0x007795B0), At(EXE_ADDRESS(0x0064EFCC)), 0x55, 0x55, 0x64, 0x4B, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitBreadGoldmine() { return Place(EXE_ADDRESS(0x00779618), At(EXE_ADDRESS(0x0064EFDC)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitBreadIronmine() { return Place(EXE_ADDRESS(0x00779738), At(EXE_ADDRESS(0x0064EFEC)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitBreadSulfurmine() { return Place(EXE_ADDRESS(0x007796B8), At(EXE_ADDRESS(0x0064EFFC)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitBreadStonemine() { return Place(EXE_ADDRESS(0x00779798), At(EXE_ADDRESS(0x0064F010)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitMeatCoalmine() { return Place(EXE_ADDRESS(0x00779718), At(EXE_ADDRESS(0x0064F020)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitMeatGoldmine() { return Place(EXE_ADDRESS(0x00779530), At(EXE_ADDRESS(0x0064F030)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitMeatIronmine() { return Place(EXE_ADDRESS(0x00779778), At(EXE_ADDRESS(0x0064F040)), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitLogCharcoalmaker() { return Place(0x00779838u, At(0x0064EF14u), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitLogSawmill() { return Place(0x00779758u, At(0x0064EF28u), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitGrainAnimalranch() { return Place(0x00779590u, At(0x0064EF34u), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitGrainDonkeyfarm() { return Place(0x00779450u, At(0x0064EF48u), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitGrainMill() { return Place(0x00779638u, At(0x0064EF5Cu), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitWaterBakery() { return Place(0x007794F0u, At(0x0064EF68u), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitWaterAnimalfarm() { return Place(0x007796F8u, At(0x0064EF78u), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitWaterDonkeyfarm() { return Place(0x00779570u, At(0x0064EF8Cu), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitWaterMeadmakerhut() { return Place(0x00779678u, At(0x0064EFA0u), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitWaterTequilamakehut() { return Place(0x00779510u, At(0x0064EFB4u), 0, 0, 0, 0x19, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitBreadCoalmine() { return Place(0x007795B0u, At(0x0064EFCCu), 0x55, 0x55, 0x64, 0x4B, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitBreadGoldmine() { return Place(0x00779618u, At(0x0064EFDCu), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitBreadIronmine() { return Place(0x00779738u, At(0x0064EFECu), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitBreadSulfurmine() { return Place(0x007796B8u, At(0x0064EFFCu), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitBreadStonemine() { return Place(0x00779798u, At(0x0064F010u), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitMeatCoalmine() { return Place(0x00779718u, At(0x0064F020u), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitMeatGoldmine() { return Place(0x00779530u, At(0x0064F030u), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitMeatIronmine() { return Place(0x00779778u, At(0x0064F040u), 0, 0, 0, 0, 0, 0); }
 
 /* 0x48B390, 0x48B480, 0x48B4F0, 0x48B560 (cdecl, plain ret; each calls the constructor 0x48B3C0 on its fixed global with its
    key and six zeros, and returns the eax of that call, the object): the four coal variables */
-CSupplyPriorityVar *CSupplyPriorityVar::InitCoalWeaponsmith() { return Place(EXE_ADDRESS(0x00779818), At(EXE_ADDRESS(0x0064EDF8)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitCoalToolsmith() { return Place(EXE_ADDRESS(0x00779430), At(EXE_ADDRESS(0x0064EE6C)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitCoalIronmelt() { return Place(EXE_ADDRESS(0x007795D8), At(EXE_ADDRESS(0x0064EE7C)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitCoalGoldmelt() { return Place(EXE_ADDRESS(0x007793F0), At(EXE_ADDRESS(0x0064EE8C)), 0, 0, 0, 0, 0, 0); }
-CSupplyPriorityVar *CSupplyPriorityVar::InitCoalAmmomakerhut() { return Place(EXE_ADDRESS(0x007797B8), At(EXE_ADDRESS(0x0064EE9C)), 0, 0, 0, 0, 0, 0); }     /* 0x48B5D0 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarWeaponsmith() { return Place(EXE_ADDRESS(0x00779470), At(EXE_ADDRESS(0x0064EEB0)), 0, 0, 0, 0, 0, 0); }   /* 0x48B640 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarToolsmith() { return Place(EXE_ADDRESS(0x00779550), At(EXE_ADDRESS(0x0064EEC4)), 0, 0, 0, 0, 0, 0); }     /* 0x48B6B0 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitCoalWeaponsmith() { return Place(0x00779818u, At(0x0064EDF8u), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitCoalToolsmith() { return Place(0x00779430u, At(0x0064EE6Cu), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitCoalIronmelt() { return Place(0x007795D8u, At(0x0064EE7Cu), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitCoalGoldmelt() { return Place(0x007793F0u, At(0x0064EE8Cu), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitCoalAmmomakerhut() { return Place(0x007797B8u, At(0x0064EE9Cu), 0, 0, 0, 0, 0, 0); }     /* 0x48B5D0 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarWeaponsmith() { return Place(0x00779470u, At(0x0064EEB0u), 0, 0, 0, 0, 0, 0); }   /* 0x48B640 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarToolsmith() { return Place(0x00779550u, At(0x0064EEC4u), 0, 0, 0, 0, 0, 0); }     /* 0x48B6B0 */
 
 /* the ten initializers at 0x48B720 .. 0x48C2F0 (cdecl, no arguments; plain ret; eax is the object): the same shape, all six ints 0 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarShipyard() { return Place(EXE_ADDRESS(0x007794D0), At(EXE_ADDRESS(0x0064EED8)), 0, 0, 0, 0, 0, 0); }   /* 0x48B720 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarVehiclehall() { return Place(EXE_ADDRESS(0x007795F8), At(EXE_ADDRESS(0x0064EEEC)), 0, 0, 0, 0, 0, 0); } /* 0x48B790 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitLogAmmomakerhut() { return Place(EXE_ADDRESS(0x00779410), At(EXE_ADDRESS(0x0064EF00)), 0, 0, 0, 0, 0, 0); }   /* 0x48B800 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitMeatSulfurmine() { return Place(EXE_ADDRESS(0x00779698), At(EXE_ADDRESS(0x0064F050)), 0, 0, 0, 0, 0, 0); }    /* 0x48C050 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitMeatStonemine() { return Place(EXE_ADDRESS(0x007796D8), At(EXE_ADDRESS(0x0064F060)), 0, 0, 0, 0, 0, 0); }     /* 0x48C0C0 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitFishCoalmine() { return Place(EXE_ADDRESS(0x007797D8), At(EXE_ADDRESS(0x0064F070)), 0, 0, 0, 0, 0, 0); }      /* 0x48C130 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitFishGoldmine() { return Place(EXE_ADDRESS(0x00779490), At(EXE_ADDRESS(0x0064F080)), 0, 0, 0, 0, 0, 0); }      /* 0x48C1A0 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitFishIronmine() { return Place(EXE_ADDRESS(0x007794B0), At(EXE_ADDRESS(0x0064F090)), 0, 0, 0, 0, 0, 0); }      /* 0x48C210 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitFishSulfurmine() { return Place(EXE_ADDRESS(0x007797F8), At(EXE_ADDRESS(0x0064F0A0)), 0, 0, 0, 0, 0, 0); }    /* 0x48C280 */
-CSupplyPriorityVar *CSupplyPriorityVar::InitFishStonemine() { return Place(EXE_ADDRESS(0x00779658), At(EXE_ADDRESS(0x0064F0B0)), 0, 0, 0, 0, 0, 0); }     /* 0x48C2F0 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarShipyard() { return Place(0x007794D0u, At(0x0064EED8u), 0, 0, 0, 0, 0, 0); }   /* 0x48B720 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarVehiclehall() { return Place(0x007795F8u, At(0x0064EEECu), 0, 0, 0, 0, 0, 0); } /* 0x48B790 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitLogAmmomakerhut() { return Place(0x00779410u, At(0x0064EF00u), 0, 0, 0, 0, 0, 0); }   /* 0x48B800 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitMeatSulfurmine() { return Place(0x00779698u, At(0x0064F050u), 0, 0, 0, 0, 0, 0); }    /* 0x48C050 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitMeatStonemine() { return Place(0x007796D8u, At(0x0064F060u), 0, 0, 0, 0, 0, 0); }     /* 0x48C0C0 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitFishCoalmine() { return Place(0x007797D8u, At(0x0064F070u), 0, 0, 0, 0, 0, 0); }      /* 0x48C130 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitFishGoldmine() { return Place(0x00779490u, At(0x0064F080u), 0, 0, 0, 0, 0, 0); }      /* 0x48C1A0 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitFishIronmine() { return Place(0x007794B0u, At(0x0064F090u), 0, 0, 0, 0, 0, 0); }      /* 0x48C210 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitFishSulfurmine() { return Place(0x007797F8u, At(0x0064F0A0u), 0, 0, 0, 0, 0, 0); }    /* 0x48C280 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitFishStonemine() { return Place(0x00779658u, At(0x0064F0B0u), 0, 0, 0, 0, 0, 0); }     /* 0x48C2F0 */
 
 }
 
@@ -167,44 +166,44 @@ int CSupplyPriorityVar::RegisterAtExit(CSupplyPriorityVar *(*init)(), uint32_t d
     return msvc6::AtExit(reinterpret_cast<void *>(destructor));
 }
 
-int CSupplyPriorityVar::RegisterMeatCoalmine() { return RegisterAtExit(&InitMeatCoalmine, EXE_ADDRESS(0x0048BF40u)); }
-int CSupplyPriorityVar::RegisterMeatGoldmine() { return RegisterAtExit(&InitMeatGoldmine, EXE_ADDRESS(0x0048BFB0u)); }
-int CSupplyPriorityVar::RegisterMeatIronmine() { return RegisterAtExit(&InitMeatIronmine, EXE_ADDRESS(0x0048C020u)); }
-int CSupplyPriorityVar::RegisterMeatSulfurmine() { return RegisterAtExit(&InitMeatSulfurmine, EXE_ADDRESS(0x0048C090u)); }
-int CSupplyPriorityVar::RegisterMeatStonemine() { return RegisterAtExit(&InitMeatStonemine, EXE_ADDRESS(0x0048C100u)); }
-int CSupplyPriorityVar::RegisterFishCoalmine() { return RegisterAtExit(&InitFishCoalmine, EXE_ADDRESS(0x0048C170u)); }
-int CSupplyPriorityVar::RegisterFishGoldmine() { return RegisterAtExit(&InitFishGoldmine, EXE_ADDRESS(0x0048C1E0u)); }
-int CSupplyPriorityVar::RegisterFishIronmine() { return RegisterAtExit(&InitFishIronmine, EXE_ADDRESS(0x0048C250u)); }
-int CSupplyPriorityVar::RegisterFishSulfurmine() { return RegisterAtExit(&InitFishSulfurmine, EXE_ADDRESS(0x0048C2C0u)); }
-int CSupplyPriorityVar::RegisterFishStonemine() { return RegisterAtExit(&InitFishStonemine, EXE_ADDRESS(0x0048C330u)); }
-int CSupplyPriorityVar::RegisterCoalToolsmith() { return RegisterAtExit(&InitCoalToolsmith, EXE_ADDRESS(0x0048B4C0u)); }
-int CSupplyPriorityVar::RegisterCoalIronmelt() { return RegisterAtExit(&InitCoalIronmelt, EXE_ADDRESS(0x0048B530u)); }
-int CSupplyPriorityVar::RegisterCoalGoldmelt() { return RegisterAtExit(&InitCoalGoldmelt, EXE_ADDRESS(0x0048B5A0u)); }
-int CSupplyPriorityVar::RegisterIronbarShipyard() { return RegisterAtExit(&InitIronbarShipyard, EXE_ADDRESS(0x0048B760u)); }
-int CSupplyPriorityVar::RegisterIronbarVehiclehall() { return RegisterAtExit(&InitIronbarVehiclehall, EXE_ADDRESS(0x0048B7D0u)); }
-int CSupplyPriorityVar::RegisterLogAmmomakerhut() { return RegisterAtExit(&InitLogAmmomakerhut, EXE_ADDRESS(0x0048B840u)); }
-int CSupplyPriorityVar::RegisterLogCharcoalmaker() { return RegisterAtExit(&InitLogCharcoalmaker, EXE_ADDRESS(0x0048B8B0u)); }
-int CSupplyPriorityVar::RegisterLogSawmill() { return RegisterAtExit(&InitLogSawmill, EXE_ADDRESS(0x0048B920u)); }
-int CSupplyPriorityVar::RegisterGrainAnimalranch() { return RegisterAtExit(&InitGrainAnimalranch, EXE_ADDRESS(0x0048B990u)); }
+int CSupplyPriorityVar::RegisterMeatCoalmine() { return RegisterAtExit(&InitMeatCoalmine, 0x0048BF40u); }
+int CSupplyPriorityVar::RegisterMeatGoldmine() { return RegisterAtExit(&InitMeatGoldmine, 0x0048BFB0u); }
+int CSupplyPriorityVar::RegisterMeatIronmine() { return RegisterAtExit(&InitMeatIronmine, 0x0048C020u); }
+int CSupplyPriorityVar::RegisterMeatSulfurmine() { return RegisterAtExit(&InitMeatSulfurmine, 0x0048C090u); }
+int CSupplyPriorityVar::RegisterMeatStonemine() { return RegisterAtExit(&InitMeatStonemine, 0x0048C100u); }
+int CSupplyPriorityVar::RegisterFishCoalmine() { return RegisterAtExit(&InitFishCoalmine, 0x0048C170u); }
+int CSupplyPriorityVar::RegisterFishGoldmine() { return RegisterAtExit(&InitFishGoldmine, 0x0048C1E0u); }
+int CSupplyPriorityVar::RegisterFishIronmine() { return RegisterAtExit(&InitFishIronmine, 0x0048C250u); }
+int CSupplyPriorityVar::RegisterFishSulfurmine() { return RegisterAtExit(&InitFishSulfurmine, 0x0048C2C0u); }
+int CSupplyPriorityVar::RegisterFishStonemine() { return RegisterAtExit(&InitFishStonemine, 0x0048C330u); }
+int CSupplyPriorityVar::RegisterCoalToolsmith() { return RegisterAtExit(&InitCoalToolsmith, 0x0048B4C0u); }
+int CSupplyPriorityVar::RegisterCoalIronmelt() { return RegisterAtExit(&InitCoalIronmelt, 0x0048B530u); }
+int CSupplyPriorityVar::RegisterCoalGoldmelt() { return RegisterAtExit(&InitCoalGoldmelt, 0x0048B5A0u); }
+int CSupplyPriorityVar::RegisterIronbarShipyard() { return RegisterAtExit(&InitIronbarShipyard, 0x0048B760u); }
+int CSupplyPriorityVar::RegisterIronbarVehiclehall() { return RegisterAtExit(&InitIronbarVehiclehall, 0x0048B7D0u); }
+int CSupplyPriorityVar::RegisterLogAmmomakerhut() { return RegisterAtExit(&InitLogAmmomakerhut, 0x0048B840u); }
+int CSupplyPriorityVar::RegisterLogCharcoalmaker() { return RegisterAtExit(&InitLogCharcoalmaker, 0x0048B8B0u); }
+int CSupplyPriorityVar::RegisterLogSawmill() { return RegisterAtExit(&InitLogSawmill, 0x0048B920u); }
+int CSupplyPriorityVar::RegisterGrainAnimalranch() { return RegisterAtExit(&InitGrainAnimalranch, 0x0048B990u); }
 
 /* 0x48BE10 (cdecl, no arguments; plain ret): call InitBreadSulfurmine (0x48BE20), then atexit of the destructor 0x48BE60; eax is the
    atexit result. The wrapper's shape is the one of RegisterAtExit (the tail is at 0x48BE50). */
-int CSupplyPriorityVar::RegisterBreadSulfurmine() { return RegisterAtExit(&InitBreadSulfurmine, EXE_ADDRESS(0x0048BE60u)); }
+int CSupplyPriorityVar::RegisterBreadSulfurmine() { return RegisterAtExit(&InitBreadSulfurmine, 0x0048BE60u); }
 /* 0x48BE80 (cdecl, no arguments; plain ret): call InitBreadStonemine (0x48BE90), then atexit of the destructor 0x48BED0 */
-int CSupplyPriorityVar::RegisterBreadStonemine() { return RegisterAtExit(&InitBreadStonemine, EXE_ADDRESS(0x0048BED0u)); }
-int CSupplyPriorityVar::RegisterCoalAmmomakerhut() { return RegisterAtExit(&InitCoalAmmomakerhut, EXE_ADDRESS(0x0048B610u)); }     /* 0x48B5C0 */
-int CSupplyPriorityVar::RegisterIronbarWeaponsmith() { return RegisterAtExit(&InitIronbarWeaponsmith, EXE_ADDRESS(0x0048B680u)); }   /* 0x48B630 */
-int CSupplyPriorityVar::RegisterIronbarToolsmith() { return RegisterAtExit(&InitIronbarToolsmith, EXE_ADDRESS(0x0048B6F0u)); }     /* 0x48B6A0 */
-int CSupplyPriorityVar::RegisterGrainDonkeyfarm() { return RegisterAtExit(&InitGrainDonkeyfarm, EXE_ADDRESS(0x0048BA00u)); }      /* 0x48B9B0 */
-int CSupplyPriorityVar::RegisterGrainMill() { return RegisterAtExit(&InitGrainMill, EXE_ADDRESS(0x0048BA70u)); }                  /* 0x48BA20 */
-int CSupplyPriorityVar::RegisterWaterBakery() { return RegisterAtExit(&InitWaterBakery, EXE_ADDRESS(0x0048BAE0u)); }              /* 0x48BA90 */
-int CSupplyPriorityVar::RegisterWaterAnimalfarm() { return RegisterAtExit(&InitWaterAnimalfarm, EXE_ADDRESS(0x0048BB50u)); }      /* 0x48BB00 */
-int CSupplyPriorityVar::RegisterWaterDonkeyfarm() { return RegisterAtExit(&InitWaterDonkeyfarm, EXE_ADDRESS(0x0048BBC0u)); }      /* 0x48BB70 */
-int CSupplyPriorityVar::RegisterWaterMeadmakerhut() { return RegisterAtExit(&InitWaterMeadmakerhut, EXE_ADDRESS(0x0048BC30u)); }  /* 0x48BBE0 */
-int CSupplyPriorityVar::RegisterWaterTequilamakehut() { return RegisterAtExit(&InitWaterTequilamakehut, EXE_ADDRESS(0x0048BCA0u)); } /* 0x48BC50 */
-int CSupplyPriorityVar::RegisterBreadCoalmine() { return RegisterAtExit(&InitBreadCoalmine, EXE_ADDRESS(0x0048BD10u)); }          /* 0x48BCC0 */
-int CSupplyPriorityVar::RegisterBreadGoldmine() { return RegisterAtExit(&InitBreadGoldmine, EXE_ADDRESS(0x0048BD80u)); }          /* 0x48BD30 */
-int CSupplyPriorityVar::RegisterBreadIronmine() { return RegisterAtExit(&InitBreadIronmine, EXE_ADDRESS(0x0048BDF0u)); }          /* 0x48BDA0 */
+int CSupplyPriorityVar::RegisterBreadStonemine() { return RegisterAtExit(&InitBreadStonemine, 0x0048BED0u); }
+int CSupplyPriorityVar::RegisterCoalAmmomakerhut() { return RegisterAtExit(&InitCoalAmmomakerhut, 0x0048B610u); }     /* 0x48B5C0 */
+int CSupplyPriorityVar::RegisterIronbarWeaponsmith() { return RegisterAtExit(&InitIronbarWeaponsmith, 0x0048B680u); }   /* 0x48B630 */
+int CSupplyPriorityVar::RegisterIronbarToolsmith() { return RegisterAtExit(&InitIronbarToolsmith, 0x0048B6F0u); }     /* 0x48B6A0 */
+int CSupplyPriorityVar::RegisterGrainDonkeyfarm() { return RegisterAtExit(&InitGrainDonkeyfarm, 0x0048BA00u); }      /* 0x48B9B0 */
+int CSupplyPriorityVar::RegisterGrainMill() { return RegisterAtExit(&InitGrainMill, 0x0048BA70u); }                  /* 0x48BA20 */
+int CSupplyPriorityVar::RegisterWaterBakery() { return RegisterAtExit(&InitWaterBakery, 0x0048BAE0u); }              /* 0x48BA90 */
+int CSupplyPriorityVar::RegisterWaterAnimalfarm() { return RegisterAtExit(&InitWaterAnimalfarm, 0x0048BB50u); }      /* 0x48BB00 */
+int CSupplyPriorityVar::RegisterWaterDonkeyfarm() { return RegisterAtExit(&InitWaterDonkeyfarm, 0x0048BBC0u); }      /* 0x48BB70 */
+int CSupplyPriorityVar::RegisterWaterMeadmakerhut() { return RegisterAtExit(&InitWaterMeadmakerhut, 0x0048BC30u); }  /* 0x48BBE0 */
+int CSupplyPriorityVar::RegisterWaterTequilamakehut() { return RegisterAtExit(&InitWaterTequilamakehut, 0x0048BCA0u); } /* 0x48BC50 */
+int CSupplyPriorityVar::RegisterBreadCoalmine() { return RegisterAtExit(&InitBreadCoalmine, 0x0048BD10u); }          /* 0x48BCC0 */
+int CSupplyPriorityVar::RegisterBreadGoldmine() { return RegisterAtExit(&InitBreadGoldmine, 0x0048BD80u); }          /* 0x48BD30 */
+int CSupplyPriorityVar::RegisterBreadIronmine() { return RegisterAtExit(&InitBreadIronmine, 0x0048BDF0u); }          /* 0x48BDA0 */
 
 }
 

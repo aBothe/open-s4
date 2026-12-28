@@ -14,7 +14,6 @@
  * Members rebuilt here as well (called by the slots above): AllocateIndex (0x518110), InUse (0x518150), NextUsed (0x5180C0),
  * ResetEntry (0x517FF0), SetEntry (0x517FD0) and Release (0x518120).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/movement/WalkTables.hpp"
 #include "game/ai/entities/CAIWatchTowers.hpp"
@@ -31,7 +30,7 @@ const int8_t kUpdateOffsets[19][2] = {
 };
 
 /* the no-op callback (0x5182B0, ret 8): the value the callback holds after Init and ResetCallback */
-const uint32_t kNoOpCallback = EXE_ADDRESS(0x005182B0);
+const uint32_t kNoOpCallback = 0x005182B0u;
 
 /* entry i of the tower list: 8 bytes at +0x10 + 8 * i; its first dword is -1 when it is free */
 uint8_t *EntryAt(CAIWatchTowers *self, uint32_t index)
@@ -343,9 +342,9 @@ uint32_t CC_THISCALL S4R_CAIWatchTowers_NextUsed(CAIWatchTowers *self, uint32_t 
 /* 0x518160 (thiscall, no arguments; ret 0; eax = this): the constructor body (see the header) */
 game::ai::entities::CAIWatchTowers *game::ai::entities::CAIWatchTowers::ConstructInPlace()
 {
-    vptr = EXE_ADDRESS(0x005F7A48u);
+    vptr = 0x005F7A48u;
     flag = 0;
-    callback = EXE_ADDRESS(0x005182B0u);
+    callback = 0x005182B0u;
     return this;
 }
 

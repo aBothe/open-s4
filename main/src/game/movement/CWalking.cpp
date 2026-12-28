@@ -13,7 +13,6 @@
  * registered), the cell lists 0x9A4690 (per cell and group: a head id and a count, 5 groups per cell, 64 cells
  * per row), and the groups' influence through CWalkingCells (0x51BE00).
  */
-#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "StoreVtable.hpp"
 #include "game/map/Landscape.hpp"
@@ -215,8 +214,8 @@ void CWalking::Reregister() { WalkRegistry::Reregister(hdr); }
 void CWalking::UpdateRegistration(game::map::MapPosition pos) { WalkRegistry::UpdateRegistration(hdr, pos); }
 
 /* the vtables: the base class (set while the base destructor detaches) and CWalking itself */
-#define WALK_VTBL_BASE ((void *)EXE_ADDRESS(0x005F937C))
-#define WALK_VTBL      ((void *)EXE_ADDRESS(0x005F933C))
+#define WALK_VTBL_BASE ((void *)0x005F937Cu)
+#define WALK_VTBL      ((void *)0x005F933Cu)
 
 /* 0x523840 (fastcall): the walker leaves its job list. The list's head is the first member; a member after the
    head takes the head's place. Returns the new head (0 when the list is empty). The original also keeps the

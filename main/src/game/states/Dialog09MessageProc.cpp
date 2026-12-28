@@ -35,7 +35,7 @@ namespace {
 /* the busy byte of the dialog 9 row records (0xA1820C): set by S4R_RefreshDialog9Rows while it runs */
 uint8_t &Dialog9BusyByte()
 {
-    return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A1820C));
+    return GAME_VAR(uint8_t, 0x00A1820Cu);
 }
 
 /* the lParam of msg 7 that picks the logic 0x1E6 (the others pick 0x1B6) */

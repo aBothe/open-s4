@@ -13,7 +13,7 @@ class CSystemEventHandler {
 public:
     const void *vptr; /* +0x00: vtable 0x5DC640 */
     /* g_pSystemEventHandler (0x7B8EC8): the object made by CGameStateHandler::Init, or NULL */
-    static CSystemEventHandler *&Current() { return GAME_VAR(CSystemEventHandler *, EXE_ADDRESS(0x007B8EC8)); }
+    static CSystemEventHandler *&Current() { return GAME_VAR(CSystemEventHandler *, 0x007B8EC8u); }
 
     /* 0x4E9F10 (thiscall, one argument: the flags, bit 0 = delete; ret 4): slot 1, the scalar deleting destructor; returns this */
     CSystemEventHandler *ScalarDeleting(uint32_t flags);
@@ -23,7 +23,7 @@ public:
 static_assert(sizeof(CSystemEventHandler) == 4, "CSystemEventHandler is the 4-byte object of game_new(4)");
 }
 
-#define VTBL_CSystemEventHandler ((const void *)EXE_ADDRESS(0x005DC640))
+#define VTBL_CSystemEventHandler ((const void *)0x005DC640u)
 
 /* 0x4E9F00: stores the vtable, returns the object (THISCALL, no arguments on the stack) */
 void *CC_THISCALL S4R_CSystemEventHandler_ctor(game::CSystemEventHandler *self);

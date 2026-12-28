@@ -424,7 +424,7 @@ void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t 
     game::roles::buildings::CStorageBuildingRole::StatByte11() = 0;
 
     /* the listed objects (the id vector +0x1B0 to +0x1B4): both bytes of a pair are cleared when slot 10 gives zero */
-    uint8_t *const pairs = reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x007945AC));
+    uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x007945ACu);
     for (uint32_t i = 0; ids != nullptr && i < StorageListCount(ids, idsEnd); ++i) {
         game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[ids[i]];
         if (((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 10))(listed) == 0) {
@@ -438,7 +438,7 @@ void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t 
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794598; wParam 0 */
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
-    engine::CEvn_Event event(eventType, 0, EXE_ADDRESS(0x00794598u));
+    engine::CEvn_Event event(eventType, 0, 0x00794598u);
     engine::IEventEngine::Current()->SendAMessage(event);
 }
 
@@ -836,7 +836,7 @@ game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBu
         idsEnd = nullptr;
         idsCap = nullptr;
     });
-    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C6244u);
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C6244u;
 
     unsigned version = 0;
     stream >> (&version);
@@ -885,7 +885,7 @@ game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBu
 game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBuildingRole::Construct()
 {
     S4R_RoleBaseConstruct428D10(this);
-    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C6244u);
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C6244u;
     /* the allocator byte of the id vector: the original stores an uninitialised stack byte here (MSVC6's empty allocator), so 0 */
     idsAllocator = 0;
     for (int i = 0; i < 0x2B; ++i)

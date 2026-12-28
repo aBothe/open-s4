@@ -14,7 +14,6 @@
  *   local) is not freed: the original reads [esp+0x1c] after two pushes for 0x5A3C00, which is the first local.
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "BBSupportImports.h"
 #include "lua/LuaCore.hpp"
@@ -272,7 +271,7 @@ void CC_CDECL S4R_LuaCommand_483D70(void)
     int result = 0;
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if (PlayerHasTeam(player) && (uint32_t)x < size && (uint32_t)y < size && radius > 0 && radius < 0x4B)
-        result = (int)(((Callee51CF60Fn)EXE_ADDRESS(0x0051CF60u))(x, y, radius, player) & 0xFF);
+        result = (int)(((Callee51CF60Fn)0x0051CF60u)(x, y, radius, player) & 0xFF);
 
     holder->Select();
     lua_pushnumber((double)result);

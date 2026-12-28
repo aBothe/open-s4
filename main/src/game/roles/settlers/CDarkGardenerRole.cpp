@@ -1,6 +1,5 @@
 /* CDarkGardenerRole.cpp - CDarkGardenerRole (CDarkGardenerRole.hpp): 0x446FD0 (QueueStep, slot 9), 0x446BA0 (ResetQueue,
    slot 3), 0x446C00 (Start, slot 11), 0x446C50 (NewTask, slot 5), 0x446880 (TypeId, slot 18) */
-#include "engine/ExeImage.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/SettlerRoleId.hpp"
@@ -492,7 +491,7 @@ bool game::roles::settlers::CDarkGardenerRole::ProbeCell(int x, int y, bool flag
    not reproduced (it has no catch block). */
 void game::roles::settlers::CDarkGardenerRole::DestroyBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C6A60));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6A60u);
     if (fields.targetX != -1) {
         const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
@@ -510,7 +509,7 @@ void game::roles::settlers::CDarkGardenerRole::DestroyBody()
     CALL_OPERATOR_DELETE(fields.queueList);
     fields.queueList = nullptr;
     fields.queueCount = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C67A8));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C67A8u);
 }
 
 /* 0x4468A0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Runs DestroyBody;
@@ -608,7 +607,7 @@ bool CC_STDCALL S4R_CDarkGardenerRole_ProbeCell(int x, int y, uint8_t flag)
 game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRole::ConstructForLoad(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    msvc6::UnwindGuard onBase([this] { *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C67A8)); });
+    msvc6::UnwindGuard onBase([this] { *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C67A8u); });
     byte2C = (uint8_t)(uintptr_t)&stream; /* bug of the original kept: the stale stream slot (BUGS.md row 140) */
 
     game::tasks::EntityTaskList *queue = reinterpret_cast<game::tasks::EntityTaskList *>(&byte2C);
@@ -627,7 +626,7 @@ game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRo
         fields.queueList = nullptr;
         fields.queueCount = 0;
     });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C6A60));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6A60u);
 
     unsigned version = 0;
     stream >> &version;

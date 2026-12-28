@@ -1,12 +1,11 @@
 /* config/CConfigVarArray.cpp - CConfigVarArray, see CConfigVarArray.hpp (a guess at the class; vtable 0x604F34) */
-#include "engine/ExeImage.hpp"
 #include "config/CConfigVarArray.hpp"
 #include "UnwindGuard.hpp"
 
 namespace config {
 
 /* The VTBL_ of the class (0x604F34): stored by the destructor before the buffer is freed. */
-#define VTBL_ConfigVarArray ((const void *)EXE_ADDRESS(0x00604F34))
+#define VTBL_ConfigVarArray ((const void *)0x00604F34u)
 
 /* 0x599300: stores this class's vtable, deletes the buffer at +8, then runs the base destructor body (which stores
  * the CConfigVar vtable). The original order is kept. */

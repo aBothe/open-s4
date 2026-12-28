@@ -2,7 +2,6 @@
    0x7B8950 is the same global that CStateVictoryScreen reads as its parameter; here it is only read as an int32. */
 #include "s4.h"
 #include "game/GuiRefreshDialogCImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 
@@ -34,7 +33,7 @@ void CC_CDECL S4R_RefreshDialogCImage(void)
     case 3: image = kImageForKind3; break;
     default: return;
     }
-    /* the control of the image: 0xA00 in 2.50.1516, 0x9FF in 2.50.1508 (read when called: the build is known only then) */
-    const int32_t imageControl = engine::ForBuild<int32_t>(0xA00, 0x9FF);
+    /* the control of the image */
+    const int32_t imageControl = 0xA00;
     engine::IGuiEngine::Current()->SetImages(kDialog, imageControl, image, 0);
 }

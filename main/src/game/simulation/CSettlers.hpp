@@ -19,7 +19,7 @@ class ObjectBase;
 
 class CSettlers {
 public:
-    static CSettlers &Instance() { return GAME_VAR(CSettlers, EXE_ADDRESS(0x0072C450)); } /* the object at 0x72C450 */
+    static CSettlers &Instance() { return GAME_VAR(CSettlers, 0x0072C450u); } /* the object at 0x72C450 */
 
     /* +0x00: the settlers' block pool (CSettler::AllocBlock / FreeBlock) */
     util::BlockPool pool;

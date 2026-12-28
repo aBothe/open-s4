@@ -52,7 +52,7 @@ public:
     int32_t FillControl(int32_t line, int32_t ctrl);
 
     /* the global list the next function uses (the object at 0xA0BB90; the name is a guess) */
-    static CLineList &Shared() { return GAME_VAR(CLineList, EXE_ADDRESS(0x00A0BB90)); }
+    static CLineList &Shared() { return GAME_VAR(CLineList, 0x00A0BB90u); }
     /* 0x5392F0 (cdecl, one argument: the text; ret): AddLine on Shared(), then SetTop(count - 1) so the new last line
        is shown, then GUI sound 1 (pointer enters a control) */
     static void AddLineShowLast(const char *text);

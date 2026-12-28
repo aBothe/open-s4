@@ -15,7 +15,6 @@
  * EH frame (0x5B6343): an unwind frees boxIds (0x41E3C0 on +0x54) and, once the handler block is made, frees the block and
  * sets the vtable 0x5D7608 (0x4A9980). Both guards are dismissed at the end.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_heap.h"
 #include "UnwindGuard.hpp"
@@ -25,8 +24,8 @@ namespace game {
 
 namespace {
 
-const uintptr_t kFinalVtableAddress = EXE_ADDRESS(0x005D7608u);
-const uintptr_t kInitialVtableAddress = EXE_ADDRESS(0x005D75FCu);
+const uintptr_t kFinalVtableAddress = 0x005D7608u;
+const uintptr_t kInitialVtableAddress = 0x005D75FCu;
 constexpr uint32_t kHandlerBlockBytes = 0x5DCu;
 constexpr uint32_t kSelectedIdsCapacityWords = 0x80u;
 constexpr uint32_t kBoxIdsCapacityWords = 0x100u;

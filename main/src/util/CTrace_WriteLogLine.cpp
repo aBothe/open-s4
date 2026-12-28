@@ -5,7 +5,6 @@
  * vtable), and the stream operators are the MSVCP60 imports (msvc6_msvcp.h). The ios flags are changed between the fields as the
  * listing does (bits 0x0200 and 0x0400 cleared and 0x0800 set, then bits 0x0400 and 0x0800 cleared and 0x0200 set). The bits are
  * written as the listing writes them; their names are not known. */
-#include "engine/ExeImage.hpp"
 #include "util/CTrace.hpp"
 #include "msvc6_msvcp.h"
 #include "Win32Imports.h"
@@ -15,7 +14,7 @@ namespace {
 /* 0x7D2738: the global log stream (a guess, see the file header) */
 void *LogStream()
 {
-    return reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007D2738u)));
+    return reinterpret_cast<void *>(static_cast<uintptr_t>(0x007D2738u));
 }
 
 /* the basic_ios part of a stream: the virtual base, at the offset stored in the vtable (+4) */

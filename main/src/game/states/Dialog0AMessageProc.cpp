@@ -17,7 +17,6 @@
  * All other messages return true.
  */
 #include "s4.h"
-#include "engine/ForBuild.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefresh.hpp"
@@ -32,7 +31,7 @@ namespace {
 /* the busy byte of the dialog 0xA row records (0xA18214): set by S4R_RefreshDialog10Rows while it runs */
 uint8_t &Dialog10BusyByte()
 {
-    return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A18214));
+    return GAME_VAR(uint8_t, 0x00A18214u);
 }
 
 /* the lParam of msg 7 that picks the logic 0x1E6 (the others pick 0x1B6) */
@@ -41,8 +40,7 @@ constexpr unsigned LPARAM_1E6 = 0x10001;
 /* the lParam of the key's logic (msg 3 and msg 7); 0 for a key outside the table */
 bool KeyLParam(unsigned word, unsigned &lParam)
 {
-    /* the key 0xB58 is 0xB57 in 2.50.1508; a case label cannot take ForBuild, so it is tested first */
-    if (word == engine::ForBuild(0xB58u, 0xB57u)) {
+    if (word == 0xB58u) {
         lParam = 0x19;
         return true;
     }
@@ -62,7 +60,7 @@ bool KeyLParam(unsigned word, unsigned &lParam)
 /* msg 5 / 6: the info row of the key (index, blank); the default row is (-1, 1) */
 void InfoRowOfKey(unsigned word)
 {
-    if (word == engine::ForBuild(0xB58u, 0xB57u)) {
+    if (word == 0xB58u) {
         S4R_CInfoPanel_RowDialog10(8, 0);
         return;
     }

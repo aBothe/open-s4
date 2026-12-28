@@ -13,18 +13,18 @@ namespace game::persistence {
 /* the registry tree object (global at 0x6829E0) and its nil node (the pointer at 0x6829F8) */
 inline msvc6::Tree<PersistenceRegistryNode> &PersistenceRegistry()
 {
-    return *reinterpret_cast<msvc6::Tree<PersistenceRegistryNode> *>(EXE_ADDRESS(0x006829E0));
+    return *reinterpret_cast<msvc6::Tree<PersistenceRegistryNode> *>(0x006829E0u);
 }
 
 /* the nil node itself (written by the tree constructor) and its reference count (under _Lockit) */
 inline PersistenceRegistryNode *&PersistenceRegistryNilSlot()
 {
-    return *reinterpret_cast<PersistenceRegistryNode **>(EXE_ADDRESS(0x006829F8));
+    return *reinterpret_cast<PersistenceRegistryNode **>(0x006829F8u);
 }
 
 inline int &PersistenceRegistryNilRefs()
 {
-    return *reinterpret_cast<int *>(EXE_ADDRESS(0x006829F4));
+    return *reinterpret_cast<int *>(0x006829F4u);
 }
 
 inline PersistenceRegistryNode *PersistenceRegistryNil()
@@ -35,13 +35,13 @@ inline PersistenceRegistryNode *PersistenceRegistryNil()
 /* the id handed out to a class registered with id 0: post-increment (a guess from 0x408770; the global has no RTTI name) */
 inline uint32_t &NextFreeClassId()
 {
-    return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x006267B4));
+    return *reinterpret_cast<uint32_t *>(0x006267B4u);
 }
 
 /* 1 once RegisterClasses has run (0x6829FE) */
 inline uint8_t &ClassesRegistered()
 {
-    return *reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x006829FE));
+    return *reinterpret_cast<uint8_t *>(0x006829FEu);
 }
 
 /* 0x408770 (cdecl; three stack arguments: the class's id variable, its factory, the id (0: the next free one)): inserts or

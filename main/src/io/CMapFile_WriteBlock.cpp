@@ -15,7 +15,6 @@
  * {iterator, inserted} and the key pointer; ret 8) are still original and are called by address, as FindChunk does.
  * The original's lower bound is the member LowerBound2 (the same as 0x406320 with the result in eax).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
@@ -50,15 +49,15 @@ void CMapFile::WriteBlock(unsigned kind, unsigned sub, const void *data, unsigne
     if (found != head) {
         /* known key: trees1 gives the old block, which is freed and replaced; trees2 counts one use more */
         const uint32_t pairZero[2] = {key, 0};
-        MapNode *node1 = InsertPair(EXE_ADDRESS(0x00405190), &trees1, pairZero);
+        MapNode *node1 = InsertPair(0x00405190u, &trees1, pairZero);
         util::Free(static_cast<uint8_t *>(node1->value));
 
-        MapNode *node2 = InsertPair(EXE_ADDRESS(0x00405500), &trees2, pairZero);
+        MapNode *node2 = InsertPair(0x00405500u, &trees2, pairZero);
         node2->value = reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(node2->value) + 1);
 
         /* trees1 (0x405090, the out pair and the key pointer; ret 8) finds the node of the key */
         uint32_t out[2] = {0, 0};
-        ((void (CC_THISCALL *)(void *, uint32_t *, const uint32_t *))EXE_ADDRESS(0x00405090))(&trees1, out, &key);
+        ((void (CC_THISCALL *)(void *, uint32_t *, const uint32_t *))0x00405090u)(&trees1, out, &key);
         MapNode *node = (MapNode *)(uintptr_t)out[0];
         node->value = block;
 
@@ -67,10 +66,10 @@ void CMapFile::WriteBlock(unsigned kind, unsigned sub, const void *data, unsigne
     } else {
         /* new key: trees2 gets it with one use, trees1 gets the block */
         const uint32_t pairOne[2] = {key, 1};
-        InsertPair(EXE_ADDRESS(0x00405500), &trees2, pairOne);
+        InsertPair(0x00405500u, &trees2, pairOne);
 
         const uint32_t pairBlock[2] = {key, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(block))};
-        InsertPair(EXE_ADDRESS(0x00405190), &trees1, pairBlock);
+        InsertPair(0x00405190u, &trees1, pairBlock);
     }
 }
 

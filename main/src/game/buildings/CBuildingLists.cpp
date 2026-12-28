@@ -18,7 +18,6 @@
 
 /* CBuildingLists.cpp - CBuildingLists (CBuildingLists.hpp): FirstObject 0x426020, and the building pool's alloc 0x41EF40 and free 0x41EFB0.
    The pool is the block pool at 0x6E4F80 (the same code as the deco pool, util::BlockPool, with another pool). */
-#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
@@ -351,7 +350,7 @@ const char *CBuildingLists::KindName(uint32_t kind)
 {
     if (kind >= static_cast<uint32_t>(kBuildingTypes))
         return "<INVALID>";
-    return *reinterpret_cast<const char *const *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005E9114u)) + 8u * kind);
+    return *reinterpret_cast<const char *const *>(static_cast<uintptr_t>(0x005E9114u) + 8u * kind);
 }
 
 const char *CC_CDECL S4R_CBuildingLists_KindName(uint32_t kind) { return CBuildingLists::KindName(kind); } /* 0x4F3120 (ret 0) */
@@ -527,7 +526,7 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
     }
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
     uint8_t *const map = game::map::Landscape::Get().Bytes();
-    const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(EXE_ADDRESS(0x006C0880u) + static_cast<uint32_t>(subIndex) * 0x350u));
+    const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x006C0880u + static_cast<uint32_t>(subIndex) * 0x350u));
     const int32_t dx = record->dx;
     const int32_t dy = record->dy;
 
@@ -873,7 +872,7 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
                     continue;
                 }
                 /* 0x42792B..0x427949: the six blocking entries of 0x681E20 must not have the bit 1 of the cell */
-                for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < EXE_ADDRESS(0x00681E38u); p += 4u) {
+                for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < 0x00681E38u; p += 4u) {
                     if ((Peek8(Peek32(p) + flagsBase + cellIdx) & 1u) != 0u) {
                         return LevellingRating::Blocked;
                     }
@@ -925,7 +924,7 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
                     return LevellingRating::Blocked;
                 }
                 if (engine::IsInGroup(kind, engine::CellKind::Beach)) {
-                    for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < EXE_ADDRESS(0x00681E38u); p += 4u) {
+                    for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < 0x00681E38u; p += 4u) {
                         if ((Peek8(Peek32(p) + static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags())) + cellIdx) & 0x5Fu) != 0u) {
                             return LevellingRating::Blocked;
                         }
@@ -1338,7 +1337,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         if (site == nullptr) {
             return 0;
         }
-        return CtorReturn424AF0(site, EXE_ADDRESS(0x0042A800u));
+        return CtorReturn424AF0(site, 0x0042A800u);
     }
     const BuildingFootprint *const record = &BuildingFootprint::At(static_cast<uint32_t>(index) + 83u * group);
     const uint32_t k = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(record->kind))) - 1u;
@@ -1349,7 +1348,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
             name = "Unknown";
         }
         const int report = BBSupportDbgReportF(
-            0,reinterpret_cast<const char *>(EXE_ADDRESS(0x006287B8u)), 0x32Cu, "Rainer: No building role for building %i (%s) of race %i!",
+            0,reinterpret_cast<const char *>(0x006287B8u), 0x32Cu, "Rainer: No building role for building %i (%s) of race %i!",
             static_cast<int>(index), name, static_cast<int>(group));
         if (report == 0) {
             __asm__ volatile("int3");
@@ -1360,10 +1359,10 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
     uint8_t *obj = nullptr;
     switch (k) {
     case 0: // 0x180, 428D10, vtable 5C4EB4
-        obj = Case424AF0(0x180, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C4EB4u), 0, obj);
+        obj = Case424AF0(0x180, 0x00428D10u, 0x005C4EB4u, 0, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
     case 1: { // 0x190
-        obj = Case424AF0(0x190, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C4E30u), 1, obj);
+        obj = Case424AF0(0x190, 0x00428D10u, 0x005C4E30u, 1, obj);
         if (obj == nullptr) return 0;
         game::roles::buildings::CWorkUpBuildingRole *const role1 = reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(obj);
         role1->idsAllocator = HighByte424AF0(obj);
@@ -1373,7 +1372,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         return reinterpret_cast<uintptr_t>(obj);
     }
     case 2: { // 0x194
-        obj = Case424AF0(0x194, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C41C0u), 2, obj);
+        obj = Case424AF0(0x194, 0x00428D10u, 0x005C41C0u, 2, obj);
         if (obj == nullptr) return 0;
         game::roles::buildings::CAnimalRanchRole *const role2 = reinterpret_cast<game::roles::buildings::CAnimalRanchRole *>(obj);
         role2->mode = HighByte424AF0(obj);
@@ -1383,7 +1382,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         return reinterpret_cast<uintptr_t>(obj);
     }
     case 3: { // 0x1B0
-        obj = Case424AF0(0x1B0, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C4DACu), 3, obj);
+        obj = Case424AF0(0x1B0, 0x00428D10u, 0x005C4DACu, 3, obj);
         if (obj == nullptr) return 0;
         game::roles::buildings::CProductionBuildingRole *const role3 = reinterpret_cast<game::roles::buildings::CProductionBuildingRole *>(obj);
         role3->byte180 = HighByte424AF0(obj);
@@ -1403,22 +1402,22 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
     case 4: // 0x19C; 4428D0 writes its own vtable and returns the object in eax
         obj = NewRoleObject424AF0(0x19C);
         if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, EXE_ADDRESS(0x004428D0u));
+        return CtorReturn424AF0(obj, 0x004428D0u);
     case 5: // 0x180, 428D10, vtable 5C4D28
-        obj = Case424AF0(0x180, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C4D28u), 5, obj);
+        obj = Case424AF0(0x180, 0x00428D10u, 0x005C4D28u, 5, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
     case 6: // 0x1BC; 4349F0 returns the object
         obj = NewRoleObject424AF0(0x1BC);
         if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, EXE_ADDRESS(0x004349F0u));
+        return CtorReturn424AF0(obj, 0x004349F0u);
     case 7: // 0x180, vtable 5C4CA4
-        obj = Case424AF0(0x180, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C4CA4u), 7, obj);
+        obj = Case424AF0(0x180, 0x00428D10u, 0x005C4CA4u, 7, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
     case 8: // 0x180, vtable 5C4C20
-        obj = Case424AF0(0x180, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C4C20u), 8, obj);
+        obj = Case424AF0(0x180, 0x00428D10u, 0x005C4C20u, 8, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
     case 9: { // 0x1B8
-        obj = Case424AF0(0x1B8, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C4B9Cu), 9, obj);
+        obj = Case424AF0(0x1B8, 0x00428D10u, 0x005C4B9Cu, 9, obj);
         if (obj == nullptr) return 0;
         game::roles::buildings::CMilitaryBuildingRole *const role9 = reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(obj);
         role9->ctorFlag = HighByte424AF0(obj);
@@ -1438,16 +1437,16 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
     case 11: // 0x1BC; 439D00 returns the object
         obj = NewRoleObject424AF0(0x1BC);
         if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, EXE_ADDRESS(0x00439D00u));
+        return CtorReturn424AF0(obj, 0x00439D00u);
     case 12: // 0x2B4; 43B240 returns the object
         obj = NewRoleObject424AF0(0x2B4);
         if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, EXE_ADDRESS(0x0043B240u));
+        return CtorReturn424AF0(obj, 0x0043B240u);
     case 13: // 0x180, vtable 5C4B18
-        obj = Case424AF0(0x180, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C4B18u), 13, obj);
+        obj = Case424AF0(0x180, 0x00428D10u, 0x005C4B18u, 13, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
     case 14: { // 0x1C0
-        obj = Case424AF0(0x1C0, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C4A94u), 14, obj);
+        obj = Case424AF0(0x1C0, 0x00428D10u, 0x005C4A94u, 14, obj);
         if (obj == nullptr) return 0;
         game::roles::buildings::CCastleRole *const role14 = reinterpret_cast<game::roles::buildings::CCastleRole *>(obj);
         role14->ctorFlag = HighByte424AF0(obj);
@@ -1461,10 +1460,10 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         return reinterpret_cast<uintptr_t>(obj);
     }
     case 15: // 0x184, vtable 5C4A10
-        obj = Case424AF0(0x184, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C4A10u), 15, obj);
+        obj = Case424AF0(0x184, 0x00428D10u, 0x005C4A10u, 15, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
     case 16: { // 0x180, vtable 5C44F4; the byte at +0x17C is cleared
-        obj = Case424AF0(0x180, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C44F4u), 16, obj);
+        obj = Case424AF0(0x180, 0x00428D10u, 0x005C44F4u, 16, obj);
         if (obj == nullptr) return 0;
         game::roles::buildings::CBigTempleRole *const role16 = reinterpret_cast<game::roles::buildings::CBigTempleRole *>(obj);
         role16->orders17C = 0;
@@ -1475,15 +1474,15 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         if (obj == nullptr) return 0;
         return reinterpret_cast<uintptr_t>(S4R_CDarkTempleRole_Construct(reinterpret_cast<game::roles::buildings::CDarkTempleRole *>(obj)));
     case 18: // 0x17C, vtable 5C498C
-        obj = Case424AF0(0x17C, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C498Cu), 18, obj);
+        obj = Case424AF0(0x17C, 0x00428D10u, 0x005C498Cu, 18, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
     case 19: // 0x19C, vtable 5C4908
-        obj = Case424AF0(0x19C, EXE_ADDRESS(0x00428D10u), EXE_ADDRESS(0x005C4908u), 19, obj);
+        obj = Case424AF0(0x19C, 0x00428D10u, 0x005C4908u, 19, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);
     default: // 20: 0x198; 431460 returns the object
         obj = NewRoleObject424AF0(0x198);
         if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, EXE_ADDRESS(0x00431460u));
+        return CtorReturn424AF0(obj, 0x00431460u);
     }
 }
 
@@ -1512,7 +1511,7 @@ uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
     role->hasTarget = 0;
     role->nextLimit = 0;
     static_cast<game::roles::TypedBuildingRole *>(role)->typeRecord = nullptr;
-    role->vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C4244u));
+    role->vtable = reinterpret_cast<void *>(0x005C4244u);
     for (uint32_t k = 0; k < 10u; ++k) {
         role->jobs[k].job = 0;
         role->jobs[k].counter = 0;
@@ -1541,8 +1540,8 @@ namespace {
 
 /* the spiral of candidate cells of 0x425D50: a signed (dx, dy) byte pair at p-1 and p for every 4 bytes from p = 0x66E6ED
    up to 0x67819D (9900 entries; the table is static data of the executable) */
-const uintptr_t kHallCandidatesBegin425D50 = EXE_ADDRESS(0x0066E6EDu);
-const uintptr_t kHallCandidatesEnd425D50   = EXE_ADDRESS(0x0067819Du);
+const uintptr_t kHallCandidatesBegin425D50 = 0x0066E6EDu;
+const uintptr_t kHallCandidatesEnd425D50   = 0x0067819Du;
 
 /* the object with this id (CObjectList), or null */
 game::simulation::CBuilding *ObjectById425D50(uint32_t id)

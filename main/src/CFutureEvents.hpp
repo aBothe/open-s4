@@ -152,7 +152,7 @@ public:
 
     /* 0x6501BC: the expiry handlers of the kinds below 10 (FutureEventKind), one thiscall function per kind on a Record (no
      * stack argument, ret; the names are not known yet). Sweep runs the handler of a record's kind before it expires the record. */
-    static void *const *ExpireHandlers() { return reinterpret_cast<void *const *>(EXE_ADDRESS(0x006501BC)); }
+    static void *const *ExpireHandlers() { return reinterpret_cast<void *const *>(0x006501BCu); }
 
     /* 0x4A48F0 (thiscall, no stack argument, ret; the name is a guess): clears the 0x60000 bytes of the record table, sets
      * isSweeping to 0 and usedCount to -1, and chains the event records: the free head is FirstEventRecord, record

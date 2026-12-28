@@ -7,7 +7,6 @@
 
 /* CMapHeader.cpp - CMapHeader (CMapHeader.hpp) */
 #include "s4.h"
-#include "engine/ExeImage.hpp"
 #include "addons/CMissionCD.hpp"
 #include "addons/CAddOn.hpp"
 #include "addons/CMissionCD2.hpp"
@@ -47,11 +46,7 @@ bool CMapHeader::ReadAndCheckAddOns(void *archive, CMapHeader *h)
     bool md1   = Available(addons::CMissionCD::Current());
     bool addon = Available(addons::CAddOn::Current());
     bool md2   = Available(addons::CMissionCD2::Current());
-    /* 2.50.1508 has no Mission CD 3 class: it has no md3 term, and it does not test the bit 0x800000 either */
-    bool md3   = false;
-    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
-        md3 = Available(addons::CMissionCD3::Current());
-    }
+    bool md3   = Available(addons::CMissionCD3::Current());
 
     bool ok = true;
     if (needs & MAP_NEEDS_MISSIONCD)
@@ -64,12 +59,8 @@ bool CMapHeader::ReadAndCheckAddOns(void *archive, CMapHeader *h)
         ok = ok && md2;
     if (needs & MAP_NEEDS_MD2_OR_MD3)
         ok = ok && (md2 || md3);
-    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
-        if (needs & MAP_NEEDS_MISSIONCD3)
-            ok = ok && md3;
-    } else {
-        /* 2.50.1508: no test of the bit 0x800000 (the map passes it) */
-    }
+    if (needs & MAP_NEEDS_MISSIONCD3)
+        ok = ok && md3;
     return ok;
 }
 

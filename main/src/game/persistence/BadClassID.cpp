@@ -7,7 +7,6 @@
  * BadClassID.cpp - the message slot 0x408980: mov eax, 0x626858 (the string literal); ret. No stack argument and no read of
  * the object.
  */
-#include "engine/ExeImage.hpp"
 #include "game/persistence/BadClassID.hpp"
 
 /* the message string in the game's data */

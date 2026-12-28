@@ -1,5 +1,4 @@
 /* CWalkingCatapult.cpp - CWalkingCatapult (CWalking.hpp): 0x524F00, its overrides 0x524F40, 0x524F80, 0x524FA0, 0x525040, 0x525070 */
-#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -15,7 +14,7 @@ namespace movement {
 /* 0x524F00 (fastcall, no argument): the walker of the catapult kind (RTTI CWalkingCatapult, vtable 0x5F9460); kind 3, the int at +0x34 is 0x200 */
 CWalking *CWalkingCatapult::Construct(CWalking *self)
 {
-    return CWalking::Init(self, (void *)EXE_ADDRESS(0x005F9460), 3, 0x200);
+    return CWalking::Init(self, (void *)0x005F9460u, 3, 0x200);
 }
 
 /* 0x524F50 (thiscall, one argument): the deleting destructor of CWalkingCatapult (vtable 0x5F9460): the base

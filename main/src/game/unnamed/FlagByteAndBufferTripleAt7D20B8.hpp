@@ -13,14 +13,14 @@ namespace game::unnamed {
 class FlagByteAndBufferTripleAt7D20B8 {
 public:
     /* 0x7D20B8: the flag byte; bit 0x01 is set by ReleaseOnce and never cleared */
-    static uint8_t &Flags() { return *reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x007D20B8)); }
+    static uint8_t &Flags() { return *reinterpret_cast<uint8_t *>(0x007D20B8u); }
 
     /* 0x7D20D4: the buffer, freed with operator delete (also when it is null) */
-    static void *&Buffer() { return *reinterpret_cast<void **>(EXE_ADDRESS(0x007D20D4)); }
+    static void *&Buffer() { return *reinterpret_cast<void **>(0x007D20D4u); }
 
     /* 0x7D20D8 and 0x7D20DC: the two dwords after the buffer pointer (cleared by ReleaseOnce; meaning not known) */
-    static uint32_t &BufferSecondDword() { return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x007D20D8)); }
-    static uint32_t &BufferThirdDword() { return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x007D20DC)); }
+    static uint32_t &BufferSecondDword() { return *reinterpret_cast<uint32_t *>(0x007D20D8u); }
+    static uint32_t &BufferThirdDword() { return *reinterpret_cast<uint32_t *>(0x007D20DCu); }
 
     /* 0x4F57C0 (cdecl, no arguments; ret 0): when bit 0x01 of the flags is already set it returns at once. Otherwise it sets the bit,
        frees the buffer (operator delete 0x5AFEF6, called even when it is null) and clears the pointer and the two dwords after it.

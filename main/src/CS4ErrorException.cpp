@@ -7,7 +7,6 @@
  * CS4ErrorException.cpp - the deleting destructor of CS4ErrorException (0x4E3B60). It calls the body (0x4E3B80), which calls
  * the base destructor in IAT 0x5C1068, then frees the object when bit 0 of the flags is set.
  */
-#include "engine/ExeImage.hpp"
 #include "game/CErrorMessages.hpp"
 #include "s4.h"
 #include "CS4ErrorException.hpp"
@@ -27,9 +26,9 @@ void CS4ErrorException::DtorBody()
  * dword at +4 is copied (the listing's 0x4E3AD0 with ecx = this + 4), then this class's vptr is stored. */
 void CS4ErrorException::ConstructFrom(const uint32_t *source)
 {
-    *reinterpret_cast<uintptr_t *>(this) = reinterpret_cast<uintptr_t>(IAT_PTR(EXE_ADDRESS(0x005C1044)));
+    *reinterpret_cast<uintptr_t *>(this) = reinterpret_cast<uintptr_t>(IAT_PTR(0x005C1044u));
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 4) = *source;
-    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005DC0F0u);
+    *reinterpret_cast<uintptr_t *>(this) = 0x005DC0F0u;
 }
 
 void *CC_THISCALL S4R_CS4ErrorException_ConstructFrom(CS4ErrorException *self, const uint32_t *source)
@@ -66,7 +65,7 @@ bool CS4ErrorException::CopyTextTo(char *buf, uint32_t size)
     if (buf == nullptr || size == 0)
         return true;
     buf[0] = 0;
-    CErrorMessages *const provider = *reinterpret_cast<CErrorMessages *const *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00654550)));
+    CErrorMessages *const provider = *reinterpret_cast<CErrorMessages *const *>(static_cast<uintptr_t>(0x00654550u));
     const char *src = provider->CallText(reinterpret_cast<const uint32_t *>(reinterpret_cast<char *>(this) + 4));
     if (src == nullptr)
         return true;

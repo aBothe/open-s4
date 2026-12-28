@@ -11,16 +11,16 @@ namespace game::states::campaigns {
 class CStateCampaign3X3 : public CGameState {    /* "The Three Races Campaign" (dialog 8); 4 bytes, vtable 0x5D8B38 */
 public:
 
-    static uint8_t * MiscData01() { return reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x007B8D10)); } /* Data01..04: 16 encrypted bytes */
+    static uint8_t * MiscData01() { return reinterpret_cast<uint8_t *>(0x007B8D10u); } /* Data01..04: 16 encrypted bytes */
 
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B4558)); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B455C)); }
-    static int &MiscData05() { return GAME_VAR(int, EXE_ADDRESS(0x007B8CB8)); }
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B4558u); }
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B455Cu); }
+    static int &MiscData05() { return GAME_VAR(int, 0x007B8CB8u); }
     /* 0x655520: the key "Data05" of the campaign progress in Config\MiscData2.cfg (GetInt and write of MiscData05) */
     static const char *Data05Key() { return "Data05"; }
-    static int &MiscData06() { return GAME_VAR(int, EXE_ADDRESS(0x007B8CCC)); }
-    static int &MiscData07() { return GAME_VAR(int, EXE_ADDRESS(0x007B8CB4)); }
+    static int &MiscData06() { return GAME_VAR(int, 0x007B8CCCu); }
+    static int &MiscData07() { return GAME_VAR(int, 0x007B8CB4u); }
 
     explicit CStateCampaign3X3(int param);         /* 0x4c2a70 */
     ~CStateCampaign3X3() override;                 /* 0x4c2b10 (deleting: 0x4c2af0) */

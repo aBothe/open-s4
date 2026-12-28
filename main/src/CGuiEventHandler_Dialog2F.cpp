@@ -21,7 +21,7 @@ constexpr int32_t kDialog = 0x2F;
 constexpr int32_t kOpenControl = 0xE4;
 
 /* the mode word of this dialog (0xA17B54; written by the clicks 0xE3..0xE9, sent by the commands; its meaning is not known) */
-int32_t &Mode() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A17B54)); }
+int32_t &Mode() { return GAME_VAR(int32_t, 0x00A17B54u); }
 
 /* the type of the command events (CEvn_Logic) of this dialog */
 constexpr unsigned kEventDialogCommand = 0x1CE;

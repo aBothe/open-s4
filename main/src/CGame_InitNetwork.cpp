@@ -7,7 +7,6 @@
  * CGame_InitNetwork.cpp - the deleting destructor of CGame_InitNetwork (0x573940). Its body (0x573960) stores the base class
  * vtable (game::states::CGameState, 0x5D816C); the deleting destructor frees the object when bit 0 of the flags is set.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "game/GameState.hpp"
@@ -18,7 +17,7 @@
 #include "game/StateList.hpp"
 
 /* the vtable of the base class game::states::CGameState (declared and hooked elsewhere) */
-#define VTBL_CGameState ((const void *)EXE_ADDRESS(0x005D816C))
+#define VTBL_CGameState ((const void *)0x005D816Cu)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
@@ -65,10 +64,10 @@ struct EntryQueue {
 #define QUEUE_ALLOC(bytes) msvc6::OperatorNew(bytes)
 
 /* 0x7B93CC as the entry queue (the same word is the state list's end sentinel, typed StateNode * in game::StateList) */
-EntryQueue *&Queue() { return GAME_VAR(EntryQueue *, EXE_ADDRESS(0x007B93CC)); }
+EntryQueue *&Queue() { return GAME_VAR(EntryQueue *, 0x007B93CCu); }
 
 /* 0xA31270: the frame counter of PumpFrame */
-int32_t &FrameCounter() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A31270)); }
+int32_t &FrameCounter() { return GAME_VAR(int32_t, 0x00A31270u); }
 
 } /* namespace */
 

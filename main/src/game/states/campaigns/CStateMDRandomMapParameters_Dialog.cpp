@@ -18,7 +18,6 @@
  * Buffers: the wide name buffer (0x100 wchar_t) is the original's slot at esp+0x294. The map code copy has 0x268 bytes,
  * about the free frame space the original copies into without a bound (above esp+0x20).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "msvc6_crt.h"
@@ -70,8 +69,8 @@ constexpr int32_t kControlPreviewImage = 0x7D6;
 constexpr int32_t kControlPreviewOwner = 0x7E6;
 
 /* the flag bytes and the objects of the original that this procedure reads and writes */
-const wchar_t *NamePrefix() { return reinterpret_cast<const wchar_t *>(EXE_ADDRESS(0x00661540u)); } /* the wide text the start puts before the name */
-const char *TooltipWithoutText() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x006829C4u)); } /* the tooltip of text id -1 */
+const wchar_t *NamePrefix() { return reinterpret_cast<const wchar_t *>(0x00661540u); } /* the wide text the start puts before the name */
+const char *TooltipWithoutText() { return reinterpret_cast<const char *>(0x006829C4u); } /* the tooltip of text id -1 */
 
 int32_t CurrentDialog() { return ::game::states::menus::CStateMainMenu::CurrentDialog(); }
 engine::IGuiEngine *Gui() { return engine::IGuiEngine::Current(); }
@@ -94,12 +93,12 @@ uint8_t &ReferenceCount(const void *buffer)
 /* the operations of the wide name that the original inlines or calls through the import table */
 void WStringCopy(MsvcWString *string, unsigned count) /* _Copy(count) (0x5C14B4) */
 {
-    ((void (CC_THISCALL *)(MsvcWString *, unsigned))IAT_PTR(EXE_ADDRESS(0x005C14B4)))(string, count);
+    ((void (CC_THISCALL *)(MsvcWString *, unsigned))IAT_PTR(0x005C14B4u))(string, count);
 }
 
 void WStringAppendFill(MsvcWString *string, unsigned count, wchar_t character) /* append(count, character) (0x5C1474) */
 {
-    ((MsvcWString * (CC_THISCALL *)(MsvcWString *, unsigned, wchar_t))IAT_PTR(EXE_ADDRESS(0x005C1474)))(string, count, character);
+    ((MsvcWString * (CC_THISCALL *)(MsvcWString *, unsigned, wchar_t))IAT_PTR(0x005C1474u))(string, count, character);
 }
 
 /* the map code of the screen (0x548F1F and 0x549240): CRandomMaps::ParseSettings (slot 5, static) reads the code and fills the
@@ -165,7 +164,7 @@ void StartButtonCommand()
     if (CStateMDRandomMapParameters::ButtonFlags() != 0 && ::GuiRefreshRandomMapParameters::Byte76EC() != 0) {
         MsvcWString prefixed; /* the temporary at esp+0x288 */
         msvc6::UnwindGuard freePrefixed([&prefixed] { MSVCP60_WTidy(&prefixed, true); });
-        ((MsvcWString * (CC_CDECL *)(MsvcWString *, const wchar_t *, const MsvcWString *))EXE_ADDRESS(0x005B011Eu))(
+        ((MsvcWString * (CC_CDECL *)(MsvcWString *, const wchar_t *, const MsvcWString *))0x005B011Eu)(
             &prefixed, NamePrefix(), &CStateMDRandomMapParameters::GameName());
         MSVCP60_WAssignStr(&CStateMDRandomMapParameters::GameName(), &prefixed, 0, MSVCP60_Wnpos);
     }
@@ -277,7 +276,7 @@ bool SeedTextChangedCommand()
     S4R_GuiSound(2);
     const char *text = Gui()->GetText(CurrentDialog(), kControlSeedText);
     CStateMDRandomMapParameters::Block().seed =
-        text != nullptr ? static_cast<uint32_t>(((int (CC_CDECL *)(const char *))IAT_PTR(EXE_ADDRESS(0x005C176C)))(text)) : 0;
+        text != nullptr ? static_cast<uint32_t>(((int (CC_CDECL *)(const char *))IAT_PTR(0x005C176Cu))(text)) : 0;
     ::GuiRefreshRandomMapParameters::Byte171D0() = 1;
     S4R_RefreshRandomMapParameterValues();
     S4R_GuiSound(2);

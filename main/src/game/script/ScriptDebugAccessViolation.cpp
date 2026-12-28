@@ -21,7 +21,6 @@
  *   instruction as the original stands in the function.
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/script/ScriptDebugAccessViolation.hpp"
 
@@ -29,8 +28,8 @@ namespace game::script {
 
 namespace {
 
-const uint32_t kFlagAddress = EXE_ADDRESS(0x007792C6);  /* the flag byte of the command; bit 0 means the command has run */
-const uint32_t kValueAddress = EXE_ADDRESS(0x007792C0); /* the dword the command stores after its read */
+const uint32_t kFlagAddress = 0x007792C6u;  /* the flag byte of the command; bit 0 means the command has run */
+const uint32_t kValueAddress = 0x007792C0u; /* the dword the command stores after its read */
 
 /* the flag byte of the command (kFlagAddress) */
 uint8_t &RunFlag()

@@ -39,10 +39,10 @@ public:
     static constexpr int      kMaxSelected       = 0x64; /* the most units one selection holds: the add (0x4AD540) returns false at this count (cmp ecx, 0x64) */
 
     /* the object at 0x794B98 (a singleton at a fixed address, see the Globals rule) */
-    static CInputProcessor &Instance() { return *reinterpret_cast<CInputProcessor *>(EXE_ADDRESS(0x00794B98)); }
+    static CInputProcessor &Instance() { return *reinterpret_cast<CInputProcessor *>(0x00794B98u); }
     /* the selection's u16 id list: its begin and end dwords (0x794C0C and 0x794C10; the vector at +0x70 is 0x794C08) */
-    static uint32_t &SelectionBegin() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794C0C)); }
-    static uint32_t &SelectionEnd() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794C10)); }
+    static uint32_t &SelectionBegin() { return GAME_VAR(uint32_t, 0x00794C0Cu); }
+    static uint32_t &SelectionEnd() { return GAME_VAR(uint32_t, 0x00794C10u); }
 
     /* 0x4AF230 (thiscall, one argument: the object id; ret 4): removes the id from the selection. An id greater than zero
        clears the bits 0x200 and 0x400 of the object's flags (+0x14); the id is then removed from the vector (the first
@@ -481,17 +481,17 @@ public:
     msvc6::Vector<uint16_t> selectedIds; /* +0x70: the selected object ids (0x794C08: first at +0x74, last at +0x78) */
 
     /* the object's globals that lie outside the 0x80 bytes (the fields of other static objects of the same unit) */
-    static int32_t &ScanRow()          { return GAME_VAR(int32_t, EXE_ADDRESS(0x00794B8C)); } /* the cell row the site scan is at */
-    static int32_t &ScanRepeatCounter(){ return GAME_VAR(int32_t, EXE_ADDRESS(0x00794B90)); } /* counts the pump calls in the scan's repeat mode */
-    static uint8_t &ScanDone()         { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794C18)); } /* set when the first scan finished */
-    static uint8_t &CursorMarkerShown(){ return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794EFC)); }
-    static uint8_t &ScanRowPending()   { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794F00)); } /* the next scan call starts a row */
-    static uint32_t &BoxAllIterations(){ return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794F04)); } /* wide search of SelectSameKindAround */
-    static uint32_t &BoxSector()       { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794F08)); } /* the sector SelectSameKindAround collects in */
-    static int32_t &CursorCellX()      { return GAME_VAR(int32_t, EXE_ADDRESS(0x00794F0C)); } /* the cell UpdateSiteCursor last drew */
-    static int32_t &CursorCellY()      { return GAME_VAR(int32_t, EXE_ADDRESS(0x00794F10)); }
+    static int32_t &ScanRow()          { return GAME_VAR(int32_t, 0x00794B8Cu); } /* the cell row the site scan is at */
+    static int32_t &ScanRepeatCounter(){ return GAME_VAR(int32_t, 0x00794B90u); } /* counts the pump calls in the scan's repeat mode */
+    static uint8_t &ScanDone()         { return GAME_VAR(uint8_t, 0x00794C18u); } /* set when the first scan finished */
+    static uint8_t &CursorMarkerShown(){ return GAME_VAR(uint8_t, 0x00794EFCu); }
+    static uint8_t &ScanRowPending()   { return GAME_VAR(uint8_t, 0x00794F00u); } /* the next scan call starts a row */
+    static uint32_t &BoxAllIterations(){ return GAME_VAR(uint32_t, 0x00794F04u); } /* wide search of SelectSameKindAround */
+    static uint32_t &BoxSector()       { return GAME_VAR(uint32_t, 0x00794F08u); } /* the sector SelectSameKindAround collects in */
+    static int32_t &CursorCellX()      { return GAME_VAR(int32_t, 0x00794F0Cu); } /* the cell UpdateSiteCursor last drew */
+    static int32_t &CursorCellY()      { return GAME_VAR(int32_t, 0x00794F10u); }
     /* the gfx marker record of the cursor cell (flag, x, y) at 0x794C20 */
-    static int32_t *CursorMarker()     { return reinterpret_cast<int32_t *>(EXE_ADDRESS(0x00794C20)); }
+    static int32_t *CursorMarker()     { return reinterpret_cast<int32_t *>(0x00794C20u); }
 };
 
 static_assert(sizeof(CInputProcessor) == 0x80, "CInputProcessor size (the last member ends at 0x80)");
@@ -684,7 +684,7 @@ uint32_t CC_STDCALL S4R_CallSiteKind427DD0(int32_t x, int32_t row, int32_t playe
 bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask); /* 0x523020 */
 int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, int32_t kind, int32_t state); /* 0x428440 */
 /* the result word of the site search (0x428440 writes it; 0x427DD0 and the search at 0x5x reads it). Guess: the name is from the use. */
-inline uint32_t &SiteSearchResultWord() { return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x006E4F7Cu)); }
+inline uint32_t &SiteSearchResultWord() { return *reinterpret_cast<uint32_t *>(0x006E4F7Cu); }
 uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
 bool CC_STDCALL S4R_MatchTradeSlots4B0F70(uint32_t firstTableId, uint32_t secondTableId); /* 0x4B0F70 (stdcall, ret 8) */

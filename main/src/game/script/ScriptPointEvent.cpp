@@ -31,8 +31,8 @@ void CC_CDECL ScriptPointEvent_481BE0()
     uint32_t i = 0;
     while (i <= count) {
         /* the offset pair i: dx at the byte -1 of the 4-byte entry, dy at its byte 0 (both signed) */
-        const int32_t dx = *reinterpret_cast<const int8_t *>(uintptr_t(EXE_ADDRESS(0x0066E6EDu) + 4u * i - 1u));
-        const int32_t dy = *reinterpret_cast<const int8_t *>(uintptr_t(EXE_ADDRESS(0x0066E6EDu) + 4u * i));
+        const int32_t dx = *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6EDu + 4u * i - 1u));
+        const int32_t dy = *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6EDu + 4u * i));
         i++;
 
         const int32_t cx = baseX + dx;

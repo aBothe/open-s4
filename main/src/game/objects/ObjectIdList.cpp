@@ -3,7 +3,6 @@
  * @brief ObjectIdList
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -17,7 +16,7 @@ namespace game::simulation {
 ObjectIdList *ObjectIdList::Load(msvc6::IStream &stream)
 {
     using AllocFn = void *(CC_CDECL *)(uint32_t);
-    AllocFn const alloc = reinterpret_cast<AllocFn>(static_cast<uintptr_t>(EXE_ADDRESS(0x005B0242u)));
+    AllocFn const alloc = reinterpret_cast<AllocFn>(static_cast<uintptr_t>(0x005B0242u));
 
     *reinterpret_cast<uint8_t *>(&unused0) = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&stream));
     Node *const head = static_cast<Node *>(alloc(12u));
@@ -69,7 +68,7 @@ bool ObjectIdList::RemoveId(uint32_t id)
         if (static_cast<uint32_t>(node->id) == id) {
             node->prev->next = node->next;
             node->next->prev = node->prev;
-            reinterpret_cast<FreeFn>(static_cast<uintptr_t>(EXE_ADDRESS(0x005AFEF6u)))(node);
+            reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u))(node);
             count = count - 1;
             return true;
         }
@@ -112,7 +111,7 @@ void ObjectIdList::AppendIdAndNotify(uint32_t value, uint32_t id)
     using AllocFn = void *(CC_CDECL *)(uint32_t);
     Node *const head = sentinel;
     Node *const tail = head->prev;
-    Node *const node = static_cast<Node *>(reinterpret_cast<AllocFn>(static_cast<uintptr_t>(EXE_ADDRESS(0x005B0242u)))(12u));
+    Node *const node = static_cast<Node *>(reinterpret_cast<AllocFn>(static_cast<uintptr_t>(0x005B0242u))(12u));
     node->next = head;
     node->prev = (tail != nullptr) ? tail : node;
     head->prev = node;
@@ -161,7 +160,7 @@ void ObjectIdList::RemoveNotPilesAndNotify()
             Node *const next = node->next;
             node->prev->next = node->next;
             node->next->prev = node->prev;
-            reinterpret_cast<FreeFn>(static_cast<uintptr_t>(EXE_ADDRESS(0x005AFEF6u)))(node);
+            reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u))(node);
             count = count - 1;
             node = next;
         } else {

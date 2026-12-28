@@ -14,8 +14,6 @@
  *   Height reads the same global as Width (0x6829A8) in the original. The rebuild keeps that read as it is.
  */
 
-#include "engine/ExeImage.hpp"
-#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "lua/LuaCore.hpp"
@@ -89,7 +87,7 @@ int CC_CDECL S4R_LuaGetDifficulty(void)
 /* 0x4844A0 (cdecl, plain ret): LocalPlayer. The dword at 0x7D2080 (the local player, as CInputProcessor reads it). */
 int CC_CDECL S4R_LuaLocalPlayer(void)
 {
-    int r = PushDword(EXE_ADDRESS(0x007D2080));
+    int r = PushDword(0x007D2080u);
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -121,7 +119,7 @@ int CC_CDECL S4R_LuaHeight(void)
 /* 0x486BE0 (cdecl, plain ret): GetCurrentZoomFactor. The dword at 0x7B3F9C, read as an int (fild). */
 int CC_CDECL S4R_LuaGetCurrentZoomFactor(void)
 {
-    int r = PushDword(EXE_ADDRESS(0x007B3F9C));
+    int r = PushDword(0x007B3F9Cu);
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -310,13 +308,13 @@ void CC_CDECL S4R_LuaSetFogFlag(void)
 }
 
 /* 0x486EF0 (cdecl, two arguments: dialog and control; ret 0): IGuiEngine::SelectControl(x, y, true) when x is in 0..0x4D and y
-   in 1..0xB8A (1..0xB60 in 2.50.1508). The engine object is the global at 0xA32A0C. */
+   in 1..0xB8A. The engine object is the global at 0xA32A0C. */
 void CC_CDECL S4R_LuaSelectControl(void)
 {
     SLuaHolder *holder = CurrentHolder();
     int x = ReadIntArg(holder, 1);
     int y = ReadIntArg(holder, 2);
-    if (x >= 0 && x < 0x4E && y > 0 && y < engine::ForBuild<int32_t>(0xB8B, 0xB61))
+    if (x >= 0 && x < 0x4E && y > 0 && y < 0xB8B)
         engine::IGuiEngine::Current()->SelectControl(x, y, true);
     S4R_NO_TAIL_JUMP();
 }

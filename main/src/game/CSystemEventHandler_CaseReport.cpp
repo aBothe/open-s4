@@ -85,20 +85,20 @@ HINSTANCE ApplicationInstance()
 /* the 0x2000-byte description text the report dialog writes at 0x7B45A4 (ProblemReportDialog.cpp) */
 const char *ReportDescription()
 {
-    return reinterpret_cast<const char *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007B45A4)));
+    return reinterpret_cast<const char *>(static_cast<uintptr_t>(0x007B45A4u));
 }
 
 /* the report file name "Bugreport\Message.txt": the static string at 0x7B8E80 (StaticStrings.hpp) */
 MsvcString &ReportFileName()
 {
-    return GAME_VAR(MsvcString, EXE_ADDRESS(0x007B8E80));
+    return GAME_VAR(MsvcString, 0x007B8E80u);
 }
 
 /* BBSupportGetTraceFilePath of BB_Support.dll (stdcall; the import slot 0x5C107C) */
 using GetTraceFilePathFn = bool(CC_STDCALL *)(char *, unsigned);
 bool GetTraceFilePath(char *destination, unsigned size)
 {
-    return reinterpret_cast<GetTraceFilePathFn>(IAT_PTR(EXE_ADDRESS(0x005C107C)))(destination, size);
+    return reinterpret_cast<GetTraceFilePathFn>(IAT_PTR(0x005C107Cu))(destination, size);
 }
 
 /* 0x4EA0C6 (manual page path): params = ""; ShowHtml(GetManualPath(), params); ShowHtml destroys both strings */

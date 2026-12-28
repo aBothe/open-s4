@@ -8,7 +8,6 @@
  * vtable and frees the object when bit 0 of the flags is set. Slot 1 and 2 are the data and size accessors, implemented by
  * CStdScriptFile (script/CStdScriptFile.cpp).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/script/IScriptFile.hpp"
@@ -16,7 +15,7 @@
 using game::script::IScriptFile;
 
 /* the game's vtable of IScriptFile (its slot 0 is the deleting destructor) */
-#define VTBL_IScriptFile ((const void *)EXE_ADDRESS(0x005D6634))
+#define VTBL_IScriptFile ((const void *)0x005D6634u)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 

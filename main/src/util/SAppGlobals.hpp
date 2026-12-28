@@ -12,23 +12,23 @@
 namespace util {
 
 struct SAppGlobals {
-    static HINSTANCE &Instance() { return GAME_VAR(HINSTANCE, EXE_ADDRESS(0x00A325A8)); }      /* the module handle of S4_Main.exe */
-    static HANDLE &InstanceMutex() { return GAME_VAR(HANDLE, EXE_ADDRESS(0x00A326B8)); }       /* the "S4.EXE" mutex (one instance) */
-    static HWND &MainWindow() { return GAME_VAR(HWND, EXE_ADDRESS(0x00A326AC)); }              /* the main window, created by WinMain */
+    static HINSTANCE &Instance() { return GAME_VAR(HINSTANCE, 0x00A325A8u); }      /* the module handle of S4_Main.exe */
+    static HANDLE &InstanceMutex() { return GAME_VAR(HANDLE, 0x00A326B8u); }       /* the "S4.EXE" mutex (one instance) */
+    static HWND &MainWindow() { return GAME_VAR(HWND, 0x00A326ACu); }              /* the main window, created by WinMain */
 
-    static unsigned &VersionMajor() { return GAME_VAR(unsigned, EXE_ADDRESS(0x00A32694)); }
-    static unsigned &VersionMinor() { return GAME_VAR(unsigned, EXE_ADDRESS(0x00A32698)); }
-    static unsigned &VersionBuild() { return GAME_VAR(unsigned, EXE_ADDRESS(0x00A3269C)); }
-    static DWORD &FileVersionMS() { return GAME_VAR(DWORD, EXE_ADDRESS(0x00A326B0)); }        /* dwFileVersionMS of the executable */
-    static DWORD &FileVersionLS() { return GAME_VAR(DWORD, EXE_ADDRESS(0x00A326B4)); }        /* dwFileVersionLS of the executable */
-    static char *VersionString() { return reinterpret_cast<char *>(EXE_ADDRESS(0x00A325B0)); }  /* char[100] */
-    static char *SerialNumber() { return reinterpret_cast<char *>(EXE_ADDRESS(0x00A32618)); }   /* char[100], HKLM ...\Settlers4\SerialNumber */
-    static char *BuildDate() { return reinterpret_cast<char *>(EXE_ADDRESS(0x00A32680)); }      /* char[16], "MMDDhhmm" from PE timestamp */
+    static unsigned &VersionMajor() { return GAME_VAR(unsigned, 0x00A32694u); }
+    static unsigned &VersionMinor() { return GAME_VAR(unsigned, 0x00A32698u); }
+    static unsigned &VersionBuild() { return GAME_VAR(unsigned, 0x00A3269Cu); }
+    static DWORD &FileVersionMS() { return GAME_VAR(DWORD, 0x00A326B0u); }        /* dwFileVersionMS of the executable */
+    static DWORD &FileVersionLS() { return GAME_VAR(DWORD, 0x00A326B4u); }        /* dwFileVersionLS of the executable */
+    static char *VersionString() { return reinterpret_cast<char *>(0x00A325B0u); }  /* char[100] */
+    static char *SerialNumber() { return reinterpret_cast<char *>(0x00A32618u); }   /* char[100], HKLM ...\Settlers4\SerialNumber */
+    static char *BuildDate() { return reinterpret_cast<char *>(0x00A32680u); }      /* char[16], "MMDDhhmm" from PE timestamp */
 
     /* queried from g_pDisplayInfo (the object at 0x7B89EC) by WinMain, meaning unknown */
-    static int &DisplayValue0() { return GAME_VAR(int, EXE_ADDRESS(0x00A326A4)); }
-    static int &DisplayValue1() { return GAME_VAR(int, EXE_ADDRESS(0x00A326A0)); }
-    static int &DisplayValue2() { return GAME_VAR(int, EXE_ADDRESS(0x00A326A8)); }
+    static int &DisplayValue0() { return GAME_VAR(int, 0x00A326A4u); }
+    static int &DisplayValue1() { return GAME_VAR(int, 0x00A326A0u); }
+    static int &DisplayValue2() { return GAME_VAR(int, 0x00A326A8u); }
 };
 
 }

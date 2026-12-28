@@ -11,7 +11,6 @@
  *   selected, flown and loaded with units, see PlayerManacopters; only with the build flag S4R_PLAYER_MANACOPTERS).
  *   The other cheats are off in a network game: the line is sent as chat there.
  */
-#include "engine/ExeImage.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "s4.h"
 #include <string.h>

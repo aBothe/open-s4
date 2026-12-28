@@ -11,11 +11,11 @@ namespace animals {
 
 struct CellValueThresholds {
     /* 0x805E38: the threshold A (tests 3 and 4) */
-    static int &ThreshA() { return GAME_VAR(int, EXE_ADDRESS(0x00805E38)); }
+    static int &ThreshA() { return GAME_VAR(int, 0x00805E38u); }
     /* 0x805E48: the threshold B (tests 1 and 2) */
-    static int &ThreshB() { return GAME_VAR(int, EXE_ADDRESS(0x00805E48)); }
+    static int &ThreshB() { return GAME_VAR(int, 0x00805E48u); }
     /* 0x805E70: the threshold C (tests 2 and 3) */
-    static int &ThreshC() { return GAME_VAR(int, EXE_ADDRESS(0x00805E70)); }
+    static int &ThreshC() { return GAME_VAR(int, 0x00805E70u); }
 };
 
 }

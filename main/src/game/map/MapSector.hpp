@@ -23,7 +23,7 @@ struct MapSector {
     static constexpr unsigned kWidth = 64; /* the table's row length (index = (y << 6) + x) */
 
     /* the table (0x7DB3A8) */
-    static MapSector *Table() { return reinterpret_cast<MapSector *>(EXE_ADDRESS(0x007DB3A8)); }
+    static MapSector *Table() { return reinterpret_cast<MapSector *>(0x007DB3A8u); }
 
     /* the sector at (x, y); the index wraps in 32 bits as in the binary */
     static MapSector *At(uint32_t x, uint32_t y) { return Table() + ((y << 6) + x); }

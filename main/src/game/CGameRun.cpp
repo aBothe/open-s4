@@ -20,7 +20,6 @@
  * loops). The logic is in CLogic.cpp, the sound in CSoundManager.cpp; AI, tiling, script and animals are
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
-#include "engine/ExeImage.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
@@ -150,26 +149,26 @@ static void Trace(const char *format)
 /* the view position of a cell without height (0x4E4F9F, 0x4E4F2B, 0x4E4E90) */
 static void CellToView(const int *x, const int *y, int *vx, int *vy)
 {
-    __asm__ volatile("fildl  _S4R_ExeImage+0x26177C\n\t"
+    __asm__ volatile("fildl  0x66177C\n\t"
                      "fildl  %[y]\n\t"
                      "fld    %%st(1)\n\t"
-                     "fmull  _S4R_ExeImage+0x1DC460\n\t"
+                     "fmull  0x5DC460\n\t"
                      "fld    %%st(2)\n\t"
-                     "fmull  _S4R_ExeImage+0x1C5D18\n\t"
+                     "fmull  0x5C5D18\n\t"
                      "fmul   %%st(2), %%st\n\t"
                      "fld    %%st(1)\n\t"
-                     "fmull  _S4R_ExeImage+0x1DC458\n\t" X87_FSUBP_ST1
-                     "fsubl  _S4R_ExeImage+0x1DC450\n\t"
+                     "fmull  0x5DC458\n\t" X87_FSUBP_ST1
+                     "fsubl  0x5DC450\n\t"
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[vy]\n\t"
                      "fildl  %[x]\n\t"
                      "fxch   %%st(2)\n\t"
-                     "fmull  _S4R_ExeImage+0x1C5D18\n\t" X87_FSUBP_ST2
+                     "fmull  0x5C5D18\n\t" X87_FSUBP_ST2
                      "fxch   %%st(1)\n\t"
                      "fmul   %%st(2), %%st\n\t"
-                     "fsubl  _S4R_ExeImage+0x1DC440\n\t"
+                     "fsubl  0x5DC440\n\t"
                      "fxch   %%st(1)\n\t"
-                     "fmull  _S4R_ExeImage+0x1DC448\n\t" X87_FSUBP_ST1
+                     "fmull  0x5DC448\n\t" X87_FSUBP_ST1
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[vx]\n\t"
                      "fstp   %%st(0)\n\t"
@@ -184,27 +183,27 @@ static void CellToView(const int *x, const int *y, int *vx, int *vy)
 /* the followed object's cell minus its render height h (0x4E4CC2) */
 static void ObjectCellToView(const int *x, const int *y, const int *h, int *vx, int *vy)
 {
-    __asm__ volatile("fildl  _S4R_ExeImage+0x26177C\n\t"
+    __asm__ volatile("fildl  0x66177C\n\t"
                      "fildl  %[y]\n\t"
                      "fld    %%st(1)\n\t"
-                     "fmull  _S4R_ExeImage+0x1DC460\n\t"
+                     "fmull  0x5DC460\n\t"
                      "fld    %%st(2)\n\t"
-                     "fmull  _S4R_ExeImage+0x1C5D18\n\t"
+                     "fmull  0x5C5D18\n\t"
                      "fmul   %%st(2), %%st\n\t"
                      "fld    %%st(1)\n\t"
-                     "fmull  _S4R_ExeImage+0x1DC458\n\t" X87_FSUBP_ST1
+                     "fmull  0x5DC458\n\t" X87_FSUBP_ST1
                      "fisubl %[h]\n\t"
-                     "fsubl  _S4R_ExeImage+0x1DC450\n\t"
+                     "fsubl  0x5DC450\n\t"
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[vy]\n\t"
                      "fildl  %[x]\n\t"
                      "fxch   %%st(2)\n\t"
-                     "fmull  _S4R_ExeImage+0x1C5D18\n\t" X87_FSUBP_ST2
+                     "fmull  0x5C5D18\n\t" X87_FSUBP_ST2
                      "fxch   %%st(1)\n\t"
                      "fmul   %%st(2), %%st\n\t"
                      "fxch   %%st(1)\n\t"
-                     "fmull  _S4R_ExeImage+0x1DC448\n\t" X87_FSUBP_ST1
-                     "fsubl  _S4R_ExeImage+0x1DC440\n\t"
+                     "fmull  0x5DC448\n\t" X87_FSUBP_ST1
+                     "fsubl  0x5DC440\n\t"
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[vx]\n\t"
                      "fstp   %%st(0)\n\t"
@@ -251,24 +250,24 @@ static void ObjectCellToView(const int *x, const int *y, const int *h, int *vx, 
 static void TargetCellToView(const int *x, const int *y, const int *h, int *vx, int *vy)
 {
     __asm__ volatile("fildl  %[y]\n\t"
-                     "fildl  _S4R_ExeImage+0x26177C\n\t"
+                     "fildl  0x66177C\n\t"
                      "fld    %%st(0)\n\t"
-                     "fmull  _S4R_ExeImage+0x1DC460\n\t"
+                     "fmull  0x5DC460\n\t"
                      "fildl  %[x]\n\t"
                      "fld    %%st(3)\n\t"
-                     "fmull  _S4R_ExeImage+0x1C5D18\n\t" X87_FSUBP_ST1
+                     "fmull  0x5C5D18\n\t" X87_FSUBP_ST1
                      "fmul   %%st(2), %%st\n\t"
-                     "fsubl  _S4R_ExeImage+0x1DC440\n\t"
+                     "fsubl  0x5DC440\n\t"
                      "fld    %%st(1)\n\t"
-                     "fmull  _S4R_ExeImage+0x1DC448\n\t" X87_FSUBP_ST1
+                     "fmull  0x5DC448\n\t" X87_FSUBP_ST1
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[vx]\n\t"
                      "fxch   %%st(1)\n\t"
-                     "fmull  _S4R_ExeImage+0x1C5D18\n\t"
+                     "fmull  0x5C5D18\n\t"
                      "fmul   %%st(2), %%st\n\t"
                      "fxch   %%st(1)\n\t"
-                     "fmull  _S4R_ExeImage+0x1DC458\n\t" X87_FSUBP_ST1
-                     "fsubl  _S4R_ExeImage+0x1DC450\n\t"
+                     "fmull  0x5DC458\n\t" X87_FSUBP_ST1
+                     "fsubl  0x5DC450\n\t"
                      "fisubl %[h]\n\t"
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[vy]\n\t"
@@ -331,12 +330,12 @@ static void StepTowards(const int *progress, const int *dx, const int *dy, int *
 {
     __asm__ volatile("fildl  %[p]\n\t"
                      "fildl  %[dx]\n\t"
-                     "fmull  _S4R_ExeImage+0x1DC438\n\t"
+                     "fmull  0x5DC438\n\t"
                      "fmul   %%st(1), %%st\n\t"
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[sx]\n\t"
                      "fildl  %[dy]\n\t"
-                     "fmull  _S4R_ExeImage+0x1DC438\n\t"
+                     "fmull  0x5DC438\n\t"
                      "fmul   %%st(1), %%st\n\t"
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[sy]\n\t"
@@ -464,7 +463,7 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
     long long tick = static_cast<unsigned>(game::CGameClock::Instance().GetTick());
     unsigned  sec;
     __asm__ volatile("fildll %[t]\n\t"
-                     "fmuls  _S4R_ExeImage+0x1D6548\n\t" /* 0.071f: seconds per tick */
+                     "fmuls  0x5D6548\n\t" /* 0.071f: seconds per tick */
                      "calll  *%[ftol]\n\t"
                      : "=a"(sec)
                      : [t] "m"(tick), [ftol] "m"(kFtol)
@@ -528,7 +527,7 @@ static void TraceSeed()
     for (unsigned i = 0; i < 0x9A70; i++)
         sumStat = sumStat * 31 + stat[i];
     for (unsigned i = 0; i < 8 * 3; i++)
-        sumStat = sumStat * 31 + ((const unsigned *)EXE_ADDRESS(0x007D1410))[i];
+        sumStat = sumStat * 31 + ((const unsigned *)0x007D1410u)[i];
     S4R_Log("tick %u: seed %08X counter %u levels %08X words %08X stat %08X", tick, CGameType::Current()->random.seed, CGameType::Current()->random.counter, sumLevel,
             sumWord, sumStat);
 }

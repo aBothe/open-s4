@@ -93,12 +93,12 @@ inline void SetWalkTargetFromFootprint(game::simulation::CSettler &settler, cons
         "fildl (%[dy])\n\t"
         "fildl (%[dx])\n\t"
         "fld %%st(1)\n\t"
-        "fmuls _S4R_ExeImage+0x1C5D24\n\t"
+        "fmuls 0x5C5D24\n\t"
         ".byte 0xDE, 0xE9\n\t"
-        "fmuls _S4R_ExeImage+0x1C5D20\n\t"
+        "fmuls 0x5C5D20\n\t"
         "fstps (%[x])\n\t"
-        "fmuls _S4R_ExeImage+0x1C5D20\n\t"
-        "fmull _S4R_ExeImage+0x1C5D18\n\t"
+        "fmuls 0x5C5D20\n\t"
+        "fmull 0x5C5D18\n\t"
         "fstps (%[y])\n\t"
         :
         : [dy] "r"(&dy), [dx] "r"(&dx), [x] "r"(&settler.role->walkX), [y] "r"(&settler.role->walkY)

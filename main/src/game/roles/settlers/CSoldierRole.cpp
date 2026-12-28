@@ -14,7 +14,6 @@
    0x45C550, 0x45C1E0, 0x45D010, 0x45D050, 0x45D060 and the interface slots 0x458F20, 0x458C10, 0x444A90,
    0x444AA0, 0x4597F0, 0x452DF0, 0x444AC0, 0x459410, 0x459440, 0x459870, 0x459860, 0x459750, 0x459260,
    0x452D90-0x452DD0 (see the notes at the end of CSquadLeaderRole.cpp). */
-#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
 #include "game/map/NeighbourWalk.hpp"
@@ -53,13 +52,13 @@
 namespace {
 
 /* the dword table at 0x731D7C by the settler's race: the damage scale of the random step */
-uint32_t RaceDamageScale(uint32_t race) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00731D7C) + 4u * race); }
+uint32_t RaceDamageScale(uint32_t race) { return GAME_VAR(uint32_t, 0x00731D7Cu + 4u * race); }
 
 /* the dword table at 0x629FC0 by the settler's type: the factor of the spiral walk's values */
-uint32_t SpiralWalkScale(uint32_t type) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00629FC0) + 4u * type); }
+uint32_t SpiralWalkScale(uint32_t type) { return GAME_VAR(uint32_t, 0x00629FC0u + 4u * type); }
 
 /* the dword table at 0x731CCC by the settler's type: the threshold of the second random step */
-uint32_t TypeChanceThreshold(uint32_t type) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00731CCC) + 4u * type); }
+uint32_t TypeChanceThreshold(uint32_t type) { return GAME_VAR(uint32_t, 0x00731CCCu + 4u * type); }
 
 } /* namespace */
 
@@ -67,8 +66,8 @@ uint32_t TypeChanceThreshold(uint32_t type) { return GAME_VAR(uint32_t, EXE_ADDR
 /* the soldier's kind number (slot 18, 0x45B290) */
 /* the byte copied into +0x49 by the constructor (the owner is not known) */
 /* the vtables of the soldier: the primary one at +0, the ISettlerRole part at +0x30 (RTTI offset 48) */
-#define SOLDIER_VTABLE_PRIMARY    EXE_ADDRESS(0x005C967C)
-#define SOLDIER_VTABLE_SECONDARY  EXE_ADDRESS(0x005C9664)
+#define SOLDIER_VTABLE_PRIMARY    0x005C967Cu
+#define SOLDIER_VTABLE_SECONDARY  0x005C9664u
 
 namespace game {
 namespace roles {
@@ -485,7 +484,7 @@ static void SendAiEvent(int type, uint32_t player, uint32_t id, uint32_t data)
 static game::tasks::CEntityTask GoalRecord(uint8_t type, uint8_t frames, uint16_t gfxJob, uint16_t x, uint16_t y)
 {
     game::tasks::CEntityTask rec = {};
-    rec.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C3018));
+    rec.vtbl = reinterpret_cast<void *>(0x005C3018u);
     rec.type = type;
     rec.dir = 0xFF;
     rec.duration = 0xFF;
@@ -711,7 +710,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                     const uint32_t settlerPlayerAndRace = settler->playerAndRace;
                     const uint16_t *objectIds = game::map::Landscape::Get().CellWords();
                     const int32_t count = game::roles::settlers::CSoldierRole::GarrisonCount();
-                    const int8_t *offsets = reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0066E6ECu)));
+                    const int8_t *offsets = reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6ECu));
                     const uint16_t *posGrid = game::map::Landscape::Get().TerritoryIndex();
                     const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(&settler->pos);
                     uint32_t foundId = 0;
@@ -786,7 +785,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                                                               settler->Race(), word);
             settler->CallSetGoal(lookup, word);
             if (static_cast<int32_t>(settler->Player()) == game::CPlayerManager::LocalPlayer())
-                reinterpret_cast<game::CInputProcessor *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00794B98u)))->RemoveId(static_cast<int>(settlerId));
+                reinterpret_cast<game::CInputProcessor *>(static_cast<uintptr_t>(0x00794B98u))->RemoveId(static_cast<int>(settlerId));
             ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 41))(obj, settlerId);
             settler->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::SettlerGoal);
             ::CGroupMgr::Current()->CallProcessTable(settlerId);
@@ -852,7 +851,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
     /* the default (0x45CC01) */
     if (settler->HasNoFlag(game::simulation::ObjectFlags::EventHandled)) {
         S4R_Trace(
-            reinterpret_cast<const char *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0062C004u))), type);
+            reinterpret_cast<const char *>(static_cast<uintptr_t>(0x0062C004u)), type);
         settler->RegisterForLogicUpdate(1);
     }
 }
@@ -947,8 +946,8 @@ static int32_t SoldierBaseDamage(const game::simulation::ObjectBase *settler)
     const uint32_t player = settler->Player();
     const uint32_t offset = 0x1128u * player;
     if (game::CPlayerManager::Team(static_cast<int>(player)) == game::CPlayerManager::Team(static_cast<int>(cellRace)))
-        return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007964F8u) + offset));
-    return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007964FCu) + offset));
+        return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964F8u + offset));
+    return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964FCu + offset));
 }
 
 /* 0x45B8C0 (slot 7, thiscall, one argument: the settler; ret 4; returns eax). Steps, as the original (the state of the role is
@@ -1079,7 +1078,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
             const uint32_t race = static_cast<uint32_t>(settler->Race());
             const uint32_t type = settler->type;
             const uint32_t index = race * 70u + type;
-            const uint8_t entryByte = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0072E14Fu)))[44u * index];
+            const uint8_t entryByte = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E14Fu))[44u * index];
             int32_t dmg = SoldierBaseDamage(settler) * static_cast<int32_t>(entryByte);
             dmg = (dmg + 0x7F) >> 8;
             if (dmg == 0)

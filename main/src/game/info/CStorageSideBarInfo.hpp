@@ -16,12 +16,12 @@ class CStorageSideBarInfo : public CInfoRecord {
 public:
     /* The game's vtable of the class (slot 0: the shared Reset, slot 1: the size function); the constructor stores
        its address at +0x00. Not a vtable of ours. */
-    static inline const uint32_t kVTable = EXE_ADDRESS(0x005D7510);
+    static inline const uint32_t kVTable = 0x005D7510u;
     /* The record size: slot 1 of the class returns it (S4R_CStorageSideBarInfo_GetSize). */
     static constexpr uint32_t kSize = 0x60;
 
     /* The object of the original: the global at 0x00794078. */
-    static CStorageSideBarInfo &Instance() { return GAME_VAR(CStorageSideBarInfo, EXE_ADDRESS(0x00794078)); }
+    static CStorageSideBarInfo &Instance() { return GAME_VAR(CStorageSideBarInfo, 0x00794078u); }
 
     /* 0x004A9530 (no arguments; ret): the constructor, clear +0x04, then the vtable store at +0x00. Named method, not a C++ constructor: the object
        is at a fixed address. */

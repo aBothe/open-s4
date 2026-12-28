@@ -8,7 +8,6 @@
 
 /* CMushroomFarmerRole.cpp - CMushroomFarmerRole (CMushroomFarmerRole.hpp): 0x450A90 (QueueStep, slot 9), 0x450CD0 (Release,
    slot 16), 0x450570 (TypeId, slot 18) */
-#include "engine/ExeImage.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -57,7 +56,7 @@ namespace settlers {
 CMushroomFarmerRole *CMushroomFarmerRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)EXE_ADDRESS(0x005C7B54);
+    *(void **)this = (void *)0x005C7B54u;
     dword2C = 0;
     return this;
 }
@@ -447,7 +446,7 @@ game::roles::settlers::CMushroomFarmerRole *game::roles::settlers::CMushroomFarm
     ISettlerRole::Load(stream);
 
     msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = (void *)EXE_ADDRESS(0x005C7B54);
+    vtable = (void *)0x005C7B54u;
 
     unsigned version = 0;
     stream >> (&version);

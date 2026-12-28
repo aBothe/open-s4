@@ -11,37 +11,37 @@ namespace game::states::menus {
 class CStateEndStatistic : public CGameState {   /* statistics after a game (dialog 0xD); 4 bytes, vtable 0x5D8EC8 */
 public:
 
-    static const int *Name() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE834)); }
-    static const int *Color() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE854)); }
-    static const int *Team() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE874)); }
-    static const int *Race() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE894)); }
-    static const int *Winner() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE8B4)); }
-    static const int *Column0() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE720)); }
-    static const int *Column1() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE740)); }
-    static const int *Column2() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE760)); }
-    static const int *Column3() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE780)); }
-    static const int *Column4() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE7A0)); }
-    static const int *Score() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE7C0)); }
-    static const int *ColorImage() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE7E0)); }
-    static const int *TeamImage() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE7FC)); }
-    static const int *RaceImage() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FE820)); }
+    static const int *Name() { return reinterpret_cast<const int *>(0x005FE834u); }
+    static const int *Color() { return reinterpret_cast<const int *>(0x005FE854u); }
+    static const int *Team() { return reinterpret_cast<const int *>(0x005FE874u); }
+    static const int *Race() { return reinterpret_cast<const int *>(0x005FE894u); }
+    static const int *Winner() { return reinterpret_cast<const int *>(0x005FE8B4u); }
+    static const int *Column0() { return reinterpret_cast<const int *>(0x005FE720u); }
+    static const int *Column1() { return reinterpret_cast<const int *>(0x005FE740u); }
+    static const int *Column2() { return reinterpret_cast<const int *>(0x005FE760u); }
+    static const int *Column3() { return reinterpret_cast<const int *>(0x005FE780u); }
+    static const int *Column4() { return reinterpret_cast<const int *>(0x005FE7A0u); }
+    static const int *Score() { return reinterpret_cast<const int *>(0x005FE7C0u); }
+    static const int *ColorImage() { return reinterpret_cast<const int *>(0x005FE7E0u); }
+    static const int *TeamImage() { return reinterpret_cast<const int *>(0x005FE7FCu); }
+    static const int *RaceImage() { return reinterpret_cast<const int *>(0x005FE820u); }
 
 
-    static void *&Obj65D6D0() { return GAME_VAR(void *, EXE_ADDRESS(0x0065D6D0)); }
-    static int &FirstHidden() { return GAME_VAR(int, EXE_ADDRESS(0x007936AC)); } /* subtracted from the player count: the rows shown */
-    static uint8_t &StrengthPage() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A161B2)); } /* set by the 0xA18 / 0xA19 buttons */
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B4580)); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B4584)); }
-    static int &DetailsOpen() { return GAME_VAR(int, EXE_ADDRESS(0x007B458C)); }
+    static void *&Obj65D6D0() { return GAME_VAR(void *, 0x0065D6D0u); }
+    static int &FirstHidden() { return GAME_VAR(int, 0x007936ACu); } /* subtracted from the player count: the rows shown */
+    static uint8_t &StrengthPage() { return GAME_VAR(uint8_t, 0x00A161B2u); } /* set by the 0xA18 / 0xA19 buttons */
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B4580u); }
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B4584u); }
+    static int &DetailsOpen() { return GAME_VAR(int, 0x007B458Cu); }
     /* the details dialog 0x15 (CStateEndStatistic_Details.cpp): the scroll position of its rows, the index of the first row shown
        (0xA0BB88, right after the 100 entries of StatDetailEntry; the dialog procedure 0x538AF0 stores it) and the ten control ids
        of the first and the second text of a row (0x5FDBB4 and 0x5FDBDC) */
-    static int &DetailScroll() { return GAME_VAR(int, EXE_ADDRESS(0x00A0BB88)); }
+    static int &DetailScroll() { return GAME_VAR(int, 0x00A0BB88u); }
     /* the row count of the last InitDetails (0xA0BB8C, right after the scroll position) */
-    static int &DetailRowCount() { return GAME_VAR(int, EXE_ADDRESS(0x00A0BB8C)); }
-    static const int *DetailControlsA() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FDBB4)); }
-    static const int *DetailControlsB() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FDBDC)); }
-    static void *&Obj653FA8() { return GAME_VAR(void *, EXE_ADDRESS(0x00653FA8)); }
+    static int &DetailRowCount() { return GAME_VAR(int, 0x00A0BB8Cu); }
+    static const int *DetailControlsA() { return reinterpret_cast<const int *>(0x005FDBB4u); }
+    static const int *DetailControlsB() { return reinterpret_cast<const int *>(0x005FDBDCu); }
+    static void *&Obj653FA8() { return GAME_VAR(void *, 0x00653FA8u); }
 
     explicit CStateEndStatistic(int param);        /* 0x4c3f30 */
     ~CStateEndStatistic() override;                /* 0x4c4050 (deleting: 0x4c4030) */

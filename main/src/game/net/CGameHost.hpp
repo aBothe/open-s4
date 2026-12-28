@@ -18,7 +18,7 @@ namespace game::net {
 class CGameHost {
 public:
     /* the game host of the process (0xA31BF8), written only by Construct (0x574174); NULL without a network game */
-    static CGameHost *&Current() { return *reinterpret_cast<CGameHost **>(EXE_ADDRESS(0x00A31BF8)); }
+    static CGameHost *&Current() { return *reinterpret_cast<CGameHost **>(0x00A31BF8u); }
 
     const void     *vptr;         /* +0x00: vtable 0x603F64 (CGameHost); the base class's 0x5D7608 after the destructor body */
     void           *handlerTable; /* +4: a pointer to a table of function pointers, filled by InstallHandlerTable; deleted by the body */
@@ -112,25 +112,25 @@ public:
     /* 0x5754c0 (thiscall, one stack argument: the ini file name; ret 4; returns al = 1): reads the net game ini file */
     bool  LoadIni(const char *iniName);
     /* the game database connection (BBGC), or NULL: the pointer variable at 0xA31AF0 (reference: the session assigns it) */
-    static void *&DatabaseConnection() { return GAME_VAR(void *, EXE_ADDRESS(0x00A31AF0)); }
+    static void *&DatabaseConnection() { return GAME_VAR(void *, 0x00A31AF0u); }
     /* the timeouts of the host, in milliseconds, and the ratio threshold of the sync test. Names are by use (the readers are the
        functions named in their comments in CGameHost_Session.cpp; no string or RTTI names them). */
     /* login: the give-up count is this value / 1000 retries of one second (0xA31BD0) */
-    static int32_t &LoginTimeoutMs() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A31BD0)); }
+    static int32_t &LoginTimeoutMs() { return GAME_VAR(int32_t, 0x00A31BD0u); }
     /* the wait after a lobby request (Poll, state 0x28), also the wait before the game starts (states 0x1E and 0x12) (0xA31BC0) */
-    static uint32_t &RequestTimeoutMs() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31BC0)); }
+    static uint32_t &RequestTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31BC0u); }
     /* the wait in state 0x1B before the start is dispatched (0xA31B20) */
-    static uint32_t &StartTickTimeoutMs() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31B20)); }
+    static uint32_t &StartTickTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31B20u); }
     /* the wait in state 0xF before the missing lobby is dispatched (0xA31B10) */
-    static uint32_t &LobbyMissingTimeoutMs() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31B10)); }
+    static uint32_t &LobbyMissingTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31B10u); }
     /* the interval of StartGameStep, and the silence of a client before it is removed in CheckLobbyTimeouts (0xA31BB0) */
-    static uint32_t &ClientIntervalMs() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31BB0)); }
+    static uint32_t &ClientIntervalMs() { return GAME_VAR(uint32_t, 0x00A31BB0u); }
     /* the time a missing player is kept before he is dropped in WaitForPlayers (0xA31B60) */
-    static uint32_t &KickTimeoutMs() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31B60)); }
+    static uint32_t &KickTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31B60u); }
     /* the time before "Waiting for Player" is shown in WaitForPlayers (0xA31BA0) */
-    static uint32_t &WaitNoticeTimeoutMs() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31BA0)); }
+    static uint32_t &WaitNoticeTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31BA0u); }
     /* the time between two "Waiting for Player" messages (0xA31B40) */
-    static uint32_t &WaitNoticeRepeatMs() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31B40)); }
+    static uint32_t &WaitNoticeRepeatMs() { return GAME_VAR(uint32_t, 0x00A31B40u); }
     /* the ratio of JudgeRatio's first test: 3.0 (the fcoms constant of the listing, 0x603F7C) */
     static const float &RatioThreshold() { static const float value = 0x1.8000000000000p+1f; /* 3 */ return value; }
     /* 0x57BF60 (thiscall, one stack argument: the delay; ret 4): the message stacks (+0x14) get CMessageStacks::SetTimers with the

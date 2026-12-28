@@ -2,7 +2,6 @@
  * @file CRomanWarShip.cpp
  * @brief CRomanWarShip (CRomanWarShip.hpp): vtable slots 0 to 2 of the Roman warship.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/objects/CRomanWarShip.hpp"
 #include "game/objects/CWarShip.hpp"
@@ -12,7 +11,7 @@ namespace game::simulation {
 /* 0x46D890 (thiscall, one argument: the stream; ret 4; returns this) */
 CRomanWarShip *CRomanWarShip::ConstructForLoad(msvc6::IStream &stream)
 {
-    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, EXE_ADDRESS(0x005CB34Cu), EXE_ADDRESS(0x005CB334u));
+    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, 0x005CB34Cu, 0x005CB334u);
     return this;
 }
 
@@ -73,8 +72,8 @@ CRomanWarShip *CRomanWarShip::Construct(int32_t x, uint32_t y, uint32_t player, 
                   uint32_t finished)
 {
     reinterpret_cast<game::simulation::CWarShip *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB34C));
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB334));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB34Cu);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB334u);
     return this;
 }
 

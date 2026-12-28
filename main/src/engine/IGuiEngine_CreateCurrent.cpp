@@ -2,7 +2,6 @@
 // 0x4D70A0 (dialog procedure 0x543DB0) and 0x4DF110 (dialog procedure 0x549870, the Mission CD 3 procedure) have the same
 // listing apart from that procedure. Both are stdcall, one argument (the GUI set), ret 4, the result is al.
 // The original has an exception frame whose one unwind action frees the new block when the constructor throws.
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "config/CConfigManager.hpp"
@@ -65,7 +64,7 @@ bool IGuiEngine::CreateCurrent(void *guiSet, GuiDialogProc proc)
 /* 0x4D70A0 (stdcall, one argument: the GUI set; ret 4; returns al) with the dialog procedure 0x543DB0 */
 bool CC_STDCALL S4R_IGuiEngine_CreateCurrentWithDialogProc543DB0(void *guiSet)
 {
-    const bool created = engine::IGuiEngine::CreateCurrent(guiSet, reinterpret_cast<GuiDialogProc>(EXE_ADDRESS(0x00543DB0)));
+    const bool created = engine::IGuiEngine::CreateCurrent(guiSet, reinterpret_cast<GuiDialogProc>(0x00543DB0u));
     S4R_NO_TAIL_JUMP();
     return created;
 }
@@ -73,7 +72,7 @@ bool CC_STDCALL S4R_IGuiEngine_CreateCurrentWithDialogProc543DB0(void *guiSet)
 /* 0x4DF110 (stdcall, one argument: the GUI set; ret 4; returns al) with the dialog procedure 0x549870 */
 bool CC_STDCALL S4R_IGuiEngine_CreateCurrentWithDialogProc549870(void *guiSet)
 {
-    const bool created = engine::IGuiEngine::CreateCurrent(guiSet, reinterpret_cast<GuiDialogProc>(EXE_ADDRESS(0x00549870)));
+    const bool created = engine::IGuiEngine::CreateCurrent(guiSet, reinterpret_cast<GuiDialogProc>(0x00549870u));
     S4R_NO_TAIL_JUMP();
     return created;
 }

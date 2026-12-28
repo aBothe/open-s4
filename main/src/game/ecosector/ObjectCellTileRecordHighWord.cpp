@@ -6,7 +6,6 @@
  *   4. (flags & 0x2000080) != 0x2000000, or kind == 0x12, or flags & 0x8000: return 0.
  *   5. word = the word at (*0x9A4124)[cellIndex] (the owner table); the high word of the dword at 0x9040FC + 20 * word.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ecosector/ObjectCellTileRecordHighWord.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -15,9 +14,9 @@ namespace game::ecosector {
 
 namespace {
 
-const uintptr_t kCellIndexFunction = EXE_ADDRESS(0x00472930u);
-const uintptr_t kOwnerTableAddress = EXE_ADDRESS(0x009A4124u);
-const uintptr_t kTileRecordBase = EXE_ADDRESS(0x009040FCu);
+const uintptr_t kCellIndexFunction = 0x00472930u;
+const uintptr_t kOwnerTableAddress = 0x009A4124u;
+const uintptr_t kTileRecordBase = 0x009040FCu;
 constexpr uint32_t kTileRecordBytes = 20u;
 
 /* reads a dword at a byte offset of an object whose layout is not proven (the offsets are the original's) */

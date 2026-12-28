@@ -21,7 +21,6 @@
  *   0x4ED430  ShowHtml: open a file or URL with the shell (in the same source file)
  *   0x4EE380  ReadMapFileChecksum: LoadMap's map part without the settings (no caller)
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
 #include "util/GameHeap.hpp"
@@ -56,7 +55,7 @@ using game::CGameSettings;
 
 /* the map checksum (an object of the original, slot 0) */
 #define MapChecksum(a, b, c, d, e) static_cast<int>(::CMapCheck::CallKeyHash(static_cast<uint32_t>(a), static_cast<uint32_t>(b), static_cast<uint32_t>(c), static_cast<uint32_t>(d), static_cast<uint32_t>(e)))
-static inline const wchar_t * GametypeAeneasW() { return reinterpret_cast<const wchar_t *>(EXE_ADDRESS(0x0065D4E4)); } /* L"Aeneas" */
+static inline const wchar_t * GametypeAeneasW() { return reinterpret_cast<const wchar_t *>(0x0065D4E4u); } /* L"Aeneas" */
 /* texts of the briefing of a loaded savegame (cleared) */
 
 /* ------------------------------------------------------------------------ */
@@ -931,17 +930,10 @@ bool CGameSettings::ByteRepeatsBefore(int n)
     return false;
 }
 
-/* the add-on test of 0x4CE490 (CAddOn, then CMissionCD2, then in 2.50.1516 CMissionCD3). 2.50.1508 has no Mission CD 3 class, so its
-   test has no third term. */
+/* the add-on test of 0x4CE490 */
 static bool AddOnOrMissionCdAvailable()
 {
-    if (addons::CAddOn::CallIsAvailable() || addons::CMissionCD2::CallIsAvailable())
-        return true;
-    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
-        return addons::CMissionCD3::Current()->IsAvailable();
-    } else {
-        return false;
-    }
+    return addons::CAddOn::CallIsAvailable() || addons::CMissionCD2::CallIsAvailable() || addons::CMissionCD3::Current()->IsAvailable();
 }
 
 /* the loop of 0x4CE490: each player with race 5 (random) gets a real race */

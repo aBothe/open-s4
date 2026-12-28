@@ -14,12 +14,12 @@ namespace game::states::menus {
 class CStateSlideshow : public CGameState {
 public:
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B8928)); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B892C)); }
-    static int32_t &SurfaceMode() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007B8A08)); } /* the mode of the slides (CreateSlideSurface) */
-    static engine::GfxGuiSurfaceDescription &Desc() { return GAME_VAR(engine::GfxGuiSurfaceDescription, EXE_ADDRESS(0x007B89F0)); }
-    static int32_t &Surface() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00653E60)); } /* the GUI surface handle of the slides */
-    static int32_t &KeyCount() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007B8A0C)); } /* incremented by CountKeyPress; the body reads it (0..10) */
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B8928u); }
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B892Cu); }
+    static int32_t &SurfaceMode() { return GAME_VAR(int32_t, 0x007B8A08u); } /* the mode of the slides (CreateSlideSurface) */
+    static engine::GfxGuiSurfaceDescription &Desc() { return GAME_VAR(engine::GfxGuiSurfaceDescription, 0x007B89F0u); }
+    static int32_t &Surface() { return GAME_VAR(int32_t, 0x00653E60u); } /* the GUI surface handle of the slides */
+    static int32_t &KeyCount() { return GAME_VAR(int32_t, 0x007B8A0Cu); } /* incremented by CountKeyPress; the body reads it (0..10) */
 
     explicit CStateSlideshow(int mode);               /* 0x4dc940 */
     ~CStateSlideshow() override;                      /* 0x4dc9e0 (deleting: 0x4dc9c0) */

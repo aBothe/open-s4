@@ -6,7 +6,6 @@
 #ifndef S4R_STATDETAILENTRY_HPP
 #define S4R_STATDETAILENTRY_HPP
 
-#include "engine/ExeImage.hpp"
 #include "msvc6_string.h"
 
 namespace game::states::menus {
@@ -17,7 +16,7 @@ struct StatDetailEntry {
     int32_t font;             /* +0x20: the font template of the row (given to SetFontTemplate) */
 
     /* the table itself (100 entries; index = absolute row index, the scroll position is the first index shown) */
-    static StatDetailEntry *Table() { return reinterpret_cast<StatDetailEntry *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00A0AD78u))); }
+    static StatDetailEntry *Table() { return reinterpret_cast<StatDetailEntry *>(static_cast<uintptr_t>(0x00A0AD78u)); }
 
     /* 0x535A90 (thiscall, no arguments; ret 0): the element destructor body: releases second, then first (both buffers
        are freed when their count is 0 or 0xFF, see MsvcString::ReleaseShared) */

@@ -99,7 +99,7 @@ extern "C" int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR args, 
     while (n > 0 && dir[n - 1] != '\\')
         n--;
     dir[n] = '\0';
-    /* S4REBUILD_EXE names another build of the game in the same folder, such as S4_Main_1508.exe */
+    /* S4REBUILD_EXE names another exe of the game in the same folder */
     char name[64] = "";
     DWORD length = GetEnvironmentVariableA("S4REBUILD_EXE", name, sizeof name);
     wsprintfA(exe, "%s%s", dir, length > 0 && length < sizeof name ? name : "S4_Main.exe");

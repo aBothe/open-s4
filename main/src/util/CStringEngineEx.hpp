@@ -14,7 +14,7 @@ public:
     const char **table;
 
     /* the empty string returned for a missing or out-of-range id */
-    static const char *EmptyString() { return reinterpret_cast<const char *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007D20B4u))); }
+    static const char *EmptyString() { return reinterpret_cast<const char *>(static_cast<uintptr_t>(0x007D20B4u)); }
 
     /* 0x4F5620 (thiscall, one argument: the id; ret 4; slot 1 of the vtable). Returns the string of the id when the id is in 0..0xEFB
        and its table entry is not null; otherwise the empty string. */

@@ -18,7 +18,6 @@
 /*
  * ScriptLuaCommands.cpp - the Lua commands listed above (ScriptLuaCommands.hpp).
  */
-#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/map/CFogging.hpp"
@@ -146,7 +145,7 @@ int Callee424940(int x, int y, int player, int kind, int p5, int p6)
 /* 0x43CD00 (thiscall on the data pointer of an object; not named yet) */
 int Callee43CD00(void *data)
 {
-    return ((Callee43CD00Fn)EXE_ADDRESS(0x0043CD00u))(data);
+    return ((Callee43CD00Fn)0x0043CD00u)(data);
 }
 
 /* the building lists object at 0x6E4F80 */
@@ -529,7 +528,7 @@ int CC_CDECL S4R_LuaCommand_483F00(void)
     int count = 0;
     const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if ((uint32_t)x < size && (uint32_t)y < size && r > 0 && r < 0x4B) {
-        const int last = reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BEu))[r * 2];
+        const int last = reinterpret_cast<const uint16_t *>(0x0066E5BEu)[r * 2];
         const int8_t *offsets = game::movement::WalkTables::Spiral();
         for (int i = 0; i <= last; ++i) {
             const uint32_t cx = (uint32_t)(x + offsets[i * 4]);

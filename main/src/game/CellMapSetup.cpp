@@ -14,7 +14,6 @@
  * (operator new 0x5B0242), as the original does. The original's exception frame around the constructor (handler 0x5B093B) is
  * reproduced by an UnwindGuard that frees the new block when the constructor throws; the handler's own code was not read.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "game/CellMapSetup.hpp"
@@ -53,8 +52,8 @@ void SetupCellMaps(int32_t size)
     ::game::map::Landscape::SizeGlobal() = size;
 
     /* 2. the neighbour strides of the six neighbours and of the rings (NeighbourStrides objects without fields) */
-    reinterpret_cast<::game::map::NeighbourStrides *>(EXE_ADDRESS(0x00681E20))->FillSixStrides(size);
-    reinterpret_cast<::game::map::NeighbourStrides *>(EXE_ADDRESS(0x00681E58))->FillRingStrides(size);
+    reinterpret_cast<::game::map::NeighbourStrides *>(0x00681E20u)->FillSixStrides(size);
+    reinterpret_cast<::game::map::NeighbourStrides *>(0x00681E58u)->FillRingStrides(size);
 
     /* 3. the word and dword arrays of the cells */
     ::game::map::Landscape land = ::game::map::Landscape::Get();

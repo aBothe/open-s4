@@ -12,11 +12,10 @@
 namespace addons {
 class CMissionCD2 : public CExtraCD {   /* Extra3: Mission CD 2 ("Die Neue Welt") */
 public:
-    /* the object of this add-on, null before it is made. On 2.50.1508 original code may have stored it, through a
-       factory that is not hooked: then it is read from the old slot. */
-    static IExtraCD *Current() { return current != nullptr ? current : GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B54)); }
+    /* the object of this add-on, null before it is made */
+    static IExtraCD *Current() { return current != nullptr ? current : GAME_VAR(IExtraCD *, 0x007B8B54u); }
     /* makes the object. Its pointer is also stored at 0x7B8B54, where the original stored it: functions of the exe that are
-       not rebuilt (0x53DDA0, and more on 2.50.1508) read it there. */
+       not rebuilt (0x53DDA0) read it there. */
     static IExtraCD *Create();
     /* vtable slot 2 (IsAvailable: CExtraCD::IsAvailable, 0x4E43D0, the same body as the other add-on classes). Current() holds
        only the object of the factory S4R_NewCMissionCD2 (0x4E3CF0 resp. 0x4E3D70 in the original stores this class's vtable), so the

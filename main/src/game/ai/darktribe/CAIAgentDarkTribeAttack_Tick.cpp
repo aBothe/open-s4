@@ -26,7 +26,6 @@
  * The state is set by Init to 0 (the reset). The return value is 0xA000 (IDLE -> CHECK), 0x10000 (WAIT -> INIT_ATTACK,
  * RETURN -> Finished) or 0.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"

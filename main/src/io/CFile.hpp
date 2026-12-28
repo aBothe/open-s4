@@ -69,8 +69,8 @@ static_assert(offsetof(CFile, delimiters) == 0x18, "delimiters");
 static_assert(offsetof(CFile, field28) == 0x28, "field28");
 static_assert(offsetof(CFile, msvcFile) == 0x2C, "msvcFile");
 }
-#define VTBL_IFile_base     ((const void *)EXE_ADDRESS(0x005C1B48))
-#define VTBL_CFile          ((const void *)EXE_ADDRESS(0x005C1B68))
+#define VTBL_IFile_base     ((const void *)0x005C1B48u)
+#define VTBL_CFile          ((const void *)0x005C1B68u)
 #define FILE_H              "..\\BaseLib\\Include\\File.h"
 /* CFile.cpp: io::CFile (this = the io::CFile) */
 void   CC_THISCALL S4R_CFile_Open(io::CFile *self, const msvc6::MsvcString *name, int mode, const char *file, int line);

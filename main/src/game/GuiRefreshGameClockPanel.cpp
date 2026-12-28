@@ -18,7 +18,6 @@
 #include "game/states/CStateEndStatistic.hpp"
 #include "CRandomMaps.hpp"
 #include "game/GuiRefreshGameClock.hpp"
-#include "engine/ForBuild.hpp"
 #include "resources/CTextManager.hpp"
 
 namespace {
@@ -29,25 +28,25 @@ const int kColumns = 7;     /* statistic columns: the kinds of the kind table; t
 const int kIcons = 8;       /* icon controls, one per kind of the kind table */
 
 /* the per-row control ids: tables of 8 ints (0x20 bytes apart) */
-int NameCtrl(int row) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE38) + 4u * row); }
-int ColorCtrl(int row) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE58) + 4u * row); }
-int TeamCtrl(int row) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE78) + 4u * row); }
-int RaceCtrl(int row) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE98) + 4u * row); }
-int StatusCtrl(int row) { return GAME_VAR(int, EXE_ADDRESS(0x005FEEB8) + 4u * row); }
-int IconCtrl(int i) { return GAME_VAR(int, EXE_ADDRESS(0x005FEED8) + 4u * i); }
+int NameCtrl(int row) { return GAME_VAR(int, 0x005FEE38u + 4u * row); }
+int ColorCtrl(int row) { return GAME_VAR(int, 0x005FEE58u + 4u * row); }
+int TeamCtrl(int row) { return GAME_VAR(int, 0x005FEE78u + 4u * row); }
+int RaceCtrl(int row) { return GAME_VAR(int, 0x005FEE98u + 4u * row); }
+int StatusCtrl(int row) { return GAME_VAR(int, 0x005FEEB8u + 4u * row); }
+int IconCtrl(int i) { return GAME_VAR(int, 0x005FEED8u + 4u * i); }
 /* the statistic grid: int[8][7] (rows of 28 bytes) */
-int GridCell(int row, int col) { return GAME_VAR(int, EXE_ADDRESS(0x005FED04) + 4u * (row * kColumns + col)); }
+int GridCell(int row, int col) { return GAME_VAR(int, 0x005FED04u + 4u * (row * kColumns + col)); }
 /* the images of the colour, team and race values */
-int ColorImage(int value) { return GAME_VAR(int, EXE_ADDRESS(0x005FEDE4) + 4u * value); }
-int TeamImage(int value) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE00) + 4u * value); }
-int RaceImage(int value) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE24) + 4u * value); }
+int ColorImage(int value) { return GAME_VAR(int, 0x005FEDE4u + 4u * value); }
+int TeamImage(int value) { return GAME_VAR(int, 0x005FEE00u + 4u * value); }
+int RaceImage(int value) { return GAME_VAR(int, 0x005FEE24u + 4u * value); }
 /* the kind table: entries of 12 bytes { kind, value of team 1 (+4), value of team 2 (+8) } */
-int KindOf(int entry) { return GAME_VAR(int, EXE_ADDRESS(0x007949B8) + 12u * entry); }
-int TeamValue1(int entry) { return GAME_VAR(int, EXE_ADDRESS(0x007949BC) + 12u * entry); }
-int TeamValue2(int entry) { return GAME_VAR(int, EXE_ADDRESS(0x007949C0) + 12u * entry); }
+int KindOf(int entry) { return GAME_VAR(int, 0x007949B8u + 12u * entry); }
+int TeamValue1(int entry) { return GAME_VAR(int, 0x007949BCu + 12u * entry); }
+int TeamValue2(int entry) { return GAME_VAR(int, 0x007949C0u + 12u * entry); }
 /* the tooltips of a kind: records of 20 bytes, the two texts at -4 and 0 from 0x5FE9B8 */
-int KindTipA(int kind) { return GAME_VAR(int, EXE_ADDRESS(0x005FE9B4) + 20u * static_cast<uint32_t>(kind)); }
-int KindTipB(int kind) { return GAME_VAR(int, EXE_ADDRESS(0x005FE9B8) + 20u * static_cast<uint32_t>(kind)); }
+int KindTipA(int kind) { return GAME_VAR(int, 0x005FE9B4u + 20u * static_cast<uint32_t>(kind)); }
+int KindTipB(int kind) { return GAME_VAR(int, 0x005FE9B8u + 20u * static_cast<uint32_t>(kind)); }
 
 game::CEndStatistic &Stat() { return game::CEndStatistic::Instance(); }
 
@@ -55,7 +54,7 @@ game::CEndStatistic &Stat() { return game::CEndStatistic::Instance(); }
 const float &ClockScaleFactor() { static const float value = 0x1.0624de0000000p-10f; /* 0.001000000047 */ return value; }
 
 /* 0x5FECE8: the int the original also hides with each row 3..8 (32-byte stride; a quirk kept as it is) */
-int &GridOverlapWord(int player) { return GAME_VAR(int, EXE_ADDRESS(0x005FECE8) + 32u * static_cast<uint32_t>(player)); }
+int &GridOverlapWord(int player) { return GAME_VAR(int, 0x005FECE8u + 32u * static_cast<uint32_t>(player)); }
 
 /* 0x542FB0 (cdecl, one argument: the kind; returns the image id of the icon) */
 int32_t IconImage(int32_t kind) { return S4R_CStateMD2Briefing_TextIdOf(kind); }
@@ -73,7 +72,7 @@ void SetClockText(::engine::IGuiEngine *gui) {
     const uint32_t t = static_cast<uint32_t>(static_cast<int64_t>(ms));
     char buf[0x32];
     crt_snprintf(buf, sizeof(buf), "%02u:%02u:%02u", t / 3600u, (t / 60u) % 60u, t % 60u);
-    gui->SetText(kDialog, engine::ForBuild(0x0ACF, 0x0ACE), buf);
+    gui->SetText(kDialog, 0x0ACF, buf);
 }
 
 /* the map name without its path and extension (after the last backslash, up to the first dot after it) */
@@ -103,11 +102,11 @@ void SetMapNameText(::engine::IGuiEngine *gui) {
             mapName[len] = 0;
         }
     }
-    gui->SetText(kDialog, engine::ForBuild(0x0ACE, 0x0ACD), mapName);
+    gui->SetText(kDialog, 0x0ACE, mapName);
     /* CRandomMaps::ParseMapName (slot 9, static): true when the name is wrapped in angle brackets (false hides 0xAEB) */
     const bool known = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallParseMapName(mapName, nullptr);
     if (!known)
-        gui->SetControlVisibility(kDialog, engine::ForBuild(0x0AEB, 0x0AEA), false);
+        gui->SetControlVisibility(kDialog, 0x0AEB, false);
 }
 
 /* the player name as text on the row's name control (the wide string is released at once) */
@@ -254,16 +253,16 @@ void CC_CDECL S4R_RefreshGameClockPanel(void)
     ::engine::IGuiEngine *gui = ::engine::IGuiEngine::Current();
     resources::CTextManager *text = resources::CTextManager::Current();
 
-    gui->EnableControl(kDialog, engine::ForBuild(0x0A82, 0x0A81), false);
-    gui->SetControlVisibility(kDialog, engine::ForBuild(0x0A82, 0x0A81), false);
-    gui->SetTooltipID(kDialog, engine::ForBuild(0x0A78, 0x0A77), 0x353, 0);
-    gui->SetTooltipID(kDialog, engine::ForBuild(0x0ACF, 0x0ACE), 0x35D, 0);
-    gui->SetTooltipID(kDialog, engine::ForBuild(0x0ACB, 0x0ACA), 0x36B, 0);
+    gui->EnableControl(kDialog, 0x0A82, false);
+    gui->SetControlVisibility(kDialog, 0x0A82, false);
+    gui->SetTooltipID(kDialog, 0x0A78, 0x353, 0);
+    gui->SetTooltipID(kDialog, 0x0ACF, 0x35D, 0);
+    gui->SetTooltipID(kDialog, 0x0ACB, 0x36B, 0);
     SetClockText(gui);
-    gui->SetText(kDialog, engine::ForBuild(0x0ACB, 0x0ACA), text->GetText(0x36B));
-    gui->SetText(kDialog, engine::ForBuild(0x0ACC, 0x0ACB), text->GetText(0x360));
-    gui->SetText(kDialog, engine::ForBuild(0x0ACD, 0x0ACC), text->GetText(0x35D));
-    gui->SetTooltipID(kDialog, engine::ForBuild(0x0ACE, 0x0ACD), 0x360, 0);
+    gui->SetText(kDialog, 0x0ACB, text->GetText(0x36B));
+    gui->SetText(kDialog, 0x0ACC, text->GetText(0x360));
+    gui->SetText(kDialog, 0x0ACD, text->GetText(0x35D));
+    gui->SetTooltipID(kDialog, 0x0ACE, 0x360, 0);
     SetMapNameText(gui);
 
     /* the eight icons: visible, image of the kind, tooltip texts of the kind */

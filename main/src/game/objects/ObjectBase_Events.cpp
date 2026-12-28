@@ -27,7 +27,7 @@ using game::tasks::CEntityEvent;
 namespace game::simulation {
 
 #define EVENT_VECTOR_OFFSET    0x34                  /* the vector of MovingEntity, CBuilding and CPile (not part of ObjectBase) */
-#define EVENT_VTBL             ((void *)EXE_ADDRESS(0x005C2524))  /* CEntityEvent */
+#define EVENT_VTBL             ((void *)0x005C2524u)  /* CEntityEvent */
 #define ENTITY_SLOT_HANDLE_EVENT 27                  /* the virtual slot that takes an event (the entity's default is a no-op, 0x40D740) */
 
 /* 0x454700 (thiscall on this, one argument: the object index; ret 4; not virtual). The original reads the object of the index

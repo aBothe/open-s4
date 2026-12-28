@@ -3,7 +3,7 @@
 
 usage: movable.py <S4_Main.exe 2.50.1516>
 
-A candidate is zero when the game starts, is used by the sources only as GAME_VAR(<scalar type>, EXE_ADDRESS(a)) with one
+A candidate is zero when the game starts, is used by the sources only as GAME_VAR(<scalar type>, a) with one
 type and no & or [ ] on it, has no other source address within 4 bytes, is referenced by no function of the exe that is
 not hooked, and by no pointer in the data. Accesses through a lower base plus an index or a bulk copy cannot be seen
 here, so a candidate is only proven by running with S4REBUILD_WATCHMOVED=1 (engine/MovedGlobals.cpp).
@@ -43,19 +43,15 @@ for folder, _, files in os.walk(SOURCES):
             continue
         with open(os.path.join(folder, name), encoding="latin-1") as source:
             text = re.sub(r"/\*.*?\*/|//[^\n]*", "", source.read(), flags=re.S)
-        for match in re.finditer(r"(&\s*)?GAME_VAR\(\s*(?:::)?([A-Za-z_][\w:]*)\s*,\s*EXE_ADDRESS\(0x([0-9A-Fa-f]+)[uU]?\)\s*\)(\s*\[)?", text):
+        for match in re.finditer(r"(&\s*)?GAME_VAR\(\s*(?:::)?([A-Za-z_][\w:]*)\s*,\s*0x([0-9A-Fa-f]+)[uU]?\s*\)(\s*\[)?", text):
             address = int(match.group(3), 16)
             uses[address].append((match.group(2), name, bool(match.group(1) or match.group(4))))
-        rest = re.sub(r"GAME_VAR\([^()]*EXE_ADDRESS\([^()]*\)\s*\)", "", text)
-        for match in re.finditer(r"\b0x0{0,2}([456789A][0-9A-Fa-f]{5})(?=[uUlL]*(?![0-9A-Za-z_]))|_S4R_ExeImage\+0x([0-9A-Fa-f]+)", rest):
-            literals.add(int(match.group(1), 16) if match.group(1) else base + int(match.group(2), 16))
+        rest = re.sub(r"GAME_VAR\([^()]*,\s*0x[0-9A-Fa-f]+[uU]?\s*\)", "", text)
+        for match in re.finditer(r"\b0x0{0,2}([456789A][0-9A-Fa-f]{5})(?=[uUlL]*(?![0-9A-Za-z_]))", rest):
+            literals.add(int(match.group(1), 16))
 
 with open(os.path.join(SOURCES, "dllmain.cpp"), encoding="latin-1") as source:
     hooks = {int(line[5:15], 16) for line in source if line.startswith("    {0x00")}
-# a hook left out on 2.50.1508 runs the original there, so its function counts as original code too
-left_out = os.path.join(HERE, "..", "docs", "gold1508-left-out.txt")
-with open(left_out, encoding="latin-1") as source:
-    hooks -= {int(m.group(1), 16) for m in re.finditer(r"^([0-9A-F]{8}) ", source.read(), re.M)}
 with open(os.path.join(SOURCES, "engine", "versions", "Starts1516.inc")) as source:
     starts = [int(x, 16) for x in re.findall(r"0x([0-9A-F]{8}),", source.read())]
 starts = [s for s in starts if s < text_end]

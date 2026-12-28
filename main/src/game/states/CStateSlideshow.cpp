@@ -8,7 +8,6 @@
 /*
  * CStateSlideshow.cpp - CStateSlideshow, the startup slides (parameter 0) and the demo page state (parameter 1)
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -39,7 +38,7 @@ CGameState *CC_CDECL CStateSlideshow::Create(int mode) { return new CStateSlides
 CStateSlideshow::CStateSlideshow(int mode)
 {
     /* the game's vtable 0x005DA3B0 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005DA3B0);
+    *(void **)this = (void *)0x005DA3B0u;
     SetGuiModeIfNeeded();
     m_failed = false;
     m_mode   = mode;

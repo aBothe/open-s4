@@ -1,5 +1,4 @@
 /* CWalkingShip.cpp - CWalkingShip (CWalking.hpp): 0x5253C0, its overrides 0x525400, 0x525440, 0x525470 */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/movement/ship/CWalkingShip.hpp"
 #include "game/movement/WalkKinds.hpp"
@@ -12,7 +11,7 @@ namespace ship {
 /* 0x5253C0 (fastcall, no argument): the walker of the ship kind (RTTI CWalkingShip, vtable 0x5F94AC); kind 4, the int at +0x34 is 0x100 */
 CWalking *CWalkingShip::Construct(CWalking *self)
 {
-    return CWalking::Init(self, (void *)EXE_ADDRESS(0x005F94AC), 4, 0x100);
+    return CWalking::Init(self, (void *)0x005F94ACu, 4, 0x100);
 }
 
 /* the constructor in the walker kinds table's form (the ship takes no argument) */

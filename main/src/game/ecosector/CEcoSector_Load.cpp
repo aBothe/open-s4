@@ -7,7 +7,6 @@
  * 0x49EB00), the deque push (0x479240) and the load of a word vector (0x49EBD0). Here all versions call them.
  * The three loaders are rebuilt at the end of this file.
  */
-#include "engine/ExeImage.hpp"
 #include "UnwindGuard.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
@@ -28,9 +27,9 @@ using QueuePushFn             = void(CC_THISCALL *)(msvc6::DequeRecord<uint16_t>
 using InsertVectorFn          = void *(CC_THISCALL *)(EcoVector *self, uint32_t pos, const msvc6::Vector<uint16_t> *value);
 using InsertByteFn            = void *(CC_THISCALL *)(EcoVector *self, uint32_t pos, const uint8_t *value);
 
-const auto kQueuePush             = reinterpret_cast<QueuePushFn>(EXE_ADDRESS(0x00479240));             /* ret 4 */
-const auto kInsertVector          = reinterpret_cast<InsertVectorFn>(EXE_ADDRESS(0x0049E570));          /* ret 8 */
-const auto kInsertByte            = reinterpret_cast<InsertByteFn>(EXE_ADDRESS(0x0049E2F0));            /* ret 8 */
+const auto kQueuePush             = reinterpret_cast<QueuePushFn>(0x00479240u);             /* ret 4 */
+const auto kInsertVector          = reinterpret_cast<InsertVectorFn>(0x0049E570u);          /* ret 8 */
+const auto kInsertByte            = reinterpret_cast<InsertByteFn>(0x0049E2F0u);            /* ret 8 */
 
 /* a byte field is stored as a short; value is the one short slot of the original's frame, kept when a read fails */
 uint8_t ReadByteField(msvc6::IStream &stream, int16_t &value)
@@ -63,7 +62,7 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
 {
     const uint8_t allocByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&stream));
 
-    vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2224)); /* CPersistence */
+    vtbl = reinterpret_cast<void *>(0x005C2224u); /* CPersistence */
     InitVector(kindQueues, allocByte);
     InitVector(wordArrayRecords, allocByte);
     InitVector(ownerIdPairs, allocByte);
@@ -91,7 +90,7 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
         roundRobinKeysType15.ReleaseStorage();
         roundRobinAmountsType15.ReleaseStorage();
     });
-    vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005D6BBC)); /* CEcoSector */
+    vtbl = reinterpret_cast<void *>(0x005D6BBCu); /* CEcoSector */
 
     int32_t unused = 0;
     stream >> (&unused);

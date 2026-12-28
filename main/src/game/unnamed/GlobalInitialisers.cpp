@@ -25,20 +25,20 @@ inline int32_t StoreNegativeOnePair(uintptr_t firstAddress, uintptr_t secondAddr
 /* 0x4F0810 (cdecl, no arguments; ret 0; returns -1 in eax): the entry jumps to the body at 0x4F0820 */
 int32_t CC_CDECL S4R_NegativeOnePair_4F0810(void)
 {
-    return StoreNegativeOnePair(EXE_ADDRESS(0x007B93F8u), EXE_ADDRESS(0x007B93FCu));
+    return StoreNegativeOnePair(0x007B93F8u, 0x007B93FCu);
 }
 
 /* 0x4F0830 (cdecl, no arguments; ret 0; returns -1 in eax): the entry jumps to the body at 0x4F0840 */
 int32_t CC_CDECL S4R_NegativeOnePair_4F0830(void)
 {
-    return StoreNegativeOnePair(EXE_ADDRESS(0x007C5408u), EXE_ADDRESS(0x007C540Cu));
+    return StoreNegativeOnePair(0x007C5408u, 0x007C540Cu);
 }
 
 /* 0x581BE0 (cdecl, no arguments; ret 0): the thiscall 0x4E3A20 takes one argument and pops it (ret 4) */
 void CC_CDECL S4R_NoCdFndInit_581BE0(void)
 {
     using CdCheckFunction = void(CC_THISCALL *)(void *self, const char *name);
-    reinterpret_cast<CdCheckFunction>(EXE_ADDRESS(0x004E3A20u))(reinterpret_cast<void *>(EXE_ADDRESS(0x00A325ACu)), "F_NO_CD_FND");
+    reinterpret_cast<CdCheckFunction>(0x004E3A20u)(reinterpret_cast<void *>(0x00A325ACu), "F_NO_CD_FND");
     S4R_NO_TAIL_JUMP();
 }
 
@@ -46,6 +46,6 @@ void CC_CDECL S4R_NoCdFndInit_581BE0(void)
  * 3, 7, so the callee sees (7, 3, 7, 0x0E, 7) */
 void CC_CDECL S4R_TextScrollerInit_52FB30(void)
 {
-    reinterpret_cast<game::CTextScroller *>(EXE_ADDRESS(0x00A09518u))->Init(7, 3, 7, 0x0E, 7);
+    reinterpret_cast<game::CTextScroller *>(0x00A09518u)->Init(7, 3, 7, 0x0E, 7);
     S4R_NO_TAIL_JUMP();
 }

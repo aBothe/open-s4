@@ -6,20 +6,20 @@
 #include "msvc6.h"
 
 /* the callees, at their original addresses (some are hooked by their own entries) */
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_496450 __asm__("s4r_w11u_target_496450") = EXE_ADDRESS(0x00496450);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5795D0 __asm__("s4r_w11u_target_5795D0") = EXE_ADDRESS(0x005795D0);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57C010 __asm__("s4r_w11u_target_57C010") = EXE_ADDRESS(0x0057C010);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57D810 __asm__("s4r_w11u_target_57D810") = EXE_ADDRESS(0x0057D810);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DAE0 __asm__("s4r_w11u_target_57DAE0") = EXE_ADDRESS(0x0057DAE0);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB30 __asm__("s4r_w11u_target_57DB30") = EXE_ADDRESS(0x0057DB30);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB60 __asm__("s4r_w11u_target_57DB60") = EXE_ADDRESS(0x0057DB60);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DC30 __asm__("s4r_w11u_target_57DC30") = EXE_ADDRESS(0x0057DC30);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_599D30 __asm__("s4r_w11u_target_599D30") = EXE_ADDRESS(0x00599D30);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_59AB60 __asm__("s4r_w11u_target_59AB60") = EXE_ADDRESS(0x0059AB60);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5AFEF6 __asm__("s4r_w11u_target_5AFEF6") = EXE_ADDRESS(0x005AFEF6);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0242 __asm__("s4r_w11u_target_5B0242") = EXE_ADDRESS(0x005B0242);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0286 __asm__("s4r_w11u_target_5B0286") = EXE_ADDRESS(0x005B0286);
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B03B6 __asm__("s4r_w11u_target_5B03B6") = EXE_ADDRESS(0x005B03B6);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_496450 __asm__("s4r_w11u_target_496450") = 0x00496450u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5795D0 __asm__("s4r_w11u_target_5795D0") = 0x005795D0u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57C010 __asm__("s4r_w11u_target_57C010") = 0x0057C010u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57D810 __asm__("s4r_w11u_target_57D810") = 0x0057D810u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DAE0 __asm__("s4r_w11u_target_57DAE0") = 0x0057DAE0u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB30 __asm__("s4r_w11u_target_57DB30") = 0x0057DB30u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB60 __asm__("s4r_w11u_target_57DB60") = 0x0057DB60u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DC30 __asm__("s4r_w11u_target_57DC30") = 0x0057DC30u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_599D30 __asm__("s4r_w11u_target_599D30") = 0x00599D30u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_59AB60 __asm__("s4r_w11u_target_59AB60") = 0x0059AB60u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5AFEF6 __asm__("s4r_w11u_target_5AFEF6") = 0x005AFEF6u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0242 __asm__("s4r_w11u_target_5B0242") = 0x005B0242u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0286 __asm__("s4r_w11u_target_5B0286") = 0x005B0286u;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B03B6 __asm__("s4r_w11u_target_5B03B6") = 0x005B03B6u;
 
 namespace game {
 namespace unowned {
@@ -62,7 +62,7 @@ __attribute__((naked)) void CC_THISCALL S4R_ProcessBlocks_57D810(void *self)
     __asm__ __volatile__(
         ".intel_syntax noprefix\n"
         "push -1\n"
-        ".byte 0x68\n\t.long _S4R_ExeImage+0x1BE991\n"
+        ".byte 0x68\n\t.long 0x5BE991\n"
         "mov eax, dword ptr fs:[0]\n"
         "push eax\n"
         "mov dword ptr fs:[0], esp\n"
@@ -83,8 +83,8 @@ __attribute__((naked)) void CC_THISCALL S4R_ProcessBlocks_57D810(void *self)
         "add esp, 4\n"
         "mov dword ptr [esp + 0xc], eax\n"
         "mov dword ptr [esp + 0x10], ebx\n"
-        ".byte 0x68\n\t.long _S4R_ExeImage+0x17C010\n"
-        ".byte 0x68\n\t.long _S4R_ExeImage+0x17DB00\n"
+        ".byte 0x68\n\t.long 0x57C010\n"
+        ".byte 0x68\n\t.long 0x57DB00\n"
         "push 0x10\n"
         "lea ecx, [esp + 0x3c]\n"
         "push 0xc\n"
@@ -295,7 +295,7 @@ __attribute__((naked)) void CC_THISCALL S4R_ProcessBlocks_57D810(void *self)
         "pop edi\n"
         "pop esi\n"
         "L57D810_57DA97:\n"
-        ".byte 0x68\n\t.long _S4R_ExeImage+0x17C010\n"
+        ".byte 0x68\n\t.long 0x57C010\n"
         "push 0x10\n"
         "lea eax, [esp + 0x38]\n"
         "push 0xc\n"
@@ -373,7 +373,7 @@ __attribute__((naked)) uint8_t CC_THISCALL S4R_KeyDiffersFromCount_5957B0(void *
         "add eax, 0xc\n"
         "push eax\n"
         "push ebx\n"
-        "call dword ptr [_S4R_ExeImage+0x1C1518]\n"
+        "call dword ptr [0x5C1518]\n"
         "add esp, 8\n"
         "test al, al\n"
         "jne L5957B0_5957E8\n"
@@ -419,13 +419,13 @@ __attribute__((naked)) void CC_THISCALL S4R_StringAssignAt1C_599D30(void *self, 
     __asm__ __volatile__(
         ".intel_syntax noprefix\n"
         "push -1\n"
-        ".byte 0x68\n\t.long _S4R_ExeImage+0x1C04F8\n"
+        ".byte 0x68\n\t.long 0x5C04F8\n"
         "mov eax, dword ptr fs:[0]\n"
         "push eax\n"
         "mov dword ptr fs:[0], esp\n"
         "sub esp, 0x1c\n"
         "mov eax, dword ptr [esp + 0x2c]\n"
-        "mov edx, dword ptr [_S4R_ExeImage+0x1C1558]\n"
+        "mov edx, dword ptr [0x5C1558]\n"
         "push ebx\n"
         "push esi\n"
         "mov esi, ecx\n"
@@ -440,7 +440,7 @@ __attribute__((naked)) void CC_THISCALL S4R_StringAssignAt1C_599D30(void *self, 
         "push ebx\n"
         "push eax\n"
         "lea ecx, [esp + 0x1c]\n"
-        "call dword ptr [_S4R_ExeImage+0x1C1594]\n"
+        "call dword ptr [0x5C1594]\n"
         "mov dword ptr [esp + 0x20], ebx\n"
         "lea edx, [esp + 0x10]\n"
         "lea eax, [esp + 8]\n"
@@ -497,7 +497,7 @@ __attribute__((naked)) void CC_CDECL S4R_ForwardToAiSlot9_50F710()
 {
     __asm__ __volatile__(
         ".intel_syntax noprefix\n"
-        "mov ecx, dword ptr [_S4R_ExeImage+0x25F01C]\n"
+        "mov ecx, dword ptr [0x65F01C]\n"
         "test ecx, ecx\n"
         "je L50F710_50F71F\n"
         "mov eax, dword ptr [ecx]\n"

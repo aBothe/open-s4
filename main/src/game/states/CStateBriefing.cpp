@@ -8,7 +8,6 @@
 /*
  * CStateBriefing.cpp - CStateBriefing, the mission briefing (dialog 0xA); OK loads the map and starts the game
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
@@ -46,10 +45,10 @@ using msvc6::MsvcWString;
 
 /* text ids per campaign (1..4), [mission]: subtitle, text, picture text, title */
 static const int *const kBriefingTextIds[4][4] = {
-    {(const int *)EXE_ADDRESS(0x00651C58), (const int *)EXE_ADDRESS(0x00651C64), (const int *)EXE_ADDRESS(0x00651C70), (const int *)EXE_ADDRESS(0x00651C7C)},
-    {(const int *)EXE_ADDRESS(0x00651C88), (const int *)EXE_ADDRESS(0x00651C94), (const int *)EXE_ADDRESS(0x00651CA0), (const int *)EXE_ADDRESS(0x00651CAC)},
-    {(const int *)EXE_ADDRESS(0x00651CB8), (const int *)EXE_ADDRESS(0x00651CC4), (const int *)EXE_ADDRESS(0x00651CD0), (const int *)EXE_ADDRESS(0x00651CDC)},
-    {(const int *)EXE_ADDRESS(0x00651CE8), (const int *)EXE_ADDRESS(0x00651D18), (const int *)EXE_ADDRESS(0x00651D48), (const int *)EXE_ADDRESS(0x00651D78)},
+    {(const int *)0x00651C58u, (const int *)0x00651C64u, (const int *)0x00651C70u, (const int *)0x00651C7Cu},
+    {(const int *)0x00651C88u, (const int *)0x00651C94u, (const int *)0x00651CA0u, (const int *)0x00651CACu},
+    {(const int *)0x00651CB8u, (const int *)0x00651CC4u, (const int *)0x00651CD0u, (const int *)0x00651CDCu},
+    {(const int *)0x00651CE8u, (const int *)0x00651D18u, (const int *)0x00651D48u, (const int *)0x00651D78u},
 };
 
 CGameState *CC_CDECL CStateBriefing::Create(int param) { return new CStateBriefing(param); }
@@ -129,7 +128,7 @@ void CC_CDECL CStateBriefing::SetTexts(int campaign, int mission)
 CStateBriefing::CStateBriefing(int param)
 {
     /* the game's vtable 0x005D8A54 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)EXE_ADDRESS(0x005D8A54);
+    *(void **)this = (void *)0x005D8A54u;
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
     m_previewShown = 0;

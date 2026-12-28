@@ -2,7 +2,6 @@
  * @file Sweep9_Helpers.cpp
  * @brief The helpers and hook thunks of the sweep K=9 that no class owns (see Sweep9_Helpers.hpp).
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/unnamed/Sweep9_Helpers.hpp"
 #include "util/FillDwords.hpp"
@@ -28,7 +27,7 @@ void ReleaseDwordBlock(void *record, uint32_t offset)
 {
     uint8_t *const bytes = static_cast<uint8_t *>(record);
     void *const block = *reinterpret_cast<void **>(bytes + offset);
-    ((void(CC_CDECL *)(void *))EXE_ADDRESS(0x005AFEF6u))(block);
+    ((void(CC_CDECL *)(void *))0x005AFEF6u)(block);
     *reinterpret_cast<uint32_t *>(bytes + offset) = 0;
     *reinterpret_cast<uint32_t *>(bytes + offset + 0x4) = 0;
     *reinterpret_cast<uint32_t *>(bytes + offset + 0x8) = 0;
@@ -46,7 +45,7 @@ uint32_t ObjectFlagPairCall(const void *object)
         first = *reinterpret_cast<const uint32_t *>(bytes + 0x3C);
         second = *reinterpret_cast<const uint32_t *>(bytes + 0x40);
     }
-    return ((uint32_t(CC_CDECL *)(uint32_t, uint32_t))EXE_ADDRESS(0x00508330u))(first, second);
+    return ((uint32_t(CC_CDECL *)(uint32_t, uint32_t))0x00508330u)(first, second);
 }
 
 /* 0x5057E0 (thiscall, two stack arguments; ret 8): the original is

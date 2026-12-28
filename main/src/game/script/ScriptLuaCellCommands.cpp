@@ -21,7 +21,6 @@
  *   and CellProperty::SetRowTagByName (the rebuilt functions; the tag keeps its low byte).
  */
 
-#include "engine/ExeImage.hpp"
 #include "game/CDarkTribe.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
@@ -64,8 +63,8 @@ namespace {
 #define OBJECT_FLAGS_BYTE    0x20u
 
 /* the tables read by address (see the file comment) */
-static inline const uint32_t kRingCountWords = EXE_ADDRESS(0x0066E5BEu); /* 4-byte steps: the count of the ring (RingOffsetCount) */
-static inline const uint32_t kSpiralRecordBase = EXE_ADDRESS(0x0068CFB0u); /* 0x350-byte records: the radius byte at +0x38 */
+static inline const uint32_t kRingCountWords = 0x0066E5BEu; /* 4-byte steps: the count of the ring (RingOffsetCount) */
+static inline const uint32_t kSpiralRecordBase = 0x0068CFB0u; /* 0x350-byte records: the radius byte at +0x38 */
 #define SPIRAL_RECORD_SIZE    0x350u
 #define SPIRAL_RADIUS_OFFSET  0x38u
 

@@ -12,15 +12,15 @@
 /* The object at g_pNetGame (the name is a guess): the session's front, its host at +8. The vtable 0x604058 has
  * the RTTI name INetworkEngine, so the class is the network engine of the session. 0x18 bytes (game_new(0x18)
  * in the callers). */
-#define VTBL_CNetGame ((const void *)EXE_ADDRESS(0x00604058))
+#define VTBL_CNetGame ((const void *)0x00604058u)
 
 namespace game::net {
 class CNetGame {
 public:
-    static CNetGame *&Current() { return GAME_VAR(CNetGame *, EXE_ADDRESS(0x00A32A38)); } /* the pointer at 0xA32A38 (g_pNetGame) */
+    static CNetGame *&Current() { return GAME_VAR(CNetGame *, 0x00A32A38u); } /* the pointer at 0xA32A38 (g_pNetGame) */
     /* the two dwords the constructor copies into setup10 and setup14 (their meaning is not known) */
-    static uint32_t &SetupA() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31B80)); }
-    static uint32_t &SetupB() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31B50)); }
+    static uint32_t &SetupA() { return GAME_VAR(uint32_t, 0x00A31B80u); }
+    static uint32_t &SetupB() { return GAME_VAR(uint32_t, 0x00A31B50u); }
     const void *vptr;       /* +0x00: vtable 0x604058 (INetworkEngine) */
     uint8_t     isHost;     /* +0x04: first argument of Start (the local creator); the game's end statistic prints it as Host or Client */
     uint8_t     pad05[2];   /* +0x05, +0x06: zeroed by the constructor */

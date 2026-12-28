@@ -2,7 +2,6 @@
  * game/objects/CDecoObject.cpp - the simple virtual slots of CDecoObject (CDecoObject.hpp): 0x40DB30 (slot 0), 0x40DB00 (slot 6),
  * 0x40DB10 (slot 8), 0x40DB20 (slot 10) and 0x40DAF0 (slot 25).
  */
-#include "engine/ExeImage.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/map/Landscape.hpp"
@@ -53,10 +52,10 @@ void CDecoObject::LogicUpdate()
 {
 }
 
-#define DECO_VTBL              ((void *)EXE_ADDRESS(0x005C25A4))   /* CDecoObject */
-#define DECO_INTERFACE_VTBL    ((void *)EXE_ADDRESS(0x005C24AC))   /* IDecoObject */
-#define DECO_ELEMENT_INNER_VTBL ((void *)EXE_ADDRESS(0x005C2530))  /* the vtable the destructor leaves while it frees the array */
-#define DECO_ELEMENT_VTBL      ((void *)EXE_ADDRESS(0x005C2524))   /* the vtable of each 0x18-byte element */
+#define DECO_VTBL              ((void *)0x005C25A4u)   /* CDecoObject */
+#define DECO_INTERFACE_VTBL    ((void *)0x005C24ACu)   /* IDecoObject */
+#define DECO_ELEMENT_INNER_VTBL ((void *)0x005C2530u)  /* the vtable the destructor leaves while it frees the array */
+#define DECO_ELEMENT_VTBL      ((void *)0x005C2524u)   /* the vtable of each 0x18-byte element */
 
 /* 0x40DB40 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
 CDecoObject *CDecoObject::ScalarDeleting(unsigned flags)
@@ -297,7 +296,7 @@ CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int 
 
 /* the exception of a bad version: an object with only its vtable (0x5C1B88), thrown with the game's _CxxThrowException
    (the same type and throw info as CMapFile's ThrowCBBException, 0x60C650) */
-#define DECO_CBB_EXC_VTBL ((const void *)EXE_ADDRESS(0x005C1B88))
+#define DECO_CBB_EXC_VTBL ((const void *)0x005C1B88u)
 static void __attribute__((noinline)) ThrowDecoException()
 {
     struct {

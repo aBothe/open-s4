@@ -42,10 +42,10 @@ public:
 
     /* the sync checksum of the logic: the Adler-32 that LogicUpdate continues every tick (sent with event 0xFA6, saved
        with the objects) */
-    static unsigned &LogicCrc() { return *reinterpret_cast<unsigned *>(EXE_ADDRESS(0x0062C980)); }
+    static unsigned &LogicCrc() { return *reinterpret_cast<unsigned *>(0x0062C980u); }
 
     /* the object: the pointer stored at 0xA32A2C */
-    static CMapObjectMgr *&Current() { return *reinterpret_cast<CMapObjectMgr **>(EXE_ADDRESS(0x00A32A2C)); }
+    static CMapObjectMgr *&Current() { return *reinterpret_cast<CMapObjectMgr **>(0x00A32A2Cu); }
 
     /* 0x476470 (thiscall, no arguments; ret 0): one tick of the objects: the checksum over the tick's update list and the
        32 list sizes, each object of the list taken off the front and run through its virtual slot 25, the objects of the

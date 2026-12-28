@@ -3,7 +3,6 @@
  * @brief CGameState base virtuals (Run 0x4BCA10, slot 1)
  */
 
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/states/CGameState.hpp"
@@ -30,7 +29,7 @@ namespace game::states {
    bit 0 of the flags is set (game_delete, 0x5AFEF6). Returns this. */
 CGameState *CGameState::ScalarDtor(uint32_t flags)
 {
-    *reinterpret_cast<uint32_t *>(this) = EXE_ADDRESS(0x005D816C);
+    *reinterpret_cast<uint32_t *>(this) = 0x005D816Cu;
     if (flags & 1)
         game_delete(this);
     return this;
@@ -39,7 +38,7 @@ CGameState *CGameState::ScalarDtor(uint32_t flags)
 /* 0x4BD2E0 and 0x573960 (thiscall, no arguments; ret 0): the base-part store, the same store as ScalarDtor */
 void CGameState::SetVtableOnly()
 {
-    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x005D816Cu)));
+    StoreVtable(this, reinterpret_cast<const void *>(0x005D816Cu));
 }
 
 }

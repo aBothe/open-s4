@@ -10,7 +10,6 @@
  * The EH frame of the original only releases the player name while unwinding and is reproduced by the local object's destructor.
  * The original's writes to the caller's stack ([esp+0x80] and [esp+0x84]) are not reproduced.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_string.h"
 #include "msvc6_crt.h"
@@ -43,9 +42,9 @@ const char *Dashes() { return "-------------------------------------------------
 const char *PercentSign() { return "%"; }
 
 /* the three image tables of the players, indexed by the colour, the race and the team of the player (0x5FDC04, 0x5FDC44, 0x5FDC20) */
-const int *ColorIcons() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FDC04)); }
-const int *RaceIcons() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FDC44)); }
-const int *TeamIcons() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FDC20)); }
+const int *ColorIcons() { return reinterpret_cast<const int *>(0x005FDC04u); }
+const int *RaceIcons() { return reinterpret_cast<const int *>(0x005FDC44u); }
+const int *TeamIcons() { return reinterpret_cast<const int *>(0x005FDC20u); }
 
 /* the player's word at +0x106C of its block (0x4BA280); the getter is not named in CStatistic yet. The blocks are 0x1128 bytes */
 uint32_t PlayerWord106C(const game::statistics::CStatistic &stats, uint32_t player)
@@ -56,7 +55,7 @@ uint32_t PlayerWord106C(const game::statistics::CStatistic &stats, uint32_t play
 namespace {
 
 /* the float 0.001 that scales the milliseconds to seconds (0x5FDC58; the same constant as the statistic's) */
-const float &ThousandthFactor() { return GAME_VAR(const float, EXE_ADDRESS(0x005FDC58u)); }
+const float &ThousandthFactor() { return GAME_VAR(const float, 0x005FDC58u); }
 
 } /* namespace */
 
@@ -66,7 +65,7 @@ uint32_t SecondsOfTicks(uint32_t ticks)
 {
     const uint64_t milliseconds = (uint32_t)(ticks * 71u);
     uint32_t low, high;
-    void *ftol = reinterpret_cast<void *>(EXE_ADDRESS(0x005B043E));
+    void *ftol = reinterpret_cast<void *>(0x005B043Eu);
     __asm__ __volatile__("fildq %3\n\t"
                          "fmuls %4\n\t"
                          "call *%2"

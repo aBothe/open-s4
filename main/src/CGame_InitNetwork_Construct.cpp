@@ -1,5 +1,4 @@
 /* CGame_InitNetwork_Construct.cpp - CGame_InitNetwork::Construct (0x573700) and the factory CGame_InitNetwork::Create (0x5736A0) */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "CGame_InitNetwork.hpp"
 #include "UnwindGuard.hpp"
@@ -23,7 +22,7 @@ static_assert(sizeof(CGame_InitNetwork) == 4, "CGame_InitNetwork is the 4-byte o
    are not freed on an exception, as the helpers they call do not throw on these paths. */
 CGame_InitNetwork *CGame_InitNetwork::Construct(const char *iniName)
 {
-    vptr = reinterpret_cast<const void *>(EXE_ADDRESS(0x00603D50));
+    vptr = reinterpret_cast<const void *>(0x00603D50u);
 
     if (iniName != nullptr) {
         if (CGameSettings::Current() == nullptr) {

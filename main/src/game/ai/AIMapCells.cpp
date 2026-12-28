@@ -11,7 +11,6 @@
  * AIMapCells.cpp - the readers listed in AIMapCells.hpp. Each one reads a table of the map and returns a word, a bit or a
  * flag. The original code is a leaf with no calls (checked from the disassembly).
  */
-#include "engine/ExeImage.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -53,8 +52,8 @@ inline uint32_t TableBWord(game::map::CellIndex cell)
 /* the ring tables of 0x508D50 and 0x509370: the offset count of ring r is a word at 0x66E5BE + 4 * r; the offsets are signed byte
    pairs at 0x66E6EC + 4 * i (dx) and 0x66E6ED + 4 * i (dy). The GAME_VAR reads of the ring code use the accessors of AIMapCells.hpp;
    the pointer-cast reads below keep these constants. */
-const uint32_t kRingCountTable = EXE_ADDRESS(0x0066E5BE);
-const uint32_t kRingOffsetTable = EXE_ADDRESS(0x0066E6EC);
+const uint32_t kRingCountTable = 0x0066E5BEu;
+const uint32_t kRingOffsetTable = 0x0066E6ECu;
 
 /* the map width in cells, read at 0x6829A8 */
 inline uint32_t MapWidthCells()
@@ -439,7 +438,7 @@ int32_t S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y)
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const int32_t cx = *x;
     const int32_t cy = *y;
-    for (uintptr_t offsetAddress = EXE_ADDRESS(0x0066E6ED); offsetAddress < EXE_ADDRESS(0x00681CB1); offsetAddress += 4) {
+    for (uintptr_t offsetAddress = 0x0066E6EDu; offsetAddress < 0x00681CB1u; offsetAddress += 4) {
         const int32_t ox = *reinterpret_cast<const int8_t *>(offsetAddress - 1);
         const int32_t oy = *reinterpret_cast<const int8_t *>(offsetAddress);
         const int32_t x2 = cx + ox;

@@ -6,7 +6,6 @@
  */
 
 /* CMissionCD3.cpp - CMissionCD3 (CMissionCD3.hpp): Mission CD 3, detected by the files FILES_MISSIONCD3 */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/CMissionCD3.hpp"
 #include "addons/IExtraCD.hpp"
@@ -34,7 +33,7 @@ static const char *const FILES_MISSIONCD3[] = {
 IExtraCD *CMissionCD3::Create()
 {
     current = new CMissionCD3;
-    GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B58)) = current;
+    GAME_VAR(IExtraCD *, 0x007B8B58u) = current;
     return current;
 }
 

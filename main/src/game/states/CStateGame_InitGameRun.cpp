@@ -18,7 +18,6 @@
  * load frees the blocks that are not yet owned by a global (the original's unwind states 0 to 5). The unwind actions of
  * the original's FuncInfo (magic 0x19930520, six states, no try block) are reproduced this way.
  */
-#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "msvc6_ehvec.h"
@@ -67,7 +66,7 @@ bool CStateGame::InitGameRun()
         if (blockA)
             game_delete(blockA);
     });
-    void *const objA = blockA ? reinterpret_cast<ThisCallCtor>(EXE_ADDRESS(0x00473030))(blockA) : nullptr;
+    void *const objA = blockA ? reinterpret_cast<ThisCallCtor>(0x00473030u)(blockA) : nullptr;
     ::game::roles::GoalTable::Current() = static_cast<::game::roles::GoalTable *>(objA);
     guardA.Dismiss();
 
@@ -83,10 +82,10 @@ bool CStateGame::InitGameRun()
     guardB.Dismiss();
 
     /* the three setup steps before the objects C and D (they touch only their own globals) */
-    reinterpret_cast<ThisCallProc>(EXE_ADDRESS(0x00456610))(reinterpret_cast<void *>(EXE_ADDRESS(0x0072C450)));
-    reinterpret_cast<void (*)(void)>(EXE_ADDRESS(0x00425D40))();
+    reinterpret_cast<ThisCallProc>(0x00456610u)(reinterpret_cast<void *>(0x0072C450u));
+    reinterpret_cast<void (*)(void)>(0x00425D40u)();
     ::game::simulation::CDecoObjects::Instance().EnsureObjectInfoLoaded();
-    reinterpret_cast<void (*)(void)>(EXE_ADDRESS(0x0046C600))();
+    reinterpret_cast<void (*)(void)>(0x0046C600u)();
 
     /* C: 0x63C bytes, the script manager constructor (0x47D740); the global at 0x7792A0 */
     void *blockC = game_new(0x63C);
@@ -98,7 +97,7 @@ bool CStateGame::InitGameRun()
         blockC ? S4R_CGameScriptManager_ctor(static_cast<::game::script::CGameScriptManager *>(blockC)) : nullptr;
     ::game::script::CGameScriptManager::OfGameRun() = objC;
     if (objC && ::game::CGameType::Current()->modeIndex == 3)
-        *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(objC) + 0x638) = reinterpret_cast<void *>(EXE_ADDRESS(0x00485480));
+        *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(objC) + 0x638) = reinterpret_cast<void *>(0x00485480u);
     guardC.Dismiss();
 
     /* the AI manager's slot 2 (the original calls [vtable + 8] with no arguments) */
@@ -111,14 +110,14 @@ bool CStateGame::InitGameRun()
         if (blockD)
             game_delete(blockD);
     });
-    void *const objD = blockD ? reinterpret_cast<ThisCallCtor>(EXE_ADDRESS(0x004B2680))(blockD) : nullptr;
+    void *const objD = blockD ? reinterpret_cast<ThisCallCtor>(0x004B2680u)(blockD) : nullptr;
     ::game::simulation::CLogic::Current() = reinterpret_cast<::game::simulation::CLogic *>(objD);
     guardD.Dismiss();
 
     /* the group manager's slot 2 (no arguments), then the event tables of the input processor */
     CGroupMgr *const groupMgr = CGroupMgr::Current();
     groupMgr->CallClearEntries();
-    S4R_ResetEventTables4AA550(reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00794B98)));
+    S4R_ResetEventTables4AA550(reinterpret_cast<uint8_t *>(0x00794B98u));
 
     /* E: 0x1C bytes, the CLogicRingBuffer; its element buffer (0x8004 bytes) is built while E is being set up */
     void *blockE = game_new(0x1C);
@@ -129,7 +128,7 @@ bool CStateGame::InitGameRun()
     void *ringBuffer = nullptr;
     if (blockE) {
         auto *ring = static_cast<CRingBuffer_CEvn_Logic *>(blockE);
-        ring->vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005DC41C));
+        ring->vtable = reinterpret_cast<void *>(0x005DC41Cu);
         ring->tail = 0;
         ring->head = 0;
         ring->savedHead = 0;
@@ -144,9 +143,9 @@ bool CStateGame::InitGameRun()
             /* the block starts with the element count (0x400); the elements follow it */
             *static_cast<uint32_t *>(elementBlock) = 0x400;
             void *const elements = static_cast<uint8_t *>(elementBlock) + 4;
-            void *const elementDtor = IAT_PTR(EXE_ADDRESS(0x005C109C));
+            void *const elementDtor = IAT_PTR(0x005C109Cu);
             msvc6::EhVectorConstructorIterator(elements, 0x20, 0x400,
-                                               reinterpret_cast<ThisCallProc>(EXE_ADDRESS(0x004E73E0)),
+                                               reinterpret_cast<ThisCallProc>(0x004E73E0u),
                                                reinterpret_cast<ThisCallProc>(elementDtor));
             ringBuffer = elements;
         }
@@ -154,8 +153,8 @@ bool CStateGame::InitGameRun()
         guardElements.Dismiss();
 
         /* the secondary vtable at +0x18 (0x5DC3F0) and the primary vtable of the whole object (0x5DC3FC) */
-        *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(blockE) + 0x18) = reinterpret_cast<void *>(EXE_ADDRESS(0x005DC3F0));
-        ring->vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005DC3FC));
+        *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(blockE) + 0x18) = reinterpret_cast<void *>(0x005DC3F0u);
+        ring->vtable = reinterpret_cast<void *>(0x005DC3FCu);
     }
     /* the object is owned by CStateGame from here on (CStateGame::Current()->+0xB0) */
     *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(Current()) + 0xB0) = blockE;
