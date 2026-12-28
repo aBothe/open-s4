@@ -47,20 +47,20 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
 - **Method change.** The figures of 2026-12-25 (54.2 % of the functions, 81.1 % of the bytes: 6675 of 12316 and 1,280,521 of
   1,578,223) were measured on another function list, before the 252 library functions were excluded. They are not
   comparable with the table above. The jump in bytes is partly the method, not only new ports.
-- At 7248 hooks: static object glue 3057 (35,193 B) and 638 functions of kind "other" (57,207 B). Every "other" and
-  exception-framed function and every stub has a class from the sweeps: glue, library, fragment, or dead. The short game functions that were rebuilt
-  but not hooked are hooked since 2026-12-28. The classes come from haiku agents and were not
-  independently checked. The two lists by kind and size below were measured at 6976 hooks.
-- Unhooked in 0x401000-0x59FFFF, by kind (approximate, from the first bytes and the Ghidra name): other 792 functions,
-  65,666 B; static object glue 3057, 35,193 B; exception-framed 24, 11,497 B; stubs of 16 bytes or less 1141, 10,864 B;
-  unwind/catch funclets 63, 1,783 B; jump thunks 94, 543 B.
-- Size of the unhooked "other" and exception-framed functions in that range: 1-64 B: 642 functions, 18,866 B; 65-256 B: 105,
-  13,433 B; 257-1024 B: 61, 33,531 B; over 1024 B: 8, 11,333 B.
-- Largest unhooked (bytes; E = exception-framed): 0x59F410 2983 E (rebuilt, see above), 0x49F300 1369, 0x49EDC0 1339,
-  0x478B80 1221 (deque assignment, library), 0x479640 1217, 0x4966C0 1068, 0x5948E0 1068 (library), 0x59A3A0 1068,
-  0x408F20 1023, 0x40C620 1023, 0x4783A0 1005 (deque assignment, library), 0x471920 919, 0x4EA110 894, 0x584640 839 E (since then 0x471920 and 0x584640 are hooked;
-  0x4EA110 is a fragment inside another function, not a function of its own).
-  Most of the top of the list is standard-library or CRT code; the rest is not identified in the docs.
+- At 7248 hooks, unhooked in 0x401000-0x59FFFF by kind: static object glue 3057 (35,193 B), stubs of 16 bytes or less
+  1037 (10,028 B), other 638 (57,207 B), jump thunks 94 (543 B), unwind/catch funclets 63 (1,783 B), exception-framed 10
+  (3,734 B).
+- Size of the unhooked "other" and exception-framed functions in that range: 1-64 B: 506 functions, 14,517 B; 65-256 B:
+  85, 10,706 B; 257-1024 B: 50, 27,368 B; over 1024 B: 7, 8,350 B.
+- **Sweep of 2026-12-28.** The 142 functions over 64 bytes were classified again (callers, data pointers, strings). The
+  first pass called 36 of them game code. Of those, the ones that rebuilt code still calls by address were read in full by
+  a second pass: all are MSVC6 STL instantiations (vector, deque, list and map members), so none was ported. The others
+  have only hooked callers or are reached only through library code, so they do not run from game code. Weak points: the
+  classes come from haiku agents; a few entries stayed unsure (0x403BF0, 0x408F20, 0x478B80, 0x49F860, 0x5948E0); calls
+  through registers are not seen by the caller scan.
+- **What rebuilt code still calls unhooked** (93 addresses): the STL members above, the XML and config map helpers, 50
+  `atexit` destructor stubs of CSupplyPriorityVar, and a few stubs and compiler-generated destructors. The functions of
+  64 bytes or less that nothing rebuilt calls were not re-checked.
 - Unhooked vtable slots: 17 slot functions. 16 are jump thunks (among them the CRT pure-virtual 0x5B037A). The 17th is
   0x5B0221 (28 bytes, kind "other"), not examined.
 - Checks used: `tools/checkrets.py` (stack clean-up of every hook); `tools/checkgfxrets.py` (the GfxEngine hooks);
