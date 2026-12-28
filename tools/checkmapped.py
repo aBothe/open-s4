@@ -142,7 +142,15 @@ for node, number, symbol, addend in edges:
     target = node_of(number, symbol, addend)
     if target is not None and target != node:
         referrers[target].append(node)
-direct = len(unsafe)
+# a rebuilt function whose original differs in the other build (no entry for its hook) must not be called by the rest of
+# the rebuild either: it would run the behaviour of 2.50.1516
+differing = 0
+for original, number, symbol, _ in hooks:
+    target = node_of(number, symbol)
+    if target is not None and original not in references:
+        differing += target not in unsafe
+        unsafe.setdefault(target, "differs %08X" % original)
+direct = len(unsafe) - differing
 work = list(unsafe)
 while work:
     target = work.pop()
@@ -151,11 +159,13 @@ while work:
             unsafe[node] = "through " + str(target)
             work.append(node)
 
-left = sorted({original for original, number, symbol, _ in hooks if node_of(number, symbol) in unsafe})
-missing = [original for original, _, _, _ in hooks if not translate(original)]
+listed = set(references)
+left = sorted({original for original, number, symbol, _ in hooks
+               if original in listed and node_of(number, symbol) in unsafe})
 print("objects %d, hooks read %d" % (len(paths), len(hooks)))
-print("unsafe functions and tables: %d name an unknown address, %d with their referrers" % (direct, len(unsafe)))
-print("hooks reaching one: %d, of them with a mapped entry: %d" % (len(left), sum(translate(a) for a in left)))
+print("unsafe functions and tables: %d name an unknown address, %d are rebuilds of differing functions, %d with referrers"
+      % (direct, differing, len(unsafe)))
+print("hooks with a table entry to leave out: %d" % len(left))
 if listing:
     with open(listing, "w") as out:
         out.write("".join("%08X\n" % a for a in sorted(unknown)))

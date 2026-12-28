@@ -63,8 +63,8 @@ before any other initialiser. Use sites stay as they are. So far the translation
 - Table: `tools/mapaddresses.py <1516 exe> <other exe> main/src --header main/src/engine/versions/<name>.inc`. The DLL
   picks it by the exe's time stamp; hook addresses must be listed exactly. An exe without a table gets no hooks. A code
   address is listed only if the code there matches.
-- On 1508, 7075 of 7252 hooks install; the rest are in `gold1508-left-out.txt` (11 are Mission CD 3 classes, `WinMain`
-  is one). 3 address constants of the DLL have no 1508 address, each in code that stays out.
+- On 1508, 6520 of 7252 hooks install; the other 732 are in `gold1508-left-out.txt`. 3 address constants of the DLL
+  have no 1508 address, each in code that stays out.
 - Verified statically: `tools/checkmapped.py build/objs.rsp main/src/engine/versions/Gold1508.inc [list]` reads the
   compiled objects, and lists the hooks whose code reaches an address the table lacks, directly or through calls and
   data tables. The list is `engine/versions/Unsafe1508.inc`; regenerate it after changing code. Calls through vtables
@@ -73,8 +73,23 @@ before any other initialiser. Use sites stay as they are. So far the translation
   instructions around each reference, or a read-only table by its content.
 - Inferred, not matched: data between two located addresses that moved by the same distance (also at run time, in
   `ExeImage.cpp`). A wrong inference would not be noticed by the check.
-- Open before 1508 can be trusted: no test has run past the CD check; the 16 compile-time comparisons with 1516 values;
-  shifted text and dialog IDs and the savegame version.
+- Open before 1508 can be trusted: no test has run past the CD check.
+
+## Differences in 1508 (point 3)
+
+All are handled by leaving hooks out, so that the original 1508 code runs; none needs a per-version lookup so far.
+
+| Difference | Why its hooks stay out |
+|---|---|
+| Mission CD 3 classes (not in 1508) | no matching function |
+| shifted text and dialog IDs | the ID is part of the instruction, so the whole function does not match |
+| savegame version (`0x15` against `0x19`) | the same |
+| otherwise changed functions | the same |
+| the configuration tables (`CConfigManager` registration: other entry count) and two dialog paths | they reach an address without a 1508 counterpart |
+| rebuilt code that calls one of the above directly in C++ | it would run 1516 behaviour (`checkmapped.py` follows the calls) |
+
+Not covered: a value of 1516 in rebuilt code that no original function in 1508 differs on cannot be told apart, and calls
+through vtables or pointers set at run time are not followed.
 
 ## Testing on 1508
 

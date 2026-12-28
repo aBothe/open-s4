@@ -192,7 +192,7 @@ def main():
 
     signatures = {}
     for start in starts:
-        pattern, length = matcher.signature(start, min(ends[start], start + 600))
+        pattern, length = matcher.signature(start, ends[start])
         if length < 6:
             continue
         signatures[start] = (re.compile(pattern, re.S), length)
@@ -269,7 +269,7 @@ def main():
     def same_code(start, at):
         if not other.text[0] <= at < other.text[1]:
             return False
-        pattern, length = matcher.signature(start, min(ends.get(start, start + 600), start + 600))
+        pattern, length = matcher.signature(start, ends.get(start, start + 600))
         return length > 0 and re.compile(pattern, re.S).match(other_blob, at - other.text[0]) is not None
 
     result = {}
