@@ -73,7 +73,9 @@ before any other initialiser. Use sites stay as they are. So far the translation
   instructions around each reference, or a read-only table by its content.
 - Inferred, not matched: data between two located addresses that moved by the same distance (also at run time, in
   `ExeImage.cpp`). A wrong inference would not be noticed by the check.
-- Open before 1508 can be trusted: no test has run past the CD check.
+- The compiler must keep the whole address in the relocated dword. Loop strength reduction and the vectoriser are
+  off for that reason (`build.cmd`), and `tools/checksplit.py` fails the build when a dword names only the start of
+  the placeholder array. Before that, a mission crashed on 1508 at its start, reading at a 1516 offset.
 
 ## Differences in 1508 (point 3)
 
@@ -95,8 +97,15 @@ through vtables or pointers set at run time are not followed.
 
 The exe is `A:\Programs\Die Siedler IV\Exe\S4_Main_1508.exe`; start it with `S4REBUILD_EXE=S4_Main_1508.exe`. It needs
 the `ddraw.dll` wrapper and, unlike 1516, the game CD: it checks for it at startup. The check is not to be bypassed, so
-the rebuilt `WinMain` stays unhooked on 1508. With the hooks installed the game starts and reaches the check without a
-fault. Not yet run past it.
+the rebuilt `WinMain` stays unhooked on 1508, and `-Map` does not work there.
+
+The test scripts run that installation with `S4REBUILD_GAMEDIR="A:\Programs\Die Siedler IV"` (output in
+`build\test\other-game`). The main menu of Gold+ has its buttons elsewhere (Einzelspieler 630,289; Spiel laden
+630,429), so the steps were clicked one by one.
+
+Passed on 2026-12-28 with the CD image mounted: the first Roman mission, quick save and load, a random map and the
+dark-test map (copied into `Map\User` for the run). Judged by screenshot and the absence of an access violation:
+there are no seed traces to compare, and the untouched 1508 exe does not start its graphics in this installation.
 
 ## Wipe test (point 4)
 
@@ -176,8 +185,7 @@ cost of this point: most of the area is arrays and objects reached from a base, 
 
 `IExtraCD` <- `CExtraCD` <- `CMissionCD`, `CAddOn`, `CMissionCD2`, `CMissionCD3` no longer depend on the original for
 their code, vtables, construction or constants. Each class has `Create()` (`new`), owns its pointer, and carries its
-file list in the code. They are not saved. Seed traces and save and load are unchanged on 1516; on 1508 only the start
-up to the CD check was run.
+file list in the code. They are not saved. Seed traces and save and load are unchanged on 1516; the reduced test set passes on 1508.
 
 **Cost.** Small, because the classes were already real C++ classes with compiler-made vtables and factories using `new`
 from the earlier rebuild: only the pointers and the file lists were left (nine files, about 130 lines). It is therefore
