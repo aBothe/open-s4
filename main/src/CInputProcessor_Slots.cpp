@@ -4925,15 +4925,11 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
             continue;
         }
 
-        /* Vector test through the virtual slot +0x40 of the object at [0x5F916C]. */
+        /* Vector test: the row-mask conflict of CTiling (slot 16 of the object at [0x5F916C], called directly). */
         const uint32_t *const listBegin = reinterpret_cast<const uint32_t *>(rec->siteMask.begin);
         const uint32_t *const listEnd = reinterpret_cast<const uint32_t *>(rec->siteMask.end);
         const int32_t listCount = listBegin != nullptr ? static_cast<int32_t>(listEnd - listBegin) : 0;
-        void *const testObject = game::map::CTiling::Current();
-        void *const *const testVtable = *reinterpret_cast<void *const *const *>(testObject);
-        typedef uint8_t(CC_THISCALL * VectorTestFn)(void *, int32_t, int32_t, int32_t, const uint32_t *, uint32_t);
-        const VectorTestFn testFn = reinterpret_cast<VectorTestFn>(testVtable[16]);
-        if (testFn(testObject, x - b0, y - b1, listCount, listBegin, 0x5Fu) == 0u) {
+        if (!game::map::CTiling::CallRowMaskConflict(x - b0, y - b1, static_cast<uint32_t>(listCount), listBegin, 0x5Fu)) {
             continue;
         }
 

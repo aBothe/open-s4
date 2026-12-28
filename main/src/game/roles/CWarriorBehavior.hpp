@@ -8,6 +8,7 @@
 #define S4R_CWARRIORBEHAVIOR_HPP
 
 #include "msvc6.h"
+#include "WrapperTrace.hpp"
 
 namespace game::simulation {
 class ObjectBase;
@@ -25,11 +26,18 @@ public:
     /* 0x47B350 (thiscall, three arguments: the object, the target id (or the second argument), the flags; ret 0xC):
        the virtual slot 0. Sets the record, the target and the flags from the object and the arguments, then sends
        the state to the object's notify slot (see CWarriorBehavior.cpp). */
-    void Init(game::simulation::ObjectBase *obj, int target, unsigned flags);
-    /* vtable slot 0 (Init, 0x47B350; thiscall, three stack arguments: the object, the target, the flags; ret 0xC) */
+    __attribute__((noinline)) void Init(game::simulation::ObjectBase *obj, int target, unsigned flags);
+    /* vtable slot 0 (Init, 0x47B350; thiscall, three stack arguments: the object, the target, the flags; ret 0xC). The
+       catapult and warship mixins (CCatapultMixin, CWarShipMixin) have the same slot 0 in all their vtables, so their callers
+       reinterpret the mixin as this class and call here. The vtable route stays for S4REBUILD_SKIP. */
     void CallInit(game::simulation::ObjectBase *obj, int target, unsigned flags)
     {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, unsigned))VFUNC(this, 0))(this, obj, target, flags);
+        S4R_COUNT_WRAPPER(CWarriorBehavior_Init);
+        if (S4R_WRAPPER_VIRTUAL(CWarriorBehavior_Init)) {
+            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, unsigned))VFUNC(this, 0))(this, obj, target, flags);
+            return;
+        }
+        Init(obj, target, flags);
     }
 
     /* 0x47D3B0 (thiscall on the mixin, two stack arguments: the settler and the entry object; ret 8; returns al): the target test

@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/map/Landscape.hpp"
+#include "game/roles/CWarriorBehavior.hpp"
 
 namespace game {
 namespace roles {
@@ -42,7 +43,7 @@ uint8_t ScanRingForTarget(void *self, Mixin &mixin, uint32_t x, int32_t y)
             if (cell != 0) {
                 void *entry = game::simulation::CObjectList::Instance()[cell];
                 if (S4R_CWarriorBehavior_Accepts(reinterpret_cast<game::roles::CWarriorBehavior *>(&mixin), static_cast<game::simulation::ObjectBase *>(self), static_cast<game::simulation::ObjectBase *>(entry))) {
-                    ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(&mixin, 0))(&mixin, self, cell, 0x00700000u);
+                    reinterpret_cast<game::roles::CWarriorBehavior *>(&mixin)->CallInit(static_cast<game::simulation::ObjectBase *>(self), static_cast<int>(cell), 0x00700000u);
                     return 1;
                 }
             }

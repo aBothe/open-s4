@@ -114,8 +114,8 @@ void CC_CDECL CStateCredits::UpdateTexts()
 {
     if (!resources::CTextManager::Current())
         return;
-    const bool a = addons::CMissionCD2::Current()->IsAvailable();
-    const bool b = addons::CAddOn::Current()->IsAvailable();
+    const bool a = addons::CMissionCD2::CallIsAvailable();
+    const bool b = addons::CAddOn::CallIsAvailable();
     const bool c = addons::CMissionCD::Current()->IsAvailable();
     const int32_t start = a ? 0 : (b ? 0x18 : (c ? 0x3F : 0x65));
 

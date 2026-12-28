@@ -27,7 +27,7 @@ namespace {
 /* 0x7B76EC (not named): when set, the edit controls 0x7CC/0x7D3 are set up */
 
 /* the add-on objects: CAddOn, CMissionCD2 and CMissionCD3 (their IsAvailable is virtual slot 2 of IExtraCD) */
-bool AddOnAvailable() { return addons::CAddOn::Current()->IsAvailable() || addons::CMissionCD2::Current()->IsAvailable(); }
+bool AddOnAvailable() { return addons::CAddOn::CallIsAvailable() || addons::CMissionCD2::CallIsAvailable(); }
 
 } /* namespace */
 
@@ -113,8 +113,8 @@ void CC_CDECL S4R_RefreshRandomMapParameters(void)
     gui->SetControlVisibility(dialog, 0x7E8, AddOnAvailable());
     gui->SetControlVisibility(dialog, 0x7E7, AddOnAvailable());
     gui->EnableControl(dialog, 0x7E7, true);
-    gui->SetControlVisibility(dialog, CStateMDRandomMapParameters::kNewWorldCheckbox, addons::CMissionCD2::Current()->IsAvailable());
-    if (addons::CMissionCD2::Current()->IsAvailable())
+    gui->SetControlVisibility(dialog, CStateMDRandomMapParameters::kNewWorldCheckbox, addons::CMissionCD2::CallIsAvailable());
+    if (addons::CMissionCD2::CallIsAvailable())
         gui->SetText(dialog, CStateMDRandomMapParameters::kNewWorldCheckboxLabel, texts->GetText(0xA1A));
 
     /* the last call of the original: 0x5478F0 (GuiRefreshRandomMapValues.cpp; no arguments) */

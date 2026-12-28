@@ -49,9 +49,9 @@ void SendEvent(unsigned type, unsigned wParam)
    available, else 0. Event 0x4C carries the byte 0xA15881 when CMissionCD2 is available, else 0. */
 void SendAddOnEvents()
 {
-    const bool anyAddOn = addons::CAddOn::Current()->IsAvailable() || addons::CMissionCD2::Current()->IsAvailable();
+    const bool anyAddOn = addons::CAddOn::CallIsAvailable() || addons::CMissionCD2::CallIsAvailable();
     SendEvent(0x4B, anyAddOn ? ::AddOnFlags::Bits() : 0u);
-    SendEvent(0x4C, addons::CMissionCD2::Current()->IsAvailable() ? ::GuiRefreshRandomMapParameters::Byte15881() : 0u);
+    SendEvent(0x4C, addons::CMissionCD2::CallIsAvailable() ? ::GuiRefreshRandomMapParameters::Byte15881() : 0u);
 }
 
 /* 0x547C4B-0x547D9A: the text of the map size (control 0x7AC). Each size 0x100 .. 0x400 in steps of 0x40 has its text; any other size is

@@ -582,14 +582,14 @@ void CC_CDECL S4R_InitGameSetupDialog()
     SetDialogText(0x9CA, 0x804);
     SetDialogText(0x9CD, 0x129);
 
-    bool newRaces = ::addons::CAddOn::Current()->IsAvailable() || ::addons::CMissionCD2::Current()->IsAvailable();
+    bool newRaces = ::addons::CAddOn::CallIsAvailable() || ::addons::CMissionCD2::CallIsAvailable();
     engine::IGuiEngine::Current()->SetControlVisibility(CStateMainMenu::CurrentDialog(), 0x9CD, newRaces);
-    newRaces = ::addons::CAddOn::Current()->IsAvailable() || ::addons::CMissionCD2::Current()->IsAvailable();
+    newRaces = ::addons::CAddOn::CallIsAvailable() || ::addons::CMissionCD2::CallIsAvailable();
     engine::IGuiEngine::Current()->SetControlVisibility(CStateMainMenu::CurrentDialog(), 0x9CC, newRaces);
     engine::IGuiEngine::Current()->SelectControl(CStateMainMenu::CurrentDialog(), 0x9CC, ::AddOnFlags::Bits() & 1);
 
-    bool anyAddOn = ::addons::CMissionCD::Current()->IsAvailable() || ::addons::CAddOn::Current()->IsAvailable() ||
-                    ::addons::CMissionCD2::Current()->IsAvailable() || ::addons::CMissionCD3::Current()->IsAvailable();
+    bool anyAddOn = ::addons::CMissionCD::Current()->IsAvailable() || ::addons::CAddOn::CallIsAvailable() ||
+                    ::addons::CMissionCD2::CallIsAvailable() || ::addons::CMissionCD3::Current()->IsAvailable();
     engine::IGuiEngine::Current()->EnableControl(CStateMainMenu::CurrentDialog(), 0x9CB, anyAddOn);
     engine::IGuiEngine::Current()->EnableControl(CStateMainMenu::CurrentDialog(), 0x991, CStateMainMenu::CurrentDialog() == DLG_SETUP_SINGLE);
     S4R_Log("game setup dialog 0x%X: new races checkbox %s, %s, add-on settings %s", CStateMainMenu::CurrentDialog(),
@@ -628,7 +628,7 @@ void CC_CDECL S4R_UpdateLobbyList()
             engine::IGuiEngine::Current()->SetControlVisibility(DLG_LOBBY, row[0], true);
             engine::IGuiEngine::Current()->EnableControl(DLG_LOBBY, row[0],
                                      SESSION_PLAYERS(SESSION(idx)) < SESSION_MAX_PLAYERS(SESSION(idx)));
-            if (!::addons::CAddOn::Current()->IsAvailable() && !::addons::CMissionCD2::Current()->IsAvailable())
+            if (!::addons::CAddOn::CallIsAvailable() && !::addons::CMissionCD2::CallIsAvailable())
                 engine::IGuiEngine::Current()->EnableControl(DLG_LOBBY, row[0], !(SESSION_NEEDS_ADDON(SESSION(idx)) & 1));
 
             const char *map = SESSION_MAP(SESSION(idx));
@@ -758,11 +758,11 @@ static void FillMenuTable(void)
 static int InstalledAddOnCombination(void)
 {
     int combo;
-    if (::addons::CMissionCD::Current()->IsAvailable() && ::addons::CAddOn::Current()->IsAvailable() && ::addons::CMissionCD2::Current()->IsAvailable())
+    if (::addons::CMissionCD::Current()->IsAvailable() && ::addons::CAddOn::CallIsAvailable() && ::addons::CMissionCD2::CallIsAvailable())
         combo = 7;
-    else if (::addons::CMissionCD2::Current()->IsAvailable())
-        combo = ::addons::CMissionCD::Current()->IsAvailable() ? 5 : (::addons::CAddOn::Current()->IsAvailable() ? 6 : 4);
-    else if (::addons::CAddOn::Current()->IsAvailable())
+    else if (::addons::CMissionCD2::CallIsAvailable())
+        combo = ::addons::CMissionCD::Current()->IsAvailable() ? 5 : (::addons::CAddOn::CallIsAvailable() ? 6 : 4);
+    else if (::addons::CAddOn::CallIsAvailable())
         combo = ::addons::CMissionCD::Current()->IsAvailable() ? 3 : 2;
     else
         combo = ::addons::CMissionCD::Current()->IsAvailable() ? 1 : 0;

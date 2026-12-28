@@ -306,7 +306,7 @@ void game::simulation::CCatapult::Slot3()
     CCatapultMixin *const mixinPtr = &mixin;
     const uint32_t arg2 = mixin.dword0C;
     const uint32_t arg3 = mixin.dword10;
-    ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, arg2, arg3);
+    reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(arg2), arg3);
     SetTypeRecordAndRegister();
 }
 
@@ -327,7 +327,7 @@ void game::simulation::CCatapult::Slot47()
         entry = tasks.first + count - 1;
     }
     if (entry == nullptr) {
-        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, 0xFFFFFFFFu, 0u);
+        reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, -1, 0u);
     } else {
         const uint8_t kind = entry->type;
         if (kind == 6 || kind == 7 || kind == 8) {
@@ -340,9 +340,9 @@ void game::simulation::CCatapult::Slot47()
             }
             const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(*wc) << 16) + static_cast<int32_t>(*wa));
             const uint32_t flag = (kind == 6) ? 0x200000u : 0x100000u;
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, pos, flag);
+            reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(pos), flag);
         } else {
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, 0xFFFFFFFFu, 0u);
+            reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, -1, 0u);
         }
     }
     CallStepWalk();

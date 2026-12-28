@@ -7,6 +7,8 @@
 #include "game/map/MapPosition.hpp"
 #include "WrapperTrace.hpp"
 
+bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask); /* 0x523020 */
+
 /* hook thunk of game::map::CTiling::SetVtableOnly (0x0051F3F0) */
 void CC_CDECL S4R_CTiling_SetVtableOnly();
 
@@ -480,6 +482,17 @@ public:
             reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, void *, void *, void *, void *, void *, uint32_t)>(VFUNC(this, 0))(this, width, cells, flags, table124, table128, extra, sectorFlag);
         else
             Init(width, cells, flags, table124, table128, extra, sectorFlag);
+    }
+
+    /* vtable slot 16 (0x523020; stdcall, five stack arguments, the object is not read; ret 0x14; returns al). The object is
+       Current(): the pointer at 0x5F916C starts as 0x9040F0 and nothing writes it, and the vtable 0x5F9210 is stored only by the
+       constructor 0x51F3F0. Slot 16 has one body in that vtable (vtcmp: DIRECT). */
+    static bool CallRowMaskConflict(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask)
+    {
+        S4R_COUNT_WRAPPER(CTiling_RowMaskConflict);
+        if (S4R_WRAPPER_VIRTUAL(CTiling_RowMaskConflict))
+            return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, const uint32_t *, uint32_t)>(VFUNC(Current(), 16))(Current(), x, y, count, rows, mask) != 0;
+        return S4R_RowMaskConflict523020(x, y, count, rows, mask);
     }
 
     /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC. The statistic divides by it and

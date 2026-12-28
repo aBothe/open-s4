@@ -326,7 +326,7 @@ void game::simulation::CWarShip::Slot47()
         entry = tasks.first + count - 1;
     }
     if (entry == nullptr) {
-        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, 0xFFFFFFFFu, 0u);
+        reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, -1, 0u);
     } else {
         const uint8_t kind = entry->type;
         switch (kind) {
@@ -335,7 +335,7 @@ void game::simulation::CWarShip::Slot47()
             const int16_t wa = static_cast<int16_t>(entry->x);
             const int16_t wc = static_cast<int16_t>(entry->y);
             const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(wc) << 16) + static_cast<int32_t>(wa));
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, pos, 0x200000u);
+            reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(pos), 0x200000u);
             break;
         }
         case 7:
@@ -349,13 +349,13 @@ void game::simulation::CWarShip::Slot47()
                 *wc = static_cast<int16_t>(static_cast<int32_t>(packed) >> 16);
             }
             const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(*wc) << 16) + static_cast<int32_t>(*wa));
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, pos, 0x100000u);
+            reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(pos), 0x100000u);
             break;
         }
         case 10: {
             /* 0x46D390: the zero-extended word +0x10, flag 0x600000 */
             const uint32_t pos = entry->word10;
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, pos, 0x600000u);
+            reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(pos), 0x600000u);
             break;
         }
         case 36: {
@@ -366,7 +366,7 @@ void game::simulation::CWarShip::Slot47()
             return;
         }
         default:
-            ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, 0xFFFFFFFFu, 0u);
+            reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, -1, 0u);
             break;
         }
     }

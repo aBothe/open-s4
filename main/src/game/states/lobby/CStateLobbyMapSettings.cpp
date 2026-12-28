@@ -310,12 +310,12 @@ static void AppendText(char *dst, size_t cap, const char *text)
 static bool AddOnsPresent(const ::game::CGameSettings *s)
 {
     if (s->m_4ae != 0) {
-        if (s->m_4af != 0 && !::addons::CAddOn::Current()->IsAvailable())
+        if (s->m_4af != 0 && !::addons::CAddOn::CallIsAvailable())
             return false;
-        if (!::addons::CAddOn::Current()->IsAvailable() && !::addons::CMissionCD2::Current()->IsAvailable())
+        if (!::addons::CAddOn::CallIsAvailable() && !::addons::CMissionCD2::CallIsAvailable())
             return false;
     }
-    if ((s->m_4b1 != 0 || s->m_4b0 != 0) && !::addons::CMissionCD2::Current()->IsAvailable())
+    if ((s->m_4b1 != 0 || s->m_4b0 != 0) && !::addons::CMissionCD2::CallIsAvailable())
         return false;
     return true;
 }

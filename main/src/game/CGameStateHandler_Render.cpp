@@ -322,8 +322,8 @@ bool CC_CDECL S4R_InitGfxManager()
     void        *mem = util::Alloc<CGfxManager>();
     CGfxManager *mgr = NULL;
     if (mem) {
-        bool missionCD = addons::CMissionCD2::Current()->IsAvailable() || addons::CMissionCD3::Current()->IsAvailable();
-        bool addOn     = addons::CAddOn::Current()->IsAvailable();
+        bool missionCD = addons::CMissionCD2::CallIsAvailable() || addons::CMissionCD3::Current()->IsAvailable();
+        bool addOn     = addons::CAddOn::CallIsAvailable();
         mgr            = new (mem) CGfxManager(bits == 2, addOn, missionCD);
     }
     resources::CGfxManager::Current() = mgr;

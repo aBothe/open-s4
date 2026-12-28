@@ -33,6 +33,7 @@
 #include "game/map/MapFlag.hpp"
 using io::CFile;
 #include "game/CGameSettings.hpp"
+#include "game/CMapCheck.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "UnwindGuard.hpp"
@@ -52,8 +53,7 @@ using game::CGameSettings;
 
 
 /* the map checksum (an object of the original, slot 0) */
-#define MapChecksum(a, b, c, d, e) \
-    ((int (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(CGameSettings::MapChecksumObject(), 0))(CGameSettings::MapChecksumObject(), a, b, c, d, e)
+#define MapChecksum(a, b, c, d, e) static_cast<int>(::CMapCheck::CallKeyHash(static_cast<uint32_t>(a), static_cast<uint32_t>(b), static_cast<uint32_t>(c), static_cast<uint32_t>(d), static_cast<uint32_t>(e)))
 static inline const wchar_t * GametypeAeneasW() { return reinterpret_cast<const wchar_t *>(0x0065D4E4); } /* L"Aeneas" */
 /* texts of the briefing of a loaded savegame (cleared) */
 
@@ -302,8 +302,7 @@ msvc6::MsvcWString *CGameSettings::AIPlayerName(msvc6::MsvcWString *out, int ind
  *   other values: nothing. The original has no EH frame (no fs:[0]); its string code is the library's assign. */
 void CGameSettings::ApplyMapCheckResult(int human)
 {
-    const int result = ((int(CC_THISCALL *)(void *, const char *, int, int))VFUNC(MapChecksumObject(), 1))(
-        MapChecksumObject(), m_mapFile.CStr(), m_mapChecksum, m_mapFileSize);
+    const int result = static_cast<int>(::CMapCheck::CallLookup(m_mapFile.CStr(), static_cast<uint32_t>(m_mapChecksum), static_cast<uint32_t>(m_mapFileSize)));
     if (result == 1) {
         m_listAsMultiplayer = 1;
         m_isFreeSlot[0] = 1;
@@ -950,7 +949,7 @@ void CC_THISCALL S4R_RandomizeRaces(void *self)
         if (*race != 5)
             continue;
         if ((CGameSettings::Current()->m_218 & 1) &&
-            (addons::CAddOn::Current()->IsAvailable() || addons::CMissionCD2::Current()->IsAvailable() || addons::CMissionCD3::Current()->IsAvailable())) {
+            (addons::CAddOn::CallIsAvailable() || addons::CMissionCD2::CallIsAvailable() || addons::CMissionCD3::Current()->IsAvailable())) {
             *race = crt_rand() & 3;
             if (*race == 3)
                 *race = 4;

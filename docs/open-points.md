@@ -516,14 +516,15 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
 
 ## Virtual calls and global addresses that stay (2026-12-28)
 
-Haiku agents looked at the `VFUNC` sites by folder. The calls on the three static objects (`CAIMain`, `CClipboard`,
-`CRandomMaps`, held in pointers the exe never writes) were then traced further; the `CClipboard` and `CRandomMaps` ones
-go through wrappers now. Those left stay for one of these reasons: the receiver is a `void *`, `ObjectBase` or an interface
-pointer; its class has no vtable in the RTTI (`ObjectBase`, `CConfigManager`, `CMemStream`, `CTextManager` and others), so
-`tools/vtcmp.py` cannot prove the slot; the slot has several bodies in the class family; it is a DLL or engine object; or
-the call is the `S4REBUILD_SKIP` branch of a wrapper. Unproven candidates: `CPile` slot 10 in `CEcoSector::ServeKindQueues`
-(the target comes from a role slot), `CEcoManager` slots 13 and 66 in `RecordNearObjects` (the callers call through a
-vtable and were not traced), and `CAIMain` slot 2 (only a tail-jump thunk) and slot 14 (the caller passes `eax` on).
+Calls on objects whose class is proven are direct, through wrappers that keep the raw call for `S4REBUILD_SKIP`: the static
+objects behind pointers the exe never writes (`CAIMain` excepted, see below), the two add-on objects, the catapult and
+warship mixins (slot 0). Those left stay for one of these reasons: the receiver is a `void *`, `ObjectBase` or an interface
+pointer; the slot has several bodies or is chosen at run time; it is a DLL or engine object, or one whose class is not
+proven (`CLogic` +0x20, the listener, the icon layer, the config manager, where `GetConfig` 0x5994E0 has two construction
+paths); or the call is the `S4REBUILD_SKIP` branch of a wrapper. Unproven or blocked: `CPile` slot 10 in
+`CEcoSector::ServeKindQueues`, `CEcoManager` slots 13 and 66 in `RecordNearObjects`, `CAIMain` slots 2 and 14, slot 10 of
+the soldier roles (the callers pass `eax` on from a function rebuilt as `void`). The test set does not reach the catapult,
+warship and clipboard calls.
 
 Inline `GAME_VAR` uses that were not turned into accessors are GfxEngine DLL addresses, addresses computed at run time and
 entries of constant tables. Most `GAME_VAR` uses are the bodies of accessors.

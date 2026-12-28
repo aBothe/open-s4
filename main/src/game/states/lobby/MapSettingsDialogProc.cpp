@@ -126,7 +126,7 @@ void Cmd3Action(int idx, int wParam)
 {
     switch (idx) {
     case 0: { /* 0x53DF2A: the flag is set when one of the two add-ons is available; event 0x3F */
-        const bool on = ::addons::CAddOn::Current()->IsAvailable() || ::addons::CMissionCD2::Current()->IsAvailable();
+        const bool on = ::addons::CAddOn::CallIsAvailable() || ::addons::CMissionCD2::CallIsAvailable();
         ::AddOnFlags::Bits() = on ? static_cast<uint8_t>(::AddOnFlags::Bits() | 1) : static_cast<uint8_t>(::AddOnFlags::Bits() & 0xFE);
         SendPlainEvent(0x3F);
         break;
@@ -220,7 +220,7 @@ void Cmd3Action(int idx, int wParam)
     case 32: { /* 0x53DE60: both add-ons must exist; the flag follows bit 16 of wParam; event 0x4B with the flag */
         if (::addons::CAddOn::Current() == nullptr || ::addons::CMissionCD2::Current() == nullptr)
             break;
-        if (!::addons::CAddOn::Current()->IsAvailable() && !::addons::CMissionCD2::Current()->IsAvailable())
+        if (!::addons::CAddOn::CallIsAvailable() && !::addons::CMissionCD2::CallIsAvailable())
             break;
         const bool on = ((static_cast<unsigned>(wParam) >> 16) & 1) != 0;
         ::AddOnFlags::Bits() = on ? static_cast<uint8_t>(::AddOnFlags::Bits() | 1) : static_cast<uint8_t>(::AddOnFlags::Bits() & 0xFE);
