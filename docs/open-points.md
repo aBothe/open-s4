@@ -23,9 +23,9 @@ Measured 2026-12-28 unless a row says otherwise.
 
 | Metric | Value | How it was measured |
 |---|---|---|
-| Hook table entries of `S4_Main.exe` | 7250 | `tools/unhooked.py` ("hook entries"), includes the entries made by the `CONFIG_VAR` macro |
-| Literal `{0x00...}` entries in `dllmain.cpp`, comments excluded | 7024 | grep; the other 226 of the 7250 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
-| Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7250-hook build, 2026-12-28 |
+| Hook table entries of `S4_Main.exe` | 7252 | `tools/unhooked.py` ("hook entries"), includes the entries made by the `CONFIG_VAR` macro |
+| Literal `{0x00...}` entries in `dllmain.cpp`, comments excluded | 7026 | grep; the other 226 of the 7252 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
+| Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7252-hook build, 2026-12-28 |
 | GfxEngine hook table (`GfxEngineHooks.cpp`) | 286 entries, 74 memory wipe ranges | static count, 2026-12-28 |
 | EconomyAI.dll hooks | 147 | 2026-12-27 (dated, see section 1.7) |
 | Source files under `main\src` (`.cpp`, `.h`, `.hpp`) | 2769 | `git ls-files`, including the files of the same commit |
@@ -37,7 +37,7 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
 
 | Range | Functions hooked | Code bytes hooked | Unhooked |
 |---|---|---|---|
-| 0x401000-0x59FFFF (game and engine code) | 7182 of 12079 (59.5 %) | 1,434,596 of 1,542,324 (93.0 %) | 4897 functions, 107,728 B |
+| 0x401000-0x59FFFF (game and engine code) | 7184 of 12079 (59.5 %) | 1,435,285 of 1,542,324 (93.1 %) | 4895 functions, 107,039 B |
 | 0x5A0000 to the end of `.text` (XML library, Lua core, CRT, unwind funclets) | 68 of 4392 (1.5 %) | 4836 of 93,698 (5.2 %) | 4324 functions, 88,862 B |
 
 - Ghidra's own function list only, sizes only, no gap scan, range 0x401000-0x5A0000: 1,015,092 of 1,123,435 bytes (90.4 %).
@@ -47,9 +47,9 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
 - **Method change.** The figures of 2026-12-25 (54.2 % of the functions, 81.1 % of the bytes: 6675 of 12316 and 1,280,521 of
   1,578,223) were measured on another function list, before the 252 library functions were excluded. They are not
   comparable with the table above. The jump in bytes is partly the method, not only new ports.
-- At 7250 hooks, unhooked in 0x401000-0x59FFFF by kind: static object glue 3057 (35,193 B), stubs of 16 bytes or less
-  1037 (10,028 B), other 638 (57,207 B), jump thunks 94 (543 B), unwind/catch funclets 63 (1,783 B), exception-framed 8
-  (2,974 B).
+- At 7252 hooks, unhooked in 0x401000-0x59FFFF by kind: static object glue 3057 (35,193 B), stubs of 16 bytes or less
+  1037 (10,028 B), other 638 (57,207 B), jump thunks 94 (543 B), unwind/catch funclets 63 (1,783 B), exception-framed 6
+  (2,285 B).
 - Size of the unhooked "other" and exception-framed functions in that range: 1-64 B: 506 functions, 14,517 B; 65-256 B:
   85, 10,706 B; 257-1024 B: 48, 26,608 B; over 1024 B: 7, 8,350 B.
 - **Sweep of 2026-12-28.** The 142 functions over 64 bytes were classified again (callers, data pointers, strings). The

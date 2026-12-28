@@ -121,7 +121,7 @@ State of the main program `S4_Main.exe` (game and engine code, measured on 2026-
 
 | | Functions | Share |
 |---|---|---|
-| Rewritten | 7182 of 12079 | 59.5 % |
+| Rewritten | 7184 of 12079 | 59.5 % |
 | **Not rewritten yet** | **4897** | **40.5 %** |
 
 By size the picture is further along: 93.0 % of the code bytes are rewritten, because most of the remaining functions are tiny.
