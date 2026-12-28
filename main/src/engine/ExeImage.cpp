@@ -3,6 +3,16 @@
 
 #include "engine/ExeImage.hpp"
 
+namespace {
+struct AddressPair {
+    uint32_t reference; /* in 2.50.1516 */
+    uint32_t other;
+};
+#include "engine/versions/Gold1508.inc"
+
+constexpr uint32_t kReferenceStamp = 0x3F8BE5BB; /* TimeDateStamp of 2.50.1516 */
+}
+
 /* gives every exe address a place inside the DLL (uninitialised, so it costs no file size); holds no data */
 uint8_t S4R_ExeImage[engine::kExeImageSize];
 
@@ -10,8 +20,48 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 
 namespace {
 
-/* the address in the running game of an address of 2.50.1516; the only build supported so far */
-uintptr_t Translate(uintptr_t address) { return address; }
+bool               gReference;
+const AddressPair *gPairs;
+size_t             gPairCount;
+size_t             gUnresolved;
+
+void SelectBuild()
+{
+    const uint8_t          *base = reinterpret_cast<const uint8_t *>(GetModuleHandleA(nullptr));
+    const IMAGE_DOS_HEADER *dos = reinterpret_cast<const IMAGE_DOS_HEADER *>(base);
+    const DWORD stamp = reinterpret_cast<const IMAGE_NT_HEADERS *>(base + dos->e_lfanew)->FileHeader.TimeDateStamp;
+    gReference = stamp == kReferenceStamp;
+    if (stamp == kStamp_3DE21761) {
+        gPairs = kPairs_3DE21761;
+        gPairCount = sizeof kPairs_3DE21761 / sizeof kPairs_3DE21761[0];
+    }
+}
+
+/* the last pair at or below address; null if there is none */
+const AddressPair *PairBelow(uintptr_t address)
+{
+    size_t low = 0, high = gPairCount;
+    while (low < high) {
+        const size_t middle = (low + high) / 2;
+        if (gPairs[middle].reference <= address)
+            low = middle + 1;
+        else
+            high = middle;
+    }
+    return low ? &gPairs[low - 1] : nullptr;
+}
+
+/* the address in the running game of an address of 2.50.1516, or 0 if it is not known there. An address close behind a
+   listed one is that one plus a member offset the compiler folded into it. */
+uintptr_t Translate(uintptr_t address)
+{
+    if (gReference)
+        return address;
+    const AddressPair *pair = PairBelow(address);
+    if (!pair || address - pair->reference >= 0x400)
+        return 0;
+    return pair->other + (address - pair->reference);
+}
 
 /* where S4R_ExeImage lies; code cannot name it after the patch */
 uint8_t *volatile gPlaceholder;
@@ -26,6 +76,8 @@ LONG CALLBACK RedirectExeCall(EXCEPTION_POINTERS *pointers)
     if (offset >= engine::kExeImageSize - 5)
         return EXCEPTION_CONTINUE_SEARCH;
     const uintptr_t target = Translate(engine::kExeImageBase + offset);
+    if (!target)
+        return EXCEPTION_CONTINUE_SEARCH;
     const uint32_t distance = target - (reinterpret_cast<uintptr_t>(at) + 5);
     /* the opcode last: another thread sees either the hlt or the whole jump */
     for (int i = 0; i < 4; ++i)
@@ -39,6 +91,7 @@ LONG CALLBACK RedirectExeCall(EXCEPTION_POINTERS *pointers)
 struct ExeImagePatch {
     ExeImagePatch()
     {
+        SelectBuild();
         uint8_t                *module = reinterpret_cast<uint8_t *>(&__ImageBase);
         const IMAGE_NT_HEADERS *headers = reinterpret_cast<const IMAGE_NT_HEADERS *>(module + __ImageBase.e_lfanew);
         const IMAGE_DATA_DIRECTORY &directory = headers->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_BASERELOC];
@@ -68,7 +121,11 @@ struct ExeImagePatch {
                     continue;
                 DWORD protection;
                 VirtualProtect(site, sizeof *site, PAGE_EXECUTE_READWRITE, &protection);
-                *site = Translate(engine::kExeImageBase + offset);
+                const uintptr_t translated = Translate(engine::kExeImageBase + offset);
+                if (translated)
+                    *site = translated;
+                else
+                    ++gUnresolved; /* stays in the array: reading it gives hlt bytes, calling it is logged as a fault */
                 VirtualProtect(site, sizeof *site, protection, &protection);
             }
             cursor += block->SizeOfBlock;
@@ -83,8 +140,25 @@ __attribute__((init_priority(101))) ExeImagePatch gExeImagePatch;
 
 } // namespace
 
+engine::ExeBuild engine::RunningExeBuild()
+{
+    return gReference ? ExeBuild::Reference : gPairCount ? ExeBuild::Mapped : ExeBuild::Unknown;
+}
+
+uintptr_t engine::ResolveExeAddress(uintptr_t address)
+{
+    if (gReference)
+        return address;
+    const AddressPair *pair = PairBelow(address);
+    return pair && pair->reference == address ? pair->other : 0;
+}
+
+size_t engine::UnresolvedExeAddresses() { return gUnresolved; }
+
 bool engine::IsPendingRedirect(const EXCEPTION_RECORD *record)
 {
     return record->ExceptionCode == EXCEPTION_PRIV_INSTRUCTION &&
-           reinterpret_cast<uintptr_t>(record->ExceptionAddress) - reinterpret_cast<uintptr_t>(gPlaceholder) < engine::kExeImageSize;
+           reinterpret_cast<uintptr_t>(record->ExceptionAddress) - reinterpret_cast<uintptr_t>(gPlaceholder) < engine::kExeImageSize &&
+           Translate(engine::kExeImageBase + (reinterpret_cast<uintptr_t>(record->ExceptionAddress) -
+                                              reinterpret_cast<uintptr_t>(gPlaceholder))) != 0;
 }

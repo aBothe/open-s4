@@ -60,11 +60,15 @@ before any other initialiser. Use sites stay as they are. So far the translation
 - Static constants that hold an address are `static inline const`, not `constexpr`.
 - Inline assembly names the array (`_S4R_ExeImage+0x…`; `push offset` has to be written as `.byte 0x68` and `.long`), and
   `lua.h` reaches the Lua state through it. No unrelocated operand in the DLL is an address the sources name.
-- Open: the hook-table keys (translated at install), 16 `case`/`static_assert` sites (a `case` with a 1516 literal will
-  not match a translated value), the translation table itself, and the check that no address
-  used by an installed hook is unlocated or only inferred.
-- The relocations also hold literal plus member offset (`0x5C53F4` for `0x5C53F0 + 4`): translate by the nearest
-  preceding table entry. A base biased below its table needs a look when the table is built.
+- Table: `tools/mapaddresses.py <1516 exe> <other exe> main/src --header main/src/engine/versions/<name>.inc`. The DLL
+  picks it by the exe's time stamp; hook addresses must be listed exactly. An exe without a table gets no hooks. A code
+  address is listed only if the code there matches.
+- On 1508, 7078 of 7252 hooks install; the rest are in `gold1508-left-out.txt` (11 are Mission CD 3 classes) plus
+  `WinMain`. 433 address constants of the DLL have no 1508 address.
+- Open before 1508 can be trusted: nothing checks that the installed hooks use none of those 433 constants (reading
+  one gives `hlt` bytes, calling one is logged as a fault); addresses in `.rdata`/`.data` inferred from neighbours are
+  unverified; 16 `case`/`static_assert` sites compare with 1516 values; shifted text and dialog IDs and the savegame
+  version written into our C++ are not handled; and no test has run past the CD check.
 - Convert the literal, never a macro argument: some arguments are pointers computed at run time.
 - Addresses written without the leading `00`, or built from a base and an offset, are not found by
   `tools/mapaddresses.py`.
@@ -73,4 +77,5 @@ before any other initialiser. Use sites stay as they are. So far the translation
 
 The exe is `A:\Programs\Die Siedler IV\Exe\S4_Main_1508.exe`; start it with `S4REBUILD_EXE=S4_Main_1508.exe`. It needs
 the `ddraw.dll` wrapper and, unlike 1516, the game CD: it checks for it at startup. The check is not to be bypassed, so
-the rebuilt `WinMain` stays unhooked on 1508. Not yet run past that check.
+the rebuilt `WinMain` stays unhooked on 1508. With the hooks installed the game starts and reaches the check without a
+fault. Not yet run past it.

@@ -1,0 +1,176 @@
+Hooks left out on 2.50.1508 (no function with the same code found, so the original runs), and WinMain.
+Regenerate after tools/mapaddresses.py --header.
+
+004010C0 unnamed: kind flag table at 0x681CF8 init
+00404C80 game::unnamed::ReadDwordAtFiftyEight
+00406B00 util::Crc32::AtExitNoOp
+004077C0 game::savegame::CGameChunkGeneral::Load
+00413BA0 game::unnamed::EmptyMethodWithThreeArguments
+0041A750 game::unnamed::EmptyMethodWithTwoArguments
+0041B9C0 game::unnamed::ReturnZero
+00420B40 game::unnamed::ReturnTrue
+004238F0 game::ecosector::EcoVector::EndAddress
+00423900 game::unnamed::EmptyStaticBuildingInfoOnceDestructor
+00426370 CInputProcessor::MarkWorkingAreaCells
+00437B90 unowned free function (cdecl; ret 0; returns 0; no caller)
+004485D0 unowned free function (stdcall; ret 8; empty; no caller)
+00454900 RangeConstants::Store
+0045A460 unowned free function (stdcall; ret 8; empty; no caller)
+00464790 simulation::CVikingCatapult::IgnoreArgument
+00468920 game::simulation::CTransportShip::NoOpUnreferenced
+00475020 CGroupMgr::InitializeInstance
+0047A5E0 CWarriorBehavior::InitRecordTable (static initializer; entry 0x47A5E0; body 0x47A5F0)
+0047B550 CWarriorBehavior::AlwaysSearches
+0047B560 CWarriorBehavior::AlwaysSearches
+0047B760 CWarriorBehavior::NeverKeepsTarget
+0047B770 CWarriorBehavior::NeverKeepsTarget
+0047C2B0 CWarriorBehavior::FindRangedOrFlyingTarget
+00481BC0 unnamed: zero dword pair at 0x7792C8
+00484AB0 Lua number command: message by name
+00484B90 CGameScriptManager::LookupNameValue
+00485230 game::script::CGameScriptManager::CheckVictory
+00486D80 Lua number command: event 0x263 and debug text
+00486EF0 game::script::LuaSelectControl
+00486F80 Lua TutorialResetClear
+00487010 Lua TutorialClearFlags
+00487090 Lua TutorialClearFlags
+0048E1D0 read dword at this+4
+0048E650 return first argument
+004A2060 CEffects direction stub
+004B87C0 CNetInputProcessor::SetVtableOnly
+004BBE30 CTutorial::Init
+004BC6D0 CTutorial::ClearStateTables
+004BC700 TutorialFlagsInit
+004BC800 CTutorial::ClearFlag
+004BC840 CTutorial::ClearFlag
+004C5B90 CStateGame::OnGameEnd
+004C7220 CStateGame::EmptyReturnsFalse
+004CBA70 CStateLoadType::HandleEvent
+004CE490 RandomizeRaces
+004D3780 game::states::lobby::CStateLobbyMapSettings::CompareEntries
+004D3B50 CStateLobbyMultiplayerType::HandleEvent
+004D46A0 CStateLocalType::HandleEvent
+004D4AA0 CStateMainMenu ctor
+004D51A0 CStateMainMenu::HandleEvent
+004DC080 CStateMessageBox ctor
+004DE590 CStateXMD3Briefing ctor
+004DE9B0 CStateXMD3Briefing deleting dtor
+004DE9D0 CStateXMD3Briefing dtor
+004DEA20 CStateXMD3Briefing::HandleEvent
+004DEFC0 CStateXMD3Briefing::Run
+004DF030 CStateXMD3Briefing::ShowPreview
+004DF0F0 CStateXMD3Briefing::Open
+004DF110 IGuiEngine::CreateCurrent
+004DF260 CStateXMD3Briefing::SetTexts
+004DF860 CStateXMD3Campaigns factory
+004DF8C0 CStateXMD3Campaigns ctor
+004DF980 CStateXMD3Campaigns deleting dtor
+004DF9A0 CStateXMD3Campaigns dtor
+004DF9F0 CStateXMD3Campaigns::HandleEvent
+004DFC90 CStateXMD3Campaigns::Run
+004DFD00 CStateXMD3Campaigns::Open
+004DFDA0 CCDDrive::CCDDrive
+004DFE50 CCDDrive::ProbeDrive (vtable slot 0; 0x4DFE50)
+004DFEF0 CCDDrive::SetDriveLetter (vtable slot 1; 0x4DFEF0)
+004E0050 CCDDrive::FindOnDrive (vtable slot 2; 0x4E0050)
+004E3B10 CErrorMessages::SetVtableOnly entry at 0x4E3B10 (jmp to 0x4E3B20; cdecl; ret 0)
+004E5D10 WriteSave
+004E65F0 MapAddOnsAvailable
+004E6E90 save general chunk
+004E9470 GetCampaignProgress
+004EADF0 CGameStateHandler::Init
+004EBD70 RegisterConfigTables
+004EC900 InitGfxManager
+004F0650 CMapCheck::SetVtableOnly alias
+004F0810 NegativeOnePair
+004F0830 NegativeOnePair
+004F3200 CTextMsgHandler::GetKey
+004F5030 CStringEngineEx::DtorBody
+004F5090 resources::CTextManager::ExtractStrings
+004F5250 CTextManager::Load
+004F5580 CTextManager::FillMissingWithKeyNames
+004F5620 CStringEngineEx::Lookup (slot 1; 0x4F5620)
+004F5B10 CTextMsgHandler::ShowText
+004F6660 CTextMsgHandler::PlayerClass
+004F8E50 game::ecosector::CEcoManager (slot 27; 0x4F8E50)
+004FA200 game::ecosector::CEcoManager (slot 60)
+004FBB70 game::ecosector::CEcoManager::ObjectKindIsNotThree
+00504020 agents::CAIAgentAttack::Tick (slot 1)
+00506440 agents::CAIAgentThieves::Tick (slot 1)
+005066F0 agents::CAIAgentRecruitment::Tick (slot 1)
+0050B0F0 CAIMain::Event
+0050B3F0 CAIMain::GlobalForKind (slot 13)
+0050E010 animals::MatchesCell
+0050FE10 NoOp
+0050FFB0 game::ai::CAIScripting (slot 1)
+0050FFC0 game::ai::CAIScripting (slot 2)
+00512CC0 sectors::CAINormalSectorAI::Slot9
+005136E0 sectors::CAINormalSectorAI::Slot10
+00516260 taskforce::CAITaskForceSquad::RunSubState
+005164E0 taskforce::CAITaskForceSquad::KindCount (slot 4 at 0x5164E0)
+005167F0 taskforce::CAITaskForceSquad::StepState (slot 10 at 0x5167F0)
+00516AE0 game::ai::taskforce::CAITaskForcePriests::CreateByRace
+00517830 taskforce::CTaskForceWarMachines::RunStates
+00517AB0 taskforce::CAITaskForceShamans::StepState
+00517C10 taskforce::CAITaskForce::AssignKindTable
+00519400 AStarTiling::DirectionCost
+00521270 game::map::CTiling::FloodSectorTiles
+005228D0 CTiling::ClearExcludedCellRing (vtable slot 5; 0x5228D0)
+00523160 CTiling::DoNothing (slot 17; 0x523160; one stack argument; ret 4; no-op)
+00523170 CTiling::ReturnZero (slot 18; 0x523170; returns 0)
+005257F0 CWalking::Create
+0052F840 Dialog 0x2B message procedure
+005300B0 CStateAOCampaignBonus dialog proc
+0053D690 CStateLobbyMapSettings::RefreshDialog
+0053D8F0 InitGameSetupDialog
+0053EF70 Dialog 0x14 message procedure
+00540420 MainScreenDialogProc
+00540B10 game GUI refresh dialog 0xC image
+00540B80 game::GuiTooltips dialog procedure
+00540CF0 CStateEndStatistic::UpdateStatistic
+005413E0 CStateEndStatistic::InitStatistic
+00541980 EndStatisticDialogProc
+005420B0 game clock; map name; icons and team or player table
+00542C60 CStateEcoStatistic::DialogProc
+00542FB0 game::states::addons::CStateMD2Briefing::TextIdOf
+005431F0 CStateTutorial::FillDialogTexts
+005433B0 CStateTutorial::DialogProc
+005472F0 GuiRefresh::RandomMapParameters
+00549480 CStateLobbyMultiplayerType::DialogProc
+00549750 game::states::addons::CStateXMD3Briefing::InitScroller
+00549790 CStateXMD3Briefing::InitDialog
+00549870 CStateXMD3Briefing dialog proc
+00549D10 CStateXMD3Campaigns::InitButtons
+00549D70 CStateXMD3Campaigns dialog proc
+0054E140 S4R_RefreshEyeCatcherTexts
+00551290 S4R_RefreshDialog37Images
+005530C0 S4R_RefreshDialog2EEnables
+00554030 S4R_InitGoodsControlTable
+00554560 game::GuiTooltips dialog procedure
+00554720 game::GuiTooltips dialog procedure of dialog 0x23
+00554920 GuiRefreshDialogs row records dialog 9
+00555CA0 GuiRefreshDialog11 RefreshDialog11Rows
+00555F30 Dialog 0x0B message procedure
+00557C60 GuiRefreshDialogs row records dialog 0xA
+00557E30 Dialog 0x0A message procedure
+00559150 GuiRefreshDialogs row records dialog 0xD
+0055A4B0 GuiRefreshDialogs row records dialog 0xC
+0055D780 GuiRefreshDialog1A::RefreshSliders
+0055F170 game::GuiTooltips dialog procedure of dialog 1
+00560C70 CGuiEventHandler::ReplacePanel
+005618F0 CGuiEventHandler::RefreshTypePanel
+00561B10 CGuiEventHandler::RefreshInfoPanel
+00562350 UnownedStub 0x562350 (returns true; free; unowned)
+00562C70 CGuiEventHandler::SetMenuFonts
+00571500 ReturnsConstant 0x272
+005719C0 ReturnsConstant 0x366
+0057CD00 ReturnsTrue
+0057CD10 ReturnsTrue
+0057E100 DwordAt10
+0057F3E0 CSimpleNet::StartWinsock (vtable slot 23; 0x57F3E0; WSAStartup(0x101) and an error message through slot 21 for the codes 10036; 10067; 10091 and 10092)
+00581260 darktribe::DispatchByMode
+00581BE0 NoCdFnd init
+00582000 WriteLobbyIniFile
+00586860 GfxGetImageRect
+005A3E70 lua::Tag
+005A7640 lua::EqualObj

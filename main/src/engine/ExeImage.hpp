@@ -19,6 +19,19 @@ namespace engine {
 inline constexpr uintptr_t kExeImageBase = 0x400000;
 inline constexpr size_t    kExeImageSize = 0x636000; /* SizeOfImage of 2.50.1516 */
 
+enum class ExeBuild {
+    Reference, /* 2.50.1516 */
+    Mapped,    /* a build with an address table (engine/versions) */
+    Unknown    /* no table: nothing may be installed */
+};
+ExeBuild RunningExeBuild();
+
+/* the running game's address of an address of 2.50.1516 that the table lists; 0 if it does not */
+uintptr_t ResolveExeAddress(uintptr_t address);
+
+/* how many relocated address constants of the DLL have no address in the running game */
+size_t UnresolvedExeAddresses();
+
 /* an exception that only asks for a direct call into the array to be redirected: no fault */
 bool IsPendingRedirect(const _EXCEPTION_RECORD *record);
 

@@ -8048,13 +8048,25 @@ static const hooks::Hook kHooks[] = {
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
+/* where the hook of a 2.50.1516 function goes in the running game; 0 leaves it out */
+static uintptr_t HookAddress(uintptr_t original)
+{
+    /* WinMain was rebuilt from 2.50.1516, which has no CD check: other builds keep their own */
+    if (original == 0x00582800 && engine::RunningExeBuild() != engine::ExeBuild::Reference)
+        return 0;
+    return engine::ResolveExeAddress(original);
+}
+
 static bool IsExpectedGameBuild()
 {
     BYTE             *base = (BYTE *)GetModuleHandleA(NULL);
     IMAGE_DOS_HEADER *dos  = (IMAGE_DOS_HEADER *)base;
     IMAGE_NT_HEADERS *nt   = (IMAGE_NT_HEADERS *)(base + dos->e_lfanew);
-    if (base != (BYTE *)0x400000 || nt->FileHeader.TimeDateStamp != S4_MAIN_TIMESTAMP)
+    if (base != (BYTE *)0x400000 || engine::RunningExeBuild() == engine::ExeBuild::Unknown)
         return false;
+    /* a mapped build: the table was made from that exe's code, and some first bytes hold addresses that differ */
+    if (engine::RunningExeBuild() == engine::ExeBuild::Mapped)
+        return true;
     for (size_t i = 0; i < HOOK_COUNT; i++)
         if (memcmp((void *)kHooks[i].original, kHooks[i].expected, 5) != 0) {
             S4R_Log("unexpected code at %08X (%s)", (unsigned)kHooks[i].original, kHooks[i].name);
@@ -8299,7 +8311,7 @@ static void InstallHooks()
         return;
     }
     if (!IsExpectedGameBuild()) {
-        S4R_Log("host is not S4_Main.exe build %08X: nothing installed, the original code runs", S4_MAIN_TIMESTAMP);
+        S4R_Log("no address table for this exe (or its code differs): nothing installed, the original code runs");
         return;
     }
     /* test switch (not part of the original): S4REBUILD_SKIP=name,name leaves those hooks out, so the
@@ -8324,7 +8336,7 @@ static void InstallHooks()
             g_trapping = false;
         }
     }
-    unsigned ok = 0, skipped = 0, trapped = 0;
+    unsigned ok = 0, skipped = 0, trapped = 0, unmapped = 0;
     for (size_t i = 0; i < HOOK_COUNT; i++) {
         if (IsListed(skip, kHooks[i].name)) {
             SwitchWrappersToVtable(kHooks[i].original);
@@ -8343,13 +8355,21 @@ static void InstallHooks()
             target = stub;
             trapped++;
         }
-        if (Patch(kHooks[i].original, target))
+        const uintptr_t at = HookAddress(kHooks[i].original);
+        if (!at) {
+            unmapped++;
+            continue;
+        }
+        if (Patch(at, target))
             ok++;
         else
             S4R_Log("FAILED to install %s at %08X", kHooks[i].name, (unsigned)kHooks[i].original);
     }
     SwitchSkippedWrappers(skip);
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
+    if (engine::RunningExeBuild() == engine::ExeBuild::Mapped)
+        S4R_Log("mapped exe build: %u hooks left out, %u address constants unresolved", unmapped,
+                (unsigned)engine::UnresolvedExeAddresses());
     /* the engine DLLs the game imports are loaded by now */
     engine::eventengine::S4R_InstallEventEngineHooks();
     engine::mapgenerator::S4R_InstallMapGeneratorHooks();
