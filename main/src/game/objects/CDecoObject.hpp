@@ -54,11 +54,11 @@ public:
        save: the record of 0x470B10 (the object's base part), then the version 1 and the buildOver bool. */
     void SaveInterface(msvc6::OStream &stream);
     /* 0x40DC20 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save of a deco object: SaveInterface, then the
-       version 1, playingForward, flag49 (bools), frameCount (an int) and lastTick (an unsigned short). Each field is a space, the value, a space. */
+       version 1, playingForward, stage (bools), frameCount (an int) and lastTick (an unsigned short). Each field is a space, the value, a space. */
     void Save(msvc6::OStream &stream);
     /* 0x40DB70 (thiscall, one argument: the stream; ret 4): the load of a deco object (the reverse of Save). The interface's
        load 0x40D910 (not rebuilt, called by address) reads the base part; then the version (must be 1; else the object is
-       destructed and the CBBException thrown) and playingForward, flag49, frameCount and lastTick. */
+       destructed and the CBBException thrown) and playingForward, stage, frameCount and lastTick. */
     void Load(msvc6::IStream &stream);
     /* 0x40D910 (thiscall, one argument: the stream; ret 4): the interface's load (vtable 0x5C24AC): the base part (IAnimatedEntity::LoadBase,
        0x4709C0), the version 1 and the buildOver bool. Returns the object. */
@@ -116,7 +116,8 @@ public:
     BuildOverRule buildOver; /* +0x44: see BuildOverRule */
     uint8_t  pad45[0x48 - 0x45];
     uint8_t  playingForward;  /* +0x48: a bool the load (0x40DB70) reads; StepAndDraw clears it at the top of the ping-pong and sets it at the bottom */
-    uint8_t  flag49;          /* +0x49: a bool the load (0x40DB70) reads; 1 selects the ping-pong frame walk in StepAndDraw. The derived classes (CTree, CPlant, CMushroom, CShadowHerb, CHive) use the same byte as a growth-stage index, so the name stays */
+    uint8_t  stage;          /* +0x49: the growth stage of trees, plants, mushrooms, herbs and hives; on a plain deco object the value 1 selects the ping-pong walk (IsPingPong) */
+    bool IsPingPong() const { return stage == 1; }
     uint8_t  frameCount;      /* +0x4A: the frame count of the job (the low byte of S4R_GfxObjectFrames); the modulo of the frame walk */
     uint8_t  byte4B;     /* +0x4B: a byte the debug dump writes between frameCount and lastTick (CPlant.cpp) */
     uint16_t lastTick;        /* +0x4C: the low word of the tick of the last StepAndDraw (the load 0x40DB70 reads it) */
@@ -134,7 +135,7 @@ static_assert(offsetof(CDecoObject, elementsEnd) == 0x3C, "elementsEnd");
 static_assert(offsetof(CDecoObject, elementsLimit) == 0x40, "elementsLimit");
 static_assert(offsetof(CDecoObject, buildOver) == 0x44, "buildOver");
 static_assert(offsetof(CDecoObject, playingForward) == 0x48, "playingForward");
-static_assert(offsetof(CDecoObject, flag49) == 0x49, "flag49");
+static_assert(offsetof(CDecoObject, stage) == 0x49, "stage");
 static_assert(offsetof(CDecoObject, frameCount) == 0x4A, "frameCount");
 static_assert(offsetof(CDecoObject, byte4B) == 0x4B, "byte4B");
 static_assert(offsetof(CDecoObject, lastTick) == 0x4C, "lastTick");

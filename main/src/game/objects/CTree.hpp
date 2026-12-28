@@ -43,30 +43,30 @@ public:
 
     /* 0x413240 (thiscall, one argument: the flag, its low byte; ret 4; virtual slot 28). The lookup CDecoObject::LookupWord0C
        (0x40DA00, the flag as a bool) gives r; w is the word at +0x0C. Returns r when r == w; r when buildOver (+0x44) is
-       nonzero; w when the byte flag49 (+0x49) is 1; else 0. The name is a guess. */
+       nonzero; w when the byte stage (+0x49) is 1; else 0. The name is a guess. */
     int32_t ResolveWord0C(int32_t flag);
     /* 0x412C60 (thiscall, no arguments; ret 0): sets the vtable to CTree's and runs the decorative interface's destructor */
     void Destruct();
     /* 0x412C70 (thiscall, four arguments: the source deco object, the new id, x, y; ret 0x10): the constructor of a tree. The interface
-       constructor (0x40D770) takes the source as its record; then the vtable, the word26 (the job of word0C plus flag49 = 3, from
-       0x586030), the bytes byte4A and byte24 copied from the source, flag48 = 1 and word4C = 0. Unlike the plant, no flag bit and
+       constructor (0x40D770) takes the source as its record; then the vtable, the graphicsJob (the job of word0C plus stage = 3, from
+       0x586030), the bytes frameCount and animationFrame copied from the source, playingForward = 1 and lastTick = 0. Unlike the plant, no flag bit and
        no byte4B are set. Returns this.  */
     CTree *Construct(const CDecoObject *source, int id, int x, int y);
-    /* 0x4131A0 (thiscall, one argument, not read; ret 4; virtual slot 8): the tree's per-step update. When flag49 is 3 the
-       terrain byte of the object's cell (CellIndex, the terrain pointer at 0x681E0C) is cleared. Then flag49 counts up, byte24
-       is zeroed, word26 becomes the sequence job of word0C plus flag49, byte4A the object-frames result of that frame; at flag49 4
-       the object registers for the logic update with byte4A - 1, at flag49 9 with task 0x1F. The name is a guess. */
+    /* 0x4131A0 (thiscall, one argument, not read; ret 4; virtual slot 8): the tree's per-step update. When stage is 3 the
+       terrain byte of the object's cell (CellIndex, the terrain pointer at 0x681E0C) is cleared. Then stage counts up, animationFrame
+       is zeroed, graphicsJob becomes the sequence job of word0C plus stage, frameCount the object-frames result of that frame; at stage 4
+       the object registers for the logic update with frameCount - 1, at stage 9 with task 0x1F. The name is a guess. */
     void AdvanceStage(int32_t unused);
     /* 0x413220 (thiscall, one argument, unused; ret 4; virtual slot 9): calls the object's virtual slot 8 (AdvanceStage through
        the vtable) with the argument 1. Its eax after that call is the callee's leftover (slot 8 is void); not reproduced. */
     void ForwardStep(int32_t unused);
     /* 0x412F20 (thiscall, no arguments; ret 0; virtual slot 5): the step and draw. As CHive::StepAndDraw (0x410F40), but the counter at +0x24 only
-       moves while flag49 is not 10. The kind byte of the draw record is the object's kind when flag49 is 3, else 0x10.
+       moves while stage is not 10. The kind byte of the draw record is the object's kind when stage is 3, else 0x10.
        Returns the draw record's address. The name is a guess. */
     DrawRecord *StepAndDraw();
     /* 0x412FB0 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a tree. The state byte at +0x49 selects the case
        (index table 0x413194, targets 0x413180): states 0 to 2 count the dword at +0x4C up to 0x28, then advance the state and set
-       word26 to the sequence job plus the new state; state 3 is then the cell: the level byte of the cell gets 0x71 and the cell
+       graphicsJob to the sequence job plus the new state; state 3 is then the cell: the level byte of the cell gets 0x71 and the cell
        marks are set (0x40FC10), no registration. State 4 advances, and when the fog test (the object at 0x66063C, virtual slot 8,
        with x and y) holds, plays the sound 0x60 at the position (0x4F35F0). States 9 and 10 count up to 2 (state 10 removes the
        object (0x40EA10) when the byte at +0x24 exceeds the frame count less one). Other states do nothing. Name is a guess. */
@@ -79,9 +79,9 @@ public:
        exception), the bool at +0x48, the bytes at +0x49 and +0x4A (read as shorts) and the dword at +0x4C. */
     CTree *ConstructForLoad(msvc6::IStream &stream);
     /* 0x412B40 (thiscall, five stack arguments: x, y, word0C, id, flag; ret 0x14; returns this): the constructor of a tree placed on
-       the map. The base constructor gets the flag as 0 or 1; the raw flag byte is stored at +0x49. The word26 is the job of word0C plus
-       the flag byte, byte4A its frame count, and the dword at +0x4C is zeroed. No flag bit and no byte4B are set. When the buildOver
-       byte is zero the object registers with task 0x1F; otherwise byte24 takes a random value modulo byte4A. */
+       the map. The base constructor gets the flag as 0 or 1; the raw flag byte is stored at +0x49. The graphicsJob is the job of word0C plus
+       the flag byte, frameCount its frame count, and the dword at +0x4C is zeroed. No flag bit and no byte4B are set. When the buildOver
+       byte is zero the object registers with task 0x1F; otherwise animationFrame takes a random value modulo frameCount. */
     CTree *ConstructPlaced(int x, int y, int word0C, int id, int flag);
 };
 

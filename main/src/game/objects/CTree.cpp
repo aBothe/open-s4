@@ -51,10 +51,10 @@ CTree *CTree::Construct(const CDecoObject *source, int id, int x, int y)
     msvc6::UnwindGuard base([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1C10 */
     vtbl = TREE_VTBL;
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
-    deco->flag49 = 3;
+    deco->stage = 3;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, this->type);
-    deco->graphicsJob = (uint16_t)(job + deco->flag49);
+    deco->graphicsJob = (uint16_t)(job + deco->stage);
     deco->frameCount = source->frameCount;
     deco->animationFrame = source->animationFrame;
     deco->playingForward = 1;
@@ -95,7 +95,7 @@ int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self)
 }
 
 /* 0x413240 (thiscall, one argument: the flag; ret 4; virtual slot 28): see CTree.hpp. The decorative fields are read through
-   CDecoObject (the same layout): buildOver at +0x44, flag49 at +0x49; the word at +0x0C is the one LookupWord0C falls back to. */
+   CDecoObject (the same layout): buildOver at +0x44, stage at +0x49; the word at +0x0C is the one LookupWord0C falls back to. */
 int32_t game::simulation::CTree::ResolveWord0C(int32_t flag)
 {
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
@@ -105,7 +105,7 @@ int32_t game::simulation::CTree::ResolveWord0C(int32_t flag)
         return found;
     if (static_cast<uint8_t>(deco->buildOver) != 0)
         return found;
-    if (deco->flag49 == 1)
+    if (deco->stage == 1)
         return word;
     return 0;
 }
@@ -139,20 +139,20 @@ void game::simulation::CTree::AdvanceStage(int32_t unused)
 {
     (void)unused;
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    if (deco->flag49 == 3) {
+    if (deco->stage == 3) {
         const unsigned cell = CellIndex();
         game::map::Landscape::Get().LevelBytes()[cell] = 0;
     }
     const uint32_t sequence = this->type;
-    deco->flag49 = (uint8_t)(deco->flag49 + 1);
+    deco->stage = (uint8_t)(deco->stage + 1);
     deco->animationFrame = 0;
     const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)sequence);
-    deco->graphicsJob = (uint16_t)(job + deco->flag49);
-    const uint32_t frame = (job + deco->flag49) & 0xFFFF;
+    deco->graphicsJob = (uint16_t)(job + deco->stage);
+    const uint32_t frame = (job + deco->stage) & 0xFFFF;
     deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), frame);
-    if (deco->flag49 == 4)
+    if (deco->stage == 4)
         RegisterForLogicUpdate((int)deco->frameCount - 1);
-    if (deco->flag49 == 9)
+    if (deco->stage == 9)
         RegisterForLogicUpdate(0x1F);
 }
 
@@ -163,14 +163,14 @@ void CC_THISCALL S4R_CTree_AdvanceStage(game::simulation::CTree *self, int32_t u
 }
 
 /* 0x412F20 (thiscall, no arguments; ret 0; virtual slot 5): the time dword at +0x2C takes the game tick; a nonzero difference
-   moves the counter at +0x24 modulo the period at +0x4A, but not while flag49 is 10. Then the draw record 0x732C98 is filled:
-   kind = the object's kind when flag49 is 3, else 0x10; the draw flag. Returns the record's address (mov eax, 0x732C98 at
+   moves the counter at +0x24 modulo the period at +0x4A, but not while stage is 10. Then the draw record 0x732C98 is filled:
+   kind = the object's kind when stage is 3, else 0x10; the draw flag. Returns the record's address (mov eax, 0x732C98 at
    0x412FA6). */
 game::simulation::DrawRecord *game::simulation::CTree::StepAndDraw()
 {
     CDecoObject &deco = *reinterpret_cast<CDecoObject *>(this);
-    deco.AdvanceAnimation(deco.flag49 != 10);
-    return deco.DrawImage(deco.flag49 == 3 ? static_cast<uint8_t>(kind) : 0x10, deco.animationFrame, 1);
+    deco.AdvanceAnimation(deco.stage != 10);
+    return deco.DrawImage(deco.stage == 3 ? static_cast<uint8_t>(kind) : 0x10, deco.animationFrame, 1);
 }
 
 namespace {
@@ -215,10 +215,10 @@ game::simulation::CTree *game::simulation::CTree::ConstructPlaced(int x, int y, 
     msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1BF0 */
     vtbl = TREE_VTBL;
     deco->playingForward = 1;
-    deco->flag49 = static_cast<uint8_t>(flag);
+    deco->stage = static_cast<uint8_t>(flag);
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, static_cast<int>(type));
-    deco->graphicsJob = static_cast<uint16_t>(job + deco->flag49);
+    deco->graphicsJob = static_cast<uint16_t>(job + deco->stage);
     deco->frameCount = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob));
     Counter4C(this) = 0;
     if (static_cast<uint8_t>(deco->buildOver) == 0) {
@@ -244,7 +244,7 @@ game::simulation::CTree *CC_THISCALL S4R_CTree_ConstructPlaced(game::simulation:
 void game::simulation::CTree::LogicUpdate()
 {
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    const uint8_t state = deco->flag49;
+    const uint8_t state = deco->stage;
     switch (state) {
     case 0:
     case 1:
@@ -252,7 +252,7 @@ void game::simulation::CTree::LogicUpdate()
         if (AddCounter4C(this, 1u) >= 0x28) {
             Counter4C(this) = 0;
             const uint8_t next = static_cast<uint8_t>(state + 1);
-            deco->flag49 = next;
+            deco->stage = next;
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->graphicsJob = (uint16_t)(job + next);
             if (next == 3) {
@@ -266,7 +266,7 @@ void game::simulation::CTree::LogicUpdate()
         break;
     case 4: {
         const uint8_t next = static_cast<uint8_t>(state + 1);
-        deco->flag49 = next;
+        deco->stage = next;
         Counter4C(this) = 0;
         deco->animationFrame = 0;
         const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
@@ -281,7 +281,7 @@ void game::simulation::CTree::LogicUpdate()
             const uint8_t next = static_cast<uint8_t>(state + 1);
             Counter4C(this) = 0;
             deco->animationFrame = 0;
-            deco->flag49 = next;
+            deco->stage = next;
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->frameCount = 1;
             deco->graphicsJob = (uint16_t)(job + next);
@@ -335,14 +335,14 @@ void CC_THISCALL S4R_CTree_ForwardStep(game::simulation::CTree *self, int32_t un
 }
 
 /* 0x412DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CTree.hpp). The dword at +0x4C is read as
-   a dword: the decorative word4C and the two bytes after it. */
+   a dword: the decorative lastTick and the two bytes after it. */
 void game::simulation::CTree::Dump(msvc6::OStream &os)
 {
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     deco->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
     os << ' '; os.OutBoolByte(deco->playingForward); os << ' ';
-    os << ' '; os << static_cast<int>(deco->flag49); os << ' ';
+    os << ' '; os << static_cast<int>(deco->stage); os << ' ';
     os << ' '; os << static_cast<int>(deco->frameCount); os << ' ';
     os << ' '; os << *reinterpret_cast<int32_t *>(&deco->lastTick); os << ' ';
 }
@@ -368,15 +368,15 @@ game::simulation::CTree *game::simulation::CTree::ConstructForLoad(msvc6::IStrea
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
     stream >> (bool *)(&deco->playingForward);
-    short flag49 = 0;
-    stream >> (&flag49);
-    deco->flag49 = static_cast<uint8_t>(flag49);
-    short byte4A = 0;
-    stream >> (&byte4A);
-    deco->frameCount = static_cast<uint8_t>(byte4A);
-    int32_t word4C = 0;
-    stream >> (&word4C);
-    *reinterpret_cast<int32_t *>(&deco->lastTick) = word4C; /* the original reads a dword here */
+    short stage = 0;
+    stream >> (&stage);
+    deco->stage = static_cast<uint8_t>(stage);
+    short frameCount = 0;
+    stream >> (&frameCount);
+    deco->frameCount = static_cast<uint8_t>(frameCount);
+    int32_t lastTick = 0;
+    stream >> (&lastTick);
+    *reinterpret_cast<int32_t *>(&deco->lastTick) = lastTick; /* the original reads a dword here */
     onThrow.Dismiss();
     return this;
 }

@@ -122,8 +122,8 @@ bool CC_THISCALL S4R_CHive_HasAnimalNeighbour(game::simulation::CHive *self)
 /* 0x4111B0 (thiscall, one argument, unused; ret 4; virtual slot 8): one roll of the game's random generator (CGameType at
    0xA326C0). When the upper word of the new seed is at most 0x1000 (unsigned, (seed & 0xFFFF0000) <= 0x10000000) the hive registers
    for the logic update (0x1F) and nothing else happens. Otherwise bit 0x02000000 is cleared and the predicate 0x411270 (thiscall, no
-   arguments, bool) decides the restart: true sets flag49 to 1, false to 0 and the word at +0x26 becomes the sequence job of word0C
-   plus one for false. Both paths zero byte24 and set byte4A to the object frames of word26. The name is a guess. */
+   arguments, bool) decides the restart: true sets stage to 1, false to 0 and the word at +0x26 becomes the sequence job of word0C
+   plus one for false. Both paths zero animationFrame and set frameCount to the object frames of graphicsJob. The name is a guess. */
 void game::simulation::CHive::RollSequence(int32_t unused)
 {
     (void)unused;
@@ -135,7 +135,7 @@ void game::simulation::CHive::RollSequence(int32_t unused)
     }
     RemoveFlag(ObjectFlags::Bit25);
     const bool first = HasAnimalNeighbour();
-    deco->flag49 = first ? 1 : 0;
+    deco->stage = first ? 1 : 0;
     deco->animationFrame = 0;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     uint32_t value = S4R_GfxObjectFirstJob(gfx, (int)type);
@@ -181,12 +181,12 @@ void game::simulation::CHive::LogicUpdate()
 {
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     const int32_t step = HasAnimalNeighbour() ? 3 : 1;
-    const uint8_t state = deco->flag49;
+    const uint8_t state = deco->stage;
     switch (state) {
     case 0:
         if (AddCounter4C(this, static_cast<uint32_t>(step)) >= 0x14) {
             Counter4C(this) = 0;
-            deco->flag49 = static_cast<uint8_t>(state + 1);
+            deco->stage = static_cast<uint8_t>(state + 1);
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->graphicsJob = (uint16_t)job;
             deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)job);
@@ -195,14 +195,14 @@ void game::simulation::CHive::LogicUpdate()
     case 1:
         if (AddCounter4C(this, static_cast<uint32_t>(step)) >= 0x14) {
             Counter4C(this) = 0;
-            deco->flag49 = static_cast<uint8_t>(state + 1);
+            deco->stage = static_cast<uint8_t>(state + 1);
         }
         break;
     case 2:
         if (AddCounter4C(this, static_cast<uint32_t>(step)) >= 0x14) {
             Counter4C(this) = 0;
             deco->animationFrame = 0;
-            deco->flag49 = static_cast<uint8_t>(state + 1);
+            deco->stage = static_cast<uint8_t>(state + 1);
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->graphicsJob = (uint16_t)(job + 1);
             deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 1));
@@ -214,7 +214,7 @@ void game::simulation::CHive::LogicUpdate()
         Field50(this) = remaining;
         if (remaining <= 0) {
             RemoveFlag(ObjectFlags::Bit25);
-            deco->flag49 = static_cast<uint8_t>(state + 1);
+            deco->stage = static_cast<uint8_t>(state + 1);
             deco->animationFrame = 0;
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->graphicsJob = (uint16_t)(job + 2);
@@ -226,7 +226,7 @@ void game::simulation::CHive::LogicUpdate()
         if (AddCounter4C(this, 1u) >= 0x14) {
             Counter4C(this) = 0;
             deco->animationFrame = 0;
-            deco->flag49 = static_cast<uint8_t>(state + 1);
+            deco->stage = static_cast<uint8_t>(state + 1);
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->graphicsJob = (uint16_t)(job + 3);
             deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 3));
@@ -274,13 +274,13 @@ game::simulation::CHive *game::simulation::CHive::ConstructPlaced(int x, int y, 
     vtbl = HIVE_VTBL;
     Field50(this) = 0x196;
     deco->playingForward = 1;
-    deco->flag49 = static_cast<uint8_t>(flag);
+    deco->stage = static_cast<uint8_t>(flag);
     Counter4C(this) = 0;
 
     const bool animalNear = HasAnimalNeighbour();
     uint32_t value = 0;
     if (animalNear) {
-        deco->flag49 = static_cast<uint8_t>(deco->flag49 + 1);
+        deco->stage = static_cast<uint8_t>(deco->stage + 1);
         value = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), static_cast<int>(type));
     } else {
         value = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), static_cast<int>(type)) + 1;
@@ -317,12 +317,12 @@ game::simulation::CHive *game::simulation::CHive::ConstructForLoad(msvc6::IStrea
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
     stream >> (bool *)(&deco->playingForward);
-    short flag49 = 0;
-    stream >> (&flag49);
-    deco->flag49 = static_cast<uint8_t>(flag49);
-    short byte4A = 0;
-    stream >> (&byte4A);
-    deco->frameCount = static_cast<uint8_t>(byte4A);
+    short stage = 0;
+    stream >> (&stage);
+    deco->stage = static_cast<uint8_t>(stage);
+    short frameCount = 0;
+    stream >> (&frameCount);
+    deco->frameCount = static_cast<uint8_t>(frameCount);
     int32_t counter4C = 0;
     stream >> (&counter4C);
     Counter4C(this) = counter4C;
@@ -348,7 +348,7 @@ void game::simulation::CHive::Dump(msvc6::OStream &os)
     deco->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
     os << ' '; os.OutBoolByte(deco->playingForward); os << ' ';
-    os << ' '; os << static_cast<int>(deco->flag49); os << ' ';
+    os << ' '; os << static_cast<int>(deco->stage); os << ' ';
     os << ' '; os << static_cast<int>(deco->frameCount); os << ' ';
     os << ' '; os << Counter4C(this); os << ' ';
     os << ' '; os << Field50(this); os << ' ';

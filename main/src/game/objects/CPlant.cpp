@@ -43,7 +43,7 @@ void CPlant::Destruct()
 
 /* 0x411B20 (thiscall, four arguments: the source object, the new id, x, y; ret 0x10): the constructor of a grown plant.
    The source is the interface constructor's record (0x40D770). The order of the stores is the original's: the flags, the
-   vtable, flag49, the word26 (the job of word0C plus flag49, from 0x586030), the bytes copied from the source, flag48. The
+   vtable, stage, the graphicsJob (the job of word0C plus stage, from 0x586030), the bytes copied from the source, playingForward. The
    frame has one unwind action: after the interface constructor it destructs that base. */
 CPlant *CPlant::Construct(const CDecoObject *source, int id, int x, int y)
 {
@@ -53,10 +53,10 @@ CPlant *CPlant::Construct(const CDecoObject *source, int id, int x, int y)
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
     AddFlag(ObjectFlags::Bit25);
     vtbl = PLANT_VTBL;
-    deco->flag49 = 3;
+    deco->stage = 3;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, this->type);
-    deco->graphicsJob = (uint16_t)(job + deco->flag49);
+    deco->graphicsJob = (uint16_t)(job + deco->stage);
     deco->frameCount = source->frameCount;
     deco->animationFrame = source->animationFrame;
     deco->playingForward = 1;
@@ -79,12 +79,12 @@ CPlant *CPlant::ScalarDeleting(unsigned flags)
 void CPlant::AdvanceFrames(uint8_t step)
 {
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    deco->flag49 = (uint8_t)(deco->flag49 + step);
+    deco->stage = (uint8_t)(deco->stage + step);
     this->RemoveFlag(ObjectFlags::Bit25);
     deco->animationFrame = 0;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, this->type);
-    const uint16_t frame = (uint16_t)(job + deco->flag49);
+    const uint16_t frame = (uint16_t)(job + deco->stage);
     deco->graphicsJob = frame;
     gfx = resources::CGfxManager::Current();
     deco->frameCount = (uint8_t)S4R_GfxObjectFrames(gfx, frame);
@@ -152,7 +152,7 @@ void CC_THISCALL S4R_CPlant_NoOpSlot8(game::simulation::CPlant *self, int32_t un
 game::simulation::DrawRecord *game::simulation::CPlant::StepAndDraw()
 {
     CDecoObject &deco = *reinterpret_cast<CDecoObject *>(this);
-    deco.AdvanceAnimation(deco.flag49 < 4);
+    deco.AdvanceAnimation(deco.stage < 4);
     return deco.DrawImage(0x10, deco.animationFrame, 1);
 }
 
@@ -181,7 +181,7 @@ int32_t AddCounter4C(void *obj, uint32_t add)
 } /* namespace */
 
 /* 0x4119F0 (thiscall, six stack arguments: x, y, word0C, id, byte4B, flag; ret 0x18; returns this): see CPlant.hpp. The raw flag
-   byte goes to +0x49 (the base constructor gets 0 or 1). The word26 is the job of word0C plus the flag byte. A zero byte4A
+   byte goes to +0x49 (the base constructor gets 0 or 1). The graphicsJob is the job of word0C plus the flag byte. A zero frameCount
    divides by zero here as in the original. */
 game::simulation::CPlant *game::simulation::CPlant::ConstructPlaced(int x, int y, int word0C, int id, int byte4B, int flag)
 {
@@ -191,12 +191,12 @@ game::simulation::CPlant *game::simulation::CPlant::ConstructPlaced(int x, int y
     msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1AD0 */
     vtbl = PLANT_VTBL;
     deco->playingForward = 1;
-    deco->flag49 = static_cast<uint8_t>(flag);
+    deco->stage = static_cast<uint8_t>(flag);
     deco->byte4B = static_cast<uint8_t>(byte4B);
     Counter4C(this) = 0;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, static_cast<int>(type));
-    deco->graphicsJob = static_cast<uint16_t>(job + deco->flag49);
+    deco->graphicsJob = static_cast<uint16_t>(job + deco->stage);
     deco->frameCount = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob));
     if (static_cast<uint8_t>(deco->buildOver) == 0) {
         RegisterForLogicUpdate(0x1F);
@@ -221,7 +221,7 @@ game::simulation::CPlant *CC_THISCALL S4R_CPlant_ConstructPlaced(game::simulatio
 void game::simulation::CPlant::LogicUpdate()
 {
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    const uint8_t state = deco->flag49;
+    const uint8_t state = deco->stage;
     switch (state) {
     case 0:
     case 1:
@@ -229,7 +229,7 @@ void game::simulation::CPlant::LogicUpdate()
         if (AddCounter4C(this, 1u) >= 0x1E) {
             Counter4C(this) = 0;
             const uint8_t next = static_cast<uint8_t>(state + 1);
-            deco->flag49 = next;
+            deco->stage = next;
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->graphicsJob = (uint16_t)(job + next);
             if (next == 3) {
@@ -294,7 +294,7 @@ void game::simulation::CPlant::Dump(msvc6::OStream &os)
     deco->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
     os << ' '; os.OutBoolByte(deco->playingForward); os << ' ';
-    os << ' '; os << static_cast<int>(deco->flag49); os << ' ';
+    os << ' '; os << static_cast<int>(deco->stage); os << ' ';
     os << ' '; os << static_cast<int>(deco->frameCount); os << ' ';
     os << ' '; os << static_cast<int>(deco->byte4B); os << ' ';
     os << ' '; os << *reinterpret_cast<int32_t *>(&deco->lastTick); os << ' ';
@@ -321,18 +321,18 @@ game::simulation::CPlant *game::simulation::CPlant::ConstructForLoad(msvc6::IStr
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
     stream >> (bool *)(&deco->playingForward);
-    short flag49 = 0;
-    stream >> (&flag49);
-    deco->flag49 = static_cast<uint8_t>(flag49);
-    short byte4A = 0;
-    stream >> (&byte4A);
-    deco->frameCount = static_cast<uint8_t>(byte4A);
+    short stage = 0;
+    stream >> (&stage);
+    deco->stage = static_cast<uint8_t>(stage);
+    short frameCount = 0;
+    stream >> (&frameCount);
+    deco->frameCount = static_cast<uint8_t>(frameCount);
     short byte4B = 0;
     stream >> (&byte4B);
     deco->byte4B = static_cast<uint8_t>(byte4B);
-    int32_t word4C = 0;
-    stream >> (&word4C);
-    *reinterpret_cast<int32_t *>(&deco->lastTick) = word4C; /* the original reads a dword here */
+    int32_t lastTick = 0;
+    stream >> (&lastTick);
+    *reinterpret_cast<int32_t *>(&deco->lastTick) = lastTick; /* the original reads a dword here */
     onThrow.Dismiss();
     return this;
 }

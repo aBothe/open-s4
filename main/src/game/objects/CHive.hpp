@@ -48,7 +48,7 @@ public:
     /* 0x410B70 (thiscall, five arguments: x, y, word0C, id, flag; ret 0x14; returns this): the constructor of a new hive. The base
        constructor CDecoObject::ConstructBase (0x40D640) runs first with flag as 0 or 1; its unwind action is DestructInterface. Then the
        vptr, +0x50 = 0x196, the bool 1 at +0x48, the byte flag at +0x49, the dword at +0x4C = 0. The predicate 0x411270 picks the
-       sequence job: true adds 1 to +0x49 and uses the job of word0C; false keeps +0x49 and uses the job plus 1. Then word26, the frame
+       sequence job: true adds 1 to +0x49 and uses the job of word0C; false keeps +0x49 and uses the job plus 1. Then graphicsJob, the frame
        count into +0x4A, the registration with 0x1F and byte +0x24 = 0. Name is a guess. */
     CHive *ConstructPlaced(int x, int y, int word0C, int id, int flag);
     /* 0x410CF0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, the mirror of CPlant::ConstructForLoad.

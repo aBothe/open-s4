@@ -58,7 +58,7 @@ public:
        and the dword at +0x4C. */
     CShadowHerb *ConstructForLoad(msvc6::IStream &stream);
     /* 0x412100 (thiscall, five stack arguments: x, y, word0C, id, unused; ret 0x14; returns this): the placed constructor. The base
-       constructor gets the flag 0; the fifth argument is not read. The job word at +0x26, flag48 1, flag49 0, the frame count byte
+       constructor gets the flag 0; the fifth argument is not read. The job word at +0x26, playingForward 1, stage 0, the frame count byte
        at +0x4A and the dword at +0x4C = 0; then it registers with the frame count as task. */
     CShadowHerb *ConstructPlaced(int x, int y, int word0C, int id, int unused);
 };

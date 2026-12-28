@@ -530,3 +530,9 @@ The scan for thunks that leave less in eax than their callers read covers direct
 not a caller that passes eax on to its own caller. `CShamanRole::TakeJob` (slot 10) is a `void` thunk whose eax
 `CSoldierRole::RoleStep` returns; the original's value differs per path and no reader of it is known.
 
+## Numbered member names that stay (2026-12-28)
+
+About 220 members are still named after their offset (`field04`, `word26`, `byte17C`). Haiku agents traced their readers
+and writers in the class functions of the original: most are only constructed, loaded, saved or dumped without a label, so
+nothing shows their meaning. The scans did not cover every subclass or unhooked function. Many new names are inferred from
+use; unchanged object code does not show that a name is right.

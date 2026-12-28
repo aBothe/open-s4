@@ -73,7 +73,7 @@ public:
        first (CDecoObject::InterfaceLoad); then the vptr, and the version (must be 1; else the invalid-map exception). */
     CStone *ConstructForLoad(msvc6::IStream &stream);
     /* 0x412690 (thiscall, five stack arguments: x, y, word0C, count, id; ret 0x14; returns this): the constructor of a stone placed on
-       the map. The base constructor gets the flag 1 and the id (the fifth argument); the job of word0C goes to word26 and the count
+       the map. The base constructor gets the flag 1 and the id (the fifth argument); the job of word0C goes to graphicsJob and the count
        (the fourth argument, low byte) to the health byte at +0x21. The callers pass (x, y, word0C, count, id). */
     CStone *ConstructPlaced(int x, int y, int word0C, int count, int id);
 };

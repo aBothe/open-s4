@@ -24,13 +24,13 @@ public:
     CMushroom *ScalarDeleting(unsigned flags);
 
     /* 0x4114D0 (thiscall, four arguments: the record, the id, x, y; ret 0x10; returns this): the mushroom's constructor. The
-       interface's constructor (CDecoObject::InterfaceConstruct), the vtable 0x5C2910, flag48 = 1, flag49 = 3, byte24 and byte4A
-       from the record (+0x24, +0x4A), the sequence job word26 = GfxObjectFirstJob(word0C) + flag49. The original's exception frame that
+       interface's constructor (CDecoObject::InterfaceConstruct), the vtable 0x5C2910, playingForward = 1, stage = 3, animationFrame and frameCount
+       from the record (+0x24, +0x4A), the sequence job graphicsJob = GfxObjectFirstJob(word0C) + stage. The original's exception frame that
        only restores the chain is not reproduced. */
     CMushroom *Construct(const uint8_t *record, int id, int x, int y);
     /* 0x4113B0 (thiscall, five arguments: x, y, word0C, id, flag; ret 0x14; returns this): the constructor of a new mushroom placed by
        the map. CDecoObject::ConstructBase (0x40D640, flag 0 or 1) runs first; then the vptr, the bool 1 at +0x48, the raw flag byte at +0x49,
-       the dword at +0x4C = 0, word26 = the sequence job of word0C plus the flag byte, byte +0x4A = the frame count of word26. With a zero
+       the dword at +0x4C = 0, graphicsJob = the sequence job of word0C plus the flag byte, byte +0x4A = the frame count of graphicsJob. With a zero
        flag byte the object registers with 0x1F and byte +0x24 = 0. Otherwise one step of the shared random (CStateGame +0x4C) sets byte
        +0x24 to (seed >> 16) modulo the frame count and bit 0x02000000 is set. Name is a guess. */
     CMushroom *ConstructPlaced(int x, int y, int word0C, int id, int flag);
@@ -42,7 +42,7 @@ public:
     int32_t ReturnOne(int32_t unused);
     /* 0x411900 (thiscall, one argument, unused; ret 4; virtual slot 8): one step of the mushroom's sequence. The same
        instructions as CPlant::AdvanceFrames (0x411FF0) with step 1: the flag at +0x49 is counted up, bit 0x02000000 of field14
-       is cleared, the counter at +0x24 is zeroed, word26 = the sequence job of word0C plus the flag, byte4A = the object's
+       is cleared, the counter at +0x24 is zeroed, graphicsJob = the sequence job of word0C plus the flag, frameCount = the object's
        frame count of that word, the dword at +0x4C is zeroed, and the logic update is registered with 0x1F. The name is a guess. */
     void AdvanceFrames(int32_t unused);
     /* 0x411560 (thiscall, no arguments; ret 0): sets the vtable to CMushroom's and runs the decorative interface's destructor */
@@ -53,7 +53,7 @@ public:
     DrawRecord *StepAndDraw();
     /* 0x411810 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a mushroom. The state byte at +0x49 (above 4
        does nothing) selects the case (jump table 0x4118EC). States 0 to 2 count the dword at +0x4C up to 5, then advance the state
-       and set word26 to the sequence job plus the new state; state 3 sets the cell marks (0x40FC10) and returns without the
+       and set graphicsJob to the sequence job plus the new state; state 3 sets the cell marks (0x40FC10) and returns without the
        registration; state 3 reached by the counter zeroes +0x4C; state 4 counts the byte at +0x24 and removes the object (0x40EA10)
        at the frame count. Name is a guess. */
     void LogicUpdate();

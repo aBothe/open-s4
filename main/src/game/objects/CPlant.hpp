@@ -47,18 +47,18 @@ public:
     void Destruct();
     /* 0x411B20 (thiscall, four arguments: the source deco object, the new id, x, y; ret 0x10): the constructor of a plant that grows
        out of a source object (CDecoObjects::UpdateCell calls it by address). The interface constructor (0x40D770) takes the source
-       as its record; then bit 0x02000000 of the flags, the vtable, flag49 = 3, word26 = the sequence job of word0C plus 3, and the
-       source's byte4A, byte24 and byte4B; flag48 = 1 and word4C = 0. Returns this.  */
+       as its record; then bit 0x02000000 of the flags, the vtable, stage = 3, graphicsJob = the sequence job of word0C plus 3, and the
+       source's frameCount, animationFrame and byte4B; playingForward = 1 and lastTick = 0. Returns this.  */
     CPlant *Construct(const CDecoObject *source, int id, int x, int y);
     /* 0x4119F0 (thiscall, six stack arguments: x, y, word0C, id, byte4B, flag; ret 0x18; returns this): the constructor of a plant
        placed on the map. The base constructor gets the flag as 0 or 1. The flag byte is stored at +0x49, byte4B at +0x4B. When the
-       buildOver byte is nonzero the bit 0x02000000 is set and byte24 takes a random value modulo byte4A; when it is zero the object
+       buildOver byte is nonzero the bit 0x02000000 is set and animationFrame takes a random value modulo frameCount; when it is zero the object
        registers for the logic update with task 0x1F. */
     CPlant *ConstructPlaced(int x, int y, int word0C, int id, int byte4B, int flag);
 
-    /* 0x411FF0 (thiscall, one argument: the step, a byte; ret 4; void): virtual slot 9. Adds the step to the decorative flag49,
-       clears bit 0x02000000 of field14 and byte24, sets word26 to the sequence job's frame (S4R_GfxObjectFirstJob of word0C) plus flag49,
-       stores the byte the object-frames call returns at byte4A, zeroes the dword at +0x4C and registers for the logic update
+    /* 0x411FF0 (thiscall, one argument: the step, a byte; ret 4; void): virtual slot 9. Adds the step to the decorative stage,
+       clears bit 0x02000000 of field14 and animationFrame, sets graphicsJob to the sequence job's frame (S4R_GfxObjectFirstJob of word0C) plus stage,
+       stores the byte the object-frames call returns at frameCount, zeroes the dword at +0x4C and registers for the logic update
        (bit 0x1F). The name is a guess. */
     void AdvanceFrames(uint8_t step);
 
@@ -67,7 +67,7 @@ public:
     DrawRecord *StepAndDraw();
     /* 0x411EA0 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a plant. The state byte at +0x49 selects the
        case (jump table 0x411FD8); state 3 and states above 5 do nothing. States 0 to 2 count the dword at +0x4C up to 0x1E: then
-       the state advances, word26 is the sequence job plus the new state; state 3 sets bit 0x02000000, sets the cell marks
+       the state advances, graphicsJob is the sequence job plus the new state; state 3 sets bit 0x02000000, sets the cell marks
        (0x40FC10) and returns. Otherwise, with bit 0x00100000 of the flags, the registration takes the delay (the anchor word of
        0x5D78A8 times 31, plus 127, shifted by 8); without it the registration is 0x1F. States 4 and 5 count up to 0x1E, then remove
        the object (0x40EA10) for the types 0xD1 and 0xD2 and when the byte at +0x24 reaches the frame count. Name is a guess. */
