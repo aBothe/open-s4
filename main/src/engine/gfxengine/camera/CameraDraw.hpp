@@ -12,7 +12,7 @@ namespace engine::gfxengine::camera {
 class CameraDraw {
 public:
     /* 0x18C2C240: cdecl, two stack arguments, returns bool in al */
-    static bool Run(uint32_t arg1, uint32_t arg2);
+    static bool Run(uint32_t scrollX, uint32_t scrollY);
 
 private:
     /* SetupView's results: go on to the body, or return true at once */
@@ -21,7 +21,7 @@ private:
 
     /* returns false when the draw returns false at once; otherwise true, with enterBody set when the body must run */
     static bool Prologue(bool &enterBody);
-    static int SetupView(uint32_t arg2, landscape::ViewFrame &f);
+    static int SetupView(uint32_t scrollY, landscape::ViewFrame &f);
 };
 
 } // namespace engine::gfxengine::camera

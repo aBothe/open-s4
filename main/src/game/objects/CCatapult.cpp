@@ -50,7 +50,8 @@ inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(0x5
 /* the byte global at 0x732BB0 added to the health step (its name is not known) */
 inline const uint8_t &HealthStepByte() { return *reinterpret_cast<const uint8_t *>(0x732BB0u); }
 /* the dword global at 0x5CB7F8 read by Slot36 (its name is not known) */
-inline const uint32_t &GlobalDwordAt5CB7F8() { return *reinterpret_cast<const uint32_t *>(0x005CB7F8u); }
+/* the dword at 0x5CB7F8 added to the catapult's timer (lastTickD0): the name is a guess from that use */
+inline const uint32_t &CatapultTimerInterval() { return *reinterpret_cast<const uint32_t *>(0x005CB7F8u); }
 
 }
 
@@ -322,8 +323,8 @@ void game::simulation::CCatapult::Slot3()
 {
     CCatapultMixin *const mixinPtr = &mixin;
     const uint32_t arg2 = mixin.dword0C;
-    const uint32_t arg3 = mixin.dword10;
-    reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(arg2), arg3);
+    const uint32_t flags = mixin.dword10;
+    reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(arg2), flags);
     SetTypeRecordAndRegister();
 }
 
@@ -494,7 +495,7 @@ void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self,
 void game::simulation::CCatapult::Slot36()
 {
     const uint8_t *counter = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
-    const uint32_t base = GlobalDwordAt5CB7F8();
+    const uint32_t base = CatapultTimerInterval();
     const uint32_t currentTick = *reinterpret_cast<const uint32_t *>(counter + 0x20);
     if (lastTickD0 + base < currentTick) {
         LoadFromNeighbourPile();

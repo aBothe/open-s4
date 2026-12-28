@@ -31,8 +31,8 @@
 
 namespace {
 
-/* the dword global at 0x5CA4DC, added to the ship's timer (its name is not known) */
-inline const uint32_t &GlobalDwordAt5CA4DC() { return *reinterpret_cast<const uint32_t *>(0x005CA4DCu); }
+/* the dword global at 0x5CA4DC, added to a ship's timer (timerA4); the same global as CTransportShip reads. The name is a guess */
+inline const uint32_t &ShipTimerInterval() { return *reinterpret_cast<const uint32_t *>(0x005CA4DCu); }
 /* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
 inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(0x005D78ACu); }
 
@@ -157,7 +157,7 @@ void game::simulation::CWarShip::Slot36()
     const uint8_t slotResult = static_cast<uint8_t>(CallHasByte6B());
     const uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
     const uint32_t threshold = timerA4
-        + GlobalDwordAt5CA4DC();
+        + ShipTimerInterval();
     if (threshold < clock) {
         LoadFromNearbyPile();
         const uint32_t object = FindNearbyMarkedObject();

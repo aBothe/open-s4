@@ -9,6 +9,6 @@
  * arg4: low byte = player (1-based; the player count is CPlayerManager::NumPlayers), second byte = spell (0..255),
  *       high word = argHighWord. arg5: low word and high word. When the player is out of 1..NumPlayers, returns the count
  *       (the original leaves it in eax) and does nothing else. */
-int32_t CC_CDECL S4R_PriestSpellEvent_4B7850(uint32_t objectId, uint32_t arg4, uint32_t arg5);
+int32_t CC_CDECL S4R_PriestSpellEvent_4B7850(uint32_t objectId, uint32_t playerSpellWord, uint32_t arg5);
 
 #endif

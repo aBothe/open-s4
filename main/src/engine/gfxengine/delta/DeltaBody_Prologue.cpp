@@ -180,9 +180,9 @@ computeScroll:
      * arguments [esp+0xC8] (pushed last, the first argument), [esp+0xC4] and 1 */
     esi = LoadWord(esi, 0x38);                             /* mov esi,[esi+0x38] */
     {
-        void *arg1 = &S[0xC8 / 4];                         /* lea ecx,[esp+0xcc] after the push of 1 */
-        void *arg2 = &S[0xC4 / 4];                         /* lea eax,[esp+0xc4] before the pushes */
-        eax = (int32_t)((LockFn)((void **)AddrPtr(LoadWord(esi, 0)))[0x1C / 4])(AddrPtr(esi), arg1, arg2, 1u);
+        void *firstOutPointer = &S[0xC8 / 4];              /* lea ecx,[esp+0xcc] after the push of 1 */
+        void *secondOutPointer = &S[0xC4 / 4];             /* lea eax,[esp+0xc4] before the pushes */
+        eax = (int32_t)((LockFn)((void **)AddrPtr(LoadWord(esi, 0)))[0x1C / 4])(AddrPtr(esi), firstOutPointer, secondOutPointer, 1u);
     }
     if (eax == 0) goto setGrid;                          /* test eax,eax; je */
     ReportError((uint32_t)eax, "LockLandscapeSurfaceForSoftwareRendering");   /* LockLandscapeSurfaceForSoftwareRendering */

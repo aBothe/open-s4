@@ -83,11 +83,11 @@ bool Draw::Prologue(bool &enterBody)
 }
 
 /*
- * Batch 2: the view setup, 0x18C231A5..0x18C234EE. arg2 is the original's [esp+0x108].
+ * Batch 2: the view setup, 0x18C231A5..0x18C234EE. scrollY is the original's [esp+0x108].
  * Returns kViewReturnTrue when the original returns 1 at 0x18C23490; kViewDispatch when it falls
  * through to the dispatch at 0x18C234EE (the Direct3D path at 0x18C23620 or the software draw at 0x18C23529).
  */
-int Draw::SetupView(uint32_t arg2, ViewFrame &f)
+int Draw::SetupView(uint32_t scrollY, ViewFrame &f)
 {
     /* 0x18C231A5..0x18C231F6: the view scale and the y/x offsets */
     uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
@@ -104,7 +104,7 @@ int Draw::SetupView(uint32_t arg2, ViewFrame &f)
 
     /* 0x18C23201..0x18C2322E: the column argument and the row range */
     int32_t quotient = ((int32_t)((uint32_t)RenderConfig().height << 16) + offX) / offX;   /* eax */
-    int32_t columnArgument = (int32_t)arg2;
+    int32_t columnArgument = (int32_t)scrollY;
     int32_t rowsEnd = quotient + columnArgument + 2;           /* ecx */
     f.colStart = -(W / 2);
     f.rowStart = W / 2;
@@ -243,8 +243,8 @@ int Draw::SetupView(uint32_t arg2, ViewFrame &f)
     return kViewDispatch;
 }
 
-/* 0x18C230F0 (rebuilt as a whole). arg1 is [P+0x104], arg2 is [P+0x108] */
-bool Draw::Run(uint32_t arg1, uint32_t arg2)
+/* 0x18C230F0 (rebuilt as a whole). scrollX is [P+0x104], scrollY is [P+0x108] */
+bool Draw::Run(uint32_t scrollX, uint32_t scrollY)
 {
     /* 0x18C230F0..0x18C231A5: the prologue; a false or early true returns the value of the original */
     bool enterBody = false;
@@ -254,11 +254,11 @@ bool Draw::Run(uint32_t arg1, uint32_t arg2)
 
     /* 0x18C231A5..0x18C234EE: the view setup, which ends at the dispatch */
     ViewFrame f = {};
-    if (SetupView(arg2, f) == kViewReturnTrue)
+    if (SetupView(scrollY, f) == kViewReturnTrue)
         return true;                                       /* 0x18C23490: mov al,1 */
 
     Body draw;
-    draw.State().Load(f, arg1, arg2, LayerCells());
+    draw.State().Load(f, scrollX, scrollY, LayerCells());
 
     /* 0x18C2351B: bit 0 of the mode byte picks the Direct3D entry of the body (0x18C23620) */
     if (LandscapeHardwareActive())

@@ -9,6 +9,7 @@
 /* CPriestRole.cpp - CPriestRole (CPriestRole.hpp): 0x452490 (QueueStep, slot 9), 0x4521E0 (LogicStep, slot 10), 0x452030 (Dump, slot 1),
    0x452510 (HandleEvent, slot 14), 0x4520D0 (Assign, slot 11), 0x451EA0 (ScalarDelete, slot 2), 0x451E80 (RoleId, slot 18),
    0x451E90 (Slot0Value, slot 0), 0x4520C0 (WalkRegister, slot 3), 0x452840 (Slot27Value, slot 27) */
+#include "CFutureEvents.hpp"
 #include "s4.h"
 #include "game/CPlayerManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
@@ -307,9 +308,8 @@ int32_t PriestSpellCast::AffectInArea(uint32_t playerMask, uint32_t classBits, g
         if (found->HasFlag(effectBit))
             continue;
         found->AddFlag(effectBit);
-        void *net = game::simulation::CLogic::Current()->objectAt20;
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, uint32_t))VFUNC(net, 3))(
-            net, 1, time, found->id, 0, game::simulation::Bits(effectBit));
+        game::simulation::CLogic::Current()->futureEvents->CallSchedule(FutureEventKind::Slot1, static_cast<uint32_t>(time), static_cast<uint32_t>(found->id), 0u,
+            game::simulation::Bits(effectBit));
         if (unitEffect != 0)
             game::simulation::CLogic::Current()->effects->PlaceResourceEntry(unitEffect, 0, search.foundX, search.foundY, 0, 0, 0);
         if (++affected >= amount)

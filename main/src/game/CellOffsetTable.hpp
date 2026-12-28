@@ -11,6 +11,8 @@ namespace game {
 struct CellOffsetTable {
     /* 0x66E6ED: the first step of the table (dx at -1, dy at 0); the steps follow at 4 bytes each */
     static const int8_t *Steps() { return reinterpret_cast<const int8_t *>(0x0066E6ED); }
+    /* 0x66E87D: the end of the table of steps (100 steps of 4 bytes from Steps()); the scans run while below it */
+    static const int8_t *StepsEnd() { return reinterpret_cast<const int8_t *>(0x0066E87D); }
     /* 0x66E5C6: the number of steps after the first one (the ferry scan is inclusive: 0..count) */
     static uint16_t &StepCount() { return GAME_VAR(uint16_t, 0x0066E5C6); }
     /* 0x66E5BE: the index of the last step of the ring of a radius (a word per radius at +4 * radius; the ring is scanned

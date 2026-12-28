@@ -131,9 +131,9 @@ bool CC_STDCALL HookIsGuiMode(IGfxEngine *self) { return RebuiltGfxEngine::From(
 int CC_STDCALL HookGetGfxMode(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetGfxMode(); }
 
 /* 0x18C25610: the landscape delta draw, cdecl, two stack arguments (delta/) */
-bool CC_CDECL HookDeltaDraw(uint32_t arg1, uint32_t arg2) { return delta::DeltaBody::Draw(arg1, arg2); }
+bool CC_CDECL HookDeltaDraw(uint32_t x, uint32_t y) { return delta::DeltaBody::Draw(x, y); }
 /* 0x18C230F0: the landscape draw, cdecl, two stack arguments (landscape/Draw.cpp) */
-bool CC_CDECL HookLandscapeDraw(uint32_t arg1, uint32_t arg2) { return landscape::Draw::Run(arg1, arg2); }
+bool CC_CDECL HookLandscapeDraw(uint32_t scrollX, uint32_t scrollY) { return landscape::Draw::Run(scrollX, scrollY); }
 int CC_STDCALL HookGetOutputWidth(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetOutputWidth(); }
 int CC_STDCALL HookGetOutputHeight(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetOutputHeight(); }
 bool CC_STDCALL HookIsGfxEngineRebuilded(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsGfxEngineRebuilded(); }
@@ -205,7 +205,7 @@ void CC_CDECL HookLandscapeGridSet(uint32_t mode, int32_t columnsPlusOne, int32_
     landscape::Grid::Set(mode, columnsPlusOne, rowsPlusOne, flags);
 }
 /* 0x18C2C240: the camera window draw, cdecl, two stack arguments (camera/CameraDraw.cpp) */
-bool CC_CDECL HookCameraDraw(uint32_t arg1, uint32_t arg2) { return camera::CameraDraw::Run(arg1, arg2); }
+bool CC_CDECL HookCameraDraw(uint32_t scrollX, uint32_t scrollY) { return camera::CameraDraw::Run(scrollX, scrollY); }
 /* 0x18C27780: thiscall with an unused this and one unused stack argument (ret 4) */
 void CC_STDCALL HookVertexTemplates(uint32_t arg) { landscape::VertexTemplates::Build(arg); }
 /* 0x18C27890: no stack arguments (this is unused) */
@@ -560,10 +560,10 @@ bool CC_THISCALL HookSoftwareRenderInit(engine::gfxengine::GfxDevice *device)
 }
 
 /* 0x18C15C70: thiscall on the colour object, three stack arguments (ret 0xC) */
-uint32_t CC_THISCALL HookLandscapeColourLookup(engine::gfxengine::LandscapeColourRamps *self, uint32_t arg1,
-                                               uint32_t arg2, uint32_t arg3)
+uint32_t CC_THISCALL HookLandscapeColourLookup(engine::gfxengine::LandscapeColourRamps *self, uint32_t flag,
+                                               uint32_t lowBits, uint32_t nextBits)
 {
-    return self->Lookup(arg1, arg2, arg3);
+    return self->Lookup(flag, lowBits, nextBits);
 }
 /* 0x18C2E810: cdecl, one stack argument (the format) */
 void CC_CDECL HookSetColourConstants(uint32_t format) { engine::gfxengine::landscape::SoftwareTriangle::SetColourConstants(format); }

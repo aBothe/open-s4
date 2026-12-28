@@ -1036,7 +1036,7 @@ uint8_t CEcoManager::Slot76(SectorTarget *target, uint32_t id)
    when the message id is 0x13A3 the third argument is packed with the fourth into one dword and the sixth is the last value (otherwise
    the third and the fourth are stored as they are). The byte at +0x1E is the low byte of the fifth argument, and the last dword is 0 for
    0x13A3 and 1 otherwise. Returns 0. */
-uint32_t CEcoManager::Slot70(SectorStatusRequest *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+uint32_t CEcoManager::Slot70(SectorStatusRequest *request, uint32_t messageId, uint32_t wParam, uint32_t lParam, uint32_t arg5, uint32_t arg6)
 {
     if (DebugLogEntry *entry = NextDebugLogEntry()) {
         entry->textAddress = kSendNetMessageText;
@@ -1047,11 +1047,11 @@ uint32_t CEcoManager::Slot70(SectorStatusRequest *request, uint32_t messageId, u
     event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
     event[1] = messageId;
     if (messageId == kNetMessageId) {
-        event[2] = ((arg3 & 0xFFFF) << 16) | (arg4 & 0xFFFF);
+        event[2] = ((wParam & 0xFFFF) << 16) | (lParam & 0xFFFF);
         event[3] = arg6;
     } else {
-        event[2] = arg3;
-        event[3] = arg4;
+        event[2] = wParam;
+        event[3] = lParam;
     }
     event[4] = NodeLinkValue();
     event[7] = (arg5 & 0xFF) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the low byte of the fifth argument */
@@ -1886,20 +1886,20 @@ uint32_t CEcoManager::DecrementLiveCount()
 }
 
 /* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
-   object as the stack argument) and its result t indexes two entries: B1 = Index(t, arg2) and B2 = Index(t, arg4), where Index
+   object as the stack argument) and its result t indexes two entries: B1 = Index(t, firstColumn) and B2 = Index(t, secondColumn), where Index
    is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
    does. When HexDistance of the offset from pos1 to pos2 is below 5 the test is true. Otherwise it is false when one of four
    bounds fails and true when none fails. Positions are packed: x in the low word, y in the high word (signed). The four signed
    bytes of an entry are read at +0..+3. The SEH frame of 0x4F70D0 is not rebuilt in this file. */
-bool CEcoManager::PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
+bool CEcoManager::PairBoundsTest(void *object, uint32_t firstColumn, uint32_t pos1, uint32_t secondColumn, uint32_t pos2)
 {
     void *vptr = *reinterpret_cast<void *const *>(object);
     void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x88);
     const uint32_t t = static_cast<uint32_t>(
         reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *)>(slot)(vptr, object));
 
-    const int8_t *const b1 = reinterpret_cast<const int8_t *>(CEcoManager::Singleton()->TableEntry(t, arg2));
-    const int8_t *const b2 = reinterpret_cast<const int8_t *>(CEcoManager::Singleton()->TableEntry(t, arg4));
+    const int8_t *const b1 = reinterpret_cast<const int8_t *>(CEcoManager::Singleton()->TableEntry(t, firstColumn));
+    const int8_t *const b2 = reinterpret_cast<const int8_t *>(CEcoManager::Singleton()->TableEntry(t, secondColumn));
 
     const int32_t x1 = static_cast<int32_t>(pos1 & 0xFFFFu);
     const int32_t y1 = static_cast<int32_t>(pos1) >> 16;
@@ -2239,9 +2239,9 @@ uint8_t CC_THISCALL S4R_CEcoManager_Slot76(void *target, uint32_t id)
     return CEcoManager::Slot76(reinterpret_cast<CEcoManager::SectorTarget *>(target), id);
 }
 
-uint32_t CC_STDCALL S4R_CEcoManager_Slot70(void *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+uint32_t CC_STDCALL S4R_CEcoManager_Slot70(void *request, uint32_t messageId, uint32_t wParam, uint32_t lParam, uint32_t arg5, uint32_t arg6)
 {
-    return CEcoManager::Slot70(reinterpret_cast<CEcoManager::SectorStatusRequest *>(request), messageId, arg3, arg4, arg5, arg6);
+    return CEcoManager::Slot70(reinterpret_cast<CEcoManager::SectorStatusRequest *>(request), messageId, wParam, lParam, arg5, arg6);
 }
 
 uint32_t CC_STDCALL S4R_CEcoManager_Slot69(void *request, uint32_t buildingId)
@@ -2373,9 +2373,9 @@ bool CC_THISCALL S4R_CEcoManager_Slot50(CEcoManager *, const void *object, uint3
     return CEcoManager::Slot50(object, x, y);
 }
 
-bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
+bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t firstColumn, uint32_t pos1, uint32_t secondColumn, uint32_t pos2)
 {
-    return CEcoManager::PairBoundsTest(object, arg2, pos1, arg4, pos2);
+    return CEcoManager::PairBoundsTest(object, firstColumn, pos1, secondColumn, pos2);
 }
 
 /* 0x4F7130 (thiscall, ret 8): the table entry thunk; not a vtable slot, so only the address hook uses it */

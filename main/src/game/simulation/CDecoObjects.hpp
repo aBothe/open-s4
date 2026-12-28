@@ -125,10 +125,10 @@ public:
        clears bit 0x40 (and bit 2 at (x, y) when the record's flag is set) and calls the tiling object's slots 5 and 6 for pileFlag. */
     void ClearKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag);
 
-    /* 0x40E730 (thiscall, five stack arguments: x, y, kind, pileFlag, a5; ret 0x14): true when the cell (x, y) and the cells of the kind's
+    /* 0x40E730 (thiscall, five stack arguments: x, y, kind, pileFlag, endBOffset; ret 0x14): true when the cell (x, y) and the cells of the kind's
        ring (the offsets between the record's words) are inside the map and free of the blocking flags (flag bits 0x7B); pileFlag == 0 also
        wants the word table (0x6829A4) at (x, y) to be zero. The eax of the original is a bool (al). */
-    bool TestKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, uint32_t a5);
+    bool TestKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, uint32_t endBOffset);
 
     /* 0x4105E0 (thiscall on this, three stack arguments: x, y, flag; ret 0xC; returns eax): the id of the cell (x, y) is read from the
        id table 0x6829A4 (index y * width + x). A zero id returns 0. An id whose object is missing or not a deco object (kind 0x20)
@@ -140,7 +140,7 @@ public:
 
     /* 0x410690 (thiscall, three stack arguments: x, y, flag; ret 0xC; returns eax): RemoveCellObject with a4 = 1 for the
        ClearKindCells call (0x4105E0 passes 0). The rest is the same code, see CDecoObjects.cpp. */
-    int32_t RemoveCellObjectWithA4(int32_t x, int32_t y, uint32_t flag, uint32_t a4);
+    int32_t RemoveCellObjectWithA4(int32_t x, int32_t y, uint32_t flag, uint32_t pileFlag);
 
     /* 0x40E920 (thiscall, five stack arguments: x, y, kind, a4, a5; ret 0x14; returns eax): CreateObject (0x40EFD0) with
        (x, y, kind, a4, a5, 0, 0). When the object of the cell's id (ObjectStore at y * Size() + x) is a deco object whose word
@@ -183,7 +183,7 @@ uint32_t CC_STDCALL S4R_CDecoObjects_ChooseCode(uint32_t kind, uint32_t a, uint3
 void CC_CDECL S4R_CDecoObjects_MarkLoadedKindCells(); /* 0x4E5570 */
 void CC_THISCALL S4R_CDecoObjects_MarkKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag); /* 0x40EB20 (ret 0x10) */
 void CC_THISCALL S4R_CDecoObjects_ClearKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag); /* 0x40ECA0 (ret 0x10) */
-bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, uint32_t a5); /* 0x40E730 (ret 0x14) */
+bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, uint32_t endBOffset); /* 0x40E730 (ret 0x14) */
 int32_t CC_THISCALL S4R_CDecoObjects_RemoveCellObject(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t flag); /* 0x4105E0 (ret 0xC) */
 int32_t CC_THISCALL S4R_CDecoObjects_RemoveCellObjectWithA4(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t flag); /* 0x410690 (thiscall, three stack arguments, ret 0xC; a4 = 1) */
 int CC_THISCALL S4R_CDecoObjects_CreateObjectMarkingKind(game::simulation::CDecoObjects *self, int x, int y, int kind, int variant, int pooled); /* 0x40E920 (ret 0x14) */

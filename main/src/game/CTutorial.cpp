@@ -354,11 +354,11 @@ void CC_THISCALL S4R_CTutorial_ReleaseHandle(CTutorial *self)
 
 /* 0x004BBEB0 (stdcall, five arguments; ret 0x14): the control status callback that Init sets first. The original's al is the fourth
    argument at entry and is not written, so the ret leaves it there: the port returns enable. */
-uint8_t CTutorial::CtrlStatusA(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint32_t arg5)
+uint8_t CTutorial::CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, uint32_t unusedSecondArgument, uint8_t enable, uint32_t unusedThirdArgument)
 {
-    (void)stateBit;
-    (void)flagBit;
-    (void)arg5;
+    (void)unusedFirstArgument;
+    (void)unusedSecondArgument;
+    (void)unusedThirdArgument;
     SetBitOf(kCtrlBitTable, control, enable != 0);
     return enable;
 }
@@ -377,9 +377,9 @@ bool CTutorial::CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBi
     return !BitOf(kFlagTable, control);
 }
 
-uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint32_t arg5)
+uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, uint32_t unusedSecondArgument, uint8_t enable, uint32_t unusedThirdArgument)
 {
-    const uint8_t result = CTutorial::CtrlStatusA(stateBit, control, flagBit, enable, arg5);
+    const uint8_t result = CTutorial::CtrlStatusA(unusedFirstArgument, control, unusedSecondArgument, enable, unusedThirdArgument);
     S4R_NO_TAIL_JUMP();
     return result;
 }

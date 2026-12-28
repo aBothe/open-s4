@@ -66,10 +66,12 @@ int CC_THISCALL MapAccessHook_MapCatalog_RemoveRecord(MapCatalog *self, unsigned
 /* 0x19C02D90: MapCatalog::CopyRecords (thiscall, ret 4) */
 unsigned CC_THISCALL MapAccessHook_MapCatalog_CopyRecords(MapCatalog *self, uint8_t *dst) { return self->CopyRecords(dst); }
 /* 0x19C02DD0: MapCatalog::ReadRecords (thiscall, eight stack arguments, ret 0x20) */
-int CC_THISCALL MapAccessHook_MapCatalog_ReadRecords(MapCatalog *self, void *buffer, void *file, uint32_t a3, unsigned count, int inSize,
-                                                     uint32_t a6, uint32_t a7, unsigned recordCount)
+int CC_THISCALL MapAccessHook_MapCatalog_ReadRecords(MapCatalog *self, void *buffer, void *file, uint32_t unusedFirstArgument,
+                                                     unsigned count, int inSize, uint32_t unusedSecondArgument,
+                                                     uint32_t unusedThirdArgument, unsigned recordCount)
 {
-    return self->ReadRecords(buffer, file, a3, count, inSize, a6, a7, recordCount);
+    return self->ReadRecords(buffer, file, unusedFirstArgument, count, inSize, unusedSecondArgument, unusedThirdArgument,
+                             recordCount);
 }
 /* 0x19C023D0: UnpackInPlace (cdecl, ret 0; the result is returned as 0 or 1 in eax) */
 int CC_CDECL MapAccessHook_UnpackInPlace(uint8_t *data, int packedSize, int unpackedSize)

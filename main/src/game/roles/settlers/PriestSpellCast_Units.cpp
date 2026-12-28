@@ -1,6 +1,7 @@
 /* PriestSpellCast_Units.cpp - the priest spells that act on units (entries of the spell table at 0x5D79C8, see
    PriestSpellCast.hpp): 0x4B4ED0, 0x4B56E0, 0x4B5700, 0x4B5830, 0x4B5D10, 0x4B5D30, 0x4B5D50, 0x4B5FE0, 0x4B6370, 0x4B6B00
    and 0x4B6B30 */
+#include "CFutureEvents.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
@@ -121,9 +122,7 @@ SettlerKind UpgradedKind(SettlerKind kind)
 
 void PriestSpellCast::SendLogicMessage(int32_t message, int32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    void *net = game::simulation::CLogic::Current()->objectAt20;
-    reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t)>(VFUNC(net, 3))(net, message, a, b,
-                                                                                                              c, d);
+    game::simulation::CLogic::Current()->futureEvents->CallSchedule(static_cast<FutureEventKind>(message), static_cast<uint32_t>(a), b, c, d);
 }
 
 int32_t PriestSpellCast::NoSpell()

@@ -7,6 +7,7 @@
 #include "util/ProfileTimer.hpp"
 
 /* CLogic.cpp: CLogic, the object at *0xA32A28 (its other members are original) */
+class CFutureEvents;
 namespace game {
 class CEffects;
 }
@@ -41,9 +42,7 @@ public:
     uint32_t    selectionRefreshId;     /* +0x18 */
     uint8_t     recordStatistics;       /* +0x1C: when 1, Update runs the statistic step 0x4BA360 (guess from that use) */
     uint8_t     pad1D[3];
-    /* +0x20: an object released by DtorBody (vtable slot 2). Its slot 3 takes the quota messages (7, subtype, 0, packed, y) of
-       CAnimalManager (0x416010 and 0x417860); the object's own type is not known. */
-    void       *objectAt20;
+    CFutureEvents    *futureEvents;     /* +0x20: released by DtorBody through its slot 2 */
     game::CEffects *effects;            /* +0x24: the effects (released by DtorBody through its slot 3) */
     /* +0x28 .. +0x38: zeroed by Construct (0x4B2680); no reader found yet, so only the offset is named */
     uint32_t    unknown28;
@@ -68,7 +67,7 @@ public:
      * The original's exception frame (fs:[0] and the state word) is not reproduced. */
     void DtorBody();
     /* 0x4B2680 (thiscall, no argument; ret 0; eax result: this): the constructor. It stores the vtable 0x5D77C8, makes the unwind
-     * guard (its action stores the base vtable 0x5D6FE0), takes the future events object (0x4A47F0) into objectAt20 and the
+     * guard (its action stores the base vtable 0x5D6FE0), takes the future events object (0x4A47F0) into futureEvents and the
      * effects (0x4A2E80) into effects, zeroes the refresh fields and the unknown words, and starts the static timer 0x794F38. */
     CLogic *Construct();
     /* 0x4B2710 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor, virtual slot 0 of the
@@ -81,7 +80,7 @@ public:
 static_assert(offsetof(CLogic, panelRefreshFlag) == 0x0C, "panelRefreshFlag");
 static_assert(offsetof(CLogic, selectionRefreshId) == 0x18, "selectionRefreshId");
 static_assert(offsetof(CLogic, recordStatistics) == 0x1C, "recordStatistics");
-static_assert(offsetof(CLogic, objectAt20) == 0x20, "objectAt20");
+static_assert(offsetof(CLogic, futureEvents) == 0x20, "futureEvents");
 static_assert(offsetof(CLogic, effects) == 0x24, "effects");
 static_assert(offsetof(CLogic, unknown28) == 0x28, "unknown28");
 static_assert(offsetof(CLogic, unknown38) == 0x38, "unknown38");

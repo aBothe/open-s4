@@ -25,6 +25,7 @@
 #ifndef S4R_CFUTUREEVENTS_HPP
 #define S4R_CFUTUREEVENTS_HPP
 
+#include "WrapperTrace.hpp"
 #include "msvc6.h"
 #include "FutureEventKind.hpp"
 
@@ -117,9 +118,19 @@ public:
 
     /* 0x4A4A00 (vtable slot 5 of 0x5D71A0; thiscall, five stack arguments, ret 0x14; returns bool; the name is a guess):
      * takes the free-list head and fills it: kind = kind (the low byte), dueTick = clock tick + delay, objectId, objectStamp =
-     * that object's dword +4 (0 when none), arg4 and arg5. It is then inserted into the bucket of its dueTick. False when kind
+     * that object's dword +4 (0 when none), firstValue and secondValue. It is then inserted into the bucket of its dueTick. False when kind
      * is 0 or the free list is empty. */
-    bool Schedule(FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5);
+    bool Schedule(FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t firstValue, uint32_t secondValue);
+
+    /* the same through vtable slot 3 of 0x5D71A8 */
+    bool CallSchedule(FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t firstValue, uint32_t secondValue)
+    {
+        S4R_COUNT_WRAPPER(CFutureEvents_Schedule);
+        if (S4R_WRAPPER_VIRTUAL(CFutureEvents_Schedule))
+            return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, FutureEventKind, uint32_t, uint32_t, uint32_t, uint32_t)>(
+                       VFUNC(this, 3))(this, kind, delay, objectId, firstValue, secondValue) != 0;
+        return Schedule(kind, delay, objectId, firstValue, secondValue);
+    }
 
     /* 0x4A4B40 (thiscall, no stack argument, ret; returns int; the name is a guess): when usedCount is not negative, it is
      * returned as it is. Otherwise it packs the used event records into the low indices (the free slots below the highest
@@ -185,7 +196,7 @@ void CC_THISCALL S4R_CFutureEvents_Record_DemolishBuildingObject(CFutureEvents::
 void CC_THISCALL S4R_CFutureEvents_Record_CallVehicleFlagged469EA0(CFutureEvents::Record *self); /* 0x4A5380 */
 void CC_THISCALL S4R_CFutureEvents_Record_ApplyToRing(CFutureEvents::Record *self); /* 0x4A4E30 */
 void CC_THISCALL S4R_CFutureEvents_Record_CountAnimalQuotaAtPoints(CFutureEvents::Record *self); /* 0x4A53D0 */
-bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5); /* 0x4A4A00 */
+bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t firstValue, uint32_t secondValue); /* 0x4A4A00 */
 
 /* pins the layout of the object and of its record (the game's constructor and the Save/Load code depend on it) */
 static_assert(offsetof(CFutureEvents, vtable) == 0x00, "vtable");

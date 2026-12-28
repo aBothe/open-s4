@@ -310,7 +310,7 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     BBSupportTracePrintF(1, "\tLoad VehicleMgr\t\tok");
     S4R_FlyingEntityBuckets_Load(&game::simulation::FlyingEntityBuckets::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad FlyingMgr\t\tok");
-    f->ReadChunk(0x8E, 0, game::simulation::CLogic::Current()->objectAt20, 1);
+    f->ReadChunk(0x8E, 0, game::simulation::CLogic::Current()->futureEvents, 1);
     BBSupportTracePrintF(1, "\tLoad FUTURE_EVENTS\t\tok");
     char *const effects = reinterpret_cast<char *>(game::simulation::CLogic::Current()->effects);
     f->ReadChunk(0x8F, 0, effects ? effects + 4 : nullptr, 1); /* the effects' second base */

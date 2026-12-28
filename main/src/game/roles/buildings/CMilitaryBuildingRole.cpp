@@ -9,6 +9,7 @@
    Also here: ReleaseBuildingObjects (0x4347D0), TryReservePlace (0x433180), ReleaseIdToSettler (0x4335C0) and ApproachSettler
    (0x432430), the members called by the raw address before.
    Not rebuilt yet (original code): 0x432CA0 (slot 5) and the factory 0x424E52 (the allocation and the constructor's stores). */
+#include "CFutureEvents.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
@@ -582,9 +583,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StartShield(int32_t time)
         return;
     game::simulation::ObjectBase *const shielded = game::simulation::CObjectList::Instance()[targetSettlerId];
     shielded->RemoveFlag(game::simulation::ObjectFlags::Bit16);
-    void *const sink = game::simulation::CLogic::Current()->objectAt20;
-    ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))VFUNC(sink, 3))(
-        sink, 1, time, static_cast<uint32_t>(shielded->id), 0x00010000u, 0u);
+    game::simulation::CLogic::Current()->futureEvents->CallSchedule(FutureEventKind::Slot1, static_cast<uint32_t>(time), static_cast<uint32_t>(shielded->id), 0x00010000u, 0u);
 }
 
 /* the hook entry of CMilitaryBuildingRole::StartShield (0x434860, ret 4) */

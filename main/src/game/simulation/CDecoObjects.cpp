@@ -398,12 +398,12 @@ void CC_THISCALL S4R_CDecoObjects_ClearKindCells(game::simulation::CDecoObjects 
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x40E730 (thiscall, five stack arguments: x, y, kind, pileFlag, a5; ret 0x14). The cell and the ring must be inside the map with no
+/* 0x40E730 (thiscall, five stack arguments: x, y, kind, pileFlag, endBOffset; ret 0x14). The cell and the ring must be inside the map with no
    blocking flag (0x7B). With pileFlag == 0 the cell's word of 0x6829A4 must be zero too. The record's flag 0 gives the first ring
    (count = the range word of endA): each cell needs a zero word of 0x681E08 and no blocking flag. The second walk runs from the
-   range word of endA to the range word of endB + a5 with the blocking flag test only. The original writes the record's flag byte
+   range word of endA to the range word of endB + endBOffset with the blocking flag test only. The original writes the record's flag byte
    into the pileFlag slot of its stack; nothing reads it after that, so a local is used. */
-bool game::simulation::CDecoObjects::TestKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, uint32_t a5)
+bool game::simulation::CDecoObjects::TestKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, uint32_t endBOffset)
 {
     if (!InMap(x, y))
         return false;
@@ -434,7 +434,7 @@ bool game::simulation::CDecoObjects::TestKindCells(int32_t x, int32_t y, uint32_
     }
 
     const uint32_t start = RangeWord(endA);
-    const uint32_t end = RangeWord(endB + a5);
+    const uint32_t end = RangeWord(endB + endBOffset);
     for (uint32_t i = start; i < end; ++i) {
         const int32_t nx = x + RingDx(i);
         const int32_t ny = y + RingDy(i);
@@ -447,9 +447,9 @@ bool game::simulation::CDecoObjects::TestKindCells(int32_t x, int32_t y, uint32_
     return true;
 }
 
-bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, uint32_t a5)
+bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, uint32_t endBOffset)
 {
-    const bool result = self->TestKindCells(x, y, kind, pileFlag, a5);
+    const bool result = self->TestKindCells(x, y, kind, pileFlag, endBOffset);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -465,7 +465,7 @@ int32_t game::simulation::CDecoObjects::RemoveCellObject(int32_t x, int32_t y, u
 /* 0x410690 (thiscall, three stack arguments: x, y, flag; ret 0xC; returns eax): the body of 0x4105E0 with a4 = 1 for the
    ClearKindCells call (0x4105E0 passes 0). Everything else is the same: the id check, the buildOver path (the id cleared),
    RemoveObject for flag low byte 0 and the level byte cleared on both paths. */
-int32_t game::simulation::CDecoObjects::RemoveCellObjectWithA4(int32_t x, int32_t y, uint32_t flag, uint32_t a4)
+int32_t game::simulation::CDecoObjects::RemoveCellObjectWithA4(int32_t x, int32_t y, uint32_t flag, uint32_t pileFlag)
 {
     const int32_t cell = MapWidth() * y + x;
     uint16_t *const ids = WordTable6829A4();
@@ -478,7 +478,7 @@ int32_t game::simulation::CDecoObjects::RemoveCellObjectWithA4(int32_t x, int32_
     const uint8_t buildOver = static_cast<uint8_t>(static_cast<const game::simulation::CDecoObject *>(obj)->buildOver);
     if (buildOver != 0) {
         ids[cell] = 0;
-        ClearKindCells(x, y, static_cast<uint32_t>(obj->type), a4);
+        ClearKindCells(x, y, static_cast<uint32_t>(obj->type), pileFlag);
     } else if (static_cast<uint8_t>(flag) == 0) {
         RemoveObject(static_cast<int>(id));
     }

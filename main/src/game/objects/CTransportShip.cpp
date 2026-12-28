@@ -636,8 +636,8 @@ void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip
 
 namespace {
 
-/* the dword global at 0x5CA4DC added to the timer (its name is not known; the same global as CWarShip reads) */
-inline const uint32_t &GlobalDwordAt5CA4DC() { return *reinterpret_cast<const uint32_t *>(0x005CA4DCu); }
+/* the dword global at 0x5CA4DC added to a ship's timer (timerA4); the same global as CWarShip reads. The name is a guess */
+inline const uint32_t &ShipTimerInterval() { return *reinterpret_cast<const uint32_t *>(0x005CA4DCu); }
 
 }
 
@@ -647,7 +647,7 @@ void game::simulation::CTransportShip::StepTimerAndWalker()
 {
     const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     const uint32_t timer = timerA4;
-    const uint32_t interval = GlobalDwordAt5CA4DC();
+    const uint32_t interval = ShipTimerInterval();
     if (timer + interval < clock) {
         const uint32_t id = FindNearbyMarkedObject();
         if (id != 0) {

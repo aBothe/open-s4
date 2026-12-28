@@ -24,7 +24,7 @@ struct CameraBodyState {
         kColStart = 0xD4,     /* ViewFrame::colStart */
         kScaleX = 0xE4,       /* ViewFrame::scaleX */
         kCells = 0xF4,        /* the cell array of the map layer */
-        kArg1 = 0x104,        /* arg1 of the draw ([P+0x104]; the listing reads it at 0x18C2C93D and 0x18C2C977) */
+        kArg1 = 0x104,        /* scrollX of the draw ([P+0x104]; the listing reads it at 0x18C2C93D and 0x18C2C977) */
         kArg2 = 0x108,
         kFlag2F = 0x2F        /* a byte: ViewFrame::flag2f */
     };
@@ -35,11 +35,11 @@ struct CameraBodyState {
     bool result;
 
     /* clears the state and stores the arguments of the draw and the results of the view setup in their slots */
-    void Load(const landscape::ViewFrame &f, uint32_t arg1, uint32_t arg2, uint32_t cells)
+    void Load(const landscape::ViewFrame &f, uint32_t scrollX, uint32_t scrollY, uint32_t cells)
     {
         *this = CameraBodyState{};
-        At(kArg1) = arg1;
-        At(kArg2) = arg2;
+        At(kArg1) = scrollX;
+        At(kArg2) = scrollY;
         At(kCells) = cells;
         At(kScaleX) = static_cast<uint32_t>(f.scaleX);
         At(kOffsetX) = static_cast<uint32_t>(f.offsetX);

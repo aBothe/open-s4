@@ -1,7 +1,7 @@
 /**
  * @file ClaimNearestFlaggedInCellPair.cpp
  * @brief game::simulation::ClaimNearestFlaggedInCellPair (0x4BBCB0): cdecl, seven arguments, ret 0.
- * @details The original's argument order: mode, arg2, x (arg3), y (arg4), x2 (arg5), y2 (arg6), out (arg7).
+ * @details The original's argument order: mode, player, x, y, x2, y2, out.
  *   The return value is eax at every exit: the FindNearestObject result (mode 4 hit), the object, or null.
  */
 #include "game/map/TileRecord.hpp"
@@ -16,10 +16,10 @@
 namespace game::simulation {
 
 /* 0x4BBCB0 (cdecl, seven arguments; ret 0) */
-ObjectBase *ClaimNearestFlaggedInCellPair(int32_t mode, uint32_t arg2, uint32_t x, uint32_t y, uint32_t x2, uint32_t y2, uint32_t *out)
+ObjectBase *ClaimNearestFlaggedInCellPair(int32_t mode, uint32_t player, uint32_t x, uint32_t y, uint32_t x2, uint32_t y2, uint32_t *out)
 {
     if (mode == 4) {
-        ObjectBase *const nearest = FindNearestObject(1, 0x3Cu, arg2, static_cast<int32_t>(x), static_cast<int32_t>(y));
+        ObjectBase *const nearest = FindNearestObject(1, 0x3Cu, player, static_cast<int32_t>(x), static_cast<int32_t>(y));
         if (nearest != nullptr) {
             *out = 8u;
             return nearest;
@@ -53,7 +53,7 @@ ObjectBase *ClaimNearestFlaggedInCellPair(int32_t mode, uint32_t arg2, uint32_t 
 
 }
 
-CC_CDECL void *S4R_ClaimNearestFlaggedInCellPair(int32_t mode, uint32_t arg2, uint32_t x, uint32_t y, uint32_t x2, uint32_t y2, uint32_t *out)
+CC_CDECL void *S4R_ClaimNearestFlaggedInCellPair(int32_t mode, uint32_t player, uint32_t x, uint32_t y, uint32_t x2, uint32_t y2, uint32_t *out)
 {
-    return game::simulation::ClaimNearestFlaggedInCellPair(mode, arg2, x, y, x2, y2, out);
+    return game::simulation::ClaimNearestFlaggedInCellPair(mode, player, x, y, x2, y2, out);
 }

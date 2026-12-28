@@ -2,17 +2,17 @@
  * @file PriestSpellEvent_4B7850.cpp
  * @brief S4R_PriestSpellEvent_4B7850 (0x4B7850, cdecl, three stack arguments, plain ret; PriestSpellEvent_4B7850.hpp)
  * @details
- *   Listing, in order (arguments: objectId at +4, arg4 at +8, arg5 at +0xC of the entry stack):
- *   - player = low byte of arg4; the player must be 1..NumPlayers (unsigned test); otherwise eax = NumPlayers and the
+ *   Listing, in order (arguments: objectId at +4, playerSpellWord at +8, arg5 at +0xC of the entry stack):
+ *   - player = low byte of playerSpellWord; the player must be 1..NumPlayers (unsigned test); otherwise eax = NumPlayers and the
  *     function returns.
  *   - race = Info(player).race (the 0x30 record of 0x7D19B4).
- *   - spell = second byte of arg4; value = dword 2 + spell of the row at 0x5D78EC[race], clamped to 0..30 (a negative value
+ *   - spell = second byte of playerSpellWord; value = dword 2 + spell of the row at 0x5D78EC[race], clamped to 0..30 (a negative value
  *     gives 0).
  *   - duration = CPriestRole::SpellDuration(race, spell), then amount = CPriestRole::SpellAmount(race, spell) (its random
  *     number is drawn after the duration).
  *   - a 36-byte record (PriestSpellEventRecord) is filled and the thiscall handler 0x5D79C8[spell + 8 * race] is called with
  *     it (ecx = the record, no stack arguments).
- *   - SendTableEvent (0x4B4D50, the rebuilt S4R_EventSendTables_4B4D50) is called with (race, spell, high word of arg4,
+ *   - SendTableEvent (0x4B4D50, the rebuilt S4R_EventSendTables_4B4D50) is called with (race, spell, high word of playerSpellWord,
  *     low word of arg5).
  *   The return: the original returns the eax of the last call (0x4B4D50). The rebuilt sender is void, so the valid path
  *   returns 0. Its only caller, the expiry table of CFutureEvents (Sweep), discards the result.
@@ -27,15 +27,15 @@
 /* the clamp of the row value (the original's 0x1E) */
 #define PRIEST_VALUE_MAX      30u
 
-int32_t CC_CDECL S4R_PriestSpellEvent_4B7850(uint32_t objectId, uint32_t arg4, uint32_t arg5)
+int32_t CC_CDECL S4R_PriestSpellEvent_4B7850(uint32_t objectId, uint32_t playerSpellWord, uint32_t arg5)
 {
     using game::CPlayerManager;
     using game::roles::settlers::CPriestRole;
     using game::roles::settlers::PriestSpellEventRecord;
 
-    const uint32_t player = arg4 & 0xFFu;
-    const uint32_t spell = (arg4 >> 8) & 0xFFu;
-    const uint32_t argHighWord = arg4 >> 16;
+    const uint32_t player = playerSpellWord & 0xFFu;
+    const uint32_t spell = (playerSpellWord >> 8) & 0xFFu;
+    const uint32_t argHighWord = playerSpellWord >> 16;
     const uint32_t lowWordArg5 = arg5 & 0xFFFFu;
     const uint32_t highWordArg5 = arg5 >> 16;
 
@@ -72,7 +72,7 @@ int32_t CC_CDECL S4R_PriestSpellEvent_4B7850(uint32_t objectId, uint32_t arg4, u
     void *handler = handlers[spell + 8u * race];
     reinterpret_cast<void(CC_THISCALL *)(void *)>(handler)(&rec);
 
-    /* SendTableEvent (the original pushes arg5's low word first and the race last; the arguments are (race, spell, high arg4,
+    /* SendTableEvent (the original pushes arg5's low word first and the race last; the arguments are (race, spell, high playerSpellWord,
        low arg5) in the callee's order) */
     S4R_EventSendTables_4B4D50(static_cast<int>(race), static_cast<int>(spell), static_cast<int>(argHighWord),
                                static_cast<int>(lowWordArg5));

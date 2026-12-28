@@ -145,7 +145,7 @@ void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self)
 }
 
 /* 0x4A4A00 (thiscall, five stack arguments, ret 0x14): see the header. The record's kind byte takes the low byte of kind. */
-bool CFutureEvents::Schedule(FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5)
+bool CFutureEvents::Schedule(FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t firstValue, uint32_t secondValue)
 {
     usedCount = -1;
     if (kind == FutureEventKind::None)
@@ -168,14 +168,14 @@ bool CFutureEvents::Schedule(FutureEventKind kind, uint32_t delay, uint32_t obje
     rec.objectId = static_cast<uint16_t>(objectId);
     rec.objectStamp = objectStamp;
     rec.dueTick = dueTick;
-    rec.arg4 = arg4;
-    rec.arg5 = arg5;
+    rec.arg4 = firstValue;
+    rec.arg5 = secondValue;
     return true;
 }
 
-bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5)
+bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t firstValue, uint32_t secondValue)
 {
-    const bool r = self->Schedule(kind, delay, objectId, arg4, arg5);
+    const bool r = self->Schedule(kind, delay, objectId, firstValue, secondValue);
     S4R_NO_TAIL_JUMP();
     return r;
 }

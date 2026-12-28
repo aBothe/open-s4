@@ -92,12 +92,12 @@ unsigned MapCatalog::CopySetup(uint8_t *dst, unsigned s)
 /* 0x19C02DD0 (thiscall, eight stack arguments, ret 0x20). Listing: [this+0x354] = a8; eax = ReadFile(a2, a1, a4, &a1, 0) (ebp = result);
    UnpackInPlace(a1, a4, a5) is called and its result is not tested; then 45 * recordCount bytes from a1 to records[1]
    (rep movsd + movsb); returns the ReadFile result. */
-int MapCatalog::ReadRecords(void *buffer, void *file, uint32_t a3, unsigned count, int inSize, uint32_t a6, uint32_t a7,
-                            unsigned recordCountFromFile)
+int MapCatalog::ReadRecords(void *buffer, void *file, uint32_t unusedFirstArgument, unsigned count, int inSize,
+                            uint32_t unusedSecondArgument, uint32_t unusedThirdArgument, unsigned recordCountFromFile)
 {
-    (void)a3;
-    (void)a6;
-    (void)a7;
+    (void)unusedFirstArgument;
+    (void)unusedSecondArgument;
+    (void)unusedThirdArgument;
     recordCount = recordCountFromFile;
     DWORD readCount = 0;
     const int ok = engine::winapi::kernel32::ReadFile(file, buffer, count, &readCount, nullptr);

@@ -15,7 +15,7 @@ namespace engine::gfxengine::delta {
 class DeltaBody {
 public:
     /* 0x18C25610: cdecl, the two arguments of the original */
-    static bool __cdecl Draw(uint32_t arg1, uint32_t arg2);
+    static bool __cdecl Draw(uint32_t x, uint32_t y);
 
 private:
     DeltaBlock Prologue(DeltaBlock addr);   /* [0x18C25610, 0x18C258C0) */

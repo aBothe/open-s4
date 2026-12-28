@@ -2,9 +2,10 @@
  * game/animals/CLandAnimal_Lifecycle.cpp - CLandAnimal::Lifecycle (0x418570): the per-tick step of a land animal. It
  * counts the time on a cell marked with flag 4, lets a runaway animal look for players (ScanPlayers, 0x418F90) and
  * search a target (TargetSearch, 0x418BD0), picks a new move by the state lookup and a random roll, and removes the
- * animal when its counters run out (CAnimalManager::Remove, 0x415970, and a message to the logic object's sub-object).
+ * animal when its counters run out (CAnimalManager::Remove, 0x415970, and a message to the effects).
  * The message is sent through the sub-object's virtual slot 4 (not rebuilt: its name is unknown).
  */
+#include "game/CEffects.hpp"
 #include "s4.h"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
@@ -22,14 +23,12 @@ namespace animals {
 /* the counter of the time in the cell (+0x98) after which the animal is removed */
 #define LIFE_MAX_SAME    0x96
 
-/* the message of a removed animal (type 0x40, subtype 0x45, the position, three zeros) to the logic object's sub-object */
+/* the message of a removed animal (type 0x40, subtype 0x45, the position, three zeros) to the effects */
 static void LifeSendRemoved(game::map::MapPosition pos)
 {
-    void *logic = game::simulation::CLogic::Current();
-    void *sub = *(void **)((uint8_t *)logic + 0x24);
-    int x = pos.X();
-    int y = pos.Y();
-    ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x40, 0x45, x, y, 0, 0, 0);
+    const int x = pos.X();
+    const int y = pos.Y();
+    game::simulation::CLogic::Current()->effects->CallPlaceResourceEntry(0x40, 0x45, x, y, 0, 0, 0);
 }
 
 /* 0x418570 (thiscall, no arguments; ret 0). */

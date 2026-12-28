@@ -8,6 +8,7 @@
  *   position (the same rule as CSoldierRole's SoldierBaseDamage) times the type data's scale at +0x38.
  *   The eax the original leaves at its ret is not kept: the only caller discards it.
  */
+#include "CFutureEvents.hpp"
 #include "s4.h"
 #include "game/objects/CVehicle.hpp"
 #include "game/CPlayerManager.hpp"
@@ -41,7 +42,6 @@ int32_t FlaggedEventBaseValue(const ObjectBase *obj)
 
 /* the signature of a virtual send with seven stack arguments (the sender's slots 4 and 6 take fewer; see the calls) */
 using SendSix = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
-using SendFive = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 
 } /* namespace */
 
@@ -79,10 +79,10 @@ void CVehicle::FlaggedEvent(uint32_t targetObjectId, uint32_t packedPosition)
     /* the target (the object of the id in the object table) must have the flag 0x2000000 */
     ObjectBase *const target = CObjectList::Instance()[targetObjectId];
     if ((static_cast<uint32_t>(target->flags) & 0x02000000u) != 0) {
-        void *const manager = logic->objectAt20;
+        CFutureEvents *const events = logic->futureEvents;
         const uint32_t dmgOut = dmg != 0 ? static_cast<uint32_t>(dmg) : 1u;
         const uint32_t owner = Player(); /* the original's eax here is the owner nibble of this vehicle */
-        reinterpret_cast<SendFive>(VFUNC(manager, 3))(manager, 2u, next, targetObjectId, dmgOut, owner);
+        events->CallSchedule(FutureEventKind::Slot2, static_cast<uint32_t>(next), targetObjectId, dmgOut, static_cast<uint32_t>(owner));
     }
 }
 

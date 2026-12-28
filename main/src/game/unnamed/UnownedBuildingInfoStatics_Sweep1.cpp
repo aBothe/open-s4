@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "game/unnamed/UnownedBuildingInfoStatics_Sweep1.hpp"
 #include "game/names/NameValueMapHolder.hpp"
+#include "game/BuildingInfoOnce.hpp"
 
 namespace game::unnamed {
 
@@ -18,9 +19,6 @@ namespace {
 
 /* the static BuildingInfoOnce object (see the file header) */
 inline void *BuildingInfoOnceObject() { return reinterpret_cast<void *>(0x0068CFACu); }
-/* the flag byte cleared by 0x420960 (its meaning is not known) */
-inline uint8_t &FlagByteAt6E4F74() { return *reinterpret_cast<uint8_t *>(0x006E4F74u); }
-
 }
 
 /* 0x420950 (thiscall; ret 0; eax = self) */
@@ -33,7 +31,7 @@ void *ResetBuildingInfoRowsThenReturnSelf(void *self)
 /* 0x420960 (ret 0): the flag byte is cleared; eax is left as it was on entry */
 void ClearFlagByteAt6E4F74()
 {
-    FlagByteAt6E4F74() = 0;
+    BuildingInfoLoadedFlag() = 0;
 }
 
 /* 0x425D40 (ret 0): static object 0x68CFAC, argument false */

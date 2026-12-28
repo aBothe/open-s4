@@ -4,11 +4,11 @@
 
 namespace engine::gfxengine::delta {
 
-bool DeltaBody::Draw(uint32_t arg1, uint32_t arg2)
+bool DeltaBody::Draw(uint32_t x, uint32_t y)
 {
     DeltaBody body;
-    body.state_.S[0xE0 / 4] = arg1;
-    body.state_.S[0xE4 / 4] = arg2;
+    body.state_.S[0xE0 / 4] = x;
+    body.state_.S[0xE4 / 4] = y;
     DeltaBlock addr = DeltaBlock::Draw;
     while (addr != DeltaBlock::Done) {
         if (addr < DeltaBlock::BeginCell)

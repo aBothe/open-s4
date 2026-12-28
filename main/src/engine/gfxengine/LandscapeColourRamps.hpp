@@ -24,8 +24,9 @@ struct LandscapeColourRamps {
 
     /* 0x18C15C70 (thiscall, three stack arguments): a lookup in the table at kLookupTable, which the struct does not
      * declare (its size is not known). The entry is the dword at kLookupTable + 8 * index, with
-     * index = arg3 + 8 * ((arg1 << 7) + arg2); the result is its low byte. The callers pass three 3-bit values. */
-    uint32_t Lookup(uint32_t arg1, uint32_t arg2, uint32_t arg3) const;
+     * index = nextBits + 8 * ((flag << 7) + lowBits); the result is its low byte. The callers pass three 3-bit values:
+     * flag is CellFlagTable::Flag(), lowBits and nextBits are the low and the next three bits of a cell's flags3 byte. */
+    uint32_t Lookup(uint32_t flag, uint32_t lowBits, uint32_t nextBits) const;
 
     /* the offset of that table in the object (GUESS: the table's meaning is not known) */
     static constexpr uintptr_t kLookupTable = 0x2844;

@@ -345,7 +345,7 @@ CLogic *CLogic::Construct()
     selectionRefreshRecord = nullptr;
     selectionRefreshId = 0;
     recordStatistics = 0;
-    objectAt20 = CFutureEvents::Create();
+    futureEvents = CFutureEvents::Create();
     effects = game::CEffects::Create();
     unknown28 = 0;
     unknown2C = 0;

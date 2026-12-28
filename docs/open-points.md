@@ -539,6 +539,8 @@ entries of constant tables. Since the later pass, `GAME_VAR` appears in function
 them address-typed helpers (`Float32At`) or placeholders (`GlobalDwordAt5CA4DC`) whose meaning is not known. Constant
 table addresses are still passed as pointers in loaders, dialog tables and RTTI lists.
 
+A third pass over 367 receivers (2026-12-28) converted only the calls on the two single-class members of `CLogic` (`effects` and `futureEvents`); for the others the class is not proven, the object belongs to the engine or a DLL, or the return type differs from the rebuilt body.
+
 ## Return values in eax: what is not covered (2026-12-28)
 
 The scan for thunks that leave less in eax than their callers read covers direct `E8` callers only: not virtual slots, and

@@ -5,6 +5,7 @@
  * (0x417980, 0x417AE0, 0x417C40) that draw from the cell lists 144, 154 and 164. The names are guesses (no RTTI).
  * The message is the object's virtual slot 3 (thiscall, five arguments): (7, subtype, 0, (x << 16) | count, y).
  */
+#include "CFutureEvents.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/animals/CAnimalManager.hpp"
@@ -24,11 +25,11 @@ constexpr int kMessageType = 7;        /* the first argument of every quota mess
 constexpr int kNotifySubtype = 1;      /* the subtype of CountQuotaAndNotify */
 constexpr uint32_t kButterflySubtypes = 0x14; /* SpawnButterflies: the subtype is (seed >> 16) % 20 */
 
-/* the message to the object at CLogic +0x20: its virtual slot 3 (thiscall, five arguments, the callee pops them) */
+/* the future event of kind 7 for the quota messages */
 void SendQuotaMessage(int subtype, uint32_t packed, int y)
 {
-    void *sink = game::simulation::CLogic::Current()->objectAt20;
-    ((void (CC_THISCALL *)(void *, int, int, int, uint32_t, int))VFUNC(sink, 3))(sink, kMessageType, subtype, 0, packed, y);
+    game::simulation::CLogic::Current()->futureEvents->CallSchedule(static_cast<FutureEventKind>(kMessageType), static_cast<uint32_t>(subtype), 0u, packed,
+        static_cast<uint32_t>(y));
 }
 
 using CellTest = bool (*)(int x, int y);

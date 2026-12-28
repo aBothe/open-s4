@@ -125,7 +125,7 @@ public:
 
     /* 0x434860 (thiscall, one argument: the time; ret 4; not virtual): the shield of the building whose object id is targetSettlerId.
        Nothing when targetSettlerId is 0. Otherwise the object loses the flag 0x10000 (Bit16), then the logic's object at +0x20 (CLogic
-       objectAt20) gets the message (1, time, the object's id (+0x08), 0x10000, 0) through its virtual slot 3. Called by
+       futureEvents) gets the message (1, time, the object's id (+0x08), 0x10000, 0) through its virtual slot 3. Called by
        PriestSpellCast::ShieldMilitaryBuildings. The name is a guess. */
     void StartShield(int32_t time);
 

@@ -75,7 +75,8 @@ public:
        count (a4), inSize (a5), a6 and a7 (not read), recordCount (a8). Order: recordCount = a8 (stored before the read), ReadFile(file,
        buffer, count) through the DLL's import, RebuiltMapAccess::UnpackInPlace(buffer, count, inSize) (its result is not tested, the listing ignores it),
        then 45 * recordCount bytes of buffer to records[1]. Returns the ReadFile result (eax = ebp) */
-    int ReadRecords(void *buffer, void *file, uint32_t a3, unsigned count, int inSize, uint32_t a6, uint32_t a7, unsigned recordCountFromFile);
+    int ReadRecords(void *buffer, void *file, uint32_t unusedFirstArgument, unsigned count, int inSize, uint32_t unusedSecondArgument,
+                    uint32_t unusedThirdArgument, unsigned recordCountFromFile);
 
     /* 0x19C02E40 (thiscall, two arguments dst, s; ret 8). Copies the 33-byte name of setup s to dst, then 2 * recordCount bytes
        of the player cells of setup s (from +0x2B2 + 16 * s) to dst + 33. Returns 33 + 2 * recordCount */

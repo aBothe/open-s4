@@ -260,8 +260,8 @@ uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
 
     /* pass C: the node chain. lim is the limit of the active values; the sums and the extremes are kept as the original
        keeps them (min and max of the active values, the node with the max, the count below lim and its deficit). */
-    int32_t a0 = owner->group.subtypeCounts[5];
-    int32_t lim = static_cast<int32_t>(static_cast<uint32_t>(CAIAgentSquads::LimitMul()) * static_cast<uint32_t>(a0) +
+    int32_t subtypeFiveCount = owner->group.subtypeCounts[5];
+    int32_t lim = static_cast<int32_t>(static_cast<uint32_t>(CAIAgentSquads::LimitMul()) * static_cast<uint32_t>(subtypeFiveCount) +
                                        static_cast<uint32_t>(CAIAgentSquads::LimitAdd()));
     int32_t nCand = 0;
     int32_t maxAct = 0;
@@ -351,7 +351,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
 
     /* the order block: when S (or the cap) is reached with deficit and an unflagged entry, the first unflagged entry gets
        order 2 from the bucket object, its flag bit 1, the deficit grows by lim, nUnder grows, and its d is the bucket */
-    int32_t cap = (a0 == 0 && S > 0 && lim > S) ? S : lim;
+    int32_t cap = (subtypeFiveCount == 0 && S > 0 && lim > S) ? S : lim;
     if (S - deficit >= cap && unflagCount > 0) {
         CAITaskForce *bucket = S4R_CAITaskForceGroup_CreateTaskForce(&owner->group, 5);
         int32_t idx = table.FirstUnflagged(0);

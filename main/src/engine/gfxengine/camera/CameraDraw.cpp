@@ -8,7 +8,7 @@
  *                           (Direct3D, BeginScene)
  *
  * The stack model is the landscape draw's: P is the stack pointer after the prologue's four pushes and sub esp,0xF0,
- * so arg1 is [P+0x104] and arg2 is [P+0x108]. The slots are in CameraBodyState (Load).
+ * so scrollX is [P+0x104] and scrollY is [P+0x108]. The slots are in CameraBodyState (Load).
  *
  * The camera window uses its own globals: the view width and height (0x18C39000, 0x18C39004: CameraViewState::CameraView), the view values
  * (0x18C39030..0x18C3903C), the camera size (CameraWidth, CameraHeight) and the full-redraw flag 0x18C3906A (the landscape
@@ -90,11 +90,11 @@ bool CameraDraw::Prologue(bool &enterBody)
 }
 
 /*
- * The view setup, 0x18C2C2FA..0x18C2C6A6. arg2 is the original's [P+0x108]. Returns kViewReturnTrue when the original
+ * The view setup, 0x18C2C2FA..0x18C2C6A6. scrollY is the original's [P+0x108]. Returns kViewReturnTrue when the original
  * returns 1 at 0x18C2C5C5; kViewDispatch when it falls through to the dispatch at 0x18C2C660 (non-Direct3D surface call)
  * or 0x18C2C777 (Direct3D).
  */
-int CameraDraw::SetupView(uint32_t arg2, ViewFrame &f)
+int CameraDraw::SetupView(uint32_t scrollY, ViewFrame &f)
 {
     /* 0x18C2C2FA..0x18C2C30F: the first dword of the device object is the vertex end; the viewport width, the x offset
      * and the camera width (camW) are read */
@@ -113,7 +113,7 @@ int CameraDraw::SetupView(uint32_t arg2, ViewFrame &f)
     f.offsetX = viewH;                                 /* [esp+0x98] */
     f.width = W;                                       /* [esp+0xC0] */
     const int32_t quot = Add32(Shl32(camH, 16), viewH) / viewH;       /* eax: (camH << 16) + viewH, idiv ecx */
-    int32_t rowsEnd = Add32(Add32(quot, (int32_t)arg2), 2);        /* ecx: [esp+0xC8] */
+    int32_t rowsEnd = Add32(Add32(quot, (int32_t)scrollY), 2);        /* ecx: [esp+0xC8] */
     f.offsetY = Sub32(0, Add32(Shl32(viewYB, 16), viewH));          /* [esp+0x38] */
 
     /* 0x18C2C379..0x18C2C390: the column extent is half the viewport width (cdq, then sub and sar: the same as W / 2) */
@@ -258,8 +258,8 @@ int CameraDraw::SetupView(uint32_t arg2, ViewFrame &f)
     return kViewDispatch;
 }
 
-/* 0x18C2C240 (rebuilt as a whole). arg1 is [P+0x104], arg2 is [P+0x108] */
-bool CameraDraw::Run(uint32_t arg1, uint32_t arg2)
+/* 0x18C2C240 (rebuilt as a whole). scrollX is [P+0x104], scrollY is [P+0x108] */
+bool CameraDraw::Run(uint32_t scrollX, uint32_t scrollY)
 {
     /* 0x18C2C240..0x18C2C2FA: the prologue; a false or early true returns the value of the original */
     bool enterBody = false;
@@ -269,11 +269,11 @@ bool CameraDraw::Run(uint32_t arg1, uint32_t arg2)
 
     /* 0x18C2C2FA..0x18C2C6A6: the view setup, which ends at the dispatch */
     ViewFrame f = {};
-    if (SetupView(arg2, f) == kViewReturnTrue)
+    if (SetupView(scrollY, f) == kViewReturnTrue)
         return true;                                       /* 0x18C2C5C5: mov al,1 */
 
     CameraBody draw;
-    draw.State().Load(f, arg1, arg2, LayerCells());
+    draw.State().Load(f, scrollX, scrollY, LayerCells());
     /* the registers the body enters with: ebp is the viewport width (the value of the setup, kept by the grid setter and the
      * surface call), edi is the y offset that the loop of the body starts from (0x18C2C727 loads it from [esp+0x38]) */
     draw.State().ebp = CameraViewState::CameraView().width;

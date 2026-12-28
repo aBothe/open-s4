@@ -55,7 +55,7 @@ public:
     static uint32_t EntryRecordHighWord(const game::simulation::CBuilding *entry);
     static int32_t Lookup48(const void *object);                                  /* 0x4F9140 (slot 34, ret 4) */
     static int32_t Lookup83(const void *object, uint32_t offset, uint32_t table); /* 0x4F9100 (slot 31), 0x4F9160 (slot 35), ret 8 */
-    static bool PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
+    static bool PairBoundsTest(void *object, uint32_t firstColumn, uint32_t pos1, uint32_t secondColumn, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
     /* 0x4F7130 (thiscall, two stack arguments: row, column; ret 8; uses this): the 5-byte entry of the table in this object,
        this + 5 * (column + 83 * row); a row of 5 or more gives null. PairBoundsTest calls it directly. */
     uint8_t *TableEntry(uint32_t row, uint32_t column);
@@ -250,7 +250,7 @@ public:
     static_assert(sizeof(SectorTarget) == 8, "a sector target is 8 bytes");
     static uint8_t Slot76(SectorTarget *target, uint32_t id); /* 0x4FBC70 (slot 76, thiscall, ret 4) */
     static const uint32_t kChainFlagMask = 0x08000000;
-    static uint32_t Slot70(SectorStatusRequest *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6); /* 0x4FACA0 (slot 70, stdcall, ret 0x18) */
+    static uint32_t Slot70(SectorStatusRequest *request, uint32_t messageId, uint32_t wParam, uint32_t lParam, uint32_t arg5, uint32_t arg6); /* 0x4FACA0 (slot 70, stdcall, ret 0x18) */
     /* 0x4F8AD0 (slot 25, stdcall, four stack arguments: the request, the building type, x and y; ret 0x10): ConstructBuilding. The
        ecx the original loads for its vtable call is not reproduced (a stdcall callee does not read it). Returns 0. */
     static uint32_t Slot25(SectorStatusRequest *request, uint32_t buildingType, uint32_t x, uint32_t y);
@@ -334,7 +334,7 @@ uint32_t CC_STDCALL S4R_CEcoManager_EntryRecordHighWord(const game::simulation::
 uint32_t CC_THISCALL S4R_CEcoManager_Slot40(game::ecosector::CEcoManager *self, void *object, uint32_t kind, void *vector); /* 0x4F9270 (slot 40, ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot39(game::ecosector::CEcoManager *self, void *object, uint32_t kind); /* 0x4F9200 (slot 39, ret 8) */
 uint8_t CC_THISCALL S4R_CEcoManager_Slot76(void *target, uint32_t id); /* 0x4FBC70 (slot 76, thiscall, ret 4) */
-uint32_t CC_STDCALL S4R_CEcoManager_Slot70(void *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6); /* 0x4FACA0 (slot 70, stdcall, ret 0x18) */
+uint32_t CC_STDCALL S4R_CEcoManager_Slot70(void *request, uint32_t messageId, uint32_t wParam, uint32_t lParam, uint32_t arg5, uint32_t arg6); /* 0x4FACA0 (slot 70, stdcall, ret 0x18) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot69(void *request, uint32_t buildingId); /* 0x4FABC0 (slot 69, stdcall, ret 8) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot25(void *request, uint32_t buildingType, uint32_t x, uint32_t y); /* 0x4F8AD0 (slot 25, stdcall, ret 0x10) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot26(void *request, uint32_t buildingId); /* 0x4F8BD0 (slot 26, stdcall, ret 8) */
@@ -365,7 +365,7 @@ bool CC_THISCALL S4R_CEcoManager_Slot51(game::ecosector::CEcoManager *self, cons
 bool CC_THISCALL S4R_CEcoManager_Slot49(game::ecosector::CEcoManager *self, const void *object, uint32_t x, uint32_t y); /* 0x4F9CD0 (slot 49, ret 0xC) */
 bool CC_THISCALL S4R_CEcoManager_Slot50(game::ecosector::CEcoManager *self, const void *object, uint32_t x, uint32_t y); /* 0x4F9D30 (slot 50, ret 0xC) */
 bool CC_THISCALL S4R_CEcoManager_Slot29(game::ecosector::CEcoManager *self, void *object, uint32_t first, uint32_t x, uint32_t y); /* 0x4F8CF0 (slot 29, ret 0x10) */
-bool CC_THISCALL S4R_CEcoManager_Slot10(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
+bool CC_THISCALL S4R_CEcoManager_Slot10(game::ecosector::CEcoManager *self, void *object, uint32_t firstColumn, uint32_t pos1, uint32_t secondColumn, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot31(game::ecosector::CEcoManager *self, const void *object, uint32_t offset);
 int32_t CC_THISCALL S4R_CEcoManager_Slot35(game::ecosector::CEcoManager *self, const void *object, uint32_t offset);
 int32_t CC_THISCALL S4R_CEcoManager_Slot32(game::ecosector::CEcoManager *self, const game::ecosector::CEcoEntry *entry);

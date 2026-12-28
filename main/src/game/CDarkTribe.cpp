@@ -4,6 +4,7 @@
  *        2 (0x0048F2D0), 4 (0x0048F640) and 6 (0x0048EE30).
  */
 
+#include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -362,10 +363,7 @@ void CDarkTribe::SetDarkLandFromDeco(uint32_t id, uint32_t x, uint32_t y, uint32
     if (k > 0 && decos.TestKindCells(static_cast<int32_t>(x), static_cast<int32_t>(y), static_cast<uint32_t>(k), 0u, 0u)) {
         decos.MarkCell(static_cast<int32_t>(x), static_cast<int32_t>(y), k, static_cast<int32_t>(t), 1);
     } else {
-        /* the event sender: CLogic::Current() + 0x24, virtual slot 4 with (0x40, 0x45, x, y, 0, 0, 0) */
-        void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
-        using SlotFourFn = void (CC_THISCALL *)(void *, int, int, int, int, int, int, int);
-        reinterpret_cast<SlotFourFn>(VFUNC(sender, 4))(sender, 0x40, 0x45, static_cast<int>(x), static_cast<int>(y), 0, 0, 0);
+        game::simulation::CLogic::Current()->effects->CallPlaceResourceEntry(0x40, 0x45, static_cast<int>(x), static_cast<int>(y), 0, 0, 0);
     }
 
     /* the cell's flag bit 0x04 (the cell index is y * W + x, W at 0x6829A8; the flag bytes at 0x681CF0) */

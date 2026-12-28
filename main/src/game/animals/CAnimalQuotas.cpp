@@ -12,6 +12,7 @@
  * CAnimalQuotas.cpp - CAnimalQuotas (CAnimalQuotas.hpp): the constructor 0x413F40, the release of the random block
  * 0x413F90 and the limits 0x4141E0, 0x414260, 0x4142C0.
  */
+#include "CFutureEvents.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
@@ -65,13 +66,10 @@ void CAnimalQuotas::SetLimit(int slot, int value)
     }
 }
 
-/* the rule object of the animals (the object at 0xA32A28, its +0x24 member; no RTTI, a guess): vtable slot 0x28 is
-   the rule test (rule, x, y) */
+/* adds an effect entry for the frame at (x, y) (CEffects::AddEntry, vtable slot 10); the quotas count its result */
 static int AnimalRuleAllows(int rule, int x, int y)
 {
-    void *hub = game::simulation::CLogic::Current();
-    void *rules = *(void **)((char *)hub + 0x24);
-    return ((int (CC_THISCALL *)(void *, int, int, int))VFUNC(rules, 10))(rules, rule, x, y);
+    return static_cast<int>(game::simulation::CLogic::Current()->effects->CallAddEntry(static_cast<uint32_t>(rule), x, y));
 }
 
 /* a quota triple (limit, count, overflow): a counted position adds one to the count, and when the count reaches the
@@ -201,11 +199,9 @@ bool IsBlockedCell(int32_t x, int32_t y)
 bool SendMoveMessage(int32_t value, int32_t effect, int32_t targetX, int32_t targetY, uint32_t heading)
 {
     constexpr int32_t kMessageType = 7;
-    void *const sink = game::simulation::CLogic::Current()->objectAt20;
     const uint32_t first = (static_cast<uint32_t>(targetX) << 16) | static_cast<uint32_t>(effect);
     const uint32_t second = (heading << 16) | static_cast<uint32_t>(targetY);
-    return ((uint8_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t, uint32_t))VFUNC(sink, 3))(
-               sink, kMessageType, value, 0, first, second) != 0;
+    return game::simulation::CLogic::Current()->futureEvents->CallSchedule(static_cast<FutureEventKind>(kMessageType), static_cast<uint32_t>(value), 0u, first, second);
 }
 
 /* a blocked cell: the effect of the animal goes and a resource effect takes its place */

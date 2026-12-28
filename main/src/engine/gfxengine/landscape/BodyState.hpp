@@ -35,11 +35,11 @@ struct BodyState {
     bool result;
 
     /* clears the state and stores the arguments of the draw and the results of the view setup in their slots */
-    void Load(const ViewFrame &f, uint32_t arg1, uint32_t arg2, uint32_t cells)
+    void Load(const ViewFrame &f, uint32_t scrollX, uint32_t scrollY, uint32_t cells)
     {
         *this = BodyState{};
-        At(kArg1) = arg1;
-        At(kArg2) = arg2;
+        At(kArg1) = scrollX;
+        At(kArg2) = scrollY;
         At(kCells) = cells;
         At(kScaleX) = static_cast<uint32_t>(f.scaleX);
         At(kOffsetX) = static_cast<uint32_t>(f.offsetX);

@@ -13,12 +13,12 @@ namespace game::unowned {
  * confirmed). */
 uint32_t StoreRecordAndCallSlot32(void *self, void *record);
 
-/* 0x415B60 (thiscall, four arguments a1 to blockRow; ret 0x10; eax result): scans a 14 by 14 block of the cell array: the block starts at
+/* 0x415B60 (thiscall, four arguments animalKind to blockRow; ret 0x10; eax result): scans a 14 by 14 block of the cell array: the block starts at
  * 16 * (width * blockColumn + cellKind) + width + 1 and moves by the width per row. A cell whose kind nibble equals cellKind, that 0x4177B0 (thiscall, one
  * argument: the cell) accepts, whose flag byte has bit 0x01 clear and whose word in the cell words is 0 is placed by 0x415890 (thiscall:
- * 16 * blockColumn + column, 16 * blockRow + row, a1; ret 0xC) and the scan ends with its result. Without a placement the result is the block's next
+ * 16 * blockColumn + column, 16 * blockRow + row, animalKind; ret 0xC) and the scan ends with its result. Without a placement the result is the block's next
  * row start. The name is a guess. */
-uint32_t ScanCellBlockForPlacement(void *self, int32_t a1, int32_t cellKind, int32_t blockColumn, int32_t blockRow);
+uint32_t ScanCellBlockForPlacement(void *self, int32_t animalKind, int32_t cellKind, int32_t blockColumn, int32_t blockRow);
 
 /* 0x420490 (thiscall, one argument: the pointer to a byte; ret 4; returns this): the byte becomes the allocator byte of an empty
  * msvc6::Vector (first, last and end are zero). The owner is not identified; CBuilding inlines the same code. */
@@ -52,7 +52,7 @@ uint32_t ForwardAddToOwnerBucketKind406(void *self, uint32_t argument1, uint32_t
 
 /* the hook thunks (binary signatures; ret sizes as above) */
 uint32_t CC_THISCALL S4R_StoreRecordAndCallSlot32(void *self, void *record);                                                 /* 0x413A30 (ret 4) */
-uint32_t CC_THISCALL S4R_ScanCellBlockForPlacement(void *self, int32_t a1, int32_t cellKind, int32_t blockColumn, int32_t blockRow);             /* 0x415B60 (ret 0x10) */
+uint32_t CC_THISCALL S4R_ScanCellBlockForPlacement(void *self, int32_t animalKind, int32_t cellKind, int32_t blockColumn, int32_t blockRow);             /* 0x415B60 (ret 0x10) */
 void *CC_THISCALL S4R_InitEmptyVectorWithAllocatorByte(void *self, const uint8_t *allocatorByte);                             /* 0x420490 (ret 4) */
 uint32_t CC_THISCALL S4R_DumpGridRowsIntoBuffer(const uint8_t *grid, uint32_t unusedArgument);                               /* 0x420600 (ret 4) */
 uint32_t CC_THISCALL S4R_DecrementCounterAfterSlot16(void *self, void *target, uint32_t value);                              /* 0x42E640 (ret 8) */

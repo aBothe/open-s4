@@ -11,6 +11,10 @@ class CInfoPanel {
 public:
     /* 0x007943A0: the count of the entries (signed), read on every pass of the info panel */
     static int32_t &EntryCount() { return GAME_VAR(int32_t, 0x007943A0); }
+    /* 0x007943A8 + 8i: the kind of entry i (the first dword of its pair; the low word goes into the event 0x13A4) */
+    static int32_t &EntryKind(uint32_t index) { return GAME_VAR(int32_t, 0x007943A8u + 8u * index); }
+    /* 0x007943AC + 8i: the value of entry i (the second dword of its pair; the slider of the entry shows it) */
+    static int32_t &EntryValue(uint32_t index) { return GAME_VAR(int32_t, 0x007943ACu + 8u * index); }
     /* +0x793FC0 (guess): a table of 16-byte records; bytes +0, +1 and +2 of a record are read as signed values. */
     static constexpr uint32_t kRecordTable = 0x00793FC0;
 

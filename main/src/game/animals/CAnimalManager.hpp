@@ -91,7 +91,7 @@ public:
     bool IsInCells144(int x, int y);
     /* 0x415FE0 (thiscall, four arguments; ret 0x10): forwards the four arguments to the quota object's method at 0x413FB0
        (CAnimalQuotas::ContinueAnimalMove) and returns 0 */
-    int CountQuota4(int effect, int a2, int a3, int stepAndDirection);
+    int CountQuota4(int effect, int unusedFirstArgument, int unusedSecondArgument, int stepAndDirection);
     /* 0x416010 (thiscall, two arguments: x, y; ret 8): when the quota object exists, CountRandomKind (x, y) is taken and the
        message (7, 1, 0, (x << 16) | count, y) goes to the object at CLogic +0x20 (slot 3). The name is a guess. */
     void CountQuotaAndNotify(int x, int y);
@@ -180,7 +180,7 @@ int CC_THISCALL S4R_CAnimalManager_PlaceKind(game::animals::CAnimalManager *self
 bool CC_THISCALL S4R_CAnimalManager_IsInCells154(game::animals::CAnimalManager *self, int x, int y); /* 0x416230 (thiscall, ret 8) */
 bool CC_THISCALL S4R_CAnimalManager_IsInCells134(game::animals::CAnimalManager *self, int x, int y); /* 0x416050 (thiscall, ret 8) */
 bool CC_THISCALL S4R_CAnimalManager_IsInCells144(game::animals::CAnimalManager *self, int x, int y); /* 0x416140 (thiscall, ret 8) */
-int CC_THISCALL S4R_CAnimalManager_CountQuota4(game::animals::CAnimalManager *self, int effect, int a2, int a3, int stepAndDirection); /* 0x415FE0 (thiscall, ret 0x10) */
+int CC_THISCALL S4R_CAnimalManager_CountQuota4(game::animals::CAnimalManager *self, int effect, int unusedFirstArgument, int unusedSecondArgument, int stepAndDirection); /* 0x415FE0 (thiscall, ret 0x10) */
 void CC_THISCALL S4R_CAnimalManager_CountQuotaAndNotify(game::animals::CAnimalManager *self, int x, int y); /* 0x416010 (thiscall, ret 8) */
 void CC_THISCALL S4R_CAnimalManager_SpawnButterflies(game::animals::CAnimalManager *self); /* 0x417860 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAnimalManager_SpawnBirds(game::animals::CAnimalManager *self); /* 0x417980 (thiscall, ret 0) */

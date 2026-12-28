@@ -114,9 +114,9 @@ void CAnimalManager::Destruct()
 /* 0x415FE0 (thiscall, four arguments; ret 0x10): the quota object (+0x184) gets the four arguments in order
    (0x413FB0, ContinueAnimalMove). No null check, as the original. The callee leaves no defined value in eax and the
    only caller (the future event 0x4A53D0) does not read it, so 0 is returned. */
-int CAnimalManager::CountQuota4(int effect, int a2, int a3, int stepAndDirection)
+int CAnimalManager::CountQuota4(int effect, int unusedFirstArgument, int unusedSecondArgument, int stepAndDirection)
 {
-    quotas->ContinueAnimalMove(effect, a2, a3, static_cast<uint32_t>(stepAndDirection));
+    quotas->ContinueAnimalMove(effect, unusedFirstArgument, unusedSecondArgument, static_cast<uint32_t>(stepAndDirection));
     return 0;
 }
 
@@ -171,9 +171,9 @@ bool CC_THISCALL S4R_CAnimalManager_IsInCells154(game::animals::CAnimalManager *
 }
 
 /* 0x415FE0 (thiscall, four arguments; ret 0x10) */
-int CC_THISCALL S4R_CAnimalManager_CountQuota4(game::animals::CAnimalManager *self, int effect, int a2, int a3, int stepAndDirection)
+int CC_THISCALL S4R_CAnimalManager_CountQuota4(game::animals::CAnimalManager *self, int effect, int unusedFirstArgument, int unusedSecondArgument, int stepAndDirection)
 {
-    const int result = self->CountQuota4(effect, a2, a3, stepAndDirection);
+    const int result = self->CountQuota4(effect, unusedFirstArgument, unusedSecondArgument, stepAndDirection);
     S4R_NO_TAIL_JUMP();
     return result;
 }

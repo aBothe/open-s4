@@ -100,7 +100,7 @@ public:
        `control` in the control bit table (0x007B3FA8) is set when `enable` (the fourth argument) is not zero, else cleared.
        The first, third and fifth arguments are not used. The ret leaves `enable` in al (the original does not change al), so the
        port returns it as a byte. */
-    static uint8_t CtrlStatusA(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint32_t arg5);
+    static uint8_t CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, uint32_t unusedSecondArgument, uint8_t enable, uint32_t unusedThirdArgument);
 
     /* 0x004BBF10 (stdcall, five arguments; ret 0x14; the second control status callback, set by Init). The fifth argument `gate`
        is tested with 6: when neither bit 1 nor bit 2 is set, the control bit of `control` follows `enable` (the fourth argument):
@@ -155,7 +155,7 @@ int32_t CC_THISCALL S4R_CTutorial_Init(CTutorial *self);
 void CC_THISCALL S4R_CTutorial_SetHandle(CTutorial *self, int32_t first, int32_t second);
 
 /* hook thunks of the two control status callbacks (stdcall, five arguments, ret 0x14) */
-uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint32_t arg5); /* 0x004BBEB0 */
+uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, uint32_t unusedSecondArgument, uint8_t enable, uint32_t unusedThirdArgument); /* 0x004BBEB0 */
 bool CC_STDCALL S4R_CTutorial_CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate); /* 0x004BBF10 */
 
 /* hook thunk of CTutorial::ReleaseHandle (0x004BC8C0, thiscall, ret 0) */

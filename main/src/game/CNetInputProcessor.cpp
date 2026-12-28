@@ -4,6 +4,7 @@
  *        dispatch, virtual slot 0 of that vtable (Process, 0x004B7BB0).
  */
 
+#include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
@@ -434,13 +435,10 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             break;
         if (DynamicCast(obj, game::RttiTypes::CVehicle(), reinterpret_cast<const void *>(0x0062C1B0u)) == nullptr)
             break;
-        void *engineObject = static_cast<void *>(game::simulation::CLogic::Current());
-        void *sub = *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(engineObject) + 0x24);
         const uint32_t pos = PackedPosOf(obj);
         const uint32_t x = pos & 0xFFFFu;
         const int32_t y = static_cast<int32_t>(pos) >> 16;
-        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, int32_t, uint32_t, uint32_t, uint32_t)>(
-            VFUNC(sub, 4))(sub, 0x3Eu, 3u, x, y, 0u, 0u, 0u);
+        game::simulation::CLogic::Current()->effects->CallPlaceResourceEntry(0x3E, 3, static_cast<int32_t>(x), y, 0, 0, 0);
         S4R_CInputProcessor_RemoveAndKill46C350(wParam);
         break;
     }

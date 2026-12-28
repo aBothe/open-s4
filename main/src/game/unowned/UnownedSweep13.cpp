@@ -22,7 +22,7 @@ uint32_t StoreRecordAndCallSlot32(void *self, void *record)
  * the row of the 16-cell grid: the block origin is (width * blockRow + blockColumn) * 16 + width + 1 (the listing reads blockColumn at [esp+0x30] and blockRow at
  * [esp+0x34] before the first imul). The cell array is read through its pointer global at each cell, as the original does; the three
  * helpers are called by address. */
-uint32_t ScanCellBlockForPlacement(void *self, int32_t a1, int32_t cellKind, int32_t blockColumn, int32_t blockRow)
+uint32_t ScanCellBlockForPlacement(void *self, int32_t animalKind, int32_t cellKind, int32_t blockColumn, int32_t blockRow)
 {
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     uint32_t rowFirstCell = (width * static_cast<uint32_t>(blockRow) + static_cast<uint32_t>(blockColumn)) * 16u + width + 1u;
@@ -48,7 +48,7 @@ uint32_t ScanCellBlockForPlacement(void *self, int32_t a1, int32_t cellKind, int
                 const uint32_t placeFirst = static_cast<uint32_t>(blockColumn) * 16u + column;
                 const uint32_t placeSecond = static_cast<uint32_t>(blockRow) * 16u + row;
                 return ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x00415890)(
-                    self, static_cast<int32_t>(placeFirst), static_cast<int32_t>(placeSecond), a1);
+                    self, static_cast<int32_t>(placeFirst), static_cast<int32_t>(placeSecond), animalKind);
             }
         }
         rowFirstCell += width;
@@ -144,9 +144,9 @@ uint32_t CC_THISCALL S4R_StoreRecordAndCallSlot32(void *self, void *record)
     return result;
 }
 
-uint32_t CC_THISCALL S4R_ScanCellBlockForPlacement(void *self, int32_t a1, int32_t cellKind, int32_t blockColumn, int32_t blockRow)
+uint32_t CC_THISCALL S4R_ScanCellBlockForPlacement(void *self, int32_t animalKind, int32_t cellKind, int32_t blockColumn, int32_t blockRow)
 {
-    const uint32_t result = game::unowned::ScanCellBlockForPlacement(self, a1, cellKind, blockColumn, blockRow);
+    const uint32_t result = game::unowned::ScanCellBlockForPlacement(self, animalKind, cellKind, blockColumn, blockRow);
     S4R_NO_TAIL_JUMP();
     return result;
 }
