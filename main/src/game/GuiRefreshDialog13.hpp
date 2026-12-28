@@ -17,7 +17,7 @@ void CC_CDECL S4R_RefreshDialog13Panel(void);
 namespace GuiRefreshDialog13 {
 
 /* 0x00A094F0 */
-inline uint8_t &Dialog13BusyFlag() { return GAME_VAR(uint8_t, 0x00A094F0); }
+inline uint8_t &Dialog13BusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A094F0)); }
 
 } /* namespace GuiRefreshDialog13 */
 

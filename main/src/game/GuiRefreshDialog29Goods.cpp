@@ -22,7 +22,7 @@ const int kDialog29 = 0x29;
 /* the flags of the panel (bytes, guessed from the writes of CCart::Slot37): 0x79438B (the plan flag, shown on control 0x6B5), 0x79438A
    (the sector match, chooses the image of control 0x6D6 in mode 0x15 and shows 0x6D6 otherwise), 0x794388 (the within-limits flag
    of control 0x6D7) and 0x794389 (the direct-damage flag: the text format of the entries and the counter) */
-uint8_t PlanFlag() { return GAME_VAR(uint8_t, 0x0079438B); }
+uint8_t PlanFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x0079438B)); }
 
 /* the garrison counter (0x79438C, two counters) and the global limit sum (0x794390) of CCart::Slot37 */
 

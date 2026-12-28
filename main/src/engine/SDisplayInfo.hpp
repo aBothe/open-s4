@@ -7,7 +7,7 @@
 namespace engine {
 struct SDisplayInfo {
     /* 0x653B1C: pointer to the display info object (at 0x7B89EC); its virtual slots 0..3 give the display values */
-    static void *&Object() { return GAME_VAR(void *, 0x00653B1C); }
+    static void *&Object() { return GAME_VAR(void *, EXE_ADDRESS(0x00653B1C)); }
 };
 }
 

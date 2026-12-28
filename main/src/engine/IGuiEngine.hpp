@@ -23,7 +23,7 @@ namespace engine {
 class IGuiEngine {
 public:
     /* g_pGuiEngine (0xA32A0C): the pointer variable of the GUI engine object (reference: the game assigns it) */
-    static IGuiEngine *&Current() { return GAME_VAR(IGuiEngine *, 0x00A32A0C); }
+    static IGuiEngine *&Current() { return GAME_VAR(IGuiEngine *, EXE_ADDRESS(0x00A32A0C)); }
     /* the empty text "" of the game's data (0x6829C4): the text of controls without text, and a null-like string argument */
     static const char *EmptyText() { return reinterpret_cast<const char *>(0x006829C4); }
     /* 0x4D70A0 and 0x4DF110 (stdcall, one argument: the GUI set; ret 4; returns al): creates the global engine (Current()) with the

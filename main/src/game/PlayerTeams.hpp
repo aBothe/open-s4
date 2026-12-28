@@ -22,13 +22,13 @@ public:
        lock flag at 0 (see PlayerTeams_ResetClosed_Sweep11.cpp). The name is a guess. */
     static void ResetClosed();
     /* 0x8076D0: the highest player set (the loop of the AI and of the save runs 1..this) */
-    static int &HighestPlayer() { return GAME_VAR(int, 0x008076D0); }
+    static int &HighestPlayer() { return GAME_VAR(int, EXE_ADDRESS(0x008076D0)); }
     /* the dword at 0x8079D0: 1 after Reset, the table accepts SetPlayerTeam while it is nonzero (the name is a guess) */
-    static uint32_t &TeamsOpen() { return GAME_VAR(uint32_t, 0x008079D0u); }
+    static uint32_t &TeamsOpen() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x008079D0u)); }
     /* the dword at 0x8079D4: 0 after Reset; SetPlayerTeam refuses while it is nonzero (the name is a guess) */
-    static uint32_t &TeamsLocked() { return GAME_VAR(uint32_t, 0x008079D4u); }
+    static uint32_t &TeamsLocked() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x008079D4u)); }
     /* the int at 0x8076C8 (the first word of the table, 0xC2 words from Reset): counts the players set by SetPlayerTeam */
-    static int32_t &SetPlayerCount() { return GAME_VAR(int32_t, 0x008076C8u); }
+    static int32_t &SetPlayerCount() { return GAME_VAR(int32_t, EXE_ADDRESS(0x008076C8u)); }
     /* the dword at index (0 to 0xC1) of the table from 0x8076C8: the first one is SetPlayerCount, the rest are cleared by Reset */
     static uint32_t &Word(uint32_t index) { return reinterpret_cast<uint32_t *>(0x008076C8u)[index]; }
 
@@ -37,11 +37,11 @@ public:
        The name is a guess. */
     static bool BuildTeamLists();
     /* 0x8076CC: the count of the teams that have players (set by BuildTeamLists) */
-    static int32_t &TeamsWithPlayers() { return GAME_VAR(int32_t, 0x008076CC); }
+    static int32_t &TeamsWithPlayers() { return GAME_VAR(int32_t, EXE_ADDRESS(0x008076CC)); }
     /* 0x8076D4: the last team that has players (set by BuildTeamLists) */
-    static int32_t &LastTeam() { return GAME_VAR(int32_t, 0x008076D4); }
+    static int32_t &LastTeam() { return GAME_VAR(int32_t, EXE_ADDRESS(0x008076D4)); }
     /* 0x8076D8: bit p - 1 is set for every player p that has a team (set by BuildTeamLists) */
-    static uint32_t &SetPlayerMask() { return GAME_VAR(uint32_t, 0x008076D8); }
+    static uint32_t &SetPlayerMask() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x008076D8)); }
     /* 0x807770 + 4 * (t - 1), t = 1 to 8: the set players not in team t (SetPlayerCount - the count of team t) */
     static int32_t &PlayersOutsideTeam(int32_t t) { return reinterpret_cast<int32_t *>(0x00807770u)[t - 1]; }
     /* 0x807704 + 4 * (p - 1): the marks of player p's team; 0x807728 + 4 * (p - 1): those marks' complement within the mask */

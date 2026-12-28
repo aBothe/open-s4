@@ -13,9 +13,9 @@ namespace game::states::addons {
 class CStateAOCampaignTrojan : public CGameState {
 public:
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B43B0); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43B4); }
-    static int &Progress() { return GAME_VAR(int, 0x007B4530); } /* GetCampaignProgress(AOTROJAN_CAMPAIGN) when the screen opens */
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B43B0)); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B43B4)); }
+    static int &Progress() { return GAME_VAR(int, EXE_ADDRESS(0x007B4530)); } /* GetCampaignProgress(AOTROJAN_CAMPAIGN) when the screen opens */
 
     explicit CStateAOCampaignTrojan(int unused);              /* 0x4bfe70 (the factory passes one unused int) */
     ~CStateAOCampaignTrojan() override;                       /* 0x4bff20 (deleting: 0x4bff00) */

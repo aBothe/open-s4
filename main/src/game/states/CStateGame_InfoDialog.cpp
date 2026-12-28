@@ -30,7 +30,7 @@ using resources::CTextManager;
 /* the bottom line's text pointer at 0xA15894 (NULL when none is set) */
 const char *BottomLineText()
 {
-    return GAME_VAR(const char *, 0x00A15894);
+    return GAME_VAR(const char *, EXE_ADDRESS(0x00A15894));
 }
 
 /* 0x53EF00 (no arguments): the texts of the info dialog: the two texts of the text table, and the bottom line (the

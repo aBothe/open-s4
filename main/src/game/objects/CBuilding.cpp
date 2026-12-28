@@ -70,20 +70,20 @@ namespace game::simulation {
 namespace {
 
 /* the global dword that the event code copies into a RemoveEvent41FBA0 as its vtable word (0x5C10A8) */
-const uint32_t &CEvnEventVtableGlobal() { return GAME_VAR(const uint32_t, 0x005C10A8u); }
+const uint32_t &CEvnEventVtableGlobal() { return GAME_VAR(const uint32_t, EXE_ADDRESS(0x005C10A8u)); }
 
 /* the screen-value recording of 0x470E50 (the names are guesses from its reads and writes): the player the pick is for,
    the colour mode, the saved colour, the visible rectangle, and the u16 vector of the picked building ids */
-const uint32_t &ScreenValuePlayer() { return GAME_VAR(const uint32_t, 0x00794BD0u); }
-const int32_t &ScreenValueMode() { return GAME_VAR(const int32_t, 0x00794BFCu); }
-uint32_t &ScreenValueSavedColour() { return GAME_VAR(uint32_t, 0x00794BE4u); }
-const int32_t &ScreenValueMinX() { return GAME_VAR(const int32_t, 0x00794BD4u); }
-const int32_t &ScreenValueMinY() { return GAME_VAR(const int32_t, 0x00794BD8u); }
-const int32_t &ScreenValueMaxX() { return GAME_VAR(const int32_t, 0x00794BDCu); }
-const int32_t &ScreenValueMaxY() { return GAME_VAR(const int32_t, 0x00794BE0u); }
-uint8_t *&ScreenValueBegin() { return GAME_VAR(uint8_t *, 0x00794BF0u); }
-uint8_t *&ScreenValueEnd() { return GAME_VAR(uint8_t *, 0x00794BF4u); }
-uint8_t *&ScreenValueCapacityEnd() { return GAME_VAR(uint8_t *, 0x00794BF8u); }
+const uint32_t &ScreenValuePlayer() { return GAME_VAR(const uint32_t, EXE_ADDRESS(0x00794BD0u)); }
+const int32_t &ScreenValueMode() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00794BFCu)); }
+uint32_t &ScreenValueSavedColour() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794BE4u)); }
+const int32_t &ScreenValueMinX() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00794BD4u)); }
+const int32_t &ScreenValueMinY() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00794BD8u)); }
+const int32_t &ScreenValueMaxX() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00794BDCu)); }
+const int32_t &ScreenValueMaxY() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00794BE0u)); }
+uint8_t *&ScreenValueBegin() { return GAME_VAR(uint8_t *, EXE_ADDRESS(0x00794BF0u)); }
+uint8_t *&ScreenValueEnd() { return GAME_VAR(uint8_t *, EXE_ADDRESS(0x00794BF4u)); }
+uint8_t *&ScreenValueCapacityEnd() { return GAME_VAR(uint8_t *, EXE_ADDRESS(0x00794BF8u)); }
 
 }
 

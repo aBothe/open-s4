@@ -35,7 +35,7 @@ void *CVikingWarShip::DeletingDestructor(uint32_t flags)
 namespace {
 
 /* the global pointer at 0x5D78AC to a record (the original's; its dword at +8 is the count) */
-uint8_t *GlobalRecordPointer() { return GAME_VAR(uint8_t *, 0x005D78ACu); }
+uint8_t *GlobalRecordPointer() { return GAME_VAR(uint8_t *, EXE_ADDRESS(0x005D78ACu)); }
 
 /* the count at 0x5D78AC + 8 (the original's global pointer to a record); 1 when it is not positive */
 uint32_t StatCountOrOne()

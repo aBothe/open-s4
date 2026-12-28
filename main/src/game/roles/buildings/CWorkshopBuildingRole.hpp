@@ -32,7 +32,7 @@ namespace buildings {
 
 class CWorkshopBuildingRole : public IBuildingRole {
 public:
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00629474); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x00629474)); } /* the role's type id (slot 0) */
 
     /* 0x4428D0 (thiscall, no arguments; ret 0; returns this): the constructor. Runs the base constructor (0x428D10, rebuilt as
        S4R_RoleBaseConstruct428D10), stores the allocator byte of the id vector at +0x184 (the original stores the high byte of an

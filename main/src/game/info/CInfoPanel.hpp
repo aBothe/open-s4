@@ -10,7 +10,7 @@ namespace game::info {
 class CInfoPanel {
 public:
     /* 0x007943A0: the count of the entries (signed), read on every pass of the info panel */
-    static int32_t &EntryCount() { return GAME_VAR(int32_t, 0x007943A0); }
+    static int32_t &EntryCount() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007943A0)); }
     /* 0x007943A8 + 8i: the kind of entry i (the first dword of its pair; the low word goes into the event 0x13A4) */
     static int32_t &EntryKind(uint32_t index) { return GAME_VAR(int32_t, 0x007943A8u + 8u * index); }
     /* 0x007943AC + 8i: the value of entry i (the second dword of its pair; the slider of the entry shows it) */

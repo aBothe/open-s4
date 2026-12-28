@@ -87,7 +87,7 @@ int CC_CDECL S4R_LuaCellObjectByte21(void)
 /* the debug flag byte at 0x628594 (0 or 1), set by the Lua command below */
 static uint8_t &DebugFlagByte()
 {
-    return GAME_VAR(uint8_t, 0x00628594u);
+    return GAME_VAR(uint8_t, EXE_ADDRESS(0x00628594u));
 }
 
 /* 0x4819B0 (cdecl, one Lua argument; plain ret). The byte at 0x628594 becomes 1 when the argument is not 0, else 0. The eax left

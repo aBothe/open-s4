@@ -49,8 +49,8 @@ const SlotWord kSlotOfWord[] = {
 };
 
 /* the state of the dialog */
-int32_t &Selection() { return GAME_VAR(int32_t, 0x00A30D98); }
-uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A30D9C); }
+int32_t &Selection() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A30D98)); }
+uint8_t &BusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A30D9C)); }
 int32_t &Slot(unsigned slot) { return GAME_VAR(int32_t, 0x00A30DA0u + 4u * slot); }
 
 /* the slot of a word (the table above); false when the word is not a slot word */

@@ -28,12 +28,12 @@ namespace {
 /* the shared nil node of the section key maps (0xA32B78) and its reference count (0xA32B74), both under _Lockit */
 ValueNode *&KeyMapNilNode()
 {
-    return GAME_VAR(ValueNode *, 0x00A32B78);
+    return GAME_VAR(ValueNode *, EXE_ADDRESS(0x00A32B78));
 }
 
 int &KeyMapNilRefs()
 {
-    return GAME_VAR(int, 0x00A32B74);
+    return GAME_VAR(int, EXE_ADDRESS(0x00A32B74));
 }
 
 ValueNode *KeyMapHead(const ConfigSection *section)

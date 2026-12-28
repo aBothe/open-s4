@@ -41,8 +41,8 @@ public:
     /* the object at 0x794B98 (a singleton at a fixed address, see the Globals rule) */
     static CInputProcessor &Instance() { return *reinterpret_cast<CInputProcessor *>(0x00794B98); }
     /* the selection's u16 id list: its begin and end dwords (0x794C0C and 0x794C10; the vector at +0x70 is 0x794C08) */
-    static uint32_t &SelectionBegin() { return GAME_VAR(uint32_t, 0x00794C0C); }
-    static uint32_t &SelectionEnd() { return GAME_VAR(uint32_t, 0x00794C10); }
+    static uint32_t &SelectionBegin() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794C0C)); }
+    static uint32_t &SelectionEnd() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794C10)); }
 
     /* 0x4AF230 (thiscall, one argument: the object id; ret 4): removes the id from the selection. An id greater than zero
        clears the bits 0x200 and 0x400 of the object's flags (+0x14); the id is then removed from the vector (the first
@@ -481,15 +481,15 @@ public:
     msvc6::Vector<uint16_t> selectedIds; /* +0x70: the selected object ids (0x794C08: first at +0x74, last at +0x78) */
 
     /* the object's globals that lie outside the 0x80 bytes (the fields of other static objects of the same unit) */
-    static int32_t &ScanRow()          { return GAME_VAR(int32_t, 0x00794B8C); } /* the cell row the site scan is at */
-    static int32_t &ScanRepeatCounter(){ return GAME_VAR(int32_t, 0x00794B90); } /* counts the pump calls in the scan's repeat mode */
-    static uint8_t &ScanDone()         { return GAME_VAR(uint8_t, 0x00794C18); } /* set when the first scan finished */
-    static uint8_t &CursorMarkerShown(){ return GAME_VAR(uint8_t, 0x00794EFC); }
-    static uint8_t &ScanRowPending()   { return GAME_VAR(uint8_t, 0x00794F00); } /* the next scan call starts a row */
-    static uint32_t &BoxAllIterations(){ return GAME_VAR(uint32_t, 0x00794F04); } /* wide search of SelectSameKindAround */
-    static uint32_t &BoxSector()       { return GAME_VAR(uint32_t, 0x00794F08); } /* the sector SelectSameKindAround collects in */
-    static int32_t &CursorCellX()      { return GAME_VAR(int32_t, 0x00794F0C); } /* the cell UpdateSiteCursor last drew */
-    static int32_t &CursorCellY()      { return GAME_VAR(int32_t, 0x00794F10); }
+    static int32_t &ScanRow()          { return GAME_VAR(int32_t, EXE_ADDRESS(0x00794B8C)); } /* the cell row the site scan is at */
+    static int32_t &ScanRepeatCounter(){ return GAME_VAR(int32_t, EXE_ADDRESS(0x00794B90)); } /* counts the pump calls in the scan's repeat mode */
+    static uint8_t &ScanDone()         { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794C18)); } /* set when the first scan finished */
+    static uint8_t &CursorMarkerShown(){ return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794EFC)); }
+    static uint8_t &ScanRowPending()   { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794F00)); } /* the next scan call starts a row */
+    static uint32_t &BoxAllIterations(){ return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794F04)); } /* wide search of SelectSameKindAround */
+    static uint32_t &BoxSector()       { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794F08)); } /* the sector SelectSameKindAround collects in */
+    static int32_t &CursorCellX()      { return GAME_VAR(int32_t, EXE_ADDRESS(0x00794F0C)); } /* the cell UpdateSiteCursor last drew */
+    static int32_t &CursorCellY()      { return GAME_VAR(int32_t, EXE_ADDRESS(0x00794F10)); }
     /* the gfx marker record of the cursor cell (flag, x, y) at 0x794C20 */
     static int32_t *CursorMarker()     { return reinterpret_cast<int32_t *>(0x00794C20); }
 };

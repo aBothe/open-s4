@@ -22,7 +22,7 @@ public:
        flag byte the table init stores), so first is at 0x794F24, last at 0x794F28 and end at 0x794F2C */
     static msvc6::Vector<uint32_t> &Table() { return *reinterpret_cast<msvc6::Vector<uint32_t> *>(0x00794F20); }
     /* the one-time flag byte of the table, set by the table init and cleared by its reset (0x794F30) */
-    static uint8_t &TableInitialized() { return GAME_VAR(uint8_t, 0x00794F30); }
+    static uint8_t &TableInitialized() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794F30)); }
 
     /* the object's own dwords (the object is 0x14 bytes in CSavegame; these are the first three): */
     uint32_t vtable;    /* +0x00: the vptr, stored by SetVtableOnly and Construct */

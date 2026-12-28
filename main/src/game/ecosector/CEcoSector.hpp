@@ -27,7 +27,7 @@ class CEcoSector {
 public:
     uint32_t ClassWord();                /* 0x497d90 (ret 0): the class word of the registration (global 0x64fff8) */
     /* the global class word itself (0x64FFF8; start-up stores it, ClassWord() reads it) */
-    static uint32_t &ClassWordGlobal() { return GAME_VAR(uint32_t, 0x0064FFF8); }
+    static uint32_t &ClassWordGlobal() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0064FFF8)); }
     /* 0x64FFE0: the key table of KeyValueByte, KeyValueStep and ProcessKindFlags (a zero key ends a scan) */
     static const SectorKeyEntry *KeyValueTable() { return reinterpret_cast<const SectorKeyEntry *>(0x0064FFE0); }
     /* 0x64FFB0: the key table of KeyedSectorByte and ProcessPendingKinds (five entries) */

@@ -21,8 +21,8 @@ public:
     static const int * Images() { return reinterpret_cast<const int *>(0x005FCD98); } /* [12 * (campaign - 0xB) + mission] */
 
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B42BA); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B4380); }
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B42BA)); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B4380)); }
 
     /* the scrolling text of the dialog: the object at 0x00A09518 */
     static ::game::CTextScroller &Scroller() { return *reinterpret_cast<::game::CTextScroller *>(0x00A09518); }

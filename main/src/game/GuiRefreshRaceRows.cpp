@@ -63,10 +63,10 @@ constexpr int32_t kBlockText2 = 0x0C;
 const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660A44); }
 
 /* the busy flag of the refresh */
-uint8_t &RowsBusyFlag() { return GAME_VAR(uint8_t, 0x00A094DC); }
+uint8_t &RowsBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A094DC)); }
 
 /* the race index: the record of the race in the race records (and the first argument of the two helpers) */
-int32_t RaceIndex() { return GAME_VAR(int32_t, 0x00A094E0); }
+int32_t RaceIndex() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A094E0)); }
 
 /* the header bytes: the type (signed), the count (signed), the signed "+" count, the select flag and the visibility flag */
 

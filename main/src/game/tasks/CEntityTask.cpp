@@ -77,7 +77,7 @@ void CC_THISCALL S4R_CEntityTask_Write(game::tasks::CEntityTask *self, msvc6::OS
 /* 0x413EB0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x62C728 */
 int32_t game::tasks::CEntityTask::ReturnGlobal62C728()
 {
-    return GAME_VAR(int32_t, 0x0062C728);
+    return GAME_VAR(int32_t, EXE_ADDRESS(0x0062C728));
 }
 
 int32_t CC_THISCALL S4R_CEntityTask_ReturnGlobal62C728(game::tasks::CEntityTask *self)

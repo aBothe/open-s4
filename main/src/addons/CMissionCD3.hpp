@@ -12,7 +12,7 @@ namespace addons {
 class CMissionCD3 : public CExtraCD {   /* Extra4: Mission CD 3 */
 public:
     /* the IExtraCD pointer variable of this add-on (0x007B8B58), reference: the game assigns it */
-    static IExtraCD *&Current() { return GAME_VAR(IExtraCD *, 0x007B8B58); }
+    static IExtraCD *&Current() { return GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B58)); }
     void ShowStartScreen(int a, int b) override; /* 0x4e4640 */
     bool Detect() override;                      /* 0x4e45f0 */
 };

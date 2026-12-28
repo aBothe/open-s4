@@ -24,7 +24,7 @@ namespace lua {
 typedef unsigned int Object;
 
 /* the global lua_state (0xA340E4): the current state of the linked core, a lua_State pointer */
-inline void *&State() { return GAME_VAR(void *, 0x00A340E4); }
+inline void *&State() { return GAME_VAR(void *, EXE_ADDRESS(0x00A340E4)); }
 
 /* the TObject at the object (luaA_Address, 0x5A3470): NULL for 0 (the stack base at +4, index * 16 - 16) */
 void *Address(Object o);

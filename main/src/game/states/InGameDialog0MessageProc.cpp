@@ -38,7 +38,7 @@ constexpr unsigned EVENT_FLAGS = 0x6A;             /* sent by the four flag cont
 constexpr unsigned EVENT_REPLY = 0x12;             /* sent by control 0x265, lParam = the message's lParam */
 
 /* the flag byte (0xA30C94: set while the flags are blocked) and the flag word (0xA30C90) of the four flag controls */
-uint8_t &FlagsBlocked() { return GAME_VAR(uint8_t, 0x00A30C94); }
+uint8_t &FlagsBlocked() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A30C94)); }
 
 /* the dialog switch of 0x25E..0x263: nothing when the dialog is open already; the events are the same for every dialog,
  * except that the event 0x260 of dialog 3 is a logic event (the listing builds it with the logic vtable) */

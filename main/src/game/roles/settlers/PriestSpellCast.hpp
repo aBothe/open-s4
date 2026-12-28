@@ -133,10 +133,10 @@ private:
     static ConfigByRace TerrainSources() { return reinterpret_cast<ConfigByRace>(0x005D79A0); }
     static ConfigByRace TerrainTargets() { return reinterpret_cast<ConfigByRace>(0x005D79B4); }
     /* the values of "LightningBoltDamageMin" and "LightningBoltDamageMax" (the CConfigVar objects at 0x795828 and 0x7957C8) */
-    static int32_t LightningBoltDamageMin() { return GAME_VAR(int32_t, 0x00795830); }
-    static int32_t LightningBoltDamageMax() { return GAME_VAR(int32_t, 0x007957D0); }
+    static int32_t LightningBoltDamageMin() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00795830)); }
+    static int32_t LightningBoltDamageMax() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007957D0)); }
     /* value 7 of the array "SpellDurationsTrojan" (0x795490) */
-    static int32_t RevealDuration() { return GAME_VAR(int32_t, 0x007954B4); }
+    static int32_t RevealDuration() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007954B4)); }
 };
 
 static_assert(sizeof(PriestSpellCast) == 0x24, "PriestSpellCast");

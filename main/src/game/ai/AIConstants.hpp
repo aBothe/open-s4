@@ -19,7 +19,7 @@
 
 /* the AI's random generator: a pointer to it at 0x7D894C */
 /* the pointer at 0x7D894C: the AI's random block (set by CAIMain) */
-static inline util::CRandom *&AIRandomRef() { return GAME_VAR(util::CRandom *, 0x007D894C); }
+static inline util::CRandom *&AIRandomRef() { return GAME_VAR(util::CRandom *, EXE_ADDRESS(0x007D894C)); }
 static inline util::CRandom &AIRandom() { return *AIRandomRef(); }
 
 /* the per-player records of the AI: 0x805F50 + p * 0x17C is a dword pointer to a player record P (its fields are used

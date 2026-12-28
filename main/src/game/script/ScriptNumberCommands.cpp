@@ -78,7 +78,7 @@ uint8_t PlayerRecordFirstByte(int player)
 }
 
 /* the value set by the script command 0x485190 (0x79F3A4), a count of the statistics (see CPlayerStatisticLegend.cpp) */
-int32_t &HiddenPlayerCount() { return GAME_VAR(int32_t, 0x0079F3A4); }
+int32_t &HiddenPlayerCount() { return GAME_VAR(int32_t, EXE_ADDRESS(0x0079F3A4)); }
 
 }
 

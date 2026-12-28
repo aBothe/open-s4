@@ -447,7 +447,7 @@ uint32_t CatapultTileIndex(int32_t x, int32_t y)
    include the scripting layer */
 uint8_t *GameScriptManagerPointer()
 {
-    return GAME_VAR(uint8_t *, 0x007792A0u);
+    return GAME_VAR(uint8_t *, EXE_ADDRESS(0x007792A0u));
 }
 
 } /* namespace */

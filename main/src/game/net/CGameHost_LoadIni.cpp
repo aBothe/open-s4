@@ -35,7 +35,7 @@ namespace game::net {
 namespace {
 
 /* the product id of the game (0xA31AE8); the ProductID line of the ini file must carry its low byte */
-const uint32_t &ProductIdGlobal() { return GAME_VAR(const uint32_t, 0x00A31AE8u); }
+const uint32_t &ProductIdGlobal() { return GAME_VAR(const uint32_t, EXE_ADDRESS(0x00A31AE8u)); }
 
 /* A string constant of the executable, by its address (the keys, the messages and the BBSupport expressions below). */
 const char *Text(uintptr_t address)

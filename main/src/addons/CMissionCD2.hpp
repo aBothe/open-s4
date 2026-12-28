@@ -13,7 +13,7 @@ namespace addons {
 class CMissionCD2 : public CExtraCD {   /* Extra3: Mission CD 2 ("Die Neue Welt") */
 public:
     /* the IExtraCD pointer variable of this add-on (0x007B8B54), reference: the game assigns it */
-    static IExtraCD *&Current() { return GAME_VAR(IExtraCD *, 0x007B8B54); }
+    static IExtraCD *&Current() { return GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B54)); }
     /* vtable slot 2 (IsAvailable: CExtraCD::IsAvailable, 0x4E43D0, the same body as the other add-on classes). Current() holds
        only the object of the factory S4R_NewCMissionCD2 (0x4E3CF0 resp. 0x4E3D70 in the original stores this class's vtable), so the
        call is direct. The vtable route stays for S4REBUILD_SKIP. */

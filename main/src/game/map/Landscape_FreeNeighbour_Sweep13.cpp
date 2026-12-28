@@ -13,7 +13,7 @@ namespace {
 
 /* the record of a cell is free: kind nibble 0 or 0x30, flag 0x20 clear */
 /* 0x6829AC: the cell count, the limit of the cell indices (the name is a guess from the uses) */
-uint32_t CellCountGlobal() { return GAME_VAR(uint32_t, 0x006829AC); }
+uint32_t CellCountGlobal() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x006829AC)); }
 
 bool CellRecordIsFree(const uint8_t *cellBytes, uint32_t cell)
 {

@@ -19,7 +19,7 @@ struct CellIndex {
    file repeats the address. */
 inline uint32_t &CellStride()
 {
-    return GAME_VAR(uint32_t, 0x007D8948);
+    return GAME_VAR(uint32_t, EXE_ADDRESS(0x007D8948));
 }
 
 /* the one place the row-major index is computed: y * stride + x, in 32-bit unsigned arithmetic (the original's imul and add

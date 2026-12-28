@@ -6,7 +6,7 @@ namespace {
 /* the nil node of the tree of 0x595120 is the pointer stored at 0x00A32B64; the owner of that tree is not known yet */
 msvc6::TreeNode<msvc6::Opaque<0x10>> *&TreeNilOf595120()
 {
-    return GAME_VAR(msvc6::TreeNode<msvc6::Opaque<0x10>> *, 0x00A32B64);
+    return GAME_VAR(msvc6::TreeNode<msvc6::Opaque<0x10>> *, EXE_ADDRESS(0x00A32B64));
 }
 
 }

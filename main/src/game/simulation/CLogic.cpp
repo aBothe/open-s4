@@ -317,7 +317,7 @@ void CLogic::Update()
 namespace {
 using GetAsyncKeyStateFn = int16_t (CC_STDCALL *)(int vKey);
 /* 0x5C187C: the import slot of GetAsyncKeyState, read at each call */
-GetAsyncKeyStateFn ImportGetAsyncKeyState() { return GAME_VAR(GetAsyncKeyStateFn, 0x005C187C); }
+GetAsyncKeyStateFn ImportGetAsyncKeyState() { return GAME_VAR(GetAsyncKeyStateFn, EXE_ADDRESS(0x005C187C)); }
 } /* namespace */
 
 uint32_t CLogic::ModifierKeys()

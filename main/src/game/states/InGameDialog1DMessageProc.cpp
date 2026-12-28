@@ -41,7 +41,7 @@ constexpr unsigned CONTROL_EVENT_LAST = 0x4DF;
 constexpr unsigned EVENT_TYPE = 0x1B9;
 
 /* 0x00A30CB0: the value the controls set and the events send as wParam (set to 0 by S4R_RefreshDialog1D) */
-int &Dialog1DValue() { return GAME_VAR(int, 0x00A30CB0); }
+int &Dialog1DValue() { return GAME_VAR(int, EXE_ADDRESS(0x00A30CB0)); }
 
 /* the race of the local player: the dword of the record at 0x7D19B4 + 0x30 * the local player */
 int LocalRace()

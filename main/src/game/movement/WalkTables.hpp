@@ -33,7 +33,7 @@ struct WalkTables {
     static const int *RingOffsets() { return reinterpret_cast<const int *>(0x00681E58); }
 
     /* 0x6829AC: the count of cells; a cell at or above it is not checked (scan, coast and mark) */
-    static int &CellLimit() { return GAME_VAR(int, 0x006829AC); }
+    static int &CellLimit() { return GAME_VAR(int, EXE_ADDRESS(0x006829AC)); }
 
     /* 0x9A4174 (ints): by word at +0x0C, for flags with bit 2 or 6 */
     static const int *TypeValueA() { return reinterpret_cast<const int *>(0x009A4174); }
@@ -53,7 +53,7 @@ struct WalkTables {
     /* 0x9F8CAC (dword): set to 1 by Initialize (the end of 0x525CE0), cleared by ReleaseCellReset. The original has no
        name; it is the dword just behind the id table 0x9B8CAC (0x10000 dwords). Nonzero means the cell influence
        table (CWalkingCells::Reset) has to be released first. */
-    static uint32_t &CellResetPending() { return GAME_VAR(uint32_t, 0x009F8CACu); }
+    static uint32_t &CellResetPending() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x009F8CACu)); }
 
     /* 0x525D80 (cdecl, no arguments; plain ret): when a cell reset is pending, clears the cell influence flag
        (CWalkingCells::ClearResetFlag, 0x51BDF0) and the pending dword. */

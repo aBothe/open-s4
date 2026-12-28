@@ -21,7 +21,7 @@ public:
     static constexpr uint32_t kSize = 0x3C;
 
     /* The object of the original: the global at 0x00794828. */
-    static CWeaponSideBarInfo &Instance() { return GAME_VAR(CWeaponSideBarInfo, 0x00794828); }
+    static CWeaponSideBarInfo &Instance() { return GAME_VAR(CWeaponSideBarInfo, EXE_ADDRESS(0x00794828)); }
 
     /* 0x004A9430 (no arguments; ret): the constructor, clear +0x04, then the vtable store at +0x00. Named method, not a C++ constructor: the object
        is at a fixed address. */

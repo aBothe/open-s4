@@ -1040,7 +1040,7 @@ int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self)
 namespace {
 
 /* the byte at 0x731ED8 that AddHealthStep adds to the health (the name is from that use) */
-const uint8_t &HealthStepAmount() { return GAME_VAR(const uint8_t, 0x00731ED8u); }
+const uint8_t &HealthStepAmount() { return GAME_VAR(const uint8_t, EXE_ADDRESS(0x00731ED8u)); }
 
 } /* namespace */
 

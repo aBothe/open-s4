@@ -27,18 +27,18 @@ public:
 
     /* the globals of the recruitment's two scales (kind A and kind B: factorA/factorB, offsetA/offsetB, cap), the floor
        of their sum (clamped to 0..0x3E8) and the time factor (clamped to 0..0x1000); the addresses are 0x7D28xx */
-    static int32_t &KindALimit() { return GAME_VAR(int32_t, 0x007D2880); }   /* the scale's factorA for kind A */
-    static int32_t &KindAY() { return GAME_VAR(int32_t, 0x007D2840); }       /* offsetA */
-    static int32_t &KindAX2() { return GAME_VAR(int32_t, 0x007D28A0); }      /* factorB */
-    static int32_t &KindAY2() { return GAME_VAR(int32_t, 0x007D2850); }      /* offsetB */
-    static int32_t &KindACap() { return GAME_VAR(int32_t, 0x007D28D0); }     /* cap */
-    static int32_t &KindBLimit() { return GAME_VAR(int32_t, 0x007D2890); }   /* the scale's factorA for kind B */
-    static int32_t &KindBY() { return GAME_VAR(int32_t, 0x007D2860); }       /* offsetA */
-    static int32_t &KindBX2() { return GAME_VAR(int32_t, 0x007D28C0); }      /* factorB */
-    static int32_t &KindBY2() { return GAME_VAR(int32_t, 0x007D2870); }      /* offsetB */
-    static int32_t &KindBCap() { return GAME_VAR(int32_t, 0x007D28E0); }     /* cap */
-    static int32_t &SumFloor() { return GAME_VAR(int32_t, 0x007D28F0); }     /* the floor of the sum, clamped to 0..0x3E8 */
-    static int32_t &TimeFactor() { return GAME_VAR(int32_t, 0x007D28B0); }   /* the factor W of the time term, clamped to 0..0x1000 */
+    static int32_t &KindALimit() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D2880)); }   /* the scale's factorA for kind A */
+    static int32_t &KindAY() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D2840)); }       /* offsetA */
+    static int32_t &KindAX2() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D28A0)); }      /* factorB */
+    static int32_t &KindAY2() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D2850)); }      /* offsetB */
+    static int32_t &KindACap() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D28D0)); }     /* cap */
+    static int32_t &KindBLimit() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D2890)); }   /* the scale's factorA for kind B */
+    static int32_t &KindBY() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D2860)); }       /* offsetA */
+    static int32_t &KindBX2() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D28C0)); }      /* factorB */
+    static int32_t &KindBY2() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D2870)); }      /* offsetB */
+    static int32_t &KindBCap() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D28E0)); }     /* cap */
+    static int32_t &SumFloor() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D28F0)); }     /* the floor of the sum, clamped to 0..0x3E8 */
+    static int32_t &TimeFactor() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D28B0)); }   /* the factor W of the time term, clamped to 0..0x1000 */
 };
 }
 

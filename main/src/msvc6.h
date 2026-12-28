@@ -21,6 +21,8 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "engine/ExeImage.hpp"
+
 /* S4R_NO_TAIL_JUMP(): an empty asm statement with a memory clobber. The compiler cannot turn a call before it into a tail jump, so a
    rebuilt function that ends in a call keeps its own ret N (the stack check, tools\checkrets.py, compares it with the original). */
 #define S4R_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")

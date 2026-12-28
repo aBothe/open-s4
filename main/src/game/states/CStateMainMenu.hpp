@@ -15,11 +15,11 @@ public:
     bool Run() override;                               /* 0x4d5940 */
     bool HandleEvent(const engine::CEvn_Event *ev) override;   /* 0x4d51a0 */
     static CGameState *CC_CDECL Create(int param);     /* 0x4d4a40: the state factory */
-    static int &MainMenuCombo() { return GAME_VAR(int, 0x00A161A8); } /* 1 MD1 | 2 AddOn | 4 MD2 | 8 MD3 */
-    static uint8_t &MenuRenderInit() { return GAME_VAR(uint8_t, 0x007B8754); } /* function-static guard of Run */
-    static DWORD &MenuLastRender() { return GAME_VAR(DWORD, 0x007B8758); }
+    static int &MainMenuCombo() { return GAME_VAR(int, EXE_ADDRESS(0x00A161A8)); } /* 1 MD1 | 2 AddOn | 4 MD2 | 8 MD3 */
+    static uint8_t &MenuRenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B8754)); } /* function-static guard of Run */
+    static DWORD &MenuLastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B8758)); }
     /* the dialog id of the open setup / map screen (set by the menus and the lobby's map settings) */
-    static int &CurrentDialog() { return GAME_VAR(int, 0x007B774C); }
+    static int &CurrentDialog() { return GAME_VAR(int, EXE_ADDRESS(0x007B774C)); }
     /* main menu table built by S4R_BuildMainScreen: [button row][add-on combination] of {command, text id, visible} */
     static MenuEntry (*MainMenu())[16] { return reinterpret_cast<MenuEntry (*)[16]>(0x00A158A8); } /* [12][16] */
     /* [8][5] control ids per session row */

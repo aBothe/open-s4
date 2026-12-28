@@ -55,7 +55,7 @@ uint32_t PlayerWord106C(const game::statistics::CStatistic &stats, uint32_t play
 namespace {
 
 /* the float 0.001 that scales the milliseconds to seconds (0x5FDC58; the same constant as the statistic's) */
-const float &ThousandthFactor() { return GAME_VAR(const float, 0x005FDC58u); }
+const float &ThousandthFactor() { return GAME_VAR(const float, EXE_ADDRESS(0x005FDC58u)); }
 
 } /* namespace */
 

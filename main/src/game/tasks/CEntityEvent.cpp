@@ -19,7 +19,7 @@ namespace game::tasks {
 /* 0x40D8A0 (thiscall, no arguments; ret 0; vtable slot 0): the global at 0x62C724 */
 int32_t CEntityEvent::ReturnGlobal62C724()
 {
-    return GAME_VAR(int32_t, 0x0062C724);
+    return GAME_VAR(int32_t, EXE_ADDRESS(0x0062C724));
 }
 
 } /* namespace game::tasks */

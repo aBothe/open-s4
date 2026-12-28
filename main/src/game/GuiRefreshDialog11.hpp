@@ -16,14 +16,14 @@ void CC_CDECL S4R_RefreshDialog11Rows(void);
 namespace GuiRefreshDialog11 {
 
 /* 0x00793FB1 */
-inline uint8_t &Byte793FB1() { return GAME_VAR(uint8_t, 0x00793FB1); }
+inline uint8_t &Byte793FB1() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00793FB1)); }
 
 } /* namespace GuiRefreshDialog11 */
 
 namespace GuiRefreshDialog11 {
 
 /* 0x00A18210 */
-inline uint8_t &Byte18210() { return GAME_VAR(uint8_t, 0x00A18210); }
+inline uint8_t &Byte18210() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A18210)); }
 
 } /* namespace GuiRefreshDialog11 */
 

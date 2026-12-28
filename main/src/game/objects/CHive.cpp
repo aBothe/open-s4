@@ -78,7 +78,7 @@ game::simulation::DrawRecord *game::simulation::CHive::StepAndDraw()
 namespace {
 
 /* the start index of the ring scan: the word at 0x66E5C4 (read as a dword, masked to 16 bits by the caller) */
-uint32_t RingStartIndexDword() { return GAME_VAR(uint32_t, 0x0066E5C4); }
+uint32_t RingStartIndexDword() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0066E5C4)); }
 
 } /* namespace */
 

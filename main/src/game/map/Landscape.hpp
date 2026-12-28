@@ -27,7 +27,7 @@ public:
        height. Read and written on every call (the release zeroes it). */
     static int32_t &SizeGlobal()
     {
-        return GAME_VAR(int32_t, 0x006829A8);
+        return GAME_VAR(int32_t, EXE_ADDRESS(0x006829A8));
     }
 
     int Size() const

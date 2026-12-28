@@ -25,23 +25,23 @@ namespace buildings {
 
 class CEyeCatcherRole : public game::roles::IBuildingRole {
 public:
-    static uint32_t &StatDword4() { return GAME_VAR(uint32_t, 0x0079464C); } /* +4 of the block at 0x794648: cleared */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x00794653); } /* +0xB of the block at 0x794648: cleared (guess) */
-    static uint8_t &StatByteC() { return GAME_VAR(uint8_t, 0x00794654); } /* +0xC of the block at 0x794648: 1 (guess) */
-    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, 0x00794659); } /* +0x11: the footprint byte 0x1DE */
-    static uint8_t &StatFreeCount() { return GAME_VAR(uint8_t, 0x0079465B); } /* +0x13: FreeCount() of the residence (guess) */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AA8); } /* the role's type id (slot 0) */
+    static uint32_t &StatDword4() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0079464C)); } /* +4 of the block at 0x794648: cleared */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794653)); } /* +0xB of the block at 0x794648: cleared (guess) */
+    static uint8_t &StatByteC() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794654)); } /* +0xC of the block at 0x794648: 1 (guess) */
+    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794659)); } /* +0x11: the footprint byte 0x1DE */
+    static uint8_t &StatFreeCount() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x0079465B)); } /* +0x13: FreeCount() of the residence (guess) */
+    static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x00628AA8)); } /* the role's type id (slot 0) */
 
     /* The statistics block of slot 22 (0x794648, the event's lParam); the names are guesses from the writes. Its dword +4 is the
        building info record: game::info::CBuildingInfoEx::Instance().field04. The bytes at 0x794AFB and 0x794AFC belong to the site
        (CBuildingSiteRole::StatFlagB and CBuildingSiteRole::StatOwnerBit12). */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794650); } /* +8: low byte of the object's type word */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794651); } /* +9: the object's race (low nibble of +0x20) */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x00794652); } /* +0xA: cleared */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x00794655); } /* +0xD: cleared */
-    static uint8_t &StatByteE() { return GAME_VAR(uint8_t, 0x00794656); } /* +0xE: 0xFF */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x00794657); } /* +0xF: CountOf(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794658); } /* +0x10: CountOf(player, type, 1) */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794650)); } /* +8: low byte of the object's type word */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794651)); } /* +9: the object's race (low nibble of +0x20) */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794652)); } /* +0xA: cleared */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794655)); } /* +0xD: cleared */
+    static uint8_t &StatByteE() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794656)); } /* +0xE: 0xFF */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794657)); } /* +0xF: CountOf(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794658)); } /* +0x10: CountOf(player, type, 1) */
     /* the vtable of the class (RTTI CEyeCatcherRole); the load constructor stores it */
     static constexpr uintptr_t kVtable = 0x005C498C;
     /* 0x42F970 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream

@@ -12,7 +12,7 @@ namespace game::info {
 class CMagicSpellSideBarInfo : public CInfoRecord {
 public:
     /* The object at 0x007941a8 (a global of the original; the accessor is the only place of its address). */
-    static CMagicSpellSideBarInfo &Instance() { return GAME_VAR(CMagicSpellSideBarInfo, 0x007941a8); }
+    static CMagicSpellSideBarInfo &Instance() { return GAME_VAR(CMagicSpellSideBarInfo, EXE_ADDRESS(0x007941a8)); }
     /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
     static constexpr uint32_t kVtable = 0x005d74b0;
     /* The size of the record: slot 1 returns it (0x004a9350: mov eax, 0x88). */

@@ -41,7 +41,7 @@ public:
     void  **&CurrentHandle() { return *(void ***)((char *)this + 0x18); }
     char   &InputBlocked() { return *((char *)this + 0x1C); } /* also the quit flag at shutdown */
     /* g_pEventEngine (0xA32A10): the pointer variable of the event engine object (reference: the game assigns it) */
-    static IEventEngine *&Current() { return GAME_VAR(IEventEngine *, 0x00A32A10); }
+    static IEventEngine *&Current() { return GAME_VAR(IEventEngine *, EXE_ADDRESS(0x00A32A10)); }
 
     /* 0x583230 (vtable slot 0 of 0x604958; thiscall, one stack argument; ret 4): calls the base destructor of EventEngine.dll
      * (IAT 0x5C108C, ecx = this), then frees the object when bit 0 of flags is set. Returns this. */

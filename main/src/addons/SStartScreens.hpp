@@ -7,7 +7,7 @@
 namespace addons {
 struct SStartScreens {
     /* 0x7B875C: the GUI set of the start screens (menu, video and add-on start screens); NULL when not loaded */
-    static void *&GuiSet() { return GAME_VAR(void *, 0x007B875C); }
+    static void *&GuiSet() { return GAME_VAR(void *, EXE_ADDRESS(0x007B875C)); }
 };
 }
 

@@ -23,7 +23,7 @@ namespace {
 /* the listener (0x7B93D4): the object that gets the events the switch does not handle; vtable slot 2 takes the event */
 void *&Listener()
 {
-    return GAME_VAR(void *, 0x007B93D4);
+    return GAME_VAR(void *, EXE_ADDRESS(0x007B93D4));
 }
 
 /* the flag of case 0x19 (0x7B8D58): read there, cleared when the "netgame" value differs; its meaning is not known */
@@ -35,14 +35,14 @@ int32_t &CommandLineFlag()
 /* the flag of case 0x16 (0x6556E0): 1 after a non-zero wParam, 0 after a zero one. Meaning is a guess from WM_ACTIVATE */
 uint8_t &WindowActiveFlag()
 {
-    return GAME_VAR(uint8_t, 0x006556E0);
+    return GAME_VAR(uint8_t, EXE_ADDRESS(0x006556E0));
 }
 
 /* the render configuration the game hands to GfxEngine (0x7B9398); the same block as the static RenderConfig in
  * CGameStateHandler_Render.cpp */
 ::engine::SGfxRenderConfiguration &GameRenderConfiguration()
 {
-    return GAME_VAR(::engine::SGfxRenderConfiguration, 0x007B9398);
+    return GAME_VAR(::engine::SGfxRenderConfiguration, EXE_ADDRESS(0x007B9398));
 }
 
 /* SW_MINIMIZE, the argument of ShowWindow in case 0x16 */

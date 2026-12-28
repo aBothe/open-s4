@@ -20,7 +20,7 @@ namespace game::statistics {
 
 class CStatisticArchive {
 public:
-    static CStatisticArchive &Instance() { return GAME_VAR(CStatisticArchive, 0x0079F3C8); } /* the global object */
+    static CStatisticArchive &Instance() { return GAME_VAR(CStatisticArchive, EXE_ADDRESS(0x0079F3C8)); } /* the global object */
 
     const void *vtable;      /* +0x00: VTBL_CStatisticArchive */
     int32_t     head04;      /* +0x04: 0xA (the constructor) */

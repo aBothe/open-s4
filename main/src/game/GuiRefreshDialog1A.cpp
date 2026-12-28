@@ -19,7 +19,7 @@ const int kEntries = 5;
    is below the count (read on every pass, as the original does) */
 
 /* the owner global (0x7943A4): the first argument of the image and of the text of each entry */
-int32_t EntryOwner() { return GAME_VAR(int32_t, 0x007943A4); }
+int32_t EntryOwner() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007943A4)); }
 
 /* the entries: 8-byte pairs from 0x7943A8. The first dword (0x7943A8 + 8i) is the kind of the entry (the second argument of the helpers);
    the second dword (0x7943AC + 8i) is the value that the slider shows and that 0xA1823C[i] keeps */

@@ -27,7 +27,7 @@ namespace buildings {
 
 class CDarkMushroomFarmRole : public IBuildingRole {
 public:
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628A20); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x00628A20)); } /* the role's type id (slot 0) */
     /* the dword of the record `count` (0x90 bytes each, from 0x007D1BD8) that slot 11 increments; the table's name is not known */
     static int &CountedRecordCount(uint32_t count) { return *reinterpret_cast<int *>(0x007D1BD8u + 0x90u * count); }
     /* 0x42DC00 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),

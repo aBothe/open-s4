@@ -19,7 +19,7 @@ public:
     /* 0x004F3070 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();
     /* g_pRegistry (0x65D728): the pointer variable of the registry object (0x7D20A0), reference: assigned at start-up */
-    static CRegistry *&Current() { return GAME_VAR(CRegistry *, 0x0065D728); }
+    static CRegistry *&Current() { return GAME_VAR(CRegistry *, EXE_ADDRESS(0x0065D728)); }
     bool KeyExists(const char *key); /* 0x4f3020: can HKLM\key be opened for reading? */
 };
 }

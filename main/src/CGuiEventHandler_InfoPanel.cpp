@@ -50,7 +50,7 @@ constexpr unsigned kWideWParam = 0x16;
 /* the count of the entries (0x7943A0) */
 
 /* the selected row (0x7943D8, the name is a guess): it is set to -1 before the row events */
-int32_t &SelectedRow() { return GAME_VAR(int32_t, 0x007943D8); }
+int32_t &SelectedRow() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007943D8)); }
 
 /* the entries' second dwords (0x7943AC + 8i) and the slider values kept per entry (0xA1823C[i]) */
 int32_t &EntryValue(int32_t i) { return GAME_VAR(int32_t, 0x007943AC + 8u * static_cast<uint32_t>(i)); }

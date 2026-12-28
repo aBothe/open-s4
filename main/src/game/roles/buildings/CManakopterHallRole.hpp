@@ -32,10 +32,10 @@ namespace buildings {
 
 class CManakopterHallRole : public game::roles::IBuildingRole {
 public:
-    static uint32_t &SavedField17C() { return GAME_VAR(uint32_t, 0x0072C388); } /* the global copy of field17C (guess) */
-    static uint32_t &SavedCounter180() { return GAME_VAR(uint32_t, 0x0072C368); } /* the global copy of counter180 (guess) */
-    static uint32_t &SavedCounter184() { return GAME_VAR(uint32_t, 0x0072C378); } /* the global copy of counter184 (guess) */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AB8); } /* the role's type id (slot 0) */
+    static uint32_t &SavedField17C() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0072C388)); } /* the global copy of field17C (guess) */
+    static uint32_t &SavedCounter180() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0072C368)); } /* the global copy of counter180 (guess) */
+    static uint32_t &SavedCounter184() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0072C378)); } /* the global copy of counter184 (guess) */
+    static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x00628AB8)); } /* the role's type id (slot 0) */
     /* 0x431460 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor (0x428D10, rebuilt as
        S4R_RoleBaseConstruct428D10), the vptr 0x5C5A6C at +0, and zero in the seven dwords +0x17C to +0x194. */
     CManakopterHallRole *Construct();

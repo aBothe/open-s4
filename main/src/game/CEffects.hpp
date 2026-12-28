@@ -38,14 +38,14 @@ public:
     static_assert(sizeof(Record) == 28, "CEffects::Record is 28 bytes");
     static Record &RecordAt(uint32_t index) { return *reinterpret_cast<Record *>(0x005D6E18u + 28u * index); }
     /* float constants of DirectionCode: K1 at 0x5D6F54, K2 = -K1 at 0x5D6F50, K3 = tan 22.5 degrees at 0x5D6F4C */
-    static float &DirectionK1() { return GAME_VAR(float, 0x005D6F54u); }
-    static float &DirectionK2() { return GAME_VAR(float, 0x005D6F50u); }
-    static float &DirectionK3() { return GAME_VAR(float, 0x005D6F4Cu); }
+    static float &DirectionK1() { return GAME_VAR(float, EXE_ADDRESS(0x005D6F54u)); }
+    static float &DirectionK2() { return GAME_VAR(float, EXE_ADDRESS(0x005D6F50u)); }
+    static float &DirectionK3() { return GAME_VAR(float, EXE_ADDRESS(0x005D6F4Cu)); }
     /* the flags set by PopRing (0x789C32 set to 1, 0x789C31 set to 0) and the x and y of the last drawn entry */
-    static uint8_t &PopFlag32() { return GAME_VAR(uint8_t, 0x00789C32u); }
-    static uint8_t &PopFlag31() { return GAME_VAR(uint8_t, 0x00789C31u); }
-    static uint32_t &PopPosX() { return GAME_VAR(uint32_t, 0x00789C28u); }
-    static uint32_t &PopPosY() { return GAME_VAR(uint32_t, 0x00789C2Cu); }
+    static uint8_t &PopFlag32() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00789C32u)); }
+    static uint8_t &PopFlag31() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00789C31u)); }
+    static uint32_t &PopPosX() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00789C28u)); }
+    static uint32_t &PopPosY() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00789C2Cu)); }
     /* The kinds of an entry (byte +0). The draw handler of a kind is the dword at 0x650070 + 4 * kind (the fill functions
        copy it into entry +0x34, and PopRing calls it). */
     static const uint8_t kKindFree = 0;         /* not in use; the entry is on the free list */

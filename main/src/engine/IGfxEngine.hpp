@@ -41,7 +41,7 @@ namespace engine {
 class IGfxEngine {
 public:
     /* g_pGfxEngine (0xA32A08): the pointer variable of the graphics engine object (reference: the game assigns it) */
-    static IGfxEngine *&Current() { return GAME_VAR(IGfxEngine *, 0x00A32A08); }
+    static IGfxEngine *&Current() { return GAME_VAR(IGfxEngine *, EXE_ADDRESS(0x00A32A08)); }
     /* IGfxEngine::EnableCameraWindow (0x005C11B4, stdcall member; ?EnableCameraWindow@IGfxEngine@@QAG_N_NHHHH@Z): the camera
        window on or off, with its rectangle */
     bool EnableCameraWindow(bool enable, int x, int y, int width, int height)

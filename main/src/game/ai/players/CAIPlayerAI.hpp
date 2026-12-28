@@ -20,7 +20,7 @@ namespace game::ai::players {
 class CAIPlayerAI {
 public:
     /* head of the free list of the nodes (692 bytes each, from 0x7D9074; the next index at +4), -1 when empty (global 0x7D9070) */
-    static int32_t &ReleaseHead() { return GAME_VAR(int32_t, 0x007D9070); }
+    static int32_t &ReleaseHead() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007D9070)); }
     /* the pool of player objects: nodes of 692 bytes from 0x7D9074 (node index 0 at the base). The node is the object; its first
        dword is the previous link of the free list (poolPrev, -1 at the first node) and its second dword the next link (poolNext). */
     static constexpr uintptr_t kPoolBase = 0x007D9074u;

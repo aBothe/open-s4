@@ -144,9 +144,9 @@ uint32_t CAITaskForce::AddChild(CAITaskForceMember *member, uint32_t mode) {
     return 3;
 }
 
-CAITaskForce *&CAITaskForce::GlobalHead() { return GAME_VAR(CAITaskForce *, 0x00807078); }
-CAITaskForce *&CAITaskForce::GlobalTail() { return GAME_VAR(CAITaskForce *, 0x0080707C); }
-int32_t &CAITaskForce::GlobalCount() { return GAME_VAR(int32_t, 0x00807070); }
+CAITaskForce *&CAITaskForce::GlobalHead() { return GAME_VAR(CAITaskForce *, EXE_ADDRESS(0x00807078)); }
+CAITaskForce *&CAITaskForce::GlobalTail() { return GAME_VAR(CAITaskForce *, EXE_ADDRESS(0x0080707C)); }
+int32_t &CAITaskForce::GlobalCount() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00807070)); }
 
 /* 0x515530 (cdecl, one argument, ret 0): the neighbours are linked to each other; the head and the tail follow;
    when the list is empty the tail is the head (which is null then too) */
@@ -1155,22 +1155,22 @@ namespace {
 
 /* the roll threshold of the flag 0x80 gate (0x8072C8, a percentage; the names of the weight tables are from their callers:
    the priests' candidate rolls, indexed by the candidate kind; the fourth entry has no kind index) */
-const uint32_t &RollThresholdPercent() { return GAME_VAR(const uint32_t, 0x008072C8u); }
-const int32_t &VikingWeightKind4() { return GAME_VAR(const int32_t, 0x00807298u); }
-const int32_t &VikingWeightKind5() { return GAME_VAR(const int32_t, 0x00807378u); }
-const int32_t &VikingWeightKind6() { return GAME_VAR(const int32_t, 0x008072A8u); }
-const int32_t &VikingWeightFourthEntry() { return GAME_VAR(const int32_t, 0x00807288u); }
-const int32_t &RomanWeightKind4() { return GAME_VAR(const int32_t, 0x008072E8u); }
-const int32_t &RomanWeightKind5() { return GAME_VAR(const int32_t, 0x008072D8u); }
-const int32_t &RomanWeightKind6() { return GAME_VAR(const int32_t, 0x00807358u); }
-const int32_t &RomanWeightFourthEntry() { return GAME_VAR(const int32_t, 0x008072F8u); }
-const int32_t &MayaWeightKind4() { return GAME_VAR(const int32_t, 0x00807318u); }
-const int32_t &MayaWeightKind5() { return GAME_VAR(const int32_t, 0x00807338u); }
-const int32_t &MayaWeightKind6() { return GAME_VAR(const int32_t, 0x00807308u); }
-const int32_t &MayaWeightFourthEntry() { return GAME_VAR(const int32_t, 0x00807328u); }
-const int32_t &TrojanWeightKind4() { return GAME_VAR(const int32_t, 0x00807348u); }
-const int32_t &TrojanWeightKind6() { return GAME_VAR(const int32_t, 0x00807368u); }
-const int32_t &TrojanWeightFourthEntry() { return GAME_VAR(const int32_t, 0x008072B8u); }
+const uint32_t &RollThresholdPercent() { return GAME_VAR(const uint32_t, EXE_ADDRESS(0x008072C8u)); }
+const int32_t &VikingWeightKind4() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00807298u)); }
+const int32_t &VikingWeightKind5() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00807378u)); }
+const int32_t &VikingWeightKind6() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x008072A8u)); }
+const int32_t &VikingWeightFourthEntry() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00807288u)); }
+const int32_t &RomanWeightKind4() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x008072E8u)); }
+const int32_t &RomanWeightKind5() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x008072D8u)); }
+const int32_t &RomanWeightKind6() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00807358u)); }
+const int32_t &RomanWeightFourthEntry() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x008072F8u)); }
+const int32_t &MayaWeightKind4() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00807318u)); }
+const int32_t &MayaWeightKind5() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00807338u)); }
+const int32_t &MayaWeightKind6() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00807308u)); }
+const int32_t &MayaWeightFourthEntry() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00807328u)); }
+const int32_t &TrojanWeightKind4() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00807348u)); }
+const int32_t &TrojanWeightKind6() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x00807368u)); }
+const int32_t &TrojanWeightFourthEntry() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x008072B8u)); }
 
 /* the case index of a task force kind: the dword at 0x5F75C0 + 4 * kind (a table of the original's .rdata) */
 uint32_t TaskForceCaseOfKind(uint32_t kind) { return GAME_VAR(const uint32_t, uintptr_t(0x005F75C0u) + 4u * kind); }

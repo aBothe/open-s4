@@ -21,13 +21,13 @@ constexpr uint32_t kTableEntryStride = 48u; /* lea eax,[eax+eax*2]; shl eax,4 */
 /* 0x794F24: the table of the kind entries, indexed by the high nibble of a kind byte */
 void *const *KindEntryTable()
 {
-    return GAME_VAR(void *const *, 0x00794F24u);
+    return GAME_VAR(void *const *, EXE_ADDRESS(0x00794F24u));
 }
 
 /* 0x653E60: the GUI surface handle that CStateSlideshow::Surface names for the slides; this function destroys it */
 int32_t GuiSurfaceHandle()
 {
-    return GAME_VAR(int32_t, 0x00653E60u);
+    return GAME_VAR(int32_t, EXE_ADDRESS(0x00653E60u));
 }
 
 } /* namespace */

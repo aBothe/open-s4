@@ -32,7 +32,7 @@ constexpr unsigned EVENT_COMMAND = 0x1D4;
 /* the busy flag of the list (0xA17AA4): set while S4R_RefreshSelectionFlags runs; the controls send nothing then */
 
 /* the mode of the list (0xA17AA0): read by the refresh 0x54B260 and by the controls 0xD0, 0xDA, 0xDB and 0xDC */
-int32_t &Dialog32Mode() { return GAME_VAR(int32_t, 0x00A17AA0); }
+int32_t &Dialog32Mode() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A17AA0)); }
 
 /* the first dword of the local player's record of the table at 0x7D19B4 (stride 0x30: the record's +4 in CPlayerInfo, the race) */
 int32_t LocalPlayerRecordWord()

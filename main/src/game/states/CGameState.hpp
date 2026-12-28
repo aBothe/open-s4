@@ -11,7 +11,7 @@ namespace game::states {
 class CGameState {
 public:
     /* the running state (the pointer at 0x7B93D4) */
-    static CGameState *&Current() { return GAME_VAR(CGameState *, 0x007B93D4); }
+    static CGameState *&Current() { return GAME_VAR(CGameState *, EXE_ADDRESS(0x007B93D4)); }
     virtual ~CGameState() noexcept(false) {} /* an exception passes through destructors, as in the original */
     virtual bool Run() { return false; }                                   /* 0x4bca10 */
     virtual bool HandleEvent(const engine::CEvn_Event *ev) { (void)ev; return false; } /* 0x4bca20 */

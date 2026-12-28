@@ -20,7 +20,7 @@ inline void ReleaseStaticString(uintptr_t objectAddress)
 
 /* the byte 0x7B8B73; bit 0x20 guards the wide player name. The same byte holds bits of the config variables
  * (configvars.inc), so the name rests on this destructor only. */
-uint8_t &WidePlayerNameGuard() { return GAME_VAR(uint8_t, 0x007B8B73); }
+uint8_t &WidePlayerNameGuard() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B8B73)); }
 
 }
 

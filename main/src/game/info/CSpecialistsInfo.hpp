@@ -21,7 +21,7 @@ public:
     static constexpr uint32_t kSize = 0x44;
 
     /* The object of the original: the global at 0x00794550. */
-    static CSpecialistsInfo &Instance() { return GAME_VAR(CSpecialistsInfo, 0x00794550); }
+    static CSpecialistsInfo &Instance() { return GAME_VAR(CSpecialistsInfo, EXE_ADDRESS(0x00794550)); }
 
     /* 0x004A8FE0 (no arguments; ret): the constructor, clear +0x04, then the vtable store at +0x00. Named method, not a C++ constructor: the object
        is at a fixed address. */

@@ -21,7 +21,7 @@ public:
     static constexpr uint32_t kSize = 0x1C;
 
     /* The object of the original: the global at 0x007944A8. */
-    static CSmallTempleInfo &Instance() { return GAME_VAR(CSmallTempleInfo, 0x007944A8); }
+    static CSmallTempleInfo &Instance() { return GAME_VAR(CSmallTempleInfo, EXE_ADDRESS(0x007944A8)); }
 
     /* 0x004A8EE0 (no arguments; ret): the constructor, clear +0x04, then the vtable store at +0x00. Named method, not a C++ constructor: the object
        is at a fixed address. */

@@ -108,28 +108,28 @@ void CC_CDECL S4R_RefreshDialog36Texts(void);
 namespace GuiRefreshDialogs {
 
 /* 0x00A17B70 */
-inline uint8_t &VehicleBarMode() { return GAME_VAR(uint8_t, 0x00A17B70); }
+inline uint8_t &VehicleBarMode() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A17B70)); }
 
 } /* namespace GuiRefreshDialogs */
 
 namespace GuiRefreshDialogs {
 
 /* 0x00A17E4C */
-inline int32_t &Dialog35SelectedRow() { return GAME_VAR(int32_t, 0x00A17E4C); }
+inline int32_t &Dialog35SelectedRow() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A17E4C)); }
 
 } /* namespace GuiRefreshDialogs */
 
 namespace GuiRefreshDialogs {
 
 /* 0x00A17E50 */
-inline int32_t &Dialog35Key() { return GAME_VAR(int32_t, 0x00A17E50); }
+inline int32_t &Dialog35Key() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A17E50)); }
 
 } /* namespace GuiRefreshDialogs */
 
 namespace GuiRefreshDialogs {
 
 /* 0x00A18154 */
-inline uint8_t &GoodsBusyFlag() { return GAME_VAR(uint8_t, 0x00A18154); }
+inline uint8_t &GoodsBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A18154)); }
 
 } /* namespace GuiRefreshDialogs */
 

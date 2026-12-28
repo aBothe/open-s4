@@ -61,7 +61,7 @@ namespace {
 /* the holder the foreach callback reads (the global at 0x7792B8) */
 SLuaHolder *&CallbackHolder()
 {
-    return GAME_VAR(SLuaHolder *, 0x007792B8);
+    return GAME_VAR(SLuaHolder *, EXE_ADDRESS(0x007792B8));
 }
 
 /* the C closure that foreach calls for each entry (S4R_SLuaHolder_ForEachCallback, 0x47F990; pushed as the function) */

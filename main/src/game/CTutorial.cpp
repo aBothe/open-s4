@@ -30,7 +30,7 @@ void CC_CDECL S4R_CTutorial_SetVtableOnly()
 /* the signed byte at 0x793FB0 (the active menu kind, read by the script as gActiveMenu minus 0xD60) */
 static int8_t ActiveMenuByte()
 {
-    return GAME_VAR(int8_t, 0x00793FB0);
+    return GAME_VAR(int8_t, EXE_ADDRESS(0x00793FB0));
 }
 
 int32_t CTutorial::ManagerInt(uint32_t offset)

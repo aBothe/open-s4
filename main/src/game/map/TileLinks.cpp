@@ -45,12 +45,12 @@ namespace {
 
 /* the header bytes and words of the two pools that ResetPools clears (the names are by use: the first pool 0x873E04, the
    second pool 0x8F3E00); the dword at 0x869D40 is cleared by ResetFirstFreeToTop and set by ResetPools (not named) */
-uint16_t &FirstPoolHeadWordAt6() { return GAME_VAR(uint16_t, 0x00873E06u); }
-uint8_t &FirstPoolHeadByteAt5() { return GAME_VAR(uint8_t, 0x00873E05u); }
-uint8_t &SecondPoolHeadByte() { return GAME_VAR(uint8_t, 0x008F3E00u); }
-uint8_t &SecondPoolHeadByteAt1() { return GAME_VAR(uint8_t, 0x008F3E01u); }
-uint16_t &SecondPoolHeadWordAt2() { return GAME_VAR(uint16_t, 0x008F3E02u); }
-int32_t &SpareWordPoolDword() { return GAME_VAR(int32_t, 0x00869D40u); }
+uint16_t &FirstPoolHeadWordAt6() { return GAME_VAR(uint16_t, EXE_ADDRESS(0x00873E06u)); }
+uint8_t &FirstPoolHeadByteAt5() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00873E05u)); }
+uint8_t &SecondPoolHeadByte() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x008F3E00u)); }
+uint8_t &SecondPoolHeadByteAt1() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x008F3E01u)); }
+uint16_t &SecondPoolHeadWordAt2() { return GAME_VAR(uint16_t, EXE_ADDRESS(0x008F3E02u)); }
+int32_t &SpareWordPoolDword() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00869D40u)); }
 /* the dwords of the first pool from 0x873E08 on (0x1FFFE of them, up to the second pool) */
 uint32_t *FirstPoolDwordsFromAt8() { return reinterpret_cast<uint32_t *>(0x00873E08u); }
 

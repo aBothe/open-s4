@@ -16,7 +16,7 @@ class CGroupMgr {
 public:
     /* 0x62C8DC: the pointer to the group manager (statically 0x733B00, the object that gets the vtable 0x5CC298). Other
        code calls its slots with an object id and saves it as the GROUPS chunk. */
-    static CGroupMgr *Current() { return GAME_VAR(CGroupMgr *, 0x0062C8DC); }
+    static CGroupMgr *Current() { return GAME_VAR(CGroupMgr *, EXE_ADDRESS(0x0062C8DC)); }
 
     /* 0x475020 (cdecl, no arguments; ret 0): the static initialiser of the object at 0x733B00 (Instance()): the entries' dwords at +0x68
      * are cleared, then the vptr 0x5CC298 is stored (CGroupMgr_InitializeInstance.cpp) */

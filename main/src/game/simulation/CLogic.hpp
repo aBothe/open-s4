@@ -51,12 +51,12 @@ public:
     uint32_t    unknown34;
     uint32_t    unknown38;
 
-    static CLogic *&Current() { return GAME_VAR(CLogic *, 0x00A32A28); } /* the pointer at 0xA32A28 */
+    static CLogic *&Current() { return GAME_VAR(CLogic *, EXE_ADDRESS(0x00A32A28)); } /* the pointer at 0xA32A28 */
     /* the static timer the constructor starts (0x794F38; no other reader was found) */
-    static util::ProfileTimer &StartupTimer() { return GAME_VAR(util::ProfileTimer, 0x00794F38); }
+    static util::ProfileTimer &StartupTimer() { return GAME_VAR(util::ProfileTimer, EXE_ADDRESS(0x00794F38)); }
     /* two words the constructor zeroes (0x794F58, 0x794F5C); their meaning is not known, no other reader was found */
-    static uint32_t &StaticUnknownWord0() { return GAME_VAR(uint32_t, 0x00794F58); }
-    static uint32_t &StaticUnknownWord1() { return GAME_VAR(uint32_t, 0x00794F5C); }
+    static uint32_t &StaticUnknownWord0() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794F58)); }
+    static uint32_t &StaticUnknownWord1() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794F5C)); }
     /* not zero: the ambient sounds are not updated (0x7B8BA0) */
     void Update();             /* 0x4b2860: the logic step of a tick */
     void SpreadLevels();       /* 0x4b2de0 */

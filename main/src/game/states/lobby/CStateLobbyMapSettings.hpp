@@ -28,20 +28,20 @@ public:
     static msvc6::MsvcString &UserText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B7778); } /* "User" */
 
 
-    static uint8_t &NetError() { return GAME_VAR(uint8_t, 0x007B7788); } /* set by the ctor (0); the HandleEvent (original) reads it */
-    static int &IsMulti() { return GAME_VAR(int, 0x007B76F4); } /* the list mode: 0 (SingleText), 1 (MultiText) or 2 (UserText); the ctor sets 1 when the flag is set, the HandleEvent sets 2 too */
-    static int &SelectedIndex() { return GAME_VAR(int, 0x007B7704); } /* the index given to SelectEntry by ScanMaps (-1 when the list is empty) */
+    static uint8_t &NetError() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B7788)); } /* set by the ctor (0); the HandleEvent (original) reads it */
+    static int &IsMulti() { return GAME_VAR(int, EXE_ADDRESS(0x007B76F4)); } /* the list mode: 0 (SingleText), 1 (MultiText) or 2 (UserText); the ctor sets 1 when the flag is set, the HandleEvent sets 2 too */
+    static int &SelectedIndex() { return GAME_VAR(int, EXE_ADDRESS(0x007B7704)); } /* the index given to SelectEntry by ScanMaps (-1 when the list is empty) */
     static msvc6::MsvcString &SelectedText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B7714); } /* the player text of the selected map (a copy of the settings +0x2C4) */
-    static uint8_t &Flag24() { return GAME_VAR(uint8_t, 0x007B7724); } /* 1 when the selected entry's flags 0x30..0x33 sum to more than 1 */
-    static uint8_t &Flag25() { return GAME_VAR(uint8_t, 0x007B7725); } /* 1 when the selected entry's cycleC is 0 */
-    static uint8_t &Flag28() { return GAME_VAR(uint8_t, 0x007B7728); } /* 1 when the selected entry's setupCount is not 1 */
-    static CMapEntry **&Cursor() { return GAME_VAR(CMapEntry **, 0x007B76F8); } /* the list cursor: the start of the list (0x7B778C) */
-    static int &Count() { return GAME_VAR(int, 0x007B76F0); } /* the number of entries */
-    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B872E); } /* bit 0: the last render time is set (RunFrame) */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8730); } /* the last render (timeGetTime) */
+    static uint8_t &Flag24() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B7724)); } /* 1 when the selected entry's flags 0x30..0x33 sum to more than 1 */
+    static uint8_t &Flag25() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B7725)); } /* 1 when the selected entry's cycleC is 0 */
+    static uint8_t &Flag28() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B7728)); } /* 1 when the selected entry's setupCount is not 1 */
+    static CMapEntry **&Cursor() { return GAME_VAR(CMapEntry **, EXE_ADDRESS(0x007B76F8)); } /* the list cursor: the start of the list (0x7B778C) */
+    static int &Count() { return GAME_VAR(int, EXE_ADDRESS(0x007B76F0)); } /* the number of entries */
+    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B872E)); } /* bit 0: the last render time is set (RunFrame) */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B8730)); } /* the last render (timeGetTime) */
 
-    static int &ListScroll() { return GAME_VAR(int, 0x00A15884); } /* the entry shown in the first row of the list */
-    static uint8_t &ListRedrawing() { return GAME_VAR(uint8_t, 0x00A1587A); } /* 1 while RefreshList fills the rows */
+    static int &ListScroll() { return GAME_VAR(int, EXE_ADDRESS(0x00A15884)); } /* the entry shown in the first row of the list */
+    static uint8_t &ListRedrawing() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A1587A)); } /* 1 while RefreshList fills the rows */
     /* the text of the edit field 0x9BE (at most 8 characters; guess: the password of the game) */
     static msvc6::MsvcString &EditText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B773C); }
     static const int LIST_ROWS = 7;            /* rows of the list, six controls each (the table at 0x5FE328) */

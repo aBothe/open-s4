@@ -9,7 +9,7 @@ namespace resources {
 class CTextManager {
 public:
     /* g_pTextManager (0xA32A3C): the pointer variable of the language text table (reference: the game assigns it) */
-    static CTextManager *&Current() { return GAME_VAR(CTextManager *, 0x00A32A3C); }
+    static CTextManager *&Current() { return GAME_VAR(CTextManager *, EXE_ADDRESS(0x00A32A3C)); }
     const char *GetText(int id) { return ((const char *(CC_THISCALL *)(CTextManager *, int))VFUNC(this, 1))(this, id); }
 
     /* 0x4F4ED0 (thiscall, one argument: the language; ret 4; returns this): the constructor (CTextManager.cpp). Its EH frame

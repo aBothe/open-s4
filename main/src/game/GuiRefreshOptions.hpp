@@ -37,21 +37,21 @@ void CC_CDECL S4R_RefreshOptionsDialog27Texts(void);
 namespace GuiRefreshOptions {
 
 /* 0x00A30C9C */
-inline uint8_t &OptionsBusyFlag() { return GAME_VAR(uint8_t, 0x00A30C9C); }
+inline uint8_t &OptionsBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A30C9C)); }
 
 } /* namespace GuiRefreshOptions */
 
 namespace GuiRefreshOptions {
 
 /* 0x00A30CA4 */
-inline uint8_t &MsgLevelBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA4); }
+inline uint8_t &MsgLevelBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A30CA4)); }
 
 } /* namespace GuiRefreshOptions */
 
 namespace GuiRefreshOptions {
 
 /* 0x00A30CA8 */
-inline uint8_t &SoundBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA8); }
+inline uint8_t &SoundBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A30CA8)); }
 
 } /* namespace GuiRefreshOptions */
 

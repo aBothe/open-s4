@@ -11,17 +11,17 @@
    the vtable, 0x269A dwords of values and one more dword. Its per-tick update (S4R_Statistic_*) is in game::statistics::CStatistic.cpp. */
 namespace game::statistics {
 struct CStatistic {
-    static CStatistic &Instance() { return GAME_VAR(CStatistic, 0x00795938); } /* the object at 0x795938 */
+    static CStatistic &Instance() { return GAME_VAR(CStatistic, EXE_ADDRESS(0x00795938)); } /* the object at 0x795938 */
     /* 1 once the start values are copied (CopyStartValues, 0x79F3C4). The snapshot step of the update uses the same byte. */
-    static uint8_t &StartValuesCopiedFlag() { return GAME_VAR(uint8_t, 0x0079F3C4); }
+    static uint8_t &StartValuesCopiedFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x0079F3C4)); }
     /* the int at 0x795770: the amount of AddClampedAmount, clamped to 1..99 */
-    static int32_t &ClampedAmount() { return GAME_VAR(int32_t, 0x00795770); }
+    static int32_t &ClampedAmount() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00795770)); }
     /* the int at 0x795058: the amount of AddClampedAmountB, clamped to 0..999 (its name is not known) */
-    static int32_t &ClampedAddendB() { return GAME_VAR(int32_t, 0x00795058); }
+    static int32_t &ClampedAddendB() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00795058)); }
     /* the int at 0x7955D0: the amount of SubtractClampedAmount, clamped to 1..999 (its name is not known) */
-    static int32_t &ClampedSubtrahend() { return GAME_VAR(int32_t, 0x007955D0); }
+    static int32_t &ClampedSubtrahend() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007955D0)); }
     /* the divisor of the statistic (1000 when not positive) (0x79F3B0) */
-    static int &StatDivisor() { return GAME_VAR(int, 0x0079F3B0); }
+    static int &StatDivisor() { return GAME_VAR(int, EXE_ADDRESS(0x0079F3B0)); }
     const void          *vtable;
     /* +0x04: the player records, players[p] at +4 + 0x1128 * p (players[0] unused); the layout is in StatisticPlayerRecord.hpp */
     StatisticPlayerRecord players[9];

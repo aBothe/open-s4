@@ -12,7 +12,7 @@ namespace game::info {
 class CBuildingSiteInfo : public CInfoRecord {
 public:
     /* The object at 0x00794af0 (a global of the original; the accessor is the only place of its address). */
-    static CBuildingSiteInfo &Instance() { return GAME_VAR(CBuildingSiteInfo, 0x00794af0); }
+    static CBuildingSiteInfo &Instance() { return GAME_VAR(CBuildingSiteInfo, EXE_ADDRESS(0x00794af0)); }
     /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
     static constexpr uint32_t kVtable = 0x005d739c;
     /* The size of the record: slot 1 returns it (0x004a8d80: mov eax, 0x24). */

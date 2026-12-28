@@ -32,12 +32,12 @@ using KeyNode = msvc6::TreeNode<msvc6::Opaque<0x10>>;
  * released by ConfigSection::DestructBody (ConfigSection_Destruct.cpp) */
 KeyNode *&SharedNilNode()
 {
-    return GAME_VAR(KeyNode *, 0x00A32B78);
+    return GAME_VAR(KeyNode *, EXE_ADDRESS(0x00A32B78));
 }
 
 int &SharedNilRefs()
 {
-    return GAME_VAR(int, 0x00A32B74);
+    return GAME_VAR(int, EXE_ADDRESS(0x00A32B74));
 }
 
 /* 0x595510 (thiscall: ecx = the key map, the section's +0x10; plain ret): erases the key map, frees its head and releases the shared

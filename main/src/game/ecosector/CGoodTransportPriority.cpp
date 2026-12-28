@@ -203,7 +203,7 @@ CGoodTransportPriority *CGoodTransportPriority::Construct(Tribe tribe)
 /* 0x4A5900 */
 uint32_t CGoodTransportPriority::StampValue() const
 {
-    return GAME_VAR(const uint32_t, 0x00650224);
+    return GAME_VAR(const uint32_t, EXE_ADDRESS(0x00650224));
 }
 
 /* 0x4A5910: count times, the good with the lowest value above the one written last; of equal values the highest good id.

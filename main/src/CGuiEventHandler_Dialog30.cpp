@@ -22,9 +22,9 @@ namespace {
 constexpr int32_t kDialog = 0x30;
 
 /* the mode word of this dialog (0xA17A94; written by the clicks, sent as wParam of the commands; its meaning is not known) */
-int32_t &Mode() { return GAME_VAR(int32_t, 0x00A17A94); }
+int32_t &Mode() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A17A94)); }
 /* the control selected when the dialog opens (0x5FFB58, 0x8C at the start; its meaning is not known) */
-int32_t &SelectedControl() { return GAME_VAR(int32_t, 0x005FFB58); }
+int32_t &SelectedControl() { return GAME_VAR(int32_t, EXE_ADDRESS(0x005FFB58)); }
 
 /* the type of the command events (CEvn_Logic) of this dialog */
 constexpr unsigned kEventDialogCommand = 0x1CD;

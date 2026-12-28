@@ -17,9 +17,9 @@ namespace game::statistics {
 
 namespace {
 
-const float &ConstantOne() { return GAME_VAR(const float, 0x005C71E0u); }      /* 1.0f */
-const float &PanelGraphWidth() { return GAME_VAR(const float, 0x006029F8u); }  /* 299.0f, the width of the panel graphs */
-const float &LabelColumnScale() { return GAME_VAR(const float, 0x00602A08u); } /* 1/15 as a float */
+const float &ConstantOne() { return GAME_VAR(const float, EXE_ADDRESS(0x005C71E0u)); }      /* 1.0f */
+const float &PanelGraphWidth() { return GAME_VAR(const float, EXE_ADDRESS(0x006029F8u)); }  /* 299.0f, the width of the panel graphs */
+const float &LabelColumnScale() { return GAME_VAR(const float, EXE_ADDRESS(0x00602A08u)); } /* 1/15 as a float */
 
 } /* namespace */
 

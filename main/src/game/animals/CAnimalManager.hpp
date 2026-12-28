@@ -16,7 +16,7 @@ namespace animals {
 
 class CAnimalManager {
 public:
-    static CAnimalManager &Instance() { return GAME_VAR(CAnimalManager, 0x0068CDB8); } /* the object at 0x68CDB8 (g_animals; its first member is the pool) */
+    static CAnimalManager &Instance() { return GAME_VAR(CAnimalManager, EXE_ADDRESS(0x0068CDB8)); } /* the object at 0x68CDB8 (g_animals; its first member is the pool) */
     /* the map level table at 0x86ADBC: a byte per cell (64 wide in the view spawns); above 100 takes a view spawn */
     static uint8_t *MapLevel() { return reinterpret_cast<uint8_t *>(0x0086ADBC); }
     /* 0x68C9A4: the animal kinds, 0x28 bytes each (count at +0x10, limit at +0x18) */

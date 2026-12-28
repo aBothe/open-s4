@@ -19,7 +19,7 @@ namespace {
 /* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
 uint8_t *StatRecordPointer()
 {
-    return GAME_VAR(uint8_t *, 0x005D78ACu);
+    return GAME_VAR(uint8_t *, EXE_ADDRESS(0x005D78ACu));
 }
 
 /* the count at 0x5D78AC + 8 (the original's global pointer to a record); 1 when it is not positive */

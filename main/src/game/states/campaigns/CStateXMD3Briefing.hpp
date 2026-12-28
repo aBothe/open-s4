@@ -17,8 +17,8 @@ public:
     static msvc6::MsvcString * MapFormat() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8968); } /* four map file formats (filled by the original's static init) */
 
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B8964); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8960); }
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B8964)); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B8960)); }
 
     /* the scrolling text of the dialog: the object at 0x00A172A0 */
     static ::game::CTextScroller &Scroller() { return *reinterpret_cast<::game::CTextScroller *>(0x00A172A0); }

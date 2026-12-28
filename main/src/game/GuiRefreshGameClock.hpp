@@ -14,7 +14,7 @@ void CC_CDECL S4R_RefreshGameClockPanel(void);
 namespace GuiRefreshGameClock {
 
 /* 0x00A161B4 */
-inline uint8_t &ClockFlag() { return GAME_VAR(uint8_t, 0x00A161B4); }
+inline uint8_t &ClockFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A161B4)); }
 
 } /* namespace GuiRefreshGameClock */
 

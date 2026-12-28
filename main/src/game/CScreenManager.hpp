@@ -11,7 +11,7 @@
    it knows which GUI graphics file (screen) is loaded for the current GuiEngine and swaps it. */
 namespace game {
 struct CScreenManager {
-    static CScreenManager *&Current() { return GAME_VAR(CScreenManager *, 0x00A30E54); } /* the pointer at 0xA30E54 */
+    static CScreenManager *&Current() { return GAME_VAR(CScreenManager *, EXE_ADDRESS(0x00A30E54)); } /* the pointer at 0xA30E54 */
     int current; /* the screen's graphics file, -1: none */
 
     static CScreenManager *Get();     /* 0x572480: created on first use */

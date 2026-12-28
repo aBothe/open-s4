@@ -22,13 +22,13 @@ namespace game::ai {
 class CAIMain {
 public:
     /* the object at 0x7D8FE0 */
-    static CAIMain &Instance() { return GAME_VAR(CAIMain, 0x007D8FE0); }
+    static CAIMain &Instance() { return GAME_VAR(CAIMain, EXE_ADDRESS(0x007D8FE0)); }
     /* g_pAI at 0x65F01C: the pointer to the AI manager (equal to &Instance() at start-up) */
-    static CAIMain *&Current() { return GAME_VAR(CAIMain *, 0x0065F01C); }
+    static CAIMain *&Current() { return GAME_VAR(CAIMain *, EXE_ADDRESS(0x0065F01C)); }
     /* the game tick of the AI (0x7D8950; the tick value every agent compares its times with; set by SetTickValue, cleared by the part globals) */
-    static uint32_t &GameTick() { return GAME_VAR(uint32_t, 0x007D8950); }
+    static uint32_t &GameTick() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x007D8950)); }
     /* the value written by the save after the version (0x7D8940; read by the load, not traced) */
-    static uint32_t &SaveValue() { return GAME_VAR(uint32_t, 0x007D8940); }
+    static uint32_t &SaveValue() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x007D8940)); }
     /* the squad type table at 0x5F75C0: one dword per type argument, the chain index of the type (AttachMembers, the
        squad managers); the task forces read the same dwords as their subtype list (CAITaskForce::SetSubtype) */
     static const uint32_t *SquadTypeTable() { return reinterpret_cast<const uint32_t *>(0x005F75C0); }

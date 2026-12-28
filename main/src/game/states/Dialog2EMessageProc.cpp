@@ -33,7 +33,7 @@ constexpr unsigned kCommandType = 0x1CE;
 /* the busy byte 0xA18140: 1 while the record loop of msg 0 runs (also read by msgs 2 and 3) */
 
 /* the selection word 0xA1813C: the wParam of the commands of the keys 0x6E6..0x6EB, set by the keys and cleared by msg 0 */
-int32_t &SelectionWord() { return GAME_VAR(int32_t, 0x00A1813C); }
+int32_t &SelectionWord() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A1813C)); }
 
 /* the four slider values 0xA18144 (slot 0), 0xA18148 (1), 0xA1814C (2) and 0xA18150 (3), kept by the record cases */
 int32_t &SliderValue(int slot) { return GAME_VAR(int32_t, 0x00A18144 + 4 * slot); }

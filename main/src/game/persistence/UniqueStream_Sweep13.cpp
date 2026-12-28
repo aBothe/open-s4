@@ -33,7 +33,7 @@ void CallWriteStamp(void *self, void *stream)
 /* the global 0x626874: the id last read by ReadUniqueIdIfGood (name is a guess) */
 uint32_t &LastReadUniqueId()
 {
-    return GAME_VAR(uint32_t, 0x00626874);
+    return GAME_VAR(uint32_t, EXE_ADDRESS(0x00626874));
 }
 
 }  // namespace

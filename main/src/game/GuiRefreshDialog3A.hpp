@@ -19,7 +19,7 @@ void CC_CDECL S4R_RefreshDialog3ARows(void);
 namespace GuiRefreshDialog3A {
 
 /* 0x00A18220 */
-inline uint8_t &Dialog3ABusyFlag() { return GAME_VAR(uint8_t, 0x00A18220); }
+inline uint8_t &Dialog3ABusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A18220)); }
 
 } /* namespace GuiRefreshDialog3A */
 

@@ -20,7 +20,7 @@ namespace simulation {
 class FlyingEntityBuckets {
 public:
     /* the object at 0x732BC0 (the original's global) */
-    static FlyingEntityBuckets &Instance() { return GAME_VAR(FlyingEntityBuckets, 0x00732BC0); }
+    static FlyingEntityBuckets &Instance() { return GAME_VAR(FlyingEntityBuckets, EXE_ADDRESS(0x00732BC0)); }
     /* +0: the id of the last spawned flying entity. Set by Spawn and by Load (the last object read). Read by the Lua native
        SetFlyingTarget (it targets that entity) and by AddSettlerWithEvent (data0 of its event). */
     uint32_t lastSpawnedId;

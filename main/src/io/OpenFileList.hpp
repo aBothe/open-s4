@@ -12,7 +12,7 @@ namespace io {
 
 struct OpenFileList {
     /* the number of entries in use (a global int at 0x00666FEC) */
-    static int32_t &Count() { return GAME_VAR(int32_t, 0x00666FEC); }
+    static int32_t &Count() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00666FEC)); }
 
     /* the array itself (not a pointer to it): entry i is at Table()[i] */
     static OpenFileEntry *Table() { return reinterpret_cast<OpenFileEntry *>(0x00A32ED8); }

@@ -36,11 +36,11 @@ namespace game::net {
 namespace {
 
 /* the address that StoreAddressAndConvert keeps (0xA31C24; its use is not named) */
-uint32_t &StoredAddress() { return GAME_VAR(uint32_t, 0x00A31C24u); }
+uint32_t &StoredAddress() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31C24u)); }
 /* the sockaddr that SendRecordTo fills (0xA32458): the family word, the port word and the address dword */
-uint16_t &SendSockaddrFamily() { return GAME_VAR(uint16_t, 0x00A32458u); }
-uint16_t &SendSockaddrPort() { return GAME_VAR(uint16_t, 0x00A3245Au); }
-uint32_t &SendSockaddrAddress() { return GAME_VAR(uint32_t, 0x00A3245Cu); }
+uint16_t &SendSockaddrFamily() { return GAME_VAR(uint16_t, EXE_ADDRESS(0x00A32458u)); }
+uint16_t &SendSockaddrPort() { return GAME_VAR(uint16_t, EXE_ADDRESS(0x00A3245Au)); }
+uint32_t &SendSockaddrAddress() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A3245Cu)); }
 
 } /* namespace */
 

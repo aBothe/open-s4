@@ -20,7 +20,7 @@ public:
         int32_t item;   /* +0xC: stored by WrapItem */
     };
 
-    static CMenuItemList &Instance() { return GAME_VAR(CMenuItemList, 0x00A18278); } /* the object at 0xA18278 */
+    static CMenuItemList &Instance() { return GAME_VAR(CMenuItemList, EXE_ADDRESS(0x00A18278)); } /* the object at 0xA18278 */
 
     /* 0x562320 (thiscall, no arguments; ret 0): the static initializer's part: selected -1; count, rowCount and scroll 0 */
     void InitializeFields();

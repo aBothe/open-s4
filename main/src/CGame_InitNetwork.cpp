@@ -64,10 +64,10 @@ struct EntryQueue {
 #define QUEUE_ALLOC(bytes) msvc6::OperatorNew(bytes)
 
 /* 0x7B93CC as the entry queue (the same word is the state list's end sentinel, typed StateNode * in game::StateList) */
-EntryQueue *&Queue() { return GAME_VAR(EntryQueue *, 0x007B93CC); }
+EntryQueue *&Queue() { return GAME_VAR(EntryQueue *, EXE_ADDRESS(0x007B93CC)); }
 
 /* 0xA31270: the frame counter of PumpFrame */
-int32_t &FrameCounter() { return GAME_VAR(int32_t, 0x00A31270); }
+int32_t &FrameCounter() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A31270)); }
 
 } /* namespace */
 

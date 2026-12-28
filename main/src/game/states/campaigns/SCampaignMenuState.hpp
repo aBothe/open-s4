@@ -9,7 +9,7 @@ namespace game::states::campaigns {
 struct SCampaignMenuState {
     /* 0x7B44F0: the menu id of the open campaign screen (set by each screen; 8 by CStateCampaign3X3, 0x19 by the 3rd Mission CD,
        0x7 by the dark tribe campaign: the id of the screen, meaning unknown in general) */
-    static int &MenuId() { return GAME_VAR(int, 0x007B44F0); }
+    static int &MenuId() { return GAME_VAR(int, EXE_ADDRESS(0x007B44F0)); }
     /* 0x7B44F4 + 4 * race, race = 1..3: missions won per race */
     static int &Progress(int race) { return GAME_VAR(int, 0x007B44F4 + 4 * race); }
 };

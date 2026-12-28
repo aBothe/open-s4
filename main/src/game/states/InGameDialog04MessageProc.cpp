@@ -49,7 +49,7 @@ constexpr uint32_t PROC_1D = 0x005674E0;
 /* the header dword of the table, and entry 31 (0x794988), both 0x1D (the dialog number, the value the original keeps in esi) */
 constexpr uint32_t STAT_HEADER = 0x1D;
 constexpr uint32_t STAT_ENTRY_31 = 0x1D;
-uint32_t &StatHeader() { return GAME_VAR(uint32_t, 0x0079486C); }
+uint32_t &StatHeader() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0079486C)); }
 /* the key dword of statistic entry index (the entries are 8 bytes from 0x794890) */
 uint32_t &StatKey(unsigned index) { return GAME_VAR(uint32_t, 0x00794890 + 8 * index); }
 void SetStatKey(unsigned index, uint32_t key)

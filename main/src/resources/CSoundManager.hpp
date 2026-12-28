@@ -20,12 +20,12 @@ struct AmbientSlot;     /* defined in CSoundManager.cpp */
 class CSoundManager {   /* 0x1D8 bytes */
 public:
     /* g_pMusic (0xA32A20): the pointer variable of the sound manager (reference: the game assigns it) */
-    static CSoundManager *&Current() { return GAME_VAR(CSoundManager *, 0x00A32A20); }
+    static CSoundManager *&Current() { return GAME_VAR(CSoundManager *, EXE_ADDRESS(0x00A32A20)); }
     /* the samples expected in snd\0.sil: the two parts add up to 300 + 1 (checked by OpenSoundFiles) */
-    static int &ExpectedSamples1() { return GAME_VAR(int, 0x005F4CB0); }
-    static int &ExpectedSamples2() { return GAME_VAR(int, 0x005F4CB4); }
+    static int &ExpectedSamples1() { return GAME_VAR(int, EXE_ADDRESS(0x005F4CB0)); }
+    static int &ExpectedSamples2() { return GAME_VAR(int, EXE_ADDRESS(0x005F4CB4)); }
     /* the playlist handle StartPlaylist returned (-1 at start) */
-    static unsigned &MusicHandle() { return GAME_VAR(unsigned, 0x0065D830); }
+    static unsigned &MusicHandle() { return GAME_VAR(unsigned, EXE_ADDRESS(0x0065D830)); }
     /* the names of the six playlists: SETTLE, FIGHT, SEA, DARK, STARTMENU, CREDITS */
     static const char *const *PlaylistNames() { return reinterpret_cast<const char *const *>(0x0065D7A0); }
     /* {name, id} pairs per sound id: "SOUND_NO_SOUND", ... (SoundName reads the name at [id * 2]) */

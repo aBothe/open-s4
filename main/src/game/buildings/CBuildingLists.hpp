@@ -25,7 +25,7 @@ class CMapFile;
 
 namespace game::buildings {
 struct CBuildingLists {
-    static CBuildingLists &Instance() { return GAME_VAR(CBuildingLists, 0x006E4F80); } /* the object at 0x6E4F80 */
+    static CBuildingLists &Instance() { return GAME_VAR(CBuildingLists, EXE_ADDRESS(0x006E4F80)); } /* the object at 0x6E4F80 */
 
     static constexpr int kPlayers = 9;            /* player 0 is none */
     static constexpr int kBuildingTypes = 83;

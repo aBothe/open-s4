@@ -49,29 +49,29 @@ namespace {
 
 /* The global objects of the registrations below, one accessor per Register function. Each name is the key of its registration:
  * taken from the function name (the key strings are not decoded here; the names of the keys in the comments are as written there). */
-inline game::ai::config::CAIConfigIntEx &AttackThresholdTotalVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CF0u); }
-inline game::ai::config::CAIConfigIntEx &SoldierLimitAbsoluteVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CC0u); }
-inline game::ai::config::CAIConfigIntEx &SoldierLimitRelativeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F10u); }
-inline game::ai::config::CAIConfigIntEx &SpellMaskVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805EC8u); }
-inline game::ai::config::CAIConfigIntEx &DTExtraManaLimitVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F70u); }
-inline game::ai::config::CAIConfigIntEx &DTManakopterHallDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F58u); }
-inline game::ai::config::CAIConfigIntEx &DTManakopterDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CA8u); }
-inline game::ai::config::CAIConfigIntEx &AttackModeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F88u); }
-inline game::ai::config::CAIConfigIntEx &AttackChancePartialVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D88u); }
-inline game::ai::config::CAIConfigIntEx &AttackThresholdPartialVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805EE0u); }
-inline game::ai::config::CAIConfigIntEx &AttackDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F28u); }
-inline game::ai::config::CAIConfigIntEx &DTManakopterLimitVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CD8u); }
-inline game::ai::config::CAIConfigIntEx &DTAttackCheckDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805F10u); }
-inline game::ai::config::CAIConfigIntEx &WarmachineModeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F40u); }
-inline game::ai::config::CAIConfigIntEx &MagicModeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D58u); }
-inline game::ai::config::CAIConfigIntEx &SpellFlagsVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805F28u); }
-inline game::ai::config::CAIConfigIntEx &DTManaPerSphereVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D40u); }
-inline game::ai::config::CAIConfigIntEx &DTMaxFarmsBaseVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806FA0u); }
-inline game::ai::config::CAIConfigIntEx &DTMaxFarmsPerHourVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805EF8u); }
-inline game::ai::config::CAIConfigIntEx &DTExtraManaBaseAmountVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806FB8u); }
-inline game::ai::config::CAIConfigIntEx &DTExtraManaAmountPerFarm2Var() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D70u); }
-inline game::ai::config::CAIConfigIntEx &DTExtraManaDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D28u); }
-inline game::ai::config::CAIConfigIntEx &UsePioneersVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D08u); }
+inline game::ai::config::CAIConfigIntEx &AttackThresholdTotalVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806CF0u)); }
+inline game::ai::config::CAIConfigIntEx &SoldierLimitAbsoluteVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806CC0u)); }
+inline game::ai::config::CAIConfigIntEx &SoldierLimitRelativeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806F10u)); }
+inline game::ai::config::CAIConfigIntEx &SpellMaskVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00805EC8u)); }
+inline game::ai::config::CAIConfigIntEx &DTExtraManaLimitVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806F70u)); }
+inline game::ai::config::CAIConfigIntEx &DTManakopterHallDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806F58u)); }
+inline game::ai::config::CAIConfigIntEx &DTManakopterDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806CA8u)); }
+inline game::ai::config::CAIConfigIntEx &AttackModeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806F88u)); }
+inline game::ai::config::CAIConfigIntEx &AttackChancePartialVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806D88u)); }
+inline game::ai::config::CAIConfigIntEx &AttackThresholdPartialVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00805EE0u)); }
+inline game::ai::config::CAIConfigIntEx &AttackDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806F28u)); }
+inline game::ai::config::CAIConfigIntEx &DTManakopterLimitVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806CD8u)); }
+inline game::ai::config::CAIConfigIntEx &DTAttackCheckDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00805F10u)); }
+inline game::ai::config::CAIConfigIntEx &WarmachineModeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806F40u)); }
+inline game::ai::config::CAIConfigIntEx &MagicModeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806D58u)); }
+inline game::ai::config::CAIConfigIntEx &SpellFlagsVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00805F28u)); }
+inline game::ai::config::CAIConfigIntEx &DTManaPerSphereVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806D40u)); }
+inline game::ai::config::CAIConfigIntEx &DTMaxFarmsBaseVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806FA0u)); }
+inline game::ai::config::CAIConfigIntEx &DTMaxFarmsPerHourVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00805EF8u)); }
+inline game::ai::config::CAIConfigIntEx &DTExtraManaBaseAmountVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806FB8u)); }
+inline game::ai::config::CAIConfigIntEx &DTExtraManaAmountPerFarm2Var() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806D70u)); }
+inline game::ai::config::CAIConfigIntEx &DTExtraManaDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806D28u)); }
+inline game::ai::config::CAIConfigIntEx &UsePioneersVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, EXE_ADDRESS(0x00806D08u)); }
 
 }
 

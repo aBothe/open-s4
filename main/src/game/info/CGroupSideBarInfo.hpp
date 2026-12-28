@@ -12,7 +12,7 @@ namespace game::info {
 class CGroupSideBarInfo : public CInfoRecord {
 public:
     /* The object at 0x00794b58 (a global of the original; the accessor is the only place of its address). */
-    static CGroupSideBarInfo &Instance() { return GAME_VAR(CGroupSideBarInfo, 0x00794b58); }
+    static CGroupSideBarInfo &Instance() { return GAME_VAR(CGroupSideBarInfo, EXE_ADDRESS(0x00794b58)); }
     /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
     static constexpr uint32_t kVtable = 0x005d74bc;
     /* The size of the record: slot 1 returns it (0x004a9390: mov eax, 0x2c). */

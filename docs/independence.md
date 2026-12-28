@@ -44,3 +44,23 @@ functions were changed slightly.
 5. Run our own initialisers.
 6. Real C++ classes with `virtual` methods, one hierarchy at a time.
 7. Own executable, then own DLLs.
+
+## The address mechanism (point 2)
+
+`EXE_ADDRESS(a)` (`main/src/engine/ExeImage.hpp`) takes an address of 1516. It compiles to a dword inside a placeholder
+array of the DLL; the DLL's base relocations list those dwords, and `ExeImage.cpp` rewrites them when the DLL loads,
+before any other initialiser. Use sites stay as they are. So far the translation is the identity.
+
+- Converted: the 1227 `GAME_VAR` sites with a literal address (350 files). Save, load, both seed runs and the random map
+  behave as before on 1516.
+- Open: the other literals (casts, named constants, names and expressions inside `GAME_VAR`, inline assembly), the
+  translation table itself, and the check that no address used by an installed hook is unlocated or only inferred.
+- Convert the literal, never a macro argument: some arguments are pointers computed at run time.
+- Addresses written without the leading `00`, or built from a base and an offset, are not found by
+  `tools/mapaddresses.py`.
+
+## Testing on 1508
+
+The exe is `A:\Programs\Die Siedler IV\Exe\S4_Main_1508.exe`; start it with `S4REBUILD_EXE=S4_Main_1508.exe`. It needs
+the `ddraw.dll` wrapper and, unlike 1516, the game CD: it checks for it at startup. The check is not to be bypassed, so
+the rebuilt `WinMain` stays unhooked on 1508. Not yet run past that check.

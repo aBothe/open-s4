@@ -15,28 +15,28 @@ void CC_CDECL S4R_RefreshRandomMapParameters(void);
 namespace GuiRefreshRandomMapParameters {
 
 /* 0x00A15881 */
-inline uint8_t &Byte15881() { return GAME_VAR(uint8_t, 0x00A15881); }
+inline uint8_t &Byte15881() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A15881)); }
 
 } /* namespace GuiRefreshRandomMapParameters */
 
 namespace GuiRefreshRandomMapParameters {
 
 /* 0x00A171D0 */
-inline uint8_t &Byte171D0() { return GAME_VAR(uint8_t, 0x00A171D0); }
+inline uint8_t &Byte171D0() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A171D0)); }
 
 } /* namespace GuiRefreshRandomMapParameters */
 
 namespace GuiRefreshRandomMapParameters {
 
 /* 0x00A17290 */
-inline uint8_t &Byte17290() { return GAME_VAR(uint8_t, 0x00A17290); }
+inline uint8_t &Byte17290() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A17290)); }
 
 } /* namespace GuiRefreshRandomMapParameters */
 
 namespace GuiRefreshRandomMapParameters {
 
 /* 0x007B76EC */
-inline uint8_t &Byte76EC() { return GAME_VAR(uint8_t, 0x007B76EC); }
+inline uint8_t &Byte76EC() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B76EC)); }
 
 } /* namespace GuiRefreshRandomMapParameters */
 

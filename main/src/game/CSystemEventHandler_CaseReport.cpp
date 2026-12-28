@@ -91,7 +91,7 @@ const char *ReportDescription()
 /* the report file name "Bugreport\Message.txt": the static string at 0x7B8E80 (StaticStrings.hpp) */
 MsvcString &ReportFileName()
 {
-    return GAME_VAR(MsvcString, 0x007B8E80);
+    return GAME_VAR(MsvcString, EXE_ADDRESS(0x007B8E80));
 }
 
 /* BBSupportGetTraceFilePath of BB_Support.dll (stdcall; the import slot 0x5C107C) */

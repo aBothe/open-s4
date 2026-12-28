@@ -28,21 +28,21 @@ const char *Dialog2Control8E3Text() { return reinterpret_cast<const char *>(0x00
 
 /* the signed count bytes shown by 0x54CE70 on the controls 0xEA..0xF0. The names come from the control each one is shown on; the
    meaning of the counts is not known. */
-int8_t CountLabelEA() { return GAME_VAR(int8_t, 0x00794A19); }
-int8_t CountLabelEB() { return GAME_VAR(int8_t, 0x00794A1D); }
-int8_t CountLabelEC() { return GAME_VAR(int8_t, 0x00794A18); }
-int8_t CountLabelED() { return GAME_VAR(int8_t, 0x00794A1E); }
-int8_t CountLabelEE() { return GAME_VAR(int8_t, 0x00794A1C); }
-int8_t CountLabelEF() { return GAME_VAR(int8_t, 0x00794A1A); }
-int8_t CountLabelF0() { return GAME_VAR(int8_t, 0x00794A1B); }
+int8_t CountLabelEA() { return GAME_VAR(int8_t, EXE_ADDRESS(0x00794A19)); }
+int8_t CountLabelEB() { return GAME_VAR(int8_t, EXE_ADDRESS(0x00794A1D)); }
+int8_t CountLabelEC() { return GAME_VAR(int8_t, EXE_ADDRESS(0x00794A18)); }
+int8_t CountLabelED() { return GAME_VAR(int8_t, EXE_ADDRESS(0x00794A1E)); }
+int8_t CountLabelEE() { return GAME_VAR(int8_t, EXE_ADDRESS(0x00794A1C)); }
+int8_t CountLabelEF() { return GAME_VAR(int8_t, EXE_ADDRESS(0x00794A1A)); }
+int8_t CountLabelF0() { return GAME_VAR(int8_t, EXE_ADDRESS(0x00794A1B)); }
 
 /* the counts of dialog 0x30 (0x54A790): three rows of three signed bytes, then the signed flag byte of control 0x9F and the unsigned
    dword of control 0xA7. The three groups are named by their place in a row; the meaning is not known. */
 int8_t Dialog30CountFirst(int row) { return GAME_VAR(int8_t, 0x007940F8 + row); }
 int8_t Dialog30CountSecond(int row) { return GAME_VAR(int8_t, 0x007940FB + row); }
 int8_t Dialog30CountThird(int row) { return GAME_VAR(int8_t, 0x007940FE + row); }
-int8_t Dialog30CountFlag() { return GAME_VAR(int8_t, 0x00794101); }
-uint32_t Dialog30Total() { return GAME_VAR(uint32_t, 0x00794104); }
+int8_t Dialog30CountFlag() { return GAME_VAR(int8_t, EXE_ADDRESS(0x00794101)); }
+uint32_t Dialog30Total() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794104)); }
 
 /* the control ids of the three groups of dialog 0x30: 8-byte entries of read-only data (row i at +8 i); the first dword is the control id */
 const int32_t *Dialog30ControlsFirst() { return reinterpret_cast<const int32_t *>(0x005FFB54); }
@@ -81,7 +81,7 @@ void CC_CDECL S4R_RefreshDialog28Text(void)
 }
 
 /* the dword that the refresh of dialog 0x1D clears; its meaning is not known */
-static int &Dialog1DFlag() { return GAME_VAR(int, 0x00A30CB0); }
+static int &Dialog1DFlag() { return GAME_VAR(int, EXE_ADDRESS(0x00A30CB0)); }
 
 /* 0x567490 (see the header): the flag 0xA30CB0 is cleared first, as the original does before its test. */
 void CC_CDECL S4R_RefreshDialog1D(void)
@@ -307,17 +307,17 @@ namespace {
 /* the busy flag of dialog 0x1F (0xA30CBC): set while its values are refreshed (not rebuilt) */
 
 /* the byte 0x794870: when it is 0, control 0x546 of dialog 0x1F is selected (its meaning is not known) */
-uint8_t &Dialog1FSelectFlag() { return GAME_VAR(uint8_t, 0x00794870); }
+uint8_t &Dialog1FSelectFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794870)); }
 
 /* the dwords of dialog 0x1F between 0x794874 and 0x79488C (the names are guesses from the texts they fill: "%u" on 0x54B, 0x551,
    0x552, 0x54D, and "(%u/%u)" of the two dwords 0x794878 and 0x79487C on 0x54C) */
-int &Dialog1FValue54B() { return GAME_VAR(int, 0x00794874); }
-int &Dialog1FNumerator() { return GAME_VAR(int, 0x00794878); }
-int &Dialog1FDenominator() { return GAME_VAR(int, 0x0079487C); }
-int &Dialog1FValue551() { return GAME_VAR(int, 0x00794880); }
-int &Dialog1FValue552() { return GAME_VAR(int, 0x00794884); }
-int &Dialog1FFirstValue() { return GAME_VAR(int, 0x00794888); }
-int &Dialog1FValue54D() { return GAME_VAR(int, 0x0079488C); }
+int &Dialog1FValue54B() { return GAME_VAR(int, EXE_ADDRESS(0x00794874)); }
+int &Dialog1FNumerator() { return GAME_VAR(int, EXE_ADDRESS(0x00794878)); }
+int &Dialog1FDenominator() { return GAME_VAR(int, EXE_ADDRESS(0x0079487C)); }
+int &Dialog1FValue551() { return GAME_VAR(int, EXE_ADDRESS(0x00794880)); }
+int &Dialog1FValue552() { return GAME_VAR(int, EXE_ADDRESS(0x00794884)); }
+int &Dialog1FFirstValue() { return GAME_VAR(int, EXE_ADDRESS(0x00794888)); }
+int &Dialog1FValue54D() { return GAME_VAR(int, EXE_ADDRESS(0x0079488C)); }
 
 /* 36 slots of 8 bytes at 0x794890: {flag, value}; the slot with a non-zero flag shows its value on the control of the same index */
 struct SDialog1FSlot {
@@ -385,7 +385,7 @@ static_assert(sizeof(SDialog1ERecord) == 0x18, "SDialog1ERecord");
 
 const int kDialog1ERecordCount = 6; /* 0x794110 .. 0x7941A0 */
 SDialog1ERecord *Dialog1ERecords() { return reinterpret_cast<SDialog1ERecord *>(0x00794110); }
-int32_t Dialog1ETotal() { return GAME_VAR(int32_t, 0x007941A0); }
+int32_t Dialog1ETotal() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007941A0)); }
 
 } /* namespace */
 

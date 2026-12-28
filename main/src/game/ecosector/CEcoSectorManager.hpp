@@ -24,7 +24,7 @@ class CEcoSector;
 class CEcoSectorIterator;
 class CEcoSectorManager {
 public:
-    static CEcoSectorManager &Instance() { return GAME_VAR(CEcoSectorManager, 0x00779890); } /* the object at 0x779890 (the registry of the sectors) */
+    static CEcoSectorManager &Instance() { return GAME_VAR(CEcoSectorManager, EXE_ADDRESS(0x00779890)); } /* the object at 0x779890 (the registry of the sectors) */
     /* one iterator per player, from player 1 (0x7D1BF0) */
     static CEcoSectorIterator *Iterators() { return reinterpret_cast<CEcoSectorIterator *>(0x007D1BF0); }
     /* the sector table at 0x7798A4: the sector (a pointer per id, below 0x4000; null for an empty id). The slots are the manager's. */
