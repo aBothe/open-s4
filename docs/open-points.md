@@ -59,8 +59,10 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
   classes come from haiku agents; a few entries stayed unsure (0x403BF0, 0x408F20, 0x478B80, 0x49F860, 0x5948E0); calls
   through registers are not seen by the caller scan.
 - **What rebuilt code still calls unhooked** (93 addresses): the STL members above, the XML and config map helpers, 34
-  `atexit` destructor stubs of CSupplyPriorityVar, and a few stubs and compiler-generated destructors. The functions of
-  64 bytes or less that nothing rebuilt calls were not re-checked.
+  `atexit` destructor stubs of CSupplyPriorityVar, and a few stubs and compiler-generated destructors. Of the 506
+  functions of 64 bytes or less, a caller and data-pointer scan finds 468 reachable: 194 `atexit` and guard stubs, 33 by
+  their shape (CRT, allocator, import or delete calls) and 241 read by haiku agents. The 241 are config-variable static
+  initializers, unwind handlers, `std::auto_ptr` destructors and STL tree, list and copy helpers. No game logic was found.
 - Unhooked vtable slots: 17 slot functions. 16 are jump thunks (among them the CRT pure-virtual 0x5B037A). The 17th is
   0x5B0221 (28 bytes, kind "other"), not examined.
 - Checks used: `tools/checkrets.py` (stack clean-up of every hook); `tools/checkgfxrets.py` (the GfxEngine hooks);
