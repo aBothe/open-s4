@@ -31,6 +31,8 @@
 #include "game/MiniMapCategory.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/cheats/PlayerManacopters.hpp"
+#include "game/cheats/PlayerManacoptersFlag.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -95,6 +97,18 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
     const ::game::MiniMapPalette palette = ::game::MiniMapPalette::Get();
     const ::game::map::Landscape      land    = ::game::map::Landscape::Get();
     const int localPlayer = ::game::CPlayerManager::LocalPlayer();
+#if S4R_PLAYER_MANACOPTERS
+    /* not in the original: a player manacopter is in no cell; it shows as a vehicle of its player would */
+    const uint32_t manacopter = ::game::cheats::PlayerManacopters::FindOverCell(cell);
+    if (manacopter != 0) {
+        const ::game::MiniMapCategory category = palette.CategoryOf(ObjectKind::Vehicle);
+        if (palette.LayerOn(category)) {
+            if (category != ::game::MiniMapCategory::PlayerColour)
+                return SetMiniMapColor(palette.OtherObjects());
+            return SetMiniMapColor(palette.Player(CObjectList::Instance()[manacopter]->Player()));
+        }
+    }
+#endif
     unsigned id = land.CellWords()[cell];
     const ::game::simulation::ObjectBase *obj;
     if (id != 0 && (obj = CObjectList::Instance()[id]) != NULL && obj->Player() != 0) {

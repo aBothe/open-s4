@@ -27,6 +27,8 @@ public:
     static bool IsPlayerManacopter(const simulation::ObjectBase &object);
     /* the id of the player's manacopter that is drawn at the map point (a click), or 0 */
     static uint32_t FindAt(int x, int y, unsigned player);
+    /* the id of a manacopter of any player that is over the map cell (y * size + x), or 0: the minimap's colour of the cell */
+    static uint32_t FindOverCell(unsigned cell);
     /* The move order of a selection to (x, y). The manacopters are handled here (fly, unload) and taken out of ids;
        units sent to a manacopter are noted as boarding and (x, y) becomes its cell. Returns the count of the ids left. */
     static uint32_t TakeMoveOrder(uint16_t *ids, uint32_t count, uint32_t &x, uint32_t &y, unsigned player);

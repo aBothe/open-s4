@@ -32,6 +32,8 @@ using game::simulation::ObjectKind;
 
 namespace {
 constexpr int kManacopterSubKind = 1;
+/* the owners of FlyingEntityBuckets' lists: none and the players 1 to 8 */
+constexpr unsigned kOwnerCount = 9;
 /* the record kind of the ferry ship's panel (CFerryShip::ReportSubkindCounts) */
 constexpr uint32_t kFerryPanelKind = 0x17;
 /* the clickable area around the point of the cell plus the draw offsets, in the screen units of
@@ -93,6 +95,20 @@ uint32_t PlayerManacopters::FindAt(int x, int y, unsigned player)
         const int dy = clickY - (bodyY + manacopter.spriteOffsetY);
         if (dx >= -kClickLeft && dx <= kClickRight && dy >= -kClickAbove && dy <= kClickBelow)
             return id;
+    }
+    return 0;
+}
+
+uint32_t PlayerManacopters::FindOverCell(unsigned cell)
+{
+    const unsigned size = static_cast<unsigned>(game::map::Landscape::Get().Size());
+    for (unsigned player = 0; player < kOwnerCount; ++player) {
+        for (uint32_t id = FirstOf(player); id != 0; id = NextOf(ManacopterOf(id))) {
+            const CManakopter &manacopter = ManacopterOf(id);
+            if (static_cast<unsigned>(manacopter.pos.Y()) * size + static_cast<unsigned>(manacopter.pos.X()) == cell
+                && IsPlayerManacopter(manacopter))
+                return id;
+        }
     }
     return 0;
 }
