@@ -18,6 +18,32 @@ Support for the unpatched Gold+ exe (2.50.1508), with address tables resolved wh
 - Large tables (string tables, lookup tables) are read from the user's exe. No game data in bulk is stored in
   the repository.
 
+## What is still taken from the exe (step 0)
+
+`python -I tools/independence.py <S4_Main.exe>` counts it in the built DLL: every distinct address of the exe that an
+instruction or a data word of the DLL holds (the hook table and the wipe tables left out; the rules are in the script's
+header). `--list <category>` prints the addresses with their source files, `--check` fails when a figure is above
+`tools/independence_baseline.json`, `--update` lowers the baseline. Each step runs `--update` and records its figures here.
+
+| Figure | 2026-12-29 (start) |
+|---|---|
+| code addresses | 760 |
+| vtable addresses | 351 |
+| data addresses written | 3735 |
+| data addresses only read | 449 |
+| data addresses only passed around | 365 |
+| constants (`.rdata`, initialised `.data` never written) | 1140 |
+| import slots | 404 |
+| addresses the sources write as literals | 4593 |
+| wipe allow list | 6949 functions |
+
+The data figures count every field the compiler folded into an address, so they are higher than the number of globals.
+A data word of the DLL counts only when the sources write that number (strings and library tables look like addresses).
+
+The allow list's former "static initializer" row (4879 functions) is: 3624 initializer glue functions (the entries of
+the table, their constructor stubs and `atexit` registrars), 1210 `atexit` destructors, 16 STL helpers and 29 helpers
+never rebuilt.
+
 ## Steps
 
 1. Wipe test: trap all original code outside the hooks and an allow list, to measure what still runs.
