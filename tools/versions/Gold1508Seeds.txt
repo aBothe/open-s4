@@ -219,3 +219,9 @@
 004E6E90 004E52C0 # BRANCH SaveGameWriter::SaveGeneral (GENERAL chunk, SaveGameWriter.cpp): the flags of save version 0x15..0x18 are 0x800008 in 1516 and 8 in 1508; the other thresholds (5, 0xB, 0x11, 0x15) and the rest of the writer are equal (raw compare)
 00517830 00515C10 # EQUIVALENT CTaskForceWarMachines::RunStates: raw compare equal; every difference is a call or jump target shifted by +0x1C20 (the table) or a mapped global (0x7D8950 -> 0x7D3EC0); jump table 0x517920 -> 0x515D00 and index bytes likewise; all callees in the table
 005420B0 00540280 # NUMBERS game clock and player table: 905 instruction rows align; only 12 immediates differ (control IDs 0xA82,0xA78,0xACF,0xACB,0xACC,0xACD,0xACE,0xAEB, each one lower on 1508); data and code shifts are consistent per section; callees operator new/delete/_ftol are IAT thunks or CRT, TextIdOf pair 00542FB0 00541180 already EQUIVALENT; ForBuild in GuiRefreshGameClockPanel.cpp
+004D51A0 004D5170 # BRANCH CStateMainMenu::HandleEvent: same commands; only Mission CD 3 (0x251D) is absent, guarded in the rebuild
+0053D8F0 0053BCD0 # BRANCH InitGameSetupDialog: only the two Mission CD 3 tests are absent; the rebuild skips them when there is no CD3 object
+0053F1D0 0053D590 # BRANCH BuildMainScreen: same table and calls; 11 positions, 8 combinations, no Mission CD 3 pass
+00540420 0053E670 # BRANCH MainScreenDialogProc: button range ends one control earlier
+00548070 00546220 # KEPT random map parameters dialog procedure: not ported, the exe's own is used
+00566BA0 00563D00 # KEPT sound dialog procedure: not ported, the exe's own is used

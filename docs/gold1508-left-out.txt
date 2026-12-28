@@ -1,129 +1,6 @@
 Hooks left out on 2.50.1508 (no function with the same code found, or their code reaches an address the table lacks), so the original runs.
 Regenerate after tools/mapaddresses.py --header.
 
-004BD2F0 CStateAOBriefing deleting dtor
-004BD310 CStateAOBriefing dtor
-004BD360 CStateAOBriefing::HandleEvent
-004BE9D0 CStateAOCampaignBonus deleting dtor
-004BE9F0 CStateAOCampaignBonus dtor
-004BEA40 CStateAOCampaignBonus::HandleEvent
-004BEDA0 CStateAOCampaignMayan deleting dtor
-004BEDC0 CStateAOCampaignMayan dtor
-004BEE10 CStateAOCampaignMayan::HandleEvent
-004BF170 CStateAOCampaignRoman deleting dtor
-004BF190 CStateAOCampaignRoman dtor
-004BF1E0 CStateAOCampaignRoman::HandleEvent
-004BF450 CStateAOCampaigns factory
-004BF4B0 CStateAOCampaigns ctor
-004BF530 CStateAOCampaigns deleting dtor
-004BF550 CStateAOCampaigns dtor
-004BF5A0 CStateAOCampaigns::HandleEvent
-004BF940 CStateAOCampaigns::Open
-004BFB30 CStateAOCampaignsSettle deleting dtor
-004BFB50 CStateAOCampaignsSettle dtor
-004BFBA0 CStateAOCampaignsSettle::HandleEvent
-004BFF00 CStateAOCampaignTrojan deleting dtor
-004BFF20 CStateAOCampaignTrojan dtor
-004BFF70 CStateAOCampaignTrojan::HandleEvent
-004C03C0 CStateAOCampaignViking deleting dtor
-004C03E0 CStateAOCampaignViking dtor
-004C0430 CStateAOCampaignViking::HandleEvent
-004C0EB0 CStateBriefing factory
-004C1310 CStateBriefing ctor
-004C15D0 CStateBriefing deleting dtor
-004C15F0 CStateBriefing dtor
-004C1640 CStateBriefing::HandleEvent
-004C2030 CStateBriefing::Open
-004C22D0 CStateBriefing::CreateGui
-004C2AF0 CStateCampaign3X3 deleting dtor
-004C2B10 CStateCampaign3X3 dtor
-004C2B60 CStateCampaign3X3::HandleEvent
-004C2DF0 CStateCampaignDark factory
-004C2E50 CStateCampaignDark ctor
-004C2EB0 CStateCampaignDark deleting dtor
-004C2ED0 CStateCampaignDark dtor
-004C2F20 CStateCampaignDark::HandleEvent
-004C31D0 CStateCampaignDark::Open
-004C3350 CStateCredits deleting dtor
-004C3370 CStateCredits dtor
-004C3410 CStateCredits::HandleEvent
-004C4850 CStateGame::Create (state factory 0x4C4850; cdecl; ret 0)
-004C4950 CStateGame::Construct
-004C54A0 CStateGame::Run
-004C5B90 CStateGame::OnGameEnd
-004CAD50 CStateLoadGame deleting dtor
-004CAD70 CStateLoadGame dtor
-004CADC0 CStateLoadGame::HandleEvent
-004CB930 CStateLoadType factory
-004CB990 CStateLoadType ctor
-004CBA00 CStateLoadType deleting dtor
-004CBA20 CStateLoadType dtor
-004CBA70 CStateLoadType::HandleEvent
-004CBD70 CStateLoadType::Open
-004CC280 CStateLobbyConnect::Run
-004CC4A0 CStateLobbyConnect::HandleEvent
-004CE330 CStateLobbyGameSettings::Run
-004CE550 CStateLobbyGameSettings::HandleEvent
-004D1270 CStateLobbyLoadMP HandleEvent
-004D1280 CStateLobbyLoadMP::Run
-004D18F0 CStateLobbyMapSettings factory
-004D1950 CStateLobbyMapSettings ctor
-004D2690 CStateLobbyMapSettings::HandleEvent
-004D3190 CStateLobbyMapSettings::Open
-004D3B50 CStateLobbyMultiplayerType::HandleEvent
-004D4560 CStateLocalType factory
-004D45C0 CStateLocalType ctor
-004D4630 CStateLocalType deleting dtor
-004D4650 CStateLocalType dtor
-004D46A0 CStateLocalType::HandleEvent
-004D49A0 CStateLocalType::Open
-004D4A40 CStateMainMenu factory
-004D4AA0 CStateMainMenu ctor
-004D5130 CStateMainMenu deleting dtor
-004D5150 CStateMainMenu dtor
-004D51A0 CStateMainMenu::HandleEvent
-004D59C0 OpenStartScreens
-004D5C50 LoadSave
-004D6050 CreateGuiEngine
-004D67B0 CStateMD2Briefing deleting dtor
-004D67D0 CStateMD2Briefing dtor
-004D6820 CStateMD2Briefing::HandleEvent
-004D77F0 CStateMD2Campaigns factory
-004D7850 CStateMD2Campaigns ctor
-004D7910 CStateMD2Campaigns deleting dtor
-004D7930 CStateMD2Campaigns dtor
-004D7980 CStateMD2Campaigns::HandleEvent
-004D7C90 CStateMD2Campaigns::Open
-004D83C0 CStateMDBriefing deleting dtor
-004D83E0 CStateMDBriefing dtor
-004D8430 CStateMDBriefing::HandleEvent
-004D9700 CStateMDCampaignMayan deleting dtor
-004D9720 CStateMDCampaignMayan dtor
-004D9770 CStateMDCampaignMayan::HandleEvent
-004D9AD0 CStateMDCampaignRoman deleting dtor
-004D9AF0 CStateMDCampaignRoman dtor
-004D9B40 CStateMDCampaignRoman::HandleEvent
-004D9DB0 CStateMDCampaigns factory
-004D9E10 CStateMDCampaigns ctor
-004D9EA0 CStateMDCampaigns deleting dtor
-004D9EC0 CStateMDCampaigns dtor
-004D9F10 CStateMDCampaigns::HandleEvent
-004DA250 CStateMDCampaigns::Open
-004DA3F0 CStateMDCampaignsEcoConflict deleting dtor
-004DA410 CStateMDCampaignsEcoConflict dtor
-004DA460 CStateMDCampaignsEcoConflict::HandleEvent
-004DA840 CStateMDCampaignViking deleting dtor
-004DA860 CStateMDCampaignViking dtor
-004DA8B0 CStateMDCampaignViking::HandleEvent
-004DAB20 CStateMDRandomMapParameters factory
-004DAB80 CStateMDRandomMapParameters ctor
-004DAEF0 CStateMDRandomMapParameters deleting dtor
-004DAF10 CStateMDRandomMapParameters dtor
-004DAF60 CStateMDRandomMapParameters::HandleEvent
-004DBC70 CStateMDRandomMapParameters::Open
-004DD140 CStateTutorial deleting dtor
-004DD160 CStateTutorial dtor
-004DD1B0 CStateTutorial::HandleEvent
 004DE3A0 CStateXMD3Briefing factory
 004DE410 StaticString init map formats Mission CD 3
 004DE590 CStateXMD3Briefing ctor
@@ -147,19 +24,7 @@ Regenerate after tools/mapaddresses.py --header.
 004E3E40 CMissionCD3::DeletingDestructor
 004E45F0 CMissionCD3::Detect
 004E4640 CMissionCD3::ShowStartScreen
-004EADF0 CGameStateHandler::Init
 00502BC0 darktribe::CAIAgentDarkTribeAttack::Tick (slot 1)
-00530D60 CStateAOCampaigns dialog proc
-00534570 BriefingDialogProc
-00535270 CStateCampaignDark dialog proc
-0053C680 LoadTypeDialogProc
-0053CAD0 LocalTypeDialogProc
-0053D8F0 InitGameSetupDialog
-0053DC40 CStateLobbyMapSettings dialog procedure
-0053F1D0 BuildMainScreen
-00540420 MainScreenDialogProc
-00544550 CStateMD2Campaigns dialog proc
-005462B0 CStateMDCampaigns dialog proc
 005472F0 GuiRefresh::RandomMapParameters
 00548070 game::states::addons::CStateMDRandomMapParameters dialog procedure
 00549750 game::states::addons::CStateXMD3Briefing::InitScroller
@@ -167,19 +32,5 @@ Regenerate after tools/mapaddresses.py --header.
 00549870 CStateXMD3Briefing dialog proc
 00549D10 CStateXMD3Campaigns::InitButtons
 00549D70 CStateXMD3Campaigns dialog proc
-0055F860 CGuiEventHandler::HandleEvent
-00560AA0 CGuiEventHandler::ReplaceSubPanel
-00560C70 CGuiEventHandler::ReplacePanel
 005618F0 CGuiEventHandler::RefreshTypePanel
 00566BA0 S4R_SoundDialog25MessageProc
-005736A0 CGame_InitNetwork::Create
-00573700 CGame_InitNetwork::Construct
-00573970 CGame_InitNetwork::PumpFrame
-005739B0 CGame_InitNetwork::HandleMessage
-00573B00 CGameHost::Construct
-00574970 CGameHost::Poll
-00577A20 CGameHost::OnShowMessage96E
-0057C730 CNetGame::Start
-0057C860 CNetGame::Poll
-0057CB40 CNetGame::Pump
-00582800 WinMain

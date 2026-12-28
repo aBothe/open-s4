@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATEMAINMENU_HPP
 #define S4R_CSTATEMAINMENU_HPP
 
+#include "engine/ForBuild.hpp"
 #include "msvc6.h"
 #include "s4.h"
 #include "game/states/CGameState.hpp"
@@ -20,8 +21,14 @@ public:
     static DWORD &MenuLastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B8758)); }
     /* the dialog id of the open setup / map screen (set by the menus and the lobby's map settings) */
     static int &CurrentDialog() { return GAME_VAR(int, EXE_ADDRESS(0x007B774C)); }
-    /* main menu table built by S4R_BuildMainScreen: [button row][add-on combination] of {command, text id, visible} */
-    static MenuEntry (*MainMenu())[16] { return reinterpret_cast<MenuEntry (*)[16]>(EXE_ADDRESS(0x00A158A8)); } /* [12][16] */
+    /* main menu table built by S4R_BuildMainScreen: [button position][add-on combination] of {command, text id,
+       visible}. 2.50.1516 has [12][16]; 2.50.1508, without Mission CD 3, [11][8] */
+    static int MenuPositionCount() { return engine::ForBuild(12, 11); }
+    static int MenuCombinationCount() { return engine::ForBuild(16, 8); }
+    static MenuEntry &MainMenu(int position, int combination)
+    {
+        return reinterpret_cast<MenuEntry *>(EXE_ADDRESS(0x00A158A8))[position * MenuCombinationCount() + combination];
+    }
     /* [8][5] control ids per session row */
     static const int (*LobbyRows())[5] { return reinterpret_cast<const int (*)[5]>(EXE_ADDRESS(0x005FD62C)); }
 

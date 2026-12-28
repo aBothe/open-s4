@@ -251,7 +251,7 @@ static bool HandleNetErrorBack(CStateMDRandomMapParameters *self)
 {
     CStateMDRandomMapParameters::NetErrorShown() = 0;
     engine::IGuiEngine::Current()->CloseDialog(ERROR_DIALOG);
-    ::addons::CMissionCD::Current()->ShowStartScreen(::game::states::menus::CStateMainMenu::CurrentDialog(), (int)(uintptr_t)&S4R_CStateMDRandomMapParameters_DialogProcedure);
+    ::addons::CMissionCD::Current()->ShowStartScreen(::game::states::menus::CStateMainMenu::CurrentDialog(), (int)(uintptr_t)::game::states::addons::CStateMDRandomMapParameters::DialogProcedure());
     self->Open();
     SendEventOf(EVT_LEAVE);
     return true;

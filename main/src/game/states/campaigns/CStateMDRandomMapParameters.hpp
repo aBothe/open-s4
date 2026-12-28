@@ -44,6 +44,8 @@ public:
     ~CStateMDRandomMapParameters() override;                 /* 0x4daf10 (the deleting dtor 0x4daef0 is the thunk below) */
     bool Run() override;                                     /* 0x4dbc00: a frame at most every 30 ms */
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4daf60: the message handler (CStateMDRandomMapParameters_Event.cpp) */
+    /* the procedure given to the dialogs: the rebuilt one, or on 2.50.1508, where it differs and is not ported, the exe's */
+    static GuiDialogProc DialogProcedure();
     void Open();                                             /* 0x4dbc70: OpenDialog(g_currentDialog, 0x548070) */
     /* 0x548070 (cdecl, three stack arguments: message, wParam, lParam; plain ret; returns al): the dialog procedure of the
        screen (CStateMDRandomMapParameters_Dialog.cpp) */

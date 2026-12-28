@@ -471,6 +471,8 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
     case CMD_ADDON:          next = &::game::states::addons::CStateAOCampaigns::Create; break;
     case CMD_MISSIONCD2:     next = &::game::states::addons::CStateMD2Campaigns::Create; break;
     case CMD_MISSIONCD3: {
+        if (engine::RunningExeBuild() != engine::ExeBuild::Reference)
+            return false; /* 2.50.1508 has no Mission CD 3 and no case for this command */
         /* the only case of this function where the compiler inlined std::list::insert(end(), state) */
         CGameStateHandler::PushStateInlined(&::game::states::addons::CStateXMD3Campaigns::Create, 1);
         ::game::CGameStateHandler::StateListChanged() = 1;
@@ -525,10 +527,11 @@ bool CC_CDECL S4R_MainScreenDialogProc(int event, int ctrl, int param)
     case GUI_EVENT_CLICK: {
         S4R_GuiSound(2);
         unsigned i = (unsigned)(ctrl & 0xFFFF) - 0x9E3;
-        if (i >= sizeof kControlPosition || kControlPosition[i] < 0)
+        /* 2.50.1508 ends before the control of the Mission CD 3 button */
+        if (i >= engine::ForBuild(sizeof kControlPosition, sizeof kControlPosition - 1) || kControlPosition[i] < 0)
             break;
         /* send the command of the button to the current state (0x4D51A0 for the main menu) */
-        S4R_SendCommand(CStateMainMenu::MainMenu()[kControlPosition[i]][::game::states::menus::CStateMainMenu::MainMenuCombo()].command);
+        S4R_SendCommand(CStateMainMenu::MainMenu(kControlPosition[i], ::game::states::menus::CStateMainMenu::MainMenuCombo()).command);
         break;
     }
     case GUI_EVENT_TOOLTIP:
@@ -591,7 +594,8 @@ void CC_CDECL S4R_InitGameSetupDialog()
     engine::IGuiEngine::Current()->SelectControl(CStateMainMenu::CurrentDialog(), 0x9CC, ::AddOnFlags::Bits() & 1);
 
     bool anyAddOn = ::addons::CMissionCD::Current()->IsAvailable() || ::addons::CAddOn::CallIsAvailable() ||
-                    ::addons::CMissionCD2::CallIsAvailable() || ::addons::CMissionCD3::Current()->IsAvailable();
+                    ::addons::CMissionCD2::CallIsAvailable() ||
+                    (::addons::CMissionCD3::Current() && ::addons::CMissionCD3::Current()->IsAvailable());
     engine::IGuiEngine::Current()->EnableControl(CStateMainMenu::CurrentDialog(), 0x9CB, anyAddOn);
     engine::IGuiEngine::Current()->EnableControl(CStateMainMenu::CurrentDialog(), 0x991, CStateMainMenu::CurrentDialog() == DLG_SETUP_SINGLE);
     S4R_Log("game setup dialog 0x%X: new races checkbox %s, %s, add-on settings %s", CStateMainMenu::CurrentDialog(),
@@ -732,10 +736,12 @@ static void FillMenuTable(void)
     for (int pos = 0; pos < 11; pos++)
         for (int combo = 0; combo < 8; combo++) {
             const MenuInit *m = &kInitialMenu[pos][combo];
-            SetEntry(&CStateMainMenu::MainMenu()[pos][combo], m->command, m->textId, m->visible);
+            SetEntry(&CStateMainMenu::MainMenu(pos, combo), m->command, m->textId, m->visible);
         }
+    if (CStateMainMenu::MenuCombinationCount() == 8)
+        return; /* 2.50.1508: no eleventh position and no Mission CD 3 */
     for (int combo = 0; combo < 16; combo++)
-        SetEntry(&CStateMainMenu::MainMenu()[11][combo], 0x2D, 0x7E0, 0);
+        SetEntry(&CStateMainMenu::MainMenu(11, combo), 0x2D, 0x7E0, 0);
 
     /*
      * With Mission CD 3 (combinations 8..15): take the layout without it (combo - 8)
@@ -746,12 +752,12 @@ static void FillMenuTable(void)
         int pos = 11;
         do {
             pos--;
-            CopyEntry(&CStateMainMenu::MainMenu()[pos + 1][combo], &CStateMainMenu::MainMenu()[pos][combo - 8]);
-        } while (CStateMainMenu::MainMenu()[pos][combo - 8].command != CMD_SINGLEPLAYER_ROW_MARK);
-        SetEntry(&CStateMainMenu::MainMenu()[pos][combo], CMD_MISSIONCD3, TEXT_MISSIONCD3, 1);
+            CopyEntry(&CStateMainMenu::MainMenu(pos + 1, combo), &CStateMainMenu::MainMenu(pos, combo - 8));
+        } while (CStateMainMenu::MainMenu(pos, combo - 8).command != CMD_SINGLEPLAYER_ROW_MARK);
+        SetEntry(&CStateMainMenu::MainMenu(pos, combo), CMD_MISSIONCD3, TEXT_MISSIONCD3, 1);
         while (pos > 0) {
             pos--;
-            CopyEntry(&CStateMainMenu::MainMenu()[pos][combo], &CStateMainMenu::MainMenu()[pos][combo - 8]);
+            CopyEntry(&CStateMainMenu::MainMenu(pos, combo), &CStateMainMenu::MainMenu(pos, combo - 8));
         }
     }
 }
@@ -768,7 +774,7 @@ static int InstalledAddOnCombination(void)
         combo = ::addons::CMissionCD::Current()->IsAvailable() ? 3 : 2;
     else
         combo = ::addons::CMissionCD::Current()->IsAvailable() ? 1 : 0;
-    if (::addons::CMissionCD3::Current()->IsAvailable())
+    if (::addons::CMissionCD3::Current() && ::addons::CMissionCD3::Current()->IsAvailable())
         combo += 8;
     return combo;
 }
@@ -783,29 +789,33 @@ void CC_CDECL S4R_BuildMainScreen()
 
     for (int i = 0; i < 12; i++) {
         int pos = kTextOrder[i];
-        const char *text = resources::CTextManager::Current()->GetText(CStateMainMenu::MainMenu()[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()].textId);
+        if (pos >= CStateMainMenu::MenuPositionCount())
+            continue;
+        const char *text = resources::CTextManager::Current()->GetText(CStateMainMenu::MainMenu(pos, ::game::states::menus::CStateMainMenu::MainMenuCombo()).textId);
         engine::IGuiEngine::Current()->SetText(GUI_DIALOG_MAIN, kPositionControl[pos], text);
     }
-    for (int i = 0; i < 12; i++) {
+    for (int i = 0; i < CStateMainMenu::MenuPositionCount(); i++) {
         int pos = kVisibilityOrder[i];
         engine::IGuiEngine::Current()->SetControlVisibility(GUI_DIALOG_MAIN, kPositionControl[pos],
-                                        CStateMainMenu::MainMenu()[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()].visible);
+                                        CStateMainMenu::MainMenu(pos, ::game::states::menus::CStateMainMenu::MainMenuCombo()).visible);
     }
 
     /* not in the original: show the decision in the log */
     S4R_Log("main screen: add-on combination %d (MissionCD %d, AddOn %d, MissionCD2 %d, MissionCD3 %d)",
             ::game::states::menus::CStateMainMenu::MainMenuCombo(), ::game::states::menus::CStateMainMenu::MainMenuCombo() & 1, (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 1) & 1, (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 2) & 1,
             (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 3) & 1);
-    for (int pos = 0; pos < 12; pos++) {
-        const MenuEntry *e = &CStateMainMenu::MainMenu()[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()];
+    for (int pos = 0; pos < CStateMainMenu::MenuPositionCount(); pos++) {
+        const MenuEntry *e = &CStateMainMenu::MainMenu(pos, ::game::states::menus::CStateMainMenu::MainMenuCombo());
         const char *text = resources::CTextManager::Current()->GetText(e->textId);
         S4R_Log("  button %2d: command 0x%04X  text 0x%03X  %-7s \"%s\"", pos, e->command, e->textId,
                 e->visible ? "shown" : "hidden", text ? text : "");
     }
-    const char *md2 = resources::CTextManager::Current()->GetText(0xA15);
-    const char *md3 = resources::CTextManager::Current()->GetText(TEXT_MISSIONCD3);
-    S4R_Log("  (button texts of the other add-ons: MissionCD2 0xA15 \"%s\", MissionCD3 0xEAA \"%s\")", md2 ? md2 : "",
-            md3 ? md3 : "");
+    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
+        const char *md2 = resources::CTextManager::Current()->GetText(0xA15);
+        const char *md3 = resources::CTextManager::Current()->GetText(TEXT_MISSIONCD3);
+        S4R_Log("  (button texts of the other add-ons: MissionCD2 0xA15 \"%s\", MissionCD3 0xEAA \"%s\")", md2 ? md2 : "",
+                md3 ? md3 : "");
+    }
 
     /* not in the original: "S4Rebuild" and the commit of this build behind the game's version */
     char version[64];

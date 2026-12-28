@@ -63,7 +63,7 @@ before any other initialiser. Use sites stay as they are. So far the translation
 - Table: `tools/mapaddresses.py <1516 exe> <other exe> main/src --header main/src/engine/versions/<name>.inc`. The DLL
   picks it by the exe's time stamp; hook addresses must be listed exactly. An exe without a table gets no hooks. A code
   address is listed only if the code there matches.
-- On 1508, 7070 of 7252 hooks install; the other 182 are in `gold1508-left-out.txt`. No address constant of the DLL is
+- On 1508, 7218 of 7252 hooks install; the other 34 are in `gold1508-left-out.txt`. No address constant of the DLL is
   unresolved.
 - Functions the matcher cannot pair (they differ, or have a twin) are paired by hand in `tools/versions/Gold1508Seeds.txt`
   (`mapaddresses.py --seed`). `tools/diffmapped.py` proposes candidates, shows two listings side by side (`--show`) and
@@ -219,3 +219,13 @@ a lower bound and says little about converting a class that still writes the ori
   destructor that stores its table is ours.
 - **Saved classes** must keep their layout and class ID.
 - **Unknown structures.** A global cannot move before the structure it belongs to is known (see above).
+
+## Left out on 1508 by decision (2026-12-28)
+
+- **Mission CD 3 classes:** 1508 does not have the add-on. `CStateMainMenu::HandleEvent`, the game setup dialog init, the
+  main screen builder and its dialog procedure leave their Mission CD 3 parts out there.
+- **Not ported yet, the exe's own is used** (`KEPT_ORIGINAL` in `tools/checkmapped.py`): the random map parameters
+  dialog procedure (0x548070) and the sound dialog procedure (0x566BA0).
+- **Guarded** (`GUARDED` there): the Mission CD 3 campaigns state factory is only reached behind a build check.
+- **Open:** the 1508 tutorial screen shows "Tutorial 2" to "Tutorial 12" and one empty button. Control and text ids
+  equal the 1508 listing; not compared with the original running.
