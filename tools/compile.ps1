@@ -37,13 +37,17 @@ if ($oldStamp -ne $stamp) {
 }
 
 # The paths a clang depfile lists after its "target:" token. Line continuations are joined; "\ " is a space in a path.
+# Plain string calls: this runs for every object, and a regex split with a pipeline per path took half a minute.
+$separators = [char[]]" `t`r`n"
+$escapedSpace = [string][char]1
 function Read-DepFile([string]$path) {
-    $full = if ([IO.Path]::IsPathRooted($path)) { $path } else { Join-Path $root $path }
-    $text = [IO.File]::ReadAllText($full) -replace '\\\r?\n', ' '
-    $tokens = @([regex]::Split($text, '(?<!\\)\s+') | Where-Object { $_ -ne '' })
-    if ($tokens.Count -gt 0 -and $tokens[0].EndsWith(':')) { $tokens = $tokens[1..($tokens.Count - 1)] }
-    return @($tokens | ForEach-Object { $_ -replace '\\ ', ' ' })
+    $text = [IO.File]::ReadAllText($path).Replace("\`r`n", " ").Replace("\`n", " ").Replace("\ ", $escapedSpace)
+    return $text.Split($separators, [StringSplitOptions]::RemoveEmptyEntries)
 }
+
+# The write time of each dependency, asked for once: most headers are listed by many objects. A missing file counts as
+# newer than everything.
+$writeTimes = New-Object 'System.Collections.Generic.Dictionary[string,datetime]' ([StringComparer]::OrdinalIgnoreCase)
 
 # True when the object exists and no file it was compiled from is newer than it. The .NET file calls are used
 # because Get-Item and Test-Path cost milliseconds each, and a depfile lists a hundred headers or more.
@@ -52,10 +56,16 @@ function Test-ObjectCurrent([string]$obj) {
     $depPath = "$objPath.d"
     if (-not ([IO.File]::Exists($objPath) -and [IO.File]::Exists($depPath))) { return $false }
     $built = [IO.File]::GetLastWriteTimeUtc($objPath)
-    foreach ($d in (Read-DepFile $depPath)) {
-        $dPath = if ([IO.Path]::IsPathRooted($d)) { $d } else { Join-Path $root $d }
-        if (-not [IO.File]::Exists($dPath)) { return $false }
-        if ([IO.File]::GetLastWriteTimeUtc($dPath) -gt $built) { return $false }
+    $first = $true
+    foreach ($token in (Read-DepFile $depPath)) {
+        if ($first) { $first = $false; if ($token.EndsWith(':')) { continue } }
+        $time = [datetime]::MinValue
+        if (-not $writeTimes.TryGetValue($token, [ref]$time)) {
+            $path = [IO.Path]::Combine($root, $token.Replace($escapedSpace, " "))
+            $time = if ([IO.File]::Exists($path)) { [IO.File]::GetLastWriteTimeUtc($path) } else { [datetime]::MaxValue }
+            $writeTimes[$token] = $time
+        }
+        if ($time -gt $built) { return $false }
     }
     return $true
 }
