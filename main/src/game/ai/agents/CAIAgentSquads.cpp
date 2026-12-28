@@ -224,10 +224,10 @@ namespace game::ai::agents {
 /* 0x506F80 (slot 1, ret 8, thiscall): the squad tick (see the frame at the top of this file). Returns 0x5000 on the early
    exit (the node with the largest active value is removed and its slot 2 called), else 0xA000 when the sum of the owner's
    two counts (+0x28 and +0x2C) is above 10, else 0. */
-uint32_t CAIAgentSquads::Tick(uint32_t unusedFirstArgument, uint32_t unusedSecondArgument)
+uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
 {
-    (void)unusedFirstArgument;
-    (void)unusedSecondArgument;
+    (void)now;
+    (void)budget;
     game::ai::sectors::CAINormalSectorAI *owner = this->owner;
     uint8_t *playerObj = owner->player;
     uint32_t p = owner->PlayerIndex();
@@ -605,7 +605,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t unusedFirstArgument, uint32_t unusedSecon
 }
 } /* namespace game::ai::agents */
 
-uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t unusedFirstArgument, uint32_t unusedSecondArgument)
+uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(unusedFirstArgument, unusedSecondArgument);
+    return self->Tick(now, budget);
 }

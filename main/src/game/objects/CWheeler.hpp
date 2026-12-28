@@ -17,7 +17,7 @@ public:
        0x5CB800, the words fieldA4, fieldA8 and fieldAC are zeroed. When id is not negative: the position dword goes to 0x46E530
        (CCart::MarkCellAndNeighbours, by address) and the CWalking registration 0x526010 runs on this; when id is negative the flag
        Visible is cleared and Held set. The original's SEH frame is not reproduced. Argument names are guesses. */
-    CWheeler *ConstructCreated(int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId, uint32_t vehicleType, uint32_t heading, uint32_t finished);
+    CWheeler *ConstructCreated(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
 
     /* 0x46E5E0 (thiscall, no arguments; ret 0; returns the result buffer 0x732C98). Virtual slot 5 of CWheeler 0x5CB800. The same
        body as CCart::StepAndDraw (0x460C30), except that the job is the word +0x26 with no HasWork bump. The flags 0x794C02 /
@@ -66,7 +66,7 @@ game::simulation::DrawRecord *CC_THISCALL S4R_CWheeler_StepAndDraw(game::simulat
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_DeletingDestructor(game::simulation::CWheeler *self, unsigned flags);
 void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, msvc6::OStream *stream);
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simulation::CWheeler *self, msvc6::IStream *stream);
-game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simulation::CWheeler *self, int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId, uint32_t vehicleType, uint32_t heading, uint32_t finished); /* 0x46DEA0 (ret 0x1C) */
+game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simulation::CWheeler *self, int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished); /* 0x46DEA0 (ret 0x1C) */
 void CC_THISCALL S4R_CWheeler_Slot37(game::simulation::CWheeler *self, uint32_t arg);
 void CC_THISCALL S4R_CWheeler_Slot55(game::simulation::CWheeler *self, uint32_t arg);
 

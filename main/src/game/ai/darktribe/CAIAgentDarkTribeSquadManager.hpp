@@ -25,7 +25,7 @@ public:
     void AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t limit);  /* 0x5049A0 (ret 0xC) */
     void LinkNodes(uint32_t slot);  /* 0x504A80 (ret 4) */
     void MarkObjects(uint32_t kind, uint32_t slot);  /* 0x504B00 (ret 8) */
-    uint32_t Tick(uint32_t time, uint32_t arg2);  /* 0x504B80 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t time, uint32_t budget);  /* 0x504B80 (slot 1, ret 8) */
 };
 }
 
@@ -38,7 +38,7 @@ static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeSquadManager, phase
 /* hook entry points (CAIAgentDarkTribeSquadManager.cpp; thiscall unless noted) */
 game::ai::darktribe::CAIAgentDarkTribeSquadManager *CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t flags); /* 0x5114C0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DtorBody(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self);                                              /* 0x5114E0 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t time, uint32_t arg2); /* 0x504B80 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t time, uint32_t budget); /* 0x504B80 (slot 1, ret 8) */
 void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_AttachMembers(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t slot, uint32_t typeArg, uint32_t limit); /* 0x5049A0 (ret 0xC) */
 void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_LinkNodes(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t slot); /* 0x504A80 (ret 4) */
 void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_MarkObjects(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t kind, uint32_t slot); /* 0x504B00 (ret 8) */

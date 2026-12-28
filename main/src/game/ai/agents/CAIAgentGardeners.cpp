@@ -34,10 +34,10 @@ CAIAgentGardeners *CAIAgentGardeners::DeletingDtor(uint32_t flags)
 
 /* 0x505800 (ret 8): slot 1, the tick. The original is a stub: it returns 0 and does nothing. The two stack arguments
    are not read by the original. */
-uint32_t CAIAgentGardeners::Tick(uint32_t unusedFirstArgument, uint32_t unusedSecondArgument)
+uint32_t CAIAgentGardeners::Tick(uint32_t now, uint32_t budget)
 {
-    (void)unusedFirstArgument;
-    (void)unusedSecondArgument;
+    (void)now;
+    (void)budget;
     return 0;
 }
 } /* namespace game::ai::agents */
@@ -45,4 +45,4 @@ uint32_t CAIAgentGardeners::Tick(uint32_t unusedFirstArgument, uint32_t unusedSe
 /* hook entry points: thin thunks to the members */
 void CC_THISCALL S4R_CAIAgentGardeners_DtorBody(CAIAgentGardeners *self) { self->DtorBody(); }
 CAIAgentGardeners *CC_THISCALL S4R_CAIAgentGardeners_DeletingDtor(CAIAgentGardeners *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentGardeners_Tick(CAIAgentGardeners *self, uint32_t unusedFirstArgument, uint32_t unusedSecondArgument) { return self->Tick(unusedFirstArgument, unusedSecondArgument); }
+uint32_t CC_THISCALL S4R_CAIAgentGardeners_Tick(CAIAgentGardeners *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }

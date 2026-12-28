@@ -91,9 +91,9 @@ static void GardenersReset(CAITaskForce *node, game::ai::sectors::CAIDarkTribeSe
 }
 
 /* 0x504F40 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0. */
-uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
+uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t budget)
 {
-    (void)arg2;
+    (void)budget;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     CAITaskForce *node = owner->group.lists[6];
     while (node != nullptr) {
@@ -152,7 +152,7 @@ CAIAgentDarkTribeDarkGardeners *CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_D
     return self->DeletingDtor(flags);
 }
 
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_Tick(CAIAgentDarkTribeDarkGardeners *self, uint32_t time, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_Tick(CAIAgentDarkTribeDarkGardeners *self, uint32_t time, uint32_t budget)
 {
-    return self->Tick(time, arg2);
+    return self->Tick(time, budget);
 }

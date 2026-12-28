@@ -20,7 +20,7 @@ public:
     /* the functions; the hook thunks S4R_CAIAgentThieves_* below call these */
     void DtorBody();  /* 0x512CB0 (ret 0) */
     CAIAgentThieves *DeletingDtor(uint32_t flags);  /* 0x512C90 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x506440 (slot 1, ret 8: returns 0) */
+    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x506440 (slot 1, ret 8: returns 0) */
 };
 }
 
@@ -33,6 +33,6 @@ static_assert(offsetof(game::ai::agents::CAIAgentThieves, owner) == 0x24, "CAIAg
 game::ai::agents::CAIAgentThieves *CC_THISCALL S4R_CAIAgentThieves_DeletingDtor(game::ai::agents::CAIAgentThieves *self, uint32_t flags); /* 0x512C90 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentThieves_DtorBody(game::ai::agents::CAIAgentThieves *self);                                              /* 0x512CB0 (ret 0) */
 
-uint32_t CC_THISCALL S4R_CAIAgentThieves_Tick(game::ai::agents::CAIAgentThieves *self, uint32_t arg1, uint32_t arg2);  /* 0x506440 (slot 1, ret 8: returns 0) */
+uint32_t CC_THISCALL S4R_CAIAgentThieves_Tick(game::ai::agents::CAIAgentThieves *self, uint32_t now, uint32_t budget);  /* 0x506440 (slot 1, ret 8: returns 0) */
 
 #endif

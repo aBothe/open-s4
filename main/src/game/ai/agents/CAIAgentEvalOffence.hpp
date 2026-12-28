@@ -21,7 +21,7 @@ public:
     /* the rebuilt members; the hook thunks S4R_CAIAgentEvalOffence_* below call these */
     void DtorBody();  /* 0x512C80 (ret 0) */
     CAIAgentEvalOffence *DeletingDtor(uint32_t flags);  /* 0x512C60 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x5057C0 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x5057C0 (slot 1, ret 8) */
 };
 }
 
@@ -34,6 +34,6 @@ static_assert(offsetof(game::ai::agents::CAIAgentEvalOffence, owner) == 0x24, "C
 /* hook entry points (the rebuilt code of CAIAgentEvalOffence.cpp; thiscall unless noted) */
 game::ai::agents::CAIAgentEvalOffence *CC_THISCALL S4R_CAIAgentEvalOffence_DeletingDtor(game::ai::agents::CAIAgentEvalOffence *self, uint32_t flags); /* 0x512C60 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentEvalOffence_DtorBody(game::ai::agents::CAIAgentEvalOffence *self);                                  /* 0x512C80 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentEvalOffence_Tick(game::ai::agents::CAIAgentEvalOffence *self, uint32_t arg1, uint32_t arg2);    /* 0x5057C0 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentEvalOffence_Tick(game::ai::agents::CAIAgentEvalOffence *self, uint32_t now, uint32_t budget);    /* 0x5057C0 (slot 1, ret 8) */
 
 #endif

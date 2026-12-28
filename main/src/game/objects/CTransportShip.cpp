@@ -774,10 +774,10 @@ namespace game::simulation {
 
 /* 0x467E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The ship constructor 0x467400 runs first
    on this with the seven arguments (called by address). */
-CTransportShip *CTransportShip::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                                          uint32_t runSlot47Flag)
+CTransportShip *CTransportShip::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                                          uint32_t finished)
 {
-    CShip::Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    CShip::Construct(x, y, player, id, type, heading, finished);
     kindByteBC = kindByte;
     signedCountMode = 0;
     targetIdSelector = 0;
@@ -797,11 +797,11 @@ CTransportShip *CTransportShip::Construct(int32_t id, uint32_t arg2, uint32_t ar
 
 } /* namespace game::simulation */
 
-game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_Construct(game::simulation::CTransportShip *self, int32_t id,
-                                                                          uint32_t arg2, uint32_t arg3, uint32_t arg4,
-                                                                          uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag)
+game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_Construct(game::simulation::CTransportShip *self, int32_t x,
+                                                                          uint32_t y, uint32_t player, uint32_t id,
+                                                                          uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    self->Construct(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }

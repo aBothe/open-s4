@@ -18,8 +18,8 @@ public:
     /* 0x46DC80 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The warship
        constructor 0x46CE80 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the
        kind's vtable 0x005CB640 goes to +0 and 0x005CB628 to +0xA8. */
-    CTrojanWarShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                  uint32_t runSlot47Flag);
+    CTrojanWarShip *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                  uint32_t finished);
     /* 0x46DCD0 (thiscall, no arguments; ret 0; virtual slot 0 of CTrojanWarShip 0x5CB640): returns the dword at 0x62C51C (the
        Trojan kind's constant; the name is a guess) */
     /* 0x46DD10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Trojan kind. See
@@ -38,7 +38,7 @@ game::simulation::CTrojanWarShip *CC_THISCALL S4R_CTrojanWarShip_ConstructForLoa
 uint32_t CC_THISCALL S4R_CTrojanWarShip_ReturnKindWord(game::simulation::CTrojanWarShip *self); /* 0x46DCD0 (thiscall, ret 0) */
 void *CC_THISCALL S4R_CTrojanWarShip_DeletingDestructor(game::simulation::CTrojanWarShip *self, uint32_t flags); /* 0x46DCE0 (thiscall, ret 4) */
 void CC_THISCALL S4R_CTrojanWarShip_Save(game::simulation::CTrojanWarShip *self, msvc6::OStream *stream); /* 0x46DDA0 (thiscall, ret 4) */
-game::simulation::CTrojanWarShip *CC_THISCALL S4R_CTrojanWarShip_Construct(game::simulation::CTrojanWarShip *self, int32_t id, uint32_t arg2,
-                                 uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x46DC80 (thiscall, ret 0x1C) */
+game::simulation::CTrojanWarShip *CC_THISCALL S4R_CTrojanWarShip_Construct(game::simulation::CTrojanWarShip *self, int32_t x, uint32_t y,
+                                 uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished); /* 0x46DC80 (thiscall, ret 0x1C) */
 
 #endif

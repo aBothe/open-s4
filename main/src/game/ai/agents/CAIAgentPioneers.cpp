@@ -211,10 +211,10 @@ bool CAIAgentPioneers::Refresh(int32_t *x, int32_t *y)
 }
 
 /* 0x5061A0 (ret 8): slot 1, the tick. See the file comment for the steps. */
-uint32_t CAIAgentPioneers::Tick(uint32_t unusedFirstArgument, uint32_t unusedSecondArgument)
+uint32_t CAIAgentPioneers::Tick(uint32_t now, uint32_t budget)
 {
-    (void)unusedFirstArgument;
-    (void)unusedSecondArgument;
+    (void)now;
+    (void)budget;
     game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     const uint32_t player = owner.PlayerIndex();
 
@@ -324,7 +324,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t unusedFirstArgument, uint32_t unusedSec
 /* hook entry points: thin thunks to the members */
 void CC_THISCALL S4R_CAIAgentPioneers_DtorBody(CAIAgentPioneers *self) { self->DtorBody(); }
 CAIAgentPioneers *CC_THISCALL S4R_CAIAgentPioneers_DeletingDtor(CAIAgentPioneers *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t unusedFirstArgument, uint32_t unusedSecondArgument) { return self->Tick(unusedFirstArgument, unusedSecondArgument); }
+uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
 /* 0x505F70: thunk to CAIAgentPioneers::CandidateCheck (thiscall, two stack arguments, ret 8; returns bool in al) */
 bool CC_THISCALL S4R_CAIAgentPioneers_CandidateCheck(CAIAgentPioneers *self, int32_t x, int32_t y)
 {

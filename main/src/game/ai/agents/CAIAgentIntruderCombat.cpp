@@ -362,10 +362,10 @@ namespace game::ai::agents {
    taken. Then the counter is reduced by three scan results (NextScan, 0x505C70). Pass 2, when the counter is positive:
    every unpaired member of the slot list is sent to a free place (SendToFreePlace), and the owner is told its id and
    value (0x5084C0, then 0x510460). The result is always 0. */
-uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentIntruderCombat::Tick(uint32_t now, uint32_t budget)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)now;
+    (void)budget;
     game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     uint32_t playerId = owner.PlayerIndex();
     game::ai::taskforce::CAITaskForce &slots = owner.intruders.TaskForce();
@@ -412,7 +412,7 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
 }
 } /* namespace game::ai::agents */
 
-uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_Tick(CAIAgentIntruderCombat *self, uint32_t arg1, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_Tick(CAIAgentIntruderCombat *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(arg1, arg2);
+    return self->Tick(now, budget);
 }

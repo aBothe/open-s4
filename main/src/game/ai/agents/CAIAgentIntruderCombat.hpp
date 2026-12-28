@@ -26,7 +26,7 @@ public:
     void SendToFreePlace(uint32_t id);  /* 0x505BE0 (ret 4) */
     uint32_t NextScan();  /* 0x505C70 (ret 0) */
     uint32_t ScanKind(uint32_t kind);  /* 0x505CA0 (ret 4) */
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x505AB0 (slot 1, ret 8: returns 0) */
+    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x505AB0 (slot 1, ret 8: returns 0) */
 };
 }
 
@@ -40,7 +40,7 @@ static_assert(offsetof(game::ai::agents::CAIAgentIntruderCombat, kindIndex) == 0
 game::ai::agents::CAIAgentIntruderCombat *CC_THISCALL S4R_CAIAgentIntruderCombat_Ctor(game::ai::agents::CAIAgentIntruderCombat *self);       /* 0x505A60 (ret 0) */
 game::ai::agents::CAIAgentIntruderCombat *CC_THISCALL S4R_CAIAgentIntruderCombat_DeletingDtor(game::ai::agents::CAIAgentIntruderCombat *self, uint32_t flags); /* 0x505A80 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentIntruderCombat_DtorBody(game::ai::agents::CAIAgentIntruderCombat *self);                                       /* 0x505AA0 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_Tick(game::ai::agents::CAIAgentIntruderCombat *self, uint32_t arg1, uint32_t arg2);       /* 0x505AB0 (slot 1, ret 8: returns 0) */
+uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_Tick(game::ai::agents::CAIAgentIntruderCombat *self, uint32_t now, uint32_t budget);       /* 0x505AB0 (slot 1, ret 8: returns 0) */
 void CC_THISCALL S4R_CAIAgentIntruderCombat_SendToFreePlace(game::ai::agents::CAIAgentIntruderCombat *self, uint32_t id);                  /* 0x505BE0 (ret 4) */
 uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_NextScan(game::ai::agents::CAIAgentIntruderCombat *self);                                 /* 0x505C70 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_ScanKind(game::ai::agents::CAIAgentIntruderCombat *self, uint32_t kind);                   /* 0x505CA0 (ret 4) */

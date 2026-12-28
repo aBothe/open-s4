@@ -28,7 +28,7 @@ public:
        first is an id (-1 takes the base's other path, see 0x46DEA0), the others are only forwarded. The base's own
        exception cleanup (the unwind action 0x5B3DC0 = 0x45FA80, i.e. CVehicle::DestroyBase on this) is not reproduced,
        like the other constructors (C++ EH is left out). */
-    CCatapult *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag);
+    CCatapult *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
 
     /* 0x463DD0 (thiscall, one argument, not read; ret 4). Virtual slot 31 of CCatapult 0x5C9D58: clears the target index at +0xCC. */
     void ClearIndex(uint32_t unusedA);
@@ -174,8 +174,8 @@ static_assert(offsetof(CCatapult, lastTickD0) == 0xD0, "lastTickD0");
 
 }
 
-game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_Construct(game::simulation::CCatapult *self, int32_t id, uint32_t arg2, uint32_t arg3,
-                                                                 uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag);
+game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_Construct(game::simulation::CCatapult *self, int32_t x, uint32_t y, uint32_t player,
+                                                                 uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
 void CC_THISCALL S4R_CCatapult_ClearIndex(game::simulation::CCatapult *self, uint32_t unusedA);
 void CC_THISCALL S4R_CCatapult_ClearIndexWithArgs(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
 int CC_THISCALL S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self);

@@ -19,8 +19,8 @@ public:
     /* 0x4649B0 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The catapult
        constructor 0x463700 (not hooked; called by address on this with the seven arguments) runs first. Then the
        kind's vtable 0x005CA064 goes to +0 and the mixin vtable 0x005CA04C to +0xB0. */
-    CMayaCatapult *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                  uint32_t runSlot47Flag);
+    CMayaCatapult *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                  uint32_t finished);
     /* 0x464A00 (thiscall, no arguments; ret 0): returns the dword at 0x62C218 (the Maya kind's constant; the name is a guess) */
     uint32_t ReturnKindWord();
     /* 0x464A40 (thiscall, no arguments; ret 0): the Maya body. A jump to CCatapult::DtorBody (0x463830) with the same this. */
@@ -50,8 +50,8 @@ uint32_t CC_THISCALL S4R_CMayaCatapult_ClassConstant(game::simulation::CMayaCata
 void CC_THISCALL S4R_CMayaCatapult_Dump(game::simulation::CMayaCatapult *self, void *stream); /* 0x464AE0 (thiscall, ret 4) */
 void CC_CDECL S4R_CMayaCatapult_FreeBlock_464B80(void *block); /* 0x464B80 (cdecl, ret 0) */
 
-game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_Construct(game::simulation::CMayaCatapult *self, int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
-                                 uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x4649B0 (thiscall, ret 0x1C) */
+game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_Construct(game::simulation::CMayaCatapult *self, int32_t x, uint32_t y, uint32_t player, uint32_t id,
+                                 uint32_t type, uint32_t heading, uint32_t finished); /* 0x4649B0 (thiscall, ret 0x1C) */
 
 game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_ConstructForLoad(game::simulation::CMayaCatapult *self, void *stream); /* 0x464A50 (ret 4; returns this) */
 

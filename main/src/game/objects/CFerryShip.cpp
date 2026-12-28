@@ -1088,13 +1088,13 @@ int32_t CC_THISCALL S4R_CFerryShip_TryTakeObject(game::simulation::CFerryShip *s
 namespace game::simulation {
 
 /* 0x464E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, see CFerryShip.hpp */
-CFerryShip *CFerryShip::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                                  uint32_t runSlot47Flag)
+CFerryShip *CFerryShip::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                                  uint32_t finished)
 {
-    CShip::Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    CShip::Construct(x, y, player, id, type, heading, finished);
     searchIndexA8 = 10;
     limitAC = 50;
-    entries.alloc = static_cast<uint8_t>(runSlot47Flag);
+    entries.alloc = static_cast<uint8_t>(finished);
     entries.first = nullptr;
     entries.last = nullptr;
     entries.end = nullptr;
@@ -1193,11 +1193,11 @@ bool CFerryShip::HasEntryWithKey(uint32_t key)
 
 } /* namespace game::simulation */
 
-game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulation::CFerryShip *self, int32_t id, uint32_t arg2,
-                                                                   uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                                                                   uint32_t runSlot47Flag)
+game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulation::CFerryShip *self, int32_t x, uint32_t y,
+                                                                   uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                                                                   uint32_t finished)
 {
-    self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    self->Construct(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }

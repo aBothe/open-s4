@@ -99,12 +99,12 @@ CCatapult *CCatapult::DeletingDestructor(uint32_t flags)
 /* 0x463700 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor, see CCatapult.hpp. The original's SEH
    frame is not reproduced (C++ EH is left out): its unwind action for an exception after the base constructor is the
    CVehicle::DestroyBase path (0x5B3DC0 -> 0x45FA80 on this). */
-CCatapult *CCatapult::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                                uint32_t runSlot47Flag)
+CCatapult *CCatapult::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                                uint32_t finished)
 {
     /* base constructor 0x46DEA0 (thiscall, ret 0x1C): the CWheeler constructor, the same seven arguments in the same order (the
        binary treats a catapult as a CWheeler; CWheeler::ConstructCreated is not virtual, so the call is not dispatched) */
-    reinterpret_cast<game::simulation::CWheeler *>(this)->ConstructCreated(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    reinterpret_cast<game::simulation::CWheeler *>(this)->ConstructCreated(x, y, player, id, type, heading, finished);
 
     CCatapultMixin *const mixinPtr = &mixin;   /* lea edi, [esi+0xB0] */
 
@@ -121,7 +121,7 @@ CCatapult *CCatapult::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32
     reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->Init(this, -1, 0u);
 
     /* the low byte of the seventh argument (test bl, bl in the original) */
-    if ((runSlot47Flag & 0xFFu) == 0) {
+    if ((finished & 0xFFu) == 0) {
         Slot47();
     }
     return this;
@@ -146,10 +146,10 @@ CC_THISCALL int S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self)
     return self->ConstantFour();
 }
 
-game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_Construct(game::simulation::CCatapult *self, int32_t id, uint32_t arg2, uint32_t arg3,
-                                                                 uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag)
+game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_Construct(game::simulation::CCatapult *self, int32_t x, uint32_t y, uint32_t player,
+                                                                 uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    self->Construct(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0x1C of this function */
     return self;
 }

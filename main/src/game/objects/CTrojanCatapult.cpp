@@ -86,10 +86,10 @@ namespace game::simulation {
 /* 0x464BC0 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The catapult constructor 0x463700
    (CCatapult::Construct) runs first on this with the seven arguments; then the kind's vtable and the mixin vtable
    are stored, as the original does. */
-CTrojanCatapult *CTrojanCatapult::Construct(int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId, uint32_t vehicleType, uint32_t heading,
-                  uint32_t runSlot47Flag)
+CTrojanCatapult *CTrojanCatapult::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                  uint32_t finished)
 {
-    reinterpret_cast<CCatapult *>(this)->Construct(id, y, player, vehicleId, vehicleType, heading, runSlot47Flag);
+    reinterpret_cast<CCatapult *>(this)->Construct(x, y, player, id, type, heading, finished);
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA168);
     *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005CA150);
     return this;
@@ -97,10 +97,10 @@ CTrojanCatapult *CTrojanCatapult::Construct(int32_t id, uint32_t y, uint32_t pla
 
 } /* namespace game::simulation */
 
-game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_Construct(game::simulation::CTrojanCatapult *self, int32_t id, uint32_t y, uint32_t player,
-                                                   uint32_t vehicleId, uint32_t vehicleType, uint32_t heading, uint32_t runSlot47Flag)
+game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_Construct(game::simulation::CTrojanCatapult *self, int32_t x, uint32_t y, uint32_t player,
+                                                   uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(id, y, player, vehicleId, vehicleType, heading, runSlot47Flag);
+    self->Construct(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }

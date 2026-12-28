@@ -88,10 +88,10 @@ namespace game::simulation {
 
 /* 0x464530 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The catapult constructor 0x463700 runs first
    on this (called by address); then the vtables are stored as the original does. */
-CRomanCatapult *CRomanCatapult::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                  uint32_t runSlot47Flag)
+CRomanCatapult *CRomanCatapult::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                  uint32_t finished)
 {
-    reinterpret_cast<CCatapult *>(this)->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    reinterpret_cast<CCatapult *>(this)->Construct(x, y, player, id, type, heading, finished);
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9E5Cu);
     *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005C9E44u);
     return this;
@@ -99,10 +99,10 @@ CRomanCatapult *CRomanCatapult::Construct(int32_t id, uint32_t arg2, uint32_t ar
 
 } /* namespace game::simulation */
 
-game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_Construct(game::simulation::CRomanCatapult *self, int32_t id, uint32_t arg2,
-                                 uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag)
+game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_Construct(game::simulation::CRomanCatapult *self, int32_t x, uint32_t y,
+                                 uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    self->Construct(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }

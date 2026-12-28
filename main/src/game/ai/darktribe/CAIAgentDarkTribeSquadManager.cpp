@@ -160,9 +160,9 @@ void CAIAgentDarkTribeSquadManager::MarkObjects(uint32_t kind, uint32_t slot)
 /* 0x504B80 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0. The phase, the node list and the
    draws are described in the file header. The node list's counts are the original's; the list's sum and its type-2 sum are not
    used by the tick (they are not kept). */
-uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
+uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t budget)
 {
-    (void)arg2;
+    (void)budget;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     uint32_t phase = this->phase;
     switch (phase) {
@@ -277,7 +277,7 @@ void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_MarkObjects(CAIAgentDarkTribe
     self->MarkObjects(kind, slot);
 }
 
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(CAIAgentDarkTribeSquadManager *self, uint32_t time, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(CAIAgentDarkTribeSquadManager *self, uint32_t time, uint32_t budget)
 {
-    return self->Tick(time, arg2);
+    return self->Tick(time, budget);
 }

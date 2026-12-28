@@ -443,7 +443,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
 
     this->RemoveFlag(ObjectFlags::UnderConstruction);
 
-    /* the 6-byte record of the bucket (arg2 + 6 * owner): counter A drops to zero, counter B rises */
+    /* the 6-byte record of the bucket (word0C + 6 * owner): counter A drops to zero, counter B rises */
     uint16_t *counters = reinterpret_cast<uint16_t *>(0x00731F16);
     uint16_t *countA = counters + 3 * (word0C + 6 * owner);
     if (*countA != 0)

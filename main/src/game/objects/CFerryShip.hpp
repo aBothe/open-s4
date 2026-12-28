@@ -22,8 +22,8 @@ public:
        0x467400 (CShip, not rebuilt; called by address) runs first. Then searchIndexA8 = 10, limitAC = 50, the allocator byte of
        entries = the low byte of the seventh argument, the entry vector is empty, markedWeight and entryWeight are 0, the dword at +0xC8
        is 0xF, pendingState is 0, lastKindByte is the ship's kind byte (CVehicle::kindByte), and the vtable 0x5CA328 goes to +0. */
-    CFerryShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                          uint32_t runSlot47Flag);
+    CFerryShip *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                          uint32_t finished);
     /* 0x464F50 (thiscall, one argument: the stream; ret 4; returns this): the ferry's load constructor. The ship base load
        CShip::ConstructForLoad (0x467510) runs first; its unwind action (state 0) is the ship destructor body 0x467500. Then
        searchIndexA8 = 10, limitAC = 50, the entry vector is empty with its allocator byte set to the low byte of the stream
@@ -228,9 +228,9 @@ bool CC_THISCALL S4R_CFerryShip_ObjectCheck(game::simulation::CFerryShip *self, 
 int32_t CC_THISCALL S4R_CFerryShip_TryTakeObject(game::simulation::CFerryShip *self, uint32_t id); /* 0x466840 (thiscall, ret 4) */
 
 
-game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulation::CFerryShip *self, int32_t id, uint32_t arg2,
-                                                                   uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                                                                   uint32_t runSlot47Flag); /* 0x464E40 (thiscall, ret 0x1C) */
+game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulation::CFerryShip *self, int32_t x, uint32_t y,
+                                                                   uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                                                                   uint32_t finished); /* 0x464E40 (thiscall, ret 0x1C) */
 bool CC_THISCALL S4R_CFerryShip_HasEntryWithKey(game::simulation::CFerryShip *self, uint32_t key); /* 0x466D10 (thiscall, ret 4) */
 void CC_THISCALL S4R_CFerryShip_RemoveEntryMatching(game::simulation::CFerryShip *self, const game::simulation::FerryEntry *pattern); /* 0x466D70 (thiscall, ret 4) */
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_ConstructForLoad(game::simulation::CFerryShip *self, void *stream); /* 0x464F50 (thiscall, ret 4) */

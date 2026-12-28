@@ -89,10 +89,10 @@ namespace game::simulation {
 
 /* 0x46DB20 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The warship constructor 0x46CE80 runs first
    on this (called by address); then the vtables are stored as the original does. */
-CMayaWarShip *CMayaWarShip::Construct(int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId, uint32_t vehicleType, uint32_t heading,
-                  uint32_t runSlot47Flag)
+CMayaWarShip *CMayaWarShip::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                  uint32_t finished)
 {
-    reinterpret_cast<game::simulation::CWarShip *>(this)->Construct(id, y, player, vehicleId, vehicleType, heading, runSlot47Flag);
+    reinterpret_cast<game::simulation::CWarShip *>(this)->Construct(x, y, player, id, type, heading, finished);
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB544);
     *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB52C);
     return this;
@@ -100,10 +100,10 @@ CMayaWarShip *CMayaWarShip::Construct(int32_t id, uint32_t y, uint32_t player, u
 
 } /* namespace game::simulation */
 
-game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_Construct(game::simulation::CMayaWarShip *self, int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId,
-                                 uint32_t vehicleType, uint32_t heading, uint32_t runSlot47Flag)
+game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_Construct(game::simulation::CMayaWarShip *self, int32_t x, uint32_t y, uint32_t player, uint32_t id,
+                                 uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(id, y, player, vehicleId, vehicleType, heading, runSlot47Flag);
+    self->Construct(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }

@@ -152,9 +152,9 @@ namespace game::ai::agents {
    - with no candidate, the position's packed value is given to the vtable slot 8 (1, packed, 0) instead.
    The flag byte of the original (set to 0, then read when the candidate came from the first test) is 0 in every run, so the
    result is 0 on that path and (value | 0x200) otherwise. */
-uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
+uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t budget)
 {
-    (void)arg2;
+    (void)budget;
     game::ai::players::CAIPlayerAI &owner = *this->owner;
     uint32_t agentValue = this->reserved08[0];   /* +0x08 of the agent, read by the tick */
     uint32_t packedValue = (agentValue * 5) << 13;
@@ -223,7 +223,7 @@ void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DtorBody(CAIAgentGlobalSuicide
 CAIAgentGlobalSuicideMission *CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DeletingDtor(CAIAgentGlobalSuicideMission *self, uint32_t flags) { return self->DeletingDtor(flags); }
 void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream) { self->Load(*stream); }
 void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream) { self->Save(*stream); }
-uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t arg2) { return self->Tick(now, arg2); }
+uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
 void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_SetOwner(CAIAgentGlobalSuicideMission *self, game::ai::players::CAIPlayerAI *owner)
 {
     self->SetOwner(owner);

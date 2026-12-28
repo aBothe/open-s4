@@ -29,14 +29,14 @@ constexpr uint32_t kStartingGarrisonBaseKind = 5;
 }
 
 /* 0x45F860 (thiscall, seven stack arguments; ret 0x1C; returns this): see the file header. */
-CCart *CCart::ConstructCreated(int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId, uint32_t creationId, uint32_t heading, uint32_t allocatorByte)
+CCart *CCart::ConstructCreated(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
 {
-    const uint32_t baseKind = (creationId == kStartingGarrisonId) ? kStartingGarrisonBaseKind : creationId;
+    const uint32_t baseKind = (type == kStartingGarrisonId) ? kStartingGarrisonBaseKind : type;
     /* the original runs the wheeled base constructor on the cart; CCart does not derive from CWheeler here */
-    reinterpret_cast<CWheeler *>(this)->ConstructCreated(id, y, player, vehicleId, baseKind, heading, allocatorByte);
+    reinterpret_cast<CWheeler *>(this)->ConstructCreated(x, y, player, id, baseKind, heading, finished);
 
     /* the two garrison lists: the allocator byte is allocatorByte's low byte, the first, last and end pointers are zero */
-    const uint8_t allocByte = static_cast<uint8_t>(allocatorByte);
+    const uint8_t allocByte = static_cast<uint8_t>(finished);
     garrisonSlots.Construct(&allocByte);
     garrisonPlans.Construct(&allocByte);
 
@@ -82,7 +82,7 @@ CCart *CCart::ConstructCreated(int32_t id, uint32_t y, uint32_t player, uint32_t
     flag12A = 0;
 
     UpdateStateFlags();
-    if (creationId == kStartingGarrisonId)
+    if (type == kStartingGarrisonId)
         FillStartingGarrison();
     return this;
 }
@@ -90,10 +90,10 @@ CCart *CCart::ConstructCreated(int32_t id, uint32_t y, uint32_t player, uint32_t
 }
 
 /* 0x45F860 (thiscall, seven stack arguments; ret 0x1C; returns this): the hook thunk of CCart::ConstructCreated */
-game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructCreated(game::simulation::CCart *self, int32_t id, uint32_t y, uint32_t player,
-                                                              uint32_t vehicleId, uint32_t creationId, uint32_t heading, uint32_t allocatorByte)
+game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructCreated(game::simulation::CCart *self, int32_t x, uint32_t y, uint32_t player,
+                                                              uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
 {
-    game::simulation::CCart *const result = self->ConstructCreated(id, y, player, vehicleId, creationId, heading, allocatorByte);
+    game::simulation::CCart *const result = self->ConstructCreated(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -53,16 +53,16 @@ CAIAgentEvalOffence *CC_THISCALL S4R_CAIAgentEvalOffence_DeletingDtor(CAIAgentEv
 namespace game::ai::agents {
 /* 0x5057C0 (ret 8): slot 1, the tick. Runs the offence evaluation of the owner (0x512530) and returns 0. The two
    stack arguments are not read by the original. */
-uint32_t CAIAgentEvalOffence::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentEvalOffence::Tick(uint32_t now, uint32_t budget)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)now;
+    (void)budget;
     this->owner->CollectSectorObjects();
     return 0;
 }
 } /* namespace game::ai::agents */
 
-uint32_t CC_THISCALL S4R_CAIAgentEvalOffence_Tick(CAIAgentEvalOffence *self, uint32_t arg1, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentEvalOffence_Tick(CAIAgentEvalOffence *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(arg1, arg2);
+    return self->Tick(now, budget);
 }

@@ -63,9 +63,9 @@ static uint8_t MushroomTestSlot5(void *obj, uint32_t kind)
 }
 
 /* 0x505130 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns a time (see the header). */
-uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t arg2)
+uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t budget)
 {
-    (void)arg2;
+    (void)budget;
     if (time == 0)
         return 0;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
@@ -115,7 +115,7 @@ CAIAgentDarkTribeMushroomFarms *CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_D
     return self->DeletingDtor(flags);
 }
 
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_Tick(CAIAgentDarkTribeMushroomFarms *self, uint32_t time, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_Tick(CAIAgentDarkTribeMushroomFarms *self, uint32_t time, uint32_t budget)
 {
-    return self->Tick(time, arg2);
+    return self->Tick(time, budget);
 }

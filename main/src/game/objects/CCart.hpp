@@ -417,7 +417,7 @@ public:
        constructor of a new cart: the wheeled base (CWheeler::ConstructCreated, the kind 5 for the creation id 0x406), the garrison lists
        with the allocator byte allocatorByte, the fields, the vtable 0x5C9B78, sectorMatchD5, the goods slots, UpdateStateFlags and, for 0x406, the
        starting garrison (CCart_ConstructCreated.cpp) */
-    CCart *ConstructCreated(int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId, uint32_t creationId, uint32_t heading, uint32_t allocatorByte);
+    CCart *ConstructCreated(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
 
     /* the fields, by the original's offsets; the CVehicle part is inherited (size 0xA4, with heading at +0x44 and the flags word at +0x6E) */
     uint32_t packedA4;       /* +0xA4: the packed position of the object HandleObjectReached went to */
@@ -470,7 +470,7 @@ static_assert(sizeof(CCart) == 0x140, "the cart object is 0x140 bytes");
 /* the hook entries (thiscall; ret 4 and ret 0) */
 game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructForLoad(game::simulation::CCart *self, msvc6::IStream *stream); /* 0x45FD40 (ret 4) */
 /* 0x45F860 (thiscall, seven stack arguments; ret 0x1C; returns this): the hook thunk of CCart::ConstructCreated */
-game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructCreated(game::simulation::CCart *self, int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId, uint32_t creationId, uint32_t heading, uint32_t allocatorByte);
+game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructCreated(game::simulation::CCart *self, int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
 void CC_THISCALL S4R_CCart_TakeDamage(game::simulation::CCart *self, int amount);
 void CC_THISCALL S4R_CCart_ReleaseGarrison(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_FillStartingGarrison(game::simulation::CCart *self); /* 0x462D50 (ret 0) */

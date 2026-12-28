@@ -20,8 +20,8 @@ public:
        constructor 0x467400 (CShip, not rebuilt; called by address) runs first with the seven arguments. Then the ship's kind
        byte (CVehicle::kindByte) goes to kindByteBC, the flags and the cargo keys and counts are zeroed, and
        the vtable 0x5CA698 goes to +0. */
-    CTransportShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                              uint32_t runSlot47Flag);
+    CTransportShip *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                              uint32_t finished);
 
     /* 0x468E20 (thiscall, no arguments; ret 0): virtual slot 5 of CTransportShip 0x5CA698. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x400 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
@@ -259,8 +259,8 @@ void CC_THISCALL S4R_CTransportShip_SetFlagBD(game::simulation::CTransportShip *
 
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_ConstructForLoad(game::simulation::CTransportShip *self, void *stream); /* 0x467F10 (ret 4) */
 
-game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_Construct(game::simulation::CTransportShip *self, int32_t id,
-                                                                          uint32_t arg2, uint32_t arg3, uint32_t arg4,
-                                                                          uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x467E40 (thiscall, ret 0x1C) */
+game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_Construct(game::simulation::CTransportShip *self, int32_t x,
+                                                                          uint32_t y, uint32_t player, uint32_t id,
+                                                                          uint32_t type, uint32_t heading, uint32_t finished); /* 0x467E40 (thiscall, ret 0x1C) */
 
 #endif

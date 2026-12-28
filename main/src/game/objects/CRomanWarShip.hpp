@@ -17,8 +17,8 @@ public:
     /* 0x0046D800 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The warship
        constructor 0x46CE80 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the
        kind's vtable 0x005CB34C goes to +0 and the mixin vtable 0x005CB334 to +0xA8. */
-    CRomanWarShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                  uint32_t runSlot47Flag);
+    CRomanWarShip *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                  uint32_t finished);
     /* 0x46D890 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Roman kind. The warship's
        stream constructor and the unwind action are in CWarShip::LoadKindRecord, which stores this kind's vtable 0x5CB34C and the
        mixin's 0x5CB334. */
@@ -43,7 +43,7 @@ uint32_t CC_THISCALL S4R_CRomanWarShip_ReturnKindWord(game::simulation::CRomanWa
 void CC_THISCALL S4R_CRomanWarShip_Save(game::simulation::CRomanWarShip *self, msvc6::OStream *stream); /* 0x46D920 (thiscall, ret 4) */
 void *CC_THISCALL S4R_CRomanWarShip_DeletingDestructor(game::simulation::CRomanWarShip *self, uint32_t flags); /* 0x46D860 (thiscall, ret 4) */
 
-game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_Construct(game::simulation::CRomanWarShip *self, int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
-                                 uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x0046D800 (thiscall, ret 0x1C) */
+game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_Construct(game::simulation::CRomanWarShip *self, int32_t x, uint32_t y, uint32_t player, uint32_t id,
+                                 uint32_t type, uint32_t heading, uint32_t finished); /* 0x0046D800 (thiscall, ret 0x1C) */
 
 #endif

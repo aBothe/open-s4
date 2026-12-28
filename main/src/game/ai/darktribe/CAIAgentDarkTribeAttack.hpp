@@ -67,7 +67,7 @@ public:
     /* 0x5087A0 (cdecl, four stack arguments: the player, x, y, mode; ret 0; the result is eax): the nearest flying object of the
        player's bucket 1 to (x, y), with the mask 2 when the low byte of mode is not zero, else 0 (FlyingEntityBuckets::FindNearest). */
     static uint32_t NearestFlyingObject(uint32_t player, uint32_t x, uint32_t y, uint32_t mode);
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x502BC0 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x502BC0 (slot 1, ret 8) */
     /* 0x502840 (thiscall, no stack arguments, ret 0; returns a signed int: 1, -1 or the count of the visited nodes): the attack's
        check, called by the tick in the ATTACK state. See CAIAgentDarkTribeAttack_Check.cpp. */
     int32_t Check();
@@ -97,7 +97,7 @@ void CC_THISCALL S4R_CAIAgentDarkTribeAttack_DtorBody(game::ai::darktribe::CAIAg
 void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Load(game::ai::darktribe::CAIAgentDarkTribeAttack *self, io::stream::CMemStream *stream);                         /* 0x501BA0 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Save(game::ai::darktribe::CAIAgentDarkTribeAttack *self, io::stream::CMemStream *stream);                         /* 0x501C50 (slot 4, ret 8) */
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_Init(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                                      /* 0x501CE0 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t arg1, uint32_t arg2);   /* 0x502BC0 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t now, uint32_t budget);   /* 0x502BC0 (slot 1, ret 8) */
 int32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Check(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                                  /* 0x502840 (ret 0) */
 
 /* the helpers of the tick (CAIAgentDarkTribeAttack_Helpers.cpp; thiscall unless noted) */

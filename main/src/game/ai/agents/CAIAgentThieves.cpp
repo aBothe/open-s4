@@ -35,10 +35,10 @@ CAIAgentThieves *CAIAgentThieves::DeletingDtor(uint32_t flags)
 
 /* 0x506440 (ret 8): slot 1, the tick. The original is a stub: it returns 0 and does nothing (BUGS.md 109). The two stack
    arguments are not read by the original. */
-uint32_t CAIAgentThieves::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentThieves::Tick(uint32_t now, uint32_t budget)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)now;
+    (void)budget;
     return 0;
 }
 } /* namespace game::ai::agents */
@@ -46,4 +46,4 @@ uint32_t CAIAgentThieves::Tick(uint32_t arg1, uint32_t arg2)
 /* hook entry points: thin thunks to the members */
 void CC_THISCALL S4R_CAIAgentThieves_DtorBody(CAIAgentThieves *self) { self->DtorBody(); }
 CAIAgentThieves *CC_THISCALL S4R_CAIAgentThieves_DeletingDtor(CAIAgentThieves *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentThieves_Tick(CAIAgentThieves *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }
+uint32_t CC_THISCALL S4R_CAIAgentThieves_Tick(CAIAgentThieves *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
