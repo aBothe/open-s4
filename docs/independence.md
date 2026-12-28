@@ -120,6 +120,9 @@ there are no seed traces to compare, and the untouched 1508 exe does not start i
 `tools/datareport.py`). It is a sample, not proof that nothing else accesses a structure; a system call whose buffer lies
 in a closed page fails without a log line.
 
+First run (2026-12-28, roman01, 50 ms, seed trace unchanged): 2266 dwords accessed, 2259 of them from the rebuilt code,
+3 from the exe's own code, 4 from the C++ runtime. The static initializers run before the first round and are not in it.
+
 ## Wipe test (point 4)
 
 `S4REBUILD_WIPE=1` (1516, no skipped hooks) fills every function of the exe with `int3`: hooked ones behind the 5-byte jump,
