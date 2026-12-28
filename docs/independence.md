@@ -129,6 +129,10 @@ table written only on an untested path would be listed wrongly). From the two se
 2026-12-29): 2861 dwords accessed, 104 allowed, 2757 to do, of which 2738 are zero in the file (globals and static
 objects, points 3 and 4) and 19 are initialised and written. Menus, saving and loading are not in these logs.
 
+`tools/datastructures.py` groups the accessed dwords by the nearest address the sources name (a guess at structure
+boundaries): 299 groups. The largest, which is the order for point 3: 0x7DB3D0 (CEcoManager, 537 dwords), 0x9041D0
+(CTiling, 248), 0x9A469C (174), 0x695CC0 (CEcoSectorManager, 165), 0x873E09 (160).
+
 ## Wipe test (point 4)
 
 `S4REBUILD_WIPE=1` (no skipped hooks; 1516 and 1508, each with its own starts and allow list) fills every function of the exe with `int3`: hooked ones behind the 5-byte jump,
