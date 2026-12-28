@@ -17,6 +17,14 @@
 
 namespace engine::gfxengine::landscape {
 
+namespace {
+
+/* the texture u and v of the vertex at vertex (the vertex record: u at +0x18, v at +0x1C) */
+float &VertexTextureU(uint32_t vertex) { return GAME_VAR(float, vertex + 0x18u); }
+float &VertexTextureV(uint32_t vertex) { return GAME_VAR(float, vertex + 0x1Cu); }
+
+} /* namespace */
+
 /*
  * 0x18C278C0 (thiscall, one stack argument `index`, ret 4). `self` is the device object (ecx).
  */
@@ -42,18 +50,18 @@ void TextureBatch::SelectFirst(GfxDevice *self, int32_t index)
     /* 0x18C27A41..0x18C27A71: past the texture edge (S > C) with [0x18CA11F1] set, the first u is E + C and the split
      * flag [0x18CA11F2] is set; otherwise the first u is S */
     bool wrap = S > C && OddColumn() != 0;
-    GAME_VAR(float, P + 0x18u) = wrap ? ColumnOffset() + C : S;
+    VertexTextureU(P) = wrap ? ColumnOffset() + C : S;
     if (wrap)
         UvWrapped() = 1;
 
     /* 0x18C27A74..0x18C27AD3: the other u and v values */
     float D = ColumnTempA();
     float G = ColumnBase();
-    GAME_VAR(float, P + 0x1Cu) = D + B;
-    GAME_VAR(float, P + 0x38u) = A;
-    GAME_VAR(float, P + 0x3Cu) = D + B;
-    GAME_VAR(float, P + 0x58u) = A + G;
-    GAME_VAR(float, P + 0x5Cu) = D;
+    VertexTextureV(P) = D + B;
+    VertexTextureU(P + 0x20u) = A;
+    VertexTextureV(P + 0x20u) = D + B;
+    VertexTextureU(P + 0x40u) = A + G;
+    VertexTextureV(P + 0x40u) = D;
     VertexEnd() = P + 0x40u;
 
     /* 0x18C27AD6: cursor -= 0x40 (back to P) */

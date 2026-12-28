@@ -90,9 +90,9 @@ void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, msvc6::OSt
 game::simulation::CWheeler *game::simulation::CWheeler::ConstructCreated(int32_t x, uint32_t y, uint32_t player, uint32_t id,
                                                                          uint32_t type, uint32_t heading, uint32_t finished)
 {
-    const int32_t baseId = (x == -1) ? 3 : x;
+    const int32_t baseX = (x == -1) ? 3 : x;
     const uint32_t baseY = (x == -1) ? 1u : y;
-    CVehicle::ConstructCreated(baseId, static_cast<int32_t>(baseY), player, id, type, static_cast<int32_t>(heading), finished);
+    CVehicle::ConstructCreated(baseX, static_cast<int32_t>(baseY), player, id, type, static_cast<int32_t>(heading), finished);
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB800);
     fieldA4 = 0;
     fieldA8 = 0;

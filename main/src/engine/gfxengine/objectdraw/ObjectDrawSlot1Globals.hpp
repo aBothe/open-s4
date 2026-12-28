@@ -25,9 +25,11 @@ struct ObjectDrawSlot1Globals {
     /* 0x18C331B8: the factor a half-size draw multiplies the zoom with (float constant) */
     static const float &ZoomHalf() { return constants::kHalf; }
     /* 0x18C76318 points to the horizontal step (16.16) of the draws: a half-size draw halves it */
-    static int32_t &StepValue() { return GAME_VAR(int32_t, GAME_VAR(uint32_t, (GFX_ADDR(S4R_drawState) + 0x14))); }
+    static uint32_t &StepAddress() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_drawState) + 0x14)); }
+    static int32_t &StepValue() { return GAME_VAR(int32_t, StepAddress()); }
     /* 0x18C76738 points to a table of dwords; the header indices select the width and height in it */
-    static int32_t TableAt(uint32_t index) { return GAME_VAR(int32_t, GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x1C)) + index * 4); }
+    static uint32_t &TableAddress() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x1C)); }
+    static int32_t TableAt(uint32_t index) { return GAME_VAR(int32_t, TableAddress() + index * 4); }
     /* 0x18C76724: the lowest byte address of the surface row window (the surface's first byte) */
     static int32_t &SurfaceLow() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_surfaceState) + 0x8)); }
     /* 0x18C7672C: the first byte address behind the surface */

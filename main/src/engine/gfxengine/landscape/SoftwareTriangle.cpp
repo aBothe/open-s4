@@ -103,6 +103,32 @@ inline float TableF(int32_t index)
 
 inline uint32_t Address(const void *pointer) { return (uint32_t)(uintptr_t)pointer; }
 
+/* the typed reads and writes at a raw address of the software triangle's vertices, edge tables and frame cursors */
+float &Float32At(uintptr_t address)
+{
+    return GAME_VAR(float, address);
+}
+
+uint32_t &Uint32At(uintptr_t address)
+{
+    return GAME_VAR(uint32_t, address);
+}
+
+uint16_t &Uint16At(uintptr_t address)
+{
+    return GAME_VAR(uint16_t, address);
+}
+
+uint8_t &Uint8At(uintptr_t address)
+{
+    return GAME_VAR(uint8_t, address);
+}
+
+uint64_t &Uint64At(uintptr_t address)
+{
+    return GAME_VAR(uint64_t, address);
+}
+
 /* ---- MMX: lane-exact helpers on the 64-bit register image. Words are 16-bit, lane 0 is the low word. ---- */
 
 inline uint16_t Wd(uint64_t value, int lane) { return (uint16_t)(value >> (16 * lane)); }
@@ -248,17 +274,17 @@ uint32_t ClipIntersect(uint32_t boundAddr, uint32_t vA, uint32_t vB, uint32_t ou
     const uint32_t otherAxis = yAxis ? 0u : 4u;     /* the other planar axis */
 
     /* fld [bound]; fsub [A.ax] -> st1 = bound - A; fld [B.ax]; fsub [A.ax] -> st0 = B - A; fdivp st(1) -> t */
-    float bound = GAME_VAR(float, boundAddr);
-    float startCoord = GAME_VAR(float, vA + clippedAxis);
-    float endCoord = GAME_VAR(float, vB + clippedAxis);
+    float bound = Float32At(boundAddr);
+    float startCoord = Float32At(vA + clippedAxis);
+    float endCoord = Float32At(vB + clippedAxis);
     float boundDelta = RF(bound - startCoord);
     float edgeDelta = RF(endCoord - startCoord);
     float fraction = RF(boundDelta / edgeDelta);
 
     /* (B - A) * t + A, with the operands in the order of the original: fsub, fmul st(1), fadd */
     auto Lerp = [&](uint32_t offset) -> float {
-        float startValue = GAME_VAR(float, vA + offset);
-        float endValue = GAME_VAR(float, vB + offset);
+        float startValue = Float32At(vA + offset);
+        float endValue = Float32At(vB + offset);
         float delta = RF(endValue - startValue);
         float scaled = RF(delta * fraction);
         return RF(scaled + startValue);
@@ -267,18 +293,18 @@ uint32_t ClipIntersect(uint32_t boundAddr, uint32_t vA, uint32_t vB, uint32_t ou
     /* the next free vertex of the pool; [edi] = the new vertex; edi += 4 */
     uint32_t newVertex = SoftwareTriangle::s_poolCursor;      /* mov esi,[0x18ca1200] */
     SoftwareTriangle::s_poolCursor = newVertex + 0x20u;       /* add [0x18ca1200],0x20 */
-    GAME_VAR(uint32_t, outCursor) = newVertex;                /* mov [edi],esi */
+    Uint32At(outCursor) = newVertex;                /* mov [edi],esi */
     outCursor += 4u;
 
-    GAME_VAR(uint32_t, newVertex + clippedAxis) = GAME_VAR(uint32_t, boundAddr);   /* the clipped axis = the bound bits */
-    GAME_VAR(float, newVertex + otherAxis) = Lerp(otherAxis);                      /* +4 (eaa5) or +0 (ec94) */
-    GAME_VAR(float, newVertex + 0x18) = Lerp(0x18u);
-    GAME_VAR(float, newVertex + 0x1C) = Lerp(0x1Cu);
+    Uint32At(newVertex + clippedAxis) = Uint32At(boundAddr);   /* the clipped axis = the bound bits */
+    Float32At(newVertex + otherAxis) = Lerp(otherAxis);                      /* +4 (eaa5) or +0 (ec94) */
+    Float32At(newVertex + 0x18) = Lerp(0x18u);
+    Float32At(newVertex + 0x1C) = Lerp(0x1Cu);
 
     /* the colour bytes: I = fistp( (T[B.b] - T[A.b]) * t + T[A.b] ); packed as ((I12 << 8) | I11) << 8 | I10 */
     auto IB = [&](uint32_t byteOffset) -> int32_t {
-        float startTexel = TableF((int32_t)GAME_VAR(uint8_t, vA + byteOffset));
-        float endTexel = TableF((int32_t)GAME_VAR(uint8_t, vB + byteOffset));
+        float startTexel = TableF((int32_t)Uint8At(vA + byteOffset));
+        float endTexel = TableF((int32_t)Uint8At(vB + byteOffset));
         float delta = RF(endTexel - startTexel);
         float scaled = RF(delta * fraction);
         float blended = RF(scaled + startTexel);
@@ -289,14 +315,14 @@ uint32_t ClipIntersect(uint32_t boundAddr, uint32_t vA, uint32_t vB, uint32_t ou
     packedLow |= (uint32_t)IB(0x11);             /* 0x18CA1514/0x18CA1508 */
     packedLow <<= 8;
     packedLow |= (uint32_t)IB(0x10);             /* 0x18CA1518/0x18CA150C */
-    GAME_VAR(uint32_t, newVertex + 0x10) = packedLow;   /* mov [esi+0x10],ebx */
+    Uint32At(newVertex + 0x10) = packedLow;   /* mov [esi+0x10],ebx */
 
     uint32_t packedHigh = (uint32_t)IB(0x16);    /* 0x18CA1528/0x18CA151C */
     packedHigh <<= 8;
     packedHigh |= (uint32_t)IB(0x15);            /* 0x18CA152C/0x18CA1520 */
     packedHigh <<= 8;
     packedHigh |= (uint32_t)IB(0x14);            /* 0x18CA1530/0x18CA1524 */
-    GAME_VAR(uint32_t, newVertex + 0x14) = packedHigh;  /* mov [esi+0x14],ebx */
+    Uint32At(newVertex + 0x14) = packedHigh;  /* mov [esi+0x14],ebx */
     return outCursor;
 }
 
@@ -314,14 +340,14 @@ uint32_t ClipPass(uint32_t list, uint32_t count, uint32_t outCursor, bool yAxis)
 
     uint32_t cursor = list;
     for (uint32_t remaining = count; remaining != 0; --remaining, cursor += 4u) {
-        uint32_t startVertex = GAME_VAR(uint32_t, cursor);          /* ecx */
-        uint32_t endVertex = GAME_VAR(uint32_t, cursor + 4u);       /* edx */
-        uint32_t startCoord = GAME_VAR(uint32_t, startVertex + clippedAxis);   /* eax: A's clipped axis, raw bits */
-        uint32_t endCoord = GAME_VAR(uint32_t, endVertex + clippedAxis);       /* ebx */
-        uint32_t upperBound = GAME_VAR(uint32_t, hiAddr);
+        uint32_t startVertex = Uint32At(cursor);          /* ecx */
+        uint32_t endVertex = Uint32At(cursor + 4u);       /* edx */
+        uint32_t startCoord = Uint32At(startVertex + clippedAxis);   /* eax: A's clipped axis, raw bits */
+        uint32_t endCoord = Uint32At(endVertex + clippedAxis);       /* ebx */
+        uint32_t upperBound = Uint32At(hiAddr);
 
         if (startCoord <= upperBound) {                              /* 0x18C2E92A..0x18C2E937: ja not taken: A is inside */
-            GAME_VAR(uint32_t, outCursor) = startVertex;             /* mov [edi],ecx */
+            Uint32At(outCursor) = startVertex;             /* mov [edi],ecx */
             outCursor += 4u;
             if (endCoord > upperBound) {                             /* 0x18C2E93C: B outside */
                 if ((int32_t)endCoord < (int32_t)upperBound)         /* 0x18C2E953: jl: B below the range */
@@ -370,7 +396,7 @@ bool ClipPolygon(uint32_t *frame, uint32_t *outList, uint32_t *outCount)
         return false;
     }
 
-    GAME_VAR(uint32_t, firstList + firstCount * 4u) = GAME_VAR(uint32_t, firstList);   /* pass Y closing copy */
+    Uint32At(firstList + firstCount * 4u) = Uint32At(firstList);   /* pass Y closing copy */
     uint32_t secondList = firstEnd + 4u;                                                /* add edi,4 */
     uint32_t secondEnd = ClipPass(firstList, firstCount, secondList, true);
     uint32_t secondCount = (secondEnd - secondList) >> 2;
@@ -391,20 +417,20 @@ uint32_t TriangleGradient(const uint32_t *tri, uint32_t count)
     const uint32_t firstVertex = tri[0], secondVertex = tri[1], thirdVertex = tri[2];
 
     /* fld y0; fsub y2; fld y1; fsub y2; fld x0; fsub x2; fmul st(1) ... */
-    float deltaY02 = RF(GAME_VAR(float, firstVertex + 4) - GAME_VAR(float, thirdVertex + 4));   /* y0 - y2 */
-    float deltaY12 = RF(GAME_VAR(float, secondVertex + 4) - GAME_VAR(float, thirdVertex + 4));   /* y1 - y2 */
-    float deltaX02 = RF(GAME_VAR(float, firstVertex) - GAME_VAR(float, thirdVertex));           /* x0 - x2 */
+    float deltaY02 = RF(Float32At(firstVertex + 4) - Float32At(thirdVertex + 4));   /* y0 - y2 */
+    float deltaY12 = RF(Float32At(secondVertex + 4) - Float32At(thirdVertex + 4));   /* y1 - y2 */
+    float deltaX02 = RF(Float32At(firstVertex) - Float32At(thirdVertex));           /* x0 - x2 */
     float productA = RF(deltaX02 * deltaY12);
-    float deltaX12 = RF(GAME_VAR(float, secondVertex) - GAME_VAR(float, thirdVertex));           /* x1 - x2 */
+    float deltaX12 = RF(Float32At(secondVertex) - Float32At(thirdVertex));           /* x1 - x2 */
     float productB = RF(deltaX12 * deltaY02);
     float determinant = RF(productA - productB);                              /* fsubp st(1) */
     float gradientScale = RF(SoftwareTriangle::GradientNumerator() / determinant);   /* fdivrp: 128 / det */
 
     /* one channel: (c(V0) - c(V2)) * a2 - (c(V1) - c(V2)) * a1, times k, as a word */
     auto Grad = [&](uint32_t offset, float scale) -> int16_t {
-        float firstDiff = TableF((int32_t)GAME_VAR(uint8_t, firstVertex + offset) - (int32_t)GAME_VAR(uint8_t, thirdVertex + offset));
+        float firstDiff = TableF((int32_t)Uint8At(firstVertex + offset) - (int32_t)Uint8At(thirdVertex + offset));
         float firstProduct = RF(firstDiff * deltaY12);
-        float secondDiff = TableF((int32_t)GAME_VAR(uint8_t, secondVertex + offset) - (int32_t)GAME_VAR(uint8_t, thirdVertex + offset));
+        float secondDiff = TableF((int32_t)Uint8At(secondVertex + offset) - (int32_t)Uint8At(thirdVertex + offset));
         float secondProduct = RF(secondDiff * deltaY02);
         float difference = RF(firstProduct - secondProduct);
         return FistWord(RF(difference * scale));
@@ -420,9 +446,9 @@ uint32_t TriangleGradient(const uint32_t *tri, uint32_t count)
 
     /* one attribute: (A(V0) - A(V2)) * a2 - (A(V1) - A(V2)) * a1, times K2, as a dword rotated by 16 */
     auto Attr = [&](uint32_t offset) -> uint32_t {
-        float firstAttrDiff = RF(GAME_VAR(float, firstVertex + offset) - GAME_VAR(float, thirdVertex + offset));
+        float firstAttrDiff = RF(Float32At(firstVertex + offset) - Float32At(thirdVertex + offset));
         float firstAttrProduct = RF(firstAttrDiff * deltaY12);
-        float secondAttrDiff = RF(GAME_VAR(float, secondVertex + offset) - GAME_VAR(float, thirdVertex + offset));
+        float secondAttrDiff = RF(Float32At(secondVertex + offset) - Float32At(thirdVertex + offset));
         float secondAttrProduct = RF(secondAttrDiff * deltaY02);
         float attrDifference = RF(firstAttrProduct - secondAttrProduct);
         uint32_t scaled = (uint32_t)FistDword(RF(attrDifference * attributeScale));
@@ -441,13 +467,13 @@ uint32_t TriangleGradient(const uint32_t *tri, uint32_t count)
 void EdgeChannel(uint32_t *column, uint32_t top, uint32_t bot, uint32_t ch, uint32_t shift, const float &scale, float inv,
                  int32_t rows)
 {
-    int32_t channelDiff = (int32_t)GAME_VAR(uint8_t, bot + ch) - (int32_t)GAME_VAR(uint8_t, top + ch);
+    int32_t channelDiff = (int32_t)Uint8At(bot + ch) - (int32_t)Uint8At(top + ch);
     float channelFloat = TableF(channelDiff);
     float scaledByInverse = RF(channelFloat * inv);                          /* fmul st(2): inv is st2 */
     float slopeFloat = RF(scaledByInverse * scale);                          /* fmul [C] */
     int32_t slope = FistDword(slopeFloat);                                   /* fistp [0x18ca1598] */
 
-    uint32_t startValue = (uint32_t)GAME_VAR(uint8_t, top + ch) << shift;    /* movzx; shl eax,shift */
+    uint32_t startValue = (uint32_t)Uint8At(top + ch) << shift;    /* movzx; shl eax,shift */
     uint64_t accumulator = (uint64_t)startValue << 32;                       /* eax:edx = start:0 */
     uint64_t slopeFixed = ((uint64_t)(uint32_t)(slope >> 16) << 32) | ((uint32_t)slope << 16);
     for (int32_t r = 0; r < rows; ++r) {
@@ -465,29 +491,29 @@ void EdgeChannel(uint32_t *column, uint32_t top, uint32_t bot, uint32_t ch, uint
  */
 void EdgeSetup(uint32_t list, uint32_t count, const uint32_t *tri)
 {
-    GAME_VAR(uint32_t, list + count * 4u) = GAME_VAR(uint32_t, list);   /* mov [esi+eax*4],ebx */
+    Uint32At(list + count * 4u) = Uint32At(list);   /* mov [esi+eax*4],ebx */
     uint32_t vertexCount = TriangleGradient(tri, count);                /* call 0x18c2f491; eax = count */
 
     for (uint32_t i = 0; i < vertexCount; ++i) {                        /* 0x18C2EE91..0x18C2EEAB */
-        uint32_t vertex = GAME_VAR(uint32_t, list + 4u * i);
-        GAME_VAR(uint32_t, vertex) += 0x8000000u;
-        GAME_VAR(uint32_t, vertex + 0x18) += 0xC000000u;
-        GAME_VAR(uint32_t, vertex + 0x1C) += 0xC000000u;
+        uint32_t vertex = Uint32At(list + 4u * i);
+        Uint32At(vertex) += 0x8000000u;
+        Uint32At(vertex + 0x18) += 0xC000000u;
+        Uint32At(vertex + 0x1C) += 0xC000000u;
     }
 
     SoftwareTriangle::s_minY = 0x7FFF;             /* minY */
     SoftwareTriangle::s_maxY = (int32_t)0xFFFF8001u;   /* maxY */
 
     for (uint32_t i = 0; i < vertexCount; ++i) {        /* the pair loop: esi = list + 4i; pairs (esi, esi + 4) */
-        uint32_t previous = GAME_VAR(uint32_t, list + 4u * i);
-        uint32_t next = GAME_VAR(uint32_t, list + 4u * i + 4u);
-        int32_t nextY = (int32_t)GAME_VAR(uint32_t, next + 4);
+        uint32_t previous = Uint32At(list + 4u * i);
+        uint32_t next = Uint32At(list + 4u * i + 4u);
+        int32_t nextY = (int32_t)Uint32At(next + 4);
         uint32_t top, bot, side;
-        if (nextY > (int32_t)GAME_VAR(uint32_t, previous + 4)) {  /* jg: no swap, right table */
+        if (nextY > (int32_t)Uint32At(previous + 4)) {  /* jg: no swap, right table */
             top = previous;
             bot = next;
             side = 1;
-        } else if (nextY == (int32_t)GAME_VAR(uint32_t, previous + 4)) {  /* je 0x18c2f484: a flat edge */
+        } else if (nextY == (int32_t)Uint32At(previous + 4)) {  /* je 0x18c2f484: a flat edge */
             continue;
         } else {                                       /* swap: left table */
             top = next;
@@ -496,8 +522,8 @@ void EdgeSetup(uint32_t list, uint32_t count, const uint32_t *tri)
         }
 
         /* fld top.y; fistp Y0; fld bot.y; fistp Y1; min/max; rows = Y1 - Y0 */
-        int32_t startRow = FistDword(GAME_VAR(float, top + 4));
-        int32_t endRow = FistDword(GAME_VAR(float, bot + 4));
+        int32_t startRow = FistDword(Float32At(top + 4));
+        int32_t endRow = FistDword(Float32At(bot + 4));
         if (endRow > SoftwareTriangle::s_maxY)
             SoftwareTriangle::s_maxY = endRow;
         if (startRow < SoftwareTriangle::s_minY)
@@ -507,7 +533,7 @@ void EdgeSetup(uint32_t list, uint32_t count, const uint32_t *tri)
             continue;
 
         /* fld bot.y; fsub top.y; fdivr [1.0]: inv = 1 / dy */
-        float edgeHeight = RF(GAME_VAR(float, bot + 4) - GAME_VAR(float, top + 4));
+        float edgeHeight = RF(Float32At(bot + 4) - Float32At(top + 4));
         float inverseHeight = RF(SoftwareTriangle::InverseNumerator() / edgeHeight);
 
         SoftwareTriangle::EdgeTable &table = SoftwareTriangle::s_edges[side];
@@ -517,10 +543,10 @@ void EdgeSetup(uint32_t list, uint32_t count, const uint32_t *tri)
         /* t0 = ((Y0 + 0.5) - top.y) * inv; X0 = top.x + t0 * dx (dx = bot.x - top.x); stored in 16.16 after the 0x8000 bias */
         float startRowFloat = (float)startRow;                               /* fild: exact */
         float centreRow = RF(startRowFloat + SoftwareTriangle::PixelCentre());
-        float offsetFromTop = RF(centreRow - GAME_VAR(float, top + 4));
+        float offsetFromTop = RF(centreRow - Float32At(top + 4));
         float startFraction = RF(offsetFromTop * inverseHeight);
-        float topX = GAME_VAR(float, top);
-        float bottomX = GAME_VAR(float, bot);
+        float topX = Float32At(top);
+        float bottomX = Float32At(bot);
         float deltaX = RF(bottomX - topX);
         float scaledDeltaX = RF(startFraction * deltaX);
         int32_t bias = side == 0 ? 0x8000 : -0x8000;                /* jl: left table */
@@ -544,15 +570,15 @@ void EdgeSetup(uint32_t list, uint32_t count, const uint32_t *tri)
             continue;
 
         /* the attributes at +0x18 and +0x1C: start = top + t0 * d, slope = d * inv, d = bot - top */
-        float topAttr18 = GAME_VAR(float, top + 0x18);
-        float bottomAttr18 = GAME_VAR(float, bot + 0x18);
+        float topAttr18 = Float32At(top + 0x18);
+        float bottomAttr18 = Float32At(bot + 0x18);
         float delta18 = RF(bottomAttr18 - topAttr18);
         float start18Float = RF(topAttr18 + RF(startFraction * delta18));
         int32_t start18 = FistDword(start18Float);                  /* [0x18ca1570] */
         int32_t slope18 = FistDword(RF(delta18 * inverseHeight));   /* [0x18ca1578] */
 
-        float topAttr1C = GAME_VAR(float, top + 0x1C);
-        float bottomAttr1C = GAME_VAR(float, bot + 0x1C);
+        float topAttr1C = Float32At(top + 0x1C);
+        float bottomAttr1C = Float32At(bot + 0x1C);
         float delta1C = RF(bottomAttr1C - topAttr1C);
         float start1CFloat = RF(topAttr1C + RF(startFraction * delta1C));
         int32_t start1C = FistDword(start1CFloat);                  /* [0x18ca1574] */
@@ -641,14 +667,14 @@ void Rasterize()
         /* one step: returns the pixel's four lanes; advances the accumulators and the texel pointer */
         auto Step = [&]() -> uint64_t {
             uint64_t colourIn = saturatingAccumulator;                          /* movq mm,mm4 */
-            lutHigh = (lutHigh & 0xFFFFFF00u) | (uint32_t)GAME_VAR(uint8_t, texelPointer);   /* mov al,[ebx] */
+            lutHigh = (lutHigh & 0xFFFFFF00u) | (uint32_t)Uint8At(texelPointer);   /* mov al,[ebx] */
             const uint32_t previousVFraction = vFraction;
             vFraction += SoftwareTriangle::s_attrB;     /* add esi,[0x18ca1594] */
             const uint32_t vCarryMask = (vFraction < previousVFraction) ? 0xFFFFFFFFu : 0u;   /* sbb ebp,ebp */
             const uint32_t previousUFraction = uFraction;
             uFraction += SoftwareTriangle::s_attrA;     /* add ecx,[0x18ca1590] */
             const uint32_t uCarry = (uFraction < previousUFraction) ? 1u : 0u;
-            uint64_t products = Pmulhw(colourIn, GAME_VAR(uint64_t, (uint32_t)(lutHigh << 3)));  /* pmulhw mm,[eax*8] */
+            uint64_t products = Pmulhw(colourIn, Uint64At((uint32_t)(lutHigh << 3)));  /* pmulhw mm,[eax*8] */
             texelPointer = texelPointer + SoftwareTriangle::s_texelStep[1 + (int32_t)vCarryMask] + uCarry;  /* adc ebx,[ebp*4+0x18cb8074] */
             products = Paddw(products, wrappingAccumulator);                    /* paddw mm,mm5 */
             saturatingAccumulator = Paddsw(saturatingAccumulator, saturatingStep);   /* paddsw mm4,mm6 */
@@ -659,7 +685,7 @@ void Rasterize()
         /* a leading word pixel when the span starts at an odd word: test edi,2; je */
         if (pixelCursor & 2u) {
             uint64_t stepPixels = Step();
-            GAME_VAR(uint16_t, pixelCursor) = PostWord(stepPixels);             /* mov word [edi],bp */
+            Uint16At(pixelCursor) = PostWord(stepPixels);             /* mov word [edi],bp */
             pixelCursor += 2u;
         }
 
@@ -668,16 +694,16 @@ void Rasterize()
         while ((int32_t)blockCursor <= (int32_t)spanEnd) {
             uint64_t firstStep = Step();
             uint64_t secondStep = Step();
-            GAME_VAR(uint32_t, blockCursor - 0x10u) = PostDword(firstStep, secondStep);   /* movd [edi-0x10] */
+            Uint32At(blockCursor - 0x10u) = PostDword(firstStep, secondStep);   /* movd [edi-0x10] */
             firstStep = Step();
             secondStep = Step();
-            GAME_VAR(uint32_t, blockCursor - 0x0Cu) = PostDword(firstStep, secondStep);   /* movd [edi-0xc] */
+            Uint32At(blockCursor - 0x0Cu) = PostDword(firstStep, secondStep);   /* movd [edi-0xc] */
             firstStep = Step();
             secondStep = Step();
-            GAME_VAR(uint32_t, blockCursor - 0x08u) = PostDword(firstStep, secondStep);   /* movd [edi-8] */
+            Uint32At(blockCursor - 0x08u) = PostDword(firstStep, secondStep);   /* movd [edi-8] */
             firstStep = Step();
             secondStep = Step();
-            GAME_VAR(uint32_t, blockCursor - 0x04u) = PostDword(firstStep, secondStep);   /* movd [edi-4] */
+            Uint32At(blockCursor - 0x04u) = PostDword(firstStep, secondStep);   /* movd [edi-4] */
             blockCursor += 0x10u;
         }
 
@@ -688,12 +714,12 @@ void Rasterize()
         for (uint32_t group = 0; group < tailPixels / 2u; ++group) {
             uint64_t firstStep = Step();
             uint64_t secondStep = Step();
-            GAME_VAR(uint32_t, tailCursor) = PostDword(firstStep, secondStep);            /* movd [edi],mm0; add edi,4 */
+            Uint32At(tailCursor) = PostDword(firstStep, secondStep);            /* movd [edi],mm0; add edi,4 */
             tailCursor += 4u;
         }
         if (tailPixels & 1u) {
             uint64_t stepPixels = Step();
-            GAME_VAR(uint16_t, tailCursor) = PostWord(stepPixels);              /* mov word [edi],bp; add edi,2 */
+            Uint16At(tailCursor) = PostWord(stepPixels);              /* mov word [edi],bp; add edi,2 */
         }
     }
 }

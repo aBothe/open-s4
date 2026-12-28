@@ -14,6 +14,9 @@ namespace {
 /* the original strings: the section BUILDINGSUPPLYPRIORITY (0x64EDE0), and the keys (see the initializers) */
 const char *At(uintptr_t address) { return reinterpret_cast<const char *>(address); }
 
+/* the variable object at a fixed address (Place constructs it there) */
+CSupplyPriorityVar &SupplyPriorityVariableAt(uint32_t address) { return GAME_VAR(CSupplyPriorityVar, address); }
+
 }
 
 /* 0x48B3C0 (thiscall, ret 0x20): the base part with the flags 2 and 6, then the vtable 0x5D68E0 and the ints */
@@ -33,7 +36,7 @@ CSupplyPriorityVar::CSupplyPriorityVar(const char *section, const char *key, int
 CSupplyPriorityVar *CSupplyPriorityVar::Place(uint32_t address, const char *key, int shared, int byTribe0, int byTribe1,
     int byTribe2, int byTribe3, int byTribe4)
 {
-    CSupplyPriorityVar *var = &GAME_VAR(CSupplyPriorityVar, address);
+    CSupplyPriorityVar *var = &SupplyPriorityVariableAt(address);
     return new (var) CSupplyPriorityVar(At(0x0064EDE0), key, shared, byTribe0, byTribe1, byTribe2, byTribe3, byTribe4);
 }
 

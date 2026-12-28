@@ -14,6 +14,12 @@ constexpr int32_t kGoodsDialog = 1;
 /* 0x660A48 = "%u%%" (read-only data): the value and a percent sign */
 const char *UnsignedPercentFormat() { return reinterpret_cast<const char *>(0x00660A48); }
 
+/* the dword at an address of the goods statistic values (the addresses of kGoodsTexts) */
+int32_t &Int32At(uintptr_t address)
+{
+    return GAME_VAR(int32_t, address);
+}
+
 /* one text: its control, the address of the value dword and whether the format has the percent sign */
 struct GoodsText {
     int32_t ctrl;
@@ -37,7 +43,7 @@ void CC_CDECL S4R_RefreshGoodsStatisticTexts(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     char text[0x34];
     for (const GoodsText &entry : kGoodsTexts) {
-        const int32_t value = GAME_VAR(int32_t, entry.valueAddress);
+        const int32_t value = Int32At(entry.valueAddress);
         if (entry.percent)
             winapi::user32::wsprintfA(text, UnsignedPercentFormat(), value);
         else

@@ -202,7 +202,7 @@ matchFirstSecond:
         const TextureEntry t = TextureEntry::Find(edi, edx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x48));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
-        edx = (int32_t)GAME_VAR(uint8_t, t.address);
+        edx = (int32_t)TextureEntry::EntryByte(t.address, 0);
     }
 
 textureChosen:
@@ -224,7 +224,7 @@ matchSecondThird:
         const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x78));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
-        edx = (int32_t)GAME_VAR(uint8_t, t.address);
+        edx = (int32_t)TextureEntry::EntryByte(t.address, 0);
     }
     goto textureChosen;
 
@@ -238,7 +238,7 @@ matchThirdFirst:
         const TextureEntry t = TextureEntry::Find(edi, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x18));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
-        edx = (int32_t)GAME_VAR(uint8_t, t.address);
+        edx = (int32_t)TextureEntry::EntryByte(t.address, 0);
     }
     goto textureChosen;
 
@@ -271,7 +271,7 @@ resolveTriple:
         const TextureEntry t = TextureEntry::Find(ecx, (int32_t)S[0x2C / 4], ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x48));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
-        edx = (int32_t)GAME_VAR(uint8_t, t.address);
+        edx = (int32_t)TextureEntry::EntryByte(t.address, 0);
     }
     /* 0x18C26DB0: the next block (the start of EmitSecondTriangle) */
     DELTA_C2_EXIT(DeltaBlock::EmitSecondTriangle);

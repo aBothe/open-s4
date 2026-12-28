@@ -14,6 +14,13 @@
 
 namespace engine::gfxengine::landscape {
 
+namespace {
+
+/* a float of a vertex template record (the stores of Build are at the record's start minus 4 and plus 0, 4, 8, 0xC, 0x10) */
+float &VertexTemplateFloatAt(uint32_t address) { return GAME_VAR(float, address); }
+
+} /* namespace */
+
 /*
  * 0x18C2BB80 (cdecl, four stack arguments; the caller pops them with add esp,0x10, plain ret). It writes the three
  * corners of a template record into out: 0x60 bytes (three vertices of 32 bytes), of which the u and v values at
@@ -117,12 +124,12 @@ void VertexTemplates::Build(uint32_t arg)
 
                 /* the record starts at r; the six stores are at r - 4, r, r + 4, r + 8, r + 0xC and r + 0x10 */
                 const uint32_t r = q + 0x18u * static_cast<uint32_t>(c);
-                GAME_VAR(float, r - 4u) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x18 / 4]) + k));
-                GAME_VAR(float, r + 0u) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x1C / 4]) + k));
-                GAME_VAR(float, r + 4u) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x38 / 4]) + k));
-                GAME_VAR(float, r + 8u) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x3C / 4]) + k));
-                GAME_VAR(float, r + 0xCu) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x58 / 4]) + k));
-                GAME_VAR(float, r + 0x10u) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x5C / 4]) + k));
+                VertexTemplateFloatAt(r - 4u) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x18 / 4]) + k));
+                VertexTemplateFloatAt(r + 0u) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x1C / 4]) + k));
+                VertexTemplateFloatAt(r + 4u) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x38 / 4]) + k));
+                VertexTemplateFloatAt(r + 8u) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x3C / 4]) + k));
+                VertexTemplateFloatAt(r + 0xCu) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x58 / 4]) + k));
+                VertexTemplateFloatAt(r + 0x10u) = static_cast<float>(ChopToFloat(static_cast<double>(out[0x5C / 4]) + k));
             }
         }
     }

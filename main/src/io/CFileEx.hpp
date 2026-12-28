@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "io/CFile.hpp"
+#include "WrapperTrace.hpp"
 
 /* BaseLib io::CFileEx (FileEx.h), see CFile.hpp */
 namespace io {
@@ -23,6 +24,9 @@ struct CFileEx {                /* io::CFileEx : io::CFile, virtual IFileEx, 0x5
 
     /* 0x589B20 (thiscall, four arguments: name, mode, map, most-derived flag; ret 0x10; returns this): the constructor with a name */
     CFileEx *Construct(const char *name, int mode, bool map, int32_t mostDerived);
+
+    /* vtable slot 4 (GetSize; thiscall, no arguments): one body in the family, called directly */
+    long CallGetSize();
 };
 }
 #define VTBL_CFileEx        ((const void *)0x005C1C94)
@@ -37,6 +41,14 @@ void     CC_THISCALL S4R_CFileEx_OpenC(void *base, const char *name, int mode, b
 int      CC_THISCALL S4R_CFileEx_Read(void *base, void *buf, int size, int count, const char *file, int line);
 size_t   CC_THISCALL S4R_CFileEx_Write(void *base, const void *buf, size_t size, size_t count, const char *file, int line);
 long     CC_THISCALL S4R_CFileEx_GetSize(io::CFileEx *f);
+
+inline long io::CFileEx::CallGetSize()
+{
+    S4R_COUNT_WRAPPER(CFileEx_GetSize);
+    if (S4R_WRAPPER_VIRTUAL(CFileEx_GetSize))
+        return reinterpret_cast<long (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this);
+    return S4R_CFileEx_GetSize(this);
+}
 int      CC_THISCALL S4R_CFileEx_Close(void *base, const char *file, int line);
 int      CC_THISCALL S4R_CFileEx_Seek(void *base, long offset, int origin, const char *file, int line);
 bool     CC_THISCALL S4R_CFileEx_MapFile(void *base, const char *name, const char *file, int line);

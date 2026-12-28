@@ -6,10 +6,13 @@ namespace {
 
 using ConstructorFunction = void(CC_THISCALL *)(void *self);
 
+/* the once-guard byte at guardAddress (a global of the game) */
+inline uint8_t &OnceGuardByte(uintptr_t guardAddress) { return GAME_VAR(uint8_t, guardAddress); }
+
 /* the guard: a byte at guardAddress, a set bit means the constructor has run; the bit is set before the constructor is called, as the original does */
 inline void RunOnceGuard(uintptr_t guardAddress, uint8_t bit, uintptr_t objectAddress, uintptr_t constructorAddress)
 {
-    uint8_t &guard = GAME_VAR(uint8_t, guardAddress);
+    uint8_t &guard = OnceGuardByte(guardAddress);
     if (guard & bit)
         return;
     guard = static_cast<uint8_t>(guard | bit);

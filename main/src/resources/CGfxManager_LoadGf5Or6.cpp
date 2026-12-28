@@ -34,7 +34,7 @@ static uint8_t *FileExMappedData(CFileEx *f)
 /* slot 4 of the file object itself: its size (the call of 0x584640 on esi) */
 static unsigned FileExSize(CFileEx *f)
 {
-    return ((unsigned (CC_THISCALL *)(CFileEx *))VFUNC(f, 4))(f);
+    return static_cast<unsigned>(f->CallGetSize());
 }
 
 /* std::string(s, 0, npos), the copy passed by value (the same as CopyString in CGfxManager.cpp) */
