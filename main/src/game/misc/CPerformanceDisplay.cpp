@@ -29,6 +29,8 @@ struct Window {
 };
 
 Window s_window;
+/* the first window after a start or pause is dropped: the key or click that resumes draws extra frames */
+bool s_dropWindow = false;
 uint32_t s_lastFrame = 0;
 uint32_t s_lastTick = 0;
 int s_speed = 0;
@@ -62,6 +64,7 @@ void CPerformanceDisplay::OnFrame()
 void CPerformanceDisplay::Reset()
 {
     s_window = {};
+    s_dropWindow = true;
     s_ticks = 0;
     s_totalFrames = 0;
     s_totalMs = 0;
@@ -94,6 +97,11 @@ void CPerformanceDisplay::Measure()
     const uint32_t elapsed = now - s_window.start;
     if (!newTick || elapsed < kWindowMs)
         return;
+    if (s_dropWindow) {
+        s_dropWindow = false;
+        s_window = {now, tick, 0};
+        return;
+    }
     s_ticks = tick - s_window.startTick;
     s_fps = Rounded(s_window.frames * 1000, elapsed);
     s_ticksPerSecond = Rounded(s_ticks * 1000, elapsed);
