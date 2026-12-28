@@ -203,6 +203,13 @@ watchpoint on each old place (four at most). Such a run covers only the paths it
 For the rest, a move needs the whole structure around an address to be known and moved as one object. That is the real
 cost of this point: most of the area is arrays and objects reached from a base, not single variables.
 
+## Virtual slots still original (2026-12-29)
+
+A static survey found 282 exe vtables written by rebuilt code (97 hierarchies). Apart from import thunks and the C/C++
+runtime, every slot target of those vtables has a hook on 1516, so converting a hierarchy to C++ virtual classes does not
+wait for porting. What it waits for: the original static initializers and runtime that still store these vtables, and a
+layout check per class so that saves stay compatible.
+
 ## Pilot: the add-on classes (point 6)
 
 `IExtraCD` <- `CExtraCD` <- `CMissionCD`, `CAddOn`, `CMissionCD2`, `CMissionCD3` no longer depend on the original for
