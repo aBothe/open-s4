@@ -60,6 +60,9 @@ found.update(v for v in (struct.unpack_from("<I", image, at - base)[0] for at in
 for offset in range(start - base, end - base - 6):
     if image[offset : offset + 2] == b"\xff\x25" and image[offset - 6 : offset - 4] == b"\xff\x25":
         found.update((base + offset, base + offset - 6))
+# small CRT functions behind the _initterm thunk (0x5B08A0): the startup code calls them, and they would be wiped with
+# the thunk once that is hooked
+found.update((0x5B08A6, 0x5B08B8, 0x5B08BE, 0x5B08C1))
 source = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "main", "src", "dllmain.cpp")
 with open(source, encoding="latin-1") as hooks:
     addresses = [int(m, 16) for m in re.findall(r"^\s*\{0x(00[0-9A-F]{6}), \{", hooks.read(), flags=re.M)]

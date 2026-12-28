@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""Writes main/src/startup/InitialiserList.inc: the static initializers of S4_Main.exe as C++, in the order of the exe's
+table, so that the game starts without running them (docs/independence.md, step 1).
+
+usage: gen_initialisers.py <S4_Main.exe 2.50.1516>
+
+The table (0x625000 to 0x626500) holds VC6 initializers: an entry calls a constructor stub and jumps to a registrar
+that passes a destructor to atexit. An entry becomes a call of the rebuilt function hooked there, of a rebuilt
+constructor with the stub's arguments, or the stub's stores written out. What the generator cannot write is named
+Initialise_<address> or Destroy_<address> and written by hand in main/src/startup/CustomInitialisers_*.cpp; the
+generator prints that list. The file it writes is included by dllmain.cpp, which sees all the declarations.
+"""
+import bisect
+import collections
+import os
+import re
+import struct
+import sys
+
+import capstone
+import pefile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOURCES = os.path.join(HERE, "..", "main", "src")
+TABLE = range(0x625000, 0x626500, 4)
+ATEXIT = 0x5B0204
+
+# the CRT's __stdcall helpers that are rebuilt (the array constructor and destructor iterators); every other rebuilt
+# function a stub calls with ecx set is __thiscall
+STANDARD_CALLS = {0x5B0286, 0x5B03B6}
+
+# Hooked functions whose C++ signature is not "this pointer, then the pushed values".
+# These take what the original found in a leftover register or stack byte; the game does not use it, 0 stands for it.
+LEFTOVER_ARGUMENT = re.compile(r"S4R_(StaticStringInit_(?!4D6280|4DCF20|4DE410|4E9DC0)\w+|ByteKeyTreeInsert\w+|InitTables4B0AA0)$")
+# these ignore the object the stub loads into ecx
+WITHOUT_THIS = {"S4R_ClearFlagByteAt6E4F74_420960", "S4R_ShipRegistry_DecCounter"}
+# these are declared __fastcall, so the object is their first parameter
+FASTCALL = {"S4R_ShipRegistry_IncCounter": "0x%08X", "S4R_CTiling_ResetBlockTable": "reinterpret_cast<void *>(0x%08Xu)"}
+
+# Constructor stubs left out, with their destructors: the static objects of the old XML parser. The parser is replaced
+# (tools/excluded.txt); what still reads their addresses only compares them.
+DROPPED = {0x58E3B0, 0x58E4D0, 0x58E5F0, 0x58E760, 0x58E940, 0x590FD0}
+
+pe = pefile.PE(sys.argv[1])
+assert pe.sections[0].Misc_VirtualSize == 0x1BF737, "not the exe of 2.50.1516"
+base = pe.OPTIONAL_HEADER.ImageBase
+image = pe.get_memory_mapped_image()
+imports = {i.address: (i.name or b"").decode() for d in pe.DIRECTORY_ENTRY_IMPORT for i in d.imports}
+with open(os.path.join(SOURCES, "engine", "versions", "Starts1516.inc")) as include:
+    starts = [int(x, 16) for x in re.findall(r"0x([0-9A-F]{8}),", include.read())]
+with open(os.path.join(SOURCES, "config", "configvars.inc")) as include:
+    config_variables = {int(a, 16): int(n) for n, a in re.findall(r"CONFIG_VAR\(\s*(\d+), (0x[0-9A-F]+),", include.read())}
+with open(os.path.join(SOURCES, "dllmain.cpp"), encoding="latin-1") as source:
+    hooks = dict(
+        (int(address, 16), function)
+        for address, function in re.findall(
+            r"^\s*\{0x(00[0-9A-F]{6}), \{[^}]*\}, \(void \*\)([\w:]+),", source.read(), re.M
+        )
+    )
+disassembler = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+
+
+def body(address):
+    """[(mnemonic, operands)] up to the padding or the next function"""
+    end = starts[bisect.bisect_right(starts, address)]
+    result = []
+    for instruction in disassembler.disasm(image[address - base : end - base], address):
+        if instruction.mnemonic in ("nop", "int3"):
+            break
+        result.append((instruction.mnemonic, instruction.op_str))
+    return result
+
+
+def number(text):
+    return int(text, 0) if re.fullmatch(r"-?(0x[0-9a-f]+|\d+)", text) else None
+
+
+def dword(address):
+    return struct.unpack_from("<I", image, address - base)[0]
+
+
+def c_string(address):
+    raw = image[address - base : image.find(b"\0", address - base)]
+    text = "".join("\\" + chr(b) if b in b'"\\' else chr(b) if 32 <= b < 127 else "\\%03o" % b for b in raw)
+    return '"%s"' % text
+
+
+def signed(value):
+    value &= 0xFFFFFFFF
+    return str(value - (1 << 32)) if value >= 0x80000000 else str(value)
+
+
+def hooked_call(function):
+    return "%s(%s);" % (function, "0" if LEFTOVER_ARGUMENT.match(function) else "")
+
+
+def c_argument(value):
+    """a pushed constant: the text it points to, or the number"""
+    if 0x5C1000 <= value < 0x682000:
+        raw = image[value - base : image.find(b"\0", value - base)]
+        if all(32 <= b < 127 for b in raw):
+            return c_string(value)
+    return signed(value) if value < 0x400000 or value >= 0xFF000000 else "0x%08Xu" % value
+
+
+def translate(instructions):
+    """the statements of a straight stub: constant stores and calls of rebuilt functions; None for anything else"""
+    registers, stack, statements = {}, [], []
+    sizes = {"byte": 8, "word": 16, "dword": 32}
+    low = {"al": "eax", "cl": "ecx", "dl": "edx", "ax": "eax", "cx": "ecx", "dx": "edx"}
+    for index, (mnemonic, operands) in enumerate(instructions):
+        parts = [p.strip() for p in operands.split(",")] if operands else []
+        memory = re.fullmatch(r"(byte|word|dword) ptr \[(0x[0-9a-f]+)\]", parts[0]) if parts else None
+        target = number(operands)
+        if mnemonic == "ret" and index == len(instructions) - 1:
+            break
+        if mnemonic in ("push", "pop") and operands == "ecx" and "ecx" not in registers:
+            continue  # room for a local
+        if mnemonic == "pop" and operands == "ecx":
+            continue
+        if mnemonic == "push" and target is not None:
+            stack.append(c_argument(target))
+        elif mnemonic == "push" and isinstance(registers.get(operands), str):
+            stack.append(registers[operands])
+        elif mnemonic == "xor" and len(parts) == 2 and parts[0] == parts[1]:
+            registers[parts[0]] = 0
+        elif mnemonic == "or" and len(parts) == 2 and number(parts[1]) is not None and number(parts[1]) & 0xFFFFFFFF == 0xFFFFFFFF:
+            registers[parts[0]] = 0xFFFFFFFF
+        elif mnemonic == "mov" and len(parts) == 2 and parts[1] == "byte ptr [esp + 3]":
+            # the byte of a register the compiler never set (VC6 copies an empty allocator); 0 stands for it
+            registers[low.get(parts[0], parts[0])] = 0
+        elif mnemonic == "mov" and memory:
+            value = number(parts[1])
+            if value is None:
+                value = registers.get(low.get(parts[1], parts[1]))
+                if not isinstance(value, int):
+                    return None
+            width = sizes[memory[1]]
+            statements.append("GAME_VAR(uint%d_t, 0x%08Xu) = 0x%Xu;" % (width, int(memory[2], 16), value & ((1 << width) - 1)))
+        elif mnemonic == "mov" and len(parts) == 2 and not memory:
+            imported = re.fullmatch(r"dword ptr \[(0x[0-9a-f]+)\]", parts[1])
+            if number(parts[1]) is not None:
+                registers[low.get(parts[0], parts[0])] = number(parts[1])
+            elif imported and int(imported[1], 16) in imports:
+                registers[parts[0]] = "IAT_PTR(0x%08Xu)" % int(imported[1], 16)
+            else:
+                return None
+        elif mnemonic in ("call", "jmp") and target in hooks:
+            arguments = list(reversed(stack))
+            function = hooks[target]
+            if target in STANDARD_CALLS:
+                statements.append("startup::CallStandard(%s);" % ", ".join([function] + arguments))
+            elif "ecx" in registers and function in WITHOUT_THIS:
+                statements.append("%s();" % function)
+            elif "ecx" in registers and function in FASTCALL:
+                statements.append("%s(%s);" % (function, FASTCALL[function] % registers["ecx"]))
+            elif "ecx" in registers:
+                this = "0x%08Xu" % registers["ecx"]
+                statements.append("startup::CallThis(%s);" % ", ".join([function, this] + arguments))
+            elif not arguments:
+                statements.append(hooked_call(function))
+            else:
+                return None
+            stack, registers = [], {}
+        else:
+            return None
+    return None if stack else statements
+
+
+def destroy_statements(address):
+    """the statements of a destructor stub, or None"""
+    instructions = body(address)
+    guard = []
+    text = " ; ".join("%s %s" % i for i in instructions)
+    match = re.match(
+        r"mov cl, byte ptr \[(0x\w+)\] ; mov al, (\w+) ; test al, cl ; jne 0x\w+ ; or cl, al ; mov byte ptr \[0x\w+\], cl ; ",
+        text,
+    )
+    if match:
+        guard = [match[1], match[2]]
+        instructions = instructions[6:]
+    statements = translate(instructions)
+    if statements is None or not guard or not statements:
+        return statements
+    return ["if (startup::FirstDestruction(0x%08Xu, 0x%02X)) {" % (int(guard[0], 16), number(guard[1]))] + [
+        "    " + statement for statement in statements
+    ] + ["}"]
+
+
+table = [t for t in (dword(a) for a in TABLE) if t]
+functions = []  # destructor functions of this file
+calls = []  # the body of RunStaticInitialisers
+custom = []
+kinds = collections.Counter()
+
+
+def destructor_of(address):
+    """the name of the function atexit gets, or None when there is nothing to do"""
+    if address in hooks:
+        return hooks[address]
+    statements = destroy_statements(address)
+    if statements == []:
+        return None
+    name = "Destroy_%08X" % address
+    if statements is None:
+        custom.append(name)
+    elif not any(name + "()" in f for f in functions):
+        functions.append("static void CC_CDECL %s()\n{\n%s}\n" % (name, "".join("    %s\n" % s for s in statements)))
+    return name
+
+
+def emit(entry):
+    if entry in config_variables:
+        kinds["configuration variable"] += 1
+        return ["S4R_ConfigVarInit_%d();" % config_variables[entry]]
+    instructions = body(entry)
+    # an entry that registers a destructor is translated: its hook may pass the exe's destructor to atexit
+    if entry in hooks and [m for m, _ in instructions] != ["call", "jmp"]:
+        kinds["hooked function"] += 1
+        return [hooked_call(hooks[entry])]
+    stub, registrar = entry, None
+    if [m for m, _ in instructions] == ["call", "jmp"]:
+        stub, registrar = number(instructions[0][1]), number(instructions[1][1])
+    elif [m for m, _ in instructions] == ["jmp"]:
+        stub = number(instructions[0][1])
+    destructor = None
+    if registrar:
+        pushed = [number(o) for m, o in body(registrar) if m == "push"]
+        assert len(pushed) == 1 and ("call", "0x%x" % ATEXIT) in body(registrar), "%X: registrar not understood" % entry
+        destructor = pushed[0]
+    if stub in DROPPED:
+        kinds["old XML parser, dropped"] += 1
+        return ["/* %08X: dropped, a static object of the old XML parser */" % stub]
+    if stub in hooks:
+        kinds["hooked function"] += 1
+        result = [hooked_call(hooks[stub])]
+    else:
+        instructions = body(stub)
+        imported = re.fullmatch(r"mov ecx, (0x\w+) ; jmp dword ptr \[(0x\w+)\]", " ; ".join("%s %s" % i for i in instructions))
+        if imported:
+            # a C++ library object (std::ios_base::Init, std::_Winit): constructor and destructor are imports
+            kinds["library object"] += 1
+            released = re.fullmatch(r"mov ecx, (0x\w+) ; jmp dword ptr \[(0x\w+)\]", " ; ".join("%s %s" % i for i in body(destructor)))
+            assert released and released[1] == imported[1], "%X: destructor not understood" % entry
+            return [
+                "startup::ConstructImported<0x%08Xu, 0x%08Xu, 0x%08Xu>(); // %s"
+                % (int(imported[1], 16), int(imported[2], 16), int(released[2], 16), imports[int(imported[2], 16)])
+            ]
+        written = translate(instructions)
+        if written is not None:
+            kinds["translated"] += 1
+            result = written
+        else:
+            kinds["by hand"] += 1
+            custom.append("Initialise_%08X" % stub)
+            result = ["Initialise_%08X();" % stub]
+    if destructor:
+        name = destructor_of(destructor)
+        if name:
+            result.append("msvc6::AtExit(%s);" % name)
+    return result
+
+
+for entry in table:
+    calls.extend(emit(entry))
+
+with open(os.path.join(SOURCES, "startup", "InitialiserList.inc"), "w", newline="\r\n") as out:
+    out.write("/* generated by tools/gen_initialisers.py from the initializer table of 2.50.1516. Do not edit. */\n\n")
+    for name in sorted(set(custom)):
+        out.write("void CC_CDECL %s();\n" % name)
+    out.write("\n" + "\n".join(functions))
+    out.write("\nstatic void RunStaticInitialisers()\n{\n")
+    out.write("".join("    %s\n" % statement for statement in calls))
+    out.write("}\n")
+print(len(table), "entries:", dict(kinds))
+print("to write by hand (%d):" % len(set(custom)), " ".join(sorted(set(custom))))

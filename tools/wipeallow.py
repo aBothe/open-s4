@@ -4,15 +4,13 @@ are not rebuilt and must stay, each with the reason.
 
 usage: wipeallow.py <S4_Main.exe 2.50.1516> [log of a run with S4REBUILD_WIPE=learn] ...
 
-Without a log the entries the earlier logs led to are kept and only the static initializers are classified again.
+Without a log the entries the earlier logs led to are kept.
 
-Static initializers, import thunks and the C runtime are found from the exe itself; the engine DLLs share the list. What else the logs show as reached
+Import thunks and the C runtime are found from the exe itself; the engine DLLs share the list. What else the logs show as reached
 is listed by the region of the code it lies in; a function no rule covers is printed, to be ported or given a reason.
 """
-import bisect
 import os
 import re
-import struct
 import sys
 
 import capstone
@@ -36,7 +34,7 @@ pe = pefile.PE(sys.argv[1])
 base = pe.OPTIONAL_HEADER.ImageBase
 image = pe.get_memory_mapped_image()
 assert pe.sections[0].Misc_VirtualSize == 0x1BF737, "not the exe of 2.50.1516"
-INITIALIZER_TABLE, RUNTIME = range(0x624560, 0x626510, 4), 0x5AF000  # and where the C runtime begins
+RUNTIME = 0x5AF000  # where the C runtime begins
 with open(os.path.join(SOURCES, "engine", "versions", "Starts1516.inc")) as inc:
     starts = [int(x, 16) for x in re.findall(r"0x([0-9A-F]{8}),", inc.read())]
 end_of_text = base + pe.sections[0].VirtualAddress + pe.sections[0].Misc_VirtualSize
@@ -47,63 +45,6 @@ with open(os.path.join(SOURCES, "dllmain.cpp"), encoding="latin-1") as source:
 disassembler = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 
 
-def body(address):
-    index = bisect.bisect_right(starts, address)
-    end = starts[index] if index < len(starts) else end_of_text
-    return disassembler.disasm(image[address - base : end - base], address)
-
-
-# helpers of the initializers that are library code (MSVC6 STL tree and list instances), read one by one
-LIBRARY_HELPERS = {
-    int(x, 16)
-    for x in """408650 408F10 408F20 409320 409680 40BFA0 40C610 40C620 40CA60 40CAA0 48D850 5942D0 5944D0 5948E0
-    594D10 595180""".split()
-}
-ATEXIT = "0x5b0204"
-
-
-def references(address):
-    """(mnemonic, target, for a push the call that follows it) of the direct targets in a function"""
-    instructions = []
-    for instruction in body(address):
-        if instruction.mnemonic in ("nop", "int3"):
-            break
-        instructions.append(instruction)
-    for index, instruction in enumerate(instructions):
-        if instruction.mnemonic in ("call", "jmp", "push") and re.fullmatch("0x[0-9a-f]+", instruction.op_str):
-            following = None
-            if instruction.mnemonic == "push":
-                following = next((i.op_str for i in instructions[index + 1 : index + 3] if i.mnemonic == "call"), None)
-            yield instruction.mnemonic, int(instruction.op_str, 16), following
-
-
-def initializers():
-    """{function: reason} of the initializer table and what it reaches outside the C runtime.
-
-    A VC6 initializer is an entry that calls a constructor stub and jumps to a registrar; the registrar passes the
-    destructor to atexit. What these call beyond that is a helper."""
-    table = [t for t in (struct.unpack_from("<I", image, at - base)[0] for at in INITIALIZER_TABLE) if t]
-    glue, destructors = set(), set()
-    for entry in table:
-        stubs = [entry] + [t for m, t, _ in references(entry) if m != "push" and t in known]
-        glue.update(stubs)
-        for stub in stubs:
-            destructors.update(t for m, t, following in references(stub) if m == "push" and following == ATEXIT)
-    work, helpers = list(glue | destructors), set()
-    while work:
-        address = work.pop()
-        for _, target, _ in references(address) if address in known else ():
-            if target in known and target < RUNTIME and target not in glue | destructors | helpers:
-                helpers.add(target)
-                work.append(target)
-    reasons = {}
-    for address in helpers:
-        kind = "library code" if address in LIBRARY_HELPERS else "helper never rebuilt"
-        reasons[address] = "static initializer: " + kind
-    reasons.update({address: "static initializer: atexit destructor" for address in destructors})
-    reasons.update({address: "static initializer of the original, run by its C runtime" for address in glue})
-    return {a: reason for a, reason in reasons.items() if a in known and a < RUNTIME}
-
 
 reached = set()
 for log in sys.argv[2:]:
@@ -113,12 +54,12 @@ for log in sys.argv[2:]:
 ALLOW = os.path.join(SOURCES, "engine", "versions", "Allow1516.inc")
 entries = {}
 if len(sys.argv) == 2:
-    # no log: keep what earlier logs showed as reached, and classify the rest again
+    # no log: keep what earlier logs showed as reached. The exe's static initializers are run by us now
+    # (main/src/startup), so none of them is allowed.
     with open(ALLOW) as previous:
         for address, reason in re.findall(r'\{0x([0-9A-F]{8}), "(.*)"\},', previous.read()):
             if not reason.startswith("static initializer"):
                 entries[int(address, 16)] = reason
-entries.update(initializers())
 for address in starts:
     if image[address - base : address - base + 2] == b"\xff\x25":
         entries[address] = "import thunk"

@@ -2,28 +2,13 @@
    The EH table of the original (funcinfo 0x60E4B0): state 2 unwinds +0x2E0, then state 1 +0x2D0, then state 0 +0x2C0, each
    with EcoVector::ReleaseStorage (0x417DB0 and 0x423910, the same code). The body sets the state to 2 before the storages
    at +0x344..+0x304 and the EcoVector +0x2F0, to 1 before +0x2E0, to 0 before +0x2D0, and to -1 before +0x2C0.
-   Each EcoVector's element destruction is the original's stub 0x417E00 (thiscall, two arguments: begin, end; ret 8; no effect),
-   called by address to keep the steps. */
+   The original's element destruction of each EcoVector is the stub 0x417E00 (ret 8, no effect): it is left out. */
 #include "msvc6.h"
 #include "msvc6_heap.h"
 #include "UnwindGuard.hpp"
 #include "game/unnamed/Lists4207C0.hpp"
 
 namespace game::unnamed {
-
-namespace {
-
-/* 0x417E00 (thiscall, two stack arguments first, last; ret 8): the element destruction of an EcoVector (no effect) */
-typedef void (CC_THISCALL *RangeDestroyFn)(void *self, uint32_t first, uint32_t last);
-const uintptr_t kRangeDestroyAddress = 0x00417E00u;
-
-/* the element destruction of a vector, called by address */
-void DestroyRange(game::ecosector::EcoVector &vector)
-{
-    reinterpret_cast<RangeDestroyFn>(kRangeDestroyAddress)(&vector, vector.begin, vector.end);
-}
-
-} /* namespace */
 
 /* 0x417DB0 (the storage release of the triple with the begin at +0): operator delete of begin, then the three words are zeroed */
 void Lists4207C0::DwordStorage::ReleaseStorage()
@@ -61,15 +46,12 @@ void Lists4207C0::Release()
     storage324.ReleaseStorage();
     storage314.ReleaseStorage();
     storage304.ReleaseStorage();
-    DestroyRange(vectorTwoF0);
     vectorTwoF0.ReleaseStorage();
 
     state = 1;
-    DestroyRange(vectorTwoE0);
     vectorTwoE0.ReleaseStorage();
 
     state = 0;
-    DestroyRange(vectorTwoD0);
     vectorTwoD0.ReleaseStorage();
 
     state = -1;

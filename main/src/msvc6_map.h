@@ -20,6 +20,8 @@
 #define S4R_MSVC6_MAP_H
 
 #include "msvc6.h"
+#include "msvc6_msvcp.h"
+#include "msvc6_runtime.hpp"
 
 namespace msvc6 {
 
@@ -69,6 +71,44 @@ static_assert(offsetof(TreeNode<Opaque<0x10>>, left) == 0x00, "TreeNode::left");
 static_assert(offsetof(TreeNode<Opaque<0x10>>, parent) == 0x04, "TreeNode::parent");
 static_assert(offsetof(TreeNode<Opaque<0x10>>, right) == 0x08, "TreeNode::right");
 static_assert(offsetof(TreeNode<Opaque<0x10>>, value) == 0x10, "TreeNode::value");
+
+/* _Tree::_Erase(x): deletes the subtree of x. The elements are not destroyed (they are plain data). */
+template <class Node> void TreeEraseSubtree(Node *x, const Node *nil)
+{
+    for (Node *y = x; y != nil; x = y) {
+        TreeEraseSubtree(y->right, nil);
+        y = y->left;
+        OperatorDelete(x);
+    }
+}
+
+/* _Tree::~_Tree of a tree with plain elements (0x408650, 0x40BFA0): the nodes, the header node, then this tree's
+   reference to the shared nil node, which the last one deletes */
+template <class Node> void TreeDestroy(Tree<Node> &tree, Node *&nil, int &nilReferences)
+{
+    if (tree.size != 0) {
+        TreeEraseSubtree(tree.head->parent, nil);
+        tree.head->parent = nil;
+        tree.size = 0;
+        tree.head->left = tree.head;
+        tree.head->right = tree.head;
+    }
+    OperatorDelete(tree.head);
+    tree.head = nullptr;
+    tree.size = 0;
+    Node *unused = nullptr;
+    {
+        uint8_t lock[4];
+        msvcp_lockit_ctor(lock);
+        if (--nilReferences == 0) {
+            unused = nil;
+            nil = nullptr;
+        }
+        msvcp_lockit_dtor(lock);
+    }
+    if (unused)
+        OperatorDelete(unused);
+}
 
 /* _Tree::_Decrement (VC6 xtree), as in 0x595120 and CSupplyKindMap::DecrementNode: *it moves to the in-order predecessor.
  * nil is the shared nil node of the tree. The colour is read after the element (see TreeColor). */

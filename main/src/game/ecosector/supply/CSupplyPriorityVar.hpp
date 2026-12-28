@@ -69,43 +69,8 @@ struct CSupplyPriorityVar : config::CConfigVar {
        meat and fish variables. Each calls its Init (the wrapper + 0x10) and registers the destructor (the wrapper + 0x50) with
        atexit (0x5B0204); the wrapper's own address is the one of the original. The coal, ironbar and log wrappers of
        0x48B470 .. 0x48B940 have the same shape and are registered the same way. */
-    static int RegisterAtExit(CSupplyPriorityVar *(*init)(), uint32_t destructor);
-    static int RegisterCoalToolsmith();      /* 0x48B470 */
-    static int RegisterCoalIronmelt();       /* 0x48B4E0 */
-    static int RegisterCoalGoldmelt();       /* 0x48B550 */
-    static int RegisterIronbarShipyard();    /* 0x48B710 */
-    static int RegisterIronbarVehiclehall(); /* 0x48B780 */
-    static int RegisterLogAmmomakerhut();    /* 0x48B7F0 */
-    static int RegisterLogCharcoalmaker();   /* 0x48B860 */
-    static int RegisterLogSawmill();         /* 0x48B8D0 */
-    static int RegisterGrainAnimalranch();   /* 0x48B940 */
     /* 0x48B5C0 .. 0x48BDA0 (cdecl, no arguments; plain ret; eax is the atexit result): the same wrappers (guess: the
        smiths, the grain, water and bread variables); each wrapper + 0x10 is its Init and the destructor is the wrapper + 0x50 */
-    static int RegisterCoalAmmomakerhut();     /* 0x48B5C0 */
-    static int RegisterIronbarWeaponsmith();   /* 0x48B630 */
-    static int RegisterIronbarToolsmith();     /* 0x48B6A0 */
-    static int RegisterGrainDonkeyfarm();      /* 0x48B9B0 */
-    static int RegisterGrainMill();            /* 0x48BA20 */
-    static int RegisterWaterBakery();          /* 0x48BA90 */
-    static int RegisterWaterAnimalfarm();      /* 0x48BB00 */
-    static int RegisterWaterDonkeyfarm();      /* 0x48BB70 */
-    static int RegisterWaterMeadmakerhut();    /* 0x48BBE0 */
-    static int RegisterWaterTequilamakehut();  /* 0x48BC50 */
-    static int RegisterBreadCoalmine();        /* 0x48BCC0 */
-    static int RegisterBreadGoldmine();        /* 0x48BD30 */
-    static int RegisterBreadIronmine();        /* 0x48BDA0 */
-    static int RegisterMeatCoalmine();    /* 0x48BEF0 */
-    static int RegisterMeatGoldmine();    /* 0x48BF60 */
-    static int RegisterMeatIronmine();    /* 0x48BFD0 */
-    static int RegisterMeatSulfurmine();  /* 0x48C040 */
-    static int RegisterMeatStonemine();   /* 0x48C0B0 */
-    static int RegisterFishCoalmine();    /* 0x48C120 */
-    static int RegisterFishGoldmine();    /* 0x48C190 */
-    static int RegisterFishIronmine();    /* 0x48C200 */
-    static int RegisterFishSulfurmine();  /* 0x48C270 */
-    static int RegisterFishStonemine();   /* 0x48C2E0 */
-    static int RegisterBreadSulfurmine(); /* 0x48BE10 (the wrapper; Init at 0x48BE20, destructor 0x48BE60) */
-    static int RegisterBreadStonemine();  /* 0x48BE80 (the wrapper; Init at 0x48BE90, destructor 0x48BED0) */
 
 private:
     /* constructs the variable in the global at address; the shared int and the five tribe ints as the constructor takes them */

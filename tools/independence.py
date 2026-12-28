@@ -5,7 +5,7 @@ usage: independence.py <S4_Main.exe 2.50.1516> [--dll build/S4Rebuild.dll] [--li
 
 The DLL is the measure. A fixed address of the exe is a dword inside the exe's image that has no base relocation: the
 DLL's own addresses have one. Instruction immediates and displacements of the DLL's code and the aligned dwords of its
-data sections are read. Left out: the hook table (the addresses it patches), the tables of the wipe tests and of the
+data sections are read, and what the exe's static initializers use as long as they run. Left out: the hook table (the addresses it patches), the tables of the wipe tests and of the
 moved globals, and EXCLUDED. Each address is counted once, in the category the exe's own layout gives it:
 
   code       in .text
@@ -272,6 +272,35 @@ def category(value):
 
 with open(os.path.join(SOURCES, "engine", "versions", "Starts1516.inc")) as include:
     function_starts = {int(x, 16) for x in re.findall(r"0x([0-9A-F]{8}),", include.read())}
+def exe_references():
+    """what the exe's own static initializers use, as long as the program runs them (the allow list names them):
+    porting one moves its addresses into the DLL, which must not look like a rise"""
+    with open(os.path.join(SOURCES, "engine", "versions", "Allow1516.inc")) as include:
+        running = [int(a, 16) for a in re.findall(r'\{0x([0-9A-F]{8}), "static initializer', include.read())]
+    starts = sorted(function_starts)
+    plain = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    plain.detail = True
+    for address in running:
+        end = starts[bisect.bisect_right(starts, address)]
+        for instruction in plain.disasm(exe_image[address - exe_base : end - exe_base], address):
+            if instruction.mnemonic in ("nop", "int3"):
+                break
+            for operand in instruction.operands:
+                if operand.type == capstone.x86.X86_OP_MEM:
+                    value = operand.mem.disp & 0xFFFFFFFF
+                    how = None if instruction.mnemonic == "lea" else written if operand.access & capstone.CS_AC_WRITE else read
+                elif operand.type == capstone.x86.X86_OP_IMM:
+                    value, how = operand.imm & 0xFFFFFFFF, None
+                else:
+                    continue
+                if in_exe(value):
+                    use(value, how)
+
+
+with open(os.path.join(SOURCES, "engine", "versions", "Starts1516.inc")) as include:
+    function_starts = {int(x, 16) for x in re.findall(r"0x([0-9A-F]{8}),", include.read())}
+exe_references()
+
 # a number in the range of .text that is no function start and that the sources do not write is arithmetic
 numbers = {value for value in uses if value < text_end and value not in function_starts and value not in literals}
 

@@ -794,6 +794,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/simulation/ObjectIds.hpp"
 #include "io/stream/StrStreamBufScalarDelete.hpp"
 #include "io/stream/CIStrStreamScalarDelete.hpp"
+#include "startup/StaticInitialisers.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -853,6 +854,22 @@ void S4R_Log(const char *fmt, ...)
     CloseHandle(f);
 }
 
+/* The static initializers (docs/independence.md, step 1). The CRT of the exe calls _initterm (the thunk at 0x5B08A0)
+   twice: for the C initializers (an empty table) and for the C++ ones at 0x625000, which are run by us instead. */
+#include "startup/InitialiserList.inc"
+
+static void CC_CDECL S4R_InitTerm(void (CC_CDECL **first)(), void (CC_CDECL **last)())
+{
+    if (reinterpret_cast<uintptr_t>(first) == 0x00625000u) {
+        RunStaticInitialisers();
+        return;
+    }
+    for (; first < last; ++first) /* the C initialisers: what _initterm does */
+        if (*first)
+            (*first)();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* ---------------------------------------------------------------------- */
 /* function replacement                                                   */
 /* ---------------------------------------------------------------------- */
@@ -869,6 +886,7 @@ struct Hook {
 static const hooks::Hook kHooks[] = {
     /* WinMain stays the first entry: tools/checkrets.py finds the table by it and skips anything above */
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
+    {0x005B08A0, {0xFF, 0x25, 0x34, 0x16, 0x5C}, (void *)S4R_InitTerm, "CRT _initterm: the static initializers (0x5B08A0)"},
     {0x005815E0, {0xA1, 0x58, 0x15, 0x5C, 0x00}, (void *)game::trace::S4R_TraceText_AssignFrom_5815E0, "TraceText::AssignFrom (0x5815E0)"},
     {0x00581760, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)game::trace::S4R_FrameStatisticsLine_Update_581760, "FrameStatisticsLine::Update (0x581760)"},
        {0x004F75F0, {0x6A, 0xFF, 0x68, 0x63, 0x9F}, (void *)S4R_CEcoManager_DestroyElementArrays, "game::ecosector::CEcoManager element arrays destroy (0x4F75F0; ecx = this + 4)"},
@@ -1066,11 +1084,6 @@ static const hooks::Hook kHooks[] = {
     {0x0052FB30, {0x6A, 0x07, 0x6A, 0x0E, 0x6A}, (void *)S4R_TextScrollerInit_52FB30, "TextScroller init (0x52FB30; cdecl; ret 0)"},
     {0x00535A60, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_StatDetailEntry_Construct, "StatDetailEntry::Construct (0x535A60)"},
     {0x00581BE0, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_NoCdFndInit_581BE0, "NoCdFnd init (0x581BE0; cdecl; ret 0)"},
-    {0x0058E4A0, {0x8A, 0x0D, 0x91, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58E4A0, "once-guard 0xA32A91 bit 1 (0x58E4A0; cdecl; ret 0)"},
-    {0x0058E5C0, {0x8A, 0x0D, 0x90, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58E5C0, "once-guard 0xA32A90 bit 1 (0x58E5C0; cdecl; ret 0)"},
-    {0x0058E6E0, {0x8A, 0x0D, 0x90, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58E6E0, "once-guard 0xA32A90 bit 2 (0x58E6E0; cdecl; ret 0)"},
-    {0x0058E8C0, {0x8A, 0x0D, 0x92, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58E8C0, "once-guard 0xA32A92 bit 1 (0x58E8C0; cdecl; ret 0)"},
-    {0x0058EA30, {0x8A, 0x0D, 0xC0, 0x2A, 0xA3}, (void *)S4R_OnceGuard_58EA30, "once-guard 0xA32AC0 bit 1 (0x58EA30; cdecl; ret 0)"},
     {0x0050D6A0, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CountedPointerArray_ReleaseEachAndClear, "game::unnamed::CountedPointerArray::ReleaseEachAndClear (0x50D6A0; thiscall; no arguments; ret 0)"},
     {0x00513F00, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CountedPointerArray_ReleaseEachAndClear, "game::unnamed::CountedPointerArray::ReleaseEachAndClear (0x513F00; thiscall; no arguments; ret 0)"},
     {0x00595810, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ConfigSection_StoreIntArray, "config::ConfigSection::StoreIntArray (0x595810; thiscall; ret 0xC)"},
@@ -6341,16 +6354,6 @@ static const hooks::Hook kHooks[] = {
     {0x0047B570, {0x53, 0x55, 0x8B, 0xD9, 0x56}, (void *)S4R_CWarriorBehavior_InReach, "game::roles::CWarriorBehavior::InReach (0x47B570; thiscall; ret 8)"},
     {0x00481230, {0x8B, 0x44, 0x24, 0x08, 0x8D}, (void *)S4R_ScriptArgChecks_PlayerHasTeam, "game::script::ScriptArgChecks::PlayerHasTeam (0x481230; cdecl; plain ret)"},
     {0x00481250, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_ScriptArgChecks_CellInMap, "game::script::ScriptArgChecks::CellInMap (0x481250; cdecl; plain ret)"},
-    {0x0048BEF0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterMeatCoalmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterMeatCoalmine (0x48BEF0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BF60, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterMeatGoldmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterMeatGoldmine (0x48BF60; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BFD0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterMeatIronmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterMeatIronmine (0x48BFD0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048C040, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterMeatSulfurmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterMeatSulfurmine (0x48C040; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048C0B0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterMeatStonemine, "game::ecosector::supply::CSupplyPriorityVar::RegisterMeatStonemine (0x48C0B0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048C120, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterFishCoalmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterFishCoalmine (0x48C120; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048C190, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterFishGoldmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterFishGoldmine (0x48C190; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048C200, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterFishIronmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterFishIronmine (0x48C200; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048C270, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterFishSulfurmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterFishSulfurmine (0x48C270; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048C2E0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterFishStonemine, "game::ecosector::supply::CSupplyPriorityVar::RegisterFishStonemine (0x48C2E0; cdecl; ret; static initializer wrapper with atexit)"},
     {0x004B16B0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CInternationalTrader_GetFlag, "game::trade::CInternationalTrader::GetFlag (0x4B16B0; stdcall; player; offset; ret 8; returns eax)"},
     {0x004B3010, {0x6A, 0x24, 0x6A, 0x23, 0x6A}, (void *)S4R_SpellConfigs_InitEffectsRoman, "config::SpellConfigs::InitEffectsRoman (0x4B3010; cdecl; plain ret; returns eax)"},
     {0x004B3100, {0x6A, 0x53, 0x6A, 0x44, 0x6A}, (void *)S4R_SpellConfigs_InitSoundEffectsRoman, "config::SpellConfigs::InitSoundEffectsRoman (0x4B3100; cdecl; plain ret; returns eax)"},
@@ -6380,18 +6383,9 @@ static const hooks::Hook kHooks[] = {
     {0x0043A9F0, {0x55, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CStorageBuildingRole_CountPilesNotStateZero, "game::roles::buildings::CStorageBuildingRole::CountPilesNotStateZero (0x43A9F0; thiscall; ret 0)"},
     {0x0043ABE0, {0x8B, 0x54, 0x24, 0x04, 0x8D}, (void *)S4R_CStorageBuildingRole_NextKeySet, "game::roles::buildings::CStorageBuildingRole::NextKeySet (0x43ABE0; thiscall; ret 4)"},
     {0x0044E3C0, {0xB9, 0x08, 0xC4, 0x72, 0x00}, (void *)S4R_CHJBMgr_StaticInit, "game::cheats::CHJBMgr static initializer (0x44E3C0; cdecl; ret 0)"},
-    {0x0048B470, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterCoalToolsmith, "game::ecosector::supply::CSupplyPriorityVar::RegisterCoalToolsmith (0x48B470; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048B4E0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterCoalIronmelt, "game::ecosector::supply::CSupplyPriorityVar::RegisterCoalIronmelt (0x48B4E0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048B550, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterCoalGoldmelt, "game::ecosector::supply::CSupplyPriorityVar::RegisterCoalGoldmelt (0x48B550; cdecl; ret; static initializer wrapper with atexit)"},
     {0x0048B5D0, {0x6A, 0x00, 0x6A, 0x00, 0x6A}, (void *)S4R_CSupplyPriorityVar_InitCoalAmmomakerhut, "game::ecosector::supply::CSupplyPriorityVar::InitCoalAmmomakerhut (0x48B5D0; cdecl; ret)"},
     {0x0048B640, {0x6A, 0x00, 0x6A, 0x00, 0x6A}, (void *)S4R_CSupplyPriorityVar_InitIronbarWeaponsmith, "game::ecosector::supply::CSupplyPriorityVar::InitIronbarWeaponsmith (0x48B640; cdecl; ret)"},
     {0x0048B6B0, {0x6A, 0x00, 0x6A, 0x00, 0x6A}, (void *)S4R_CSupplyPriorityVar_InitIronbarToolsmith, "game::ecosector::supply::CSupplyPriorityVar::InitIronbarToolsmith (0x48B6B0; cdecl; ret)"},
-    {0x0048B710, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterIronbarShipyard, "game::ecosector::supply::CSupplyPriorityVar::RegisterIronbarShipyard (0x48B710; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048B780, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterIronbarVehiclehall, "game::ecosector::supply::CSupplyPriorityVar::RegisterIronbarVehiclehall (0x48B780; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048B7F0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterLogAmmomakerhut, "game::ecosector::supply::CSupplyPriorityVar::RegisterLogAmmomakerhut (0x48B7F0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048B860, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterLogCharcoalmaker, "game::ecosector::supply::CSupplyPriorityVar::RegisterLogCharcoalmaker (0x48B860; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048B8D0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterLogSawmill, "game::ecosector::supply::CSupplyPriorityVar::RegisterLogSawmill (0x48B8D0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048B940, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterGrainAnimalranch, "game::ecosector::supply::CSupplyPriorityVar::RegisterGrainAnimalranch (0x48B940; cdecl; ret; static initializer wrapper with atexit)"},
     {0x0049AAA0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoSector_PopV198Word, "game::ecosector::CEcoSector::PopV198Word (0x49AAA0; thiscall; ret 4)"},
     {0x0049E100, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_EcoVector_InitFromTag, "game::ecosector::EcoVector::InitFromTag (0x49E100; thiscall; ret 4)"},
     {0x0049E720, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_EcoVector_ReleaseRange, "game::ecosector::EcoVector::ReleaseRange (0x49E720; stdcall; ret 8)"},
@@ -6432,21 +6426,6 @@ static const hooks::Hook kHooks[] = {
     {0x00580A80, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_CellProperty_EntityTask, "game::map::CellProperty::EntityTask (0x580A80; stdcall; ret 8; table tag 0x65 Entity Task)"},
     /* wave: ninth wave */
     {0x0047B4C0, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CWarriorBehavior_BlockInfluenceAboveTeam, "game::roles::CWarriorBehavior::BlockInfluenceAboveTeam (0x47B4C0; stdcall; ret 4)"},
-    {0x0048B5C0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterCoalAmmomakerhut, "game::ecosector::supply::CSupplyPriorityVar::RegisterCoalAmmomakerhut (0x48B5C0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048B630, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterIronbarWeaponsmith, "game::ecosector::supply::CSupplyPriorityVar::RegisterIronbarWeaponsmith (0x48B630; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048B6A0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterIronbarToolsmith, "game::ecosector::supply::CSupplyPriorityVar::RegisterIronbarToolsmith (0x48B6A0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048B9B0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterGrainDonkeyfarm, "game::ecosector::supply::CSupplyPriorityVar::RegisterGrainDonkeyfarm (0x48B9B0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BA20, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterGrainMill, "game::ecosector::supply::CSupplyPriorityVar::RegisterGrainMill (0x48BA20; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BA90, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterWaterBakery, "game::ecosector::supply::CSupplyPriorityVar::RegisterWaterBakery (0x48BA90; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BB00, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterWaterAnimalfarm, "game::ecosector::supply::CSupplyPriorityVar::RegisterWaterAnimalfarm (0x48BB00; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BB70, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterWaterDonkeyfarm, "game::ecosector::supply::CSupplyPriorityVar::RegisterWaterDonkeyfarm (0x48BB70; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BBE0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterWaterMeadmakerhut, "game::ecosector::supply::CSupplyPriorityVar::RegisterWaterMeadmakerhut (0x48BBE0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BC50, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterWaterTequilamakehut, "game::ecosector::supply::CSupplyPriorityVar::RegisterWaterTequilamakehut (0x48BC50; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BCC0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterBreadCoalmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterBreadCoalmine (0x48BCC0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BD30, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterBreadGoldmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterBreadGoldmine (0x48BD30; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BDA0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterBreadIronmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterBreadIronmine (0x48BDA0; cdecl; ret; static initializer wrapper with atexit)"},
-    {0x0048BE10, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterBreadSulfurmine, "game::ecosector::supply::CSupplyPriorityVar::RegisterBreadSulfurmine (0x48BE10; cdecl; plain ret)"},
-    {0x0048BE80, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterBreadStonemine, "game::ecosector::supply::CSupplyPriorityVar::RegisterBreadStonemine (0x48BE80; cdecl; plain ret)"},
     {0x004A4D90, {0x33, 0xC0, 0x56, 0x66, 0x8B}, (void *)S4R_CFutureEvents_Record_ApplyFlagsToObject, "CFutureEvents::Record::ApplyFlagsToObject (0x4A4D90; thiscall; plain ret)"},
     {0x004A4DD0, {0x8B, 0x51, 0x0C, 0x33, 0xC0}, (void *)S4R_CFutureEvents_Record_NotifyObjectIfFlagged, "CFutureEvents::Record::NotifyObjectIfFlagged (0x4A4DD0; thiscall; plain ret)"},
     {0x004A4E10, {0x8B, 0x41, 0x10, 0x8B, 0x51}, (void *)S4R_CFutureEvents_Record_ForwardToGlobal4B7850, "CFutureEvents::Record::ForwardToGlobal4B7850 (0x4A4E10; thiscall; plain ret; eax kept)"},

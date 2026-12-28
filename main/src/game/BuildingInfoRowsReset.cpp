@@ -26,11 +26,8 @@ constexpr uint32_t kTailClearDwords = 0x843u;
 
 const uintptr_t kCopyBytesCallee = 0x00423D30u;       /* cdecl (begin, end, dest), returns dest + length */
 const uintptr_t kCopyDwordsCallee = 0x00417E80u;      /* cdecl (begin, end, dest), returns dest + length */
-const uintptr_t kSetterBytesCallee = 0x00423B50u;     /* thiscall (this, a, b), ret 8: no effect */
-const uintptr_t kSetterDwordsCallee = 0x00417E00u;    /* thiscall (this, a, b), ret 8: no effect */
 
 typedef uintptr_t (CC_CDECL *MaskCopyRangeFn)(uintptr_t begin, uintptr_t end, uintptr_t dest);
-typedef void (CC_THISCALL *MaskSetterFn)(void *self, uintptr_t a, uintptr_t b);
 
 void ZeroDwords(void *first, uint32_t count)
 {
@@ -40,12 +37,12 @@ void ZeroDwords(void *first, uint32_t count)
     }
 }
 
-/* the clear of one vector header: copy [end, end) to begin, the stub setter on the header, end = the copy's result */
-void ClearMaskList(BuildingMaskList &list, uintptr_t copyCallee, uintptr_t setterCallee)
+/* the clear of one vector header: copy [end, end) to begin, end = the copy's result (the original also calls a setter
+   without effect on the header, 0x423B50 or 0x417E00) */
+void ClearMaskList(BuildingMaskList &list, uintptr_t copyCallee)
 {
     const uintptr_t endBefore = list.end;
     const uintptr_t result = reinterpret_cast<MaskCopyRangeFn>(copyCallee)(endBefore, endBefore, list.begin);
-    reinterpret_cast<MaskSetterFn>(setterCallee)(&list, result, endBefore);
     list.end = static_cast<uint32_t>(result);
 }
 
@@ -53,15 +50,15 @@ void ResetRecord(BuildingFootprint &record)
 {
     ZeroDwords(&record, kHeaderClearDwords);
 
-    ClearMaskList(record.byteList2C0, kCopyBytesCallee, kSetterBytesCallee);
-    ClearMaskList(record.siteMask, kCopyDwordsCallee, kSetterDwordsCallee);
-    ClearMaskList(record.heightMask, kCopyDwordsCallee, kSetterDwordsCallee);
-    ClearMaskList(record.mask2F0, kCopyDwordsCallee, kSetterDwordsCallee);
-    ClearMaskList(record.mask300, kCopyDwordsCallee, kSetterDwordsCallee);
-    ClearMaskList(record.mask310, kCopyDwordsCallee, kSetterDwordsCallee);
-    ClearMaskList(record.mask320, kCopyDwordsCallee, kSetterDwordsCallee);
-    ClearMaskList(record.mask330, kCopyDwordsCallee, kSetterDwordsCallee);
-    ClearMaskList(record.mask340, kCopyDwordsCallee, kSetterDwordsCallee);
+    ClearMaskList(record.byteList2C0, kCopyBytesCallee);
+    ClearMaskList(record.siteMask, kCopyDwordsCallee);
+    ClearMaskList(record.heightMask, kCopyDwordsCallee);
+    ClearMaskList(record.mask2F0, kCopyDwordsCallee);
+    ClearMaskList(record.mask300, kCopyDwordsCallee);
+    ClearMaskList(record.mask310, kCopyDwordsCallee);
+    ClearMaskList(record.mask320, kCopyDwordsCallee);
+    ClearMaskList(record.mask330, kCopyDwordsCallee);
+    ClearMaskList(record.mask340, kCopyDwordsCallee);
 }
 
 } /* namespace */

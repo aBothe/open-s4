@@ -25,33 +25,54 @@ instruction or a data word of the DLL holds (the hook table and the wipe tables 
 header). `--list <category>` prints the addresses with their source files, `--check` fails when a figure is above
 `tools/independence_baseline.json`, `--update` lowers the baseline. Each step runs `--update` and records its figures here.
 
-| Figure | 2026-12-29 (start) |
-|---|---|
-| code addresses | 760 |
-| vtable addresses | 351 |
-| data addresses written | 3735 |
-| data addresses only read | 449 |
-| data addresses only passed around | 365 |
-| constants (`.rdata`, initialised `.data` never written) | 1140 |
-| import slots | 404 |
-| addresses the sources write as literals | 4593 |
-| wipe allow list | 6949 functions |
+| Figure | step 0 | step 1 |
+|---|---|---|
+| code addresses | 4602 | 729 |
+| vtable addresses | 351 | 351 |
+| data addresses written | 4294 | 3784 |
+| data addresses only read | 445 | 442 |
+| data addresses only passed around | 1165 | 1162 |
+| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 |
+| import slots | 410 | 410 |
+| addresses the sources write as literals | 5413 | 5413 |
+| wipe allow list | 6949 functions | 2073 functions |
 
-The data figures count every field the compiler folded into an address, so they are higher than the number of globals.
-A data word of the DLL counts only when the sources write that number (strings and library tables look like addresses).
+The figures also count what the exe's static initializers reference for as long as the exe runs them (the step-0 column
+was recounted that way, so it differs from the first measurement). The data figures count every field the compiler folded
+into an address, so they are higher than the number of globals. A data word of the DLL counts only when the sources write
+that number (strings and library tables look like addresses).
 
-The allow list's former "static initializer" row (4879 functions) is: 3624 initializer glue functions (the entries of
-the table, their constructor stubs and `atexit` registrars), 1210 `atexit` destructors, 16 STL helpers and 29 helpers
-never rebuilt.
+At step 0 the allow list held 4879 "static initializer" rows: 3624 initializer glue functions (the entries of the table,
+their constructor stubs and `atexit` registrars), 1210 `atexit` destructors, 16 STL helpers and 29 helpers never rebuilt.
+They are gone. The "C runtime" row rose by 3 in step 1: four stubs behind the `_initterm` thunk (`0x5B08A6` to
+`0x5B08C1`) were kept alive as part of that thunk's row, and are listed by themselves since the thunk is hooked.
 
 ## Steps
 
-1. Wipe test: trap all original code outside the hooks and an allow list, to measure what still runs.
-3. Port what is left and replace the STL instances by containers of the same layout.
-4. Take over globals and constants by the rules above.
-5. Run our own initialisers.
-6. Real C++ classes with `virtual` methods, one hierarchy at a time.
-7. Own executable, then own DLLs.
+0. Measure (done).
+1. Start-up: our own initializers and `atexit` destructors (done, below).
+2. Runtime: our own CRT imports and layout-compatible containers, until the exe's wipe allow list is empty.
+3. Globals into our variables, one whole structure at a time.
+4. Real C++ classes with `virtual` methods, one hierarchy at a time.
+5. Constants in the code; large tables read from the exe file.
+6. S4Rebuild.exe with its own entry point, which never maps S4_Main.exe as executable.
+
+## Start-up (step 1)
+
+The CRT's `_initterm` thunk (`0x5B08A0`) is hooked: for the C++ initializer table (`0x625000`) the DLL runs
+`RunStaticInitialisers` instead, in table order, and registers its own destructors with `atexit`.
+`tools/gen_initialisers.py` writes `main/src/startup/InitialiserList.inc` from the exe, the hook table and the config
+variables; 20 functions it cannot write are by hand (`startup/CustomInitialisers_*.cpp`). The objects are constructed at
+their old addresses.
+
+Checked against the original initializers (`S4REBUILD_SKIP` of the hook):
+
+- `.data` dumped at `WinMain` entry: the dwords that differ are heap pointers, addresses inside the DLL and the objects of
+  the old XML parser (below), apart from the empty-allocator bytes of three containers, which the original copies from
+  unwritten memory: 0x40 at `0x6829E0` and `0x682A08` (a stack slot), 0xCF at `0x794F20` (the top byte of `ecx`).
+- `atexit` list: 1250 destructors against 1263. Missing are 7 that are a plain `ret` and 6 of the XML objects. The 267
+  entries whose function is hooked stand at the same positions; the others are matched by count only.
+- Seed traces of roman01 and dark-test are identical.
 
 ## Data wipe test (the list of what still reads the exe's data)
 
@@ -67,13 +88,13 @@ First run (2026-12-28, roman01, 50 ms, seed trace unchanged): 2266 dwords access
 to-do list. Allowed: RTTI type descriptors, and dwords that are not zero in the file with no write seen (a sample, so a
 table written only on an untested path would be listed wrongly). From the two seed trace maps (roman01 and dark-test,
 2026-12-29): 2861 dwords accessed, 104 allowed, 2757 to do, of which 2738 are zero in the file (globals and static
-objects, points 3 and 4) and 19 are initialised and written. Menus, saving and loading are not in these logs.
+objects, steps 3 and 5) and 19 are initialised and written. Menus, saving and loading are not in these logs.
 
 `tools/datastructures.py` groups the accessed dwords by the nearest address the sources name (a guess at structure
-boundaries): 299 groups. The largest, which is the order for point 3: 0x7DB3D0 (CEcoManager, 537 dwords), 0x9041D0
+boundaries): 299 groups. The largest, which is the order for step 3: 0x7DB3D0 (CEcoManager, 537 dwords), 0x9041D0
 (CTiling, 248), 0x9A469C (174), 0x695CC0 (CEcoSectorManager, 165), 0x873E09 (160).
 
-## Wipe test (point 4)
+## Wipe test
 
 `S4REBUILD_WIPE=1` (no skipped hooks) fills every function of the exe with `int3`: hooked ones behind the 5-byte jump,
 the others whole, unless they are on the allow list. That is 1.62 MB. The crash logger reports a hit. The reduced test set
@@ -88,13 +109,12 @@ What still runs original code of the exe (functions on the list):
 
 | Reason | Functions |
 |---|---|
-| static initializers, run by the original C runtime (they construct the globals: point 5) | 4879 |
-| MSVC6 C runtime and unwind code | 1345 |
+| MSVC6 C runtime and unwind code | 1348 |
 | import thunks | 551 |
 | MSVC6 STL and iostream instances | 33 |
 | `CNameValueMap` destructor (only frees an STL tree) | 1 |
 
-The first three rows are taken whole from the exe. The last two hold only what the test set reaches: a function on a path
+The first two rows are taken whole from the exe. The last two hold only what the test set reaches: a function on a path
 no test takes is wiped without being listed, so a run outside the set can still hit one. `learn` mode finds it.
 
 ### The engine DLLs
@@ -106,9 +126,7 @@ never rebuilt**, mostly in EconomyAI (37), MapAccess (9, `MA_OpenMapFile` among 
 marked `not rebuilt yet` in `Allow1516.inc` are the to-do list; the mark is mechanical (no import, thunk or STL trait), so
 some may turn out to be library code.
 
-Limits: the reasons are assigned by category. "Static initializer" covers everything reachable from the initializer
-table, whether a test reaches it or not, so it can hide helpers that were never rebuilt. The original `SoundEngine.dll`
-path was not run.
+Limits: the reasons are assigned by category. The original `SoundEngine.dll` path was not run.
 
 Not trapped at all:
 
@@ -118,9 +136,9 @@ Not trapped at all:
 | `SoundEngine.dll` | not loaded: miniaudio replaces it (its wipe applies only when the original is used) |
 | `binkw32.dll`, `mss32.dll`, `DbgHelp.dll`, system DLLs | third party |
 
-The data is not trapped: that needs the constants and globals of point 5.
+The data is not trapped: that needs the constants and globals of steps 3 and 5.
 
-## Constants in the code (point 5, first step)
+## Constants in the code (first part of step 5)
 
 About 220 format strings, names, file names and keys are now string literals.
 Matching text alone does not make a replacement safe; two
@@ -132,7 +150,7 @@ traps broke it, both found only by a save and load round trip:
 
 Open: the remaining constants (numbers, tables), and all globals.
 
-## Globals in our variables (point 5)
+## Globals in our variables (step 3)
 
 `tools/movable.py <S4_Main.exe>` picks globals that look standalone: of the 1985 addresses in the zero-filled area that
 the sources name, the scalar ones with one type, no other use nearby, no original code or data naming them and no base address shortly before. Four moved: `CAIResourceMap::StepCount` and `CachedThreshold`,
@@ -150,10 +168,10 @@ cost of this point: most of the area is arrays and objects reached from a base, 
 
 A static survey found 282 exe vtables written by rebuilt code (97 hierarchies). Apart from import thunks and the C/C++
 runtime, every slot target of those vtables has a hook on 1516, so converting a hierarchy to C++ virtual classes does not
-wait for porting. What it waits for: the original static initializers and runtime that still store these vtables, and a
-layout check per class so that saves stay compatible.
+wait for porting. What it waits for: the initializers and the runtime still storing these vtables, and a layout
+check per class so that saves stay compatible.
 
-## Pilot: the add-on classes (point 6)
+## Pilot: the add-on classes (step 4)
 
 `IExtraCD` <- `CExtraCD` <- `CMissionCD`, `CAddOn`, `CMissionCD2`, `CMissionCD3` no longer depend on the original for
 their code, vtables, construction or constants. Each class has `Create()` (`new`), owns its pointer, and carries its

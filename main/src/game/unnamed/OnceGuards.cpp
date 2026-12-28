@@ -48,38 +48,3 @@ void CC_CDECL S4R_OnceGuard_501AE0(void)
     RunOnceGuard(0x007D2818u, 0x01, 0x007D2820u, 0x00431300u);
     S4R_NO_TAIL_JUMP();
 }
-
-/* 0x58E4A0 (cdecl, no arguments; ret 0) */
-void CC_CDECL S4R_OnceGuard_58E4A0(void)
-{
-    RunOnceGuard(0x00A32A91u, 0x01, 0x00A32B30u, 0x0058C4B0u);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x58E5C0 (cdecl, no arguments; ret 0) */
-void CC_CDECL S4R_OnceGuard_58E5C0(void)
-{
-    RunOnceGuard(0x00A32A90u, 0x01, 0x00A32AC8u, 0x005915C0u);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x58E6E0 (cdecl, no arguments; ret 0) */
-void CC_CDECL S4R_OnceGuard_58E6E0(void)
-{
-    RunOnceGuard(0x00A32A90u, 0x02, 0x00A32A68u, 0x0058E700u);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x58E8C0 (cdecl, no arguments; ret 0) */
-void CC_CDECL S4R_OnceGuard_58E8C0(void)
-{
-    RunOnceGuard(0x00A32A92u, 0x01, 0x00A32B08u, 0x0058E8E0u);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x58EA30 (cdecl, no arguments; ret 0) */
-void CC_CDECL S4R_OnceGuard_58EA30(void)
-{
-    RunOnceGuard(0x00A32AC0u, 0x01, 0x00A32A98u, 0x0058EA50u);
-    S4R_NO_TAIL_JUMP();
-}

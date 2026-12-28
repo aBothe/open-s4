@@ -1,0 +1,135 @@
+/* startup/CustomInitialisers_1.cpp - the static initializers and atexit destructors of S4_Main.exe that the generator cannot
+   write (InitialiserList.inc declares them), first part; see CustomInitialisers_2.cpp. */
+
+#include "startup/StaticInitialisers.hpp"
+#include "msvc6_ehvec.h"
+#include "msvc6_msvcp.h"
+#include "msvc6_string.h"
+#include "UnwindGuard.hpp"
+#include "util/BlockPool.hpp"
+#include "game/CPlayerGameData.hpp"
+#include "game/buildings/CBuildingLists.hpp"
+#include "game/persistence/CPersistenceRegistry.hpp"
+#include "game/simulation/CDecoObjects.hpp"
+
+namespace {
+
+/* the empty text "" of the game's data (0x6829C4) */
+const char *EmptyText()
+{
+    return reinterpret_cast<const char *>(0x006829C4u);
+}
+
+/* the fields of a std::string the stub writes directly, without _Tidy; the allocator byte has no value */
+void ZeroString(msvc6::MsvcString &object)
+{
+    object.allocator = 0;
+    object.ptr = 0;
+    object.len = 0;
+    object.res = 0;
+}
+
+/* a global std::string: the empty allocator, _Tidy(false), then the text */
+void AssignGlobalString(uint32_t address, const char *text)
+{
+    msvc6::MsvcString &object = GAME_VAR(msvc6::MsvcString, address);
+    object.InitEmpty();
+    object.Assign(text);
+}
+
+} // namespace
+
+/* 0x004BCB40 (cdecl, no arguments; ret 0): the map file names of the campaigns, the strings at 0x7B4320 .. 0x7B4370 */
+void CC_CDECL Initialise_004BCB40()
+{
+    ZeroString(GAME_VAR(msvc6::MsvcString, 0x007B4320u));
+    GAME_VAR(msvc6::MsvcString, 0x007B4320u).Assign("Map\\Campaign\\ao_roman%01i.map");
+    AssignGlobalString(0x007B4330u, "Map\\Campaign\\ao_viking%01i.map");
+    AssignGlobalString(0x007B4340u, "Map\\Campaign\\ao_maya%01i.map");
+    AssignGlobalString(0x007B4350u, "Map\\Campaign\\ao_settle%01i.map");
+    AssignGlobalString(0x007B4360u, "Map\\Campaign\\ao_trojan%02i.map");
+    AssignGlobalString(0x007B4370u, "Map\\Campaign\\ao_bonus.map");
+}
+
+/* 0x00408640 (cdecl, no arguments; ret 0): the persistence registry tree is destroyed (the original's 0x408650) */
+void CC_CDECL Destroy_00408640()
+{
+    msvc6::TreeDestroy(game::persistence::PersistenceRegistry(), game::persistence::PersistenceRegistryNilSlot(),
+                       game::persistence::PersistenceRegistryNilRefs());
+}
+
+/* 0x0040DF70 (cdecl, no arguments; ret 0): the deco object pool's chunks are released (the stub's jump 0x40E0F0 reaches util::BlockPool::ReleaseChunks) */
+void CC_CDECL Destroy_0040DF70()
+{
+    S4R_BlockPool_ReleaseChunks(&game::simulation::CDecoObjects::Instance().pool);
+}
+
+/* 0x00423E20 (cdecl, no arguments; ret 0): the building lists' pool chunks are released (the stub's jump 0x423E90 reaches util::BlockPool::ReleaseChunks) */
+void CC_CDECL Destroy_00423E20()
+{
+    S4R_BlockPool_ReleaseChunks(&game::buildings::CBuildingLists::Instance().pool);
+}
+
+/* 0x0046B5D0 (cdecl, no arguments; ret 0): the ship pool's chunks are released (the stub's jump 0x46B790 reaches util::BlockPool::ReleaseChunks) */
+void CC_CDECL Destroy_0046B5D0()
+{
+    S4R_BlockPool_ReleaseChunks(&util::BlockPool::Instance());
+}
+
+namespace
+{
+/* 0x487EC0 (thiscall; a plain ret): the elements own nothing */
+void CC_THISCALL DestroyNothing(void *) {}
+}
+
+/* 0x00487EE0 (cdecl, no arguments; ret 0): 15 elements of 16 bytes at 0x7792F8 are destroyed; the element destructor 0x487EC0 is a plain ret */
+void CC_CDECL Destroy_00487EE0()
+{
+    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007792F8u, 16, 15, DestroyNothing);
+}
+
+/* 0x004D18C0 (cdecl, no arguments; ret 0): once per run, 3 std::string elements of 16 bytes at 0x7B7758 are destroyed */
+void CC_CDECL Destroy_004D18C0()
+{
+    if (!startup::FirstDestruction(0x007B76E0u, 0x01))
+        return;
+    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B7758u, 16, 3, msvcp_string_dtor);
+}
+
+/* 0x004E2A40 (cdecl, no arguments; ret 0): once per run, 11 std::string elements of 16 bytes at 0x7B8A28 are destroyed */
+void CC_CDECL Destroy_004E2A40()
+{
+    if (!startup::FirstDestruction(0x007B8A20u, 0x01))
+        return;
+    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B8A28u, 16, 11, msvcp_string_dtor);
+}
+
+/* 0x004E8040 (cdecl, no arguments; ret 0): once per run, 9 std::wstring elements of 16 bytes at 0x7B8BA8 are destroyed */
+void CC_CDECL Destroy_004E8040()
+{
+    if (!startup::FirstDestruction(0x007B8B73u, 0x40))
+        return;
+    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B8BA8u, 16, 9, msvcp_wstring_dtor);
+}
+
+/* 0x004F1010 (cdecl, no arguments; ret 0): once per run, 9 CPlayerGameData elements of 0x90 bytes at 0x7D1B60 are destroyed */
+void CC_CDECL Destroy_004F1010()
+{
+    if (!startup::FirstDestruction(0x007D19A8u, 0x01))
+        return;
+    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007D1B60u, 0x90, 9, S4R_CPlayerGameData_FreeSlotList);
+}
+
+/* 0x004F6890 (cdecl, no arguments; ret 0): the global log stream at 0x7D2738 is constructed (basic_ofstream, thiscall, with the hidden virtual-base flag 1 of the import; the import pops it) */
+void CC_CDECL Initialise_004F6890()
+{
+    ((void (CC_THISCALL *)(void *, int32_t))IAT_PTR(0x005C1490u))(reinterpret_cast<void *>(0x007D2738u), 1);
+}
+
+/* 0x004F68B0 (cdecl, no arguments; ret 0): the stream constructed at 0x7D2738 is destroyed through the address 0x7D2790 the listing passes (the basic_ofstream destructor, then the basic_ios one) */
+void CC_CDECL Destroy_004F68B0()
+{
+    ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C148Cu))(reinterpret_cast<void *>(0x007D2790u));
+    msvcp_basic_ios_dtor(reinterpret_cast<void *>(0x007D2790u));
+}
+
