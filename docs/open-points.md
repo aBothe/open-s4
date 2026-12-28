@@ -559,3 +559,5 @@ Two intermittent ones were seen earlier: after loading a save (a bad sprite inde
 random map (a bad id reaching `game::ai::AttachRecord` 0x508400 from the AI event handler). On the current build nine load
 tests and eight random-map tests ran clean. Neither cause is proven; two related defects were fixed in between
 (AddObjectRecord calling 0x41A2A0 without the pile, the 0x49E210 hook freeing at a wrong offset).
+With a temporary trace for ids above 0xFFFF in `CAIMain::Event`, five replays of seed 643405 ran clean and the trace
+did not fire.
