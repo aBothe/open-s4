@@ -17,6 +17,7 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "engine/ExeWipe.hpp"
 #include "engine/ExeImage.hpp"
 #include "game/info/LoadBuildingInfoXml.hpp"
 #include "game/roles/GoalTableConstruct.hpp"
@@ -8337,6 +8338,12 @@ static void InstallHooks()
         }
     }
     unsigned ok = 0, skipped = 0, trapped = 0, unmapped = 0;
+    /* S4REBUILD_WIPE=1: the bodies of the rebuilt functions become int3 (docs/independence.md). Not with skipped
+       hooks, which run the original, and only for the build the function starts were taken from. */
+    char wipeFlag[8] = "";
+    const bool wipe = GetEnvironmentVariableA("S4REBUILD_WIPE", wipeFlag, sizeof wipeFlag) && wipeFlag[0] == '1' &&
+                      skip[0] == '\0' && engine::RunningExeBuild() == engine::ExeBuild::Reference;
+    unsigned wipedBytes = 0;
     for (size_t i = 0; i < HOOK_COUNT; i++) {
         if (IsListed(skip, kHooks[i].name)) {
             SwitchWrappersToVtable(kHooks[i].original);
@@ -8360,13 +8367,17 @@ static void InstallHooks()
             unmapped++;
             continue;
         }
-        if (Patch(at, target))
+        if (Patch(at, target)) {
             ok++;
-        else
+            if (wipe)
+                wipedBytes += engine::ExeWipe::WipeBody(at);
+        } else
             S4R_Log("FAILED to install %s at %08X", kHooks[i].name, (unsigned)kHooks[i].original);
     }
     SwitchSkippedWrappers(skip);
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
+    if (wipe)
+        S4R_Log("wipe test: %u bytes of rebuilt functions in the exe filled with int3", wipedBytes);
     if (engine::RunningExeBuild() == engine::ExeBuild::Mapped)
         S4R_Log("mapped exe build: %u hooks left out, %u address constants unresolved", unmapped,
                 (unsigned)engine::UnresolvedExeAddresses());
@@ -8418,7 +8429,9 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
         code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_STACK_OVERFLOW && code != EXCEPTION_INT_DIVIDE_BY_ZERO &&
         code != 0xE06D7363 &&
         /* an int3 inside GfxEngine's code: the wiped original code ran (S4REBUILD_GFXWIPE) */
-        !(code == EXCEPTION_BREAKPOINT && reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress) - 0x18C01000u < 0x2F03Au))
+        !(code == EXCEPTION_BREAKPOINT && reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress) - 0x18C01000u < 0x2F03Au) &&
+        /* an int3 inside the exe: a wiped function body ran (S4REBUILD_WIPE) */
+        !(code == EXCEPTION_BREAKPOINT && reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress) - 0x401000u < 0x1BF737u))
         return EXCEPTION_CONTINUE_SEARCH;
     if (count++ >= 200)
         return EXCEPTION_CONTINUE_SEARCH;

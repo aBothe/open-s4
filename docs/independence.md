@@ -79,3 +79,12 @@ The exe is `A:\Programs\Die Siedler IV\Exe\S4_Main_1508.exe`; start it with `S4R
 the `ddraw.dll` wrapper and, unlike 1516, the game CD: it checks for it at startup. The check is not to be bypassed, so
 the rebuilt `WinMain` stays unhooked on 1508. With the hooks installed the game starts and reaches the check without a
 fault. Not yet run past it.
+
+## Wipe test (point 4)
+
+`S4REBUILD_WIPE=1` (1516, no skipped hooks) fills every rebuilt function of the exe behind its 5-byte jump, up to the
+next function start (`tools/funcstarts.py`), with `int3`: 1.48 MB. The crash logger reports a hit. The reduced test set
+passes with it on.
+
+This stage only traps what is hooked. Still open: trapping the rest of `.text` too, with an allow list that gives a
+reason for every entry (library code, functions not rebuilt), and the same for the data.
