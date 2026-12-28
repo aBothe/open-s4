@@ -165,7 +165,7 @@ public:
     Record records[RecordCount];
 };
 
-void CC_THISCALL S4R_CFutureEvents_DtorBody(CFutureEvents *self); /* 0x4A48D0 */
+CFutureEvents *CC_THISCALL S4R_CFutureEvents_DtorBody(CFutureEvents *self); /* 0x4A48D0 */
 void *CC_THISCALL S4R_CFutureEvents_DeletingDestructor(CFutureEvents *self, uint8_t flags); /* 0x4A48A0 */
 void CC_THISCALL S4R_CFutureEvents_DeleteSubobjectAt4(CFutureEvents *self); /* 0x4A48E0 */
 void CC_STDCALL S4R_CFutureEvents_Load(CFutureEvents *self, void *stream); /* 0x4A4C50 */

@@ -555,7 +555,8 @@ void CC_THISCALL S4R_CFutureEvents_DeleteSubobjectAt4(CFutureEvents *self)
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_THISCALL S4R_CFutureEvents_DtorBody(CFutureEvents *self) /* 0x4A48D0 */
+CFutureEvents *CC_THISCALL S4R_CFutureEvents_DtorBody(CFutureEvents *self) /* 0x4A48D0; the original leaves this in eax */
 {
     self->DtorBody();
+    return self;
 }
