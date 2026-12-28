@@ -16,6 +16,7 @@
  */
 
 #include "s4.h"
+#include "engine/ForBuild.hpp"
 #include "lua/LuaCore.hpp"
 #include "game/CTutorial.hpp"
 #include "game/map/Landscape.hpp"
@@ -35,8 +36,11 @@ SLuaHolder *CurrentLuaHolder()
     return CGameScriptManager::OfGameRun()->lua;
 }
 
-/* the number of flags of the tutorial's flag table (0x7B4120): a flag is changed only below this (0xB8B) */
-constexpr int32_t kTutorialFlagCount = 0xB8B;
+/* the number of flags of the tutorial's flag table (0x7B4120): a flag is changed only below this (0xB8B in 2.50.1516, 0xB61 in 2.50.1508) */
+int32_t TutorialFlagCount()
+{
+    return engine::ForBuild<int32_t>(0xB8B, 0xB61);
+}
 
 /* the loop of 0x486F80 (lowest 1) and of 0x487010 / 0x487090 (lowest 0): every argument that exists is read in turn (the test
    lua_getparam(index) != 0 comes first, after the holder is selected), and its flag is cleared when lowest <= n < 0xB8B */
@@ -48,7 +52,7 @@ void ClearArgumentFlags(SLuaHolder *holder, int32_t lowest)
             break;
         }
         const int32_t flag = ReadIntArgument(holder, index);
-        if (flag >= lowest && flag < kTutorialFlagCount) {
+        if (flag >= lowest && flag < TutorialFlagCount()) {
             CTutorial::ClearFlag(static_cast<uint32_t>(flag));
         }
     }

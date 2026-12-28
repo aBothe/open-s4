@@ -10,6 +10,7 @@
  * Every function documents the original address it replaces.
  */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "io/FileLookup.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
@@ -412,11 +413,11 @@ ATOM CC_CDECL S4R_RegisterWindowClass(HINSTANCE hInstance)
 /* 0x4ebd70 - register the static configuration tables, then the command line */
 bool CC_CDECL S4R_RegisterConfigTables()
 {
-    static const struct { uintptr_t table; int count; } tables[] = {
+    const struct { uintptr_t table; int count; } tables[] = {
         {EXE_ADDRESS(0x005DCF20), 0x17B}, {EXE_ADDRESS(0x005DDAF8), 0x123}, {EXE_ADDRESS(0x005DC9D0), 0x060}, {EXE_ADDRESS(0x005DCCD0), 0x012},
         {EXE_ADDRESS(0x005DF550), 0x02B}, {EXE_ADDRESS(0x005DC720), 0x056}, {EXE_ADDRESS(0x005DF6A8), 0x1B2}, {EXE_ADDRESS(0x005E0438), 0x006},
         {EXE_ADDRESS(0x005F4E90), 0x00E}, {EXE_ADDRESS(0x005E0610), 0x06D}, {EXE_ADDRESS(0x005E8588), 0x042}, {EXE_ADDRESS(0x005E8158), 0x086},
-        {EXE_ADDRESS(0x005E0978), 0x77E}, {EXE_ADDRESS(0x005E4568), 0x77F}, {EXE_ADDRESS(0x005DCEB0), 0x011},
+        {EXE_ADDRESS(0x005E0978), engine::ForBuild(0x77E, 0x755)}, {EXE_ADDRESS(0x005E4568), engine::ForBuild(0x77F, 0x756)}, {EXE_ADDRESS(0x005DCEB0), 0x011},
     };
 
     config::CConfigManager::Current() = S4R_GetConfig();

@@ -1,5 +1,6 @@
 /* resources/CTextManager.cpp - CTextManager: the constructor (0x4F4ED0). */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "resources/CTextManager.hpp"
 #include "io/CFile.hpp"
@@ -12,8 +13,11 @@ using msvc6::CatchTypeFrame; /* the CATCH_TYPE_TRY macro names it unqualified */
 
 namespace resources {
 
-/* the table of the text file: 0xEFC entries of 4 bytes (0x3BF0 bytes), zeroed when first allocated */
-constexpr uint32_t kTableBytes = 0x3BF0;
+/* the table of the text file: 0xEFC entries of 4 bytes (0x3BF0 bytes; 0xEAA entries on 2.50.1508), zeroed when first allocated */
+static uint32_t TableBytes()
+{
+    return engine::ForBuild<uint32_t>(0x3BF0u, 0x3AA8u);
+}
 
 /* the try block of Load (0x4F5250): the file is opened, the table is allocated when it is null, the file's size is taken and a
    buffer of that size is read. Returns false when a CBBFileException was thrown: the original's catch resumes after the try, and
@@ -25,8 +29,8 @@ static bool __attribute__((noinline)) TryReadTextFile(CTextManager *self, io::CF
     if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
         S4R_CFileEx_OpenC(FileEx_Base(file), path, 6, 0, FILEEX_H, 0x5C);
         if (self->table == nullptr) {
-            self->table = util::NewBytes<uint32_t>(kTableBytes);
-            __builtin_memset(self->table, 0, kTableBytes);
+            self->table = util::NewBytes<uint32_t>(TableBytes());
+            __builtin_memset(self->table, 0, TableBytes());
         }
         *size       = static_cast<int32_t>(S4R_CFileEx_GetSize(file));
         *buffer     = util::NewBytes<uint8_t>(static_cast<size_t>(*size));
@@ -96,8 +100,8 @@ CTextManager *CTextManager::Construct(int language)
    never reads that slot again, so a local does the same here. */
 bool CTextManager::ExtractStrings(const uint8_t *data, int32_t length, bool append)
 {
-    constexpr int32_t kVersion = 0x15;
-    constexpr int32_t kCount = 0xEFC;
+    const int32_t kVersion = engine::ForBuild<int32_t>(0x15, 0xF);
+    const int32_t kCount = engine::ForBuild<int32_t>(0xEFC, 0xEAA);
 
     bool ok = true;
     const bool padMissing = !append;

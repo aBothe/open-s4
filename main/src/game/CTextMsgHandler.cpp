@@ -15,6 +15,7 @@
  * 0x7D20E8). Their timers run down every 20th tick (HandleEvent, event 0x15).
  */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "resources/CTextManager.hpp"
 #include "config/CConfigManager.hpp"
@@ -109,7 +110,7 @@ static char *FormatText(const char *fmt, va_list ap)
 /* 0x4F3200 */
 const char *CTextMsgHandler::GetKey(unsigned textId)
 {
-    if (textId >= 0xEFC)
+    if (textId >= static_cast<unsigned>(engine::ForBuild<int>(0xEFC, 0xEAA)))
         return "<INVALID>"; /* "<INVALID>" */
     return *(const char *const *)((const char *)KeyTable() + textId * 8);
 }
@@ -122,7 +123,7 @@ int CTextMsgHandler::TextIdByKey(const char *name)
 {
     if (name == nullptr || *name == '\0')
         return -1;
-    for (unsigned id = 0; id < 0xEFCu; id++) {
+    for (unsigned id = 0; id < engine::ForBuild(0xEFCu, 0xEAAu); id++) {
         const char *a = name;
         const char *b = GetKey(id);
         while (*a != '\0' && *a == *b) {
@@ -225,7 +226,7 @@ bool CTextMsgHandler::ShowChat(const char *text, int player)
 /* 0x4F5B10 */
 bool CTextMsgHandler::ShowText(const char *text, int player, int x, int y, int force)
 {
-    SGameMessage *m = NewMessage(0xEFC, player);
+    SGameMessage *m = NewMessage(engine::ForBuild<int>(0xEFC, 0xEAA), player);
     m->cls   = PlayerClass(player);
     m->timer = -1;
     m->posX  = x;

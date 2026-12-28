@@ -63,8 +63,11 @@ before any other initialiser. Use sites stay as they are. So far the translation
 - Table: `tools/mapaddresses.py <1516 exe> <other exe> main/src --header main/src/engine/versions/<name>.inc`. The DLL
   picks it by the exe's time stamp; hook addresses must be listed exactly. An exe without a table gets no hooks. A code
   address is listed only if the code there matches.
-- On 1508, 6515 of 7252 hooks install; the other 737 are in `gold1508-left-out.txt`. 3 address constants of the DLL
-  have no 1508 address, each in code that stays out.
+- On 1508, 7058 of 7252 hooks install; the other 194 are in `gold1508-left-out.txt`. No address constant of the DLL is
+  unresolved.
+- Functions the matcher cannot pair (they differ, or have a twin) are paired by hand in `tools/versions/Gold1508Seeds.txt`
+  (`mapaddresses.py --seed`). `tools/diffmapped.py` proposes candidates, shows two listings side by side (`--show`) and
+  checks pairs against the table (`--check`).
 - Verified statically: `tools/checkmapped.py build/objs.rsp main/src/engine/versions/Gold1508.inc [list]` reads the
   compiled objects, and lists the hooks whose code reaches an address the table lacks, directly or through calls and
   data tables. The list is `engine/versions/Unsafe1508.inc`; regenerate it after changing code. Calls through vtables
@@ -79,19 +82,22 @@ before any other initialiser. Use sites stay as they are. So far the translation
 
 ## Differences in 1508 (point 3)
 
-All are handled by leaving hooks out, so that the original 1508 code runs; none needs a per-version lookup so far.
+Where the difference is understood, the rebuilt code branches: `engine::ForBuild(<1516>, <1508>)` for a number
+(`engine/ForBuild.hpp`), `engine::RunningExeBuild()` for a small difference in behaviour. The rest is still left out,
+so the original 1508 code runs.
 
-| Difference | Why its hooks stay out |
+| Difference | Handling |
 |---|---|
-| Mission CD 3 classes (not in 1508) | no matching function; where their code equals a Mission CD 2 twin, the address goes to the twin only (`mapaddresses.py`) |
-| shifted text and dialog IDs | the ID is part of the instruction, so the whole function does not match |
-| savegame version (`0x15` against `0x19`) | the same |
-| otherwise changed functions | the same |
-| the configuration tables (`CConfigManager` registration: other entry count) and two dialog paths | they reach an address without a 1508 counterpart |
-| rebuilt code that calls one of the above directly in C++ | it would run 1516 behaviour (`checkmapped.py` follows the calls) |
+| shifted text, dialog and control IDs, smaller tables | `ForBuild` |
+| savegame version (`0x15` against `0x19`) | `ForBuild` |
+| no Mission CD 3 term in a few functions; drive letter check | branch on the build |
+| Mission CD 3 classes (not in 1508) | left out: there is nothing to replace |
+| changed too much to verify (`# OPEN` in the agents' notes: dialog procedures, drive detection, game setup, main screen) | left out |
+| rebuilt code that calls a left-out function directly in C++ | left out (`checkmapped.py` follows the calls) |
 
-Not covered: a value of 1516 in rebuilt code that no original function in 1508 differs on cannot be told apart, and calls
-through vtables or pointers set at run time are not followed.
+Not covered: a value of 1516 in rebuilt code that no original function in 1508 differs on cannot be told apart, calls
+through vtables or pointers set at run time are not followed, and the version numbers were read from the listings: only
+the paths the tests take have run.
 
 ## Testing on 1508
 
@@ -106,6 +112,13 @@ The test scripts run that installation with `S4REBUILD_GAMEDIR="A:\Programs\Die 
 Passed on 2026-12-28 with the CD image mounted: the first Roman mission, quick save and load, a random map and the
 dark-test map (copied into `Map\User` for the run). Judged by screenshot and the absence of an access violation:
 there are no seed traces to compare, and the untouched 1508 exe does not start its graphics in this installation.
+
+## Data wipe test (the list of what still reads the exe's data)
+
+`S4REBUILD_DATAWIPE=<milliseconds>` closes the pages of the exe's `.data` again every period; an access is logged as
+`DATA R|W <address> from <module>+<offset>` and opens the page until the next round (`engine/DataWipe.cpp`,
+`tools/datareport.py`). It is a sample, not proof that nothing else accesses a structure; a system call whose buffer lies
+in a closed page fails without a log line.
 
 ## Wipe test (point 4)
 

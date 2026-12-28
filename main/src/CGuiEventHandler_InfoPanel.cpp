@@ -14,6 +14,7 @@
  * 8 and 9 the tooltips (the text of lParam, the empty text for -1). All other messages return true.
  */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "game/info/CInfoPanel.hpp"
 #include "game/GuiRefreshDialog1A.hpp"
@@ -35,7 +36,6 @@ constexpr uint32_t kRowFirst = 0x308;  /* the row events 0x308..0x30E */
 constexpr uint32_t kRowLast = 0x30E;
 constexpr uint32_t kSliderFirst = 0x31B; /* the slider block 0x31B..0x31F */
 constexpr uint32_t kSliderLast = 0x31F;
-constexpr uint32_t kControlWide = 0xB40;
 
 /* the events */
 constexpr unsigned kEventRow = 0x1B2;     /* CEvn_Logic of the rows and of 0xB40 */
@@ -104,7 +104,7 @@ void OnClick(uint32_t id)
         S4R_GuiSound(SOUND_CLICK);
     } else if (id >= kSliderFirst && id <= kSliderLast) {
         OnSliderBlock();
-    } else if (id == kControlWide) {
+    } else if (id == engine::ForBuild<uint32_t>(0xB40u, 0xB3Fu)) { /* the wide control: 0xB40 in 2.50.1516, 0xB3F in 2.50.1508 */
         SendRowEventImported(kWideWParam);
         S4R_GuiSound(SOUND_CLICK);
     }

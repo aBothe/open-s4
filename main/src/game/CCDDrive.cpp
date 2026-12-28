@@ -1,5 +1,6 @@
 /* game/CCDDrive.cpp - the CD drive check (0x4DFE10, 0x4DFE50, 0x4DFDC0), see game/CCDDrive.hpp */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "game/CCDDrive.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -7,7 +8,8 @@
 #include "msvc6_msvcp.h"
 
 #define S4R_CCDDRIVE_NAMES ((const char *const *)EXE_ADDRESS(0x005DA904))
-#define S4R_CCDDRIVE_NAME_COUNT 8
+/* the table of CD file names has one more entry in 2.50.1516 (0x5DA904-0x5DA928) than in 2.50.1508 */
+#define S4R_CCDDRIVE_NAME_COUNT engine::ForBuild(9, 8)
 
 /* the vtable of CCDDrive (RTTI ".?AVCCDDrive@@") */
 static inline const uintptr_t kCCDDriveVtable = EXE_ADDRESS(0x005DA930);
@@ -50,8 +52,14 @@ uint32_t CCDDrive::DriveType(char letter)
 int CCDDrive::ProbeDrive(char letter)
 {
     char c = letter;
-    if (c >= 'a' && c <= 'z')
-        c = (char)(c - 0x20);
+    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
+        if (c >= 'a' && c <= 'z')
+            c = (char)(c - 0x20);
+    } else {
+        /* 2.50.1508 upper-cases only 'z' and above: its check for 'z' jumps on less */
+        if (c >= 'a' && c >= 'z')
+            c = (char)(c - 0x20);
+    }
     if (c < 'A' || c > 'Z')
         return 0;
     if (DriveType(c) != DRIVE_CDROM)
@@ -61,7 +69,7 @@ int CCDDrive::ProbeDrive(char letter)
         if (name == nullptr)
             continue;
         char path[0x100];
-        wsprintfA(path, "%c\\%s", c, name);
+        wsprintfA(path, engine::ForBuild<const char *>("%c\\%s", "%c:\\%s"), c, name);
         if (FileExists(path))
             return i;
     }

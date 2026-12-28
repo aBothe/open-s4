@@ -151,6 +151,7 @@ def main():
     parser.add_argument("sources")
     parser.add_argument("--extra", help="further addresses to locate")
     parser.add_argument("--out")
+    parser.add_argument("--seed", help="pairs of functions confirmed by hand: <2.50.1516 address> <other address> per line")
     parser.add_argument("--header", help="C++ table of the located addresses for engine/ExeImage.cpp")
     arguments = parser.parse_args()
     known, other = Image(arguments.known), Image(arguments.other)
@@ -179,7 +180,7 @@ def main():
     votes = collections.defaultdict(collections.Counter)
     matched = {}
 
-    def learn(start, at, length):
+    def learn(start, at, length, votes=votes):
         matched[start] = at
         old = list(matcher.fields(known, start, start + length))
         new = list(matcher.fields(other, at, at + length))
@@ -204,6 +205,22 @@ def main():
         if len(hits) == 1:
             learn(start, hits[0], length)
     unique = len(matched)
+
+    # functions paired by hand (tools/diffmapped.py): their references are learnt like those of a matched function
+    # their references only count where no matched function says anything: the listings may run apart
+    if arguments.seed:
+        paired = collections.defaultdict(collections.Counter)
+        with open(arguments.seed) as listed:
+            for line in listed:
+                fields = line.split("#")[0].split()
+                if not fields:
+                    continue
+                start, at = (int(x, 16) for x in fields[:2])
+                entry = signatures.get(start)
+                learn(start, at, entry[1] if entry else ends.get(start, start + 16) - start, paired)
+        for value, seen in paired.items():
+            if value not in votes:
+                votes[value] = seen
 
     # ambiguous or short functions: take the address that matched callers and tables point at, if the code agrees
     # tables of functions (vtables): where a table is located, its slots correspond one to one

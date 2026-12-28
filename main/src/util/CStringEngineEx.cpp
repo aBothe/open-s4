@@ -4,6 +4,7 @@
  */
 
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "util/CStringEngineEx.hpp"
 
@@ -11,7 +12,7 @@
    string at 0x7D20B4. */
 const char *CStringEngineEx::Lookup(int32_t index)
 {
-    if (table == nullptr || index < 0 || index >= 0xEFC) {
+    if (table == nullptr || index < 0 || index >= engine::ForBuild<int32_t>(0xEFC, 0xEAA)) {
         return EmptyString();
     }
     const char *entry = table[index];
@@ -27,7 +28,8 @@ void CStringEngineEx::DtorBody()
 {
     vtable = static_cast<uintptr_t>(EXE_ADDRESS(0x005F4DA0u));
     if (table != nullptr) {
-        for (int32_t i = 0; i < 0xEFC; ++i) {
+        const int32_t entryCount = engine::ForBuild<int32_t>(0xEFC, 0xEAA);
+        for (int32_t i = 0; i < entryCount; ++i) {
             if (table[i] != nullptr) {
                 msvc6::OperatorDelete(const_cast<char *>(table[i]));
                 table[i] = nullptr;

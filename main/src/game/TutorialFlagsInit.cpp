@@ -3,11 +3,10 @@
  * table 0x7B4120, see CTutorial.hpp); the bit clears below act on dwords of that flag table.
  */
 #include "msvc6.h"
+#include "engine/ForBuild.hpp"
 #include "game/CTutorial.hpp"
 #include "game/TutorialFlagsInit.hpp"
 
-/* the flag table: 0x5D dwords (CTutorial::FlagDword), all bits set by the original (rep stosd with -1) */
-#define TUTORIAL_FLAG_TABLE_COUNT  0x5Du
 /* the second word of the state (0x7B429C) gets 0x10 | 0x20 | 0x2000000 */
 #define TUTORIAL_STATE_WORD1_VALUE 0x02000030u
 /* the flag words whose bits are cleared (dwords of the flag table): 0x7B416C clears bits 2, 3 and 4; 0x7B419C bits 29 to 31;
@@ -19,7 +18,9 @@
 uint32_t CC_CDECL S4R_TutorialFlagsInit_4BC700(void)
 {
     CTutorial::StateWord0() = 0;
-    for (uint32_t k = 0; k < TUTORIAL_FLAG_TABLE_COUNT; ++k)
+    /* the flag table: 0x5D dwords in 2.50.1516, 0x5C in 2.50.1508 (CTutorial::FlagDword), all bits set by the original (rep stosd with -1) */
+    const uint32_t flagTableCount = engine::ForBuild<uint32_t>(0x5Du, 0x5Cu);
+    for (uint32_t k = 0; k < flagTableCount; ++k)
         CTutorial::FlagDword(k) = 0xFFFFFFFFu;
     CTutorial::StateWord1() = TUTORIAL_STATE_WORD1_VALUE;
     CTutorial::StateWord2() = 0;

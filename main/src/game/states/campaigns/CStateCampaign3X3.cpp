@@ -37,7 +37,7 @@ static inline const char * MiscData2Section() { return "MISCDATA2"; } /* "MISCDA
 
 /* Campaigns 1-4: a byte each in Data01..04 (encrypted, with a CRC), 5-9 / 11-16 / 17-20: 4 bits
    each in Data05 / Data06 / Data07, 10: bit 31 of Data05 (set when the campaigns 5-9 are won),
-   21-24: always 15. */
+   21-24: always 15 in 2.50.1516; 2.50.1508 has no such case and reads them from the data like the campaigns above 24. */
 int CC_CDECL S4R_GetCampaignProgress(int n)
 {
     CConfigManager *cfg = config::CConfigManager::Current();
@@ -55,8 +55,10 @@ int CC_CDECL S4R_GetCampaignProgress(int n)
         CStateCampaign3X3::MiscData07() = cfg->GetInt(MiscData2Section(), "Data07", 0);
         return ((unsigned)CStateCampaign3X3::MiscData07() >> (4 * n - 68)) & 0xF;
     }
-    if (n >= 21 && n < 25)
-        return 0xF;
+    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
+        if (n >= 21 && n < 25)
+            return 0xF;
+    }
 
     int *data = (int *)CStateCampaign3X3::MiscData01();
     data[0] = config::CConfigManager::Current()->GetInt(MiscData2Section(), "Data01", 0);

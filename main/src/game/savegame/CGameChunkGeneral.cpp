@@ -18,6 +18,7 @@
  *  - the object is cleared before it is filled; the original's padding bytes are not written anyway.
  */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/savegame/GeneralEntry.hpp"
@@ -191,7 +192,7 @@ uint32_t CGameChunkGeneral::Load(void *s)
         ReadBytes(s, &f84c, 4);
         uint8_t small = 0;
         ReadBytes(s, &small, 1);
-        if (small >= 0x19)
+        if (small >= engine::ForBuild(0x19, 0x15))
             small = 0;
         f08 = small;
         ReadBytes(s, &f0c, 4);

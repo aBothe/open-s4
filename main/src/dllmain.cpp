@@ -17,6 +17,7 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "engine/DataWipe.hpp"
 #include "engine/ExeWipe.hpp"
 #include "engine/ExeImage.hpp"
 #include "game/info/LoadBuildingInfoXml.hpp"
@@ -8530,5 +8531,6 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
     /* before InstallHooks, which does nothing with S4REBUILD=0: the launcher may have removed the sound import anyway */
     engine::audio::SoundImports::InstallIfRequested(hDll);
     InstallHooks();
+    engine::DataWipe::StartIfRequested();
     return TRUE;
 }

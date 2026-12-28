@@ -5,6 +5,7 @@
  */
 
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
@@ -169,7 +170,8 @@ int32_t CTutorial::ClearStateTables()
     CTutorial::StateWord0() = 0;
     CTutorial::StateWord1() = 0;
     uint32_t *const table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007B4120)));
-    for (int k = 0; k < 0x5D; ++k)
+    const int dwordCount = engine::ForBuild<int>(0x5D, 0x5C);
+    for (int k = 0; k < dwordCount; ++k)
         table[k] = 0;
     CTutorial::StateWord2() = 0;
     CTutorial::FlagWord() = 0;
@@ -227,7 +229,7 @@ void CTutorial::SetFlag22(uint32_t index)
    0x007B4120 + 4 * (index >> 5) is cleared. The two addresses hold the same body. */
 void CTutorial::ClearFlag(uint32_t index)
 {
-    if (index >= 0xB8B)
+    if (index >= engine::ForBuild<uint32_t>(0xB8Bu, 0xB61u))
         return;
     uint32_t *const table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007B4120)));
     table[index >> 5] &= ~(1u << (index & 0x1F));
@@ -249,7 +251,6 @@ namespace {
 
 /* the control bit table (0x007B3FA8, 0x5D dwords) that Init sets to ones */
 const uintptr_t kCtrlBitTable = EXE_ADDRESS(0x007B3FA8);
-constexpr uint32_t kCtrlBitWords = 0x5D;
 /* the GUI dialog that the tutorial ignores (0x24) */
 constexpr int kTutorialDialog = 0x24;
 /* the first argument of the sender's slot 10 (0x39) */
@@ -296,7 +297,8 @@ void *CTutorial::EventSender()
 int32_t CTutorial::Init()
 {
     uint32_t *const bits = reinterpret_cast<uint32_t *>(kCtrlBitTable);
-    for (uint32_t k = 0; k < kCtrlBitWords; ++k)
+    const uint32_t bitWords = engine::ForBuild<uint32_t>(0x5Du, 0x5Cu);
+    for (uint32_t k = 0; k < bitWords; ++k)
         bits[k] = 0xFFFFFFFFu;
     engine::IGuiEngine::Current()->SetDlgToIgnore(kTutorialDialog, true);
     engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(&S4R_CTutorial_CtrlStatusA));

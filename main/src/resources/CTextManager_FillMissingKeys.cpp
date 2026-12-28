@@ -1,6 +1,8 @@
 /* resources/CTextManager_FillMissingKeys.cpp - CTextManager::FillMissingWithKeyNames (0x4F5580). */
 #include "msvc6.h"
 #include "msvc6_crt.h"
+#include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "resources/CTextManager.hpp"
 
 namespace resources {
@@ -13,7 +15,7 @@ namespace resources {
    table is returned in eax on every path, as the original leaves it there. */
 uint32_t *CTextManager::FillMissingWithKeyNames()
 {
-    constexpr uint32_t kCount = 0xEFC;
+    const uint32_t kCount = engine::ForBuild<uint32_t>(0xEFCu, 0xEAAu);
     constexpr uint32_t kBufferBytes = 0x400;
     constexpr uint32_t kMaxFormattedBytes = 0x3FF;
 

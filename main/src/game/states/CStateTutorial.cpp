@@ -11,6 +11,7 @@
  * starts the game like a campaign mission
  */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -40,10 +41,10 @@ using msvc6::MsvcString;
 #define CMD_TUTORIAL_START     0x68 /* wParam = the tutorial, 0-based */
 #define CMD_TUTORIAL_BACK      0x69
 #define CMD_TUTORIAL_CLOSE_ERR 0x72
-#define CTRL_TUTORIAL_BACK        0xAED  /* the back button; 0xAEE..0xAF9 are the tutorials 0..11 */
-#define CTRL_TUTORIAL_FIRST       0xAEE
-#define CTRL_TUTORIAL_LAST        0xAF9
-#define CTRL_TUTORIAL_DESCRIPTION 0xB03  /* the description text of the chosen tutorial */
+#define CTRL_TUTORIAL_BACK        engine::ForBuild(0xAED, 0xAEC)  /* the back button; the tutorials 0..11 follow it */
+#define CTRL_TUTORIAL_FIRST       engine::ForBuild(0xAEE, 0xAED)
+#define CTRL_TUTORIAL_LAST        engine::ForBuild(0xAF9, 0xAF8)
+#define CTRL_TUTORIAL_DESCRIPTION engine::ForBuild(0xB03, 0xB02)  /* the description text of the chosen tutorial */
 
 /* 0x4DD060 */
 CGameState *CC_CDECL CStateTutorial::Create(int param) { return new CStateTutorial(param); }
@@ -65,17 +66,20 @@ CStateTutorial::~CStateTutorial() { engine::IGuiEngine::Current()->CloseDialog(D
 /* 0x4DD750 */
 void CStateTutorial::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_TUTORIAL, S4R_CStateTutorial_DialogProc); }
 
-/* text id and control of each text of dialog 0xB, in the order of the original (0x5431F0); control 0xAED has no text */
-static const int kTutorialDialogTexts[][2] = {
-    {0x835, 0xAEC}, {0x82B, 0xAEE}, {0x82C, 0xAEF}, {0x82D, 0xAF0}, {0x82E, 0xAF1}, {0x82F, 0xAF2}, {0x830, 0xAF3},
-    {0x831, 0xAF4}, {0x832, 0xAF5}, {0x833, 0xAF6}, {0x829, 0xAF7}, {0x82A, 0xAF8}, {0x834, 0xAF9},
-};
-
-/* 0x5431F0 (cdecl, no arguments; ret 0): the texts of the tutorial dialog. Nothing is done when the text manager is missing. */
+/* 0x5431F0 (cdecl, no arguments; ret 0): the texts of the tutorial dialog. Nothing is done when the text manager is missing.
+ * The table holds the text id and the control of each text, in the order of the original; control 0xAED has no text. It is a local
+ * because the build is only known at run time (engine::ForBuild). */
 void CC_CDECL CStateTutorial::FillDialogTexts()
 {
     if (resources::CTextManager::Current() == NULL)
         return;
+    const int kTutorialDialogTexts[][2] = {
+        {0x835, engine::ForBuild(0xAEC, 0xAEB)}, {0x82B, engine::ForBuild(0xAEE, 0xAED)}, {0x82C, engine::ForBuild(0xAEF, 0xAEE)},
+        {0x82D, engine::ForBuild(0xAF0, 0xAEF)}, {0x82E, engine::ForBuild(0xAF1, 0xAF0)}, {0x82F, engine::ForBuild(0xAF2, 0xAF1)},
+        {0x830, engine::ForBuild(0xAF3, 0xAF2)}, {0x831, engine::ForBuild(0xAF4, 0xAF3)}, {0x832, engine::ForBuild(0xAF5, 0xAF4)},
+        {0x833, engine::ForBuild(0xAF6, 0xAF5)}, {0x829, engine::ForBuild(0xAF7, 0xAF6)}, {0x82A, engine::ForBuild(0xAF8, 0xAF7)},
+        {0x834, engine::ForBuild(0xAF9, 0xAF8)},
+    };
     for (const auto &entry : kTutorialDialogTexts) {
         const char *text = resources::CTextManager::Current()->GetText(entry[0]);
         engine::IGuiEngine::Current()->SetText(DLG_TUTORIAL, entry[1], text);
@@ -181,7 +185,7 @@ bool CC_CDECL S4R_CStateTutorial_DialogProc(int event, int ctrl, int param)
 {
     if (engine::IEventEngine::Current() == NULL)
         return false;
-    const unsigned id = (unsigned)ctrl & 0xFFFF;
+    const int id = ctrl & 0xFFFF;
     switch (event) {
     case 0:
         CStateTutorial::FillDialogTexts();

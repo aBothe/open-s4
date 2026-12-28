@@ -1,6 +1,7 @@
 /* game/GuiRefreshPanels.cpp - GUI refresh function of dialog 0x2E (see GuiRefreshPanels.hpp). Free functions: no class is known as their
    owner. The flag 0x794830, the records at 0x794834 and the busy flag 0xA18140 are not named: they are read as the original reads them. */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "game/GuiRefreshPanels.hpp"
 #include "game/GuiRefreshDialogs.hpp"
@@ -41,7 +42,7 @@ void ApplyRecord(engine::IGuiEngine *gui, uint8_t code, int32_t value)
         EnablePairAndShowValue(gui, 0x6F9, 0x6F6, 0x6EC, value);
         break;
     case 5:
-        EnablePairAndShowValue(gui, 0x6FB, 0x6FA, 0xB61, value);
+        EnablePairAndShowValue(gui, 0x6FB, 0x6FA, engine::ForBuild(0xB61, 0xB60), value);
         break;
     case 6:
         EnablePairAndShowValue(gui, 0x6FB, 0x6FA, 0x6FD, value);
@@ -53,7 +54,7 @@ void ApplyRecord(engine::IGuiEngine *gui, uint8_t code, int32_t value)
         EnablePairAndShowValue(gui, 0x6F7, 0x6F4, 0x6ED, value);
         break;
     case 0x26:
-        EnablePairAndShowValue(gui, 0x6FB, 0x6FA, 0xB49, value);
+        EnablePairAndShowValue(gui, 0x6FB, 0x6FA, engine::ForBuild(0xB49, 0xB48), value);
         break;
     default:
         break;

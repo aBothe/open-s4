@@ -13,6 +13,7 @@
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/ForBuild.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -103,25 +104,31 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
     case GUI_EVENT_OPEN:
         CStateEndStatistic::StrengthPage() = 1;
         CStateEndStatistic::InitStatistic();
-        engine::IGuiEngine::Current()->SelectControl(DLG_END_STATISTIC, 0xA19, true);
+        engine::IGuiEngine::Current()->SelectControl(DLG_END_STATISTIC, engine::ForBuild<int32_t>(0xA19, 0xA18), true);
         break;
     case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
     case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
     case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
     case GUI_EVENT_CLICK: {
+        /* the control IDs of this dialog are one less in 2.50.1508 (the switch of the original starts at 0xA06 there) */
         int id = ctrl & 0xFFFF;
-        if (id == 0xA07) {
+        const int32_t closeId = engine::ForBuild<int32_t>(0xA07, 0xA06);
+        const int32_t strengthOffId = engine::ForBuild<int32_t>(0xA18, 0xA17);
+        const int32_t strengthOnId = engine::ForBuild<int32_t>(0xA19, 0xA18);
+        const int32_t textId = engine::ForBuild<int32_t>(0xA65, 0xA64);
+        const int32_t clipboardId = engine::ForBuild<int32_t>(0xA71, 0xA70);
+        if (id == closeId) {
             S4R_GuiSound(2);
             S4R_SendCommand(CMD_STAT_CLOSE);
-        } else if (id >= 0xA08 && id <= 0xA0F) {
+        } else if (id > closeId && id <= closeId + 8) {
             S4R_GuiSound(2);
-            S4R_SendCommand(CMD_STAT_DETAILS, id - 0xA07);
-        } else if (id == 0xA18 || id == 0xA19) {
-            CStateEndStatistic::StrengthPage() = id == 0xA19;
+            S4R_SendCommand(CMD_STAT_DETAILS, id - closeId);
+        } else if (id == strengthOffId || id == strengthOnId) {
+            CStateEndStatistic::StrengthPage() = id == strengthOnId;
             CStateEndStatistic::UpdateStatistic();
-        } else if (id == 0xA71) {
+        } else if (id == clipboardId) {
             S4R_GuiSound(2);
-            const char *text = engine::IGuiEngine::Current()->GetText(DLG_END_STATISTIC, 0xA65);
+            const char *text = engine::IGuiEngine::Current()->GetText(DLG_END_STATISTIC, textId);
             MsvcString  s;
             s.InitEmpty();
             static_cast<CRandomMaps *>(CStateEndStatistic::Obj65D6D0())->CallParseMapName(text, &s);

@@ -23,6 +23,7 @@
  *   0x1CA: msg 3 only (the busy case), no info row and no logic of msg 7.
  */
 #include "s4.h"
+#include "engine/ForBuild.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefresh.hpp"
@@ -41,6 +42,15 @@ constexpr unsigned LPARAM_1E6 = 0x10001;
 
 /* the key of the busy case of msg 3 (the logic 0x1B8) */
 constexpr unsigned KEY_BUSY = 0x1CA;
+
+/* the key of 2.50.1516 for a key of the build. The byte index table of the keys (26 entries) starts one key lower in 2.50.1508:
+   its keys 0xB3B to 0xB54 are the 2.50.1516 keys 0xB3C to 0xB55, which the labels below use. Key 0xB55 of 2.50.1508 maps to 0xB56,
+   which no label uses, so it falls to the default. Other words are unchanged. */
+unsigned ReferenceKey(unsigned word)
+{
+    const bool inKeyTable = word >= 0xB3B && word <= 0xB55;
+    return inKeyTable ? word + engine::ForBuild(0u, 1u) : word;
+}
 
 /* the lParam of the key's logic (msg 3 and msg 7); false for a key outside the table */
 bool KeyLParam(unsigned word, unsigned &lParam)
@@ -106,7 +116,7 @@ bool CC_CDECL S4R_Dialog0B_MessageProc(int msg, int wParam, int lParam)
     if (!engine::IEventEngine::Current())
         return false;
     const unsigned w = (unsigned)wParam;
-    const unsigned word = w & WORD_MASK;
+    const unsigned word = ReferenceKey(w & WORD_MASK);
     const bool bit16 = Bit16(w) != 0;
     switch (msg) {
     case MSG_TEXTS:

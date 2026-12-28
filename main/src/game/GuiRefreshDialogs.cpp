@@ -4,6 +4,7 @@
    (+8 flag, pairs at +0xC). The dialog rows and art records are global tables of the original; their names are guesses from the use.
    The GUI engine is GuiEngine2 (IGuiEngine); the texts come from CTextManager (null: nothing for 0x554030). */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/GuiStrings.hpp"
@@ -284,12 +285,6 @@ const int32_t kDialog9Rows[8][3] = {
     {0x0E, 0x192, 0x193}, {0x28, 0x182, 0x189}, {0x29, 0x180, 0x187}, {0x2A, 0x181, 0x188},
 };
 
-/* dialog 0xA: keys 0xF..0x16 and 0x19 (0x17 and 0x18 are skipped) */
-const int32_t kDialog10Rows[9][3] = {
-    {0x0F, 0x1DD, 0x1E7}, {0x10, 0x1DB, 0x1E6}, {0x11, 0x1DF, 0x1E8}, {0x12, 0x1F0, 0x1F1}, {0x13, 0x1E3, 0x1E9},
-    {0x14, 0x1E5, 0x1EB}, {0x15, 0x1E4, 0x1EA}, {0x16, 0x1ED, 0x1EE}, {0x19, 0xB56, 0xB57},
-};
-
 /* dialog 0xD: keys 0x17, 0x18, 0x1B, 0x1C and 0x2D..0x30 (the others of 0x17..0x30 are skipped) */
 const int32_t kDialog13Rows[8][3] = {
     {0x17, 0x20F, 0x210}, {0x18, 0x1FE, 0x207}, {0x1B, 0x203, 0x209}, {0x1C, 0x202, 0x208},
@@ -315,7 +310,14 @@ void CC_CDECL S4R_RefreshDialog9Rows(void)
    S4R_SetRowValueTextsDialog10. Nothing when the GUI engine does not exist. */
 void CC_CDECL S4R_RefreshDialog10Rows(void)
 {
-    RefreshRowRecords(0xA, 0x1EF, EXE_ADDRESS(0x00A18214), kDialog10Rows, S4R_SetRowValueTextsDialog10);
+    /* dialog 0xA: keys 0xF..0x16 and 0x19 (0x17 and 0x18 are skipped). The key 0x19 controls are 0xB56 and 0xB57 in 2.50.1516 and
+       one less in 2.50.1508. */
+    const int32_t rows[9][3] = {
+        {0x0F, 0x1DD, 0x1E7}, {0x10, 0x1DB, 0x1E6}, {0x11, 0x1DF, 0x1E8}, {0x12, 0x1F0, 0x1F1}, {0x13, 0x1E3, 0x1E9},
+        {0x14, 0x1E5, 0x1EB}, {0x15, 0x1E4, 0x1EA}, {0x16, 0x1ED, 0x1EE},
+        {0x19, engine::ForBuild(0xB56, 0xB55), engine::ForBuild(0xB57, 0xB56)},
+    };
+    RefreshRowRecords(0xA, 0x1EF, EXE_ADDRESS(0x00A18214), rows, S4R_SetRowValueTextsDialog10);
 }
 
 /* 0x559150 (cdecl, no arguments; ret 0): the row records of dialog 0xD (select control 0x211, busy flag 0xA18218) go to
@@ -676,7 +678,7 @@ void CC_CDECL S4R_InitGoodsControlTable(void)
     table[28] = 0x133; /* 0x00A181C8 */
     table[2] = 0x134; /* 0x00A18160 */
     table[3] = 0x135; /* 0x00A18164 */
-    table[5] = 0xB4D; /* 0x00A1816C */
+    table[5] = engine::ForBuild(0xB4D, 0xB4C); /* 0x00A1816C */
     table[34] = 0x136; /* 0x00A181E0 */
     table[8] = 0x137; /* 0x00A18178 */
     table[6] = 0x138; /* 0x00A18170 */
@@ -687,8 +689,8 @@ void CC_CDECL S4R_InitGoodsControlTable(void)
     table[11] = 0x13D; /* 0x00A18184 */
     table[12] = 0x13E; /* 0x00A18188 */
     table[16] = 0x13F; /* 0x00A18198 */
-    table[19] = 0xB4E; /* 0x00A181A4 */
-    table[23] = 0xB4F; /* 0x00A181B4 */
+    table[19] = engine::ForBuild(0xB4E, 0xB4D); /* 0x00A181A4 */
+    table[23] = engine::ForBuild(0xB4F, 0xB4E); /* 0x00A181B4 */
     table[24] = 0x140; /* 0x00A181B8 */
     table[35] = 0x141; /* 0x00A181E4 */
     table[36] = 0x142; /* 0x00A181E8 */
@@ -697,8 +699,8 @@ void CC_CDECL S4R_InitGoodsControlTable(void)
     table[26] = 0x147; /* 0x00A181C0 */
     table[30] = 0x7EE; /* 0x00A181D0 */
     table[39] = 0x7F0; /* 0x00A181F4 */
-    table[40] = 0xB33; /* 0x00A181F8 */
-    table[38] = 0xB37; /* 0x00A181F0 */
-    table[41] = 0xB38; /* 0x00A181FC */
-    table[42] = 0xB39; /* 0x00A18200 */
+    table[40] = engine::ForBuild(0xB33, 0xB32); /* 0x00A181F8 */
+    table[38] = engine::ForBuild(0xB37, 0xB36); /* 0x00A181F0 */
+    table[41] = engine::ForBuild(0xB38, 0xB37); /* 0x00A181FC */
+    table[42] = engine::ForBuild(0xB39, 0xB38); /* 0x00A18200 */
 }

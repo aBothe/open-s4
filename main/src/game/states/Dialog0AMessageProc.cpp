@@ -17,6 +17,7 @@
  * All other messages return true.
  */
 #include "s4.h"
+#include "engine/ForBuild.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefresh.hpp"
@@ -40,6 +41,11 @@ constexpr unsigned LPARAM_1E6 = 0x10001;
 /* the lParam of the key's logic (msg 3 and msg 7); 0 for a key outside the table */
 bool KeyLParam(unsigned word, unsigned &lParam)
 {
+    /* the key 0xB58 is 0xB57 in 2.50.1508; a case label cannot take ForBuild, so it is tested first */
+    if (word == engine::ForBuild(0xB58u, 0xB57u)) {
+        lParam = 0x19;
+        return true;
+    }
     switch (word) {
     case 0x1DA: lParam = 0xF; return true;
     case 0x1DC: lParam = 0x14; return true;
@@ -49,7 +55,6 @@ bool KeyLParam(unsigned word, unsigned &lParam)
     case 0x1E2: lParam = 0x15; return true;
     case 0x1EC: lParam = 0x16; return true;
     case 0x1F2: lParam = 0x12; return true;
-    case 0xB58: lParam = 0x19; return true;
     default: return false;
     }
 }
@@ -57,6 +62,10 @@ bool KeyLParam(unsigned word, unsigned &lParam)
 /* msg 5 / 6: the info row of the key (index, blank); the default row is (-1, 1) */
 void InfoRowOfKey(unsigned word)
 {
+    if (word == engine::ForBuild(0xB58u, 0xB57u)) {
+        S4R_CInfoPanel_RowDialog10(8, 0);
+        return;
+    }
     switch (word) {
     case 0x1DA: S4R_CInfoPanel_RowDialog10(0, 0); break;
     case 0x1DC: S4R_CInfoPanel_RowDialog10(1, 0); break;
@@ -66,7 +75,6 @@ void InfoRowOfKey(unsigned word)
     case 0x1E2: S4R_CInfoPanel_RowDialog10(6, 0); break;
     case 0x1EC: S4R_CInfoPanel_RowDialog10(7, 0); break;
     case 0x1F2: S4R_CInfoPanel_RowDialog10(4, 0); break;
-    case 0xB58: S4R_CInfoPanel_RowDialog10(8, 0); break;
     default: S4R_CInfoPanel_RowDialog10(-1, 1); break;
     }
 }

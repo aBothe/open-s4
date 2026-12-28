@@ -6,6 +6,7 @@
 #include "game/GuiRefreshDialog1A.hpp"
 #include "game/GuiKindImages.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/ForBuild.hpp"
 #include "game/info/CInfoPanel.hpp"
 
 namespace {
@@ -48,7 +49,8 @@ void CC_CDECL S4R_RefreshDialog1ASliders(void)
 
     /* the eight enable calls on dialog 0x1A: the flag is count > 0 (signed) */
     const bool enable = ::game::info::CInfoPanel::EntryCount() > 0;
-    static const int32_t kEnabledControls[] = {0x308, 0x309, 0xB40, 0x30A, 0x30B, 0x30C, 0x30D, 0x30E};
+    /* the wide control is 0xB40 in 2.50.1516 and 0xB3F in 2.50.1508 */
+    const int32_t kEnabledControls[] = {0x308, 0x309, engine::ForBuild<int32_t>(0xB40, 0xB3F), 0x30A, 0x30B, 0x30C, 0x30D, 0x30E};
     for (const int32_t ctrl : kEnabledControls)
         gui->EnableControl(kDialog1A, ctrl, enable);
 

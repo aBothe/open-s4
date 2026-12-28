@@ -16,6 +16,7 @@
  * loading of the scripts, the registration of the script functions and the commands the scripts call are original.
  */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/PlayerTeams.hpp"
@@ -453,14 +454,20 @@ struct NameTableEntry {
 static_assert(sizeof(NameTableEntry) == 8, "a name table entry is eight bytes");
 }
 
+/* the value of a name that is not in the name table, which holds as many entries: 0xEFC in 2.50.1516, 0xEAA in 2.50.1508 */
+static unsigned NameTableNotFound()
+{
+    return engine::ForBuild(0xEFCu, 0xEAAu);
+}
+
 /* 0x484B90 (cdecl, one argument (the name); ret 0): the entries of the table at 0x5CC9D8 are compared in order (the name is
    compared byte by byte up to its terminator, with each entry's name). The first equal entry gives its value; with no equal
-   entry, or a null or empty name, the result is 0xEFC. The table holds 0xEFC entries (0x5CC9D8 .. 0x5D41BC): the original's two
-   loops are one loop over the contiguous entries. */
+   entry, or a null or empty name, the result is 0xEFC (0xEAA in 2.50.1508). The table holds that many entries (0x5CC9D8 ..
+   0x5D41BC in 2.50.1516): the original's two loops are one loop over the contiguous entries. */
 int CC_CDECL CGameScriptManager::LookupNameValue(const char *name)
 {
-    static constexpr unsigned kNotFound = 0xEFCu;
-    static constexpr unsigned kEntries = 0xEFCu;
+    const unsigned kNotFound = NameTableNotFound();
+    const unsigned kEntries = kNotFound;
     if (name == nullptr || *name == '\0')
         return static_cast<int>(kNotFound);
     const NameTableEntry *table = reinterpret_cast<const NameTableEntry *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005CC9D8u)));
@@ -509,8 +516,9 @@ bool CC_CDECL CGameScriptManager::CheckVictory(const char *a, const char *b)
 {
     const int first = LookupNameValue(a);
     const int second = LookupNameValue(b);
-    const uint32_t idA = first != 0xEFC ? static_cast<uint32_t>(first) : 0u;
-    const uint32_t idB = second != 0xEFC ? static_cast<uint32_t>(second) : 0u;
+    const int notFound = static_cast<int>(NameTableNotFound());
+    const uint32_t idA = first != notFound ? static_cast<uint32_t>(first) : 0u;
+    const uint32_t idB = second != notFound ? static_cast<uint32_t>(second) : 0u;
     const uint32_t packed = (idB << 16) | idA;
 
     int outPlayers = 0;

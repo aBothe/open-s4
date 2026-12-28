@@ -10,6 +10,7 @@
 #include "msvc6_string.h"
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/ForBuild.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/states/CStateEndStatistic.hpp"
@@ -76,18 +77,18 @@ void CC_CDECL CStateEndStatistic::UpdateStatistic()
     char *buffer = static_cast<char *>(game_new(0x10));
     CEndStatistic &stats = CEndStatistic::Instance();
     if (CStateEndStatistic::StrengthPage() != 0) {
-        Gui()->SetTooltipID(ES_DIALOG, 0xA67, 0x367, 0);
-        Gui()->SetTooltipID(ES_DIALOG, 0xA68, 0x362, 0);
-        Gui()->SetTooltipID(ES_DIALOG, 0xA69, 0x364, 0);
-        Gui()->SetTooltipID(ES_DIALOG, 0xA6A, 0x363, 0);
-        Gui()->SetTooltipID(ES_DIALOG, 0xA6B, 0x365, 0);
-        Gui()->SetTooltipID(ES_DIALOG, 0xA6C, 0xADD, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA67, 0xF6, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA68, 0xF1, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA69, 0xF3, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA6A, 0xF2, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA6B, 0xF4, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA6C, 0x14D, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA67, 0xA66), 0x367, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA68, 0xA67), 0x362, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA69, 0xA68), 0x364, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA6A, 0xA69), 0x363, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA6B, 0xA6A), 0x365, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA6C, 0xA6B), 0xADD, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA67, 0xA66), 0xF6, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA68, 0xA67), 0xF1, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA69, 0xA68), 0xF3, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA6A, 0xA69), 0xF2, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA6B, 0xA6A), 0xF4, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA6C, 0xA6B), 0x14D, 0);
 
         /* all eight players are scored, also those without a row */
         int scores[8];
@@ -122,18 +123,18 @@ void CC_CDECL CStateEndStatistic::UpdateStatistic()
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column4()[row], Number((int)stats.PlayerSumAt6CC(player), buffer));
         }
     } else {
-        Gui()->SetTooltipID(ES_DIALOG, 0xA67, 0x35C, 0);
-        Gui()->SetTooltipID(ES_DIALOG, 0xA68, 0x357, 0);
-        Gui()->SetTooltipID(ES_DIALOG, 0xA69, 0x359, 0);
-        Gui()->SetTooltipID(ES_DIALOG, 0xA6A, 0x35B, 0);
-        Gui()->SetTooltipID(ES_DIALOG, 0xA6B, 0x358, 0);
-        Gui()->SetTooltipID(ES_DIALOG, 0xA6C, 0x35A, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA67, 0xF0, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA68, 0xEB, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA69, 0xED, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA6A, 0xEF, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA6B, 0xEC, 0);
-        Gui()->SetImages(ES_DIALOG, 0xA6C, 0xEE, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA67, 0xA66), 0x35C, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA68, 0xA67), 0x357, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA69, 0xA68), 0x359, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA6A, 0xA69), 0x35B, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA6B, 0xA6A), 0x358, 0);
+        Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA6C, 0xA6B), 0x35A, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA67, 0xA66), 0xF0, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA68, 0xA67), 0xEB, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA69, 0xA68), 0xED, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA6A, 0xA69), 0xEF, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA6B, 0xA6A), 0xEC, 0);
+        Gui()->SetImages(ES_DIALOG, engine::ForBuild(0xA6C, 0xA6B), 0xEE, 0);
 
         for (int player = 1; player <= 8; ++player) {
             const int hidden = CStateEndStatistic::FirstHidden();
@@ -168,19 +169,19 @@ void CC_CDECL CStateEndStatistic::InitStatistic()
     crt_snprintf(time, 0x32, "%02u:%02u:%02u", /* "%02u:%02u:%02u" */
                 seconds / 3600u, (seconds / 60u) % 60u, seconds % 60u);
 
-    Gui()->SetTooltipID(ES_DIALOG, 0xA18, 0x356, 0);
-    Gui()->SetTooltipID(ES_DIALOG, 0xA19, 0x361, 0);
-    Gui()->SetTooltipID(ES_DIALOG, 0xA07, 0x353, 0);
-    Gui()->SetTooltipID(ES_DIALOG, 0xA66, 0x35D, 0);
-    Gui()->SetTooltipID(ES_DIALOG, 0xA62, 0x36B, 0);
-    Gui()->SetText(ES_DIALOG, 0xA66, time);
+    Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA18, 0xA17), 0x356, 0);
+    Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA19, 0xA18), 0x361, 0);
+    Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA07, 0xA06), 0x353, 0);
+    Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA66, 0xA65), 0x35D, 0);
+    Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA62, 0xA61), 0x36B, 0);
+    Gui()->SetText(ES_DIALOG, engine::ForBuild(0xA66, 0xA65), time);
     const char *label = Text(0x36B);
-    Gui()->SetText(ES_DIALOG, 0xA62, label);
+    Gui()->SetText(ES_DIALOG, engine::ForBuild(0xA62, 0xA61), label);
     label = Text(0x360);
-    Gui()->SetText(ES_DIALOG, 0xA63, label);
+    Gui()->SetText(ES_DIALOG, engine::ForBuild(0xA63, 0xA62), label);
     label = Text(0x35D);
-    Gui()->SetText(ES_DIALOG, 0xA64, label);
-    Gui()->SetTooltipID(ES_DIALOG, 0xA65, 0x360, 0);
+    Gui()->SetText(ES_DIALOG, engine::ForBuild(0xA64, 0xA63), label);
+    Gui()->SetTooltipID(ES_DIALOG, engine::ForBuild(0xA65, 0xA64), 0x360, 0);
 
     char map[0x400];
     if (stats.MapName() != nullptr) {
@@ -198,9 +199,9 @@ void CC_CDECL CStateEndStatistic::InitStatistic()
     } else {
         map[0] = 0;
     }
-    Gui()->SetText(ES_DIALOG, 0xA65, map);
+    Gui()->SetText(ES_DIALOG, engine::ForBuild(0xA65, 0xA64), map);
     if (!static_cast<CRandomMaps *>(CStateEndStatistic::Obj65D6D0())->CallParseMapName(map, nullptr))
-        Gui()->SetControlVisibility(ES_DIALOG, 0xA71, false);
+        Gui()->SetControlVisibility(ES_DIALOG, engine::ForBuild(0xA71, 0xA70), false);
 
     for (int player = 1; player <= 8; ++player) {
         const int row = player - 1;

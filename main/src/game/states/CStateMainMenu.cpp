@@ -30,6 +30,7 @@
  * frames to the caller's handler, and only the temporary strings leak.
  */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "game/info/CInstallationInfo.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
@@ -334,7 +335,7 @@ CStateMainMenu::CStateMainMenu(int param)
     if (p == 5) {
         if (!StartNetGame())
             return; /* bug of the original kept: no menu music, and m_leave stays uninitialised */
-    } else if (p > 0x11 || p == 4) {
+    } else if (p > engine::ForBuild(0x11u, 0x10u) || p == 4) {
         S4R_Trace("MainMenu: Unknown Command!!");
     } else if (p != 0) {
         GameState next = {kSubMenu[p], 0};

@@ -16,6 +16,7 @@
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/ForBuild.hpp"
 #include "game/GuiRefreshGameClock.hpp"
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateEndStatistic.hpp"
@@ -33,17 +34,19 @@ namespace {
 
 constexpr int      kEcoStatisticDialog = 0x16;
 constexpr unsigned kEventEcoClose      = 0x77;  /* CMD_ECO_CLOSE of CStateEcoStatistic.cpp */
-constexpr unsigned kControlClose       = 0xA78;
-constexpr unsigned kControlClockOff    = 0xA81;
-constexpr unsigned kControlClockOn     = 0xA82;
-constexpr unsigned kControlStatistic   = 0xAEB;
-constexpr int      kTextStatistic      = 0xACE; /* the text that the file manager gets for control 0xAEB */
+/* the control and text IDs of 2.50.1508 are one lower than those of the 2.50.1516 reference build */
+unsigned ControlClose()     { return engine::ForBuild(0xA78u, 0xA77u); }
+unsigned ControlClockOff()  { return engine::ForBuild(0xA81u, 0xA80u); }
+unsigned ControlClockOn()   { return engine::ForBuild(0xA82u, 0xA81u); }
+unsigned ControlStatistic() { return engine::ForBuild(0xAEBu, 0xAEAu); }
+/* the text that the file manager gets for control 0xAEB */
+int TextStatistic()         { return engine::ForBuild(0xACE, 0xACD); }
 
 /* 0x542E5D (control 0xAEB): the click sound, then the text through the file manager into a string and the object 0x653FA8 */
 void SendStatisticText(int param)
 {
     S4R_GuiSound(SOUND_CLICK);
-    const char *text = engine::IGuiEngine::Current()->GetText(kEcoStatisticDialog, kTextStatistic);
+    const char *text = engine::IGuiEngine::Current()->GetText(kEcoStatisticDialog, TextStatistic());
     msvc6::MsvcString copy;
     copy.allocator = static_cast<uint8_t>(param);
     copy.ptr = nullptr;
@@ -70,27 +73,23 @@ bool CC_CDECL CStateEcoStatistic::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_HOVER:
         S4R_GuiSound(Bit16((unsigned)ctrl));
         return true;
-    case GUI_EVENT_CLICK:
-        switch ((unsigned)ctrl & WORD_MASK) {
-        case kControlClose:
+    case GUI_EVENT_CLICK: {
+        /* if chain: the control IDs are runtime values (engine::ForBuild), so they cannot be case labels */
+        const unsigned control = (unsigned)ctrl & WORD_MASK;
+        if (control == ControlClose()) {
             S4R_GuiSound(SOUND_CLICK);
             SendPlainEvent(kEventEcoClose);
-            break;
-        case kControlClockOff:
+        } else if (control == ControlClockOff()) {
             ::GuiRefreshGameClock::ClockFlag() = 0;
             S4R_RefreshGameClockPanel();
-            break;
-        case kControlClockOn:
+        } else if (control == ControlClockOn()) {
             ::GuiRefreshGameClock::ClockFlag() = 1;
             S4R_RefreshGameClockPanel();
-            break;
-        case kControlStatistic:
+        } else if (control == ControlStatistic()) {
             SendStatisticText(param);
-            break;
-        default:
-            break;
         }
         return true;
+    }
     case GUI_EVENT_TOOLTIP:
         SetTooltipOf(param, false);
         return true;

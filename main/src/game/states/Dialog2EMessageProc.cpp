@@ -13,6 +13,7 @@
  * All other messages return true.
  */
 #include "engine/ExeImage.hpp"
+#include "engine/ForBuild.hpp"
 #include "s4.h"
 #include "Win32Imports.h"
 #include "engine/IEventEngine.hpp"
@@ -69,11 +70,11 @@ void ApplyRecord(engine::IGuiEngine *gui, uint8_t code, int32_t value, uint8_t p
 {
     switch (code) {
     case 3:    ShowRecord(gui, 2, 0x6EC, 0x6F9, 0x701, value, percent); break;
-    case 5:    ShowRecord(gui, 3, 0xB61, 0x6FB, 0x702, value, percent); break;
+    case 5:    ShowRecord(gui, 3, engine::ForBuild(0xB61, 0xB60), 0x6FB, 0x702, value, percent); break;
     case 6:    ShowRecord(gui, 3, 0x6FD, 0x6FB, 0x702, value, percent); break;
     case 8:    ShowRecord(gui, 1, 0x6EE, 0x6F8, 0x700, value, percent); break;
     case 0x22: ShowRecord(gui, 0, 0x6ED, 0x6F7, 0x6FF, value, percent); break;
-    case 0x26: ShowRecord(gui, 3, 0xB49, 0x6FB, 0x702, value, percent); break;
+    case 0x26: ShowRecord(gui, 3, engine::ForBuild(0xB49, 0xB48), 0x6FB, 0x702, value, percent); break;
     default:   break;
     }
 }
@@ -109,12 +110,13 @@ void OnKey(unsigned wParam)
 {
     const unsigned word = wParam & WORD_MASK;
     const bool bit16 = Bit16(wParam) != 0;
-    if (word > 0xB48) {
-        if (word == 0xB60 && ::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
+    /* the keys 0xB48 and 0xB60 are 0xB47 and 0xB5F in 2.50.1508 */
+    if (word > engine::ForBuild(0xB48u, 0xB47u)) {
+        if (word == engine::ForBuild(0xB60u, 0xB5Fu) && ::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             SetSelectionAndClick(bit16 ? 5 : 0);
         return;
     }
-    if (word == 0xB48) {
+    if (word == engine::ForBuild(0xB48u, 0xB47u)) {
         if (::GuiRefreshPanels::Dialog2EBusyFlag() == 0)
             SetSelectionAndClick(bit16 ? 0x26 : 0);
         return;

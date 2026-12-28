@@ -931,6 +931,19 @@ bool CGameSettings::ByteRepeatsBefore(int n)
     return false;
 }
 
+/* the add-on test of 0x4CE490 (CAddOn, then CMissionCD2, then in 2.50.1516 CMissionCD3). 2.50.1508 has no Mission CD 3 class, so its
+   test has no third term. */
+static bool AddOnOrMissionCdAvailable()
+{
+    if (addons::CAddOn::CallIsAvailable() || addons::CMissionCD2::CallIsAvailable())
+        return true;
+    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
+        return addons::CMissionCD3::Current()->IsAvailable();
+    } else {
+        return false;
+    }
+}
+
 /* the loop of 0x4CE490: each player with race 5 (random) gets a real race */
 void CGameSettings::ResolveRandomRaces()
 {
@@ -938,8 +951,7 @@ void CGameSettings::ResolveRandomRaces()
         int *race = Current()->m_race + i;
         if (*race != kRaceRandom)
             continue;
-        if ((Current()->addOnFlags & 1) &&
-            (addons::CAddOn::CallIsAvailable() || addons::CMissionCD2::CallIsAvailable() || addons::CMissionCD3::Current()->IsAvailable())) {
+        if ((Current()->addOnFlags & 1) && AddOnOrMissionCdAvailable()) {
             *race = crt_rand() & 3;
             if (game::IsRace(*race, game::RaceKind::DarkTribe))
                 *race = 4;
