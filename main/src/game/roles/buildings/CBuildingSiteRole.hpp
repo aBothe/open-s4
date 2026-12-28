@@ -51,9 +51,9 @@ namespace buildings {
 
 class CBuildingSiteRole : public IBuildingRole {
 public:
-    static float &ProgressZero() { return GAME_VAR(float, EXE_ADDRESS(0x005C5168)); } /* float constant used as the zero operand of ProgressPercent (guess) */
-    static float &ProgressK2() { return GAME_VAR(float, EXE_ADDRESS(0x005C5164)); } /* float constant of ProgressPercent (guess) */
-    static float &ProgressK3() { return GAME_VAR(float, EXE_ADDRESS(0x005C5160)); } /* float constant of ProgressPercent (guess) */
+    static const float &ProgressZero() { static const float value = 0x0.0p+0f; /* 0 */ return value; } /* float constant used as the zero operand of ProgressPercent (guess) */
+    static const float &ProgressK2() { static const float value = 0x1.47ae140000000p-7f; /* 0.009999999776 */ return value; } /* float constant of ProgressPercent (guess) */
+    static const float &ProgressK3() { static const float value = 0x1.9000000000000p+6f; /* 100 */ return value; } /* float constant of ProgressPercent (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x00628974)); } /* the role type id returned by slot 0 */
 
     /* The statistics block of slot 22 at 0x794AF0 (the event's lParam); the names are guesses from the writes. Its dword +4 is the

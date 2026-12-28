@@ -132,7 +132,7 @@ public:
     /* the time between two "Waiting for Player" messages (0xA31B40) */
     static uint32_t &WaitNoticeRepeatMs() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00A31B40)); }
     /* the ratio of JudgeRatio's first test: 3.0 (the fcoms constant of the listing, 0x603F7C) */
-    static float &RatioThreshold() { return GAME_VAR(float, EXE_ADDRESS(0x00603F7C)); }
+    static const float &RatioThreshold() { static const float value = 0x1.8000000000000p+1f; /* 3 */ return value; }
     /* 0x57BF60 (thiscall, one stack argument: the delay; ret 4): the message stacks (+0x14) get CMessageStacks::SetTimers with the
        player count of the game settings (+0x58) and the delay. Returns what SetTimers returns (0 after its loop, or the
        count when the count is not positive). NetSaveDone of CNetGame calls it. */

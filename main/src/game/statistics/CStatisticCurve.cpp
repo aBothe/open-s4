@@ -15,9 +15,9 @@ namespace game::statistics {
 
 namespace {
 
-const float &One() { return *reinterpret_cast<const float *>(EXE_ADDRESS(0x005C71E0)); }        /* 1.0f */
-const float &FirstColumn() { return *reinterpret_cast<const float *>(EXE_ADDRESS(0x00602A04)); } /* 15.0f */
-const float &AxisMarkStep() { return *reinterpret_cast<const float *>(EXE_ADDRESS(0x005F4CC4)); } /* 20.0f */
+const float &One() { static const float value = 0x1p+0f; /* 1 */ return value; }        /* 1.0f */
+const float &FirstColumn() { static const float value = 0x1.e000000000000p+3f; /* 15 */ return value; } /* 15.0f */
+const float &AxisMarkStep() { static const float value = 0x1.4000000000000p+4f; /* 20 */ return value; } /* 20.0f */
 
 // Origin (inferred): compiler-generated from ordinary C++: fld and _ftol in the graph bodies (0x5687D0, 0x569E20, 0x56B600)
 // Float to int: _ftol truncation

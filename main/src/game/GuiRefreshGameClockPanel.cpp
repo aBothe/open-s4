@@ -51,7 +51,7 @@ int KindTipB(int kind) { return GAME_VAR(int, EXE_ADDRESS(0x005FE9B8) + 20u * st
 game::CEndStatistic &Stat() { return game::CEndStatistic::Instance(); }
 
 /* 0x5FDC58: the float that scales the game time in seconds to the clock (name is a guess from its use) */
-const float &ClockScaleFactor() { return GAME_VAR(float, EXE_ADDRESS(0x005FDC58)); }
+const float &ClockScaleFactor() { static const float value = 0x1.0624de0000000p-10f; /* 0.001000000047 */ return value; }
 
 /* 0x5FECE8: the int the original also hides with each row 3..8 (32-byte stride; a quirk kept as it is) */
 int &GridOverlapWord(int player) { return GAME_VAR(int, EXE_ADDRESS(0x005FECE8) + 32u * static_cast<uint32_t>(player)); }

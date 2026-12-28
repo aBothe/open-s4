@@ -212,11 +212,12 @@ static void OnZoom(CStateGame *self, const CEvn_Event *ev)
     char     *me = (char *)self;
     long long v  = (unsigned)ev->lParam;
     int       step;
+    static const double kZoomFactor = -0x1.28f5c28f5c28fp+15; /* -38010.88 */
     __asm__ volatile("fildll %[v]\n\t"
                      "fmull  %[k]\n\t"
                      "calll  *%[ftol]\n\t"
                      : "=a"(step)
-                     : [v] "m"(v), [k] "m"(*(const double *)EXE_ADDRESS(0x005D90A8)), [ftol] "m"(kFtol)
+                     : [v] "m"(v), [k] "m"(kZoomFactor), [ftol] "m"(kFtol)
                      : "edx", "ecx", "st", "memory");
     int       zoom = 0xE0000 - step;
     long long z    = (unsigned)zoom;

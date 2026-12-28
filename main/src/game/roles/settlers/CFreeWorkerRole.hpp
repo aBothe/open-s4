@@ -21,12 +21,12 @@ namespace settlers {
 
 class CFreeWorkerRole : public ISettlerRole {
 public:
-    static float &ConstK255() { return GAME_VAR(float, EXE_ADDRESS(0x005C71EC)); } /* float constant 255 */
-    static float &ConstHalf() { return GAME_VAR(float, EXE_ADDRESS(0x005C5D24)); } /* float constant 0.5 */
-    static float &ConstK127_5() { return GAME_VAR(float, EXE_ADDRESS(0x005C71E8)); } /* float constant 127.5 */
-    static float &ConstInvK255() { return GAME_VAR(float, EXE_ADDRESS(0x005C71E4)); } /* float constant 1/255 */
-    static float &ConstOne() { return GAME_VAR(float, EXE_ADDRESS(0x005C71E0)); } /* float constant 1.0 */
-    static double &ConstHalfD() { return GAME_VAR(double, EXE_ADDRESS(0x005C5D18)); } /* double constant 0.5 */
+    static const float &ConstK255() { static const float value = 0x1.fe00000000000p+7f; /* 255 */ return value; } /* float constant 255 */
+    static const float &ConstHalf() { static const float value = 0x1p-1f; /* 0.5 */ return value; } /* float constant 0.5 */
+    static const float &ConstK127_5() { static const float value = 0x1.fe00000000000p+6f; /* 127.5 */ return value; } /* float constant 127.5 */
+    static const float &ConstInvK255() { static const float value = 0x1.0101020000000p-8f; /* 0.003921568859 */ return value; } /* float constant 1/255 */
+    static const float &ConstOne() { static const float value = 0x1p+0f; /* 1 */ return value; } /* float constant 1.0 */
+    static const double &ConstHalfD() { static const double value = 0x1p-1; /* 0.5 */ return value; } /* double constant 0.5 */
     static int &StoredValue() { return GAME_VAR(int, EXE_ADDRESS(0x00629750)); }
     /* 0x44A1D0 (thiscall, no arguments; ret 0; returns this): the factory's constructor (type 5). The ISettlerRole
        constructor 0x4586C0, then the vtable 0x5C715C, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30

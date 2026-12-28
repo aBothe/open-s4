@@ -51,7 +51,7 @@ inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(EXE
 inline const uint8_t &HealthStepByte() { return *reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x732BB0u)); }
 /* the dword global at 0x5CB7F8 read by Slot36 (its name is not known) */
 /* the dword at 0x5CB7F8 added to the catapult's timer (lastTickD0): the name is a guess from that use */
-inline const uint32_t &CatapultTimerInterval() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005CB7F8u)); }
+inline const uint32_t &CatapultTimerInterval() { static const uint32_t value = 20; return value; }
 
 }
 

@@ -33,7 +33,7 @@
 namespace {
 
 /* the dword global at 0x5CA4DC, added to a ship's timer (timerA4); the same global as CTransportShip reads. The name is a guess */
-inline const uint32_t &ShipTimerInterval() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005CA4DCu)); }
+inline const uint32_t &ShipTimerInterval() { static const uint32_t value = 20; return value; }
 /* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
 inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(EXE_ADDRESS(0x005D78ACu)); }
 

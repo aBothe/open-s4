@@ -38,9 +38,9 @@ public:
     static_assert(sizeof(Record) == 28, "CEffects::Record is 28 bytes");
     static Record &RecordAt(uint32_t index) { return *reinterpret_cast<Record *>(EXE_ADDRESS(0x005D6E18u) + 28u * index); }
     /* float constants of DirectionCode: K1 at 0x5D6F54, K2 = -K1 at 0x5D6F50, K3 = tan 22.5 degrees at 0x5D6F4C */
-    static float &DirectionK1() { return GAME_VAR(float, EXE_ADDRESS(0x005D6F54u)); }
-    static float &DirectionK2() { return GAME_VAR(float, EXE_ADDRESS(0x005D6F50u)); }
-    static float &DirectionK3() { return GAME_VAR(float, EXE_ADDRESS(0x005D6F4Cu)); }
+    static const float &DirectionK1() { static const float value = 0x1.561b820000000p-1f; /* 0.668178618 */ return value; }
+    static const float &DirectionK2() { static const float value = -0x1.561b820000000p-1f; /* -0.668178618 */ return value; }
+    static const float &DirectionK3() { static const float value = 0x1.a8279a0000000p-2f; /* 0.414213568 */ return value; }
     /* the flags set by PopRing (0x789C32 set to 1, 0x789C31 set to 0) and the x and y of the last drawn entry */
     static uint8_t &PopFlag32() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00789C32u)); }
     static uint8_t &PopFlag31() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00789C31u)); }

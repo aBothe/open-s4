@@ -638,7 +638,7 @@ void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip
 namespace {
 
 /* the dword global at 0x5CA4DC added to a ship's timer (timerA4); the same global as CWarShip reads. The name is a guess */
-inline const uint32_t &ShipTimerInterval() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005CA4DCu)); }
+inline const uint32_t &ShipTimerInterval() { static const uint32_t value = 20; return value; }
 
 }
 

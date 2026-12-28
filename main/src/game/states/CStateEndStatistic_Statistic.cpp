@@ -45,7 +45,7 @@ static const char *Percent(int value, char *buffer)
 // Float to int: _ftol truncation
 /* milliseconds = ticks * 71; the original multiplies the unsigned product by 0.001f on the x87 stack and truncates with
  * the game's _ftol (0x5B043E) */
-static const float &ThousandthFactor() { return *reinterpret_cast<const float *>(EXE_ADDRESS(0x005FDC58)); }
+static const float &ThousandthFactor() { static const float value = 0x1.0624de0000000p-10f; /* 0.001000000047 */ return value; }
 
 static uint32_t SecondsOfTicks(uint32_t ticks)
 {
