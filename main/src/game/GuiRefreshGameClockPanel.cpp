@@ -18,6 +18,7 @@
 #include "game/states/CStateEndStatistic.hpp"
 #include "CRandomMaps.hpp"
 #include "game/GuiRefreshGameClock.hpp"
+#include "engine/ForBuild.hpp"
 #include "resources/CTextManager.hpp"
 
 namespace {
@@ -72,7 +73,7 @@ void SetClockText(::engine::IGuiEngine *gui) {
     const uint32_t t = static_cast<uint32_t>(static_cast<int64_t>(ms));
     char buf[0x32];
     crt_snprintf(buf, sizeof(buf), "%02u:%02u:%02u", t / 3600u, (t / 60u) % 60u, t % 60u);
-    gui->SetText(kDialog, 0x0ACF, buf);
+    gui->SetText(kDialog, engine::ForBuild(0x0ACF, 0x0ACE), buf);
 }
 
 /* the map name without its path and extension (after the last backslash, up to the first dot after it) */
@@ -102,11 +103,11 @@ void SetMapNameText(::engine::IGuiEngine *gui) {
             mapName[len] = 0;
         }
     }
-    gui->SetText(kDialog, 0x0ACE, mapName);
+    gui->SetText(kDialog, engine::ForBuild(0x0ACE, 0x0ACD), mapName);
     /* CRandomMaps::ParseMapName (slot 9, static): true when the name is wrapped in angle brackets (false hides 0xAEB) */
     const bool known = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallParseMapName(mapName, nullptr);
     if (!known)
-        gui->SetControlVisibility(kDialog, 0x0AEB, false);
+        gui->SetControlVisibility(kDialog, engine::ForBuild(0x0AEB, 0x0AEA), false);
 }
 
 /* the player name as text on the row's name control (the wide string is released at once) */
@@ -253,16 +254,16 @@ void CC_CDECL S4R_RefreshGameClockPanel(void)
     ::engine::IGuiEngine *gui = ::engine::IGuiEngine::Current();
     resources::CTextManager *text = resources::CTextManager::Current();
 
-    gui->EnableControl(kDialog, 0x0A82, false);
-    gui->SetControlVisibility(kDialog, 0x0A82, false);
-    gui->SetTooltipID(kDialog, 0x0A78, 0x353, 0);
-    gui->SetTooltipID(kDialog, 0x0ACF, 0x35D, 0);
-    gui->SetTooltipID(kDialog, 0x0ACB, 0x36B, 0);
+    gui->EnableControl(kDialog, engine::ForBuild(0x0A82, 0x0A81), false);
+    gui->SetControlVisibility(kDialog, engine::ForBuild(0x0A82, 0x0A81), false);
+    gui->SetTooltipID(kDialog, engine::ForBuild(0x0A78, 0x0A77), 0x353, 0);
+    gui->SetTooltipID(kDialog, engine::ForBuild(0x0ACF, 0x0ACE), 0x35D, 0);
+    gui->SetTooltipID(kDialog, engine::ForBuild(0x0ACB, 0x0ACA), 0x36B, 0);
     SetClockText(gui);
-    gui->SetText(kDialog, 0x0ACB, text->GetText(0x36B));
-    gui->SetText(kDialog, 0x0ACC, text->GetText(0x360));
-    gui->SetText(kDialog, 0x0ACD, text->GetText(0x35D));
-    gui->SetTooltipID(kDialog, 0x0ACE, 0x360, 0);
+    gui->SetText(kDialog, engine::ForBuild(0x0ACB, 0x0ACA), text->GetText(0x36B));
+    gui->SetText(kDialog, engine::ForBuild(0x0ACC, 0x0ACB), text->GetText(0x360));
+    gui->SetText(kDialog, engine::ForBuild(0x0ACD, 0x0ACC), text->GetText(0x35D));
+    gui->SetTooltipID(kDialog, engine::ForBuild(0x0ACE, 0x0ACD), 0x360, 0);
     SetMapNameText(gui);
 
     /* the eight icons: visible, image of the kind, tooltip texts of the kind */

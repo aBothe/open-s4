@@ -2,6 +2,7 @@
 #ifndef S4R_CMISSIONCD3_HPP
 #define S4R_CMISSIONCD3_HPP
 
+#include "engine/ExeImage.hpp"
 #include "msvc6.h"
 #include "addons/CExtraCD.hpp"
 #include "addons/IExtraCD.hpp"
@@ -11,9 +12,14 @@
 namespace addons {
 class CMissionCD3 : public CExtraCD {   /* Extra4: Mission CD 3 */
 public:
-    /* the object of this add-on, null before it is made. On 2.50.1508 original code may have stored it, through a
-       factory that is not hooked: then it is read from the old slot. */
-    static IExtraCD *Current() { return current != nullptr ? current : GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B58)); }
+    /* the object of this add-on, null before it is made. 2.50.1508 has no Mission CD 3, and the slot of the table there
+       is that of Mission CD 2: it is not read. */
+    static IExtraCD *Current()
+    {
+        if (current != nullptr || engine::RunningExeBuild() != engine::ExeBuild::Reference)
+            return current;
+        return GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B58));
+    }
     /* makes the object. Its pointer is also stored at 0x7B8B58, where the original stored it: functions of the exe that are
        not rebuilt (0x53DDA0, and more on 2.50.1508) read it there. */
     static IExtraCD *Create();

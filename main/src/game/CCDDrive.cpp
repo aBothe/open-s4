@@ -14,8 +14,14 @@
 /* the vtable of CCDDrive (RTTI ".?AVCCDDrive@@") */
 static inline const uintptr_t kCCDDriveVtable = EXE_ADDRESS(0x005DA930);
 
-/* 0x4DFDA0 (thiscall, no arguments, ret 0; this comes back in eax): stores the vtable, zeroes the cache at +4 and the nine letter bytes at +8 */
-CCDDrive::CCDDrive() : vtable(kCCDDriveVtable), driveTypeCache(0), driveLetters() {}
+/* 0x4DFDA0 (thiscall, no arguments, ret 0; this comes back in eax): stores the vtable, zeroes the cache at +4 and the letter bytes
+ * at +8: nine in 2.50.1516, eight in 2.50.1508 (its ninth byte at +0x10 is never written and never read there) */
+CCDDrive::CCDDrive() : vtable(kCCDDriveVtable), driveTypeCache(0)
+{
+    const int zeroedLetterBytes = engine::ForBuild(9, 8);
+    for (int i = 0; i < zeroedLetterBytes; ++i)
+        driveLetters[i] = 0;
+}
 
 CCDDrive *CC_THISCALL S4R_CCDDrive_ctor(CCDDrive *self)
 {
@@ -83,34 +89,55 @@ uint32_t CC_THISCALL S4R_CCDDrive_DriveType(CCDDrive *self, char letter)
     return type;
 }
 
-/* 0x4DFEF0 (vtable slot 1). The letter at index is probed (slot 0). The letter is kept when the probe result fits the index:
- * the result equals the index or is 1, or the index is 1, or the result is 5 and the index is 2..4, or the index is 5 and the result
- * is 2..4, or the result is 7 and the index is 2..4 or 6, or the index is 7 and the result is 2..4 or 6. Otherwise the entry becomes '.'.
- * A probe result of 0 also gives '.'. The entry is returned. */
-char CCDDrive::SetDriveLetter(int32_t index)
+/* the rule of SetDriveLetter: a probe result (ProbeDrive of a letter, not 0) fits the table index: the result equals the index or
+ * is 1, or the index is 1, or the result is 5 and the index is 2..4, or the index is 5 and the result is 2..4, or the result is 7
+ * and the index is 2..4 or 6, or the index is 7 and the result is 2..4 or 6 */
+static bool ProbeFitsIndex(int32_t probe, int32_t index)
 {
-    if (index <= 0 || index >= 9)
-        return 0;
-    char letter = driveLetters[index];
-    int32_t probe = ProbeDrive(letter);
     bool probeIsEarly = probe == 2 || probe == 3 || probe == 4;
     bool indexIsEarly = index == 2 || index == 3 || index == 4;
-    bool keep = false;
-    if (probe != 0) {
-        if (probe == index || probe == 1 || index == 1)
-            keep = true;
-        else if (probe == 5 && indexIsEarly)
-            keep = true;
-        else if (index == 5 && probeIsEarly)
-            keep = true;
-        else if (probe == 7 && (indexIsEarly || index == 6))
-            keep = true;
-        else if (index == 7 && (probeIsEarly || probe == 6))
-            keep = true;
+    if (probe == index || probe == 1 || index == 1)
+        return true;
+    if (probe == 5 && indexIsEarly)
+        return true;
+    if (index == 5 && probeIsEarly)
+        return true;
+    if (probe == 7 && (indexIsEarly || index == 6))
+        return true;
+    return index == 7 && (probeIsEarly || probe == 6);
+}
+
+/* 0x4DFEF0 (vtable slot 1). Reference (2.50.1516): the letter is kept when its probe fits the index, else the entry becomes '.'.
+ * 2.50.1508 (the else branch, from listing 0x4DE4C0): the indices are 1..7 (8 gives 0), and when the letter does not fit, the
+ * letters 'A'..'Z' other than it are probed in turn; the first one that fits is stored, none gives 0. */
+char CCDDrive::SetDriveLetter(int32_t index)
+{
+    if (index <= 0 || index >= engine::ForBuild(9, 8))
+        return 0;
+    char letter = driveLetters[index];
+    if (engine::RunningExeBuild() == engine::ExeBuild::Reference) {
+        int32_t probe = ProbeDrive(letter);
+        bool keep = probe != 0 && ProbeFitsIndex(probe, index);
+        char result = keep ? letter : '.';
+        driveLetters[index] = result;
+        return result;
     }
-    char result = keep ? letter : '.';
-    driveLetters[index] = result;
-    return result;
+    int32_t letterProbe = ProbeDrive(letter);
+    if (letterProbe != 0 && ProbeFitsIndex(letterProbe, index)) {
+        driveLetters[index] = letter;
+        return letter;
+    }
+    for (char candidate = 'A'; candidate <= 'Z'; ++candidate) {
+        if (candidate == letter)
+            continue;
+        int32_t probe = ProbeDrive(candidate);
+        if (probe != 0 && ProbeFitsIndex(probe, index)) {
+            driveLetters[index] = candidate;
+            return candidate;
+        }
+    }
+    driveLetters[index] = 0;
+    return 0;
 }
 
 char CC_THISCALL S4R_CCDDrive_SetDriveLetter(CCDDrive *self, int32_t index)

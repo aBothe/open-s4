@@ -185,7 +185,8 @@ void SaveGameWriter::SaveGeneral()
                 flags = 0x20008;
             else if (v < 0x15)
                 flags = 0x400008;
-            else if (v < 0x19)
+            /* 2.50.1508 has no flag for 0x15..0x18 (it keeps 8 there) */
+            else if (v < 0x19 && engine::RunningExeBuild() == engine::ExeBuild::Reference)
                 flags = 0x800008;
         }
     }

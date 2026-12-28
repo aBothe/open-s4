@@ -47,10 +47,6 @@ Regenerate after tools/mapaddresses.py --header.
 004C3350 CStateCredits deleting dtor
 004C3370 CStateCredits dtor
 004C3410 CStateCredits::HandleEvent
-004C3780 CStateEcoStatistic factory
-004C37E0 CStateEcoStatistic ctor
-004C3A60 CStateEcoStatistic::Open
-004C3D00 CStateEcoStatistic::CreateGui
 004C4850 CStateGame::Create (state factory 0x4C4850; cdecl; ret 0)
 004C4950 CStateGame::Construct
 004C54A0 CStateGame::Run
@@ -146,18 +142,13 @@ Regenerate after tools/mapaddresses.py --header.
 004DF9F0 CStateXMD3Campaigns::HandleEvent
 004DFC90 CStateXMD3Campaigns::Run
 004DFD00 CStateXMD3Campaigns::Open
-004DFDA0 CCDDrive::CCDDrive
-004DFEF0 CCDDrive::SetDriveLetter (vtable slot 1; 0x4DFEF0)
 004E0050 CCDDrive::FindOnDrive (vtable slot 2; 0x4E0050)
 004E3DF0 new CMissionCD3
 004E3E40 CMissionCD3::DeletingDestructor
 004E45F0 CMissionCD3::Detect
 004E4640 CMissionCD3::ShowStartScreen
-004E6E90 save general chunk
 004EADF0 CGameStateHandler::Init
-004EC900 InitGfxManager
 00502BC0 darktribe::CAIAgentDarkTribeAttack::Tick (slot 1)
-00517830 taskforce::CTaskForceWarMachines::RunStates
 00530D60 CStateAOCampaigns dialog proc
 00534570 BriefingDialogProc
 00535270 CStateCampaignDark dialog proc
@@ -167,9 +158,6 @@ Regenerate after tools/mapaddresses.py --header.
 0053DC40 CStateLobbyMapSettings dialog procedure
 0053F1D0 BuildMainScreen
 00540420 MainScreenDialogProc
-005420B0 game clock; map name; icons and team or player table
-00542C40 game GUI refresh game clock
-00542C60 CStateEcoStatistic::DialogProc
 00544550 CStateMD2Campaigns dialog proc
 005462B0 CStateMDCampaigns dialog proc
 005472F0 GuiRefresh::RandomMapParameters
