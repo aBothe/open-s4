@@ -26,7 +26,7 @@ public:
     static uint32_t EntryIndex(uint32_t a, uint32_t b) { return 11u * a + b; }
 
     /* 0x474650 (vtable slot 3; thiscall, two stack arguments, ret 8): the dword at the entry's +0x68 */
-    int32_t ValueAt68(uint32_t a, uint32_t b);
+    __attribute__((noinline)) int32_t ValueAt68(uint32_t a, uint32_t b);
 
     /* 0x474610 (vtable slot 2; thiscall, no arguments; ret 0): clears the 0x63 bytes of flags at +4 and the dword at +0x68 of the
      * 99 entries (9 rows of 11, 204 bytes apart) */
@@ -174,7 +174,24 @@ public:
     int32_t FlagBit0(uint32_t a, uint32_t b);
 
     /* 0x474680 (vtable slot 4; thiscall, two stack arguments, ret 8): the address of the entry's +0x6C */
-    uint8_t *AddressAt6C(uint32_t a, uint32_t b);
+    __attribute__((noinline)) uint8_t *AddressAt6C(uint32_t a, uint32_t b);
+
+    /* vtable slot 3 (ValueAt68; thiscall, two stack arguments; dword in eax): the wrappers call the member or the slot */
+    int32_t CallValueAt68(uint32_t a, uint32_t b)
+    {
+        S4R_COUNT_WRAPPER(CGroupMgr_ValueAt68);
+        if (S4R_WRAPPER_VIRTUAL(CGroupMgr_ValueAt68))
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 3))(this, a, b);
+        return ValueAt68(a, b);
+    }
+    /* vtable slot 4 (AddressAt6C; thiscall, two stack arguments; pointer in eax) */
+    uint8_t *CallAddressAt6C(uint32_t a, uint32_t b)
+    {
+        S4R_COUNT_WRAPPER(CGroupMgr_AddressAt6C);
+        if (S4R_WRAPPER_VIRTUAL(CGroupMgr_AddressAt6C))
+            return reinterpret_cast<uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 4))(this, a, b);
+        return AddressAt6C(a, b);
+    }
 
     /* the group manager object at 0x733B00 (it gets its vtable 0x5CC298 at 0x475048) */
     static CGroupMgr &Instance() { return *reinterpret_cast<CGroupMgr *>(0x00733B00); }

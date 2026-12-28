@@ -1,16 +1,18 @@
-/* game/GoalFinder.hpp - the goal finder of the kind managers (the global pointer at 0x64F0C0; it has no RTTI class in the
-   rebuild). The pointer is stored at the address; Current() returns the object it points to. The object's slots are called
-   by the users (slot 2 gives a goal, slot 3 the settler's position, slot 4 the transition-4 step of Landscape::SpreadTransition, slot 6 the object of a kind; the names are guesses). */
+/* game/GoalFinder.hpp - the goal finder of the kind managers. The global pointer at 0x64F0C0 is never written and always
+   holds the static object of CDarkTribe (0x0077986C; its static constructor 0x48FB20 stores the vtable 0x5D69E0), so
+   Current() returns it as a CDarkTribe. The callers use its slots through the CDarkTribe wrappers (CallSlot0 to CallSlot6). */
 #ifndef S4R_GAME_GOALFINDER_HPP
 #define S4R_GAME_GOALFINDER_HPP
 
 #include "msvc6.h"
 
+class CDarkTribe;
+
 namespace game {
 
 struct GoalFinder {
-    /* 0x64F0C0: the pointer to the goal finder object (a guess: the object of the kind managers) */
-    static void *Current() { return *reinterpret_cast<void **>(0x0064F0C0u); }
+    /* 0x64F0C0: the pointer to the goal finder, the static CDarkTribe object at 0x0077986C */
+    static ::CDarkTribe *Current() { return reinterpret_cast<::CDarkTribe *>(*reinterpret_cast<void **>(0x0064F0C0u)); }
 };
 
 } /* namespace game */

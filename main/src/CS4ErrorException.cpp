@@ -7,6 +7,7 @@
  * CS4ErrorException.cpp - the deleting destructor of CS4ErrorException (0x4E3B60). It calls the body (0x4E3B80), which calls
  * the base destructor in IAT 0x5C1068, then frees the object when bit 0 of the flags is set.
  */
+#include "game/CErrorMessages.hpp"
 #include "s4.h"
 #include "CS4ErrorException.hpp"
 #include "BBSupportImports.h"
@@ -64,9 +65,8 @@ bool CS4ErrorException::CopyTextTo(char *buf, uint32_t size)
     if (buf == nullptr || size == 0)
         return true;
     buf[0] = 0;
-    void *provider = *(void *const *)(uintptr_t)0x00654550;
-    const char *src = ((const char *(CC_THISCALL *)(void *, void *))VFUNC(provider, 0))(
-        provider, reinterpret_cast<char *>(this) + 4);
+    CErrorMessages *const provider = *reinterpret_cast<CErrorMessages *const *>(static_cast<uintptr_t>(0x00654550));
+    const char *src = provider->CallText(reinterpret_cast<const uint32_t *>(reinterpret_cast<char *>(this) + 4));
     if (src == nullptr)
         return true;
     const uint32_t limit = size - 1;

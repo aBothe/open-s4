@@ -8,6 +8,7 @@
 
 /* CMushroomFarmerRole.cpp - CMushroomFarmerRole (CMushroomFarmerRole.hpp): 0x450A90 (QueueStep, slot 9), 0x450CD0 (Release,
    slot 16), 0x450570 (TypeId, slot 18) */
+#include "game/CDarkTribe.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "s4.h"
@@ -364,8 +365,7 @@ void game::roles::settlers::CMushroomFarmerRole::LogicStep(game::simulation::Obj
 static void MushroomReleaseToFinder(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler)
 {
     self->ReleaseVirtual(settler, -1);
-    void *finder = game::GoalFinder::Current();
-    reinterpret_cast<void (CC_THISCALL *)(void *, unsigned, int)>(VFUNC(finder, 1))(finder, settler->id, 0);
+    game::GoalFinder::Current()->CallSlot1(settler->id, 0);
 }
 
 /* 0x450AC0 (thiscall, two arguments: the settler, the event; ret 8). Virtual slot 14. The jump table of the event type (type - 1,

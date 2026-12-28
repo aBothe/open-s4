@@ -2,6 +2,7 @@
  * game/objects/CShadowHerb.cpp - the class word (0x4121B0), the scalar deleting destructor (0x4121C0) and the destructor helper
  * (0x4121E0) of CShadowHerb (CShadowHerb.hpp).
  */
+#include "game/CDarkTribe.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
@@ -98,13 +99,11 @@ game::simulation::DrawRecord *game::simulation::CShadowHerb::StepAndDraw()
 
 namespace {
 
-/* the goal finder (the global at 0x64F0C0, no RTTI class): its virtual slot 3 (+0x0C) with (x, y, 1). The callee cleans its
+/* the goal finder (the global at 0x64F0C0, the CDarkTribe object): its slot 3 (+0x0C) with (x, y, 1). The callee cleans its
    three arguments (the original pushes them and does not pop). */
 void CallFinderSlot3(int32_t x, int32_t y)
 {
-    void *finder = game::GoalFinder::Current();
-    void **vtbl = *reinterpret_cast<void ***>(finder);
-    ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))(uintptr_t)vtbl[3])(finder, x, y, 1);
+    game::GoalFinder::Current()->CallSlot3(x, y, 1);
 }
 
 } /* namespace */

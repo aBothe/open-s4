@@ -14,6 +14,7 @@
 #define S4R_CINSTALLATIONINFO_HPP
 
 #include "msvc6.h"
+#include "WrapperTrace.hpp"
 
 namespace game::info {
 
@@ -31,14 +32,14 @@ public:
 
     /* slot 0, 0x4E1350 (thiscall, ret 0): for each entry of the config table at 0x5DB980 (ends at a null name) whose byte
        at +4 is set, LoadConfigFile(name, checksum); the checksum starts at 1 and is returned. */
-    uint32_t LoadStartupConfigs();
+    __attribute__((noinline)) uint32_t LoadStartupConfigs();
 
     /* slot 1, 0x4E13D0 (thiscall, ret 0): the file routine (0x4E0F60) on Script\Internal\StartResources.txt with flag 1; returns it. */
-    uint32_t RunStartResources();
+    __attribute__((noinline)) uint32_t RunStartResources();
 
     /* slot 2, 0x4E1390 (thiscall, ret 0): for each entry of the graphics table at 0x5DBA40 (ends at a negative index) whose
        byte at +4 is set, LoadGfxIndex(index, checksum); the checksum starts at 1 and is returned. */
-    uint32_t LoadStartupGfx();
+    __attribute__((noinline)) uint32_t LoadStartupGfx();
 
     /* 0x4E11F0 (cdecl, name and flags; ret 0): an empty or null name returns flags; otherwise the file routine on
        "Config\<name>.cfg" with flags. */
@@ -75,7 +76,38 @@ public:
     /* slot 3, 0x4E1920 (thiscall, one stack argument; ret 4): the installation check. Runs the config table check, the
        graphics table check and the script check (game/InstallationCheck.hpp, all with the flags), traces the result, then
        the Gfx\34 check (CheckGfx34); returns the AND of the three results. */
-    bool CheckInstallation(int flags);
+    __attribute__((noinline)) bool CheckInstallation(int flags);
+
+    /* The vtable slots 0 to 3 (the callers use them through the object at 0x7B89EC, one body each: vtcmp.py); one wrapper each
+       (WrapperTrace.hpp): the vtable slot is called when S4R_WRAPPER_VIRTUAL is set, otherwise the member. */
+    uint32_t CallLoadStartupConfigs()
+    {
+        S4R_COUNT_WRAPPER(CInstallationInfo_LoadStartupConfigs);
+        if (S4R_WRAPPER_VIRTUAL(CInstallationInfo_LoadStartupConfigs))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 0))(this);
+        return LoadStartupConfigs();
+    }
+    uint32_t CallRunStartResources()
+    {
+        S4R_COUNT_WRAPPER(CInstallationInfo_RunStartResources);
+        if (S4R_WRAPPER_VIRTUAL(CInstallationInfo_RunStartResources))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 1))(this);
+        return RunStartResources();
+    }
+    uint32_t CallLoadStartupGfx()
+    {
+        S4R_COUNT_WRAPPER(CInstallationInfo_LoadStartupGfx);
+        if (S4R_WRAPPER_VIRTUAL(CInstallationInfo_LoadStartupGfx))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 2))(this);
+        return LoadStartupGfx();
+    }
+    bool CallCheckInstallation(int flags)
+    {
+        S4R_COUNT_WRAPPER(CInstallationInfo_CheckInstallation);
+        if (S4R_WRAPPER_VIRTUAL(CInstallationInfo_CheckInstallation))
+            return reinterpret_cast<bool (CC_THISCALL *)(void *, int)>(VFUNC(this, 3))(this, flags);
+        return CheckInstallation(flags);
+    }
 };
 
 static_assert(sizeof(CInstallationInfo) == 4, "CInstallationInfo is the vtable pointer only");

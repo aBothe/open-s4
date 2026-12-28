@@ -37,6 +37,7 @@
  */
 
 /* game/ai/CAIDarkTribe.cpp - CAIDarkTribe */
+#include "game/CDarkTribe.hpp"
 #include "s4.h"
 #include "game/GoalFinder.hpp"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
@@ -177,9 +178,8 @@ uint32_t CAIDarkTribe::FindBuildCell()
             } else if (game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[width * y + x]).Sector() == sector) {
                 if (game::buildings::CBuildingLists::Instance().FindSite427610(
                         x, y, *reinterpret_cast<const int32_t *>(&player), 0x31, 0) > game::buildings::LevellingRating::None) {
-                    void *const finder = game::GoalFinder::Current();
-                    if (((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))VFUNC(finder, 5))(
-                            finder, *reinterpret_cast<const int32_t *>(&player), x, y) != 0) {
+                    CDarkTribe *const finder = game::GoalFinder::Current();
+                    if (finder->CallSlot5(*reinterpret_cast<const int32_t *>(&player), x, y)) {
                         if (NoObjectNear(x, y))
                             return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
                     }

@@ -1,6 +1,7 @@
 /* game/map/Landscape_Transition.cpp - Landscape::TransitionStep (original 0x4A5080): the jump tables of the original, one
    per transition, written as switches. Landscape::SpreadTransition (original 0x4A4EF0) spreads a transition over the cells
    around a position and calls the building site, the deco pool and the goal finder. */
+#include "game/CDarkTribe.hpp"
 #include "game/map/Landscape.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/GoalFinder.hpp"
@@ -94,9 +95,8 @@ int32_t Landscape::SpreadTransition(int32_t x, int32_t y, int32_t level, int32_t
         return centreStep;
 
     if (static_cast<uint32_t>(transition) == kGoalFinderTransition) {
-        /* the goal finder's slot 4 (listing: call [eax+0x10]); GoalFinder.hpp names slot 3 for another use, see the report */
-        void *goalFinder = game::GoalFinder::Current();
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))VFUNC(goalFinder, 4))(goalFinder, x, y, 1);
+        /* the goal finder's slot 4 (listing: call [eax+0x10]) */
+        game::GoalFinder::Current()->CallSlot4(x, y, 1);
     } else {
         const uint32_t valueIndex = static_cast<uint32_t>(level) + 5u * static_cast<uint32_t>(transition);
         const int32_t value = *reinterpret_cast<const int32_t *>(kSpreadValueTableAddress + 4u * valueIndex);

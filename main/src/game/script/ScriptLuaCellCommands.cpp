@@ -21,6 +21,7 @@
  *   and CellProperty::SetRowTagByName (the rebuilt functions; the tag keeps its low byte).
  */
 
+#include "game/CDarkTribe.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/ScriptLuaCellCommands.hpp"
@@ -221,8 +222,7 @@ void CC_CDECL S4R_LuaCommand_4820A0(void)
     SLuaHolder *holder = CurrentLuaHolder();
     const int x = ArgInt(holder, 1);
     const int y = ArgInt(holder, 2);
-    void *finder = game::GoalFinder::Current();
-    ((Slot3Fn)VirtualAt(finder, SLOT_3))(finder, x, y, 0);
+    game::GoalFinder::Current()->CallSlot3(x, y, 0);
 }
 
 /* 0x482110 (cdecl; void): two arguments (x, y); the goal finder's slot 4 with (x, y, 1) */
@@ -231,8 +231,7 @@ void CC_CDECL S4R_LuaCommand_482110(void)
     SLuaHolder *holder = CurrentLuaHolder();
     const int x = ArgInt(holder, 1);
     const int y = ArgInt(holder, 2);
-    void *finder = game::GoalFinder::Current();
-    ((Slot3Fn)VirtualAt(finder, SLOT_4))(finder, x, y, 1);
+    game::GoalFinder::Current()->CallSlot4(x, y, 1);
 }
 
 /* 0x482180 (cdecl; void): two arguments (x, y); as 0x481EE0 with slots 5 and 6 */

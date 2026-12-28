@@ -6,6 +6,7 @@
 #define S4R_CAISHAMAN_HPP
 
 #include "msvc6.h"
+#include "WrapperTrace.hpp"
 
 /* hook thunk of game::ai::darktribe::CAIShaman::SetVtableOnly (0x00514600) */
 void CC_CDECL S4R_CAIShaman_SetVtableOnly();
@@ -32,9 +33,33 @@ public:
 
     /* the searches (vtable slots 0 to 3 and two helpers); the hook thunks S4R_CAIShaman_* below call these */
     bool Search(uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, uint32_t anyCell);       /* 0x514100 (slot 0, ret 0x14) */
-    bool SearchByMask(uint32_t kind, uint32_t radius, int32_t *x, int32_t *y);                    /* 0x514360 (slot 1, ret 0x10; the object is not read) */
-    uint32_t NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind);                            /* 0x5143C0 (slot 2, ret 0xC; the object is not read) */
-    uint32_t FindNearby(int32_t *xp, int32_t *yp, uint32_t kind);                                 /* 0x5144C0 (slot 3, ret 0xC; the object is not read) */
+    __attribute__((noinline)) bool SearchByMask(uint32_t kind, uint32_t radius, int32_t *x, int32_t *y);                    /* 0x514360 (slot 1, ret 0x10; the object is not read) */
+    __attribute__((noinline)) uint32_t NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind);                            /* 0x5143C0 (slot 2, ret 0xC; the object is not read) */
+    __attribute__((noinline)) uint32_t FindNearby(int32_t *xp, int32_t *yp, uint32_t kind);                                 /* 0x5144C0 (slot 3, ret 0xC; the object is not read) */
+
+    /* vtable slots 1 to 3 (SearchByMask, NearestObject, FindNearby): the callers use them as calls; one wrapper each
+       (WrapperTrace.hpp): the vtable slot of the same number is called when S4R_WRAPPER_VIRTUAL is set */
+    bool CallSearchByMask(uint32_t kind, uint32_t radius, int32_t *x, int32_t *y)
+    {
+        S4R_COUNT_WRAPPER(CAIShaman_SearchByMask);
+        if (S4R_WRAPPER_VIRTUAL(CAIShaman_SearchByMask))
+            return reinterpret_cast<bool (CC_THISCALL *)(void *, uint32_t, uint32_t, int32_t *, int32_t *)>(VFUNC(this, 1))(this, kind, radius, x, y);
+        return SearchByMask(kind, radius, x, y);
+    }
+    uint32_t CallNearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
+    {
+        S4R_COUNT_WRAPPER(CAIShaman_NearestObject);
+        if (S4R_WRAPPER_VIRTUAL(CAIShaman_NearestObject))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int32_t *, int32_t *, uint32_t)>(VFUNC(this, 2))(this, x0p, y0p, kind);
+        return NearestObject(x0p, y0p, kind);
+    }
+    uint32_t CallFindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
+    {
+        S4R_COUNT_WRAPPER(CAIShaman_FindNearby);
+        if (S4R_WRAPPER_VIRTUAL(CAIShaman_FindNearby))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int32_t *, int32_t *, uint32_t)>(VFUNC(this, 3))(this, xp, yp, kind);
+        return FindNearby(xp, yp, kind);
+    }
     int32_t BlockScore(int32_t x, int32_t y);                                                     /* 0x514000 (ret 8) */
     void ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *yOut, int32_t *bestScore, uint32_t anyCell); /* 0x514070 (ret 0x18) */
 

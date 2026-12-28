@@ -1,5 +1,6 @@
 /* CDarkGardenerRole.cpp - CDarkGardenerRole (CDarkGardenerRole.hpp): 0x446FD0 (QueueStep, slot 9), 0x446BA0 (ResetQueue,
    slot 3), 0x446C00 (Start, slot 11), 0x446C50 (NewTask, slot 5), 0x446880 (TypeId, slot 18) */
+#include "game/CDarkTribe.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
@@ -146,9 +147,7 @@ void CDarkGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
         }
     }
 
-    void *manager = game::GoalFinder::Current();
-    ((void (CC_THISCALL *)(void *, int, int, int))VFUNC(manager, 3))(
-        manager, settler->pos.X(), settler->pos.Y(), 0);
+    game::GoalFinder::Current()->CallSlot3(settler->pos.X(), settler->pos.Y(), 0);
     if (hit) {
         fields.targetX = -1;
         fields.targetY = -1;

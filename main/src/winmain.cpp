@@ -21,6 +21,7 @@
  * (code 0xE06D7363), unwinds the nested C++ frames with RtlUnwind exactly like
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
  */
+#include "game/info/CInstallationInfo.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "s4.h"
 #include "startup.hpp"
@@ -210,9 +211,10 @@ static int WinMainTryBody(HINSTANCE hInstance)
         return 0;
     }
 
-    util::SAppGlobals::DisplayValue0() = ((int (CC_THISCALL *)(void *))VFUNC(engine::SDisplayInfo::Object(), 0))(engine::SDisplayInfo::Object());
-    util::SAppGlobals::DisplayValue1() = ((int (CC_THISCALL *)(void *))VFUNC(engine::SDisplayInfo::Object(), 1))(engine::SDisplayInfo::Object());
-    util::SAppGlobals::DisplayValue2() = ((int (CC_THISCALL *)(void *))VFUNC(engine::SDisplayInfo::Object(), 2))(engine::SDisplayInfo::Object());
+    game::info::CInstallationInfo *const installationInfo = static_cast<game::info::CInstallationInfo *>(engine::SDisplayInfo::Object());
+    util::SAppGlobals::DisplayValue0() = static_cast<int>(installationInfo->CallLoadStartupConfigs());
+    util::SAppGlobals::DisplayValue1() = static_cast<int>(installationInfo->CallRunStartResources());
+    util::SAppGlobals::DisplayValue2() = static_cast<int>(installationInfo->CallLoadStartupGfx());
 
     S4R_RegisterConfigTables();
     S4R_ReadSettings();

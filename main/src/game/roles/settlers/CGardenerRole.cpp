@@ -8,6 +8,7 @@
 
 /* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44B730 (Load), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
+#include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/objects/CDecoObject.hpp"
@@ -248,9 +249,7 @@ void CGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
         fields.cellX = -1;
         fields.cellY = -1;
         const int kind = static_cast<int>(settler->Player());
-        void *manager = game::GoalFinder::Current();
-        ((void (CC_THISCALL *)(void *, int, int, int))VFUNC(manager, 4))(
-            manager, settler->pos.X(), settler->pos.Y(), kind);
+        game::GoalFinder::Current()->CallSlot4(settler->pos.X(), settler->pos.Y(), kind);
         ReleaseStep(settler);
         return;
     }

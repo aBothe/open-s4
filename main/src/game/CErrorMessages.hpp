@@ -3,6 +3,7 @@
 #define S4R_CERRORMESSAGES_HPP
 
 #include "msvc6.h"
+#include "WrapperTrace.hpp"
 
 /* CErrorMessages (RTTI vtable 0x5DC0E8): its code slot 0x4E3AF0 maps an error code to its message text.
  * The table of entries at 0x654544 (two dwords each: the text, then an auxiliary pointer) is read-only data. */
@@ -17,7 +18,16 @@ public:
 
     /* 0x4E3AF0 (stdcall, ret 4): the code is read through the pointer argument; code 1 selects entry 1
      * (the missing CD), any other code selects entry 0 ("Unknown Error"). */
-    static const char *CC_STDCALL Text(const uint32_t *code);
+    __attribute__((noinline)) static const char *CC_STDCALL Text(const uint32_t *code);
+
+    /* vtable slot 0 (Text; the callee is stdcall with one stack argument, the vtable call passes this in ecx; pointer in eax) */
+    const char *CallText(const uint32_t *code)
+    {
+        S4R_COUNT_WRAPPER(CErrorMessages_Text);
+        if (S4R_WRAPPER_VIRTUAL(CErrorMessages_Text))
+            return reinterpret_cast<const char *(CC_THISCALL *)(void *, const uint32_t *)>(VFUNC(this, 0))(this, code);
+        return Text(code);
+    }
 
     /* 0x4E3AE0 (fastcall, the pointer in ecx; ret 0): the dword the pointer points to (the code that Text reads first) */
     static uint32_t CC_FASTCALL ReadCode(const uint32_t *code);

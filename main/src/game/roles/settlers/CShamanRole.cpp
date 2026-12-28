@@ -17,6 +17,7 @@
    0x452DA0, 0x452DB0, 0x452DD0), and slot 17 0x452DF0 (shared with CGeologistRole, not rebuilt).
    The original base constructor 0x45B200, the second base's destructor body 0x45B2D0 and the second base's slot 0
    (0x47B350, ret 0xC, thiscall) are called as they are. */
+#include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/map/Landscape.hpp"
@@ -270,9 +271,7 @@ int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
     goalFlyingSerial = 0;
     goalState = -1;
 
-    void *manager = game::GoalFinder::Current();
-    void **vtbl = *reinterpret_cast<void ***>(manager);
-    void *obj = reinterpret_cast<void *(CC_THISCALL *)(void *, int)>(vtbl[6])(manager, settler->Player());
+    void *obj = game::GoalFinder::Current()->CallSlot6(settler->Player());
     if (obj == nullptr) {
         game::simulation::CMapObjectMgr::Current()->Kill(settler->id, 0);
         return 2;

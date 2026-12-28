@@ -2,6 +2,7 @@
    destructor), 0x425A30 (its body), 0x4259E0 (slot 0), 0x4259F0 (slot 10), 0x4259A0 (slot 13), 0x4259B0 (slot 14),
    0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable), 0x42E120 (slot 5), 0x42DD70 (slot 6), and the slot 3 helper 0x42E330.
    Not rebuilt: see the header. */
+#include "game/CDarkTribe.hpp"
 #include "game/CGameClock.hpp"
 #include "game/CGameType.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -335,9 +336,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
             MushroomExec(obj, 0x1F);
             return;
         }
-        void *mgr = game::GoalFinder::Current();
-        void **mvt = *reinterpret_cast<void ***>(mgr);
-        const int32_t r = ((int32_t (CC_THISCALL *)(void *, uint32_t))mvt[0])(mgr, obj->id);
+        const int32_t r = game::GoalFinder::Current()->CallSlot0(obj->id);
         if (r > 0) {
             active = 3;
             MushroomExec(obj, 1);
@@ -365,9 +364,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
                 void *sub = table->role;
                 void **svt = *reinterpret_cast<void ***>(sub);
                 ((void (CC_THISCALL *)(void *, void *, int))svt[16])(sub, table, -1);
-                void *mgr = game::GoalFinder::Current();
-                void **mvt = *reinterpret_cast<void ***>(mgr);
-                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))mvt[1])(mgr, tid, flag);
+                game::GoalFinder::Current()->CallSlot1(tid, flag);
                 active = 1;
                 targetId = 0;
                 byte1D = 0;

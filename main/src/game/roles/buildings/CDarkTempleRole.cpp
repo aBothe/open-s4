@@ -9,6 +9,7 @@
    Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
    and the callee 0x42A660 (called by its address).
    Also rebuilt: 0x42EFF0 (CurseEnemies) and 0x42F360 (SpawnCurseSparks). */
+#include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -670,9 +671,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::NotifyOwnerSettlers(game::simu
         void **vt = *reinterpret_cast<void ***>(target);
         eax = ((uint32_t(CC_THISCALL *)(void *))vt[0x74 / 4])(target);
         if (static_cast<uint8_t>(eax) != 0) {
-            void *global = game::GoalFinder::Current();
-            void **gvt = *reinterpret_cast<void ***>(global);
-            eax = ((uint32_t(CC_THISCALL *)(void *, uint32_t))gvt[8 / 4])(global, id);
+            eax = game::GoalFinder::Current()->CallSlot2(id);
             ++hits;
             if (hits >= 3)
                 return eax;

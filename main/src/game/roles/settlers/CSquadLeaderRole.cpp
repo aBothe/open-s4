@@ -151,8 +151,8 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
         spreadDestination = 0;
         return;
     }
-    void *mgr = ::CGroupMgr::Current();
-    const int32_t count = ((int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(mgr, 3))(mgr, player, group);
+    CGroupMgr *const mgr = ::CGroupMgr::Current();
+    const int32_t count = mgr->CallValueAt68(player, group);
     if (count <= 1) {
         spreadDestination = 0;
         return;
@@ -178,7 +178,7 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
     CGroupMgr::CellList list;
     list.Fill(dest & 0xFFFF, dest >> 16, count, 0, static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(&settler->pos)));
     const uint32_t selfId = settler->id;
-    const uint16_t *ids = ((const uint16_t *(CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(mgr, 4))(mgr, player, group);
+    const uint16_t *ids = reinterpret_cast<const uint16_t *>(mgr->CallAddressAt6C(player, group));
     for (int32_t k = 0; k < count; ++k) {
         const uint32_t id = ids[k];
         if (id == selfId)

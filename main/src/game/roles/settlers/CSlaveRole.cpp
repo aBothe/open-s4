@@ -16,6 +16,7 @@
    Rebuilt also: slot 33 0x45ADB0 (SpiralStep, the spiral search for a building's site) and its helper 0x45B060 (ReserveCell).
    The flying entity case of ReleaseTarget calls IFlyingEntity::AddPassenger (0x470230, game/objects/IFlyingEntity.cpp).
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) are called as they are. */
+#include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -516,15 +517,14 @@ static bool SameCellRecord(game::simulation::ObjectBase *settler, game::simulati
    object releases the settler (ReleaseObjectInCell). */
 static void FinderFallback(game::simulation::ObjectBase *settler, bool notifyOnMatch)
 {
-    void *finder = game::GoalFinder::Current();
+    CDarkTribe *const finder = game::GoalFinder::Current();
     int kind = settler->Player();
-    game::simulation::ObjectBase *obj =
-        ((game::simulation::ObjectBase *(CC_THISCALL *)(void *, int))VFUNC(finder, 6))(finder, kind);
+    game::simulation::ObjectBase *obj = finder->CallSlot6(kind);
     if (obj == nullptr)
         return;
     if (SameCellRecord(settler, obj)) {
         if (notifyOnMatch)
-            ((void (CC_THISCALL *)(void *, int))VFUNC(finder, 2))(finder, settler->id);
+            finder->CallSlot2(settler->id);
         return;
     }
     game::simulation::ReleaseObjectInCell(settler);
@@ -732,8 +732,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         settler->AddFlag(ObjectFlags::Visible | ObjectFlags::SettlerGoal);
         ReleaseVirtual(settler, -1);
         state = SLAVE_STATE_CALLED;
-        void *finder = game::GoalFinder::Current();
-        ((void (CC_THISCALL *)(void *, int))VFUNC(finder, 2))(finder, settler->id);
+        game::GoalFinder::Current()->CallSlot2(settler->id);
     }
         break;
 
