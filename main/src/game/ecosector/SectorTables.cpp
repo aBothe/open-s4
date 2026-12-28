@@ -81,7 +81,7 @@ void *EntityEventVtable()
 /* 0x49bf80 (thiscall, no arguments; ret 0): one pass over the five kinds of the table at 0x64FFB0 (the kind is the dword of
    each eight-byte entry). Each kind has a flag byte at +0x2A4 + i of the sector:
    - flag < 0: the settlers of the kind in the chain of CSettlers::Lookup(player, kind) that are not flagged 0x8000 in the
-     word at +0x14 and whose sector record (cell map of the object) has the word10 of this sector in its high word get the
+     word at +0x14 and whose sector record (cell map of the object) has the sectorId of this sector in its high word get the
      call 0x453C50 (1, 1, 0); the flag rises by one for each. The flag is set to 0 at the end.
    - flag > 0: the pass runs flag times. Each step first returns from the whole function when word20 is at least
      Word24(1) - settlerSlotCount (signed). The chain head (word +0xAC) gives a settler; its goal (a byte of the 44-byte role table at
@@ -203,7 +203,7 @@ void CEcoSector::ProcessPendingKinds()
 
 /* 0x49c3f0 (thiscall, no arguments; ret 0; the fs:[0] frame of the original is not reproduced: its only local object is the
    entity event, which the listing destroys without a call): two passes (i = 0 and 1) over the table at 0x64FFE0 (8-byte
-   entries: the kind, then a slot value). The flag of pass i is the signed byte bytes2A9[i]; a flag of 0 skips the pass.
+   entries: the kind, then a slot value). The flag of pass i is the signed byte keyValueSectorBytes[i]; a flag of 0 skips the pass.
    - flag < 0: the first id of the kind's slot (slotHead[kind]) is removed from its slot (Remove), the object gets
      0x453C50 (1, 1, 0), and KeyValueStep(kind, 1) runs.
    - flag > 0: when word20 is at least Word24(1) - settlerSlotCount (signed), the function returns at once (the rest of the passes
@@ -219,7 +219,7 @@ void CEcoSector::ProcessKindFlags()
     const SectorKeyEntry *entry = KeyValueTable();
 
     for (int i = 0; i < 2; ++i, ++entry) {
-        const int8_t flag = bytes2A9[i];
+        const int8_t flag = keyValueSectorBytes[i];
         if (flag == 0)
             continue;
         const uint32_t kind = entry->key;

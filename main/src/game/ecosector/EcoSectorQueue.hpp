@@ -1,4 +1,4 @@
-/* game/ecosector/EcoSectorQueue.hpp - EcoSectorQueue: one of the 43 records of CEcoSector::v188 */
+/* game/ecosector/EcoSectorQueue.hpp - EcoSectorQueue: one of the 43 records of CEcoSector::kindQueues */
 #ifndef S4R_GAME_ECOSECTOR_ECOSECTORQUEUE_HPP
 #define S4R_GAME_ECOSECTOR_ECOSECTORQUEUE_HPP
 

@@ -361,7 +361,7 @@ uint32_t game::simulation::CCatapult::RatioTableEntry()
     if (rec == nullptr) {
         return 0;
     }
-    const uint32_t divisor = rec->maxHealth30;
+    const uint32_t divisor = rec->hitpoints;
     if (divisor == 0) {
         return 0;
     }
@@ -460,7 +460,7 @@ void game::simulation::CCatapult::AccumulateStep(uint32_t unusedA)
     (void)unusedA;
     const uint32_t value = CallGetHealth();
     const VehicleTypeData *rec = typeData;
-    if (value < rec->maxHealth30) {
+    if (value < rec->hitpoints) {
         const uint8_t step = *reinterpret_cast<const uint8_t *>(0x732BB0u);
         health = static_cast<uint8_t>(health + step);
     }

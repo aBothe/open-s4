@@ -647,12 +647,12 @@ void DrawWordEntry(const ListDraw &entry, uint32_t key)
         engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(
             key - kWordKeyOffset, reinterpret_cast<uint16_t *>(AddressOf(static_cast<uint32_t>(entry.field10))),
             stream, ReadWord(header), ReadWord(header + 2), static_cast<float>(entry.x), static_cast<float>(entry.y),
-            ShadeKey(entry.a1), 0, 0, 0);
+            ShadeKey(entry.shadeFactor), 0, 0, 0);
         return;
     }
-    /* the palette is the entry's field10; the shade factor is the whole a1 (18C1309C) */
+    /* the palette is the entry's field10; the shade factor is the whole shadeFactor (18C1309C) */
     uint32_t palette = static_cast<uint32_t>(entry.field10);
-    PixelShade::Scale(reinterpret_cast<uint16_t **>(&palette), static_cast<int32_t>(entry.a1));
+    PixelShade::Scale(reinterpret_cast<uint16_t **>(&palette), static_cast<int32_t>(entry.shadeFactor));
     RunFill(SetupWordBlit(entry, palette));
 }
 
@@ -660,7 +660,7 @@ void DrawWordEntry(const ListDraw &entry, uint32_t key)
 void DrawByteEntry(const ListDraw &entry, uint32_t key)
 {
     const uint8_t *header = HeaderOf(entry.field0C);
-    const uint32_t shade = static_cast<uint32_t>(static_cast<int32_t>(entry.a1) >> 16);
+    const uint32_t shade = static_cast<uint32_t>(static_cast<int32_t>(entry.shadeFactor) >> 16);
     const uint32_t *source = reinterpret_cast<const uint32_t *>(AddressOf(static_cast<uint32_t>(entry.field10)));
 
     /* the copies of 18C137B3..18C13807: the 0x180-byte palette source, the shade's palette row and the row at shade+8 */
@@ -676,20 +676,20 @@ void DrawByteEntry(const ListDraw &entry, uint32_t key)
         const uint8_t *stream = header + 8;
         engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(
             key, reinterpret_cast<uint16_t *>(objectdraw::ObjectDrawGlobals::ScaleSource()), stream, header[0], header[1],
-            static_cast<float>(entry.x), static_cast<float>(entry.y), ShadeKey(entry.a1), 0, 0, 0);
+            static_cast<float>(entry.x), static_cast<float>(entry.y), ShadeKey(entry.shadeFactor), 0, 0, 0);
         return;
     }
-    /* the palette starts at the scaled source (18C13807), the factor is a1 & 0xFF (18C13866) */
+    /* the palette starts at the scaled source (18C13807), the factor is shadeFactor & 0xFF (18C13866) */
     uint32_t palette = static_cast<uint32_t>(AddressOf(GFX_ADDR(S4R_rowScratch)));
-    PixelShade::Scale(reinterpret_cast<uint16_t **>(&palette), static_cast<int32_t>(entry.a1 & 0xFFu));
+    PixelShade::Scale(reinterpret_cast<uint16_t **>(&palette), static_cast<int32_t>(entry.shadeFactor & 0xFFu));
     RunFill(SetupByteBlit(entry, palette));
 }
 
-/* an object entry: the info callback (ecx = id, edx = -1; 18C13F6A) and slot 2 (a1, x, y, info) */
+/* an object entry: the info callback (ecx = id, edx = -1; 18C13F6A) and slot 2 (shadeFactor, x, y, info) */
 void DrawObjectEntry(const ListDraw &entry)
 {
     const SGfxObjectInfo *info = ExportGlobals::ObjectInfoProc()(entry.id, -1);
-    ListDrawProc()(entry.a1, entry.x, entry.y, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info)));
+    ListDrawProc()(entry.shadeFactor, entry.x, entry.y, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info)));
 }
 
 } /* namespace */
@@ -716,7 +716,7 @@ void Pieces::Lists(Frame &frame)
         WriteDword(info, topDraw.stream);
         WriteDword(info + 4, topDraw.data);
         info[kInfoFlagOffset] = 0;
-        TopDrawProc()(topDraw.a1, topDraw.xy << 16, topDraw.xy & 0xFFFF0000u, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info)));
+        TopDrawProc()(topDraw.shadeFactor, topDraw.xy << 16, topDraw.xy & 0xFFFF0000u, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info)));
     }
 }
 

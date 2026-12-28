@@ -38,17 +38,17 @@ public:
        gets 1 more (AddToWord24(slot, 1)). The name is a guess from the one caller (CCarrierRole, the sector's count of a settler). */
     void PushCounted(int slot, unsigned id);
     void Remove(unsigned id);            /* 0x49a7e0: unlink object id from its slot */
-    /* 0x49B4E0 (thiscall, two stack arguments: the owner and the id; ret 8): the index of the first 8-byte pair of v1A8 whose first
+    /* 0x49B4E0 (thiscall, two stack arguments: the owner and the id; ret 8): the index of the first 8-byte pair of ownerIdPairs whose first
        dword is owner and whose second is id; -1 when there is none. A vector whose byte size has no bit above 2 set (0 to 7 bytes)
        gives -1 at once, as does a null begin. */
     int32_t FindPairV1A8(uint32_t owner, uint32_t id);
     /* 0x49AD10 (thiscall, two stack arguments: the owner, the pile id; ret 8; returns true when a pair was removed). The index of the pair
-       (owner, id) in v1A8 comes from FindPairV1A8 (0x49B4E0). The last pair (8-byte items, count from the begin and end of
-       v1A8) takes the index's place and the end moves back by one pair. The original's copy loop after that starts at the end and
+       (owner, id) in ownerIdPairs comes from FindPairV1A8 (0x49B4E0). The last pair (8-byte items, count from the begin and end of
+       ownerIdPairs) takes the index's place and the end moves back by one pair. The original's copy loop after that starts at the end and
        ends at once: it runs no step and is not reproduced. */
     uint8_t RemovePairV1A8(uint32_t owner, uint32_t id);
-    /* 0x49B550 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns eax): the index of the first 12-byte record of v1B8
-       whose three dwords equal owner, id and value; -1 when there is none (also when v1B8 holds no record). */
+    /* 0x49B550 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns eax): the index of the first 12-byte record of ownerIdValueRecords
+       whose three dwords equal owner, id and value; -1 when there is none (also when ownerIdValueRecords holds no record). */
     int32_t FindTripleV1B8(uint32_t owner, uint32_t id, uint32_t value);
     /* 0x49B010 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns al): the index of the triple comes from FindTripleV1B8
        (0x49B550). The last record takes the index's place and the end goes back by one record. */
@@ -111,10 +111,10 @@ public:
     /* 0x56CCA0 (cdecl, no arguments; ret 0): when the text manager exists (0xA32A3C), the first 34 words of the button index table
        (0xA30DA0) are set to -1 and the busy flag (0xA30D9C) is cleared. The table has 42 buttons: the rest keep their values (kept). */
     static void ResetTransportButtonIndices();
-    /* 0x49E210 (thiscall on the v198 vector itself, ecx = sector + 0x198, hence static; no arguments; ret 0): every 16-byte record of v198 frees the pointer at its +4 (the free is called even
-       for zero) and its words +4, +8 and +0xC are zeroed; then the array itself is freed and the three words of v198 are zeroed. */
+    /* 0x49E210 (thiscall on the wordArrayRecords vector itself, ecx = sector + 0x198, hence static; no arguments; ret 0): every 16-byte record of wordArrayRecords frees the pointer at its +4 (the free is called even
+       for zero) and its words +4, +8 and +0xC are zeroed; then the array itself is freed and the three words of wordArrayRecords are zeroed. */
     static void ReleaseV198Entries(EcoVector &entries);
-    /* 0x49AAA0 (thiscall, one stack argument: the record index; ret 4): the record of v198 at index holds a word array (begin, end at +4 and
+    /* 0x49AAA0 (thiscall, one stack argument: the record index; ret 4): the record of wordArrayRecords at index holds a word array (begin, end at +4 and
        +8, 2-byte words). Returns 0 when its begin is null or it holds fewer than two bytes; otherwise removes the last word from the array
        and returns it (zero-extended). The original's loop that shifts the words down never runs (its start equals its end), so it is not
        reproduced. */
@@ -126,8 +126,8 @@ public:
     void StepEachSlot();
 
     /* 0x49DA90 (thiscall, one stack argument: a byte; ret 4): true when Word24(1) (the word at +0x26) is above settlerSlotCount + word20,
-       plus byte1E when the argument is nonzero (the original returns it in al; the caller reads the low byte) */
-    uint8_t ExceedsLimit(uint8_t withByte1E);
+       plus limitMargin when the argument is nonzero (the original returns it in al; the caller reads the low byte) */
+    uint8_t ExceedsLimit(uint8_t withLimitMargin);
     /* 0x49A8A0 (thiscall, two stack arguments: the object id and the kind; ret 8): the id leaves its slot (Remove), the settler's
        role (CSettler::role) gets virtual slot 29 with the kind (its answer is not used), then settlerSlotCount goes up by one */
     void MoveToSlot(uint32_t id, int32_t kind);
@@ -142,7 +142,7 @@ public:
     /* 0x49BF80 (thiscall, no arguments; ret 0): one pass over the five kinds of the table at 0x64FFB0 with the flags at +0x2A4 (see the .cpp) */
     void ProcessPendingKinds();
     /* 0x49C3F0 (thiscall, no arguments; ret 0): two passes over the table at 0x64FFE0 (kind dword, then a slot dword; the flags are
-       bytes2A9[i]). See SectorTables.cpp. The name is a guess. */
+       keyValueSectorBytes[i]). See SectorTables.cpp. The name is a guess. */
     void ProcessKindFlags();
     /* 0x49CD00 (thiscall, no arguments; ret 0): the per-entry helper of the table at +0x18 (SectorTables.cpp). It serves the
        queues of the kinds by their transport priority rank. The name is by its use (CEcoSector_ServeKindQueues.cpp). */
@@ -171,22 +171,22 @@ public:
        is a guess. */
     static uint32_t NearestPileInChain(uint32_t id, int32_t x, int32_t y);
 
-    /* the (owner, key) pairs of v1C8 (8 bytes each: the owner id, then the key); see CEcoSector_OwnerKeys.cpp */
+    /* the (owner, key) pairs of ownerKeyPairs (8 bytes each: the owner id, then the key); see CEcoSector_OwnerKeys.cpp */
     /* 0x49B5F0 (thiscall, two stack arguments: the owner and the key; ret 8; returns eax): the index of the first pair equal to both,
-       or -1 when there is none (also when v1C8 holds less than one pair) */
+       or -1 when there is none (also when ownerKeyPairs holds less than one pair) */
     int32_t FindOwnerKeyEntry(uint32_t owner, uint32_t key);
     /* 0x49B2D0 (thiscall, two stack arguments: the owner and the key; ret 8; returns al): when FindOwnerKeyEntry finds the pair, the last
-       pair of v1C8 is copied over it and the end of v1C8 goes back by one pair; true when it was found, else false */
+       pair of ownerKeyPairs is copied over it and the end of ownerKeyPairs goes back by one pair; true when it was found, else false */
     bool RemoveOwnerKeyEntry(uint32_t owner, uint32_t key);
     /* 0x49B0D0 (thiscall, two stack arguments: the owner and the key; ret 8; returns al): when FindOwnerKeyEntry finds no pair, the pair
-       is appended to v1C8 (room in the storage: written at the end; else a new block of size + max(size, 1) pairs, the old pairs copied
+       is appended to ownerKeyPairs (room in the storage: written at the end; else a new block of size + max(size, 1) pairs, the old pairs copied
        over) and true is returned; when the pair is found, nothing runs and false is returned. See CEcoSector_PairInsert.cpp. */
     bool AddOwnerKeyEntry(uint32_t owner, uint32_t key);
-    /* 0x49AB10 (thiscall, two stack arguments: the owner and the id; ret 8; returns al): the same as AddOwnerKeyEntry on v1A8, with
+    /* 0x49AB10 (thiscall, two stack arguments: the owner and the id; ret 8; returns al): the same as AddOwnerKeyEntry on ownerIdPairs, with
        FindPairV1A8 (0x49B4E0) as the search. See CEcoSector_PairInsert.cpp. */
     bool AddPairV1A8(uint32_t owner, uint32_t id);
     /* 0x49ADA0 (thiscall, three stack arguments: the owner, the id and the value; ret 0xC; returns al): the 12-byte record
-       (owner, id, value) is appended to v1B8 unless FindTripleV1B8 finds one; true when it was appended. See CEcoSector_PairInsert.cpp. */
+       (owner, id, value) is appended to ownerIdValueRecords unless FindTripleV1B8 finds one; true when it was appended. See CEcoSector_PairInsert.cpp. */
     bool AddTripleV1B8(uint32_t owner, uint32_t id, uint32_t value);
 
     /* 0x49D980 (thiscall, one argument: the pile; ret 4): does nothing for a null pile. Otherwise 0x49B360 (thiscall, one argument:
@@ -202,12 +202,12 @@ public:
     bool ProduceEntry(uint32_t pileId, uint32_t targetId);
 
     /* 0x49C6E0 (thiscall, two stack arguments: the object id and the kind; ret 8; eax is the new count of the queue): the id, as a word,
-       is pushed to the back of the queue of the kind (the 43 EcoSectorQueue records of v188, msvc6::DequeRecord<uint16_t>). The
+       is pushed to the back of the queue of the kind (the 43 EcoSectorQueue records of kindQueues, msvc6::DequeRecord<uint16_t>). The
        block and map growth is the original's (0x477DA0 and 0x4795A0 are called by address). Used by the building site and the
        trade and deliver piles (the sector object's deliver). The name is a guess. */
     uint32_t PushToKindQueue(uint32_t id, uint32_t kind);
 
-    /* 0x49B360 (thiscall, one argument: the pile; ret 4; returns eax): walks the (owner, key) pairs of v1C8 in index order. A pair
+    /* 0x49B360 (thiscall, one argument: the pile; ret 4; returns eax): walks the (owner, key) pairs of ownerKeyPairs in index order. A pair
        whose key is the pile's kind (virtual slot 15) gives its object's building role (BuildingRoleOf) and the role's slot 14 with
        the kind (0x43ADA0 when that is zero). The candidate's position is compared with the pile's by HexDistance; the nearest
        (first on ties) is kept as bestId, with the pair's owner as bestOwner. When bestId is nonzero and FindPairV1A8 finds
@@ -221,17 +221,17 @@ public:
        A key missing from the table gets the terminator's slot -1 and writes at +0x357 (bug of the original, kept). Otherwise the
        signed byte at +0x358 + slot takes the amount. */
     void AddToBytes358(uint32_t key, int32_t amount);
-    /* 0x49DC50 (thiscall, two stack arguments; ret 8): the index of the first byte of v398 equal to the key (the size when none).
-       A zero byte there changes nothing; otherwise the unsigned byte at that index of v388 takes the amount. */
+    /* 0x49DC50 (thiscall, two stack arguments; ret 8): the index of the first byte of roundRobinKeysType16 equal to the key (the size when none).
+       A zero byte there changes nothing; otherwise the unsigned byte at that index of roundRobinAmountsType16 takes the amount. */
     void AddAmountByKey398(uint32_t key, int32_t amount);
-    /* 0x49DD80 (thiscall, two stack arguments; ret 8): the same code as AddAmountByKey398 on v374 (keys) and v364 (amounts). */
+    /* 0x49DD80 (thiscall, two stack arguments; ret 8): the same code as AddAmountByKey398 on roundRobinKeysType15 (keys) and roundRobinAmountsType15 (amounts). */
     void AddAmountByKey374(uint32_t key, int32_t amount);
     /* 0x49DCF0 (thiscall, one stack argument, read as a byte; ret 4): byte384 = 0x64 when the byte is 1, else 0. */
     void SetByte384(uint8_t flag);
-    /* 0x49DD10 (thiscall, one stack argument, a dword; ret 4): stores bytes 0..2 of the value at the begin of v3A8 (unconditionally,
-       as the original does); byte 3 is stored only when v3A8 holds exactly four bytes. */
+    /* 0x49DD10 (thiscall, one stack argument, a dword; ret 4): stores bytes 0..2 of the value at the begin of storedDwordBytes (unconditionally,
+       as the original does); byte 3 is stored only when storedDwordBytes holds exactly four bytes. */
     void StoreDwordV3A8(uint32_t value);
-    /* 0x49DD60 (thiscall, one stack argument: the index; ret 4; eax = the byte, zero-extended): the byte at begin + index of v3A8.
+    /* 0x49DD60 (thiscall, one stack argument: the index; ret 4; eax = the byte, zero-extended): the byte at begin + index of storedDwordBytes.
        No null check, as in the original. The name is a guess (the reader of the bytes that StoreDwordV3A8 writes). */
     uint8_t ByteV3A8(uint32_t index) const;
     /* 0x49DB90 (thiscall, no arguments; ret 0; eax = 0 at the ret): the claim counters are zeroed: bytes +0x14, +0x15, +0x16,
@@ -247,20 +247,20 @@ public:
        widths and the array lengths. */
     void    *vtbl;                       /* +0x00 */
     uint32_t cellCount;                  /* +0x04: saved; the cells in the sector (IncrementCellCount when a cell joins, DecrementCellCount when one leaves; CEcoSectorManager::ReassignSector) */
-    int32_t  field08;                    /* +0x08: -1 after construction and after Save */
-    int32_t  field0C;                    /* +0x0C: saved; the destructor sets -1 first */
-    uint16_t word10;                     /* +0x10: the word argument of the constructor */
+    int32_t  savedCellIndex;                    /* +0x08: -1 after construction and after Save */
+    int32_t  aiEventData;                    /* +0x0C: saved; the destructor sets -1 first */
+    uint16_t sectorId;                     /* +0x10: the word argument of the constructor */
     uint8_t  owner;                      /* +0x12: the player */
     uint8_t  byte13;                     /* +0x13 */
-    uint8_t  byte14;                     /* +0x14 */
-    int8_t   byte15;                     /* +0x15 */
-    int8_t   byte16;                     /* +0x16 */
+    uint8_t  flagClaimCount;                     /* +0x14 */
+    int8_t   diggerClaimCount;                     /* +0x15 */
+    int8_t   builderClaimCount;                     /* +0x16 */
     uint8_t  pad17;
-    int16_t  word18;                     /* +0x18 */
-    int16_t  word1A;                     /* +0x1A */
-    uint8_t  byte1C;                     /* +0x1C */
-    uint8_t  byte1D;                     /* +0x1D */
-    uint8_t  byte1E;                     /* +0x1E: read by CEcoManager slots 79 and 80 (0 to 99) */
+    int16_t  diggerClaimAmount;                     /* +0x18 */
+    int16_t  builderClaimAmount;                     /* +0x1A */
+    uint8_t  boardClaimCount;                     /* +0x1C */
+    uint8_t  stoneClaimCount;                     /* +0x1D */
+    uint8_t  limitMargin;                     /* +0x1E: read by CEcoManager slots 79 and 80 (0 to 99) */
     uint8_t  pad1F;
     uint16_t word20;                     /* +0x20: the word the mode-1 step of StepMode keeps between 5 and 0x3E7 */
     uint16_t settlerSlotCount;           /* +0x22: settlers in a slot (MoveToSlot adds one, LeaveSlot takes one; the name is a guess from those steps) */
@@ -268,27 +268,30 @@ public:
     uint16_t slotHead[0x43];             /* +0xAA: first id per slot */
     uint16_t words130[0x2B];             /* +0x130: a first id per index; 0x49A960 walks the chain from it */
     uint8_t  pad186[2];
-    EcoVector v188;                      /* +0x188: 43 records of 0x30 bytes (EcoSectorQueue) */
-    EcoVector v198;                      /* +0x198: a list of 16-byte records; each record's pointer at +4 is freed by ReleaseV198Entries */
-    EcoVector v1A8;                      /* +0x1A8 */
-    EcoVector v1B8;                      /* +0x1B8 */
-    EcoVector v1C8;                      /* +0x1C8 */
-    uint16_t words1D8[0x2A];             /* +0x1D8 */
+    EcoVector kindQueues;                      /* +0x188: 43 records of 0x30 bytes (EcoSectorQueue) */
+    EcoVector wordArrayRecords;                      /* +0x198: a list of 16-byte records; each record's pointer at +4 is freed by ReleaseV198Entries */
+    EcoVector ownerIdPairs;                      /* +0x1A8 */
+    EcoVector ownerIdValueRecords;                      /* +0x1B8 */
+    EcoVector ownerKeyPairs;                      /* +0x1C8 */
+    uint16_t buildingEntryCounts[0x2A];             /* +0x1D8 */
     supply::CBuildingSupplyPriority supplyPriority;  /* +0x22C */
     CGoodTransportPriority          transportPriority; /* +0x240 */
-    int8_t   bytes2A4[5];                /* +0x2A4: one byte per slot of the table at 0x64FFB0 (KeyedSectorByte) */
-    int8_t   bytes2A9[3];                /* +0x2A9: one byte per slot of the table at 0x64FFE0 (KeyValueByte) */
+    int8_t   keyedSectorBytes[5];                /* +0x2A4: one byte per slot of the table at 0x64FFB0 (KeyedSectorByte) */
+    int8_t   keyValueSectorBytes[3];                /* +0x2A9: one byte per slot of the table at 0x64FFE0 (KeyValueByte) */
     uint16_t stock[0x2B];                /* +0x2AC: the stock word per pile kind (index 0 is never used by AddStock) */
     uint16_t words302[0x2B];             /* +0x302 */
     int8_t   bytes358[10];               /* +0x358 */
     uint8_t  pad362[2];
-    EcoVector v364;                      /* +0x364: a byte vector */
-    EcoVector v374;                      /* +0x374: a byte vector */
+    /* the four byte vectors below are parallel key and amount lists. The Type16 and Type15 names come from the
+       round-robin picks of CProductionBuildingRole (0x436860: type 0x16 searches the amounts at +0x388, type 0x15 the
+       amounts at +0x364); the keys' role rests on AddAmountByKey398/374. A guess: the game's meaning is not confirmed. */
+    EcoVector roundRobinAmountsType15;                      /* +0x364: a byte vector, amounts for the keys at +0x374 */
+    EcoVector roundRobinKeysType15;                      /* +0x374: a byte vector, keys */
     uint8_t  byte384;                    /* +0x384: 0x64 after construction */
     uint8_t  pad385[3];
-    EcoVector v388;                      /* +0x388: a byte vector */
-    EcoVector v398;                      /* +0x398: a byte vector */
-    EcoVector v3A8;                      /* +0x3A8: a byte vector */
+    EcoVector roundRobinAmountsType16;                      /* +0x388: a byte vector, amounts for the keys at +0x398 */
+    EcoVector roundRobinKeysType16;                      /* +0x398: a byte vector, keys */
+    EcoVector storedDwordBytes;                      /* +0x3A8: a byte vector; StoreDwordV3A8 writes the dword's bytes here (the name is a guess) */
     uint32_t dwords3B8[4];               /* +0x3B8: zeroed by the constructor, saved last */
 
     /* 0x498070 (thiscall, the stream; ret 4; returns this): the constructor from a saved record (versions 5 to 7), the mirror of
@@ -304,39 +307,39 @@ public:
 };
 static_assert(offsetof(CEcoSector, cellCount) == 0x04, "CEcoSector::cellCount");
 static_assert(offsetof(CEcoSector, settlerSlotCount) == 0x22, "CEcoSector::settlerSlotCount");
-static_assert(offsetof(CEcoSector, field08) == 0x08, "CEcoSector::field08");
-static_assert(offsetof(CEcoSector, field0C) == 0x0C, "CEcoSector::field0C");
-static_assert(offsetof(CEcoSector, word10) == 0x10, "CEcoSector::word10");
-static_assert(offsetof(CEcoSector, v1A8) == 0x1A8, "CEcoSector::v1A8");
-static_assert(offsetof(CEcoSector, v1B8) == 0x1B8, "CEcoSector::v1B8");
-static_assert(offsetof(CEcoSector, v1C8) == 0x1C8, "CEcoSector::v1C8");
-static_assert(offsetof(CEcoSector, v374) == 0x374, "CEcoSector::v374");
-static_assert(offsetof(CEcoSector, v398) == 0x398, "CEcoSector::v398");
-static_assert(offsetof(CEcoSector, v3A8) == 0x3A8, "CEcoSector::v3A8");
+static_assert(offsetof(CEcoSector, savedCellIndex) == 0x08, "CEcoSector::savedCellIndex");
+static_assert(offsetof(CEcoSector, aiEventData) == 0x0C, "CEcoSector::aiEventData");
+static_assert(offsetof(CEcoSector, sectorId) == 0x10, "CEcoSector::sectorId");
+static_assert(offsetof(CEcoSector, ownerIdPairs) == 0x1A8, "CEcoSector::ownerIdPairs");
+static_assert(offsetof(CEcoSector, ownerIdValueRecords) == 0x1B8, "CEcoSector::ownerIdValueRecords");
+static_assert(offsetof(CEcoSector, ownerKeyPairs) == 0x1C8, "CEcoSector::ownerKeyPairs");
+static_assert(offsetof(CEcoSector, roundRobinKeysType15) == 0x374, "CEcoSector::roundRobinKeysType15");
+static_assert(offsetof(CEcoSector, roundRobinKeysType16) == 0x398, "CEcoSector::roundRobinKeysType16");
+static_assert(offsetof(CEcoSector, storedDwordBytes) == 0x3A8, "CEcoSector::storedDwordBytes");
 static_assert(offsetof(CEcoSector, dwords3B8) == 0x3B8, "CEcoSector::dwords3B8");
 static_assert(offsetof(CEcoSector, owner) == 0x12, "CEcoSector::owner");
-static_assert(offsetof(CEcoSector, word18) == 0x18, "CEcoSector::word18");
-static_assert(offsetof(CEcoSector, byte1E) == 0x1E, "CEcoSector::byte1E");
+static_assert(offsetof(CEcoSector, diggerClaimAmount) == 0x18, "CEcoSector::diggerClaimAmount");
+static_assert(offsetof(CEcoSector, limitMargin) == 0x1E, "CEcoSector::limitMargin");
 static_assert(offsetof(CEcoSector, word20) == 0x20, "CEcoSector::word20");
 static_assert(offsetof(CEcoSector, words24) == 0x24, "CEcoSector::words24");
 static_assert(offsetof(CEcoSector, slotHead) == 0xAA, "CEcoSector::slotHead");
 static_assert(offsetof(CEcoSector, words130) == 0x130, "CEcoSector::words130");
-static_assert(offsetof(CEcoSector, v188) == 0x188, "CEcoSector::v188");
-static_assert(offsetof(CEcoSector, v198) == 0x198, "CEcoSector::v198");
-static_assert(offsetof(CEcoSector, words1D8) == 0x1D8, "CEcoSector::words1D8");
+static_assert(offsetof(CEcoSector, kindQueues) == 0x188, "CEcoSector::kindQueues");
+static_assert(offsetof(CEcoSector, wordArrayRecords) == 0x198, "CEcoSector::wordArrayRecords");
+static_assert(offsetof(CEcoSector, buildingEntryCounts) == 0x1D8, "CEcoSector::buildingEntryCounts");
 static_assert(offsetof(CEcoSector, supplyPriority) == 0x22C, "CEcoSector::supplyPriority");
 static_assert(offsetof(CEcoSector, transportPriority) == 0x240, "CEcoSector::transportPriority");
-static_assert(offsetof(CEcoSector, bytes2A4) == 0x2A4, "CEcoSector::bytes2A4");
+static_assert(offsetof(CEcoSector, keyedSectorBytes) == 0x2A4, "CEcoSector::keyedSectorBytes");
 static_assert(offsetof(CEcoSector, stock) == 0x2AC, "CEcoSector::stock");
 static_assert(offsetof(CEcoSector, words302) == 0x302, "CEcoSector::words302");
 static_assert(offsetof(CEcoSector, bytes358) == 0x358, "CEcoSector::bytes358");
-static_assert(offsetof(CEcoSector, v364) == 0x364, "CEcoSector::v364");
+static_assert(offsetof(CEcoSector, roundRobinAmountsType15) == 0x364, "CEcoSector::roundRobinAmountsType15");
 static_assert(offsetof(CEcoSector, byte384) == 0x384, "CEcoSector::byte384");
-static_assert(offsetof(CEcoSector, v388) == 0x388, "CEcoSector::v388");
+static_assert(offsetof(CEcoSector, roundRobinAmountsType16) == 0x388, "CEcoSector::roundRobinAmountsType16");
 static_assert(sizeof(CEcoSector) == 0x3C8, "CEcoSector size");
 }
 
-void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::EcoVector *entries); /* 0x49E210; this = v198 */
+void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::EcoVector *entries); /* 0x49E210; this = wordArrayRecords */
 int32_t CC_THISCALL S4R_CEcoSector_ClampStep(void *self, uint32_t word, int32_t byteValue, int32_t amount); /* 0x49BCF0 (ret 0xC; ecx is ignored, the static CEcoSector::ClampStep is called) */
 uint32_t CC_THISCALL S4R_CEcoSector_PopV198Word(game::ecosector::CEcoSector *self, uint32_t index); /* 0x49AAA0, ret 4 */
 uint8_t CC_THISCALL S4R_CEcoSector_RemovePairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49AD10, ret 8 */
@@ -373,7 +376,7 @@ msvc6::IStream *CC_CDECL S4R_CEcoSector_LoadByteTable(msvc6::IStream *stream, in
 msvc6::IStream *CC_CDECL S4R_CEcoSector_LoadWordVector(msvc6::IStream *stream, msvc6::Vector<uint16_t> *words); /* 0x49EBD0 */
 void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49C8A0 (ret 4; CEcoSector_BuildingNeed.cpp) */
 void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self); /* 0x49DAE0 */
-uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *self, uint8_t withByte1E); /* 0x49DA90 (ret 4) */
+uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *self, uint8_t withLimitMargin); /* 0x49DA90 (ret 4) */
 void CC_THISCALL S4R_CEcoSector_MoveToSlot(game::ecosector::CEcoSector *self, uint32_t id, int32_t kind); /* 0x49A8A0 (ret 8) */
 void CC_THISCALL S4R_CEcoSector_ProcessPendingKinds(game::ecosector::CEcoSector *self); /* 0x49BF80 (ret 0) */
 void CC_THISCALL S4R_CEcoSector_ProcessKindFlags(game::ecosector::CEcoSector *self); /* 0x49C3F0 (ret 0) */

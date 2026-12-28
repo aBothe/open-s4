@@ -89,12 +89,12 @@ uint32_t CGroupMgr::CellList::MaskedCellValue(int32_t x, int32_t y)
 
 /* 0x474440 (thiscall on the list, ecx; x, y, count, mode and target as stack arguments; ret 0x14; eax is the list, which no caller
    reads). The list gets the start cell (x, y) at cells[0]. Let value be CellValue (mode bit 1 clear) or MaskedCellValue, and
-   count2 = value(target) when target > 0, else 0 (target = (y << 16) + x). When value(x, y) > 0 and equals count2, the cells are
-   those around (x, y) (the second loop). Otherwise, count2 > 0 and mode bit 0 set: the first search takes the first cell
-   (x + dx, y + dy) of the spiral table at 0x66E6EC (k = 0 to the word at 0x66E5FA) whose value is count2 (inside the map, both
+   targetValue = value(target) when target > 0, else 0 (target = (y << 16) + x). When value(x, y) > 0 and equals targetValue, the cells are
+   those around (x, y) (the second loop). Otherwise, targetValue > 0 and mode bit 0 set: the first search takes the first cell
+   (x + dx, y + dy) of the spiral table at 0x66E6EC (k = 0 to the word at 0x66E5FA) whose value is targetValue (inside the map, both
    coordinates unsigned below the width); it becomes cells[0] and the anchor of the second loop; none found: the list stays
    with its start cell and count 0. The second loop (when count > 1, count clamped to 100): the cells 1.. are
-   the anchor + 2 * (dx, dy) of the table entries 1 to 99 (4 bytes each at 0x66E6F0), inside the map and with value count2;
+   the anchor + 2 * (dx, dy) of the table entries 1 to 99 (4 bytes each at 0x66E6F0), inside the map and with value targetValue;
    the loop ends when the list holds count cells or the table ends. The count written is the number of cells less one (the
    cells are not written when count is 1 or less). The original's exception frame is not used by the body (no catch). */
 CGroupMgr::CellList *CGroupMgr::CellList::Fill(int32_t x, int32_t y, int32_t cellCount, uint32_t mode, int32_t target)
@@ -107,13 +107,13 @@ CGroupMgr::CellList *CGroupMgr::CellList::Fill(int32_t x, int32_t y, int32_t cel
     index = 0;
     cells[0] = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
 
-    const int32_t count1 = static_cast<int32_t>(value(x, y));
-    const int32_t count2 = target > 0 ? static_cast<int32_t>(value(target & 0xFFFF, target >> 16)) : 0;
+    const int32_t startValue = static_cast<int32_t>(value(x, y));
+    const int32_t targetValue = target > 0 ? static_cast<int32_t>(value(target & 0xFFFF, target >> 16)) : 0;
 
     int32_t anchorX = x;
     int32_t anchorY = y;
-    if (!(count1 > 0 && count1 == count2)) {
-        if (count2 <= 0 || (mode & 1u) == 0u) {
+    if (!(startValue > 0 && startValue == targetValue)) {
+        if (targetValue <= 0 || (mode & 1u) == 0u) {
             return this;
         }
         const uint32_t searchCount = game::roles::settlers::CCarrierRole::SearchCount();
@@ -123,7 +123,7 @@ CGroupMgr::CellList *CGroupMgr::CellList::Fill(int32_t x, int32_t y, int32_t cel
             const int32_t candX = x + offsets[0];
             const int32_t candY = y + offsets[1];
             if (static_cast<uint32_t>(candX) < width && static_cast<uint32_t>(candY) < width &&
-                static_cast<int32_t>(value(candX, candY)) == count2) {
+                static_cast<int32_t>(value(candX, candY)) == targetValue) {
                 cells[0] = (static_cast<uint32_t>(candY) << 16) + static_cast<uint32_t>(candX);
                 anchorX = candX;
                 anchorY = candY;
@@ -145,7 +145,7 @@ CGroupMgr::CellList *CGroupMgr::CellList::Fill(int32_t x, int32_t y, int32_t cel
         const int32_t candX = anchorX + 2 * static_cast<int32_t>(offsets[0]);
         const int32_t candY = anchorY + 2 * static_cast<int32_t>(offsets[1]);
         if (static_cast<uint32_t>(candX) < width && static_cast<uint32_t>(candY) < width &&
-            static_cast<int32_t>(value(candX, candY)) == count2) {
+            static_cast<int32_t>(value(candX, candY)) == targetValue) {
             cells[n] = (static_cast<uint32_t>(candY) << 16) + static_cast<uint32_t>(candX);
             ++n;
         }

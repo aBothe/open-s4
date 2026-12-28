@@ -14,10 +14,10 @@ namespace game::garrison {
 
 struct CGarrisonSlot {
     uint32_t word0;   /* +0x00 */
-    uint8_t  flag4;   /* +0x04: a byte (the insert copies it alone) */
-    uint8_t  pad5[3]; /* +0x05 */
-    uint32_t word8;   /* +0x08 */
-    uint32_t wordC;   /* +0x0C */
+    uint8_t  isLocked;  /* +0x04: a byte (the insert copies it alone); set by LockGarrisonSlot, a locked slot is not removed */
+    uint8_t  pad5[3];   /* +0x05 */
+    uint32_t objectId;  /* +0x08: the object id of the settler or vehicle in the slot */
+    uint32_t objectType; /* +0x0C: the object's type (the settler's type, or 0x2F / 1 for the refilled slots) */
 
     /* 0x463600 (cdecl, two arguments: the destination, the source; ret 0): the element copy of the slot list. Copies
        word0, flag4, word8 and wordC (the pads are not copied, as the original); a null destination does nothing.
@@ -26,8 +26,8 @@ struct CGarrisonSlot {
 };
 
 static_assert(sizeof(CGarrisonSlot) == 0x10, "a garrison slot is 0x10 bytes");
-static_assert(offsetof(CGarrisonSlot, flag4) == 0x04, "flag4");
-static_assert(offsetof(CGarrisonSlot, word8) == 0x08, "word8");
+static_assert(offsetof(CGarrisonSlot, isLocked) == 0x04, "isLocked");
+static_assert(offsetof(CGarrisonSlot, objectId) == 0x08, "objectId");
 
 typedef msvc6::Vector<CGarrisonSlot> CGarrisonSlotList;
 

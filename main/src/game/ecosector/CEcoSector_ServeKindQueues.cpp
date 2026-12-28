@@ -10,9 +10,9 @@
    The member name is by its use (a guess from the listing): the function serves the queues of the kinds in the order of
    their transport priority. Rank 1 up to 0x2A: the kind whose priority word (transportPriority.priority[kind]) equals the
    rank is served; the search starts at kind 1, or at kind 10 when kind 10 is in its second pass.
-   Per served kind (its queue, a msvc6::DequeRecord<uint16_t> at v188 + 0x30 * kind, must hold elements):
+   Per served kind (its queue, a msvc6::DequeRecord<uint16_t> at kindQueues + 0x30 * kind, must hold elements):
      1. V pass: the buildings that take this good (supplyPriority.BuildingsSuppliedWith, 8-byte entries) get a value
-        ((words1D8[building] << 8) + 0x80) / priority (signed), -1 for priority 0. The lowest value (not -1) whose building
+        ((buildingEntryCounts[building] << 8) + 0x80) / priority (signed), -1 for priority 0. The lowest value (not -1) whose building
         has a queue element (flag 0x1000 "Working" and type == building, or any building for 0x54) gives the best building.
      2. Candidates: the queue elements are read from the front; an element whose object is null or not a building kind
         leaves the whole function at once. An element is taken when the rules of the listing accept it (see below).
@@ -21,7 +21,7 @@
         (CEcoSector::NearestPileInChain) gives the score (room << 16) / hex distance, or 0x10000 when the candidate is
         under construction (flag 0x01000000); a pile of 0 gives score 0.
      5. Selection: the best score whose pile differs from the role's slot 16 result is taken; its target gets a pile
-        (slot 10 of the pile + its byte +0x47 must be below 8); ProduceEntry(pile, target) then counts words1D8[best building].
+        (slot 10 of the pile + its byte +0x47 must be below 8); ProduceEntry(pile, target) then counts buildingEntryCounts[best building].
    Kind 10 runs twice per rank (the flag at the stack offset 0x13): the first pass shortens the queue by one element and the
    rank is served again in the second pass, which clears the queue. The cleanup at the end of the second pass (0x49D420)
    pops every element of the queue from the back; scoring and ProduceEntry can have pushed elements again, so it runs.
@@ -55,7 +55,7 @@ void CEcoSector::ServeKindQueues()
     constexpr int kKindTen = 10;
     constexpr int kCandidateLimit = 100;    /* the candidate list holds 100 ids (the loop stops there) */
     constexpr int kBuildingCapacity = 0x53; /* buildings kinds 0x00 to 0x52 */
-    constexpr int kWordSlotCount = 0x2A;    /* words1D8 has 0x2A words; the count of a building is checked against it */
+    constexpr int kWordSlotCount = 0x2A;    /* buildingEntryCounts has 0x2A words; the count of a building is checked against it */
     constexpr int kAnyBuildingKind = 0x54;  /* the building id that accepts any building of the queue */
 
     /* one element leaves the back of a queue (the pop of the listing at 0x49D1B0-0x49D225 and 0x49D742-0x49D8F4) */
@@ -68,9 +68,9 @@ void CEcoSector::ServeKindQueues()
             queue->PopBack();
     };
 
-    /* the queue record of a kind: v188 + 0x30 * kind */
+    /* the queue record of a kind: kindQueues + 0x30 * kind */
     const auto queueOf = [this](int queueKind) {
-        return reinterpret_cast<Queue *>(static_cast<uintptr_t>(v188.begin) + static_cast<uintptr_t>(queueKind) * 0x30u);
+        return reinterpret_cast<Queue *>(static_cast<uintptr_t>(kindQueues.begin) + static_cast<uintptr_t>(queueKind) * 0x30u);
     };
 
     /* the frame arrays of the original: kept across the kinds of one call */
@@ -115,9 +115,9 @@ void CEcoSector::ServeKindQueues()
                         const int building = static_cast<int>(entry.building);
                         values[index] = -1;
                         if (entry.priority != 0) {
-                            /* words1D8 is indexed by the building id as the listing does (the array has 0x2A words) */
+                            /* buildingEntryCounts is indexed by the building id as the listing does (the array has 0x2A words) */
                             const int32_t numerator =
-                                static_cast<int32_t>((static_cast<uint32_t>(words1D8[building]) << 8) + 0x80u);
+                                static_cast<int32_t>((static_cast<uint32_t>(buildingEntryCounts[building]) << 8) + 0x80u);
                             values[index] = numerator / entry.priority;
                         }
                         const uint32_t value = static_cast<uint32_t>(values[index]);
@@ -249,9 +249,9 @@ void CEcoSector::ServeKindQueues()
                         const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(static_cast<void *>(targetObject), 10))(targetObject);
                         if (slot10 + pileBytes < 8 && target != 0) {
                             if (ProduceEntry(bestPile, target)) {
-                                /* words1D8 counts the entries of the building (only the 0x2A first kinds are counted) */
+                                /* buildingEntryCounts counts the entries of the building (only the 0x2A first kinds are counted) */
                                 if (lastBuilding >= 0 && lastBuilding < kWordSlotCount)
-                                    words1D8[lastBuilding] += 1;
+                                    buildingEntryCounts[lastBuilding] += 1;
                             }
                         }
                     }

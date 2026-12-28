@@ -17,7 +17,7 @@ struct ListDraw {
     int32_t y;        /* +8 */
     int32_t field0C;  /* +0xC */
     int32_t field10;  /* +0x10 */
-    uint32_t a1;      /* +0x14 */
+    uint32_t shadeFactor; /* +0x14 */
 };
 static_assert(sizeof(ListDraw) == 24, "ListDraw size");
 

@@ -412,22 +412,22 @@ void CC_CDECL S4R_RefreshDialog36Texts(void)
 /* 0x54E080 (cdecl, entry index and blank flag byte; ret 0): the flag bytes +0xC, +0xD and +0xE of the eye catcher entry, on dialog 0x34 */
 void CC_CDECL S4R_SetEyeCatcherFlagTexts(int32_t index, bool blank)
 {
-    int32_t flag0C = 0;
-    int32_t flag0D = 0;
-    int32_t flag0E = 0;
+    int32_t firstDisplayedValue = 0;
+    int32_t secondDisplayedValue = 0;
+    int32_t thirdDisplayedValue = 0;
     if (!blank) {
         const CEyeCatcherBarInfo::Entry &entry = CEyeCatcherBarInfo::Instance().entries[index];
-        flag0C = static_cast<int8_t>(entry.flag0C);
-        flag0D = static_cast<int8_t>(entry.flag0D);
-        flag0E = static_cast<int8_t>(entry.flag0E);
+        firstDisplayedValue = static_cast<int8_t>(entry.flag0C);
+        secondDisplayedValue = static_cast<int8_t>(entry.flag0D);
+        thirdDisplayedValue = static_cast<int8_t>(entry.flag0E);
     }
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    FormatUnsigned(buf, static_cast<uint32_t>(flag0C));
+    FormatUnsigned(buf, static_cast<uint32_t>(firstDisplayedValue));
     gui->SetText(0x34, 0x2BE, buf);
-    FormatUnsigned(buf, static_cast<uint32_t>(flag0D));
+    FormatUnsigned(buf, static_cast<uint32_t>(secondDisplayedValue));
     gui->SetText(0x34, 0x2BF, buf);
-    FormatUnsigned(buf, static_cast<uint32_t>(flag0E));
+    FormatUnsigned(buf, static_cast<uint32_t>(thirdDisplayedValue));
     gui->SetText(0x34, 0x2C0, buf);
 }
 

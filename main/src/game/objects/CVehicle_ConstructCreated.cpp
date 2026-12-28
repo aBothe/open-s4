@@ -112,7 +112,7 @@ game::simulation::CVehicle *game::simulation::CVehicle::ConstructCreated(int32_t
     }
 
     stepRemaining = 0;
-    health = static_cast<uint8_t>(typeData->maxHealth30);
+    health = static_cast<uint8_t>(typeData->hitpoints);
     SetFirstJobOfType(*this, artIndex, static_cast<uint16_t>(type));
     flags = static_cast<ObjectFlags>(static_cast<uint32_t>(flags) | typeData->flags10);
 
@@ -127,7 +127,7 @@ game::simulation::CVehicle *game::simulation::CVehicle::ConstructCreated(int32_t
     turnState = 0;
     kindByte = 0;
     byte68 = 0;
-    stepDivisor6A = typeData->byte2C;
+    stepDivisor6A = typeData->walkSteps;
     ammoCount = 0;
     taskCursor = 0;
     taskLoopStart = 0;

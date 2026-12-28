@@ -728,10 +728,10 @@ bool EcoSectorStorage::ScanRecordsFromCursor()
     int32_t iteration = 0;
     for (;;) {
         EcoSectorRecord *record = nullptr;
-        if (unknown20 == 0) {
+        if (scanStartRecordId == 0) {
             record = reinterpret_cast<EcoSectorRecord *>(reinterpret_cast<ListFindByIndexFn>(0x19802CC0u)(records, recordCursor));
         } else {
-            record = FindRecordById(static_cast<int32_t>(unknown20));
+            record = FindRecordById(static_cast<int32_t>(scanStartRecordId));
             if (record != nullptr)
                 recordCursor = record->listNode.index;
         }
@@ -741,8 +741,8 @@ bool EcoSectorStorage::ScanRecordsFromCursor()
         }
 
         /* the record's +0x24 word (not named in EcoSectorRecord) */
-        int32_t &flag24 = *reinterpret_cast<int32_t *>(record->unknown24);
-        flag24 = 0;
+        int32_t &continueScanFlag = *reinterpret_cast<int32_t *>(record->unknown24);
+        continueScanFlag = 0;
         if (record->subKind == 1) {
             if (reinterpret_cast<ByteThisNoArgumentFn>(VFUNC(record, 4))(record) != 0 &&
                 reinterpret_cast<ByteThisNoArgumentFn>(VFUNC(record, 5))(record) != 0)
@@ -762,7 +762,7 @@ bool EcoSectorStorage::ScanRecordsFromCursor()
 
         ++recordCursor;
         result = true;
-        if (flag24 != 1)
+        if (continueScanFlag != 1)
             break;
         result = false;
         ++iteration;
@@ -870,7 +870,7 @@ EcoSectorStorage *EcoSectorStorage::Initialize(EcoSectorParent *parentObject, in
     secondArgument = static_cast<uint32_t>(secondArgumentValue);
     kind = kindValue;
     nextRecordId = 1;
-    unknown20 = 0;
+    scanStartRecordId = 0;
     parent = parentObject;
     keyAtZero = parentObject->key0C;
     parentSecondDword = parentObject->key14;

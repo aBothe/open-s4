@@ -18,7 +18,7 @@ public:
 
     /* 0x4F1640 (thiscall, one argument: the parameter block (0x2E dwords, copied to +0x0C); ret 4; returns this): the constructor
        of the object in the memory the caller allocated. Sets the vtable, calls 0x40EAC0 (CDecoObjects::EnsureObjectInfoLoaded) on the deco object table,
-       clears flag04 and count08, runs ResetSubBlock, copies the parameters, clears the cell arrays, clamps dim14 to 0x40 .. 0x400
+       clears isInitialized and cellCount, runs ResetSubBlock, copies the parameters, clears the cell arrays, clamps mapSideCells to 0x40 .. 0x400
        and clears its low six bits, and clamps field2C to 1 .. 9. The listing has no EH frame. */
     CMapGeneratorHost *Construct(const void *params);
 
@@ -31,7 +31,7 @@ public:
        when it is above 0, otherwise 0. */
     int32_t Init(uint32_t unused);
 
-    /* 0x4F1930 (thiscall, no arguments; ret 0; virtual slot 2): when flag04 is set, for each cell i below the count, calls
+    /* 0x4F1930 (thiscall, no arguments; ret 0; virtual slot 2): when isInitialized is set, for each cell i below the count, calls
        0x4F1760 (the cell's value; its result is not read) and sets bit 0 of the byte at +0x13C + 4 * i + 2 when bit 4 of the
        table byte 0x681CF8 + (the byte at +0x138 + 4 * i + 1) is set. */
     void MarkCellsByKindTable();
@@ -59,7 +59,7 @@ public:
     CMapGeneratorHost *ScalarDeletingDtor(uint32_t flags);
 
     /* 0x4F1990 (thiscall, three stack arguments: x, y, kind; ret 0xC; not a vtable slot; returns bool in al). Returns false
-       without a change when x or y is not below field0D0 (unsigned), when the cell at W * y + x (4 bytes per cell, W = field0D0)
+       without a change when x or y is not below widthCells (unsigned), when the cell at W * y + x (4 bytes per cell, W = widthCells)
        has a kind in byte 0 or a mark in bits 0x43 of byte 2, or when a cell of the neighbour lists is not free. Otherwise
        stores the kind in byte 0 of the cell, and marks the cells of the neighbour lists: the offsets 0 .. n14 - 1 get bit 0x41
        (only when the flag from the table 0x682A38 is 0; otherwise the cell itself gets bit 0x42), and the offsets n14 .. n24 - 1
@@ -71,58 +71,58 @@ public:
        +0xC4 = 0x5C (the size), +0xC8 = 1, +0xCC = 9. The return value (eax) is 0 and nothing reads it. */
     void ResetSubBlock();
 
-    /* 0x4F17D0 (thiscall, no arguments; ret 0): the cleanup. Does nothing when flag04 is 0. Otherwise deletes the two cell arrays
-       (operator delete at 0x5AFEF6, the second array first), clears their pointers, runs ResetSubBlock, clears count08 and flag04. */
+    /* 0x4F17D0 (thiscall, no arguments; ret 0): the cleanup. Does nothing when isInitialized is 0. Otherwise deletes the two cell arrays
+       (operator delete at 0x5AFEF6, the second array first), clears their pointers, runs ResetSubBlock, clears cellCount and isInitialized. */
     void Cleanup();
 
     /* 0x4F1750 (thiscall, no arguments; ret 0): stores the CMapGeneratorHost vtable (0x5E8DF8), then tail-jumps to Cleanup. */
     void SetVtableAndCleanup();
 
     /* 0x4F1760 (thiscall, one argument: the cell index i; ret 4): sets the low nibble of byte +2 of the cell i of the first
-       array (cells138) from the difference of its kind with the kinds of the cells dim14 above and dim14 below (the signed
+       array (cells138) from the difference of its kind with the kinds of the cells mapSideCells above and mapSideCells below (the signed
        compares of the listing decide when a neighbour exists; otherwise the cell's own kind is used). The difference d gives
        8 when zero and d / 2 + 8 otherwise (arithmetic shift). The high nibble is kept. Nothing is returned (its eax is not read). */
     void SetVerticalNibble(int32_t i);
 
     /* 0x4F1C60 (thiscall, one argument: the io::CMapFile to write to; ret 4): writes the four blocks of the generator state through
        the file's writer 0x404950 (thiscall on the file, five stack arguments; not rebuilt): (kind 1, sub 0, the 0x18 bytes at +0x120), (kind 0xD, sub 0, cells138,
-       count08 * 4 bytes), (kind 6, sub 0, cells13C, count08 * 4 bytes), (kind 0xDC, sub 0, the 0x5C bytes at +0xC4). Returns nothing;
+       cellCount * 4 bytes), (kind 6, sub 0, cells13C, cellCount * 4 bytes), (kind 0xDC, sub 0, the 0x5C bytes at +0xC4). Returns nothing;
        the caller (CRandomMaps::RunGenerator) does not read eax. */
     void WriteBlocks(io::CMapFile *file);
 
     /* the fields used by the methods above, named after their use */
-    uint8_t  flag04;      /* +0x04: set by Init, cleared by the cleanup at 0x4F17D0 */
-    int32_t  count08;     /* +0x08: the cell count (dim14 * dim14) */
+    uint8_t  isInitialized; /* +0x04: set by Init, cleared by the cleanup at 0x4F17D0 */
+    int32_t  cellCount;     /* +0x08: the cell count (mapSideCells * mapSideCells) */
     uint8_t  pad0C[0x14 - 0x0C];
-    int32_t  dim14;       /* +0x14: the side of the map in cells (a guess) */
+    int32_t  mapSideCells;  /* +0x14: the side of the map in cells (a guess) */
     uint8_t  pad18[0x2C - 0x18];
     int32_t  field2C;     /* +0x2C: copied to +0xD4 and +0x124 by Init */
     uint8_t  pad30[0xC4 - 0x30];
     int32_t  subBlockSize; /* +0xC4: 0x5C, the size of the sub-block (set by ResetSubBlock; WriteBlocks saves it) */
     int32_t  subBlockC8;   /* +0xC8: 1, set by ResetSubBlock */
     int32_t  subBlockCC;   /* +0xCC: 9, set by ResetSubBlock */
-    int32_t  field0D0;    /* +0xD0: copied from dim14 by Init */
+    int32_t  widthCells;  /* +0xD0: copied from mapSideCells by Init; the width of the cell grid */
     int32_t  field0D4;    /* +0xD4: copied from field2C by Init */
     uint8_t  padD8[0x120 - 0xD8];   /* +0xD8 and +0xFC: the table pairs of SetTablePair; the rest is not named */
     int32_t  field120;    /* +0x120: zeroed by Init */
     int32_t  field124;    /* +0x124: copied from field2C by Init */
     int32_t  field128;    /* +0x128: zeroed by Init */
-    int32_t  field12C;    /* +0x12C: copied from dim14 by Init */
+    int32_t  field12C;    /* +0x12C: copied from mapSideCells by Init */
     int32_t  field130;    /* +0x130: zeroed by Init */
     int32_t  field134;    /* +0x134: zeroed by Init */
-    uint8_t *cells138;    /* +0x138: the first cell array, count08 dwords (the byte at +0 and +1 are used) */
-    uint8_t *cells13C;    /* +0x13C: the second cell array, count08 dwords (the byte at +2 holds the mark) */
+    uint8_t *cells138;    /* +0x138: the first cell array, cellCount dwords (the byte at +0 and +1 are used) */
+    uint8_t *cells13C;    /* +0x13C: the second cell array, cellCount dwords (the byte at +2 holds the mark) */
 };
 
 static_assert(offsetof(CMapGeneratorHost, vtable) == 0x00, "vtable");
-static_assert(offsetof(CMapGeneratorHost, flag04) == 0x04, "flag04");
-static_assert(offsetof(CMapGeneratorHost, count08) == 0x08, "count08");
-static_assert(offsetof(CMapGeneratorHost, dim14) == 0x14, "dim14");
+static_assert(offsetof(CMapGeneratorHost, isInitialized) == 0x04, "isInitialized");
+static_assert(offsetof(CMapGeneratorHost, cellCount) == 0x08, "cellCount");
+static_assert(offsetof(CMapGeneratorHost, mapSideCells) == 0x14, "mapSideCells");
 static_assert(offsetof(CMapGeneratorHost, field2C) == 0x2C, "field2C");
 static_assert(offsetof(CMapGeneratorHost, subBlockSize) == 0xC4, "subBlockSize");
 static_assert(offsetof(CMapGeneratorHost, subBlockC8) == 0xC8, "subBlockC8");
 static_assert(offsetof(CMapGeneratorHost, subBlockCC) == 0xCC, "subBlockCC");
-static_assert(offsetof(CMapGeneratorHost, field0D0) == 0xD0, "field0D0");
+static_assert(offsetof(CMapGeneratorHost, widthCells) == 0xD0, "widthCells");
 static_assert(offsetof(CMapGeneratorHost, field0D4) == 0xD4, "field0D4");
 static_assert(offsetof(CMapGeneratorHost, field120) == 0x120, "field120");
 static_assert(offsetof(CMapGeneratorHost, field124) == 0x124, "field124");

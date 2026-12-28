@@ -1,7 +1,7 @@
 /*
  * CEcoSector_Load.cpp - the constructor of CEcoSector from a stream (0x498070, thiscall, the stream; ret 4), the mirror of
- * Save (0x499C30). Three record versions are accepted: 5, 6 (adds byte384) and 7 (adds the four dwords at +0x3B8). v1A8,
- * v1B8 and v1C8 are not part of the record.
+ * Save (0x499C30). Three record versions are accepted: 5, 6 (adds byte384) and 7 (adds the four dwords at +0x3B8). ownerIdPairs,
+ * ownerIdValueRecords and ownerKeyPairs are not part of the record.
  *
  * The original has one branch per version. Versions 5 and 6 expand in line what version 7 calls: the table loads (0x49EA40,
  * 0x49EB00), the deque push (0x479240) and the load of a word vector (0x49EBD0). Here all versions call them.
@@ -63,32 +63,32 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
     const uint8_t allocByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&stream));
 
     vtbl = reinterpret_cast<void *>(0x005C2224); /* CPersistence */
-    InitVector(v188, allocByte);
-    InitVector(v198, allocByte);
-    InitVector(v1A8, allocByte);
-    InitVector(v1B8, allocByte);
-    InitVector(v1C8, allocByte);
+    InitVector(kindQueues, allocByte);
+    InitVector(wordArrayRecords, allocByte);
+    InitVector(ownerIdPairs, allocByte);
+    InitVector(ownerIdValueRecords, allocByte);
+    InitVector(ownerKeyPairs, allocByte);
     msvc6::UnwindGuard listsGuard([this] { /* states 4 to 0 */
-        v1C8.ReleaseStorage(); /* 0x49E2C0 */
-        v1B8.ReleaseStorage(); /* 0x49E290 */
-        v1A8.ReleaseStorage(); /* 0x49E260 */
-        ReleaseV198Entries(v198);
-        v188.DestroyQueueRecords();
+        ownerKeyPairs.ReleaseStorage(); /* 0x49E2C0 */
+        ownerIdValueRecords.ReleaseStorage(); /* 0x49E290 */
+        ownerIdPairs.ReleaseStorage(); /* 0x49E260 */
+        ReleaseV198Entries(wordArrayRecords);
+        kindQueues.DestroyQueueRecords();
     });
     S4R_CBuildingSupplyPriority_ConstructForLoad(&supplyPriority, &stream);
     msvc6::UnwindGuard supplyGuard([this] { S4R_CBuildingSupplyPriority_DestroyTable(&supplyPriority); });
     S4R_CGoodTransportPriority_Read(&transportPriority, &stream);
-    InitVector(v364, allocByte);
-    InitVector(v374, allocByte);
-    InitVector(v388, allocByte);
-    InitVector(v398, allocByte);
-    InitVector(v3A8, allocByte);
+    InitVector(roundRobinAmountsType15, allocByte);
+    InitVector(roundRobinKeysType15, allocByte);
+    InitVector(roundRobinAmountsType16, allocByte);
+    InitVector(roundRobinKeysType16, allocByte);
+    InitVector(storedDwordBytes, allocByte);
     msvc6::UnwindGuard bytesGuard([this] { /* states 10 to 6 */
-        v3A8.ReleaseStorage();
-        v398.ReleaseStorage();
-        v388.ReleaseStorage();
-        v374.ReleaseStorage();
-        v364.ReleaseStorage();
+        storedDwordBytes.ReleaseStorage();
+        roundRobinKeysType16.ReleaseStorage();
+        roundRobinAmountsType16.ReleaseStorage();
+        roundRobinKeysType15.ReleaseStorage();
+        roundRobinAmountsType15.ReleaseStorage();
     });
     vtbl = reinterpret_cast<void *>(0x005D6BBC); /* CEcoSector */
 
@@ -101,33 +101,33 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
         game::persistence::ThrowInvalidEntityVersion();
 
     int16_t value = 0; /* the frame's short slot */
-    stream >> (&field0C);
+    stream >> (&aiEventData);
     stream >> (&cellCount);
     owner  = ReadByteField(stream, value);
     byte13 = ReadByteField(stream, value);
-    byte14 = ReadByteField(stream, value);
-    byte15 = static_cast<int8_t>(ReadByteField(stream, value));
-    byte16 = static_cast<int8_t>(ReadByteField(stream, value));
-    stream >> (&word18);
-    stream >> (&word1A);
-    byte1C = ReadByteField(stream, value);
-    byte1D = ReadByteField(stream, value);
-    byte1E = ReadByteField(stream, value);
+    flagClaimCount = ReadByteField(stream, value);
+    diggerClaimCount = static_cast<int8_t>(ReadByteField(stream, value));
+    builderClaimCount = static_cast<int8_t>(ReadByteField(stream, value));
+    stream >> (&diggerClaimAmount);
+    stream >> (&builderClaimAmount);
+    boardClaimCount = ReadByteField(stream, value);
+    stoneClaimCount = ReadByteField(stream, value);
+    limitMargin = ReadByteField(stream, value);
     stream >> (&word20);
     stream >> (&settlerSlotCount);
-    /* the record holds a cell index here: word10 is the eco sector of that cell's tile */
-    stream >> (&field08);
-    if (field08 >= 0)
-        word10 = map::TileRecord::At(map::Landscape::Get().TileIds()[field08]).EcoSector();
+    /* the record holds a cell index here: sectorId is the eco sector of that cell's tile */
+    stream >> (&savedCellIndex);
+    if (savedCellIndex >= 0)
+        sectorId = map::TileRecord::At(map::Landscape::Get().TileIds()[savedCellIndex]).EcoSector();
     else
-        word10 = 0;
-    field08 = -1;
+        sectorId = 0;
+    savedCellIndex = -1;
 
     LoadWordTable(stream, words24, sizeof(words24));
     LoadWordTable(stream, slotHead, sizeof(slotHead));
     LoadWordTable(stream, words130, sizeof(words130));
 
-    /* v188 gets its 43 queues, copies of an empty one. The tag byte of the temporaries is the low byte of the version */
+    /* kindQueues gets its 43 queues, copies of an empty one. The tag byte of the temporaries is the low byte of the version */
     {
         msvc6::DequeRecord<uint16_t> empty;
         empty.pad00 = static_cast<uint8_t>(version);
@@ -137,11 +137,11 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
         empty.mapSize = 0;
         empty.count   = 0;
         msvc6::UnwindGuard emptyGuard([&empty] { S4R_DequeRecordDrain(&empty); });
-        const uint32_t size = static_cast<uint32_t>(v188.Count48());
+        const uint32_t size = static_cast<uint32_t>(kindQueues.Count48());
         if (size < 43)
-            v188.InsertQueues(v188.end, 43 - static_cast<uint32_t>(v188.Count48()), &empty);
-        else if (static_cast<uint32_t>(v188.Count48()) > 43)
-            v188.EraseQueues(v188.begin + 43 * sizeof(msvc6::DequeRecord<uint16_t>), v188.end);
+            kindQueues.InsertQueues(kindQueues.end, 43 - static_cast<uint32_t>(kindQueues.Count48()), &empty);
+        else if (static_cast<uint32_t>(kindQueues.Count48()) > 43)
+            kindQueues.EraseQueues(kindQueues.begin + 43 * sizeof(msvc6::DequeRecord<uint16_t>), kindQueues.end);
         emptyGuard.Dismiss();
         while (empty.count != 0)
             S4R_DequePopFront(&empty);
@@ -154,13 +154,13 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
             uint32_t id = 0;
             stream >> (reinterpret_cast<int32_t *>(&id));
             const uint32_t pushed = id; /* the push stores the low word */
-            kQueuePush(reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(v188.begin) + kind, &pushed);
+            kQueuePush(reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(kindQueues.begin) + kind, &pushed);
         }
     }
 
-    LoadWordTable(stream, words1D8, sizeof(words1D8));
-    LoadByteTable(stream, bytes2A4, sizeof(bytes2A4));
-    LoadByteTable(stream, bytes2A9, 2); /* two of the three bytes */
+    LoadWordTable(stream, buildingEntryCounts, sizeof(buildingEntryCounts));
+    LoadByteTable(stream, keyedSectorBytes, sizeof(keyedSectorBytes));
+    LoadByteTable(stream, keyValueSectorBytes, 2); /* two of the three bytes */
 
     int32_t lists = 0;
     stream >> (&lists);
@@ -170,7 +170,7 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
         words.Construct(&tag);
         msvc6::UnwindGuard wordsGuard([&words] { msvc6::OperatorDelete(words.first); });
         LoadWordVector(stream, words);
-        kInsertVector(&v198, v198.end, &words);
+        kInsertVector(&wordArrayRecords, wordArrayRecords.end, &words);
         /* the guard frees the temporary at the end of the pass, as the original does */
     }
 
@@ -179,13 +179,13 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
     LoadByteTable(stream, bytes358, sizeof(bytes358));
 
     int16_t count = 0;
-    ReadByteVector(stream, v388, count, value);
-    ReadByteVector(stream, v398, count, value);
-    ReadByteVector(stream, v3A8, count, value);
+    ReadByteVector(stream, roundRobinAmountsType16, count, value);
+    ReadByteVector(stream, roundRobinKeysType16, count, value);
+    ReadByteVector(stream, storedDwordBytes, count, value);
     if (version >= 6)
         byte384 = ReadByteField(stream, value);
-    ReadByteVector(stream, v364, count, value);
-    ReadByteVector(stream, v374, count, value);
+    ReadByteVector(stream, roundRobinAmountsType15, count, value);
+    ReadByteVector(stream, roundRobinKeysType15, count, value);
 
     int32_t last = 0; /* read and not used */
     stream >> (&last);
@@ -196,8 +196,8 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
         stream >> (&dwords3B8[3]);
     }
 
-    if (word10 != 0)
-        S4R_CEcoSectorManager_SetSlot(&CEcoSectorManager::Instance(), word10, this, 0);
+    if (sectorId != 0)
+        S4R_CEcoSectorManager_SetSlot(&CEcoSectorManager::Instance(), sectorId, this, 0);
 
     bytesGuard.Dismiss();
     supplyGuard.Dismiss();

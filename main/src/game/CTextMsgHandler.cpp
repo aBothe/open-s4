@@ -471,7 +471,7 @@ void CTextMsgHandler::PurgeUnclassified()
 
 /* 0x4F6530: send the unread messages' texts and classifications to the GUI. The event type depends on the
    big-message setting / force, and on the newest message (0x8D5 and 0x2A7 have their own types). */
-void CTextMsgHandler::Refresh(int force, int byte2)
+void CTextMsgHandler::Refresh(int force, int lParamHighByte)
 {
     int count = 0;
     SGameMessage **last = SMessageVector::Instance().last;
@@ -495,7 +495,7 @@ void CTextMsgHandler::Refresh(int force, int byte2)
         if (id == 0x2A7)
             type = 0x27A;
     }
-    CEvn_Event ev(type, 0x007D20E8, (((unsigned)byte2 & 0xFF) << 16) | (unsigned)count);
+    CEvn_Event ev(type, 0x007D20E8, (((unsigned)lParamHighByte & 0xFF) << 16) | (unsigned)count);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

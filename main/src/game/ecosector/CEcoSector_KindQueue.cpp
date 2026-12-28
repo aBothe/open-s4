@@ -7,7 +7,7 @@
  */
 
 /* game/ecosector/CEcoSector_KindQueue.cpp - CEcoSector::PushToKindQueue (0x49C6E0; thiscall, two stack arguments: the id and the
-   kind; ret 8; eax is the new count at every exit). The queue of the kind is the record at v188.begin + 0x30 * kind, a
+   kind; ret 8; eax is the new count at every exit). The queue of the kind is the record at kindQueues.begin + 0x30 * kind, a
    msvc6::DequeRecord<uint16_t>. Read to the last ret (0x49C87F).
    The original's paths, as the branches of the listing:
      - count != 0 and end.cur != end.blockEnd: the word goes to end.cur, which moves on by one element; when the end is then at
@@ -31,7 +31,7 @@ using GrowMapFn = uint16_t **(CC_THISCALL *)(void *, uint32_t);
 uint32_t CEcoSector::PushToKindQueue(uint32_t id, uint32_t kind)
 {
     msvc6::DequeRecord<uint16_t> *const rec =
-        reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(static_cast<uintptr_t>(v188.begin) + static_cast<uintptr_t>(kind) * 0x30u);
+        reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(static_cast<uintptr_t>(kindQueues.begin) + static_cast<uintptr_t>(kind) * 0x30u);
     const uint16_t word = static_cast<uint16_t>(id);
 
     if (rec->count != 0 && rec->end.cur != rec->end.blockEnd) {

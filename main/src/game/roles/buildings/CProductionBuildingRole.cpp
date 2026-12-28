@@ -624,13 +624,13 @@ int32_t FindRoundRobin(const uint8_t *table, uint8_t workB, int32_t count)
 /* 0x436860 (thiscall, no arguments; ret 0; returns al, 1 or 0; not virtual): picks the next byte of the byte list (listC) for the
    production. The owner's cell gives the sector S (the record of the cell's tile id at 0x9040FC, the sector table at 0x7798A4).
    Let count be the size of listC (0 when it is null), and workB the position of the last pick.
-   - The owner's type 0x16: the round-robin table S.v388 (the first r of FindRoundRobin) gives listC[r] to workA, its table byte
+   - The owner's type 0x16: the round-robin table S.roundRobinAmountsType16 (the first r of FindRoundRobin) gives listC[r] to workA, its table byte
      goes down by one unless it is 100, and workB becomes r; true. Otherwise, when S.byte384 is not 100 the result is false. Else
      total = the sum of S.dwords3B8[0..3]; for slots k = 0, 1, 2 with the value v = S.ByteV3A8(k) not zero and the counter
      S.dwords3B8[k] not above (v * total) / 100 (unsigned), listC[k] goes to workA and the counter goes up; true. Slot 3 needs
      count == 4 and ByteV3A8(3) not zero (no share test); its counter goes up and listC[3] goes to workA. Every path after the gate
      returns true, even when nothing was picked.
-   - The owner's type 0x15: the round-robin table S.v364 as above; false when nothing is found.
+   - The owner's type 0x15: the round-robin table S.roundRobinAmountsType15 as above; false when nothing is found.
    - Any other type: false.
    The name is a guess from the use (a pick of a byte of the production list). */
 bool game::roles::buildings::CProductionBuildingRole::PickListEntry()
@@ -657,9 +657,9 @@ bool game::roles::buildings::CProductionBuildingRole::PickListEntry()
 
     const uint16_t type = building->type;
     if (type == 0x16) {
-        const int32_t r = FindRoundRobin(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(sector->v388.begin)), workB, count);
+        const int32_t r = FindRoundRobin(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(sector->roundRobinAmountsType16.begin)), workB, count);
         if (r >= 0) {
-            takeRoundRobin(sector->v388.begin, r);
+            takeRoundRobin(sector->roundRobinAmountsType16.begin, r);
             return true;
         }
         if (sector->byte384 != 100)
@@ -683,10 +683,10 @@ bool game::roles::buildings::CProductionBuildingRole::PickListEntry()
         return true;
     }
     if (type == 0x15) {
-        const int32_t r = FindRoundRobin(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(sector->v364.begin)), workB, count);
+        const int32_t r = FindRoundRobin(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(sector->roundRobinAmountsType15.begin)), workB, count);
         if (r < 0)
             return false;
-        takeRoundRobin(sector->v364.begin, r);
+        takeRoundRobin(sector->roundRobinAmountsType15.begin, r);
         return true;
     }
     return false;

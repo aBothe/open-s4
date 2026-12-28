@@ -77,14 +77,14 @@ void LoadRecord(AdvXmlDocument *document, const AdvXmlElement *element, uint32_t
     const uint32_t recordIndex = 6u * typeIndex + static_cast<uint32_t>(configValue);
     game::simulation::VehicleTypeData &record = game::simulation::VehicleTypeData::At(recordIndex);
 
-    LoadIntegerChild(document, element, kBoardsName, reinterpret_cast<int32_t *>(&record.byte00), false);
-    LoadIntegerChild(document, element, kIronbarsName, reinterpret_cast<int32_t *>(&record.byte04), false);
-    LoadIntegerChild(document, element, kHitpointsName, reinterpret_cast<int32_t *>(&record.maxHealth30), true);
+    LoadIntegerChild(document, element, kBoardsName, reinterpret_cast<int32_t *>(&record.boards), false);
+    LoadIntegerChild(document, element, kIronbarsName, reinterpret_cast<int32_t *>(&record.ironbars), false);
+    LoadIntegerChild(document, element, kHitpointsName, reinterpret_cast<int32_t *>(&record.hitpoints), true);
     LoadIntegerChild(document, element, kArmorName, &record.damageCap34, false);
     LoadIntegerChild(document, element, kDamageName, &record.scale38, false);
     LoadIntegerChild(document, element, kReadyToFireDelayName, reinterpret_cast<int32_t *>(&record.delay4C), false);
     LoadIntegerChild(document, element, kMaxAmmoName, reinterpret_cast<int32_t *>(&record.ammoCapacity54), false);
-    LoadIntegerChild(document, element, kWalkStepsName, reinterpret_cast<int32_t *>(&record.byte2C), false);
+    LoadIntegerChild(document, element, kWalkStepsName, reinterpret_cast<int32_t *>(&record.walkSteps), false);
 }
 
 /* the children of one element of the root: each one is a record with the type index of this element */

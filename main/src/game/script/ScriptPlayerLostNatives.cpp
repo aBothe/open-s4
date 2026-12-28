@@ -3,9 +3,9 @@
  * @brief three Lua script commands about the lost state of a player (namespace game::script): PlayerLost 0x484CD0,
  *        EnemyPlayersLost 0x484DC0, DefaultPlayerLostCheck 0x484F90
  * @details
- *   The player records are CPlayerGameData at 0x7D1B60 + 0x90 * player (CPlayerManager::GameData). The dword at +0x04 (field04)
+ *   The player records are CPlayerGameData at 0x7D1B60 + 0x90 * player (CPlayerManager::GameData). The dword at +0x04 (playerLostMarker)
  *   carries the lost marker: when its low bit is set (the byte at +0x04 is odd), the player can be marked. Marking stores
- *   ((field04 - K) | 1) + K with K = 0x536034CF, then sends the event 0x38 with the player as wParam and 0 as lParam (the event
+ *   ((playerLostMarker - K) | 1) + K with K = 0x536034CF, then sends the event 0x38 with the player as wParam and 0 as lParam (the event
  *   engine is called without a null test, as the original does).
  *
  *   A player argument is used when it is 1..8 (unsigned) and its team (CPlayerManager::Team, 0x8076DC) is above 0.
@@ -31,7 +31,7 @@ namespace game::script {
 
 namespace {
 
-/* the bias of the marker word of a player record (field04 of CPlayerGameData, set to this by its Reset) */
+/* the bias of the marker word of a player record (playerLostMarker of CPlayerGameData, set to this by its Reset) */
 constexpr uint32_t kMarkerBias = 0x536034CFu;
 /* the event of a player's lost state */
 constexpr unsigned kPlayerLostEvent = 0x38;
@@ -45,13 +45,13 @@ bool PlayerUsable(int32_t player)
 /* the low bit of the marker word: set when the player can be marked */
 bool MarkerSet(int32_t player)
 {
-    return (CPlayerManager::GameData(player).field04 & 1u) != 0;
+    return (CPlayerManager::GameData(player).playerLostMarker & 1u) != 0;
 }
 
 /* stores the marker of the player and sends the lost event for it (the event's wParam is the player, lParam 0) */
 void NotifyPlayerLost(int32_t player)
 {
-    uint32_t &marker = CPlayerManager::GameData(player).field04;
+    uint32_t &marker = CPlayerManager::GameData(player).playerLostMarker;
     marker = ((marker - kMarkerBias) | 1u) + kMarkerBias;
     engine::CEvn_Event ev(kPlayerLostEvent, static_cast<unsigned>(player), 0);
     engine::IEventEngine::Current()->SendAMessage(ev);

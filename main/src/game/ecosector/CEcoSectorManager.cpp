@@ -550,9 +550,9 @@ void CEcoSectorManager::RemoveId(int owner, unsigned id)
       byte +0x16, byte +0x1C, byte +0x1D.
    4. Loop over the ten signed bytes of +0x358 (slot i; the key is the table at 0x627FF8 at index i, or 0xF for i = 9): when the
       loser's byte is above the survivor's, the survivor's AddToBytes358 gets the key and the difference.
-   5. Loop over the survivor's v398 (keys) while the index is below its size: when the loser's v388 byte is above the survivor's
-      v388 byte, AddAmountByKey398 gets the v398 key and the difference.
-   6. Loop over the survivor's v374 (keys) the same way, with the v364 bytes; here the loser's byte only has to be at least the
+   5. Loop over the survivor's roundRobinKeysType16 (keys) while the index is below its size: when the loser's roundRobinAmountsType16 byte is above the survivor's
+      roundRobinAmountsType16 byte, AddAmountByKey398 gets the roundRobinKeysType16 key and the difference.
+   6. Loop over the survivor's roundRobinKeysType15 (keys) the same way, with the roundRobinAmountsType15 bytes; here the loser's byte only has to be at least the
       survivor's, so an equal pair still calls AddAmountByKey374 with an amount of 0 (the original has no test for it).
    7. For each of the 67 slots, the loser's FirstId(slot) list is walked through each object's next id (+0x2A): the object's bit
       0x40 of +0x14 is cleared and the object goes to the front of the survivor's list (Push(object +0xC, object +8)).
@@ -567,13 +567,13 @@ void CEcoSectorManager::AbsorbSector(int survivor, int loser)
     CEcoSector *const l = SectorSlot(loser);
     game::ai::CAIMain::Current()->Event(0xF, static_cast<int>(s->owner), survivor, loser);
 
-    s->byte14 = static_cast<uint8_t>(s->byte14 + l->byte14);
-    s->byte15 = static_cast<int8_t>(s->byte15 + l->byte15);
-    s->word18 = static_cast<int16_t>(s->word18 + l->word18);
-    s->word1A = static_cast<int16_t>(s->word1A + l->word1A);
-    s->byte16 = static_cast<int8_t>(s->byte16 + l->byte16);
-    s->byte1C = static_cast<uint8_t>(s->byte1C + l->byte1C);
-    s->byte1D = static_cast<uint8_t>(s->byte1D + l->byte1D);
+    s->flagClaimCount = static_cast<uint8_t>(s->flagClaimCount + l->flagClaimCount);
+    s->diggerClaimCount = static_cast<int8_t>(s->diggerClaimCount + l->diggerClaimCount);
+    s->diggerClaimAmount = static_cast<int16_t>(s->diggerClaimAmount + l->diggerClaimAmount);
+    s->builderClaimAmount = static_cast<int16_t>(s->builderClaimAmount + l->builderClaimAmount);
+    s->builderClaimCount = static_cast<int8_t>(s->builderClaimCount + l->builderClaimCount);
+    s->boardClaimCount = static_cast<uint8_t>(s->boardClaimCount + l->boardClaimCount);
+    s->stoneClaimCount = static_cast<uint8_t>(s->stoneClaimCount + l->stoneClaimCount);
 
     /* loop 1: the signed bytes of +0x358 (ten of them) */
     for (int i = 0; i < 10; i++) {
@@ -586,26 +586,26 @@ void CEcoSectorManager::AbsorbSector(int survivor, int loser)
         }
     }
 
-    /* loop 2: the survivor's keys (v398) bound the loop; the values are the v388 bytes of both sectors (unsigned) */
+    /* loop 2: the survivor's keys (roundRobinKeysType16) bound the loop; the values are the roundRobinAmountsType16 bytes of both sectors (unsigned) */
     for (uint32_t i = 0;; i++) {
-        if (s->v398.begin == 0 || i >= s->v398.end - s->v398.begin)
+        if (s->roundRobinKeysType16.begin == 0 || i >= s->roundRobinKeysType16.end - s->roundRobinKeysType16.begin)
             break;
-        const uint8_t sv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->v388.begin))[i];
-        const uint8_t lv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(l->v388.begin))[i];
+        const uint8_t sv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->roundRobinAmountsType16.begin))[i];
+        const uint8_t lv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(l->roundRobinAmountsType16.begin))[i];
         if (lv > sv) {
-            const uint32_t key = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->v398.begin))[i];
+            const uint32_t key = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->roundRobinKeysType16.begin))[i];
             s->AddAmountByKey398(key, static_cast<int32_t>(lv) - static_cast<int32_t>(sv));
         }
     }
 
-    /* loop 3: the survivor's keys (v374) bound the loop; the values are the v364 bytes; equal values are passed on too */
+    /* loop 3: the survivor's keys (roundRobinKeysType15) bound the loop; the values are the roundRobinAmountsType15 bytes; equal values are passed on too */
     for (uint32_t i = 0;; i++) {
-        if (s->v374.begin == 0 || i >= s->v374.end - s->v374.begin)
+        if (s->roundRobinKeysType15.begin == 0 || i >= s->roundRobinKeysType15.end - s->roundRobinKeysType15.begin)
             break;
-        const uint8_t sv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->v364.begin))[i];
-        const uint8_t lv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(l->v364.begin))[i];
+        const uint8_t sv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->roundRobinAmountsType15.begin))[i];
+        const uint8_t lv = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(l->roundRobinAmountsType15.begin))[i];
         if (lv >= sv) {
-            const uint32_t key = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->v374.begin))[i];
+            const uint32_t key = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(s->roundRobinKeysType15.begin))[i];
             s->AddAmountByKey374(key, static_cast<int32_t>(lv) - static_cast<int32_t>(sv));
         }
     }
@@ -790,8 +790,8 @@ int CEcoSectorManager::AddSector(int owner)
     CEcoSector *const created = static_cast<CEcoSector *>(
         S4R_CEcoSector_Ctor(block, static_cast<uint8_t>(owner), static_cast<uint32_t>(index)));
     game::CPlayerManager::GameData(owner).AppendSlot(static_cast<uint16_t>(index));
-    const int32_t field0C = created->field0C;
-    game::ai::CAIMain::Current()->Event(0xD, owner, index, field0C);
+    const int32_t aiEventData = created->aiEventData;
+    game::ai::CAIMain::Current()->Event(0xD, owner, index, aiEventData);
     return index;
 }
 
@@ -891,7 +891,7 @@ uint32_t CC_THISCALL S4R_CEcoSectorManager_FindNearestPile(game::ecosector::CEco
    are zeroed (ClearClaimCounters, 0x49DB90) and recounted from the construction sites of its owner: every building kind 1..0x52, the chain of
    CBuildingLists through nextInList, stopping at an empty entry or a non-building. A site with flag bit 24 whose cell sector is the
    source or the target adds its claims (the flags at +0x1B8..+0x1BC) to that sector. 3. The ten bytes at +0x358 of the source are
-   added to the target under the keys of the table at 0x627FF8 (8-byte entries). 4. The byte vectors v398/v388 and v374/v364 of the
+   added to the target under the keys of the table at 0x627FF8 (8-byte entries). 4. The byte vectors roundRobinKeysType16/roundRobinAmountsType16 and roundRobinKeysType15/roundRobinAmountsType15 of the
    source (keys and amounts) are added to the target. */
 void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int target)
 {
@@ -900,8 +900,8 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
     CEcoSector *const from = sectors[source];
     game::ai::CAIMain::Current()->Event(0x10, static_cast<int>(from->owner),
                                         static_cast<int>((static_cast<uint32_t>(target) << 16) | static_cast<uint32_t>(source)),
-                                        to->field0C);
-    if (from->byte14 != 0) {
+                                        to->aiEventData);
+    if (from->flagClaimCount != 0) {
         from->ClearClaimCounters();
         for (int kind = 1; kind < 0x53; ++kind) {
             uint32_t id = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(from->owner, kind));
@@ -917,21 +917,21 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
                             static_cast<const game::roles::buildings::CBuildingSiteRole *>(building->role);
                         CEcoSector *const s = sectors[at];
                         if (site->flag1B8 != 0)
-                            s->byte14 = static_cast<uint8_t>(s->byte14 + 1);
+                            s->flagClaimCount = static_cast<uint8_t>(s->flagClaimCount + 1);
                         if (site->diggerClaim != 0) {
                             const int32_t amount = site->maxDiggers;
-                            s->byte15 = static_cast<int8_t>(s->byte15 + 1);
-                            s->word18 = static_cast<int16_t>(s->word18 + static_cast<int16_t>(amount));
+                            s->diggerClaimCount = static_cast<int8_t>(s->diggerClaimCount + 1);
+                            s->diggerClaimAmount = static_cast<int16_t>(s->diggerClaimAmount + static_cast<int16_t>(amount));
                         }
                         if (site->builderClaim != 0) {
                             const int8_t amount = static_cast<const int8_t *>(site->tableEntry)[7];
-                            s->byte16 = static_cast<int8_t>(s->byte16 + 1);
-                            s->word1A = static_cast<int16_t>(s->word1A + amount);
+                            s->builderClaimCount = static_cast<int8_t>(s->builderClaimCount + 1);
+                            s->builderClaimAmount = static_cast<int16_t>(s->builderClaimAmount + amount);
                         }
                         if (site->boardClaim != 0)
-                            s->byte1C = static_cast<uint8_t>(s->byte1C + 1);
+                            s->boardClaimCount = static_cast<uint8_t>(s->boardClaimCount + 1);
                         if (site->stoneClaim != 0)
-                            s->byte1D = static_cast<uint8_t>(s->byte1D + 1);
+                            s->stoneClaimCount = static_cast<uint8_t>(s->stoneClaimCount + 1);
                     }
                 }
                 id = building->nextInList;
@@ -940,13 +940,13 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
     }
     for (uint32_t i = 0; i < 10; ++i)
         to->AddToBytes358(game::ecosector::KeySlot::Table()[i].key, from->bytes358[i]);
-    for (uint32_t i = 0; from->v398.begin != 0 && i < from->v398.end - from->v398.begin; ++i) {
-        const uint8_t amount = reinterpret_cast<const uint8_t *>(from->v388.begin)[i];
-        to->AddAmountByKey398(reinterpret_cast<const uint8_t *>(from->v398.begin)[i], amount);
+    for (uint32_t i = 0; from->roundRobinKeysType16.begin != 0 && i < from->roundRobinKeysType16.end - from->roundRobinKeysType16.begin; ++i) {
+        const uint8_t amount = reinterpret_cast<const uint8_t *>(from->roundRobinAmountsType16.begin)[i];
+        to->AddAmountByKey398(reinterpret_cast<const uint8_t *>(from->roundRobinKeysType16.begin)[i], amount);
     }
-    for (uint32_t i = 0; from->v374.begin != 0 && i < from->v374.end - from->v374.begin; ++i) {
-        const uint8_t amount = reinterpret_cast<const uint8_t *>(from->v364.begin)[i];
-        to->AddAmountByKey374(reinterpret_cast<const uint8_t *>(from->v374.begin)[i], amount);
+    for (uint32_t i = 0; from->roundRobinKeysType15.begin != 0 && i < from->roundRobinKeysType15.end - from->roundRobinKeysType15.begin; ++i) {
+        const uint8_t amount = reinterpret_cast<const uint8_t *>(from->roundRobinAmountsType15.begin)[i];
+        to->AddAmountByKey374(reinterpret_cast<const uint8_t *>(from->roundRobinKeysType15.begin)[i], amount);
     }
 }
 

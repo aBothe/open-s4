@@ -62,7 +62,7 @@ public:
     static void Activate(int index);                                  /* 0x4f6290: read the index-th unread one */
     static void SetMaxMessages(unsigned n);                           /* 0x4f63b0 */
     static void PurgeUnclassified();                                  /* 0x4f6470 */
-    static void Refresh(int force, int byte2);                        /* 0x4f6530: send the list to the GUI */
+    static void Refresh(int force, int lParamHighByte);                        /* 0x4f6530: send the list to the GUI */
     static bool CC_STDCALL HandleEvent(void *unused, engine::CEvn_Event *ev); /* 0x4f61c0 (vtable slot 0) */
 };
 }

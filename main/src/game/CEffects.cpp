@@ -952,19 +952,21 @@ void CEffects::ReleaseEntry(int32_t index)
     FreeEntry(index);
 }
 
-/* 0x4A3800 (see the header): with an empty free list the result is arg4; else the head is filled by the original (not rebuilt) */
-int32_t CEffects::FillFreeHeadSpan(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+/* 0x4A3800 (see the header): with an empty free list the result is addedTicks; else the head is filled by the original (not rebuilt) */
+int32_t CEffects::FillFreeHeadSpan(uint32_t fillArgument1, uint32_t fillArgument2, uint32_t fillArgument3, uint32_t addedTicks,
+                                   uint32_t fillArgument5, uint32_t fillArgument6)
 {
     const uint32_t head = FreeListHead();
     if (head == 0) {
-        return static_cast<int32_t>(arg4);
+        return static_cast<int32_t>(addedTicks);
     }
     UnlinkEntry(static_cast<int32_t>(head));
     Entry &headEntry = entries[head];
     using FillFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
-    reinterpret_cast<FillFn>(kFillFreeHeadSpanOriginalAddr)(&headEntry, arg1, arg2, arg3, arg4, arg5, arg6);
+    reinterpret_cast<FillFn>(kFillFreeHeadSpanOriginalAddr)(&headEntry, fillArgument1, fillArgument2, fillArgument3, addedTicks,
+                                                           fillArgument5, fillArgument6);
     LinkEntry(static_cast<int32_t>(head));
-    return AddTicks(headEntry.lifetime, static_cast<int32_t>(arg4));
+    return AddTicks(headEntry.lifetime, static_cast<int32_t>(addedTicks));
 }
 
 /* 0x4A3C60 (see the header): the entry is unlinked, its SetTarget runs with (index, targetX, targetY), and it is linked again */
@@ -981,7 +983,7 @@ int32_t CEffects::RefillEntry(int32_t index, int32_t targetX, int32_t targetY, i
 }
 
 /* 0x4A3D60 (see the header): fills the free-list head from the source entry of index */
-int32_t CEffects::FillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3)
+int32_t CEffects::FillFromFreeHead(uint32_t newId, uint32_t index, uint32_t flag)
 {
     if (index == 0 || index >= kEntryCount) {
         return 0;
@@ -995,7 +997,7 @@ int32_t CEffects::FillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3)
         return 0;
     }
     UnlinkEntry(static_cast<int32_t>(head));
-    entries[head].FillFromSource(arg1, index, &source, arg3);
+    entries[head].FillFromSource(newId, index, &source, flag);
     LinkEntry(static_cast<int32_t>(head));
     return static_cast<int32_t>(head);
 }
@@ -1422,10 +1424,10 @@ void CEffects::Save(io::stream::CMemStream &stream)
    The engine call is the last store: SetEffectSystemInterfacePtr(this) on the engine (no null check in the original). */
 CEffects *CEffects::Construct()
 {
-    unknown04 = 0x005CC820u;
+    subObjectVtable = 0x005CC820u;
     ownedObject = 0x005D6FE0u;
     vtable = 0x005D6F74u;
-    unknown04 = 0x005D6F68u;
+    subObjectVtable = 0x005D6F68u;
     ownedObject = 0x005D6F60u;
 
     msvc6::UnwindGuard onThrow([this] { ownedObject = 0x005D6FE0u; });
@@ -1553,16 +1555,16 @@ int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index
     return result;
 }
 
-int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(game::CEffects *self, uint32_t arg1, uint32_t index, uint32_t arg3)
+int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(game::CEffects *self, uint32_t newId, uint32_t index, uint32_t flag)
 {
-    const int32_t result = self->FillFromFreeHead(arg1, index, arg3);
+    const int32_t result = self->FillFromFreeHead(newId, index, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(game::CEffects *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(game::CEffects *self, uint32_t fillArgument1, uint32_t fillArgument2, uint32_t fillArgument3, uint32_t addedTicks, uint32_t fillArgument5, uint32_t fillArgument6)
 {
-    const int32_t result = self->FillFreeHeadSpan(arg1, arg2, arg3, arg4, arg5, arg6);
+    const int32_t result = self->FillFreeHeadSpan(fillArgument1, fillArgument2, fillArgument3, addedTicks, fillArgument5, fillArgument6);
     S4R_NO_TAIL_JUMP();
     return result;
 }

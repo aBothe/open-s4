@@ -50,8 +50,8 @@ public:
 
     /* 0x436860 (thiscall, no arguments; ret 0; not virtual; returns al, 1 or 0): picks the next byte of the byte list (listC) for
        the production. The building (ownerId) gives its cell's sector S (the record of the cell's tile id at 0x9040FC, the sector
-       table at 0x7798A4). The building type 0x16 searches the round-robin table S.v388 (the gate S.byte384 == 100 and four shares
-       of the counters S.dwords3B8[0..3]); type 0x15 searches S.v364. The name is a guess from the use. See the .cpp */
+       table at 0x7798A4). The building type 0x16 searches the round-robin table S.roundRobinAmountsType16 (the gate S.byte384 == 100 and four shares
+       of the counters S.dwords3B8[0..3]); type 0x15 searches S.roundRobinAmountsType15. The name is a guess from the use. See the .cpp */
     bool PickListEntry();
 
     /* 0x437120 (thiscall, two arguments: the object and a flag byte; ret 8): virtual slot 22, the selection message (see the .cpp) */

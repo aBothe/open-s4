@@ -94,7 +94,7 @@ void CPlayerManager::InitPlayerBlock(int player)
 {
     if (static_cast<uint32_t>(player - 1) >= static_cast<uint32_t>(NumPlayers()))
         return;
-    game::SPlayerBlock &block = GameData(player).block08;
+    game::SPlayerBlock &block = GameData(player).keyBlock;
     block.Init();
     block.word00 |= 1;
     const uint32_t race = static_cast<uint32_t>(Info(player).race);

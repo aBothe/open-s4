@@ -39,7 +39,7 @@ void DrawDelayed(Frame &f)
     f.columnMap[x] = Frame::kNoDelayed;
     const DelayedDraw &d = f.delayed[index];
     const void *record = ExportGlobals::ObjectInfoProc()(d.id, -1);
-    Slot<DrawProc>(ObjectProcSlot::Ship)(d.a1, d.x, d.y, record);
+    Slot<DrawProc>(ObjectProcSlot::Ship)(d.shadeFactor, d.x, d.y, record);
 }
 
 /* fld value; fsub [bias]; fmul [0x18C39060]; fistp */
@@ -85,7 +85,7 @@ void DrawExtras(Frame &f)
                 top.stream = record->stream;
                 top.xy = static_cast<uint32_t>(fixedY) + static_cast<uint32_t>(x);
                 top.data = record->data;
-                top.a1 = visibility;
+                top.shadeFactor = visibility;
             }
         } else {
             Slot<DrawProc>(ObjectProcSlot::MapObject)(visibility, fixedX, fixedY, record);

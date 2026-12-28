@@ -73,7 +73,7 @@ struct S4R_EcoSectorCtorLayout {
     uint32_t          f004;            /* +0x004 */
     uint32_t          f008;            /* +0x008: -1 (0xFFFFFFFF) */
     uint32_t          f00C;            /* +0x00C */
-    uint16_t          word10;          /* +0x010: the word argument (dx at 0x497751) */
+    uint16_t          sectorId;          /* +0x010: the word argument (dx at 0x497751) */
     uint8_t           owner;           /* +0x012: the byte argument */
     uint8_t           f013;            /* +0x013 (0x49775F) */
     uint8_t           f014;            /* +0x014 (0x497762) */
@@ -91,11 +91,11 @@ struct S4R_EcoSectorCtorLayout {
     uint8_t           a024[0x0AA - 0x024];  /* +0x024: zero fill, 0x21 dwords and a word (0x49778D) */
     uint8_t           a0AA[0x130 - 0x0AA];  /* +0x0AA: zero fill, 0x21 dwords and a word (0x49779E) */
     uint8_t           a130[0x188 - 0x130];  /* +0x130: zero fill, 0x15 dwords and a word (0x4977B3) */
-    S4R_EcoCtorVector v188;            /* +0x188: tag = the byte argument (0x4975CE) */
-    S4R_EcoCtorVector v198;            /* +0x198 */
-    S4R_EcoCtorVector v1A8;            /* +0x1A8 */
-    S4R_EcoCtorVector v1B8;            /* +0x1B8 */
-    S4R_EcoCtorVector v1C8;            /* +0x1C8 */
+    S4R_EcoCtorVector kindQueues;            /* +0x188: tag = the byte argument (0x4975CE) */
+    S4R_EcoCtorVector wordArrayRecords;            /* +0x198 */
+    S4R_EcoCtorVector ownerIdPairs;            /* +0x1A8 */
+    S4R_EcoCtorVector ownerIdValueRecords;            /* +0x1B8 */
+    S4R_EcoCtorVector ownerKeyPairs;            /* +0x1C8 */
     uint8_t           a1D8[0x22C - 0x1D8];  /* +0x1D8: zero fill, 0x15 dwords (0x4977C8) */
     supply::CBuildingSupplyPriority supplyPriority;  /* +0x22C (constructor 0x488090) */
     CGoodTransportPriority transportPriority; /* +0x240 (constructor 0x4A5A60) */
@@ -109,20 +109,20 @@ struct S4R_EcoSectorCtorLayout {
     uint32_t          f35C;            /* +0x35C */
     uint16_t          f360;            /* +0x360 */
     uint8_t           pad362[2];
-    S4R_EcoCtorVector v364;            /* +0x364: the byte vector appended to in the loop at 0x497A6A (ebp) */
-    S4R_EcoCtorVector v374;            /* +0x374 */
+    S4R_EcoCtorVector roundRobinAmountsType15;            /* +0x364: the byte vector appended to in the loop at 0x497A6A (ebp) */
+    S4R_EcoCtorVector roundRobinKeysType15;            /* +0x374 */
     uint8_t           f384;            /* +0x384: 0x64 (0x497786) */
     uint8_t           pad385[3];
-    S4R_EcoCtorVector v388;            /* +0x388 */
-    S4R_EcoCtorVector v398;            /* +0x398 */
-    S4R_EcoCtorVector v3A8;            /* +0x3A8 */
+    S4R_EcoCtorVector roundRobinAmountsType16;            /* +0x388 */
+    S4R_EcoCtorVector roundRobinKeysType16;            /* +0x398 */
+    S4R_EcoCtorVector storedDwordBytes;            /* +0x3A8 */
     uint32_t          zero3B8[4];      /* +0x3B8..0x3C4: four dwords zeroed at 0x497730..0x497742 (not named) */
 };
 static_assert(offsetof(S4R_EcoSectorCtorLayout, vtbl) == 0x000, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f004) == 0x004, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f008) == 0x008, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f00C) == 0x00C, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, word10) == 0x010, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, sectorId) == 0x010, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, owner) == 0x012, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f013) == 0x013, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f016) == 0x016, "CEcoSector layout");
@@ -135,11 +135,11 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, f022) == 0x022, "CEcoSector layo
 static_assert(offsetof(S4R_EcoSectorCtorLayout, a024) == 0x024, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, a0AA) == 0x0AA, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, a130) == 0x130, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, v188) == 0x188, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, v198) == 0x198, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, v1A8) == 0x1A8, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, v1B8) == 0x1B8, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, v1C8) == 0x1C8, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, kindQueues) == 0x188, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, wordArrayRecords) == 0x198, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, ownerIdPairs) == 0x1A8, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, ownerIdValueRecords) == 0x1B8, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, ownerKeyPairs) == 0x1C8, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, a1D8) == 0x1D8, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, supplyPriority) == 0x22C, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, transportPriority) == 0x240, "CEcoSector layout");
@@ -151,12 +151,12 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, a302) == 0x302, "CEcoSector layo
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f358) == 0x358, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f35C) == 0x35C, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f360) == 0x360, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, v364) == 0x364, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, v374) == 0x374, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, roundRobinAmountsType15) == 0x364, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, roundRobinKeysType15) == 0x374, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f384) == 0x384, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, v388) == 0x388, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, v398) == 0x398, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, v3A8) == 0x3A8, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, roundRobinAmountsType16) == 0x388, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, roundRobinKeysType16) == 0x398, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, storedDwordBytes) == 0x3A8, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector layout");
 
 /* the registry object (ecx of 0x4A0080) and the global byte table at 0x79483C (stride 12) */
@@ -229,16 +229,16 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
     const uint32_t zero = 0;
 
     s->vtbl = 0x005C2224;                                    /* 0x4975C8: CPersistence vtable */
-    s->v188.tag = kindByte;                                  /* 0x4975CE: byte at +0x188 */
-    s->v188.begin = s->v188.end = s->v188.capacity = zero;   /* 0x4975D4..0x4975E0 */
-    s->v198.tag = kindByte;                                  /* 0x4975EE */
-    s->v198.begin = s->v198.end = s->v198.capacity = zero;   /* 0x4975F4..0x497600 */
-    s->v1A8.tag = kindByte;                                  /* 0x497610 */
-    s->v1A8.begin = s->v1A8.end = s->v1A8.capacity = zero;   /* 0x49760A..0x497616 */
-    s->v1B8.tag = kindByte;                                  /* 0x49762C */
-    s->v1B8.begin = s->v1B8.end = s->v1B8.capacity = zero;   /* 0x497626..0x497638 */
-    s->v1C8.tag = kindByte;                                  /* 0x497648 */
-    s->v1C8.begin = s->v1C8.end = s->v1C8.capacity = zero;   /* 0x497642..0x497654 */
+    s->kindQueues.tag = kindByte;                                  /* 0x4975CE: byte at +0x188 */
+    s->kindQueues.begin = s->kindQueues.end = s->kindQueues.capacity = zero;   /* 0x4975D4..0x4975E0 */
+    s->wordArrayRecords.tag = kindByte;                                  /* 0x4975EE */
+    s->wordArrayRecords.begin = s->wordArrayRecords.end = s->wordArrayRecords.capacity = zero;   /* 0x4975F4..0x497600 */
+    s->ownerIdPairs.tag = kindByte;                                  /* 0x497610 */
+    s->ownerIdPairs.begin = s->ownerIdPairs.end = s->ownerIdPairs.capacity = zero;   /* 0x49760A..0x497616 */
+    s->ownerIdValueRecords.tag = kindByte;                                  /* 0x49762C */
+    s->ownerIdValueRecords.begin = s->ownerIdValueRecords.end = s->ownerIdValueRecords.capacity = zero;   /* 0x497626..0x497638 */
+    s->ownerKeyPairs.tag = kindByte;                                  /* 0x497648 */
+    s->ownerKeyPairs.begin = s->ownerKeyPairs.end = s->ownerKeyPairs.capacity = zero;   /* 0x497642..0x497654 */
 
     /* 0x49765A..0x497689: the sub-object at +0x22C (0x14 bytes, to +0x240), then the one at +0x240, both with the
      * table's kind. +0x230 is not a separate field: it is sub+4 of the +0x22C object (0x22C + 4), which the
@@ -248,23 +248,23 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
     kind = KindOf(kindByte);                                 /* 0x497681: mov edi,[edi], read again */
     S4R_CGoodTransportPriority_Ctor(&s->transportPriority, static_cast<game::RaceKind>(kind));          /* 0x49768F: call 0x4A5A60 */
 
-    s->v364.tag = kindByte;                                  /* 0x497698..0x4976A7 */
-    s->v364.begin = s->v364.end = s->v364.capacity = zero;
-    s->v374.tag = kindByte;                                  /* 0x4976B4: the vector at +0x374 */
-    s->v374.begin = s->v374.end = s->v374.capacity = zero;   /* 0x4976AA..0x4976C0 */
-    s->v388.tag = kindByte;                                  /* 0x4976D0 */
-    s->v388.begin = s->v388.end = s->v388.capacity = zero;   /* 0x4976CA..0x4976DC */
-    s->v398.tag = kindByte;                                  /* 0x4976EC */
-    s->v398.begin = s->v398.end = s->v398.capacity = zero;   /* 0x4976E6..0x4976F8 */
-    s->v3A8.tag = kindByte;                                  /* 0x497702 */
-    s->v3A8.begin = s->v3A8.end = s->v3A8.capacity = zero;   /* 0x497708..0x497714 */
+    s->roundRobinAmountsType15.tag = kindByte;                                  /* 0x497698..0x4976A7 */
+    s->roundRobinAmountsType15.begin = s->roundRobinAmountsType15.end = s->roundRobinAmountsType15.capacity = zero;
+    s->roundRobinKeysType15.tag = kindByte;                                  /* 0x4976B4: the vector at +0x374 */
+    s->roundRobinKeysType15.begin = s->roundRobinKeysType15.end = s->roundRobinKeysType15.capacity = zero;   /* 0x4976AA..0x4976C0 */
+    s->roundRobinAmountsType16.tag = kindByte;                                  /* 0x4976D0 */
+    s->roundRobinAmountsType16.begin = s->roundRobinAmountsType16.end = s->roundRobinAmountsType16.capacity = zero;   /* 0x4976CA..0x4976DC */
+    s->roundRobinKeysType16.tag = kindByte;                                  /* 0x4976EC */
+    s->roundRobinKeysType16.begin = s->roundRobinKeysType16.end = s->roundRobinKeysType16.capacity = zero;   /* 0x4976E6..0x4976F8 */
+    s->storedDwordBytes.tag = kindByte;                                  /* 0x497702 */
+    s->storedDwordBytes.begin = s->storedDwordBytes.end = s->storedDwordBytes.capacity = zero;   /* 0x497708..0x497714 */
 
     s->owner = kindByte;                                     /* 0x497723: mov byte [esi+0x12], al */
     for (int i = 0; i < 4; ++i)                              /* 0x497730..0x497742 */
         s->zero3B8[i] = zero;
     s->vtbl = 0x005D6BBC;                                    /* 0x497748: the CEcoSector vtable */
     s->f00C = zero;                                          /* 0x49774E */
-    s->word10 = (uint16_t)flagWord;                          /* 0x497751: mov word [esi+0x10], dx */
+    s->sectorId = (uint16_t)flagWord;                          /* 0x497751: mov word [esi+0x10], dx */
     s->f004 = zero;                                          /* 0x497755 */
     s->f008 = 0xFFFFFFFFu;                                   /* 0x497758 */
 
@@ -303,17 +303,17 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
     /* 0x49782E..0x4978B7: the vector at +0x188 is filled to 43 elements (0x476FA0 size, EcoVector::InsertQueues),
      * or truncated when it holds more (EcoVector::EraseQueues) */
     {
-        const uint32_t begin = s->v188.begin;
-        const uint32_t end = s->v188.end;
+        const uint32_t begin = s->kindQueues.begin;
+        const uint32_t end = s->kindQueues.end;
         uint32_t size = 0;
         if (begin != 0)
             size = (uint32_t)((int32_t)(end - begin) / 48);  /* 0x497843..0x49785C: the magic multiply, /48 */
         if (size < 43) {
             /* 0x49788F: EcoVector::InsertQueues (0x476FD0) */
-            s->v188.InsertQueues(end, 43 - size, reinterpret_cast<const msvc6::DequeRecord<uint16_t> *>(&elem));
+            s->kindQueues.InsertQueues(end, 43 - size, reinterpret_cast<const msvc6::DequeRecord<uint16_t> *>(&elem));
         } else if (static_cast<int32_t>(size) > 43) {                /* 0x497898..0x4978A0: the signed count of 0x476FA0 (EcoVector::Count48), the vector unchanged */
             /* 0x4978B2: erase(begin+0x810, end); EcoVector::EraseQueues (0x4775A0) */
-            s->v188.EraseQueues(begin + 43 * 48, end);
+            s->kindQueues.EraseQueues(begin + 43 * 48, end);
         }
     }
 
@@ -338,18 +338,18 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
             const uint8_t *entry = row + 0x3E + 16 * i;     /* 0x49793B: [esp+0x10] */
             if (entry[1] == 0) {                             /* 0x497942 */
                 uint8_t value = entry[0];                    /* 0x49794D: the value byte */
-                s->v398.InsertBytes(s->v398.end, 1, &value);      /* 0x497961 */
+                s->roundRobinKeysType16.InsertBytes(s->roundRobinKeysType16.end, 1, &value);      /* 0x497961 */
                 uint8_t zeroByte = 0;
-                s->v388.InsertBytes(s->v388.end, 1, &zeroByte);   /* 0x49797E */
-                s->v3A8.InsertBytes(s->v3A8.end, 1, &zeroByte);   /* 0x49799B */
+                s->roundRobinAmountsType16.InsertBytes(s->roundRobinAmountsType16.end, 1, &zeroByte);   /* 0x49797E */
+                s->storedDwordBytes.InsertBytes(s->storedDwordBytes.end, 1, &zeroByte);   /* 0x49799B */
             }
         }
     }
 
     /* 0x4979BC..0x4979FA: the table bytes at 0x79483C and 0x794848 (and 0x794854, 0x794860 for a 4-byte vector) */
     {
-        const uint32_t begin3 = s->v3A8.begin;
-        if (begin3 != 0 && s->v3A8.end - begin3 == 4) {       /* 0x4979C4..0x4979D1 */
+        const uint32_t begin3 = s->storedDwordBytes.begin;
+        if (begin3 != 0 && s->storedDwordBytes.end - begin3 == 4) {       /* 0x4979C4..0x4979D1 */
             *(uint8_t *)0x00794854u = 0;                     /* 0x4979D5 */
             *(uint8_t *)0x0079483Cu = 0x32;                  /* 0x4979DB */
             *(uint8_t *)0x00794848u = 0x32;                  /* 0x4979E0 */
@@ -363,9 +363,9 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
 
     /* 0x497A01..0x497A25: copy the table at 0x79483C (stride 12) into the vector at +0x3A8, byte by byte */
     {
-        const uint32_t begin3 = s->v3A8.begin;
+        const uint32_t begin3 = s->storedDwordBytes.begin;
         if (begin3 != 0) {
-            const uint32_t n = s->v3A8.end - begin3;
+            const uint32_t n = s->storedDwordBytes.end - begin3;
             const uint8_t *src = (const uint8_t *)(uintptr_t)kGlobalByteTable;
             uint8_t *dst = (uint8_t *)(uintptr_t)begin3;
             for (uint32_t k = 0; k < n; ++k, src += 12)
@@ -381,8 +381,8 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
         for (int32_t i = 0; i < n; ++i) {
             const uint8_t *entry = row + 0x3E + 16 * i;     /* 0x497A63: [esp+0x1C] */
             if (entry[1] == 0) {                             /* 0x497A6A */
-                game::ecosector::ByteAppend1(&s->v374, entry[0]);       /* 0x497A73..0x497BE5 */
-                game::ecosector::ByteAppend1(&s->v364, 0);              /* 0x497BEB..0x497D3A (ebp = +0x364) */
+                game::ecosector::ByteAppend1(&s->roundRobinKeysType15, entry[0]);       /* 0x497A73..0x497BE5 */
+                game::ecosector::ByteAppend1(&s->roundRobinAmountsType15, 0);              /* 0x497BEB..0x497D3A (ebp = +0x364) */
             }
         }
     }

@@ -168,13 +168,13 @@ int32_t CDarkTribe::SearchNearestId(uint32_t id)
         ObjectBase *cand = CObjectList::Instance()[candidate];
         if (cand->HasFlag(ObjectFlags::Bit25)) {
             const uint32_t pos2 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(cand) + 0x4C);
-            const uint32_t x2 = pos2 & 0xFFFFu;
-            const int32_t y2 = static_cast<int32_t>(pos2) >> 16;
-            if (TileRecordKey(static_cast<uint32_t>(width * y2) + x2) == value) {
+            const uint32_t objectX = pos2 & 0xFFFFu;
+            const int32_t objectY = static_cast<int32_t>(pos2) >> 16;
+            if (TileRecordKey(static_cast<uint32_t>(width * objectY) + objectX) == value) {
                 const uint8_t *role = *reinterpret_cast<const uint8_t *const *>(reinterpret_cast<const uint8_t *>(cand) + 0x58);
                 const int32_t count = *reinterpret_cast<const int32_t *>(role + 0x18C);
-                const int32_t dx = static_cast<int32_t>(x2) - static_cast<int32_t>(x);
-                const int32_t dy = y2 - y;
+                const int32_t dx = static_cast<int32_t>(objectX) - static_cast<int32_t>(x);
+                const int32_t dy = objectY - y;
                 const int32_t dist = static_cast<int32_t>(game::map::HexDistance(dx, dy));
                 if (count < 5) {
                     const int32_t diff = count - wanted;
@@ -204,13 +204,13 @@ int32_t CC_STDCALL S4R_CDarkTribe_SearchNearestId(uint32_t id)
     return result;
 }
 
-/* 0x00410740 (stdcall, five arguments: x, y, kind, &x2, &y2; ret 0x14; static, the original never reads ecx). The kind's
+/* 0x00410740 (stdcall, five arguments: x, y, kind, &foundX, &foundY; ret 0x14; static, the original never reads ecx). The kind's
    count word at 0x66E5BE + 4 * kind bounds the offsets: for i from 1 below the count, the signed bytes at 0x66E6EC + 4 * i (dx)
    and + 1 (dy) give the cell (x + dx, y + dy) (no bounds check, as the original). A cell with bit 0x40 of its flags whose object
-   word (0x6829A4) names an object of kind DecoObject, whose type word at +0xC is not 0xD8, gets its cell written to x2 and y2,
+   word (0x6829A4) names an object of kind DecoObject, whose type word at +0xC is not 0xD8, gets its cell written to foundX and foundY,
    and its id is the result; else 0. The object of a null id is read at +0xC when the object is null: the original's
    access violation, kept. */
-uint32_t CDarkTribe::SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *x2, int32_t *y2)
+uint32_t CDarkTribe::SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *foundX, int32_t *foundY)
 {
     const uint16_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * kind);
     const int32_t width = game::map::Landscape::Get().Size();
@@ -232,8 +232,8 @@ uint32_t CDarkTribe::SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *x2
             obj = nullptr;
         const uint16_t type = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(obj) + 0xC);
         if (type != 0xD8u) {
-            *x2 = cx;
-            *y2 = cy;
+            *foundX = cx;
+            *foundY = cy;
             return id;
         }
     }
@@ -397,9 +397,9 @@ void CC_THISCALL S4R_CDarkTribe_SetDarkLandFromDeco(CDarkTribe *self, uint32_t i
    - a nonzero word: 0x48F670 (SetDarkLandFromDeco, the word, x, y, flag; ret 0x10);
    - a zero word: bit 6 of the cell's flag byte (the new one) gives bit6Clear. Slot7 (virtual slot 7 of this, 0x48F9A0, thiscall
      with the cell and the flag) must be true, else the function goes to the tail. With bit6Clear zero, 0x410740 (stdcall, ret
-     0x14, not rebuilt: x, y, kind 3, the out pointers for x2 and y2; it returns the found object id or 0 and writes both outs
-     only when it finds one) runs; when it found an id and the cell (x2, y2) has bit 0x04 different from the flag's low byte
-     nonzero test, 0x48F670 runs with (id, x2, y2, flag). With bit6Clear nonzero, the flag's low byte must be zero and extra
+     0x14, not rebuilt: x, y, kind 3, the out pointers for foundX and foundY; it returns the found object id or 0 and writes both outs
+     only when it finds one) runs; when it found an id and the cell (foundX, foundY) has bit 0x04 different from the flag's low byte
+     nonzero test, 0x48F670 runs with (id, foundX, foundY, flag). With bit6Clear nonzero, the flag's low byte must be zero and extra
      positive (signed): CBuildingLists::FindManakopterSite (0x425D50, the object at 0x6E4F80; ret 0xC) runs with (x, y, extra).
    The tail always runs: the AI manager at 0x65F01C gets its virtual slot 11 (0x2C) with (0x1D, x, y, flag & 0xFF), and the
    result is eax of that call. The EH frame of the original is not in these paths. Notes: the original stores bit6Clear in the
@@ -429,14 +429,14 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
         const uint32_t slot7 = ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t))vtbl[0x1C / 4])(this, cell, flag);
         if (static_cast<uint8_t>(slot7) != 0) {
             if (bit6Clear == 0) {
-                int32_t x2 = 0;
-                int32_t y2 = 0;
-                const uint32_t id = SearchRing(static_cast<int32_t>(x), static_cast<int32_t>(y), 3u, &x2, &y2);
+                int32_t foundX = 0;
+                int32_t foundY = 0;
+                const uint32_t id = SearchRing(static_cast<int32_t>(x), static_cast<int32_t>(y), 3u, &foundX, &foundY);
                 if (id != 0) {
                     const uint32_t width2 = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-                    const uint32_t bit2 = game::map::Landscape::Get().CellFlags()[width2 * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2)] & 4u;
+                    const uint32_t bit2 = game::map::Landscape::Get().CellFlags()[width2 * static_cast<uint32_t>(foundY) + static_cast<uint32_t>(foundX)] & 4u;
                     if (bit2 != mask4) {
-                        SetDarkLandFromDeco(id, static_cast<uint32_t>(x2), static_cast<uint32_t>(y2), flag);
+                        SetDarkLandFromDeco(id, static_cast<uint32_t>(foundX), static_cast<uint32_t>(foundY), flag);
                     }
                 }
             } else if (want == 0) {
@@ -456,9 +456,9 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
 }
 
 /* 0x00410740: thunk to CDarkTribe::SearchRing (stdcall, ret 0x14) */
-uint32_t CC_STDCALL S4R_CDarkTribe_SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *x2, int32_t *y2)
+uint32_t CC_STDCALL S4R_CDarkTribe_SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *foundX, int32_t *foundY)
 {
-    uint32_t result = CDarkTribe::SearchRing(x, y, kind, x2, y2);
+    uint32_t result = CDarkTribe::SearchRing(x, y, kind, foundX, foundY);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -473,12 +473,12 @@ uint32_t CC_THISCALL S4R_CDarkTribe_SetDarkLandCell(CDarkTribe *self, uint32_t x
 /* 0x0048F410 (thiscall, four arguments x, y, flag and extra; ret 0x10; not virtual). The ring of the cell (x, y): the six
    offsets (dx, dy) at 0x66E6F0 + 4k (dx at p - 1, dy at p, for p = 0x66E6F1, 0x66E6F5, ..., 0x66E705) give each neighbour
    (x', y') = (x + dx, y + dy). For a neighbour inside the map (both coordinates below W, unsigned) whose bit 0x04 differs from
-   the flag's low byte, the same six offsets are walked from (x', y') (the inner pair gives (x2, y2) = (x' + dx, y' + dy)):
-   a neighbour (x2, y2) inside the map whose bit 0x04 differs from the flag's low byte stops the walk, else the walk runs to its
+   the flag's low byte, the same six offsets are walked from (x', y') (the inner pair gives (neighbourX, neighbourY) = (x' + dx, y' + dy)):
+   a neighbour (neighbourX, neighbourY) inside the map whose bit 0x04 differs from the flag's low byte stops the walk, else the walk runs to its
    end and SetDarkLandCell (0x48F500) runs with (x', y', flag, extra). The eax of the original is kept at every exit:
    - the outer neighbour outside the map: -1 when y' is below W, else 0 (the sbb of the y test);
    - the neighbour's bit already equal: the flag table address plus W * y';
-   - the inner stop: (x2 & ~0xFF) | (its flag & 4);
+   - the inner stop: (neighbourX & ~0xFF) | (its flag & 4);
    - a finished walk: the result of SetDarkLandCell.
    The result is eax after the last outer neighbour. W is read again after each call, as the original does. */
 uint32_t CDarkTribe::DarkLandRing(uint32_t x, uint32_t y, uint32_t flag, uint32_t extra)
@@ -503,16 +503,16 @@ uint32_t CDarkTribe::DarkLandRing(uint32_t x, uint32_t y, uint32_t flag, uint32_
         }
         bool stopped = false;
         for (uintptr_t q = reinterpret_cast<uintptr_t>(game::movement::WalkTables::Spiral() + 5); q < 0x0066E709u; q += 4) {
-            const int32_t x2 = xp + static_cast<int32_t>(reinterpret_cast<const int8_t *>(q)[-1]);
-            const int32_t y2 = yp + static_cast<int32_t>(reinterpret_cast<const int8_t *>(q)[0]);
-            eax = static_cast<uint32_t>(x2);
-            const bool x2In = static_cast<uint32_t>(x2) < width;
-            const bool y2In = static_cast<uint32_t>(y2) < width;
-            if (!(x2In && y2In)) {
+            const int32_t neighbourX = xp + static_cast<int32_t>(reinterpret_cast<const int8_t *>(q)[-1]);
+            const int32_t neighbourY = yp + static_cast<int32_t>(reinterpret_cast<const int8_t *>(q)[0]);
+            eax = static_cast<uint32_t>(neighbourX);
+            const bool neighbourXInside = static_cast<uint32_t>(neighbourX) < width;
+            const bool neighbourYInside = static_cast<uint32_t>(neighbourY) < width;
+            if (!(neighbourXInside && neighbourYInside)) {
                 continue;
             }
-            const uint8_t f = game::map::Landscape::Get().CellFlags()[width * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2)];
-            eax = (static_cast<uint32_t>(x2) & 0xFFFFFF00u) | f;
+            const uint8_t f = game::map::Landscape::Get().CellFlags()[width * static_cast<uint32_t>(neighbourY) + static_cast<uint32_t>(neighbourX)];
+            eax = (static_cast<uint32_t>(neighbourX) & 0xFFFFFF00u) | f;
             eax = (eax & 0xFFFFFF00u) | (f & 0x04u);
             const uint8_t bit2 = static_cast<uint8_t>((eax & 0xFFu) == 4u ? 1 : 0);
             if (bit2 != want) {

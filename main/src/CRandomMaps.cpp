@@ -184,8 +184,8 @@ bool CRandomMaps::RunGenerator()
     void *const host = reinterpret_cast<void *>(static_cast<uintptr_t>(dword08));
     mapgenerator_GenerateRandomMap(host);
     const CMapGeneratorHost &generated = *static_cast<const CMapGeneratorHost *>(host);
-    TraceMapGen("cells138", generated.cells138, static_cast<uint32_t>(generated.count08) * 4);
-    TraceMapGen("cells13C", generated.cells13C, static_cast<uint32_t>(generated.count08) * 4);
+    TraceMapGen("cells138", generated.cells138, static_cast<uint32_t>(generated.cellCount) * 4);
+    TraceMapGen("cells13C", generated.cells13C, static_cast<uint32_t>(generated.cellCount) * 4);
     reinterpret_cast<CMapGeneratorHost *>(host)->WriteBlocks(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(dword10)));
     return true;
 }

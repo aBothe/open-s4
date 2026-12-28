@@ -33,9 +33,9 @@ void game::garrison::CGarrisonSlot::CopyElement(game::garrison::CGarrisonSlot *d
     if (!dest)
         return;
     dest->word0 = src->word0;
-    dest->flag4 = src->flag4;
-    dest->word8 = src->word8;
-    dest->wordC = src->wordC;
+    dest->isLocked = src->isLocked;
+    dest->objectId = src->objectId;
+    dest->objectType = src->objectType;
 }
 
 /* 0x463600: thunk to CGarrisonSlot::CopyElement (cdecl, ret 0) */

@@ -85,17 +85,17 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void)
     char buf[0x100];
 
     /* count 1: a signed byte shown as "%u" (a negative value shows as its unsigned 32-bit form, as the original) */
-    const int32_t count1 = static_cast<int8_t>(CTradingBuildingRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(count1));
+    const int32_t statValue = static_cast<int8_t>(CTradingBuildingRole::StatCount1());
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
     gui->SetText(kDialog, kCount1TextCtrl, buf);
 
     /* count 0: "+%u" and visible above 0; hidden otherwise (no text change) */
-    const int32_t count0 = static_cast<int8_t>(CTradingBuildingRole::StatCount0());
-    if (count0 > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(count0));
+    const int32_t statIncrease = static_cast<int8_t>(CTradingBuildingRole::StatCount0());
+    if (statIncrease > 0) {
+        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
         gui->SetText(kDialog, kCount0TextCtrl, buf);
     }
-    gui->SetControlVisibility(kDialog, kCount0TextCtrl, count0 > 0);
+    gui->SetControlVisibility(kDialog, kCount0TextCtrl, statIncrease > 0);
 
     /* the selection of 0x403 is the working flag being zero; its visibility is the byte B, the control 0x40A the byte A */
     gui->SelectControl(kDialog, kSelectCtrl, CTradingBuildingRole::StatWorking() == 0);

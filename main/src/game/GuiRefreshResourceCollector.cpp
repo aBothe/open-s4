@@ -64,15 +64,15 @@ void CC_CDECL S4R_RefreshResourceCollectorPanel(void)
     char buf[0x34]; /* the frame size of the original (sub esp, 0x34) */
 
     /* count 1: a signed byte as "%u" (a negative value shows as its unsigned 32-bit form, as the original) */
-    const int32_t count1 = static_cast<int8_t>(CFarmBuildingRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(count1));
+    const int32_t statValue = static_cast<int8_t>(CFarmBuildingRole::StatCount1());
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
     gui->SetText(kPanelDialog, kCount1Ctrl, buf);
 
     /* count 0: "+%u" and visible when above 0, hidden otherwise. The original TESTS the byte 0x794657 (the count 0 of the eye catcher
        statistic, CEyeCatcherRole::StatCount0) but FORMATS the byte 0x793F2F (this panel's count 0). Both are kept as read. */
     if (static_cast<int8_t>(CEyeCatcherRole::StatCount0()) > 0) {
-        const int32_t count0 = static_cast<int8_t>(CFarmBuildingRole::StatCount0());
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(count0));
+        const int32_t statIncrease = static_cast<int8_t>(CFarmBuildingRole::StatCount0());
+        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
         gui->SetText(kPanelDialog, kCount0Ctrl, buf);
         gui->SetControlVisibility(kPanelDialog, kCount0Ctrl, true);
     } else {

@@ -10,11 +10,11 @@
 namespace game::garrison {
 
 struct CGarrisonPlan {
-    uint32_t word0;   /* +0x00 */
-    uint32_t word1;   /* +0x04 */
-    uint32_t word2;   /* +0x08 */
-    uint32_t word3;   /* +0x0C */
-    uint32_t word4;   /* +0x10 */
+    uint32_t targetCount;      /* +0x00: the count the plan aims for (DepositGarrisonPlans places it, ServeGarrisonPlans delivers up to it) */
+    uint32_t goodsKind;        /* +0x04: the goods kind (DepositNear, DeliverNearest and the plan lookups by kind) */
+    uint32_t requestedCount;   /* +0x08: added by AddGarrisonPlanRequest; a plan with it set has work */
+    uint32_t deliveredCount;   /* +0x0C: credited by CreditGarrisonPlan, taken back by TakeGarrisonPlanAmount */
+    uint32_t lastDeliveryTick; /* +0x10: the game tick of the last delivery (ServeGarrisonPlans) */
 
     /* 0x463630 (cdecl, two arguments: the destination, the source; ret 0): the element copy of the plan list; copies all
        five dwords. A null destination does nothing. Static: it does not use this. */

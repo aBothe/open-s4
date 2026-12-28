@@ -1655,8 +1655,8 @@ void game::roles::buildings::CBuildingSiteRole::CheckDeactivateUrgentBuilder(int
     builderClaim = 0;
     const int8_t entryByte7 = static_cast<const int8_t *>(tableEntry)[7];
     game::ecosector::CEcoSector &sector = *game::ecosector::CEcoSectorManager::Instance().slots[n];
-    sector.byte16 = static_cast<int8_t>(sector.byte16 - 1);
-    sector.word1A = static_cast<int16_t>(sector.word1A - entryByte7);
+    sector.builderClaimCount = static_cast<int8_t>(sector.builderClaimCount - 1);
+    sector.builderClaimAmount = static_cast<int16_t>(sector.builderClaimAmount - entryByte7);
     ReleaseSectorIfIdle(static_cast<uint32_t>(n));
 }
 

@@ -43,11 +43,11 @@ public:
 
     /* 0x461BE0 (thiscall, no arguments; ret 0; returns bool in al): refills the garrison from the counters. While counterD2 (unsigned)
        is above the index: 0x455CD0 (CSettlers::TakeNearestForVehicle, thiscall on 0x72C450 with the object id and 0x2F) gives a value; when it is positive,
-       counterD2 goes down and a garrison slot (word0 1, flag4 0, word8 the value, wordC 0x2F) is inserted at the end of garrisonSlots.
+       counterD2 goes down and a garrison slot (word0 1, isLocked 0, objectId the value, objectType 0x2F) is inserted at the end of garrisonSlots.
        Then, while counterD3 is above the index: the eco sector of the cell (TileRecord::EcoSector, 0 gives false) finds the nearest
        flagged object to this position (NearestFlagged slot 1); when one is found it leaves the sector (Remove), must be a settler
        (kind 1; otherwise false), gets event 0x18 (data0 this id) through slot 20, loses the flags 0x200 and 0x2000, counterD3 goes
-       down and a garrison slot (word0 1, flag4 0, word8 the object id, wordC 1) is inserted. The name is a guess. The original's
+       down and a garrison slot (word0 1, isLocked 0, objectId the object id, objectType 1) is inserted. The name is a guess. The original's
        EH frame only writes its state, so it is not reproduced. Called by Step. */
     bool RefillGarrisonFromCounters();
 
@@ -119,14 +119,14 @@ public:
        identified yet (the name is a guess). */
     /* 0x4623A0 (thiscall, no arguments; ret 0; bool in al): serves the garrison plans at the cart's cell. Name is a guess. */
     bool ServeGarrisonPlans();
-    /* 0x462480 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 30 of 0x5C9B78): adds the amount to word3
-       of the first plan whose word1 is the kind. The name is a guess. */
+    /* 0x462480 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 30 of 0x5C9B78): adds the amount to deliveredCount
+       of the first plan whose goodsKind is the kind. The name is a guess. */
     void CreditGarrisonPlan(uint32_t kind, uint32_t amount);
-    /* 0x462560 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 34 of 0x5C9B78): takes the amount from word3
-       of the first plan whose word1 is the kind and from the byte +0xD6, then calls slot 37 with 1. The name is a guess. */
+    /* 0x462560 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 34 of 0x5C9B78): takes the amount from deliveredCount
+       of the first plan whose goodsKind is the kind and from the byte +0xD6, then calls slot 37 with 1. The name is a guess. */
     void TakeGarrisonPlanAmount(uint32_t kind, uint32_t amount);
     /* 0x4624E0 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 33 of 0x5C9B78): for the first plan whose
-       word1 is the kind, adds the amount to word2 (when word2 is not above word0) and to the byte +0xD6, then calls slot 37 with 1.
+       goodsKind is the kind, adds the amount to requestedCount (when requestedCount is not above targetCount) and to the byte +0xD6, then calls slot 37 with 1.
        The name is a guess. */
     void AddGarrisonPlanRequest(uint32_t kind, uint32_t amount);
     /* 0x461F50 (thiscall, one argument: the object id; ret 4; no virtual slot): true when a garrison slot (garrisonSlots, +0xB4..)
@@ -144,7 +144,7 @@ public:
        0x469D90 (a ret 4 stub, not rebuilt). Otherwise only 0x469D90 is called. The name is a guess. */
     void ReleaseGarrisonSlot(uint32_t id);
     /* 0x461DF0 (thiscall, one argument: the object id; ret 4; no virtual slot). When directDamageD4 is set, each garrison slot
-       with the id gets flag4 = 1; counterD0 is incremented when HasGarrisonSlotKind2F(id), counterD1 when HasGarrisonSlotKind1(id).
+       with the id gets isLocked = 1; counterD0 is incremented when HasGarrisonSlotKind2F(id), counterD1 when HasGarrisonSlotKind1(id).
        The object of the id (CObjectList) runs 0x526040, its cell word is cleared and its field14 gets 0x8000; for a kind 1 slot the
        cart's sector record gets 0x49A910 (wordC, -1), and a zero sector of the cart's cell returns without the stub. field14 bit 0x200
        calls 0x4AF230 on 0x794B98. Then 0x47A140 runs on this+0x98, slot 37 with 1. After the loop, 0x469D70 (a ret 4 stub) runs.
@@ -221,8 +221,8 @@ public:
 
     /* 0x461090 (thiscall, no arguments; returns bool in al; ret 0). Its fs:[0] frame (the handler pushed is 0x5B3D28) only holds the
        local task event; the frame is not reproduced, and the listing has no catch. When directDamageD4 is zero it returns false.
-       Otherwise each garrison slot with flag4 zero and a non-zero word0 gets the task of type 9 with this cart's id (data0) through the
-       vtable slot 20 of its object (CObjectList, the word8 id), then ReleaseGarrisonAndPlans runs and it returns true. Called by address
+       Otherwise each garrison slot with isLocked zero and a non-zero word0 gets the task of type 9 with this cart's id (data0) through the
+       vtable slot 20 of its object (CObjectList, the objectId), then ReleaseGarrisonAndPlans runs and it returns true. Called by address
        from CNetInputProcessor (event 0x1395, slot 12). The name is a guess. */
     bool ReleaseDirectDamageSlots();
 
@@ -231,8 +231,8 @@ public:
        compared with the dwords 0x731E88, 0x731EA8 and 0x731EB8: the first sum below its value posts the message 0x9A2, 0x9A3 or 0x9A0
        (ShowMessageAt with the owner and the position) when the owner is the local player, and the function returns false. When all three
        reach their values: counterD2 and counterD3 get the BYTES 0x731E98 and 0x731E78, planByteD6 becomes 0, directDamageD4 becomes 1,
-       the garrison slots and the plans are emptied (CopyDown), three plans are inserted (word0 = the dword at 0x731E88 / 0x731EA8 /
-       0x731EB8, word1 = 7 / 0x20 / 0x12, word2 to word4 zero), limitD7 becomes the low byte of the three dwords summed, the bits 0x30000
+       the garrison slots and the plans are emptied (CopyDown), three plans are inserted (targetCount = the dword at 0x731E88 / 0x731EA8 /
+       0x731EB8, goodsKind = 7 / 0x20 / 0x12, the rest zero), limitD7 becomes the low byte of the three dwords summed, the bits 0x30000
        are set in the flags, the id is removed from the selection (CInputProcessor::RemoveId, 0x4AF230), RegisterForLogicUpdate(0x10) runs,
        kindByte becomes 0x1B, and it returns true. The name is a guess. */
     bool BeginDirectDamage();
@@ -240,12 +240,12 @@ public:
     /* 0x462D50 (thiscall, no arguments; ret 0): the starting garrison of a cart made with the creation id 0x406 (the constructor 0x45F860
        calls it last). The name is a guess. It sets counterD2 and counterD3 to the low bytes of the dwords 0x731E98 and 0x731E78 and
        directDamageD4 to 1, empties the slot and plan lists (CopyDown with first as dest and last as src), inserts three plans
-       (word0 = the dword 0x731E88 / 0x731EA8 / 0x731EB8, word1 = 7 / 0x20 / 0x12, word2 to word4 zero), sets limitD7 and planByteD6
+       (targetCount = the dword 0x731E88 / 0x731EA8 / 0x731EB8, goodsKind = 7 / 0x20 / 0x12, the rest zero), sets limitD7 and planByteD6
        to the low byte of the three dwords summed, sets the bits 0x30000 of the flags, RegisterForLogicUpdate(1), kindByte 0x1B, and
        zeroes counterD0 to counterD3. Then, for each of the N = [0x731E98] + [0x731E78] (signed; none when N <= 0) settlers: CSettlers
        AddSettler(1, 1, the owner, 0x2F, 0) returns an id; the object at that id must be a settler, else the loop stops. The settler gets
        GoalTable::SendOwnGoal, its virtual slot 14, UnregisterFromLogicUpdate, and loses the bits 0x100 and 0x2000 of its flags. A slot
-       {word0 1, flag4 1, word8 the id, wordC the object's type} is appended to the slot list and counterD0 is incremented. The unwind
+       {word0 1, isLocked 1, objectId the id, objectType the object's type} is appended to the slot list and counterD0 is incremented. The unwind
        actions of the original are not reproduced. */
     void FillStartingGarrison();
 
@@ -284,7 +284,7 @@ public:
     bool AllGoodsSlotsFull() const;
 
     /* 0x461870 (thiscall, no arguments; ret 0): the work predicate. True when a slot holds goods, or a garrison plan has a positive
-       word2, or a garrison slot has a non-zero flag4 byte (the byte value is returned, as the original does). */
+       word2, or a garrison slot has a non-zero isLocked byte (the byte value is returned, as the original does). */
     uint8_t HasWork() const;
 
     /* the small accessors of the cart's state (the names are guesses from their use; the notify 0x461930 calls them by address) */
@@ -403,7 +403,7 @@ public:
        counters +0xD0..+0xD3 (int), the bools +0xD4 and +0xD5, +0xD6 and +0xD7 (int), the dword at +0xDC (int), the CVehicle bytes
        +0x74..+0x77 (int), the words +0x78..+0x80 (unsigned short), the float bits of +0x84 (OutFloatBits), the flags +0x128,
        +0x129 and +0x12A (bool), the ids and value +0x12C..+0x138 and the kind +0x13C (int). Then the garrison slots (count, then
-       word0, flag4 as bool, word8, wordC), the plans (count, then word0 to word3 as ints), 12u, 6u, the six goods
+       word0, isLocked as bool, objectId, objectType), the plans (count, then targetCount, goodsKind, requestedCount, deliveredCount as ints), 12u, 6u, the six goods
        slots (kind, count, spare) and the bool +0x13D. The EH frame (handler 0x5B3CE8) is not reproduced: no try block, and its
        only unwind action (0x460270) is a bare ret. */
     void Dump(msvc6::OStream &stream);

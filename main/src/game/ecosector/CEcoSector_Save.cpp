@@ -55,22 +55,22 @@ void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
 
     FieldInt(stream, (int)0xCEE458C8u);
     FieldUInt(stream, 7);
-    FieldInt(stream, self->field0C);
+    FieldInt(stream, self->aiEventData);
     FieldUInt(stream, self->cellCount);
     FieldInt(stream, self->owner);
     FieldInt(stream, self->byte13);
-    FieldInt(stream, self->byte14);
-    FieldInt(stream, self->byte15);
-    FieldInt(stream, self->byte16);
-    FieldShort(stream, self->word18);
-    FieldShort(stream, self->word1A);
-    FieldInt(stream, self->byte1C);
-    FieldInt(stream, self->byte1D);
-    FieldInt(stream, self->byte1E);
+    FieldInt(stream, self->flagClaimCount);
+    FieldInt(stream, self->diggerClaimCount);
+    FieldInt(stream, self->builderClaimCount);
+    FieldShort(stream, self->diggerClaimAmount);
+    FieldShort(stream, self->builderClaimAmount);
+    FieldInt(stream, self->boardClaimCount);
+    FieldInt(stream, self->stoneClaimCount);
+    FieldInt(stream, self->limitMargin);
     FieldUShort(stream, self->word20);
     FieldUShort(stream, self->settlerSlotCount);
-    FieldInt(stream, self->field08);
-    self->field08 = -1;                                /* the original's side effect */
+    FieldInt(stream, self->savedCellIndex);
+    self->savedCellIndex = -1;                                /* the original's side effect */
 
     FieldUInt(stream, 2);
     FieldUInt(stream, 0x43);
@@ -83,7 +83,7 @@ void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
     SaveUShorts(stream, self->words130, 0x2B);
 
     /* 43 records of 0x30 bytes from the vector at +0x18C: an int at +0x2C, then the record's deque */
-    EcoSectorQueue *records = (EcoSectorQueue *)(uintptr_t)self->v188.begin;
+    EcoSectorQueue *records = (EcoSectorQueue *)(uintptr_t)self->kindQueues.begin;
     for (int i = 0; i < 43; i++) {
         EcoSectorQueue *rec = records + i;
         FieldInt(stream, rec->field2C);
@@ -92,19 +92,19 @@ void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
 
     FieldUInt(stream, 2);
     FieldUInt(stream, 0x2A);
-    SaveUShorts(stream, self->words1D8, 0x2A);
+    SaveUShorts(stream, self->buildingEntryCounts, 0x2A);
     FieldUInt(stream, 1);
     FieldUInt(stream, 5);
     for (int i = 0; i < 5; i++)
-        FieldInt(stream, self->bytes2A4[i]);
+        FieldInt(stream, self->keyedSectorBytes[i]);
     FieldUInt(stream, 1);
     FieldUInt(stream, 2);
     for (int i = 0; i < 2; i++)
-        FieldInt(stream, self->bytes2A9[i]);
+        FieldInt(stream, self->keyValueSectorBytes[i]);
 
     /* the vector of 16-byte entries at +0x19C (begin) and +0x1A0 (end): the count, then per entry a count and the
        ushort values from its first (+4) to its last (+8) */
-    unsigned begin = self->v198.begin, end = self->v198.end;
+    unsigned begin = self->wordArrayRecords.begin, end = self->wordArrayRecords.end;
     int entries = begin ? (int)(end - begin) >> 4 : 0;
     FieldInt(stream, entries);
     for (int k = 0; k < entries; k++) {
@@ -128,12 +128,12 @@ void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
     for (int i = 0; i < 10; i++)
         FieldInt(stream, self->bytes358[i]);
 
-    SaveByteGroup(stream, (unsigned char *)&self->v388.begin);
-    SaveByteGroup(stream, (unsigned char *)&self->v398.begin);
-    SaveByteGroup(stream, (unsigned char *)&self->v3A8.begin);
+    SaveByteGroup(stream, (unsigned char *)&self->roundRobinAmountsType16.begin);
+    SaveByteGroup(stream, (unsigned char *)&self->roundRobinKeysType16.begin);
+    SaveByteGroup(stream, (unsigned char *)&self->storedDwordBytes.begin);
     FieldInt(stream, self->byte384);
-    SaveByteGroup(stream, (unsigned char *)&self->v364.begin);
-    SaveByteGroup(stream, (unsigned char *)&self->v374.begin);
+    SaveByteGroup(stream, (unsigned char *)&self->roundRobinAmountsType15.begin);
+    SaveByteGroup(stream, (unsigned char *)&self->roundRobinKeysType15.begin);
     FieldInt(stream, 0x3FF7AC3D);
     FieldUInt(stream, self->dwords3B8[0]);
     FieldUInt(stream, self->dwords3B8[1]);

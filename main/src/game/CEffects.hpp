@@ -213,13 +213,15 @@ public:
 
     /* 0x4A3D60 (thiscall, three stack arguments, ret 0xC; eax result; the name is a guess): 0 for index 0 or >= 0x1000, and
        for a source entry of kind 0 or 0xB. Else the free-list head is unlinked, filled by Entry::FillFromSource (0x4A2DF0)
-       from the source with (arg1, index, arg3), linked again, and the head is the result (0 when the list is empty). */
-    int32_t FillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3);
+       from the source with (newId, index, flag), linked again, and the head is the result (0 when the list is empty). */
+    int32_t FillFromFreeHead(uint32_t newId, uint32_t index, uint32_t flag);
 
     /* 0x4A3800 (thiscall, six stack arguments, ret 0x18; eax result; vtable slot 6; the name is a guess): with an empty free
-       list the result is arg4. Else the head is unlinked, filled by the original at 0x4A22C0 (not rebuilt) with (arg1..arg6),
-       linked again, and the result is the head's lifetime plus arg4. */
-    int32_t FillFreeHeadSpan(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6);
+       list the result is addedTicks (a guess from AddTicks below). Else the head is unlinked, filled by the original at 0x4A22C0
+       (not rebuilt) with (fillArgument1..fillArgument6, not decoded: passed on unchanged), linked again, and the result is the
+       head's lifetime plus addedTicks. */
+    int32_t FillFreeHeadSpan(uint32_t fillArgument1, uint32_t fillArgument2, uint32_t fillArgument3, uint32_t addedTicks,
+                             uint32_t fillArgument5, uint32_t fillArgument6);
 
     /* 0x4A3DE0 (thiscall, three stack arguments, ret 0xC; the name is a guess): for an index 1..0xFFF whose entry is kind 0xB,
        stores pairScreenX at screenX and pairScreenY at screenY (the pair of a partnered entry). */
@@ -424,12 +426,12 @@ public:
     }
 
     /* vtable slot 20 (FillFromFreeHead; thiscall, three stack arguments, ret 0xC; eax result) */
-    int32_t CallFillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3)
+    int32_t CallFillFromFreeHead(uint32_t newId, uint32_t index, uint32_t flag)
     {
         S4R_COUNT_WRAPPER(CEffects_FillFromFreeHead);
         if (S4R_WRAPPER_VIRTUAL(CEffects_FillFromFreeHead))
-            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 20))(this, arg1, index, arg3);
-        return FillFromFreeHead(arg1, index, arg3);
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 20))(this, newId, index, flag);
+        return FillFromFreeHead(newId, index, flag);
     }
 
     /* vtable slot 21 (SetPartnerPair; thiscall, three stack arguments, ret 0xC) */
@@ -456,7 +458,7 @@ public:
 
     /* ---- the fields of the object (each offset is pinned by a static_assert below) ---- */
     uint32_t vtable;                            /* +0x00 the vtable pointer (0x5D6F74); not used by the rebuilt code */
-    uint32_t unknown04;                         /* +0x04 not read yet */
+    uint32_t subObjectVtable;                   /* +0x04 a vtable pointer (0x5D6F68, code slots) stored by the constructor; the sub-object it belongs to is a guess */
     uint32_t ownedObject;                       /* +0x08 an object embedded here; its vtable pointer is this dword (ReleaseMember) */
     int32_t limits[5];                          /* +0x0C .. +0x1C the five limits of SetLimits (0..0x3FF): limits[0] is the lowest
                                                    column (in units of 16 cells), limits[4] the highest; limits[1..3] are not read yet */
@@ -523,8 +525,8 @@ void CC_THISCALL S4R_CEffects_SetEntryDirection(game::CEffects *self, int32_t in
 void CC_THISCALL S4R_CEffects_LinkEntry(game::CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_UnlinkEntry(game::CEffects *self, int32_t index);
 int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index, int32_t targetX, int32_t targetY, int32_t unusedArg4);
-int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(game::CEffects *self, uint32_t arg1, uint32_t index, uint32_t arg3);
-int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(game::CEffects *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6);
+int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(game::CEffects *self, uint32_t newId, uint32_t index, uint32_t flag);
+int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(game::CEffects *self, uint32_t fillArgument1, uint32_t fillArgument2, uint32_t fillArgument3, uint32_t addedTicks, uint32_t fillArgument5, uint32_t fillArgument6);
 void CC_THISCALL S4R_CEffects_SetPartnerPair(game::CEffects *self, uint32_t index, int32_t pairScreenX, int32_t pairScreenY);
 void CC_THISCALL S4R_CEffects_RefillFromPartner(game::CEffects *self, uint32_t index);
 uint8_t CC_THISCALL S4R_CEffects_TakePartnerFlag(game::CEffects *self, uint32_t index);

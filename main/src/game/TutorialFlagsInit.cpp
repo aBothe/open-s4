@@ -31,19 +31,19 @@ uint32_t CC_CDECL S4R_TutorialFlagsInit_4BC700(void)
     CTutorial::SetFlag22(0xE);
     CTutorial::SetFlag22(0xF);
 
-    uint32_t word416C = CTutorial::FlagDword(19);
-    word416C &= ~0x1Cu;
-    CTutorial::FlagDword(19) = word416C;
+    uint32_t flagDword19Cleared = CTutorial::FlagDword(19);
+    flagDword19Cleared &= ~0x1Cu;
+    CTutorial::FlagDword(19) = flagDword19Cleared;
 
-    const uint32_t word419C = CTutorial::FlagDword(31) & 0x1FFFFFFFu;
-    CTutorial::FlagDword(31) = word419C;
+    const uint32_t flagDword31Cleared = CTutorial::FlagDword(31) & 0x1FFFFFFFu;
+    CTutorial::FlagDword(31) = flagDword31Cleared;
 
-    const uint32_t word41A4 = CTutorial::FlagDword(33) & ~0x0001C000u;
-    CTutorial::FlagDword(33) = word41A4;
+    const uint32_t flagDword33Cleared = CTutorial::FlagDword(33) & ~0x0001C000u;
+    CTutorial::FlagDword(33) = flagDword33Cleared;
 
     CTutorial::FlagDword(29) &= ~0x4u;
 
-    const uint32_t word41F4 = CTutorial::FlagDword(53) & ~0x00018000u;
-    CTutorial::FlagDword(53) = word41F4;
-    return word41F4;
+    const uint32_t flagDword53Cleared = CTutorial::FlagDword(53) & ~0x00018000u;
+    CTutorial::FlagDword(53) = flagDword53Cleared;
+    return flagDword53Cleared;
 }

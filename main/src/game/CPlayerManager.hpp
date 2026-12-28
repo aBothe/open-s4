@@ -75,7 +75,7 @@ public:
        InitPlayerBlock(i). */
     static void InitPlayerBlocks();
 
-    /* 0x4B6D90 (cdecl, one argument: the player; ret 0): for a player from 1 to NumPlayers, resets block08 of GameData(player)
+    /* 0x4B6D90 (cdecl, one argument: the player; ret 0): for a player from 1 to NumPlayers, resets keyBlock of GameData(player)
        (SPlayerBlock::Init), sets bit 0 of its first dword, and fills its seqA keys: each key is the step sequence of Init
        (0x93476345, minus 0x6CB89CBB per entry) XOR the value of the race's table (the pointer at 0x5D78D8 + 4 * race, dwords
        2 to 9), clamped to 1..1000. The race is Info(player).race; when it is 5 or more, the seqA keys are not written and the

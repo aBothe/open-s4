@@ -8,9 +8,9 @@
 namespace game::simulation {
 
 struct VehicleTypeData {
-    uint8_t  byte00;         /* +0x00: the start value of CVehicle::byte74 */
+    uint8_t  boards;         /* +0x00: the XML Boards; the start value of CVehicle::byte74 */
     uint8_t  pad01[3];
-    uint8_t  byte04;         /* +0x04: the start value of CVehicle::byte76 */
+    uint8_t  ironbars;       /* +0x04: the XML Ironbars; the start value of CVehicle::byte76 */
     uint8_t  pad05[0x08 - 0x05];
     uint8_t  kind08;         /* +0x08: the ObjectKind byte of a new vehicle */
     uint8_t  pad09[0x10 - 0x09];
@@ -22,9 +22,9 @@ struct VehicleTypeData {
     uint8_t  byte24;         /* +0x24: the kind byte the ship takes after a walked record */
     uint8_t  pad25[0x28 - 0x25];
     uint32_t flags28;        /* +0x28: or-ed into the vehicle's field14 */
-    uint8_t  byte2C;         /* +0x2C: the start value of CVehicle::stepDivisor6A */
+    uint8_t  walkSteps;      /* +0x2C: the XML WalkSteps; the start value of CVehicle::stepDivisor6A */
     uint8_t  pad2D[0x30 - 0x2D];
-    uint32_t maxHealth30;    /* +0x30: the divisor of the health frame (the maximum health) */
+    uint32_t hitpoints;      /* +0x30: the XML Hitpoints, stored halved; the divisor of the health frame (the maximum health) */
     int32_t  damageCap34;    /* +0x34: TakeDamage halves the amount above it */
     int32_t  scale38;        /* +0x38: the multiplier of the flagged-event damage (0x469EA0: (base * scale38 + 127) >> 8) */
     uint32_t arg3C;          /* +0x3C: the first argument of the event send of 0x469EA0 (meaning not known) */
@@ -40,13 +40,13 @@ struct VehicleTypeData {
     static VehicleTypeData &At(uint32_t index) { return reinterpret_cast<VehicleTypeData *>(0x007320C8)[index]; }
 };
 static_assert(sizeof(VehicleTypeData) == 0x5C, "the type table entries are 0x5C bytes");
-static_assert(offsetof(VehicleTypeData, byte04) == 0x04, "byte04");
+static_assert(offsetof(VehicleTypeData, ironbars) == 0x04, "ironbars");
 static_assert(offsetof(VehicleTypeData, walkerKind14) == 0x14, "walkerKind14");
 static_assert(offsetof(VehicleTypeData, job18) == 0x18, "job18");
-static_assert(offsetof(VehicleTypeData, byte2C) == 0x2C, "byte2C");
+static_assert(offsetof(VehicleTypeData, walkSteps) == 0x2C, "walkSteps");
 static_assert(offsetof(VehicleTypeData, byte24) == 0x24, "byte24");
 static_assert(offsetof(VehicleTypeData, flags28) == 0x28, "flags28");
-static_assert(offsetof(VehicleTypeData, maxHealth30) == 0x30, "maxHealth30");
+static_assert(offsetof(VehicleTypeData, hitpoints) == 0x30, "hitpoints");
 static_assert(offsetof(VehicleTypeData, scale38) == 0x38, "scale38");
 static_assert(offsetof(VehicleTypeData, arg3C) == 0x3C, "arg3C");
 static_assert(offsetof(VehicleTypeData, arg40) == 0x40, "arg40");

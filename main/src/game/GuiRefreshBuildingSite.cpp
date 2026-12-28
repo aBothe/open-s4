@@ -106,14 +106,14 @@ void CC_CDECL S4R_RefreshBuildingSitePanel(void)
     char buf[0x34];
 
     /* count 1: a signed byte shown as "%u" (a negative value shows as its unsigned 32-bit form, as the original) */
-    const int32_t count1 = static_cast<int8_t>(CBuildingSiteRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(count1));
+    const int32_t statValue = static_cast<int8_t>(CBuildingSiteRole::StatCount1());
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
     gui->SetText(kSiteDialog, kSiteCount1Ctrl, buf);
 
     /* count 0: "+%u" and visible above 0; otherwise only hidden (no text change) */
-    const int32_t count0 = static_cast<int8_t>(CBuildingSiteRole::StatCount0());
-    if (count0 > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(count0));
+    const int32_t statIncrease = static_cast<int8_t>(CBuildingSiteRole::StatCount0());
+    if (statIncrease > 0) {
+        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
         gui->SetText(kSiteDialog, kSiteCount0Ctrl, buf);
         gui->SetControlVisibility(kSiteDialog, kSiteCount0Ctrl, true);
     } else {

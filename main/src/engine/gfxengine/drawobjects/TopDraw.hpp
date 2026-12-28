@@ -14,7 +14,7 @@ struct TopDraw {
     uint32_t stream; /* +0: ObjectRecord::stream at the time of queueing */
     uint32_t xy;     /* +4: (y << 16) + x */
     uint32_t data;   /* +8: ObjectRecord::data */
-    uint32_t a1;     /* +0xC */
+    uint32_t shadeFactor; /* +0xC */
 };
 static_assert(sizeof(TopDraw) == 16, "TopDraw size");
 

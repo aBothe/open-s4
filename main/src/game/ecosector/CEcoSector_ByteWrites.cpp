@@ -90,13 +90,13 @@ void CEcoSector::AddToBytes358(uint32_t key, int32_t amount)
 /* 0x49DC50 (thiscall, key and amount; ret 8) */
 void CEcoSector::AddAmountByKey398(uint32_t key, int32_t amount)
 {
-    AddAmountByKeyPair(v398, v388, key, amount);
+    AddAmountByKeyPair(roundRobinKeysType16, roundRobinAmountsType16, key, amount);
 }
 
 /* 0x49DD80 (thiscall, key and amount; ret 8) */
 void CEcoSector::AddAmountByKey374(uint32_t key, int32_t amount)
 {
-    AddAmountByKeyPair(v374, v364, key, amount);
+    AddAmountByKeyPair(roundRobinKeysType15, roundRobinAmountsType15, key, amount);
 }
 
 /* 0x49DCF0 (thiscall, one byte argument; ret 4): the byte is compared with 1 (cmp byte), and the result is 0x64 or 0 */
@@ -109,19 +109,19 @@ void CEcoSector::SetByte384(uint8_t flag)
    the original (a null begin faults there). Byte 3 is stored only for a four-byte vector. */
 void CEcoSector::StoreDwordV3A8(uint32_t value)
 {
-    uint8_t *p = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(v3A8.begin));
+    uint8_t *p = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(storedDwordBytes.begin));
     p[0] = static_cast<uint8_t>(value);
     p[1] = static_cast<uint8_t>(value >> 8);
     p[2] = static_cast<uint8_t>(value >> 16);
-    if (v3A8.begin != 0 && v3A8.end - v3A8.begin == 4)
+    if (storedDwordBytes.begin != 0 && storedDwordBytes.end - storedDwordBytes.begin == 4)
         p[3] = static_cast<uint8_t>(value >> 24);
 }
 
-/* 0x49DD60 (thiscall, one stack argument: the index; ret 4): the byte at begin + index of v3A8. A null begin is not checked (the
+/* 0x49DD60 (thiscall, one stack argument: the index; ret 4): the byte at begin + index of storedDwordBytes. A null begin is not checked (the
    original reads the byte at index from address 0 + index then). */
 uint8_t CEcoSector::ByteV3A8(uint32_t index) const
 {
-    return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(v3A8.begin) + index);
+    return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(storedDwordBytes.begin) + index);
 }
 
 } /* namespace game::ecosector */
@@ -175,13 +175,13 @@ namespace game::ecosector {
  */
 void CEcoSector::ClearClaimCounters()
 {
-    byte14 = 0;
-    byte15 = 0;
-    byte16 = 0;
-    word18 = 0;
-    word1A = 0;
-    byte1C = 0;
-    byte1D = 0;
+    flagClaimCount = 0;
+    diggerClaimCount = 0;
+    builderClaimCount = 0;
+    diggerClaimAmount = 0;
+    builderClaimAmount = 0;
+    boardClaimCount = 0;
+    stoneClaimCount = 0;
 }
 
 } /* namespace game::ecosector */

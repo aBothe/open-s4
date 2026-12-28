@@ -1,9 +1,9 @@
 /**
  * @file CEcoSector_OwnerKeys.cpp
- * @brief CEcoSector: the (owner, key) pairs of the vector v1C8
+ * @brief CEcoSector: the (owner, key) pairs of the vector ownerKeyPairs
  * @details
  *   Hooks: `FindOwnerKeyEntry` (0x49B5F0, the search) and `RemoveOwnerKeyEntry` (0x49B2D0, the removal, which uses the search).
- *   v1C8 is an EcoVector of 8-byte pairs: the owner id (the first dword) and the key (the second). The removal copies the last
+ *   ownerKeyPairs is an EcoVector of 8-byte pairs: the owner id (the first dword) and the key (the second). The removal copies the last
  *   pair over the found one and shrinks the vector by one pair (unordered removal).
  *   The original's EH frame is not involved (no try block in either function).
  *   Callers outside this class, still raw addresses: 0x49B0E2 (in 0x49B0D0, not rebuilt) calls 0x49B5F0 and tests for -1.
@@ -17,15 +17,15 @@ namespace game::ecosector {
 /* 0x49B5F0 (thiscall, two stack arguments: the owner and the key; ret 8; returns eax) */
 int32_t CEcoSector::FindOwnerKeyEntry(uint32_t owner, uint32_t key)
 {
-    if (v1C8.begin == 0)
+    if (ownerKeyPairs.begin == 0)
         return -1;
-    const uint32_t bytes = v1C8.end - v1C8.begin;
+    const uint32_t bytes = ownerKeyPairs.end - ownerKeyPairs.begin;
     if ((bytes & ~7u) == 0)
         return -1;
 
     /* the count is the signed pair count (the original's sar), compared unsigned as the original does */
     const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(bytes) >> 3);
-    const uint32_t *const pairs = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(v1C8.begin));
+    const uint32_t *const pairs = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(ownerKeyPairs.begin));
     for (uint32_t i = 0; i < count; ++i) {
         if (pairs[2 * i] == owner && pairs[2 * i + 1] == key)
             return static_cast<int32_t>(i);
@@ -42,12 +42,12 @@ bool CEcoSector::RemoveOwnerKeyEntry(uint32_t owner, uint32_t key)
 
     /* the pair count (0 for a null begin, which the search above never gets past) */
     uint32_t count = 0;
-    if (v1C8.begin != 0)
-        count = static_cast<uint32_t>(static_cast<int32_t>(v1C8.end - v1C8.begin) >> 3);
-    uint32_t *const pairs = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(v1C8.begin));
+    if (ownerKeyPairs.begin != 0)
+        count = static_cast<uint32_t>(static_cast<int32_t>(ownerKeyPairs.end - ownerKeyPairs.begin) >> 3);
+    uint32_t *const pairs = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(ownerKeyPairs.begin));
     pairs[2 * static_cast<uint32_t>(index)] = pairs[2 * count - 2];
     pairs[2 * static_cast<uint32_t>(index) + 1] = pairs[2 * count - 1];
-    v1C8.end -= 8;
+    ownerKeyPairs.end -= 8;
     return true;
 }
 

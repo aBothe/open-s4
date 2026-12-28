@@ -14,7 +14,7 @@ struct DelayedDraw {
     uint32_t id; /* +0: the object id given to the object info callback */
     int32_t x;   /* +4 */
     int32_t y;   /* +8 */
-    uint32_t a1; /* +0xC: the first argument of the slot 2 draw */
+    uint32_t shadeFactor; /* +0xC: the first argument of the slot 2 draw */
 };
 static_assert(sizeof(DelayedDraw) == 16, "DelayedDraw size");
 

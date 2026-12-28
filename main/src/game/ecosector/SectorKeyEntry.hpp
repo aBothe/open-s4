@@ -9,7 +9,7 @@ namespace game::ecosector {
 
 struct SectorKeyEntry {
     uint32_t key;  /* +0x00: the key; some scans end the table at a zero key */
-    uint32_t slot; /* +0x04: the index of the sector's byte for the key (bytes2A4 or bytes2A9); -1 for none */
+    uint32_t slot; /* +0x04: the index of the sector's byte for the key (keyedSectorBytes or keyValueSectorBytes); -1 for none */
 };
 static_assert(sizeof(SectorKeyEntry) == 8, "SectorKeyEntry");
 static_assert(offsetof(SectorKeyEntry, slot) == 4, "SectorKeyEntry::slot");

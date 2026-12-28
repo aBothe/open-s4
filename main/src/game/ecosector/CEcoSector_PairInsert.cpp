@@ -1,7 +1,7 @@
 /**
  * @file CEcoSector_PairInsert.cpp
- * @brief CEcoSector: the appends of 8-byte pairs to v1A8 (AddPairV1A8, 0x49AB10) and to v1C8 (AddOwnerKeyEntry, 0x49B0D0), and of
- *        the 12-byte records to v1B8 (AddTripleV1B8, 0x49ADA0)
+ * @brief CEcoSector: the appends of 8-byte pairs to ownerIdPairs (AddPairV1A8, 0x49AB10) and to ownerKeyPairs (AddOwnerKeyEntry, 0x49B0D0), and of
+ *        the 12-byte records to ownerIdValueRecords (AddTripleV1B8, 0x49ADA0)
  * @details
  *   The two originals are the same code on two EcoVectors; only the search and the helper addresses differ (PairCallees).
  *   Steps, as the listings give them:
@@ -31,9 +31,9 @@ struct PairCallees {
     uintptr_t copyRange; /* thiscall on the vector (first, last, dest); ret 0xC */
 };
 
-/* v1C8 (owner keys): 0x49FC70, 0x49EA10, 0x49E9D0 */
+/* ownerKeyPairs (owner keys): 0x49FC70, 0x49EA10, 0x49E9D0 */
 const PairCallees kOwnerKeyCallees = {0x0049FC70u, 0x0049EA10u, 0x0049E9D0u};
-/* v1A8 (pairs): 0x49FC30, 0x49E910, 0x49E8D0 */
+/* ownerIdPairs (pairs): 0x49FC30, 0x49E910, 0x49E8D0 */
 const PairCallees kPairCallees = {0x0049FC30u, 0x0049E910u, 0x0049E8D0u};
 
 using VectorCall3 = void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
@@ -104,7 +104,7 @@ bool AppendPair(EcoVector &vec, uint32_t first, uint32_t second, const PairCalle
     return true;
 }
 
-/* 12-byte records (v1B8, AddTripleV1B8): Copy12, Fill12 and CopyRange12 call the rebuilt EcoRecordCopy members directly (they
+/* 12-byte records (ownerIdValueRecords, AddTripleV1B8): Copy12, Fill12 and CopyRange12 call the rebuilt EcoRecordCopy members directly (they
    are stdcall and take no this pointer) */
 /* 0x49FC50: S4R_EcoRecordCopy_CopyTriple (cdecl, two arguments: dst, src): copies one 12-byte record when dst is not null */
 void Copy12(uint32_t dst, uint32_t src)
@@ -132,7 +132,7 @@ bool CEcoSector::AddOwnerKeyEntry(uint32_t owner, uint32_t key)
 {
     if (FindOwnerKeyEntry(owner, key) != -1)
         return false;
-    return AppendPair(v1C8, owner, key, kOwnerKeyCallees);
+    return AppendPair(ownerKeyPairs, owner, key, kOwnerKeyCallees);
 }
 
 /* 0x49AB10 (thiscall, two stack arguments: the owner and the id; ret 8; returns al) */
@@ -140,11 +140,11 @@ bool CEcoSector::AddPairV1A8(uint32_t owner, uint32_t id)
 {
     if (FindPairV1A8(owner, id) != -1)
         return false;
-    return AppendPair(v1A8, owner, id, kPairCallees);
+    return AppendPair(ownerIdPairs, owner, id, kPairCallees);
 }
 
 /* 0x49ADA0 (thiscall, three stack arguments: the owner, the id and the value; ret 0xC; returns al). The search (FindTripleV1B8,
-   0x49B550) answers -1: the 12-byte record (owner, id, value) is appended to v1B8 and al is 1; otherwise al is 0 and nothing runs.
+   0x49B550) answers -1: the 12-byte record (owner, id, value) is appended to ownerIdValueRecords and al is 1; otherwise al is 0 and nothing runs.
    Same steps as AppendPair, with 12-byte records:
    - room (capacity - end is at least one record, unsigned): the empty tail is copied (0x49E940, first = end), the fill runs at the
      end with a count of 1 minus the records it moved (0x49E990), and the end goes up by one record. The shifting branch of the
@@ -165,7 +165,7 @@ bool CEcoSector::AddTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
     uint32_t record[3] = {owner, id, value};
     const uint32_t recordAddress = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(record));
 
-    EcoVector &vec = v1B8;
+    EcoVector &vec = ownerIdValueRecords;
     const uint32_t end = vec.end;
     const uint32_t freeCount = static_cast<uint32_t>(static_cast<int32_t>(vec.capacity - end) / 12);
     if (freeCount >= 1u) {

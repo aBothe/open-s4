@@ -195,7 +195,7 @@ public:
 
     /* 0x1980B6C0 (thiscall, no arguments; ret 0; returns bool in al). Increments counter, calls 0x198144B0 on the global
      * 0x1981A360 and 0x1980FD10 on this (true returns at once). Then it allocates a 0x18-byte temporary (EconomyNew and the
-     * constructor 0x198142D0) and scans records from recordCursor (or the record with id unknown20 when it is not zero). A
+     * constructor 0x198142D0) and scans records from recordCursor (or the record with id scanStartRecordId when it is not zero). A
      * record is visited with its vtable slots 4, 5, 2 and 3 and sub kind steps 1 to 2 and 2 to 3; sub kind 3 is removed. The
      * temporary is deleted on return. The forced-id path dereferences a null record in the original; here it returns true. */
     bool ScanRecordsFromCursor();
@@ -209,7 +209,7 @@ public:
     uint32_t secondArgument;             /* +0x14: the constructor's second argument */
     int32_t kind;                        /* +0x18: the constructor's third argument: 1, 2 or 4 in the switch of 0x1980B0A0 */
     int32_t nextRecordId;                /* +0x1C: the counter of NextRecordId, starts at 1 */
-    uint32_t unknown20;                  /* +0x20: set to 0 by the constructor (meaning not known) */
+    uint32_t scanStartRecordId;          /* +0x20: id of the record the scan starts from; 0 starts at recordCursor */
     EcoSectorParent *parent;             /* +0x24: the constructor's first argument */
     uint32_t parentSecondDword;          /* +0x28: the parent's +0x14 */
 };
@@ -220,7 +220,7 @@ static_assert(offsetof(EcoSectorStorage, economyObject) == 0x08, "EcoSectorStora
 static_assert(offsetof(EcoSectorStorage, secondArgument) == 0x14, "EcoSectorStorage::secondArgument");
 static_assert(offsetof(EcoSectorStorage, kind) == 0x18, "EcoSectorStorage::kind");
 static_assert(offsetof(EcoSectorStorage, nextRecordId) == 0x1C, "EcoSectorStorage::nextRecordId");
-static_assert(offsetof(EcoSectorStorage, unknown20) == 0x20, "EcoSectorStorage::unknown20");
+static_assert(offsetof(EcoSectorStorage, scanStartRecordId) == 0x20, "EcoSectorStorage::scanStartRecordId");
 static_assert(offsetof(EcoSectorStorage, recordCursor) == 0x0C, "EcoSectorStorage::recordCursor");
 static_assert(offsetof(EcoSectorStorage, counter) == 0x10, "EcoSectorStorage::counter");
 static_assert(offsetof(EcoSectorStorage, parent) == 0x24, "EcoSectorStorage::parent");

@@ -52,7 +52,7 @@ namespace game {
 void CPlayerGameData::Load(void *stream)
 {
     STREAM_READ_INDEX(stream, CPLAYERGAMEDATA_TAG, CPLAYERGAMEDATA_TAG);
-    S4R_CPlayerGameData_LoadBlock(stream, &block08, 0x70);
+    S4R_CPlayerGameData_LoadBlock(stream, &keyBlock, 0x70);
     S4R_CPlayerGameData_LoadBlock(stream, block78, 8);
 }
 
@@ -60,30 +60,30 @@ void CPlayerGameData::Load(void *stream)
 void CPlayerGameData::Save(void *stream)
 {
     STREAM_WRITE_DWORD(stream, CPLAYERGAMEDATA_TAG);
-    S4R_CPlayerGameData_SaveBlock(stream, &block08, 0x70);
+    S4R_CPlayerGameData_SaveBlock(stream, &keyBlock, 0x70);
     S4R_CPlayerGameData_SaveBlock(stream, block78, 8);
 }
 
-/* 0x4B88C0 (thiscall, no arguments; ret 0): Reset. The order of the original: field04 is set, then block08 is initialised by
+/* 0x4B88C0 (thiscall, no arguments; ret 0): Reset. The order of the original: playerLostMarker is set, then keyBlock is initialised by
    SPlayerBlock::Init (0x4B8860; its address is this + 8, passed as ecx), block78 is zeroed, every node of the slot list is unlinked
    and freed (the count goes down by one for each), and the first node of the list is stored at +0x8C. The original has no
    exception frame. */
 void CPlayerGameData::Reset()
 {
-    field04 = 0x536034CFu;
-    block08.Init();
+    playerLostMarker = 0x536034CFu;
+    keyBlock.Init();
     __builtin_memset(block78, 0, sizeof block78);
-    SlotNode *const sentinel = static_cast<SlotNode *>(listSentinel84);
+    SlotNode *const sentinel = static_cast<SlotNode *>(slotListSentinel);
     SlotNode *node = sentinel->next;
     while (node != sentinel) {
         SlotNode *const next = node->next;
         node->prev->next = next;
         next->prev = node->prev;
         OPERATOR_DELETE(node);
-        count88 -= 1;
+        slotNodeCount -= 1;
         node = next;
     }
-    listHead8C = sentinel->next;
+    slotListFirst = sentinel->next;
 }
 
 
@@ -96,8 +96,8 @@ CPlayerGameData *CPlayerGameData::Construct()
     SlotNode *const sentinel = static_cast<SlotNode *>(OPERATOR_NEW(sizeof(SlotNode)));
     sentinel->next = sentinel;
     sentinel->prev = sentinel;
-    listSentinel84 = sentinel;
-    count88 = 0;
+    slotListSentinel = sentinel;
+    slotNodeCount = 0;
     vtable = VTBL_CPlayerGameData;
     msvc6::UnwindGuard freeSlotList([this] { FreeSlotList(); });
     Reset();
@@ -105,17 +105,17 @@ CPlayerGameData *CPlayerGameData::Construct()
     return this;
 }
 
-/* unlinks and frees each node between the sentinel and itself; count88 goes down by one per node */
+/* unlinks and frees each node between the sentinel and itself; slotNodeCount goes down by one per node */
 void CPlayerGameData::FreeSlotNodes()
 {
-    SlotNode *sentinel = static_cast<SlotNode *>(listSentinel84);
+    SlotNode *sentinel = static_cast<SlotNode *>(slotListSentinel);
     SlotNode *node = sentinel->next;
     while (node != sentinel) {
         SlotNode *next = node->next;
         node->prev->next = next;
         next->prev = node->prev;
         OPERATOR_DELETE(node);
-        count88 -= 1;
+        slotNodeCount -= 1;
         node = next;
     }
 }
@@ -124,9 +124,9 @@ void CPlayerGameData::FreeSlotNodes()
 void CPlayerGameData::FreeSlotList()
 {
     FreeSlotNodes();
-    OPERATOR_DELETE(listSentinel84);
-    listSentinel84 = nullptr;
-    count88 = 0;
+    OPERATOR_DELETE(slotListSentinel);
+    slotListSentinel = nullptr;
+    slotNodeCount = 0;
 }
 
 /* 0x4B8A30 (thiscall, ret 4): the list is emptied first (each node is unlinked, freed and the count goes down), then
@@ -146,7 +146,7 @@ void CPlayerGameData::ResetSlotList(int player)
 /* 0x4B8AB0 (thiscall, ret 4): a new node goes at the end of the list, before the sentinel, and holds the word */
 void CPlayerGameData::AppendSlot(uint16_t slot)
 {
-    SlotNode *sentinel = static_cast<SlotNode *>(listSentinel84);
+    SlotNode *sentinel = static_cast<SlotNode *>(slotListSentinel);
     SlotNode *last = sentinel->prev;
     SlotNode *node = static_cast<SlotNode *>(OPERATOR_NEW(sizeof(SlotNode)));
     node->next = sentinel;
@@ -154,13 +154,13 @@ void CPlayerGameData::AppendSlot(uint16_t slot)
     sentinel->prev = node;
     last->next = node;
     node->slot = slot;
-    count88 += 1;
+    slotNodeCount += 1;
 }
 
 /* 0x4B8B10 (thiscall, ret 4): every node that holds the word is unlinked and freed; the others stay in place */
 void CPlayerGameData::RemoveSlot(uint16_t slot)
 {
-    SlotNode *sentinel = static_cast<SlotNode *>(listSentinel84);
+    SlotNode *sentinel = static_cast<SlotNode *>(slotListSentinel);
     SlotNode *node = sentinel->next;
     while (node != sentinel) {
         SlotNode *next = node->next;
@@ -168,7 +168,7 @@ void CPlayerGameData::RemoveSlot(uint16_t slot)
             node->prev->next = next;
             next->prev = node->prev;
             OPERATOR_DELETE(node);
-            count88 -= 1;
+            slotNodeCount -= 1;
         }
         node = next;
     }

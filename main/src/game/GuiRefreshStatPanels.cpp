@@ -149,14 +149,14 @@ void CC_CDECL S4R_RefreshStorageStats(void)
     char buf[0x20];
 
     /* count 1: a signed byte shown as "%u" */
-    const int32_t count1 = static_cast<int8_t>(CStorageBuildingRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(count1));
+    const int32_t statValue = static_cast<int8_t>(CStorageBuildingRole::StatCount1());
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
     gui->SetText(kStorageDialog, kStorageCount1Ctrl, buf);
 
     /* count 0: "+%u" and shown above 0; otherwise only hidden (no text change) */
-    const int32_t count0 = static_cast<int8_t>(CStorageBuildingRole::StatCount0());
-    if (count0 > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(count0));
+    const int32_t statIncrease = static_cast<int8_t>(CStorageBuildingRole::StatCount0());
+    if (statIncrease > 0) {
+        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
         gui->SetText(kStorageDialog, kStorageCount0Ctrl, buf);
         gui->SetControlVisibility(kStorageDialog, kStorageCount0Ctrl, true);
     } else {
@@ -196,14 +196,14 @@ void CC_CDECL S4R_RefreshBarracksStats(void)
     char buf[0x20];
 
     /* count 1: a signed byte shown as "%u" */
-    const int32_t count1 = static_cast<int8_t>(CBarrackRole::StatCount1());
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(count1));
+    const int32_t statValue = static_cast<int8_t>(CBarrackRole::StatCount1());
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(statValue));
     gui->SetText(kBarracksDialog, kBarracksCount1Ctrl, buf);
 
     /* count 0: "+%u" and shown above 0; otherwise only hidden */
-    const int32_t count0 = static_cast<int8_t>(CBarrackRole::StatCount0());
-    if (count0 > 0) {
-        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(count0));
+    const int32_t statIncrease = static_cast<int8_t>(CBarrackRole::StatCount0());
+    if (statIncrease > 0) {
+        winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(statIncrease));
         gui->SetText(kBarracksDialog, kBarracksCount0Ctrl, buf);
         gui->SetControlVisibility(kBarracksDialog, kBarracksCount0Ctrl, true);
     } else {

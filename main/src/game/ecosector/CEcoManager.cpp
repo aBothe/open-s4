@@ -586,7 +586,7 @@ uint32_t CC_THISCALL S4R_EntryChainSum49A960(uint8_t *self, uint32_t index)
 
 /* 0x49BEB0 (thiscall, one stack argument: the key, ret 4; returns eax): the table 0x64FFB0 holds (key, value) pairs of 8 bytes,
    the keys zero-terminated. The first entry whose key is the argument (or the zero terminator) gives the value; a value of -1 returns 0,
-   otherwise the signed byte at self + value + 0x2A4. self is taken as a CEcoSector (bytes2A4), as 0x49A960. */
+   otherwise the signed byte at self + value + 0x2A4. self is taken as a CEcoSector (keyedSectorBytes), as 0x49A960. */
 int32_t S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key)
 {
     const game::ecosector::SectorKeyEntry *table = game::ecosector::CEcoSector::KeyedSectorTable();
@@ -598,7 +598,7 @@ int32_t S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key)
     if (value == 0xFFFFFFFFu) {
         return 0;
     }
-    return static_cast<int32_t>(reinterpret_cast<const game::ecosector::CEcoSector *>(self)->bytes2A4[value]);
+    return static_cast<int32_t>(reinterpret_cast<const game::ecosector::CEcoSector *>(self)->keyedSectorBytes[value]);
 }
 
 /* 0x4F91A0 (slot 36, thiscall, two stack arguments: a record whose dword at +4 is an index, and an argument; ret 8): the
@@ -1293,12 +1293,12 @@ uint32_t CEcoManager::Slot28(void *object, uint32_t id)
 {
     void *const *const vtable = *reinterpret_cast<void *const *const *>(object);
     const game::simulation::ObjectBase *entry = game::simulation::CObjectList::Instance()[id];
-    const uint32_t wordC = entry->type;
-    const uint32_t field50 = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(entry)->point50);
-    const uint32_t low = field50 & 0xFFFF;
-    const int32_t high = static_cast<int32_t>(field50) >> 16;
+    const uint32_t objectType = entry->type;
+    const uint32_t point50Dword = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(entry)->point50);
+    const uint32_t low = point50Dword & 0xFFFF;
+    const int32_t high = static_cast<int32_t>(point50Dword) >> 16;
     typedef uint32_t(CC_THISCALL * Call)(void *self, void *object, uint32_t word, uint32_t low, int32_t high);
-    return reinterpret_cast<Call>(vtable[kSlot28VtableOffset / 4])(const_cast<game::simulation::ObjectBase *>(entry), object, wordC, low, high);
+    return reinterpret_cast<Call>(vtable[kSlot28VtableOffset / 4])(const_cast<game::simulation::ObjectBase *>(entry), object, objectType, low, high);
 }
 
 /* 0x4F8910 (slot 16, thiscall, three stack arguments, the first unused; ret 0xC): 0 unless the object id has kind 8; else the
@@ -1379,9 +1379,9 @@ bool CEcoManager::Slot30(uint32_t, uint32_t id, uint32_t *lowWord, uint32_t *hig
     *lowWord = 0;
     *highWord = 0;
     const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    const uint32_t field50 = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(object)->point50);
-    *lowWord = field50 & 0xFFFF;
-    *highWord = static_cast<uint32_t>(static_cast<int32_t>(field50) >> 16);
+    const uint32_t point50Dword = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(object)->point50);
+    *lowWord = point50Dword & 0xFFFF;
+    *highWord = static_cast<uint32_t>(static_cast<int32_t>(point50Dword) >> 16);
     return true;
 }
 
@@ -1961,7 +1961,7 @@ uint32_t CEcoManager::Word20OfIndexedEntry() const
 /* 0x4FBD10 (slot 79, ret 0): mov eax, [ecx + 4]; mov ecx, [table + eax*4]; xor eax, eax; mov al, [ecx + 0x1E]; ret (the byte, zero-extended). */
 uint32_t CEcoManager::Byte1EOfIndexedEntry() const
 {
-    return IndexedEntry()->byte1E;
+    return IndexedEntry()->limitMargin;
 }
 
 /* 0x4FBD20 (slot 80, ret 4): mov eax, [ecx + 4]; xor edx, edx; mov ecx, [table + eax*4]; mov eax, [esp + 4]; mov dl, [ecx + 0x1E];

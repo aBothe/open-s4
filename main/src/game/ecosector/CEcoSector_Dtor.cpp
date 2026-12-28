@@ -47,34 +47,34 @@ struct S4R_EcoSectorDtorLayout {
     uint8_t       pad004[0x00C - 0x004];
     uint32_t      dtorMarker;              /* +0x00C: set to -1 first; meaning not verified */
     uint8_t       pad010[0x188 - 0x010];
-    EcoVector     v188;                    /* +0x188: 43 EcoSectorQueue records, released by 0x476D10 */
-    S4R_EcoVector v198;                    /* +0x198: released by 0x49E210 */
-    S4R_EcoVector v1A8;                    /* +0x1A8: elements by 0x49E760, then freed */
-    S4R_EcoVector v1B8;                    /* +0x1B8: elements by 0x49E770, then freed */
-    S4R_EcoVector v1C8;                    /* +0x1C8: elements by 0x49E780, then freed */
+    EcoVector     kindQueues;                    /* +0x188: 43 EcoSectorQueue records, released by 0x476D10 */
+    S4R_EcoVector wordArrayRecords;                    /* +0x198: released by 0x49E210 */
+    S4R_EcoVector ownerIdPairs;                    /* +0x1A8: elements by 0x49E760, then freed */
+    S4R_EcoVector ownerIdValueRecords;                    /* +0x1B8: elements by 0x49E770, then freed */
+    S4R_EcoVector ownerKeyPairs;                    /* +0x1C8: elements by 0x49E780, then freed */
     /* +0x22C: the CBuildingSupplyPriority sub-object (0x488090, 0x14 bytes). +0x230 is its member at sub+4: the
      * destructor passes this+0x230 in ecx (0x497F73, lea ecx,[esi+0x230]) to 0x49E120, so there is no separate
      * sub-object at +0x230 (see CEcoSector_Ctor.cpp). */
     uint8_t       pad1D8[0x364 - 0x1D8];
-    S4R_EcoVector v364;                    /* +0x364 */
-    S4R_EcoVector v374;                    /* +0x374 */
+    S4R_EcoVector roundRobinAmountsType15;                    /* +0x364 */
+    S4R_EcoVector roundRobinKeysType15;                    /* +0x374 */
     uint8_t       pad384[0x388 - 0x384];
-    S4R_EcoVector v388;                    /* +0x388 */
-    S4R_EcoVector v398;                    /* +0x398 */
-    S4R_EcoVector v3A8;                    /* +0x3A8 */
+    S4R_EcoVector roundRobinAmountsType16;                    /* +0x388 */
+    S4R_EcoVector roundRobinKeysType16;                    /* +0x398 */
+    S4R_EcoVector storedDwordBytes;                    /* +0x3A8 */
 };
 static_assert(offsetof(S4R_EcoSectorDtorLayout, vtbl) == 0x000, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorDtorLayout, dtorMarker) == 0x00C, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorDtorLayout, v188) == 0x188, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorDtorLayout, v198) == 0x198, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorDtorLayout, v1A8) == 0x1A8, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorDtorLayout, v1B8) == 0x1B8, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorDtorLayout, v1C8) == 0x1C8, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorDtorLayout, v364) == 0x364, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorDtorLayout, v374) == 0x374, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorDtorLayout, v388) == 0x388, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorDtorLayout, v398) == 0x398, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorDtorLayout, v3A8) == 0x3A8, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorDtorLayout, kindQueues) == 0x188, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorDtorLayout, wordArrayRecords) == 0x198, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorDtorLayout, ownerIdPairs) == 0x1A8, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorDtorLayout, ownerIdValueRecords) == 0x1B8, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorDtorLayout, ownerKeyPairs) == 0x1C8, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorDtorLayout, roundRobinAmountsType15) == 0x364, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorDtorLayout, roundRobinKeysType15) == 0x374, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorDtorLayout, roundRobinAmountsType16) == 0x388, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorDtorLayout, roundRobinKeysType16) == 0x398, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorDtorLayout, storedDwordBytes) == 0x3A8, "CEcoSector layout");
 
 /* the CEcoSector vtable (RTTI) */
 #define S4R_CEcoSector_VTBL 0x005D6BBCu
@@ -100,25 +100,25 @@ void CC_THISCALL S4R_CEcoSector_Destruct(void *self)
     s->vtbl       = S4R_CEcoSector_VTBL;
     s->dtorMarker = 0xFFFFFFFFu;
 
-    S4R_EcoVectorFree(&s->v3A8);
-    S4R_EcoVectorFree(&s->v398);
-    S4R_EcoVectorFree(&s->v388);
-    S4R_EcoVectorFree(&s->v374);
-    S4R_EcoVectorFree(&s->v364);
+    S4R_EcoVectorFree(&s->storedDwordBytes);
+    S4R_EcoVectorFree(&s->roundRobinKeysType16);
+    S4R_EcoVectorFree(&s->roundRobinAmountsType16);
+    S4R_EcoVectorFree(&s->roundRobinKeysType15);
+    S4R_EcoVectorFree(&s->roundRobinAmountsType15);
 
     reinterpret_cast<game::ecosector::supply::CSupplyKindTable *>((uint8_t *)self + 0x230)->Destroy(); /* 0x49E120 */
 
-    game::ecosector::EcoRangeDestroy(&s->v1C8, s->v1C8.begin, s->v1C8.end); /* 0x49E780: no-op */
-    S4R_EcoVectorFree(&s->v1C8);
+    game::ecosector::EcoRangeDestroy(&s->ownerKeyPairs, s->ownerKeyPairs.begin, s->ownerKeyPairs.end); /* 0x49E780: no-op */
+    S4R_EcoVectorFree(&s->ownerKeyPairs);
 
-    game::ecosector::EcoRangeDestroy(&s->v1B8, s->v1B8.begin, s->v1B8.end); /* 0x49E770: no-op */
-    S4R_EcoVectorFree(&s->v1B8);
+    game::ecosector::EcoRangeDestroy(&s->ownerIdValueRecords, s->ownerIdValueRecords.begin, s->ownerIdValueRecords.end); /* 0x49E770: no-op */
+    S4R_EcoVectorFree(&s->ownerIdValueRecords);
 
-    game::ecosector::EcoRangeDestroy(&s->v1A8, s->v1A8.begin, s->v1A8.end); /* 0x49E760: no-op */
-    S4R_EcoVectorFree(&s->v1A8);
+    game::ecosector::EcoRangeDestroy(&s->ownerIdPairs, s->ownerIdPairs.begin, s->ownerIdPairs.end); /* 0x49E760: no-op */
+    S4R_EcoVectorFree(&s->ownerIdPairs);
 
-    /* 0x49E210: CEcoSector::ReleaseV198Entries, called with the address of the v198 field as its this (as the original does) */
-    S4R_CEcoSector_ReleaseV198Entries(reinterpret_cast<game::ecosector::EcoVector *>(&s->v198));
-    s->v188.DestroyQueueRecords(); /* 0x476D10 */
+    /* 0x49E210: CEcoSector::ReleaseV198Entries, called with the address of the wordArrayRecords field as its this (as the original does) */
+    S4R_CEcoSector_ReleaseV198Entries(reinterpret_cast<game::ecosector::EcoVector *>(&s->wordArrayRecords));
+    s->kindQueues.DestroyQueueRecords(); /* 0x476D10 */
     S4R_NO_TAIL_JUMP(); /* keeps the last call in this function: the original's ret 0 is not a tail jump */
 }

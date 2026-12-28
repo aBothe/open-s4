@@ -257,7 +257,7 @@ void QueueOrDelay(Frame &f, ObjectRecord *info, int32_t nx, int32_t ny)
             entry.id = static_cast<uint32_t>(f.m58);
             entry.x = x;
             entry.y = y;
-            entry.a1 = static_cast<uint32_t>(f.m24);
+            entry.shadeFactor = static_cast<uint32_t>(f.m24);
             f.listCount = count + 1;
         }
         return;
@@ -267,7 +267,7 @@ void QueueOrDelay(Frame &f, ObjectRecord *info, int32_t nx, int32_t ny)
     entry.id = static_cast<uint32_t>(f.m58);
     entry.x = x;
     entry.y = y;
-    entry.a1 = static_cast<uint32_t>(f.m24);
+    entry.shadeFactor = static_cast<uint32_t>(f.m24);
     f.mark = static_cast<uint8_t>(f.mark + 1);
 }
 

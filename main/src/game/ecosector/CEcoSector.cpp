@@ -57,19 +57,19 @@ void CEcoSector::Push(int slot, unsigned id)
     obj->AddFlag(ObjectFlags::InCellList);
 }
 
-/* 0x49B4E0 (thiscall, two stack arguments, ret 8): the walk over v1A8 in index order. The byte size (end - begin) must have a bit above
+/* 0x49B4E0 (thiscall, two stack arguments, ret 8): the walk over ownerIdPairs in index order. The byte size (end - begin) must have a bit above
    2 set (so 0 to 7 bytes give -1; the test is the original's mask of 0xFFFFFFF8). The count is the byte size shifted right by 3 (signed),
    compared as unsigned with the index, so a negative count ends the walk at once. */
 int32_t CEcoSector::FindPairV1A8(uint32_t owner, uint32_t id)
 {
-    const uint32_t begin = v1A8.begin;
+    const uint32_t begin = ownerIdPairs.begin;
     if (begin == 0)
         return -1;
-    if (((v1A8.end - begin) & 0xFFFFFFF8u) == 0)
+    if (((ownerIdPairs.end - begin) & 0xFFFFFFF8u) == 0)
         return -1;
     uint32_t index = 0;
     for (;;) {
-        const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(v1A8.end - begin) >> 3);
+        const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(ownerIdPairs.end - begin) >> 3);
         if (index >= count)
             return -1;
         const uint32_t *pair = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin)) + index * 2;
@@ -86,26 +86,26 @@ uint8_t CEcoSector::RemovePairV1A8(uint32_t owner, uint32_t id)
     const int32_t index = FindPairV1A8(owner, id);
     if (index == -1)
         return 0;
-    const uint32_t begin = v1A8.begin;
-    const int32_t count = (begin == 0) ? 0 : static_cast<int32_t>(v1A8.end - begin) >> 3;
+    const uint32_t begin = ownerIdPairs.begin;
+    const int32_t count = (begin == 0) ? 0 : static_cast<int32_t>(ownerIdPairs.end - begin) >> 3;
     uint32_t *words = reinterpret_cast<uint32_t *>(begin);
     /* the last pair (count - 1) takes the place of the removed one */
     words[index * 2] = words[count * 2 - 2];
     words[index * 2 + 1] = words[count * 2 - 1];
-    v1A8.end -= 8;
+    ownerIdPairs.end -= 8;
     return 1;
 }
 
-/* 0x49B550 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns eax). The records of v1B8 are 12 bytes; their count is
+/* 0x49B550 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns eax). The records of ownerIdValueRecords are 12 bytes; their count is
    the signed byte size divided by 12 (0 gives -1 at once, a null begin too). The count is compared with the index as unsigned. The
    record's three dwords are compared with owner, id and value in that order; the first match gives its index. */
 int32_t CEcoSector::FindTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
 {
     constexpr uint32_t kRecordSize = 12;
-    const uint32_t begin = v1B8.begin;
+    const uint32_t begin = ownerIdValueRecords.begin;
     if (begin == 0)
         return -1;
-    const int32_t count = static_cast<int32_t>(v1B8.end - begin) / 12;
+    const int32_t count = static_cast<int32_t>(ownerIdValueRecords.end - begin) / 12;
     if (count == 0)
         return -1;
     uint32_t index = 0;
@@ -120,25 +120,25 @@ int32_t CEcoSector::FindTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
 }
 
 /* 0x49B010 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns al). The index of the triple comes from FindTripleV1B8
-   (0x49B550); when it is -1 nothing runs and al is 0. Else the last record takes the index's place and the end of v1B8 goes back by one
+   (0x49B550); when it is -1 nothing runs and al is 0. Else the last record takes the index's place and the end of ownerIdValueRecords goes back by one
    record. The copy loop of the original starts at the end and runs zero steps, so it is left out. The record is read through the begin
-   (+4) and the end (+8) of v1B8. */
+   (+4) and the end (+8) of ownerIdValueRecords. */
 bool CEcoSector::RemoveTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
 {
     const int32_t index = FindTripleV1B8(owner, id, value);
     if (index == -1)
         return false;
-    const uint32_t begin = v1B8.begin;
+    const uint32_t begin = ownerIdValueRecords.begin;
     uint32_t count = 0;
     if (begin != 0)
-        count = static_cast<uint32_t>(static_cast<int32_t>(v1B8.end - begin) / 12);
+        count = static_cast<uint32_t>(static_cast<int32_t>(ownerIdValueRecords.end - begin) / 12);
     /* the last record (count - 1) takes the place of the removed one */
     uint32_t *const last = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(begin + 12u * count - 12u));
     uint32_t *const dst = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(begin + 12u * static_cast<uint32_t>(index)));
     dst[0] = last[0];
     dst[1] = last[1];
     dst[2] = last[2];
-    v1B8.end -= 12;
+    ownerIdValueRecords.end -= 12;
     return true;
 }
 
@@ -232,7 +232,7 @@ int32_t CEcoSector::KeyValueByte(uint32_t key)
     const int32_t slot = static_cast<int32_t>(table[index].slot);
     if (slot == -1)
         return 0;
-    return bytes2A9[slot];
+    return keyValueSectorBytes[slot];
 }
 
 int32_t CC_THISCALL S4R_CEcoSector_KeyValueByte(CEcoSector *self, uint32_t key)
@@ -285,7 +285,7 @@ int32_t CEcoSector::KeyedSectorByte(uint32_t key, int32_t value)
     if (slot == -1)
         return static_cast<int32_t>(lastKey);
     const uint32_t word = game::ai::CAIMain::PlayerKindCounter(67 * static_cast<uint32_t>(owner) + table[index].key);
-    int8_t *const byteSlot = bytes2A4 + slot;
+    int8_t *const byteSlot = keyedSectorBytes + slot;
     const int32_t result = ClampStep(word, *byteSlot, value);
     *byteSlot = static_cast<int8_t>(result);
     return result;
@@ -350,7 +350,7 @@ int32_t CEcoSector::KeyValueStep(uint32_t key, int32_t value)
     if (slot == -1)
         return static_cast<int32_t>(lastKey);
     const uint32_t word = Word24(static_cast<int>(key));
-    int8_t *const byteSlot = bytes2A9 + slot;
+    int8_t *const byteSlot = keyValueSectorBytes + slot;
     const int32_t result = ClampStep(word, *byteSlot, value);
     *byteSlot = static_cast<int8_t>(result);
     return result;
@@ -400,8 +400,8 @@ int32_t CC_THISCALL S4R_CEcoSector_KeyValueStep(CEcoSector *self, uint32_t key, 
 /* 0x497D90 (ret 0): the class word of CEcoSector, the value that start-up stores in the global 0x64FFF8 */
 uint32_t CEcoSector::ClassWord() { return CEcoSector::ClassWordGlobal(); }
 
-/* 0x49E210 (thiscall, no arguments; ret 0): ReleaseV198Entries. Each 16-byte record of v198 frees its pointer at +4 (the free is
-   called even for zero) and its words +4, +8 and +0xC are zeroed; then the array (begin) is freed and the three words of v198
+/* 0x49E210 (thiscall, no arguments; ret 0): ReleaseV198Entries. Each 16-byte record of wordArrayRecords frees its pointer at +4 (the free is
+   called even for zero) and its words +4, +8 and +0xC are zeroed; then the array (begin) is freed and the three words of wordArrayRecords
    are zeroed. The free is the CRT's (0x5AFEF6). */
 void CEcoSector::ReleaseV198Entries(EcoVector &entries)
 {
@@ -429,10 +429,10 @@ void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::EcoVector *e
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x49AAA0 (thiscall, ret 4): PopV198Word, the last word of the index-th record of v198 (see CEcoSector.hpp) */
+/* 0x49AAA0 (thiscall, ret 4): PopV198Word, the last word of the index-th record of wordArrayRecords (see CEcoSector.hpp) */
 uint32_t CEcoSector::PopV198Word(uint32_t index)
 {
-    EcoVector *const record = reinterpret_cast<EcoVector *>(static_cast<uintptr_t>(v198.begin) + static_cast<uintptr_t>(index) * 0x10);
+    EcoVector *const record = reinterpret_cast<EcoVector *>(static_cast<uintptr_t>(wordArrayRecords.begin) + static_cast<uintptr_t>(index) * 0x10);
     if (record->begin == 0)
         return 0;
     if (((record->end - record->begin) & ~1u) == 0)
@@ -558,10 +558,10 @@ uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
     int32_t bestDistance = 0xFFFF;
     uint32_t i = 0;
     for (;;) {
-        const uint32_t begin = v1C8.begin;
+        const uint32_t begin = ownerKeyPairs.begin;
         if (begin == 0)
             break;
-        const int32_t count = static_cast<int32_t>(v1C8.end - begin) >> 3;
+        const int32_t count = static_cast<int32_t>(ownerKeyPairs.end - begin) >> 3;
         if (i >= static_cast<uint32_t>(count))
             break;
         const uint32_t *const pairs = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin));
@@ -570,7 +570,7 @@ uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
             ++i;
             continue;
         }
-        const uint32_t owner = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(v1C8.begin))[i * 2];
+        const uint32_t owner = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(ownerKeyPairs.begin))[i * 2];
         game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[owner];
         game::roles::IBuildingRole *const role = BuildingRoleOf(obj);
         const uint32_t pileKind2 = static_cast<game::simulation::ObjectBase *>(pile)->CallSlot15();
@@ -592,7 +592,7 @@ uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
         if (distance < bestDistance) {
             bestDistance = distance;
             bestId = found;
-            bestOwner = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(v1C8.begin))[i * 2];
+            bestOwner = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(ownerKeyPairs.begin))[i * 2];
         }
         ++i;
     }
@@ -680,7 +680,7 @@ void CC_THISCALL S4R_CEcoSector_ProducePile49D980(game::ecosector::CEcoSector *s
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x49B780 (thiscall, two stack arguments: the pile's id (a1) and the target's id (a2); ret 8; bool in al). The original's EH frame
+/* 0x49B780 (thiscall, two stack arguments: the pile's id (pileId) and the target's id (targetId); ret 8; bool in al). The original's EH frame
    (handler 0x5B5F48, FuncInfo 0x612CC8 with no try block) is not reproduced: its unwind action only covers the event record, which
    has no destructor. 0x41A950 (the target's list append) is CPile::AddReserveEntry. */
 bool game::ecosector::CEcoSector::ProduceEntry(uint32_t pileId, uint32_t targetId)
@@ -719,18 +719,18 @@ uint8_t CC_THISCALL S4R_CEcoSector_ProduceEntry49B780(game::ecosector::CEcoSecto
 }
 
 /* 0x49DA90 (thiscall, one stack argument: a byte; ret 4). Word24(1) (the word at +0x26) is compared (signed) with settlerSlotCount + word20,
-   plus byte1E when the argument is nonzero; the result is true when the word is above that sum. */
-uint8_t game::ecosector::CEcoSector::ExceedsLimit(uint8_t withByte1E)
+   plus limitMargin when the argument is nonzero; the result is true when the word is above that sum. */
+uint8_t game::ecosector::CEcoSector::ExceedsLimit(uint8_t withLimitMargin)
 {
     int32_t sum = static_cast<int32_t>(settlerSlotCount) + static_cast<int32_t>(word20);
-    if (withByte1E != 0)
-        sum += static_cast<int32_t>(byte1E);
+    if (withLimitMargin != 0)
+        sum += static_cast<int32_t>(limitMargin);
     return static_cast<int32_t>(Word24(1)) > sum ? 1 : 0;
 }
 
-uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *self, uint8_t withByte1E)
+uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *self, uint8_t withLimitMargin)
 {
-    const uint8_t result = self->ExceedsLimit(withByte1E);
+    const uint8_t result = self->ExceedsLimit(withLimitMargin);
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -8,7 +8,7 @@
 #include "s4.h"
 #include "game/buildings/CBuildingLists.hpp"
 
-int32_t CC_THISCALL S4R_SearchNearbySites_424940(game::buildings::CBuildingLists *self, int32_t arg1, int32_t arg2, int32_t arg3, int32_t arg4,
-                                                 int32_t arg5, int32_t arg6); /* 0x424940; ret 0x18 */
+int32_t CC_THISCALL S4R_SearchNearbySites_424940(game::buildings::CBuildingLists *self, int32_t centerX, int32_t centerY, int32_t player, int32_t kindCode,
+                                                 int32_t unusedArg5, int32_t ringArgument); /* 0x424940; ret 0x18 */
 
 #endif

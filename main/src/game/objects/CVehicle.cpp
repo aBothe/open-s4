@@ -94,8 +94,8 @@ int CVehicle::HealthFrame()
     if (typeData == nullptr) {
         return 0;
     }
-    /* the divisor at +0x30 of the type data (the type struct is not named; the name is a guess from its use) */
-    const uint32_t divisor = typeData->maxHealth30;
+    /* the divisor at +0x30 of the type data: the XML Hitpoints (the type struct is not named; the name is a guess from its use) */
+    const uint32_t divisor = typeData->hitpoints;
     if (divisor == 0) {
         return 0;
     }
@@ -343,8 +343,8 @@ void game::simulation::CVehicle::ResetCounters()
     const game::RaceKind k = Race();
     const uint32_t index = this->type + 6u * static_cast<unsigned>(k);
     const VehicleTypeData *entry = &VehicleTypeData::At(index);
-    const uint8_t first = entry->byte00;
-    const uint8_t fourth = entry->byte04;
+    const uint8_t first = entry->boards;
+    const uint8_t fourth = entry->ironbars;
     byte74 = first;
     count75 = first;
     byte76 = fourth;
@@ -1043,7 +1043,7 @@ void game::simulation::CVehicle::AddHealthStep(uint32_t foundId)
     if (typeData == nullptr) {
         return;
     }
-    const uint32_t divisor = typeData->maxHealth30;
+    const uint32_t divisor = typeData->hitpoints;
     const uint32_t current = CallGetHealth();
     if (current < divisor) {
         this->health = static_cast<uint8_t>(this->health + *reinterpret_cast<const uint8_t *>(0x00731ED8));

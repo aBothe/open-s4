@@ -29,9 +29,9 @@ int32_t CMapGeneratorHost::Init(uint32_t unused)
     (void)unused;
     Cleanup();
 
-    const int32_t dim = dim14;
-    flag04 = 1;
-    count08 = static_cast<int32_t>(static_cast<uint32_t>(dim) * static_cast<uint32_t>(dim));
+    const int32_t dim = mapSideCells;
+    isInitialized = 1;
+    cellCount = static_cast<int32_t>(static_cast<uint32_t>(dim) * static_cast<uint32_t>(dim));
 
     ResetSubBlock();
 
@@ -42,18 +42,18 @@ int32_t CMapGeneratorHost::Init(uint32_t unused)
     field12C = 0;
     field130 = 0;
     field134 = 0;
-    field0D0 = dim;
+    widthCells = dim;
     field124 = field2C;
-    field12C = dim14;
+    field12C = mapSideCells;
 
-    const uint32_t bytes = static_cast<uint32_t>(count08) << 2;
+    const uint32_t bytes = static_cast<uint32_t>(cellCount) << 2;
     cells138 = static_cast<uint8_t *>(OPERATOR_NEW(bytes));
     __builtin_memset(cells138, 0, bytes);
     cells13C = static_cast<uint8_t *>(OPERATOR_NEW(bytes));
     __builtin_memset(cells13C, 0, bytes);
 
     /* for i = 1 .. count: the byte at 4 * i - 3 of the first array (the +1 byte of dword i - 1) is set to 7 */
-    const int32_t n = count08;
+    const int32_t n = cellCount;
     for (int32_t i = 1; i <= n; ++i)
         cells138[4 * i - 3] = 7;
 
@@ -63,12 +63,12 @@ int32_t CMapGeneratorHost::Init(uint32_t unused)
 /* 0x4F1930 (thiscall, no arguments; ret 0; virtual slot 2) */
 void CMapGeneratorHost::MarkCellsByKindTable()
 {
-    if (flag04 == 0)
+    if (isInitialized == 0)
         return;
 
     uint8_t *kinds = cells138 + 1;
     uint8_t *marks = cells13C + 2;
-    for (int32_t i = 0; i < count08; ++i) {
+    for (int32_t i = 0; i < cellCount; ++i) {
         SetVerticalNibble(i);
         const uint8_t kind = *kinds;
         if ((game::map::Landscape::KindFlags(kind) & 0x10) != 0)
@@ -81,7 +81,7 @@ void CMapGeneratorHost::MarkCellsByKindTable()
 /* 0x4F16F0 (thiscall, no arguments; ret 0; virtual slot 3): the int32 at +0xD0 */
 int32_t CMapGeneratorHost::ReturnField0D0()
 {
-    return this->field0D0;
+    return this->widthCells;
 }
 
 /* 0x4F1700 (thiscall, no arguments; ret 0; virtual slot 4): the int32 at +0x138 */
@@ -214,7 +214,7 @@ static int32_t OffsetDy(uint32_t k)
    values v14 and v24). The cell (4 bytes per cell): byte 0 is the kind, byte 2 holds the marks. */
 bool CMapGeneratorHost::TryPlaceKind(uint32_t x, uint32_t y, uint32_t kind)
 {
-    const uint32_t width = static_cast<uint32_t>(field0D0);
+    const uint32_t width = static_cast<uint32_t>(widthCells);
     if (!(x < width && y < width))
         return false;
 
@@ -285,26 +285,26 @@ bool CC_THISCALL S4R_CMapGeneratorHost_TryPlaceKind(CMapGeneratorHost *self, uin
 }
 
 /* 0x4F1640 (thiscall, one argument: the parameter block; ret 4; returns this). The steps follow the listing: the vtable, then 0x40EAC0
-   on the deco table (thiscall, no arguments, not rebuilt), flag04 and count08 cleared, ResetSubBlock, the parameter block (0x2E
-   dwords) copied to +0x0C, both cell array pointers cleared, dim14 clamped to 0x40 .. 0x400 (signed) and its low six bits cleared,
+   on the deco table (thiscall, no arguments, not rebuilt), isInitialized and cellCount cleared, ResetSubBlock, the parameter block (0x2E
+   dwords) copied to +0x0C, both cell array pointers cleared, mapSideCells clamped to 0x40 .. 0x400 (signed) and its low six bits cleared,
    and field2C clamped to 1 .. 9 (signed). The listing has no EH frame. */
 CMapGeneratorHost *CMapGeneratorHost::Construct(const void *params)
 {
     vtable = 0x005E8DF8u;
     game::simulation::CDecoObjects::Instance().EnsureObjectInfoLoaded(); /* 0x40EAC0 on the deco table */
-    flag04 = 0;
-    count08 = 0;
+    isInitialized = 0;
+    cellCount = 0;
     ResetSubBlock();
     __builtin_memcpy(reinterpret_cast<uint8_t *>(this) + 0x0C, params, 0x2E * 4);
     cells138 = nullptr;
     cells13C = nullptr;
 
-    int32_t dim = dim14;
+    int32_t dim = mapSideCells;
     if (dim < 0x40)
         dim = 0x40;
     else if (dim > 0x400)
         dim = 0x400;
-    dim14 = dim & ~0x3F;
+    mapSideCells = dim & ~0x3F;
 
     if (field2C < 1)
         field2C = 1;
@@ -336,11 +336,11 @@ void CC_THISCALL S4R_CMapGeneratorHost_ResetSubBlock(CMapGeneratorHost *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4F17D0 (thiscall, no arguments; ret 0): the cleanup. Does nothing when flag04 is 0. The second cell array (+0x13C) is deleted
-   first, then the first (+0x138); each pointer is cleared after its delete. Then ResetSubBlock, count08 and flag04 are cleared. */
+/* 0x4F17D0 (thiscall, no arguments; ret 0): the cleanup. Does nothing when isInitialized is 0. The second cell array (+0x13C) is deleted
+   first, then the first (+0x138); each pointer is cleared after its delete. Then ResetSubBlock, cellCount and isInitialized are cleared. */
 void CMapGeneratorHost::Cleanup()
 {
-    if (flag04 == 0)
+    if (isInitialized == 0)
         return;
     if (cells13C != nullptr) {
         OPERATOR_DELETE(cells13C);
@@ -351,8 +351,8 @@ void CMapGeneratorHost::Cleanup()
         cells138 = nullptr;
     }
     ResetSubBlock();
-    count08 = 0;
-    flag04 = 0;
+    cellCount = 0;
+    isInitialized = 0;
 }
 
 void CC_THISCALL S4R_CMapGeneratorHost_Cleanup(CMapGeneratorHost *self)
@@ -362,17 +362,17 @@ void CC_THISCALL S4R_CMapGeneratorHost_Cleanup(CMapGeneratorHost *self)
 }
 
 /* 0x4F1760 (thiscall, one argument i; ret 4). The first array's record i is e (4 bytes, byte 0 is the kind). up is the kind of record
-   i - dim14 when i >= dim14 (signed), otherwise e's kind; down is the kind of record i + dim14 when i < count08 - dim14 (signed),
+   i - mapSideCells when i >= mapSideCells (signed), otherwise e's kind; down is the kind of record i + mapSideCells when i < cellCount - mapSideCells (signed),
    otherwise e's kind. d = up - down; n = 8 when d is 0, else (d >> 1) + 8 (arithmetic shift). The low nibble of byte 2 becomes n. */
 void CMapGeneratorHost::SetVerticalNibble(int32_t i)
 {
     uint8_t *const cells = cells138;
     uint8_t *const e = cells + 4 * i;
     const int32_t kind = e[0];
-    const int32_t dim = dim14;
+    const int32_t dim = mapSideCells;
 
     const int32_t up = (i >= dim) ? cells[4 * (i - dim)] : kind;
-    const int32_t down = (i < count08 - dim) ? cells[4 * (i + dim)] : kind;
+    const int32_t down = (i < cellCount - dim) ? cells[4 * (i + dim)] : kind;
 
     const int32_t d = up - down;
     int32_t n = 8;
@@ -389,11 +389,11 @@ void CC_THISCALL S4R_CMapGeneratorHost_SetVerticalNibble(CMapGeneratorHost *self
 
 /* 0x4F1C60 (thiscall, one argument: the file; ret 4). Four calls of the file's writer 0x404950 (thiscall on the file, five stack
    arguments: kind, sub-kind, data, size, zero; ret 0x14; not rebuilt): kind 1 with the 0x18 bytes at +0x120, kind 0xD with
-   cells138 (count08 * 4 bytes), kind 6 with cells13C (count08 * 4 bytes) and kind 0xDC with the 0x5C bytes at +0xC4. Sub-kind 0 for all. */
+   cells138 (cellCount * 4 bytes), kind 6 with cells13C (cellCount * 4 bytes) and kind 0xDC with the 0x5C bytes at +0xC4. Sub-kind 0 for all. */
 void CMapGeneratorHost::WriteBlocks(io::CMapFile *file)
 {
     const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
-    const uint32_t cellBytes = static_cast<uint32_t>(count08) << 2;
+    const uint32_t cellBytes = static_cast<uint32_t>(cellCount) << 2;
 
     file->WriteBlock(1u, 0u, base + 0x120, 0x18u, 0u);
     file->WriteBlock(0xDu, 0u, cells138, cellBytes, 0u);
