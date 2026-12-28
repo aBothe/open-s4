@@ -6,9 +6,7 @@
 4. Classes: convert one hierarchy at a time to real C++ classes with virtual methods, inheritance, named members, constructors and destructors, without raw vtable writes, slot calls or offset arithmetic. Keep slot order for interfaces shared with engine DLLs, and field layout and class ID for saved classes, checked with static_assert. Done when no exe vtable address is left in the sources.
 5. Constants: write small values in the code (never one the original indexes as a table). Read large tables from the exe file by location. No game data in bulk in the repository.
 6. Own executable: S4Rebuild.exe has its own entry point, imports and resources and loads the engine DLLs itself. Done when the test routes pass without S4_Main.exe ever being mapped as executable.
-
 Alongside: widen the test routes to paths not reached today (docs/open-points.md, section 1), because a wipe test only proves what ran.
-
 Rules: saves stay compatible and seed traces stay identical. Haiku agents for porting; review every port no test reaches. Commit and push at milestones on main. Out of scope: replacing the engine DLLs. If a decision is needed, take the first sensible option and note it.
 
  replace ORIG_ macros by now known symbols. Also look for offsets that can be replaced by member accessors where possible. Map global macros to Instance accessors where possible.
