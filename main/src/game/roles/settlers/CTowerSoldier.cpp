@@ -39,6 +39,7 @@
  *   not logged in a test run: `WalkOrNotify` is not exercised by the test saves; the rest is verified by reading and the gates.
 */
 
+#include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
@@ -272,9 +273,13 @@ int FindRivalTarget(int group, map::MapPosition pos)
     int bestId = -1;
     int bestDistance = 20;
     for (int player = 1; player <= count; ++player) {
+#if S4R_PLAYER_MANACOPTERS
+        /* not in the original: it looks at Dark Tribe players only; others fly only the cheat's manacopters */
+#else
         const int kind = game::CPlayerManager::Info(player).race;
         if (kind != 3)
             continue;
+#endif
         if (static_cast<uint32_t>(game::CPlayerManager::Team(player)) == value)
             continue;
         const int id = game::simulation::FlyingEntityBuckets::Instance().FindNearest(player, 1, x, y, 0);

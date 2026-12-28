@@ -20,6 +20,7 @@
  * loops). The logic is in CLogic.cpp, the sound in CSoundManager.cpp; AI, tiling, script and animals are
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
+#include "game/cheats/PlayerManacopters.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "game/RttiTypes.hpp"
@@ -366,6 +367,19 @@ void CC_CDECL S4R_UpdateCamera()
         return;
     }
     game::map::MapPosition pos = obj->pos; /* x in the low word, y in the high word */
+#if S4R_PLAYER_MANACOPTERS
+    /* not in the original: a player manacopter carries the Held flag and is no IMovingEntity; the view is on its sprite, which is drawn above its cell */
+    if (game::cheats::PlayerManacopters::IsPlayerManacopter(*obj)) {
+        game::CCameraFollow::ViewCellX() = pos.X();
+        game::CCameraFollow::ViewCellY() = pos.Y();
+        const int x = pos.X(), y = pos.Y();
+        const int height = RenderHeightAt(x, y) + game::cheats::PlayerManacopters::SpriteLift(*obj);
+        int viewX = 0, viewY = 0;
+        ObjectCellToView(&x, &y, &height, &viewX, &viewY);
+        engine::IGfxEngine::Current()->SetCameraViewPosition(viewX, viewY);
+        return;
+    }
+#endif
     if ((unsigned)obj->HasFlag(ObjectFlags::Held) || !pos) {
         ViewOnStoredCell();
         return;

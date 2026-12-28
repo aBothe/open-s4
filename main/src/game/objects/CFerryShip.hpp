@@ -177,6 +177,8 @@ public:
     void ReportSubkindCounts(uint32_t flag);
     /* the report block of ReportSubkindCounts: the dword at 0x7945E0 + 4 * index, index 0 to 11 (contiguous; the names are guesses) */
     static uint32_t &ReportWord(unsigned index) { return game::info::CFerryLoadInfo::Instance().values[index]; }
+    /* the panel counter (ReportWord index) that a passenger of this vehicle or settler type adds to, or -1 when none does */
+    static int PanelCounterOfType(uint32_t type);
     /* the dword at 0x7945DC, set to 0x17 before the report (its meaning is not known yet) */
     static uint32_t &ReportKind() { return game::info::CFerryLoadInfo::Instance().kind; }
     /* 0x465110 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CShip::Write (0x4675A0) on this, then

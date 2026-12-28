@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT0_HPP
 #define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT0_HPP
 
+#include "game/cheats/PlayerManacoptersFlag.hpp"
 #include <stdint.h>
 #include "msvc6.h"
 
@@ -14,6 +15,15 @@ class ObjectDrawSlot0 {
 public:
     /* 0x18C160A0 (cdecl, result in al: 1, or 0 when the info block has no data). the fifth and sixth arguments are not read. */
     static uint8_t CC_CDECL Run(uint32_t shadeFactor, int32_t x, int32_t y, uint32_t info, uint32_t unusedFifth, uint32_t unusedSixth);
+
+#if S4R_PLAYER_MANACOPTERS
+    /* queues the selection mark that the info block names at +0x16 (if any) and clears it; for draws that queue none */
+    static void QueueSelectionMark(void *info, int32_t x, int32_t y)
+    {
+        QueueA(static_cast<Info *>(info), x, y); /* the mark */
+        QueueB(static_cast<Info *>(info), x, y); /* the health in its middle */
+    }
+#endif
 
 private:
     /* the info block the caller passes; only these fields are read or written */

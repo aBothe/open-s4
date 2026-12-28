@@ -7,6 +7,7 @@
 #ifndef S4R_GAME_FLYINGENTITYBUCKETS_HPP
 #define S4R_GAME_FLYINGENTITYBUCKETS_HPP
 
+#include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "msvc6.h"
 
 namespace io {
@@ -78,6 +79,12 @@ public:
        sub = word +0x0C, id = word +0x08; lastSpawnedId = that id), then the 18 heads and the 18 counts as ints. A stream failure
        (ios_base::failure) is caught and traced as "output defect". Implemented in FlyingEntityBuckets_Load.cpp. */
     void Load(io::CMapFile &file);
+#if S4R_PLAYER_MANACOPTERS
+
+    /* not in the original (the cheat "!manacopter"): true when an entity of the sub-kind, of any owner, is less
+       than the hex distance away from (x, y) */
+    bool IsNear(int sub, int x, int y, int distance);
+#endif
 };
 
 }

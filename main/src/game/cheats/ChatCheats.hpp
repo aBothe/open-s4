@@ -2,6 +2,7 @@
 #ifndef S4R_CHATCHEATS_HPP
 #define S4R_CHATCHEATS_HPP
 
+#include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "msvc6.h"
 
 namespace game::simulation {
@@ -36,6 +37,11 @@ public:
     }
 
 private:
+#if S4R_PLAYER_MANACOPTERS
+    /* not in the original (the cheat "!manacopter") */
+    static void SpawnManacopter();
+#endif
+
     static inline bool s_instantBuilding = false;
     static inline bool s_godMode = false;
 };

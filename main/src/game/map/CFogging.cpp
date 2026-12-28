@@ -7,6 +7,7 @@
  */
 
 /* CFogging.cpp - the rebuilt methods of CFogging (CFogging.hpp) */
+#include "game/cheats/PlayerManacopters.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/map/TileRecord.hpp"
@@ -837,6 +838,14 @@ void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
     const uint32_t bit = (1u << obj->Player()) >> 1;
     if ((owner & bit) == 0)
         return;
+#if S4R_PLAYER_MANACOPTERS
+    /* not in the original: the player's manacopter sees what it flies over */
+    if (game::cheats::PlayerManacopters::IsPlayerManacopter(*obj)) {
+        if (posX >= 2 && posY >= 2)
+            SightRing(posX, posY, game::cheats::PlayerManacopters::kSightLevel);
+        return;
+    }
+#endif
     if (obj->HasNoFlag(ObjectFlags::Bit25))
         return;
 

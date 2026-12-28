@@ -4,6 +4,7 @@
 
    The searches return the object id of the target (0 or -1 for none). The "far" ones also write the packed position
    (y << 16) + x to walk to. */
+#include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "s4.h"
 #include "msvc6_runtime.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
@@ -43,7 +44,9 @@ namespace {
 
 /* the sub-kind of the flying entities that the searches look for (FlyingEntityBuckets), and the race that owns them */
 constexpr int kFlyingTargetSub = 1;
+#if !S4R_PLAYER_MANACOPTERS
 constexpr int32_t kRaceWithFlyingTargets = static_cast<int32_t>(game::RaceKind::DarkTribe);
+#endif
 /* the ring steps 1 to 6 are the neighbours, 7 to 18 the second ring (entries of WalkTables::RingOffsets) */
 constexpr int kFirstRingEnd = 7;
 constexpr int kSecondRingEnd = 19;
@@ -205,7 +208,7 @@ int32_t CWarriorBehavior::FindRangedTarget(ObjectBase *settler)
     return best;
 }
 
-/* 0x47C2B0 (thiscall, the settler; ret 4). FindRangedTarget, then the nearest flying entity of an enemy Dark Tribe player
+/* 0x47C2B0 (thiscall, the settler; ret 4). FindRangedTarget, then the nearest flying entity of an enemy Dark Tribe player (with S4R_PLAYER_MANACOPTERS: of any enemy)
    inside the maximum distance. The flying one wins unless the ranged target has a class priority above 3. */
 int32_t CWarriorBehavior::FindRangedOrFlyingTarget(ObjectBase *settler)
 {
@@ -219,8 +222,13 @@ int32_t CWarriorBehavior::FindRangedOrFlyingTarget(ObjectBase *settler)
     if (game::CPlayerManager::NumPlayers() < 1)
         return ranged;
     for (int player = 1; player <= game::CPlayerManager::NumPlayers(); ++player) {
+#if S4R_PLAYER_MANACOPTERS
+        /* not in the original: it looks at Dark Tribe players only; others fly only the cheat's manacopters */
+        if (game::ai::AIMaskTables::IsAllied(player, ownBit))
+#else
         if (game::info::CPlayerInfo::Record(player).race != kRaceWithFlyingTargets
-            || (game::ai::AIMaskTables::PlayerMasks()[player] & ownBit) != 0)
+            || game::ai::AIMaskTables::IsAllied(player, ownBit))
+#endif
             continue;
         const int id = game::simulation::FlyingEntityBuckets::Instance().FindNearest(player, kFlyingTargetSub, x, y, 0);
         if (id == 0)
@@ -308,7 +316,7 @@ int32_t CWarriorBehavior::FindFarTarget(ObjectBase *settler, uint32_t *outPos)
 }
 
 /* 0x47C950 (thiscall, the settler and the out position; ret 8). FindFarTarget, then the flying entities of the enemy Dark
-   Tribe players inside the far range: a flying one, when there is one, wins and its position goes to the out position (which
+   Tribe players (with S4R_PLAYER_MANACOPTERS: of all enemies) inside the far range: a flying one, when there is one, wins and its position goes to the out position (which
    is not checked for null there). */
 int32_t CWarriorBehavior::FindFarOrFlyingTarget(ObjectBase *settler, uint32_t *outPos)
 {
@@ -321,8 +329,13 @@ int32_t CWarriorBehavior::FindFarOrFlyingTarget(ObjectBase *settler, uint32_t *o
     if (game::CPlayerManager::NumPlayers() < 1)
         return ground;
     for (int player = 1; player <= game::CPlayerManager::NumPlayers(); ++player) {
+#if S4R_PLAYER_MANACOPTERS
+        /* not in the original: it looks at Dark Tribe players only; others fly only the cheat's manacopters */
+        if (game::ai::AIMaskTables::IsAllied(player, ownBit))
+#else
         if (game::info::CPlayerInfo::Record(player).race != kRaceWithFlyingTargets
-            || (game::ai::AIMaskTables::PlayerMasks()[player] & ownBit) != 0)
+            || game::ai::AIMaskTables::IsAllied(player, ownBit))
+#endif
             continue;
         const int id = game::simulation::FlyingEntityBuckets::Instance().FindNearest(player, kFlyingTargetSub, x, y, 0);
         if (id == 0)

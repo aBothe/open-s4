@@ -823,6 +823,12 @@ void CC_THISCALL S4R_CFerryShip_EraseEntry(game::simulation::CFerryShip *self, u
     S4R_NO_TAIL_JUMP();
 }
 
+int game::simulation::CFerryShip::PanelCounterOfType(uint32_t type)
+{
+    const uint32_t index = type - 4u;
+    return index < 0x3Cu ? kReportWordOfSubkind[index] : -1;
+}
+
 /* 0x466500 (thiscall, one stack argument: the flag; ret 4; virtual slot 37): ReportSubkindCounts, see CFerryShip.hpp. The SEH frame
    is not reproduced (no catch block in the original). The event is built the way the constructor of CEvn_Event expands. */
 void game::simulation::CFerryShip::ReportSubkindCounts(uint32_t flag)
@@ -851,10 +857,7 @@ void game::simulation::CFerryShip::ReportSubkindCounts(uint32_t flag)
         const FerryEntry *const entry = first + i;
         if (entry->flag == 0)
             continue;
-        const uint32_t sub = entry->subkind - 4u;
-        if (sub >= 0x3Cu)
-            continue;
-        const int reportWord = kReportWordOfSubkind[sub];
+        const int reportWord = PanelCounterOfType(entry->subkind);
         if (reportWord >= 0)
             ReportWord(static_cast<unsigned>(reportWord)) += static_cast<uint32_t>(entry->count);
     }

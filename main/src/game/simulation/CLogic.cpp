@@ -15,6 +15,7 @@
  * original. Everything here is part of the synchronised simulation, so the random numbers are drawn
  * exactly as the original draws them.
  */
+#include "game/cheats/PlayerManacopters.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "msvc6_vector.h"
@@ -229,6 +230,10 @@ void CLogic::UpdateCursor()
                 shape = alt ? engine::CursorShape::Walk : engine::CursorShape::Sword;
             else
                 shape = alt ? engine::CursorShape::Walk : engine::CursorShape::Cart;
+#if S4R_PLAYER_MANACOPTERS
+        } else if (game::cheats::PlayerManacopters::IsPlayerManacopter(*target)) {
+            shape = alt ? engine::CursorShape::Walk : engine::CursorShape::Sword; /* not in the original: the ferry ship's cursor */
+#endif
         }
     }
     const engine::CursorShape now = engine::IGfxEngine::Current()->GetCursorShape();

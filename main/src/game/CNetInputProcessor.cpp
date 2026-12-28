@@ -4,6 +4,7 @@
  *        dispatch, virtual slot 0 of that vtable (Process, 0x004B7BB0).
  */
 
+#include "game/cheats/PlayerManacopters.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/roles/buildings/CWorkshopBuildingRole.hpp"
@@ -195,6 +196,11 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         break;
     }
     case engine::EvnEventType::kUnloadVehicle: { /* slot 8 */
+#if S4R_PLAYER_MANACOPTERS
+        /* not in the original: the unload button of a player manacopter */
+        if (game::cheats::PlayerManacopters::TakeUnload(wParam))
+            break;
+#endif
         ObjectBase *obj = CObjectList::VehicleWithField14Bit2000000(wParam);
         if (obj != nullptr)
             reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(obj, 38))(obj);
@@ -231,8 +237,15 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         void *block = reinterpret_cast<void *>(static_cast<uintptr_t>(event->logic18));
         ::CGroupMgr *const mgr = ::CGroupMgr::Current();
         const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
-        mgr->CallDispatchTasks(static_cast<int32_t>(count), static_cast<const uint16_t *>(block), wParam & 0xFFFFu,
-                               static_cast<uint32_t>(static_cast<int32_t>(wParam) >> 16), lParam);
+        uint32_t x = wParam & 0xFFFFu;
+        uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(wParam) >> 16);
+#if S4R_PLAYER_MANACOPTERS
+        /* not in the original: the orders of the player's own manacopters (and boarding them) */
+        const uint32_t left = game::cheats::PlayerManacopters::TakeMoveOrder(static_cast<uint16_t *>(block), count, x, y, sender);
+#else
+        const uint32_t left = count;
+#endif
+        mgr->CallDispatchTasks(static_cast<int32_t>(left), static_cast<const uint16_t *>(block), x, y, lParam);
         msvc6::OperatorDelete(block);
         break;
     }

@@ -6,6 +6,7 @@
    check on the object table entry. The counterparts 0x46F540 (count down and remove) and 0x46F440 are not rebuilt.
    Checked: checkrets 0 mismatches; romans1 seed trace identical on every compared line with the hook left out (6 compared; the trace line
    count varies between runs). random-map.ps1 runs through. Not logged in a test run. */
+#include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "s4.h"
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -44,6 +45,24 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
     } while (id != 0);
     return result;
 }
+
+#if S4R_PLAYER_MANACOPTERS
+/* not in the original: see the header */
+bool FlyingEntityBuckets::IsNear(int sub, int x, int y, int distance)
+{
+    /* owner 0 (none) and the players 1 to 8, each with two sub-kinds */
+    constexpr int kOwnerSlots = sizeof(heads) / sizeof(heads[0]) / 2;
+    for (int owner = 0; owner < kOwnerSlots; ++owner) {
+        for (uint32_t id = heads[sub + 2 * owner]; id != 0;) {
+            const MovingEntity *object = static_cast<MovingEntity *>(CObjectList::Instance()[id]);
+            if (game::map::HexDistance(object->pos.X() - x, object->pos.Y() - y) < distance)
+                return true;
+            id = object->nextListId;
+        }
+    }
+    return false;
+}
+#endif
 
 /* 0x46F280 (thiscall, five stack arguments: kind, lo, hi, owner, flag; ret 0x14; returns al). See the header. The ids come from
    CObjectList::AllocId (rebuilt, member); CManakopter::Construct (0x46F6C0) is rebuilt; Insert (0x46F3F0) is rebuilt; the AI manager's slot 11

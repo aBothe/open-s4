@@ -3,6 +3,7 @@
  * (Pieces.hpp): the delayed draw of a cell (0x18C12D92..0x18C12DEA), the column advance, the row's extra list
  * (0x18C12E15..0x18C12F74), the row advance and the single object after the map (0x18C12F92..0x18C13010).
  */
+#include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "engine/gfxengine/ObjectProcSlot.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxObjectBlock.hpp"
@@ -19,6 +20,7 @@
 #include "engine/gfxengine/GfxLayerAccess.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot0.hpp"
 
 namespace engine::gfxengine::drawobjects {
 
@@ -93,6 +95,10 @@ void DrawExtras(Frame &f)
         } else {
             Slot<DrawProc>(ObjectProcSlot::MapObject)(visibility, fixedX, fixedY, record);
         }
+#if S4R_PLAYER_MANACOPTERS
+        /* not in the original: these draws queue no selection mark, which the player's manacopters have */
+        objectdraw::ObjectDrawSlot0::QueueSelectionMark(record, fixedX, fixedY);
+#endif
     }
 }
 

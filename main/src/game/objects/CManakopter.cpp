@@ -5,6 +5,7 @@
  *   `src/game/objects/CManakopter.cpp` (with `CManakopter.hpp`)
  *   CManakopter::TakeDamage (0x46FE90, virtual slot 8 of 0x5CBBE4). Calls ObjectBase::SubHealth (0x4728D0, rebuilt).
  */
+#include "game/cheats/PlayerManacopters.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
@@ -389,6 +390,9 @@ void CManakopter::Delete()
 {
 
     S4R_Trace(reinterpret_cast<const char *>(0x0062C69Cu), static_cast<int>(id));
+#if S4R_PLAYER_MANACOPTERS
+    game::cheats::PlayerManacopters::OnDelete(*this); /* not in the original */
+#endif
     while (listBegin != nullptr && listEnd - listBegin != 0)
     {
         SettlerEntry *last = listEnd - 1;
@@ -488,6 +492,9 @@ void CManakopter::Slot25()
             goto afterSteps;
         }
         RegisterForLogicUpdate(10);
+#if S4R_PLAYER_MANACOPTERS
+        game::cheats::PlayerManacopters::OnLanded(*this); /* not in the original */
+#endif
         /* the cell at the new position: when its flag 4 is set, the health takes the byte at 0x732C78 */
         {
             const uint32_t cellX = packed & 0xFFFFu;

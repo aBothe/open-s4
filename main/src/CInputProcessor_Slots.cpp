@@ -7,6 +7,9 @@
  *   SetOrderArgument (0x4ACB10, slot 168): this+0x14 = the dword at the argument's +8, returns true.
  *   All are thiscall with one stack argument (ret 4).
  */
+#include "game/cheats/PlayerManacoptersFlag.hpp"
+#include "game/cheats/PlayerManacopters.hpp"
+#include "game/info/CFerryLoadInfo.hpp"
 #include "game/BuildSpotIcon.hpp"
 #include "game/BuildSiteMarkers.hpp"
 #include "game/objects/TypeByteTable.hpp"
@@ -866,6 +869,13 @@ void CInputProcessor::DispatchSelectedKind()
             slot37();
         }
         break;
+#if S4R_PLAYER_MANACOPTERS
+    case simulation::ObjectKind::FlyingEntity: /* not in the original: a player manacopter shows the ferry ship's panel */
+        if (cheats::PlayerManacopters::IsPlayerManacopter(*obj)) {
+            RegisterWithFlag(flag, reinterpret_cast<const void *>(&cheats::PlayerManacopters::ReportPanel), &game::info::CFerryLoadInfo::Instance());
+        }
+        break;
+#endif
     case simulation::ObjectKind::Building:
         if (engine::IEventEngine::Current() != nullptr) {
             game::roles::IBuildingRole *role = static_cast<simulation::CBuilding *>(obj)->role;
@@ -1192,6 +1202,24 @@ bool CInputProcessor::SelectNextVehicle(const engine::CEvn_Event *event)
     if (event == nullptr) {
         return false;
     }
+#if S4R_PLAYER_MANACOPTERS
+    /* not in the original: the next ship button of the panel of a player manacopter */
+    if (event->lParam == 0 && HasSelection()) {
+        const uint32_t selectedId = FirstSelectedId();
+        ObjectBase *selected = CObjectList::Instance()[selectedId];
+        if (selected != nullptr && cheats::PlayerManacopters::IsPlayerManacopter(*selected)) {
+            const uint32_t nextId = cheats::PlayerManacopters::NextAfter(selectedId, LocalPlayerIndex());
+            ClearIds();
+            NotifySelectionReset(0);
+            ObjectBase *next = CObjectList::Instance()[nextId];
+            selectedIds.PushBack(static_cast<uint16_t>(nextId));
+            next->AddFlag(ObjectFlags::Selected);
+            simulation::CLogic::Current()->ClearPanelRefresh();
+            DispatchSelectedKind();
+            return false;
+        }
+    }
+#endif
     ObjectBase *obj = nullptr;
     uint32_t word = 0;
     uint32_t firstId = 0;
@@ -1569,7 +1597,17 @@ bool CInputProcessor::PickTileObjects(const engine::CEvn_Event &event)
             lastObject = nullptr;
         }
     }
-    /* the original compares the vector's first pointer with itself here: the size is always zero, so 0x4AEBE0 is not called */
+    /* 0x4B08A7: of the accepted objects, 0x4AEBE0 picks the one drawn at the position */
+    if (picked.last != picked.first) {
+        cur = CObjectList::Instance()[FindCandidateAt(&picked, x, y)];
+    }
+#if S4R_PLAYER_MANACOPTERS
+    /* not in the original: a manacopter is in no cell, and it is drawn over whatever is there */
+    const uint32_t manacopter = game::cheats::PlayerManacopters::FindAt(x, y, player);
+    if (manacopter != 0) {
+        cur = CObjectList::Instance()[manacopter];
+    }
+#endif
     if (cur != nullptr) {
         game::CCameraFollow::FollowId() = cur->id;
         game::CCameraFollow::FollowTag() = static_cast<int>(static_cast<uint32_t>(cur->serial));
@@ -1599,7 +1637,19 @@ bool CInputProcessor::SelectAtPosition(const engine::CEvn_Event &event)
             /* 0x4A97C0 (boundary; cdecl, one argument; ret 0) */
             boxObjectKey = ObjectValueOfId(static_cast<int32_t>(id));
             boxMode = 2;
-            const ObjectBase *object = CObjectList::Instance()[id];
+            ObjectBase *object = CObjectList::Instance()[id];
+#if S4R_PLAYER_MANACOPTERS
+            /* not in the original: a manacopter is in no cell, so the search around it would select nothing */
+            if (game::cheats::PlayerManacopters::IsPlayerManacopter(*object)) {
+                selectedIds.PushBack(static_cast<uint16_t>(id));
+                object->AddFlag(ObjectFlags::Selected);
+                boxObjectKey = 0;
+                boxMode = 0;
+                simulation::CLogic::Current()->ClearPanelRefresh();
+                DispatchSelectedKind();
+                return true;
+            }
+#endif
             BoxSector() = TileAt(MapSize() * static_cast<uint32_t>(object->pos.Y()) + static_cast<uint32_t>(object->pos.X())).Sector();
             BoxAllIterations() = event.wParam & 0x10u;
             /* 0x4AEFD0 (boundary; thiscall, the x and y arguments; ret 8) */
@@ -2870,6 +2920,14 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
     const uint32_t player = LocalPlayerIndex();
     const int8_t *spiral = game::CellOffsetTable::Steps();
 
+#if S4R_PLAYER_MANACOPTERS
+    /* not in the original: the player's manacopters are over everything and in no cell */
+    const uint32_t manacopter = game::cheats::PlayerManacopters::FindAt(x, y, player);
+    if (manacopter != 0) {
+        return manacopter;
+    }
+
+#endif
     const uint32_t countA = static_cast<uint32_t>(game::CellOffsetTable::StepCount()) + 1u;
     for (uint32_t i = 0; i < countA; ++i, spiral += 4) {
         const int32_t nx = x + spiral[-1];

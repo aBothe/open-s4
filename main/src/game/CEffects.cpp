@@ -7,6 +7,8 @@
  */
 
 #include "s4.h"
+#include "game/cheats/PlayerManacopters.hpp"
+#include "game/objects/DrawRecord.hpp"
 #include "game/CEffects.hpp"
 #include "game/CGameClock.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -1346,6 +1348,15 @@ uint32_t CEffects::PopRing()
         const int32_t age = static_cast<int32_t>(tick - static_cast<uint32_t>(entry.startTick));
         reinterpret_cast<DrawFn>(entry.drawHandler)(&entry, reinterpret_cast<void *>(kRecordOutputAddr), age);
     }
+#if S4R_PLAYER_MANACOPTERS
+    /* not in the original: the selection mark of the player's manacopters, with their health as for ships. The record is reused and
+       the renderer queues both for every effect, so they are set for each entry. */
+    simulation::DrawRecord &record = *reinterpret_cast<simulation::DrawRecord *>(kRecordOutputAddr);
+    uint8_t healthFrame = 0;
+    const bool selected = cheats::PlayerManacopters::IsSelectedBody(index, healthFrame);
+    record.selectionMark = selected ? simulation::SelectionMark::Ship : simulation::SelectionMark::None;
+    record.frame = selected ? healthFrame : 0;
+#endif
     CEffects::PopPosX() = static_cast<uint32_t>(entry.x);
     CEffects::PopPosY() = static_cast<uint32_t>(entry.y);
     return kRecordOutputAddr;

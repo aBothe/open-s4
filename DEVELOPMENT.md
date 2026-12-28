@@ -33,6 +33,8 @@ The launcher starts the game suspended and loads `S4Rebuild.dll` into it. The DL
 
 What the DLL does is logged to `S4Rebuild.log` next to it. Set `S4REBUILD=0` to install nothing, so the original code runs; this is useful for comparing `Log\TraceNNN.txt` between the two.
 
+The player manacopters (the chat cheat `!manacopter`, not in the original) are built in by default and can be disabled at build time: in PowerShell set `$env:S4R_DEFINES='-DS4R_PLAYER_MANACOPTERS=0'` before `build.cmd` (`main\src\game\cheats\PlayerManacoptersFlag.hpp`). A change of the defines recompiles everything; clear the variable to get the default again.
+
 ## Network log
 `S4REBUILD_NETLOG=1` adds lines that start with `net` to `S4Rebuild.log`: the game's own traces, every packet (queued, on the wire, received, acknowledged), the measured latency of each player, why a tick is held back, and once a second the frames and ticks run and how late they were. `launcher\S4Rebuild-netlog.cmd` starts the game with it, `launcher\S4Rebuild-original.cmd` starts the original code for a control run; copy them next to `S4Rebuild.exe`. The clocks of two PCs differ, so match their logs by sequence and tick numbers.
 

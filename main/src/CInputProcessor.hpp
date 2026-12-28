@@ -354,8 +354,8 @@ public:
     /* 0x4B0770 (table entry; thiscall, one stack argument; ret 4; true): the ring of 0x66E6ED (count + 1 entries, count = the word at
        0x66E5C6) around the packed position of the argument (x low, y high). Each tile inside the map with an icon-table entry (0x681E08)
        is an object: kind 0x80 is taken, else an object of the local player with kind 1, 2 or 4 is taken into a local vector (msvc6::Vector
-       of uint16). A tile of 0 records its position in the globals 0xA1826C/0xA18270 and keeps the last object. The search through 0x4AEBE0
-       after the loop is never reached in this binary (the size test compares the vector's first with itself). The object that ends the
+       of uint16). A tile of 0 records its position in the globals 0xA1826C/0xA18270 and keeps the last object. When objects were accepted, 0x4AEBE0
+       picks one of them after the loop. That object, or else the one that ends the
        loop sets the globals 0xA18262 (word +8) and 0xA18264 (dword +4), or both zero with 0xA1826C/0xA18270 = x, y; the selection mode = Selection. */
     bool PickTileObjects(const engine::CEvn_Event &event);
     /* 0x4AC900 (table entry; thiscall, one stack argument; ret 4; true): ClearIds; when this+0xC is zero, 0x4AED70 (boundary; thiscall,

@@ -9,6 +9,7 @@
    range20, farRange, classPriority[15]. The first four are original handler addresses. Open point: 0x47B4C0 is stored as
    canSearch in most states, but CWarriorBehavior.hpp names it BlockInfluenceAboveTeam (a stdcall helper), which does not fit
    a canSearch of this shape; the words are copied as the listing stores them. */
+#include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "s4.h"
 #include "game/roles/CWarriorBehavior.hpp"
 
@@ -41,11 +42,30 @@ constexpr uint32_t kInitialRecordWords[21][25] = {
     /* state 20 */ {0x0047B4C0, 0x0047B570, 0x0047C3F0, 0x0047CAA0, 0x00000003, 0x0202BF03, 0x00000000, 0x00000004, 0x0000000A, 0x0000000F, 0x00000000, 0x00000000, 0x00000006, 0x00000006, 0x00000005, 0x00000004, 0x00000005, 0x00000002, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000001},
 };
 
+#if S4R_PLAYER_MANACOPTERS
+/* the warrior states of the race soldiers with a ranged weapon (CWarriorBehavior::Init maps the kinds to them) */
+constexpr int kBlowgunWarriorState = 0x11;
+constexpr int kBackpackCatapultistState = 0x14;
+
+/* the searches that include flying entities, as the bowmen (state 3) have them */
+constexpr uint32_t kFindRangedOrFlyingTarget = 0x0047C2B0;
+constexpr uint32_t kFindFarOrFlyingTarget = 0x0047C950;
+#endif
+
 }
 
 void CWarriorBehavior::InitRecordTable()
 {
     __builtin_memcpy(reinterpret_cast<void *>(0x00778A68), kInitialRecordWords, sizeof kInitialRecordWords);
+#if S4R_PLAYER_MANACOPTERS
+    /* not in the original: blowgun warriors and backpack catapultists attack flying entities too, such as the cheat's manacopters */
+    Record *const records = reinterpret_cast<Record *>(0x00778A68);
+    const int flyingAwareStates[] = {kBlowgunWarriorState, kBackpackCatapultistState};
+    for (const int state : flyingAwareStates) {
+        records[state].findNear = reinterpret_cast<decltype(Record::findNear)>(kFindRangedOrFlyingTarget);
+        records[state].findFar = reinterpret_cast<decltype(Record::findFar)>(kFindFarOrFlyingTarget);
+    }
+#endif
 }
 
 }
