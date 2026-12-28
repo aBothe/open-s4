@@ -9,8 +9,8 @@
  *   +0x10 outBase:     the start of the output (Finish returns out - outBase)
  *   +0x14 accumulator: the bits not yet written, most significant bit first
  *   +0x18 bits:        the number of bits in accumulator
- * Rebuilt: 0x19C04DB0 (EmitRun), 0x19C050C0 (AddBits), 0x19C05130 (Finish). Called by address (not rebuilt yet):
- * 0x19C04BB0 (the block header) and 0x19C04CE0 (the literals, counted in the counts).
+ * Rebuilt: 0x19C04BB0 (WriteBlockHeader), 0x19C04CE0 (EmitLiterals), 0x19C04DB0 (EmitRun), 0x19C050C0 (AddBits),
+ * 0x19C05130 (Finish). WriteBlockHeader calls 0x19C048B0 (the code lengths, not rebuilt yet) by address.
  */
 #ifndef S4R_ENGINE_MAPACCESS_MAPACCESSPACKEDENCODER_HPP
 #define S4R_ENGINE_MAPACCESS_MAPACCESSPACKEDENCODER_HPP
@@ -63,13 +63,14 @@ public:
      * accumulator, a byte at a time */
     int32_t Finish();
 
-private:
-    /* 0x19C04BB0 (thiscall, no arguments; ret 0): the block header; called when blockLeft is not positive */
+    /* 0x19C04BB0 (thiscall, no arguments; ret 0): the block header. Sets blockLeft to 2 and counts it, writes the code of
+     * the new-table symbol (0x110), then the 16 code lengths as unary deltas (the lengths come from 0x19C048B0) */
     void WriteBlockHeader();
 
-    /* 0x19C04CE0 (thiscall, two arguments: src, count; ret 8): the literal bytes, each counted */
+    /* 0x19C04CE0 (thiscall, two arguments: src, count; ret 8): the literal bytes, each one a symbol (EmitSymbol) */
     void EmitLiterals(const uint8_t *src, uint32_t count);
 
+private:
     /* counts and writes one symbol with its code (the inline part of the listing's symbol writes) */
     void EmitSymbol(uint32_t symbol);
 
@@ -96,6 +97,8 @@ void CC_THISCALL S4R_MapAccessPackedEncoder_EmitRun(MapAccessPackedEncoder *self
                                                     uint32_t matchLengthMinusFour, uint32_t distanceValue); /* 0x19C04DB0 (thiscall, ret 0x10) */
 MapAccessPackedEncoder *CC_THISCALL S4R_MapAccessPackedEncoder_AddBits(MapAccessPackedEncoder *self, int32_t length, uint32_t value); /* 0x19C050C0 (thiscall, ret 8) */
 int32_t CC_THISCALL S4R_MapAccessPackedEncoder_Finish(MapAccessPackedEncoder *self); /* 0x19C05130 (thiscall, ret 0) */
+void CC_THISCALL S4R_MapAccessPackedEncoder_WriteBlockHeader(MapAccessPackedEncoder *self); /* 0x19C04BB0 (thiscall, ret 0) */
+void CC_THISCALL S4R_MapAccessPackedEncoder_EmitLiterals(MapAccessPackedEncoder *self, const uint8_t *src, uint32_t count); /* 0x19C04CE0 (thiscall, ret 8) */
 
 } /* namespace mapaccess */
 } /* namespace engine */

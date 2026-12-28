@@ -280,6 +280,7 @@ Block_198132C9:
     object = (scratch != nullptr) ? ConstructRecord(scratch) : nullptr;
     CallPlannerBase19801F50(this, PointerAsWord(object), 5);
     keyPlusOne = key + 1;
+    registry = NodeRegistryOf(this);       /* 0x19813390 re-reads [esi+0x2c] after the base call */
     found = registry->FindIdOfKindBNode(configuredValue, 4, keyPlusOne, 0, 0, idOrNone);
     if (found != 0)
         goto Block_1981340B;

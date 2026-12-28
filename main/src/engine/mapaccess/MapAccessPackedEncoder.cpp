@@ -1,9 +1,9 @@
 /*
  * MapAccessPackedEncoder.cpp - the bit writer of the packed format as MapAccess.dll has it (engine::mapaccess::
- * MapAccessPackedEncoder, header MapAccessPackedEncoder.hpp). Listings: 0x19C04DB0 (EmitRun), 0x19C050C0 (AddBits),
- * 0x19C05130 (Finish). The writer keeps its bits in an accumulator, most significant bit first, and writes two bytes
- * whenever 16 or more bits wait. Every symbol written is counted in the counts and the block header is written when
- * blockLeft runs out (0x19C04BB0, called by address).
+ * MapAccessPackedEncoder, header MapAccessPackedEncoder.hpp). Listings: 0x19C04BB0 (WriteBlockHeader), 0x19C04CE0
+ * (EmitLiterals), 0x19C04DB0 (EmitRun), 0x19C050C0 (AddBits), 0x19C05130 (Finish). The writer keeps its bits in an
+ * accumulator, most significant bit first, and writes two bytes whenever 16 or more bits wait. Every symbol written is
+ * counted in the counts and the block header is written when blockLeft runs out.
  */
 #include "msvc6.h"
 #include "engine/mapaccess/MapAccessPackedSymbol.hpp"
@@ -16,13 +16,10 @@ namespace mapaccess {
 
 namespace {
 
-/* 0x19C04BB0 (thiscall, ret 0): the block header */
-typedef void(CC_THISCALL *WriteBlockHeaderFunction)(MapAccessPackedEncoder *self);
-/* 0x19C04CE0 (thiscall, ret 8): the literal bytes (src, count) */
-typedef void(CC_THISCALL *EmitLiteralsFunction)(MapAccessPackedEncoder *self, const uint8_t *src, uint32_t count);
-
-const uintptr_t kWriteBlockHeaderAddress = 0x19C04BB0;
-const uintptr_t kEmitLiteralsAddress = 0x19C04CE0;
+/* 0x19C048B0 (thiscall, one argument: the 16 code lengths written out; ret 4; ecx = the code table): the code lengths.
+   Open (not rebuilt yet), called by address from WriteBlockHeader */
+typedef void(CC_THISCALL *CodeLengthsFunction)(MapAccessPackedCodeTable *codeTable, int32_t *lengths);
+const uintptr_t kCodeLengthsAddress = 0x19C048B0;
 /* the table of the match lengths (12-byte entries): by (length - 8) / 2 for the medium lengths, by (length - 0x26) / 32 for the long */
 const uintptr_t kMatchEntriesAddress = 0x19C094A8;
 /* the table of the distances (8-byte entries), by the distance's top bits */
@@ -144,15 +141,36 @@ void MapAccessPackedEncoder::FlushTwoBytes()
     accumulator <<= 16;
 }
 
-/* 0x19C04BB0 and 0x19C04CE0 are called by address (see the header) */
+/* 0x19C04BB0 (thiscall, ret 0). The listing: blockLeft = 2, then the usual decrement and check (the header is written
+ * again only when blockLeft is not positive, which the counter never is here); counts[0x110]++; the code of symbol 0x110
+ * is written; the code lengths come from 0x19C048B0 into 16 dwords; then for each length, the unary delta
+ * (length - previous + 1) is written as the value 1 in that many bits (previous starts at 0). */
 void MapAccessPackedEncoder::WriteBlockHeader()
 {
-    reinterpret_cast<WriteBlockHeaderFunction>(kWriteBlockHeaderAddress)(this);
+    *blockLeft = 2;
+    --*blockLeft;
+    if (*blockLeft <= 0)
+        WriteBlockHeader();
+    counts[kPackedNewTable] += 1;
+    const MapAccessPackedCode &newTableCode = codeTable->table[kPackedNewTable];
+    AddBits(newTableCode.length, newTableCode.code);
+
+    int32_t lengths[16];
+    reinterpret_cast<CodeLengthsFunction>(kCodeLengthsAddress)(codeTable, lengths);
+    int32_t previous = 0;
+    for (int index = 0; index < 16; index++) {
+        int32_t delta = lengths[index] - previous + 1;
+        AddBits(delta, 1);
+        previous = lengths[index];
+    }
 }
 
+/* 0x19C04CE0 (thiscall, ret 8). The listing: for each byte, blockLeft is decremented (the header when it is not positive),
+ * the byte's count is incremented and its code is written. The same as EmitSymbol with the byte as the symbol. */
 void MapAccessPackedEncoder::EmitLiterals(const uint8_t *src, uint32_t count)
 {
-    reinterpret_cast<EmitLiteralsFunction>(kEmitLiteralsAddress)(this, src, count);
+    for (uint32_t index = 0; index < count; index++)
+        EmitSymbol(src[index]);
 }
 
 
@@ -178,6 +196,21 @@ int32_t CC_THISCALL S4R_MapAccessPackedEncoder_Finish(engine::mapaccess::MapAcce
     int32_t result = self->Finish();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x19C04BB0: MapAccessPackedEncoder::WriteBlockHeader (thiscall, ret 0) */
+void CC_THISCALL S4R_MapAccessPackedEncoder_WriteBlockHeader(engine::mapaccess::MapAccessPackedEncoder *self)
+{
+    self->WriteBlockHeader();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x19C04CE0: MapAccessPackedEncoder::EmitLiterals (thiscall, ret 8) */
+void CC_THISCALL S4R_MapAccessPackedEncoder_EmitLiterals(engine::mapaccess::MapAccessPackedEncoder *self, const uint8_t *src,
+                                                         uint32_t count)
+{
+    self->EmitLiterals(src, count);
+    S4R_NO_TAIL_JUMP();
 }
 
 } /* namespace mapaccess */

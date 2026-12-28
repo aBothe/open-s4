@@ -6,9 +6,11 @@
  *   +0x04 position:    0 after Construct (guess: the window position)
  *   +0x08 model:       MapAccessModel (12 bytes)
  *   +0x14 fillWords:   0x10000 bytes of 0xFFFF words (guess: a second window, all ones at the start)
- * Rebuilt: 0x19C03060 (New), 0x19C039C0 (Construct), 0x19C03A50 (Destruct), 0x19C030B0 (Delete) and 0x19C03080
- * (ScratchBufferSize). The constructor's SEH frame and the destructor's frame are not reproduced (see MapAccessModel.hpp).
- * Not rebuilt: 0x19C03090 (forwards to 0x19C03AD0, which is not rebuilt yet), 0x19C030F0 and 0x19C03130.
+ * Rebuilt: 0x19C03060 (New), 0x19C039C0 (Construct), 0x19C03A50 (Destruct), 0x19C030B0 (Delete), 0x19C03080
+ * (ScratchBufferSize) and 0x19C03AD0 (Compress, the packer; the SEH frame is not reproduced: the body has no C++ object
+ * with a destructor and nothing in it throws). The constructor's SEH frame and the destructor's frame are not reproduced
+ * (see MapAccessModel.hpp).
+ * Not rebuilt: 0x19C03090 (the C interface that forwards to Compress by address), 0x19C030F0 and 0x19C03130.
  */
 #ifndef S4R_ENGINE_MAPACCESS_MAPACCESSCOMPRESSOR_HPP
 #define S4R_ENGINE_MAPACCESS_MAPACCESSCOMPRESSOR_HPP
@@ -50,6 +52,11 @@ public:
     /* 0x19C03080 (cdecl, one argument bytes; ret 0; returns bytes + bytes / 2 + 0x20). The size of a scratch buffer for
        `bytes` of data (guess: the room the unpacker needs; its caller is UnpackInPlace). */
     static uint32_t ScratchBufferSize(uint32_t bytes);
+
+    /* 0x19C03AD0 (thiscall, three arguments: out, in, size; ret 0xC). Packs size bytes of in into out with the hash
+       match finder over the 64 KB window and the packed encoder; returns the number of bytes written (the encoder's
+       Finish). The output must hold the packed data (the caller's buffer). Defined in MapAccessCompressor_Compress.cpp. */
+    int32_t Compress(uint8_t *out, const uint8_t *in, uint32_t size);
 };
 
 static_assert(sizeof(MapAccessCompressor) == 0x18, "MapAccessCompressor is 0x18 bytes");
@@ -64,6 +71,7 @@ void CC_THISCALL S4R_MapAccessCompressor_Destruct(MapAccessCompressor *self);   
 MapAccessCompressor *CC_CDECL S4R_MapAccessCompressor_New();                                  /* 0x19C03060 (cdecl, ret 0) */
 void CC_CDECL S4R_MapAccessCompressor_Delete(MapAccessCompressor *self);                      /* 0x19C030B0 (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_MapAccessCompressor_ScratchBufferSize(uint32_t bytes);               /* 0x19C03080 (cdecl, ret 0) */
+int32_t CC_THISCALL S4R_MapAccessCompressor_Compress(MapAccessCompressor *self, uint8_t *out, const uint8_t *in, uint32_t size); /* 0x19C03AD0 (thiscall, ret 0xC) */
 
 } /* namespace mapaccess */
 } /* namespace engine */

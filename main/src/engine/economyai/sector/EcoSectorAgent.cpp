@@ -50,8 +50,9 @@ using StorageLimitForCodeFn = int32_t(CC_THISCALL *)(void *storage, int32_t code
 /* Evaluator slots (VFUNC index = original offset / 4). The stdcall ones take the evaluator object as their first argument. */
 using EvaluatorStdcallIntTwoFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t value, int32_t second);      /* slot 14 */
 using EvaluatorStdcallBoolOneFn = bool(CC_STDCALL *)(void *evaluator, int32_t key);                       /* slot 21 */
-using EvaluatorStdcallVoidOneFn = void(CC_STDCALL *)(void *evaluator, int32_t key);                       /* slots 63, 69 */
+using EvaluatorStdcallVoidOneFn = void(CC_STDCALL *)(void *evaluator, int32_t key);                       /* slot 69 */
 using EvaluatorStdcallVoidThreeFn = void(CC_STDCALL *)(void *evaluator, int32_t key, int32_t first, int32_t second); /* 68 */
+using EvaluatorStdcallVoidWithAddressFn = void(CC_STDCALL *)(void *evaluator, int32_t key, int32_t address); /* slot 63, ret 0xC */
 using EvaluatorStdcallIntWithPointerFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t state, void *header); /* 47 */
 using EvaluatorThiscallBoolOneFn = bool(CC_THISCALL *)(void *evaluator, int32_t key);                     /* 76 */
 
@@ -172,7 +173,9 @@ bool EcoSectorAgent::UpdateEntries()
         }
         if (pushPath) {
             flag70 = 1;
-            reinterpret_cast<EvaluatorStdcallVoidOneFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 63)))(evaluator, pushValue);
+            /* the listing pushes ecx (= this + 0x40) before the key, so slot 63 takes three stack arguments (ret 0xC) */
+            reinterpret_cast<EvaluatorStdcallVoidWithAddressFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 63)))(
+                evaluator, pushValue, AddressAsWord(&resultAt40));
             return false;
         }
         flag70 = 0;
@@ -211,7 +214,6 @@ bool EcoSectorAgent::ChooseAction()
     void *evaluator = EvaluatorOf(storage);
     int32_t local18 = 0;
     int32_t local14 = 0;
-    int32_t local1C = 0;
 
     if (modeAt30 != 1) {
         if (!reinterpret_cast<EvaluatorThiscallBoolOneFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 76)))(evaluator, key2C)) {
@@ -324,7 +326,7 @@ bool EcoSectorAgent::ChooseAction()
     case 4: { /* states 11 and 36 */
         if (modeAt30 != 3)
             return false;
-        storage->FindBestCellInWindow(key, state, AddressAsWord(&local1C), AddressAsWord(&local14), 0);
+        storage->FindBestCellInWindow(key, state, AddressAsWord(&local18), AddressAsWord(&local14), 0);
         return false;
     }
     case 5: { /* states 14 to 18 */
@@ -356,7 +358,7 @@ bool EcoSectorAgent::ChooseAction()
     }
     case 8: { /* state 35: the window search, then the checks of case 9 */
         if (modeAt30 == 3)
-            storage->FindBestCellInWindow(key, state, AddressAsWord(&local1C), AddressAsWord(&local14), 0);
+            storage->FindBestCellInWindow(key, state, AddressAsWord(&local18), AddressAsWord(&local14), 0);
         if (reinterpret_cast<EcoGoalSlots *>(kindThreeRecord)->ContainsInTenSlots(0x2B))
             return false;
         if (modeAt30 == 1)
