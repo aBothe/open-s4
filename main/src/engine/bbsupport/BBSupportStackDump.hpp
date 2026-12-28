@@ -24,6 +24,8 @@ public:
 
 /* the hook thunk: keeps the calling convention of the original entry (cdecl, plain ret) */
 bool CC_CDECL S4R_BBSupportStackDump_DumpCurrentThreadStack();
+/* the hook thunk of the worker thread procedure (0x18002A1B): stdcall, one argument, ret 4 */
+DWORD CC_STDCALL S4R_BBSupportStackDump_ThreadStackDumpProcedure(void *threadHandle);
 
 } /* namespace bbsupport */
 } /* namespace engine */

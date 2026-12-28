@@ -40,6 +40,15 @@ public:
     /* 0x19802A40 (thiscall, one argument: other; ret 4; returns 1 when the four key words are equal, else 0). */
     uint32_t HasSameKey(const EcoKeyNode *other) const;
 
+    /* 0x198029A0 (thiscall, four arguments; ret 0x10; returns the third argument, which the original leaves in eax):
+     * stores the four key words in order; no base construction and no vptr store. */
+    uint32_t SetKeyWords(uint32_t keyWordAValue, uint32_t keyWordBValue, uint32_t keyWordCValue, uint32_t keyWordDValue);
+
+    /* 0x198029C0 (thiscall, two arguments: wordNumber 1..4, value; ret 8). Stores value in key word 1..4 (+0x0C, +0x10,
+     * +0x14, +0x18); other numbers store nothing. Returns the eax of the original: wordNumber - 1 for words 1 and 3 and
+     * for the out-of-range case, value for words 2 and 4 (the jump table code leaves them there). */
+    uint32_t SetKeyWord(int32_t wordNumber, uint32_t value);
+
     /* key words: named after their order only (+0x0C..+0x18) */
     uint32_t keyWordA; /* +0x0C */
     uint32_t keyWordB; /* +0x10 */
@@ -60,6 +69,9 @@ EcoKeyNode *CC_THISCALL S4R_EcoKeyNode_ConstructFrom(EcoKeyNode *self, const Eco
 EcoKeyNode *CC_THISCALL S4R_EcoKeyNode_ScalarDeletingDestructor(EcoKeyNode *self, uint8_t flags);
 void CC_THISCALL S4R_EcoKeyNode_ResetToBaseVtable(EcoKeyNode *self);
 uint32_t CC_THISCALL S4R_EcoKeyNode_HasSameKey(const EcoKeyNode *self, const EcoKeyNode *other);
+uint32_t CC_THISCALL S4R_EcoKeyNode_SetKeyWords(EcoKeyNode *self, uint32_t keyWordAValue, uint32_t keyWordBValue,
+                                                uint32_t keyWordCValue, uint32_t keyWordDValue);
+uint32_t CC_THISCALL S4R_EcoKeyNode_SetKeyWord(EcoKeyNode *self, int32_t wordNumber, uint32_t value);
 
 } /* namespace engine::economyai */
 

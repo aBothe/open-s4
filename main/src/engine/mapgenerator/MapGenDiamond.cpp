@@ -336,6 +336,13 @@ void MapGenDiamond::Flood(int32_t x, int32_t y)
     } while (head != tail);
 }
 
+/* 0x1A801620 (thiscall, plain ret): mov eax,ecx; mov [eax],0x1A808078; ret. Returns this in eax, as the listing does. */
+MapGenDiamond *MapGenDiamond::SetVTableOnly()
+{
+    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A808078u));
+    return this;
+}
+
 } /* namespace mapgenerator */
 } /* namespace engine */
 
@@ -360,4 +367,9 @@ void CC_THISCALL MapGenHook_MapGenDiamond_DrawEdges(engine::mapgenerator::MapGen
 void CC_THISCALL MapGenHook_MapGenDiamond_Flood(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y)
 {
     self->Flood(x, y);
+}
+
+engine::mapgenerator::MapGenDiamond *CC_THISCALL MapGenHook_MapGenDiamond_SetVTableOnly(engine::mapgenerator::MapGenDiamond *self)
+{
+    return self->SetVTableOnly();
 }

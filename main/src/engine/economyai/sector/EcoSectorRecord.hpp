@@ -95,6 +95,11 @@ public:
      * asks the evaluator's slot 38 for (1), clamps the value to 5..80 and passes it to the evaluator's slot 78 (after slot 80 with 0xC).
      * The result is the one of slot 78 (the listing returns eax as it is). */
     int32_t PushCountedLimitToEvaluator();
+    /* 0x19807710 (thiscall, two arguments: firstValue, secondValue; ret 8; returns al): the list at key54 (read as an
+     * EcoAllocatedRecord; the field is an int in the other kinds, so the kind 5 use is a guess) is walked by index up to its count
+     * (+0x08 of that record). True for the first node with firstValue - node.firstValue < 1 and secondValue - node.secondValue < 1
+     * (signed differences of the node fields at +0x0C and +0x10). The name is a guess. */
+    bool IsCoveredByNodeList(int32_t firstValue, int32_t secondValue);
     /* 0x19805590 (stdcall, one argument; ret 4; returns eax): ((value - 20) / 6 + 5), kept within 5..15. */
     static int32_t ClampedCountFromValue(int32_t value);
 };
@@ -122,6 +127,7 @@ bool CC_THISCALL S4R_EcoSectorRecord_IsNotBlockedBy(EcoSectorRecord *self, EcoSe
 int32_t CC_THISCALL S4R_EcoSectorRecord_AddDemandChild(EcoSectorRecord *self);
 int32_t CC_THISCALL S4R_EcoSectorRecord_EvaluateLimitTotal(EcoSectorRecord *self);
 int32_t CC_THISCALL S4R_EcoSectorRecord_PushCountedLimitToEvaluator(EcoSectorRecord *self);
+bool CC_THISCALL S4R_EcoSectorRecord_IsCoveredByNodeList(EcoSectorRecord *self, int32_t firstValue, int32_t secondValue);
 int32_t CC_STDCALL S4R_EcoSectorRecord_ClampedCountFromValue(int32_t value);
 
 } /* namespace engine::economyai */

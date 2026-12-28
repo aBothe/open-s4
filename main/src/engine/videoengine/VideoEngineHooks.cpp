@@ -9,6 +9,7 @@
 #include "engine/videoengine/RebuiltVideoEngine.hpp"
 #include "engine/videoengine/VideoEngineHooks.hpp"
 #include "engine/videoengine/VideoPlayer.hpp"
+#include "engine/videoengine/VideoEngineHookThunks.hpp"
 
 /* ---- the thunks: each keeps the calling convention and the ret N of its original entry ---- */
 namespace {
@@ -128,6 +129,12 @@ const engine::DllHook kHooks[] = {
     {0x19401217, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)VideoEngineHook_RebuiltVideoEngine_Assign, "VideoEngine::RebuiltVideoEngine::Assign"},
     {0x1940106A, {0x8B, 0x01, 0x8B, 0x40, 0x04}, (void *)S4R_VideoPlayer_MovieHeight, "VideoEngine::VideoPlayer::MovieHeight (0x1940106A)"},
     {0x19401070, {0x8B, 0x01, 0x8B, 0x00, 0xC3}, (void *)S4R_VideoPlayer_MovieWidth, "VideoEngine::VideoPlayer::MovieWidth (0x19401070)"},
+    {0x19401000, {0x8B, 0xC1, 0x83, 0x20, 0x00}, reinterpret_cast<void *>(S4R_VideoPlayer_Construct), "VideoEngine::VideoPlayer::Construct (0x19401000)"},
+    {0x1940100F, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, reinterpret_cast<void *>(S4R_VideoPlayer_Close), "VideoEngine::VideoPlayer::Close (0x1940100F)"},
+    {0x19401024, {0x56, 0x6A, 0x00, 0xFF, 0x74}, reinterpret_cast<void *>(S4R_VideoPlayer_Open), "VideoEngine::VideoPlayer::Open (0x19401024)"},
+    {0x19401075, {0xFF, 0x74, 0x24, 0x04, 0xFF}, reinterpret_cast<void *>(S4R_RebuiltVideoEngine_SetSoundDriver), "VideoEngine::RebuiltVideoEngine::SetSoundDriver (0x19401075)"},
+    {0x19401088, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, reinterpret_cast<void *>(S4R_VideoPlayer_RenderToSurface), "VideoEngine::VideoPlayer::RenderToSurface (0x19401088)"},
+    {0x194010F0, {0xFF, 0x31, 0xFF, 0x15, 0x34}, reinterpret_cast<void *>(S4R_VideoPlayer_IsReady), "VideoEngine::VideoPlayer::IsReady (0x194010F0)"},
 };
 
 void S4R_InstallVideoEngineHooks()

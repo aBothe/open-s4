@@ -100,6 +100,12 @@ DWORD CC_STDCALL BBSupportStackDump::ThreadStackDumpProcedure(void *threadHandle
 
 /* ---- hook thunk ---- */
 
+/* the hook thunk of the worker thread procedure: stdcall, one argument, ret 4 */
+DWORD CC_STDCALL S4R_BBSupportStackDump_ThreadStackDumpProcedure(void *threadHandle)
+{
+    return BBSupportStackDump::ThreadStackDumpProcedure(threadHandle);
+}
+
 bool CC_CDECL S4R_BBSupportStackDump_DumpCurrentThreadStack()
 {
     bool result = BBSupportStackDump::DumpCurrentThreadStack();

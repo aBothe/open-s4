@@ -11,8 +11,12 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "msvc6.h"
+#include "VoiceRecorder.hpp"
 
 namespace engine::soundengine {
+
+struct VoiceEvent;
 
 class VoiceChat {
 public:
@@ -22,6 +26,44 @@ public:
     /* 0x19003EA9 (thiscall, no argument): see VoiceChat.cpp. */
     void SendPending();
 
+    /* 0x190043DC (thiscall, one argument, ret 4; returns bool): the event handler of the voice chat. Event type 0x6A sets the
+     * recorder's capture (0x19004028), type 0xFA4 is a received packet (ReceiveBlock, 0x19003FF1). Other types are not handled. */
+    bool OnEvent(VoiceEvent *event);
+
+    /* 0x19003FF1 (thiscall, two arguments: buffer, player; ret 8; returns bool): hands a received packet to the slot of the player. */
+    bool ReceiveBlock(uint8_t *buffer, int32_t player);
+
+    /* 0x19004028 (thiscall, one argument, ret 4): sets the started flag (unless the recorder keeps its input open) and the recorder's
+     * input state through 0x19003990. */
+    void SetCaptureState(bool wanted);
+
+    /* 0x190043C0 (thiscall, one argument, ret 4): the route flag at +0x88; a complete packet goes to ReceiveBlock when set. */
+    void SetRouteToReceive(bool route);
+
+    /* 0x19004415 (thiscall, one argument, ret 4): the volume of every slot: maxSlots * percent / 100, clamped to 0..127. */
+    void SetVolumePercent(int32_t percent);
+
+    /* 0x19004460 (thiscall, one argument, ret 4): the mixer setting of the recorder (0x19004228) at spare * percent / 100. */
+    void SetMixerPercent(int32_t percent);
+
+    /* 0x1900447C (thiscall, no argument, ret 0; returns int32): the mixer reading (0x1900408E) as a percent of spare; 0 when the
+     * reading fails. */
+    int32_t GetMixerPercent();
+
+    /* 0x1900404E (thiscall, no argument, ret 0): sends the pending packet, then pumps every slot (0x19003300). */
+    void Pump();
+
+    /* 0x19004086 (thiscall, no argument, ret 0): the recorder's level wait, see VoiceRecorder::WaitForLevelSamples (0x19003BDF). */
+    void WaitForRecorderLevel();
+
+    /* 0x19003C55 (thiscall, three arguments: slot count - 1, first index, event engine; ret 0xC; returns this): the constructor.
+     * Its SEH frame (unwind of the recorder and the event handle on a throw) is not ported. */
+    VoiceChat *Construct(int32_t slotCountMinusOne, int32_t firstIndex, void *eventEngine);
+
+    /* 0x19003CFE (thiscall, no argument, ret 0): the destructor body (the object itself is not freed here). Its SEH frame is not
+     * ported. */
+    void Destruct();
+
     /* the fields, by offset */
     uint32_t initArg0;        /* +0x00: first argument of 0x19003DC3 (the driver value of VCStart) */
     uint32_t initArg1;        /* +0x04: second argument of 0x19003DC3 (the value read from the engine by VCStart) */
@@ -30,9 +72,7 @@ public:
     char *name;               /* +0x10: copy of the string 0x1900704C (0x19003DC3) */
     uint8_t started;          /* +0x14: 1 once the constructor has run */
     uint8_t gap15[3];         /* +0x15..+0x17: not known */
-    uint8_t queue[0x6C];      /* +0x18..+0x83: sub-object (constructor 0x190034E1). Read by 0x190038BE: count +0x20, capacity
-                               * +0x24, context +0x68 and a function pointer +0x74 (called stdcall with context, buffer, size);
-                               * 0x19003A43 reads the byte at +0x7A. Not ported. */
+    VoiceRecorder recorder;   /* +0x18..+0x83: the microphone recorder (constructor 0x190034E1), see VoiceRecorder.hpp */
     int32_t packetSize;       /* +0x84: size of one packet, set by 0x19003DC3 */
     uint8_t routeToReceive;   /* +0x88: nonzero: a complete packet goes to ReceiveBlock, zero: to the event engine */
     uint8_t *buffer;          /* +0x8C: the packet buffer, packetSize bytes (allocated by 0x19003DC3) */
@@ -51,7 +91,7 @@ static_assert(offsetof(VoiceChat, slotCount) == 0x08, "slotCount");
 static_assert(offsetof(VoiceChat, slots) == 0x0C, "slots");
 static_assert(offsetof(VoiceChat, name) == 0x10, "name");
 static_assert(offsetof(VoiceChat, started) == 0x14, "started");
-static_assert(offsetof(VoiceChat, queue) == 0x18, "queue");
+static_assert(offsetof(VoiceChat, recorder) == 0x18, "recorder");
 static_assert(offsetof(VoiceChat, packetSize) == 0x84, "packetSize");
 static_assert(offsetof(VoiceChat, routeToReceive) == 0x88, "routeToReceive");
 static_assert(offsetof(VoiceChat, buffer) == 0x8C, "buffer");
@@ -60,6 +100,19 @@ static_assert(offsetof(VoiceChat, firstIndex) == 0x98, "firstIndex");
 static_assert(offsetof(VoiceChat, maxSlots) == 0x9C, "maxSlots");
 static_assert(offsetof(VoiceChat, commandStatus) == 0xA0, "commandStatus");
 static_assert(offsetof(VoiceChat, spare) == 0xA4, "spare");
+
+/* hook entry points (the thunks in VoiceChat.cpp, original calling conventions and ret sizes) */
+CC_THISCALL VoiceChat *S4R_VoiceChat_Construct(VoiceChat *self, int32_t slotCountMinusOne, int32_t firstIndex, void *eventEngine);
+CC_THISCALL void S4R_VoiceChat_Destruct(VoiceChat *self);
+CC_THISCALL bool S4R_VoiceChat_OnEvent(VoiceChat *self, VoiceEvent *event);
+CC_THISCALL bool S4R_VoiceChat_ReceiveBlock(VoiceChat *self, uint8_t *buffer, int32_t player);
+CC_THISCALL void S4R_VoiceChat_SetCaptureState(VoiceChat *self, bool wanted);
+CC_THISCALL void S4R_VoiceChat_SetRouteToReceive(VoiceChat *self, bool route);
+CC_THISCALL void S4R_VoiceChat_SetVolumePercent(VoiceChat *self, int32_t percent);
+CC_THISCALL void S4R_VoiceChat_SetMixerPercent(VoiceChat *self, int32_t percent);
+CC_THISCALL int32_t S4R_VoiceChat_GetMixerPercent(VoiceChat *self);
+CC_THISCALL void S4R_VoiceChat_Pump(VoiceChat *self);
+CC_THISCALL void S4R_VoiceChat_WaitForRecorderLevel(VoiceChat *self);
 
 } // namespace engine::soundengine
 

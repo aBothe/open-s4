@@ -11,8 +11,10 @@
  * The cell bytes overlap the last two name bytes of Record 8 (+0x2B0..+0x2B1), as the listing does. The names of setups 8 and 9
  * overlap slot 0 and the start of the records. These overlaps are the original's layout, not a port error.
  * Rebuilt: AddRecord (0x19C02A00), InitSetup (0x19C02AA0), RemoveRecord (0x19C02AF0), CopyRecords (0x19C02D90) and
- * CopySetup (0x19C02E40), and the file reader ReadRecords (0x19C02DD0). Not rebuilt yet: 0x19C02630
- * (std::string work through MSVCP60), the codec helpers and the static initialiser.
+ * CopySetup (0x19C02E40), and the file reader ReadRecords (0x19C02DD0). The accessors 0x19C02B40, 0x19C02BA0 .. 0x19C02C70,
+ * 0x19C02D10 .. 0x19C02D70 (MapCatalog_RecordAccess.cpp, MapCatalog_SetupAccess.cpp), and the player helpers 0x19C02950 and
+ * 0x19C02F70 (MapCatalog_PlayerCells.cpp) are rebuilt too. Not rebuilt yet: 0x19C02630 (std::string work through MSVCP60),
+ * the codec helpers and the static initialiser.
  */
 #ifndef S4R_ENGINE_MAPACCESS_MAPCATALOG_HPP
 #define S4R_ENGINE_MAPACCESS_MAPCATALOG_HPP
@@ -82,6 +84,36 @@ public:
        of the player cells of setup s (from +0x2B2 + 16 * s) to dst + 33. Returns 33 + 2 * recordCount */
     unsigned CopySetup(uint8_t *dst, unsigned s);
 
+    /* 0x19C02BA0 (thiscall, one argument k; ret 4): records[k].a */
+    uint32_t RecordA(unsigned k) const;
+    /* 0x19C02BC0 (thiscall, one argument k; ret 4): records[k].b */
+    uint32_t RecordB(unsigned k) const;
+    /* 0x19C02BE0 (thiscall, one argument k; ret 4): records[k].c */
+    uint32_t RecordC(unsigned k) const;
+    /* 0x19C02C00 (thiscall, one argument k; ret 4): the address of records[k].name (33 bytes, not copied) */
+    char *RecordName(unsigned k);
+    /* 0x19C02C30 (thiscall, two arguments k, source; ret 8): copies source to records[k].name with its NUL (strlen + 1 bytes,
+       rep movsd then movsb, so an overlapping copy behaves as in the original) */
+    void SetRecordName(unsigned k, const char *source);
+    /* 0x19C02C70 (thiscall, two arguments s, source; ret 8): copies source to the name of setup s, with its NUL (strlen + 1 bytes) */
+    void SetSetupName(unsigned s, const char *source);
+    /* 0x19C02B40 (thiscall, one argument s; ret 4). While setupCount >= 2: the eight words at +0x2A2 + 16 * setupCount
+       (the cells of the last setup) are copied to +0x2B2 + 16 * s, then setupCount is decremented. Returns 1, or 0 when setupCount < 2. The name of the function is a guess: the listing shows only the copy and
+       the decrement */
+    int ShrinkSetups(unsigned s);
+    /* 0x19C02950 (thiscall, two arguments sourcePlayer, targetPlayer; ret 8). Does nothing when both are equal. Otherwise the
+       record of sourcePlayer is copied to targetPlayer (b, c, a, then the name through SetRecordName), and for setups s = 0..9 the
+       two cell bytes Flag1 and Flag2 of sourcePlayer are copied to targetPlayer (Flag1 first, then Flag2). Name is a guess */
+    void CopyPlayer(unsigned sourcePlayer, unsigned targetPlayer);
+    /* 0x19C02F70 (thiscall, no arguments; ret 0; returns 1 or 0 in eax). For each setup s < setupCount: the player cells
+       Flag2(p, s) for p = 1..recordCount are read; 0xFF means none, any other value must be below recordCount and marks counts[value].
+       The marks of a setup must be a prefix of ones with counts[0] set, otherwise the result is 0. Returns 1 when all setups pass.
+       Name is a guess (the listing only checks the cells). counts has 8 entries as in the listing */
+    int CheckSetupPlayerCells();
+
+    /* the copy of a NUL-terminated string as the listing does it: strlen + 1 bytes, dwords first, then bytes (0x19C02C30, 0x19C02C70) */
+    static void CopyStringWithNul(char *destination, const char *source);
+
     /* record k (k = 0..8), the slot at +0x11D + 45 * k */
     Record &RecordAt(unsigned k) { return records[k]; }
 
@@ -112,6 +144,22 @@ void CC_THISCALL S4R_MapCatalog_SetRecordC(MapCatalog *self, unsigned k, uint32_
    player cells of the setup (+0x2B2 + 16 * index). The fourth argument is count, the fifth inSize; the sixth to eighth are not read. */
 int CC_THISCALL S4R_MapCatalog_ReadSetup(MapCatalog *self, uint8_t *buffer, void *file, uint32_t indexDword, unsigned count, int inSize,
                                          uint32_t unusedSixth, uint32_t unusedSeventh, uint32_t unusedEighth);
+
+/* hook entry points of the catalog accessors (original addresses in the comments, conventions as the listings) */
+uint32_t CC_THISCALL S4R_MapCatalog_RecordA(MapCatalog *self, unsigned k);               /* 0x19C02BA0 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_MapCatalog_RecordB(MapCatalog *self, unsigned k);               /* 0x19C02BC0 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_MapCatalog_RecordC(MapCatalog *self, unsigned k);               /* 0x19C02BE0 (thiscall, ret 4) */
+char *CC_THISCALL S4R_MapCatalog_RecordName(MapCatalog *self, unsigned k);              /* 0x19C02C00 (thiscall, ret 4) */
+char *CC_THISCALL S4R_MapCatalog_SetupName(MapCatalog *self, unsigned s);               /* 0x19C02C20 (thiscall, ret 4) */
+void CC_THISCALL S4R_MapCatalog_SetRecordName(MapCatalog *self, unsigned k, const char *source); /* 0x19C02C30 (thiscall, ret 8) */
+void CC_THISCALL S4R_MapCatalog_SetSetupName(MapCatalog *self, unsigned s, const char *source);  /* 0x19C02C70 (thiscall, ret 8) */
+uint32_t CC_THISCALL S4R_MapCatalog_GetFlag1(MapCatalog *self, unsigned p, unsigned s); /* 0x19C02D50 (thiscall, ret 8) */
+void CC_THISCALL S4R_MapCatalog_SetFlag1(MapCatalog *self, unsigned p, unsigned s, uint32_t value); /* 0x19C02D10 (thiscall, ret 0xC) */
+uint32_t CC_THISCALL S4R_MapCatalog_GetFlag2(MapCatalog *self, unsigned p, unsigned s); /* 0x19C02D70 (thiscall, ret 8) */
+void CC_THISCALL S4R_MapCatalog_SetFlag2(MapCatalog *self, unsigned p, unsigned s, uint32_t value); /* 0x19C02D30 (thiscall, ret 0xC) */
+int CC_THISCALL S4R_MapCatalog_ShrinkSetups(MapCatalog *self, unsigned s);              /* 0x19C02B40 (thiscall, ret 4) */
+void CC_THISCALL S4R_MapCatalog_CopyPlayer(MapCatalog *self, unsigned sourcePlayer, unsigned targetPlayer); /* 0x19C02950 (thiscall, ret 8) */
+int CC_THISCALL S4R_MapCatalog_CheckSetupPlayerCells(MapCatalog *self);                 /* 0x19C02F70 (thiscall, ret 0) */
 
 } /* namespace mapaccess */
 } /* namespace engine */

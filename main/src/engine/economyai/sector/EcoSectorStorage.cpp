@@ -64,7 +64,6 @@ using VectorEraseRangeFn = void(CC_THISCALL *)(void *vector, int32_t *first, int
 using VectorInsertFillFn = void(CC_THISCALL *)(void *vector, int32_t *position, uint32_t count, const int32_t *value);
 
 /* 0x19809C00 (thiscall, two arguments: first, second; ret 8; returns the classification) */
-using CellPairCollectFn = int32_t(CC_THISCALL *)(void *self, int32_t key, int32_t *pairs); /* 0x1980DAD0 */
 using ObjectConstructFn = void *(CC_THISCALL *)(void *self);            /* 0x198142D0: no arguments, returns self */
 using VoidThisNoArgumentFn = void(CC_THISCALL *)(void *self);         /* 0x198144B0 */
 using ByteThisNoArgumentFn = uint8_t(CC_THISCALL *)(void *self);      /* 0x1980FD10: no arguments, returns a bool in al */
@@ -692,7 +691,7 @@ int32_t EcoSectorStorage::CollectRecordPairsWithinLimit(int32_t key, int32_t x, 
     int32_t count = 0;
     pairs->end = pairs->begin;
     int32_t buffer[40] = {};
-    if (reinterpret_cast<CellPairCollectFn>(0x1980DAD0u)(this, key, buffer) == 0 || buffer[0] == 0)
+    if (CollectKind2PairsByKey54(key, buffer) == 0 || buffer[0] == 0)
         return 0;
     for (const int32_t *pair = buffer; pair[0] != 0; pair += 2) {
         EcoSectorRecord *record = FindKind2ByKeys2CAnd30(pair[0], pair[1]);

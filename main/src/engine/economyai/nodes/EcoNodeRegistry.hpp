@@ -15,6 +15,7 @@
  *   0x1980FC80 MarkKindBNodesWithLinkedId   thiscall, ret 4
  *   0x1980FCD0 FindKindCNodeByField2C       thiscall, ret 4
  *   0x1980A020 FindNodeByField2CAndId       thiscall, ret 0xC (EcoNodeRegistry_FieldSearch.cpp)
+ *   0x1980A5C0 FindNodeByField18            thiscall, ret 8 (EcoNodeRegistry_Field18Search.cpp)
  * Calls into original code outside this range go through the aliases in EcoNodeRegistry.cpp (0x1980B890, 0x19802CC0).
  */
 #ifndef S4R_ECONOMYAI_ECONODEREGISTRY_HPP
@@ -71,6 +72,10 @@ public:
      * child list of parent that match key (any node when key is 0), after removing their own matching children recursively.
      * See EcoNodeRegistry_Remove.cpp. */
     void RemoveMatchingNodes(int32_t key, EcoNode *parent);
+    /* 0x1980A5C0 (thiscall, two arguments: key, node; ret 8; returns the node or null): the first node whose field18 is the key,
+     * searched depth first in the children (field30 list) of node; with node null, over the registry list. See
+     * EcoNodeRegistry_Field18Search.cpp. */
+    EcoNode *FindNodeByField18(int32_t key, EcoNode *node);
 
     int32_t unknown00; /* +0x00: not read by the ported functions */
     /* +0x04: the list of nodes the functions walk */
@@ -98,6 +103,7 @@ bool CC_THISCALL S4R_EcoNodeRegistry_FindNodeByField2CAndId(EcoNodeRegistry *sel
 int32_t CC_THISCALL S4R_EcoNodeRegistry_FindField18ByKeyAndId(EcoNodeRegistry *self, int32_t key, int32_t id);
 bool CC_THISCALL S4R_EcoNodeRegistry_AppendNodeUnlessKeyFound(EcoNodeRegistry *self, EcoListNode *node, int32_t key);
 void CC_THISCALL S4R_EcoNodeRegistry_RemoveMatchingNodes(EcoNodeRegistry *self, int32_t key, EcoNode *parent);
+EcoNode *CC_THISCALL S4R_EcoNodeRegistry_FindNodeByField18(EcoNodeRegistry *self, int32_t key, EcoNode *node);
 } /* namespace engine::economyai */
 
 #endif

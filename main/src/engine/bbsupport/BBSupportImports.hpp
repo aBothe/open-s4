@@ -20,5 +20,14 @@
 #define BB_strstr ((char *(CC_CDECL *)(const char *, const char *))IAT_PTR(0x18005114))
 #define BB_vsnprintf ((int(CC_CDECL *)(char *, size_t, const char *, va_list))IAT_PTR(0x1800510C))
 #define BB_CxxThrowException ((void(CC_CDECL *)(void *, void *))IAT_PTR(0x18005110))
+#define BB_set_new_mode ((int(CC_CDECL *)(int))IAT_PTR(0x18005118))
+#define BB_set_new_handler ((void *(CC_CDECL *)(void *))IAT_PTR(0x180050D0))
+#define BB_set_se_translator ((void *(CC_CDECL *)(void *))IAT_PTR(0x180050F4))
+
+/* code of BB_Support.dll that the original calls by address (not through an IAT slot) */
+/* 0x18003C5A: the operator delete stub (jmp to the IAT slot of ??3@YAXPAX@Z), cdecl, one argument */
+#define BB_operator_delete ((void(CC_CDECL *)(void *))0x18003C5Au)
+/* 0x18003C60: the vector destructor iterator of the MSVC runtime (stdcall, ret 16): (array, element size, count, element destructor) */
+#define BB_vector_destructor_iterator ((void(CC_STDCALL *)(void *, unsigned, unsigned, void(CC_THISCALL *)(void *)))0x18003C60u)
 
 #endif

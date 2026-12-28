@@ -40,6 +40,32 @@ public:
      * scale), or 0.0 when no sample was taken. */
     long double AverageMilliseconds() const;
 
+    /* 0x198142D0 (thiscall, no arguments; ret 0; returns this): runs InitializeFrequency when the frequency is not ready
+     * yet, then sets the start and total counters to zero (the stamp and the ticks are left as they are). */
+    EcoPhaseTimer *InitializeAndClear();
+
+    /* 0x19814330 (thiscall, no arguments; ret 0): tickStart = GetTickCount(), then QueryPerformanceCounter(&startCounter).
+     * The listing has no callers in EconomyAI.dll; eax is left as the last import result. */
+    void Start();
+
+    /* 0x19814350 (thiscall, no arguments; ret 0): QueryPerformanceCounter(&totalCounter), then tickEnd = GetTickCount().
+     * No callers in EconomyAI.dll; eax is left as the last import result. */
+    void Stop();
+
+    /* 0x198143D0 (thiscall, two arguments: width and precision; ret 8; returns eax = the text buffer 0x1981A560, 0x20 bytes):
+     * the elapsed milliseconds as text. With width 0 and precision 3 the format is "%.3f"; otherwise the format is built as
+     * "%<width>.<precision>f" first. Names of the arguments are guesses from the format. */
+    const char *FormatElapsed(int32_t width, int32_t precision) const;
+
+    /* 0x19814550 (thiscall, no arguments; ret 0; returns eax = the line buffer 0x1981A410, 0x40 bytes): one report line
+     * "%5i x %6.3f ms = %9.1f ms, %5.2f%%": sampleCount, AverageMilliseconds(), the elapsed milliseconds since startCounter
+     * (1 counter tick when it is not positive) and totalCounter / elapsed * 100. The x87 division is kept in long double. */
+    const char *FormatReportLine();
+
+    /* DLL globals: the text buffers of FormatElapsed (0x1981A560) and FormatReportLine (0x1981A410) */
+    static char *ElapsedTextBuffer() { return reinterpret_cast<char *>(0x1981A560u); }
+    static char *ReportLineBuffer() { return reinterpret_cast<char *>(0x1981A410u); }
+
     /* DLL globals: the performance frequency (0x1981A450), the ready flag (0x1981A580) and the milliseconds per tick
      * (0x1981A558) */
     static int64_t &PerformanceFrequency() { return GAME_VAR(int64_t, 0x1981A450); }
@@ -74,6 +100,11 @@ void CC_THISCALL S4R_EcoPhaseTimer_StampLastCounter(EcoPhaseTimer *self);
 void CC_THISCALL S4R_EcoPhaseTimer_Reset(EcoPhaseTimer *self);
 void CC_THISCALL S4R_EcoPhaseTimer_Sample(EcoPhaseTimer *self);
 long double CC_THISCALL S4R_EcoPhaseTimer_AverageMilliseconds(EcoPhaseTimer *self);
+EcoPhaseTimer *CC_THISCALL S4R_EcoPhaseTimer_InitializeAndClear(EcoPhaseTimer *self);
+void CC_THISCALL S4R_EcoPhaseTimer_Start(EcoPhaseTimer *self);
+void CC_THISCALL S4R_EcoPhaseTimer_Stop(EcoPhaseTimer *self);
+const char *CC_THISCALL S4R_EcoPhaseTimer_FormatElapsed(EcoPhaseTimer *self, int32_t width, int32_t precision);
+const char *CC_THISCALL S4R_EcoPhaseTimer_FormatReportLine(EcoPhaseTimer *self);
 
 } /* namespace engine::economyai */
 

@@ -20,10 +20,18 @@ public:
        the time stamp (slot 13), Write " Closing trace file...\r\n" (slot 5) and Flush (slot 8) through the object's own vtable;
        then Close. The slots are called as the original does (the object's vtable decides which bodies run) */
     static void CloseTraceFile(CBBSupportLogFile *traceFile);
+    /* 0x180035A9 (stdcall, one argument: the trace file; ret 4): when the handle is 0, Open it; when that opened it, the object's
+       vtable slots 7 (EnsureNewLine, cdecl), 13, 5 (" Trace file opened.\r\n") and 7 and 8 (Flush) are called as the original does */
+    static void OpenTraceFile(CBBSupportLogFile *traceFile);
+    /* 0x18003555 (stdcall, one argument: the trace file; ret 4): GetLastError; GetLocalTime; the object's vtable slot 6 (PrintF, cdecl) with
+       "[ %02i/%02i/%04i %02i:%02i:%02i ]" and month, day, year, hour, minute, second; SetLastError */
+    static void WriteTimeStamp(CBBSupportLogFile *traceFile);
 };
 
-/* the hook thunk: keeps the stdcall convention and the ret 4 of its original entry */
+/* the hook thunks: keep the stdcall convention and the ret 4 of their original entries */
 void CC_STDCALL S4R_BBSupportTraceFile_CloseTraceFile(CBBSupportLogFile *traceFile);
+void CC_STDCALL S4R_BBSupportTraceFile_OpenTraceFile(CBBSupportLogFile *traceFile);
+void CC_STDCALL S4R_BBSupportTraceFile_WriteTimeStamp(CBBSupportLogFile *traceFile);
 
 } /* namespace bbsupport */
 } /* namespace engine */

@@ -14,6 +14,14 @@
 #include "engine/guiengine/blit/PaletteBlit.hpp"
 #include "engine/guiengine/GuiTooltipDraw.hpp"
 #include "engine/guiengine/GuiRenderDialog.hpp"
+#include "engine/guiengine/blit/GuiBlitA.hpp"
+#include "engine/guiengine/blit/GuiBlitB.hpp"
+#include "engine/guiengine/blit/GuiBlitC.hpp"
+#include "engine/guiengine/blit/GuiBlitCopy.hpp"
+#include "engine/guiengine/blit/GuiBlitZeroRle.hpp"
+#include "engine/guiengine/GuiRenderControl.hpp"
+#include "engine/guiengine/GuiEventHit.hpp"
+#include "engine/guiengine/GuiHelperThunks.hpp"
 
 /* thunks defined in GuiControl.cpp, TooltipWidget.cpp and TextMetrics.cpp (the original entries are __cdecl / __thiscall) */
 bool CC_CDECL GuiControl_SetFlag(engine::guiengine::GuiControl *c, uint8_t mask, uint8_t on);
@@ -89,6 +97,34 @@ const engine::DllHook kGuiEngineHooks[] = {
     {0x18802150, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, (void *)PaletteBlit_CopyRows, "GuiEngine::PaletteBlit::CopyRows"},
     {0x18803C70, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)S4R_GuiRenderDialog_Render, "GuiEngine::GuiRenderDialog::Render (0x18803C70)"},
     {0x18808020, {0x83, 0xEC, 0x30, 0x53, 0x55}, (void *)S4R_TooltipDraw_ShowForDialog, "GuiEngine::TooltipDraw::ShowForDialog (0x18808020)"},
+    {0x188010B0, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitCopy::CopyWordRows), "GuiEngine::GuiBlitCopy::CopyWordRows (0x188010B0)"},
+    {0x18801260, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitZeroRle::Decode), "GuiEngine::GuiBlitZeroRle::Decode (0x18801260)"},
+    {0x18801670, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitA::RlePalette), "GuiEngine::GuiBlitA::RlePalette (0x18801670)"},
+    {0x18801810, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitA::RleRemapRgb555), "GuiEngine::GuiBlitA::RleRemapRgb555 (0x18801810)"},
+    {0x188019F0, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitA::RleRemapRgb565), "GuiEngine::GuiBlitA::RleRemapRgb565 (0x188019F0)"},
+    {0x18801BD0, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitB::BlitRle555Grey), "GuiEngine::GuiBlitB::BlitRle555Grey (0x18801BD0)"},
+    {0x18801DA0, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitB::BlitRle565Grey), "GuiEngine::GuiBlitB::BlitRle565Grey (0x18801DA0)"},
+    {0x18801F70, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitB::FrameRect16), "GuiEngine::GuiBlitB::FrameRect16 (0x18801F70)"},
+    {0x18802030, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitC::FillRowSpan), "GuiEngine::GuiBlitC::FillRowSpan (0x18802030)"},
+    {0x188020C0, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitC::FillColumnSpan), "GuiEngine::GuiBlitC::FillColumnSpan (0x188020C0)"},
+    {0x188023D0, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitC::FillDitheredRows), "GuiEngine::GuiBlitC::FillDitheredRows (0x188023D0)"},
+    {0x18802510, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(engine::guiengine::blit::GuiBlitC::FillCheckeredRows), "GuiEngine::GuiBlitC::FillCheckeredRows (0x18802510)"},
+    {0x188040E0, {0x81, 0xEC, 0xE0, 0x04, 0x00}, reinterpret_cast<void *>(engine::guiengine::GuiRenderControl::Draw), "GuiEngine::GuiRenderControl::Draw (0x188040E0)"},
+    {0x18804820, {0x81, 0xEC, 0xA4, 0x00, 0x00}, reinterpret_cast<void *>(engine::guiengine::GuiRenderDialog::DrawControlText), "GuiEngine::GuiRenderDialog::DrawControlText (0x18804820)"},
+    {0x18805FF0, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, reinterpret_cast<void *>(engine::guiengine::GuiEventHit::FindControlAt), "GuiEngine::GuiEventHit::FindControlAt (0x18805FF0)"},
+    {0x188061E0, {0x8B, 0x44, 0x24, 0x0C, 0x53}, reinterpret_cast<void *>(engine::guiengine::S4R_GuiEventHit_FindOpenedDialogAt), "GuiEngine::GuiEventHit::FindOpenedDialogAt (0x188061E0)"},
+    {0x18806260, {0x8B, 0x15, 0x08, 0x1B, 0x81}, reinterpret_cast<void *>(engine::guiengine::S4R_GuiEventHit_OwnerMaskHit), "GuiEngine::GuiEventHit::OwnerMaskHit (0x18806260)"},
+    {0x18806720, {0x81, 0xEC, 0x34, 0x01, 0x00}, reinterpret_cast<void *>(engine::guiengine::S4R_GuiEventHit_RemoveCharAt), "GuiEngine::GuiEventHit::RemoveCharAt (0x18806720)"},
+    {0x18806800, {0x81, 0xEC, 0x38, 0x01, 0x00}, reinterpret_cast<void *>(engine::guiengine::S4R_GuiEventHit_InsertCharAt), "GuiEngine::GuiEventHit::InsertCharAt (0x18806800)"},
+    {0x18806A40, {0x83, 0xEC, 0x08, 0x8B, 0x44}, reinterpret_cast<void *>(engine::guiengine::S4R_GuiEditKeys_CopySliderValuesToCharCount), "GuiEngine::GuiEditKeys::CopySliderValuesToCharCount (0x18806A40)"},
+    {0x18806AF0, {0x83, 0xEC, 0x08, 0x53, 0x8B}, reinterpret_cast<void *>(engine::guiengine::S4R_GuiEditKeys_RestoreSliderValuesFromCharCount), "GuiEngine::GuiEditKeys::RestoreSliderValuesFromCharCount (0x18806AF0)"},
+    {0x18806BE0, {0x83, 0xEC, 0x10, 0x53, 0x55}, reinterpret_cast<void *>(engine::guiengine::S4R_GuiEditKeys_ShiftSliderValue), "GuiEngine::GuiEditKeys::ShiftSliderValue (0x18806BE0)"},
+    {0x18806DA0, {0x51, 0x53, 0x55, 0x56, 0x8B}, reinterpret_cast<void *>(engine::guiengine::S4R_GuiEditKeys_NormalizeSliderGroup), "GuiEngine::GuiEditKeys::NormalizeSliderGroup (0x18806DA0)"},
+    {0x18806EB0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(engine::guiengine::S4R_GuiEditKeys_HasMovableSliderGroup), "GuiEngine::GuiEditKeys::HasMovableSliderGroup (0x18806EB0)"},
+    {0x18807060, {0x8B, 0x44, 0x24, 0x04, 0x8A}, reinterpret_cast<void *>(engine::guiengine::S4R_GuiEditKeys_IsAcceptedEditChar), "GuiEngine::GuiEditKeys::IsAcceptedEditChar (0x18807060)"},
+    {0x18807B50, {0x8B, 0xD1, 0x57, 0xB9, 0x4B}, reinterpret_cast<void *>(engine::guiengine::S4R_TooltipDraw_ConstructPlain), "GuiEngine::TooltipDraw::ConstructPlain (0x18807B50)"},
+    {0x18807BD0, {0x83, 0xEC, 0x34, 0x53, 0x55}, reinterpret_cast<void *>(engine::guiengine::S4R_TooltipDraw_ShowAt), "GuiEngine::TooltipDraw::ShowAt (0x18807BD0)"},
+    {0x18808350, {0x83, 0xEC, 0x2C, 0x56, 0x57}, reinterpret_cast<void *>(engine::guiengine::S4R_TooltipDraw_RepaintForDialog), "GuiEngine::TooltipDraw::RepaintForDialog (0x18808350)"},
 };
 
 /* The code of GuiEngine2.dll that the rebuild replaces, [from, to): the blits, the exports, OpenDialog, the renderers, the

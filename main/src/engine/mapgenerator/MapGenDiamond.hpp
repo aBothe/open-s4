@@ -26,6 +26,10 @@ public:
     MapGenDiamond *Construct(int32_t left, int32_t top, int32_t right, int32_t bottom,
                              int32_t paintValue, int32_t margin, int32_t side, WordGrid *grid);
 
+    /* 0x1A801620 (thiscall, plain ret; returns this in eax): stores the vtable 0x1A808078 and nothing else. Guessed to be
+     * the base constructor that a derived constructor runs before it sets its own fields (the listing has no other store). */
+    MapGenDiamond *SetVTableOnly();
+
     /* 0x1A801C60 (thiscall, ret 8; vtable slot 1): Grid->Set(x - OriginX, y - OriginY, 1) */
     void MarkCell(int32_t x, int32_t y);
 
@@ -78,5 +82,6 @@ engine::mapgenerator::MapGenDiamond *CC_THISCALL MapGenHook_MapGenDiamond_Constr
 void CC_THISCALL MapGenHook_MapGenDiamond_MarkCell(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y);
 void CC_THISCALL MapGenHook_MapGenDiamond_DrawEdges(engine::mapgenerator::MapGenDiamond *self);
 void CC_THISCALL MapGenHook_MapGenDiamond_Flood(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y);
+engine::mapgenerator::MapGenDiamond *CC_THISCALL MapGenHook_MapGenDiamond_SetVTableOnly(engine::mapgenerator::MapGenDiamond *self);
 
 #endif

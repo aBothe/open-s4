@@ -14,6 +14,7 @@
 #include "FadeRecord.hpp"
 #include "SoundCardInfo.hpp"
 #include "SoundPlaylist.hpp"
+#include "msvc6.h"
 #include "msvc6_string.h"
 
 namespace engine::soundengine {
@@ -73,6 +74,16 @@ public:
     void StopAllSamples();
     void StopAllStreams();
     void StopSample(int32_t id);
+    /* 0x190027D7 (thiscall, one argument: the handle, ret 4): every sample slot with this handle gets id 0 (free). */
+    void ClearSampleHandle(uint32_t handle);
+    /* 0x190016D2 (thiscall, no argument, ret 0): the destructor body (SoundEngineCore_Lifetime.cpp). */
+    void Destruct();
+    /* 0x190016B6 (thiscall, one argument: flags, ret 4; returns this): the scalar deleting destructor. */
+    SoundEngineCore *DeletingDestruct(uint8_t flags);
+    /* 0x1900163D (stdcall, four arguments, ret 0x10; returns 1): the DirectSound enumeration callback (SoundEngineCore_Devices.cpp). */
+    static int32_t EnumerateSoundCard(void *guid, const char *description);
+    /* 0x19002A17 (thiscall, no argument, ret 0): forwards to the queue's stream rewind (SoundEngineCore_Queue.cpp). */
+    void RewindQueueStream();
     void StopAll();
     void Shutdown();
     int32_t GetCpuUsage();
@@ -120,6 +131,13 @@ static_assert(offsetof(SoundEngineCore, queue) == 0x38, "queue");
 static_assert(offsetof(SoundEngineCore, queueCount) == 0x3C, "queueCount");
 static_assert(offsetof(SoundEngineCore, queueCursor) == 0x40, "queueCursor");
 static_assert(sizeof(SoundEngineCore) == 0x44, "SoundEngineCore is 0x44 bytes");
+
+/* hook entry point of ClearSampleHandle (SoundEngineCore_SampleSlots.cpp) */
+CC_THISCALL void S4R_SoundEngineCore_ClearSampleHandle(SoundEngineCore *self, uint32_t handle);
+CC_THISCALL void S4R_SoundEngineCore_Destruct(SoundEngineCore *self);
+CC_THISCALL SoundEngineCore *S4R_SoundEngineCore_DeletingDestruct(SoundEngineCore *self, uint8_t flags);
+CC_STDCALL int32_t S4R_SoundEngineCore_EnumerateSoundCard(void *guid, const char *description, const char *module, void *context);
+CC_THISCALL void S4R_SoundEngineCore_RewindQueueStream(SoundEngineCore *self);
 
 } // namespace engine::soundengine
 

@@ -17,6 +17,9 @@
 #include "SoundEngineCore.hpp"
 #include "SoundPlaylist.hpp"
 #include "VoiceChat.hpp"
+#include "VoiceClient.hpp"
+#include "VoiceEventHandle.hpp"
+#include "VoiceRecorder.hpp"
 
 namespace engine::soundengine {
 
@@ -246,6 +249,53 @@ const DllHook kSoundEngineHooks[] = {
     {0x19002B60, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_SoundPlaylist_NextTitle, "SoundEngine::SoundPlaylist::NextTitle"},
     {0x19002C5C, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)S4R_SoundPlaylist_SeekFromStreamInfo, "SoundEngine::SoundPlaylist::SeekFromStreamInfo"},
     {0x19003EA9, {0xB8, 0x6D, 0x4B, 0x00, 0x19}, (void *)S4R_VoiceChat_SendPending, "SoundEngine::VoiceChat::SendPending"},
+    {0x19003C55, {0xB8, 0x2B, 0x4B, 0x00, 0x19}, reinterpret_cast<void *>(S4R_VoiceChat_Construct), "VoiceChat::Construct (0x19003C55)"},
+    {0x19003CFE, {0xB8, 0x43, 0x4B, 0x00, 0x19}, reinterpret_cast<void *>(S4R_VoiceChat_Destruct), "VoiceChat::Destruct (0x19003CFE)"},
+    {0x190043DC, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(S4R_VoiceChat_OnEvent), "VoiceChat::OnEvent (0x190043DC)"},
+    {0x19003FF1, {0x80, 0x79, 0x14, 0x00, 0x74}, reinterpret_cast<void *>(S4R_VoiceChat_ReceiveBlock), "VoiceChat::ReceiveBlock (0x19003FF1)"},
+    {0x19004028, {0x56, 0x8B, 0xF1, 0x57, 0x8D}, reinterpret_cast<void *>(S4R_VoiceChat_SetCaptureState), "VoiceChat::SetCaptureState (0x19004028)"},
+    {0x190043C0, {0x8A, 0x44, 0x24, 0x04, 0x88}, reinterpret_cast<void *>(S4R_VoiceChat_SetRouteToReceive), "VoiceChat::SetRouteToReceive (0x190043C0)"},
+    {0x19004415, {0x53, 0x56, 0x8B, 0xF1, 0x57}, reinterpret_cast<void *>(S4R_VoiceChat_SetVolumePercent), "VoiceChat::SetVolumePercent (0x19004415)"},
+    {0x19004460, {0x8B, 0x81, 0xA4, 0x00, 0x00}, reinterpret_cast<void *>(S4R_VoiceChat_SetMixerPercent), "VoiceChat::SetMixerPercent (0x19004460)"},
+    {0x1900447C, {0x55, 0x8B, 0xEC, 0x51, 0x8D}, reinterpret_cast<void *>(S4R_VoiceChat_GetMixerPercent), "VoiceChat::GetMixerPercent (0x1900447C)"},
+    {0x1900404E, {0x56, 0x57, 0x8B, 0xF1, 0xE8}, reinterpret_cast<void *>(S4R_VoiceChat_Pump), "VoiceChat::Pump (0x1900404E)"},
+    {0x19004086, {0x83, 0xC1, 0x18, 0xE9, 0x51}, reinterpret_cast<void *>(S4R_VoiceChat_WaitForRecorderLevel), "VoiceChat::WaitForRecorderLevel (0x19004086)"},
+    {0x19002F22, {0x8B, 0xC1, 0x33, 0xC9, 0x83}, reinterpret_cast<void *>(S4R_VoiceClient_Construct), "VoiceClient::Construct (0x19002F22)"},
+    {0x19002F86, {0x53, 0x56, 0x8B, 0xF1, 0x57}, reinterpret_cast<void *>(S4R_VoiceClient_Destruct), "VoiceClient::Destruct (0x19002F86)"},
+    {0x19002F6A, {0x56, 0x8B, 0xF1, 0xE8, 0x14}, reinterpret_cast<void *>(S4R_VoiceClient_DeletingDestruct), "VoiceClient::DeletingDestruct (0x19002F6A)"},
+    {0x19003229, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, reinterpret_cast<void *>(S4R_VoiceClient_ReleaseContext), "VoiceClient::ReleaseContext (0x19003229)"},
+    {0x1900323D, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, reinterpret_cast<void *>(S4R_VoiceClient_Receive), "VoiceClient::Receive (0x1900323D)"},
+    {0x19003290, {0x53, 0x56, 0x8B, 0xF1, 0x33}, reinterpret_cast<void *>(S4R_VoiceClient_PumpPending), "VoiceClient::PumpPending (0x19003290)"},
+    {0x19003311, {0x53, 0x56, 0x8B, 0xF1, 0x33}, reinterpret_cast<void *>(S4R_VoiceClient_FeedSample), "VoiceClient::FeedSample (0x19003311)"},
+    {0x19003300, {0x56, 0x8B, 0xF1, 0xE8, 0x88}, reinterpret_cast<void *>(S4R_VoiceClient_Pump), "VoiceClient::Pump (0x19003300)"},
+    {0x19003445, {0x55, 0x8B, 0xEC, 0x56, 0x8B}, reinterpret_cast<void *>(S4R_VoiceClient_Write), "VoiceClient::Write (0x19003445)"},
+    {0x1900342D, {0xFF, 0x74, 0x24, 0x10, 0x8B}, reinterpret_cast<void *>(S4R_VoiceClient_WriteWrapper), "VoiceClient::WriteWrapper (0x1900342D)"},
+    {0x190034D1, {0xFF, 0x74, 0x24, 0x04, 0xFF}, reinterpret_cast<void *>(S4R_VoiceClient_SetVolume), "VoiceClient::SetVolume (0x190034D1)"},
+    {0x1900338E, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, reinterpret_cast<void *>(S4R_VoiceClient_Open), "VoiceClient::Open (0x1900338E)"},
+    {0x19003C1D, {0x8B, 0x44, 0x24, 0x04, 0x51}, reinterpret_cast<void *>(S4R_VoiceEventHandle_Register), "VoiceEventHandle::Register (0x19003C1D)"},
+    {0x19003C34, {0x51, 0xFF, 0x35, 0x88, 0x72}, reinterpret_cast<void *>(S4R_VoiceEventHandle_Unregister), "VoiceEventHandle::Unregister (0x19003C34)"},
+    {0x19003C42, {0x8B, 0x44, 0x24, 0x04, 0xFF}, reinterpret_cast<void *>(S4R_VoiceEventHandle_Handle), "VoiceEventHandle::Handle (0x19003C42)"},
+    {0x190034E1, {0x8B, 0xC1, 0x33, 0xC9, 0x83}, reinterpret_cast<void *>(S4R_VoiceRecorder_Construct), "VoiceRecorder::Construct (0x190034E1)"},
+    {0x1900353D, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, reinterpret_cast<void *>(S4R_VoiceRecorder_Destruct), "VoiceRecorder::Destruct (0x1900353D)"},
+    {0x19003521, {0x56, 0x8B, 0xF1, 0xE8, 0x14}, reinterpret_cast<void *>(S4R_VoiceRecorder_DeletingDestruct), "VoiceRecorder::DeletingDestruct (0x19003521)"},
+    {0x19003587, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, reinterpret_cast<void *>(S4R_VoiceRecorder_CloseInput), "VoiceRecorder::CloseInput (0x19003587)"},
+    {0x19003C03, {0x8A, 0x44, 0x24, 0x04, 0x88}, reinterpret_cast<void *>(S4R_VoiceRecorder_SetCaptureEnabled), "VoiceRecorder::SetCaptureEnabled (0x19003C03)"},
+    {0x190035BC, {0x8B, 0x44, 0x24, 0x04, 0x56}, reinterpret_cast<void *>(S4R_VoiceRecorder_Init), "VoiceRecorder::Init (0x190035BC)"},
+    {0x19003644, {0x55, 0x8B, 0xEC, 0x51, 0x51}, reinterpret_cast<void *>(S4R_VoiceRecorder_OnInputBuffer), "VoiceRecorder::OnInputBuffer (0x19003644)"},
+    {0x190038BE, {0x8B, 0x41, 0x08, 0x3B, 0x41}, reinterpret_cast<void *>(S4R_VoiceRecorder_WriteToCodec), "VoiceRecorder::WriteToCodec (0x190038BE)"},
+    {0x19003839, {0x55, 0x8B, 0xEC, 0x56, 0x8B}, reinterpret_cast<void *>(S4R_VoiceRecorder_ReadBlocks), "VoiceRecorder::ReadBlocks (0x19003839)"},
+    {0x19003821, {0xFF, 0x74, 0x24, 0x10, 0x8B}, reinterpret_cast<void *>(S4R_VoiceRecorder_ReadBlocksWrapper), "VoiceRecorder::ReadBlocksWrapper (0x19003821)"},
+    {0x19003630, {0xFF, 0x74, 0x24, 0x08, 0x8B}, reinterpret_cast<void *>(S4R_VoiceRecorder_InputTrampoline), "VoiceRecorder::InputTrampoline (0x19003630)"},
+    {0x19003990, {0x53, 0x56, 0x8B, 0xF1, 0x8A}, reinterpret_cast<void *>(S4R_VoiceRecorder_SetInputState), "VoiceRecorder::SetInputState (0x19003990)"},
+    {0x19003A47, {0x53, 0x8B, 0x1D, 0x04, 0x51}, reinterpret_cast<void *>(S4R_VoiceRecorder_OpenInput), "VoiceRecorder::OpenInput (0x19003A47)"},
+    {0x19003B31, {0x55, 0x8B, 0xEC, 0x81, 0xEC}, reinterpret_cast<void *>(S4R_VoiceRecorder_SizeProcessed), "VoiceRecorder::SizeProcessed (0x19003B31)"},
+    {0x190038E4, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, reinterpret_cast<void *>(S4R_VoiceRecorder_ProcessLargeChunk), "VoiceRecorder::ProcessLargeChunk (0x190038E4)"},
+    {0x1900373D, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, reinterpret_cast<void *>(S4R_VoiceRecorder_SetUpCodec), "VoiceRecorder::SetUpCodec (0x1900373D)"},
+    {0x190027D7, {0x56, 0x33, 0xF6, 0x39, 0x71}, reinterpret_cast<void *>(S4R_SoundEngineCore_ClearSampleHandle), "SoundEngineCore::ClearSampleHandle (0x190027D7)"},
+    {0x190016D2, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, reinterpret_cast<void *>(S4R_SoundEngineCore_Destruct), "SoundEngineCore::Destruct (0x190016D2)"},
+    {0x190016B6, {0x56, 0x8B, 0xF1, 0xE8, 0x14}, reinterpret_cast<void *>(S4R_SoundEngineCore_DeletingDestruct), "SoundEngineCore::DeletingDestruct (0x190016B6)"},
+    {0x1900163D, {0x8B, 0x0D, 0x64, 0x72, 0x00}, reinterpret_cast<void *>(S4R_SoundEngineCore_EnumerateSoundCard), "SoundEngineCore::EnumerateSoundCard (0x1900163D)"},
+    {0x19002A17, {0x8B, 0x49, 0x38, 0xE9, 0x3D}, reinterpret_cast<void *>(S4R_SoundEngineCore_RewindQueueStream), "SoundEngineCore::RewindQueueStream (0x19002A17)"},
 };
 
 } // namespace

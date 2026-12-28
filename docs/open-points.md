@@ -27,7 +27,8 @@ Measured 2026-12-28 unless a row says otherwise.
 | Literal `{0x00...}` entries in `dllmain.cpp`, comments excluded | 7026 | grep; the other 226 of the 7252 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
 | Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7252-hook build, 2026-12-28 |
 | GfxEngine hook table (`GfxEngineHooks.cpp`) | 286 entries, 74 memory wipe ranges | static count, 2026-12-28 |
-| EconomyAI.dll hooks | 262 | 2026-12-28 |
+| Hooks into other DLLs (`tools/checkdllrets.py`) | EconomyAI 346, SoundEngine 151, BB_Support 92, GuiEngine2 81, MapAccess 71, EventEngine 55, VideoEngine 21 | 2026-12-28; MapGenerator not counted by the tool |
+| DLL ports of 2026-12-28 | reviewed against the listings; few are reached by a test | the DLL hit counter does not cover them |
 | Source files under `main\src` (`.cpp`, `.h`, `.hpp`) | 2769 | `git ls-files`, including the files of the same commit |
 | Source lines of these files | 383,732 | `cat` and `wc -l` |
 | RTTI class names of `S4_Main.exe` | 338: 308 covered (declared and hooked), 30 not declared | `tools/gen_class_coverage.py` (`docs/class-coverage.md`), 2026-12-28 |

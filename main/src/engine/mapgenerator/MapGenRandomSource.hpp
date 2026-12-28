@@ -32,8 +32,9 @@ public:
      * pairs (b, c) with c < b ordered by a distance; the loop variables live in the object (+0x7D08 .. +0x7D1C). */
     MapGenRandomSource *Build();
 
-    /* 0x1A8075D0: cdecl, ret 0. Builds the table of the global source at 0x1A809080 (Global()). */
-    static void BuildGlobalTable();
+    /* 0x1A8075D0: cdecl, ret 0. Builds the table of the global source at 0x1A809080 (Global()). The original jumps into
+     * Build, so eax is the global source (returned) when it returns. */
+    static MapGenRandomSource *BuildGlobalTable();
 
     /* the global source of the generator (the object itself lives at 0x1A809080) */
     static MapGenRandomSource &Global() { return *reinterpret_cast<MapGenRandomSource *>(0x1A809080u); }
@@ -72,7 +73,7 @@ namespace mapgenerator {
 void CC_THISCALL MapGenHook_MapGenRandomSource_Reset(MapGenRandomSource *self);
 int32_t CC_THISCALL MapGenHook_MapGenRandomSource_NextValue(MapGenRandomSource *self);
 MapGenRandomSource *CC_THISCALL MapGenHook_MapGenRandomSource_Build(MapGenRandomSource *self);
-void CC_CDECL MapGenHook_MapGenRandomSource_BuildGlobalTable();
+MapGenRandomSource *CC_CDECL MapGenHook_MapGenRandomSource_BuildGlobalTable();
 } /* namespace mapgenerator */
 } /* namespace engine */
 

@@ -19,6 +19,8 @@
 #include "engine/mapaccess/MapAccessCompressor.hpp"
 #include "engine/mapaccess/MapAccessPackedEncoder.hpp"
 #include "engine/mapaccess/MapAccessPackedDecoder.hpp"
+#include "engine/mapaccess/MapAccessCipher.hpp"
+#include "io/Cipher.hpp"
 
 /* ---- the thunks: each keeps the calling convention and the ret N of its original entry ---- */
 namespace {
@@ -161,6 +163,23 @@ const engine::DllHook kHooks[] = {
     {0x19C03090, {0x8B, 0x44, 0x24, 0x10, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessCompressor_CompressCInterface), "MapAccess::MapAccessCompressor::CompressCInterface (0x19C03090)"},
     {0x19C030F0, {0x8B, 0x44, 0x24, 0x14, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessPackedDecoder_DecodeCInterface), "MapAccess::MapAccessPackedDecoder::DecodeCInterface (0x19C030F0)"},
     {0x19C048B0, {0x81, 0xEC, 0x6C, 0x04, 0x00}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessModel_BuildCodeTable), "MapAccess::MapAccessModel::BuildCodeTable (0x19C048B0)"},
+    {0x19C02BA0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, reinterpret_cast<void *>(S4R_MapCatalog_RecordA), "MapAccess::MapCatalog::RecordA (0x19C02BA0)"},
+    {0x19C02BC0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, reinterpret_cast<void *>(S4R_MapCatalog_RecordB), "MapAccess::MapCatalog::RecordB (0x19C02BC0)"},
+    {0x19C02BE0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, reinterpret_cast<void *>(S4R_MapCatalog_RecordC), "MapAccess::MapCatalog::RecordC (0x19C02BE0)"},
+    {0x19C02C00, {0x8B, 0x44, 0x24, 0x04, 0x8D}, reinterpret_cast<void *>(S4R_MapCatalog_RecordName), "MapAccess::MapCatalog::RecordName (0x19C02C00)"},
+    {0x19C02C20, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(S4R_MapCatalog_SetupName), "MapAccess::MapCatalog::SetupName (0x19C02C20)"},
+    {0x19C02C30, {0x8B, 0x44, 0x24, 0x04, 0x56}, reinterpret_cast<void *>(S4R_MapCatalog_SetRecordName), "MapAccess::MapCatalog::SetRecordName (0x19C02C30)"},
+    {0x19C02C70, {0x8B, 0x54, 0x24, 0x04, 0x56}, reinterpret_cast<void *>(S4R_MapCatalog_SetSetupName), "MapAccess::MapCatalog::SetSetupName (0x19C02C70)"},
+    {0x19C02D50, {0x8B, 0x44, 0x24, 0x08, 0x8B}, reinterpret_cast<void *>(S4R_MapCatalog_GetFlag1), "MapAccess::MapCatalog::GetFlag1 (0x19C02D50)"},
+    {0x19C02D10, {0x8B, 0x44, 0x24, 0x08, 0x8B}, reinterpret_cast<void *>(S4R_MapCatalog_SetFlag1), "MapAccess::MapCatalog::SetFlag1 (0x19C02D10)"},
+    {0x19C02D70, {0x8B, 0x44, 0x24, 0x08, 0x8B}, reinterpret_cast<void *>(S4R_MapCatalog_GetFlag2), "MapAccess::MapCatalog::GetFlag2 (0x19C02D70)"},
+    {0x19C02D30, {0x8B, 0x44, 0x24, 0x08, 0x8B}, reinterpret_cast<void *>(S4R_MapCatalog_SetFlag2), "MapAccess::MapCatalog::SetFlag2 (0x19C02D30)"},
+    {0x19C02B40, {0x83, 0xB9, 0x58, 0x03, 0x00}, reinterpret_cast<void *>(S4R_MapCatalog_ShrinkSetups), "MapAccess::MapCatalog::ShrinkSetups (0x19C02B40)"},
+    {0x19C02950, {0x53, 0x8B, 0x5C, 0x24, 0x08}, reinterpret_cast<void *>(S4R_MapCatalog_CopyPlayer), "MapAccess::MapCatalog::CopyPlayer (0x19C02950)"},
+    {0x19C02F70, {0x83, 0xEC, 0x24, 0x8B, 0x81}, reinterpret_cast<void *>(S4R_MapCatalog_CheckSetupPlayerCells), "MapAccess::MapCatalog::CheckSetupPlayerCells (0x19C02F70)"},
+    {0x19C03570, {0x6A, 0xFF, 0x68, 0xA3, 0x67}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessCipher_DecryptFileWithKey), "MapAccess::CBlockCipher::DecryptFileWithKey (0x19C03570)"},
+    {0x19C03840, {0x51, 0x8B, 0x44, 0x24, 0x08}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessCipher_XorStringWithKey), "MapAccess::CBlockCipher::XorStringWithKey (0x19C03840)"},
+    {0x19C03910, {0x56, 0x57, 0x32, 0xD2, 0xBE}, reinterpret_cast<void *>(io::S4R_CBlockCipher_XorFirstRegisterByte), "MapAccess::CBlockCipher::XorFirstRegisterByte (0x19C03910)"},
 };
 
 } /* namespace */

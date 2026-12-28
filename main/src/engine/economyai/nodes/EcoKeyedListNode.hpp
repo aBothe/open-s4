@@ -25,6 +25,10 @@ public:
      * EcoNodeList (null when its allocation fails). The exception frame of the original is not reproduced. */
     EcoKeyedListNode *Construct(int32_t storedValue, const EcoKeyNode *keySource);
 
+    /* 0x198024B0 (thiscall, no arguments; ret 0; returns this): base construction and the vptr 0x198160F8 only; the three
+     * fields after the links are left as they are (the original does not set them). */
+    EcoKeyedListNode *ConstructNodeOnly();
+
     /* 0x198024D0 (thiscall, one argument: flags; ret 4; returns this): DestructBody(); deletes this when bit 0 of flags is set. */
     EcoKeyedListNode *ScalarDeletingDestructor(uint8_t flags);
 
@@ -49,6 +53,7 @@ static_assert(sizeof(EcoKeyedListNode) == 0x18, "EcoKeyedListNode size");
 
 /* hook thunks of EcoKeyedListNode (the original calling conventions) */
 EcoKeyedListNode *CC_THISCALL S4R_EcoKeyedListNode_Construct(EcoKeyedListNode *self, int32_t storedValue, const EcoKeyNode *keySource);
+EcoKeyedListNode *CC_THISCALL S4R_EcoKeyedListNode_ConstructNodeOnly(EcoKeyedListNode *self);
 EcoKeyedListNode *CC_THISCALL S4R_EcoKeyedListNode_ScalarDeletingDestructor(EcoKeyedListNode *self, uint8_t flags);
 void CC_THISCALL S4R_EcoKeyedListNode_DestructBody(EcoKeyedListNode *self);
 int32_t CC_THISCALL S4R_EcoKeyedListNode_AppendNode(EcoKeyedListNode *self, EcoListNode *node);

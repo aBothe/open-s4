@@ -90,6 +90,20 @@ const DllHook kHooks[] = {
     {0x1A807C90, {0x33, 0xC0, 0x89, 0x81, 0x00}, (void *)MapGenHook_MapGenRandomSource_Reset, "MapGenerator::MapGenRandomSource::Reset"},
     {0x1A807CA0, {0x8B, 0x81, 0x04, 0x7D, 0x00}, (void *)MapGenHook_MapGenRandomSource_NextValue, "MapGenerator::MapGenRandomSource::NextValue"},
     {0x1A803180, {0x8B, 0x44, 0x24, 0x04, 0xA3}, (void *)MapGenHook_RebuiltMapGenerator_StoreModuleHandle, "MapGenerator::RebuiltMapGenerator::StoreModuleHandle (0x1A803180)"},
+    {0x1A801620, {0x8B, 0xC1, 0xC7, 0x00, 0x78}, reinterpret_cast<void *>(MapGenHook_MapGenDiamond_SetVTableOnly), "MapGenerator::MapGenDiamond::SetVTableOnly (0x1A801620)"},
+    {0x1A801630, {0x53, 0x55, 0x56, 0x8B, 0xF1}, reinterpret_cast<void *>(MapGenHook_MapGenDiamond_Construct), "MapGenerator::MapGenDiamond::Construct (0x1A801630)"},
+    {0x1A801B90, {0x8B, 0x0D, 0x7C, 0x90, 0x80}, reinterpret_cast<void *>(MapGenHook_MapGenLcg_PickBranch), "MapGenerator::MapGenLcg::PickBranch (0x1A801B90)"},
+    {0x1A801D50, {0x8B, 0xD1, 0x57, 0x33, 0xC0}, reinterpret_cast<void *>(MapGenHook_WordGrid_Clear), "MapGenerator::WordGrid::Clear (0x1A801D50)"},
+    {0x1A802A40, {0x8B, 0x44, 0x24, 0x04, 0x56}, reinterpret_cast<void *>(MapGenHook_MapGenGrid_Allocate), "MapGenerator::MapGenGrid::Allocate (0x1A802A40)"},
+    {0x1A802AC0, {0x8B, 0x41, 0x04, 0x56, 0x8B}, reinterpret_cast<void *>(MapGenHook_MapGenGrid_SetCell), "MapGenerator::MapGenGrid::SetCell (0x1A802AC0)"},
+    {0x1A802B40, {0x8B, 0x44, 0x24, 0x1C, 0x8B}, reinterpret_cast<void *>(MapGenHook_MapGenDiamondB_Construct), "MapGenerator::MapGenDiamondB::Construct (0x1A802B40)"},
+    {0x1A802E70, {0x83, 0xEC, 0x08, 0x8B, 0x54}, reinterpret_cast<void *>(MapGenHook_MapGenDiamondB_RelaxCell), "MapGenerator::MapGenDiamondB::RelaxCell (0x1A802E70)"},
+    {0x1A806380, {0xA0, 0x54, 0x90, 0x80, 0x1A}, reinterpret_cast<void *>(MapGenHook_CellField_PickPair), "MapGenerator::CellField::PickPair (0x1A806380)"},
+    {0x1A807080, {0x83, 0xEC, 0x60, 0x53, 0xB8}, reinterpret_cast<void *>(MapGenHook_MapGenPath_Walk), "MapGenerator::MapGenPath::Walk (0x1A807080)"},
+    {0x1A807460, {0xB8, 0x0C, 0x10, 0x00, 0x00}, reinterpret_cast<void *>(MapGenHook_MapGenPointList_FindClearCell), "MapGenerator::MapGenPointList::FindClearCell (0x1A807460)"},
+    {0x1A8075D0, {0xE9, 0x0B, 0x00, 0x00, 0x00}, reinterpret_cast<void *>(MapGenHook_MapGenRandomSource_BuildGlobalTable), "MapGenerator::MapGenRandomSource::BuildGlobalTable (0x1A8075D0)"},
+    {0x1A8075F0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, reinterpret_cast<void *>(MapGenHook_MapGenPath_CountFreeNeighbours), "MapGenerator::MapGenPath::CountFreeNeighbours (0x1A8075F0)"},
+    {0x1A807780, {0x83, 0xEC, 0x0C, 0x53, 0x55}, reinterpret_cast<void *>(MapGenHook_MapGenPath_Trace), "MapGenerator::MapGenPath::Trace (0x1A807780)"},
 };
 
 } // namespace

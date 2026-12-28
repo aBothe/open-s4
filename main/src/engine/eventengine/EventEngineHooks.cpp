@@ -12,6 +12,7 @@
 #include "engine/eventengine/EvnHandleList.hpp"
 #include "engine/eventengine/RebuiltEventEngine.hpp"
 #include "engine/eventengine/EventEngineHooks.hpp"
+#include "engine/eventengine/EventEngineHookThunks.hpp"
 
 /* ---- the thunks: each keeps the calling convention and the ret N of its original entry ---- */
 namespace {
@@ -209,6 +210,14 @@ const engine::DllHook kHooks[] = {
     {0x18401421, {0xC7, 0x05, 0x80, 0x41, 0x40}, (void *)EventEngineHook_SendEventStatic_Destruct, "EventEngine::CEvn_Event::StaticDestruct"},
     {0x18401F94, {0xFF, 0x74, 0x24, 0x04, 0xE8}, (void *)EventEngineHook_RegisterAtExit, "EventEngine::RebuiltEventEngine::RegisterAtExit"},
     {0x18401F68, {0x83, 0x3D, 0x00, 0x42, 0x40}, (void *)EventEngineHook_RegisterExitCore, "EventEngine::RebuiltEventEngine::RegisterExit"},
+    {0x1840179D, {0xF6, 0x44, 0x24, 0x04, 0x01}, reinterpret_cast<void *>(S4R_CEvn_Event_ScalarDeletingDestructor), "EventEngine::CEvn_Event::ScalarDeletingDestructor (0x1840179D)"},
+    {0x184017BA, {0x53, 0x8A, 0x5C, 0x24, 0x08}, reinterpret_cast<void *>(S4R_CEvn_Event_DeletingDestructor), "EventEngine::CEvn_Event::DeletingDestructor (0x184017BA)"},
+    {0x18401A1C, {0x56, 0x8B, 0xF1, 0xE8, 0x14}, reinterpret_cast<void *>(S4R_CEvn_Window_ScalarDeletingDestructor), "EventEngine::CEvn_Window::ScalarDeletingDestructor (0x18401A1C)"},
+    {0x18401AF4, {0x53, 0x8A, 0x5C, 0x24, 0x08}, reinterpret_cast<void *>(S4R_CEvn_Logic_DeletingDestructor), "EventEngine::CEvn_Logic::DeletingDestructor (0x18401AF4)"},
+    {0x184018F8, {0x53, 0x8A, 0x5C, 0x24, 0x08}, reinterpret_cast<void *>(S4R_RebuiltEventEngine_DeletingDestructor), "EventEngine::RebuiltEventEngine::DeletingDestructor (0x184018F8)"},
+    {0x18401C2C, {0x56, 0x8B, 0xF1, 0xE8, 0x14}, reinterpret_cast<void *>(S4R_EvnHandleList_ScalarDeletingDestructor), "EventEngine::EvnHandleList::ScalarDeletingDestructor (0x18401C2C)"},
+    {0x18401CB5, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, reinterpret_cast<void *>(S4R_EvnHandleList_ClearRing), "EventEngine::EvnHandleList::ClearRing (0x18401CB5)"},
+    {0x18401D38, {0x56, 0x8B, 0x74, 0x24, 0x0C}, reinterpret_cast<void *>(S4R_EvnHandleList_EraseRange), "EventEngine::EvnHandleList::EraseRange (0x18401D38)"},
 };
 
 void S4R_InstallEventEngineHooks()

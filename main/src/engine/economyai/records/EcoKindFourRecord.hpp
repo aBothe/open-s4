@@ -30,6 +30,11 @@ public:
     /* 0x19805A50 (thiscall, no arguments; ret 0; returns al): decrements the countdown key3C. While it stays above 0 the answer is
      * false. Otherwise the countdown restarts at 5 and the answer is whether 0x19805DF0(key34) > 0x19805E20(key34). */
     bool TickCountdownAndCompare();
+
+    /* 0x19805CD0 (thiscall, no arguments; ret 0; returns al): vtable 0x198161AC slot 5 (the name is a guess). Reads the kind 3
+     * record of the owner (0x1980B8B0), then steps the state key30 (1 to 4) by value38 (1 or 2). The name of the state
+     * machine is not known. The fallback when no step applies: value38 becomes 1 when the record of storedValue is missing. */
+    bool AdvanceState();
 };
 
 static_assert(sizeof(EcoKindFourRecord) == sizeof(EcoSectorRecord), "EcoKindFourRecord adds no fields");
@@ -38,6 +43,7 @@ static_assert(sizeof(EcoKindFourRecord) == sizeof(EcoSectorRecord), "EcoKindFour
 EcoKindFourRecord *CC_THISCALL S4R_EcoKindFourRecord_Construct(EcoKindFourRecord *self, int32_t firstValue, int32_t secondValue);
 EcoKindFourRecord *CC_THISCALL S4R_EcoKindFourRecord_DeletingDestructor(EcoKindFourRecord *self, uint8_t flags);
 bool CC_THISCALL S4R_EcoKindFourRecord_TickCountdownAndCompare(EcoKindFourRecord *self);
+bool CC_THISCALL S4R_EcoKindFourRecord_AdvanceState(EcoKindFourRecord *self);
 
 } /* namespace engine::economyai */
 

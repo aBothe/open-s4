@@ -114,9 +114,9 @@ MapGenRandomSource *MapGenRandomSource::Build()
 }
 
 /* 0x1A8075D0 (cdecl, ret 0): the original is jmp 0x1A8075E0 = mov ecx,0x1A809080; jmp 0x1A807A30 */
-void MapGenRandomSource::BuildGlobalTable()
+MapGenRandomSource *MapGenRandomSource::BuildGlobalTable()
 {
-    Global().Build();
+    return Global().Build();
 }
 
 /* ---- thunks: original calling convention and ret N ---- */
@@ -124,7 +124,7 @@ void MapGenRandomSource::BuildGlobalTable()
 void CC_THISCALL MapGenHook_MapGenRandomSource_Reset(MapGenRandomSource *self) { self->Reset(); }
 int32_t CC_THISCALL MapGenHook_MapGenRandomSource_NextValue(MapGenRandomSource *self) { return self->NextValue(); }
 MapGenRandomSource *CC_THISCALL MapGenHook_MapGenRandomSource_Build(MapGenRandomSource *self) { return self->Build(); }
-void CC_CDECL MapGenHook_MapGenRandomSource_BuildGlobalTable() { MapGenRandomSource::BuildGlobalTable(); }
+MapGenRandomSource *CC_CDECL MapGenHook_MapGenRandomSource_BuildGlobalTable() { return MapGenRandomSource::BuildGlobalTable(); }
 
 } /* namespace mapgenerator */
 } /* namespace engine */

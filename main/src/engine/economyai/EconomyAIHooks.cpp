@@ -66,6 +66,13 @@
 #include "engine/economyai/support/EcoStubFunctions.hpp"
 #include "engine/economyai/planning/EcoPhaseTimer.hpp"
 #include "engine/economyai/sector/EcoEconomyObject.hpp"
+#include "engine/economyai/support/EcoWordStores.hpp"
+#include "engine/economyai/support/EcoCopyDwordRange.hpp"
+#include "engine/economyai/sector/EcoKindSlot.hpp"
+#include "engine/economyai/sector/EcoNodeIndexView.hpp"
+#include "engine/economyai/support/EcoLimitSlots.hpp"
+#include "engine/economyai/support/EcoDoubleMinimum.hpp"
+#include "engine/economyai/sector/IAIEcoSectorAI.hpp"
 
 namespace engine::economyai {
 
@@ -378,6 +385,46 @@ const DllHook kHooks[] = {
     {0x1980DB90, {0x8B, 0x49, 0x04, 0x33, 0xC0}, reinterpret_cast<void *>(S4R_EcoSectorStorage_CountKind2RecordsByKey54), "EcoSectorStorage::CountKind2RecordsByKey54 (0x1980DB90)"},
     {0x19813AA0, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, reinterpret_cast<void *>(S4R_EcoSectorPlanner_ReadKindBNodeState), "EcoSectorPlanner::ReadKindBNodeState (0x19813AA0)"},
     {0x198144B0, {0x83, 0xC1, 0x10, 0x51, 0xFF}, reinterpret_cast<void *>(S4R_EcoPhaseTimer_StampLastCounter), "EcoPhaseTimer::StampLastCounter (0x198144B0)"},
+    {0x198029A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(S4R_EcoKeyNode_SetKeyWords), "EcoKeyNode::SetKeyWords (0x198029A0)"},
+    {0x198029C0, {0x8B, 0x44, 0x24, 0x04, 0x48}, reinterpret_cast<void *>(S4R_EcoKeyNode_SetKeyWord), "EcoKeyNode::SetKeyWord (0x198029C0)"},
+    {0x19801F10, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(S4R_EcoListNode_SetNextAndIndex), "EcoListNode::SetNextAndIndex (0x19801F10)"},
+    {0x19801F30, {0x8B, 0x41, 0x0C, 0x8B, 0x54}, reinterpret_cast<void *>(S4R_StoreWordPlusAddendAtOffsetFourteen), "StoreWordPlusAddendAtOffsetFourteen (0x19801F30)"},
+    {0x19801F40, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(S4R_StoreDwordThroughPointer), "StoreDwordThroughPointer (0x19801F40)"},
+    {0x198024B0, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, reinterpret_cast<void *>(S4R_EcoKeyedListNode_ConstructNodeOnly), "EcoKeyedListNode::ConstructNodeOnly (0x198024B0)"},
+    {0x19802020, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, reinterpret_cast<void *>(S4R_EcoOwnerNode_ConstructNodeOnly), "EcoOwnerNode::ConstructNodeOnly (0x19802020)"},
+    {0x198051D0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(S4R_EcoCopyDwordRange), "EconomyAI::EcoCopyDwordRange (0x198051D0)"},
+    {0x19805F70, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, reinterpret_cast<void *>(S4R_EcoModeTask_ConstructWithoutArguments), "EcoModeTask::ConstructWithoutArguments (0x19805F70)"},
+    {0x19807620, {0x56, 0x8B, 0xF1, 0x57, 0x33}, reinterpret_cast<void *>(S4R_EcoDemandRecord_ClearPathList), "EcoDemandRecord::ClearPathList (0x19807620)"},
+    {0x19807830, {0x56, 0x57, 0x8B, 0xF9, 0x33}, reinterpret_cast<void *>(S4R_EcoDemandRecord_AdvanceModeAfterPathScan), "EcoDemandRecord::AdvanceModeAfterPathScan (0x19807830)"},
+    {0x19805CD0, {0x53, 0x56, 0x8B, 0xF1, 0x6A}, reinterpret_cast<void *>(S4R_EcoKindFourRecord_AdvanceState), "EcoKindFourRecord::AdvanceState (0x19805CD0)"},
+    {0x19805EC0, {0x6A, 0xFF, 0x68, 0xC8, 0x51}, reinterpret_cast<void *>(S4R_EcoModeTask_ConstructAndRunTemporary), "EcoModeTask::ConstructAndRunTemporary (0x19805EC0)"},
+    {0x19807650, {0x6A, 0xFF, 0x68, 0x1B, 0x53}, reinterpret_cast<void *>(S4R_EcoDemandRecord_AddPathEntry), "EcoDemandRecord::AddPathEntry (0x19807650)"},
+    {0x198078D0, {0x51, 0x8B, 0xC1, 0x8A, 0x4C}, reinterpret_cast<void *>(S4R_EcoKindSlot_Construct), "EcoKindSlot::Construct (0x198078D0)"},
+    {0x19807AA0, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, reinterpret_cast<void *>(S4R_EcoKindSlot_Destruct), "EcoKindSlot::Destruct (0x19807AA0)"},
+    {0x19807770, {0x53, 0x8B, 0xD9, 0x57, 0x33}, reinterpret_cast<void *>(S4R_EcoDemandRecord_CopyPathEntriesTo), "EcoDemandRecord::CopyPathEntriesTo (0x19807770)"},
+    {0x19807710, {0x53, 0x55, 0x56, 0x57, 0x8B}, reinterpret_cast<void *>(S4R_EcoSectorRecord_IsCoveredByNodeList), "EcoSectorRecord::IsCoveredByNodeList (0x19807710)"},
+    {0x1980A560, {0x53, 0x8B, 0x5C, 0x24, 0x08}, reinterpret_cast<void *>(engine::economyai::S4R_EcoNodeIndexView_LinkedNodeOfId), "EconomyAI::EcoNodeIndexView::LinkedNodeOfId (0x1980A560)"},
+    {0x1980A3A0, {0x8B, 0x44, 0x24, 0x04, 0x50}, reinterpret_cast<void *>(engine::economyai::S4R_EcoNodeIndexView_FindNodeWords), "EconomyAI::EcoNodeIndexView::FindNodeWords (0x1980A3A0)"},
+    {0x1980A3E0, {0x8B, 0x44, 0x24, 0x04, 0x50}, reinterpret_cast<void *>(engine::economyai::S4R_EcoNodeIndexView_SetNodeUnknown1C), "EconomyAI::EcoNodeIndexView::SetNodeUnknown1C (0x1980A3E0)"},
+    {0x1980A400, {0x8B, 0x44, 0x24, 0x04, 0x50}, reinterpret_cast<void *>(engine::economyai::S4R_EcoNodeIndexView_FindNodePackedLinkedId), "EconomyAI::EcoNodeIndexView::FindNodePackedLinkedId (0x1980A400)"},
+    {0x1980A440, {0x8B, 0x44, 0x24, 0x04, 0x50}, reinterpret_cast<void *>(engine::economyai::S4R_EcoNodeIndexView_LinkedIdOfNode), "EconomyAI::EcoNodeIndexView::LinkedIdOfNode (0x1980A440)"},
+    {0x1980A460, {0x8B, 0x44, 0x24, 0x04, 0x50}, reinterpret_cast<void *>(engine::economyai::S4R_EcoNodeIndexView_Unknown1COfNode), "EconomyAI::EcoNodeIndexView::Unknown1COfNode (0x1980A460)"},
+    {0x1980A480, {0x8B, 0x44, 0x24, 0x04, 0x50}, reinterpret_cast<void *>(engine::economyai::S4R_EcoNodeIndexView_Field2COfNode), "EconomyAI::EcoNodeIndexView::Field2COfNode (0x1980A480)"},
+    {0x1980A4A0, {0x8B, 0x44, 0x24, 0x04, 0x50}, reinterpret_cast<void *>(engine::economyai::S4R_EcoNodeIndexView_IdOfLinkedNode), "EconomyAI::EcoNodeIndexView::IdOfLinkedNode (0x1980A4A0)"},
+    {0x19809C90, {0x8B, 0x44, 0x24, 0x08, 0x83}, reinterpret_cast<void *>(engine::economyai::S4R_EcoLimitSlots_StoreLimitSlot), "EconomyAI::StoreLimitSlot (0x19809C90)"},
+    {0x19809C00, {0x8B, 0x44, 0x24, 0x08, 0x8D}, reinterpret_cast<void *>(engine::economyai::S4R_EcoProductionTable_SearchKeyOfProduct), "EconomyAI::EcoProductionTable::SearchKeyOfProduct (0x19809C00)"},
+    {0x1980A5C0, {0x53, 0x55, 0x8B, 0x6C, 0x24}, reinterpret_cast<void *>(engine::economyai::S4R_EcoNodeRegistry_FindNodeByField18), "EconomyAI::EcoNodeRegistry::FindNodeByField18 (0x1980A5C0)"},
+    {0x19808DE0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, reinterpret_cast<void *>(engine::economyai::S4R_EcoTransferRecord_AdvanceAndNotifyOwner), "EconomyAI::EcoTransferRecord::AdvanceAndNotifyOwner (0x19808DE0)"},
+    {0x1980DAD0, {0x8B, 0x41, 0x04, 0x56, 0x33}, reinterpret_cast<void *>(S4R_EcoSectorStorage_CollectKind2PairsByKey54), "EcoSectorStorage::CollectKind2PairsByKey54 (0x1980DAD0)"},
+    {0x1980DB30, {0x53, 0x56, 0x57, 0x8B, 0xF9}, reinterpret_cast<void *>(S4R_EcoSectorStorage_FindKind9Key30ByPackedPoint), "EcoSectorStorage::FindKind9Key30ByPackedPoint (0x1980DB30)"},
+    {0x1980EA30, {0x53, 0x8B, 0x5C, 0x24, 0x08}, reinterpret_cast<void *>(S4R_EcoSectorStorage_CollectKind9EntriesAndCountKind5), "EcoSectorStorage::CollectKind9EntriesAndCountKind5 (0x1980EA30)"},
+    {0x198100F0, {0xDD, 0x44, 0x24, 0x04, 0xDC}, reinterpret_cast<void *>(S4R_EcoDoubleMinimum), "EcoDoubleMinimum (0x198100F0; naked; x87 body)"},
+    {0x19814130, {0x64, 0xA1, 0x00, 0x00, 0x00}, reinterpret_cast<void *>(engine::economyai::S4R_IAIEcoSectorAI_CreateEcoSectorAI), "IAIEcoSectorAI::CreateEcoSectorAI (0x19814130 stdcall one argument ret 4)"},
+    {0x198142D0, {0xA1, 0x80, 0xA5, 0x81, 0x19}, reinterpret_cast<void *>(engine::economyai::S4R_EcoPhaseTimer_InitializeAndClear), "EcoPhaseTimer::InitializeAndClear (0x198142D0)"},
+    {0x19814330, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, reinterpret_cast<void *>(engine::economyai::S4R_EcoPhaseTimer_Start), "EcoPhaseTimer::Start (0x19814330)"},
+    {0x19814350, {0x56, 0x8B, 0xF1, 0x8D, 0x46}, reinterpret_cast<void *>(engine::economyai::S4R_EcoPhaseTimer_Stop), "EcoPhaseTimer::Stop (0x19814350)"},
+    {0x198143D0, {0x8B, 0x44, 0x24, 0x04, 0x83}, reinterpret_cast<void *>(engine::economyai::S4R_EcoPhaseTimer_FormatElapsed), "EcoPhaseTimer::FormatElapsed (0x198143D0)"},
+    {0x19814550, {0x83, 0xEC, 0x10, 0x8D, 0x44}, reinterpret_cast<void *>(engine::economyai::S4R_EcoPhaseTimer_FormatReportLine), "EcoPhaseTimer::FormatReportLine (0x19814550)"},
 };
 
 } /* namespace */

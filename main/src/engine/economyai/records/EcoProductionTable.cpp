@@ -82,6 +82,22 @@ int32_t EcoProductionTable::FindNthProductIdByMatchKey(int32_t matchKey, int32_t
     return 0;
 }
 
+/* 0x19809C00 (stdcall, 2 arguments: productId, kind; ret 8; returns eax):
+ *   row = index[productId + 83 * kind]; return searchKey of row (row * 15 dwords from 0x198182C8 is 0x198182F0 + 0x3C * row) */
+int32_t EcoProductionTable::SearchKeyOfProduct(int32_t productId, int32_t kind)
+{
+    const int32_t row = RowIndexTable()[productId + kind * kProductIdCount];
+    return Record(row).searchKey;
+}
+
+/* 0x19809C00 thunk */
+int32_t CC_STDCALL S4R_EcoProductionTable_SearchKeyOfProduct(int32_t productId, int32_t kind)
+{
+    const int32_t result = EcoProductionTable::SearchKeyOfProduct(productId, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x19809AC0 thunk */
 void CC_STDCALL S4R_EcoProductionTable_AddRecord(int32_t kind, int32_t productId, int32_t unknown08, int32_t unknown0C,
                                                  int32_t unknown10, int32_t unknown14, int32_t unknown18, int32_t unknown1C,

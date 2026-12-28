@@ -86,7 +86,26 @@ public:
     /* 0x1800251D (cdecl, plain ret, eax): one StackWalk step (0x18007B58) into out at the same gate: the segment:EIP line with the
        four parameters, then FormatFrameSymbol of the PC; returns the length written (0 when StackWalk fails) */
     static int WalkFrame(char *out, void *process, void *thread, void *frame, void *context);
+
+    /* 0x18001B4D (cdecl, plain ret): frees the buffer at 0x18007B2C when it is set and clears the pointer */
+    static void ReleaseMemoryErrorBuffer();
+    /* 0x18001AED (stdcall, plain ret): _set_new_mode(0); malloc(0x400) into the buffer when it is empty; _set_new_handler(ThrowMemoryError) */
+    static void ActivateNewHandler();
+    /* 0x18003392 (stdcall, plain ret): SetErrorHandlingMode(-1); SetUnhandledExceptionFilter(0x18002C5D) */
+    static void ActivateUnhandledExceptionFilter();
+    /* 0x180033A5 (stdcall, plain ret): SetErrorHandlingMode(-1); _set_se_translator(0x18002B0F) */
+    static void ActivateSETranslator();
+    /* 0x180025E3 (stdcall, one argument: the symbol mode; ret 4): when the library kind (0x18007B3C) is 0, LoadDbgHelpLibrary and
+       InitializeSymbols(mode); then the kind when the stack trace gate is positive, else its negative. The original's result is kept */
+    static int32_t LoadDbgHelpDll(int32_t mode);
 };
+
+/* the hook thunks of the functions above: each keeps the convention and the ret N of its original entry */
+void CC_CDECL S4R_RebuiltBBSupport_ReleaseMemoryErrorBuffer();
+void CC_STDCALL S4R_BBSupport_ActivateNewHandler();
+void CC_STDCALL S4R_BBSupport_ActivateUnhandledExceptionFilter();
+void CC_STDCALL S4R_BBSupport_ActivateSETranslator();
+int32_t CC_STDCALL S4R_BBSupport_LoadDbgHelpDll(int32_t mode);
 
 } /* namespace bbsupport */
 } /* namespace engine */

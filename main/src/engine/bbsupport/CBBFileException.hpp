@@ -28,6 +28,11 @@ public:
     CBBFileException *CopyConstruct(const CBBFileException *src);
     /* 0x18001712 (thiscall, plain ret): sets the vtable to 0x180051E8, then CBBException::Destruct (0x18001698) */
     void Destruct();
+    /* 0x1800117D (thiscall, one argument: the flags, ret 4; eax = this or the array base): vector deleting destructor (bit 1 array,
+       element size 0x118) */
+    /* 0x18001161 (thiscall, one argument: the flags; ret 4): Destruct, then operator delete (eax = this) when bit 0 is set */
+    CBBFileException *ScalarDeletingDestructor(unsigned flags);
+    CBBFileException *VectorDeletingDestructor(unsigned flags);
     /* 0x1800171D (thiscall, ret 8; virtual GetErrorMessage(char *, unsigned)): formats the message of the cause into a 0x408 byte
        stack buffer with wsprintfA and copies it to the caller's buffer through CopyBoundedString; returns true */
     bool GetErrorMessage(char *buffer, unsigned size);
@@ -42,6 +47,10 @@ public:
 static_assert(offsetof(CBBFileException, cause) == 0x04, "CBBFileException::cause");
 static_assert(offsetof(CBBFileException, fileName) == 0x08, "CBBFileException::fileName");
 static_assert(sizeof(CBBFileException) == 0x118, "CBBFileException size");
+
+/* the hook thunk of the vector deleting destructor: thiscall, one argument, ret 4, eax = this (or the array base) */
+CBBFileException *CC_THISCALL S4R_CBBFileException_ScalarDeletingDestructor(CBBFileException *self, unsigned flags);
+CBBFileException *CC_THISCALL S4R_CBBFileException_VectorDeletingDestructor(CBBFileException *self, unsigned flags);
 
 } /* namespace bbsupport */
 } /* namespace engine */

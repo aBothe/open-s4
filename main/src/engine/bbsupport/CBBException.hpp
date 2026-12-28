@@ -24,6 +24,11 @@ public:
     void Destruct();
     /* 0x1800169F (thiscall, ret 8; virtual GetErrorMessage(char *, unsigned)): returns false and writes nothing */
     bool GetErrorMessage(char *buffer, unsigned size);
+    /* 0x18001019 (thiscall, one argument: the flags, ret 4; eax = this): scalar deleting destructor, Destruct, then delete when bit 0 */
+    CBBException *ScalarDeletingDestructor(unsigned flags);
+    /* 0x18001035 (thiscall, one argument: the flags, ret 4; eax = this or the array base): vector deleting destructor (bit 1 = array,
+       bit 0 = delete); without bit 1 it does the scalar work. The name is a guess from the MSVC6 form */
+    CBBException *VectorDeletingDestructor(unsigned flags);
 
     /* 0x60C650: the throw info of CBBException in S4_Main.exe (the throws of the map, entity and stream loaders) */
     static const void *ThrowInfo() { return reinterpret_cast<const void *>(0x0060C650u); }
@@ -31,6 +36,10 @@ public:
 
 static_assert(offsetof(CBBException, vtable) == 0x00, "CBBException::vtable");
 static_assert(sizeof(CBBException) == 4, "CBBException size: the vtable pointer only");
+
+/* the hook thunks of the deleting destructors: thiscall, one argument, ret 4, eax = this (or the array base) */
+CBBException *CC_THISCALL S4R_CBBException_ScalarDeletingDestructor(CBBException *self, unsigned flags);
+CBBException *CC_THISCALL S4R_CBBException_VectorDeletingDestructor(CBBException *self, unsigned flags);
 
 } /* namespace bbsupport */
 } /* namespace engine */

@@ -5,6 +5,7 @@
 #include "engine/WinApi.hpp"
 #include "msvc6.h"
 #include "engine/bbsupport/BBSupportImports.hpp"
+#include "engine/bbsupport/BBSupportSymbolHandler.hpp"
 #include "engine/bbsupport/CBBMemoryException.hpp"
 #include "engine/bbsupport/RebuiltBBSupport.hpp"
 
@@ -94,10 +95,8 @@ void RebuiltBBSupport::DisableTraceLevel(unsigned level)
     }
 }
 
-namespace {
-
 /* 0x18001B4D (plain ret): frees the buffer at 0x18007B2C when it is set and clears the pointer */
-void ReleaseMemoryErrorBuffer()
+void RebuiltBBSupport::ReleaseMemoryErrorBuffer()
 {
     void *buffer = MemoryErrorBuffer();
     if (buffer != nullptr) {
@@ -105,6 +104,8 @@ void ReleaseMemoryErrorBuffer()
         BB_free(buffer);
     }
 }
+
+namespace {
 
 /* the trace object (see TraceObject()): its vtable */
 void **TraceObjectVtable(void *obj)
@@ -509,6 +510,82 @@ int RebuiltBBSupport::WalkFrame(char *out, void *process, void *thread, void *fr
         }
     }
     return length;
+}
+
+namespace {
+
+/* 0x18007B3C: the library kind of BBSupportSymbolHandler (0 none, -1 loading, 1 DbgHelp, 2 ImageHlp); the same global its
+   LibraryKind() accessor reads, read here for LoadDbgHelpDll */
+inline int32_t &DbgHelpLibraryKind() { return GAME_VAR(int32_t, 0x18007B3Cu); }
+
+} /* namespace */
+
+/* 0x18001AED (plain ret): _set_new_mode(0); when the buffer is empty, malloc(0x400) into it; _set_new_handler(0x18001B1D, ThrowMemoryError) */
+void RebuiltBBSupport::ActivateNewHandler()
+{
+    BB_set_new_mode(0);
+    if (MemoryErrorBuffer() == nullptr) {
+        MemoryErrorBuffer() = BB_malloc(0x400u);
+    }
+    BB_set_new_handler(reinterpret_cast<void *>(0x18001B1Du));
+}
+
+/* 0x18003392 (plain ret): SetErrorHandlingMode(-1); SetUnhandledExceptionFilter(0x18002C5D) */
+void RebuiltBBSupport::ActivateUnhandledExceptionFilter()
+{
+    SetErrorHandlingMode(-1);
+    ::SetUnhandledExceptionFilter(reinterpret_cast<LPTOP_LEVEL_EXCEPTION_FILTER>(0x18002C5Du));
+}
+
+/* 0x180033A5 (plain ret): SetErrorHandlingMode(-1); _set_se_translator(0x18002B0F) */
+void RebuiltBBSupport::ActivateSETranslator()
+{
+    SetErrorHandlingMode(-1);
+    BB_set_se_translator(reinterpret_cast<void *>(0x18002B0Fu));
+}
+
+/* 0x180025E3 (stdcall, one argument, ret 4): when the library kind is 0, LoadDbgHelpLibrary() and InitializeSymbols(mode); the result is
+   the kind when it is positive (else 0), negated when the stack trace gate (0x18007B44) is not positive */
+int32_t RebuiltBBSupport::LoadDbgHelpDll(int32_t mode)
+{
+    if (DbgHelpLibraryKind() == 0) {
+        BBSupportSymbolHandler::LoadDbgHelpLibrary();
+        BBSupportSymbolHandler::InitializeSymbols(mode);
+    }
+    int32_t result = DbgHelpLibraryKind();
+    if (result <= 0) {
+        result = 0;
+    }
+    if (StackTraceGate() <= 0) {
+        result = -result;
+    }
+    return result;
+}
+
+/* the hook thunks: each keeps the convention and the ret N of its original entry */
+void CC_CDECL S4R_RebuiltBBSupport_ReleaseMemoryErrorBuffer()
+{
+    RebuiltBBSupport::ReleaseMemoryErrorBuffer();
+}
+
+void CC_STDCALL S4R_BBSupport_ActivateNewHandler()
+{
+    RebuiltBBSupport::ActivateNewHandler();
+}
+
+void CC_STDCALL S4R_BBSupport_ActivateUnhandledExceptionFilter()
+{
+    RebuiltBBSupport::ActivateUnhandledExceptionFilter();
+}
+
+void CC_STDCALL S4R_BBSupport_ActivateSETranslator()
+{
+    RebuiltBBSupport::ActivateSETranslator();
+}
+
+int32_t CC_STDCALL S4R_BBSupport_LoadDbgHelpDll(int32_t mode)
+{
+    return RebuiltBBSupport::LoadDbgHelpDll(mode);
 }
 
 } /* namespace bbsupport */

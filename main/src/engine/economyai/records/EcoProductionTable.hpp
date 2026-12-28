@@ -7,7 +7,7 @@
  *   0x19809AC0 AddRecord                       stdcall, 15 arguments, ret 0x3C
  *   0x19809BB0 FindProductIdBySearchKey        stdcall, 2 arguments, ret 8
  *   0x19809C30 FindNthProductIdByMatchKey      stdcall, 3 arguments, ret 0xC
- * Not ported: 0x19809C00 (the lookup by (kind, productId) through the index table, a different group).
+ *   0x19809C00 SearchKeyOfProduct              stdcall, 2 arguments, ret 8
  */
 #ifndef S4R_ENGINE_ECONOMYAI_ECOPRODUCTIONTABLE_HPP
 #define S4R_ENGINE_ECONOMYAI_ECOPRODUCTIONTABLE_HPP
@@ -50,6 +50,10 @@ public:
      * rows from 1 that have matchKey equal to the first argument); 0 when matchKey is 0 or there is no such row. The third
      * argument is not read by the original. */
     static int32_t FindNthProductIdByMatchKey(int32_t matchKey, int32_t occurrence, int32_t unusedArgument);
+
+    /* 0x19809C00 (stdcall, 2 arguments: productId, kind; ret 8; returns eax): the searchKey of the row that the index entry of
+     * (kind, productId) names (index[productId + 83 * kind]). The original reads it without a range check. */
+    static int32_t SearchKeyOfProduct(int32_t productId, int32_t kind);
 };
 
 /* hook thunks: the original calling convention and ret size, defined in EcoProductionTable.cpp */
@@ -59,6 +63,7 @@ void CC_STDCALL S4R_EcoProductionTable_AddRecord(int32_t kind, int32_t productId
                                                  int32_t unknown30, int32_t unknown34, int32_t unknown38);
 int32_t CC_STDCALL S4R_EcoProductionTable_FindProductIdBySearchKey(int32_t searchKey, int32_t unusedArgument);
 int32_t CC_STDCALL S4R_EcoProductionTable_FindNthProductIdByMatchKey(int32_t matchKey, int32_t occurrence, int32_t unusedArgument);
+int32_t CC_STDCALL S4R_EcoProductionTable_SearchKeyOfProduct(int32_t productId, int32_t kind);
 
 } /* namespace engine::economyai */
 

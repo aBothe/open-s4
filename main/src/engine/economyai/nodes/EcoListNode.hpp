@@ -34,6 +34,10 @@ public:
      * records step down to it before their block is freed. */
     void StepDownToBaseVtable();
 
+    /* 0x19801F10 (stdcall, three stack arguments: node, next, index; ret 0xC; returns node): stores the next link and the
+     * index of a node (the layout of EcoListNode). Used for nodes that are not owned by a list yet. */
+    static EcoListNode *SetNextAndIndex(EcoListNode *node, EcoListNode *next, int32_t index);
+
     /* data members: the vptr is the original table address (not a C++ vtable) */
     void *vtable;             /* +0x00 */
     EcoListNode *next;        /* +0x04: the following node, 0 at the end */
@@ -54,6 +58,7 @@ EcoListNode *CC_THISCALL S4R_EcoListNode_ScalarDeletingDestructor(EcoListNode *s
 EcoListNode *CC_THISCALL S4R_EcoListNode_Construct(EcoListNode *self);
 float CC_THISCALL S4R_EcoListNode_IndexAsFloat(EcoListNode *self, int32_t ignoredArgument);
 void CC_THISCALL S4R_EcoListNode_StepDownToBaseVtable(EcoListNode *self);
+EcoListNode *CC_STDCALL S4R_EcoListNode_SetNextAndIndex(EcoListNode *node, EcoListNode *next, int32_t index);
 } /* namespace economyai */
 } /* namespace engine */
 
