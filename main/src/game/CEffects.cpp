@@ -969,15 +969,14 @@ int32_t CEffects::FillFreeHeadSpan(uint32_t fillArgument1, uint32_t fillArgument
     return AddTicks(headEntry.lifetime, static_cast<int32_t>(addedTicks));
 }
 
-/* 0x4A3C60 (see the header): the entry is unlinked, its SetTarget runs with (index, targetX, targetY), and it is linked again */
-int32_t CEffects::RefillEntry(int32_t index, int32_t targetX, int32_t targetY, int32_t unusedArg4)
+/* 0x4A3C60 (see the header): the entry is unlinked, its SetTarget runs with (targetX, targetY, flag), and it is linked again */
+int32_t CEffects::RefillEntry(int32_t index, int32_t targetX, int32_t targetY, uint32_t flag)
 {
-    (void)unusedArg4;
     if (index == 0) {
         return 0;
     }
     UnlinkEntry(index);
-    const int32_t result = entries[static_cast<uint32_t>(index)].SetTarget(index, targetX, targetY);
+    const int32_t result = entries[static_cast<uint32_t>(index)].SetTarget(targetX, targetY, flag);
     LinkEntry(index);
     return result;
 }
@@ -1548,9 +1547,9 @@ void CC_THISCALL S4R_CEffects_UnlinkEntry(game::CEffects *self, int32_t index)
     S4R_NO_TAIL_JUMP();
 }
 
-int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index, int32_t targetX, int32_t targetY, int32_t unusedArg4)
+int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index, int32_t targetX, int32_t targetY, uint32_t flag)
 {
-    const int32_t result = self->RefillEntry(index, targetX, targetY, unusedArg4);
+    const int32_t result = self->RefillEntry(index, targetX, targetY, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }

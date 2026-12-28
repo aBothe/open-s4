@@ -207,9 +207,8 @@ public:
     void UnlinkEntry(int32_t index);
 
     /* 0x4A3C60 (thiscall, four stack arguments, ret 0x10; eax result; the name is a guess): index 0 gives 0. Else UnlinkEntry,
-       Entry::SetTarget of the entry with (index, targetX, targetY), then LinkEntry. The fourth argument is not
-       read. */
-    int32_t RefillEntry(int32_t index, int32_t targetX, int32_t targetY, int32_t unusedArg4);
+       Entry::SetTarget of the entry with (targetX, targetY, flag), then LinkEntry. */
+    int32_t RefillEntry(int32_t index, int32_t targetX, int32_t targetY, uint32_t flag);
 
     /* 0x4A3D60 (thiscall, three stack arguments, ret 0xC; eax result; the name is a guess): 0 for index 0 or >= 0x1000, and
        for a source entry of kind 0 or 0xB. Else the free-list head is unlinked, filled by Entry::FillFromSource (0x4A2DF0)
@@ -417,12 +416,12 @@ public:
     }
 
     /* vtable slot 15 (RefillEntry; thiscall, four stack arguments, ret 0x10; eax result) */
-    int32_t CallRefillEntry(int32_t index, int32_t targetX, int32_t targetY, int32_t unusedArg4)
+    int32_t CallRefillEntry(int32_t index, int32_t targetX, int32_t targetY, uint32_t flag)
     {
         S4R_COUNT_WRAPPER(CEffects_RefillEntry);
         if (S4R_WRAPPER_VIRTUAL(CEffects_RefillEntry))
-            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 15))(this, index, targetX, targetY, unusedArg4);
-        return RefillEntry(index, targetX, targetY, unusedArg4);
+            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t)>(VFUNC(this, 15))(this, index, targetX, targetY, flag);
+        return RefillEntry(index, targetX, targetY, flag);
     }
 
     /* vtable slot 20 (FillFromFreeHead; thiscall, three stack arguments, ret 0xC; eax result) */
@@ -524,7 +523,7 @@ void CC_THISCALL S4R_CEffects_SetEntryScale(game::CEffects *self, int32_t index,
 void CC_THISCALL S4R_CEffects_SetEntryDirection(game::CEffects *self, int32_t index, int32_t value);
 void CC_THISCALL S4R_CEffects_LinkEntry(game::CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_UnlinkEntry(game::CEffects *self, int32_t index);
-int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index, int32_t targetX, int32_t targetY, int32_t unusedArg4);
+int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index, int32_t targetX, int32_t targetY, uint32_t flag);
 int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(game::CEffects *self, uint32_t newId, uint32_t index, uint32_t flag);
 int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(game::CEffects *self, uint32_t fillArgument1, uint32_t fillArgument2, uint32_t fillArgument3, uint32_t addedTicks, uint32_t fillArgument5, uint32_t fillArgument6);
 void CC_THISCALL S4R_CEffects_SetPartnerPair(game::CEffects *self, uint32_t index, int32_t pairScreenX, int32_t pairScreenY);
