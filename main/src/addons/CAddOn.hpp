@@ -12,8 +12,11 @@
 namespace addons {
 class CAddOn : public CExtraCD {   /* Extra2: Add-On (Trojans) */
 public:
-    /* the IExtraCD pointer variable of this add-on (0x007B8B50), reference: the game assigns it */
-    static IExtraCD *&Current() { return GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B50)); }
+    /* the object of this add-on, null before Create() */
+    static IExtraCD *Current() { return current; }
+    /* makes the object. Its pointer is also stored at 0x7B8B50, where the original stored it: functions of the exe that are
+       not rebuilt (0x53DDA0, and more on 2.50.1508) read it there. */
+    static IExtraCD *Create();
     /* vtable slot 2 (IsAvailable: CExtraCD::IsAvailable, 0x4E43D0, the same body as the other add-on classes). Current() holds
        only the object of the factory S4R_NewCAddOn (0x4E3CF0 resp. 0x4E3D70 in the original stores this class's vtable), so the
        call is direct. The vtable route stays for S4REBUILD_SKIP. */
@@ -26,7 +29,12 @@ public:
     }
     void ShowStartScreen(int a, int b) override; /* 0x4e4520 */
     bool Detect() override;                      /* 0x4e44d0 */
+
+private:
+    static inline IExtraCD *current = nullptr;
 };
+
+static_assert(sizeof(CAddOn) == 12, "CAddOn layout");
 }
 
 addons::IExtraCD *CC_CDECL S4R_NewAddOn(); /* 0x4e3cf0 */

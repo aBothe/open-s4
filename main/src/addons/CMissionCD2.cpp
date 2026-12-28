@@ -14,12 +14,30 @@
 using addons::CMissionCD2;
 using addons::IExtraCD;
 
-/* NULL-terminated file list in the game's data section */
-#define FILES_MISSIONCD2 ((const char *const *)EXE_ADDRESS(0x006546AC))
+/* the files that must all exist */
+static const char *const FILES_MISSIONCD2[] = {
+    "Gfx\\40.gfx",
+    "Gfx\\40.gil",
+    "Gfx\\40.pa5",
+    "Gfx\\40.pa6",
+    "Gfx\\40.pil",
+    "Gfx\\41.gh5",
+    "Gfx\\41.gh6",
+    "Gfx\\41.gl5",
+    "Gfx\\41.gl6",
+    nullptr,
+};
 #define SCREEN_MISSIONCD2 0x28 /* MD2 and MD3 use the same id */
 
 /* 0x4e3d70 */
-IExtraCD *CC_CDECL S4R_NewMissionCD2() { return new CMissionCD2; }
+IExtraCD *CMissionCD2::Create()
+{
+    current = new CMissionCD2;
+    GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B54)) = current;
+    return current;
+}
+
+IExtraCD *CC_CDECL S4R_NewMissionCD2() { return CMissionCD2::Create(); }
 
 bool CMissionCD2::Detect() { return DetectExtra(FILES_MISSIONCD2, "MissionCD2"); } /* 0x4e4550 */
 

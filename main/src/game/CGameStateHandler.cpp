@@ -103,10 +103,10 @@ bool CC_CDECL CGameStateHandler::Init()
     (void)CommandLineStringEquals("nettest", "none", "client", false);
     (void)config::CConfigManager::Current()->GetInt("COMMANDLINE", "videoplay", 0);
 
-    addons::CMissionCD::Current()  = S4R_NewMissionCD();
-    addons::CAddOn::Current()      = S4R_NewAddOn();
-    addons::CMissionCD2::Current() = S4R_NewMissionCD2();
-    addons::CMissionCD3::Current() = S4R_NewMissionCD3();
+    addons::CMissionCD::Create();
+    addons::CAddOn::Create();
+    addons::CMissionCD2::Create();
+    addons::CMissionCD3::Create();
 
     if (!S4R_InitGfxEngine()) {
         S4R_Trace("INIT GFX-ENGINE FAILED");

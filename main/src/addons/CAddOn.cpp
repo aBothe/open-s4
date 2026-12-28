@@ -14,12 +14,37 @@
 using addons::CAddOn;
 using addons::IExtraCD;
 
-/* NULL-terminated file list in the game's data section */
-#define FILES_ADDON ((const char *const *)EXE_ADDRESS(0x00654668))
+/* the files that must all exist */
+static const char *const FILES_ADDON[] = {
+    "Gfx\\18.gfx",
+    "Gfx\\18.gil",
+    "Gfx\\18.pa5",
+    "Gfx\\18.pa6",
+    "Gfx\\18.pil",
+    "Gfx\\28.gfx",
+    "Gfx\\28.gil",
+    "Gfx\\28.pa5",
+    "Gfx\\28.pa6",
+    "Gfx\\28.pil",
+    "Gfx\\14.gfx",
+    "Gfx\\24.gfx",
+    "Gfx\\34.gfx",
+    "Gfx\\39.gfx",
+    "Gfx\\36.gfx",
+    "Gfx\\37.gfx",
+    nullptr,
+};
 #define SCREEN_ADDON      0x1C
 
 /* 0x4e3cf0 */
-IExtraCD *CC_CDECL S4R_NewAddOn() { return new CAddOn; }
+IExtraCD *CAddOn::Create()
+{
+    current = new CAddOn;
+    GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B50)) = current;
+    return current;
+}
+
+IExtraCD *CC_CDECL S4R_NewAddOn() { return CAddOn::Create(); }
 
 bool CAddOn::Detect() { return DetectExtra(FILES_ADDON, "AddOn"); } /* 0x4e44d0 */
 

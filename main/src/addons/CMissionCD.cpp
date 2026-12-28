@@ -14,12 +14,26 @@
 using addons::CMissionCD;
 using addons::IExtraCD;
 
-/* NULL-terminated file list in the game's data section */
-#define FILES_MISSIONCD ((const char *const *)EXE_ADDRESS(0x00654650))
+/* the files that must all exist */
+static const char *const FILES_MISSIONCD[] = {
+    "Gfx\\18.gfx",
+    "Gfx\\18.gil",
+    "Gfx\\18.pa5",
+    "Gfx\\18.pa6",
+    "Gfx\\18.pil",
+    nullptr,
+};
 #define SCREEN_MISSIONCD  0x12
 
 /* 0x4e3c70 */
-IExtraCD *CC_CDECL S4R_NewMissionCD() { return new CMissionCD; }
+IExtraCD *CMissionCD::Create()
+{
+    current = new CMissionCD;
+    GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B4C)) = current;
+    return current;
+}
+
+IExtraCD *CC_CDECL S4R_NewMissionCD() { return CMissionCD::Create(); }
 
 bool CMissionCD::Detect() { return DetectExtra(FILES_MISSIONCD, "MissionCD"); } /* 0x4e4430 */
 

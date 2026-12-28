@@ -11,11 +11,19 @@
 namespace addons {
 class CMissionCD : public CExtraCD {   /* Extra1: Mission CD */
 public:
-    /* the IExtraCD pointer variable of this add-on (0x007B8B4C), reference: the game assigns it */
-    static IExtraCD *&Current() { return GAME_VAR(IExtraCD *, EXE_ADDRESS(0x007B8B4C)); }
+    /* the object of this add-on, null before Create() */
+    static IExtraCD *Current() { return current; }
+    /* makes the object. Its pointer is also stored at 0x7B8B4C, where the original stored it: functions of the exe that are
+       not rebuilt (0x53DDA0, and more on 2.50.1508) read it there. */
+    static IExtraCD *Create();
     void ShowStartScreen(int a, int b) override; /* 0x4e4480 */
     bool Detect() override;                      /* 0x4e4430 */
+
+private:
+    static inline IExtraCD *current = nullptr;
 };
+
+static_assert(sizeof(CMissionCD) == 12, "CMissionCD layout");
 }
 
 addons::IExtraCD *CC_CDECL S4R_NewMissionCD(); /* 0x4e3c70 */

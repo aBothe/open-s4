@@ -171,3 +171,27 @@ watchpoint on each old place (four at most). Such a run covers only the paths it
 
 For the rest, a move needs the whole structure around an address to be known and moved as one object. That is the real
 cost of this point: most of the area is arrays and objects reached from a base, not single variables.
+
+## Pilot: the add-on classes (point 6)
+
+`IExtraCD` <- `CExtraCD` <- `CMissionCD`, `CAddOn`, `CMissionCD2`, `CMissionCD3` no longer depend on the original for
+their code, vtables, construction or constants. Each class has `Create()` (`new`), owns its pointer, and carries its
+file list in the code. They are not saved. Seed traces and save and load are unchanged on 1516; on 1508 only the start
+up to the CD check was run.
+
+**Cost.** Small, because the classes were already real C++ classes with compiler-made vtables and factories using `new`
+from the earlier rebuild: only the pointers and the file lists were left (nine files, about 130 lines). It is therefore
+a lower bound and says little about converting a class that still writes the original vtable address.
+
+**What blocks a wider rollout.**
+
+- **Pointers and objects read by original code.** The four add-on pointers are still written to their old places in the
+  exe, because `0x53DDA0` and many functions left out on 1508 read them. A global is only really ours when both builds
+  have no such reader.
+- **Fields read by raw address.** The info records (36 classes, the next candidate by size) are fixed global objects
+  whose fields the rebuilt GUI code reads through `GAME_VAR` addresses, and original code on 1508 names 10 of them. All
+  those accesses must become members first.
+- **Vtables written by address.** A class can change only when every slot is rebuilt and every constructor and
+  destructor that stores its table is ours.
+- **Saved classes** must keep their layout and class ID.
+- **Unknown structures.** A global cannot move before the structure it belongs to is known (see above).
