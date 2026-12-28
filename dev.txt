@@ -1,17 +1,10 @@
-/goal Make the rebuild independent of S4_Main.exe (2.50.1516): none of its code runs, the program keeps no state in its memory, the game classes are readable C++ classes, and at the end S4Rebuild.exe starts without loading it as a program. The user's exe is then only a data file for large tables and resources.
-
+/goal Go on with making the rebuild independent of S4_Main.exe (2.50.1516): none of its code runs, the program keeps no state in its memory, the game classes are readable C++ classes, and at the end S4Rebuild.exe starts without loading it as a program. The user's exe is then only a data file for large tables and resources.
 0. Measure first. Write a script that counts what the sources and the DLL still take from the exe: code addresses, data addresses read or written, vtable addresses, constants, import slots. Record the figures in docs/independence.md. Every later step must lower them, and none may rise. Split the "static initializer" row of the wipe allow list into real initializers, helpers never rebuilt, and library code.
-
 1. Start-up: run our own initializers and atexit destructors instead of the exe's, in the original order. Construct global objects in place at their old addresses.
-
 2. Runtime: replace the remaining CRT, unwind code, STL instances and import thunks with our own imports and layout-compatible containers. Never allocate on one heap and free on another. Done when the exe's wipe allow list is empty and the test routes pass with S4REBUILD_WIPE=1.
-
 3. Globals: move them into our variables, one whole structure at a time, largest first. Every move needs a run with S4REBUILD_WATCHMOVED=1 and a save and load round trip. Done when the data wipe test shows no writes and only reads of named constant tables.
-
 4. Classes: convert one hierarchy at a time to real C++ classes with virtual methods, inheritance, named members, constructors and destructors, without raw vtable writes, slot calls or offset arithmetic. Keep slot order for interfaces shared with engine DLLs, and field layout and class ID for saved classes, checked with static_assert. Done when no exe vtable address is left in the sources.
-
 5. Constants: write small values in the code (never one the original indexes as a table). Read large tables from the exe file by location. No game data in bulk in the repository.
-
 6. Own executable: S4Rebuild.exe has its own entry point, imports and resources and loads the engine DLLs itself. Done when the test routes pass without S4_Main.exe ever being mapped as executable.
 
 Alongside: widen the test routes to paths not reached today (docs/open-points.md, section 1), because a wipe test only proves what ran.
