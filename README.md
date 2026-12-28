@@ -15,8 +15,8 @@ Nothing in your installation is overwritten. S4Rebuild is two extra files next t
   - [Much faster drawing](#much-faster-drawing)
   - [Building markers](#building-markers-no-longer-drag-the-game-down)
   - [Your own screen resolution](#your-own-screen-resolution)
+  - [Cheats](#cheats)
 - [Installation](#installation)
-- [Cheats](#cheats)
 - [A rebuild in progress](#a-rebuild-in-progress)
 - [For developers](#for-developers)
 - [License](#license)
@@ -78,6 +78,24 @@ The size must be at least 800x600 and one that your monitor offers. Otherwise th
 
 On screens taller than 1024 pixels the map also fills the corner below the side panel, which the original leaves empty.
 
+### Cheats
+
+S4Rebuild adds cheat codes of its own to the ones of the game. To use them in a single-player game:
+
+1. Press Enter to open the chat, type `!incubation2` and press Enter. This is the original game's switch for cheats; it answers "Cheats activated!".
+2. Open the chat again and type the cheat.
+
+| Cheat | Effect |
+|---|---|
+| `!holymoly` | Gives you 100 mana. Type it again for 100 more. |
+| `!manacopter` | Spawns a player-controllable manacopter. Acts like a flying ferry and holds up to 8 units. [Screenshot available! 📸](screenshots/manacopter.jpg) |
+| `!marcopolo` | Lifts the fog of war. Type it again to bring the fog back; the map stays explored. |
+| `!cornucopia` | Fills the input and output stacks of all your buildings to 8 goods. Places reserved for goods that a carrier is already bringing fill when they arrive. Storage yards, trading posts and building sites are not changed. |
+| `!tugurium` | New building sites, yours and those of AI players, need no construction: no materials or workers are used, and the building is finished as soon as the settlers have left its ground. Type it again to switch it off. |
+| `!god` | Your soldiers, specialists, war machines, ships, carts and towers (lookout tower, guard towers, castle) take no damage, and tower doors cannot be broken, so enemies cannot take your towers. Type it again to switch it off. Civilian settlers and other buildings can still be damaged, and enemy spells that convert or transform units still work. |
+
+These cheats do not work in multiplayer games.
+
 ## Installation
 
 You need **The Settlers IV Gold, version 2.50.1516** (for example the GOG release).
@@ -95,24 +113,6 @@ Keep all the other files of the game, including `ddraw.dll`.
 Your savegames keep working: the original game can load saves written with S4Rebuild.
 
 If something goes wrong, `S4Rebuild.log` next to the files says what happened. Please include it when you report a problem.
-
-## Cheats
-
-S4Rebuild adds cheat codes of its own to the ones of the game. To use them in a single-player game:
-
-1. Press Enter to open the chat, type `!incubation2` and press Enter. This is the original game's switch for cheats; it answers "Cheats activated!".
-2. Open the chat again and type the cheat.
-
-| Cheat | Effect |
-|---|---|
-| `!holymoly` | Gives you 100 mana. Type it again for 100 more. |
-| `!manacopter` | Spawns a player-controllable manacopter. Acts like a flying ferry and holds up to 8 units. |
-| `!marcopolo` | Lifts the fog of war. Type it again to bring the fog back; the map stays explored. |
-| `!cornucopia` | Fills the input and output stacks of all your buildings to 8 goods. Places reserved for goods that a carrier is already bringing fill when they arrive. Storage yards, trading posts and building sites are not changed. |
-| `!tugurium` | New building sites, yours and those of AI players, need no construction: no materials or workers are used, and the building is finished as soon as the settlers have left its ground. Type it again to switch it off. |
-| `!god` | Your soldiers, specialists, war machines, ships, carts and towers (lookout tower, guard towers, castle) take no damage, and tower doors cannot be broken, so enemies cannot take your towers. Type it again to switch it off. Civilian settlers and other buildings can still be damaged, and enemy spells that convert or transform units still work. |
-
-These cheats do not work in multiplayer games.
 
 ## A rebuild in progress
 
