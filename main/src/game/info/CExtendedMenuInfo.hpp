@@ -21,7 +21,9 @@ public:
     /* The constructor (0x004a92f0): clears the first data dword and stores the vtable at +0. */
     void Construct();
 
-    uint32_t field04;  /* +0x4: set to 0x25 by S4R_PlayerStatSums4BA360 (0x4BA360) after the fill; the meaning is not known */
+    /* +0x4: the record's kind, a constant (0x25) that S4R_PlayerStatSums4BA360 (0x4BA360) stores after the fill, before the event
+       that carries the record (the store is at 0x794614 in CGoodsStatisticInfo.cpp); the reader was not found. */
+    uint32_t kind;
     uint32_t stat08;  /* +0x8: S4R_PlayerStatSums4BA360 (0x4BA360): a sum over the statistic objects (CEcoSector::Word24 (0x49A900)) minus their field +0x20 */
     uint32_t stat0C;  /* +0xc: S4R_PlayerStatSums4BA360 (0x4BA360): CEcoSectorManager::Value (0x4A1620)(player) */
     uint32_t stat10;  /* +0x10: S4R_PlayerStatSums4BA360 (0x4BA360): CStatistic::KindCount (0x4B8F00)(player, 7) */
@@ -36,7 +38,7 @@ public:
 };
 
 static_assert(sizeof(CExtendedMenuInfo) == CExtendedMenuInfo::kSize, "CExtendedMenuInfo: size");
-static_assert(offsetof(CExtendedMenuInfo, field04) == 0x4, "CExtendedMenuInfo::field04");
+static_assert(offsetof(CExtendedMenuInfo, kind) == 0x4, "CExtendedMenuInfo::kind");
 static_assert(offsetof(CExtendedMenuInfo, stat08) == 0x8, "CExtendedMenuInfo::stat08");
 static_assert(offsetof(CExtendedMenuInfo, stat0C) == 0xc, "CExtendedMenuInfo::stat0C");
 static_assert(offsetof(CExtendedMenuInfo, stat10) == 0x10, "CExtendedMenuInfo::stat10");

@@ -491,14 +491,17 @@ namespace {
 
 /* one of the five rows of dialog 0x2C: the 12-byte GuiPercentRow at a fixed address, its text control and its slider control */
 struct Dialog2CRowBinding {
-    uint32_t row;
+    uint32_t rowIndex;
     int32_t  textCtrl;
     int32_t  sliderCtrl;
 };
 
+/* the row at 0x794558 + 12 * index (the five rows are consecutive, 12 bytes apart: sizeof(GuiPercentRow)) */
+game::GuiPercentRow &Dialog2CRow(uint32_t index) { return GAME_VAR(game::GuiPercentRow, 0x00794558u + 12u * index); }
+
 const Dialog2CRowBinding kDialog2CRows[] = {
-    {0x00794558, 0x5AF, 0x5B5}, {0x00794564, 0x5B0, 0x5B6}, {0x00794570, 0x5B1, 0x5B7},
-    {0x0079457C, 0x5B2, 0x5B8}, {0x00794588, 0x5BE, 0x5BD},
+    {0, 0x5AF, 0x5B5}, {1, 0x5B0, 0x5B6}, {2, 0x5B1, 0x5B7},
+    {3, 0x5B2, 0x5B8}, {4, 0x5BE, 0x5BD},
 };
 
 } /* namespace */
@@ -510,5 +513,5 @@ void CC_CDECL S4R_RefreshDialog2CRows(void)
     if (engine::IGuiEngine::Current() == nullptr)
         return;
     for (const Dialog2CRowBinding &binding : kDialog2CRows)
-        S4R_RefreshPercentRow2C(&GAME_VAR(game::GuiPercentRow, binding.row), binding.textCtrl, binding.sliderCtrl);
+        S4R_RefreshPercentRow2C(&Dialog2CRow(binding.rowIndex), binding.textCtrl, binding.sliderCtrl);
 }

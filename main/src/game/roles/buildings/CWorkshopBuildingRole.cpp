@@ -948,7 +948,7 @@ uint32_t game::roles::buildings::CWorkshopBuildingRole::FillVehicleBarInfo(game:
         entry.ironbars = type.ironbars;
     }
 
-    info.field04 = 0x11;
+    info.kind = 0x11;
     engine::CEvn_Event event(flag != 0 ? engine::EvnEventType::kInfoSubPanelRefresh : engine::EvnEventType::kInfoSubPanelOpen, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&info)));
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     if (events == NULL)

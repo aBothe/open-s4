@@ -296,14 +296,14 @@ EcoSectorRecord *EcoSectorStorage::FindKind9ByPackedPoint(int32_t x, int32_t y)
 }
 
 /* 0x1980C4B0 (thiscall, one argument: key54; ret 4): a record that is not excluded, of kind 2, with key54 equal to the
- * argument and flag64 equal to 0. The operator delete of 0 is called before the result is returned, as the original does. */
+ * argument and isCollected equal to 0. The operator delete of 0 is called before the result is returned, as the original does. */
 EcoSectorRecord *EcoSectorStorage::FindKind2ClearedByKey54(int32_t key54)
 {
     EcoSectorRecord *found = nullptr;
     EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
     while (record != nullptr) {
         if (record->subKind != EcoSectorRecord::kExcludedSubKind && record->kind == kKindTwo && record->key54 == key54 &&
-            record->flag64 == 0) {
+            record->isCollected == 0) {
             found = record;
             break;
         }
@@ -313,13 +313,13 @@ EcoSectorRecord *EcoSectorStorage::FindKind2ClearedByKey54(int32_t key54)
     return found;
 }
 
-/* 0x1980C480 (thiscall, ret 0): every record of kind 2 that is not excluded gets flag64 = 0; then operator delete of 0. */
+/* 0x1980C480 (thiscall, ret 0): every record of kind 2 that is not excluded gets isCollected = 0; then operator delete of 0. */
 void EcoSectorStorage::ClearKind2Flags()
 {
     EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
     while (record != nullptr) {
         if (record->subKind != EcoSectorRecord::kExcludedSubKind && record->kind == kKindTwo)
-            record->flag64 = 0;
+            record->isCollected = 0;
         record = reinterpret_cast<EcoSectorRecord *>(record->listNode.next);
     }
     EconomyDelete(nullptr);
@@ -740,8 +740,7 @@ bool EcoSectorStorage::ScanRecordsFromCursor()
             break;
         }
 
-        /* the record's +0x24 word (not named in EcoSectorRecord) */
-        int32_t &continueScanFlag = *reinterpret_cast<int32_t *>(record->unknown24);
+        int32_t &continueScanFlag = *reinterpret_cast<int32_t *>(record->continueScanFlag);
         continueScanFlag = 0;
         if (record->subKind == 1) {
             if (reinterpret_cast<ByteThisNoArgumentFn>(VFUNC(record, 4))(record) != 0 &&
@@ -787,10 +786,10 @@ int32_t EcoSectorStorage::CollectRecordsWithinLimit(uint32_t key, uint32_t packe
     EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
     while (record != nullptr) {
         const bool eligible = record->subKind != EcoSectorRecord::kExcludedSubKind && record->kind == kKindTwo &&
-                              static_cast<uint32_t>(record->key54) == key && record->flag64 == 0;
+                              static_cast<uint32_t>(record->key54) == key && record->isCollected == 0;
         if (eligible && NearestDistanceToPackedPoint(*record, pointX, pointY) < limit) {
             reinterpret_cast<VectorInsertFillFn>(0x198106A0u)(cells, cells->end, 1, reinterpret_cast<const int32_t *>(&record->key2C));
-            record->flag64 = 1;
+            record->isCollected = 1;
             CollectRecordsWithinLimit(key, record->packedPoint44, limit, cells);
             ++count;
         }

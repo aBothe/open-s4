@@ -89,6 +89,6 @@ engine::CEvn_Logic *CC_THISCALL S4R_CNetGame_FetchHostEvent(game::net::CNetGame 
 uint32_t CC_THISCALL S4R_CNetGame_SendNetMessage(game::net::CNetGame *self, uint32_t type, uint32_t wParam, uint32_t lParam, uint32_t player); /* 0x57C880 (ret 0x10) */
 
 /* 0x57C730 NetGame::Start (ret 0x10), rebuilt in CNetGame.cpp; the helpers it still calls are original, see there */
-bool CC_THISCALL S4R_CNetGame_Start(game::net::CNetGame *self, bool localCreator, int a2, int a3, const char *iniName);
+bool CC_THISCALL S4R_CNetGame_Start(game::net::CNetGame *self, bool localCreator, int messagePairFlag, int playerCount, const char *iniName);
 
 #endif

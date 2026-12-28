@@ -23,7 +23,7 @@ public:
     /* The constructor (0x004a9260): clears the first data dword and stores the vtable at +0. */
     void Construct();
 
-    uint32_t field04;  /* +0x4: cleared by the constructor; no reader of this dword was found */
+    uint32_t kind;  /* +0x4: the record kind the GUI event reads; cleared by the constructor */
     int32_t count;  /* +0x8: the number of entries used (written by 0x49CC40) */
     uint32_t dword0C;  /* +0xc: written by 0x4A18C0; the meaning is not known */
     game::ecosector::supply::BuildingSupplyPriority entries[5];  /* +0x10: the buildings that take `good`, with their priority */
@@ -34,7 +34,7 @@ public:
 };
 
 static_assert(sizeof(CGoodDistributionInfo) == CGoodDistributionInfo::kSize, "CGoodDistributionInfo: size");
-static_assert(offsetof(CGoodDistributionInfo, field04) == 0x4, "CGoodDistributionInfo::field04");
+static_assert(offsetof(CGoodDistributionInfo, kind) == 0x4, "CGoodDistributionInfo::kind");
 static_assert(offsetof(CGoodDistributionInfo, flag38) == 0x38, "CGoodDistributionInfo::flag38");
 static_assert(offsetof(CGoodDistributionInfo, count) == 0x8, "CGoodDistributionInfo::count");
 static_assert(offsetof(CGoodDistributionInfo, entries) == 0x10, "CGoodDistributionInfo::entries");

@@ -267,7 +267,7 @@ void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self)
 CFutureEvents *CFutureEvents::Construct()
 {
     vtable = reinterpret_cast<const void *>(0x005D71A8);
-    unknown04 = 0x005D71A0;
+    subObjectVtable = 0x005D71A0;
     Init();
     return this;
 }
@@ -538,12 +538,12 @@ void CC_STDCALL S4R_CFutureEvents_Load(CFutureEvents *self, void *stream)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4A48E0 (vtable slot 4; thiscall, ret): see the header. The sub-object is entered at &unknown04; its vtable pointer is
- * unknown04, and its slot 0 is called with flags 1. */
+/* 0x4A48E0 (vtable slot 4; thiscall, ret): see the header. The sub-object is entered at &subObjectVtable; its vtable pointer is
+ * subObjectVtable, and its slot 0 is called with flags 1. */
 void CFutureEvents::DeleteSubobjectAt4()
 {
-    void *const sub = &unknown04;
-    void *const *const subVtable = reinterpret_cast<void *const *>(static_cast<uintptr_t>(unknown04));
+    void *const sub = &subObjectVtable;
+    void *const *const subVtable = reinterpret_cast<void *const *>(static_cast<uintptr_t>(subObjectVtable));
     reinterpret_cast<void(CC_THISCALL *)(void *, int32_t)>(subVtable[0])(sub, 1);
 }
 

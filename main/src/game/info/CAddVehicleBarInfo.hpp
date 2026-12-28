@@ -21,7 +21,7 @@ public:
     /* The constructor (0x004a9570): clears the first data dword and stores the vtable at +0. */
     void Construct();
 
-    uint32_t field04;  /* +0x4: cleared by the constructor; no reader of this dword was found */
+    uint32_t kind;  /* +0x4: the record kind the GUI event reads; cleared by the constructor */
     /* one vehicle of the bar, filled by CWorkshopBuildingRole::FillVehicleBarInfo */
     struct Entry {
         uint8_t kind;   /* +0: the vehicle kind */
@@ -33,7 +33,7 @@ public:
 };
 
 static_assert(sizeof(CAddVehicleBarInfo) == CAddVehicleBarInfo::kSize, "CAddVehicleBarInfo: size");
-static_assert(offsetof(CAddVehicleBarInfo, field04) == 0x4, "CAddVehicleBarInfo::field04");
+static_assert(offsetof(CAddVehicleBarInfo, kind) == 0x4, "CAddVehicleBarInfo::kind");
 
 } /* namespace game::info */
 

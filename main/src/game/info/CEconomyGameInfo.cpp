@@ -12,7 +12,7 @@ namespace game::info {
 
 /* 0x004a92b0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d7498 at +0. */
 void CEconomyGameInfo::Construct() {
-    field04 = 0;  /* +0x04: mov [0x007949b4], 0 */
+    kind = 0;  /* +0x04: mov [0x007949b4], 0 */
     vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
 }
 

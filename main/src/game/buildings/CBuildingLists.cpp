@@ -1340,7 +1340,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         return CtorReturn424AF0(site, 0x0042A800u);
     }
     const BuildingFootprint *const record = &BuildingFootprint::At(static_cast<uint32_t>(index) + 83u * group);
-    const uint32_t k = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(record->byte1DD))) - 1u;
+    const uint32_t k = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(record->kind))) - 1u;
     if (k > 20u) {
         /* the original reports the role with BBSupportDbgReportF and traps with int3 when the report returns 0 */
         const char *name = CBuildingLists::KindName(static_cast<uint32_t>(index));
@@ -1506,7 +1506,7 @@ uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
     role->ownerId = 0;
     role->targetId = 0;
     role->ticks = 0;
-    role->word0C = 0;
+    role->candidateValue = 0;
     role->candidatePosition = 0;
     role->byte1D = 0;
     role->nextLimit = 0;
@@ -1630,7 +1630,7 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
         const int32_t row0 = (static_cast<int32_t>(pos) >> 16) - oy;
 
         bool hit = HallBitSet425D50(reinterpret_cast<const uint8_t *>(&type->siteMask), baseColumn, row0, x, y);
-        if (!hit && type->byte06 != 0) {
+        if (!hit && type->isWaterKind != 0) {
             hit = HallBitSet425D50(reinterpret_cast<const uint8_t *>(&type->mask310), baseColumn, row0, x, y);
         }
         if (!hit) {

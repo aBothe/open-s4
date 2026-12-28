@@ -21,12 +21,12 @@ public:
     /* The constructor (0x004a90a0): clears the first data dword and stores the vtable at +0. */
     void Construct();
 
-    uint32_t field04;  /* +0x4: cleared by the constructor; no reader of this dword was found */
+    uint32_t kind;  /* +0x4: the record kind the GUI event reads; cleared by the constructor */
     uint32_t values[12];  /* +0x8: the twelve numbers shown by the labels of 0x528650 (+8..+0x18, +0x1C..+0x2C, +0x30..+0x34); the writer is not identified */
 };
 
 static_assert(sizeof(CFerryLoadInfo) == CFerryLoadInfo::kSize, "CFerryLoadInfo: size");
-static_assert(offsetof(CFerryLoadInfo, field04) == 0x4, "CFerryLoadInfo::field04");
+static_assert(offsetof(CFerryLoadInfo, kind) == 0x4, "CFerryLoadInfo::kind");
 static_assert(offsetof(CFerryLoadInfo, values) == 0x8, "CFerryLoadInfo::values");
 
 } /* namespace game::info */

@@ -91,7 +91,7 @@ void ISettlerRole::Construct()
     stepX = 0;
     stepY = 0;
     settlerId = 0;
-    word14 = 0;
+    linkedObjectId = 0;
     targetPos = 0;
     prevPos = 0;
     targetId = 0;
@@ -185,7 +185,7 @@ ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
     walkX = ReadFloatToken(stream);
     walkY = ReadFloatToken(stream);
     if (version >= 2) {
-        stream >> &word14;
+        stream >> &linkedObjectId;
         queueSkipCount = ReadByteField(stream);
     }
     if (version >= 3)
@@ -1006,7 +1006,7 @@ msvc6::OStream &game::roles::ISettlerRole::DumpBase(void *self, msvc6::OStream &
     stream << ' ' << static_cast<uint16_t>(role->taskObjectId) << ' ';                      /* +0x22 */
     stream.OutFloatBits(__builtin_bit_cast(uint32_t, role->walkX));                          /* +0x24 */
     stream.OutFloatBits(__builtin_bit_cast(uint32_t, role->walkY));                          /* +0x28 */
-    stream << ' ' << static_cast<uint16_t>(role->word14) << ' ';                            /* +0x14 */
+    stream << ' ' << static_cast<uint16_t>(role->linkedObjectId) << ' ';                            /* +0x14 */
     stream << ' ' << static_cast<int>(role->queueSkipCount) << ' ';                         /* +0x0C */
     return stream;
 }

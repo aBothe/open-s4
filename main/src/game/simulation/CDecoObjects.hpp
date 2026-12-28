@@ -23,7 +23,7 @@ public:
     /* +0x00: the deco objects' block pool */
     util::BlockPool pool;
     int32_t objectXmlVersion;        /* +0x18: the ObjectXMLVersion value read by LoadObjectInfo (zeroed by Construct) */
-    uint8_t flag1C;                  /* +0x1C: a bool the savegame writes first (SaveDecoObjects); not read by the rebuilt code */
+    uint8_t isObjectInfoLoaded;                  /* +0x1C: a bool the savegame writes first (SaveDecoObjects); not read by the rebuilt code */
 
     /* 0x40DCD0 (cdecl, one argument: the size; ret 0): a block of the pool (util::BlockPool::AllocBlock) */
     static void *AllocBlock(int size) { return Instance().pool.AllocBlock(size); }
@@ -44,8 +44,8 @@ public:
        (CDecoObjects_Load.cpp). */
     void Load(io::CMapFile &file);
 
-    /* 0x40EAC0 (thiscall, no arguments; ret 0): when flag1C is clear, the object table is loaded from GameData\ObjectInfo.xml
-       (0x4100E0, thiscall on this: LoadObjectInfo once it is hooked); then flag1C becomes 1. Called by CMapGeneratorHost::Construct and by an
+    /* 0x40EAC0 (thiscall, no arguments; ret 0): when isObjectInfoLoaded is clear, the object table is loaded from GameData\ObjectInfo.xml
+       (0x4100E0, thiscall on this: LoadObjectInfo once it is hooked); then isObjectInfoLoaded becomes 1. Called by CMapGeneratorHost::Construct and by an
        original caller at 0x4E47DF. */
     void EnsureObjectInfoLoaded();
 
@@ -155,7 +155,7 @@ public:
 
 static_assert(offsetof(CDecoObjects, pool) == 0x00, "pool");
 static_assert(offsetof(CDecoObjects, objectXmlVersion) == 0x18, "objectXmlVersion");
-static_assert(offsetof(CDecoObjects, flag1C) == 0x1C, "flag1C");
+static_assert(offsetof(CDecoObjects, isObjectInfoLoaded) == 0x1C, "isObjectInfoLoaded");
 static_assert(sizeof(CDecoObjects::KindRecord) == 8, "KindRecord is 8 bytes (the table at +0x962C)");
 
 }

@@ -141,7 +141,7 @@ public:
     /* the steps that the StepAndDraw of the moving classes (ship, cart, wheeler) share */
     void BeginDraw();                                        /* the screen-value recording, then AdvanceMotion */
     void StoreMoverRecord(DrawRecord &record, uint8_t drawKind) const; /* the owner's colour, direction, step, kind, visibility */
-    void StoreProgress(DrawRecord &record) const;            /* 0xFFFE minus the product of word7C and word78 */
+    void StoreProgress(DrawRecord &record) const;            /* 0xFFFE minus progressStepPerDelivery times countedDeliveries */
     void MarkSelection(DrawRecord &record, uint8_t selected, uint8_t selectedAux) const; /* the second kind byte */
     /* 0x469E30 (thiscall, no arguments; ret 0): virtual slot 52 of CVehicle. Returns the byte at +0x6B (in the pad +0x6A..+0x6D;
        the field has no name yet). The name is a guess. */
@@ -291,13 +291,13 @@ public:
     uint8_t count75;                   /* +0x75: counter of kind 7 */
     uint8_t byte76;                    /* +0x76: the start value of count77 */
     uint8_t count77;                   /* +0x77: counter of kind 0x14 */
-    uint16_t word78;                   /* +0x78: goes up with each counted delivery; complete at word7A */
-    uint16_t word7A;                   /* +0x7A: byte74 + byte76 */
-    uint16_t word7C;                   /* +0x7C: 0xFFFE / word7A */
+    uint16_t countedDeliveries;        /* +0x78: goes up with each counted delivery (DecrementCounter kinds 7 and 0x14); complete at deliveryTarget */
+    uint16_t deliveryTarget;           /* +0x7A: byte74 + byte76 (the boards and the ironbars of the type) */
+    uint16_t progressStepPerDelivery;  /* +0x7C: 0xFFFE / deliveryTarget; StoreProgress subtracts it once per counted delivery */
     uint16_t word7E;                   /* +0x7E: 1 after ResetCounters (meaning not known) */
     uint16_t word80;                   /* +0x80: cleared by ResetCounters (meaning not known) */
     uint8_t pad82[0x84 - 0x82];
-    float progressScale;               /* +0x84: word78 + word7A, times 0.01 */
+    float progressScale;               /* +0x84: countedDeliveries + deliveryTarget, times 0.01 */
     msvc6::Vector<tasks::CEntityTask> tasks;  /* +0x88: the record list (first +0x8C, last +0x90, end +0x94) */
     ObjectIdList idList;               /* +0x98: (sentinel +0x9C, count +0xA0) */
 };
@@ -312,7 +312,7 @@ static_assert(offsetof(CVehicle, flags6E) == 0x6E, "flags6E");
 static_assert(offsetof(CVehicle, flags64) == 0x64, "flags64");
 static_assert(offsetof(CVehicle, ammoCount) == 0x6B, "ammoCount");
 static_assert(offsetof(CVehicle, dword70) == 0x70, "dword70");
-static_assert(offsetof(CVehicle, word78) == 0x78, "word78");
+static_assert(offsetof(CVehicle, countedDeliveries) == 0x78, "countedDeliveries");
 static_assert(offsetof(CVehicle, progressScale) == 0x84, "progressScale");
 static_assert(offsetof(CVehicle, tasks) == 0x88, "tasks");
 static_assert(offsetof(CVehicle, idList) == 0x98, "idList");

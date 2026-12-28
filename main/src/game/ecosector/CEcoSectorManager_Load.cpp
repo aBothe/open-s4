@@ -48,7 +48,7 @@ void __attribute__((noinline)) TryReadIds(CEcoSectorManager &manager, msvc6::ISt
 
 void __attribute__((noinline)) ReadFields(CEcoSectorManager &manager, msvc6::IStream &in)
 {
-    in >> &manager.flag0;
+    in >> &manager.sectorMergeInProgress;
     in >> &manager.minCleared;
     in >> &manager.count;
     in >> &manager.maxIndex;

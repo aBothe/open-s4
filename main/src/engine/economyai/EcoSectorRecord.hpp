@@ -31,8 +31,9 @@ public:
     uint8_t unknown18[0x08];
     /* +0x20: a value stored by EcoSectorStorage::AddRecordWithValue (meaning not known) */
     int32_t value20;
-    /* +0x24 .. +0x27: not known */
-    uint8_t unknown24[0x04];
+    /* +0x24 .. +0x27: a dword the scan loop of EcoSectorStorage clears before each record's handlers and reads after them: the
+     * loop goes on only while it is 1. The name is a guess from that use; the writer is not identified. */
+    uint8_t continueScanFlag[0x04];
     /* +0x28: the owner the record was added to (EcoSectorStorage::AddRecord) */
     EcoSectorStorage *owner;
     /* +0x2C, +0x30, +0x34: keys the scans compare (meanings not known) */
@@ -54,8 +55,9 @@ public:
     int32_t key58;
     /* +0x5C .. +0x63: not known */
     uint8_t unknown5C[0x08];
-    /* +0x64: a flag byte, cleared by EcoSectorStorage::ClearKind2Flags */
-    uint8_t flag64;
+    /* +0x64: set when a flood fill (EcoSectorStorage::CollectRecordsWithinLimit) has collected this record's key2C; cleared by
+     * EcoSectorStorage::ClearKind2Flags; the key54 search skips collected records. The name is a guess from those uses. */
+    uint8_t isCollected;
 
     /* sub kind value the scans skip */
     static constexpr int32_t kExcludedSubKind = 3;
@@ -75,7 +77,7 @@ static_assert(offsetof(EcoSectorRecord, key40) == 0x40, "EcoSectorRecord::key40"
 static_assert(offsetof(EcoSectorRecord, packedPoint44) == 0x44, "EcoSectorRecord::packedPoint44");
 static_assert(offsetof(EcoSectorRecord, key54) == 0x54, "EcoSectorRecord::key54");
 static_assert(offsetof(EcoSectorRecord, key58) == 0x58, "EcoSectorRecord::key58");
-static_assert(offsetof(EcoSectorRecord, flag64) == 0x64, "EcoSectorRecord::flag64");
+static_assert(offsetof(EcoSectorRecord, isCollected) == 0x64, "EcoSectorRecord::isCollected");
 
 } /* namespace engine::economyai */
 

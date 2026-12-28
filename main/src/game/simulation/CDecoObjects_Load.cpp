@@ -30,7 +30,7 @@ void CDecoObjects::Load(io::CMapFile &file)
     in.Stream() >> &version;
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    in.Stream() >> reinterpret_cast<bool *>(&flag1C);
+    in.Stream() >> reinterpret_cast<bool *>(&isObjectInfoLoaded);
 
     unsigned count = 0;
     in.Stream() >> &count;

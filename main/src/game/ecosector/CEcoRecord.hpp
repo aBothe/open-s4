@@ -18,7 +18,9 @@ struct CEcoRecord {
     static bool CopyReusingItems(const CEcoRecord *src, CEcoRecord *dst);  /* 0x4FBD40 (stdcall, two arguments, ret 8, returns bool): copies src into dst, reusing dst's item storage when it is big enough and reallocating otherwise; false when a pointer is null; field3C is not copied */
     CEcoRecord &CopyConstruct(const CEcoRecord &src);               /* 0x4F8540 (thiscall, one argument, ret 4, returns this): copy into a fresh record; copies every field including field3C, allocates new item storage and does not free anything first */
 
-    uint32_t field00[4];                 /* +0x00: not known */
+    /* +0x00: read as a CEcoManager::LevelQuery (x, y at +0 and +4, the level at +0xC, the dword at +8 unused): slot 66 writes the
+       target level into [3] (the level word). The fields are copied together with the item storage. */
+    uint32_t cellAndLevel[4];
     uint32_t field10[7];                 /* +0x10: not known, copied as a block */
     uint32_t field2C[4];                 /* +0x2C: not known, copied as a block */
     uint8_t  field3C;                    /* +0x3C: not known */

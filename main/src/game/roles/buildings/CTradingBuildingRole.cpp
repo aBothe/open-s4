@@ -906,8 +906,8 @@ uint8_t CTradingBuildingRole::AssignShipToTrade(game::simulation::CBuilding *bui
     /* 0x43CFC0 (thiscall, three stack arguments; ret 0xC; KeyPairAdd): (this, the ship's id, 1, the flag) */
     game::tasks::KeyPairAdd(this, ship->id, 1u, flag);
 
-    /* the ship's dword +0xB0 takes its dword at +0x18 (the position); 0x468BE0 and 0x468BF0 (one byte argument; ret 4) set +0xB4 to 1 and +0xB5 to 0 */
-    static_cast<game::simulation::CTransportShip *>(ship)->dwordB0 = static_cast<uint32_t>(static_cast<int>(ship->pos));
+    /* the ship's dword +0xB0 (targetPoint) takes its dword at +0x18 (the position); 0x468BE0 and 0x468BF0 (one byte argument; ret 4) set +0xB4 to 1 and +0xB5 to 0 */
+    static_cast<game::simulation::CTransportShip *>(ship)->targetPoint =static_cast<uint32_t>(static_cast<int>(ship->pos));
     game::simulation::SetByteB4(ship, 1);
     game::simulation::SetByteB5(ship, 0);
 

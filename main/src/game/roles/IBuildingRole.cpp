@@ -181,7 +181,7 @@ IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
 /* the ostream writes of the dump (the MSVC6 operator<< overloads; the IAT addresses as in CEcoSector_Save.cpp) */
 
 /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1. Each field is written as " value " (a space, the
-   value, a space) in this order: the constant 4, active, flag05, ownerId, targetId, ticks, word0C, candidatePosition, searchCursor0,
+   value, a space) in this order: the constant 4, active, flag05, ownerId, targetId, ticks, candidateValue, candidatePosition, searchCursor0,
    searchLimit0, searchCursor1, searchLimit1, searchWrapPending (bool), byte1D (bool), level, levelLimit, levelCounter, cycle, levelImageX, levelImageY,
    levelFlags, nextLimit, extraSoundId, extraChance, extraTrigger, the ten job pairs and the ten sound slots (the rest
    of the list; the reader 0x428D70 fails on a save that stops here). */
@@ -195,7 +195,7 @@ void IBuildingRole::Dump(msvc6::OStream &stream)
     s << (char)(' ') << (uint16_t)(ownerId) << (char)(' ');
     s << (char)(' ') << (uint16_t)(targetId) << (char)(' ');
     s << (char)(' ') << (short)(ticks) << (char)(' ');
-    s << (char)(' ') << (uint16_t)(word0C) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(candidateValue) << (char)(' ');
     s << (char)(' ') << (int)(candidatePosition) << (char)(' ');
     s << (char)(' ') << (uint16_t)(searchCursor0) << (char)(' ');
     s << (char)(' ') << (uint16_t)(searchLimit0) << (char)(' ');
@@ -296,7 +296,7 @@ IBuildingRole *IBuildingRole::LoadFromStream(msvc6::IStream &stream)
     stream >> (&ownerId);
     stream >> (&targetId);
     stream >> (&ticks);
-    stream >> (&word0C);
+    stream >> (&candidateValue);
     stream >> (&candidatePosition);
     stream >> (&searchCursor0);
     stream >> (&searchLimit0);
@@ -532,12 +532,12 @@ bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n
                 if (callbackResult == 0)
                     continue;
                 if (callbackResult > 0) {
-                    word0C = static_cast<uint16_t>(callbackResult);
+                    candidateValue = static_cast<uint16_t>(callbackResult);
                 } else {
                     /* a negative answer: accepted when the shifted cell is still in the sector (read again) */
                     if (EcoSectorOfCell(cx + ox, cy + oy) != sector)
                         continue;
-                    word0C = 0;
+                    candidateValue = 0;
                 }
                 candidatePosition = static_cast<int32_t>(static_cast<int>(game::map::MapPosition::Pack(cx + ox, cy + oy)));
                 found = pass;
@@ -804,7 +804,7 @@ uint32_t IBuildingRole::BaseInit(game::simulation::ObjectBase *object)
     ownerId = object->id;
 
     /* the building's slot 6 is ObjectBase::AddHealth (0x472890; vtcmp: DIRECT over the building class), with the footprint's byte */
-    static_cast<game::simulation::CBuilding *>(object)->AddHealth(static_cast<int>(footprint->byte1F4));
+    static_cast<game::simulation::CBuilding *>(object)->AddHealth(static_cast<int>(footprint->hitpoints));
 
     /* the worker: its eax is left to our caller */
     return LoadSoundSlots();

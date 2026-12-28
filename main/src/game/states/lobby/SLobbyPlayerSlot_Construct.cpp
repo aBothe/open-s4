@@ -68,9 +68,9 @@ SLobbyPlayerSlot *SLobbyPlayerSlot::Construct()
     startSlot = 0;
     race      = 0;
     logo      = 0;
-    value24   = 0;
+    displayedNumber = 0;
     state28   = 0;
-    value2C   = 0;
+    choiceValue = 0;
     playerType = 0;
     isLocal    = 0;
 

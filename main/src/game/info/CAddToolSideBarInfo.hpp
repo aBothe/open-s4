@@ -21,12 +21,12 @@ public:
     /* The constructor (0x004a93f0): clears the first data dword and stores the vtable at +0. */
     void Construct();
 
-    uint32_t field04;  /* +0x4: cleared by the constructor; no reader of this dword was found */
+    uint32_t kind;  /* +0x4: the record kind the GUI event reads; cleared by the constructor */
     uint8_t bytes08[0x8];  /* +0x8: not named, no reader of these bytes was found */
 };
 
 static_assert(sizeof(CAddToolSideBarInfo) == CAddToolSideBarInfo::kSize, "CAddToolSideBarInfo: size");
-static_assert(offsetof(CAddToolSideBarInfo, field04) == 0x4, "CAddToolSideBarInfo::field04");
+static_assert(offsetof(CAddToolSideBarInfo, kind) == 0x4, "CAddToolSideBarInfo::kind");
 
 } /* namespace game::info */
 

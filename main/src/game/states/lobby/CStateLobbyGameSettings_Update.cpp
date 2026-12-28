@@ -76,8 +76,8 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
         slot.playerType = ::game::CGameSettings::Current()->m_playerType[i];
         if (anyValue)
             slot.race = ::game::CGameSettings::Current()->m_race[i];
-        slot.value24 = ::game::CGameSettings::Current()->m_1d0[i];
-        slot.value2C = ::game::CGameSettings::Current()->m_1ac[i];
+        slot.displayedNumber = ::game::CGameSettings::Current()->m_1d0[i];
+        slot.choiceValue = ::game::CGameSettings::Current()->m_1ac[i];
         slot.team = ::game::CGameSettings::Current()->m_team[i];
         slot.isLocal = 0;
         settings = ::game::CGameSettings::Current();
@@ -95,7 +95,7 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
             m_dirty[i] = 1;
         }
         if (i == own)
-            ApplyOnDtor() = slot.value2C == kNoValue;
+            ApplyOnDtor() = slot.choiceValue == kNoValue;
     }
 
     settings = ::game::CGameSettings::Current();

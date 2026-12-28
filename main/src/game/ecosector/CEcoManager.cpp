@@ -1525,7 +1525,7 @@ uint32_t CEcoManager::Slot65(const void *, uint32_t x, uint32_t y)
    record each, and returns how many were copied; for a query level 0x40 and a target 0x10 it copies the grandchildren of the
    children instead, skipping the empty ones. A target above the query level copies the node found at the target level (the
    cell halved) into out[0] and returns 0, as the original does. A null query or out, an empty list, or a target equal to the
-   query level returns 0. Each record written gets the target as its level word (field00[3]) before the copy. */
+   query level returns 0. Each record written gets the target as its level word (cellAndLevel[3]) before the copy. */
 namespace {
 
 /* the node at an address taken from a pointer list (the elements are tree nodes) */
@@ -1558,7 +1558,7 @@ uint32_t CEcoManager::Slot66(const void *object, uint32_t player, uint32_t targe
         const uint32_t node = list->Lookup(target, query->x >> 1, query->y >> 1);
         if (node == 0)
             return 0;
-        out->field00[3] = targetLevel;
+        out->cellAndLevel[3] = targetLevel;
         CopyNodeRecord(node, out);
         return 0;
     }
@@ -1579,7 +1579,7 @@ uint32_t CEcoManager::Slot66(const void *object, uint32_t player, uint32_t targe
                 if (grandchild == 0)
                     continue;
                 game::ecosector::CEcoRecord *dst = out + count;
-                dst->field00[3] = targetLevel;
+                dst->cellAndLevel[3] = targetLevel;
                 CopyNodeRecord(grandchild, dst);
                 ++count;
             }
@@ -1592,7 +1592,7 @@ uint32_t CEcoManager::Slot66(const void *object, uint32_t player, uint32_t targe
         if (child == 0)
             continue;
         game::ecosector::CEcoRecord *dst = out + count;
-        dst->field00[3] = targetLevel;
+        dst->cellAndLevel[3] = targetLevel;
         CopyNodeRecord(child, dst);
         ++count;
     }

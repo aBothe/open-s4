@@ -46,6 +46,12 @@ static void GameFree(void *p)
     msvc6::OperatorDelete(p);
 }
 
+/* the kind table of the building sight (one byte per building index, 0x51AB14; the owner is not known) */
+static uint8_t &BuildingSightKind(uint32_t index)
+{
+    return GAME_VAR(uint8_t, 0x0051AB14 + index);
+}
+
 /* 0x51ad90 (ret 0): clears the state; the grid and the rule go to zero, the two heap blocks are freed */
 void CFogging::Reset()
 {
@@ -851,7 +857,7 @@ void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
         const uint32_t index = (uint32_t)word - static_cast<uint32_t>(BuildingKind::Shipyard);
         if (index > 0x11)
             return;
-        const uint8_t kind = GAME_VAR(uint8_t, 0x0051AB14 + index);
+        const uint8_t kind = BuildingSightKind(index);
         const game::roles::IBuildingRole *sub = static_cast<game::simulation::CBuilding *>(obj)->role;
         switch (kind) {
         case 0: level = 0x14; break;

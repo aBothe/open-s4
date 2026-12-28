@@ -45,11 +45,10 @@ int32_t ImageTableA(int32_t kind) { return GAME_VAR(int32_t, 0x005FC4C8u + 140u 
 int32_t ImageTableB(int32_t kind) { return GAME_VAR(int32_t, 0x005FC504u + 140u * static_cast<uint32_t>(kind)); } /* mode 0x18 */
 int32_t ImageTableC(int32_t kind) { return GAME_VAR(int32_t, 0x005FC4F0u + 140u * static_cast<uint32_t>(kind)); } /* other modes */
 
-/* the kind of the local player's record (the first dword of 0x7D19B4 + 48 * player) */
+/* the race of the local player: CPlayerInfo::race (+0x04) of its record 0x7D19B0 + 0x30 * player (the old note called it the kind) */
 int32_t LocalPlayerKind()
 {
-    const uint32_t player = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
-    return GAME_VAR(int32_t, 0x007D19B4u + 48u * player);
+    return game::CPlayerManager::Info(game::CPlayerManager::LocalPlayer()).race;
 }
 
 /* the text manager (0xA32A3C); the original does not test it on these paths */

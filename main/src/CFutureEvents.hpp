@@ -6,8 +6,8 @@
  *
  * Layout of the object (the offsets are the object's, from this):
  *   +0x00 vtable      the constructor (0x4A4850) stores 0x5D71A8, the primary vptr of CFutureEvents in RTTI; the destructor
- *                     body stores 0x5D6FE0 (the name is a guess). The vptr 0x5D71A0 is at +4 (RTTI offset 4), see unknown04
- *   +0x04 unknown04   the vtable pointer of a sub-object at +4: slot 4 (0x4A48E0) calls its slot 0 (see DeleteSubobjectAt4);
+ *                     body stores 0x5D6FE0 (the name is a guess). The vptr 0x5D71A0 is at +4 (RTTI offset 4), see subObjectVtable
+ *   +0x04 subObjectVtable  the vtable pointer of a sub-object at +4: slot 4 (0x4A48E0) calls its slot 0 (see DeleteSubobjectAt4);
  *                     the other functions do not touch it
  *   +0x08 isSweeping  1 while Sweep runs, 0 when it ends
  *   +0x09 unknown09   3 bytes that these functions do not touch (unknown)
@@ -158,7 +158,7 @@ public:
 
     /* the fields (see the layout above) */
     const void *vtable;
-    uint32_t unknown04;
+    uint32_t subObjectVtable; /* the sub-object's vptr (0x5D71A0), see the layout above */
     uint8_t isSweeping;
     uint8_t unknown09[3];
     int32_t usedCount;
@@ -189,7 +189,7 @@ bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind
 
 /* pins the layout of the object and of its record (the game's constructor and the Save/Load code depend on it) */
 static_assert(offsetof(CFutureEvents, vtable) == 0x00, "vtable");
-static_assert(offsetof(CFutureEvents, unknown04) == 0x04, "unknown04");
+static_assert(offsetof(CFutureEvents, subObjectVtable) == 0x04, "subObjectVtable");
 static_assert(offsetof(CFutureEvents, isSweeping) == 0x08, "isSweeping");
 static_assert(offsetof(CFutureEvents, unknown09) == 0x09, "unknown09");
 static_assert(offsetof(CFutureEvents, usedCount) == 0x0C, "usedCount");

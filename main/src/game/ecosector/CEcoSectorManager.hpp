@@ -50,7 +50,7 @@ public:
     int           FindSlotOfOwnerAfter(int owner, int after); /* 0x4a1fa0 */
     void          SetSlot(int index, CEcoSector *sector, int flag);   /* 0x4a0080 */
     void          ClearSlot(int index);                    /* 0x4a00c0: destroys the slot's sector */
-    void          SetFlag0(int a, int b);                  /* 0x4a09d0: flag0 = 1 (both args unused) */
+    void          SetFlag0(int a, int b);                  /* 0x4a09d0: sectorMergeInProgress = 1 (both args unused; the name is kept for the hook) */
     void          CallEachSlot();                          /* 0x4a1f30: 0x49dae0 on every slot 1..count */
     void          RemoveSector(int index);                 /* 0x4a0d10 */
     void          Reset();                                 /* 0x49fe50: destroys all slots, empties ids */
@@ -67,7 +67,7 @@ public:
     int           CountTakenIn(int sector);                /* 0x49ffa0 */
     void          RemoveId(int owner, unsigned id);        /* 0x4a16c0: swap with last, end -= 1 */
     /* 0x4A0F30 (thiscall, two stack arguments: the survivor and the loser sector ids, both indexes of the table at 0x7798A4; ret 8):
-       the loser's sector is absorbed by the survivor's (called by CTiling::MergeEcoSectors). flag0 is cleared, the AI manager's
+       the loser's sector is absorbed by the survivor's (called by CTiling::MergeEcoSectors). sectorMergeInProgress is cleared, the AI manager's
        event 0xF runs (slot 11), the survivor's byte and word fields take the loser's, the byte vectors are added, the loser's
        object lists move to the survivor, and the 67 words at +0x24 are added. See the .cpp. */
     void          AbsorbSector(int survivor, int loser);
@@ -108,7 +108,9 @@ public:
        of the engine's current handle (the CEvn_Event constructor). The caller (0x4B815B) does not read eax. */
     static void ChangeTransportPriorityAndNotify(uint32_t good, int32_t change, uint32_t index);
 
-    int           flag0;                 /* +0x00: set to 1 by SetFlag0 (0x4A09D0), zeroed by Reset */
+    /* +0x00: 1 from SetFlag0 (0x4A09D0) until AbsorbSector (0x4A0F30) clears it; ReassignSector (0x4A09E0) skips the object move
+       while it is set. A guess from that order: it is the merge in progress. Zeroed by Reset. Saved in chunk 0xB4. */
+    int           sectorMergeInProgress;
     int           minCleared;            /* +0x04: lowest index cleared by ClearSlot; 1 after Reset */
     int           count;                 /* +0x08: highest slot index in use */
     int           maxIndex;              /* +0x0C: highest index ever in use */
@@ -121,7 +123,7 @@ public:
 }
 
 static_assert(sizeof(util::SUShortVector) == 0x10, "ids are 16-byte vectors");
-static_assert(offsetof(game::ecosector::CEcoSectorManager, flag0) == 0x00, "manager layout");
+static_assert(offsetof(game::ecosector::CEcoSectorManager, sectorMergeInProgress) == 0x00, "manager layout");
 static_assert(offsetof(game::ecosector::CEcoSectorManager, minCleared) == 0x04, "manager layout");
 static_assert(offsetof(game::ecosector::CEcoSectorManager, count) == 0x08, "manager layout");
 static_assert(offsetof(game::ecosector::CEcoSectorManager, maxIndex) == 0x0C, "manager layout");

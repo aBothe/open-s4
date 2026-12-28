@@ -175,7 +175,7 @@ public:
     uint32_t PostTargetPointAndSwapIds();
 
     /* 0x468A90 (thiscall, one argument: the id; ret 4; not virtual): when the object of the id is kind 8, its point at +0x4C is stored
-       in dwordB0, the point that ResetSecondaryDispatch posts. The eax at the ret (the object) is not reproduced: the only caller,
+       in targetPoint, the point that ResetSecondaryDispatch posts. The eax at the ret (the object) is not reproduced: the only caller,
        ClearShipTarget, does not read it. The name is a guess. */
     void SetPointB0FromObject(uint32_t id);
 
@@ -200,7 +200,7 @@ public:
 
     uint32_t objectIdA8;   /* +0xA8: the first id of the secondary dispatch */
     uint32_t objectIdAC;   /* +0xAC: the second id */
-    uint32_t dwordB0;      /* +0xB0: the point (x low word, y high word) that ResetSecondaryDispatch posts; set by SetPointB0FromObject */
+    uint32_t targetPoint;      /* +0xB0: the point (x low word, y high word) that ResetSecondaryDispatch posts; set by SetPointB0FromObject */
     uint8_t  flagB4;       /* +0xB4 */
     uint8_t  flagB5;       /* +0xB5 */
     uint8_t  padB6[2];

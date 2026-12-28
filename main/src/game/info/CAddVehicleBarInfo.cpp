@@ -12,7 +12,7 @@ namespace game::info {
 
 /* 0x004a9570 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d751c at +0. */
 void CAddVehicleBarInfo::Construct() {
-    field04 = 0;  /* +0x04: mov [0x007945c4], 0 */
+    kind = 0;  /* +0x04: mov [0x007945c4], 0 */
     vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
 }
 

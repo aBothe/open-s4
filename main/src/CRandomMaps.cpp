@@ -101,45 +101,45 @@ void OverrideMapGenSeed(void *params)
 void CRandomMaps::Init(void *params)
 {
     ((void (CC_THISCALL *)(void *))VirtualSlot(this, 1))(this);
-    flag04 = 1;
+    isInitialized = 1;
     OverrideMapGenSeed(params);
 
     void *const hostMemory = game_new(0x140);
     void *host = nullptr;
     if (hostMemory != nullptr)
         host = reinterpret_cast<CMapGeneratorHost *>(hostMemory)->Construct(params);
-    dword08 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(host));
+    mapGeneratorHost = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(host));
 
     void *const buffer = game_new(0xC800);
-    dword0C = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(buffer));
+    previewBuffer = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(buffer));
 
     void *const mapFileMemory = game_new(0x47C);
-    io::CMapFile *mapFile = nullptr;
+    io::CMapFile *newMapFile = nullptr;
     if (mapFileMemory != nullptr)
-        mapFile = S4R_CMapFile_ctor(static_cast<io::CMapFile *>(mapFileMemory), 0);
-    dword10 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(mapFile));
+        newMapFile = S4R_CMapFile_ctor(static_cast<io::CMapFile *>(mapFileMemory), 0);
+    mapFile = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(newMapFile));
 
     /* InitRandomMap(host, params) and then CreatePreview(host, buffer, 0xA0) of MapGenerator.dll (both stdcall) */
     TraceMapGen("params", params, 0x2E * 4);
     mapgenerator_InitRandomMap(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(dword08)), params);
+        reinterpret_cast<void *>(static_cast<uintptr_t>(mapGeneratorHost)), params);
     mapgenerator_CreatePreview(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(dword08)),
-        reinterpret_cast<void *>(static_cast<uintptr_t>(dword0C)), 0xA0);
+        reinterpret_cast<void *>(static_cast<uintptr_t>(mapGeneratorHost)),
+        reinterpret_cast<void *>(static_cast<uintptr_t>(previewBuffer)), 0xA0);
     TraceMapGen("preview", buffer, 0xC800);
 
     /* the flag byte at +4 of the CMapFile is set to 1 by 0x4043D0 (S4R_CMapFile_SetClosedFlag; thiscall, no arguments; ret 0) */
-    S4R_CMapFile_SetClosedFlag(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(dword10)));
+    S4R_CMapFile_SetClosedFlag(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(mapFile)));
 }
 
 /* 0x4F1D60 (thiscall, no arguments; ret 0): the static initializer's part, see CRandomMaps.hpp */
 void CRandomMaps::InitializeFields()
 {
     vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005E8EF8u));
-    flag04 = 0;
-    dword08 = 0;
-    dword0C = 0;
-    dword10 = 0;
+    isInitialized = 0;
+    mapGeneratorHost = 0;
+    previewBuffer = 0;
+    mapFile = 0;
 }
 
 /* 0x4F1D80 (thiscall, one argument: the flags; ret 4; vtable slot 16): the 0x4F1DB0 stub sets the vtable and jumps to the
@@ -156,22 +156,22 @@ CRandomMaps *CRandomMaps::ScalarDeletingDtor(uint32_t flags)
 /* 0x4F1DC0 (thiscall, no arguments; ret 0; vtable slot 1) */
 void CRandomMaps::ReleaseOwned()
 {
-    flag04 = 0;
-    if (dword08 != 0) {
-        void *const host = reinterpret_cast<void *>(static_cast<uintptr_t>(dword08));
+    isInitialized = 0;
+    if (mapGeneratorHost != 0) {
+        void *const host = reinterpret_cast<void *>(static_cast<uintptr_t>(mapGeneratorHost));
         /* the host's vtable slot 9 (0x24) with flag 1: the host's scalar deleting destructor (0x4F1730) */
         ((void (CC_THISCALL *)(void *, uint32_t))VirtualSlot(host, 9))(host, 1);
-        dword08 = 0;
+        mapGeneratorHost = 0;
     }
-    if (dword0C != 0) {
-        OPERATOR_DELETE(reinterpret_cast<void *>(static_cast<uintptr_t>(dword0C)));
-        dword0C = 0;
+    if (previewBuffer != 0) {
+        OPERATOR_DELETE(reinterpret_cast<void *>(static_cast<uintptr_t>(previewBuffer)));
+        previewBuffer = 0;
     }
-    if (dword10 != 0) {
-        void *const obj = reinterpret_cast<void *>(static_cast<uintptr_t>(dword10));
+    if (mapFile != 0) {
+        void *const obj = reinterpret_cast<void *>(static_cast<uintptr_t>(mapFile));
         /* the object's vtable slot 0 with flag 1: its destructor */
         ((void (CC_THISCALL *)(void *, uint32_t))VirtualSlot(obj, 0))(obj, 1);
-        dword10 = 0;
+        mapFile = 0;
     }
 }
 
@@ -179,14 +179,14 @@ void CRandomMaps::ReleaseOwned()
  * import slot 0x5C17D8); then the host's method WriteBlocks (0x4F1C60) runs with the dword at +0x10 (its result is not read). */
 bool CRandomMaps::RunGenerator()
 {
-    if (flag04 == 0)
+    if (isInitialized == 0)
         return false;
-    void *const host = reinterpret_cast<void *>(static_cast<uintptr_t>(dword08));
+    void *const host = reinterpret_cast<void *>(static_cast<uintptr_t>(mapGeneratorHost));
     mapgenerator_GenerateRandomMap(host);
     const CMapGeneratorHost &generated = *static_cast<const CMapGeneratorHost *>(host);
     TraceMapGen("cells138", generated.cells138, static_cast<uint32_t>(generated.cellCount) * 4);
     TraceMapGen("cells13C", generated.cells13C, static_cast<uint32_t>(generated.cellCount) * 4);
-    reinterpret_cast<CMapGeneratorHost *>(host)->WriteBlocks(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(dword10)));
+    reinterpret_cast<CMapGeneratorHost *>(host)->WriteBlocks(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(mapFile)));
     return true;
 }
 
@@ -218,23 +218,23 @@ uint32_t CRandomMaps::Slot8(const void *s, uint32_t b)
 /* 0x4F2F30 (thiscall, no arguments; ret 0; vtable slot 14) */
 uint32_t CRandomMaps::ReturnDword0CIfFlag04()
 {
-    if (flag04 == 0)
+    if (isInitialized == 0)
         return 0;
-    return dword0C;
+    return previewBuffer;
 }
 
 /* 0x4F2F40 (thiscall, no arguments; ret 0; vtable slot 15). The +0xC4 is a plain offset added to the value of +0x08. */
 uint32_t CRandomMaps::ReturnDword08Plus0xC4IfFlag04()
 {
-    if (flag04 == 0 || dword08 == 0)
+    if (isInitialized == 0 || mapGeneratorHost == 0)
         return 0;
-    return dword08 + 0xC4;
+    return mapGeneratorHost + 0xC4;
 }
 
 /* 0x4F1DA0 (thiscall, no stack argument; vtable slot 3) */
 uint32_t CRandomMaps::ReturnDword10()
 {
-    return dword10;
+    return mapFile;
 }
 
 /* 0x4F1F10 (stdcall, two arguments: out, name; ret 8; vtable slot 5). The name is copied (at most 0x3FF characters) and

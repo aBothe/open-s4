@@ -550,7 +550,7 @@ void CBuilding::FootprintWalk()
     }
 
     /* the walks run only when byte +6 of the type is set */
-    if (footprint->byte06 == 0) return;
+    if (footprint->isWaterKind == 0) return;
 
     /* walk 1: the list at +0x330 */
     uint32_t b1[7] = {};
@@ -1256,7 +1256,7 @@ uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuildin
 /* 0x4262E0 (cdecl, one argument: the type index; ret 0): the record at 0x68CFB0 + index * 0x350; its byte +0x1DD is 0x0A or 0x0F */
 bool game::simulation::CBuilding::StateTest(unsigned typeIndex)
 {
-    const uint8_t kindByte = BuildingFootprint::At(typeIndex).byte1DD;
+    const uint8_t kindByte = BuildingFootprint::At(typeIndex).kind;
     return kindByte == 0x0A || kindByte == 0x0F;
 }
 

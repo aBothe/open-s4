@@ -19,6 +19,7 @@
 #include "engine/IGfxEngine.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/SLuaHolder.hpp"
@@ -374,7 +375,7 @@ void AddSettlerWithEvent(int32_t x, int32_t y, uint32_t kind)
     ev.vtbl = reinterpret_cast<void *>(uintptr_t(0x005C2524u));
     ev.event = 0x1C;
     ev.type = 0;
-    ev.data0 = static_cast<int32_t>(game::simulation::FlyingEntityBuckets::Instance().unknown0);
+    ev.data0 = static_cast<int32_t>(game::simulation::FlyingEntityBuckets::Instance().lastSpawnedId);
     ev.data1 = 0;
     ev.data2 = 0;
     void *object = *reinterpret_cast<void *const *>(uintptr_t(0x00738A4Cu) + 4u * id);
@@ -400,7 +401,7 @@ void CC_CDECL S4R_LuaSendLogicEvent198(void)
     if (value <= 0 || value >= 0x53)
         return;
     engine::IEventEngine *events = engine::IEventEngine::Current();
-    const uint8_t player = GAME_VAR(uint8_t, 0x007D2080u);
+    const uint8_t player = static_cast<uint8_t>(game::CPlayerManager::LocalPlayer());
 
     engine::CEvn_Logic ev(0x198, 0, player);
     ev.lParam = static_cast<unsigned>(value);

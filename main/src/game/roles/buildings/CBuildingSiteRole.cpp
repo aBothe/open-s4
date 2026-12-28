@@ -563,7 +563,7 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     const uint32_t sectorId = cellRecord.EcoSectorIndex();
     void *sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorId);
 
-    game::info::CBuildingSiteInfo::Instance().field04 = 1;
+    game::info::CBuildingSiteInfo::Instance().kind = 1;
     CBuildingSiteRole::StatType() = static_cast<uint8_t>(obj->type);
     CBuildingSiteRole::StatRace() = static_cast<uint8_t>(obj->Race());
     CBuildingSiteRole::StatFlagB() = 1;

@@ -28,12 +28,15 @@ public:
     };
     static_assert(sizeof(Row) == 0x0C, "CEconomyGameInfo::Row");
 
-    uint32_t field04;  /* +0x4: set to 0x24 by S4R_GoodsStatisticRefresh4BA690 (0x4BA690) after its Reset call; the meaning is not known */
+    /* +0x4: the record's kind, a constant (0x24) that S4R_GoodsStatisticRefresh4BA690 (0x4BA690) stores after its Reset call, before
+       the event that carries the record. The sibling records store theirs the same way (CExtendedMenuInfo 0x25, CEyeCatcherBarInfo
+       0x1B); the reader was not found, so the name rests on the writes. */
+    uint32_t kind;
     Row rows[7];  /* +0x8: rows of the economy totals (see the comment of the class) */
 };
 
 static_assert(sizeof(CEconomyGameInfo) == CEconomyGameInfo::kSize, "CEconomyGameInfo: size");
-static_assert(offsetof(CEconomyGameInfo, field04) == 0x4, "CEconomyGameInfo::field04");
+static_assert(offsetof(CEconomyGameInfo, kind) == 0x4, "CEconomyGameInfo::kind");
 static_assert(offsetof(CEconomyGameInfo, rows) == 0x8, "CEconomyGameInfo::rows");
 
 } /* namespace game::info */

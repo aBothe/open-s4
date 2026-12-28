@@ -178,7 +178,7 @@ public:
     /* the report block of ReportSubkindCounts: the dword at 0x7945E0 + 4 * index, index 0 to 11 (contiguous; the names are guesses) */
     static uint32_t &ReportWord(unsigned index) { return game::info::CFerryLoadInfo::Instance().values[index]; }
     /* the dword at 0x7945DC, set to 0x17 before the report (its meaning is not known yet) */
-    static uint32_t &ReportKind() { return game::info::CFerryLoadInfo::Instance().field04; }
+    static uint32_t &ReportKind() { return game::info::CFerryLoadInfo::Instance().kind; }
     /* 0x465110 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CShip::Write (0x4675A0) on this, then
        ' ' 1 ' ', the ints at +0xC0, +0xC4, +0xCC and +0xD0, the count byte (the entries between +0xB4 and +0xB8 divided by 24, 0 when
        the first is null) and, for each of count entries, the ints subkind, count, object id and packed, the bool marked, the int

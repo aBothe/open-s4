@@ -94,7 +94,7 @@ CCatapult *CCatapult::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32
     /* mixin constructor 0x47B320 (CWarriorBehavior::Construct, hooked; thiscall, no arguments; ret 0) */
     reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->Construct();
 
-    mixin.byte18 = 1;
+    mixin.loadFromNeighbourPileEnabled = 1;
     mixin.targetId = 0;
     lastTickD0 = 0;                                                  /* Slot36 compares it with the clock */
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58);
@@ -140,7 +140,7 @@ game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_Construct(game::simulatio
 /* 0x463B30 (thiscall, no arguments; ret 0): see CCatapult.hpp. */
 void game::simulation::CCatapult::LoadFromNeighbourPile()
 {
-    if (mixin.byte18 == 0) {
+    if (mixin.loadFromNeighbourPileEnabled == 0) {
         return;
     }
     const uint32_t capacity = typeData->ammoCapacity54;
@@ -632,7 +632,7 @@ void game::simulation::CCatapult::Dump(msvc6::OStream &os)
 {
     reinterpret_cast<game::simulation::CWheeler *>(this)->Write(os);
     os << ' ' << 1u << ' ' << ' ';
-    os.OutBoolByte(mixin.byte18) << ' ' << ' ' << static_cast<int>(mixin.targetId) << ' ' << ' ' << static_cast<int>(lastTickD0) << ' ';
+    os.OutBoolByte(mixin.loadFromNeighbourPileEnabled) <<' ' << ' ' << static_cast<int>(mixin.targetId) << ' ' << ' ' << static_cast<int>(lastTickD0) << ' ';
 }
 
 CC_THISCALL void S4R_CCatapult_Dump(game::simulation::CCatapult *self, void *stream)
@@ -661,7 +661,7 @@ game::simulation::CCatapult *game::simulation::CCatapult::ConstructForLoad(msvc6
 
     bool flag = false;
     stream >> (&flag);
-    mixin.byte18 = static_cast<uint8_t>(flag);                         /* +0xC8 */
+    mixin.loadFromNeighbourPileEnabled = static_cast<uint8_t>(flag);   /* +0xC8 */
     stream >> (reinterpret_cast<int *>(&mixin.targetId));              /* +0xCC */
     stream >> (reinterpret_cast<int *>(&lastTickD0));                  /* +0xD0 */
 

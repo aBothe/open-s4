@@ -60,18 +60,18 @@ public:
      * ReleaseOwned(), then deletes the object (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
     CRandomMaps *ScalarDeletingDtor(uint32_t flags);
 
-    /* 0x4F1D60 (thiscall, no arguments; ret 0; the static initializer calls it, nothing reads eax): the vtable 0x5E8EF8, flag04 0,
-     * dword08, dword0C and dword10 0 */
+    /* 0x4F1D60 (thiscall, no arguments; ret 0; the static initializer calls it, nothing reads eax): the vtable 0x5E8EF8, isInitialized 0,
+     * mapGeneratorHost, previewBuffer and mapFile 0 */
     void InitializeFields();
 
     /* Vtable slot 0 at 0x4F1E00 (thiscall, one argument: params; ret 4): calls vtable slot 1 (ReleaseOwned) of this, sets
-     * flag04, then creates the host at +0x08 (0x140 bytes, its constructor 0x4F1640 gets params and returns the object),
+     * isInitialized, then creates the host at +0x08 (0x140 bytes, its constructor 0x4F1640 gets params and returns the object),
      * the 0xC800 buffer at +0x0C and the 0x47C object at +0x10 (CMapFile, constructed by 0x403810 and flagged by 0x4043D0).
      * InitRandomMap(host, params) of MapGenerator.dll runs, then CreatePreview(host, buffer, 0xA0). The EH frame of the
      * original is not reproduced (its handler 0x5B9A96 was not read). */
     void Init(void *params);
 
-    /* Vtable slot 1 at 0x4F1DC0 (thiscall, no arguments; ret 0): clears flag04, deletes the host at +0x08 through its
+    /* Vtable slot 1 at 0x4F1DC0 (thiscall, no arguments; ret 0): clears isInitialized, deletes the host at +0x08 through its
      * vtable slot 9 (the scalar deleting destructor with flag 1), frees the buffer at +0x0C and releases the object at
      * +0x10 through its vtable slot 0 (with flag 1). Each pointer is cleared after its release. */
     void ReleaseOwned();
@@ -79,7 +79,7 @@ public:
     /* 0x4F1DB0 (thiscall, no arguments; ret 0): stores the CRandomMaps vtable (0x5E8EF8), then tail-jumps to ReleaseOwned. */
     void SetVtableAndReleaseOwned();
 
-    /* Vtable slot 2 at 0x4F1EE0 (thiscall, no arguments; ret 0): when flag04 is set, runs MapGenerator.dll
+    /* Vtable slot 2 at 0x4F1EE0 (thiscall, no arguments; ret 0): when isInitialized is set, runs MapGenerator.dll
      * GenerateRandomMap on the host at +0x08 (stdcall), then calls CMapGeneratorHost method 0x4F1C60 on the host with
      * the dword at +0x10; returns true. Otherwise returns false. */
     bool RunGenerator();
@@ -127,17 +127,22 @@ public:
     void ResolveMapName(msvc6::MsvcString *s);
 
     void    *vtable;     /* +0x00: the vtable (0x5E8EF8) */
-    uint8_t  flag04;     /* +0x04: a flag (name a guess from the getters at slots 14 and 15) */
-    uint32_t dword08;    /* +0x08: a CMapGeneratorHost pointer (0 = none), read by slots 1, 2, 15 and 16 */
-    uint32_t dword0C;    /* +0x0C: a buffer (0xC800 bytes, made by the constructor at 0x4F1E00; freed by slot 1), read by slot 14 */
-    uint32_t dword10;    /* +0x10: an object with a vtable (0x47C bytes, made by 0x4F1E00; its slot 0 is the destructor), read by slots 1, 2 and 3 */
+    /* +0x04: set by Init (after ReleaseOwned, before the host is made), cleared by ReleaseOwned and InitializeFields. RunGenerator
+       and the getters at slots 14 and 15 return nothing while it is 0, so it reads as "this object holds a generated map". */
+    uint8_t  isInitialized;
+    /* +0x08: the CMapGeneratorHost made by Init (0 = none); its address is passed to MapGenerator.dll (InitRandomMap, GenerateRandomMap) */
+    uint32_t mapGeneratorHost;
+    /* +0x0C: the 0xC800-byte preview buffer made by Init; CreatePreview fills it and slot 14 returns its address */
+    uint32_t previewBuffer;
+    /* +0x10: the CMapFile made by Init (0x47C bytes, closed flag set); RunGenerator and slot 3 hand it on, ReleaseOwned destroys it */
+    uint32_t mapFile;
 };
 
 static_assert(offsetof(CRandomMaps, vtable) == 0x00, "vtable");
-static_assert(offsetof(CRandomMaps, flag04) == 0x04, "flag04");
-static_assert(offsetof(CRandomMaps, dword08) == 0x08, "dword08");
-static_assert(offsetof(CRandomMaps, dword0C) == 0x0C, "dword0C");
-static_assert(offsetof(CRandomMaps, dword10) == 0x10, "dword10");
+static_assert(offsetof(CRandomMaps, isInitialized) == 0x04, "isInitialized");
+static_assert(offsetof(CRandomMaps, mapGeneratorHost) == 0x08, "mapGeneratorHost");
+static_assert(offsetof(CRandomMaps, previewBuffer) == 0x0C, "previewBuffer");
+static_assert(offsetof(CRandomMaps, mapFile) == 0x10, "mapFile");
 
 static_assert(sizeof(CRandomMaps::Settings) == 0xB8, "Settings is 0xB8 bytes");
 static_assert(offsetof(CRandomMaps::Settings, size) == 0x00, "Settings::size");

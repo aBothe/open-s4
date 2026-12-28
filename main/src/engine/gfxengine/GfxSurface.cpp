@@ -22,6 +22,10 @@ constexpr uint32_t kGreen555Mask = 0x3E0;               /* the green mask of a 5
 const uintptr_t kStaticSurfaceDesc = (GFX_ADDR(S4R_surfaceDescs) + 0x7C);    /* the DDSURFACEDESC2 of GetSurfaceDesc and Lock */
 const uintptr_t kStaticFillDdBltFx = GFX_ADDR(S4R_staticFill);    /* the DDBLTFX used when a fill has none */
 
+/* the width and the height of the static DDSURFACEDESC2 (dwWidth at +0x0C, dwHeight at +0x08) */
+int32_t &StaticSurfaceWidth() { return GAME_VAR(int32_t, kStaticSurfaceDesc + 0x0C); }
+int32_t &StaticSurfaceHeight() { return GAME_VAR(int32_t, kStaticSurfaceDesc + 0x08); }
+
 /* the vtable slot of the inner surface at the byte offset (COM: the first dword of the object is its vtable) */
 void *InnerSlot(const GfxSurface *s, uint32_t offset)
 {
@@ -90,8 +94,8 @@ uint32_t GfxSurface::InnerGetSize(int32_t *width, int32_t *height)
 {
     const uint32_t hr = ((uint32_t(CC_STDCALL *)(void *, void *))InnerSlot(this, 0x58))(
         inner, reinterpret_cast<void *>(kStaticSurfaceDesc));
-    *width = GAME_VAR(int32_t, kStaticSurfaceDesc + 0x0C);
-    *height = GAME_VAR(int32_t, kStaticSurfaceDesc + 0x08);
+    *width = StaticSurfaceWidth();
+    *height = StaticSurfaceHeight();
     return hr;
 }
 

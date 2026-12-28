@@ -19,6 +19,7 @@
 #include "engine/gfxengine/GfxRuntime.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/drawobjects/Math.hpp"
 #include "engine/gfxengine/drawobjects/Pieces.hpp"
 
@@ -64,13 +65,13 @@ int32_t *CounterOf(GfxDevice *device)
 void FinalRow(Frame &f)
 {
     const int32_t row = f.row;
-    const int32_t s = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x24));
+    const int32_t s = MapViewGeometry::ScrollX();
     const int32_t parity = row & 1;
     f.parity = parity;
 
     /* the first screen x of the row: the view origin less the span and the half columns, shifted by 16 */
     const int32_t span = static_cast<int32_t>(static_cast<uint32_t>(f.viewWidth) * 30u) >> 16;
-    int32_t screenX = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x38)) - span - (f.viewWidth >> 16) - GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x2C));
+    int32_t screenX = MapViewGeometry::LeftGuiBorderWidth() - span - (f.viewWidth >> 16) - MapViewGeometry::ScrollFracX();
     screenX = static_cast<int32_t>(static_cast<uint32_t>(screenX) << 16);
     if (parity == 0)
         screenX += f.halfCellOffset;
@@ -80,7 +81,7 @@ void FinalRow(Frame &f)
     const int32_t colStart = sHalf - 30;
     f.heightOffset = f.rowCellIndex + s + half - 30;
 
-    if (row < 0 || row >= GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x14)))
+    if (row < 0 || row >= landscape::MapStride())
         return;
     EngineCallbacks::IconSelect()(row);
     const int32_t colEnd = sHalf + f.columnSpan + 9;
@@ -91,7 +92,7 @@ void FinalRow(Frame &f)
     int32_t counter = colStart;
     int32_t column = colStart + parity;
     const GfxMapCell *cell = f.cells + (f.heightOffset + parity);
-    const int32_t mapLimit = GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x14));
+    const int32_t mapLimit = landscape::MapStride();
     do {
         if (column >= 0 && column < mapLimit) {
             const uint8_t visibility = EngineCallbacks::IconGet()(static_cast<unsigned>(column));
@@ -127,7 +128,7 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
             f.rowCellIndex += f.stride;
             f.screenY += f.viewHeight;
             ++f.row;
-        } while (f.row < GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x28)) + f.rowSpan + 0x10);
+        } while (f.row < MapViewGeometry::ScrollY() + f.rowSpan + 0x10);
     }
 
     /* 0x18C158C6: the device's call: the objects still in the record table are drawn */

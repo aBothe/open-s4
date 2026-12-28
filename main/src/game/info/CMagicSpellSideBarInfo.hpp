@@ -31,12 +31,12 @@ public:
         uint32_t second;    /* +0xC */
     };
 
-    uint32_t field04;  /* +0x4: cleared by the constructor; set to 0x1A by 0x474B50 */
+    uint32_t kind;  /* +0x4: cleared by the constructor; set to 0x1A by 0x474B50 */
     Entry    entries[8];  /* +0x8: filled by 0x474B50 (CGroupMgr::FillMagicSpellSideBar) */
 };
 
 static_assert(sizeof(CMagicSpellSideBarInfo) == CMagicSpellSideBarInfo::kSize, "CMagicSpellSideBarInfo: size");
-static_assert(offsetof(CMagicSpellSideBarInfo, field04) == 0x4, "CMagicSpellSideBarInfo::field04");
+static_assert(offsetof(CMagicSpellSideBarInfo, kind) == 0x4, "CMagicSpellSideBarInfo::kind");
 static_assert(offsetof(CMagicSpellSideBarInfo, entries) == 0x8, "CMagicSpellSideBarInfo::entries");
 static_assert(sizeof(CMagicSpellSideBarInfo::Entry) == 0x10, "CMagicSpellSideBarInfo::Entry");
 

@@ -75,7 +75,7 @@ game::simulation::CTransportShip *game::simulation::CTransportShip::ConstructFor
 
     stream >> reinterpret_cast<int32_t *>(&objectIdA8);
     stream >> reinterpret_cast<int32_t *>(&objectIdAC);
-    stream >> reinterpret_cast<int32_t *>(&dwordB0);
+    stream >> reinterpret_cast<int32_t *>(&targetPoint);
     stream >> reinterpret_cast<bool *>(&flagB4);
     stream >> reinterpret_cast<bool *>(&flagB5);
     stream >> reinterpret_cast<int32_t *>(&dwordB8);
@@ -147,7 +147,7 @@ void game::simulation::CTransportShip::Write(msvc6::OStream &stream)
     stream << ' ' << 4u << ' ';
     stream << ' ' << static_cast<int32_t>(objectIdA8) << ' ';
     stream << ' ' << static_cast<int32_t>(objectIdAC) << ' ';
-    stream << ' ' << static_cast<int32_t>(dwordB0) << ' ';
+    stream << ' ' << static_cast<int32_t>(targetPoint) << ' ';
     stream << ' ';
     stream.OutBoolByte(flagB4);
     stream << ' ';
@@ -503,7 +503,7 @@ void CC_THISCALL S4R_CTransportShip_RunSecondaryDispatch(game::simulation::CTran
    The eax left at the ret is 0: SetIdAC(0) is the last call that sets it, and the flag store does not touch eax. */
 uint32_t game::simulation::CTransportShip::ResetSecondaryDispatch()
 {
-    const uint32_t point = dwordB0;
+    const uint32_t point = targetPoint;
     DrainIfAnyCount();
     reinterpret_cast<game::simulation::CCart *>(this)->PostPositionEvent(static_cast<int32_t>(point & 0xFFFFu),
                                                                           static_cast<int32_t>(point) >> 16);
@@ -552,7 +552,7 @@ void game::simulation::CTransportShip::SetPointB0FromObject(uint32_t id)
 {
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
     if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building)
-        dwordB0 = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->point4C);
+        targetPoint = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->point4C);
 }
 
 void CC_THISCALL S4R_CTransportShip_SetPointB0FromObject(game::simulation::CTransportShip *self, uint32_t id)

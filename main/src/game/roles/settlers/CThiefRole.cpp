@@ -355,11 +355,11 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     case THIEF_STATE_TARGET: {
         /* 0x45DF0E: without a target word the release runs (slot 16 with -1); otherwise the distance to the object of
            the word +0x14 goes to the settler's byte +0x44 and the half of byte +6 minus 1 is the walk value */
-        if (word14 == 0) {
+        if (linkedObjectId == 0) {
             ReleaseVirtual(settler, -1);
             return;
         }
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[linkedObjectId];
         int dx = obj->pos.X() - settler->pos.X();
         int dy = obj->pos.Y() - settler->pos.Y();
         MovingOf(settler).heading = game::map::HexDirection(dx, dy);
@@ -428,13 +428,13 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
             entity = carriedAmount;
             return;
         }
-        if (word14 == 0) {
+        if (linkedObjectId == 0) {
             ReleaseVirtual(settler, -1);
             return;
         }
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[linkedObjectId];
         carriedAmount = static_cast<uint8_t>(obj->CallSlot15());                 /* slot 15 (0x3C) of the object */
-        static_cast<game::simulation::CPile *>(CObjectList::Instance()[word14])->QueueStep((int)MovingOf(settler).id); /* 0x41A8C0 */
+        static_cast<game::simulation::CPile *>(CObjectList::Instance()[linkedObjectId])->QueueStep((int)MovingOf(settler).id); /* 0x41A8C0 */
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), half);
         entity = carriedAmount;
         return;
@@ -767,7 +767,7 @@ void CThiefRole_Event17(CThiefRole *self, game::simulation::ObjectBase *settler,
     if (ev->subType != 0xD) {
         return;
     }
-    if (self->word14 != 0) {
+    if (self->linkedObjectId != 0) {
         self->ReleaseVirtual(settler, -1);
     }
     if (TakenByHelper(self, settler, ev)) {

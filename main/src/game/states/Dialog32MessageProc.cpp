@@ -37,8 +37,7 @@ int32_t &Dialog32Mode() { return GAME_VAR(int32_t, 0x00A17AA0); }
 /* the first dword of the local player's record of the table at 0x7D19B4 (stride 0x30: the record's +4 in CPlayerInfo, the race) */
 int32_t LocalPlayerRecordWord()
 {
-    const unsigned player = static_cast<unsigned>(game::CPlayerManager::LocalPlayer());
-    return GAME_VAR(int32_t, 0x007D19B4u + 0x30u * player);
+    return game::CPlayerManager::Info(game::CPlayerManager::LocalPlayer()).race;
 }
 
 /* one dword of the list that the refresh writes: its address and its value (kNoControl: the original's -1 in eax) */

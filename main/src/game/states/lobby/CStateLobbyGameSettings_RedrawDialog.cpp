@@ -37,7 +37,7 @@ constexpr uintptr_t kTeamImageTable = 0x005FDE90;      /* by team */
 constexpr uintptr_t kStartSlotImageTable = 0x005FDEB0; /* by start slot */
 constexpr uintptr_t kRaceImageTable = 0x005FDED4;      /* by race */
 constexpr uintptr_t kState28ImageTable = 0x005FDEEC;   /* by state28 */
-constexpr uintptr_t kValue2CImageTable = 0x005FDEFC;   /* by value2C */
+constexpr uintptr_t kChoiceImageTable = 0x005FDEFC;    /* by choiceValue */
 /* rows of three dwords by player type (type * 12 bytes): the first image, the second image, the tooltip text id */
 constexpr uintptr_t kPlayerTypeTable = 0x005FDF18;
 
@@ -169,14 +169,14 @@ void RedrawOpenRow(int player, const int32_t *row)
     GuiEngine()->SetUserLogoImage(Dialog(), row[5], logo);
 
     char text[kTextBufferSize];
-    if (slot.value24 != 0)
-        winapi::user32::wsprintfA(text, GameText(kNumberText), slot.value24);
+    if (slot.displayedNumber != 0)
+        winapi::user32::wsprintfA(text, GameText(kNumberText), slot.displayedNumber);
     else
         __builtin_memcpy(text, GameText(kDashText), 2); /* "-" with its terminator */
     GuiEngine()->SetText(Dialog(), row[6], text);
 
     GuiEngine()->SetImages(Dialog(), row[7], TableEntry(kState28ImageTable, slot.state28), 0);
-    GuiEngine()->SetImages(Dialog(), row[8], TableEntry(kValue2CImageTable, slot.value2C), 0);
+    GuiEngine()->SetImages(Dialog(), row[8], TableEntry(kChoiceImageTable, slot.choiceValue), 0);
     GuiEngine()->SetImages(Dialog(), row[9], TypeImage(slot.playerType), TypeSecondImage(slot.playerType));
     GuiEngine()->SetTooltipID(Dialog(), row[9], TypeTooltip(slot.playerType), 0);
     GuiEngine()->EnableControl(Dialog(), row[9],

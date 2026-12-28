@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine::objectdraw {
@@ -36,7 +37,7 @@ struct ObjectDrawSlot0Globals {
     static int32_t &RowBytes() { return GAME_VAR(int32_t, GFX_ADDR(S4R_drawState)); }
 
     /* the per-pixel step of the horizontal accumulator: 0x18C76318 holds a pointer to the int32 (the value is *ptr) */
-    static int32_t &PixelStep() { return *GAME_VAR(int32_t *, (GFX_ADDR(S4R_drawState) + 0x14)); }
+    static int32_t &PixelStep() { return *ObjectDrawGlobals::Step(); }
 
     /* the table of record pointers, indexed by the flag byte of the info block (0x18C7631C, one pointer per index) */
     static uint16_t *&Record(uint32_t index) { return GAME_VAR(uint16_t *, GFX_ADDR(S4R_accessoryIcons) + index * 4); }

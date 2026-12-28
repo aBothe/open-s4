@@ -170,7 +170,7 @@ void CResidenceBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t f
     using game::buildings::CBuildingLists;
     using game::info::CBuildingInfoEx;
 
-    CBuildingInfoEx::Instance().field04 = 0;                                        /* 0x79464C */
+    CBuildingInfoEx::Instance().kind = 0;                                        /* 0x79464C */
     game::roles::buildings::CEyeCatcherRole::StatRace() = static_cast<uint8_t>(obj->Race());             /* the low nibble of the object's byte +0x20 */
     game::roles::buildings::CEyeCatcherRole::StatTypeLow() = static_cast<uint8_t>(obj->type);               /* the low byte of the object's word +0xC */
     game::roles::buildings::CEyeCatcherRole::StatByteB() = 0;

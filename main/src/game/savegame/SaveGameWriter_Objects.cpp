@@ -143,7 +143,7 @@ void SaveGameWriter::SaveDecoObjects(game::simulation::CDecoObjects *manager)
     io::stream::COStrStream s;
     uint32_t oldMask = s.Construct();
     s.Stream() << (char)(' ') << (unsigned)(1) << (char)(' ') << (char)(' ');
-    s.Stream().OutBoolByte(manager->flag1C);
+    s.Stream().OutBoolByte(manager->isObjectInfoLoaded);
     s.Stream() << (char)(' ');
     unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::DecoObject);
     s.Stream() << (char)(' ') << (unsigned)(count) << (char)(' ');

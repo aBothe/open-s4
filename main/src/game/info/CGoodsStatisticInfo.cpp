@@ -24,7 +24,7 @@ namespace game::info {
 
 /* 0x004a91e0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d7474 at +0. */
 void CGoodsStatisticInfo::Construct() {
-    field04 = 0;  /* +0x04: mov [0x007946c4], 0 */
+    kind = 0;  /* +0x04: mov [0x007946c4], 0 */
     vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
 }
 
@@ -139,27 +139,28 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
         }
     }
     *reinterpret_cast<uint32_t *>(uintptr_t(0x00794618u)) = sum;
-    const uint32_t a = static_cast<uint32_t>(game::ecosector::CEcoSectorManager::Instance().Value(static_cast<int>(player)));
+    /* CEcoSectorManager::Value (0x4A1620): the player's eco value */
+    const uint32_t playerEcoValue = static_cast<uint32_t>(game::ecosector::CEcoSectorManager::Instance().Value(static_cast<int>(player)));
     auto kindSum = [self, player](uint32_t kind) {
         return static_cast<game::statistics::CStatistic *>(self)->KindCount(player, kind);
     };
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x0079461Cu)) = a;
-    const uint32_t v07 = kindSum(7u);
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794620u)) = v07;
-    const uint32_t v20 = kindSum(0x20u);
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794624u)) = v20;
-    const uint32_t v0E = kindSum(0xEu);
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794628u)) = v0E;
-    const uint32_t v26 = kindSum(0x26u);
-    const uint32_t v22 = kindSum(0x22u);
-    const uint32_t v8 = kindSum(8u);
-    const uint32_t v6 = kindSum(6u);
-    const uint32_t v5 = kindSum(5u);
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x0079462Cu)) = v26 + v22 + v8 + v6 + v5;
-    const uint32_t v18 = kindSum(0x18u);
-    const uint32_t v11 = kindSum(0xBu);
-    const uint32_t v9 = kindSum(9u);
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794630u)) = v18 + v11 + v9;
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x0079461Cu)) = playerEcoValue;
+    const uint32_t kind07Sum = kindSum(7u);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794620u)) = kind07Sum;
+    const uint32_t kind20Sum = kindSum(0x20u);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794624u)) = kind20Sum;
+    const uint32_t kind0ESum = kindSum(0xEu);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794628u)) = kind0ESum;
+    const uint32_t kind26Sum = kindSum(0x26u);
+    const uint32_t kind22Sum = kindSum(0x22u);
+    const uint32_t kind08Sum = kindSum(8u);
+    const uint32_t kind06Sum = kindSum(6u);
+    const uint32_t kind05Sum = kindSum(5u);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x0079462Cu)) = kind26Sum + kind22Sum + kind08Sum + kind06Sum + kind05Sum;
+    const uint32_t kind18Sum = kindSum(0x18u);
+    const uint32_t kind0BSum = kindSum(0xBu);
+    const uint32_t kind09Sum = kindSum(9u);
+    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794630u)) = kind18Sum + kind0BSum + kind09Sum;
     /* the table sums at base + 4 * 67 player */
     const uint32_t k = player * 67u;
     auto at = [k](uint32_t base) { return *reinterpret_cast<const uint32_t *>(uintptr_t(base) + 4u * k); };

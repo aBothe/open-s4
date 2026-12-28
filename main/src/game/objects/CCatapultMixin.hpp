@@ -108,12 +108,12 @@ public:
     uint32_t dword0C;    /* +0x0C (owner +0xBC): second argument of the mixin's slot 0 (meaning not known); the count of StepState */
     uint32_t dword10;    /* +0x10 (owner +0xC0): third argument of slot 0; a flags word that StepState reads */
     uint32_t dword14;    /* +0x14: the clock of the state step (StepState stores the clock plus 0x14 or 0x28 here) */
-    uint8_t  byte18;     /* +0x18 (owner +0xC8): LoadFromNeighbourPile runs while it is set */
+    uint8_t  loadFromNeighbourPileEnabled; /* +0x18 (owner +0xC8): LoadFromNeighbourPile returns at once while it is 0 (CCatapult.cpp) */
     uint8_t  pad19[0x1C - 0x19];
     int32_t  targetId;   /* +0x1C (owner +0xCC): the object id of the target */
 };
 static_assert(offsetof(CCatapultMixin, dword0C) == 0x0C, "dword0C");
-static_assert(offsetof(CCatapultMixin, byte18) == 0x18, "byte18");
+static_assert(offsetof(CCatapultMixin, loadFromNeighbourPileEnabled) == 0x18, "loadFromNeighbourPileEnabled");
 static_assert(sizeof(CCatapultMixin) == 0x20, "the mixin is 0x20 bytes");
 
 }

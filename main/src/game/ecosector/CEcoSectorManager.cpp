@@ -400,10 +400,11 @@ void CEcoSectorManager::ClearSlot(int index)
     count = n;
 }
 
-/* 0x4A09D0 (ret 8): flag0 = 1; the two arguments are not used */
+/* 0x4A09D0 (ret 8): sectorMergeInProgress = 1 (the name rests on AbsorbSector clearing it and ReassignSector reading it during
+   the tile move of a merge); the two arguments are not used */
 void CEcoSectorManager::SetFlag0(int, int)
 {
-    flag0 = 1;
+    sectorMergeInProgress = 1;
 }
 
 /* 0x4A1F30 (ret 0): calls 0x49DAE0 (ecx = the sector) on every slot 1..count that is not NULL */
@@ -432,7 +433,7 @@ void CEcoSectorManager::RemoveSector(int index)
 }
 
 /* 0x49FE50 (ret 0): destroys the sectors of slots 1..0x3FFF (0x497EA0, then operator delete), zeroes the manager
-   up to ids (0x1003C bytes: flag0, minCleared, count, maxIndex and serial are then set to 1, 0, 0, 0x10000000) and
+   up to ids (0x1003C bytes, so sectorMergeInProgress is 0; minCleared, count, maxIndex and serial are then set to 1, 0, 0, 0x10000000) and
    empties every ids vector (end = begin). */
 void CEcoSectorManager::Reset()
 {
@@ -543,7 +544,7 @@ void CEcoSectorManager::RemoveId(int owner, unsigned id)
 }
 
 /* 0x4A0F30 (thiscall, two stack arguments: the survivor and the loser sector ids; ret 8). No EH frame. Order of the original, kept:
-   1. flag0 = 0; the sectors of both ids are read from the table at 0x7798A4.
+   1. sectorMergeInProgress = 0; the sectors of both ids are read from the table at 0x7798A4.
    2. The AI manager (g_pAI, 0x65F01C) gets event 0xF through its vtable slot 11 (CAIMain::Event, ret 0x10) with the survivor's owner
       byte (+0x12) as the position argument, then the survivor and the loser ids.
    3. Fields of the survivor take the loser's, in this order: byte +0x14, byte +0x15, word +0x18 (16 bits, wrapping), word +0x1A,
@@ -562,7 +563,7 @@ void CEcoSectorManager::RemoveId(int owner, unsigned id)
    The original returns with eax set by the last step; no caller reads it (MergeEcoSectors overwrites eax), so the port is void. */
 void CEcoSectorManager::AbsorbSector(int survivor, int loser)
 {
-    flag0 = 0;
+    sectorMergeInProgress = 0;
     CEcoSector *const s = SectorSlot(survivor);
     CEcoSector *const l = SectorSlot(loser);
     game::ai::CAIMain::Current()->Event(0xF, static_cast<int>(s->owner), survivor, loser);
@@ -726,7 +727,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
         }
     }
 
-    if (flag0 != 0)
+    if (sectorMergeInProgress != 0)
         return;
     const uint16_t objectWord = game::map::Landscape::Get().CellWords()[cell];
     if (objectWord == 0)

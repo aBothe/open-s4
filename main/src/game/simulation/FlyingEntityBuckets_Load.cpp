@@ -5,7 +5,7 @@
  * std::ios_base::failure; the catch traces "output defect" and the mask is restored after it.
  *
  * Layout of the chunk, as the original reads it: version (must be 1), count, then count objects (each read by the registry;
- * the object goes into the bucket Insert(owner = high nibble of +0x20, sub = word +0x0C, id = word +0x08) and unknown0 gets its id),
+ * the object goes into the bucket Insert(owner = high nibble of +0x20, sub = word +0x0C, id = word +0x08) and lastSpawnedId gets its id),
  * then the 18 heads (ints, +4) and the 18 counts (ints, +0x4C). The count of each bucket is not changed by the loop.
  */
 #include "s4.h"
@@ -40,7 +40,7 @@ __attribute__((noinline)) void ReadFlyingEntities(FlyingEntityBuckets &list, msv
     for (unsigned i = 0; i < count; ++i) {
         ObjectBase *object = static_cast<ObjectBase *>(S4R_PersistenceRegistry_ReadObject(&in));
         list.Insert(static_cast<int>(object->Player()), static_cast<int>(object->type), static_cast<uint32_t>(object->id));
-        list.unknown0 = static_cast<uint32_t>(object->id);
+        list.lastSpawnedId = static_cast<uint32_t>(object->id);
     }
     for (int i = 0; i < kBucketCount; ++i)
         in >> reinterpret_cast<int *>(&list.heads[i]);

@@ -17,7 +17,7 @@ namespace game::ecosector {
 void CEcoRecord::CopyFrom(CEcoRecord *dst, const CEcoRecord *src)
 {
     for (int i = 0; i < 4; ++i)
-        dst->field00[i] = src->field00[i];
+        dst->cellAndLevel[i] = src->cellAndLevel[i];
     for (int i = 0; i < 7; ++i)
         dst->field10[i] = src->field10[i];
     for (int i = 0; i < 4; ++i)
@@ -53,7 +53,7 @@ CEcoRecord &CEcoRecord::Assign(const CEcoRecord &src)
     if (this == &src)
         return *this;
     for (int i = 0; i < 4; ++i)
-        field00[i] = src.field00[i];
+        cellAndLevel[i] = src.cellAndLevel[i];
     for (int i = 0; i < 7; ++i)
         field10[i] = src.field10[i];
     for (int i = 0; i < 4; ++i)
@@ -91,7 +91,7 @@ bool CEcoRecord::CopyReusingItems(const CEcoRecord *src, CEcoRecord *dst)
     if (src == 0 || dst == 0)
         return false;
     for (int i = 0; i < 4; ++i)
-        dst->field00[i] = src->field00[i];
+        dst->cellAndLevel[i] = src->cellAndLevel[i];
     for (int i = 0; i < 7; ++i)
         dst->field10[i] = src->field10[i];
     for (int i = 0; i < 4; ++i)
@@ -107,7 +107,7 @@ bool CEcoRecord::CopyReusingItems(const CEcoRecord *src, CEcoRecord *dst)
 CEcoRecord &CEcoRecord::CopyConstruct(const CEcoRecord &src)
 {
     for (int i = 0; i < 4; ++i)
-        field00[i] = src.field00[i];
+        cellAndLevel[i] = src.cellAndLevel[i];
     for (int i = 0; i < 7; ++i)
         field10[i] = src.field10[i];
     for (int i = 0; i < 4; ++i)

@@ -12,7 +12,7 @@ namespace game::info {
 
 /* 0x004a9330 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d74b0 at +0. */
 void CMagicSpellSideBarInfo::Construct() {
-    field04 = 0;  /* +0x04: mov [0x007941ac], 0 */
+    kind = 0;  /* +0x04: mov [0x007941ac], 0 */
     vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
 }
 

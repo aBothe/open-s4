@@ -124,7 +124,7 @@ public:
        Two passes over the pair n (word at +0x14 + 4n, the cursor; the limit at +0x16 + 4n): pass 0 walks 75 offsets from the
        cursor, pass 1 50 from the limit; the cursor moves on by the steps taken. A candidate cell (cx, cy) must lie in the map
        and have the building's eco sector at (cx + ox, cy + oy); the callback at +0x20 (cdecl, (cx, cy, 0)) then answers: a
-       positive value is stored in word0C, zero rejects the cell, a negative value is accepted when the sector still matches.
+       positive value is stored in candidateValue, zero rejects the cell, a negative value is accepted when the sector still matches.
        candidatePosition gets the packed position (cx + ox, cy + oy). When nothing is found and both cursors of the pair 0 wrap past the
        count of the type record (0x66E5BE), the first wrap sets searchWrapPending and the second one shows a message to the local player.
        The name is a guess. The EH frame is not reproduced (the listing has none). */
@@ -142,7 +142,7 @@ public:
     uint16_t  ownerId;           /* +0x06: the object id of the building the role serves (index of the object table) */
     uint16_t  targetId;          /* +0x08: the id of the object the role works on (0 = none) */
     int16_t   ticks;             /* +0x0A: the ticks since the last base step (16 bits; the dump prints it as signed) */
-    uint16_t  word0C;            /* +0x0C: printed by the dump; SearchCandidate sets it to the callback's value (0 when negative) */
+    uint16_t  candidateValue;            /* +0x0C: printed by the dump; SearchCandidate sets it to the callback's value (0 when negative) */
     char      pad0E[0x10 - 0x0E];
     int32_t   candidatePosition;           /* +0x10: the packed position of the candidate found by SearchCandidate */
     uint16_t  searchCursor0;            /* +0x14: pair 0 cursor of SearchCandidate (printed by the dump) */
@@ -186,7 +186,7 @@ public:
     /* 0x42A160 (thiscall, one argument: the object; ret 4): the common first step of the buildings' slot 6. Clears the target and
        the flags of the role, clears its walk words (RoleClearFields), sets the object's flags (Bit25 on, UnderConstruction off), stores the
        object's id as the owner and in the cell word of its position, takes the footprint record (into +0x178, a member of each derived class), calls the object's
-       virtual slot 6 with the footprint's byte1F4, then runs the worker 0x42A210 (not rebuilt, thiscall, no arguments). */
+       virtual slot 6 with the footprint's hitpoints, then runs the worker 0x42A210 (not rebuilt, thiscall, no arguments). */
     uint32_t BaseInit(game::simulation::ObjectBase *object);
 
     /* 0x42A210 (thiscall, no arguments; ret 0; the eax it leaves is the result of BaseInit): the worker of the base init. It clears
@@ -240,7 +240,7 @@ static_assert(offsetof(IBuildingRole, flag05) == 0x05, "flag05");
 static_assert(offsetof(IBuildingRole, ownerId) == 0x06, "ownerId");
 static_assert(offsetof(IBuildingRole, targetId) == 0x08, "targetId");
 static_assert(offsetof(IBuildingRole, ticks) == 0x0A, "ticks");
-static_assert(offsetof(IBuildingRole, word0C) == 0x0C, "word0C");
+static_assert(offsetof(IBuildingRole, candidateValue) == 0x0C, "candidateValue");
 static_assert(offsetof(IBuildingRole, candidatePosition) == 0x10, "candidatePosition");
 static_assert(offsetof(IBuildingRole, searchCursor0) == 0x14, "searchCursor0");
 static_assert(offsetof(IBuildingRole, searchLimit0) == 0x16, "searchLimit0");

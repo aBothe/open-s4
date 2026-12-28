@@ -20,7 +20,9 @@ class FlyingEntityBuckets {
 public:
     /* the object at 0x732BC0 (the original's global) */
     static FlyingEntityBuckets &Instance() { return GAME_VAR(FlyingEntityBuckets, 0x00732BC0); }
-    uint32_t unknown0;   /* +0: the id of the last spawned entity (set by Spawn; not read by the rebuilt functions) */
+    /* +0: the id of the last spawned flying entity. Set by Spawn and by Load (the last object read). Read by the Lua native
+       SetFlyingTarget (it targets that entity) and by AddSettlerWithEvent (data0 of its event). */
+    uint32_t lastSpawnedId;
     uint32_t heads[18];  /* +4 */
     uint32_t counts[18]; /* +0x4C */
 
@@ -66,14 +68,14 @@ public:
     /* 0x46F280 (thiscall: this is the list; five stack arguments: kind, lo, hi, owner, flag; ret 0x14; returns al). A new id comes from
        CObjectList::AllocId first, also when the kind is not 1 (then false is returned). For kind 1: a 0x94-byte block is allocated
        (operator new) and built by CManakopter::Construct (0x46F6C0, thiscall, four arguments: id, lo, hi, owner; ret 0x10) when the allocation
-       succeeds. Then the id goes to unknown0, is inserted into the bucket owner + 2 by Insert (0x46F3F0), the bucket's count
+       succeeds. Then the id goes to lastSpawnedId, is inserted into the bucket owner + 2 by Insert (0x46F3F0), the bucket's count
        goes up by one, and when flag is nonzero the AI manager (the pointer at 0x65F01C) gets its virtual slot 11 with (0x14, owner, id, 0).
        Returns true. The EH frame of the original only frees the block when the constructor throws; it is not reproduced. The name is a guess. */
     bool Spawn(int kind, uint32_t lo, uint32_t hi, int owner, uint8_t flag);
 
     /* 0x46F030 (thiscall: this is the list; one stack argument: the CMapFile; ret 4): the flying entities chunk 0xA8 of a save.
        ClearBuckets, then the objects (count, then each object read by the registry: Insert into owner = high nibble of +0x20,
-       sub = word +0x0C, id = word +0x08; unknown0 = that id), then the 18 heads and the 18 counts as ints. A stream failure
+       sub = word +0x0C, id = word +0x08; lastSpawnedId = that id), then the 18 heads and the 18 counts as ints. A stream failure
        (ios_base::failure) is caught and traced as "output defect". Implemented in FlyingEntityBuckets_Load.cpp. */
     void Load(io::CMapFile &file);
 };

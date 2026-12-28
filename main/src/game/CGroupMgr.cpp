@@ -237,7 +237,7 @@ void CGroupMgr::FillGroupSideBar(void *exchange, uint8_t flag, uint32_t unused)
             break;
         }
     }
-    info->field04 = 0x19;
+    info->kind = 0x19;
     SendSideBarEvent(info, flag);
 }
 
@@ -263,7 +263,7 @@ void CGroupMgr::FillMagicSpellSideBar(void *exchange, uint8_t flag, uint32_t unu
         /* imul by 100 with no shift, then a signed division; a divisor that is not positive gives 0 */
         entry.quotient = divisor > 0 ? static_cast<int32_t>(second * 100u) / divisor : 0;
     }
-    info->field04 = 0x1A;
+    info->kind = 0x1A;
     SendSideBarEvent(info, flag);
 }
 

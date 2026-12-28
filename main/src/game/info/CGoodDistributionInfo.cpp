@@ -13,7 +13,7 @@ namespace game::info {
 /* 0x004a9260 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d748c at +0. */
 void CGoodDistributionInfo::Construct() {
     value40 = 0xFFFFFFFF;  /* +0x40: mov [0x7943D8], -1 */
-    field04 = 0;           /* +0x04: mov [0x79439C], eax (eax = 0) */
+    kind = 0;           /* +0x04: mov [0x79439C], eax (eax = 0) */
     flag38 = 0;            /* +0x38: mov [0x7943D0], al (al = 0) */
     vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
 }

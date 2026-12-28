@@ -2217,9 +2217,9 @@ void CCart::Dump(msvc6::OStream &os)
     DumpInt(os, count75);
     DumpInt(os, byte76);
     DumpInt(os, count77);
-    DumpWord(os, word78);
-    DumpWord(os, word7A);
-    DumpWord(os, word7C);
+    DumpWord(os, countedDeliveries);
+    DumpWord(os, deliveryTarget);
+    DumpWord(os, progressStepPerDelivery);
     DumpWord(os, word7E);
     DumpWord(os, word80);
     /* the float writes its own separators (' ' float ' '); its bits are the float's, not its value */
@@ -2338,9 +2338,9 @@ game::simulation::CCart *game::simulation::CCart::ConstructForLoad(msvc6::IStrea
     count75 = readByte();
     byte76 = readByte();
     count77 = readByte();
-    stream >> (&word78);
-    stream >> (&word7A);
-    stream >> (&word7C);
+    stream >> (&countedDeliveries);
+    stream >> (&deliveryTarget);
+    stream >> (&progressStepPerDelivery);
     stream >> (&word7E);
     stream >> (&word80);
     progressScale = game::roles::ReadFloatToken(stream); /* 0x460200 */

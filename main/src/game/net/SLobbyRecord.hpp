@@ -29,8 +29,8 @@ struct __attribute__((packed)) SLobbyRecord {
     uint8_t  m158;            /* +0x5B: settings m_158[playerIndex] */
     uint8_t  team;            /* +0x5C: settings m_team[playerIndex] */
     uint8_t  playerType;      /* +0x5D: settings m_playerType[playerIndex] */
-    uint8_t  a1a0;            /* +0x5E: settings m_1a0[playerIndex] (bytes) */
-    uint8_t  a1ac;            /* +0x5F: settings m_1ac[playerIndex] */
+    uint8_t  closed;          /* +0x5E: settings m_1a0[playerIndex] (bytes); the lobby slot's closed flag */
+    uint8_t  choiceValue;     /* +0x5F: settings m_1ac[playerIndex]; see SLobbyPlayerSlot::choiceValue */
     uint8_t  mapData28;       /* +0x60: settings m_mapData28 */
     uint8_t  m30c;            /* +0x61: settings m_30c */
     uint32_t head;            /* +0x62: settings m_2d4 */

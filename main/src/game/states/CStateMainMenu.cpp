@@ -152,10 +152,10 @@ void FileEx_Construct(CFileEx *f)
     f->file.isTextMode = 1;
     MSVCP60_Assign(&f->file.delimiters, " /\n\r\t", 5);
 
-    int vb = f->vbptr[1]; /* offset of the virtual base IFileEx from vbptr (0x20) */
+    int virtualBaseOffset = f->vbptr[1]; /* offset of the virtual base IFileEx from vbptr (0x20) */
     f->file.vptr = VTBL_CFileEx;
-    *(const void **)((char *)&f->vbptr + vb) = VTBL_CFileEx_IFileEx;
-    *(int *)((char *)&f->vbptr + vb - 4)     = vb - 0x20; /* vtordisp */
+    *(const void **)((char *)&f->vbptr + virtualBaseOffset) = VTBL_CFileEx_IFileEx;
+    *(int *)((char *)&f->vbptr + virtualBaseOffset - 4)     = virtualBaseOffset - 0x20; /* vtordisp */
     f->file.isTextMode = 1;
     f->mappingHandle = 0;
     f->mappedView    = 0;
@@ -171,10 +171,10 @@ void *FileEx_Base(CFileEx *f) { return (char *)&f->vbptr + f->vbptr[1]; }
 /* ~CFileEx() (inlined destructor) */
 void FileEx_Destruct(CFileEx *f)
 {
-    int vb = f->vbptr[1];
+    int virtualBaseOffset = f->vbptr[1];
     f->file.vptr = VTBL_CFileEx;
-    *(const void **)((char *)&f->vbptr + vb) = VTBL_CFileEx_IFileEx;
-    *(int *)((char *)&f->vbptr + vb - 4)     = vb - 0x20;
+    *(const void **)((char *)&f->vbptr + virtualBaseOffset) = VTBL_CFileEx_IFileEx;
+    *(int *)((char *)&f->vbptr + virtualBaseOffset - 4)     = virtualBaseOffset - 0x20;
     S4R_CFileEx_Close(FileEx_Base(f), FILEEX_H, 0x92);
     f->file.vptr = VTBL_CFile;
     S4R_CFile_Close(&f->file, FILE_H, 0);

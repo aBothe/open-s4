@@ -86,142 +86,144 @@ void CodeAssign(PackedCodeTable *H, int *lens)
 {
     uint16_t pairs[0x448 / 2];      /* 274 pairs (index, count) of words: the original's short[548] */
     int total = PackedCountsSort(H->counts, pairs);
-    int placed = 0;                 /* iVar17: symbols placed so far */
-    int *lp = lens - 1;             /* local_46c */
+    int placed = 0;                 /* symbols placed so far */
+    int *lensCursor = lens - 1;     /* the last length stored; walks back when a new one is inserted in order */
     H->blockLeft = 0x1000;          /* the block counter (0x5A01F0 sets it) */
-    int acc = 0;                    /* local_45c: counts placed so far */
-    int g = 0;                      /* local_468: groups stored */
-    int remGroups = 0x10;           /* local_460 */
+    int countsPlaced = 0;           /* the sum of the counts of the groups stored so far */
+    int groupsStored = 0;
+    int remGroups = 0x10;
     do {
-        int k = 0;                  /* iVar12 */
-        int cover = 0;              /* iVar16: symbols counted for k */
-        int target = (total - acc) / remGroups;
-        int sum = 0;                /* local_454 */
-        int s;
+        int groupBits = 0;          /* the group's bit count: its size is 1 << groupBits symbols */
+        int symbolsCovered = 0;     /* symbols of the sorted list already counted for this group */
+        int target = (total - countsPlaced) / remGroups;
+        int previousGroupCount = 0; /* the count sum of the group one bit count smaller */
+        int groupCount;
         for (;;) {
-            int size = 1 << (k & 31);
-            bool over = 0x112 < size + cover + placed;
-            if (over)
-                size = 0x112 - placed;
-            s = sum;
-            if (cover < size) {
-                int first = cover + placed;
-                size -= cover;
-                cover += size;
-                for (int j = 0; j < size; j++)
-                    s += (int16_t)pairs[(first + j) * 2 + 1];
+            int groupSize = 1 << (groupBits & 31);
+            bool exceedsRange = 0x112 < groupSize + symbolsCovered + placed;
+            if (exceedsRange)
+                groupSize = 0x112 - placed;
+            groupCount = previousGroupCount;
+            if (symbolsCovered < groupSize) {
+                int firstSymbol = symbolsCovered + placed;
+                groupSize -= symbolsCovered;
+                symbolsCovered += groupSize;
+                for (int j = 0; j < groupSize; j++)
+                    groupCount += (int16_t)pairs[(firstSymbol + j) * 2 + 1];
             }
-            if (over || k > 7 || target < s)
+            if (exceedsRange || groupBits > 7 || target < groupCount)
                 break;
-            k++;
-            sum = s;
+            groupBits++;
+            previousGroupCount = groupCount;
         }
-        if (k != 0 && Abs(sum - target) <= Abs(s - target)) {
-            k--;
-            s = sum;
+        if (groupBits != 0 && Abs(previousGroupCount - target) <= Abs(groupCount - target)) {
+            groupBits--;
+            groupCount = previousGroupCount;
         }
-        int at = g;
+        int insertAt = groupsStored;
         if (remGroups < 0x10) {
-            int *pp = lp;
+            int *shiftCursor = lensCursor;
             do {
-                if (*pp <= k)
+                if (*shiftCursor <= groupBits)
                     break;
-                pp[1] = *pp;
-                at--;
-                pp--;
-            } while (0 < at);
+                shiftCursor[1] = *shiftCursor;
+                insertAt--;
+                shiftCursor--;
+            } while (0 < insertAt);
         }
-        acc += s;
-        lens[at] = k;
-        lp++;
-        placed += 1 << (k & 31);
-        g++;
+        countsPlaced += groupCount;
+        lens[insertAt] = groupBits;
+        lensCursor++;
+        placed += 1 << (groupBits & 31);
+        groupsStored++;
         remGroups--;
     } while (2 < remGroups);
 
     /* the last two groups: the bit counts that cost least */
-    int bestK = 0;                  /* local_46c */
-    int bestB = 0;                  /* local_468 */
-    int remCount = 0;               /* local_460: counts from placed on */
+    int bestK = 0;
+    int bestB = 0;
+    int remCount = 0;               /* the count sum of the symbols from placed on */
     if (placed < 0x112) {
         for (int j = placed; j < 0x112; j++)
             remCount += (int16_t)pairs[j * 2 + 1];
     }
-    int cum = 0;                    /* iVar6 */
-    int sum2 = 0;                   /* iVar7 */
-    int b = 1;                      /* iVar8 */
-    int k1 = 0;                     /* iVar16 */
-    int cost = 0x7FFFFFFF;          /* iVar15 */
-    int t = placed + 1;             /* iVar12 */
-    while (t < 0x113) {
-        if (cum < b) {
-            int first = cum + placed;
-            int cnt = b - cum;
-            cum += cnt;
-            for (int j = 0; j < cnt; j++)
-                sum2 += (int16_t)pairs[(first + j) * 2 + 1];
+    int coveredCount = 0;           /* the symbols of the last two groups covered so far, as the stage-two cursor */
+    int coveredCountTotal = 0;      /* the count sum of those symbols */
+    /* stageTwoSize holds a group size (1 << candidateBits) at the top of the loop and the bit count b of the
+     * remaining symbols after it is computed: the original reuses one slot for both */
+    int stageTwoSize = 1;
+    int candidateBits = 0;
+    int cost = 0x7FFFFFFF;
+    int remainingSymbols = placed + 1;
+    while (remainingSymbols < 0x113) {
+        if (coveredCount < stageTwoSize) {
+            int firstSymbol = coveredCount + placed;
+            int symbolCount = stageTwoSize - coveredCount;
+            coveredCount += symbolCount;
+            for (int j = 0; j < symbolCount; j++)
+                coveredCountTotal += (int16_t)pairs[(firstSymbol + j) * 2 + 1];
         }
-        b = 0;
-        t = (0x112 - cum) - placed;
-        if (1 < t) {
+        stageTwoSize = 0;
+        remainingSymbols = (0x112 - coveredCount) - placed;
+        if (1 < remainingSymbols) {
             do {
-                b++;
-            } while ((1 << (b & 31)) < t);
+                stageTwoSize++;
+            } while ((1 << (stageTwoSize & 31)) < remainingSymbols);
         }
-        int prevCost = cost;
-        if (k1 < 9 && b < 9) {
-            cost = (remCount - sum2) * b + k1 * sum2;
-            if (prevCost <= cost)
+        int previousCost = cost;
+        if (candidateBits < 9 && stageTwoSize < 9) {
+            cost = (remCount - coveredCountTotal) * stageTwoSize + candidateBits * coveredCountTotal;
+            if (previousCost <= cost)
                 break;
-            bestK = k1;
-            bestB = b;
+            bestK = candidateBits;
+            bestB = stageTwoSize;
         } else {
-            cost = prevCost;
+            cost = previousCost;
         }
-        k1++;
-        b = 1 << (k1 & 31);
-        t = b + cum + placed;
+        candidateBits++;
+        stageTwoSize = 1 << (candidateBits & 31);
+        remainingSymbols = stageTwoSize + coveredCount + placed;
     }
 
-    int at = 0xe;
-    int *pp = lens + 0xd;
+    int insertAt = 0xe;
+    int *shiftCursor = lens + 0xd;
     do {
-        if (*pp <= bestK)
+        if (*shiftCursor <= bestK)
             break;
-        pp[1] = *pp;
-        at--;
-        pp--;
-    } while (0 < at);
-    lens[at] = bestK;
-    at = 0xf;
-    pp = lens + 0xe;
+        shiftCursor[1] = *shiftCursor;
+        insertAt--;
+        shiftCursor--;
+    } while (0 < insertAt);
+    lens[insertAt] = bestK;
+    insertAt = 0xf;
+    shiftCursor = lens + 0xe;
     do {
-        if (*pp <= bestB)
+        if (*shiftCursor <= bestB)
             break;
-        pp[1] = *pp;
-        at--;
-        pp--;
-    } while (0 < at);
-    lens[at] = bestB;
+        shiftCursor[1] = *shiftCursor;
+        insertAt--;
+        shiftCursor--;
+    } while (0 < insertAt);
+    lens[insertAt] = bestB;
 
     /* the code table: each group gets the symbols of its range */
-    int pos = 0;                    /* local_464 */
-    int grp = 0;                    /* local_46c */
+    int rangeStart = 0;             /* the first sorted symbol of the group */
+    int groupIndex = 0;
     do {
-        uint32_t v = (uint32_t)lens[grp];
-        int bitsG = (int)(v & 0xff);
-        int size = 1 << (bitsG & 31);
-        int cnt = 0x112 - pos;
-        if (size < cnt)
-            cnt = size;
-        for (int j = 0; j < cnt; j++) {
-            uint16_t sym = pairs[(pos + j) * 2];
-            H->table[sym].len = (int16_t)((int16_t)v + 4);
-            H->table[sym].code = (uint16_t)(((unsigned)grp << (bitsG & 31)) | (unsigned)j);
+        uint32_t groupWord = (uint32_t)lens[groupIndex];
+        int groupBits = (int)(groupWord & 0xff);
+        int groupSize = 1 << (groupBits & 31);
+        int symbolCount = 0x112 - rangeStart;
+        if (groupSize < symbolCount)
+            symbolCount = groupSize;
+        for (int j = 0; j < symbolCount; j++) {
+            uint16_t sym = pairs[(rangeStart + j) * 2];
+            H->table[sym].len = (int16_t)((int16_t)groupWord + 4);
+            H->table[sym].code = (uint16_t)(((unsigned)groupIndex << (groupBits & 31)) | (unsigned)j);
         }
-        pos += size;
-        grp++;
-    } while (grp < 16);
+        rangeStart += groupSize;
+        groupIndex++;
+    } while (groupIndex < 16);
 }
 
 /* 0x5A04F0: the header of a block: the end symbol 272, the code table, then the 16 code lengths as unary deltas;

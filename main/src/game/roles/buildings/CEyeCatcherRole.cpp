@@ -150,7 +150,7 @@ void CEyeCatcherRole::NoOpSlot23(int a, int b)
    0x25A; lParam is the statistics block 0x794648, wParam 0. Bug of the original kept: none found. */
 void CEyeCatcherRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 {
-    game::info::CBuildingInfoEx::Instance().field04 = 0;
+    game::info::CBuildingInfoEx::Instance().kind = 0;
     CEyeCatcherRole::StatRace() = static_cast<uint8_t>(object->Race());
     CEyeCatcherRole::StatTypeLow() = static_cast<uint8_t>(object->type);
     CBuildingSiteRole::StatOwnerBit12() = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;

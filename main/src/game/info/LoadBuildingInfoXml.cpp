@@ -167,7 +167,7 @@ void AppendListValues(AdvXmlDocument *document, const AdvXmlElement *element, co
 /* the water kinds: the water position, block and free lists; the mask330 entry is water block | water position */
 void AppendWaterLists(AdvXmlDocument *document, const AdvXmlElement *element, game::buildings::BuildingFootprint &record)
 {
-    record.byte06 = 1;
+    record.isWaterKind = 1;
     const AdvXmlElement *waterPositions = AdvXml_Child(element, "waterPosLines", 0);
     const AdvXmlElement *waterBlocks = AdvXml_Child(element, "waterBlockPosLines", 0);
     const AdvXmlElement *waterFrees = AdvXml_Child(element, "waterFreePosLines", 0);
@@ -291,7 +291,7 @@ void LoadKindAndRadii(AdvXmlDocument *document, const AdvXmlElement *element, ga
     record.flagX = ChildInteger(document, miniflag, "xOffset");
     record.flagY = ChildInteger(document, miniflag, "yOffset");
 
-    record.byte1DD = static_cast<uint8_t>(ChildNameValue(document, element, "kind"));
+    record.kind = static_cast<uint8_t>(ChildNameValue(document, element, "kind"));
 
     const char *inhabitantText = ChildText(document, element, "inhabitant");
     record.inhabitant = TextsEqual(inhabitantText, RunTimeName()) ? 0 : static_cast<uint8_t>(ConfigValue(inhabitantText));
@@ -311,13 +311,13 @@ void LoadKindAndRadii(AdvXmlDocument *document, const AdvXmlElement *element, ga
 /* the hit points (the XML value halved; when that is zero, from the costs: 4 * (gold + boards + stone), at most 250) and the armor */
 void LoadHitpointsAndArmor(AdvXmlDocument *document, const AdvXmlElement *element, game::buildings::BuildingFootprint &record)
 {
-    record.byte1F4 = static_cast<uint8_t>(ChildInteger(document, element, "Hitpoints") / 2);
+    record.hitpoints = static_cast<uint8_t>(ChildInteger(document, element, "Hitpoints") / 2);
     record.armor = ChildByte(document, element, "Armor");
-    if (record.byte1F4 == 0) {
+    if (record.hitpoints == 0) {
         const int32_t costSum = static_cast<int8_t>(record.goldCost) + static_cast<int8_t>(record.boardsCost) +
                                 static_cast<int8_t>(record.stoneCost);
         const int32_t fallback = (costSum * 8) / 2;
-        record.byte1F4 = static_cast<uint8_t>(fallback < 250 ? fallback : 250);
+        record.hitpoints = static_cast<uint8_t>(fallback < 250 ? fallback : 250);
     }
 }
 

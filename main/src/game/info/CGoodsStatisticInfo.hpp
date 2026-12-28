@@ -21,12 +21,12 @@ public:
     /* The constructor (0x004a91e0): clears the first data dword and stores the vtable at +0. */
     void Construct();
 
-    uint32_t field04;  /* +0x4: cleared by the constructor; no reader of this dword was found */
+    uint32_t kind;  /* +0x4: the record kind the GUI event reads; cleared by the constructor */
     uint8_t bytes08[0x15c];  /* +0x8: not named, no reader of these bytes was found */
 };
 
 static_assert(sizeof(CGoodsStatisticInfo) == CGoodsStatisticInfo::kSize, "CGoodsStatisticInfo: size");
-static_assert(offsetof(CGoodsStatisticInfo, field04) == 0x4, "CGoodsStatisticInfo::field04");
+static_assert(offsetof(CGoodsStatisticInfo, kind) == 0x4, "CGoodsStatisticInfo::kind");
 
 } /* namespace game::info */
 

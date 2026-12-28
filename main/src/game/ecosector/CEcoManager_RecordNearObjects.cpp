@@ -73,7 +73,7 @@ CEcoRecord *CEcoManager::RecordNearObjects(void *object, CEcoRecord *out, uint32
             const uint32_t foundAddress = list->LookupInRange(static_cast<int32_t>(kSearchLevel), averageX, averageY, kSearchRadius);
             if (foundAddress != 0) {
                 /* stored and then overwritten by the copy below: kept as the original stores it */
-                result.field00[3] = kSearchLevel;
+                result.cellAndLevel[3] = kSearchLevel;
                 CEcoRecord::CopyReusingItems(reinterpret_cast<const CEcoRecord *>(static_cast<uintptr_t>(foundAddress)), &result);
                 if (targetLevel != kSearchLevel) {
                     const auto levelQuery = reinterpret_cast<LevelQueryFn>(VFUNC(object, 66));

@@ -49,6 +49,10 @@ int32_t DefWindowProcCall(void *hwnd, unsigned msg, unsigned wParam, unsigned lP
 {
     return engine::winapi::user32::DefWindowProcA(static_cast<HWND>(hwnd), msg, wParam, static_cast<LPARAM>(lParam));
 }
+
+/* the dword at 0x18404200 of the C runtime's exit registration: RegisterExit tests it against -1 and passes its address on
+ * (the name is a guess from that use) */
+int &AtExitState() { return GAME_VAR(int, 0x18404200); }
 } /* namespace */
 
 /* 0x18401F94: 0 when RegisterExit registered fn, -1 otherwise (the original's neg/sbb/dec sequence) */
@@ -60,9 +64,9 @@ int RebuiltEventEngine::RegisterAtExit(void (*fn)())
 /* 0x18401F68 core: the atexit registration (IAT 0x18403044 _onexit while [0x18404200] == -1, else the CRT helper 0x1840222E) */
 void *RebuiltEventEngine::RegisterExit(void (*fn)())
 {
-    if (GAME_VAR(int, 0x18404200) == -1)
+    if (AtExitState() == -1)
         return ((void *(CC_CDECL *)(void (*)()))IAT_PTR(0x18403044))(fn);
-    return ((void *(CC_CDECL *)(void (*)(), void *, void *))0x1840222E)(fn, reinterpret_cast<void *>(0x18404200u), reinterpret_cast<void *>(0x184041FCu));
+    return ((void *(CC_CDECL *)(void (*)(), void *, void *))0x1840222E)(fn, reinterpret_cast<void *>(&AtExitState()), reinterpret_cast<void *>(0x184041FCu));
 }
 
 RebuiltEventEngine::RebuiltEventEngine()

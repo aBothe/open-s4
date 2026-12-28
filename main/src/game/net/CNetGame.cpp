@@ -122,7 +122,7 @@ void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
 
 /* 0x57C730 - NetGame::Start: the host is made on first use, then the session is set up from the arguments.
  * Its C++ exception frame (the original's cleanup) is not reproduced: the helpers do not throw in these paths. */
-bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, int a3, const char *iniName)
+bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int messagePairFlag, int playerCount, const char *iniName)
 {
     self->isHost = localCreator;
     if (self->host == NULL) {
@@ -138,19 +138,19 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, i
         self->isHost = game::CGameSettings::Current()->m_4a6; /* the settings' flag, set by the INI reader */
         return true;
     }
-    if (!self->usesNetwork && a3) {
-        /* the object of 0x65C bytes (game_new) is made and set up by CMessageStacks::Construct (0x57DCF0) */
+    if (!self->usesNetwork && playerCount) {
+        /* the object of 0x65C bytes (game_new) is made and set up by CMessageStacks::Construct (0x57DCF0), whose first argument is the player count */
         void *obj = game_new(0x65C);
         void *made = NULL;
         if (obj)
-            made = reinterpret_cast<CMessageStacks *>(obj)->Construct(a3, 0, game::CGameSettings::Current()->m_298);
+            made = reinterpret_cast<CMessageStacks *>(obj)->Construct(playerCount, 0, game::CGameSettings::Current()->m_298);
         S4R_CGameHost_SetStacksOnce(host, (CMessageStacks *)made);
         return true;
     }
     if (self->isHost)
-        host->SendMessagePairA(static_cast<uint32_t>(a2));
+        host->SendMessagePairA(static_cast<uint32_t>(messagePairFlag));
     else
-        host->SendMessagePairB(static_cast<uint32_t>(a2));
+        host->SendMessagePairB(static_cast<uint32_t>(messagePairFlag));
     return true;
 }
 

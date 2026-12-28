@@ -108,7 +108,7 @@ CCarrierRole *CCarrierRole::ConstructForLoad(msvc6::IStream &stream)
         game::persistence::ThrowInvalidEntityVersion();
     byte2C = ReadByteField(stream);
     byte2D = ReadByteField(stream);
-    stream >> &word14;
+    stream >> &linkedObjectId;
     stream >> &word2E;
     if (version >= 2) {
         stream >> &word30;
@@ -217,7 +217,7 @@ void CCarrierRole::WalkStep(game::simulation::ObjectBase *settler)
    the settler's slot 20. */
 void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
 {
-    if (byte2D == 0 || targetId == 0 || word14 == 0 ||
+    if (byte2D == 0 || targetId == 0 || linkedObjectId == 0 ||
         word30 == 0 || word32 == 0) {
         Release(settler);
         return;
@@ -334,12 +334,12 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
     }
 
     case CarrierState::WalkToWord14: {                           /* 0x445971: walk to the object of the role's word +0x14, or release */
-        uint16_t word14Id = word14;
-        if (word14Id == 0) {
+        uint16_t linkedObjectIdCopy = linkedObjectId;
+        if (linkedObjectIdCopy == 0) {
             Release(settler);
             return;
         }
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word14Id];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[linkedObjectIdCopy];
         prevPos = settler->pos;
         game::roles::ISettlerRole::WalkSettler(settler, target->pos, 0x1000);
         state = 6;
@@ -524,11 +524,11 @@ void CCarrierRole::StateSwitch(game::simulation::ObjectBase *settler)
    for the half. Without a word +0x14 the release runs. The original calls slot 15 on null when the object is not a pile. */
 void CCarrierRole::WordTargetStep(game::simulation::ObjectBase *settler, int half)
 {
-    if (word14 == 0) {
+    if (linkedObjectId == 0) {
         Release(settler);
         return;
     }
-    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word14];
+    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[linkedObjectId];
     game::simulation::ObjectBase *pile = NULL;
     if (obj != NULL && obj->kind == game::simulation::ObjectKind::Pile)
         pile = obj;
@@ -585,7 +585,7 @@ void CCarrierRole::Assign(game::simulation::ObjectBase *settler)
     word30 = 0;
     word32 = 0;
     targetId = 0;
-    word14 = 0;
+    linkedObjectId = 0;
     settler->Reregister();
     settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17);
 
@@ -663,7 +663,7 @@ void CCarrierRole::SetWordByIndex(uint32_t index, uint32_t value)
     switch (index) {
     case 0: targetId = storedWord; break;
     case 1: word2E = storedWord; break;
-    case 2: word14 = storedWord; break;
+    case 2: linkedObjectId = storedWord; break;
     case 3: word30 = storedWord; break;
     case 4: word32 = storedWord; break;
     default: break;
@@ -676,7 +676,7 @@ int32_t CCarrierRole::GetWordByIndex(uint32_t index)
     switch (index) {
     case 0: return targetId;
     case 1: return word2E;
-    case 2: return word14;
+    case 2: return linkedObjectId;
     case 3: return word30;
     case 4: return word32;
     default: return 0;
@@ -691,7 +691,7 @@ void CCarrierRole::Dump(msvc6::OStream &stream)
     stream << ' ' << 3u << ' ';
     stream << ' ' << static_cast<int>(byte2C) << ' ';
     stream << ' ' << static_cast<int>(byte2D) << ' ';
-    stream << ' ' << static_cast<uint16_t>(word14) << ' ';
+    stream << ' ' << static_cast<uint16_t>(linkedObjectId) << ' ';
     stream << ' ' << static_cast<uint16_t>(word2E) << ' ';
     stream << ' ' << static_cast<uint16_t>(word30) << ' ';
     stream << ' ' << static_cast<uint16_t>(word32) << ' ';
@@ -789,7 +789,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
         return;
 
     case 10:                                    /* 0x44604C: word +0x14 or word +0x2E matches the event: the goal 0x98, else release */
-        if (static_cast<uint32_t>(word14) == ev->entity || static_cast<uint32_t>(word2E) == ev->flags) {
+        if (static_cast<uint32_t>(linkedObjectId) == ev->entity || static_cast<uint32_t>(word2E) == ev->flags) {
             game::roles::GoalTable::Send(settler, settler->Race(), 0x98);
             return;
         }
@@ -804,7 +804,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
             SlotTail(entityObject, flagsObject);
             return;
         }
-        if (word14 == 0) {
+        if (linkedObjectId == 0) {
             Release16(settler, -1);
             return;
         }
@@ -830,7 +830,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
         return;
 
     case 21:                                    /* 0x44619B: byte +0x2D and word +0x14 set: the goal 0x97, else release */
-        if (byte2D == 0 || word14 == 0)
+        if (byte2D == 0 || linkedObjectId == 0)
             Release16(settler, -1);
         else
             game::roles::GoalTable::Send(settler, settler->Race(), 0x97);
@@ -858,7 +858,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
     }
 
     case 23:                                    /* 0x4462DA: byte +0x2D, word +0x14 and word +0x20 match the event: the goal 0xF0 */
-        if (static_cast<uint32_t>(byte2D) != ev->objectId || static_cast<uint32_t>(word14) != ev->entity
+        if (static_cast<uint32_t>(byte2D) != ev->objectId || static_cast<uint32_t>(linkedObjectId) != ev->entity
             || static_cast<uint32_t>(targetId) != ev->flags) {
             Release16(settler, -1);
             return;
@@ -917,7 +917,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
     }
 
     case 26:                                    /* 0x44623D: byte +0x2D and the words +0x20, +0x14, +0x30 and +0x32 set: the target, goal 3 */
-        if (byte2D == 0 || targetId == 0 || word14 == 0 || word30 == 0 || word32 == 0) {
+        if (byte2D == 0 || targetId == 0 || linkedObjectId == 0 || word30 == 0 || word32 == 0) {
             Release16(settler, -1);
             return;
         }

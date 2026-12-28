@@ -18,7 +18,7 @@ namespace game::info {
 
 /* 0x004a91a0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d7468 at +0. */
 void CFreeCarrierInfo::Construct() {
-    field04 = 0;  /* +0x04: mov [0x00793f74], 0 */
+    kind = 0;  /* +0x04: mov [0x00793f74], 0 */
     vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
 }
 

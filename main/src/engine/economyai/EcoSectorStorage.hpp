@@ -84,10 +84,10 @@ public:
     EcoSectorRecord *FindKind9ByPackedPoint(int32_t x, int32_t y);
 
     /* 0x1980C4B0 (thiscall, one argument: key54; ret 4): the first record of kind 2 that is not excluded, whose key54 is the
-     * argument and whose flag64 is 0, or 0. */
+     * argument and whose isCollected is 0, or 0. */
     EcoSectorRecord *FindKind2ClearedByKey54(int32_t key54);
 
-    /* 0x1980C480 (thiscall, ret 0): sets flag64 to 0 for each record of kind 2 that is not excluded. */
+    /* 0x1980C480 (thiscall, ret 0): sets isCollected to 0 for each record of kind 2 that is not excluded. */
     void ClearKind2Flags();
 
     /* 0x1980B680 (thiscall, ret 0; the body of the storage's destructor): clears the record list and frees it, then destroys
@@ -180,8 +180,8 @@ public:
                               int32_t unusedFifth);
 
     /* 0x1980C590 (thiscall, four arguments; ret 0x10; returns the count of records found directly). A flood fill: walks the
-     * records from the head and keeps a record of subKind other than kExcludedSubKind, kind 2, key54 equal to key, flag64 clear
-     * and a distance to packedPoint below limit. Each kept record adds its key2C to cells, sets flag64 and recurses with its own
+     * records from the head and keeps a record of subKind other than kExcludedSubKind, kind 2, key54 equal to key, isCollected clear
+     * and a distance to packedPoint below limit. Each kept record adds its key2C to cells, sets isCollected and recurses with its own
      * packed point. The recursion's result is not added to the count. */
     int32_t CollectRecordsWithinLimit(uint32_t key, uint32_t packedPoint, int32_t limit, EcoPackedCellVector *cells);
 

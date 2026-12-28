@@ -78,8 +78,8 @@ void game::net::CGameHost::SendLobbyPlayerRecords(uint32_t deliverAsync)
         record->m158 = static_cast<uint8_t>(settings->m_158[playerIndex]);
         record->team = static_cast<uint8_t>(settings->m_team[playerIndex]);
         record->playerType = static_cast<uint8_t>(settings->m_playerType[playerIndex]);
-        record->a1a0 = settings->m_1a0[playerIndex];
-        record->a1ac = static_cast<uint8_t>(settings->m_1ac[playerIndex]);
+        record->closed = settings->m_1a0[playerIndex];
+        record->choiceValue = static_cast<uint8_t>(settings->m_1ac[playerIndex]);
         record->field69 = static_cast<uint32_t>(settings->m_21c[playerIndex]);
 
         /* game-wide fields */

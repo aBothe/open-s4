@@ -11,7 +11,7 @@ uint32_t CEcoEntry::SetByte1E(int32_t value)
         value = 0;
     else if (value > 0x63)
         value = 0x63;
-    byte1E = static_cast<uint8_t>(value);
+    limitMargin = static_cast<uint8_t>(value);
     return static_cast<uint32_t>(value);
 }
 

@@ -105,11 +105,17 @@ const VehicleBarArt &ArtRecord(int32_t index)
     return *reinterpret_cast<const VehicleBarArt *>(ART_TABLE + 140u * static_cast<uint32_t>(index));
 }
 
-/* the art index of the local player (the first dword of its 48-byte record in the player table) */
+/* the art index of a player (the first dword of its 48-byte record in the player table) */
+int32_t &PlayerArtIndexOf(uint32_t player)
+{
+    return GAME_VAR(int32_t, PLAYER_TABLE + PLAYER_STRIDE * player);
+}
+
+/* the art index of the local player */
 int32_t PlayerArtIndex()
 {
     const int32_t player = ::game::CPlayerManager::LocalPlayer();
-    return GAME_VAR(int32_t, PLAYER_TABLE + PLAYER_STRIDE * static_cast<uint32_t>(player));
+    return PlayerArtIndexOf(static_cast<uint32_t>(player));
 }
 
 /* the images of the control: the pair at dword 'first' (lower address first, as the original pushes them) */

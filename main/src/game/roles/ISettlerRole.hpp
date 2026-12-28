@@ -264,7 +264,9 @@ public:
     int16_t  stepX; /* +0x0E: the task's x, a signed step */
     int16_t  stepY; /* +0x10: the task's y, a signed step */
     uint16_t settlerId;  /* +0x12: the id of the settler that has the role (the Assign functions store settler->id) */
-    uint16_t word14;    /* +0x14: the carrier's flag word, tested with the settler's 0x20 bit (CCarrierRole) */
+    /* +0x14: the id of the object the carrier and thief roles step to (CObjectList index; the carrier and the thief read it as a
+       pile: slot 15 answer, QueueStep with the settler id). The selectable roles store it for kind 2. The name is a guess. */
+    uint16_t linkedObjectId;
     game::map::MapPosition targetPos; /* +0x18: the target position (game/MapPosition.hpp: x low word, y high word) */
     int      prevPos;    /* +0x1C: the settler's position when the target was set */
     uint16_t targetId;    /* +0x20: the id of the target object (0 = none; CheckGoal releases the settler then) */
@@ -363,7 +365,7 @@ static_assert(offsetof(ISettlerRole, targetId) == 0x20, "targetId");
 static_assert(offsetof(ISettlerRole, taskObjectId) == 0x22, "taskObjectId");
 static_assert(offsetof(ISettlerRole, byte2C) == 0x2C, "byte2C");
 static_assert(offsetof(ISettlerRole, settlerId) == 0x12, "settlerId");
-static_assert(offsetof(ISettlerRole, word14) == 0x14, "word14");
+static_assert(offsetof(ISettlerRole, linkedObjectId) == 0x14, "linkedObjectId");
 static_assert(offsetof(ISettlerRole, walkX) == 0x24, "walkX");
 static_assert(offsetof(ISettlerRole, walkY) == 0x28, "walkY");
 static_assert(offsetof(ISettlerRole, walkStepX) == 0x2C, "walkStepX");

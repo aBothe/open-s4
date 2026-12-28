@@ -49,9 +49,11 @@ constexpr uint32_t PROC_1D = 0x005674E0;
 constexpr uint32_t STAT_HEADER = 0x1D;
 constexpr uint32_t STAT_ENTRY_31 = 0x1D;
 uint32_t &StatHeader() { return GAME_VAR(uint32_t, 0x0079486C); }
+/* the key dword of statistic entry index (the entries are 8 bytes from 0x794890) */
+uint32_t &StatKey(unsigned index) { return GAME_VAR(uint32_t, 0x00794890 + 8 * index); }
 void SetStatKey(unsigned index, uint32_t key)
 {
-    GAME_VAR(uint32_t, 0x00794890 + 8 * index) = key;
+    StatKey(index) = key;
 }
 
 /* the race of the local player (the dword of the player record at 0x7D19B4 + 0x30 * local) */

@@ -121,7 +121,7 @@ void ISelectableSettlerRole::SetByKind(int kind, int value)
     if (kind == 0)
         targetId = (uint16_t)value;
     else if (kind == 2)
-        word14 = (uint16_t)value;
+        linkedObjectId = (uint16_t)value;
 }
 
 /* 0x459440 (thiscall, one argument: the kind; ret 4) */
@@ -130,7 +130,7 @@ uint32_t ISelectableSettlerRole::GetByKind(int kind)
     if (kind == 0)
         return targetId;
     if (kind == 2)
-        return word14;
+        return linkedObjectId;
     return 0;
 }
 

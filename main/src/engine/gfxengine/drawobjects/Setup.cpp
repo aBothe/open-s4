@@ -17,6 +17,12 @@
 #include "engine/gfxengine/CameraViewState.hpp"
 #include "engine/gfxengine/drawobjects/ExtraList.hpp"
 #include "engine/gfxengine/drawobjects/Pieces.hpp"
+#include "engine/gfxengine/GfxViewState.hpp"
+#include "engine/gfxengine/GfxLayerAccess.hpp"
+#include "engine/gfxengine/GfxHardwareState.hpp"
+#include "engine/gfxengine/ObjectLayers.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot0Globals.hpp"
 
 namespace engine::gfxengine::drawobjects {
 
@@ -78,56 +84,56 @@ int32_t *CounterOf(GfxDevice *device)
 Status Pieces::Setup(Frame &f)
 {
     /* 0x18C11BB0: every column starts with no delayed entry; the counts and the marks start at zero */
-    const int32_t stride = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x18));
+    const int32_t stride = GfxLayerAccess::MapSize();
     for (int32_t column = 0; column < stride; ++column)
         f.columnMap[column] = Frame::kNoDelayed;
     f.topCount = 0;
     f.listCount = 0;
-    GAME_VAR(int32_t, (GFX_ADDR(S4R_objectCounts) + 0x4)) = 0;
-    GAME_VAR(int32_t, (GFX_ADDR(S4R_drawState) + 0x8)) = 0;
-    GAME_VAR(int32_t, (GFX_ADDR(S4R_drawState) + 0x4)) = 0;
+    objectdraw::ObjectDrawSlot0Globals::ListACount() = 0;
+    objectdraw::ObjectDrawSlot0Globals::ListBCount() = 0;
+    objectdraw::ObjectDrawSlot0Globals::ListCCount() = 0;
     f.mark = 0;
 
     /* the early exits: a missing callback or array ends DrawObjects with success (no trace) */
     if (ExportGlobals::ObjectInfoProc() == nullptr)
         return Status::Done;
-    if (GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x64)) == 0)
+    if (ObjectLayers::Instance().objects == nullptr)
         return Status::Done;
-    if (GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x68)) == 0)
+    if (ObjectLayers::Instance().layer2 == nullptr)
         return Status::Done;
     if (EngineCallbacks::OwnerId() == nullptr)
         return Status::Done;
 
     f.stride = stride;
-    f.cells = GAME_VAR(GfxMapCell *, (GFX_ADDR(S4R_viewState) + 0x1C));
+    f.cells = reinterpret_cast<GfxMapCell *>(static_cast<uintptr_t>(GfxLayerAccess::Cells()));
     if (f.cells == nullptr) {
         Trace(kTextNoCells);
         return Status::Done;
     }
 
     /* 0x18C11C48: the grid metrics, the cell size and the origin (16.16 where the listing shifts by 16) */
-    const int32_t rows = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10));
-    const int32_t origin = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x38));
+    const int32_t renderWidth = RenderConfig().width;
+    const int32_t leftGuiBorderWidth = MapViewGeometry::LeftGuiBorderWidth();
     const int32_t cellWidth = CameraViewState::View().width;
     const int32_t cellHeight = CameraViewState::View().height;
     f.viewWidth = cellWidth;
     f.viewHeight = cellHeight;
-    const uint32_t spanBase = (static_cast<uint32_t>(rows - origin) << 14) + static_cast<uint32_t>(cellWidth);
+    const uint32_t spanBase = (static_cast<uint32_t>(renderWidth - leftGuiBorderWidth) << 14) + static_cast<uint32_t>(cellWidth);
     f.columnSpan = static_cast<int32_t>(spanBase << 2) / cellWidth;
-    const int32_t cols = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14));
-    f.rowSpan = static_cast<int32_t>((static_cast<uint32_t>(cols) << 16) + static_cast<uint32_t>(cellHeight)) / cellHeight;
+    const int32_t renderHeight = RenderConfig().height;
+    f.rowSpan = static_cast<int32_t>((static_cast<uint32_t>(renderHeight) << 16) + static_cast<uint32_t>(cellHeight)) / cellHeight;
 
     /* the last row of the loop: the scroll row plus the span, clamped to the map by the table at 0x18C76790 */
     const int32_t scrollY = MapViewGeometry::ScrollY();
     int32_t lastRow = scrollY + f.rowSpan + 2;
-    if (lastRow < GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x14)) && lastRow > 0)
-        lastRow += GAME_VAR(uint8_t, GFX_ADDR(S4R_rowMaxHeights) + static_cast<uint32_t>(lastRow)) >> 3;
+    if (lastRow < landscape::MapStride() && lastRow > 0)
+        lastRow += CameraViewState::RowMaxHeight(lastRow) >> 3;
     lastRow += 11;
     f.lastRow = lastRow;
 
     f.heightOffset = static_cast<int32_t>(static_cast<uint32_t>(-cellHeight) << 3);
-    const int32_t scale = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x30));
-    f.screenY = f.heightOffset - static_cast<int32_t>(static_cast<uint32_t>(scale) << 16);
+    const int32_t scrollFracY = MapViewGeometry::ScrollFracY();
+    f.screenY = f.heightOffset - static_cast<int32_t>(static_cast<uint32_t>(scrollFracY) << 16);
     const int32_t halfWidth = HalfOf(cellWidth);
     f.halfViewWidth = halfWidth;
     f.halfCellOffset = -halfWidth;
@@ -136,7 +142,7 @@ Status Pieces::Setup(Frame &f)
 
     /* the device: either hardware drawing (counted at +0x704) or the surface lock with the surface globals */
     GfxDevice *const device = GfxDevice::Current();
-    if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0) {
+    if (device->initFlag6F5 != 0 && GfxHardwareState::ObjectHardwareActive() != 0) {
         int32_t *const counter = CounterOf(device);
         if (*counter != 0) {
             TraceCount(kTextCounter, static_cast<uint32_t>(*counter));
@@ -152,15 +158,15 @@ Status Pieces::Setup(Frame &f)
         }
         const uint32_t height = f.deviceHeight;
         const uint32_t width = f.deviceWidth;
-        const uint32_t heightOfRows = GAME_VAR(uint32_t, (GFX_ADDR(S4R_viewState) + 0x4)) * height;
-        const uint32_t surfacePointer = (width + heightOfRows) + 2u * GAME_VAR(uint32_t, GFX_ADDR(S4R_viewState));
-        GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x4)) = height;
-        GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0xC)) = surfacePointer;
-        GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x8)) = surfacePointer;
-        const uint32_t doubleRows = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10))) * 2u;
-        GAME_VAR(uint32_t, GFX_ADDR(S4R_drawState)) = doubleRows;
-        const uint32_t lastColumn = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14))) - 1u;
-        GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x10)) = lastColumn * height + doubleRows + surfacePointer;
+        const uint32_t heightOfRows = static_cast<uint32_t>(GfxViewState::OriginY()) * height;
+        const uint32_t surfacePointer = (width + heightOfRows) + 2u * static_cast<uint32_t>(GfxViewState::OriginX());
+        reinterpret_cast<uint32_t &>(objectdraw::ObjectDrawSlot0Globals::SurfacePitch()) = height;
+        reinterpret_cast<uint32_t &>(objectdraw::ObjectDrawSlot0Globals::SurfaceBase()) = surfacePointer;
+        reinterpret_cast<uint32_t &>(objectdraw::ObjectDrawSlot0Globals::SurfaceLow()) = surfacePointer;
+        const uint32_t doubleRows = static_cast<uint32_t>(renderWidth) * 2u;
+        reinterpret_cast<uint32_t &>(objectdraw::ObjectDrawSlot0Globals::RowBytes()) = doubleRows;
+        const uint32_t lastColumn = static_cast<uint32_t>(renderHeight) - 1u;
+        reinterpret_cast<uint32_t &>(objectdraw::ObjectDrawSlot0Globals::SurfaceHigh()) = lastColumn * height + doubleRows + surfacePointer;
     }
 
     /* the first row is the scroll row minus 7; the extra list gets the area (vtable slot 0, five arguments:

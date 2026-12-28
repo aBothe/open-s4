@@ -63,7 +63,7 @@ void CC_CDECL S4R_LuaSetFlyingTarget(void)
     SLuaHolder *holder = CurrentLuaHolder();
     const int32_t x = ReadIntArgument(holder, 1);
     const int32_t y = ReadIntArgument(holder, 2);
-    const uint32_t id = game::simulation::FlyingEntityBuckets::Instance().unknown0;
+    const uint32_t id = game::simulation::FlyingEntityBuckets::Instance().lastSpawnedId;
     game::simulation::IFlyingEntity *const entity =
         reinterpret_cast<game::simulation::IFlyingEntity *>(FlyingEntityOfId(id));
     entity->SetTarget(static_cast<uint32_t>(x), static_cast<uint32_t>(y));

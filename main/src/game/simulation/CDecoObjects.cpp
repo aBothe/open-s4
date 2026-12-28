@@ -67,13 +67,13 @@ void game::simulation::CDecoObjects::ClearCells()
 /* 0x4100E0 (thiscall on the deco manager, no arguments; ret 0): the ObjectInfo.xml loader, LoadObjectInfo (CDecoObjects_LoadObjectInfo.cpp) */
 #define LoadObjectInfoXml ((void (CC_THISCALL *)(CDecoObjects *))0x004100E0u)
 
-/* 0x40EAC0 (thiscall, no arguments; ret 0). The listing: al = flag1C; when it is 0 the call 0x4100E0 (thiscall on this, the
-   ObjectInfo.xml loader, not rebuilt; its SEH frame is kept by the original, not reproduced here); then flag1C = 1. */
+/* 0x40EAC0 (thiscall, no arguments; ret 0). The listing: al = isObjectInfoLoaded; when it is 0 the call 0x4100E0 (thiscall on this, the
+   ObjectInfo.xml loader, not rebuilt; its SEH frame is kept by the original, not reproduced here); then isObjectInfoLoaded = 1. */
 void game::simulation::CDecoObjects::EnsureObjectInfoLoaded()
 {
-    if (flag1C == 0)
+    if (isObjectInfoLoaded == 0)
         LoadObjectInfoXml(this);
-    flag1C = 1;
+    isObjectInfoLoaded = 1;
 }
 
 void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self)

@@ -232,7 +232,7 @@ void game::simulation::CVehicle::StoreMoverRecord(DrawRecord &record, uint8_t dr
 
 void game::simulation::CVehicle::StoreProgress(DrawRecord &record) const
 {
-    record.progress = 0xFFFEu - static_cast<uint32_t>(word7C) * static_cast<uint32_t>(word78);
+    record.progress = 0xFFFEu - static_cast<uint32_t>(progressStepPerDelivery) * static_cast<uint32_t>(countedDeliveries);
 }
 
 void game::simulation::CVehicle::MarkSelection(DrawRecord &record, uint8_t selected, uint8_t selectedAux) const
@@ -325,10 +325,10 @@ void game::simulation::CVehicle::DecrementCounter(uint32_t kind)
 {
     if (kind == 7) {
         count75 = static_cast<uint8_t>(count75 - 1);
-        ++word78;
+        ++countedDeliveries;
     } else if (kind == 0x14) {
         count77 = static_cast<uint8_t>(count77 - 1);
-        ++word78;
+        ++countedDeliveries;
     }
 }
 
@@ -337,7 +337,7 @@ void game::simulation::CVehicle::ResetCounters()
 {
     this->RemoveFlag(ObjectFlags::Bit25);
     this->AddFlag(ObjectFlags::Visible | ObjectFlags::UnderConstruction);
-    word78 = 0;
+    countedDeliveries = 0;
     word80 = 0;
 
     const game::RaceKind k = Race();
@@ -351,8 +351,8 @@ void game::simulation::CVehicle::ResetCounters()
     count77 = fourth;
 
     const uint32_t sum = (static_cast<uint32_t>(fourth) + static_cast<uint32_t>(first)) & 0xFFFFu;
-    word7A = static_cast<uint16_t>(sum);
-    word7C = static_cast<uint16_t>(static_cast<int32_t>(0xFFFEu) / static_cast<int32_t>(sum));
+    deliveryTarget = static_cast<uint16_t>(sum);
+    progressStepPerDelivery = static_cast<uint16_t>(static_cast<int32_t>(0xFFFEu) / static_cast<int32_t>(sum));
     word7E = 1;
 }
 
@@ -415,9 +415,9 @@ void game::simulation::CVehicle::LogicUpdate()
         return;
     }
 
-    const uint16_t word78 = this->word78;
-    const uint16_t word7A = this->word7A;
-    if (word78 < word7A) {
+    const uint16_t countedDeliveries = this->countedDeliveries;
+    const uint16_t deliveryTarget = this->deliveryTarget;
+    if (countedDeliveries < deliveryTarget) {
         RegisterForLogicUpdate(0x10);
         return;
     }
@@ -743,8 +743,8 @@ void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self)
 /* 0x46A990 (see CVehicle.hpp): the walk progress in percent; the float +0x84 is the scale of the walk (1.0 for a zero sum) */
 int game::simulation::CVehicle::UpdateProgress()
 {
-    const int a = word78;
-    const int b = word7A;
+    const int a = countedDeliveries;
+    const int b = deliveryTarget;
 
     /* the sum times 0.01, stored as a float; a zero sum stores 1.0 */
     const float scale = static_cast<float>(a + b) * 0.01f;
@@ -987,7 +987,7 @@ void game::simulation::CVehicle::Write(msvc6::OStream &stream)
     VehiclePutField(stream, CShip::EventFlag() != 0);
     for (const uint8_t *p = &byte74; p <= &count77; ++p)   /* +0x74..+0x77 */
         VehiclePutField(stream, (int)*p);
-    for (const uint16_t *p = &word78; p <= &word80; ++p)   /* +0x78..+0x80 */
+    for (const uint16_t *p = &countedDeliveries; p <= &word80; ++p)   /* +0x78..+0x80 */
         VehiclePutField(stream, *p);
 
     /* the float writes its own separators (' ' float ' ', msvc6::OStream::OutFloatBits) */
@@ -1361,9 +1361,9 @@ game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream 
         count75 = readLowByte();
         byte76 = readLowByte();
         count77 = readLowByte();
-        stream >> &word78;
-        stream >> &word7A;
-        stream >> &word7C;
+        stream >> &countedDeliveries;
+        stream >> &deliveryTarget;
+        stream >> &progressStepPerDelivery;
         stream >> &word7E;
         stream >> &word80;
 

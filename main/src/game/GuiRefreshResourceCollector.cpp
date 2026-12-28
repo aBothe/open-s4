@@ -35,11 +35,22 @@ const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660
 /* the busy flag of the refresh functions (0xA094EC): 1 while this function runs; the other refresh functions set it the same way */
 
 /* the tooltip table at 0x5FAA0C: the record of the index (signed, 20 bytes each); the two text ids are the dwords at +0 and +4 */
+/* the first text id of the tooltip record of the index (dword +0) */
+int32_t &TooltipTextId(int32_t index)
+{
+    return GAME_VAR(int32_t, 0x005FAA0Cu + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
+}
+
+/* the second text id of the tooltip record of the index (dword +4) */
+int32_t &TooltipSecondTextId(int32_t index)
+{
+    return GAME_VAR(int32_t, 0x005FAA0Cu + 4u + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
+}
+
 void TooltipOf(int32_t index, int32_t &text, int32_t &text2)
 {
-    const uintptr_t record = 0x005FAA0Cu + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20);
-    text = GAME_VAR(int32_t, record);
-    text2 = GAME_VAR(int32_t, record + 4);
+    text = TooltipTextId(index);
+    text2 = TooltipSecondTextId(index);
 }
 
 } /* namespace */

@@ -32,12 +32,14 @@ public:
     };
     static_assert(sizeof(Entry) == 0x10, "CEyeCatcherBarInfo::Entry");
 
-    uint32_t field04;  /* +0x4: set to 0x1B by S4R_LogicRecordCommand426990 (0x426990) after the fill; the meaning is not known */
+    /* +0x4: the record's kind, a constant (0x1B) that S4R_LogicRecordCommand426990 (0x426990) stores after the fill (the
+       dialog 0x0C command block writes the same constant at 0x7943E4); the reader was not found. */
+    uint32_t kind;
     Entry entries[12];  /* +0x8: twelve entries (see the Entry struct) */
 };
 
 static_assert(sizeof(CEyeCatcherBarInfo) == CEyeCatcherBarInfo::kSize, "CEyeCatcherBarInfo: size");
-static_assert(offsetof(CEyeCatcherBarInfo, field04) == 0x4, "CEyeCatcherBarInfo::field04");
+static_assert(offsetof(CEyeCatcherBarInfo, kind) == 0x4, "CEyeCatcherBarInfo::kind");
 static_assert(offsetof(CEyeCatcherBarInfo, entries) == 0x8, "CEyeCatcherBarInfo::entries");
 
 } /* namespace game::info */

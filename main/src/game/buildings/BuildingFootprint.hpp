@@ -20,7 +20,7 @@ struct BuildingFootprint {
     uint8_t          boardsCost;  /* +0x003 (XML boards) */
     uint8_t          goldCost;    /* +0x004 (XML gold) */
     uint8_t          lineCount;   /* +0x005 (XML lines): the number of entries of the position lists */
-    uint8_t          byte06;      /* +0x006: when set, the hall search also tests mask310 (set for the water kinds) */
+    uint8_t          isWaterKind;      /* +0x006: when set, the hall search also tests mask310 (set for the water kinds) */
     int8_t           approachCount; /* +0x007: the cells a warrior can attack the building from (XML builderNumber; the name is a guess
                                        from CWarriorBehavior::RateApproachCells) */
     struct Approach {
@@ -53,7 +53,7 @@ struct BuildingFootprint {
     uint8_t          firstTopSettlerIndex;  /* +0x0DF: the index of the first top settler; 0xFF when there is none */
     uint8_t          pad0E0[0x1DC - 0x0E0]; /* +0x0E0: the settlers (Settler(index) at +0xE0 + 12 * index) */
     uint8_t          patchSettlerSlot;      /* +0x1DC: XML patchSettlerSlot */
-    uint8_t          byte1DD;     /* +0x1DD: the kind of the building (ValueByName of XML kind); read by the role factory (0x424AF0) */
+    uint8_t          kind;     /* +0x1DD: the kind of the building (ValueByName of XML kind); read by the role factory (0x424AF0) */
     uint8_t          inhabitant;  /* +0x1DE: XML inhabitant: zero when the text is "true", else slot8 of it */
     uint8_t          tool;        /* +0x1DF: slot8 of XML tool */
     uint8_t          productionDelay; /* +0x1E0: XML productiondelay, clamped to 0..255 */
@@ -63,7 +63,7 @@ struct BuildingFootprint {
     int32_t          explorerRadius;      /* +0x1E8 */
     int32_t          workingAreaRadius;   /* +0x1EC */
     int32_t          dummyValue;          /* +0x1F0: XML dummyValue (the meaning is not known) */
-    uint8_t          byte1F4;     /* +0x1F4: hit points (XML Hitpoints halved; the fallback from the costs when that is zero): the
+    uint8_t          hitpoints;     /* +0x1F4: hit points (XML Hitpoints halved; the fallback from the costs when that is zero): the
                                        argument of the object's virtual slot 6 at the role's base init (0x42A160) */
     uint8_t          armor;       /* +0x1F5: XML Armor */
     uint8_t          pad1F6[2];
@@ -76,7 +76,7 @@ struct BuildingFootprint {
     BuildingMaskList mask300;     /* +0x300: meaning not known (cleared by 0x420970) */
     BuildingMaskList mask310;     /* +0x310: meaning not known (water kinds) */
     BuildingMaskList mask320;     /* +0x320: meaning not known (water kinds) */
-    BuildingMaskList mask330;     /* +0x330: meaning not known (walk 1 of CBuilding, set when byte06 is set) */
+    BuildingMaskList mask330;     /* +0x330: meaning not known (walk 1 of CBuilding, set when isWaterKind is set) */
     BuildingMaskList mask340;     /* +0x340: meaning not known (water kinds) */
 
     /* the record of an index in the table at 0x68CFB0 (83 * race + building type, or kind + 83 * race): 0x350 bytes each */
@@ -130,11 +130,11 @@ static_assert(offsetof(BuildingFootprint, minDx) == 0x34, "BuildingFootprint::mi
 static_assert(offsetof(BuildingFootprint, tradePileCount) == 0x39, "BuildingFootprint::tradePileCount");
 static_assert(offsetof(BuildingFootprint, settlerNumber) == 0xDC, "BuildingFootprint::settlerNumber");
 static_assert(offsetof(BuildingFootprint, patchSettlerSlot) == 0x1DC, "BuildingFootprint::patchSettlerSlot");
-static_assert(offsetof(BuildingFootprint, byte1DD) == 0x1DD, "BuildingFootprint::byte1DD");
+static_assert(offsetof(BuildingFootprint, kind) == 0x1DD, "BuildingFootprint::kind");
 static_assert(offsetof(BuildingFootprint, inhabitant) == 0x1DE, "BuildingFootprint::inhabitant");
 static_assert(offsetof(BuildingFootprint, influenceRadius) == 0x1E4, "BuildingFootprint::influenceRadius");
 static_assert(offsetof(BuildingFootprint, dummyValue) == 0x1F0, "BuildingFootprint::dummyValue");
-static_assert(offsetof(BuildingFootprint, byte1F4) == 0x1F4, "BuildingFootprint::byte1F4");
+static_assert(offsetof(BuildingFootprint, hitpoints) == 0x1F4, "BuildingFootprint::hitpoints");
 static_assert(offsetof(BuildingFootprint, patchArea) == 0x1F8, "BuildingFootprint::patchArea");
 static_assert(offsetof(BuildingFootprint, byteList2C0) == 0x2C0, "BuildingFootprint::byteList2C0");
 static_assert(offsetof(BuildingFootprint, siteMask) == 0x2D0, "BuildingFootprint::siteMask");

@@ -58,7 +58,7 @@ void game::roles::buildings::CFarmBuildingRole::StepAndDraw(game::simulation::CB
    3: needs byte1D set and the object's Working flag; then candidateCallback = the first dword of the record of the kind (the dword table at
       0x72E154, index 11 * the footprint's signed byte +0x1DE + 770 * the object's race). When the target (objectId) has slot 10
       below 8 and slot 26 (flag 0) is true: the target (targetId) gets Visible, its slot 20 gets the CEntityEvent {event 5, type 0,
-      data0 0, data1 word0C, data2 candidatePosition}, and slot 18 runs with (object, 1). Otherwise candidateCallback becomes the record's dword +8,
+      data0 0, data1 candidateValue, data2 candidatePosition}, and slot 18 runs with (object, 1). Otherwise candidateCallback becomes the record's dword +8,
       slot 26 runs with flag 1 (false registers 0x1F), and the cell of the target's position (the pile of targetId, its race and
       type give the record) goes to the helpers 0x40EE20 and 0x40EB20 (on the object at 0x682A38); the pile gets Visible and its
       slot 20 gets the CEntityEvent {event 6, type 0, data0 0, data1 the result of 0x40EE20, data2 candidatePosition}; then slot 18 runs
@@ -101,7 +101,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
         if (slot10 < game::simulation::CPile::kCapacity && SearchCandidate(static_cast<game::simulation::CBuilding *>(obj), 0)) {
             game::simulation::ObjectBase *t = CObjectList::Instance()[targetId];
             t->AddFlag(ObjectFlags::Visible);
-            game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 5, 0, 0, static_cast<int>(word0C), candidatePosition};
+            game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 5, 0, 0, static_cast<int>(candidateValue), candidatePosition};
             t->CallPostEvent(&event);
             CallSlot18(static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 1);
             break;

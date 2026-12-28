@@ -16,6 +16,9 @@
 #include "engine/gfxengine/drawobjects/DrawObjects.hpp"
 #include "engine/gfxengine/drawobjects/ExtraList.hpp"
 #include "engine/gfxengine/drawobjects/Pieces.hpp"
+#include "engine/gfxengine/GfxLayerAccess.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
 
 namespace engine::gfxengine::drawobjects {
 
@@ -53,7 +56,7 @@ int32_t ExtraCoordinate(const float &value, const float &bias)
 
 uint32_t Visibility(const GfxMapCell &cell)
 {
-    const uint32_t layer = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_landscapeState) + 0x30)));
+    const uint32_t layer = static_cast<uint32_t>(landscape::CornerPhase());
     const uint32_t index = (cell.flags3 >> 3 & 7u) + ((layer << 7) + (cell.flags3 & 7u)) * 8u;
     return CellFlagTable::EntryWord(index * 8u) & 0xFFu;
 }
@@ -63,7 +66,7 @@ void DrawExtras(Frame &f)
     ExtraList *const list = ExtraList::Current();
     if (list == NULL)
         return;
-    const GfxMapCell *const rowCells = GAME_VAR(GfxMapCell *, (GFX_ADDR(S4R_viewState) + 0x1C)) + GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x18)) * f.row;
+    const GfxMapCell *const rowCells = reinterpret_cast<GfxMapCell *>(static_cast<uintptr_t>(GfxLayerAccess::Cells())) + GfxLayerAccess::MapSize() * f.row;
     ObjectRecord *record = list->First(f.row);
     if (record == NULL)
         return;
@@ -100,7 +103,7 @@ void DrawSingle(Frame &f)
     /* block[0]: negative without an object; the low byte of block[0xB7] (+0x2DC): draw it */
     if (static_cast<int32_t>(block[0]) < 0 || static_cast<uint8_t>(block[0xB7]) == 0)
         return;
-    const uint8_t *const state = GAME_VAR(uint8_t *, (GFX_ADDR(S4R_objectRecords) + 0x628));
+    const uint8_t *const state = reinterpret_cast<const uint8_t *>(GfxDevice::Current());
     if (state[0x740] != 0 || state[0x768] != 0)
         return;
     /* the two origin slots are reused for the screen position */

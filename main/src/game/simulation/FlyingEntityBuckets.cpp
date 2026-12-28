@@ -58,7 +58,7 @@ bool FlyingEntityBuckets::Spawn(int kind, uint32_t lo, uint32_t hi, int owner, u
     void *const block = msvc6::OperatorNew(0x94u);
     if (block != nullptr)
         static_cast<CManakopter *>(block)->Construct(id, lo, hi, static_cast<uint32_t>(owner));
-    unknown0 = static_cast<uint32_t>(id);
+    lastSpawnedId = static_cast<uint32_t>(id);
     Insert(owner, 1, static_cast<uint32_t>(id));
     counts[1 + 2 * owner] += 1;
     if (flag != 0) {

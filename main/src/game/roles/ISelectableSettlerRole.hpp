@@ -90,7 +90,7 @@ public:
     uint16_t &Word2C();
 };
 
-static_assert(offsetof(ISelectableSettlerRole, word14) == 0x14, "word14");
+static_assert(offsetof(ISelectableSettlerRole, linkedObjectId) == 0x14, "linkedObjectId");
 static_assert(offsetof(ISelectableSettlerRole, targetId) == 0x20, "targetId");
 static_assert(sizeof(ISelectableSettlerRole) == 0x30, "the interface adds no fields to ISettlerRole");
 

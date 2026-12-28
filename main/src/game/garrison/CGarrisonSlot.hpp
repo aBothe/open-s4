@@ -13,14 +13,16 @@
 namespace game::garrison {
 
 struct CGarrisonSlot {
-    uint32_t word0;   /* +0x00 */
+    /* +0x00: the meaning is not known. HasRemovableGarrisonSlot (CCart, 0x4620D0) reads it: the slot is removable when word0 is
+       nonzero and isLocked is zero, so the name stays neutral. */
+    uint32_t word0;
     uint8_t  isLocked;  /* +0x04: a byte (the insert copies it alone); set by LockGarrisonSlot, a locked slot is not removed */
     uint8_t  pad5[3];   /* +0x05 */
     uint32_t objectId;  /* +0x08: the object id of the settler or vehicle in the slot */
     uint32_t objectType; /* +0x0C: the object's type (the settler's type, or 0x2F / 1 for the refilled slots) */
 
     /* 0x463600 (cdecl, two arguments: the destination, the source; ret 0): the element copy of the slot list. Copies
-       word0, flag4, word8 and wordC (the pads are not copied, as the original); a null destination does nothing.
+       word0, isLocked, objectId and objectType (the pads are not copied, as the original); a null destination does nothing.
        Static: it does not use this. */
     static void CopyElement(CGarrisonSlot *dest, const CGarrisonSlot *src);
 };

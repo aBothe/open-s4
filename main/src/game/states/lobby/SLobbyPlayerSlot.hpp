@@ -20,9 +20,9 @@ struct SLobbyPlayerSlot {
     int32_t            startSlot;    /* +0x018: m_slot */
     int32_t            race;         /* +0x01C: m_race, only when some player's m_1ac is not 6 */
     int32_t            logo;         /* +0x020: m_158; a change sets the dirty flag of the player */
-    int32_t            value24;      /* +0x024: m_1d0 */
+    int32_t            displayedNumber; /* +0x024: m_1d0; shown as a number in row 6 ("-" when 0) */
     int32_t            state28;      /* +0x028: 0, 1 or 2: m_258 of a human against two thresholds */
-    int32_t            value2C;      /* +0x02C: m_1ac (6 for the own player sets ApplyOnDtor) */
+    int32_t            choiceValue;  /* +0x02C: m_1ac; selects the row 8 image, and 6 (kNoValue) sets ApplyOnDtor for the own player */
     int32_t            playerType;   /* +0x030: m_playerType */
     uint8_t            isLocal;      /* +0x034 */
     uint8_t            pad035[0x835 - 0x35];

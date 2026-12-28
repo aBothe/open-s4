@@ -14,7 +14,9 @@ struct CEcoEntry {
     int32_t field4;        /* +0x04: read by CEcoManager::Field4Of (slot 33) */
     int32_t field8;        /* +0x08: read by CEcoManager::Field8Of (slot 32) */
     uint8_t unknown0C[0x12]; /* +0x0C..+0x1D: not known */
-    uint8_t byte1E;        /* +0x1E: written by SetByte1E (0x49DB70), read by slot 79 (0x4FBD10) */
+    /* +0x1E: the byte limitMargin of CEcoSector (the same entry: slots 79 and 80 read it through IndexedEntry as a CEcoSector).
+       SetByte1E (0x49DB70) writes it clamped to 0..99, slot 79 (0x4FBD10) reads it. */
+    uint8_t limitMargin;
 
     /* 0x49DB70 (thiscall, one stack argument, ret 4): clamps the value to 0..99, stores it at +0x1E and returns it */
     uint32_t SetByte1E(int32_t value);
@@ -22,7 +24,7 @@ struct CEcoEntry {
 
 static_assert(offsetof(CEcoEntry, field4) == 0x04, "CEcoEntry::field4");
 static_assert(offsetof(CEcoEntry, field8) == 0x08, "CEcoEntry::field8");
-static_assert(offsetof(CEcoEntry, byte1E) == 0x1E, "CEcoEntry::byte1E");
+static_assert(offsetof(CEcoEntry, limitMargin) == 0x1E, "CEcoEntry::limitMargin");
 
 } /* namespace game::ecosector */
 

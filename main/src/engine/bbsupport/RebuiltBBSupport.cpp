@@ -242,7 +242,7 @@ void RebuiltBBSupport::OpenTraceFile(const char *first, const char *second)
 {
     SetErrorHandlingMode(-1);
     void *obj = TraceObject();
-    if (obj != nullptr && GAME_VAR(int32_t, reinterpret_cast<uintptr_t>(obj) + 0x10u) == 0) {
+    if (obj != nullptr && *reinterpret_cast<int32_t *>(static_cast<uint8_t *>(obj) + 0x10u) == 0) {
         auto slot = reinterpret_cast<void(CC_STDCALL *)(void *, const char *, const char *)>(TraceObjectVtable(obj)[3]);
         slot(obj, first, second);
     }
