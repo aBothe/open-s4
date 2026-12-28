@@ -62,8 +62,8 @@ namespace {
 #define OBJECT_FLAGS_BYTE    0x20u
 
 /* the tables read by address (see the file comment) */
-#define RING_COUNT_WORDS      0x0066E5BEu /* 4-byte steps: the count of the ring (RingOffsetCount) */
-#define SPIRAL_RECORD_BASE    0x0068CFB0u /* 0x350-byte records: the radius byte at +0x38 */
+static constexpr uint32_t kRingCountWords = 0x0066E5BEu; /* 4-byte steps: the count of the ring (RingOffsetCount) */
+static constexpr uint32_t kSpiralRecordBase = 0x0068CFB0u; /* 0x350-byte records: the radius byte at +0x38 */
 #define SPIRAL_RECORD_SIZE    0x350u
 #define SPIRAL_RADIUS_OFFSET  0x38u
 
@@ -290,7 +290,7 @@ void CC_CDECL S4R_LuaCommand_482350(void)
     const int start = (flag != 0) ? (clamped & 1) : clamped;
     const int rounds = (clamped - start + 2) >> 1;
     for (int round = 0; round < rounds; ++round) {
-        const uintptr_t base = RING_COUNT_WORDS + 4u * (uintptr_t)(start + 2 * round);
+        const uintptr_t base = kRingCountWords + 4u * (uintptr_t)(start + 2 * round);
         const int lo2 = (int)WordAt(base - 2u);
         const int hi2 = (endIsCurrent != 0) ? (int)WordAt(base) : (int)WordAt(base + 2u) - 1;
         if (lo2 > hi2)
@@ -329,7 +329,7 @@ void CC_CDECL S4R_LuaCommand_4825E0(void)
 
     const uint32_t owner = obj[OBJECT_FLAGS_BYTE] & 0x0Fu;
     const uint32_t e = 83u * owner + (uint32_t)*reinterpret_cast<const uint16_t *>(obj + OBJECT_TYPE_WORD);
-    const uint32_t radius = ByteAt(SPIRAL_RECORD_BASE + SPIRAL_RECORD_SIZE * (uintptr_t)e + SPIRAL_RADIUS_OFFSET);
+    const uint32_t radius = ByteAt(kSpiralRecordBase + SPIRAL_RECORD_SIZE * (uintptr_t)e + SPIRAL_RADIUS_OFFSET);
     const int count = (int)(3u * radius * (radius + 1u) + 1u);
 
     const uint32_t position = *reinterpret_cast<const uint32_t *>(obj + OBJECT_POSITION);

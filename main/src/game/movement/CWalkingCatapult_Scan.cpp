@@ -28,12 +28,11 @@
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "game/movement/MovementConstants.hpp"
 
 namespace game {
 namespace movement {
 
-#define CAT_SPIRAL_BEGIN 0x005F8131u                   /* the spiral: 466 entries of 4 bytes, dx at -1 and dy at 0 */
-#define CAT_SPIRAL_END   0x005F8C75u
 #define CAT_FLAG_KEEP    0x20000                       /* +0x30: the target is kept */
 
 namespace {
@@ -100,7 +99,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
     /* 0x52528C: no target: the spiral search */
     if (self->scanTarget.Y() < 0) {
         bool found = false;
-        for (uint32_t a = CAT_SPIRAL_BEGIN; a < CAT_SPIRAL_END; a += 4) {   /* 0x525297 */
+        for (uint32_t a = kSpiralScanBegin; a < kSpiralScanEnd; a += 4) {   /* 0x525297 */
             const int8_t *p = (const int8_t *)(uintptr_t)a;
             int ny = (int)p[0] + y0;
             int nx = (int)p[-1] + x0;

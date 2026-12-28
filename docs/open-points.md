@@ -23,13 +23,13 @@ Measured 2026-12-28 unless a row says otherwise.
 
 | Metric | Value | How it was measured |
 |---|---|---|
-| Hook table entries of `S4_Main.exe` | 7129 | `tools/unhooked.py` ("hook entries"), includes the entries made by the `CONFIG_VAR` macro |
-| Literal `{0x00...}` entries in `dllmain.cpp`, comments excluded | 6903 | grep; the other 226 of the 7129 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
-| Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7129-hook build, 2026-12-28 |
+| Hook table entries of `S4_Main.exe` | 7238 | `tools/unhooked.py` ("hook entries"), includes the entries made by the `CONFIG_VAR` macro |
+| Literal `{0x00...}` entries in `dllmain.cpp`, comments excluded | 7012 | grep; the other 226 of the 7238 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
+| Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7238-hook build, 2026-12-28 |
 | GfxEngine hook table (`GfxEngineHooks.cpp`) | 286 entries, 74 memory wipe ranges | static count, 2026-12-28 |
 | EconomyAI.dll hooks | 147 | 2026-12-27 (dated, see section 1.7) |
-| Source files under `main\src` (`.cpp`, `.h`, `.hpp`) | 2730 | `git ls-files`, including the files of the same commit |
-| Source lines of these files | 380,065 | `cat` and `wc -l` |
+| Source files under `main\src` (`.cpp`, `.h`, `.hpp`) | 2766 | `git ls-files`, including the files of the same commit |
+| Source lines of these files | 382,293 | `cat` and `wc -l` |
 | RTTI class names of `S4_Main.exe` | 338: 308 covered (declared and hooked), 30 not declared | `tools/gen_class_coverage.py` (`docs/class-coverage.md`), 2026-12-28 |
 
 Coverage, by `tools/unhooked.py` (2026-12-28). The function list is Ghidra's plus the hook entries, the vtable slots, the
@@ -37,17 +37,19 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
 
 | Range | Functions hooked | Code bytes hooked | Unhooked |
 |---|---|---|---|
-| 0x401000-0x59FFFF (game and engine code) | 7061 of 12079 (58.5 %) | 1,428,277 of 1,542,324 (92.6 %) | 5018 functions, 114,047 B |
+| 0x401000-0x59FFFF (game and engine code) | 7170 of 12079 (59.4 %) | 1,430,634 of 1,542,324 (92.8 %) | 4909 functions, 111,690 B |
 | 0x5A0000 to the end of `.text` (XML library, Lua core, CRT, unwind funclets) | 68 of 4392 (1.5 %) | 4836 of 93,698 (5.2 %) | 4324 functions, 88,862 B |
 
-- Ghidra's own function list only, sizes only, no gap scan, range 0x401000-0x5A0000: 1,009,326 of 1,123,435 bytes (89.8 %).
+- Ghidra's own function list only, sizes only, no gap scan, range 0x401000-0x5A0000: 1,011,175 of 1,123,435 bytes (90.0 %).
   Same base as the earlier dates of this method: 48.1 % on 2026-12-23, 80.1 % on 2026-12-25.
 - Function starts: 16,723, of which Ghidra 11,719, added by hooks 2341 (no Ghidra function there), by vtables 16, by calls and
   the gap scan 2647 (2638 of them by the scan).
 - **Method change.** The figures of 2026-12-25 (54.2 % of the functions, 81.1 % of the bytes: 6675 of 12316 and 1,280,521 of
   1,578,223) were measured on another function list, before the 252 library functions were excluded. They are not
   comparable with the table above. The jump in bytes is partly the method, not only new ports.
-- The two lists by kind and size below were measured at 6976 hooks and have not been redone.
+- At 7238 hooks: static object glue 3057 (35,193 B) and 639 functions of kind "other" (57,245 B). The stubs and unclassified
+  functions were swept on 2026-12-28; what is left of them was classified as glue, library code or fragments by haiku
+  agents, which was not independently checked. The two lists by kind and size below were measured at 6976 hooks.
 - Unhooked in 0x401000-0x59FFFF, by kind (approximate, from the first bytes and the Ghidra name): other 792 functions,
   65,666 B; static object glue 3057, 35,193 B; exception-framed 24, 11,497 B; stubs of 16 bytes or less 1141, 10,864 B;
   unwind/catch funclets 63, 1,783 B; jump thunks 94, 543 B.

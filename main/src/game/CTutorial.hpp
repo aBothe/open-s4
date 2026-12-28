@@ -29,6 +29,9 @@ public:
     static uint32_t &StateWord2() { return GAME_VAR(uint32_t, 0x007B42A0); }
     /* the dword at 0x7B42A4: a bit set per flag by SetFlag22 (bit index & 0x1F) */
     static uint32_t &FlagWord() { return GAME_VAR(uint32_t, 0x007B42A4); }
+    /* the flag table at 0x007B4120 (0x5D dwords; ClearFlag clears its bits): dword `index` (the game words 0x7B416C, 0x7B419C,
+       0x7B41A4, 0x7B4194 and 0x7B41F4 of the tutorial's flag setup are dwords 19, 31, 33, 29 and 53 of it) */
+    static uint32_t &FlagDword(uint32_t index) { return GAME_VAR(uint32_t, 0x007B4120u + 4u * index); }
 
     /* +0x00: the vtable pointer (kVtable) */
     uint32_t vtable;

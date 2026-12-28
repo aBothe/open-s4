@@ -31,6 +31,9 @@
 #include "game/RaceKind.hpp"
 #include "msvc6_deque.h"
 
+/* the global byte table at 0x79483C (stride 12), read by the constructor's copy */
+static constexpr uint32_t kGlobalByteTable = 0x0079483Cu;
+
 namespace game::ecosector {
 namespace {
 
@@ -157,7 +160,6 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, v3A8) == 0x3A8, "CEcoSector layo
 static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector layout");
 
 /* the registry object (ecx of 0x4A0080) and the global byte table at 0x79483C (stride 12) */
-#define S4R_ECO_GLOBAL_TBL 0x0079483Cu
 
 /* the kind table at 0x7D19B4 (stride 48): the first dword of the entry selected by the byte argument */
 uint32_t KindOf(uint8_t kindByte)
@@ -364,7 +366,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
         const uint32_t begin3 = s->v3A8.begin;
         if (begin3 != 0) {
             const uint32_t n = s->v3A8.end - begin3;
-            const uint8_t *src = (const uint8_t *)(uintptr_t)S4R_ECO_GLOBAL_TBL;
+            const uint8_t *src = (const uint8_t *)(uintptr_t)kGlobalByteTable;
             uint8_t *dst = (uint8_t *)(uintptr_t)begin3;
             for (uint32_t k = 0; k < n; ++k, src += 12)
                 dst[k] = *src;

@@ -36,8 +36,6 @@ using game::simulation::CObjectList;
 
 /* game globals and original functions */
 #define DARK_MUSHROOM_SLOT28_VALUE 0x14                                    /* the value of slot 28 */
-#define DARK_MUSHROOM_RECORD_TABLE       0x007D1BD8u                       /* the records counted by slot 11 (table name not known) */
-#define DARK_MUSHROOM_RECORD_STRIDE      0x90                              /* the size of one record of that table */
 
 namespace game {
 namespace roles {
@@ -108,7 +106,7 @@ bool CDarkMushroomFarmRole::CountOwnerRecord()
     game::simulation::CBuilding *owner = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[ownerId]);
     uint8_t count = owner->byte25;
     if (count > 0)
-        ++*reinterpret_cast<int *>(DARK_MUSHROOM_RECORD_TABLE + DARK_MUSHROOM_RECORD_STRIDE * count);
+        ++CountedRecordCount(count);
     return true;
 }
 

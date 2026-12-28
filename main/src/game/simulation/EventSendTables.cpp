@@ -9,8 +9,8 @@
 namespace game::simulation {
 
 /* the two tables: a dword per a at 0x5D78B0 and at 0x5D78C4, each a pointer to a row of dwords (the names are not known) */
-#define EVENT_TABLE_A_ADDR 0x005D78B0u
-#define EVENT_TABLE_B_ADDR 0x005D78C4u
+static constexpr uint32_t kRowTableAAddress = 0x005D78B0u;
+static constexpr uint32_t kRowTableBAddress = 0x005D78C4u;
 /* the sender's virtual slot 4 (0x10 / 4) */
 #define EVENT_SENDER_SLOT_4 0x10u
 
@@ -31,8 +31,8 @@ static int32_t *RowAt(uint32_t tableAddr, int a)
 void CC_CDECL S4R_EventSendTables_4B4D50(int a, int b, int c, int d)
 {
     using namespace game::simulation;
-    const int32_t first = RowAt(EVENT_TABLE_A_ADDR, a)[b + 2];
-    int32_t second = RowAt(EVENT_TABLE_B_ADDR, a)[b + 2];
+    const int32_t first = RowAt(kRowTableAAddress, a)[b + 2];
+    int32_t second = RowAt(kRowTableBAddress, a)[b + 2];
 
     const bool inRange = (first > 0 && first < 0x56) || (first > 0x64 && first < 0x74);
     if (!inRange)

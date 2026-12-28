@@ -35,7 +35,7 @@ public:
      * signed index; the node is 48 bytes; its +8 is the next index), gives the next index's +4 the value -1, and constructs the object
      * at the node's +4 with Construct. Returns it, or null when the list is empty. The exception frame is not reproduced. */
     static CAIEcoSectorAIEx *Create(CAINormalSectorAI *parent, uint32_t sectorId);
-    /* 0x7D2938: the head of the free pool of these objects (int32; a negative index is an empty pool); see AI_ECO_POOL_BASE in the .cpp */
+    /* 0x7D2938: the head of the free pool of these objects (int32; a negative index is an empty pool); see kEcoPoolBase in the .cpp */
     static int32_t &PoolHead() { return GAME_VAR(int32_t, 0x007D2938u); }
     /* 0x507A60 (cdecl, no arguments; ret 0): InitPool. Builds the free list of the pool at 0x7D2938 (48-byte nodes): the head is node 0;
      * node 0 has prev -1 and next 1; nodes 1 to 510 have prev n - 1 and next n + 1 (the node's +4 and +8). Node 511, the last one, has prev 510 (0x7D890C) and next -1 (0x7D8910). */

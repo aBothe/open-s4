@@ -183,7 +183,7 @@ void CC_STDCALL S4R_CAIAgentAttack_Save(CAIAgentAttack *self, io::stream::CMemSt
 /* the player record of an index (0x805F50 + p * 0x17C): a dword pointer to the record P (see AIConstants.hpp) */
 static uint32_t *PlayerRecordOf(uint32_t p)
 {
-    return *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(AI_PLAYER_RECORD_TABLE) + p * AI_PLAYER_RECORD_STRIDE);
+    return AIPlayerRecordSlot(p);
 }
 
 namespace game::ai::agents {

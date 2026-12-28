@@ -22,6 +22,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "CInputProcessor.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -34,9 +35,7 @@
 #define lua_tostring   lua::GetString
 #define lua_pushnumber lua::PushNumber
 
-/* the globals and the fields these commands read (guesses by use where the original has no name) */
-#define SELECTION_BEGIN_GLOBAL  0x00794C0Cu /* the selection's u16 ids: begin */
-#define SELECTION_END_GLOBAL    0x00794C10u /* the selection's u16 ids: end */
+/* the fields these commands read (guesses by use where the original has no name) */
 #define OBJECT_KIND_BYTE        0x0Au
 #define OBJECT_TYPE_WORD        0x0Cu
 #define OBJECT_NEXT_WORD        0x2Au
@@ -179,8 +178,8 @@ void CC_CDECL S4R_LuaCommand_483440(void)
     SLuaHolder *holder = CurrentLuaHolder();
     const int wanted = ArgInt(holder, 1);
 
-    const uint32_t first = GAME_VAR(uint32_t, SELECTION_BEGIN_GLOBAL);
-    const uint32_t last = GAME_VAR(uint32_t, SELECTION_END_GLOBAL);
+    const uint32_t first = game::CInputProcessor::SelectionBegin();
+    const uint32_t last = game::CInputProcessor::SelectionEnd();
     int32_t count = first != 0 ? static_cast<int32_t>(last - first) >> 1 : 0;
     if (count < 0)
         count = 0;

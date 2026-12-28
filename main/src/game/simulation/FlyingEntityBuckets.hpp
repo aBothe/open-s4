@@ -56,6 +56,10 @@ public:
        dword at +0 is not touched. */
     void ClearBuckets();
 
+    /* 0x46EDD0 (thiscall, no arguments; ret 0; eax = this): ClearBuckets on the list, then the list itself is returned. It is the
+       body of ClearGlobal (0x46EDC0 jumps to it with the global in ecx). */
+    FlyingEntityBuckets *ClearBucketsReturnSelf();
+
     /* 0x46EDC0 (cdecl, no arguments; ret 0; returns the global 0x732BC0): clears the buckets of the global list (ClearBuckets, 0x46EDE0)
        and returns the global. Static: the object is the global itself. */
     static FlyingEntityBuckets *ClearGlobal();
@@ -92,6 +96,8 @@ uint32_t CC_THISCALL S4R_FlyingEntityBuckets_RemoveCountedAndKill(game::simulati
 void CC_THISCALL S4R_FlyingEntityBuckets_ClearBuckets(game::simulation::FlyingEntityBuckets *self);
 /* the hook entry of ClearGlobal: cdecl, no arguments (ret 0; 0x46EDC0); returns the global list */
 game::simulation::FlyingEntityBuckets *CC_CDECL S4R_FlyingEntityBuckets_ClearGlobal();
+/* the hook entry of the body of ClearGlobal: thiscall, the list in ecx, no stack arguments (ret 0; 0x46EDD0); eax = the list */
+game::simulation::FlyingEntityBuckets *CC_THISCALL S4R_FlyingEntityBuckets_ClearBucketsReturnSelf(game::simulation::FlyingEntityBuckets *self);
 /* the hook entry of Spawn: thiscall, the list in ecx, five stack arguments (ret 0x14; 0x46F280) */
 uint8_t CC_THISCALL S4R_FlyingEntityBuckets_Spawn(game::simulation::FlyingEntityBuckets *self, int kind, uint32_t lo, uint32_t hi, int owner, uint8_t flag);
 

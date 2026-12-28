@@ -23,13 +23,15 @@ using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
-/* the global pointer that the goal check reads (0x452DF0; not identified, no class yet): its dword at +8 is the
-   factor that scales the value when the goal object's flag 0x200000 is set */
-#define ADJUST_SCALE_SOURCE     0x005D78A0
 /* the byte table of the goal check (0x452DF0, not identified): one row per kind of the goal object (kind = byte
    +0x20 & 0xF); the reduction is the first byte of the row. The row size is 385 * 8 bytes. */
-#define GOAL_REDUCE_TABLE       0x0072E8DC
 #define GOAL_REDUCE_ROW         3080
+
+/* the reduction of the goal check for a kind: the first byte of its row (table at 0x0072E8DC, see above) */
+static uint8_t GoalReductionOfKind(unsigned kind)
+{
+    return GAME_VAR(uint8_t, 0x0072E8DCu + kind * GOAL_REDUCE_ROW);
+}
 
 /* the ISettlerRole vtable that the base destructor body stores (0x452CB0) */
 #define ISELECTABLE_BASE_VTABLE  0x005C67A8
@@ -143,7 +145,7 @@ int ISelectableSettlerRole::AdjustForGoal(int value)
     if (static_cast<uint32_t>(goal->serial) & 0x20000000u)
         return 0;
     if (goal->HasFlag(ObjectFlags::Bit21)) {
-        uint8_t *scaleSource = *reinterpret_cast<uint8_t **>(ADJUST_SCALE_SOURCE);
+        uint8_t *scaleSource = GoalScaleSource();
         int32_t scale = *reinterpret_cast<int32_t *>(scaleSource + 8);
         value = static_cast<int32_t>(static_cast<uint32_t>(scale) * static_cast<uint32_t>(value)) >> 8;
     }
@@ -151,7 +153,7 @@ int ISelectableSettlerRole::AdjustForGoal(int value)
     if (kind == game::RaceKind::DarkTribe)
         value -= 1;
     else if (goal->settlerKind == SettlerKind::Squadleader)
-        value -= *(reinterpret_cast<const uint8_t *>(GOAL_REDUCE_TABLE) + static_cast<unsigned>(kind) * GOAL_REDUCE_ROW);
+        value -= GoalReductionOfKind(static_cast<unsigned>(kind));
     return value > 0 ? value : 1;
 }
 

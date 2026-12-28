@@ -31,7 +31,7 @@ namespace game::ai::taskforce {
 
 namespace {
 
-/* the player record P of an owner p at 0x805F50 + p * 0x17C (AI_PLAYER_RECORD_TABLE): its candidate gate at +0x20, the kind
+/* the player record P of an owner p at 0x805F50 + p * 0x17C (AIPlayerRecordSlot): its candidate gate at +0x20, the kind
    mask at +0x24 and the parameter at +0x28 */
 constexpr uint32_t kRecordGate = 0x20;
 constexpr uint32_t kRecordKinds = 0x24;
@@ -84,7 +84,7 @@ void CAITaskForceDerived::TimedRetarget() {
 
     /* the owner is the low nibble of flags; its player record gives the kinds that are candidates */
     const uint32_t owner = flags & 0xF;
-    uint8_t *record = *reinterpret_cast<uint8_t *const *>(AI_PLAYER_RECORD_TABLE + owner * AI_PLAYER_RECORD_STRIDE);
+    uint8_t *record = reinterpret_cast<uint8_t *>(AIPlayerRecordSlot(owner));
     int32_t mask = 0;
     if (*reinterpret_cast<const uint32_t *>(record + kRecordGate) == 0) {
         const uint32_t kinds = *reinterpret_cast<const uint32_t *>(record + kRecordKinds);

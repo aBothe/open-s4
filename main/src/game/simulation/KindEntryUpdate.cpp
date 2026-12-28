@@ -4,18 +4,16 @@
  * left out because that address is a bare `ret 4` (no code runs, no register changes).
  */
 #include "msvc6.h"
+#include "game/map/Landscape.hpp"
+#include "game/map/TileRecord.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/simulation/KindEntryUpdate.hpp"
 
 namespace game::simulation {
 
-/* the globals and the tables of the original (dword pointers unless noted) */
-#define KIND_OBJECT_TABLE_ADDR 0x00738A4Cu   /* the object of a kind: a dword per kind (index = the word at +2 of the object) */
-#define MAP_WIDTH_ADDR         0x006829A8u   /* the map width (dword) */
-#define ICON_TABLE_PTR_ADDR    0x00681E08u   /* the pointer to the icon table: a word per cell */
-#define OWNER_GRID_PTR_ADDR    0x00681DFCu   /* the pointer to the object grid: a word per cell */
-#define OWNER_RECORD_BASE      0x009040F8u   /* 20-byte records; the low nibble of the first dword is the owner */
+/* the 20-byte tile records (TileRecord) are read by their owning player */
 #define OWNER_RECORD_SIZE      20u
 
 static uint32_t ReadU32(uintptr_t addr)
@@ -41,7 +39,7 @@ static void WriteU32(uintptr_t addr, uint32_t value)
 /* the kind's object when it is set and of type 1 (its byte +0xA is 1), else 0 */
 static uintptr_t TypeOneObjectOfKind(uint32_t kind)
 {
-    const uintptr_t obj = ReadU32(static_cast<uintptr_t>(KIND_OBJECT_TABLE_ADDR) + 4u * kind);
+    const uintptr_t obj = reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[kind]);
     if (obj == 0 || ReadU8(obj + 0x0A) != 1)
         return 0;
     return obj;
@@ -72,8 +70,8 @@ uint32_t CC_THISCALL S4R_KindEntryUpdate_4A5590(void *selfPtr)
     if ((flags & 0x8100u) != 0x100u)
         return flags;
 
-    const uint32_t width = ReadU32(static_cast<uintptr_t>(MAP_WIDTH_ADDR));
-    const uintptr_t iconTable = ReadU32(static_cast<uintptr_t>(ICON_TABLE_PTR_ADDR));
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uintptr_t iconTable = reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellWords());
     const uint32_t cell = static_cast<uint32_t>(y) * width + x;
     if (ReadU16(iconTable + 2u * cell) != kind)
         return flags;
@@ -86,10 +84,10 @@ uint32_t CC_THISCALL S4R_KindEntryUpdate_4A5590(void *selfPtr)
     if (static_cast<int32_t>(settlerId) <= 0)
         return settlerId;
 
-    const uintptr_t ownerGrid = ReadU32(static_cast<uintptr_t>(OWNER_GRID_PTR_ADDR));
-    const uint32_t cellAgain = static_cast<uint32_t>(y) * ReadU32(static_cast<uintptr_t>(MAP_WIDTH_ADDR)) + x;
-    const uint32_t objectIndex = ReadU16(ownerGrid + 2u * cellAgain);
-    const uint32_t owner = ReadU32(static_cast<uintptr_t>(OWNER_RECORD_BASE) + OWNER_RECORD_SIZE * objectIndex) & 0xFu;
+    const uintptr_t tileIds = reinterpret_cast<uintptr_t>(game::map::Landscape::Get().TileIds());
+    const uint32_t cellAgain = static_cast<uint32_t>(y) * static_cast<uint32_t>(game::map::Landscape::Get().Size()) + x;
+    const uint32_t tileIndex = ReadU16(tileIds + 2u * cellAgain);
+    const uint32_t owner = game::map::TileRecord::At(tileIndex).OwningPlayer();
     if (owner == saved)
         return settlerId;
 

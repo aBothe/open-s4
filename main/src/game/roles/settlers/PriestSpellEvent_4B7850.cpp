@@ -24,9 +24,6 @@
 #include "game/roles/settlers/PriestSpellEvent_4B7850.hpp"
 #include "game/simulation/EventSendTables.hpp"
 
-/* the row pointers by race (dword at 0x5D78EC + 4 * race) and the thiscall handlers by [spell + 8 * race] (dword at 0x5D79C8) */
-#define PRIEST_ROW_POINTERS   0x005D78ECu
-#define PRIEST_HANDLER_TABLE  0x005D79C8u
 /* the clamp of the row value (the original's 0x1E) */
 #define PRIEST_VALUE_MAX      30u
 
@@ -50,8 +47,7 @@ int32_t CC_CDECL S4R_PriestSpellEvent_4B7850(uint32_t objectId, uint32_t arg4, u
     const uint32_t race = static_cast<uint32_t>(CPlayerManager::Info(static_cast<int>(player)).race);
 
     /* the row of the race: dword 2 + spell (the row's header is 8 bytes) */
-    const uint32_t *row = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(
-        reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(PRIEST_ROW_POINTERS))[race]));
+    const uint32_t *row = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(CPriestRole::RowPointerTable()[race]));
     const int32_t rawValue = static_cast<int32_t>(row[2u + spell]);
     uint32_t clamped = 0;
     if (rawValue >= 0)
@@ -72,7 +68,7 @@ int32_t CC_CDECL S4R_PriestSpellEvent_4B7850(uint32_t objectId, uint32_t arg4, u
     rec.objectId = objectId;
 
     /* the handler of (race, spell): thiscall with the record as this and no stack arguments */
-    void *const *handlers = reinterpret_cast<void *const *>(static_cast<uintptr_t>(PRIEST_HANDLER_TABLE));
+    void *const *handlers = CPriestRole::SpellHandlerTable();
     void *handler = handlers[spell + 8u * race];
     reinterpret_cast<void(CC_THISCALL *)(void *)>(handler)(&rec);
 

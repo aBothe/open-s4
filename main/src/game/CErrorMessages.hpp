@@ -33,11 +33,17 @@ public:
      * (its end test compares with the first entry's address). Otherwise the failure counter at 0x7B8B44 is raised and the
      * level-3 trace "Unkwown error message <%s>!" is written (the name, or "NULL"). */
     static uint32_t *FindCode(uint32_t *code, const char *name);
+
+    /* 0x4E3AD0 (thiscall: ecx = the code cell (out); one stack argument (a pointer to the code to copy); ret 4; eax = the cell):
+     * *destination = *source. CS4ErrorException keeps its code in the dword at +4; its constructor copies the code with this helper.
+     * Defined in CErrorMessages_Sweep6.cpp. */
+    static uint32_t *CopyCode(uint32_t *destination, const uint32_t *source);
 };
 
 /* hook entry (CErrorMessages.cpp): the original calling convention */
 uint32_t CC_FASTCALL S4R_CErrorMessages_ReadCode(const uint32_t *code); /* 0x4E3AE0 */
 uint32_t *CC_THISCALL S4R_CErrorMessages_FindCode(uint32_t *code, const char *name); /* 0x4E3A20 */
+uint32_t *CC_THISCALL S4R_CErrorMessages_CopyCode(uint32_t *destination, const uint32_t *source); /* 0x4E3AD0 (ret 4) */
 
 /* hook thunk of CErrorMessages::SetVtableOnly (0x4E3B20) */
 void CC_CDECL S4R_CErrorMessages_SetVtableOnly();

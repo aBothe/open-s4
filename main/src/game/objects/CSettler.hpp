@@ -124,6 +124,17 @@ public:
        takes the cap branch; kept as it is. The name is a guess. */
     unsigned AddHealthCapped(int amount);
 
+    /* 0x4546F0 (thiscall, one stack argument; ret 4): an empty body; the argument is not read. Owner by its neighbours (TakeDamage
+       0x454790 and AddHealthCapped 0x4547B0 are settler methods); the name only says it is a no-op. */
+    void NoOpWithOneArgument(uint32_t unusedA);
+
+    /* 0x454770 (thiscall, no arguments; ret 0): loads the role at +0x64 into ecx and calls 0x459770 on it with the argument 3
+       (its ret 4 pops the argument). The name says what it forwards; the purpose of the role method is not known. */
+    void ForwardToRoleWithArgument3();
+
+    /* 0x454780 (thiscall, no arguments; ret 0): the same as ForwardToRoleWithArgument3 with the argument 4. */
+    void ForwardToRoleWithArgument4();
+
     /* 0x453AF0 (thiscall, two stack arguments: the owned flag and the role, an auto_ptr by value; ret 8; void): the
        settler's change to a flee role. The role (+0x60 owned flag, +0x64 pointer) and the +0x50 auto_ptr are assigned as
        MSVC6 auto_ptr operator= does; the new role's slot 11 gets the settler, then its slot 5 makes the task object that
@@ -212,6 +223,9 @@ int32_t CC_THISCALL S4R_CSettler_HealthCap(game::simulation::CSettler *self);
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);
 void CC_THISCALL S4R_CSettler_Write(game::simulation::CSettler *self, msvc6::OStream *stream); /* 0x4538D0 */
 unsigned CC_THISCALL S4R_CSettler_AddHealthCapped(game::simulation::CSettler *self, int amount); /* 0x4547B0 */
+void CC_THISCALL S4R_CSettler_NoOpWithOneArgument(game::simulation::CSettler *self, uint32_t unusedA); /* 0x4546F0 (ret 4) */
+void CC_THISCALL S4R_CSettler_ForwardToRoleWithArgument3(game::simulation::CSettler *self); /* 0x454770 (ret 0) */
+void CC_THISCALL S4R_CSettler_ForwardToRoleWithArgument4(game::simulation::CSettler *self); /* 0x454780 (ret 0) */
 void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);
 uintptr_t *CC_THISCALL S4R_CSettler_FillDrawRecord(game::simulation::CSettler *self); /* 0x4540A0 (slot 5) */

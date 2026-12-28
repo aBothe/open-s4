@@ -67,6 +67,9 @@ public:
     /* 0x514720 (thiscall, ret 0): the destructor body: stores the vtable, unlinks the partner, removes the task force
        from its owner, clears the child list and unlinks it from the global list. The derived destructors call it. */
     void DtorBody();
+    /* 0x5149C0 (thiscall, no arguments, ret 0; returns a pointer in eax): the label of the subtype, kSubtypeLabels[subtype]. The
+       label names are a guess from the strings ("-", "R", "S-R", "S-MH", ...); the index is not checked, as in the original. */
+    const char *SubtypeLabel() const;
     /* 0x5149B0 (thiscall, ret 0): clears the partner link on both sides. */
     void UnlinkPartner();
     /* 0x514970 (thiscall, one stack argument, ret 4): links this task force with the other one. This one's partner is cleared
@@ -227,6 +230,7 @@ static_assert(sizeof(CAITaskForce) == 0x50, "CAITaskForce size");
 /* hook entry points (CAITaskForce.cpp) */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForce_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x514700 (slot 2, ret 4) */
 void CC_THISCALL S4R_CAITaskForce_DtorBody(game::ai::taskforce::CAITaskForce *self);                                         /* 0x514720 (ret 0) */
+const char *CC_THISCALL S4R_CAITaskForce_SubtypeLabel_Sweep8(game::ai::taskforce::CAITaskForce *self);                     /* 0x5149C0 (ret 0; returns a pointer) */
 void CC_THISCALL S4R_CAITaskForce_Delete(game::ai::taskforce::CAITaskForce *self);                                           /* 0x514750 (slot 3, ret 0) */
 uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(game::ai::taskforce::CAITaskForce *self, game::ai::taskforce::CAITaskForceMember *member);                 /* 0x5148A0 (slot 6, ret 4) */
 uint32_t CC_THISCALL S4R_CAITaskForce_AddChild(game::ai::taskforce::CAITaskForce *self, game::ai::taskforce::CAITaskForceMember *member, uint32_t mode); /* 0x5147B0 (slot 5, ret 8) */

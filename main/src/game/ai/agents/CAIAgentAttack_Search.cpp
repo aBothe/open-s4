@@ -46,13 +46,13 @@ using game::ai::agents::CAIAgentAttack;
 /* the player record P of an index (see AIConstants.hpp) */
 static uint32_t *SearchPlayerRecord(uint32_t p)
 {
-    return *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(AI_PLAYER_RECORD_TABLE) + p * AI_PLAYER_RECORD_STRIDE);
+    return AIPlayerRecordSlot(p);
 }
 
 /* the strength record of a kind (0x7D89B0 + k * 0x58): its first dword is the strength the kind needs */
 static int32_t SearchKindStrength(uint32_t kind)
 {
-    return *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(AI_KIND_RECORD_TABLE) + kind * AI_KIND_RECORD_STRIDE);
+    return AIKindRecordDword(kind, 0);
 }
 
 /* the bit of a kind in a mask: (1 << kind) >> 1 with an arithmetic shift (the original's sar); kind 0 gives 0 */

@@ -130,6 +130,9 @@ public:
     void    ApplySoundOptions();            /* 0x4c7230: set the sound volumes and the music from the panels' values */
     bool    ClockRunning();                 /* 0x4c73d0: not while the right button scrolls (RightDragScrolling) nor with NoTicks */
     bool    TicksAllowed();                 /* 0x4c7520 (this = *0xA32A04) */
+    /* 0x4c7220 (thiscall, one stack argument (ebx at the call in Construct, not read); ret 4; returns false): an empty method that
+     * Construct calls and whose result it drops. The name is a guess from the empty body. Defined in CStateGame_Sweep6.cpp. */
+    bool    EmptyReturnsFalse(int unused);
     void    SendOrder(int type, unsigned a, unsigned b, int player, int c18, int c1c); /* 0x4c65c0 (ret 0x18) */
     static bool ScreenToMinimap(const int *pt, int *out); /* 0x4c6690 (ret 8) */
     void    *Session20() { return (char *)this + 0x20; }       /* object tested by 0x5839F0 */
@@ -182,6 +185,7 @@ void CC_THISCALL S4R_CStateGame_Begin(::game::states::game::CStateGame *self); /
 void CC_CDECL S4R_CStateGame_ReleaseGuiObjects(); /* 0x4c6430 (ret 0) */
 ::game::states::game::CStateGame *CC_THISCALL S4R_CStateGame_Construct(::game::states::game::CStateGame *self, int unused); /* 0x4c4950 (ret 4) */
 bool CC_THISCALL S4R_CStateGame_SetupGui(::game::states::game::CStateGame *self, void *guiSet); /* 0x4c6f10 (ret 4) */
+bool CC_THISCALL S4R_CStateGame_EmptyReturnsFalse(::game::states::game::CStateGame *self, int unused); /* 0x4c7220 (ret 4) */
 void CC_THISCALL S4R_CStateGame_LoadRaceGuiSet(::game::states::game::CStateGame *self); /* 0x4c6150 (ret 0) */
 bool CC_CDECL S4R_CStateGame_InitGameRun(void); /* 0x4e4710 (cdecl, no arguments; bool in al) */
 

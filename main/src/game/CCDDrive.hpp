@@ -42,6 +42,10 @@ public:
 
     /* 0x4DFDC0 (cdecl, one argument): true when FindFirstFileA finds the path; a null or empty path finds nothing */
     static bool CC_CDECL FileExists(const char *path);
+
+    /* 0x4DFE00 (cdecl, no arguments; ret 0; returns -1 in eax): the value DriveType stores in the cache when it is zero. The rebuilt
+     * DriveType stores -1 itself, so the hook is only reached by old callers. Defined in CCDDrive_Sweep6.cpp. */
+    static int32_t CC_CDECL DefaultCacheValue();
 };
 
 /* the hook entries (thiscall, one stack argument) */

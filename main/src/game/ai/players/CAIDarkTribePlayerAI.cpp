@@ -334,7 +334,7 @@ const uint32_t kSlot4Cell = 0x74;
 const uint32_t kSlot4Arg0 = 0x78;
 const uint32_t kSlot4Arg1 = 0x7C;
 const uint32_t kSlot4Scheduler = 0x1C;
-/* the record of the player (AI_PLAYER_RECORD_TABLE + cell * AI_PLAYER_RECORD_STRIDE is a pointer to it): four fields */
+/* the record of the player (AIPlayerRecordSlot + cell * AI_PLAYER_RECORD_STRIDE is a pointer to it): four fields */
 /* the integer square root that the original's fsqrt and _ftol give: the truncation of sqrt(n); a negative n gives the
  * x87 indefinite integer 0x80000000 (the NaN case of _ftol) */
 int32_t TruncatedSqrt(int32_t n)
@@ -408,8 +408,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
         return;
     }
 
-    const char *record = *reinterpret_cast<const char *const *>(
-        static_cast<uintptr_t>(AI_PLAYER_RECORD_TABLE) + static_cast<uintptr_t>(value0C) * AI_PLAYER_RECORD_STRIDE);
+    const char *record = reinterpret_cast<const char *>(AIPlayerRecordSlot(static_cast<uint32_t>(value0C)));
     const int32_t a = *reinterpret_cast<const int32_t *>(record + kRecordA);
     const int32_t b = *reinterpret_cast<const int32_t *>(record + kRecordB);
     const int32_t c = *reinterpret_cast<const int32_t *>(record + kRecordC);

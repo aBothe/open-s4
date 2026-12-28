@@ -121,10 +121,10 @@ State of the main program `S4_Main.exe` (game and engine code, measured on 2026-
 
 | | Functions | Share |
 |---|---|---|
-| Rewritten | 7061 of 12079 | 58.5 % |
-| **Not rewritten yet** | **5018** | **41.5 %** |
+| Rewritten | 7170 of 12079 | 59.4 % |
+| **Not rewritten yet** | **4909** | **40.6 %** |
 
-By size the picture is further along: 92.6 % of the code bytes are rewritten, because most of the remaining functions are tiny.
+By size the picture is further along: 92.8 % of the code bytes are rewritten, because most of the remaining functions are tiny.
 
 ### What to expect
 This is work in progress. Single-player campaigns, saving and loading and random maps are what gets tested. Multiplayer has had only a short LAN game between two PCs, both with S4Rebuild. **Windowed mode is untested**, and OpenGL has mainly been tried on AMD graphics.

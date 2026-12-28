@@ -1178,7 +1178,7 @@ void CAIDarkTribe::RequestManakopterHall()
     /* the unnamed per-player tables: a limit (0x72C22C) and the timer origin (0x72C250), dwords by player */
     static const int32_t *const kHallLimit = reinterpret_cast<const int32_t *>(0x0072C22C);
     static const uint32_t *const kHallOrigin = reinterpret_cast<const uint32_t *>(0x0072C250);
-    /* the player records: a pointer table indexed by 95 * player (AI_PLAYER_RECORD_TABLE, 0x805F50) */
+    /* the player records: a pointer table indexed by 95 * player (AIPlayerRecordSlot, 0x805F50) */
     static const uint8_t *const *const kPlayerRecords = reinterpret_cast<const uint8_t *const *>(0x00805F50);
 
     const uint32_t p = *reinterpret_cast<const uint32_t *>(&player);

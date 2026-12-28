@@ -75,6 +75,9 @@ public:
        (operator delete at 0x5AFEF6, the second array first), clears their pointers, runs ResetSubBlock, clears count08 and flag04. */
     void Cleanup();
 
+    /* 0x4F1750 (thiscall, no arguments; ret 0): stores the CMapGeneratorHost vtable (0x5E8DF8), then tail-jumps to Cleanup. */
+    void SetVtableAndCleanup();
+
     /* 0x4F1760 (thiscall, one argument: the cell index i; ret 4): sets the low nibble of byte +2 of the cell i of the first
        array (cells138) from the difference of its kind with the kinds of the cells dim14 above and dim14 below (the signed
        compares of the listing decide when a neighbour exists; otherwise the cell's own kind is used). The difference d gives
@@ -144,6 +147,7 @@ bool CC_THISCALL S4R_CMapGeneratorHost_TryPlaceKind(CMapGeneratorHost *self, uin
 CMapGeneratorHost *CC_THISCALL S4R_CMapGeneratorHost_Construct(CMapGeneratorHost *self, const void *params); /* 0x4F1640 (ret 4) */
 void CC_THISCALL S4R_CMapGeneratorHost_ResetSubBlock(CMapGeneratorHost *self); /* 0x4F1820 */
 void CC_THISCALL S4R_CMapGeneratorHost_Cleanup(CMapGeneratorHost *self); /* 0x4F17D0 */
+void CC_THISCALL S4R_CMapGeneratorHost_SetVtableAndCleanup(CMapGeneratorHost *self); /* 0x4F1750 (ret 0) */
 void CC_THISCALL S4R_CMapGeneratorHost_SetVerticalNibble(CMapGeneratorHost *self, int32_t i); /* 0x4F1760 (ret 4) */
 void CC_THISCALL S4R_CMapGeneratorHost_WriteBlocks(CMapGeneratorHost *self, io::CMapFile *file); /* 0x4F1C60 (ret 4) */
 

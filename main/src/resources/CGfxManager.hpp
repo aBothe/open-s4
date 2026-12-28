@@ -13,6 +13,10 @@
  * entries are turned from file offsets into pointers into the next level. */
 #define GFX_FILES 42
 namespace resources {
+class CGfxManager;
+}
+extern "C" void CC_THISCALL S4R_GfxGetGuiImage2(resources::CGfxManager *self, uintptr_t *out, int idx, int unused);
+namespace resources {
 struct GfxMapped {              /* a memory-mapped file */
     uint8_t  *data;             /* +0 */
     uint8_t   mapped;           /* +4: data is the io::CFileEx's mapping (else a heap block) */
@@ -58,7 +62,7 @@ public:
        result). Named Call<Name> because the class has a rebuilt body of that name. */
     void CallGetGuiImage2(void *out, uint32_t idx, int unused)
     {
-        ((void (CC_THISCALL *)(void *, void *, uint32_t, int))VFUNC(this, 1))(this, out, idx, unused);
+        S4R_GfxGetGuiImage2(this, reinterpret_cast<uintptr_t *>(out), static_cast<int>(idx), unused);
     }
 
     /* the globals of the class (its functions read and write them, see CGfxManager.cpp) */

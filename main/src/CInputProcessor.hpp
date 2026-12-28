@@ -40,6 +40,9 @@ public:
 
     /* the object at 0x794B98 (a singleton at a fixed address, see the Globals rule) */
     static CInputProcessor &Instance() { return *reinterpret_cast<CInputProcessor *>(0x00794B98); }
+    /* the selection's u16 id list: its begin and end dwords (0x794C0C and 0x794C10; the vector at +0x70 is 0x794C08) */
+    static uint32_t &SelectionBegin() { return GAME_VAR(uint32_t, 0x00794C0C); }
+    static uint32_t &SelectionEnd() { return GAME_VAR(uint32_t, 0x00794C10); }
 
     /* 0x4AF230 (thiscall, one argument: the object id; ret 4): removes the id from the selection. An id greater than zero
        clears the bits 0x200 and 0x400 of the object's flags (+0x14); the id is then removed from the vector (the first

@@ -190,6 +190,14 @@ public:
     /* 0x4688B0 (thiscall, no arguments; ret 0; eax = the dword at +0xAC): the second id of the secondary dispatch, read only. */
     uint32_t GetObjectIdAC() const;
 
+    /* 0x4687E0 (thiscall, no arguments; ret 0; eax = the dword at +0xA8): the first id of the secondary dispatch, read only.
+       The twin of GetObjectIdAC. The name is a guess from SetIdA8. */
+    uint32_t GetObjectIdA8() const;
+
+    /* 0x468920 (thiscall, no arguments; ret 0; void): an empty body with no caller in the image, between ClearSecondaryIdAndDispatch
+       (0x4688C0) and DispatchPendingTasks (0x468930). The name only says it is a no-op; the purpose is not known. */
+    void NoOpUnreferenced();
+
     uint32_t objectIdA8;   /* +0xA8: the first id of the secondary dispatch */
     uint32_t objectIdAC;   /* +0xAC: the second id */
     uint32_t dwordB0;      /* +0xB0: the point (x low word, y high word) that ResetSecondaryDispatch posts; set by SetPointB0FromObject */
@@ -238,6 +246,8 @@ void CC_THISCALL S4R_CTransportShip_DispatchPendingTasks(game::simulation::CTran
 void CC_THISCALL S4R_CTransportShip_SetIdA8(game::simulation::CTransportShip *self, uint32_t value); /* 0x4687D0 (ret 4) */
 void CC_THISCALL S4R_CTransportShip_SetIdAC(game::simulation::CTransportShip *self, uint32_t value); /* 0x4688A0 (ret 4) */
 uint32_t CC_THISCALL S4R_CTransportShip_GetObjectIdAC(game::simulation::CTransportShip *self); /* 0x4688B0 (ret 0; eax = +0xAC) */
+uint32_t CC_THISCALL S4R_CTransportShip_GetObjectIdA8(game::simulation::CTransportShip *self); /* 0x4687E0 (ret 0; eax = +0xA8) */
+void CC_THISCALL S4R_CTransportShip_NoOpUnreferenced(game::simulation::CTransportShip *self); /* 0x468920 (ret 0) */
 uint32_t CC_THISCALL S4R_CTransportShip_ResetSecondaryDispatch(game::simulation::CTransportShip *self); /* 0x468AC0 (ret 0) */
 uint32_t CC_THISCALL S4R_CTransportShip_PostTargetPointAndSwapIds(game::simulation::CTransportShip *self); /* 0x468B20 (ret 0) */
 void CC_THISCALL S4R_CTransportShip_PostPositionOfIdA8(game::simulation::CTransportShip *self); /* 0x4689F0 (ret 0) */

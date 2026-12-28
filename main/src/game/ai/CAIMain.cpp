@@ -634,13 +634,12 @@ void CC_CDECL S4R_CAIMain_TransferCellWeight(int x, int y, int from, int to)
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
 }
 
-/* 0x50B3C0 (slot 12): the record P of the player (a dword at 0x805F50 + player * 0x17C, AI_PLAYER_RECORD_TABLE); its word 11
+/* 0x50B3C0 (slot 12): the record P of the player (a dword at 0x805F50 + player * 0x17C, AIPlayerRecordSlot); its word 11
  * (+0x2C) and the player go to 0x5096A0 (cdecl, two arguments: player, value). The field is not named yet. */
 void CAIMain::ForwardPlayerRecordField(int player)
 {
     const uint32_t index = static_cast<uint32_t>(player);
-    const uint32_t *record = reinterpret_cast<const uint32_t *>(
-        *reinterpret_cast<const uint32_t *>(AI_PLAYER_RECORD_TABLE + index * AI_PLAYER_RECORD_STRIDE));
+    const uint32_t *record = AIPlayerRecordSlot(index);
     const uint32_t value = record[11];
     AddToPlayerCounter(index, value);
 }

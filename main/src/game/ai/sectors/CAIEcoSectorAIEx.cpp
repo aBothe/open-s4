@@ -29,7 +29,7 @@ namespace {
 /* the check of a sector against its serial (0x509790): cdecl, two stack arguments */
 
 /* the pool of the objects at 0x7D2938: the head of the free list (a signed index); each node is 48 bytes from the base */
-#define AI_ECO_POOL_BASE    0x007D2938u
+static constexpr uint32_t kEcoPoolBase = 0x007D2938u;
 #define AI_ECO_POOL_NODE    48u
 #define AI_ECO_POOL_OBJECT  48
 
@@ -61,7 +61,7 @@ void TraceAfter(uint32_t counter)
 /* the pool node of index n: 0x7D2938 + n * 48 (its +4 and +8 are the links of the free list) */
 int32_t *PoolNode(int32_t n)
 {
-    return reinterpret_cast<int32_t *>(AI_ECO_POOL_BASE + static_cast<uint32_t>(n) * AI_ECO_POOL_NODE);
+    return reinterpret_cast<int32_t *>(kEcoPoolBase + static_cast<uint32_t>(n) * AI_ECO_POOL_NODE);
 }
 
 } /* namespace */
@@ -77,7 +77,7 @@ void CAIEcoSectorAIEx::DeletingDtor(CAIEcoSectorAIEx *self)
         return;
     self->DtorBody();
 
-    const int32_t n = static_cast<int32_t>(reinterpret_cast<uintptr_t>(self) - AI_ECO_POOL_BASE - 4u) / AI_ECO_POOL_OBJECT;
+    const int32_t n = static_cast<int32_t>(reinterpret_cast<uintptr_t>(self) - kEcoPoolBase - 4u) / AI_ECO_POOL_OBJECT;
     int32_t *node = PoolNode(n);
     node[1] = -1;
     const int32_t head = CAIEcoSectorAIEx::PoolHead();

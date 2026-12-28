@@ -71,7 +71,7 @@ using game::ai::agents::SAISquadTableEntry;
 
 /* the game's globals of the squad tick and its tables */
 #define AI_SQUADS_RECORD_STRIDE  0x17C
-#define AI_SQUADS_TEAM_MEMBERS   0x008078B0                      /* the members of a team: zero-terminated, stride 0x20 */
+static constexpr uint32_t kTeamMembersTable = 0x008078B0u; /* the members of a team: zero-terminated, stride 0x20 */
 #define AI_SQUADS_MEMBER_STRIDE  0x58
 
 
@@ -82,10 +82,10 @@ static T &SquadsField(void *base, uint32_t offset)
     return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
 }
 
-/* the player's record word at +off (the 0x58-byte kind records at AI_KIND_RECORD_TABLE indexed by the player; AIConstants.hpp) */
+/* the player's record word at +off (the 0x58-byte kind records at AIKindRecordDword indexed by the player; AIConstants.hpp) */
 static int32_t PlayerRecordWord(uint32_t player, uint32_t off)
 {
-    return *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(AI_KIND_RECORD_TABLE) + AI_KIND_RECORD_STRIDE * player + off);
+    return AIKindRecordDword(player, off);
 }
 
 namespace game::ai::agents {
@@ -567,7 +567,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
             } else {
                 /* the team's members (zero-terminated), the sum of the member records' two fields, times q18 / 100 */
                 uint32_t team = static_cast<uint32_t>(game::CPlayerManager::Team(p));
-                const uint32_t *members = reinterpret_cast<const uint32_t *>(AI_SQUADS_TEAM_MEMBERS + 0x20 * team);
+                const uint32_t *members = reinterpret_cast<const uint32_t *>(kTeamMembersTable + 0x20 * team);
                 uint32_t acc = 0;
                 for (uint32_t k = 0; members[k] != 0; ++k) {
                     uint32_t mrec = reinterpret_cast<uintptr_t>(&game::ai::CAIEvaluationTable::Instance()) + AI_SQUADS_MEMBER_STRIDE * members[k];

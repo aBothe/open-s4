@@ -76,6 +76,9 @@ public:
      * +0x10 through its vtable slot 0 (with flag 1). Each pointer is cleared after its release. */
     void ReleaseOwned();
 
+    /* 0x4F1DB0 (thiscall, no arguments; ret 0): stores the CRandomMaps vtable (0x5E8EF8), then tail-jumps to ReleaseOwned. */
+    void SetVtableAndReleaseOwned();
+
     /* Vtable slot 2 at 0x4F1EE0 (thiscall, no arguments; ret 0): when flag04 is set, runs MapGenerator.dll
      * GenerateRandomMap on the host at +0x08 (stdcall), then calls CMapGeneratorHost method 0x4F1C60 on the host with
      * the dword at +0x10; returns true. Otherwise returns false. */
@@ -154,6 +157,7 @@ bool CC_STDCALL S4R_CRandomMaps_ParseMapName(const char *s, msvc6::MsvcString *o
 CRandomMaps *CC_THISCALL S4R_CRandomMaps_ScalarDeletingDtor(CRandomMaps *self, uint32_t flags); /* 0x4F1D80 */
 void CC_THISCALL S4R_CRandomMaps_Init(CRandomMaps *self, void *params); /* 0x4F1E00 (ret 4) */
 void CC_THISCALL S4R_CRandomMaps_ReleaseOwned(CRandomMaps *self); /* 0x4F1DC0 */
+void CC_THISCALL S4R_CRandomMaps_SetVtableAndReleaseOwned(CRandomMaps *self); /* 0x4F1DB0 (ret 0) */
 void CC_THISCALL S4R_CRandomMaps_InitializeFields(CRandomMaps *self); /* 0x4F1D60 (ret 0) */
 bool CC_THISCALL S4R_CRandomMaps_RunGenerator(CRandomMaps *self); /* 0x4F1EE0 */
 uint32_t CC_THISCALL S4R_CRandomMaps_ForwardToSlot5(CRandomMaps *self, void *a, const void *s); /* 0x4F2220 */

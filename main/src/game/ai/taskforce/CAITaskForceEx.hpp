@@ -32,6 +32,10 @@ public:
        fails the result is false. Else the last up to three entries of the ring are copied to target[0..2], walking backwards from
        the index while the count lasts; the function returns true. Used by CAITaskForceSquad and CTaskForceWarMachines. */
     bool Route();
+
+    /* 0x50CB60 and 0x50CB90 (thiscall, no arguments, ret 0): both store the CAITaskForceEx vtable (0x5F6988), then tail-jump to the
+       base body CAITaskForce::DtorBody (0x514720). The two addresses have the same code. */
+    void SetVtableAndDtorBody();
 };
 
 static_assert(offsetof(CAITaskForceEx, position50) == 0x50, "CAITaskForceEx::position50");
@@ -44,5 +48,6 @@ static_assert(sizeof(CAITaskForceEx) == 0x60, "CAITaskForceEx size");
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x50CB70 (slot 2, ret 4) */
 void CC_THISCALL S4R_CAITaskForceEx_PopTarget(game::ai::taskforce::CAITaskForce *self); /* 0x515C40 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CAITaskForceEx_Route_516080(game::ai::taskforce::CAITaskForceEx *self); /* 0x516080 (thiscall, no arguments, ret 0; bool) */
+void CC_THISCALL S4R_CAITaskForceEx_SetVtableAndDtorBody(game::ai::taskforce::CAITaskForceEx *self); /* 0x50CB60 and 0x50CB90 (ret 0) */
 
 #endif

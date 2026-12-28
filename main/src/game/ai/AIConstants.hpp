@@ -26,7 +26,6 @@ static inline util::CRandom &AIRandom() { return *AIRandomRef(); }
    by the attack family): P[0] the count of attack objects (the attack does nothing below 1), P[1] a time limit (the
    attack waits until the tick is above P[1] * 840), P[2] the chance percentage of the kind draw (scaled by 1 << 16),
    P[3] and P[4] the strength percentages (P[3] for the mode 1 target, P[4] for the other modes). */
-#define AI_PLAYER_RECORD_TABLE   0x00805F50
 #define AI_PLAYER_RECORD_STRIDE  0x17C
 #define AI_PLAYER_REC_COUNT      0      /* P[0] */
 #define AI_PLAYER_REC_TIME       1      /* P[1] (times 840, 0x348) */
@@ -34,6 +33,12 @@ static inline util::CRandom &AIRandom() { return *AIRandomRef(); }
 #define AI_PLAYER_REC_STRENGTH1  3      /* P[3] (mode 1) */
 #define AI_PLAYER_REC_STRENGTH2  4      /* P[4] (other modes) */
 #define AI_PLAYER_TIME_FACTOR    0x348  /* 840: the factor of P[1] */
+
+/* the dword at 0x805F50 + p * 0x17C: a pointer to the player record P of player p (the table above) */
+static inline uint32_t *&AIPlayerRecordSlot(uint32_t p)
+{
+    return *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(0x00805F50u) + p * AI_PLAYER_RECORD_STRIDE);
+}
 
 /* per-player tables, a dword per player index: the team (0x8076DC: players are allied when their teams are equal, see
    CGameRun.cpp), and the mask of the players on that team, the player itself included (0x807700; the bit of player p is
@@ -43,8 +48,13 @@ static inline util::CRandom &AIRandom() { return *AIRandomRef(); }
 /* the search mask table (0x807724): a dword per player index (a node's flags & 0xF), the mask of that player's enemies: the players with a team that are not in 0x807700 (built with it); the mask of the search 0x51DA40 */
 
 /* the strength record of each kind (0x7D89B0 + k * 0x58): its first dword is the strength a kind needs */
-#define AI_KIND_RECORD_TABLE     0x007D89B0
 #define AI_KIND_RECORD_STRIDE    0x58
+
+/* the dword at `offset` of the strength record of kind k (0x7D89B0 + k * 0x58; offset 0 is the strength the kind needs) */
+static inline int32_t &AIKindRecordDword(uint32_t kind, uint32_t offset)
+{
+    return *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x007D89B0u) + AI_KIND_RECORD_STRIDE * kind + offset);
+}
 
 /* the fields of an object of the object list (CObjectList): the value at +4 (0x508230), the
    nibble of +0x20 (0x5083A0), the flags at +0x14 with 0x3000000 (0x508330), the packed position at +0x18 (0x5082E0) and

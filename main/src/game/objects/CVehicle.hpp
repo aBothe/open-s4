@@ -164,6 +164,9 @@ public:
     /* 0x469D70 (thiscall, one stack argument; ret 4): virtual slot 32 of CVehicle. The body is empty: the argument is not read
        and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
     void NoOpSlot32(uint32_t unusedA);
+    /* 0x469D60 (thiscall, no arguments; ret 0; eax = 1): an empty stub with no caller in the image, between the no-op slots 32
+       (0x469D70) and 30 and 31. The name only says what it returns; the purpose is not known. */
+    uint32_t ReturnsOneUnreferenced();
     /* 0x469D80 (thiscall, two stack arguments; ret 8): virtual slot 30 of CVehicle. The body is empty: the arguments are not read
        and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
     void NoOpSlot30(uint32_t unusedA, uint32_t unusedB);
@@ -343,6 +346,7 @@ void CC_THISCALL S4R_CVehicle_AddByte6B(game::simulation::CVehicle *self, uint32
 void CC_THISCALL S4R_CVehicle_NoOpSlot37(game::simulation::CVehicle *self, uint32_t unusedA);
 int CC_THISCALL S4R_CVehicle_GetPositionPacked(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_NoOpSlot32(game::simulation::CVehicle *self, uint32_t unusedA);
+uint32_t CC_THISCALL S4R_CVehicle_ReturnsOneUnreferenced(game::simulation::CVehicle *self); /* 0x469D60 (ret 0; eax = 1) */
 void CC_THISCALL S4R_CVehicle_SetField70(game::simulation::CVehicle *self, uint32_t value);
 bool CC_THISCALL S4R_CVehicle_IsCounterPending(game::simulation::CVehicle *self, uint32_t kind);
 void CC_THISCALL S4R_CVehicle_DecrementCounter(game::simulation::CVehicle *self, uint32_t kind);
