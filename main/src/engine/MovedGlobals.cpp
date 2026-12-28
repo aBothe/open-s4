@@ -31,7 +31,7 @@ static LONG CALLBACK OnWatchpoint(EXCEPTION_POINTERS *info)
     for (unsigned n = 0; n < kCount; n++) {
         if ((hit & (1u << n)) != 0 && !g_written[n]) {
             g_written[n] = true;
-            S4R_Log("moved global written at its old place: %s, by the instruction before %08X", kMoved[n].name,
+            S4R_Log("moved global accessed at its old place: %s, by the instruction before %08X", kMoved[n].name,
                     static_cast<unsigned>(info->ContextRecord->Eip));
         }
     }
@@ -52,7 +52,7 @@ void MovedGlobals::Watch()
     for (unsigned n = 0; n < kCount; n++) {
         *address[n] = static_cast<DWORD>(reinterpret_cast<uintptr_t>(kMoved[n].place));
         context.Dr7 |= 1u << (2 * n);                       /* enabled for this thread */
-        context.Dr7 |= 1u << (16 + 4 * n);                  /* on writes */
+        context.Dr7 |= 3u << (16 + 4 * n);                  /* on reads and writes */
         context.Dr7 |= (kMoved[n].size == 4 ? 3u : 0u) << (18 + 4 * n); /* four bytes, else one */
     }
     const BOOL set = SetThreadContext(GetCurrentThread(), &context);

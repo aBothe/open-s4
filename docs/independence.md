@@ -166,7 +166,7 @@ on 1508) and no base address shortly before. Four moved: `CAIResourceMap::StepCo
 
 The scan proves little. A fifth candidate, `CMilitaryBuildingRole::DebugTraceFlag` (0x6E7E4C), is written during play
 through another address and cleared again within a tick; moving it changed the state hashes, while a check of the old
-place every tick saw nothing. A move therefore needs a run with `S4REBUILD_WATCHMOVED=1`, which puts a processor write
+place every tick saw nothing. A move therefore needs a run with `S4REBUILD_WATCHMOVED=1`, which puts a processor read and write
 watchpoint on each old place (four at most). Such a run covers only the paths it takes.
 
 For the rest, a move needs the whole structure around an address to be known and moved as one object. That is the real
