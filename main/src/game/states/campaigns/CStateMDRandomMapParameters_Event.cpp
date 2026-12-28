@@ -24,6 +24,7 @@
 #include "msvc6.h"
 #include "game/GameState.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "game/states/CStateLocalType.hpp"
 #include "game/states/lobby/CStateLobbyConnect.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
@@ -260,7 +261,7 @@ static bool HandleNetErrorBack(CStateMDRandomMapParameters *self)
  * and the settings are freed. */
 static bool HandleLeave(CStateMDRandomMapParameters *self)
 {
-    ((void (CC_THISCALL *)(void *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 1))(::game::states::menus::CStateEndStatistic::Obj65D6D0());
+    static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallReleaseOwned();
     CloseScreenDialog();
     ShowMainScreenNone();                          /* 0x4DB300: push 0, push 0x540420 on the dialog object */
     if (self->m_flag == 0)                         /* 0x4DB307 */
@@ -316,7 +317,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     name.len = 0;
     name.res = 0;
     /* g_pObj_65D6D0 slot 10 (0x4DB520): the name and the block */
-    ((void (CC_THISCALL *)(void *, MsvcString *, void *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 10))(::game::states::menus::CStateEndStatistic::Obj65D6D0(), &name, &CStateMDRandomMapParameters::Block());
+    static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallFormatSettingsName(&name, reinterpret_cast<const CRandomMaps::Settings *>(&CStateMDRandomMapParameters::Block()));
     int aiLevel = S4R_CGameHost_AILevel();   /* 0x4DB53A */
     int address = static_cast<int>(S4R_CNetGame_HostAddress(::game::net::CNetGame::Current()));   /* 0x4DB549 */
     int human = (self->m_flag == 0) ? 1 : 0;       /* 0x4DB54E: sete on the flag */
@@ -495,7 +496,7 @@ static bool HandleSeed()
  * with it, and the settings are restored (the old pointer is put back before the image is set). */
 static bool HandleGenerate(CStateMDRandomMapParameters *self)
 {
-    uint8_t *info = (uint8_t *)((void *(CC_THISCALL *)(void *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 15))(::game::states::menus::CStateEndStatistic::Obj65D6D0());   /* 0x4DBA11 */
+    uint8_t *info = reinterpret_cast<uint8_t *>(static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallReturnDword08Plus0xC4IfFlag04());   /* 0x4DBA11 */
     if (info == nullptr)
         return true;
     game::CGameSettings *old = Settings();         /* 0x4DBA21: [esp+0x18] keeps it */

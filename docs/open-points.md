@@ -516,10 +516,14 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
 
 ## Virtual calls and global addresses that stay (2026-12-28)
 
-Every `VFUNC` site was looked at once by haiku agents. Those left stay for one of these reasons: the receiver is a `void *`,
-`ObjectBase` or an interface pointer; its class has no vtable in the RTTI (`ObjectBase`, `CConfigManager`, `CMemStream`,
-`CTextManager` and others), so `tools/vtcmp.py` cannot prove the slot; the slot has several bodies in the class family; it
-is a DLL or engine object; or the call is the `S4REBUILD_SKIP` branch of a wrapper.
+Haiku agents looked at the `VFUNC` sites by folder. The calls on the three static objects (`CAIMain`, `CClipboard`,
+`CRandomMaps`, held in pointers the exe never writes) were then traced further; the `CClipboard` and `CRandomMaps` ones
+go through wrappers now. Those left stay for one of these reasons: the receiver is a `void *`, `ObjectBase` or an interface
+pointer; its class has no vtable in the RTTI (`ObjectBase`, `CConfigManager`, `CMemStream`, `CTextManager` and others), so
+`tools/vtcmp.py` cannot prove the slot; the slot has several bodies in the class family; it is a DLL or engine object; or
+the call is the `S4REBUILD_SKIP` branch of a wrapper. Unproven candidates: `CPile` slot 10 in `CEcoSector::ServeKindQueues`
+(the target comes from a role slot), `CEcoManager` slots 13 and 66 in `RecordNearObjects` (the callers call through a
+vtable and were not traced), and `CAIMain` slot 2 (only a tail-jump thunk) and slot 14 (the caller passes `eax` on).
 
 Inline `GAME_VAR` uses that were not turned into accessors are GfxEngine DLL addresses, addresses computed at run time and
 entries of constant tables. Most `GAME_VAR` uses are the bodies of accessors.
@@ -532,7 +536,8 @@ not a caller that passes eax on to its own caller. `CShamanRole::TakeJob` (slot 
 
 ## Numbered member names that stay (2026-12-28)
 
-About 220 members are still named after their offset (`field04`, `word26`, `byte17C`). Haiku agents traced their readers
-and writers in the class functions of the original: most are only constructed, loaded, saved or dumped without a label, so
-nothing shows their meaning. The scans did not cover every subclass or unhooked function. Many new names are inferred from
-use; unchanged object code does not show that a name is right.
+About 220 members are still named after their offset (`field04`, `word26`, `byte17C`), and about 100 more are `unknown*`.
+Haiku agents traced the readers and writers of most of the numbered ones in the original: the usual case is a member that is
+only constructed, loaded, saved or dumped without a label. Some were not scanned (for example `SListBRecord`,
+`FogRevealNode`, `TransportCargo`), and the scans did not cover every subclass or unhooked function. Many new names are
+inferred from use; unchanged object code does not show that a name is right.

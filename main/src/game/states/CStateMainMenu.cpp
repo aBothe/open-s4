@@ -72,6 +72,7 @@
 
 using ::game::states::menus::CStateMainMenu;
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "game/states/lobby/CStateLobbyConnect.hpp"
 #include "game/savegame/CStateLoadType.hpp"
 #include "game/states/CStateCredits.hpp"
@@ -269,7 +270,7 @@ static bool StartNetGame(void)
     } else {
         uint8_t isHost = *((uint8_t *)net + 4);
         if (::game::CGameSettings::Current()->m_isSavegame) {
-            ((void (CC_THISCALL *)(void *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 1))(::game::states::menus::CStateEndStatistic::Obj65D6D0());
+            static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallReleaseOwned();
             CGameStateHandler::PushState(&::game::states::lobby::CStateLobbyLoadMP::Create, isHost);
         } else {
             if (isHost)

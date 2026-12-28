@@ -33,6 +33,7 @@
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/savegame/SaveFileAddOnsCheck.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "util/SAppGlobals.hpp"
 
 using game::net::CGameHost;
@@ -129,8 +130,8 @@ bool CGameHost::OnNewHostRecord(uint32_t index)
 
     game::savegame::CGameChunkGeneral probe;
     probe.vptr = reinterpret_cast<const void *>(kChunkGeneralVtable);
-    void *const fileManager = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
-    ((void(CC_THISCALL *)(void *, msvc6::MsvcString *))VFUNC(fileManager, 13))(fileManager, &title);
+    CRandomMaps *const fileManager = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
+    fileManager->CallResolveMapName(&title);
 
     /* the check fills the probe; its result is not used (the original reads the probe byte right after the call) */
     S4R_CheckSaveFileAddOns(title.CStr(), &probe);

@@ -47,6 +47,7 @@
 #include "game/CPlayerManager.hpp"
 #include "config/CConfigManager.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
@@ -961,8 +962,8 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             path.InitEmpty();
             path.Assign(buf);
             /* the file-name object of the end statistic (Obj65D6D0) */
-            void *fileNames = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
-            ((void (CC_THISCALL *)(void *, MsvcString *))VFUNC(fileNames, 13))(fileNames, &path);
+            CRandomMaps *const fileNames = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
+            fileNames->CallResolveMapName(&path);
             strcpy(buf, path.CStr());
             /* the part after the last '\' */
             const char *file = buf;

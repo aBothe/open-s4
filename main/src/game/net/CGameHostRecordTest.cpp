@@ -17,6 +17,7 @@
 #include "game/net/CGameHostRecordTest.hpp"
 #include "UnwindGuard.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "game/savegame/SaveFileAddOnsCheck.hpp"
 
 namespace {
@@ -48,8 +49,8 @@ extern "C" bool CC_THISCALL S4R_CGameHost_RecordTest(void *self, const uint8_t *
     S4R_FileTitle(&title, &name);
     name.Free();
 
-    void *const files = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
-    ((void(CC_THISCALL *)(void *, msvc6::MsvcString *))VFUNC(files, 13))(files, &title);
+    CRandomMaps *const files = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
+    files->CallResolveMapName(&title);
     msvcp_string_append(&title, ".exe", 4);
 
     uint8_t probe[kProbeSize];

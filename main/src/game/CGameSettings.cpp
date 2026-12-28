@@ -42,6 +42,7 @@ using io::CFile;
 #include "config/CConfigManager.hpp"
 #include "game/SErrorDialogText.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "BBSupportImports.h"
 #include "MapAccessImports.h"
 #include "Win32Imports.h"
@@ -50,12 +51,6 @@ using io::CFile;
 using game::CGameSettings;
 
 
-/* savegames (g_pObj_65D6D0): slot 8 tells a savegame name from a map; the others read its header */
-typedef bool(CC_THISCALL *SaveIsSaveProc)(void *, const msvc6::MsvcString *, msvc6::MsvcString *);
-typedef bool(CC_THISCALL *SaveFindProc)(void *, char *, msvc6::MsvcString *);
-typedef void(CC_THISCALL *SaveOpenProc)(void *, char *);
-typedef bool(CC_THISCALL *SaveOkProc)(void *);
-typedef void *(CC_THISCALL *SaveDataProc)(void *);
 /* the map checksum (an object of the original, slot 0) */
 #define MapChecksum(a, b, c, d, e) \
     ((int (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(CGameSettings::MapChecksumObject(), 0))(CGameSettings::MapChecksumObject(), a, b, c, d, e)
@@ -374,7 +369,8 @@ uint8_t CGameSettings::Get4A7() const
 /* 0x4EE140: true when `name` is a savegame or a map whose checksum is `checksum` */
 bool CGameSettings::CheckMap(const msvc6::MsvcString &name, int checksum)
 {
-    if (((SaveIsSaveProc)VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 8))(::game::states::menus::CStateEndStatistic::Obj65D6D0(), &name, NULL))
+    /* CRandomMaps slot 8 (Slot8 -> ParseMapName): true for a name in angle brackets; the caller tests al only */
+    if (static_cast<uint8_t>(static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallSlot8(&name, 0)))
         return true;
     m_mapFile.Assign(name);
     msvc6::MsvcString path;
@@ -528,19 +524,19 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
     m_mapChecksum = 0;
     char buf[0x190]; /* the savegame name; later a player's text */
 
-    if (((SaveIsSaveProc)VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 8))(::game::states::menus::CStateEndStatistic::Obj65D6D0(), &name, &save)) {
-        /* a savegame: the players from its header */
+    CRandomMaps *const randomMaps = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
+    if (randomMaps->CallSlot8(&name, reinterpret_cast<uintptr_t>(&save))) {
+        /* a random map name: the players from its generated header */
         ::game::states::campaigns::CStateBriefing::BodyText().Assign("");
         ::game::states::campaigns::CStateBriefing::PictureText().Assign("");
         ::game::states::campaigns::CStateBriefing::TitleText().Assign("");
         ::game::states::campaigns::CStateBriefing::SubtitleText().Assign("");
         m_mapFile.Assign(name);
-        void *files = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
         uint8_t *hdr = NULL;
-        if (((SaveFindProc)VFUNC(files, 4))(files, buf, &save)) {
-            ((SaveOpenProc)VFUNC(files, 0))(files, buf);
-            if (((SaveOkProc)VFUNC(files, 2))(files)) {
-                void *data = ((SaveDataProc)VFUNC(files, 3))(files);
+        if (randomMaps->CallForwardToSlot5(buf, &save)) {
+            randomMaps->CallInit(buf);
+            if (randomMaps->CallRunGenerator()) {
+                void *data = reinterpret_cast<void *>(randomMaps->CallReturnDword10());
                 if (!data) {
                     save.Free();
                     name.Free();

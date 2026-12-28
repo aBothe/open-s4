@@ -34,14 +34,13 @@
 #include "game/simulation/CSettlers.hpp"
 #include "game/simulation/CSettlers_LoadRecords.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "game/states/CStateGame.hpp"
 #include "io/CMapFile.hpp"
 
 namespace {
 
 /* VFUNC takes the slot index (the byte offset divided by 4) */
-constexpr int kFileManagerIsSaveSlot = 8;   /* byte offset 0x20: IsSave(name, out), thiscall, two arguments, bool */
-constexpr int kFileManagerMapSlot = 3;      /* byte offset 0x0C: the map object, thiscall, no arguments */
 constexpr int kMapDeleteSlot = 0;           /* the map's deleting destructor, called with 1 */
 
 constexpr uint32_t kMapFileBlockSize = 0x47C;   /* the operator new size of the map object */
@@ -49,8 +48,6 @@ constexpr uint32_t kScriptChunkId = 0x10;       /* the chunk of the map that hol
 constexpr uint32_t kMinScriptLength = 4;        /* a shorter script text is dropped */
 constexpr uint32_t kStateGameValueOffset = 0x28; /* the dword at +0x28 of the current CStateGame (not named) */
 
-using FileManagerIsSaveFn = uint8_t (CC_THISCALL *)(void *self, const msvc6::MsvcString *name, void *out);
-using FileManagerMapFn = io::CMapFile *(CC_THISCALL *)(void *self);
 using MapDeleteFn = void (CC_THISCALL *)(void *self, uint32_t deleting);
 
 } // namespace
@@ -69,12 +66,13 @@ bool CC_CDECL S4R_MapProbeChunk1_4E7240(io::CMapFile *map)
 /* 0x4E6360 (cdecl, name and flag on the stack, ret 0; returns true in al) */
 bool CC_CDECL S4R_LoadMapAndScripts_4E6360(const msvc6::MsvcString *name, uint32_t flag)
 {
-    void *const fileManager = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
+    CRandomMaps *const fileManager = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
     io::CMapFile *map = nullptr;
     bool owned = false;
 
-    if (((FileManagerIsSaveFn)VFUNC(fileManager, kFileManagerIsSaveSlot))(fileManager, name, nullptr)) {
-        map = ((FileManagerMapFn)VFUNC(fileManager, kFileManagerMapSlot))(fileManager);
+    /* slot 8 (Slot8 -> ParseMapName): true for a name in angle brackets; the bool is read as al, as the original tests it */
+    if (fileManager->CallSlot8(name, 0)) {
+        map = reinterpret_cast<io::CMapFile *>(fileManager->CallReturnDword10());
     } else {
         io::CMapFile *block = static_cast<io::CMapFile *>(msvc6::OperatorNew(kMapFileBlockSize));
         {

@@ -12,6 +12,7 @@
 #include "resources/CTextManager.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "msvc6_crt.h"
 
 using ::game::CEndStatistic;
@@ -195,8 +196,7 @@ void CC_CDECL CStateEndStatistic::InitStatistic()
         map[0] = 0;
     }
     Gui()->SetText(ES_DIALOG, 0xA65, map);
-    void *object = CStateEndStatistic::Obj65D6D0();
-    if (!((bool (CC_THISCALL *)(void *, const char *, void *))VFUNC(object, 9))(object, map, nullptr))
+    if (!static_cast<CRandomMaps *>(CStateEndStatistic::Obj65D6D0())->CallParseMapName(map, nullptr))
         Gui()->SetControlVisibility(ES_DIALOG, 0xA71, false);
 
     for (int player = 1; player <= 8; ++player) {

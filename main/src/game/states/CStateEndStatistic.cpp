@@ -16,6 +16,8 @@
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
+#include "CClipboard.hpp"
 #include "io/CFileSystem.hpp"
 #include "game/CGameStateHandler.hpp"
 
@@ -121,8 +123,8 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
             const char *text = engine::IGuiEngine::Current()->GetText(DLG_END_STATISTIC, 0xA65);
             MsvcString  s;
             s.InitEmpty();
-            ((void (CC_THISCALL *)(void *, const char *, MsvcString *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 9))(::game::states::menus::CStateEndStatistic::Obj65D6D0(), text, &s);
-            ((void (CC_THISCALL *)(void *, MsvcString *))VFUNC(CStateEndStatistic::Obj653FA8(), 0))(CStateEndStatistic::Obj653FA8(), &s);
+            static_cast<CRandomMaps *>(CStateEndStatistic::Obj65D6D0())->CallParseMapName(text, &s);
+            static_cast<CClipboard *>(CStateEndStatistic::Obj653FA8())->CallSetFromString(&s);
             s.Free();
         }
         break;

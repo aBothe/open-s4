@@ -89,7 +89,23 @@
     X(CConfigManager_LoadFile, 0x5966F0, "wrapper:CConfigManager::LoadFile") \
     X(CConfigManager_LookupValue, 0x597EF0, "wrapper:CConfigManager::CallLookupValue") \
     X(CConfigManager_GetIntIfPresent, 0x598470, "wrapper:CConfigManager::CallGetIntIfPresent") \
-    X(CConfigManager_HasKey, 0x598F30, "wrapper:CConfigManager::CallHasKey")
+    X(CConfigManager_HasKey, 0x598F30, "wrapper:CConfigManager::CallHasKey") \
+    X(CRandomMaps_Init, 0x4F1E00, "wrapper:CRandomMaps::CallInit") \
+    X(CRandomMaps_ReleaseOwned, 0x4F1DC0, "wrapper:CRandomMaps::CallReleaseOwned") \
+    X(CRandomMaps_RunGenerator, 0x4F1EE0, "wrapper:CRandomMaps::CallRunGenerator") \
+    X(CRandomMaps_ReturnDword10, 0x4F1DA0, "wrapper:CRandomMaps::CallReturnDword10") \
+    X(CRandomMaps_ForwardToSlot5, 0x4F2220, "wrapper:CRandomMaps::CallForwardToSlot5") \
+    X(CRandomMaps_ParseSettings, 0x4F1F10, "wrapper:CRandomMaps::CallParseSettings") \
+    X(CRandomMaps_EncodeSettings, 0x4F2240, "wrapper:CRandomMaps::CallEncodeSettings") \
+    X(CRandomMaps_Slot8, 0x4F26B0, "wrapper:CRandomMaps::CallSlot8") \
+    X(CRandomMaps_ParseMapName, 0x4F2450, "wrapper:CRandomMaps::CallParseMapName") \
+    X(CRandomMaps_FormatSettingsName, 0x4F2B60, "wrapper:CRandomMaps::CallFormatSettingsName") \
+    X(CRandomMaps_ResolveMapName, 0x4F2C20, "wrapper:CRandomMaps::CallResolveMapName") \
+    X(CRandomMaps_ReturnDword0CIfFlag04, 0x4F2F30, "wrapper:CRandomMaps::CallReturnDword0CIfFlag04") \
+    X(CRandomMaps_ReturnDword08Plus0xC4IfFlag04, 0x4F2F40, "wrapper:CRandomMaps::CallReturnDword08Plus0xC4IfFlag04") \
+    X(CClipboard_SetFromString, 0x4E2350, "wrapper:CClipboard::CallSetFromString") \
+    X(CClipboard_SetText, 0x4E22D0, "wrapper:CClipboard::CallSetText") \
+    X(CClipboard_GetText, 0x4E2370, "wrapper:CClipboard::CallGetText")
 
 namespace hooks {
 

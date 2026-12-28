@@ -62,6 +62,7 @@
 #include "game/LoadMapFile.hpp"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "game/states/CStateGame.hpp"
 #include "UnwindGuard.hpp"
 #include "CInputProcessor.hpp"
@@ -382,8 +383,8 @@ bool CC_CDECL S4R_ReadSave(const MsvcString *name)
     msvc6::UnwindGuard freePath([&] { path.Free(); });
     path.Assign(*name);
     /* slot 13 of the object at 0x65D6D0 gets the path (before the try block) */
-    void *const files = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
-    ((void (CC_THISCALL *)(void *, MsvcString *))VFUNC(files, 13))(files, &path);
+    CRandomMaps *const files = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
+    files->CallResolveMapName(&path);
     S4R_Trace("CGame loadgame\n");
     return TryLoadInvalidMap(&path) == 0;
 }

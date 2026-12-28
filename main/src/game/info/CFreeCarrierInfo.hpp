@@ -25,7 +25,7 @@ public:
        event 0x25C (flag set) or 0x25A with the record as lParam. Returns the send result (0 without an event engine). */
     static uint32_t Command(CFreeCarrierInfo *record, uint32_t flag);
 
-    uint32_t kind;  /* +0x4: the record kind the GUI event reads; cleared by the constructor */
+    uint32_t kind;  /* +0x4: cleared by the constructor; named kind as in the sibling records, no writer of a kind was found */
     uint8_t bytes08[0x30];  /* +0x8: not named, no reader of these bytes was found */
 };
 

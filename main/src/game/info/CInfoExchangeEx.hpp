@@ -21,7 +21,7 @@ public:
     /* The constructor (0x004a8ca0): clears the first data dword and stores the vtable at +0. */
     void Construct();
 
-    uint32_t kind;  /* +0x4: the record kind the GUI event reads; cleared by the constructor */
+    uint32_t kind;  /* +0x4: cleared by the constructor; named kind as in the sibling records, no writer of a kind was found */
 };
 
 static_assert(sizeof(CInfoExchangeEx) == CInfoExchangeEx::kSize, "CInfoExchangeEx: size");

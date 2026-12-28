@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include "msvc6.h"
 #include "msvc6_string.h"
+#include "WrapperTrace.hpp"
 
 class CRandomMaps {
 public:
@@ -39,7 +40,7 @@ public:
     /* Vtable slot 5 at 0x4F1F10 (stdcall, two arguments: out, name; ret 8; the this pointer is not read): decodes the
      * 8-character code in name (case-insensitive, base 32: '0'-'9' then 'A'-'V', the eighth character must be '0') into
      * out. Returns false, with out all zero, when the code is not valid. Returns true otherwise. */
-    static bool ParseSettings(Settings *out, const char *name);
+    __attribute__((noinline)) static bool ParseSettings(Settings *out, const char *name);
 
     /* Vtable slot 6 at 0x4F2370 (thiscall, two arguments: s, out; ret 8): calls vtable slot 7 of this for s into a 0x400
      * byte buffer and assigns the 8 characters to the std::string out (the copy-on-write and capacity logic of MSVCP60
@@ -49,12 +50,12 @@ public:
     /* Vtable slot 7 at 0x4F2240 (stdcall, two arguments: s, out; ret 8; the this pointer is not read): writes the 8-character
      * code of s to out (and a NUL at out[8]). A null s gives an empty out, a null out is left alone. Returns out in every
      * case (the original leaves it in eax). */
-    static char *EncodeSettings(const Settings *s, char *out);
+    __attribute__((noinline)) static char *EncodeSettings(const Settings *s, char *out);
 
     /* Vtable slot 9 at 0x4F2450 (stdcall, two arguments: s, out; ret 8; the this pointer is not read): when s is at least
      * two characters long and is wrapped in '<' and '>', out takes the text between them and the result is true.
      * Otherwise out is assigned "random map" and the result is false. out may be null; then only the result is returned. */
-    static bool ParseMapName(const char *s, msvc6::MsvcString *out);
+    __attribute__((noinline)) static bool ParseMapName(const char *s, msvc6::MsvcString *out);
 
     /* Vtable slot 16 at 0x4F1D80 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor. Runs
      * ReleaseOwned(), then deletes the object (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
@@ -69,12 +70,12 @@ public:
      * the 0xC800 buffer at +0x0C and the 0x47C object at +0x10 (CMapFile, constructed by 0x403810 and flagged by 0x4043D0).
      * InitRandomMap(host, params) of MapGenerator.dll runs, then CreatePreview(host, buffer, 0xA0). The EH frame of the
      * original is not reproduced (its handler 0x5B9A96 was not read). */
-    void Init(void *params);
+    __attribute__((noinline)) void Init(void *params);
 
     /* Vtable slot 1 at 0x4F1DC0 (thiscall, no arguments; ret 0): clears isInitialized, deletes the host at +0x08 through its
      * vtable slot 9 (the scalar deleting destructor with flag 1), frees the buffer at +0x0C and releases the object at
      * +0x10 through its vtable slot 0 (with flag 1). Each pointer is cleared after its release. */
-    void ReleaseOwned();
+    __attribute__((noinline)) void ReleaseOwned();
 
     /* 0x4F1DB0 (thiscall, no arguments; ret 0): stores the CRandomMaps vtable (0x5E8EF8), then tail-jumps to ReleaseOwned. */
     void SetVtableAndReleaseOwned();
@@ -82,34 +83,34 @@ public:
     /* Vtable slot 2 at 0x4F1EE0 (thiscall, no arguments; ret 0): when isInitialized is set, runs MapGenerator.dll
      * GenerateRandomMap on the host at +0x08 (stdcall), then calls CMapGeneratorHost method 0x4F1C60 on the host with
      * the dword at +0x10; returns true. Otherwise returns false. */
-    bool RunGenerator();
+    __attribute__((noinline)) bool RunGenerator();
 
     /* Vtable slot 4 at 0x4F2220 (thiscall, two arguments: a, then a string-like object s; ret 8): calls vtable slot 5
      * (0x14) of this with (a, the char pointer at s+4), or with the empty string (the C library's, import slot 0x5C1478)
      * when that pointer is 0. Returns the result of that call. */
-    uint32_t ForwardToSlot5(void *a, const void *s);
+    __attribute__((noinline)) uint32_t ForwardToSlot5(void *a, const void *s);
 
     /* Vtable slot 8 at 0x4F26B0 (thiscall, two arguments: s, then b; ret 8): the pointer passed on is 0 when the length at
      * s+8 is 0; otherwise the char pointer at s+4, or the empty string when that pointer is 0. Calls vtable slot 9 (0x24)
      * of this with (that pointer, b) and returns its result. */
-    uint32_t Slot8(const void *s, uint32_t b);
+    __attribute__((noinline)) uint32_t Slot8(const void *s, uint32_t b);
 
     /* Vtable slot 14 at 0x4F2F30 (thiscall, no arguments; ret 0): returns the dword at +0x0C when the byte at +0x04 is not 0,
      * otherwise 0. */
-    uint32_t ReturnDword0CIfFlag04();
+    __attribute__((noinline)) uint32_t ReturnDword0CIfFlag04();
 
     /* Vtable slot 15 at 0x4F2F40 (thiscall, no arguments; ret 0): returns the dword at +0x08 plus 0xC4 (an offset into the
      * object that +0x08 points to) when the byte at +0x04 is not 0 and the dword at +0x08 is not 0; otherwise 0. */
-    uint32_t ReturnDword08Plus0xC4IfFlag04();
+    __attribute__((noinline)) uint32_t ReturnDword08Plus0xC4IfFlag04();
 
     /* Vtable slot 3 at 0x4F1DA0 (thiscall, no stack argument; ret): returns the dword at +0x10. The whole function is
      * `mov eax, [ecx+0x10]; ret`. */
-    uint32_t ReturnDword10();
+    __attribute__((noinline)) uint32_t ReturnDword10();
 
     /* Vtable slot 10 at 0x4F2B60 (thiscall, two arguments: out, s; ret 8): copies the Settings at s, formats them as the
      * 8-character code with vtable slot 6 into a temporary string, then calls vtable slot 11 with (out, the code). The
      * temporary is released after that call. The EH frame of the original is not reproduced (no catch block). */
-    void FormatSettingsName(msvc6::MsvcString *out, const Settings *s);
+    __attribute__((noinline)) void FormatSettingsName(msvc6::MsvcString *out, const Settings *s);
 
     /* Vtable slot 11 at 0x4F2970 (stdcall, two arguments: out, name; ret 8; the this pointer is not read): out = "<" + name
      * + ">". The temporaries are released in the order d, c, b, a. The EH frame of the original is not reproduced. */
@@ -124,7 +125,124 @@ public:
      * is longer than 4 characters and its last 4 characters are ".exe", t1 becomes s without those 4 characters and the
      * suffix t2 becomes ".exe" (otherwise t2 is ""). Vtable slot 8 then parses t1 into a temporary t6; when that returns
      * true, s is assigned t6 + t2. s is changed in place (the this pointer is only used for the vtable call). */
-    void ResolveMapName(msvc6::MsvcString *s);
+    __attribute__((noinline)) void ResolveMapName(msvc6::MsvcString *s);
+
+    /* The slots that the callers use as calls, one wrapper each (WrapperTrace.hpp): the vtable slot of the same number is
+     * called when S4R_WRAPPER_VIRTUAL is set for the wrapper; otherwise the member above is called. The raw calls pass the
+     * arguments and read the result with the same width as the casts they replace (a bool is read as al, a uint8_t too).
+     * The static members are called through the object as well, so the vtable route has its this pointer. */
+    void CallInit(void *params)
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_Init);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_Init)) {
+            reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(this, 0))(this, params);
+            return;
+        }
+        Init(params);
+    }
+    void CallReleaseOwned()
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_ReleaseOwned);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_ReleaseOwned)) {
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 1))(this);
+            return;
+        }
+        ReleaseOwned();
+    }
+    /* vtable slot 2 (RunGenerator; thiscall, no arguments; bool in al) */
+    bool CallRunGenerator()
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_RunGenerator);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_RunGenerator))
+            return reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(this, 2))(this);
+        return RunGenerator();
+    }
+    /* vtable slot 3 (ReturnDword10; thiscall, no arguments; dword in eax) */
+    uint32_t CallReturnDword10()
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_ReturnDword10);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_ReturnDword10))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 3))(this);
+        return ReturnDword10();
+    }
+    /* vtable slot 4 (ForwardToSlot5; thiscall, two stack arguments; bool in al) */
+    uint8_t CallForwardToSlot5(void *a, const void *s)
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_ForwardToSlot5);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_ForwardToSlot5))
+            return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, void *, const void *)>(VFUNC(this, 4))(this, a, s);
+        return static_cast<uint8_t>(ForwardToSlot5(a, s));
+    }
+    /* vtable slot 5 (ParseSettings; stdcall, two stack arguments, the object is not read; bool in al) */
+    bool CallParseSettings(Settings *out, const char *name)
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_ParseSettings);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_ParseSettings))
+            return reinterpret_cast<bool (CC_THISCALL *)(void *, Settings *, const char *)>(VFUNC(this, 5))(this, out, name);
+        return ParseSettings(out, name);
+    }
+    /* vtable slot 7 (EncodeSettings; stdcall, two stack arguments, the object is not read; the result is not used) */
+    void CallEncodeSettings(const Settings *s, char *out)
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_EncodeSettings);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_EncodeSettings)) {
+            reinterpret_cast<void (CC_THISCALL *)(void *, const Settings *, char *)>(VFUNC(this, 7))(this, s, out);
+            return;
+        }
+        EncodeSettings(s, out);
+    }
+    /* vtable slot 8 (Slot8; thiscall, two stack arguments; bool in al) */
+    uint8_t CallSlot8(const void *s, uint32_t b)
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_Slot8);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_Slot8))
+            return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, const void *, uint32_t)>(VFUNC(this, 8))(this, s, b);
+        return static_cast<uint8_t>(Slot8(s, b));
+    }
+    /* vtable slot 9 (ParseMapName; stdcall, two stack arguments, the object is not read; bool in al) */
+    bool CallParseMapName(const char *s, msvc6::MsvcString *out)
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_ParseMapName);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_ParseMapName))
+            return reinterpret_cast<bool (CC_THISCALL *)(void *, const char *, msvc6::MsvcString *)>(VFUNC(this, 9))(this, s, out);
+        return ParseMapName(s, out);
+    }
+    /* vtable slot 10 (FormatSettingsName; thiscall, two stack arguments; no result) */
+    void CallFormatSettingsName(msvc6::MsvcString *out, const Settings *s)
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_FormatSettingsName);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_FormatSettingsName)) {
+            reinterpret_cast<void (CC_THISCALL *)(void *, msvc6::MsvcString *, const Settings *)>(VFUNC(this, 10))(this, out, s);
+            return;
+        }
+        FormatSettingsName(out, s);
+    }
+    /* vtable slot 13 (ResolveMapName; thiscall, one stack argument; no result) */
+    void CallResolveMapName(msvc6::MsvcString *s)
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_ResolveMapName);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_ResolveMapName)) {
+            reinterpret_cast<void (CC_THISCALL *)(void *, msvc6::MsvcString *)>(VFUNC(this, 13))(this, s);
+            return;
+        }
+        ResolveMapName(s);
+    }
+    /* vtable slot 14 (thiscall, no arguments; dword in eax) */
+    uint32_t CallReturnDword0CIfFlag04()
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_ReturnDword0CIfFlag04);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_ReturnDword0CIfFlag04))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 14))(this);
+        return ReturnDword0CIfFlag04();
+    }
+    /* vtable slot 15 (thiscall, no arguments; dword in eax) */
+    uint32_t CallReturnDword08Plus0xC4IfFlag04()
+    {
+        S4R_COUNT_WRAPPER(CRandomMaps_ReturnDword08Plus0xC4IfFlag04);
+        if (S4R_WRAPPER_VIRTUAL(CRandomMaps_ReturnDword08Plus0xC4IfFlag04))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 15))(this);
+        return ReturnDword08Plus0xC4IfFlag04();
+    }
 
     void    *vtable;     /* +0x00: the vtable (0x5E8EF8) */
     /* +0x04: set by Init (after ReleaseOwned, before the host is made), cleared by ReleaseOwned and InitializeFields. RunGenerator

@@ -27,6 +27,7 @@
 #include "util/Ftol.hpp"
 #include "msvc6.h"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "msvc6_crt.h"
 
 using ::game::states::CGameState;
@@ -286,7 +287,7 @@ void CStateMDRandomMapParameters::RenderPreview(const uint16_t *src, uint16_t *d
  * owner image of the dialog (control 0x7E6), which is locked during the render and unlocked after it. */
 void CStateMDRandomMapParameters::DrawPreview()
 {
-    uint16_t *src = (uint16_t *)((void *(CC_THISCALL *)(void *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 14))(::game::states::menus::CStateEndStatistic::Obj65D6D0());
+    uint16_t *src = reinterpret_cast<uint16_t *>(static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallReturnDword0CIfFlag04());
     uint16_t *pixels = nullptr;
     unsigned pitch = 0;
     int32_t rect[4];                         /* the SGuiRect of the lock (16 bytes: the original's frame has them, 0x4DBC90) */

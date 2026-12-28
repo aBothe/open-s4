@@ -9,8 +9,7 @@
  * Names: the control ids and the event types are the ones of CStateMDRandomMapParameters_Event.cpp. The names of the
  * controls that only this procedure uses rest on their action: 0x7D5 starts the game (it sends the start event 0x1B6B),
  * 0x7E4 copies the map code and 0x7E5 pastes it, 0x7D6 is the preview button (it sends the generate event 0x1B74). The
- * object at 0x653FA8 is named CodeClipboard after its use (slot 0 takes a string, as in CStateEndStatistic; slot 1 takes a
- * char pointer, slot 2 fills a string up to a length); its class is not known.
+ * object at 0x653FA8 is a CClipboard (CClipboard.hpp: slot 1 takes a char pointer, slot 2 fills a string up to a length).
  *
  * Bugs of the original kept: control 0x7E7 calls the vtable of CAddOn (0x7B8B50) even when that pointer is null and
  * only CMissionCD2 exists (a null dereference); when the first call of 0x7E7 or 0x7E9 returns false, the second object
@@ -32,6 +31,8 @@
 #include "game/GuiRefreshRandomMapValues.hpp"
 #include "game/states/CStateMainMenu.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
+#include "CClipboard.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/AddOnFlags.hpp"
@@ -68,7 +69,6 @@ constexpr int32_t kControlPreviewImage = 0x7D6;
 constexpr int32_t kControlPreviewOwner = 0x7E6;
 
 /* the flag bytes and the objects of the original that this procedure reads and writes */
-void *&CodeClipboard() { return GAME_VAR(void *, 0x00653FA8); }       /* see the file comment */
 const wchar_t *NamePrefix() { return reinterpret_cast<const wchar_t *>(0x00661540u); } /* the wide text the start puts before the name */
 const char *TooltipWithoutText() { return reinterpret_cast<const char *>(0x006829C4u); } /* the tooltip of text id -1 */
 
@@ -101,13 +101,11 @@ void WStringAppendFill(MsvcWString *string, unsigned count, wchar_t character) /
     ((MsvcWString * (CC_THISCALL *)(MsvcWString *, unsigned, wchar_t))IAT_PTR(0x005C1474))(string, count, character);
 }
 
-/* the map code of the screen (0x548F1F and 0x549240): CRandomMaps slot 5 reads the code and fills the state block (returns
-   false when the code is not valid). Thiscall: the object is in ecx, the stack holds the block (0x7B8860) and the code. */
+/* the map code of the screen (0x548F1F and 0x549240): CRandomMaps::ParseSettings (slot 5, static) reads the code and fills the
+   state block (0x7B8860; returns false when the code is not valid). */
 bool ParseCodeIntoBlock(const char *code)
 {
-    void *randomMaps = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
-    return ((bool (CC_THISCALL *)(void *, CStateMDRandomMapParameters::State *, const char *))VFUNC(randomMaps, 5))(
-        randomMaps, &CStateMDRandomMapParameters::Block(), code);
+    return static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallParseSettings(reinterpret_cast<CRandomMaps::Settings *>(&CStateMDRandomMapParameters::Block()), code);
 }
 
 /* the event of the original: CEvn_Event(type, wParam, 0) sent through the event engine (0xA32A10) */
@@ -191,9 +189,7 @@ void PreviewButtonCommand()
     const bool previewTextFlag = ::GuiRefreshRandomMapParameters::Byte171D0() != 0;
     ::GuiRefreshRandomMapParameters::Byte17290() = 1;
     if (previewTextFlag) {
-        void *randomMaps = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
-        ((void (CC_THISCALL *)(void *, CStateMDRandomMapParameters::State *))VFUNC(randomMaps, 0))(
-            randomMaps, &CStateMDRandomMapParameters::Block());
+        static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallInit(&CStateMDRandomMapParameters::Block());
         Gui()->SetControlVisibility(CurrentDialog(), kControlPreviewOwner, true);
         SendEvent(kEventGenerate, 0);
     } else {
@@ -207,10 +203,9 @@ void PreviewButtonCommand()
 void CopyCodeCommand()
 {
     S4R_GuiSound(2);
-    void *clipboard = CodeClipboard();
-    void *setText = VFUNC(clipboard, 1); /* the vtable is read before the text, as in the original */
+    CClipboard *const clipboard = static_cast<CClipboard *>(::game::states::menus::CStateEndStatistic::Obj653FA8()); /* taken before the text, as in the original */
     const char *text = Gui()->GetText(CurrentDialog(), kControlCodeText);
-    ((void (CC_THISCALL *)(void *, const char *))setText)(CodeClipboard(), text);
+    clipboard->CallSetText(text);
 }
 
 /* 0x548E68 (control 0x7E5, paste the code): the clipboard gives a string; a code of eight or more characters is parsed
@@ -226,8 +221,7 @@ void PasteCodeCommand()
     code.len = 0;
     code.res = 0;
     msvc6::UnwindGuard releaseCode([&code] { code.ReleaseShared(); });
-    void *clipboard = CodeClipboard();
-    ((void (CC_THISCALL *)(void *, MsvcString *, unsigned))VFUNC(clipboard, 2))(clipboard, &code, 8);
+    static_cast<CClipboard *>(::game::states::menus::CStateEndStatistic::Obj653FA8())->CallGetText(&code, 8);
     const char *text = code.ptr != nullptr ? code.ptr : msvcp_string_nullstr;
     if (text == nullptr)
         return;

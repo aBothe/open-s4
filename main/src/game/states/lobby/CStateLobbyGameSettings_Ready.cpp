@@ -4,6 +4,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 
@@ -40,14 +41,13 @@ void CStateLobbyGameSettings::DrawMapPreview()
     ::game::CGameSettings *const settings = ::game::CGameSettings::Current();
     if (settings == nullptr)
         return;
-    void *const maps = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
-    using LoadPreviewMapFn = bool (CC_THISCALL *)(void *, const msvc6::MsvcString *, int);
-    const bool loaded = reinterpret_cast<LoadPreviewMapFn>(VFUNC(maps, 8))(maps, &settings->m_mapFile, 0);
+    CRandomMaps *const maps = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
+    /* slot 8 (Slot8 -> ParseMapName) returns a bool; the original tests al only */
+    const bool loaded = maps->CallSlot8(&settings->m_mapFile, 0) != 0;
     if (loaded) {
         if (::game::CGameSettings::Current()->m_isSavegame == 0) {
-            void *const current = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
-            using PreviewImageFn = uint16_t *(CC_THISCALL *)(void *);
-            uint16_t *const image = reinterpret_cast<PreviewImageFn>(VFUNC(current, 14))(current);
+            CRandomMaps *const current = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
+            uint16_t *const image = reinterpret_cast<uint16_t *>(current->CallReturnDword0CIfFlag04());
             ::game::CGameSettings::Current()->m_preview = image;
             ::game::CGameSettings::Current()->m_previewW = kPreviewSize;
             ::game::CGameSettings::Current()->m_previewH = kPreviewSize;

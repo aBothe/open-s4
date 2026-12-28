@@ -7,6 +7,7 @@
 #include "game/GuiRefresh.hpp"
 #include "game/states/CStateMainMenu.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "addons/CAddOn.hpp"
 #include "addons/CMissionCD2.hpp"
@@ -169,12 +170,11 @@ void CC_CDECL S4R_RefreshRandomMapParameterValues(void)
         SetDialogText(0x7BB, TextOf(textId));
     }
 
-    /* 0x547F87-0x547FB3: when the flag 0xA171D0 is set, the object of 0x65D6D0 writes the preview text of the block (virtual slot 7 of
-       the object: thiscall, the block and the buffer) and the text is set on control 0x7BF */
+    /* 0x547F87-0x547FB3: when the flag 0xA171D0 is set, the random map encoder (CRandomMaps slot 7, static) writes the preview
+       text of the block and the text is set on control 0x7BF */
     if (::GuiRefreshRandomMapParameters::Byte171D0() != 0) {
         char textBuf[0x100];
-        void *obj = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
-        ((void (CC_THISCALL *)(void *, const void *, char *))VFUNC(obj, 7))(obj, &CStateMDRandomMapParameters::Block(), textBuf);
+        static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallEncodeSettings(reinterpret_cast<const CRandomMaps::Settings *>(&CStateMDRandomMapParameters::Block()), textBuf);
         SetDialogText(0x7BF, textBuf);
     }
 }

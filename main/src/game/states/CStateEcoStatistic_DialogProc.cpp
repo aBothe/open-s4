@@ -19,6 +19,8 @@
 #include "game/GuiRefreshGameClock.hpp"
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
+#include "CClipboard.hpp"
 #include "game/states/DialogProcHelpers.hpp"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
@@ -48,8 +50,8 @@ void SendStatisticText(int param)
     copy.len = 0;
     copy.res = 0;
     msvc6::UnwindGuard freeCopy([&copy] { copy.Free(); }); /* unwind state 1: ~basic_string of the original */
-    ((void (CC_THISCALL *)(void *, const char *, msvc6::MsvcString *))VFUNC(CStateEndStatistic::Obj65D6D0(), 9))(CStateEndStatistic::Obj65D6D0(), text, &copy);
-    ((void (CC_THISCALL *)(void *, msvc6::MsvcString *))VFUNC(CStateEndStatistic::Obj653FA8(), 0))(CStateEndStatistic::Obj653FA8(), &copy);
+    static_cast<CRandomMaps *>(CStateEndStatistic::Obj65D6D0())->CallParseMapName(text, &copy);
+    static_cast<CClipboard *>(CStateEndStatistic::Obj653FA8())->CallSetFromString(&copy);
     freeCopy.Dismiss();
     copy.ReleaseShared(); /* the original releases the buffer inline: count 0 or 0xFF frees it, else the count goes down */
 }

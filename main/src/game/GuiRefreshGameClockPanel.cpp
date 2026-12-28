@@ -16,6 +16,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "game/GuiRefreshGameClock.hpp"
 #include "resources/CTextManager.hpp"
 
@@ -102,9 +103,8 @@ void SetMapNameText(::engine::IGuiEngine *gui) {
         }
     }
     gui->SetText(kDialog, 0x0ACE, mapName);
-    /* the savegame object: slot 9 tells whether the map name is one it knows (false hides 0xAEB) */
-    void *saveObj = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
-    const bool known = ((bool (CC_THISCALL *)(void *, const char *, int))VFUNC(saveObj, 9))(saveObj, mapName, 0);
+    /* CRandomMaps::ParseMapName (slot 9, static): true when the name is wrapped in angle brackets (false hides 0xAEB) */
+    const bool known = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0())->CallParseMapName(mapName, nullptr);
     if (!known)
         gui->SetControlVisibility(kDialog, 0x0AEB, false);
 }

@@ -26,6 +26,7 @@
 #include "game/savegame/SaveFileAddOnsCheck.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "CRandomMaps.hpp"
 #include "CInputProcessor.hpp"
 
 using msvc6::CatchAllFrame;
@@ -732,9 +733,8 @@ bool CGameHost::LoadIni(const char *iniName)
 
     /* 0x576D32: the map file test: vfunc slot 8 (offset 0x20) of the object at 0x65D6D0, with &m_mapFile and 0; the value is
      * 1 when it is false, 2 when it is true (0x576D48) */
-    void *mapObject = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
-    const uint8_t mapFileTest = reinterpret_cast<uint8_t (CC_THISCALL *)(void *, const void *, int32_t)>(VFUNC(mapObject, 8))(
-        mapObject, &settings->m_mapFile, 0);
+    CRandomMaps *const mapObject = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
+    const uint8_t mapFileTest = mapObject->CallSlot8(&settings->m_mapFile, 0);
     const int32_t mapFileTestValue = mapFileTest != 0 ? 2 : 1;
 
     /* the statement: "{ ? = CALL proc_create_game( '%s', %d, %d, %d, %d, %d, %d, %d, %d, '' ) }" with the escaped name, 3, 0,
