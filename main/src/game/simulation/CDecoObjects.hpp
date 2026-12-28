@@ -84,11 +84,11 @@ public:
 
     /* 0x40E9A0 (thiscall, five arguments: x, y, the old value and two zeros; ret 0x14): the mushroom farmer's removal at (x, y).
        Calls 0x40EFD0 with (x, y, old, arg4, arg5, 0, 0) and returns its eax. */
-    int RemoveAt(int x, int y, uint32_t old, int arg4, int arg5);
+    int RemoveAt(int x, int y, uint32_t old, int variant, int pooled);
 
     /* 0x40E8D0 (thiscall, five arguments x, y, value, a4, a5; ret 0x14; not virtual): 0x40EFD0 (x, y, value, a4, a5, 0, 0; ret 0x1C)
        and then 0x40EB20 (x, y, value, 0; ret 0x10) run; returns the eax of 0x40EFD0 (CDecoObjects.cpp) */
-    uint32_t MarkCell(int x, int y, int value, int a4, int a5);
+    uint32_t MarkCell(int x, int y, int value, int variant, int pooled);
 
     /* the 8-byte records of the table at +0x962C (indexed by the kind, the table follows the cell arrays of ClearCells) */
     struct KindRecord {
@@ -145,7 +145,7 @@ public:
     /* 0x40E920 (thiscall, five stack arguments: x, y, kind, a4, a5; ret 0x14; returns eax): CreateObject (0x40EFD0) with
        (x, y, kind, a4, a5, 0, 0). When the object of the cell's id (ObjectStore at y * Size() + x) is a deco object whose word
        +0xC is the kind, MarkKindCells (x, y, kind, 1) runs. The result is the eax of CreateObject. */
-    int CreateObjectMarkingKind(int x, int y, int kind, int a4, int a5);
+    int CreateObjectMarkingKind(int x, int y, int kind, int variant, int pooled);
 
     /* 0x40E9D0 (thiscall, seven stack arguments: x, y, kind, variant, id, the pooled byte, stream; ret 0x1C; returns eax): CreateObject
        (0x40EFD0) with (x, y, kind, variant, pooled, id, stream), where pooled is the low byte of the sixth argument read as a flag
@@ -175,9 +175,9 @@ game::simulation::CDecoObjects *CC_THISCALL S4R_CDecoObjects_Construct(game::sim
 void CC_THISCALL S4R_CDecoObjects_EnsureObjectInfoLoaded(game::simulation::CDecoObjects *self); /* 0x40EAC0 (ret 0) */
 void CC_THISCALL S4R_CDecoObjects_RemoveObject(game::simulation::CDecoObjects *self, int id); /* 0x40EA10 (thiscall, ret 4) */
 void CC_STDCALL S4R_CDecoObjects_DeleteCellObject(int id); /* 0x40EA50 (ret 4) */
-uint32_t CC_THISCALL S4R_CDecoObjects_MarkCell(game::simulation::CDecoObjects *self, int x, int y, int value, int a4, int a5); /* 0x40E8D0 (ret 0x14) */
+uint32_t CC_THISCALL S4R_CDecoObjects_MarkCell(game::simulation::CDecoObjects *self, int x, int y, int value, int variant, int pooled); /* 0x40E8D0 (ret 0x14) */
 int32_t CC_THISCALL S4R_CDecoObjects_SetCellMarks(game::simulation::CDecoObjects *self, int x, int y, int word0C, int slot10Answer); /* 0x40FC10 (ret 0x10) */
-int32_t CC_THISCALL S4R_CDecoObjects_RemoveAt(game::simulation::CDecoObjects *self, int x, int y, uint32_t old, int arg4, int arg5); /* 0x40E9A0 (ret 0x14) */
+int32_t CC_THISCALL S4R_CDecoObjects_RemoveAt(game::simulation::CDecoObjects *self, int x, int y, uint32_t old, int variant, int pooled); /* 0x40E9A0 (ret 0x14) */
 void CC_THISCALL S4R_CDecoObjects_ReadKindRecord(game::simulation::CDecoObjects *self, uint32_t kind, uint8_t *flag, uint32_t *endA, uint32_t *endB); /* 0x40EAE0 (ret 0x10) */
 uint32_t CC_STDCALL S4R_CDecoObjects_ChooseCode(uint32_t kind, uint32_t a, uint32_t b); /* 0x40EE20 (stdcall, ret 0xC) */
 void CC_CDECL S4R_CDecoObjects_MarkLoadedKindCells(); /* 0x4E5570 */
@@ -186,7 +186,7 @@ void CC_THISCALL S4R_CDecoObjects_ClearKindCells(game::simulation::CDecoObjects 
 bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t pileFlag, uint32_t a5); /* 0x40E730 (ret 0x14) */
 int32_t CC_THISCALL S4R_CDecoObjects_RemoveCellObject(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t flag); /* 0x4105E0 (ret 0xC) */
 int32_t CC_THISCALL S4R_CDecoObjects_RemoveCellObjectWithA4(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t flag); /* 0x410690 (thiscall, three stack arguments, ret 0xC; a4 = 1) */
-int CC_THISCALL S4R_CDecoObjects_CreateObjectMarkingKind(game::simulation::CDecoObjects *self, int x, int y, int kind, int a4, int a5); /* 0x40E920 (ret 0x14) */
+int CC_THISCALL S4R_CDecoObjects_CreateObjectMarkingKind(game::simulation::CDecoObjects *self, int x, int y, int kind, int variant, int pooled); /* 0x40E920 (ret 0x14) */
 int CC_THISCALL S4R_CDecoObjects_CreateObjectByteFlag(game::simulation::CDecoObjects *self, int x, int y, int kind, int variant, int id, uint8_t pooledByte, void *stream); /* 0x40E9D0 (ret 0x1C) */
 /* 0x410E90 (cdecl, one argument: the size; ret 0): a third copy of 0x40DCD0 (the same AllocBlock on the deco pool 0x682A38) */
 void *CC_CDECL S4R_CDecoObjects_AllocBlock_410E90(int size);

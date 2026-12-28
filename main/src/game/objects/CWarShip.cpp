@@ -29,6 +29,15 @@
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 
+namespace {
+
+/* the dword global at 0x5CA4DC, added to the ship's timer (its name is not known) */
+inline const uint32_t &GlobalDwordAt5CA4DC() { return *reinterpret_cast<const uint32_t *>(0x005CA4DCu); }
+/* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
+inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(0x005D78ACu); }
+
+}
+
 /* 0x46CE80 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, see CWarShip.hpp */
 game::simulation::CWarShip *game::simulation::CWarShip::Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type,
                                                                    int32_t heading, uint32_t finished)
@@ -148,7 +157,7 @@ void game::simulation::CWarShip::Slot36()
     const uint8_t slotResult = static_cast<uint8_t>(CallHasByte6B());
     const uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
     const uint32_t threshold = timerA4
-        + *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
+        + GlobalDwordAt5CA4DC();
     if (threshold < clock) {
         LoadFromNearbyPile();
         const uint32_t object = FindNearbyMarkedObject();
@@ -191,7 +200,7 @@ uint32_t game::simulation::CWarShip::LevelTableEntry()
         const uint32_t q = (static_cast<uint32_t>(ammoCount) * 4u) / rec->ammoCapacity54;
         return WarShipLevelPick(0x0062C4F8u, q);
     }
-    const uint8_t *g = *reinterpret_cast<uint8_t **>(0x005D78ACu);
+    const uint8_t *g = RecordPointerGlobal();
     int32_t n = *reinterpret_cast<const int32_t *>(g + 8);
     if (n <= 0) {
         n = 1;

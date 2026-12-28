@@ -69,9 +69,9 @@ struct CClientList {
        AllFlagged reads) of the first client with this address. The name is a guess: the byte is written and nothing else
        is named yet. Nothing is stored when no client has the address. */
     void SetFlagByAddress(unsigned addr, uint8_t flag);
-    /* 0x572ED0 (thiscall, two stack arguments: the address and arg2, the client's f1c; ret 8; returns al, always 0): appends a
+    /* 0x572ED0 (thiscall, two stack arguments: the address and fieldAt1C, the client's f1c; ret 8; returns al, always 0): appends a
        client unless one has the address already; CClientList_Add.cpp says how the block grows */
-    bool AddClient(unsigned addr, unsigned arg2);
+    bool AddClient(unsigned addr, unsigned fieldAt1C);
 };
 static_assert(offsetof(CClientList, vtable) == 0x00, "vtable");
 static_assert(offsetof(CClientList, first) == 0x08, "first");
@@ -95,7 +95,7 @@ game::net::CClientList *CC_THISCALL S4R_CClientList_Construct(game::net::CClient
 void CC_CDECL S4R_CClientList_CopyOne(game::net::CClient *dst, const game::net::CClient *src); /* 0x5735D0 (cdecl; ret 0) */
 bool CC_THISCALL S4R_CClientList_ContainsAddress(const game::net::CClientList *self, unsigned addr); /* 0x5730C0 (ret 4) */
 int32_t CC_THISCALL S4R_CClientList_IndexOfAddress(const game::net::CClientList *self, unsigned addr); /* 0x573160 (ret 4) */
-bool CC_THISCALL S4R_CClientList_AddClient(game::net::CClientList *self, unsigned addr, unsigned arg2); /* 0x572ED0 (ret 8) */
+bool CC_THISCALL S4R_CClientList_AddClient(game::net::CClientList *self, unsigned addr, unsigned fieldAt1C); /* 0x572ED0 (ret 8) */
 void CC_THISCALL S4R_CClientList_SetFlagByAddress(game::net::CClientList *self, unsigned addr, uint8_t flag); /* 0x573200 (ret 8) */
 
 #endif

@@ -80,18 +80,18 @@ CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_DeletingDtor(CAIAgentEv
 namespace game::ai::agents {
 /* 0x505710 (ret 8): slot 1, the tick. Runs the defence evaluation of the owner (0x5123B0) and returns 0. The two
    stack arguments are not read by the original. */
-uint32_t CAIAgentEvalDefence::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentEvalDefence::Tick(uint32_t now, uint32_t budget)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)now;
+    (void)budget;
     this->owner->DefenceEvaluation();
     return 0;
 }
 } /* namespace game::ai::agents */
 
-uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(CAIAgentEvalDefence *self, uint32_t arg1, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(CAIAgentEvalDefence *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(arg1, arg2);
+    return self->Tick(now, budget);
 }
 
 namespace game::ai::agents {

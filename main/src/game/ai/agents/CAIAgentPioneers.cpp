@@ -62,9 +62,20 @@ struct PioneerWalk : game::map::NeighbourWalk {
 static_assert(sizeof(PioneerWalk) == 0x14, "PioneerWalk layout");
 
 /* the end index of the neighbour walk: the word at 0x66E5DE (zero-extended) */
+const uint16_t &NeighbourEndWord()
+{
+    return *reinterpret_cast<const uint16_t *>(0x0066E5DE);
+}
+
 int32_t NeighbourEnd()
 {
-    return static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5DE));
+    return static_cast<int32_t>(NeighbourEndWord());
+}
+
+/* the 49 ring offsets (dx, dy pairs of int32_t) of the block walk */
+const int32_t *BlockRingOffsets()
+{
+    return reinterpret_cast<const int32_t *>(0x0065E790u);
 }
 
 uint32_t Dword(const uint8_t *base, uint32_t offset)
@@ -166,7 +177,7 @@ bool CAIAgentPioneers::Refresh(int32_t *x, int32_t *y)
     const int32_t blockX = x0 >> 4;
     const int32_t blockY = y0 >> 4;
     const uint32_t blockLimit = static_cast<uint32_t>(static_cast<int32_t>(stride) >> 4);
-    const int32_t *ring = reinterpret_cast<const int32_t *>(0x0065E790u);
+    const int32_t *ring = BlockRingOffsets();
 
     bool done[49] = {};
     for (int k = 0; k < 49; ++k) {
@@ -200,10 +211,10 @@ bool CAIAgentPioneers::Refresh(int32_t *x, int32_t *y)
 }
 
 /* 0x5061A0 (ret 8): slot 1, the tick. See the file comment for the steps. */
-uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentPioneers::Tick(uint32_t unusedFirstArgument, uint32_t unusedSecondArgument)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)unusedFirstArgument;
+    (void)unusedSecondArgument;
     game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     const uint32_t player = owner.PlayerIndex();
 
@@ -313,7 +324,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
 /* hook entry points: thin thunks to the members */
 void CC_THISCALL S4R_CAIAgentPioneers_DtorBody(CAIAgentPioneers *self) { self->DtorBody(); }
 CAIAgentPioneers *CC_THISCALL S4R_CAIAgentPioneers_DeletingDtor(CAIAgentPioneers *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }
+uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t unusedFirstArgument, uint32_t unusedSecondArgument) { return self->Tick(unusedFirstArgument, unusedSecondArgument); }
 /* 0x505F70: thunk to CAIAgentPioneers::CandidateCheck (thiscall, two stack arguments, ret 8; returns bool in al) */
 bool CC_THISCALL S4R_CAIAgentPioneers_CandidateCheck(CAIAgentPioneers *self, int32_t x, int32_t y)
 {

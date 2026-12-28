@@ -15,6 +15,14 @@
 
 namespace game::statistics {
 
+namespace {
+
+const float &ConstantOne() { return GAME_VAR(const float, 0x005C71E0u); }      /* 1.0f */
+const float &PanelGraphWidth() { return GAME_VAR(const float, 0x006029F8u); }  /* 299.0f, the width of the panel graphs */
+const float &LabelColumnScale() { return GAME_VAR(const float, 0x00602A08u); } /* 1/15 as a float */
+
+} /* namespace */
+
 /* 0x5692C0 (cdecl, no arguments; ret 0). The mode 0, 1 or 2 picks the texts of the controls 0x5C6, 0x5C7 and 0x5C8 of dialog 0x4C: the
  * format 0x661570 and the literal 0x62CC10, then the text of the mode (0x39D, 0x3A0 and 0x39F, or 0x3A1 and 0x39E for modes 1 and 2:
  * the second is for control 0x5C7 and the third for 0x5C8). Then labelColumn = 15 and xScale = 299 * (1/15). */
@@ -45,7 +53,7 @@ void CLocalStatisticGraph::SetModeTexts()
         return;
     }
     labelColumn = 15;
-    xScale = static_cast<float>(*reinterpret_cast<const float *>(0x006029F8) * *reinterpret_cast<const float *>(0x00602A08));
+    xScale = static_cast<float>(PanelGraphWidth() * LabelColumnScale());
 }
 
 /* 0x569220 (cdecl, no arguments; ret 0): nothing when the text manager pointer at 0xA32A3C is null */
@@ -64,7 +72,7 @@ void CLocalStatisticGraph::SetHeaderTexts()
  * The three constants are integers, so the float compares are exact. */
 void CLocalStatisticGraph::DrawAxisMarks()
 {
-    const float width = *reinterpret_cast<const float *>(0x006029F8u); /* 299, the same float as the width of the panel graphs */
+    const float width = PanelGraphWidth(); /* 299 */
     CStatisticCurve::DrawAxisMarks(width, Height(), reinterpret_cast<const void *>(&S4R_CLocalStatisticGraph_PlotPoint));
 }
 
@@ -90,7 +98,7 @@ void CLocalStatisticGraph::RedrawRescaled()
                          "fdivs %3\n\t"
                          "fstps %0"
                          : "=m"(Instance().yScale)
-                         : "m"(Height()), "m"(*reinterpret_cast<const float *>(0x005C71E0u)),
+                         : "m"(Height()), "m"(ConstantOne()),
                            "m"(Instance().largest)
                          : "cc", "memory");
     char buf[0x40];

@@ -80,10 +80,10 @@ namespace game::ai::agents {
 /* 0x5054A0 (ret 8): slot 1, the tick. The index moves to the next player (wrapping to 1 past the last player), the
    entry of that player is evaluated (0x50A4E0), and "Evaluating player %i" is written to the second trace ring when
    it is on. Returns 0. The two stack arguments are not read by the original. */
-uint32_t CAIAgentEvaluation::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentEvaluation::Tick(uint32_t now, uint32_t budget)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)now;
+    (void)budget;
     int next = static_cast<int>(this->index) + 1;
     this->index = static_cast<uint32_t>(next);
     if (next > game::PlayerTeams::HighestPlayer())
@@ -99,7 +99,7 @@ uint32_t CAIAgentEvaluation::Tick(uint32_t arg1, uint32_t arg2)
 }
 } /* namespace game::ai::agents */
 
-uint32_t CC_THISCALL S4R_CAIAgentEvaluation_Tick(CAIAgentEvaluation *self, uint32_t arg1, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentEvaluation_Tick(CAIAgentEvaluation *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(arg1, arg2);
+    return self->Tick(now, budget);
 }

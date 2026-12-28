@@ -46,7 +46,7 @@ public:
     void Reset();  /* 0x503820 (ret 0) */
     void Load(io::stream::CMemStream &stream);  /* 0x5035D0 (slot 3, ret 8) */
     void Save(io::stream::CMemStream &stream);  /* 0x503680 (slot 4, ret 8) */
-    uint32_t Tick(uint32_t now, uint32_t arg2);  /* 0x504020 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x504020 (slot 1, ret 8) */
     uint8_t AssignAttackers(uint32_t arg);  /* 0x503B00 (ret 4) */
     int32_t CountMode3Nodes();  /* 0x503CF0 (ret 0) */
     void RemoveNodesOfMode(uint32_t mode);  /* 0x503D50 (ret 4) */
@@ -86,7 +86,7 @@ void CC_THISCALL S4R_CAIAgentAttack_Init(game::ai::agents::CAIAgentAttack *self)
 void CC_THISCALL S4R_CAIAgentAttack_Reset(game::ai::agents::CAIAgentAttack *self);                           /* 0x503820 (ret 0) */
 void CC_STDCALL S4R_CAIAgentAttack_Load(game::ai::agents::CAIAgentAttack *self, io::stream::CMemStream *stream);               /* 0x5035D0 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentAttack_Save(game::ai::agents::CAIAgentAttack *self, io::stream::CMemStream *stream);               /* 0x503680 (slot 4, ret 8) */
-uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(game::ai::agents::CAIAgentAttack *self, uint32_t now, uint32_t arg2); /* 0x504020 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(game::ai::agents::CAIAgentAttack *self, uint32_t now, uint32_t budget); /* 0x504020 (slot 1, ret 8) */
 
 /* CAIAgentAttack_Search.cpp */
 void CC_THISCALL S4R_CAIAgentAttack_SetCounters(game::ai::agents::CAIAgentAttack *self, uint32_t step, uint32_t strength); /* 0x503730 (ret 8) */

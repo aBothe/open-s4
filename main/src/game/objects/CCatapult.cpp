@@ -37,6 +37,23 @@ using game::tasks::CEntityTask;
 
 namespace game::simulation {
 
+namespace {
+
+/* the neighbour offsets of the ring scan (dx, dy bytes, four bytes per pair) at 0x66E6EC */
+inline const int8_t *NeighbourOffsetTable() { return reinterpret_cast<const int8_t *>(0x66E6ECu); }
+/* the dword table of the ratio entries (indexed by 7 - q) at 0x62C1F0 */
+inline uint32_t &RatioTableEntryAt(uint32_t index) { return *reinterpret_cast<uint32_t *>(0x62C1F0u + 4u * index); }
+/* the level table of the Viking and the other races (indexed by 4 - q) at 0x62C1DC */
+inline uint32_t &LevelTableFirstEntry() { return *reinterpret_cast<uint32_t *>(0x62C1DCu); }
+/* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
+inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(0x5D78ACu); }
+/* the byte global at 0x732BB0 added to the health step (its name is not known) */
+inline const uint8_t &HealthStepByte() { return *reinterpret_cast<const uint8_t *>(0x732BB0u); }
+/* the dword global at 0x5CB7F8 read by Slot36 (its name is not known) */
+inline const uint32_t &GlobalDwordAt5CB7F8() { return *reinterpret_cast<const uint32_t *>(0x005CB7F8u); }
+
+}
+
 /* 0x463DD0 (thiscall, one argument, not read; ret 4): virtual slot 31 */
 void CCatapult::ClearIndex(uint32_t unusedA)
 {
@@ -179,14 +196,14 @@ uint32_t game::simulation::CCatapult::FindNeighbourCell(uint32_t unusedA, uint32
     const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const int8_t *ring = reinterpret_cast<const int8_t *>(0x66E6ECu);
-    int32_t esi = start;
+    const int8_t *ring = NeighbourOffsetTable();
+    int32_t ringStep = start;
     do {
-        esi = esi % 6;
-        const int32_t r = (esi + 3) % 6;
-        const int32_t idx = 2 * r + 8;
-        const int32_t dx = ring[idx * 4];
-        const int32_t dy = ring[idx * 4 + 1];
+        ringStep = ringStep % 6;
+        const int32_t ringSlot = (ringStep + 3) % 6;
+        const int32_t ringIndex = 2 * ringSlot + 8;
+        const int32_t dx = ring[ringIndex * 4];
+        const int32_t dy = ring[ringIndex * 4 + 1];
         const int32_t nx = x + dx;
         const int32_t ny = y + dy;
         const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
@@ -202,8 +219,8 @@ uint32_t game::simulation::CCatapult::FindNeighbourCell(uint32_t unusedA, uint32
         if (found) {
             return (static_cast<uint32_t>(ny) << 16) + static_cast<uint32_t>(nx);
         }
-        esi = esi + 1;
-    } while (esi < bound);
+        ringStep = ringStep + 1;
+    } while (ringStep < bound);
     return 0;
 }
 
@@ -331,14 +348,14 @@ void game::simulation::CCatapult::Slot47()
     } else {
         const uint8_t kind = entry->type;
         if (kind == 6 || kind == 7 || kind == 8) {
-            int16_t *wa = reinterpret_cast<int16_t *>(&entry->x);
-            int16_t *wc = reinterpret_cast<int16_t *>(&entry->y);
-            if (kind == 8 && (*wc < 0 || *wa < 0)) {
+            int16_t *xWord = reinterpret_cast<int16_t *>(&entry->x);
+            int16_t *yWord = reinterpret_cast<int16_t *>(&entry->y);
+            if (kind == 8 && (*yWord < 0 || *xWord < 0)) {
                 const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
-                *wa = static_cast<int16_t>(packed & 0xFFFFu);
-                *wc = static_cast<int16_t>(static_cast<int32_t>(packed) >> 16);
+                *xWord = static_cast<int16_t>(packed & 0xFFFFu);
+                *yWord = static_cast<int16_t>(static_cast<int32_t>(packed) >> 16);
             }
-            const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(*wc) << 16) + static_cast<int32_t>(*wa));
+            const uint32_t pos = static_cast<uint32_t>((static_cast<int32_t>(*yWord) << 16) + static_cast<int32_t>(*xWord));
             const uint32_t flag = (kind == 6) ? 0x200000u : 0x100000u;
             reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(pos), flag);
         } else {
@@ -357,18 +374,18 @@ void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self)
 /* 0x463AA0 (thiscall, no arguments; ret 0): see CCatapult.hpp. */
 uint32_t game::simulation::CCatapult::RatioTableEntry()
 {
-    const VehicleTypeData *rec = typeData;
-    if (rec == nullptr) {
+    const VehicleTypeData *typeRecord = typeData;
+    if (typeRecord == nullptr) {
         return 0;
     }
-    const uint32_t divisor = rec->hitpoints;
+    const uint32_t divisor = typeRecord->hitpoints;
     if (divisor == 0) {
         return 0;
     }
-    const uint32_t v = CallGetHealth();
-    const uint32_t q = (7u * v) / divisor;
-    const uint32_t idx = (q <= 7u) ? 7u - q : 0u;
-    return *reinterpret_cast<uint32_t *>(0x62C1F0u + 4u * idx);
+    const uint32_t currentHealth = CallGetHealth();
+    const uint32_t healthStep = (7u * currentHealth) / divisor;
+    const uint32_t tableIndex = (healthStep <= 7u) ? 7u - healthStep : 0u;
+    return RatioTableEntryAt(tableIndex);
 }
 
 CC_THISCALL uint32_t S4R_CCatapult_RatioTableEntry(game::simulation::CCatapult *self)
@@ -379,39 +396,39 @@ CC_THISCALL uint32_t S4R_CCatapult_RatioTableEntry(game::simulation::CCatapult *
 }
 
 /* Entry 4 - q of the table at base (q <= 4), else entry 0: the common end of 0x4639F0. */
-static uint32_t LevelTablePick(uint32_t base, uint32_t q)
+static uint32_t LevelTablePick(uint32_t base, uint32_t quantizedLevel)
 {
-    const uint32_t idx = (q <= 4u) ? 4u - q : 0u;
-    return *reinterpret_cast<uint32_t *>(base + 4u * idx);
+    const uint32_t tableIndex = (quantizedLevel <= 4u) ? 4u - quantizedLevel : 0u;
+    return *reinterpret_cast<uint32_t *>(base + 4u * tableIndex);
 }
 
 /* 0x4639F0 (thiscall, no arguments; ret 0): see CCatapult.hpp. */
 uint32_t game::simulation::CCatapult::LevelTableEntry()
 {
-    const VehicleTypeData *rec = typeData;
-    if (rec == nullptr) {
+    const VehicleTypeData *typeRecord = typeData;
+    if (typeRecord == nullptr) {
         return 0;
     }
     if (Race() == game::RaceKind::Vikings) {
-        uint8_t *g = *reinterpret_cast<uint8_t **>(0x5D78ACu);
-        int32_t n = *reinterpret_cast<int32_t *>(g + 8);
-        if (n <= 0) {
-            n = 1;
+        uint8_t *kindRecord = RecordPointerGlobal();
+        int32_t kindCount = *reinterpret_cast<int32_t *>(kindRecord + 8);
+        if (kindCount <= 0) {
+            kindCount = 1;
         }
-        const uint32_t w = Player();
-        uint32_t r = static_cast<uint32_t>(S4R_PlayerMana(static_cast<int>(w)));
-        const uint32_t cap = static_cast<uint32_t>(n) * 40u;
+        const uint32_t playerIndex = Player();
+        uint32_t mana = static_cast<uint32_t>(S4R_PlayerMana(static_cast<int>(playerIndex)));
+        const uint32_t cap = static_cast<uint32_t>(kindCount) * 40u;
         if (cap == 0) {
-            return *reinterpret_cast<uint32_t *>(0x62C1DCu);
+            return LevelTableFirstEntry();
         }
-        if (r > cap) {
-            r = cap;
+        if (mana > cap) {
+            mana = cap;
         }
-        return LevelTablePick(0x62C1DCu, (r * 4u) / cap);
+        return LevelTablePick(0x62C1DCu, (mana * 4u) / cap);
     }
-    const uint32_t b = ammoCount;
-    const uint32_t d = rec->ammoCapacity54;
-    return LevelTablePick(0x62C1DCu, (b * 4u) / d);
+    const uint32_t ammo = ammoCount;
+    const uint32_t capacity = typeRecord->ammoCapacity54;
+    return LevelTablePick(0x62C1DCu, (ammo * 4u) / capacity);
 }
 
 CC_THISCALL uint32_t S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *self)
@@ -459,9 +476,9 @@ void game::simulation::CCatapult::AccumulateStep(uint32_t unusedA)
 {
     (void)unusedA;
     const uint32_t value = CallGetHealth();
-    const VehicleTypeData *rec = typeData;
-    if (value < rec->hitpoints) {
-        const uint8_t step = *reinterpret_cast<const uint8_t *>(0x732BB0u);
+    const VehicleTypeData *typeRecord = typeData;
+    if (value < typeRecord->hitpoints) {
+        const uint8_t step = HealthStepByte();
         health = static_cast<uint8_t>(health + step);
     }
 }
@@ -477,21 +494,21 @@ void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self,
 void game::simulation::CCatapult::Slot36()
 {
     const uint8_t *counter = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
-    const uint32_t base = *reinterpret_cast<const uint32_t *>(0x005CB7F8u);
-    const uint32_t edi = *reinterpret_cast<const uint32_t *>(counter + 0x20);
-    if (lastTickD0 + base < edi) {
+    const uint32_t base = GlobalDwordAt5CB7F8();
+    const uint32_t currentTick = *reinterpret_cast<const uint32_t *>(counter + 0x20);
+    if (lastTickD0 + base < currentTick) {
         LoadFromNeighbourPile();
         const uint32_t id = FindNearbyWord0C17();
         if (id != 0) {
             AccumulateStep(id);
         }
-        lastTickD0 = edi;
+        lastTickD0 = currentTick;
     }
-    const bool reached = edi >= readyAtTick;
+    const bool reached = currentTick >= readyAtTick;
     const uint8_t slotResult = static_cast<uint8_t>(CallHasByte6B());
     uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
     if (this->HasNoFlag(ObjectFlags::Held)) {
-        mixin.StepState(this, edi, flags);
+        mixin.StepState(this, currentTick, flags);
     }
 }
 

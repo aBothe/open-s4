@@ -24,7 +24,7 @@ public:
     CAIAgentRecruitment *Ctor();  /* 0x5066A0 (thiscall, no arguments; ret 0; returns this): the constructor */
     void DtorBody();  /* 0x5066E0 (ret 0) */
     CAIAgentRecruitment *DeletingDtor(uint32_t flags);  /* 0x5066C0 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x5066F0 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x5066F0 (slot 1, ret 8) */
 };
 }
 
@@ -32,7 +32,7 @@ public:
 game::ai::agents::CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_Ctor(game::ai::agents::CAIAgentRecruitment *self); /* 0x5066A0 (ret 0) */
 game::ai::agents::CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_DeletingDtor(game::ai::agents::CAIAgentRecruitment *self, uint32_t flags); /* 0x5066C0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentRecruitment_DtorBody(game::ai::agents::CAIAgentRecruitment *self);                                              /* 0x5066E0 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(game::ai::agents::CAIAgentRecruitment *self, uint32_t arg1, uint32_t arg2);              /* 0x5066F0 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(game::ai::agents::CAIAgentRecruitment *self, uint32_t now, uint32_t budget);              /* 0x5066F0 (slot 1, ret 8) */
 
 static_assert(offsetof(game::ai::agents::CAIAgentRecruitment, owner) == 0x24, "CAIAgentRecruitment layout");
 static_assert(offsetof(game::ai::agents::CAIAgentRecruitment, field28) == 0x28, "CAIAgentRecruitment layout");

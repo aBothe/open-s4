@@ -20,7 +20,7 @@ public:
     /* the functions; the hook thunks S4R_CAIAgentSuicideMissions_* below call these */
     void DtorBody();  /* 0x512BC0 (ret 0) */
     CAIAgentSuicideMissions *DeletingDtor(uint32_t flags);  /* 0x512BA0 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t arg2);  /* 0x5064D0 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x5064D0 (slot 1, ret 8) */
 };
 }
 
@@ -33,6 +33,6 @@ static_assert(offsetof(game::ai::agents::CAIAgentSuicideMissions, owner) == 0x24
 game::ai::agents::CAIAgentSuicideMissions *CC_THISCALL S4R_CAIAgentSuicideMissions_DeletingDtor(game::ai::agents::CAIAgentSuicideMissions *self, uint32_t flags); /* 0x512BA0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentSuicideMissions_DtorBody(game::ai::agents::CAIAgentSuicideMissions *self);                                                  /* 0x512BC0 (ret 0) */
 
-uint32_t CC_THISCALL S4R_CAIAgentSuicideMissions_Tick(game::ai::agents::CAIAgentSuicideMissions *self, uint32_t arg1, uint32_t arg2);  /* 0x5064D0 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentSuicideMissions_Tick(game::ai::agents::CAIAgentSuicideMissions *self, uint32_t now, uint32_t budget);  /* 0x5064D0 (slot 1, ret 8) */
 
 #endif

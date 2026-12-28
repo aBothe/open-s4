@@ -20,7 +20,7 @@ public:
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
     void DtorBody();  /* 0x511470 (ret 0) */
     CAIAgentDarkTribeShamans *DeletingDtor(uint32_t flags);  /* 0x511450 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t time, uint32_t arg2);  /* 0x504E10 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t time, uint32_t budget);  /* 0x504E10 (slot 1, ret 8) */
 };
 }
 
@@ -32,6 +32,6 @@ static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeShamans, owner) == 
 /* hook entry points (CAIAgentDarkTribeShamans.cpp; thiscall) */
 game::ai::darktribe::CAIAgentDarkTribeShamans *CC_THISCALL S4R_CAIAgentDarkTribeShamans_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeShamans *self, uint32_t flags); /* 0x511450 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentDarkTribeShamans_DtorBody(game::ai::darktribe::CAIAgentDarkTribeShamans *self);                                           /* 0x511470 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(game::ai::darktribe::CAIAgentDarkTribeShamans *self, uint32_t time, uint32_t arg2); /* 0x504E10 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(game::ai::darktribe::CAIAgentDarkTribeShamans *self, uint32_t time, uint32_t budget); /* 0x504E10 (slot 1, ret 8) */
 
 #endif

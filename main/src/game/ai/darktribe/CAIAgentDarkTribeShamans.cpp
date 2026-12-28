@@ -55,10 +55,10 @@ CAIAgentDarkTribeShamans *CAIAgentDarkTribeShamans::DeletingDtor(uint32_t flags)
     return this;
 }
 
-/* 0x504E10 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0 (see the header). */
-uint32_t CAIAgentDarkTribeShamans::Tick(uint32_t time, uint32_t arg2)
+/* 0x504E10 (slot 1, ret 8, thiscall; arg1 is the game time T, budget is not read). Returns 0 (see the header). */
+uint32_t CAIAgentDarkTribeShamans::Tick(uint32_t time, uint32_t budget)
 {
-    (void)arg2;
+    (void)budget;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     CAITaskForce *node = owner->group.lists[7];
     while (node != nullptr) {
@@ -103,7 +103,7 @@ CAIAgentDarkTribeShamans *CC_THISCALL S4R_CAIAgentDarkTribeShamans_DeletingDtor(
     return self->DeletingDtor(flags);
 }
 
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(CAIAgentDarkTribeShamans *self, uint32_t time, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(CAIAgentDarkTribeShamans *self, uint32_t time, uint32_t budget)
 {
-    return self->Tick(time, arg2);
+    return self->Tick(time, budget);
 }

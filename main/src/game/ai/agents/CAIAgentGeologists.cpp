@@ -102,10 +102,10 @@ void CAIAgentGeologists::FillRecord(GeoRecord *rec, uint32_t position, uint32_t 
 }
 
 /* 0x505810 (ret 8): slot 1, the tick. Returns 0x80 when the candidate list is empty, else 0. */
-uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentGeologists::Tick(uint32_t now, uint32_t budget)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)now;
+    (void)budget;
     game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     game::ai::taskforce::CAITaskForce *list = owner.items[7];
     game::ai::taskforce::CAITaskForce &candidates = owner.geologists.TaskForce();
@@ -203,7 +203,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
-uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }
+uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
 void CC_THISCALL S4R_CAIAgentGeologists_FillRecord(CAIAgentGeologists::GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex)
 {
     CAIAgentGeologists::FillRecord(rec, position, startIndex, endIndex);

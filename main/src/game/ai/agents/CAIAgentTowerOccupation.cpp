@@ -46,10 +46,10 @@ CAIAgentTowerOccupation *CAIAgentTowerOccupation::DeletingDtor(uint32_t flags)
    arguments are not read by the original.
    bug of the original kept (suspected): the comparison needs a pairing in both directions, but the only writer of pairedId
    found so far (the intruder scan) writes one direction. The intent is not decided (BUGS.md 110). */
-uint32_t CAIAgentTowerOccupation::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentTowerOccupation::Tick(uint32_t now, uint32_t budget)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)now;
+    (void)budget;
     game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     CAITaskForceMember *node = owner.towers.TaskForce().childHead;
     if (!node)
@@ -73,4 +73,4 @@ uint32_t CAIAgentTowerOccupation::Tick(uint32_t arg1, uint32_t arg2)
 /* hook entry points: thin thunks to the members */
 void CC_THISCALL S4R_CAIAgentTowerOccupation_DtorBody(CAIAgentTowerOccupation *self) { self->DtorBody(); }
 CAIAgentTowerOccupation *CC_THISCALL S4R_CAIAgentTowerOccupation_DeletingDtor(CAIAgentTowerOccupation *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentTowerOccupation_Tick(CAIAgentTowerOccupation *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }
+uint32_t CC_THISCALL S4R_CAIAgentTowerOccupation_Tick(CAIAgentTowerOccupation *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }

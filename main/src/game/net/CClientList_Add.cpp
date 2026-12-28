@@ -4,7 +4,7 @@
 using game::net::CClient;
 using game::net::CClientList;
 
-/* 0x572ED0 (thiscall, two stack arguments: the address and arg2, which becomes the client's f1c; ret 8; returns al, which
+/* 0x572ED0 (thiscall, two stack arguments: the address and fieldAt1C, which becomes the client's f1c; ret 8; returns al, which
    is always 0). The four callers of the original (0x577808, 0x577C77, 0x57A488, 0x57A914) do not read the result.
    Nothing is added when a client has the address already. Otherwise a temporary client is built (CClient::Construct) and
    appended as the vector insert at its end does it:
@@ -14,13 +14,13 @@ using game::net::CClientList;
      are set (first = the new block, last = after the new client, capacityEnd = the block's end).
    The temporary's destructor (the vtable only) runs last, on both paths. The original's SEH frame only runs on unwinding
    and is not ported. The tail copies of the original's insert are empty for an append and are left out. */
-bool CClientList::AddClient(unsigned addr, unsigned arg2)
+bool CClientList::AddClient(unsigned addr, unsigned fieldAt1C)
 {
     if (ContainsAddress(addr))
         return false;
 
     CClient candidate;
-    candidate.Construct(addr, arg2);
+    candidate.Construct(addr, fieldAt1C);
 
     CClient *const oldFirst = first;
     CClient *const oldLast = last;
@@ -50,9 +50,9 @@ bool CClientList::AddClient(unsigned addr, unsigned arg2)
     return false;
 }
 
-bool CC_THISCALL S4R_CClientList_AddClient(CClientList *self, unsigned addr, unsigned arg2)
+bool CC_THISCALL S4R_CClientList_AddClient(CClientList *self, unsigned addr, unsigned fieldAt1C)
 {
-    const bool result = self->AddClient(addr, arg2);
+    const bool result = self->AddClient(addr, fieldAt1C);
     S4R_NO_TAIL_JUMP();
     return result;
 }

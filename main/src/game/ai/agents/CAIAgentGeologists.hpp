@@ -37,12 +37,12 @@ public:
     /* 0x505620 (ret 8): the next cell of the record's table walk; the cell goes to the two outputs (both 0 when none) */
     static bool NextCell(GeoRecord *rec, uint32_t *x, uint32_t *y);
 
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x505810 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x505810 (slot 1, ret 8) */
 };
 }
 
 /* hook entry point (the rebuilt code of CAIAgentGeologists.cpp; thiscall) */
-uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(game::ai::agents::CAIAgentGeologists *self, uint32_t arg1, uint32_t arg2); /* 0x505810 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(game::ai::agents::CAIAgentGeologists *self, uint32_t now, uint32_t budget); /* 0x505810 (slot 1, ret 8) */
 void CC_THISCALL S4R_CAIAgentGeologists_FillRecord(game::ai::agents::CAIAgentGeologists::GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex); /* 0x5055D0 (ret 0xC) */
 bool CC_THISCALL S4R_CAIAgentGeologists_NextCell(game::ai::agents::CAIAgentGeologists::GeoRecord *rec, uint32_t *x, uint32_t *y); /* 0x505620 (ret 8) */
 

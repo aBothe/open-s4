@@ -34,6 +34,9 @@ using msvc6::CatchAllFrame;
 namespace game::net {
 namespace {
 
+/* the product id of the game (0xA31AE8); the ProductID line of the ini file must carry its low byte */
+const uint32_t &ProductIdGlobal() { return GAME_VAR(const uint32_t, 0x00A31AE8u); }
+
 /* A string constant of the executable, by its address (the keys, the messages and the BBSupport expressions below). */
 const char *Text(uintptr_t address)
 {
@@ -331,7 +334,7 @@ bool CGameHost::LoadIni(const char *iniName)
             ReportIniFailure(0x502, 0x006634B8);
         }
         const uint32_t productId = static_cast<uint32_t>(crt_strtol(value + 10, &numberEnd, 10)) & 0xFF;
-        if (productId != *reinterpret_cast<const uint32_t *>(0x00A31AE8)) {
+        if (productId != ProductIdGlobal()) {
             S4R_Trace(Text(0x00663468), static_cast<int>(productId)); /* "...Wrong Product ID %d!" */
             ReportIniFailure(0x50C, 0x00663380);
         }

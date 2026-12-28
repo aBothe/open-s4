@@ -634,13 +634,20 @@ void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip
 }
 
 
+namespace {
+
+/* the dword global at 0x5CA4DC added to the timer (its name is not known; the same global as CWarShip reads) */
+inline const uint32_t &GlobalDwordAt5CA4DC() { return *reinterpret_cast<const uint32_t *>(0x005CA4DCu); }
+
+}
+
 /* 0x468C00 (slot 36): see CTransportShip.hpp. The clock and the interval are read as the original reads them; the kind byte is
    read again after the walk, because the walk can change it (AdvanceWalkResult). */
 void game::simulation::CTransportShip::StepTimerAndWalker()
 {
     const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     const uint32_t timer = timerA4;
-    const uint32_t interval = *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
+    const uint32_t interval = GlobalDwordAt5CA4DC();
     if (timer + interval < clock) {
         const uint32_t id = FindNearbyMarkedObject();
         if (id != 0) {

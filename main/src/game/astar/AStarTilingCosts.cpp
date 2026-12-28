@@ -75,13 +75,23 @@ int CC_FASTCALL TileDistanceFast(unsigned a, unsigned b)
     return TileDistance(a, b);
 }
 
+/* the cell pointer of the path finder's tables (0x81FE0C) and the mode value of the distance (0x81FE28) */
+inline uint32_t &CellTableBase()
+{
+    return *reinterpret_cast<uint32_t *>(0x0081FE0C);
+}
+inline uint32_t &DistanceMode()
+{
+    return *reinterpret_cast<uint32_t *>(0x0081FE28);
+}
+
 /* 0x518F80 (fastcall, a in ecx, b in edx; ret 0): the distance, scaled by the difference of two table words at the cell of a */
 int CC_FASTCALL TileDistanceScaled(unsigned a, unsigned b)
 {
     int d = TileDistance(a, b);
     const game::map::MapPosition pos = TilePos(a);
     uint32_t index = LevelIndex(pos);
-    uint32_t base = *reinterpret_cast<uint32_t *>(0x0081FE0C);
+    uint32_t base = CellTableBase();
     uint32_t esi = index + base + index * 8;   /* lea ecx,[ecx+eax*8]; esi += ecx */
     uint32_t word1 = static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[esi]);
     uint32_t word2 = static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[index * 9]);
@@ -96,7 +106,7 @@ int CC_FASTCALL TileDistanceScaled(unsigned a, unsigned b)
 int CC_FASTCALL TileDistanceMode(unsigned a, unsigned b)
 {
     int d = TileDistance(a, b);
-    uint32_t mode = *reinterpret_cast<uint32_t *>(0x0081FE28);
+    uint32_t mode = DistanceMode();
     if ((TileFlags(b) & 0xF) == mode)
         return d >> 1;
     uint32_t index = LevelIndex(TileRecordPos(b));

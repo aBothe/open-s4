@@ -246,9 +246,9 @@ bool CSoundManager::OpenSoundFiles()
         snd->vbaseVptr = VTBL_IFileEx;
         S4R_CFile_ctor(&snd->file);
         snd->file.vptr = VTBL_CFileEx;
-        int vb         = snd->vbptr[1];
-        *(const void **)((char *)&snd->vbptr + vb) = VTBL_CFileEx_IFileEx;
-        *(int *)((char *)&snd->vbptr + vb - 4)     = vb - 0x20;
+        int vbaseOffset = snd->vbptr[1];
+        *(const void **)((char *)&snd->vbptr + vbaseOffset) = VTBL_CFileEx_IFileEx;
+        *(int *)((char *)&snd->vbptr + vbaseOffset - 4)     = vbaseOffset - 0x20;
         snd->file.isTextMode = 1;
         snd->mappingHandle = 0;
         snd->mappedView    = 0;
@@ -286,11 +286,11 @@ bool CSoundManager::OpenSoundFiles()
 /* 0x4F35B0: master * a * b * c / 1e6 (four factors of 0..100), clamped to the engine's 0..127 */
 int CSoundManager::CalcVolume(int a, int b, int c)
 {
-    int v = (int)((unsigned)m_masterVolume * (unsigned)a * (unsigned)b * (unsigned)c);
-    int r = MulFtol(v, kVolumeScale);
-    if (r > 0x7F)
+    int product = (int)((unsigned)m_masterVolume * (unsigned)a * (unsigned)b * (unsigned)c);
+    int scaled = MulFtol(product, kVolumeScale);
+    if (scaled > 0x7F)
         return 0x7F;
-    return r < 0 ? 0 : r;
+    return scaled < 0 ? 0 : scaled;
 }
 
 // Origin (inferred): compiler-generated from ordinary C++: fild/fmul/fadd with _ftol in 0x4F4B20
@@ -310,11 +310,11 @@ void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
         *pan    = 0x7F;
         return;
     }
-    int w  = engine::IGfxEngine::Current()->GetOutputWidth();
-    int h  = engine::IGfxEngine::Current()->GetOutputHeight();
-    int dx = (w >> 1) - sx, dy = (h >> 1) - sy;
+    int outputWidth  = engine::IGfxEngine::Current()->GetOutputWidth();
+    int outputHeight = engine::IGfxEngine::Current()->GetOutputHeight();
+    int dx = (outputWidth >> 1) - sx, dy = (outputHeight >> 1) - sy;
     /* 100 at the screen centre, 0 at the corners */
-    *volume = 100 - (dy * dy + dx * dx) * 100 / ((h * h + w * w) >> 2);
+    *volume = 100 - (dy * dy + dx * dx) * 100 / ((outputHeight * outputHeight + outputWidth * outputWidth) >> 2);
     /* scaled with the zoom: (int)(zoom + 20) */
     const double zoomScale = game::states::game::CStateGame::Current()->ZoomScale();
     int zoom;
@@ -325,7 +325,7 @@ void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
                      : [z] "m"(zoomScale), [k] "m"(*kZoomBase), [ftol] "m"(kFtol)
                      : "edx", "ecx", "st", "memory");
     *volume = MulFtol(*volume * zoom, kPercent);
-    *pan    = sx * 127 / w;
+    *pan    = sx * 127 / outputWidth;
     /* quirk of the original kept: the sound volume is applied twice here (and once more in PlaySoundFX) */
     *volume = CalcVolume(m_soundVolume, *volume, m_soundVolume);
 }
@@ -650,9 +650,9 @@ void CSoundManager::Update()
     if (!engine::ISoundEngine::Current())
         return;
     int mapX, mapY;
-    int h = engine::IGfxEngine::Current()->GetOutputHeight();
-    int w = engine::IGfxEngine::Current()->GetOutputWidth();
-    engine::IGfxEngine::Current()->GetClosestMapPoint(w >> 1, h >> 1, mapX, mapY);
+    int outputHeight = engine::IGfxEngine::Current()->GetOutputHeight();
+    int outputWidth = engine::IGfxEngine::Current()->GetOutputWidth();
+    engine::IGfxEngine::Current()->GetClosestMapPoint(outputWidth >> 1, outputHeight >> 1, mapX, mapY);
     const game::map::MapSector *sector = game::map::MapSector::At(static_cast<uint32_t>(mapX >> 4), static_cast<uint32_t>(mapY >> 4));
     int            volume, pan;
     CalcPosition(mapX, mapY, &volume, &pan);

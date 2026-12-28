@@ -29,7 +29,7 @@ public:
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
     void DtorBody();  /* 0x511510 (ret 0) */
     CAIAgentDarkTribeManakopterHalls *DeletingDtor(uint32_t flags);  /* 0x5114F0 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t time, uint32_t arg2);  /* 0x505250 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t time, uint32_t budget);  /* 0x505250 (slot 1, ret 8) */
     void Load(io::stream::CMemStream &stream);  /* 0x505320 (slot 3, ret 8) */
     void Save(io::stream::CMemStream &stream);  /* 0x505370 (slot 4, ret 8) */
 };
@@ -44,7 +44,7 @@ static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls, st
 /* hook entry points (CAIAgentDarkTribeManakopterHalls.cpp) */
 game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, uint32_t flags); /* 0x5114F0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self);                  /* 0x511510 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t arg2); /* 0x505250 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t budget); /* 0x505250 (slot 1, ret 8) */
 void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, io::stream::CMemStream *stream);       /* 0x505320 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Save(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, io::stream::CMemStream *stream);       /* 0x505370 (slot 4, ret 8) */
 

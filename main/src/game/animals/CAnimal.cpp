@@ -160,50 +160,50 @@ static game::tasks::CEntityTask MakeTask(uint8_t type, uint8_t value, uint16_t i
 /* 0x416D10 (cdecl, two arguments) */
 void AddKindTasks(CAnimal *animal, int kind)
 {
-    uint16_t uVar1;
+    uint16_t mainJob;
     uint16_t p1;
     uint16_t p2;
-    int iVar2 = -1;
+    int extraJob = -1;
     switch (kind) {
-    case 1:  uVar1 = 2;    p1 = 1;    p2 = 2;    iVar2 = 3;    break;
-    case 2:  uVar1 = 5;    p1 = 4;    p2 = 5;    break;
-    case 3:  uVar1 = 7;    p1 = 6;    p2 = 7;    break;
-    case 4:  uVar1 = 9;    p1 = 8;    p2 = 9;    iVar2 = 0xB;  break;
-    case 5:  uVar1 = 0xD;  p1 = 0xC;  p2 = 0xD;  iVar2 = 0xF;  break;
-    case 6:  uVar1 = 0x11; p1 = 0x10; p2 = 0x11; break;
-    case 7:  uVar1 = 0x13; p1 = 0x12; p2 = 0x13; break;
-    case 8:  uVar1 = 0x15; p1 = 0x14; p2 = 0x15; break;
-    case 9:  uVar1 = 0x17; p1 = 0x16; p2 = 0x17; iVar2 = 0x18; break;
-    case 0xD: uVar1 = 0x1D; p1 = 0x1E; p2 = 0x1D; break;
-    case 0xE: uVar1 = 0x22; p1 = 0x23; p2 = 0x22; break;
-    case 0x10: uVar1 = 0x26; p1 = 0x25; p2 = 0x26; iVar2 = 0x27; break;
-    case 0x11: uVar1 = 0x28; p1 = 0x29; p2 = 0x28; break;
+    case 1:  mainJob = 2;    p1 = 1;    p2 = 2;    extraJob = 3;    break;
+    case 2:  mainJob = 5;    p1 = 4;    p2 = 5;    break;
+    case 3:  mainJob = 7;    p1 = 6;    p2 = 7;    break;
+    case 4:  mainJob = 9;    p1 = 8;    p2 = 9;    extraJob = 0xB;  break;
+    case 5:  mainJob = 0xD;  p1 = 0xC;  p2 = 0xD;  extraJob = 0xF;  break;
+    case 6:  mainJob = 0x11; p1 = 0x10; p2 = 0x11; break;
+    case 7:  mainJob = 0x13; p1 = 0x12; p2 = 0x13; break;
+    case 8:  mainJob = 0x15; p1 = 0x14; p2 = 0x15; break;
+    case 9:  mainJob = 0x17; p1 = 0x16; p2 = 0x17; extraJob = 0x18; break;
+    case 0xD: mainJob = 0x1D; p1 = 0x1E; p2 = 0x1D; break;
+    case 0xE: mainJob = 0x22; p1 = 0x23; p2 = 0x22; break;
+    case 0x10: mainJob = 0x26; p1 = 0x25; p2 = 0x26; extraJob = 0x27; break;
+    case 0x11: mainJob = 0x28; p1 = 0x29; p2 = 0x28; break;
     default:
         /* bug of the original kept: the animal's pointer is used as the job id of the first two tasks */
-        uVar1 = (uint16_t)(uintptr_t)animal;
+        mainJob = (uint16_t)(uintptr_t)animal;
         p1 = (uint16_t)(uintptr_t)animal;
         p2 = (uint16_t)kind;
         break;
     }
 
-    game::tasks::CEntityTask t = MakeTask(0x11, 1, uVar1);
+    game::tasks::CEntityTask t = MakeTask(0x11, 1, mainJob);
     AppendTask(animal, &t);
 
     uint8_t v = JobCount(p1);
     t = MakeTask(0x10, v, p1);
     AppendTask(animal, &t);
 
-    v = JobCount(uVar1);
-    t = MakeTask(6, v, uVar1);
+    v = JobCount(mainJob);
+    t = MakeTask(6, v, mainJob);
     AppendTask(animal, &t);
 
     v = JobCount(p2);
     t = MakeTask(6, v, p2);
     AppendTask(animal, &t);
 
-    if (iVar2 != -1) {
-        v = JobCount(iVar2);
-        t = MakeTask(0x1B, v, (uint16_t)iVar2);
+    if (extraJob != -1) {
+        v = JobCount(extraJob);
+        t = MakeTask(0x1B, v, (uint16_t)extraJob);
         AppendTask(animal, &t);
     }
 }

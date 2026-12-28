@@ -97,11 +97,11 @@ static uint32_t AttackGateDivisor(void)
     static bool readDone = false;
     if (!readDone) {
         readDone = true;
-        char v[16];
-        if (GetEnvironmentVariableA("S4REBUILD_ATTACK_GATE_DIV", v, sizeof v)) {
-            int n = atoi(v);
-            if (n > 0)
-                divisor = static_cast<uint32_t>(n);
+        char environmentValue[16];
+        if (GetEnvironmentVariableA("S4REBUILD_ATTACK_GATE_DIV", environmentValue, sizeof environmentValue)) {
+            int parsedDivisor = atoi(environmentValue);
+            if (parsedDivisor > 0)
+                divisor = static_cast<uint32_t>(parsedDivisor);
         }
     }
     return divisor;
@@ -115,9 +115,9 @@ static bool AttackGateOff(void)
     static bool readDone = false;
     if (!readDone) {
         readDone = true;
-        char v[16];
-        if (GetEnvironmentVariableA("S4REBUILD_ATTACK_GATE_OFF", v, sizeof v))
-            off = (v[0] == '1' && v[1] == '\0');
+        char environmentValue[16];
+        if (GetEnvironmentVariableA("S4REBUILD_ATTACK_GATE_OFF", environmentValue, sizeof environmentValue))
+            off = (environmentValue[0] == '1' && environmentValue[1] == '\0');
     }
     return off;
 }

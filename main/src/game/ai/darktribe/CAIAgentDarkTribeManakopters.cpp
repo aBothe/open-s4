@@ -39,11 +39,11 @@ CAIAgentDarkTribeManakopters *CAIAgentDarkTribeManakopters::DeletingDtor(uint32_
 }
 
 /* 0x511480 (slot 1, ret 8, thiscall): the original stub, mov eax, 1; ret 8. The arguments are not read. */
-uint32_t CAIAgentDarkTribeManakopters::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentDarkTribeManakopters::Tick(uint32_t now, uint32_t budget)
 {
     (void)this;
-    (void)arg1;
-    (void)arg2;
+    (void)now;
+    (void)budget;
     return 1;
 }
 
@@ -60,7 +60,7 @@ CAIAgentDarkTribeManakopters *CC_THISCALL S4R_CAIAgentDarkTribeManakopters_Delet
     return self->DeletingDtor(flags);
 }
 
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopters_Tick(CAIAgentDarkTribeManakopters *self, uint32_t arg1, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopters_Tick(CAIAgentDarkTribeManakopters *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(arg1, arg2);
+    return self->Tick(now, budget);
 }

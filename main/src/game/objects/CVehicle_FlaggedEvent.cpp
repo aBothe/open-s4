@@ -45,16 +45,16 @@ using SendFive = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint3
 
 } /* namespace */
 
-/* 0x469EA0 (thiscall, arg4 and arg5 on the stack, ret 8). arg4 is an object id (the table 0x738A4C); arg5 is a packed position.
+/* 0x469EA0 (thiscall, targetObjectId and packedPosition on the stack, ret 8). targetObjectId is an object id (the table 0x738A4C); packedPosition is a packed position.
    The original's order of the sends is kept: the sender's slot 6 or 4 first (its eax becomes the base of the next arguments),
    then a second slot 4 send when arg40 is not 0, then the manager's slot 3 send when the target's flag 0x2000000 is set. */
-void CVehicle::FlaggedEvent(uint32_t arg4, uint32_t arg5)
+void CVehicle::FlaggedEvent(uint32_t targetObjectId, uint32_t packedPosition)
 {
     CLogic *const logic = CLogic::Current();
     void *const sender = logic->effects;
     const VehicleTypeData *const info = typeData;
-    const uint32_t x = arg5 & 0xFFFFu;
-    const int32_t y = static_cast<int32_t>(arg5) >> 16;
+    const uint32_t x = packedPosition & 0xFFFFu;
+    const int32_t y = static_cast<int32_t>(packedPosition) >> 16;
 
     /* the first send: slot 4 for race 1 of kind 4, else slot 6 (the vehicle's own position is its second argument) */
     uint32_t sendResult;
@@ -62,7 +62,7 @@ void CVehicle::FlaggedEvent(uint32_t arg4, uint32_t arg5)
         sendResult = static_cast<uint32_t>(logic->effects->CallPlaceResourceEntry(0x17, 0, static_cast<int32_t>(x), static_cast<int32_t>(x), 1, 0, 1));
     } else {
         const uint32_t ownPos = *reinterpret_cast<const uint32_t *>(&pos);
-        sendResult = reinterpret_cast<SendSix>(VFUNC(sender, 6))(sender, info->arg3C, ownPos, arg5, 1u, 0u, 0u);
+        sendResult = reinterpret_cast<SendSix>(VFUNC(sender, 6))(sender, info->arg3C, ownPos, packedPosition, 1u, 0u, 0u);
     }
     const uint32_t next = sendResult + 1u; /* the original's ebx + 1 */
 
@@ -77,20 +77,20 @@ void CVehicle::FlaggedEvent(uint32_t arg4, uint32_t arg5)
     const int32_t dmg = (product + 0x7F) >> 8;
 
     /* the target (the object of the id in the object table) must have the flag 0x2000000 */
-    ObjectBase *const target = CObjectList::Instance()[arg4];
+    ObjectBase *const target = CObjectList::Instance()[targetObjectId];
     if ((static_cast<uint32_t>(target->flags) & 0x02000000u) != 0) {
         void *const manager = logic->objectAt20;
         const uint32_t dmgOut = dmg != 0 ? static_cast<uint32_t>(dmg) : 1u;
         const uint32_t owner = Player(); /* the original's eax here is the owner nibble of this vehicle */
-        reinterpret_cast<SendFive>(VFUNC(manager, 3))(manager, 2u, next, arg4, dmgOut, owner);
+        reinterpret_cast<SendFive>(VFUNC(manager, 3))(manager, 2u, next, targetObjectId, dmgOut, owner);
     }
 }
 
 } /* namespace game::simulation */
 
 /* 0x469EA0 */
-void CC_THISCALL S4R_CVehicle_FlaggedEvent(game::simulation::CVehicle *self, uint32_t arg4, uint32_t arg5)
+void CC_THISCALL S4R_CVehicle_FlaggedEvent(game::simulation::CVehicle *self, uint32_t targetObjectId, uint32_t packedPosition)
 {
-    self->FlaggedEvent(arg4, arg5);
+    self->FlaggedEvent(targetObjectId, packedPosition);
     S4R_NO_TAIL_JUMP();
 }

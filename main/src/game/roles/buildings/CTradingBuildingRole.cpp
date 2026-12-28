@@ -455,14 +455,19 @@ int CTradingBuildingRole::KindSlot28()
 
 namespace {
 
+/* the init guard byte of the icon node pool (bit 0 set once the pool is initialised) at 0xA340FD */
+inline uint8_t &IconNodePoolGuardByte() { return *reinterpret_cast<uint8_t *>(0x00A340FD); }
+/* the pair table of the trade piles (the ids and values of slot 10 and 15) at 0x794674 */
+inline uint8_t *TradePairTable() { return reinterpret_cast<uint8_t *>(0x00794674); }
+
 /* the pool of the icon nodes (0xA34540) for slot 12 and slot 3: the guard is bit 0 of the byte at 0xA340FD (the walk of
  * TSparseMapU8 uses 0xA340FC, so the two pools are not initialised by each other). The first free runs the pool init 0x4036E0
  * (perChunk 0x10, debug 0) and the atexit 0x4036C0. */
 void FreeIconNodeTrading(util::TSparseMapU8::Node *node)
 {
-    uint8_t guard = *reinterpret_cast<const uint8_t *>(0x00A340FD);
+    uint8_t guard = IconNodePoolGuardByte();
     if ((guard & 1) == 0) {
-        *reinterpret_cast<uint8_t *>(0x00A340FD) = static_cast<uint8_t>(guard | 1);
+        IconNodePoolGuardByte() = static_cast<uint8_t>(guard | 1);
         /* BlockPool::Init with the block size 12, perChunk 0x10, debug 0 */
         util::TSparseMapU8::Nodes().Init(12u, 0x10, 0);
         /* 0x5B0204 (cdecl atexit) with the pool's dtor 0x4036C0 */
@@ -2964,7 +2969,7 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
     }
 
     /* the trade piles (the ids at +0x264 to +0x268): slot 10 of a pile is the test; both values are kept in the pairs */
-    uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x00794674);
+    uint8_t *const pairs = TradePairTable();
     for (uint32_t i = 0; pileIds != nullptr && i < TradingListCount(pileIds, pileEnd); ++i) {
         game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[pileIds[i]];
         game::simulation::CPile *const trade = static_cast<game::simulation::CPile *>(pile);

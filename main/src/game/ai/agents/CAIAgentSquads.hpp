@@ -37,7 +37,7 @@ public:
     CAIAgentSquads *Ctor();  /* 0x506DD0 (ret 0) */
     void DtorBody();  /* 0x506E10 (ret 0) */
     CAIAgentSquads *DeletingDtor(uint32_t flags);  /* 0x506DF0 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x506F80 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t unusedFirstArgument, uint32_t unusedSecondArgument);  /* 0x506F80 (slot 1, ret 8) */
 };
 }
 
@@ -50,7 +50,7 @@ static_assert(offsetof(game::ai::agents::CAIAgentSquads, owner) == 0x24, "CAIAge
 game::ai::agents::CAIAgentSquads *CC_THISCALL S4R_CAIAgentSquads_Ctor(game::ai::agents::CAIAgentSquads *self);                                  /* 0x506DD0 (ret 0) */
 game::ai::agents::CAIAgentSquads *CC_THISCALL S4R_CAIAgentSquads_DeletingDtor(game::ai::agents::CAIAgentSquads *self, uint32_t flags);        /* 0x506DF0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentSquads_DtorBody(game::ai::agents::CAIAgentSquads *self);                                                  /* 0x506E10 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(game::ai::agents::CAIAgentSquads *self, uint32_t arg1, uint32_t arg2);                   /* 0x506F80 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(game::ai::agents::CAIAgentSquads *self, uint32_t unusedFirstArgument, uint32_t unusedSecondArgument);                   /* 0x506F80 (slot 1, ret 8) */
 void CC_THISCALL S4R_CAIAgentSquads_AttachMembers(game::ai::agents::CAIAgentSquads *self, uint32_t slot, uint32_t typeIndex, uint32_t limit); /* 0x506E20 (ret 12) */
 void CC_THISCALL S4R_CAIAgentSquads_LinkNodes(game::ai::agents::CAIAgentSquads *self, uint32_t slot);                                 /* 0x506F00 (ret 4) */
 

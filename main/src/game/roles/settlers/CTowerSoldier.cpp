@@ -191,6 +191,20 @@ uint8_t CTowerSoldier::Release(game::simulation::ObjectBase *settler, int value)
     return 0;
 }
 
+namespace {
+
+/* the neighbour offsets of the ring (dx, dy bytes, four bytes per pair) at 0x66E6EC */
+inline const int8_t &NeighbourOffsetDx(uint32_t index) { return *reinterpret_cast<const int8_t *>(0x0066E6ECu + 4u * index); }
+inline const int8_t &NeighbourOffsetDy(uint32_t index) { return *reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * index); }
+/* the goal byte of a goal index (44 bytes per entry, the byte at +3) in the goal table at 0x72E148 */
+inline const uint8_t &GoalTableByte(uint32_t goalIndex) { return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E14Bu + 44u * goalIndex)); }
+/* the dword global at 0x731E30 that the neighbour case adds the goal byte to (its name is not known) */
+inline const uint32_t &GlobalDwordAt731E30() { return *reinterpret_cast<const uint32_t *>(0x00731E30); }
+/* the dword of a player's block at 0x7964F8 (4392 bytes per owner) */
+inline const uint32_t &OwnerBlockDword(uint32_t owner) { return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007964F8u + 4392u * owner)); }
+
+}
+
 /* 0x45F230 (cdecl; two arguments: the player index, the position (x in the low word, y in the high word, signed); ret: the
    id of the object found, or 0). The six neighbours of the position are tried in order (the offsets at 0x66E6F0, dx then dy
    as int8). A neighbour is skipped when the cell's flags have bit 0 set (blocked), when its object id is 0, when the
@@ -289,8 +303,8 @@ int FindRivalTarget(int group, map::MapPosition pos)
     const uint16_t *cellIds = ::game::map::Landscape::Get().CellWords();
     const uint16_t *cellTiles = game::map::Landscape::Get().TerritoryIndex();
     for (uint32_t n = first; n <= last; ++n) {
-        const int dx = *reinterpret_cast<const int8_t *>(0x0066E6EC + 4 * n);
-        const int dy = *reinterpret_cast<const int8_t *>(0x0066E6ED + 4 * n);
+        const int dx = NeighbourOffsetDx(n);
+        const int dy = NeighbourOffsetDy(n);
         if (game::map::HexDistance(dx, dy) > 20)
             continue;
         const int cell = (x + dx) + (y + dy) * width;
@@ -500,7 +514,7 @@ static uint32_t SettlerGoalIndex(const game::simulation::ObjectBase *s)
 
 static uint8_t SettlerGoalByte(const game::simulation::ObjectBase *s)
 {
-    return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E14Bu + 44u * SettlerGoalIndex(s)));
+    return GoalTableByte(SettlerGoalIndex(s));
 }
 
 /* the sender block of the state machine (0x45EC3C; 0x45ED4D): the building-table values for the target's and the settler's
@@ -529,7 +543,7 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
 {
     const uint8_t settlerGoalByte = SettlerGoalByte(settler);
     self.taskObjectId = static_cast<uint16_t>(found);
-    self.byte2F = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x00731E30) + settlerGoalByte);
+    self.byte2F = static_cast<uint8_t>(GlobalDwordAt731E30() + settlerGoalByte);
     ISettlerRole::MovingOf(settler).heading = static_cast<game::map::Heading>(self.byte2E);
     game::roles::GoalTable::SendIndexed(settler, 2);
     if (ISettlerRole::MovingOf(settler).FlagClass() == 3)
@@ -620,7 +634,7 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *target = CObjectList::Instance()[taskObjectId];
         if (target != nullptr && target->HasFlag(ObjectFlags::Bit25)) {
             const uint32_t owner = MovingOf(settler).Player();
-            const uint32_t tableValue = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007964F8u + 4392u * owner));
+            const uint32_t tableValue = OwnerBlockDword(owner);
             const int notifyValue = static_cast<int>(tableValue * byte2F + 0x7F) >> 8;
             const uint32_t targetOwner = target->Player();
             if (targetOwner == static_cast<uint32_t>(::game::CPlayerManager::LocalPlayer())) {

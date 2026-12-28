@@ -103,9 +103,9 @@ int Draw::SetupView(uint32_t arg2, ViewFrame &f)
     f.width = W;
 
     /* 0x18C23201..0x18C2322E: the column argument and the row range */
-    int32_t quot = ((int32_t)((uint32_t)RenderConfig().height << 16) + offX) / offX;   /* eax */
-    int32_t arg = (int32_t)arg2;
-    int32_t rowsEnd = quot + arg + 2;                          /* ecx */
+    int32_t quotient = ((int32_t)((uint32_t)RenderConfig().height << 16) + offX) / offX;   /* eax */
+    int32_t columnArgument = (int32_t)arg2;
+    int32_t rowsEnd = quotient + columnArgument + 2;           /* ecx */
     f.colStart = -(W / 2);
     f.rowStart = W / 2;
     int32_t stride = MapStride();

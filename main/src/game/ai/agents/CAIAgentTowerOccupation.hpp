@@ -20,7 +20,7 @@ public:
     /* the functions; the hook thunks S4R_CAIAgentTowerOccupation_* below call these */
     void DtorBody();  /* 0x512B90 (ret 0) */
     CAIAgentTowerOccupation *DeletingDtor(uint32_t flags);  /* 0x512B70 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x506460 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x506460 (slot 1, ret 8) */
 };
 }
 
@@ -32,6 +32,6 @@ static_assert(offsetof(game::ai::agents::CAIAgentTowerOccupation, owner) == 0x24
 /* hook entry points (the rebuilt code of CAIAgentTowerOccupation.cpp; thiscall) */
 game::ai::agents::CAIAgentTowerOccupation *CC_THISCALL S4R_CAIAgentTowerOccupation_DeletingDtor(game::ai::agents::CAIAgentTowerOccupation *self, uint32_t flags); /* 0x512B70 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentTowerOccupation_DtorBody(game::ai::agents::CAIAgentTowerOccupation *self);                                                  /* 0x512B90 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentTowerOccupation_Tick(game::ai::agents::CAIAgentTowerOccupation *self, uint32_t arg1, uint32_t arg2);                  /* 0x506460 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentTowerOccupation_Tick(game::ai::agents::CAIAgentTowerOccupation *self, uint32_t now, uint32_t budget);                  /* 0x506460 (slot 1, ret 8) */
 
 #endif

@@ -106,6 +106,35 @@ static inline bool IsVehicle(const ObjectBase &obj)
 }
 static void RegisterWithFlag(uint8_t flag69, const void *fn, const void *info);
 
+/* the raw globals and tables the handlers read or write (addresses in the names; their meaning is not known yet) */
+static inline uint32_t &GlobalDwordAt7943D4() { return *reinterpret_cast<uint32_t *>(0x007943D4u); }
+static inline const int32_t &GlobalInt32At7943A0() { return *reinterpret_cast<const int32_t *>(0x007943A0u); }
+static inline const uint32_t &GlobalDwordAt7943AC(uint32_t index) { return *reinterpret_cast<const uint32_t *>(0x007943ACu + 8u * index); }
+static inline const uint32_t &GlobalDwordAt7943A8(uint32_t index) { return *reinterpret_cast<const uint32_t *>(0x007943A8u + 8u * index); }
+static inline const int32_t &GlobalInt32At68D19C(uint32_t row) { return *reinterpret_cast<const int32_t *>(0x0068D19Cu + 848u * row); }
+static inline const uint16_t &GlobalWordAt66E5BC(uint32_t index) { return *reinterpret_cast<const uint16_t *>(0x0066E5BCu + 4u * index); }
+static inline const uint16_t &GlobalWordAt66E5BE(uint32_t index) { return *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index); }
+static inline const uint16_t &GlobalWordAt66E5C6() { return *reinterpret_cast<const uint16_t *>(0x0066E5C6u); }
+static inline const uint16_t &GlobalWordAt66E5D2() { return *reinterpret_cast<const uint16_t *>(0x0066E5D2u); }
+static inline const uint8_t &GlobalByteAt66E6EE() { return *reinterpret_cast<const uint8_t *>(0x0066E6EEu); }
+static inline const int8_t *Int8TableAt66E87D() { return reinterpret_cast<const int8_t *>(0x0066E87Du); }
+static inline uint8_t &GlobalByteAtA340FE() { return *reinterpret_cast<uint8_t *>(0x00A340FEu); }
+static inline int32_t &GlobalInt32AtA1826C() { return *reinterpret_cast<int32_t *>(0x00A1826Cu); }
+static inline int32_t &GlobalInt32AtA18270() { return *reinterpret_cast<int32_t *>(0x00A18270u); }
+static inline uint16_t &GlobalWordAtA18262() { return *reinterpret_cast<uint16_t *>(0x00A18262u); }
+static inline uint32_t &GlobalDwordAtA18264() { return *reinterpret_cast<uint32_t *>(0x00A18264u); }
+static inline void *const &GlobalPointerAt651514() { return *reinterpret_cast<void *const *>(0x00651514u); }
+static inline const uint32_t &GlobalDwordAt5C10A8() { return *reinterpret_cast<const uint32_t *>(0x005C10A8u); }
+static inline const uint32_t &GlobalDwordAt5C10AC() { return *reinterpret_cast<const uint32_t *>(0x005C10ACu); }
+static inline uintptr_t &GlobalUintptrAt794C2C() { return *reinterpret_cast<uintptr_t *>(0x00794C2Cu); }
+static inline uint8_t &GlobalByteAt794F18() { return *reinterpret_cast<uint8_t *>(0x00794F18u); }
+static inline uint8_t *ByteBlockAt794F20() { return reinterpret_cast<uint8_t *>(0x00794F20u); }
+static inline const uint32_t &GlobalDwordAt9A4140() { return *reinterpret_cast<const uint32_t *>(0x009A4140u); }
+static inline const uint32_t *DwordTableAt5F91CC() { return reinterpret_cast<const uint32_t *>(0x005F91CCu); }
+static inline const int32_t *Int32TableAt5C48A4() { return reinterpret_cast<const int32_t *>(0x005C48A4u); }
+static inline const int32_t *Int32TableAt5C48C4() { return reinterpret_cast<const int32_t *>(0x005C48C4u); }
+static inline const int32_t &GlobalInt32At5C48E4(uint32_t index) { return *reinterpret_cast<const int32_t *>(0x005C48E4u + index * 4u); }
+
 /* 0x4AF330 (slot 8; thiscall, one stack argument, unused; ret 4) */
 bool CInputProcessor::EmptySelectionReturnFalse(int)
 {
@@ -319,7 +348,7 @@ bool CInputProcessor::RegisterGoodsStatisticInfo(int unused)
 /* 0x4AB5E0 (table offset 192; thiscall, one stack argument; ret 4) */
 bool CInputProcessor::RegisterGoodDistributionInfo(const engine::CEvn_Event &event)
 {
-    *reinterpret_cast<uint32_t *>(0x007943D4u) = event.wParam;
+    GlobalDwordAt7943D4() = event.wParam;
     RegisterWithFlag(infoDetailFlag, reinterpret_cast<const void *>(0x004A18C0u), &game::info::CGoodDistributionInfo::Instance());
     return false;
 }
@@ -1271,7 +1300,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
     const uint32_t ecoSector = map::TileRecord::At(centre).EcoSector();
     const uint32_t row = 83u * static_cast<unsigned>(object->Race()) + object->type;
     /* the building type table (848-byte records at 0x68CFB0): the dword at +0x1EC is the number of working area offsets */
-    const int32_t count = *reinterpret_cast<const int32_t *>(0x0068D19Cu + 848u * row);
+    const int32_t count = GlobalInt32At68D19C(row);
     if (count <= 0) {
         return;
     }
@@ -1286,8 +1315,8 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
         const int32_t hi = running / steps;
         running += count;
         if (hi > prevHi) {
-            const uint16_t first = *reinterpret_cast<const uint16_t *>(0x0066E5BCu + 4u * static_cast<uint32_t>(hi));
-            const uint16_t last = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * static_cast<uint32_t>(hi));
+            const uint16_t first = GlobalWordAt66E5BC(static_cast<uint32_t>(hi));
+            const uint16_t last = GlobalWordAt66E5BE(static_cast<uint32_t>(hi));
             const uint8_t value = ring[4 * j];
             for (uint32_t m = first; first <= last && m <= last; m++) {
                 const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * m);
@@ -1308,9 +1337,9 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
                 }
                 /* the guard of this function is byte 0xA340FE (0x42651C-0x426523 in the original; the other node users use 0xA340FC):
                    the pool init 0x4036E0 (perChunk 0x10, debug 0) and the atexit 0x4036C0 run once before the first size check */
-                const uint8_t markGuard = *reinterpret_cast<const uint8_t *>(0x00A340FEu);
+                const uint8_t markGuard = GlobalByteAtA340FE();
                 if ((markGuard & 1u) == 0u) {
-                    *reinterpret_cast<uint8_t *>(0x00A340FEu) = static_cast<uint8_t>(markGuard | 1u);
+                    GlobalByteAtA340FE() = static_cast<uint8_t>(markGuard | 1u);
                     util::TSparseMapU8::Nodes().Init(12u, 0x10, 0u);
                     msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
                 }
@@ -1353,7 +1382,7 @@ bool CInputProcessor::FindWorkingAreaCell(uint32_t objectId, int32_t *x, int32_t
     const uint16_t *tiles = map::Landscape::Get().TileIds();
     int32_t px = static_cast<int32_t>(reinterpret_cast<uintptr_t>(x));
     int32_t py = px;
-    uint8_t control = *reinterpret_cast<const uint8_t *>(0x0066E6EEu);
+    uint8_t control = GlobalByteAt66E6EE();
     if (control < 5) {
         const int8_t *entry = game::CellOffsetTable::Steps();
         for (;;) {
@@ -1413,7 +1442,7 @@ bool CInputProcessor::SendTradeDestination(const engine::CEvn_Event &event)
     const map::MapPosition at(static_cast<int>(event.lParam));
     const int32_t x0 = at.X();
     const int32_t y0 = at.Y();
-    const uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5D2u);
+    const uint32_t count = GlobalWordAt66E5D2();
     const uint32_t width = MapSize();
     const int8_t *entry = game::CellOffsetTable::Steps();
     const uint16_t *first = selectedIds.first;
@@ -1508,7 +1537,7 @@ bool CInputProcessor::PickTileObjects(const engine::CEvn_Event &event)
     picked.end = nullptr;
     ObjectBase *cur = nullptr;
     ObjectBase *lastObject = nullptr;
-    const uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5C6u);
+    const uint32_t count = GlobalWordAt66E5C6();
     const int8_t *ring = game::CellOffsetTable::Steps();
     for (uint32_t it = 0; it <= count; it++, ring += 4) {
         const int32_t px = x + ring[-1];
@@ -1519,8 +1548,8 @@ bool CInputProcessor::PickTileObjects(const engine::CEvn_Event &event)
         const uint16_t tile = tileTable[width * static_cast<uint32_t>(py) + static_cast<uint32_t>(px)];
         if (tile == 0) {
             cur = lastObject;
-            *reinterpret_cast<int32_t *>(0x00A1826Cu) = px;
-            *reinterpret_cast<int32_t *>(0x00A18270u) = py;
+            GlobalInt32AtA1826C() = px;
+            GlobalInt32AtA18270() = py;
             continue;
         }
         ObjectBase *object = CObjectList::Instance()[tile];
@@ -1538,13 +1567,13 @@ bool CInputProcessor::PickTileObjects(const engine::CEvn_Event &event)
     }
     /* the original compares the vector's first pointer with itself here: the size is always zero, so 0x4AEBE0 is not called */
     if (cur != nullptr) {
-        *reinterpret_cast<uint16_t *>(0x00A18262u) = cur->id;
-        *reinterpret_cast<uint32_t *>(0x00A18264u) = static_cast<uint32_t>(cur->serial);
+        GlobalWordAtA18262() = cur->id;
+        GlobalDwordAtA18264() = static_cast<uint32_t>(cur->serial);
     } else {
-        *reinterpret_cast<uint16_t *>(0x00A18262u) = 0;
-        *reinterpret_cast<uint32_t *>(0x00A18264u) = 0;
-        *reinterpret_cast<int32_t *>(0x00A1826Cu) = x;
-        *reinterpret_cast<int32_t *>(0x00A18270u) = y;
+        GlobalWordAtA18262() = 0;
+        GlobalDwordAtA18264() = 0;
+        GlobalInt32AtA1826C() = x;
+        GlobalInt32AtA18270() = y;
     }
     selectionMode = SelectionMode::Selection;
     /* 0x4B0908: operator delete (0x5AFEF6) on the vector's first pointer, the same as util::Free */
@@ -1704,12 +1733,12 @@ bool CInputProcessor::SelectGroup(const engine::CEvn_Event &event)
    cycle. The record is sized from N (the callee writes its entries there; the original's frame size is not reproduced). */
 bool CInputProcessor::SendSupplyPriorities(const engine::CEvn_Event &)
 {
-    const uint32_t key = *reinterpret_cast<const uint32_t *>(0x007943D4u);
+    const uint32_t key = GlobalDwordAt7943D4();
     const int32_t r = static_cast<int32_t>(FindOwnEcoSectorAtCursor()); /* 0x4AD3C0 is the ring scan: the same body as FindOwnEcoSectorAtCursor */
     if (r == 0) {
         return false;
     }
-    const int32_t n = *reinterpret_cast<const int32_t *>(0x007943A0u);
+    const int32_t n = GlobalInt32At7943A0();
     const size_t recSize = 0x14 + 8 * static_cast<size_t>(n > 0 ? n : 0) + 0x40;
     uint8_t *rec = util::NewBytes<uint8_t>(recSize);
     for (size_t k = 0; k < recSize; k++) {
@@ -1728,23 +1757,23 @@ bool CInputProcessor::SendSupplyPriorities(const engine::CEvn_Event &)
         util::Free(rec);
         return false;
     }
-    uint32_t *a1 = util::NewArray<uint32_t>(static_cast<size_t>(n));
-    uint32_t *a2 = util::NewArray<uint32_t>(static_cast<size_t>(n));
+    uint32_t *tableValues = util::NewArray<uint32_t>(static_cast<size_t>(n));
+    uint32_t *shareValues = util::NewArray<uint32_t>(static_cast<size_t>(n));
     int32_t sum = 0;
     for (int32_t i = 0; i < n; i++) {
-        const uint32_t g = *reinterpret_cast<const uint32_t *>(0x007943ACu + 8u * static_cast<uint32_t>(i));
+        const uint32_t g = GlobalDwordAt7943AC(static_cast<uint32_t>(i));
         const uint32_t s = *reinterpret_cast<const uint32_t *>(rec + 0x14 + 8 * static_cast<size_t>(i));
-        a1[i] = g;
-        a2[i] = g - s;
+        tableValues[i] = g;
+        shareValues[i] = g - s;
         sum += static_cast<int32_t>(g);
     }
     int32_t rest = 100 - sum;
     int32_t idx = 0;
     int32_t idle = 0;
     while (rest != 0) {
-        if (a1[idx] != 0) {
+        if (tableValues[idx] != 0) {
             const int32_t step = (rest < 0) ? -1 : 1; /* 0x4AD140: +1 for a value >= 0, else -1 */
-            a2[idx] += static_cast<uint32_t>(step);
+            shareValues[idx] += static_cast<uint32_t>(step);
             rest -= step;
             idle = 0;
         } else if (++idle >= n) {
@@ -1756,17 +1785,17 @@ bool CInputProcessor::SendSupplyPriorities(const engine::CEvn_Event &)
     }
     const uint8_t player = static_cast<uint8_t>(LocalPlayerIndex());
     for (int32_t i = 0; i < n; i++) {
-        const uint32_t tableDword = *reinterpret_cast<const uint32_t *>(0x007943A8u + 8u * static_cast<uint32_t>(i));
+        const uint32_t tableDword = GlobalDwordAt7943A8(static_cast<uint32_t>(i));
         const uint32_t wParam = ((key & 0xFFFFu) << 16) | (tableDword & 0xFFFFu);
         engine::CEvn_Logic ev(engine::EvnEventType::kSupplyPriorities, wParam, player);
-        ev.lParam = ((static_cast<uint32_t>(r) & 0xFFFFu) << 16) | (a2[i] & 0xFFFFu);
+        ev.lParam = ((static_cast<uint32_t>(r) & 0xFFFFu) << 16) | (shareValues[i] & 0xFFFFu);
         game::net::CNetGame *net = game::net::CNetGame::Current();
         if (net != nullptr) {
             net->Send(&ev);
         }
     }
-    util::Free(a1);
-    util::Free(a2);
+    util::Free(tableValues);
+    util::Free(shareValues);
     util::Free(rec);
     return false;
 }
@@ -1909,7 +1938,7 @@ void CInputProcessor::RunUpdatePump()
         uint32_t type = event.type;
         if (type >= 0x1389u && type <= 0x13BCu) {
             /* a game command: CNetInputProcessor::Process (slot 0 of the object at *0x651514) */
-            void *obj = *reinterpret_cast<void *const *>(0x00651514u);
+            void *obj = GlobalPointerAt651514();
             void *const *vt = *reinterpret_cast<void *const *const *>(obj);
             ((void (CC_THISCALL *)(void *, uint8_t *))vt[0])(obj, out);
         } else if (type == 0x1DDu) {
@@ -1924,7 +1953,7 @@ void CInputProcessor::RunUpdatePump()
         } else {
             S4R_ListDispatch(stateMachine, type, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out)));
         }
-        *reinterpret_cast<uint32_t *>(out) = *reinterpret_cast<const uint32_t *>(0x005C10A8u);
+        *reinterpret_cast<uint32_t *>(out) = GlobalDwordAt5C10A8();
     } while (StateSub3(game::states::game::CStateGame::Current()) != 0);
 }
 
@@ -2714,15 +2743,15 @@ void CInputProcessor::UpdateSiteCursor()
     CursorMarker()[0] = 1;
     CursorMarker()[2] = curY;
     CursorMarkerShown() = 1;
-    uint32_t arg3 = type;
+    uint32_t imageType = type;
     if (type == 0x1Fu || type == 0x20u) {
-        const uint32_t arg4 = (type == 0x1Fu) ? 0x3Au : 0x34u;
+        const uint32_t siteKind = (type == 0x1Fu) ? 0x3Au : 0x34u;
         /* 0x427DD0 (boundary; thiscall on 0x6E4F80; x, row, player, kind; ret 0x10) */
-        arg3 = static_cast<uint32_t>(S4R_CallSiteKind427DD0(curX, curY, static_cast<int32_t>(player), static_cast<int32_t>(arg4)));
+        imageType = static_cast<uint32_t>(S4R_CallSiteKind427DD0(curX, curY, static_cast<int32_t>(player), static_cast<int32_t>(siteKind)));
     }
     const uint32_t race = static_cast<uint32_t>(::game::CPlayerManager::Info(player).race);
-    /* 0x586370 (thiscall on [0xA32A1C]; buffer, race, arg3, 1, 0; ret 0x14) */
-    S4R_GfxGetBuildingImage(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(0x00794C2Cu), static_cast<int>(race), arg3, 1u, nullptr);
+    /* 0x586370 (thiscall on [0xA32A1C]; buffer, race, imageType, 1, 0; ret 0x14) */
+    S4R_GfxGetBuildingImage(resources::CGfxManager::Current(), &GlobalUintptrAt794C2C(), static_cast<int>(race), imageType, 1u, nullptr);
     gfx->SetGfxObject(CursorMarker());
 }
 
@@ -2837,7 +2866,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
     const uint32_t player = LocalPlayerIndex();
     const int8_t *spiral = game::CellOffsetTable::Steps();
 
-    const uint32_t countA = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5C6u)) + 1u;
+    const uint32_t countA = static_cast<uint32_t>(GlobalWordAt66E5C6()) + 1u;
     for (uint32_t i = 0; i < countA; ++i, spiral += 4) {
         const int32_t nx = x + spiral[-1];
         const int32_t ny = y + spiral[0];
@@ -2871,7 +2900,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
     }
 
     const uint16_t *const tileIds = map::Landscape::Get().ObjectStore();
-    const uint32_t countB = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5D2u)) + 1u;
+    const uint32_t countB = static_cast<uint32_t>(GlobalWordAt66E5D2()) + 1u;
     spiral = game::CellOffsetTable::Steps();
     uint32_t result = 0;
     bool failed = false;
@@ -3063,7 +3092,7 @@ void CInputProcessor::FetchEvent(void *state, uint8_t *out)
     *reinterpret_cast<uint32_t *>(out + 0x0C) = *reinterpret_cast<const uint32_t *>(entry + 0x0C);
     *reinterpret_cast<uint32_t *>(out + 0x10) = *reinterpret_cast<const uint32_t *>(entry + 0x10);
     *reinterpret_cast<uint32_t *>(out + 0x14) = *reinterpret_cast<const uint32_t *>(entry + 0x14);
-    *reinterpret_cast<uint32_t *>(out + 0x00) = *reinterpret_cast<const uint32_t *>(0x005C10ACu);
+    *reinterpret_cast<uint32_t *>(out + 0x00) = GlobalDwordAt5C10AC();
     *reinterpret_cast<uint32_t *>(out + 0x18) = *reinterpret_cast<const uint32_t *>(entry + 0x18);
     *reinterpret_cast<uint16_t *>(out + 0x1C) = *reinterpret_cast<const uint16_t *>(entry + 0x1C);
     out[0x1E] = entry[0x1E];
@@ -3578,12 +3607,12 @@ uint32_t CC_STDCALL S4R_TableFlagOr1C24(uint32_t index)
     return S4R_FlagOr1C24(reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index])));
 }
 
-/* 0x4A9710 (value of an info triple; cdecl, three arguments (a1, a2, selector), ret 0; no globals, no calls).
-   a1 == 8 gives 0x10000. Otherwise the selector (unsigned, 0..11) selects through a jump table at 0x4A9758:
-   0 -> 0; 1..5 -> 0x30000 + selector; 6 -> 0x30000; 7 -> (a2 + 0x200) << 8; 8..9 -> 0x40000; 10..11 -> 0x50000; above 11 -> 0. */
-uint32_t CC_CDECL S4R_CInputProcessor_InfoValue(uint32_t a1, uint32_t a2, uint32_t selector)
+/* 0x4A9710 (value of an info triple; cdecl, three arguments (first, second, selector), ret 0; no globals, no calls).
+   first == 8 gives 0x10000. Otherwise the selector (unsigned, 0..11) selects through a jump table at 0x4A9758:
+   0 -> 0; 1..5 -> 0x30000 + selector; 6 -> 0x30000; 7 -> (second + 0x200) << 8; 8..9 -> 0x40000; 10..11 -> 0x50000; above 11 -> 0. */
+uint32_t CC_CDECL S4R_CInputProcessor_InfoValue(uint32_t first, uint32_t second, uint32_t selector)
 {
-    if (a1 == 8u) {
+    if (first == 8u) {
         return 0x10000u;
     }
     if (selector > 11u) {
@@ -3597,7 +3626,7 @@ uint32_t CC_CDECL S4R_CInputProcessor_InfoValue(uint32_t a1, uint32_t a2, uint32
     case 6u:
         return 0x30000u;
     case 7u:
-        return (a2 + 0x200u) << 8;
+        return (second + 0x200u) << 8;
     case 8u: case 9u:
         return 0x40000u;
     default: /* 10, 11 */
@@ -3651,7 +3680,7 @@ static uint32_t FindOwnedObjectAtCursor458000(void)
     const uint32_t player = game::CPlayerManager::LocalPlayer();
     uint32_t index = 0;
     for (const int8_t *offset = game::CellOffsetTable::Steps();
-         offset < reinterpret_cast<const int8_t *>(0x0066E87Du); offset += 4) {
+         offset < game::Int8TableAt66E87D(); offset += 4) {
         const int32_t cx = x + offset[-1];
         const int32_t cy = y + offset[0];
         if (static_cast<uint32_t>(cx) >= width || static_cast<uint32_t>(cy) >= width) {
@@ -3978,15 +4007,15 @@ game::simulation::ObjectBase *BuildingOfTableId(uint32_t id)
     return object;
 }
 
-/* the shared body of 0x4B0F70 (filterIndex false) and 0x4B1060 (filterIndex true, the pair's second dword must equal index). a1 and a2
-   are table ids of buildings. When both exist, the slots of a1 are collected (0x4B0CB0, which uses a1's player) into a block; for each
-   pair the scan 0x4B1920 runs on the container of a2's player (table 0x794F24) with the pair's second dword as key and a1's word at +0xC as
+/* the shared body of 0x4B0F70 (filterIndex false) and 0x4B1060 (filterIndex true, the pair's second dword must equal index). firstTableId and secondTableId
+   are table ids of buildings. When both exist, the slots of firstTableId are collected (0x4B0CB0, which uses firstTableId's player) into a block; for each
+   pair the scan 0x4B1920 runs on the container of secondTableId's player (table 0x794F24) with the pair's second dword as key and firstTableId's word at +0xC as
    flag; the first hit answers true. The block is freed on every path. The SEH frames of the originals (0x5B6A38, 0x5B6A58) only free this
    block while unwinding and are not reproduced. */
-bool MatchTradeSlots(uint32_t a1, uint32_t a2, bool filterIndex, uint32_t index)
+bool MatchTradeSlots(uint32_t firstTableId, uint32_t secondTableId, bool filterIndex, uint32_t index)
 {
-    game::simulation::ObjectBase *const first = BuildingOfTableId(a1);
-    game::simulation::ObjectBase *const second = BuildingOfTableId(a2);
+    game::simulation::ObjectBase *const first = BuildingOfTableId(firstTableId);
+    game::simulation::ObjectBase *const second = BuildingOfTableId(secondTableId);
     if (first == nullptr || second == nullptr)
         return false;
 
@@ -4016,15 +4045,15 @@ bool MatchTradeSlots(uint32_t a1, uint32_t a2, bool filterIndex, uint32_t index)
 }
 
 /* 0x4B0F70 (stdcall, two arguments; ret 8; returns bool). See MatchTradeSlots. */
-bool CC_STDCALL S4R_MatchTradeSlots4B0F70(uint32_t a1, uint32_t a2)
+bool CC_STDCALL S4R_MatchTradeSlots4B0F70(uint32_t firstTableId, uint32_t secondTableId)
 {
-    return MatchTradeSlots(a1, a2, false, 0u);
+    return MatchTradeSlots(firstTableId, secondTableId, false, 0u);
 }
 
-/* 0x4B1060 (stdcall, three arguments: a1, a2, the index; ret 0xC; returns bool). The caller's ecx is not read by the original. */
-bool CC_STDCALL S4R_MatchTradeSlotsIndex4B1060(uint32_t a1, uint32_t a2, uint32_t index)
+/* 0x4B1060 (stdcall, three arguments: firstTableId, secondTableId, the index; ret 0xC; returns bool). The caller's ecx is not read by the original. */
+bool CC_STDCALL S4R_MatchTradeSlotsIndex4B1060(uint32_t firstTableId, uint32_t secondTableId, uint32_t index)
 {
-    return MatchTradeSlots(a1, a2, true, index);
+    return MatchTradeSlots(firstTableId, secondTableId, true, index);
 }
 
 /* 0x4B16F0 (thiscall on the list, one argument: the building; ret 4). The list's dword at +4 gets the owner player of the building (byte +0x20
@@ -4377,7 +4406,7 @@ uint32_t CC_THISCALL S4R_VectorDwordInsertN(uint8_t *vec, uint8_t *pos, uint32_t
    pointers at 0x794F24, 0x794F28 and 0x794F2C. This is the initial state of the tables. */
 void CC_CDECL S4R_InitTables4B0AA0(uint8_t flag)
 {
-    *reinterpret_cast<uint8_t *>(0x00794F20u) = flag;
+    *game::ByteBlockAt794F20() = flag;
     game::trade::CInternationalTrader::Table().first = nullptr;
     game::trade::CInternationalTrader::Table().last = nullptr;
     game::trade::CInternationalTrader::Table().end = nullptr;
@@ -4387,11 +4416,11 @@ void CC_CDECL S4R_InitTables4B0AA0(uint8_t flag)
    with operator delete (0x5AFEF6, called even when it is null) and zeroes the three table pointers (0x794F24, 0x794F28, 0x794F2C). */
 void CC_CDECL S4R_ReleaseTables4B0AD0(void)
 {
-    const uint8_t flags = *reinterpret_cast<const uint8_t *>(0x00794F18u);
+    const uint8_t flags = game::GlobalByteAt794F18();
     if ((flags & 1u) != 0u) {
         return;
     }
-    *reinterpret_cast<uint8_t *>(0x00794F18u) = static_cast<uint8_t>(flags | 1u);
+    game::GlobalByteAt794F18() = static_cast<uint8_t>(flags | 1u);
     void *const block = game::trade::CInternationalTrader::Table().first;
     msvc6::OperatorDelete(block);
     game::trade::CInternationalTrader::Table().first = nullptr;
@@ -4485,22 +4514,22 @@ uint32_t CC_STDCALL S4R_CompareObjectsGrid4B17F0(uint32_t id1, uint32_t id2)
     return game::map::TileRecord::At(cellP).Sector() == game::map::TileRecord::At(cellQ).Sector() ? 1u : 0u;
 }
 
-/* 0x4B0CF0 (stdcall with three stack arguments a1, a2, a3, ret 0xC; returns an id or 0; SEH frame with handler 0x5B6A20, dropped here:
-   the state slot is never read by the body). a1 is the container of the outer collection and the out slot of the inner scan (its first
-   dword is overwritten with -1 before each call, as the original does); a2 is the container of the scans; a3 is the object whose tag is the
+/* 0x4B0CF0 (stdcall with three stack arguments outerContainer, scanContainer, tagObject, ret 0xC; returns an id or 0; SEH frame with handler 0x5B6A20, dropped here:
+   the state slot is never read by the body). outerContainer is the container of the outer collection and the out slot of the inner scan (its first
+   dword is overwritten with -1 before each call, as the original does); scanContainer is the container of the scans; tagObject is the object whose tag is the
    word at +0xC. The outer collection (0x4B1C50) gives pairs {key, value}; for each pair the scan 0x4B1920 must hit, the inner collection
-   (0x4B1DC0, tag) is searched: each entry's value is scanned (0x4B1980, out a1), the grid comparison (0x4B17F0) must match the pair's key
-   against a1's id, and both objects (valid by id, type byte 8) get their roles' values (0x43DEE0) and counts (0x441CD0) compared; a match
+   (0x4B1DC0, tag) is searched: each entry's value is scanned (0x4B1980, out outerContainer), the grid comparison (0x4B17F0) must match the pair's key
+   against outerContainer's id, and both objects (valid by id, type byte 8) get their roles' values (0x43DEE0) and counts (0x441CD0) compared; a match
    returns the inner entry's key. The inner buffer is freed after its loop, the outer buffer on every exit. The original's own frees
    (operator delete 0x5AFEF6) are called through their address. */
-uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a3)
+uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *outerContainer, uint8_t *scanContainer, uint8_t *tagObject)
 {
-    if (a1 == nullptr || a2 == nullptr || a3 == nullptr) {
+    if (outerContainer == nullptr || scanContainer == nullptr || tagObject == nullptr) {
         return 0u;
     }
-    const uint32_t tag = reinterpret_cast<const game::simulation::ObjectBase *>(a3)->type;
+    const uint32_t tag = reinterpret_cast<const game::simulation::ObjectBase *>(tagObject)->type;
     uint8_t outer[16] = {};
-    S4R_CollectByKey4B1C50(a1, outer, a3);
+    S4R_CollectByKey4B1C50(outerContainer, outer, tagObject);
     uint8_t *const outerBegin = *reinterpret_cast<uint8_t *const *>(outer + 4);
     uint8_t *const outerEnd = *reinterpret_cast<uint8_t *const *>(outer + 8);
     /* 0x5AFEF6: operator delete (cdecl, one argument: the block) */
@@ -4509,21 +4538,21 @@ uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a
     for (uint8_t *o = outerBegin; o != outerEnd; o += 8) {
         const uint32_t oKey = *reinterpret_cast<const uint32_t *>(o);
         const uint32_t oValue = *reinterpret_cast<const uint32_t *>(o + 4);
-        if (S4R_ScanFlagged4B1920(a2, oValue, tag) == 0u) {
+        if (S4R_ScanFlagged4B1920(scanContainer, oValue, tag) == 0u) {
             continue;
         }
         uint8_t inner[16] = {};
-        S4R_CollectTagged4B1DC0(a2, inner, tag);
+        S4R_CollectTagged4B1DC0(scanContainer, inner, tag);
         uint8_t *const innerBegin = *reinterpret_cast<uint8_t *const *>(inner + 4);
         uint8_t *const innerEnd = *reinterpret_cast<uint8_t *const *>(inner + 8);
         for (uint8_t *i = innerBegin; i != innerEnd; i += 8) {
             const uint32_t iKey = *reinterpret_cast<const uint32_t *>(i);
             const uint32_t iValue = *reinterpret_cast<const uint32_t *>(i + 4);
-            *reinterpret_cast<uint32_t *>(a1) = 0xFFFFFFFFu;
-            if (S4R_ScanFlagged4B1980(a2, a1, oValue, tag) == 0u) {
+            *reinterpret_cast<uint32_t *>(outerContainer) = 0xFFFFFFFFu;
+            if (S4R_ScanFlagged4B1980(scanContainer, outerContainer, oValue, tag) == 0u) {
                 continue;
             }
-            const uint32_t aId = *reinterpret_cast<const uint32_t *>(a1);
+            const uint32_t aId = *reinterpret_cast<const uint32_t *>(outerContainer);
             if (S4R_CompareObjectsGrid4B17F0(oKey, aId) == 0u) {
                 continue;
             }
@@ -4599,7 +4628,7 @@ void CC_CDECL S4R_InitTables4B1190(void)
     const uint32_t need = n + 1u;
     const uint8_t kind = 0u;
     uint32_t zero = 0u;
-    uint8_t *const vec = reinterpret_cast<uint8_t *>(0x00794F20u);
+    uint8_t *const vec = game::ByteBlockAt794F20();
     uint32_t size = 0u;
     {
         const uint32_t tb = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::trade::CInternationalTrader::Table().first));
@@ -4803,10 +4832,10 @@ uint32_t CC_STDCALL S4R_CallSiteKind427DD0(int32_t x, int32_t row, int32_t playe
 bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask)
 {
     const uint32_t stride = static_cast<uint32_t>(game::map::CTiling::GridWidth());
-    const uint32_t base = *reinterpret_cast<const uint32_t *>(0x009A4140u);
+    const uint32_t base = game::GlobalDwordAt9A4140();
     const uint32_t l = stride * static_cast<uint32_t>(y) + base + static_cast<uint32_t>(x);
     const uint32_t m32 = static_cast<uint32_t>(static_cast<uint8_t>(mask)) * 0x01010101u;
-    const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x005F91CCu);
+    const uint32_t *const table = game::DwordTableAt5F91CC();
     uint8_t *row = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(l));
     bool result = true;
     uint32_t remaining = count;
@@ -4890,9 +4919,9 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
     }
     const int32_t *table = nullptr;
     if (kind == 0x1F) {
-        table = reinterpret_cast<const int32_t *>(0x005C48A4u);
+        table = game::Int32TableAt5C48A4();
     } else if (kind == 0x20) {
-        table = reinterpret_cast<const int32_t *>(0x005C48C4u);
+        table = game::Int32TableAt5C48C4();
     } else {
         return -1;
     }
@@ -5058,7 +5087,7 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
 
     /* Recurse into the two neighbours of the best j, in the order table direction, cycling 0..5. A child that returns 1 fails the parent
        (the original's jg). */
-    int32_t d = *reinterpret_cast<const int32_t *>(0x005C48E4u + static_cast<uint32_t>(best) * 4u);
+    int32_t d = game::GlobalInt32At5C48E4(static_cast<uint32_t>(best));
     for (int child = 0; child < 2; ++child) {
         const game::map::HexOffset &step = game::map::HexOffset::Neighbours()[static_cast<uint32_t>(d)];
         const int32_t dx = step.dx;

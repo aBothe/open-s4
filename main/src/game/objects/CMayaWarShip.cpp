@@ -8,6 +8,13 @@
 
 namespace game::simulation {
 
+namespace {
+
+/* the kind word of the Maya warship (the dword at 0x62C518) */
+inline const uint32_t &MayaKindWord() { return *reinterpret_cast<const uint32_t *>(0x0062C518); }
+
+}
+
 /* 0x46DB70 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C518. */
 /* 0x46DBC0 (thiscall, one argument: the stream; ret 4; returns this) */
 CMayaWarShip *CMayaWarShip::ConstructForLoad(msvc6::IStream &stream)
@@ -18,7 +25,7 @@ CMayaWarShip *CMayaWarShip::ConstructForLoad(msvc6::IStream &stream)
 
 uint32_t CMayaWarShip::ReturnKindWord()
 {
-    return *reinterpret_cast<const uint32_t *>(0x0062C518);
+    return MayaKindWord();
 }
 
 /* 0x46DB80 (thiscall, no arguments; ret 0): ReturnEight. The original is mov eax, 8; ret. */
@@ -82,10 +89,10 @@ namespace game::simulation {
 
 /* 0x46DB20 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The warship constructor 0x46CE80 runs first
    on this (called by address); then the vtables are stored as the original does. */
-CMayaWarShip *CMayaWarShip::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+CMayaWarShip *CMayaWarShip::Construct(int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId, uint32_t vehicleType, uint32_t heading,
                   uint32_t runSlot47Flag)
 {
-    reinterpret_cast<game::simulation::CWarShip *>(this)->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    reinterpret_cast<game::simulation::CWarShip *>(this)->Construct(id, y, player, vehicleId, vehicleType, heading, runSlot47Flag);
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB544);
     *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB52C);
     return this;
@@ -93,10 +100,10 @@ CMayaWarShip *CMayaWarShip::Construct(int32_t id, uint32_t arg2, uint32_t arg3, 
 
 } /* namespace game::simulation */
 
-game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_Construct(game::simulation::CMayaWarShip *self, int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
-                                 uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag)
+game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_Construct(game::simulation::CMayaWarShip *self, int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId,
+                                 uint32_t vehicleType, uint32_t heading, uint32_t runSlot47Flag)
 {
-    self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    self->Construct(id, y, player, vehicleId, vehicleType, heading, runSlot47Flag);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }

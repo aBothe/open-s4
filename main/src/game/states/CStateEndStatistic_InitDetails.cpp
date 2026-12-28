@@ -51,6 +51,13 @@ uint32_t PlayerWord106C(const game::statistics::CStatistic &stats, uint32_t play
     return stats.PlayerWord106C(player);
 }
 
+namespace {
+
+/* the float 0.001 that scales the milliseconds to seconds (0x5FDC58; the same constant as the statistic's) */
+const float &ThousandthFactor() { return GAME_VAR(const float, 0x005FDC58u); }
+
+} /* namespace */
+
 /* milliseconds = ticks * 71, times 0.001f on the x87 stack, truncated by the game's _ftol (0x5B043E); the same as the statistic's
  * SecondsOfTicks (CStateEndStatistic_Statistic.cpp) */
 uint32_t SecondsOfTicks(uint32_t ticks)
@@ -62,7 +69,7 @@ uint32_t SecondsOfTicks(uint32_t ticks)
                          "fmuls %4\n\t"
                          "call *%2"
                          : "=a"(low), "=d"(high), "+c"(ftol)
-                         : "m"(milliseconds), "m"(*reinterpret_cast<const float *>(0x005FDC58))
+                         : "m"(milliseconds), "m"(ThousandthFactor())
                          : "cc", "memory");
     return low;
 }

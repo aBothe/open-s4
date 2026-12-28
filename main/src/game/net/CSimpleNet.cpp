@@ -29,8 +29,20 @@
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
+#include "game/net/SWinsockLibrary.hpp"
 
 namespace game::net {
+
+namespace {
+
+/* the address that StoreAddressAndConvert keeps (0xA31C24; its use is not named) */
+uint32_t &StoredAddress() { return GAME_VAR(uint32_t, 0x00A31C24u); }
+/* the sockaddr that SendRecordTo fills (0xA32458): the family word, the port word and the address dword */
+uint16_t &SendSockaddrFamily() { return GAME_VAR(uint16_t, 0x00A32458u); }
+uint16_t &SendSockaddrPort() { return GAME_VAR(uint16_t, 0x00A3245Au); }
+uint32_t &SendSockaddrAddress() { return GAME_VAR(uint32_t, 0x00A3245Cu); }
+
+} /* namespace */
 
 /* the vtable stored by the body (RTTI CSimpleNet) */
 #define VTBL_CSimpleNet ((const void *)0x006044AC)
@@ -236,8 +248,8 @@ uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword19C(CSimpleNet *self)
 
 void *CSimpleNet::StoreAddressAndConvert(uint32_t address)
 {
-    *reinterpret_cast<uint32_t *>(0x00A31C24) = address;
-    return reinterpret_cast<void *(CC_STDCALL *)(uint32_t)>(*reinterpret_cast<void *const *>(0x00A31C1C))(address);
+    StoredAddress() = address;
+    return reinterpret_cast<void *(CC_STDCALL *)(uint32_t)>(SWinsockLibrary::InetNtoa())(address);
 }
 
 /* self (ecx) is not used by the original; the stack argument is the address */
@@ -570,7 +582,7 @@ bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int w
 #define S4R_WINSOCK_htons ((uint16_t (CC_STDCALL *)(uint32_t))IAT_PTR(0x00A31C18))
 #define S4R_SIMPLENET_NEW(bytes) static_cast<uint8_t *>(msvc6::OperatorNew(bytes)) /* the game's operator new */
 
-void CSimpleNet::SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress)
+void CSimpleNet::SendPacket(uint32_t argument, uint32_t port, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress)
 {
     typedef void (CC_THISCALL *SendFn)(void *, void *);
     typedef msvc6::ListNode<SendBlock> Node;
@@ -579,8 +591,8 @@ void CSimpleNet::SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, ui
 
     block.tick = winapi::winmm::timeGetTime();
     block.zero = 0;
-    block.arg = arg1;
-    block.port = S4R_WINSOCK_htons(arg2);
+    block.arg = argument;
+    block.port = S4R_WINSOCK_htons(port);
 
     /* the sequence counter goes into the header before it advances; it wraps at 0x400 */
     uint16_t &counter = sendSequence;
@@ -614,7 +626,7 @@ void CSimpleNet::SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, ui
         header |= (len & 0x3FFu) << 22;
     }
     block.header = header;
-    NetLog::Queued(arg1, header, src, len);
+    NetLog::Queued(argument, header, src, len);
 
     if (queuedFlag != 0) {
         Node *const head = reinterpret_cast<Node *>(resendList.sentinel);
@@ -633,9 +645,9 @@ void CSimpleNet::SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, ui
     send(this, &block);
 }
 
-void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress)
+void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t argument, uint32_t port, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress)
 {
-    self->SendPacket(arg1, arg2, src, len, queued, compress);
+    self->SendPacket(argument, port, src, len, queued, compress);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -864,14 +876,14 @@ bool CC_THISCALL S4R_CSimpleNet_IsListedOrCurrent(game::net::CSimpleNet *self, u
 bool CSimpleNet::SendRecordTo(const uint8_t *record)
 {
     /* the sockaddr at 0xA32458: family 2, the port word of the record (stored as it is), the address dword of the record */
-    *reinterpret_cast<uint16_t *>(0x00A32458) = 2;
-    *reinterpret_cast<uint16_t *>(0x00A3245A) = *reinterpret_cast<const uint16_t *>(record + 0xC);
-    *reinterpret_cast<uint32_t *>(0x00A3245C) = *reinterpret_cast<const uint32_t *>(record + 8);
+    SendSockaddrFamily() = 2;
+    SendSockaddrPort() = *reinterpret_cast<const uint16_t *>(record + 0xC);
+    SendSockaddrAddress() = *reinterpret_cast<const uint32_t *>(record + 8);
 
     const uint32_t header = *reinterpret_cast<const uint32_t *>(record + 0xE);
     const uint32_t len = (header >> 22) + 4u;
     const int sent = S4R_WINSOCK_sendto(senderSocket, record + 0xE, static_cast<int>(len), 0,
-                                        reinterpret_cast<const void *>(0x00A32458), 0x10);
+                                        static_cast<const void *>(&SendSockaddrFamily()), 0x10);
     NetLog::Wire(*reinterpret_cast<const uint32_t *>(record + 8), header, len, sent);
     if (sent == -1) {
         char *const buf = textBuffer;

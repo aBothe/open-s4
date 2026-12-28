@@ -1,8 +1,8 @@
 /* game/objects/CCart_ConstructCreated.cpp - CCart::ConstructCreated, the original 0x45F860 (the cart's constructor for a new object).
-   (thiscall, seven stack arguments: the id, arg2 to arg4, the creation id, arg6, arg7; ret 0x1C; returns this.)
+   (thiscall, seven stack arguments: the id, y to vehicleId, the creation id, heading, allocatorByte; ret 0x1C; returns this.)
    The original calls the wheeled base constructor 0x46DEA0 (CWheeler::ConstructCreated) with the same arguments, except that the
    fifth is the base kind: 5 for the creation id 0x406, else the creation id. Then the garrison lists are made empty with the
-   allocator byte arg7, the cart's own fields are cleared, the vtable 0x5C9B78 is stored, sectorMatchD5 is set from the cell's sector
+   allocator byte allocatorByte, the cart's own fields are cleared, the vtable 0x5C9B78 is stored, sectorMatchD5 is set from the cell's sector
    (the same test as CCart::Step), the goods slots' kind and count are zeroed (their spare dword is not written), the state byte
    (+0x67) is copied to lastKind, the bits 0x30000 are cleared, UpdateStateFlags runs, and for the creation id 0x406 the starting
    garrison is filled (0x462D50). The unwind of the original is not reproduced: the base and the lists have no action of their own
@@ -29,14 +29,14 @@ constexpr uint32_t kStartingGarrisonBaseKind = 5;
 }
 
 /* 0x45F860 (thiscall, seven stack arguments; ret 0x1C; returns this): see the file header. */
-CCart *CCart::ConstructCreated(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t creationId, uint32_t arg6, uint32_t arg7)
+CCart *CCart::ConstructCreated(int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId, uint32_t creationId, uint32_t heading, uint32_t allocatorByte)
 {
     const uint32_t baseKind = (creationId == kStartingGarrisonId) ? kStartingGarrisonBaseKind : creationId;
     /* the original runs the wheeled base constructor on the cart; CCart does not derive from CWheeler here */
-    reinterpret_cast<CWheeler *>(this)->ConstructCreated(id, arg2, arg3, arg4, baseKind, arg6, arg7);
+    reinterpret_cast<CWheeler *>(this)->ConstructCreated(id, y, player, vehicleId, baseKind, heading, allocatorByte);
 
-    /* the two garrison lists: the allocator byte is arg7's low byte, the first, last and end pointers are zero */
-    const uint8_t allocByte = static_cast<uint8_t>(arg7);
+    /* the two garrison lists: the allocator byte is allocatorByte's low byte, the first, last and end pointers are zero */
+    const uint8_t allocByte = static_cast<uint8_t>(allocatorByte);
     garrisonSlots.Construct(&allocByte);
     garrisonPlans.Construct(&allocByte);
 
@@ -90,10 +90,10 @@ CCart *CCart::ConstructCreated(int32_t id, uint32_t arg2, uint32_t arg3, uint32_
 }
 
 /* 0x45F860 (thiscall, seven stack arguments; ret 0x1C; returns this): the hook thunk of CCart::ConstructCreated */
-game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructCreated(game::simulation::CCart *self, int32_t id, uint32_t arg2, uint32_t arg3,
-                                                              uint32_t arg4, uint32_t creationId, uint32_t arg6, uint32_t arg7)
+game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructCreated(game::simulation::CCart *self, int32_t id, uint32_t y, uint32_t player,
+                                                              uint32_t vehicleId, uint32_t creationId, uint32_t heading, uint32_t allocatorByte)
 {
-    game::simulation::CCart *const result = self->ConstructCreated(id, arg2, arg3, arg4, creationId, arg6, arg7);
+    game::simulation::CCart *const result = self->ConstructCreated(id, y, player, vehicleId, creationId, heading, allocatorByte);
     S4R_NO_TAIL_JUMP();
     return result;
 }

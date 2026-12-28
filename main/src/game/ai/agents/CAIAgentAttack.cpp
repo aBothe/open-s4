@@ -198,10 +198,10 @@ namespace game::ai::agents {
    - 2: CheckTarget(1), ProcessNodes: above 0 stays; otherwise the mode 4 nodes are removed and the agent inits.
    - 3: CheckTarget(1) and NotifyMode3Nodes above 0 goes to state 2; otherwise the mode 3 nodes are removed and it inits.
    - other states: Init. */
-uint32_t CAIAgentAttack::Tick(uint32_t now, uint32_t arg2)
+uint32_t CAIAgentAttack::Tick(uint32_t now, uint32_t budget)
 {
     (void)now;
-    (void)arg2;
+    (void)budget;
     uint32_t p = this->owner->PlayerIndex();
     uint32_t *rec = PlayerRecordOf(p);
     switch (this->state) {
@@ -262,7 +262,7 @@ uint32_t CAIAgentAttack::Tick(uint32_t now, uint32_t arg2)
 }
 } /* namespace game::ai::agents */
 
-uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(CAIAgentAttack *self, uint32_t now, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(CAIAgentAttack *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(now, arg2);
+    return self->Tick(now, budget);
 }

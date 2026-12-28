@@ -16,13 +16,13 @@ public:
     /* the functions; the hook thunks S4R_CAIAgentGardeners_* below call these */
     void DtorBody();                          /* 0x512C20 (ret 0) */
     CAIAgentGardeners *DeletingDtor(uint32_t flags); /* 0x512C00 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);     /* 0x505800 (slot 1, ret 8: returns 0) */
+    uint32_t Tick(uint32_t unusedFirstArgument, uint32_t unusedSecondArgument);     /* 0x505800 (slot 1, ret 8: returns 0) */
 };
 }
 
 /* hook entry points (the rebuilt code of CAIAgentGardeners.cpp; thiscall) */
 game::ai::agents::CAIAgentGardeners *CC_THISCALL S4R_CAIAgentGardeners_DeletingDtor(game::ai::agents::CAIAgentGardeners *self, uint32_t flags); /* 0x512C00 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentGardeners_DtorBody(game::ai::agents::CAIAgentGardeners *self);                                              /* 0x512C20 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentGardeners_Tick(game::ai::agents::CAIAgentGardeners *self, uint32_t arg1, uint32_t arg2);              /* 0x505800 (slot 1, ret 8: returns 0) */
+uint32_t CC_THISCALL S4R_CAIAgentGardeners_Tick(game::ai::agents::CAIAgentGardeners *self, uint32_t unusedFirstArgument, uint32_t unusedSecondArgument);              /* 0x505800 (slot 1, ret 8: returns 0) */
 
 #endif

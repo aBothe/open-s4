@@ -8,6 +8,13 @@
 
 namespace game::simulation {
 
+namespace {
+
+/* the kind word of the Trojan warship (the dword at 0x62C51C) */
+inline const uint32_t &TrojanKindWord() { return *reinterpret_cast<const uint32_t *>(0x0062C51C); }
+
+}
+
 /* 0x46DCD0 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C51C. */
 /* 0x46DD10 (thiscall, one argument: the stream; ret 4; returns this) */
 CTrojanWarShip *CTrojanWarShip::ConstructForLoad(msvc6::IStream &stream)
@@ -18,7 +25,7 @@ CTrojanWarShip *CTrojanWarShip::ConstructForLoad(msvc6::IStream &stream)
 
 uint32_t CTrojanWarShip::ReturnKindWord()
 {
-    return *reinterpret_cast<const uint32_t *>(0x0062C51C);
+    return TrojanKindWord();
 }
 
 /* 0x46DCE0 (thiscall, one stack argument: the flags, ret 4): DeletingDestructor. The body is CWarShip::DtorBody (0x46CF60,

@@ -14,6 +14,15 @@ typedef void(CC_THISCALL *ResetBuildingInfoRowsFn)(void *self);
 /* 0x420B10 is BuildingInfoOnce::Load (hooked; thiscall, one byte argument; ret 4) */
 typedef void(CC_THISCALL *BuildingInfoOnceLoadFn)(void *self, bool argument);
 
+namespace {
+
+/* the static BuildingInfoOnce object (see the file header) */
+inline void *BuildingInfoOnceObject() { return reinterpret_cast<void *>(0x0068CFACu); }
+/* the flag byte cleared by 0x420960 (its meaning is not known) */
+inline uint8_t &FlagByteAt6E4F74() { return *reinterpret_cast<uint8_t *>(0x006E4F74u); }
+
+}
+
 /* 0x420950 (thiscall; ret 0; eax = self) */
 void *ResetBuildingInfoRowsThenReturnSelf(void *self)
 {
@@ -24,13 +33,13 @@ void *ResetBuildingInfoRowsThenReturnSelf(void *self)
 /* 0x420960 (ret 0): the flag byte is cleared; eax is left as it was on entry */
 void ClearFlagByteAt6E4F74()
 {
-    *reinterpret_cast<uint8_t *>(0x006E4F74u) = 0;
+    FlagByteAt6E4F74() = 0;
 }
 
 /* 0x425D40 (ret 0): static object 0x68CFAC, argument false */
 void LoadStaticBuildingInfoOnceWithFalse()
 {
-    reinterpret_cast<BuildingInfoOnceLoadFn>(0x00420B10u)(reinterpret_cast<void *>(0x0068CFACu), false);
+    reinterpret_cast<BuildingInfoOnceLoadFn>(0x00420B10u)(BuildingInfoOnceObject(), false);
 }
 
 /* 0x423900 (ret 0): nothing */

@@ -67,6 +67,26 @@ namespace game::simulation {
 #define CBUILDING_VTBL        ((void *)0x005C464C)     /* CBuilding */
 #define BUILDING_TRACE_FORMAT ((const char *)0x006281A0) /* "CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)" */
 
+namespace {
+
+/* the global dword that the event code copies into a RemoveEvent41FBA0 as its vtable word (0x5C10A8) */
+const uint32_t &CEvnEventVtableGlobal() { return GAME_VAR(const uint32_t, 0x005C10A8u); }
+
+/* the screen-value recording of 0x470E50 (the names are guesses from its reads and writes): the player the pick is for,
+   the colour mode, the saved colour, the visible rectangle, and the u16 vector of the picked building ids */
+const uint32_t &ScreenValuePlayer() { return GAME_VAR(const uint32_t, 0x00794BD0u); }
+const int32_t &ScreenValueMode() { return GAME_VAR(const int32_t, 0x00794BFCu); }
+uint32_t &ScreenValueSavedColour() { return GAME_VAR(uint32_t, 0x00794BE4u); }
+const int32_t &ScreenValueMinX() { return GAME_VAR(const int32_t, 0x00794BD4u); }
+const int32_t &ScreenValueMinY() { return GAME_VAR(const int32_t, 0x00794BD8u); }
+const int32_t &ScreenValueMaxX() { return GAME_VAR(const int32_t, 0x00794BDCu); }
+const int32_t &ScreenValueMaxY() { return GAME_VAR(const int32_t, 0x00794BE0u); }
+uint8_t *&ScreenValueBegin() { return GAME_VAR(uint8_t *, 0x00794BF0u); }
+uint8_t *&ScreenValueEnd() { return GAME_VAR(uint8_t *, 0x00794BF4u); }
+uint8_t *&ScreenValueCapacityEnd() { return GAME_VAR(uint8_t *, 0x00794BF8u); }
+
+}
+
 /* The calls to the original helpers, each with its original address and convention (the base load is in EntityConstants.hpp). */
 /* The list helpers at 0x4204B0 (msvc6::S4R_MsvcListHead_Init) and 0x420500 (msvc6::S4R_MsvcListHead_Erase) are called below by name. */
 /* 0x426310 is CBuilding::IsTypeGroupA and 0x4262E0 is CBuilding::StateTest (static members, see the header); 0x426340 is
@@ -324,7 +344,7 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
 
     if (eventPath) {
         RemoveEvent41FBA0 ev = {};
-        ev.vtable   = *reinterpret_cast<const uint32_t *>(0x005C10A8u);
+        ev.vtable   = CEvnEventVtableGlobal();
         ev.type     = 0x38u;
         ev.hallKind = hallX;
         ev.zero     = 0u;
@@ -342,7 +362,7 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
         ev.pending  = 0;
         /* SendAMessage of the event engine (a RemoveEvent41FBA0, not a CEvn_Event); the answer is not used */
         reinterpret_cast<engine::IEventEngine *>(static_cast<uintptr_t>(engine))->SendRawEvent(&ev);
-        ev.vtable  = *reinterpret_cast<const uint32_t *>(0x005C10A8u);
+        ev.vtable  = CEvnEventVtableGlobal();
         ev.pending = -1;
         uint32_t *table = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(&game::CPlayerManager::GameData(hallX)) + 4u);
         const uint32_t kK = 0x536034CFu;
@@ -930,10 +950,10 @@ void game::simulation::CBuilding::Refresh()
 /* 0x470E50 (thiscall, no arguments; ret 0): see the header. The name is a guess. */
 void game::simulation::CBuilding::RecordOnScreenValue()
 {
-    if ((Player()) != *reinterpret_cast<const uint32_t *>(0x00794BD0))
+    if ((Player()) != ScreenValuePlayer())
         return;
 
-    const int32_t mode = *reinterpret_cast<const int32_t *>(0x00794BFC);
+    const int32_t mode = ScreenValueMode();
     uint32_t mask = 0x00FF0000u;
     if (mode == 1)
         mask = 0x00FFFF00u;
@@ -941,7 +961,7 @@ void game::simulation::CBuilding::RecordOnScreenValue()
         mask = 0x00FFFFFFu;
 
     const uint32_t colour = game::CInputProcessor::ObjectValue(reinterpret_cast<const uint8_t *>(this));
-    const uint32_t saved = *reinterpret_cast<const uint32_t *>(0x00794BE4);
+    const uint32_t saved = ScreenValueSavedColour();
     if (HasNoFlag(ObjectFlags::Selectable) && kind != ObjectKind::Building)
         return;
 
@@ -965,19 +985,19 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     if (visible == 0)
         return;
 
-    if (x < *reinterpret_cast<const int32_t *>(0x00794BD4) || x > *reinterpret_cast<const int32_t *>(0x00794BDC))
+    if (x < ScreenValueMinX() || x > ScreenValueMaxX())
         return;
-    if (y < *reinterpret_cast<const int32_t *>(0x00794BD8) || y > *reinterpret_cast<const int32_t *>(0x00794BE0))
+    if (y < ScreenValueMinY() || y > ScreenValueMaxY())
         return;
 
-    if (*reinterpret_cast<const uint8_t *>(0x00794BCCu) /* the second pick flag */ == 0)
-        *reinterpret_cast<uint32_t *>(0x00794BE4) = colour;
+    if (DrawRecord::PickFlagB() == 0)
+        ScreenValueSavedColour() = colour;
 
-    /* u16 vector at 0x794BF0 (begin), 0x794BF4 (end), 0x794BF8 (capacity end); insertion is always at the end */
+    /* u16 vector (begin, end, capacity end); insertion is always at the end */
     const uint16_t value = id;
-    uint8_t *&begin = *reinterpret_cast<uint8_t **>(0x00794BF0);
-    uint8_t *&end = *reinterpret_cast<uint8_t **>(0x00794BF4);
-    uint8_t *&capacityEnd = *reinterpret_cast<uint8_t **>(0x00794BF8);
+    uint8_t *&begin = ScreenValueBegin();
+    uint8_t *&end = ScreenValueEnd();
+    uint8_t *&capacityEnd = ScreenValueCapacityEnd();
 
     if (capacityEnd - end >= 2)
     {

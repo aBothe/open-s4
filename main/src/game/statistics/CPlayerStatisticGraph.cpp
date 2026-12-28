@@ -19,6 +19,8 @@ namespace {
 
 /* 0x5C71E0: the float 1.0 */
 constexpr uintptr_t kOneFloat = 0x005C71E0;
+/* the factor 1/15 of the x scale (0x602A08; the same float as the one of the local graph) */
+const float &LabelColumnScale() { return GAME_VAR(const float, 0x00602A08u); }
 
 float FloatAt(uintptr_t address)
 {
@@ -75,7 +77,7 @@ void CPlayerStatisticGraph::SetModeTexts(int dialog, int firstLabel, uintptr_t s
         return;
     }
     labelColumn = 15;
-    xScale = static_cast<float>(*reinterpret_cast<const float *>(scaleAddr) * *reinterpret_cast<const float *>(0x00602A08));
+    xScale = static_cast<float>(*reinterpret_cast<const float *>(scaleAddr) * LabelColumnScale());
 }
 
 void CPlayerStatisticGraph::Draw(const Panel &panel)

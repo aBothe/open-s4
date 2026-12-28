@@ -26,7 +26,7 @@ public:
     CAIAgentEvalDefence *Ctor();  /* 0x5056C0 (ret 0) */
     void DtorBody();  /* 0x505700 (ret 0) */
     CAIAgentEvalDefence *DeletingDtor(uint32_t flags);  /* 0x5056E0 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x505710 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x505710 (slot 1, ret 8) */
     void Load(io::stream::CMemStream &stream);  /* 0x505720 (slot 3, ret 8) */
     void Save(io::stream::CMemStream &stream);  /* 0x505770 (slot 4, ret 8) */
     /* 0x5057D0 (thiscall, one argument; ret 4): sets the owner (+0x24). */
@@ -46,7 +46,7 @@ static_assert(sizeof(game::ai::agents::CAIAgentEvalDefence) == 0x2C, "CAIAgentEv
 game::ai::agents::CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_Ctor(game::ai::agents::CAIAgentEvalDefence *self);              /* 0x5056C0 (ret 0) */
 game::ai::agents::CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_DeletingDtor(game::ai::agents::CAIAgentEvalDefence *self, uint32_t flags); /* 0x5056E0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentEvalDefence_DtorBody(game::ai::agents::CAIAgentEvalDefence *self);                                  /* 0x505700 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(game::ai::agents::CAIAgentEvalDefence *self, uint32_t arg1, uint32_t arg2);  /* 0x505710 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(game::ai::agents::CAIAgentEvalDefence *self, uint32_t now, uint32_t budget);  /* 0x505710 (slot 1, ret 8) */
 void CC_STDCALL S4R_CAIAgentEvalDefence_Load(game::ai::agents::CAIAgentEvalDefence *self, io::stream::CMemStream *stream);                         /* 0x505720 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentEvalDefence_Save(game::ai::agents::CAIAgentEvalDefence *self, io::stream::CMemStream *stream);                         /* 0x505770 (slot 4, ret 8) */
 void CC_THISCALL S4R_CAIAgentEvalDefence_SetOwner(game::ai::agents::CAIAgentEvalDefence *self, game::ai::sectors::CAINormalSectorAI *owner); /* 0x5057D0 (ret 4) */

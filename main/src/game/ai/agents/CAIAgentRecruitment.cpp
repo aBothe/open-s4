@@ -77,10 +77,10 @@ uint32_t PlayerKindTable(uint32_t index)
 namespace game::ai::agents {
 /* 0x5066F0 (ret 8): slot 1, the tick. Returns 0. The switch on the player's value at +0x10 posts the second group of events;
    the case value 3 posts nothing. */
-uint32_t CAIAgentRecruitment::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentRecruitment::Tick(uint32_t now, uint32_t budget)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)now;
+    (void)budget;
     uint8_t *player = this->owner->player;
     uint32_t ownerField = this->owner->sectorNumber;
     uint32_t playerValue = *reinterpret_cast<uint32_t *>(player + 0xC);
@@ -143,4 +143,4 @@ uint32_t CAIAgentRecruitment::Tick(uint32_t arg1, uint32_t arg2)
 /* hook entry points: thin thunks to the members */
 void CC_THISCALL S4R_CAIAgentRecruitment_DtorBody(CAIAgentRecruitment *self) { self->DtorBody(); }
 CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_DeletingDtor(CAIAgentRecruitment *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(CAIAgentRecruitment *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }
+uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(CAIAgentRecruitment *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }

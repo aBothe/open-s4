@@ -32,7 +32,9 @@
 #include "msvc6_deque.h"
 
 /* the global byte table at 0x79483C (stride 12), read by the constructor's copy */
-static constexpr uint32_t kGlobalByteTable = 0x0079483Cu;
+inline uint8_t *GlobalByteTable() { return reinterpret_cast<uint8_t *>(0x0079483Cu); }
+/* entry 0 is at 0x79483C, entry 1 at 0x794848, entry 2 at 0x794854, entry 3 at 0x794860: the first byte of each */
+inline uint8_t &GlobalByteTableEntry(uint32_t entry) { return GlobalByteTable()[12u * entry]; }
 
 namespace game::ecosector {
 namespace {
@@ -350,14 +352,14 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
     {
         const uint32_t begin3 = s->storedDwordBytes.begin;
         if (begin3 != 0 && s->storedDwordBytes.end - begin3 == 4) {       /* 0x4979C4..0x4979D1 */
-            *(uint8_t *)0x00794854u = 0;                     /* 0x4979D5 */
-            *(uint8_t *)0x0079483Cu = 0x32;                  /* 0x4979DB */
-            *(uint8_t *)0x00794848u = 0x32;                  /* 0x4979E0 */
-            *(uint8_t *)0x00794860u = 0;                     /* 0x4979E5 */
+            GlobalByteTableEntry(2) = 0;                     /* 0x4979D5 */
+            GlobalByteTableEntry(0) = 0x32;                  /* 0x4979DB */
+            GlobalByteTableEntry(1) = 0x32;                  /* 0x4979E0 */
+            GlobalByteTableEntry(3) = 0;                     /* 0x4979E5 */
         } else {
-            *(uint8_t *)0x00794854u = 0;                     /* 0x4979EF */
-            *(uint8_t *)0x0079483Cu = 0x32;                  /* 0x4979F5 */
-            *(uint8_t *)0x00794848u = 0x32;                  /* 0x4979FA */
+            GlobalByteTableEntry(2) = 0;                     /* 0x4979EF */
+            GlobalByteTableEntry(0) = 0x32;                  /* 0x4979F5 */
+            GlobalByteTableEntry(1) = 0x32;                  /* 0x4979FA */
         }
     }
 
@@ -366,7 +368,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
         const uint32_t begin3 = s->storedDwordBytes.begin;
         if (begin3 != 0) {
             const uint32_t n = s->storedDwordBytes.end - begin3;
-            const uint8_t *src = (const uint8_t *)(uintptr_t)kGlobalByteTable;
+            const uint8_t *src = GlobalByteTable();
             uint8_t *dst = (uint8_t *)(uintptr_t)begin3;
             for (uint32_t k = 0; k < n; ++k, src += 12)
                 dst[k] = *src;

@@ -1037,6 +1037,13 @@ int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self)
    0x467C70 found, and the original never reads it. The health (virtual slot 10) below the dword at +0x30 of the type data adds the
    byte at 0x731ED8 to the health (+0x21, a byte, so the sum wraps). A null type data is dereferenced by the original; here it does
    nothing. The name is a guess from the use. */
+namespace {
+
+/* the byte at 0x731ED8 that AddHealthStep adds to the health (the name is from that use) */
+const uint8_t &HealthStepAmount() { return GAME_VAR(const uint8_t, 0x00731ED8u); }
+
+} /* namespace */
+
 void game::simulation::CVehicle::AddHealthStep(uint32_t foundId)
 {
     (void)foundId;
@@ -1046,7 +1053,7 @@ void game::simulation::CVehicle::AddHealthStep(uint32_t foundId)
     const uint32_t divisor = typeData->hitpoints;
     const uint32_t current = CallGetHealth();
     if (current < divisor) {
-        this->health = static_cast<uint8_t>(this->health + *reinterpret_cast<const uint8_t *>(0x00731ED8));
+        this->health = static_cast<uint8_t>(this->health + HealthStepAmount());
     }
 }
 

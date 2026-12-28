@@ -354,10 +354,10 @@ void CC_THISCALL S4R_CTutorial_ReleaseHandle(CTutorial *self)
 
 /* 0x004BBEB0 (stdcall, five arguments; ret 0x14): the control status callback that Init sets first. The original's al is the fourth
    argument at entry and is not written, so the ret leaves it there: the port returns enable. */
-uint8_t CTutorial::CtrlStatusA(uint32_t arg1, uint32_t control, uint32_t arg3, uint8_t enable, uint32_t arg5)
+uint8_t CTutorial::CtrlStatusA(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint32_t arg5)
 {
-    (void)arg1;
-    (void)arg3;
+    (void)stateBit;
+    (void)flagBit;
     (void)arg5;
     SetBitOf(kCtrlBitTable, control, enable != 0);
     return enable;
@@ -365,28 +365,28 @@ uint8_t CTutorial::CtrlStatusA(uint32_t arg1, uint32_t control, uint32_t arg3, u
 
 /* 0x004BBF10 (stdcall, five arguments; ret 0x14): the control status callback that Init sets second. The original reads the fifth
    argument (gate) before its push and the fourth (enable) after it. The bit follows enable when (gate & 6) is zero. Returns the bool
-   in al: true when the bit arg1 of 0x7B4298 or the bit arg3 of 0x7B42A4 is set, else the negation of the bit control of 0x7B4120 (sete). */
-bool CTutorial::CtrlStatusB(uint32_t arg1, uint32_t control, uint32_t arg3, uint8_t enable, uint8_t gate)
+   in al: true when the bit stateBit of 0x7B4298 or the bit flagBit of 0x7B42A4 is set, else the negation of the bit control of 0x7B4120 (sete). */
+bool CTutorial::CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate)
 {
     if ((gate & 6) == 0)
         SetBitOf(kCtrlBitTable, control, enable != 0);
-    if (BitOf(kStateWord0Table, arg1))
+    if (BitOf(kStateWord0Table, stateBit))
         return true;
-    if (BitOf(kFlagWordTable, arg3))
+    if (BitOf(kFlagWordTable, flagBit))
         return true;
     return !BitOf(kFlagTable, control);
 }
 
-uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t arg1, uint32_t control, uint32_t arg3, uint8_t enable, uint32_t arg5)
+uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint32_t arg5)
 {
-    const uint8_t result = CTutorial::CtrlStatusA(arg1, control, arg3, enable, arg5);
+    const uint8_t result = CTutorial::CtrlStatusA(stateBit, control, flagBit, enable, arg5);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-bool CC_STDCALL S4R_CTutorial_CtrlStatusB(uint32_t arg1, uint32_t control, uint32_t arg3, uint8_t enable, uint8_t gate)
+bool CC_STDCALL S4R_CTutorial_CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate)
 {
-    const bool result = CTutorial::CtrlStatusB(arg1, control, arg3, enable, gate);
+    const bool result = CTutorial::CtrlStatusB(stateBit, control, flagBit, enable, gate);
     S4R_NO_TAIL_JUMP();
     return result;
 }

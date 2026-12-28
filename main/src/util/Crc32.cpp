@@ -3,13 +3,22 @@
 
 namespace util {
 
+namespace {
+
+/* the init flag byte of the table (bit 0: the table is built) */
+inline uint8_t &TableInitFlagByte() { return *reinterpret_cast<uint8_t *>(0x00A34104); }
+/* the 256 dwords of the table */
+inline uint32_t *TableEntries() { return reinterpret_cast<uint32_t *>(0x00A34120); }
+
+}
+
 /* 0x406A30 (cdecl, ret; 0x407FB0 is the same code) */
 void Crc32::InitTable()
 {
-    uint8_t &flag = *reinterpret_cast<uint8_t *>(0x00A34104);
+    uint8_t &flag = TableInitFlagByte();
     if ((flag & 1) == 0) {
         flag |= 1;
-        uint32_t *table = reinterpret_cast<uint32_t *>(0x00A34120);
+        uint32_t *table = TableEntries();
         for (uint32_t index = 0; index < 256; ++index) {
             /* the 8 bits of index, reversed, in the high byte */
             uint32_t value = 0;

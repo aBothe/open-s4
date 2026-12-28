@@ -542,3 +542,10 @@ Haiku agents traced the readers and writers of most of the numbered ones in the 
 only constructed, loaded, saved or dumped without a label. Some were not scanned (for example `SListBRecord`,
 `FogRevealNode`, `TransportCargo`), and the scans did not cover every subclass or unhooked function. Many new names are
 inferred from use; unchanged object code does not show that a name is right.
+
+## Open access violations (2026-12-28)
+
+Two intermittent ones were seen earlier: after loading a save (a bad sprite index read in the graphics lookup) and on a
+random map (a bad id reaching `game::ai::AttachRecord` 0x508400 from the AI event handler). On the current build nine load
+tests and eight random-map tests ran clean. Neither cause is proven; two related defects were fixed in between
+(AddObjectRecord calling 0x41A2A0 without the pile, the 0x49E210 hook freeing at a wrong offset).

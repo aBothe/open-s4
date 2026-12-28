@@ -276,20 +276,20 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
     }
     /* 0x5242A3: the records of the argument's cell and of the next position's cell */
     const game::map::CellIndex argCell = CWalking::CellOf(f.arg);
-    int v1 = w->CallRecordValue(argCell);      /* slot 7 */
-    int v2 = w->CallRecordIndex(argCell);      /* slot 16 */
+    int argumentValue = w->CallRecordValue(argCell);      /* slot 7 */
+    int argumentIndex = w->CallRecordIndex(argCell);      /* slot 16 */
     const game::map::CellIndex nextCell = CWalking::CellOf(w->nextPos);
-    int v16 = w->CallRecordIndex(nextCell);
-    if (w->CallRecordValue(nextCell) != v1) {  /* 0x5242F8 */
+    int nextIndex = w->CallRecordIndex(nextCell);
+    if (w->CallRecordValue(nextCell) != argumentValue) {  /* 0x5242F8 */
         w->SetState(8);
         return false;
     }
     for (;;) {
         /* 0x524300: the record of the next position is the argument's record: take the next path position */
-        bool hit = (v16 == v2);
+        bool hit = (nextIndex == argumentIndex);
         if (!hit) {
-            /* the list of the record v16 holds v2 (a count byte, then words); none of them: the search */
-            uint8_t *list = reinterpret_cast<uint8_t *>(::game::map::TileRecord::At(v16).Words());
+            /* the list of the record nextIndex holds argumentIndex (a count byte, then words); none of them: the search */
+            uint8_t *list = reinterpret_cast<uint8_t *>(::game::map::TileRecord::At(nextIndex).Words());
             int count = list[0];
             if (count <= 0)
                 return WalkSearch(w, f, ret);
@@ -297,7 +297,7 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
             bool found = false;
             for (int i = 0; i < count; i++) {
                 int word = (int)(words[2 * i] | (words[2 * i + 1] << 8));
-                if (word == v2) {
+                if (word == argumentIndex) {
                     found = true;
                     break;
                 }
@@ -319,8 +319,8 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
             return false;
         }
         const game::map::CellIndex nc = CWalking::CellOf(w->nextPos);
-        v16 = w->CallRecordIndex(nc);
-        if (w->CallRecordValue(nc) != v1) {
+        nextIndex = w->CallRecordIndex(nc);
+        if (w->CallRecordValue(nc) != argumentValue) {
             w->SetState(8);
             return false;
         }

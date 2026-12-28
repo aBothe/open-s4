@@ -17,12 +17,12 @@ public:
     /* 0x4B3040 ($07 instance; thiscall, ten stack arguments: section, key and the eight ints; ret 0x28; returns this): the base
        CConfigVar is constructed with the section, the key, 2 and 8 (0x599320, rebuilt: S4R_ConfigVarBase_ctor), then the vptr 0x5D7A6C
        is stored and the eight values go to +8..+0x24. */
-    TStaticConfigIntArray *Initialise(const char *section, const char *key, const int32_t (&v)[8]);
+    TStaticConfigIntArray *Initialise(const char *section, const char *key, const int32_t (&values)[8]);
 
     /* 0x4F0910 (the $03 instance, four ints; thiscall, six stack arguments: section, key, v0..v3; ret 0x18; returns this): the base
-       CConfigVar is constructed with the section, the key, 2 and 4 (S4R_ConfigVarBase_ctor), then v[i] goes to +8 + 4 * i (i < 4)
+       CConfigVar is constructed with the section, the key, 2 and 4 (S4R_ConfigVarBase_ctor), then values[i] goes to +8 + 4 * i (i < 4)
        and the vptr 0x5E8B2C is stored. The $03 instance has its own vptr and its own argument count, so this is an overload. */
-    TStaticConfigIntArray *Initialise(const char *section, const char *key, const int32_t (&v)[4]);
+    TStaticConfigIntArray *Initialise(const char *section, const char *key, const int32_t (&values)[4]);
 
     /* 0x4B30C0 (the $07 instance), 0x48B430 ($05) and 0x4F0970 ($03): the destructor body; thiscall, no argument, plain ret:
        mov [ecx], 0x5C5A40 */

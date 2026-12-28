@@ -16,6 +16,7 @@ namespace {
 
 const float &One() { return *reinterpret_cast<const float *>(0x005C71E0); }        /* 1.0f */
 const float &FirstColumn() { return *reinterpret_cast<const float *>(0x00602A04); } /* 15.0f */
+const float &AxisMarkStep() { return *reinterpret_cast<const float *>(0x005F4CC4); } /* 20.0f */
 
 // Origin (inferred): compiler-generated from ordinary C++: fld and _ftol in the graph bodies (0x5687D0, 0x569E20, 0x56B600)
 // Float to int: _ftol truncation
@@ -142,8 +143,8 @@ void CStatisticCurve::Draw(bool labelFirst, const float *fit)
 void CStatisticCurve::DrawAxisMarks(float width, float height, const void *plot)
 {
     const uint32_t colour = engine::IGfxEngine::ConvertRgbToHicol(0x32, 0x64, 0x32);
-    const float unit   = *reinterpret_cast<const float *>(0x005C71E0u); /* 1 */
-    const float origin = *reinterpret_cast<const float *>(0x005F4CC4u); /* 20 */
+    const float unit   = One();
+    const float origin = AxisMarkStep();
     if (width + unit > origin) {
         int x = 20;
         do {

@@ -68,13 +68,13 @@ public:
         return PollNodes();
     }
     /* vtable slot 8 (thiscall, six arguments): SendPacket (addr, id, buffer, size, queued flag, compress flag) */
-    void CallSendPacket(uint32_t arg1, uint32_t arg2, const void *src, uint32_t len, uint32_t queued, uint32_t compress)
+    void CallSendPacket(uint32_t argument, uint32_t port, const void *src, uint32_t len, uint32_t queued, uint32_t compress)
     {
         S4R_COUNT_WRAPPER(CSimpleNet_SendPacket);
         if (S4R_WRAPPER_VIRTUAL(CSimpleNet_SendPacket))
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 8))(this, arg1, arg2, src, len, queued, compress);
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 8))(this, argument, port, src, len, queued, compress);
         else
-            SendPacket(arg1, arg2, static_cast<const uint8_t *>(src), len, queued, compress);
+            SendPacket(argument, port, static_cast<const uint8_t *>(src), len, queued, compress);
     }
     /* vtable slot 11 (thiscall, one argument, ret 4; returns the text of the address): StoreAddressAndConvert */
     const char *CallStoreAddressAndConvert(uint32_t address)
@@ -241,12 +241,12 @@ public:
     static uint32_t *FdItems() { return reinterpret_cast<uint32_t *>(0x00A32484); }
 
     /* Vtable slot 8 at 0x57FF80 (thiscall, six stack arguments, ret 0x18; the name is a guess): fills the record at 0xA31C28
-     * with the tick, zero, arg1 and htons(arg2), then the payload: the raw bytes of src (len bytes, no cap), or, when compress
+     * with the tick, zero, argument and htons(port), then the payload: the raw bytes of src (len bytes, no cap), or, when compress
      * is set, the packed bytes of at most 0x400 of them (the encoder 0x5891C0, the block 0x5891F0 and the release 0x589210).
      * The header takes the counter at +0xC4 (which then advances, wrapping at 0x400) and the queued flag. When queued is set,
      * the record is appended to the list at +0xB8 (its count at +0xC0). Then the record is passed to slot 18 (the send).
      * The bound 0x5891E0 is only a size computation with an unused result, so it is not called. */
-    __attribute__((noinline)) void SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress);
+    __attribute__((noinline)) void SendPacket(uint32_t argument, uint32_t port, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress);
 
     /* Vtable slot 7 at 0x57FC00 (thiscall, two stack arguments, ret 8; returns bool; the name is a guess): receives from each
      * socket listed at +0xE4 (count at +0xE0, re-read each time) that SelectSockets (slot 6) reports ready. The out pointers
@@ -361,7 +361,7 @@ void CC_THISCALL S4R_CSimpleNet_SetMessageLiteral(game::net::CSimpleNet *self); 
 int CC_THISCALL S4R_CSimpleNet_StartWinsock(game::net::CSimpleNet *self); /* 0x57F3E0 */
 bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self); /* 0x580170 */
 bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int which); /* 0x57FB00 */
-void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress); /* 0x57FF80 */
+void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t argument, uint32_t port, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress); /* 0x57FF80 */
 bool CC_THISCALL S4R_CSimpleNet_ReceivePacket(game::net::CSimpleNet *self, uint32_t *data, uint32_t *length); /* 0x57FC00 */
 bool CC_THISCALL S4R_CSimpleNet_RemoveAcknowledged(game::net::CSimpleNet *self, uint32_t seq); /* 0x57FE70 */
 void CC_THISCALL S4R_CSimpleNet_RemoveMessagesForAddress(game::net::CSimpleNet *self, uint32_t address); /* 0x57FEE0 */

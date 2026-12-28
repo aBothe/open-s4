@@ -652,7 +652,7 @@ void CC_CDECL S4R_CInputProcessor_ForwardFixed474B50(uint32_t first, uint32_t se
 uint32_t CC_CDECL S4R_CInputProcessor_ForwardConstant443A40(uint32_t first, uint32_t second, uint32_t id); /* 0x426AB0 */
 uint32_t CC_THISCALL S4R_FlagOr1C24(uint8_t *self); /* 0x4B2080 */
 uint32_t CC_STDCALL S4R_TableFlagOr1C24(uint32_t index); /* 0x4B16D0 */
-uint32_t CC_CDECL S4R_CInputProcessor_InfoValue(uint32_t a1, uint32_t a2, uint32_t selector); /* 0x4A9710 */
+uint32_t CC_CDECL S4R_CInputProcessor_InfoValue(uint32_t first, uint32_t second, uint32_t selector); /* 0x4A9710 */
 uint32_t CC_THISCALL S4R_NodeLookup4B1BF0(uint8_t *container, uint8_t *obj); /* 0x4B1BF0 */
 uint32_t CC_THISCALL S4R_Vector8InsertN(uint8_t *vec, uint8_t *pos, uint32_t count, const uint8_t *value); /* 0x4B2370 */
 uint8_t *CC_THISCALL S4R_CollectFlagged4B1F20(uint8_t *self, uint8_t *out, uint32_t kind); /* 0x4B1F20 */
@@ -672,7 +672,7 @@ void CC_CDECL S4R_InitTables4B0AA0(uint8_t flag); /* 0x4B0AA0 */
 void CC_CDECL S4R_ReleaseTables4B0AD0(void); /* 0x4B0AD0 */
 uint32_t CC_THISCALL S4R_LinkBlockNode4B19E0(uint8_t *self, uint8_t *src); /* 0x4B19E0 */
 uint32_t CC_STDCALL S4R_CompareObjectsGrid4B17F0(uint32_t id1, uint32_t id2); /* 0x4B17F0 */
-uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a3); /* 0x4B0CF0 */
+uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *outerContainer, uint8_t *scanContainer, uint8_t *tagObject); /* 0x4B0CF0 */
 void CC_THISCALL S4R_ResetEventTables4AA550(uint8_t *self); /* 0x4AA550 */
 void CC_CDECL S4R_InitTables4B1190(void); /* 0x4B1190 */
 void CC_CDECL S4R_ClearTables4B12F0(void); /* 0x4B12F0 */
@@ -687,8 +687,8 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
 inline uint32_t &SiteSearchResultWord() { return *reinterpret_cast<uint32_t *>(0x006E4F7Cu); }
 uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
-bool CC_STDCALL S4R_MatchTradeSlots4B0F70(uint32_t a1, uint32_t a2); /* 0x4B0F70 (stdcall, ret 8) */
-bool CC_STDCALL S4R_MatchTradeSlotsIndex4B1060(uint32_t a1, uint32_t a2, uint32_t index); /* 0x4B1060 (stdcall, ret 0xC) */
+bool CC_STDCALL S4R_MatchTradeSlots4B0F70(uint32_t firstTableId, uint32_t secondTableId); /* 0x4B0F70 (stdcall, ret 8) */
+bool CC_STDCALL S4R_MatchTradeSlotsIndex4B1060(uint32_t firstTableId, uint32_t secondTableId, uint32_t index); /* 0x4B1060 (stdcall, ret 0xC) */
 void CC_THISCALL S4R_TradeListSetOwner4B16F0(uint8_t *list, uint8_t *building); /* 0x4B16F0 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t flag); /* 0x4B1920 */
 uint32_t CC_THISCALL S4R_ScanFlagged4B1980(uint8_t *self, uint8_t *out, uint32_t key, uint32_t flag); /* 0x4B1980 */

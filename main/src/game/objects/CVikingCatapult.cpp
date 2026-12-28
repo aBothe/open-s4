@@ -29,12 +29,15 @@ uint32_t StatCountOrOne()
     return n > 0 ? static_cast<uint32_t>(n) : 1u;
 }
 
+/* the kind word of the Viking catapult (the dword at 0x62C214) */
+inline const uint32_t &VikingKindWord() { return *reinterpret_cast<const uint32_t *>(0x0062C214); }
+
 } /* namespace */
 
 /* 0x464780 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C214. */
 uint32_t CVikingCatapult::ReturnKindWord()
 {
-    return *reinterpret_cast<const uint32_t *>(0x0062C214);
+    return VikingKindWord();
 }
 
 /* 0x4647C0 (thiscall, no arguments; ret 0): DtorBody. A jump to CCatapult::DtorBody (0x463830) with the same this. */

@@ -200,6 +200,16 @@ void CFerryShip::ReportFlaggedEntries(void *target)
     }
 }
 
+namespace {
+
+/* the neighbour table of the ferry's footprint: an entry of 4 bytes per index at 0x66E5BE (the count word), and the offset
+   pairs 4 bytes apart from 0x66E6EC (x) and 0x66E6ED (y) (the index k of the pair; see the header) */
+const uint16_t &NeighbourCountAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index); }
+const uint8_t &NeighbourOffsetXAt(uint32_t k) { return *reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * k); }
+const uint8_t &NeighbourOffsetYAt(uint32_t k) { return *reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * k); }
+
+} /* namespace */
+
 /* 0x466030 (thiscall, two arguments: the out pointers; ret 8; see CFerryShip.hpp). The limit is the index + 1 and the
    count is the word at 0x66E5BE + 4 * index, both read once. The offset pairs are 4 bytes apart from 0x66E6ED (x at -1,
    y at 0). A candidate is in the map when both coordinates are below the width (unsigned compare). */
@@ -207,14 +217,14 @@ int32_t CFerryShip::SearchNeighbourCells(int32_t *outX, int32_t *outY)
 {
     const uint32_t index = static_cast<uint32_t>(searchIndexA8);
     int32_t best = static_cast<int32_t>(index + 1u);
-    const uint16_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index);
+    const uint16_t count = NeighbourCountAt(index);
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const int32_t packed = static_cast<int>(pos);
     const int32_t x0 = static_cast<int32_t>(static_cast<uint32_t>(packed) & 0xFFFFu);
     const int32_t y0 = packed >> 16;
     for (uint32_t k = 0; k <= count; ++k) {
-        const int8_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * k));
-        const int8_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * k));
+        const int8_t dx = static_cast<int8_t>(NeighbourOffsetXAt(k));
+        const int8_t dy = static_cast<int8_t>(NeighbourOffsetYAt(k));
         const int32_t sx = x0 + dx;
         const int32_t sy = y0 + dy;
         if (static_cast<uint32_t>(sx) >= width || static_cast<uint32_t>(sy) >= width)
@@ -323,13 +333,13 @@ int32_t LayerOffset(uint32_t n)
 bool game::simulation::CFerryShip::KindCheck(uint32_t kind, int32_t *x, int32_t *y)
 {
     const uint32_t index = static_cast<uint32_t>(searchIndexA8);
-    const uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index);
+    const uint32_t count = NeighbourCountAt(index);
     const int32_t width = game::map::Landscape::Get().Size();
     const int32_t baseX = *x;
     const int32_t baseY = *y;
     for (uint32_t k = 0; k <= count; ++k) {
-        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * k));
-        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * k));
+        const int32_t dx = static_cast<int8_t>(NeighbourOffsetXAt(k));
+        const int32_t dy = static_cast<int8_t>(NeighbourOffsetYAt(k));
         const int32_t sx = baseX + dx;
         const int32_t sy = baseY + dy;
         if (static_cast<uint32_t>(sx) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(sy) >= static_cast<uint32_t>(width))
@@ -1024,11 +1034,11 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
     /* the first neighbour offset (count + 1 of them; the count is the word at 0x66E5E6, the entry of index 10, not
        searchIndexA8) whose cell lies in the map and whose kind byte is 8 or less takes the cell */
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-    const uint32_t neighbourCount = *reinterpret_cast<const uint16_t *>(0x0066E5E6u);
+    const uint32_t neighbourCount = NeighbourCountAt(10u);
     bool cellFound = false;
     for (uint32_t k = 0; k <= neighbourCount && !cellFound; ++k) {
-        const int32_t sx = x + static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * k));
-        const int32_t sy = y + static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * k));
+        const int32_t sx = x + static_cast<int8_t>(NeighbourOffsetXAt(k));
+        const int32_t sy = y + static_cast<int8_t>(NeighbourOffsetYAt(k));
         if (static_cast<uint32_t>(sx) >= width || static_cast<uint32_t>(sy) >= width)
             continue;
         const uint32_t cell = static_cast<uint32_t>(sy) * width + static_cast<uint32_t>(sx);

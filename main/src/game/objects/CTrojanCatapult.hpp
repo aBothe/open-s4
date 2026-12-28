@@ -19,7 +19,7 @@ public:
     /* 0x464BC0 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The catapult
        constructor 0x463700 (not hooked; called by address on this with the seven arguments) runs first. Then the
        kind's vtable 0x005CA168 goes to +0 and the mixin vtable 0x005CA150 to +0xB0. */
-    CTrojanCatapult *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+    CTrojanCatapult *Construct(int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId, uint32_t vehicleType, uint32_t heading,
                   uint32_t runSlot47Flag);
     /* 0x464C40 (thiscall, no arguments; ret 0): the Trojan body. A jump to CCatapult::DtorBody (0x463830) with the same this. */
     void DtorBody();
@@ -46,8 +46,8 @@ uint32_t CC_THISCALL S4R_CTrojanCatapult_ReturnKindWord(game::simulation::CTroja
 void CC_THISCALL S4R_CTrojanCatapult_Dump(game::simulation::CTrojanCatapult *self, void *stream); /* 0x464CE0 (thiscall, ret 4) */
 void CC_CDECL S4R_CTrojanCatapult_FreeBlock_464D80(void *block); /* 0x464D80 (cdecl, ret 0) */
 
-game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_Construct(game::simulation::CTrojanCatapult *self, int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
-                                 uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x464BC0 (thiscall, ret 0x1C) */
+game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_Construct(game::simulation::CTrojanCatapult *self, int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId,
+                                 uint32_t vehicleType, uint32_t heading, uint32_t runSlot47Flag); /* 0x464BC0 (thiscall, ret 0x1C) */
 
 game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_ConstructForLoad(game::simulation::CTrojanCatapult *self, void *stream); /* 0x464C50 (ret 4; returns this) */
 

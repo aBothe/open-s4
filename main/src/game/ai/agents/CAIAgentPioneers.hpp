@@ -37,7 +37,7 @@ public:
     /* the functions; the hook thunks S4R_CAIAgentPioneers_* below call these */
     void DtorBody();  /* 0x505F60 (ret 0) */
     CAIAgentPioneers *DeletingDtor(uint32_t flags);  /* 0x505F40 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x5061A0 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t unusedFirstArgument, uint32_t unusedSecondArgument);  /* 0x5061A0 (slot 1, ret 8) */
     /* 0x506010 (thiscall, two stack arguments: the x and y pointers; ret 8; returns bool): the refresh of the cache. Takes the
        cell of (*x, *y) (the record low word must not be 0), then scans the ring of 49 block offsets around the owner's block. */
     bool Refresh(int32_t *x, int32_t *y);
@@ -61,7 +61,7 @@ static_assert(sizeof(game::ai::agents::CAIAgentPioneers) == 0x48, "CAIAgentPione
 /* hook entry points (the rebuilt code of CAIAgentPioneers.cpp; thiscall) */
 game::ai::agents::CAIAgentPioneers *CC_THISCALL S4R_CAIAgentPioneers_DeletingDtor(game::ai::agents::CAIAgentPioneers *self, uint32_t flags); /* 0x505F40 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentPioneers_DtorBody(game::ai::agents::CAIAgentPioneers *self);                                              /* 0x505F60 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(game::ai::agents::CAIAgentPioneers *self, uint32_t arg1, uint32_t arg2);              /* 0x5061A0 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(game::ai::agents::CAIAgentPioneers *self, uint32_t unusedFirstArgument, uint32_t unusedSecondArgument);              /* 0x5061A0 (slot 1, ret 8) */
 bool CC_THISCALL S4R_CAIAgentPioneers_Refresh(game::ai::agents::CAIAgentPioneers *self, int32_t *x, int32_t *y);                      /* 0x506010 (ret 8) */
 bool CC_THISCALL S4R_CAIAgentPioneers_CandidateCheck(game::ai::agents::CAIAgentPioneers *self, int32_t x, int32_t y);               /* 0x505F70 (ret 8) */
 

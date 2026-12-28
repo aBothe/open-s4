@@ -36,13 +36,13 @@
  *   - Slot 5 (0x4F7C80, added): a player's dword of the table at +0x10 is zero (true) or is the this of the helper 0x4FE360.
  *   - Slot 3 (0x4F77B0, added): the object is the first stack argument; it calls the object's slot 4 and StepSiteSearch (0x4FAEF0) and
  *     0x4FE450 by address. The per-player fields are named constants of the class; the object's layout is not decoded.
- *   - Slot 81 (0x4FAEA0, added, stdcall): the role (+0x58) of the building object of an id, passed as ecx to 0x43AE10 with arg2.
+ *   - Slot 81 (0x4FAEA0, added, stdcall): the role (+0x58) of the building object of an id, passed as ecx to 0x43AE10 with key.
  *   Static members with thiscall thunks for the slots that do not use the object:
  *   - Slot 0 (0x4F7790): returns 2.
  *   - Slots 32 (0x4FBB60) and 33 (0x4F77A0): a dword at +8 and +4 of the stack argument.
  *   - Slot 34 (0x4F9140): a virtual call on the argument, then a dword from table 0x7D19B4 at index * 48.
  *   - Slots 31 (0x4F9100) and 35 (0x4F9160): a virtual call at +0x88 on the first argument, then a dword from table 0x68D19C or 0x68D194 at
- *     (arg2 + result * 83) * 848.
+ *     (column + result * 83) * 848.
  *   - Slot 73 (0x4FAE40): the game tick, read through game::CGameClock::Tick (the dword at +0x20 of the object at 0xA32A04).
  *   - Slot 74 (0x4FAE50): a word from table 0x66E5C0 minus one.
  *   - Slot 75 (0x4FAE70): two signed bytes from table 0x66E6EC through two out pointers.
@@ -155,7 +155,7 @@ const uint32_t kObjectVtableSlot168 = 0x000000A8;
    cell at 0x832828 (index (y << 6) + x, two bytes each); the low byte of the word is tested against the mask */
 const uint32_t kObjectVtableSlot244 = 0x000000F4;
 /* slot 22: the vtable slot at +0x88 of the object (called with the vtable address as this, the object as the stack argument), and the
-   table of 848-byte records at 0x68D1A0, read at the dword of the record whose index is 83 * result + arg2 */
+   table of 848-byte records at 0x68D1A0, read at the dword of the record whose index is 83 * result + column */
 const uint32_t kObjectVtableSlot88 = 0x00000088;
 const uint32_t kSlot22Table = 0x0068D1A0;
 const uint32_t kSlot22Stride = 848;
@@ -635,18 +635,18 @@ uint32_t CEcoManager::EntryRecordHighWord(const game::simulation::CBuilding *ent
     return firstDword >> 16;
 }
 
-/* 0x4F9200 (slot 39, thiscall, two stack arguments: the object and arg2; ret 8): the vtable call on the object (+0x80, with this
+/* 0x4F9200 (slot 39, thiscall, two stack arguments: the object and kind; ret 8): the vtable call on the object (+0x80, with this
    = this, as the original leaves ecx) gives an index; the lookup at 0x426020 on the global object gives an id, and 0 returns 0.
    Then the chain of kind-8 objects from that id: each entry is tested by 0x4FBBB0 on the object, and counted when its result equals
    the object's dword at +0x4; the chain follows the word at +0x2A until it is 0. The object type is not named yet, so the calls
    stay as the original makes them */
-uint32_t CEcoManager::Slot39(void *object, uint32_t arg2)
+uint32_t CEcoManager::Slot39(void *object, uint32_t kind)
 {
     void *const vtableAddress = *reinterpret_cast<void *const *>(object);
     void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
     typedef uint32_t(CC_THISCALL * Virtual)(void *self, void *argument);
     const uint32_t index = reinterpret_cast<Virtual>(slots[kObjectVtableSlot80 / 4])(static_cast<void *>(this), object);
-    const uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(arg2)));
+    const uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(kind)));
     if (first == 0)
         return 0;
     typedef uint32_t(CC_THISCALL * Test)(void *self, const void *entry);
@@ -664,12 +664,12 @@ uint32_t CEcoManager::Slot39(void *object, uint32_t arg2)
     return count;
 }
 
-/* 0x4F9270 (slot 40, thiscall, three stack arguments: the object, arg2 and the vector; ret 0xC). The vector is emptied (end = begin),
+/* 0x4F9270 (slot 40, thiscall, three stack arguments: the object, kind and the vector; ret 0xC). The vector is emptied (end = begin),
    then the vtable call at +0x80 on the object (with this, as the original leaves ecx) gives an index; the lookup at 0x426020 gives
    an id, and 0 returns 0. Each kind-8 entry along the id chain whose +0x14 field has the mask bits set is tested by 0x4FBBB0 on the
    object; when its result equals the object's dword at +0x4, the current id is inserted into the vector and counted. The chain
    follows the word at +0x2A. The copy loop of the original runs zero times (begin equals end), so it is not ported */
-uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
+uint32_t CEcoManager::Slot40(void *object, uint32_t kind, void *vector)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
     void *const vtableAddress = *reinterpret_cast<void *const *>(object);
@@ -677,7 +677,7 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
     typedef uint32_t(CC_THISCALL * Virtual)(void *self, void *argument);
     const uint32_t index = reinterpret_cast<Virtual>(slots[kObjectVtableSlot80 / 4])(static_cast<void *>(this), object);
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
-    uint32_t current = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(arg2)));
+    uint32_t current = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(kind)));
     if (current == 0)
         return 0;
     typedef uint32_t(CC_THISCALL * Test)(void *self, const void *entry);
@@ -698,23 +698,23 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
     return count;
 }
 
-/* 0x4F97F0 (slot 46, stdcall, ret 0xC: the object, arg2 and the vector). It clears the vector (end = begin), starts a CEcoBlockQueue
+/* 0x4F97F0 (slot 46, stdcall, ret 0xC: the object, value and the vector). It clears the vector (end = begin), starts a CEcoBlockQueue
    from the object's owner (the dword at kIndexField), and pops cells until the queue is empty. For each popped cell (x = low byte,
-   y = high byte) the object's vtable slot 42 is called with (object, arg2, x, y); when it is nonzero, slot 42 is called again and a
-   CellRecord {arg2, low word of that result, x, y, 1} is inserted at the end of the vector. The result is the element count, or 0
+   y = high byte) the object's vtable slot 42 is called with (object, value, x, y); when it is nonzero, slot 42 is called again and a
+   CellRecord {value, low word of that result, x, y, 1} is inserted at the end of the vector. The result is the element count, or 0
    when the vector's begin is null. The queue's destructor (0x4F6BF0) is a bare ret, so it is not called. */
-uint32_t CEcoManager::Slot46(void *object, uint32_t arg2, void *vector)
+uint32_t CEcoManager::Slot46(void *object, uint32_t value, void *vector)
 {
-    return FillCellVector(object, arg2, vector, kObjectVtableSlot168);
+    return FillCellVector(object, value, vector, kObjectVtableSlot168);
 }
 
 /* 0x4F9670 (slot 45, stdcall, ret 0xC): the same flood fill as slot 46; the two tests go through the vtable slot at +0xA4 (slot 41) */
-uint32_t CEcoManager::Slot45(void *object, uint32_t arg2, void *vector)
+uint32_t CEcoManager::Slot45(void *object, uint32_t value, void *vector)
 {
-    return FillCellVector(object, arg2, vector, kObjectVtableSlot164);
+    return FillCellVector(object, value, vector, kObjectVtableSlot164);
 }
 
-uint32_t CEcoManager::FillCellVector(void *object, uint32_t arg2, void *vector, uint32_t testSlotOffset)
+uint32_t CEcoManager::FillCellVector(void *object, uint32_t value, void *vector, uint32_t testSlotOffset)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
     void *const *const slots = *reinterpret_cast<void *const *const *>(object);
@@ -728,10 +728,10 @@ uint32_t CEcoManager::FillCellVector(void *object, uint32_t arg2, void *vector, 
         const uint32_t cell = static_cast<uint32_t>(queue.NextCell());
         const uint32_t x = cell & 0xFF;
         const uint32_t y = (cell >> 8) & 0xFF;
-        if (testSlot(object, arg2, x, y) != 0) {
+        if (testSlot(object, value, x, y) != 0) {
             CellRecord record = {};
-            record.value = arg2;
-            record.result = static_cast<uint16_t>(testSlot(object, arg2, x, y));
+            record.value = value;
+            record.result = static_cast<uint16_t>(testSlot(object, value, x, y));
             record.x = static_cast<uint16_t>(x);
             record.y = static_cast<uint16_t>(y);
             record.flag = 1;
@@ -745,24 +745,24 @@ uint32_t CEcoManager::FillCellVector(void *object, uint32_t arg2, void *vector, 
     return static_cast<uint32_t>(static_cast<int32_t>(end - begin) / 12);
 }
 
-uint32_t CC_STDCALL S4R_CEcoManager_Slot46(void *object, uint32_t arg2, void *vector)
+uint32_t CC_STDCALL S4R_CEcoManager_Slot46(void *object, uint32_t value, void *vector)
 {
-    return CEcoManager::Slot46(object, arg2, vector);
+    return CEcoManager::Slot46(object, value, vector);
 }
 
-uint32_t CC_STDCALL S4R_CEcoManager_Slot45(void *object, uint32_t arg2, void *vector)
+uint32_t CC_STDCALL S4R_CEcoManager_Slot45(void *object, uint32_t value, void *vector)
 {
-    return CEcoManager::Slot45(object, arg2, vector);
+    return CEcoManager::Slot45(object, value, vector);
 }
 
-/* 0x4F9570 (slot 44, stdcall, four stack arguments: the object, arg2, x and y; ret 0x10; ecx is written before it is read, so it is
+/* 0x4F9570 (slot 44, stdcall, four stack arguments: the object, kind, x and y; ret 0x10; ecx is written before it is read, so it is
    not a this). 0 when x or y is 0x40 or more, or when x << 4 or y << 4 is not below the map width (unsigned). Otherwise the positions
    xs = (x << 4) + j and ys = (y << 4) + i, for i (outer) and j (inner) from 0 to 15, are walked. A position with xs above the map width
    ends the inner loop; one with ys above it ends both loops. For each position the object's vtable slot 49 (+0xC4) is called with
-   (object, d + xs, d + ys), where d is 1 for arg2 0x70, 2 for 0x60 and 0 otherwise. When it returns nonzero, the object's vtable slot 59
-   (+0xEC) is called with (object, arg2, xs, ys) and its result is added to the total, which is returned. The width is read again after
+   (object, d + xs, d + ys), where d is 1 for kind 0x70, 2 for 0x60 and 0 otherwise. When it returns nonzero, the object's vtable slot 59
+   (+0xEC) is called with (object, kind, xs, ys) and its result is added to the total, which is returned. The width is read again after
    each position, as the original reloads it from the global at 0x6829A8 (the map width). */
-uint32_t CEcoManager::Slot44(void *object, uint32_t arg2, uint32_t x, uint32_t y)
+uint32_t CEcoManager::Slot44(void *object, uint32_t kind, uint32_t x, uint32_t y)
 {
     if (x >= 0x40 || y >= 0x40)
         return 0;
@@ -771,7 +771,7 @@ uint32_t CEcoManager::Slot44(void *object, uint32_t arg2, uint32_t x, uint32_t y
     uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (px >= width || py >= width)
         return 0;
-    const int32_t d = arg2 == 0x70 ? 1 : (arg2 == 0x60 ? 2 : 0);
+    const int32_t d = kind == 0x70 ? 1 : (kind == 0x60 ? 2 : 0);
     const uint32_t kSlot49Index = 0xC4 / 4;
     const uint32_t kSlot59Index = 0xEC / 4;
     void *const *const slots = *reinterpret_cast<void *const *const *>(object);
@@ -791,34 +791,34 @@ uint32_t CEcoManager::Slot44(void *object, uint32_t arg2, uint32_t x, uint32_t y
                 break;
             }
             if (test(object, static_cast<uint32_t>(d + xs), static_cast<uint32_t>(d + ys)))
-                total += count(object, arg2, static_cast<uint32_t>(xs), static_cast<uint32_t>(ys));
+                total += count(object, kind, static_cast<uint32_t>(xs), static_cast<uint32_t>(ys));
             width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         }
     }
     return total;
 }
 
-uint32_t CC_STDCALL S4R_CEcoManager_Slot44(void *object, uint32_t arg2, uint32_t x, uint32_t y)
+uint32_t CC_STDCALL S4R_CEcoManager_Slot44(void *object, uint32_t kind, uint32_t x, uint32_t y)
 {
-    return CEcoManager::Slot44(object, arg2, x, y);
+    return CEcoManager::Slot44(object, kind, x, y);
 }
 
-/* 0x4F9950 (slot 47, stdcall, ret 0xC: the object, arg2 and the vector). The vector's copy loop runs zero times (its end is compared
+/* 0x4F9950 (slot 47, stdcall, ret 0xC: the object, value and the vector). The vector's copy loop runs zero times (its end is compared
    with itself). The erase helper 0x4FD050 (a bare ret 8, which does nothing) is not called; end = begin. When the entry pointer table entry for kIndexField is null, the
    result is 0. Otherwise the grid scan of ScanCellGrid runs, testing through vtable slot 41 (+0xA4) and inserting through 0x4FCD20. */
-uint32_t CEcoManager::Slot47(void *object, uint32_t arg2, void *vector)
+uint32_t CEcoManager::Slot47(void *object, uint32_t value, void *vector)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
     if (CEcoSectorManager::Instance().slots[index] == nullptr)
         return 0;
-    return ScanCellGrid(object, arg2, vector, kObjectVtableSlot164, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
+    return ScanCellGrid(object, value, vector, kObjectVtableSlot164, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
 }
 
-uint32_t CC_STDCALL S4R_CEcoManager_Slot47(void *object, uint32_t arg2, void *vector)
+uint32_t CC_STDCALL S4R_CEcoManager_Slot47(void *object, uint32_t value, void *vector)
 {
-    return CEcoManager::Slot47(object, arg2, vector);
+    return CEcoManager::Slot47(object, value, vector);
 }
 
 /* the count of one case of slot 27, for the neighbour pairs i = 0 to last (inclusive): the pair at 0x66E6EC + 4i (dx at +0, dy at +1,
@@ -881,36 +881,36 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot27(const void *object, uint32_t value, u
     return CEcoManager::Slot27(object, value, x, y);
 }
 
-/* 0x4F9B10 (slot 48, stdcall, ret 0xC: the object, arg2 and the vector). The vector is emptied (the erase helper 0x4FD050 is a bare ret 8,
+/* 0x4F9B10 (slot 48, stdcall, ret 0xC: the object, value and the vector). The vector is emptied (the erase helper 0x4FD050 is a bare ret 8,
    so it is not called) and end = begin. When the entry pointer table entry for kIndexField is null, the result is 0. Otherwise the grid scan of
    ScanCellGrid runs, testing through vtable slot 42 and inserting through 0x4FCD20. */
-uint32_t CEcoManager::Slot48(void *object, uint32_t arg2, void *vector)
+uint32_t CEcoManager::Slot48(void *object, uint32_t value, void *vector)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
     if (CEcoSectorManager::Instance().slots[index] == nullptr)
         return 0;
-    return ScanCellGrid(object, arg2, vector, kObjectVtableSlot168, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
+    return ScanCellGrid(object, value, vector, kObjectVtableSlot168, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
 }
 
 /* 0x4FA4B0 (slot 63, stdcall, ret 0xC): the same grid scan as slot 48 without the entry pointer check. The vector is emptied (the erase helper 0x4FD390 is a bare ret 8,
    so it is not called, and the copy loop before it moves nothing) and end = begin; the tests go through vtable slot 61 (+0xF4) and the insert through 0x4FD060, which is the
    same vector insert as 0x4FCD20 (count of free slots against n, then the copy). */
-uint32_t CEcoManager::Slot63(void *object, uint32_t arg2, void *vector)
+uint32_t CEcoManager::Slot63(void *object, uint32_t value, void *vector)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
-    return ScanCellGrid(object, arg2, vector, kObjectVtableSlot244, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
+    return ScanCellGrid(object, value, vector, kObjectVtableSlot244, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
 }
 
 /* the grid scan shared by slots 47, 48 and 63. The mask is (1 << r) >> 1 with r the object's vtable slot 32 result (Field8Of, which
    ignores its this). For each x below EcoMapArea::maxX and each y below EcoMapArea::maxY, the cell word at
    CTiling::BlockTileHead and the visited byte CTiling::BlockOwnerByte are read. A cell is skipped when the low byte of its visited word has
    mask bits set, when RecordChainHasOwner of its word is true, or when the test at testSlotOffset is zero. Otherwise the test is
-   called again and a CellRecord {arg2, low word of that result, x, y, flag 0} is inserted at the end of the vector through
+   called again and a CellRecord {value, low word of that result, x, y, flag 0} is inserted at the end of the vector through
    insertAddress. The result is the element count, or 0 when begin is null. */
-uint32_t CEcoManager::ScanCellGrid(void *object, uint32_t arg2, void *vector, uint32_t testSlotOffset, uint32_t insertAddress)
+uint32_t CEcoManager::ScanCellGrid(void *object, uint32_t value, void *vector, uint32_t testSlotOffset, uint32_t insertAddress)
 {
     CEcoManager *const self = static_cast<CEcoManager *>(object);
     uint8_t *const v = static_cast<uint8_t *>(vector);
@@ -934,11 +934,11 @@ uint32_t CEcoManager::ScanCellGrid(void *object, uint32_t arg2, void *vector, ui
                 continue;
             if (self->RecordChainHasOwner(word))
                 continue;
-            if (test(object, arg2, x, y) == 0)
+            if (test(object, value, x, y) == 0)
                 continue;
-            const uint32_t result = test(object, arg2, x, y);
+            const uint32_t result = test(object, value, x, y);
             CellRecord record = {};
-            record.value = arg2;
+            record.value = value;
             record.result = static_cast<uint16_t>(result);
             record.x = static_cast<uint16_t>(x);
             record.y = static_cast<uint16_t>(y);
@@ -953,14 +953,14 @@ uint32_t CEcoManager::ScanCellGrid(void *object, uint32_t arg2, void *vector, ui
     return static_cast<uint32_t>(static_cast<int32_t>(end - begin) / 12);
 }
 
-uint32_t CC_STDCALL S4R_CEcoManager_Slot48(void *object, uint32_t arg2, void *vector)
+uint32_t CC_STDCALL S4R_CEcoManager_Slot48(void *object, uint32_t value, void *vector)
 {
-    return CEcoManager::Slot48(object, arg2, vector);
+    return CEcoManager::Slot48(object, value, vector);
 }
 
-uint32_t CC_STDCALL S4R_CEcoManager_Slot63(void *object, uint32_t arg2, void *vector)
+uint32_t CC_STDCALL S4R_CEcoManager_Slot63(void *object, uint32_t value, void *vector)
 {
-    return CEcoManager::Slot63(object, arg2, vector);
+    return CEcoManager::Slot63(object, value, vector);
 }
 
 /* the next debug log entry, or null when the ring's index is negative (the index advances by one, masked to 0x7FF) */
@@ -1215,10 +1215,10 @@ uint32_t CEcoManager::Slot7(void *manager, uint32_t index, const void *centre, v
     return static_cast<uint32_t>(static_cast<int32_t>(end - begin) / kSlot7RecordSize);
 }
 
-/* 0x4F8890 (slot 15, ret 0xC: the object, arg2 and a selector 0..2). For a selector outside 0..2 it returns 0. Otherwise the object's
+/* 0x4F8890 (slot 15, ret 0xC: the object, column and a selector 0..2). For a selector outside 0..2 it returns 0. Otherwise the object's
    vtable slot at +0x88 (called with the vtable address as this and the object as its one stack argument, ret 4) gives r; the singleton
-   from the getter 0x4F70D0 is the this of the helper for the selector, which gets r and arg2 as its stack arguments (ret 8) */
-uint32_t CEcoManager::Slot15(void *object, uint32_t arg2, uint32_t selector)
+   from the getter 0x4F70D0 is the this of the helper for the selector, which gets r and column as its stack arguments (ret 8) */
+uint32_t CEcoManager::Slot15(void *object, uint32_t column, uint32_t selector)
 {
     if (selector > 2)
         return 0;
@@ -1230,11 +1230,11 @@ uint32_t CEcoManager::Slot15(void *object, uint32_t arg2, uint32_t selector)
     const int32_t row = static_cast<int32_t>(r);
     switch (selector) {
     case 0:
-        return singleton->TableByteB5A(row, arg2);
+        return singleton->TableByteB5A(row, column);
     case 1:
-        return singleton->TableByteCF9(row, arg2);
+        return singleton->TableByteCF9(row, column);
     default:
-        return singleton->TableByteE98(row, arg2);
+        return singleton->TableByteE98(row, column);
     }
 }
 
@@ -1253,15 +1253,15 @@ uint32_t CEcoManager::Slot21(uint32_t unused, uint32_t id)
     return (id & 0xFFFFFF00u) | byte;
 }
 
-/* 0x4F8A30 (slot 22, thiscall, two stack arguments: the object and arg2; ret 8): the object's vtable slot at +0x88 gives r; the
-   result is the dword at the start of record 83 * r + arg2 of the table at 0x68D1A0 (848 bytes each) */
-uint32_t CEcoManager::Slot22(void *object, uint32_t arg2)
+/* 0x4F8A30 (slot 22, thiscall, two stack arguments: the object and column; ret 8): the object's vtable slot at +0x88 gives r; the
+   result is the dword at the start of record 83 * r + column of the table at 0x68D1A0 (848 bytes each) */
+uint32_t CEcoManager::Slot22(void *object, uint32_t column)
 {
     void *const vtableAddress = *reinterpret_cast<void *const *>(object);
     void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
     typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
     const uint32_t r = reinterpret_cast<Call>(slots[kObjectVtableSlot88 / 4])(vtableAddress, object);
-    const uint32_t index = 83u * r + arg2;
+    const uint32_t index = 83u * r + column;
     return *reinterpret_cast<const uint32_t *>(kSlot22Table + index * kSlot22Stride);
 }
 
@@ -2224,9 +2224,9 @@ uint32_t CC_STDCALL S4R_CEcoManager_EntryRecordHighWord(const game::simulation::
     return result;
 }
 
-uint32_t CC_THISCALL S4R_CEcoManager_Slot40(CEcoManager *self, void *object, uint32_t arg2, void *vector)
+uint32_t CC_THISCALL S4R_CEcoManager_Slot40(CEcoManager *self, void *object, uint32_t kind, void *vector)
 {
-    return self->Slot40(object, arg2, vector);
+    return self->Slot40(object, kind, vector);
 }
 
 uint8_t CC_STDCALL S4R_CEcoManager_Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY)
@@ -2264,9 +2264,9 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot7(void *manager, uint32_t index, const v
     return CEcoManager::Slot7(manager, index, centre, vector, radius);
 }
 
-uint32_t CC_THISCALL S4R_CEcoManager_Slot15(CEcoManager *, void *object, uint32_t arg2, uint32_t selector)
+uint32_t CC_THISCALL S4R_CEcoManager_Slot15(CEcoManager *, void *object, uint32_t column, uint32_t selector)
 {
-    return CEcoManager::Slot15(object, arg2, selector);
+    return CEcoManager::Slot15(object, column, selector);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot21(CEcoManager *, uint32_t unused, uint32_t id)
@@ -2276,14 +2276,14 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot21(CEcoManager *, uint32_t unused, uint
     return result;
 }
 
-uint32_t CC_THISCALL S4R_CEcoManager_Slot22(CEcoManager *, void *object, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CEcoManager_Slot22(CEcoManager *, void *object, uint32_t column)
 {
-    return CEcoManager::Slot22(object, arg2);
+    return CEcoManager::Slot22(object, column);
 }
 
-uint32_t CC_THISCALL S4R_CEcoManager_Slot39(CEcoManager *self, void *object, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CEcoManager_Slot39(CEcoManager *self, void *object, uint32_t kind)
 {
-    return self->Slot39(object, arg2);
+    return self->Slot39(object, kind);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot71(CEcoManager *, void *object)
@@ -3012,12 +3012,12 @@ bool CC_THISCALL S4R_CEcoManager_CellSuitsKind(game::ecosector::CEcoManager *sel
 }
 
 
-/* 0x4FAEA0 (slot 81, stdcall, two stack arguments: id, arg2; ret 8; ecx is written before it is read, so no this). The object of
+/* 0x4FAEA0 (slot 81, stdcall, two stack arguments: id, key; ret 8; ecx is written before it is read, so no this). The object of
    the id from CObjectList counts only when its kind byte (+0x0A) is 8 (Building); its role at +0x58 is passed as ecx to 0x43AE10
-   (thiscall, one stack argument arg2, ret 4), and that call's eax is returned. The original does not check for a missing object:
+   (thiscall, one stack argument key, ret 4), and that call's eax is returned. The original does not check for a missing object:
    the role is then read from address 0x58, which faults, and this port reads the same address. 0x43AE10 is not rebuilt, so it is
    called by its address. */
-uint32_t CEcoManager::Slot81(uint32_t id, uint32_t arg2)
+uint32_t CEcoManager::Slot81(uint32_t id, uint32_t key)
 {
     game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     if (object == nullptr || object->kind != game::simulation::ObjectKind::Building) {
@@ -3026,12 +3026,12 @@ uint32_t CEcoManager::Slot81(uint32_t id, uint32_t arg2)
     void *role = object != nullptr
         ? static_cast<void *>(static_cast<game::simulation::CBuilding *>(object)->role)
         : *reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x58u));
-    return static_cast<game::roles::buildings::CStorageBuildingRole *>(static_cast<void *>(role))->SumForKey(static_cast<int32_t>(arg2));
+    return static_cast<game::roles::buildings::CStorageBuildingRole *>(static_cast<void *>(role))->SumForKey(static_cast<int32_t>(key));
 }
 
-uint32_t CC_STDCALL S4R_CEcoManager_Slot81(uint32_t id, uint32_t arg2)
+uint32_t CC_STDCALL S4R_CEcoManager_Slot81(uint32_t id, uint32_t key)
 {
-    const uint32_t result = CEcoManager::Slot81(id, arg2);
+    const uint32_t result = CEcoManager::Slot81(id, key);
     S4R_NO_TAIL_JUMP();
     return result;
 }

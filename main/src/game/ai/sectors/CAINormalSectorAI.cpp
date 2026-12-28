@@ -70,6 +70,9 @@ namespace {
 const uint32_t kSectorFlagTable = 0x00805F4C;
 const uint32_t kSectorFlagStride = 380;
 
+/* the flag byte of the sector's table entry (the first byte of its 380-byte block; bit 0 selects the flagged path) */
+const uint8_t &SectorFlagByte(uint32_t sectorNumber) { return *reinterpret_cast<const uint8_t *>(kSectorFlagTable + kSectorFlagStride * sectorNumber); }
+
 const uint32_t kTagBegin = 0xA5922000;
 const uint32_t kTagBase = 0xA5920002;
 const uint32_t kTagEnd = 0xA5922001;
@@ -393,7 +396,7 @@ void CAINormalSectorAI::Slot1()
     if (count <= 0) {
         return;
     }
-    const bool flagged = (*reinterpret_cast<const uint8_t *>(kSectorFlagTable + kSectorFlagStride * sectorNumber) & 1u) != 0;
+    const bool flagged = (SectorFlagByte(sectorNumber) & 1u) != 0;
     CAIEcoSectorAIEx **children = reinterpret_cast<CAIEcoSectorAIEx **>(self + kChildren);
     for (int32_t i = 0; i < count; ++i) {
         CAIEcoSectorAIEx *child = children[i];

@@ -41,6 +41,21 @@ int32_t &TopMark()
     return *reinterpret_cast<int32_t *>(0x0086BDFCu);
 }
 
+namespace {
+
+/* the header bytes and words of the two pools that ResetPools clears (the names are by use: the first pool 0x873E04, the
+   second pool 0x8F3E00); the dword at 0x869D40 is cleared by ResetFirstFreeToTop and set by ResetPools (not named) */
+uint16_t &FirstPoolHeadWordAt6() { return GAME_VAR(uint16_t, 0x00873E06u); }
+uint8_t &FirstPoolHeadByteAt5() { return GAME_VAR(uint8_t, 0x00873E05u); }
+uint8_t &SecondPoolHeadByte() { return GAME_VAR(uint8_t, 0x008F3E00u); }
+uint8_t &SecondPoolHeadByteAt1() { return GAME_VAR(uint8_t, 0x008F3E01u); }
+uint16_t &SecondPoolHeadWordAt2() { return GAME_VAR(uint16_t, 0x008F3E02u); }
+int32_t &SpareWordPoolDword() { return GAME_VAR(int32_t, 0x00869D40u); }
+/* the dwords of the first pool from 0x873E08 on (0x1FFFE of them, up to the second pool) */
+uint32_t *FirstPoolDwordsFromAt8() { return reinterpret_cast<uint32_t *>(0x00873E08u); }
+
+} /* namespace */
+
 /* the pool index of a record: its offset from the word pool (TileRecord::WordPool) in words */
 int32_t PoolIndexOf(const uint8_t *list)
 {
@@ -301,7 +316,7 @@ void TileLinks::AddWord(uint32_t index, uint32_t value)
 int32_t TileLinks::ResetFirstFreeToTop()
 {
     const int32_t top = TopMark();
-    *reinterpret_cast<int32_t *>(0x00869D40u) = 0;
+    SpareWordPoolDword() = 0;
     FirstFreeMark() = top;
     TouchLinks();
     return top;
@@ -312,13 +327,13 @@ int32_t TileLinks::ResetFirstFreeToTop()
 void TileLinks::ResetPools()
 {
     *reinterpret_cast<uint8_t *>(TileRecord::WordPool()) = 0;
-    *reinterpret_cast<uint16_t *>(0x00873E06u) = 0;
-    *reinterpret_cast<uint8_t *>(0x008F3E00u) = 0;
-    *reinterpret_cast<uint16_t *>(0x008F3E02u) = 0;
-    *reinterpret_cast<uint8_t *>(0x00873E05u) = 0xFC;
-    *reinterpret_cast<uint8_t *>(0x008F3E01u) = 0xFE;
-    *reinterpret_cast<int32_t *>(0x00869D40u) = 1;
-    uint32_t *const fill = reinterpret_cast<uint32_t *>(0x00873E08u);
+    FirstPoolHeadWordAt6() = 0;
+    SecondPoolHeadByte() = 0;
+    SecondPoolHeadWordAt2() = 0;
+    FirstPoolHeadByteAt5() = 0xFC;
+    SecondPoolHeadByteAt1() = 0xFE;
+    SpareWordPoolDword() = 1;
+    uint32_t *const fill = FirstPoolDwordsFromAt8();
     for (uint32_t i = 0; i < 0x1FFFEu; ++i)
         fill[i] = 0xFF00FF00u;
     FirstFreeMark() = 2;

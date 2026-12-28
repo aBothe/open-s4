@@ -53,14 +53,14 @@ namespace settlers {
 CGeologistRole *CGeologistRole::Construct()
 {
     ISelectableSettlerRole::Construct();
-    char *s = reinterpret_cast<char *>(this);
+    char *thisBytes = reinterpret_cast<char *>(this);
     /* the original copies the byte [esp+0x07] of its own frame into +0x30; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
     queue.allocator = 0;
     void *sentinel = InitListSentinel(game_new(0x20));
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
-    *(void **)s = (void *)0x005C7424;
+    *(void **)thisBytes = (void *)0x005C7424;
     return this;
 }
 

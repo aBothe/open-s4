@@ -11,6 +11,18 @@
 
 namespace {
 
+/* the pointer table of the entries by index (0x738A4C, the object table) */
+const uint8_t *const &ObjectTableEntryAt(uint32_t index) { return reinterpret_cast<const uint8_t *const *>(0x00738A4C)[index]; }
+/* the dword table (0x807080) indexed by player and kind: the caller computes b + 14 * a (names by use, not known) */
+const uint32_t &PlayerKindDwordTableAt(uint32_t index) { return reinterpret_cast<const uint32_t *>(0x00807080)[index]; }
+/* the counter of S4R_CounterIncrementCapped_572BF0 (0xA31260; the name is not known) */
+int32_t &CappedCounter() { return GAME_VAR(int32_t, 0x00A31260u); }
+/* the dword that gates the flag of S4R_SetFlagWhenA32A3CNonZero_56DA40 (0xA32A3C), and the flag it sets (0x66197C) */
+const uint32_t &GateDword() { return GAME_VAR(const uint32_t, 0x00A32A3Cu); }
+uint32_t &FlagDword() { return GAME_VAR(uint32_t, 0x0066197Cu); }
+/* the 16-bit block table (0x7DB3A8) indexed by 21 * (c * 64 + b) + (a >> 4) (the caller's index) */
+const uint16_t &BlockWordTableAt(int32_t index) { return reinterpret_cast<const uint16_t *>(0x007DB3A8)[index]; }
+
 /* 8-byte records: the first dword of the record at the index. An index from `count` on gives the address of the string
    "<INVALID>" (0x005F4350) instead. */
 uint32_t FirstDwordOfRecordOrInvalid(uint32_t tableAddress, uint32_t index, uint32_t count)
@@ -54,7 +66,7 @@ uint32_t CC_THISCALL S4R_ElementCountOfPointerRange_4F6770(uint32_t *self)
    at offset 0x0A, zero-extended. No null check, as in the original. */
 uint32_t CC_CDECL S4R_EntryByteAtOffset0A_5082A0(uint32_t index)
 {
-    const uint8_t *entry = reinterpret_cast<const uint8_t *const *>(0x00738A4C)[index];
+    const uint8_t *entry = ObjectTableEntryAt(index);
     return entry[0x0A];
 }
 
@@ -62,7 +74,7 @@ uint32_t CC_CDECL S4R_EntryByteAtOffset0A_5082A0(uint32_t index)
    (the original computes 7 * a, then doubles it through lea). */
 uint32_t CC_CDECL S4R_DwordTableAtBPlus14A_5154C0(uint32_t a, uint32_t b)
 {
-    return reinterpret_cast<const uint32_t *>(0x00807080)[b + a * 14];
+    return PlayerKindDwordTableAt(b + a * 14);
 }
 
 /* 0x573470 (thiscall, one stack argument: the index; ret 4; returns eax): the dword at 0x10 of the record
@@ -77,17 +89,17 @@ uint32_t CC_THISCALL S4R_DwordAtRecordOffset10_573470(uint8_t *self, uint32_t in
    is the new count; it is returned while below 0xFF, and -1 from 0xFF on (the store happens in both cases). */
 int32_t CC_CDECL S4R_CounterIncrementCapped_572BF0()
 {
-    int32_t *counter = reinterpret_cast<int32_t *>(0x00A31260);
-    int32_t value = *counter + 1;
-    *counter = value;
+    int32_t &counter = CappedCounter();
+    int32_t value = counter + 1;
+    counter = value;
     return value < 0xFF ? value : -1;
 }
 
 /* 0x56DA40 (cdecl, no argument; ret): if the dword at 0x00A32A3C is non-zero, set the dword at 0x0066197C to 1. */
 void CC_CDECL S4R_SetFlagWhenA32A3CNonZero_56DA40()
 {
-    if (*reinterpret_cast<const uint32_t *>(0x00A32A3C) != 0)
-        *reinterpret_cast<uint32_t *>(0x0066197C) = 1;
+    if (GateDword() != 0)
+        FlagDword() = 1;
 }
 
 /* 0x4FD3A0 (cdecl, two arguments: target, source; ret): when target is not null, copy the two dwords at source to
@@ -105,5 +117,5 @@ void CC_CDECL S4R_CopyPairIfTargetNonNull_4FD3A0(uint32_t *target, const uint32_
 uint32_t CC_STDCALL S4R_WordTableAt21Times_4FBB20(int32_t a, uint32_t b, uint32_t c)
 {
     int32_t index = static_cast<int32_t>(21u * ((c << 6) + b)) + (a >> 4);
-    return reinterpret_cast<const uint16_t *>(0x007DB3A8)[index];
+    return BlockWordTableAt(index);
 }

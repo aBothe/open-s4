@@ -62,9 +62,9 @@ CAIAgentDarkTribeManakopterHalls *CAIAgentDarkTribeManakopterHalls::DeletingDtor
 
 /* 0x505250 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0, or 7 * P+0x50 << 13 when a hall
    was counted (see the header of this file). A zero time returns 0 at once. */
-uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
+uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t budget)
 {
-    (void)arg2;
+    (void)budget;
     if (time == 0)
         return 0;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
@@ -129,9 +129,9 @@ CAIAgentDarkTribeManakopterHalls *CC_THISCALL S4R_CAIAgentDarkTribeManakopterHal
     return self->DeletingDtor(flags);
 }
 
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t budget)
 {
-    return self->Tick(time, arg2);
+    return self->Tick(time, budget);
 }
 
 void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(CAIAgentDarkTribeManakopterHalls *self, io::stream::CMemStream *stream)

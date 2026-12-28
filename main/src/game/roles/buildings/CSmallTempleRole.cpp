@@ -354,6 +354,9 @@ static_assert(offsetof(TempleMessageRecord, entryByte) == 0x11, "entryByte");
 static_assert(offsetof(TempleMessageRecord, slot15Value) == 0x14, "slot15Value");
 static_assert(offsetof(TempleMessageRecord, statValue) == 0x18, "statValue");
 
+/* the message record of slot 22 (0x7944A8), filled by Slot22 and sent with its event */
+TempleMessageRecord &TempleMessageRecordGlobal() { return *reinterpret_cast<TempleMessageRecord *>(0x007944A8u); }
+
 }
 
 /* 0x439AB0 (thiscall, two arguments: the object and the flag byte; ret 8): virtual slot 22. Fills the record at 0x7944A8 (kind 8):
@@ -363,7 +366,7 @@ static_assert(offsetof(TempleMessageRecord, statValue) == 0x18, "statValue");
    unwinding (no catch block), and it is not reproduced here. The engine is not checked for null before the send, as in the original. */
 void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
-    TempleMessageRecord &rec = *reinterpret_cast<TempleMessageRecord *>(0x007944A8u);
+    TempleMessageRecord &rec = TempleMessageRecordGlobal();
     rec.kind = 8;
     rec.type = static_cast<uint8_t>(obj->type);
     rec.race = static_cast<uint8_t>(obj->Race());
@@ -385,7 +388,7 @@ void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBa
     rec.statValue = static_cast<uint32_t>(S4R_PlayerMana(player));
 
     const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
-    engine::CEvn_Event ev(type, 0, 0x007944A8u);
+    engine::CEvn_Event ev(type, 0, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec)));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

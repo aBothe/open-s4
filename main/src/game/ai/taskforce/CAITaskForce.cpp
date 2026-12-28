@@ -453,7 +453,7 @@ void CAITaskForce::Reset()
 {
     DeleteAll();
     ResetFlag() = 1u;
-    __builtin_memset(reinterpret_cast<void *>(0x00807070u), 0, 0x82u * 4u);
+    __builtin_memset(&GlobalCount(), 0, 0x82u * 4u);
 }
 
 /* 0x5153F0 (cdecl, no arguments, ret 0): the step of the global list. count = [0x807070]; the remainder is count % 8 (C) plus the
@@ -546,14 +546,13 @@ void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(CAITaskForce *self) {
  * Returns true for kind 0 and 6, false for any other kind.
  */
 uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskForceDerived *self, uint32_t kind, uint32_t b, uint32_t c) {
-    uint32_t *now = reinterpret_cast<uint32_t *>(0x007D8950);
     self->SetObjectFlags(kind, b, c);
     self->SetCurrent(-1);
     self->subState = 0;
     self->resumeSubState = 0;
     if (self->state != 1) {
         self->state = 1;
-        self->stateStamp = *now;
+        self->stateStamp = game::ai::CAIMain::GameTick();
     }
     self->byte34 = 0;
     self->nextTime60 = 0;
@@ -565,7 +564,7 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskFo
     self->subState = 0x6A;
     if (self->state != 7) {
         self->state = 7;
-        self->stateStamp = *now;
+        self->stateStamp = game::ai::CAIMain::GameTick();
     }
     return 1;
 }
@@ -1152,6 +1151,32 @@ int32_t CC_CDECL S4R_CAITaskForceDerived_PickFromFour_517000(int32_t idx0, int32
     return S4R_AIWeightedPick_5170A0(values, weights, 4);
 }
 
+namespace {
+
+/* the roll threshold of the flag 0x80 gate (0x8072C8, a percentage; the names of the weight tables are from their callers:
+   the priests' candidate rolls, indexed by the candidate kind; the fourth entry has no kind index) */
+const uint32_t &RollThresholdPercent() { return GAME_VAR(const uint32_t, 0x008072C8u); }
+const int32_t &VikingWeightKind4() { return GAME_VAR(const int32_t, 0x00807298u); }
+const int32_t &VikingWeightKind5() { return GAME_VAR(const int32_t, 0x00807378u); }
+const int32_t &VikingWeightKind6() { return GAME_VAR(const int32_t, 0x008072A8u); }
+const int32_t &VikingWeightFourthEntry() { return GAME_VAR(const int32_t, 0x00807288u); }
+const int32_t &RomanWeightKind4() { return GAME_VAR(const int32_t, 0x008072E8u); }
+const int32_t &RomanWeightKind5() { return GAME_VAR(const int32_t, 0x008072D8u); }
+const int32_t &RomanWeightKind6() { return GAME_VAR(const int32_t, 0x00807358u); }
+const int32_t &RomanWeightFourthEntry() { return GAME_VAR(const int32_t, 0x008072F8u); }
+const int32_t &MayaWeightKind4() { return GAME_VAR(const int32_t, 0x00807318u); }
+const int32_t &MayaWeightKind5() { return GAME_VAR(const int32_t, 0x00807338u); }
+const int32_t &MayaWeightKind6() { return GAME_VAR(const int32_t, 0x00807308u); }
+const int32_t &MayaWeightFourthEntry() { return GAME_VAR(const int32_t, 0x00807328u); }
+const int32_t &TrojanWeightKind4() { return GAME_VAR(const int32_t, 0x00807348u); }
+const int32_t &TrojanWeightKind6() { return GAME_VAR(const int32_t, 0x00807368u); }
+const int32_t &TrojanWeightFourthEntry() { return GAME_VAR(const int32_t, 0x008072B8u); }
+
+/* the case index of a task force kind: the dword at 0x5F75C0 + 4 * kind (a table of the original's .rdata) */
+uint32_t TaskForceCaseOfKind(uint32_t kind) { return GAME_VAR(const uint32_t, uintptr_t(0x005F75C0u) + 4u * kind); }
+
+} /* namespace */
+
 /* 0x5171B0 (stdcall, ret 8; vtable slot 0 of the derived task forces): the candidate roll (slot 12 of the Viking priests; `this` is not read). counts = the
  * first stack argument, flags = the second. Three gates, each with one draw from the AI generator:
  *  - flags bit 0x80: a draw r16 = Step() >> 16 must reach the threshold ((0x8072C8 << 16) / 100, computed as the original
@@ -1166,7 +1191,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(const game::ai::taskforce
     uint32_t ebx = flags;
     if (ebx & 0x80u) {
         const uint32_t seed = rng.Step();
-        const uint32_t v = *reinterpret_cast<const uint32_t *>(0x008072C8u);
+        const uint32_t v = RollThresholdPercent();
         const uint32_t hi = static_cast<uint32_t>((static_cast<uint64_t>(0x51EB851Fu) * static_cast<uint32_t>(v << 16)) >> 32);
         if ((seed >> 16) < (hi >> 5))
             return 7;
@@ -1188,8 +1213,8 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(const game::ai::taskforce
     if ((ebx & 0x70u) == 0)
         return -1;
     return S4R_CAITaskForceDerived_PickFromFour_517000(
-        4, *reinterpret_cast<const int32_t *>(0x00807298u), 5, *reinterpret_cast<const int32_t *>(0x00807378u), 6,
-        *reinterpret_cast<const int32_t *>(0x008072A8u), *reinterpret_cast<const int32_t *>(0x00807288u), ebx);
+        4, VikingWeightKind4(), 5, VikingWeightKind5(), 6,
+        VikingWeightKind6(), VikingWeightFourthEntry(), ebx);
 }
 
 /* 0x516F40 (stdcall, ret 8; slot 12 of the Roman priests): the candidate roll without the 0x80 gate of 0x5171B0. counts =
@@ -1218,8 +1243,8 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(const game::ai::taskforce
     if ((mask & 0x70u) == 0)
         return -1;
     return S4R_CAITaskForceDerived_PickFromFour_517000(
-        4, *reinterpret_cast<const int32_t *>(0x008072E8u), 5, *reinterpret_cast<const int32_t *>(0x008072D8u), 6,
-        *reinterpret_cast<const int32_t *>(0x00807358u), *reinterpret_cast<const int32_t *>(0x008072F8u), mask);
+        4, RomanWeightKind4(), 5, RomanWeightKind5(), 6,
+        RomanWeightKind6(), RomanWeightFourthEntry(), mask);
 }
 
 /* 0x517380 (stdcall, ret 8; slot 12 of the Maya priests): a candidate roll with three
@@ -1259,8 +1284,8 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(const game::ai::taskforce
     if ((mask & 0x70u) == 0)
         return -1;
     return S4R_CAITaskForceDerived_PickFromFour_517000(
-        4, *reinterpret_cast<const int32_t *>(0x00807318u), 5, *reinterpret_cast<const int32_t *>(0x00807338u), 6,
-        *reinterpret_cast<const int32_t *>(0x00807308u), *reinterpret_cast<const int32_t *>(0x00807328u), mask);
+        4, MayaWeightKind4(), 5, MayaWeightKind5(), 6,
+        MayaWeightKind6(), MayaWeightFourthEntry(), mask);
 }
 
 /* 0x517580 (stdcall, ret 8; slot 12 of the Trojan priests): a candidate roll. counts.enemy
@@ -1291,8 +1316,8 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(const game::ai::taskforce
     if ((mask & 0x70u) == 0)
         return -1;
     return S4R_CAITaskForceDerived_PickFromFour_517000(
-        4, *reinterpret_cast<const int32_t *>(0x00807348u), 6, *reinterpret_cast<const int32_t *>(0x00807368u), 5, 0,
-        *reinterpret_cast<const int32_t *>(0x008072B8u), mask);
+        4, TrojanWeightKind4(), 6, TrojanWeightKind6(), 5, 0,
+        TrojanWeightFourthEntry(), mask);
 }
 
 namespace {
@@ -1319,7 +1344,7 @@ uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uin
         return 0;
     }
     const uint32_t race = static_cast<uint32_t>(S4R_CPlayerManager_Race(player));
-    const uint32_t caseIndex = *reinterpret_cast<const uint32_t *>(uintptr_t(0x005F75C0u) + 4u * kind) - 1u;
+    const uint32_t caseIndex = TaskForceCaseOfKind(kind) - 1u;
     if (caseIndex > 7u) {
         return 0;
     }

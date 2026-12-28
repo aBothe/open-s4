@@ -104,6 +104,16 @@ inline uint32_t SimpleTeamOf(uint32_t player)
 
 }
 
+namespace {
+
+/* the word table at 0x66E5BE (four bytes per entry, indexed by the count at the type entry's +0x1EC): the wrap limit of the cursor */
+inline const uint16_t &SearchLimitWord(uint32_t index)
+{
+    return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0066E5BEu + 4u * index));
+}
+
+}
+
 /* 0x438BF0 (thiscall, one argument: the object; ret 4): virtual slot 3, the state machine. The original's EH frame (fs:[0], scope
    table 0x5B2E18, no catch block) only unwinds: its state writes are not reproduced, and the locals it covers are plain structs.
    Selected objects get slot 22 with the flag 1 first. The states (the role's byte +0x04):
@@ -265,7 +275,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
     /* the word +0x14 moves on by the steps; at or above the entry's limit (the word table at 0x66E5BE, by the count at +0x1EC) it wraps */
     searchCursor0 = static_cast<uint16_t>(searchCursor0 + steps);
     const uint32_t count = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(typeEntry) + 0x1EC);
-    const uint16_t limit = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0066E5BEu + 4u * count));
+    const uint16_t limit = SearchLimitWord(count);
     if (searchCursor0 >= limit)
         searchCursor0 = 0;
 
@@ -510,6 +520,9 @@ struct SimpleMessageRecord {
 static_assert(offsetof(SimpleMessageRecord, entryByte) == 0x11, "entryByte");
 static_assert(offsetof(SimpleMessageRecord, pad15) == 0x15, "pad15");
 
+/* the copy of the record at 0x793F20 (the other building types, kind 2) */
+inline SimpleMessageRecord &OtherTypeMessageRecord() { return *reinterpret_cast<SimpleMessageRecord *>(0x00793F20u); }
+
 }
 
 /* 0x439140 (thiscall, two arguments: the object and the flag byte; ret 8): virtual slot 22. Fills one of two message records and
@@ -521,7 +534,7 @@ void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::Objec
 {
     const bool typeIs1B = obj->type == 0x1B;
     SimpleMessageRecord &rec = typeIs1B ? *reinterpret_cast<SimpleMessageRecord *>(&game::info::CBuildingInfoEx::Instance())
-                                        : *reinterpret_cast<SimpleMessageRecord *>(0x00793F20u);
+                                        : OtherTypeMessageRecord();
     rec.kind = typeIs1B ? 0u : 2u;
     rec.type = static_cast<uint8_t>(obj->type);
     rec.race = static_cast<uint8_t>(obj->Race());

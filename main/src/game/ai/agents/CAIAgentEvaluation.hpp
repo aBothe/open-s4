@@ -18,7 +18,7 @@ public:
     CAIAgentEvaluation *Ctor(void *entries);  /* 0x505440 (ret 4) */
     void DtorBody();  /* 0x505490 (ret 0) */
     CAIAgentEvaluation *DeletingDtor(uint32_t flags);  /* 0x505470 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x5054A0 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x5054A0 (slot 1, ret 8) */
 };
 }
 
@@ -34,6 +34,6 @@ static_assert(sizeof(game::ai::agents::CAIAgentEvaluation) == 0x2C, "CAIAgentEva
 game::ai::agents::CAIAgentEvaluation *CC_THISCALL S4R_CAIAgentEvaluation_Ctor(game::ai::agents::CAIAgentEvaluation *self, void *entries); /* 0x505440 (ret 4) */
 game::ai::agents::CAIAgentEvaluation *CC_THISCALL S4R_CAIAgentEvaluation_DeletingDtor(game::ai::agents::CAIAgentEvaluation *self, uint32_t flags); /* 0x505470 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentEvaluation_DtorBody(game::ai::agents::CAIAgentEvaluation *self);   /* 0x505490 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentEvaluation_Tick(game::ai::agents::CAIAgentEvaluation *self, uint32_t arg1, uint32_t arg2); /* 0x5054A0 (slot 1, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentEvaluation_Tick(game::ai::agents::CAIAgentEvaluation *self, uint32_t now, uint32_t budget); /* 0x5054A0 (slot 1, ret 8) */
 
 #endif

@@ -48,7 +48,7 @@ bool Predicate(ObjectBase *obj)
 }
 
 /* 0x4BB900 (cdecl, five arguments; ret 0) */
-ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, int row)
+ObjectBase *FindNearestObject(int mode, uint32_t kind, uint32_t player, int col, int row)
 {
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cells = game::map::Landscape::Get().TileIds();
@@ -61,10 +61,10 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
     ObjectBase *cur = nullptr;
 
     if (mode == 1) {
-        /* CSettlers::Lookup(first, second) with first = arg3 and second = arg2, as the original pushes them */
-        id = CSettlers::Instance().Lookup(arg3, arg2);
+        /* CSettlers::Lookup(first, second) with first = player and second = kind, as the original pushes them */
+        id = CSettlers::Instance().Lookup(player, kind);
     } else {
-        id = KindHeadTable::Head(arg2, arg3);
+        id = KindHeadTable::Head(kind, player);
     }
     if (id == 0)
         return nullptr;
@@ -113,7 +113,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
 
 }
 
-CC_CDECL void *S4R_FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, int row)
+CC_CDECL void *S4R_FindNearestObject(int mode, uint32_t kind, uint32_t player, int col, int row)
 {
-    return game::simulation::FindNearestObject(mode, arg2, arg3, col, row);
+    return game::simulation::FindNearestObject(mode, kind, player, col, row);
 }

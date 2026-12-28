@@ -70,10 +70,10 @@ game::map::CellIndex PackedCell(game::map::MapPosition packed)
 
 namespace game::ai::agents {
 /* 0x506580 (ret 8): slot 1, the tick. Returns 0 after the list walk; with no owner count it returns ((+8) * 5 << 13) | 1. */
-uint32_t CAIAgentMovingHome::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentMovingHome::Tick(uint32_t now, uint32_t budget)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)now;
+    (void)budget;
     game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     if (owner.group.subtypeCounts[3] == 0)
         return ((MHField<uint32_t>(this, 8) * 5) << 13) | 1;
@@ -121,4 +121,4 @@ uint32_t CAIAgentMovingHome::Tick(uint32_t arg1, uint32_t arg2)
 /* hook entry points: thin thunks to the members */
 void CC_THISCALL S4R_CAIAgentMovingHome_DtorBody(CAIAgentMovingHome *self) { self->DtorBody(); }
 CAIAgentMovingHome *CC_THISCALL S4R_CAIAgentMovingHome_DeletingDtor(CAIAgentMovingHome *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentMovingHome_Tick(CAIAgentMovingHome *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }
+uint32_t CC_THISCALL S4R_CAIAgentMovingHome_Tick(CAIAgentMovingHome *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }

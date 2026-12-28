@@ -18,21 +18,21 @@ uint32_t StoreRecordAndCallSlot32(void *self, void *record)
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(self, 32))(self, 1u);
 }
 
-/* 0x415B60 (thiscall, four arguments; ret 0x10; eax result). a2 is the cell kind (its high nibble is compared), a3 the column and a4
- * the row of the 16-cell grid: the block origin is (width * a4 + a3) * 16 + width + 1 (the listing reads a3 at [esp+0x30] and a4 at
+/* 0x415B60 (thiscall, four arguments; ret 0x10; eax result). cellKind is the cell kind (its high nibble is compared), blockColumn the column and blockRow
+ * the row of the 16-cell grid: the block origin is (width * blockRow + blockColumn) * 16 + width + 1 (the listing reads blockColumn at [esp+0x30] and blockRow at
  * [esp+0x34] before the first imul). The cell array is read through its pointer global at each cell, as the original does; the three
  * helpers are called by address. */
-uint32_t ScanCellBlockForPlacement(void *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4)
+uint32_t ScanCellBlockForPlacement(void *self, int32_t a1, int32_t cellKind, int32_t blockColumn, int32_t blockRow)
 {
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-    uint32_t rowFirstCell = (width * static_cast<uint32_t>(a4) + static_cast<uint32_t>(a3)) * 16u + width + 1u;
+    uint32_t rowFirstCell = (width * static_cast<uint32_t>(blockRow) + static_cast<uint32_t>(blockColumn)) * 16u + width + 1u;
 
     for (uint32_t row = 1; row < 15; ++row) {
         uint32_t cell = rowFirstCell;
         for (uint32_t column = 1; column < 15; ++column, ++cell) {
             const uint8_t *cellBytes = game::map::Landscape::Get().Bytes();
             const uint32_t kindNibble = static_cast<uint32_t>(cellBytes[cell * 4 + 1] & 0xF0);
-            if (static_cast<int32_t>(kindNibble) != a2) {
+            if (static_cast<int32_t>(kindNibble) != cellKind) {
                 continue;
             }
             const bool accepted = ((uint8_t(CC_THISCALL *)(void *, uint32_t))0x004177B0)(self, cell) != 0;
@@ -45,8 +45,8 @@ uint32_t ScanCellBlockForPlacement(void *self, int32_t a1, int32_t a2, int32_t a
             }
             const uint16_t *cellWords = game::map::Landscape::Get().CellWords();
             if (cellWords[cell] == 0) {
-                const uint32_t placeFirst = static_cast<uint32_t>(a3) * 16u + column;
-                const uint32_t placeSecond = static_cast<uint32_t>(a4) * 16u + row;
+                const uint32_t placeFirst = static_cast<uint32_t>(blockColumn) * 16u + column;
+                const uint32_t placeSecond = static_cast<uint32_t>(blockRow) * 16u + row;
                 return ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x00415890)(
                     self, static_cast<int32_t>(placeFirst), static_cast<int32_t>(placeSecond), a1);
             }
@@ -144,9 +144,9 @@ uint32_t CC_THISCALL S4R_StoreRecordAndCallSlot32(void *self, void *record)
     return result;
 }
 
-uint32_t CC_THISCALL S4R_ScanCellBlockForPlacement(void *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4)
+uint32_t CC_THISCALL S4R_ScanCellBlockForPlacement(void *self, int32_t a1, int32_t cellKind, int32_t blockColumn, int32_t blockRow)
 {
-    const uint32_t result = game::unowned::ScanCellBlockForPlacement(self, a1, a2, a3, a4);
+    const uint32_t result = game::unowned::ScanCellBlockForPlacement(self, a1, cellKind, blockColumn, blockRow);
     S4R_NO_TAIL_JUMP();
     return result;
 }

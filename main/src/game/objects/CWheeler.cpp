@@ -87,12 +87,12 @@ void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, msvc6::OSt
 
 /* 0x46DEA0 (thiscall, seven stack arguments; ret 0x1C; returns this): see CWheeler.hpp. The EH frame of the original (fs:[0]) only
    restores the handler chain on return here; it is not reproduced. */
-game::simulation::CWheeler *game::simulation::CWheeler::ConstructCreated(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
-                                                                         uint32_t arg5, uint32_t arg6, uint32_t arg7)
+game::simulation::CWheeler *game::simulation::CWheeler::ConstructCreated(int32_t id, uint32_t y, uint32_t player, uint32_t vehicleId,
+                                                                         uint32_t vehicleType, uint32_t heading, uint32_t finished)
 {
     const int32_t baseId = (id == -1) ? 3 : id;
-    const uint32_t baseArg2 = (id == -1) ? 1u : arg2;
-    CVehicle::ConstructCreated(baseId, static_cast<int32_t>(baseArg2), arg3, arg4, arg5, static_cast<int32_t>(arg6), arg7);
+    const uint32_t baseY = (id == -1) ? 1u : y;
+    CVehicle::ConstructCreated(baseId, static_cast<int32_t>(baseY), player, vehicleId, vehicleType, static_cast<int32_t>(heading), finished);
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB800);
     fieldA4 = 0;
     fieldA8 = 0;
@@ -108,11 +108,11 @@ game::simulation::CWheeler *game::simulation::CWheeler::ConstructCreated(int32_t
     return this;
 }
 
-game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simulation::CWheeler *self, int32_t id, uint32_t arg2,
-                                                                      uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
-                                                                      uint32_t arg7)
+game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simulation::CWheeler *self, int32_t id, uint32_t y,
+                                                                      uint32_t player, uint32_t vehicleId, uint32_t vehicleType, uint32_t heading,
+                                                                      uint32_t finished)
 {
-    game::simulation::CWheeler *const result = self->ConstructCreated(id, arg2, arg3, arg4, arg5, arg6, arg7);
+    game::simulation::CWheeler *const result = self->ConstructCreated(id, y, player, vehicleId, vehicleType, heading, finished);
     S4R_NO_TAIL_JUMP();
     return result;
 }

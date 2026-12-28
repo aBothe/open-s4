@@ -12,6 +12,7 @@
 #include "game/map/MapSector.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/trace/TraceText.hpp"
 
 namespace game::map {
 
@@ -104,16 +105,22 @@ struct SecondaryPropertyRow {
 static_assert(sizeof(SecondaryPropertyRow) == 0x08, "SecondaryPropertyRow size");
 static_assert(offsetof(SecondaryPropertyRow, value) == 0x04, "SecondaryPropertyRow::value");
 
+/* the first row of the property table (0x665500) and of the second table (0x6657D0) */
+PropertyRow *PropertyRows() { return reinterpret_cast<PropertyRow *>(0x00665500u); }
+SecondaryPropertyRow *SecondaryPropertyRows() { return reinterpret_cast<SecondaryPropertyRow *>(0x006657D0u); }
+/* the 4-byte entries of the table at 0x9A4692, indexed by a byte distance of 4 * index (the original's form) */
+const uint16_t &WarMapEntityWordAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(0x009A4692u + index * 4u); }
+
 /* _strnicmp of the game's C runtime import (the slot at 0x5C1614, cdecl) */
 int StrNiCmp(const char *a, const char *b, size_t count)
 {
-    return ((int(CC_CDECL *)(const char *, const char *, size_t))(*reinterpret_cast<void *const *>(0x005C1614u)))(a, b, count);
+    return ((int(CC_CDECL *)(const char *, const char *, size_t))IAT_PTR(0x005C1614u))(a, b, count);
 }
 
 /* 0x581450 (thiscall on the global string at 0x7B8E90, one argument: the text; ret 4): the original's string store, still called */
 void LogLine(const char *text)
 {
-    ((void(CC_THISCALL *)(void *, const char *))0x00581450u)(reinterpret_cast<void *>(0x007B8E90u), text);
+    ((void(CC_THISCALL *)(void *, const char *))0x00581450u)(&game::trace::TraceText::Current(), text);
 }
 
 } /* namespace */
@@ -342,7 +349,7 @@ uint32_t CellProperty::WarMapEntityWord(int32_t x, int32_t y)
     }
     const int32_t remainder = ::game::map::CellProperty::InGameMode() % 5;
     const uint32_t index = BlockOf(x, y) * 5u + static_cast<uint32_t>(remainder);
-    return *reinterpret_cast<const uint16_t *>(0x009A4692u + index * 4u);
+    return WarMapEntityWordAt(index);
 }
 
 /* 0x581130 (stdcall; ret 8): 0 when x or y is odd; else twice the byte of the block in the table at 0x86ADBC */
@@ -554,7 +561,7 @@ bool CellProperty::SetRowTagByName(const char *name, int32_t tag)
     if (value != 0 && !letter) {
         return false;
     }
-    PropertyRow *row = reinterpret_cast<PropertyRow *>(0x00665500u);
+    PropertyRow *row = PropertyRows();
     if (row->getter == nullptr) {
         return false;
     }
@@ -578,7 +585,7 @@ bool CellProperty::SetRowTagByName(const char *name, int32_t tag)
    the object of [0x7792A0] + 0xC through 0x47F3A0, and the lookup returns 0. The object at 0x7792A0 is not known (guess: a manager). */
 uint32_t CellProperty::LookupRowByTag(uint8_t tag)
 {
-    PropertyRow *table = reinterpret_cast<PropertyRow *>(0x00665500u);
+    PropertyRow *table = PropertyRows();
     if (tag != 0 && table->getter != nullptr) {
         PropertyRow *row = table;
         for (;;) {
@@ -596,7 +603,7 @@ uint32_t CellProperty::LookupRowByTag(uint8_t tag)
                 if (static_cast<int32_t>(row->cycleLength) > 0) {
                     char buffer[0x400];
                     __builtin_memset(buffer, 0, sizeof buffer);
-                    ((int(CC_CDECL *)(char *, size_t, const char *, ...))(*reinterpret_cast<void *const *>(0x005C1770u)))(
+                    ((int(CC_CDECL *)(char *, size_t, const char *, ...))IAT_PTR(0x005C1770u))(
                         buffer, 0x3FFu, "%s (%i)", row->name, counter);
                     LogLine(buffer);
                 } else {
@@ -615,7 +622,7 @@ uint32_t CellProperty::LookupRowByTag(uint8_t tag)
     if (tag == 0) {
         return 0;
     }
-    SecondaryPropertyRow *second = reinterpret_cast<SecondaryPropertyRow *>(0x006657D0u);
+    SecondaryPropertyRow *second = SecondaryPropertyRows();
     if (second->value == 0) {
         return 0;
     }

@@ -3,6 +3,20 @@
 #include "StoreVtable.hpp"
 #include "game/CMapCheck.hpp"
 
+namespace {
+
+/* the four seed words of the table fill (names unknown; see FillTable) */
+inline const uint32_t &SeedKeyWordA1() { return *reinterpret_cast<const uint32_t *>(0x0065D500); }
+inline const uint32_t &SeedKeyWordA2() { return *reinterpret_cast<const uint32_t *>(0x0065D504); }
+inline const uint32_t &SeedKeyWordB1() { return *reinterpret_cast<const uint32_t *>(0x0065D514); }
+inline const uint32_t &SeedKeyWordB2() { return *reinterpret_cast<const uint32_t *>(0x0065D518); }
+/* the text "ao_settle1" that record 1 gets */
+inline const char *SeedTextAoSettle1() { return reinterpret_cast<const char *>(0x0065D508); }
+/* the table of 16-byte records at 0x65D520 (record 2 is the zeroed end) */
+inline CMapCheck::Record *TableRecords() { return reinterpret_cast<CMapCheck::Record *>(0x0065D520); }
+
+}
+
 /* 0x004F0660 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void CMapCheck::SetVtableOnly()
 {
@@ -53,15 +67,15 @@ bool CC_CDECL CMapCheck::Match(const char *name, const char *needle)
  * are 1 and 2, and the record at 0x65D540 is zeroed (the end of the table). Record 0's text is not written. */
 void CC_CDECL CMapCheck::FillTable()
 {
-    const uint32_t keyA1 = *reinterpret_cast<const uint32_t *>(0x0065D500);
-    const uint32_t keyA2 = *reinterpret_cast<const uint32_t *>(0x0065D504);
-    const uint32_t keyB1 = *reinterpret_cast<const uint32_t *>(0x0065D514);
-    const uint32_t keyB2 = *reinterpret_cast<const uint32_t *>(0x0065D518);
-    Record *table = reinterpret_cast<Record *>(0x0065D520);
+    const uint32_t keyA1 = SeedKeyWordA1();
+    const uint32_t keyA2 = SeedKeyWordA2();
+    const uint32_t keyB1 = SeedKeyWordB1();
+    const uint32_t keyB2 = SeedKeyWordB2();
+    Record *table = TableRecords();
     table[0].key1 = keyA1;
     table[0].key2 = keyA2;
     table[0].value = 1;
-    table[1].text = reinterpret_cast<const char *>(0x0065D508);
+    table[1].text = SeedTextAoSettle1();
     table[1].key1 = keyB1;
     table[1].key2 = keyB2;
     table[1].value = 2;
@@ -81,7 +95,7 @@ void CC_CDECL S4R_CMapCheck_FillTable()
  * the next record before it enters it, so the records are read while their value is nonzero. */
 uint32_t CC_STDCALL CMapCheck::Lookup(const char *name, uint32_t key1, uint32_t key2)
 {
-    const Record *table = (const Record *)0x0065D520;
+    const Record *table = TableRecords();
     if (table[0].value == 0)
         return 0;
     for (int i = 0;; ++i) {

@@ -88,21 +88,21 @@ void CC_THISCALL S4R_CDecoObjects_EnsureObjectInfoLoaded(game::simulation::CDeco
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x40E8D0 (thiscall on this, five arguments x, y, value, a4, a5; ret 0x14; not virtual). Two calls, both on this (ecx): first
+/* 0x40E8D0 (thiscall on this, five arguments x, y, value, variant, pooled; ret 0x14; not virtual). Two calls, both on this (ecx): first
    CreateObject (0x40EFD0) with the five arguments and two zeros, then 0x40EB20 with (x, y, value, 0) (ret 0x10). The result is the eax of the first call: the
    original stores it in the fifth argument's slot and reads it back after the second call. */
-uint32_t game::simulation::CDecoObjects::MarkCell(int x, int y, int value, int a4, int a5)
+uint32_t game::simulation::CDecoObjects::MarkCell(int x, int y, int value, int variant, int pooled)
 {
     /* 0x40EFD0 */
-    const uint32_t result = static_cast<uint32_t>(CreateObject(x, y, value, a4, a5, 0, nullptr));
+    const uint32_t result = static_cast<uint32_t>(CreateObject(x, y, value, variant, pooled, 0, nullptr));
     /* 0x0040EB20: MarkKindCells (x, y, value, 0) */
     MarkKindCells(x, y, static_cast<uint32_t>(value), 0);
     return result;
 }
 
-uint32_t CC_THISCALL S4R_CDecoObjects_MarkCell(game::simulation::CDecoObjects *self, int x, int y, int value, int a4, int a5)
+uint32_t CC_THISCALL S4R_CDecoObjects_MarkCell(game::simulation::CDecoObjects *self, int x, int y, int value, int variant, int pooled)
 {
-    uint32_t result = self->MarkCell(x, y, value, a4, a5);
+    uint32_t result = self->MarkCell(x, y, value, variant, pooled);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -128,16 +128,16 @@ void CC_THISCALL S4R_CDecoObjects_RemoveObject(game::simulation::CDecoObjects *s
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x40E9A0 (thiscall, five arguments: x, y, old, arg4, arg5; ret 0x14): CreateObject (0x40EFD0) with x, y, old, arg4, arg5, 0, 0;
+/* 0x40E9A0 (thiscall, five arguments: x, y, old, variant, pooled; ret 0x14): CreateObject (0x40EFD0) with x, y, old, variant, pooled, 0, 0;
    returns its eax. */
-int game::simulation::CDecoObjects::RemoveAt(int x, int y, uint32_t old, int arg4, int arg5)
+int game::simulation::CDecoObjects::RemoveAt(int x, int y, uint32_t old, int variant, int pooled)
 {
-    return CreateObject(x, y, static_cast<int>(old), arg4, arg5, 0, nullptr);
+    return CreateObject(x, y, static_cast<int>(old), variant, pooled, 0, nullptr);
 }
 
-int32_t CC_THISCALL S4R_CDecoObjects_RemoveAt(game::simulation::CDecoObjects *self, int x, int y, uint32_t old, int arg4, int arg5)
+int32_t CC_THISCALL S4R_CDecoObjects_RemoveAt(game::simulation::CDecoObjects *self, int x, int y, uint32_t old, int variant, int pooled)
 {
-    const int32_t result = self->RemoveAt(x, y, old, arg4, arg5);
+    const int32_t result = self->RemoveAt(x, y, old, variant, pooled);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -486,12 +486,12 @@ int32_t game::simulation::CDecoObjects::RemoveCellObjectWithA4(int32_t x, int32_
     return 1;
 }
 
-/* 0x40E920 (thiscall, five stack arguments: x, y, kind, a4, a5; ret 0x14; returns eax). The order of the original: CreateObject
+/* 0x40E920 (thiscall, five stack arguments: x, y, kind, variant, pooled; ret 0x14; returns eax). The order of the original: CreateObject
    first, then the cell's object id is read (the size and the store are read after the call, as the original does). The object
    of that id must be a deco object (kind 0x20) with the word +0xC equal to kind; then MarkKindCells (x, y, kind, 1). */
-int game::simulation::CDecoObjects::CreateObjectMarkingKind(int x, int y, int kind, int a4, int a5)
+int game::simulation::CDecoObjects::CreateObjectMarkingKind(int x, int y, int kind, int variant, int pooled)
 {
-    const int result = CreateObject(x, y, kind, a4, a5, 0, nullptr);
+    const int result = CreateObject(x, y, kind, variant, pooled, 0, nullptr);
     const game::map::Landscape land = game::map::Landscape::Get();
     const uint32_t id = land.ObjectStore()[land.Size() * y + x];
     if (id != 0) {
@@ -503,9 +503,9 @@ int game::simulation::CDecoObjects::CreateObjectMarkingKind(int x, int y, int ki
     return result;
 }
 
-int CC_THISCALL S4R_CDecoObjects_CreateObjectMarkingKind(game::simulation::CDecoObjects *self, int x, int y, int kind, int a4, int a5)
+int CC_THISCALL S4R_CDecoObjects_CreateObjectMarkingKind(game::simulation::CDecoObjects *self, int x, int y, int kind, int variant, int pooled)
 {
-    const int result = self->CreateObjectMarkingKind(x, y, kind, a4, a5);
+    const int result = self->CreateObjectMarkingKind(x, y, kind, variant, pooled);
     S4R_NO_TAIL_JUMP();
     return result;
 }

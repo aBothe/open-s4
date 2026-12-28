@@ -201,13 +201,13 @@ void CTilingBlock::LabelComponents()
 
     /* rows 1 to 15: a run also continues into the cell above, and the labels of the cells above are joined */
     for (uint32_t r = 1; r < 16; ++r) {
-        const int32_t v0 = cell(r, 0);
-        if (v0 < 0) {
+        const int32_t firstCellValue = cell(r, 0);
+        if (firstCellValue < 0) {
             cur = -1;
-        } else if (v0 == cell(r - 1, 0)) {
+        } else if (firstCellValue == cell(r - 1, 0)) {
             cur = label(r - 1, 0);
         } else {
-            cur = NewEntry(v0);
+            cur = NewEntry(firstCellValue);
         }
         setLabel(r, 0, cur);
 

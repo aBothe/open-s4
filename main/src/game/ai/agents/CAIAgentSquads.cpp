@@ -224,10 +224,10 @@ namespace game::ai::agents {
 /* 0x506F80 (slot 1, ret 8, thiscall): the squad tick (see the frame at the top of this file). Returns 0x5000 on the early
    exit (the node with the largest active value is removed and its slot 2 called), else 0xA000 when the sum of the owner's
    two counts (+0x28 and +0x2C) is above 10, else 0. */
-uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentSquads::Tick(uint32_t unusedFirstArgument, uint32_t unusedSecondArgument)
 {
-    (void)arg1;
-    (void)arg2;
+    (void)unusedFirstArgument;
+    (void)unusedSecondArgument;
     game::ai::sectors::CAINormalSectorAI *owner = this->owner;
     uint8_t *playerObj = owner->player;
     uint32_t p = owner->PlayerIndex();
@@ -384,8 +384,8 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
                     uint32_t flags = n2->flags;
                     uint32_t id2 = (flags & 0x1000) ? n2->objectId : 0;
                     game::simulation::ObjectBase *obj2 = game::simulation::CObjectList::Instance()[id2];
-                    uint32_t v = static_cast<uint32_t>(static_cast<int>(obj2->pos));
-                    owner->GiveNodeTarget(n2, v, static_cast<uint32_t>(q));
+                    uint32_t targetPosition = static_cast<uint32_t>(static_cast<int>(obj2->pos));
+                    owner->GiveNodeTarget(n2, targetPosition, static_cast<uint32_t>(q));
                     n2->CallSlot8(2, id2, 0);
                 }
                 n2 = nxt;
@@ -605,7 +605,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
 }
 } /* namespace game::ai::agents */
 
-uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t arg1, uint32_t arg2)
+uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t unusedFirstArgument, uint32_t unusedSecondArgument)
 {
-    return self->Tick(arg1, arg2);
+    return self->Tick(unusedFirstArgument, unusedSecondArgument);
 }

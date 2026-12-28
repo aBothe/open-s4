@@ -4,7 +4,7 @@
  * @details
  *   UnlinkFromBucket (0x46C480, thiscall, three stack arguments; ret 0xC) unlinks an object from a bucket chain of the
  *   object table. The chain uses the uint16 links +0x28 (previous id) and +0x2A (next id). When the object has no
- *   previous one, the bucket head (uint16 at the owner's +0x160, index arg2 + 6 * arg1) takes the next id. Both links
+ *   previous one, the bucket head (uint16 at the owner's +0x160, index kind + 6 * owner) takes the next id. Both links
  *   are cleared. The owner is not named; the link fields are read and written as uint16.
  *   Its caller 0x46C3A0 (RemoveFromOwnerBucket) also calls 0x4B96D0 (a counter subtract, not rebuilt), so that one stays
  *   original.
@@ -29,7 +29,7 @@ MovingEntity *ObjectAt(uint32_t id)
 }
 
 /* 0x46C480 (thiscall, three stack arguments; ret 0xC) */
-void UnlinkFromBucket(void *self, uint32_t arg1, uint32_t arg2, uint32_t id)
+void UnlinkFromBucket(void *self, uint32_t owner, uint32_t kind, uint32_t id)
 {
     MovingEntity *obj = ObjectAt(id);
     const uint16_t prev = obj->previousListId;
@@ -40,7 +40,7 @@ void UnlinkFromBucket(void *self, uint32_t arg1, uint32_t arg2, uint32_t id)
         ObjectAt(prev)->nextListId = next;
     } else {
         /* this object was the bucket head: the head entry takes the next link */
-        uint16_t *head = reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + 0x160) + (arg2 + 6 * arg1);
+        uint16_t *head = reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + 0x160) + (kind + 6 * owner);
         *head = next;
     }
 
@@ -54,12 +54,12 @@ void UnlinkFromBucket(void *self, uint32_t arg1, uint32_t arg2, uint32_t id)
 }
 
 /* 0x46C430 (thiscall, three stack arguments; ret 0xC) */
-void InsertIntoBucket(void *self, uint32_t arg1, uint32_t arg2, uint32_t id)
+void InsertIntoBucket(void *self, uint32_t owner, uint32_t kind, uint32_t id)
 {
     MovingEntity *obj = ObjectAt(id);
     obj->previousListId = 0;
 
-    uint16_t *head = reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + 0x160) + (arg2 + 6 * arg1);
+    uint16_t *head = reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(self) + 0x160) + (kind + 6 * owner);
     const uint16_t oldHead = *head;
     if (oldHead != 0) {
         /* the old head takes this object as its previous link */
@@ -72,14 +72,14 @@ void InsertIntoBucket(void *self, uint32_t arg1, uint32_t arg2, uint32_t id)
 
 }
 
-CC_THISCALL void S4R_UnlinkFromBucket(void *self, uint32_t arg1, uint32_t arg2, uint32_t id)
+CC_THISCALL void S4R_UnlinkFromBucket(void *self, uint32_t owner, uint32_t kind, uint32_t id)
 {
-    game::simulation::UnlinkFromBucket(self, arg1, arg2, id);
+    game::simulation::UnlinkFromBucket(self, owner, kind, id);
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_InsertIntoBucket(void *self, uint32_t arg1, uint32_t arg2, uint32_t id)
+CC_THISCALL void S4R_InsertIntoBucket(void *self, uint32_t owner, uint32_t kind, uint32_t id)
 {
-    game::simulation::InsertIntoBucket(self, arg1, arg2, id);
+    game::simulation::InsertIntoBucket(self, owner, kind, id);
     S4R_NO_TAIL_JUMP();
 }

@@ -48,9 +48,9 @@ CAIAgentSuicideMissions *CAIAgentSuicideMissions::DeletingDtor(uint32_t flags)
    (0x513CC0) and, when the check is positive, given the virtual call of slot 8 (4, the check result, 0) unless the
    entry's flags and target match and its time is less than 1000 ticks old; a negative check orders the entry to the owner's cell (0x513E90, OrderEntryToCell);
    an entry without a count gets the virtual call of slot 2 (1). The result is 0 then. */
-uint32_t CAIAgentSuicideMissions::Tick(uint32_t now, uint32_t arg2)
+uint32_t CAIAgentSuicideMissions::Tick(uint32_t now, uint32_t budget)
 {
-    (void)arg2;
+    (void)budget;
     game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     if (owner.group.subtypeCounts[4] == 0)
         return ((this->reserved08[0] * 5u) << 13) | 1u;
@@ -81,4 +81,4 @@ uint32_t CAIAgentSuicideMissions::Tick(uint32_t now, uint32_t arg2)
 /* hook entry points: thin thunks to the members */
 void CC_THISCALL S4R_CAIAgentSuicideMissions_DtorBody(CAIAgentSuicideMissions *self) { self->DtorBody(); }
 CAIAgentSuicideMissions *CC_THISCALL S4R_CAIAgentSuicideMissions_DeletingDtor(CAIAgentSuicideMissions *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentSuicideMissions_Tick(CAIAgentSuicideMissions *self, uint32_t now, uint32_t arg2) { return self->Tick(now, arg2); }
+uint32_t CC_THISCALL S4R_CAIAgentSuicideMissions_Tick(CAIAgentSuicideMissions *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
