@@ -40,11 +40,11 @@ void AssignWalker(game::simulation::MovingEntity &entity, bool owned, game::move
 {
     if (entity.walker == walker) {
         if (owned)
-            entity.byte50 = 1;
+            entity.walkerOwned = 1;
     } else {
-        if (entity.byte50 != 0 && entity.walker != nullptr)
+        if (entity.walkerOwned != 0 && entity.walker != nullptr)
             reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(entity.walker, 14))(entity.walker, 1u);
-        entity.byte50 = owned ? 1 : 0;
+        entity.walkerOwned = owned ? 1 : 0;
     }
     entity.walker = walker;
 }

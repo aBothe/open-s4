@@ -68,7 +68,7 @@ public:
     uint16_t gfxJob; /* +0x26: the graphics job the entity is drawn with */
     uint16_t  previousListId;     /* +0x28 */
     uint16_t  nextListId;     /* +0x2A */
-    uint32_t  dword2C;    /* +0x2C */
+    uint32_t  lastStepTick; /* +0x2C: the game tick of the entity's last step (walk, vehicle motion, animal sound); see the users */
     int       logicUpdateSlot; /* +0x30: the update list of CMapObjectMgr it is in, -1 for none */
     /* +0x34: the events waiting for the entity, a msvc6::Vector of 0x18-byte CEntityEvent records (alloc is the allocator byte:
        the constructor leaves the id's low byte there). ConvertEventIntoGoal hands them to slot 27 one by one. */
@@ -81,7 +81,7 @@ public:
                              thief queue resets set it to 0xFFFF (meaning not known) */
     uint8_t   pad4A[0x4C - 0x4A];
     int32_t   dword4C;   /* +0x4C: written by Write as the fourth field */
-    uint8_t   byte50;     /* +0x50 */
+    uint8_t   walkerOwned; /* +0x50: 1 when the entity owns walker and deletes it when it is replaced (the auto_ptr owned flag) */
     uint8_t   pad51[0x54 - 0x51];
     game::movement::CWalking *walker; /* +0x54: the walker of the entity */
     tasks::EntityTaskList *taskList; /* +0x58: the list of its tasks (a role's or, for an animal, its own) */
@@ -104,7 +104,7 @@ public:
 
 static_assert(offsetof(MovingEntity, frame) == 0x24, "frame");
 static_assert(offsetof(MovingEntity, gfxJob) == 0x26, "gfxJob");
-static_assert(offsetof(MovingEntity, dword2C) == 0x2C, "dword2C");
+static_assert(offsetof(MovingEntity, lastStepTick) == 0x2C, "lastStepTick");
 static_assert(offsetof(MovingEntity, logicUpdateSlot) == 0x30, "logicUpdateSlot");
 static_assert(offsetof(MovingEntity, events) == 0x34, "events");
 static_assert(offsetof(MovingEntity, events.first) == 0x38, "events.first");
@@ -116,7 +116,7 @@ static_assert(offsetof(MovingEntity, nextListId) == 0x2A, "nextListId: the secto
 static_assert(offsetof(MovingEntity, heading) == 0x44, "heading");
 static_assert(offsetof(MovingEntity, word48) == 0x48, "word48");
 static_assert(offsetof(MovingEntity, dword4C) == 0x4C, "dword4C");
-static_assert(offsetof(MovingEntity, byte50) == 0x50, "byte50");
+static_assert(offsetof(MovingEntity, walkerOwned) == 0x50, "walkerOwned");
 static_assert(offsetof(MovingEntity, walker) == 0x54, "walker");
 static_assert(offsetof(MovingEntity, taskList) == 0x58, "taskList");
 static_assert(offsetof(MovingEntity, task) == 0x5C, "task");

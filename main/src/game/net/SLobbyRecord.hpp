@@ -36,7 +36,7 @@ struct __attribute__((packed)) SLobbyRecord {
     uint32_t head;            /* +0x62: settings m_2d4 */
     uint16_t word66;          /* +0x66: settings m_2d8 */
     uint8_t  byte68;          /* +0x68: settings m_2da */
-    uint32_t field69;         /* +0x69: settings m_21c[playerIndex] */
+    uint32_t slotOfPlayer;    /* +0x69: settings m_21c[playerIndex] (the player's slot; the name is from its use) */
     uint16_t word6D;          /* +0x6D: settings m_27c */
     uint32_t dbGameId;        /* +0x6F: settings m_dbGameId */
     uint8_t  m218;            /* +0x73: settings m_218 */
@@ -53,7 +53,7 @@ static_assert(__builtin_offsetof(SLobbyRecord, slot) == 0x5A, "SLobbyRecord::slo
 static_assert(__builtin_offsetof(SLobbyRecord, team) == 0x5C, "SLobbyRecord::team");
 static_assert(__builtin_offsetof(SLobbyRecord, m30c) == 0x61, "SLobbyRecord::m30c");
 static_assert(__builtin_offsetof(SLobbyRecord, head) == 0x62, "SLobbyRecord::head");
-static_assert(__builtin_offsetof(SLobbyRecord, field69) == 0x69, "SLobbyRecord::field69");
+static_assert(__builtin_offsetof(SLobbyRecord, slotOfPlayer) == 0x69, "SLobbyRecord::slotOfPlayer");
 static_assert(__builtin_offsetof(SLobbyRecord, dbGameId) == 0x6F, "SLobbyRecord::dbGameId");
 static_assert(__builtin_offsetof(SLobbyRecord, m218) == 0x73, "SLobbyRecord::m218");
 

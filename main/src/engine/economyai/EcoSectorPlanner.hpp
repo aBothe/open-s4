@@ -9,6 +9,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "msvc6.h"
+#include "engine/economyai/EcoPlanRequest.hpp"
 #include "engine/economyai/EcoSectorContext.hpp"
 
 namespace engine {
@@ -29,6 +30,12 @@ public:
      * (9,9) (10,11), in this order. */
     void ConfigureIndexPairs(int32_t value);
 
+    /* 0x198130D0 (virtual slot 0 of vtable 0x19816298; thiscall, two arguments: kind, request; ret 8; returns the result list
+     * in eax). Builds the production records of one kind (kinds 3 to 10; other kinds return the list at once). Its functions
+     * and every branch are in EcoSectorPlanner_KindRecords.cpp, with the original's block addresses as labels. The exception
+     * frame of the original is not reproduced: its state numbers are dropped, so a throw from a callee runs no cleanup. */
+    void *BuildKindRecords(int32_t kind, EcoPlanRequest *request);
+
     /* 0x19811590 (thiscall, no arguments; ret 0): sets the vtable and tail-jumps to the base destructor 0x198010A0. Returns
      * the eax of that destructor, as the jump leaves it. */
     uint32_t DestroyBody();
@@ -38,19 +45,27 @@ public:
     /* +0x04..+0x1B: fields of the base class (0x19801000), not named */
     uint8_t unknownBaseFields[0x18];
     int32_t configuredValue;        /* +0x1C: the value of ConfigureIndexPairs (guess) */
-    uint8_t unknownAt20[8];         /* +0x20..+0x27: not named */
+    int32_t rowIndex;               /* +0x20: row of the kind table at 0x19819CB8 (0x20-byte rows) that BuildKindRecords reads */
+    int32_t status;                 /* +0x24: set to 1, 2 or 3 by BuildKindRecords before its allocations (meaning not known) */
     void *childObject;              /* +0x28: context->childObject (object with a vtable, guess) */
-    int32_t valueOne;               /* +0x2C: context->valueOne (guess) */
+    /* +0x2C: context->valueOne (guess). CONFLICT: BuildKindRecords passes it as the this of EcoNodeRegistry (0x1980F6E0,
+     * 0x1980FCD0) and of EcoSectorStorage::AddRecord (0x1980B840), so it is an object pointer there. Left as int32_t until
+     * the context's type is known. */
+    int32_t valueOne;
     EcoSectorContext *context;      /* +0x30: the context argument (guess) */
     int32_t valueThree;             /* +0x34: context->valueThree (guess) */
     int32_t valueFour;              /* +0x38: context->valueFour (guess) */
-    int32_t valueTwo;               /* +0x3C: context->valueTwo (guess) */
+    /* +0x3C: context->valueTwo (guess). CONFLICT: BuildKindRecords passes it as the this of the function 0x1980A560, so it is an
+     * object pointer there; EcoDecisionPlanner (same vtable) names +0x3C a state byte. Left as int32_t. */
+    int32_t valueTwo;
     void *childResult;              /* +0x40: result of the childObject's interface slot 34 (guess) */
     int32_t unknownAt44;            /* +0x44: set to 0 by the constructor */
 };
 
 static_assert(offsetof(EcoSectorPlanner, vtable) == 0x00, "EcoSectorPlanner::vtable");
 static_assert(offsetof(EcoSectorPlanner, configuredValue) == 0x1C, "EcoSectorPlanner::configuredValue");
+static_assert(offsetof(EcoSectorPlanner, rowIndex) == 0x20, "EcoSectorPlanner::rowIndex");
+static_assert(offsetof(EcoSectorPlanner, status) == 0x24, "EcoSectorPlanner::status");
 static_assert(offsetof(EcoSectorPlanner, childObject) == 0x28, "EcoSectorPlanner::childObject");
 static_assert(offsetof(EcoSectorPlanner, valueOne) == 0x2C, "EcoSectorPlanner::valueOne");
 static_assert(offsetof(EcoSectorPlanner, context) == 0x30, "EcoSectorPlanner::context");
@@ -64,6 +79,7 @@ static_assert(offsetof(EcoSectorPlanner, unknownAt44) == 0x44, "EcoSectorPlanner
 EcoSectorPlanner *CC_THISCALL S4R_EcoSectorPlanner_Construct(EcoSectorPlanner *self, EcoSectorContext *context, int32_t variant);
 void CC_THISCALL S4R_EcoSectorPlanner_ConfigureIndexPairs(EcoSectorPlanner *self, int32_t value);
 uint32_t CC_THISCALL S4R_EcoSectorPlanner_DestroyBody(EcoSectorPlanner *self);
+void *CC_THISCALL S4R_EcoSectorPlanner_BuildKindRecords(EcoSectorPlanner *self, int32_t kind, EcoPlanRequest *request);
 
 } /* namespace economyai */
 } /* namespace engine */

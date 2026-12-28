@@ -36,7 +36,19 @@ float EcoListNode::IndexAsFloat(int32_t ignoredArgument) const
     return static_cast<float>(index);
 }
 
+/* 0x198051A0 (thiscall, ret 0): mov dword [ecx],0x198160D0; ret */
+void EcoListNode::StepDownToBaseVtable()
+{
+    vtable = reinterpret_cast<void *>(kVtableAddress);
+}
+
 /* ---- thunks: original calling convention and ret N ---- */
+
+void CC_THISCALL S4R_EcoListNode_StepDownToBaseVtable(EcoListNode *self)
+{
+    self->StepDownToBaseVtable();
+    S4R_NO_TAIL_JUMP();
+}
 
 EcoListNode *CC_THISCALL S4R_EcoListNode_ScalarDeletingDestructor(EcoListNode *self, uint8_t flags)
 {
@@ -46,10 +58,11 @@ EcoListNode *CC_THISCALL S4R_EcoListNode_ScalarDeletingDestructor(EcoListNode *s
     return result;
 }
 
-void CC_THISCALL S4R_EcoListNode_Construct(EcoListNode *self)
+EcoListNode *CC_THISCALL S4R_EcoListNode_Construct(EcoListNode *self)
 {
     self->Construct();
     S4R_NO_TAIL_JUMP();
+    return self; /* the original leaves this in eax; EcoAllocatedRecord reads it */
 }
 
 float CC_THISCALL S4R_EcoListNode_IndexAsFloat(EcoListNode *self, int32_t ignoredArgument)

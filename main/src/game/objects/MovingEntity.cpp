@@ -42,13 +42,13 @@ MovingEntity *MovingEntity::Construct(int id)
     gfxJob = 0;
     previousListId = 0;
     nextListId = 0;
-    dword2C = 0;
+    lastStepTick = 0;
     logicUpdateSlot = -1;
     events.alloc = (uint8_t)id;
     events.first = nullptr;
     events.last = nullptr;
     events.end = nullptr;
-    byte50 = 0;
+    walkerOwned = 0;
     walker = 0;
     heading = game::map::Heading::East;
     stepRemaining = 0;
@@ -78,7 +78,7 @@ void MovingEntity::WriteBase(msvc6::OStream &stream)
     stream << ' ' << static_cast<uint16_t>(gfxJob) << ' ';
     stream << ' ' << static_cast<uint16_t>(previousListId) << ' ';
     stream << ' ' << static_cast<uint16_t>(nextListId) << ' ';
-    stream << ' ' << dword2C << ' ';
+    stream << ' ' << lastStepTick << ' ';
     stream << ' ' << logicUpdateSlot << ' ';
     stream << ' ' << events.Size() << ' ';
     for (CEntityEvent *p = events.first; p != events.last; ++p) {
@@ -137,7 +137,7 @@ game::simulation::MovingEntity *MovingEntity::Read(msvc6::IStream *stream)
 
     *reinterpret_cast<void **>(this) = MOVING_ENTITY_VTBL;
     taskList = nullptr;
-    byte50 = 0;
+    walkerOwned = 0;
     walker = nullptr;
 
     msvc6::IStream &in = *stream;
@@ -164,15 +164,15 @@ game::simulation::MovingEntity *MovingEntity::Read(msvc6::IStream *stream)
     in >> &hasWalker;
     if (hasWalker) {
         game::movement::CWalking *const read = S4R_CWalking_ReadFromStream(stream);
-        /* auto_ptr operator= of (owns = read != 0, read) into byte50 and walker */
+        /* auto_ptr operator= of (owns = read != 0, read) into walkerOwned and walker */
         const uint8_t owns = read != nullptr ? 1 : 0;
         if (walker == read) {
             if (owns)
-                byte50 = 1;
+                walkerOwned = 1;
         } else {
-            if (byte50 != 0 && walker != nullptr)
+            if (walkerOwned != 0 && walker != nullptr)
                 ((void (CC_THISCALL *)(void *, int))VFUNC(walker, 14))(walker, 1);
-            byte50 = owns;
+            walkerOwned = owns;
             walker = read;
         }
     }

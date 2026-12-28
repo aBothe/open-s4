@@ -53,10 +53,10 @@ bool RebuiltVideoEngine::StopVideo()
 }
 
 /* 0x194011BB: handle->height */
-int RebuiltVideoEngine::GetVideoHeight() { return (int)Current()->bink->height; }
+int RebuiltVideoEngine::GetVideoHeight() { return (int)Current()->MovieHeight(); }
 
 /* 0x194011C9: handle->width */
-int RebuiltVideoEngine::GetVideoWidth() { return (int)Current()->bink->width; }
+int RebuiltVideoEngine::GetVideoWidth() { return (int)Current()->MovieWidth(); }
 
 /* 0x194011D7 */
 bool RebuiltVideoEngine::RenderToSurface(uint16_t *surface, unsigned pitch)

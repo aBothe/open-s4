@@ -13,6 +13,8 @@
 namespace engine {
 namespace economyai {
 
+class EcoListNode;
+
 class EcoAllocatedRecord {
 public:
     /* 0x19813E40 (thiscall, one argument: value; ret 4; returns this): sets the vtable to 0x198162D8, allocates a 0x0C-byte
@@ -28,6 +30,17 @@ public:
     /* 0x19813EB0 (thiscall, one argument: flags; ret 4; returns this): DestructBody(); when bit 0 of flags is set, frees
      * this with operator delete of the DLL. */
     EcoAllocatedRecord *DeletingDestructor(uint32_t flags);
+
+    /* 0x19813FF0 (thiscall, one argument: index; ret 4; returns the node in eax): walks the list at +0x04 (an EcoNodeList,
+     * the block Construct allocates) from its head, index steps along next; null when the list is shorter. */
+    EcoListNode *NodeAtPosition(int32_t index) const;
+
+    /* 0x19813EF0 (thiscall, one argument: item; ret 4; returns al): inserts item into the list at +0x04 in order of score. The
+     * score of an item is slot 2 of its vtable, truncated. An item scoring below the cut-off (+0x10, signed) is destroyed and
+     * the result is false. Otherwise the item is put before the first node with a higher score; when the walk passes the
+     * capacity (+0x0C, signed) the cut-off becomes the score of the last node visited and an item not yet placed is
+     * destroyed. +0x08 receives the list count when the count is within the capacity. */
+    bool InsertByScore(EcoListNode *item);
 
     /* data members (layout asserts below) */
     uint32_t vtable; /* +0x00: 0x198162D8 */
@@ -47,6 +60,8 @@ static_assert(offsetof(EcoAllocatedRecord, zeroedFieldB) == 0x10, "EcoAllocatedR
 EcoAllocatedRecord *CC_THISCALL S4R_EcoAllocatedRecord_Construct(EcoAllocatedRecord *self, uint32_t value);
 void CC_THISCALL S4R_EcoAllocatedRecord_DestructBody(EcoAllocatedRecord *self);
 EcoAllocatedRecord *CC_THISCALL S4R_EcoAllocatedRecord_DeletingDestructor(EcoAllocatedRecord *self, uint32_t flags);
+EcoListNode *CC_THISCALL S4R_EcoAllocatedRecord_NodeAtPosition(EcoAllocatedRecord *self, int32_t index);
+bool CC_THISCALL S4R_EcoAllocatedRecord_InsertByScore(EcoAllocatedRecord *self, EcoListNode *item);
 
 } /* namespace economyai */
 } /* namespace engine */

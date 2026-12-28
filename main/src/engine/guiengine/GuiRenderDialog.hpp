@@ -23,6 +23,9 @@ public:
     static bool CC_CDECL DrawControlText(HDC dc, GuiControl *ctrl);
 };
 
+/* the hook thunk of GuiRenderDialog::Render (0x18803C70: cdecl, one argument, ret), defined at the end of GuiRenderDialog.cpp */
+void CC_CDECL S4R_GuiRenderDialog_Render(int32_t dialog);
+
 } /* namespace engine::guiengine */
 
 #endif

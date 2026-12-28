@@ -80,7 +80,7 @@ void game::net::CGameHost::SendLobbyPlayerRecords(uint32_t deliverAsync)
         record->playerType = static_cast<uint8_t>(settings->m_playerType[playerIndex]);
         record->closed = settings->m_1a0[playerIndex];
         record->choiceValue = static_cast<uint8_t>(settings->m_1ac[playerIndex]);
-        record->field69 = static_cast<uint32_t>(settings->m_21c[playerIndex]);
+        record->slotOfPlayer = static_cast<uint32_t>(settings->m_21c[playerIndex]);
 
         /* game-wide fields */
         record->mapData28 = static_cast<uint8_t>(settings->m_mapData28);

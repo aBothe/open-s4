@@ -4,6 +4,8 @@
  */
 #include "msvc6.h"
 #include "engine/economyai/EcoBaseRecordCalls.hpp"
+#include "engine/economyai/EcoNode.hpp"
+#include "engine/economyai/EcoNodeRegistry.hpp"
 #include "engine/economyai/EcoTaskRecord.hpp"
 #include "engine/economyai/EconomyMemory.hpp"
 
@@ -78,6 +80,25 @@ void EcoTaskRecord::ReleaseOwnedObjects()
     StepDownToBaseRecordVtable(this);
 }
 
+/* 0x198075E0 (thiscall, no arguments; ret 0; returns al = 1): mov al,1; ret */
+bool EcoTaskRecord::ReturnsTrue()
+{
+    return true;
+}
+
+/* 0x198075F0 (thiscall, no arguments; ret 0; returns al):
+ *   node = registry 0x1980FCD0 (+0x50 as the key); when node->field30 == 2 { +0x24 = 1; return 0 }; return 1.
+ *   The registry is the storage object at +0x28 (EcoNodeRegistry runs on the same object). No null check, as the original. */
+bool EcoTaskRecord::CheckFieldKey()
+{
+    EcoNode *node = reinterpret_cast<EcoNodeRegistry *>(storage)->FindKindCNodeByField2C(fieldKeyAt50);
+    if (node->field30 == 2) {
+        flagAt24 = 1;
+        return false;
+    }
+    return true;
+}
+
 /* ---- hook thunks ---- */
 
 EcoTaskRecord *CC_THISCALL S4R_EcoTaskRecord_Construct(EcoTaskRecord *self)
@@ -105,6 +126,20 @@ void CC_THISCALL S4R_EcoTaskRecord_ReleaseOwnedObjects(EcoTaskRecord *self)
 {
     self->ReleaseOwnedObjects();
     S4R_NO_TAIL_JUMP();
+}
+
+bool CC_THISCALL S4R_EcoTaskRecord_ReturnsTrue(EcoTaskRecord *self)
+{
+    const bool result = self->ReturnsTrue();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_EcoTaskRecord_CheckFieldKey(EcoTaskRecord *self)
+{
+    const bool result = self->CheckFieldKey();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 } /* namespace engine::economyai */

@@ -147,10 +147,11 @@ int32_t EcoNodeList::Remove(EcoListNode *node)
 
 /* ---- thunks: original calling convention and ret N ---- */
 
-void CC_THISCALL S4R_EcoNodeList_Construct(EcoNodeList *self)
+EcoNodeList *CC_THISCALL S4R_EcoNodeList_Construct(EcoNodeList *self)
 {
     self->Construct();
     S4R_NO_TAIL_JUMP();
+    return self; /* the original leaves this in eax; EcoAllocatedRecord reads it */
 }
 
 int32_t CC_THISCALL S4R_EcoNodeList_Append(EcoNodeList *self, EcoListNode *node)

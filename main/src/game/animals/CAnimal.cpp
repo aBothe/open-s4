@@ -84,11 +84,11 @@ void CAnimal::SetKind(AnimalKind *kind)
     game::movement::CWalking *old = this->walker;
     if ((void *)old == (void *)walker) {
         if (created)
-            byte50 = 1;
+            walkerOwned = 1;
     } else {
-        if (byte50 != 0 && old != 0)
+        if (walkerOwned != 0 && old != 0)
             ((void (CC_THISCALL *)(void *, int))VFUNC(old, 14))(old, 1); /* the deleting destructor */
-        byte50 = created ? 1 : 0;
+        walkerOwned = created ? 1 : 0;
     }
     this->walker = walker;
     /* the walker's own method of slot 2 (-1, 0), then the registry of the walker (the same layout as CWalking) */

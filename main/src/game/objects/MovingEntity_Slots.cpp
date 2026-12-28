@@ -25,7 +25,7 @@ namespace game::simulation {
 void MovingEntity::Destruct()
 {
     vtbl = MOV_VTBL;
-    if (byte50 != 0 && walker != 0) {
+    if (walkerOwned != 0 && walker != 0) {
         void *w = walker;
         ((void (CC_THISCALL *)(void *, int))VFUNC(w, 14))(w, 1);
     }

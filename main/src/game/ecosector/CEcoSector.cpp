@@ -300,32 +300,33 @@ int32_t CC_THISCALL S4R_CEcoSector_KeyedSectorByte(CEcoSector *self, uint32_t ke
 }
 
 /* 0x49DAE0 (thiscall, no arguments; ret 0): StepEachSlot. All seven words are read before the first call, as the original
-   loads them into registers first. The deficit a = max(0, 5 - words2A) is capped at +0x2D0 and b = max(0, 5 - words28) at
-   +0x2EA (signed compares, as the original). KeyValueStep(3, a) runs when a > 0, then KeyValueStep(2, b) when b > 0. */
+   loads them into registers first. The deficit for key 3 is max(0, 5 - Word24(3)) capped at stock[18] (+0x2D0), and the deficit
+   for key 2 is max(0, 5 - Word24(2)) capped at stock[31] (+0x2EA) (signed compares, as the original). KeyValueStep(3, deficitKey3)
+   runs when it is > 0, then KeyValueStep(2, deficitKey2) when it is > 0. */
 void CEcoSector::StepEachSlot()
 {
     const int32_t word20 = this->word20;
     const int32_t settlerSlotCount = this->settlerSlotCount;
-    const int32_t word26 = words24[1];       /* +0x26 */
-    const int32_t word28 = words24[2];       /* +0x28 */
-    const int32_t word2A = words24[3];       /* +0x2A */
-    const int32_t word2D0 = stock[18];       /* +0x2D0: an unnamed word inside the stock array (index 18) */
-    const int32_t word2EA = stock[31];       /* +0x2EA: an unnamed word inside the stock array (index 31) */
+    const int32_t slotLimit = words24[1];          /* Word24(1), +0x26 */
+    const int32_t word28 = words24[2];             /* Word24(2), +0x28: the level of key 2 (a guess) */
+    const int32_t word2A = words24[3];             /* Word24(3), +0x2A: the level of key 3 (a guess) */
+    const int32_t stockCapKey3 = stock[18];        /* +0x2D0: the stock word that caps the step for key 3 (index 18) */
+    const int32_t stockCapKey2 = stock[31];        /* +0x2EA: the stock word that caps the step for key 2 (index 31) */
 
-    if (word26 - settlerSlotCount - word20 <= 0)
+    if (slotLimit - settlerSlotCount - word20 <= 0)
         return;
 
-    int32_t a = (word2A < 5) ? 5 - word2A : 0;
-    int32_t b = (word28 < 5) ? 5 - word28 : 0;
-    if (a > word2D0)
-        a = word2D0;
-    if (b > word2EA)
-        b = word2EA;
+    int32_t deficitKey3 = (word2A < 5) ? 5 - word2A : 0;
+    int32_t deficitKey2 = (word28 < 5) ? 5 - word28 : 0;
+    if (deficitKey3 > stockCapKey3)
+        deficitKey3 = stockCapKey3;
+    if (deficitKey2 > stockCapKey2)
+        deficitKey2 = stockCapKey2;
 
-    if (a > 0)
-        KeyValueStep(3, a);
-    if (b > 0)
-        KeyValueStep(2, b);
+    if (deficitKey3 > 0)
+        KeyValueStep(3, deficitKey3);
+    if (deficitKey2 > 0)
+        KeyValueStep(2, deficitKey2);
 }
 
 /* 0x49C310 (thiscall, two stack arguments: the key and the value; ret 8): KeyValueStep. The scan of KeyValueByte on the table at
@@ -836,12 +837,12 @@ uint32_t CC_THISCALL S4R_CEcoSector_ClaimNearest(game::ecosector::CEcoSector *se
     return result;
 }
 
-/* 0x49C5D0 (thiscall, two stack arguments: the object id and the plan's word1; ret 8): see CEcoSector.hpp. The original's SEH frame
+/* 0x49C5D0 (thiscall, two stack arguments: the object id and the plan's link index; ret 8): see CEcoSector.hpp. The original's SEH frame
    (fs:[0], the unwind action 0x5B5FF0 that only destroys the event) is not reproduced; the event is a local here. */
-int32_t game::ecosector::CEcoSector::DeliverNearest(uint32_t objectId, uint32_t word1)
+int32_t game::ecosector::CEcoSector::DeliverNearest(uint32_t objectId, uint32_t linkIndex)
 {
     game::simulation::ObjectBase *const source = game::simulation::CObjectList::Instance()[objectId];
-    const uint32_t link = words130[word1];
+    const uint32_t link = words130[linkIndex];
     const uint32_t sourcePos = static_cast<uint32_t>(static_cast<int>(source->pos));
     const int32_t found = S4R_CEcoSector_NearestPileInChain(
         link, static_cast<int32_t>(sourcePos & 0xFFFFu), static_cast<int32_t>(sourcePos) >> 16); /* 0x41B630 */
@@ -871,9 +872,9 @@ int32_t game::ecosector::CEcoSector::DeliverNearest(uint32_t objectId, uint32_t 
     return nearest;
 }
 
-int32_t CC_THISCALL S4R_CEcoSector_DeliverNearest(game::ecosector::CEcoSector *self, uint32_t objectId, uint32_t word1)
+int32_t CC_THISCALL S4R_CEcoSector_DeliverNearest(game::ecosector::CEcoSector *self, uint32_t objectId, uint32_t linkIndex)
 {
-    const int32_t result = self->DeliverNearest(objectId, word1);
+    const int32_t result = self->DeliverNearest(objectId, linkIndex);
     S4R_NO_TAIL_JUMP();
     return result;
 }

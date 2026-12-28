@@ -141,9 +141,9 @@ struct CFogging {
     void SetByte34(uint32_t value);
     /* 0x51a450 (ret 0): the sector row has reached the map width / 16 */
     bool SectorRowsDone();
-    /* 0x51b6c0 (ret 0x10): appends a reveal record (value1, value2, value3, level) when the local player's bit of the
+    /* 0x51b6c0 (ret 0x10): appends a reveal record (x, y, untilTick, level) when the local player's bit of the
        owner table is set for the bit (1 << level) >> 1. The record goes to the end of revealList and revealCount grows. */
-    void AddRevealRecord(uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level);
+    void AddRevealRecord(uint32_t x, uint32_t y, uint32_t untilTick, uint32_t level);
     /* 0x51a6e0 (ret 8): for each of the table entries (dx, dy, level) at 0x66E6F0 (the count is the word at 0x66E5D6),
        the cell at (x + dx, y + dy) gets its primary level lowered to level when its primary is higher. */
     void Spread(int x, int y);
@@ -263,7 +263,7 @@ void CC_THISCALL S4R_CFogging_SetFlag4D(game::map::CFogging *self, uint32_t valu
 void CC_THISCALL S4R_CFogging_CommitFlag4D(game::map::CFogging *self);
 void CC_THISCALL S4R_CFogging_SetByte34(game::map::CFogging *self, uint32_t value);
 bool CC_THISCALL S4R_CFogging_SectorRowsDone(game::map::CFogging *self);
-void CC_THISCALL S4R_CFogging_AddRevealRecord(game::map::CFogging *self, uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level);
+void CC_THISCALL S4R_CFogging_AddRevealRecord(game::map::CFogging *self, uint32_t x, uint32_t y, uint32_t untilTick, uint32_t level);
 void CC_THISCALL S4R_CFogging_Spread(game::map::CFogging *self, int x, int y);
 void CC_THISCALL S4R_CFogging_Stamp(game::map::CFogging *self, int x, int y, uint32_t level);
 void CC_THISCALL S4R_CFogging_SightRing(game::map::CFogging *self, int x, int y, uint32_t ring);

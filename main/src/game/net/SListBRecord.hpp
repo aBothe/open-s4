@@ -17,7 +17,7 @@ struct __attribute__((packed)) SListBRecord {
     uint8_t  wideName[0x49 - 0x09];  /* +0x09: the name, read as a wchar_t string */
     uint8_t  mapName[0x152 - 0x49];  /* +0x49: the map name, read as a char string */
     uint32_t sessionPlayerCount;     /* +0x152: the player count of the session (the lobby's m_sessionPlayerCount) */
-    uint32_t word156;                /* +0x156 */
+    uint32_t sessionPlayerCountCopy; /* +0x156: a copy of sessionPlayerCount, written by the host (CGameHost_LoadIni) */
     uint8_t  byte15A;                /* +0x15A */
     uint8_t  gap15B[0x163 - 0x15B];
     uint8_t  isSavegame;             /* +0x163: nonzero for a saved game (the lobby's m_isSavegame); also read by 0x57BD70 */
@@ -29,7 +29,7 @@ static_assert(offsetof(SListBRecord, stamp) == 0x05, "SListBRecord::stamp");
 static_assert(offsetof(SListBRecord, wideName) == 0x09, "SListBRecord::wideName");
 static_assert(offsetof(SListBRecord, mapName) == 0x49, "SListBRecord::mapName");
 static_assert(offsetof(SListBRecord, sessionPlayerCount) == 0x152, "SListBRecord::sessionPlayerCount");
-static_assert(offsetof(SListBRecord, word156) == 0x156, "SListBRecord::word156");
+static_assert(offsetof(SListBRecord, sessionPlayerCountCopy) == 0x156, "SListBRecord::sessionPlayerCountCopy");
 static_assert(offsetof(SListBRecord, byte15A) == 0x15A, "SListBRecord::byte15A");
 static_assert(offsetof(SListBRecord, isSavegame) == 0x163, "SListBRecord::isSavegame");
 static_assert(offsetof(SListBRecord, byte168) == 0x168, "SListBRecord::byte168");

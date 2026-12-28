@@ -38,6 +38,8 @@ public:
     void SetMode(int newMode);
     /* 0x180018C4 (stdcall(this, str), ret 8): when str is not null, calls virtual slot 4 with (this, str, strlen(str)) */
     void Write(const char *str);
+    /* 0x180011CB (stdcall, one argument: the log file; ret 4): true when the file handle (+0x10) is set; no caller is listed in the DLL */
+    static bool HasHandle(const CBBSupportLogFile *logFile);
 
     void *vtable;        /* +0x00: 0x180051F4 */
     int32_t mode;        /* +0x04 */
@@ -54,6 +56,9 @@ static_assert(offsetof(CBBSupportLogFile, newLineDone) == 0x0C, "CBBSupportLogFi
 static_assert(offsetof(CBBSupportLogFile, handle) == 0x10, "CBBSupportLogFile::handle");
 static_assert(offsetof(CBBSupportLogFile, path) == 0x14, "CBBSupportLogFile::path");
 static_assert(sizeof(CBBSupportLogFile) == 0x128, "CBBSupportLogFile size");
+
+/* the hook thunk of HasHandle: keeps the stdcall convention and the ret 4 of its original entry */
+bool CC_STDCALL S4R_CBBSupportLogFile_HasHandle(const CBBSupportLogFile *logFile);
 
 } /* namespace bbsupport */
 } /* namespace engine */

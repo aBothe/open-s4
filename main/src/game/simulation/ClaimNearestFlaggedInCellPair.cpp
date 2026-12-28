@@ -29,12 +29,12 @@ ObjectBase *ClaimNearestFlaggedInCellPair(int32_t mode, uint32_t player, uint32_
     /* the cell words (one uint16 per cell, the row width in cells) of both cells */
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint16_t *const cellWords = game::map::Landscape::Get().TileIds();
-    const uint16_t word1 = cellWords[width * y + x];
-    const uint16_t word2 = cellWords[width * y2 + x2];
+    const uint16_t tileIdFirst = cellWords[width * y + x];
+    const uint16_t tileIdSecond = cellWords[width * y2 + x2];
 
     /* the eco sector index of each tile record */
-    const uint32_t id1 = game::map::TileRecord::At(word1).EcoSectorIndex();
-    const uint32_t id2 = game::map::TileRecord::At(word2).EcoSectorIndex();
+    const uint32_t id1 = game::map::TileRecord::At(tileIdFirst).EcoSectorIndex();
+    const uint32_t id2 = game::map::TileRecord::At(tileIdSecond).EcoSectorIndex();
     if (id1 == 0 || id2 != id1)
         return nullptr;
 

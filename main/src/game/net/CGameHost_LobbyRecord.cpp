@@ -60,7 +60,7 @@ void game::net::CGameHost::ApplyLobbyRecord(const SLobbyRecord *record)
     settings->m_playerType[playerIndex] = record->playerType;
     settings->m_1a0[playerIndex] = record->closed;
     settings->m_1ac[playerIndex] = record->choiceValue;
-    settings->m_21c[playerIndex] = static_cast<int32_t>(record->field69);
+    settings->m_21c[playerIndex] = static_cast<int32_t>(record->slotOfPlayer);
 
     /* game-wide fields */
     settings->m_mapData28 = record->mapData28;

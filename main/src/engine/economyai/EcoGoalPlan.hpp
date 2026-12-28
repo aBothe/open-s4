@@ -12,12 +12,18 @@
 
 namespace engine::economyai {
 
+class EcoSectorStorage;
+
 class EcoGoalPlan {
 public:
     /* 0x19804740 (thiscall, three arguments; ret 0xC; returns this): constructor. Calls the base constructor 0x19802C90 first. */
     EcoGoalPlan *Construct(int32_t firstArgument, int32_t secondArgument, int32_t thirdArgument);
     /* 0x198047B0 (thiscall, one argument: flags, bit 0 frees the block; ret 4; returns this): deleting destructor */
     void *DeletingDestructor(uint32_t flags);
+    /* 0x19804FE0 (thiscall, no arguments; ret 0; returns al = 0): the plan's state at +0x6C decides what happens to the registry
+     * node id at +0x20. State 1 with an id sets that node's state to 0 and clears the id; state 2 with an id sets it to 1 and keeps
+     * the id; both states then set +0x14 to 3, except state 1 without an id, which changes nothing. Other states change nothing. */
+    bool ApplyRegistryNodeState();
 
     void *vtable;                                       /* +0x00: 0x19816170 */
     uint8_t unmappedBeforeInitialCode10[0x10 - sizeof(void *)];
@@ -25,7 +31,8 @@ public:
     int32_t initialCode14;                              /* +0x14: 2 after Construct, meaning unknown */
     uint8_t unmappedBeforeFirstArgument[0x20 - 0x18];
     int32_t firstArgument;                              /* +0x20 */
-    uint8_t unmappedBeforeWordAt2C[0x2C - 0x24];
+    uint8_t unmappedBeforeOwner[0x28 - 0x24];
+    EcoSectorStorage *owner;                            /* +0x28: the owner the record was added to (EcoSectorRecord::owner) */
     int32_t unmappedWordAt2C;                           /* +0x2C: zeroed by Construct */
     uint8_t firstArgumentLowByte;                       /* +0x30 */
     uint8_t unmappedBeforeWordAt34[0x34 - 0x31];
@@ -48,6 +55,7 @@ public:
 };
 
 static_assert(offsetof(EcoGoalPlan, vtable) == 0x00, "EcoGoalPlan::vtable");
+static_assert(offsetof(EcoGoalPlan, owner) == 0x28, "EcoGoalPlan::owner");
 static_assert(offsetof(EcoGoalPlan, initialCode10) == 0x10, "EcoGoalPlan::initialCode10");
 static_assert(offsetof(EcoGoalPlan, initialCode14) == 0x14, "EcoGoalPlan::initialCode14");
 static_assert(offsetof(EcoGoalPlan, firstArgument) == 0x20, "EcoGoalPlan::firstArgument");
@@ -61,6 +69,7 @@ static_assert(offsetof(EcoGoalPlan, unmappedWordAt6C) == 0x6C, "EcoGoalPlan::unm
 EcoGoalPlan *CC_THISCALL S4R_EcoGoalPlan_Construct(EcoGoalPlan *self, int32_t firstArgument, int32_t secondArgument,
                                                    int32_t thirdArgument);
 void *CC_THISCALL S4R_EcoGoalPlan_DeletingDestructor(EcoGoalPlan *self, uint32_t flags);
+bool CC_THISCALL S4R_EcoGoalPlan_ApplyRegistryNodeState(EcoGoalPlan *self);
 
 } /* namespace engine::economyai */
 

@@ -255,8 +255,8 @@ void game::simulation::IFlyingEntity::Dump(msvc6::OStream &os)
 {
     S4R_MovingEntity_WriteBase(reinterpret_cast<game::simulation::MovingEntity *>(this), &os); /* 0x470B10 */
     WriteObjectIds(&objectIdList54, os);
-    os << ' ' << 1u << ' ' << ' ' << static_cast<int>(static_cast<int8_t>(heading)) << ' ' << ' ' << static_cast<unsigned>(field44)
-       << ' ' << ' ' << static_cast<unsigned>(field48) << ' ' << ' ' << static_cast<uint16_t>(targetX) << ' ' << ' '
+    os << ' ' << 1u << ' ' << ' ' << static_cast<int>(static_cast<int8_t>(heading)) << ' ' << ' ' << static_cast<unsigned>(effectKind)
+       << ' ' << ' ' << static_cast<unsigned>(effectEntry) << ' ' << ' ' << static_cast<uint16_t>(targetX) << ' ' << ' '
        << static_cast<uint16_t>(targetY) << ' ' << ' ' << static_cast<short>(flags) << ' ';
 }
 
@@ -277,7 +277,7 @@ void *EventSenderObject()
 /* 0x46E880 (thiscall, four stack arguments: id, kind, lo, hi; ret 0x10; see IFlyingEntity.hpp). The eax of the original (this) is
    not read: its one caller 0x46F6C0 overwrites it. The listing's EH state byte only guards the construction; the frame is not
    reproduced. The ObjectBase part is made by 0x4724C0 (S4R_ObjectBase_Construct, thiscall, one argument: the id word). */
-void game::simulation::IFlyingEntity::ConstructBase(int32_t id, uint32_t value44, uint32_t lo, uint32_t hi)
+void game::simulation::IFlyingEntity::ConstructBase(int32_t id, uint32_t effect, uint32_t lo, uint32_t hi)
 {
     /* the same address as the original's this (the ObjectBase part of the object) */
     S4R_ObjectBase_Construct(reinterpret_cast<game::simulation::ObjectBase *>(this), id); /* 0x4724C0 */
@@ -310,13 +310,13 @@ void game::simulation::IFlyingEntity::ConstructBase(int32_t id, uint32_t value44
     flags = 2;
     objectFlags |= 0x8000u;
     kind = static_cast<uint8_t>(ObjectKind::FlyingEntity);
-    field44 = value44;
+    effectKind = effect;
     targetX = static_cast<uint16_t>(lo);
     targetY = static_cast<uint16_t>(hi);
 
-    /* the sender's slot 10 gives the value at +0x48 for (kind, lo, hi); thiscall, the callee pops its three arguments */
+    /* the sender's slot 10 gives the entry at +0x48 for (kind, lo, hi); thiscall, the callee pops its three arguments */
     void *sender = EventSenderObject();
-    field48 = static_cast<game::CEffects *>(sender)->CallAddEntry(value44, lo, hi);
+    effectEntry = static_cast<game::CEffects *>(sender)->CallAddEntry(effect, lo, hi);
 }
 
 /* the hook entry for 0x46E880 (thiscall: the flying entity in ecx; four stack arguments: id, kind, lo, hi; ret 0x10) */
@@ -351,8 +351,8 @@ game::simulation::IFlyingEntity *game::simulation::IFlyingEntity::ConstructForLo
         short headingWord = 0;
         stream >> (&headingWord);
         heading = static_cast<game::map::Heading>(static_cast<uint8_t>(headingWord));
-        stream >> (&field44);
-        stream >> (&field48);
+        stream >> (&effectKind);
+        stream >> (&effectEntry);
         stream >> (&targetX);
         stream >> (&targetY);
         short flagsWord = 0;

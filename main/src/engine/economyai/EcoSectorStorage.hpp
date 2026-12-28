@@ -11,6 +11,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "msvc6.h"
+#include "engine/economyai/EcoCellEntryVector.hpp"
 #include "engine/economyai/EcoNodeList.hpp"
 #include "engine/economyai/EcoSectorParent.hpp"
 #include "engine/economyai/EcoSectorRecord.hpp"
@@ -146,6 +147,12 @@ public:
      * [y-2, y+2) the cell (yi << 16) + xi is inserted at end, and the count is increased. */
     int32_t CollectCellsAroundKind2(int32_t key, EcoPackedCellVector *cells);
 
+    /* 0x1980EFE0 (thiscall, three arguments: two not read, then the out vector (cells); ret 0xC; returns the count of cells).
+     * For each packed point of the kind 6 record, the 4 by 4 window around it gets rate records (x, y, sum of evaluator
+     * values; slot 49 excludes cells), and then each rate record's cell (y << 16) + x is appended to cells. The name is a
+     * guess; the rates are not read by the function. Defined in EcoSectorStorage_WindowCells.cpp. */
+    int32_t CollectWindowCellsAroundKind6Points(int32_t unusedFirst, int32_t unusedSecond, EcoPackedCellVector *cells);
+
     /* 0x1980BC40 (thiscall, two arguments; ret 8; returns the count or the slot's result). Calls the parent's evaluator slot 30
      * with (first, &local, &first) (stdcall, the callee writes both out values), then 0x19809C00 with (second, kind) on
      * this->parentSecondDword. A switch on that result: -6, -3 or -2 call CountMatchingCells(second, local, first); 0, 16,
@@ -159,6 +166,29 @@ public:
      * slot 74 of the first slot-31 result. The loop calls slot 75 (index, &cellB, &cellA) and then slot 60 (with 2 or 5)
      * and, for the -3/-2 path, slot 49; the count goes up for each match. The slot meanings are not known. */
     int32_t CountMatchingCells(int32_t firstArgument, int32_t secondArgument, int32_t thirdArgument);
+
+    /* 0x1980F860 (thiscall, one argument: value; ret 4). Calls the evaluator's slot 13 (value, then two out pointers whose
+     * values are not read back). Then, for each node of the list of kind 7, stateFlag becomes 3 and
+     * EcoNodeRegistry::SetNodeStateFromFlag (0x1980F5B0, run on this object: its +0x04 is the same list) is called with the
+     * node's linkedId and flag 1. Last, the kind 6 record (FindRecordByKind(6)) gets updatedFlag4C = 1; without such a record
+     * the original writes at address 0x4C and so does this code. The name is a guess from these steps. */
+    void UpdateKindSevenNodes(int32_t value);
+
+    /* 0x1980EDF0 (thiscall, three arguments: code, first, second; ret 0xC; returns the score). Name and argument meanings are
+     * guesses. When code is below 5, or above 6 and not 0x2E: the evaluator's slots 58 and 56 (first, second) set the score
+     * to 2 when either is true, and ForwardToKind6Record(first, second) adds 10 when its low byte is set. Then slot 61
+     * (2, first, second) adds 30 when it is above 0. Then each record of kind 5 for which 0x19807710 (first, second) is true
+     * adds 1, and adds more by its key2C (0, 16, 32, 48, 64, 96, 112 are cases; see the .cpp). */
+    int32_t ScoreRecordsForCode(int32_t code, int32_t first, int32_t second);
+
+    /* 0x1980E350 (thiscall, seven arguments: code, mode, three packed points, a flag word (its low byte is read), value; ret 0x1C;
+     * returns eax). Name is a guess: it scores the code at the points. Defined in EcoSectorStorage_ScoreCodeAtPoints.cpp. */
+    int32_t ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t pointA, int32_t pointB, int32_t pointC, int32_t flagWord,
+                              int32_t value);
+
+    /* 0x1980CF90 (thiscall, four arguments: key, cells (the output vector of 16-byte entries), arg3, arg4 (an out pointer, set to
+     * 0); ret 0x10; bool in al). Name is a guess. Defined in EcoSectorStorage_CollectKindSlotCells.cpp. */
+    bool CollectKindSlotCells(int32_t key, EcoCellEntryVector *cells, uint32_t arg3, uint32_t *arg4);
 
     /* 0x1980BF40 (thiscall, four arguments: first, second, two unused; ret 0x10; bool in al). Calls the evaluator's slot 13
      * (first, &secondOut, &firstOut), 0x19809C00 (second, kind) for r, ClassifyAtCell(first, second) for the start value
@@ -199,6 +229,58 @@ public:
      * record is visited with its vtable slots 4, 5, 2 and 3 and sub kind steps 1 to 2 and 2 to 3; sub kind 3 is removed. The
      * temporary is deleted on return. The forced-id path dereferences a null record in the original; here it returns true. */
     bool ScanRecordsFromCursor();
+
+    /* 0x1980CF30 (thiscall, three arguments: the key2C to find, the new key2C, the new key30; ret 0xC): each kind 2 record that
+     * is not excluded and whose key2C is the first argument takes the second and third arguments as key2C and key30. */
+    void ReplaceKind2Keys(int32_t key2C, int32_t newKey2C, int32_t newKey30);
+
+    /* 0x1980DC50 (thiscall, one argument: key54; ret 4; returns the count): the kind 2 records that are not excluded, whose key54
+     * is the argument and whose key30 is 3. */
+    int32_t CountKind2ByKey54WhenKey30IsThree(int32_t key54);
+
+    /* 0x1980DC90 (thiscall, three arguments: key30, then the out pointers x and y; ret 0xC): the first kind 9 record that is not
+     * excluded and whose key30 is the argument gives its packedPoint44 to the outs: x the low 16 bits (zero extended), y the high
+     * 16 bits (arithmetic shift). No record: the outs are not written. */
+    void FindKind9PointByKey30(int32_t key30, int32_t *x, int32_t *y);
+
+    /* 0x1980DBC0 (thiscall, three arguments: key2C, threshold, addKind2Count; ret 0xC; returns the count): the count starts at
+     * CountKind2ByKey54WhenKey30IsThree(key2C) when addKind2Count is not 0. Then each kind 9 record that is not excluded, has
+     * key2C = the first argument, value38 > 1 and key34 != 1 adds 1 when threshold is not 0 and the evaluator's slot 17 for its
+     * key30 is above threshold (signed). */
+    int32_t CountKind9AboveEvaluatorValue(int32_t key2C, int32_t threshold, int32_t addKind2Count);
+
+    /* 0x1980DCF0 (thiscall, two arguments: x, then y; ret 8; returns the packed point): the point of the kind 6 record's array
+     * nearest to (x, y), as the Manhattan sum when dx and dy have different signs, else the larger of |dx| and |dy|. The first
+     * point with the least distance wins (the start is 100, the distance must be below it; a point at distance 0 can win). The
+     * result is (y << 16) + x of that point, 0 when no point was taken. The kind 6 record is read without a null check, as the
+     * original does. */
+    int32_t NearestKind6Point(int32_t x, int32_t y);
+
+    /* 0x1980DFE0 (thiscall, no arguments; ret 0; returns 0x29 or 0x2A): the evaluator's slot 39 for 0x29 is above 2 gives 0x2A;
+     * else 0x29 when the kind 2 records with key54 = 3 are fewer than 2; else 0x2A when those with key54 = 4 are at least 2.
+     * The meaning of the two codes is not known. */
+    int32_t StatusCode();
+
+    /* The block that the evaluator's slot 40 fills in CollectKeyedPairs: the low byte of the kind, then the begin and the end of
+     * the points (the callee writes them). The fields after the end are not known; the listing zeroes them. */
+    struct EvaluatorPointList {
+        uint8_t kindByte;      /* +0x00: the low byte of the kind argument, written before the call */
+        uint8_t unknown01[3];  /* +0x01 .. +0x03 */
+        uint32_t *begin;       /* +0x04: the first point, 0 when there is none */
+        uint32_t *end;         /* +0x08: one past the last point */
+        uint32_t unknown0C;    /* +0x0C */
+    };
+
+    /* 0x1980D9B0 (thiscall, two arguments: kind, then the out pairs; ret 8; returns the count): the pairs are (key, flag) dwords: a
+     * flag 3 for each point the evaluator's slot 40 gives for the kind (the key is the point), then a flag 1 for each kind 9 record
+     * that is not excluded, whose value38 is 1 and key2C is the kind (the key is its key30). Each pair is followed by a 0 key that
+     * ends the list. The list of points is freed with EconomyDelete. The EH frame of the listing is not reproduced. */
+    int32_t CollectKeyedPairs(int32_t kind, int32_t *pairs);
+
+    /* 0x1980AAD0 (thiscall, no arguments; ret 0): sets recordCursor and counter to 0, creates the record list (+0x04) and adds
+     * the 27 initial records (each allocated and constructed, then AddRecord; the kind +0x18 selects four of them). The
+     * exception frame of the listing is not reproduced (see EcoSectorStorage_InitialRecords.cpp). */
+    void AddInitialRecords();
 
     /* data members (the layout is not known beyond these fields) */
     uint32_t keyAtZero;                  /* +0x00: the first dword (set by the constructor from its parent's +0x0C) */
@@ -244,6 +326,7 @@ EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind9ByPackedPoint(EcoSect
 EcoSectorRecord *CC_THISCALL S4R_EcoSectorStorage_FindKind2ClearedByKey54(EcoSectorStorage *self, int32_t key54);
 void CC_THISCALL S4R_EcoSectorStorage_ClearKind2Flags(EcoSectorStorage *self);
 void CC_THISCALL S4R_EcoSectorStorage_ReleaseOwnedObjects(EcoSectorStorage *self);
+void CC_THISCALL S4R_EcoSectorStorage_AddInitialRecords(EcoSectorStorage *self);
 bool CC_THISCALL S4R_EcoSectorStorage_EvaluateRecords(EcoSectorStorage *self);
 int32_t CC_THISCALL S4R_EcoSectorStorage_CountForCode(EcoSectorStorage *self, int32_t code);
 bool CC_THISCALL S4R_EcoSectorStorage_CountForCodeWithinLimit(EcoSectorStorage *self, int32_t code);
@@ -251,6 +334,14 @@ bool CC_THISCALL S4R_EcoSectorStorage_UpdateNearestDistance(EcoSectorStorage *se
                                                             int32_t *best);
 void CC_THISCALL S4R_EcoSectorStorage_BuildKindSlots(EcoSectorStorage *self);
 bool CC_THISCALL S4R_EcoSectorStorage_ScanRecordsFromCursor(EcoSectorStorage *self);
+void CC_THISCALL S4R_EcoSectorStorage_ReplaceKind2Keys(EcoSectorStorage *self, int32_t key2C, int32_t newKey2C, int32_t newKey30);
+int32_t CC_THISCALL S4R_EcoSectorStorage_CountKind2ByKey54WhenKey30IsThree(EcoSectorStorage *self, int32_t key54);
+void CC_THISCALL S4R_EcoSectorStorage_FindKind9PointByKey30(EcoSectorStorage *self, int32_t key30, int32_t *x, int32_t *y);
+int32_t CC_THISCALL S4R_EcoSectorStorage_CountKind9AboveEvaluatorValue(EcoSectorStorage *self, int32_t key2C, int32_t threshold,
+                                                                       int32_t addKind2Count);
+int32_t CC_THISCALL S4R_EcoSectorStorage_NearestKind6Point(EcoSectorStorage *self, int32_t x, int32_t y);
+int32_t CC_THISCALL S4R_EcoSectorStorage_StatusCode(EcoSectorStorage *self);
+int32_t CC_THISCALL S4R_EcoSectorStorage_CollectKeyedPairs(EcoSectorStorage *self, int32_t kind, int32_t *pairs);
 int32_t CC_THISCALL S4R_EcoSectorStorage_CollectRecordPairsWithinLimit(EcoSectorStorage *self, int32_t key, int32_t x, int32_t y,
                                                                      int32_t limit, EcoPackedCellVector *pairs);
 int32_t CC_THISCALL S4R_EcoSectorStorage_CollectRecordsWithinLimit(EcoSectorStorage *self, uint32_t key, uint32_t packedPoint,
@@ -264,10 +355,18 @@ int32_t CC_THISCALL S4R_EcoSectorStorage_CountMatchingCells(EcoSectorStorage *se
                                                             int32_t thirdArgument);
 int32_t CC_THISCALL S4R_EcoSectorStorage_CollectCellsAroundKind2(EcoSectorStorage *self, int32_t key,
                                                                  EcoPackedCellVector *cells);
+int32_t CC_THISCALL S4R_EcoSectorStorage_CollectWindowCellsAroundKind6Points(EcoSectorStorage *self, int32_t unusedFirst,
+                                                                             int32_t unusedSecond, EcoPackedCellVector *cells);
 EcoSectorStorage *CC_THISCALL S4R_EcoSectorStorage_Initialize(EcoSectorStorage *self, EcoSectorParent *parentObject,
                                                              int32_t secondArgumentValue, int32_t kindValue);
 bool CC_THISCALL S4R_EcoSectorStorage_NearRecordWithinLimit(EcoSectorStorage *self, int32_t unusedFirst, int32_t key, int32_t x,
                                                             int32_t y, int32_t limit);
+void CC_THISCALL S4R_EcoSectorStorage_UpdateKindSevenNodes(EcoSectorStorage *self, int32_t value);
+int32_t CC_THISCALL S4R_EcoSectorStorage_ScoreRecordsForCode(EcoSectorStorage *self, int32_t code, int32_t first, int32_t second);
+int32_t CC_THISCALL S4R_EcoSectorStorage_ScoreCodeAtPoints(EcoSectorStorage *self, int32_t code, int32_t mode, int32_t pointA,
+                                                           int32_t pointB, int32_t pointC, int32_t flagWord, int32_t value);
+bool CC_THISCALL S4R_EcoSectorStorage_CollectKindSlotCells(EcoSectorStorage *self, int32_t key, EcoCellEntryVector *cells,
+                                                           uint32_t arg3, uint32_t *arg4);
 
 } /* namespace engine::economyai */
 

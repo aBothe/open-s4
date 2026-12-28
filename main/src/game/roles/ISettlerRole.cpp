@@ -540,9 +540,9 @@ void ISettlerRole::LookupWalkRecord(unsigned index, WalkRecord *out)
 void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
 {
     uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
-    uint32_t lastStep = MovingOf(settler).dword2C;   /* the settler's last walk step (not in ObjectBase) */
+    uint32_t lastStep = MovingOf(settler).lastStepTick;
     elapsedTicks = (uint16_t)(now - lastStep);
-    MovingOf(settler).dword2C = now;
+    MovingOf(settler).lastStepTick = now;
     if (elapsedTicks == 0)
         return;
 

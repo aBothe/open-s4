@@ -87,7 +87,7 @@ public:
     /* 0x40DA30 (thiscall, six arguments; ret 0x18): the constructor of a deco object (vtable 0x5C25A4). The base constructor
        0x40D640 is called by address. The rebuild does not reproduce the original's EH unwinding frame (it would call
        DestructInterface, 0x40D800, when a call after the base constructor throws). Returns the object. */
-    CDecoObject *ConstructDeco(int x, int y, int objectType, int id, int startFrame, int a6);
+    CDecoObject *ConstructDeco(int x, int y, int objectType, int id, int startFrame, int startStageFlag);
 
     /* 0x40D640 (thiscall, five arguments: x, y, word0C, the id, the flag; ret 0x14): the base constructor of ConstructDeco (the interface
        part, vtable 0x5C24AC). ObjectBase::Construct(id) first; then the fields +0x25, +0x26, +0x28, +0x2A, +0x2C, +0x38, +0x3C and
@@ -161,7 +161,7 @@ int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::simulation::CDecoObject *self
 int CC_CDECL S4R_CDecoObject_LookupTableKeyFirst(int key);     /* 0x40D540 */
 int CC_CDECL S4R_CDecoObject_LookupTableKeySecond(int value);  /* 0x40D580 */
 game::simulation::DrawRecord *CC_THISCALL S4R_CDecoObject_StepAndDraw(game::simulation::CDecoObject *self);
-game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int x, int y, int objectType, int id, int startFrame, int a6);
+game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int x, int y, int objectType, int id, int startFrame, int startStageFlag);
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructBase(game::simulation::CDecoObject *self, int x, int y, int word0C, int id, int flag); /* 0x40D640 (ret 0x14) */
 
 #endif

@@ -363,21 +363,21 @@ void CSettlers::UnlinkFromGrid(ObjectBase *obj)
     if (counts[index] > 0)
         --counts[index];
 
-    const uint16_t word28 = PreviousListId(obj);
-    const uint16_t word2A = NextListId(obj);
-    if (word28 == 0) {
-        grids[0][index] = word2A;
+    const uint16_t previousId = PreviousListId(obj);
+    const uint16_t nextId = NextListId(obj);
+    if (previousId == 0) {
+        grids[0][index] = nextId;
     } else {
-        ObjectBase *neighbour = CObjectList::Instance()[word28];
+        ObjectBase *neighbour = CObjectList::Instance()[previousId];
         if (neighbour == nullptr || static_cast<uint8_t>(neighbour->kind) != 1)
             neighbour = nullptr;
-        NextListId(neighbour) = word2A;
+        NextListId(neighbour) = nextId;
     }
-    if (word2A != 0) {
-        ObjectBase *neighbour = CObjectList::Instance()[word2A];
+    if (nextId != 0) {
+        ObjectBase *neighbour = CObjectList::Instance()[nextId];
         if (neighbour == nullptr || static_cast<uint8_t>(neighbour->kind) != 1)
             neighbour = nullptr;
-        PreviousListId(neighbour) = word28;
+        PreviousListId(neighbour) = previousId;
     }
     PreviousListId(obj) = 0;
     NextListId(obj) = 0;

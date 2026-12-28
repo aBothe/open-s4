@@ -46,8 +46,8 @@ public:
     uint32_t     field78;       /* +0x78: not named yet (the debug dump writes it as an int) */
     uint32_t     field7C;       /* +0x7C: not named yet (the debug dump writes it as an int) */
     uint32_t     field80;       /* +0x80: not named yet (the debug dump writes it as an int) */
-    int32_t      field84;       /* +0x84: signed; Slot25 compares it with -10 and changes it (meaning not known; the dump writes it as an int) */
-    int32_t      field88;       /* +0x88: signed; Slot25 compares it with -50, -200 and changes it by 5 (meaning not known; the dump writes it as an int) */
+    int32_t      spriteOffsetX; /* +0x84: signed; the sprite's x offset from its cell (PlayerManacopters reads it; the sender gets it as a float); Slot25 compares it with -10 */
+    int32_t      spriteOffsetY; /* +0x88: signed; the sprite's y offset from its cell (negative while it flies: PlayerManacopters lifts the sprite by its negation); Slot25 compares it with -50, -200 and changes it by 5 */
     uint32_t     soundHandle8C; /* +0x8C: the sound that Delete stops second (CSoundManager::StopSample) */
     uint32_t     soundHandle90; /* +0x90: the sound that Delete stops first (CSoundManager::StopSample) */
 

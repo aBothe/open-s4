@@ -1,0 +1,126 @@
+/*
+ * EcoSectorAgent.hpp - an object of EconomyAI.dll with the vtable 0x1981609C (base record table 0x198160D0 in its slots 0, 1 and
+ * the other base slots). The class name is a guess: the object owns an EcoSectorStorage (+0x28), keeps a list of budget
+ * estimates (its key at +0x2C is an EcoAllocatedRecord, see UpdateEntries) and chooses a planning action per call (ChooseAction).
+ * Its other fields are named from their use in the two functions below; the constructor and the other virtual slots are not
+ * ported. The vector at +0x30 holds 12-byte entries; the dword at +0x30 is also compared as a mode by ChooseAction.
+ * The field at +0x44 is the first dword of the vector at +0x40 (UpdateEntries) and a packed point (x low, y high) in
+ * ChooseAction; both readings are in the listings and are kept as they are.
+ */
+#ifndef S4R_ENGINE_ECONOMYAI_ECOSECTORAGENT_HPP
+#define S4R_ENGINE_ECONOMYAI_ECOSECTORAGENT_HPP
+
+#include <stddef.h>
+#include <stdint.h>
+#include "msvc6.h"
+
+namespace engine::economyai {
+
+class EcoSectorStorage;
+
+class EcoSectorAgent {
+public:
+    /* vtable address of this class (the constructor is not ported; the table is the original's) */
+    static constexpr uintptr_t kVtableAddress = 0x1981609Cu;
+
+    /* one entry of the 12-byte vectors (+0x30 and +0x40): the fields the code reads */
+    struct Entry {
+        uint32_t unknownAt00;   /* +0x00: not read */
+        int16_t valueAt04;      /* +0x04: the amount C of the estimate built from the entry (guess) */
+        int16_t xAt06;          /* +0x06: x of the entry's point (signed 16 bit) */
+        int16_t yAt08;          /* +0x08: y of the entry's point (signed 16 bit) */
+        int16_t unknownAt0A;    /* +0x0A: not read */
+    };
+
+    /* 0x19804B10 (thiscall, no arguments; ret 0; returns al): finds the kind 6 record of the storage, then either adds budget
+     * estimates for the entries of the vectors (+0x44 first when the flag at +0x70 is set, else +0x34) or, when both vectors are
+     * empty, selects a planning action from the state at +0x58 with the evaluator's slots 63 and 47. The exception frame of the
+     * original is not reproduced. */
+    bool UpdateEntries();
+
+    /* 0x19806060 (thiscall, no arguments; ret 0; returns al): the planning step. Uses the kind 3 record of the storage (goal
+     * slots), the timer at +0x6C, the counter at +0x38, the packed point at +0x44 and the state at +0x54 (a case table of 43
+     * states with 11 cases, see the .cpp). Returns true only for the cases that succeed. The original's local byte copied
+     * from [esp+0xF] is never read and is not kept. */
+    bool ChooseAction();
+
+    /* 0x19806E80 (thiscall, no arguments; ret 0; returns false in al; vtable slot 88 of 0x1981609C): rebuilds the cell
+     * records of the storage for key2C: fills a cell list from the storage, sums the weights with 0x1980CBF0, adds demand
+     * records, and inserts rate records into the owned object (state54). Name is a guess. Defined in
+     * EcoSectorAgent_RecomputeCellRecords.cpp. */
+    bool RecomputeCellRecords();
+
+    /* data members (offsets from the listings; names are guesses from their use) */
+    void *vtable;                    /* +0x00: 0x1981609C */
+    uint8_t unknown04[0x08];         /* +0x04 .. +0x0B: base record fields, not named */
+    int32_t idAt0C;                  /* +0x0C: an id passed as the first value of the demand records (RecomputeCellRecords) */
+    uint8_t unknown10[0x04];         /* +0x10 .. +0x13: base record fields, not named */
+    int32_t phase14;                 /* +0x14: set to 3 by ChooseAction and UpdateEntries when a check fails */
+    uint8_t unknown18[0x08];         /* +0x18 .. +0x1F: not named */
+    int32_t valueAt20;               /* +0x20: a scratch dword of RecomputeCellRecords (zero when nothing was allocated) */
+    uint8_t unknown24[0x04];         /* +0x24 .. +0x27: not named */
+    EcoSectorStorage *storage;       /* +0x28: the storage object (owner of the records) */
+    uint32_t key2C;                  /* +0x2C: 0 until UpdateEntries allocates an EcoAllocatedRecord and stores its address here;
+                                      * ChooseAction passes this value on as the key of the storage's functions */
+    int32_t modeAt30;                /* +0x30: the first dword of the vector of +0x34; compared as a mode (1 and 3) by ChooseAction */
+    Entry *vectorBegin34;            /* +0x34: begin of the vector of 12-byte entries (vector B) */
+    int32_t endOrCounter38;          /* +0x38: end of vector B in UpdateEntries; a counter in ChooseAction (decremented, set to 1) */
+    uint32_t unknownAt3C;            /* +0x3C: not named */
+    uint32_t resultAt40;             /* +0x40: the result of 0x19806930 stored by ChooseAction; the first dword of vector A */
+    Entry *vectorABegin44;           /* +0x44: begin of vector A (UpdateEntries); the packed point of ChooseAction */
+    Entry *vectorAEnd48;             /* +0x48: end of vector A */
+    uint32_t unknownAt4C;            /* +0x4C: not named */
+    int32_t valueAt50;               /* +0x50: the product id of the key2C search (RecomputeCellRecords) */
+    union {
+        int32_t state54;             /* +0x54: the planning state (ChooseAction switches on state - 1) */
+        /* +0x54 as an owned object (vtable, deleting destructor with flags 1) in RecomputeCellRecords: the two readings of the
+         * dword conflict; both are kept as one dword in a union until the owner is settled. */
+        void *ownedObject54;
+    };
+    /* +0x58: the dword UpdateEntries switches on (state + 6 is the case). ChooseAction uses its byte at +0x59 as flag59; the two
+     * overlap in the original and are kept as one dword with an accessor for the byte. */
+    int32_t state58;
+    uint8_t &flag59()
+    {
+        return reinterpret_cast<uint8_t *>(&state58)[1];
+    }
+    int32_t flagAt5C;                /* +0x5C: a flag of RecomputeCellRecords (set to 1 or 0 by its count test) */
+    int32_t mode60;                  /* +0x60: set to 0, then 2 by one case of ChooseAction */
+    uint8_t unknown64[0x01];         /* +0x64: not named */
+    uint8_t flag65;                  /* +0x65: set to 0 by ChooseAction's timer block */
+    uint8_t unknown66[0x02];         /* +0x66 .. +0x67: not named */
+    int32_t threshold68;             /* +0x68: distance limit of the estimates (UpdateEntries adds 0x28; +0x32 when nothing is added) */
+    int32_t timer6C;                 /* +0x6C: countdown of ChooseAction (reset to 60 when its check passes) */
+    uint8_t flag70;                  /* +0x70: 1 when the last dispatch used the vector of +0x44 (UpdateEntries) */
+};
+
+static_assert(offsetof(EcoSectorAgent, vtable) == 0x00, "EcoSectorAgent::vtable");
+static_assert(offsetof(EcoSectorAgent, phase14) == 0x14, "EcoSectorAgent::phase14");
+static_assert(offsetof(EcoSectorAgent, storage) == 0x28, "EcoSectorAgent::storage");
+static_assert(offsetof(EcoSectorAgent, key2C) == 0x2C, "EcoSectorAgent::key2C");
+static_assert(offsetof(EcoSectorAgent, modeAt30) == 0x30, "EcoSectorAgent::modeAt30");
+static_assert(offsetof(EcoSectorAgent, vectorBegin34) == 0x34, "EcoSectorAgent::vectorBegin34");
+static_assert(offsetof(EcoSectorAgent, endOrCounter38) == 0x38, "EcoSectorAgent::endOrCounter38");
+static_assert(offsetof(EcoSectorAgent, resultAt40) == 0x40, "EcoSectorAgent::resultAt40");
+static_assert(offsetof(EcoSectorAgent, vectorABegin44) == 0x44, "EcoSectorAgent::vectorABegin44");
+static_assert(offsetof(EcoSectorAgent, vectorAEnd48) == 0x48, "EcoSectorAgent::vectorAEnd48");
+static_assert(offsetof(EcoSectorAgent, state54) == 0x54, "EcoSectorAgent::state54");
+static_assert(offsetof(EcoSectorAgent, state58) == 0x58, "EcoSectorAgent::state58");
+static_assert(offsetof(EcoSectorAgent, mode60) == 0x60, "EcoSectorAgent::mode60");
+static_assert(offsetof(EcoSectorAgent, flag65) == 0x65, "EcoSectorAgent::flag65");
+static_assert(offsetof(EcoSectorAgent, threshold68) == 0x68, "EcoSectorAgent::threshold68");
+static_assert(offsetof(EcoSectorAgent, timer6C) == 0x6C, "EcoSectorAgent::timer6C");
+static_assert(offsetof(EcoSectorAgent, flag70) == 0x70, "EcoSectorAgent::flag70");
+static_assert(offsetof(EcoSectorAgent::Entry, valueAt04) == 0x04, "EcoSectorAgent::Entry::valueAt04");
+static_assert(offsetof(EcoSectorAgent::Entry, xAt06) == 0x06, "EcoSectorAgent::Entry::xAt06");
+static_assert(offsetof(EcoSectorAgent::Entry, yAt08) == 0x08, "EcoSectorAgent::Entry::yAt08");
+static_assert(sizeof(EcoSectorAgent::Entry) == 0x0C, "EcoSectorAgent::Entry size");
+
+/* hook entry points (the original calling conventions and ret sizes) */
+bool CC_THISCALL S4R_EcoSectorAgent_UpdateEntries(EcoSectorAgent *self);
+bool CC_THISCALL S4R_EcoSectorAgent_ChooseAction(EcoSectorAgent *self);
+bool CC_THISCALL S4R_EcoSectorAgent_RecomputeCellRecords(EcoSectorAgent *self);
+
+} /* namespace engine::economyai */
+
+#endif

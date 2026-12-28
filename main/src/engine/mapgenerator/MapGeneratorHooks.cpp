@@ -89,6 +89,7 @@ const DllHook kHooks[] = {
     {0x1A807A30, {0xB8, 0xC0, 0x5D, 0x00, 0x00}, (void *)MapGenHook_MapGenRandomSource_Build, "MapGenerator::MapGenRandomSource::Build"},
     {0x1A807C90, {0x33, 0xC0, 0x89, 0x81, 0x00}, (void *)MapGenHook_MapGenRandomSource_Reset, "MapGenerator::MapGenRandomSource::Reset"},
     {0x1A807CA0, {0x8B, 0x81, 0x04, 0x7D, 0x00}, (void *)MapGenHook_MapGenRandomSource_NextValue, "MapGenerator::MapGenRandomSource::NextValue"},
+    {0x1A803180, {0x8B, 0x44, 0x24, 0x04, 0xA3}, (void *)MapGenHook_RebuiltMapGenerator_StoreModuleHandle, "MapGenerator::RebuiltMapGenerator::StoreModuleHandle (0x1A803180)"},
 };
 
 } // namespace

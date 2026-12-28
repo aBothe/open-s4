@@ -42,8 +42,8 @@ public:
     DetachRecord *taskRecordsBegin;             /* +0x38 */
     DetachRecord *taskRecordsEnd;               /* +0x3C */
     DetachRecord *taskRecordsCapacity;          /* +0x40 */
-    uint32_t field44;                           /* +0x44: not named yet (the debug dump writes it as an unsigned) */
-    uint32_t field48;                           /* +0x48: not named yet (the debug dump writes it as an unsigned) */
+    uint32_t effectKind;                        /* +0x44: the kind the constructor was given; the effect sender is asked with it */
+    uint32_t effectEntry;                       /* +0x48: the entry that the effect sender's CallAddEntry returns for (kind, lo, hi) */
     uint16_t targetX;                           /* +0x4C: the target's x (SetTarget) */
     uint16_t targetY;                           /* +0x4E: the target's y (SetTarget) */
     uint16_t flags;                             /* +0x50: flags word; AddPassenger clears 0x02, sets 0x04, and sets 0x08 when the
@@ -62,7 +62,7 @@ public:
        task record array (allocator byte = the id's low byte, three null pointers), the words of +0x24..+0x34 (-1 at +0x30), the list
        head at +0x54 (the same allocator byte, a self-linked node from operator new 0x5B0242, size 0), the vptr 0x5CB9BC, heading 0,
        flags 2, the kind (+0x44), the target (lo, hi), the flags 0x8000 and the kind byte 0x40 (FlyingEntity). The event sender's
-       slot 10 with (kind, lo, hi) gives field48. The EH frame of the original guards the construction only: not reproduced. */
+       slot 10 with (kind, lo, hi) gives effectEntry. The EH frame of the original guards the construction only: not reproduced. */
     void ConstructBase(int32_t id, uint32_t kind, uint32_t lo, uint32_t hi);
 
     /* 0x46EA50 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor, the base of CManakopter. The base
@@ -129,8 +129,8 @@ static_assert(offsetof(IFlyingEntity, passengers) == 0x60, "IFlyingEntity::passe
 static_assert(offsetof(IFlyingEntity, field78) == 0x78, "IFlyingEntity::field78");
 static_assert(offsetof(IFlyingEntity, field7C) == 0x7C, "IFlyingEntity::field7C");
 static_assert(offsetof(IFlyingEntity, field80) == 0x80, "IFlyingEntity::field80");
-static_assert(offsetof(IFlyingEntity, field44) == 0x44, "IFlyingEntity::field44");
-static_assert(offsetof(IFlyingEntity, field48) == 0x48, "IFlyingEntity::field48");
+static_assert(offsetof(IFlyingEntity, effectKind) == 0x44, "IFlyingEntity::effectKind");
+static_assert(offsetof(IFlyingEntity, effectEntry) == 0x48, "IFlyingEntity::effectEntry");
 static_assert(offsetof(IFlyingEntity, objectIdList54) == 0x54, "IFlyingEntity::objectIdList54");
 static_assert(offsetof(IFlyingEntity, kind) == 0x0A, "IFlyingEntity::kind");
 static_assert(offsetof(IFlyingEntity, objectFlags) == 0x14, "IFlyingEntity::objectFlags");

@@ -99,6 +99,20 @@ static_assert(offsetof(MapCatalog, records) == 0x11D, "MapCatalog::records");
 static_assert(offsetof(MapCatalog, recordCount) == 0x354, "MapCatalog::recordCount");
 static_assert(offsetof(MapCatalog, setupCount) == 0x358, "MapCatalog::setupCount");
 
+/* hook entry points of the record field setters (original addresses in the comments): each writes one dword of
+   records[k] (k unsigned, no range check, as the original) */
+void CC_THISCALL S4R_MapCatalog_SetRecordA(MapCatalog *self, unsigned k, uint32_t value); /* 0x19C02CF0 (thiscall, ret 8): a */
+void CC_THISCALL S4R_MapCatalog_SetRecordB(MapCatalog *self, unsigned k, uint32_t value); /* 0x19C02CB0 (thiscall, ret 8): b */
+void CC_THISCALL S4R_MapCatalog_SetRecordC(MapCatalog *self, unsigned k, uint32_t value); /* 0x19C02CD0 (thiscall, ret 8): c */
+
+/* 0x19C02EA0 (thiscall, eight stack arguments; ret 0x20; returns the ReadFile result). Reads one setup of the file: the setup index is
+   the high word of the third argument (the low word is not read); when it is 10 or more nothing is read and 0 is returned. Otherwise
+   buffer receives count bytes (ReadFile), UnpackInPlace(buffer, count, inSize) runs (its result is not tested), the 33-byte name
+   of the setup is copied from buffer, setupCount = index + 1 when that is larger, and 2 * recordCount bytes from buffer + 33 go to the
+   player cells of the setup (+0x2B2 + 16 * index). The fourth argument is count, the fifth inSize; the sixth to eighth are not read. */
+int CC_THISCALL S4R_MapCatalog_ReadSetup(MapCatalog *self, uint8_t *buffer, void *file, uint32_t indexDword, unsigned count, int inSize,
+                                         uint32_t unusedSixth, uint32_t unusedSeventh, uint32_t unusedEighth);
+
 } /* namespace mapaccess */
 } /* namespace engine */
 

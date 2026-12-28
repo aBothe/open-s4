@@ -62,7 +62,7 @@ public:
     /* 0x47C010 (thiscall, two stack arguments: the owner vehicle and the target position, packed; ret 8; the answer is eax): the
        hex distance from the owner to the target (dist). The walker's goal (its virtual slot 11, -1 for none) is read first. Nothing
        is sent when the goal is at or above 0, dist is more than 4 and the distance from the target to the goal is 2 or less.
-       Otherwise the walker's slot 2 (CallSetPosition) gets the target and the flags ((dword10 & 0x1060) | 0x2000). Returns dist.
+       Otherwise the walker's slot 2 (CallSetPosition) gets the target and the flags ((walkFlags & 0x1060) | 0x2000). Returns dist.
        The name is a guess. */
     int32_t SendWalkerToTarget(game::simulation::CVehicle *owner, uint32_t targetPos);
 
@@ -106,8 +106,8 @@ public:
     uint8_t  flags09;    /* +0x09: bit 0 is set by StepState on the paths that change the state */
     uint16_t index0A;    /* +0x0A: the object table index of the current target (0 when none) */
     uint32_t dword0C;    /* +0x0C (owner +0xBC): second argument of the mixin's slot 0 (meaning not known); the count of StepState */
-    uint32_t dword10;    /* +0x10 (owner +0xC0): third argument of slot 0; a flags word that StepState reads */
-    uint32_t dword14;    /* +0x14: the clock of the state step (StepState stores the clock plus 0x14 or 0x28 here) */
+    uint32_t walkFlags;  /* +0x10 (owner +0xC0): third argument of slot 0; the flags word passed to CallSetPosition (masked with 0x1060, plus 0x2000) and read by StepState */
+    uint32_t nextSearchClock; /* +0x14: the clock before which StepState does not search for a target again (it stores the clock plus 0x14, or plus 0x28 when nothing was found) */
     uint8_t  loadFromNeighbourPileEnabled; /* +0x18 (owner +0xC8): LoadFromNeighbourPile returns at once while it is 0 (CCatapult.cpp) */
     uint8_t  pad19[0x1C - 0x19];
     int32_t  targetId;   /* +0x1C (owner +0xCC): the object id of the target */

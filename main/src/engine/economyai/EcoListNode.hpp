@@ -30,6 +30,10 @@ public:
     /* 0x198160D0 is the vptr of this base class; derived node classes store their own table address (0x198160D8, ...). */
     static constexpr uintptr_t kVtableAddress = 0x198160D0u;
 
+    /* 0x198051A0 (thiscall, no arguments; ret 0): stores the base vtable 0x198160D0 only. The destructor bodies of the derived
+     * records step down to it before their block is freed. */
+    void StepDownToBaseVtable();
+
     /* data members: the vptr is the original table address (not a C++ vtable) */
     void *vtable;             /* +0x00 */
     EcoListNode *next;        /* +0x04: the following node, 0 at the end */
@@ -47,8 +51,9 @@ static_assert(sizeof(EcoListNode) == 0x0C, "EcoListNode size");
 namespace engine {
 namespace economyai {
 EcoListNode *CC_THISCALL S4R_EcoListNode_ScalarDeletingDestructor(EcoListNode *self, uint8_t flags);
-void CC_THISCALL S4R_EcoListNode_Construct(EcoListNode *self);
+EcoListNode *CC_THISCALL S4R_EcoListNode_Construct(EcoListNode *self);
 float CC_THISCALL S4R_EcoListNode_IndexAsFloat(EcoListNode *self, int32_t ignoredArgument);
+void CC_THISCALL S4R_EcoListNode_StepDownToBaseVtable(EcoListNode *self);
 } /* namespace economyai */
 } /* namespace engine */
 

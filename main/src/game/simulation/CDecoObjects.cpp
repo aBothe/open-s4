@@ -107,7 +107,7 @@ uint32_t CC_THISCALL S4R_CDecoObjects_MarkCell(game::simulation::CDecoObjects *s
     return result;
 }
 
-/* 0x40EA10 (thiscall, one argument: the id; ret 4): see the header. The original reads the table entry and its position and word0C
+/* 0x40EA10 (thiscall, one argument: the id; ret 4): see the header. The original reads the table entry and its position and the type
    before the call, and passes its ecx (this) on to 0x40ECA0 without writing it first; the deletion gets the global object list. */
 void game::simulation::CDecoObjects::RemoveObject(int id)
 {
@@ -116,9 +116,9 @@ void game::simulation::CDecoObjects::RemoveObject(int id)
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[static_cast<unsigned>(id)];
     const int x = obj->pos.X();
     const int y = obj->pos.Y();
-    const int word0C = obj->type;
-    /* 0x40ECA0: ClearKindCells (x, y, word0C, 0) */
-    ClearKindCells(x, y, static_cast<uint32_t>(word0C), 0);
+    const int objectType = obj->type;
+    /* 0x40ECA0: ClearKindCells (x, y, objectType, 0) */
+    ClearKindCells(x, y, static_cast<uint32_t>(objectType), 0);
     game::simulation::CObjectList::Instance().Delete(id);
 }
 
@@ -142,21 +142,21 @@ int32_t CC_THISCALL S4R_CDecoObjects_RemoveAt(game::simulation::CDecoObjects *se
     return result;
 }
 
-/* 0x40FC10 (thiscall, four arguments: x, y, word0C, slot10Answer; ret 0x10): the cell index is y * Size() + x (Size at 0x6829A8,
+/* 0x40FC10 (thiscall, four arguments: x, y, objectType, slot10Answer; ret 0x10): the cell index is y * Size() + x (Size at 0x6829A8,
    signed). The id is the word of the object store (0x6829A4) at the cell; DeleteCellObject (0x40EA50, stdcall) deletes it, and
-   RemoveAt (x, y, word0C, slot10Answer, 1) runs after it. The eax of RemoveAt is returned. */
-int32_t game::simulation::CDecoObjects::SetCellMarks(int x, int y, int word0C, int slot10Answer)
+   RemoveAt (x, y, objectType, slot10Answer, 1) runs after it. The eax of RemoveAt is returned. */
+int32_t game::simulation::CDecoObjects::SetCellMarks(int x, int y, int objectType, int slot10Answer)
 {
     const game::map::Landscape land = game::map::Landscape::Get();
     const int cell = land.Size() * y + x;
     const int id = static_cast<int>(land.ObjectStore()[cell]);
     DeleteCellObject(id);
-    return RemoveAt(x, y, static_cast<uint32_t>(word0C), slot10Answer, 1);
+    return RemoveAt(x, y, static_cast<uint32_t>(objectType), slot10Answer, 1);
 }
 
-int32_t CC_THISCALL S4R_CDecoObjects_SetCellMarks(game::simulation::CDecoObjects *self, int x, int y, int word0C, int slot10Answer)
+int32_t CC_THISCALL S4R_CDecoObjects_SetCellMarks(game::simulation::CDecoObjects *self, int x, int y, int objectType, int slot10Answer)
 {
-    const int32_t result = self->SetCellMarks(x, y, word0C, slot10Answer);
+    const int32_t result = self->SetCellMarks(x, y, objectType, slot10Answer);
     S4R_NO_TAIL_JUMP();
     return result;
 }

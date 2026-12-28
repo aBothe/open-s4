@@ -29,6 +29,10 @@ public:
     void Close();
     /* 0x194010F0 (IsReadyForNextFrame): BinkWait(bink) == 0 */
     bool IsReady() const;
+    /* 0x1940106A (thiscall, ret 0): the height of the open movie, bink->height (no null check, as the original) */
+    unsigned MovieHeight() const;
+    /* 0x19401070 (thiscall, ret 0): the width of the open movie, bink->width (no null check, as the original) */
+    unsigned MovieWidth() const;
     /* 0x19401088 (the body of RenderToSurface): false without a movie or a format below zero; true while BinkWait reports a frame
        in progress; otherwise DoFrame, CopyToBuffer into surface with the pitch, then NextFrame unless frameNum == frames */
     bool RenderToSurface(uint16_t *surface, unsigned pitch);
@@ -41,6 +45,10 @@ public:
 static_assert(offsetof(VideoPlayer, bink) == 0x00, "VideoPlayer::bink");
 static_assert(offsetof(VideoPlayer, surfaceFormat) == 0x04, "VideoPlayer::surfaceFormat");
 static_assert(sizeof(VideoPlayer) == 8, "VideoPlayer is 8 bytes (operator new(8))");
+
+/* the hook thunks of MovieHeight and MovieWidth: thiscall (the player in ecx), ret 0, the value in eax */
+unsigned CC_THISCALL S4R_VideoPlayer_MovieHeight(VideoPlayer *self);
+unsigned CC_THISCALL S4R_VideoPlayer_MovieWidth(VideoPlayer *self);
 
 } /* namespace videoengine */
 } /* namespace engine */

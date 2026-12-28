@@ -12,6 +12,8 @@
 #include "engine/guiengine/TextMetrics.hpp"
 #include "engine/guiengine/TooltipWidget.hpp"
 #include "engine/guiengine/blit/PaletteBlit.hpp"
+#include "engine/guiengine/GuiTooltipDraw.hpp"
+#include "engine/guiengine/GuiRenderDialog.hpp"
 
 /* thunks defined in GuiControl.cpp, TooltipWidget.cpp and TextMetrics.cpp (the original entries are __cdecl / __thiscall) */
 bool CC_CDECL GuiControl_SetFlag(engine::guiengine::GuiControl *c, uint8_t mask, uint8_t on);
@@ -85,6 +87,8 @@ const engine::DllHook kGuiEngineHooks[] = {
     {0x18807AF0, {0xB9, 0xD8, 0x1B, 0x81, 0x18}, (void *)TooltipWidget::ReleaseExtAtExit, "GuiEngine::TooltipWidget::ReleaseExtAtExit"},
     {0x18807F80, {0x53, 0x6A, 0x00, 0xFF, 0x15}, (void *)TextMetrics_Measure, "GuiEngine::TextMetrics::Measure"},
     {0x18802150, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, (void *)PaletteBlit_CopyRows, "GuiEngine::PaletteBlit::CopyRows"},
+    {0x18803C70, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)S4R_GuiRenderDialog_Render, "GuiEngine::GuiRenderDialog::Render (0x18803C70)"},
+    {0x18808020, {0x83, 0xEC, 0x30, 0x53, 0x55}, (void *)S4R_TooltipDraw_ShowForDialog, "GuiEngine::TooltipDraw::ShowForDialog (0x18808020)"},
 };
 
 /* The code of GuiEngine2.dll that the rebuild replaces, [from, to): the blits, the exports, OpenDialog, the renderers, the

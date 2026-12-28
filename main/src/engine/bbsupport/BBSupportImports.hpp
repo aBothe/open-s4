@@ -13,6 +13,11 @@
 #define BB_free ((void(CC_CDECL *)(void *))IAT_PTR(0x18005120))
 #define BB_memset ((void *(CC_CDECL *)(void *, int, size_t))IAT_PTR(0x18005108))
 #define BB_strlen ((size_t(CC_CDECL *)(const char *))IAT_PTR(0x1800511C))
+#define BB_memcpy ((void *(CC_CDECL *)(void *, const void *, size_t))IAT_PTR(0x18005124))
+#define BB_snprintf ((int(CC_CDECL *)(char *, size_t, const char *, ...))IAT_PTR(0x18005104))
+#define BB_raise ((int(CC_CDECL *)(int))IAT_PTR(0x18005100))
+#define BB_exit ((void(CC_CDECL *)(int))IAT_PTR(0x180050FC))
+#define BB_strstr ((char *(CC_CDECL *)(const char *, const char *))IAT_PTR(0x18005114))
 #define BB_vsnprintf ((int(CC_CDECL *)(char *, size_t, const char *, va_list))IAT_PTR(0x1800510C))
 #define BB_CxxThrowException ((void(CC_CDECL *)(void *, void *))IAT_PTR(0x18005110))
 

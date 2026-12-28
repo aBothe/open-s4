@@ -20,6 +20,14 @@
 #include "engine/bbsupport/BBStackWalk.hpp"
 #include "engine/bbsupport/BBSupportHooks.hpp"
 #include "engine/bbsupport/BBSupportImports.hpp"
+#include "engine/bbsupport/BBSupportFileNames.hpp"
+#include "engine/bbsupport/BBSupportEnvironment.hpp"
+#include "engine/bbsupport/BBSupportStackTraceGate.hpp"
+#include "engine/bbsupport/BBSupportText.hpp"
+#include "engine/bbsupport/BBSupportTraceFile.hpp"
+#include "engine/bbsupport/BBSupportReport.hpp"
+#include "engine/bbsupport/BBSupportSymbolHandler.hpp"
+#include "engine/bbsupport/BBSupportStackDump.hpp"
 
 /* ---- the thunks: each keeps the calling convention and the ret N of its original entry ---- */
 namespace {
@@ -243,6 +251,25 @@ const engine::DllHook kHooks[] = {
     {0x18003A12, {0x55, 0x8B, 0xEC, 0x81, 0xEC}, (void *)BBSupportHook_TracePrintF, "BBSupport::TracePrintF"},
     {0x180038B5, {0xA1, 0x88, 0x7D, 0x00, 0x18}, (void *)BBSupportHook_GetTraceFilePath, "BBSupport::GetTraceFilePath"},
     {0x1800361C, {0x6A, 0xFF, 0xE8, 0x8D, 0xEB}, (void *)BBSupportHook_OpenTraceFile, "BBSupport::OpenTraceFile"},
+    {0x180011CB, {0x8B, 0x4C, 0x24, 0x04, 0x33}, reinterpret_cast<void *>(engine::bbsupport::S4R_CBBSupportLogFile_HasHandle), "BBSupport::CBBSupportLogFile::HasHandle (0x180011CB)"},
+    {0x180012E9, {0x55, 0x8B, 0xEC, 0xB8, 0x04}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportReport_ReportLine), "BBSupport::BBSupportReport::ReportLine (0x180012E9)"},
+    {0x18001637, {0x55, 0x8B, 0xEC, 0x81, 0xEC}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportReport_ReportFormatted), "BBSupport::BBSupportReport::ReportFormatted (0x18001637)"},
+    {0x18001C18, {0x53, 0x57, 0x8B, 0x7C, 0x24}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportFileNames_FileNamePart), "BBSupport::BBSupportFileNames::FileNamePart (0x18001C18)"},
+    {0x18001C63, {0x55, 0x8B, 0xEC, 0x56, 0x8B}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportFileNames_ModuleDirectory), "BBSupport::BBSupportFileNames::ModuleDirectory (0x18001C63)"},
+    {0x18001CBF, {0x55, 0x8B, 0xEC, 0x81, 0xEC}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportFileNames_ModuleBaseName), "BBSupport::BBSupportFileNames::ModuleBaseName (0x18001CBF)"},
+    {0x18001D41, {0x53, 0x56, 0x8B, 0x74, 0x24}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportFileNames_IsExistingDirectory), "BBSupport::BBSupportFileNames::IsExistingDirectory (0x18001D41)"},
+    {0x18001DA2, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportEnvironment_WindowCoversScreen), "BBSupport::BBSupportEnvironment::WindowCoversScreen (0x18001DA2)"},
+    {0x18001E04, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportEnvironment_DeveloperFlags), "BBSupport::BBSupportEnvironment::DeveloperFlags (0x18001E04)"},
+    {0x18001EDF, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportEnvironment_SupportFlags), "BBSupport::BBSupportEnvironment::SupportFlags (0x18001EDF)"},
+    {0x18001F5C, {0x56, 0x57, 0xFF, 0x74, 0x24}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportEnvironment_CopyTextToClipboard), "BBSupport::BBSupportEnvironment::CopyTextToClipboard (0x18001F5C)"},
+    {0x180022FB, {0x33, 0xC0, 0x39, 0x05, 0x44}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportStackTraceGate_IsEnabled), "BBSupport::BBSupportStackTraceGate::IsEnabled (0x180022FB)"},
+    {0x18002307, {0x33, 0xC0, 0x39, 0x05, 0x44}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportStackTraceGate_ProcessIfEnabled), "BBSupport::BBSupportStackTraceGate::ProcessIfEnabled (0x18002307)"},
+    {0x18002613, {0x83, 0x3D, 0x3C, 0x7B, 0x00}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportSymbolHandler_LoadDbgHelpLibrary), "BBSupport::BBSupportSymbolHandler::LoadDbgHelpLibrary (0x18002613)"},
+    {0x180026A9, {0xA1, 0x40, 0x7B, 0x00, 0x18}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportSymbolHandler_ResolveProcedures), "BBSupport::BBSupportSymbolHandler::ResolveProcedures (0x180026A9)"},
+    {0x180027AD, {0x55, 0x8B, 0xEC, 0xB8, 0x08}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportSymbolHandler_InitializeSymbols), "BBSupport::BBSupportSymbolHandler::InitializeSymbols (0x180027AD)"},
+    {0x1800296C, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportStackDump_DumpCurrentThreadStack), "BBSupport::BBSupportStackDump::DumpCurrentThreadStack (0x1800296C)"},
+    {0x180035E9, {0x56, 0x8B, 0x74, 0x24, 0x08}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportTraceFile_CloseTraceFile), "BBSupport::BBSupportTraceFile::CloseTraceFile (0x180035E9)"},
+    {0x18003872, {0x8B, 0x54, 0x24, 0x04, 0x83}, reinterpret_cast<void *>(engine::bbsupport::S4R_BBSupportText_ParseThreeDigitNumber), "BBSupport::BBSupportText::ParseThreeDigitNumber (0x18003872)"},
 };
 
 } /* namespace */

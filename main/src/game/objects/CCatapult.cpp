@@ -323,7 +323,7 @@ void game::simulation::CCatapult::Slot3()
 {
     CCatapultMixin *const mixinPtr = &mixin;
     const uint32_t arg2 = mixin.dword0C;
-    const uint32_t flags = mixin.dword10;
+    const uint32_t flags = mixin.walkFlags;
     reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(arg2), flags);
     SetTypeRecordAndRegister();
 }

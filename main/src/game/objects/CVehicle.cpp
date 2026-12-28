@@ -113,11 +113,11 @@ int CVehicle::HealthFrame()
 void CVehicle::AdvanceMotion()
 {
     const uint32_t clock = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
-    uint32_t delta = clock - dword2C;
+    uint32_t delta = clock - lastStepTick;
     if (delta == 0) {
         return;
     }
-    dword2C = clock;
+    lastStepTick = clock;
     if (turnDistance != 0) {
         delta = ((unsigned(CC_THISCALL *)(void *, uint32_t))(uintptr_t)VEHICLE_HELPER_46A160)(this, delta);
         if (delta == 0) {

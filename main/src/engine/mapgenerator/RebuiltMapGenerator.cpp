@@ -371,8 +371,24 @@ int32_t RebuiltMapGenerator::CreatePreview(void *unused, uint16_t *out, int32_t 
     return static_cast<int32_t>(_controlfp(saved, kControlMask));
 }
 
+/* 0x1A803180 (stdcall, ret 0xC; returns 1): the DllMain body; the module handle goes to 0x1A809040 for every reason */
+int32_t RebuiltMapGenerator::StoreModuleHandle(void *module, uint32_t reason, void *reserved)
+{
+    (void)reason;
+    (void)reserved;
+    ModuleHandle() = module;
+    return 1;
+}
+
 } // namespace mapgenerator
 } // namespace engine
+
+int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_StoreModuleHandle(void *module, uint32_t reason, void *reserved)
+{
+    int32_t result = engine::mapgenerator::RebuiltMapGenerator::StoreModuleHandle(module, reason, reserved);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_InitRandomMap(engine::mapgenerator::IMapGeneratorHost *host,
                                                                 engine::mapgenerator::RandomMapParams *params)

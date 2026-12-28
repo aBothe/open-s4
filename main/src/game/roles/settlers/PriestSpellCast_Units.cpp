@@ -6,6 +6,7 @@
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/SettlerRoleId.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -55,9 +56,10 @@ namespace {
 /* the walker's virtual slot 5, through the entity (0x47A050; thiscall, one argument: a cell; ret 4; al). Not rebuilt. */
 constexpr uint32_t kWalkerSlot5Address = 0x0047A050;
 
-/* the role ids of the soldiers that ConvertEnemySoldiers takes (CSettler's role, slot 18) */
-constexpr uint32_t kSoldierRoleId = 7;
-constexpr uint32_t kOtherSoldierRoleId = 0x17; /* which role this is is not known */
+/* the role ids of the soldiers that ConvertEnemySoldiers takes (CSettler's role, slot 18): the soldier and the squad
+   leader (the leader's id comes from RoleCatalog, not from a rebuilt RoleId()) */
+constexpr uint32_t kSoldierRoleId = static_cast<uint32_t>(game::roles::SettlerRoleId::SOLDIER);
+constexpr uint32_t kSquadLeaderRoleId = static_cast<uint32_t>(game::roles::SettlerRoleId::SQUAD_LEADER);
 
 /* the kind a converted soldier gets (the byte table 0x4B5980 and its jump table 0x4B596C): swordsmen, bowmen and squad
    leaders keep theirs, the race's own units become the Roman medic of the same level, anything else is left alone
@@ -206,7 +208,7 @@ int32_t PriestSpellCast::ConvertEnemySoldiers()
         if (found->kind != game::simulation::ObjectKind::Settler)
             continue;
         const uint32_t roleId = static_cast<game::simulation::CSettler *>(found)->role->CallRoleId();
-        if (roleId != kSoldierRoleId && roleId != kOtherSoldierRoleId)
+        if (roleId != kSoldierRoleId && roleId != kSquadLeaderRoleId)
             continue;
         const SettlerKind newKind = ConvertedKind(found->settlerKind);
         if (newKind == SettlerKind::No_settler)

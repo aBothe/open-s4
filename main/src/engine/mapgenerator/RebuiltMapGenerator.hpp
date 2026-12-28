@@ -39,6 +39,10 @@ public:
      * the preview width. Returns eax of the final _controlfp call. */
     static int32_t CreatePreview(void *unused, uint16_t *out, int32_t width);
 
+    /* 0x1A803180 (stdcall, three arguments: hinstDLL, reason, reserved; ret 0xC; returns 1 in eax): the DllMain body that the
+     * CRT entry (0x1A807E07) calls. Stores the module handle in the global 0x1A809040 and returns TRUE for every reason. */
+    static int32_t StoreModuleHandle(void *module, uint32_t reason, void *reserved);
+
     /* globals owned by this export pair (0x1A809xxx), read and written in place as the DLL does */
     static CellField *&FieldObject() { return *reinterpret_cast<CellField **>(0x1A80906Cu); }           /* 0x1A80906C */
     static MapGenPointTriple **&PointList() { return *reinterpret_cast<MapGenPointTriple ***>(0x1A809068u); } /* 0x1A809068 */
@@ -50,6 +54,8 @@ public:
     static uint8_t &Flags44() { return *reinterpret_cast<uint8_t *>(0x1A809044u); }                   /* 0x1A809044 */
     static uint16_t *&PreviewWords() { return *reinterpret_cast<uint16_t **>(0x1A809074u); }          /* 0x1A809074 */
     static int32_t &PreviewWidth() { return *reinterpret_cast<int32_t *>(0x1A809078u); }              /* 0x1A809078 */
+    /* the module handle that StoreModuleHandle writes; no code of the DLL reads it back (a guess from the listing) */
+    static void *&ModuleHandle() { return *reinterpret_cast<void **>(0x1A809040u); }                  /* 0x1A809040 */
 
 private:
     /* the parts of GenerateRandomMap, in the order they run (the listing addresses are in the .cpp) */
@@ -69,6 +75,9 @@ private:
 
 } // namespace mapgenerator
 } // namespace engine
+
+/* the hook thunk of StoreModuleHandle (stdcall, ret 0xC), defined at the end of RebuiltMapGenerator.cpp */
+int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_StoreModuleHandle(void *module, uint32_t reason, void *reserved);
 
 /* hook thunks (the replacements installed at 0x1A8031A0 and 0x1A8035C0; stdcall, the same ret N as the originals) */
 int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_InitRandomMap(engine::mapgenerator::IMapGeneratorHost *host,

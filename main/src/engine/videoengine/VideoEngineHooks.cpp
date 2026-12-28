@@ -8,6 +8,7 @@
 #include "engine/DllHooks.hpp"
 #include "engine/videoengine/RebuiltVideoEngine.hpp"
 #include "engine/videoengine/VideoEngineHooks.hpp"
+#include "engine/videoengine/VideoPlayer.hpp"
 
 /* ---- the thunks: each keeps the calling convention and the ret N of its original entry ---- */
 namespace {
@@ -125,6 +126,8 @@ const engine::DllHook kHooks[] = {
     {0x194011FB, {0x8B, 0x0D, 0x10, 0x30, 0x40}, (void *)VideoEngineHook_RebuiltVideoEngine_Set_565_GfxMode, "VideoEngine::RebuiltVideoEngine::Set_565_GfxMode"},
     {0x19401209, {0x8B, 0x0D, 0x10, 0x30, 0x40}, (void *)VideoEngineHook_RebuiltVideoEngine_IsReadyForNextFrame, "VideoEngine::RebuiltVideoEngine::IsReadyForNextFrame"},
     {0x19401217, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)VideoEngineHook_RebuiltVideoEngine_Assign, "VideoEngine::RebuiltVideoEngine::Assign"},
+    {0x1940106A, {0x8B, 0x01, 0x8B, 0x40, 0x04}, (void *)S4R_VideoPlayer_MovieHeight, "VideoEngine::VideoPlayer::MovieHeight (0x1940106A)"},
+    {0x19401070, {0x8B, 0x01, 0x8B, 0x00, 0xC3}, (void *)S4R_VideoPlayer_MovieWidth, "VideoEngine::VideoPlayer::MovieWidth (0x19401070)"},
 };
 
 void S4R_InstallVideoEngineHooks()

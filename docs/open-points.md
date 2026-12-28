@@ -27,7 +27,7 @@ Measured 2026-12-28 unless a row says otherwise.
 | Literal `{0x00...}` entries in `dllmain.cpp`, comments excluded | 7026 | grep; the other 226 of the 7252 are not literal lines of the table (the `CONFIG_VAR` macro, not split further) |
 | Hook check (`tools/checkrets.py`) | 0 mismatches | run on the 7252-hook build, 2026-12-28 |
 | GfxEngine hook table (`GfxEngineHooks.cpp`) | 286 entries, 74 memory wipe ranges | static count, 2026-12-28 |
-| EconomyAI.dll hooks | 147 | 2026-12-27 (dated, see section 1.7) |
+| EconomyAI.dll hooks | 262 | 2026-12-28 |
 | Source files under `main\src` (`.cpp`, `.h`, `.hpp`) | 2769 | `git ls-files`, including the files of the same commit |
 | Source lines of these files | 383,732 | `cat` and `wc -l` |
 | RTTI class names of `S4_Main.exe` | 338: 308 covered (declared and hooked), 30 not declared | `tools/gen_class_coverage.py` (`docs/class-coverage.md`), 2026-12-28 |
@@ -269,6 +269,9 @@ what would settle it. "Listing only" means it was compared with the disassembly 
   `MapGenGrid::SetCell`, `MapGenLcg::PickBranch`, `MapGenPath::CountFreeNeighbours`, `MapGenPath::Trace`, `MapGenPath::Walk`,
   `MapGenPointList::FindClearCell`, `MapGenRandomSource::BuildGlobalTable`, `RebuiltInitRandomMap`,
   `TerrainPasses::GetRandomMapGeneratorInterfaceVersion`, `WordGrid::Clear`.
+- **DLL wave of 2026-12-28:** 162 further hooks (EconomyAI 262, BB_Support 69, MapAccess 48 in total; a few in GuiEngine2,
+  VideoEngine and MapGenerator). Seed traces with the new hooks on and off are identical (romans1, roman03, dark02); the
+  83 hooks no test reached were compared with their listings.
 - **EconomyAI.dll** (147 hooks, 2026-12-27): seed traces of romans1, vikings1 and mayans1 are identical with all hooks on and off;
   `tools/checkdllrets.py` reports 0 mismatches. 88 of the hooks are called by those runs; 59 are not reached and were reviewed
   against the listing. Not ported: the large functions of the range (the state machine 0x198115A0, 0x198130D0, 0x19803670,

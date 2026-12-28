@@ -222,11 +222,11 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     void *oldWalker = walker;
     if (oldWalker == newWalker) {
         if (ownsWalker)
-            byte50 = 1;
+            walkerOwned = 1;
     } else {
-        if (byte50 != 0 && oldWalker != nullptr)
+        if (walkerOwned != 0 && oldWalker != nullptr)
             ((void (CC_THISCALL *)(void *, int))VFUNC(oldWalker, 14))(oldWalker, 1);
-        byte50 = ownsWalker ? 1 : 0;
+        walkerOwned = ownsWalker ? 1 : 0;
     }
     walker = (game::movement::CWalking *)newWalker;
 
@@ -452,8 +452,8 @@ void CSettler::AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleA
     role->CallAssign(this);
     void *task = role->CallMakeWalker(this);
 
-    /* auto_ptr{ task != 0, task } into byte50 (the owned flag) and walker */
-    uint8_t *taskOwns = &byte50;
+    /* auto_ptr{ task != 0, task } into walkerOwned (the owned flag) and walker */
+    uint8_t *taskOwns = &walkerOwned;
     void **taskPtr = reinterpret_cast<void **>(&walker);
     uint8_t tempOwns = task != nullptr ? 1 : 0;
     if (*taskPtr == task)

@@ -176,13 +176,13 @@ game::simulation::DrawRecord *CDecoObject::StepAndDraw()
 
 /* 0x40DA30 (thiscall, six arguments; ret 0x18): the deco object's constructor (the vtable 0x5C25A4). The base constructor
    0x40D640 (kept original, called by address) gets a1 to a4 and 1; then the vtable, the word of a3 (0x586030, the word at
-   +0x26), the flags at +0x48 (1) and +0x49 (1 when a6 is zero), the random value 0x5860C0 of that word (the byte at +0x4A;
-   its low byte is the divisor), the byte at +0x24 (a5 modulo the divisor) and the word at +0x4C (the low word of the dword
-   at +0x20 of the time object, the global at 0xA32A04). The start frame (a5) is read at [esp+0x2C] after the call and the
-   argument a6 at [esp+0x30] (the original's stack); the original's frame unwinds DestructInterface when a call after the base
+   +0x26), the flags at +0x48 (1) and +0x49 (1 when startStageFlag is zero), the random value 0x5860C0 of that word (the byte at +0x4A;
+   its low byte is the divisor), the byte at +0x24 (startFrame modulo the divisor) and the word at +0x4C (the low word of the dword
+   at +0x20 of the time object, the global at 0xA32A04). The start frame is read at [esp+0x2C] after the call and the
+   startStageFlag argument at [esp+0x30] (the original's stack; its meaning is a guess from the stage it sets); the original's frame unwinds DestructInterface when a call after the base
    constructor throws; the rebuild does not reproduce that (see the note in CDecoObject.hpp). A zero divisor traps in the
    original as well (idiv). */
-CDecoObject *CDecoObject::ConstructDeco(int x, int y, int objectType, int id, int startFrame, int a6)
+CDecoObject *CDecoObject::ConstructDeco(int x, int y, int objectType, int id, int startFrame, int startStageFlag)
 {
     ConstructBase(x, y, objectType, id, 1);
     vtbl = DECO_VTBL;
@@ -190,7 +190,7 @@ CDecoObject *CDecoObject::ConstructDeco(int x, int y, int objectType, int id, in
     int word = (int)S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), objectType); /* 0x586030 */
     graphicsJob = (uint16_t)word;
     playingForward = 1;
-    stage = (a6 == 0) ? 1 : 0;
+    stage = (startStageFlag == 0) ? 1 : 0;
     int random = (int)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (unsigned)(uint16_t)word); /* 0x5860C0 */
     frameCount = (uint8_t)random;
     int divisor = random & 0xFF;
@@ -404,9 +404,9 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CDecoObject_StepAndDraw(game::simu
     S4R_NO_TAIL_JUMP();
     return record;
 }
-game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int x, int y, int objectType, int id, int startFrame, int a6)
+game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int x, int y, int objectType, int id, int startFrame, int startStageFlag)
 {
-    return self->ConstructDeco(x, y, objectType, id, startFrame, a6);
+    return self->ConstructDeco(x, y, objectType, id, startFrame, startStageFlag);
 }
 
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructBase(game::simulation::CDecoObject *self, int x, int y, int word0C, int id, int flag)

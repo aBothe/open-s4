@@ -12,6 +12,8 @@
 
 namespace engine::economyai {
 
+class EcoSectorStorage;
+
 class EcoTaskRecord {
 public:
     /* 0x19806D70 (thiscall, ret 0; returns this): base constructor, then the vtable */
@@ -25,6 +27,11 @@ public:
      * operator delete) and the object at +0x54 (its virtual deleting destructor, slot 0, with argument 1) when they are not
      * 0, clears +0x48, and steps down to the base vtable. The exception frame of the original is not reproduced. */
     void ReleaseOwnedObjects();
+    /* 0x198075E0 (thiscall, no arguments; ret 0; returns al = 1): slot 4 of the vtable. */
+    bool ReturnsTrue();
+    /* 0x198075F0 (thiscall, no arguments; ret 0; returns al): slot 5. Looks up fieldKeyAt50 in the registry of the storage
+     * object (FindKindCNodeByField2C); when the node found has field30 == 2, flagAt24 = 1 and the result is 0, else 1. */
+    bool CheckFieldKey();
 
     /* the vtable of this class (slot 0 = 0x19806D90, slot 2 is not in this port) */
     static constexpr uint32_t kVtable = 0x198161F4u;
@@ -38,7 +45,8 @@ public:
     int32_t countB;         /* +0x14 set to 2 by the constructors */
     uint8_t unknownAt18[8]; /* +0x18 not touched by this port */
     int32_t wordAt20;       /* +0x20 cleared by the constructors */
-    uint8_t unknownAt24[8]; /* +0x24 not touched by this port */
+    int32_t flagAt24;       /* +0x24 set to 1 by CheckFieldKey */
+    EcoSectorStorage *storage; /* +0x28 the storage object (its record list is the list of EcoNodeRegistry) */
     int32_t argumentWord2C; /* +0x2C the argument of ConstructWithArgument */
     int32_t limitWord30;    /* +0x30 0x28 when the argument is 0x60, else 0 (guess: a limit that is 0x28 for the one kind) */
     uint8_t unknownAt34[4]; /* +0x34 not touched by this port */
@@ -46,7 +54,7 @@ public:
     uint8_t unknownAt3C[12]; /* +0x3C not touched by this port */
     uint32_t wordAt48;      /* +0x48 cleared by ReleaseOwnedObjects */
     void *ownedBuffer4C;    /* +0x4C freed through 0x19802C20 and operator delete */
-    uint8_t unknownAt50[4]; /* +0x50 not touched by this port */
+    int32_t fieldKeyAt50;   /* +0x50 the key that CheckFieldKey looks up */
     void *ownedObject54;    /* +0x54 deleted through its virtual deleting destructor (slot 0) */
     uint8_t flagByte58;     /* +0x58 cleared by the constructor */
     uint8_t unknownAt59[3]; /* +0x59 not touched by this port */
@@ -69,12 +77,17 @@ static_assert(offsetof(EcoTaskRecord, ownedObject54) == 0x54, "EcoTaskRecord::ow
 static_assert(offsetof(EcoTaskRecord, flagByte58) == 0x58, "EcoTaskRecord::flagByte58");
 static_assert(offsetof(EcoTaskRecord, wordAt5C) == 0x5C, "EcoTaskRecord::wordAt5C");
 static_assert(offsetof(EcoTaskRecord, wordAt60) == 0x60, "EcoTaskRecord::wordAt60");
+static_assert(offsetof(EcoTaskRecord, flagAt24) == 0x24, "EcoTaskRecord::flagAt24");
+static_assert(offsetof(EcoTaskRecord, storage) == 0x28, "EcoTaskRecord::storage");
+static_assert(offsetof(EcoTaskRecord, fieldKeyAt50) == 0x50, "EcoTaskRecord::fieldKeyAt50");
 
 /* hook thunks: keep the calling convention and the ret N of each original entry */
 EcoTaskRecord *CC_THISCALL S4R_EcoTaskRecord_Construct(EcoTaskRecord *self);
 EcoTaskRecord *CC_THISCALL S4R_EcoTaskRecord_ConstructWithArgument(EcoTaskRecord *self, int32_t argument);
 EcoTaskRecord *CC_THISCALL S4R_EcoTaskRecord_DeletingDestructor(EcoTaskRecord *self, int32_t deleteFlags);
 void CC_THISCALL S4R_EcoTaskRecord_ReleaseOwnedObjects(EcoTaskRecord *self);
+bool CC_THISCALL S4R_EcoTaskRecord_ReturnsTrue(EcoTaskRecord *self);
+bool CC_THISCALL S4R_EcoTaskRecord_CheckFieldKey(EcoTaskRecord *self);
 
 } /* namespace engine::economyai */
 

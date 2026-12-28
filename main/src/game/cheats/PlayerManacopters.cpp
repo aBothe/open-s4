@@ -73,7 +73,7 @@ bool PlayerManacopters::IsPlayerManacopter(const ObjectBase &object)
 
 int PlayerManacopters::SpriteLift(const ObjectBase &manacopter)
 {
-    return -static_cast<const CManakopter &>(manacopter).field88;
+    return -static_cast<const CManakopter &>(manacopter).spriteOffsetY;
 }
 
 uint32_t PlayerManacopters::FindAt(int x, int y, unsigned player)
@@ -88,9 +88,9 @@ uint32_t PlayerManacopters::FindAt(int x, int y, unsigned player)
         int bodyX = 0;
         int bodyY = 0;
         engine::IGfxEngine::GetScreenOffsetsByMapIndices(manacopter.pos.X(), manacopter.pos.Y(), bodyX, bodyY);
-        /* the sprite is drawn off its cell: field84 and field88 are the offsets (higher while it flies) */
-        const int dx = clickX - (bodyX + manacopter.field84);
-        const int dy = clickY - (bodyY + manacopter.field88);
+        /* the sprite is drawn off its cell by spriteOffsetX and spriteOffsetY (higher while it flies) */
+        const int dx = clickX - (bodyX + manacopter.spriteOffsetX);
+        const int dy = clickY - (bodyY + manacopter.spriteOffsetY);
         if (dx >= -kClickLeft && dx <= kClickRight && dy >= -kClickAbove && dy <= kClickBelow)
             return id;
     }

@@ -318,4 +318,12 @@ bool TooltipDraw::RepaintForDialog(TooltipWidget *self)
     return true;
 }
 
+/* 0x18808020 (thiscall, self in ecx, ret 0; bool in al): the hook thunk of ShowForDialog */
+bool CC_THISCALL S4R_TooltipDraw_ShowForDialog(TooltipWidget *self)
+{
+    bool shown = TooltipDraw::ShowForDialog(self);
+    S4R_NO_TAIL_JUMP();
+    return shown;
+}
+
 } /* namespace engine::guiengine */

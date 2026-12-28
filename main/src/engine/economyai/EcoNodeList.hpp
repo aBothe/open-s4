@@ -40,7 +40,7 @@ static_assert(offsetof(EcoNodeList, head) == 0x00, "EcoNodeList::head");
 static_assert(offsetof(EcoNodeList, count) == 0x04, "EcoNodeList::count");
 static_assert(offsetof(EcoNodeList, cursor) == 0x08, "EcoNodeList::cursor");
 
-void CC_THISCALL S4R_EcoNodeList_Construct(EcoNodeList *self);
+EcoNodeList *CC_THISCALL S4R_EcoNodeList_Construct(EcoNodeList *self);
 int32_t CC_THISCALL S4R_EcoNodeList_Append(EcoNodeList *self, EcoListNode *node);
 EcoListNode *CC_THISCALL S4R_EcoNodeList_FindByIndex(EcoNodeList *self, int32_t index);
 int32_t CC_THISCALL S4R_EcoNodeList_RenumberNodes(EcoNodeList *self);

@@ -82,7 +82,7 @@ void CAnimal::LogicUpdate()
    handler through the jump table (A: StepMoveByRemainder, B: StepSoundRoll, C: frame = 0, else nothing). */
 void CAnimal::UpdateByState()
 {
-    uint8_t delta = (uint8_t)((uint32_t)game::CGameClock::Instance().GetTick() - (uint8_t)dword2C);
+    uint8_t delta = (uint8_t)((uint32_t)game::CGameClock::Instance().GetTick() - (uint8_t)lastStepTick);
     elapsedTicks = delta;
     if (delta == 0)
         return;
@@ -90,7 +90,7 @@ void CAnimal::UpdateByState()
         return;
     uint32_t value = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t sub = (uint32_t)taskType - 6;
-    dword2C = (int)value;
+    lastStepTick = (int)value;
     if (sub > 0x15)
         return;
     switch (kUpdateCase[sub]) {

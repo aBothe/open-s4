@@ -648,7 +648,7 @@ void ScanRingHeading(game::simulation::ObjectBase *settler)
 void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity &mover = MovingOf(settler);
-    mover.dword2C = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x20);
+    mover.lastStepTick = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x20);
     SetCursor(settler, mover.task->record);
 
     const int st = static_cast<int>(static_cast<int8_t>(state));

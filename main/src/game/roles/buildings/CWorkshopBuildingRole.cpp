@@ -42,24 +42,24 @@ namespace game {
 namespace roles {
 namespace buildings {
 
-/* 0x4435D0 (thiscall, no stack arguments; ret 0; returns al): true when one of the five bytes of field194 is not zero. */
+/* 0x4435D0 (thiscall, no stack arguments; ret 0; returns al): true when one of the five bytes of kindShares is not zero. */
 bool CWorkshopBuildingRole::AnyField194Set()
 {
     for (int32_t i = 0; i < 5; ++i) {
-        if (field194[i] != 0)
+        if (kindShares[i] != 0)
             return true;
     }
     return false;
 }
 
-/* 0x443400 (thiscall, no stack arguments; ret 0; returns al): the round robin over field194, from the index in kindCursor (mod 5). The
+/* 0x443400 (thiscall, no stack arguments; ret 0; returns al): the round robin over kindShares, from the index in kindCursor (mod 5). The
    first nonzero byte, at index, sets currentKind to the table 0x629460 entry at index (1 to 5), moves kindCursor to the index after it and
    returns true. When no byte is nonzero, currentKind becomes 0 and the answer is false (kindCursor is kept). */
 bool CWorkshopBuildingRole::TakeNextField194Kind()
 {
     uint32_t index = kindCursor % 5u;
     for (int32_t i = 0; i < 5; ++i) {
-        if (field194[index] != 0) {
+        if (kindShares[index] != 0) {
             currentKind = static_cast<uint8_t>(reinterpret_cast<const uint32_t *>(0x00629460)[index]);
             index = (index + 1) % 5u;
             kindCursor = static_cast<uint8_t>(index);
@@ -261,7 +261,7 @@ CWorkshopBuildingRole *CWorkshopBuildingRole::Construct()
 
 /* 0x4429E0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see the header. The order of the
    original's reads: version (must be 1), short to +0x17D, short to +0x17C, word +0x17E, dword +0x180, count and the words of the id
-   vector, count again and the shorts into field194 (low bytes, no bound check: the original's write runs on past the five bytes). */
+   vector, count again and the shorts into kindShares (low bytes, no bound check: the original's write runs on past the five bytes). */
 CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
@@ -304,7 +304,7 @@ CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(msvc6::IStream &s
     }
 
     stream >> (&count);
-    uint8_t *bytes = field194; /* bug of the original kept: it writes at +0x194 + i with no bound check on the count read from the stream */
+    uint8_t *bytes = kindShares; /* bug of the original kept: it writes at +0x194 + i with no bound check on the count read from the stream */
     for (uint32_t i = 0; i < count; ++i) {
         short low = 0;
         stream >> (&low);
@@ -325,7 +325,7 @@ void CWorkshopBuildingRole::ResetState()
     holderId = 0;
     field180 = 0;
     idsEnd = ids;
-    for (uint8_t &b : field194)
+    for (uint8_t &b : kindShares)
         b = 0;
 }
 
@@ -372,7 +372,7 @@ void CWorkshopBuildingRole::Dump(msvc6::OStream &stream)
         s << (char)(' ') << (unsigned short)ids[i] << (char)(' ');
     s << (char)(' ') << (unsigned)(5) << (char)(' ');
     for (int i = 0; i < 5; i++)
-        s << (char)(' ') << (int)field194[i] << (char)(' ');
+        s << (char)(' ') << (int)kindShares[i] << (char)(' ');
 }
 
 /* 0x442940 (thiscall, no arguments; ret 0): virtual slot 28 */
@@ -788,7 +788,7 @@ void game::roles::buildings::CWorkshopBuildingRole::AdjustField194(uint32_t key,
     if (table[2 * i] == 0xFFFFFFFFu)
         return;
 
-    uint8_t *const cell = field194 + static_cast<int32_t>(table[2 * i + 1]);
+    uint8_t *const cell = kindShares + static_cast<int32_t>(table[2 * i + 1]);
     const uint32_t b = *cell;
     if (delta == 0) {
         *cell = 0;
@@ -916,7 +916,7 @@ uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReleaseHolder(game::roles::buildin
     return result;
 }
 
-/* 0x443A40 (see the header). The workshop's byte is taken at the table entry's number (field194 + i), not at the entry's index value as
+/* 0x443A40 (see the header). The workshop's byte is taken at the table entry's number (kindShares + i), not at the entry's index value as
    in AdjustField194. */
 uint32_t game::roles::buildings::CWorkshopBuildingRole::FillVehicleBarInfo(game::info::CAddVehicleBarInfo &info, uint8_t flag)
 {
@@ -939,7 +939,7 @@ uint32_t game::roles::buildings::CWorkshopBuildingRole::FillVehicleBarInfo(game:
             continue;
         game::info::CAddVehicleBarInfo::Entry &entry = info.entries[i];
         entry.kind = static_cast<uint8_t>(key);
-        entry.count = *(field194 + n);
+        entry.count = *(kindShares + n);
         if (key == 0)
             continue;
         const uint32_t index = key + 6u * static_cast<uint32_t>(game::CPlayerManager::Info(game::CPlayerManager::LocalPlayer()).race);

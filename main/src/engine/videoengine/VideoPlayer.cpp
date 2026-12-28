@@ -30,6 +30,26 @@ void VideoPlayer::Close()
 
 bool VideoPlayer::IsReady() const { return VideoEngineImports::BinkWait(bink) == 0; }
 
+/* 0x1940106A (thiscall, ret 0; returns eax): bink->height, read without a null check as the original does */
+unsigned VideoPlayer::MovieHeight() const { return bink->height; }
+
+/* 0x19401070 (thiscall, ret 0; returns eax): bink->width, read without a null check as the original does */
+unsigned VideoPlayer::MovieWidth() const { return bink->width; }
+
+unsigned CC_THISCALL S4R_VideoPlayer_MovieHeight(VideoPlayer *self)
+{
+    unsigned height = self->MovieHeight();
+    S4R_NO_TAIL_JUMP();
+    return height;
+}
+
+unsigned CC_THISCALL S4R_VideoPlayer_MovieWidth(VideoPlayer *self)
+{
+    unsigned width = self->MovieWidth();
+    S4R_NO_TAIL_JUMP();
+    return width;
+}
+
 bool VideoPlayer::RenderToSurface(uint16_t *surface, unsigned pitch)
 {
     if (bink == nullptr)

@@ -170,7 +170,7 @@ uint32_t game::simulation::CCatapultMixin::Callback1(game::simulation::CVehicle 
 {
     if ((flags09 & 1u) != 0) {
         flags09 = static_cast<uint8_t>(flags09 & 0xFEu);
-        const uint32_t b = (dword10 & 0x1060u) | 0x2000u;
+        const uint32_t b = (walkFlags & 0x1060u) | 0x2000u;
         game::movement::CWalking *const w = owner->walker;
         w->CallSetPosition(static_cast<int>(dword0C), static_cast<int>(b));
     }
@@ -245,7 +245,7 @@ int32_t game::simulation::CCatapultMixin::SendWalkerToTarget(CVehicle *owner, ui
             send = false;
     }
     if (send) {
-        const uint32_t flags = (dword10 & 0x1060u) | 0x2000u;
+        const uint32_t flags = (walkFlags & 0x1060u) | 0x2000u;
         owner->walker->CallSetPosition(static_cast<int>(targetPos), static_cast<int>(flags));
     }
     return static_cast<int32_t>(dist);
@@ -509,13 +509,13 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             dword0C = FindAcceptedCell(owner, entry);
         if (static_cast<int32_t>(dword0C) > 0) {
             flags09 = static_cast<uint8_t>(flags09 | 1);
-            const uint32_t b = (dword10 & 0x1060u) | 0x2000u;
+            const uint32_t b = (walkFlags & 0x1060u) | 0x2000u;
             game::movement::CWalking *const w = owner->walker;
             w->CallSetPosition(static_cast<int>(dword0C), static_cast<int>(b));
         }
 
         /* 0x47BED3 */
-        if (clock >= dword14) {
+        if (clock >= nextSearchClock) {
             const uint32_t limit2 = IndexLimit();
             const uint32_t idx2 = index0A;
             if (idx2 > limit2 || StepObjectAt(idx2) == nullptr)
@@ -527,7 +527,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             if (r != 0 && r != dword0C) {
                 dword0C = r;
                 flags09 = static_cast<uint8_t>(flags09 | 1);
-                const uint32_t b = (dword10 & 0x1060u) | 0x2000u;
+                const uint32_t b = (walkFlags & 0x1060u) | 0x2000u;
                 game::movement::CWalking *const w = owner->walker;
                 w->CallSetPosition(static_cast<int>(r), static_cast<int>(b));
             }
@@ -569,7 +569,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
     }
 
     /* 0x47BC78: the flag is the clock at or above the stored clock (unsigned) */
-    bool geFlag = clock >= dword14;
+    bool geFlag = clock >= nextSearchClock;
     uint32_t index = index0A;
     uint32_t middle = 0;   /* edi: only read when index is not zero */
     uint32_t dist = 0;     /* [esp+0x18]: only read when index is not zero */
@@ -616,11 +616,11 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
         TargetSearch search = {0, 0, 0, 0};
         FindBestTarget(owner, &search);
         if (search.targetId == 0) {
-            dword14 = clock + 0x28;
+            nextSearchClock = clock + 0x28;
             index0A = 0;
             return callback();
         }
-        dword14 = clock + 0x14;
+        nextSearchClock = clock + 0x14;
         if (search.score <= 0xAu) {
             index0A = 0;
             return callback();

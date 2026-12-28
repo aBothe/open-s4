@@ -321,8 +321,8 @@ CManakopter *CManakopter::ConstructForLoad(msvc6::IStream &stream)
     field7C = static_cast<uint32_t>(value);
     stream >> (&value);
     field80 = static_cast<uint32_t>(value);
-    stream >> (&field84);
-    stream >> (&field88);
+    stream >> (&spriteOffsetX);
+    stream >> (&spriteOffsetY);
     stream >> (&value);
     soundHandle8C = static_cast<uint32_t>(value);
     stream >> (&value);
@@ -364,8 +364,8 @@ CManakopter *CManakopter::Construct(int id, uint32_t lo, uint32_t hi, uint32_t o
     field78 = 999;
     field7C = 3;
     field80 = 999;
-    field84 = -10;
-    field88 = -50;
+    spriteOffsetX = -10;
+    spriteOffsetY = -50;
     type = 1;
 
     /* the health takes the global 0x732C78 when it is below 256 (signed), else 250 */
@@ -477,16 +477,16 @@ void CManakopter::Slot25()
     if (x == targetX && y == targetY)
     {
         /* the position is the target cell */
-        if (field84 < -10 || field88 < -50)
+        if (spriteOffsetX < -10 || spriteOffsetY < -50)
         {
-            /* +5 on field88, then the sender's slot 21 twice (with the words +0x74 and +0x70) */
-            field88 += 5;
-            const float f84 = static_cast<float>(field84);
-            const float f88 = static_cast<float>(field88);
+            /* +5 on spriteOffsetY, then the sender's slot 21 twice (with the words +0x74 and +0x70) */
+            spriteOffsetY += 5;
+            const float spriteOffsetXFloat = static_cast<float>(spriteOffsetX);
+            const float spriteOffsetYFloat = static_cast<float>(spriteOffsetY);
             void *sender = EventSender();
-            reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, f84, f88);
+            reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, spriteOffsetXFloat, spriteOffsetYFloat);
             sender = EventSender();
-            reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, f84, f88);
+            reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, spriteOffsetXFloat, spriteOffsetYFloat);
             RegisterForLogicUpdate(1);
             flags50 = static_cast<uint16_t>(flags50 & ~0x0001u);
             goto afterSteps;
@@ -508,16 +508,16 @@ void CManakopter::Slot25()
         goto afterSteps;
     }
 
-    if (field84 > -10 || field88 > -200)
+    if (spriteOffsetX > -10 || spriteOffsetY > -200)
     {
-        /* -5 on field88, then the sender's slot 21 twice (with the words +0x74 and +0x70) */
-        field88 -= 5;
-        const float f84 = static_cast<float>(field84);
-        const float f88 = static_cast<float>(field88);
+        /* -5 on spriteOffsetY, then the sender's slot 21 twice (with the words +0x74 and +0x70) */
+        spriteOffsetY -= 5;
+        const float spriteOffsetXFloat = static_cast<float>(spriteOffsetX);
+        const float spriteOffsetYFloat = static_cast<float>(spriteOffsetY);
         void *sender = EventSender();
-        reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, f84, f88);
+        reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, spriteOffsetXFloat, spriteOffsetYFloat);
         sender = EventSender();
-        reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, f84, f88);
+        reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, spriteOffsetXFloat, spriteOffsetYFloat);
         RegisterForLogicUpdate(1);
         goto afterSteps;
     }
@@ -619,8 +619,8 @@ void CManakopter::Dump(msvc6::OStream &os)
     os << ' ' << static_cast<int>(field78) << ' ';
     os << ' ' << static_cast<int>(field7C) << ' ';
     os << ' ' << static_cast<int>(field80) << ' ';
-    os << ' ' << static_cast<int>(field84) << ' ';
-    os << ' ' << static_cast<int>(field88) << ' ';
+    os << ' ' << static_cast<int>(spriteOffsetX) << ' ';
+    os << ' ' << static_cast<int>(spriteOffsetY) << ' ';
     os << ' ' << static_cast<int>(soundHandle8C) << ' ';
     os << ' ' << static_cast<int>(soundHandle90) << ' ';
 }

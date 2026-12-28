@@ -269,7 +269,7 @@ bool CC_STDCALL RebuiltGuiEngine::CloseDialog(void *, int32_t dialog)
     return true;
 }
 
-/* 0x18807850 (ret 4): RenderGui(): runs the unported renderer 0x18803C70 for all dialogs (-1), always true */
+/* 0x18807850 (ret 4): RenderGui(): runs the renderer 0x18803C70 (GuiRenderDialog::Render) for all dialogs (-1), always true */
 bool CC_STDCALL RebuiltGuiEngine::RenderGui(void *)
 {
     GuiRenderDialog::Render(-1);

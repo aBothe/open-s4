@@ -156,13 +156,13 @@ public:
     /* 0x49B8F0 (thiscall, two stack arguments: the object id and the kind; ret 8): the nearest flagged object of the kind's slot to
        the object's position leaves its slot, takes the id (GiveOwnIdTo) and gets event 1 through slot 20; returns its id, or 0 */
     uint32_t ClaimNearest(uint32_t objectId, int32_t kind);
-    /* 0x49C5D0 (thiscall, two stack arguments: the object id and the plan's word1; ret 8; returns eax): the delivery of a garrison
-       plan. The link word words130[word1] goes to NearestPileInChain (0x41B630, stdcall) with the object's position; when that finds an
+    /* 0x49C5D0 (thiscall, two stack arguments: the object id and the plan's link index; ret 8; returns eax): the delivery of a garrison
+       plan. The link word words130[linkIndex] goes to NearestPileInChain (0x41B630, stdcall) with the object's position; when that finds an
        object (id > 0), the nearest flagged object of the sector (NearestFlagged slot 1 from that object's position) leaves the sector
        (Remove), is added to the found object (CPile::AddEntry with 1 and 2), the object gets virtual slot 41 with the id, and the
        found object gets event 0xB through slot 20 (data0 1, data1 the found id, data2 the object id). Returns the nearest id, or -1
        when a step finds nothing. The original's SEH frame is not reproduced: its unwind action only destroys the local event. */
-    int32_t DeliverNearest(uint32_t objectId, uint32_t word1);
+    int32_t DeliverNearest(uint32_t objectId, uint32_t linkIndex);
 
     /* 0x41B630 (stdcall, three stack arguments: the first pile id, x and y; ret 0xC; ecx unused; static). Walks the pile chain from the id
        (the next id is the word at +0x2A of each pile; 0 ends it). The first object must be a pile (kind 0x10), else the result is 0. A pile
@@ -384,7 +384,7 @@ void CC_THISCALL S4R_CEcoSector_ServeKindQueues(game::ecosector::CEcoSector *sel
 void CC_THISCALL S4R_CEcoSector_LeaveSlot(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49A8D0 (ret 4) */
 int32_t CC_THISCALL S4R_CEcoSector_NearestFlagged(game::ecosector::CEcoSector *self, int32_t slot, int32_t x, int32_t y); /* 0x49B870 (ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoSector_ClaimNearest(game::ecosector::CEcoSector *self, uint32_t objectId, int32_t kind); /* 0x49B8F0 (ret 8) */
-int32_t CC_THISCALL S4R_CEcoSector_DeliverNearest(game::ecosector::CEcoSector *self, uint32_t objectId, uint32_t word1); /* 0x49C5D0 (ret 8) */
+int32_t CC_THISCALL S4R_CEcoSector_DeliverNearest(game::ecosector::CEcoSector *self, uint32_t objectId, uint32_t linkIndex); /* 0x49C5D0 (ret 8) */
 void CC_THISCALL S4R_CEcoSector_AddToBytes358(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DBB0 */
 void CC_THISCALL S4R_CEcoSector_AddAmountByKey398(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DC50 */
 void CC_THISCALL S4R_CEcoSector_AddAmountByKey374(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DD80 */

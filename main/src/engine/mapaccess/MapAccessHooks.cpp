@@ -15,6 +15,10 @@
 #include "engine/mapaccess/MapCatalog.hpp"
 #include "engine/mapaccess/RebuiltMapAccess.hpp"
 #include "engine/mapaccess/MapAccessHooks.hpp"
+#include "engine/mapaccess/MapAccessModel.hpp"
+#include "engine/mapaccess/MapAccessDecoder.hpp"
+#include "engine/mapaccess/MapAccessPackedEncoder.hpp"
+#include "engine/mapaccess/MapAccessPackedDecoder.hpp"
 
 /* ---- the thunks: each keeps the calling convention and the ret N of its original entry ---- */
 namespace {
@@ -128,6 +132,29 @@ const engine::DllHook kHooks[] = {
     {0x19C02E40, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)MapAccessHook_MapCatalog_CopySetup, "MapAccess::MapCatalog::CopySetup"},
     {0x19C02DD0, {0x53, 0x8B, 0x5C, 0x24, 0x14}, (void *)MapAccessHook_MapCatalog_ReadRecords, "MapAccess::MapCatalog::ReadRecords"},
     {0x19C023D0, {0x51, 0x8B, 0x44, 0x24, 0x10}, (void *)MapAccessHook_UnpackInPlace, "MapAccess::UnpackInPlace"},
+    {0x19C02CB0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapCatalog_SetRecordB), "MapAccess::MapCatalog::SetRecordB (0x19C02CB0)"},
+    {0x19C02CD0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapCatalog_SetRecordC), "MapAccess::MapCatalog::SetRecordC (0x19C02CD0)"},
+    {0x19C02CF0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapCatalog_SetRecordA), "MapAccess::MapCatalog::SetRecordA (0x19C02CF0)"},
+    {0x19C02EA0, {0x51, 0x53, 0x8B, 0x5C, 0x24}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapCatalog_ReadSetup), "MapAccess::MapCatalog::ReadSetup (0x19C02EA0)"},
+    {0x19C03060, {0x6A, 0x18, 0xE8, 0xFF, 0x32}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessDecoder_New), "MapAccess::MapAccessDecoder::New (0x19C03060)"},
+    {0x19C03080, {0x8B, 0x44, 0x24, 0x04, 0x8B}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessDecoder_ScratchBufferSize), "MapAccess::MapAccessDecoder::ScratchBufferSize (0x19C03080)"},
+    {0x19C030B0, {0x56, 0x8B, 0x74, 0x24, 0x08}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessDecoder_Delete), "MapAccess::MapAccessDecoder::Delete (0x19C030B0)"},
+    {0x19C039C0, {0x6A, 0xFF, 0x68, 0xC3, 0x67}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessDecoder_Construct), "MapAccess::MapAccessDecoder::Construct (0x19C039C0)"},
+    {0x19C03A50, {0x6A, 0xFF, 0x68, 0xE3, 0x67}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessDecoder_Destruct), "MapAccess::MapAccessDecoder::Destruct (0x19C03A50)"},
+    {0x19C04690, {0x56, 0x57, 0x8B, 0xF1, 0x68}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessModel_AllocateCounts), "MapAccess::MapAccessModel::AllocateCounts (0x19C04690)"},
+    {0x19C046C0, {0x8B, 0x01, 0x50, 0xE8, 0x98}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessModel_FreeCounts), "MapAccess::MapAccessModel::FreeCounts (0x19C046C0)"},
+    {0x19C046D0, {0x8B, 0x4C, 0x24, 0x04, 0x83}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessModel_SortSymbols), "MapAccess::MapAccessModel::SortSymbols (0x19C046D0)"},
+    {0x19C04790, {0x53, 0x55, 0x56, 0x8B, 0x74}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessModel_Rescale), "MapAccess::MapAccessModel::Rescale (0x19C04790)"},
+    {0x19C047F0, {0x6A, 0xFF, 0x68, 0x18, 0x68}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessModel_Construct), "MapAccess::MapAccessModel::Construct (0x19C047F0)"},
+    {0x19C04860, {0x6A, 0xFF, 0x68, 0x38, 0x68}, reinterpret_cast<void *>(engine::mapaccess::S4R_MapAccessModel_Destruct), "MapAccess::MapAccessModel::Destruct (0x19C04860)"},
+    {0x19C04DB0, {0x8B, 0x44, 0x24, 0x08, 0x53}, reinterpret_cast<void *>(S4R_MapAccessPackedEncoder_EmitRun), "MapAccess::MapAccessPackedEncoder::EmitRun (0x19C04DB0)"},
+    {0x19C050C0, {0x8B, 0xC1, 0x56, 0x8B, 0x74}, reinterpret_cast<void *>(S4R_MapAccessPackedEncoder_AddBits), "MapAccess::MapAccessPackedEncoder::AddBits (0x19C050C0)"},
+    {0x19C05130, {0x53, 0x56, 0x8B, 0xF1, 0x57}, reinterpret_cast<void *>(S4R_MapAccessPackedEncoder_Finish), "MapAccess::MapAccessPackedEncoder::Finish (0x19C05130)"},
+    {0x19C05200, {0x6A, 0xFF, 0x68, 0x58, 0x68}, reinterpret_cast<void *>(S4R_MapAccessPackedDecoderTable_Construct), "MapAccess::MapAccessPackedDecoder::Table::Construct (0x19C05200)"},
+    {0x19C05270, {0x6A, 0xFF, 0x68, 0x78, 0x68}, reinterpret_cast<void *>(S4R_MapAccessPackedDecoderTable_Destruct), "MapAccess::MapAccessPackedDecoder::Table::Destruct (0x19C05270)"},
+    {0x19C052D0, {0x6A, 0xFF, 0x68, 0x98, 0x68}, reinterpret_cast<void *>(S4R_MapAccessPackedDecoder_Construct), "MapAccess::MapAccessPackedDecoder::Construct (0x19C052D0)"},
+    {0x19C05340, {0x6A, 0xFF, 0x68, 0xB8, 0x68}, reinterpret_cast<void *>(S4R_MapAccessPackedDecoder_Destruct), "MapAccess::MapAccessPackedDecoder::Destruct (0x19C05340)"},
+    {0x19C053A0, {0x81, 0xEC, 0x64, 0x04, 0x00}, reinterpret_cast<void *>(S4R_MapAccessPackedDecoder_Decode), "MapAccess::MapAccessPackedDecoder::Decode (0x19C053A0)"},
 };
 
 } /* namespace */

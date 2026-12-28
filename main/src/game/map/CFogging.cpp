@@ -230,10 +230,10 @@ void CFogging::SwitchCounterStep()
         return;
     FogRevealNode *head = revealList;
     for (FogRevealNode *n = head->next; n != head; n = n->next)
-        SightRing((int)n->value1, (int)n->value2, 0x23);
+        SightRing((int)n->x, (int)n->y, 0x23);
     FogRevealNode *first = head->next;
     const uint32_t tick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
-    if (first->value3 > tick)
+    if (first->untilTick > tick)
         return;
     first->prev->next = first->next;
     first->next->prev = first->prev;
@@ -465,7 +465,7 @@ bool CC_THISCALL S4R_CFogging_SectorRowsDone(CFogging *self) { return self->Sect
    - the node is appended at the tail of the circular list at revealList (node.next = head, node.prev = old tail,
      head.prev = node, old tail.next = node). The payload is written after the link (+8, +0xC, +0x10 dwords, +0x14 byte)
      and revealCount grows in both cases where the node was allocated. */
-void CFogging::AddRevealRecord(uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level)
+void CFogging::AddRevealRecord(uint32_t x, uint32_t y, uint32_t untilTick, uint32_t level)
 {
     const int local = ::game::CPlayerManager::LocalPlayer();
     const uint32_t owners = game::ai::AIMaskTables::PlayerMasks()[static_cast<uint32_t>(local)];
@@ -493,16 +493,16 @@ void CFogging::AddRevealRecord(uint32_t value1, uint32_t value2, uint32_t value3
         node->prev->next = node;
     }
 
-    node->value1 = value1;
-    node->value2 = value2;
-    node->value3 = value3;
-    node->level  = (uint8_t)level;
+    node->x         = x;
+    node->y         = y;
+    node->untilTick = untilTick;
+    node->level     = (uint8_t)level;
     revealCount++;
 }
 
-void CC_THISCALL S4R_CFogging_AddRevealRecord(CFogging *self, uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level)
+void CC_THISCALL S4R_CFogging_AddRevealRecord(CFogging *self, uint32_t x, uint32_t y, uint32_t untilTick, uint32_t level)
 {
-    self->AddRevealRecord(value1, value2, value3, level);
+    self->AddRevealRecord(x, y, untilTick, level);
 }
 
 /* the save stream (io::stream::CMemStream): its members dispatch through the stream's vtable slots */
@@ -565,10 +565,10 @@ void CFogging::ReadState(void *stream)
                     h->prev = node;
                     node->prev->next = node;
                 }
-                node->value1 = rec[0];
-                node->value2 = rec[1];
-                node->value3 = rec[2];
-                node->level  = (uint8_t)rec[3];
+                node->x         = rec[0];
+                node->y         = rec[1];
+                node->untilTick = rec[2];
+                node->level     = (uint8_t)rec[3];
             }
             revealCount++;
         }
@@ -600,9 +600,9 @@ void CFogging::WriteState(void *stream)
     if (head != NULL) {
         for (FogRevealNode *node = head->next; node != head; node = node->next) {
             uint32_t rec[4];
-            rec[0] = node->value1;
-            rec[1] = node->value2;
-            rec[2] = node->value3;
+            rec[0] = node->x;
+            rec[1] = node->y;
+            rec[2] = node->untilTick;
             rec[3] = node->level;
             STREAM_WRITE_BYTES(stream, rec, 0x10);
         }

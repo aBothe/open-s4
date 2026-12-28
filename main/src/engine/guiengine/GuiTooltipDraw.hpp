@@ -69,6 +69,10 @@ static_assert(offsetof(TooltipDraw::DrawItem, font) == 0x1A, "font at +0x1A");
 static_assert(offsetof(TooltipDraw::DrawItem, mode) == 0x20, "mode at +0x20");
 static_assert(offsetof(TooltipDraw::DrawItem, dirty) == 0x23, "dirty at +0x23");
 
+/* the hook thunk of TooltipDraw::ShowForDialog (0x18808020: thiscall, self in ecx, ret 0, the bool in al), defined at the end
+ * of GuiTooltipDraw.cpp */
+bool CC_THISCALL S4R_TooltipDraw_ShowForDialog(TooltipWidget *self);
+
 } /* namespace engine::guiengine */
 
 #endif
