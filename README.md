@@ -1,4 +1,4 @@
-# S4Rebuild for The Settlers IV Gold (and German Gold+!)
+# ![](./centurion64.png?raw=true) S4Rebuild for The Settlers IV Gold (and German Gold+!)
 
 S4Rebuild makes *The Settlers IV Gold* run properly on a current Windows PC. It is the same game with the same campaigns, rules and savegames, but its graphics now go through OpenGL, it draws crowded maps much faster, and it can use the resolution of your screen.
 
