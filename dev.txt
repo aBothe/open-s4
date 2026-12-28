@@ -1,6 +1,6 @@
 /goal go on with rebuilding the remaining functions except from runtimes/thirdparty libraries. Go on rebuilding/resolving VFUNC calls to direct calls where possible. 
 Replace globals macros by Instance accessors where possible.
-Deduce names for members and locals.
+Deduce names for members and locals. Shared constants should become enums.
 Use as many haiku agents as possible to speed up rebuilding.
 Deepen crash investigations if necessary.
 if decisions are needed, go on with helpers, otherwise with the first.
