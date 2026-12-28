@@ -63,8 +63,9 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
   section constructor 0x595370. 0x588DF0 (a `CFile` constructor) has no caller or pointer in the image, and 0x588C30 is
   called only by it: not ported, member types not known. The addresses marked as game code besides these (0x4D4DDD,
   0x4E58F5, 0x4E62F5, 0x4E6E45, 0x4EA110, 0x41AE7C, 0x46B8D3, 0x4F41C9, 0x4F4106, 0x4E40BC, 0x4E9FA7) start in the middle
-  of a function (they use a frame set up earlier): pieces split off by the gap scan. Not all of their owners were
-  checked. Still unsure, probably containers: 0x405090, 0x40C3B0, 0x46ACE0, 0x46AFA0, 0x488540, 0x4795A0, 0x49E570,
+  of a function (they use a frame set up earlier): pieces split off by the gap scan. Their owners are all hooked (a
+  caller and pointer scan, then the two that are switch cases or catch blocks by hand: `LoadRacePlaylists` 0x4F3C80 and
+  `FileExists` 0x4E3F60). Still unsure, probably containers: 0x405090, 0x40C3B0, 0x46ACE0, 0x46AFA0, 0x488540, 0x4795A0, 0x49E570,
   0x49F9E0, 0x4FC250.
 - **What rebuilt code still calls unhooked** (counted before the two ports above): the STL members above, the XML and config map helpers, 34
   `atexit` destructor stubs of CSupplyPriorityVar, and a few stubs and compiler-generated destructors. Of the 506
