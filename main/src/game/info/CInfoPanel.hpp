@@ -32,8 +32,8 @@ public:
        of the text table, and controls 0x29E and 0x29F get the fixed buffers 0x661720 and 0x66171C. */
     static void RefreshTexts();
 
-    /* 0x55CBC0 (cdecl, no arguments; ret): seven rows of dialog 0x4D. Row k: the record at 0x7949B8 + 12k holds (stat index, valueA,
-       valueB); the record at 0x6019F4 + 12k holds (ctrlA, ctrlB, image control). ctrlA gets font 1 when A > B, else 2; ctrlB gets font 1
+    /* 0x55CBC0 (cdecl, no arguments; ret): seven rows of dialog 0x4D. Row k: the record at 0x7949B8 + 12k holds (stat index, firstValue,
+       secondValue); the record at 0x6019F4 + 12k holds (ctrlA, ctrlB, image control). ctrlA gets font 1 when A > B, else 2; ctrlB gets font 1
        when A < B, else 2. Both get their value as "%u"; the image control gets the image of 0x572190(index)
        with image2 0, and the tooltip ids of the index (the first two dwords of its 20-byte record at 0x6016A4) on it. */
     static void RefreshCountRows();
@@ -50,12 +50,12 @@ public:
     /* the value row k of the seven count rows at 0x7949B8 + 12k: the stat index, value A and value B (the names are guesses from the reads) */
     struct CountRow {
         int32_t index;  /* +0: the stat index (the first word) */
-        int32_t valueA; /* +4 */
-        int32_t valueB; /* +8 */
+        int32_t firstValue; /* +4 */
+        int32_t secondValue; /* +8 */
         static CountRow &At(int32_t k) { return reinterpret_cast<CountRow *>(0x007949B8)[k]; }
     };
     static_assert(sizeof(CountRow) == 12, "CountRow is a 12-byte row");
-    static_assert(offsetof(CountRow, valueB) == 8, "CountRow::valueB");
+    static_assert(offsetof(CountRow, secondValue) == 8, "CountRow::secondValue");
     static_assert(sizeof(CountRowControls) == 12, "CountRowControls is a 12-byte row");
     static_assert(offsetof(CountRowControls, imageCtrl) == 8, "CountRowControls::imageCtrl");
 

@@ -142,9 +142,9 @@ public:
     /* 0x4435D0 (thiscall, no stack arguments; ret 0; returns al): true when one of the five bytes of field194 is not zero, else false */
     bool AnyField194Set();
 
-    /* 0x443400 (thiscall, no stack arguments; ret 0; returns al): round robin over the five bytes of field194, from the index in field17D.
-       The first nonzero byte sets field17C to the entry of the table 0x629460 at that index (1 to 5), moves field17D on past it and returns
-       true. When no byte is nonzero, field17C becomes 0 and the answer is false. */
+    /* 0x443400 (thiscall, no stack arguments; ret 0; returns al): round robin over the five bytes of field194, from the index in kindCursor.
+       The first nonzero byte sets currentKind to the entry of the table 0x629460 at that index (1 to 5), moves kindCursor on past it and returns
+       true. When no byte is nonzero, currentKind becomes 0 and the answer is false. */
     bool TakeNextField194Kind();
 
     /* 0x4435F0 (thiscall, one stack argument: the kind; ret 4; returns al): true when the table 0x629460 holds the kind at an index
@@ -179,9 +179,9 @@ public:
 
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     void     *tableEntry;  /* +0x178: the table entry (a 0x350-byte record), read by slot 5 at +0x1DC; set by slot 7 (SetTableEntry) */
-    uint8_t   field17C;     /* +0x17C: a byte, printed by the dump (int) */
-    uint8_t   field17D;     /* +0x17D: a byte, printed by the dump (int) */
-    uint16_t  field17E;     /* +0x17E: a word, printed by the dump */
+    uint8_t   currentKind;     /* +0x17C: the kind TakeNextField194Kind picked (1 to 5 from table 0x629460), 0 when none; printed by the dump (int) */
+    uint8_t   kindCursor;      /* +0x17D: the round-robin index over the five field194 bytes; printed by the dump (int) */
+    uint16_t  holderId;        /* +0x17E: the id of the holder object (cleared by ReleaseHolder and the slot 11 release); printed by the dump */
     int32_t   field180;     /* +0x180: printed by the dump (unsigned) */
     uint8_t   idsAllocator; /* +0x184: the id vector is a msvc6::Vector<uint16_t> at +0x184 (see msvc6_vector.h): this byte is its
                                allocator object (not read); the vector's first, last and end are the three pointers below */
@@ -197,8 +197,8 @@ public:
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CWorkshopBuildingRole, tableEntry) == 0x178, "tableEntry");
 static_assert(offsetof(CWorkshopBuildingRole, idsAllocator) == 0x184, "idsAllocator");
-static_assert(offsetof(CWorkshopBuildingRole, field17C) == 0x17C, "field17C");
-static_assert(offsetof(CWorkshopBuildingRole, field17E) == 0x17E, "field17E");
+static_assert(offsetof(CWorkshopBuildingRole, currentKind) == 0x17C, "currentKind");
+static_assert(offsetof(CWorkshopBuildingRole, holderId) == 0x17E, "holderId");
 static_assert(offsetof(CWorkshopBuildingRole, field180) == 0x180, "field180");
 static_assert(offsetof(CWorkshopBuildingRole, ids) == 0x188, "ids");
 static_assert(offsetof(CWorkshopBuildingRole, field194) == 0x194, "field194");

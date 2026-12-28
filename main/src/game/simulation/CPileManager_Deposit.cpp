@@ -70,7 +70,7 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
                 ObjectBase *obj = CObjectList::Instance()[pileId];
                 CPile *pile = static_cast<CPile *>(obj);
                 if (obj->CallSlot15() == v && pile->roleType == game::simulation::PileRoleType::AnyWhere) {
-                    int stored = pile->byte47;
+                    int stored = pile->reservedRoomCount;
                     if (static_cast<int>(obj->CallGetHealth()) + stored < game::simulation::CPile::kCapacity) {
                         int room = game::simulation::CPile::kCapacity - stored - static_cast<int>(obj->CallGetHealth());
                         int add = room < remaining ? room : remaining;

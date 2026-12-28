@@ -26,7 +26,7 @@ void RunSlot9(ObjectBase *obj, int value)
 
 }
 
-/* 0x40FCC0. A deco object with buildOver set: when its job (word26) is the last one of its type it is removed, else a new object
+/* 0x40FCC0. A deco object with buildOver set: when its job (graphicsJob) is the last one of its type it is removed, else a new object
    grows at its cell. Any other deco object, when arg's low byte is set, gets the difference to the next job through slot 9. */
 void CDecoObjects::UpdateCell(int cell, int arg)
 {
@@ -41,7 +41,7 @@ void CDecoObjects::UpdateCell(int cell, int arg)
     if (static_cast<uint8_t>(obj->buildOver) != 0) {
         const int width = game::map::Landscape::Get().Size();
         const int x = cell % width;
-        const int job = obj->word26;
+        const int job = obj->graphicsJob;
         const int y = cell / width;
         int lastJob;
         int step;
@@ -69,7 +69,7 @@ void CDecoObjects::UpdateCell(int cell, int arg)
 
     if (static_cast<uint8_t>(arg) == 0)
         return;
-    const int job = obj->word26;
+    const int job = obj->graphicsJob;
     int current;
     int next;
     switch (obj->type) {

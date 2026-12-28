@@ -36,7 +36,7 @@ CInternationalTrader *CInternationalTrader::Construct()
     version08 = 1;
     vtable = kVtable;
     S4R_InitTables4B1190();
-    field04 = -1;
+    tradingPlayer = -1;
     return this;
 }
 
@@ -108,7 +108,7 @@ void CInternationalTrader::Load(void *object, void *stream)
         StreamRead(stream, &n, 4);
         for (int32_t i = 0; i < n; ++i) {
             Entry *const entry = TableBegin()[i];
-            StreamRead(stream, entry->field1C, 9);
+            StreamRead(stream, entry->flagBytes, 9);
 
             int32_t count = 0;
             StreamRead(stream, &count, 4);
@@ -156,7 +156,7 @@ void CInternationalTrader::Save(void *object, void *stream)
 
     for (int32_t i = 0; i < count; ++i) {
         Entry *const entry = TableBegin()[i];
-        StreamWrite(stream, entry->field1C, 9);
+        StreamWrite(stream, entry->flagBytes, 9);
 
         uint32_t sizeA = entry->first.size;
         StreamWrite(stream, &sizeA, 4);
@@ -183,15 +183,15 @@ void CC_STDCALL S4R_CInternationalTrader_Save(void *object, void *stream)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4B1660 / 0x4B1680: the entry table is not checked for the player, nor field1C for the offset (as the original) */
+/* 0x4B1660 / 0x4B1680: the entry table is not checked for the player, nor flagBytes for the offset (as the original) */
 void game::trade::CInternationalTrader::SetFlag(uint32_t player, uint32_t offset, uint8_t value)
 {
-    TableBegin()[player]->field1C[offset] = value;
+    TableBegin()[player]->flagBytes[offset] = value;
 }
 
 void game::trade::CInternationalTrader::ToggleFlag(uint32_t player, uint32_t offset)
 {
-    uint8_t &flag = TableBegin()[player]->field1C[offset];
+    uint8_t &flag = TableBegin()[player]->flagBytes[offset];
     flag = (flag == 0) ? 1 : 0;
 }
 
@@ -208,7 +208,7 @@ void CC_STDCALL S4R_CInternationalTrader_ToggleFlag(uint32_t player, uint32_t of
 /* 0x4B16B0 (stdcall; ret 8; eax = the flag byte in al, the offset kept in the upper 24 bits) */
 uint32_t game::trade::CInternationalTrader::GetFlag(uint32_t player, uint32_t offset)
 {
-    const uint8_t flag = TableBegin()[player]->field1C[offset];
+    const uint8_t flag = TableBegin()[player]->flagBytes[offset];
     return (offset & 0xFFFFFF00u) | flag;
 }
 
@@ -234,15 +234,15 @@ void FreeStorage(uint32_t block)
 } /* namespace */
 
 /* 0x4B0B10 (thiscall, one argument: the object, a building of kind 8, or null; ret 4; returns al). Listing:
-   - a null object: 0. The player of the object (byte +0x20 >> 4) is compared with field04 (the trader's player); when they
+   - a null object: 0. The player of the object (byte +0x20 >> 4) is compared with tradingPlayer (the trader's player); when they
      differ the result is 1 and nothing else runs.
-   - the first entry is table[field04] (the table at 0x794F24); when it is null the result is 0.
+   - the first entry is table[tradingPlayer] (the table at 0x794F24); when it is null the result is 0.
    - S4R_CollectByKey4B1C50 (entry, the vector, the object) gathers the 8-byte pairs. When the vector's begin is null or its size
      has no bits above 2 (no pair), the storage is freed and the result is 1.
    - when S4R_TableFlagOr1C24(player) answers nonzero (its al is tested), 0x441EA0 runs on the object's role with the second
      dword of every pair.
    - the loop from index 1 (index 0 is never visited) runs while the index is below the table's count and nothing is matched:
-     an entry with index != entry0.field18, entry0.field1C[index] set, and entry_index.field1C[player of the object] set, is
+     an entry with index != entry0.skippedIndex, entry0.flagBytes[index] set, and entry_index.flagBytes[player of the object] set, is
      matched by S4R_FindMatchedId4B0CF0 (entry0, entry_index, object); a nonzero id ends the loop.
    - on a match: 0x4419E0 (the role, the id), 0x43E750 (the role, the object, 1), then the object of the id (from the object list)
      must be kind 8 to supply its role, which gets 0x4419E0 (the role, the object's id). A non-building id leaves a null object, and
@@ -255,10 +255,10 @@ bool CInternationalTrader::ReleaseObject(game::simulation::ObjectBase *object)
     if (object == nullptr)
         return false;
     const uint32_t player = object->Player();
-    if (static_cast<uint32_t>(field04) != player)
+    if (static_cast<uint32_t>(tradingPlayer) != player)
         return true;
 
-    Entry *const entry0 = TableBegin()[field04];
+    Entry *const entry0 = TableBegin()[tradingPlayer];
     if (entry0 == nullptr)
         return false;
 
@@ -273,7 +273,7 @@ bool CInternationalTrader::ReleaseObject(game::simulation::ObjectBase *object)
         return true;
     }
 
-    if ((S4R_TableFlagOr1C24(static_cast<uint32_t>(field04)) & 0xFFu) != 0) {
+    if ((S4R_TableFlagOr1C24(static_cast<uint32_t>(tradingPlayer)) & 0xFFu) != 0) {
         for (uint32_t at = pairs.begin; at != pairs.end; at += 8) {
             const uint32_t second = PairAt(at)[1];
             reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(role)->UpdateShortfallForIndex(second);
@@ -288,9 +288,9 @@ bool CInternationalTrader::ReleaseObject(game::simulation::ObjectBase *object)
         const int32_t count = static_cast<int32_t>(reinterpret_cast<uintptr_t>(TableEnd()) - reinterpret_cast<uintptr_t>(table)) >> 2;
         if (index >= static_cast<uint32_t>(count))
             break;
-        if (index != static_cast<uint32_t>(entry0->field18) && entry0->field1C[index] != 0) {
+        if (index != static_cast<uint32_t>(entry0->skippedIndex) && entry0->flagBytes[index] != 0) {
             Entry *const entryIndex = table[index];
-            if (entryIndex->field1C[player] != 0) {
+            if (entryIndex->flagBytes[player] != 0) {
                 matched = S4R_FindMatchedId4B0CF0(reinterpret_cast<uint8_t *>(entry0), reinterpret_cast<uint8_t *>(entryIndex),
                                                   reinterpret_cast<uint8_t *>(object));
                 if (matched != 0)

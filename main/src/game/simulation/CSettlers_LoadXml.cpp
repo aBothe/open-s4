@@ -2,7 +2,7 @@
    eax is not read). Loads GameData\settlerValues.xml into the settler type table (0x72E148, 44-byte entries, index = type + 70 * race)
    and then the default race entries and the global tables.
 
-   1. Returns at once when the byte at +0x1A is 1 (the low byte of word1A). Reads the file through 0x58A8C0; a null buffer returns at once.
+   1. Returns at once when the byte at +0x1A (settlerValuesLoadGuard) is 1. Reads the file through 0x58A8C0; a null buffer returns at once.
    2. Parses through io/xml/AdvXmlBridge.h. A parse error throws CBBFileException(3, the file name) after the trace line.
    3. Each child of the root is a type element: its "id" gives the type index (the name-value map of NameValueMapHolder, 0x48FE80).
    4. Each child of a type element is a record: k = the config value (virtual slot 8) of the record's "id"; its entry is
@@ -306,8 +306,7 @@ void SetTableGlobals()
 /* 0x00456610 (thiscall, no arguments; ret 0): see the header of this file. */
 void CSettlers::LoadXml()
 {
-    /* the flag byte at +0x1A (the low byte of word1A) */
-    if (static_cast<uint8_t>(word1A) == 1) {
+    if (settlerValuesLoadGuard == 1) {
         return;
     }
 

@@ -15,7 +15,7 @@ namespace game::statistics {
 struct PlayerCounterRecord {
     uint32_t flags00;        /* +0x00: bit 0 is set when a coded value of the record changes (its use is not known) */
     EncodedMana mana04;      /* +0x04: the mana of the priests */
-    uint32_t valueB08;       /* +0x08: the second coded value (StatValueB, XOR 0x17A65B3C) */
+    uint32_t statValueB;       /* +0x08: the second coded value (StatValueB, XOR 0x17A65B3C) */
     uint32_t reserved0C;     /* +0x0C: not used by the code that is rebuilt (its use is not known) */
     uint32_t slot10[8];      /* +0x10: the slot words (spell costs of CastSpell; coded with the key of the slot) */
     uint32_t spellCount30[8]; /* +0x30: the counters of the spells (CastSpell adds one to the spell's entry) */
@@ -38,7 +38,7 @@ struct PlayerCounterRecord {
 
 static_assert(sizeof(PlayerCounterRecord) == 0x90, "PlayerCounterRecord is 0x90 bytes");
 static_assert(offsetof(PlayerCounterRecord, mana04) == 0x04, "PlayerCounterRecord::mana04");
-static_assert(offsetof(PlayerCounterRecord, valueB08) == 0x08, "PlayerCounterRecord::valueB08");
+static_assert(offsetof(PlayerCounterRecord, statValueB) == 0x08, "PlayerCounterRecord::statValueB");
 static_assert(offsetof(PlayerCounterRecord, slot10) == 0x10, "PlayerCounterRecord::slot10");
 static_assert(offsetof(PlayerCounterRecord, spellCount30) == 0x30, "PlayerCounterRecord::spellCount30");
 static_assert(offsetof(PlayerCounterRecord, cache50) == 0x50, "PlayerCounterRecord::cache50");

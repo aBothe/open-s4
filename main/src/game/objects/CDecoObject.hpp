@@ -54,11 +54,11 @@ public:
        save: the record of 0x470B10 (the object's base part), then the version 1 and the buildOver bool. */
     void SaveInterface(msvc6::OStream &stream);
     /* 0x40DC20 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save of a deco object: SaveInterface, then the
-       version 1, flag48, flag49 (bools), byte4A (an int) and word4C (an unsigned short). Each field is a space, the value, a space. */
+       version 1, playingForward, flag49 (bools), frameCount (an int) and lastTick (an unsigned short). Each field is a space, the value, a space. */
     void Save(msvc6::OStream &stream);
     /* 0x40DB70 (thiscall, one argument: the stream; ret 4): the load of a deco object (the reverse of Save). The interface's
        load 0x40D910 (not rebuilt, called by address) reads the base part; then the version (must be 1; else the object is
-       destructed and the CBBException thrown) and flag48, flag49, byte4A and word4C. */
+       destructed and the CBBException thrown) and playingForward, flag49, frameCount and lastTick. */
     void Load(msvc6::IStream &stream);
     /* 0x40D910 (thiscall, one argument: the stream; ret 4): the interface's load (vtable 0x5C24AC): the base part (IAnimatedEntity::LoadBase,
        0x4709C0), the version 1 and the buildOver bool. Returns the object. */
@@ -76,10 +76,11 @@ public:
        of the object: the time difference of the word at +0x4C moves the counter at +0x24 by the period at +0x4A and the flags
        at +0x48 and +0x49, then the event 0x5864E0 and the globals 0x732F60, 0x732CAE and 0x732F62 are set. Returns 0x732C98 in
        eax (0x40DE68), so the result is a pointer. Names are guesses. */
-    /* 0x40DD80 (virtual slot 5): the step of the animation by the elapsed ticks, then the image */
+    /* 0x40DD80 (virtual slot 5): the step of the animation by the elapsed ticks, then the image. The name of the frame fields
+       (animationFrame, frameCount, playingForward) is a guess from the walk in StepAndDraw */
     DrawRecord *StepAndDraw();
     /* the steps that the slot 5 of the other still objects (hive, mushroom, plant, shadow herb, tree, stone) shares with it:
-       the frame advances by the ticks since the last step, unless the object holds it; then the image of the job word26 goes to
+       the frame advances by the ticks since the last step, unless the object holds it; then the image of graphicsJob goes to
        the draw record with its kind, no selection mark and the visibility */
     void AdvanceAnimation(bool running);
     DrawRecord *DrawImage(uint8_t drawKind, uint32_t frame, int direction);
@@ -99,12 +100,12 @@ public:
        Construct(id), the deco fields, the position (y in the high word, x in the low word) and the cell word of (x, y). Returns the object. */
     CDecoObject *InterfaceConstruct(const uint8_t *record, int id, int x, int y);
 
-    uint8_t  byte24;     /* +0x24: zeroed by the interface's constructor (the meaning is not known) */
+    uint8_t  animationFrame;  /* +0x24: the frame of the image; AdvanceAnimation and StepAndDraw move it modulo frameCount (zeroed by the interface's constructor) */
     uint8_t  byte25;     /* +0x25: zeroed by the interface's constructor */
-    uint16_t word26;     /* +0x26: zeroed by the interface's constructor */
+    uint16_t graphicsJob;     /* +0x26: the first job of the object's type (ConstructDeco); DrawImage passes it to the image lookup 0x5864E0 */
     uint16_t word28;     /* +0x28: zeroed by the interface's constructor */
     uint16_t word2A;     /* +0x2A: zeroed by the interface's constructor */
-    uint32_t dword2C;    /* +0x2C: zeroed by the interface's constructor */
+    uint32_t lastStepTick;    /* +0x2C: the tick of the last AdvanceAnimation (zeroed by the interface's constructor) */
     int      logicUpdateSlot;    /* +0x30: -1 when constructed (the object manager's answer, see ObjectBase::RegisterForLogicUpdate) */
     uint8_t  byte34;     /* +0x34: the low byte of the id given to the constructor */
     uint8_t  pad35[0x38 - 0x35];
@@ -114,28 +115,29 @@ public:
     uint8_t  pad44[0x44 - 0x44];
     BuildOverRule buildOver; /* +0x44: see BuildOverRule */
     uint8_t  pad45[0x48 - 0x45];
-    uint8_t  flag48;     /* +0x48: a bool the load (0x40DB70) reads */
-    uint8_t  flag49;     /* +0x49: a bool the load (0x40DB70) reads */
-    uint8_t  byte4A;     /* +0x4A: a byte the load (0x40DB70) reads */
-    uint8_t  byte4B;     /* +0x4B: a byte the debug dump writes between byte4A and word4C (CPlant.cpp) */
-    uint16_t word4C;     /* +0x4C: a word the load (0x40DB70) reads */
+    uint8_t  playingForward;  /* +0x48: a bool the load (0x40DB70) reads; StepAndDraw clears it at the top of the ping-pong and sets it at the bottom */
+    uint8_t  flag49;          /* +0x49: a bool the load (0x40DB70) reads; 1 selects the ping-pong frame walk in StepAndDraw. The derived classes (CTree, CPlant, CMushroom, CShadowHerb, CHive) use the same byte as a growth-stage index, so the name stays */
+    uint8_t  frameCount;      /* +0x4A: the frame count of the job (the low byte of S4R_GfxObjectFrames); the modulo of the frame walk */
+    uint8_t  byte4B;     /* +0x4B: a byte the debug dump writes between frameCount and lastTick (CPlant.cpp) */
+    uint16_t lastTick;        /* +0x4C: the low word of the tick of the last StepAndDraw (the load 0x40DB70 reads it) */
 };
 
-static_assert(offsetof(CDecoObject, byte24) == 0x24, "byte24");
-static_assert(offsetof(CDecoObject, word26) == 0x26, "word26");
+static_assert(offsetof(CDecoObject, animationFrame) == 0x24, "animationFrame");
+static_assert(offsetof(CDecoObject, graphicsJob) == 0x26, "graphicsJob");
 static_assert(offsetof(CDecoObject, word28) == 0x28, "word28");
 static_assert(offsetof(CDecoObject, word2A) == 0x2A, "word2A");
-static_assert(offsetof(CDecoObject, dword2C) == 0x2C, "dword2C");
+static_assert(offsetof(CDecoObject, lastStepTick) == 0x2C, "lastStepTick");
 static_assert(offsetof(CDecoObject, logicUpdateSlot) == 0x30, "logicUpdateSlot");
 static_assert(offsetof(CDecoObject, byte34) == 0x34, "byte34");
 static_assert(offsetof(CDecoObject, elementsBegin) == 0x38, "elementsBegin");
 static_assert(offsetof(CDecoObject, elementsEnd) == 0x3C, "elementsEnd");
 static_assert(offsetof(CDecoObject, elementsLimit) == 0x40, "elementsLimit");
 static_assert(offsetof(CDecoObject, buildOver) == 0x44, "buildOver");
-static_assert(offsetof(CDecoObject, flag48) == 0x48, "flag48");
-static_assert(offsetof(CDecoObject, byte4A) == 0x4A, "byte4A");
+static_assert(offsetof(CDecoObject, playingForward) == 0x48, "playingForward");
+static_assert(offsetof(CDecoObject, flag49) == 0x49, "flag49");
+static_assert(offsetof(CDecoObject, frameCount) == 0x4A, "frameCount");
 static_assert(offsetof(CDecoObject, byte4B) == 0x4B, "byte4B");
-static_assert(offsetof(CDecoObject, word4C) == 0x4C, "word4C");
+static_assert(offsetof(CDecoObject, lastTick) == 0x4C, "lastTick");
 
 }
 

@@ -202,18 +202,18 @@ uint32_t CAIScripting::NewSquad()
     return ai->CallEvent(0x1Cu, kind, a, static_cast<int32_t>(packed));
 }
 
-/* the flag of one AI slot: the slot's value4 (0x805F4C + slot * 0x17C) gets the bit set when the flag is 0, else it is
+/* the flag of one AI slot: the slot's flagBits (0x805F4C + slot * 0x17C) gets the bit set when the flag is 0, else it is
    cleared; the result is the address of that dword. The slot must be 1..8 (else eax is the value). */
 namespace {
 uint32_t SetSlotFlagBit(int32_t slotIndex, int32_t value, uint32_t bit)
 {
     auto &slot = game::ai::CAIPlayerSlotTable::Instance().slots[slotIndex];
     if (value == 0) {
-        slot.value4 |= bit;
+        slot.flagBits |= bit;
     } else {
-        slot.value4 &= ~bit;
+        slot.flagBits &= ~bit;
     }
-    return reinterpret_cast<uint32_t>(&slot.value4);
+    return reinterpret_cast<uint32_t>(&slot.flagBits);
 }
 }
 
@@ -332,7 +332,7 @@ uint32_t CAIScripting::AttackNow()
 }
 
 /* 0x50FB40 (Lua SetFlagBits, cdecl, ret 0): HasPlayer, else the raw eax. Then argument 2 (the value) is read. A player out
-   of 1..8 gives the value; else value4 of that slot gets the value ORed in (no bit test), and the value is the result. */
+   of 1..8 gives the value; else flagBits of that slot gets the value ORed in (no bit test), and the value is the result. */
 uint32_t CAIScripting::SetFlagBits()
 {
     const int32_t player = ReadFirstArg();
@@ -346,11 +346,11 @@ uint32_t CAIScripting::SetFlagBits()
         return value;
     }
     auto &slot = game::ai::CAIPlayerSlotTable::Instance().slots[player];
-    slot.value4 |= value;
+    slot.flagBits |= value;
     return value;
 }
 
-/* 0x50FBA0 (Lua ClearFlagBits, cdecl, ret 0): as SetFlagBits, but value4 gets the complement of the value ANDed in, and
+/* 0x50FBA0 (Lua ClearFlagBits, cdecl, ret 0): as SetFlagBits, but flagBits gets the complement of the value ANDed in, and
    the complement is the result. A player out of 1..8 gives the value itself. */
 uint32_t CAIScripting::ClearFlagBits()
 {
@@ -366,7 +366,7 @@ uint32_t CAIScripting::ClearFlagBits()
     }
     const uint32_t complement = ~value;
     auto &slot = game::ai::CAIPlayerSlotTable::Instance().slots[player];
-    slot.value4 &= complement;
+    slot.flagBits &= complement;
     return complement;
 }
 

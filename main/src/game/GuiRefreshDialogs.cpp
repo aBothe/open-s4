@@ -1,6 +1,6 @@
 /* game/GuiRefreshDialogs.cpp - GUI refresh functions of the sidebar bars, the eye catcher bar, the goods statistic and the dialogs
    0x35, 0x36, 0x37 and 0x2E (see GuiRefreshDialogs.hpp). The record owners are game::info::CAddVehicleBarInfo (entries at +8, four bytes
-   each: kind, count, byte02, byte03), CEyeCatcherBarInfo (entries of 16 bytes at +8: id, value1, value2, flags) and CGoodsStatisticInfo
+   each: kind, count, byte02, byte03), CEyeCatcherBarInfo (entries of 16 bytes at +8: id, finishedCount, underConstructionCount, flags) and CGoodsStatisticInfo
    (+8 flag, pairs at +0xC). The dialog rows and art records are global tables of the original; their names are guesses from the use.
    The GUI engine is GuiEngine2 (IGuiEngine); the texts come from CTextManager (null: nothing for 0x554030). */
 #include "s4.h"
@@ -417,9 +417,9 @@ void CC_CDECL S4R_SetEyeCatcherFlagTexts(int32_t index, bool blank)
     int32_t thirdDisplayedValue = 0;
     if (!blank) {
         const CEyeCatcherBarInfo::Entry &entry = CEyeCatcherBarInfo::Instance().entries[index];
-        firstDisplayedValue = static_cast<int8_t>(entry.flag0C);
-        secondDisplayedValue = static_cast<int8_t>(entry.flag0D);
-        thirdDisplayedValue = static_cast<int8_t>(entry.flag0E);
+        firstDisplayedValue = static_cast<int8_t>(entry.firstDisplayedValue);
+        secondDisplayedValue = static_cast<int8_t>(entry.secondDisplayedValue);
+        thirdDisplayedValue = static_cast<int8_t>(entry.thirdDisplayedValue);
     }
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
@@ -441,7 +441,7 @@ void CC_CDECL S4R_RefreshEyeCatcherTexts(void)
         const CEyeCatcherBarInfo::Entry &entry = bar.entries[i];
         const uint32_t k = entry.id - 0x40;
         if (k < 12)
-            S4R_SetRowValueTexts(static_cast<int32_t>(entry.value1), static_cast<int32_t>(entry.value2),
+            S4R_SetRowValueTexts(static_cast<int32_t>(entry.finishedCount), static_cast<int32_t>(entry.underConstructionCount),
                                  kEyeCatcherControls[k][0], kEyeCatcherControls[k][1]);
     }
 }

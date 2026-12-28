@@ -73,7 +73,7 @@ void CProductionPileRole::Attach(game::simulation::CPile *pile)
    +0x46 is at least 2, the cell's record target gets the pile through 0x49D980. The pile's task is then set to 0x1F. */
 void CProductionPileRole::ProduceStep(game::simulation::CPile *pile)
 {
-    int spare = pile->amountByte - pile->byte46;
+    int spare = pile->amountByte - pile->claimedItemCount;
     if (spare >= 2) {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
         unsigned id = game::map::Landscape::Get().TileIds()[cell];

@@ -62,7 +62,7 @@ struct DrawRecord {
         SetVisibility(flags);
     }
 
-    uint32_t    word00;            /* +0x00: the castle puts word20 back here after the military step */
+    uint32_t    word20Backup;            /* +0x00: the castle puts word20 back here after the military step */
     char        pad04[0x0C - 0x04];
     uint32_t    word0C;            /* +0x0C: cleared by the vehicles' sprite step */
     char        pad10[0x14 - 0x10];

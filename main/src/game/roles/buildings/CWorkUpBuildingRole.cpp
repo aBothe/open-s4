@@ -63,7 +63,7 @@ bool CWorkUpBuildingRole::AllIdsAmountAboveByte46(game::simulation::ObjectBase *
     const int count = ListCount();
     for (unsigned i = 0; i < static_cast<unsigned>(count); ++i) {
         const game::simulation::CPile *pile = static_cast<const game::simulation::CPile *>(CObjectList::Instance()[idsBegin[i]]);
-        if (!(pile->amountByte > pile->byte46))
+        if (!(pile->amountByte > pile->claimedItemCount))
             result = false;
     }
     return result;
@@ -142,7 +142,7 @@ void game::roles::buildings::CWorkUpBuildingRole::StepAndDraw(game::simulation::
     StoreBaseImages(record, player);
     StoreTargetImage(record.targets[0]);
     game::simulation::DrawRecord::PileImage *next = record.piles;
-    AddObjectRecord(word17E, next);
+    AddObjectRecord(fallbackObjectId, next);
     AddListedRecords(idsBegin, idsEnd, next);
 }
 
@@ -171,16 +171,16 @@ int CWorkUpBuildingRole::FindIdSlot13(int value)
     return FindListedId(value, id) ? id : 0;
 }
 
-/* 0x4446A0 (thiscall, one argument: the value; ret 4): slot 14. Without a match (0x4446F2) the object of the id in word17E
+/* 0x4446A0 (thiscall, one argument: the value; ret 4): slot 14. Without a match (0x4446F2) the object of the id in fallbackObjectId
    is asked the same way; its id is the answer when it gives the value, else 0. No null check, as the original. */
 int CWorkUpBuildingRole::FindIdSlot14(int value)
 {
     int id;
     if (FindListedId(value, id))
         return id;
-    game::simulation::ObjectBase *main = CObjectList::Instance()[word17E];
+    game::simulation::ObjectBase *main = CObjectList::Instance()[fallbackObjectId];
     int answer = static_cast<int>(main->CallSlot15());            /* WORKUP_OBJECT_VSLOT_15 (ObjectBase slot 15) */
-    return answer == value ? word17E : 0;
+    return answer == value ? fallbackObjectId : 0;
 }
 
 /* 0x444970 (thiscall, two arguments: the flag, one unused; ret 8) */
@@ -270,10 +270,10 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot22(game::simulation::Objec
         answers[i].slot15 = WorkUpSlot15Of(CObjectList::Instance()[idsBegin[i]]);
     }
 
-    if (word17E != 0) {
-        game::simulation::ObjectBase *found = CObjectList::Instance()[word17E];
+    if (fallbackObjectId != 0) {
+        game::simulation::ObjectBase *found = CObjectList::Instance()[fallbackObjectId];
         info.target.slot10 = WorkUpSlot10Of(found);
-        info.target.slot15 = WorkUpSlot15Of(CObjectList::Instance()[word17E]);
+        info.target.slot15 = WorkUpSlot15Of(CObjectList::Instance()[fallbackObjectId]);
     }
 
     engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
@@ -322,7 +322,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot3(game::simulation::Object
         obj->RegisterForLogicUpdate(0x1F);
         return;
     }
-    game::simulation::ObjectBase *waiting = CObjectList::Instance()[word17E];
+    game::simulation::ObjectBase *waiting = CObjectList::Instance()[fallbackObjectId];
     const int32_t answer = static_cast<int32_t>(waiting->CallGetHealth()); /* a full eax: cmp with 8, signed */
     if (answer >= game::simulation::CPile::kCapacity || !AllIdsAmountAboveByte46(obj)) {
         obj->RegisterForLogicUpdate(0x1F);
@@ -421,7 +421,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot6(game::simulation::Object
 {
     RoleBaseInit(this, obj);
     byte17C = 0;
-    word17E = 0;
+    fallbackObjectId = 0;
     idsEnd = idsBegin;
 
     const uint8_t *tbl = reinterpret_cast<const uint8_t *>(tableEntry);
@@ -449,7 +449,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot6(game::simulation::Object
 
         int8_t kind = static_cast<int8_t>(item[0x3F]);
         if (kind == 0)
-            word17E = static_cast<uint16_t>(id);
+            fallbackObjectId = static_cast<uint16_t>(id);
         else if (kind == 1)
             InsertOneWord(&idsAllocator, idsEnd, id);
     }
@@ -521,7 +521,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Dump(msvc6::OStream &os)
     game::roles::IBuildingRole::Dump(os);
     os << ' '; os << 2u; os << ' ';
     os << ' '; os << static_cast<int>(byte17C); os << ' ';
-    os << ' '; os << word17E; os << ' ';
+    os << ' '; os << fallbackObjectId; os << ' ';
     const uint32_t count = WorkUpListCount(idsBegin, idsEnd);
     os << ' '; os << static_cast<unsigned>(count); os << ' ';
     for (uint32_t i = 0; i < count; ++i) {
@@ -568,7 +568,7 @@ game::roles::buildings::CWorkUpBuildingRole *game::roles::buildings::CWorkUpBuil
     } else {
         game::persistence::ThrowInvalidEntityVersion();
     }
-    stream >> (&word17E);
+    stream >> (&fallbackObjectId);
 
     uint32_t count = 0;
     stream >> (&count);

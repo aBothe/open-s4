@@ -25,7 +25,9 @@ public:
     util::BlockPool pool;
     /* +0x18: the settler count of the lookup 0x4551D0 (AddSettler): raised by each add, the add is refused at 0x7FFF */
     uint16_t settlerCount;
-    uint16_t word1A;                 /* +0x1A: not read by the rebuilt code */
+    /* +0x1A: the guard of LoadXml (0x456610 returns at once when this byte is 1). Only the constructor (stores 0) and LoadXml
+       touch it; the sweep of .text found no store of 1, so the guard never trips in the original. */
+    uint8_t settlerValuesLoadGuard;
     /* +0x1C, +0x988, +0x12F4: three tables of 9 rows x 67 columns (Lookup reads the first; the save writes all three) */
     uint32_t grids[3][9 * 67];
 
@@ -153,6 +155,7 @@ public:
 
 static_assert(offsetof(CSettlers, pool) == 0x00, "pool");
 static_assert(offsetof(CSettlers, settlerCount) == 0x18, "settlerCount");
+static_assert(offsetof(CSettlers, settlerValuesLoadGuard) == 0x1A, "settlerValuesLoadGuard");
 static_assert(offsetof(CSettlers, grids) == 0x1C, "grids");
 static_assert(sizeof(CSettlers) == 0x1C + 3 * 9 * 67 * 4, "three grids of 9 x 67 dwords");
 

@@ -1018,7 +1018,7 @@ void CCart::ApplyCurrentRecord()
         if (!CountersWithinLimits()) {
             kindByte = 0x11;
         } else {
-            kindByte = typeData->byte24;
+            kindByte = typeData->kindAfterWalk;
             walker->SetPosition(game::map::MapPosition(pos), 0);
         }
     } else if (kindByte != 0x11) {
@@ -2213,9 +2213,9 @@ void CCart::Dump(msvc6::OStream &os)
     DumpInt(os, planByteD6);
     DumpInt(os, limitD7);                       /* +0xD7 */
     DumpInt(os, valueDC);
-    DumpInt(os, byte74);
+    DumpInt(os, kind7CountStart);
     DumpInt(os, count75);
-    DumpInt(os, byte76);
+    DumpInt(os, kind14CountStart);
     DumpInt(os, count77);
     DumpWord(os, countedDeliveries);
     DumpWord(os, deliveryTarget);
@@ -2334,9 +2334,9 @@ game::simulation::CCart *game::simulation::CCart::ConstructForLoad(msvc6::IStrea
     planByteD6 = readByte();
     limitD7 = readByte();
     stream >> (&valueDC);
-    byte74 = readByte();
+    kind7CountStart = readByte();
     count75 = readByte();
-    byte76 = readByte();
+    kind14CountStart = readByte();
     count77 = readByte();
     stream >> (&countedDeliveries);
     stream >> (&deliveryTarget);

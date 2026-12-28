@@ -245,7 +245,7 @@ void CEcoSector::ServeKindQueues()
                         const uint32_t target = reinterpret_cast<SlotIntFn>(VFUNC(role, 16))(role, static_cast<uint32_t>(kind));
                         ObjectBase *targetObject = CObjectList::Instance()[target];
                         /* the original reads byte +0x47 before it calls slot 10 */
-                        const int32_t pileBytes = static_cast<int32_t>(reinterpret_cast<game::simulation::CPile *>(targetObject)->byte47);
+                        const int32_t pileBytes = static_cast<int32_t>(reinterpret_cast<game::simulation::CPile *>(targetObject)->reservedRoomCount);
                         const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(static_cast<void *>(targetObject), 10))(targetObject);
                         if (slot10 + pileBytes < 8 && target != 0) {
                             if (ProduceEntry(bestPile, target)) {

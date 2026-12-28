@@ -153,7 +153,7 @@ void game::simulation::CCatapult::LoadFromNeighbourPile()
     }
     game::simulation::ObjectBase *pileObj = game::simulation::CObjectList::Instance()[id];
     game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(pileObj);
-    const int32_t freeCount = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
+    const int32_t freeCount = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->claimedItemCount);
     const int32_t constant = CallConstantFour();
     int32_t take = constant * freeCount;
     const int32_t room = static_cast<int32_t>(capacity) - static_cast<int32_t>(ammoCount);
@@ -487,7 +487,7 @@ void game::simulation::CCatapult::Slot36()
         }
         lastTickD0 = edi;
     }
-    const bool reached = edi >= dword70;
+    const bool reached = edi >= readyAtTick;
     const uint8_t slotResult = static_cast<uint8_t>(CallHasByte6B());
     uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
     if (this->HasNoFlag(ObjectFlags::Held)) {

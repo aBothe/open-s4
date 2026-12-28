@@ -90,7 +90,7 @@ public:
     int FindIdSlot13(int value);
 
     /* 0x4446A0 (slot 14) (thiscall, one argument: the value; ret 4): the first id of the list whose object answers slot 15
-       with the value; with no match, or a null list, the id in word17E when its object (read without a null check) answers
+       with the value; with no match, or a null list, the id in fallbackObjectId when its object (read without a null check) answers
        the value, else 0 */
     int FindIdSlot14(int value);
 
@@ -119,7 +119,7 @@ public:
     /* the fields after IBuildingRole (0x178 bytes), offsets of the original; the object's layout past the names is not known */
     void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
     uint8_t  byte17C;         /* +0x17C: cleared by the setup (slot 6), printed by the debug dump */
-    uint16_t word17E;         /* +0x17E: printed by the debug dump */
+    uint16_t fallbackObjectId;         /* +0x17E: printed by the debug dump */
     uint8_t   idsAllocator;   /* +0x180: the allocator byte of the id vector (the vector's object starts here); never read */
     uint8_t   pad181[3];      /* +0x181: padding of the allocator object */
     uint16_t *idsBegin;       /* +0x184: the list of object ids (uint16 each), begin; freed by the destructor body */
@@ -135,7 +135,7 @@ public:
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CWorkUpBuildingRole, tableEntry) == 0x178, "tableEntry");
 static_assert(offsetof(CWorkUpBuildingRole, byte17C) == 0x17C, "byte17C");
-static_assert(offsetof(CWorkUpBuildingRole, word17E) == 0x17E, "word17E");
+static_assert(offsetof(CWorkUpBuildingRole, fallbackObjectId) == 0x17E, "fallbackObjectId");
 static_assert(offsetof(CWorkUpBuildingRole, idsAllocator) == 0x180, "idsAllocator");
 static_assert(offsetof(CWorkUpBuildingRole, idsBegin) == 0x184, "idsBegin");
 static_assert(offsetof(CWorkUpBuildingRole, idsEnd) == 0x188, "idsEnd");

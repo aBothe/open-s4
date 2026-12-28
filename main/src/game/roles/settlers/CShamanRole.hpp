@@ -58,7 +58,7 @@ public:
     /* 0x459FC0 (slot 14, thiscall, two arguments: the object and the event; ret 8): the goal event (the event's type at
        +4, its data at +0xC). See CShamanRole.cpp */
     void GoalEvent(void *object, int *event);
-    /* 0x45B710 (slot 3, thiscall, one argument: the settler; ret 4): the goal entry of the walk and field50. See CShamanRole.cpp */
+    /* 0x45B710 (slot 3, thiscall, one argument: the settler; ret 4): the goal entry of the walk and goalRecord. See CShamanRole.cpp */
     /* 0x45BE40 (slot 8, thiscall, one argument: the settler; ret 4): the job update by the state. See CShamanRole.cpp */
     /* 0x45D060 (slot 27, stdcall, one argument: the settler; ret 4; returns the code 0x5C, 0x5D, 0x5E, 0x5F or 1 by the goal word): see CShamanRole.cpp */
     static int GoalWordCode(game::simulation::ObjectBase *settler);
@@ -105,7 +105,7 @@ public:
 
     /* 0x45A050 (slot 3 of the second base's vtable 0x5C9390; on the sub-object this + 0x30; three arguments: the settler, the target
        id, one unused; ret 0xC; returns eax). Runs on the primary object here (the thunk passes it). The sub-object's fields are
-       the primary's: its goalState (+0x6C, the sub's +0x3C), field50 (+0x50), goalEntry (+0x60), goalFlyingId (+0x64). See the .cpp
+       the primary's: its goalState (+0x6C, the sub's +0x3C), goalRecord (+0x50), goalEntry (+0x60), goalFlyingId (+0x64). See the .cpp
        for the steps and the value returned. */
     uint32_t SecondarySlot3(game::simulation::ObjectBase *settler, uint32_t targetId);
 
@@ -117,7 +117,9 @@ public:
     uint8_t  pad44[0x48 - 0x44];   /* +0x44..+0x47 (not known) */
     uint8_t  goalLookupFlag;       /* +0x48: when set, SetGoalEntry looks the goal up; named after that use, meaning not known */
     uint8_t  pad49[0x50 - 0x49];   /* +0x49..+0x4F (not known) */
-    int32_t  field50;         /* +0x50: cleared by the walk start (BeginWalk); meaning not known */
+    /* goalRecord: the goal lookup's record address (SetGoalEntry: the pointer at +4 of the result, plus 8), used as the walk cursor
+       instead of the settler's task record when set (SetCursor argument); 0 when none. Cleared by BeginWalk and the goal step. */
+    int32_t  goalRecord;
     uint8_t  pad54[0x58 - 0x54];   /* +0x54..+0x57 (not known) */
     /* +0x58 and +0x5C: not role fields. CShamanRole::AdvanceJob reads the settler's own job cursor at settler+0x5C and its
        job list at settler+0x58 (see CShamanRole.cpp), so the role keeps no copy of them. */

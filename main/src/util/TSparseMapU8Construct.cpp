@@ -29,7 +29,7 @@ void TSparseMapU8::Construct(uint32_t sentinelKey, uint32_t count, uint8_t flag)
     bucketsCapacity = nullptr;
     pad18 = sentinelKey;
     bucketCount = count;
-    field20 = 0;
+    nodeCount = 0;
     field24 = 0;
     field28 = flag;
     vtbl = reinterpret_cast<uint8_t *>(0x005C1A5Cu);

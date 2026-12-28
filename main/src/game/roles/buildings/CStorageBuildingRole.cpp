@@ -128,11 +128,11 @@ void CStorageBuildingRole::Dump(msvc6::OStream &stream)
     IBuildingRole::Dump(stream);
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
-    s << (char)(' ') << (int)field17C << (char)(' ');
+    s << (char)(' ') << (int)currentKey << (char)(' ');
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     s << (char)(' ') << (unsigned)(0x2B) << (char)(' ');
     for (int i = 0; i < 0x2B; i++)
-        s << (char)(' ') << (int)field180[i] << (char)(' ');
+        s << (char)(' ') << (int)keyStates[i] << (char)(' ');
     int32_t n = ids ? (int32_t)(idsEnd - ids) : 0;
     s << (char)(' ') << (unsigned)n << (char)(' ');
     for (int32_t i = 0; i < n; i++)
@@ -172,7 +172,7 @@ void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
 /* 0x43A310 (thiscall, no arguments; ret 0): virtual slot 8. The base step 0x4295A0 runs on the role. The owner object (the table
    entry of ownerId, kept only when its kind is a building, else null) gives its cell through 0x420290. The sector of the cell
    (the table at 0x681DFC), the cell list (the entry of 0x9040FC for the sector, its high word indexes 0x7798A4) gets the
-   clean-up 0x49C8A0 with ownerId. Then for each index 1 to 42 whose byte in field180 is not 0, the cell list gets 0x49B0D0 when
+   clean-up 0x49C8A0 with ownerId. Then for each index 1 to 42 whose byte in keyStates is not 0, the cell list gets 0x49B0D0 when
    the owner has flag 0x1000 (Working), else 0x49B2D0, with (ownerId, index). A null owner crashes in 0x420290, as the original does. */
 void CStorageBuildingRole::Slot8()
 {
@@ -190,7 +190,7 @@ void CStorageBuildingRole::Slot8()
 
     const bool bit12 = game::simulation::CObjectList::Instance()[ownerId]->HasFlag(ObjectFlags::Working);
     for (int32_t j = 1; j < 0x2B; ++j) {
-        if (field180[j] == 0)
+        if (keyStates[j] == 0)
             continue;
         if (bit12)
             static_cast<game::ecosector::CEcoSector *>(cellList)->AddOwnerKeyEntry(ownerId, static_cast<uint32_t>(j));
@@ -202,7 +202,7 @@ void CStorageBuildingRole::Slot8()
 /* 0x43A6F0 (thiscall, one argument: the key; ret 4): virtual slot 14. A key outside 0 to 42 gives 0. Each listed id (the vector at
    +0x1B0) is read in order while the footprint's count (byte +0x39, signed) allows: its object must be a pile (kind 0x10; a null
    or other object is used as null, which crashes, as the original does), its slot 15 must give the key, its slot 10 value must be
-   below 8, and the pile's byte47 must be below 8 minus that value. The first such id is the answer; 0 when none. */
+   below 8, and the pile's reservedRoomCount must be below 8 minus that value. The first such id is the answer; 0 when none. */
 uint32_t CStorageBuildingRole::FindPileIdForKey(int32_t key)
 {
     if (key < 0 || key >= 0x2B)
@@ -217,7 +217,7 @@ uint32_t CStorageBuildingRole::FindPileIdForKey(int32_t key)
         const int32_t health = static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetAmountByte());
         if (health >= game::simulation::CPile::kCapacity)
             continue;
-        if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->byte47) < game::simulation::CPile::kCapacity - health)
+        if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->reservedRoomCount) < game::simulation::CPile::kCapacity - health)
             return ids[i];
     }
     return 0;
@@ -225,7 +225,7 @@ uint32_t CStorageBuildingRole::FindPileIdForKey(int32_t key)
 
 /* 0x43AE10 (thiscall, one argument: the key; ret 4; not virtual). The loop is the one of FindPileIdForKey (the footprint count, the
    ids at +0x1B0, the kind 0x10 test). The role of the pile (+0x58) goes to 0x41CB60 once; state 0 adds 8 with no key test; states 1
-   and 2 add 8 - byte47 - slot 10 (unsigned, wrapping as the original does) when slot 15 equals the key. The original's second call of
+   and 2 add 8 - reservedRoomCount - slot 10 (unsigned, wrapping as the original does) when slot 15 equals the key. The original's second call of
    0x41CB60 (for state 2) is a plain read and is not repeated here. The null pile is read at +0x58 (a crash, kept). */
 uint32_t CStorageBuildingRole::SumForKey(int32_t key)
 {
@@ -241,9 +241,9 @@ uint32_t CStorageBuildingRole::SumForKey(int32_t key)
             sum += game::simulation::CPile::kCapacity;
         } else if (state == 1 || state == 2) {
             if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetPileKind()) == key) {
-                const uint32_t byte47 = static_cast<uint32_t>(cpile->byte47);
+                const uint32_t reservedRoomCount = static_cast<uint32_t>(cpile->reservedRoomCount);
                 const uint32_t slot10 = static_cast<game::simulation::CPile *>(pile)->GetAmountByte();
-                sum += game::simulation::CPile::kCapacity - byte47 - slot10;
+                sum += game::simulation::CPile::kCapacity - reservedRoomCount - slot10;
             }
         }
     }
@@ -272,7 +272,7 @@ int CStorageBuildingRole::CountKeysSet()
 {
     int count = 0;
     for (int32_t i = 0; i < 0x2B; ++i) {
-        if (field180[i] != 0)
+        if (keyStates[i] != 0)
             ++count;
     }
     return count;
@@ -303,7 +303,7 @@ int CStorageBuildingRole::NextKeySet(int32_t key)
     if (index == 0x2B)
         index = 1;
     for (;;) {
-        if (field180[index] != 0)
+        if (keyStates[index] != 0)
             return index;
         if (index == key)
             return index;
@@ -343,7 +343,7 @@ void CStorageBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     RoleBaseInit(this, obj);
 
     for (int k = 0; k < 0x2B; ++k) {
-        field180[k] = 0;
+        keyStates[k] = 0;
     }
 
     /* the id vector: S4R_WordCopyUnchecked (0x434940; cdecl, three arguments: end, end, begin; the result is the new end),
@@ -527,7 +527,7 @@ void CStorageBuildingRole::ReleaseListedPile(uint32_t id)
 /* 0x43AED0 (thiscall, one argument: the sector index; ret 4; void). The sector of the index (the entry of 0x7798A4) gets, for each
    listed id (count: byte +0x39, signed, read on every pass): the pile (kind 0x10, else null) gives its slot 15 value as the key and its
    trade role (+0x58) the state; state 0 gets 0x49AB10 (ownerId, id), state 1 or 2 gets 0x49ADA0 (ownerId, id, key). Then for each index
-   1 to 42 whose byte in field180 is not zero, 0x49B0D0 (ownerId, index). The name is a guess from the calls. The original's header
+   1 to 42 whose byte in keyStates is not zero, 0x49B0D0 (ownerId, index). The name is a guess from the calls. The original's header
    comment says it fills the id vector; it does not: it re-keys the listed piles of the sector. */
 void CStorageBuildingRole::RefreshSectorEntries(uint32_t sectorIndex)
 {
@@ -545,13 +545,13 @@ void CStorageBuildingRole::RefreshSectorEntries(uint32_t sectorIndex)
             static_cast<game::ecosector::CEcoSector *>(cell)->AddTripleV1B8(ownerId, ids[i], key);
     }
     for (int32_t j = 1; j < 0x2B; ++j) {
-        if (field180[j] != 0)
+        if (keyStates[j] != 0)
             static_cast<game::ecosector::CEcoSector *>(cell)->AddOwnerKeyEntry(ownerId, static_cast<uint32_t>(j));
     }
 }
 
 /* 0x43A630 (thiscall, two stack arguments: the info record and the flag; ret 8; void). The record gets 0x0F as its first dword and,
-   from +0x08, the 43 pairs (index, field180[index]). The event is 0x25E when the flag is nonzero, else 0x25F, with the record as its
+   from +0x08, the 43 pairs (index, keyStates[index]). The event is 0x25E when the flag is nonzero, else 0x25F, with the record as its
    lParam (wParam 0), sent when the event engine exists. The original's EH frame is not reproduced (no catch; no destructor). */
 void CStorageBuildingRole::SendSideBarInfo(game::info::CStorageSideBarInfo *info, uint8_t flag)
 {
@@ -559,7 +559,7 @@ void CStorageBuildingRole::SendSideBarInfo(game::info::CStorageSideBarInfo *info
     uint8_t *const pairs = reinterpret_cast<uint8_t *>(info) + 0x08;
     for (uint32_t i = 0; i < 0x2Bu; ++i) {
         pairs[2 * i] = static_cast<uint8_t>(i);
-        pairs[2 * i + 1] = field180[i];
+        pairs[2 * i + 1] = keyStates[i];
     }
 
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoSubPanelRefresh : engine::EvnEventType::kInfoSubPanelOpen;
@@ -573,7 +573,7 @@ void CStorageBuildingRole::SendSideBarInfo(game::info::CStorageSideBarInfo *info
    through 0x4202D0; the cell is the entry of 0x7798A4 for that sector. Value 0: the cell gets 0x49B2D0 (ownerId, key); each listed
    pile of the footprint (count: the signed byte +0x39) whose slot 15 gives the key gets 0x41A790; then 0x43AC20 (key) gives an id
    while it is not 0, and 0x43B120 (id) runs on each. Value not 0: when the owner's flag 0x1000 is set, the cell gets 0x49B0D0
-   (ownerId, key). Both: field180[key] gets the low byte of the value. Then, when the owner (read again) is a building of the local
+   (ownerId, key). Both: keyStates[key] gets the low byte of the value. Then, when the owner (read again) is a building of the local
    player with flag 0x200, 0x43A630 (0x794078, 1) runs. The original's EH frame is not reproduced (no catch; no destructor). */
 void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uint32_t value)
 {
@@ -604,7 +604,7 @@ void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uin
             static_cast<game::ecosector::CEcoSector *>(cell)->AddOwnerKeyEntry(static_cast<uint32_t>(ownerId), static_cast<uint32_t>(key));
     }
 
-    field180[key] = static_cast<uint8_t>(value);
+    keyStates[key] = static_cast<uint8_t>(value);
 
     game::simulation::ObjectBase *ownerObj = game::simulation::CObjectList::Instance()[ownerId];
     if (ownerObj == nullptr || ownerObj->kind != game::simulation::ObjectKind::Building)
@@ -843,7 +843,7 @@ game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBu
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
 
-    stream >> (&field17C);
+    stream >> (&currentKey);
 
     unsigned fixedCount = 0; /* the dump writes 43 here; the original reads it and does not use it */
     stream >> (&fixedCount);
@@ -858,13 +858,13 @@ game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBu
             buffer[i] = static_cast<uint8_t>(value);
         }
         for (unsigned i = 0; i < 0x2B; ++i)
-            field180[i] = buffer[i];
+            keyStates[i] = buffer[i];
         msvc6::OperatorDelete(buffer);
     } else {
         for (unsigned i = 0; i < n; ++i) {
             short value = 0;
             stream >> (&value);
-            field180[i] = static_cast<uint8_t>(value);
+            keyStates[i] = static_cast<uint8_t>(value);
         }
     }
 
@@ -889,8 +889,8 @@ game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBu
     /* the allocator byte of the id vector: the original stores an uninitialised stack byte here (MSVC6's empty allocator), so 0 */
     idsAllocator = 0;
     for (int i = 0; i < 0x2B; ++i)
-        field180[i] = 0;
-    field17C = 0;
+        keyStates[i] = 0;
+    currentKey = 0;
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;

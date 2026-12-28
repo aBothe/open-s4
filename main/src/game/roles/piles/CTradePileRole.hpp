@@ -48,7 +48,7 @@ public:
        +0x46 and flag50 is set: pile->0x41A6F0(0, 0) and flag50 = 0 */
     void Slot5(game::simulation::CPile *pile);
 
-    /* 0x41CCD0 (thiscall, one argument: the pile; ret 4): virtual slot 6. In state 2, when GetHealth equals byte46 and flag50 is
+    /* 0x41CCD0 (thiscall, one argument: the pile; ret 4): virtual slot 6. In state 2, when GetHealth equals claimedItemCount and flag50 is
        clear: pile->0x41A690(0, 0) and flag50 = 1 */
     void Slot6(game::simulation::CPile *pile);
 
@@ -56,7 +56,7 @@ public:
     void Slot7(void *unused);
 
     /* 0x41CD20 (thiscall, one argument: the pile; ret 4): virtual slot 8. The counter goes up by one when it is below
-       8 - byte47 - GetHealth of the pile */
+       8 - reservedRoomCount - GetHealth of the pile */
     void Slot8(game::simulation::CPile *pile);
 
     /* 0x41C630 (thiscall, one argument: the pile; ret 4): virtual slot 9, the attach. The word at +0x04 becomes the pile's id;
@@ -64,11 +64,11 @@ public:
        interface attach is not called (unlike the other pile roles). */
     void Attach(game::simulation::CPile *pile);
 
-    /* 0x41CB90 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 12. In state 1, when GetHealth is above byte46
-       and flag50 is clear: pile->0x41A690(GetHealth - byte46, value) and flag50 = 1 */
+    /* 0x41CB90 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 12. In state 1, when GetHealth is above claimedItemCount
+       and flag50 is clear: pile->0x41A690(GetHealth - claimedItemCount, value) and flag50 = 1 */
     void Slot12(game::simulation::CPile *pile, int value);
 
-    /* 0x41CBE0 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 13. In state 1, with GetHealth equal to byte46 and
+    /* 0x41CBE0 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 13. In state 1, with GetHealth equal to claimedItemCount and
        flag50 set: pile->0x41A6F0(0, 0) and flag50 = 0. In state 2: pile->0x41A6F0(GetHealth, value) and flag50 = 0. Returns false. */
     uint8_t Slot13(game::simulation::CPile *pile, int value);
 
@@ -83,20 +83,20 @@ public:
     /* 0x41C780 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 2. In state 1 or 3 the entry of the pile's
        word +0x52 (CObjectList) gets 0x420300 with the pile's slot 15 result. In state 2 the entry's type word is read, the
        pile's slot 15 result is taken, and when the script manager's word +0x4A0 is positive the event 0x11 fires with
-       (type word, slot 15 result, 1); then, when GetHealth - value equals byte46 and flag50 is clear: pile->0x41A690(1, 0)
+       (type word, slot 15 result, 1); then, when GetHealth - value equals claimedItemCount and flag50 is clear: pile->0x41A690(1, 0)
        and flag50 = 1 */
     void Slot2(game::simulation::CPile *pile, uint32_t value);
 
     /* 0x41C830 (thiscall, two arguments: the pile and an argument that is not read; ret 8): virtual slot 3. In state 1 the
-       entry's object gets 0x43C490 with the slot 15 result; then, with GetHealth 0, Counter 0 and byte47 0, flag50 is cleared
+       entry's object gets 0x43C490 with the slot 15 result; then, with GetHealth 0, Counter 0 and reservedRoomCount 0, flag50 is cleared
        (with pile->0x41A6F0(0, 0) when it was set), the state and the pileKind become 0. In state 4 with GetHealth not above 0,
-       field10, the state and the pileKind become 0. */
+       amountTaken, the state and the pileKind become 0. */
     void Slot3(game::simulation::CPile *pile, uint32_t ignored);
 
     /* 0x41C660 (thiscall, one argument: the pile; ret 4): virtual slot 10. In state 1 or 3 with flag50 clear, when the
        counter is not 0 the pile's sector object gets 0x49C6E0 (index, slot 15 result) when the entry's flag word has 0x1000;
        then the pile is registered for the logic update (0x1F). In state 2 the pile's sector object gets 0x49D980 when the
-       entry qualifies and GetHealth - byte46 is at least 1; then the registration. */
+       entry qualifies and GetHealth - claimedItemCount is at least 1; then the registration. */
     void Slot10(game::simulation::CPile *pile);
 
     /* 0x41CC50 (thiscall, three arguments: the pile, cellA, cellB; ret 0xC): virtual slot 14. IPileRole::ReseatInCellList,
@@ -129,33 +129,33 @@ public:
     void SetCounter(uint32_t value);
 
     /* 0x41CD50 (thiscall, three stack arguments: count, index, pile; ret 0xC; returns the amount taken). The index is not read. A null
-       pile returns count. Else the amount is the pile's slot 10 value minus field10; a nonpositive amount returns 0; field10 takes the
+       pile returns count. Else the amount is the pile's slot 10 value minus amountTaken; a nonpositive amount returns 0; amountTaken takes the
        amount (or the count when it is smaller) and that is returned. */
     int32_t TakeAmountFromPile(int32_t count, int32_t index, game::simulation::ObjectBase *pile);
 
     /* 0x41CAC0 (thiscall, one argument: the new state; ret 4): sets the state (+0x08). Leaving state 4 is not special, but entering
-       it clears field10 first when the old state was 4. In state 1 or 3 the pile of the id at +0x04 (the sub-record of the object
+       it clears amountTaken first when the old state was 4. In state 1 or 3 the pile of the id at +0x04 (the sub-record of the object
        table) with flag50 set and an amount (slot 10) above its byte +0x46 gets pile->0x41A6F0(amount, 0) and flag50 = 0. In state 2
        the pile gets pile->0x41A690(1, 0) and flag50 = 1 when its amount is not 0 and flag50 is clear. The eax of the original at its
        ret is not reproduced (void). */
     void SetState(uint32_t value);
 
-    /* 0x41CDA0 (thiscall, no arguments; ret 0): the field at +0x10 (field10, cleared by the constructor) */
+    /* 0x41CDA0 (thiscall, no arguments; ret 0): the field at +0x10 (amountTaken, cleared by the constructor) */
     uint32_t Field10();
 
     /* 0x41C5A0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. IPileRole::Dump, then ' ' 2 ' ', then
-       state, counter and field10 as int, each between spaces */
+       state, counter and amountTaken as int, each between spaces */
     void Dump(msvc6::OStream &os);
     /* 0x41C4E0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IPileRole::LoadBase (0x41BE40) runs
-       first; its unwind action is IPileRole::SetVtableOnly (0x4193D0). Then field10 is zeroed, the vptr is stored, and the version
-       is read (0 throws; else the state and the counter are read as ints, and a version of 2 or more reads field10 too). */
+       first; its unwind action is IPileRole::SetVtableOnly (0x4193D0). Then amountTaken is zeroed, the vptr is stored, and the version
+       is read (0 throws; else the state and the counter are read as ints, and a version of 2 or more reads amountTaken too). */
     CTradePileRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* the bytes after the IPileRole part (its 6 bytes) */
     char     pad6[2];
     uint32_t state;      /* +0x08: the trade state (State); 0 after the constructor and the attach, 1 to 4 in use */
     uint32_t counter;    /* +0x0C: the counter (Counter, SetCounter, slots 7 and 8, slot 4 requires 0) */
-    uint32_t field10;    /* +0x10: cleared by the constructor; read by Field10 (0x41CDA0) */
+    uint32_t amountTaken;    /* +0x10: cleared by the constructor; read by Field10 (0x41CDA0) */
 };
 
 /* the class adds fields to IPileRole (which has fields), so it is not standard layout; the offsets are the original's */
@@ -164,7 +164,7 @@ public:
 static_assert(offsetof(CTradePileRole, pad6) == 0x06, "pad6");
 static_assert(offsetof(CTradePileRole, state) == 0x08, "state");
 static_assert(offsetof(CTradePileRole, counter) == 0x0C, "counter");
-static_assert(offsetof(CTradePileRole, field10) == 0x10, "field10");
+static_assert(offsetof(CTradePileRole, amountTaken) == 0x10, "amountTaken");
 #pragma clang diagnostic pop
 static_assert(sizeof(CTradePileRole) == 0x14, "the trade role object is 0x14 bytes");
 

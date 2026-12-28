@@ -137,7 +137,7 @@ void game::roles::buildings::CMineRole::StepAndDraw(game::simulation::CBuilding 
     StoreBaseImages(record, player);
     StoreTargetImage(record.targets[0]);
     game::simulation::DrawRecord::PileImage *next = record.piles;
-    AddObjectRecord(word17E, next);
+    AddObjectRecord(watchedObjectId, next);
     AddListedRecords(idsBegin, idsEnd, next);
 }
 
@@ -211,7 +211,7 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
         object->RegisterForLogicUpdate(0x1F);
         return;
     }
-    game::simulation::ObjectBase *watched = CObjectList::Instance()[word17E];
+    game::simulation::ObjectBase *watched = CObjectList::Instance()[watchedObjectId];
     if (static_cast<int32_t>(watched->CallGetHealth()) >= game::simulation::CPile::kCapacity) {
         object->RegisterForLogicUpdate(0x1F);
         return;
@@ -240,11 +240,11 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
    vtable again (no other effect). */
 void CMineRole::RunWork(game::simulation::ObjectBase *obj)
 {
-    if (byte17D == 0)
+    if (takeDelay == 0)
         TakeOneFromSecondList(obj);
-    if (byte17D == 0)
+    if (takeDelay == 0)
         return;
-    byte17D = static_cast<uint8_t>(byte17D - 1);
+    takeDelay = static_cast<uint8_t>(takeDelay - 1);
     if (MarkRandomCell(obj)) {
         const uint8_t *kind = *reinterpret_cast<const uint8_t *const *>(static_cast<const char *>(tableEntry) + 0x2C4);
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, static_cast<int>(*kind), 0};
@@ -270,8 +270,8 @@ uint32_t CMineRole::FindIdForKey(int32_t key)
         if (static_cast<int32_t>(ObjectSlot15(CObjectList::Instance()[id])) == key)
             return id;
     }
-    if (static_cast<int32_t>(ObjectSlot15(CObjectList::Instance()[word17E])) == key)
-        return word17E;
+    if (static_cast<int32_t>(ObjectSlot15(CObjectList::Instance()[watchedObjectId])) == key)
+        return watchedObjectId;
     return 0;
 }
 
@@ -291,7 +291,7 @@ void CMineRole::Slot6(game::simulation::ObjectBase *obj)
     flag05 = 0;
     obj->RegisterForLogicUpdate(0x02);
 
-    word17E = 0;
+    watchedObjectId = 0;
 
     /* the list at +0x188: S4R_WordCopyUnchecked (0x434940; cdecl, three arguments: end, end, begin; the result is the new end),
        then S4R_SUShortVector_DestroyRange (0x434930) on the list struct */
@@ -322,17 +322,17 @@ void CMineRole::Slot6(game::simulation::ObjectBase *obj)
         }
         const int8_t roleKind = static_cast<int8_t>(rec[3]);
         if (roleKind == 0) {
-            word17E = static_cast<uint16_t>(pileIndex);
+            watchedObjectId = static_cast<uint16_t>(pileIndex);
         } else if (roleKind == 1) {
             InsertOneWord(&listWord188, idsEnd, pileIndex);
         }
     }
 
-    byte17D = 10;
+    takeDelay = 10;
 
     /* the second list (+0x19C begin, +0x1A0 end): the copy of the words from end to begin is empty, so the end becomes the begin */
     ids2End = ids2Begin;
-    byte17C = 0;
+    markCellKind = 0;
 
     /* 0x4355F0 (thiscall, one argument: the object; ret 4); the global flag at 0x794AC6 is cleared before it */
     game::roles::buildings::CMineRole::StatByteE() = 0;
@@ -483,7 +483,7 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
     }
 
     /* the object of word +0x17E: its slot 10 and slot 15 */
-    game::simulation::ObjectBase *watched = game::simulation::CObjectList::Instance()[word17E];
+    game::simulation::ObjectBase *watched = game::simulation::CObjectList::Instance()[watchedObjectId];
     game::roles::buildings::CMineRole::StatByte1F() = static_cast<uint8_t>(watched->CallGetHealth());
     game::roles::buildings::CMineRole::StatByte1E() = static_cast<uint8_t>(watched->CallSlot15());
 
@@ -498,9 +498,9 @@ void game::roles::buildings::CMineRole::Dump(msvc6::OStream &os)
 {
     game::roles::IBuildingRole::Dump(os);
     os << ' '; os << 1u; os << ' ';
-    os << ' '; os << static_cast<int>(byte17C); os << ' ';
-    os << ' '; os << static_cast<int>(byte17D); os << ' ';
-    os << ' '; os << word17E; os << ' ';
+    os << ' '; os << static_cast<int>(markCellKind); os << ' ';
+    os << ' '; os << static_cast<int>(takeDelay); os << ' ';
+    os << ' '; os << watchedObjectId; os << ' ';
     os << ' '; os << word180; os << ' ';
     os << ' '; os << word182; os << ' ';
     os << ' '; os << word184; os << ' ';
@@ -543,7 +543,7 @@ void game::roles::buildings::CMineRole::FillSecondList(game::simulation::ObjectB
         {9, 0x18, 0x0B},
         {0x18, 9, 0x0B},
     };
-    static const uint8_t kByte17C[5] = {0x50, 0x20, 0x30, 0x10, 0x40};
+    static const uint8_t kMarkCellKindByType[5] = {0x50, 0x20, 0x30, 0x10, 0x40};
 
     const int index = type - 0xE;
     for (int i = 0; i < 3; ++i) {
@@ -551,7 +551,7 @@ void game::roles::buildings::CMineRole::FillSecondList(game::simulation::ObjectB
         const int id = static_cast<int>(CallSlot14(kKeys[index][i]));
         InsertOneWord(&listWord198, ids2End, id);
     }
-    byte17C = kByte17C[index];
+    markCellKind = kMarkCellKindByType[index];
 }
 
 /* 0x435EA0 (thiscall, two stack arguments: the object (never read) and the flag, of which only the low byte is read; ret 8; not
@@ -585,7 +585,7 @@ void game::roles::buildings::CMineRole::TakeOneFromSecondList(game::simulation::
             break;
         const uint16_t id = ids2Begin[i];
         game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(CObjectList::Instance()[id]);
-        if (pile->amountByte > pile->byte46) {
+        if (pile->amountByte > pile->claimedItemCount) {
             pile->TakeAmount(1);
             result = (i != 0) ? 2 : 10;
             break;
@@ -595,27 +595,27 @@ void game::roles::buildings::CMineRole::TakeOneFromSecondList(game::simulation::
 
     const int32_t v = game::ai::CAIMain::AiPlayerValue(static_cast<int>(obj->Player()));
     if (v > 1) {
-        game::simulation::ObjectBase *watched = CObjectList::Instance()[word17E];
+        game::simulation::ObjectBase *watched = CObjectList::Instance()[watchedObjectId];
         const int32_t slot10 = static_cast<int32_t>(watched->CallGetHealth());
         if (result > 0) {
             if (slot10 < 4)
-                byte17D = static_cast<uint8_t>(byte17D + result + v + 3);
+                takeDelay = static_cast<uint8_t>(takeDelay + result + v + 3);
             else
-                byte17D = static_cast<uint8_t>(byte17D + result + v);
+                takeDelay = static_cast<uint8_t>(takeDelay + result + v);
             return;
         }
         if (slot10 < 2) {
             const uint32_t draw = game::CGameType::Running().random.Step();
             if (v >= 3) {
                 if ((draw & 0xFFFF0000u) < 0x40000000u)
-                    byte17D = static_cast<uint8_t>(byte17D + 10);
+                    takeDelay = static_cast<uint8_t>(takeDelay + 10);
                 return;
             }
             if ((draw & 0xFFFF0000u) < 0x0CCC0000u)
                 result = v + 3;
         }
     }
-    byte17D = static_cast<uint8_t>(byte17D + result);
+    takeDelay = static_cast<uint8_t>(takeDelay + result);
 }
 
 /* 0x435B30 (thiscall, one argument: the object; ret 4; not virtual; no EH frame in the listing). The player's value v (AiPlayerValue)
@@ -649,13 +649,13 @@ bool game::roles::buildings::CMineRole::MarkRandomCell(game::simulation::ObjectB
         if (y < width && x < width) {
             const uint32_t cellIndex = y * width + x;
             const uint8_t cell = grid[cellIndex];
-            if ((cell & 0xF0) == byte17C) {
+            if ((cell & 0xF0) == markCellKind) {
                 const int32_t t0 = static_cast<int32_t>((game::CGameType::Current()->NextRandom() >> 16) & 3u);
                 const int32_t t = (t0 > cap) ? cap : t0;
                 const int32_t low = cell & 0x0F;
                 if (t < low) {
                     const int32_t value = (low > flagA) ? low - 1 : flagA;
-                    grid[cellIndex] = static_cast<uint8_t>(byte17C | value);
+                    grid[cellIndex] = static_cast<uint8_t>(markCellKind | value);
                     return true;
                 }
             }
@@ -701,10 +701,10 @@ game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructF
 
     short raw = 0;
     stream >> (&raw);
-    byte17C = static_cast<uint8_t>(raw);
+    markCellKind = static_cast<uint8_t>(raw);
     stream >> (&raw);
-    byte17D = static_cast<uint8_t>(raw);
-    stream >> (&word17E);
+    takeDelay = static_cast<uint8_t>(raw);
+    stream >> (&watchedObjectId);
     stream >> (&word180);
     stream >> (&word182);
     stream >> (&word184);
@@ -738,9 +738,9 @@ game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::Construct(
 {
     S4R_RoleBaseConstruct428D10(this);
     *reinterpret_cast<uintptr_t *>(this) = 0x005C5C98u;
-    byte17C = 0;
-    byte17D = 0;
-    word17E = 0;
+    markCellKind = 0;
+    takeDelay = 0;
+    watchedObjectId = 0;
     word180 = 0;
     word182 = 0;
     word184 = 0;
@@ -852,7 +852,7 @@ void game::roles::buildings::CMineRole::FillFirstPile()
     if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
         return;
     const int32_t amount = static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetAmountByte());   /* the pile's amount byte; slot 10 of CPile is GetAmountByte (only CPile has this kind) */
-    const int32_t room = game::simulation::CPile::kCapacity - static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->byte47) - amount;
+    const int32_t room = game::simulation::CPile::kCapacity - static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->reservedRoomCount) - amount;
     if (room > 0)
         static_cast<game::simulation::CPile *>(pile)->AddAmount(room);
 }

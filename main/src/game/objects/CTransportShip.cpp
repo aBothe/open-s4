@@ -63,9 +63,9 @@ game::simulation::CTransportShip *game::simulation::CTransportShip::ConstructFor
 {
     CShip::ConstructForLoad(stream);
     msvc6::UnwindGuard onShip([this] { this->CShip::~CShip(); }); /* state 0: the ship destructor body */
-    byteBD = 0;
-    dword120 = 0;
-    byte124 = 0;
+    signedCountMode = 0;
+    targetIdSelector = 0;
+    drainCargoRequested = 0;
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA698u);
 
     unsigned version = 0;
@@ -76,9 +76,9 @@ game::simulation::CTransportShip *game::simulation::CTransportShip::ConstructFor
     stream >> reinterpret_cast<int32_t *>(&objectIdA8);
     stream >> reinterpret_cast<int32_t *>(&objectIdAC);
     stream >> reinterpret_cast<int32_t *>(&targetPoint);
-    stream >> reinterpret_cast<bool *>(&flagB4);
-    stream >> reinterpret_cast<bool *>(&flagB5);
-    stream >> reinterpret_cast<int32_t *>(&dwordB8);
+    stream >> reinterpret_cast<bool *>(&pendingTaskOnIdAc);
+    stream >> reinterpret_cast<bool *>(&pendingSecondaryTasks);
+    stream >> reinterpret_cast<int32_t *>(&loadState);
     short kind = 0;
     stream >> (&kind);
     kindByteBC = static_cast<uint8_t>(kind);
@@ -88,11 +88,11 @@ game::simulation::CTransportShip *game::simulation::CTransportShip::ConstructFor
         stream >> reinterpret_cast<int32_t *>(&slot.key);
     }
     if (version >= 2u)
-        stream >> reinterpret_cast<bool *>(&byteBD);
+        stream >> reinterpret_cast<bool *>(&signedCountMode);
     if (version >= 3u)
-        stream >> reinterpret_cast<int32_t *>(&dword120);
+        stream >> reinterpret_cast<int32_t *>(&targetIdSelector);
     if (version >= 4u)
-        stream >> reinterpret_cast<bool *>(&byte124);
+        stream >> reinterpret_cast<bool *>(&drainCargoRequested);
 
     onShip.Dismiss();
     return this;
@@ -149,12 +149,12 @@ void game::simulation::CTransportShip::Write(msvc6::OStream &stream)
     stream << ' ' << static_cast<int32_t>(objectIdAC) << ' ';
     stream << ' ' << static_cast<int32_t>(targetPoint) << ' ';
     stream << ' ';
-    stream.OutBoolByte(flagB4);
+    stream.OutBoolByte(pendingTaskOnIdAc);
     stream << ' ';
     stream << ' ';
-    stream.OutBoolByte(flagB5);
+    stream.OutBoolByte(pendingSecondaryTasks);
     stream << ' ';
-    stream << ' ' << static_cast<int32_t>(dwordB8) << ' ';
+    stream << ' ' << static_cast<int32_t>(loadState) << ' ';
     stream << ' ' << static_cast<int>(kindByteBC) << ' ';
 
     for (const TransportCargo &slot : cargo) {
@@ -164,11 +164,11 @@ void game::simulation::CTransportShip::Write(msvc6::OStream &stream)
     }
 
     stream << ' ';
-    stream.OutBoolByte(byteBD);
+    stream.OutBoolByte(signedCountMode);
     stream << ' ';
-    stream << ' ' << static_cast<int32_t>(dword120) << ' ';
+    stream << ' ' << static_cast<int32_t>(targetIdSelector) << ' ';
     stream << ' ';
-    stream.OutBoolByte(byte124);
+    stream.OutBoolByte(drainCargoRequested);
     stream << ' ';
 }
 
@@ -274,17 +274,17 @@ int32_t game::simulation::CTransportShip::RoomForKey(uint32_t key)
 /* 0x468E50 (thiscall, one argument: the flag byte; ret 4). See CTransportShip.hpp. */
 void game::simulation::CTransportShip::SetFlagBD(uint8_t flag)
 {
-    byteBD = flag;
+    signedCountMode = flag;
     if (flag == 0)
     {
-        dword120 = 0;
+        targetIdSelector = 0;
         return;
     }
     RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
-    if (dword120 == 0 || dword120 == 2)
-        dword120 = 1;
-    else if (dword120 == 1)
-        dword120 = 2;
+    if (targetIdSelector == 0 || targetIdSelector == 2)
+        targetIdSelector = 1;
+    else if (targetIdSelector == 1)
+        targetIdSelector = 2;
 }
 
 uint32_t CC_THISCALL S4R_CTransportShip_AddCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount)
@@ -365,7 +365,7 @@ bool CC_THISCALL S4R_CTransportShip_CanAcceptKey(game::simulation::CTransportShi
    scan: nonzero adds the signed counts and counts the positive ones; zero needs every key nonzero and 8 - count not positive. */
 bool game::simulation::CTransportShip::IsLoadFull()
 {
-    if (byteBD != 0)
+    if (signedCountMode != 0)
     {
         int32_t total = 0;
         int32_t positives = 0;
@@ -481,7 +481,7 @@ void game::simulation::CTransportShip::RunSecondaryDispatch()
             reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
             reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, idB);
             void *target = static_cast<game::simulation::CBuilding *>(objB)->role;
-            S4R_KeyPairList_Add(target, id, 1u, static_cast<uint32_t>(byteBD)); /* 0x43CFC0 (the bool result is not used) */
+            S4R_KeyPairList_Add(target, id, 1u, static_cast<uint32_t>(signedCountMode)); /* 0x43CFC0 (the bool result is not used) */
             PostPositionOfIdA8();
             return;
         }
@@ -511,7 +511,7 @@ uint32_t game::simulation::CTransportShip::ResetSecondaryDispatch()
     game::simulation::SetByteB5(this, 0u);
     SetIdA8(0u);
     SetIdAC(0u);
-    byte124 = 1;
+    drainCargoRequested = 1;
     return 0;
 }
 
@@ -569,7 +569,7 @@ void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
 
     const uint32_t id = objectIdAC;
     reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
-    if (flagB4 == 0)
+    if (pendingTaskOnIdAc == 0)
         return;
 
     /* the table entry is read without the zero check of TransportObjectOfId, as the original does */
@@ -698,13 +698,13 @@ void game::simulation::CTransportShip::DispatchPendingTasks()
 {
     const uint32_t id = this->id;
 
-    if (flagB4 != 0) {
+    if (pendingTaskOnIdAc != 0) {
         game::simulation::ObjectBase *obj = TransportObjectOfId(objectIdAC);
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building) {
             DispatchTaskKindA(static_cast<game::simulation::CBuilding *>(obj)->role, id, 1u);
         }
     }
-    if (flagB5 != 0) {
+    if (pendingSecondaryTasks != 0) {
         game::simulation::ObjectBase *objA = TransportObjectOfId(objectIdA8);
         if (objA != nullptr && objA->kind == game::simulation::ObjectKind::Building) {
             DispatchTaskKindA(static_cast<game::simulation::CBuilding *>(objA)->role, id, 1u);
@@ -714,8 +714,8 @@ void game::simulation::CTransportShip::DispatchPendingTasks()
             DispatchTaskKindB(static_cast<game::simulation::CBuilding *>(objB)->role, id, 1u);
         }
     }
-    if (byte124 != 0) {
-        byte124 = 0;
+    if (drainCargoRequested != 0) {
+        drainCargoRequested = 0;
         DrainIfAnyCount();
     }
 }
@@ -772,9 +772,9 @@ CTransportShip *CTransportShip::Construct(int32_t id, uint32_t arg2, uint32_t ar
 {
     CShip::Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
     kindByteBC = kindByte;
-    byteBD = 0;
-    dword120 = 0;
-    byte124 = 0;
+    signedCountMode = 0;
+    targetIdSelector = 0;
+    drainCargoRequested = 0;
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA698);
     for (TransportCargo &element : cargo) {
         element.key = 0;
@@ -782,9 +782,9 @@ CTransportShip *CTransportShip::Construct(int32_t id, uint32_t arg2, uint32_t ar
     }
     objectIdA8 = 0;
     objectIdAC = 0;
-    dwordB8 = 0;
-    flagB4 = 0;
-    flagB5 = 0;
+    loadState = 0;
+    pendingTaskOnIdAc = 0;
+    pendingSecondaryTasks = 0;
     return this;
 }
 

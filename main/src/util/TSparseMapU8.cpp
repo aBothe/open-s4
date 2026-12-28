@@ -135,7 +135,7 @@ TSparseMapU8::Node *TSparseMapU8::Insert(int32_t x, uint32_t row, uint8_t value)
     block->key = static_cast<uint32_t>(x);
     block->next = prev->next;
     prev->next = block;
-    field20 += 1;
+    nodeCount += 1;
     return block;
 }
 
@@ -193,7 +193,7 @@ uint8_t TSparseMapU8::LoadChunk(io::CMapFile *file, uint32_t id)
 
     /* 2. the counters, then the bucket vector grows to bucketCount when its capacity is smaller. The new size is bucketCount as a
      *    signed value (a negative one gives 0 bytes); the storage end takes the unsigned count, as the original does. */
-    field20 = 0;
+    nodeCount = 0;
     field24 = 0;
     const uint32_t count = bucketCount;
     if (BucketCapacity(bucketsBegin, bucketsCapacity) < count) {
@@ -243,7 +243,7 @@ uint8_t TSparseMapU8::LoadChunk(io::CMapFile *file, uint32_t id)
                 node->key = key;
                 node->next = prev->next;
                 prev->next = node;
-                ++field20;
+                ++nodeCount;
             }
             if (current[12] == 0) {
                 break;

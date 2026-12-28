@@ -110,22 +110,22 @@ void CInfoPanel::RefreshCountRows()
     for (int32_t k = 0; k < kCountRows; ++k) {
         const CInfoPanel::CountRow &row = CInfoPanel::CountRow::At(k);
         const int32_t index = row.index;
-        const int32_t valueA = row.valueA;
-        const int32_t valueB = row.valueB;
+        const int32_t firstValue = row.firstValue;
+        const int32_t secondValue = row.secondValue;
         const CInfoPanel::CountRowControls &controls = CInfoPanel::CountRowControls::At(k);
         const int32_t ctrlA = controls.ctrlA;
         const int32_t ctrlB = controls.ctrlB;
         const int32_t imageCtrl = controls.imageCtrl;
-        const int32_t fontA = valueA > valueB ? 1 : 2;
-        const int32_t fontB = valueA < valueB ? 1 : 2;
+        const int32_t fontA = firstValue > secondValue ? 1 : 2;
+        const int32_t fontB = firstValue < secondValue ? 1 : 2;
 
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         gui->SetFontTemplate(0x4D, ctrlA, fontA);
         gui->SetFontTemplate(0x4D, ctrlB, fontB);
         char buf[32];
-        wsprintfA(buf, "%u", static_cast<uint32_t>(valueA));
+        wsprintfA(buf, "%u", static_cast<uint32_t>(firstValue));
         engine::IGuiEngine::Current()->SetText(0x4D, ctrlA, buf);
-        wsprintfA(buf, "%u", static_cast<uint32_t>(valueB));
+        wsprintfA(buf, "%u", static_cast<uint32_t>(secondValue));
         engine::IGuiEngine::Current()->SetText(0x4D, ctrlB, buf);
 
         /* the image id of the stat index: GuiKindImages::MaterialImage (0x572190, cdecl, one argument) */

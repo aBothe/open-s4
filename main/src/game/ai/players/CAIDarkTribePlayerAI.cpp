@@ -109,7 +109,7 @@ void CAIDarkTribePlayerAI::Load(io::stream::CMemStream &stream)
         S4R_CAIPlayerAI_Load(reinterpret_cast<game::ai::players::CAIPlayerAI *>(this), &stream);
         stream.ReadDwordExpect(kTagVersion2);
         stream >> this->value2A8;
-        stream >> this->value2AC;
+        stream >> this->firstBuildingId;
 
         if (version != 1 && stream.ReadIndex(0, 1) != 0) {
             /* one list object: the secondary base at this-4 is the factory's argument, with the value at +0x2A8 */
@@ -142,7 +142,7 @@ void CAIDarkTribePlayerAI::Save(io::stream::CMemStream &stream)
     S4R_CAIPlayerAI_Save(reinterpret_cast<game::ai::players::CAIPlayerAI *>(this), &stream);
     stream.WriteTag(kTagVersion2);
     stream << this->value2A8;
-    stream << this->value2AC;
+    stream << this->firstBuildingId;
 
     if (static_cast<int32_t>(this->value2A8) > 0 && this->count > 0) {
         stream << 1;
@@ -239,7 +239,7 @@ void CAIDarkTribePlayerAI::ProcessEvents()
         case 0x15:
         case 0x16: {
             const uint32_t id = ev[2];
-            if (ev[0] == 0x13 && ev[1] != value0C)
+            if (ev[0] == 0x13 && ev[1] != playerNumber)
                 break;
             if (game::ai::ObjectKindNibble(id) != 0)
                 add(kForce84, id);
@@ -371,19 +371,19 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot5()
     reinterpret_cast<CAIPlayerAI *>(this)->NoOpSlot5();
     reinterpret_cast<CAIPlayerAI *>(this)->AddFreeObjectsToSlotList();
 
-    const uint32_t arg = value0C;
+    const uint32_t arg = playerNumber;
     uint32_t result = game::buildings::CBuildingLists::FirstFor(arg, 0x32);
-    value2AC = result;
+    firstBuildingId = result;
     if (result != 0) {
-        value2B0 = 0x32;
+        firstBuildingKind = 0x32;
     } else {
         result = game::buildings::CBuildingLists::FirstFor(arg, 0x33);
-        value2AC = result;
-        value2B0 = (result != 0) ? 0x33 : 0;
+        firstBuildingId = result;
+        firstBuildingKind = (result != 0) ? 0x33 : 0;
     }
 
-    if (value2AC != 0) {
-        void *obj = CreateListObject(this, value2AC);
+    if (firstBuildingId != 0) {
+        void *obj = CreateListObject(this, firstBuildingId);
         char *base = reinterpret_cast<char *>(this);
         const uint32_t index = *reinterpret_cast<uint32_t *>(base + kListCount);
         *reinterpret_cast<void **>(base + kListItems + index * 4) = obj;
@@ -399,8 +399,8 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
     const uint32_t tick = game::ai::CAIMain::GameTick();
     char *base = reinterpret_cast<char *>(this);
 
-    const bool ready = S4R_AIObjectTable_Flag24Or25(value2AC);
-    if (!ready || S4R_AIObjectTable_ByteNibble20(value2AC) != value0C) {
+    const bool ready = S4R_AIObjectTable_Flag24Or25(firstBuildingId);
+    if (!ready || S4R_AIObjectTable_ByteNibble20(firstBuildingId) != playerNumber) {
         reinterpret_cast<game::ai::CAIEventQueue::Items *>(base + kSlot4Cell)->EraseRange(
             reinterpret_cast<game::ai::CAIEventQueue::Item *>(*reinterpret_cast<uint32_t *>(base + kSlot4Arg0)),
             reinterpret_cast<const game::ai::CAIEventQueue::Item *>(*reinterpret_cast<uint32_t *>(base + kSlot4Arg1)));
@@ -408,7 +408,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
         return;
     }
 
-    const char *record = reinterpret_cast<const char *>(AIPlayerRecordSlot(static_cast<uint32_t>(value0C)));
+    const char *record = reinterpret_cast<const char *>(AIPlayerRecordSlot(static_cast<uint32_t>(playerNumber)));
     const int32_t a = *reinterpret_cast<const int32_t *>(record + kRecordA);
     const int32_t b = *reinterpret_cast<const int32_t *>(record + kRecordB);
     const int32_t c = *reinterpret_cast<const int32_t *>(record + kRecordC);
@@ -417,11 +417,11 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
     /* the cadence: the tick is a multiple of 14 * c (unsigned div, the remainder must be zero) */
     const bool cadence = (a > 0 || b > 0) && c > 0
         && (tick % (static_cast<uint32_t>(c) * 14u)) == 0;
-    if (cadence && game::ai::CAIMain::PlayerMana(static_cast<int32_t>(value0C)) < d) {
-        const int32_t n = static_cast<int32_t>(S4R_CBuildingLists_CountFor(value0C, 0x31, 1));
+    if (cadence && game::ai::CAIMain::PlayerMana(static_cast<int32_t>(playerNumber)) < d) {
+        const int32_t n = static_cast<int32_t>(S4R_CBuildingLists_CountFor(playerNumber, 0x31, 1));
         const int32_t f = TruncatedSqrt(n);
         const uint32_t amount = static_cast<uint32_t>(f) * static_cast<uint32_t>(b) + static_cast<uint32_t>(a);
-        game::ai::CAIMain::AddToPlayerCounter(value0C, amount);
+        game::ai::CAIMain::AddToPlayerCounter(playerNumber, amount);
     }
 
     /* the tail, also after the cadence test failed */

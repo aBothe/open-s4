@@ -15,25 +15,25 @@ namespace game::simulation {
 /* 0x468BD0 (thiscall, no arguments; ret 0) */
 uint32_t GetDwordB8(void *self)
 {
-    return static_cast<CTransportShip *>(self)->dwordB8;
+    return static_cast<CTransportShip *>(self)->loadState;
 }
 
 /* 0x468BC0 (thiscall, one argument; ret 4) */
 void SetDwordB8(void *self, uint32_t value)
 {
-    static_cast<CTransportShip *>(self)->dwordB8 = value;
+    static_cast<CTransportShip *>(self)->loadState = value;
 }
 
 /* 0x468BE0 (thiscall, one argument; ret 4) */
 void SetByteB4(void *self, uint8_t value)
 {
-    static_cast<CTransportShip *>(self)->flagB4 = value;
+    static_cast<CTransportShip *>(self)->pendingTaskOnIdAc = value;
 }
 
 /* 0x468BF0 (thiscall, one argument; ret 4) */
 void SetByteB5(void *self, uint8_t value)
 {
-    static_cast<CTransportShip *>(self)->flagB5 = value;
+    static_cast<CTransportShip *>(self)->pendingSecondaryTasks = value;
 }
 
 }

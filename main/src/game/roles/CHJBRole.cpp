@@ -358,7 +358,7 @@ int32_t CHJBRole::Slot17(int32_t amount)
         return 0;
     }
     const int32_t step = goal <= 3 ? 1 : goal - 3;
-    const uint16_t id = word12;
+    const uint16_t id = healthObjectId;
     const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     if (object == nullptr) {
         return 0;

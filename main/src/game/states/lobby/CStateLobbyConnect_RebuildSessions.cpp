@@ -75,7 +75,7 @@ void CStateLobbyConnect::RebuildSessionList()
         const char *const mapName = reinterpret_cast<const char *>(rec->mapName);
         const unsigned mapNameLen = msvc6::StringOps<char>::Length(mapName);
 
-        s->word30 = rec->word156;
+        s->sessionPlayerCountCopy = rec->word156;
         s->sessionPlayerCount = rec->sessionPlayerCount;
         s->word38 = 0;
         s->flag3C = rec->byte15A;

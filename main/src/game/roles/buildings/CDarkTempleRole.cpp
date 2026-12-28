@@ -93,9 +93,9 @@ void CDarkTempleRole::Dump(msvc6::OStream &stream)
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
     for (int i = 0; i < 6; i++)
         s << (char)(' ') << (int)counters[i] << (char)(' ');
-    s << (char)(' ') << (int)field198 << (char)(' ');
-    s << (char)(' ') << (int)field19C << (char)(' ');
-    s << (char)(' ') << (int)field1A0 << (char)(' ');
+    s << (char)(' ') << (int)counterCursor << (char)(' ');
+    s << (char)(' ') << (int)counterOneSpentTick << (char)(' ');
+    s << (char)(' ') << (int)removedType37Count << (char)(' ');
     unsigned count = itemsBegin ? (unsigned)(itemsEnd - itemsBegin) : 0u;
     s << (char)(' ') << count << (char)(' ');
     for (unsigned i = 0; i < count; i++)
@@ -424,7 +424,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
     game::simulation::ObjectBase *target = CObjectList::Instance()[id];
     const uint32_t type = target->type;
     if (type == 0x37) {
-        field1A0 += 1;
+        removedType37Count += 1;
         /* 0x42A660 (thiscall, two arguments: the object and the id; ret 8; not rebuilt) */
         game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
         target->RemoveFlag(game::simulation::ObjectFlags::Visible);
@@ -516,10 +516,10 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
     /* the tick of the global object at 0xA32A04 (the dword at +0x20), read before the scan as the original does */
     const uint32_t tick = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x20);
     int32_t timer = 0;
-    if (static_cast<int32_t>(tick - static_cast<uint32_t>(field19C)) > 0x1E && counters[1] > 0)
+    if (static_cast<int32_t>(tick - static_cast<uint32_t>(counterOneSpentTick)) > 0x1E && counters[1] > 0)
         timer = 1;
 
-    int32_t index = field198;
+    int32_t index = counterCursor;
     bool chosen = false;
     for (int step = 0; step < 6; ++step) {
         if (index != 0 && index != 1) {
@@ -544,7 +544,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
     /* eax is kept whole, as the original leaves it (the flag is its low byte) */
     eax = game::statistics::CStatistic::TrySubtractMana(player, value);
     if (static_cast<uint8_t>(eax) == 0) {
-        field198 = timer;
+        counterCursor = timer;
         return eax;
     }
 
@@ -554,9 +554,9 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
     PlaceSettler(player, key, 1);
     game::statistics::CStatistic::Instance().CountPlayerSlot(player, key);
     if (timer == 1)
-        field19C = static_cast<int32_t>(tick);
+        counterOneSpentTick = static_cast<int32_t>(tick);
     eax = static_cast<uint32_t>((timer + 1) / 6);
-    field198 = (timer + 1) % 6;
+    counterCursor = (timer + 1) % 6;
     return eax;
 }
 
@@ -691,9 +691,9 @@ void game::roles::buildings::CDarkTempleRole::Slot6(game::simulation::ObjectBase
     typeKey = first + 0x10001u;
     for (int i = 0; i < 6; ++i)
         counters[i] = 0;
-    field198 = 0;
-    field19C = -1024;
-    field1A0 = 0;
+    counterCursor = 0;
+    counterOneSpentTick = -1024;
+    removedType37Count = 0;
     /* the original copies the list from its end to its end, which copies nothing, and then sets the end to the begin */
     itemsEnd = itemsBegin;
     obj->RegisterForLogicUpdate(0x1F);
@@ -808,9 +808,9 @@ game::roles::buildings::CDarkTempleRole *game::roles::buildings::CDarkTempleRole
 
     for (int32_t &counter : counters)
         stream >> (&counter);
-    stream >> (&field198);
-    stream >> (&field19C);
-    stream >> (&field1A0);
+    stream >> (&counterCursor);
+    stream >> (&counterOneSpentTick);
+    stream >> (&removedType37Count);
 
     unsigned count = 0;
     stream >> (&count);

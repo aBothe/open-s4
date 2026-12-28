@@ -36,10 +36,10 @@ void GfxRecordTable::Append(uint32_t colour, uint32_t xBits, uint32_t yBits, uin
     record.x = colour;
     record.y = xBits;
     record.z = yBits;
-    record.flagA = managerIndex;
-    record.flagB = recordId;
-    record.flagC = fraction;
-    record.flagD = uint8_t(flagDBits | flagDExtraBits);
+    record.managerIndex = managerIndex;
+    record.recordId = recordId;
+    record.fraction = fraction;
+    record.flags = uint8_t(flagDBits | flagDExtraBits);
 
     ++index;
     Count() = index;
@@ -76,7 +76,7 @@ void GfxRecordTable::Flush()
     uint32_t pointSet = 0; /* the filter state the loop has set last: 1 point, 0 linear */
     for (int32_t i = 0; i < Count(); ++i) {
         const GfxRecord &record = Table()[i];
-        const uint8_t flagD = record.flagD;
+        const uint8_t flagD = record.flags;
         const uint32_t pointBit = flagD & kFlagDPointBit;
         if (pointSet != pointBit) {
             if (pointBit != 0) {
@@ -93,19 +93,19 @@ void GfxRecordTable::Flush()
              * as !(A >= B), which is true for an unordered pair as the original's fcomp is */
             const bool smaller = !(CameraViewState::TriangleScale() >= PictureSizeLimit());
             const uint32_t slow = (smaller && (flagD & kFlagDSlowBit) != 0) ? 1 : 0;
-            if (record.flagA == kAtlasManager) {
+            if (record.managerIndex == kAtlasManager) {
                 GfxSpriteAtlas &atlas = GfxSpriteAtlas::Instance();
                 device->objectRenderer->SetImage(atlas.Image(), atlas.Pixels());
                 GfxCacheManager::DrawEntry(*device->objectRenderer, atlas.Rect(s_atlasEntries[i]), atlas.Coordinates(),
                                            __builtin_bit_cast(float, record.y), __builtin_bit_cast(float, record.z),
-                                           record.x, flagD, record.flagC, static_cast<uint8_t>(slow));
+                                           record.x, flagD, record.fraction, static_cast<uint8_t>(slow));
                 continue;
             }
-            void *manager = device->pictureManagers[record.flagA];
-            AddRecordToManager(manager, record.flagB, record.y, record.z, record.x, flagD, record.flagC, slow);
+            void *manager = device->pictureManagers[record.managerIndex];
+            AddRecordToManager(manager, record.recordId, record.y, record.z, record.x, flagD, record.fraction, slow);
         } else {
-            void *manager = device->cacheManagers[record.flagA];
-            AddRecordToManager(manager, record.flagB, record.y, record.z, record.x, flagD, 0, 0);
+            void *manager = device->cacheManagers[record.managerIndex];
+            AddRecordToManager(manager, record.recordId, record.y, record.z, record.x, flagD, 0, 0);
         }
     }
 

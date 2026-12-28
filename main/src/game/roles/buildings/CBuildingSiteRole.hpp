@@ -8,7 +8,7 @@
      5  0x42B2F0 StepAndDraw (no base step; see the .cpp)
      6  0x42B170 Slot6 (the table entry, the needs, the sums; calls 0x585FA0, PlaceCellsAndPiles, 0x470C70, the AI manager's slot 11 by address)
      24 0x42C8F0 SendDeliveries (the delivered material of the three piles, sent in batches of eight; calls 0x41B6F0 by address)
-     9  0x42C6D0 Slot9 (toggles flag1B8 and runs one of two groups of helpers; calls the members OwnerCellRecordWord, ReleaseFlaggedSector, ReleaseSectorByFlagC, ReleaseSectorByFlag9, CheckDeactivateUrgentBuilder; 0x42CAE0, 0x42CBA0, 0x42CCF0, 0x42CC60 by address)
+     9  0x42C6D0 Slot9 (toggles claimMode and runs one of two groups of helpers; calls the members OwnerCellRecordWord, ReleaseFlaggedSector, ReleaseSectorByFlagC, ReleaseSectorByFlag9, CheckDeactivateUrgentBuilder; 0x42CAE0, 0x42CBA0, 0x42CCF0, 0x42CC60 by address)
      7  0x42B0F0 SetFrameTable (the type table record; calls 0x42A690, not rebuilt)
      10 0x42A910 returns true                 13 0x42C7C0 Stock (the amount still needed of a material kind)
      14 0x42C8A0 PileIdOf (the pile id of a material kind)
@@ -80,7 +80,7 @@ public:
     static uint8_t &StatPile32Amount() { return GAME_VAR(uint8_t, 0x00794B0D); } /* +0x1D: the pile 0x20's amount (slot 10) */
     static uint8_t &StatPile14Slot15() { return GAME_VAR(uint8_t, 0x00794B0E); } /* +0x1E: the pile 0xE's virtual slot 15 */
     static uint8_t &StatPile14Amount() { return GAME_VAR(uint8_t, 0x00794B0F); } /* +0x1F: the pile 0xE's amount (slot 10) */
-    static uint8_t &StatFlag1B8() { return GAME_VAR(uint8_t, 0x00794B10); } /* +0x20: the site's flag1B8 */
+    static uint8_t &StatFlag1B8() { return GAME_VAR(uint8_t, 0x00794B10); } /* +0x20: the site's claimMode */
     /* 0x42A800 (thiscall, no arguments; ret 0; returns the object): the default constructor. Calls the base constructor
        0x428D10 (original), stores the vptr 0x5C50E0 and zeroes the fields of the site; gridSlot = -1 and nextItem = 1 */
     CBuildingSiteRole *Construct();
@@ -217,7 +217,7 @@ public:
     void DecrementCountersOf(uint32_t id);
 
     /* 0x42CDA0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when the flags 0x1B9, 0x1BA, 0x1BB and 0x1BC are
-       all zero, the toggle flag1B8 is cleared and the counter at +0x14 of the sector record (the table at 0x7798A4, by id) is
+       all zero, the toggle claimMode is cleared and the counter at +0x14 of the sector record (the table at 0x7798A4, by id) is
        decremented. Its callers (0x42CE40 and 0x42CEA0's group) read nothing from eax. */
     void ReleaseSectorIfIdle(uint32_t sectorId);
 
@@ -260,9 +260,9 @@ public:
     void AssignDiggerToSite(game::simulation::ObjectBase *obj);
 
     /* 0x42BF30 (thiscall, one argument: xy, an int[3]; ret 4; returns al): the next offset of the site. c = buildersOnSite - 1 is stored
-       in byte192; the position of the building (the object of ownerId, +0x18: x low word, y high word) plus the type record's
+       in offsetIndex; the position of the building (the object of ownerId, +0x18: x low word, y high word) plus the type record's
        3-byte entry c (tableEntry, bytes +8 and +9, signed) give xy[0] and xy[1]; xy[2] is the signed byte +10 of the entry. Then
-       byte192 = c + 1, and the result is c + 1 (the old buildersOnSite). The name is a guess. */
+       offsetIndex = c + 1, and the result is c + 1 (the old buildersOnSite). The name is a guess. */
     uint8_t NextOffset(int *xy);
 
     /* 0x42BE60 (thiscall, one argument: the object; ret 4; not virtual): counts a builder on the site (buildersOnSite), the kind 3
@@ -302,7 +302,9 @@ public:
     uint8_t   byte18F;         /* +0x18F: read by the stream constructor; zeroed by the default constructor */
     uint8_t   maxBuilders;     /* +0x190: the builder limit (guess): set from the building type table (0x68CFB0, entry byte +7) by slot 6; AssignBuilderToSite stops at buildersOnSite == maxBuilders */
     uint8_t   buildersOnSite;  /* +0x191: the builders on the site (0x42C3B0 decrements it for a builder; 0x42BE60 increments it). Read by the stream constructor */
-    uint8_t   byte192;         /* +0x192: read by the stream constructor; cleared by the start (0x42C4CF) */
+    /* offsetIndex: the cursor of NextOffset (written and read only there, the last value is c + 1); cleared by the start (0x42C4CF);
+       read by the stream constructor. The name is a guess after its use. */
+    uint8_t   offsetIndex;
     /* the material of the site: 7 is the board (GoodKind::Board), 0x20 the stone (GoodKind::Stone), 0xE the gold bar (GoodKind::Goldbar) */
     uint8_t   boardsNeeded;    /* +0x193: the amount needed of material 7 (from the type table, entry byte +3) */
     uint8_t   boardsDelivered; /* +0x194: the amount delivered of material 7 (the user's reading: the boards delivered); read by the stream constructor */
@@ -313,13 +315,17 @@ public:
     int32_t   workDone;        /* +0x19C (guess): the work counter, raised by AddWork; read by the stream constructor; printed by the dump */
     int32_t   workTotal;       /* +0x1A0 (guess): set by slot 6 to 200 times the sum of the three needs (the work of all the items); read by the stream constructor */
     int32_t   drawStep;        /* +0x1A4 (guess): set by slot 6 to 0x1FFFE divided by workTotal; the step of the drawing in StepAndDraw */
-    int32_t   field1A8;        /* +0x1A8: read by the stream constructor; set by slot 6 (the result of the helper 0x585FA0) */
+    /* settlerFrameCount: the frame count of the settler job 0x35 for the owner's race (GfxSettlerFrames 0x585FA0, set by slot 6;
+       CSettler and CEffects use the same helper with a job). Only stored, dumped and read by the stream constructor: the name is a guess. */
+    int32_t   settlerFrameCount;        /* +0x1A8 */
     int32_t   drawProgress;    /* +0x1AC (guess): the progress of the drawing; read by the stream constructor; used and written by slot 5 */
     uint16_t  boardPile;       /* +0x1B0: the pile id of the boards (0 = none); slot 14 and slot 13 */
     uint16_t  stonePile;       /* +0x1B2: the pile id of the stone (0 = none) */
     uint16_t  goldPile;        /* +0x1B4: the pile id of the gold bars (0 = none) */
     uint16_t  word1B6;         /* +0x1B6: read by the stream constructor; zeroed by the default constructor */
-    uint8_t   flag1B8;         /* +0x1B8: the toggle of slot 9 (set 1 and cleared again on the next call; the other branch runs the other helpers) */
+    /* claimMode: set to 1 by slot 9 after the claim group (ClaimSectorFor7, ClaimSectorFor32, ClaimSectorByFlag9, ClaimSectorByFlagA) ran,
+       cleared by the release group; UpdateSectorsOf claims when it is set, and CEcoSectorManager counts the claim in flagClaimCount. */
+    uint8_t   claimMode;         /* +0x1B8 */
     uint8_t   diggerClaim;     /* +0x1B9 (guess): the site's claim on its sector for the diggers (ClaimSectorByFlag9 adds maxDiggers to the sector's word +0x18); read by the stream constructor */
     uint8_t   builderClaim;    /* +0x1BA (guess): the site's claim on its sector for the builders (ClaimSectorByFlagA adds maxBuilders); read by the stream constructor */
     uint8_t   boardClaim;      /* +0x1BB: the claim of the boards (ClaimSectorFor7 sets it and the sector's byte +0x1C); read by the stream constructor */
@@ -343,7 +349,7 @@ static_assert(offsetof(CBuildingSiteRole, byte18E) == 0x18E, "byte18E");
 static_assert(offsetof(CBuildingSiteRole, byte18F) == 0x18F, "byte18F");
 static_assert(offsetof(CBuildingSiteRole, maxBuilders) == 0x190, "maxBuilders");
 static_assert(offsetof(CBuildingSiteRole, buildersOnSite) == 0x191, "buildersOnSite");
-static_assert(offsetof(CBuildingSiteRole, byte192) == 0x192, "byte192");
+static_assert(offsetof(CBuildingSiteRole, offsetIndex) == 0x192, "offsetIndex");
 static_assert(offsetof(CBuildingSiteRole, boardsNeeded) == 0x193, "boardsNeeded");
 static_assert(offsetof(CBuildingSiteRole, boardsDelivered) == 0x194, "boardsDelivered");
 static_assert(offsetof(CBuildingSiteRole, stoneNeeded) == 0x195, "stoneNeeded");
@@ -353,13 +359,13 @@ static_assert(offsetof(CBuildingSiteRole, goldDelivered) == 0x198, "goldDelivere
 static_assert(offsetof(CBuildingSiteRole, workDone) == 0x19C, "workDone");
 static_assert(offsetof(CBuildingSiteRole, workTotal) == 0x1A0, "workTotal");
 static_assert(offsetof(CBuildingSiteRole, drawStep) == 0x1A4, "drawStep");
-static_assert(offsetof(CBuildingSiteRole, field1A8) == 0x1A8, "field1A8");
+static_assert(offsetof(CBuildingSiteRole, settlerFrameCount) == 0x1A8, "settlerFrameCount");
 static_assert(offsetof(CBuildingSiteRole, drawProgress) == 0x1AC, "drawProgress");
 static_assert(offsetof(CBuildingSiteRole, boardPile) == 0x1B0, "boardPile");
 static_assert(offsetof(CBuildingSiteRole, stonePile) == 0x1B2, "stonePile");
 static_assert(offsetof(CBuildingSiteRole, goldPile) == 0x1B4, "goldPile");
 static_assert(offsetof(CBuildingSiteRole, word1B6) == 0x1B6, "word1B6");
-static_assert(offsetof(CBuildingSiteRole, flag1B8) == 0x1B8, "flag1B8");
+static_assert(offsetof(CBuildingSiteRole, claimMode) == 0x1B8, "claimMode");
 static_assert(offsetof(CBuildingSiteRole, flag1BD) == 0x1BD, "flag1BD");
 static_assert(offsetof(CBuildingSiteRole, nextItem) == 0x1C0, "nextItem");
 static_assert(offsetof(CBuildingSiteRole, amount1C4) == 0x1C4, "amount1C4");

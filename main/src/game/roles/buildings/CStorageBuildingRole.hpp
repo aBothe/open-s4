@@ -118,13 +118,13 @@ public:
     void Slot8();
 
     /* 0x43A6F0 (thiscall, one argument: the key, 0 to 42; ret 4): virtual slot 14. Returns the id of the first listed object (a pile)
-       whose slot 15 gives the key and whose byte47 is below 8 minus its slot 10 value; 0 when none does. See the .cpp */
+       whose slot 15 gives the key and whose reservedRoomCount is below 8 minus its slot 10 value; 0 when none does. See the .cpp */
     uint32_t FindPileIdForKey(int32_t key);
 
     /* 0x43AE10 (thiscall, one argument: the key; ret 4; not virtual; returns the sum in eax). Over the listed ids (the vector at +0x1B0),
        for footprint count (byte +0x39, signed) entries: the object must be a pile (kind 0x10; else null, and the role read crashes as
        the original does). The pile's role (+0x58) gives its state through 0x41CB60 (the byte +8 of the role): state 0 adds 8; state 1
-       or 2 adds 8 - byte47 - slot 10 when the pile's slot 15 equals the key; other states add nothing. See the .cpp */
+       or 2 adds 8 - reservedRoomCount - slot 10 when the pile's slot 15 equals the key; other states add nothing. See the .cpp */
     uint32_t SumForKey(int32_t key);
 
     /* 0x43ADA0 (thiscall, no arguments; ret 0; returns eax): the first listed id (the vector at +0x1B0; the count is the footprint's byte
@@ -155,7 +155,7 @@ public:
        or 0x25A. See the .cpp */
     void Slot22(game::simulation::ObjectBase *object, uint8_t flag);
 
-    /* 0x43A7A0 (thiscall, two arguments: the key (0 to 42) and the value; ret 8; void; not virtual). Sets field180[key] to the low
+    /* 0x43A7A0 (thiscall, two arguments: the key (0 to 42) and the value; ret 8; void; not virtual). Sets keyStates[key] to the low
        byte of the value, with the cell work of the owner before it. See the .cpp */
     void SetKeyState(uint32_t key, uint32_t value);
 
@@ -176,18 +176,18 @@ public:
 
     /* 0x43AED0 (thiscall, one argument: the sector index; ret 4): the sector of the index (0x7798A4) gets, for each listed pile, 0x49AB10 when
        the pile's role state is 0 (owner, id), else 0x49ADA0 (owner, id, slot 15 value) when the state is 1 or 2; then 0x49B0D0 (owner, index)
-       for each index 1 to 42 whose byte in field180 is not zero. (The name is a guess from the calls.) */
+       for each index 1 to 42 whose byte in keyStates is not zero. (The name is a guess from the calls.) */
     void RefreshSectorEntries(uint32_t sectorIndex);
 
     /* 0x43A630 (thiscall, two stack arguments: the info record and the flag; ret 8): fills the record as 0x0F in its first dword and the 43
-       pairs (index, field180[index]) after it, then sends the event 0x25E (flag nonzero) or 0x25F with the record as its lParam, when the
+       pairs (index, keyStates[index]) after it, then sends the event 0x25E (flag nonzero) or 0x25F with the record as its lParam, when the
        event engine exists. The EH frame of the original is not reproduced (no catch; the local event has no destructor). */
     void SendSideBarInfo(game::info::CStorageSideBarInfo *info, uint8_t flag);
 
     /* 0x43AA50 (thiscall, no arguments; ret 0; void): the key step of the storage. Returns at once when CountKeysSet is 0, when
-       CountPilesNotStateZero equals the footprint's pile count, or when the sector 0x49A950 refuses. Else the key (field17C) moves on
+       CountPilesNotStateZero equals the footprint's pile count, or when the sector 0x49A950 refuses. Else the key (currentKey) moves on
        (NextKeySet); the key's byte must be set; the sector pops one record of its key (PopV198Word); FindPileIdForKey (virtual slot 14)
-       gives a pile whose amount plus byte47 is below 8 (kCapacity), and the sector then gets ProduceEntry (popped word, owner). When it
+       gives a pile whose amount plus reservedRoomCount is below 8 (kCapacity), and the sector then gets ProduceEntry (popped word, owner). When it
        gives no pile, every listed pile of state 0 gets the key as its kind, SetState(1), the same ProduceEntry and RegisterForLogicUpdate(1).
        The name is a guess from the calls. Its eax is not read by any caller found. */
     void ProduceForNextKey();
@@ -198,8 +198,8 @@ public:
 
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, SelectFootprint) */
-    int32_t   field17C;     /* +0x17C: printed by the dump (int) */
-    uint8_t   field180[0x2B]; /* +0x180: 43 bytes, printed by the dump (int each) */
+    int32_t   currentKey;      /* +0x17C: the key the key step (ProduceForNextKey) is at; moved on by NextKeySet; printed by the dump (int) */
+    uint8_t   keyStates[0x2B]; /* +0x180: one byte per key 0 to 42: set by SetKeyState, counted by CountKeysSet; printed by the dump (int each) */
     char      pad1AB;           /* +0x1AB */
     uint8_t   idsAllocator;     /* +0x1AC: the std::allocator byte of the id vector (the stream constructor stores 0; never read) */
     char      pad1AD[0x1B0 - 0x1AD];
@@ -212,8 +212,8 @@ public:
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CStorageBuildingRole, footprint) == 0x178, "footprint");
-static_assert(offsetof(CStorageBuildingRole, field17C) == 0x17C, "field17C");
-static_assert(offsetof(CStorageBuildingRole, field180) == 0x180, "field180");
+static_assert(offsetof(CStorageBuildingRole, currentKey) == 0x17C, "currentKey");
+static_assert(offsetof(CStorageBuildingRole, keyStates) == 0x180, "keyStates");
 static_assert(offsetof(CStorageBuildingRole, ids) == 0x1B0, "ids");
 static_assert(offsetof(CStorageBuildingRole, idsEnd) == 0x1B4, "idsEnd");
 static_assert(offsetof(CStorageBuildingRole, idsCap) == 0x1B8, "idsCap");

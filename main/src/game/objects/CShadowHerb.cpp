@@ -93,7 +93,7 @@ game::simulation::DrawRecord *game::simulation::CShadowHerb::StepAndDraw()
 {
     CDecoObject &deco = *reinterpret_cast<CDecoObject *>(this);
     deco.AdvanceAnimation(deco.flag49 != 1 && deco.flag49 != 2);
-    return deco.DrawImage(0x10, deco.byte24, 1);
+    return deco.DrawImage(0x10, deco.animationFrame, 1);
 }
 
 namespace {
@@ -132,12 +132,12 @@ game::simulation::CShadowHerb *game::simulation::CShadowHerb::ConstructPlaced(in
     vtbl = SHADOWHERB_VTBL;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, static_cast<int>(type));
-    deco->word26 = static_cast<uint16_t>(job);
-    deco->flag48 = 1;
+    deco->graphicsJob = static_cast<uint16_t>(job);
+    deco->playingForward = 1;
     deco->flag49 = 0;
-    deco->byte4A = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26));
+    deco->frameCount = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob));
     Counter4C(this) = 0;
-    RegisterForLogicUpdate(deco->byte4A);
+    RegisterForLogicUpdate(deco->frameCount);
     onThrow.Dismiss();
     return this;
 }
@@ -157,35 +157,35 @@ void game::simulation::CShadowHerb::LogicUpdate()
     const uint8_t state = deco->flag49;
     switch (state) {
     case 0: {
-        deco->byte24 = 0;
+        deco->animationFrame = 0;
         const uint8_t next = static_cast<uint8_t>(state + 1);
         deco->flag49 = next;
         const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
-        deco->word26 = (uint16_t)(job + next);
-        deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
+        deco->graphicsJob = (uint16_t)(job + next);
+        deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob);
         RegisterForLogicUpdate(1);
         return;
     }
     case 1:
-        deco->byte24 = static_cast<uint8_t>(deco->byte24 + 1);
-        if (deco->byte24 < deco->byte4A) {
+        deco->animationFrame = static_cast<uint8_t>(deco->animationFrame + 1);
+        if (deco->animationFrame < deco->frameCount) {
             RegisterForLogicUpdate(1);
             return;
         }
         deco->flag49 = static_cast<uint8_t>(state + 1);
         CallFinderSlot3(pos.X(), pos.Y());
-        deco->byte24 = static_cast<uint8_t>(deco->byte24 - 1);
+        deco->animationFrame = static_cast<uint8_t>(deco->animationFrame - 1);
         RegisterForLogicUpdate(0x1F);
         return;
     case 2: {
-        deco->byte24 = 0;
+        deco->animationFrame = 0;
         const uint8_t next = static_cast<uint8_t>(state + 1);
         deco->flag49 = next;
         const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
-        deco->word26 = (uint16_t)(job + next - 1);
-        deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
+        deco->graphicsJob = (uint16_t)(job + next - 1);
+        deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob);
         CallFinderSlot3(pos.X(), pos.Y());
-        RegisterForLogicUpdate(deco->byte4A);
+        RegisterForLogicUpdate(deco->frameCount);
         return;
     }
     case 3:
@@ -217,10 +217,10 @@ void game::simulation::CShadowHerb::Dump(msvc6::OStream &os)
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     deco->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
-    os << ' '; os.OutBoolByte(deco->flag48); os << ' ';
+    os << ' '; os.OutBoolByte(deco->playingForward); os << ' ';
     os << ' '; os << static_cast<int>(deco->flag49); os << ' ';
-    os << ' '; os << static_cast<int>(deco->byte4A); os << ' ';
-    os << ' '; os << *reinterpret_cast<int32_t *>(&deco->word4C); os << ' ';
+    os << ' '; os << static_cast<int>(deco->frameCount); os << ' ';
+    os << ' '; os << *reinterpret_cast<int32_t *>(&deco->lastTick); os << ' ';
 }
 
 void CC_THISCALL S4R_CShadowHerb_Dump(game::simulation::CShadowHerb *self, void *stream)
@@ -243,16 +243,16 @@ game::simulation::CShadowHerb *game::simulation::CShadowHerb::ConstructForLoad(m
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    stream >> (bool *)(&deco->flag48);
+    stream >> (bool *)(&deco->playingForward);
     short flag49 = 0;
     stream >> (&flag49);
     deco->flag49 = static_cast<uint8_t>(flag49);
     short byte4A = 0;
     stream >> (&byte4A);
-    deco->byte4A = static_cast<uint8_t>(byte4A);
+    deco->frameCount = static_cast<uint8_t>(byte4A);
     int32_t word4C = 0;
     stream >> (&word4C);
-    *reinterpret_cast<int32_t *>(&deco->word4C) = word4C; /* the original reads a dword here */
+    *reinterpret_cast<int32_t *>(&deco->lastTick) = word4C; /* the original reads a dword here */
     onThrow.Dismiss();
     return this;
 }

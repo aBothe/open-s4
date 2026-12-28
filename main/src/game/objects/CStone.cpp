@@ -178,7 +178,7 @@ game::simulation::CStone *game::simulation::CStone::Construct(const CDecoObject 
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     deco->InterfaceConstruct(reinterpret_cast<const uint8_t *>(source), id, x, y);
     vtbl = STONE_VTBL;
-    deco->word26 = (uint16_t)S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type); /* 0x586030 */
+    deco->graphicsJob = (uint16_t)S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type); /* 0x586030 */
     health = source->health;
     return this;
 }
@@ -199,7 +199,7 @@ game::simulation::CStone *game::simulation::CStone::ConstructPlaced(int x, int y
 
     msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1B70 */
     vtbl = STONE_VTBL;
-    deco->word26 = static_cast<uint16_t>(S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), static_cast<int>(type)));
+    deco->graphicsJob = static_cast<uint16_t>(S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), static_cast<int>(type)));
     health = static_cast<uint8_t>(count);
     onThrow.Dismiss();
     return this;

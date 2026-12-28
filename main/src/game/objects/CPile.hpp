@@ -53,7 +53,7 @@ public:
     void LogicUpdate();
 
     CPile *Construct(int x, int y, uint8_t pileKind, int amount, uint8_t roleOwned, game::roles::IPileRole *role, int id,
-                     uint8_t byte4A, uint8_t byte49, uint16_t word4C, uint16_t word4E);
+                     uint8_t imageFrame, uint8_t byte49, uint16_t word4C, uint16_t word4E);
 
     /* 0x419D30 (thiscall, one argument: the stream; ret 4): the load constructor of a pile from a save. The base load 0x4709C0,
        the owned flag and the role are cleared, the sub-object load 0x41BC40, the vtable, the version (must be 1, else the
@@ -175,7 +175,7 @@ public:
        0x732F60 and (field14 & 0x80100) == 0x100 to 0x732F62. Returns the table address. The name is a guess. */
     DrawRecord *StepAndDraw();
 
-    /* 0x41A500 (thiscall, one argument: the count; ret 4): adds up to count items to the pile. The room is 8 - byte47 - amountByte;
+    /* 0x41A500 (thiscall, one argument: the count; ret 4): adds up to count items to the pile. The room is 8 - reservedRoomCount - amountByte;
        the count is cut to it (no add when the count is not positive or the room is none), amountByte grows, CountAmount(count, 0)
        runs, and the role's slot 2 gets (this, count). Returns the count added. The role is not checked for NULL (as the original). */
     int AddAmount(int count);
@@ -279,16 +279,16 @@ public:
     void    *eventsCap;              /* +0x40 */
     uint8_t  pileKind;               /* +0x44: the pile kind (the statistics index of 0x41AAE0) */
     uint8_t  amountByte;             /* +0x45: the low byte of the amount */
-    uint8_t  byte46;                 /* +0x46: zeroed by the constructor, read by the load */
-    uint8_t  byte47;                 /* +0x47: zeroed by the constructor, read by the load */
+    uint8_t  claimedItemCount;       /* +0x46: items claimed for taking: ReserveItems adds one per item, TakeClaim and TakeAmount clear it; available = amountByte - this */
+    uint8_t  reservedRoomCount;      /* +0x47: room reserved for incoming items: AddReserve adds one, ReleaseReserve takes one; room = 8 - this - amountByte */
     PileRoleType roleType;           /* +0x48: the role's type, the argument of the role factory 0x41B4D0 (zeroed by the constructor) */
     uint8_t  byte49;                 /* +0x49: the constructor's ninth argument */
-    uint8_t  byte4A;                 /* +0x4A: the constructor's eighth argument */
+    uint8_t  imageFrame;             /* +0x4A: the constructor's eighth argument; the frame passed to the image helper 0x5865A0 (WriteImageRecord, StepAndDraw) */
     uint16_t word4C;                 /* +0x4C: the constructor's tenth argument (a short in the save) */
     uint16_t word4E;                 /* +0x4E: the constructor's eleventh argument (a short in the save) */
     uint8_t  flag50;                 /* +0x50: a bool of the save (set by the load only) */
     uint8_t  pad51;                  /* +0x51 */
-    uint16_t word52;                 /* +0x52: zeroed by the constructor, a ushort of the save */
+    uint16_t linkedObjectId;         /* +0x52: id of the object linked to the pile (CObjectList): SetWord52OrRelease sets it, ReplaceRole notifies that object through slot 16 */
     uint8_t  roleOwned;              /* +0x54: nonzero when the role object belongs to the pile (freed through its slot 19) */
     game::roles::IPileRole *role;    /* +0x58: the pile role object (IPileRole, see above) */
     game::tasks::CTaskEntryList subRecord; /* +0x5C..+0x7C: the sub-record (8 entries and the count) */
@@ -301,14 +301,14 @@ static_assert(offsetof(CPile, eventsBegin) == 0x38, "eventsBegin");
 static_assert(offsetof(CPile, eventsCap) == 0x40, "eventsCap");
 static_assert(offsetof(CPile, pileKind) == 0x44, "pileKind");
 static_assert(offsetof(CPile, amountByte) == 0x45, "amountByte");
-static_assert(offsetof(CPile, byte46) == 0x46, "byte46");
+static_assert(offsetof(CPile, claimedItemCount) == 0x46, "claimedItemCount");
 static_assert(offsetof(CPile, roleType) == 0x48, "roleType");
 static_assert(offsetof(CPile, byte49) == 0x49, "byte49");
-static_assert(offsetof(CPile, byte4A) == 0x4A, "byte4A");
+static_assert(offsetof(CPile, imageFrame) == 0x4A, "imageFrame");
 static_assert(offsetof(CPile, word4C) == 0x4C, "word4C");
 static_assert(offsetof(CPile, word4E) == 0x4E, "word4E");
 static_assert(offsetof(CPile, flag50) == 0x50, "flag50");
-static_assert(offsetof(CPile, word52) == 0x52, "word52");
+static_assert(offsetof(CPile, linkedObjectId) == 0x52, "linkedObjectId");
 static_assert(offsetof(CPile, roleOwned) == 0x54, "roleOwned");
 static_assert(offsetof(CPile, role) == 0x58, "role");
 static_assert(offsetof(CPile, subRecord) == 0x5C, "subRecord");
@@ -317,7 +317,7 @@ static_assert(offsetof(CPile, subRecord) == 0x5C, "subRecord");
 
 /* the hook entries (thiscall unless noted) */
 game::simulation::CPile *CC_THISCALL S4R_CPile_Construct(game::simulation::CPile *self, int x, int y, uint8_t pileKind, int amount,
-                                                         uint8_t roleOwned, game::roles::IPileRole *role, int id, uint8_t byte4A,
+                                                         uint8_t roleOwned, game::roles::IPileRole *role, int id, uint8_t imageFrame,
                                                          uint8_t byte49, uint16_t word4C, uint16_t word4E);
 game::simulation::CPile *CC_THISCALL S4R_CPile_ConstructForLoad(game::simulation::CPile *self, void *stream);
 void CC_THISCALL S4R_CPile_LogicUpdate(game::simulation::CPile *self);

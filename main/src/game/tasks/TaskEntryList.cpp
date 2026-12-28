@@ -66,13 +66,13 @@ void ReleaseTaskLists(void *self)
     owner->subRecord.VisitSlot17();
 
     void *child = owner->role;
-    if (owner->byte47 > 0) {
-        owner->byte47 = 0;
+    if (owner->reservedRoomCount > 0) {
+        owner->reservedRoomCount = 0;
         void **vtbl = *reinterpret_cast<void ***>(child);
         ((void (CC_THISCALL *)(void *, void *))vtbl[8])(child, self);
     }
-    if (owner->byte46 > 0) {
-        owner->byte46 = 0;
+    if (owner->claimedItemCount > 0) {
+        owner->claimedItemCount = 0;
         void **vtbl = *reinterpret_cast<void ***>(child);
         ((void (CC_THISCALL *)(void *, void *))vtbl[6])(child, self);
     }

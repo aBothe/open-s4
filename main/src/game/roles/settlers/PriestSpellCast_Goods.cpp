@@ -233,7 +233,7 @@ int32_t PriestSpellCast::TeleportPile()
     if (pile != nullptr && pile->kind != ObjectKind::Pile)
         pile = nullptr;
     const int good = static_cast<int>(pile->GetPileKind());
-    const int reserved = pile->byte46;
+    const int reserved = pile->claimedItemCount;
     const int goodCount = static_cast<int>(pile->GetAmountByte()) - reserved;
 
     game::simulation::CLogic::Current()->effects->PlaceResourceEntry(SPELL_EFFECT_TELEPORT_PILE, 0x3F, x, y, 0, 0, 0);

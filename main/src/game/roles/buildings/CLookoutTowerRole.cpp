@@ -73,7 +73,7 @@ void CLookoutTowerRole::Dump(msvc6::OStream &stream)
     IBuildingRole::Dump(stream);
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
-    s << (char)(' ') << (bool)(flag17C != 0) << (char)(' ');
+    s << (char)(' ') << (bool)(enemySighted != 0) << (char)(' ');
 }
 
 /* 0x425770 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -115,11 +115,11 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
         int y = obj->pos.Y();
         int kind = obj->Player();
         if (!S4R_AIMapCell_EnemyInArea_51CDB0(x, y, 0x20, 0x3C, kind)) {
-            flag17C = 0;
+            enemySighted = 0;
             obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
             return;
         }
-        if (flag17C != 0) {
+        if (enemySighted != 0) {
             obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
             return;
         }
@@ -128,7 +128,7 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
         static_cast<game::simulation::CBuilding *>(owner)->role->ApplyKind(0x10);
         if (kind == game::CPlayerManager::LocalPlayer())
             game::CTextMsgHandler::ShowMessageAt(LOOKOUT_TEXT_ID, kind, x, y);
-        flag17C = 1;
+        enemySighted = 1;
         obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
         return;
     }
@@ -151,7 +151,7 @@ void CLookoutTowerRole::Start(game::simulation::ObjectBase *obj)
     RoleBaseInit(this, obj);                                       /* 0x42A160 */
     active = 1;
     obj->RegisterForLogicUpdate(2);
-    flag17C = 0;
+    enemySighted = 0;
     if (obj->HasFlag(ObjectFlags::Selected))
         CallSlot22(obj, 0);
 }
@@ -232,7 +232,7 @@ CC_THISCALL int S4R_CLookoutTowerRole_Kind(game::roles::buildings::CLookoutTower
 
 /* 0x430CA0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4C20, the version (must be 1)
-   and the bool flag17C (stored as a byte, 0 or 1). */
+   and the bool enemySighted (stored as a byte, 0 or 1). */
 game::roles::buildings::CLookoutTowerRole *game::roles::buildings::CLookoutTowerRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
@@ -243,7 +243,7 @@ game::roles::buildings::CLookoutTowerRole *game::roles::buildings::CLookoutTower
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    stream >> (reinterpret_cast<bool *>(&flag17C));
+    stream >> (reinterpret_cast<bool *>(&enemySighted));
     onThrow.Dismiss();
     return this;
 }

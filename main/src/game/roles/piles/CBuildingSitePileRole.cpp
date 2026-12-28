@@ -40,7 +40,7 @@ int CBuildingSitePileRole::TypeId()
 void CBuildingSitePileRole::Slot2(game::simulation::CPile *pile, void *unused)
 {
     (void)unused;
-    void *entry = CObjectList::Instance()[pile->word52];
+    void *entry = CObjectList::Instance()[pile->linkedObjectId];
     unsigned value = PILE_VT_RETURNZERO15(pile);
     static_cast<game::simulation::CBuilding *>(entry)->ReleaseToRole(value);
 }

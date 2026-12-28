@@ -3,7 +3,7 @@
  * (0x404AF0). The bug of the original is kept (BUGS.md row 177): see the record loop below.
  *
  * Listing 0x4034F0..0x4035C5, in the order of the rebuilt steps:
- *   count = field20 + 1; recordBytes = count * 12; buffer = operator new(recordBytes * 4)   (lea eax, [ebp*4]: four times the size)
+ *   count = nodeCount + 1; recordBytes = count * 12; buffer = operator new(recordBytes * 4)   (lea eax, [ebp*4]: four times the size)
  *   for each bucket (begin to end): if the first node after the sentinel has no next, the bucket is skipped; otherwise the record loop
  *   runs. After the buckets: one terminal record (value 0) at the write pointer; WriteChunk(id, 0, recordBytes, buffer, 0); delete.
  */
@@ -18,7 +18,7 @@ uint8_t TSparseMapU8::Save(io::CMapFile *file, uint32_t id)
 {
     /* the record count is the node count plus one; the records are 12 bytes; the original allocates four times that many bytes and
      * writes only recordBytes of them (the size passed to WriteChunk) */
-    const uint32_t entryCount = field20 + 1u;
+    const uint32_t entryCount = nodeCount + 1u;
     const uint32_t recordBytes = entryCount * 12u;
     uint8_t *const buffer = static_cast<uint8_t *>(msvc6::OperatorNew(recordBytes * 4u));
     uint8_t *writePointer = buffer;

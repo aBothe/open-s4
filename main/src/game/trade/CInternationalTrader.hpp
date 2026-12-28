@@ -26,7 +26,7 @@ public:
 
     /* the object's own dwords (the object is 0x14 bytes in CSavegame; these are the first three): */
     uint32_t vtable;    /* +0x00: the vptr, stored by SetVtableOnly and Construct */
-    int32_t  field04;   /* +0x04: -1 after Construct (the name is not known) */
+    int32_t  tradingPlayer;   /* +0x04: the player of this trader (ReleaseObject compares it with the object's player); -1 after Construct */
     uint32_t version08; /* +0x08: 1 after Construct; Save writes it as the version (the name is a guess) */
 
     /* one 0x160-byte element of the two lists (a node of msvc6::List is that plus the two links) */
@@ -40,19 +40,19 @@ public:
     struct Entry {
         msvc6::List<Record> first;   /* +0x00 */
         msvc6::List<Record> second;  /* +0x0C */
-        int32_t field18;             /* +0x18: a dword compared with the loop index of ReleaseObject (the name is a guess) */
-        uint8_t field1C[9];          /* +0x1C */
+        int32_t skippedIndex;        /* +0x18: the entry index that ReleaseObject skips in its loop over the entries (a guess from that use) */
+        uint8_t flagBytes[9];        /* +0x1C: the flag bytes, indexed by the player or by the offset (GetFlag, SetFlag, the entry lookup) */
     };
     static_assert(offsetof(Entry, second) == 0x0C, "CInternationalTrader::Entry::second");
-    static_assert(offsetof(Entry, field18) == 0x18, "CInternationalTrader::Entry::field18");
-    static_assert(offsetof(Entry, field1C) == 0x1C, "CInternationalTrader::Entry::field1C");
+    static_assert(offsetof(Entry, skippedIndex) == 0x18, "CInternationalTrader::Entry::skippedIndex");
+    static_assert(offsetof(Entry, flagBytes) == 0x1C, "CInternationalTrader::Entry::flagBytes");
 
     /* 0x4B1180 (thiscall, no arguments; ret 0): the base-part store of the vptr, and nothing else */
     void SetVtableOnly();
 
     /* 0x4B1340 (thiscall, no arguments; ret 0; returns this in eax, which the caller reads): the full constructor. The
        version dword +0x08 becomes 1, the vptr is stored, the one-time block table is built (S4R_InitTables4B1190, 0x4B1190,
-       cdecl, rebuilt), then field04 becomes -1. */
+       cdecl, rebuilt), then tradingPlayer becomes -1. */
     CInternationalTrader *Construct();
 
     /* 0x4B1360 (stdcall: the object, the stream; ret 8; virtual slot 0, the load): the object is not used. The tag 0x2D6EBB9B
@@ -76,14 +76,14 @@ public:
     static uint32_t GetFlag(uint32_t player, uint32_t offset);
 
     /* 0x4B0B10 (thiscall, one argument: the object, a building of kind 8, or null; ret 4; returns al). The object is released from
-       this trader's list (field04 is the player): the pairs of the player's entry keyed by the object are gathered (0x4B1C50), and
+       this trader's list (tradingPlayer is the player): the pairs of the player's entry keyed by the object are gathered (0x4B1C50), and
        the result is 0 for a null object or a missing entry, 1 when the player differs or nothing is left to do. Otherwise the
        pairs are passed to the role's 0x441EA0 (when 0x4B16D0 answers), a loop over the entries from index 1 looks for a matched
        id (0x4B0CF0), and on a match the role and the matched building are notified and the matched building's role gets 0x4419E0.
        The vector of pairs is freed (operator delete) on every path that allocated it. */
     bool ReleaseObject(game::simulation::ObjectBase *object);
 };
-static_assert(offsetof(CInternationalTrader, field04) == 0x04, "field04");
+static_assert(offsetof(CInternationalTrader, tradingPlayer) == 0x04, "tradingPlayer");
 static_assert(offsetof(CInternationalTrader, version08) == 0x08, "version08");
 }
 

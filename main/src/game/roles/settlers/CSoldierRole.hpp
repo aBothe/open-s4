@@ -57,7 +57,7 @@ public:
     /* 0x45B590 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump ISelectableSettlerRole::Dump
        (0x452D30) first, then ' ' 2 ' ', the mixin's target (int), the mixin's flags (unsigned), the queue's count (unsigned),
        then each queue entry through its record's virtual slot 1, then the count of entries before the goal's queue stop (or 0),
-       then ' ' (field50 != 0 ? 1 : 0) ' ', attackCharges (int) and lastRechargeTick (unsigned). */
+       then ' ' (pendingJob != 0 ? 1 : 0) ' ', attackCharges (int) and lastRechargeTick (unsigned). */
     void Dump(msvc6::OStream &stream);
 
     /* 0x45B2B0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of the primary vtable, the scalar deleting
@@ -66,7 +66,7 @@ public:
     CSoldierRole *ScalarDeleting(unsigned flags);
 
     /* 0x45B2D0 (thiscall, no arguments; ret 0; no result): the destructor body. Stores the primary vtable and the secondary one,
-       clears field50, unlinks and frees every node of the queue (the size goes down by one for each), frees the sentinel, clears
+       clears pendingJob, unlinks and frees every node of the queue (the size goes down by one for each), frees the sentinel, clears
        the sentinel and the size, then ISelectableSettlerRole::ResetBaseVtable. Called by ScalarDeleting, and by address by the
        derived destructors (CSaboteurRole, CShamanRole, CSquadLeaderRole, CHJBRole). The eax it leaves is not read by any caller. */
     void DestructorBody();
@@ -130,7 +130,7 @@ public:
                                                    CWarriorBehavior_Search reads it as "has a charge" (the name is a guess from those uses) */
     uint8_t  pad4A[0x4C - 0x4A];
     uint32_t lastRechargeTick;                  /* +0x4C: the game tick of the last recharge step of attackCharges */
-    uint32_t field50;                           /* +0x50: a pending job pointer; slot 7 clears it and runs slot 10 when it is set */
+    uint32_t pendingJob;                           /* +0x50: a pending job pointer; slot 7 clears it and runs slot 10 when it is set */
     game::tasks::EntityTaskList queue;     /* +0x54: the soldier's task list */
     uint32_t goalEntry;                         /* +0x60: the goal table entry (a pointer) read by GoalTable::Word and by the damage (byte 3) */
 };
@@ -141,7 +141,7 @@ static_assert(offsetof(CSoldierRole, mixin) == 0x30, "mixin");
 static_assert(offsetof(CSoldierRole, byte48) == 0x48, "byte48");
 static_assert(offsetof(CSoldierRole, attackCharges) == 0x49, "attackCharges");
 static_assert(offsetof(CSoldierRole, lastRechargeTick) == 0x4C, "lastRechargeTick");
-static_assert(offsetof(CSoldierRole, field50) == 0x50, "field50");
+static_assert(offsetof(CSoldierRole, pendingJob) == 0x50, "pendingJob");
 static_assert(offsetof(CSoldierRole, queue) == 0x54, "queue");
 static_assert(offsetof(CSoldierRole, goalEntry) == 0x60, "goalEntry");
 #pragma clang diagnostic pop

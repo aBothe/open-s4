@@ -170,9 +170,9 @@ public:
 
     /* the fields after IBuildingRole (0x178 bytes), offsets of the original */
     void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
-    uint8_t  byte17C;         /* +0x17C: zeroed by slot 6 */
-    uint8_t  byte17D;         /* +0x17D: set to 10 by slot 6 */
-    uint16_t word17E;        /* +0x17E: the id of a second object (its search is not rebuilt) */
+    uint8_t  markCellKind;         /* +0x17C: zeroed by slot 6 */
+    uint8_t  takeDelay;         /* +0x17D: set to 10 by slot 6 */
+    uint16_t watchedObjectId;        /* +0x17E: the id of a second object (its search is not rebuilt) */
     uint16_t word180;         /* +0x180: printed by the debug dump */
     uint16_t word182;         /* +0x182: printed by the debug dump */
     uint16_t word184;         /* +0x184: printed by the debug dump */
@@ -193,8 +193,8 @@ public:
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CMineRole, tableEntry) == 0x178, "tableEntry");
-static_assert(offsetof(CMineRole, byte17C) == 0x17C, "byte17C");
-static_assert(offsetof(CMineRole, word17E) == 0x17E, "word17E");
+static_assert(offsetof(CMineRole, markCellKind) == 0x17C, "markCellKind");
+static_assert(offsetof(CMineRole, watchedObjectId) == 0x17E, "watchedObjectId");
 static_assert(offsetof(CMineRole, word180) == 0x180, "word180");
 static_assert(offsetof(CMineRole, word182) == 0x182, "word182");
 static_assert(offsetof(CMineRole, word184) == 0x184, "word184");

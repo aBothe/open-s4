@@ -16,7 +16,7 @@ namespace buildings {
 CBarrackRole *CBarrackRole::ConstructDefault()
 {
     S4R_RoleBaseConstruct428D10(this);
-    flag180 = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
+    idsAllocatorByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;

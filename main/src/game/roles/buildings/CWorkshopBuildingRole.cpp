@@ -52,22 +52,22 @@ bool CWorkshopBuildingRole::AnyField194Set()
     return false;
 }
 
-/* 0x443400 (thiscall, no stack arguments; ret 0; returns al): the round robin over field194, from the index in field17D (mod 5). The
-   first nonzero byte, at index, sets field17C to the table 0x629460 entry at index (1 to 5), moves field17D to the index after it and
-   returns true. When no byte is nonzero, field17C becomes 0 and the answer is false (field17D is kept). */
+/* 0x443400 (thiscall, no stack arguments; ret 0; returns al): the round robin over field194, from the index in kindCursor (mod 5). The
+   first nonzero byte, at index, sets currentKind to the table 0x629460 entry at index (1 to 5), moves kindCursor to the index after it and
+   returns true. When no byte is nonzero, currentKind becomes 0 and the answer is false (kindCursor is kept). */
 bool CWorkshopBuildingRole::TakeNextField194Kind()
 {
-    uint32_t index = field17D % 5u;
+    uint32_t index = kindCursor % 5u;
     for (int32_t i = 0; i < 5; ++i) {
         if (field194[index] != 0) {
-            field17C = static_cast<uint8_t>(reinterpret_cast<const uint32_t *>(0x00629460)[index]);
+            currentKind = static_cast<uint8_t>(reinterpret_cast<const uint32_t *>(0x00629460)[index]);
             index = (index + 1) % 5u;
-            field17D = static_cast<uint8_t>(index);
+            kindCursor = static_cast<uint8_t>(index);
             return true;
         }
         index = (index + 1) % 5u;
     }
-    field17C = 0;
+    currentKind = 0;
     return false;
 }
 
@@ -116,13 +116,13 @@ int32_t CWorkshopBuildingRole::ProductKindOfBuilding(game::simulation::ObjectBas
    2: byte +0x05 is compared (unsigned) with the entry's byte +0x1E0: above it, +0x05 = 0, the state 3 and RegisterForLogicUpdate(1);
       else +0x05 is incremented and RegisterForLogicUpdate(0x0E).
    3: needs byte +0x1D and the object's Working flag, else 0x1F. Then:
-      field17E == 0 (no producer yet): 0x443400 (the role's check) and 0x443460 (obj, field17C) must pass, else 0x1F. The out pair
-         (0x4434B0 on obj) and the kind of the object (0x4434F0, stdcall) go to 0x46BD00 (ecx 0x731EF8; the pair, the player, field17C,
-         the kind and 1) which gives a 16-bit id into field17E. When it is zero, 0x1F. Else 0x443370 (field17C, -1), then 0x1F.
-      field17E != 0: for each of the entry's count (signed byte +0x39) kinds (signed byte at +0x3E + 16 * i): the holder (field17E)
+      holderId == 0 (no producer yet): 0x443400 (the role's check) and 0x443460 (obj, currentKind) must pass, else 0x1F. The out pair
+         (0x4434B0 on obj) and the kind of the object (0x4434F0, stdcall) go to 0x46BD00 (ecx 0x731EF8; the pair, the player, currentKind,
+         the kind and 1) which gives a 16-bit id into holderId. When it is zero, 0x1F. Else 0x443370 (currentKind, -1), then 0x1F.
+      holderId != 0: for each of the entry's count (signed byte +0x39) kinds (signed byte at +0x3E + 16 * i): the holder (holderId)
          must have IsCounterPending(kind); the id of the kind (slot 14) gives a building whose byte +0x45 is above its byte +0x46 (unsigned):
-         then the target gets slot 20 {4, 0, 0, the byte at +0x2C4 + i, field17E} and slot 18 (obj, 1) runs, and the step ends.
-         After the loop: when the holder has no bit 0x1000000, field17E = 0; then 0x1F.
+         then the target gets slot 20 {4, 0, 0, the byte at +0x2C4 + i, holderId} and slot 18 (obj, 1) runs, and the step ends.
+         After the loop: when the holder has no bit 0x1000000, holderId = 0; then 0x1F.
    Other values of the switch do nothing. */
 void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::ObjectBase *obj)
 {
@@ -159,12 +159,12 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         return;
     }
 
-    if (field17E == 0) {
+    if (holderId == 0) {
         if (!TakeNextField194Kind()) {
             obj->RegisterForLogicUpdate(0x1F);
             return;
         }
-        if (!CheckPoolPosition(obj, field17C)) {
+        if (!CheckPoolPosition(obj, currentKind)) {
             obj->RegisterForLogicUpdate(0x1F);
             return;
         }
@@ -174,10 +174,10 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         const uint32_t kind = static_cast<uint32_t>(ProductKindOfBuilding(obj));
         const uint32_t player = obj->Player();
         const uint16_t result = reinterpret_cast<uint16_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t, uint32_t)>(
-            0x0046BD00)(reinterpret_cast<void *>(0x00731EF8u), a, b, player, field17C, kind, 1u);
-        field17E = result;
+            0x0046BD00)(reinterpret_cast<void *>(0x00731EF8u), a, b, player, currentKind, kind, 1u);
+        holderId = result;
         if (result != 0)
-            AdjustField194(field17C, -1);
+            AdjustField194(currentKind, -1);
         obj->RegisterForLogicUpdate(0x1F);
         return;
     }
@@ -186,14 +186,14 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
     const int32_t count = static_cast<int8_t>(entry[0x39]);
     for (int32_t i = 0; i < count; ++i) {
         const uint32_t kind = static_cast<uint32_t>(static_cast<int8_t>(entry[0x3E + 16 * i]));
-        game::simulation::ObjectBase *holder = game::simulation::CObjectList::Instance()[field17E];
+        game::simulation::ObjectBase *holder = game::simulation::CObjectList::Instance()[holderId];
         if (!static_cast<game::simulation::CVehicle *>(holder)->IsCounterPending(kind))
             continue;
         const uint32_t id = CallSlot14(kind);
         auto *building = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
         if (static_cast<uint8_t>(building->byte45) > static_cast<uint8_t>(building->word46)) {
             const uint8_t dataByte = (*reinterpret_cast<const uint8_t *const *>(entry + 0x2C4))[i];   /* +0x2C4: a pointer to the values */
-            game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 4, 0, 0, dataByte, field17E};
+            game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 4, 0, 0, dataByte, holderId};
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
             target->CallPostEvent(&event);
             CallSlot18(obj, 1);
@@ -201,8 +201,8 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         }
     }
 
-    if (!game::simulation::CObjectList::Instance()[field17E]->HasFlag(ObjectFlags::UnderConstruction))
-        field17E = 0;
+    if (!game::simulation::CObjectList::Instance()[holderId]->HasFlag(ObjectFlags::UnderConstruction))
+        holderId = 0;
     obj->RegisterForLogicUpdate(0x1F);
 }
 
@@ -286,10 +286,10 @@ CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(msvc6::IStream &s
 
     short value = 0;
     stream >> (&value);
-    field17D = static_cast<uint8_t>(value);
+    kindCursor = static_cast<uint8_t>(value);
     stream >> (&value);
-    field17C = static_cast<uint8_t>(value);
-    stream >> (&field17E);
+    currentKind = static_cast<uint8_t>(value);
+    stream >> (&holderId);
 
     uint32_t dword = 0;
     stream >> (&dword);
@@ -320,9 +320,9 @@ CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(msvc6::IStream &s
    copies from the end to the end (nothing), then the end becomes the begin. */
 void CWorkshopBuildingRole::ResetState()
 {
-    field17C = 0;
-    field17D = 0;
-    field17E = 0;
+    currentKind = 0;
+    kindCursor = 0;
+    holderId = 0;
     field180 = 0;
     idsEnd = ids;
     for (uint8_t &b : field194)
@@ -362,9 +362,9 @@ void CWorkshopBuildingRole::Dump(msvc6::OStream &stream)
     IBuildingRole::Dump(stream);
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
-    s << (char)(' ') << (int)field17D << (char)(' ');
-    s << (char)(' ') << (int)field17C << (char)(' ');
-    s << (char)(' ') << (unsigned short)field17E << (char)(' ');
+    s << (char)(' ') << (int)kindCursor << (char)(' ');
+    s << (char)(' ') << (int)currentKind << (char)(' ');
+    s << (char)(' ') << (unsigned short)holderId << (char)(' ');
     s << (char)(' ') << (unsigned)field180 << (char)(' ');
     int32_t n = ids ? (int32_t)(idsEnd - ids) : 0;
     s << (char)(' ') << (unsigned)n << (char)(' ');
@@ -408,7 +408,7 @@ void CWorkshopBuildingRole::SetTableEntry(game::simulation::ObjectBase *obj)
    the id from the table at 0x731EF8, and +0x17E is cleared. Returns true. */
 bool CWorkshopBuildingRole::Slot11()
 {
-    const uint16_t id = field17E;
+    const uint16_t id = holderId;
     if (id != 0) {
         void *logic = game::simulation::CLogic::Current();
         void *sub = *(void **)((uint8_t *)logic + 0x24);
@@ -418,7 +418,7 @@ bool CWorkshopBuildingRole::Slot11()
         const int y = (int)pos >> 16;
         ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x3E, 3, x, y, 0, 0, 0);
         S4R_CInputProcessor_RemoveAndKill46C350(static_cast<unsigned>(id)); /* 0x46C350 (its ecx, 0x731EF8, is not read) */
-        field17E = 0;
+        holderId = 0;
     }
     return true;
 }
@@ -471,7 +471,7 @@ uint32_t CWorkshopBuildingRole::FindIdWhereValueAndByteSum(int key)
         if (WorkshopSlot15Of(object) != key)
             continue;
         const game::simulation::CPile *pile = static_cast<const game::simulation::CPile *>(object);
-        const uint32_t sum = (uint32_t)pile->byte47 + (uint32_t)pile->amountByte;
+        const uint32_t sum = (uint32_t)pile->reservedRoomCount + (uint32_t)pile->amountByte;
         if (sum < game::simulation::CPile::kCapacity)
             return ids[i];
     }
@@ -571,11 +571,11 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot22(game::simulation::Obj
         answers[i].slot15 = static_cast<uint8_t>(WorkshopSlot15Of(game::simulation::CObjectList::Instance()[ids[i]]));
     }
 
-    const uint16_t id = field17E;
+    const uint16_t id = holderId;
     if (id != 0 && static_cast<uint32_t>(id) <= static_cast<uint32_t>(game::simulation::CObjectList::PeakId())) {
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[id];
         info.progress = static_cast<uint32_t>(static_cast<game::simulation::CVehicle *>(target)->UpdateProgress());
-        info.roleByte17C = field17C;
+        info.roleByte17C = currentKind;
     }
 
     engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
@@ -819,7 +819,7 @@ void game::roles::buildings::CWorkshopBuildingRole::AdjustField194(uint32_t key,
    without a null check, as the original does. */
 uint8_t game::roles::buildings::CWorkshopBuildingRole::ReleaseHolder()
 {
-    const uint16_t id = field17E;
+    const uint16_t id = holderId;
     if (id == 0)
         return 0;
     void *logic = game::simulation::CLogic::Current();
@@ -830,7 +830,7 @@ uint8_t game::roles::buildings::CWorkshopBuildingRole::ReleaseHolder()
     const int y = (int)pos >> 16;
     ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x3E, 3, x, y, 0, 0, 0);
     S4R_CInputProcessor_RemoveAndKill46C350(static_cast<unsigned>(id)); /* 0x46C350 (its ecx, 0x731EF8, is not read) */
-    field17E = 0;
+    holderId = 0;
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
     owner->RegisterForLogicUpdate(1);
     return 0;
@@ -845,13 +845,13 @@ bool game::roles::buildings::CWorkshopBuildingRole::Slot19(game::simulation::Obj
     SetWalkTargetFromFootprint(settler, *static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[ownerId]));
 
     /* the holder field +0x17E: a vehicle without the flag 0x1000000 is released */
-    if (field17E != 0) {
-        game::simulation::ObjectBase *holder = game::simulation::CObjectList::Instance()[field17E];
+    if (holderId != 0) {
+        game::simulation::ObjectBase *holder = game::simulation::CObjectList::Instance()[holderId];
         if (holder != nullptr
             && (holder->kind == game::simulation::ObjectKind::Vehicle || holder->kind == game::simulation::ObjectKind::VehicleAlt)
             && !holder->HasFlag(game::simulation::ObjectFlags::UnderConstruction)) {
-            field17E = 0;
-            field17C = 0;
+            holderId = 0;
+            currentKind = 0;
         }
     }
     /* AnyField194Set (0x4435D0): when it answers false, the AI manager gets the event (7, the player, the object id, 0) */

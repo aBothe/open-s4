@@ -54,7 +54,7 @@ void CDeliverPileRole::Save(msvc6::OStream &stream)
 void CDeliverPileRole::ReleaseTarget(game::simulation::CPile *pile, int unused)
 {
     (void)unused;
-    unsigned id = pile->word52;
+    unsigned id = pile->linkedObjectId;
     game::simulation::ObjectBase *building = CObjectList::Instance()[id];
     if (building != nullptr && building->kind == game::simulation::ObjectKind::Building) {
         int value = static_cast<int>(pile->CallSlot15());
@@ -78,16 +78,16 @@ void CDeliverPileRole::DeliverStep(game::simulation::CPile *pile)
 {
     if (pile->flag50 != 0)
         return;
-    if (pile->byte47 + pile->amountByte < game::simulation::CPile::kCapacity) {
+    if (pile->reservedRoomCount + pile->amountByte < game::simulation::CPile::kCapacity) {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
         unsigned id = game::map::Landscape::Get().TileIds()[cell];
         unsigned index = PileTargetIndex(id);
         if (index == 0)
             return;
         void *target = PileTargetOf(index);
-        unsigned word52 = pile->word52;
+        unsigned linkedObjectId = pile->linkedObjectId;
         int value = static_cast<int>(pile->CallSlot15());
-        static_cast<game::ecosector::CEcoSector *>(target)->PushToKindQueue(word52, static_cast<uint32_t>(value));
+        static_cast<game::ecosector::CEcoSector *>(target)->PushToKindQueue(linkedObjectId, static_cast<uint32_t>(value));
     }
     pile->RegisterForLogicUpdate(0x1F);
 }

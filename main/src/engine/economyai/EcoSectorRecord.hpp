@@ -30,7 +30,7 @@ public:
     /* +0x18 .. +0x1F: not known */
     uint8_t unknown18[0x08];
     /* +0x20: a value stored by EcoSectorStorage::AddRecordWithValue (meaning not known) */
-    int32_t value20;
+    int32_t storedValue;
     /* +0x24 .. +0x27: a dword the scan loop of EcoSectorStorage clears before each record's handlers and reads after them: the
      * loop goes on only while it is 1. The name is a guess from that use; the writer is not identified. */
     uint8_t continueScanFlag[0x04];
@@ -67,7 +67,7 @@ static_assert(offsetof(EcoSectorRecord, listNode) == 0x00, "EcoSectorRecord::lis
 static_assert(offsetof(EcoSectorRecord, id) == 0x0C, "EcoSectorRecord::id");
 static_assert(offsetof(EcoSectorRecord, kind) == 0x10, "EcoSectorRecord::kind");
 static_assert(offsetof(EcoSectorRecord, subKind) == 0x14, "EcoSectorRecord::subKind");
-static_assert(offsetof(EcoSectorRecord, value20) == 0x20, "EcoSectorRecord::value20");
+static_assert(offsetof(EcoSectorRecord, storedValue) == 0x20, "EcoSectorRecord::storedValue");
 static_assert(offsetof(EcoSectorRecord, owner) == 0x28, "EcoSectorRecord::owner");
 static_assert(offsetof(EcoSectorRecord, key2C) == 0x2C, "EcoSectorRecord::key2C");
 static_assert(offsetof(EcoSectorRecord, key30) == 0x30, "EcoSectorRecord::key30");

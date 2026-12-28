@@ -389,7 +389,7 @@ void game::statistics::CStatistic::AddClampedAmount(uint32_t player)
         amount = 99;
     AddMana(player, static_cast<uint32_t>(amount));
     PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
-    rec.valueB08 = ((rec.valueB08 ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
+    rec.statValueB = ((rec.statValueB ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
 }
 
 /* 0x4B7430: thunk to CStatistic::AddClampedAmount (cdecl, ret 0) */
@@ -414,7 +414,7 @@ uint32_t game::statistics::CStatistic::AddClampedAmountB(uint32_t player)
         amount = 999;
     AddMana(player, static_cast<uint32_t>(amount));
     PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
-    rec.valueB08 = ((rec.valueB08 ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
+    rec.statValueB = ((rec.statValueB ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec));
 }
 

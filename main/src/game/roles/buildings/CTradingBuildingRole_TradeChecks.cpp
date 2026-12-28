@@ -1,5 +1,5 @@
 /* game/roles/buildings/CTradingBuildingRole_TradeChecks.cpp - two functions of CTradingBuildingRole that test an object against the
-   building of word17C (0x43E930, AcceptsTradeObject) and set the kind and the state of the trade piles of one id (0x43C4A0,
+   building of primaryTargetId (0x43E930, AcceptsTradeObject) and set the kind and the state of the trade piles of one id (0x43C4A0,
    SetPileKindAndStateById). The names are guesses. */
 #include "msvc6.h"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
@@ -24,15 +24,15 @@ game::simulation::ObjectBase *BuildingOfId(uint32_t id)
 
 } // namespace
 
-/* 0x43E930 (thiscall, one argument: an object; ret 4; returns al). The building of word17C (kind 8, else null: its type is read
+/* 0x43E930 (thiscall, one argument: an object; ret 4; returns al). The building of primaryTargetId (kind 8, else null: its type is read
    anyway, so a null building faults as the original does) and the object are compared by their types (+0x0C):
    both 0x20: BlockShipActive(object) decides; else when either is 0x21: CellHoldsDonkey(object), or else HasPendingOrCellIdFour
    (ecx is this for both). Otherwise false. */
 bool game::roles::buildings::CTradingBuildingRole::AcceptsTradeObject(game::simulation::ObjectBase *object)
 {
-    if (word17C == 0)
+    if (primaryTargetId == 0)
         return false;
-    game::simulation::ObjectBase *const building = BuildingOfId(word17C);
+    game::simulation::ObjectBase *const building = BuildingOfId(primaryTargetId);
     const uint16_t buildingType = building->type;
     const uint16_t objectType = object->type;
     if (buildingType == 0x20 && objectType == 0x20)

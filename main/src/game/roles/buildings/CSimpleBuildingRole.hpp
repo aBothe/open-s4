@@ -39,7 +39,7 @@ public:
     void Dump(msvc6::OStream &stream);
     /* 0x438900 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
        (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4EB4, the
-       version (must be 1) and byte17C (read as a short, the low byte kept). */
+       version (must be 1) and searchCooldown (read as a short, the low byte kept). */
     CSimpleBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x425590 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293D8) */
@@ -94,7 +94,8 @@ public:
 
     /* the fields after the base (0x178 bytes) */
     void    *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by the type setter (slot 7) */
-    uint8_t  byte17C;       /* +0x17C: a byte of the role (the dump writes it as an int; the stream constructor reads it) */
+    uint8_t  searchCooldown;       /* +0x17C: set to 10 when a neighbour search finds a settler, counted down by one per logic update
+                                      (the search waits while it is not 0; the .cpp shows it) */
     char     pad17D[0x180 - 0x17D];
 };
 
@@ -103,7 +104,7 @@ public:
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(sizeof(IBuildingRole) == 0x178, "IBuildingRole is 0x178 bytes");
 static_assert(offsetof(CSimpleBuildingRole, typeEntry) == 0x178, "typeEntry");
-static_assert(offsetof(CSimpleBuildingRole, byte17C) == 0x17C, "byte17C");
+static_assert(offsetof(CSimpleBuildingRole, searchCooldown) == 0x17C, "searchCooldown");
 #pragma clang diagnostic pop
 static_assert(sizeof(CSimpleBuildingRole) == 0x180, "the simple building role is 0x180 bytes");
 

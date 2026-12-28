@@ -10,7 +10,7 @@ namespace game::roles::buildings {
 uint32_t CMilitaryBuildingRole::ReturnFieldByIndex(int32_t index)
 {
     if (index == 2) {
-        return field181;
+        return class2Capacity;
     }
     if (index == 3) {
         return ReturnField180(index);

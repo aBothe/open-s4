@@ -86,7 +86,7 @@ public:
        objects of the iterator 0x51C730 / 0x51C780 (buffer of 0xF8 bytes; radius 0x14 around this position); an object of type 0x1F
        with the same race whose raw field at +0x58 casts (0x5B03B0) to the class 0x627AE0 and whose virtual slot 15 accepts the
        owner reference (typeData +0x50) gives an id through virtual slot 14. A pile of kind 0x10 with a positive amount (amountByte
-       less byte46) is measured by game::map::HexDistance from this position; the smallest distance (below 0x4000) wins. The name
+       less claimedItemCount) is measured by game::map::HexDistance from this position; the smallest distance (below 0x4000) wins. The name
        is a guess. */
     uint32_t NearestRival();
 

@@ -67,7 +67,7 @@ public:
     void Dump(msvc6::OStream &stream);
     /* 0x439430 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
        (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4A10, the
-       version (must be 1), the word word17C and the dword dword180. */
+       version (must be 1), the word servedPileId and the dword dword180. */
     CSmallTempleRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x425820 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Sets the vptr to
@@ -82,7 +82,7 @@ public:
     void SetFlag10(int unused, bool on);
 
     /* 0x439A80 (thiscall, one stack argument that the original never reads; ret 4; not virtual): the object of the role's word
-       word17C (CObjectList, by id) has its virtual slot 10 run; true when that value (the full eax) is not zero. */
+       servedPileId (CObjectList, by id) has its virtual slot 10 run; true when that value (the full eax) is not zero. */
     bool TargetSlot10NonZero();
 
     /* 0x4257F0 (thiscall, no arguments; ret 0; returns true): virtual slot 10 */
@@ -105,7 +105,7 @@ public:
 
     /* the fields after the building role's 0x178 bytes */
     uint8_t  *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
-    uint16_t  word17C;    /* +0x17C: the id of the object the role serves (its index in CObjectList), set by the state code */
+    uint16_t  servedPileId;    /* +0x17C: the id of the object the role serves (its index in CObjectList), set by the state code */
     uint32_t  dword180;   /* +0x180: printed by the dump; written by the original state code (not rebuilt) */
 };
 
@@ -113,7 +113,7 @@ public:
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CSmallTempleRole, entry) == 0x178, "entry");
-static_assert(offsetof(CSmallTempleRole, word17C) == 0x17C, "word17C");
+static_assert(offsetof(CSmallTempleRole, servedPileId) == 0x17C, "servedPileId");
 static_assert(offsetof(CSmallTempleRole, dword180) == 0x180, "dword180");
 #pragma clang diagnostic pop
 static_assert(sizeof(CSmallTempleRole) == 0x184, "the small temple role is 0x184 bytes");

@@ -74,7 +74,7 @@ void game::roles::buildings::CCastleRole::StepAndDraw(game::simulation::CBuildin
                      reinterpret_cast<void *>(CASTLE_JOBS));
     const uint32_t savedWord20 = record.word20;
     reinterpret_cast<CMilitaryBuildingRole *>(this)->StepAndDraw(building, record);
-    record.word00 = savedWord20;
+    record.word20Backup = savedWord20;
 }
 
 /* 0x42DA00 (thiscall, one argument: the object; ret 4) */

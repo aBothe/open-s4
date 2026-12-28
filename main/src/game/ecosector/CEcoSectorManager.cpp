@@ -917,7 +917,7 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
                         const game::roles::buildings::CBuildingSiteRole *const site =
                             static_cast<const game::roles::buildings::CBuildingSiteRole *>(building->role);
                         CEcoSector *const s = sectors[at];
-                        if (site->flag1B8 != 0)
+                        if (site->claimMode != 0)
                             s->flagClaimCount = static_cast<uint8_t>(s->flagClaimCount + 1);
                         if (site->diggerClaim != 0) {
                             const int32_t amount = site->maxDiggers;

@@ -71,7 +71,7 @@ void CSmallTempleRole::Dump(msvc6::OStream &stream)
     IBuildingRole::Dump(stream);
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(1) << (char)(' ');
-    s << (char)(' ') << (uint16_t)(word17C) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(servedPileId) << (char)(' ');
     s << (char)(' ') << (unsigned)(dword180) << (char)(' ');
 }
 
@@ -92,11 +92,11 @@ void CSmallTempleRole::SetEntry(game::simulation::ObjectBase *obj)
 }
 
 /* 0x439C40 (thiscall, two arguments: an unused value and the flag; ret 8): virtual slot 18. The flag 0x10 of the object at
-   the id word17C is set when the flag is nonzero, cleared otherwise. */
+   the id servedPileId is set when the flag is nonzero, cleared otherwise. */
 void CSmallTempleRole::SetFlag10(int unused, bool on)
 {
     (void)unused;
-    game::simulation::ObjectBase *target = CObjectList::Instance()[word17C];
+    game::simulation::ObjectBase *target = CObjectList::Instance()[servedPileId];
     if (on)
         target->AddFlag(ObjectFlags::Marked);
     else
@@ -126,7 +126,7 @@ int CSmallTempleRole::ReturnZero13(int unused)
 int CSmallTempleRole::Word17C(int unused)
 {
     (void)unused;
-    return word17C;
+    return servedPileId;
 }
 
 /* 0x4257C0 (thiscall, one argument; ret 4): virtual slot 17, empty */
@@ -164,7 +164,7 @@ void game::roles::buildings::CSmallTempleRole::StepAndDraw(game::simulation::CBu
     StoreBaseImages(record, player);
     StoreTargetImage(record.targets[0]);
     game::simulation::DrawRecord::PileImage *next = record.piles;
-    AddObjectRecord(word17C, next);
+    AddObjectRecord(servedPileId, next);
 }
 
 /* 0x439590 (thiscall, one argument: the object; ret 4): virtual slot 6 (see the header) */
@@ -173,7 +173,7 @@ void CSmallTempleRole::Slot6(game::simulation::ObjectBase *obj)
     RoleBaseInit(this, obj);                            /* 0x42A160 */
     dword180 = 0;
     active = 1;
-    word17C = 0;
+    servedPileId = 0;
     const int width = game::map::Landscape::Get().Size();
     const int count = static_cast<int8_t>(entry[0x39]);
     for (int i = 0; i < count; ++i) {
@@ -195,7 +195,7 @@ void CSmallTempleRole::Slot6(game::simulation::ObjectBase *obj)
             created->RemoveFlag(ObjectFlags::Visible);
         }
         if (static_cast<int8_t>(row[0x3f]) == 1)
-            word17C = static_cast<uint16_t>(pile);
+            servedPileId = static_cast<uint16_t>(pile);
     }
     /* virtual slot 30 on this (the object as the argument, 0x429520 for this class: its answer is not used) */
     AcquireTarget(static_cast<game::simulation::CBuilding *>(obj));
@@ -224,7 +224,7 @@ CC_THISCALL int S4R_CSmallTempleRole_Kind(game::roles::buildings::CSmallTempleRo
 
 /* 0x439430 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4A10, the version (must be 1),
-   the word word17C and the dword dword180. */
+   the word servedPileId and the dword dword180. */
 game::roles::buildings::CSmallTempleRole *game::roles::buildings::CSmallTempleRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
@@ -235,7 +235,7 @@ game::roles::buildings::CSmallTempleRole *game::roles::buildings::CSmallTempleRo
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    stream >> (&word17C);
+    stream >> (&servedPileId);
     stream >> (&dword180);
     onThrow.Dismiss();
     return this;
@@ -379,7 +379,7 @@ void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBa
     if (byte1D != 0)
         rec.entryByte = entry[0x1DE];
 
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[word17C];
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[servedPileId];
     rec.slot10Value = ((uint8_t (CC_THISCALL *)(void *))VFUNC(target, 10))(target);
     rec.slot15Value = static_cast<uint8_t>(target->CallSlot15());
     rec.statValue = static_cast<uint32_t>(S4R_PlayerMana(player));
@@ -410,11 +410,11 @@ static_assert(sizeof(TempleStepRecord) == 0x18, "TempleStepRecord is 0x18 bytes"
 
 }
 
-/* 0x439A80 (thiscall, one stack argument that is not read; ret 4; not virtual). The object of the id in word17C (CObjectList) gets its
+/* 0x439A80 (thiscall, one stack argument that is not read; ret 4; not virtual). The object of the id in servedPileId (CObjectList) gets its
    virtual slot 10 with no argument; the answer is true when the full eax of that call is not zero. */
 bool game::roles::buildings::CSmallTempleRole::TargetSlot10NonZero()
 {
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[word17C];
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[servedPileId];
     const int32_t value = ((int32_t (CC_THISCALL *)(void *))VFUNC(target, 10))(target);
     return value != 0;
 }

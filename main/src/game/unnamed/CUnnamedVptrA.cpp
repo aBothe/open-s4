@@ -21,11 +21,11 @@ void CUnnamedVptrA::SetVtableOnly()
 /* 0x0058A870 (thiscall, no arguments; ret 0): vptr 0x00604CD4, +0x04 = 0, +0x10 = 1, +0x14 = 0, +0x18 = 0; returns this */
 void *CUnnamedVptrA::Construct()
 {
-    field04 = 0;
+    textBegin = 0;
     StoreVtable<0x00604cd4u>(this);
-    field10 = 1;
-    field14 = 0;
-    field18 = 0;
+    lineNumber = 1;
+    columnNumber = 0;
+    previousColumnNumber = 0;
     return this;
 }
 

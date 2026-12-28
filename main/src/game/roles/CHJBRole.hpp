@@ -21,7 +21,7 @@ public:
     uintptr_t vtable;
     uint8_t  state;     /* +4: the job state; 0x1B is checked by slot 7 (meaning not known) */
     uint8_t  pad05[0x12 - 0x05];
-    uint16_t word12;    /* +0x12: the id of the object whose health Slot17 reads (ISettlerRole::settlerId is at the same offset) */
+    uint16_t healthObjectId;    /* +0x12: the id of the object whose health Slot17 reads (ISettlerRole::settlerId is at the same offset) */
     uint8_t  pad14[0x30 - 0x14];
     uintptr_t vtable30; /* +0x30: the vptr of the second base (0x5C7674; the squad leader's second vtable) */
     uint8_t  pad34[0x38 - 0x34];
@@ -96,7 +96,7 @@ public:
     static uint32_t SendAndSearch(game::simulation::ObjectBase *settler, int32_t fx, int32_t fy);
 };
 
-static_assert(offsetof(CHJBRole, word12) == 0x12, "word12");
+static_assert(offsetof(CHJBRole, healthObjectId) == 0x12, "healthObjectId");
 static_assert(offsetof(CHJBRole, mode38) == 0x38, "mode38");
 static_assert(offsetof(CHJBRole, pendingJob) == 0x50, "pendingJob");
 static_assert(offsetof(CHJBRole, lastSettlerPosition) == 0x70, "lastSettlerPosition");

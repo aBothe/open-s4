@@ -1,7 +1,7 @@
 /* game/objects/CTransportShip_PostTargetPoint.cpp - CTransportShip::PostTargetPointAndSwapIds (0x468B20), see CTransportShip.hpp.
    The name is a guess. The point is the position of the secondary target: for state 1 the object of objectIdAC, for state 2 the object of
    objectIdA8, each taken at +0x4C when it is of kind 8; otherwise targetPoint. Then CCart::PostPositionEvent runs with x = the low word and
-   y = the high word, the two ids are swapped, ArmCargoDrain runs and byte124 is set. */
+   y = the high word, the two ids are swapped, ArmCargoDrain runs and drainCargoRequested is set. */
 #include "s4.h"
 #include "game/objects/CTransportShip.hpp"
 #include "game/objects/CCart.hpp"
@@ -26,9 +26,9 @@ uint32_t PointOfKindEightObject(uint32_t id)
 uint32_t game::simulation::CTransportShip::PostTargetPointAndSwapIds()
 {
     uint32_t point = targetPoint;
-    if (dword120 == 1 && objectIdAC != 0)
+    if (targetIdSelector == 1 && objectIdAC != 0)
         point = PointOfKindEightObject(objectIdAC);
-    if (dword120 == 2 && objectIdA8 != 0)
+    if (targetIdSelector == 2 && objectIdA8 != 0)
         point = PointOfKindEightObject(objectIdA8);
 
     reinterpret_cast<game::simulation::CCart *>(this)->PostPositionEvent(static_cast<int32_t>(point & 0xFFFFu),
@@ -37,7 +37,7 @@ uint32_t game::simulation::CTransportShip::PostTargetPointAndSwapIds()
     objectIdAC = objectIdA8;
     objectIdA8 = previousIdAC;
     ArmCargoDrain();
-    byte124 = 1;
+    drainCargoRequested = 1;
     return 0;
 }
 

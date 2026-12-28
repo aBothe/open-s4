@@ -126,12 +126,12 @@ game::simulation::CVehicle *game::simulation::CVehicle::ConstructCreated(int32_t
     turnDistance = 0;
     turnState = 0;
     kindByte = 0;
-    byte68 = 0;
+    gfxFrameCounter = 0;
     stepDivisor6A = typeData->walkSteps;
     ammoCount = 0;
     taskCursor = 0;
     taskLoopStart = 0;
-    dword70 = 0;
+    readyAtTick = 0;
     /* the original's copy loop over the record list never runs (its compare is always equal); the list ends where it starts */
     tasks.last = tasks.first;
 

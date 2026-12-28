@@ -119,7 +119,7 @@ void HandleKindOne(void *self, unsigned id)
     if (state == 2)
     {
         CTransportShip *t = static_cast<CTransportShip *>(target);
-        if (t->byteBD != 0 && t->dword120 == 2)
+        if (t->signedCountMode != 0 && t->targetIdSelector == 2)
             --*reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x2B0);
         ArmObjectTaskA(self, id);
     }

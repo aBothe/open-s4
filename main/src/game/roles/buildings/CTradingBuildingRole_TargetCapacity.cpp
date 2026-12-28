@@ -1,7 +1,7 @@
 /* game/roles/buildings/CTradingBuildingRole_TargetCapacity.cpp - CTradingBuildingRole::TargetRoomForKind (0x43F290) and
    CTradingBuildingRole::TargetFreeCapacity (0x43F380). Both read the one trade target of the role, chosen by the flags in this order:
-   flag27C (the ship of field278, kind 2 or 4), flag288 (the donkey of field284: the task of a kind 1 object), flag294 (the cart of
-   field290, kind 2 or 4). Nothing else is chosen, so the answer is 0 when no flag is set. The names are guesses.
+   hasShipTarget (the ship of shipTargetId, kind 2 or 4), hasDonkeyTarget (the donkey of donkeyTargetId: the task of a kind 1 object), hasCartTarget (the cart of
+   cartTargetId, kind 2 or 4). Nothing else is chosen, so the answer is 0 when no flag is set. The names are guesses.
    Bug of the original kept: an id whose object is missing (or not of the kind) is passed on as a null object, and the call reads
    from it (address 0x64 for the donkey's task), as the original does. */
 #include "msvc6.h"
@@ -46,13 +46,13 @@ game::roles::settlers::CDonkeyRole *TargetDonkeyTaskOf(game::simulation::ObjectB
    RoomForKey (0x4686B0, the argument is its key), the donkey's task KindFreeCapacity (0x448C50), the cart CountRoomFor (0x4617E0). */
 int32_t game::roles::buildings::CTradingBuildingRole::TargetRoomForKind(int32_t kind)
 {
-    if (flag27C != 0)
-        return static_cast<game::simulation::CTransportShip *>(TargetShipOrCartOfId(static_cast<uint32_t>(field278)))
+    if (hasShipTarget != 0)
+        return static_cast<game::simulation::CTransportShip *>(TargetShipOrCartOfId(static_cast<uint32_t>(shipTargetId)))
             ->RoomForKey(static_cast<uint32_t>(kind));
-    if (flag288 != 0)
-        return TargetDonkeyTaskOf(TargetSettlerOfId(static_cast<uint32_t>(field284)))->KindFreeCapacity(kind);
-    if (flag294 != 0)
-        return static_cast<game::simulation::CCart *>(TargetShipOrCartOfId(static_cast<uint32_t>(field290)))->CountRoomFor(kind);
+    if (hasDonkeyTarget != 0)
+        return TargetDonkeyTaskOf(TargetSettlerOfId(static_cast<uint32_t>(donkeyTargetId)))->KindFreeCapacity(kind);
+    if (hasCartTarget != 0)
+        return static_cast<game::simulation::CCart *>(TargetShipOrCartOfId(static_cast<uint32_t>(cartTargetId)))->CountRoomFor(kind);
     return 0;
 }
 
@@ -60,13 +60,13 @@ int32_t game::roles::buildings::CTradingBuildingRole::TargetRoomForKind(int32_t 
    (0x4686F0), the donkey's task EmptyRecordCapacity (0x448C90), the cart EmptyGoodsCapacity (0x461820). */
 int32_t game::roles::buildings::CTradingBuildingRole::TargetFreeCapacity()
 {
-    if (flag27C != 0)
+    if (hasShipTarget != 0)
         return static_cast<int32_t>(
-            static_cast<game::simulation::CTransportShip *>(TargetShipOrCartOfId(static_cast<uint32_t>(field278)))->FreeSlotCapacity());
-    if (flag288 != 0)
-        return TargetDonkeyTaskOf(TargetSettlerOfId(static_cast<uint32_t>(field284)))->EmptyRecordCapacity();
-    if (flag294 != 0)
-        return static_cast<game::simulation::CCart *>(TargetShipOrCartOfId(static_cast<uint32_t>(field290)))->EmptyGoodsCapacity();
+            static_cast<game::simulation::CTransportShip *>(TargetShipOrCartOfId(static_cast<uint32_t>(shipTargetId)))->FreeSlotCapacity());
+    if (hasDonkeyTarget != 0)
+        return TargetDonkeyTaskOf(TargetSettlerOfId(static_cast<uint32_t>(donkeyTargetId)))->EmptyRecordCapacity();
+    if (hasCartTarget != 0)
+        return static_cast<game::simulation::CCart *>(TargetShipOrCartOfId(static_cast<uint32_t>(cartTargetId)))->EmptyGoodsCapacity();
     return 0;
 }
 

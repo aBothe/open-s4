@@ -192,7 +192,7 @@ CSettlers *CSettlers::Construct()
 {
     pool.Init(0x68, 0x20, 0);
     settlerCount = 0;
-    *reinterpret_cast<uint8_t *>(&word1A) = 0; /* the byte at +0x1A (the original stores a byte, not the word) */
+    settlerValuesLoadGuard = 0; /* the byte at +0x1A (the original stores a byte, not the word) */
 
     uint8_t *const typeFlags = const_cast<uint8_t *>(TypeByteTable::Entries());
     uint8_t *const classBytes = reinterpret_cast<uint8_t *>(kClassByteTableAddress);

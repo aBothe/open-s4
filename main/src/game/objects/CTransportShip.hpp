@@ -79,7 +79,7 @@ public:
     /* 0x467F00 (thiscall, no arguments; ret 0): stores the vtable 0x5CA698 at +0, then the ship destructor body 0x467500 (CShip::~CShip). */
     void DtorBody();
 
-    /* 0x468EC0 (thiscall, no arguments; ret 0; eax is 0 at the ret, the hook returns 0): clears byteBD and dword120, then sets the
+    /* 0x468EC0 (thiscall, no arguments; ret 0; eax is 0 at the ret, the hook returns 0): clears signedCountMode and targetIdSelector, then sets the
        drain bits 0x30000 of the state word (+0x14). The opposite of DrainAllKeys, which clears them. The name is a guess. */
     void ArmCargoDrain();
 
@@ -104,8 +104,8 @@ public:
        The name is a guess. */
     bool CanAcceptKey(uint32_t key);
 
-    /* 0x468710 (thiscall, no arguments; ret 0; returns bool): when byteBD is set, the scan adds the counts (signed) and counts the
-       positive ones; true as soon as the total reaches 0x10 or two elements are positive; false at the end. When byteBD is zero:
+    /* 0x468710 (thiscall, no arguments; ret 0; returns bool): when signedCountMode is set, the scan adds the counts (signed) and counts the
+       positive ones; true as soon as the total reaches 0x10 or two elements are positive; false at the end. When signedCountMode is zero:
        false at the first element with key 0 or with 8 - count > 0 (signed); true when all eight pass. So true means the list is full
        (the trading building's dispatch test). The name is a guess. */
     bool IsLoadFull();
@@ -201,23 +201,23 @@ public:
     uint32_t objectIdA8;   /* +0xA8: the first id of the secondary dispatch */
     uint32_t objectIdAC;   /* +0xAC: the second id */
     uint32_t targetPoint;      /* +0xB0: the point (x low word, y high word) that ResetSecondaryDispatch posts; set by SetPointB0FromObject */
-    uint8_t  flagB4;       /* +0xB4 */
-    uint8_t  flagB5;       /* +0xB5 */
+    uint8_t  pendingTaskOnIdAc;       /* +0xB4: a kind-A task for the building of objectIdAC is pending (DispatchPendingTasks) */
+    uint8_t  pendingSecondaryTasks;       /* +0xB5: kind-A and kind-B tasks for the buildings of objectIdA8 and objectIdAC are pending */
     uint8_t  padB6[2];
-    uint32_t dwordB8;      /* +0xB8: the load state the owner tasks set (3 and 4 stop the walk) */
+    uint32_t loadState;      /* +0xB8: the load state the owner tasks set (3 and 4 stop the walk) */
     uint8_t  kindByteBC;   /* +0xBC: the kind byte of the last step */
-    uint8_t  byteBD;       /* +0xBD: the argument of 0x43CFC0; set targets lower the owner's count (meaning not known) */
+    uint8_t  signedCountMode;       /* +0xBD: set by SetFlagBD; IsLoadFull then adds the counts as signed values (a guess from that use) */
     uint8_t  padBE[2];
     TransportCargo cargo[8];       /* +0xC0 */
-    uint32_t dword120;     /* +0x120: written by Write; 2 is tested by HandleKindOne (meaning not known) */
-    uint8_t  byte124;      /* +0x124: set to drain the cargo at the next dispatch */
+    uint32_t targetIdSelector;     /* +0x120: 1 selects objectIdAC, 2 selects objectIdA8 (PostTargetPoint, SetFlagBD); 0 none */
+    uint8_t  drainCargoRequested;      /* +0x124: set to drain the cargo at the next dispatch (DispatchPendingTasks clears it) */
 };
 static_assert(offsetof(CTransportShip, objectIdA8) == 0xA8, "objectIdA8");
-static_assert(offsetof(CTransportShip, flagB4) == 0xB4, "flagB4");
-static_assert(offsetof(CTransportShip, dwordB8) == 0xB8, "dwordB8");
-static_assert(offsetof(CTransportShip, byteBD) == 0xBD, "byteBD");
-static_assert(offsetof(CTransportShip, dword120) == 0x120, "dword120");
-static_assert(offsetof(CTransportShip, byte124) == 0x124, "byte124");
+static_assert(offsetof(CTransportShip, pendingTaskOnIdAc) == 0xB4, "pendingTaskOnIdAc");
+static_assert(offsetof(CTransportShip, loadState) == 0xB8, "loadState");
+static_assert(offsetof(CTransportShip, signedCountMode) == 0xBD, "signedCountMode");
+static_assert(offsetof(CTransportShip, targetIdSelector) == 0x120, "targetIdSelector");
+static_assert(offsetof(CTransportShip, drainCargoRequested) == 0x124, "drainCargoRequested");
 
 }
 

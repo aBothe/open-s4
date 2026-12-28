@@ -22,7 +22,7 @@ public:
 
     struct Slot {
         uint32_t  kind;                         /* +0x00: 0..3, the row in use */
-        uint32_t  value4;                       /* +0x04 */
+        uint32_t  flagBits;                       /* +0x04 */
         uint32_t *current;                      /* +0x08: rows[kind] */
         uint32_t  rows[kRowCount][kRowLength];  /* +0x0C */
 

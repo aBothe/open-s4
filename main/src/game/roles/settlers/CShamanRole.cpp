@@ -128,7 +128,7 @@ void CShamanRole::Dump(msvc6::OStream &stream)
     stream << ' ' << static_cast<unsigned>(goalFlyingSerial) << ' ';
 }
 
-/* 0x459D10 (slot 7, thiscall, one argument: the settler; ret 4). The goal step. If field50 is set, it is cleared, slot 10
+/* 0x459D10 (slot 7, thiscall, one argument: the settler; ret 4). The goal step. If goalRecord is set, it is cleared, slot 10
    runs with the settler, and unless the settler's flags (+0x14) have 0x20000000, 0x470C70 runs with the settler and 1.
    Otherwise, when the goal state (+0x6C) is positive, the goal position (+0x70) is looked up: its cell, an object of
    kind 0x10 there with a state 7 or 0x14 (slot 15), and the cell flags of the object (+0x45 > +0x46) give tag 7; else the
@@ -142,8 +142,8 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
 {
     bool proceed = true;   /* the register bl of the original: 1 unless the step was cancelled */
 
-    if (field50 != 0) {
-        field50 = 0;
+    if (goalRecord != 0) {
+        goalRecord = 0;
         void **vtbl = *reinterpret_cast<void ***>(this);
         reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
         if (settler->HasNoFlag(ObjectFlags::OnUpdateList))
@@ -172,8 +172,8 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
                 }
                 if (known) {
                     uint8_t pileAmount = static_cast<game::simulation::CPile *>(obj)->amountByte;
-                    uint8_t pileByte46 = static_cast<game::simulation::CPile *>(obj)->byte46;
-                    if (pileAmount > pileByte46) {
+                    uint8_t pileClaimedItemCount = static_cast<game::simulation::CPile *>(obj)->claimedItemCount;
+                    if (pileAmount > pileClaimedItemCount) {
                         tag = 7;
                         manager = false;
                     }
@@ -335,7 +335,7 @@ game::movement::CWalking *CShamanRole::CreateWalk(game::simulation::ObjectBase *
 void CShamanRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
     settlerId = settler->id;
-    field50 = 0;
+    goalRecord = 0;
     settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17 | static_cast<ObjectFlags>(game::simulation::TypeByteTable::Entries()[settler->type]));
     /* the walk's cleanup on the settler (0x526010, as CGeologistRole::BeginWalk; the original passes the settler here too) */
     reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
@@ -436,7 +436,7 @@ void game::roles::settlers::CShamanRole::UpdateJob(game::simulation::ObjectBase 
    row width at 0x6829A8, and the position not zero) and field14 has no bit 0x8000, the walk is cleaned up (0x526010,
    CWalking::Reregister). Then goalEntry is the goal table entry of the settler's kind (byte +0x20 & 0xF) and its word +0x0C.
    When goalLookupFlag (+0x48) is set, the goal lookup (GoalTable::Lookup with that kind and the word at +2 of the entry's
-   pointer) gives field50 = (the dword the result points to, at +4) + 8; otherwise field50 = 0. Last, the second base's
+   pointer) gives goalRecord = (the dword the result points to, at +4) + 8; otherwise goalRecord = 0. Last, the second base's
    slot 0 (0x47B350, not rebuilt) is called with the settler and secondaryArg3C, secondaryArg40. */
 void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBase *settler)
 {
@@ -457,9 +457,9 @@ void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBa
         const int result = game::roles::GoalTable::Lookup(
             game::roles::GoalTable::Current(), kind, game::roles::GoalTable::Word(goalEntry, 2));
         const int32_t *target = *reinterpret_cast<int32_t *const *>(reinterpret_cast<uint8_t *>(result) + 4);
-        field50 = *target + 8;
+        goalRecord = *target + 8;
     } else {
-        field50 = 0;
+        goalRecord = 0;
     }
     void *secondary = SecondaryBase();
     void **svtbl = *reinterpret_cast<void ***>(secondary);
@@ -559,7 +559,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     game::simulation::MovingEntity *mover = static_cast<game::simulation::MovingEntity *>(settler);
     const uint16_t origWord26 = MovingOf(settler).gfxJob;
     const uint8_t origByte24 = mover->frame;
-    const int32_t argument = field50 != 0 ? field50 : static_cast<int32_t>(reinterpret_cast<uintptr_t>(&MovingOf(settler).task->record));
+    const int32_t argument = goalRecord != 0 ? goalRecord : static_cast<int32_t>(reinterpret_cast<uintptr_t>(&MovingOf(settler).task->record));
     S4R_ISettlerRole_SetCursor(static_cast<game::roles::ISettlerRole *>(this), settler,
                                reinterpret_cast<const game::tasks::CEntityTask *>(static_cast<uintptr_t>(argument)));
 
@@ -669,16 +669,16 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
 
 /* 0x45C550 (slot 9, ret 4): the job list step. The current entry is the settler's word at +0x5C and the list head the settler's
    word at +0x58 (the original reads both from the settler argument, not from the role). When the current entry is a job
-   (SHAMAN_JOB_KIND), only the slot 10 step runs, and only when field50 is set. Otherwise the step moves the settler's +0x5C to
+   (SHAMAN_JOB_KIND), only the slot 10 step runs, and only when goalRecord is set. Otherwise the step moves the settler's +0x5C to
    the next entry; that entry is taken as the new current one when it is a flagged job, the list holds more than 2 entries and
-   it is within distance 3 of the old entry (S4R_HexDistance, 0x51BCA0, is the original's distance). Then field50 is cleared and slot 10 runs. */
+   it is within distance 3 of the old entry (S4R_HexDistance, 0x51BCA0, is the original's distance). Then goalRecord is cleared and slot 10 runs. */
 void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity &mover = MovingOf(settler);
     game::tasks::EntityTaskNode *current = mover.task;
     if (current->record.type == SHAMAN_JOB_KIND) {
-        if (field50 != 0) {
-            field50 = 0;
+        if (goalRecord != 0) {
+            goalRecord = 0;
             void **vtbl = *reinterpret_cast<void ***>(this);
             reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
         }
@@ -697,7 +697,7 @@ void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase
         if (S4R_HexDistance(dx, dy) > 3)
             mover.task = entry;
     }
-    field50 = 0;
+    goalRecord = 0;
     void **vtbl = *reinterpret_cast<void ***>(this);
     reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
 }
@@ -829,11 +829,11 @@ CC_THISCALL void S4R_CShamanRole_AdvanceJob(game::roles::settlers::CShamanRole *
 
 /* 0x45A050 (slot 3 of the second base's vtable 0x5C9390; three arguments: the settler, the target id (a), one unused; ret 0xC;
    returns eax). It runs on the primary object (this): the sub-object's fields are this's fields at +0x30 (its [sub+0x3C] is
-   goalState, [sub+0x20] field50, [sub+0x30] goalEntry, [sub+0x34] goalFlyingId). Steps, as the original:
+   goalState, [sub+0x20] goalRecord, [sub+0x30] goalEntry, [sub+0x34] goalFlyingId). Steps, as the original:
    1. goalState -= the global at 0x731DC8.
-   2. The goal lookup (the settler's race index, the goal entry's word at byte 2) gives r; field50 = the dword that r + 4 points to,
-      plus 8; the word at field50 + 0x10 is set to the target id.
-   3. The primary's virtual slot 10 runs on the settler (by the vtable), then the word at field50 + 0x10 is cleared.
+   2. The goal lookup (the settler's race index, the goal entry's word at byte 2) gives r; goalRecord = the dword that r + 4 points to,
+      plus 8; the word at goalRecord + 0x10 is set to the target id.
+   3. The primary's virtual slot 10 runs on the settler (by the vtable), then the word at goalRecord + 0x10 is cleared.
    4. The target's serial is read (0 when there is no target). When goalFlyingId is not 0, CheckFlyingGoal runs; a nonzero result
       is returned as it is.
    5. A null target, or one with the flag 0x4000000, returns eax as the original leaves it: 0 when CheckFlyingGoal ran, else the
@@ -851,11 +851,11 @@ uint32_t game::roles::settlers::CShamanRole::SecondarySlot3(game::simulation::Ob
                                                           settler->Race(), word);
     const uint8_t *lookupEntry = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(lookup)));
     const uint32_t lookupTarget = *reinterpret_cast<const uint32_t *>(lookupEntry + 4);
-    field50 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(lookupTarget)) + 8u);
-    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(field50)) + 0x10) = static_cast<uint16_t>(targetId);
+    goalRecord = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(lookupTarget)) + 8u);
+    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(goalRecord)) + 0x10) = static_cast<uint16_t>(targetId);
 
     LogicStep(settler);
-    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(field50)) + 0x10) = 0;
+    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(goalRecord)) + 0x10) = 0;
 
     const game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
     const uint32_t targetSerial = target != nullptr ? static_cast<uint32_t>(target->serial) : 0u;

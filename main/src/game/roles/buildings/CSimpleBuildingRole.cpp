@@ -66,7 +66,7 @@ void game::roles::buildings::CSimpleBuildingRole::StepAndDraw(game::simulation::
 void CSimpleBuildingRole::Slot6(game::simulation::ObjectBase *obj)
 {
     RoleBaseInit(this, obj);                                      /* 0x42A160 */
-    byte17C = 0;
+    searchCooldown = 0;
     searchWrapPending = 0;
     active = 1;
     SetType(obj);
@@ -207,7 +207,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
             const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(candidate, 10))(candidate);
             if (slot10 < static_cast<int32_t>(candidateEntry[2])) {
                 const uint8_t *table2c4 = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
-                byte17C = 0;
+                searchCooldown = 0;
                 game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, *table2c4, static_cast<int>(candidateId)};
                 game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
                 target->CallPostEvent(&event);
@@ -216,8 +216,8 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         }
     }
 
-    if (byte17C != 0) {
-        byte17C = static_cast<uint8_t>(byte17C - 1);
+    if (searchCooldown != 0) {
+        searchCooldown = static_cast<uint8_t>(searchCooldown - 1);
         obj->RegisterForLogicUpdate(0x1F);
         return;
     }
@@ -270,7 +270,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         searchCursor0 = 0;
 
     if (found) {
-        byte17C = 10;
+        searchCooldown = 10;
         obj->RegisterForLogicUpdate(0x0E);
         return;
     }
@@ -301,7 +301,7 @@ void CSimpleBuildingRole::Dump(msvc6::OStream &stream)
     stream << (unsigned)(1);
     stream << (char)(' ');
     stream << (char)(' ');
-    stream << (int)(byte17C);
+    stream << (int)(searchCooldown);
     stream << (char)(' ');
 }
 
@@ -393,7 +393,7 @@ CC_THISCALL game::roles::buildings::CSimpleBuildingRole *S4R_CSimpleBuildingRole
 
 /* 0x438900 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
    the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4EB4, the version (must be 1)
-   and byte17C, which the original reads as a short and keeps the low byte of. */
+   and searchCooldown, which the original reads as a short and keeps the low byte of. */
 game::roles::buildings::CSimpleBuildingRole *game::roles::buildings::CSimpleBuildingRole::ConstructForLoad(msvc6::IStream &stream)
 {
     LoadFromStream(stream);
@@ -406,7 +406,7 @@ game::roles::buildings::CSimpleBuildingRole *game::roles::buildings::CSimpleBuil
         game::persistence::ThrowInvalidEntityVersion();
     short raw = 0;
     stream >> (&raw);
-    byte17C = static_cast<uint8_t>(raw);
+    searchCooldown = static_cast<uint8_t>(raw);
     onThrow.Dismiss();
     return this;
 }

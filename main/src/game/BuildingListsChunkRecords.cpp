@@ -1,7 +1,7 @@
 /* game/BuildingListsChunkRecords.cpp - 0x426AD0, CBuildingLists method (this = edi), thiscall, two stack arguments (map, chunk id), ret 8.
  *
  * Listing in short:
- *   flag2ECC = 1; count = 0; records = map->FindChunk(chunkId, 0, &count, 0) (0x4043E0, thiscall, ret 0x10);
+ *   chunkRecordsLoading = 1; count = 0; records = map->FindChunk(chunkId, 0, &count, 0) (0x4043E0, thiscall, ret 0x10);
  *   for i in 0 .. count-1 (signed), record = records + 0x14 * i:
  *     if record.type == 0 skip;
  *     b = PlaceBuilding(this, x, y, player, type, 0) (0x424750, ret 0x14); if b == 0 skip;
@@ -10,7 +10,7 @@
  *     a = 0x426310(type); c = 0x426340(type) (both cdecl, bool);
  *     if (a || c): 0x42A690 on building->[+0x58] with building (thiscall, ret 4);
  *       if c: building's virtual slot 3 (+0xC) on building.
- *   map->ReleaseChunk(chunkId, 0) (0x404780, thiscall, ret 8); flag2ECC = 0.
+ *   map->ReleaseChunk(chunkId, 0) (0x404780, thiscall, ret 8); chunkRecordsLoading = 0.
  * The virtual call on the building is left virtual on purpose: its target is not known to be a direct call. */
 #include "s4.h"
 #include "game/BuildingListsChunkRecords.hpp"
@@ -50,7 +50,7 @@ void *BuildingById(uint32_t id)
 
 void CC_THISCALL S4R_CBuildingLists_LoadChunkRecords426AD0(game::buildings::CBuildingLists *self, io::CMapFile *map, int32_t chunkId)
 {
-    self->flag2ECC = 1;
+    self->chunkRecordsLoading = 1;
 
     uint32_t count = 0;
     const uint8_t *records = static_cast<const uint8_t *>(
@@ -95,5 +95,5 @@ void CC_THISCALL S4R_CBuildingLists_LoadChunkRecords426AD0(game::buildings::CBui
     }
 
     reinterpret_cast<ReleaseChunkFn>(kReleaseChunkCallee)(map, chunkId, 0);
-    self->flag2ECC = 0;
+    self->chunkRecordsLoading = 0;
 }

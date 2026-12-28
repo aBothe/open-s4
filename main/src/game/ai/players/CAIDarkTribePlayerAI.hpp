@@ -55,14 +55,14 @@ public:
 
     uint32_t vptr;         /* +0x00: the vtable 0x5F6A90 */
     uint8_t  base04[0x08];  /* +0x04: the base's fields as far as the rebuilt code does not use them */
-uint32_t value0C;       /* +0x0C: the value slot 5 passes to 0x508AF0 */
+uint32_t playerNumber;  /* +0x0C: the player of this AI (slot 5 passes it to 0x508AF0; the AI calls PlayerMana, AddToPlayerCounter and CountFor with it) */
 uint8_t  base10[0x34];  /* +0x10: the base's fields as far as the rebuilt code does not use them */
     int32_t  count;         /* +0x44: the number of list objects */
     void    *items[0x20];   /* +0x48: the list objects (the Save reads only the first; the capacity is not known) */
     uint8_t  pad0C8[0x2A8 - 0xC8];
     uint32_t value2A8;      /* +0x2A8: the first dword read by Load (the factory's argument, and the list's gate on Save) */
-    uint32_t value2AC;      /* +0x2AC: the second dword read by Load and written by Save */
-uint32_t value2B0;      /* +0x2B0: the flag of slot 5: 0x32, 0x33 or 0 */
+    uint32_t firstBuildingId;   /* +0x2AC: the id of the player's first building of kind 0x32, else of kind 0x33 (CBuildingLists::FirstFor in slot 5); read and written by Load and Save */
+    uint32_t firstBuildingKind; /* +0x2B0: the kind that firstBuildingId was found with: 0x32, 0x33, or 0 when none (slot 5) */
 };
 }
 
@@ -70,9 +70,9 @@ static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, vptr) == 0x00, "
 static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, count) == 0x44, "CAIDarkTribePlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, items) == 0x48, "CAIDarkTribePlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value2A8) == 0x2A8, "CAIDarkTribePlayerAI layout");
-static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value2AC) == 0x2AC, "CAIDarkTribePlayerAI layout");
-static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value2B0) == 0x2B0, "CAIDarkTribePlayerAI layout");
-static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value0C) == 0x0C, "CAIDarkTribePlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, firstBuildingId) == 0x2AC, "CAIDarkTribePlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, firstBuildingKind) == 0x2B0, "CAIDarkTribePlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, playerNumber) == 0x0C, "CAIDarkTribePlayerAI layout");
 
 /* hook entry points (the rebuilt code of CAIDarkTribePlayerAI.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(game::ai::players::CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream); /* 0x50D790 (slot 0) */

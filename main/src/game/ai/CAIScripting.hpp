@@ -64,9 +64,9 @@ public:
        with (0x1B, player, arg 2, arg 3) and the slot's eax is returned */
     static uint32_t AttackNow();
     /* 0x50FB40 (Lua SetFlagBits, ret 0): HasPlayer, else the raw eax. Then arg 2 (the value) is read; a player out of 1..8
-       returns the value; else value4 of that slot gets the value ORed in, and the value is returned */
+       returns the value; else flagBits of that slot gets the value ORed in, and the value is returned */
     static uint32_t SetFlagBits();
-    /* 0x50FBA0 (Lua ClearFlagBits, ret 0): as SetFlagBits, but value4 gets the complement of the value ANDed in, and the
+    /* 0x50FBA0 (Lua ClearFlagBits, ret 0): as SetFlagBits, but flagBits gets the complement of the value ANDed in, and the
        complement is returned (the value itself for a player out of 1..8) */
     static uint32_t ClearFlagBits();
     /* 0x50FC00 (Lua DarkTribeUseDarkGardeners, ret 0): as DarkTribeUseShamans, with bit 0x10000000 */

@@ -72,14 +72,14 @@ void IAnimatedEntity::LoadBase(void *stream)
 
     int16_t shortValue = 0;
     in >> &shortValue;
-    tail.field24 = static_cast<uint8_t>(shortValue);
+    tail.frame = static_cast<uint8_t>(shortValue);
     in >> &shortValue;
     tail.field25 = static_cast<uint8_t>(shortValue);
-    in >> &tail.word26;
-    in >> &tail.word28;
-    in >> &tail.word2A;
-    in >> &tail.field2C;
-    in >> &tail.field30;
+    in >> &tail.gfxJob;
+    in >> &tail.previousListId;
+    in >> &tail.nextListId;
+    in >> &tail.lastTick;
+    in >> &tail.logicUpdateSlot;
 
     uint32_t count = 0;
     in >> &count;

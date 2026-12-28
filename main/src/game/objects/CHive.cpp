@@ -72,7 +72,7 @@ game::simulation::DrawRecord *game::simulation::CHive::StepAndDraw()
 {
     CDecoObject &deco = *reinterpret_cast<CDecoObject *>(this);
     deco.AdvanceAnimation(true);
-    return deco.DrawImage(0x10, deco.byte24, 1);
+    return deco.DrawImage(0x10, deco.animationFrame, 1);
 }
 
 namespace {
@@ -136,13 +136,13 @@ void game::simulation::CHive::RollSequence(int32_t unused)
     RemoveFlag(ObjectFlags::Bit25);
     const bool first = HasAnimalNeighbour();
     deco->flag49 = first ? 1 : 0;
-    deco->byte24 = 0;
+    deco->animationFrame = 0;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     uint32_t value = S4R_GfxObjectFirstJob(gfx, (int)type);
     if (!first)
         value += 1;
-    deco->word26 = (uint16_t)value;
-    deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (unsigned)(uint16_t)value);
+    deco->graphicsJob = (uint16_t)value;
+    deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (unsigned)(uint16_t)value);
 }
 
 void CC_THISCALL S4R_CHive_RollSequence(game::simulation::CHive *self, int32_t unused)
@@ -188,8 +188,8 @@ void game::simulation::CHive::LogicUpdate()
             Counter4C(this) = 0;
             deco->flag49 = static_cast<uint8_t>(state + 1);
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
-            deco->word26 = (uint16_t)job;
-            deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)job);
+            deco->graphicsJob = (uint16_t)job;
+            deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)job);
         }
         break;
     case 1:
@@ -201,11 +201,11 @@ void game::simulation::CHive::LogicUpdate()
     case 2:
         if (AddCounter4C(this, static_cast<uint32_t>(step)) >= 0x14) {
             Counter4C(this) = 0;
-            deco->byte24 = 0;
+            deco->animationFrame = 0;
             deco->flag49 = static_cast<uint8_t>(state + 1);
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
-            deco->word26 = (uint16_t)(job + 1);
-            deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 1));
+            deco->graphicsJob = (uint16_t)(job + 1);
+            deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 1));
             AddFlag(ObjectFlags::Bit25);
         }
         break;
@@ -215,29 +215,29 @@ void game::simulation::CHive::LogicUpdate()
         if (remaining <= 0) {
             RemoveFlag(ObjectFlags::Bit25);
             deco->flag49 = static_cast<uint8_t>(state + 1);
-            deco->byte24 = 0;
+            deco->animationFrame = 0;
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
-            deco->word26 = (uint16_t)(job + 2);
-            deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 2));
+            deco->graphicsJob = (uint16_t)(job + 2);
+            deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 2));
         }
         break;
     }
     case 4:
         if (AddCounter4C(this, 1u) >= 0x14) {
             Counter4C(this) = 0;
-            deco->byte24 = 0;
+            deco->animationFrame = 0;
             deco->flag49 = static_cast<uint8_t>(state + 1);
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
-            deco->word26 = (uint16_t)(job + 3);
-            deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 3));
+            deco->graphicsJob = (uint16_t)(job + 3);
+            deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 3));
         }
         break;
     case 5:
         if (AddCounter4C(this, 1u) >= 0x14) {
-            deco->byte24 = static_cast<uint8_t>(deco->byte24 + 1);
+            deco->animationFrame = static_cast<uint8_t>(deco->animationFrame + 1);
             Counter4C(this) = 0;
-            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
-            if (static_cast<uint32_t>(deco->byte24) >= frames) {
+            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob);
+            if (static_cast<uint32_t>(deco->animationFrame) >= frames) {
                 /* the object is removed: the deco manager's removal (0x40EA10, thiscall, the id) */
                 CDecoObjects::Instance().RemoveObject((int)id);
                 return;
@@ -273,7 +273,7 @@ game::simulation::CHive *game::simulation::CHive::ConstructPlaced(int x, int y, 
     msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); });
     vtbl = HIVE_VTBL;
     Field50(this) = 0x196;
-    deco->flag48 = 1;
+    deco->playingForward = 1;
     deco->flag49 = static_cast<uint8_t>(flag);
     Counter4C(this) = 0;
 
@@ -285,10 +285,10 @@ game::simulation::CHive *game::simulation::CHive::ConstructPlaced(int x, int y, 
     } else {
         value = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), static_cast<int>(type)) + 1;
     }
-    deco->word26 = static_cast<uint16_t>(value);
-    deco->byte4A = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), static_cast<uint16_t>(value)));
+    deco->graphicsJob = static_cast<uint16_t>(value);
+    deco->frameCount = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), static_cast<uint16_t>(value)));
     RegisterForLogicUpdate(0x1F);
-    deco->byte24 = 0;
+    deco->animationFrame = 0;
     onThrow.Dismiss();
     return this;
 }
@@ -316,13 +316,13 @@ game::simulation::CHive *game::simulation::CHive::ConstructForLoad(msvc6::IStrea
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    stream >> (bool *)(&deco->flag48);
+    stream >> (bool *)(&deco->playingForward);
     short flag49 = 0;
     stream >> (&flag49);
     deco->flag49 = static_cast<uint8_t>(flag49);
     short byte4A = 0;
     stream >> (&byte4A);
-    deco->byte4A = static_cast<uint8_t>(byte4A);
+    deco->frameCount = static_cast<uint8_t>(byte4A);
     int32_t counter4C = 0;
     stream >> (&counter4C);
     Counter4C(this) = counter4C;
@@ -347,9 +347,9 @@ void game::simulation::CHive::Dump(msvc6::OStream &os)
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     deco->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
-    os << ' '; os.OutBoolByte(deco->flag48); os << ' ';
+    os << ' '; os.OutBoolByte(deco->playingForward); os << ' ';
     os << ' '; os << static_cast<int>(deco->flag49); os << ' ';
-    os << ' '; os << static_cast<int>(deco->byte4A); os << ' ';
+    os << ' '; os << static_cast<int>(deco->frameCount); os << ' ';
     os << ' '; os << Counter4C(this); os << ' ';
     os << ' '; os << Field50(this); os << ' ';
 }

@@ -143,8 +143,8 @@ void CVehicle::AdvanceMotion()
     } else {
         /* the second counter at +0x68 with the modulus of twice the one at +0x69; the step's half is kept at +0x24 */
         const uint32_t modulus = (uint32_t)gfxFrameCount << 1;
-        remainder = (byte68 + delta) % modulus;
-        byte68 = (uint8_t)remainder;
+        remainder = (gfxFrameCounter + delta) % modulus;
+        gfxFrameCounter = (uint8_t)remainder;
         remainder >>= 1;
     }
     frame = (uint8_t)remainder;
@@ -305,7 +305,7 @@ void game::simulation::CVehicle::NoOpSlot32(uint32_t unusedA)
 /* 0x469E80 (see CVehicle.hpp): this+0x70 = the type data's dword +0x4C + value */
 void game::simulation::CVehicle::SetField70(uint32_t value)
 {
-        dword70 = typeData->delay4C + value;
+        readyAtTick = typeData->delay4C + value;
 }
 
 /* 0x469A90 (see CVehicle.hpp): kind 7 reads the byte +0x75, kind 0x14 the byte +0x77 */
@@ -345,9 +345,9 @@ void game::simulation::CVehicle::ResetCounters()
     const VehicleTypeData *entry = &VehicleTypeData::At(index);
     const uint8_t first = entry->boards;
     const uint8_t fourth = entry->ironbars;
-    byte74 = first;
+    kind7CountStart = first;
     count75 = first;
-    byte76 = fourth;
+    kind14CountStart = fourth;
     count77 = fourth;
 
     const uint32_t sum = (static_cast<uint32_t>(fourth) + static_cast<uint32_t>(first)) & 0xFFFFu;
@@ -573,7 +573,7 @@ void game::simulation::CVehicle::TurnTowardObject(int id)
     uintptr_t gfx = (uintptr_t)game::simulation::CLogic::Current();
     void *sub = *(void **)(gfx + 0x20);
     uint16_t word = id;
-    uint32_t value = typeData->value48 + (uint32_t)dist;
+    uint32_t value = typeData->turnEventBase + (uint32_t)dist;
     void **subVt = *(void ***)sub;
     ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, int, unsigned))subVt[3])(sub, 6, value, (unsigned)word, id, tpos);
 
@@ -589,7 +589,7 @@ void game::simulation::CVehicle::SetGfxJob(unsigned job)
 {
     gfxJob = (uint16_t)job;
     frame = 0;
-    byte68 = 0;
+    gfxFrameCounter = 0;
     const game::RaceKind a = Race();
     gfxFrameCount = (uint8_t)S4R_GfxFrames30(resources::CGfxManager::Current(), (int)static_cast<unsigned>(a), job);
 }
@@ -982,10 +982,10 @@ void game::simulation::CVehicle::Write(msvc6::OStream &stream)
     VehiclePutField(stream, 2u);
     for (const uint8_t *p = &flags64; p <= &taskLoopStart; ++p)   /* +0x64..+0x6D */
         VehiclePutField(stream, (int)*p);
-    VehiclePutField(stream, dword70);
+    VehiclePutField(stream, readyAtTick);
     /* the global bool 0x731EF4, written after the dword at +0x70 (CShip::EventFlag) */
     VehiclePutField(stream, CShip::EventFlag() != 0);
-    for (const uint8_t *p = &byte74; p <= &count77; ++p)   /* +0x74..+0x77 */
+    for (const uint8_t *p = &kind7CountStart; p <= &count77; ++p)   /* +0x74..+0x77 */
         VehiclePutField(stream, (int)*p);
     for (const uint16_t *p = &countedDeliveries; p <= &word80; ++p)   /* +0x78..+0x80 */
         VehiclePutField(stream, *p);
@@ -1348,18 +1348,18 @@ game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream 
         turnDistance = readLowByte();
         turnState = readLowByte();
         kindByte = readLowByte();
-        byte68 = readLowByte();
+        gfxFrameCounter = readLowByte();
         gfxFrameCount = readLowByte();
         stepDivisor6A = readLowByte();
         ammoCount = readLowByte();
         taskCursor = readLowByte();
         taskLoopStart = readLowByte();
-        stream >> &dword70;
+        stream >> &readyAtTick;
         /* the global bool 0x731EF4 (the ship event flags byte, CShip::EventFlag): read as a bool straight into the global */
         stream >> reinterpret_cast<bool *>(&CShip::EventFlag());
-        byte74 = readLowByte();
+        kind7CountStart = readLowByte();
         count75 = readLowByte();
-        byte76 = readLowByte();
+        kind14CountStart = readLowByte();
         count77 = readLowByte();
         stream >> &countedDeliveries;
         stream >> &deliveryTarget;

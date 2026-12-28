@@ -584,7 +584,7 @@ __attribute__((noinline)) void FillClipped()
 /* the blit state of a -1 entry (18C13107..18C1314D); true when the entry is clipped (18C13137, 18C13147) */
 bool SetupWordBlit(const ListDraw &entry, uint32_t palette)
 {
-    const uint8_t *header = HeaderOf(entry.field0C);
+    const uint8_t *header = HeaderOf(entry.imageKey);
     const int32_t cols = ReadWord(header);
     const int32_t rows = ReadWord(header + 2);
     const int32_t *sizes = objectdraw::ObjectDrawGlobals::Sizes();
@@ -608,7 +608,7 @@ bool SetupWordBlit(const ListDraw &entry, uint32_t palette)
 /* the blit state of a -2 entry (18C13875..18C138F1); true when the entry is clipped (18C138F1, 18C13901) */
 bool SetupByteBlit(const ListDraw &entry, uint32_t palette)
 {
-    const uint8_t *header = HeaderOf(entry.field0C);
+    const uint8_t *header = HeaderOf(entry.imageKey);
     const int32_t cols = header[0];
     const int32_t rows = header[1];
     const int32_t *sizes = objectdraw::ObjectDrawGlobals::Sizes();
@@ -641,17 +641,17 @@ void RunFill(bool clipped)
 /* a -1 entry: the cache helper when the flag is set (18C13038), else the shade and the software blit (18C1309C) */
 void DrawWordEntry(const ListDraw &entry, uint32_t key)
 {
-    const uint8_t *header = HeaderOf(entry.field0C);
+    const uint8_t *header = HeaderOf(entry.imageKey);
     if ((GraphicsFlagsByte() & kCacheFlag) != 0) {
         const uint8_t *stream = header + 0xC;
         engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(
-            key - kWordKeyOffset, reinterpret_cast<uint16_t *>(AddressOf(static_cast<uint32_t>(entry.field10))),
+            key - kWordKeyOffset, reinterpret_cast<uint16_t *>(AddressOf(static_cast<uint32_t>(entry.palette))),
             stream, ReadWord(header), ReadWord(header + 2), static_cast<float>(entry.x), static_cast<float>(entry.y),
             ShadeKey(entry.shadeFactor), 0, 0, 0);
         return;
     }
-    /* the palette is the entry's field10; the shade factor is the whole shadeFactor (18C1309C) */
-    uint32_t palette = static_cast<uint32_t>(entry.field10);
+    /* the shade factor is the whole shadeFactor (18C1309C) */
+    uint32_t palette = static_cast<uint32_t>(entry.palette);
     PixelShade::Scale(reinterpret_cast<uint16_t **>(&palette), static_cast<int32_t>(entry.shadeFactor));
     RunFill(SetupWordBlit(entry, palette));
 }
@@ -659,9 +659,9 @@ void DrawWordEntry(const ListDraw &entry, uint32_t key)
 /* a -2 entry: the palette copies (18C137B3..18C13807), then the cache helper (18C13822) or the shade and the blit (18C13866) */
 void DrawByteEntry(const ListDraw &entry, uint32_t key)
 {
-    const uint8_t *header = HeaderOf(entry.field0C);
+    const uint8_t *header = HeaderOf(entry.imageKey);
     const uint32_t shade = static_cast<uint32_t>(static_cast<int32_t>(entry.shadeFactor) >> 16);
-    const uint32_t *source = reinterpret_cast<const uint32_t *>(AddressOf(static_cast<uint32_t>(entry.field10)));
+    const uint32_t *source = reinterpret_cast<const uint32_t *>(AddressOf(static_cast<uint32_t>(entry.palette)));
 
     /* the copies of 18C137B3..18C13807: the 0x180-byte palette source, the shade's palette row and the row at shade+8 */
     CopyDwords(reinterpret_cast<uint32_t *>(objectdraw::ObjectDrawGlobals::ScaleSource()), source, kSourceDwords);
@@ -669,7 +669,7 @@ void DrawByteEntry(const ListDraw &entry, uint32_t key)
     CopyDwords(reinterpret_cast<uint32_t *>(objectdraw::ObjectDrawGlobals::PaletteCopy()), paletteRow, kRowDwords);
     /* (shade + 8) * 64 bytes on, in 32-bit arithmetic as the listing's shl and add */
     const uint32_t *recordRow = reinterpret_cast<const uint32_t *>(
-        AddressOf(static_cast<uint32_t>(entry.field10) + ((shade + 8u) << 6)));
+        AddressOf(static_cast<uint32_t>(entry.palette) + ((shade + 8u) << 6)));
     CopyDwords(reinterpret_cast<uint32_t *>(objectdraw::ObjectDrawGlobals::RecordCopy()), recordRow, kRowDwords);
 
     if ((GraphicsFlagsByte() & kCacheFlag) != 0) {

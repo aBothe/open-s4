@@ -279,20 +279,20 @@ public:
     uint8_t turnDistance;              /* +0x65: the ring distance of the last TurnToHeading (0..8) */
     uint8_t turnState;                 /* +0x66: the turn's new heading in the 16-step ring; bit 0x80 when it turns clockwise */
     uint8_t kindByte;                  /* +0x67: the vehicle's state byte (0x11 and 0 are read by 0x46AA00) */
-    uint8_t byte68;                    /* +0x68: cleared by SetGfxJob */
-    uint8_t gfxFrameCount;             /* +0x69: the frame count of the graphics job, set by SetGfxJob (the modulus of byte68's cycle) */
+    uint8_t gfxFrameCounter;                    /* +0x68: cleared by SetGfxJob */
+    uint8_t gfxFrameCount;             /* +0x69: the frame count of the graphics job, set by SetGfxJob (the modulus of gfxFrameCounter's cycle) */
     uint8_t stepDivisor6A;             /* +0x6A: divides the elapsed time into the walked distance (guess) */
     uint8_t ammoCount;                 /* +0x6B: taken from a pile up to typeData->ammoCapacity54 (guess) */
     uint8_t taskCursor;                /* +0x6C: 1-based index of the current record of `tasks` (0: none) */
     uint8_t taskLoopStart;             /* +0x6D: where taskCursor restarts after the last record */
     uint16_t flags6E;                  /* +0x6E: the flags word, read by GetFlags6E and written by Write */
-    uint32_t dword70;                  /* +0x70: a tick: typeData->delay4C after SetField70 */
-    uint8_t byte74;                    /* +0x74: the start value of count75 (from the type table 0x7320C8) */
+    uint32_t readyAtTick;                  /* +0x70: a tick: typeData->delay4C after SetField70 */
+    uint8_t kind7CountStart;                    /* +0x74: the start value of count75 (from the type table 0x7320C8) */
     uint8_t count75;                   /* +0x75: counter of kind 7 */
-    uint8_t byte76;                    /* +0x76: the start value of count77 */
+    uint8_t kind14CountStart;                    /* +0x76: the start value of count77 */
     uint8_t count77;                   /* +0x77: counter of kind 0x14 */
     uint16_t countedDeliveries;        /* +0x78: goes up with each counted delivery (DecrementCounter kinds 7 and 0x14); complete at deliveryTarget */
-    uint16_t deliveryTarget;           /* +0x7A: byte74 + byte76 (the boards and the ironbars of the type) */
+    uint16_t deliveryTarget;           /* +0x7A: kind7CountStart + kind14CountStart (the boards and the ironbars of the type) */
     uint16_t progressStepPerDelivery;  /* +0x7C: 0xFFFE / deliveryTarget; StoreProgress subtracts it once per counted delivery */
     uint16_t word7E;                   /* +0x7E: 1 after ResetCounters (meaning not known) */
     uint16_t word80;                   /* +0x80: cleared by ResetCounters (meaning not known) */
@@ -306,12 +306,12 @@ static_assert(offsetof(CVehicle, typeData) == 0x60, "typeData");
 static_assert(offsetof(CVehicle, kindByte) == 0x67, "kindByte");
 static_assert(offsetof(CVehicle, turnDistance) == 0x65, "turnDistance");
 static_assert(offsetof(CVehicle, turnState) == 0x66, "turnState");
-static_assert(offsetof(CVehicle, byte68) == 0x68, "byte68");
+static_assert(offsetof(CVehicle, gfxFrameCounter) == 0x68, "gfxFrameCounter");
 static_assert(offsetof(CVehicle, gfxFrameCount) == 0x69, "gfxFrameCount");
 static_assert(offsetof(CVehicle, flags6E) == 0x6E, "flags6E");
 static_assert(offsetof(CVehicle, flags64) == 0x64, "flags64");
 static_assert(offsetof(CVehicle, ammoCount) == 0x6B, "ammoCount");
-static_assert(offsetof(CVehicle, dword70) == 0x70, "dword70");
+static_assert(offsetof(CVehicle, readyAtTick) == 0x70, "readyAtTick");
 static_assert(offsetof(CVehicle, countedDeliveries) == 0x78, "countedDeliveries");
 static_assert(offsetof(CVehicle, progressScale) == 0x84, "progressScale");
 static_assert(offsetof(CVehicle, tasks) == 0x88, "tasks");

@@ -158,7 +158,7 @@ static void PlotLineCell(int32_t x, int32_t row)
     block->key = static_cast<uint32_t>(x);
     block->next = prev->next;
     prev->next = block;
-    map->field20 += 1;
+    map->nodeCount += 1;
 }
 
 /* 0x4029C0 (cdecl, four arguments: x0, y0, x1, y1; ret 0): the Bresenham line of the icon map. The end with the smaller x is the start
@@ -439,8 +439,8 @@ int32_t CTradingBuildingRole::ClearLowTwoBits(int8_t value)
 /* 0x441640 (thiscall, two arguments: the object, then the event; ret 8): virtual slot 23 */
 void CTradingBuildingRole::Slot23(game::simulation::ObjectBase *obj, game::tasks::CEntityEvent *ev)
 {
-    if (ev->event == 9 && ev->data0 == static_cast<int>(word17C)) {
-        word17C = 0;
+    if (ev->event == 9 && ev->data0 == static_cast<int>(primaryTargetId)) {
+        primaryTargetId = 0;
         SweepEntriesA();
         RefreshTradePiles();
     }
@@ -491,7 +491,7 @@ void ClearIconMapTrading()
             node = bucket->next;
         }
     }
-    map->field20 = 0;
+    map->nodeCount = 0;
     map->field24 = 0;
 }
 
@@ -541,8 +541,8 @@ void CTradingBuildingRole::Slot6(game::simulation::CBuilding *building)
         table22C[k] = 0;
     }
 
-    word17C = 0;
-    word17E = 0;
+    primaryTargetId = 0;
+    secondaryTargetId = 0;
 
     const game::buildings::BuildingFootprint *const fp = footprint;
     const int32_t width = game::map::Landscape::Get().Size();
@@ -709,7 +709,7 @@ static game::simulation::ObjectBase *ShipOrCartAt(uint32_t id)
     return (kind == 2 || kind == 4) ? obj : nullptr;
 }
 
-/* the object of the id when it is of kind 1 (a settler), else null (the kind 2 entries and the flag288 branch of 0x43E4E0) */
+/* the object of the id when it is of kind 1 (a settler), else null (the kind 2 entries and the hasDonkeyTarget branch of 0x43E4E0) */
 static game::simulation::ObjectBase *SettlerAt(uint32_t id)
 {
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
@@ -720,15 +720,15 @@ static game::simulation::ObjectBase *SettlerAt(uint32_t id)
 
 /* 0x43E4E0 (thiscall, one stack argument: the target's id; ret 4; not virtual; no result). Listing:
  * - the 12-byte entries of +0x2A0 are walked by index (the begin and the count, (end - begin) / 12, are read at each step). An
- *   entry's id is its dword0 and its kind its dword4. Kind 1: the object of the id (ShipOrCartAt) is a ship; when its byte +0xBD is
+ *   entry's id is its id and its kind its kind. Kind 1: the object of the id (ShipOrCartAt) is a ship; when its byte +0xBD is
  *   zero and S4R_ObjectByteFields_GetDwordB8 answers 2, S4R_CTransportShip_SetIdA8 gets the target. Kind 2: the settler's donkey
  *   role (DonkeyTaskOf, a null settler reads its role at address 0x64 as the original does) gets SetPtrAt34 when entries[1].byte08
  *   is zero and S4R_TaskOwnerFields_GetDwordAt40 answers 2. Kind 3: a cart (ShipOrCartAt) with S4R_CCart_GetPending138 == 2 gets
  *   S4R_CCart_SetObjectIdA; a non-cart is removed from the key-pair list (S4R_KeyPairList_Remove(this, id, 3)). Other kinds: nothing.
- * - flag27C: the ship of field278 (ShipOrCartAt) gets SetIdA8 with the target, a null object included (the original calls on it);
+ * - hasShipTarget: the ship of shipTargetId (ShipOrCartAt) gets SetIdA8 with the target, a null object included (the original calls on it);
  *   then the function ends.
- * - else flag294: the cart of field290 (ShipOrCartAt) gets SetObjectIdA when it is not null; then the function ends.
- * - else flag288: the donkey role of the settler of field284 gets SetPtrAt34.
+ * - else hasCartTarget: the cart of cartTargetId (ShipOrCartAt) gets SetObjectIdA when it is not null; then the function ends.
+ * - else hasDonkeyTarget: the donkey role of the settler of donkeyTargetId gets SetPtrAt34.
  * The first byte at the entry's +0x08 is not read. */
 void CTradingBuildingRole::NotifyCarriersOfTarget(uint32_t targetId)
 {
@@ -741,11 +741,11 @@ void CTradingBuildingRole::NotifyCarriersOfTarget(uint32_t targetId)
             break;
 
         const Entry2A0 &entry = begin[index];
-        const uint32_t entryId = static_cast<uint32_t>(entry.dword0);
-        switch (entry.dword4) {
+        const uint32_t entryId = static_cast<uint32_t>(entry.id);
+        switch (entry.kind) {
         case 1: {
             game::simulation::CTransportShip *const ship = static_cast<game::simulation::CTransportShip *>(ShipOrCartAt(entryId));
-            if (ship->byteBD == 0 && S4R_ObjectByteFields_GetDwordB8(ship) == 2)
+            if (ship->signedCountMode == 0 && S4R_ObjectByteFields_GetDwordB8(ship) == 2)
                 S4R_CTransportShip_SetIdA8(ship, targetId);
             break;
         }
@@ -758,7 +758,7 @@ void CTradingBuildingRole::NotifyCarriersOfTarget(uint32_t targetId)
         case 3: {
             game::simulation::ObjectBase *const cart = ShipOrCartAt(entryId);
             if (cart == nullptr) {
-                S4R_KeyPairList_Remove(this, entryId, static_cast<unsigned>(entry.dword4));
+                S4R_KeyPairList_Remove(this, entryId, static_cast<unsigned>(entry.kind));
             } else if (S4R_CCart_GetPending138(static_cast<game::simulation::CCart *>(cart)) == 2) {
                 S4R_CCart_SetObjectIdA(static_cast<game::simulation::CCart *>(cart), static_cast<int32_t>(targetId));
             }
@@ -769,25 +769,25 @@ void CTradingBuildingRole::NotifyCarriersOfTarget(uint32_t targetId)
         }
     }
 
-    if (flag27C != 0) {
-        game::simulation::ObjectBase *const ship = ShipOrCartAt(static_cast<uint32_t>(field278));
+    if (hasShipTarget != 0) {
+        game::simulation::ObjectBase *const ship = ShipOrCartAt(static_cast<uint32_t>(shipTargetId));
         S4R_CTransportShip_SetIdA8(static_cast<game::simulation::CTransportShip *>(ship), targetId);
         return;
     }
-    if (flag294 != 0) {
-        game::simulation::ObjectBase *const cart = ShipOrCartAt(static_cast<uint32_t>(field290));
+    if (hasCartTarget != 0) {
+        game::simulation::ObjectBase *const cart = ShipOrCartAt(static_cast<uint32_t>(cartTargetId));
         if (cart != nullptr)
             S4R_CCart_SetObjectIdA(static_cast<game::simulation::CCart *>(cart), static_cast<int32_t>(targetId));
         return;
     }
-    if (flag288 != 0)
-        S4R_TaskOwnerFields_SetPtrAt34(DonkeyTaskOf(SettlerAt(static_cast<uint32_t>(field284))), targetId);
+    if (hasDonkeyTarget != 0)
+        S4R_TaskOwnerFields_SetPtrAt34(DonkeyTaskOf(SettlerAt(static_cast<uint32_t>(donkeyTargetId))), targetId);
 }
 
-/* 0x43CD10 (thiscall, one argument: the flag, its low byte; ret 4; not virtual): word17E when the flag is nonzero, else word17C. */
+/* 0x43CD10 (thiscall, one argument: the flag, its low byte; ret 4; not virtual): secondaryTargetId when the flag is nonzero, else primaryTargetId. */
 uint16_t CTradingBuildingRole::PickTargetWord(uint8_t flag)
 {
-    return flag != 0 ? word17E : word17C;
+    return flag != 0 ? secondaryTargetId : primaryTargetId;
 }
 
 /* 0x43C510 (thiscall, one argument: the kind; ret 4; not virtual). See the header. The loop body runs once per pile id, and the
@@ -819,7 +819,7 @@ int32_t CTradingBuildingRole::KindShortfall(int32_t kind)
             sum += game::simulation::CPile::kCapacity - tradeRole->Counter();
             /* virtual slot 10 of the pile (its meaning is not named) */
             sum -= pile->GetAmountByte();
-            sum -= pile->byte47;
+            sum -= pile->reservedRoomCount;
         }
         const uint32_t state = tradeRole->State();
         if (state == 0 || state == 5)
@@ -835,7 +835,7 @@ uint8_t CTradingBuildingRole::HasTradeTarget(game::simulation::CBuilding *buildi
 {
     if (building == nullptr)
         return 0;
-    game::simulation::ObjectBase *target = TradingObjectAt((static_cast<uint8_t>(flag) == 0) ? word17C : word17E);
+    game::simulation::ObjectBase *target = TradingObjectAt((static_cast<uint8_t>(flag) == 0) ? primaryTargetId : secondaryTargetId);
     if (target == nullptr || TradingKindOf(target) != 8)
         return 0;
     const uint32_t targetType = target->type;
@@ -863,7 +863,7 @@ uint8_t CTradingBuildingRole::HasTradeTarget(game::simulation::CBuilding *buildi
    player, the point's x and y). The ship gets SetIdAC (the building's id) and SetIdA8 (the target's id), its dword +0xB8 becomes 2, then
    KeyPairAdd (this, the ship's id, 1, flag) runs, its dword +0xB0 takes the dword at +0x18 (the position), its byte +0xB4 becomes 1 and +0xB5
    becomes 0. Then the ship's virtual slot 20 gets a CEntityEvent {vtable 0x5C2524, event 0x11, type 0xD, data0 0, data1 = the building's
-   point, data2 0}, 0x468E50 runs with the flag, and the role's field2B0 is incremented. The EH frame of the original is not reproduced: it
+   point, data2 0}, 0x468E50 runs with the flag, and the role's requestCount is incremented. The EH frame of the original is not reproduced: it
    covers only the event record, which has no destructor, and no catch block. The name is a guess. */
 uint8_t CTradingBuildingRole::AssignShipToTrade(game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag)
 {
@@ -923,7 +923,7 @@ uint8_t CTradingBuildingRole::AssignShipToTrade(game::simulation::CBuilding *bui
     ship->CallPostEvent(&record);
     /* 0x468E50 (thiscall, one argument: the flag; ret 4) */
     reinterpret_cast<game::simulation::CTransportShip *>(ship)->SetFlagBD(static_cast<uint8_t>(flag));
-    ++field2B0;
+    ++requestCount;
     return 1;
 }
 
@@ -1007,7 +1007,7 @@ uint32_t CTradingBuildingRole::UpdatePileStates()
         }
         if (role->State() == 0) {
             const int32_t slot10 = static_cast<int32_t>(pile->GetAmountByte());
-            if (slot10 > 0 && word17E == 0)
+            if (slot10 > 0 && secondaryTargetId == 0)
                 role->SetState(2);
         }
         const uint32_t slot10Again = pile->GetAmountByte();
@@ -1056,7 +1056,7 @@ int32_t CTradingBuildingRole::CountPilesForIndex(int32_t index, uint8_t flag)
         /* virtual slot 15 of the pile is the index it serves */
         const uint32_t value = pile->GetPileKind();
         if (static_cast<int32_t>(value) == index)
-            sum += pile->byte47;
+            sum += pile->reservedRoomCount;
     }
     return sum;
 }
@@ -1091,7 +1091,7 @@ int32_t CTradingBuildingRole::SumCountersForIndex(int32_t index, uint8_t flag)
    header. The shortfall (table201[index] read after the calls, less SumCountersForIndex and CountPilesForIndex with flag 1) is taken by
    the idle piles of pileIds (State 0). Each pile: a pile object (kind 0x10; a missing one reads its role at address 0x58, as the original
    does), the cell's tile word (Landscape TileIds at CellIndex), the record at 0x9040FC (high word: the sector, 0 = none), the sector object
-   (0x7798A4) and its AINode::KindLink for the index (must be nonzero). Room = 8 - byte47 - slot 10 - Counter(), the byte47 read first;
+   (0x7798A4) and its AINode::KindLink for the index (must be nonzero). Room = 8 - reservedRoomCount - slot 10 - Counter(), the reservedRoomCount read first;
    the room is cut to the shortfall left; a zero room skips the pile before slot 15 is read. Slot 15 must be zero. Then the pile's kind byte
    (+0x44) becomes the index, SetState(3), SetCounter(Counter + room), RegisterForLogicUpdate(1). The sum 0x43DEE0 is called and its result
    dropped (it runs for its side effects). The name is a guess. The EH frame of the original: none. */
@@ -1132,8 +1132,8 @@ bool CTradingBuildingRole::AssignIdlePilesForIndex(game::simulation::CBuilding *
             continue;
 
         /* the room: the byte +0x47 is read before slot 10, then slot 10 and Counter() are taken off the 8 */
-        const int32_t byte47 = pile->byte47;
-        int32_t room = game::simulation::CPile::kCapacity - byte47;
+        const int32_t reservedRoomCount = pile->reservedRoomCount;
+        int32_t room = game::simulation::CPile::kCapacity - reservedRoomCount;
         room -= static_cast<int32_t>(pile->GetAmountByte());
         room -= static_cast<int32_t>(tradeRole->Counter());
         if (remaining < room)
@@ -1253,8 +1253,8 @@ bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *b
             continue;
         if (slot15(pile) != index)
             continue;
-        const int32_t byte47 = pile->byte47;
-        int32_t room = game::simulation::CPile::kCapacity - byte47;
+        const int32_t reservedRoomCount = pile->reservedRoomCount;
+        int32_t room = game::simulation::CPile::kCapacity - reservedRoomCount;
         room -= slot10(pile);
         room -= static_cast<int32_t>(tradeRole->Counter());
         const int32_t take = remaining < room ? remaining : room;
@@ -1283,8 +1283,8 @@ bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *b
         game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
         if (S4R_AINode_KindLink(sector, static_cast<uint32_t>(index)) == 0)
             continue;
-        const int32_t byte47 = pile->byte47;
-        int32_t room = game::simulation::CPile::kCapacity - byte47;
+        const int32_t reservedRoomCount = pile->reservedRoomCount;
+        int32_t room = game::simulation::CPile::kCapacity - reservedRoomCount;
         room -= slot10(pile);
         room -= static_cast<int32_t>(tradeRole->Counter());
         const int32_t take = remaining < room ? remaining : room;
@@ -1306,15 +1306,15 @@ bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *b
     return taken;
 }
 
-/* 0x43EA00 (thiscall, no arguments; ret 0; not virtual; answers al). See the header. The carriers: the ship of field278 (kind 2 or 4; the
-   IsLoadFull (0x468710) of the ship answers true: 1), the donkey of field284 (kind 1; its task at +0x64; IsLoadFull (0x448CB0) of the task
-   answers true: 1) or the cart of field290 (kind 2 or 4; AllGoodsSlotsFull: 1; a missing cart clears field290 and flag294 and answers 0).
+/* 0x43EA00 (thiscall, no arguments; ret 0; not virtual; answers al). See the header. The carriers: the ship of shipTargetId (kind 2 or 4; the
+   IsLoadFull (0x468710) of the ship answers true: 1), the donkey of donkeyTargetId (kind 1; its task at +0x64; IsLoadFull (0x448CB0) of the task
+   answers true: 1) or the cart of cartTargetId (kind 2 or 4; AllGoodsSlotsFull: 1; a missing cart clears cartTargetId and hasCartTarget and answers 0).
    The byte that picks the word of the piles is the ship's +0xBD, the task's +0x68 or the cart's +0x13D (read before its test, as the
-   original does): word17E when it is nonzero, else word17C. Field278 with a null or other-kind object leaves the ship null, and the
-   word is word17C. The branch on flag288 (the donkey) comes before the branch on flag294 (the cart), and flag294 is set whenever the cart
+   original does): secondaryTargetId when it is nonzero, else primaryTargetId. Field278 with a null or other-kind object leaves the ship null, and the
+   word is primaryTargetId. The branch on hasDonkeyTarget (the donkey) comes before the branch on hasCartTarget (the cart), and hasCartTarget is set whenever the cart
    branch is reached (both zero answers 0 at once). A footprint with no piles (a signed count of 0 or less) answers 1. Each pile: slot 15
-   gives the index, its role must be in state 1, and table1D6 and table1AB must be nonzero at the index. Then the carrier test (flag27C: the
-   ship with CanAcceptKey (0x468670, index); else flag288: the donkey's task with CanAcceptKind (0x448C10, index); else flag294: the cart's CanAcceptGoods),
+   gives the index, its role must be in state 1, and table1D6 and table1AB must be nonzero at the index. Then the carrier test (hasShipTarget: the
+   ship with CanAcceptKey (0x468670, index); else hasDonkeyTarget: the donkey's task with CanAcceptKind (0x448C10, index); else hasCartTarget: the cart's CanAcceptGoods),
    then TargetKindShortfall (0x43E710; the word and the index) must be nonzero. Then the pile's slot 10 and byte +0x47 are added, and when
    Counter() is nonzero the pile's sector (its cell word, 0x681DFC, and the record at 0x9040FC) gives a link word (AINode::KindLink with
    slot 15); when that word is not less than the Counter() the Counter() is added. The answer is true when the sum is zero. The name is a
@@ -1325,23 +1325,23 @@ bool CTradingBuildingRole::IsDispatchDue()
     game::simulation::ObjectBase *cart = nullptr;
     uint32_t word = 0;
 
-    if (flag27C != 0) {
-        game::simulation::ObjectBase *const obj = TradingObjectAt(static_cast<uint32_t>(field278));
+    if (hasShipTarget != 0) {
+        game::simulation::ObjectBase *const obj = TradingObjectAt(static_cast<uint32_t>(shipTargetId));
         if (obj != nullptr && (TradingKindOf(obj) == 2 || TradingKindOf(obj) == 4)) {
             ship = obj;
-            const uint8_t flagBD = static_cast<game::simulation::CTransportShip *>(obj)->byteBD;
+            const uint8_t flagBD = static_cast<game::simulation::CTransportShip *>(obj)->signedCountMode;
             /* CTransportShip::IsLoadFull (0x468710): true when the ship's record list is full */
             if (reinterpret_cast<game::simulation::CTransportShip *>(obj)->IsLoadFull())
                 return true;
-            word = (flagBD != 0) ? word17E : word17C;
+            word = (flagBD != 0) ? secondaryTargetId : primaryTargetId;
         } else {
-            word = word17C;
+            word = primaryTargetId;
         }
     } else {
-        if (flag288 == 0 && flag294 == 0)
+        if (hasDonkeyTarget == 0 && hasCartTarget == 0)
             return false;
-        if (flag288 != 0) {
-            game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(field284));
+        if (hasDonkeyTarget != 0) {
+            game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(donkeyTargetId));
             if (donkey == nullptr || TradingKindOf(donkey) != 1)
                 donkey = nullptr;
             game::roles::settlers::CDonkeyRole *const task = DonkeyTaskOf(donkey);
@@ -1349,20 +1349,20 @@ bool CTradingBuildingRole::IsDispatchDue()
             /* CDonkeyRole::IsLoadFull (0x448CB0): the task's test, true when the carry is full */
             if (task->IsLoadFull())
                 return true;
-            word = (flag68 != 0) ? word17E : word17C;
+            word = (flag68 != 0) ? secondaryTargetId : primaryTargetId;
         } else {
-            /* flag294 is set here: the branch with both flags zero answered above */
-            game::simulation::ObjectBase *const obj = TradingObjectAt(static_cast<uint32_t>(field290));
+            /* hasCartTarget is set here: the branch with both flags zero answered above */
+            game::simulation::ObjectBase *const obj = TradingObjectAt(static_cast<uint32_t>(cartTargetId));
             if (obj == nullptr || (TradingKindOf(obj) != 2 && TradingKindOf(obj) != 4)) {
-                field290 = 0;
-                flag294 = 0;
+                cartTargetId = 0;
+                hasCartTarget = 0;
                 return false;
             }
             cart = obj;
             const uint8_t flag13D = reinterpret_cast<game::simulation::CCart *>(obj)->flag13D;
             if (reinterpret_cast<game::simulation::CCart *>(obj)->AllGoodsSlotsFull())
                 return true;
-            word = (flag13D != 0) ? word17E : word17C;
+            word = (flag13D != 0) ? secondaryTargetId : primaryTargetId;
         }
     }
 
@@ -1385,17 +1385,17 @@ bool CTradingBuildingRole::IsDispatchDue()
 
         /* the carrier test, with the flags read again here as the original does (the ship, the donkey or the cart) */
         bool carrierOk = true;
-        if (flag27C != 0) {
+        if (hasShipTarget != 0) {
             if (ship != nullptr)
                 carrierOk = reinterpret_cast<game::simulation::CTransportShip *>(ship)->CanAcceptKey(static_cast<uint32_t>(value));
-        } else if (flag288 != 0) {
-            game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(field284));
+        } else if (hasDonkeyTarget != 0) {
+            game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(donkeyTargetId));
             if (donkey != nullptr && TradingKindOf(donkey) == 1) {
                 game::roles::settlers::CDonkeyRole *const task = DonkeyTaskOf(donkey);
                 /* CDonkeyRole::CanAcceptKind (0x448C10): the index has room in the carry */
                 carrierOk = task->CanAcceptKind(value);
             }
-        } else if (flag294 != 0) {
+        } else if (hasCartTarget != 0) {
             carrierOk = reinterpret_cast<game::simulation::CCart *>(cart)->CanAcceptGoods(value);
         }
         if (!carrierOk)
@@ -1406,7 +1406,7 @@ bool CTradingBuildingRole::IsDispatchDue()
             continue;
 
         const uint32_t slot10 = pile->GetAmountByte();
-        sum += slot10 + pile->byte47;
+        sum += slot10 + pile->reservedRoomCount;
         if (tradeRole->Counter() == 0)
             continue;
 
@@ -1481,9 +1481,9 @@ int32_t CTradingBuildingRole::SumAmountsForIndexState4(int32_t index)
 
 /* 0x441150 (thiscall, three stack arguments: the key, the count, the flag (read as a byte); ret 0xC; not virtual). The value of the key is
    CellRecordMap::Find(key, the dword of the owner's player at 0x7D19B4). First pass (flag zero only): the first pile whose slot 15 value is
-   that value takes min(count, room) items, room = 8 - byte47 - slot 10 - Counter(); when that is not zero, AddAmount(1) runs once per item,
+   that value takes min(count, room) items, room = 8 - reservedRoomCount - slot 10 - Counter(); when that is not zero, AddAmount(1) runs once per item,
    RegisterForLogicUpdate(1) runs on the pile and the result is count minus the placed amount. Second pass: for each pile whose role is
-   accepted (flag zero: State 0; flag set: State 5 or 1, or State 0 while word17E is zero) and whose slot 10 is zero, with room for the
+   accepted (flag zero: State 0; flag set: State 5 or 1, or State 0 while secondaryTargetId is zero) and whose slot 10 is zero, with room for the
    amount min(count, 8) (signed compare with 8 - slot 10), the pile's byte +0x44 becomes the low byte of the value and its role gets
    SetState(2); then min-of-8 items are added (AddAmount(1) each; none when the count is zero, which skips the pile), RegisterForLogicUpdate(1)
    runs and the result is count minus the placed amount. Else the result is count. The eax of the original is the amount LEFT: the caller
@@ -1506,9 +1506,9 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
         if (value != found || flagByte != 0)
             continue;
         (void)pile->CellIndex(); /* 0x472930: the original calls it and drops the result */
-        const int32_t byte47 = static_cast<int32_t>(pile->byte47); /* read before the slot 10 call */
+        const int32_t reservedRoomCount = static_cast<int32_t>(pile->reservedRoomCount); /* read before the slot 10 call */
         const int32_t slot10 = static_cast<int32_t>(pile->GetAmountByte());
-        const int32_t room = game::simulation::CPile::kCapacity - byte47 - slot10 - static_cast<int32_t>(tradeRole->Counter());
+        const int32_t room = game::simulation::CPile::kCapacity - reservedRoomCount - slot10 - static_cast<int32_t>(tradeRole->Counter());
         const int32_t placed = (count >= room) ? room : count;
         if (placed != 0) {
             for (int32_t n = 0; n < placed; ++n)
@@ -1529,7 +1529,7 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
             accepted = (tradeRole->State() == 0);
         } else {
             const uint32_t state = tradeRole->State();
-            accepted = (state == 5) || (state == 1) || (word17E == 0 && tradeRole->State() == 0);
+            accepted = (state == 5) || (state == 1) || (secondaryTargetId == 0 && tradeRole->State() == 0);
         }
         const int32_t slot10 = static_cast<int32_t>(pile->GetAmountByte());
         const int32_t amount = (count > game::simulation::CPile::kCapacity) ? game::simulation::CPile::kCapacity : count;
@@ -1560,19 +1560,19 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
     return count;
 }
 
-/* 0x440F30 (thiscall, no arguments; ret 0; not virtual). Run by RunFlagActions when flag295 is set. The carrier is the object of field298
-   (kind 2 or 4, else null) and the owner is the object of ownerId (kind 8, else null); with field298 zero, or either one missing, nothing
+/* 0x440F30 (thiscall, no arguments; ret 0; not virtual). Run by RunFlagActions when carrierHandOverPending is set. The carrier is the object of carrierId
+   (kind 2 or 4, else null) and the owner is the object of ownerId (kind 8, else null); with carrierId zero, or either one missing, nothing
    runs. Then the carrier's flag13D is cleared and pass 1 runs over the 43 kinds: the count = CountGoods(kind); when it is not zero,
    PlaceKeyOnPiles(kind, count, 0) answers the left amount and RemoveGoods(kind, count minus it) runs; CountGoods(kind) is added to the sum.
-   When the sum is zero, the reset runs: SetPending138(0), field298 and flag295 are cleared and RefreshSectorLink runs on the carrier.
+   When the sum is zero, the reset runs: SetPending138(0), carrierId and carrierHandOverPending are cleared and RefreshSectorLink runs on the carrier.
    Otherwise pass 2 runs: for each kind with a count and KindShortfall(kind) zero, the count is handed to the pile manager at the owner's
    point4C (x = low word, y = high word) in chunks of up to eight (DepositNear), each chunk removed with RemoveGoods; the sum of the
    CountGoods values is taken again, and the reset runs when it is zero. The name is a guess. */
 void CTradingBuildingRole::ServeCarrierGoods()
 {
-    if (field298 == 0)
+    if (carrierId == 0)
         return;
-    game::simulation::ObjectBase *carrier = TradingObjectAt(static_cast<uint32_t>(field298));
+    game::simulation::ObjectBase *carrier = TradingObjectAt(static_cast<uint32_t>(carrierId));
     if (carrier == nullptr || (TradingKindOf(carrier) != 2 && TradingKindOf(carrier) != 4))
         carrier = nullptr;
     game::simulation::ObjectBase *owner = TradingObjectAt(static_cast<uint32_t>(ownerId));
@@ -1597,8 +1597,8 @@ void CTradingBuildingRole::ServeCarrierGoods()
     }
     if (sum == 0) {
         cart->SetPending138(0);
-        field298 = 0;
-        flag295 = 0;
+        carrierId = 0;
+        carrierHandOverPending = 0;
         cart->RefreshSectorLink();
         return;
     }
@@ -1621,13 +1621,13 @@ void CTradingBuildingRole::ServeCarrierGoods()
     }
     if (sum == 0) {
         cart->SetPending138(0);
-        field298 = 0;
-        flag295 = 0;
+        carrierId = 0;
+        carrierHandOverPending = 0;
         cart->RefreshSectorLink();
     }
 }
 
-/* 0x4417C0 (thiscall, one argument: the id; ret 4; not virtual). The id goes to field284 and flag288 is set. The donkey is the object of the
+/* 0x4417C0 (thiscall, one argument: the id; ret 4; not virtual). The id goes to donkeyTargetId and hasDonkeyTarget is set. The donkey is the object of the
    id (kind 1, else null) and its task (+0x64, a CDonkeyRole, read as the original does). When the task's GetDwordAt40 is nonzero, nothing
    more runs. Else: the task's old ReturnField38 goes to SetPtrAt34, the owner's id to SetField38, SetOwnerValue(2) runs, KeyPairAdd(this,
    the donkey's id, 2, the task's byte +0x68) runs, the donkey gets virtual slot 20 with a CEntityEvent {vtable 0x5C2524, event 0x0A, type 0,
@@ -1636,8 +1636,8 @@ void CTradingBuildingRole::ServeCarrierGoods()
    of the original (no catch block) is not reproduced. The name is a guess. */
 void CTradingBuildingRole::SetDonkeyTarget(uint32_t id)
 {
-    field284 = static_cast<int32_t>(id);
-    flag288 = 1;
+    donkeyTargetId = static_cast<int32_t>(id);
+    hasDonkeyTarget = 1;
     game::simulation::ObjectBase *donkey = TradingObjectAt(id);
     if (donkey == nullptr || TradingKindOf(donkey) != 1)
         donkey = nullptr;
@@ -1665,11 +1665,11 @@ void CTradingBuildingRole::SetDonkeyTarget(uint32_t id)
     task->SetTaskFlag(1);
 }
 
-/* 0x43F440 (thiscall, no arguments; ret 0; not virtual; answers al): true when field2B0 is positive, the count of the ships that
+/* 0x43F440 (thiscall, no arguments; ret 0; not virtual; answers al): true when requestCount is positive, the count of the ships that
    AssignShipToTrade gave to this role. The original is called with the target's role in ecx. */
 bool CTradingBuildingRole::HasShipAssigned()
 {
-    return field2B0 > 0;
+    return requestCount > 0;
 }
 
 /* 0x43E710 (static, two arguments: the word, the index; ret 8; the ecx of the original is not read; returns eax). See the header. The
@@ -1687,15 +1687,15 @@ int32_t CTradingBuildingRole::TargetKindShortfall(uint32_t word, int32_t index)
     return role->KindShortfall(index);
 }
 
-/* 0x441430 (thiscall, one argument: the flag, its low byte; ret 4; not virtual). See the header. The target is the object of word17C when it
+/* 0x441430 (thiscall, one argument: the flag, its low byte; ret 4; not virtual). See the header. The target is the object of primaryTargetId when it
    is of kind 8 (else null). The amount of an index is the table1AB value (flag 0) or SumAmountsForIndex (0x43DF80, flag nonzero); an amount that is not
    positive is skipped. Without a target the amount is added. With one, the target role's KindShortfall must be nonzero and TestTable1D6
    (mask 2 for flag 0, else 8) must hold; then the table1AB value of the index is added (not the amount). */
 int32_t CTradingBuildingRole::SumTradeAmounts(uint8_t flag)
 {
     game::simulation::ObjectBase *target = nullptr;
-    if (word17C != 0) {
-        target = TradingObjectAt(word17C);
+    if (primaryTargetId != 0) {
+        target = TradingObjectAt(primaryTargetId);
         if (target == nullptr || TradingKindOf(target) != 8)
             target = nullptr;
     }
@@ -1726,7 +1726,7 @@ int32_t CTradingBuildingRole::SumTradeAmounts(uint8_t flag)
    the rebuilt CellObjectIdOf (0x4401A0) and PendingOrCellIdFour (0x440B30) take this as ecx and the owner as their argument. */
 uint32_t CTradingBuildingRole::ChooseOwnerAction()
 {
-    if (word17C == 0 && word17E == 0)
+    if (primaryTargetId == 0 && secondaryTargetId == 0)
         return 0;
     game::simulation::ObjectBase *const owner = TradingObjectAt(ownerId);
     if (owner == nullptr || TradingKindOf(owner) != 8)
@@ -1737,9 +1737,9 @@ uint32_t CTradingBuildingRole::ChooseOwnerAction()
         return 2;
     if (owner->type != 0x20)
         return 0;
-    if (word17C != 0 && TradingObjectAt(word17C)->type == 0x20)
+    if (primaryTargetId != 0 && TradingObjectAt(primaryTargetId)->type == 0x20)
         return 1;
-    if (word17E != 0 && TradingObjectAt(word17E)->type == 0x20)
+    if (secondaryTargetId != 0 && TradingObjectAt(secondaryTargetId)->type == 0x20)
         return 1;
     return 0;
 }
@@ -1762,7 +1762,7 @@ uint32_t CTradingBuildingRole::SweepTargetsForBuilding(game::simulation::CBuildi
         AssignPilesForTable180(building, index);
         /* 0x441F00 (AssignIdlePilesForIndex; its answer is not used here) */
         AssignIdlePilesForIndex(building, index);
-        if (word17C == 0)
+        if (primaryTargetId == 0)
             continue;
         /* 0x43DEE0 (thiscall, one argument: the index; ret 4; rebuilt in CInputProcessor_Slots.cpp) */
         const int32_t sum = static_cast<int32_t>(S4R_SumMatchedSlots43DEE0(this, index));
@@ -1770,7 +1770,7 @@ uint32_t CTradingBuildingRole::SweepTargetsForBuilding(game::simulation::CBuildi
         const int32_t second = CountPilesForIndex(index, 0);
         if (sum <= 0 && second <= 0)
             continue;
-        game::simulation::ObjectBase *const target = TradingObjectAt(word17C);
+        game::simulation::ObjectBase *const target = TradingObjectAt(primaryTargetId);
         if (target->HasNoFlag(game::simulation::ObjectFlags::Working))
             continue;
         /* 0x43E870 (the building, 0; answers al) and 0x43E750 (the same arguments) */
@@ -1793,8 +1793,8 @@ uint32_t CTradingBuildingRole::SweepTargetsForBuilding(game::simulation::CBuildi
    register); the only caller, slot 11, sets its own result after the call. */
 void CTradingBuildingRole::ClearTargetLinks()
 {
-    if (word17E != 0) {
-        game::simulation::ObjectBase *const target = TradingObjectAt(word17E);
+    if (secondaryTargetId != 0) {
+        game::simulation::ObjectBase *const target = TradingObjectAt(secondaryTargetId);
         if (target != nullptr && TradingKindOf(target) == 8) {
             game::roles::buildings::CTradingBuildingRole *const targetRole =
                 reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(static_cast<game::simulation::CBuilding *>(target)->role);
@@ -1807,22 +1807,22 @@ void CTradingBuildingRole::ClearTargetLinks()
             targetRole->ClearWord17EIfEquals(ownerIdWord);
         }
     }
-    word17C = 0;
+    primaryTargetId = 0;
 }
 
 /* 0x4419C0 (thiscall, one argument: the id; ret 4; not virtual). See the header. */
 void CTradingBuildingRole::ClearWord17EIfEquals(uint32_t id)
 {
-    if (word17E == id)
-        word17E = 0;
+    if (secondaryTargetId == id)
+        secondaryTargetId = 0;
 }
 
 /* 0x4419E0 (thiscall, one argument: the id; ret 4; not virtual). See the header. The eax left at the ret is not reproduced (void). */
 void CTradingBuildingRole::SetWord17EIfZero(uint32_t id)
 {
-    if (word17E != 0)
+    if (secondaryTargetId != 0)
         return;
-    word17E = static_cast<uint16_t>(id);
+    secondaryTargetId = static_cast<uint16_t>(id);
     game::simulation::ObjectBase *const owner = TradingObjectAt(ownerId);
     if (owner != nullptr && TradingKindOf(owner) == 8 && owner->HasFlag(game::simulation::ObjectFlags::Selected))
         DrawIconLinks();
@@ -1864,31 +1864,31 @@ bool CTradingBuildingRole::CellHoldsDonkey(game::simulation::CBuilding *building
 /* the byte +0xBD of a ship (the ship is a CTransportShip; the byte is read at each point the original reads it) */
 static uint8_t ShipByteBD(const game::simulation::ObjectBase *ship)
 {
-    return reinterpret_cast<const game::simulation::CTransportShip *>(ship)->byteBD;
+    return reinterpret_cast<const game::simulation::CTransportShip *>(ship)->signedCountMode;
 }
 
-/* 0x43F860 (thiscall, no arguments; ret 0; not virtual). Choice 1 of RunOwnerRoleAction. Nothing runs unless flag27C is set, the ship
-   of field278 is of kind 2 or 4, and the footprint has trade piles (tradePileCount, signed, above zero). The owner (ownerId, kind 8, else
+/* 0x43F860 (thiscall, no arguments; ret 0; not virtual). Choice 1 of RunOwnerRoleAction. Nothing runs unless hasShipTarget is set, the ship
+   of shipTargetId is of kind 2 or 4, and the footprint has trade piles (tradePileCount, signed, above zero). The owner (ownerId, kind 8, else
    null) is read once. Each trade pile (pileIds; the object must be a pile of kind 0x10, else null) gives its virtual slot 15 value (the table
    index) and its slot 10 value less its byte +0x46 (surplusAmount, signed). With the ship's byte +0xBD zero the amount is table1AB[index] and the
-   target is word17C; else the amount is table22C[index] and the target is word17E. The index needs a positive amount, surplusAmount > 0, and
+   target is primaryTargetId; else the amount is table22C[index] and the target is secondaryTargetId. The index needs a positive amount, surplusAmount > 0, and
    0x43E710 (target, index) nonzero. The flag: with +0xBD zero it is State == 1; else State == 3 when the ship's dword +0x120 is 1 and
    State == 4 when it is 2, and it also needs the 0x4B1060 answer (list2AC, the owner's id, the target, the index) and one of 0x43DF80
    (index) == 0x10, 0x43E030 (index) == 0x10, or 0x4687A0 (ship, index) nonzero. The flag must be set, 0x468670 (ship, index) nonzero and
-   0x468710 (ship) zero. count = min(surplusAmount, amount) (signed); State 4: count = Field10; State 3: count = min(count, 0x441BA0 (this, word17E's
+   0x468710 (ship) zero. count = min(surplusAmount, amount) (signed); State 4: count = Field10; State 3: count = min(count, 0x441BA0 (this, secondaryTargetId's
    building of kind 8 or null)) (signed). The ship's 0x468580 (ship, index, count) answers the leftover (not the amount taken); the placed
    amount (count minus the leftover) goes to the pile's TakeAmount; when the pile's slot 10 is nonzero and +0xBD is zero, the role gets SetState(3). With +0xBD zero,
    table1AB[index] loses the rest (its low byte, unless it is 100) and the walk goes on. Else table22C[index] loses the rest, and when the
-   ship's dword +0x120 is 1 the role of word17E's building gets 0x441A20 (ownerId, index, count) and 0x441AC0 (count), and this role gets
+   ship's dword +0x120 is 1 the role of secondaryTargetId's building gets 0x441A20 (ownerId, index, count) and 0x441AC0 (count), and this role gets
    0x441AC0 (count). A pile that is not of kind 0x10 is read through a null pointer, as the original does. The name is a guess. */
 void CTradingBuildingRole::ServeShipPiles()
 {
-    if (flag27C == 0)
+    if (hasShipTarget == 0)
         return;
     game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
     if (owner == nullptr || TradingKindOf(owner) != 8)
         owner = nullptr;
-    game::simulation::ObjectBase *const ship = TradingObjectAt(static_cast<uint32_t>(field278));
+    game::simulation::ObjectBase *const ship = TradingObjectAt(static_cast<uint32_t>(shipTargetId));
     if (ship == nullptr || (TradingKindOf(ship) != 2 && TradingKindOf(ship) != 4))
         return;
     const int32_t pileCount = static_cast<int8_t>(footprint->tradePileCount);
@@ -1901,17 +1901,17 @@ void CTradingBuildingRole::ServeShipPiles()
             pile = nullptr;
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
-        const int32_t byte46 = static_cast<int32_t>(pile->byte46);
-        const int32_t surplusAmount = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
+        const int32_t claimedItemCount = static_cast<int32_t>(pile->claimedItemCount);
+        const int32_t surplusAmount = static_cast<int32_t>(pile->GetAmountByte()) - claimedItemCount;
 
         int32_t amount;
         uint32_t target;
         if (ShipByteBD(ship) == 0) {
             amount = static_cast<int8_t>(table1AB[tableIndex]);
-            target = word17C;
+            target = primaryTargetId;
         } else {
             amount = static_cast<int8_t>(table22C[tableIndex]);
-            target = word17E;
+            target = secondaryTargetId;
         }
         if (amount <= 0 || surplusAmount <= 0)
             continue;
@@ -1922,9 +1922,9 @@ void CTradingBuildingRole::ServeShipPiles()
         if (ShipByteBD(ship) == 0) {
             flag = (role->State() == 1) ? 1 : 0;
         } else {
-            if (static_cast<game::simulation::CTransportShip *>(ship)->dword120 == 1)
+            if (static_cast<game::simulation::CTransportShip *>(ship)->targetIdSelector == 1)
                 flag = (role->State() == 3) ? 1 : 0;
-            if (static_cast<game::simulation::CTransportShip *>(ship)->dword120 == 2)
+            if (static_cast<game::simulation::CTransportShip *>(ship)->targetIdSelector == 2)
                 flag = (role->State() == 4) ? 1 : 0;
             /* 0x4B1060 (stdcall: the owner's id, the target, the index; ret 0xC) */
             const uint8_t listAnswer = S4R_MatchTradeSlotsIndex4B1060(static_cast<uint32_t>(owner->id), target, static_cast<uint32_t>(tableIndex));
@@ -1948,7 +1948,7 @@ void CTradingBuildingRole::ServeShipPiles()
         if (role->State() == 4)
             count = static_cast<int32_t>(role->Field10());
         if (role->State() == 3) {
-            game::simulation::ObjectBase *t = TradingObjectAt(word17E);
+            game::simulation::ObjectBase *t = TradingObjectAt(secondaryTargetId);
             if (t == nullptr || TradingKindOf(t) != 8)
                 t = nullptr;
             const int32_t m = SumMatchedPileSlot10(t);
@@ -1974,8 +1974,8 @@ void CTradingBuildingRole::ServeShipPiles()
         }
 
         table22C[tableIndex] = static_cast<uint8_t>(table22C[tableIndex] - placedLow);
-        if (static_cast<game::simulation::CTransportShip *>(ship)->dword120 == 1) {
-            game::simulation::ObjectBase *t2 = TradingObjectAt(word17E);
+        if (static_cast<game::simulation::CTransportShip *>(ship)->targetIdSelector == 1) {
+            game::simulation::ObjectBase *t2 = TradingObjectAt(secondaryTargetId);
             if (t2 == nullptr || TradingKindOf(t2) != 8)
                 t2 = nullptr;
             void *const targetRole = static_cast<game::simulation::CBuilding *>(t2)->role;
@@ -1987,20 +1987,20 @@ void CTradingBuildingRole::ServeShipPiles()
     }
 }
 
-/* 0x440280 (thiscall, no arguments; ret 0; not virtual). Choice 2 of RunOwnerRoleAction. Runs only when flag288 is set. Like ServeShipPiles,
-   but the carrier is the donkey of field284 (kind 1, else null) and its task (the dword +0x64, a CDonkeyRole; read as the original does). The
+/* 0x440280 (thiscall, no arguments; ret 0; not virtual). Choice 2 of RunOwnerRoleAction. Runs only when hasDonkeyTarget is set. Like ServeShipPiles,
+   but the carrier is the donkey of donkeyTargetId (kind 1, else null) and its task (the dword +0x64, a CDonkeyRole; read as the original does). The
    task's entries[1].byte08 selects table22C (set) or table1AB (clear); with byte08 clear the flag is State == 1, else swapPositionSource selects State 3
    (1) or State 4 (2). The flag also needs the 0x4B1060 answer (list2AC, the owner's id, the target, the index) and 0x43DF80 (index) == 0x10,
    or 0x43E030 (index) == 0x10, or 0x448D20 (task, index) nonzero; then 0x448C10 (task, index) must be nonzero. The count is min(surplusAmount, amount),
-   Field10 when the state is 4, and min with 0x441BA0 (word17E's building of kind 8 or null) when it is 3. 0x448AE0 (task, index, count) answers
+   Field10 when the state is 4, and min with 0x441BA0 (secondaryTargetId's building of kind 8 or null) when it is 3. 0x448AE0 (task, index, count) answers
    the leftover (its eax is what the original leaves; not a count taken), so the placed amount is count minus the leftover, and the pile's
    TakeAmount takes that. With byte08 clear, table1AB[index] (unless 100) loses the placed amount and the walk goes on. Else table22C[index]
-   loses it; when swapPositionSource is 1, the role of word17E's building gets 0x441A20 (ownerId, index, count) and 0x441AC0 (count), and this gets
+   loses it; when swapPositionSource is 1, the role of secondaryTargetId's building gets 0x441A20 (ownerId, index, count) and 0x441AC0 (count), and this gets
    0x441AC0 (count). Then, for every pile that reached this point, when its role is in state 4 and its slot 10 is above zero (signed),
    SetState(3) runs. The name is a guess. */
 void CTradingBuildingRole::ServeDonkeyPiles()
 {
-    if (flag288 == 0)
+    if (hasDonkeyTarget == 0)
         return;
     game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
     if (owner == nullptr || TradingKindOf(owner) != 8)
@@ -2015,11 +2015,11 @@ void CTradingBuildingRole::ServeDonkeyPiles()
             pile = nullptr;
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
-        const int32_t byte46 = static_cast<int32_t>(pile->byte46);
-        const int32_t surplusAmount = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
+        const int32_t claimedItemCount = static_cast<int32_t>(pile->claimedItemCount);
+        const int32_t surplusAmount = static_cast<int32_t>(pile->GetAmountByte()) - claimedItemCount;
 
-        /* the donkey of field284 (kind 1, else null); its task (the dword +0x64) is a CDonkeyRole and is read without a check, as the original does */
-        game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(field284));
+        /* the donkey of donkeyTargetId (kind 1, else null); its task (the dword +0x64) is a CDonkeyRole and is read without a check, as the original does */
+        game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(donkeyTargetId));
         if (donkey != nullptr && TradingKindOf(donkey) != 1)
             donkey = nullptr;
         game::roles::settlers::CDonkeyRole *const task =
@@ -2029,10 +2029,10 @@ void CTradingBuildingRole::ServeDonkeyPiles()
         uint32_t target;
         if (task->entries[1].byte08 != 0) {
             amount = static_cast<int8_t>(table22C[tableIndex]);
-            target = word17E;
+            target = secondaryTargetId;
         } else {
             amount = static_cast<int8_t>(table1AB[tableIndex]);
-            target = word17C;
+            target = primaryTargetId;
         }
         if (amount <= 0 || surplusAmount <= 0)
             continue;
@@ -2068,7 +2068,7 @@ void CTradingBuildingRole::ServeDonkeyPiles()
         if (role->State() == 4)
             count = static_cast<int32_t>(role->Field10());
         if (role->State() == 3) {
-            game::simulation::ObjectBase *t = TradingObjectAt(word17E);
+            game::simulation::ObjectBase *t = TradingObjectAt(secondaryTargetId);
             if (t == nullptr || TradingKindOf(t) != 8)
                 t = nullptr;
             const int32_t m = SumMatchedPileSlot10(t);
@@ -2091,7 +2091,7 @@ void CTradingBuildingRole::ServeDonkeyPiles()
 
         table22C[tableIndex] = static_cast<uint8_t>(table22C[tableIndex] - placedLow);
         if (task->swapPositionSource == 1) {
-            game::simulation::ObjectBase *t2 = TradingObjectAt(word17E);
+            game::simulation::ObjectBase *t2 = TradingObjectAt(secondaryTargetId);
             if (t2 == nullptr || TradingKindOf(t2) != 8)
                 t2 = nullptr;
             void *const targetRole = static_cast<game::simulation::CBuilding *>(t2)->role;
@@ -2106,20 +2106,20 @@ void CTradingBuildingRole::ServeDonkeyPiles()
     }
 }
 
-/* 0x440C60 (thiscall, no arguments; ret 0; not virtual). Runs from RunFlagActions (flag294 is the switch). The cart of field290 (kind 2
-   or 4) is the carrier; flag294 is cleared when the cart is not of those kinds, and the walk stops when flag294 is zero. For each trade pile
+/* 0x440C60 (thiscall, no arguments; ret 0; not virtual). Runs from RunFlagActions (hasCartTarget is the switch). The cart of cartTargetId (kind 2
+   or 4) is the carrier; hasCartTarget is cleared when the cart is not of those kinds, and the walk stops when hasCartTarget is zero. For each trade pile
    (pileIds, the object must be a pile of kind 0x10, else null): when its role is in state 1, table1D6[index] is 2, table1AB[index] is above
-   zero (signed) and surplusAmount (slot 10 less the byte +0x46, signed) is above zero, 0x43E710 (word17C, index) must be nonzero and 0x4617A0 (the cart,
+   zero (signed) and surplusAmount (slot 10 less the byte +0x46, signed) is above zero, 0x43E710 (primaryTargetId, index) must be nonzero and 0x4617A0 (the cart,
    index) must be nonzero. Then the count is min(surplusAmount, table1AB[index]) (signed); 0x461650 (the cart; index, count; ret 8) answers the leftover,
    the placed amount (count minus the leftover) is taken from the pile (TakeAmount), and table1AB[index] loses it (its low byte; unless it is
    100). The name is a guess. */
 void CTradingBuildingRole::ServeCartPiles()
 {
-    game::simulation::ObjectBase *const cart = TradingObjectAt(static_cast<uint32_t>(field290));
+    game::simulation::ObjectBase *const cart = TradingObjectAt(static_cast<uint32_t>(cartTargetId));
     if (cart == nullptr || (TradingKindOf(cart) != 2 && TradingKindOf(cart) != 4)) {
-        flag294 = 0;
+        hasCartTarget = 0;
     }
-    if (flag294 == 0)
+    if (hasCartTarget == 0)
         return;
     const int32_t pileCount = static_cast<int8_t>(footprint->tradePileCount);
     if (pileCount <= 0)
@@ -2131,8 +2131,8 @@ void CTradingBuildingRole::ServeCartPiles()
             pile = nullptr;
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
-        const int32_t byte46 = static_cast<int32_t>(pile->byte46);
-        const int32_t surplusAmount = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
+        const int32_t claimedItemCount = static_cast<int32_t>(pile->claimedItemCount);
+        const int32_t surplusAmount = static_cast<int32_t>(pile->GetAmountByte()) - claimedItemCount;
 
         if (role->State() != 1)
             continue;
@@ -2141,7 +2141,7 @@ void CTradingBuildingRole::ServeCartPiles()
         const int32_t amount = static_cast<int8_t>(table1AB[tableIndex]);
         if (amount <= 0 || surplusAmount <= 0)
             continue;
-        if (TargetKindShortfall(word17C, tableIndex) == 0)
+        if (TargetKindShortfall(primaryTargetId, tableIndex) == 0)
             continue;
         /* 0x4617A0 (the cart, index; ret 4; not rebuilt; it reads the cart's table at +0xE0) */
         if (!reinterpret_cast<game::simulation::CCart *>(cart)->CanAcceptGoods(tableIndex))
@@ -2160,25 +2160,25 @@ void CTradingBuildingRole::ServeCartPiles()
     }
 }
 
-/* 0x440620 (thiscall, no arguments; ret 0; not virtual). Runs from RunFlagActions when flag289 is set. The owner (ownerId, kind 8, else
-   null) and the donkey of field28C (kind 1, else null; its task is the dword +0x64, a CDonkeyRole, read as the original does). When field28C
+/* 0x440620 (thiscall, no arguments; ret 0; not virtual). Runs from RunFlagActions when donkeySweepPending is set. The owner (ownerId, kind 8, else
+   null) and the donkey of secondDonkeyTargetId (kind 1, else null; its task is the dword +0x64, a CDonkeyRole, read as the original does). When secondDonkeyTargetId
    is zero nothing runs. flag13 is set when the task's entries[1].byte08 is set and the owner's player (the high nibble of its byte +0x20)
    differs from 0x449160 (the task's target player; raw, eax in full). Pass 1 over the 43 keys: c = CarriedCount(key); when c is nonzero,
    0x441150 (this, key, c, byte08 as a byte; ret 0xC) answers r, c becomes c - r and TakeCarried(key, c) runs. The total of CarriedCount over
-   the keys is taken after that. When the total is zero: field28C and flag289 are cleared; when flag13 is set and word17E is nonzero, the task
+   the keys is taken after that. When the total is zero: secondDonkeyTargetId and donkeySweepPending are cleared; when flag13 is set and secondaryTargetId is nonzero, the task
    runs 0x4492D0 (0; raw), WakeTarget, and 0x4417C0 (the donkey's id; raw) runs on this; otherwise 0x4492D0, WakeTarget and ReturnTargetToPrev
    run. When the total is not zero, pass 2 runs: for each key with a count and KindShortfall(key) zero, the count is handed to the pile
    manager 0x68CF60 (0x41B6F0; the donkey's position; the key; the chunk of at most eight) and taken off by TakeCarried, until none is left.
-   When the second total is zero: 0x4492D0 (0), WakeTarget, field28C and flag289 are cleared, and SweepTargetsForBuilding (the owner) runs
+   When the second total is zero: 0x4492D0 (0), WakeTarget, secondDonkeyTargetId and donkeySweepPending are cleared, and SweepTargetsForBuilding (the owner) runs
    when flag13 is set, else ReturnTargetToPrev runs. The name is a guess. */
 void CTradingBuildingRole::SweepDonkeyTarget()
 {
     game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
     if (owner == nullptr || TradingKindOf(owner) != 8)
         owner = nullptr;
-    if (field28C == 0)
+    if (secondDonkeyTargetId == 0)
         return;
-    game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(field28C));
+    game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(secondDonkeyTargetId));
     if (donkey != nullptr && TradingKindOf(donkey) != 1)
         donkey = nullptr;
     game::roles::settlers::CDonkeyRole *const task =
@@ -2204,9 +2204,9 @@ void CTradingBuildingRole::SweepDonkeyTarget()
     }
 
     if (total == 0) {
-        field28C = 0;
-        flag289 = 0;
-        if (flag13 != 0 && word17E != 0) {
+        secondDonkeyTargetId = 0;
+        donkeySweepPending = 0;
+        if (flag13 != 0 && secondaryTargetId != 0) {
             /* 0x4492D0 (thiscall, one argument: 0; ret 4; not rebuilt; eax is not read) and SetDonkeyTarget (0x4417C0) with the donkey's id */
             game::tasks::SetOwnerValue(task, 0u);
             task->WakeTarget();
@@ -2239,8 +2239,8 @@ void CTradingBuildingRole::SweepDonkeyTarget()
 
     game::tasks::SetOwnerValue(task, 0u);
     task->WakeTarget();
-    field28C = 0;
-    flag289 = 0;
+    secondDonkeyTargetId = 0;
+    donkeySweepPending = 0;
     if (flag13 != 0) {
         SweepTargetsForBuilding(static_cast<game::simulation::CBuilding *>(owner));
         return;
@@ -2278,31 +2278,31 @@ static int32_t ShipCountsForKey(game::simulation::ObjectBase *ship, int32_t key)
     return static_cast<int32_t>(static_cast<game::simulation::CTransportShip *>(ship)->SumCountsForKey(static_cast<uint32_t>(key)));
 }
 
-/* 0x43FC80 (thiscall, no arguments; ret 0; not virtual). Called by RunFlagActions when flag27D is set. The ship of field280 (kind 2 or 4,
+/* 0x43FC80 (thiscall, no arguments; ret 0; not virtual). Called by RunFlagActions when shipSweepPending is set. The ship of preferredShipId (kind 2 or 4,
    else null; a null ship reads address 0xBD, as the original does) and the owner (ownerId, kind 8, else null). The counts of the ship for
    the 43 keys are sent to the role (0x441150, the byte +0xBD of the ship as the third argument, read as a byte) and taken off the ship
-   (0x468610 with the key and the count left). The sum of the ship's counts after that decides the rest: when it is zero, field280 and
-   flag27D are cleared; when the owner and the ship are of another player (the high nibble of +0x20), 0x43D230 (KeyPairRemove, the ship's
-   id, 1), SetDwordB8 (ship, 0) and 0x4418C0 (the ship's id) run; else SweepEntriesA, SetDwordB8 (ship, 0), field2B0 is decremented and
+   (0x468610 with the key and the count left). The sum of the ship's counts after that decides the rest: when it is zero, preferredShipId and
+   shipSweepPending are cleared; when the owner and the ship are of another player (the high nibble of +0x20), 0x43D230 (KeyPairRemove, the ship's
+   id, 1), SetDwordB8 (ship, 0) and 0x4418C0 (the ship's id) run; else SweepEntriesA, SetDwordB8 (ship, 0), requestCount is decremented and
    0x468AC0 runs on the ship. When the sum is nonzero, the second pass goes over the keys: a key with a count and no KindShortfall is
    deposited in chunks of up to eight (0x41B6F0 on the pile manager at 0x68CF60, with the owner's point at +0x4C, the key and the chunk)
-   and taken off the ship (0x468610). When the second sum is zero, SetDwordB8 (ship, 0) runs, field280 and flag27D are cleared, and
+   and taken off the ship (0x468610). When the second sum is zero, SetDwordB8 (ship, 0) runs, preferredShipId and shipSweepPending are cleared, and
    SweepTargetsForBuilding (the owner) runs when the players differ, else KeyPairRemove (the ship's id, 1) and 0x468AC0 run.
    The name is a guess. */
 void CTradingBuildingRole::SweepShipTarget()
 {
-    if (field280 == 0)
+    if (preferredShipId == 0)
         return;
     game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
     if (owner == nullptr || TradingKindOf(owner) != 8)
         owner = nullptr;
-    game::simulation::ObjectBase *ship = TradingObjectAt(static_cast<uint32_t>(field280));
+    game::simulation::ObjectBase *ship = TradingObjectAt(static_cast<uint32_t>(preferredShipId));
     if (ship == nullptr || (TradingKindOf(ship) != 2 && TradingKindOf(ship) != 4))
         ship = nullptr;
 
     /* the players differ: the high nibble of the owner's and the ship's byte +0x20 (a null owner reads address 0x20, as the original does) */
     bool otherPlayer = false;
-    if (reinterpret_cast<game::simulation::CTransportShip *>(ship)->byteBD != 0)
+    if (reinterpret_cast<game::simulation::CTransportShip *>(ship)->signedCountMode != 0)
         otherPlayer = owner->Player() != ship->Player();
 
     uint32_t sum = 0;
@@ -2310,7 +2310,7 @@ void CTradingBuildingRole::SweepShipTarget()
         int32_t count = ShipCountsForKey(ship, index);
         if (count != 0) {
             /* PlaceKeyOnPiles (0x441150; the flag is the ship's byte +0xBD) answers the count LEFT; count minus it is the placed amount */
-            const uint8_t shipBD = reinterpret_cast<game::simulation::CTransportShip *>(ship)->byteBD;
+            const uint8_t shipBD = reinterpret_cast<game::simulation::CTransportShip *>(ship)->signedCountMode;
             count -= PlaceKeyOnPiles(index, count, shipBD);
             /* 0x468610 (thiscall, two arguments: the key, the count; ret 8; not rebuilt) */
             static_cast<game::simulation::CTransportShip *>(ship)->ConsumeCountForKey(static_cast<uint32_t>(index), static_cast<uint32_t>(count));
@@ -2319,8 +2319,8 @@ void CTradingBuildingRole::SweepShipTarget()
     }
 
     if (sum == 0) {
-        field280 = 0;
-        flag27D = 0;
+        preferredShipId = 0;
+        shipSweepPending = 0;
         if (otherPlayer) {
             /* 0x43D230 (thiscall, two arguments: the id, the value; ret 8; KeyPairRemove), 0x468BC0 (SetDwordB8, ret 4), 0x4418C0 (ret 4) */
             game::tasks::KeyPairRemove(this, ship->id, 1u);
@@ -2329,7 +2329,7 @@ void CTradingBuildingRole::SweepShipTarget()
         } else {
             SweepEntriesA();
             game::simulation::SetDwordB8(ship, 0u);
-            --field2B0;
+            --requestCount;
             /* 0x468AC0 (thiscall, no arguments; ret 0; not rebuilt) */
             static_cast<game::simulation::CTransportShip *>(ship)->ResetSecondaryDispatch();
         }
@@ -2355,8 +2355,8 @@ void CTradingBuildingRole::SweepShipTarget()
         return;
 
     game::simulation::SetDwordB8(ship, 0u);
-    field280 = 0;
-    flag27D = 0;
+    preferredShipId = 0;
+    shipSweepPending = 0;
     /* the owner again (kind 8, else null) */
     game::simulation::ObjectBase *owner2 = TradingObjectAt(ownerId);
     if (owner2 == nullptr || TradingKindOf(owner2) != 8)
@@ -2373,11 +2373,11 @@ void CTradingBuildingRole::SweepShipTarget()
 /* 0x43ED30 (thiscall, no arguments; ret 0; not virtual). See the header. */
 void CTradingBuildingRole::RunFlagActions()
 {
-    if (flag27D != 0)
+    if (shipSweepPending != 0)
         SweepShipTarget();
-    if (flag289 != 0)
+    if (donkeySweepPending != 0)
         SweepDonkeyTarget();
-    if (flag295 != 0)
+    if (carrierHandOverPending != 0)
         ServeCarrierGoods();
 }
 
@@ -2385,12 +2385,12 @@ void CTradingBuildingRole::RunFlagActions()
    original (it has an EH frame, not reproduced here: it is only called). */
 void CTradingBuildingRole::RefreshIfUnmatched()
 {
-    if (word17E == 0)
+    if (secondaryTargetId == 0)
         return;
-    const uint32_t first = S4R_CompareObjectsGrid4B17F0(static_cast<uint32_t>(ownerId), word17E);
+    const uint32_t first = S4R_CompareObjectsGrid4B17F0(static_cast<uint32_t>(ownerId), secondaryTargetId);
     const uint8_t firstByte = static_cast<uint8_t>(first);
     const uint8_t secondByte = static_cast<uint8_t>(
-        S4R_MatchTradeSlots4B0F70(static_cast<uint32_t>(ownerId), word17E));
+        S4R_MatchTradeSlots4B0F70(static_cast<uint32_t>(ownerId), secondaryTargetId));
     if (secondByte == 0 || firstByte == 0)
         RefreshTradePiles();
 }
@@ -2537,7 +2537,7 @@ bool game::roles::buildings::CTradingBuildingRole::BlockShipInState3(game::simul
    unused): al = 1 for the types 1, 2 and 3; it is called by its address with this in ecx. */
 bool game::roles::buildings::CTradingBuildingRole::BlockShipActive(game::simulation::CBuilding *building)
 {
-    if (field280 != 0 || field278 != 0)
+    if (preferredShipId != 0 || shipTargetId != 0)
         return true;
     const uint8_t *record = TradingBlockRecordOf(building->point50);
     if (*reinterpret_cast<const int16_t *>(record + 6) == 0)
@@ -2556,7 +2556,7 @@ uint32_t game::roles::buildings::CTradingBuildingRole::BlockShipId(game::simulat
         if (IsActiveShipType(ship->type) != 0)
             return head;
     }
-    return static_cast<uint32_t>(field280 != 0 ? field280 : field278);
+    return static_cast<uint32_t>(preferredShipId != 0 ? preferredShipId : shipTargetId);
 }
 
 /* 0x441A20 (thiscall, three stack arguments; ret 0xC; not virtual). The first argument is not read by the original. */
@@ -2584,8 +2584,8 @@ void CTradingBuildingRole::TakeFromPiles(uint32_t unused, int32_t index, int32_t
 /* 0x4418C0 (thiscall, one stack argument: the ship's id; ret 4; not virtual) */
 void CTradingBuildingRole::SetShipField278(uint32_t shipId)
 {
-    field278 = static_cast<int32_t>(shipId);
-    flag27C = 1;
+    shipTargetId = static_cast<int32_t>(shipId);
+    hasShipTarget = 1;
     game::simulation::ObjectBase *ship = TradingObjectAt(shipId);
     if (ship != nullptr) {
         const uint8_t kind = TradingKindOf(ship);
@@ -2600,29 +2600,29 @@ void CTradingBuildingRole::SetShipField278(uint32_t shipId)
     transport->SetIdA8(id);
     transport->SetIdAC(ownerId);
     game::simulation::SetDwordB8(ship, 2u);
-    game::tasks::KeyPairAdd(this, ship->id, 1u, transport->byteBD);
+    game::tasks::KeyPairAdd(this, ship->id, 1u, transport->signedCountMode);
     /* 0x468E50 (thiscall, one argument: the flag; ret 4) */
     reinterpret_cast<game::simulation::CTransportShip *>(ship)->SetFlagBD(1u);
 }
 
-/* 0x43CC40 (thiscall, one stack argument: the new word17C; ret 4; not virtual). 0x43E4E0 (thiscall, one argument; ret 4) is not rebuilt. */
+/* 0x43CC40 (thiscall, one stack argument: the new primaryTargetId; ret 4; not virtual). 0x43E4E0 (thiscall, one argument; ret 4) is not rebuilt. */
 void CTradingBuildingRole::SetWord17C(uint32_t value)
 {
-    if (word17C != 0) {
-        game::simulation::ObjectBase *old = TradingObjectAt(word17C);
+    if (primaryTargetId != 0) {
+        game::simulation::ObjectBase *old = TradingObjectAt(primaryTargetId);
         old->CallNotifyObjectReleased(static_cast<int>(ownerId));
     }
     /* the comparison is on the full dword argument, as in the original */
     if (static_cast<uint32_t>(ownerId) == value) {
-        word17C = 0;
+        primaryTargetId = 0;
         SweepEntriesA();
-        /* the original re-reads word17C after the sweep, which may have changed it */
-        NotifyCarriersOfTarget(static_cast<uint32_t>(word17C));
+        /* the original re-reads primaryTargetId after the sweep, which may have changed it */
+        NotifyCarriersOfTarget(static_cast<uint32_t>(primaryTargetId));
         return;
     }
-    word17C = static_cast<uint16_t>(value);
+    primaryTargetId = static_cast<uint16_t>(value);
     NotifyCarriersOfTarget(static_cast<uint16_t>(value));
-    game::simulation::ObjectBase *obj = TradingObjectAt(word17C);
+    game::simulation::ObjectBase *obj = TradingObjectAt(primaryTargetId);
     reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(obj, 29))(obj, ownerId);
     game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
     if (owner != nullptr && TradingKindOf(owner) == 8 &&
@@ -2984,25 +2984,25 @@ namespace {
 
 }
 
-/* 0x441D30 (thiscall, no arguments; ret 0; not virtual). The name is a guess. Nothing runs while word17E is zero. Otherwise
-   0x43F190, 0x43EE50 and 0x43F000 run on the role, word17E is cleared, 0x43CD30 runs on the role, and the owner's cell cleanup runs
+/* 0x441D30 (thiscall, no arguments; ret 0; not virtual). The name is a guess. Nothing runs while secondaryTargetId is zero. Otherwise
+   0x43F190, 0x43EE50 and 0x43F000 run on the role, secondaryTargetId is cleared, 0x43CD30 runs on the role, and the owner's cell cleanup runs
    (the tail of slots 8 and 11, CleanUpOwnerNeed). Then for each trade pile id of pileIds (read again at every step) while the
    footprint's count (signed byte +0x39) is above the step: the pile object is kept only when it is of kind 0x10, else it is null,
    and its role (+0x58) is read from it. When 0x41CB60 gives 3, 0x41A790 (the pile's task lists) runs on the pile. Then, when the
    state is 3, 4 or 5 (each test calls 0x41CB60 again, as the original does), the pile's slot 10 gives 1 (above zero) or 0 for
    0x41CAC0 on the role, the pile's slot 15 value is the index for 0x442190 with mask 8 and then mask 4 (table1D6 loses those bits),
-   table201 and table22C at the index become 0 and field2B0 becomes 0.
+   table201 and table22C at the index become 0 and requestCount becomes 0.
    Bug of the original kept: a pile id that is not a kind 0x10 object gives a null pile, and its role is read from address 0x58 (a crash).
    The eax left at the ret is not reproduced: the callers in the exe (0x43E3C0 and 0x4B0F5B) are not checked for a read of eax. */
 void game::roles::buildings::CTradingBuildingRole::RefreshTradePiles()
 {
-    if (word17E == 0)
+    if (secondaryTargetId == 0)
         return;
 
     ProbeTradeTargets();
     SweepEntriesA();
     SweepEntriesB();
-    word17E = 0;
+    secondaryTargetId = 0;
     DrawIconLinks();
     CleanUpOwnerNeed();
 
@@ -3028,7 +3028,7 @@ void game::roles::buildings::CTradingBuildingRole::RefreshTradePiles()
             ClearTable1D6Bits(static_cast<int32_t>(value), 4);
             table201[value] = 0;
             table22C[value] = 0;
-            field2B0 = 0;
+            requestCount = 0;
         }
         ++i;
     } while (i < static_cast<int32_t>(static_cast<int8_t>(footprint->tradePileCount)));
@@ -3077,8 +3077,8 @@ void game::roles::buildings::CTradingBuildingRole::SweepEntriesA()
         if (i >= static_cast<uint32_t>(count))
             break;
 
-        const uint32_t id = static_cast<uint32_t>(entries2A0[i].dword0);
-        const int32_t kind = entries2A0[i].dword4;
+        const uint32_t id = static_cast<uint32_t>(entries2A0[i].id);
+        const int32_t kind = entries2A0[i].kind;
         if (kind == 1) {
             /* 0x43EF70 */
             game::simulation::ObjectBase *const obj = TradingObjectAt(id);
@@ -3155,8 +3155,8 @@ void game::roles::buildings::CTradingBuildingRole::SweepEntriesB()
         if (i >= static_cast<uint32_t>(count))
             break;
 
-        const uint32_t id = static_cast<uint32_t>(entries2A0[i].dword0);
-        const int32_t kind = entries2A0[i].dword4;
+        const uint32_t id = static_cast<uint32_t>(entries2A0[i].id);
+        const int32_t kind = entries2A0[i].kind;
         if (kind == 1) {
             /* 0x43F117 */
             game::simulation::ObjectBase *obj = TradingObjectAt(id);
@@ -3205,29 +3205,29 @@ void game::roles::buildings::CTradingBuildingRole::SweepEntriesB()
     }
 }
 
-/* 0x43F190 (thiscall, no arguments; ret 0; not virtual). The name is a guess. blocked is true when the object of word17C has the flags
+/* 0x43F190 (thiscall, no arguments; ret 0; not virtual). The name is a guess. blocked is true when the object of primaryTargetId has the flags
    0x3000000 (read from the object, which is not checked for null, as in the original). Then, in this order, only the first one set acts:
-   flag27C: blocked runs 0x43FBB0 on the role; else 0x468AC0 gets the object of field278 when it is of kind 2 or 4 (else null).
-   flag294: blocked runs 0x440DF0 on the role; else CCart::RefreshSectorLink (0x460B60) gets the object of field290 when it is of kind 2
+   hasShipTarget: blocked runs 0x43FBB0 on the role; else 0x468AC0 gets the object of shipTargetId when it is of kind 2 or 4 (else null).
+   hasCartTarget: blocked runs 0x440DF0 on the role; else CCart::RefreshSectorLink (0x460B60) gets the object of cartTargetId when it is of kind 2
    or 4 (else null).
-   flag288: blocked runs 0x4405A0 on the role; else CDonkeyRole::TaskEndCheck (0x449370) runs on the dword +0x64 of the object of
-   field284 when that object is of kind 1 (else null: the read of address 0x64, a crash, as in the original). Its bool is not kept.
+   hasDonkeyTarget: blocked runs 0x4405A0 on the role; else CDonkeyRole::TaskEndCheck (0x449370) runs on the dword +0x64 of the object of
+   donkeyTargetId when that object is of kind 1 (else null: the read of address 0x64, a crash, as in the original). Its bool is not kept.
    The eax left at the ret is not reproduced: the callers (0x4415B8, 0x441D44) do not read it. */
 void game::roles::buildings::CTradingBuildingRole::ProbeTradeTargets()
 {
     bool blocked = false;
-    if (word17C != 0) {
-        const game::simulation::ObjectBase *const target = TradingObjectAt(word17C);
+    if (primaryTargetId != 0) {
+        const game::simulation::ObjectBase *const target = TradingObjectAt(primaryTargetId);
         if (target->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25))
             blocked = true;
     }
 
-    if (flag27C != 0) {
+    if (hasShipTarget != 0) {
         if (blocked) {
             ClearShipTarget();
             return;
         }
-        game::simulation::ObjectBase *arg = TradingObjectAt(static_cast<uint32_t>(field278));
+        game::simulation::ObjectBase *arg = TradingObjectAt(static_cast<uint32_t>(shipTargetId));
         if (arg != nullptr && TradingKindOf(arg) != 4 && TradingKindOf(arg) != 2)
             arg = nullptr;
         /* the ship's reset (0x468AC0, CTransportShip::ResetSecondaryDispatch); a null ship crashes on its +0xB0, as the original does */
@@ -3235,12 +3235,12 @@ void game::roles::buildings::CTradingBuildingRole::ProbeTradeTargets()
         return;
     }
 
-    if (flag294 != 0) {
+    if (hasCartTarget != 0) {
         if (blocked) {
             RouteCartGoods();
             return;
         }
-        game::simulation::ObjectBase *arg = TradingObjectAt(static_cast<uint32_t>(field290));
+        game::simulation::ObjectBase *arg = TradingObjectAt(static_cast<uint32_t>(cartTargetId));
         if (arg != nullptr && TradingKindOf(arg) != 4 && TradingKindOf(arg) != 2)
             arg = nullptr;
         /* 0x460B60 is CCart::RefreshSectorLink (rebuilt) */
@@ -3248,12 +3248,12 @@ void game::roles::buildings::CTradingBuildingRole::ProbeTradeTargets()
         return;
     }
 
-    if (flag288 != 0) {
+    if (hasDonkeyTarget != 0) {
         if (blocked) {
             ClearDonkeyTarget();
             return;
         }
-        game::simulation::ObjectBase *obj = TradingObjectAt(static_cast<uint32_t>(field284));
+        game::simulation::ObjectBase *obj = TradingObjectAt(static_cast<uint32_t>(donkeyTargetId));
         if (obj == nullptr || TradingKindOf(obj) != 1)
             obj = nullptr;
         game::roles::settlers::CDonkeyRole *const role = DonkeyTaskOf(obj);
@@ -3262,15 +3262,15 @@ void game::roles::buildings::CTradingBuildingRole::ProbeTradeTargets()
     }
 }
 
-/* 0x43CD30 (thiscall, no arguments; ret 0; not virtual). The name is a guess. DrawIconLinkTo runs for word17C when it is nonzero, then for
-   word17E when it is nonzero. The eax left at the ret is not reproduced: the callers that return it (0x43CCCB, 0x441A17) are not
+/* 0x43CD30 (thiscall, no arguments; ret 0; not virtual). The name is a guess. DrawIconLinkTo runs for primaryTargetId when it is nonzero, then for
+   secondaryTargetId when it is nonzero. The eax left at the ret is not reproduced: the callers that return it (0x43CCCB, 0x441A17) are not
    part of this port, and the value depends on the last word read, so it is not defined by the listing. */
 void game::roles::buildings::CTradingBuildingRole::DrawIconLinks()
 {
-    if (word17C != 0)
-        DrawIconLinkTo(word17C);
-    if (word17E != 0)
-        DrawIconLinkTo(word17E);
+    if (primaryTargetId != 0)
+        DrawIconLinkTo(primaryTargetId);
+    if (secondaryTargetId != 0)
+        DrawIconLinkTo(secondaryTargetId);
 }
 
 /* one block of 0x43CD30 for the object id `word`. The owner is the object of ownerId and the object is the one of `word`. When both are
@@ -3307,19 +3307,19 @@ void game::roles::buildings::CTradingBuildingRole::DrawIconLinkTo(uint16_t word)
     engine::IGfxEngine::Current()->EnableIconLayer(true);
 }
 
-/* 0x43FBB0 (thiscall, no arguments; ret 0; not virtual). The name is a guess. The ship of field278 is kept only when it is of kind 2 or
-   4; its byte +0xBD (read before and after the 0x43CD10 call, as the original does) is the flag of 0x43CD10, which picks word17C or
-   word17E. The object of that word must be of kind 8, else nothing runs. Then KeyPairAdd(building role, field278, 1, byte +0xBD),
+/* 0x43FBB0 (thiscall, no arguments; ret 0; not virtual). The name is a guess. The ship of shipTargetId is kept only when it is of kind 2 or
+   4; its byte +0xBD (read before and after the 0x43CD10 call, as the original does) is the flag of 0x43CD10, which picks primaryTargetId or
+   secondaryTargetId. The object of that word must be of kind 8, else nothing runs. Then KeyPairAdd(building role, shipTargetId, 1, byte +0xBD),
    SetDwordB8(ship, 1), and the ship gets the owner's id (the owner is kept only when of kind 8, else null) through 0x468A90, then
-   0x4689F0 runs on the ship. Field278 and flag27C are cleared. Bug of the original kept: a null ship reads address 0xBD.
+   0x4689F0 runs on the ship. Field278 and hasShipTarget are cleared. Bug of the original kept: a null ship reads address 0xBD.
    The eax left at the ret is not reproduced: it depends on 0x4689F0; the callers (ProbeTradeTargets and the dispatcher 0x43ECF0)
    do not read it. */
 void game::roles::buildings::CTradingBuildingRole::ClearShipTarget()
 {
-    if (field278 == 0)
+    if (shipTargetId == 0)
         return;
 
-    game::simulation::ObjectBase *ship = TradingObjectAt(static_cast<uint32_t>(field278));
+    game::simulation::ObjectBase *ship = TradingObjectAt(static_cast<uint32_t>(shipTargetId));
     if (ship == nullptr || (TradingKindOf(ship) != 2 && TradingKindOf(ship) != 4))
         ship = nullptr;
 
@@ -3329,7 +3329,7 @@ void game::roles::buildings::CTradingBuildingRole::ClearShipTarget()
     if (building == nullptr || TradingKindOf(building) != 8)
         return;
 
-    game::tasks::KeyPairAdd(static_cast<game::simulation::CBuilding *>(building)->role, static_cast<uint32_t>(field278), 1u,
+    game::tasks::KeyPairAdd(static_cast<game::simulation::CBuilding *>(building)->role, static_cast<uint32_t>(shipTargetId), 1u,
                             ShipByteBD(ship));
     game::simulation::SetDwordB8(ship, 1u);
 
@@ -3341,31 +3341,31 @@ void game::roles::buildings::CTradingBuildingRole::ClearShipTarget()
     static_cast<game::simulation::CTransportShip *>(ship)->SetPointB0FromObject(ownerIdWord);
     static_cast<game::simulation::CTransportShip *>(ship)->PostPositionOfIdA8();
 
-    field278 = 0;
-    flag27C = 0;
+    shipTargetId = 0;
+    hasShipTarget = 0;
 }
 
-/* 0x440DF0 (thiscall, no arguments; ret 0; not virtual). The name is a guess. The cart of field290 is kept only when it is of kind 2 or 4
-   (else null). The building is the object of word17C when it is of kind 8 (else null); its point (+0x4C) is read before the cart's
+/* 0x440DF0 (thiscall, no arguments; ret 0; not virtual). The name is a guess. The cart of cartTargetId is kept only when it is of kind 2 or 4
+   (else null). The building is the object of primaryTargetId when it is of kind 8 (else null); its point (+0x4C) is read before the cart's
    position (+0x18), as the original does. FindPath (flags 2) writes into a 0x58-byte result: the original's frame ends there, so the
-   result is that size. When a path is found: the cart's byte +0x13D is read, KeyPairAdd(building role, field290, 3, byte), then
+   result is that size. When a path is found: the cart's byte +0x13D is read, KeyPairAdd(building role, cartTargetId, 3, byte), then
    SetPending138(1), ApplyObjectA and RegisterForLogicUpdate(1) run on the cart. Otherwise, for each kind 0 to 0x2A: the count of the
    kind (CountGoods); when it is not zero and KindShortfall (0x43C510) answers 0, the count goes in
    chunks of up to eight (a signed compare: the chunk is the count when it is at most eight) to the pile manager at the building's
    point (the point is read again for each chunk; x is the low word, y the high word, signed), and each chunk is removed from the cart
-   (RemoveGoods); then the cart's RefreshSectorLink runs. Both paths end with field290 and flag294 cleared.
+   (RemoveGoods); then the cart's RefreshSectorLink runs. Both paths end with cartTargetId and hasCartTarget cleared.
    The eax left at the ret is not reproduced: it depends on the last callee of each path; the callers (the dispatcher 0x43ECF0 and
    ProbeTradeTargets) do not read it. */
 void game::roles::buildings::CTradingBuildingRole::RouteCartGoods()
 {
-    if (field290 == 0)
+    if (cartTargetId == 0)
         return;
 
-    game::simulation::ObjectBase *carrier = TradingObjectAt(static_cast<uint32_t>(field290));
+    game::simulation::ObjectBase *carrier = TradingObjectAt(static_cast<uint32_t>(cartTargetId));
     if (carrier == nullptr || (TradingKindOf(carrier) != 2 && TradingKindOf(carrier) != 4))
         carrier = nullptr;
 
-    game::simulation::ObjectBase *building = TradingObjectAt(static_cast<uint32_t>(word17C));
+    game::simulation::ObjectBase *building = TradingObjectAt(static_cast<uint32_t>(primaryTargetId));
     if (building == nullptr || TradingKindOf(building) != 8)
         building = nullptr;
 
@@ -3374,7 +3374,7 @@ void game::roles::buildings::CTradingBuildingRole::RouteCartGoods()
     uint8_t result[0x58];
     if (game::astar::AStarTiling::FindPath(start, game::map::MapPosition(goal), result, 2u) != 0) {
         game::simulation::CCart *const cart = reinterpret_cast<game::simulation::CCart *>(carrier);
-        game::tasks::KeyPairAdd(static_cast<game::simulation::CBuilding *>(building)->role, static_cast<uint32_t>(field290), 3u,
+        game::tasks::KeyPairAdd(static_cast<game::simulation::CBuilding *>(building)->role, static_cast<uint32_t>(cartTargetId), 3u,
                                 cart->flag13D);
         cart->SetPending138(1);
         cart->ApplyObjectA();
@@ -3399,21 +3399,21 @@ void game::roles::buildings::CTradingBuildingRole::RouteCartGoods()
         cart->RefreshSectorLink();
     }
 
-    field290 = 0;
-    flag294 = 0;
+    cartTargetId = 0;
+    hasCartTarget = 0;
 }
 
-/* 0x4405A0 (thiscall, no arguments; ret 0; not virtual). The name is a guess. The object of field284 is kept only when of kind 1 (else
+/* 0x4405A0 (thiscall, no arguments; ret 0; not virtual). The name is a guess. The object of donkeyTargetId is kept only when of kind 1 (else
    null); its task (+0x64) is the receiver of the calls. The task's byte +0x68 is read once and picks the word of 0x43CD10; SetPtrAt34
    gets that word, the task's +0x38 gets the owner's id (0x448EA0, not rebuilt), SetOwnerValue(task, 1) runs, then 0x448640 (not
-   rebuilt) runs on the task. Field284 and flag288 are cleared. The eax left at the ret is not reproduced: it is the value of 0x448640;
+   rebuilt) runs on the task. Field284 and hasDonkeyTarget are cleared. The eax left at the ret is not reproduced: it is the value of 0x448640;
    the callers (the dispatcher 0x43ECF0 and ProbeTradeTargets) do not read it. */
 void game::roles::buildings::CTradingBuildingRole::ClearDonkeyTarget()
 {
-    if (field284 == 0)
+    if (donkeyTargetId == 0)
         return;
 
-    game::simulation::ObjectBase *obj = TradingObjectAt(static_cast<uint32_t>(field284));
+    game::simulation::ObjectBase *obj = TradingObjectAt(static_cast<uint32_t>(donkeyTargetId));
     if (obj == nullptr || TradingKindOf(obj) != 1)
         obj = nullptr;
     game::roles::settlers::CDonkeyRole *const task = DonkeyTaskOf(obj);
@@ -3428,8 +3428,8 @@ void game::roles::buildings::CTradingBuildingRole::ClearDonkeyTarget()
     /* 0x448640 (thiscall, no arguments; ret 0; not rebuilt) */
     task->WakeTarget();
 
-    field284 = 0;
-    flag288 = 0;
+    donkeyTargetId = 0;
+    hasDonkeyTarget = 0;
 }
 
 /* 0x43D500 (thiscall, one argument: the value; ret 4; not virtual). The owner is the object of ownerId; it must be a building and the
@@ -3467,7 +3467,7 @@ void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
 {
     game::roles::IBuildingRole::Dump(os);
     os << ' '; os << 4u; os << ' ';
-    os << ' '; os << word17C; os << ' ';
+    os << ' '; os << primaryTargetId; os << ' ';
     os << ' '; os << 1u; os << ' ';
     os << ' '; os << 0x2Bu; os << ' ';
     for (int i = 0; i < 0x2B; ++i) {
@@ -3492,29 +3492,29 @@ void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
         os << ' '; os << pileIds[i]; os << ' ';
     }
     os << ' '; os << static_cast<int>(field274); os << ' ';
-    os << ' '; os << static_cast<int>(field278); os << ' ';
-    os << ' '; os.OutBoolByte(flag27C); os << ' ';
-    os << ' '; os.OutBoolByte(flag27D); os << ' ';
-    os << ' '; os << static_cast<int>(field280); os << ' ';
-    os << ' '; os << static_cast<int>(field284); os << ' ';
-    os << ' '; os.OutBoolByte(flag288); os << ' ';
-    os << ' '; os.OutBoolByte(flag289); os << ' ';
-    os << ' '; os << static_cast<int>(field28C); os << ' ';
-    os << ' '; os << static_cast<int>(field290); os << ' ';
-    os << ' '; os.OutBoolByte(flag294); os << ' ';
-    os << ' '; os.OutBoolByte(flag295); os << ' ';
-    os << ' '; os << static_cast<int>(field298); os << ' ';
+    os << ' '; os << static_cast<int>(shipTargetId); os << ' ';
+    os << ' '; os.OutBoolByte(hasShipTarget); os << ' ';
+    os << ' '; os.OutBoolByte(shipSweepPending); os << ' ';
+    os << ' '; os << static_cast<int>(preferredShipId); os << ' ';
+    os << ' '; os << static_cast<int>(donkeyTargetId); os << ' ';
+    os << ' '; os.OutBoolByte(hasDonkeyTarget); os << ' ';
+    os << ' '; os.OutBoolByte(donkeySweepPending); os << ' ';
+    os << ' '; os << static_cast<int>(secondDonkeyTargetId); os << ' ';
+    os << ' '; os << static_cast<int>(cartTargetId); os << ' ';
+    os << ' '; os.OutBoolByte(hasCartTarget); os << ' ';
+    os << ' '; os.OutBoolByte(carrierHandOverPending); os << ' ';
+    os << ' '; os << static_cast<int>(carrierId); os << ' ';
     /* the 12-byte entries: the count is the signed difference divided by 12, 0 for a null begin */
     uint32_t entryCount = 0;
     if (entries2A0 != nullptr)
         entryCount = static_cast<uint32_t>(static_cast<int32_t>(reinterpret_cast<uintptr_t>(entries2A4) - reinterpret_cast<uintptr_t>(entries2A0)) / 12);
     os << ' '; os << static_cast<unsigned>(entryCount); os << ' ';
     for (uint32_t i = 0; i < entryCount; ++i) {
-        os << ' '; os << static_cast<int>(entries2A0[i].dword0); os << ' ';
-        os << ' '; os << static_cast<int>(entries2A0[i].dword4); os << ' ';
+        os << ' '; os << static_cast<int>(entries2A0[i].id); os << ' ';
+        os << ' '; os << static_cast<int>(entries2A0[i].kind); os << ' ';
         os << ' '; os.OutBoolByte(entries2A0[i].flag8); os << ' ';
     }
-    os << ' '; os << word17E; os << ' ';
+    os << ' '; os << secondaryTargetId; os << ' ';
     os << ' '; os << 1u; os << ' ';
     os << ' '; os << 0x2Bu; os << ' ';
     for (int i = 0; i < 0x2B; ++i) {
@@ -3525,7 +3525,7 @@ void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
     for (int i = 0; i < 0x2B; ++i) {
         os << ' '; os << static_cast<int>(static_cast<int8_t>(table22C[i])); os << ' ';
     }
-    os << ' '; os << static_cast<int>(field2B0); os << ' ';
+    os << ' '; os << static_cast<int>(requestCount); os << ' ';
 }
 
 void CC_THISCALL S4R_CTradingBuildingRole_Dump(game::roles::buildings::CTradingBuildingRole *self, void *stream)
@@ -4073,7 +4073,7 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
                       : nullptr;
         onTraderThrow.Dismiss();
     }
-    field2B0 = 0;
+    requestCount = 0;
 
     unsigned version = 0;
     stream >> (&version);
@@ -4116,7 +4116,7 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
     };
 
     if (version <= 4) {
-        stream >> (&word17C);
+        stream >> (&primaryTargetId);
         readTable(table180);
         readTable(table1AB);
         for (int i = 0; i < 8; ++i) /* eight of the nine bytes of run257 */
@@ -4131,18 +4131,18 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
         }
 
         readInt(field274);
-        readInt(field278);
-        readBool(flag27C);
-        readBool(flag27D);
-        readInt(field280);
-        readInt(field284);
-        readBool(flag288);
-        readBool(flag289);
-        readInt(field28C);
-        readInt(field290);
-        readBool(flag294);
-        readBool(flag295);
-        readInt(field298);
+        readInt(shipTargetId);
+        readBool(hasShipTarget);
+        readBool(shipSweepPending);
+        readInt(preferredShipId);
+        readInt(donkeyTargetId);
+        readBool(hasDonkeyTarget);
+        readBool(donkeySweepPending);
+        readInt(secondDonkeyTargetId);
+        readInt(cartTargetId);
+        readBool(hasCartTarget);
+        readBool(carrierHandOverPending);
+        readInt(carrierId);
 
         /* the entries. Up to version 2 they are two ints (the flag is cleared); later the flag is saved too. */
         stream >> (&count);
@@ -4155,13 +4155,13 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
             if (version <= 2) {
                 readInt(first);
                 readInt(second);
-                oldEntry.dword0 = first;
-                oldEntry.dword4 = second;
+                oldEntry.id = first;
+                oldEntry.kind = second;
                 oldEntry.flag8 = 0;
                 value = &oldEntry;
             } else {
-                readInt(entry.dword0);
-                readInt(entry.dword4);
+                readInt(entry.id);
+                readInt(entry.kind);
                 readBool(entry.flag8);
                 value = &entry;
             }
@@ -4170,15 +4170,15 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
     }
 
     if (version == 1) {
-        word17E = 0;
+        secondaryTargetId = 0;
     } else {
-        stream >> (&word17E);
+        stream >> (&secondaryTargetId);
         if (version >= 3) {
             readTable(table201);
             readTable(table22C);
         }
         if (version >= 4)
-            readInt(field2B0);
+            readInt(requestCount);
     }
     onThrow.Dismiss();
     return this;
@@ -4198,22 +4198,22 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
     entries2A0 = nullptr;
     entries2A4 = nullptr;
     entriesCapacity = nullptr;
-    word17C = 0;
-    word17E = 0;
+    primaryTargetId = 0;
+    secondaryTargetId = 0;
     iconLayerFlag = 0;
     field274 = 0;
-    field278 = 0;
-    flag27C = 0;
-    flag27D = 0;
-    field280 = 0;
-    field284 = 0;
-    flag288 = 0;
-    flag289 = 0;
-    field28C = 0;
-    field290 = 0;
-    flag294 = 0;
-    flag295 = 0;
-    field298 = 0;
+    shipTargetId = 0;
+    hasShipTarget = 0;
+    shipSweepPending = 0;
+    preferredShipId = 0;
+    donkeyTargetId = 0;
+    hasDonkeyTarget = 0;
+    donkeySweepPending = 0;
+    secondDonkeyTargetId = 0;
+    cartTargetId = 0;
+    hasCartTarget = 0;
+    carrierHandOverPending = 0;
+    carrierId = 0;
 
     /* the trader: the original allocates 12 bytes (push 0xC); its construction 0x4B1340 may throw, and then the block is freed */
     void *const block = msvc6::OperatorNew(0x0C);
@@ -4224,7 +4224,7 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
                       : nullptr;
         onTraderThrow.Dismiss();
     }
-    field2B0 = 0;
+    requestCount = 0;
     return this;
 }
 

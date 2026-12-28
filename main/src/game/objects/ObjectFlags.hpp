@@ -10,7 +10,7 @@ namespace game::simulation {
 enum class ObjectFlags : uint32_t {
     ClassMask    = 0x0000000F,   /* settlers: ORed in from the per-type byte table at 0x72E0B4; switched on by ObjectValue (0x4A9710) */
     Marked       = 0x00000010,   /* temple/work role slot 18 sets and clears it on listed objects (guess) */
-    Bit5         = 0x00000020,   /* piles: set while word52 > 0; settlers: carrier and thief test it */
+    Bit5         = 0x00000020,   /* piles: set while linkedObjectId > 0; settlers: carrier and thief test it */
     InCellList   = 0x00000040,   /* CellObjectList and CEcoSector link and unlink */
     RoleFirst    = 0x00000080,   /* settler: the role's slot 15 runs first, once */
     Visible      = 0x00000100,   /* drawn when (flags & 0x80100) == 0x100 (guess) */

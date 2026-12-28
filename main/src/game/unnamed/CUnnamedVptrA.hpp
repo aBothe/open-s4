@@ -20,17 +20,21 @@ public:
     void *ScalarDeletingDtor(uint32_t flags);
 
     uint32_t vtable00;  /* +0x00: the vptr (see SetVtableOnly) */
-    uint32_t field04;   /* +0x04: name not known */
-    uint32_t field08;   /* +0x08: name not known, not written by the functions above */
-    uint32_t field0C;   /* +0x0C: name not known, not written by the functions above */
-    uint32_t field10;   /* +0x10: name not known */
-    uint32_t field14;   /* +0x14: name not known */
-    uint32_t field18;   /* +0x18: name not known */
+    /* The fields below are a text reader's state (guess from the listing of 0x58AAB0 GetChar, 0x58AB50 match and
+       0x58AFD0 SetText): the text range, the read position, and the line and column (1-based, LF resets the column). */
+    uint32_t textBegin;             /* +0x04: first byte of the text (SetText, copied with the range by 0x58AA20) */
+    uint32_t textCursor;            /* +0x08: next byte to read (SetText starts it at textBegin; GetChar advances it) */
+    uint32_t textEnd;               /* +0x0C: one past the last byte (SetText: begin + length; GetChar stops there) */
+    uint32_t lineNumber;            /* +0x10: line of the cursor, starts at 1 (GetChar: +1 after LF) */
+    uint32_t columnNumber;          /* +0x14: column of the cursor, starts at 1 (GetChar: 0 after LF, else +1) */
+    uint32_t previousColumnNumber;  /* +0x18: column before the last GetChar (saved for the match rollback) */
 };
-static_assert(offsetof(CUnnamedVptrA, field04) == 0x04, "CUnnamedVptrA::field04");
-static_assert(offsetof(CUnnamedVptrA, field10) == 0x10, "CUnnamedVptrA::field10");
-static_assert(offsetof(CUnnamedVptrA, field14) == 0x14, "CUnnamedVptrA::field14");
-static_assert(offsetof(CUnnamedVptrA, field18) == 0x18, "CUnnamedVptrA::field18");
+static_assert(offsetof(CUnnamedVptrA, textBegin) == 0x04, "CUnnamedVptrA::textBegin");
+static_assert(offsetof(CUnnamedVptrA, textCursor) == 0x08, "CUnnamedVptrA::textCursor");
+static_assert(offsetof(CUnnamedVptrA, textEnd) == 0x0C, "CUnnamedVptrA::textEnd");
+static_assert(offsetof(CUnnamedVptrA, lineNumber) == 0x10, "CUnnamedVptrA::lineNumber");
+static_assert(offsetof(CUnnamedVptrA, columnNumber) == 0x14, "CUnnamedVptrA::columnNumber");
+static_assert(offsetof(CUnnamedVptrA, previousColumnNumber) == 0x18, "CUnnamedVptrA::previousColumnNumber");
 }
 
 /* hook thunk of CUnnamedVptrA::SetVtableOnly (0x0058A8B0) */

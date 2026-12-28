@@ -28,13 +28,16 @@ public:
 
     /* the interface part after the object base (+0x24 up to the record array's end), as LoadBase fills it */
     struct InterfaceTail {
-        uint8_t  field24;            /* +0x24: a short's low byte from the stream */
+        /* the names are those of MovingEntity, which has the same bytes (frame, gfxJob, the list ids, logicUpdateSlot). The
+           low bytes of the shorts at +0x24 and +0x25 come from the stream; lastTick is the game tick stamp of the last update
+           (CDecoObject::AdvanceAnimation and CAnimal_Update store the tick there). */
+        uint8_t  frame;              /* +0x24: the animation frame of gfxJob */
         uint8_t  field25;            /* +0x25: a short's low byte from the stream */
-        uint16_t word26;             /* +0x26 */
-        uint16_t word28;             /* +0x28 */
-        uint16_t word2A;             /* +0x2A */
-        uint32_t field2C;            /* +0x2C */
-        int32_t  field30;            /* +0x30 */
+        uint16_t gfxJob;             /* +0x26: the graphics job the entity is drawn with */
+        uint16_t previousListId;     /* +0x28 */
+        uint16_t nextListId;         /* +0x2A */
+        uint32_t lastTick;           /* +0x2C */
+        int32_t  logicUpdateSlot;    /* +0x30: the update list of CMapObjectMgr it is in, -1 for none */
         uint8_t  recordsAllocator;   /* +0x34: the vector's allocator (an empty class: one byte, its value is not used) */
         char     pad35[3];           /* +0x35 */
         uint8_t *recordsBegin;       /* +0x38: the array of 0x18-byte records */

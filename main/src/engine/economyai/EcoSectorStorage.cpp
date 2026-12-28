@@ -135,10 +135,10 @@ int32_t EcoSectorStorage::AddRecord(EcoSectorRecord *record)
 }
 
 /* 0x1980B870 (thiscall, two arguments: the record, then the value; ret 8; returns eax of AddRecord):
- *   record->value20 = value; return AddRecord(record);   (the record is pushed as the argument of 0x1980B840) */
+ *   record->storedValue = value; return AddRecord(record);   (the record is pushed as the argument of 0x1980B840) */
 int32_t EcoSectorStorage::AddRecordWithValue(EcoSectorRecord *record, int32_t value)
 {
-    record->value20 = value;
+    record->storedValue = value;
     return AddRecord(record);
 }
 

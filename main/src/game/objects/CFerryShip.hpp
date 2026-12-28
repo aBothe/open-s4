@@ -20,16 +20,16 @@ class CFerryShip : public CShip {
 public:
     /* 0x464E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the ferry constructor. The ship constructor
        0x467400 (CShip, not rebuilt; called by address) runs first. Then searchIndexA8 = 10, limitAC = 50, the allocator byte of
-       entries = the low byte of the seventh argument, the entry vector is empty, dwordC0 and dwordC4 are 0, the dword at +0xC8
-       is 0xF, dwordCC is 0, dwordD0 is the ship's kind byte (CVehicle::kindByte), and the vtable 0x5CA328 goes to +0. */
+       entries = the low byte of the seventh argument, the entry vector is empty, markedWeight and entryWeight are 0, the dword at +0xC8
+       is 0xF, pendingState is 0, lastKindByte is the ship's kind byte (CVehicle::kindByte), and the vtable 0x5CA328 goes to +0. */
     CFerryShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
                           uint32_t runSlot47Flag);
     /* 0x464F50 (thiscall, one argument: the stream; ret 4; returns this): the ferry's load constructor. The ship base load
        CShip::ConstructForLoad (0x467510) runs first; its unwind action (state 0) is the ship destructor body 0x467500. Then
        searchIndexA8 = 10, limitAC = 50, the entry vector is empty with its allocator byte set to the low byte of the stream
        argument (the original reads that argument's stack slot; the rebuilt code does the same), dwordC8 = 0xF and the vtable
-       0x5CA328. Its unwind action (state 1) frees the entry block. Then the version (must be 1), dwordC0 and dwordC4 (ints),
-       dwordCC (the low byte of a 16-bit value), dwordD0 (int), and a count (the low byte of a 16-bit value) of entries, each read
+       0x5CA328. Its unwind action (state 1) frees the entry block. Then the version (must be 1), markedWeight and entryWeight (ints),
+       pendingState (the low byte of a 16-bit value), lastKindByte (int), and a count (the low byte of a 16-bit value) of entries, each read
        as subkind, count, object id, packed, marked (bool), kind and flag (bool) and appended. */
     CFerryShip *ConstructForLoad(msvc6::IStream &stream);
     /* 0x466D10 (thiscall, one argument: the key; ret 4; returns bool): true when an entry has the key as its objectId (+0xC).
@@ -188,16 +188,16 @@ public:
     int32_t searchIndexA8;              /* +0xA8: the search radius index, also the distance limit of the cell search */
     int32_t limitAC;                    /* +0xAC: the hex distance within which an object is picked up */
     msvc6::Vector<FerryEntry> entries;  /* +0xB0: (first +0xB4, last +0xB8, end +0xBC) */
-    uint32_t dwordC0;                   /* +0xC0: a counter that taken entries lower (meaning not known) */
-    uint32_t dwordC4;                   /* +0xC4: a second counter (meaning not known) */
+    uint32_t markedWeight;                   /* +0xC0: the weight of the marked objects (+5 for a heavy kind, else +1, when one is marked); lowered when an entry is taken */
+    uint32_t entryWeight;                   /* +0xC4: the weight of the entries (the same amounts, added when an entry is appended); lowered when an entry is spent */
     uint32_t dwordC8;                   /* +0xC8: 0xF from the constructor (meaning not known) */
-    uint32_t dwordCC;                   /* +0xCC: a pending state: 0 or 2 lets MarkEntry act (meaning not known) */
-    uint32_t dwordD0;                   /* +0xD0: a dword that the debug dump writes (meaning not known) */
+    uint32_t pendingState;                   /* +0xCC: 1 after an entry is appended, 2 when the ferry stands on the cell; UpdatePendingState and MarkEntry act on it */
+    uint32_t lastKindByte;                   /* +0xD0: the kind byte of the last step (StepWalkerAndEntries compares it; 6 runs UpdatePendingState) */
 };
 static_assert(offsetof(CFerryShip, searchIndexA8) == 0xA8, "searchIndexA8");
 static_assert(offsetof(CFerryShip, entries) == 0xB0, "entries");
-static_assert(offsetof(CFerryShip, dwordCC) == 0xCC, "dwordCC");
-static_assert(offsetof(CFerryShip, dwordD0) == 0xD0, "dwordD0");
+static_assert(offsetof(CFerryShip, pendingState) == 0xCC, "pendingState");
+static_assert(offsetof(CFerryShip, lastKindByte) == 0xD0, "lastKindByte");
 
 }
 

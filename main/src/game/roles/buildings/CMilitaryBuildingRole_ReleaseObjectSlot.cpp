@@ -23,11 +23,11 @@ namespace buildings {
 void CMilitaryBuildingRole::ReleaseObjectSlot(game::simulation::ObjectBase *obj)
 {
     uint16_t *const first = static_cast<uint16_t *>(buffer19C);
-    uint16_t *&last = *reinterpret_cast<uint16_t **>(&field1A0);
+    uint16_t *&last = *reinterpret_cast<uint16_t **>(&buffer19CEnd);
     if (first == nullptr || first == last)
         return;
 
-    if ((count == 0 && field17D == 1) || (count == 1 && field17D == 0)) {
+    if ((count == 0 && class2SlotCounter == 1) || (count == 1 && class2SlotCounter == 0)) {
         /* case A: the copy of the empty range [last, last) to first gives first; the destroy call of the vector at 0x198 runs
            between the copy and the store of the end (a no-op on disk) */
         uint16_t *const copyEnd = util::CopyWordsUnchecked(last, last, first);
@@ -68,12 +68,12 @@ void CMilitaryBuildingRole::ReleaseObjectSlot(game::simulation::ObjectBase *obj)
 
     game::simulation::ObjectBase *const firstObject = game::simulation::CObjectList::Instance()[firstWord];
     if (game::simulation::TypeByteTable::Entries()[firstObject->type] == 3) {
-        field180 = static_cast<uint8_t>(field180 - 1);
+        class3Capacity = static_cast<uint8_t>(class3Capacity - 1);
         count = static_cast<uint8_t>(count - 1);
         FillReservedSlot();
     } else {
-        field181 = static_cast<uint8_t>(field181 - 1);
-        field17D = static_cast<uint8_t>(field17D - 1);
+        class2Capacity = static_cast<uint8_t>(class2Capacity - 1);
+        class2SlotCounter = static_cast<uint8_t>(class2SlotCounter - 1);
         RefillClassTwoSlots();
     }
 

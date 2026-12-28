@@ -639,7 +639,7 @@ game::roles::buildings::CBarrackRole *game::roles::buildings::CBarrackRole::Cons
     LoadFromStream(stream);
 
     msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
-    flag180 = 0; /* the uninitialized allocator byte of the id vector; never read */
+    idsAllocatorByte = 0; /* the uninitialized allocator byte of the id vector; never read */
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;
@@ -666,7 +666,7 @@ game::roles::buildings::CBarrackRole *game::roles::buildings::CBarrackRole::Cons
     for (unsigned i = 0; i < count; ++i) {
         uint16_t id = 0;
         stream >> (&id);
-        InsertOneWord(&flag180, idsEnd, id);
+        InsertOneWord(&idsAllocatorByte, idsEnd, id);
     }
 
     onIds.Dismiss();

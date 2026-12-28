@@ -10,7 +10,7 @@
    table1D6 clear 0x442190, the ship target clear 0x43FBB0, the cart route 0x440DF0 and the donkey target clear 0x4405A0.
    Also rebuilt (not virtual): the target word 0x43CD10, the kind shortfall 0x43C510, the building sweep 0x43ED70, the link clear
    0x441960 and the destructor body 0x43B3F0 (ReleaseOwnedBlocks; its EH frame is not reproduced).
-   Also rebuilt (not virtual): the word17E setter 0x4419E0 (SetWord17EIfZero), the shortfall update 0x441EA0 (UpdateShortfallForIndex)
+   Also rebuilt (not virtual): the secondaryTargetId setter 0x4419E0 (SetWord17EIfZero), the shortfall update 0x441EA0 (UpdateShortfallForIndex)
    and the donkey cell test 0x440140 (CellHoldsDonkey).
    Also rebuilt (not virtual): the dispatch test 0x43EA00 (IsDispatchDue), the counter sum 0x43E230 (SumCountersForIndex), the owner's
    action choice 0x441690 (ChooseOwnerAction) and the trade amount sum 0x441430 (SumTradeAmounts).
@@ -18,7 +18,7 @@
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt slots are named):
      +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7
-     +0x17C word17C: the event data word of slot 23 (compared with the event's data0; cleared when it matches)
+     +0x17C primaryTargetId: the event data word of slot 23 (compared with the event's data0; cleared when it matches)
      +0x180 table180, +0x1AB table1AB, +0x201 table201, +0x22C table22C: 43 bytes each, one per index 0..42 (slot 17 counts
             table180 and table201 down; the offsets are the ones the original's slot 6 and slot 17 use)
      +0x1D6 table1D6: 43 signed bytes, read by 0x4421B0 (the masked bit test of the index)
@@ -74,8 +74,8 @@ public:
     static int &GlobalTypeId() { return GAME_VAR(int, 0x006293E4); } /* the role's type id (slot 0) */
     /* one 12-byte entry of the list at +0x2A0 (the dump prints the two dwords and the bool) */
     struct Entry2A0 {
-        int32_t dword0;        /* +0x00 */
-        int32_t dword4;        /* +0x04 */
+        int32_t id;        /* +0x00 */
+        int32_t kind;        /* +0x04 */
         uint8_t flag8;         /* +0x08 */
         uint8_t pad9[3];
     };
@@ -89,7 +89,7 @@ public:
 
     /* 0x43B4A0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream runs
        first, then the two vectors are made empty, the vptr 0x5C639C is set and the international trader is allocated. A version of 0
-       throws the entity-version error. Version 1 reads the word +0x17C up to the entries; 2 adds word17E, 3 table201 and table22C,
+       throws the entity-version error. Version 1 reads the word +0x17C up to the entries; 2 adds secondaryTargetId, 3 table201 and table22C,
        4 the int +0x2B0. A version above 4 is not refused: only the parts of 2 and later are read. */
     CTradingBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
@@ -180,7 +180,7 @@ public:
     static int32_t ClearLowTwoBits(int8_t value);
 
     /* 0x441640 (thiscall, two arguments: the object, then the event; ret 8): virtual slot 23. When the event's number is 9 and its
-       data0 equals word17C, word17C is cleared and 0x43EE50 and 0x441D30 run on the role. Then the object's logic update is
+       data0 equals primaryTargetId, primaryTargetId is cleared and 0x43EE50 and 0x441D30 run on the role. Then the object's logic update is
        registered with 0x0E (ObjectBase::RegisterForLogicUpdate). */
     void Slot23(game::simulation::ObjectBase *obj, game::tasks::CEntityEvent *ev);
 
@@ -213,7 +213,7 @@ public:
     void NotifyOwnerListPair(uint32_t a, uint32_t b);
 
     /* 0x441D30 (thiscall, no arguments; ret 0; not virtual): the trade piles' refresh, run by slot 11, slot 23 and
-       NotifyOwnerListPair. Nothing runs while word17E is zero. See the .cpp for the steps. The name is a guess. */
+       NotifyOwnerListPair. Nothing runs while secondaryTargetId is zero. See the .cpp for the steps. The name is a guess. */
     void RefreshTradePiles();
 
     /* 0x43EE50 (thiscall, no arguments; ret 0; not virtual): sweep of the 12-byte entries at +0x2A0 by their kind (dword +4): kind 1
@@ -227,37 +227,37 @@ public:
     /* removes the record i of the entries; used by the two sweeps for a ship that is gone */
     void DropEntry(uint32_t i);
 
-    /* 0x43F190 (thiscall, no arguments; ret 0; not virtual): probes the object of word17C (its flags 0x3000000 block the branches),
+    /* 0x43F190 (thiscall, no arguments; ret 0; not virtual): probes the object of primaryTargetId (its flags 0x3000000 block the branches),
        then the flags 0x27C, 0x294 and 0x288 of the role call one of the object routines (see the .cpp). The name is a guess. */
     void ProbeTradeTargets();
 
-    /* 0x43CD30 (thiscall, no arguments; ret 0; not virtual): DrawIconLinkTo for word17C, then for word17E, each only when the word is
+    /* 0x43CD30 (thiscall, no arguments; ret 0; not virtual): DrawIconLinkTo for primaryTargetId, then for secondaryTargetId, each only when the word is
        nonzero. Called by slot 3 and slot 12 (when the owner is selected) and by RefreshTradePiles. */
     void DrawIconLinks();
 
-    /* 0x43FBB0 (thiscall, no arguments; ret 0; not virtual): the ship of field278 (kind 2 or 4, else null) gets the value 1 at +0xB8
-       (SetDwordB8) and the owner's id goes to it (0x468A90, then 0x4689F0), after KeyPairAdd(building role, field278, 1, byte +0xBD)
-       for the building of the word that 0x43CD10 picks with that byte. Only when that building is of kind 8; then field278 and flag27C
+    /* 0x43FBB0 (thiscall, no arguments; ret 0; not virtual): the ship of shipTargetId (kind 2 or 4, else null) gets the value 1 at +0xB8
+       (SetDwordB8) and the owner's id goes to it (0x468A90, then 0x4689F0), after KeyPairAdd(building role, shipTargetId, 1, byte +0xBD)
+       for the building of the word that 0x43CD10 picks with that byte. Only when that building is of kind 8; then shipTargetId and hasShipTarget
        are cleared. The name is a guess. */
     void ClearShipTarget();
 
-    /* 0x440DF0 (thiscall, no arguments; ret 0; not virtual): the cart of field290 (kind 2 or 4, else null) and the building of word17C
+    /* 0x440DF0 (thiscall, no arguments; ret 0; not virtual): the cart of cartTargetId (kind 2 or 4, else null) and the building of primaryTargetId
        (kind 8, else null). FindPath (result of 0x58 bytes, flags 2) from the cart's position to the building's +0x4C point: when a path
-       is found, KeyPairAdd(building role, field290, 3, the cart's byte +0x13D), SetPending138(1), ApplyObjectA and
+       is found, KeyPairAdd(building role, cartTargetId, 3, the cart's byte +0x13D), SetPending138(1), ApplyObjectA and
        RegisterForLogicUpdate(1) run on the cart. Else, for each goods kind 0 to 0x2A with a count (CountGoods) and no KindShortfall (0x43C510) for
        the kind, the count goes to the pile manager around the building's point in chunks of up to eight (DepositNear) and is removed
-       from the cart (RemoveGoods); then RefreshSectorLink runs on the cart. Both paths clear field290 and flag294. The name is a
+       from the cart (RemoveGoods); then RefreshSectorLink runs on the cart. Both paths clear cartTargetId and hasCartTarget. The name is a
        guess. */
     void RouteCartGoods();
 
-    /* 0x4405A0 (thiscall, no arguments; ret 0; not virtual): the object of field284 (kind 1, else null) has its task at +0x64; the
+    /* 0x4405A0 (thiscall, no arguments; ret 0; not virtual): the object of donkeyTargetId (kind 1, else null) has its task at +0x64; the
        task gets SetPtrAt34 with the word 0x43CD10 picks with the task's byte +0x68, its +0x38 gets the owner's id (0x448EA0), then
-       SetOwnerValue(1) and 0x448640 run on it. Then field284 and flag288 are cleared. The name is a guess. */
+       SetOwnerValue(1) and 0x448640 run on it. Then donkeyTargetId and hasDonkeyTarget are cleared. The name is a guess. */
     void ClearDonkeyTarget();
 
     /* 0x43F290 (thiscall, one argument: the kind; ret 4; returns eax; not virtual): the room for the kind at the target (the ship of
-       field278 with flag27C: RoomForKey; else the donkey of field284 with flag288: KindFreeCapacity; else the cart of field290 with
-       flag294: CountRoomFor; else 0). Defined in CTradingBuildingRole_TargetCapacity.cpp. The name is a guess. */
+       shipTargetId with hasShipTarget: RoomForKey; else the donkey of donkeyTargetId with hasDonkeyTarget: KindFreeCapacity; else the cart of cartTargetId with
+       hasCartTarget: CountRoomFor; else 0). Defined in CTradingBuildingRole_TargetCapacity.cpp. The name is a guess. */
     int32_t TargetRoomForKind(int32_t kind);
     /* 0x43F380 (thiscall, no arguments; ret 0; returns eax; not virtual): the free capacity of the same target (FreeSlotCapacity,
        EmptyRecordCapacity or EmptyGoodsCapacity; else 0). Defined in CTradingBuildingRole_TargetCapacity.cpp. The name is a guess. */
@@ -269,7 +269,7 @@ public:
        entries from +0x2A0 to +0x2A4, the word at +0x17E, the tables, the int at +0x2B0. */
     void Dump(msvc6::OStream &os);
 
-    /* 0x43CD10 (thiscall, one argument: the flag, its low byte; ret 4; not virtual): word17E when the flag is nonzero, else word17C. */
+    /* 0x43CD10 (thiscall, one argument: the flag, its low byte; ret 4; not virtual): secondaryTargetId when the flag is nonzero, else primaryTargetId. */
     uint16_t PickTargetWord(uint8_t flag);
 
     /* 0x43C510 (thiscall, one argument: the kind; ret 4; not virtual). The kind must be 0..0x2A, else 0. For each trade pile
@@ -292,15 +292,15 @@ public:
        the key on the trade piles and returns the count LEFT (see the .cpp). The name is a guess. */
     int32_t PlaceKeyOnPiles(int32_t key, int32_t count, uint32_t flag);
 
-    /* 0x440F30 (thiscall, no arguments; ret 0; not virtual): the carrier of field298 (kind 2 or 4) hands its goods to the trade piles or to
-       the building's pile manager (see the .cpp). Run by RunFlagActions when flag295 is set. The name is a guess. */
+    /* 0x440F30 (thiscall, no arguments; ret 0; not virtual): the carrier of carrierId (kind 2 or 4) hands its goods to the trade piles or to
+       the building's pile manager (see the .cpp). Run by RunFlagActions when carrierHandOverPending is set. The name is a guess. */
     void ServeCarrierGoods();
 
-    /* 0x4417C0 (thiscall, one argument: the id; ret 4; not virtual): the donkey of the id becomes the donkey target (field284, flag288)
+    /* 0x4417C0 (thiscall, one argument: the id; ret 4; not virtual): the donkey of the id becomes the donkey target (donkeyTargetId, hasDonkeyTarget)
        and its task gets the owner's id and the key pair (see the .cpp). The name is a guess. */
     void SetDonkeyTarget(uint32_t id);
 
-    /* 0x43F440 (thiscall, no arguments; ret 0; not virtual; answers al): true when field2B0 is positive. */
+    /* 0x43F440 (thiscall, no arguments; ret 0; not virtual; answers al): true when requestCount is positive. */
     bool HasShipAssigned();
 
     /* 0x43E710 (static, two arguments: the word and the index; ret 8; the ecx of the original is not read). The object of the word
@@ -311,23 +311,23 @@ public:
 
     /* 0x43ED70 (thiscall, one argument: the building; ret 4; not virtual). Runs only when the building's flags have 0x1000 and
        (the building's role byte1D is nonzero or the building's type is 0x21). For each index 0..0x2A with table1D6[index] nonzero:
-       0x43DA60 and 0x441F00 run on (building, index); when word17C is nonzero and 0x43DEE0 (index) or 0x43E160 (index, 0) is
-       positive, the object of word17C (flag 0x1000 required) gets 0x43E750 (building, 0) unless 0x43E870 (building, 0) answers
+       0x43DA60 and 0x441F00 run on (building, index); when primaryTargetId is nonzero and 0x43DEE0 (index) or 0x43E160 (index, 0) is
+       positive, the object of primaryTargetId (flag 0x1000 required) gets 0x43E750 (building, 0) unless 0x43E870 (building, 0) answers
        nonzero. Then 0x43E9C0 runs; when 0x43EA00 answers nonzero, 0x43ECF0 runs; then 0x43E370, 0x43ED30 and 0x43E3D0 run.
        The eax at the ret is the one left by 0x43E3D0, or the building's flags or role on the early exits; the callers pass it on.
        The name is a guess. */
     uint32_t SweepTargetsForBuilding(game::simulation::CBuilding *building);
 
-    /* 0x441960 (thiscall, no arguments; ret 0; not virtual). When word17E names an object of kind 8, its role gets 0x4419C0 with the
-       owner's id (the owner must be of kind 8; a null owner reads address 0x08, as the original does). Then word17C is cleared. The
+    /* 0x441960 (thiscall, no arguments; ret 0; not virtual). When secondaryTargetId names an object of kind 8, its role gets 0x4419C0 with the
+       owner's id (the owner must be of kind 8; a null owner reads address 0x08, as the original does). Then primaryTargetId is cleared. The
        eax at the ret is not reproduced: its only caller (slot 11) sets its own result. The name is a guess. */
     void ClearTargetLinks();
 
-    /* 0x4419C0 (thiscall, one argument: the id; ret 4; not virtual). When word17E equals the id, word17E is cleared. The eax left at
-       the ret (the old word17E) is not reproduced: its only caller, ClearTargetLinks, does not read it. The name is a guess. */
+    /* 0x4419C0 (thiscall, one argument: the id; ret 4; not virtual). When secondaryTargetId equals the id, secondaryTargetId is cleared. The eax left at
+       the ret (the old secondaryTargetId) is not reproduced: its only caller, ClearTargetLinks, does not read it. The name is a guess. */
     void ClearWord17EIfEquals(uint32_t id);
 
-    /* 0x4419E0 (thiscall, one argument: the id; ret 4; not virtual). When word17E is zero it takes the id (the low word). Then, when
+    /* 0x4419E0 (thiscall, one argument: the id; ret 4; not virtual). When secondaryTargetId is zero it takes the id (the low word). Then, when
        the owner (ownerId) is a building (kind 8) with the Selected flag (0x200), DrawIconLinks runs. The eax left at the ret is not
        reproduced (void): the callers do not read it. The name is a guess. */
     void SetWord17EIfZero(uint32_t id);
@@ -354,29 +354,29 @@ public:
        +0x295 runs 0x440F30 (raw); each callee gets this in ecx. The name is a guess. */
     void RunFlagActions();
 
-    /* 0x43FC80 (thiscall, no arguments; ret 0; not virtual): the ship of field280 (kind 2 or 4): its counts are handed over and taken off,
-       and the flags and the ship's target are cleared when nothing is left. Run by RunFlagActions when flag27D is set. The name is a guess;
+    /* 0x43FC80 (thiscall, no arguments; ret 0; not virtual): the ship of preferredShipId (kind 2 or 4): its counts are handed over and taken off,
+       and the flags and the ship's target are cleared when nothing is left. Run by RunFlagActions when shipSweepPending is set. The name is a guess;
        see the .cpp. */
     void SweepShipTarget();
 
     /* 0x43F860 (thiscall, no arguments; ret 0; not virtual): choice 1 of RunOwnerRoleAction. Serves the trade piles to the ship of
-       field278 (kind 2 or 4) when flag27C is set; the tables table1AB or table22C lose the amounts. The name is a guess; see the .cpp. */
+       shipTargetId (kind 2 or 4) when hasShipTarget is set; the tables table1AB or table22C lose the amounts. The name is a guess; see the .cpp. */
     void ServeShipPiles();
 
-    /* 0x440280 (thiscall, no arguments; ret 0; not virtual): choice 2 of RunOwnerRoleAction. The donkey of field284 (its task) serves the
-       trade piles when flag288 is set; the same shape as ServeShipPiles. The name is a guess; see the .cpp. */
+    /* 0x440280 (thiscall, no arguments; ret 0; not virtual): choice 2 of RunOwnerRoleAction. The donkey of donkeyTargetId (its task) serves the
+       trade piles when hasDonkeyTarget is set; the same shape as ServeShipPiles. The name is a guess; see the .cpp. */
     void ServeDonkeyPiles();
 
-    /* 0x440C60 (thiscall, no arguments; ret 0; not virtual): choice 3 of RunOwnerRoleAction. The cart of field290 (kind 2 or 4) serves the
-       trade piles while flag294 is set; flag294 is cleared when the cart is not of those kinds. The name is a guess; see the .cpp. */
+    /* 0x440C60 (thiscall, no arguments; ret 0; not virtual): choice 3 of RunOwnerRoleAction. The cart of cartTargetId (kind 2 or 4) serves the
+       trade piles while hasCartTarget is set; hasCartTarget is cleared when the cart is not of those kinds. The name is a guess; see the .cpp. */
     void ServeCartPiles();
 
-    /* 0x440620 (thiscall, no arguments; ret 0; not virtual): run by RunFlagActions when flag289 is set. The donkey of field28C (its task)
+    /* 0x440620 (thiscall, no arguments; ret 0; not virtual): run by RunFlagActions when donkeySweepPending is set. The donkey of secondDonkeyTargetId (its task)
        hands its carried counts over and is woken, or the owner's targets are swept. The name is a guess; see the .cpp. */
     void SweepDonkeyTarget();
 
-    /* 0x43E370 (thiscall, no arguments; ret 0; not virtual). When word17E is nonzero, 0x4B17F0 (ownerId, word17E) and 0x4B0F70
-       (ownerId, word17E), both stdcall, are run; RefreshTradePiles (0x441D30) runs when the second answers al 0 or the first
+    /* 0x43E370 (thiscall, no arguments; ret 0; not virtual). When secondaryTargetId is nonzero, 0x4B17F0 (ownerId, secondaryTargetId) and 0x4B0F70
+       (ownerId, secondaryTargetId), both stdcall, are run; RefreshTradePiles (0x441D30) runs when the second answers al 0 or the first
        answers bl 0. The name is a guess. */
     void RefreshIfUnmatched();
 
@@ -393,17 +393,17 @@ public:
     /* 0x441F00 (thiscall, two stack arguments: the building (never read by the original), the index; ret 8; answers al). The
        shortfall of the index (table201[index] less SumCountersForIndex and CountPilesForIndex, both with flag 1) is taken by the
        idle trade piles (State 0) whose cell's sector has a nonzero KindLink for the index: the pile's kind byte (+0x44) becomes the
-       index, its State 3, its Counter grows by the room (8 - byte47 - slot 10 - Counter, at most the shortfall left), and it is
+       index, its State 3, its Counter grows by the room (8 - reservedRoomCount - slot 10 - Counter, at most the shortfall left), and it is
        registered for the logic update. True when a pile was taken. The name is a guess. */
     bool AssignIdlePilesForIndex(game::simulation::CBuilding *building, int32_t index);
 
     /* 0x43EA00 (thiscall, no arguments; ret 0; not virtual; answers al). True when the dispatch action may run (the only caller, the sweep
-       0x43ED70, runs 0x43ECF0 on it): the carrier of the trade (the ship of field278, the donkey of field284 or the cart of field290) is
+       0x43ED70, runs 0x43ECF0 on it): the carrier of the trade (the ship of shipTargetId, the donkey of donkeyTargetId or the cart of cartTargetId) is
        ready, or no trade pile is served. The name is a guess. See the .cpp for the steps. */
     bool IsDispatchDue();
 
     /* 0x441430 (thiscall, one argument: the flag, its low byte; ret 4; not virtual). The sum over the 43 indices of the table1AB value (flag 0)
-       or 0x43DF80 (flag nonzero) when it is positive; with the object of word17C (kind 8) as a target, the index counts only when the target
+       or 0x43DF80 (flag nonzero) when it is positive; with the object of primaryTargetId (kind 8) as a target, the index counts only when the target
        role's KindShortfall is nonzero and TestTable1D6 (mask 2, or 8 with the flag) holds, and then the table1AB value is added. The name is
        a guess. */
     int32_t SumTradeAmounts(uint8_t flag);
@@ -412,9 +412,9 @@ public:
        signed byte table180[i] minus the signed byte table1AB[i]. The name is a guess (no caller was found). */
     int32_t SumTable180MinusTable1AB();
 
-    /* 0x441690 (thiscall, no arguments; ret 0; not virtual). The owner's action: 0 when word17C and word17E are both zero or the owner (ownerId)
+    /* 0x441690 (thiscall, no arguments; ret 0; not virtual). The owner's action: 0 when primaryTargetId and secondaryTargetId are both zero or the owner (ownerId)
        is not of kind 8; 3 when PendingOrCellIdFour (0x440B30) of the owner is nonzero; 2 when CellObjectIdOf (0x4401A0) is; else 1 when the
-       object of word17C has the type 0x20, or the object of word17E does (word17C first); else 0. The name is a guess. */
+       object of primaryTargetId has the type 0x20, or the object of secondaryTargetId does (primaryTargetId first); else 0. The name is a guess. */
     uint32_t ChooseOwnerAction();
 
     /* 0x43E3D0 (thiscall, no arguments; ret 0; not virtual). Returns eax as the original leaves it: 0 when the owner (ownerId) is null,
@@ -423,8 +423,8 @@ public:
        pile's LogicUpdateSlot after RegisterForLogicUpdate). The piles' states are changed on the way. The name is a guess. */
     uint32_t UpdatePileStates();
 
-    /* 0x43E870 (thiscall, two arguments: the building, the flag; ret 8; answers al; not virtual). The target is the object of word17C
-       (flag 0) or word17E (flag nonzero) when it is of kind 8. A target of type 0x20 with a building of type 0x20 answers
+    /* 0x43E870 (thiscall, two arguments: the building, the flag; ret 8; answers al; not virtual). The target is the object of primaryTargetId
+       (flag 0) or secondaryTargetId (flag nonzero) when it is of kind 8. A target of type 0x20 with a building of type 0x20 answers
        KeyPairCount(1, flag) != 0; else, when one of the two types is 0x21, KeyPairCount(3, flag) or KeyPairCount(2, flag) answers
        nonzero. The name is a guess. */
     uint8_t HasTradeTarget(game::simulation::CBuilding *building, uint32_t flag);
@@ -443,8 +443,8 @@ public:
        the 12-byte entries at +0x2A0 by their kind (dword +4): kind 1 (a ship of kind 2 or 4 with byte +0xBD zero and GetDwordB8 2)
        gets SetIdA8; kind 2 (a settler's donkey role with entries[1].byte08 zero and field40 2) gets SetPtrAt34; kind 3 (a cart of kind
        2 or 4 with GetPending138 2) gets SetObjectIdA, and a non-cart entry is removed from the key-pair list (KeyPairList_Remove, 3).
-       Then field278 (a ship) gets SetIdA8 when flag27C is set; else field290 (a cart) gets SetObjectIdA when flag294 is set; else
-       the donkey of field284 gets SetPtrAt34 when flag288 is set. Null objects are passed on as the original does. */
+       Then shipTargetId (a ship) gets SetIdA8 when hasShipTarget is set; else cartTargetId (a cart) gets SetObjectIdA when hasCartTarget is set; else
+       the donkey of donkeyTargetId gets SetPtrAt34 when hasDonkeyTarget is set. Null objects are passed on as the original does. */
     void NotifyCarriersOfTarget(uint32_t targetId);
 
     /* 0x43E750 (thiscall, two arguments: the building, the flag; ret 8; not virtual). Void: the original's al is not read by its
@@ -487,15 +487,15 @@ public:
        0x41CD50 (count, index, pile) on the role; the count goes down by the result. */
     void TakeFromPiles(uint32_t unused, int32_t index, int32_t count);
 
-    /* 0x4418C0 (thiscall, one stack argument: the ship's id; ret 4; not virtual). field278 gets the id and flag27C is set. The ship is the object
+    /* 0x4418C0 (thiscall, one stack argument: the ship's id; ret 4; not virtual). shipTargetId gets the id and hasShipTarget is set. The ship is the object
        of the id when its kind is 2 or 4 (else null). When GetDwordB8 of the ship is zero: SetIdA8 (0x4688B0 of the ship), SetIdAC (the owner's
-       id), SetDwordB8 (2), KeyPairAdd(this, the ship's id, 1, byteBD) and 0x468E50 (1, raw). The eax left by the original at its ret is not
+       id), SetDwordB8 (2), KeyPairAdd(this, the ship's id, 1, signedCountMode) and 0x468E50 (1, raw). The eax left by the original at its ret is not
        reproduced (void); its caller SweepShipTarget returns straight after the call. */
     void SetShipField278(uint32_t shipId);
 
-    /* 0x43CC40 (thiscall, one stack argument: the new word17C; ret 4; not virtual). When word17C is nonzero, the object of it gets virtual
-       slot 16 with the owner's id. If the owner's id equals the argument, word17C is cleared, SweepEntriesA runs and 0x43E4E0 runs with word17C re-read (normally 0). Else
-       word17C takes the argument, 0x43E4E0 runs with it, the object of word17C gets virtual slot 29 with the owner's id, and when the owner
+    /* 0x43CC40 (thiscall, one stack argument: the new primaryTargetId; ret 4; not virtual). When primaryTargetId is nonzero, the object of it gets virtual
+       slot 16 with the owner's id. If the owner's id equals the argument, primaryTargetId is cleared, SweepEntriesA runs and 0x43E4E0 runs with primaryTargetId re-read (normally 0). Else
+       primaryTargetId takes the argument, 0x43E4E0 runs with it, the object of primaryTargetId gets virtual slot 29 with the owner's id, and when the owner
        is a building with flag 0x200 DrawIconLinks runs. */
     void SetWord17C(uint32_t value);
 
@@ -516,12 +516,12 @@ public:
        has the type 3 (the block's head must be a ship of kind 2 or 4; a null head faults, as in the original). */
     static bool BlockShipInState3(game::simulation::CBuilding *building);
 
-    /* 0x43F680 (thiscall, one stack argument: the building; ret 4; bool in al): true when field280 or field278 is nonzero; else false when
+    /* 0x43F680 (thiscall, one stack argument: the building; ret 4; bool in al): true when preferredShipId or shipTargetId is nonzero; else false when
        the block has no entries; else the ship's type is 1, 2 or 3 (through 0x43F7A0). */
     bool BlockShipActive(game::simulation::CBuilding *building);
 
     /* 0x43F5E0 (thiscall, one stack argument: the building; ret 4; returns eax): the head id of the block when its ship is active (see
-       BlockShipActive); else field280 when nonzero, else field278. */
+       BlockShipActive); else preferredShipId when nonzero, else shipTargetId. */
     uint32_t BlockShipId(game::simulation::CBuilding *building);
 
     /* 0x43D540 (thiscall, one stack argument: the index; ret 4; not virtual). v = table1D6[index] (signed) with its low two bits cleared
@@ -565,7 +565,7 @@ public:
        whose GetAmountByte plus role Counter is not zero; else 0. The name is a guess. */
     uint32_t IdOfFirstPileWithStateOneAndStock();
 
-    /* 0x43E930 (thiscall, one argument: an object; ret 4; returns al): true when the building of word17C is of kind 8 and the types
+    /* 0x43E930 (thiscall, one argument: an object; ret 4; returns al): true when the building of primaryTargetId is of kind 8 and the types
        (+0x0C) of the building and the object fit: both 0x20 and BlockShipActive, or 0x21 on either side and CellHoldsDonkey or
        HasPendingOrCellIdFour of the object. The name is a guess. Defined in CTradingBuildingRole_TradeChecks.cpp. */
     bool AcceptsTradeObject(game::simulation::ObjectBase *object);
@@ -577,8 +577,8 @@ public:
 
     /* fields after the interface's 0x178 bytes; only those used by rebuilt code are named */
     game::buildings::BuildingFootprint *footprint; /* +0x178 */
-    uint16_t  word17C;                             /* +0x17C */
-    uint16_t  word17E;                             /* +0x17E: zeroed by slot 6 */
+    uint16_t  primaryTargetId;                             /* +0x17C */
+    uint16_t  secondaryTargetId;                             /* +0x17E: zeroed by slot 6 */
     uint8_t   table180[0x2B];                      /* +0x180 */
     uint8_t   table1AB[0x2B];                      /* +0x1AB */
     int8_t    table1D6[0x2B];                      /* +0x1D6: signed, read by 0x4421B0 */
@@ -593,35 +593,35 @@ public:
     uint8_t   iconLayerFlag;                       /* +0x270: set by slot 12 while the owner is selected, see Slot12 */
     uint8_t   pad271[0x274 - 0x271];
     int32_t   field274;        /* +0x274: printed by the dump as an int (meaning not known) */
-    int32_t   field278;        /* +0x278: printed by the dump as an int */
-    uint8_t   flag27C;         /* +0x27C: printed by the dump as a bool */
-    uint8_t   flag27D;         /* +0x27D: printed by the dump as a bool */
+    int32_t   shipTargetId;        /* +0x278: printed by the dump as an int */
+    uint8_t   hasShipTarget;         /* +0x27C: printed by the dump as a bool */
+    uint8_t   shipSweepPending;         /* +0x27D: printed by the dump as a bool */
     uint8_t   pad27E[0x280 - 0x27E];
-    int32_t   field280;        /* +0x280: printed by the dump as an int */
-    int32_t   field284;        /* +0x284: printed by the dump as an int */
-    uint8_t   flag288;         /* +0x288: printed by the dump as a bool */
-    uint8_t   flag289;         /* +0x289: printed by the dump as a bool */
+    int32_t   preferredShipId;        /* +0x280: printed by the dump as an int */
+    int32_t   donkeyTargetId;        /* +0x284: printed by the dump as an int */
+    uint8_t   hasDonkeyTarget;         /* +0x288: printed by the dump as a bool */
+    uint8_t   donkeySweepPending;         /* +0x289: printed by the dump as a bool */
     uint8_t   pad28A[0x28C - 0x28A];
-    int32_t   field28C;        /* +0x28C: printed by the dump as an int */
-    int32_t   field290;        /* +0x290: printed by the dump as an int */
-    uint8_t   flag294;         /* +0x294: printed by the dump as a bool */
-    uint8_t   flag295;         /* +0x295: printed by the dump as a bool */
+    int32_t   secondDonkeyTargetId;        /* +0x28C: printed by the dump as an int */
+    int32_t   cartTargetId;        /* +0x290: printed by the dump as an int */
+    uint8_t   hasCartTarget;         /* +0x294: printed by the dump as a bool */
+    uint8_t   carrierHandOverPending;         /* +0x295: printed by the dump as a bool */
     uint8_t   pad296[0x298 - 0x296];
-    int32_t   field298;        /* +0x298: printed by the dump as an int */
+    int32_t   carrierId;        /* +0x298: printed by the dump as an int */
     uint8_t   entriesAlloc;    /* +0x29C: the allocator byte of the entry vector */
     uint8_t   pad29D[0x2A0 - 0x29D];
     Entry2A0 *entries2A0;      /* +0x2A0: begin of the 12-byte entries, printed by the dump */
     Entry2A0 *entries2A4;      /* +0x2A4: end of the entries */
     Entry2A0 *entriesCapacity; /* +0x2A8: the end of the capacity of the entry vector */
     void     *list2AC; /* +0x2AC: passed to 0x4B16F0 by slot 7 and to 0x4B1720 by slot 11 */
-    int32_t   field2B0;        /* +0x2B0: printed by the dump as an int (meaning not known) */
+    int32_t   requestCount;        /* +0x2B0: printed by the dump as an int; incremented where 0x468E50 runs with the flag, and positive gates 0x43F440 (the name is a guess) */
 
 private:
     /* the tail of slots 8 and 11: the owner's cell (0x420290 of the owner, when it is a building), the word of the table at 0x681DFC,
        and the cleanup of ownerId in the sector of the record at 0x9040FC (0x49C8A0) */
     void CleanUpOwnerNeed();
 
-    /* one of the two blocks of 0x43CD30, for the object id `word` (word17C or word17E): the link lines of the owner and the object
+    /* one of the two blocks of 0x43CD30, for the object id `word` (primaryTargetId or secondaryTargetId): the link lines of the owner and the object
        (0x4029C0 and 0x519F80), then the icon layer is switched on. */
     void DrawIconLinkTo(uint16_t word);
 };
@@ -630,7 +630,7 @@ private:
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CTradingBuildingRole, footprint) == 0x178, "footprint");
-static_assert(offsetof(CTradingBuildingRole, word17C) == 0x17C, "word17C");
+static_assert(offsetof(CTradingBuildingRole, primaryTargetId) == 0x17C, "primaryTargetId");
 static_assert(offsetof(CTradingBuildingRole, table180) == 0x180, "table180");
 static_assert(offsetof(CTradingBuildingRole, table1AB) == 0x1AB, "table1AB");
 static_assert(offsetof(CTradingBuildingRole, table1D6) == 0x1D6, "table1D6");
@@ -645,22 +645,22 @@ static_assert(offsetof(CTradingBuildingRole, entriesCapacity) == 0x2A8, "entries
 static_assert(sizeof(CTradingBuildingRole) == 0x2B4, "the load factory allocates 0x2B4 bytes");
 static_assert(offsetof(CTradingBuildingRole, pileEnd) == 0x268, "pileEnd");
 static_assert(offsetof(CTradingBuildingRole, field274) == 0x274, "field274");
-static_assert(offsetof(CTradingBuildingRole, field278) == 0x278, "field278");
-static_assert(offsetof(CTradingBuildingRole, flag27C) == 0x27C, "flag27C");
-static_assert(offsetof(CTradingBuildingRole, flag27D) == 0x27D, "flag27D");
-static_assert(offsetof(CTradingBuildingRole, field280) == 0x280, "field280");
-static_assert(offsetof(CTradingBuildingRole, field284) == 0x284, "field284");
-static_assert(offsetof(CTradingBuildingRole, flag288) == 0x288, "flag288");
-static_assert(offsetof(CTradingBuildingRole, flag289) == 0x289, "flag289");
-static_assert(offsetof(CTradingBuildingRole, field28C) == 0x28C, "field28C");
-static_assert(offsetof(CTradingBuildingRole, field290) == 0x290, "field290");
-static_assert(offsetof(CTradingBuildingRole, flag294) == 0x294, "flag294");
-static_assert(offsetof(CTradingBuildingRole, flag295) == 0x295, "flag295");
-static_assert(offsetof(CTradingBuildingRole, field298) == 0x298, "field298");
+static_assert(offsetof(CTradingBuildingRole, shipTargetId) == 0x278, "shipTargetId");
+static_assert(offsetof(CTradingBuildingRole, hasShipTarget) == 0x27C, "hasShipTarget");
+static_assert(offsetof(CTradingBuildingRole, shipSweepPending) == 0x27D, "shipSweepPending");
+static_assert(offsetof(CTradingBuildingRole, preferredShipId) == 0x280, "preferredShipId");
+static_assert(offsetof(CTradingBuildingRole, donkeyTargetId) == 0x284, "donkeyTargetId");
+static_assert(offsetof(CTradingBuildingRole, hasDonkeyTarget) == 0x288, "hasDonkeyTarget");
+static_assert(offsetof(CTradingBuildingRole, donkeySweepPending) == 0x289, "donkeySweepPending");
+static_assert(offsetof(CTradingBuildingRole, secondDonkeyTargetId) == 0x28C, "secondDonkeyTargetId");
+static_assert(offsetof(CTradingBuildingRole, cartTargetId) == 0x290, "cartTargetId");
+static_assert(offsetof(CTradingBuildingRole, hasCartTarget) == 0x294, "hasCartTarget");
+static_assert(offsetof(CTradingBuildingRole, carrierHandOverPending) == 0x295, "carrierHandOverPending");
+static_assert(offsetof(CTradingBuildingRole, carrierId) == 0x298, "carrierId");
 static_assert(offsetof(CTradingBuildingRole, entries2A0) == 0x2A0, "entries2A0");
 static_assert(offsetof(CTradingBuildingRole, entries2A4) == 0x2A4, "entries2A4");
 static_assert(offsetof(CTradingBuildingRole, list2AC) == 0x2AC, "list2AC");
-static_assert(offsetof(CTradingBuildingRole, field2B0) == 0x2B0, "field2B0");
+static_assert(offsetof(CTradingBuildingRole, requestCount) == 0x2B0, "requestCount");
 static_assert(sizeof(CTradingBuildingRole::Entry2A0) == 0x0C, "Entry2A0 is 12 bytes");
 #pragma clang diagnostic pop
 

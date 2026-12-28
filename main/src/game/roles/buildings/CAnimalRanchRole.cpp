@@ -157,7 +157,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
     if (type == 0x0C) {
         /* 0x41D352: the slot 10 answer of the object at +0x17E, a full eax compared signed with 8 */
         game::simulation::ObjectBase *waiting = game::simulation::CObjectList::Instance()[
-            reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->word17E];
+            reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->fallbackObjectId];
         const int32_t answer = static_cast<int32_t>(waiting->CallGetHealth());
         if (answer >= game::simulation::CPile::kCapacity) {
             obj->RegisterForLogicUpdate(0x1F);
@@ -168,7 +168,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
             const int job = RanchFirstJob(obj);
             jobs[0].job = static_cast<uint32_t>(job + flag190 + 1);
             static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[
-                reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->word17E])->AddAmount(1);
+                reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->fallbackObjectId])->AddAmount(1);
             obj->RegisterForLogicUpdate(0x1F);
             return;
         }

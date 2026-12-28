@@ -23,11 +23,11 @@ public:
 
     struct Entry {
         uint32_t id;      /* +0: the id of the entry (the key of S4R_LogicRecordCommand426990 (0x426990); zero: the entry is skipped) */
-        uint32_t value1;  /* +4: CBuildingLists::CountOf (0x4261D0)(player, id, 1) */
-        uint32_t value2;  /* +8: CBuildingLists::CountOf (0x4261D0)(player, id, 0) */
-        uint8_t flag0C;   /* +0xC: byte 3 of the table entry at 0x68CFB0 + index * 0x350 */
-        uint8_t flag0D;   /* +0xD: byte 2 of the same table entry */
-        uint8_t flag0E;   /* +0xE: byte of the table at 0x68CFB4 + index * 0xD4 */
+        uint32_t finishedCount;             /* +4: CBuildingLists::CountOf (0x4261D0)(player, id, 1), the finished count (shown as "%u") */
+        uint32_t underConstructionCount;    /* +8: CBuildingLists::CountOf (0x4261D0)(player, id, 0), the under-construction count (shown as "+%u") */
+        uint8_t firstDisplayedValue;   /* +0xC: byte 3 of the table entry at 0x68CFB0 + index * 0x350 (shown by S4R_SetEyeCatcherFlagTexts) */
+        uint8_t secondDisplayedValue;  /* +0xD: byte 2 of the same table entry */
+        uint8_t thirdDisplayedValue;   /* +0xE: byte of the table at 0x68CFB4 + index * 0xD4 */
         uint8_t pad0F;    /* +0xF: not written */
     };
     static_assert(sizeof(Entry) == 0x10, "CEyeCatcherBarInfo::Entry");

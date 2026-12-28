@@ -63,7 +63,7 @@ namespace game::simulation {
    slot 9. The vtable of CPile is stored right after the base construct (the original stores the IAnimatedEntity vtable there
    and its own after the sub-object: no call in between reads it). */
 CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t roleOwnedArg, game::roles::IPileRole *roleArg,
-                        int id, uint8_t byte4AArg, uint8_t byte49Arg, uint16_t word4CArg, uint16_t word4EArg)
+                        int id, uint8_t imageFrameArg, uint8_t byte49Arg, uint16_t word4CArg, uint16_t word4EArg)
 {
     ObjectBase::Construct(id);
     vtbl = CPILE_VTBL;
@@ -84,14 +84,14 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     subRecord.Clear();
     amountByte = (uint8_t)amount;
     byte49 = byte49Arg;
-    byte4A = byte4AArg;
+    imageFrame = imageFrameArg;
     kind = ObjectKind::Pile;
-    byte46 = 0;
-    byte47 = 0;
+    claimedItemCount = 0;
+    reservedRoomCount = 0;
     roleType = PileRoleType::Production;
     word4C = word4CArg;
     word4E = word4EArg;
-    word52 = 0;
+    linkedObjectId = 0;
     this->RemoveFlag(ObjectFlags::OnUpdateList);
     this->AddFlag(ObjectFlags::Visible | ObjectFlags::Working);
 
@@ -114,7 +114,7 @@ int CPile::AddAmount(int count)
 {
     if (count <= 0)
         return 0;
-    int room = kCapacity - byte47 - amountByte;
+    int room = kCapacity - reservedRoomCount - amountByte;
     if (room <= 0)
         return 0;
     if (count > room)
@@ -130,7 +130,7 @@ void CPile::TakeAmount(int count)
 {
     if (count <= 0)
         return;
-    int available = (int)amountByte - (int)byte46;
+    int available = (int)amountByte - (int)claimedItemCount;
     if (available <= 0)
         return;
     if (count > available)
@@ -139,7 +139,7 @@ void CPile::TakeAmount(int count)
     CountAmount(-count, 0);
     role->CallRemoveWhenEmpty(this, 1);
     if (amountByte == 0) {
-        byte46 = 0;
+        claimedItemCount = 0;
         role->CallBaseStep(this);
     }
 }
@@ -189,20 +189,20 @@ CPile *CPile::ConstructForLoad(msvc6::IStream &stream)
     stream >> (&value);
     amountByte = (uint8_t)value;
     stream >> (&value);
-    byte46 = (uint8_t)value;
+    claimedItemCount = (uint8_t)value;
     stream >> (&value);
-    byte47 = (uint8_t)value;
+    reservedRoomCount = (uint8_t)value;
     stream >> (&value);
     roleType = static_cast<PileRoleType>(value);
     stream >> (&value);
     byte49 = (uint8_t)value;
     stream >> (&value);
-    byte4A = (uint8_t)value;
+    imageFrame = (uint8_t)value;
     stream >> (&value);
     word4C = (uint16_t)value;
     stream >> (&value);
     word4E = (uint16_t)value;
-    stream >> (&word52);
+    stream >> (&linkedObjectId);
     bool flag = false;
     stream >> (bool *)(&flag);
     flag50 = flag ? 1 : 0;
@@ -285,10 +285,10 @@ unsigned CPile::IdIfPile(unsigned id)
 unsigned CC_CDECL S4R_CPile_IdIfPile(unsigned id) { return game::simulation::CPile::IdIfPile(id); }
 
 game::simulation::CPile *CC_THISCALL S4R_CPile_Construct(game::simulation::CPile *self, int x, int y, uint8_t pileKind, int amount,
-                                                         uint8_t roleOwned, game::roles::IPileRole *role, int id, uint8_t byte4A,
+                                                         uint8_t roleOwned, game::roles::IPileRole *role, int id, uint8_t imageFrame,
                                                          uint8_t byte49, uint16_t word4C, uint16_t word4E)
 {
-    return self->Construct(x, y, pileKind, amount, roleOwned, role, id, byte4A, byte49, word4C, word4E);
+    return self->Construct(x, y, pileKind, amount, roleOwned, role, id, imageFrame, byte49, word4C, word4E);
 }
 
 game::simulation::CPile *CC_THISCALL S4R_CPile_ConstructForLoad(game::simulation::CPile *self, void *stream)
@@ -325,7 +325,7 @@ void game::simulation::CPile::WriteImageRecord(int32_t *record)
 {
     if (pileKind != 0u && pileKind < 0x2Bu && amountByte != 0u) {
         S4R_GfxGetObjectImage3b(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(record), pileKind,
-                                amountByte, byte4A); /* 0x5865A0 */
+                                amountByte, imageFrame); /* 0x5865A0 */
     } else {
         record[0] = 0;
         record[1] = 0;
@@ -364,7 +364,7 @@ void game::simulation::CPile::QueueStepSlot16(int32_t objectId)
 void game::simulation::CPile::AddFromReserve(int count)
 {
     int room = kCapacity - static_cast<int>(amountByte);
-    const int reserved = static_cast<int>(byte47);
+    const int reserved = static_cast<int>(reservedRoomCount);
     if (room < 0) {
         room = 0;
         amountByte = kCapacity;
@@ -375,7 +375,7 @@ void game::simulation::CPile::AddFromReserve(int count)
     if (n > reserved)
         n = reserved;
     if (n > 0) {
-        byte47 = static_cast<uint8_t>(byte47 - n);
+        reservedRoomCount = static_cast<uint8_t>(reservedRoomCount - n);
         amountByte = static_cast<uint8_t>(amountByte + n);
         CountAmount(n, 0);
         role->CallFamilyListStep(this, n);
@@ -388,17 +388,17 @@ void game::simulation::CPile::TakeClaimed(int count)
 {
     int n = count;
     const int amount = static_cast<int>(amountByte);
-    const int claimed = static_cast<int>(byte46);
+    const int claimed = static_cast<int>(claimedItemCount);
     if (n > amount)
         n = amount;
     if (n > claimed)
         n = claimed;
     amountByte = static_cast<uint8_t>(amountByte - n);
-    byte46 = static_cast<uint8_t>(byte46 - n);
+    claimedItemCount = static_cast<uint8_t>(claimedItemCount - n);
     CountAmount(-n, 0);
     role->CallRemoveWhenEmpty(this, 1);
     if (amountByte == 0) {
-        byte46 = 0;
+        claimedItemCount = 0;
         role->CallBaseStep(this);
     }
 }
@@ -408,11 +408,11 @@ void game::simulation::CPile::TakeClaimed(int count)
 void game::simulation::CPile::ReleaseClaimed(int count)
 {
     int n = count;
-    const int claimed = static_cast<int>(byte46);
+    const int claimed = static_cast<int>(claimedItemCount);
     if (n > claimed)
         n = claimed;
     for (; n > 0; --n) {
-        byte46 = static_cast<uint8_t>(byte46 - 1);
+        claimedItemCount = static_cast<uint8_t>(claimedItemCount - 1);
         role->CallListWhenFlagged(this);
     }
 }
@@ -421,14 +421,14 @@ void game::simulation::CPile::ReleaseClaimed(int count)
    the pile it gets (its ret 4), so this function needs no ret N. */
 void game::simulation::CPile::ReleaseReserve()
 {
-    byte47 = static_cast<uint8_t>(byte47 - 1);
+    reservedRoomCount = static_cast<uint8_t>(reservedRoomCount - 1);
     role->CallNoOpSlot8(this);
 }
 
 /* 0x41A650 (thiscall, no arguments; ret 0): see CPile.hpp */
 void game::simulation::CPile::AddReserve()
 {
-    byte47 = static_cast<uint8_t>(byte47 + 1);
+    reservedRoomCount = static_cast<uint8_t>(reservedRoomCount + 1);
     role->CallNoOpSlot7(this);
 }
 
@@ -535,11 +535,11 @@ int32_t CC_THISCALL S4R_CPile_ReturnZero(game::simulation::CPile *self, int32_t 
     return result;
 }
 
-/* 0x41A760 (thiscall, no arguments; plain ret): ((8 - amountByte) * 2 - byte47) * 4000 (the original's lea/shl chain: x5 three
+/* 0x41A760 (thiscall, no arguments; plain ret): ((8 - amountByte) * 2 - reservedRoomCount) * 4000 (the original's lea/shl chain: x5 three
    times is x125, shl 5 is x32). Both bytes are read zero-extended; the result is signed. The name is a guess. */
 int32_t game::simulation::CPile::RoomScore()
 {
-    const int32_t room = (kCapacity - static_cast<int32_t>(amountByte)) * 2 - static_cast<int32_t>(byte47);
+    const int32_t room = (kCapacity - static_cast<int32_t>(amountByte)) * 2 - static_cast<int32_t>(reservedRoomCount);
     return static_cast<int32_t>(static_cast<uint32_t>(room) * 4000u);
 }
 
@@ -556,7 +556,7 @@ bool game::simulation::CPile::HasAvailable(int32_t unused1, int32_t unused2)
 {
     (void)unused1;
     (void)unused2;
-    return amountByte > byte46;
+    return amountByte > claimedItemCount;
 }
 
 int32_t CC_THISCALL S4R_CPile_HasAvailable(game::simulation::CPile *self, int32_t unused1, int32_t unused2)
@@ -627,7 +627,7 @@ uint16_t game::simulation::CPile::ReturnWord52WhenZero(int32_t arg)
 {
     if (arg != 0)
         return 0;
-    return word52;
+    return linkedObjectId;
 }
 
 int32_t CC_THISCALL S4R_CPile_ReturnWord52WhenZero(game::simulation::CPile *self, int32_t arg)
@@ -643,16 +643,16 @@ void game::simulation::CPile::SetWord52OrRelease(int32_t skip, int32_t value)
     if (skip != 0)
         return;
     if (value > 0) {
-        word52 = static_cast<uint16_t>(value);
+        linkedObjectId = static_cast<uint16_t>(value);
         this->AddFlag(ObjectFlags::Bit5);
         return;
     }
     this->RemoveFlag(ObjectFlags::Bit5);
-    if (word52 == 0)
+    if (linkedObjectId == 0)
         return;
     ReleaseTaskLists(this);
-    const int old = word52;
-    word52 = 0;
+    const int old = linkedObjectId;
+    linkedObjectId = 0;
     role->CallSlot15(this, old);
 }
 
@@ -671,7 +671,7 @@ game::simulation::DrawRecord *game::simulation::CPile::StepAndDraw()
         reinterpret_cast<uint32_t *>(&record)[i] = 0;
     if (pileKind == 0 || pileKind >= 0x2B || amountByte == 0)
         return &record;
-    S4R_GfxGetObjectImage3(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(&record), pileKind, amountByte, byte4A);
+    S4R_GfxGetObjectImage3(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(&record), pileKind, amountByte, imageFrame);
     record.SetKindAndVisibility(static_cast<uint8_t>(kind), flags);
     return &record;
 }
@@ -686,14 +686,14 @@ void game::simulation::CPile::Dump(msvc6::OStream &os)
     os << ' '; os << 1u; os << ' ';
     os << ' '; os << static_cast<int>(pileKind); os << ' ';
     os << ' '; os << static_cast<int>(amountByte); os << ' ';
-    os << ' '; os << static_cast<int>(byte46); os << ' ';
-    os << ' '; os << static_cast<int>(byte47); os << ' ';
+    os << ' '; os << static_cast<int>(claimedItemCount); os << ' ';
+    os << ' '; os << static_cast<int>(reservedRoomCount); os << ' ';
     os << ' '; os << static_cast<int>(roleType); os << ' ';
     os << ' '; os << static_cast<int>(byte49); os << ' ';
-    os << ' '; os << static_cast<int>(byte4A); os << ' ';
+    os << ' '; os << static_cast<int>(imageFrame); os << ' ';
     os << ' '; os << static_cast<short>(word4C); os << ' ';
     os << ' '; os << static_cast<short>(word4E); os << ' ';
-    os << ' '; os << word52; os << ' ';
+    os << ' '; os << linkedObjectId; os << ' ';
     os << ' '; os.OutBoolByte(flag50); os << ' ';
     role->CallDump(&os);
 }
@@ -769,8 +769,8 @@ void game::simulation::CPile::GivePileToOwner(uint32_t ownerId)
    CreatePileRole. Both the owned flag and the role pointer are read again after each call, as in the original. */
 uint32_t game::simulation::CPile::ReplaceRole(unsigned roleType)
 {
-    if (word52 != 0) {
-        ObjectBase *const owner = CObjectList::Instance()[word52];
+    if (linkedObjectId != 0) {
+        ObjectBase *const owner = CObjectList::Instance()[linkedObjectId];
         owner->CallNotifyObjectReleased(static_cast<int>(id));
     }
     game::roles::IPileRole *const newRole = game::roles::piles::CreatePileRole(roleType);
@@ -801,7 +801,7 @@ void game::simulation::CPile::RequestProduction()
     const uint32_t count = game::map::TileRecord::At(word).EcoSector();
     if (count == 0)
         return;
-    if (amountByte <= byte46)
+    if (amountByte <= claimedItemCount)
         return;
     game::ecosector::CEcoSectorManager::Instance().slots[count]->ProducePile(this);
 }
@@ -817,7 +817,7 @@ void CC_THISCALL S4R_CPile_RequestProduction(game::simulation::CPile *self)
 void game::simulation::CPile::ReserveItems(int count)
 {
     for (int i = 0; i < count; ++i) {
-        byte46 = static_cast<uint8_t>(byte46 + 1);
+        claimedItemCount = static_cast<uint8_t>(claimedItemCount + 1);
         role->CallUnlistWhenEmpty(this);
     }
 }

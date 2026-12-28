@@ -3,7 +3,7 @@
    0x41CB90 (slot 12), 0x41CBE0 (slot 13), 0x41C9B0 (slot 16), 0x41CA00 (slot 17), 0x41C4B0 (slot 19, the scalar deleting
    destructor), 0x41CB60 (State), 0x41CB80 (Counter), 0x41CB70 (SetCounter).
    0x41C780 (slot 2), 0x41C830 (slot 3), 0x41C660 (slot 10), 0x41CC50 (slot 14), 0x41C950 (slot 15), 0x41CA50 (slot 18).
-   0x41C5A0 (slot 1, Dump: IPileRole::Dump, then ' ' 2 ' ', state, counter and field10 as int).
+   0x41C5A0 (slot 1, Dump: IPileRole::Dump, then ' ' 2 ' ', state, counter and amountTaken as int).
    Also rebuilt: the load constructor (0x41C4E0).
    The pile helpers 0x41A690, 0x41A6F0 and 0x41A790, the sector lookup 0x4202D0, 0x49AB10 and the object tables are the original's. */
 #include "game/map/TileRecord.hpp"
@@ -57,7 +57,7 @@ namespace piles {
 void CTradePileRole::Construct()
 {
     savedWord = 0;
-    field10 = 0;
+    amountTaken = 0;
     *reinterpret_cast<uintptr_t *>(this) = kVtable;
     state = 0;
     counter = 0;
@@ -74,14 +74,14 @@ void CTradePileRole::Slot4(game::simulation::CPile *pile)
 {
     if (Counter() != 0)
         return;
-    if (pile->byte47 != 0)
+    if (pile->reservedRoomCount != 0)
         return;
     if (pile->flag50 != 0) {
         S4R_RemoveFromCellList(pile, 0, 0);
         pile->flag50 = 0;
     }
     state = TRADE_STATE_0;
-    int index = pile->word52;               /* zero-extended ushort at +0x52 */
+    int index = pile->linkedObjectId;               /* zero-extended ushort at +0x52 */
     pile->pileKind = 0;                     /* mov byte [edi+0x44], 0 (the pile's kind byte is cleared here, see CPile.hpp) */
     if (index <= 0)
         return;
@@ -97,7 +97,7 @@ void CTradePileRole::Slot5(game::simulation::CPile *pile)
 {
     if (State() != TRADE_STATE_2)
         return;
-    if (PILE_VT_GETBYTE21(pile) != pile->byte46)
+    if (PILE_VT_GETBYTE21(pile) != pile->claimedItemCount)
         return;
     if (pile->flag50 == 0)
         return;
@@ -110,7 +110,7 @@ void CTradePileRole::Slot6(game::simulation::CPile *pile)
 {
     if (State() != TRADE_STATE_2)
         return;
-    if (PILE_VT_GETBYTE21(pile) != pile->byte46)
+    if (PILE_VT_GETBYTE21(pile) != pile->claimedItemCount)
         return;
     if (pile->flag50 != 0)
         return;
@@ -130,9 +130,9 @@ void CTradePileRole::Slot7(void *unused)
 void CTradePileRole::Slot8(game::simulation::CPile *pile)
 {
     int32_t current = static_cast<int32_t>(counter);
-    uint32_t byte47 = pile->byte47;
+    uint32_t reservedRoomCount = pile->reservedRoomCount;
     uint32_t got = PILE_VT_GETBYTE21(pile);
-    int32_t limit = game::simulation::CPile::kCapacity - static_cast<int32_t>(byte47) - static_cast<int32_t>(got);
+    int32_t limit = game::simulation::CPile::kCapacity - static_cast<int32_t>(reservedRoomCount) - static_cast<int32_t>(got);
     if (current < limit)
         counter = static_cast<uint32_t>(current + 1);
 }
@@ -153,11 +153,11 @@ void CTradePileRole::Slot12(game::simulation::CPile *pile, int value)
 {
     if (State() != TRADE_STATE_1)
         return;
-    if (static_cast<int>(PILE_VT_GETBYTE21(pile)) <= static_cast<int>(pile->byte46))
+    if (static_cast<int>(PILE_VT_GETBYTE21(pile)) <= static_cast<int>(pile->claimedItemCount))
         return;
     if (pile->flag50 != 0)
         return;
-    int amount = static_cast<int>(PILE_VT_GETBYTE21(pile)) - static_cast<int>(pile->byte46);
+    int amount = static_cast<int>(PILE_VT_GETBYTE21(pile)) - static_cast<int>(pile->claimedItemCount);
     S4R_AddToCellList(pile, static_cast<uint32_t>(amount), static_cast<uint32_t>(value));
     pile->flag50 = 1;
 }
@@ -166,7 +166,7 @@ void CTradePileRole::Slot12(game::simulation::CPile *pile, int value)
 uint8_t CTradePileRole::Slot13(game::simulation::CPile *pile, int value)
 {
     if (State() == TRADE_STATE_1) {
-        if (PILE_VT_GETBYTE21(pile) == pile->byte46 && pile->flag50 != 0) {
+        if (PILE_VT_GETBYTE21(pile) == pile->claimedItemCount && pile->flag50 != 0) {
             S4R_RemoveFromCellList(pile, 0, 0);
             pile->flag50 = 0;
         }
@@ -229,18 +229,18 @@ void CTradePileRole::Slot2(game::simulation::CPile *pile, uint32_t value)
 {
     uint32_t s = State();
     if (s == TRADE_STATE_1 || s == TRADE_STATE_3) {
-        game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+        game::simulation::ObjectBase *entry = ListEntry(pile->linkedObjectId);
         uint32_t result = PILE_VT_15(pile);
         static_cast<game::simulation::CBuilding *>(entry)->ReleaseToRole(result);
     }
     if (State() == TRADE_STATE_2) {
-        game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+        game::simulation::ObjectBase *entry = ListEntry(pile->linkedObjectId);
         uint32_t kindWord = entry->type;
         uint32_t result = PILE_VT_15(pile);
         game::script::CGameScriptManager *manager = game::script::CGameScriptManager::OfGameRun();
         if (manager->handlers[17].count > 0)   /* the script manager's count of event 0x11 */
             manager->FireEvent(0x11, static_cast<int32_t>(kindWord), static_cast<int32_t>(result), 1);
-        if (PILE_VT_GETBYTE21(pile) - value == static_cast<uint32_t>(pile->byte46) && pile->flag50 == 0) {
+        if (PILE_VT_GETBYTE21(pile) - value == static_cast<uint32_t>(pile->claimedItemCount) && pile->flag50 == 0) {
             S4R_AddToCellList(pile, 1, 0);
             pile->flag50 = 1;
         }
@@ -252,13 +252,13 @@ void CTradePileRole::Slot3(game::simulation::CPile *pile, uint32_t ignored)
 {
     (void)ignored;
     if (State() == TRADE_STATE_1) {
-        game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+        game::simulation::ObjectBase *entry = ListEntry(pile->linkedObjectId);
         if (entry == nullptr || static_cast<uint8_t>(entry->kind) != 8)
             entry = nullptr;                       /* a building is kind 8; the original reads +0x58 of null here and faults */
         void *object = EntryObject58(entry);
         uint32_t result = PILE_VT_15(pile);
         static_cast<game::roles::buildings::CTradingBuildingRole *>(object)->NoOpStub(result);
-        if (PILE_VT_GETBYTE21(pile) == 0 && Counter() == 0 && pile->byte47 == 0) {
+        if (PILE_VT_GETBYTE21(pile) == 0 && Counter() == 0 && pile->reservedRoomCount == 0) {
             if (pile->flag50 != 0) {
                 S4R_RemoveFromCellList(pile, 0, 0);
                 pile->flag50 = 0;
@@ -269,7 +269,7 @@ void CTradePileRole::Slot3(game::simulation::CPile *pile, uint32_t ignored)
     }
     if (state == TRADE_STATE_4) {
         if (static_cast<int32_t>(PILE_VT_GETBYTE21(pile)) <= 0) {
-            field10 = 0;
+            amountTaken = 0;
             state = TRADE_STATE_0;
             pile->pileKind = 0;
         }
@@ -284,7 +284,7 @@ void CTradePileRole::Slot10(game::simulation::CPile *pile)
         if (pile->flag50 == 0) {
             if (Counter() != 0) {
                 uint32_t sector = SectorOfCell(pile->CellIndex());
-                uint16_t index = pile->word52;
+                uint16_t index = pile->linkedObjectId;
                 game::simulation::ObjectBase *entry = ListEntry(index);
                 if (entry == nullptr || static_cast<uint8_t>(entry->kind) != 8)
                     entry = nullptr;               /* the original reads +0x14 of null here and faults */
@@ -298,10 +298,10 @@ void CTradePileRole::Slot10(game::simulation::CPile *pile)
         }
     }
     if (State() == TRADE_STATE_2) {
-        game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+        game::simulation::ObjectBase *entry = ListEntry(pile->linkedObjectId);
         if (entry != nullptr && static_cast<uint8_t>(entry->kind) == 8 && entry->type != 0x22
             && entry->HasFlag(game::simulation::ObjectFlags::Working)
-            && static_cast<int32_t>(PILE_VT_GETBYTE21(pile)) - static_cast<int32_t>(pile->byte46) >= 1) {
+            && static_cast<int32_t>(PILE_VT_GETBYTE21(pile)) - static_cast<int32_t>(pile->claimedItemCount) >= 1) {
             game::ecosector::CEcoSector *target = game::ecosector::CEcoSectorManager::Instance().slots[SectorOfCell(pile->CellIndex())];
             target->ProducePile(pile);
         }
@@ -313,7 +313,7 @@ void CTradePileRole::Slot10(game::simulation::CPile *pile)
 void CTradePileRole::Slot14(game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB)
 {
     IPileRole::ReseatInCellList(pile, cellA, cellB);
-    game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+    game::simulation::ObjectBase *entry = ListEntry(pile->linkedObjectId);
     if (entry->type == 0x22)
         static_cast<game::roles::buildings::CTradingBuildingRole *>(EntryObject58(entry))->MovePileCells(pile, cellA, cellB);
 }
@@ -341,7 +341,7 @@ uint8_t CTradePileRole::Slot18(game::simulation::CPile *pile, uint32_t value)
 {
     uint32_t result = PILE_VT_15(pile);
     uint8_t answer = static_cast<uint8_t>(game::simulation::CPile::ChangeKind(static_cast<game::simulation::CPile *>(pile), static_cast<int>(value)));
-    game::simulation::ObjectBase *entry = ListEntry(pile->word52);
+    game::simulation::ObjectBase *entry = ListEntry(pile->linkedObjectId);
     if (entry->type == 0x22)
         static_cast<game::roles::buildings::CTradingBuildingRole *>(EntryObject58(entry))->PileIndexStep(pile->id, result, value);
     else if (entry->type == 0x21)
@@ -377,22 +377,22 @@ void CTradePileRole::SetCounter(uint32_t value)
 }
 
 /* 0x41CD50 (thiscall, three stack arguments: count, index, pile; ret 0xC; returns the amount taken). The index is not read by the
-   original. A null pile returns count. Otherwise the amount is the pile's slot 10 value minus field10 (read before the call); a
-   nonpositive amount returns 0; else field10 takes the amount (or the count, when the count is the smaller) and that is returned. */
+   original. A null pile returns count. Otherwise the amount is the pile's slot 10 value minus amountTaken (read before the call); a
+   nonpositive amount returns 0; else amountTaken takes the amount (or the count, when the count is the smaller) and that is returned. */
 int32_t CTradePileRole::TakeAmountFromPile(int32_t count, int32_t index, game::simulation::ObjectBase *pile)
 {
     (void)index;
     if (pile == nullptr)
         return count;
-    const uint32_t old = field10;
+    const uint32_t old = amountTaken;
     const int32_t amount = static_cast<int32_t>(pile->CallGetHealth()) - static_cast<int32_t>(old);
     if (amount <= 0)
         return 0;
     if (amount < count) {
-        field10 = old + static_cast<uint32_t>(amount);
+        amountTaken = old + static_cast<uint32_t>(amount);
         return amount;
     }
-    field10 = old + static_cast<uint32_t>(count);
+    amountTaken = old + static_cast<uint32_t>(count);
     return count;
 }
 
@@ -401,14 +401,14 @@ int32_t CTradePileRole::TakeAmountFromPile(int32_t count, int32_t index, game::s
 void CTradePileRole::SetState(uint32_t value)
 {
     if (state == TRADE_STATE_4)
-        field10 = 0;
+        amountTaken = 0;
     state = value;
 
     if (value == TRADE_STATE_1 || value == TRADE_STATE_3) {
         game::simulation::CPile *pile = reinterpret_cast<game::simulation::CPile *>(ListEntry(savedWord));
         if (pile->flag50 != 0) {
             const uint32_t amount = PILE_VT_GETBYTE21(pile);
-            if (static_cast<int>(amount) > static_cast<int>(pile->byte46)) {
+            if (static_cast<int>(amount) > static_cast<int>(pile->claimedItemCount)) {
                 S4R_RemoveFromCellList(pile, amount, 0);
                 pile->flag50 = 0;
             }
@@ -423,21 +423,21 @@ void CTradePileRole::SetState(uint32_t value)
     }
 }
 
-/* 0x41CDA0 (thiscall, no arguments; ret 0): the field at +0x10 (field10) */
+/* 0x41CDA0 (thiscall, no arguments; ret 0): the field at +0x10 (amountTaken) */
 uint32_t CTradePileRole::Field10()
 {
-    return field10;
+    return amountTaken;
 }
 
 /* 0x41C5A0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base's dump, then ' ' 2 ' ', then
-   each of the dwords state (+0x08), counter (+0x0C) and field10 (+0x10) as a signed int, each with a space before and after */
+   each of the dwords state (+0x08), counter (+0x0C) and amountTaken (+0x10) as a signed int, each with a space before and after */
 void CTradePileRole::Dump(msvc6::OStream &os)
 {
     IPileRole::Dump(os);
     os << ' '; os << 2u; os << ' ';
     os << ' '; os << static_cast<int>(state); os << ' ';
     os << ' '; os << static_cast<int>(counter); os << ' ';
-    os << ' '; os << static_cast<int>(field10); os << ' ';
+    os << ' '; os << static_cast<int>(amountTaken); os << ' ';
 }
 
 }
@@ -617,7 +617,7 @@ game::roles::piles::CTradePileRole *game::roles::piles::CTradePileRole::Construc
     LoadBase(stream);
 
     msvc6::UnwindGuard onThrow([this] { IPileRole::SetVtableOnly(); });
-    field10 = 0;
+    amountTaken = 0;
     *reinterpret_cast<uintptr_t *>(this) = kVtable;
 
     unsigned version = 0;
@@ -631,7 +631,7 @@ game::roles::piles::CTradePileRole *game::roles::piles::CTradePileRole::Construc
     counter = static_cast<uint32_t>(value);
     if (version != 1) {
         stream >> (&value);
-        field10 = static_cast<uint32_t>(value);
+        amountTaken = static_cast<uint32_t>(value);
     }
     onThrow.Dismiss();
     return this;

@@ -39,7 +39,7 @@ public:
     void Dump(msvc6::OStream &stream);
     /* 0x430CA0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
        (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4C20, the
-       version (must be 1) and the bool flag17C. */
+       version (must be 1) and the bool enemySighted. */
     CLookoutTowerRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x425770 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Sets the vptr to
@@ -90,14 +90,14 @@ public:
 
     /* the fields after the building role's 0x178 bytes */
     uint8_t  *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
-    uint8_t   flag17C;    /* +0x17C: the state flag (0 or 1): cleared by Start and Init, set by RunState */
+    uint8_t   enemySighted;    /* +0x17C: 1 while the tower has raised the alarm for an enemy in its area: set by RunState when it raises it, cleared by Start and when no enemy is in the area */
 };
 
 /* the class adds fields to IBuildingRole (which has fields), so it is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CLookoutTowerRole, entry) == 0x178, "entry");
-static_assert(offsetof(CLookoutTowerRole, flag17C) == 0x17C, "flag17C");
+static_assert(offsetof(CLookoutTowerRole, enemySighted) == 0x17C, "enemySighted");
 #pragma clang diagnostic pop
 static_assert(sizeof(CLookoutTowerRole) == 0x180, "the lookout tower role is 0x180 bytes");
 

@@ -88,8 +88,8 @@ void CMilitaryBuildingRole::ReleaseBuffers()
     idsCap = nullptr;
     CALL_OPERATOR_DELETE(buffer19C);
     buffer19C = nullptr;
-    field1A0 = 0;
-    field1A4 = 0;
+    buffer19CEnd = 0;
+    buffer19CCap = 0;
     vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
@@ -115,19 +115,19 @@ void CMilitaryBuildingRole::Dump(msvc6::OStream &stream)
     msvc6::OStream &s = stream;
     s << (char)(' ') << (unsigned)(3) << (char)(' ');
     s << (char)(' ') << (int)count << (char)(' ');
-    s << (char)(' ') << (int)field17D << (char)(' ');
-    s << (char)(' ') << (int)field17E << (char)(' ');
-    s << (char)(' ') << (int)field17F << (char)(' ');
-    s << (char)(' ') << (int)field180 << (char)(' ');
-    s << (char)(' ') << (int)field181 << (char)(' ');
-    s << (char)(' ') << (unsigned short)field182 << (char)(' ');
-    s << (char)(' ') << (unsigned short)field184 << (char)(' ');
+    s << (char)(' ') << (int)class2SlotCounter << (char)(' ');
+    s << (char)(' ') << (int)class3ClassCounter << (char)(' ');
+    s << (char)(' ') << (int)class2ClassCounter << (char)(' ');
+    s << (char)(' ') << (int)class3Capacity << (char)(' ');
+    s << (char)(' ') << (int)class2Capacity << (char)(' ');
+    s << (char)(' ') << (unsigned short)targetSettlerId << (char)(' ');
+    s << (char)(' ') << (unsigned short)garrisonSettlerId << (char)(' ');
     s << (char)(' ') << (unsigned)field188 << (char)(' ');
-    s.OutBoolByte(field190) << (char)(' ');
-    s << (char)(' ') << (int)field194 << (char)(' ');
-    s << (char)(' ') << (int)field18C << (char)(' ');
+    s.OutBoolByte(levelActive) << (char)(' ');
+    s << (char)(' ') << (int)levelPeriod << (char)(' ');
+    s << (char)(' ') << (int)levelIndex << (char)(' ');
     {
-        int32_t n = buffer19C ? ((field1A0 - (int32_t)(uintptr_t)buffer19C) >> 1) : 0;
+        int32_t n = buffer19C ? ((buffer19CEnd - (int32_t)(uintptr_t)buffer19C) >> 1) : 0;
         s << (char)(' ') << (unsigned)n << (char)(' ');
         for (int32_t i = 0; i < n; i++)
             s << (char)(' ') << (unsigned short)((uint16_t *)buffer19C)[i] << (char)(' ');
@@ -141,15 +141,15 @@ void CMilitaryBuildingRole::Dump(msvc6::OStream &stream)
 }
 
 /* 0x432F40 (thiscall, one argument: the building; ret 4): virtual slot 4, shared with CCastleRole. The base step 0x429E00 first;
-   then, when ticks (+0x0A) is not 0 and field190 (+0x190) is set, the cycle byte (+0x167) becomes (cycle + 1) % field194 (+0x194)
+   then, when ticks (+0x0A) is not 0 and levelActive (+0x190) is set, the cycle byte (+0x167) becomes (cycle + 1) % levelPeriod (+0x194)
    (signed 32-bit remainder, stored as its low byte, as the original's idiv and `mov [esi+0x167], dl`). */
 void CMilitaryBuildingRole::BaseStep(game::simulation::CBuilding *building)
 {
     IBuildingRole::BaseStep(building);
-    if (ticks == 0 || field190 == 0)
+    if (ticks == 0 || levelActive == 0)
         return;
     const int32_t next = static_cast<int32_t>(cycle) + 1;
-    cycle = static_cast<uint8_t>(next % field194);
+    cycle = static_cast<uint8_t>(next % levelPeriod);
 }
 
 /* 0x432230 (thiscall, one argument: the object; ret 4) */
@@ -173,23 +173,23 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     obj->AddFlag(game::simulation::ClassValue(0xCu) | ObjectFlags::Bit16 | ObjectFlags::Bit17 | ObjectFlags::Bit25);
 
     count = 0;
-    field17D = 0;
-    field17E = 0;
-    field17F = 0;
-    field180 = 0;
-    field181 = 0;
-    field182 = 0;
-    field184 = 0;
-    field194 = 0;
-    field18C = 0;
-    field190 = 0;
+    class2SlotCounter = 0;
+    class3ClassCounter = 0;
+    class2ClassCounter = 0;
+    class3Capacity = 0;
+    class2Capacity = 0;
+    targetSettlerId = 0;
+    garrisonSettlerId = 0;
+    levelPeriod = 0;
+    levelIndex = 0;
+    levelActive = 0;
     field188 = 0;
 
     /* the vector at +0x198 (begin at +0x19C, end at +0x1A0): emptied */
     S4R_SUShortVector_DestroyRange(reinterpret_cast<util::SUShortVector *>(reinterpret_cast<uint8_t *>(this) + 0x198),
                                    reinterpret_cast<uint16_t *>(buffer19C),
-                                   reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(field1A0)));
-    field1A0 = static_cast<int32_t>(reinterpret_cast<uintptr_t>(buffer19C));
+                                   reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(buffer19CEnd)));
+    buffer19CEnd = static_cast<int32_t>(reinterpret_cast<uintptr_t>(buffer19C));
 
     /* the id list at +0x1A8 (begin +0x1AC, end +0x1B0): emptied the same way */
     uint8_t *const idVector = reinterpret_cast<uint8_t *>(this) + 0x1A8;
@@ -258,7 +258,7 @@ void CMilitaryBuildingRole::Slot17(int32_t unused)
 uint8_t CMilitaryBuildingRole::ReturnField180(int32_t unused)
 {
     (void)unused;
-    return field180;
+    return class3Capacity;
 }
 
 /* 0x432C00 (thiscall, one argument: the object; ret 4; slot 3). See the header. The first compare is signed (jge). */
@@ -283,12 +283,12 @@ void CMilitaryBuildingRole::Slot3(game::simulation::ObjectBase *obj)
     obj->RegisterForLogicUpdate(0x0F);
 }
 
-/* 0x433C00 (thiscall, no arguments; ret 0). The type entry (+0x178) gives the two limit bytes: +0xDE goes to field180 and +0xDD
-   to field181. */
+/* 0x433C00 (thiscall, no arguments; ret 0). The type entry (+0x178) gives the two limit bytes: +0xDE goes to class3Capacity and +0xDD
+   to class2Capacity. */
 void CMilitaryBuildingRole::LoadBytesFromEntry()
 {
-    field180 = static_cast<uint8_t *>(typeEntry)[0xDE];
-    field181 = static_cast<uint8_t *>(typeEntry)[0xDD];
+    class3Capacity = static_cast<uint8_t *>(typeEntry)[0xDE];
+    class2Capacity = static_cast<uint8_t *>(typeEntry)[0xDD];
 }
 
 /* 0x433290 (stdcall, one argument: the object; ret 4; static). The position of the object (the low word of +0x18 zero-extended,
@@ -303,22 +303,22 @@ uint8_t CMilitaryBuildingRole::AreaCheckOfObject(game::simulation::ObjectBase *o
     return S4R_AIMapCell_EnemyInArea_51CDB0(x, y, 10, 0x3Cu, player);
 }
 
-/* 0x433E40 (thiscall, no arguments; ret 0). The word field182, the byte of soundSlots[9] (+0x150) and jobs[9] (+0x94 and +0x98)
+/* 0x433E40 (thiscall, no arguments; ret 0). The word targetSettlerId, the byte of soundSlots[9] (+0x150) and jobs[9] (+0x94 and +0x98)
    are cleared, then SeekGarrisonTarget (0x433E70) runs. The original jumps there; here it is a call. */
 void CMilitaryBuildingRole::ClearField182AndRunState()
 {
-    field182 = 0;
+    targetSettlerId = 0;
     soundSlots[9].active = 0;
     jobs[9].job = 0;
     jobs[9].counter = 0;
     SeekGarrisonTarget();
 }
 
-/* 0x433E60 (thiscall, no arguments; ret 0). The word field184 is cleared, then the state code at 0x433E70 runs (see
+/* 0x433E60 (thiscall, no arguments; ret 0). The word garrisonSettlerId is cleared, then the state code at 0x433E70 runs (see
    ClearField182AndRunState). */
 void CMilitaryBuildingRole::ClearField184AndRunState()
 {
-    field184 = 0;
+    garrisonSettlerId = 0;
     SeekGarrisonTarget();
 }
 
@@ -348,7 +348,7 @@ bool CMilitaryBuildingRole::Slot11()
 /* 0x433340 (thiscall, one argument: an id; ret 4; slot 20). See the header. */
 void CMilitaryBuildingRole::Slot20(int32_t id)
 {
-    if (id == static_cast<int32_t>(field182)) {
+    if (id == static_cast<int32_t>(targetSettlerId)) {
         ClearField182AndRunState();
         return;
     }
@@ -357,9 +357,9 @@ void CMilitaryBuildingRole::Slot20(int32_t id)
         game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
         const uint32_t cls = CObjectList::Instance()[id]->FlagClass();
         if (cls == 3) {
-            field17E = static_cast<uint8_t>(field17E - 1);
+            class3ClassCounter = static_cast<uint8_t>(class3ClassCounter - 1);
         } else if (cls == 2) {
-            field17F = static_cast<uint8_t>(field17F - 1);
+            class2ClassCounter = static_cast<uint8_t>(class2ClassCounter - 1);
         }
         owner->CallNotifyObjectReleased(id);
         return;
@@ -371,10 +371,10 @@ void CMilitaryBuildingRole::Slot20(int32_t id)
         count = static_cast<uint8_t>(count - 1);
         FillReservedSlot();
     } else {
-        field17D = static_cast<uint8_t>(field17D - 1);
+        class2SlotCounter = static_cast<uint8_t>(class2SlotCounter - 1);
         RefillClassTwoSlots();
     }
-    if (id == static_cast<int32_t>(field184))
+    if (id == static_cast<int32_t>(garrisonSettlerId))
         ClearField184AndRunState();
 }
 
@@ -388,22 +388,22 @@ uint32_t CMilitaryBuildingRole::Slot23(game::simulation::ObjectBase *obj, const 
     } else if (selector == 0x13) {
         if (rec[3] < 0) {
             ReleaseBuildingObjects(static_cast<game::simulation::CBuilding *>(obj));
-            if (field17D > 0 || (field17F > 0 && count == 0)) {
-                field180 = 0;
-                field181 = 1;
-            } else if (count > 0 || field17E > 0) {
-                field180 = 1;
-                field181 = 0;
+            if (class2SlotCounter > 0 || (class2ClassCounter > 0 && count == 0)) {
+                class3Capacity = 0;
+                class2Capacity = 1;
+            } else if (count > 0 || class3ClassCounter > 0) {
+                class3Capacity = 1;
+                class2Capacity = 0;
             } else {
-                field180 = 0;
-                field181 = 0;
+                class3Capacity = 0;
+                class2Capacity = 0;
             }
         } else if (rec[2] != 0) {
-            if (field180 > 1 || (field180 == 1 && field181 > 0 && field17D > 0))
-                field180 = static_cast<uint8_t>(field180 - 1);
+            if (class3Capacity > 1 || (class3Capacity == 1 && class2Capacity > 0 && class2SlotCounter > 0))
+                class3Capacity = static_cast<uint8_t>(class3Capacity - 1);
         } else {
-            if (field181 > 1 || (field181 == 1 && field180 > 0 && count > 0))
-                field181 = static_cast<uint8_t>(field181 - 1);
+            if (class2Capacity > 1 || (class2Capacity == 1 && class3Capacity > 0 && count > 0))
+                class2Capacity = static_cast<uint8_t>(class2Capacity - 1);
         }
     }
     obj->AddFlag(ObjectFlags::EventPending);
@@ -413,7 +413,7 @@ uint32_t CMilitaryBuildingRole::Slot23(game::simulation::ObjectBase *obj, const 
 /* 0x433000 (thiscall, one argument; ret 4; slot 25). See the header. */
 void CMilitaryBuildingRole::Slot25(int32_t value)
 {
-    if (field184 != 0)
+    if (garrisonSettlerId != 0)
         ReleaseField184Target(0);
     ReleaseField182Target(static_cast<uintptr_t>(value));
     int32_t n = 0;
@@ -431,7 +431,7 @@ void CMilitaryBuildingRole::Slot25(int32_t value)
 void CMilitaryBuildingRole::Slot29(game::simulation::ObjectBase *obj)
 {
     game::statistics::CStatistic::Instance().IncrementPlayerWordE40(obj->Player());
-    if (field184 != 0)
+    if (garrisonSettlerId != 0)
         ReleaseField184Target(0);
     ReleaseField182Target(reinterpret_cast<uintptr_t>(obj));
     int32_t n = 0;
@@ -460,11 +460,11 @@ void CMilitaryBuildingRole::Slot31(game::simulation::ObjectBase *obj, int32_t id
         return;
     const uint32_t cls = other->FlagClass();
     if (cls == 3) {
-        if (field17E > 0)
-            field17E = static_cast<uint8_t>(field17E - 1);
+        if (class3ClassCounter > 0)
+            class3ClassCounter = static_cast<uint8_t>(class3ClassCounter - 1);
     } else if (cls == 2) {
-        if (field17F > 0)
-            field17F = static_cast<uint8_t>(field17F - 1);
+        if (class2ClassCounter > 0)
+            class2ClassCounter = static_cast<uint8_t>(class2ClassCounter - 1);
     }
     if (other->Player() != obj->Player()) {
         ReleaseBuildingObjects(static_cast<game::simulation::CBuilding *>(obj));
@@ -578,9 +578,9 @@ CC_THISCALL int32_t S4R_CMilitaryBuildingRole_ReturnField180(game::roles::buildi
    the arguments in the original's order: 1, time, the id, 0x10000, 0 (the slot 3 callee pops five). */
 void game::roles::buildings::CMilitaryBuildingRole::StartShield(int32_t time)
 {
-    if (field182 == 0)
+    if (targetSettlerId == 0)
         return;
-    game::simulation::ObjectBase *const shielded = game::simulation::CObjectList::Instance()[field182];
+    game::simulation::ObjectBase *const shielded = game::simulation::CObjectList::Instance()[targetSettlerId];
     shielded->RemoveFlag(game::simulation::ObjectFlags::Bit16);
     void *const sink = game::simulation::CLogic::Current()->objectAt20;
     ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))VFUNC(sink, 3))(
@@ -715,10 +715,10 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
 
     uint8_t *const listA = reinterpret_cast<uint8_t *>(0x00794279);
     uint8_t *const listB = reinterpret_cast<uint8_t *>(0x00794265);
-    /* the lists start with field181 and field180 entries of type 0xFE and value 0 */
-    for (int32_t k = 0; k < static_cast<int32_t>(field181); ++k)
+    /* the lists start with class2Capacity and class3Capacity entries of type 0xFE and value 0 */
+    for (int32_t k = 0; k < static_cast<int32_t>(class2Capacity); ++k)
         MilitarySetPair(listA, k, 0xFE, 0);
-    for (int32_t k = 0; k < static_cast<int32_t>(field180); ++k)
+    for (int32_t k = 0; k < static_cast<int32_t>(class3Capacity); ++k)
         MilitarySetPair(listB, k, 0xFE, 0);
 
     int32_t countA = 0;
@@ -748,10 +748,10 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
         }
     }
 
-    /* the tails: list A runs to field17F + field17D, list B to field17E + count, with type 0xFF and value 0 */
-    for (int32_t k = countA; k < static_cast<int32_t>(field17F) + static_cast<int32_t>(field17D); ++k)
+    /* the tails: list A runs to class2ClassCounter + class2SlotCounter, list B to class3ClassCounter + count, with type 0xFF and value 0 */
+    for (int32_t k = countA; k < static_cast<int32_t>(class2ClassCounter) + static_cast<int32_t>(class2SlotCounter); ++k)
         MilitarySetPair(listA, k, 0xFF, 0);
-    for (int32_t k = countB; k < static_cast<int32_t>(field17E) + static_cast<int32_t>(count); ++k)
+    for (int32_t k = countB; k < static_cast<int32_t>(class3ClassCounter) + static_cast<int32_t>(count); ++k)
         MilitarySetPair(listB, k, 0xFF, 0);
 
     /* the event: 0x25C when the flag's low byte is set, else 0x25A; wParam 0; lParam the record at 0x794250 */
@@ -767,14 +767,14 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
 bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
 {
     game::simulation::ObjectBase *other = CObjectList::Instance()[id];
-    if (other->Player() != obj->Player() && static_cast<uint32_t>(field184) == id) {
+    if (other->Player() != obj->Player() && static_cast<uint32_t>(garrisonSettlerId) == id) {
         /* the settler tried to turn into an enemy guard: its id is released, the trace line, and false */
         game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(id));
         BBSupportTracePrintF(1, reinterpret_cast<const char *>(0x006291E8));   /* "[MM] Settler tried to turn into enemy guard!" */
         return false;
     }
 
-    /* 0x432800: a free settler of the same owner (or any object not at the field184 id) with byte +0x1D zero goes through 0x432430 */
+    /* 0x432800: a free settler of the same owner (or any object not at the garrisonSettlerId id) with byte +0x1D zero goes through 0x432430 */
     if (byte1D == 0) {
         const bool probe = ApproachSettler(static_cast<game::simulation::CBuilding *>(obj), id);
         if (probe) {
@@ -786,7 +786,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
 
     /* 0x432831: the object of the id is read again */
     other = CObjectList::Instance()[id];
-    if (static_cast<uint32_t>(field184) == id) {
+    if (static_cast<uint32_t>(garrisonSettlerId) == id) {
         ReleaseField184Target(1);
         return true;
     }
@@ -834,7 +834,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
             }
         }
         count = static_cast<uint8_t>(count + 1);
-        field17E = static_cast<uint8_t>(field17E - 1);
+        class3ClassCounter = static_cast<uint8_t>(class3ClassCounter - 1);
     } else if (listKind == 2) {
         /* class 2: the first record with its flag byte clear and a zero id slot */
         const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);
@@ -852,8 +852,8 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
                 record += 12;
             }
         }
-        field17D = static_cast<uint8_t>(field17D + 1);
-        field17F = static_cast<uint8_t>(field17F - 1);
+        class2SlotCounter = static_cast<uint8_t>(class2SlotCounter + 1);
+        class2ClassCounter = static_cast<uint8_t>(class2ClassCounter - 1);
     }
     return true;
 }
@@ -878,7 +878,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
                                                                 game::simulation::DrawRecord &record)
 {
     constexpr uintptr_t GARRISON_IMAGES = 0x00628E60;  /* [race][type][5] */
-    constexpr game::simulation::ObjectFlags FLAG_NO_EXTRA_STEP = game::simulation::ObjectFlags::Bit16;  /* of the object of field182; meaning not known */
+    constexpr game::simulation::ObjectFlags FLAG_NO_EXTRA_STEP = game::simulation::ObjectFlags::Bit16;  /* of the object of targetSettlerId; meaning not known */
     constexpr uint16_t  TYPE_SECOND = 0x2F, TYPE_THIRD = 0x30; /* the other military types count as the first */
     constexpr uint32_t  DRAW_FLAGS = 9;
     constexpr size_t    ENTRY_FLAG_X = 0x2C, ENTRY_FLAG_Y = 0x30; /* of the building type record */
@@ -887,17 +887,17 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
 
     if (soundSlots[9].active != 0) {
         jobs[9].job = soundSlots[9].job;
-        if (game::simulation::CObjectList::Instance()[field182]->HasNoFlag(FLAG_NO_EXTRA_STEP))
+        if (game::simulation::CObjectList::Instance()[targetSettlerId]->HasNoFlag(FLAG_NO_EXTRA_STEP))
             ++jobs[9].job;
     }
     RunBaseStep(building);
     GetBuildingImage(resources::CGfxManager::Current(), &record, race, building.type, DRAW_FLAGS, &jobs[0]);
     StorePlayerColour(record, building.Player());
 
-    if (field190 != 0) {
+    if (levelActive != 0) {
         const uint32_t typeIndex = building.type == TYPE_SECOND ? 1u : building.type == TYPE_THIRD ? 2u : 0u;
         const GarrisonImage *entry = reinterpret_cast<const GarrisonImage *>(GARRISON_IMAGES) + 5 * (3 * static_cast<unsigned>(race) + typeIndex);
-        for (int32_t i = 0; i < field18C && entry->id != 0; ++i, ++entry) {
+        for (int32_t i = 0; i < levelIndex && entry->id != 0; ++i, ++entry) {
             uintptr_t image[2] = {0, 0};
             S4R_GfxGetResourceImage(resources::CGfxManager::Current(), image, entry->id, 0, cycle);
             record.levels[i].image[0] = image[0];
@@ -912,7 +912,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
     game::simulation::DrawRecord::TargetImage *place = record.targets;
     for (uint32_t i = 0; idsBegin != nullptr && i < static_cast<uint32_t>(idsEnd - idsBegin); ++i, ++place) {
         const uint16_t id = idsBegin[i];
-        if (id != 0 && id != field184)
+        if (id != 0 && id != garrisonSettlerId)
             static_cast<game::simulation::CSettler *>(game::simulation::CObjectList::Instance()[id])->StoreTargetImage(place);
     }
 
@@ -1176,10 +1176,10 @@ void game::roles::buildings::CMilitaryBuildingRole::UpdateTerritory(int32_t x, i
 void game::roles::buildings::CMilitaryBuildingRole::ReleaseField182Target(uintptr_t unused)
 {
     (void)unused;
-    const uint32_t id = field182;
+    const uint32_t id = targetSettlerId;
     if (id == 0)
         return;
-    field182 = 0;
+    targetSettlerId = 0;
     soundSlots[9].active = 0;
     jobs[9].job = 0;
     jobs[9].counter = 0;
@@ -1195,9 +1195,9 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseField182Target(uintpt
 void game::roles::buildings::CMilitaryBuildingRole::ArmField182Target(uintptr_t unused)
 {
     (void)unused;
-    if (field182 == 0)
+    if (targetSettlerId == 0)
         return;
-    game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[field182];
+    game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[targetSettlerId];
     target->AddFlag(ObjectFlags::Bit16);
     const uint32_t job = soundSlots[9].job;
     soundSlots[9].active = 1;
@@ -1247,7 +1247,7 @@ void game::roles::buildings::CMilitaryBuildingRole::AssignField182Target(game::s
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const uint32_t player = building->Player();
     const uint16_t found = static_cast<uint16_t>(game::simulation::CSettlers::Instance().CreateDoorSettler(x, y, player));
-    field182 = found;
+    targetSettlerId = found;
     game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[found];
     void *const role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(role, 12))(role, static_cast<uint32_t>(ownerId));
@@ -1317,7 +1317,7 @@ void game::roles::buildings::CMilitaryBuildingRole::RefillClassTwoSlots()
 /* 0x432710 (thiscall, one argument: a flag byte; ret 4). See the header. */
 void game::roles::buildings::CMilitaryBuildingRole::ReleaseField184Target(uint8_t flag)
 {
-    game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[field184];
+    game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[garrisonSettlerId];
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
     target->CallUnregisterAndHold();
     ((void (CC_THISCALL *)(void *))VFUNC(target, 26))(target);
@@ -1325,7 +1325,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseField184Target(uint8_
     game::roles::GoalTable::SendOwnGoal(target);
     target->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     AssignSlot(target, -1, -1, 0);
-    field184 = 0;
+    garrisonSettlerId = 0;
     if (flag != 0)
         AssignField182Target(static_cast<game::simulation::CBuilding *>(owner), 0);
 }
@@ -1337,11 +1337,11 @@ void game::roles::buildings::CMilitaryBuildingRole::ReconcileGarrison(game::simu
         return;
     int32_t index = -1;
     bool first = false;
-    if (field17D > field181) {
+    if (class2SlotCounter > class2Capacity) {
         index = FindGarrisonSlot(0, 1);
         first = index >= 0;
     }
-    if (!first && count > field180)
+    if (!first && count > class3Capacity)
         index = FindGarrisonSlot(1, 1);
     if (index < 0)
         return;
@@ -1397,7 +1397,7 @@ int32_t game::roles::buildings::CMilitaryBuildingRole::AssignSlot(game::simulati
 }
 
 /* 0x432AE0 (thiscall, two arguments: a value and an unused argument; ret 8). The name is a guess. The jump table at 0x432BE4 has
-   five cases (field18C - 1 unsigned: 0 to 4) and a default; each gives the low and the high limit (before the factor). */
+   five cases (levelIndex - 1 unsigned: 0 to 4) and a default; each gives the low and the high limit (before the factor). */
 void game::roles::buildings::CMilitaryBuildingRole::AdjustLevel(int32_t value, int32_t unused)
 {
     (void)unused;
@@ -1406,7 +1406,7 @@ void game::roles::buildings::CMilitaryBuildingRole::AdjustLevel(int32_t value, i
     const int32_t level100 = static_cast<int32_t>(static_cast<uint32_t>(value) * 100u);
     int32_t low = 0x50;
     int32_t high = 0x64;
-    switch (static_cast<uint32_t>(field18C - 1)) {
+    switch (static_cast<uint32_t>(levelIndex - 1)) {
     case 0: low = 0x41; high = 0x64; break;
     case 1: low = 0x32; high = 0x50; break;
     case 2: low = 0x23; high = 0x41; break;
@@ -1415,22 +1415,22 @@ void game::roles::buildings::CMilitaryBuildingRole::AdjustLevel(int32_t value, i
     default: break;
     }
     if (level100 < low * factor)
-        ++field18C;
+        ++levelIndex;
     if (level100 >= high * factor)
-        --field18C;
-    if (field190 == 0 && field18C != 0) {
-        field190 = 1;
-        field194 = static_cast<int32_t>(S4R_GfxResourceFrames(resources::CGfxManager::Current(), 0x4Fu));
+        --levelIndex;
+    if (levelActive == 0 && levelIndex != 0) {
+        levelActive = 1;
+        levelPeriod = static_cast<int32_t>(S4R_GfxResourceFrames(resources::CGfxManager::Current(), 0x4Fu));
         cycle = 0;
         level = 0;
     }
     if (level100 >= 100 * factor) {
-        field190 = 0;
-        field18C = 0;
+        levelActive = 0;
+        levelIndex = 0;
     }
 }
 
-/* 0x434680 (thiscall, two arguments: a record flag and a flag that skips field184; ret 8; returns the index or -1). The name is a
+/* 0x434680 (thiscall, two arguments: a record flag and a flag that skips garrisonSettlerId; ret 8; returns the index or -1). The name is a
    guess. Walks the id list from its last index (the count is the byte count over 2) down to 0. */
 int32_t game::roles::buildings::CMilitaryBuildingRole::FindGarrisonSlot(uint8_t recordFlag, uint8_t skipField184)
 {
@@ -1440,7 +1440,7 @@ int32_t game::roles::buildings::CMilitaryBuildingRole::FindGarrisonSlot(uint8_t 
         count = static_cast<int32_t>(idsEnd - idsBegin);
     for (int32_t i = count - 1; i >= 0; --i) {
         if (entry[0xE9 + 12 * i] == recordFlag && idsBegin[i] != 0) {
-            if (skipField184 == 0 || idsBegin[i] != field184)
+            if (skipField184 == 0 || idsBegin[i] != garrisonSettlerId)
                 return i;
         }
     }
@@ -1452,36 +1452,36 @@ int32_t game::roles::buildings::CMilitaryBuildingRole::FindGarrisonSlot(uint8_t 
 void game::roles::buildings::CMilitaryBuildingRole::UpdateGarrisonCounters(game::simulation::ObjectBase *obj)
 {
     const uint32_t id = ownerId;
-    const bool c1 = (static_cast<int32_t>(count) + field17D) == 0;
-    const bool b1 = (static_cast<int32_t>(field17E) + field17F) == 0;
-    const bool b2 = (static_cast<int32_t>(field180) + field181) == 0;
+    const bool c1 = (static_cast<int32_t>(count) + class2SlotCounter) == 0;
+    const bool b1 = (static_cast<int32_t>(class3ClassCounter) + class2ClassCounter) == 0;
+    const bool b2 = (static_cast<int32_t>(class3Capacity) + class2Capacity) == 0;
     const bool bl = b1 && b2 && c1;
-    if ((static_cast<int32_t>(field17F) + field17D < field181) || bl) {
+    if ((static_cast<int32_t>(class2ClassCounter) + class2SlotCounter < class2Capacity) || bl) {
         const bool fail = SettlerTableCheck(id, 2) != 0 || SettlerTableCheckPair(id, 0x1F, 0x14) != 0
             || SettlerTableCheckPair(id, 0x1E, 0x14) != 0 || SettlerTableCheckPair(id, 0x1D, 0x14) != 0
             || SettlerTableCheckPair(id, 0x1F, 0x28) != 0 || SettlerTableCheckPair(id, 0x1E, 0x28) != 0
             || SettlerTableCheckPair(id, 0x1D, 0x28) != 0 || SettlerTableCheckPair(id, 0x1F, 0x50) != 0
             || SettlerTableCheckPair(id, 0x1E, 0x50) != 0 || SettlerTableCheckPair(id, 0x1D, 0x50) != 0;
         if (fail) {
-            ++field17F;
+            ++class2ClassCounter;
             if (bl)
-                field181 = 1;
+                class2Capacity = 1;
         }
     }
-    const bool bl2 = (field17F == 0) && bl;
-    if ((static_cast<int32_t>(field17E) + count < field180) || bl2) {
+    const bool bl2 = (class2ClassCounter == 0) && bl;
+    if ((static_cast<int32_t>(class3ClassCounter) + count < class3Capacity) || bl2) {
         const bool fail2 = SettlerTableCheck(id, 3) != 0 || SettlerTableCheckPair(id, 0x22, 0x14) != 0
             || SettlerTableCheckPair(id, 0x21, 0x14) != 0 || SettlerTableCheckPair(id, 0x20, 0x14) != 0
             || SettlerTableCheckPair(id, 0x22, 0x28) != 0 || SettlerTableCheckPair(id, 0x21, 0x28) != 0
             || SettlerTableCheckPair(id, 0x20, 0x28) != 0 || SettlerTableCheckPair(id, 0x22, 0x50) != 0
             || SettlerTableCheckPair(id, 0x21, 0x50) != 0 || SettlerTableCheckPair(id, 0x20, 0x50) != 0;
         if (fail2) {
-            ++field17E;
+            ++class3ClassCounter;
             if (bl2)
-                field180 = 1;
+                class3Capacity = 1;
         }
     }
-    if (c1 && (static_cast<int32_t>(field17F) + field17E == 0)) {
+    if (c1 && (static_cast<int32_t>(class2ClassCounter) + class3ClassCounter == 0)) {
         if (static_cast<uint32_t>(obj->Player()) == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer())) {
             const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
             const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
@@ -1492,7 +1492,7 @@ void game::roles::buildings::CMilitaryBuildingRole::UpdateGarrisonCounters(game:
 }
 
 /* 0x433E70 (thiscall, no arguments; ret 0). The name is a guess. Two searches of the id list (the records with flag 0 first, then
-   the records with flag 1, which also clear field17C when nothing is found) pick the id and the index; field184 takes the id.
+   the records with flag 1, which also clear field17C when nothing is found) pick the id and the index; garrisonSettlerId takes the id.
    Phase B (an id found) sends the object of the id to the free direction (AssignSlot with flag 1). Phase A (no id) walks the
    NeighbourWalk cells around the owner's point48 and takes the first settler of class 2 or 3 with the flag 0x2000 whose player
    bit is in the owner's word at 0x807724. The walk object and the cell reads follow the original's frame. See the header. */
@@ -1513,7 +1513,7 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
         }
     }
     if (!found) {
-        field17D = 0;
+        class2SlotCounter = 0;
         for (int32_t i = limit - 1; i >= 0; --i) {
             if (entry[0xE9 + 12 * i] != 0 && idsBegin[i] > 0) {
                 id = idsBegin[i];
@@ -1525,7 +1525,7 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
         if (!found)
             count = 0;
     }
-    field184 = static_cast<uint16_t>(id);
+    garrisonSettlerId = static_cast<uint16_t>(id);
 
     game::simulation::CBuilding *const building = static_cast<game::simulation::CBuilding *>(owner);
     const int32_t point48 = building->point48;
@@ -1585,8 +1585,8 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
         }
         AssignField182Target(building, 1);
         ReleaseBuildingObjects(building);
-        field180 = 0;
-        field181 = 0;
+        class3Capacity = 0;
+        class2Capacity = 0;
         TryReservePlace(static_cast<int32_t>(cls), 0);
         game::simulation::CSettlers::ReleaseSettlerToBuilding(ownerId, settlerId);
         return;
@@ -1606,8 +1606,8 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseBuildingObjects(game:
     event.data2 = 0;
     building->objects.NotifyEach(reinterpret_cast<uint32_t>(&event));
     game::simulation::NotifyObjectIdsAndClear(&building->objects);
-    field17E = 0;
-    field17F = 0;
+    class3ClassCounter = 0;
+    class2ClassCounter = 0;
 }
 
 /* 0x433180 (thiscall, two arguments: the class and the flag byte; ret 8; bool in al). See the header. */
@@ -1616,21 +1616,21 @@ bool game::roles::buildings::CMilitaryBuildingRole::TryReservePlace(int32_t cls,
     const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
     if (cls == 3) {
         const int32_t limit = entry[0xDE];
-        if (field180 >= limit || static_cast<int32_t>(count) + field17E >= limit)
+        if (class3Capacity >= limit || static_cast<int32_t>(count) + class3ClassCounter >= limit)
             return false;
         if (testOnly == 0) {
-            field180 = static_cast<uint8_t>(field180 + 1);
-            field17E = static_cast<uint8_t>(field17E + 1);
+            class3Capacity = static_cast<uint8_t>(class3Capacity + 1);
+            class3ClassCounter = static_cast<uint8_t>(class3ClassCounter + 1);
         }
         return true;
     }
     if (cls == 2) {
         const int32_t limit = entry[0xDD];
-        if (field181 >= limit || static_cast<int32_t>(field17D) + field17F >= limit)
+        if (class2Capacity >= limit || static_cast<int32_t>(class2SlotCounter) + class2ClassCounter >= limit)
             return false;
         if (testOnly == 0) {
-            field181 = static_cast<uint8_t>(field181 + 1);
-            field17F = static_cast<uint8_t>(field17F + 1);
+            class2Capacity = static_cast<uint8_t>(class2Capacity + 1);
+            class2ClassCounter = static_cast<uint8_t>(class2ClassCounter + 1);
         }
         return true;
     }
@@ -1643,7 +1643,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseIdToSettler(game::sim
     const uint16_t id = idsBegin[index];
     idsBegin[index] = 0;
     if (static_cast<const uint8_t *>(typeEntry)[0xE9 + 12 * index] == 0)
-        field17D = static_cast<uint8_t>(field17D - 1);
+        class2SlotCounter = static_cast<uint8_t>(class2SlotCounter - 1);
     else
         count = static_cast<uint8_t>(count - 1);
 
@@ -1844,8 +1844,8 @@ game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitary
     msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
     ctorFlag = 0; /* the uninitialized allocator byte of the buffer vector; never read */
     buffer19C = nullptr;
-    field1A0 = 0;
-    field1A4 = 0;
+    buffer19CEnd = 0;
+    buffer19CCap = 0;
     ctorFlag2 = 0; /* the uninitialized allocator byte of the id vector; never read */
     idsBegin = nullptr;
     idsEnd = nullptr;
@@ -1853,8 +1853,8 @@ game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitary
     msvc6::UnwindGuard onBuffer([this] {
         CALL_OPERATOR_DELETE(buffer19C);
         buffer19C = nullptr;
-        field1A0 = 0;
-        field1A4 = 0;
+        buffer19CEnd = 0;
+        buffer19CCap = 0;
     });
     msvc6::UnwindGuard onIds([this] {
         CALL_OPERATOR_DELETE((void *)idsBegin);
@@ -1873,17 +1873,17 @@ game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitary
     stream >> (&value);
     count = static_cast<uint8_t>(value);
     stream >> (&value);
-    field17D = static_cast<uint8_t>(value);
+    class2SlotCounter = static_cast<uint8_t>(value);
     stream >> (&value);
-    field17E = static_cast<uint8_t>(value);
+    class3ClassCounter = static_cast<uint8_t>(value);
     stream >> (&value);
-    field17F = static_cast<uint8_t>(value);
+    class2ClassCounter = static_cast<uint8_t>(value);
     stream >> (&value);
-    field180 = static_cast<uint8_t>(value);
+    class3Capacity = static_cast<uint8_t>(value);
     stream >> (&value);
-    field181 = static_cast<uint8_t>(value);
-    stream >> (&field182);
-    stream >> (&field184);
+    class2Capacity = static_cast<uint8_t>(value);
+    stream >> (&targetSettlerId);
+    stream >> (&garrisonSettlerId);
 
     if (version >= 2) {
         unsigned dword = 0;
@@ -1893,9 +1893,9 @@ game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitary
     if (version >= 3) {
         bool flag = false;
         stream >> (&flag);
-        field190 = flag ? 1 : 0;
-        stream >> (&field194);
-        stream >> (&field18C);
+        levelActive = flag ? 1 : 0;
+        stream >> (&levelPeriod);
+        stream >> (&levelIndex);
     }
 
     unsigned n1 = 0;

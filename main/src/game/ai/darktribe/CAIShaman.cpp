@@ -199,7 +199,7 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
         int32_t dx = pos.X() - x0;
         int32_t dy = pos.Y() - y0;
         int32_t distance = game::map::HexDistance(dx, dy);
-        if (distance < bestDistance && cur->amountByte > cur->byte46) {
+        if (distance < bestDistance && cur->amountByte > cur->claimedItemCount) {
             bestDistance = distance;
             found = cur->id;
         }

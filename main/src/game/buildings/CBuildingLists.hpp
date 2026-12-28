@@ -49,7 +49,7 @@ struct CBuildingLists {
     uint32_t         first[kPlayers][kBuildingTypes];         /* +0x1C: object id of the first building, 0 none */
     BuildingCount    counts[kPlayers][kBuildingTypes];        /* +0xBC8 */
     uint32_t         cursor[kPlayers][kBuildingTypes];        /* +0x2320: the building 0x426090 returned last (round robin) */
-    uint8_t          flag2ECC;                                /* +0x2ECC: 1 while 0x426AD0 runs; read at 0x43247F */
+    uint8_t          chunkRecordsLoading;                                /* +0x2ECC: 1 while LoadChunkRecords (0x426AD0) runs, cleared by Construct (0x423E30); read at 0x43247F */
     BuildingSiteGrid siteGrids[kPlayers][kSitesPerPlayer];    /* +0x2ECD */
     uint8_t          scratchHeights[32][32];                  /* +0x467DB: the wanted heights of a new site (0x426D90) */
     uint8_t          scratchMarks[32][32];                    /* +0x46BDB: the marks of the same square (0x426D90; 0x64 or 0) */
@@ -144,7 +144,7 @@ struct CBuildingLists {
     static void FreeBlock(void *block);
 
     /* 0x423EA0 (thiscall, no arguments; ret 0): clears buildingCount, first, counts, cursor, the site grids, the scratch grids
-       and the manakopter hall records. The pool and flag2ECC are not touched, as in the original. */
+       and the manakopter hall records. The pool and chunkRecordsLoading are not touched, as in the original. */
     void Clear();
     /* 0x424360 (thiscall, one stack argument: the map file; ret 4): loads the "BUILDINGS" chunks (0xA2 and 0xB6) of a save
        (CBuildingLists_Load.cpp). */
@@ -159,7 +159,7 @@ static_assert(offsetof(CBuildingLists, buildingCount) == 0x18, "buildingCount");
 static_assert(offsetof(CBuildingLists, first) == 0x1C, "first");
 static_assert(offsetof(CBuildingLists, counts) == 0xBC8, "counts");
 static_assert(offsetof(CBuildingLists, cursor) == 0x2320, "cursor");
-static_assert(offsetof(CBuildingLists, flag2ECC) == 0x2ECC, "flag2ECC");
+static_assert(offsetof(CBuildingLists, chunkRecordsLoading) == 0x2ECC, "chunkRecordsLoading");
 static_assert(offsetof(CBuildingLists, siteGrids) == 0x2ECD, "siteGrids");
 static_assert(offsetof(CBuildingLists, scratchHeights) == 0x467DB, "scratchHeights");
 static_assert(offsetof(CBuildingLists, scratchMarks) == 0x46BDB, "scratchMarks");

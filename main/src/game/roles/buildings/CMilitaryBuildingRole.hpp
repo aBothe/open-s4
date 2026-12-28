@@ -46,9 +46,9 @@ public:
     };
 
     /* 0x432CA0 (thiscall, two arguments: the building and the draw record; ret 8): virtual slot 5. The job 9 counter is
-       taken from its sound entry (one more while the object of field182 lacks flag 0x10000), the step runs, and the image
-       is drawn with flags 9. Then: the owner colour; when field190 is set, the first field18C images of the table for the
-       race and type; the images of the garrison, one target place each (a zero id and the word field184 leave the place
+       taken from its sound entry (one more while the object of targetSettlerId lacks flag 0x10000), the step runs, and the image
+       is drawn with flags 9. Then: the owner colour; when levelActive is set, the first levelIndex images of the table for the
+       race and type; the images of the garrison, one target place each (a zero id and the word garrisonSettlerId leave the place
        empty); and, when byte1D is set, the image by race, the flag place from the type record and the owner's image. */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
@@ -91,8 +91,8 @@ public:
 
     /* 0x432F40 (thiscall, one argument: the building; ret 4): virtual slot 4, shared with CCastleRole (the slot's base is
        IBuildingRole::BaseStep, 0x429E00, called here as a member). Calls the base step, then when ticks (+0x0A) is not 0 and
-       field190 (+0x190) is set, cycle (+0x167) becomes (cycle + 1) % field194 (+0x194), signed, stored as its low byte.
-       A zero field194 divides by zero, as the original does. The +0x190 and +0x194 names are this class's; CCastleRole's
+       levelActive (+0x190) is set, cycle (+0x167) becomes (cycle + 1) % levelPeriod (+0x194), signed, stored as its low byte.
+       A zero levelPeriod divides by zero, as the original does. The +0x190 and +0x194 names are this class's; CCastleRole's
        layout at those offsets is not checked. */
     void BaseStep(game::simulation::CBuilding *building);
 
@@ -108,11 +108,11 @@ public:
        The name is a guess from the slot. */
     void Slot17(int32_t unused);
 
-    /* 0x433271 (thiscall, one argument, unused; ret 4): returns the byte at +0x180 (field180), zero-extended. The argument is not
+    /* 0x433271 (thiscall, one argument, unused; ret 4): returns the byte at +0x180 (class3Capacity), zero-extended. The argument is not
        read. The name is a guess. */
     uint8_t ReturnField180(int32_t unused);
 
-    /* 0x433260 (thiscall, one argument: the index; ret 4; eax result): index 2 returns the byte at +0x181 (field181), index 3 returns
+    /* 0x433260 (thiscall, one argument: the index; ret 4; eax result): index 2 returns the byte at +0x181 (class2Capacity), index 3 returns
        ReturnField180 (0x433271, the same byte at +0x180); any other index returns 0. The name is a guess from the two bytes. */
     uint32_t ReturnFieldByIndex(int32_t index);
 
@@ -123,8 +123,8 @@ public:
        logic update with 0xF. The 10 is pushed before the slot 10 call (which takes no argument), so it is the second argument. */
     void Slot3(game::simulation::ObjectBase *obj);
 
-    /* 0x434860 (thiscall, one argument: the time; ret 4; not virtual): the shield of the building whose object id is field182.
-       Nothing when field182 is 0. Otherwise the object loses the flag 0x10000 (Bit16), then the logic's object at +0x20 (CLogic
+    /* 0x434860 (thiscall, one argument: the time; ret 4; not virtual): the shield of the building whose object id is targetSettlerId.
+       Nothing when targetSettlerId is 0. Otherwise the object loses the flag 0x10000 (Bit16), then the logic's object at +0x20 (CLogic
        objectAt20) gets the message (1, time, the object's id (+0x08), 0x10000, 0) through its virtual slot 3. Called by
        PriestSpellCast::ShieldMilitaryBuildings. The name is a guess. */
     void StartShield(int32_t time);
@@ -187,18 +187,18 @@ public:
        the byte at +0x21 is above the count, 0x432AE0 is called with the difference and the flag 0. The name is a guess. */
     int32_t Slot27(int32_t size);
 
-    /* 0x433C00 (thiscall, no arguments; ret 0): copies the type entry's bytes +0xDE and +0xDD into field180 and field181 */
+    /* 0x433C00 (thiscall, no arguments; ret 0): copies the type entry's bytes +0xDE and +0xDD into class3Capacity and class2Capacity */
     void LoadBytesFromEntry();
 
     /* 0x433290 (stdcall, one argument: the object; ret 4; static): the area check of the object (0x51CDB0, cdecl, with x (the low
        word of the position), y (the high word, signed), 10, 0x3C and the owner's player). Its answer is in al. Called by Slot10. */
     static uint8_t AreaCheckOfObject(game::simulation::ObjectBase *obj);
 
-    /* 0x433E40 (thiscall, no arguments; ret 0): clears the word field182, the byte of soundSlots[9] (+0x150), and jobs[9] (+0x94 and
+    /* 0x433E40 (thiscall, no arguments; ret 0): clears the word targetSettlerId, the byte of soundSlots[9] (+0x150), and jobs[9] (+0x94 and
        +0x98), then runs SeekGarrisonTarget (0x433E70; a jump in the original, a call here). Called by Slot20. */
     void ClearField182AndRunState();
 
-    /* 0x433E60 (thiscall, no arguments; ret 0): clears the word field184, then runs SeekGarrisonTarget (0x433E70; a jump in
+    /* 0x433E60 (thiscall, no arguments; ret 0): clears the word garrisonSettlerId, then runs SeekGarrisonTarget (0x433E70; a jump in
        the original, a call here). Called by Slot20. */
     void ClearField184AndRunState();
 
@@ -206,12 +206,12 @@ public:
        end +0x1B0), or -1. An id of zero or less gives -1 at once (a signed test). Called by Slot20. */
     int32_t GarrisonIndexOf(int32_t id);
 
-    /* 0x433DA0 (thiscall, one argument, not read; ret 4): clears the word field182 and the sound slot 9 / job 9 fields, then the
-       object of field182 loses the flag 0x100, its role gets slot 12 with 0, and the object manager kills the id (0x476070, with 0).
+    /* 0x433DA0 (thiscall, one argument, not read; ret 4): clears the word targetSettlerId and the sound slot 9 / job 9 fields, then the
+       object of targetSettlerId loses the flag 0x100, its role gets slot 12 with 0, and the object manager kills the id (0x476070, with 0).
        The name is a guess. */
     void ReleaseField182Target(uintptr_t unused);
 
-    /* 0x433E00 (thiscall, one argument, not read; ret 4): when field182 is set, the object of field182 gets the flag 0x10000, the
+    /* 0x433E00 (thiscall, one argument, not read; ret 4): when targetSettlerId is set, the object of targetSettlerId gets the flag 0x10000, the
        sound slot 9 is set active with its job (+0x154) and job 9's counter is zeroed. The name is a guess. */
     void ArmField182Target(uintptr_t unused);
 
@@ -223,7 +223,7 @@ public:
 
     /* 0x433CF0 (thiscall, two arguments: the building and the flag; ret 8): the building's point48 (+0x48: the low word, zero-extended,
        and the high word, signed) and its owner's player (Player()) go to 0x455420 (thiscall on the settler table at 0x72C450, the answer is a word),
-       which becomes field182. That object's role gets slot 12 with the owner's id (ownerId). Then, with flag 0, its flags gain
+       which becomes targetSettlerId. That object's role gets slot 12 with the owner's id (ownerId). Then, with flag 0, its flags gain
        0x10000 and sound slot 9 is set active with its job (+0x154) and job 9's counter zeroed; otherwise its flags lose 0x30000 and
        the slot 9 / job 9 fields are cleared. The name is a guess. */
     void AssignField182Target(game::simulation::CBuilding *building, uint8_t flag);
@@ -234,14 +234,14 @@ public:
        slot among the first limit words, the new index gets the id, and 0x4329F0 runs with (object, index, -1, 0). The name is a guess. */
     void RefillClassTwoSlots();
 
-    /* 0x432710 (thiscall, one argument: a flag byte; ret 4): the object of field184 gets its virtual slot 14 and 26 (no arguments),
+    /* 0x432710 (thiscall, one argument: a flag byte; ret 4): the object of garrisonSettlerId gets its virtual slot 14 and 26 (no arguments),
        ObjectBase::UnregisterFromLogicUpdate, GoalTable::SendOwnGoal, its flags lose 0x30000, 0x4329F0 runs with (object, -1, -1, 0), and
-       field184 is zeroed. When the flag is nonzero, the owner object (ownerId) goes to AssignField182Target with flag 0. The name is a guess. */
+       garrisonSettlerId is zeroed. When the flag is nonzero, the owner object (ownerId) goes to AssignField182Target with flag 0. The name is a guess. */
     void ReleaseField184Target(uint8_t flag);
 
     /* 0x4332C0 (thiscall, one argument: the object; ret 4): returns when AreaCheckOfObject (0x433290) answers nonzero. Else the counters
-       field17D against field181 (unsigned): when field17D is larger, 0x434680 (thiscall, args 0 and 1) gives an index, and that
-       index counts as found when it is 0 or more. When it is not found and the count +0x17C is above field180, 0x434680 (args 1 and 1)
+       class2SlotCounter against class2Capacity (unsigned): when class2SlotCounter is larger, 0x434680 (thiscall, args 0 and 1) gives an index, and that
+       index counts as found when it is 0 or more. When it is not found and the count +0x17C is above class3Capacity, 0x434680 (args 1 and 1)
        gives the index. A negative index returns. Else 0x4335C0 runs with (object, index); then, when the first branch found, 0x4337C0
        (RefillClassTwoSlots) runs, otherwise 0x4336F0 (FillReservedSlot). The name is a guess. */
     void ReconcileGarrison(game::simulation::ObjectBase *obj);
@@ -256,37 +256,37 @@ public:
     int32_t AssignSlot(game::simulation::ObjectBase *obj, int32_t index, int32_t mode, uint8_t flag);
 
     /* 0x432AE0 (thiscall, two arguments: a value and an unused argument; ret 8). The name is a guess. The value times 100 is
-       compared with the level limits of the table for field18C (five cases and a default, from the jump table at 0x432BE4):
-       below the lower limit, field18C goes up; at or above the upper limit, it goes down. The limits are multiplied by the
-       entry's byte +0x1F4. When field190 is zero and field18C is not, field190 is set, field194 gets 0x586810 (resource 0x4F)
-       and the level and the cycle are zeroed. At or above 100 times the factor, field190 and field18C are zeroed. */
+       compared with the level limits of the table for levelIndex (five cases and a default, from the jump table at 0x432BE4):
+       below the lower limit, levelIndex goes up; at or above the upper limit, it goes down. The limits are multiplied by the
+       entry's byte +0x1F4. When levelActive is zero and levelIndex is not, levelActive is set, levelPeriod gets 0x586810 (resource 0x4F)
+       and the level and the cycle are zeroed. At or above 100 times the factor, levelActive and levelIndex are zeroed. */
     void AdjustLevel(int32_t value, int32_t unused);
 
-    /* 0x434680 (thiscall, two arguments: a record flag and a flag that skips field184; ret 8; returns int32). The name is a guess.
+    /* 0x434680 (thiscall, two arguments: a record flag and a flag that skips garrisonSettlerId; ret 8; returns int32). The name is a guess.
        From the end of the id list down to index 0: the first index whose record flag (+0xE9, 12-byte records) equals the first
-       argument and whose id is nonzero, and, when the second argument is nonzero, whose id is not field184. Else -1. */
+       argument and whose id is nonzero, and, when the second argument is nonzero, whose id is not garrisonSettlerId. Else -1. */
     int32_t FindGarrisonSlot(uint8_t recordFlag, uint8_t skipField184);
 
-    /* 0x4338D0 (thiscall, one argument: the object; ret 4). The name is a guess. Updates the four counters field17D, field17E,
-       field17F (the class counters) and field180, field181 (their limits) and calls the 0x455B50 and 0x4558E0 checks on the
+    /* 0x4338D0 (thiscall, one argument: the object; ret 4). The name is a guess. Updates the four counters class2SlotCounter, class3ClassCounter,
+       class2ClassCounter (the class counters) and class3Capacity, class2Capacity (their capacities) and calls the 0x455B50 and 0x4558E0 checks on the
        settler table for the owner. When every counter is zero and the object's player is the local one, 0x4F5E80 shows the
        message 0x99D at the object's position. */
     void UpdateGarrisonCounters(game::simulation::ObjectBase *obj);
 
     /* 0x433E70 (thiscall, no arguments; ret 0; reached by the jumps of ClearField182AndRunState and ClearField184AndRunState).
-       The name is a guess. Finds the garrison slot to refill (field184, the index, the count), then either finds a settler cell
+       The name is a guess. Finds the garrison slot to refill (garrisonSettlerId, the index, the count), then either finds a settler cell
        near the owner's position (NeighbourWalk) or takes the id of the list, and calls AssignSlot with the free direction. */
     void SeekGarrisonTarget();
 
     /* 0x4347D0 (thiscall, one argument: the building; ret 4). The name is a guess. Sends the CEntityEvent (event 9, type 0,
        data0 the ownerId, data1 and data2 zero) to each object of the building's id list (+0x5C), clears that list, then zeroes
-       field17E and field17F. The EH frame (FuncInfo 0x60EE68, no try block) is not reproduced: its only unwind action stores the
+       class3ClassCounter and class2ClassCounter. The EH frame (FuncInfo 0x60EE68, no try block) is not reproduced: its only unwind action stores the
        event's vtable. Callers: Slot23, Slot31 and SeekGarrisonTarget. */
     void ReleaseBuildingObjects(game::simulation::CBuilding *building);
 
     /* 0x433180 (thiscall, two arguments: the class (2 or 3) and a flag byte; ret 8; bool in al). The name is a guess. Class 3 uses
-       field180 (limit: byte +0xDE of the type entry) and the sum field17C + field17E; class 2 uses field181 (limit: byte +0xDD) and
-       field17D + field17F. When the counter is below its limit and the sum is below the limit, a zero flag takes the place (the
+       class3Capacity (byte +0xDE of the type entry) and the sum count + class3ClassCounter; class 2 uses class2Capacity (byte +0xDD) and
+       class2SlotCounter + class2ClassCounter. When the counter is below its capacity and the sum is below the capacity, a zero flag takes the place (the
        counter and the class counter go up by one); a nonzero flag only tests. Any other class gives false. */
     bool TryReservePlace(int32_t cls, uint8_t testOnly);
     /* 0x433C20 (thiscall, one argument: the class; ret 4; returns bool): TryReservePlace(cls, 0), the test flag clear. The name is a
@@ -295,7 +295,7 @@ public:
 
     /* 0x4335C0 (thiscall, two arguments: the building and an index into the id list; ret 8; void). The name is a guess. Takes the
        id at the index out of the list (the word is zeroed) and lowers the class counter of the record: count when the record flag
-       at +0xE9 is set, else field17D. The settler of the id leaves the logic update (slot 26); its flags get the class byte of the
+       at +0xE9 is set, else class2SlotCounter. The settler of the id leaves the logic update (slot 26); its flags get the class byte of the
        byte table at 0x72E0B4 (indexed by the settler's type) in the low nibble, and 0x30000. CSettlers::CreateRole (race, type) makes
        its new role, which AssignFleeRole takes. Then CSettlers::Report (id, the x and y of point48), ObjectBase::Reregister (the
        0x526010 registration), the flags become (flags & ~0x8000) | 0x2100, and the AI manager's slot 11 gets (0x15, the settler's
@@ -342,24 +342,28 @@ public:
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
-    uint8_t   field17D;      /* +0x17D: a byte, printed by the dump */
-    uint8_t   field17E;      /* +0x17E: a byte, printed by the dump */
-    uint8_t   field17F;      /* +0x17F: a byte, printed by the dump */
-    uint8_t   field180;      /* +0x180: a byte, printed by the dump */
-    uint8_t   field181;      /* +0x181: a byte, printed by the dump */
-    uint16_t  field182;      /* +0x182: a word, printed by the dump */
-    uint16_t  field184;      /* +0x184: a word, printed by the dump */
+    /* the garrison counters: a slot counter (+0x17C class 3, +0x17D class 2) and a class counter (+0x17E class 3, +0x17F class 2)
+       per building class; the capacities (+0x180 class 3, +0x181 class 2) are copied from the type entry by LoadBytesFromEntry
+       and lowered by ReleaseObjectSlot. The evidence is the use in TryReservePlace (0x433180), Slot20, Slot31 and
+       ReleaseBuildingObjects (0x4347D0). The names are guesses from that use. */
+    uint8_t   class2SlotCounter;      /* +0x17D: the class-2 slot counter, lowered by RefillClassTwoSlots (0x4337C0) */
+    uint8_t   class3ClassCounter;      /* +0x17E: the class-3 class counter, lowered by Slot31 and Slot20, zeroed by 0x4347D0 */
+    uint8_t   class2ClassCounter;      /* +0x17F: the class-2 class counter, lowered by Slot31 and Slot20, zeroed by 0x4347D0 */
+    uint8_t   class3Capacity;      /* +0x180: the class-3 capacity (byte +0xDE of the type entry) */
+    uint8_t   class2Capacity;      /* +0x181: the class-2 capacity (byte +0xDD of the type entry) */
+    uint16_t  targetSettlerId;      /* +0x182: the id of the settler that the building targets (AssignField182Target, the flag 0x10000) */
+    uint16_t  garrisonSettlerId;      /* +0x184: the id of the garrison settler being refilled (SeekGarrisonTarget); a guess from the use */
     char      pad186[2];
     int32_t   field188;      /* +0x188: printed by the dump (unsigned) */
-    int32_t   field18C;      /* +0x18C: printed by the dump */
-    uint8_t   field190;      /* +0x190: a byte, printed by the dump as a bool */
+    int32_t   levelIndex;      /* +0x18C: the level index, moved by one per AdjustLevel step (0x432AE0 switches on it minus one) */
+    uint8_t   levelActive;      /* +0x190: set when the level index is raised from zero (AdjustLevel), cleared at the top level */
     char      pad191[3];
-    int32_t   field194;      /* +0x194: printed by the dump */
+    int32_t   levelPeriod;      /* +0x194: frames of resource 0x4F (AdjustLevel); the divisor of the cycle in BaseStep */
     uint8_t  ctorFlag;       /* +0x198: the allocator byte of the vector at +0x198 (the stream constructor stores 0; never read) */
     char     pad199[0x19C - 0x199];
     void    *buffer19C;      /* +0x19C: a buffer of the building, freed by ReleaseBuffers (the name is from its use) */
-    int32_t  field1A0;       /* +0x1A0: cleared by ReleaseBuffers */
-    int32_t  field1A4;       /* +0x1A4: cleared by ReleaseBuffers */
+    int32_t  buffer19CEnd;       /* +0x1A0: end of the word vector at buffer19C (the count is (end - begin) / 2 in Dump); cleared by ReleaseBuffers */
+    int32_t  buffer19CCap;       /* +0x1A4: capacity of that vector (the third word of the vector at +0x198); cleared by ReleaseBuffers */
     uint8_t  ctorFlag2;      /* +0x1A8: the allocator byte of the id vector (the stream constructor stores 0; never read) */
     char     pad1A9[0x1AC - 0x1A9];
     uint16_t *idsBegin;      /* +0x1AC: the vector of object ids (the garrison, by RangeTally's use), begin; freed first by
@@ -373,18 +377,18 @@ public:
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CMilitaryBuildingRole, typeEntry) == 0x178, "typeEntry");
 static_assert(offsetof(CMilitaryBuildingRole, count) == 0x17C, "count");
-static_assert(offsetof(CMilitaryBuildingRole, field17D) == 0x17D, "field17D");
-static_assert(offsetof(CMilitaryBuildingRole, field181) == 0x181, "field181");
-static_assert(offsetof(CMilitaryBuildingRole, field182) == 0x182, "field182");
-static_assert(offsetof(CMilitaryBuildingRole, field184) == 0x184, "field184");
+static_assert(offsetof(CMilitaryBuildingRole, class2SlotCounter) == 0x17D, "class2SlotCounter");
+static_assert(offsetof(CMilitaryBuildingRole, class2Capacity) == 0x181, "class2Capacity");
+static_assert(offsetof(CMilitaryBuildingRole, targetSettlerId) == 0x182, "targetSettlerId");
+static_assert(offsetof(CMilitaryBuildingRole, garrisonSettlerId) == 0x184, "garrisonSettlerId");
 static_assert(offsetof(CMilitaryBuildingRole, field188) == 0x188, "field188");
-static_assert(offsetof(CMilitaryBuildingRole, field18C) == 0x18C, "field18C");
-static_assert(offsetof(CMilitaryBuildingRole, field190) == 0x190, "field190");
-static_assert(offsetof(CMilitaryBuildingRole, field194) == 0x194, "field194");
+static_assert(offsetof(CMilitaryBuildingRole, levelIndex) == 0x18C, "levelIndex");
+static_assert(offsetof(CMilitaryBuildingRole, levelActive) == 0x190, "levelActive");
+static_assert(offsetof(CMilitaryBuildingRole, levelPeriod) == 0x194, "levelPeriod");
 static_assert(offsetof(CMilitaryBuildingRole, ctorFlag) == 0x198, "ctorFlag");
 static_assert(offsetof(CMilitaryBuildingRole, buffer19C) == 0x19C, "buffer19C");
-static_assert(offsetof(CMilitaryBuildingRole, field1A0) == 0x1A0, "field1A0");
-static_assert(offsetof(CMilitaryBuildingRole, field1A4) == 0x1A4, "field1A4");
+static_assert(offsetof(CMilitaryBuildingRole, buffer19CEnd) == 0x1A0, "buffer19CEnd");
+static_assert(offsetof(CMilitaryBuildingRole, buffer19CCap) == 0x1A4, "buffer19CCap");
 static_assert(offsetof(CMilitaryBuildingRole, ctorFlag2) == 0x1A8, "ctorFlag2");
 static_assert(offsetof(CMilitaryBuildingRole, idsBegin) == 0x1AC, "idsBegin");
 static_assert(offsetof(CMilitaryBuildingRole, idsEnd) == 0x1B0, "idsEnd");

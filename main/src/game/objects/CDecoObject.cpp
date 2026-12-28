@@ -117,26 +117,26 @@ void CDecoObject::SaveInterface(msvc6::OStream &stream)
 
 /* 0x40DD80 (thiscall; ret 0): virtual slot 5 of CDecoObject (the base's slot 5 is a CRT thunk). A tick of the object: the word at
    +0x4C follows the low word of the time (the dword at +0x20 of the time object, the global at 0xA32A04); the difference (delta,
-   unsigned) moves the counter byte at +0x24 when the period (the byte at +0x4A, above 1) allows it: with flag49 == 1 and flag48
-   set, the counter takes (counter + delta) modulo the period and flag48 is cleared when it reaches period - 1; with flag48 clear
-   the counter is reduced by delta (0 when delta is larger) and flag48 is set at 0; with flag49 != 1 the counter takes
-   (counter + delta) modulo the period. Then the event 0x5864E0 (of the object 0xA32A1C, with the word26, the counter and 1; the
+   unsigned) moves the frame byte animationFrame (+0x24) when the frame count (the byte at +0x4A, frameCount, above 1) allows it: with
+   flag49 == 1 and playingForward set, the frame takes (frame + delta) modulo the count and playingForward is cleared when it reaches
+   count - 1; with playingForward clear the frame is reduced by delta (0 when delta is larger) and playingForward is set at 0; with
+   flag49 != 1 the frame takes (frame + delta) modulo the count. Then the event 0x5864E0 (of the object 0xA32A1C, with graphicsJob, the frame and 1; the
    first argument is 0x732C98) and the globals 0x732F60 (0x10 for the word at +0x0C 0x7B, else the kind), 0x732CAE (0) and
    0x732F62 (flag: field14 & 0x80100 == 0x100). The original returns the address 0x732C98 in eax (0x40DE68, mov eax, 0x732c98,
    after the event; the last write to eax before the ret), so the rebuild returns it too: a caller may use the result. */
 void CDecoObject::AdvanceAnimation(bool running)
 {
     const uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
-    const uint32_t delta = now - dword2C;
-    dword2C = now;
+    const uint32_t delta = now - lastStepTick;
+    lastStepTick = now;
     if (delta != 0 && running)
-        byte24 = static_cast<uint8_t>((static_cast<uint32_t>(byte24) + delta) % byte4A);
+        animationFrame = static_cast<uint8_t>((static_cast<uint32_t>(animationFrame) + delta) % frameCount);
 }
 
 game::simulation::DrawRecord *CDecoObject::DrawImage(uint8_t drawKind, uint32_t frame, int direction)
 {
     DrawRecord &record = DrawRecord::Instance();
-    S4R_GfxGetObjectImage(resources::CGfxManager::Current(), reinterpret_cast<resources::GfxImage *>(&record), word26, frame,
+    S4R_GfxGetObjectImage(resources::CGfxManager::Current(), reinterpret_cast<resources::GfxImage *>(&record), graphicsJob, frame,
                           direction); /* 0x5864E0 */
     record.SetKindAndVisibility(drawKind, flags);
     record.stateKind = 0;
@@ -146,32 +146,32 @@ game::simulation::DrawRecord *CDecoObject::DrawImage(uint8_t drawKind, uint32_t 
 game::simulation::DrawRecord *CDecoObject::StepAndDraw()
 {
     uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
-    uint32_t old = word4C;
-    word4C = (uint16_t)now;
+    uint32_t old = lastTick;
+    lastTick = (uint16_t)now;
     uint32_t delta = (uint32_t)(uint16_t)now - old;
     if (delta != 0) {
-        uint32_t period = byte4A;
+        uint32_t period = frameCount;
         if (period > 1) {
             if (flag49 == 1) {
-                if (flag48 != 0) {
-                    uint32_t remainder = ((uint32_t)byte24 + delta) % period;
-                    byte24 = (uint8_t)remainder;
+                if (playingForward != 0) {
+                    uint32_t remainder = ((uint32_t)animationFrame + delta) % period;
+                    animationFrame = (uint8_t)remainder;
                     if ((remainder & 0xFF) == period - 1)
-                        flag48 = 0;
+                        playingForward = 0;
                 } else {
-                    if (delta <= byte24)
-                        byte24 = (uint8_t)(byte24 - (uint8_t)delta);
+                    if (delta <= animationFrame)
+                        animationFrame = (uint8_t)(animationFrame - (uint8_t)delta);
                     else
-                        byte24 = 0;
-                    if (byte24 == 0)
-                        flag48 = 1;
+                        animationFrame = 0;
+                    if (animationFrame == 0)
+                        playingForward = 1;
                 }
             } else {
-                byte24 = (uint8_t)(((uint32_t)byte24 + delta) % period);
+                animationFrame = (uint8_t)(((uint32_t)animationFrame + delta) % period);
             }
         }
     }
-    return DrawImage(this->decoKind == DecoKind::Peg01 ? 0x10 : static_cast<uint8_t>(kind), byte24, 1);
+    return DrawImage(this->decoKind == DecoKind::Peg01 ? 0x10 : static_cast<uint8_t>(kind), animationFrame, 1);
 }
 
 /* 0x40DA30 (thiscall, six arguments; ret 0x18): the deco object's constructor (the vtable 0x5C25A4). The base constructor
@@ -188,14 +188,14 @@ CDecoObject *CDecoObject::ConstructDeco(int x, int y, int objectType, int id, in
     vtbl = DECO_VTBL;
 
     int word = (int)S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), objectType); /* 0x586030 */
-    word26 = (uint16_t)word;
-    flag48 = 1;
+    graphicsJob = (uint16_t)word;
+    playingForward = 1;
     flag49 = (a6 == 0) ? 1 : 0;
     int random = (int)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (unsigned)(uint16_t)word); /* 0x5860C0 */
-    byte4A = (uint8_t)random;
+    frameCount = (uint8_t)random;
     int divisor = random & 0xFF;
-    byte24 = (uint8_t)(startFrame % divisor);
-    word4C = (uint16_t)game::CGameClock::Instance().GetTick();
+    animationFrame = (uint8_t)(startFrame % divisor);
+    lastTick = (uint16_t)game::CGameClock::Instance().GetTick();
     return this;
 }
 
@@ -247,12 +247,12 @@ CDecoObject *CDecoObject::ConstructBase(int x, int y, int word0C, int id, uint8_
 {
     Construct(id);
     logicUpdateSlot = -1;
-    byte24 = 0;
+    animationFrame = 0;
     byte25 = 0;
-    word26 = 0;
+    graphicsJob = 0;
     word28 = 0;
     word2A = 0;
-    dword2C = 0;
+    lastStepTick = 0;
     byte34 = flag;
     elementsBegin = 0;
     elementsEnd = 0;
@@ -274,12 +274,12 @@ CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int 
 {
     Construct(id);
     logicUpdateSlot = -1;
-    byte24 = 0;
+    animationFrame = 0;
     byte25 = 0;
-    word26 = 0;
+    graphicsJob = 0;
     word28 = 0;
     word2A = 0;
-    dword2C = 0;
+    lastStepTick = 0;
     byte34 = (uint8_t)id;
     elementsBegin = 0;
     elementsEnd = 0;
@@ -341,12 +341,12 @@ void CDecoObject::Load(msvc6::IStream &stream)
         DestructInterface();
         ThrowDecoException();
     }
-    stream >> (bool *)(&flag48);
+    stream >> (bool *)(&playingForward);
     stream >> (bool *)(&flag49);
     short byte4AValue = 0;
     stream >> (&byte4AValue);   /* the original reads a short here (operator>>(short&), 0x5C151C) */
-    byte4A = (uint8_t)byte4AValue;
-    stream >> (&word4C);
+    frameCount = (uint8_t)byte4AValue;
+    stream >> (&lastTick);
 }
 
 /* 0x40DC20 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save of a deco object (see CDecoObject.hpp) */
@@ -355,10 +355,10 @@ void CDecoObject::Save(msvc6::OStream &stream)
     SaveInterface(stream);
 
     stream << ' '; stream << (unsigned)(1); stream << ' ';        /* the object's version (1) */
-    stream << ' '; stream << (bool)(flag48); stream << ' ';   /* +0x48 */
+    stream << ' '; stream << (bool)(playingForward); stream << ' ';   /* +0x48 */
     stream << ' '; stream << (bool)(flag49); stream << ' ';   /* +0x49 */
-    stream << ' '; stream << (int)(byte4A); stream << ' ';    /* +0x4A: a byte, written as an int (zero extended) */
-    stream << ' '; stream << (uint16_t)(word4C); stream << ' '; /* +0x4C */
+    stream << ' '; stream << (int)(frameCount); stream << ' ';    /* +0x4A: a byte, written as an int (zero extended) */
+    stream << ' '; stream << (uint16_t)(lastTick); stream << ' '; /* +0x4C */
 }
 
 }

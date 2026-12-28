@@ -162,7 +162,7 @@ void game::simulation::CShip::ApplyCurrentRecord()
         const int16_t wx = *reinterpret_cast<int16_t *>(&rec->x);
         const int16_t wy = *reinterpret_cast<int16_t *>(&rec->y);
         const int32_t pos = (static_cast<int32_t>(wy) << 16) + static_cast<int32_t>(wx);
-        kindByte = typeData->byte24;
+        kindByte = typeData->kindAfterWalk;
         game::movement::CWalking *w = walker;
         w->CallSetPosition(pos, 0);
         CallStepWalk();

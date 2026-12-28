@@ -68,13 +68,13 @@ void IPileRole::ListWhenFlagged(game::simulation::CPile *pile)
         game::map::AddToCellList(pile, 0, 0);
 }
 
-/* 0x41BEF0 (virtual slot 5; thiscall, one stack argument; ret 4): a listed pile with no amount left (amountByte - byte46 <= 0)
+/* 0x41BEF0 (virtual slot 5; thiscall, one stack argument; ret 4): a listed pile with no amount left (amountByte - claimedItemCount <= 0)
    leaves its cell list (RemoveFromCellList with 0, 0). The amounts are signed in the original (sub, then test, jg). */
 void IPileRole::UnlistWhenEmpty(game::simulation::CPile *pile)
 {
     if (pile->HasNoFlag(ObjectFlags::InCellList))
         return;
-    const int32_t left = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
+    const int32_t left = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->claimedItemCount);
     if (left > 0)
         return;
     game::map::RemoveFromCellList(pile, 0, 0);
@@ -85,7 +85,7 @@ void IPileRole::RemoveWhenEmpty(game::simulation::CPile *pile, uint32_t ignored)
 {
     if (pile->HasNoFlag(ObjectFlags::InCellList))
         return;
-    const int32_t left = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
+    const int32_t left = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->claimedItemCount);
     if (left > 0)
         return;
     game::map::RemoveFromCellList(pile, ignored, 0);

@@ -7,8 +7,8 @@
 /* 0x468EC0 (thiscall, no arguments; ret 0; eax = 0 at the ret). See CTransportShip.hpp. The name is a guess. */
 void game::simulation::CTransportShip::ArmCargoDrain()
 {
-    byteBD = 0;
-    dword120 = 0;
+    signedCountMode = 0;
+    targetIdSelector = 0;
     AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
 }
 

@@ -269,7 +269,7 @@ static void ClearIconMap()
 {
     util::TSparseMapU8 *icons = util::TSparseMapU8::IconLayer();
     icons->FreeChainsButLast();
-    icons->field20 = 0;
+    icons->nodeCount = 0;
     icons->field24 = 0;
 }
 
@@ -1320,7 +1320,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
                     node->key = px;
                     node->next = previous->next;
                     previous->next = node;
-                    map->field20++;
+                    map->nodeCount++;
                 }
             }
         }

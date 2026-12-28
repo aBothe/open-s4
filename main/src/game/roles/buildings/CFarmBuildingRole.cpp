@@ -197,7 +197,7 @@ bool CFarmBuildingRole::Slot19(game::simulation::ObjectBase *obj, int id)
         targetId = static_cast<uint16_t>(id);
     }
     game::simulation::CPile *target = static_cast<game::simulation::CPile *>(CObjectList::Instance()[id]);
-    target->byte46 = 10;
+    target->claimedItemCount = 10;
     target->RemoveFlag(ObjectFlags::Visible);
 
     if (footprint[0x1E0] != 0) {

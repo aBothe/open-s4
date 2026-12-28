@@ -133,7 +133,7 @@ void TakeAmountInRing(int32_t x, int32_t y, int32_t radius, int32_t kind)
             continue;
         }
         auto *pile = static_cast<game::simulation::CPile *>(obj);
-        const int32_t claimed = static_cast<int32_t>(pile->byte46);
+        const int32_t claimed = static_cast<int32_t>(pile->claimedItemCount);
         const int32_t available = static_cast<int32_t>(PileAmountByte(obj)) - claimed;
         pile->TakeAmount(available);
     }

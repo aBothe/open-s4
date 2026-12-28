@@ -44,7 +44,7 @@ public:
     void SetEntry(game::simulation::ObjectBase *object);
 
     /* 0x42DA30 (thiscall, two arguments: the object and the out block; ret 8): draws the building image, then the
-       military step, keeping the record's word20 in word00 */
+       military step, keeping the record's word20 in word20Backup */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x42DA00 (thiscall, one argument: the object; ret 4) */

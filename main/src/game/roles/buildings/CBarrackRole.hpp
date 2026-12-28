@@ -10,7 +10,7 @@
    Fields after the interface's 0x178 bytes (the destructor 0x41D700, the footprint lookup 0x41D920, the loader 0x41D740):
      +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7
      +0x17C mode: 2 after the constructor; the loader reads it from the stream
-     +0x180 flag180: the byte argument of the stream constructor 0x41D740 (the name is a guess)
+     +0x180 idsAllocatorByte: the byte argument of the stream constructor 0x41D740 (the name is a guess)
      +0x184 ids / +0x188 idsEnd / +0x18C idsCap: a vector of 16-bit object ids (the destructor frees it) */
 #ifndef S4R_CBARRACKROLE_HPP
 #define S4R_CBARRACKROLE_HPP
@@ -84,7 +84,7 @@ public:
     /* 0x41D740 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
        runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). See the .cpp */
     /* 0x41D640 (thiscall, no arguments; ret 0; returns this): the default constructor (the base 0x428D10, the vptr 0x5C439C, mode 2,
-       an empty id vector, flag180 = the high byte of this). Defined in CBarrackRole_ConstructDefault.cpp */
+       an empty id vector, idsAllocatorByte = the high byte of this). Defined in CBarrackRole_ConstructDefault.cpp */
     CBarrackRole *ConstructDefault();
 
     CBarrackRole *ConstructForLoad(msvc6::IStream &stream);
@@ -150,7 +150,7 @@ public:
     uint8_t   *footprint;    /* +0x178: the footprint record of the object (slot 7) */
     uint8_t    mode;         /* +0x17C: the state byte, 2 after the constructor (the name is a guess) */
     char       pad17D[3];
-    uint8_t    flag180;      /* +0x180: the allocator byte of the id vector (the stream constructor 0x41D740 stores 0; never read) */
+    uint8_t    idsAllocatorByte;      /* +0x180: the allocator byte of the id vector (the stream constructor 0x41D740 stores 0; never read) */
     char       pad181[3];
     uint16_t  *ids;          /* +0x184: the vector of 16-bit object ids (begin) */
     uint16_t  *idsEnd;       /* +0x188: the vector's end */
@@ -161,7 +161,7 @@ public:
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CBarrackRole, footprint) == 0x178, "footprint");
 static_assert(offsetof(CBarrackRole, mode) == 0x17C, "mode");
-static_assert(offsetof(CBarrackRole, flag180) == 0x180, "flag180");
+static_assert(offsetof(CBarrackRole, idsAllocatorByte) == 0x180, "idsAllocatorByte");
 static_assert(offsetof(CBarrackRole, ids) == 0x184, "ids");
 static_assert(offsetof(CBarrackRole, idsEnd) == 0x188, "idsEnd");
 static_assert(offsetof(CBarrackRole, idsCap) == 0x18C, "idsCap");

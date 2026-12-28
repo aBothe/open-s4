@@ -144,7 +144,7 @@ void game::simulation::CWarShip::Slot36()
 {
     uint8_t *counter = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
     const uint32_t clock = *reinterpret_cast<const uint32_t *>(counter + 0x20);
-    const bool reached = clock >= dword70;
+    const bool reached = clock >= readyAtTick;
     const uint8_t slotResult = static_cast<uint8_t>(CallHasByte6B());
     const uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
     const uint32_t threshold = timerA4
@@ -258,7 +258,7 @@ uint32_t game::simulation::CWarShip::NearestRival()
                 game::simulation::ObjectBase *const other = game::simulation::CObjectList::Instance()[id];
                 if (other != nullptr && other->kind == game::simulation::ObjectKind::Pile) {
                     game::simulation::CPile *const pile = static_cast<game::simulation::CPile *>(other);
-                    if (static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46) > 0) {
+                    if (static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->claimedItemCount) > 0) {
                         const uint32_t otherPos = static_cast<uint32_t>(static_cast<int>(other->pos));
                         const int32_t distance = game::map::HexDistance(static_cast<int32_t>(otherPos & 0xFFFFu) - ownX,
                                                                         (static_cast<int32_t>(otherPos) >> 16) - ownY);
@@ -296,7 +296,7 @@ void game::simulation::CWarShip::LoadFromNearbyPile()
     }
     game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[id]);
     const uint32_t slotA = CallClassConstant();
-    const int32_t diff = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
+    const int32_t diff = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->claimedItemCount);
     const int32_t take = static_cast<int32_t>(slotA * static_cast<uint32_t>(diff));
     const int32_t room = static_cast<int32_t>(typeData->ammoCapacity54) - static_cast<int32_t>(ammoCount);
     int32_t smaller = take;

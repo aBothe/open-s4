@@ -109,8 +109,8 @@ public:
        The function does not test the byte itself. Callers pass (1, 0) and (1, 1). */
     void CarryOrRelease(game::simulation::ObjectBase *settler, int sendGoal, int addToSector);
 
-    uint16_t word30;    /* +0x30: a target of the carrier (its id, tested against 0) */
-    uint16_t word32;    /* +0x32: a second target of the carrier (tested against 0) */
+    uint16_t firstTargetId;    /* +0x30: a target of the carrier (its id, tested against 0); SetWordByIndex index 3 */
+    uint16_t secondTargetId;   /* +0x32: a second target of the carrier (tested against 0); SetWordByIndex index 4 */
     uint16_t randomGoalCounter;    /* +0x34: counts the random goal steps (RandomGoal); at the limit it is cleared */
     uint16_t randomGoalLimit;    /* +0x36: the random limit of 300 to 599 for randomGoalCounter; drawn by the constructor and at each reset */
 
@@ -155,8 +155,8 @@ void CC_THISCALL S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole 
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self);
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_ConstructForLoad(game::roles::settlers::CCarrierRole *self, void *stream); /* 0x445190, ret 4 */
 
-static_assert(offsetof(game::roles::settlers::CCarrierRole, word30) == 0x30, "word30");
-static_assert(offsetof(game::roles::settlers::CCarrierRole, word32) == 0x32, "word32");
+static_assert(offsetof(game::roles::settlers::CCarrierRole, firstTargetId) == 0x30, "firstTargetId");
+static_assert(offsetof(game::roles::settlers::CCarrierRole, secondTargetId) == 0x32, "secondTargetId");
 static_assert(offsetof(game::roles::settlers::CCarrierRole, randomGoalCounter) == 0x34, "randomGoalCounter");
 static_assert(offsetof(game::roles::settlers::CCarrierRole, randomGoalLimit) == 0x36, "randomGoalLimit");
 

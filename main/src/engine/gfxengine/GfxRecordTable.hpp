@@ -17,10 +17,10 @@ struct GfxRecord {
     uint32_t x;          /* +0x0 (first argument) */
     uint32_t y;          /* +0x4 */
     uint32_t z;          /* +0x8 */
-    uint8_t flagA;       /* +0xC (argument 4) */
-    uint8_t flagB;       /* +0xD (argument 5) */
-    uint8_t flagC;       /* +0xE (argument 8) */
-    uint8_t flagD;       /* +0xF (arguments 6 | 7) */
+    uint8_t managerIndex; /* +0xC (argument 4): index into device->cacheManagers or pictureManagers (Flush) */
+    uint8_t recordId;     /* +0xD (argument 5): the entry number passed to AddRecord (Flush) */
+    uint8_t fraction;     /* +0xE (argument 8): the fraction of a picture record (Flush) */
+    uint8_t flags;        /* +0xF (arguments 6 | 7): the bits Flush tests (0x08 point, 0x10 picture, 0x40 slow) */
 };
 
 static_assert(sizeof(GfxRecord) == 0x10, "GfxRecord is 16 bytes");
@@ -46,7 +46,7 @@ public:
 
     /* not in the original: a record of a GfxSpriteAtlas entry, drawn like a picture record */
     static void AppendAtlas(uint32_t color, uint32_t x, uint32_t y, int32_t entry, uint8_t flagD, uint8_t fraction);
-    static constexpr uint8_t kAtlasManager = 2; /* flagA of such a record */
+    static constexpr uint8_t kAtlasManager = 2; /* managerIndex of such a record */
     static inline uint16_t s_atlasEntries[kCapacity] = {};
 
     /* 0x18C0C320 (cdecl, plain ret 0): sets the texture filters of the object device from the records, adds each record

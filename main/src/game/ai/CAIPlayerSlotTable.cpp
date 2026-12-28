@@ -53,7 +53,7 @@ void CAIPlayerSlotTable::Slot::Reset()
 {
     kind = kDefaultKind;
     current = rows[kDefaultKind];
-    value4 = 0;
+    flagBits = 0;
     for (int row = 0; row < kRowCount; row++) {
         const uint32_t *defaults = DefaultRow(row);
         for (int i = 0; i < kRowLength; i++)
@@ -67,7 +67,7 @@ void CAIPlayerSlotTable::Slot::Load(CMemStream &stream)
     uint32_t loadedKind = stream.ReadIndex(0, kRowCount - 1);
     uint32_t loadedValue = stream.ReadDword();
     kind = loadedKind;
-    value4 = loadedValue;
+    flagBits = loadedValue;
     current = rows[loadedKind];
     int last = static_cast<int>(stream.ReadIndex(0, kRowLength - 1));
     for (int row = 0; row < kRowCount; row++) {
@@ -83,7 +83,7 @@ void CAIPlayerSlotTable::Slot::Load(CMemStream &stream)
 /* 0x50F540 */
 void CAIPlayerSlotTable::Slot::Save(CMemStream &stream)
 {
-    stream << kind << value4 << kRowLength - 1;
+    stream << kind << flagBits << kRowLength - 1;
     for (int row = 0; row < kRowCount; row++) {
         for (int i = 0; i < kRowLength; i++)
             stream << rows[row][i];

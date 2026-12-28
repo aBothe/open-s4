@@ -637,7 +637,7 @@ uint32_t game::ecosector::CEcoSector::NearestPileInChain(uint32_t id, int32_t x,
     uint32_t currentId = id;
     game::simulation::CPile *pile = PileOfObjectId(currentId);
     while (pile != nullptr) {
-        if (pile->GetAmountByte() != pile->byte46) {
+        if (pile->GetAmountByte() != pile->claimedItemCount) {
             uint32_t distance = static_cast<uint32_t>(game::map::HexDistance(x - pile->pos.X(), y - pile->pos.Y()));
             game::roles::IPileRole *const role = pile->role;
             /* virtual slot 11 of the pile's role (pile, &distance); the distance may be changed by it */

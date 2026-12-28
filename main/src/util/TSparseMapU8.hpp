@@ -79,14 +79,14 @@ public:
     uint32_t pad14;            /* +0x14 */
     uint32_t pad18;            /* +0x18: the sentinel key (set by the constructor) */
     uint32_t bucketCount;      /* +0x1C */
-    uint32_t field20;          /* +0x20: the node count */
+    uint32_t nodeCount;          /* +0x20: the node count */
     uint32_t field24;          /* +0x24 */
     uint8_t  field28;          /* +0x28 */
 };
 
 static_assert(sizeof(TSparseMapU8) == 0x2C, "TSparseMapU8 size");
 static_assert(offsetof(TSparseMapU8, bucketCount) == 0x1C, "bucketCount");
-static_assert(offsetof(TSparseMapU8, field20) == 0x20, "field20");
+static_assert(offsetof(TSparseMapU8, nodeCount) == 0x20, "nodeCount");
 static_assert(offsetof(TSparseMapU8, field24) == 0x24, "field24");
 
 }

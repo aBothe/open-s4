@@ -59,10 +59,10 @@ game::simulation::CMushroom *game::simulation::CMushroom::Construct(const uint8_
     deco->flag49 = 3;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, static_cast<int>(this->type));
-    deco->word26 = static_cast<uint16_t>(job + deco->flag49);
-    deco->byte4A = record[0x4A];
-    deco->byte24 = record[0x24];
-    deco->flag48 = 1;
+    deco->graphicsJob = static_cast<uint16_t>(job + deco->flag49);
+    deco->frameCount = record[0x4A];
+    deco->animationFrame = record[0x24];
+    deco->playingForward = 1;
     return this;
 }
 
@@ -80,21 +80,21 @@ game::simulation::CMushroom *game::simulation::CMushroom::ConstructPlaced(int x,
 
     msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); });
     vtbl = MUSHROOM_VTBL;
-    deco->flag48 = 1;
+    deco->playingForward = 1;
     deco->flag49 = static_cast<uint8_t>(flag);
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
 
     const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), static_cast<int>(type));
-    deco->word26 = static_cast<uint16_t>(job + deco->flag49);
-    deco->byte4A = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26));
+    deco->graphicsJob = static_cast<uint16_t>(job + deco->flag49);
+    deco->frameCount = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob));
     if (deco->flag49 == 0) {
         RegisterForLogicUpdate(0x1F);
-        deco->byte24 = 0;
+        deco->animationFrame = 0;
     } else {
         util::CRandom *rng = reinterpret_cast<util::CRandom *>(
             reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
         const uint32_t seed = rng->Step();
-        deco->byte24 = static_cast<uint8_t>((seed >> 16) % deco->byte4A);
+        deco->animationFrame = static_cast<uint8_t>((seed >> 16) % deco->frameCount);
         AddFlag(ObjectFlags::Bit25);
     }
     onThrow.Dismiss();
@@ -123,16 +123,16 @@ game::simulation::CMushroom *game::simulation::CMushroom::ConstructForLoad(msvc6
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    stream >> (bool *)(&deco->flag48);
+    stream >> (bool *)(&deco->playingForward);
     short flag49 = 0;
     stream >> (&flag49);
     deco->flag49 = static_cast<uint8_t>(flag49);
     short byte4A = 0;
     stream >> (&byte4A);
-    deco->byte4A = static_cast<uint8_t>(byte4A);
+    deco->frameCount = static_cast<uint8_t>(byte4A);
     int32_t word4C = 0;
     stream >> (&word4C);
-    *reinterpret_cast<int32_t *>(&deco->word4C) = word4C; /* the original reads a dword here */
+    *reinterpret_cast<int32_t *>(&deco->lastTick) = word4C; /* the original reads a dword here */
     onThrow.Dismiss();
     return this;
 }
@@ -167,13 +167,13 @@ void game::simulation::CMushroom::AdvanceFrames(int32_t unused)
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     deco->flag49 = (uint8_t)(deco->flag49 + 1);
     this->RemoveFlag(ObjectFlags::Bit25);
-    deco->byte24 = 0;
+    deco->animationFrame = 0;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, (int)this->type);
     const uint16_t frame = (uint16_t)(job + deco->flag49);
-    deco->word26 = frame;
+    deco->graphicsJob = frame;
     gfx = resources::CGfxManager::Current();
-    deco->byte4A = (uint8_t)S4R_GfxObjectFrames(gfx, (unsigned)frame);
+    deco->frameCount = (uint8_t)S4R_GfxObjectFrames(gfx, (unsigned)frame);
     /* the original stores a dword zero at +0x4C (word4C and the two bytes after it) */
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
     RegisterForLogicUpdate(0x1F);
@@ -190,7 +190,7 @@ game::simulation::DrawRecord *game::simulation::CMushroom::StepAndDraw()
 {
     CDecoObject &deco = *reinterpret_cast<CDecoObject *>(this);
     deco.AdvanceAnimation(true);
-    return deco.DrawImage(0x10, deco.byte24, 1);
+    return deco.DrawImage(0x10, deco.animationFrame, 1);
 }
 
 namespace {
@@ -226,7 +226,7 @@ void game::simulation::CMushroom::LogicUpdate()
             const uint8_t next = static_cast<uint8_t>(state + 1);
             deco->flag49 = next;
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
-            deco->word26 = (uint16_t)(job + next);
+            deco->graphicsJob = (uint16_t)(job + next);
             if (next == 3) {
                 CDecoObjects::Instance().SetCellMarks(pos.X(), pos.Y(), (int)type, 0);
                 return;
@@ -238,10 +238,10 @@ void game::simulation::CMushroom::LogicUpdate()
         break;
     case 4:
         if (AddCounter4C(this, 1u) >= 5) {
-            deco->byte24 = static_cast<uint8_t>(deco->byte24 + 1);
+            deco->animationFrame = static_cast<uint8_t>(deco->animationFrame + 1);
             Counter4C(this) = 0;
-            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
-            if (static_cast<uint32_t>(deco->byte24) >= frames) {
+            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob);
+            if (static_cast<uint32_t>(deco->animationFrame) >= frames) {
                 /* the object is removed: the deco manager's removal (0x40EA10, thiscall, the id) */
                 CDecoObjects::Instance().RemoveObject((int)id);
                 return;
@@ -274,10 +274,10 @@ void game::simulation::CMushroom::Dump(msvc6::OStream &os)
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     deco->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
-    os << ' '; os.OutBoolByte(deco->flag48); os << ' ';
+    os << ' '; os.OutBoolByte(deco->playingForward); os << ' ';
     os << ' '; os << static_cast<int>(deco->flag49); os << ' ';
-    os << ' '; os << static_cast<int>(deco->byte4A); os << ' ';
-    os << ' '; os << *reinterpret_cast<int32_t *>(&deco->word4C); os << ' ';
+    os << ' '; os << static_cast<int>(deco->frameCount); os << ' ';
+    os << ' '; os << *reinterpret_cast<int32_t *>(&deco->lastTick); os << ' ';
 }
 
 void CC_THISCALL S4R_CMushroom_Dump(game::simulation::CMushroom *self, void *stream)

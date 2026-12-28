@@ -197,7 +197,7 @@ void CInputProcessor::ResetSelectionDisplay()
 
     util::TSparseMapU8 *icons = util::TSparseMapU8::IconLayer();
     icons->FreeChainsButLast();
-    icons->field20 = 0;
+    icons->nodeCount = 0;
     icons->field24 = 0;
 
     CursorMarkerShown() = 0;

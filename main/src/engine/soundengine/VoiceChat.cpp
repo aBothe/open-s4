@@ -66,10 +66,10 @@ void VoiceChat::SendPending()
     event.zero08 = 0;
     event.zero0C = 0;
     event.sender = sender;
-    event.flag14 = 0;
+    event.handled = 0;
     event.buffer = buffer;
     event.size = static_cast<uint16_t>(packetSize);
-    event.flag1E = 0;
+    event.player = 0;
 
     /* unwind action 0x19004B64: lea ecx, [ebp-0x2C]; jmp [0x19005014] (the event's destructor, thiscall, no argument) */
     msvc6::UnwindGuard onThrow([&] { reinterpret_cast<void(CC_THISCALL *)(VoiceEvent *)>(SE_IAT(0x19005014))(&event); });

@@ -135,10 +135,10 @@ uint32_t CFerryShip::MarkEntry(uint32_t key)
         return 0u;
     }
     found->marked = 1;
-    uint32_t result = dwordCC;
+    uint32_t result = pendingState;
     if (result == 2u || result == 0u || kindByte == 0x11) {
         result = ReleaseUnmarkedEntries();
-        dwordCC = 0u;
+        pendingState = 0u;
     }
     return result;
 }
@@ -147,12 +147,12 @@ uint32_t CFerryShip::MarkEntry(uint32_t key)
    branches end with al = 1 (the original's mov al, 1 before its ret). */
 bool game::simulation::CFerryShip::UpdatePendingState()
 {
-    if (dwordCC == 1u) {
+    if (pendingState == 1u) {
         const bool done = ReleaseUnmarkedEntries();
         if (done) {
-            dwordCC = 0u;
+            pendingState = 0u;
         } else {
-            dwordCC = 2u;
+            pendingState = 2u;
             RegisterForLogicUpdate(0x10);
         }
     }
@@ -436,8 +436,8 @@ void game::simulation::CFerryShip::ProcessEntries()
                     continue;
                 const int32_t amount = (e.kind == 4 && (e.subkind == 4 || e.subkind == 5)) ? 5 : 1;
                 const int32_t take = e.count * amount;
-                dwordC0 -= take;
-                dwordC4 -= take;
+                markedWeight -= take;
+                entryWeight -= take;
                 e.count = 0;
                 e.flag = 0;
                 e.packed = static_cast<uint32_t>((l1 << 16) + l2);
@@ -459,8 +459,8 @@ void CC_THISCALL S4R_CFerryShip_ProcessEntries(game::simulation::CFerryShip *sel
 void game::simulation::CFerryShip::Dump(msvc6::OStream &os)
 {
     CShip::Write(os);
-    os << ' ' << 1u << ' ' << ' ' << static_cast<int>(dwordC0) << ' ' << ' ' << static_cast<int>(dwordC4) << ' '
-       << ' ' << static_cast<int>(dwordCC) << ' ' << ' ' << static_cast<int>(dwordD0) << ' ';
+    os << ' ' << 1u << ' ' << ' ' << static_cast<int>(markedWeight) << ' ' << ' ' << static_cast<int>(entryWeight) << ' '
+       << ' ' << static_cast<int>(pendingState) << ' ' << ' ' << static_cast<int>(lastKindByte) << ' ';
 
     const int32_t span = static_cast<int32_t>(reinterpret_cast<uintptr_t>(entries.last) - reinterpret_cast<uintptr_t>(entries.first));
     const uint8_t count = entries.first ? static_cast<uint8_t>(span / 24) : 0;
@@ -628,7 +628,7 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
         /* the object that is counted: the settler when there is one (the original's esi), else the wheeler */
         const ObjectBase *const counted = reinterpret_cast<const ObjectBase *>(settler != nullptr ? settler : wheeler);
         const bool heavy = counted->kind == ObjectKind::VehicleAlt && (counted->type == 4 || counted->type == 5);
-        dwordC0 += heavy ? 5u : 1u;
+        markedWeight += heavy ? 5u : 1u;
         entry->flag = 1;
     }
     if (HasFlag(ObjectFlags::Selected))
@@ -684,7 +684,7 @@ bool game::simulation::CFerryShip::AddFlaggedEntry(uint32_t id)
 
     obj->AddFlag(ObjectFlags::Held);
     const bool heavy = obj->kind == ObjectKind::VehicleAlt && (obj->type == 4 || obj->type == 5);
-    dwordC0 += heavy ? 5u : 1u;
+    markedWeight += heavy ? 5u : 1u;
     if (HasFlag(ObjectFlags::Selected))
         CallNoOpSlot37(1u);
     return true;
@@ -770,7 +770,7 @@ void game::simulation::CFerryShip::EraseEntry(uint32_t key)
     }
     if (found == nullptr)
         return;
-    dwordCC = 0;
+    pendingState = 0;
 
     struct {
         game::tasks::CEntityEvent event;
@@ -786,7 +786,7 @@ void game::simulation::CFerryShip::EraseEntry(uint32_t key)
     CallPostEvent(&frame.event);
 
     const int32_t amount = (found->kind == 4 && (found->subkind == 4 || found->subkind == 5)) ? 5 : 1;
-    dwordC4 -= static_cast<uint32_t>(found->count) * static_cast<uint32_t>(amount);
+    entryWeight -= static_cast<uint32_t>(found->count) * static_cast<uint32_t>(amount);
 
     if (reinterpret_cast<uintptr_t>(entries.first) > reinterpret_cast<uintptr_t>(entries.last))
         return;
@@ -903,15 +903,15 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
 
     if (HasFlag(ObjectFlags::OutOfAction))
         return;
-    const uint32_t previous = dwordD0;
+    const uint32_t previous = lastKindByte;
     if (static_cast<uint32_t>(kindByte) == previous) {
-        dwordD0 = kindByte;
+        lastKindByte = kindByte;
         return;
     }
     if (previous == 6)
         UpdatePendingState();
     if (kindByte != 6) {
-        dwordD0 = kindByte;
+        lastKindByte = kindByte;
         return;
     }
 
@@ -948,14 +948,14 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
         }
         /* the entry is spent: its counter goes down (kind 4 with subkind 4 or 5 counts five times) */
         const uint32_t factor = (entry->kind == 4 && (entry->subkind == 4 || entry->subkind == 5)) ? 5u : 1u;
-        dwordC4 -= static_cast<uint32_t>(entry->count) * factor;
+        entryWeight -= static_cast<uint32_t>(entry->count) * factor;
         entry->count = 0;
         entry->marked = 0;
         if (object == nullptr)
             return;
     }
     CompactEntries();
-    dwordD0 = kindByte;
+    lastKindByte = kindByte;
 }
 
 void CC_THISCALL S4R_CFerryShip_StepWalkerAndEntries(game::simulation::CFerryShip *self)
@@ -1052,7 +1052,7 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
     /* the pending state is 2 when the ferry stands on the cell, else 1 */
     const int32_t positionPacked = static_cast<int32_t>(pos);
     const bool atCell = (static_cast<uint32_t>(positionPacked) & 0xFFFFu) == static_cast<uint32_t>(x) && (positionPacked >> 16) == y;
-    dwordCC = atCell ? 2u : 1u;
+    pendingState = atCell ? 2u : 1u;
 
     FerryEntry record{};
     record.kind = static_cast<uint32_t>(object->kind);
@@ -1062,7 +1062,7 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
     entries.PushBack(record);
 
     const bool heavy = object->kind == ObjectKind::VehicleAlt && (object->type == 4 || object->type == 5);
-    dwordC4 += heavy ? 5u : 1u;
+    entryWeight += heavy ? 5u : 1u;
     return 0;
 }
 
@@ -1088,11 +1088,11 @@ CFerryShip *CFerryShip::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint
     entries.first = nullptr;
     entries.last = nullptr;
     entries.end = nullptr;
-    dwordC0 = 0;
-    dwordC4 = 0;
+    markedWeight = 0;
+    entryWeight = 0;
     dwordC8 = 0xF;
-    dwordCC = 0;
-    dwordD0 = kindByte;
+    pendingState = 0;
+    lastKindByte = kindByte;
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA328);
     return this;
 }
@@ -1134,10 +1134,10 @@ CFerryShip *CFerryShip::ConstructForLoad(msvc6::IStream &stream)
         game::persistence::ThrowInvalidEntityVersion();
 
     /* the ints are read into the fields themselves, as the original does (a failed read keeps the field's value) */
-    stream >> reinterpret_cast<int32_t *>(&dwordC0);
-    stream >> reinterpret_cast<int32_t *>(&dwordC4);
-    dwordCC = ReadLowByteOfShort(stream);
-    stream >> reinterpret_cast<int32_t *>(&dwordD0);
+    stream >> reinterpret_cast<int32_t *>(&markedWeight);
+    stream >> reinterpret_cast<int32_t *>(&entryWeight);
+    pendingState = ReadLowByteOfShort(stream);
+    stream >> reinterpret_cast<int32_t *>(&lastKindByte);
 
     const unsigned count = ReadLowByteOfShort(stream);
     for (unsigned i = 0; i < count; ++i) {

@@ -15,7 +15,7 @@ struct CLobbySession {
     msvc6::MsvcWString name;    /* +0x00 (wide) */
     msvc6::MsvcString  file;    /* +0x10 */
     msvc6::MsvcString  mapFile; /* +0x20 */
-    uint32_t           word30;  /* +0x30: the record's word +0x156 */
+    uint32_t           sessionPlayerCountCopy;  /* +0x30: the record's word +0x156; the host writes m_sessionPlayerCount to both +0x152 and +0x156 (CGameHost_LoadIni) */
     uint32_t           sessionPlayerCount; /* +0x34: the record's word +0x152; the settings' m_sessionPlayerCount */
     uint32_t           word38;  /* +0x38: set to 0 */
     uint8_t            flag3C;  /* +0x3C: the record's byte +0x15A */
@@ -28,7 +28,7 @@ struct CLobbySession {
 static_assert(sizeof(CLobbySession) == 0x48, "CLobbySession is 0x48 bytes");
 static_assert(offsetof(CLobbySession, file) == 0x10, "CLobbySession::file");
 static_assert(offsetof(CLobbySession, mapFile) == 0x20, "CLobbySession::mapFile");
-static_assert(offsetof(CLobbySession, word30) == 0x30, "CLobbySession::word30");
+static_assert(offsetof(CLobbySession, sessionPlayerCountCopy) == 0x30, "CLobbySession::sessionPlayerCountCopy");
 static_assert(offsetof(CLobbySession, sessionPlayerCount) == 0x34, "CLobbySession::sessionPlayerCount");
 static_assert(offsetof(CLobbySession, word38) == 0x38, "CLobbySession::word38");
 static_assert(offsetof(CLobbySession, flag3C) == 0x3C, "CLobbySession::flag3C");

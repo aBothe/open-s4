@@ -97,7 +97,7 @@ void CBuildingLists::Clear()
 
 /* 0x423E30 (thiscall, no arguments; ret 0; returns this): the constructor. Its frame: state -1 during the pool init (0x588820,
    nothing to unwind when it throws), state 0 during Clear, whose one unwind action is the pool's ReleaseChunks (0x588870,
-   the object as this). The guard is armed only in that state; it is dismissed when Clear returns. flag2ECC is zeroed last. */
+   the object as this). The guard is armed only in that state; it is dismissed when Clear returns. chunkRecordsLoading is zeroed last. */
 CBuildingLists *CBuildingLists::Construct()
 {
     pool.Init(0x68, 0x20, 0);
@@ -105,7 +105,7 @@ CBuildingLists *CBuildingLists::Construct()
     buildingCount = 0;
     Clear();
     releaseChunks.Dismiss();
-    flag2ECC = 0;
+    chunkRecordsLoading = 0;
     return this;
 }
 
@@ -1422,8 +1422,8 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         game::roles::buildings::CMilitaryBuildingRole *const role9 = reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(obj);
         role9->ctorFlag = HighByte424AF0(obj);
         role9->buffer19C = nullptr;
-        role9->field1A0 = 0;
-        role9->field1A4 = 0;
+        role9->buffer19CEnd = 0;
+        role9->buffer19CCap = 0;
         role9->ctorFlag2 = HighByte424AF0(obj);
         role9->idsBegin = nullptr;
         role9->idsEnd = nullptr;

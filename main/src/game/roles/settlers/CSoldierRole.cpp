@@ -89,7 +89,7 @@ CSoldierRole *CSoldierRole::Construct()
     byte48 = 0;
     attackCharges = CSoldierRole::InitialAttackCharges();
     lastRechargeTick = 0;
-    field50 = 0;
+    pendingJob = 0;
     goalEntry = 0;
     return this;
 }
@@ -117,7 +117,7 @@ CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
     queue.size = 0;
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SOLDIER_VTABLE_PRIMARY);
     mixin.vtable = (void *)SOLDIER_VTABLE_SECONDARY;
-    field50 = 0;
+    pendingJob = 0;
 
     unsigned version = 0;
     stream >> &version;
@@ -165,7 +165,7 @@ game::roles::SettlerRoleId CSoldierRole::Kind()
    4. The count: the entries from the list head up to the goal's stop node (the dword +0x5C of the object CObjectList[settlerId];
       read without a null check, as the original does), only when size != 0 and the list is not empty; the count is shown
       when it is below the size, else 0. Written as an int.
-   5. ' ', (field50 != 0 ? 1 : 0), ' '; ' ', attackCharges (int), ' '; ' ', lastRechargeTick (unsigned), ' '. */
+   5. ' ', (pendingJob != 0 ? 1 : 0), ' '; ' ', attackCharges (int), ' '; ' ', lastRechargeTick (unsigned), ' '. */
 void CSoldierRole::Dump(msvc6::OStream &stream)
 {
     ISelectableSettlerRole::Dump(stream);
@@ -196,7 +196,7 @@ void CSoldierRole::Dump(msvc6::OStream &stream)
     const int shown = (static_cast<uint32_t>(count) < queue.size) ? static_cast<int>(count) : 0;
     stream << ' ' << shown << ' ';
 
-    stream << ' ' << (field50 != 0 ? 1 : 0) << ' ';
+    stream << ' ' << (pendingJob != 0 ? 1 : 0) << ' ';
     stream << ' ' << static_cast<int>(attackCharges) << ' ';
     stream << ' ' << lastRechargeTick << ' ';
 }
@@ -245,7 +245,7 @@ game::roles::settlers::CSoldierRole *game::roles::settlers::CSoldierRole::Scalar
 }
 
 /* 0x45B2D0 (thiscall, no arguments; ret 0; no result). Steps, as the original:
-   1. The primary vtable 0x5C967C at +0, field50 cleared (the original stores 0 only when it is not 0; the result is the same),
+   1. The primary vtable 0x5C967C at +0, pendingJob cleared (the original stores 0 only when it is not 0; the result is the same),
       the secondary vtable 0x5C9664 at +0x30 (the mixin's).
    2. Loop from the first node of the queue up to the sentinel: the node after it is read first, the node is unlinked
       (prev->next = next, next->prev = prev), freed (operator delete 0x5AFEF6) and the size goes down by one.
@@ -258,7 +258,7 @@ void game::roles::settlers::CSoldierRole::DestructorBody()
 {
     game::tasks::EntityTaskList &queue = this->queue;
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SOLDIER_VTABLE_PRIMARY);
-    field50 = 0;
+    pendingJob = 0;
     mixin.vtable = (void *)SOLDIER_VTABLE_SECONDARY;
 
     game::tasks::EntityTaskNode *const sentinel = queue.sentinel;
@@ -359,9 +359,9 @@ static uint32_t SendSoldierEvent(uint32_t event, game::simulation::ObjectBase *s
    2. The group is 1. When the mode is 1 and the target (CObjectList[a], not checked for null, as the original does) has the
       same team as the settler (the table at 0x8076DC by the owner nibble of byte +0x20), the group is 2.
    3. The goal entry is the primary's goalEntry. The word at byte offset 2 * group of the entry's words is the goal word; the goal
-      lookup (kind = the settler's race index) gives lookupEntry. field50 = the dword that lookupEntry + 4 points to, plus 8; the word at field50 + 0x10
+      lookup (kind = the settler's race index) gives lookupEntry. pendingJob = the dword that lookupEntry + 4 points to, plus 8; the word at pendingJob + 0x10
       is set to the target id.
-   4. The primary's virtual slot 10 runs on the settler, then the word at field50 + 0x10 is cleared (field50 is read again).
+   4. The primary's virtual slot 10 runs on the settler, then the word at pendingJob + 0x10 is cleared (pendingJob is read again).
    5. The flag class (flags & 0xF, read after step 4): 3 sends event 7 when the race index is 3, else event 0, with the fourth value
       0xF. 4 sends by the target's type: 0x29..0x2B event 1 with 0xF; 0x3D event 8 with 0xF; 0x3E event 8 with 0xA and then event 8
       with 0x14; 0x3F event 9 with 0xF; any other type returns the type word. Any other class returns the class.
@@ -386,11 +386,11 @@ uint32_t game::roles::settlers::CSoldierRole::SecondarySlot3(game::roles::CWarri
                                                           settler->Race(), word);
     const uint8_t *lookupEntry = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(lookup)));
     const uint32_t lookupTarget = *reinterpret_cast<const uint32_t *>(lookupEntry + 4);
-    primary->field50 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(lookupTarget)) + 8u;
-    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(primary->field50) + 0x10) = static_cast<uint16_t>(targetId);
+    primary->pendingJob = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(lookupTarget)) + 8u;
+    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(primary->pendingJob) + 0x10) = static_cast<uint16_t>(targetId);
 
     primary->LogicStep(settler);
-    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(primary->field50) + 0x10) = 0;
+    *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(primary->pendingJob) + 0x10) = 0;
 
     const uint32_t flagClass = settler->FlagClass();
     if (flagClass == 3u)
@@ -510,7 +510,7 @@ static game::tasks::CEntityTask GoalRecord(uint8_t type, uint8_t frames, uint16_
       end of type 0x11 with x = the low word of mode and y = 0. The records are the CEntityTask fields of GoalRecord.
       (The original's record 2 is an inline push_back with the same final state as PushBack.)
    6. The settler's task list (+0x58) is the queue and its word +0x48 is 0xFFFF. Then, when the flag is 0, the result is 0.
-   7. Otherwise the settler's task (+0x5C) is the first node, the role's field50 is 0, and the role's virtual slot 10 runs
+   7. Otherwise the settler's task (+0x5C) is the first node, the role's pendingJob is 0, and the role's virtual slot 10 runs
       with the settler (0x45C1E0, ret 4, its result is not used); the result is 1.
    The original's branch for a null queue address (0x45C1B2, the task set to 0) is not reproduced: the queue is the role's
    member at +0x54, so its address is never 0. Bit 0 of mode is tested in the argument's low byte (al). The out pointers the
@@ -571,7 +571,7 @@ bool game::roles::settlers::CSoldierRole::StartGoalPath(game::simulation::Object
         return false;
 
     moving->task = queue.sentinel->next;
-    field50 = 0;
+    pendingJob = 0;
     LogicStep(settler);
     return true;
 }
@@ -973,7 +973,7 @@ static int32_t SoldierBaseDamage(const game::simulation::ObjectBase *settler)
    B. State 0x22: the object of word +0x22 must exist with flag 0x2000000. The type table value (byte 7 of the entry at 0x72E148
       by race * 70 + type, 44 bytes each) times the cell's base damage, rounded as in A; the object's virtual slot 6 (AddHealth)
       gets it. Then the role's byte +0x49 goes down by one when it is not 0.
-   C. The tail (0x45BC5E): when the role's field50 is not 0: it is cleared, the virtual slot 10 runs with the settler, and when the
+   C. The tail (0x45BC5E): when the role's pendingJob is not 0: it is cleared, the virtual slot 10 runs with the settler, and when the
       state is not 0x1B that result is returned. Then the tick block: for types 0x23..0x25, when the game tick (the dword at the
       CGameType at 0xA326C0) is not below lastRechargeTick + the delay dword at 0x731E08: lastRechargeTick = tick, and the byte +0x49 goes up by one
       while it is below the dword at 0x731E18. Then: when the settler's flags have 0xC00000, 0x45B860 (the role, settler) returns;
@@ -1090,8 +1090,8 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
     }
 
     /* the tail (0x45BC5E) */
-    if (field50 != 0) {
-        field50 = 0;
+    if (pendingJob != 0) {
+        pendingJob = 0;
         const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
         if (static_cast<uint8_t>(state) != 0x1B)
             return result;

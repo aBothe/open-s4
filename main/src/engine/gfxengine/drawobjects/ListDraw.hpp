@@ -15,8 +15,8 @@ struct ListDraw {
     uint32_t id;      /* +0 */
     int32_t x;        /* +4 */
     int32_t y;        /* +8 */
-    int32_t field0C;  /* +0xC */
-    int32_t field10;  /* +0x10 */
+    int32_t imageKey; /* +0xC: the key of the image header (HeaderOf: AddressOf of this value, the cols and rows words, then the stream at +0xC) */
+    int32_t palette;  /* +0x10: the palette key (AddressOf); the shade rows are read from it at shade + 8 (DrawByteEntry) */
     uint32_t shadeFactor; /* +0x14 */
 };
 static_assert(sizeof(ListDraw) == 24, "ListDraw size");

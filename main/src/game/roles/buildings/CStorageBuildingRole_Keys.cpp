@@ -30,7 +30,7 @@ namespace buildings {
 /* 0x43AA50 (thiscall, no arguments; ret 0; void): the key step. Each early return keeps the state of the earlier steps as the original
    does: CountKeysSet 0, then CountPilesNotStateZero equal to the footprint's pile count, then 0x49A950 of the owner's sector false.
    Then the key moves on (NextKeySet), its byte must be set, one record of the key is popped from the sector (PopV198Word), a pile id for
-   the key comes from FindPileIdForKey (virtual slot 14), and the pile's amount plus byte47 must be below kCapacity. The sector then gets
+   the key comes from FindPileIdForKey (virtual slot 14), and the pile's amount plus reservedRoomCount must be below kCapacity. The sector then gets
    ProduceEntry (the popped word, the owner id). Without a pile for the key, the listed piles of state 0 are served one by one instead
    (see the fallback loop at the end). */
 void CStorageBuildingRole::ProduceForNextKey()
@@ -52,17 +52,17 @@ void CStorageBuildingRole::ProduceForNextKey()
         return;
 
     /* 0x43ABE0 (NextKeySet, thiscall, one argument; ret 4) moves the key */
-    field17C = NextKeySet(field17C);
-    if (field180[field17C] == 0)
+    currentKey = NextKeySet(currentKey);
+    if (keyStates[currentKey] == 0)
         return;
 
     /* 0x49AAA0 (PopV198Word, thiscall, one argument; ret 4): the last word of the key's record */
-    const uint32_t poppedWord = sector->PopV198Word(static_cast<uint32_t>(field17C));
+    const uint32_t poppedWord = sector->PopV198Word(static_cast<uint32_t>(currentKey));
     if (poppedWord == 0)
         return;
 
     /* FindPileIdForKey (vtable slot 14, 0x43A6F0): the only body of that slot for CStorageBuildingRole, no subclass */
-    const uint32_t pileId = FindPileIdForKey(field17C);
+    const uint32_t pileId = FindPileIdForKey(currentKey);
     if (pileId != 0) {
         game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[pileId];
         game::simulation::CPile *pile = nullptr;
@@ -72,7 +72,7 @@ void CStorageBuildingRole::ProduceForNextKey()
         /* the amount of the pile (its slot 10 value, GetAmountByte) must not be the full capacity; a null pile faults here, as the original does */
         if (static_cast<int32_t>(pile->GetAmountByte()) == game::simulation::CPile::kCapacity)
             return;
-        const int32_t amountPlusByte47 = static_cast<int32_t>(pile->GetAmountByte()) + static_cast<int32_t>(pile->byte47);
+        const int32_t amountPlusByte47 = static_cast<int32_t>(pile->GetAmountByte()) + static_cast<int32_t>(pile->reservedRoomCount);
         if (amountPlusByte47 >= game::simulation::CPile::kCapacity)
             return;
 
@@ -91,7 +91,7 @@ void CStorageBuildingRole::ProduceForNextKey()
         auto *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (role->State() != 0)
             continue;
-        pile->pileKind = static_cast<uint8_t>(field17C);
+        pile->pileKind = static_cast<uint8_t>(currentKey);
         role->SetState(1);
         sector->ProduceEntry(poppedWord, static_cast<uint32_t>(ownerId));
         pile->RegisterForLogicUpdate(1);

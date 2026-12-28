@@ -72,10 +72,10 @@ public:
        then game::map::AddToCellList(pile, 0, 0). The name is a guess. */
     void ListWhenFlagged(game::simulation::CPile *pile);
     /* 0x41BEF0 (thiscall, one stack argument: the pile; ret 4): virtual slot 5. When the pile is listed (field14 bit 0x40) and
-       amountByte - byte46 is not positive, game::map::RemoveFromCellList(pile, 0, 0) runs. The name is a guess. */
+       amountByte - claimedItemCount is not positive, game::map::RemoveFromCellList(pile, 0, 0) runs. The name is a guess. */
     void UnlistWhenEmpty(game::simulation::CPile *pile);
     /* 0x41BF80 (thiscall, two stack arguments: the pile, an ignored value; ret 8): virtual slot 3. The same test as slot 5
-       (listed, amountByte - byte46 not positive), then game::map::RemoveFromCellList(pile, ignored, 0). The name is a guess. */
+       (listed, amountByte - claimedItemCount not positive), then game::map::RemoveFromCellList(pile, ignored, 0). The name is a guess. */
     void RemoveWhenEmpty(game::simulation::CPile *pile, uint32_t ignored);
     /* 0x41C020 (thiscall, three stack arguments: the pile and two cells; ret 0xC): virtual slot 14. When the pile is listed
        (field14 bit 0x40), RemoveFromCellList(pile, -1, cellA) runs, then AddToCellList(pile, -1, cellB). The name is a guess. */

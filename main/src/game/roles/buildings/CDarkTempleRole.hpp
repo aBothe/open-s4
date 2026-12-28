@@ -80,7 +80,7 @@ public:
     /* 0x42F440 (thiscall, two arguments: the object and an id; ret 8; returns true): virtual slot 19. The object of the id has
        the type 0x34, 0x35 or 0x37; other types change nothing. 0x37 and 0x35 clear bit 0x100 of the object's flags and kill
        it (0x476070 with the id and 0); 0x35 first calls the AI manager's slot 12 with the owner player. 0x37 first adds one
-       to field1A0. "The object" here is the one of the id. 0x34 clears the cell word of that object's cell (0x681E08), copies
+       to removedType37Count. "The object" here is the one of the id. 0x34 clears the cell word of that object's cell (0x681E08), copies
        the argument's position into it and inserts the id into the vector at +0x1A4. 0x35 and 0x37 call 0x42A660 (the argument
        and the id) before their kill. */
     bool Slot19(game::simulation::ObjectBase *obj, uint32_t id);
@@ -155,9 +155,12 @@ public:
     void     *typeEntry;        /* +0x178: the building type's entry of the table at 0x68CFB0 (set by SetTypeEntry) */
     uint32_t  typeKey;          /* +0x17C: the key from the building's first point (set by SetTypeEntry, see the .cpp) */
     int32_t   counters[6];      /* +0x180: six counters, cleared by slot 6 (not rebuilt); printed by the dump */
-    int32_t   field198;         /* +0x198: cleared by slot 6 (not rebuilt); printed by the dump */
-    int32_t   field19C;         /* +0x19C: set to -1024 by slot 6 (not rebuilt); printed by the dump */
-    int32_t   field1A0;         /* +0x1A0: cleared by slot 6 (not rebuilt); printed by the dump, counted by slot 19 */
+    /* the three ints below are named from the rebuilt code (the evidence is in the .cpp): the cursor of the six counters
+       (the search starts there and a failed spend keeps it), the tick of the last spend of counter 1 (a 30-tick wait),
+       and the count of the type 0x37 objects that Slot19 removes */
+    int32_t   counterCursor;         /* +0x198: cleared by slot 6 (not rebuilt); printed by the dump */
+    int32_t   counterOneSpentTick;   /* +0x19C: set to -1024 by slot 6 (not rebuilt); printed by the dump */
+    int32_t   removedType37Count;    /* +0x1A0: cleared by slot 6 (not rebuilt); printed by the dump, counted by slot 19 */
     uint8_t   mode;             /* +0x1A4: the std::allocator byte of the int vector (the stream constructor stores 0, see ConstructForLoad) */
     uint8_t   pad1A5[3];
     int32_t  *itemsBegin;       /* +0x1A8: a vector of ints (begin, end and capacity); freed by the destructor body */
@@ -168,9 +171,9 @@ public:
 static_assert(offsetof(CDarkTempleRole, typeEntry) == 0x178, "typeEntry");
 static_assert(offsetof(CDarkTempleRole, typeKey) == 0x17C, "typeKey");
 static_assert(offsetof(CDarkTempleRole, counters) == 0x180, "counters");
-static_assert(offsetof(CDarkTempleRole, field198) == 0x198, "field198");
-static_assert(offsetof(CDarkTempleRole, field19C) == 0x19C, "field19C");
-static_assert(offsetof(CDarkTempleRole, field1A0) == 0x1A0, "field1A0");
+static_assert(offsetof(CDarkTempleRole, counterCursor) == 0x198, "counterCursor");
+static_assert(offsetof(CDarkTempleRole, counterOneSpentTick) == 0x19C, "counterOneSpentTick");
+static_assert(offsetof(CDarkTempleRole, removedType37Count) == 0x1A0, "removedType37Count");
 static_assert(offsetof(CDarkTempleRole, mode) == 0x1A4, "mode");
 static_assert(offsetof(CDarkTempleRole, itemsBegin) == 0x1A8, "itemsBegin");
 static_assert(offsetof(CDarkTempleRole, itemsEnd) == 0x1AC, "itemsEnd");

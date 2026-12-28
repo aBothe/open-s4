@@ -88,8 +88,8 @@ CCarrierRole *CCarrierRole::Construct()
     byte2C = 0;
     byte2D = 0;
     word2E = 0;
-    word30 = 0;
-    word32 = 0;
+    firstTargetId = 0;
+    secondTargetId = 0;
     randomGoalCounter = 0;
     randomGoalLimit = (uint16_t)(300 + game::CGameType::Running().random.Next() % 300);
     return this;
@@ -111,8 +111,8 @@ CCarrierRole *CCarrierRole::ConstructForLoad(msvc6::IStream &stream)
     stream >> &linkedObjectId;
     stream >> &word2E;
     if (version >= 2) {
-        stream >> &word30;
-        stream >> &word32;
+        stream >> &firstTargetId;
+        stream >> &secondTargetId;
     }
     if (version == 3) {
         stream >> &randomGoalCounter;
@@ -218,7 +218,7 @@ void CCarrierRole::WalkStep(game::simulation::ObjectBase *settler)
 void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
 {
     if (byte2D == 0 || targetId == 0 || linkedObjectId == 0 ||
-        word30 == 0 || word32 == 0) {
+        firstTargetId == 0 || secondTargetId == 0) {
         Release(settler);
         return;
     }
@@ -582,8 +582,8 @@ void CCarrierRole::Assign(game::simulation::ObjectBase *settler)
     byte2C = 0;
     byte2D = 0;
     word2E = 0;
-    word30 = 0;
-    word32 = 0;
+    firstTargetId = 0;
+    secondTargetId = 0;
     targetId = 0;
     linkedObjectId = 0;
     settler->Reregister();
@@ -664,8 +664,8 @@ void CCarrierRole::SetWordByIndex(uint32_t index, uint32_t value)
     case 0: targetId = storedWord; break;
     case 1: word2E = storedWord; break;
     case 2: linkedObjectId = storedWord; break;
-    case 3: word30 = storedWord; break;
-    case 4: word32 = storedWord; break;
+    case 3: firstTargetId = storedWord; break;
+    case 4: secondTargetId = storedWord; break;
     default: break;
     }
 }
@@ -677,8 +677,8 @@ int32_t CCarrierRole::GetWordByIndex(uint32_t index)
     case 0: return targetId;
     case 1: return word2E;
     case 2: return linkedObjectId;
-    case 3: return word30;
-    case 4: return word32;
+    case 3: return firstTargetId;
+    case 4: return secondTargetId;
     default: return 0;
     }
 }
@@ -693,8 +693,8 @@ void CCarrierRole::Dump(msvc6::OStream &stream)
     stream << ' ' << static_cast<int>(byte2D) << ' ';
     stream << ' ' << static_cast<uint16_t>(linkedObjectId) << ' ';
     stream << ' ' << static_cast<uint16_t>(word2E) << ' ';
-    stream << ' ' << static_cast<uint16_t>(word30) << ' ';
-    stream << ' ' << static_cast<uint16_t>(word32) << ' ';
+    stream << ' ' << static_cast<uint16_t>(firstTargetId) << ' ';
+    stream << ' ' << static_cast<uint16_t>(secondTargetId) << ' ';
     stream << ' ' << static_cast<uint16_t>(randomGoalCounter) << ' ';
     stream << ' ' << static_cast<uint16_t>(randomGoalLimit) << ' ';
 }
@@ -917,7 +917,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
     }
 
     case 26:                                    /* 0x44623D: byte +0x2D and the words +0x20, +0x14, +0x30 and +0x32 set: the target, goal 3 */
-        if (byte2D == 0 || targetId == 0 || linkedObjectId == 0 || word30 == 0 || word32 == 0) {
+        if (byte2D == 0 || targetId == 0 || linkedObjectId == 0 || firstTargetId == 0 || secondTargetId == 0) {
             Release16(settler, -1);
             return;
         }
