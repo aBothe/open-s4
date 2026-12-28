@@ -353,14 +353,14 @@ void CC_CDECL S4R_LuaDebugEventByName(void)
     }
 
     winapi::kernel32::OutputDebugStringA(name);
-    winapi::kernel32::OutputDebugStringA(reinterpret_cast<const char *>(EXE_ADDRESS(0x0064ECB4u)));
+    winapi::kernel32::OutputDebugStringA(" : \n");
     resources::CTextManager *text = resources::CTextManager::Current();
     void *const *const textVtable = *reinterpret_cast<void *const *const *>(text);
     /* slot 1 takes the value (the original pushes edi, the table dword) and returns the text */
     using TextSlot1 = const char *(CC_THISCALL *)(resources::CTextManager *, uint32_t);
     const char *textOut = reinterpret_cast<TextSlot1>(textVtable[1])(text, value);
     winapi::kernel32::OutputDebugStringA(textOut);
-    winapi::kernel32::OutputDebugStringA(reinterpret_cast<const char *>(EXE_ADDRESS(0x0064EC4Cu)));
+    winapi::kernel32::OutputDebugStringA("\n");
     engine::IGuiEngine::Current()->Resize(-1, -1, -1, -1);
 }
 

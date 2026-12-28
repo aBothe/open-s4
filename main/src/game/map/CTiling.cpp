@@ -913,7 +913,7 @@ void CC_CDECL S4R_CTiling_UnlinkTile(uint32_t tile)
 uint32_t game::map::CTiling::AllocRecord()
 {
     if (UsedTileCount() >= 0x7FF5) {
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00660740u)));
+        S4R_Trace("CTiles::PushTileUndef(): Tile limit exceeded. Rebuilding list of free tiles!");
         RebuildFreeList();
         if (UsedTileCount() >= 0x7FF5) {
             if (BBSupportDbgReport(
@@ -925,7 +925,7 @@ uint32_t game::map::CTiling::AllocRecord()
     }
     uint32_t idx = NextFreeTile();
     if (idx - 10u > 0x7FF4u) {
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00660690u)));
+        S4R_Trace("CTiles::PushTileUndef(): Invalid free tile id. Rebuilding list of free tiles!");
         RebuildFreeList();
         idx = NextFreeTile();
         if (idx - 10u > 0x7FF4u) {

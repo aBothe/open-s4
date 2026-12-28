@@ -435,7 +435,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
     }
     default:
         /* 0x4F69B0 (cdecl, one format argument): the log line of the unknown state */
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00628A24u)));
+        S4R_Trace("Unknown update for DarkMushroomFarm Logicupdate!");
         return;
     }
 }

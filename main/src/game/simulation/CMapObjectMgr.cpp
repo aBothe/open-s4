@@ -33,14 +33,14 @@ int CMapObjectMgr::RegisterForLogicUpdate(int delta, int id)
     const unsigned word = object->type;
 
     /* when the last trace line is the logic update of this id, it is replaced by one that says both */
-    const char *format = reinterpret_cast<const char *>(EXE_ADDRESS(0x0062CA7C)); /* "RegisterForLogicUpdate(): id %u, type %u / %u, delta ticks %u" */
+    const char *format = "RegisterForLogicUpdate(): id %u, type %u / %u, delta ticks %u"; /* "RegisterForLogicUpdate(): id %u, type %u / %u, delta ticks %u" */
     if (ring.next >= 0) {
         const int last = (ring.next - 1) & 0x7FF;
         const util::STraceEntry &entry = ring.entries[last];
         if (entry.format == reinterpret_cast<const char *>(EXE_ADDRESS(0x005CC398)) /* "LogicUpdate(): id %u, type %u / %u" */
             && entry.a == static_cast<unsigned>(id)) {
             ring.next = last;
-            format = reinterpret_cast<const char *>(EXE_ADDRESS(0x0062CABC)); /* "LogicUpdate() + RegisterForLogicUpdate(): ..." */
+            format = "LogicUpdate() + RegisterForLogicUpdate(): id %u, type %u / %u, delta ticks %u"; /* "LogicUpdate() + RegisterForLogicUpdate(): ..." */
         }
     }
     if (util::STraceEntry *entry = ring.Next()) {

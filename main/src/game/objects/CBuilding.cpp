@@ -1044,7 +1044,7 @@ void game::simulation::CBuilding::PostEvent(const game::tasks::CEntityEvent *eve
     util::STraceEntry *entry = util::CTraceRing::Instance().Next();
     if (entry != nullptr)
     {
-        entry->format = reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C6FCu));
+        entry->format = "SetEvent(): id %u, event %u, type %u";
         entry->a = id;
         entry->b = static_cast<unsigned>(event->event);
         entry->c = static_cast<unsigned>(event->type);

@@ -765,7 +765,7 @@ void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
 
     int st = (int)(int8_t)state;
     if ((unsigned)(st - 6) > 0x1A) {                               /* 0x44878B: the default of the job step */
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062967Cu)), st);
+        S4R_Trace("LogicUpdateJob Donkey - unknown task %u", st);
     } else {
         switch (st) {
         case 6:                                                    /* 0x4486DA */
@@ -807,7 +807,7 @@ void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
         }
 
         default:                                               /* 0x44878B: the other states of the table */
-            S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062967Cu)), st);
+            S4R_Trace("LogicUpdateJob Donkey - unknown task %u", st);
 break;
         }
     }
@@ -909,7 +909,7 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     default:                                                       /* 0x448A32 */
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x006296A4u)));
+        S4R_Trace("Donkey TakeJob - unknown job");
         settler->RegisterForLogicUpdate(3);
         return;
     }
@@ -1050,7 +1050,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
 
     /* 0x449744: the other types */
     if (settler->HasNoFlag(ObjectFlags::EventHandled)) {
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x006296C4u)), ev->type);
+        S4R_Trace("ConvertEventIntoGoal DonkeyRole - unknown event %u", ev->type);
         settler->RegisterForLogicUpdate(1);
     }
 }

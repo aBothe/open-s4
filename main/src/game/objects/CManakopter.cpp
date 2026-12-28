@@ -390,7 +390,7 @@ CManakopter *CManakopter::Construct(int id, uint32_t lo, uint32_t hi, uint32_t o
 void CManakopter::Delete()
 {
 
-    S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C69Cu)), static_cast<int>(id));
+    S4R_Trace("Manakopter: Delete for %i called!", static_cast<int>(id));
 #if S4R_PLAYER_MANACOPTERS
     game::cheats::PlayerManacopters::OnDelete(*this); /* not in the original */
 #endif

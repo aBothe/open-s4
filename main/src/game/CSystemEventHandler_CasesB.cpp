@@ -52,11 +52,11 @@ const int kShowMinimized = 6;
 /* the texts of the error box of case 0x03 (0x6555EC and the caption 0x651AB4; the text is not read here) */
 const char *RenderErrorText()
 {
-    return reinterpret_cast<const char *>(EXE_ADDRESS(0x006555ECu));
+    return "Error re-initializing Graphic Interface!\nFehler beim Initialisieren der Grafikausgabe!";
 }
 const char *RenderErrorCaption()
 {
-    return reinterpret_cast<const char *>(EXE_ADDRESS(0x00651AB4u));
+    return "S4";
 }
 
 /* the "???" text the case 0x19 compares with (the literal at 0x65564C) */

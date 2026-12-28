@@ -33,8 +33,8 @@ using game::savegame::GeneralEntry;
 using msvc6::MsvcString;
 using msvc6::MsvcTm;
 
-#define DATE_TABLE_DAY ((const char *)EXE_ADDRESS(0x00653F24))      /* the month names of the day-first form, 6 bytes each */
-#define DATE_TABLE_EN  ((const char *)EXE_ADDRESS(0x00653EDC))      /* the month names of the 12-hour form */
+#define DATE_TABLE_DAY "Jan"      /* the month names of the day-first form, 6 bytes each */
+#define DATE_TABLE_EN  "Jan"      /* the month names of the 12-hour form */
 
 /* ---------- the CRC helpers (0x407F80, 0x407F30, 0x407EF0) ---------- */
 

@@ -394,7 +394,7 @@ uint32_t CAIScripting::DbgSaveCfgVars()
 {
     config::CConfigManager *config = S4R_GetConfig();
     return ((uint32_t (CC_THISCALL *)(void *, const char *, const char *))VFUNC(config, 9))(
-        config, reinterpret_cast<const char *>(EXE_ADDRESS(0x00628DACu)), reinterpret_cast<const char *>(EXE_ADDRESS(0x0065F77Cu)));
+        config, "AI", "Log\\AICfgVars.txt");
 }
 
 /* 0x50F960 (guess name; cdecl, six stack arguments, plain ret): the numbers of the arguments a, a+1 and a+2 come from

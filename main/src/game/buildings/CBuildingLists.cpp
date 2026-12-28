@@ -350,7 +350,7 @@ uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind) { 
 const char *CBuildingLists::KindName(uint32_t kind)
 {
     if (kind >= static_cast<uint32_t>(kBuildingTypes))
-        return reinterpret_cast<const char *>(EXE_ADDRESS(0x005F4350u));
+        return "<INVALID>";
     return *reinterpret_cast<const char *const *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005E9114u)) + 8u * kind);
 }
 
@@ -1349,7 +1349,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
             name = "Unknown";
         }
         const int report = BBSupportDbgReportF(
-            0,reinterpret_cast<const char *>(EXE_ADDRESS(0x006287B8u)), 0x32Cu, reinterpret_cast<const char *>(EXE_ADDRESS(0x00628808u)),
+            0,reinterpret_cast<const char *>(EXE_ADDRESS(0x006287B8u)), 0x32Cu, "Rainer: No building role for building %i (%s) of race %i!",
             static_cast<int>(index), name, static_cast<int>(group));
         if (report == 0) {
             __asm__ volatile("int3");

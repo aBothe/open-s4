@@ -99,7 +99,7 @@ CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_Construct(CAIConfigInt *self, const c
  * calls the constructor 0x431150 on the global at 0x007D8FB8 (thiscall, ret 8; eax = this), and returns that eax */
 CAIConfigInt *CAIConfigInt::RegisterDTCostShaman()
 {
-    return (&DTCostShamanVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065ED2Cu)), 0xA);
+    return (&DTCostShamanVar())->Construct("DTCostShaman", 0xA);
 }
 
 CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostShaman()
@@ -146,19 +146,19 @@ CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_DeletingDestructor(CAIConfigInt *self
 /* 0x459980 (cdecl; ret 0; eax = the object): push 5; push "DTManaCostRot" (0x62BEC8); mov ecx, 0x731DA0; call 0x431150 (Construct) */
 CAIConfigInt *CAIConfigInt::RegisterDTManaCostRot()
 {
-    return (&DTManaCostRotVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062BEC8u)), 5);
+    return (&DTManaCostRotVar())->Construct("DTManaCostRot", 5);
 }
 
 /* 0x4599E0 (cdecl; ret 0; eax = the object): push 5; push "DTManaCostTeleport" (0x62BED8); mov ecx, 0x731DB0; call 0x431150 */
 CAIConfigInt *CAIConfigInt::RegisterDTManaCostTeleport()
 {
-    return (&DTManaCostTeleportVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062BED8u)), 5);
+    return (&DTManaCostTeleportVar())->Construct("DTManaCostTeleport", 5);
 }
 
 /* 0x459A40 (cdecl; ret 0; eax = the object): push 5; push "DTManaCostEnslave" (0x62BEEC); mov ecx, 0x731DC0; call 0x431150 */
 CAIConfigInt *CAIConfigInt::RegisterDTManaCostEnslave()
 {
-    return (&DTManaCostEnslaveVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062BEECu)), 5);
+    return (&DTManaCostEnslaveVar())->Construct("DTManaCostEnslave", 5);
 }
 
 CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManaCostRot()
@@ -185,7 +185,7 @@ CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManaCostEnslave()
 /* 0x4313B0 (cdecl; ret 0; eax = the object): push 5; push "DTManakopterRequiredBoards" (0x628DB0); mov ecx, 0x72C360; call 0x431150 (Construct) */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTManakopterRequiredBoards()
 {
-    return (&DTManakopterRequiredBoardsVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x00628DB0u)), 5);
+    return (&DTManakopterRequiredBoardsVar())->Construct("DTManakopterRequiredBoards", 5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRequiredBoards()
@@ -198,7 +198,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRe
 /* 0x431410 (cdecl; ret 0; eax = the object): push 5; push "DTManakopterRequiredIron" (0x628DCC); mov ecx, 0x72C370; call 0x431150 (Construct) */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTManakopterRequiredIron()
 {
-    return (&DTManakopterRequiredIronVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x00628DCCu)), 5);
+    return (&DTManakopterRequiredIronVar())->Construct("DTManakopterRequiredIron", 5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRequiredIron()
@@ -211,7 +211,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRe
 /* 0x431130 (cdecl; ret; eax = the object): the registration of "DTManakopterRequiredMana" at the global 0x0072C380 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTManakopterRequiredMana()
 {
-    return (&DTManakopterRequiredManaVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x00628D08u)), 0x4);
+    return (&DTManakopterRequiredManaVar())->Construct("DTManakopterRequiredMana", 0x4);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRequiredMana()
@@ -224,7 +224,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRe
 /* 0x459AA0 (cdecl; ret; eax = the object): the registration of "DTShamanManaPool" at the global 0x00731DD0 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTShamanManaPool()
 {
-    return (&DTShamanManaPoolVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062BF00u)), 0xA);
+    return (&DTShamanManaPoolVar())->Construct("DTShamanManaPool", 0xA);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanManaPool()
@@ -237,7 +237,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanManaPo
 /* 0x46F610 (cdecl; ret; eax = the object): the registration of "DTManakopterHitpoints" at the global 0x00732C70 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTManakopterHitpoints()
 {
-    return (&DTManakopterHitpointsVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C654u)), 0xFA);
+    return (&DTManakopterHitpointsVar())->Construct("DTManakopterHitpoints", 0xFA);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterHitpoints()
@@ -250,7 +250,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterHi
 /* 0x46F670 (cdecl; ret; eax = the object): the registration of "DTManakopterArmor" at the global 0x00732C60 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTManakopterArmor()
 {
-    return (&DTManakopterArmorVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C66Cu)), 0xA);
+    return (&DTManakopterArmorVar())->Construct("DTManakopterArmor", 0xA);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterArmor()
@@ -263,7 +263,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterAr
 /* 0x501AB0 (cdecl; ret; eax = the object): the registration of "DTMaxSoldiersPerTaskForce" at the global 0x007D2820 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTMaxSoldiersPerTaskForce()
 {
-    return (&DTMaxSoldiersPerTaskForceVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E240u)), 0x6);
+    return (&DTMaxSoldiersPerTaskForceVar())->Construct("DTMaxSoldiersPerTaskForce", 0x6);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTMaxSoldiersPerTaskForce()
@@ -276,7 +276,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTMaxSoldiersP
 /* 0x504280 (cdecl; ret; eax = the object): the registration of "DTBowmanToSwordsmanRatio256" at the global 0x007D28A8 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTBowmanToSwordsmanRatio256()
 {
-    return (&DTBowmanToSwordsmanRatio256Var())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E634u)), 0x80);
+    return (&DTBowmanToSwordsmanRatio256Var())->Construct("DTBowmanToSwordsmanRatio256", 0x80);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTBowmanToSwordsmanRatio256()
@@ -289,7 +289,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTBowmanToSwor
 /* 0x5042D0 (cdecl; ret; eax = the object): the registration of "DTFightersMin" at the global 0x007D28E8 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTFightersMin()
 {
-    return (&DTFightersMinVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E650u)), 0xA);
+    return (&DTFightersMinVar())->Construct("DTFightersMin", 0xA);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTFightersMin()
@@ -302,7 +302,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTFightersMin(
 /* 0x504320 (cdecl; ret; eax = the object): the registration of "DTGardenerMax1A256" at the global 0x007D2878 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTGardenerMax1A256()
 {
-    return (&DTGardenerMax1A256Var())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E660u)), 0x10);
+    return (&DTGardenerMax1A256Var())->Construct("DTGardenerMax1A256", 0x10);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax1A256()
@@ -315,7 +315,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax1
 /* 0x504370 (cdecl; ret; eax = the object): the registration of "DTGardenerMax1B" at the global 0x007D2838 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTGardenerMax1B()
 {
-    return (&DTGardenerMax1BVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E674u)), 0x0);
+    return (&DTGardenerMax1BVar())->Construct("DTGardenerMax1B", 0x0);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax1B()
@@ -328,7 +328,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax1
 /* 0x5043C0 (cdecl; ret; eax = the object): the registration of "DTGardenerMax2A256" at the global 0x007D2898 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTGardenerMax2A256()
 {
-    return (&DTGardenerMax2A256Var())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E684u)), 0x8);
+    return (&DTGardenerMax2A256Var())->Construct("DTGardenerMax2A256", 0x8);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax2A256()
@@ -341,7 +341,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax2
 /* 0x504410 (cdecl; ret; eax = the object): the registration of "DTGardenerMax2B" at the global 0x007D2848 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTGardenerMax2B()
 {
-    return (&DTGardenerMax2BVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E698u)), 0x5);
+    return (&DTGardenerMax2BVar())->Construct("DTGardenerMax2B", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax2B()
@@ -354,7 +354,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax2
 /* 0x504460 (cdecl; ret; eax = the object): the registration of "DTGardenerMax" at the global 0x007D28C8 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTGardenerMax()
 {
-    return (&DTGardenerMaxVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E6A8u)), 0x15);
+    return (&DTGardenerMaxVar())->Construct("DTGardenerMax", 0x15);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax()
@@ -367,7 +367,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax(
 /* 0x5044B0 (cdecl; ret; eax = the object): the registration of "DTShamanMax1A256" at the global 0x007D2888 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTShamanMax1A256()
 {
-    return (&DTShamanMax1A256Var())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E6B8u)), 0x10);
+    return (&DTShamanMax1A256Var())->Construct("DTShamanMax1A256", 0x10);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax1A256()
@@ -380,7 +380,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax1A2
 /* 0x504500 (cdecl; ret; eax = the object): the registration of "DTShamanMax1B" at the global 0x007D2858 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTShamanMax1B()
 {
-    return (&DTShamanMax1BVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E6CCu)), 0x0);
+    return (&DTShamanMax1BVar())->Construct("DTShamanMax1B", 0x0);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax1B()
@@ -393,7 +393,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax1B(
 /* 0x504550 (cdecl; ret; eax = the object): the registration of "DTShamanMax2A256" at the global 0x007D28B8 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTShamanMax2A256()
 {
-    return (&DTShamanMax2A256Var())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E6DCu)), 0x8);
+    return (&DTShamanMax2A256Var())->Construct("DTShamanMax2A256", 0x8);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax2A256()
@@ -406,7 +406,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax2A2
 /* 0x5045A0 (cdecl; ret; eax = the object): the registration of "DTShamanMax2B" at the global 0x007D2868 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTShamanMax2B()
 {
-    return (&DTShamanMax2BVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E6F0u)), 0x5);
+    return (&DTShamanMax2BVar())->Construct("DTShamanMax2B", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax2B()
@@ -419,7 +419,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax2B(
 /* 0x5045F0 (cdecl; ret; eax = the object): the registration of "DTShamanMax" at the global 0x007D28D8 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTShamanMax()
 {
-    return (&DTShamanMaxVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E700u)), 0x15);
+    return (&DTShamanMaxVar())->Construct("DTShamanMax", 0x15);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax()
@@ -432,7 +432,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax()
 /* 0x506CF0 (cdecl; ret; eax = the object): the registration of "SquadMinFighters" at the global 0x007D2900 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterSquadMinFighters()
 {
-    return (&SquadMinFightersVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E9F0u)), 0xA);
+    return (&SquadMinFightersVar())->Construct("SquadMinFighters", 0xA);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterSquadMinFighters()
@@ -445,7 +445,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterSquadMinFighte
 /* 0x506D40 (cdecl; ret; eax = the object): the registration of "SquadMinExtraFighters" at the global 0x007D2910 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterSquadMinExtraFighters()
 {
-    return (&SquadMinExtraFightersVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EA04u)), 0x2);
+    return (&SquadMinExtraFightersVar())->Construct("SquadMinExtraFighters", 0x2);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterSquadMinExtraFighters()
@@ -458,7 +458,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterSquadMinExtraF
 /* 0x506D90 (cdecl; ret; eax = the object): the registration of "SquadMaxRecruits" at the global 0x007D2920 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterSquadMaxRecruits()
 {
-    return (&SquadMaxRecruitsVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EA1Cu)), 0x5);
+    return (&SquadMaxRecruitsVar())->Construct("SquadMaxRecruits", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterSquadMaxRecruits()
@@ -471,7 +471,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterSquadMaxRecrui
 /* 0x50A2C0 (cdecl; ret; eax = the object): the registration of "DTCostMushroomFarmer" at the global 0x007D8FC8 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTCostMushroomFarmer()
 {
-    return (&DTCostMushroomFarmerVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065ED00u)), 0x5);
+    return (&DTCostMushroomFarmerVar())->Construct("DTCostMushroomFarmer", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostMushroomFarmer()
@@ -484,7 +484,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostMushroom
 /* 0x50A310 (cdecl; ret; eax = the object): the registration of "DTCostDarkGardener" at the global 0x007D8968 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTCostDarkGardener()
 {
-    return (&DTCostDarkGardenerVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065ED18u)), 0x5);
+    return (&DTCostDarkGardenerVar())->Construct("DTCostDarkGardener", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostDarkGardener()
@@ -497,7 +497,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostDarkGard
 /* 0x50A3B0 (cdecl; ret; eax = the object): the registration of "DTCostSwordman" at the global 0x007D8FA8 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTCostSwordman()
 {
-    return (&DTCostSwordmanVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065ED3Cu)), 0xF);
+    return (&DTCostSwordmanVar())->Construct("DTCostSwordman", 0xF);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostSwordman()
@@ -510,7 +510,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostSwordman
 /* 0x50A400 (cdecl; ret; eax = the object): the registration of "DTCostBowman" at the global 0x007D8F98 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTCostBowman()
 {
-    return (&DTCostBowmanVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065ED4Cu)), 0xF);
+    return (&DTCostBowmanVar())->Construct("DTCostBowman", 0xF);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostBowman()
@@ -523,7 +523,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostBowman()
 /* 0x50A450 (cdecl; ret; eax = the object): the registration of "DTMushroomFarmDelay" at the global 0x007D8958 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTMushroomFarmDelay()
 {
-    return (&DTMushroomFarmDelayVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065ED5Cu)), 0x12C);
+    return (&DTMushroomFarmDelayVar())->Construct("DTMushroomFarmDelay", 0x12C);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTMushroomFarmDelay()
@@ -536,7 +536,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTMushroomFarm
 /* 0x512110 (cdecl; ret; eax = the object): the registration of "ProtectPorts" at the global 0x00807028 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterProtectPorts()
 {
-    return (&ProtectPortsVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065FAF8u)), 0x1);
+    return (&ProtectPortsVar())->Construct("ProtectPorts", 0x1);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterProtectPorts()
@@ -549,7 +549,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterProtectPorts()
 /* 0x512160 (cdecl; ret; eax = the object): the registration of "PortTowerMaxDist" at the global 0x00807008 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterPortTowerMaxDist()
 {
-    return (&PortTowerMaxDistVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065FB08u)), 0xC);
+    return (&PortTowerMaxDistVar())->Construct("PortTowerMaxDist", 0xC);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterPortTowerMaxDist()
@@ -562,7 +562,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterPortTowerMaxDi
 /* 0x5121B0 (cdecl; ret; eax = the object): the registration of "UseWarShipsMode" at the global 0x00807038 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterUseWarShipsMode()
 {
-    return (&UseWarShipsModeVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065FB1Cu)), 0x1);
+    return (&UseWarShipsModeVar())->Construct("UseWarShipsMode", 0x1);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterUseWarShipsMode()
@@ -575,7 +575,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterUseWarShipsMod
 /* 0x512200 (cdecl; ret; eax = the object): the registration of "MinNoWarShipsMode1" at the global 0x00806FF8 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterMinNoWarShipsMode1()
 {
-    return (&MinNoWarShipsMode1Var())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065FB2Cu)), 0x2);
+    return (&MinNoWarShipsMode1Var())->Construct("MinNoWarShipsMode1", 0x2);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMinNoWarShipsMode1()
@@ -588,7 +588,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMinNoWarShipsM
 /* 0x512250 (cdecl; ret; eax = the object): the registration of "MaxNoWarShipsMode1" at the global 0x00806FE8 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterMaxNoWarShipsMode1()
 {
-    return (&MaxNoWarShipsMode1Var())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065FB40u)), 0xA);
+    return (&MaxNoWarShipsMode1Var())->Construct("MaxNoWarShipsMode1", 0xA);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMaxNoWarShipsMode1()
@@ -601,7 +601,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMaxNoWarShipsM
 /* 0x5122A0 (cdecl; ret; eax = the object): the registration of "UseWarMachines" at the global 0x00807018 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterUseWarMachines()
 {
-    return (&UseWarMachinesVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065FB54u)), 0x1);
+    return (&UseWarMachinesVar())->Construct("UseWarMachines", 0x1);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterUseWarMachines()
@@ -614,7 +614,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterUseWarMachines
 /* 0x515680 (cdecl; ret; eax = the object): the registration of "RomanMilitarySpellChanceAttack" at the global 0x008072D0 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterRomanMilitarySpellChanceAttack()
 {
-    return (&RomanMilitarySpellChanceAttackVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0066003Cu)), 0x5);
+    return (&RomanMilitarySpellChanceAttackVar())->Construct("RomanMilitarySpellChanceAttack", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitarySpellChanceAttack()
@@ -627,7 +627,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitaryS
 /* 0x5156D0 (cdecl; ret; eax = the object): the registration of "RomanMilitarySpellChanceDefence" at the global 0x008072E0 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterRomanMilitarySpellChanceDefence()
 {
-    return (&RomanMilitarySpellChanceDefenceVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0066005Cu)), 0x5);
+    return (&RomanMilitarySpellChanceDefenceVar())->Construct("RomanMilitarySpellChanceDefence", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitarySpellChanceDefence()
@@ -640,7 +640,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitaryS
 /* 0x515720 (cdecl; ret; eax = the object): the registration of "RomanMilitarySpellChanceSoldier" at the global 0x00807350 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterRomanMilitarySpellChanceSoldier()
 {
-    return (&RomanMilitarySpellChanceSoldierVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0066007Cu)), 0x5);
+    return (&RomanMilitarySpellChanceSoldierVar())->Construct("RomanMilitarySpellChanceSoldier", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitarySpellChanceSoldier()
@@ -653,7 +653,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitaryS
 /* 0x515770 (cdecl; ret; eax = the object): the registration of "RomanMilitarySpellChanceNone" at the global 0x008072F0 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterRomanMilitarySpellChanceNone()
 {
-    return (&RomanMilitarySpellChanceNoneVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0066009Cu)), 0x5);
+    return (&RomanMilitarySpellChanceNoneVar())->Construct("RomanMilitarySpellChanceNone", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitarySpellChanceNone()
@@ -666,7 +666,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitaryS
 /* 0x5157C0 (cdecl; ret; eax = the object): the registration of "VikingMilitarySpellChanceAttack" at the global 0x00807370 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterVikingMilitarySpellChanceAttack()
 {
-    return (&VikingMilitarySpellChanceAttackVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x006600BCu)), 0x5);
+    return (&VikingMilitarySpellChanceAttackVar())->Construct("VikingMilitarySpellChanceAttack", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitarySpellChanceAttack()
@@ -679,7 +679,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitary
 /* 0x515810 (cdecl; ret; eax = the object): the registration of "VikingMilitarySpellChanceDefence" at the global 0x00807290 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterVikingMilitarySpellChanceDefence()
 {
-    return (&VikingMilitarySpellChanceDefenceVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x006600DCu)), 0x5);
+    return (&VikingMilitarySpellChanceDefenceVar())->Construct("VikingMilitarySpellChanceDefence", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitarySpellChanceDefence()
@@ -692,7 +692,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitary
 /* 0x515860 (cdecl; ret; eax = the object): the registration of "VikingMilitarySpellChanceSoldier" at the global 0x008072A0 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterVikingMilitarySpellChanceSoldier()
 {
-    return (&VikingMilitarySpellChanceSoldierVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x00660100u)), 0x5);
+    return (&VikingMilitarySpellChanceSoldierVar())->Construct("VikingMilitarySpellChanceSoldier", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitarySpellChanceSoldier()
@@ -705,7 +705,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitary
 /* 0x5158B0 (cdecl; ret; eax = the object): the registration of "VikingMilitarySpellChanceNone" at the global 0x00807280 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterVikingMilitarySpellChanceNone()
 {
-    return (&VikingMilitarySpellChanceNoneVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x00660124u)), 0x5);
+    return (&VikingMilitarySpellChanceNoneVar())->Construct("VikingMilitarySpellChanceNone", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitarySpellChanceNone()
@@ -718,7 +718,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitary
 /* 0x515900 (cdecl; ret; eax = the object): the registration of "VikingMilitarySpellThorsHammer" at the global 0x008072C0 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterVikingMilitarySpellThorsHammer()
 {
-    return (&VikingMilitarySpellThorsHammerVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x00660144u)), 0xF);
+    return (&VikingMilitarySpellThorsHammerVar())->Construct("VikingMilitarySpellThorsHammer", 0xF);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitarySpellThorsHammer()
@@ -731,7 +731,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitary
 /* 0x515950 (cdecl; ret; eax = the object): the registration of "MayaMilitarySpellChanceAttack" at the global 0x00807330 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterMayaMilitarySpellChanceAttack()
 {
-    return (&MayaMilitarySpellChanceAttackVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x00660164u)), 0x5);
+    return (&MayaMilitarySpellChanceAttackVar())->Construct("MayaMilitarySpellChanceAttack", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySpellChanceAttack()
@@ -744,7 +744,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySp
 /* 0x5159A0 (cdecl; ret; eax = the object): the registration of "MayaMilitarySpellChanceDefence" at the global 0x00807310 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterMayaMilitarySpellChanceDefence()
 {
-    return (&MayaMilitarySpellChanceDefenceVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x00660184u)), 0x5);
+    return (&MayaMilitarySpellChanceDefenceVar())->Construct("MayaMilitarySpellChanceDefence", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySpellChanceDefence()
@@ -757,7 +757,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySp
 /* 0x5159F0 (cdecl; ret; eax = the object): the registration of "MayaMilitarySpellChanceSoldier" at the global 0x00807300 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterMayaMilitarySpellChanceSoldier()
 {
-    return (&MayaMilitarySpellChanceSoldierVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x006601A4u)), 0x5);
+    return (&MayaMilitarySpellChanceSoldierVar())->Construct("MayaMilitarySpellChanceSoldier", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySpellChanceSoldier()
@@ -770,7 +770,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySp
 /* 0x515A40 (cdecl; ret; eax = the object): the registration of "MayaMilitarySpellChanceNone" at the global 0x00807320 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterMayaMilitarySpellChanceNone()
 {
-    return (&MayaMilitarySpellChanceNoneVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x006601C4u)), 0x5);
+    return (&MayaMilitarySpellChanceNoneVar())->Construct("MayaMilitarySpellChanceNone", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySpellChanceNone()
@@ -783,7 +783,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySp
 /* 0x515A90 (cdecl; ret; eax = the object): the registration of "TrojanMilitarySpellChanceDefence" at the global 0x00807340 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterTrojanMilitarySpellChanceDefence()
 {
-    return (&TrojanMilitarySpellChanceDefenceVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x006601E0u)), 0x5);
+    return (&TrojanMilitarySpellChanceDefenceVar())->Construct("TrojanMilitarySpellChanceDefence", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterTrojanMilitarySpellChanceDefence()
@@ -796,7 +796,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterTrojanMilitary
 /* 0x515AE0 (cdecl; ret; eax = the object): the registration of "TrojanMilitarySpellChanceSoldier" at the global 0x00807360 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterTrojanMilitarySpellChanceSoldier()
 {
-    return (&TrojanMilitarySpellChanceSoldierVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x00660204u)), 0x5);
+    return (&TrojanMilitarySpellChanceSoldierVar())->Construct("TrojanMilitarySpellChanceSoldier", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterTrojanMilitarySpellChanceSoldier()
@@ -809,7 +809,7 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterTrojanMilitary
 /* 0x515B30 (cdecl; ret; eax = the object): the registration of "TrojanMilitarySpellChanceNone" at the global 0x008072B0 */
 game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterTrojanMilitarySpellChanceNone()
 {
-    return (&TrojanMilitarySpellChanceNoneVar())->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x00660228u)), 0x5);
+    return (&TrojanMilitarySpellChanceNoneVar())->Construct("TrojanMilitarySpellChanceNone", 0x5);
 }
 
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterTrojanMilitarySpellChanceNone()

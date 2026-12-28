@@ -117,7 +117,7 @@ int CC_CDECL S4R_LuaDebugOutput(void)
 
     if (text != nullptr && text[0] != '\0') {
         out = winapi::kernel32::OutputDebugStringA(text);
-        out = winapi::kernel32::OutputDebugStringA(reinterpret_cast<const char *>(EXE_ADDRESS(0x0064EC4Cu)));
+        out = winapi::kernel32::OutputDebugStringA("\n");
     }
     return out;
 }

@@ -38,7 +38,7 @@ int32_t CC_CDECL S4R_NegativeOnePair_4F0830(void)
 void CC_CDECL S4R_NoCdFndInit_581BE0(void)
 {
     using CdCheckFunction = void(CC_THISCALL *)(void *self, const char *name);
-    reinterpret_cast<CdCheckFunction>(EXE_ADDRESS(0x004E3A20u))(reinterpret_cast<void *>(EXE_ADDRESS(0x00A325ACu)), reinterpret_cast<const char *>(EXE_ADDRESS(0x006545B0u)));
+    reinterpret_cast<CdCheckFunction>(EXE_ADDRESS(0x004E3A20u))(reinterpret_cast<void *>(EXE_ADDRESS(0x00A325ACu)), "F_NO_CD_FND");
     S4R_NO_TAIL_JUMP();
 }
 

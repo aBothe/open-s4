@@ -135,7 +135,7 @@ void CDarkGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
     }
     if (state != 0x10) {
         /* the log line of the unknown state (cdecl: the format, then the state) */
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629500u)), static_cast<int>(state));
+        S4R_Trace("DarkGardenerRole.cpp: Wrong Task %d for logic update", static_cast<int>(state));
         return;
     }
 
@@ -278,7 +278,7 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
     }
 
     default:
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629538u)));
+        S4R_Trace("DarkGardenerRole - TakeJob unknown task");
         return;
     }
 }
@@ -291,7 +291,7 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
 void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::tasks::CEntityEvent *ev)
 {
     if (ev->event == 0xD) {                                       /* 0x447126 */
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629560u)));
+        S4R_Trace("CDarkGardenerRole - NewDestinationEx called from ConvertEventIntoGoal-GO_TO_POS");
         CallStartWalkTasks(settler, reinterpret_cast<game::tasks::EntityTaskList *>(&byte2C),
                            static_cast<unsigned>(ev->data1), static_cast<unsigned>(ev->data2), static_cast<unsigned>(ev->data0));
         return;
@@ -305,7 +305,7 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
         int data0 = ev->data0;
         int data1 = ev->data1;
         if ((data0 & 3) != 0) {                                   /* 0x447112: queue and patrol flags are not handled */
-            S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x006295B0u)));
+            S4R_Trace("CGardenerRole - Either COMMAND_FLAG_QUEUE or COMMAND_FLAG_PATROUILLE got...!");
             return;
         }
         uint16_t word;
@@ -326,7 +326,7 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
 
     if (settler->HasFlag(game::simulation::ObjectFlags::EventHandled))   /* 0x447152 */
         return;
-    S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629600u)), (unsigned)ev->event);
+    S4R_Trace("ConvertEventIntoGoal DarkGardenerRole - unknown event %u", (unsigned)ev->event);
     settler->RegisterForLogicUpdate(1);
 }
 

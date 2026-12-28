@@ -48,7 +48,7 @@ bool game::net::CGameHost::OnClearListBAndPushState(const void *)
 bool game::net::CGameHost::OnPlayerCountRecord(const void *message)
 {
     if (unkBC == 0) {
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x006640C8u)));
+        S4R_Trace("GameHost.cpp: Clearing client list...");
         while (clients->Count() != 0)
             clients->EraseAt(0);
     }
@@ -187,7 +187,7 @@ bool game::net::CGameHost::OnSlotChangeRequest(const void *message)
         break;
     }
     default:
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00664720u)), request->kind, slot);
+        S4R_Trace("GameHost: Invalid Change Type %d from Slot %d!", request->kind, slot);
         break;
     }
     game::states::lobby::CStateLobbyGameSettings::RedrawStep();

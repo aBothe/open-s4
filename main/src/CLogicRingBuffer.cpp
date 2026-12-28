@@ -75,10 +75,10 @@ uint32_t CLogicRingBuffer::LoadSavedEntries(void *stream)
         /* slot 1 of this (thiscall, the scratch as its one argument; the answer is al) */
         const uint8_t wrote = static_cast<uint8_t>(reinterpret_cast<CRingBuffer_CEvn_Logic *>(this)->CallPutTailEntry(scratch));
         if (wrote == 0) {
-            BBSupportTracePrint(3, reinterpret_cast<const char *>(EXE_ADDRESS(0x006549F0u)));
-            BBSupportTracePrintF(3, reinterpret_cast<const char *>(EXE_ADDRESS(0x006549D8u)), static_cast<unsigned>(i));
+            BBSupportTracePrint(3, "FATAL ERROR: Can't write to logic ringbuffer during load!");
+            BBSupportTracePrintF(3, "->          Event#: %d", static_cast<unsigned>(i));
             const int answer = BBSupportDbgReport(
-                1,reinterpret_cast<const char *>(EXE_ADDRESS(0x00654938u)), 0x30u, reinterpret_cast<const char *>(EXE_ADDRESS(0x0065497Cu)));
+                1,reinterpret_cast<const char *>(EXE_ADDRESS(0x00654938u)), 0x30u, "Internal error (L0)- aborting!\nInterner Fehler (L0) aufgetreten! Programm wird abgebrochen!");
             if (answer == 1) {
                 __asm__ volatile("int3");
             }

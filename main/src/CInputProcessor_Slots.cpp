@@ -514,7 +514,7 @@ bool CInputProcessor::SendOrder1390(const engine::CEvn_Event &event)
    stdcall, IAT 0x5C138C) */
 bool CInputProcessor::InternalErrorReturnFalse(const void *)
 {
-    winapi::kernel32::OutputDebugStringA(reinterpret_cast<const char *>(EXE_ADDRESS(0x00650DB4u)));
+    winapi::kernel32::OutputDebugStringA("Handle internal error in InputProcessor\n");
     return false;
 }
 

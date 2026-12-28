@@ -63,7 +63,7 @@ const ControlPair *ControlPairs() { return reinterpret_cast<const ControlPair *>
 const KindRecord *KindRecords() { return reinterpret_cast<const KindRecord *>(EXE_ADDRESS(0x005FA564u)); }
 
 /* 0x62CC14 = "%u" (read-only data) and 0x660A44 = "+%u" */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44u)); }
+const char *PlusUnsignedFormat() { return "+%u"; }
 
 } /* namespace */
 

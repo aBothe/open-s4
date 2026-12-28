@@ -67,7 +67,7 @@ bool CMessageStack::CountMatchesState()
         return false;
     const int32_t n = count;
     if (n > state)
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00664A60u)), n, state);
+        S4R_Trace("MsgStacks.cpp: Message stack is: %d expected: %d!", n, state);
     return state == n;
 }
 

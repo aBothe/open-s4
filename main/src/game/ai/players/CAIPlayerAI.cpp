@@ -548,7 +548,7 @@ void CAIPlayerAI::ConstructBase(void *object, int32_t player, uint32_t flag)
     /* the global suicide mission agent at +0x214: CAIAgent::Construct with the name, owner cleared, vtable 0x5F6940 */
     game::ai::agents::CAIAgentGlobalSuicideMission *const suicide =
         reinterpret_cast<game::ai::agents::CAIAgentGlobalSuicideMission *>(base + 0x214);
-    static_cast<game::ai::agents::CAIAgent *>(suicide)->Construct(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065F284u)));
+    static_cast<game::ai::agents::CAIAgent *>(suicide)->Construct("global suicide");
     suicide->owner = nullptr;
     *reinterpret_cast<uint32_t *>(base + 0x214) = EXE_ADDRESS(0x005F6940u);
 

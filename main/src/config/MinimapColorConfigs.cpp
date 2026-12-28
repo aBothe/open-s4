@@ -10,7 +10,7 @@ namespace config {
 
 namespace {
 /* the section name of the three globals (0x65D590) */
-const char *const kMinimapColorsSection = reinterpret_cast<const char *>(EXE_ADDRESS(0x0065D590u));
+const char *const kMinimapColorsSection = "MINIMAP_COLORS";
 }
 
 /* 0x4F08E0 (cdecl; no argument; plain ret; eax = the result of 0x4F0910) */
@@ -18,7 +18,7 @@ TStaticConfigIntArray *MinimapColorConfigs::InitRed()
 {
     const int32_t values[4] = {0xFF, 0xFF, 0xFF, 0xBF};
     return reinterpret_cast<TStaticConfigIntArray *>(EXE_ADDRESS(0x007D14F0u))
-        ->Initialise(kMinimapColorsSection, reinterpret_cast<const char *>(EXE_ADDRESS(0x0065D5A0u)), values);
+        ->Initialise(kMinimapColorsSection, "R", values);
 }
 
 /* 0x4F09B0 (cdecl; no argument; plain ret; eax = the result of 0x4F0910) */
@@ -26,7 +26,7 @@ TStaticConfigIntArray *MinimapColorConfigs::InitGreen()
 {
     const int32_t values[4] = {0xFF, 0xFF, 0xFF, 0xBF};
     return reinterpret_cast<TStaticConfigIntArray *>(EXE_ADDRESS(0x007D14D8u))
-        ->Initialise(kMinimapColorsSection, reinterpret_cast<const char *>(EXE_ADDRESS(0x0065D604u)), values);
+        ->Initialise(kMinimapColorsSection, "G", values);
 }
 
 /* 0x4F0A10 (cdecl; no argument; plain ret; eax = the result of 0x4F0910) */
@@ -34,7 +34,7 @@ TStaticConfigIntArray *MinimapColorConfigs::InitBlue()
 {
     const int32_t values[4] = {0xFF, 0xFF, 0xFF, 0xBF};
     return reinterpret_cast<TStaticConfigIntArray *>(EXE_ADDRESS(0x007D14C0u))
-        ->Initialise(kMinimapColorsSection, reinterpret_cast<const char *>(EXE_ADDRESS(0x0065D608u)), values);
+        ->Initialise(kMinimapColorsSection, "B", values);
 }
 
 } /* namespace config */
