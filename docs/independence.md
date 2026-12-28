@@ -82,9 +82,26 @@ fault. Not yet run past it.
 
 ## Wipe test (point 4)
 
-`S4REBUILD_WIPE=1` (1516, no skipped hooks) fills every rebuilt function of the exe behind its 5-byte jump, up to the
-next function start (`tools/funcstarts.py`), with `int3`: 1.48 MB. The crash logger reports a hit. The reduced test set
+`S4REBUILD_WIPE=1` (1516, no skipped hooks) fills every function of the exe with `int3`: hooked ones behind the 5-byte jump,
+the others whole, unless they are on the allow list. That is 1.62 MB. The crash logger reports a hit. The reduced test set
 passes with it on.
 
-This stage only traps what is hooked. Still open: trapping the rest of `.text` too, with an allow list that gives a
-reason for every entry (library code, functions not rebuilt), and the same for the data.
+- Function starts: `tools/funcstarts.py` (heuristic) writes `engine/versions/Starts1516.inc`.
+- Allow list: `tools/wipeallow.py` writes `engine/versions/Allow1516.inc`, one reason per function.
+- `S4REBUILD_WIPE=learn` restores a function on the first hit and logs it; feed those logs to `wipeallow.py`, which names
+  any function that has no reason yet.
+
+What still runs original code of the exe (functions on the list):
+
+| Reason | Functions |
+|---|---|
+| static initializers, run by the original C runtime (they construct the globals: point 5) | 4879 |
+| MSVC6 C runtime and unwind code | 1345 |
+| import thunks | 551 |
+| MSVC6 STL and iostream instances | 33 |
+| `CNameValueMap` destructor (only frees an STL tree) | 1 |
+
+The first three rows are taken whole from the exe. The last two hold only what the test set reaches: a function on a path
+no test takes is wiped without being listed, so a run outside the set can still hit one. `learn` mode finds it.
+
+Still open: the game DLLs (GfxEngine and GuiEngine have their own partial wipes) and the data.

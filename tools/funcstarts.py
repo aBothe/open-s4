@@ -30,6 +30,22 @@ for offset in range(start - base, len(image) - 3):
     # 16-byte aligned: an address-taken function (a false start only leaves a few bytes unwiped)
     if start < value < end and value % 16 == 0:
         found.add(value)
+
+
+def cannot_be_fallen_into(address):
+    """True behind padding, a return or a jump: the byte scan above also reads call bytes out of other instructions."""
+    at = address - base
+    return image[at - 1] in (0x90, 0xCC, 0xC3) or image[at - 3] == 0xC2 or image[at - 5] == 0xE9 or image[at - 2] == 0xEB
+
+
+found = {address for address in found if address == start or cannot_be_fallen_into(address)}
+
+# certain starts, whatever precedes them: the entries of the CRT's initializer table and the import thunks
+TABLE = range(0x624560, 0x626510, 4)
+found.update(v for v in (struct.unpack_from("<I", image, at - base)[0] for at in TABLE) if start <= v < end)
+for offset in range(start - base, end - base - 6):
+    if image[offset : offset + 2] == b"\xff\x25" and image[offset - 6 : offset - 4] == b"\xff\x25":
+        found.update((base + offset, base + offset - 6))
 source = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "main", "src", "dllmain.cpp")
 with open(source, encoding="latin-1") as hooks:
     found.update(int(m, 16) for m in re.findall(r"^\s*\{0x(00[0-9A-F]{6}), \{", hooks.read(), flags=re.M))

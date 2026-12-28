@@ -8341,9 +8341,9 @@ static void InstallHooks()
     /* S4REBUILD_WIPE=1: the bodies of the rebuilt functions become int3 (docs/independence.md). Not with skipped
        hooks, which run the original, and only for the build the function starts were taken from. */
     char wipeFlag[8] = "";
-    const bool wipe = GetEnvironmentVariableA("S4REBUILD_WIPE", wipeFlag, sizeof wipeFlag) && wipeFlag[0] == '1' &&
+    const bool wipe = GetEnvironmentVariableA("S4REBUILD_WIPE", wipeFlag, sizeof wipeFlag) && wipeFlag[0] != '0' &&
                       skip[0] == '\0' && engine::RunningExeBuild() == engine::ExeBuild::Reference;
-    unsigned wipedBytes = 0;
+    static uintptr_t hooked[HOOK_COUNT];
     for (size_t i = 0; i < HOOK_COUNT; i++) {
         if (IsListed(skip, kHooks[i].name)) {
             SwitchWrappersToVtable(kHooks[i].original);
@@ -8369,15 +8369,15 @@ static void InstallHooks()
         }
         if (Patch(at, target)) {
             ok++;
-            if (wipe)
-                wipedBytes += engine::ExeWipe::WipeBody(at);
+            hooked[ok - 1] = at;
         } else
             S4R_Log("FAILED to install %s at %08X", kHooks[i].name, (unsigned)kHooks[i].original);
     }
     SwitchSkippedWrappers(skip);
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
     if (wipe)
-        S4R_Log("wipe test: %u bytes of rebuilt functions in the exe filled with int3", wipedBytes);
+        S4R_Log("wipe test: %u bytes of the exe's code filled with int3",
+                engine::ExeWipe::WipeAll(hooked, ok, _stricmp(wipeFlag, "learn") == 0));
     if (engine::RunningExeBuild() == engine::ExeBuild::Mapped)
         S4R_Log("mapped exe build: %u hooks left out, %u address constants unresolved", unmapped,
                 (unsigned)engine::UnresolvedExeAddresses());
