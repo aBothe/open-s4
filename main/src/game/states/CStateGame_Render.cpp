@@ -54,7 +54,7 @@ static uint8_t *IconLayer()
 /* 0x4C6110 */
 bool CStateGame::DrawGame()
 {
-    ::game::misc::CPerformanceDisplay::OnFrame(); /* rebuild only: fps and tick time under the F7 map timer */
+    ::game::misc::CPerformanceDisplay::OnFrame(); /* rebuild only: fps and ticks per second under the F7 map timer */
     DWORD start  = timeGetTime();
     bool  ok     = engine::IGfxEngine::Current()->RenderFrame(false, false);
     FrameDrawn() = 1;

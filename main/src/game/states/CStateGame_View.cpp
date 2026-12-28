@@ -23,6 +23,7 @@
 #include "engine/IGfxEngine.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/misc/CPerformanceDisplay.hpp"
 #include "config/CConfigManager.hpp"
 
 using engine::CEvn_Event;
@@ -226,6 +227,7 @@ uint8_t CStateGame::TogglePause()
     NoTicks()     = pause;
     *((uint8_t *)this + 0x48) = !flag2;
     if (pause) {
+        ::game::misc::CPerformanceDisplay::Reset(); /* rebuild only */
         CStateGame::SavedCursor() = engine::IGfxEngine::Current()->GetCursorShape();
         engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Sleep);
         engine::IGuiEngine::Current()->EnableEventInput(false);

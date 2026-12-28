@@ -35,6 +35,7 @@ int s_speed = 0;
 /* the last finished window; 0 ticks: none yet */
 uint32_t s_fps = 0;
 uint32_t s_ticks = 0;
+uint32_t s_ticksPerSecond = 0;
 uint32_t s_tickMs = 0;
 /* all finished windows of this game, for the average */
 uint32_t s_totalFrames = 0;
@@ -68,6 +69,9 @@ void CPerformanceDisplay::Reset()
 
 void CPerformanceDisplay::Measure()
 {
+    /* frames drawn while paused (on input, scrolling) have no ticks: they would raise the frame rate */
+    if (states::game::CStateGame::Current()->NoTicks())
+        return;
     const uint32_t now = timeGetTime();
     const uint32_t tick = static_cast<uint32_t>(CGameClock::Instance().GetTick());
     const int speed = states::game::CStateGame::GameSpeed();
@@ -92,6 +96,7 @@ void CPerformanceDisplay::Measure()
         return;
     s_ticks = tick - s_window.startTick;
     s_fps = Rounded(s_window.frames * 1000, elapsed);
+    s_ticksPerSecond = Rounded(s_ticks * 1000, elapsed);
     s_tickMs = Rounded(elapsed, s_ticks);
     s_totalFrames += s_window.frames;
     s_totalMs += elapsed;
@@ -115,8 +120,8 @@ void CPerformanceDisplay::Present()
     } else {
         snprintf(lines[0].text, sizeof lines[0].text, "FPS: \1%u\2 (average \1%u\2)", static_cast<unsigned>(s_fps),
                  static_cast<unsigned>(Rounded(s_totalFrames * 1000, s_totalMs)));
-        snprintf(lines[1].text, sizeof lines[1].text, "Game tick: \1%u ms\2 (target %u ms)", static_cast<unsigned>(s_tickMs),
-                 static_cast<unsigned>(target));
+        snprintf(lines[1].text, sizeof lines[1].text, "Ticks/s: \1%u\2 (target %u)", static_cast<unsigned>(s_ticksPerSecond),
+                 static_cast<unsigned>(Rounded(1000, target)));
         const uint32_t percent = s_tickMs == 0 ? 100 : target * 100 / s_tickMs;
         /* Run leaves out the frame of a late tick, so the ticks can be on time while fewer frames than ticks are drawn */
         if (percent >= kFullSpeedPercent && s_fps * s_tickMs * 100 < 1000 * kAllFramesPercent) {
