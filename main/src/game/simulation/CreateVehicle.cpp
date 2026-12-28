@@ -21,6 +21,7 @@
  *   The guard of a leaf is dismissed once its constructor has returned: the original leaves its state set and returns, so
  *   nothing is released after a normal return.
  */
+#include "engine/ExeImage.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
@@ -39,7 +40,7 @@ using CtorFn = void *(CC_THISCALL *)(void *self, uint32_t pairA, uint32_t pairB,
 /* the object list's id allocator (0x475F50, cdecl, no arguments; the id or -1) */
 
 /* the owners' records: 0x30 bytes each from 0x7D19B4; the first word of a record is the sub kind of kinds 1 and 4 */
-constexpr uint32_t kPlayerTable = 0x007D19B4u;
+const uint32_t kPlayerTable = EXE_ADDRESS(0x007D19B4u);
 constexpr uint32_t kPlayerRecordSize = 0x30u;
 
 /* kindArg 0x406 is the "no kind" value, and it counts as kind 5 */
@@ -47,8 +48,8 @@ constexpr uint32_t kNoKind = 0x406u;
 constexpr uint32_t kDefaultKind = 5u;
 
 /* the debug report of the default leaf: the message, the file (VehicleMgr.cpp) and the line 0x2D2 */
-constexpr uint32_t kReportMessage = 0x0062C420u;
-constexpr uint32_t kReportFile = 0x0062C3D8u;
+const uint32_t kReportMessage = EXE_ADDRESS(0x0062C420u);
+const uint32_t kReportFile = EXE_ADDRESS(0x0062C3D8u);
 constexpr uint32_t kReportLine = 0x2D2u;
 
 struct Args {
@@ -76,51 +77,51 @@ Leaf MakeLeaf(uint32_t size, uint32_t allocAddr, uint32_t ctorAddr, uint32_t rel
 /* the leaf of a kind and a sub kind; false when the original has none (the default path) */
 bool FindLeaf(uint32_t kind, uint32_t sub, Leaf &leaf)
 {
-    constexpr uint32_t kShipAlloc = 0x0046D100u;      /* the block pool of the warships (0xC4 bytes) */
-    constexpr uint32_t kShipRelease = 0x0046D170u;
+    const uint32_t kShipAlloc = EXE_ADDRESS(0x0046D100u);      /* the block pool of the warships (0xC4 bytes) */
+    const uint32_t kShipRelease = EXE_ADDRESS(0x0046D170u);
     switch (kind) {
     case 1:
         switch (sub) {
         case 0:
-            leaf = MakeLeaf(0xC4, kShipAlloc, 0x0046D800u, kShipRelease);
+            leaf = MakeLeaf(0xC4, kShipAlloc, EXE_ADDRESS(0x0046D800u), kShipRelease);
             return true;
         case 1:
-            leaf = MakeLeaf(0xC4, kShipAlloc, 0x0046D950u, kShipRelease);
+            leaf = MakeLeaf(0xC4, kShipAlloc, EXE_ADDRESS(0x0046D950u), kShipRelease);
             return true;
         case 2:
-            leaf = MakeLeaf(0xC4, kShipAlloc, 0x0046DB20u, kShipRelease);
+            leaf = MakeLeaf(0xC4, kShipAlloc, EXE_ADDRESS(0x0046DB20u), kShipRelease);
             return true;
         case 4:
-            leaf = MakeLeaf(0xC4, kShipAlloc, 0x0046DC80u, kShipRelease);
+            leaf = MakeLeaf(0xC4, kShipAlloc, EXE_ADDRESS(0x0046DC80u), kShipRelease);
             return true;
         default:
             return false;
         }
     case 2:
-        leaf = MakeLeaf(0xD4, 0x00465330u, 0x00464E40u, 0x004653A0u);
+        leaf = MakeLeaf(0xD4, EXE_ADDRESS(0x00465330u), EXE_ADDRESS(0x00464E40u), EXE_ADDRESS(0x004653A0u));
         return true;
     case 3:
-        leaf = MakeLeaf(0x128, 0x004684A0u, 0x00467E40u, 0x00468510u);
+        leaf = MakeLeaf(0x128, EXE_ADDRESS(0x004684A0u), EXE_ADDRESS(0x00467E40u), EXE_ADDRESS(0x00468510u));
         return true;
     case 4:
         switch (sub) {
         case 0:
-            leaf = MakeLeaf(0xD4, 0x00464680u, 0x00464530u, 0x004646F0u);
+            leaf = MakeLeaf(0xD4, EXE_ADDRESS(0x00464680u), EXE_ADDRESS(0x00464530u), EXE_ADDRESS(0x004646F0u));
             return true;
         case 1:
-            leaf = MakeLeaf(0xD4, 0x00464890u, 0x00464730u, 0x00464900u);
+            leaf = MakeLeaf(0xD4, EXE_ADDRESS(0x00464890u), EXE_ADDRESS(0x00464730u), EXE_ADDRESS(0x00464900u));
             return true;
         case 2:
-            leaf = MakeLeaf(0xD4, 0x00464B10u, 0x004649B0u, 0x00464B80u);
+            leaf = MakeLeaf(0xD4, EXE_ADDRESS(0x00464B10u), EXE_ADDRESS(0x004649B0u), EXE_ADDRESS(0x00464B80u));
             return true;
         case 4:
-            leaf = MakeLeaf(0xD4, 0x00464D10u, 0x00464BC0u, 0x00464D80u);
+            leaf = MakeLeaf(0xD4, EXE_ADDRESS(0x00464D10u), EXE_ADDRESS(0x00464BC0u), EXE_ADDRESS(0x00464D80u));
             return true;
         default:
             return false;
         }
     case 5:
-        leaf = MakeLeaf(0x140, 0x00460980u, 0x0045F860u, 0x004609F0u);
+        leaf = MakeLeaf(0x140, EXE_ADDRESS(0x00460980u), EXE_ADDRESS(0x0045F860u), EXE_ADDRESS(0x004609F0u));
         return true;
     default:
         return false;

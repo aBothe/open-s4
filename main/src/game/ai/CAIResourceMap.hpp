@@ -65,7 +65,7 @@ public:
     /* 0x805EB4: the cached count of CountAtOrAbove for CachedThreshold (int32) */
     static int32_t &CachedCount() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00805EB4)); }
     /* 0x805E74 + 4 * i: the bucket limits of the histogram (16 dwords; SetupConstants sets 7, and 1, 2, 3, 4 at entries 1, 4, 9, 2) */
-    static uint32_t &BucketLimit(uint32_t i) { return GAME_VAR(uint32_t, 0x00805E74 + 4 * i); }
+    static uint32_t &BucketLimit(uint32_t i) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00805E74) + 4 * i); }
     /* 0x805EC0: the ready flag (1 after Init, 0 after Stop) */
     static uint32_t &ReadyFlag() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00805EC0)); }
     /* 0x805E28: the run count of StepCursor (int32 readers; Init stores it as uint32) */
@@ -78,9 +78,9 @@ public:
     /* 0x7DA918: a word that Init clears; its use is not known */
     static uint16_t &ClearedWord() { return GAME_VAR(uint16_t, EXE_ADDRESS(0x007DA918)); }
     /* 0x7DA8D8 + row: the row flag bytes (set by MarkBlock, read and cleared by CountAtOrAbove; the row is the block row) */
-    static uint8_t &RowFlag(uint32_t row) { return reinterpret_cast<uint8_t *>(0x007DA8D8u)[row]; }
+    static uint8_t &RowFlag(uint32_t row) { return reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x007DA8D8u))[row]; }
     /* 0x7DA8D8 + 4 * i: the dwords that Init clears (the row flags area, sixteen of them) */
-    static uint32_t &RowFlagDword(uint32_t i) { return reinterpret_cast<uint32_t *>(0x007DA8D8u)[i]; }
+    static uint32_t &RowFlagDword(uint32_t i) { return reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x007DA8D8u))[i]; }
 };
 
 }

@@ -15,6 +15,7 @@
  * leaving, the random seed, results). Event types 0x191-0x1E8 and 0x1389-0x13BC go to the GUI
  * controller at this+0xB0. The game logic the cases call (selection, orders, view) is still original.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -192,7 +193,7 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
     ::game::info::CPlayerInfo &pl = ::game::CPlayerManager::Info(ev->wParam);
     pl.type = 2;
     MsvcWString prefixed;
-    MSVCP60_WConcat(&prefixed, (const wchar_t *)0x006523A0 /* L"(AI) " */, &pl.name);
+    MSVCP60_WConcat(&prefixed, (const wchar_t *)EXE_ADDRESS(0x006523A0) /* L"(AI) " */, &pl.name);
     pl.name.Assign(prefixed);
     prefixed.Free();
     CTextMsgHandler::ShowMessageFmt(0x8D2, ::game::CPlayerManager::Info(ev->wParam).colour, 0, 1, name);
@@ -862,7 +863,7 @@ static void CheckSync(unsigned *kept, const CEvn_Event *ev, DWORD *time, const c
     if (ev->wParam == *kept)
         return;
     *time = timeGetTime();
-    CTextMsgHandler::ShowText((const char *)0x00652350 /* "DESYNC: Game not synchronized anymore!" */, 0, 0, 0, 1);
+    CTextMsgHandler::ShowText((const char *)EXE_ADDRESS(0x00652350) /* "DESYNC: Game not synchronized anymore!" */, 0, 0, 0, 1);
     BBSupportTracePrintF(3, trace);
     if (BBSupportIsDevelopmentMachine()) {
         CTraceRing::Instance().Dump(0x80000001, 0);
@@ -921,7 +922,7 @@ static void OnPlayerAddress(const CEvn_Event *ev)
             continue;
         MsvcString text;
         (::game::net::CNetGame::Current())->AddressText(&text, (unsigned)::game::CGameSettings::Current()->m_address[i]);
-        S4R_Trace((const char *)0x0065229C /* "Connectionloss: Removing Player index%i, with ip %s" */, i, text.CStr());
+        S4R_Trace((const char *)EXE_ADDRESS(0x0065229C) /* "Connectionloss: Removing Player index%i, with ip %s" */, i, text.CStr());
         text.Free();
         ((CGameHost *)NetSession())->DropPlayer(::game::CGameSettings::Current()->m_address[i]);
     }
@@ -956,7 +957,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             strcpy(buf, ::game::CGameSettings::Current()->m_mapFile.CStr());
             /* bug of the original kept: for a map name shorter than ".MAP" this points before buf */
             crt_mbsupr((unsigned char *)buf + strlen(buf) - strlen(".MAP"));
-            if (unsigned char *ext = crt_mbsstr((unsigned char *)buf, (const unsigned char *)0x00652828 /* ".MAP" */))
+            if (unsigned char *ext = crt_mbsstr((unsigned char *)buf, (const unsigned char *)EXE_ADDRESS(0x00652828) /* ".MAP" */))
                 *ext = 0;
             MsvcString path;
             path.InitEmpty();
@@ -967,7 +968,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             strcpy(buf, path.CStr());
             /* the part after the last '\' */
             const char *file = buf;
-            if (unsigned char *p = crt_mbsstr((unsigned char *)buf, (const unsigned char *)0x00652298 /* "\\" */)) {
+            if (unsigned char *p = crt_mbsstr((unsigned char *)buf, (const unsigned char *)EXE_ADDRESS(0x00652298) /* "\\" */)) {
                 for (;;) {
                     p++;
                     if (*p == 0) {
@@ -975,14 +976,14 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
                         break;
                     }
                     file = (const char *)p;
-                    p    = crt_mbsstr(p, (const unsigned char *)0x00652298);
+                    p    = crt_mbsstr(p, (const unsigned char *)EXE_ADDRESS(0x00652298));
                     if (!p)
                         break;
                 }
             }
             name.Assign(file);
             /* name += ".exe", as VC6 inlines it */
-            const char *exe = (const char *)0x005D9090;
+            const char *exe = (const char *)EXE_ADDRESS(0x005D9090);
             unsigned    add = (unsigned)strlen(exe);
             if (MSVCP60_npos - name.len <= add)
                 msvcp_xlen();
@@ -995,17 +996,17 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             }
             path.Free();
         } else {
-            name.Assign((const char *)0x005D9098 /* "QuickSave.exe" */);
+            name.Assign((const char *)EXE_ADDRESS(0x005D9098) /* "QuickSave.exe" */);
         }
     } else {
         MsvcString full;
-        msvcp_string_concat_cstr(&full, &game::states::menus::SaveListGlobals::Instance().saveName, (const char *)0x005D9090 /* ".exe" */);
+        msvcp_string_concat_cstr(&full, &game::states::menus::SaveListGlobals::Instance().saveName, (const char *)EXE_ADDRESS(0x005D9090) /* ".exe" */);
         name.Assign(full);
         full.Free();
     }
     engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
     engine::IGuiEngine::Current()->SelectControl(8, 0x3A0, true);
-    S4R_Trace((const char *)0x00652280 /* "StateGameII: Saving %s" */, name.CStr());
+    S4R_Trace((const char *)EXE_ADDRESS(0x00652280) /* "StateGameII: Saving %s" */, name.CStr());
     if (!S4R_WriteSave(&name)) {
         CTextMsgHandler::ShowMessage(0x9E4, 0, 1);
     } else {
@@ -1036,7 +1037,7 @@ static void ToGuiController(CStateGame *self, const CEvn_Event *ev, unsigned lin
 {
     void *ctl = *(void **)((char *)self + 0xB0);
     if (!((bool (CC_THISCALL *)(void *, const CEvn_Event *))VFUNC(ctl, 1))(ctl, ev) &&
-        BBSupportDbgReport(1, (const char *)0x00652408 /* source file of StateGameII.cpp */, line, msg) == 1)
+        BBSupportDbgReport(1, (const char *)EXE_ADDRESS(0x00652408) /* source file of StateGameII.cpp */, line, msg) == 1)
         __debugbreak();
 }
 
@@ -1048,11 +1049,11 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
     char       *me = (char *)this;
     unsigned    type = ev->type;
     if (type > 0x190 && type < 0x1E9) {
-        ToGuiController(this, ev, 0x113, (const char *)0x00652450 /* "Internal error (L1)- aborting! ..." */);
+        ToGuiController(this, ev, 0x113, (const char *)EXE_ADDRESS(0x00652450) /* "Internal error (L1)- aborting! ..." */);
         return true;
     }
     if (type > 0x1388 && type < 0x13BD) {
-        ToGuiController(this, ev, 0x12C, (const char *)0x006523AC /* "Internal error (L2)- aborting! ..." */);
+        ToGuiController(this, ev, 0x12C, (const char *)EXE_ADDRESS(0x006523AC) /* "Internal error (L2)- aborting! ..." */);
         return true;
     }
     switch (static_cast<GameEventType>(type)) {
@@ -1121,13 +1122,13 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
     case GameEventType::SessionRandomSync:
         if (BothActive(ev))
             CheckSync((unsigned *)&Field10(), ev, &CStateGame::DesyncTimeRandom(),
-                      (const char *)0x00652310 /* "DESYNC: ... (random check failed)!" */);
+                      (const char *)EXE_ADDRESS(0x00652310) /* "DESYNC: ... (random check failed)!" */);
         return true;
     case GameEventType::ChatReceived: OnChatReceived(ev); return true;
     case GameEventType::SessionUpdateSync:
         if (BothActive(ev) && SendSync())
             CheckSync((unsigned *)&Field18(), ev, &CStateGame::DesyncTimeUpdate(),
-                      (const char *)0x006522D0 /* "DESYNC: ... (update check failed)!" */);
+                      (const char *)EXE_ADDRESS(0x006522D0) /* "DESYNC: ... (update check failed)!" */);
         return true;
     case GameEventType::SessionTimeAdjust:
         /* the session moves the frame time */
@@ -1136,7 +1137,7 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
         if (NextFrameTime() == 0)
             NextFrameTime() = timeGetTime();
         NextFrameTime() += ev->wParam;
-        S4R_Trace((const char *)0x00652254 /* "StateGame: Time adjusted from network! %d" */, ev->wParam);
+        S4R_Trace((const char *)EXE_ADDRESS(0x00652254) /* "StateGame: Time adjusted from network! %d" */, ev->wParam);
         return true;
     case GameEventType::SessionSaveGame: OnSaveGame(this, ev); return true;
     case GameEventType::SessionPlayerAddress: OnPlayerAddress(ev); return true;

@@ -2,6 +2,7 @@
  * @file CAINormalSectorAI_CellTally.cpp
  * @brief CAINormalSectorAI::CellTally (0x5108A0, thiscall, two stack arguments; namespace game::ai::sectors).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -43,7 +44,7 @@ bool CAINormalSectorAI::CellTally(uint32_t id, uint32_t *out)
 
     const uint32_t block = (static_cast<uint32_t>(row >> 4) << 6) + static_cast<uint32_t>(col >> 4);
     const game::map::MapSector &sector = game::map::MapSector::Record(block);
-    out[2] = S4R_WeightPolynomials_Sum(reinterpret_cast<game::astar::WeightPolynomials *>(0x0065F7D0),
+    out[2] = S4R_WeightPolynomials_Sum(reinterpret_cast<game::astar::WeightPolynomials *>(EXE_ADDRESS(0x0065F7D0)),
                                        reinterpret_cast<const uint8_t *>(&sector));
     return true;
 }

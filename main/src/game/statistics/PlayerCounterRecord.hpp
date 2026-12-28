@@ -25,7 +25,7 @@ struct PlayerCounterRecord {
     /* the record of player (the address is 0x7D1B68 + 0x90 * player; no range check, as the original) */
     static PlayerCounterRecord &Of(uint32_t player)
     {
-        return *reinterpret_cast<PlayerCounterRecord *>(0x007D1B68u + 0x90u * player);
+        return *reinterpret_cast<PlayerCounterRecord *>(EXE_ADDRESS(0x007D1B68u) + 0x90u * player);
     }
 
     /* the dword at +0x10 + 4 * slot of the player's record: the row of slot words, 36 dwords a player from 0x7D1B78 (the

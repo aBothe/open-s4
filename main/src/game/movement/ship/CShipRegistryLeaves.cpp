@@ -8,6 +8,7 @@
  * 0x9F94B4 (the same buckets). The fourth dword of a bucket is an overflow slot: its neighbours in the x direction are read
  * at -16 (0x9F90B0 and 0x9F8CB0) and +16 (0x9F90D0 and 0x9F94D0), and its own bucket's overflow at 0x9F8CC0 and 0x9F94C0.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/movement/ship/CShipRegistryLeaves.hpp"
 #include "game/map/HexDistance.hpp"
@@ -44,13 +45,13 @@ uint32_t *CShipRegistryLeaves::FindFreeSlot(game::map::MapPosition pos)
     }
     if (bucket.slots[3] != 0)                         /* the bucket's overflow slot is taken */
         return nullptr;
-    if (Dword(0x009F8CC0 + off) != 0)                 /* table B: the overflow of this bucket */
+    if (Dword(EXE_ADDRESS(0x009F8CC0) + off) != 0)                 /* table B: the overflow of this bucket */
         return nullptr;
-    if (Dword(0x009F94C0 + off) != 0)                 /* table C: the overflow of this bucket */
+    if (Dword(EXE_ADDRESS(0x009F94C0) + off) != 0)                 /* table C: the overflow of this bucket */
         return nullptr;
     uint32_t col = pos.x >> 4;
     if ((int32_t)col > 0) {
-        if (Dword(0x009F8CB0 + off) != 0)             /* table B: the overflow of the bucket before */
+        if (Dword(EXE_ADDRESS(0x009F8CB0) + off) != 0)             /* table B: the overflow of the bucket before */
             return nullptr;
         if (TableA()[index - 1].slots[3] != 0)        /* table A: the overflow of the bucket before */
             return nullptr;
@@ -58,7 +59,7 @@ uint32_t *CShipRegistryLeaves::FindFreeSlot(game::map::MapPosition pos)
     if ((int32_t)col < 0x3F) {
         if (TableA()[index + 1].slots[3] != 0)        /* table A: the overflow of the bucket after */
             return nullptr;
-        if (Dword(0x009F94D0 + off) != 0)             /* table C: the overflow of the bucket after */
+        if (Dword(EXE_ADDRESS(0x009F94D0) + off) != 0)             /* table C: the overflow of the bucket after */
             return nullptr;
     }
     return &bucket.slots[3];
@@ -187,12 +188,12 @@ int CShipRegistryLeaves::CollectAround(uint32_t *list, uint32_t p)
     const uint32_t index = (row << 6) + col;
     const uint32_t off = index << 4;
     CollectFromBucket(list, TableA()[index].slots, p);    /* table A, the bucket */
-    CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F8CB4u + off), p);        /* table B, the bucket */
-    CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F94B4u + off), p);        /* table C, the bucket */
+    CollectFromBucket(list, reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x009F8CB4u) + off), p);        /* table B, the bucket */
+    CollectFromBucket(list, reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x009F94B4u) + off), p);        /* table C, the bucket */
     if ((int32_t)col > 0) {
         CollectFromBucket(list, TableA()[index - 1].slots, p);    /* table A, the previous bucket */
-        CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F8CA4u + off), p);    /* table B, the previous bucket */
-        CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F94A4u + off), p);    /* table C, the previous bucket */
+        CollectFromBucket(list, reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x009F8CA4u) + off), p);    /* table B, the previous bucket */
+        CollectFromBucket(list, reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x009F94A4u) + off), p);    /* table C, the previous bucket */
     }
     if (col < 0x3F) {
         CollectNear(list, col + 1, row, p);

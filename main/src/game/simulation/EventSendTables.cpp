@@ -9,8 +9,8 @@
 namespace game::simulation {
 
 /* the two tables: a dword per a at 0x5D78B0 and at 0x5D78C4, each a pointer to a row of dwords (the names are not known) */
-static constexpr uint32_t kRowTableAAddress = 0x005D78B0u;
-static constexpr uint32_t kRowTableBAddress = 0x005D78C4u;
+static inline const uint32_t kRowTableAAddress = EXE_ADDRESS(0x005D78B0u);
+static inline const uint32_t kRowTableBAddress = EXE_ADDRESS(0x005D78C4u);
 /* the sender's virtual slot 4 (0x10 / 4) */
 #define EVENT_SENDER_SLOT_4 0x10u
 

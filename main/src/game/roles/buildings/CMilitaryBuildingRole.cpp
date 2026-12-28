@@ -697,7 +697,7 @@ static void MilitarySetPair(uint8_t *base, int32_t k, uint8_t type, uint8_t valu
    (flag) or 0x25A goes to the event engine with the lParam 0x794250. */
 void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 {
-    S4R_CInfoRecord_Reset(reinterpret_cast<game::info::CInfoRecord *>(0x00794250));
+    S4R_CInfoRecord_Reset(reinterpret_cast<game::info::CInfoRecord *>(EXE_ADDRESS(0x00794250)));
     game::roles::buildings::CMilitaryBuildingRole::StatKind() = 4;
 
     const uint32_t player = object->Player();
@@ -712,8 +712,8 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
     game::roles::buildings::CMilitaryBuildingRole::StatCount1() = static_cast<uint8_t>(MilitaryTableValue(player, type, 1));
     game::roles::buildings::CMilitaryBuildingRole::StatByteA() = hasTarget;
 
-    uint8_t *const listA = reinterpret_cast<uint8_t *>(0x00794279);
-    uint8_t *const listB = reinterpret_cast<uint8_t *>(0x00794265);
+    uint8_t *const listA = reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00794279));
+    uint8_t *const listB = reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00794265));
     /* the lists start with class2Capacity and class3Capacity entries of type 0xFE and value 0 */
     for (int32_t k = 0; k < static_cast<int32_t>(class2Capacity); ++k)
         MilitarySetPair(listA, k, 0xFE, 0);
@@ -755,7 +755,7 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
 
     /* the event: 0x25C when the flag's low byte is set, else 0x25A; wParam 0; lParam the record at 0x794250 */
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
-    engine::CEvn_Event event(eventType, 0, 0x00794250u);
+    engine::CEvn_Event event(eventType, 0, EXE_ADDRESS(0x00794250u));
     engine::IEventEngine::Current()->SendAMessage(event);
 }
 
@@ -769,7 +769,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
     if (other->Player() != obj->Player() && static_cast<uint32_t>(garrisonSettlerId) == id) {
         /* the settler tried to turn into an enemy guard: its id is released, the trace line, and false */
         game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(id));
-        BBSupportTracePrintF(1, reinterpret_cast<const char *>(0x006291E8));   /* "[MM] Settler tried to turn into enemy guard!" */
+        BBSupportTracePrintF(1, reinterpret_cast<const char *>(EXE_ADDRESS(0x006291E8)));   /* "[MM] Settler tried to turn into enemy guard!" */
         return false;
     }
 
@@ -876,7 +876,7 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_Slot22(game::roles::buildings::CMilit
 void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation::CBuilding &building,
                                                                 game::simulation::DrawRecord &record)
 {
-    constexpr uintptr_t GARRISON_IMAGES = 0x00628E60;  /* [race][type][5] */
+    const uintptr_t GARRISON_IMAGES = EXE_ADDRESS(0x00628E60);  /* [race][type][5] */
     constexpr game::simulation::ObjectFlags FLAG_NO_EXTRA_STEP = game::simulation::ObjectFlags::Bit16;  /* of the object of targetSettlerId; meaning not known */
     constexpr uint16_t  TYPE_SECOND = 0x2F, TYPE_THIRD = 0x30; /* the other military types count as the first */
     constexpr uint32_t  DRAW_FLAGS = 9;
@@ -1861,7 +1861,7 @@ game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitary
         idsEnd = nullptr;
         idsCap = nullptr;
     });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C4B9Cu;
+    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C4B9Cu);
 
     unsigned version = 0;
     stream >> (&version);

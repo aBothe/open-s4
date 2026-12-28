@@ -4,6 +4,7 @@
  *        0x4F1730)
  */
 
+#include "engine/ExeImage.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -164,7 +165,7 @@ void CC_THISCALL S4R_CMapGeneratorHost_SetTablePair(CMapGeneratorHost *self, int
    cleanup at 0x4F17D0, which is called here by its address after the vtable store. Returns this. */
 CMapGeneratorHost *CMapGeneratorHost::ScalarDeletingDtor(uint32_t flags)
 {
-    vtable = 0x005E8DF8u;
+    vtable = EXE_ADDRESS(0x005E8DF8u);
     Cleanup();
     if (flags & 1)
         OPERATOR_DELETE(this);
@@ -195,7 +196,7 @@ void CC_THISCALL S4R_CMapGeneratorHost_MarkCellsByKindTable(CMapGeneratorHost *s
    is the end of the part of the list for the table value v (the end index, not a count of its own). */
 static uint32_t OffsetListEnd(uint32_t v)
 {
-    return GAME_VAR(uint16_t, 0x0066E5BCu + 4u * v);
+    return GAME_VAR(uint16_t, EXE_ADDRESS(0x0066E5BCu) + 4u * v);
 }
 
 static int32_t OffsetDx(uint32_t k)
@@ -290,7 +291,7 @@ bool CC_THISCALL S4R_CMapGeneratorHost_TryPlaceKind(CMapGeneratorHost *self, uin
    and field2C clamped to 1 .. 9 (signed). The listing has no EH frame. */
 CMapGeneratorHost *CMapGeneratorHost::Construct(const void *params)
 {
-    vtable = 0x005E8DF8u;
+    vtable = EXE_ADDRESS(0x005E8DF8u);
     game::simulation::CDecoObjects::Instance().EnsureObjectInfoLoaded(); /* 0x40EAC0 on the deco table */
     isInitialized = 0;
     cellCount = 0;

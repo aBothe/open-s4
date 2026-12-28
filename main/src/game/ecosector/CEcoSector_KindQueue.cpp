@@ -19,6 +19,7 @@
        of the copied slots) builds the new map; the block takes slot "used"; begin is rebased on the copy (Init with begin.cur).
      - the last two cases and the count == 0 case end with the same tail: the word goes to end.cur (an element on, the word is
        stored only when the cursor is not null) and the count goes up. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "msvc6_deque.h"
@@ -60,7 +61,7 @@ uint32_t CEcoSector::PushToKindQueue(uint32_t id, uint32_t kind)
         } else {
             /* no free slot: a new map of twice the used slots; the copy starts at its middle */
             const uint32_t used = static_cast<uint32_t>(rec->end.node - rec->begin.node) + 1u;
-            uint16_t **const grown = ((GrowMapFn)0x004795A0)(rec, 2u * used);
+            uint16_t **const grown = ((GrowMapFn)EXE_ADDRESS(0x004795A0))(rec, 2u * used);
             uint16_t **const newSlot = grown + used;
             *newSlot = block;
             msvc6::DequeIterator<uint16_t> first;

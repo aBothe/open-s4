@@ -57,6 +57,7 @@
  *   run (its caller, PlayerAdded or the load, was not separated).
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
@@ -85,8 +86,8 @@ using game::ai::CAIMain;
    from the object at [0xA32A04] + 0x20) */
 
 /* vtables: the interface IAIMain is stored first by the constructor, the class's own vtable last */
-#define AI_VTABLE_IAIMAIN ((const void *)0x005F6668)
-#define AI_VTABLE_CAIMAIN ((const void *)0x005F6628)
+#define AI_VTABLE_IAIMAIN ((const void *)EXE_ADDRESS(0x005F6668))
+#define AI_VTABLE_CAIMAIN ((const void *)EXE_ADDRESS(0x005F6628))
 
 /* the static objects the manager's parts are built on (their classes are not rebuilt) */
 
@@ -378,7 +379,7 @@ void CAIMain::UpdateCellNeighbourhood(int cellX, int cellY)
 void CAIMain::Event(int type, game::map::MapPosition a, int b, int c)
 {
     if (util::STraceEntry *e = util::CTraceRing::Instance().Next()) {
-        e->format = (const char *)0x0065F050;   /* 'CAIMain::PostAIEvent(): type %i, data %i, %i, %i' */
+        e->format = (const char *)EXE_ADDRESS(0x0065F050);   /* 'CAIMain::PostAIEvent(): type %i, data %i, %i, %i' */
         e->a = (unsigned)type;
         e->b = (unsigned)a;
         e->c = (unsigned)b;
@@ -650,7 +651,7 @@ void CAIMain::ForwardPlayerRecordField(int player)
 void *CAIMain::GlobalForKind(int kind)
 {
     static const uint8_t kCodeOfKind[26] = {0, 5, 5, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 2, 3, 4};
-    static const uintptr_t kObjects[5] = {0x007D8FA8, 0x007D8F98, 0x007D8968, 0x007D8FC8, 0x007D8FB8};
+    static const uintptr_t kObjects[5] = {EXE_ADDRESS(0x007D8FA8), EXE_ADDRESS(0x007D8F98), EXE_ADDRESS(0x007D8968), EXE_ADDRESS(0x007D8FC8), EXE_ADDRESS(0x007D8FB8)};
     const uint32_t index = static_cast<uint32_t>(kind) - 0x1D;
     if (index > 0x19)
         return nullptr;

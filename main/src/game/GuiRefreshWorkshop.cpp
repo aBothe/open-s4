@@ -11,6 +11,7 @@
      6. slider 0x568 at progress (visible above 0, hidden otherwise)
      7. the pending select flag (PendingSelectFlag, 0xA094F1) selects control 0x565 and is cleared; the busy flag (0xA094F4) is 1 during the refresh
    Every number is the one of the listing; the names of the flags and the tables are the ones of their use, not known from the game. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshWorkshop.hpp"
 #include "game/GuiKindImages.hpp"
@@ -98,14 +99,14 @@ static_assert(sizeof(StatEntry) == 20, "20 bytes per entry");
 static_assert(offsetof(StatEntry, text) == 0x0C, "text");
 static_assert(offsetof(StatEntry, text2) == 0x10, "text2");
 
-const AnswerRowControls *RowControls() { return reinterpret_cast<const AnswerRowControls *>(0x005FB8F0u); }
-const KindTooltip *KindTooltips() { return reinterpret_cast<const KindTooltip *>(0x005FB5A0u); }
-const StatEntry *StatEntries() { return reinterpret_cast<const StatEntry *>(0x005FB2D8u); }
+const AnswerRowControls *RowControls() { return reinterpret_cast<const AnswerRowControls *>(EXE_ADDRESS(0x005FB8F0u)); }
+const KindTooltip *KindTooltips() { return reinterpret_cast<const KindTooltip *>(EXE_ADDRESS(0x005FB5A0u)); }
+const StatEntry *StatEntries() { return reinterpret_cast<const StatEntry *>(EXE_ADDRESS(0x005FB2D8u)); }
 
 /* the busy flag of the refresh (0xA094F4): 1 while the refresh runs; the dispatcher writes it too */
 
 /* 0x660A44 = "+%u" (read-only data): a positive count */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660A44); }
+const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44)); }
 
 } /* namespace */
 

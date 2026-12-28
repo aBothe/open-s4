@@ -52,7 +52,7 @@ CCart *CCart::ConstructCreated(int32_t x, uint32_t y, uint32_t player, uint32_t 
     field12C = -1;
     flag13D = 0;
 
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9B78);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C9B78));
 
     if (allocByte == 0)
         AddFlag(ObjectFlags::Bit25 | ObjectFlags::Visible);

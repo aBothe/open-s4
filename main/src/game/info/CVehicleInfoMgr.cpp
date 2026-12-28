@@ -21,7 +21,7 @@
 /* 0x0046CDF0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void game::info::CVehicleInfoMgr::SetVtableOnly()
 {
-    StoreVtable<game::info::CVehicleInfoMgr::kVtable>(reinterpret_cast<void *>(game::info::CVehicleInfoMgr::kInstance));
+    StoreVtable(reinterpret_cast<void *>(game::info::CVehicleInfoMgr::kInstance), reinterpret_cast<const void *>(game::info::CVehicleInfoMgr::kVtable));
 }
 
 void CC_CDECL S4R_CVehicleInfoMgr_SetVtableOnly()

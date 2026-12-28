@@ -9,6 +9,7 @@
 /*
  * CHJBMgr.cpp - CHJBMgr (0x72C408): the "!hjb" cheat of a game and the check of its data file
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "resources/CGfxManager.hpp"
 #include "io/CFile.hpp"
@@ -28,7 +29,7 @@ static_assert(offsetof(CHJBMgr, votes) == 8, "CHJBMgr layout");
 /* 0x44E0D0 */
 CHJBMgr *CHJBMgr::Construct()
 {
-    vtable         = (const void *)0x005C7580;
+    vtable         = (const void *)EXE_ADDRESS(0x005C7580);
     ActivePlayer() = 0;
     ResetFlag()    = -1;
     asker          = 0;
@@ -61,7 +62,7 @@ bool CHJBMgr::IsCommand(const char *text)
 /* 0x44DE90 (ret 4): the name L"Jodwein" */
 bool CHJBMgr::IsSecretName(const msvc6::MsvcWString *name)
 {
-    const wchar_t *secret = (const wchar_t *)0x00629BD0;
+    const wchar_t *secret = (const wchar_t *)EXE_ADDRESS(0x00629BD0);
     unsigned       n      = 0;
     while (secret[n])
         n++;
@@ -142,7 +143,7 @@ bool CHJBMgr::Validate()
 bool CHJBMgr::CheckDataFile()
 {
     char name[12];
-    __builtin_memcpy(name, (const void *)0x00629C60, 12); /* "HJB2001.dat" */
+    __builtin_memcpy(name, (const void *)EXE_ADDRESS(0x00629C60), 12); /* "HJB2001.dat" */
     msvc6::MsvcString found;
     found.allocator = 0;
     found.ptr       = NULL;
@@ -165,7 +166,7 @@ bool CHJBMgr::CheckDataFile()
     f.msvcFile = 0;
     f.vptr    = VTBL_CFile;
     f.isTextMode = 1;
-    f.delimiters.Assign((const char *)0x00626684); /* " /\n\r\t" */
+    f.delimiters.Assign((const char *)EXE_ADDRESS(0x00626684)); /* " /\n\r\t" */
     volatile CatchAllFrame frame;
     if (CATCH_ALL_TRY(frame)) {
         S4R_CFile_OpenC(&f, found.CStr(), 6, FILE_H, 0);

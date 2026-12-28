@@ -20,6 +20,7 @@
  * loops). The logic is in CLogic.cpp, the sound in CSoundManager.cpp; AI, tiling, script and animals are
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
+#include "engine/ExeImage.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
@@ -527,7 +528,7 @@ static void TraceSeed()
     for (unsigned i = 0; i < 0x9A70; i++)
         sumStat = sumStat * 31 + stat[i];
     for (unsigned i = 0; i < 8 * 3; i++)
-        sumStat = sumStat * 31 + ((const unsigned *)0x007D1410)[i];
+        sumStat = sumStat * 31 + ((const unsigned *)EXE_ADDRESS(0x007D1410))[i];
     S4R_Log("tick %u: seed %08X counter %u levels %08X words %08X stat %08X", tick, CGameType::Current()->random.seed, CGameType::Current()->random.counter, sumLevel,
             sumWord, sumStat);
 }
@@ -537,7 +538,7 @@ bool CC_CDECL S4R_GameRun_Run()
     {
         unsigned counter = CGameType::Current()->random.counter, tick = static_cast<unsigned>(CGameType::Current()->tick), seed = CGameType::Current()->random.seed;
         if (STraceEntry *e = util::CTraceRing::Instance().Next()) {
-            e->format = (const char *)0x00654C14; /* "==> GameRun::Run(): tick %u, seed 0x%08x, counter %u" */
+            e->format = (const char *)EXE_ADDRESS(0x00654C14); /* "==> GameRun::Run(): tick %u, seed 0x%08x, counter %u" */
             e->a      = tick;
             e->b      = seed;
             e->c      = counter;
@@ -547,25 +548,25 @@ bool CC_CDECL S4R_GameRun_Run()
        switch between the rebuilt and the original code */
     S4R_UpdateCamera(); /* 0x4E4BD0 */
     S4R_CheckPlayTimeReminder(); /* 0x4CAF90 */
-    Trace((const char *)0x00654BE4); /* "--> Logic::Update()" */
+    Trace((const char *)EXE_ADDRESS(0x00654BE4)); /* "--> Logic::Update()" */
     S4R_CLogic_Update(CLogic::Current()); /* 0x4B2860 */
-    Trace((const char *)0x00654BB8); /* "--> AI::Update()" */
+    Trace((const char *)EXE_ADDRESS(0x00654BB8)); /* "--> AI::Update()" */
     game::ai::CAIMain::Current()->Update(); /* 0x50AFC0, the AI manager's slot 6 */
-    Trace((const char *)0x00654B88); /* "--> Tiling::Update()" */
+    Trace((const char *)EXE_ADDRESS(0x00654B88)); /* "--> Tiling::Update()" */
     game::map::CTiling::Tick();
-    Trace((const char *)0x00654B58); /* "--> Script::Update()" */
+    Trace((const char *)EXE_ADDRESS(0x00654B58)); /* "--> Script::Update()" */
     CGameScriptManager::OfGameRun()->Update(static_cast<unsigned>(CGameType::Current()->tick));
-    Trace((const char *)0x00654B28); /* "--> Animal::Update()" */
+    Trace((const char *)EXE_ADDRESS(0x00654B28)); /* "--> Animal::Update()" */
     game::animals::CAnimalManager::Instance().Update(); /* 0x415E80 */
-    Trace((const char *)0x00654AF8); /* "--> Sound::Update()" */
+    Trace((const char *)EXE_ADDRESS(0x00654AF8)); /* "--> Sound::Update()" */
     resources::CSoundManager::Current()->Update(); /* CSoundManager.cpp */
-    Trace((const char *)0x00654AC4); /* "--> EcoSector::Update()" */
+    Trace((const char *)EXE_ADDRESS(0x00654AC4)); /* "--> EcoSector::Update()" */
     game::ecosector::CEcoSectorManager::Instance().Update();
-    Trace((const char *)0x00654A94); /* "--> Minimap::Update()" */
+    Trace((const char *)EXE_ADDRESS(0x00654A94)); /* "--> Minimap::Update()" */
     S4R_UpdatePlayerColors(); /* 0x4F0BC0 */
-    Trace((const char *)0x00654A60); /* "--> Statistic::Update()" */
+    Trace((const char *)EXE_ADDRESS(0x00654A60)); /* "--> Statistic::Update()" */
     S4R_Statistic_Update((char *)&CStatistic::Instance());
-    Trace((const char *)0x00654A2C); /* "--> End of CGameRun::Run()" */
+    Trace((const char *)EXE_ADDRESS(0x00654A2C)); /* "--> End of CGameRun::Run()" */
     TraceSeed();
     util::SoldierWatchTick(); /* TEST ONLY: debug watch, active only with S4REBUILD_WATCH=1 */
     return true;
@@ -594,7 +595,7 @@ bool CC_CDECL S4R_GameRun_Run()
 bool CC_CDECL S4R_GameRun_Exit()
 {
     if (STraceEntry *e = util::CTraceRing::Instance().Next())
-        e->format = (const char *)0x00654C4C; /* "==> CGameRun::Exit()..." */
+        e->format = (const char *)EXE_ADDRESS(0x00654C4C); /* "==> CGameRun::Exit()..." */
     util::CTraceRing::Instance().Stop();
     util::CTraceRing::Evaluation().Stop();
 

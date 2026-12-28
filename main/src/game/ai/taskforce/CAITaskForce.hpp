@@ -31,7 +31,7 @@ class CAITaskForceEx;
 class CAITaskForceDerived;
 struct CAINearbyCounts;
 
-#define VTBL_CAITaskForce  ((const void *)0x005F75FC)
+#define VTBL_CAITaskForce  ((const void *)EXE_ADDRESS(0x005F75FC))
 
 /* results of RemoveChild (0x5148A0): null member, member of another task force, removed */
 #define AI_TF_REMOVE_NULL       0

@@ -14,6 +14,7 @@
  *   msg 10: the wheel delta (signed high word of wParam): above 10 ShrinkLargest, below 10 GrowLargest, 10 nothing.
  *   msg 11: DrawPanel4B. Every other message: nothing.
  * Floating point: display-only, as in dialog 0x1C. The event engine is checked first; without it the procedure returns false. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
@@ -41,8 +42,8 @@ constexpr int32_t CONTROL_LARGEST_DOWN = 0x617;
 constexpr int32_t CONTROL_TEXT = 0x610;           /* the value control that the texts of 0x613..0x615 go to */
 
 /* the width of the image 299.0 (0x602AE8) and the factor 1/15 of the x scale (0x602A08) */
-constexpr uintptr_t kWidthAddress4B = 0x00602AE8;
-constexpr uintptr_t kLabelScaleAddress = 0x00602A08;
+const uintptr_t kWidthAddress4B = EXE_ADDRESS(0x00602AE8);
+const uintptr_t kLabelScaleAddress = EXE_ADDRESS(0x00602A08);
 
 float FloatAt(uintptr_t address)
 {
@@ -52,7 +53,7 @@ float FloatAt(uintptr_t address)
 /* the text "%" of the data (0x66149C, the value text of dialog 0x4B) */
 const char *PercentText()
 {
-    return reinterpret_cast<const char *>(0x0066149C);
+    return reinterpret_cast<const char *>(EXE_ADDRESS(0x0066149C));
 }
 
 /* the click tails: a redraw of the panel unless suppressRedraw is set; the mode texts first when asked */

@@ -55,14 +55,14 @@ constexpr int32_t kDefaultChance = 100;
 /* the C string at 0x006829C4: zeros in the file image, filled (or left empty) by the game at run time */
 const char *RunTimeName()
 {
-    return reinterpret_cast<const char *>(0x006829C4u);
+    return reinterpret_cast<const char *>(EXE_ADDRESS(0x006829C4u));
 }
 
 /* the C library's atoi, through the import slot 0x5C176C (cdecl) */
 int32_t Atoi(const char *text)
 {
     using AtoiFn = int32_t(CC_CDECL *)(const char *);
-    return ((AtoiFn)IAT_PTR(0x005C176Cu))(text);
+    return ((AtoiFn)IAT_PTR(EXE_ADDRESS(0x005C176Cu)))(text);
 }
 
 /* the config manager's virtual slot 8 (0x5994E0 gives the object; slot 8 is vtable +0x20) for a name: the config value */

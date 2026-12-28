@@ -2,6 +2,7 @@
  * @file LookupFieldByKey.cpp
  * @brief game::unnamed::LookupFieldByKey (LookupFieldByKey.hpp): a sorted-list search whose result is a dword of a record.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/unnamed/LookupFieldByKey.hpp"
 
@@ -11,9 +12,9 @@ using LowerBoundMethod = void *(CC_THISCALL *)(void *list, const uint32_t *keyPo
 using RecordForKeyMethod = void *(CC_THISCALL *)(void *list, const uint32_t *keyPointer);
 using StoreRecordMethod = void(CC_THISCALL *)(void *record, void **outSlot, const uint32_t *keyPointer);
 
-constexpr uintptr_t kLowerBoundAddress = 0x0048E520;
-constexpr uintptr_t kRecordForKeyAddress = 0x0048C370;
-constexpr uintptr_t kStoreRecordAddress = 0x0048D9C0;
+const uintptr_t kLowerBoundAddress = EXE_ADDRESS(0x0048E520);
+const uintptr_t kRecordForKeyAddress = EXE_ADDRESS(0x0048C370);
+const uintptr_t kStoreRecordAddress = EXE_ADDRESS(0x0048D9C0);
 constexpr uintptr_t kListOffset = 0x4;
 constexpr uintptr_t kEndSentinelOffset = 0x8;
 constexpr uintptr_t kNodeKeyOffset = 0xC;

@@ -39,7 +39,7 @@ public:
     static constexpr int      kMaxSelected       = 0x64; /* the most units one selection holds: the add (0x4AD540) returns false at this count (cmp ecx, 0x64) */
 
     /* the object at 0x794B98 (a singleton at a fixed address, see the Globals rule) */
-    static CInputProcessor &Instance() { return *reinterpret_cast<CInputProcessor *>(0x00794B98); }
+    static CInputProcessor &Instance() { return *reinterpret_cast<CInputProcessor *>(EXE_ADDRESS(0x00794B98)); }
     /* the selection's u16 id list: its begin and end dwords (0x794C0C and 0x794C10; the vector at +0x70 is 0x794C08) */
     static uint32_t &SelectionBegin() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794C0C)); }
     static uint32_t &SelectionEnd() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794C10)); }
@@ -491,7 +491,7 @@ public:
     static int32_t &CursorCellX()      { return GAME_VAR(int32_t, EXE_ADDRESS(0x00794F0C)); } /* the cell UpdateSiteCursor last drew */
     static int32_t &CursorCellY()      { return GAME_VAR(int32_t, EXE_ADDRESS(0x00794F10)); }
     /* the gfx marker record of the cursor cell (flag, x, y) at 0x794C20 */
-    static int32_t *CursorMarker()     { return reinterpret_cast<int32_t *>(0x00794C20); }
+    static int32_t *CursorMarker()     { return reinterpret_cast<int32_t *>(EXE_ADDRESS(0x00794C20)); }
 };
 
 static_assert(sizeof(CInputProcessor) == 0x80, "CInputProcessor size (the last member ends at 0x80)");
@@ -684,7 +684,7 @@ uint32_t CC_STDCALL S4R_CallSiteKind427DD0(int32_t x, int32_t row, int32_t playe
 bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask); /* 0x523020 */
 int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, int32_t kind, int32_t state); /* 0x428440 */
 /* the result word of the site search (0x428440 writes it; 0x427DD0 and the search at 0x5x reads it). Guess: the name is from the use. */
-inline uint32_t &SiteSearchResultWord() { return *reinterpret_cast<uint32_t *>(0x006E4F7Cu); }
+inline uint32_t &SiteSearchResultWord() { return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x006E4F7Cu)); }
 uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
 bool CC_STDCALL S4R_MatchTradeSlots4B0F70(uint32_t firstTableId, uint32_t secondTableId); /* 0x4B0F70 (stdcall, ret 8) */

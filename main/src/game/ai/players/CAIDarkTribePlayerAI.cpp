@@ -36,6 +36,7 @@
  * The list object's vtable: +0x14 load (object, stream), +0x18 save (object, stream). The secondary base's vtable +8 is
  * called with ecx = this-4 (a thiscall with no arguments) when no list object is loaded.
  */
+#include "engine/ExeImage.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "s4.h"
@@ -81,8 +82,8 @@ namespace game::ai::players {
 void *CAIDarkTribePlayerAI::Construct(void *object, int32_t player)
 {
     CAIPlayerAI::ConstructBase(object, player, 1u);
-    *reinterpret_cast<uint32_t *>(object) = 0x005F6A9Cu;
-    *reinterpret_cast<uint32_t *>(static_cast<char *>(object) + 4) = 0x005F6A90u;
+    *reinterpret_cast<uint32_t *>(object) = EXE_ADDRESS(0x005F6A9Cu);
+    *reinterpret_cast<uint32_t *>(static_cast<char *>(object) + 4) = EXE_ADDRESS(0x005F6A90u);
     return object;
 }
 

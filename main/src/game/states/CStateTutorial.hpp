@@ -12,7 +12,7 @@ namespace game::states::menus {
 class CStateTutorial : public CGameState {
 public:
 
-    static msvc6::MsvcString * MapFormat() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8930); } /* printf format of the tutorial maps' names */
+    static msvc6::MsvcString * MapFormat() { return reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B8930)); } /* printf format of the tutorial maps' names */
 
 
     static int &Tutorial7B8940() { return GAME_VAR(int, EXE_ADDRESS(0x007B8940)); }

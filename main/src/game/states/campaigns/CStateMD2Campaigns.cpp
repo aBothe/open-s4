@@ -9,6 +9,7 @@
  * CStateMD2Campaigns.cpp - CStateMD2Campaigns, the Mission CD 2 campaigns menu (dialog 0 of the Mission CD 2 start screens,
  * procedure 0x544550). The buttons send events 0x232A..0x232D (missions of the campaigns) and 0x232F (back).
  */
+#include "engine/ExeImage.hpp"
 #include "game/states/campaigns/CStateMD2Briefing.hpp"
 #include "game/CGameSettings.hpp"
 #include "s4.h"
@@ -93,7 +94,7 @@ CGameState *CC_CDECL CStateMD2Campaigns::Create(int unused) { return new CStateM
 CStateMD2Campaigns::CStateMD2Campaigns(int)
 {
     /* the game's vtable 0x005D9AD8 replaces the compiled one (see CStateMDCampaigns.cpp) */
-    *(void **)this = (void *)0x005D9AD8;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D9AD8);
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);

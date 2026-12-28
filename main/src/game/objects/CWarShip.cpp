@@ -33,9 +33,9 @@
 namespace {
 
 /* the dword global at 0x5CA4DC, added to a ship's timer (timerA4); the same global as CTransportShip reads. The name is a guess */
-inline const uint32_t &ShipTimerInterval() { return *reinterpret_cast<const uint32_t *>(0x005CA4DCu); }
+inline const uint32_t &ShipTimerInterval() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005CA4DCu)); }
 /* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
-inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(0x005D78ACu); }
+inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(EXE_ADDRESS(0x005D78ACu)); }
 
 }
 
@@ -49,8 +49,8 @@ game::simulation::CWarShip *game::simulation::CWarShip::Construct(int32_t x, int
     game::roles::CWarriorBehavior *const mixinBehavior = reinterpret_cast<game::roles::CWarriorBehavior *>(&mixin);
     mixinBehavior->Construct();
     *reinterpret_cast<uint8_t *>(reinterpret_cast<uint8_t *>(this) + 0xC0) = 1; /* the byte at +0xC0 (not named yet) */
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB250);
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB238);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB250));
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB238));
     /* the mixin's init 0x47B350 (CWarriorBehavior::Init: the object, -1, 0) */
     mixinBehavior->Init(this, -1, 0u);
     return this;
@@ -79,7 +79,7 @@ uint32_t CC_THISCALL S4R_CWarShip_ClassConstant(game::simulation::CWarShip *self
 
 uint32_t game::simulation::CWarShip::GlobalWord62C50C()
 {
-    return *reinterpret_cast<const uint32_t *>(0x0062C50Cu);
+    return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0062C50Cu));
 }
 
 uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C50C(game::simulation::CWarShip *self)
@@ -199,7 +199,7 @@ uint32_t game::simulation::CWarShip::LevelTableEntry()
     const uint8_t byte20 = this->playerAndRace;
     if ((byte20 & 0xFu) != 1u) {
         const uint32_t q = (static_cast<uint32_t>(ammoCount) * 4u) / rec->ammoCapacity54;
-        return WarShipLevelPick(0x0062C4F8u, q);
+        return WarShipLevelPick(EXE_ADDRESS(0x0062C4F8u), q);
     }
     const uint8_t *g = RecordPointerGlobal();
     int32_t n = *reinterpret_cast<const int32_t *>(g + 8);
@@ -215,7 +215,7 @@ uint32_t game::simulation::CWarShip::LevelTableEntry()
     if (r > cap) {
         r = cap;
     }
-    return WarShipLevelPick(0x0062C4F8u, (r * 4u) / cap);
+    return WarShipLevelPick(EXE_ADDRESS(0x0062C4F8u), (r * 4u) / cap);
 }
 
 uint32_t CC_THISCALL S4R_CWarShip_LevelTableEntry(game::simulation::CWarShip *self)
@@ -392,8 +392,8 @@ void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self)
 /* 0x46CF60 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
 void game::simulation::CWarShip::DtorBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB250);
-    mixin.vtbl = reinterpret_cast<void *>(0x005CB238);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB250));
+    mixin.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB238));
     S4R_CShip_Dtor(reinterpret_cast<game::simulation::CShip *>(this)); /* 0x467500: the CShip destructor body */
 }
 
@@ -430,8 +430,8 @@ game::simulation::CWarShip *game::simulation::CWarShip::ConstructForLoad(msvc6::
     /* the mixin at +0xA8: its constructor 0x47B320 (CWarriorBehavior::Construct) */
     game::roles::CWarriorBehavior *const mixinBehavior = reinterpret_cast<game::roles::CWarriorBehavior *>(&mixin);
     mixinBehavior->Construct();
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB250);
-    mixin.vtbl = reinterpret_cast<void *>(0x005CB238);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB250));
+    mixin.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005CB238));
 
     unsigned version = 0;
     stream >> (&version);

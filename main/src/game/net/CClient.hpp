@@ -10,7 +10,7 @@
 namespace game::net {
 struct CClient {
     /* CClient's vtable, stored at +0x00 */
-    static constexpr uint32_t kVtable = 0x00603B98u;
+    static inline const uint32_t kVtable = EXE_ADDRESS(0x00603B98u);
 
     void   **vtable;  /* +0x00: slot 0 the destructor */
     uint8_t  b04;     /* +0x04 */

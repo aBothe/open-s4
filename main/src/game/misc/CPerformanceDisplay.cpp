@@ -1,4 +1,5 @@
 /* game/misc/CPerformanceDisplay.cpp - see CPerformanceDisplay.hpp. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include <stdio.h>
 #include "game/misc/CPerformanceDisplay.hpp"
@@ -119,7 +120,7 @@ void CPerformanceDisplay::Present()
         return;
     }
 
-    constexpr uint32_t kGreen = 0x0040E040; /* COLORREF: 0x00BBGGRR */
+    const uint32_t kGreen = 0x0040E040; /* COLORREF: 0x00BBGGRR */
     constexpr uint32_t kOrange = 0x0030A0FF;
     PerformanceDisplayOverlay::Line lines[PerformanceDisplayOverlay::kLineCount] = {};
     const uint32_t target = TargetTickMs(s_speed);

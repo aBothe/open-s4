@@ -3,6 +3,7 @@
  * Not ported: the other cases and the switch itself. The listener at 0x7B93D4 has no class yet; its vtable slot 2 takes
  * the event. The flags 0x7B8D58 and 0x6556E0 have no owner yet (names from their use, see below). */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -51,11 +52,11 @@ const int kShowMinimized = 6;
 /* the texts of the error box of case 0x03 (0x6555EC and the caption 0x651AB4; the text is not read here) */
 const char *RenderErrorText()
 {
-    return reinterpret_cast<const char *>(0x006555ECu);
+    return reinterpret_cast<const char *>(EXE_ADDRESS(0x006555ECu));
 }
 const char *RenderErrorCaption()
 {
-    return reinterpret_cast<const char *>(0x00651AB4u);
+    return reinterpret_cast<const char *>(EXE_ADDRESS(0x00651AB4u));
 }
 
 /* the "???" text the case 0x19 compares with (the literal at 0x65564C) */
@@ -235,7 +236,7 @@ uint32_t Case11(const uint8_t *event)
 /* 0x4EA947: PostQuitMessage(0) (USER32, stdcall, through the import slot 0x5C1904) */
 uint32_t Case04(const uint8_t *)
 {
-    ((void(CC_STDCALL *)(int))IAT_PTR(0x005C1904))(0);
+    ((void(CC_STDCALL *)(int))IAT_PTR(EXE_ADDRESS(0x005C1904)))(0);
     return 1;
 }
 

@@ -11,6 +11,7 @@
  * Open 0x4BDCA0, SetTexts 0x4BE090, InitTexts 0x52FB70, DialogProc 0x52FC70 (all original addresses). It follows
  * CStateBriefing.cpp (the single player briefing) with the Add-On's dialog, map and speech files and campaign numbers.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "addons/CAddOn.hpp"
@@ -83,11 +84,11 @@ using msvc6::MsvcWString;
 /* the text ids of the Add-On campaigns (index campaign - 0xB): the subtitle, text, picture text and title of mission m
    are base[field][m] (the tables are the original's data). Trojan has 12 missions, the others 4. */
 static const int *const kAoBriefTextBase[AOBRIEF_CAMPAIGN_COUNT - 1][4] = {
-    {(const int *)0x00651694, (const int *)0x006516A4, (const int *)0x006516B4, (const int *)0x006516C4}, /* Roman */
-    {(const int *)0x006516D4, (const int *)0x006516E4, (const int *)0x006516F4, (const int *)0x00651704}, /* Viking */
-    {(const int *)0x00651714, (const int *)0x00651724, (const int *)0x00651734, (const int *)0x00651744}, /* Mayan */
-    {(const int *)0x00651814, (const int *)0x00651824, (const int *)0x00651834, (const int *)0x00651844}, /* Settle */
-    {(const int *)0x00651754, (const int *)0x00651784, (const int *)0x006517B4, (const int *)0x006517E4}, /* Trojan */
+    {(const int *)EXE_ADDRESS(0x00651694), (const int *)EXE_ADDRESS(0x006516A4), (const int *)EXE_ADDRESS(0x006516B4), (const int *)EXE_ADDRESS(0x006516C4)}, /* Roman */
+    {(const int *)EXE_ADDRESS(0x006516D4), (const int *)EXE_ADDRESS(0x006516E4), (const int *)EXE_ADDRESS(0x006516F4), (const int *)EXE_ADDRESS(0x00651704)}, /* Viking */
+    {(const int *)EXE_ADDRESS(0x00651714), (const int *)EXE_ADDRESS(0x00651724), (const int *)EXE_ADDRESS(0x00651734), (const int *)EXE_ADDRESS(0x00651744)}, /* Mayan */
+    {(const int *)EXE_ADDRESS(0x00651814), (const int *)EXE_ADDRESS(0x00651824), (const int *)EXE_ADDRESS(0x00651834), (const int *)EXE_ADDRESS(0x00651844)}, /* Settle */
+    {(const int *)EXE_ADDRESS(0x00651754), (const int *)EXE_ADDRESS(0x00651784), (const int *)EXE_ADDRESS(0x006517B4), (const int *)EXE_ADDRESS(0x006517E4)}, /* Trojan */
 };
 
 /* the factory of the campaign screen that the back command pushes (index campaign - 0xB); the Bonus campaign
@@ -198,7 +199,7 @@ CGameState *CC_CDECL CStateAOBriefing::Create(int param) { return new CStateAOBr
    plays (or the error dialog shows when its file is missing). The game's vtable 0x5D8250 replaces the compiled one. */
 CStateAOBriefing::CStateAOBriefing(int param)
 {
-    *(void **)this = (void *)0x005D8250;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D8250);
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
     ::addons::CAddOn::Current()->ShowStartScreen(AOBRIEF_DLG, (int)(uintptr_t)AOBRIEF_PROC);

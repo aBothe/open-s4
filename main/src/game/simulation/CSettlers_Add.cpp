@@ -44,7 +44,7 @@ constexpr size_t FLEE_ROLE_SIZE = 0x2C;
 constexpr size_t SETTLER_SIZE = 0x68;
 /* the door role object (CreateDoorSettler, 0x455420) has the same size; its vtable is the DOOR role's (CDoorRole, RoleCatalog 0x15) */
 constexpr size_t DOOR_ROLE_SIZE = 0x2C;
-constexpr uintptr_t DOOR_ROLE_VTABLE = 0x005C6EA4;
+const uintptr_t DOOR_ROLE_VTABLE = EXE_ADDRESS(0x005C6EA4);
 /* the event the AI gets for the count (CAIMain slot 11) */
 constexpr int AI_EVENT_SETTLER_ADDED = 0x14;
 /* the reporter of the original (cdecl, one argument: the text): S4R_Trace (0x4F69B0) */

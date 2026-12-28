@@ -1,6 +1,7 @@
 /* game/statistics/CPlayerStatisticGraph.cpp - 0x569E20 (dialog 0x4B) and 0x56B600 (dialog 0x1C). The axis marks (0x569D50, 0x56B530),
    the LineDDA callbacks (0x56A960, 0x56C140) and the rescale redraws (0x56AE30, 0x56C4F0) are members (DrawAxisMarks, PlotPoint,
    RedrawRescaled), each with its panel's constants. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/statistics/CPlayerStatisticGraph.hpp"
 #include "game/statistics/CStatisticArchive.hpp"
@@ -18,7 +19,7 @@ namespace game::statistics {
 namespace {
 
 /* 0x5C71E0: the float 1.0 */
-constexpr uintptr_t kOneFloat = 0x005C71E0;
+const uintptr_t kOneFloat = EXE_ADDRESS(0x005C71E0);
 /* the factor 1/15 of the x scale (0x602A08; the same float as the one of the local graph) */
 const float &LabelColumnScale() { return GAME_VAR(const float, EXE_ADDRESS(0x00602A08u)); }
 
@@ -31,7 +32,7 @@ float FloatAt(uintptr_t address)
  * 0x60D..0x60F with the value in 0x60B, the image 0x5EF, the floats 0x602AEC (height) and 0x602AE8 (width) */
 const CPlayerStatisticGraph::Panel &Layout4B()
 {
-    static const CPlayerStatisticGraph::Panel panel = {0x4B, 0x5EF, 0x006617BC, 0x00602AEC, 0x00602AE8, 0x60B,
+    static const CPlayerStatisticGraph::Panel panel = {0x4B, 0x5EF, EXE_ADDRESS(0x006617BC), EXE_ADDRESS(0x00602AEC), EXE_ADDRESS(0x00602AE8), 0x60B,
                                                        reinterpret_cast<const void *>(&S4R_CPlayerStatisticGraph_PlotPoint4B)};
     return panel;
 }
@@ -40,7 +41,7 @@ const CPlayerStatisticGraph::Panel &Layout4B()
  * 0x602BC8 (height) and 0x602BC4 (width) */
 const CPlayerStatisticGraph::Panel &Layout1C()
 {
-    static const CPlayerStatisticGraph::Panel panel = {0x1C, 0x61B, 0x0066185C, 0x00602BC8, 0x00602BC4, 0x637,
+    static const CPlayerStatisticGraph::Panel panel = {0x1C, 0x61B, EXE_ADDRESS(0x0066185C), EXE_ADDRESS(0x00602BC8), EXE_ADDRESS(0x00602BC4), 0x637,
                                                        reinterpret_cast<const void *>(&S4R_CPlayerStatisticGraph_PlotPoint1C)};
     return panel;
 }
@@ -203,14 +204,14 @@ void CC_CDECL S4R_CPlayerStatisticGraph_Draw1C()
 /* 0x56AE90: dialog 0x4B, the labels 0x60D..0x60F, the scale at 0x602AE8 */
 void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts4B()
 {
-    game::statistics::CPlayerStatisticGraph::Panel4B().SetModeTexts(0x4B, 0x60D, 0x00602AE8);
+    game::statistics::CPlayerStatisticGraph::Panel4B().SetModeTexts(0x4B, 0x60D, EXE_ADDRESS(0x00602AE8));
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x56C550: dialog 0x1C, the labels 0x639..0x63B, the scale at 0x602BC4 */
 void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts1C()
 {
-    game::statistics::CPlayerStatisticGraph::Panel1C().SetModeTexts(0x1C, 0x639, 0x00602BC4);
+    game::statistics::CPlayerStatisticGraph::Panel1C().SetModeTexts(0x1C, 0x639, EXE_ADDRESS(0x00602BC4));
     S4R_NO_TAIL_JUMP();
 }
 

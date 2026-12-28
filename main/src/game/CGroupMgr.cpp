@@ -1,4 +1,5 @@
 /* game/CGroupMgr.cpp - the indexing slots 3 and 4 of CGroupMgr (0x474650, 0x474680), see game/CGroupMgr.hpp */
+#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "s4.h"
@@ -40,8 +41,8 @@ void SendDispatchRecord(game::simulation::ObjectBase *obj, CGroupMgr::DispatchRe
 }
 
 /* the type descriptors of the two targets of the side bar commands (the source is game::RttiTypes::InfoExchange) */
-constexpr uintptr_t kTdCGroupSideBarInfo = 0x0062C8E0u;
-constexpr uintptr_t kTdCMagicSpellSideBarInfo = 0x0062C900u;
+const uintptr_t kTdCGroupSideBarInfo = EXE_ADDRESS(0x0062C8E0u);
+const uintptr_t kTdCMagicSpellSideBarInfo = EXE_ADDRESS(0x0062C900u);
 
 /* __RTDynamicCast (0x5B03B0, cdecl; no virtual base offset): the object as the target type, or null */
 void *RttiCast(void *object, uintptr_t target)
@@ -341,7 +342,7 @@ void CGroupMgr::Save(CGroupMgr *group, io::stream::CMemStream *ar)
    for each object, as the original rewrites its fields per object. */
 void CGroupMgr::DispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, uint32_t y, uint32_t flags)
 {
-    static void *const kTaskVtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524));
+    static void *const kTaskVtable = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C2524)));
     if (count <= 0 || ids == nullptr)
         return;
 

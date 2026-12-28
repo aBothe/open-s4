@@ -44,7 +44,7 @@ constexpr int32_t kMaximumIntListElements = 0xFF;
 /* the MSVCRT atoi (import 0x5C176C), cdecl */
 int CrtAtoi(const char *text)
 {
-    return ((int(CC_CDECL *)(const char *))IAT_PTR(0x005C176C))(text);
+    return ((int(CC_CDECL *)(const char *))IAT_PTR(EXE_ADDRESS(0x005C176C)))(text);
 }
 
 /* std::string::find(character, 0) == 0: the first character of the text is the character */

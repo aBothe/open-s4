@@ -7,6 +7,7 @@
 /*
  * CRandomMaps.cpp - the vtable slots of CRandomMaps (vtable 0x5E8EF8). The field names are guesses.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "CRandomMaps.hpp"
 #include "io/CMapFile.hpp"
@@ -135,7 +136,7 @@ void CRandomMaps::Init(void *params)
 /* 0x4F1D60 (thiscall, no arguments; ret 0): the static initializer's part, see CRandomMaps.hpp */
 void CRandomMaps::InitializeFields()
 {
-    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005E8EF8u));
+    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005E8EF8u)));
     isInitialized = 0;
     mapGeneratorHost = 0;
     previewBuffer = 0;
@@ -146,7 +147,7 @@ void CRandomMaps::InitializeFields()
  * cleanup at 0x4F1DC0 (slot 1); then the object is deleted when bit 0 of the flags is set. Returns this. */
 CRandomMaps *CRandomMaps::ScalarDeletingDtor(uint32_t flags)
 {
-    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005E8EF8u));
+    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005E8EF8u)));
     ReleaseOwned();
     if (flags & 1)
         OPERATOR_DELETE(this);

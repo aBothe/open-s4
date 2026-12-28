@@ -13,6 +13,7 @@
  */
 
 /* game/ai/taskforce/CAITaskForceSquad.cpp - the squad task force's counters and member removal */
+#include "engine/ExeImage.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/RttiTypes.hpp"
@@ -387,7 +388,7 @@ void CAITaskForceSquad::PostMemberPlacements(uint32_t flag)
     const uint32_t y = static_cast<uint32_t>(packed) >> 16;
     const uint32_t stride = static_cast<uint32_t>(game::map::CellStride());
     const uint32_t startValue = game::ai::MapCellRecordLow(game::map::CellIndex(stride * y + x));
-    const int8_t *ring = reinterpret_cast<const int8_t *>(0x005F8130u);
+    const int8_t *ring = reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x005F8130u));
 
     uint32_t k = 0;
     while (member != nullptr) {

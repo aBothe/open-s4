@@ -14,6 +14,7 @@
  *   rebuilt here. 0x59ED00 TrackedFopen (cdecl, four arguments; ret 0): calls them by address; the C runtime's fopen stays original.
  *   Checked: syntax only (check.sh). Not built with build.cmd, not run in the game, checkrets not run.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "io/FileExceptionCause.hpp"
 #include "io/OpenFileList.hpp"
@@ -131,7 +132,7 @@ void ReportDebugError(const char *format, const char *srcFile, int32_t line, ...
 namespace {
 
 /* the open mode table at 0x00666F38: entries of two dwords {name, flags}; the walk stops at an entry with a null name */
-constexpr uintptr_t kOpenModeTable = 0x00666F38u;
+const uintptr_t kOpenModeTable = EXE_ADDRESS(0x00666F38u);
 /* the list holds at most this many entries; RecordOpenFile throws when it is full */
 constexpr int32_t kOpenFileLimit = 0x80;
 
@@ -224,7 +225,7 @@ OpenFileEntry *RecordOpenFile(MsvcFile *file, int32_t modeIndex, int32_t line, c
         alignas(8) unsigned char storage[sizeof(engine::bbsupport::CBBFileException)];
         /* the original's import of the constructor (BB_Support.dll, thiscall, cause and name) */
         BBSupportFileExceptionConstruct(storage, static_cast<int>(io::FileExceptionCause::TooManyOpenFiles), nullptr);
-        msvc6::CxxThrowException(storage, reinterpret_cast<const void *>(0x0060D930u));
+        msvc6::CxxThrowException(storage, reinterpret_cast<const void *>(EXE_ADDRESS(0x0060D930u)));
     }
 
     OpenFileEntry *entry = &OpenFileList::Table()[count];

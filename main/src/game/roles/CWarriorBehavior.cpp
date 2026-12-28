@@ -11,6 +11,7 @@
  */
 
 /* CWarriorBehavior.cpp - CWarriorBehavior (CWarriorBehavior.hpp): 0x47B320 (the constructor), 0x47B350 (Init), 0x47B780 (Step). */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -29,10 +30,10 @@
 using game::simulation::SettlerKind;
 
 /* the record table: 100-byte records, one per warrior state (Init indexes it with state * 100) */
-static inline uintptr_t WarriorRecordTable() { return 0x00778A68; }
+static inline uintptr_t WarriorRecordTable() { return EXE_ADDRESS(0x00778A68); }
 #define WARRIOR_RECORD_SIZE     100
 /* the vtable of the mixin itself (RTTI CWarriorBehavior) */
-#define WARRIOR_BEHAVIOR_VTABLE 0x005CC704
+#define WARRIOR_BEHAVIOR_VTABLE EXE_ADDRESS(0x005CC704)
 /* the offset of the notify object (its class is not known) in the object: its vtable slot 2 receives the state */
 #define OBJECT_NOTIFY_OFFSET    0x54
 #define NOTIFY_SLOT             2

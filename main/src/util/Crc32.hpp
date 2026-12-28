@@ -10,7 +10,7 @@ namespace util {
 
 class Crc32 {
 public:
-    static const uint32_t *Table() { return reinterpret_cast<const uint32_t *>(0x00A34120); }
+    static const uint32_t *Table() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00A34120)); }
 
     /* the state after one more byte */
     static uint32_t Update(uint32_t state, uint8_t byte) { return (state >> 8) ^ Table()[(state & 0xff) ^ byte]; }

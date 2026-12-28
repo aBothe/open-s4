@@ -14,7 +14,7 @@
 
 namespace game::persistence {
 
-#define VTBL_CPersistence        ((const void *)0x005C2224)
+#define VTBL_CPersistence        ((const void *)EXE_ADDRESS(0x005C2224))
 
 struct CPersistence {
     const void                  *vtable;     /* +0x00: 0x5C2224 (CPersistence); a derived constructor replaces it */

@@ -14,7 +14,7 @@ public:
     /* The object at 0x007946c0 (a global of the original; the accessor is the only place of its address). */
     static CGoodsStatisticInfo &Instance() { return GAME_VAR(CGoodsStatisticInfo, EXE_ADDRESS(0x007946c0)); }
     /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static constexpr uint32_t kVtable = 0x005d7474;
+    static inline const uint32_t kVtable = EXE_ADDRESS(0x005d7474);
     /* The size of the record: slot 1 returns it (0x004a9200: mov eax, 0x164). */
     static constexpr uint32_t kSize = 0x164;
 

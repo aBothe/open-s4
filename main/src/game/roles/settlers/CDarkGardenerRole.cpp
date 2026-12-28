@@ -1,5 +1,6 @@
 /* CDarkGardenerRole.cpp - CDarkGardenerRole (CDarkGardenerRole.hpp): 0x446FD0 (QueueStep, slot 9), 0x446BA0 (ResetQueue,
    slot 3), 0x446C00 (Start, slot 11), 0x446C50 (NewTask, slot 5), 0x446880 (TypeId, slot 18) */
+#include "engine/ExeImage.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/SettlerRoleId.hpp"
@@ -134,7 +135,7 @@ void CDarkGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
     }
     if (state != 0x10) {
         /* the log line of the unknown state (cdecl: the format, then the state) */
-        S4R_Trace(reinterpret_cast<const char *>(0x00629500u), static_cast<int>(state));
+        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629500u)), static_cast<int>(state));
         return;
     }
 
@@ -277,7 +278,7 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
     }
 
     default:
-        S4R_Trace(reinterpret_cast<const char *>(0x00629538u));
+        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629538u)));
         return;
     }
 }
@@ -290,7 +291,7 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
 void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::tasks::CEntityEvent *ev)
 {
     if (ev->event == 0xD) {                                       /* 0x447126 */
-        S4R_Trace(reinterpret_cast<const char *>(0x00629560u));
+        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629560u)));
         CallStartWalkTasks(settler, reinterpret_cast<game::tasks::EntityTaskList *>(&byte2C),
                            static_cast<unsigned>(ev->data1), static_cast<unsigned>(ev->data2), static_cast<unsigned>(ev->data0));
         return;
@@ -304,7 +305,7 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
         int data0 = ev->data0;
         int data1 = ev->data1;
         if ((data0 & 3) != 0) {                                   /* 0x447112: queue and patrol flags are not handled */
-            S4R_Trace(reinterpret_cast<const char *>(0x006295B0u));
+            S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x006295B0u)));
             return;
         }
         uint16_t word;
@@ -325,7 +326,7 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
 
     if (settler->HasFlag(game::simulation::ObjectFlags::EventHandled))   /* 0x447152 */
         return;
-    S4R_Trace(reinterpret_cast<const char *>(0x00629600u), (unsigned)ev->event);
+    S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629600u)), (unsigned)ev->event);
     settler->RegisterForLogicUpdate(1);
 }
 
@@ -491,7 +492,7 @@ bool game::roles::settlers::CDarkGardenerRole::ProbeCell(int x, int y, bool flag
    not reproduced (it has no catch block). */
 void game::roles::settlers::CDarkGardenerRole::DestroyBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6A60);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C6A60));
     if (fields.targetX != -1) {
         const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
@@ -509,7 +510,7 @@ void game::roles::settlers::CDarkGardenerRole::DestroyBody()
     CALL_OPERATOR_DELETE(fields.queueList);
     fields.queueList = nullptr;
     fields.queueCount = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C67A8);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C67A8));
 }
 
 /* 0x4468A0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Runs DestroyBody;
@@ -607,7 +608,7 @@ bool CC_STDCALL S4R_CDarkGardenerRole_ProbeCell(int x, int y, uint8_t flag)
 game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRole::ConstructForLoad(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    msvc6::UnwindGuard onBase([this] { *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C67A8); });
+    msvc6::UnwindGuard onBase([this] { *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C67A8)); });
     byte2C = (uint8_t)(uintptr_t)&stream; /* bug of the original kept: the stale stream slot (BUGS.md row 140) */
 
     game::tasks::EntityTaskList *queue = reinterpret_cast<game::tasks::EntityTaskList *>(&byte2C);
@@ -626,7 +627,7 @@ game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRo
         fields.queueList = nullptr;
         fields.queueCount = 0;
     });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6A60);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C6A60));
 
     unsigned version = 0;
     stream >> &version;

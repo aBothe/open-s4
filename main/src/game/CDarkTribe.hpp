@@ -10,8 +10,8 @@
 
 class CDarkTribe {
 public:
-    static const uint32_t kVtable = 0x005D69E0; /* stored at +0x00 of the object */
-    static const uint32_t kInstance = 0x0077986C; /* the global object */
+    static inline const uint32_t kVtable = EXE_ADDRESS(0x005D69E0); /* stored at +0x00 of the object */
+    static inline const uint32_t kInstance = EXE_ADDRESS(0x0077986C); /* the global object */
 
     /* 0x0048FB20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();

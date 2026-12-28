@@ -3,8 +3,8 @@
 #include "msvc6.h"
 
 /* the callees, at their original addresses */
-extern "C" __attribute__((used)) const unsigned int s4r_w11c_target_5AFEF6 __asm__("s4r_w11c_target_5AFEF6") = 0x005AFEF6;
-extern "C" __attribute__((used)) const unsigned int s4r_w11c_target_5B0242 __asm__("s4r_w11c_target_5B0242") = 0x005B0242;
+extern "C" __attribute__((used)) const unsigned int s4r_w11c_target_5AFEF6 __asm__("s4r_w11c_target_5AFEF6") = EXE_ADDRESS(0x005AFEF6);
+extern "C" __attribute__((used)) const unsigned int s4r_w11c_target_5B0242 __asm__("s4r_w11c_target_5B0242") = EXE_ADDRESS(0x005B0242);
 
 /* 0x5993B0 (cdecl, no argument; ret 0; exception frame with handler 0x5C048E; returns eax = the new object): BaseLib configuration manager, built by GetConfig (0x5994E0). */
 __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()

@@ -2,6 +2,7 @@
  * @file ByteTripleRecord.cpp
  * @brief game::unnamed::ByteTripleRecord::Initialise (ByteTripleRecord.hpp): sets three bytes and calls 0x496B40 on the record.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/unnamed/ByteTripleRecord.hpp"
 
@@ -9,7 +10,7 @@ namespace {
 
 using PlainThiscallMethod = void(CC_THISCALL *)(void *self);
 
-constexpr uintptr_t kFinishInitialiseAddress = 0x00496B40;
+const uintptr_t kFinishInitialiseAddress = EXE_ADDRESS(0x00496B40);
 
 } /* namespace */
 

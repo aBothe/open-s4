@@ -2,6 +2,7 @@
  * PileRoleFactory.cpp - the pile role factory of the creation, 0x41B2D0 (PileRoleFactory.hpp). The source file of the original
  * is MapObjects\Pile\PileMgr.cpp (its internal error line is 0x1B4).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/roles/IPileRole.hpp"
 #include "game/roles/piles/PileRoleFactory.hpp"
@@ -15,8 +16,8 @@
 
 namespace game::roles::piles {
 
-#define PILE_MGR_SOURCE_FILE   ((const char *)0x00627A10)   /* "D:\Src\...\MapObjects\Pile\PileMgr.cpp" */
-#define PILE_MGR_INTERNAL_MSG  ((const char *)0x00627A58)   /* "Internal Error (P0)! Aborting! ..." */
+#define PILE_MGR_SOURCE_FILE   ((const char *)EXE_ADDRESS(0x00627A10))   /* "D:\Src\...\MapObjects\Pile\PileMgr.cpp" */
+#define PILE_MGR_INTERNAL_MSG  ((const char *)EXE_ADDRESS(0x00627A58))   /* "Internal Error (P0)! Aborting! ..." */
 #define PILE_MGR_LINE          0x1B4                          /* the line of the internal error in PileMgr.cpp */
 /* the import BB_Support.dll!BBSupportDbgReport (int, const char *, unsigned, const char *; stdcall) */
 

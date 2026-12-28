@@ -9,10 +9,10 @@
 namespace game {
 struct CPlayerViewColors {
     /* the colour of player p (1..8): 0xC bytes per player from 0x7D1410 */
-    static int *Of(int p) { return reinterpret_cast<int *>(0x007D1410 + 0xC * (p - 1)); }
-    static int *Own() { return reinterpret_cast<int *>(0x007D1470); }
-    static int *Ally() { return reinterpret_cast<int *>(0x007D147C); }
-    static int *Enemy() { return reinterpret_cast<int *>(0x007D1488); }
+    static int *Of(int p) { return reinterpret_cast<int *>(EXE_ADDRESS(0x007D1410) + 0xC * (p - 1)); }
+    static int *Own() { return reinterpret_cast<int *>(EXE_ADDRESS(0x007D1470)); }
+    static int *Ally() { return reinterpret_cast<int *>(EXE_ADDRESS(0x007D147C)); }
+    static int *Enemy() { return reinterpret_cast<int *>(EXE_ADDRESS(0x007D1488)); }
 };
 }
 

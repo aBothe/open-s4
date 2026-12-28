@@ -82,7 +82,7 @@ struct BuildingFootprint {
     /* the record of an index in the table at 0x68CFB0 (83 * race + building type, or kind + 83 * race): 0x350 bytes each */
     static BuildingFootprint &At(uint32_t index)
     {
-        return reinterpret_cast<BuildingFootprint *>(0x0068CFB0u)[index];
+        return reinterpret_cast<BuildingFootprint *>(EXE_ADDRESS(0x0068CFB0u))[index];
     }
 
     /* 0x420680 (cdecl, no arguments; ret 0): the at-exit destructor of the 415-record table at 0x68CFB0 (registered by 0x420670).

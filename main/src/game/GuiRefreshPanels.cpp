@@ -1,5 +1,6 @@
 /* game/GuiRefreshPanels.cpp - GUI refresh function of dialog 0x2E (see GuiRefreshPanels.hpp). Free functions: no class is known as their
    owner. The flag 0x794830, the records at 0x794834 and the busy flag 0xA18140 are not named: they are read as the original reads them. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshPanels.hpp"
 #include "game/GuiRefreshDialogs.hpp"
@@ -16,7 +17,7 @@ const int kDialog2E = 0x2E;
 
 /* the four records of the loop: 12-byte entries from 0x794834. The code byte is at +0 and the value dword at +4 of each entry. The loop
    ends at 0x794868, where CSettlerStatisticInfo starts, so the records are not part of that object. */
-const uintptr_t kRecordBase = 0x00794834;
+const uintptr_t kRecordBase = EXE_ADDRESS(0x00794834);
 const int kRecordCount = 4;
 uint8_t RecordCode(int k) { return GAME_VAR(uint8_t, kRecordBase + 12 * k); }
 int32_t RecordValue(int k) { return GAME_VAR(int32_t, kRecordBase + 4 + 12 * k); }

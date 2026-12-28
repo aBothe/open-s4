@@ -34,6 +34,7 @@
  */
 
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
+#include "engine/ExeImage.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/buildings/CManakopterHallRole.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -48,7 +49,7 @@
 /* 0x00514600 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void game::ai::darktribe::CAIShaman::SetVtableOnly()
 {
-    StoreVtable<game::ai::darktribe::CAIShaman::kVtable>(reinterpret_cast<void *>(game::ai::darktribe::CAIShaman::kInstance));
+    StoreVtable(reinterpret_cast<void *>(game::ai::darktribe::CAIShaman::kInstance), reinterpret_cast<const void *>(game::ai::darktribe::CAIShaman::kVtable));
 }
 
 void CC_CDECL S4R_CAIShaman_SetVtableOnly()
@@ -88,8 +89,8 @@ namespace {
 #define AI_SHAMAN_CELL_WIDTH     (static_cast<int32_t>(game::map::CellStride()))
 /* the team table (a dword per kind), the key table (dword, index = rem + 4 * kind), the count table (dword per kind), the limit
    of the loop (a dword) and the object's score helper (thiscall on the object at +0x58, returns 7, 0x14 or other) */
-static inline const uint32_t * AiShamanKeyTable() { return reinterpret_cast<const uint32_t *>(0x0065FDD8); }
-static inline const uint32_t * AiShamanCountTable() { return reinterpret_cast<const uint32_t *>(0x0065FE18); }
+static inline const uint32_t * AiShamanKeyTable() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065FDD8)); }
+static inline const uint32_t * AiShamanCountTable() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065FE18)); }
 #define AI_SHAMAN_LIMIT        (game::PlayerTeams::HighestPlayer())
 /* the constants of slot 0: the player's building list kind of FirstObject, the object flag and the scores that pick a sub-kind,
    the generator threshold for sub-kind 3, and the kinds of the vtable searches (slot 2 for 7 and 0x14, slot 3 for 0x19) */
@@ -288,12 +289,12 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
 uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
 {
     const int8_t *pairs = game::movement::WalkTables::Spiral();
-    const uint8_t *dispatch = reinterpret_cast<const uint8_t *>(0x005145B8);
+    const uint8_t *dispatch = reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x005145B8));
     const uint16_t *cellIds = game::map::Landscape::Get().ObjectStore();
 
     int32_t x0 = *xp;
     int32_t y0 = *yp;
-    uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BE + 4 * kind);
+    uint32_t count = *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BE) + 4 * kind);
     uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     uint32_t found = 0;
 

@@ -5,6 +5,7 @@
  * argument (byte 2 of the temporary) and its value the byte at its first (byte 3); a node whose key exists is freed again.
  * The temporary is the entry ecx itself (push ecx), so the key and value are bytes 2 and 3 of the ecx on entry. The entry ecx is
  * the thunk's only argument here (thiscall, no stack argument: the register is taken as `this` by the hook). */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/unnamed/UnnamedByteKeyTreeWrappers.hpp"
 
@@ -12,10 +13,10 @@ namespace {
 
 using ByteKeyTreeInsertFn = void *(CC_THISCALL *)(void *tree, const uint8_t *firstByte, const uint8_t *secondByte);
 
-constexpr uintptr_t kInsertFunction408E60 = 0x00408E60u;
-constexpr uintptr_t kTreeRegistry6829E0 = 0x006829E0u;
-constexpr uintptr_t kInsertFunction40C560 = 0x0040C560u;
-constexpr uintptr_t kTreeLoadedObjects682A08 = 0x00682A08u;
+const uintptr_t kInsertFunction408E60 = EXE_ADDRESS(0x00408E60u);
+const uintptr_t kTreeRegistry6829E0 = EXE_ADDRESS(0x006829E0u);
+const uintptr_t kInsertFunction40C560 = EXE_ADDRESS(0x0040C560u);
+const uintptr_t kTreeLoadedObjects682A08 = EXE_ADDRESS(0x00682A08u);
 
 /* the four bytes of the original's `push ecx` temporary, little-endian: byte 0 is the low byte of the entry ecx */
 struct EntryEcxBytes {

@@ -8,7 +8,7 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CTaskForceWarShips ((const void *)0x005F76D4)
+#define VTBL_CTaskForceWarShips ((const void *)EXE_ADDRESS(0x005F76D4))
 
 /* the object kind (the nibble from AIObjectTable) that a war ship task force takes */
 #define AI_TF_WAR_SHIP_KIND     0x0A

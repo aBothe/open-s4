@@ -47,7 +47,7 @@ constexpr uint32_t kHostPacketId = 0xC21;
 /* the name units copied into the message (wcsncpy count; the unit after them is zero) */
 constexpr unsigned kNameUnits = 31;
 /* the vtable of CGameChunkGeneral (0x5D91B0): the probe's first dword */
-constexpr uintptr_t kChunkGeneralVtable = 0x005D91B0;
+const uintptr_t kChunkGeneralVtable = EXE_ADDRESS(0x005D91B0);
 
 /* offsets in the list-B record (the record starts at the node's key, +8 of the node) */
 constexpr uint32_t kRecordNameOffset = 0x49;                 /* C string of the map or game name */

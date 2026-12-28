@@ -6,6 +6,7 @@
  */
 
 /* CMessageStacks.cpp - CMessageStacks (CMessageStacks.hpp) */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/Ftol.hpp"
 #include "engine/IEventEngine.hpp"
@@ -18,7 +19,7 @@ using game::net::CMessageStacks;
 
 /* the x87 helpers of the original: _CIpow (0x5B060A, no C++ equivalent is used: the chain is repeated instruction by
  * instruction) and _ftol (util/Ftol.hpp). The global 0x66480C is the int that static_cast<unsigned>(::game::net::CMessageStacks::SyncPlayerMask()) names (CStateGame.hpp). */
-static void *const kCIpow = (void *)0x005B060A;
+static void *const kCIpow = (void *)EXE_ADDRESS(0x005B060A);
 /* 0x6042F0: the double that the channel count is raised with (the name is a guess from the use) */
 static const double &ChannelPowBase() { return GAME_VAR(double, EXE_ADDRESS(0x006042F0)); }
 #define X87_FADDP_ST1 ".byte 0xDE, 0xC1\n\t" /* faddp st(1), st: st(1) = st(1) + st(0), pop */

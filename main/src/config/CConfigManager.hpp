@@ -65,8 +65,8 @@ public:
     /* g_pConfigManager (0xA32B6C): the singleton behind GetConfig (0x5994E0), created on first use */
     static CConfigManager *&Manager() { return GAME_VAR(CConfigManager *, EXE_ADDRESS(0x00A32B6C)); }
     /* the vtables of the manager: the base part while it is built (0x604EAC), the class after (0x604EF0) */
-    static const void *BaseVtable() { return reinterpret_cast<const void *>(0x00604EAC); }
-    static const void *Vtable() { return reinterpret_cast<const void *>(0x00604EF0); }
+    static const void *BaseVtable() { return reinterpret_cast<const void *>(EXE_ADDRESS(0x00604EAC)); }
+    static const void *Vtable() { return reinterpret_cast<const void *>(EXE_ADDRESS(0x00604EF0)); }
     /* GAMESETTINGS values: the config variables (globals at 0x7B8xxx), read and written by ReadSettings and the option screens */
     static int &Language() { return GAME_VAR(int, EXE_ADDRESS(0x007B8D48)); } /* 1 = German */
     static int &WindowHeight() { return GAME_VAR(int, EXE_ADDRESS(0x007B8CB0)); }
@@ -113,18 +113,18 @@ public:
        set by S4R_SetPlayerName) as a std::wstring: the allocator byte, then assign(name, 0, npos) */
     static msvc6::MsvcWString *CC_CDECL CopyPlayerName(msvc6::MsvcWString *out);
     /* the player's name (wide), set by S4R_SetPlayerName (CConfigManager.cpp) */
-    static msvc6::MsvcWString *PlayerNameW() { return reinterpret_cast<msvc6::MsvcWString *>(0x007B8D00); }
+    static msvc6::MsvcWString *PlayerNameW() { return reinterpret_cast<msvc6::MsvcWString *>(EXE_ADDRESS(0x007B8D00)); }
     /* [9]: "(AI) " + AINAMES.Player1..9 (16-byte entries); AiNamesEnd() is the end of the table */
-    static msvc6::MsvcWString *AiNames() { return reinterpret_cast<msvc6::MsvcWString *>(0x007B8BA8); }
-    static msvc6::MsvcWString *AiNamesEnd() { return reinterpret_cast<msvc6::MsvcWString *>(0x007B8C38); }
+    static msvc6::MsvcWString *AiNames() { return reinterpret_cast<msvc6::MsvcWString *>(EXE_ADDRESS(0x007B8BA8)); }
+    static msvc6::MsvcWString *AiNamesEnd() { return reinterpret_cast<msvc6::MsvcWString *>(EXE_ADDRESS(0x007B8C38)); }
     /* the URLs read from Web.cfg and MISCDATA1 (ReadUrl in CConfigManager.cpp); the strings at 0x7B8C38 and 0x7B8C98 etc.
        are the same memory as the lobby's TextA..TextD (game/states/lobby/CStateLobbyMultiplayerType.hpp) */
-    static msvc6::MsvcString *HelpUrlEnglish() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8C38); }
-    static msvc6::MsvcString *NormUrlEnglish() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8B88); }
-    static msvc6::MsvcString *HelpUrlGerman() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8C98); }
-    static msvc6::MsvcString *NormUrlGerman() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8CF0); }
-    static msvc6::MsvcString *ManualUrl() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8E10); }
-    static msvc6::MsvcString *TipsUrl() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8E50); }
+    static msvc6::MsvcString *HelpUrlEnglish() { return reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B8C38)); }
+    static msvc6::MsvcString *NormUrlEnglish() { return reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B8B88)); }
+    static msvc6::MsvcString *HelpUrlGerman() { return reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B8C98)); }
+    static msvc6::MsvcString *NormUrlGerman() { return reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B8CF0)); }
+    static msvc6::MsvcString *ManualUrl() { return reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B8E10)); }
+    static msvc6::MsvcString *TipsUrl() { return reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B8E50)); }
     /* 0x4EBF10 (cdecl, no arguments; plain ret): stores 0 in Fullscreen and MusicEnabled (GAMESETTINGS) and in ShowVideos
        (ADVGAMESETTINGS), through the entries of Current() (virtual slot 8 of each entry). The callers are not known; the name
        says what it stores (CConfigManager_ZeroFullscreenMusicAndVideos.cpp) */

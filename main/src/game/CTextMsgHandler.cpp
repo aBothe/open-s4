@@ -14,6 +14,7 @@
  * (Refresh, event 0x267 / 0x268 / 0x279 / 0x27A with the texts and classifications in an array at
  * 0x7D20E8). Their timers run down every 20th tick (HandleEvent, event 0x15).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "resources/CTextManager.hpp"
 #include "config/CConfigManager.hpp"
@@ -24,7 +25,7 @@
 /* 0x004F5810 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void game::CTextMsgHandler::SetVtableOnly()
 {
-    StoreVtable<game::CTextMsgHandler::kVtable>(reinterpret_cast<void *>(game::CTextMsgHandler::kInstance));
+    StoreVtable(reinterpret_cast<void *>(game::CTextMsgHandler::kInstance), reinterpret_cast<const void *>(game::CTextMsgHandler::kVtable));
 }
 
 void CC_CDECL S4R_CTextMsgHandler_SetVtableOnly()
@@ -109,7 +110,7 @@ static char *FormatText(const char *fmt, va_list ap)
 const char *CTextMsgHandler::GetKey(unsigned textId)
 {
     if (textId >= 0xEFC)
-        return (const char *)0x005F4350; /* "<INVALID>" */
+        return (const char *)EXE_ADDRESS(0x005F4350); /* "<INVALID>" */
     return *(const char *const *)((const char *)KeyTable() + textId * 8);
 }
 
@@ -495,7 +496,7 @@ void CTextMsgHandler::Refresh(int force, int lParamHighByte)
         if (id == 0x2A7)
             type = 0x27A;
     }
-    CEvn_Event ev(type, 0x007D20E8, (((unsigned)lParamHighByte & 0xFF) << 16) | (unsigned)count);
+    CEvn_Event ev(type, EXE_ADDRESS(0x007D20E8), (((unsigned)lParamHighByte & 0xFF) << 16) | (unsigned)count);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
@@ -526,12 +527,12 @@ bool CC_STDCALL CTextMsgHandler::HandleEvent(void *, CEvn_Event *ev)
    a bit mask: the class' flag is 1 when its bits at 0x7D1580 meet the mask. Entries mapped to 5 are left. */
 void CC_CDECL S4R_ApplyClassMask(unsigned mask)
 {
-    for (const int *p = (const int *)0x005E8AFC; (uintptr_t)p < 0x005E8B28; p++) {
+    for (const int *p = (const int *)EXE_ADDRESS(0x005E8AFC); (uintptr_t)p < EXE_ADDRESS(0x005E8B28); p++) {
         int idx = *p;
-        int to  = ((int *)0x007D1790)[idx];
+        int to  = ((int *)EXE_ADDRESS(0x007D1790))[idx];
         if (to == 5)
             continue;
-        ((int *)0x007D1508)[to] = (((unsigned *)0x007D1580)[idx] & mask) ? 1 : 0;
+        ((int *)EXE_ADDRESS(0x007D1508))[to] = (((unsigned *)EXE_ADDRESS(0x007D1580))[idx] & mask) ? 1 : 0;
     }
 }
 

@@ -15,6 +15,7 @@
  * table at 0x7D19B4 (count at 0x7D207C, entries of 0x30 bytes, 1-based). Its LAND_TYPE selects the list the index
  * is appended to (table A for kinds, table B for effects), and the land type gives the range fields.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/CTiling.hpp"
 #include "util/GameHeap.hpp"
@@ -27,7 +28,7 @@
 namespace game {
 namespace animals {
 
-#define EFFECT_NAMES     ((const char **)0x005C322C)  /* name pointers, eight bytes apart */
+#define EFFECT_NAMES     ((const char **)EXE_ADDRESS(0x005C322C))  /* name pointers, eight bytes apart */
 #define ANIMAL_SECTION   "ANIMAL_DATA"
 
 /* the config object: GetInt(section, key, default) and SectionExists(section, 0) */
@@ -157,7 +158,7 @@ void CAnimalManager::LoadAnimalData()
         const char *name = KindName(k);
         if (!ConfigSectionExists(name)) {
             S4R_Trace(
-                (const char *)0x0062756C, name); /* "CAnimalMgr::LoadAnimalData : No config data for animal %s available" */
+                (const char *)EXE_ADDRESS(0x0062756C), name); /* "CAnimalMgr::LoadAnimalData : No config data for animal %s available" */
             continue;
         }
         AnimalKind *e = &AnimalKind::Kinds()[k];
@@ -173,7 +174,7 @@ void CAnimalManager::LoadAnimalData()
         const char *name = EFFECT_NAMES[k * 2];
         if (!ConfigSectionExists(name)) {
             S4R_Trace(
-                (const char *)0x00627520, name); /* "... No config data for animal effect %s available" */
+                (const char *)EXE_ADDRESS(0x00627520), name); /* "... No config data for animal effect %s available" */
             continue;
         }
         AnimalKind *e = &AnimalKind::Effects()[k];

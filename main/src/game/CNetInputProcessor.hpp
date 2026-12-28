@@ -9,8 +9,8 @@
 
 class CNetInputProcessor {
 public:
-    static const uint32_t kVtable = 0x005D7B6C; /* stored at +0x00 of the object */
-    static const uint32_t kInstance = 0x00795920; /* the global object */
+    static inline const uint32_t kVtable = EXE_ADDRESS(0x005D7B6C); /* stored at +0x00 of the object */
+    static inline const uint32_t kInstance = EXE_ADDRESS(0x00795920); /* the global object */
 
     /* 0x4B87D0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();

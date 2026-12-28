@@ -127,9 +127,9 @@ void *CC_THISCALL S4R_ReleaseStringAndDeleteIfFlagged_497500(void *self, uint32_
 {
     typedef void (CC_THISCALL *StringReleaseFunction)(void *self);
     typedef void (CC_CDECL *OperatorDeleteFunction)(void *block);
-    reinterpret_cast<StringReleaseFunction>(static_cast<uintptr_t>(0x004961E0u))(self);
+    reinterpret_cast<StringReleaseFunction>(static_cast<uintptr_t>(EXE_ADDRESS(0x004961E0u)))(self);
     if ((flags & 1u) != 0)
-        reinterpret_cast<OperatorDeleteFunction>(static_cast<uintptr_t>(0x005AFEF6u))(self);
+        reinterpret_cast<OperatorDeleteFunction>(static_cast<uintptr_t>(EXE_ADDRESS(0x005AFEF6u)))(self);
     return self;
 }
 

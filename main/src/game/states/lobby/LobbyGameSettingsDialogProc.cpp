@@ -16,6 +16,7 @@
  * list's top moves by one (see ScrollLines). 11 close: the event 0x78.
  * Before every message but 0 the selected slot is resolved when it is negative, and the click gate must be set.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -35,7 +36,7 @@ namespace {
 /* the original function the procedure calls at its address (not rebuilt yet) */
 using LobbyRedrawFn = void(CC_CDECL *)(); /* 0x5394C0 (cdecl, no arguments): the redraw of the settings dialog */
 
-constexpr uintptr_t kLobbyRedrawAddr = 0x005394C0;
+const uintptr_t kLobbyRedrawAddr = EXE_ADDRESS(0x005394C0);
 
 /* the dialog's controls (the page is CStateLobbyGameSettings::PageDialog) */
 constexpr unsigned kCtrlLocalToggle = 0x8C4;      /* the local player's toggle: the event 0x56 and the local index */

@@ -7,6 +7,7 @@
  *   0x57A310 is in CGameHost_JoinVersion.cpp, 0x577AD0 in CGameHost_JoinRequest.cpp, 0x57A7A0 in CGameHost_JoinRecord.cpp.
  *   Not ported: 0x5747F0 (player names) and 0x57D0E0 (the GUI walk over the second list).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "game/CGameSettings.hpp"
@@ -47,7 +48,7 @@ bool game::net::CGameHost::OnClearListBAndPushState(const void *)
 bool game::net::CGameHost::OnPlayerCountRecord(const void *message)
 {
     if (unkBC == 0) {
-        S4R_Trace(reinterpret_cast<const char *>(0x006640C8u));
+        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x006640C8u)));
         while (clients->Count() != 0)
             clients->EraseAt(0);
     }
@@ -186,7 +187,7 @@ bool game::net::CGameHost::OnSlotChangeRequest(const void *message)
         break;
     }
     default:
-        S4R_Trace(reinterpret_cast<const char *>(0x00664720u), request->kind, slot);
+        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00664720u)), request->kind, slot);
         break;
     }
     game::states::lobby::CStateLobbyGameSettings::RedrawStep();

@@ -11,6 +11,7 @@
  *   are in ScriptNumberCommandsRest.cpp, except 0x48CF00 (a supply map copy, not a script command) and 0x484500.
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/info/CPlayerInfo.hpp"
 #include "lua/LuaCore.hpp"
@@ -74,7 +75,7 @@ bool PlayerEntryPositive(int player)
 /* the first byte of the player record at 0x7D1B64 (144 bytes per player, indexed by the player number) */
 uint8_t PlayerRecordFirstByte(int player)
 {
-    return GAME_VAR(uint8_t, 0x007D1B64u + (uint32_t)player * 144u);
+    return GAME_VAR(uint8_t, EXE_ADDRESS(0x007D1B64u) + (uint32_t)player * 144u);
 }
 
 /* the value set by the script command 0x485190 (0x79F3A4), a count of the statistics (see CPlayerStatisticLegend.cpp) */
@@ -249,7 +250,7 @@ int CC_CDECL S4R_LuaCall4B77A0(void)
 }
 
 /* 0x4B7940 (cdecl, one player argument): a bare ret in this build, so the eax of its caller still holds the player */
-#define ScriptPlayerNumber ((void (CC_CDECL *)(int))0x004B7940)
+#define ScriptPlayerNumber ((void (CC_CDECL *)(int))EXE_ADDRESS(0x004B7940))
 
 /* 0x485F00 (cdecl, arg1; plain ret; eax stays the player): 0x4B7940(arg1) */
 int CC_CDECL S4R_LuaCall4B7940(void)

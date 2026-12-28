@@ -32,6 +32,7 @@
  * The refresh 0x506010 is rebuilt as CAIAgentPioneers::Refresh.
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition; Landscape::Size() (the width at 0x6829A8).
  */
+#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/map/NeighbourWalk.hpp"
@@ -64,7 +65,7 @@ static_assert(sizeof(PioneerWalk) == 0x14, "PioneerWalk layout");
 /* the end index of the neighbour walk: the word at 0x66E5DE (zero-extended) */
 const uint16_t &NeighbourEndWord()
 {
-    return *reinterpret_cast<const uint16_t *>(0x0066E5DE);
+    return *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5DE));
 }
 
 int32_t NeighbourEnd()
@@ -75,7 +76,7 @@ int32_t NeighbourEnd()
 /* the 49 ring offsets (dx, dy pairs of int32_t) of the block walk */
 const int32_t *BlockRingOffsets()
 {
-    return reinterpret_cast<const int32_t *>(0x0065E790u);
+    return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x0065E790u));
 }
 
 uint32_t Dword(const uint8_t *base, uint32_t offset)

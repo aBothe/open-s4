@@ -13,6 +13,7 @@
    The allocator 0x51F030 is AllocateLinks (a static of TileLinks, ported); the free 0x51E920 is still original.
    Checked: checkrets 0 mismatches; random map 3190 of 3190 installed, 27 E06D7363 lines (baseline); with S4REBUILD_COUNT=1 the hooks counted
    Create 114, ReplaceEntry 2, Release 142, ReleaseEntries 52, AppendEntry 1776, RemoveFromRecord 1236. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/TileLinks.hpp"
 #include "game/map/TileRecord.hpp"
@@ -33,12 +34,12 @@ void TouchLinks()
 /* the first-free mark of the word pool (0x869D38, signed) and the top mark (0x86BDFC, signed) */
 int32_t &FirstFreeMark()
 {
-    return *reinterpret_cast<int32_t *>(0x00869D38u);
+    return *reinterpret_cast<int32_t *>(EXE_ADDRESS(0x00869D38u));
 }
 
 int32_t &TopMark()
 {
-    return *reinterpret_cast<int32_t *>(0x0086BDFCu);
+    return *reinterpret_cast<int32_t *>(EXE_ADDRESS(0x0086BDFCu));
 }
 
 namespace {
@@ -52,7 +53,7 @@ uint8_t &SecondPoolHeadByteAt1() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x008F3E
 uint16_t &SecondPoolHeadWordAt2() { return GAME_VAR(uint16_t, EXE_ADDRESS(0x008F3E02u)); }
 int32_t &SpareWordPoolDword() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00869D40u)); }
 /* the dwords of the first pool from 0x873E08 on (0x1FFFE of them, up to the second pool) */
-uint32_t *FirstPoolDwordsFromAt8() { return reinterpret_cast<uint32_t *>(0x00873E08u); }
+uint32_t *FirstPoolDwordsFromAt8() { return reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x00873E08u)); }
 
 } /* namespace */
 
@@ -266,7 +267,7 @@ uint8_t *TileLinks::AllocateLinks(uint32_t count)
     if (third != 0)
         return reinterpret_cast<uint8_t *>(TileRecord::WordPool() + third);
     if (BBSupportDbgReport(
-            1, CTiling::SourceFile(), 0x558u, reinterpret_cast<const char *>(0x00660790u)) == 1) {
+            1, CTiling::SourceFile(), 0x558u, reinterpret_cast<const char *>(EXE_ADDRESS(0x00660790u))) == 1) {
         __asm__ __volatile__("int3");
     }
     return reinterpret_cast<uint8_t *>(TileRecord::WordPool());

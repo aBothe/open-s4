@@ -12,6 +12,7 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "Win32Imports.h"
 #include "engine/IEventEngine.hpp"
@@ -36,19 +37,19 @@ constexpr unsigned kCommandType = 0x1CE;
 int32_t &SelectionWord() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A1813C)); }
 
 /* the four slider values 0xA18144 (slot 0), 0xA18148 (1), 0xA1814C (2) and 0xA18150 (3), kept by the record cases */
-int32_t &SliderValue(int slot) { return GAME_VAR(int32_t, 0x00A18144 + 4 * slot); }
+int32_t &SliderValue(int slot) { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A18144) + 4 * slot); }
 
 /* the flag byte 0x794830: the selection of control 0x6F2 is its inverse (the flag of the enable calls of GuiRefreshPanels) */
 
 /* the four records of msg 0: 12-byte entries from 0x794834: the code byte at +0, the value dword at +4, the percent byte at +8 */
-const uintptr_t kRecordBase = 0x00794834;
+const uintptr_t kRecordBase = EXE_ADDRESS(0x00794834);
 const int kRecordCount = 4;
 uint8_t RecordCode(int k) { return GAME_VAR(uint8_t, kRecordBase + 12 * k); }
 int32_t RecordValue(int k) { return GAME_VAR(int32_t, kRecordBase + 4 + 12 * k); }
 uint8_t RecordPercent(int k) { return GAME_VAR(uint8_t, kRecordBase + 8 + 12 * k); }
 
 /* the format "%u%%" of the percent texts (the string at 0x660A48) */
-const char *PercentFormat() { return reinterpret_cast<const char *>(0x00660A48); }
+const char *PercentFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A48)); }
 
 /* the value of one record case: the slot keeps the value, the value text goes on valueCtrl, the slider image and position are
    set on slider, and the text textId shows the percent as "%u%%" (the order of the listing) */

@@ -8,6 +8,7 @@
 /*
  * CStateCampaign3X3.cpp - CStateCampaign3X3, "The Three Races Campaign" (dialog 8), and the campaign progress stored in Config\MiscData2.cfg (0x4E9470)
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/Crc32.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -32,7 +33,7 @@ using ::game::states::campaigns::CStateCampaign3X3;
 /* 0x4E9470 - campaign progress                                              */
 /* ------------------------------------------------------------------------ */
 
-static inline const char * MiscData2Section() { return reinterpret_cast<const char *>(0x00655514); } /* "MISCDATA2": the config section of the campaign data */
+static inline const char * MiscData2Section() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00655514)); } /* "MISCDATA2": the config section of the campaign data */
 
 /* Campaigns 1-4: a byte each in Data01..04 (encrypted, with a CRC), 5-9 / 11-16 / 17-20: 4 bits
    each in Data05 / Data06 / Data07, 10: bit 31 of Data05 (set when the campaigns 5-9 are won),
@@ -47,21 +48,21 @@ int CC_CDECL S4R_GetCampaignProgress(int n)
         return ((unsigned)CStateCampaign3X3::MiscData05() >> (4 * n - 20)) & 0xF;
     }
     if (n >= 11 && n < 17) {
-        CStateCampaign3X3::MiscData06() = cfg->GetInt(MiscData2Section(), (const char *)0x0065550C, 0);
+        CStateCampaign3X3::MiscData06() = cfg->GetInt(MiscData2Section(), (const char *)EXE_ADDRESS(0x0065550C), 0);
         return ((unsigned)CStateCampaign3X3::MiscData06() >> (4 * n - 44)) & 0xF;
     }
     if (n >= 17 && n < 21) {
-        CStateCampaign3X3::MiscData07() = cfg->GetInt(MiscData2Section(), (const char *)0x00655504, 0);
+        CStateCampaign3X3::MiscData07() = cfg->GetInt(MiscData2Section(), (const char *)EXE_ADDRESS(0x00655504), 0);
         return ((unsigned)CStateCampaign3X3::MiscData07() >> (4 * n - 68)) & 0xF;
     }
     if (n >= 21 && n < 25)
         return 0xF;
 
     int *data = (int *)CStateCampaign3X3::MiscData01();
-    data[0] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)0x006554FC, 0);
-    data[1] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)0x006554F4, 0);
-    data[2] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)0x006554EC, 0);
-    data[3] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)0x006554E4, 0);
+    data[0] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)EXE_ADDRESS(0x006554FC), 0);
+    data[1] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)EXE_ADDRESS(0x006554F4), 0);
+    data[2] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)EXE_ADDRESS(0x006554EC), 0);
+    data[3] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)EXE_ADDRESS(0x006554E4), 0);
     uint8_t any = 0;
     for (unsigned i = 0; i < 16; i++)
         any |= CStateCampaign3X3::MiscData01()[i];
@@ -90,7 +91,7 @@ int CC_CDECL S4R_GetCampaignProgress(int n)
    campaign that reaches that branch). */
 void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsWon)
 {
-    const char *const path = (const char *)0x00655528; /* "Config\MiscData2.cfg" */
+    const char *const path = (const char *)EXE_ADDRESS(0x00655528); /* "Config\MiscData2.cfg" */
     auto write = [](const char *key, const int &value) {
         void *entry = CConfigManager::Current()->GetEntry(MiscData2Section(), key);
         ((void (CC_THISCALL *)(void *, int))VFUNC(entry, 8))(entry, value); /* value is read after the lookup */
@@ -98,7 +99,7 @@ void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsW
     for (;;) {
         const int current = S4R_GetCampaignProgress(campaign);
         if (current > missionsWon)
-            S4R_Trace((const char *)0x00655540, current, missionsWon, campaign);
+            S4R_Trace((const char *)EXE_ADDRESS(0x00655540), current, missionsWon, campaign);
 
         if (campaign >= 5 && campaign < 11) {
             if (campaign == 10) {
@@ -121,18 +122,18 @@ void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsW
         if (campaign >= 11 && campaign < 17) {
             const int shift = 4 * campaign - 44;
             CStateCampaign3X3::MiscData06() = (int)(((unsigned)CStateCampaign3X3::MiscData06() & ~(0xFu << shift)) | ((unsigned)missionsWon << shift));
-            write((const char *)0x0065550C, CStateCampaign3X3::MiscData06());
+            write((const char *)EXE_ADDRESS(0x0065550C), CStateCampaign3X3::MiscData06());
             break;
         }
         if (campaign >= 17 && campaign < 21) {
             const int shift = 4 * campaign - 68;
             CStateCampaign3X3::MiscData07() = (int)(((unsigned)CStateCampaign3X3::MiscData07() & ~(0xFu << shift)) | ((unsigned)missionsWon << shift));
-            write((const char *)0x00655504, CStateCampaign3X3::MiscData07());
+            write((const char *)EXE_ADDRESS(0x00655504), CStateCampaign3X3::MiscData07());
             break;
         }
 
         /* the byte of campaign n is at 4 * (n - 1) of the 16 bytes */
-        ((uint8_t *)0x007B8D0C)[campaign * 4] = (uint8_t)missionsWon;
+        ((uint8_t *)EXE_ADDRESS(0x007B8D0C))[campaign * 4] = (uint8_t)missionsWon;
         const unsigned crc = S4R_Crc16Swapped(CStateCampaign3X3::MiscData01(), 16);
         CStateCampaign3X3::MiscData01()[3] = (uint8_t)crc;
         CStateCampaign3X3::MiscData01()[6] = (uint8_t)(crc >> 8);
@@ -140,10 +141,10 @@ void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsW
         CStateCampaign3X3::MiscData01()[14] = (uint8_t)(crc >> 24);
         S4R_MapDecrypt(CStateCampaign3X3::MiscData01(), 16);
         const int *data = (const int *)CStateCampaign3X3::MiscData01();
-        write((const char *)0x006554FC, data[0]);
-        write((const char *)0x006554F4, data[1]);
-        write((const char *)0x006554EC, data[2]);
-        write((const char *)0x006554E4, data[3]);
+        write((const char *)EXE_ADDRESS(0x006554FC), data[0]);
+        write((const char *)EXE_ADDRESS(0x006554F4), data[1]);
+        write((const char *)EXE_ADDRESS(0x006554EC), data[2]);
+        write((const char *)EXE_ADDRESS(0x006554E4), data[3]);
         break;
     }
     CConfigManager::Current()->Save(MiscData2Section(), path);
@@ -154,7 +155,7 @@ CGameState *CC_CDECL CStateCampaign3X3::Create(int param) { return new CStateCam
 CStateCampaign3X3::CStateCampaign3X3(int)
 {
     /* the game's vtable 0x005D8B38 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005D8B38;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D8B38);
     ::game::states::campaigns::SCampaignMenuState::MenuId() = 8;
     ::game::states::campaigns::SCampaignMenuState::Progress(1) = S4R_GetCampaignProgress(1);
     ::game::states::campaigns::SCampaignMenuState::Progress(2) = S4R_GetCampaignProgress(2);

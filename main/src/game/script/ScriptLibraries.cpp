@@ -12,6 +12,7 @@
  * 0x47f540 (a table of library numbers), 0x47f580 (a constant table with a name prefix). The walkers 0x4875f0 (the
  * constants and the numbers) and 0x487750 (the function tables) call them. The Lua core (lua_*) stays original.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/ScriptHelpers.hpp"
@@ -171,9 +172,9 @@ void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder)
     unsigned okNumbers = 0, badNumbers = 0, skipped = 0, shadowed = 0, okFunctions = 0, badFunctions = 0;
     struct Group { const char *lib; const char *prefix; const LuaConstant *table; unsigned count; };
     const Group groups[] = {
-        {"Buildings", "BUILDING_", (const LuaConstant *)0x005D41B8, 0x17B}, {"Effects", "EFFECT_", (const LuaConstant *)0x005D4D90, 0x56},
-        {"Goods", "GOOD_", (const LuaConstant *)0x005D5040, 0x2B},          {"Settlers", "SETTLER_", (const LuaConstant *)0x005D5198, 0x1B2},
-        {"Sounds", "SOUND_", (const LuaConstant *)0x005D5F28, 0x6D},        {"Vehicles", "VEHICLE_", (const LuaConstant *)0x005D6290, 0x3B},
+        {"Buildings", "BUILDING_", (const LuaConstant *)EXE_ADDRESS(0x005D41B8), 0x17B}, {"Effects", "EFFECT_", (const LuaConstant *)EXE_ADDRESS(0x005D4D90), 0x56},
+        {"Goods", "GOOD_", (const LuaConstant *)EXE_ADDRESS(0x005D5040), 0x2B},          {"Settlers", "SETTLER_", (const LuaConstant *)EXE_ADDRESS(0x005D5198), 0x1B2},
+        {"Sounds", "SOUND_", (const LuaConstant *)EXE_ADDRESS(0x005D5F28), 0x6D},        {"Vehicles", "VEHICLE_", (const LuaConstant *)EXE_ADDRESS(0x005D6290), 0x3B},
     };
     for (const Group &g : groups) {
         unsigned prefixLen = (unsigned)strlen(g.prefix);
@@ -199,11 +200,11 @@ void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder)
     }
     struct NumberTable { const char *lib; const LuaLibraryNumber *table; };
     const NumberTable numberTables[] = {
-        {"Buildings", (const LuaLibraryNumber *)0x0062F708}, {"Game", (const LuaLibraryNumber *)0x0062F9C0},
-        {"Goods", (const LuaLibraryNumber *)0x0062FB18},     {"Control", (const LuaLibraryNumber *)0x0062CC48},
-        {"Dialog", (const LuaLibraryNumber *)0x0062F248},    {"Menu", (const LuaLibraryNumber *)0x0062FB90},
-        {"Magic", (const LuaLibraryNumber *)0x0062FD00},     {"Events", (const LuaLibraryNumber *)0x0062FE08},
-        {"Settlers", (const LuaLibraryNumber *)0x0062FF78},  {"Vehicles", (const LuaLibraryNumber *)0x006300C0},
+        {"Buildings", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062F708)}, {"Game", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062F9C0)},
+        {"Goods", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062FB18)},     {"Control", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062CC48)},
+        {"Dialog", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062F248)},    {"Menu", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062FB90)},
+        {"Magic", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062FD00)},     {"Events", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062FE08)},
+        {"Settlers", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062FF78)},  {"Vehicles", (const LuaLibraryNumber *)EXE_ADDRESS(0x006300C0)},
     };
     for (const NumberTable &t : numberTables)
         for (const LuaLibraryNumber *e = t.table; e->name; e++) {
@@ -213,13 +214,13 @@ void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder)
         }
     struct FunctionTable { const char *lib; const LuaLibraryFunction *table; };
     const FunctionTable functionTables[] = {
-        {"Buildings", (const LuaLibraryFunction *)0x0062F748}, {"dbg", (const LuaLibraryFunction *)0x0062F7C0},
-        {"Debug", (const LuaLibraryFunction *)0x0062F920},     {"Effects", (const LuaLibraryFunction *)0x0062F9B0},
-        {"Game", (const LuaLibraryFunction *)0x0062FA20},      {"Goods", (const LuaLibraryFunction *)0x0062FB68},
-        {"Magic", (const LuaLibraryFunction *)0x0062FD90},     {"Map", (const LuaLibraryFunction *)0x0062FDC0},
-        {"Sounds", (const LuaLibraryFunction *)0x0062FF68},    {"Statistic", (const LuaLibraryFunction *)0x0062FFF0},
-        {"Tutorial", (const LuaLibraryFunction *)0x00630038},  {"Vehicles", (const LuaLibraryFunction *)0x00630100},
-        {"Settlers", (const LuaLibraryFunction *)0x0062FF98},  {"DarkTribe", (const LuaLibraryFunction *)0x00630150},
+        {"Buildings", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062F748)}, {"dbg", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062F7C0)},
+        {"Debug", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062F920)},     {"Effects", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062F9B0)},
+        {"Game", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FA20)},      {"Goods", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FB68)},
+        {"Magic", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FD90)},     {"Map", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FDC0)},
+        {"Sounds", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FF68)},    {"Statistic", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FFF0)},
+        {"Tutorial", (const LuaLibraryFunction *)EXE_ADDRESS(0x00630038)},  {"Vehicles", (const LuaLibraryFunction *)EXE_ADDRESS(0x00630100)},
+        {"Settlers", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FF98)},  {"DarkTribe", (const LuaLibraryFunction *)EXE_ADDRESS(0x00630150)},
     };
     for (const FunctionTable &t : functionTables)
         for (const LuaLibraryFunction *e = t.table; e->name; e++) {
@@ -251,43 +252,43 @@ void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder)
    vehicles, then one number and the number tables of the library names */
 void CC_CDECL S4R_LuaConstantLibraries(SLuaHolder *holder)
 {
-    S4R_LuaRegisterConstants(holder, "Buildings", "BUILDING_", (const LuaConstant *)0x005D41B8, 0x17B);
-    S4R_LuaRegisterConstants(holder, "Effects", "EFFECT_", (const LuaConstant *)0x005D4D90, 0x56);
-    S4R_LuaRegisterConstants(holder, "Goods", "GOOD_", (const LuaConstant *)0x005D5040, 0x2B);
+    S4R_LuaRegisterConstants(holder, "Buildings", "BUILDING_", (const LuaConstant *)EXE_ADDRESS(0x005D41B8), 0x17B);
+    S4R_LuaRegisterConstants(holder, "Effects", "EFFECT_", (const LuaConstant *)EXE_ADDRESS(0x005D4D90), 0x56);
+    S4R_LuaRegisterConstants(holder, "Goods", "GOOD_", (const LuaConstant *)EXE_ADDRESS(0x005D5040), 0x2B);
     /* BUGS 260: only the first 67 of the 0x1B2 entries are SETTLER_ names (kept as in the original) */
-    S4R_LuaRegisterConstants(holder, "Settlers", "SETTLER_", (const LuaConstant *)0x005D5198, 0x1B2);
-    S4R_LuaRegisterConstants(holder, "Sounds", "SOUND_", (const LuaConstant *)0x005D5F28, 0x6D);
-    S4R_LuaRegisterConstants(holder, "Vehicles", "VEHICLE_", (const LuaConstant *)0x005D6290, 0x3B);
+    S4R_LuaRegisterConstants(holder, "Settlers", "SETTLER_", (const LuaConstant *)EXE_ADDRESS(0x005D5198), 0x1B2);
+    S4R_LuaRegisterConstants(holder, "Sounds", "SOUND_", (const LuaConstant *)EXE_ADDRESS(0x005D5F28), 0x6D);
+    S4R_LuaRegisterConstants(holder, "Vehicles", "VEHICLE_", (const LuaConstant *)EXE_ADDRESS(0x005D6290), 0x3B);
     S4R_LuaSetLibraryNumber(holder, "Vehicles", "FOUNDATION_CART", 1048.0);   /* the double 0x4090180000000000 */
-    S4R_LuaSetLibraryNumbers(holder, "Buildings", (const LuaLibraryNumber *)0x0062F708);
-    S4R_LuaSetLibraryNumbers(holder, "Game", (const LuaLibraryNumber *)0x0062F9C0);
-    S4R_LuaSetLibraryNumbers(holder, "Goods", (const LuaLibraryNumber *)0x0062FB18);
-    S4R_LuaSetLibraryNumbers(holder, "Control", (const LuaLibraryNumber *)0x0062CC48);
-    S4R_LuaSetLibraryNumbers(holder, "Dialog", (const LuaLibraryNumber *)0x0062F248);
-    S4R_LuaSetLibraryNumbers(holder, "Menu", (const LuaLibraryNumber *)0x0062FB90);
-    S4R_LuaSetLibraryNumbers(holder, "Magic", (const LuaLibraryNumber *)0x0062FD00);
-    S4R_LuaSetLibraryNumbers(holder, "Events", (const LuaLibraryNumber *)0x0062FE08);
-    S4R_LuaSetLibraryNumbers(holder, "Settlers", (const LuaLibraryNumber *)0x0062FF78);
-    S4R_LuaSetLibraryNumbers(holder, "Vehicles", (const LuaLibraryNumber *)0x006300C0);
+    S4R_LuaSetLibraryNumbers(holder, "Buildings", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062F708));
+    S4R_LuaSetLibraryNumbers(holder, "Game", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062F9C0));
+    S4R_LuaSetLibraryNumbers(holder, "Goods", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062FB18));
+    S4R_LuaSetLibraryNumbers(holder, "Control", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062CC48));
+    S4R_LuaSetLibraryNumbers(holder, "Dialog", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062F248));
+    S4R_LuaSetLibraryNumbers(holder, "Menu", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062FB90));
+    S4R_LuaSetLibraryNumbers(holder, "Magic", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062FD00));
+    S4R_LuaSetLibraryNumbers(holder, "Events", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062FE08));
+    S4R_LuaSetLibraryNumbers(holder, "Settlers", (const LuaLibraryNumber *)EXE_ADDRESS(0x0062FF78));
+    S4R_LuaSetLibraryNumbers(holder, "Vehicles", (const LuaLibraryNumber *)EXE_ADDRESS(0x006300C0));
 }
 
 /* the function tables (0x487750, cdecl, the holder as the argument): the commands of the libraries */
 void CC_CDECL S4R_LuaFunctionLibraries(SLuaHolder *holder)
 {
-    S4R_LuaRegisterFunctionLibrary(holder, "Buildings", (const LuaLibraryFunction *)0x0062F748);
-    S4R_LuaRegisterFunctionLibrary(holder, "dbg", (const LuaLibraryFunction *)0x0062F7C0);
-    S4R_LuaRegisterFunctionLibrary(holder, "Debug", (const LuaLibraryFunction *)0x0062F920);
-    S4R_LuaRegisterFunctionLibrary(holder, "Effects", (const LuaLibraryFunction *)0x0062F9B0);
-    S4R_LuaRegisterFunctionLibrary(holder, "Game", (const LuaLibraryFunction *)0x0062FA20);
-    S4R_LuaRegisterFunctionLibrary(holder, "Goods", (const LuaLibraryFunction *)0x0062FB68);
-    S4R_LuaRegisterFunctionLibrary(holder, "Magic", (const LuaLibraryFunction *)0x0062FD90);
-    S4R_LuaRegisterFunctionLibrary(holder, "Map", (const LuaLibraryFunction *)0x0062FDC0);
-    S4R_LuaRegisterFunctionLibrary(holder, "Sounds", (const LuaLibraryFunction *)0x0062FF68);
-    S4R_LuaRegisterFunctionLibrary(holder, "Statistic", (const LuaLibraryFunction *)0x0062FFF0);
-    S4R_LuaRegisterFunctionLibrary(holder, "Tutorial", (const LuaLibraryFunction *)0x00630038);
-    S4R_LuaRegisterFunctionLibrary(holder, "Vehicles", (const LuaLibraryFunction *)0x00630100);
-    S4R_LuaRegisterFunctionLibrary(holder, "Settlers", (const LuaLibraryFunction *)0x0062FF98);
-    S4R_LuaRegisterFunctionLibrary(holder, "DarkTribe", (const LuaLibraryFunction *)0x00630150);
+    S4R_LuaRegisterFunctionLibrary(holder, "Buildings", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062F748));
+    S4R_LuaRegisterFunctionLibrary(holder, "dbg", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062F7C0));
+    S4R_LuaRegisterFunctionLibrary(holder, "Debug", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062F920));
+    S4R_LuaRegisterFunctionLibrary(holder, "Effects", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062F9B0));
+    S4R_LuaRegisterFunctionLibrary(holder, "Game", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FA20));
+    S4R_LuaRegisterFunctionLibrary(holder, "Goods", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FB68));
+    S4R_LuaRegisterFunctionLibrary(holder, "Magic", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FD90));
+    S4R_LuaRegisterFunctionLibrary(holder, "Map", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FDC0));
+    S4R_LuaRegisterFunctionLibrary(holder, "Sounds", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FF68));
+    S4R_LuaRegisterFunctionLibrary(holder, "Statistic", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FFF0));
+    S4R_LuaRegisterFunctionLibrary(holder, "Tutorial", (const LuaLibraryFunction *)EXE_ADDRESS(0x00630038));
+    S4R_LuaRegisterFunctionLibrary(holder, "Vehicles", (const LuaLibraryFunction *)EXE_ADDRESS(0x00630100));
+    S4R_LuaRegisterFunctionLibrary(holder, "Settlers", (const LuaLibraryFunction *)EXE_ADDRESS(0x0062FF98));
+    S4R_LuaRegisterFunctionLibrary(holder, "DarkTribe", (const LuaLibraryFunction *)EXE_ADDRESS(0x00630150));
 }
 
 }

@@ -8,6 +8,7 @@
 /*
  * CStateEndStatistic.cpp - CStateEndStatistic, the statistics after a game (dialog 0xD, details dialog 0x15)
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
@@ -31,7 +32,7 @@ CGameState *CC_CDECL CStateEndStatistic::Create(int param) { return new CStateEn
 CStateEndStatistic::CStateEndStatistic(int)
 {
     /* the game's vtable 0x005D8EC8 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005D8EC8;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D8EC8);
     SetGuiModeIfNeeded();
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);

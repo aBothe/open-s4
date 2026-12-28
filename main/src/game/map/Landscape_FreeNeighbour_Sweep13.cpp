@@ -36,7 +36,7 @@ bool Landscape::FreeCellWithFreeNeighbour(int32_t x, int32_t y)
         return false;
     }
 
-    const int8_t *offsets = reinterpret_cast<const int8_t *>(0x0066E708);
+    const int8_t *offsets = reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E708));
     const uint32_t count = CellCountGlobal();
     for (uint32_t offsetIndex = 0; offsetIndex < 12; ++offsetIndex) {
         const int32_t dx = offsets[offsetIndex * 4];

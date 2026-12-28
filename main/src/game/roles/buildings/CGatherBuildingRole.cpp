@@ -75,7 +75,7 @@ int32_t CGatherBuildingRole::FindNearest(int x, int y, int32_t radius, bool chec
     for (uint32_t i = 0; i < list.count; ++i) {
         const game::map::BlockCell &block = list.cells[i];
         const uint32_t blockIndex = static_cast<uint32_t>((block.y << 6) + block.x);
-        uint16_t id = *reinterpret_cast<const uint16_t *>(0x009A469Cu + 20u * blockIndex);
+        uint16_t id = *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x009A469Cu) + 20u * blockIndex);
         while (id != 0) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
             const int32_t pos = static_cast<int32_t>(obj->pos);
@@ -398,7 +398,7 @@ game::roles::buildings::CGatherBuildingRole *game::roles::buildings::CGatherBuil
 {
     LoadFromStream(stream);
     msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C4D28u;
+    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C4D28u);
 
     unsigned version = 0;
     stream >> (&version);

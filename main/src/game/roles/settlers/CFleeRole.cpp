@@ -10,6 +10,7 @@
    (HandleEvent, slot 14), 0x449D60 (Begin, slot 11), 0x449DA0 (CreateTask, slot 5), 0x449C70 (ScalarDelete, slot 2),
    0x449D50 (WalkRegister, slot 3), 0x449C60 (Slot0Value, slot 0), 0x44A0E0 (Slot15), 0x44A0D0 (Release, slot 16),
    0x449D20 (Dump, slot 1) */
+#include "engine/ExeImage.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
@@ -331,7 +332,7 @@ namespace game::roles::settlers {
 CFleeRole *CFleeRole::Construct()
 {
     ISettlerRole::Construct();
-    vtable = (void *)0x005C7000;
+    vtable = (void *)EXE_ADDRESS(0x005C7000);
     return this;
 }
 
@@ -349,7 +350,7 @@ game::roles::settlers::CFleeRole *game::roles::settlers::CFleeRole::ConstructFor
     ISettlerRole::Load(stream);
 
     msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = (void *)0x005C7000;
+    vtable = (void *)EXE_ADDRESS(0x005C7000);
 
     unsigned version = 0;
     stream >> (&version);

@@ -27,7 +27,7 @@ using game::tasks::CEntityEvent;
 namespace game::simulation {
 
 #define EVENT_VECTOR_OFFSET    0x34                  /* the vector of MovingEntity, CBuilding and CPile (not part of ObjectBase) */
-#define EVENT_VTBL             ((void *)0x005C2524)  /* CEntityEvent */
+#define EVENT_VTBL             ((void *)EXE_ADDRESS(0x005C2524))  /* CEntityEvent */
 #define ENTITY_SLOT_HANDLE_EVENT 27                  /* the virtual slot that takes an event (the entity's default is a no-op, 0x40D740) */
 
 /* 0x454700 (thiscall on this, one argument: the object index; ret 4; not virtual). The original reads the object of the index
@@ -71,7 +71,7 @@ bool ObjectBase::ConvertEventIntoGoal()
 
         entity->RemoveFlag(ObjectFlags::EventPending);
         if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
-            entry->format = reinterpret_cast<const char *>(0x0062C6C0); /* "ConvertEventIntoGoal(): event %u, type %u, data %u, %u, %u" */
+            entry->format = reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C6C0)); /* "ConvertEventIntoGoal(): event %u, type %u, data %u, %u, %u" */
             entry->a = static_cast<unsigned>(event.event);
             entry->b = static_cast<unsigned>(event.type);
             entry->c = static_cast<unsigned>(event.data0);

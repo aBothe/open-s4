@@ -12,23 +12,23 @@
 namespace {
 
 /* the pointer table of the entries by index (0x738A4C, the object table) */
-const uint8_t *const &ObjectTableEntryAt(uint32_t index) { return reinterpret_cast<const uint8_t *const *>(0x00738A4C)[index]; }
+const uint8_t *const &ObjectTableEntryAt(uint32_t index) { return reinterpret_cast<const uint8_t *const *>(EXE_ADDRESS(0x00738A4C))[index]; }
 /* the dword table (0x807080) indexed by player and kind: the caller computes b + 14 * a (names by use, not known) */
-const uint32_t &PlayerKindDwordTableAt(uint32_t index) { return reinterpret_cast<const uint32_t *>(0x00807080)[index]; }
+const uint32_t &PlayerKindDwordTableAt(uint32_t index) { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00807080))[index]; }
 /* the counter of S4R_CounterIncrementCapped_572BF0 (0xA31260; the name is not known) */
 int32_t &CappedCounter() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00A31260u)); }
 /* the dword that gates the flag of S4R_SetFlagWhenA32A3CNonZero_56DA40 (0xA32A3C), and the flag it sets (0x66197C) */
 const uint32_t &GateDword() { return GAME_VAR(const uint32_t, EXE_ADDRESS(0x00A32A3Cu)); }
 uint32_t &FlagDword() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0066197Cu)); }
 /* the 16-bit block table (0x7DB3A8) indexed by 21 * (c * 64 + b) + (a >> 4) (the caller's index) */
-const uint16_t &BlockWordTableAt(int32_t index) { return reinterpret_cast<const uint16_t *>(0x007DB3A8)[index]; }
+const uint16_t &BlockWordTableAt(int32_t index) { return reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x007DB3A8))[index]; }
 
 /* 8-byte records: the first dword of the record at the index. An index from `count` on gives the address of the string
    "<INVALID>" (0x005F4350) instead. */
 uint32_t FirstDwordOfRecordOrInvalid(uint32_t tableAddress, uint32_t index, uint32_t count)
 {
     if (index >= count)
-        return 0x005F4350;
+        return EXE_ADDRESS(0x005F4350);
     return reinterpret_cast<const uint32_t *>(tableAddress)[index * 2];
 }
 
@@ -37,19 +37,19 @@ uint32_t FirstDwordOfRecordOrInvalid(uint32_t tableAddress, uint32_t index, uint
 /* 0x4F3140 (cdecl, one argument: the index; ret; returns eax): record table 0x005E9CEC, 0x2B records */
 uint32_t CC_CDECL S4R_RecordTableFirstDword_4F3140(uint32_t index)
 {
-    return FirstDwordOfRecordOrInvalid(0x005E9CEC, index, 0x2B);
+    return FirstDwordOfRecordOrInvalid(EXE_ADDRESS(0x005E9CEC), index, 0x2B);
 }
 
 /* 0x4F3160 (cdecl, one argument: the index; ret; returns eax): record table 0x005F28FC, 0x123 records */
 uint32_t CC_CDECL S4R_RecordTableFirstDword_4F3160(uint32_t index)
 {
-    return FirstDwordOfRecordOrInvalid(0x005F28FC, index, 0x123);
+    return FirstDwordOfRecordOrInvalid(EXE_ADDRESS(0x005F28FC), index, 0x123);
 }
 
 /* 0x4F3180 (cdecl, one argument: the index; ret; returns eax): record table 0x005E9E44, 0x43 records */
 uint32_t CC_CDECL S4R_RecordTableFirstDword_4F3180(uint32_t index)
 {
-    return FirstDwordOfRecordOrInvalid(0x005E9E44, index, 0x43);
+    return FirstDwordOfRecordOrInvalid(EXE_ADDRESS(0x005E9E44), index, 0x43);
 }
 
 /* 0x4F6770 (thiscall, no argument; ret; returns eax): the element count of a block whose pointer pair is at this + 4

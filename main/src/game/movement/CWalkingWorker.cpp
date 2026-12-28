@@ -1,4 +1,5 @@
 /* CWalkingWorker.cpp - CWalkingWorker (CWalking.hpp): 0x524E00, its overrides 0x524E40, 0x524E80, 0x524EC0 */
+#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/movement/CWalkingWorker.hpp"
@@ -11,7 +12,7 @@ namespace movement {
 /* 0x524E00 (thiscall, one argument): the walker of the worker kind (RTTI CWalkingWorker, vtable 0x5F9414); kind 0, the int at +0x34 is arg | 0x10 */
 CWalking *CWalkingWorker::Construct(CWalking *self, int arg)
 {
-    return CWalking::Init(self, (void *)0x005F9414, 0, arg | 0x10);
+    return CWalking::Init(self, (void *)EXE_ADDRESS(0x005F9414), 0, arg | 0x10);
 }
 
 /* 0x524E50 (thiscall, one argument): the deleting destructor of CWalkingWorker (vtable 0x5F9414): the base

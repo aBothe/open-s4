@@ -3,6 +3,7 @@
 #ifndef S4R_FILECOMMON_HPP
 #define S4R_FILECOMMON_HPP
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "io/CFile.hpp"
 #include "io/FileExceptionCause.hpp"
@@ -36,7 +37,7 @@ io::MsvcFile *TrackedFopen(const char *name, const char *mode, const char *srcFi
 /* CBBFileException(int cause, const char *name), BB_Support.dll; thrown with the game's _CxxThrowException */
 #define CBBFileException_ctor      BBSupportFileExceptionConstruct
 #define game_CxxThrowException     msvc6::CxxThrowException
-#define TI_CBBFileException        ((const void *)0x0060D930)
+#define TI_CBBFileException        ((const void *)EXE_ADDRESS(0x0060D930))
 #define CBBFILEEXCEPTION_SIZE      0x118
 
 

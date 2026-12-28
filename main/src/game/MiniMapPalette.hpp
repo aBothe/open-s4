@@ -18,12 +18,12 @@ constexpr simulation::ObjectKind kSettlerWithRoleKey = static_cast<simulation::O
 class MiniMapPalette {
 public:
     /* the tables (fixed addresses of the game's data) */
-    static constexpr uint32_t kPlayerColourTable = 0x007D1404u; /* 13 MiniMapColor slots, 12 bytes each */
-    static constexpr uint32_t kGroundColourTable = 0x007D1520u; /* MiniMapColor by the player slot of the territory */
-    static constexpr uint32_t kLayerSwitchTable  = 0x007D1508u; /* 6 dwords, one per MiniMapCategory */
-    static constexpr uint32_t kKindTable         = 0x007D1580u; /* 132 dwords by object kind; its meaning is not known */
-    static constexpr uint32_t kCategoryTable     = 0x007D1790u; /* dwords by object kind; the initialiser fills kinds 0 to 131 */
-    static constexpr uint32_t kResultBuffer      = 0x00681E10u; /* the callback's result buffer */
+    static inline const uint32_t kPlayerColourTable = EXE_ADDRESS(0x007D1404u); /* 13 MiniMapColor slots, 12 bytes each */
+    static inline const uint32_t kGroundColourTable = EXE_ADDRESS(0x007D1520u); /* MiniMapColor by the player slot of the territory */
+    static inline const uint32_t kLayerSwitchTable  = EXE_ADDRESS(0x007D1508u); /* 6 dwords, one per MiniMapCategory */
+    static inline const uint32_t kKindTable         = EXE_ADDRESS(0x007D1580u); /* 132 dwords by object kind; its meaning is not known */
+    static inline const uint32_t kCategoryTable     = EXE_ADDRESS(0x007D1790u); /* dwords by object kind; the initialiser fills kinds 0 to 131 */
+    static inline const uint32_t kResultBuffer      = EXE_ADDRESS(0x00681E10u); /* the callback's result buffer */
     static constexpr unsigned kOwnSlot           = 9;  /* the own, allied and enemy colours (CPlayerViewColors) and the other objects */
     static constexpr unsigned kAllySlot          = 10;
     static constexpr unsigned kEnemySlot         = 11;

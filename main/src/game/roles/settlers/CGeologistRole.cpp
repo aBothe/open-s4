@@ -12,6 +12,7 @@
    the cell test CellTest (0x44D7C0) and the target search SearchTarget (0x44D550).
    Also rebuilt: the deposit report ReportDeposits (0x44D940), called by WorkStep (state 16).
    Not rebuilt yet (original code, see the header): the save 0x44CBD0 (rebuilt elsewhere), slot 17 (0x452DF0). */
+#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/CPlayerManager.hpp"
@@ -60,7 +61,7 @@ CGeologistRole *CGeologistRole::Construct()
     void *sentinel = InitListSentinel(game_new(0x20));
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
-    *(void **)thisBytes = (void *)0x005C7424;
+    *(void **)thisBytes = (void *)EXE_ADDRESS(0x005C7424);
     return this;
 }
 
@@ -74,7 +75,7 @@ CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
 
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     queue.size = 0;
-    *reinterpret_cast<void **>(this) = (void *)0x005C7424;
+    *reinterpret_cast<void **>(this) = (void *)EXE_ADDRESS(0x005C7424);
 
     unsigned version = 0;
     stream >> &version;
@@ -773,7 +774,7 @@ CC_THISCALL void S4R_CGeologistRole_Dump(game::roles::settlers::CGeologistRole *
    ResetBaseVtable (0x452CB0). The EH frame of the original is not reproduced (it has no catch block). */
 void game::roles::settlers::CGeologistRole::DestroyBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7424);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C7424));
 
     game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[settlerId];
     if (kindObject->HasNoFlag(ObjectFlags::Held))

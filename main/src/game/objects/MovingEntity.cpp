@@ -8,6 +8,7 @@
 /*
  * MovingEntity.cpp - MovingEntity (MovingEntity.hpp): the constructor 0x479C50.
  */
+#include "engine/ExeImage.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "s4.h"
@@ -31,7 +32,7 @@ using game::tasks::CEntityEvent;
 
 namespace game::simulation {
 
-#define MOVING_ENTITY_VTBL ((void *)0x005CC494)
+#define MOVING_ENTITY_VTBL ((void *)EXE_ADDRESS(0x005CC494))
 
 /* 0x479C50 (thiscall, one argument): the base constructor first, then the fields of the moving entity */
 MovingEntity *MovingEntity::Construct(int id)
@@ -315,7 +316,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
     const uint32_t t = type - 0x07u;
     uint32_t caseIndex = 4; /* the default */
     if (t <= 0x12u) {
-        caseIndex = *reinterpret_cast<const uint8_t *>(uintptr_t(0x0046E3E0u) + t);
+        caseIndex = *reinterpret_cast<const uint8_t *>(uintptr_t(EXE_ADDRESS(0x0046E3E0u)) + t);
     }
     switch (caseIndex) {
     case 0: {

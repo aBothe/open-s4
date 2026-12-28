@@ -9,6 +9,7 @@
  * startup.cpp - helper functions used by WinMain during game start-up.
  * Every function documents the original address it replaces.
  */
+#include "engine/ExeImage.hpp"
 #include "io/FileLookup.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
@@ -412,10 +413,10 @@ ATOM CC_CDECL S4R_RegisterWindowClass(HINSTANCE hInstance)
 bool CC_CDECL S4R_RegisterConfigTables()
 {
     static const struct { uintptr_t table; int count; } tables[] = {
-        {0x005DCF20, 0x17B}, {0x005DDAF8, 0x123}, {0x005DC9D0, 0x060}, {0x005DCCD0, 0x012},
-        {0x005DF550, 0x02B}, {0x005DC720, 0x056}, {0x005DF6A8, 0x1B2}, {0x005E0438, 0x006},
-        {0x005F4E90, 0x00E}, {0x005E0610, 0x06D}, {0x005E8588, 0x042}, {0x005E8158, 0x086},
-        {0x005E0978, 0x77E}, {0x005E4568, 0x77F}, {0x005DCEB0, 0x011},
+        {EXE_ADDRESS(0x005DCF20), 0x17B}, {EXE_ADDRESS(0x005DDAF8), 0x123}, {EXE_ADDRESS(0x005DC9D0), 0x060}, {EXE_ADDRESS(0x005DCCD0), 0x012},
+        {EXE_ADDRESS(0x005DF550), 0x02B}, {EXE_ADDRESS(0x005DC720), 0x056}, {EXE_ADDRESS(0x005DF6A8), 0x1B2}, {EXE_ADDRESS(0x005E0438), 0x006},
+        {EXE_ADDRESS(0x005F4E90), 0x00E}, {EXE_ADDRESS(0x005E0610), 0x06D}, {EXE_ADDRESS(0x005E8588), 0x042}, {EXE_ADDRESS(0x005E8158), 0x086},
+        {EXE_ADDRESS(0x005E0978), 0x77E}, {EXE_ADDRESS(0x005E4568), 0x77F}, {EXE_ADDRESS(0x005DCEB0), 0x011},
     };
 
     config::CConfigManager::Current() = S4R_GetConfig();

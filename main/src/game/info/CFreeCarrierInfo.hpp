@@ -14,7 +14,7 @@ public:
     /* The object at 0x00793f70 (a global of the original; the accessor is the only place of its address). */
     static CFreeCarrierInfo &Instance() { return GAME_VAR(CFreeCarrierInfo, EXE_ADDRESS(0x00793f70)); }
     /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static constexpr uint32_t kVtable = 0x005d7468;
+    static inline const uint32_t kVtable = EXE_ADDRESS(0x005d7468);
     /* The size of the record: slot 1 returns it (0x004a91c0: mov eax, 0x38). */
     static constexpr uint32_t kSize = 0x38;
 

@@ -16,6 +16,7 @@
    Rebuilt also: slot 33 0x45ADB0 (SpiralStep, the spiral search for a building's site) and its helper 0x45B060 (ReserveCell).
    The flying entity case of ReleaseTarget calls IFlyingEntity::AddPassenger (0x470230, game/objects/IFlyingEntity.cpp).
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) are called as they are. */
+#include "engine/ExeImage.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
@@ -56,8 +57,8 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
-#define SLAVE_VTABLE       0x005C9504   /* the vtable the constructor stores (the object's +0x00) */
-#define SLAVE_TEXT_FREEING ((const char *)0x0062BF60)  /* "SlaveRole: Freeing %i from %i" */
+#define SLAVE_VTABLE       EXE_ADDRESS(0x005C9504)   /* the vtable the constructor stores (the object's +0x00) */
+#define SLAVE_TEXT_FREEING ((const char *)EXE_ADDRESS(0x0062BF60))  /* "SlaveRole: Freeing %i from %i" */
 
 #define SLAVE_WALK_NOTHING 0xFFFFFFFF   /* the -1 of the constructor and Reset (+0x2C, +0x30) */
 
@@ -369,7 +370,7 @@ void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
 #define SLAVE_TICKS_WAIT         0x1F  /* the object task of a waiting settler (RegisterForLogicUpdate) */
 #define SLAVE_TICKS_IDLE         1
 #define SLAVE_VT_RECORD_CLEAN   19    /* slot 19 of the record at a building target's +0x58: two arguments (target, settler id) */
-#define SLAVE_TEXT_TASK_UNKNOWN ((const char *)0x0062BF18)  /* "SlaveRole - TakeJob unknown task" */
+#define SLAVE_TEXT_TASK_UNKNOWN ((const char *)EXE_ADDRESS(0x0062BF18))  /* "SlaveRole - TakeJob unknown task" */
 #define SLAVE_NEAR_DISTANCE     4     /* a flying entity at this hex distance or more is not taken */
 
 /* 0x45A600 (thiscall, one argument: the settler; ret 4): slot 10, the logic step of the slave. The settler's cursor (the
@@ -485,7 +486,7 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 /* ---- slot 14 (0x45A890, the event switch) and the cell flag helper 0x45B090 ---- */
 
 /* the globals of the event switch (addresses from the disassembly; the names are guesses, see the comments) */
-#define ENTITY_TASK_VTABLE     0x005C3018  /* the vtable stored at +0x00 of the release record (CEntityTask) */
+#define ENTITY_TASK_VTABLE     EXE_ADDRESS(0x005C3018)  /* the vtable stored at +0x00 of the release record (CEntityTask) */
 #define SLAVE_TEXT_DIES        "SlaveRole: Target %i dies for %i"  /* the trace text of event type 9 (the same text as the game's) */
 
 #define SLAVE_STATE_CALLED     0x11        /* the role's state of a called settler: type 5 needs it, type 25 sets it */

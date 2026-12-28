@@ -35,6 +35,7 @@
  * frames (msvc6.h, CATCH_TYPE_TRY); the objects the original destroys while unwinding (the chunk file
  * and the traders' list) are destroyed by hand before the catch body, in the same order.
  */
+#include "engine/ExeImage.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "game/simulation/FlyingEntityBuckets.hpp"
@@ -78,7 +79,7 @@ using msvc6::MsvcString;
 /* the parts that write themselves */
 /* the traders' list, built for the save only (0x14 bytes) */
 #define TRADERS_SIZE                 0x14
-#define VTBL_CUserLogoChunk          ((const void *)0x005D9914)
+#define VTBL_CUserLogoChunk          ((const void *)EXE_ADDRESS(0x005D9914))
 
 
 
@@ -129,7 +130,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteSection("ANIMALS", 0);
     w.SaveAnimals(&::game::animals::CAnimalManager::Instance());
     w.WriteObject(0x83, 0, game::script::CGameScriptManager::OfGameRun(), "SCRIPT", 0);
-    w.WriteObject(0x8C, 0, (void *)0x007D19AC, "PLAYERS", 0);
+    w.WriteObject(0x8C, 0, (void *)EXE_ADDRESS(0x007D19AC), "PLAYERS", 0);
     w.WriteObject(0x85, 0, &game::statistics::CStatistic::Instance(), "STATISTIC1", 0);
     w.WriteObject(0x89, 0, &game::statistics::CStatisticArchive::Instance(), "STATISTIC2", 0);
     w.WriteObject(0x86, 0, ::CGroupMgr::Current(), "GROUPS", 0);
@@ -292,7 +293,7 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     BBSupportTracePrintF(1, "\tLoad LoadMap\t\tok");
     S4R_CEcoSectorManager_Load(&game::ecosector::CEcoSectorManager::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad EsMgr\t\tok");
-    reinterpret_cast<LoadMapObjectsFn>(0x00475A50)(game::simulation::CMapObjectMgr::Current(), f);
+    reinterpret_cast<LoadMapObjectsFn>(EXE_ADDRESS(0x00475A50))(game::simulation::CMapObjectMgr::Current(), f);
     BBSupportTracePrintF(1, "\tLoad MapObjectMgr\t\tok");
     game::simulation::CPileManager::Instance()->Load(*f);
     BBSupportTracePrintF(1, "\tLoad PileMgr\t\tok");
@@ -306,7 +307,7 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     BBSupportTracePrintF(1, "\tLoad BuildingMrg\t\tok");
     game::simulation::CSettlers::Instance().Load(*f);
     BBSupportTracePrintF(1, "\tLoad SettlerMgr\t\tok");
-    reinterpret_cast<LoadVehiclesFn>(0x0046B990)(&util::BlockPool::Instance(), f);
+    reinterpret_cast<LoadVehiclesFn>(EXE_ADDRESS(0x0046B990))(&util::BlockPool::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad VehicleMgr\t\tok");
     S4R_FlyingEntityBuckets_Load(&game::simulation::FlyingEntityBuckets::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad FlyingMgr\t\tok");
@@ -319,7 +320,7 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     BBSupportTracePrintF(1, "\tLoad DecoObjMgr\t\tok");
     f->ReadChunk(0x83, 0, game::script::CGameScriptManager::OfGameRun(), 0);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_SCRIPT\t\tok");
-    f->ReadChunk(0x8C, 0, reinterpret_cast<void *>(0x007D19AC), 0); /* the player table */
+    f->ReadChunk(0x8C, 0, reinterpret_cast<void *>(EXE_ADDRESS(0x007D19AC)), 0); /* the player table */
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_PLAYER_GAMEDATA\t\tok");
     f->ReadChunk(0x85, 0, &game::statistics::CStatistic::Instance(), 0);
     f->ReadChunk(0x89, 0, &game::statistics::CStatisticArchive::Instance(), 0);

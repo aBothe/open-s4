@@ -8,6 +8,7 @@
  *   position (the same rule as CSoldierRole's SoldierBaseDamage) times the type data's scale at +0x38.
  *   The eax the original leaves at its ret is not kept: the only caller discards it.
  */
+#include "engine/ExeImage.hpp"
 #include "CFutureEvents.hpp"
 #include "s4.h"
 #include "game/objects/CVehicle.hpp"
@@ -36,8 +37,8 @@ int32_t FlaggedEventBaseValue(const ObjectBase *obj)
     const uint32_t player = obj->Player();
     const uint32_t offset = 0x1128u * player;
     if (game::CPlayerManager::Team(static_cast<int>(player)) == game::CPlayerManager::Team(static_cast<int>(cellOwner)))
-        return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964F8u + offset));
-    return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964FCu + offset));
+        return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007964F8u) + offset));
+    return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007964FCu) + offset));
 }
 
 /* the signature of a virtual send with seven stack arguments (the sender's slots 4 and 6 take fewer; see the calls) */

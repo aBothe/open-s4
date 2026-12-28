@@ -21,7 +21,7 @@ struct LoadMenuGlobals {
      * and by 0x55EB3C (one row up or down, the wheel handlers 0x55E952 and 0x55E979) */
     static int &DialogScroll() { return GAME_VAR(int, EXE_ADDRESS(0x00A18258)); }
     /* [18]: name and text control of each row */
-    static const int (*Rows())[2] { return reinterpret_cast<const int (*)[2]>(0x005FE01C); }
+    static const int (*Rows())[2] { return reinterpret_cast<const int (*)[2]>(EXE_ADDRESS(0x005FE01C)); }
 };
 
 } /* namespace game::savegame */

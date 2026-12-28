@@ -13,7 +13,7 @@ namespace {
 
 /* The table of entry pointers (indexed by an id) and the flag mask the original tests in an entry's dword at +0x14.
    The meaning of the mask is not known; the name only says which test it is. */
-constexpr uintptr_t kEntryPointerTableAddress = 0x00738A4C;
+const uintptr_t kEntryPointerTableAddress = EXE_ADDRESS(0x00738A4C);
 constexpr uint32_t kEntryFlags3000000 = 0x03000000;
 constexpr uint32_t kEntryFlagsOffset = 0x14;
 
@@ -102,49 +102,49 @@ int32_t CC_THISCALL S4R_InitRangeCursor_50C1F0(void *self, int32_t firstArgument
 /* 0x50BD30 (thiscall, no arguments; ret 0): id at +0x4; if nonzero and not flagged 0x3000000, jumps to 0x50BCD0; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50BD30(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x04, 0x0050BCD0);
+    return TailWhenEntryNotFlagged(self, 0x04, EXE_ADDRESS(0x0050BCD0));
 }
 
 /* 0x50BE50 (thiscall, no arguments; ret 0): id at +0x18; if nonzero and not flagged 0x3000000, jumps to 0x50BDD0; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50BE50(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x18, 0x0050BDD0);
+    return TailWhenEntryNotFlagged(self, 0x18, EXE_ADDRESS(0x0050BDD0));
 }
 
 /* 0x50BF00 (thiscall, no arguments; ret 0): id at +0x4; if nonzero and not flagged 0x3000000, jumps to 0x50BED0; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50BF00(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x04, 0x0050BED0);
+    return TailWhenEntryNotFlagged(self, 0x04, EXE_ADDRESS(0x0050BED0));
 }
 
 /* 0x50C000 (thiscall, no arguments; ret 0): id at +0x4; if nonzero and not flagged 0x3000000, jumps to 0x50BFA0; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50C000(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x04, 0x0050BFA0);
+    return TailWhenEntryNotFlagged(self, 0x04, EXE_ADDRESS(0x0050BFA0));
 }
 
 /* 0x50C120 (thiscall, no arguments; ret 0): id at +0x18; if nonzero and not flagged 0x3000000, jumps to 0x50C0A0; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50C120(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x18, 0x0050C0A0);
+    return TailWhenEntryNotFlagged(self, 0x18, EXE_ADDRESS(0x0050C0A0));
 }
 
 /* 0x50C2D0 (thiscall, no arguments; ret 0): id at +0x4; if nonzero and not flagged 0x3000000, jumps to 0x50C270; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50C2D0(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x04, 0x0050C270);
+    return TailWhenEntryNotFlagged(self, 0x04, EXE_ADDRESS(0x0050C270));
 }
 
 /* 0x50C3F0 (thiscall, no arguments; ret 0): id at +0x18; if nonzero and not flagged 0x3000000, jumps to 0x50C370; else returns id. */
 int32_t CC_THISCALL S4R_TailWhenEntryNotFlagged_50C3F0(void *self)
 {
-    return TailWhenEntryNotFlagged(self, 0x18, 0x0050C370);
+    return TailWhenEntryNotFlagged(self, 0x18, EXE_ADDRESS(0x0050C370));
 }
 
 /* 0x50BE70 (thiscall, no arguments; ret 0): id at +0x18; nonzero jumps to 0x50BDD0, zero jumps to 0x50BD90. */
 int32_t CC_THISCALL S4R_TailByFieldNonZero_50BE70(void *self)
 {
-    const int32_t result = TailByFieldNonZero(self, 0x0050BDD0, 0x0050BD90);
+    const int32_t result = TailByFieldNonZero(self, EXE_ADDRESS(0x0050BDD0), EXE_ADDRESS(0x0050BD90));
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -152,7 +152,7 @@ int32_t CC_THISCALL S4R_TailByFieldNonZero_50BE70(void *self)
 /* 0x50C140 (thiscall, no arguments; ret 0): id at +0x18; nonzero jumps to 0x50C0A0, zero jumps to 0x50C060. */
 int32_t CC_THISCALL S4R_TailByFieldNonZero_50C140(void *self)
 {
-    const int32_t result = TailByFieldNonZero(self, 0x0050C0A0, 0x0050C060);
+    const int32_t result = TailByFieldNonZero(self, EXE_ADDRESS(0x0050C0A0), EXE_ADDRESS(0x0050C060));
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -160,7 +160,7 @@ int32_t CC_THISCALL S4R_TailByFieldNonZero_50C140(void *self)
 /* 0x50C410 (thiscall, no arguments; ret 0): id at +0x18; nonzero jumps to 0x50C370, zero jumps to 0x50C330. */
 int32_t CC_THISCALL S4R_TailByFieldNonZero_50C410(void *self)
 {
-    const int32_t result = TailByFieldNonZero(self, 0x0050C370, 0x0050C330);
+    const int32_t result = TailByFieldNonZero(self, EXE_ADDRESS(0x0050C370), EXE_ADDRESS(0x0050C330));
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -188,10 +188,10 @@ int32_t CC_THISCALL S4R_StoreSecondAndZeroFirst_50C160(void *self, int32_t first
    the same cursor) runs and its eax is returned. The names of the two arguments are guesses. */
 int32_t CC_THISCALL S4R_FirstObjectThenSeekFound_50C180(void *self)
 {
-    const int32_t object = reinterpret_cast<int32_t(CC_THISCALL *)(void *, int32_t, int32_t)>(0x00426020)(
-        reinterpret_cast<void *>(0x006E4F80), Field(self, 0x08), Field(self, 0x00));
+    const int32_t object = reinterpret_cast<int32_t(CC_THISCALL *)(void *, int32_t, int32_t)>(EXE_ADDRESS(0x00426020))(
+        reinterpret_cast<void *>(EXE_ADDRESS(0x006E4F80)), Field(self, 0x08), Field(self, 0x00));
     Field(self, 0x04) = object;
-    const int32_t result = CallThiscallEntry(0x0050C1D0, self);
+    const int32_t result = CallThiscallEntry(EXE_ADDRESS(0x0050C1D0), self);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -200,6 +200,6 @@ int32_t CC_THISCALL S4R_FirstObjectThenSeekFound_50C180(void *self)
    (+0xC, first, second); the caller pops the three arguments. */
 int32_t CC_THISCALL S4R_CallCdeclWithField0xC_50C700(void *self, int32_t firstArgument, int32_t secondArgument)
 {
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t)>(0x00508AD0)(Field(self, 0x0C), firstArgument,
+    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t)>(EXE_ADDRESS(0x00508AD0))(Field(self, 0x0C), firstArgument,
                                                                                     secondArgument);
 }

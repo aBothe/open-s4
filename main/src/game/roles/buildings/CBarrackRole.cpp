@@ -292,7 +292,7 @@ void game::roles::buildings::CBarrackRole::Slot6(game::simulation::ObjectBase *o
             uint32_t zero10;
             uint32_t zero14;
         } local;
-        local.vtable = reinterpret_cast<void *>(0x005C2524);
+        local.vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524));
         local.cap = 8;
         local.zero08 = 0;
         local.ownerId = ownerId;
@@ -325,10 +325,10 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
         if (i >= static_cast<uint32_t>(idsEnd - ids))
             break;
         game::simulation::ObjectBase *first = game::simulation::CObjectList::Instance()[ids[i]];
-        reinterpret_cast<uint8_t *>(0x00794245)[2 * i] =
+        reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00794245))[2 * i] =
             static_cast<uint8_t>(first->CallGetHealth());
         game::simulation::ObjectBase *second = game::simulation::CObjectList::Instance()[ids[i]];
-        reinterpret_cast<uint8_t *>(0x00794244)[2 * i] =
+        reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00794244))[2 * i] =
             static_cast<uint8_t>(second->CallSlot15());
     }
     /* the event: a CEvn_Event of the original's stack layout (0x24 bytes: the 0x18 of CEvn_Event, then the dword at +0x20) */
@@ -346,7 +346,7 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
     ev.vtable = CEvn_Event_vftable;
     ev.type = (static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     ev.wParam = 0;
-    ev.lParam = 0x00794230;
+    ev.lParam = EXE_ADDRESS(0x00794230);
     /* extra: the first word of the event engine's current handle, 0 when there is none (the same as the inline constructor) */
     void **target = events != nullptr ? events->CurrentHandle() : nullptr;
     ev.extra = target != nullptr ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(*target)) : 0;
@@ -447,7 +447,7 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
 
     const game::ecosector::KeySlot *pairs = game::ecosector::KeySlot::Table();
     game::roles::buildings::CBarrackRole::StepEntry *entries =
-        reinterpret_cast<game::roles::buildings::CBarrackRole::StepEntry *>(0x00627B48u + 240u * static_cast<uint32_t>(race));
+        reinterpret_cast<game::roles::buildings::CBarrackRole::StepEntry *>(EXE_ADDRESS(0x00627B48u) + 240u * static_cast<uint32_t>(race));
 
     bool none = true;                       /* [S+0x13]: no record reached the sector test */
     int32_t bestPriority = -1;              /* [S+0x24] */
@@ -550,11 +550,11 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
     if (entries[bestIndex].gold > 0)
         StepPileCall(pileE, id, entries[bestIndex].gold, 3);
     else
-        StepSettlerCall(settler, 0x00454770u);
+        StepSettlerCall(settler, EXE_ADDRESS(0x00454770u));
     if (entries[bestIndex].goodB != 0)
         StepPileCall(game::simulation::CObjectList::Instance()[goodBId], id, 1, 4);
     else
-        StepSettlerCall(settler, 0x00454780u);
+        StepSettlerCall(settler, EXE_ADDRESS(0x00454780u));
     /* 0x454700 (thiscall, ret 4), rebuilt as ObjectBase::GiveOwnIdTo */
     settler->GiveOwnIdTo(static_cast<uint32_t>(obj->id));
     /* 0x49A8A0 (thiscall, ret 8), rebuilt as CEcoSector::MoveToSlot */
@@ -562,7 +562,7 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
 
     /* the event 0x1A (data0 the kind, data1 the first good's id, data2 the object's id) to the settler's slot 20 */
     game::tasks::CEntityEvent event;
-    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    event.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u));
     event.event = 0x1A;
     event.type = 0;
     event.data0 = bestKind;
@@ -649,7 +649,7 @@ game::roles::buildings::CBarrackRole *game::roles::buildings::CBarrackRole::Cons
         idsEnd = nullptr;
         idsCap = nullptr;
     });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C439Cu;
+    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C439Cu);
 
     unsigned version = 0;
     stream >> (&version);

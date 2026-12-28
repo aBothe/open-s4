@@ -28,6 +28,7 @@
  * section. The tokenizer, the map and the file writer are BaseLib library code
  * and are still the original (manager vtable 0x604EF0).
  */
+#include "engine/ExeImage.hpp"
 #include "config/CEncodedTextFile.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
@@ -458,8 +459,8 @@ int32_t config::CConfigManager::LookupValue(const char *name)
         msvc6::UnwindGuard destroy([&key] { key.Free(); });
 
         ValueNode *bound = nullptr;
-        ((void (CC_THISCALL *)(void *, ValueNode **, const msvc6::MsvcString *))0x0059A840)(&sections, &bound, &key);
-        const auto less = reinterpret_cast<bool (CC_CDECL *)(const msvc6::MsvcString *, const msvc6::MsvcString *)>(IAT_PTR(0x005C1518));
+        ((void (CC_THISCALL *)(void *, ValueNode **, const msvc6::MsvcString *))EXE_ADDRESS(0x0059A840))(&sections, &bound, &key);
+        const auto less = reinterpret_cast<bool (CC_CDECL *)(const msvc6::MsvcString *, const msvc6::MsvcString *)>(IAT_PTR(EXE_ADDRESS(0x005C1518)));
         if (bound != head && !less(&key, &bound->key))
             found = bound;
     }

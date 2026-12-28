@@ -23,7 +23,7 @@ namespace {
 /* the vtable of CEntityEvent (0x5C2524) */
 void *EntityEventVtable()
 {
-    return reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524));
+    return reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C2524)));
 }
 
 } // namespace

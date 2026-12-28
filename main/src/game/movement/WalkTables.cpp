@@ -22,20 +22,20 @@ namespace movement {
 namespace {
 
 /* the unnamed table of 0x5280 dwords, zeroed by Initialize (ends where the type table 0x9B8B90 starts) */
-constexpr uintptr_t kUnnamedTable = 0x009A4190u;
+const uintptr_t kUnnamedTable = EXE_ADDRESS(0x009A4190u);
 /* the count of dwords in that table */
 constexpr uint32_t kUnnamedTableCount = 0x5280u;
 /* the type table of 0x46 dwords, indexed by the word at +0x0C (WalkTables::TypeValueB, 0x9B8B90) */
 constexpr uint32_t kTypeValueBCount = 0x46u;
 /* the id table of 0x10000 dwords (0x9B8CAC), -1 when an id is not registered */
-constexpr uintptr_t kIdTable = 0x009B8CACu;
+const uintptr_t kIdTable = EXE_ADDRESS(0x009B8CACu);
 constexpr uint32_t kIdTableCount = 0x10000u;
 /* the type table of 6 dwords (0x9A4174) */
-constexpr uintptr_t kTypeValueATable = 0x009A4174u;
+const uintptr_t kTypeValueATable = EXE_ADDRESS(0x009A4174u);
 constexpr uint32_t kTypeValueACount = 6u;
 /* the pair lists: records of (key, value) dwords; a negative key ends the list */
-constexpr uintptr_t kPairListB = 0x005F95D0u;
-constexpr uintptr_t kPairListA = 0x005F96C0u;
+const uintptr_t kPairListB = EXE_ADDRESS(0x005F95D0u);
+const uintptr_t kPairListA = EXE_ADDRESS(0x005F96C0u);
 
 int32_t *DwordTable(uintptr_t address)
 {

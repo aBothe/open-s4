@@ -5,6 +5,7 @@
  * name while unwinding and is not reproduced.
  * The CStatistic getters 0x4B8FD0, 0x4B9260, 0x4BA1C0, 0x4BA1F0 and 0x4BA230 are called as members of the statistic.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_string.h"
 #include "util/GameHeap.hpp"
@@ -19,7 +20,7 @@ using ::game::CEndStatistic;
 using ::game::states::menus::CStateEndStatistic;
 
 #define ES_DIALOG          0x0D
-#define ES_PERCENT         (reinterpret_cast<const char *>(0x0066149C)) /* "%" */
+#define ES_PERCENT         (reinterpret_cast<const char *>(EXE_ADDRESS(0x0066149C))) /* "%" */
 
 /* control ids of the eight rows, indexed by player - 1 */
 #define ES_CTRL(address)   (reinterpret_cast<const int *>(address))
@@ -44,13 +45,13 @@ static const char *Percent(int value, char *buffer)
 // Float to int: _ftol truncation
 /* milliseconds = ticks * 71; the original multiplies the unsigned product by 0.001f on the x87 stack and truncates with
  * the game's _ftol (0x5B043E) */
-static const float &ThousandthFactor() { return *reinterpret_cast<const float *>(0x005FDC58); }
+static const float &ThousandthFactor() { return *reinterpret_cast<const float *>(EXE_ADDRESS(0x005FDC58)); }
 
 static uint32_t SecondsOfTicks(uint32_t ticks)
 {
     const uint64_t milliseconds = (uint32_t)(ticks * 71u);
     uint32_t low, high;
-    void *ftol = reinterpret_cast<void *>(0x005B043E);
+    void *ftol = reinterpret_cast<void *>(EXE_ADDRESS(0x005B043E));
     __asm__ __volatile__("fildq %3\n\t"
                          "fmuls %4\n\t"
                          "call *%2"
@@ -164,7 +165,7 @@ void CC_CDECL CStateEndStatistic::InitStatistic()
 
     const uint32_t seconds = SecondsOfTicks((uint32_t)stats.GameTime());
     char time[0x34];
-    crt_snprintf(time, 0x32, reinterpret_cast<const char *>(0x0066148C), /* "%02u:%02u:%02u" */
+    crt_snprintf(time, 0x32, reinterpret_cast<const char *>(EXE_ADDRESS(0x0066148C)), /* "%02u:%02u:%02u" */
                 seconds / 3600u, (seconds / 60u) % 60u, seconds % 60u);
 
     Gui()->SetTooltipID(ES_DIALOG, 0xA18, 0x356, 0);

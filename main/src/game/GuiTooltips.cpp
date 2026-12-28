@@ -1,5 +1,6 @@
 /* game/GuiTooltips.cpp - the tooltip procedures (see GuiTooltips.hpp). The GUI engine is GuiEngine2 (IGuiEngine); the texts come from
    CTextManager. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiTooltips.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -53,7 +54,7 @@ bool RefreshingDialogProc(int32_t event, int32_t ctrl, int32_t param, void (*ref
 /* 0x554560 (event 0 calls 0x5544F0, which is not rebuilt) */
 bool CC_CDECL S4R_DialogProc_554560(int32_t event, int32_t ctrl, int32_t param)
 {
-    return RefreshingDialogProc(event, ctrl, param, [] { reinterpret_cast<void (CC_CDECL *)()>(0x005544F0u)(); });
+    return RefreshingDialogProc(event, ctrl, param, [] { reinterpret_cast<void (CC_CDECL *)()>(EXE_ADDRESS(0x005544F0u))(); });
 }
 
 /* 0x554720 (event 0 refreshes dialog 0x23) */

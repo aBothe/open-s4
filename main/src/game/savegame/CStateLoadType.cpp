@@ -8,6 +8,7 @@
 /*
  * CStateLoadType.cpp - CStateLoadType, the kind of save game (dialog 5)
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "game/savegame/LoadStateCommon.hpp"
@@ -30,7 +31,7 @@ CGameState *CC_CDECL CStateLoadType::Create(int param) { return new CStateLoadTy
 CStateLoadType::CStateLoadType(int)
 {
     /* the game's vtable 0x005D9290 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005D9290;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D9290);
     SetGuiModeIfNeeded();
     Open();
     S4R_Log("load type state created");

@@ -9,6 +9,7 @@
  * Names of the globals are those of CStateMDRandomMapParameters (Players, Teams, Minerals, Cycle, CycleA, CycleB, ButtonFlags)
  * and of CStateLobbyMapSettings (Entries, Cursor, SelectedIndex, IsMulti, NetError); the settings fields are the CGameSettings
  * members, the sort key fields are the CMapEntry members. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
@@ -61,7 +62,7 @@ constexpr int kSoundNetGameCreated = 0x41B;      /* the sound played after the n
  * the send: the guard is dismissed after a normal send, as the listing never calls the dtor on that path */
 void SendEvent(engine::CEvn_Event &event)
 {
-    msvc6::UnwindGuard destroyEvent([&event] { ((void(CC_THISCALL *)(void *))IAT_PTR(0x005C10A0))(&event); });
+    msvc6::UnwindGuard destroyEvent([&event] { ((void(CC_THISCALL *)(void *))IAT_PTR(EXE_ADDRESS(0x005C10A0)))(&event); });
     engine::IEventEngine::Current()->SendAMessage(event);
     destroyEvent.Dismiss();
 }

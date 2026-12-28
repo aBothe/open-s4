@@ -7,6 +7,7 @@
  */
 
 /* CCarrierRole.cpp - CCarrierRole (CCarrierRole.hpp): 0x445DC0 (QueueStep, slot 9), 0x445880 (LogicUpdate, slot 10) */
+#include "engine/ExeImage.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
@@ -55,7 +56,7 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* the task of a carry: vtable 0x5C2524 (guess: CEntityTask), type 0x11, sub-type 0xD (the pile search) or 0 (the object) */
-#define CARRIER_TASK_VTABLE  ((void *)0x005C2524)
+#define CARRIER_TASK_VTABLE  ((void *)EXE_ADDRESS(0x005C2524))
 #define CARRIER_TASK_KIND    0x11
 #define CARRIER_TASK_SUB     0xD
 
@@ -84,7 +85,7 @@ int HalfOfByte6(int v)
 CCarrierRole *CCarrierRole::Construct()
 {
     ISettlerRole::Construct();
-    vtable = (void *)0x005C6904;
+    vtable = (void *)EXE_ADDRESS(0x005C6904);
     byte2C = 0;
     byte2D = 0;
     word2E = 0;
@@ -101,7 +102,7 @@ CCarrierRole *CCarrierRole::ConstructForLoad(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
     msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = (void *)0x005C6904;
+    vtable = (void *)EXE_ADDRESS(0x005C6904);
     unsigned version = 0;
     stream >> &version;
     if (version != 1 && version != 2 && version != 3)
@@ -566,7 +567,7 @@ void CCarrierRole::ReturnToPrevPos(game::simulation::ObjectBase *settler)
    (0x445180 in the original) stores the ISettlerRole vtable; then bit 0 of the flags frees the block. */
 CCarrierRole *CCarrierRole::DeletingDestructor(uint32_t flags)
 {
-    vtable = (void *)0x005C67A8;
+    vtable = (void *)EXE_ADDRESS(0x005C67A8);
     if ((flags & 1u) != 0) {
         CARRIER_OPERATOR_DELETE(this);
     }

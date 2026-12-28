@@ -54,7 +54,7 @@ public:
         int32_t id81C;
         int32_t waitTicks;
     };
-    static const TextRow &Row(int32_t index) { return ((const TextRow *)0x00660AA8)[index]; }
+    static const TextRow &Row(int32_t index) { return ((const TextRow *)EXE_ADDRESS(0x00660AA8))[index]; }
     /* 0x534af0 (cdecl, no arguments; ret 0): moves the index at 0xA0AD3C (set by DialogProc4) to the next row, clamps it to the
        rows of the three scroll phases, and sets the texts of controls 0x81D, 0x81E and 0x81C of dialog 0x11 from that row */
     static void CC_CDECL UpdateTexts();

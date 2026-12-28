@@ -7,6 +7,7 @@
  * CGame_InitNetwork.cpp - the deleting destructor of CGame_InitNetwork (0x573940). Its body (0x573960) stores the base class
  * vtable (game::states::CGameState, 0x5D816C); the deleting destructor frees the object when bit 0 of the flags is set.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "game/GameState.hpp"
@@ -17,7 +18,7 @@
 #include "game/StateList.hpp"
 
 /* the vtable of the base class game::states::CGameState (declared and hooked elsewhere) */
-#define VTBL_CGameState ((const void *)0x005D816C)
+#define VTBL_CGameState ((const void *)EXE_ADDRESS(0x005D816C))
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 

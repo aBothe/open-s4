@@ -10,6 +10,7 @@
  * CStateTutorial.cpp - CStateTutorial, the tutorial menu (dialog 0xB); a chosen tutorial loads its map and
  * starts the game like a campaign mission
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -51,7 +52,7 @@ CGameState *CC_CDECL CStateTutorial::Create(int param) { return new CStateTutori
 CStateTutorial::CStateTutorial(int)
 {
     /* the game's vtable 0x005DA494 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005DA494;
+    *(void **)this = (void *)EXE_ADDRESS(0x005DA494);
     SetGuiModeIfNeeded();
     CStateTutorial::Tutorial7B8940() = 9;
     CStateTutorial::Tutorial7B8944() = CStateTutorial::Cfg7B8C60();

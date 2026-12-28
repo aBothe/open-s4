@@ -19,36 +19,36 @@ namespace game::movement {
 struct WalkTables {
     /* 0x5F7FC8 (dwords, by direction): the six packed steps (y << 16 | x) of a goal; the same address is the
        position deltas of the objects (see CTiling::kDeltaTable) */
-    static const int32_t *GoalSteps() { return reinterpret_cast<const int32_t *>(0x005F7FC8); }
+    static const int32_t *GoalSteps() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x005F7FC8)); }
 
     /* 0x66E6EC (signed byte pairs): the spiral of SpreadJob, entry k is the step (dx, dy) at bytes 4k and 4k+1 */
-    static const int8_t *Spiral() { return reinterpret_cast<const int8_t *>(0x0066E6EC); }
+    static const int8_t *Spiral() { return reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6EC)); }
 
     /* 0x681E20 (dwords): the six cell offsets of the neighbours of a cell (filled at run time by the walkers) */
-    static const int *NearOffsets() { return reinterpret_cast<const int *>(0x00681E20); }
+    static const int *NearOffsets() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x00681E20)); }
     /* 0x681E1C: the entry before NearOffsets (index k is NearOffsets()[k - 1]; GoalValue reads indexes 1 to 6) */
-    static const int *NearOffsetsBefore() { return reinterpret_cast<const int *>(0x00681E1C); }
+    static const int *NearOffsetsBefore() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x00681E1C)); }
 
     /* 0x681E58 (dwords): the offsets of the second ring; entry k at 4k (271 entries in the coast and mark rings) */
-    static const int *RingOffsets() { return reinterpret_cast<const int *>(0x00681E58); }
+    static const int *RingOffsets() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x00681E58)); }
 
     /* 0x6829AC: the count of cells; a cell at or above it is not checked (scan, coast and mark) */
     static int &CellLimit() { return GAME_VAR(int, EXE_ADDRESS(0x006829AC)); }
 
     /* 0x9A4174 (ints): by word at +0x0C, for flags with bit 2 or 6 */
-    static const int *TypeValueA() { return reinterpret_cast<const int *>(0x009A4174); }
+    static const int *TypeValueA() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x009A4174)); }
 
     /* 0x9B8B90 (ints): by word at +0x0C, for flags with bit 0 */
-    static int *TypeValueB() { return reinterpret_cast<int *>(0x009B8B90); }
+    static int *TypeValueB() { return reinterpret_cast<int *>(EXE_ADDRESS(0x009B8B90)); }
 
     /* 0x9B8CAC: by id, the position; the dword -1 (x and y 0xFFFF) when not registered */
-    static game::map::MapPosition *IdPositions() { return reinterpret_cast<game::map::MapPosition *>(0x009B8CAC); }
+    static game::map::MapPosition *IdPositions() { return reinterpret_cast<game::map::MapPosition *>(EXE_ADDRESS(0x009B8CAC)); }
 
     /* 0x9A4690: the cell lists, per cell and group a head id and a count (5 entries per cell) */
-    static WalkCellList *CellLists() { return reinterpret_cast<WalkCellList *>(0x009A4690); }
+    static WalkCellList *CellLists() { return reinterpret_cast<WalkCellList *>(EXE_ADDRESS(0x009A4690)); }
 
     /* 0x820324 (shorts): nine shorts per cell */
-    static int16_t *CellShorts() { return reinterpret_cast<int16_t *>(0x00820324); }
+    static int16_t *CellShorts() { return reinterpret_cast<int16_t *>(EXE_ADDRESS(0x00820324)); }
 
     /* 0x9F8CAC (dword): set to 1 by Initialize (the end of 0x525CE0), cleared by ReleaseCellReset. The original has no
        name; it is the dword just behind the id table 0x9B8CAC (0x10000 dwords). Nonzero means the cell influence

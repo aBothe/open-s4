@@ -15,6 +15,7 @@
  * is the old one that works on a global current state (0xA340E4): every call is preceded by setting it. The
  * loading of the scripts, the registration of the script functions and the commands the scripts call are original.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/PlayerTeams.hpp"
@@ -167,7 +168,7 @@ CGameScriptManager::CGameScriptManager()
         for (int k = 0; k < 0x40; k++)
             handlers[i].ids[k] = 0xFF;
     }
-    vtable = (const void *)0x005CC810;
+    vtable = (const void *)EXE_ADDRESS(0x005CC810);
     loadState = 0;
     state = 0;
     lua = NULL;
@@ -425,13 +426,13 @@ void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptMa
    that the idle step tests (odd or even) */
 static uint8_t *PlayerRecord(uint32_t player)
 {
-    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x007D1B64u + player * 0x90u));
+    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007D1B64u) + player * 0x90u));
 }
 
 /* the zero-ended list of the players of a team (1-based): 0x20 bytes (eight dwords) at 0x8077B0 + (team - 1) * 0x20 */
 static const uint32_t *TeamPlayers(int team)
 {
-    return reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x008077B0u + static_cast<uint32_t>(team - 1) * 0x20u));
+    return reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x008077B0u) + static_cast<uint32_t>(team - 1) * 0x20u));
 }
 
 /* 0x485090 (cdecl, one argument (the player); ret 0): the building lists (the object at 0x6E4F80) answer ReachedFlaggedCount
@@ -462,7 +463,7 @@ int CC_CDECL CGameScriptManager::LookupNameValue(const char *name)
     static constexpr unsigned kEntries = 0xEFCu;
     if (name == nullptr || *name == '\0')
         return static_cast<int>(kNotFound);
-    const NameTableEntry *table = reinterpret_cast<const NameTableEntry *>(static_cast<uintptr_t>(0x005CC9D8u));
+    const NameTableEntry *table = reinterpret_cast<const NameTableEntry *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005CC9D8u)));
     for (unsigned i = 0; i < kEntries; i++) {
         const char *a = name;
         const char *b = table[i].name;
@@ -586,9 +587,9 @@ const int32_t kTimeLimitMinutes = 60;
 const uint32_t kCountedKindsOffset = 0x68;
 const uint32_t kCountedKindCount = 7;
 /* one dword per player (player 1 first) at 0x8076E0: 1 is side A, any other value side B */
-const uintptr_t kPlayerSideFlags = 0x008076E0u;
+const uintptr_t kPlayerSideFlags = EXE_ADDRESS(0x008076E0u);
 /* _ftol (the CRT thunk the original calls) */
-const uint32_t kFtol = 0x005B043E;
+const uint32_t kFtol = EXE_ADDRESS(0x005B043E);
 
 /* the whole seconds of the game time: _ftol(tick * SecondsPerTick()), the product in x87 extended precision as the original
    computes it (fild of the tick as an unsigned dword, fmul by the float 0.071 at 0x5D6548, call _ftol) */

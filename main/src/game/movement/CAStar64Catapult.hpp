@@ -12,7 +12,7 @@ namespace game::movement {
 
 class CAStar64Catapult : public game::astar::CAStar64 {
 public:
-    static CAStar64Catapult &Instance() { return *reinterpret_cast<CAStar64Catapult *>(0x0081FE04); }
+    static CAStar64Catapult &Instance() { return *reinterpret_cast<CAStar64Catapult *>(EXE_ADDRESS(0x0081FE04)); }
     /* 0x518700 (cdecl, no arguments): the constructor, which sets the object's vtable */
     static void Construct();
 

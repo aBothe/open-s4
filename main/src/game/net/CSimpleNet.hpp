@@ -232,13 +232,13 @@ public:
     } __attribute__((packed));
 
     /* the global send block at 0xA31C28 (the record SendPacket fills and queues, see SendBlock) */
-    static SendBlock &SendBlockInstance() { return *reinterpret_cast<SendBlock *>(0x00A31C28); }
+    static SendBlock &SendBlockInstance() { return *reinterpret_cast<SendBlock *>(EXE_ADDRESS(0x00A31C28)); }
     /* 0x00A31B70: the timeout in ms that PollNodes adds to a node's stamp before the node is sent again */
-    static uint32_t ResendNodeDelay() { return *reinterpret_cast<const uint32_t *>(0x00A31B70); }
+    static uint32_t ResendNodeDelay() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00A31B70)); }
 
     /* the select fd set (0x57FB00): fd_set.fd_count at 0xA32480 and fd_set.fd_array at 0xA32484 */
-    static uint32_t &FdCount() { return *reinterpret_cast<uint32_t *>(0x00A32480); }
-    static uint32_t *FdItems() { return reinterpret_cast<uint32_t *>(0x00A32484); }
+    static uint32_t &FdCount() { return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x00A32480)); }
+    static uint32_t *FdItems() { return reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x00A32484)); }
 
     /* Vtable slot 8 at 0x57FF80 (thiscall, six stack arguments, ret 0x18; the name is a guess): fills the record at 0xA31C28
      * with the tick, zero, argument and htons(port), then the payload: the raw bytes of src (len bytes, no cap), or, when compress

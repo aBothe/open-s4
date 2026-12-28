@@ -71,7 +71,7 @@ struct InvalidMapException {
 
 void ThrowInvalidMap()
 {
-    InvalidMapException exception = {reinterpret_cast<const void *>(0x005C1B88)};
+    InvalidMapException exception = {reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1B88))};
     msvc6::CxxThrowException(&exception, engine::bbsupport::CBBException::ThrowInfo());
 }
 

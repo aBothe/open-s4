@@ -38,7 +38,7 @@ ValueNode *KeyMapHead(const ConfigSection *section)
 ValueNode *FindKeyNode(ConfigSection *section, const MsvcString *key)
 {
     ValueNode *node = nullptr;
-    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))0x00599F90)(&section->keys, &node, key);
+    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))EXE_ADDRESS(0x00599F90))(&section->keys, &node, key);
     return node;
 }
 
@@ -274,7 +274,7 @@ void *CC_THISCALL S4R_ConfigSection_KeyValue_599BB0(msvc6::Tree<msvc6::TreeNode<
         keyCopy.res = 0;
         keyCopy.Assign(*key);
         msvc6::UnwindGuard release([&keyCopy] { keyCopy.ReleaseShared(); });
-        ((void(CC_THISCALL *)(void *, ValueNode **, const MsvcString *))0x0059A150)(keys, &node, &keyCopy);
+        ((void(CC_THISCALL *)(void *, ValueNode **, const MsvcString *))EXE_ADDRESS(0x0059A150))(keys, &node, &keyCopy);
     }
     void *const value = static_cast<void *>(&node->value);
     S4R_NO_TAIL_JUMP();

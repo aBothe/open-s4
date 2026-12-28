@@ -279,8 +279,8 @@ CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTem
    (two signed bytes per entry of 4), the range of entry indices from the two words at 0x66E5BC + tableIdx * 4. */
 void game::roles::buildings::CDarkTempleRole::SpawnCurseSparks(int32_t count, int32_t x, int32_t y, uint32_t tableIdx)
 {
-    const uint32_t first = reinterpret_cast<const uint16_t *>(0x0066E5BC)[tableIdx * 2];
-    const uint32_t range = reinterpret_cast<const uint16_t *>(0x0066E5BC)[tableIdx * 2 + 1] - first;
+    const uint32_t first = reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BC))[tableIdx * 2];
+    const uint32_t range = reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BC))[tableIdx * 2 + 1] - first;
     int32_t n = count * 3;
     if (n > 0x28)
         n = 0x28;
@@ -322,7 +322,7 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
 
     const uint32_t mask = game::ai::AIMaskTables::SearchMasks()[player];
     int32_t size = game::map::Landscape::Get().Size();
-    const int32_t last = reinterpret_cast<const uint16_t *>(0x0066E5BC)[tableIdx * 2 + 1];
+    const int32_t last = reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BC))[tableIdx * 2 + 1];
     int32_t i = 0;
     int32_t examined = 0;
     int32_t hits = 0;
@@ -361,7 +361,7 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
         }
 
         const bool lucky = (game::CGameType::Running().random.Step() >> 16) < chance;
-        const uint32_t distance = *(reinterpret_cast<const uint8_t *>(0x0066E6EE) + i * 4);
+        const uint32_t distance = *(reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x0066E6EE)) + i * 4);
         bool strike = lucky;
         if (distance > 0x10) {
             ++hits;
@@ -464,7 +464,7 @@ void game::roles::buildings::CDarkTempleRole::UpdateCounter(int32_t index, int32
 {
     if (index <= 0 || index >= 0x43)
         return;
-    const uint8_t k = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072C2E4u))[index];
+    const uint8_t k = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0072C2E4u)))[index];
     if (k == 0)
         return;
     int32_t &counter = counters[k];
@@ -540,7 +540,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
     }
 
     /* the table of entries at 0x72C32C: the value at +8 of the entry of the timer's index */
-    void *const entry = reinterpret_cast<void *const *>(0x0072C32Cu)[timer];
+    void *const entry = reinterpret_cast<void *const *>(EXE_ADDRESS(0x0072C32Cu))[timer];
     const uint32_t value = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(entry) + 8);
     /* eax is kept whole, as the original leaves it (the flag is its low byte) */
     eax = game::statistics::CStatistic::TrySubtractMana(player, value);
@@ -551,7 +551,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
 
     if (counters[timer] < 100)
         counters[timer] -= 1;
-    const uint32_t key = *reinterpret_cast<const uint32_t *>(0x005C53F0u + 4u * static_cast<uint32_t>(timer));
+    const uint32_t key = *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005C53F0u) + 4u * static_cast<uint32_t>(timer));
     PlaceSettler(player, key, 1);
     game::statistics::CStatistic::Instance().CountPlayerSlot(player, key);
     if (timer == 1)
@@ -798,7 +798,7 @@ game::roles::buildings::CDarkTempleRole *game::roles::buildings::CDarkTempleRole
     itemsBegin = nullptr;
     itemsEnd = nullptr;
     itemsCap = nullptr;
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C540Cu;
+    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C540Cu);
 
     unsigned version = 0;
     stream >> (&version);
@@ -817,11 +817,11 @@ game::roles::buildings::CDarkTempleRole *game::roles::buildings::CDarkTempleRole
         stream >> (itemsBegin + i);
 
     for (int32_t i = 0; i < 6; ++i) {
-        const int32_t key = reinterpret_cast<const int32_t *>(0x005C53F0u)[i];
+        const int32_t key = reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x005C53F0u))[i];
         if (key > 0) {
-            *reinterpret_cast<uint8_t *>(0x0072C2E4u + static_cast<uintptr_t>(key)) = static_cast<uint8_t>(i);
+            *reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x0072C2E4u) + static_cast<uintptr_t>(key)) = static_cast<uint8_t>(i);
             void *const entry = game::ai::CAIMain::GlobalForKind(key);
-            reinterpret_cast<void **>(0x0072C32Cu)[i] = entry;
+            reinterpret_cast<void **>(EXE_ADDRESS(0x0072C32Cu))[i] = entry;
         }
     }
     onBase.Dismiss();

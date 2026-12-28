@@ -8,6 +8,7 @@
 /*
  * CStateAOCampaigns.cpp - CStateAOCampaigns, the add-on campaigns menu (dialog 0 of the add-on start screens)
  */
+#include "engine/ExeImage.hpp"
 #include "game/states/campaigns/CStateAOCampaignRoman.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/states/campaigns/CStateAOCampaignMayan.hpp"
@@ -120,7 +121,7 @@ CGameState *CC_CDECL CStateAOCampaigns::Create(int unused) { return new CStateAO
 CStateAOCampaigns::CStateAOCampaigns(int)
 {
     /* the game's vtable 0x005D85E0 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005D85E0;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D85E0);
     SetGuiModeIfNeeded();
     ::addons::CAddOn::Current()->ShowStartScreen(0, (int)(uintptr_t)S4R_CStateAOCampaigns_DialogProc);
     Open();

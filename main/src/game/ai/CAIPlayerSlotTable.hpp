@@ -33,7 +33,7 @@ public:
 
     Slot slots[kSlotCount];
 
-    static CAIPlayerSlotTable &Instance() { return *reinterpret_cast<CAIPlayerSlotTable *>(0x00805F48); }
+    static CAIPlayerSlotTable &Instance() { return *reinterpret_cast<CAIPlayerSlotTable *>(EXE_ADDRESS(0x00805F48)); }
 
     void Reset();                               /* 0x50F590 (ret 0) */
     void Load(io::stream::CMemStream &stream);  /* 0x50F5B0 (ret 4) */

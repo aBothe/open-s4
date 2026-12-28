@@ -11,6 +11,7 @@
  * Open 0x4BEFE0, InitTexts 0x530380, DialogProc 0x530460 (all original addresses). The shared code is in
  * AOCampaignCommon.cpp.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/CAddOn.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -71,7 +72,7 @@ CGameState *CC_CDECL CStateAOCampaignMayan::Create(int unused) { return new CSta
 /* 0x4BED10: the start screen 3 is shown, the progress is read, the dialog is opened */
 CStateAOCampaignMayan::CStateAOCampaignMayan(int)
 {
-    *(void **)this = (void *)0x005D8418;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D8418);
     CStateAOCampaignMayan::Progress() = aocampaign::EnterScreen(AOMAYAN_DIALOG, AOMAYAN_PROC, AOMAYAN_MENU_ID, AOMAYAN_CAMPAIGN);
     Open();
 }

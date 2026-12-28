@@ -66,7 +66,7 @@ public:
     }
 
     /* the globals of the class (its functions read and write them, see CGfxManager.cpp) */
-    static uint8_t *WarnedFiles() { return reinterpret_cast<uint8_t *>(0x00A326E0); }   /* "unloaded gfx file" warnings, once per file (42 bytes; 0x14 on: the settler files) */
+    static uint8_t *WarnedFiles() { return reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00A326E0)); }   /* "unloaded gfx file" warnings, once per file (42 bytes; 0x14 on: the settler files) */
     static uint8_t &VersionWarned() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A329F4)); }           /* the wrong-version message box is shown once */
     static uint8_t &LoadFile25() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A329F5)); }              /* Init also loads file 25 */
     /* the last pointers the getters went through (written only, kept as the original does) */
@@ -82,9 +82,9 @@ public:
     static uintptr_t &LastGetterH() { return GAME_VAR(uintptr_t, EXE_ADDRESS(0x00A3270C)); }
     static uintptr_t *&LastJob() { return GAME_VAR(uintptr_t *, EXE_ADDRESS(0x00A329F0)); }
     /* number of directions of a job, by file */
-    static const int *DirectionCounts() { return reinterpret_cast<const int *>(0x00604A30); }
+    static const int *DirectionCounts() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x00604A30)); }
     /* per file (bytes): 1 for the files whose sil list is walked by FindImageEntry (guess: the files that have a sequence index) */
-    static const uint8_t *SequenceIndexFlags() { return reinterpret_cast<const uint8_t *>(0x00604AD8); }
+    static const uint8_t *SequenceIndexFlags() { return reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x00604AD8)); }
     /* the files of the landscape objects (5), of two kinds of objects (3, 3) and of the accessory icons (7) */
     static int &FileObjects() { return GAME_VAR(int, EXE_ADDRESS(0x0066629C)); }
     static int &FileObjects2() { return GAME_VAR(int, EXE_ADDRESS(0x006662A0)); }

@@ -360,7 +360,7 @@ game::roles::buildings::CFarmBuildingRole *game::roles::buildings::CFarmBuilding
 {
     LoadFromStream(stream);
     msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C4CA4u;
+    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C4CA4u);
 
     unsigned version = 0;
     stream >> (&version);

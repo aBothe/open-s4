@@ -2,19 +2,20 @@
  * Listing of 0x410590: cmp ecx,0xA32B30 / je -> mov eax,1 / ... / xor eax,eax; ret.
  * Listing of 0x423870 (= 0x4238B0): mov eax,[esp+8]; mov edx,[esp+4]; push 1; push eax; push edx; call 0x590170 (this is
  * still ecx, the caller's this); then the five compares, each equal -> mov eax,0xA32AC8; the result is left in eax otherwise. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/TypeTokenCheck.hpp"
 
 namespace {
 
-constexpr uint32_t kTokenA = 0x00A32B30u;
-constexpr uint32_t kTokenB = 0x00A32AC8u;
-constexpr uint32_t kTokenC = 0x00A32A68u;
-constexpr uint32_t kTokenD = 0x00A32B08u;
-constexpr uint32_t kTokenE = 0x00A32A98u;
-constexpr uint32_t kCanonicalToken = kTokenB;
+const uint32_t kTokenA = EXE_ADDRESS(0x00A32B30u);
+const uint32_t kTokenB = EXE_ADDRESS(0x00A32AC8u);
+const uint32_t kTokenC = EXE_ADDRESS(0x00A32A68u);
+const uint32_t kTokenD = EXE_ADDRESS(0x00A32B08u);
+const uint32_t kTokenE = EXE_ADDRESS(0x00A32A98u);
+const uint32_t kCanonicalToken = kTokenB;
 
-constexpr uintptr_t kResolveCallee = 0x00590170u; /* thiscall, three stack arguments, ret 12 */
+const uintptr_t kResolveCallee = EXE_ADDRESS(0x00590170u); /* thiscall, three stack arguments, ret 12 */
 
 bool IsKnownToken(uint32_t value)
 {

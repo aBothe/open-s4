@@ -12,7 +12,7 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForceReservoir ((const void *)0x005F6958)
+#define VTBL_CAITaskForceReservoir ((const void *)EXE_ADDRESS(0x005F6958))
 
 struct CAITaskForceReservoir {
     /* 0x50CAF0 (slot 4, stdcall, one argument; ret 4): always -1 */

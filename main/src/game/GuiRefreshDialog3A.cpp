@@ -2,6 +2,7 @@
    The original is a loop over eight rows of dialog 0x3A. The row table is four dwords per row (label, select, icon, icon2) at 0x661668;
    the state's records are the 0x1C-byte entries of CStateGame at +0x158, and the count (+0x150) and the selected index (+0x154) are
    CStateGame fields that its header does not name yet. The original reads CStateGame without a null check; so does this port. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog3A.hpp"
 #include "game/states/CStateGame.hpp"
@@ -23,7 +24,7 @@ const int32_t kFontWhenSet = 0xD;
 const int32_t kFontWhenClear = 0xB;
 
 /* the rows: four dwords each at 0x661668 (label at +0, select at +4, icon at +8, icon2 at +0xC); eight rows */
-const uint32_t kRowBase = 0x00661668;
+const uint32_t kRowBase = EXE_ADDRESS(0x00661668);
 const uint32_t kRowInts = 4;
 const uint32_t kRowCount = 8;
 const uint32_t kRowLabel = 0;
@@ -32,8 +33,8 @@ const uint32_t kRowIcon = 2;
 const uint32_t kRowIcon2 = 3;
 
 /* the image tables (dwords, read as arrays): the icon of a record is table1[+0x10], the icon2 table2[+0x14] */
-const uint32_t kImageTable1 = 0x006616E8;
-const uint32_t kImageTable2 = 0x00661708;
+const uint32_t kImageTable1 = EXE_ADDRESS(0x006616E8);
+const uint32_t kImageTable2 = EXE_ADDRESS(0x00661708);
 
 /* the records of CStateGame: 0x1C bytes each, from Records158 (+0x158). Layout: the string (16 bytes, its c_str), then the image index at
    +0x10, the icon2 index at +0x14, the selected byte at +0x18 and the font byte at +0x19. */

@@ -13,8 +13,8 @@ void CC_CDECL S4R_CMapCheck_SetVtableOnly();
 
 class CMapCheck {
 public:
-    static const uint32_t kVtable = 0x005E894C; /* stored at +0x00 of the object */
-    static const uint32_t kInstance = 0x007B93F4; /* the global object (its owner is not named in the repo) */
+    static inline const uint32_t kVtable = EXE_ADDRESS(0x005E894C); /* stored at +0x00 of the object */
+    static inline const uint32_t kInstance = EXE_ADDRESS(0x007B93F4); /* the global object (its owner is not named in the repo) */
     /* the global object: the pointer CGameSettings::MapChecksumObject (0x65D550) holds it from the start and no code writes that
      * pointer; the vptr 0x5E894C is stored only by SetVtableOnly, and both slots have one body (vtcmp: DIRECT) */
     static CMapCheck *Instance() { return reinterpret_cast<CMapCheck *>(kInstance); }

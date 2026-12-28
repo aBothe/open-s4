@@ -9,6 +9,7 @@
  *   Not reproduced by a test: the screen needs a multiplayer lobby with a second list.
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_runtime.hpp"
 #include "msvc6_crt.h"
@@ -21,8 +22,8 @@
 
 namespace {
 
-constexpr uintptr_t kRunningStateFromType = 0x00651678; /* RTTI type descriptor of CGameState (the source) */
-constexpr uintptr_t kLobbyConnectToType   = 0x00652518; /* RTTI type descriptor of CStateLobbyConnect (the target) */
+const uintptr_t kRunningStateFromType = EXE_ADDRESS(0x00651678); /* RTTI type descriptor of CGameState (the source) */
+const uintptr_t kLobbyConnectToType   = EXE_ADDRESS(0x00652518); /* RTTI type descriptor of CStateLobbyConnect (the target) */
 
 /* std::string::assign(text, n) as the original inlines it: _Grow(n, true) (the import), then the copy, the length and the
  * terminator. When the grow fails the string is left as it is. */

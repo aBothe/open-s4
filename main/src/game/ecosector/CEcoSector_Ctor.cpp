@@ -19,6 +19,7 @@
  *  - the sub-object at +0x22C is constructed by 0x488090 (sub-object size 0x14, up to +0x240); the destructor
  *    calls CSupplyKindTable::Destroy (0x49E120) with this+0x230, which is the sub-object's own member +4 (see CEcoSector_Dtor.cpp).
  */
+#include "engine/ExeImage.hpp"
 #include "game/CPlayerManager.hpp"
 #include "util/ByteRanges.hpp"
 #include "s4.h"
@@ -32,7 +33,7 @@
 #include "msvc6_deque.h"
 
 /* the global byte table at 0x79483C (stride 12), read by the constructor's copy */
-inline uint8_t *GlobalByteTable() { return reinterpret_cast<uint8_t *>(0x0079483Cu); }
+inline uint8_t *GlobalByteTable() { return reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x0079483Cu)); }
 /* entry 0 is at 0x79483C, entry 1 at 0x794848, entry 2 at 0x794854, entry 3 at 0x794860: the first byte of each */
 inline uint8_t &GlobalByteTableEntry(uint32_t entry) { return GlobalByteTable()[12u * entry]; }
 
@@ -230,7 +231,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
     game::ecosector::S4R_EcoSectorCtorLayout *s = (game::ecosector::S4R_EcoSectorCtorLayout *)self;
     const uint32_t zero = 0;
 
-    s->vtbl = 0x005C2224;                                    /* 0x4975C8: CPersistence vtable */
+    s->vtbl = EXE_ADDRESS(0x005C2224);                                    /* 0x4975C8: CPersistence vtable */
     s->kindQueues.tag = kindByte;                                  /* 0x4975CE: byte at +0x188 */
     s->kindQueues.begin = s->kindQueues.end = s->kindQueues.capacity = zero;   /* 0x4975D4..0x4975E0 */
     s->wordArrayRecords.tag = kindByte;                                  /* 0x4975EE */
@@ -264,7 +265,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
     s->owner = kindByte;                                     /* 0x497723: mov byte [esi+0x12], al */
     for (int i = 0; i < 4; ++i)                              /* 0x497730..0x497742 */
         s->zero3B8[i] = zero;
-    s->vtbl = 0x005D6BBC;                                    /* 0x497748: the CEcoSector vtable */
+    s->vtbl = EXE_ADDRESS(0x005D6BBC);                                    /* 0x497748: the CEcoSector vtable */
     s->f00C = zero;                                          /* 0x49774E */
     s->sectorId = (uint16_t)flagWord;                          /* 0x497751: mov word [esi+0x10], dx */
     s->f004 = zero;                                          /* 0x497755 */
@@ -334,7 +335,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
 
     /* row of the table at 0x691890 for the owner's kind: its entries go to the vectors at +0x398, +0x388, +0x3A8 */
     {
-        uint8_t *row = game::ecosector::TableRow(0x00691890u, KindOf(s->owner));
+        uint8_t *row = game::ecosector::TableRow(EXE_ADDRESS(0x00691890u), KindOf(s->owner));
         const int32_t n = (int8_t)row[0x39];                 /* 0x497932: signed count */
         for (int32_t i = 0; i < n; ++i) {
             const uint8_t *entry = row + 0x3E + 16 * i;     /* 0x49793B: [esp+0x10] */
@@ -378,7 +379,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
     /* 0x497A27..0x497D5B: the row of the table at 0x691540 for the owner's kind. An entry with flag 0 appends its
      * value to the vector at +0x374 and a zero byte to the vector at +0x364 (ebp) */
     {
-        uint8_t *row = game::ecosector::TableRow(0x00691540u, KindOf(s->owner));
+        uint8_t *row = game::ecosector::TableRow(EXE_ADDRESS(0x00691540u), KindOf(s->owner));
         const int32_t n = (int8_t)row[0x39];                 /* 0x497A5A: signed count */
         for (int32_t i = 0; i < n; ++i) {
             const uint8_t *entry = row + 0x3E + 16 * i;     /* 0x497A63: [esp+0x1C] */

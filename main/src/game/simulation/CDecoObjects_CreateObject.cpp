@@ -103,8 +103,8 @@ int TypeCodeOfKind(int kind)
  * capacity of the kind's ring. extra is 3 for the pooled groups, 0 for the default group. The byte result is stored. */
 int8_t KindCapacity(int kind, int extra)
 {
-    const int32_t count = reinterpret_cast<KindCountFn>(0x00586030)(static_cast<void *>(resources::CGfxManager::Current()), kind);
-    const int32_t value = reinterpret_cast<CapacityFn>(0x005860C0)(static_cast<void *>(resources::CGfxManager::Current()), count + extra);
+    const int32_t count = reinterpret_cast<KindCountFn>(EXE_ADDRESS(0x00586030))(static_cast<void *>(resources::CGfxManager::Current()), kind);
+    const int32_t value = reinterpret_cast<CapacityFn>(EXE_ADDRESS(0x005860C0))(static_cast<void *>(resources::CGfxManager::Current()), count + extra);
     return static_cast<int8_t>(value);
 }
 
@@ -176,12 +176,12 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
     DecoRing &ring = self.Ring(kind);
     if (pooled != 1) {
         /* 0x40F1F5: one object, no ring */
-        void *const obj = Alloc(0x00412E70, 0x50);
+        void *const obj = Alloc(EXE_ADDRESS(0x00412E70), 0x50);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor5(0x00412B40, obj, x, y, kind, resultId, 0);
+                Ctor5(EXE_ADDRESS(0x00412B40), obj, x, y, kind, resultId, 0);
         } else if (obj != nullptr) {
-            Ctor1(0x00412D00, obj, stream);
+            Ctor1(EXE_ADDRESS(0x00412D00), obj, stream);
         }
         return;
     }
@@ -190,12 +190,12 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         ring.capacity = KindCapacity(kind, 3);
     if (ring.used < ring.capacity) {
         /* 0x40F06E: the ring has room; the object is stored in the ring and the cell gets the level 0x71 */
-        void *const obj = Alloc(0x00412E70, 0x50);
+        void *const obj = Alloc(EXE_ADDRESS(0x00412E70), 0x50);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor5(0x00412B40, obj, x, y, kind, resultId, 3);
+                Ctor5(EXE_ADDRESS(0x00412B40), obj, x, y, kind, resultId, 3);
         } else if (obj != nullptr) {
-            Ctor1(0x00412D00, obj, stream);
+            Ctor1(EXE_ADDRESS(0x00412D00), obj, stream);
         }
         AppendRingId(ring, resultId);
         SetCellLevel(x, y, 0x71);
@@ -210,9 +210,9 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         SetCellLevel(x, y, 0x71);
         return;
     }
-    void *const obj = Alloc(0x00412E70, 0x50);
+    void *const obj = Alloc(EXE_ADDRESS(0x00412E70), 0x50);
     /* a failed allocation leaves a null object, which the listing then reads (a fault, as in the original) */
-    void *const built = (obj != nullptr) ? Ctor1(0x00412D00, obj, stream) : nullptr;
+    void *const built = (obj != nullptr) ? Ctor1(EXE_ADDRESS(0x00412D00), obj, stream) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
     SetCellLevel(x, y, 0x71);
 }
@@ -227,12 +227,12 @@ void GroupB(CDecoObjects &self, int x, int y, int kind, int variant, int id, voi
     uint32_t &slot = ring.ids[variant - 1];
     if (slot == 0) {
         /* 0x40F34E: the slot is empty: a new object (id 0) or a loaded one (id set) */
-        void *const obj = Alloc(0x004128F0, 0x48);
+        void *const obj = Alloc(EXE_ADDRESS(0x004128F0), 0x48);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor5(0x00412690, obj, x, y, kind, variant, resultId);
+                Ctor5(EXE_ADDRESS(0x00412690), obj, x, y, kind, variant, resultId);
         } else if (obj != nullptr) {
-            Ctor1(0x00412840, obj, stream);
+            Ctor1(EXE_ADDRESS(0x00412840), obj, stream);
         }
         /* 0x40F3AA: the object of the new id is a deco object with buildOver set: it takes the slot */
         const ObjectBase *const found = ObjectOf(resultId);
@@ -246,8 +246,8 @@ void GroupB(CDecoObjects &self, int x, int y, int kind, int variant, int id, voi
         SetCellWord(x, y, static_cast<uint16_t>(slot));
     } else {
         /* 0x40F3DC: a stream: the loaded object decides the cell word */
-        void *const obj = Alloc(0x004128F0, 0x48);
-        const ObjectBase *const built = (obj != nullptr) ? static_cast<const ObjectBase *>(Ctor1(0x00412840, obj, stream)) : nullptr;
+        void *const obj = Alloc(EXE_ADDRESS(0x004128F0), 0x48);
+        const ObjectBase *const built = (obj != nullptr) ? static_cast<const ObjectBase *>(Ctor1(EXE_ADDRESS(0x00412840), obj, stream)) : nullptr;
         if (BuildOverOf(built) != 0) {
             CObjectList::Instance().Delete(built->id);
             SetCellWord(x, y, static_cast<uint16_t>(slot));
@@ -272,9 +272,9 @@ void GroupC(CDecoObjects &self, int x, int y, int kind, int id, void *stream, in
     if (single == 0) {
         /* 0x40F281: the first object of the kind: a new one (id 0) is constructed, a loaded one is not built here */
         if (id == 0) {
-            void *const obj = Alloc(0x004128F0, 0x48);
+            void *const obj = Alloc(EXE_ADDRESS(0x004128F0), 0x48);
             if (obj != nullptr)
-                Ctor5(0x00412690, obj, x, y, 0x29, index, resultId);
+                Ctor5(EXE_ADDRESS(0x00412690), obj, x, y, 0x29, index, resultId);
         }
         single = static_cast<uint32_t>(resultId);
         self.GroupCCount() = static_cast<uint8_t>(self.GroupCCount() + 1);
@@ -293,12 +293,12 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
     DecoRing &ring = self.Ring(kind);
     if (pooled != 1) {
         /* 0x40F5FE: one object; the stream decides between the constructor and the loader */
-        void *const obj = Alloc(0x00411D70, 0x50);
+        void *const obj = Alloc(EXE_ADDRESS(0x00411D70), 0x50);
         if (stream == nullptr) {
             if (obj != nullptr)
-                Ctor6(0x004119F0, obj, x, y, kind, resultId, typeCode, 0);
+                Ctor6(EXE_ADDRESS(0x004119F0), obj, x, y, kind, resultId, typeCode, 0);
         } else if (obj != nullptr) {
-            Ctor1(0x00411BD0, obj, stream);
+            Ctor1(EXE_ADDRESS(0x00411BD0), obj, stream);
         }
         return;
     }
@@ -307,12 +307,12 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         ring.capacity = KindCapacity(kind, 3);
     if (ring.used < ring.capacity) {
         /* 0x40F51B: the ring has room; the id is appended (tail D: no level byte) */
-        void *const obj = Alloc(0x00411D70, 0x50);
+        void *const obj = Alloc(EXE_ADDRESS(0x00411D70), 0x50);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor6(0x004119F0, obj, x, y, kind, resultId, typeCode, 3);
+                Ctor6(EXE_ADDRESS(0x004119F0), obj, x, y, kind, resultId, typeCode, 3);
         } else if (obj != nullptr) {
-            Ctor1(0x00411BD0, obj, stream);
+            Ctor1(EXE_ADDRESS(0x00411BD0), obj, stream);
         }
         AppendRingId(ring, resultId);
         return;
@@ -325,8 +325,8 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         SetCellWord(x, y, static_cast<uint16_t>(ring.ids[ring.cursor]));
         return;
     }
-    void *const obj = Alloc(0x00411D70, 0x50);
-    void *const built = (obj != nullptr) ? Ctor1(0x00411BD0, obj, stream) : nullptr;
+    void *const obj = Alloc(EXE_ADDRESS(0x00411D70), 0x50);
+    void *const built = (obj != nullptr) ? Ctor1(EXE_ADDRESS(0x00411BD0), obj, stream) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
 }
 
@@ -336,12 +336,12 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
     DecoRing &ring = self.Ring(kind);
     if (pooled != 1) {
         /* 0x40F890: one object; the stream decides between the constructor and the loader */
-        void *const obj = Alloc(0x004116E0, 0x50);
+        void *const obj = Alloc(EXE_ADDRESS(0x004116E0), 0x50);
         if (stream == nullptr) {
             if (obj != nullptr)
-                Ctor5(0x004113B0, obj, x, y, kind, resultId, 0);
+                Ctor5(EXE_ADDRESS(0x004113B0), obj, x, y, kind, resultId, 0);
         } else if (obj != nullptr) {
-            Ctor1(0x00411570, obj, stream);
+            Ctor1(EXE_ADDRESS(0x00411570), obj, stream);
         }
         return;
     }
@@ -350,12 +350,12 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         ring.capacity = KindCapacity(kind, 3);
     if (ring.used < ring.capacity) {
         /* 0x40F711: the ring has room */
-        void *const obj = Alloc(0x004116E0, 0x50);
+        void *const obj = Alloc(EXE_ADDRESS(0x004116E0), 0x50);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor5(0x004113B0, obj, x, y, kind, resultId, 3);
+                Ctor5(EXE_ADDRESS(0x004113B0), obj, x, y, kind, resultId, 3);
         } else if (obj != nullptr) {
-            Ctor1(0x00411570, obj, stream);
+            Ctor1(EXE_ADDRESS(0x00411570), obj, stream);
         }
         AppendRingId(ring, resultId);
         return;
@@ -367,32 +367,32 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         SetCellWord(x, y, static_cast<uint16_t>(ring.ids[ring.cursor]));
         return;
     }
-    void *const obj = Alloc(0x004116E0, 0x50);
-    void *const built = (obj != nullptr) ? Ctor1(0x00411570, obj, stream) : nullptr;
+    void *const obj = Alloc(EXE_ADDRESS(0x004116E0), 0x50);
+    void *const built = (obj != nullptr) ? Ctor1(EXE_ADDRESS(0x00411570), obj, stream) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
 }
 
 /* group F, kind 216 (0x40F66C): one object, no ring */
 void GroupF(int x, int y, int kind, int id, void *stream, int resultId)
 {
-    void *const obj = Alloc(0x00412360, 0x50);
+    void *const obj = Alloc(EXE_ADDRESS(0x00412360), 0x50);
     if (id == 0) {
         if (obj != nullptr)
-            Ctor5(0x00412100, obj, x, y, kind, resultId, 0);
+            Ctor5(EXE_ADDRESS(0x00412100), obj, x, y, kind, resultId, 0);
     } else if (obj != nullptr) {
-        Ctor1(0x004121F0, obj, stream);
+        Ctor1(EXE_ADDRESS(0x004121F0), obj, stream);
     }
 }
 
 /* group G, kind 217 (0x40F8F9): one object, no ring; the 0x54-byte block */
 void GroupG(int x, int y, int kind, int id, void *stream, int resultId)
 {
-    void *const obj = Alloc(0x00410E90, 0x54);
+    void *const obj = Alloc(EXE_ADDRESS(0x00410E90), 0x54);
     if (id == 0) {
         if (obj != nullptr)
-            Ctor5(0x00410B70, obj, x, y, kind, resultId, 0);
+            Ctor5(EXE_ADDRESS(0x00410B70), obj, x, y, kind, resultId, 0);
     } else if (obj != nullptr) {
-        Ctor1(0x00410CF0, obj, stream);
+        Ctor1(EXE_ADDRESS(0x00410CF0), obj, stream);
     }
 }
 
@@ -405,12 +405,12 @@ void GroupDefault(CDecoObjects &self, int x, int y, int kind, int id, void *stre
         ring.capacity = KindCapacity(kind, 0);
     if (ring.used < ring.capacity) {
         /* 0x40F99E: the ring has room */
-        void *const obj = Alloc(0x0040DCD0, 0x50);
+        void *const obj = Alloc(EXE_ADDRESS(0x0040DCD0), 0x50);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor6(0x0040DA30, obj, x, y, kind, resultId, ring.used, self.Record(kind).objectFlag);
+                Ctor6(EXE_ADDRESS(0x0040DA30), obj, x, y, kind, resultId, ring.used, self.Record(kind).objectFlag);
         } else if (obj != nullptr) {
-            Ctor1(0x0040DB70, obj, stream);
+            Ctor1(EXE_ADDRESS(0x0040DB70), obj, stream);
         }
         AppendRingId(ring, resultId);
         return;

@@ -1,6 +1,7 @@
 /*
  * CAIMainPlayerRows.cpp - the AI manager's pass over its players' slot rows (0x4E6500, cdecl, no arguments, ret 0).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
@@ -11,7 +12,7 @@ namespace game::ai {
 namespace {
 /* the player records: 0x30 bytes each, record i-1 at 0x007D1A08 + 0x30 * (i - 1), the state is the dword at +0
    (the name of the record is not known). The player count is CPlayerManager::NumPlayers(). */
-constexpr uintptr_t kPlayerRecords = 0x007D1A08;
+const uintptr_t kPlayerRecords = EXE_ADDRESS(0x007D1A08);
 constexpr uintptr_t kRecordSize = 0x30;
 constexpr uint32_t kStateA = 2;
 constexpr uint32_t kStateB = 3;

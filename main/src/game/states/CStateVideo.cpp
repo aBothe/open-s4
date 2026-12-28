@@ -10,6 +10,7 @@
  *
  * Trigger: ShowVideos = 1 in Config\Video.cfg (ADVGAMESETTINGS) plays the intro at the start.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/SStartScreens.hpp"
 #include "util/GameHeap.hpp"
@@ -46,7 +47,7 @@ CGameState *CC_CDECL CStateVideo::Create(int index) { return new CStateVideo(ind
 CStateVideo::CStateVideo(int index)
 {
     /* the game's vtable 0x005DA65C replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005DA65C;
+    *(void **)this = (void *)EXE_ADDRESS(0x005DA65C);
     if (engine::IGuiEngine::Current()) {
         IGuiEngine *gui = engine::IGuiEngine::Current();
         IGuiEngine_dtor(gui);

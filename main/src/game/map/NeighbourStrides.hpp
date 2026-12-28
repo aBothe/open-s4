@@ -16,7 +16,7 @@ public:
         int8_t dy;
         uint8_t pad[2];
     };
-    static const RingStep *RingSteps() { return reinterpret_cast<const RingStep *>(0x005F8130u); }
+    static const RingStep *RingSteps() { return reinterpret_cast<const RingStep *>(EXE_ADDRESS(0x005F8130u)); }
 
     /* 0x51BA10 (thiscall, one stack argument: the width; ret 4; eax = the last value): for the six (dx, dy) int32 pairs at 0x5F7F68,
        this[i] = dx + dy * width and this[i + 6] the same value. */

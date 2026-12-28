@@ -16,9 +16,9 @@
 namespace {
 
 /* the vtable of CVehicle (0x5CA9AC) */
-constexpr uintptr_t kVehicleVtable = 0x005CA9ACu;
+const uintptr_t kVehicleVtable = EXE_ADDRESS(0x005CA9ACu);
 /* operator new (0x5B0242, cdecl, one argument: the byte count) */
-constexpr uintptr_t kOperatorNew = 0x005B0242u;
+const uintptr_t kOperatorNew = EXE_ADDRESS(0x005B0242u);
 /* the offset of the shared game random (util::CRandom) in the clock object at 0xA32A04 */
 constexpr uintptr_t kClockRandomOffset = 0x4Cu;
 

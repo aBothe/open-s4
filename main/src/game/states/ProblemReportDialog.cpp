@@ -29,11 +29,11 @@ constexpr intptr_t kResultCancelled = 0;
 
 /* the description buffer (0x2000 bytes) at 0x007B45A4, filled on OK; its owner is not known */
 constexpr uint32_t kDescriptionSize = 0x2000;
-char *DescriptionBuffer() { return reinterpret_cast<char *>(0x007B45A4); }
+char *DescriptionBuffer() { return reinterpret_cast<char *>(EXE_ADDRESS(0x007B45A4)); }
 
 /* hint texts of the game (0x6521D0 German, 0x652208 English) */
-const char *GermanHint()  { return reinterpret_cast<const char *>(0x006521D0); }
-const char *EnglishHint() { return reinterpret_cast<const char *>(0x00652208); }
+const char *GermanHint()  { return reinterpret_cast<const char *>(EXE_ADDRESS(0x006521D0)); }
+const char *EnglishHint() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00652208)); }
 
 } // namespace
 

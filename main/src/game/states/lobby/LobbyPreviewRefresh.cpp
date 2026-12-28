@@ -5,6 +5,7 @@
  * CStateLobbyGameSettings::DrawMapPreview (0x4CF540) with the result as this. The caller at 0x578AFC ignores eax after the
  * call, so the port returns void.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_runtime.hpp"
 #include "game/states/CGameState.hpp"
@@ -12,8 +13,8 @@
 #include "game/states/lobby/LobbyPreviewRefresh.hpp"
 
 namespace {
-constexpr uintptr_t kRunningStateFromType = 0x00651678; /* RTTI type descriptor of CGameState (the source) */
-constexpr uintptr_t kLobbySettingsToType = 0x006525E0;  /* RTTI type descriptor of CStateLobbyGameSettings (the target) */
+const uintptr_t kRunningStateFromType = EXE_ADDRESS(0x00651678); /* RTTI type descriptor of CGameState (the source) */
+const uintptr_t kLobbySettingsToType = EXE_ADDRESS(0x006525E0);  /* RTTI type descriptor of CStateLobbyGameSettings (the target) */
 }
 
 namespace game::states::lobby {

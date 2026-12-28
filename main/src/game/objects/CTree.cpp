@@ -9,6 +9,7 @@
  * game/objects/CTree.cpp - the class word (0x412C30), the scalar deleting destructor (0x412C40) and the destructor helper (0x412C60)
  * of CTree (CTree.hpp).
  */
+#include "engine/ExeImage.hpp"
 #include "UnwindGuard.hpp"
 #include "s4.h"
 #include "game/persistence/EntityLoad.hpp"
@@ -26,7 +27,7 @@
 
 namespace game::simulation {
 
-#define TREE_VTBL        ((void *)0x005C2E44)                 /* CTree */
+#define TREE_VTBL        ((void *)EXE_ADDRESS(0x005C2E44))                 /* CTree */
 
 /* 0x412C30 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CTree::ClassWord()

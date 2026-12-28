@@ -52,7 +52,7 @@ const uint32_t kCastByte67Offset = 0x67;
 void *AsAnimatedEntity(void *object)
 {
     return msvc6::RTDynamicCast(
-        object, 0, game::RttiTypes::IEntity(), reinterpret_cast<const void *>(0x00626AF0), 0);
+        object, 0, game::RttiTypes::IEntity(), reinterpret_cast<const void *>(EXE_ADDRESS(0x00626AF0)), 0);
 }
 
 /* the cell index y * Size() + x, in 32-bit unsigned arithmetic like the original's imul and add */
@@ -106,21 +106,21 @@ static_assert(sizeof(SecondaryPropertyRow) == 0x08, "SecondaryPropertyRow size")
 static_assert(offsetof(SecondaryPropertyRow, value) == 0x04, "SecondaryPropertyRow::value");
 
 /* the first row of the property table (0x665500) and of the second table (0x6657D0) */
-PropertyRow *PropertyRows() { return reinterpret_cast<PropertyRow *>(0x00665500u); }
-SecondaryPropertyRow *SecondaryPropertyRows() { return reinterpret_cast<SecondaryPropertyRow *>(0x006657D0u); }
+PropertyRow *PropertyRows() { return reinterpret_cast<PropertyRow *>(EXE_ADDRESS(0x00665500u)); }
+SecondaryPropertyRow *SecondaryPropertyRows() { return reinterpret_cast<SecondaryPropertyRow *>(EXE_ADDRESS(0x006657D0u)); }
 /* the 4-byte entries of the table at 0x9A4692, indexed by a byte distance of 4 * index (the original's form) */
-const uint16_t &WarMapEntityWordAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(0x009A4692u + index * 4u); }
+const uint16_t &WarMapEntityWordAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x009A4692u) + index * 4u); }
 
 /* _strnicmp of the game's C runtime import (the slot at 0x5C1614, cdecl) */
 int StrNiCmp(const char *a, const char *b, size_t count)
 {
-    return ((int(CC_CDECL *)(const char *, const char *, size_t))IAT_PTR(0x005C1614u))(a, b, count);
+    return ((int(CC_CDECL *)(const char *, const char *, size_t))IAT_PTR(EXE_ADDRESS(0x005C1614u)))(a, b, count);
 }
 
 /* 0x581450 (thiscall on the global string at 0x7B8E90, one argument: the text; ret 4): the original's string store, still called */
 void LogLine(const char *text)
 {
-    ((void(CC_THISCALL *)(void *, const char *))0x00581450u)(&game::trace::TraceText::Current(), text);
+    ((void(CC_THISCALL *)(void *, const char *))EXE_ADDRESS(0x00581450u))(&game::trace::TraceText::Current(), text);
 }
 
 } /* namespace */
@@ -603,7 +603,7 @@ uint32_t CellProperty::LookupRowByTag(uint8_t tag)
                 if (static_cast<int32_t>(row->cycleLength) > 0) {
                     char buffer[0x400];
                     __builtin_memset(buffer, 0, sizeof buffer);
-                    ((int(CC_CDECL *)(char *, size_t, const char *, ...))IAT_PTR(0x005C1770u))(
+                    ((int(CC_CDECL *)(char *, size_t, const char *, ...))IAT_PTR(EXE_ADDRESS(0x005C1770u)))(
                         buffer, 0x3FFu, "%s (%i)", row->name, counter);
                     LogLine(buffer);
                 } else {
@@ -630,7 +630,7 @@ uint32_t CellProperty::LookupRowByTag(uint8_t tag)
         if (second->tag == tag) {
             uint8_t *manager = GameScriptManagerPointer();
             void *receiver = *reinterpret_cast<void **>(manager + 0x0C);
-            ((void(CC_THISCALL *)(void *, uint32_t))0x0047F3A0u)(receiver, second->value);
+            ((void(CC_THISCALL *)(void *, uint32_t))EXE_ADDRESS(0x0047F3A0u))(receiver, second->value);
             return 0;
         }
         if (second[1].value == 0) {

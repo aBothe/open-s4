@@ -1,4 +1,5 @@
 /* UnownedSweep10.cpp - original functions of S4_Main.exe that no class owns (sweep 10); see UnownedSweep10.hpp */
+#include "engine/ExeImage.hpp"
 #include "game/UnownedSweep10.hpp"
 
 namespace game {
@@ -8,7 +9,7 @@ namespace {
 
 /* 0x5AFEF6 (cdecl, one argument: the block; ret 0; returns eax of its own free call): the game's operator delete wrapper */
 using BlockDeleteFn = uint32_t(CC_CDECL *)(void *);
-constexpr uintptr_t kBlockDeleteAddress = 0x005AFEF6;
+const uintptr_t kBlockDeleteAddress = EXE_ADDRESS(0x005AFEF6);
 
 /* Reads or writes the dword at a byte offset of an object whose type is not known yet. */
 uint32_t &DwordAt(void *object, uintptr_t offset)

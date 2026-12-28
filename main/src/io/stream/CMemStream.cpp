@@ -8,6 +8,7 @@
 /*
  * CMemStream.cpp - the buffered memory stream of the save files; see CMemStream.hpp.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "io/FileCommon.hpp"
 #include "CS4InvalidMapException.hpp"
@@ -20,7 +21,7 @@ using io::stream::CMemStream;
 namespace io {
 namespace stream {
 
-#define STREAM_VTABLE ((void *)0x005C1E90)
+#define STREAM_VTABLE ((void *)EXE_ADDRESS(0x005C1E90))
 #define STREAM_DEFAULT_BYTES ((void *)&CMemStream::DiscardBytes)  /* was 0x408400 */
 #define STREAM_DEFAULT_DWORD ((void *)&CMemStream::DiscardDword)  /* was 0x408450 */
 #define LIB_FREE           msvc6::OperatorDelete

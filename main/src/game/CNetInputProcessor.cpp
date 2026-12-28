@@ -4,6 +4,7 @@
  *        dispatch, virtual slot 0 of that vtable (Process, 0x004B7BB0).
  */
 
+#include "engine/ExeImage.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
@@ -54,7 +55,7 @@ static_assert(sizeof(LocalCommand) == 0x18, "LocalCommand is six dwords");
 
 const void *LocalCommandVtable()
 {
-    return reinterpret_cast<const void *>(static_cast<uintptr_t>(0x005C2524u));
+    return reinterpret_cast<const void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C2524u)));
 }
 
 /* the vtable of an object (virtual slot k is the dword at k * 4) */
@@ -92,7 +93,7 @@ void *RoleCast(const ObjectBase *obj, const void *dst)
 /* 0x4B87D0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void CNetInputProcessor::SetVtableOnly()
 {
-    StoreVtable<kVtable>(reinterpret_cast<void *>(kInstance));
+    StoreVtable(reinterpret_cast<void *>(kInstance), reinterpret_cast<const void *>(kVtable));
 }
 
 /* 0x4B7BB0 (virtual slot 0; thiscall, one stack argument: the CEvn_Logic command; ret 4). The sync trace line is written
@@ -109,7 +110,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
 
     /* the trace line 0x65153C (the original writes the record inline into the sync ring 0x65D588) */
     if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
-        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(0x0065153Cu));
+        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0065153Cu)));
         entry->a = type;
         entry->b = sender;
         entry->c = wParam;
@@ -210,7 +211,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::VehicleWithField14Bit2000000(wParam);
         if (obj == nullptr)
             break;
-        void *cast = DynamicCast(obj, game::RttiTypes::CVehicle(), reinterpret_cast<const void *>(0x0062C220u));
+        void *cast = DynamicCast(obj, game::RttiTypes::CVehicle(), reinterpret_cast<const void *>(EXE_ADDRESS(0x0062C220u)));
         if (cast != nullptr)
             reinterpret_cast<game::simulation::CCatapult *>(cast)->AcquireTarget();
         break;
@@ -408,7 +409,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr)
             break;
-        void *cast = RoleCast(obj, reinterpret_cast<const void *>(0x006288C0u));
+        void *cast = RoleCast(obj, reinterpret_cast<const void *>(EXE_ADDRESS(0x006288C0u)));
         if (cast != nullptr)
             static_cast<game::roles::buildings::CStorageBuildingRole *>(cast)->SetKeyState(wParam & 0xFFFFu, lParam);
         break;
@@ -422,7 +423,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             if (cell != nullptr)
                 static_cast<game::ecosector::CEcoSector *>(cell)->AddToBytes358(wParam & 0xFFFFu, lParam);
         } else {
-            void *cast = RoleCast(obj, reinterpret_cast<const void *>(0x00628878u));
+            void *cast = RoleCast(obj, reinterpret_cast<const void *>(EXE_ADDRESS(0x00628878u)));
             if (cast != nullptr)
                 static_cast<game::roles::buildings::CDarkTempleRole *>(cast)->UpdateCounter(
                     static_cast<int32_t>(wParam & 0xFFFFu), static_cast<int32_t>(lParam));
@@ -446,7 +447,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             break;
         if (obj->HasFlag(game::simulation::ObjectFlags::OutOfAction) || obj->Player() != sender)
             break;
-        if (DynamicCast(obj, game::RttiTypes::CVehicle(), reinterpret_cast<const void *>(0x0062C1B0u)) == nullptr)
+        if (DynamicCast(obj, game::RttiTypes::CVehicle(), reinterpret_cast<const void *>(EXE_ADDRESS(0x0062C1B0u))) == nullptr)
             break;
         const uint32_t pos = PackedPosOf(obj);
         const uint32_t x = pos & 0xFFFFu;

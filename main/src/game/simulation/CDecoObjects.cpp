@@ -14,6 +14,7 @@
  *   functions' call sites and the deco save.
  */
 
+#include "engine/ExeImage.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -65,7 +66,7 @@ void game::simulation::CDecoObjects::ClearCells()
 }
 
 /* 0x4100E0 (thiscall on the deco manager, no arguments; ret 0): the ObjectInfo.xml loader, LoadObjectInfo (CDecoObjects_LoadObjectInfo.cpp) */
-#define LoadObjectInfoXml ((void (CC_THISCALL *)(CDecoObjects *))0x004100E0u)
+#define LoadObjectInfoXml ((void (CC_THISCALL *)(CDecoObjects *))EXE_ADDRESS(0x004100E0u))
 
 /* 0x40EAC0 (thiscall, no arguments; ret 0). The listing: al = isObjectInfoLoaded; when it is 0 the call 0x4100E0 (thiscall on this, the
    ObjectInfo.xml loader, not rebuilt; its SEH frame is kept by the original, not reproduced here); then isObjectInfoLoaded = 1. */
@@ -182,8 +183,8 @@ namespace {
 
 /* The ring tables of the game: the offset pairs at 0x66E6EC (dx at +4k, dy at +4k+1, signed bytes) and the 16-bit range words
    at 0x66E5BC (one per index, 4-byte stride). Both are read by 0x40E730, 0x40EB20 and 0x40ECA0 in the same way. */
-constexpr uintptr_t kRingOffsets = 0x0066E6EC;
-constexpr uintptr_t kRangeWords = 0x0066E5BC;
+const uintptr_t kRingOffsets = EXE_ADDRESS(0x0066E6EC);
+const uintptr_t kRangeWords = EXE_ADDRESS(0x0066E5BC);
 /* the full ring of the pile walks: 100 entries (0x66E6EC up to 0x66E87C) */
 constexpr uint32_t kFullRingCount = 100;
 

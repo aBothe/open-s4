@@ -8,6 +8,7 @@
 /*
  * CStateAOSplash.cpp - CStateAOSplash, the Add-On start screen shown before the add-on's menus (dialog 8)
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/SStartScreens.hpp"
 #include "util/SAppGlobals.hpp"
@@ -42,7 +43,7 @@ CGameState *CC_CDECL CStateAOSplash::Create(int param) { return new CStateAOSpla
 CStateAOSplash::CStateAOSplash(int param)
 {
     /* the game's vtable 0x005D8970 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005D8970;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D8970);
     SetGuiModeIfNeeded();
     ::GuiRefreshAddOnPicture::PictureIndex() = param;
     Open();

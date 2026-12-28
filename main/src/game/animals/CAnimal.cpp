@@ -11,6 +11,7 @@
 /*
  * CAnimal.cpp - CAnimal (CAnimal.hpp): the constructor 0x413310, and the kind table count 0x586050.
  */
+#include "engine/ExeImage.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
@@ -35,7 +36,7 @@ using game::simulation::ObjectFlags;
 namespace game {
 namespace animals {
 
-#define ANIMAL_VTBL   ((void *)0x005C2F90)
+#define ANIMAL_VTBL   ((void *)EXE_ADDRESS(0x005C2F90))
 
 /* 0x586050 (thiscall, one argument): (the entry at index of the table at +0x77C, minus 0x14) / 4 */
 uint32_t KindTableCount(void *obj, int index)
@@ -140,7 +141,7 @@ static void AppendTask(CAnimal *animal, const game::tasks::CEntityTask *task)
 static game::tasks::CEntityTask MakeTask(uint8_t type, uint8_t value, uint16_t id)
 {
     game::tasks::CEntityTask t;
-    t.vtbl = (void *)0x005C3018;
+    t.vtbl = (void *)EXE_ADDRESS(0x005C3018);
     t.type = type;
     t.entity = 0;
     t.dir = 0xFF;
@@ -215,7 +216,7 @@ void AddKindTasks(CAnimal *animal, int kind)
 CAnimal *CAnimal::ConstructForLoad(msvc6::IStream &stream)
 {
     using RingFreeFn = void(CC_THISCALL *)(void *);
-    const auto freeRing = reinterpret_cast<RingFreeFn>(static_cast<uintptr_t>(0x00413DE0u));
+    const auto freeRing = reinterpret_cast<RingFreeFn>(static_cast<uintptr_t>(EXE_ADDRESS(0x00413DE0u)));
 
     game::simulation::MovingEntity::Read(&stream); /* 0x479D70 */
     msvc6::UnwindGuard onBaseThrow([this] { game::simulation::MovingEntity::Destruct(); }); /* 0x479CD0 */

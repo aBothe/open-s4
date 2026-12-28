@@ -7,6 +7,7 @@
  */
 
 /* CWalkingNormal.cpp - CWalkingNormal (CWalking.hpp): 0x524D90 */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/movement/CWalkingNormal.hpp"
 
@@ -16,7 +17,7 @@ namespace movement {
 /* 0x524D90 (thiscall, one argument): the walker of the normal kind (RTTI CWalkingNormal, vtable 0x5F93C8); kind 0, the int at +0x34 is arg */
 CWalking *CWalkingNormal::Construct(CWalking *self, int arg)
 {
-    return CWalking::Init(self, (void *)0x005F93C8, 0, arg);
+    return CWalking::Init(self, (void *)EXE_ADDRESS(0x005F93C8), 0, arg);
 }
 
 /* 0x524DD0 (thiscall, one argument): the deleting destructor of CWalkingNormal (vtable 0x5F93C8). It runs the base

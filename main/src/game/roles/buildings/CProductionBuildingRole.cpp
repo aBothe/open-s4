@@ -428,8 +428,8 @@ struct ItemPair {
 static_assert(sizeof(ItemPair) == 2, "ItemPair is two bytes");
 
 /* the pairs of list B start at 0x794ACC and the pairs of list A at 0x794AD6 (fixed bases, as the original writes them) */
-constexpr uint32_t kPairsListB = 0x00794ACCu;
-constexpr uint32_t kPairsListA = 0x00794AD6u;
+const uint32_t kPairsListB = EXE_ADDRESS(0x00794ACCu);
+const uint32_t kPairsListA = EXE_ADDRESS(0x00794AD6u);
 
 /* the virtual slots 10 and 15 of each listed object, stored as pairs from the base (slot 10 first, as the original calls) */
 void StoreItemPairs(const uint16_t *begin, const uint16_t *end, ItemPair *pairs)
@@ -525,7 +525,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::Ob
         if (ready) {
             const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
             StepRecord rec{};
-            rec.vtbl = reinterpret_cast<const void *>(0x005C2524u);
+            rec.vtbl = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C2524u));
             rec.type = 3;
             rec.value = *valueSource;
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
@@ -797,7 +797,7 @@ game::roles::buildings::CProductionBuildingRole *game::roles::buildings::CProduc
         listCEnd = nullptr;
         listCCap = nullptr;
     });
-    vtable = reinterpret_cast<void *>(0x005C4DACu);
+    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C4DACu));
 
     unsigned version = 0;
     stream >> (&version);

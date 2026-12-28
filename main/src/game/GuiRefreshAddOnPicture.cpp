@@ -19,6 +19,7 @@
  *   the name string is released (ReleaseShared) on both paths.
  * The original's exception frame has the release of the name as its only cleanup: an UnwindGuard does it here.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshAddOnPicture.hpp"
 #include "UnwindGuard.hpp"
@@ -41,7 +42,7 @@ namespace {
 uint8_t &SpeechStarted() { return game::states::addons::CStateAOSplash::EscFlag(); }
 
 /* the error dialog procedure (0x53EF70) */
-GuiDialogProc ErrorDialogProc() { return reinterpret_cast<GuiDialogProc>(static_cast<uintptr_t>(0x0053EF70u)); }
+GuiDialogProc ErrorDialogProc() { return reinterpret_cast<GuiDialogProc>(static_cast<uintptr_t>(EXE_ADDRESS(0x0053EF70u))); }
 
 /* the first switch: the image of dialog 8 and the text of the picture index (idx = index + 1). Other values change nothing. */
 void SetPictureImageAndText(uint32_t idx)
@@ -94,7 +95,7 @@ void CC_CDECL S4R_RefreshAddOnPicture(void)
     const uint32_t idx = static_cast<uint32_t>(::GuiRefreshAddOnPicture::PictureIndex()) + 1u;
     const int number = idx <= 10u ? SpeechNumber(idx) : 0;
     if (idx <= 10u && number != 0) {
-        crt_snprintf(buf, 0xFF, util::StaticStringAt(0x00A0A520).CStr(), number);
+        crt_snprintf(buf, 0xFF, util::StaticStringAt(EXE_ADDRESS(0x00A0A520)).CStr(), number);
     } else {
         crt_sprintf(buf, "Snd\\Campaign\\ao_picture4V.mp3");
     }

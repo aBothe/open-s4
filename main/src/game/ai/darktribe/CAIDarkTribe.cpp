@@ -37,6 +37,7 @@
  */
 
 /* game/ai/CAIDarkTribe.cpp - CAIDarkTribe */
+#include "engine/ExeImage.hpp"
 #include "game/CDarkTribe.hpp"
 #include "s4.h"
 #include "game/GoalFinder.hpp"
@@ -491,7 +492,7 @@ void CAIDarkTribe::BaseReset()
  * here (nothing in this path throws), so the port has no exception frame. */
 void CAIDarkTribe::Teardown()
 {
-    vptr = 0x005F5790;
+    vptr = EXE_ADDRESS(0x005F5790);
     BaseReset();
     Current() = nullptr;
 
@@ -1176,10 +1177,10 @@ uint64_t CAIDarkTribe::Slot6(int32_t x, int32_t y, uint32_t flagArg)
 void CAIDarkTribe::RequestManakopterHall()
 {
     /* the unnamed per-player tables: a limit (0x72C22C) and the timer origin (0x72C250), dwords by player */
-    static const int32_t *const kHallLimit = reinterpret_cast<const int32_t *>(0x0072C22C);
-    static const uint32_t *const kHallOrigin = reinterpret_cast<const uint32_t *>(0x0072C250);
+    static const int32_t *const kHallLimit = reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x0072C22C));
+    static const uint32_t *const kHallOrigin = reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0072C250));
     /* the player records: a pointer table indexed by 95 * player (AIPlayerRecordSlot, 0x805F50) */
-    static const uint8_t *const *const kPlayerRecords = reinterpret_cast<const uint8_t *const *>(0x00805F50);
+    static const uint8_t *const *const kPlayerRecords = reinterpret_cast<const uint8_t *const *>(EXE_ADDRESS(0x00805F50));
 
     const uint32_t p = *reinterpret_cast<const uint32_t *>(&player);
     if (kHallLimit[p] <= 0)
@@ -1546,7 +1547,7 @@ void CAIDarkTribe::Start()
 CAIDarkTribe *CAIDarkTribe::Construct(uint32_t playerArg)
 {
     const uint8_t playerByte = static_cast<uint8_t>(playerArg);
-    vptr = 0x005F57B0u;
+    vptr = EXE_ADDRESS(0x005F57B0u);
     records.alloc = playerByte;
     records.first = nullptr;
     records.last = nullptr;
@@ -1569,7 +1570,7 @@ CAIDarkTribe *CAIDarkTribe::Construct(uint32_t playerArg)
     for (size_t i = offsetof(CAIDarkTribe, player); i < offsetof(CAIDarkTribe, cellWords); ++i)
         reinterpret_cast<uint8_t *>(this)[i] = 0;
 
-    vptr = 0x005F5790u;
+    vptr = EXE_ADDRESS(0x005F5790u);
     width = game::map::Landscape::Get().Size() >> 4;
     height = game::map::Landscape::Get().Size() >> 4;
     threshold = 1;

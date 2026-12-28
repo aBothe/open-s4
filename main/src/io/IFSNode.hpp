@@ -16,7 +16,7 @@ struct IFSNode {
 };
 }
 
-#define VTBL_IFSNode ((const void *)0x005C1B48)
+#define VTBL_IFSNode ((const void *)EXE_ADDRESS(0x005C1B48))
 
 /* hook thunk of the member above */
 io::IFSNode *CC_THISCALL S4R_IFSNode_ScalarDeleting(io::IFSNode *self, uint8_t flags); /* 0x403AE0 */

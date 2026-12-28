@@ -19,6 +19,7 @@
  * scroll handlers (0xB69/0xB6A) are mirrored from the Mission CD 2 briefing.
  * NOTE: the original's InitDialog sets no mission picture (no SetImages anywhere in this class's code): see InitDialog.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "resources/CTextManager.hpp"
@@ -79,7 +80,7 @@ using msvc6::MsvcWString;
 
 /* the text ids of the Mission CD 3 campaigns: for each campaign four fields (subtitle, text, picture text, title), 4 missions.
    Field f of campaign k: 0x6535EC + 0x40 * k + 0x10 * f, one id per mission. */
-#define XMD3B_TEXT_TABLE(k, f) ((const int *)(0x006535EC + 0x40 * (k) + 0x10 * (f)))
+#define XMD3B_TEXT_TABLE(k, f) ((const int *)(EXE_ADDRESS(0x006535EC) + 0x40 * (k) + 0x10 * (f)))
 
 /* 0x4DE3A0: the state factory (cdecl, one parameter) */
 CGameState *CC_CDECL CStateXMD3Briefing::Create(int param) { return new CStateXMD3Briefing(param); }
@@ -182,7 +183,7 @@ static void StartPreloadedMission3(int campaign, int mission)
 CStateXMD3Briefing::CStateXMD3Briefing(int param)
 {
     /* the game's vtable 0x005DA740 replaces the compiled one (see CStateMDBriefing.cpp) */
-    *(void **)this = (void *)0x005DA740;
+    *(void **)this = (void *)EXE_ADDRESS(0x005DA740);
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
     ::addons::CMissionCD3::Current()->ShowStartScreen(XMD3B_DLG, (int)(uintptr_t)XMD3B_PROC);

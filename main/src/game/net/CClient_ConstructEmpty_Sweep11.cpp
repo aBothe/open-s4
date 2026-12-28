@@ -15,7 +15,7 @@ CClient *CClient::ConstructEmpty()
     f14 = 0;
     f18 = 0;
     f1c = 0xFFFFFFFFu;
-    StoreVtable<kVtable>(this);
+    StoreVtable(this, reinterpret_cast<const void *>(kVtable));
     return this;
 }
 

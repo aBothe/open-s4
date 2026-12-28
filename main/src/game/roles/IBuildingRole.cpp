@@ -247,7 +247,7 @@ void __attribute__((noinline)) ThrowRoleVersion()
 {
     struct {
         const void *vptr;
-    } exc = {reinterpret_cast<const void *>(0x005C1B88u)};
+    } exc = {reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1B88u))};
     CXX_THROW_CALL(&exc, engine::bbsupport::CBBException::ThrowInfo());
     for (;;) {
     } /* not reached: the throw call does not return */
@@ -897,7 +897,7 @@ void IBuildingRole::ApplyKind(int kind)
 {
     game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
     const uint32_t race = static_cast<uint32_t>(owner->Race());
-    const uint32_t entryAddress = 0x006E2E68u + 36u * (race * 47u + static_cast<uint32_t>(kind));
+    const uint32_t entryAddress = EXE_ADDRESS(0x006E2E68u) + 36u * (race * 47u + static_cast<uint32_t>(kind));
     const KindEntry &entry = *reinterpret_cast<const KindEntry *>(static_cast<uintptr_t>(entryAddress));
 
     if (entry.count > 0) {
@@ -1031,7 +1031,7 @@ CC_THISCALL game::roles::IBuildingRole *S4R_IBuildingRole_ScalarDeleting(game::r
 /* 0x41E7C0 (thiscall, no arguments; ret 0): the constructor body of the interface, which stores the vptr only */
 void game::roles::IBuildingRole::SetVtableOnly()
 {
-    StoreVtable<game::roles::IBuildingRole::kVtable>(this);
+    StoreVtable(this, reinterpret_cast<const void *>(game::roles::IBuildingRole::kVtable));
 }
 
 CC_THISCALL void S4R_IBuildingRole_SetVtableOnly(game::roles::IBuildingRole *self)

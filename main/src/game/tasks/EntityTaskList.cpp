@@ -9,6 +9,7 @@
    settler base). Checked: checkrets 0 mismatches; romans1 identical with the three hooks skipped (6 of 6), and the run with them
    installed goes through; random-map runs through (27 throw lines as before). */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/tasks/EntityTaskNode.hpp"
@@ -20,13 +21,13 @@ namespace game::tasks {
 static EntityTaskNode *AllocateNode()
 {
     using AllocFn = void *(CC_CDECL *)(size_t);
-    return static_cast<EntityTaskNode *>(reinterpret_cast<AllocFn>(0x005B0242)(sizeof(EntityTaskNode)));
+    return static_cast<EntityTaskNode *>(reinterpret_cast<AllocFn>(EXE_ADDRESS(0x005B0242))(sizeof(EntityTaskNode)));
 }
 
 static void FreeNode(EntityTaskNode *node)
 {
     using FreeFn = void(CC_CDECL *)(void *);
-    reinterpret_cast<FreeFn>(0x005AFEF6)(node);
+    reinterpret_cast<FreeFn>(EXE_ADDRESS(0x005AFEF6))(node);
 }
 
 /* 0x447470 */

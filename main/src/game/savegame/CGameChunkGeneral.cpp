@@ -17,6 +17,7 @@
  *    are whatever was on the stack. Here it is cleared (zeros).
  *  - the object is cleared before it is filled; the original's padding bytes are not written anyway.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/savegame/GeneralEntry.hpp"
@@ -32,8 +33,8 @@ using game::savegame::GeneralEntry;
 using msvc6::MsvcString;
 using msvc6::MsvcTm;
 
-#define DATE_TABLE_DAY ((const char *)0x00653F24)      /* the month names of the day-first form, 6 bytes each */
-#define DATE_TABLE_EN  ((const char *)0x00653EDC)      /* the month names of the 12-hour form */
+#define DATE_TABLE_DAY ((const char *)EXE_ADDRESS(0x00653F24))      /* the month names of the day-first form, 6 bytes each */
+#define DATE_TABLE_EN  ((const char *)EXE_ADDRESS(0x00653EDC))      /* the month names of the 12-hour form */
 
 /* ---------- the CRC helpers (0x407F80, 0x407F30, 0x407EF0) ---------- */
 
@@ -225,7 +226,7 @@ uint32_t CGameChunkGeneral::Load(void *s)
     }
     if (version < 1 || version > 8) {
         /* the original's error: the log line (3, 0x62675C), then the exception object (its vptr 0x5C1B88) thrown */
-        BBSupportTracePrintF(3, reinterpret_cast<const char *>(0x0062675C));
+        BBSupportTracePrintF(3, reinterpret_cast<const char *>(EXE_ADDRESS(0x0062675C)));
         alignas(8) uint8_t exception[0x10] = {};
         reinterpret_cast<CS4InvalidMapException *>(exception)->SetVtableOnlyReturnThis();
         msvc6::CxxThrowException(exception,

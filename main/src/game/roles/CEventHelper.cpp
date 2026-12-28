@@ -7,6 +7,7 @@
  */
 
 /* CEventHelper.cpp - CEventHelper (CEventHelper.hpp, a guess): 0x452E80 (Take) */
+#include "engine/ExeImage.hpp"
 #include "game/objects/CFerryShip.hpp"
 #include "s4.h"
 #include "game/RttiTypes.hpp"
@@ -26,7 +27,7 @@ namespace {
 
 /* the original's __RTDynamicCast import and the ferry ship type descriptors (the same cast as CFerrySearch::Find) */
 #define HELPER_RTDYNAMICCAST msvc6::RTDynamicCast
-static inline const void * HelperDstType() { return reinterpret_cast<const void *>(0x0062A028); }
+static inline const void * HelperDstType() { return reinterpret_cast<const void *>(EXE_ADDRESS(0x0062A028)); }
 
 }
 

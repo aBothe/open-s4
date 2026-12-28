@@ -89,8 +89,8 @@ int32_t CC_THISCALL S4R_CConfigVar_SetCellRaw(config::CConfigVar *self, int32_t 
 int64_t CC_THISCALL S4R_CConfigVarFloat_GetCellAsInt(config::CConfigVar *self);                   /* 0x599780: fld [ecx+8]; jmp _ftol */
 float CC_THISCALL S4R_CConfigVarFloat_GetCell(config::CConfigVar *self);                          /* 0x599790: fld [ecx+8]; ret */
 void CC_THISCALL S4R_CConfigVarFloat_SetCellFromInt(config::CConfigVar *self, int32_t v);         /* 0x5997A0: fild v; fstp [ecx+8]; ret 4 */
-#define VTBL_StaticConfigVarInt ((const void *)0x005C6E78) /* CStaticConfigVarInt (CConfigVar<int>) */
-#define VTBL_ConfigVarBase      ((const void *)0x00604F5C) /* base class during construction */
-#define VTBL_ConfigVar          ((const void *)0x005C5A40) /* CConfigVar: set by the destructor */
+#define VTBL_StaticConfigVarInt ((const void *)EXE_ADDRESS(0x005C6E78)) /* CStaticConfigVarInt (CConfigVar<int>) */
+#define VTBL_ConfigVarBase      ((const void *)EXE_ADDRESS(0x00604F5C)) /* base class during construction */
+#define VTBL_ConfigVar          ((const void *)EXE_ADDRESS(0x005C5A40)) /* CConfigVar: set by the destructor */
 
 #endif

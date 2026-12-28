@@ -76,7 +76,7 @@ bool CC_STDCALL ChangeVolume(void *, unsigned id, int volume) { return Sound().C
 bool CC_STDCALL ChangePan(void *, unsigned id, int pan) { return Sound().ChangePan(id, pan); }
 int CC_STDCALL GetVolume(void *, unsigned id) { return Sound().GetVolume(id); }
 
-constexpr uintptr_t kFirstSlot = 0x005C17FC;
+const uintptr_t kFirstSlot = EXE_ADDRESS(0x005C17FC);
 constexpr unsigned kSlotCount = 28;
 
 } // namespace

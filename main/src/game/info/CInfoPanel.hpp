@@ -12,11 +12,11 @@ public:
     /* 0x007943A0: the count of the entries (signed), read on every pass of the info panel */
     static int32_t &EntryCount() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007943A0)); }
     /* 0x007943A8 + 8i: the kind of entry i (the first dword of its pair; the low word goes into the event 0x13A4) */
-    static int32_t &EntryKind(uint32_t index) { return GAME_VAR(int32_t, 0x007943A8u + 8u * index); }
+    static int32_t &EntryKind(uint32_t index) { return GAME_VAR(int32_t, EXE_ADDRESS(0x007943A8u) + 8u * index); }
     /* 0x007943AC + 8i: the value of entry i (the second dword of its pair; the slider of the entry shows it) */
-    static int32_t &EntryValue(uint32_t index) { return GAME_VAR(int32_t, 0x007943ACu + 8u * index); }
+    static int32_t &EntryValue(uint32_t index) { return GAME_VAR(int32_t, EXE_ADDRESS(0x007943ACu) + 8u * index); }
     /* +0x793FC0 (guess): a table of 16-byte records; bytes +0, +1 and +2 of a record are read as signed values. */
-    static constexpr uint32_t kRecordTable = 0x00793FC0;
+    static inline const uint32_t kRecordTable = EXE_ADDRESS(0x00793FC0);
 
     /* 0x554A50, 0x555E70, 0x557D70, 0x559270, 0x55A5C0 all call this (cdecl, index and blank as the arguments of their thunks):
        three signed bytes of record 'index' (all zero when blank is set) are written as "%u" into the controls
@@ -49,14 +49,14 @@ public:
         int32_t ctrlB;     /* +4: gets the value B */
         int32_t imageCtrl; /* +8: gets the image */
 
-        static const CountRowControls &At(int32_t k) { return reinterpret_cast<const CountRowControls *>(0x006019F4)[k]; }
+        static const CountRowControls &At(int32_t k) { return reinterpret_cast<const CountRowControls *>(EXE_ADDRESS(0x006019F4))[k]; }
     };
     /* the value row k of the seven count rows at 0x7949B8 + 12k: the stat index, value A and value B (the names are guesses from the reads) */
     struct CountRow {
         int32_t index;  /* +0: the stat index (the first word) */
         int32_t firstValue; /* +4 */
         int32_t secondValue; /* +8 */
-        static CountRow &At(int32_t k) { return reinterpret_cast<CountRow *>(0x007949B8)[k]; }
+        static CountRow &At(int32_t k) { return reinterpret_cast<CountRow *>(EXE_ADDRESS(0x007949B8))[k]; }
     };
     static_assert(sizeof(CountRow) == 12, "CountRow is a 12-byte row");
     static_assert(offsetof(CountRow, secondValue) == 8, "CountRow::secondValue");

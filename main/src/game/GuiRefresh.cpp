@@ -1,6 +1,7 @@
 /* game/GuiRefresh.cpp - GUI refresh functions of the game screens (see GuiRefresh.hpp). Free functions: no class is known as their
    owner. The dialogs are guesses from the controls they change: 0x2B and 0x2F for the number labels, 0x32 for the selection list. The
    current dialog (0x7B774C) is CStateMainMenu::CurrentDialog. The GUI engine is GuiEngine2 (IGuiEngine); texts come from CTextManager. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefresh.hpp"
 #include "game/GuiStrings.hpp"
@@ -24,7 +25,7 @@ namespace {
 int ExchangeMode() { return static_cast<int>(game::info::CInfoExchangeInt::Instance().exchangeFlag); }
 
 /* the text of control 0x8E3 of dialog 2 (the string at 0x660AA4 of the read-only data; the text itself is not decoded here) */
-const char *Dialog2Control8E3Text() { return reinterpret_cast<const char *>(0x00660AA4); }
+const char *Dialog2Control8E3Text() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660AA4)); }
 
 /* the signed count bytes shown by 0x54CE70 on the controls 0xEA..0xF0. The names come from the control each one is shown on; the
    meaning of the counts is not known. */
@@ -38,22 +39,22 @@ int8_t CountLabelF0() { return GAME_VAR(int8_t, EXE_ADDRESS(0x00794A1B)); }
 
 /* the counts of dialog 0x30 (0x54A790): three rows of three signed bytes, then the signed flag byte of control 0x9F and the unsigned
    dword of control 0xA7. The three groups are named by their place in a row; the meaning is not known. */
-int8_t Dialog30CountFirst(int row) { return GAME_VAR(int8_t, 0x007940F8 + row); }
-int8_t Dialog30CountSecond(int row) { return GAME_VAR(int8_t, 0x007940FB + row); }
-int8_t Dialog30CountThird(int row) { return GAME_VAR(int8_t, 0x007940FE + row); }
+int8_t Dialog30CountFirst(int row) { return GAME_VAR(int8_t, EXE_ADDRESS(0x007940F8) + row); }
+int8_t Dialog30CountSecond(int row) { return GAME_VAR(int8_t, EXE_ADDRESS(0x007940FB) + row); }
+int8_t Dialog30CountThird(int row) { return GAME_VAR(int8_t, EXE_ADDRESS(0x007940FE) + row); }
 int8_t Dialog30CountFlag() { return GAME_VAR(int8_t, EXE_ADDRESS(0x00794101)); }
 uint32_t Dialog30Total() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794104)); }
 
 /* the control ids of the three groups of dialog 0x30: 8-byte entries of read-only data (row i at +8 i); the first dword is the control id */
-const int32_t *Dialog30ControlsFirst() { return reinterpret_cast<const int32_t *>(0x005FFB54); }
-const int32_t *Dialog30ControlsSecond() { return reinterpret_cast<const int32_t *>(0x005FFB6C); }
-const int32_t *Dialog30ControlsThird() { return reinterpret_cast<const int32_t *>(0x005FFB84); }
+const int32_t *Dialog30ControlsFirst() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x005FFB54)); }
+const int32_t *Dialog30ControlsSecond() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x005FFB6C)); }
+const int32_t *Dialog30ControlsThird() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x005FFB84)); }
 
 /* the busy flag of the selection list of dialog 0x32 (0xA17AA4): set while S4R_RefreshSelectionFlags runs */
 /* the 43 (index, flag) byte pairs of the selection list, from 0x794080 (the flag of pair k is at 0x794081 + 2k) */
-const int8_t *SelectionPairs() { return reinterpret_cast<const int8_t *>(0x00794080); }
+const int8_t *SelectionPairs() { return reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x00794080)); }
 /* the control id of each index of the selection list (dword table at 0xA17AA8) */
-const int32_t *SelectionControls() { return reinterpret_cast<const int32_t *>(0x00A17AA8); }
+const int32_t *SelectionControls() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x00A17AA8)); }
 
 } /* namespace */
 
@@ -182,7 +183,7 @@ static void SetCountTextOn(int dialog, int ctrl, int value)
 
 /* the control of a player's slot label: the table at 0x5FDD30 has rows of 0x2C bytes (11 dwords, one row per player of the nine); the
    first dword of the row is the control id */
-static const uintptr_t kSlotLabelTable = 0x005FDD30;
+static const uintptr_t kSlotLabelTable = EXE_ADDRESS(0x005FDD30);
 static int32_t SlotLabelControl(int32_t player) { return reinterpret_cast<const int32_t *>(kSlotLabelTable)[player * 11]; }
 
 /* the single-number label of 0x539320 (the original's block at 0x53945A): the text "player + 1" on the player's control with font template 1 */
@@ -327,10 +328,10 @@ struct SDialog1FSlot {
 static_assert(sizeof(SDialog1FSlot) == 8, "SDialog1FSlot");
 const int kDialog1FSlotCount = 36; /* the loop of the original: 0x794894 .. 0x7949B0 in steps of 8 */
 
-SDialog1FSlot *Dialog1FSlots() { return reinterpret_cast<SDialog1FSlot *>(0x00794890); }
+SDialog1FSlot *Dialog1FSlots() { return reinterpret_cast<SDialog1FSlot *>(EXE_ADDRESS(0x00794890)); }
 
 /* the control id of each slot (dword table 0x602894, read-only data of the exe) */
-const int32_t *Dialog1FControls() { return reinterpret_cast<const int32_t *>(0x00602894); }
+const int32_t *Dialog1FControls() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x00602894)); }
 
 } /* namespace */
 
@@ -384,7 +385,7 @@ struct SDialog1ERecord {
 static_assert(sizeof(SDialog1ERecord) == 0x18, "SDialog1ERecord");
 
 const int kDialog1ERecordCount = 6; /* 0x794110 .. 0x7941A0 */
-SDialog1ERecord *Dialog1ERecords() { return reinterpret_cast<SDialog1ERecord *>(0x00794110); }
+SDialog1ERecord *Dialog1ERecords() { return reinterpret_cast<SDialog1ERecord *>(EXE_ADDRESS(0x00794110)); }
 int32_t Dialog1ETotal() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007941A0)); }
 
 } /* namespace */
@@ -497,7 +498,7 @@ struct Dialog2CRowBinding {
 };
 
 /* the row at 0x794558 + 12 * index (the five rows are consecutive, 12 bytes apart: sizeof(GuiPercentRow)) */
-game::GuiPercentRow &Dialog2CRow(uint32_t index) { return GAME_VAR(game::GuiPercentRow, 0x00794558u + 12u * index); }
+game::GuiPercentRow &Dialog2CRow(uint32_t index) { return GAME_VAR(game::GuiPercentRow, EXE_ADDRESS(0x00794558u) + 12u * index); }
 
 const Dialog2CRowBinding kDialog2CRows[] = {
     {0, 0x5AF, 0x5B5}, {1, 0x5B0, 0x5B6}, {2, 0x5B1, 0x5B7},

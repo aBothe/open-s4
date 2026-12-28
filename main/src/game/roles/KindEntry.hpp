@@ -33,7 +33,7 @@ struct KindEntry {
     /* the record at index race * 47 + kind of the kind table; the table is zeroed by the loader before its trigger part */
     static KindEntry &At(uint32_t index)
     {
-        return reinterpret_cast<KindEntry *>(0x006E2E68u)[index];
+        return reinterpret_cast<KindEntry *>(EXE_ADDRESS(0x006E2E68u))[index];
     }
 };
 static_assert(sizeof(KindEntry) == 0x24, "KindEntry is 0x24 bytes");

@@ -5,6 +5,7 @@
  */
 
 /* game/info/CInfoPanel.cpp - the bodies of the functions listed in CInfoPanel.hpp. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/info/CInfoPanel.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -20,9 +21,9 @@ namespace {
 /* the count of the table (0x7943A0), read on every pass */
 
 /* the tables of 5 dwords (dialog 0x1A controls) and of the entries (controls), and the slider values of the entries */
-int32_t *ImageControls() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x0066173Cu)); }
-int32_t *TextControls() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x00661728u)); }
-int32_t *SliderValues() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x00A1823Cu)); }
+int32_t *ImageControls() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0066173Cu))); }
+int32_t *TextControls() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00661728u))); }
+int32_t *SliderValues() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00A1823Cu))); }
 
 /* GuiEngine2 GetSliderPosition (stdcall; this, dialog, control; returns the position) */
 int32_t GetSliderPosition(engine::IGuiEngine *engine, int32_t dialog, int32_t ctrl)
@@ -88,8 +89,8 @@ void CInfoPanel::RefreshTexts()
     }
     const char *const text = texts->GetText(0x7FA);
     engine::IGuiEngine::Current()->SetText(0x4D, 0x286, text);
-    engine::IGuiEngine::Current()->SetText(0x4D, 0x29E, reinterpret_cast<const char *>(static_cast<uintptr_t>(0x00661720u)));
-    engine::IGuiEngine::Current()->SetText(0x4D, 0x29F, reinterpret_cast<const char *>(static_cast<uintptr_t>(0x0066171Cu)));
+    engine::IGuiEngine::Current()->SetText(0x4D, 0x29E, reinterpret_cast<const char *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00661720u))));
+    engine::IGuiEngine::Current()->SetText(0x4D, 0x29F, reinterpret_cast<const char *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0066171Cu))));
 }
 
 namespace {
@@ -99,7 +100,7 @@ namespace {
 constexpr int32_t kCountRows = 7;
 int32_t TooltipTextId(int32_t index, uint32_t w)
 {
-    return *reinterpret_cast<const int32_t *>(0x006016A4u + 20u * static_cast<uint32_t>(index) + 4u * w);
+    return *reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x006016A4u) + 20u * static_cast<uint32_t>(index) + 4u * w);
 }
 
 } /* namespace */

@@ -14,6 +14,7 @@
  * Rebuilt too: SetupSettings 0x4D1300. Not rebuilt: slot 4 0x4D14C0 (original code, called by address); the GameSettings ctor 0x4CD0A0,
  * body 0x4CD690 is called through the boundary define below; HandleEvent 0x4CE550 is rebuilt.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "util/GameHeap.hpp"
@@ -31,15 +32,15 @@ using ::game::states::CGameState;
 using ::game::states::lobby::CStateLobbyLoadMP;
 using ::game::states::lobby::RunFrame;
 
-#define LM_VTABLE       ((void *)0x005D9554)
+#define LM_VTABLE       ((void *)EXE_ADDRESS(0x005D9554))
 
 /* boundary: the GameSettings body (0x4CD690, ret 0), entered by the body of the LoadMP dtor with its ECX */
 #define NET_GAME_TICK   S4R_CNetGame_Poll /* 0x57C860: CNetGame's per-frame poll (ret 0) */
 /* boundary: the GameSettings ctor (0x4CD0A0, thiscall, ret 4, original), run first by the LoadMP ctor with the int */
-#define GS_CTOR_BASE    ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)
+#define GS_CTOR_BASE    ((void *(CC_THISCALL *)(void *, int))EXE_ADDRESS(0x004CD0A0))
 /* 0x5394C0 (cdecl, no arguments; RedrawDialog, rebuilt and hooked; called by address): the step run after the map record is
  * filled (name by its place) */
-#define LobbyLoadStep ((void (CC_CDECL *)(void))0x005394C0)
+#define LobbyLoadStep ((void (CC_CDECL *)(void))EXE_ADDRESS(0x005394C0))
 
 namespace game::states::lobby {
 
@@ -125,11 +126,11 @@ CStateLobbyLoadMP *CStateLobbyLoadMP::Construct(int unused)
 {
     GS_CTOR_BASE(this, unused);
     m_805C = 0;
-    StoreVtable<0x005D9554>(this);
+    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x005D9554)));
     SetupSettings();
     msvc6::MsvcString title;
     ::game::CGameSettings::Current()->GetMapTitle(&title);
-    FillMapRecord(reinterpret_cast<Record *>(0x007B7618), &title);
+    FillMapRecord(reinterpret_cast<Record *>(EXE_ADDRESS(0x007B7618)), &title);
     title.ReleaseShared();
     return this;
 }

@@ -17,7 +17,7 @@ class CTransportpriorityInfo : public CInfoRecord {
 public:
     /* The game's vtable of the class (slot 0: the shared Reset, slot 1: the size function); the constructor stores
        its address at +0x00. Not a vtable of ours. */
-    static constexpr uint32_t kVTable = 0x005D7480;
+    static inline const uint32_t kVTable = EXE_ADDRESS(0x005D7480);
     /* The record size: slot 1 of the class returns it (S4R_CTransportpriorityInfo_GetSize). */
     static constexpr uint32_t kSize = 0x88;
 

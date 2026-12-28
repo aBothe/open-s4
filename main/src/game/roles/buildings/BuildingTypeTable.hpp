@@ -14,7 +14,7 @@ namespace roles {
 namespace buildings {
 
 /* the table at 0x68CFB0, its entry size and the factor of the kind nibble in the index */
-constexpr uintptr_t kBuildingTypeTable    = 0x0068CFB0;
+const uintptr_t kBuildingTypeTable    = EXE_ADDRESS(0x0068CFB0);
 constexpr unsigned  kBuildingTypeEntrySize = 0x350;
 constexpr unsigned  kBuildingTypeKindStep  = 83;
 

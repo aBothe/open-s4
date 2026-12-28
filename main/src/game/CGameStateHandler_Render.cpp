@@ -26,6 +26,7 @@
  *
  * GfxEngine.dll (the renderer itself) and the CGfxManager class stay original.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
 #include "util/SSystemInfo.hpp"
@@ -54,7 +55,7 @@ using engine::CEvn_Event;
 /* the graphics configuration the engine was created with (0x7B9398), read on each use */
 static SGfxRenderConfiguration &RenderConfig()
 {
-    return *reinterpret_cast<SGfxRenderConfiguration *>(0x007B9398u);
+    return *reinterpret_cast<SGfxRenderConfiguration *>(EXE_ADDRESS(0x007B9398u));
 }
 /* std::string::append(const char *, size_t) of MSVCP60 */
 
@@ -165,10 +166,10 @@ bool CC_CDECL S4R_InitGfxEngine()
 }
 
 /* the messages when nothing works (English and German, in the game's data) */
-static const char *SwDirectXMessage() { return reinterpret_cast<const char *>(0x0065CF08); } /* "Software 3D: The Settlers IV needs at least DirectX7.0 ..." */
-static const char *SwErrorMessage() { return reinterpret_cast<const char *>(0x0065CEA0); } /* "Software 3D: Error initializing Graphic Interface! ..." */
-static const char *HwDirectXMessage() { return reinterpret_cast<const char *>(0x0065CDB4); } /* "Hardware 3D: The Settlers IV needs at least DirectX7.0 ..." */
-static const char *HwErrorMessage() { return reinterpret_cast<const char *>(0x0065CD4C); } /* "Hardware 3D: Error initializing Graphic Interface! ..." */
+static const char *SwDirectXMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065CF08)); } /* "Software 3D: The Settlers IV needs at least DirectX7.0 ..." */
+static const char *SwErrorMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065CEA0)); } /* "Software 3D: Error initializing Graphic Interface! ..." */
+static const char *HwDirectXMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065CDB4)); } /* "Hardware 3D: The Settlers IV needs at least DirectX7.0 ..." */
+static const char *HwErrorMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065CD4C)); } /* "Hardware 3D: Error initializing Graphic Interface! ..." */
 
 /* error codes 1..4 and 6 of InitEngine mean "DirectX missing" */
 static bool IsDirectXError(int e) { return e > 0 && (e <= 4 || e == 6); }

@@ -12,6 +12,7 @@
  * (0x505490, a jump to the base body) and the tick (slot 1, 0x5054A0). The per-player evaluation 0x50A4E0 stays original.
  * Load and Save are the base's (CAIAgent.cpp).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/PlayerTeams.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -22,9 +23,9 @@
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentEvaluation;
 
-#define AI_VTABLE_CAIAGENTEVALUATION ((const void *)0x005F5C54)
-#define AI_EVAL_NAME                 ((const char *)0x0065E734)   /* 'player evaluation' */
-#define AI_EVAL_TRACE_FORMAT         ((const char *)0x0065E748)   /* 'Evaluating player %i' */
+#define AI_VTABLE_CAIAGENTEVALUATION ((const void *)EXE_ADDRESS(0x005F5C54))
+#define AI_EVAL_NAME                 ((const char *)EXE_ADDRESS(0x0065E734))   /* 'player evaluation' */
+#define AI_EVAL_TRACE_FORMAT         ((const char *)EXE_ADDRESS(0x0065E748))   /* 'Evaluating player %i' */
 
 
 

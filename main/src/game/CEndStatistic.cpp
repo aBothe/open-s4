@@ -19,6 +19,7 @@
  * running game's statistics. Its static initializer (0x4A4040) and atexit destructor (0x4A4070) stay
  * original; they call the constructor and destructor rebuilt here.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_msvcp.h"
 #include "msvc6_ehvec.h"
@@ -107,7 +108,7 @@ CEndStatistic *CEndStatistic::Construct()
     mapName.len       = 0;
     mapName.res       = 0;
     S4R_EhVectorConstructorIterator(names, sizeof(msvc6::MsvcWString), 9, msvcp_wstring_ctor, msvcp_wstring_dtor);
-    vtable = (const void *)0x005D70BC;
+    vtable = (const void *)EXE_ADDRESS(0x005D70BC);
     Clear();
     return this;
 }

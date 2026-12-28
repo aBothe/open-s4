@@ -28,7 +28,7 @@ struct SettlerTypeEntry {
     uint8_t pad20[0x0C];       /* +0x20: the low nibble is the race of the object (read as a byte by the callers) */
 
     /* the entry k of the table at 0x72E148 (index = type + 70 * race) */
-    static SettlerTypeEntry &At(unsigned index) { return reinterpret_cast<SettlerTypeEntry *>(0x0072E148)[index]; }
+    static SettlerTypeEntry &At(unsigned index) { return reinterpret_cast<SettlerTypeEntry *>(EXE_ADDRESS(0x0072E148))[index]; }
 
     /* the record that recordAddress points to (zero-extended to a pointer, as the original reads it) */
     uint8_t *Record() const { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(recordAddress)); }

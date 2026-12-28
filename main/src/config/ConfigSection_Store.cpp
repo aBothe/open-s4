@@ -42,10 +42,10 @@ namespace {
 
 /* the vtables of the variables built here (no RTTI records). The string variable is built with 0x604E84 and the class's vtable
  * is stored when its text is complete. The int array is built by CConfigVarArray::Construct (which stores its own vtable). */
-constexpr uintptr_t kVtableInt = 0x00604E0C;
-constexpr uintptr_t kVtableFloat = 0x00604E34;
-constexpr uintptr_t kVtableStringBuilding = 0x00604E84;
-constexpr uintptr_t kVtableString = 0x00604E5C;
+const uintptr_t kVtableInt = EXE_ADDRESS(0x00604E0C);
+const uintptr_t kVtableFloat = EXE_ADDRESS(0x00604E34);
+const uintptr_t kVtableStringBuilding = EXE_ADDRESS(0x00604E84);
+const uintptr_t kVtableString = EXE_ADDRESS(0x00604E5C);
 
 /* the kind (byte +5) of each variable; the count (byte +6) is 1 for the scalars */
 constexpr uint8_t kKindInt = 1;
@@ -59,14 +59,14 @@ constexpr uint8_t kScalarCount = 1;
 ValueNode *FindKeyNode(ConfigSection *section, const MsvcString *key)
 {
     ValueNode *node = nullptr;
-    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))0x00599F90)(&section->keys, &node, key);
+    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))EXE_ADDRESS(0x00599F90))(&section->keys, &node, key);
     return node;
 }
 
 /* 0x59AB60 (thiscall: ecx = the key map; one stack argument: the key; ret 4): std::map::lower_bound (the head when none) */
 ValueNode *LowerBoundKeyNode(ConfigSection *section, const MsvcString *key)
 {
-    return ((ValueNode * (CC_THISCALL *)(void *, const MsvcString *))0x0059AB60)(&section->keys, key);
+    return ((ValueNode * (CC_THISCALL *)(void *, const MsvcString *))EXE_ADDRESS(0x0059AB60))(&section->keys, key);
 }
 
 /* the head node of the map: the end of the iteration */
@@ -104,7 +104,7 @@ ValueNode *InsertKeyNode(ConfigSection *section, const MsvcString *key)
     MsvcString keyCopy;
     CopyKey(key, &keyCopy);
     msvc6::UnwindGuard release([&keyCopy] { keyCopy.ReleaseShared(); });
-    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))0x0059A150)(&section->keys, &node, &keyCopy);
+    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))EXE_ADDRESS(0x0059A150))(&section->keys, &node, &keyCopy);
     return node;
 }
 
@@ -204,7 +204,7 @@ void ConfigSection::StoreString(const MsvcString *key, const MsvcString *value)
     msvc6::UnwindGuard releaseKey([&keyCopy] { keyCopy.ReleaseShared(); });
     discardVariable.Dismiss();
     ValueNode *node = nullptr;
-    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))0x0059A150)(&keys, &node, &keyCopy);
+    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))EXE_ADDRESS(0x0059A150))(&keys, &node, &keyCopy);
     SetElementOf(node, variable);
 }
 
@@ -244,7 +244,7 @@ void ConfigSection::SetVariableIfMissing(const MsvcString *key, CConfigVar *vari
 {
     ValueNode *lower = LowerBoundKeyNode(this, key);
     /* operator< of std::string (cdecl, the import the lookup of CConfigManager uses) */
-    const auto less = reinterpret_cast<bool (CC_CDECL *)(const MsvcString *, const MsvcString *)>(IAT_PTR(0x005C1518));
+    const auto less = reinterpret_cast<bool (CC_CDECL *)(const MsvcString *, const MsvcString *)>(IAT_PTR(EXE_ADDRESS(0x005C1518)));
     ValueNode *const head = KeyMapHead(this);
     ValueNode *found = (lower != head && !less(key, &lower->key)) ? lower : head;
     if (found != head && ElementOf(found) != nullptr)

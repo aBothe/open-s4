@@ -7,6 +7,7 @@
 
 /* game/info/CInstallationInfo.cpp - CInstallationInfo: the constructor (0x4E1990) and the start-up loads (slots 0 to 2,
    0x4E1350, 0x4E13D0, 0x4E1390) with their helpers (0x4E11F0, 0x4E1250), and the file routine FileRoutine (0x4E0F60). */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/InstallationCheck.hpp"
 #include "game/info/CInstallationInfo.hpp"
@@ -20,8 +21,8 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 /* the start-up tables (the same tables as the installation check: InstallationCheck.cpp) */
-#define CONFIG_STARTUP_TABLE      ((const ::SConfigFileEntry *)0x005DB980)  /* ends at a null name */
-#define GFX_STARTUP_TABLE         ((const ::SGfxFileEntry *)0x005DBA40)     /* ends at a negative index */
+#define CONFIG_STARTUP_TABLE      ((const ::SConfigFileEntry *)EXE_ADDRESS(0x005DB980))  /* ends at a null name */
+#define GFX_STARTUP_TABLE         ((const ::SGfxFileEntry *)EXE_ADDRESS(0x005DBA40))     /* ends at a negative index */
 
 using msvc6::CatchTypeFrame;
 
@@ -154,7 +155,7 @@ void CInstallationInfo::CheckGfx34()
     uint8_t cur = 0;
     uint16_t w1 = 0;
     uint16_t w2 = 0;
-    const Gfx34Entry *const table = reinterpret_cast<const Gfx34Entry *>(0x005DBB48);
+    const Gfx34Entry *const table = reinterpret_cast<const Gfx34Entry *>(EXE_ADDRESS(0x005DBB48));
     /* reads one byte into cur; false at the end of the file (nread is then 0) */
     auto read1 = [&]() -> bool {
         ReadFile(h, &cur, 1, &nread, NULL);
@@ -275,7 +276,7 @@ bool CInstallationInfo::CheckInstallation(int flags)
     uint8_t ok = static_cast<uint8_t>(S4R_CheckConfigFiles(flags)) & 1;
     ok &= static_cast<uint8_t>(S4R_CheckGfxFiles(flags));
     ok &= static_cast<uint8_t>(S4R_CheckInstallationScript(flags));
-    BBSupportTracePrintF(1, "Installation check: %s!", ok != 0 ? (const char *)0x00653DE4 : (const char *)0x00653DDC);
+    BBSupportTracePrintF(1, "Installation check: %s!", ok != 0 ? (const char *)EXE_ADDRESS(0x00653DE4) : (const char *)EXE_ADDRESS(0x00653DDC));
     CheckGfx34();
     return ok != 0;
 }

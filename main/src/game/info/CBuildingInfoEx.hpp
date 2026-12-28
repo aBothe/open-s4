@@ -14,7 +14,7 @@ public:
     /* The object at 0x00794648 (a global of the original; the accessor is the only place of its address). */
     static CBuildingInfoEx &Instance() { return GAME_VAR(CBuildingInfoEx, EXE_ADDRESS(0x00794648)); }
     /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static constexpr uint32_t kVtable = 0x005d7390;
+    static inline const uint32_t kVtable = EXE_ADDRESS(0x005d7390);
     /* The size of the record: slot 1 returns it (0x004a8d40: mov eax, 0x14). */
     static constexpr uint32_t kSize = 0x14;
 

@@ -67,9 +67,9 @@ namespace resources {
 struct SoundFxEntry { unsigned first, count, unused; };
 }
 #define SOUND_FX_COUNT    0x6D
-#define kVolumeScale       ((const float *)0x005F4CC0)        /* 1e-6: the product of four 0..100 factors */
-#define kPercent           ((const float *)0x005F4CBC)        /* 0.01 */
-#define kZoomBase          ((const float *)0x005F4CC4)        /* 20.0 */
+#define kVolumeScale       ((const float *)EXE_ADDRESS(0x005F4CC0))        /* 1e-6: the product of four 0..100 factors */
+#define kPercent           ((const float *)EXE_ADDRESS(0x005F4CBC))        /* 0.01 */
+#define kZoomBase          ((const float *)EXE_ADDRESS(0x005F4CC4))        /* 20.0 */
 
 /* music: the names of the six playlists */
 

@@ -28,8 +28,8 @@ namespace game {
 
 namespace {
 /* the name tables of the original: const char * entries, indexed by the game mode (0x65D434) and by the mode index (0x65D418) */
-const char *const *GameTypeNameTable() { return reinterpret_cast<const char *const *>(0x0065D434u); }
-const char *const *GameModeNameTable() { return reinterpret_cast<const char *const *>(0x0065D418u); }
+const char *const *GameTypeNameTable() { return reinterpret_cast<const char *const *>(EXE_ADDRESS(0x0065D434u)); }
+const char *const *GameModeNameTable() { return reinterpret_cast<const char *const *>(EXE_ADDRESS(0x0065D418u)); }
 } /* namespace */
 
 CGameType *CGameType::Construct()

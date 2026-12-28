@@ -29,7 +29,7 @@ namespace roles {
 class IPileRole {
 public:
     /* the vtable of the interface (RTTI IPileRole); the constructor 0x419490 and the deleting destructor store it */
-    static constexpr uintptr_t kVtable = 0x005C3708;
+    static inline const uintptr_t kVtable = EXE_ADDRESS(0x005C3708);
 
     /* 0x4193E0 (thiscall, one argument; ret 4): virtual slot 4, the base step. The four normal pile classes use it
        unchanged (the step does nothing); the argument is not read. */

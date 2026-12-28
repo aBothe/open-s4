@@ -1,6 +1,7 @@
 /* game/GuiRefreshInGameSave.cpp - GUI refresh of the in-game save dialog 0x21 (see GuiRefreshInGameSave.hpp). The chosen save name and
    the network flag are in the save list globals (0x7B65F0: saveName at +0x0C, isNetGame at +0x1C). The rows are refreshed by
    S4R_RefreshInGameSaveRows (GuiRefreshDialogs.cpp). The meaning of the controls 0x391 and 0x39F is not known. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshInGameSave.hpp"
 #include "game/GuiRefreshDialogs.hpp"
@@ -22,7 +23,7 @@ const int kControl39F = 0x39F;
 
 /* the ten row controls of the in-game save dialog (read-only data of the original at 0x601D98) */
 const int kRowCount = 10;
-const int32_t *RowControls() { return reinterpret_cast<const int32_t *>(0x00601D98); }
+const int32_t *RowControls() { return reinterpret_cast<const int32_t *>(EXE_ADDRESS(0x00601D98)); }
 
 /* the OK button's enable flag in a network game: a game type exists and its flag 67 is clear */
 bool OkButtonEnabled()

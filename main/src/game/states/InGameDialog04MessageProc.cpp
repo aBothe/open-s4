@@ -19,6 +19,7 @@
  * local player (CPlayerInfo::race): race 1 gives 0x19, 0x1A, 0x15, 0x26; race 2 gives 0x1B, 0x1C, 0x16, 0x29; race 4 gives 0x40,
  * 0x41, 0x16, 0x3D; any other race gives 0x18, 0x16, 0 and 0x23.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
@@ -43,7 +44,7 @@ constexpr unsigned CONTROL_CLOSE_AND_OPEN = 0x2EC;
 
 /* the dialog 0x1D that control 0x2EC opens (its procedure is 0x5674E0, not rebuilt here) */
 constexpr int DIALOG_1D = 0x1D;
-constexpr uint32_t PROC_1D = 0x005674E0;
+const uint32_t PROC_1D = EXE_ADDRESS(0x005674E0);
 
 /* the statistic table: the header dword and the 8-byte entries (the key dword of entry i at 0x794890 + 8 * i) */
 /* the header dword of the table, and entry 31 (0x794988), both 0x1D (the dialog number, the value the original keeps in esi) */
@@ -51,7 +52,7 @@ constexpr uint32_t STAT_HEADER = 0x1D;
 constexpr uint32_t STAT_ENTRY_31 = 0x1D;
 uint32_t &StatHeader() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0079486C)); }
 /* the key dword of statistic entry index (the entries are 8 bytes from 0x794890) */
-uint32_t &StatKey(unsigned index) { return GAME_VAR(uint32_t, 0x00794890 + 8 * index); }
+uint32_t &StatKey(unsigned index) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794890) + 8 * index); }
 void SetStatKey(unsigned index, uint32_t key)
 {
     StatKey(index) = key;

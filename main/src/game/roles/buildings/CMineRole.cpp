@@ -78,7 +78,7 @@ CMineRole *CMineRole::ScalarDeleting(unsigned flags)
 void CMineRole::DtorBody()
 {
     typedef void (CC_CDECL *FreeFn)(void *);
-    const FreeFn freeBlock = reinterpret_cast<FreeFn>(0x005AFEF6);
+    const FreeFn freeBlock = reinterpret_cast<FreeFn>(EXE_ADDRESS(0x005AFEF6));
     freeBlock(ids2Begin);
     ids2Begin = nullptr;
     ids2End = nullptr;
@@ -87,7 +87,7 @@ void CMineRole::DtorBody()
     idsBegin = nullptr;
     idsEnd = nullptr;
     idsStorageEnd = nullptr;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C4244);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C4244));
 }
 
 /* 0x434B00 (thiscall, no arguments; ret 0) */
@@ -475,7 +475,7 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
     game::roles::buildings::CMineRole::StatByteE() = static_cast<uint8_t>(AverageTable1A8());
 
     /* the id list (+0x18C to +0x190): both values of each listed object, no test (the pairs are written in full) */
-    uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x00794ACC);
+    uint8_t *const pairs = reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x00794ACC));
     for (uint32_t i = 0; idsBegin != nullptr && i < MineListCount(idsBegin, idsEnd); ++i) {
         game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[idsBegin[i]];
         pairs[2 * i + 1] = static_cast<uint8_t>(listed->CallGetHealth());
@@ -642,8 +642,8 @@ bool game::roles::buildings::CMineRole::MarkRandomCell(game::simulation::ObjectB
     for (int32_t pass = 0; pass < n; ++pass) {
         const uint32_t draw = game::CGameType::Current()->NextRandom();
         const uint32_t index = (draw >> 16) & 0x3Fu;
-        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0066E6ECu + index * 4u)));
-        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0066E6EDu + index * 4u)));
+        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0066E6ECu) + index * 4u)));
+        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0066E6EDu) + index * 4u)));
         const uint32_t x = static_cast<uint32_t>(obj->pos.X() + dx);
         const uint32_t y = static_cast<uint32_t>(obj->pos.Y() + dy);
         if (y < width && x < width) {
@@ -692,7 +692,7 @@ game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructF
     ids2End = nullptr;
     ids2StorageEnd = nullptr;
     msvc6::UnwindGuard onVector2Throw([this] { S4R_SUShortVector_Free(reinterpret_cast<util::SUShortVector *>(&listWord198)); }); /* 0x41E3C0 on +0x198 */
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C5C98u);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C5C98u));
 
     unsigned version = 0;
     stream >> (&version);
@@ -737,7 +737,7 @@ game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructF
 game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::Construct()
 {
     S4R_RoleBaseConstruct428D10(this);
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C5C98u;
+    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C5C98u);
     markCellKind = 0;
     takeDelay = 0;
     watchedObjectId = 0;

@@ -72,7 +72,7 @@ public:
     static uint8_t &Stepping() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B8B38)); }            /* CPUID(1) stepping (low 4 bits) */
     static uint8_t &Model() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B8B39)); }               /* CPUID(1) model */
     static uint16_t &Family() { return GAME_VAR(uint16_t, EXE_ADDRESS(0x0065403A)); }            /* CPUID(1) family */
-    static char *Vendor() { return reinterpret_cast<char *>(0x0065401C); }          /* 12 bytes: CPUID(0) ebx, edx, ecx */
+    static char *Vendor() { return reinterpret_cast<char *>(EXE_ADDRESS(0x0065401C)); }          /* 12 bytes: CPUID(0) ebx, edx, ecx */
 };
 
 /* hook thunks (CpuProbe.cpp): the original calling conventions */

@@ -14,7 +14,7 @@
 
 namespace game::statistics {
 
-#define VTBL_CStatisticArchive   ((const void *)0x005D7E00)
+#define VTBL_CStatisticArchive   ((const void *)EXE_ADDRESS(0x005D7E00))
 #define CSTATISTICARCHIVE_TAG    0x2D6ECC9Bu  /* the tag dword before the archive (Load checks it, Save writes it) */
 #define CSTATISTICARCHIVE_BLOCK  0x6E40u      /* the size of the three big tables */
 

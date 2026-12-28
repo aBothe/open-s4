@@ -12,7 +12,7 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForceShamans ((const void *)0x005F766C)
+#define VTBL_CAITaskForceShamans ((const void *)EXE_ADDRESS(0x005F766C))
 
 class CAITaskForceShamans : public CAITaskForceEx {
 public:

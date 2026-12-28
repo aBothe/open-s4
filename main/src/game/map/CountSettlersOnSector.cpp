@@ -1,5 +1,6 @@
 /* game/map/CountSettlersOnSector.cpp - see CountSettlersOnSector.hpp. Original: 0x51DBE0 (cdecl, seven stack arguments; plain ret).
    The original's frame is 0x0C bytes of locals; the lists are walked as zero-ended dword arrays. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/CountSettlersOnSector.hpp"
 #include "game/map/HexDistance.hpp"
@@ -12,7 +13,7 @@ namespace game::map {
 namespace {
 
 /* the object table at 0x738A4C (one pointer per object id) and the offsets of a settler record */
-constexpr uintptr_t kObjectTableAddress = 0x00738A4C;
+const uintptr_t kObjectTableAddress = EXE_ADDRESS(0x00738A4C);
 constexpr uintptr_t kObjectPositionOffset = 0x18;  /* dword: x low word, y high word */
 constexpr uintptr_t kObjectNextIdOffset = 0x2A;    /* word: the next settler of the (player, kind) chain */
 

@@ -17,6 +17,7 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -69,8 +70,8 @@ struct VehicleBarArt {
 };
 static_assert(sizeof(VehicleBarArt) == 140, "VehicleBarArt: 140 bytes per record (0x5FFF04 table)");
 
-constexpr uintptr_t ART_TABLE = 0x005FFF04u; /* the first record (guess: the table of the vehicle bar art) */
-constexpr uintptr_t PLAYER_TABLE = 0x007D19B4u; /* per player, 48 bytes; the first dword is the art index of the player */
+const uintptr_t ART_TABLE = EXE_ADDRESS(0x005FFF04u); /* the first record (guess: the table of the vehicle bar art) */
+const uintptr_t PLAYER_TABLE = EXE_ADDRESS(0x007D19B4u); /* per player, 48 bytes; the first dword is the art index of the player */
 constexpr uintptr_t PLAYER_STRIDE = 48u;
 
 /* the first dword pairs (image, tooltip) of each control: (first, first + 1) */

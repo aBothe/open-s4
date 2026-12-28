@@ -50,7 +50,7 @@ CConfigVar *ElementOf(const ValueNode *node)
 /* 0x59A020 (thiscall: ecx = the iterator; no argument; plain ret): std::map's increment of *it */
 void IncrementKeyNode(ValueNode **iterator)
 {
-    ((void (CC_THISCALL *)(ValueNode **))0x0059A020)(iterator);
+    ((void (CC_THISCALL *)(ValueNode **))EXE_ADDRESS(0x0059A020))(iterator);
 }
 
 /* 0x599EB0 (thiscall: ecx = the key map; stack: the out iterator, the first node and the last node; ret 0xC): std::map::erase(first,
@@ -58,7 +58,7 @@ void IncrementKeyNode(ValueNode **iterator)
 void EraseKeyRange(ConfigSection *section, ValueNode *first, ValueNode *last)
 {
     ValueNode *out = nullptr;
-    ((void (CC_THISCALL *)(void *, ValueNode **, ValueNode *, ValueNode *))0x00599EB0)(&section->keys, &out, first, last);
+    ((void (CC_THISCALL *)(void *, ValueNode **, ValueNode *, ValueNode *))EXE_ADDRESS(0x00599EB0))(&section->keys, &out, first, last);
 }
 
 } /* namespace */

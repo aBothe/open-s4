@@ -29,7 +29,7 @@ public:
 
 private:
     /* the table B at 0x9F8CB4 (0x4200 dwords, cleared by ClearTable) */
-    static uint32_t *TableB() { return reinterpret_cast<uint32_t *>(0x009F8CB4); }
+    static uint32_t *TableB() { return reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x009F8CB4)); }
     /* the flag at 0xA094B8: set by ClearTable, cleared by ClearFlagB8 */
     static int &FlagB8() { return GAME_VAR(int, EXE_ADDRESS(0x00A094B8)); }
     /* the counter at 0xA094BC: IncCounter and DecCounter */

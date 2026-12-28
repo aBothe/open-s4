@@ -25,6 +25,7 @@
  * The list object's vtable: +0x14 load (object, stream), +0x18 save (object, stream). The secondary base's vtable: +8 is
  * called with ecx = this-4 when the list is empty on load.
  */
+#include "engine/ExeImage.hpp"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/SAIBuildingChainCursor.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -63,8 +64,8 @@ namespace game::ai::players {
 void *CAINormalPlayerAI::Construct(void *object, int32_t player)
 {
     CAIPlayerAI::ConstructBase(object, player, 0u);
-    *reinterpret_cast<uint32_t *>(object) = 0x005F6B8Cu;
-    *reinterpret_cast<uint32_t *>(static_cast<char *>(object) + 4) = 0x005F6B80u;
+    *reinterpret_cast<uint32_t *>(object) = EXE_ADDRESS(0x005F6B8Cu);
+    *reinterpret_cast<uint32_t *>(static_cast<char *>(object) + 4) = EXE_ADDRESS(0x005F6B80u);
     return object;
 }
 

@@ -19,7 +19,7 @@ using game::trade::CInternationalTrader;
 /* 0x4B1180 (thiscall, no arguments; ret 0): stores the vptr 0x5D76E8 at +0x00 and nothing else */
 void CInternationalTrader::SetVtableOnly()
 {
-    StoreVtable<kVtable>(this);
+    StoreVtable(this, reinterpret_cast<const void *>(kVtable));
 }
 
 void CC_THISCALL S4R_CInternationalTrader_SetVtableOnly(CInternationalTrader *self)

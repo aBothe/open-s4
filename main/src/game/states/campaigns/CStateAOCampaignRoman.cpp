@@ -11,6 +11,7 @@
  * Open 0x4BF3B0, InitTexts 0x530820, DialogProc 0x530900 (all original addresses). The shared code is in
  * AOCampaignCommon.cpp.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/CAddOn.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -71,7 +72,7 @@ CGameState *CC_CDECL CStateAOCampaignRoman::Create(int unused) { return new CSta
 /* 0x4BF0E0: the start screen 1 is shown, the progress is read, the dialog is opened */
 CStateAOCampaignRoman::CStateAOCampaignRoman(int)
 {
-    *(void **)this = (void *)0x005D84FC;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D84FC);
     CStateAOCampaignRoman::Progress() = aocampaign::EnterScreen(AOROMAN_DIALOG, AOROMAN_PROC, AOROMAN_MENU_ID, AOROMAN_CAMPAIGN);
     Open();
 }

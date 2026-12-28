@@ -18,7 +18,7 @@ namespace game::net {
 class CGameHost {
 public:
     /* the game host of the process (0xA31BF8), written only by Construct (0x574174); NULL without a network game */
-    static CGameHost *&Current() { return *reinterpret_cast<CGameHost **>(0x00A31BF8); }
+    static CGameHost *&Current() { return *reinterpret_cast<CGameHost **>(EXE_ADDRESS(0x00A31BF8)); }
 
     const void     *vptr;         /* +0x00: vtable 0x603F64 (CGameHost); the base class's 0x5D7608 after the destructor body */
     void           *handlerTable; /* +4: a pointer to a table of function pointers, filled by InstallHandlerTable; deleted by the body */

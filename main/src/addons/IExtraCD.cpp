@@ -8,6 +8,7 @@
  * and frees the object when bit 0 of the flags is set. The other slots are pure virtuals (0x5B037A, the game's _purecall);
  * the implementation is CExtraCD (addons/CExtraCD.cpp).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "addons/IExtraCD.hpp"
@@ -15,7 +16,7 @@
 using addons::IExtraCD;
 
 /* the game's vtable of IExtraCD (its slot 0 is the deleting destructor) */
-#define VTBL_IExtraCD ((const void *)0x005DC2FC)
+#define VTBL_IExtraCD ((const void *)EXE_ADDRESS(0x005DC2FC))
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 

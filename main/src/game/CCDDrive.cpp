@@ -1,15 +1,16 @@
 /* game/CCDDrive.cpp - the CD drive check (0x4DFE10, 0x4DFE50, 0x4DFDC0), see game/CCDDrive.hpp */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/CCDDrive.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_msvcp.h"
 
-#define S4R_CCDDRIVE_NAMES ((const char *const *)0x005DA904)
+#define S4R_CCDDRIVE_NAMES ((const char *const *)EXE_ADDRESS(0x005DA904))
 #define S4R_CCDDRIVE_NAME_COUNT 8
 
 /* the vtable of CCDDrive (RTTI ".?AVCCDDrive@@") */
-static constexpr uintptr_t kCCDDriveVtable = 0x005DA930;
+static inline const uintptr_t kCCDDriveVtable = EXE_ADDRESS(0x005DA930);
 
 /* 0x4DFDA0 (thiscall, no arguments, ret 0; this comes back in eax): stores the vtable, zeroes the cache at +4 and the nine letter bytes at +8 */
 CCDDrive::CCDDrive() : vtable(kCCDDriveVtable), driveTypeCache(0), driveLetters() {}
@@ -120,7 +121,7 @@ int CC_THISCALL S4R_CCDDrive_ProbeDrive(CCDDrive *self, char letter)
 
 /* MSVCP60 std::string _Copy(n) (thiscall, one argument; import 0x5C155C), not in msvc6_string.h */
 /* the two empty strings of the original: the default name (0x6829C4) and the directory between drive and name (0x5DA928) */
-#define S4R_CCDDRIVE_SUBDIR       ((const char *)0x005DA928)
+#define S4R_CCDDRIVE_SUBDIR       ((const char *)EXE_ADDRESS(0x005DA928))
 
 /* SetDriveLetter through the vtable (slot 1), as the listing calls it: the object's dword at +0 is the vtable */
 static char CallSetDriveLetter(CCDDrive *self, int32_t index)

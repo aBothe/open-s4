@@ -26,16 +26,16 @@ class CEcoSectorManager {
 public:
     static CEcoSectorManager &Instance() { return GAME_VAR(CEcoSectorManager, EXE_ADDRESS(0x00779890)); } /* the object at 0x779890 (the registry of the sectors) */
     /* one iterator per player, from player 1 (0x7D1BF0) */
-    static CEcoSectorIterator *Iterators() { return reinterpret_cast<CEcoSectorIterator *>(0x007D1BF0); }
+    static CEcoSectorIterator *Iterators() { return reinterpret_cast<CEcoSectorIterator *>(EXE_ADDRESS(0x007D1BF0)); }
     /* the sector table at 0x7798A4: the sector (a pointer per id, below 0x4000; null for an empty id). The slots are the manager's. */
-    static CEcoSector *&SectorSlot(uint32_t id) { return reinterpret_cast<CEcoSector **>(0x007798A4)[id]; }
+    static CEcoSector *&SectorSlot(uint32_t id) { return reinterpret_cast<CEcoSector **>(EXE_ADDRESS(0x007798A4))[id]; }
     /* the wanted size of player p's sector ids: the first dword of the player's 0x10C-byte record at 0x72CEE8 */
-    static int32_t &WantedSize(int p) { return *reinterpret_cast<int32_t *>(uintptr_t(0x0072CEE8u) + 0x10Cu * uintptr_t(p - 1)); }
+    static int32_t &WantedSize(int p) { return *reinterpret_cast<int32_t *>(uintptr_t(EXE_ADDRESS(0x0072CEE8u)) + 0x10Cu * uintptr_t(p - 1)); }
     /* the per-race factors of the building counts in Value: dword tables at 0x695CC0 (kind 0x2A), 0x695970 (0x29) and
        0x695620 (0x28), indexed by the race's record offset (race * 70384); the meaning is a guess from the use */
-    static int32_t &RaceFactorKind2A(unsigned raceOffset) { return *reinterpret_cast<int32_t *>(uintptr_t(0x00695CC0u) + raceOffset); }
-    static int32_t &RaceFactorKind29(unsigned raceOffset) { return *reinterpret_cast<int32_t *>(uintptr_t(0x00695970u) + raceOffset); }
-    static int32_t &RaceFactorKind28(unsigned raceOffset) { return *reinterpret_cast<int32_t *>(uintptr_t(0x00695620u) + raceOffset); }
+    static int32_t &RaceFactorKind2A(unsigned raceOffset) { return *reinterpret_cast<int32_t *>(uintptr_t(EXE_ADDRESS(0x00695CC0u)) + raceOffset); }
+    static int32_t &RaceFactorKind29(unsigned raceOffset) { return *reinterpret_cast<int32_t *>(uintptr_t(EXE_ADDRESS(0x00695970u)) + raceOffset); }
+    static int32_t &RaceFactorKind28(unsigned raceOffset) { return *reinterpret_cast<int32_t *>(uintptr_t(EXE_ADDRESS(0x00695620u)) + raceOffset); }
     void Update();                       /* 0x49fee0: every 32nd tick */
     void Step();                         /* 0x4a1190: trim or fill each player's ids to the wanted size */
     int  Value(int player);              /* 0x4a1620: the player's eco value */

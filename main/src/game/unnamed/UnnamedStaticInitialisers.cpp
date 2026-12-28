@@ -1,4 +1,5 @@
 /* game/unnamed/UnnamedStaticInitialisers.cpp - the four static initialisers of UnnamedStaticInitialisers.hpp */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "config/CConfigVar.hpp"
 #include "game/objects/IFlyingEntity.hpp"
@@ -8,10 +9,10 @@
 
 namespace {
 
-constexpr uintptr_t kDwordPairAddress = 0x007792C8u;
-constexpr uintptr_t kKindFlagTableAddress = 0x00681CF8u;
-constexpr uintptr_t kConfigVarOnceFlagsAddress = 0x007793E9u;
-constexpr uintptr_t kConfigVarObjectAddress = 0x00779818u;
+const uintptr_t kDwordPairAddress = EXE_ADDRESS(0x007792C8u);
+const uintptr_t kKindFlagTableAddress = EXE_ADDRESS(0x00681CF8u);
+const uintptr_t kConfigVarOnceFlagsAddress = EXE_ADDRESS(0x007793E9u);
+const uintptr_t kConfigVarObjectAddress = EXE_ADDRESS(0x00779818u);
 
 void WriteKindFlag(uint32_t kind, uint8_t value)
 {

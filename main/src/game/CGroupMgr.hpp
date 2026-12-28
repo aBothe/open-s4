@@ -194,7 +194,7 @@ public:
     }
 
     /* the group manager object at 0x733B00 (it gets its vtable 0x5CC298 at 0x475048) */
-    static CGroupMgr &Instance() { return *reinterpret_cast<CGroupMgr *>(0x00733B00); }
+    static CGroupMgr &Instance() { return *reinterpret_cast<CGroupMgr *>(EXE_ADDRESS(0x00733B00)); }
 
     /* 0x4749F0 (thiscall on the manager, ecx; three stack arguments (exchange, flag, unused); ret 0xC; no result: the callers do
      * not read eax, see CGroupMgr.cpp). The exchange, cast to CGroupSideBarInfo (__RTDynamicCast), gets Reset (slot 0) and then

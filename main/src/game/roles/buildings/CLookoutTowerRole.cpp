@@ -237,7 +237,7 @@ game::roles::buildings::CLookoutTowerRole *game::roles::buildings::CLookoutTower
 {
     LoadFromStream(stream);
     msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C4C20u;
+    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C4C20u);
 
     unsigned version = 0;
     stream >> (&version);

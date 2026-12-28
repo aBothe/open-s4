@@ -8,6 +8,7 @@
 
 /* CHouseWorkerRole.cpp - CHouseWorkerRole (CHouseWorkerRole.hpp): 0x44F3D0 (LogicUpdate), 0x44F720 (HandleEvent),
    0x44F6F0 (PopAndUpdate), and the walk of the state 7 (WalkTarget, 0x44F449) */
+#include "engine/ExeImage.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -62,7 +63,7 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
-#define TEXT_UNKNOWN_EVENT  ((const char *)0x00629D10)   /* "ConvertEventIntoGoal HouseWorker - unknown event %u" */
+#define TEXT_UNKNOWN_EVENT  ((const char *)EXE_ADDRESS(0x00629D10))   /* "ConvertEventIntoGoal HouseWorker - unknown event %u" */
 
 namespace game {
 namespace roles {
@@ -479,7 +480,7 @@ game::roles::SettlerRoleId CHouseWorkerRole::Kind()
    bit 0 of the flags frees the object (0x5AFEF6) */
 void CHouseWorkerRole::Destroy(unsigned flags)
 {
-    *(void **)this = (void *)0x005C67A8;
+    *(void **)this = (void *)EXE_ADDRESS(0x005C67A8);
     if (flags & 1)
         game_delete(this);
 }
@@ -558,7 +559,7 @@ game::roles::settlers::CHouseWorkerRole *game::roles::settlers::CHouseWorkerRole
     ISettlerRole::Load(stream);
 
     msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = (void *)0x005C7890;
+    vtable = (void *)EXE_ADDRESS(0x005C7890);
 
     unsigned version = 0;
     stream >> (&version);

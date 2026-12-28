@@ -8,6 +8,7 @@
  *   reproduced: all seven callers (0x53DFCD to 0x53E015, and the code at 0x53EBFA) set al themselves afterwards.
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "game/EventSettlerSend.hpp"
@@ -19,11 +20,11 @@ namespace {
 /* the value base of the settler events (the global read at 0xA15884) and the last value sent (0xA1587C) */
 uint32_t &SettlerValueBase()
 {
-    return *reinterpret_cast<uint32_t *>(0x00A15884u);
+    return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x00A15884u));
 }
 uint32_t &LastSettlerValue()
 {
-    return *reinterpret_cast<uint32_t *>(0x00A1587Cu);
+    return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x00A1587Cu));
 }
 
 }

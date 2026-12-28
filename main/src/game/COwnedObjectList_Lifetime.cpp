@@ -3,6 +3,7 @@
  * @brief COwnedObjectList: the base constructor (0x58F6E0) and the destructor body (0x58F740) (see COwnedObjectList.hpp)
  */
 
+#include "engine/ExeImage.hpp"
 #include "game/COwnedObjectList.hpp"
 #include "msvc6_string.h"
 
@@ -10,11 +11,11 @@ namespace {
 
 /* the name part of the base constructor 0x58EF50 (XmlNode::Construct; thiscall, owner and source; ret 8): it builds the name
  * at +0x04, stores the owner at +0x14 and writes the vtable 0x604CE8 last. This class uses the same layout for its name. */
-constexpr uintptr_t kNameConstructorAddr = 0x0058EF50u;
+const uintptr_t kNameConstructorAddr = EXE_ADDRESS(0x0058EF50u);
 /* the name part of the destructor 0x58F0B0 (XmlNode::DestroyBase; thiscall, no arguments; ret 0): vtable 0x604CE8, name released */
-constexpr uintptr_t kNameDestructorAddr = 0x0058F0B0u;
+const uintptr_t kNameDestructorAddr = EXE_ADDRESS(0x0058F0B0u);
 /* the vtable this base writes (the derived classes overwrite it after their constructor) */
-constexpr uintptr_t kListVtable = 0x00604D18u;
+const uintptr_t kListVtable = EXE_ADDRESS(0x00604D18u);
 /* the element protocol (see the header): slot 0 is the deleting destructor, called with flag 1 */
 constexpr unsigned kElementSlotDelete = 0;
 constexpr uint32_t kDeleteFlag = 1u;

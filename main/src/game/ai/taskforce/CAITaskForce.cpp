@@ -14,6 +14,7 @@
  */
 
 /* game/ai/CAITaskForce.cpp - CAITaskForce: destructors, the child list, the partner and the global list */
+#include "engine/ExeImage.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "s4.h"
@@ -1173,7 +1174,7 @@ const int32_t &TrojanWeightKind6() { return GAME_VAR(const int32_t, EXE_ADDRESS(
 const int32_t &TrojanWeightFourthEntry() { return GAME_VAR(const int32_t, EXE_ADDRESS(0x008072B8u)); }
 
 /* the case index of a task force kind: the dword at 0x5F75C0 + 4 * kind (a table of the original's .rdata) */
-uint32_t TaskForceCaseOfKind(uint32_t kind) { return GAME_VAR(const uint32_t, uintptr_t(0x005F75C0u) + 4u * kind); }
+uint32_t TaskForceCaseOfKind(uint32_t kind) { return GAME_VAR(const uint32_t, uintptr_t(EXE_ADDRESS(0x005F75C0u)) + 4u * kind); }
 
 } /* namespace */
 
@@ -1356,7 +1357,7 @@ uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uin
             return 0;
         }
         ConstructTaskForce(object, player, 1u, 1u, 0x80000000u);
-        StoreVTable(object, 0x005F6958u);
+        StoreVTable(object, EXE_ADDRESS(0x005F6958u));
         return object;
     case 1:
         object = AllocateTaskForceBlock(0x70u);
@@ -1372,7 +1373,7 @@ uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uin
             return 0;
         }
         ConstructTaskForce(object, player, 4u, kind, 0u);
-        StoreVTable(object, 0x005F7708u);
+        StoreVTable(object, EXE_ADDRESS(0x005F7708u));
         return object;
     case 4:
         object = AllocateTaskForceBlock(0x60u);
@@ -1380,7 +1381,7 @@ uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uin
             return 0;
         }
         ConstructTaskForce(object, player, 5u, kind, 0u);
-        StoreVTable(object, 0x005F76D4u);
+        StoreVTable(object, EXE_ADDRESS(0x005F76D4u));
         return object;
     case 5:
         object = AllocateTaskForceBlock(0x60u);
@@ -1388,7 +1389,7 @@ uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uin
             return 0;
         }
         ConstructTaskForce(object, player, 6u, 0xBu, 0u);
-        StoreVTable(object, 0x005F76A0u);
+        StoreVTable(object, EXE_ADDRESS(0x005F76A0u));
         return object;
     case 6:
         object = AllocateTaskForceBlock(0x60u);
@@ -1396,7 +1397,7 @@ uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uin
             return 0;
         }
         ConstructTaskForce(object, player, 7u, 0xCu, 0u);
-        StoreVTable(object, 0x005F766Cu);
+        StoreVTable(object, EXE_ADDRESS(0x005F766Cu));
         return object;
     default:
         object = AllocateTaskForceBlock(0x60u);
@@ -1404,7 +1405,7 @@ uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uin
             return 0;
         }
         ConstructTaskForce(object, player, 8u, 0xDu, 0u);
-        StoreVTable(object, 0x005F7638u);
+        StoreVTable(object, EXE_ADDRESS(0x005F7638u));
         return object;
     }
 }

@@ -2,6 +2,7 @@
  * game/objects/CStone.cpp - the class word (0x412730), the scalar deleting destructor (0x412740) and the destructor helper (0x4127E0)
  * of CStone (CStone.hpp).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CStone.hpp"
@@ -18,7 +19,7 @@ using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
-#define STONE_VTBL        ((void *)0x005C2CF4)                 /* CStone */
+#define STONE_VTBL        ((void *)EXE_ADDRESS(0x005C2CF4))                 /* CStone */
 
 /* 0x412730 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CStone::ClassWord()

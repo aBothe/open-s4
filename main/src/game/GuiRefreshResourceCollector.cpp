@@ -2,6 +2,7 @@
    fields of the block at 0x793F20 that CFarmBuildingRole writes (its names are in CFarmBuildingRole.hpp; the block is the object of
    CResourceCollectorInfo). The image of the statistic, the text of a type and the image of a stat index come from game::GuiKindImages.
    The tooltip table at 0x5FAA0C has 20-byte records. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshResourceCollector.hpp"
 #include "game/GuiKindImages.hpp"
@@ -30,7 +31,7 @@ constexpr int32_t kStatImageCtrl = 0x442;  /* the image and tooltip of the stat 
 constexpr int32_t kStatTextCtrl = 0x443;   /* the value 0x793F35 as "%u" */
 
 /* 0x660A44 = "+%u" (read-only data): the count 0x793F2F when it is above 0 */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660A44); }
+const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44)); }
 
 /* the busy flag of the refresh functions (0xA094EC): 1 while this function runs; the other refresh functions set it the same way */
 
@@ -38,13 +39,13 @@ const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660
 /* the first text id of the tooltip record of the index (dword +0) */
 int32_t &TooltipTextId(int32_t index)
 {
-    return GAME_VAR(int32_t, 0x005FAA0Cu + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
+    return GAME_VAR(int32_t, EXE_ADDRESS(0x005FAA0Cu) + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
 }
 
 /* the second text id of the tooltip record of the index (dword +4) */
 int32_t &TooltipSecondTextId(int32_t index)
 {
-    return GAME_VAR(int32_t, 0x005FAA0Cu + 4u + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
+    return GAME_VAR(int32_t, EXE_ADDRESS(0x005FAA0Cu) + 4u + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
 }
 
 void TooltipOf(int32_t index, int32_t &text, int32_t &text2)

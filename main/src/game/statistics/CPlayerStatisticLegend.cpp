@@ -9,6 +9,7 @@
      0x79F3A4  a count set by a script command (0x485190); in a single player game the last (count - this) players get no row
      0x6617B4 / 0x661854  the control table of the rows, 12 bytes each: label, image, third control
      0x661814 / 0x6618B4  the image pair of each player, 8 bytes each (the values at +0 and +4) */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/statistics/CPlayerStatisticLegend.hpp"
 #include "game/statistics/CPlayerStatisticGraph.hpp"
@@ -23,14 +24,14 @@ namespace game::statistics {
 namespace {
 
 /* 0x661570: the title text of both panels; 0x66149C: the second title text of dialog 0x1C */
-constexpr uintptr_t kTitleText = 0x00661570;
-constexpr uintptr_t kSecondTitleText = 0x0066149C;
-constexpr uintptr_t kCurrentPlayer = 0x007D2080;
-constexpr uintptr_t kPlayerCount = 0x007D207C;
-constexpr uintptr_t kTeamTable = 0x008076DC;
-constexpr uintptr_t kRecords = 0x007D19E0;
-constexpr uintptr_t kHiddenCount = 0x0079F3A4;
-constexpr uintptr_t kNameCopy = 0x0056ACF0;
+const uintptr_t kTitleText = EXE_ADDRESS(0x00661570);
+const uintptr_t kSecondTitleText = EXE_ADDRESS(0x0066149C);
+const uintptr_t kCurrentPlayer = EXE_ADDRESS(0x007D2080);
+const uintptr_t kPlayerCount = EXE_ADDRESS(0x007D207C);
+const uintptr_t kTeamTable = EXE_ADDRESS(0x008076DC);
+const uintptr_t kRecords = EXE_ADDRESS(0x007D19E0);
+const uintptr_t kHiddenCount = EXE_ADDRESS(0x0079F3A4);
+const uintptr_t kNameCopy = EXE_ADDRESS(0x0056ACF0);
 
 constexpr uintptr_t kRecordSize = 0x30;
 constexpr uintptr_t kRecordPlayer = 0x14;
@@ -128,7 +129,7 @@ void RefreshLegend4B()
     if (resources::CTextManager::Current() == nullptr)
         return;
     engine::IGuiEngine::Current()->SetText(0x4B, 0x60C, reinterpret_cast<const char *>(kTitleText));
-    RefreshRows(CPlayerStatisticGraph::Panel4B(), 0x4B, 0x006617B4, 0x00661814);
+    RefreshRows(CPlayerStatisticGraph::Panel4B(), 0x4B, EXE_ADDRESS(0x006617B4), EXE_ADDRESS(0x00661814));
 }
 
 /* 0x56C170: dialog 0x1C, the titles on controls 0x638 and 0x63C */
@@ -139,7 +140,7 @@ void RefreshLegend1C()
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     gui->SetText(0x1C, 0x638, reinterpret_cast<const char *>(kTitleText));
     gui->SetText(0x1C, 0x63C, reinterpret_cast<const char *>(kSecondTitleText));
-    RefreshRows(CPlayerStatisticGraph::Panel1C(), 0x1C, 0x00661854, 0x006618B4);
+    RefreshRows(CPlayerStatisticGraph::Panel1C(), 0x1C, EXE_ADDRESS(0x00661854), EXE_ADDRESS(0x006618B4));
 }
 
 } /* namespace */

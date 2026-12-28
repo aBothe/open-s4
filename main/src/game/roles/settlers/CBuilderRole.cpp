@@ -1,6 +1,7 @@
 /* CBuilderRole.cpp - CBuilderRole (CBuilderRole.hpp): 0x444A60, 0x444B30, 0x444B40, 0x444B20, 0x444CB0, 0x444CC0,
    0x444CE0, 0x444D10, 0x444E60, 0x444DB0, 0x444F70, 0x444EB0, 0x444C40 (the dump). Not rebuilt: the stream constructor
    (0x444B90) and the base functions (ISettlerRole.hpp, base release 0x459470, base step 0x458F20, base dump 0x458920). */
+#include "engine/ExeImage.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "s4.h"
@@ -65,7 +66,7 @@ void *ManagerOf(game::simulation::ObjectBase *object)
 CBuilderRole *CBuilderRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)0x005C6720;
+    *(void **)this = (void *)EXE_ADDRESS(0x005C6720);
     AtSite() = 0;
     byte2C = 0;
     return this;
@@ -74,7 +75,7 @@ CBuilderRole *CBuilderRole::Construct()
 /* 0x444B40 (thiscall, one argument: the flags; ret 4; returns this). The base destructor 0x444B60 only sets the vtable. */
 CBuilderRole *CBuilderRole::ScalarDeleting(unsigned flags)
 {
-    *(void **)this = (void *)0x005C67A8;
+    *(void **)this = (void *)EXE_ADDRESS(0x005C67A8);
     if (flags & 1)
         game_delete(this);
     return this;
@@ -354,7 +355,7 @@ game::roles::settlers::CBuilderRole *game::roles::settlers::CBuilderRole::Constr
 {
     ISettlerRole::Load(stream);
     msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = reinterpret_cast<void *>(0x005C6720u);
+    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005C6720u));
 
     unsigned version = 0;
     stream >> (&version);

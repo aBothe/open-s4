@@ -6,6 +6,7 @@
  * 0x4E7FA0 releases the wide player name (CConfigManager::PlayerNameW): its count byte is at ptr - 1 and its allocation
  * starts one character (2 bytes) before the text.
  */
+#include "engine/ExeImage.hpp"
 #include "util/StaticStrings.hpp"
 #include "msvc6_string.h"
 #include "config/CConfigManager.hpp"
@@ -27,7 +28,7 @@ uint8_t &WidePlayerNameGuard() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B8B73
 /* 0x4DD010 (cdecl, ret 0): the string at 0x7B8930 (ptr 0x7B8934) */
 void CC_CDECL S4R_StaticString_4DD010(void)
 {
-    ReleaseStaticString(0x007B8930);
+    ReleaseStaticString(EXE_ADDRESS(0x007B8930));
     S4R_NO_TAIL_JUMP();
 }
 
@@ -56,42 +57,42 @@ void CC_CDECL S4R_StaticString_4E7FA0(void)
 /* 0x4E80B0 (cdecl, ret 0): guard 0x7B8B74 bit 0x01, the string at 0x7B8C38 (ptr 0x7B8C3C) */
 void CC_CDECL S4R_StaticString_4E80B0(void)
 {
-    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x01, 0x007B8C38);
+    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x01, EXE_ADDRESS(0x007B8C38));
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E8150 (cdecl, ret 0): guard 0x7B8B74 bit 0x02, the string at 0x7B8C98 (ptr 0x7B8C9C) */
 void CC_CDECL S4R_StaticString_4E8150(void)
 {
-    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x02, 0x007B8C98);
+    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x02, EXE_ADDRESS(0x007B8C98));
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E81F0 (cdecl, ret 0): guard 0x7B8B74 bit 0x04, the string at 0x7B8B88 (ptr 0x7B8B8C) */
 void CC_CDECL S4R_StaticString_4E81F0(void)
 {
-    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x04, 0x007B8B88);
+    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x04, EXE_ADDRESS(0x007B8B88));
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E8290 (cdecl, ret 0): guard 0x7B8B74 bit 0x08, the string at 0x7B8CF0 (ptr 0x7B8CF4) */
 void CC_CDECL S4R_StaticString_4E8290(void)
 {
-    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x08, 0x007B8CF0);
+    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x08, EXE_ADDRESS(0x007B8CF0));
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E8330 (cdecl, ret 0): guard 0x7B8B74 bit 0x10, the string at 0x7B8E10 (ptr 0x7B8E14) */
 void CC_CDECL S4R_StaticString_4E8330(void)
 {
-    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x10, 0x007B8E10);
+    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x10, EXE_ADDRESS(0x007B8E10));
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E83D0 (cdecl, ret 0): guard 0x7B8B74 bit 0x20, the string at 0x7B8E50 (ptr 0x7B8E54) */
 void CC_CDECL S4R_StaticString_4E83D0(void)
 {
-    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x20, 0x007B8E50);
+    util::ReleaseStaticStringOnce(util::DestructorGuard(),0x20, EXE_ADDRESS(0x007B8E50));
     S4R_NO_TAIL_JUMP();
 }
 
@@ -99,7 +100,7 @@ void CC_CDECL S4R_StaticString_4E83D0(void)
  * assign at 0x4E9DC0, BugreportStringInitialiser.cpp) */
 void CC_CDECL S4R_StaticString_4E9EB0(void)
 {
-    ReleaseStaticString(0x007B8E80);
+    ReleaseStaticString(EXE_ADDRESS(0x007B8E80));
     S4R_NO_TAIL_JUMP();
 }
 
@@ -108,7 +109,7 @@ void CC_CDECL S4R_StaticString_4E9EB0(void)
  * res are zeroed. The listing stores 0 to the three dwords after the release; the allocator byte at +0 is not touched. */
 void CC_CDECL S4R_StaticString_5326F0(void)
 {
-    ReleaseStaticString(0x00A0A520);
+    ReleaseStaticString(EXE_ADDRESS(0x00A0A520));
     S4R_NO_TAIL_JUMP();
 }
 
@@ -116,6 +117,6 @@ void CC_CDECL S4R_StaticString_5326F0(void)
  * listing stores the top byte of the saved ecx as the allocator byte; it is written as the empty allocator (0). */
 void CC_CDECL S4R_StaticString_532600(void)
 {
-    msvc6::InitMsvcStringFromLiteral(util::StaticStringAt(0x00A0A520), reinterpret_cast<const char *>(0x00660A58));
+    msvc6::InitMsvcStringFromLiteral(util::StaticStringAt(EXE_ADDRESS(0x00A0A520)), reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A58)));
     S4R_NO_TAIL_JUMP();
 }

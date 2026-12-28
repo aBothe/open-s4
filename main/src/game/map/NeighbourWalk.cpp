@@ -10,7 +10,7 @@ namespace {
 /* the neighbour offsets: a signed byte pair (dx, dy) per index, 4 bytes per index, the array at 0x66E6EC */
 const int8_t *NeighbourOffsets()
 {
-    return reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6ECu));
+    return reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0066E6ECu)));
 }
 
 } /* namespace */

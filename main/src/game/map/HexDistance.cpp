@@ -10,6 +10,7 @@
 /*
   * game/map/HexDistance.cpp - HexDistance (0x51BCA0), see HexDistance.hpp.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/HexDistance.hpp"
 
@@ -33,7 +34,7 @@ Heading HexDirection(int dx, int dy)
     int d1 = dx < -dy;
     int e = (2 * dx) <= dy;
     int f = dx <= (2 * dy);
-    return static_cast<Heading>(*reinterpret_cast<const uint8_t *>(0x005F8000 + (d1 * 4 + e * 2 + f)));
+    return static_cast<Heading>(*reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x005F8000) + (d1 * 4 + e * 2 + f)));
 }
 
 /* 0x51BAC0 (cdecl, two arguments; ret 0). With s = dx + dy and d = dx - dy: the flag is (s == 0 and d < 0) or s < 0; when

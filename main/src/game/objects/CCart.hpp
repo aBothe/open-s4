@@ -334,9 +334,9 @@ public:
     /* the result block that Slot37 writes (0x794294..0x794390). The names are guesses from the writes; the same addresses are
        the donkey role's snapshot in CDonkeyRole.hpp, so the two meanings are not yet proven to be one. */
     /* the count at 0x794294 is CDonkeyRole::SnapshotSize() (the same dword) */
-    static uint32_t &ResultSlotWord0(unsigned i) { return GAME_VAR(uint32_t, 0x00794298 + 12 * i); }
-    static uint32_t &ResultSlotWord1(unsigned i) { return GAME_VAR(uint32_t, 0x0079429C + 12 * i); }
-    static uint32_t &ResultSlotWord2(unsigned i) { return GAME_VAR(uint32_t, 0x007942A0 + 12 * i); }
+    static uint32_t &ResultSlotWord0(unsigned i) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00794298) + 12 * i); }
+    static uint32_t &ResultSlotWord1(unsigned i) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x0079429C) + 12 * i); }
+    static uint32_t &ResultSlotWord2(unsigned i) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x007942A0) + 12 * i); }
     static uint8_t &ResultWithinLimits() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794388)); }
     static uint8_t &ResultDirectDamage() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794389)); }
     static uint8_t &ResultSectorLevels() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x0079438A)); }

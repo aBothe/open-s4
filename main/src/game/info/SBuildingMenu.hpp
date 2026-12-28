@@ -12,7 +12,7 @@ namespace game::info {
 
 struct SBuildingMenu {
     /* The RTTI vtable of the struct (game data): slot 0 is Reset, slot 1 GetSize. The constructor stores it at +0x00. */
-    static constexpr uint32_t kVtable = 0x005d7444;
+    static inline const uint32_t kVtable = EXE_ADDRESS(0x005d7444);
     /* The size of the record: slot 1 returns it (0x004a9100: mov eax, 0xac). */
     static constexpr uint32_t kSize = 0xAC;
 

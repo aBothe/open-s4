@@ -14,6 +14,7 @@
  * 0x549450, DialogProc 0x549480, text copies 0x4D3D90 / 0x4D3ED0 / 0x4D4010 / 0x4D4150 (all original addresses).
  * The registry check 0x4D4290 (ret 0x10: the text by value) is rebuilt as CheckRegistry, called by the 0x34 command.
  */
+#include "engine/ExeImage.hpp"
 #include "game/states/lobby/CStateLobbyConnect.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
@@ -31,7 +32,7 @@ using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::states::lobby::CStateLobbyMultiplayerType;
 
-#define MT_VTABLE           0x005D9724
+#define MT_VTABLE           EXE_ADDRESS(0x005D9724)
 #define MT_DIALOG           1
 #define MT_PROC             ((GuiDialogProc)&CStateLobbyMultiplayerType::DialogProc) /* 0x549480 */
 #define MT_TEXT_TITLE       0x809   /* the text of the button 0x9DA (InitTexts) */

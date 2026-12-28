@@ -14,7 +14,7 @@
 /* 0x004F3070 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void addons::CRegistry::SetVtableOnly()
 {
-    StoreVtable<addons::CRegistry::kVtable>(reinterpret_cast<void *>(addons::CRegistry::kInstance));
+    StoreVtable(reinterpret_cast<void *>(addons::CRegistry::kInstance), reinterpret_cast<const void *>(addons::CRegistry::kVtable));
 }
 
 void CC_CDECL S4R_CRegistry_SetVtableOnly()

@@ -9,6 +9,7 @@
  *   The Lua name of the command is not known; the function is named after what it stores.
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/CPlayerManager.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -21,12 +22,12 @@ namespace game::script {
 namespace {
 
 /* the range table of 23 entries (12 bytes each), 0x5F6D48 up to and including 0x5F6E50 */
-constexpr uintptr_t kRangeTable = 0x005F6D48u;
+const uintptr_t kRangeTable = EXE_ADDRESS(0x005F6D48u);
 constexpr int kRangeCount = 23;
 /* the three tables: row stride 95 words, the owner's name at +0x14 */
-constexpr uintptr_t kArg3Table = 0x00805FB0u;
-constexpr uintptr_t kArg5Table = 0x0080600Cu;
-constexpr uintptr_t kArg4Table = 0x00806068u;
+const uintptr_t kArg3Table = EXE_ADDRESS(0x00805FB0u);
+const uintptr_t kArg5Table = EXE_ADDRESS(0x0080600Cu);
+const uintptr_t kArg4Table = EXE_ADDRESS(0x00806068u);
 constexpr uintptr_t kRowStride = 95u * 4u;
 constexpr uintptr_t kOwnerNameOffset = 0x14u;
 

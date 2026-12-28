@@ -18,6 +18,7 @@
  *   The Priests classes derive from this class; the Manakopters and the Shamans derive from CAITaskForce.
  *   Callees not rebuilt: 0x51D380, 0x5081A0, 0x515C60, 0x515C30 (ClearTargets) and 0x516260 (RunSubState).
  */
+#include "engine/ExeImage.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "s4.h"
@@ -64,7 +65,7 @@ void CAITaskForceDerived::SendResult(uint32_t id, int32_t a, int32_t b)
         return;
 
     uint32_t record[9] = {};
-    record[0] = 0x005C2524;
+    record[0] = EXE_ADDRESS(0x005C2524);
     record[1] = 3;
     record[2] = static_cast<uint32_t>(a);
     record[3] = object->Player();

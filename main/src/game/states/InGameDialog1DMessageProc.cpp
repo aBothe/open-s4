@@ -19,6 +19,7 @@
  * imported destructor (IAT 0x5C109C). The port keeps that with msvc6::UnwindGuard; the fs:[0] restore is the C++ runtime's.
  * The value 0xA30CB0 is the global that S4R_RefreshDialog1D clears; its meaning is not known, so it is named by its use here.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
@@ -67,7 +68,7 @@ void SendValueEvent(unsigned lParam)
     event.lParam = lParam;
     /* unwind action of the original's state 0, 1 or 2: destroy the temporary (IAT 0x5C109C) if SendAMessage throws */
     msvc6::UnwindGuard destroyOnThrow([&event] {
-        ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C109C))(&event);
+        ((void (CC_THISCALL *)(void *))IAT_PTR(EXE_ADDRESS(0x005C109C)))(&event);
     });
     engine::IEventEngine::Current()->SendAMessage(event);
     destroyOnThrow.Dismiss();

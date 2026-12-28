@@ -21,9 +21,9 @@ struct SAppGlobals {
     static unsigned &VersionBuild() { return GAME_VAR(unsigned, EXE_ADDRESS(0x00A3269C)); }
     static DWORD &FileVersionMS() { return GAME_VAR(DWORD, EXE_ADDRESS(0x00A326B0)); }        /* dwFileVersionMS of the executable */
     static DWORD &FileVersionLS() { return GAME_VAR(DWORD, EXE_ADDRESS(0x00A326B4)); }        /* dwFileVersionLS of the executable */
-    static char *VersionString() { return reinterpret_cast<char *>(0x00A325B0); }  /* char[100] */
-    static char *SerialNumber() { return reinterpret_cast<char *>(0x00A32618); }   /* char[100], HKLM ...\Settlers4\SerialNumber */
-    static char *BuildDate() { return reinterpret_cast<char *>(0x00A32680); }      /* char[16], "MMDDhhmm" from PE timestamp */
+    static char *VersionString() { return reinterpret_cast<char *>(EXE_ADDRESS(0x00A325B0)); }  /* char[100] */
+    static char *SerialNumber() { return reinterpret_cast<char *>(EXE_ADDRESS(0x00A32618)); }   /* char[100], HKLM ...\Settlers4\SerialNumber */
+    static char *BuildDate() { return reinterpret_cast<char *>(EXE_ADDRESS(0x00A32680)); }      /* char[16], "MMDDhhmm" from PE timestamp */
 
     /* queried from g_pDisplayInfo (the object at 0x7B89EC) by WinMain, meaning unknown */
     static int &DisplayValue0() { return GAME_VAR(int, EXE_ADDRESS(0x00A326A4)); }

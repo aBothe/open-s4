@@ -51,10 +51,18 @@ functions were changed slightly.
 array of the DLL; the DLL's base relocations list those dwords, and `ExeImage.cpp` rewrites them when the DLL loads,
 before any other initialiser. Use sites stay as they are. So far the translation is the identity.
 
-- Converted: the 1227 `GAME_VAR` sites with a literal address (350 files). Save, load, both seed runs and the random map
-  behave as before on 1516.
-- Open: the other literals (casts, named constants, names and expressions inside `GAME_VAR`, inline assembly), the
-  translation table itself, and the check that no address used by an installed hook is unlocated or only inferred.
+- Converted: every literal exe address outside hook tables, about 5,700 sites. Save, load, both seed runs and the random
+  map behave as before on 1516. With an identity translation the tests cannot show a wrong conversion; a static check of
+  the DLL's relocations found one (a colour, `0x0040E040`), now reverted.
+- A direct call or jump to a constant compiles to a relative one into the array. The array is filled with `hlt`;
+  the first hit is replaced by a jump to the translated function. Targets must be at least 5 bytes apart (they are).
+ A debugger passes this exception on, so the test scripts for cdb need no change.
+- Static constants that hold an address are `static inline const`, not `constexpr`.
+- Open: the hook-table keys (translated at install), 16 `case`/`static_assert` sites (a `case` with a 1516 literal will
+  not match a translated value), inline assembly literals, the translation table itself, and the check that no address
+  used by an installed hook is unlocated or only inferred.
+- The relocations also hold literal plus member offset (`0x5C53F4` for `0x5C53F0 + 4`): translate by the nearest
+  preceding table entry. A base biased below its table needs a look when the table is built.
 - Convert the literal, never a macro argument: some arguments are pointers computed at run time.
 - Addresses written without the leading `00`, or built from a base and an offset, are not found by
   `tools/mapaddresses.py`.

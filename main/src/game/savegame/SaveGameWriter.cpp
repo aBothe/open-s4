@@ -4,6 +4,7 @@
  * the free functions below are the hook entry points of the original's section and object writers and of the
  * CURRENT and WORLD parts.
  */
+#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
@@ -163,7 +164,7 @@ void SaveGameWriter::SaveGeneral()
 {
     CGameChunkGeneral obj;
     memset(&obj, 0, sizeof obj);
-    obj.vptr = (const void *)0x005D91B0;
+    obj.vptr = (const void *)EXE_ADDRESS(0x005D91B0);
     char *G = reinterpret_cast<char *>(game::CGameSettings::Current());
     const char *A = reinterpret_cast<const char *>(game::CGameType::Current());
 

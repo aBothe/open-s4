@@ -13,7 +13,7 @@ struct CEvn_Logic;
 
 /* The message stacks of all players of the session (host + 0x14; the name is a guess): per channel (+0xC
    channels) one stack per player; also the tick counters of the session. */
-#define VTBL_CMessageStacks ((const void *)0x006042FC)
+#define VTBL_CMessageStacks ((const void *)EXE_ADDRESS(0x006042FC))
 
 namespace game::net {
 struct CMessageStacks {

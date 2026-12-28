@@ -8,13 +8,14 @@
  * exception's vtable (0x5C1B88) and tail-jumps to the base destructor in IAT 0x5C1068; the deleting destructor calls the
  * body, then frees the object when bit 0 of the flags is set.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "CS4InvalidMapException.hpp"
 #include "StoreVtable.hpp"
 #include "BBSupportImports.h"
 
 /* the game's vtable of CS4InvalidMapException (its slot 0 is the deleting destructor) */
-#define VTBL_CS4InvalidMapException ((const void *)0x005C1B88)
+#define VTBL_CS4InvalidMapException ((const void *)EXE_ADDRESS(0x005C1B88))
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 /* IAT 0x5C1068 (thiscall, no stack argument): the base destructor (reached by a jump in the original) */

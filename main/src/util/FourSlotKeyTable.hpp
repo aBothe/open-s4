@@ -10,7 +10,7 @@ namespace util {
 
 struct FourSlotKeyTable {
     /* 0x9F90B4: the first bucket of the table (16 bytes per bucket). */
-    static constexpr uintptr_t kTableAddress = 0x009F90B4;
+    static inline const uintptr_t kTableAddress = EXE_ADDRESS(0x009F90B4);
 
     /* 0x5266D0 (cdecl, one argument: the key; plain ret; returns al). Bucket = ((key >> 4) & 0xFFF) + ((key >> 20) << 6), signed shifts. */
     static bool Contains(int32_t key);

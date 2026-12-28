@@ -1,11 +1,12 @@
 /* game/states/lobby/SLobbyPlayerSlot_Construct.cpp - the element constructor of SLobbyPlayerSlot (0x4D0550) */
+#include "engine/ExeImage.hpp"
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
 #include "UnwindGuard.hpp"
 
 namespace {
 
 /* the text the name is assigned from: the empty wide literal L"" in .data (0x7B76D0, zero bytes in the exe) */
-constexpr uintptr_t kRecordNameTextAddress = 0x007B76D0;
+const uintptr_t kRecordNameTextAddress = EXE_ADDRESS(0x007B76D0);
 /* the longest length the listing accepts before it calls _Xlen (npos - 2 of the wide string) */
 constexpr unsigned kLargestWideTextLength = 0x7FFFFFFD;
 

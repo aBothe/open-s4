@@ -21,6 +21,7 @@
  *   0x4ED430  ShowHtml: open a file or URL with the shell (in the same source file)
  *   0x4EE380  ReadMapFileChecksum: LoadMap's map part without the settings (no caller)
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
 #include "util/GameHeap.hpp"
@@ -55,7 +56,7 @@ using game::CGameSettings;
 
 /* the map checksum (an object of the original, slot 0) */
 #define MapChecksum(a, b, c, d, e) static_cast<int>(::CMapCheck::CallKeyHash(static_cast<uint32_t>(a), static_cast<uint32_t>(b), static_cast<uint32_t>(c), static_cast<uint32_t>(d), static_cast<uint32_t>(e)))
-static inline const wchar_t * GametypeAeneasW() { return reinterpret_cast<const wchar_t *>(0x0065D4E4); } /* L"Aeneas" */
+static inline const wchar_t * GametypeAeneasW() { return reinterpret_cast<const wchar_t *>(EXE_ADDRESS(0x0065D4E4)); } /* L"Aeneas" */
 /* texts of the briefing of a loaded savegame (cleared) */
 
 /* ------------------------------------------------------------------------ */
@@ -759,7 +760,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
         f.msvcFile = 0;
         f.vptr    = VTBL_CFile;
         f.isTextMode = 1;
-        f.delimiters.Assign((const char *)0x00626684); /* " /\n\r\t" */
+        f.delimiters.Assign((const char *)EXE_ADDRESS(0x00626684)); /* " /\n\r\t" */
         S4R_CFile_Open(&f, &m_mapFile, 6, FILE_H, 0);
         m_mapFileSize = (int)S4R_CFile_GetSize(&f);
         S4R_CFile_Close(&f, FILE_H, 0);

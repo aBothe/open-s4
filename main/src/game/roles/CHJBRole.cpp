@@ -3,6 +3,7 @@
  * @brief CHJBRole (slot 39, 0x44E4A0)
  */
 
+#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -259,7 +260,7 @@ int32_t CHJBRole::FindKeyCell(int32_t x, int32_t y, uint32_t key)
         return -1;
 
     const int32_t width = game::map::Landscape::Get().Size();
-    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(uintptr_t(0x0066E5FAu)));
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(uintptr_t(EXE_ADDRESS(0x0066E5FAu))));
     const int8_t *ring = game::CellOffsetTable::Steps();
     int32_t bestX = -1;
     int32_t bestY = -1;
@@ -443,11 +444,11 @@ CHJBRole *CHJBRole::ScalarDeleting(unsigned flags)
 CHJBRole *CHJBRole::Construct()
 {
     S4R_CSquadLeaderRole_Construct(reinterpret_cast<game::roles::settlers::CSquadLeaderRole *>(this));
-    vtable = 0x005C768C;
+    vtable = EXE_ADDRESS(0x005C768C);
     field74 = 0;
     nextHealTick = 0;
     nextSearchTick = 0;
-    *reinterpret_cast<uintptr_t *>(reinterpret_cast<uint8_t *>(this) + 0x30) = 0x005C7674;
+    *reinterpret_cast<uintptr_t *>(reinterpret_cast<uint8_t *>(this) + 0x30) = EXE_ADDRESS(0x005C7674);
     return this;
 }
 
@@ -462,8 +463,8 @@ CHJBRole *CC_THISCALL S4R_CHJBRole_Construct(CHJBRole *self)
    soldier's destructor body 0x45B2D0, here a direct call (the original's tail jump). */
 void CHJBRole::DestructorBody()
 {
-    vtable = 0x005C7730;
-    *reinterpret_cast<uintptr_t *>(reinterpret_cast<uint8_t *>(this) + 0x30) = 0x005C7718;
+    vtable = EXE_ADDRESS(0x005C7730);
+    *reinterpret_cast<uintptr_t *>(reinterpret_cast<uint8_t *>(this) + 0x30) = EXE_ADDRESS(0x005C7718);
     reinterpret_cast<game::roles::settlers::CSoldierRole *>(this)->DestructorBody();
 }
 
@@ -488,8 +489,8 @@ CHJBRole *CHJBRole::ConstructForLoad(msvc6::IStream &stream)
     game::roles::settlers::CSquadLeaderRole *const base = reinterpret_cast<game::roles::settlers::CSquadLeaderRole *>(this);
     base->Load(stream);
     msvc6::UnwindGuard onThrow([base] { base->DestructorBody(); });
-    vtable = 0x005C768Cu;
-    vtable30 = 0x005C7674u;
+    vtable = EXE_ADDRESS(0x005C768Cu);
+    vtable30 = EXE_ADDRESS(0x005C7674u);
 
     unsigned version = 0;
     stream >> (&version);

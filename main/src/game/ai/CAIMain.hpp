@@ -31,7 +31,7 @@ public:
     static uint32_t &SaveValue() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x007D8940)); }
     /* the squad type table at 0x5F75C0: one dword per type argument, the chain index of the type (AttachMembers, the
        squad managers); the task forces read the same dwords as their subtype list (CAITaskForce::SetSubtype) */
-    static const uint32_t *SquadTypeTable() { return reinterpret_cast<const uint32_t *>(0x005F75C0); }
+    static const uint32_t *SquadTypeTable() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x005F75C0)); }
 
     /* the AI manager's own methods; the S4R_ hook entries below are thunks to them */
     void Load(io::stream::CMemStream &stream);                                             /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
@@ -110,7 +110,7 @@ public:
      * 0x72CDD8 + (kind + 67 * player) * 4 (the table's owner is not named). Static: it does not use this. */
     static uint32_t PlayerKindCount(uint32_t player, uint32_t kind);
     /* the counter at index (kind + 67 * player; the dword table at 0x72CDD8, one dword per index; the owner is not named) */
-    static const uint32_t &PlayerKindCounter(uint32_t index) { return reinterpret_cast<const uint32_t *>(0x0072CDD8)[index]; }
+    static const uint32_t &PlayerKindCounter(uint32_t index) { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0072CDD8))[index]; }
     /* 0x50E9A0 (cdecl, four arguments: x, y, from, to; ret 0): the event 2 move of the cell weights (the body is in CAIMain.cpp,
      * with TransferCellWeight's comment). Static: it does not use this. */
     static void TransferCellWeight(int x, int y, int from, int to);

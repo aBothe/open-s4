@@ -9,6 +9,7 @@
 /* CThiefRole.cpp - CThiefRole (CThiefRole.hpp): 0x45D7F0 (Construct), 0x45E160 (QueueStep, slot 9), 0x45DE70 (LogicStep, slot 10),
    0x45DC40 (Release, slot 16), 0x45DBD0 (Assign, slot 11), 0x45DC10 (CreateTask, slot 5), 0x45D880 (ScalarDelete, slot 2),
    0x45D870 (Slot0Value, slot 0), 0x45D860 (RoleId, slot 18) */
+#include "engine/ExeImage.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
@@ -65,8 +66,8 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 
-static const char *TakeJobUnknownText() { return reinterpret_cast<const char *>(0x0062C068); } /* "ThiefRole - TakeJob unknown task" */
-static const char *LogicUpdateWrongText() { return reinterpret_cast<const char *>(0x0062C040); } /* "Thief role wrong task in LogicUpdate" */
+static const char *TakeJobUnknownText() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C068)); } /* "ThiefRole - TakeJob unknown task" */
+static const char *LogicUpdateWrongText() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C040)); } /* "Thief role wrong task in LogicUpdate" */
 
 #define THIEF_STATE_MOVING    6      /* the walk back: set by the start and walk states of the logic step */
 
@@ -104,7 +105,7 @@ CThiefRole *CThiefRole::Construct()
     void *sentinel = InitListSentinel(game_new(0x20));
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
-    *(void **)s = (void *)0x005C98C0;
+    *(void **)s = (void *)EXE_ADDRESS(0x005C98C0);
     nextWatchTick = 0;
     carriedAmount = 0;
     return this;
@@ -130,7 +131,7 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
     void *sentinel = InitListSentinel(game_new(0x20));
     queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(sentinel);
     queue.size = 0;
-    *reinterpret_cast<void **>(this) = (void *)0x005C98C0;
+    *reinterpret_cast<void **>(this) = (void *)EXE_ADDRESS(0x005C98C0);
 
     unsigned version = 0;
     stream >> &version;
@@ -210,8 +211,8 @@ CThiefRole *CThiefRole::ScalarDelete(unsigned flags)
 void CThiefRole::DtorBody()
 {
     typedef void (CC_CDECL *FreeFn)(void *);
-    const FreeFn freeBlock = reinterpret_cast<FreeFn>(0x005AFEF6);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C98C0);
+    const FreeFn freeBlock = reinterpret_cast<FreeFn>(EXE_ADDRESS(0x005AFEF6));
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C98C0));
     game::tasks::EntityTaskNode *const head = queue.sentinel;
     game::tasks::EntityTaskNode *node = *reinterpret_cast<game::tasks::EntityTaskNode **>(head);
     while (node != head) {
@@ -500,7 +501,7 @@ bool CThiefRole::FindCarryCell(game::simulation::ObjectBase *settler)
     uint16_t *tiles = land.TileIds();
     uint16_t *objectIds = land.ObjectStore();
     for (uint32_t k = 0; k < 80; ++k) {
-        const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * k);
+        const int8_t *offset = reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6EDu) + 4u * k);
         const int nx = px + offset[-1];
         const int ny = py + offset[0];
         if (static_cast<uint32_t>(nx) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(ny) >= static_cast<uint32_t>(width)) {

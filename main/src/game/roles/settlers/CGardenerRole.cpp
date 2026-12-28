@@ -8,6 +8,7 @@
 
 /* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44B730 (Load), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
+#include "engine/ExeImage.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -64,7 +65,7 @@ CGardenerRole *CGardenerRole::Construct()
     fields.queue.allocator = 0;
     fields.queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     fields.queue.size = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C72C8));
     return this;
 }
 
@@ -86,7 +87,7 @@ CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
 
     fields.queue.sentinel = static_cast<game::tasks::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
     fields.queue.size = 0;
-    *reinterpret_cast<void **>(this) = (void *)0x005C72C8;
+    *reinterpret_cast<void **>(this) = (void *)EXE_ADDRESS(0x005C72C8);
 
     unsigned version = 0;
     stream >> &version;
@@ -254,7 +255,7 @@ void CGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
         return;
     }
     /* the log line of the unknown task (cdecl: the format only) */
-    S4R_Trace(reinterpret_cast<const char *>(0x00629A44u));
+    S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629A44u)));
 }
 
 /* the cell mark of the role (cellX, cellY): when cellX is not -1, bit 0x20 of the cell's flag byte (0x681CF0 + y * width + x)
@@ -299,7 +300,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
     case 13: {
         /* 0x44C068: the trace line; then the role's slot 32 gets the settler, the role's fields (+0x30), the event's entity,
            flags and objectId */
-        S4R_Trace(reinterpret_cast<const char *>(0x00629B04u));
+        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629B04u)));
         CallStartWalkTasks(settler, reinterpret_cast<game::tasks::EntityTaskList *>(&fields), ev->entity, ev->flags, ev->objectId);
         return;
     }
@@ -390,7 +391,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
         /* 0x44C3DD: unless the settler's flag 0x20000000 is set, the trace line with the type, then the settler is registered
            for one logic step */
         if (settler->HasNoFlag(ObjectFlags::EventHandled)) {
-            S4R_Trace(reinterpret_cast<const char *>(0x00629ACCu), ev->type);
+            S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629ACCu)), ev->type);
             settler->RegisterForLogicUpdate(1);
         }
         return;
@@ -447,7 +448,7 @@ bool CGardenerRole::TestCell(int x, int y, int searchType, bool flag)
             return false;
         return (cell & 4) != 0;
     }
-    S4R_Trace(reinterpret_cast<const char *>(0x00629B50u), searchType);
+    S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629B50u)), searchType);
     return false;
 }
 
@@ -538,7 +539,7 @@ bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int search
         game::roles::GoalTable::Send(settler, settler->Race(), 0xAF);
         return true;
     }
-    S4R_Trace(reinterpret_cast<const char *>(0x00629B78u), searchType);
+    S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00629B78u)), searchType);
     return true;
 }
 
@@ -549,7 +550,7 @@ bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int search
    body ResetBaseVtable (0x452CB0). The EH frame of the original is not reproduced (it has no catch block). */
 void CGardenerRole::DestroyBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C72C8));
 
     game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[settlerId];
     if (kindObject->HasNoFlag(ObjectFlags::Held))

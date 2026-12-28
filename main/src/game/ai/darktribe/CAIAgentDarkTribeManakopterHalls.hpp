@@ -24,7 +24,7 @@ public:
     uint32_t        stamp;           /* +0x28: the game's time stamp of the last hall count (0x505250 writes it when it counts a hall; saved by Save) */
 
     /* the per-player table at 0x732C10 (stride 8): the dword of player p at [p * 2] must be zero for the halls to be counted */
-    static const uint32_t *PlayerBlockTable() { return reinterpret_cast<const uint32_t *>(0x00732C10); }
+    static const uint32_t *PlayerBlockTable() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00732C10)); }
 
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
     void DtorBody();  /* 0x511510 (ret 0) */

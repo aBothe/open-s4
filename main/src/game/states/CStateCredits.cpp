@@ -9,6 +9,7 @@
 /*
  * CStateCredits.cpp - CStateCredits, the credits: four dialogs scrolling over the music of the menus
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -47,7 +48,7 @@ CGameState *CC_CDECL CStateCredits::Create(int param) { return new CStateCredits
 CStateCredits::CStateCredits(int)
 {
     /* the game's vtable 0x005D8D00 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005D8D00;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D8D00);
     if (!engine::IGfxEngine::Current() || !engine::IGfxEngine::Current()->IsGuiMode())
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     Open();
@@ -337,11 +338,11 @@ bool CC_CDECL game::states::menus::CStateCredits::DialogProc1(int event, int, in
         S4R_GuiSound((param & 0x10000) != 0 ? 1 : 0);
         break;
     case 8:
-        engine::IGuiEngine::Current()->SetTooltip(reinterpret_cast<const char *>(0x006829C4));
+        engine::IGuiEngine::Current()->SetTooltip(reinterpret_cast<const char *>(EXE_ADDRESS(0x006829C4)));
         break;
     case 9:
         if (param == -1)
-            engine::IGuiEngine::Current()->SetTooltipExt(reinterpret_cast<const char *>(0x006829C4));
+            engine::IGuiEngine::Current()->SetTooltipExt(reinterpret_cast<const char *>(EXE_ADDRESS(0x006829C4)));
         else
             engine::IGuiEngine::Current()->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
         break;

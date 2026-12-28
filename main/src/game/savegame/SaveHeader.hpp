@@ -17,7 +17,7 @@ struct SaveHeader {
     char        text[0x42C - 0x164]; /* +0x164: the text shown in the list */
     char        subtitle[0x858 - 0x42C]; /* +0x42C: the text the loader keeps for the screen */
 };
-#define VTBL_SaveHeader ((const void *)0x005D91B0)
+#define VTBL_SaveHeader ((const void *)EXE_ADDRESS(0x005D91B0))
 
 } /* namespace game::savegame */
 

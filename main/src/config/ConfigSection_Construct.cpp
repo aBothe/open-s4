@@ -44,7 +44,7 @@ int &SharedNilRefs()
  * nil node. Called by address: it is the unwind action of state 1 and is not rebuilt yet. */
 void EraseKeyMapOriginal(msvc6::Tree<KeyNode> *keys)
 {
-    ((void (CC_THISCALL *)(void *))0x00595510)(keys);
+    ((void (CC_THISCALL *)(void *))EXE_ADDRESS(0x00595510))(keys);
 }
 
 } /* namespace */

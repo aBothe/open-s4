@@ -17,6 +17,7 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "engine/ExeImage.hpp"
 #include "game/info/LoadBuildingInfoXml.hpp"
 #include "game/roles/GoalTableConstruct.hpp"
 #include "game/astar/FindLandingForListedObject.hpp"
@@ -8181,8 +8182,8 @@ static void DumpTrapCounts()
    replaced and continues in the original routine. Logging only. */
 static volatile uint32_t g_callerLogs[2];
 static BYTE             *g_callerStubs;
-static const uintptr_t   kCallerAt[2]    = {0x00521270u, 0x004A09E0u};
-static const uintptr_t   kCallerNext[2]  = {0x00521275u, 0x004A09E7u};
+static const uintptr_t   kCallerAt[2]    = {EXE_ADDRESS(0x00521270u), EXE_ADDRESS(0x004A09E0u)};
+static const uintptr_t   kCallerNext[2]  = {EXE_ADDRESS(0x00521275u), EXE_ADDRESS(0x004A09E7u)};
 static const BYTE        kCallerReplay[2][8] = {{0xB8, 0x08, 0x00, 0x02, 0x00, 0, 0, 0},
                                                 {0x53, 0x55, 0x56, 0x8B, 0x74, 0x24, 0x14, 0}};
 static const size_t      kCallerReplayLen[2] = {5, 7};
@@ -8390,6 +8391,8 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
 {
     static int count;
     DWORD      code = ep->ExceptionRecord->ExceptionCode;
+    if (engine::IsPendingRedirect(ep->ExceptionRecord))
+        return EXCEPTION_CONTINUE_SEARCH;
     /* 0xE06D7363: a C++ throw (MSVC _CxxThrowException) that nothing catches, the one of the fatal error "Exception 0xe06d7363" */
     if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
         code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_STACK_OVERFLOW && code != EXCEPTION_INT_DIVIDE_BY_ZERO &&

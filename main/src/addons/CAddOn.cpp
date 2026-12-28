@@ -6,6 +6,7 @@
  */
 
 /* CAddOn.cpp - CAddOn (CAddOn.hpp): Add-On (Trojans), detected by the files FILES_ADDON */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/CAddOn.hpp"
 #include "addons/IExtraCD.hpp"
@@ -14,7 +15,7 @@ using addons::CAddOn;
 using addons::IExtraCD;
 
 /* NULL-terminated file list in the game's data section */
-#define FILES_ADDON ((const char *const *)0x00654668)
+#define FILES_ADDON ((const char *const *)EXE_ADDRESS(0x00654668))
 #define SCREEN_ADDON      0x1C
 
 /* 0x4e3cf0 */

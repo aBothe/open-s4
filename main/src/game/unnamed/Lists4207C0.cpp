@@ -15,7 +15,7 @@ namespace {
 
 /* 0x417E00 (thiscall, two stack arguments first, last; ret 8): the element destruction of an EcoVector (no effect) */
 typedef void (CC_THISCALL *RangeDestroyFn)(void *self, uint32_t first, uint32_t last);
-constexpr uintptr_t kRangeDestroyAddress = 0x00417E00u;
+const uintptr_t kRangeDestroyAddress = EXE_ADDRESS(0x00417E00u);
 
 /* the element destruction of a vector, called by address */
 void DestroyRange(game::ecosector::EcoVector &vector)

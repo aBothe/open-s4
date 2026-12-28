@@ -1,4 +1,5 @@
 /* resources/CTextManager.cpp - CTextManager: the constructor (0x4F4ED0). */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "resources/CTextManager.hpp"
 #include "io/CFile.hpp"
@@ -67,10 +68,10 @@ CTextManager *CTextManager::Construct(int language)
     typedef int (CC_CDECL *SprintfFn)(char *, const char *, ...);
     typedef void (CC_CDECL *TraceFn)(unsigned, const char *, ...);
 
-    vtbl = reinterpret_cast<const void *>(0x005F4DA0);
+    vtbl = reinterpret_cast<const void *>(EXE_ADDRESS(0x005F4DA0));
     char format[19];
-    __builtin_memcpy(format, reinterpret_cast<const void *>(0x0065DB80), sizeof format);
-    BBSupportTracePrintF(1u,reinterpret_cast<const char *>(0x0065DB60), language);
+    __builtin_memcpy(format, reinterpret_cast<const void *>(EXE_ADDRESS(0x0065DB80)), sizeof format);
+    BBSupportTracePrintF(1u,reinterpret_cast<const char *>(EXE_ADDRESS(0x0065DB60)), language);
     const SprintfFn print = crt_sprintf; /* MSVCRT sprintf (the import slot 0x5C1780) */
     char path[32];
     print(path, format, language);

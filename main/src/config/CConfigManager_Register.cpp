@@ -33,7 +33,7 @@ namespace {
  * insert-or-find of the key. The key pair is copied by the map when the key is new. */
 void InsertSectionKey(CConfigManager *manager, MsvcPairIterBool *result, const ConfigKeyValue *keyValue)
 {
-    ((void (CC_THISCALL *)(void *, MsvcPairIterBool *, const ConfigKeyValue *))0x00496450)(&manager->sections, result, keyValue);
+    ((void (CC_THISCALL *)(void *, MsvcPairIterBool *, const ConfigKeyValue *))EXE_ADDRESS(0x00496450))(&manager->sections, result, keyValue);
 }
 
 } /* namespace */

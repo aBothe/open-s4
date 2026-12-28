@@ -20,7 +20,7 @@ CBarrackRole *CBarrackRole::ConstructDefault()
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C439Cu;
+    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C439Cu);
     mode = 2;
     return this;
 }

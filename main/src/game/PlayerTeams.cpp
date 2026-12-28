@@ -1,4 +1,5 @@
 /* game/PlayerTeams.cpp - PlayerTeams (PlayerTeams.hpp): 0x5183A0 (Reset) and 0x5183E0 (SetPlayerTeam) */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/PlayerTeams.hpp"
 #include "game/CPlayerManager.hpp"
@@ -10,7 +11,7 @@ namespace {
 /* the number of players per team (dword per team index; team 9 is not counted) */
 int32_t *TeamCounts()
 {
-    return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x00807748u));
+    return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00807748u)));
 }
 
 }

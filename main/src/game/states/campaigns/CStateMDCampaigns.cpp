@@ -8,6 +8,7 @@
 /*
  * CStateMDCampaigns.cpp - CStateMDCampaigns, the Mission CD campaigns menu (dialog 0 of the Mission CD start screens)
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/CGameSettings.hpp"
 #include "addons/CMissionCD.hpp"
@@ -65,7 +66,7 @@ CGameState *CC_CDECL CStateMDCampaigns::Create(int unused) { return new CStateMD
 CStateMDCampaigns::CStateMDCampaigns(int)
 {
     /* the game's vtable 0x005D9E68 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005D9E68;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D9E68);
     CStateMDCampaigns::Progress() = S4R_GetCampaignProgress(10);
     S4R_Log("mission cd campaigns state created, progress %d", CStateMDCampaigns::Progress());
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();

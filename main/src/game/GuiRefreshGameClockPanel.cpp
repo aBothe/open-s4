@@ -28,25 +28,25 @@ const int kColumns = 7;     /* statistic columns: the kinds of the kind table; t
 const int kIcons = 8;       /* icon controls, one per kind of the kind table */
 
 /* the per-row control ids: tables of 8 ints (0x20 bytes apart) */
-int NameCtrl(int row) { return GAME_VAR(int, 0x005FEE38 + 4u * row); }
-int ColorCtrl(int row) { return GAME_VAR(int, 0x005FEE58 + 4u * row); }
-int TeamCtrl(int row) { return GAME_VAR(int, 0x005FEE78 + 4u * row); }
-int RaceCtrl(int row) { return GAME_VAR(int, 0x005FEE98 + 4u * row); }
-int StatusCtrl(int row) { return GAME_VAR(int, 0x005FEEB8 + 4u * row); }
-int IconCtrl(int i) { return GAME_VAR(int, 0x005FEED8 + 4u * i); }
+int NameCtrl(int row) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE38) + 4u * row); }
+int ColorCtrl(int row) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE58) + 4u * row); }
+int TeamCtrl(int row) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE78) + 4u * row); }
+int RaceCtrl(int row) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE98) + 4u * row); }
+int StatusCtrl(int row) { return GAME_VAR(int, EXE_ADDRESS(0x005FEEB8) + 4u * row); }
+int IconCtrl(int i) { return GAME_VAR(int, EXE_ADDRESS(0x005FEED8) + 4u * i); }
 /* the statistic grid: int[8][7] (rows of 28 bytes) */
-int GridCell(int row, int col) { return GAME_VAR(int, 0x005FED04 + 4u * (row * kColumns + col)); }
+int GridCell(int row, int col) { return GAME_VAR(int, EXE_ADDRESS(0x005FED04) + 4u * (row * kColumns + col)); }
 /* the images of the colour, team and race values */
-int ColorImage(int value) { return GAME_VAR(int, 0x005FEDE4 + 4u * value); }
-int TeamImage(int value) { return GAME_VAR(int, 0x005FEE00 + 4u * value); }
-int RaceImage(int value) { return GAME_VAR(int, 0x005FEE24 + 4u * value); }
+int ColorImage(int value) { return GAME_VAR(int, EXE_ADDRESS(0x005FEDE4) + 4u * value); }
+int TeamImage(int value) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE00) + 4u * value); }
+int RaceImage(int value) { return GAME_VAR(int, EXE_ADDRESS(0x005FEE24) + 4u * value); }
 /* the kind table: entries of 12 bytes { kind, value of team 1 (+4), value of team 2 (+8) } */
-int KindOf(int entry) { return GAME_VAR(int, 0x007949B8 + 12u * entry); }
-int TeamValue1(int entry) { return GAME_VAR(int, 0x007949BC + 12u * entry); }
-int TeamValue2(int entry) { return GAME_VAR(int, 0x007949C0 + 12u * entry); }
+int KindOf(int entry) { return GAME_VAR(int, EXE_ADDRESS(0x007949B8) + 12u * entry); }
+int TeamValue1(int entry) { return GAME_VAR(int, EXE_ADDRESS(0x007949BC) + 12u * entry); }
+int TeamValue2(int entry) { return GAME_VAR(int, EXE_ADDRESS(0x007949C0) + 12u * entry); }
 /* the tooltips of a kind: records of 20 bytes, the two texts at -4 and 0 from 0x5FE9B8 */
-int KindTipA(int kind) { return GAME_VAR(int, 0x005FE9B4 + 20u * static_cast<uint32_t>(kind)); }
-int KindTipB(int kind) { return GAME_VAR(int, 0x005FE9B8 + 20u * static_cast<uint32_t>(kind)); }
+int KindTipA(int kind) { return GAME_VAR(int, EXE_ADDRESS(0x005FE9B4) + 20u * static_cast<uint32_t>(kind)); }
+int KindTipB(int kind) { return GAME_VAR(int, EXE_ADDRESS(0x005FE9B8) + 20u * static_cast<uint32_t>(kind)); }
 
 game::CEndStatistic &Stat() { return game::CEndStatistic::Instance(); }
 
@@ -54,7 +54,7 @@ game::CEndStatistic &Stat() { return game::CEndStatistic::Instance(); }
 const float &ClockScaleFactor() { return GAME_VAR(float, EXE_ADDRESS(0x005FDC58)); }
 
 /* 0x5FECE8: the int the original also hides with each row 3..8 (32-byte stride; a quirk kept as it is) */
-int &GridOverlapWord(int player) { return GAME_VAR(int, 0x005FECE8 + 32u * static_cast<uint32_t>(player)); }
+int &GridOverlapWord(int player) { return GAME_VAR(int, EXE_ADDRESS(0x005FECE8) + 32u * static_cast<uint32_t>(player)); }
 
 /* 0x542FB0 (cdecl, one argument: the kind; returns the image id of the icon) */
 int32_t IconImage(int32_t kind) { return S4R_CStateMD2Briefing_TextIdOf(kind); }

@@ -33,7 +33,7 @@ static_assert(offsetof(NameValueNode, pair) + offsetof(NameValuePair, value) == 
 
 /* 0x496F10 (thiscall on the map, one argument: the key, ret 4): _Tree::lower_bound of the name map */
 typedef NameValueNode *(CC_THISCALL *NameLowerBoundFn)(CNameValueMap *map, const msvc6::MsvcString *key);
-constexpr uintptr_t kNameLowerBoundAddress = 0x00496F10u;
+const uintptr_t kNameLowerBoundAddress = EXE_ADDRESS(0x00496F10u);
 
 } // namespace
 

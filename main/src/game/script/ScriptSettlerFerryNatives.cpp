@@ -16,6 +16,7 @@
  *   The command pushes nothing.
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_runtime.hpp"
 #include "game/CPlayerManager.hpp"
@@ -44,7 +45,7 @@ SLuaHolder *CurrentLuaHolder()
 /* the ferry ship type descriptor (0x62A028; the cast target of the command) */
 const void *FerryType()
 {
-    return reinterpret_cast<const void *>(0x0062A028u);
+    return reinterpret_cast<const void *>(EXE_ADDRESS(0x0062A028u));
 }
 
 /* the vehicle of the id: the object of the id when its id is at most the last id and its kind byte is 2 or 4, else null */

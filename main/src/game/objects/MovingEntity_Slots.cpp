@@ -5,6 +5,7 @@
  * (0x471340) is ClearEvents, which empties the events vector. The walker's slot 14 (0x479CD0 calls it with 1 when byte +0x50 is set) and the element
  * vtable of the array at +0x38 belong to other classes; their vtables are kept as the original sets them.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
 #include "game/tasks/EntityTaskList.hpp"
@@ -14,9 +15,9 @@ using game::tasks::EntityTaskList;
 
 namespace game::simulation {
 
-#define MOV_VTBL          ((void *)0x005CC494)   /* IMovingEntity */
-#define MOV_INNER_VTBL    ((void *)0x005C2530)   /* the vtable the destructor leaves while it frees the array */
-#define MOV_ELEMENT_VTBL  ((void *)0x005C2524)   /* the vtable of each 0x18-byte element of the array at +0x38 */
+#define MOV_VTBL          ((void *)EXE_ADDRESS(0x005CC494))   /* IMovingEntity */
+#define MOV_INNER_VTBL    ((void *)EXE_ADDRESS(0x005C2530))   /* the vtable the destructor leaves while it frees the array */
+#define MOV_ELEMENT_VTBL  ((void *)EXE_ADDRESS(0x005C2524))   /* the vtable of each 0x18-byte element of the array at +0x38 */
 
 /* 0x479CD0 (thiscall, no arguments; ret 0): the destructor body. The vtable is IMovingEntity's; with byte +0x50 set and a
    walker at +0x54 its slot 14 runs with 1; the vtable becomes the inner one, each element of the array (+0x38 to +0x3C, 0x18
@@ -159,7 +160,7 @@ void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, i
 void game::simulation::MovingEntity::ClearEvents()
 {
     for (CEntityEvent *p = events.first; p != events.last; p++)
-        p->vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
+        p->vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C2524u)));
     events.last = events.first;
 }
 

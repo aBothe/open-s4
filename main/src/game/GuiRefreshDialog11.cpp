@@ -2,6 +2,7 @@
    The original is a loop over the ten row records with a jump table on the key. Each of the 15 keys of the table has its own pair of
    controls, passed to the row setter 0x555C10 (S4R_SetRowValueTextsDialog11) as value1, value2, ctrl1, ctrl2. The table below is the
    switch written as data: one key per case, the keys are unique, so a lookup gives the same case. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog11.hpp"
 #include "game/GuiRefreshDialogs.hpp"
@@ -14,7 +15,7 @@ const int32_t kDialog11 = 0x0B;
 const int32_t kSelectCtrl = 0x1CA;
 
 /* the ten records of 16 bytes at 0x793FB4: key, value1, value2 and one unused dword (the loop of 0x555CA0 ends at 0x794058) */
-const uint32_t kRowRecordBase = 0x00793FB4;
+const uint32_t kRowRecordBase = EXE_ADDRESS(0x00793FB4);
 const uint32_t kRowRecordStride = 0x10;
 const uint32_t kRowRecordCount = 10;
 

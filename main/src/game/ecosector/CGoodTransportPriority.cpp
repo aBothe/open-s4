@@ -21,7 +21,7 @@ using Tribe = game::RaceKind;
 using Vars = TransportPriorityVars;
 
 /* the vtable of the class (RTTI CGoodTransportPriority) */
-void *const kVtable = reinterpret_cast<void *>(0x005D7298);
+void *const kVtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005D7298));
 
 }
 
@@ -265,7 +265,7 @@ using game::ecosector::CGoodTransportPriority;
 
 /* 0x408740 (thiscall, one stack argument: the stream): the base record, the stamp of the object through its virtual
    StampValue; not rebuilt */
-#define CGOODTRANSPORTPRIORITY_WRITE_STAMP_ADDR 0x00408740u
+#define CGOODTRANSPORTPRIORITY_WRITE_STAMP_ADDR EXE_ADDRESS(0x00408740u)
 
 /* 0x4A5700 (thiscall, ret 4; vtable slot 1): the base record (0x408740), then ' ' 1 ' ', ' ' ready ' ' (the bool, its
    low byte), ' ' count ' ' (int), ' ' 2 ' ', ' ' 43 ' ' (the goods, unsigned), and for each good ' ' priority ' '

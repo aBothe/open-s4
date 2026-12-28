@@ -43,7 +43,7 @@ public:
     static uint8_t &StatCount0() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794657)); } /* +0xF: CountOf(player, type, 0) */
     static uint8_t &StatCount1() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00794658)); } /* +0x10: CountOf(player, type, 1) */
     /* the vtable of the class (RTTI CEyeCatcherRole); the load constructor stores it */
-    static constexpr uintptr_t kVtable = 0x005C498C;
+    static inline const uintptr_t kVtable = EXE_ADDRESS(0x005C498C);
     /* 0x42F970 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
        (0x428D70) first, then the vptr and the version (must be 1). */
     CEyeCatcherRole *ConstructForLoad(msvc6::IStream &stream);

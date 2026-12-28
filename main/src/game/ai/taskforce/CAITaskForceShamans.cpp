@@ -15,6 +15,7 @@
  *   type word 0x36 (+0x0C); its shaman role (CSettler::role at +0x64, a CShamanRole) must have goalState (+0x6C) at most 0.
  *   The class derives from CAITaskForce, not CAITaskForceDerived (its slot 10 is 0x517AB0).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/RttiTypes.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
@@ -41,7 +42,7 @@ namespace game::ai::taskforce {
 /* the original's __RTDynamicCast import (0x5B03B0) and its type descriptors: the object table entry is cast from IEntity to
    IAnimatedEntity */
 #define SHAMANS_RTDYNAMICCAST msvc6::RTDynamicCast
-static inline const void * ShamansTdIanimatedentity() { return reinterpret_cast<const void *>(0x00626AF0); }
+static inline const void * ShamansTdIanimatedentity() { return reinterpret_cast<const void *>(EXE_ADDRESS(0x00626AF0)); }
 /* the vtable slot that takes a CEntityEvent (IAnimatedEntity, the slot 0x50 of the original) */
 #define SHAMANS_ENTITY_EVENT_SLOT 20
 /* the word at +0x0C of the animated-entity part, the kind word of the object (the same offset as ObjectBase::word0C) */

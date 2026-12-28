@@ -18,7 +18,7 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForceSquad  ((const void *)0x005F7810)
+#define VTBL_CAITaskForceSquad  ((const void *)EXE_ADDRESS(0x005F7810))
 
 /* the kinds that the counters hold: kind 2 is the first counter, kind 5 the last */
 #define AI_TF_SQUAD_KIND_FIRST  2

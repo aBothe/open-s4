@@ -13,7 +13,7 @@ namespace game {
 class StateList : public msvc6::List<GameState> {
 public:
     /* the list object at 0x7B93C8 */
-    static StateList &Instance() { return *reinterpret_cast<StateList *>(0x007B93C8); }
+    static StateList &Instance() { return *reinterpret_cast<StateList *>(EXE_ADDRESS(0x007B93C8)); }
     /* its end sentinel (the head field of the list, 0x7B93CC) */
     static StateNode *&Head() { return GAME_VAR(StateNode *, EXE_ADDRESS(0x007B93CC)); }
     /* the size of the list (+8 of the list object, 0x7B93D0) */

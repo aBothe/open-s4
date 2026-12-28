@@ -13,25 +13,26 @@
  *   0x46F6A0: bit 0x02 of 0x732C58, object 0x732C60 (DTManakopterArmor)
  * The flag bytes are the guards' own state; their names come from the objects they guard (see CAIConfigInt.hpp).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "config/CConfigVar.hpp"
 #include "game/ai/config/CAIConfigInt.hpp"
 
 namespace {
 
-constexpr uintptr_t kFlagsDarkTribeManakopterConfig = 0x0072C358u;
-constexpr uintptr_t kFlagsDarkTribeManaCost = 0x00731D98u;
-constexpr uintptr_t kFlagsDarkTribeManakopterStats = 0x00732C58u;
+const uintptr_t kFlagsDarkTribeManakopterConfig = EXE_ADDRESS(0x0072C358u);
+const uintptr_t kFlagsDarkTribeManaCost = EXE_ADDRESS(0x00731D98u);
+const uintptr_t kFlagsDarkTribeManakopterStats = EXE_ADDRESS(0x00732C58u);
 
-constexpr uintptr_t kObjectDTManakopterRequiredMana = 0x0072C380u;
-constexpr uintptr_t kObjectDTManakopterRequiredBoards = 0x0072C360u;
-constexpr uintptr_t kObjectDTManakopterRequiredIron = 0x0072C370u;
-constexpr uintptr_t kObjectDTManaCostRot = 0x00731DA0u;
-constexpr uintptr_t kObjectDTManaCostTeleport = 0x00731DB0u;
-constexpr uintptr_t kObjectDTManaCostEnslave = 0x00731DC0u;
-constexpr uintptr_t kObjectDTShamanManaPool = 0x00731DD0u;
-constexpr uintptr_t kObjectDTManakopterHitpoints = 0x00732C70u;
-constexpr uintptr_t kObjectDTManakopterArmor = 0x00732C60u;
+const uintptr_t kObjectDTManakopterRequiredMana = EXE_ADDRESS(0x0072C380u);
+const uintptr_t kObjectDTManakopterRequiredBoards = EXE_ADDRESS(0x0072C360u);
+const uintptr_t kObjectDTManakopterRequiredIron = EXE_ADDRESS(0x0072C370u);
+const uintptr_t kObjectDTManaCostRot = EXE_ADDRESS(0x00731DA0u);
+const uintptr_t kObjectDTManaCostTeleport = EXE_ADDRESS(0x00731DB0u);
+const uintptr_t kObjectDTManaCostEnslave = EXE_ADDRESS(0x00731DC0u);
+const uintptr_t kObjectDTShamanManaPool = EXE_ADDRESS(0x00731DD0u);
+const uintptr_t kObjectDTManakopterHitpoints = EXE_ADDRESS(0x00732C70u);
+const uintptr_t kObjectDTManakopterArmor = EXE_ADDRESS(0x00732C60u);
 
 } /* namespace */
 

@@ -11,6 +11,7 @@
    Also rebuilt: the logic step (0x44AB80, slot 10, LogicStep, hooked as S4R_CFreeWorkerRole_LogicStep).
    The load constructor (0x44A240) is rebuilt. HandleEvent (0x44B0E0) and Release (0x44B330)
    are rebuilt below. */
+#include "engine/ExeImage.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
@@ -43,7 +44,7 @@
 /* the global of slot 0 (the owner is not known) */
 
 /* the trace of an unknown event (0x44B2D9 path, the event type as %u) */
-#define FREE_WORKER_TEXT_UNKNOWN_EVENT  ((const char *)0x006299C4)
+#define FREE_WORKER_TEXT_UNKNOWN_EVENT  ((const char *)EXE_ADDRESS(0x006299C4))
 
 /* original functions still called */
 
@@ -55,7 +56,7 @@ namespace settlers {
 CFreeWorkerRole *CFreeWorkerRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)0x005C715C;
+    *(void **)this = (void *)EXE_ADDRESS(0x005C715C);
     byte2C = 0;
     byte2D = 0;
     word2E = 0;
@@ -86,7 +87,7 @@ CFreeWorkerRole *CFreeWorkerRole::ConstructForLoad(msvc6::IStream &stream)
 
     game::roles::ISettlerRole::Load(stream);
     msvc6::UnwindGuard onThrow([this] { game::roles::ISettlerRole::SetVtableOnly(); }); /* 0x444C30 */
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C715Cu);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(EXE_ADDRESS(0x005C715Cu));
 
     unsigned version = 0;
     stream >> (&version);
@@ -529,9 +530,9 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
 namespace {
 
 /* the trace of the logic step's default (0x44B03A; the text at 0x62992C) */
-#define FREE_WORKER_TEXT_UNKNOWN_TASK  ((const char *)0x0062992C)
+#define FREE_WORKER_TEXT_UNKNOWN_TASK  ((const char *)EXE_ADDRESS(0x0062992C))
 /* the trace of a working entity that differs from the stored one (0x44AD74 path; the text at 0x629954: settler type, race, entity) */
-#define FREE_WORKER_TEXT_ENTITY_DIFFERS ((const char *)0x00629954)
+#define FREE_WORKER_TEXT_ENTITY_DIFFERS ((const char *)EXE_ADDRESS(0x00629954))
 
 /* the walk of the logic step (0x44AE57, the tail of states 10, 14, 19): WalkSettler (0x479FD0) to pos with flags, then the state
    becomes 6, the settler's action becomes Walk (5), and the base step (virtual slot 4) runs */

@@ -1,6 +1,7 @@
 /* WalkNeighbourCallbacks.cpp - a free function of game::objects (no owner class): 0x459140 (thiscall on the target; two stack
    arguments: the source object and an index of its type's record; ret 8; returns al). The thunk S4R_WalkNeighbourCallbacks is
    declared in game/objects/ObjectBase.hpp, which dllmain.cpp includes. */
+#include "engine/ExeImage.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/map/Landscape.hpp"
@@ -23,7 +24,7 @@ bool WalkNeighbourCallbacks(game::simulation::ObjectBase *target, game::simulati
     const uint32_t race = static_cast<uint32_t>(source->Race());
     const uint32_t recordIndex = 11u * (static_cast<uint32_t>(source->type) + 70u * race);
     const uint8_t *const record = reinterpret_cast<const uint8_t *>(
-        static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0072E154)[recordIndex]));
+        static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0072E154))[recordIndex]));
     const uint8_t *const entry = record + 8 * index;
     const NeighbourCallback callback = *reinterpret_cast<const NeighbourCallback *>(entry);
     const int32_t offsetX = static_cast<int8_t>(entry[0x05]);

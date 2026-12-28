@@ -20,9 +20,9 @@ namespace game {
 class CEffects {
 public:
     /* the draw handler of a kind: the dword at 0x650070 + 4 * kind */
-    static uint32_t &DrawHandlerAt(uint32_t kind) { return GAME_VAR(uint32_t, 0x00650070u + 4u * kind); }
+    static uint32_t &DrawHandlerAt(uint32_t kind) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00650070u) + 4u * kind); }
     /* the resource id of a job: the dword at 0x5D6E04 + 4 * job */
-    static uint32_t &JobIdAt(uint32_t job) { return GAME_VAR(uint32_t, 0x005D6E04u + 4u * job); }
+    static uint32_t &JobIdAt(uint32_t job) { return GAME_VAR(uint32_t, EXE_ADDRESS(0x005D6E04u) + 4u * job); }
 
     /* One record of the effect table at 0x5D6E18 (28 bytes), indexed by the record argument of the fill at 0x4A22C0
        (Entry::FillFromRecord). The names of the float fields are guesses from their use in that fill. */
@@ -36,7 +36,7 @@ public:
         uint32_t kind;              /* +0x18 the kind of the entry; a value above 0xB becomes 1 */
     };
     static_assert(sizeof(Record) == 28, "CEffects::Record is 28 bytes");
-    static Record &RecordAt(uint32_t index) { return *reinterpret_cast<Record *>(0x005D6E18u + 28u * index); }
+    static Record &RecordAt(uint32_t index) { return *reinterpret_cast<Record *>(EXE_ADDRESS(0x005D6E18u) + 28u * index); }
     /* float constants of DirectionCode: K1 at 0x5D6F54, K2 = -K1 at 0x5D6F50, K3 = tan 22.5 degrees at 0x5D6F4C */
     static float &DirectionK1() { return GAME_VAR(float, EXE_ADDRESS(0x005D6F54u)); }
     static float &DirectionK2() { return GAME_VAR(float, EXE_ADDRESS(0x005D6F50u)); }

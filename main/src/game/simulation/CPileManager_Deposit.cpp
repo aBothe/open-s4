@@ -7,6 +7,7 @@
  * the goods to a pile of that kind with room; the second part, for the cursors from 0x66E6ED on, at cursor (dy) and cursor - 1
  * (dx) creates a new pile on a free cell. The walk stops when the count is used up or the spiral ends.
  */
+#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -23,10 +24,10 @@ namespace {
 
 /* the spiral table: the cursor runs from kSpiralStart to kSpiralEnd in steps of 4 (the table is read at cursor + 0xC8 and
    cursor + 0xC7 in the first part and at cursor and cursor - 1 in the second) */
-const uintptr_t kSpiralStart = 0x0066E625;
-const uintptr_t kSpiralEnd   = 0x00678261;
+const uintptr_t kSpiralStart = EXE_ADDRESS(0x0066E625);
+const uintptr_t kSpiralEnd   = EXE_ADDRESS(0x00678261);
 /* the second part runs for the cursors from here on */
-const uintptr_t kSecondPartStart = 0x0066E6ED;
+const uintptr_t kSecondPartStart = EXE_ADDRESS(0x0066E6ED);
 
 /* the map width (cells per row; the map is square) and the per-cell tables (pointer variables, one word or byte per cell) */
 /* 48-byte entries by kind: +0 the dword the kind maps to (CellRecordMap's index) */

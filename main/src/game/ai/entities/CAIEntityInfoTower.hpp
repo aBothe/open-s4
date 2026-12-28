@@ -20,7 +20,7 @@
 
 namespace game::ai::entities {
 
-#define VTBL_CAIEntityInfoTower  ((const void *)0x005F61F4)
+#define VTBL_CAIEntityInfoTower  ((const void *)EXE_ADDRESS(0x005F61F4))
 
 class CAIEntityInfoTower : public CAIEntityInfoEx {
 public:

@@ -1,5 +1,6 @@
 /* game/GuiRefreshCameraWindow.cpp - 0x55F2E0 (see GuiRefreshCameraWindow.hpp). A free function: the owner is not known. The EnableCameraWindow and
    SetCameraTriangleSize methods of GfxEngine are called through their import slots (IAT 0x5C11B4 and 0x5C11B8), as no wrapper exists. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshCameraWindow.hpp"
 #include "game/CCameraFollow.hpp"
@@ -46,9 +47,9 @@ void CC_CDECL S4R_SetupCameraWindow(void)
 
     /* the original stores the triangle size before it calls EnableCameraWindow (the store sits between the pushes and the call) */
     CameraTriangleSizeGlobal() = kCameraTriangleSize;
-    ((bool (CC_STDCALL *)(engine::IGfxEngine *, bool, int32_t, int32_t, int32_t, int32_t))IAT_PTR(0x005C11B4))(
+    ((bool (CC_STDCALL *)(engine::IGfxEngine *, bool, int32_t, int32_t, int32_t, int32_t))IAT_PTR(EXE_ADDRESS(0x005C11B4)))(
         engine::IGfxEngine::Current(), kCameraEnabled, kCameraArg1, kCameraArg2, kCameraArg3, kCameraArg4);
 
-    ((void (CC_STDCALL *)(engine::IGfxEngine *, int32_t))IAT_PTR(0x005C11B8))(
+    ((void (CC_STDCALL *)(engine::IGfxEngine *, int32_t))IAT_PTR(EXE_ADDRESS(0x005C11B8)))(
         engine::IGfxEngine::Current(), CameraTriangleSizeGlobal() << kCameraTriangleShift);
 }

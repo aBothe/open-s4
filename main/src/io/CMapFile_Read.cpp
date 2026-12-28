@@ -16,6 +16,7 @@
  * The tree inserts (0x405190 for trees1, 0x405500 for trees2) are still original and are called by address; their pair argument
  * is {key, value} with value 0.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "io/CMapFile.hpp"
 #include "io/PackedDecoder.hpp"
@@ -61,11 +62,11 @@ uint8_t *CMapFile::FindChunk(uint32_t id, uint32_t a, uint32_t *extra, uint32_t 
     if (iter != head) {
         /* cache hit: one use more; trees1 gives the data */
         uint32_t pair[2] = {key, 0};
-        iter = CallInsert(0x00405500, &trees2, pair);
+        iter = CallInsert(EXE_ADDRESS(0x00405500), &trees2, pair);
         iter->value = (void *)((uintptr_t)iter->value + 1);
         if (id16 < 0x100 && (a & 0xFFFF) == 0)
             *extra = table[id16];
-        return (uint8_t *)CallInsert(0x00405190, &trees1, pair)->value;
+        return (uint8_t *)CallInsert(EXE_ADDRESS(0x00405190), &trees1, pair)->value;
     }
 
     /* cache miss */
@@ -141,8 +142,8 @@ uint8_t *CMapFile::FindChunk(uint32_t id, uint32_t a, uint32_t *extra, uint32_t 
     util::Free(data);
 
     uint32_t pair[2] = {key, 0};
-    CallInsert(0x00405190, &trees1, pair)->value = out;
-    CallInsert(0x00405500, &trees2, pair)->value = (void *)1;
+    CallInsert(EXE_ADDRESS(0x00405190), &trees1, pair)->value = out;
+    CallInsert(EXE_ADDRESS(0x00405500), &trees2, pair)->value = (void *)1;
     return out;
 }
 

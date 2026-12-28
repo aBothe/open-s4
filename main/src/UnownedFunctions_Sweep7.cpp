@@ -1,4 +1,5 @@
 /* UnownedFunctions_Sweep7.cpp - the free functions of UnownedFunctions_Sweep7.hpp (no class owns them). Namespace: none (global). */
+#include "engine/ExeImage.hpp"
 #include "UnownedFunctions_Sweep7.hpp"
 #include "BBSupportImports.h"
 
@@ -18,7 +19,7 @@ void CC_CDECL S4R_DisableTraceLevel0xBE_Sweep7(void)
  * The global has no name yet. */
 uint32_t CC_CDECL S4R_NextCounter_Sweep7(void)
 {
-    uint32_t &counter = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007D2804u));
+    uint32_t &counter = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007D2804u)));
     ++counter;
     return counter;
 }

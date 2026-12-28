@@ -11,6 +11,7 @@
      7. for each player p = 1..NumPlayers: the graphics engine's GetPlayerColor (the colour of the player's record,
         CPlayerInfo +0x14) writes the ground colour of slot p (0x7D152C + 12 (p - 1)).
    Only the values at the listed addresses are taken from the listing; the meaning of the kind table at 0x7D1580 is not known. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/MiniMapPalette.hpp"
 #include "game/CPlayerManager.hpp"
@@ -22,9 +23,9 @@ namespace game {
 namespace {
 
 /* the unnamed .data tables the copy reads (4 dwords each, see the file comment) */
-constexpr uint32_t kCopySourceA = 0x007D14F8u;
-constexpr uint32_t kCopySourceB = 0x007D14E0u;
-constexpr uint32_t kCopySourceC = 0x007D14C8u;
+const uint32_t kCopySourceA = EXE_ADDRESS(0x007D14F8u);
+const uint32_t kCopySourceB = EXE_ADDRESS(0x007D14E0u);
+const uint32_t kCopySourceC = EXE_ADDRESS(0x007D14C8u);
 
 constexpr int      kCopyBlocks       = 4;   /* three dwords each: 12 dwords */
 constexpr int      kMinusOneDwords   = 18;  /* 0x48 bytes from 0x7D1470 are set to -1; the copy overwrites the first 12 */
@@ -33,7 +34,7 @@ constexpr unsigned kKindCount        = 0x84; /* 132 kinds are cleared and set */
 constexpr int      kDefaultCategory  = 5;
 
 /* the dword before the category table (0x7D177C, the kind -5): not known, set to 8 */
-constexpr uint32_t kBeforeCategoryTable = 0x007D177Cu;
+const uint32_t kBeforeCategoryTable = EXE_ADDRESS(0x007D177Cu);
 
 } /* namespace */
 

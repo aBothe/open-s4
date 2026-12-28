@@ -29,6 +29,7 @@
  * destructor 0x453470 (slot 2) and the settler pool's free 0x4536B0. The debug dump Write (slot 1, 0x4538D0) is at the end.
  * The creation constructor 0x453180 and the getter (slot 0, 0x453440) stay original.
  */
+#include "engine/ExeImage.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
@@ -67,7 +68,7 @@ using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
-#define CSETTLER_VTBL     ((void *)0x005C8238)   /* CSettler */
+#define CSETTLER_VTBL     ((void *)EXE_ADDRESS(0x005C8238))   /* CSettler */
 
 /* 0x453490 (thiscall, two arguments: the word, the id; ret 8): the load constructor. MovingEntity::Construct, then the
    settler's own fields, then the vtable. The word goes to +0x0C (ObjectBase::word0C). */
@@ -152,7 +153,7 @@ CSettler *CSettler::ConstructFromStream(msvc6::IStream &stream)
 
 /* calls kept original in this function (their addresses; the names are not known) */
 /* the trace line's format, in the game's string table */
-static const char *SettlerTraceFormat() { return reinterpret_cast<const char *>(0x0062A060); }
+static const char *SettlerTraceFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0062A060)); }
 
 /* 0x453180 (thiscall, seven arguments: x, y, the sub-type word, the player, the owned flag, the role, the id; ret 0x1C): the
    creation constructor that places a settler. The original's order is kept: MovingEntity::Construct, the owned flag and the
@@ -861,7 +862,7 @@ uintptr_t *CSettler::FillDrawRecord()
     if (static_cast<uint32_t>(id) == static_cast<uint32_t>(game::cheats::CHJBMgr::ResetFlag()) && game::cheats::CHJBMgr::EnabledCache() > 0)
         race = 5;
 
-    uintptr_t *out = reinterpret_cast<uintptr_t *>(0x00732C98u);
+    uintptr_t *out = reinterpret_cast<uintptr_t *>(EXE_ADDRESS(0x00732C98u));
     S4R_GfxGetSettlerImage(resources::CGfxManager::Current(), out, race, job, drawFrame, static_cast<int8_t>(heading));
 
     DrawRecord &drawn = DrawRecord::Instance();

@@ -23,7 +23,7 @@ public:
 
     struct Record;
     /* the static record of the summary panel (0x7B7618), which the constructor passes to FillRecord */
-    static Record &SummaryRecord() { return *reinterpret_cast<Record *>(0x007B7618); }
+    static Record &SummaryRecord() { return *reinterpret_cast<Record *>(EXE_ADDRESS(0x007B7618)); }
 
     static uint8_t &FrameInit() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B76CE)); } /* bit 0: the last render time is set */
     static DWORD &LastRender() { return GAME_VAR(DWORD, EXE_ADDRESS(0x007B76C8)); }
@@ -168,7 +168,7 @@ public:
         int32_t pairSecond;   /* +0x28 */
     };
     static_assert(sizeof(SlotRecord) == 0x2C, "SlotRecord is 0x2C bytes");
-    static const SlotRecord *SlotTable() { return reinterpret_cast<const SlotRecord *>(0x005FDD30); }
+    static const SlotRecord *SlotTable() { return reinterpret_cast<const SlotRecord *>(EXE_ADDRESS(0x005FDD30)); }
     /* 0x53a2c0 (cdecl, no arguments; ret 0): the init of the open: the gate on, the slot -1, the texts, the slot pairs, the labels, the line list; CStateLobbyGameSettings_OpenInit.cpp */
     static void CC_CDECL OpenDialogInit();
 

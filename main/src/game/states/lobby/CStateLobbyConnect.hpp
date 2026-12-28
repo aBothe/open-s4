@@ -18,8 +18,8 @@ static_assert(sizeof(msvc6::MsvcWString) == 0x10, "MsvcWString is the 16-byte st
 class CStateLobbyConnect : public ::game::states::CGameState {
 public:
 
-    static msvc6::MsvcString &Name() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B75F8); } /* the narrow name (set to "" by the ctor) */
-    static msvc6::MsvcWString &WideName() { return *reinterpret_cast<msvc6::MsvcWString *>(0x007B75E8); } /* the wide name (a copy of the player's name, see the ctor) */
+    static msvc6::MsvcString &Name() { return *reinterpret_cast<msvc6::MsvcString *>(EXE_ADDRESS(0x007B75F8)); } /* the narrow name (set to "" by the ctor) */
+    static msvc6::MsvcWString &WideName() { return *reinterpret_cast<msvc6::MsvcWString *>(EXE_ADDRESS(0x007B75E8)); } /* the wide name (a copy of the player's name, see the ctor) */
 
 
     static uint8_t &Flags() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x007B75D3)); } /* bit 0: the render clock is set, bit 1: the net clock is set */

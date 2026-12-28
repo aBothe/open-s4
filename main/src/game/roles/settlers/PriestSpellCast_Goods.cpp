@@ -1,5 +1,6 @@
 /* PriestSpellCast_Goods.cpp - the priest spells that act on goods, buildings and animals (entries of the spell table at
    0x5D79C8, see PriestSpellCast.hpp): 0x4B4EE0, 0x4B5180, 0x4B5BA0, 0x4B5D70, 0x4B67C0, 0x4B6950 and 0x4B6A40 */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
@@ -52,8 +53,8 @@ namespace {
 
 /* original member functions of building roles that are not rebuilt: CMineRole 0x435980 (thiscall, no argument; ret 0: fills
    the mine's first pile up to eight) and CMilitaryBuildingRole 0x434860 (thiscall, one argument: the time; ret 4) */
-constexpr uint32_t kMineFillPileAddress = 0x00435980;
-constexpr uint32_t kMilitaryShieldAddress = 0x00434860;
+const uint32_t kMineFillPileAddress = EXE_ADDRESS(0x00435980);
+const uint32_t kMilitaryShieldAddress = EXE_ADDRESS(0x00434860);
 
 }
 

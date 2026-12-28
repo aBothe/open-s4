@@ -21,6 +21,7 @@
  */
 
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40, 0x4504B0 */
+#include "engine/ExeImage.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/map/TileRecord.hpp"
@@ -43,7 +44,7 @@
 #include "resources/CSoundManager.hpp"
 #include "resources/CGfxManager.hpp"
 
-#define ISETTLER_VTABLE 0x005C67A8   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
+#define ISETTLER_VTABLE EXE_ADDRESS(0x005C67A8)   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/tasks/CEntityTask.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -112,7 +113,7 @@ struct SettlerLoadException {
 
 void ThrowSettlerLoadError()
 {
-    SettlerLoadException exc = {(const void *)0x005C1B88};
+    SettlerLoadException exc = {(const void *)EXE_ADDRESS(0x005C1B88)};
     msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
 }
 
@@ -131,7 +132,7 @@ game::tasks::CEntityTask *ReadEntityObject(msvc6::IStream &stream)
 {
     void *obj = S4R_PersistenceRegistry_ReadObject(&stream);
     return static_cast<game::tasks::CEntityTask *>(msvc6::RTDynamicCast(
-        obj, 0, game::RttiTypes::CPersistence() /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1));
+        obj, 0, game::RttiTypes::CPersistence() /* CPersistence type info */, (const void *)EXE_ADDRESS(0x00626D38) /* CEntityTask type info */, 1));
 }
 
 /* a float field (+0x24, +0x28): the original skips the spaces, then reads the characters up to the next space (the space
@@ -356,12 +357,12 @@ bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int in
     const int startX = (uint16_t)at.X();
     const int startY = at.Y();
     const int width = game::map::Landscape::Get().Size();
-    const int low = *(const uint16_t *)(0x0066E5B8 + index * 4);
-    const int high = *(const uint16_t *)(0x0066E5BE + index * 4);
+    const int low = *(const uint16_t *)(EXE_ADDRESS(0x0066E5B8) + index * 4);
+    const int high = *(const uint16_t *)(EXE_ADDRESS(0x0066E5BE) + index * 4);
     for (int n = high; n >= low; --n)
     {
-        const int dx = *(const int8_t *)(0x0066E6EC + n * 4);
-        const int dy = *(const int8_t *)(0x0066E6ED + n * 4);
+        const int dx = *(const int8_t *)(EXE_ADDRESS(0x0066E6EC) + n * 4);
+        const int dy = *(const int8_t *)(EXE_ADDRESS(0x0066E6ED) + n * 4);
         const int nx = startX + dx;
         const int ny = startY + dy;
         if ((unsigned)nx >= (unsigned)width || (unsigned)ny >= (unsigned)width)
@@ -759,7 +760,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::t
 
     /* the first record (type 7), the rest of it zero */
     game::tasks::CEntityTask rec = {};
-    rec.vtbl = reinterpret_cast<void *>(0x005C3018);
+    rec.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C3018));
     rec.type = 7;
     rec.dir = 0xFF;
     rec.duration = 0xFF;
@@ -978,7 +979,7 @@ CC_THISCALL void S4R_ISettlerRole_BaseStepBody(game::roles::ISettlerRole *self, 
 /* 0x444B60, 0x447620 and 0x448100 (thiscall, no arguments; ret 0): the base-part store, the same code at all three */
 void game::roles::ISettlerRole::SetVtableOnly()
 {
-    StoreVtable<ISETTLER_VTABLE>(this);
+    StoreVtable(this, reinterpret_cast<const void *>(ISETTLER_VTABLE));
 }
 
 msvc6::OStream &game::roles::ISettlerRole::DumpBase(void *self, msvc6::OStream &stream)

@@ -27,8 +27,8 @@ using PlayerNameFn = msvc6::MsvcWString *(CC_THISCALL *)(CGameSettings *, void *
  * the player type is stored in the table's record. Both were checked in the listing of 0x4F1220 (the arguments at E+0x18
  * and E+0x28, E = its return address). */
 using StartSetupFn = void (CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t, msvc6::Opaque<0x10>, int32_t);
-constexpr uintptr_t kPlayerNameFn = 0x004F00C0;
-constexpr uintptr_t kStartSetupFn = 0x004F1220;
+const uintptr_t kPlayerNameFn = EXE_ADDRESS(0x004F00C0);
+const uintptr_t kStartSetupFn = EXE_ADDRESS(0x004F1220);
 constexpr int32_t kMaxTeam = 8;
 } /* namespace */
 

@@ -1,6 +1,7 @@
 /*
  * CAIPlayerSlotTable.cpp - the AI's player slots; see CAIPlayerSlotTable.hpp.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -8,11 +9,11 @@
 using io::stream::CMemStream;
 
 namespace {
-constexpr uintptr_t kDefaultRows = 0x00806DA0; /* 4 rows of 23 dwords: what a reset slot holds */
+const uintptr_t kDefaultRows = EXE_ADDRESS(0x00806DA0); /* 4 rows of 23 dwords: what a reset slot holds */
 constexpr uint32_t  kDefaultKind = 2;
 constexpr uint32_t  kSaveTag = 0xA5967720;
 
-constexpr uintptr_t kColumnTable = 0x005F6D48; /* 23 columns of {source, min, max}, 12 bytes each */
+const uintptr_t kColumnTable = EXE_ADDRESS(0x005F6D48); /* 23 columns of {source, min, max}, 12 bytes each */
 
 /* one column of the table at 0x5F6D48: source is a Source (0 for none), the values are clamped to [min, max] */
 struct Column {

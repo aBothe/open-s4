@@ -8,6 +8,7 @@
  * the tile-table words at 0x820324 and the mode values at 0x81FE28 and 0x81FE30. The packed position is x (low word) and
  * y (high word, signed); the table index of a position is BlockX() + (BlockY() << 6), see LevelIndex.
  */
+#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/map/MapPosition.hpp"
@@ -78,11 +79,11 @@ int CC_FASTCALL TileDistanceFast(unsigned a, unsigned b)
 /* the cell pointer of the path finder's tables (0x81FE0C) and the mode value of the distance (0x81FE28) */
 inline uint32_t &CellTableBase()
 {
-    return *reinterpret_cast<uint32_t *>(0x0081FE0C);
+    return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x0081FE0C));
 }
 inline uint32_t &DistanceMode()
 {
-    return *reinterpret_cast<uint32_t *>(0x0081FE28);
+    return *reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x0081FE28));
 }
 
 /* 0x518F80 (fastcall, a in ecx, b in edx; ret 0): the distance, scaled by the difference of two table words at the cell of a */

@@ -15,6 +15,7 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -40,8 +41,8 @@ constexpr unsigned WORD_EVENT_WPARAM1 = 0x3E9;    /* the first of the logics 0x1
 constexpr unsigned WORD_EVENT_WPARAM0 = 0x3F3;    /* the first of the logics 0x1BC with wParam 0, lParam 0 to 9 */
 
 /* 0xA094E0: the race index, set to the local player's race (CPlayerInfo::race); 0xA094DC: the rows-busy byte */
-constexpr uint32_t RACE_INDEX_ADDRESS = 0x00A094E0u;
-constexpr uint32_t ROWS_BUSY_ADDRESS = 0x00A094DCu;
+const uint32_t RACE_INDEX_ADDRESS = EXE_ADDRESS(0x00A094E0u);
+const uint32_t ROWS_BUSY_ADDRESS = EXE_ADDRESS(0x00A094DCu);
 
 uint8_t &RowsBusyFlag() { return GAME_VAR(uint8_t, ROWS_BUSY_ADDRESS); }
 int32_t &RaceIndex() { return GAME_VAR(int32_t, RACE_INDEX_ADDRESS); }

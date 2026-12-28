@@ -8,6 +8,7 @@
  */
 
 /* game/CPlayerManager.cpp - CPlayerManager: Load (0x4F1430, slot 0) and Save (0x4F14B0, slot 1). */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CPlayerManager.hpp"
@@ -16,14 +17,14 @@
 namespace {
 
 /* 0x5D78D8: an array of five pointers, one per race (index = CPlayerInfo::race); each points at a table of dwords */
-constexpr uintptr_t kRaceSeedTables = 0x005D78D8;
+const uintptr_t kRaceSeedTables = EXE_ADDRESS(0x005D78D8);
 
 } /* namespace */
 
 /* 0x004F0E40 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void game::CPlayerManager::SetVtableOnly()
 {
-    StoreVtable<game::CPlayerManager::kVtable>(reinterpret_cast<void *>(game::CPlayerManager::kInstance));
+    StoreVtable(reinterpret_cast<void *>(game::CPlayerManager::kInstance), reinterpret_cast<const void *>(game::CPlayerManager::kVtable));
 }
 
 void CC_CDECL S4R_CPlayerManager_SetVtableOnly()

@@ -1,5 +1,6 @@
 /* game/map/BlockObjectCursor.cpp - see BlockObjectCursor.hpp. Originals: Initialise 0x51C550 (thiscall, five stack arguments, ret
    0x14, returns this) and Next 0x51C5D0 (thiscall, no arguments, ret 0, returns al). */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/BlockObjectCursor.hpp"
 #include "game/map/BlockCell.hpp"
@@ -13,15 +14,15 @@ namespace game::map {
 namespace {
 
 /* the object table at 0x738A4C (one pointer per object id) and the byte and word offsets of an object record */
-constexpr uintptr_t kObjectTableAddress = 0x00738A4C;
+const uintptr_t kObjectTableAddress = EXE_ADDRESS(0x00738A4C);
 constexpr uintptr_t kObjectOwnerOffset = 0x14;     /* dword: the owner in the low nibble */
 constexpr uintptr_t kObjectPositionOffset = 0x18;  /* dword: x low word, y high word */
 constexpr uintptr_t kObjectKindOffset = 0x20;      /* byte: the kind in the high nibble */
 constexpr uintptr_t kObjectNextIdOffset = 0x1E;    /* word: the next object of the block chain */
 
 /* the block table at 0x820324: nine words per block (indexed 9 * block + team) and the head ids at 0x9A4690, 20 bytes per block */
-constexpr uintptr_t kBlockTeamCountAddress = 0x00820324;
-constexpr uintptr_t kBlockHeadAddress = 0x009A4690;
+const uintptr_t kBlockTeamCountAddress = EXE_ADDRESS(0x00820324);
+const uintptr_t kBlockHeadAddress = EXE_ADDRESS(0x009A4690);
 constexpr uint32_t kBlockTeamCountsPerBlock = 9;
 constexpr int32_t kMinimumTeamCountDifference = 0x10;
 

@@ -2,6 +2,7 @@
  * game/objects/CHive.cpp - the class word (0x410C50), the scalar deleting destructor (0x410C60) and the destructor helper (0x410CE0)
  * of CHive (CHive.hpp).
  */
+#include "engine/ExeImage.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/objects/CHive.hpp"
@@ -21,7 +22,7 @@ using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
-#define HIVE_VTBL       ((void *)0x005C27C4)                  /* CHive */
+#define HIVE_VTBL       ((void *)EXE_ADDRESS(0x005C27C4))                  /* CHive */
 
 /* 0x410C50 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CHive::ClassWord()

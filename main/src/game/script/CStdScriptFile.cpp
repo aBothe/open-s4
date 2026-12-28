@@ -8,6 +8,7 @@
 /*
  * CStdScriptFile.cpp - CStdScriptFile, a script held in memory (the text of a Lua script)
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/script/CStdScriptFile.hpp"
 #include "io/CFileEx.hpp"
@@ -15,8 +16,8 @@
 #include "StoreVtable.hpp"
 #include "UnwindGuard.hpp"
 
-#define VTBL_CStdScriptFile  ((const void *)0x005D6624)
-#define VTBL_IScriptFile     ((const void *)0x005D6634)
+#define VTBL_CStdScriptFile  ((const void *)EXE_ADDRESS(0x005D6624))
+#define VTBL_IScriptFile     ((const void *)EXE_ADDRESS(0x005D6634))
 
 namespace game::script {
 
@@ -26,7 +27,7 @@ CStdScriptFile *CStdScriptFile::Construct(const char *name)
 {
     static const char *const kSourceFile = "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Script\\ScriptFile.cpp";
 
-    StoreVtable<0x005D6624>(this);
+    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x005D6624)));
     m_data = NULL;
     m_size = 0;
     if (!name)

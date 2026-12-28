@@ -1,5 +1,6 @@
 /* game/GuiRefreshGoodsStatistic.cpp - GUI refresh of the goods statistic texts on dialog 1 (see GuiRefreshGoodsStatistic.hpp).
    The values are the dwords that CGoodsStatisticInfo writes (0x794618..0x794640); their names are guesses from that writer. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshGoodsStatistic.hpp"
 #include "game/GuiStrings.hpp"
@@ -12,7 +13,7 @@ namespace {
 constexpr int32_t kGoodsDialog = 1;
 
 /* 0x660A48 = "%u%%" (read-only data): the value and a percent sign */
-const char *UnsignedPercentFormat() { return reinterpret_cast<const char *>(0x00660A48); }
+const char *UnsignedPercentFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A48)); }
 
 /* the dword at an address of the goods statistic values (the addresses of kGoodsTexts) */
 int32_t &Int32At(uintptr_t address)
@@ -29,9 +30,9 @@ struct GoodsText {
 
 /* the texts in the order of the original (each one is an independent SetText) */
 const GoodsText kGoodsTexts[] = {
-    {0x26E, 0x00794620, false}, {0x26F, 0x00794624, false}, {0x270, 0x0079462C, false}, {0x271, 0x00794628, false},
-    {0x276, 0x00794630, false}, {0x277, 0x00794618, false}, {0x278, 0x0079461C, false}, {0x279, 0x00794634, false},
-    {0x27D, 0x00794638, true},  {0x27E, 0x0079463C, true},  {0x27F, 0x00794640, false},
+    {0x26E, EXE_ADDRESS(0x00794620), false}, {0x26F, EXE_ADDRESS(0x00794624), false}, {0x270, EXE_ADDRESS(0x0079462C), false}, {0x271, EXE_ADDRESS(0x00794628), false},
+    {0x276, EXE_ADDRESS(0x00794630), false}, {0x277, EXE_ADDRESS(0x00794618), false}, {0x278, EXE_ADDRESS(0x0079461C), false}, {0x279, EXE_ADDRESS(0x00794634), false},
+    {0x27D, EXE_ADDRESS(0x00794638), true},  {0x27E, EXE_ADDRESS(0x0079463C), true},  {0x27F, EXE_ADDRESS(0x00794640), false},
 };
 
 } /* namespace */

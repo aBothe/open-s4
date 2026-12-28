@@ -1,6 +1,7 @@
 /*
  * TStaticConfigIntArray.cpp - the template TStaticConfigIntArray<N> of S4_Main.exe (see TStaticConfigIntArray.hpp)
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "config/TStaticConfigIntArray.hpp"
@@ -11,7 +12,7 @@ namespace config {
 /* 0x4B30C0, 0x48B430, 0x4F0970 (destructor body; thiscall, plain ret): the vtable 0x5C5A40 is stored at +0, nothing else */
 void TStaticConfigIntArray::DestructBody()
 {
-    StoreVtable<0x005C5A40>(this);
+    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x005C5A40)));
 }
 
 /* 0x4B30A0, 0x48B410, 0x4F0950 (slot 9; thiscall, ret 4; returns this): call the body, then operator delete (0x5AFEF6, cdecl)
@@ -38,7 +39,7 @@ TStaticConfigIntArray *TStaticConfigIntArray::Initialise(const char *section, co
     S4R_ConfigVarBase_ctor(reinterpret_cast<CConfigVar *>(this), section, key, 2, 8);
     for (uint32_t i = 0; i < 8; ++i)
         m_values[i] = values[i];
-    m_vptr = reinterpret_cast<const void *>(0x005D7A6Cu);
+    m_vptr = reinterpret_cast<const void *>(EXE_ADDRESS(0x005D7A6Cu));
     return this;
 }
 
@@ -50,7 +51,7 @@ TStaticConfigIntArray *TStaticConfigIntArray::Initialise(const char *section, co
     S4R_ConfigVarBase_ctor(reinterpret_cast<CConfigVar *>(this), section, key, 2, 4);
     for (uint32_t i = 0; i < 4; ++i)
         m_values[i] = values[i];
-    m_vptr = reinterpret_cast<const void *>(0x005E8B2Cu);
+    m_vptr = reinterpret_cast<const void *>(EXE_ADDRESS(0x005E8B2Cu));
     return this;
 }
 

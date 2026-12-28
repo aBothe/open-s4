@@ -2,6 +2,7 @@
    The mode word 0x794294 is set by CCart::Slot37 (0x15). The three kind tables are indexed by the kind of the local player's record:
    0x5FC4C8 (branch 0x16), 0x5FC504 (branch 0x18) and 0x5FC4F0 (other modes); each entry is 35 dwords (140 bytes) per kind. The
    tooltips of a goods kind are the dwords at 0x5FC754 and 0x5FC758 (20 bytes per kind). */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog29Goods.hpp"
 #include "game/GuiKindImages.hpp"
@@ -28,22 +29,22 @@ uint8_t PlanFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x0079438B)); }
 
 /* the goods table: fifteen 12-byte entries from 0x794298 (kind, current count, maximum); the loop stops at 0x79434C */
 const int kGoodsCount = 15;
-int32_t GoodsKind(int i) { return GAME_VAR(int32_t, 0x00794298u + 12u * static_cast<uint32_t>(i)); }
-int32_t GoodsCurrent(int i) { return GAME_VAR(int32_t, 0x00794298u + 12u * static_cast<uint32_t>(i) + 4u); }
-int32_t GoodsMaximum(int i) { return GAME_VAR(int32_t, 0x00794298u + 12u * static_cast<uint32_t>(i) + 8u); }
+int32_t GoodsKind(int i) { return GAME_VAR(int32_t, EXE_ADDRESS(0x00794298u) + 12u * static_cast<uint32_t>(i)); }
+int32_t GoodsCurrent(int i) { return GAME_VAR(int32_t, EXE_ADDRESS(0x00794298u) + 12u * static_cast<uint32_t>(i) + 4u); }
+int32_t GoodsMaximum(int i) { return GAME_VAR(int32_t, EXE_ADDRESS(0x00794298u) + 12u * static_cast<uint32_t>(i) + 8u); }
 
 /* the controls of the entries: 8-byte pairs from 0x5FCAA4 (the text control, first dword) and 0x5FCAA8 (the image control) */
-int32_t TextControl(int i) { return GAME_VAR(int32_t, 0x005FCAA4u + 8u * static_cast<uint32_t>(i)); }
-int32_t ImageControl(int i) { return GAME_VAR(int32_t, 0x005FCAA8u + 8u * static_cast<uint32_t>(i)); }
+int32_t TextControl(int i) { return GAME_VAR(int32_t, EXE_ADDRESS(0x005FCAA4u) + 8u * static_cast<uint32_t>(i)); }
+int32_t ImageControl(int i) { return GAME_VAR(int32_t, EXE_ADDRESS(0x005FCAA8u) + 8u * static_cast<uint32_t>(i)); }
 
 /* the per-kind tooltip texts (20 bytes per kind): the dword at 0x5FC754 and the dword at 0x5FC758 */
-int32_t TooltipText(int32_t kind) { return GAME_VAR(int32_t, 0x005FC754u + 20u * static_cast<uint32_t>(kind)); }
-int32_t TooltipText2(int32_t kind) { return GAME_VAR(int32_t, 0x005FC758u + 20u * static_cast<uint32_t>(kind)); }
+int32_t TooltipText(int32_t kind) { return GAME_VAR(int32_t, EXE_ADDRESS(0x005FC754u) + 20u * static_cast<uint32_t>(kind)); }
+int32_t TooltipText2(int32_t kind) { return GAME_VAR(int32_t, EXE_ADDRESS(0x005FC758u) + 20u * static_cast<uint32_t>(kind)); }
 
 /* the per-kind image tables (35 dwords per kind, the kind is the first dword of a player's record at 0x7D19B4 + 48 * player) */
-int32_t ImageTableA(int32_t kind) { return GAME_VAR(int32_t, 0x005FC4C8u + 140u * static_cast<uint32_t>(kind)); } /* mode 0x16 */
-int32_t ImageTableB(int32_t kind) { return GAME_VAR(int32_t, 0x005FC504u + 140u * static_cast<uint32_t>(kind)); } /* mode 0x18 */
-int32_t ImageTableC(int32_t kind) { return GAME_VAR(int32_t, 0x005FC4F0u + 140u * static_cast<uint32_t>(kind)); } /* other modes */
+int32_t ImageTableA(int32_t kind) { return GAME_VAR(int32_t, EXE_ADDRESS(0x005FC4C8u) + 140u * static_cast<uint32_t>(kind)); } /* mode 0x16 */
+int32_t ImageTableB(int32_t kind) { return GAME_VAR(int32_t, EXE_ADDRESS(0x005FC504u) + 140u * static_cast<uint32_t>(kind)); } /* mode 0x18 */
+int32_t ImageTableC(int32_t kind) { return GAME_VAR(int32_t, EXE_ADDRESS(0x005FC4F0u) + 140u * static_cast<uint32_t>(kind)); } /* other modes */
 
 /* the race of the local player: CPlayerInfo::race (+0x04) of its record 0x7D19B0 + 0x30 * player (the old note called it the kind) */
 int32_t LocalPlayerKind()

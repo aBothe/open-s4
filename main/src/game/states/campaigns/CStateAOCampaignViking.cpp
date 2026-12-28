@@ -11,6 +11,7 @@
  * Open 0x4C0600, InitTexts 0x532100, DialogProc 0x5321E0 (all original addresses). The shared code is in
  * AOCampaignCommon.cpp.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/CAddOn.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -72,7 +73,7 @@ CGameState *CC_CDECL CStateAOCampaignViking::Create(int unused) { return new CSt
 /* 0x4C0330: the start screen 2 is shown, the progress is read, the dialog is opened */
 CStateAOCampaignViking::CStateAOCampaignViking(int)
 {
-    *(void **)this = (void *)0x005D888C;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D888C);
     CStateAOCampaignViking::Progress() = aocampaign::EnterScreen(AOVIKING_DIALOG, AOVIKING_PROC, AOVIKING_MENU_ID, AOVIKING_CAMPAIGN);
     Open();
 }

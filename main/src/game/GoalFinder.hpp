@@ -12,7 +12,7 @@ namespace game {
 
 struct GoalFinder {
     /* 0x64F0C0: the pointer to the goal finder, the static CDarkTribe object at 0x0077986C */
-    static ::CDarkTribe *Current() { return reinterpret_cast<::CDarkTribe *>(*reinterpret_cast<void **>(0x0064F0C0u)); }
+    static ::CDarkTribe *Current() { return reinterpret_cast<::CDarkTribe *>(*reinterpret_cast<void **>(EXE_ADDRESS(0x0064F0C0u))); }
 };
 
 } /* namespace game */

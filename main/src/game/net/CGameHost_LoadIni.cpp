@@ -11,6 +11,7 @@
  *   - the allocator byte of each std::string is padding; the listing stores flags there, which nothing reads.
  *   - the C++ exception of the file open is caught by type, CBBFileException (the listing's funclet at 0x575A5E).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_string.h"
 #include "msvc6_crt.h"
@@ -46,7 +47,7 @@ const char *Text(uintptr_t address)
 /* The source file of the report ("D:\Src\...\Net\GameHost.cpp"). */
 const char *GameHostSourceFile()
 {
-    return Text(0x00663D10);
+    return Text(EXE_ADDRESS(0x00663D10));
 }
 
 /* BBSupportDbgReport(1, GameHost.cpp, line, expression): an int3 when the answer is 1; the reader goes on in every case. */
@@ -85,8 +86,8 @@ const char *TextOrEmpty(const char *text)
 {
     if (text != nullptr)
         return text;
-    const char *nullStr = static_cast<const char *>(IAT_PTR(0x005C1478));
-    return nullStr != nullptr ? nullStr : Text(0x006829C4);
+    const char *nullStr = static_cast<const char *>(IAT_PTR(EXE_ADDRESS(0x005C1478)));
+    return nullStr != nullptr ? nullStr : Text(EXE_ADDRESS(0x006829C4));
 }
 
 /* releases a wide string when the scope ends: the listing's gameNameText ([ebp-0x30]) is released at every exit of the function */
@@ -148,20 +149,20 @@ bool CGameHost::LoadIni(const char *iniName)
     bool isSaveGame = false;      /* [ebp+0xB]: "SaveGame=" == 1 */
 
     /* the module's path is split (the results are not used), then the path is the current directory + "\" + iniName */
-    ((uint32_t(CC_STDCALL *)(void *, char *, uint32_t))IAT_PTR(0x005C1328))(nullptr, path, 0x104); /* GetModuleFileNameA */
+    ((uint32_t(CC_STDCALL *)(void *, char *, uint32_t))IAT_PTR(EXE_ADDRESS(0x005C1328)))(nullptr, path, 0x104); /* GetModuleFileNameA */
     crt_splitpath(path, drive, directory, fileNameOnly, extension);
-    ((uint32_t(CC_STDCALL *)(uint32_t, char *))IAT_PTR(0x005C1360))(0x100, directory); /* GetCurrentDirectoryA */
+    ((uint32_t(CC_STDCALL *)(uint32_t, char *))IAT_PTR(EXE_ADDRESS(0x005C1360)))(0x100, directory); /* GetCurrentDirectoryA */
     util::BoundedCopy::Chars(path, directory, 0x104);
-    AppendText(path, Text(0x00652298)); /* "\" */
+    AppendText(path, Text(EXE_ADDRESS(0x00652298))); /* "\" */
     AppendText(path, iniName);
 
     /* the file object: the IFile base vtable, then the name "test", the delimiters, the CFile vtable and the text mode */
     io::CFile iniFile;
     iniFile.vptr = VTBL_IFile_base;
-    iniFile.name.Init(Text(0x0062668C));                       /* "test" */
+    iniFile.name.Init(Text(EXE_ADDRESS(0x0062668C)));                       /* "test" */
     iniFile.vptr = VTBL_CFile;
     iniFile.isTextMode = 1;
-    iniFile.delimiters.Init(Text(0x00626684));                  /* " /\n\r\t" */
+    iniFile.delimiters.Init(Text(EXE_ADDRESS(0x00626684)));                  /* " /\n\r\t" */
     iniFile.msvcFile = 0;
     IniFileReleaser iniFileReleaser{&iniFile};
 
@@ -177,8 +178,8 @@ bool CGameHost::LoadIni(const char *iniName)
             CatchType_End(openFrame);
             iniPath.ReleaseShared(); /* 0x57569A: not on the throw path, which resumes at 0x5756BB */
         } else {
-            S4R_Trace(Text(0x0066369C), path); /* "GameHost.cpp: Net game ini file %s could not be opened for reading!" */
-            ReportIniFailure(0x45B, 0x00652C30);
+            S4R_Trace(Text(EXE_ADDRESS(0x0066369C)), path); /* "GameHost.cpp: Net game ini file %s could not be opened for reading!" */
+            ReportIniFailure(0x45B, EXE_ADDRESS(0x00652C30));
         }
     }
 
@@ -193,26 +194,26 @@ bool CGameHost::LoadIni(const char *iniName)
 
     /* "GameID=" must be there; its number is parsed and not kept */
     {
-        char *value = crt_strstr(buffer, Text(0x00603E30));    /* "GameID=" */
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603E30)));    /* "GameID=" */
         if (value == nullptr) {
-            S4R_Trace(Text(0x00663E34)); /* "...malformed in phase <GameID>!" */
-            ReportIniFailure(0x477, 0x00663D4C);
+            S4R_Trace(Text(EXE_ADDRESS(0x00663E34))); /* "...malformed in phase <GameID>!" */
+            ReportIniFailure(0x477, EXE_ADDRESS(0x00663D4C));
         }
         crt_strtol(value + 7, &numberEnd, 10);
     }
 
     /* "GameName=": the line up to its "\n" is copied as wide characters (and as bytes); the wide copy is the name */
     {
-        char *value = crt_strstr(buffer, Text(0x00603E38));    /* "GameName=" */
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603E38)));    /* "GameName=" */
         if (value == nullptr) {
-            S4R_Trace(Text(0x00663CCC)); /* "...malformed in phase <GameName>!" */
-            ReportIniFailure(0x481, 0x00663BE4);
+            S4R_Trace(Text(EXE_ADDRESS(0x00663CCC))); /* "...malformed in phase <GameName>!" */
+            ReportIniFailure(0x481, EXE_ADDRESS(0x00663BE4));
         }
         char *nameStart = value + 9;
-        char *lineEnd = crt_strstr(nameStart, Text(0x0064EC4C));   /* "\n" */
+        char *lineEnd = crt_strstr(nameStart, Text(EXE_ADDRESS(0x0064EC4C)));   /* "\n" */
         if (lineEnd == nullptr) {
-            S4R_Trace(Text(0x00663B9C)); /* "...malformed after phase <GameName>!" */
-            ReportIniFailure(0x488, 0x00663AB4);
+            S4R_Trace(Text(EXE_ADDRESS(0x00663B9C))); /* "...malformed after phase <GameName>!" */
+            ReportIniFailure(0x488, EXE_ADDRESS(0x00663AB4));
         }
         const uint32_t nameLength = static_cast<uint32_t>(lineEnd - nameStart);
         const uint32_t wideCount = static_cast<uint32_t>(crt_mbstowcs(wideName, nameStart, nameLength));
@@ -227,16 +228,16 @@ bool CGameHost::LoadIni(const char *iniName)
 
     /* "SaveGame=": the tag is 0 or 1; the flag is stored in the settings below */
     {
-        char *value = crt_strstr(buffer, Text(0x00603EF8));    /* "SaveGame=" */
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603EF8)));    /* "SaveGame=" */
         if (value == nullptr) {
-            S4R_Trace(Text(0x00663A70)); /* "...malformed in phase <SaveGame>!" */
-            ReportIniFailure(0x49C, 0x00663BE4);
+            S4R_Trace(Text(EXE_ADDRESS(0x00663A70))); /* "...malformed in phase <SaveGame>!" */
+            ReportIniFailure(0x49C, EXE_ADDRESS(0x00663BE4));
         }
         const long saveGameTag = crt_strtol(value + 9, &numberEnd, 10);
         isSaveGame = (saveGameTag == 1);
         if (saveGameTag < 0 || saveGameTag > 1) {
-            S4R_Trace(Text(0x00663A28), static_cast<int>(saveGameTag)); /* "...invalid SaveGameTag %d" */
-            ReportIniFailure(0x4A3, 0x0066393C);
+            S4R_Trace(Text(EXE_ADDRESS(0x00663A28)), static_cast<int>(saveGameTag)); /* "...invalid SaveGameTag %d" */
+            ReportIniFailure(0x4A3, EXE_ADDRESS(0x0066393C));
         }
     }
 
@@ -245,12 +246,12 @@ bool CGameHost::LoadIni(const char *iniName)
     isLadderGame = 0;
     isClanGame = 0;
     {
-        char *value = crt_strstr(buffer, Text(0x00603F20));    /* "IsLadderGame=" */
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603F20)));    /* "IsLadderGame=" */
         if (value != nullptr)
             isLadderGame = (crt_strtol(value + 13, &numberEnd, 10) == 1) ? 1 : 0;
     }
     {
-        char *value = crt_strstr(buffer, Text(0x00603F14));    /* "IsClanGame=" */
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603F14)));    /* "IsClanGame=" */
         if (value != nullptr)
             isClanGame = (crt_strtol(value + 11, &numberEnd, 10) == 1) ? 1 : 0;
     }
@@ -258,17 +259,17 @@ bool CGameHost::LoadIni(const char *iniName)
     /* "MapName=": the line up to its "\n" is the map name; the line is ended by a zero while it is copied */
     mapNameText.InitEmpty();
     {
-        char *value = crt_strstr(buffer, Text(0x00603E44));    /* "MapName=" */
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603E44)));    /* "MapName=" */
         if (value == nullptr) {
-            S4R_Trace(Text(0x006638F8)); /* "...malformed in phase <MapName>!" */
-            ReportIniFailure(0x4CF, 0x00663810);
+            S4R_Trace(Text(EXE_ADDRESS(0x006638F8))); /* "...malformed in phase <MapName>!" */
+            ReportIniFailure(0x4CF, EXE_ADDRESS(0x00663810));
         }
         char *nameStart = value + 8;
         afterMapName = nameStart;
-        char *lineEnd = crt_strstr(nameStart, Text(0x0064EC4C));   /* "\n" */
+        char *lineEnd = crt_strstr(nameStart, Text(EXE_ADDRESS(0x0064EC4C)));   /* "\n" */
         if (lineEnd == nullptr) {
-            S4R_Trace(Text(0x006637C8)); /* "...malformed after phase <MapName>!" */
-            ReportIniFailure(0x4D6, 0x006636E0);
+            S4R_Trace(Text(EXE_ADDRESS(0x006637C8))); /* "...malformed after phase <MapName>!" */
+            ReportIniFailure(0x4D6, EXE_ADDRESS(0x006636E0));
         }
         *lineEnd = 0;
         mapLine.Init(nameStart);
@@ -288,7 +289,7 @@ bool CGameHost::LoadIni(const char *iniName)
          * notTwo = clan); the callee owns the name argument */
         const bool loaded = settings->LoadMap(mapNameArgument, 0, 0, 1, 1, 0, -1, -1, isLadderGame, isClanGame);
         if (!loaded) {
-            ReportIniFailure(0x4E3, 0x00663640); /* "map file could not be loaded" */
+            ReportIniFailure(0x4E3, EXE_ADDRESS(0x00663640)); /* "map file could not be loaded" */
         }
         game::CGameSettings::Current()->m_name.Assign(gameNameText);
         /* 0x575B26 is shared by both branches; the tail (BBGC) is at 0x575D2F, see the next block */
@@ -296,22 +297,22 @@ bool CGameHost::LoadIni(const char *iniName)
         /* the savegame branch (0x575B4D): the file title of the map line is the save's name: "Save\" + title + ".exe" */
         S4R_FileTitle(&mapLine, &mapNameText);      /* FileTitle(out, path): the listing pushes -0x44 as out, -0x54 as path */
         msvc6::MsvcString titleWithExe;             /* the title + ".exe" (the listing appends in place to -0x44) */
-        msvc6::OperatorPlusCStr(&titleWithExe, &mapLine, Text(0x0065258C)); /* ".exe" */
+        msvc6::OperatorPlusCStr(&titleWithExe, &mapLine, Text(EXE_ADDRESS(0x0065258C))); /* ".exe" */
         mapLine.ReleaseShared();
 
         /* the header object: CGameChunkGeneral, 0x858 bytes, with the vtable 0x5D91B0 at +0 (the rest is filled by the reader) */
         alignas(8) uint8_t saveHeader[0x858];
         __builtin_memset(saveHeader, 0, sizeof(saveHeader));
-        *reinterpret_cast<uint32_t *>(saveHeader) = 0x005D91B0;
+        *reinterpret_cast<uint32_t *>(saveHeader) = EXE_ADDRESS(0x005D91B0);
 
         if (!S4R_CheckSaveFileAddOns(titleWithExe.CStr(), saveHeader)) {
-            S4R_Trace(Text(0x006635E8), titleWithExe.CStr()); /* "...malformed after phase <MapName>, can't load %s!" */
-            ReportIniFailure(0x4F2, 0x00663640);
+            S4R_Trace(Text(EXE_ADDRESS(0x006635E8)), titleWithExe.CStr()); /* "...malformed after phase <MapName>, can't load %s!" */
+            ReportIniFailure(0x4F2, EXE_ADDRESS(0x00663640));
         }
 
         /* the path "Save\" + title.exe; the settings are read from the save's header (S4R_ReadSaveSettings, 0x4E69F0) */
         msvc6::MsvcString saveFolder;               /* [ebp-0x140]: "Save\" */
-        saveFolder.Init(Text(0x00652E4C));
+        saveFolder.Init(Text(EXE_ADDRESS(0x00652E4C)));
         msvc6::MsvcString savePath;                 /* [ebp-0x150] */
         msvc6::OperatorPlusString(&savePath, &saveFolder, &titleWithExe);
         S4R_ReadSaveSettings(&savePath, game::CGameSettings::Current(), saveHeader);
@@ -328,68 +329,68 @@ bool CGameHost::LoadIni(const char *iniName)
 
     /* "ProductID=": searched after the MapName line; its low byte must be the product id at 0x00A31AE8 */
     {
-        char *value = crt_strstr(afterMapName, Text(0x00603E68));    /* "ProductID=" */
+        char *value = crt_strstr(afterMapName, Text(EXE_ADDRESS(0x00603E68)));    /* "ProductID=" */
         if (value == nullptr) {
-            S4R_Trace(Text(0x006635A0)); /* "...malformed in phase <ProductID>!" */
-            ReportIniFailure(0x502, 0x006634B8);
+            S4R_Trace(Text(EXE_ADDRESS(0x006635A0))); /* "...malformed in phase <ProductID>!" */
+            ReportIniFailure(0x502, EXE_ADDRESS(0x006634B8));
         }
         const uint32_t productId = static_cast<uint32_t>(crt_strtol(value + 10, &numberEnd, 10)) & 0xFF;
         if (productId != ProductIdGlobal()) {
-            S4R_Trace(Text(0x00663468), static_cast<int>(productId)); /* "...Wrong Product ID %d!" */
-            ReportIniFailure(0x50C, 0x00663380);
+            S4R_Trace(Text(EXE_ADDRESS(0x00663468)), static_cast<int>(productId)); /* "...Wrong Product ID %d!" */
+            ReportIniFailure(0x50C, EXE_ADDRESS(0x00663380));
         }
     }
 
     /* "GameMode=": searched from the start of the buffer; valid values are 1 to 5 */
     {
-        char *value = crt_strstr(buffer, Text(0x00603E50));          /* "GameMode=" */
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603E50)));          /* "GameMode=" */
         if (value == nullptr) {
-            S4R_Trace(Text(0x0066333C)); /* "...malformed in phase <GameMode>!" */
-            ReportIniFailure(0x515, 0x00663250);
+            S4R_Trace(Text(EXE_ADDRESS(0x0066333C))); /* "...malformed in phase <GameMode>!" */
+            ReportIniFailure(0x515, EXE_ADDRESS(0x00663250));
         }
         settings->m_30c = static_cast<int>(crt_strtol(value + 9, &numberEnd, 10));
         if (settings->m_30c <= 0 || settings->m_30c >= 6) {
-            S4R_Trace(Text(0x00663208), settings->m_30c); /* "...invalid game mode %d" */
-            ReportIniFailure(0x51C, 0x0066393C);
+            S4R_Trace(Text(EXE_ADDRESS(0x00663208)), settings->m_30c); /* "...invalid game mode %d" */
+            ReportIniFailure(0x51C, EXE_ADDRESS(0x0066393C));
         }
     }
 
     /* "Resources=": stored as the resource value + 1 (m_mapData28); valid values are 1 to 3 */
     {
-        char *value = crt_strstr(buffer, Text(0x00603E5C));          /* "Resources=" */
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603E5C)));          /* "Resources=" */
         if (value == nullptr) {
-            S4R_Trace(Text(0x006631C0)); /* "...malformed in phase <Resources>!" */
-            ReportIniFailure(0x525, 0x006630D4);
+            S4R_Trace(Text(EXE_ADDRESS(0x006631C0))); /* "...malformed in phase <Resources>!" */
+            ReportIniFailure(0x525, EXE_ADDRESS(0x006630D4));
         }
         settings->m_mapData28 = static_cast<int>(crt_strtol(value + 10, &numberEnd, 10)) + 1;
         if (settings->m_mapData28 < 1 || settings->m_mapData28 > 3) {
-            S4R_Trace(Text(0x00663208), settings->m_30c); /* the listing prints the game mode here */
-            ReportIniFailure(0x52C, 0x00662FE8);
+            S4R_Trace(Text(EXE_ADDRESS(0x00663208)), settings->m_30c); /* the listing prints the game mode here */
+            ReportIniFailure(0x52C, EXE_ADDRESS(0x00662FE8));
         }
     }
 
     /* "NumberOfTeams=": read unless the game mode is 2; valid values are 2 to 8 */
     {
-        char *value = crt_strstr(buffer, Text(0x00603E88));          /* "NumberOfTeams=" */
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603E88)));          /* "NumberOfTeams=" */
         if (value == nullptr) {
-            S4R_Trace(Text(0x00662FA0)); /* "...malformed in phase <NumOfTeams>!" */
-            ReportIniFailure(0x535, 0x00662EB4);
+            S4R_Trace(Text(EXE_ADDRESS(0x00662FA0))); /* "...malformed in phase <NumOfTeams>!" */
+            ReportIniFailure(0x535, EXE_ADDRESS(0x00662EB4));
         }
         if (settings->m_30c != 2)
             settings->m_teamCount = static_cast<int>(crt_strtol(value + 14, &numberEnd, 10));
         if (settings->m_teamCount < 2 || settings->m_teamCount > 8) {
-            S4R_Trace(Text(0x00662E70), settings->m_teamCount); /* "...Too many Teams %d" */
-            ReportIniFailure(0x541, 0x00662D84);
+            S4R_Trace(Text(EXE_ADDRESS(0x00662E70)), settings->m_teamCount); /* "...Too many Teams %d" */
+            ReportIniFailure(0x541, EXE_ADDRESS(0x00662D84));
         }
     }
 
     /* "NumberOfPlayers=" (0x575FCA): the count from the file; the player loop below runs over it (kept in [ebp-0x98]) */
     int32_t numberOfPlayers = 0;
     {
-        char *value = crt_strstr(buffer, Text(0x00603E74));
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603E74)));
         if (value == nullptr) {
-            S4R_Trace(Text(0x00662D38)); /* "...malformed in phase <NumberOfPlayers>!" */
-            ReportIniFailure(0x54A, 0x00662C50);
+            S4R_Trace(Text(EXE_ADDRESS(0x00662D38))); /* "...malformed in phase <NumberOfPlayers>!" */
+            ReportIniFailure(0x54A, EXE_ADDRESS(0x00662C50));
         }
         numberOfPlayers = static_cast<int32_t>(crt_strtol(value + 16, &numberEnd, 10));
     }
@@ -403,13 +404,13 @@ bool CGameHost::LoadIni(const char *iniName)
     if (settings->m_30c != 2)
         settings->m_playerCount = settings->m_sessionPlayerCount;
     if (settings->m_sessionPlayerCount < 2 || settings->m_sessionPlayerCount > 8) {
-        S4R_Trace(Text(0x00662C0C), settings->m_sessionPlayerCount); /* "...Too many players %d" */
-        ReportIniFailure(0x567, 0x00662B24);
+        S4R_Trace(Text(EXE_ADDRESS(0x00662C0C)), settings->m_sessionPlayerCount); /* "...Too many players %d" */
+        ReportIniFailure(0x567, EXE_ADDRESS(0x00662B24));
     }
 
     /* "IsTrojan=" (optional): its value is or-ed into addOnFlags and copied to the add-on flags (0xA15880) */
     {
-        char *value = crt_strstr(buffer, Text(0x00603F54));
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603F54)));
         if (value != nullptr) {
             const int32_t trojan = static_cast<int32_t>(crt_strtol(value + 9, &numberEnd, 10));
             settings->addOnFlags = static_cast<uint8_t>(settings->addOnFlags | static_cast<uint8_t>(trojan));
@@ -429,16 +430,16 @@ bool CGameHost::LoadIni(const char *iniName)
     for (int32_t playerIndex = 0; playerIndex < numberOfPlayers; ++playerIndex) {
         /* PlayerIP%d=: the address text of the player (key length 11, the value starts at key + 10); the line is ended by a
          * zero while it is copied; the engine (CGameHost +0xC4) turns the text into the address: vfunc slot 16 (offset 0x40) */
-        crt_sprintf(keyText, Text(0x00603EA4), playerIndex);
+        crt_sprintf(keyText, Text(EXE_ADDRESS(0x00603EA4)), playerIndex);
         char *ipValue = crt_strstr(buffer, keyText);
         if (ipValue == nullptr) {
-            S4R_Trace(Text(0x00662ADC), playerIndex); /* "...malformed in phase <PlayerIP%d>!" */
-            ReportIniFailure(0x589, 0x006629F0);
+            S4R_Trace(Text(EXE_ADDRESS(0x00662ADC)), playerIndex); /* "...malformed in phase <PlayerIP%d>!" */
+            ReportIniFailure(0x589, EXE_ADDRESS(0x006629F0));
         }
-        char *ipEnd = crt_strstr(ipValue, Text(0x0064EC4C));
+        char *ipEnd = crt_strstr(ipValue, Text(EXE_ADDRESS(0x0064EC4C)));
         if (ipEnd == nullptr) {
-            S4R_Trace(Text(0x006629A4), playerIndex); /* "...malformed after phase <PlayerIP%d>!" */
-            ReportIniFailure(0x58F, 0x006628B8);
+            S4R_Trace(Text(EXE_ADDRESS(0x006629A4)), playerIndex); /* "...malformed after phase <PlayerIP%d>!" */
+            ReportIniFailure(0x58F, EXE_ADDRESS(0x006628B8));
         }
         *ipEnd = 0;
         msvc6::MsvcString ipText;                       /* the by-value argument of the engine call (listing: at esp) */
@@ -453,16 +454,16 @@ bool CGameHost::LoadIni(const char *iniName)
 
         /* PlayerName%d=: the wide name of the player (the key is taken as 12 characters, the value starts at key + 12;
          * the value is the text up to its "\n") */
-        crt_sprintf(keyText, Text(0x00603EB0), playerIndex);
+        crt_sprintf(keyText, Text(EXE_ADDRESS(0x00603EB0)), playerIndex);
         char *nameValue = crt_strstr(buffer, keyText);
         if (nameValue == nullptr) {
-            S4R_Trace(Text(0x00662870), playerIndex); /* "...malformed in phase <PlayerName%d>!" */
-            ReportIniFailure(0x5A2, 0x00662784);
+            S4R_Trace(Text(EXE_ADDRESS(0x00662870)), playerIndex); /* "...malformed in phase <PlayerName%d>!" */
+            ReportIniFailure(0x5A2, EXE_ADDRESS(0x00662784));
         }
-        char *nameEnd = crt_strstr(nameValue, Text(0x0064EC4C));
+        char *nameEnd = crt_strstr(nameValue, Text(EXE_ADDRESS(0x0064EC4C)));
         if (nameEnd == nullptr) {
-            S4R_Trace(Text(0x00662738), playerIndex); /* "...malformed after phase <PlayerName%d>!" */
-            ReportIniFailure(0x5A8, 0x0066264C);
+            S4R_Trace(Text(EXE_ADDRESS(0x00662738)), playerIndex); /* "...malformed after phase <PlayerName%d>!" */
+            ReportIniFailure(0x5A8, EXE_ADDRESS(0x0066264C));
         }
         const uint32_t nameLength = static_cast<uint32_t>(nameEnd - (nameValue + 12));
         const uint32_t nameWideCount = static_cast<uint32_t>(crt_mbstowcs(wideName, nameValue + 12, nameLength));
@@ -473,11 +474,11 @@ bool CGameHost::LoadIni(const char *iniName)
         playerNameWide[playerIndex].Assign(nameCopy);
 
         /* PlayerID%d=: the database id of the player (key length 11, value at key + 10) */
-        crt_sprintf(keyText, Text(0x00603E98), playerIndex);
+        crt_sprintf(keyText, Text(EXE_ADDRESS(0x00603E98)), playerIndex);
         char *idValue = crt_strstr(buffer, keyText);
         if (idValue == nullptr) {
-            S4R_Trace(Text(0x00662604), playerIndex); /* "...malformed in phase <PlayerID%d>!" */
-            ReportIniFailure(0x5B8, 0x00662518);
+            S4R_Trace(Text(EXE_ADDRESS(0x00662604)), playerIndex); /* "...malformed in phase <PlayerID%d>!" */
+            ReportIniFailure(0x5B8, EXE_ADDRESS(0x00662518));
         }
         settings->m_dbPlayerId[playerIndex] = static_cast<int32_t>(crt_strtol(idValue + 10, &numberEnd, 10));
 
@@ -488,16 +489,16 @@ bool CGameHost::LoadIni(const char *iniName)
         /* ClanShortcut%d= (0x57649D): only when m_usePlayerName2 (+0x4AC) is set; the value starts at key + 14 and is
          * stored with SetPlayerName2 */
         if (settings->m_usePlayerName2 != 0) {
-            crt_sprintf(keyText, Text(0x00603F04), playerIndex);
+            crt_sprintf(keyText, Text(EXE_ADDRESS(0x00603F04)), playerIndex);
             char *shortcutValue = crt_strstr(buffer, keyText);
             if (shortcutValue == nullptr) {
-                S4R_Trace(Text(0x00662ADC), playerIndex); /* "...malformed in phase <PlayerIP%d>!" (the listing's text) */
-                ReportIniFailure(0x5CA, 0x006629F0);
+                S4R_Trace(Text(EXE_ADDRESS(0x00662ADC)), playerIndex); /* "...malformed in phase <PlayerIP%d>!" (the listing's text) */
+                ReportIniFailure(0x5CA, EXE_ADDRESS(0x006629F0));
             }
-            char *shortcutEnd = crt_strstr(shortcutValue, Text(0x0064EC4C));
+            char *shortcutEnd = crt_strstr(shortcutValue, Text(EXE_ADDRESS(0x0064EC4C)));
             if (shortcutEnd == nullptr) {
-                S4R_Trace(Text(0x006629A4), playerIndex); /* "...malformed after phase <PlayerIP%d>!" (the listing's text) */
-                ReportIniFailure(0x5D0, 0x006628B8);
+                S4R_Trace(Text(EXE_ADDRESS(0x006629A4)), playerIndex); /* "...malformed after phase <PlayerIP%d>!" (the listing's text) */
+                ReportIniFailure(0x5D0, EXE_ADDRESS(0x006628B8));
             }
             const uint32_t shortcutLength = static_cast<uint32_t>(shortcutEnd - (shortcutValue + 14));
             const uint32_t shortcutWideCount = static_cast<uint32_t>(crt_mbstowcs(wideName, shortcutValue + 14, shortcutLength));
@@ -514,7 +515,7 @@ bool CGameHost::LoadIni(const char *iniName)
     } /* the player loop: [ebp+8] (playerIndex) and [ebp-0x5C] / [ebp-0x9C] (the offsets) step on; the bound is numberOfPlayers */
 
     /* "LocalPlayerSlot=" (0x576678): CKeyValueText::ParseInt with the fallback -1 */
-    const int32_t localSlot = keyValues.ParseInt(Text(0x00603F40), -1);
+    const int32_t localSlot = keyValues.ParseInt(Text(EXE_ADDRESS(0x00603F40)), -1);
     void *engine = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xC4);
     int32_t localPlayer = localSlot;   /* the listing's edi */
     if (localSlot >= 0 && localSlot < 8) {
@@ -550,15 +551,15 @@ bool CGameHost::LoadIni(const char *iniName)
 
     /* "SessionID=" (0x57678C): copied into m_2dc (the line is ended by a zero while it is copied) */
     {
-        char *value = crt_strstr(buffer, Text(0x00603EC0));
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603EC0)));
         if (value == nullptr) {
-            S4R_Trace(Text(0x006624D0)); /* "...malformed in phase <SessionID>!" */
-            ReportIniFailure(0x612, 0x006623E4);
+            S4R_Trace(Text(EXE_ADDRESS(0x006624D0))); /* "...malformed in phase <SessionID>!" */
+            ReportIniFailure(0x612, EXE_ADDRESS(0x006623E4));
         }
-        char *lineEnd = crt_strstr(value, Text(0x0064EC4C));
+        char *lineEnd = crt_strstr(value, Text(EXE_ADDRESS(0x0064EC4C)));
         if (lineEnd == nullptr) {
-            S4R_Trace(Text(0x0066239C)); /* "...malformed after phase <SessionID>!" */
-            ReportIniFailure(0x618, 0x006622B0);
+            S4R_Trace(Text(EXE_ADDRESS(0x0066239C))); /* "...malformed after phase <SessionID>!" */
+            ReportIniFailure(0x618, EXE_ADDRESS(0x006622B0));
         }
         *lineEnd = 0;
         settings->m_2dc.Assign(value + 10);
@@ -567,15 +568,15 @@ bool CGameHost::LoadIni(const char *iniName)
 
     /* "ProcedureServer=" (0x576877): copied into m_2ec */
     {
-        char *value = crt_strstr(buffer, Text(0x00603ECC));
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603ECC)));
         if (value == nullptr) {
-            S4R_Trace(Text(0x00662264)); /* "...malformed in phase <ProcedureServer>!" */
-            ReportIniFailure(0x624, 0x00662178);
+            S4R_Trace(Text(EXE_ADDRESS(0x00662264))); /* "...malformed in phase <ProcedureServer>!" */
+            ReportIniFailure(0x624, EXE_ADDRESS(0x00662178));
         }
-        char *lineEnd = crt_strstr(value, Text(0x0064EC4C));
+        char *lineEnd = crt_strstr(value, Text(EXE_ADDRESS(0x0064EC4C)));
         if (lineEnd == nullptr) {
-            S4R_Trace(Text(0x00662128)); /* "...malformed after phase <ProcedureServer>!" */
-            ReportIniFailure(0x62A, 0x0066203C);
+            S4R_Trace(Text(EXE_ADDRESS(0x00662128))); /* "...malformed after phase <ProcedureServer>!" */
+            ReportIniFailure(0x62A, EXE_ADDRESS(0x0066203C));
         }
         *lineEnd = 0;
         settings->m_2ec.Assign(value + 16);
@@ -584,15 +585,15 @@ bool CGameHost::LoadIni(const char *iniName)
 
     /* "ProcedureServerPort=" (0x576944): the port, a 16-bit value at procedureServerPort (the listing's key length: 20) */
     {
-        char *value = crt_strstr(buffer, Text(0x00603EE0));
+        char *value = crt_strstr(buffer, Text(EXE_ADDRESS(0x00603EE0)));
         if (value == nullptr) {
-            S4R_Trace(Text(0x00661FEC)); /* "...malformed in phase <g_szProcServerPort>!" */
-            ReportIniFailure(0x634, 0x00661F00);
+            S4R_Trace(Text(EXE_ADDRESS(0x00661FEC))); /* "...malformed in phase <g_szProcServerPort>!" */
+            ReportIniFailure(0x634, EXE_ADDRESS(0x00661F00));
         }
-        char *lineEnd = crt_strstr(value, Text(0x0064EC4C));
+        char *lineEnd = crt_strstr(value, Text(EXE_ADDRESS(0x0064EC4C)));
         if (lineEnd == nullptr) {
-            S4R_Trace(Text(0x00661EAC)); /* "...malformed after phase <g_szProcServerPort>!" */
-            ReportIniFailure(0x63A, 0x00661DC0);
+            S4R_Trace(Text(EXE_ADDRESS(0x00661EAC))); /* "...malformed after phase <g_szProcServerPort>!" */
+            ReportIniFailure(0x63A, EXE_ADDRESS(0x00661DC0));
         }
         *lineEnd = 0;
         settings->procedureServerPort = static_cast<uint16_t>(crt_strtol(value + 20, &numberEnd, 10));
@@ -604,7 +605,7 @@ bool CGameHost::LoadIni(const char *iniName)
         void *engineForHost = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xC4);
         const char *hostText = reinterpret_cast<const char *(CC_THISCALL *)(void *, int32_t)>(VFUNC(engineForHost, 11))(
             engineForHost, settings->m_hostAddress);
-        S4R_Trace(Text(0x00661DA4), hostText);
+        S4R_Trace(Text(EXE_ADDRESS(0x00661DA4)), hostText);
     }
     settings->openSlotCount = 0;
     if (settings->m_usePlayerName2 != 0)
@@ -614,7 +615,7 @@ bool CGameHost::LoadIni(const char *iniName)
     {
         const int32_t sessionCount = settings->m_sessionPlayerCount;
         for (int32_t teamIndex = 0; teamIndex < sessionCount; ++teamIndex) {
-            crt_sprintf(keyText, Text(0x00603F30), teamIndex);   /* "PlayerTeam%d=" */
+            crt_sprintf(keyText, Text(EXE_ADDRESS(0x00603F30)), teamIndex);   /* "PlayerTeam%d=" */
             char *teamValue = crt_strstr(buffer, keyText);
             if (teamValue != nullptr) {
                 const int32_t team = static_cast<int32_t>(crt_strtol(teamValue + KeyLength(keyText), &numberEnd, 10));
@@ -649,7 +650,7 @@ bool CGameHost::LoadIni(const char *iniName)
     } else {
         /* 0x576B78: Sleep(0x7D0); the game record (0x169 bytes, the listing's ProcCreate struct at [ebp-0x8E4]) is built, queued
          * with QueueListB, and the messages 0x3F0 and 0x400 go to sendTarget with isHost = 0 and b09 = 1 */
-        ((void(CC_STDCALL *)(uint32_t))IAT_PTR(0x005C137C))(0x7D0); /* Sleep */
+        ((void(CC_STDCALL *)(uint32_t))IAT_PTR(EXE_ADDRESS(0x005C137C)))(0x7D0); /* Sleep */
         uint8_t gameRecord[0x169] = {};
         StoreAt<uint32_t>(gameRecord, 0x00, static_cast<uint32_t>(settings->m_hostAddress));
         gameRecord[0x04] = 1;
@@ -657,7 +658,7 @@ bool CGameHost::LoadIni(const char *iniName)
         /* the game name as wide characters (0x40 of them) from m_name, and the map file as bytes (0x100) from m_mapFile */
         const uint16_t *gameNameSource = reinterpret_cast<const uint16_t *>(settings->m_name.ptr != nullptr
                                                                           ? settings->m_name.ptr
-                                                                          : IAT_PTR(0x005C14D8));
+                                                                          : IAT_PTR(EXE_ADDRESS(0x005C14D8)));
         util::BoundedCopy::Chars(reinterpret_cast<char *>(gameRecord + 0x49), TextOrEmpty(settings->m_mapFile.ptr), 0x100);
         util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(gameRecord + 0x09), gameNameSource, 0x40);
         StoreAt<int32_t>(gameRecord, 0x149, settings->m_mapChecksum);
@@ -684,7 +685,7 @@ bool CGameHost::LoadIni(const char *iniName)
         msvc6::OperatorDelete(DatabaseConnection());
         DatabaseConnection() = nullptr;
     }
-    DatabaseConnection() = ((void *(CC_STDCALL *)(void))IAT_PTR(0x005C17EC))(); /* CreateBBGCClient */
+    DatabaseConnection() = ((void *(CC_STDCALL *)(void))IAT_PTR(EXE_ADDRESS(0x005C17EC)))(); /* CreateBBGCClient */
 
     /* the exit of 0x576F77: m_dbGameId = the game id of proc_create_game (the listing's [ebp+8]) when it is above 0, else 0 */
     const auto storeProcedureGameId = [&]() {
@@ -693,7 +694,7 @@ bool CGameHost::LoadIni(const char *iniName)
 
     if (DatabaseConnection() == nullptr) {
         /* 0x576CD1: no client; the error is traced. A host goes to the store of the game id (0x576CE9 to 0x576F71). */
-        BBSupportTracePrint(1, Text(0x00661D74)); /* "BBGC: Error opening connection to ProcServer!" */
+        BBSupportTracePrint(1, Text(EXE_ADDRESS(0x00661D74))); /* "BBGC: Error opening connection to ProcServer!" */
         if (this->isHost != 0)
             storeProcedureGameId();
         return true;
@@ -704,13 +705,13 @@ bool CGameHost::LoadIni(const char *iniName)
     void *bbgc = DatabaseConnection();
     if (reinterpret_cast<uint8_t (CC_STDCALL *)(void *, const char *, uint32_t)>(VFUNC(bbgc, 1))(
             bbgc, TextOrEmpty(settings->m_2ec.ptr), settings->procedureServerPort) == 0) {
-        BBSupportTracePrint(1, Text(0x00661D74)); /* "BBGC: Error opening connection to ProcServer!" */
+        BBSupportTracePrint(1, Text(EXE_ADDRESS(0x00661D74))); /* "BBGC: Error opening connection to ProcServer!" */
         return true;
     }
 
     /* 0x576E81: login: vfunc slot 2 (offset 8) with the client and the SessionID text (m_2dc). Failure: trace, end. */
     if (reinterpret_cast<uint8_t (CC_STDCALL *)(void *, const char *)>(VFUNC(bbgc, 2))(bbgc, TextOrEmpty(settings->m_2dc.ptr)) == 0) {
-        BBSupportTracePrint(1, Text(0x00661CE0)); /* "BBGC: Error login to ProcServer!" */
+        BBSupportTracePrint(1, Text(EXE_ADDRESS(0x00661CE0))); /* "BBGC: Error login to ProcServer!" */
         return true;
     }
 
@@ -742,14 +743,14 @@ bool CGameHost::LoadIni(const char *iniName)
 
     /* the statement: "{ ? = CALL proc_create_game( '%s', %d, %d, %d, %d, %d, %d, %d, %d, '' ) }" with the escaped name, 3, 0,
      * the test value, IsClanGame (m_usePlayerName2), the ladder flag (isLadderGame), 0, 0 and m_mapChecksum (0x576D83..0x576D8F) */
-    crt_sprintf(sqlStatement, Text(0x00661D28), sqlEscaped, 3, 0, mapFileTestValue, settings->m_usePlayerName2 != 0 ? 1 : 0,
+    crt_sprintf(sqlStatement, Text(EXE_ADDRESS(0x00661D28)), sqlEscaped, 3, 0, mapFileTestValue, settings->m_usePlayerName2 != 0 ? 1 : 0,
                 settings->isLadderGame != 0 ? 1 : 0, 0, 0, settings->m_mapChecksum);
 
     /* proc_create_game: vfunc slot 3 (offset 0xC) with the client, the statement and &game id (listing [ebp+8]); the
      * game id is stored in any case (0x576F6F), an error is traced first (0x576DB6) */
     bbgc = DatabaseConnection();
     if (reinterpret_cast<uint8_t (CC_STDCALL *)(void *, const char *, int32_t *)>(VFUNC(bbgc, 3))(bbgc, sqlStatement, &procedureGameId) == 0)
-        BBSupportTracePrint(1, Text(0x00661D04)); /* "BBGC: Error for proc_create_game!" */
+        BBSupportTracePrint(1, Text(EXE_ADDRESS(0x00661D04))); /* "BBGC: Error for proc_create_game!" */
     storeProcedureGameId();
     return true;
 }

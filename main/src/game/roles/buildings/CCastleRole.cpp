@@ -63,7 +63,7 @@ void CCastleRole::SetEntry(game::simulation::ObjectBase *object)
     typeEntry = BuildingTypeEntryOf(object);
 }
 
-constexpr uint32_t CASTLE_JOBS = 0x0072C290;
+const uint32_t CASTLE_JOBS = EXE_ADDRESS(0x0072C290);
 constexpr uint32_t CASTLE_JOB  = 0xAD;
 
 /* 0x42DA30 (thiscall, two arguments: the object and the out block; ret 8; slot 5) */
@@ -121,8 +121,8 @@ int CCastleRole::Slot27(int size)
 
 /* 0x431D70 (thiscall, one argument: the stream; ret 4) */
 using MilitaryStreamConstructor = void(CC_THISCALL *)(void *, void *);
-constexpr uint32_t MILITARY_STREAM_CONSTRUCTOR = 0x00431D70;
-#define CASTLE_VTABLE ((void *)0x005C4A94)
+const uint32_t MILITARY_STREAM_CONSTRUCTOR = EXE_ADDRESS(0x00431D70);
+#define CASTLE_VTABLE ((void *)EXE_ADDRESS(0x005C4A94))
 
 /* 0x42D990 (thiscall, one argument: the stream; ret 4; returns the object) */
 game::roles::buildings::CCastleRole *game::roles::buildings::CCastleRole::ConstructFromStream(msvc6::IStream &stream)

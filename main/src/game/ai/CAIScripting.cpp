@@ -9,6 +9,7 @@
  * CAIScripting.cpp - the slots of CAIScripting (vtable 0x5F6F78) that are rebuilt: 0 (registration of the Lua library
  * "AI"), 1 and 2 (no-ops) and 3 (a checksum of a memory stream).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/ai/CAIScripting.hpp"
@@ -31,10 +32,10 @@ using game::script::SScriptRegEntry;
 namespace {
 
 /* the constants of the library: {name, int} entries, a null name ends the table */
-constexpr uintptr_t kConstantTable = 0x005F6E60;
+const uintptr_t kConstantTable = EXE_ADDRESS(0x005F6E60);
 /* the C functions of the library, {name, function}: two tables (SScriptRegEntry), each ends with a null name */
-constexpr uintptr_t kFunctionTableA = 0x005F6EC0;
-constexpr uintptr_t kFunctionTableB = 0x005F6EE8;
+const uintptr_t kFunctionTableA = EXE_ADDRESS(0x005F6EC0);
+const uintptr_t kFunctionTableB = EXE_ADDRESS(0x005F6EE8);
 
 struct ConstantEntry {
     const char *name;
@@ -142,7 +143,7 @@ uint32_t CC_THISCALL S4R_CAIScripting_Slot3(CAIScripting *self, uint32_t seed)
 /* 0x510080 (cdecl, no arguments; ret 0): the vptr store only: the global object at 0x805F40 gets the vtable 0x5F6F78 */
 void game::ai::CAIScripting::InitGlobal()
 {
-    GlobalVPtr() = 0x005F6F78u;
+    GlobalVPtr() = EXE_ADDRESS(0x005F6F78u);
 }
 
 void CC_CDECL S4R_CAIScripting_InitGlobal()
@@ -272,7 +273,7 @@ uint32_t CAIScripting::GuardRegion()
         return static_cast<uint32_t>(value);
     }
     const uint32_t index = static_cast<uint32_t>(kind) * 16u + static_cast<uint32_t>(value);
-    uint32_t *entry = &reinterpret_cast<uint32_t *>(0x007D8D54u)[index];
+    uint32_t *entry = &reinterpret_cast<uint32_t *>(EXE_ADDRESS(0x007D8D54u))[index];
     *entry |= 1u;
     return reinterpret_cast<uint32_t>(entry);
 }
@@ -393,7 +394,7 @@ uint32_t CAIScripting::DbgSaveCfgVars()
 {
     config::CConfigManager *config = S4R_GetConfig();
     return ((uint32_t (CC_THISCALL *)(void *, const char *, const char *))VFUNC(config, 9))(
-        config, reinterpret_cast<const char *>(0x00628DACu), reinterpret_cast<const char *>(0x0065F77Cu));
+        config, reinterpret_cast<const char *>(EXE_ADDRESS(0x00628DACu)), reinterpret_cast<const char *>(EXE_ADDRESS(0x0065F77Cu)));
 }
 
 /* 0x50F960 (guess name; cdecl, six stack arguments, plain ret): the numbers of the arguments a, a+1 and a+2 come from

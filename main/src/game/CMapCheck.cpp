@@ -1,4 +1,5 @@
 /* game/CMapCheck.cpp - the key hash (0x4F0510) and slot 0 (0x4F04E0), see game/CMapCheck.hpp */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CMapCheck.hpp"
@@ -6,21 +7,21 @@
 namespace {
 
 /* the four seed words of the table fill (names unknown; see FillTable) */
-inline const uint32_t &SeedKeyWordA1() { return *reinterpret_cast<const uint32_t *>(0x0065D500); }
-inline const uint32_t &SeedKeyWordA2() { return *reinterpret_cast<const uint32_t *>(0x0065D504); }
-inline const uint32_t &SeedKeyWordB1() { return *reinterpret_cast<const uint32_t *>(0x0065D514); }
-inline const uint32_t &SeedKeyWordB2() { return *reinterpret_cast<const uint32_t *>(0x0065D518); }
+inline const uint32_t &SeedKeyWordA1() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065D500)); }
+inline const uint32_t &SeedKeyWordA2() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065D504)); }
+inline const uint32_t &SeedKeyWordB1() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065D514)); }
+inline const uint32_t &SeedKeyWordB2() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065D518)); }
 /* the text "ao_settle1" that record 1 gets */
-inline const char *SeedTextAoSettle1() { return reinterpret_cast<const char *>(0x0065D508); }
+inline const char *SeedTextAoSettle1() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065D508)); }
 /* the table of 16-byte records at 0x65D520 (record 2 is the zeroed end) */
-inline CMapCheck::Record *TableRecords() { return reinterpret_cast<CMapCheck::Record *>(0x0065D520); }
+inline CMapCheck::Record *TableRecords() { return reinterpret_cast<CMapCheck::Record *>(EXE_ADDRESS(0x0065D520)); }
 
 }
 
 /* 0x004F0660 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void CMapCheck::SetVtableOnly()
 {
-    StoreVtable<CMapCheck::kVtable>(reinterpret_cast<void *>(CMapCheck::kInstance));
+    StoreVtable(reinterpret_cast<void *>(CMapCheck::kInstance), reinterpret_cast<const void *>(CMapCheck::kVtable));
 }
 
 void CC_CDECL S4R_CMapCheck_SetVtableOnly()

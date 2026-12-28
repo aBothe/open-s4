@@ -181,7 +181,7 @@ CC_THISCALL game::roles::IPileRole *S4R_IPileRole_ScalarDeleting(game::roles::IP
 void game::roles::IPileRole::SetVtableOnly()
 {
     /* the vptr is the first dword of the object (pad0 in the header), stored as the original does */
-    StoreVtable<game::roles::IPileRole::kVtable>(this);
+    StoreVtable(this, reinterpret_cast<const void *>(game::roles::IPileRole::kVtable));
 }
 
 CC_THISCALL void S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self)
@@ -195,7 +195,7 @@ CC_THISCALL void S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self)
    unsigned short. */
 game::roles::IPileRole *game::roles::IPileRole::LoadBase(msvc6::IStream &stream)
 {
-    StoreVtable<game::roles::IPileRole::kVtable>(this);
+    StoreVtable(this, reinterpret_cast<const void *>(game::roles::IPileRole::kVtable));
 
     unsigned version = 0;
     stream >> (&version);

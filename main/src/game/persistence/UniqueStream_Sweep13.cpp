@@ -3,6 +3,7 @@
  *
  * Callees by original address: 0x408BD0 (cdecl, one argument, returns the id), 0x408740 (thiscall, one argument), 0x40C090 (cdecl,
  * two arguments: the object and the id). The MSVCP60 operators come from the IAT (msvc6_msvcp.h). */
+#include "engine/ExeImage.hpp"
 #include "game/persistence/UniqueStream_Sweep13.hpp"
 
 #include "msvc6_msvcp.h"
@@ -13,21 +14,21 @@ namespace {
 /* 0x408BD0 (cdecl, one argument: the stream; ret 0): reads the id */
 uint32_t CallReadUniqueId(void *stream)
 {
-    return ((uint32_t(CC_CDECL *)(void *))0x00408BD0)(stream);
+    return ((uint32_t(CC_CDECL *)(void *))EXE_ADDRESS(0x00408BD0))(stream);
 }
 
 /* 0x40C090 (cdecl, two arguments; ret 0). The caller pushes the object first and the id last, so the callee's first parameter
  * (the last push) is the id and the second is the object. */
 void CallSetUnique(uint32_t id, void *self)
 {
-    ((void(CC_CDECL *)(uint32_t, void *))0x0040C090)(id, self);
+    ((void(CC_CDECL *)(uint32_t, void *))EXE_ADDRESS(0x0040C090))(id, self);
 }
 
 /* 0x408740 (thiscall, one argument: the stream; ret 4): writes the stamp of the base record to the stream (CEntityEvent::Dump uses
  * the same call) */
 void CallWriteStamp(void *self, void *stream)
 {
-    ((void(CC_THISCALL *)(void *, void *))0x00408740)(self, stream);
+    ((void(CC_THISCALL *)(void *, void *))EXE_ADDRESS(0x00408740))(self, stream);
 }
 
 /* the global 0x626874: the id last read by ReadUniqueIdIfGood (name is a guess) */
@@ -71,10 +72,10 @@ void *WriteLastUniqueIdSpaced(void *stream)
 void *ConstructUniqueFromStream(void *self, void *stream)
 {
     uintptr_t *vtable = static_cast<uintptr_t *>(self);
-    *vtable = 0x005C2224;
+    *vtable = EXE_ADDRESS(0x005C2224);
     const uint32_t id = CallReadUniqueId(stream);
     static_cast<uint32_t *>(self)[1] = id;
-    *vtable = 0x005C2218;
+    *vtable = EXE_ADDRESS(0x005C2218);
     CallSetUnique(id, self);
     return self;
 }

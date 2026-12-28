@@ -9,6 +9,7 @@
  *   Not ported here: 0x579260, 0x57AE70, 0x57AF90 and 0x578D70 (see the report in the commit message). 0x577120 (the game settings
  *   packet) and 0x57ADC0 (the single event record) are at the end of this file.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "UnwindGuard.hpp"
@@ -69,8 +70,8 @@ void RebuildStacksAndNotify(game::net::CGameHost &host)
         if (type == 2 || type == 3)
             host.stacks->SetPlayerFlag(static_cast<int>(player), 1);
     }
-    engine::CEvn_Event ev(0x18u, static_cast<unsigned>(0x007B65C0u), 0u);
-    msvc6::UnwindGuard destroyEvent([&ev] { ((void(CC_THISCALL *)(void *))IAT_PTR(0x005C10A0))(&ev); });
+    engine::CEvn_Event ev(0x18u, static_cast<unsigned>(EXE_ADDRESS(0x007B65C0u)), 0u);
+    msvc6::UnwindGuard destroyEvent([&ev] { ((void(CC_THISCALL *)(void *))IAT_PTR(EXE_ADDRESS(0x005C10A0)))(&ev); });
     freeBlock.Dismiss();
     engine::IEventEngine::Current()->SendAMessage(ev);
     destroyEvent.Dismiss();
@@ -344,7 +345,7 @@ const char    kEmptyNarrow[1] = {0};
 /* the event global of 0x57ADC0 (0xA316C0): a CEvn_Logic filled from the received record, with its data block behind it (+0x20) */
 engine::CEvn_Logic &ReceivedRecordEvent()
 {
-    return *reinterpret_cast<engine::CEvn_Logic *>(static_cast<uintptr_t>(0x00A316C0u));
+    return *reinterpret_cast<engine::CEvn_Logic *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00A316C0u)));
 }
 
 /* stores a value at a packed (unaligned) offset of the packet; the offsets are the original's byte positions */

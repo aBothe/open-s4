@@ -9,6 +9,7 @@
  *   Verification: build; checkrets 0 mismatches; Romans 1 seed trace identical with the pool hooks left out; a quick
  *   save of the rebuild loads in the original.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/BlockPool.hpp"
 #include "util/GameHeap.hpp"
@@ -64,8 +65,8 @@ namespace {
 
 #define BLOCK_TAIL_MARK   0x55555555u
 #define BLOCK_HEAD_MARK   0xBBBBBBBBu
-const char *TailOverrunText() { return reinterpret_cast<const char *>(0x0066676C); } /* "Block tail has been overrun." */
-const char *HeadOverrunText() { return reinterpret_cast<const char *>(0x0066674C); } /* "Block header has been overrun." */
+const char *TailOverrunText() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0066676C)); } /* "Block tail has been overrun." */
+const char *HeadOverrunText() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0066674C)); } /* "Block header has been overrun." */
 
 /* the exception is a const char * (throw info 0x60C4C8), thrown through the game's _CxxThrowException (stdcall, no return) */
 void __attribute__((noinline)) ThrowOverrun(const char *text)
@@ -82,7 +83,7 @@ void __attribute__((noinline)) ThrowOverrun(const char *text)
 namespace {
 void __attribute__((noinline)) ThrowSizesMismatch()
 {
-    const char *message = (const char *)0x00626550;
+    const char *message = (const char *)EXE_ADDRESS(0x00626550);
     msvc6::CxxThrowException(&message, util::BlockPool::ConstCharThrowInfo());
     for (;;) {
     } /* not reached: _CxxThrowException does not return */

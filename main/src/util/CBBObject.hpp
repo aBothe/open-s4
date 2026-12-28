@@ -9,7 +9,7 @@
 
 namespace util {
 
-#define VTBL_CBBObject  ((const void *)0x005D6FE0)
+#define VTBL_CBBObject  ((const void *)EXE_ADDRESS(0x005D6FE0))
 
 class CBBObject {
 public:

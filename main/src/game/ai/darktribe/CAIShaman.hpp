@@ -13,13 +13,13 @@ void CC_CDECL S4R_CAIShaman_SetVtableOnly();
 
 namespace game::ai::darktribe {
 
-#define VTBL_CAIShaman  ((const void *)0x005F74DC)
+#define VTBL_CAIShaman  ((const void *)EXE_ADDRESS(0x005F74DC))
 
 /* the fields the rebuilt functions use (partial: the size of the object is not known yet; the names are guesses from the code) */
 class CAIShaman {
 public:
-    static const uint32_t kVtable = 0x005F74DC; /* stored at +0x00 of the object */
-    static const uint32_t kInstance = 0x00807048; /* the global object (its owner is not named in the repo) */
+    static inline const uint32_t kVtable = EXE_ADDRESS(0x005F74DC); /* stored at +0x00 of the object */
+    static inline const uint32_t kInstance = EXE_ADDRESS(0x00807048); /* the global object (its owner is not named in the repo) */
 
     /* 0x00514600 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();

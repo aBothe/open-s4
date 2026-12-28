@@ -1,5 +1,6 @@
 /* game/statistics/CStatisticCurve.cpp - the curve code of the statistic graph bodies 0x5687D0, 0x569E20 and 0x56B600. The x87 chains
    repeat the original instructions (the truncation is the game's _ftol). */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/statistics/CStatisticCurve.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -14,9 +15,9 @@ namespace game::statistics {
 
 namespace {
 
-const float &One() { return *reinterpret_cast<const float *>(0x005C71E0); }        /* 1.0f */
-const float &FirstColumn() { return *reinterpret_cast<const float *>(0x00602A04); } /* 15.0f */
-const float &AxisMarkStep() { return *reinterpret_cast<const float *>(0x005F4CC4); } /* 20.0f */
+const float &One() { return *reinterpret_cast<const float *>(EXE_ADDRESS(0x005C71E0)); }        /* 1.0f */
+const float &FirstColumn() { return *reinterpret_cast<const float *>(EXE_ADDRESS(0x00602A04)); } /* 15.0f */
+const float &AxisMarkStep() { return *reinterpret_cast<const float *>(EXE_ADDRESS(0x005F4CC4)); } /* 20.0f */
 
 // Origin (inferred): compiler-generated from ordinary C++: fld and _ftol in the graph bodies (0x5687D0, 0x569E20, 0x56B600)
 // Float to int: _ftol truncation

@@ -11,6 +11,7 @@
  * Open 0x4C01E0, InitTexts 0x531720, DialogProc 0x531970 (all original addresses). The shared code is in
  * AOCampaignCommon.cpp.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "addons/CAddOn.hpp"
@@ -88,7 +89,7 @@ CGameState *CC_CDECL CStateAOCampaignTrojan::Create(int unused) { return new CSt
 /* 0x4BFE70: the start screen 5 is shown, the progress is read, the dialog is opened */
 CStateAOCampaignTrojan::CStateAOCampaignTrojan(int)
 {
-    *(void **)this = (void *)0x005D87A8;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D87A8);
     CStateAOCampaignTrojan::Progress() = aocampaign::EnterScreen(AOTROJAN_DIALOG, AOTROJAN_PROC, AOTROJAN_MENU_ID, AOTROJAN_CAMPAIGN);
     Open();
 }

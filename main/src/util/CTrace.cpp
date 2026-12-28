@@ -3,13 +3,14 @@
  * @brief CTrace
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/CTrace.hpp"
 
 /* 0x4F6950 (thiscall, no arguments; ret): stores the CTrace vtable at the object's first dword. */
 void CTrace::BaseDestructor()
 {
-    vtable = static_cast<uintptr_t>(0x005F4FE0u);
+    vtable = static_cast<uintptr_t>(EXE_ADDRESS(0x005F4FE0u));
 }
 
 /* 0x4F68E0 (thiscall, one argument: the flags; ret 4; slot 0): the base body runs first; the object is freed when bit 0 of the flags

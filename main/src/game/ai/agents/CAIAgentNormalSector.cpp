@@ -4,14 +4,15 @@
  * (0x65E9A8). Its vtable is 0x5F5D70 (the same table the CAIAgentPioneers header names; the owner is not settled).
  * Called from 0x5128A5 (the sector AI's construction; the caller keeps its own exception frame, not reproduced here).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
 namespace game::ai::agents {
 
 namespace {
-constexpr uintptr_t kNormalSectorName = 0x0065E9A8;   /* 'unknown normal sector' */
-constexpr uintptr_t kNormalSectorVtable = 0x005F5D70; /* the vtable of the class (guess, see the header comment) */
+const uintptr_t kNormalSectorName = EXE_ADDRESS(0x0065E9A8);   /* 'unknown normal sector' */
+const uintptr_t kNormalSectorVtable = EXE_ADDRESS(0x005F5D70); /* the vtable of the class (guess, see the header comment) */
 constexpr int kTailFieldCount = 4;                      /* four dwords after the base, zeroed by the constructor */
 } /* namespace */
 

@@ -270,7 +270,7 @@ game::roles::buildings::CAnimalRanchRole *game::roles::buildings::CAnimalRanchRo
 {
     S4R_CWorkUpBuildingRole_ConstructForLoad(reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this), &stream);
     msvc6::UnwindGuard onThrow([this] { reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->DestroyBody(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C41C0u;
+    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C41C0u);
 
     unsigned version = 0;
     stream >> (&version);

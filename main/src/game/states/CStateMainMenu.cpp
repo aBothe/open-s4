@@ -29,6 +29,7 @@
  * file function throws) is not reproduced: an exception passes through these
  * frames to the caller's handler, and only the temporary strings leak.
  */
+#include "engine/ExeImage.hpp"
 #include "game/info/CInstallationInfo.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
@@ -316,7 +317,7 @@ static const GameStateFactory kSubMenu[0x12] = {
 CStateMainMenu::CStateMainMenu(int param)
 {
     /* the game's vtable 0x005D9904 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005D9904;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D9904);
     m_keySequence = 0;
     if (resources::CSoundManager::Current()) {
         resources::CSoundManager::Current()->SetMusicVolume(::config::CConfigManager::MusicOn() ? ::config::CConfigManager::MusicVolume() : 0);

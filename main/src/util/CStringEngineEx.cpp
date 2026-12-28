@@ -3,6 +3,7 @@
  * @brief CStringEngineEx (lookup 0x4F5620)
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/CStringEngineEx.hpp"
 
@@ -24,7 +25,7 @@ const char *CStringEngineEx::Lookup(int32_t index)
    argument), the table last. The vtable ends as the CStringEngine base (0x5F4DAC) in both cases. */
 void CStringEngineEx::DtorBody()
 {
-    vtable = static_cast<uintptr_t>(0x005F4DA0u);
+    vtable = static_cast<uintptr_t>(EXE_ADDRESS(0x005F4DA0u));
     if (table != nullptr) {
         for (int32_t i = 0; i < 0xEFC; ++i) {
             if (table[i] != nullptr) {
@@ -35,7 +36,7 @@ void CStringEngineEx::DtorBody()
         msvc6::OperatorDelete(table);
         table = nullptr;
     }
-    vtable = static_cast<uintptr_t>(0x005F4DACu);
+    vtable = static_cast<uintptr_t>(EXE_ADDRESS(0x005F4DACu));
 }
 
 const char *CC_THISCALL S4R_CStringEngineEx_Lookup(CStringEngineEx *self, int32_t index)

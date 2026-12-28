@@ -17,7 +17,7 @@ struct SaveListGlobals {
     msvc6::MsvcString saveName; /* +0x0C: the save chosen in the list, without ".exe" */
     uint8_t isNetGame;          /* +0x1C: the current game is a network game (kind 2) */
 
-    static SaveListGlobals &Instance() { return *reinterpret_cast<SaveListGlobals *>(0x007B65F0); }
+    static SaveListGlobals &Instance() { return *reinterpret_cast<SaveListGlobals *>(EXE_ADDRESS(0x007B65F0)); }
 
     /* 0x4CAC10 (thiscall, no argument; ret 0): the destructor, run at exit through the atexit thunk 0x4CAC00: releases saveName */
     void Destroy() { saveName.ReleaseShared(); }

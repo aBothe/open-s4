@@ -24,7 +24,7 @@ class CBuildingSitePileRole : public IPileRole {
 public:
     static int &GlobalTypeId() { return GAME_VAR(int, EXE_ADDRESS(0x00627700)); } /* the role's type id (slot 0) */
     /* the vtable of the class (RTTI CBuildingSitePileRole); the factory case 0x41B3D8 stores it */
-    static constexpr uintptr_t kVtable = 0x005C3830;
+    static inline const uintptr_t kVtable = EXE_ADDRESS(0x005C3830);
 
     /* 0x419650 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (the factory's stream case). The base
        part IPileRole::LoadBase (0x41BE40) first, then the vptr and the version (must be 1). */

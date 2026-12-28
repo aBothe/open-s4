@@ -2,6 +2,7 @@
  * game/objects/CShadowHerb.cpp - the class word (0x4121B0), the scalar deleting destructor (0x4121C0) and the destructor helper
  * (0x4121E0) of CShadowHerb (CShadowHerb.hpp).
  */
+#include "engine/ExeImage.hpp"
 #include "game/CDarkTribe.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
@@ -18,7 +19,7 @@ using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
-#define SHADOWHERB_VTBL       ((void *)0x005C2BA8)            /* CShadowHerb */
+#define SHADOWHERB_VTBL       ((void *)EXE_ADDRESS(0x005C2BA8))            /* CShadowHerb */
 
 /* 0x4121B0 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CShadowHerb::ClassWord()

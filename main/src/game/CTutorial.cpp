@@ -4,6 +4,7 @@
  *        slot 0, the event handler (0x004BC040).
  */
 
+#include "engine/ExeImage.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
@@ -18,7 +19,7 @@ using game::script::CGameScriptManager;
 /* 0x004BBE20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void CTutorial::SetVtableOnly()
 {
-    StoreVtable<kVtable>(reinterpret_cast<void *>(kInstance));
+    StoreVtable(reinterpret_cast<void *>(kInstance), reinterpret_cast<const void *>(kVtable));
 }
 
 void CC_CDECL S4R_CTutorial_SetVtableOnly()
@@ -167,7 +168,7 @@ int32_t CTutorial::ClearStateTables()
 {
     CTutorial::StateWord0() = 0;
     CTutorial::StateWord1() = 0;
-    uint32_t *const table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007B4120));
+    uint32_t *const table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007B4120)));
     for (int k = 0; k < 0x5D; ++k)
         table[k] = 0;
     CTutorial::StateWord2() = 0;
@@ -228,7 +229,7 @@ void CTutorial::ClearFlag(uint32_t index)
 {
     if (index >= 0xB8B)
         return;
-    uint32_t *const table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007B4120));
+    uint32_t *const table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007B4120)));
     table[index >> 5] &= ~(1u << (index & 0x1F));
 }
 
@@ -247,7 +248,7 @@ void CC_STDCALL S4R_CTutorial_ClearFlag(uint32_t index)
 namespace {
 
 /* the control bit table (0x007B3FA8, 0x5D dwords) that Init sets to ones */
-constexpr uintptr_t kCtrlBitTable = 0x007B3FA8;
+const uintptr_t kCtrlBitTable = EXE_ADDRESS(0x007B3FA8);
 constexpr uint32_t kCtrlBitWords = 0x5D;
 /* the GUI dialog that the tutorial ignores (0x24) */
 constexpr int kTutorialDialog = 0x24;
@@ -255,9 +256,9 @@ constexpr int kTutorialDialog = 0x24;
 constexpr uint32_t kSenderHandleKind = 0x39;
 
 /* the flag tables of the callbacks (words of 32 bits, indexed by the control or flag number >> 5) */
-constexpr uintptr_t kStateWord0Table = 0x007B4298;
-constexpr uintptr_t kFlagWordTable = 0x007B42A4;
-constexpr uintptr_t kFlagTable = 0x007B4120;
+const uintptr_t kStateWord0Table = EXE_ADDRESS(0x007B4298);
+const uintptr_t kFlagWordTable = EXE_ADDRESS(0x007B42A4);
+const uintptr_t kFlagTable = EXE_ADDRESS(0x007B4120);
 
 uint32_t *WordOf(uintptr_t table, uint32_t index)
 {

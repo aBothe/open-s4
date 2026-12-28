@@ -44,7 +44,7 @@ public:
     static int32_t &BaseImageFrames() { return GAME_VAR(int32_t, EXE_ADDRESS(0x0072C274)); } /* the frame count of the base images (from S4R_GfxObjectFrames) */
     static int32_t &BaseImageFrame() { return GAME_VAR(int32_t, EXE_ADDRESS(0x0072C280)); } /* the current base image frame (guess) */
     /* the vtable of the interface (RTTI IBuildingRole); the constructor stores it and the building roles' destructor bodies store it again */
-    static constexpr uintptr_t kVtable = 0x005C4244;
+    static inline const uintptr_t kVtable = EXE_ADDRESS(0x005C4244);
 
     /* one job of the building, eight bytes, ten of them at +0x4C: the job id (the second argument of the graphics job count
        0x586140) and the counter of the job's cycle */

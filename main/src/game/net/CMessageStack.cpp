@@ -9,6 +9,7 @@
  */
 
 /* CMessageStack.cpp - CMessageStack (CMessageStack.hpp) */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CMessageStack.hpp"
@@ -66,7 +67,7 @@ bool CMessageStack::CountMatchesState()
         return false;
     const int32_t n = count;
     if (n > state)
-        S4R_Trace(reinterpret_cast<const char *>(0x00664A60u), n, state);
+        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00664A60u)), n, state);
     return state == n;
 }
 

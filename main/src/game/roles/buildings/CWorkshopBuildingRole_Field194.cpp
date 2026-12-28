@@ -1,5 +1,6 @@
 /* CWorkshopBuildingRole_Field194.cpp - CWorkshopBuildingRole (CWorkshopBuildingRole.hpp): 0x4435F0 (IsKindSetInField194). The
    other kindShares helpers (0x4435D0, 0x443400) are in CWorkshopBuildingRole.cpp. */
+#include "engine/ExeImage.hpp"
 #include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 
 namespace game {
@@ -11,7 +12,7 @@ namespace buildings {
 bool CWorkshopBuildingRole::IsKindSetInField194(int32_t kind)
 {
     for (int32_t index = 0; index < 5; ++index) {
-        if (reinterpret_cast<const uint32_t *>(0x00629460)[index] == static_cast<uint32_t>(kind) && kindShares[index] != 0)
+        if (reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00629460))[index] == static_cast<uint32_t>(kind) && kindShares[index] != 0)
             return true;
     }
     return false;

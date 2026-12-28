@@ -23,7 +23,7 @@ public:
 static_assert(sizeof(CSystemEventHandler) == 4, "CSystemEventHandler is the 4-byte object of game_new(4)");
 }
 
-#define VTBL_CSystemEventHandler ((const void *)0x005DC640)
+#define VTBL_CSystemEventHandler ((const void *)EXE_ADDRESS(0x005DC640))
 
 /* 0x4E9F00: stores the vtable, returns the object (THISCALL, no arguments on the stack) */
 void *CC_THISCALL S4R_CSystemEventHandler_ctor(game::CSystemEventHandler *self);

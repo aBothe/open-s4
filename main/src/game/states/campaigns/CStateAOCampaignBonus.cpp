@@ -11,6 +11,7 @@
  * Open 0x4BEC10, InitTexts 0x530060, DialogProc 0x5300B0 (all original addresses). The shared code is in
  * AOCampaignCommon.cpp.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/CAddOn.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -66,7 +67,7 @@ CGameState *CC_CDECL CStateAOCampaignBonus::Create(int unused) { return new CSta
  * The game's vtable 0x5D8334 replaces the compiled one (the game's dynamic_cast reads the RTTI at vptr[-1]). */
 CStateAOCampaignBonus::CStateAOCampaignBonus(int)
 {
-    *(void **)this = (void *)0x005D8334;
+    *(void **)this = (void *)EXE_ADDRESS(0x005D8334);
     CStateAOCampaignBonus::Progress() = aocampaign::EnterScreen(AOBONUS_DIALOG, AOBONUS_PROC, AOBONUS_MENU_ID, AOBONUS_CAMPAIGN);
     Open();
 }

@@ -39,7 +39,7 @@ public:
 
     Entry entries[kEntryCount];
 
-    static CAIEvaluationTable &Instance() { return *reinterpret_cast<CAIEvaluationTable *>(0x007D8978); }
+    static CAIEvaluationTable &Instance() { return *reinterpret_cast<CAIEvaluationTable *>(EXE_ADDRESS(0x007D8978)); }
 
     void Reset();        /* 0x50AA80 (ret 0) */
     void EvaluateAll();  /* 0x50AAA0 (ret 0): Reset, then the evaluation of the players 1..count */

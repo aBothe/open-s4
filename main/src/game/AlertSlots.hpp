@@ -37,7 +37,7 @@ public:
     void Add(int x, int y);
 
     /* the table of the 15 slots at 0x7792F8 (one object, not a pointer: the game constructs it there) */
-    static AlertSlots &Instance() { return *reinterpret_cast<AlertSlots *>(0x007792F8); }
+    static AlertSlots &Instance() { return *reinterpret_cast<AlertSlots *>(EXE_ADDRESS(0x007792F8)); }
 
 private:
     static int CurrentTick();

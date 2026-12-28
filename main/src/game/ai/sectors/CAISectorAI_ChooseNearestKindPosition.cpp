@@ -11,6 +11,7 @@
  *      0x5080F0 of the OLD sectorNumber (bug of the original kept: the argument is the field before the call, not cell), and
  *      keyObjectId = out[0].
  * The out buffers of the searches that did not find are never read. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/NearestKeyedEntry.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -20,7 +21,7 @@ namespace game::ai::sectors {
 
 namespace {
 
-constexpr uintptr_t kCellStrideAddress = 0x007D8948u;
+const uintptr_t kCellStrideAddress = EXE_ADDRESS(0x007D8948u);
 constexpr int32_t kNoDistance = 0x4000;
 constexpr uint32_t kFirstKind = 0x2Eu;
 constexpr uint32_t kSecondKind = 0x2Fu;

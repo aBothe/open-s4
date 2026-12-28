@@ -13,6 +13,7 @@
  *   object is at esp+0x0C; its data pointer [esp+0x10] is the buffer released after the test.
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/net/CGameHostRecordTest.hpp"
 #include "UnwindGuard.hpp"
@@ -27,7 +28,7 @@ const uint32_t kRecordNameOffset = 0x49;       /* C string of the map or game na
 const uint32_t kRecordValueOffset = 0x15F;     /* int compared with the probe's result */
 const uint32_t kProbeResultOffset = 0x840;     /* int in the probe after 0x4E6750 */
 const uint32_t kProbeSize = 0x858;
-const uintptr_t kProbeVtable = 0x005D91B0;
+const uintptr_t kProbeVtable = EXE_ADDRESS(0x005D91B0);
 const uintptr_t kProbeVtableOffset = 0;        /* the vptr is the probe's first dword (listing: [esp+0x2C]) */
 
 } // namespace

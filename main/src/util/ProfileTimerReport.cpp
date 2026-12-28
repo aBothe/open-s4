@@ -7,6 +7,7 @@
  *   of the value can differ. The value is display only (the Debug.Profile* functions print it), which is accepted.
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "msvc6_crt.h"
 #include "util/ProfileTimer.hpp"
@@ -19,7 +20,7 @@ namespace util {
 
 #define PROFILE_TICK_THRESHOLD  1000.0 /* 0x00604F88 */
 /* the report buffer, 0x20 bytes at 0xA32CD0 (static, read by the callers as the text) */
-#define PROFILE_REPORT_BUFFER   (reinterpret_cast<char *>(static_cast<uintptr_t>(0x00A32CD0u)))
+#define PROFILE_REPORT_BUFFER   (reinterpret_cast<char *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00A32CD0u))))
 
 /* 0x59AF30 ElapsedMs (original listing, to its last ret):
  *   0059af30 sub esp, 8

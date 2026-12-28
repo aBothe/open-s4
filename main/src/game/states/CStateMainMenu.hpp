@@ -21,9 +21,9 @@ public:
     /* the dialog id of the open setup / map screen (set by the menus and the lobby's map settings) */
     static int &CurrentDialog() { return GAME_VAR(int, EXE_ADDRESS(0x007B774C)); }
     /* main menu table built by S4R_BuildMainScreen: [button row][add-on combination] of {command, text id, visible} */
-    static MenuEntry (*MainMenu())[16] { return reinterpret_cast<MenuEntry (*)[16]>(0x00A158A8); } /* [12][16] */
+    static MenuEntry (*MainMenu())[16] { return reinterpret_cast<MenuEntry (*)[16]>(EXE_ADDRESS(0x00A158A8)); } /* [12][16] */
     /* [8][5] control ids per session row */
-    static const int (*LobbyRows())[5] { return reinterpret_cast<const int (*)[5]>(0x005FD62C); }
+    static const int (*LobbyRows())[5] { return reinterpret_cast<const int (*)[5]>(EXE_ADDRESS(0x005FD62C)); }
 
     int     m_param;       /* +4: sub-menu to open right away (0 = main screen) */
     uint8_t m_leave;       /* +8: Run() returns false when set */

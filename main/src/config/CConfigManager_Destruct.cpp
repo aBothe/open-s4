@@ -30,7 +30,7 @@ namespace {
  * decreases the size, and stores the node's successor in out */
 void EraseListNode(msvc6::List<uint32_t> *list, ListNode<uint32_t> **out, ListNode<uint32_t> *node)
 {
-    ((void (CC_THISCALL *)(void *, ListNode<uint32_t> **, ListNode<uint32_t> *))0x0059A8A0)(list, out, node);
+    ((void (CC_THISCALL *)(void *, ListNode<uint32_t> **, ListNode<uint32_t> *))EXE_ADDRESS(0x0059A8A0))(list, out, node);
 }
 
 /* 0x59A070 (thiscall: ecx = the sections map; stack: the out node, the first node and the last node; ret 0xC): std::map::erase(first,
@@ -38,7 +38,7 @@ void EraseListNode(msvc6::List<uint32_t> *list, ListNode<uint32_t> **out, ListNo
 void EraseSectionRange(CConfigManager *manager, ConfigMapNode *first, ConfigMapNode *last)
 {
     ConfigMapNode *out = nullptr;
-    ((void (CC_THISCALL *)(void *, ConfigMapNode **, ConfigMapNode *, ConfigMapNode *))0x0059A070)(&manager->sections, &out, first, last);
+    ((void (CC_THISCALL *)(void *, ConfigMapNode **, ConfigMapNode *, ConfigMapNode *))EXE_ADDRESS(0x0059A070))(&manager->sections, &out, first, last);
 }
 
 } /* namespace */

@@ -9,7 +9,7 @@ namespace game::simulation {
 
 struct TypeByteTable {
     /* 0x72E0B4 (bytes, by type number) */
-    static const uint8_t *Entries() { return reinterpret_cast<const uint8_t *>(0x0072E0B4); }
+    static const uint8_t *Entries() { return reinterpret_cast<const uint8_t *>(EXE_ADDRESS(0x0072E0B4)); }
 };
 
 } /* namespace game::simulation */

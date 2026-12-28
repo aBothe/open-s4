@@ -1,6 +1,7 @@
 /* util/TSparseMapU8.cpp - TSparseMapU8: the chain walk of 0x4AF420 (part) and the pool free it uses; the vtable slot 0 (0x403270,
  * LoadChunk), the destructor body 0x4035F0 (ReleaseBuckets) and the scalar deleting destructor 0x4035D0 (vtable slot 2). Slot 1
  * (0x4034F0, the save: TSparseMapU8::Save and its thunk) is in util/TSparseMapU8Save.cpp, with the bug of the original kept. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/TSparseMapU8.hpp"
 #include "util/BlockPool.hpp"
@@ -35,7 +36,7 @@ uint8_t *AllocInsertNode()
         TSparseMapU8::NodePoolInitGuard() = static_cast<uint8_t>(guard | 1u);
         /* 0x4036E0 (boundary; thiscall on the pool, perChunk 0x10, debug 0) */
         pool.Init(12u, 0x10, 0u);
-        msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
+        msvc6::AtExit(reinterpret_cast<void *>(EXE_ADDRESS(0x004036C0u)));
     }
     void *slot = pool.freeHead;
     if (slot == nullptr) {
@@ -261,7 +262,7 @@ uint8_t TSparseMapU8::LoadChunk(io::CMapFile *file, uint32_t id)
  * copy loop of the original starts with end == end, so it runs zero times. */
 void TSparseMapU8::ReleaseBuckets()
 {
-    vtbl = reinterpret_cast<uint8_t *>(0x005C1A5Cu);
+    vtbl = reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x005C1A5Cu));
     bucketsEnd = bucketsBegin;
     DeleteBlock(bucketsBegin);
     bucketsBegin = nullptr;

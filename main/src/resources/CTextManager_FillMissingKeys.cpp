@@ -24,7 +24,7 @@ uint32_t *CTextManager::FillMissingWithKeyNames()
         if (strings[id] != nullptr)
             continue;
         char buffer[kBufferBytes];
-        const char *key = ((const char *(CC_CDECL *)(unsigned))0x004F3200)(id);
+        const char *key = ((const char *(CC_CDECL *)(unsigned))EXE_ADDRESS(0x004F3200))(id);
         crt_snprintf(buffer, kMaxFormattedBytes, "<%s>", key);
         buffer[kMaxFormattedBytes] = '\0';
         const uint32_t length = static_cast<uint32_t>(__builtin_strlen(buffer));

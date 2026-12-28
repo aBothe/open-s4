@@ -14,8 +14,8 @@ namespace game::map {
 class EcoSectorRecordCache {
 public:
     /* the addresses in S4_Main.exe: the cursor (a tile record index, 10 .. the record count), then the table */
-    static constexpr uintptr_t kCursorAddress = 0x0086BE00;
-    static constexpr uintptr_t kAddress = 0x0086BE04;
+    static inline const uintptr_t kCursorAddress = EXE_ADDRESS(0x0086BE00);
+    static inline const uintptr_t kAddress = EXE_ADDRESS(0x0086BE04);
     static constexpr uint32_t kEntryCount = 0x4000;
 
     /* the entry of an eco sector id; the caller checks the id, as the original does */

@@ -1,10 +1,11 @@
 /* game/CErrorMessages.cpp - CErrorMessages::Text (0x4E3AF0), see game/CErrorMessages.hpp */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CErrorMessages.hpp"
 #include "BBSupportImports.h"
 
-#define ERROR_MESSAGE_TABLE ((const CErrorMessages::Entry *)0x00654544)
+#define ERROR_MESSAGE_TABLE ((const CErrorMessages::Entry *)EXE_ADDRESS(0x00654544))
 
 const char *CC_STDCALL CErrorMessages::Text(const uint32_t *code)
 {
@@ -29,7 +30,7 @@ uint32_t CC_FASTCALL S4R_CErrorMessages_ReadCode(const uint32_t *code)
 /* 0x4E3B20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void CErrorMessages::SetVtableOnly()
 {
-    StoreVtable<kVtable>(reinterpret_cast<void *>(kInstance));
+    StoreVtable(reinterpret_cast<void *>(kInstance), reinterpret_cast<const void *>(kVtable));
 }
 
 void CC_CDECL S4R_CErrorMessages_SetVtableOnly()

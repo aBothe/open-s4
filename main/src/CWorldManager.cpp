@@ -9,6 +9,7 @@
  * zeroes the next one in the chain, and frees the value it read. The last step releases the object at 0x681CEC through slot 2
  * of its vtable with flag 1, then clears that global.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "CWorldManager.hpp"
 #include "game/map/Landscape.hpp"
@@ -16,7 +17,7 @@
 #include "util/TSparseMapU8.hpp"
 
 /* the game's vtable of CWorldManager (its slot 0 is the deleting destructor) */
-#define VTBL_CWorldManager ((const void *)0x005C1A54)
+#define VTBL_CWorldManager ((const void *)EXE_ADDRESS(0x005C1A54))
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 

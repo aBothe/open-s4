@@ -6,6 +6,7 @@
  */
 
 /* CMissionCD.cpp - CMissionCD (CMissionCD.hpp): Mission CD, detected by the files FILES_MISSIONCD */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "addons/CMissionCD.hpp"
 #include "addons/IExtraCD.hpp"
@@ -14,7 +15,7 @@ using addons::CMissionCD;
 using addons::IExtraCD;
 
 /* NULL-terminated file list in the game's data section */
-#define FILES_MISSIONCD ((const char *const *)0x00654650)
+#define FILES_MISSIONCD ((const char *const *)EXE_ADDRESS(0x00654650))
 #define SCREEN_MISSIONCD  0x12
 
 /* 0x4e3c70 */

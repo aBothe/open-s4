@@ -16,8 +16,8 @@ namespace {
 /* the throw of a failed read: the same object and info as CLoadedObjectMap::ReadId (0x5C1F8C, 0x60C8F8) */
 void ThrowQuotedReadError()
 {
-    const void *exception = reinterpret_cast<const void *>(0x005C1F8C);
-    msvc6::CxxThrowException(&exception, reinterpret_cast<const void *>(0x0060C8F8));
+    const void *exception = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1F8C));
+    msvc6::CxxThrowException(&exception, reinterpret_cast<const void *>(EXE_ADDRESS(0x0060C8F8)));
 }
 
 }

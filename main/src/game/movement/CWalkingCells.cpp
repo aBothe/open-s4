@@ -11,6 +11,7 @@
  */
 
 /* CWalkingCells.cpp - CWalkingCells (CWalkingCells.hpp): 0x51BE00 */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -86,7 +87,7 @@ void CC_CDECL S4R_CWalkingCells_Add(int x, int y, int group, int delta) { game::
    0x8327A4 to 1 */
 uint32_t game::movement::CWalkingCells::Reset()
 {
-    uint32_t *const words = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x0081FEA4u));
+    uint32_t *const words = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0081FEA4u)));
     for (uint32_t i = 0; i < 0x4A40u; ++i)
         words[i] = 0;
     ResetFlag() = 1;

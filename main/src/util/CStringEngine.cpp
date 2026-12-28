@@ -3,6 +3,7 @@
  * @brief CStringEngine (scalar deleting destructor 0x4F4FF0)
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "util/CStringEngine.hpp"
@@ -11,7 +12,7 @@
    the flags is set. Returns this. */
 CStringEngine *CStringEngine::DeletingDestructor(uint32_t flags)
 {
-    vtable = static_cast<uintptr_t>(0x005F4DACu);
+    vtable = static_cast<uintptr_t>(EXE_ADDRESS(0x005F4DACu));
     if ((flags & 1u) != 0u) {
         msvc6::OperatorDelete(this);
     }
@@ -29,7 +30,7 @@ CStringEngine *CC_THISCALL S4R_CStringEngine_DeletingDestructor(CStringEngine *s
 /* 0x4F4FE0 (thiscall, no arguments; ret 0): the constructor body, which stores the CStringEngine vtable only */
 void CStringEngine::SetVtableOnly()
 {
-    StoreVtable<0x005F4DACu>(this);
+    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x005F4DACu)));
 }
 
 void CC_THISCALL S4R_CStringEngine_SetVtableOnly(CStringEngine *self)

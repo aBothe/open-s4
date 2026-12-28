@@ -12,7 +12,7 @@ namespace buildings {
 
 struct BuildingFootprintTable {
     /* 0x68CFB0: the first footprint record (0x350-byte records, or 848-byte steps as the farm and storage roles use) */
-    static uint8_t *Records() { return reinterpret_cast<uint8_t *>(0x0068CFB0); }
+    static uint8_t *Records() { return reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x0068CFB0)); }
 };
 
 }

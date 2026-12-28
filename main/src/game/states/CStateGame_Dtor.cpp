@@ -7,6 +7,7 @@
  */
 
 /* CStateGame_Dtor.cpp - CStateGame's scalar deleting destructor */
+#include "engine/ExeImage.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
@@ -71,8 +72,8 @@ namespace game::states::game {
 /* 0x4c4950 (thiscall, ret 4; returns this). The call of the empty method 0x4C7220 (xor al,al; ret 4) is left out. */
 CStateGame *CStateGame::Construct(int)
 {
-    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D816C); /* the base class */
-    msvc6::UnwindGuard baseGuard([this] { *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D816C); });
+    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(EXE_ADDRESS(0x005D816C)); /* the base class */
+    msvc6::UnwindGuard baseGuard([this] { *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(EXE_ADDRESS(0x005D816C)); });
     ::game::CGameType *const clock = static_cast<::game::CGameType *>(Session20());
     S4R_CGameType_Construct(clock);
     msvc6::UnwindGuard clockGuard([clock] { clock->Destruct(); });
@@ -83,7 +84,7 @@ CStateGame *CStateGame::Construct(int)
     }
     msvc6::UnwindGuard recordGuard(
         [this] { msvc6::EhVectorDestructorIterator(Records158(), 0x1C, 8, CStateGame_ReleaseRecordString); });
-    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D8FB0);
+    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(EXE_ADDRESS(0x005D8FB0));
 
     ::resources::CGfxManager::Current()->SetAltLandscape(::game::CGameSettings::Current()->m_4b1 != 0);
     ::engine::IGfxEngine *const gfx = ::engine::IGfxEngine::Current();
@@ -157,7 +158,7 @@ CStateGame *CStateGame::Construct(int)
 
         BBSupportTracePrintF(1, "GameInfo:");
         BBSupportTracePrintF(1, "--------------------------------------------------");
-        BBSupportTracePrintF(1, reinterpret_cast<const char *>(0x006829C4)); /* a text buffer used as the format */
+        BBSupportTracePrintF(1, reinterpret_cast<const char *>(EXE_ADDRESS(0x006829C4))); /* a text buffer used as the format */
         BBSupportTracePrintF(1, "MapName:        %s", ::game::CGameSettings::Current()->m_mapFile.CStr());
         {
             msvc6::MsvcString name;
@@ -225,7 +226,7 @@ CStateGame *CStateGame::Construct(int)
    (0x5D8FB0) and at the end (0x5D816C, the base class), as the original does; the EH state is not reproduced. */
 void CStateGame::DestructBody()
 {
-    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D8FB0);
+    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(EXE_ADDRESS(0x005D8FB0));
     ::game::CGameType::Current() = nullptr;
     Timed() = 0;
     S4R_GameRun_Exit();
@@ -251,7 +252,7 @@ void CStateGame::DestructBody()
     msvc6::EhVectorDestructorIterator(Records158(), 0x1C, 8, CStateGame_ReleaseRecordString);
     StringAt74().ReleaseShared();
     StringAt60().ReleaseShared();
-    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D816C);
+    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(EXE_ADDRESS(0x005D816C));
 }
 
 /* 0x4c6430 (cdecl, no argument; ret 0; the ecx is not read): the GUI objects of the game (see the header). The listing, in order:

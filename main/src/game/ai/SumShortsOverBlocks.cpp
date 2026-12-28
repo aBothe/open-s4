@@ -4,6 +4,7 @@
  * index = cx * 64 + cy: a = word 0x820324[team + 9 * index], b = word 0x820324[9 * index], sumA += a, sumB += b - a (dword
  * arithmetic). Blocks outside the grid are skipped. Then out[0] = sumA, out[1] = sumB.
  * The original's outer loop variable starts at -2 and the cell index is taken before its team offset is added. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ai/SumShortsOverBlocks.hpp"
 
@@ -11,8 +12,8 @@ namespace game::ai {
 
 namespace {
 
-constexpr uintptr_t kTeamTableAddress = 0x008076DCu;
-constexpr uintptr_t kShortTableAddress = 0x00820324u;
+const uintptr_t kTeamTableAddress = EXE_ADDRESS(0x008076DCu);
+const uintptr_t kShortTableAddress = EXE_ADDRESS(0x00820324u);
 constexpr int32_t kBlockGridWidth = 0x40;
 constexpr int32_t kBlockRadius = 2;
 constexpr int32_t kCellStride = 9;

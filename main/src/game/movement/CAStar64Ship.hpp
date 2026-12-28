@@ -12,7 +12,7 @@ namespace game::movement {
 
 class CAStar64Ship : public game::astar::CAStar64 {
 public:
-    static CAStar64Ship &Instance() { return *reinterpret_cast<CAStar64Ship *>(0x008079D8); }
+    static CAStar64Ship &Instance() { return *reinterpret_cast<CAStar64Ship *>(EXE_ADDRESS(0x008079D8)); }
     /* 0x518720 (cdecl, no arguments): the constructor, which sets the object's vtable */
     static void Construct();
 

@@ -13,7 +13,7 @@ namespace game {
 class CGameClock
 {
 public:
-    static const uint32_t kGlobalPointer = 0x00A32A04; /* the global pointer to the clock object */
+    static inline const uint32_t kGlobalPointer = EXE_ADDRESS(0x00A32A04); /* the global pointer to the clock object */
     static const uint32_t kTickOffset = 0x20;          /* the dword at +0x20 is the current tick */
 
     /* the pointer stored at 0xA32A04 (kGlobalPointer): the clock object, NULL in the menus. Not made here; the game owns it. */

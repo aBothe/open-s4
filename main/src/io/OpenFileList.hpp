@@ -3,6 +3,7 @@
 #ifndef S4R_OPENFILELIST_HPP
 #define S4R_OPENFILELIST_HPP
 
+#include "engine/ExeImage.hpp"
 #include <stdint.h>
 #include "io/FileCommon.hpp"
 #include "io/OpenFileEntry.hpp"
@@ -15,7 +16,7 @@ struct OpenFileList {
     static int32_t &Count() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00666FEC)); }
 
     /* the array itself (not a pointer to it): entry i is at Table()[i] */
-    static OpenFileEntry *Table() { return reinterpret_cast<OpenFileEntry *>(0x00A32ED8); }
+    static OpenFileEntry *Table() { return reinterpret_cast<OpenFileEntry *>(EXE_ADDRESS(0x00A32ED8)); }
 
     /* 0x59F1D0 (cdecl, one argument; ret 0): the entry whose FILE* is the argument, or null */
     static OpenFileEntry *FindByFile(MsvcFile *file);
@@ -24,7 +25,7 @@ struct OpenFileList {
     static OpenFileEntry *FindByName(const char *name);
 
     /* the mode text of an entry's modeIndex: the table of char pointers at 0x00666FD8 */
-    static const char *ModeText(int32_t index) { return reinterpret_cast<const char *const *>(0x00666FD8)[index]; }
+    static const char *ModeText(int32_t index) { return reinterpret_cast<const char *const *>(EXE_ADDRESS(0x00666FD8))[index]; }
 };
 
 /* 0x59ED00 (cdecl, four arguments, ret 0): BaseLib's tracked fopen. The name, mode, the source file and line of the call. Reports

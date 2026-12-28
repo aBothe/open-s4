@@ -125,13 +125,13 @@ private:
     /* The tables of five pointers (by race) to the config int arrays of the section "MAGIC" (value i of an array is
        m_values[i]): PresentGoods, PresentChances, PresentAmounts, ConvertGood*Src / Dst and Terrain*Src / Dst */
     typedef config::TStaticConfigIntArray *const *ConfigByRace;
-    static ConfigByRace PresentGoods() { return reinterpret_cast<ConfigByRace>(0x005D793C); }
-    static ConfigByRace PresentChances() { return reinterpret_cast<ConfigByRace>(0x005D7950); }
-    static ConfigByRace PresentAmounts() { return reinterpret_cast<ConfigByRace>(0x005D7964); }
-    static ConfigByRace ConvertGoodSources() { return reinterpret_cast<ConfigByRace>(0x005D7978); }
-    static ConfigByRace ConvertGoodTargets() { return reinterpret_cast<ConfigByRace>(0x005D798C); }
-    static ConfigByRace TerrainSources() { return reinterpret_cast<ConfigByRace>(0x005D79A0); }
-    static ConfigByRace TerrainTargets() { return reinterpret_cast<ConfigByRace>(0x005D79B4); }
+    static ConfigByRace PresentGoods() { return reinterpret_cast<ConfigByRace>(EXE_ADDRESS(0x005D793C)); }
+    static ConfigByRace PresentChances() { return reinterpret_cast<ConfigByRace>(EXE_ADDRESS(0x005D7950)); }
+    static ConfigByRace PresentAmounts() { return reinterpret_cast<ConfigByRace>(EXE_ADDRESS(0x005D7964)); }
+    static ConfigByRace ConvertGoodSources() { return reinterpret_cast<ConfigByRace>(EXE_ADDRESS(0x005D7978)); }
+    static ConfigByRace ConvertGoodTargets() { return reinterpret_cast<ConfigByRace>(EXE_ADDRESS(0x005D798C)); }
+    static ConfigByRace TerrainSources() { return reinterpret_cast<ConfigByRace>(EXE_ADDRESS(0x005D79A0)); }
+    static ConfigByRace TerrainTargets() { return reinterpret_cast<ConfigByRace>(EXE_ADDRESS(0x005D79B4)); }
     /* the values of "LightningBoltDamageMin" and "LightningBoltDamageMax" (the CConfigVar objects at 0x795828 and 0x7957C8) */
     static int32_t LightningBoltDamageMin() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00795830)); }
     static int32_t LightningBoltDamageMax() { return GAME_VAR(int32_t, EXE_ADDRESS(0x007957D0)); }

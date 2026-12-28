@@ -7,10 +7,11 @@
  * SerialError.cpp - the message slot 0x408970: mov eax, 0x626830 (the string literal); ret. No stack argument and no read of
  * the object.
  */
+#include "engine/ExeImage.hpp"
 #include "game/persistence/SerialError.hpp"
 
 /* the message string in the game's data */
-static inline const char * SerialErrorMessage() { return reinterpret_cast<const char *>(0x00626830); }
+static inline const char * SerialErrorMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00626830)); }
 
 namespace game::persistence {
 

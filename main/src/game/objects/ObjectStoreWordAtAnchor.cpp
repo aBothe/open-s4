@@ -1,5 +1,6 @@
 /* ObjectStoreWordAtAnchor.cpp - a free function of game::objects (no owner class): 0x44B4D0 (stdcall, one argument; ret 4; returns ax).
    The thunk S4R_ObjectStoreWordAtAnchor is declared in game/objects/ObjectBase.hpp, which dllmain.cpp includes. */
+#include "engine/ExeImage.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/map/Landscape.hpp"
 
@@ -15,7 +16,7 @@ uint16_t ObjectStoreWordAtAnchor(game::simulation::ObjectBase *obj)
 {
     const uint32_t race = static_cast<uint32_t>(obj->Race());
     const uint32_t recordIndex = 11u * (static_cast<uint32_t>(obj->type) + 70u * race);
-    const uint32_t recordAddress = reinterpret_cast<const uint32_t *>(0x0072E154)[recordIndex];
+    const uint32_t recordAddress = reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0072E154))[recordIndex];
     const int32_t offset = static_cast<int8_t>(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(recordAddress))[0x0D]);
 
     const int32_t x = obj->pos.X();

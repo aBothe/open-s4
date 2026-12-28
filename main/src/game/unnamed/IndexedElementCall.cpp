@@ -2,6 +2,7 @@
  * @file IndexedElementCall.cpp
  * @brief game::unnamed::CallIndexedElement (IndexedElementCall.hpp): table lookup, then one thiscall when the entry is not null.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/unnamed/IndexedElementCall.hpp"
 
@@ -31,14 +32,14 @@ uint32_t CallIndexedElement(void *self, uint32_t index, uint32_t secondArgument,
 
 uint32_t CC_THISCALL S4R_IndexedElementCall_4A0980(void *self, uint32_t index, uint32_t secondArgument, uint32_t thirdArgument)
 {
-    const uint32_t result = game::unnamed::CallIndexedElement(self, index, secondArgument, thirdArgument, 0x0049A730u);
+    const uint32_t result = game::unnamed::CallIndexedElement(self, index, secondArgument, thirdArgument, EXE_ADDRESS(0x0049A730u));
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_THISCALL S4R_IndexedElementCall_4A09A0(void *self, uint32_t index, uint32_t secondArgument, uint32_t thirdArgument)
 {
-    const uint32_t result = game::unnamed::CallIndexedElement(self, index, secondArgument, thirdArgument, 0x0049A9C0u);
+    const uint32_t result = game::unnamed::CallIndexedElement(self, index, secondArgument, thirdArgument, EXE_ADDRESS(0x0049A9C0u));
     S4R_NO_TAIL_JUMP();
     return result;
 }

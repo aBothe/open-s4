@@ -7,6 +7,7 @@
    index W*y + x and the local index of a 16 x 16 block, and writes a -1 slot of the 144-entry ring. The callers 0x51FBE9, 0x520F16 and
    0x52144C are still original.
    Checked: checkrets 0 mismatches; random map hits 1982 for Push and 1 for Reset and ResetInstance. Not yet tested in the game. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/TileWalkQueue.hpp"
 #include "game/map/CTiling.hpp"
@@ -51,7 +52,7 @@ void TileWalkQueue::Push(uint32_t a, uint32_t b)
    come from 0x5F91B4, the six cell offsets from 0x86AD48 (set from W at run time). */
 uint32_t TileWalkQueue::FloodFill(TileIdSet *set, uint32_t tid, uint32_t pos)
 {
-    constexpr uint32_t kMarkOffsetsAddr = 0x005F91B4u;
+    const uint32_t kMarkOffsetsAddr = EXE_ADDRESS(0x005F91B4u);
     constexpr uint32_t kRingSize = 0x100u;
     constexpr uint32_t kSetMinId = 10u;
     constexpr uint32_t kSetIdSpan = 0x7FF4u;

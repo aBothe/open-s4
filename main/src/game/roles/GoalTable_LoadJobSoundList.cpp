@@ -9,6 +9,7 @@
      +5 (byte):  atoi of the text of child "sound" / "frame"
    A parse error throws CBBFileException(ReadError, name) (ThrowFileException), as the other XML loads do. The document and the buffer are
    freed at the end. */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "io/FileCommon.hpp"
 #include "io/ReadWholeFile.hpp"
@@ -22,7 +23,7 @@ namespace {
 /* the file of this load (the literal GameData\jobSoundList.xml) */
 constexpr char kJobSoundFileName[] = "GameData\\jobSoundList.xml";
 /* the job sound table: 0x2DE dwords zeroed at the start, 8-byte records at JL * 8 */
-constexpr uint32_t kJobSoundTableAddress = 0x00732F80u;
+const uint32_t kJobSoundTableAddress = EXE_ADDRESS(0x00732F80u);
 constexpr uint32_t kJobSoundTableDwords = 0x2DEu;
 /* the default of the random byte when its text is 0 (the literal 0x64) */
 constexpr uint8_t kDefaultRandom = 100;

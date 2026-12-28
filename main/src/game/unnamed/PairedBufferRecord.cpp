@@ -1,4 +1,5 @@
 /* game/unnamed/PairedBufferRecord.cpp - 0x4549F0, the element destructor of the 350-record array at 0x72E148 */
+#include "engine/ExeImage.hpp"
 #include "game/unnamed/PairedBufferRecord.hpp"
 #include "msvc6_ehvec.h"
 
@@ -36,11 +37,11 @@ namespace {
 /* the guard byte of the at-exit destructor (bit 0) */
 uint8_t &ArrayDestroyGuard()
 {
-    return *reinterpret_cast<uint8_t *>(0x0072C448u);
+    return *reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x0072C448u));
 }
 
 /* the array of 350 records at 0x72E148 */
-constexpr uintptr_t kRecordArrayAddress = 0x0072E148u;
+const uintptr_t kRecordArrayAddress = EXE_ADDRESS(0x0072E148u);
 constexpr uint32_t kRecordArrayCount = 0x15Eu;
 
 /* the element destructor 0x4549F0 as the CRT iterator calls it (thiscall, the element address) */

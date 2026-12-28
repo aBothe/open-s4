@@ -10,6 +10,7 @@
  * SectorTables.cpp - the loops over the 0x3FFF entries of the table at +0x18 of the object (the owner is not identified
  * yet): every entry that is not NULL is passed (as this) to one helper.
  */
+#include "engine/ExeImage.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
@@ -73,7 +74,7 @@ uint32_t SectorRecordDword(uint32_t cell)
 /* the entry that a CEntityEvent is sent to: the event's first dword is the vtable 0x5C2524 (the entity event vtable) */
 void *EntityEventVtable()
 {
-    return reinterpret_cast<void *>(0x005C2524);
+    return reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524));
 }
 
 }

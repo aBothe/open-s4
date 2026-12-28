@@ -15,6 +15,7 @@
  * original. Everything here is part of the synchronised simulation, so the random numbers are drawn
  * exactly as the original draws them.
  */
+#include "engine/ExeImage.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
@@ -342,8 +343,8 @@ uint32_t CLogic::ModifierKeys()
  * starts it. The words 0x794F58 and 0x794F5C are zeroed here; no other reader was found in S4_Main.exe. */
 CLogic *CLogic::Construct()
 {
-    vtable = reinterpret_cast<void *>(0x005D77C8u);
-    msvc6::UnwindGuard onThrow([this] { vtable = reinterpret_cast<void *>(0x005D6FE0u); });
+    vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005D77C8u));
+    msvc6::UnwindGuard onThrow([this] { vtable = reinterpret_cast<void *>(EXE_ADDRESS(0x005D6FE0u)); });
     panelRefreshFn = nullptr;
     panelRefreshRecord = nullptr;
     selectionRefreshFn = nullptr;
@@ -368,13 +369,13 @@ CLogic *CLogic::Construct()
  * at the addresses below, in the original's order; the two owned objects are released through their vtables. */
 void CLogic::DtorBody()
 {
-    *reinterpret_cast<const void **>(this) = (const void *)0x005D77C8;
+    *reinterpret_cast<const void **>(this) = (const void *)EXE_ADDRESS(0x005D77C8);
     game::animals::CAnimalManager::Instance().ClearBlocks();
     game::simulation::CDecoObjects::Instance().ClearCells();
     game::simulation::CPileManager::Instance()->ClearCreations();
     game::buildings::CBuildingLists::Instance().Clear(); /* 0x423EA0 */
     game::simulation::CSettlers::Instance().ClearGrids(); /* 0x454AF0 */
-    S4R_ClearOwnerTables(reinterpret_cast<void *>(0x00731EF8u)); /* 0x46BCD0 */
+    S4R_ClearOwnerTables(reinterpret_cast<void *>(EXE_ADDRESS(0x00731EF8u))); /* 0x46BCD0 */
     game::ecosector::CEcoSectorManager::Instance().Reset(); /* 0x49FE50 */
     game::statistics::CStatistic::Instance().Reset(); /* 0x4B8D20 */
     FlyingEntityBuckets::Instance().ClearBuckets(); /* 0x46EDE0 */
@@ -388,7 +389,7 @@ void CLogic::DtorBody()
         static_cast<game::CEffects *>(b)->ReleaseMember();
         *(void **)((char *)this + 0x24) = NULL;
     }
-    *reinterpret_cast<const void **>(this) = (const void *)0x005D6FE0;
+    *reinterpret_cast<const void **>(this) = (const void *)EXE_ADDRESS(0x005D6FE0);
 }
 
 void CC_THISCALL S4R_CLogic_DtorBody(CLogic *self)

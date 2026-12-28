@@ -109,7 +109,7 @@ namespace {
 /* the word table at 0x66E5BE (four bytes per entry, indexed by the count at the type entry's +0x1EC): the wrap limit of the cursor */
 inline const uint16_t &SearchLimitWord(uint32_t index)
 {
-    return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0066E5BEu + 4u * index));
+    return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0066E5BEu) + 4u * index));
 }
 
 }
@@ -408,7 +408,7 @@ game::roles::buildings::CSimpleBuildingRole *game::roles::buildings::CSimpleBuil
 {
     LoadFromStream(stream);
     msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
-    *reinterpret_cast<uintptr_t *>(this) = 0x005C4EB4u;
+    *reinterpret_cast<uintptr_t *>(this) = EXE_ADDRESS(0x005C4EB4u);
 
     unsigned version = 0;
     stream >> (&version);
@@ -521,7 +521,7 @@ static_assert(offsetof(SimpleMessageRecord, entryByte) == 0x11, "entryByte");
 static_assert(offsetof(SimpleMessageRecord, pad15) == 0x15, "pad15");
 
 /* the copy of the record at 0x793F20 (the other building types, kind 2) */
-inline SimpleMessageRecord &OtherTypeMessageRecord() { return *reinterpret_cast<SimpleMessageRecord *>(0x00793F20u); }
+inline SimpleMessageRecord &OtherTypeMessageRecord() { return *reinterpret_cast<SimpleMessageRecord *>(EXE_ADDRESS(0x00793F20u)); }
 
 }
 
@@ -556,7 +556,7 @@ void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::Objec
 
     const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event ev(type, 0, typeIs1B ? static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CBuildingInfoEx::Instance()))
-                                            : 0x00793F20u);
+                                            : EXE_ADDRESS(0x00793F20u));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

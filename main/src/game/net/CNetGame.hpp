@@ -12,7 +12,7 @@
 /* The object at g_pNetGame (the name is a guess): the session's front, its host at +8. The vtable 0x604058 has
  * the RTTI name INetworkEngine, so the class is the network engine of the session. 0x18 bytes (game_new(0x18)
  * in the callers). */
-#define VTBL_CNetGame ((const void *)0x00604058)
+#define VTBL_CNetGame ((const void *)EXE_ADDRESS(0x00604058))
 
 namespace game::net {
 class CNetGame {

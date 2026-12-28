@@ -69,6 +69,7 @@
  *   4845B2  ret
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/CGameClock.hpp"
@@ -81,7 +82,7 @@ namespace game::script {
 
 namespace {
 
-const uint32_t kFtol = 0x005B043E;             /* _ftol (the CRT thunk the original calls) */
+const uint32_t kFtol = EXE_ADDRESS(0x005B043E);             /* _ftol (the CRT thunk the original calls) */
 const float kRandomScale = 1.52587890625e-05f; /* 1/65536, the float at 0x5D6534 */
 const double kLowerLimit = 1.0;                /* the double at 0x5D6540 */
 const double kUpperLimit = 10000.0;            /* the double at 0x5D6538 */

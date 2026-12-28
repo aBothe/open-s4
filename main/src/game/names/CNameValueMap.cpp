@@ -44,7 +44,7 @@ typedef void (CC_CDECL *OperatorDeleteFn)(void *memory);
 typedef msvc6::MsvcString *(CC_THISCALL *StringAssignCStrFn)(msvc6::MsvcString *self, const char *text);
 
 /* the virtual table of the raw 0xC object (its class is not known) */
-const uint32_t kRawObjectVtable = 0x005D6AD8;
+const uint32_t kRawObjectVtable = EXE_ADDRESS(0x005D6AD8);
 /* the raw object keeps its owner at +8 */
 const uint32_t kRawObjectOwnerOffset = 8;
 
@@ -241,17 +241,17 @@ CNameValueMap *CNameValueMap::Build()
     /* the tree: 0x496410 with two zeroed bytes (compare, allocator) and multi = 0 */
     uint8_t compareByte = 0;
     uint8_t allocatorByte = 0;
-    reinterpret_cast<TreeConstructFn>(uintptr_t(0x00496410))(this, &compareByte, 0, &allocatorByte);
+    reinterpret_cast<TreeConstructFn>(uintptr_t(EXE_ADDRESS(0x00496410)))(this, &compareByte, 0, &allocatorByte);
 
     /* the raw object: new(0xC), 0x495E60(object, 1), vptr 0x5D6AD8, owner at +8. If a throw comes later, the original frees
      * the raw memory (its unwind state 1), so the guard does the same until the function returns */
-    void *object = reinterpret_cast<OperatorNewFn>(uintptr_t(0x005B0242))(0xC);
+    void *object = reinterpret_cast<OperatorNewFn>(uintptr_t(EXE_ADDRESS(0x005B0242)))(0xC);
     msvc6::UnwindGuard freeObject([&] {
         if (object != nullptr)
-            reinterpret_cast<OperatorDeleteFn>(uintptr_t(0x005AFEF6))(object);
+            reinterpret_cast<OperatorDeleteFn>(uintptr_t(EXE_ADDRESS(0x005AFEF6)))(object);
     });
     if (object != nullptr) {
-        reinterpret_cast<RawObjectConstructFn>(uintptr_t(0x00495E60))(object, 1);
+        reinterpret_cast<RawObjectConstructFn>(uintptr_t(EXE_ADDRESS(0x00495E60)))(object, 1);
         *reinterpret_cast<CNameValueMap **>(static_cast<uint8_t *>(object) + kRawObjectOwnerOffset) = this;
         *reinterpret_cast<uint32_t *>(object) = kRawObjectVtable;
     }
@@ -263,8 +263,8 @@ CNameValueMap *CNameValueMap::Build()
 
     NameValuePair copyPair;
     int32_t headValue = 0;   /* the head pair: an empty name and value 0, built by the original and not inserted */
-    reinterpret_cast<PairMakeFn>(uintptr_t(0x004970F0))(&copyPair, &name, &headValue);
-    msvc6::UnwindGuard releaseCopy([&] { reinterpret_cast<PairReleaseFn>(uintptr_t(0x00496040))(&copyPair); });
+    reinterpret_cast<PairMakeFn>(uintptr_t(EXE_ADDRESS(0x004970F0)))(&copyPair, &name, &headValue);
+    msvc6::UnwindGuard releaseCopy([&] { reinterpret_cast<PairReleaseFn>(uintptr_t(EXE_ADDRESS(0x00496040)))(&copyPair); });
 
     NameValueInsertResult insertResult{};
     NameValueInsertResult insertResultCopy{};
@@ -275,25 +275,25 @@ CNameValueMap *CNameValueMap::Build()
             msvcp_string_assign(&name, row.name, CStringLength(row.name));   /* 0x5C156C */
             break;
         case NameAssign::Operator:
-            ((StringAssignCStrFn)IAT_PTR(0x005C13C0))(&name, row.name);      /* operator=(const char *) */
+            ((StringAssignCStrFn)IAT_PTR(EXE_ADDRESS(0x005C13C0)))(&name, row.name);      /* operator=(const char *) */
             break;
         case NameAssign::AssignCString:
-            ((StringAssignCStrFn)IAT_PTR(0x005C1510))(&name, row.name);      /* assign(const char *) */
+            ((StringAssignCStrFn)IAT_PTR(EXE_ADDRESS(0x005C1510)))(&name, row.name);      /* assign(const char *) */
             break;
         }
 
         NameValuePair pair;
         int32_t value = row.value;
-        reinterpret_cast<PairMakeFn>(uintptr_t(0x004970F0))(&pair, &name, &value);
+        reinterpret_cast<PairMakeFn>(uintptr_t(EXE_ADDRESS(0x004970F0)))(&pair, &name, &value);
         msvc6::UnwindGuard tidyPair([&] { msvcp_string_tidy(&pair.name, true); });
 
         if (row.form == RowForm::DirectKey) {
-            reinterpret_cast<PairCopyFn>(uintptr_t(0x00496080))(&copyPair, &pair);
-            reinterpret_cast<PairReleaseFn>(uintptr_t(0x00496040))(&pair);
-            reinterpret_cast<PairAssignFn>(uintptr_t(0x00497240))(&pair, &copyPair);
-            reinterpret_cast<MapInsertFn>(uintptr_t(0x004962D0))(this, &insertResult, &pair);
+            reinterpret_cast<PairCopyFn>(uintptr_t(EXE_ADDRESS(0x00496080)))(&copyPair, &pair);
+            reinterpret_cast<PairReleaseFn>(uintptr_t(EXE_ADDRESS(0x00496040)))(&pair);
+            reinterpret_cast<PairAssignFn>(uintptr_t(EXE_ADDRESS(0x00497240)))(&pair, &copyPair);
+            reinterpret_cast<MapInsertFn>(uintptr_t(EXE_ADDRESS(0x004962D0)))(this, &insertResult, &pair);
             tidyPair.Dismiss();
-            reinterpret_cast<PairReleaseFn>(uintptr_t(0x004961E0))(&pair);
+            reinterpret_cast<PairReleaseFn>(uintptr_t(EXE_ADDRESS(0x004961E0)))(&pair);
         } else {
             /* copy the name to the second pair, take the value aside, rebuild the pair's name from the copy, insert */
             msvcp_string_assign_substr(&copyPair.name, &pair.name, 0, MSVCP60_npos);   /* 0x5C1594 */
@@ -301,14 +301,14 @@ CNameValueMap *CNameValueMap::Build()
             msvcp_string_tidy(&pair.name, true);                                        /* 0x5C153C */
             msvcp_string_copy_ctor(&pair.name, &copyPair.name);                         /* 0x5C13B0 */
             pair.value = savedValue;
-            reinterpret_cast<MapInsertFn>(uintptr_t(0x00496450))(this, &insertResult, &pair);
-            reinterpret_cast<InsertResultCopyFn>(uintptr_t(0x004966A0))(&insertResultCopy, &insertResult, &insertResult.inserted);
+            reinterpret_cast<MapInsertFn>(uintptr_t(EXE_ADDRESS(0x00496450)))(this, &insertResult, &pair);
+            reinterpret_cast<InsertResultCopyFn>(uintptr_t(EXE_ADDRESS(0x004966A0)))(&insertResultCopy, &insertResult, &insertResult.inserted);
             tidyPair.Dismiss();
             msvcp_string_tidy(&pair.name, true);
         }
     }
 
-    reinterpret_cast<PairReleaseFn>(uintptr_t(0x00496040))(&copyPair);
+    reinterpret_cast<PairReleaseFn>(uintptr_t(EXE_ADDRESS(0x00496040)))(&copyPair);
     releaseCopy.Dismiss();
     destroyName.Dismiss();
     msvcp_string_dtor(&name);

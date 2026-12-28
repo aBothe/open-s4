@@ -3,6 +3,7 @@
  * @brief CEntityEvent (game/tasks/CEntityEvent.hpp, vtable 0x5C2524): the getter at slot 0
  */
 
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "msvc6_stream.h"
@@ -35,7 +36,7 @@ int32_t CC_THISCALL S4R_CEntityEvent_ReturnGlobal62C724(game::tasks::CEntityEven
    frees the block with operator delete (0x5AFEF6, cdecl). */
 game::tasks::CEntityEvent *game::tasks::CEntityEvent::DeletingDestructor(unsigned flags)
 {
-    vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
+    vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(EXE_ADDRESS(0x005C2524u)));
     if ((flags & 1u) != 0)
         msvc6::OperatorDelete(this);
     return this;
@@ -53,7 +54,7 @@ namespace game::tasks {
 /* 0x41A220 (thiscall, no arguments; ret 0): the constructor body, the store of the vtable only */
 void CEntityEvent::SetVtableOnly()
 {
-    StoreVtable<0x005C2524u>(this);
+    StoreVtable(this, reinterpret_cast<const void *>(EXE_ADDRESS(0x005C2524u)));
 }
 
 } /* namespace game::tasks */
@@ -83,7 +84,7 @@ namespace game::tasks {
 /* 0x472B10 (thiscall, one stack argument: the stream; ret 4; returns this): the load of one event (see the header) */
 CEntityEvent *CEntityEvent::Read(msvc6::IStream &stream)
 {
-    vtbl = reinterpret_cast<void *>(0x005C2524u);
+    vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u));
     unsigned version = 0;
     stream >> &version;
     if (version != 1u) {
@@ -117,7 +118,7 @@ CEntityEvent *CEntityEvent::ConstructCopy(CEntityEvent *dst, const CEntityEvent 
     if (dst == nullptr)
         return nullptr;
     dst->AssignFields(src);
-    dst->vtbl = reinterpret_cast<void *>(0x005C2524u);
+    dst->vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524u));
     return dst;
 }
 
@@ -126,7 +127,7 @@ void CEntityEvent::InsertN(msvc6::Vector<CEntityEvent> &list, CEntityEvent *pos,
     using Fn = void(CC_THISCALL *)(void *, CEntityEvent *, unsigned, const CEntityEvent *);
     /* 0x471430 (thiscall on the vector, three stack arguments; ret 0xC). Not rebuilt: the port was not verified against the
        listing, so the original runs, called by its address. */
-    reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00471430u))(&list, pos, count, value);
+    reinterpret_cast<Fn>(static_cast<uintptr_t>(EXE_ADDRESS(0x00471430u)))(&list, pos, count, value);
 }
 
 void CEntityEvent::ConstructRange(CEntityEvent *first, CEntityEvent *end)

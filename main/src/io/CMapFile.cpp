@@ -17,6 +17,7 @@
  * sub-object's file (0x406DE0). The EH frame of 0x406DE0 (unwinding only, no catch block) is not
  * reproduced. Errors are thrown as the original does (CBBException, ThrowInfo 0x60C650).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "io/CFile.hpp"
@@ -35,9 +36,9 @@ using msvc6::MsvcString;
 
 
 #define CFile_GetPosition(cf) (((long (CC_THISCALL *)(void *))VFUNC(cf, 4))(cf))
-#define VTBL_CMapFile     ((const void *)0x005C1B40)
-#define VTBL_IFile_base   ((const void *)0x005C1B48)
-#define VTBL_CBBException ((const void *)0x005C1B88)
+#define VTBL_CMapFile     ((const void *)EXE_ADDRESS(0x005C1B40))
+#define VTBL_IFile_base   ((const void *)EXE_ADDRESS(0x005C1B48))
+#define VTBL_CBBException ((const void *)EXE_ADDRESS(0x005C1B88))
 
 /* KERNEL32 IsBadReadPtr, called through its import slot as the original does */
 #define CSAVEFILE_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\LoadSave\\CSaveFile.cpp"

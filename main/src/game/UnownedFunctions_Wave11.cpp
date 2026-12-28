@@ -6,20 +6,20 @@
 #include "msvc6.h"
 
 /* the callees, at their original addresses (some are hooked by their own entries) */
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_496450 __asm__("s4r_w11u_target_496450") = 0x00496450;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5795D0 __asm__("s4r_w11u_target_5795D0") = 0x005795D0;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57C010 __asm__("s4r_w11u_target_57C010") = 0x0057C010;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57D810 __asm__("s4r_w11u_target_57D810") = 0x0057D810;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DAE0 __asm__("s4r_w11u_target_57DAE0") = 0x0057DAE0;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB30 __asm__("s4r_w11u_target_57DB30") = 0x0057DB30;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB60 __asm__("s4r_w11u_target_57DB60") = 0x0057DB60;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DC30 __asm__("s4r_w11u_target_57DC30") = 0x0057DC30;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_599D30 __asm__("s4r_w11u_target_599D30") = 0x00599D30;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_59AB60 __asm__("s4r_w11u_target_59AB60") = 0x0059AB60;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5AFEF6 __asm__("s4r_w11u_target_5AFEF6") = 0x005AFEF6;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0242 __asm__("s4r_w11u_target_5B0242") = 0x005B0242;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0286 __asm__("s4r_w11u_target_5B0286") = 0x005B0286;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B03B6 __asm__("s4r_w11u_target_5B03B6") = 0x005B03B6;
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_496450 __asm__("s4r_w11u_target_496450") = EXE_ADDRESS(0x00496450);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5795D0 __asm__("s4r_w11u_target_5795D0") = EXE_ADDRESS(0x005795D0);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57C010 __asm__("s4r_w11u_target_57C010") = EXE_ADDRESS(0x0057C010);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57D810 __asm__("s4r_w11u_target_57D810") = EXE_ADDRESS(0x0057D810);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DAE0 __asm__("s4r_w11u_target_57DAE0") = EXE_ADDRESS(0x0057DAE0);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB30 __asm__("s4r_w11u_target_57DB30") = EXE_ADDRESS(0x0057DB30);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB60 __asm__("s4r_w11u_target_57DB60") = EXE_ADDRESS(0x0057DB60);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DC30 __asm__("s4r_w11u_target_57DC30") = EXE_ADDRESS(0x0057DC30);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_599D30 __asm__("s4r_w11u_target_599D30") = EXE_ADDRESS(0x00599D30);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_59AB60 __asm__("s4r_w11u_target_59AB60") = EXE_ADDRESS(0x0059AB60);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5AFEF6 __asm__("s4r_w11u_target_5AFEF6") = EXE_ADDRESS(0x005AFEF6);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0242 __asm__("s4r_w11u_target_5B0242") = EXE_ADDRESS(0x005B0242);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0286 __asm__("s4r_w11u_target_5B0286") = EXE_ADDRESS(0x005B0286);
+extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B03B6 __asm__("s4r_w11u_target_5B03B6") = EXE_ADDRESS(0x005B03B6);
 
 namespace game {
 namespace unowned {

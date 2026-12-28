@@ -4,6 +4,7 @@
  *        2 (0x0048F2D0), 4 (0x0048F640) and 6 (0x0048EE30).
  */
 
+#include "engine/ExeImage.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -41,7 +42,7 @@ using game::simulation::SettlerKind;
 /* 0x0048FB20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void CDarkTribe::SetVtableOnly()
 {
-    StoreVtable<kVtable>(reinterpret_cast<void *>(kInstance));
+    StoreVtable(reinterpret_cast<void *>(kInstance), reinterpret_cast<const void *>(kVtable));
 }
 
 void CC_CDECL S4R_CDarkTribe_SetVtableOnly()
@@ -214,13 +215,13 @@ int32_t CC_STDCALL S4R_CDarkTribe_SearchNearestId(uint32_t id)
    access violation, kept. */
 uint32_t CDarkTribe::SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *foundX, int32_t *foundY)
 {
-    const uint16_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * kind);
+    const uint16_t count = *reinterpret_cast<const uint16_t *>(EXE_ADDRESS(0x0066E5BEu) + 4u * kind);
     const int32_t width = game::map::Landscape::Get().Size();
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const uint16_t *objectWords = game::map::Landscape::Get().ObjectStore();
     for (uint32_t i = 1; i < count; ++i) {
-        const int32_t dx = *reinterpret_cast<const int8_t *>(0x0066E6ECu + 4u * i);
-        const int32_t dy = *reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * i);
+        const int32_t dx = *reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6ECu) + 4u * i);
+        const int32_t dy = *reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6EDu) + 4u * i);
         const int32_t cx = x + dx;
         const int32_t cy = y + dy;
         const uint32_t cell = static_cast<uint32_t>(width * cy + cx);
@@ -485,7 +486,7 @@ uint32_t CDarkTribe::DarkLandRing(uint32_t x, uint32_t y, uint32_t flag, uint32_
     uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint8_t want = static_cast<uint8_t>(flag);
     uint32_t eax = 0;
-    for (uintptr_t p = reinterpret_cast<uintptr_t>(game::movement::WalkTables::Spiral() + 5); p < 0x0066E709u; p += 4) {
+    for (uintptr_t p = reinterpret_cast<uintptr_t>(game::movement::WalkTables::Spiral() + 5); p < EXE_ADDRESS(0x0066E709u); p += 4) {
         const int32_t xp = static_cast<int32_t>(x) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[-1]);
         const int32_t yp = static_cast<int32_t>(y) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[0]);
         const bool yIn = static_cast<uint32_t>(yp) < width;
@@ -501,7 +502,7 @@ uint32_t CDarkTribe::DarkLandRing(uint32_t x, uint32_t y, uint32_t flag, uint32_
             continue;
         }
         bool stopped = false;
-        for (uintptr_t q = reinterpret_cast<uintptr_t>(game::movement::WalkTables::Spiral() + 5); q < 0x0066E709u; q += 4) {
+        for (uintptr_t q = reinterpret_cast<uintptr_t>(game::movement::WalkTables::Spiral() + 5); q < EXE_ADDRESS(0x0066E709u); q += 4) {
             const int32_t neighbourX = xp + static_cast<int32_t>(reinterpret_cast<const int8_t *>(q)[-1]);
             const int32_t neighbourY = yp + static_cast<int32_t>(reinterpret_cast<const int8_t *>(q)[0]);
             eax = static_cast<uint32_t>(neighbourX);
@@ -556,7 +557,7 @@ void CDarkTribe::SpreadDarkLand(uint32_t x, uint32_t y, uint32_t flag)
 
     ::engine::IGfxEngine::Current()->SetDarkLand(static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
 
-    for (uintptr_t p = reinterpret_cast<uintptr_t>(game::movement::WalkTables::Spiral() + 5); p < 0x0066E709u; p += 4) {
+    for (uintptr_t p = reinterpret_cast<uintptr_t>(game::movement::WalkTables::Spiral() + 5); p < EXE_ADDRESS(0x0066E709u); p += 4) {
         const int32_t xp = static_cast<int32_t>(x) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[-1]);
         const int32_t yp = static_cast<int32_t>(y) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[0]);
         const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
@@ -588,7 +589,7 @@ uint32_t CDarkTribe::Slot3(uint32_t a, uint32_t b, uint32_t flag)
     util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
     const int8_t *offset = game::CellOffsetTable::Steps();
     for (int i = 0; i < count; ++i, offset += 4) {
-        if (reinterpret_cast<uintptr_t>(offset) > 0x0066E6EDu && reinterpret_cast<uintptr_t>(offset) != 0x0066E705u) {
+        if (reinterpret_cast<uintptr_t>(offset) > EXE_ADDRESS(0x0066E6EDu) && reinterpret_cast<uintptr_t>(offset) != EXE_ADDRESS(0x0066E705u)) {
             if ((rng->Step() & 0xFFFF0000u) < 0x40000000u) {
                 continue;
             }

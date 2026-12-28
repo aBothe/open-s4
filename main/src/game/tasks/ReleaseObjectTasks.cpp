@@ -46,7 +46,7 @@ void ReleaseObjectTasks(MovingEntity *self)
     const uint16_t id = self->id;
 
     CEntityEvent task{};
-    task.vtbl = reinterpret_cast<void *>(0x005C2524);
+    task.vtbl = reinterpret_cast<void *>(EXE_ADDRESS(0x005C2524));
     task.event = 9;
     task.type = 0;
     task.data0 = static_cast<int>(id);

@@ -47,8 +47,8 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and originals */
-#define SITE_VTABLE            ((void *)0x005C50E0)            /* the vptr of CBuildingSiteRole */
-#define SITE_EXC_VTBL          ((const void *)0x005C1B88)      /* the exception object's vptr (only the vptr is stored) */
+#define SITE_VTABLE            ((void *)EXE_ADDRESS(0x005C50E0))            /* the vptr of CBuildingSiteRole */
+#define SITE_EXC_VTBL          ((const void *)EXE_ADDRESS(0x005C1B88))      /* the exception object's vptr (only the vptr is stored) */
 
 #define SITE_ATOF(p)            crt_atof(p)                     /* MSVCRT atof */
 
@@ -460,7 +460,7 @@ void CBuildingSiteRole::Slot8()
         S4R_Trace("BuildingSite %u stopped", static_cast<unsigned>(ownerId));
         obj->RemoveFlag(ObjectFlags::Working);
 
-        uint32_t rec[6] = {0x005C2524u, 7u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
+        uint32_t rec[6] = {EXE_ADDRESS(0x005C2524u), 7u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
         ReleaseOwnerCellSectors();
         void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
         static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
@@ -477,7 +477,7 @@ void CBuildingSiteRole::Slot8()
         offsetIndex = 0;
     } else {
         S4R_Trace("BuildingSite %u started", static_cast<unsigned>(ownerId));
-        uint32_t rec[6] = {0x005C2524u, 8u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
+        uint32_t rec[6] = {EXE_ADDRESS(0x005C2524u), 8u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
         void **vt = *reinterpret_cast<void ***>(obj);
         ((void (CC_THISCALL *)(void *, void *))vt[31])(obj, rec);
         obj->AddFlag(ObjectFlags::Working);
@@ -510,7 +510,7 @@ bool CBuildingSiteRole::CrushBuilding()
         const int32_t slot = gridSlot + static_cast<int32_t>(obj->Player()) * 30;
         for (int32_t yi = 0; yi < 31; yi++) {
             for (int32_t xi = 0; xi < 31; xi++) {
-                if (reinterpret_cast<uint8_t *>(0x006E7E4Eu)[slot * 1025 + 32 * xi + yi] == 0)
+                if (reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x006E7E4Eu))[slot * 1025 + 32 * xi + yi] == 0)
                     continue;
                 const int32_t cellX = x + xi - 15;
                 const int32_t cellY = y + yi - 15;
@@ -518,7 +518,7 @@ bool CBuildingSiteRole::CrushBuilding()
                 *cellFlags &= 0xEF;
             }
         }
-        reinterpret_cast<uint8_t *>(0x006E7E4Du)[slot * 1025] = 0;
+        reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x006E7E4Du))[slot * 1025] = 0;
         gridSlot = -1;
     }
 
@@ -889,7 +889,7 @@ void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
 
     /* the owner ring search of one cell (x, y): the first ring offset whose cell is (x, y) when added to the object's position */
     const auto recordOwnerRing = [&](int32_t x, int32_t y) {
-        for (uintptr_t a = 0x0066E6ECu;; a += 4) {
+        for (uintptr_t a = EXE_ADDRESS(0x0066E6ECu);; a += 4) {
             if (static_cast<int32_t>(static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(a))) + lowX != x)
                 continue;
             if (static_cast<int32_t>(static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(a + 1))) + highY != y)
@@ -1222,7 +1222,7 @@ void CBuildingSiteRole::MarkBuildingReady(game::simulation::ObjectBase *obj)
         game::simulation::CPileManager::Instance()->KillPile(goldPile);
     }
 
-    uint32_t rec[6] = {0x005C2524u, 9u, 0u, 0u, 0u, 0u};
+    uint32_t rec[6] = {EXE_ADDRESS(0x005C2524u), 9u, 0u, 0u, 0u, 0u};
     void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
     static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
     S4R_NotifyObjectIdsAndClear(list);
@@ -1240,7 +1240,7 @@ void CBuildingSiteRole::ClearGridSlot(int32_t player)
     siteMode = 4;
     if (gridSlot != -1) {
         const int32_t slot = gridSlot + player * 30;
-        reinterpret_cast<uint8_t *>(0x006E7E4Du)[slot * 1025] = 0;
+        reinterpret_cast<uint8_t *>(EXE_ADDRESS(0x006E7E4Du))[slot * 1025] = 0;
         gridSlot = -1;
     }
     const int32_t n = static_cast<int32_t>(OwnerCellRecordWord());

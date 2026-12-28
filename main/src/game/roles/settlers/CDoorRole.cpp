@@ -9,6 +9,7 @@
 /* CDoorRole.cpp - CDoorRole (CDoorRole.hpp): 0x449940 (Load), 0x449A30 (ScalarDeleting, slot 2), 0x449A00, 0x4499F0, 0x449AC0,
    0x4499C0, 0x4499D0, 0x444A80, 0x449A10, 0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0, 0x449A60 (the dump,
    slot 1). Not rebuilt: the destructor body 0x449A50 is called by its address; the base dump 0x458920 is ISettlerRole::DumpBase. */
+#include "engine/ExeImage.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
@@ -173,7 +174,7 @@ void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
 CDoorRole &CDoorRole::Load(msvc6::IStream &stream)
 {
     ISettlerRole::Load(stream);
-    *reinterpret_cast<void **>(this) = (void *)0x005C6EA4;
+    *reinterpret_cast<void **>(this) = (void *)EXE_ADDRESS(0x005C6EA4);
     unsigned version = 0;
     stream >> &version;
     if (version != 1)

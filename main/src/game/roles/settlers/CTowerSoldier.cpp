@@ -39,6 +39,7 @@
  *   not logged in a test run: `WalkOrNotify` is not exercised by the test saves; the rest is verified by reading and the gates.
 */
 
+#include "engine/ExeImage.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
@@ -76,9 +77,9 @@ using game::simulation::ClassValue;
 using game::simulation::CObjectList;
 
 /* the vtable the stream constructor stores after the base load */
-#define TOWER_SOLDIER_VTABLE   0x005C9A1C
+#define TOWER_SOLDIER_VTABLE   EXE_ADDRESS(0x005C9A1C)
 /* the vtable the base destructor 0x45E8A0 stores (ISettlerRole) */
-#define ISETTLER_BASE_VTABLE   0x005C67A8
+#define ISETTLER_BASE_VTABLE   EXE_ADDRESS(0x005C67A8)
 
 namespace game {
 namespace roles {
@@ -195,15 +196,15 @@ uint8_t CTowerSoldier::Release(game::simulation::ObjectBase *settler, int value)
 namespace {
 
 /* the neighbour offsets of the ring (dx, dy bytes, four bytes per pair) at 0x66E6EC */
-inline const int8_t &NeighbourOffsetDx(uint32_t index) { return *reinterpret_cast<const int8_t *>(0x0066E6ECu + 4u * index); }
-inline const int8_t &NeighbourOffsetDy(uint32_t index) { return *reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * index); }
+inline const int8_t &NeighbourOffsetDx(uint32_t index) { return *reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6ECu) + 4u * index); }
+inline const int8_t &NeighbourOffsetDy(uint32_t index) { return *reinterpret_cast<const int8_t *>(EXE_ADDRESS(0x0066E6EDu) + 4u * index); }
 /* the goal byte of a goal index (44 bytes per entry, the byte at +3) in the goal table at 0x72E148 */
-inline const uint8_t &GoalTableByte(uint32_t goalIndex) { return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E14Bu + 44u * goalIndex)); }
+inline const uint8_t &GoalTableByte(uint32_t goalIndex) { return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x0072E14Bu) + 44u * goalIndex)); }
 /* the dword global at 0x731E30 that the neighbour case adds the goal byte to (its name is not known) */
 /* the dword at 0x731E30 added to the settler's goal byte to form byte2F (its meaning is not known) */
-inline const uint32_t &GoalIndexBase() { return *reinterpret_cast<const uint32_t *>(0x00731E30); }
+inline const uint32_t &GoalIndexBase() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x00731E30)); }
 /* the dword of a player's block at 0x7964F8 (4392 bytes per owner) */
-inline const uint32_t &OwnerBlockDword(uint32_t owner) { return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007964F8u + 4392u * owner)); }
+inline const uint32_t &OwnerBlockDword(uint32_t owner) { return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(EXE_ADDRESS(0x007964F8u) + 4392u * owner)); }
 
 }
 
@@ -428,7 +429,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         /* other events: nothing when the settler's state bit 29 is set; otherwise the log and the settler's task 1 */
         if (settler->HasFlag(ObjectFlags::EventHandled))
             return;
-        S4R_Trace(reinterpret_cast<const char *>(0x0062C004), static_cast<int>(id));
+        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C004)), static_cast<int>(id));
         settler->RegisterForLogicUpdate(1);
         return;
     }
@@ -585,7 +586,7 @@ static void CaseRival(CTowerSoldier &self, game::simulation::ObjectBase *settler
         DefaultTask(self, settler);
         return;
     }
-    AttachFound(self, settler, object, rival, 0x00731E40u, false);
+    AttachFound(self, settler, object, rival, EXE_ADDRESS(0x00731E40u), false);
 }
 
 /* the found object (0x45ECCE, shared by the rival and the neighbour-with-delay cases): the goal byte and the direction
@@ -621,7 +622,7 @@ static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler
     const uint16_t wordC = ISettlerRole::MovingOf(settler).type;
     const bool flag = game::simulation::TypeByteTable::Entries()[wordC] == 3;
     if (nb > 0) {
-        AttachFound(self, settler, object, nb, 0x00731E50u, flag);
+        AttachFound(self, settler, object, nb, EXE_ADDRESS(0x00731E50u), flag);
         return;
     }
     const uint32_t threshold = self.lastEventTick + 0x2D;

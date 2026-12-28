@@ -29,10 +29,10 @@ struct CFileEx {                /* io::CFileEx : io::CFile, virtual IFileEx, 0x5
     long CallGetSize();
 };
 }
-#define VTBL_CFileEx        ((const void *)0x005C1C94)
-#define VTBL_CFileEx_IFileEx ((const void *)0x005C1C68)
-#define VTBL_IFileEx        ((const void *)0x005C1CB4)
-#define VBTBL_CFileEx       ((const int *)0x005C1CDC)
+#define VTBL_CFileEx        ((const void *)EXE_ADDRESS(0x005C1C94))
+#define VTBL_CFileEx_IFileEx ((const void *)EXE_ADDRESS(0x005C1C68))
+#define VTBL_IFileEx        ((const void *)EXE_ADDRESS(0x005C1CB4))
+#define VBTBL_CFileEx       ((const int *)EXE_ADDRESS(0x005C1CDC))
 #define FILEEX_H            "..\\BaseLib\\Include\\FileEx.h"
 /* CFile.cpp: io::CFileEx (base = the IFileEx subobject at +0x50, as FileEx_Base gives it) */
 io::CFileEx *CC_THISCALL S4R_CFileEx_Construct(io::CFileEx *self, const char *name, int mode, bool map, int32_t mostDerived); /* 0x589B20 */

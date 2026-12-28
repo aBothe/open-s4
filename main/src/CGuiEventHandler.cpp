@@ -13,6 +13,7 @@
  * [esp+0x140], once before and once after its fourth register push. The EH frame only tracks the event objects, which have
  * no destructor, and is not reproduced.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
 #include "CMenuItemList.hpp"
@@ -41,7 +42,7 @@
  * Every store of the listing is here; +8..+0x17 are left as they are, as in the original. */
 void CGuiEventHandler::ResetFields()
 {
-    vptr             = (const void *)0x00602040;
+    vptr             = (const void *)EXE_ADDRESS(0x00602040);
     panelFlag        = 0;
     reportPanel      = 0;
     lastProgressTick = 0;
@@ -102,7 +103,7 @@ constexpr int BAR_DIALOG = 0x3B;
 constexpr int TOOLTIP_DIALOG = 0x39;
 constexpr int NOTICE_DIALOG = 0x48;
 constexpr int WAIT_DIALOG = 0x4A;
-constexpr uintptr_t BAR_PROC = 0x0055E150;
+const uintptr_t BAR_PROC = EXE_ADDRESS(0x0055E150);
 
 /* GuiEngine2 entry points of the game's dialogs, on the GUI engine (members of engine::IGuiEngine) */
 void MoveDialog(int dialog, int x, int y)

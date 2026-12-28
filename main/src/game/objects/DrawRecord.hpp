@@ -35,7 +35,7 @@ struct DrawRecord {
         int32_t words[4];
     };
 
-    static constexpr uintptr_t kAddress = 0x00732C98u;
+    static inline const uintptr_t kAddress = EXE_ADDRESS(0x00732C98u);
     static DrawRecord &Instance() { return *reinterpret_cast<DrawRecord *>(kAddress); }
 
     /* the byte at 0x794C02: the first of the two pick flags (the name A is a guess from the two addresses) */

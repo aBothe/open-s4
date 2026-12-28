@@ -8,6 +8,7 @@
 
 /* CMushroomFarmerRole.cpp - CMushroomFarmerRole (CMushroomFarmerRole.hpp): 0x450A90 (QueueStep, slot 9), 0x450CD0 (Release,
    slot 16), 0x450570 (TypeId, slot 18) */
+#include "engine/ExeImage.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -37,8 +38,8 @@
 using game::simulation::CObjectList;
 
 /* the trace of the logic step's default branch (0x629F98) */
-static inline const char * MushroomTextTakejobUnknown() { return reinterpret_cast<const char *>(0x00629F98); }
-static inline const char * TextMushroomUpdateUnknown() { return reinterpret_cast<const char *>(0x00629F6C); }
+static inline const char * MushroomTextTakejobUnknown() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629F98)); }
+static inline const char * TextMushroomUpdateUnknown() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629F6C)); }
 
 #define MUSHROOM_STATE_AT_END   0x11       /* the role state set by the queue step when the list has no next entry */
 
@@ -56,7 +57,7 @@ namespace settlers {
 CMushroomFarmerRole *CMushroomFarmerRole::Construct()
 {
     game::roles::ISettlerRole::Construct();
-    *(void **)this = (void *)0x005C7B54;
+    *(void **)this = (void *)EXE_ADDRESS(0x005C7B54);
     dword2C = 0;
     return this;
 }
@@ -446,7 +447,7 @@ game::roles::settlers::CMushroomFarmerRole *game::roles::settlers::CMushroomFarm
     ISettlerRole::Load(stream);
 
     msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
-    vtable = (void *)0x005C7B54;
+    vtable = (void *)EXE_ADDRESS(0x005C7B54);
 
     unsigned version = 0;
     stream >> (&version);

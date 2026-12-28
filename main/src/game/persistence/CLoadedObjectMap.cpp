@@ -2,6 +2,7 @@
  * CLoadedObjectMap.cpp - CLoadedObjectMap::Set (0x40C090): the original inlines std::map::insert; the tree's _Insert
  * (0x40CB10) and the iterator's _Dec (0x40CE00) are library code and stay calls.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/persistence/CLoadedObjectMap.hpp"
 
@@ -12,7 +13,7 @@ void CLoadedObjectMap::Set(uint32_t id, void *object)
     /* _Tree::_Insert(result, x, y, value) (thiscall, ret 0x10) and iterator::_Dec (thiscall on the iterator) */
     using LoadedMapInsertFn = Node **(CC_THISCALL *)(msvc6::Tree<Node> *, Node **, Node *, Node *, const Entry *);
     using DecrementFn = void (CC_THISCALL *)(Node **);
-    const LoadedMapInsertFn insert = reinterpret_cast<LoadedMapInsertFn>(0x0040CB10);
+    const LoadedMapInsertFn insert = reinterpret_cast<LoadedMapInsertFn>(EXE_ADDRESS(0x0040CB10));
 
     msvc6::Tree<Node> &tree = Tree();
     const Entry entry = {id, nullptr};
@@ -34,7 +35,7 @@ void CLoadedObjectMap::Set(uint32_t id, void *object)
             insert(&tree, &found, node, parent, &entry);
         } else {
             if (less)
-                reinterpret_cast<DecrementFn>(0x0040CE00)(&previous);
+                reinterpret_cast<DecrementFn>(EXE_ADDRESS(0x0040CE00))(&previous);
             if (previous->id < id)
                 insert(&tree, &found, node, parent, &entry);
             else
@@ -49,7 +50,7 @@ void CLoadedObjectMap::Set(uint32_t id, void *object)
 static CLoadedObjectMap::Node *LowerBoundId(msvc6::Tree<CLoadedObjectMap::Node> *tree, const uint32_t *key)
 {
     using LowerBoundFn = CLoadedObjectMap::Node *(CC_THISCALL *)(msvc6::Tree<CLoadedObjectMap::Node> *, const uint32_t *);
-    return reinterpret_cast<LowerBoundFn>(0x0040CD80)(tree, key);
+    return reinterpret_cast<LowerBoundFn>(EXE_ADDRESS(0x0040CD80))(tree, key);
 }
 
 /* 0x40C310 (cdecl, one stack argument: the id; plain ret) */
@@ -83,8 +84,8 @@ uint32_t CLoadedObjectMap::ReadId(msvc6::IStream &in)
     const uint8_t state = reinterpret_cast<const uint8_t *>(&in)[vbtable[1] + 4];
     if (state & 6) {
         /* the (de)-serialisation error: an object of its vtable alone (0x5C1F8C), with the throw info 0x60C8F8 */
-        const void *exception = reinterpret_cast<const void *>(0x005C1F8C);
-        msvc6::CxxThrowException(&exception, reinterpret_cast<const void *>(0x0060C8F8));
+        const void *exception = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C1F8C));
+        msvc6::CxxThrowException(&exception, reinterpret_cast<const void *>(EXE_ADDRESS(0x0060C8F8)));
     }
     return id;
 }

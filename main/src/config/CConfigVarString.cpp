@@ -1,10 +1,11 @@
 /* config/CConfigVarString.cpp - CConfigVarString, see CConfigVarString.hpp (a guess at the class; vtable 0x604E5C) */
+#include "engine/ExeImage.hpp"
 #include "config/CConfigVarString.hpp"
 
 namespace config {
 
 /* The vtable of the class (0x604E5C): stored by the destructor before the string is released. */
-static const void *ConfigVarStringVtable() { return reinterpret_cast<const void *>(0x00604E5C); }
+static const void *ConfigVarStringVtable() { return reinterpret_cast<const void *>(EXE_ADDRESS(0x00604E5C)); }
 
 /* 0x599B40: stores this class's vtable, releases the std::string at +8 (the release of 0x594380 / ReleaseShared: the
  * reference count byte before the buffer, or the buffer itself is freed), then runs the base destructor body, which stores

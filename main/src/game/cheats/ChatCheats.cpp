@@ -11,6 +11,7 @@
  *   selected, flown and loaded with units, see PlayerManacopters; only with the build flag S4R_PLAYER_MANACOPTERS).
  *   The other cheats are off in a network game: the line is sent as chat there.
  */
+#include "engine/ExeImage.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "s4.h"
 #include <string.h>
@@ -87,7 +88,7 @@ bool ChatCheats::HandleLine(CStateGame &state, const MsvcString &line)
         }
         state.CheatsActive() = 0;
         ResetToggles();
-        CTextMsgHandler::ShowText((const char *)0x0065238C /* "Cheats deactivated!" */, 9, 0, 0, 0);
+        CTextMsgHandler::ShowText((const char *)EXE_ADDRESS(0x0065238C) /* "Cheats deactivated!" */, 9, 0, 0, 0);
         return true;
     }
     if (state.SendSync())
@@ -96,10 +97,10 @@ bool ChatCheats::HandleLine(CStateGame &state, const MsvcString &line)
         if (state.CheatsActive()) {
             state.CheatsActive() = 0;
             ResetToggles();
-            CTextMsgHandler::ShowText((const char *)0x0065238C /* "Cheats deactivated!" */, 9, 0, 0, 0);
+            CTextMsgHandler::ShowText((const char *)EXE_ADDRESS(0x0065238C) /* "Cheats deactivated!" */, 9, 0, 0, 0);
         } else {
             state.CheatsActive() = 1;
-            CTextMsgHandler::ShowText((const char *)0x00652378 /* "Cheats activated!" */, 9, 0, 0, 0);
+            CTextMsgHandler::ShowText((const char *)EXE_ADDRESS(0x00652378) /* "Cheats activated!" */, 9, 0, 0, 0);
         }
         return true;
     }

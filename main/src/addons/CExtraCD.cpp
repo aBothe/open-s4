@@ -39,6 +39,7 @@
  * The objects are only created here, but original code calls the shared members
  * directly as well, so those keep hooks (S4R_ExtraCD_* below).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/CScreenManager.hpp"
 #include "io/CFileEx.hpp"
@@ -186,7 +187,7 @@ void CC_THISCALL S4R_ExtraCD_Destructor(addons::CExtraCD *self) { self->CExtraCD
 void CC_THISCALL S4R_ExtraCD_Construct(addons::CExtraCD *self)
 {
     uint8_t *bytes = reinterpret_cast<uint8_t *>(self);
-    *reinterpret_cast<uintptr_t *>(bytes) = 0x005DC2E0u;
+    *reinterpret_cast<uintptr_t *>(bytes) = EXE_ADDRESS(0x005DC2E0u);
     *reinterpret_cast<uint32_t *>(bytes + 4) = 0;
     bytes[8] = 0;
     bytes[9] = 0;

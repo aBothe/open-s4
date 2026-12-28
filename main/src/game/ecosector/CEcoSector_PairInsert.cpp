@@ -15,6 +15,7 @@
  *   There is no EH frame in either original.
  *   Callers: the CStorageBuildingRole and CTradingBuildingRole code calls 0x49B0D0 and 0x49AB10 (the casts there ignore the result).
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/EcoRangeDestroy.hpp"
@@ -32,9 +33,9 @@ struct PairCallees {
 };
 
 /* ownerKeyPairs (owner keys): 0x49FC70, 0x49EA10, 0x49E9D0 */
-const PairCallees kOwnerKeyCallees = {0x0049FC70u, 0x0049EA10u, 0x0049E9D0u};
+const PairCallees kOwnerKeyCallees = {EXE_ADDRESS(0x0049FC70u), EXE_ADDRESS(0x0049EA10u), EXE_ADDRESS(0x0049E9D0u)};
 /* ownerIdPairs (pairs): 0x49FC30, 0x49E910, 0x49E8D0 */
-const PairCallees kPairCallees = {0x0049FC30u, 0x0049E910u, 0x0049E8D0u};
+const PairCallees kPairCallees = {EXE_ADDRESS(0x0049FC30u), EXE_ADDRESS(0x0049E910u), EXE_ADDRESS(0x0049E8D0u)};
 
 using VectorCall3 = void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
 

@@ -9,6 +9,7 @@
 /*
  * CStateVictoryScreen.cpp - CStateVictoryScreen, the screen after a won mission (dialog 0xC)
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -33,7 +34,7 @@ CGameState *CC_CDECL CStateVictoryScreen::Create(int param) { return new CStateV
 CStateVictoryScreen::CStateVictoryScreen(int param)
 {
     /* the game's vtable 0x005DA578 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005DA578;
+    *(void **)this = (void *)EXE_ADDRESS(0x005DA578);
     ::GuiRefreshDialogCImage::StateKind() = param;
     SetGuiModeIfNeeded();
     Open();

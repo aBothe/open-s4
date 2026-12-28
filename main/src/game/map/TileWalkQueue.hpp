@@ -12,7 +12,7 @@ namespace game::map {
 class TileWalkQueue {
 public:
     /* the queue object at 0x903E10 */
-    static TileWalkQueue *Instance() { return reinterpret_cast<TileWalkQueue *>(0x00903E10u); }
+    static TileWalkQueue *Instance() { return reinterpret_cast<TileWalkQueue *>(EXE_ADDRESS(0x00903E10u)); }
 
     /* 0x51FAC0 (thiscall, no stack arguments; returns this in eax): the count byte at +0xC becomes zero and the 0x90 dwords
        from +0xD on become -1. */

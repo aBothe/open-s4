@@ -4,6 +4,7 @@
  * byte below 0xFE; the top mark is the last index that passes the second scan, plus 2. The second scan runs only while the index is
  * at most 0x3FFFD and stops at the address 0x8F3DFF. Bytes are compared unsigned (jae). The name is a guess from the two marks.
  */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "game/map/CTiling.hpp"
 
@@ -12,9 +13,9 @@ namespace game::map {
 void CTiling::FindWordPoolMarks()
 {
     constexpr uint8_t kFreeByteLimit = 0xFE;
-    constexpr uintptr_t kPoolHeadByte = 0x00873E09;
-    constexpr uintptr_t kPoolSecondScanStart = 0x00873E05;
-    constexpr uintptr_t kPoolScanEnd = 0x008F3DFF;
+    const uintptr_t kPoolHeadByte = EXE_ADDRESS(0x00873E09);
+    const uintptr_t kPoolSecondScanStart = EXE_ADDRESS(0x00873E05);
+    const uintptr_t kPoolScanEnd = EXE_ADDRESS(0x008F3DFF);
     constexpr int32_t kSecondScanLastIndex = 0x3FFFD;
 
     int32_t firstFreeMark = 2;

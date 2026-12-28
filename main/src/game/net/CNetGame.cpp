@@ -6,6 +6,7 @@
  */
 
 /* CNetGame.cpp - CNetGame (CNetGame.hpp): the front of the session at g_pNetGame */
+#include "engine/ExeImage.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CNetGame.hpp"
@@ -46,7 +47,7 @@ void CNetGame::SendTo(CEvn_Event *ev, uint8_t mask)
 uint32_t CNetGame::SendNetMessage(uint32_t type, uint32_t wParam, uint32_t lParam, uint32_t player)
 {
     if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
-        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(0x00664980u));
+        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00664980u)));
         entry->a = type;
         entry->b = player;
         entry->c = wParam;
@@ -72,7 +73,7 @@ uint32_t CNetGame::Send(engine::CEvn_Event *evBase)
 {
     engine::CEvn_Logic *const ev = reinterpret_cast<engine::CEvn_Logic *>(evBase);
     if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
-        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(0x00664980u));
+        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(EXE_ADDRESS(0x00664980u)));
         entry->a = ev->type;
         entry->b = ev->player;
         entry->c = ev->wParam;
@@ -118,7 +119,7 @@ void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
  *   0x5754C0  THISCALL (1 arg): the netgame.ini reader, 0x1A2C-byte frame with the module file name
  *   CMessageStacks::Construct (0x57DCF0) is rebuilt in CMessageStacks.cpp; CGameHost::SendMessagePairA (0x574680) and
  *   SendMessagePairB (0x5795E0) are rebuilt in CGameHost.cpp; Start calls them */
-#define CGameHost_LoadIni_Original   ((void (CC_THISCALL *)(void *, const char *))0x005754C0)
+#define CGameHost_LoadIni_Original   ((void (CC_THISCALL *)(void *, const char *))EXE_ADDRESS(0x005754C0))
 
 /* 0x57C730 - NetGame::Start: the host is made on first use, then the session is set up from the arguments.
  * Its C++ exception frame (the original's cleanup) is not reproduced: the helpers do not throw in these paths. */
