@@ -211,7 +211,8 @@ bool CC_CDECL CStateLobbyMultiplayerType::DialogProc(int event, int ctrl, int pa
 
 /* the copy of a global text into a new string: the allocator byte, then the characters (the original inlines the
  * std::string copy; the same copy is made with the MSVCP60 assign) */
-static msvc6::MsvcString *CopyGlobalText(msvc6::MsvcString *out, const msvc6::MsvcString *global)
+/* not inlined: inlined into a choice between two of the texts, the compiler chose between their offsets (checksplit.py) */
+__attribute__((noinline)) static msvc6::MsvcString *CopyGlobalText(msvc6::MsvcString *out, const msvc6::MsvcString *global)
 {
     out->allocator = global->allocator;
     out->ptr = nullptr;

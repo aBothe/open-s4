@@ -5,11 +5,16 @@
 $Repo   = (Resolve-Path "$PSScriptRoot\..\..").Path
 $Game   = $Repo
 while ($Game -and -not (Test-Path "$Game\Exe\S4_Main.exe")) { $Game = Split-Path $Game -Parent }
+# S4REBUILD_GAMEDIR: test another installation; with S4REBUILD_EXE=<exe name> another exe in its Exe folder (Gold+)
+if ($env:S4REBUILD_GAMEDIR) { $Game = $env:S4REBUILD_GAMEDIR }
 if (-not $Game) { throw "no game folder (Exe\S4_Main.exe) above $Repo" }
 $Exe    = "$Game\Exe"
 $Log    = "$Exe\S4Rebuild.log"
 $OutDir = "$Repo\build\test"
-if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory $OutDir | Out-Null }
+# its own output folder, so that Restore-Config never copies the config of one installation into the other
+if ($env:S4REBUILD_GAMEDIR) { $OutDir = "$Repo\build\test\other-game" }
+
+if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory $OutDir -Force | Out-Null }
 
 # buttons of the menus (800x600)
 $Buttons = @{
@@ -35,10 +40,10 @@ public static class User32 {
 "@
 }
 
-function Test-GameRunning { [bool](Get-Process S4_Main -ErrorAction SilentlyContinue) }
+function Test-GameRunning { [bool](Get-Process S4_Main* -ErrorAction SilentlyContinue) }
 
 function Get-GameProcess {
-    $p = Get-Process S4_Main -ErrorAction SilentlyContinue
+    $p = Get-Process S4_Main* -ErrorAction SilentlyContinue
     if (-not $p) { Write-Output "S4_Main is not running"; exit 2 }
     [S4Test.User32]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
     Start-Sleep -Milliseconds 200
@@ -71,7 +76,7 @@ function Restore-Config {
 
 # Close the game as a user would; kill only as a last resort.
 function Stop-Game {
-    $p = Get-Process S4_Main -ErrorAction SilentlyContinue
+    $p = Get-Process S4_Main* -ErrorAction SilentlyContinue
     if (-not $p) { return }
     $p.CloseMainWindow() | Out-Null
     if (-not $p.WaitForExit(20000)) { $p.Kill(); "game killed (did not close within 20 s)" } else { "game closed" }

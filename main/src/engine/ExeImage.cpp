@@ -18,6 +18,10 @@ constexpr uintptr_t kDataStart = 0x5C1000;       /* .rdata and .data, behind the
 /* gives every exe address a place inside the DLL (uninitialised, so it costs no file size); holds no data */
 uint8_t S4R_ExeImage[engine::kExeImageSize];
 
+/* lets tools/checksplit.py find the array in the linked DLL: a marker, then its address */
+extern "C" __attribute__((used)) const uintptr_t S4R_ExeImageMarker[3] = {0x45345253 /* "SR4E" */, 0x72616D6B /* "kmar" */,
+                                                                        reinterpret_cast<uintptr_t>(S4R_ExeImage)};
+
 extern "C" IMAGE_DOS_HEADER __ImageBase;
 
 namespace {

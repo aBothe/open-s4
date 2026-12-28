@@ -65,7 +65,7 @@ rem Compiler and linker flags
 rem -Wno-invalid-offsetof: the layout asserts use offsetof on classes with virtual functions (not standard-layout);
 rem the offsets are what the game uses, and the asserts still fail the build when they move.
 set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec ^
- -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
+ -fexceptions -fcxx-exceptions -fno-rtti -mllvm -disable-lsr -fno-vectorize -fno-slp-vectorize -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
  %S4R_DEFINES% -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
 rem The vendored Lua library (C): its own flags, warnings off; LUA_STATE_AT = the game's lua_state (README.S4R.md)
 set LUADIR=dependencies\lua-3.2.1
@@ -101,7 +101,9 @@ rem its version resource (launcher\dll.rc) holds the commit; build\generated is 
 :linkDll
 %ZIG% rc /:auto-includes none /i build\generated /fo build\obj\dll.res launcher\dll.rc || exit /b 1
 %ZIG% c++ %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp %XMLOBJECTS% %AUDIOOBJECTS% build\obj\dll.res ^
-    -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32
+    -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 -lole32 || exit /b 1
+rem no exe address may have lost its offset to an optimisation (Gold+ would read the wrong place)
+%PYTHON% -I tools\checksplit.py build\S4Rebuild.dll
 exit /b %ERRORLEVEL%
 
 rem ---------------------------------------------------------------------------------------------------------------------
