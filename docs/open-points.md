@@ -55,10 +55,10 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
 - **Sweep of 2026-12-28.** The 142 functions over 64 bytes were classified again (callers, data pointers, strings). The
   first pass called 36 of them game code. Of those, the ones that rebuilt code still calls by address were read in full by
   a second pass: all are MSVC6 STL instantiations (vector, deque, list and map members), so none was ported. The others
-  have only hooked callers or are reached only through library code, so they do not run from game code. Weak points: the
+  were not read a second time; by the caller scan their callers are hooked, library code or unwind funclets. Weak points: the
   classes come from haiku agents; a few entries stayed unsure (0x403BF0, 0x408F20, 0x478B80, 0x49F860, 0x5948E0); calls
   through registers are not seen by the caller scan.
-- **What rebuilt code still calls unhooked** (93 addresses): the STL members above, the XML and config map helpers, 50
+- **What rebuilt code still calls unhooked** (93 addresses): the STL members above, the XML and config map helpers, 34
   `atexit` destructor stubs of CSupplyPriorityVar, and a few stubs and compiler-generated destructors. The functions of
   64 bytes or less that nothing rebuilt calls were not re-checked.
 - Unhooked vtable slots: 17 slot functions. 16 are jump thunks (among them the CRT pure-virtual 0x5B037A). The 17th is
