@@ -1,7 +1,9 @@
 /* DllHooks.cpp - installs rebuilt functions into the engine DLLs the game imports */
+#include <stdlib.h>
 #include <string.h>
 #include "s4.h"
 #include "engine/DllHooks.hpp"
+#include "engine/ExeWipe.hpp"
 
 namespace engine {
 
@@ -76,6 +78,7 @@ bool InstallDllHooks(const char *dllName, uintptr_t imageBase, const DllHook *ho
         stubs = (unsigned char *)VirtualAlloc(NULL, (kStubSize + 1) * count, MEM_COMMIT | MEM_RESERVE,
                                               PAGE_EXECUTE_READWRITE);
     unsigned installed = 0;
+    uintptr_t *hooked = static_cast<uintptr_t *>(malloc(count * sizeof *hooked));
     for (unsigned i = 0; i < count; i++) {
         const DllHook &h = hooks[i];
         if (Skipped(h.tag, skip))
@@ -94,9 +97,15 @@ bool InstallDllHooks(const char *dllName, uintptr_t imageBase, const DllHook *ho
         memcpy(at + 1, &rel, 4);
         VirtualProtect(at, 5, old, &old);
         FlushInstructionCache(GetCurrentProcess(), at, 5);
+        if (hooked)
+            hooked[installed] = h.addr;
         installed++;
     }
     S4R_Log("%s hooks: %u of %u installed", dllName, installed, count);
+    /* GfxEngine has no start table: it wipes itself (GfxEngineHooks.cpp) */
+    if (hooked && skip[0] == '\0' && ExeWipe::Requested())
+        ExeWipe::WipeDll(dllName, hooked, installed);
+    free(hooked);
     return true;
 }
 

@@ -8338,11 +8338,10 @@ static void InstallHooks()
         }
     }
     unsigned ok = 0, skipped = 0, trapped = 0, unmapped = 0;
-    /* S4REBUILD_WIPE=1: the bodies of the rebuilt functions become int3 (docs/independence.md). Not with skipped
-       hooks, which run the original, and only for the build the function starts were taken from. */
-    char wipeFlag[8] = "";
-    const bool wipe = GetEnvironmentVariableA("S4REBUILD_WIPE", wipeFlag, sizeof wipeFlag) && wipeFlag[0] != '0' &&
-                      skip[0] == '\0' && engine::RunningExeBuild() == engine::ExeBuild::Reference;
+    /* S4REBUILD_WIPE=1: the exe's code becomes int3 except the hooks and the allow list (docs/independence.md). Not
+       with skipped hooks, which run the original, and only for the build the function starts were taken from. */
+    const bool wipe = engine::ExeWipe::Requested() && skip[0] == '\0' &&
+                      engine::RunningExeBuild() == engine::ExeBuild::Reference;
     static uintptr_t hooked[HOOK_COUNT];
     for (size_t i = 0; i < HOOK_COUNT; i++) {
         if (IsListed(skip, kHooks[i].name)) {
@@ -8377,7 +8376,7 @@ static void InstallHooks()
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
     if (wipe)
         S4R_Log("wipe test: %u bytes of the exe's code filled with int3",
-                engine::ExeWipe::WipeAll(hooked, ok, _stricmp(wipeFlag, "learn") == 0));
+                engine::ExeWipe::WipeExe(hooked, ok));
     if (engine::RunningExeBuild() == engine::ExeBuild::Mapped)
         S4R_Log("mapped exe build: %u hooks left out, %u address constants unresolved", unmapped,
                 (unsigned)engine::UnresolvedExeAddresses());
@@ -8430,8 +8429,9 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
         code != 0xE06D7363 &&
         /* an int3 inside GfxEngine's code: the wiped original code ran (S4REBUILD_GFXWIPE) */
         !(code == EXCEPTION_BREAKPOINT && reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress) - 0x18C01000u < 0x2F03Au) &&
-        /* an int3 inside the exe: a wiped function body ran (S4REBUILD_WIPE) */
-        !(code == EXCEPTION_BREAKPOINT && reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress) - 0x401000u < 0x1BF737u))
+        /* an int3 in code wiped by S4REBUILD_WIPE ran */
+        !(code == EXCEPTION_BREAKPOINT &&
+          engine::ExeWipe::Contains(reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress))))
         return EXCEPTION_CONTINUE_SEARCH;
     if (count++ >= 200)
         return EXCEPTION_CONTINUE_SEARCH;

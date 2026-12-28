@@ -104,4 +104,21 @@ What still runs original code of the exe (functions on the list):
 The first three rows are taken whole from the exe. The last two hold only what the test set reaches: a function on a path
 no test takes is wiped without being listed, so a run outside the set can still hit one. `learn` mode finds it.
 
-Still open: the game DLLs (GfxEngine and GuiEngine have their own partial wipes) and the data.
+### The engine DLLs
+
+`InstallDllHooks` wipes each hooked DLL the same way (`tools/dllstarts.py` writes `engine/versions/StartsDll.inc` from
+exports, relocations and calls). GfxEngine keeps its own wipe, which leaves only the import stubs and the CRT. The reduced
+test set passes. What the tests reach there and is therefore on the list includes **50 functions of game code that was
+never rebuilt**, mostly in EconomyAI (37), MapAccess (9, `MA_OpenMapFile` among them) and BB_Support (8). The entries
+marked `not rebuilt yet` in `Allow1516.inc` are the to-do list; the mark is mechanical (no import, thunk or STL trait), so
+some may turn out to be library code.
+
+Not trapped at all:
+
+| Module | Why |
+|---|---|
+| `SaveGameAccess.dll`, `RTComp.dll`, `Utility.dll`, `S4_BBGCClient.dll` | nothing in them is rebuilt |
+| `SoundEngine.dll` | not loaded: miniaudio replaces it (its wipe applies only when the original is used) |
+| `binkw32.dll`, `mss32.dll`, `DbgHelp.dll`, system DLLs | third party |
+
+The data is not trapped: that needs the constants and globals of point 5.

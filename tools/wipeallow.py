@@ -4,7 +4,7 @@ are not rebuilt and must stay, each with the reason.
 
 usage: wipeallow.py <S4_Main.exe 2.50.1516> <log of a run with S4REBUILD_WIPE=learn> ...
 
-Static initializers, import thunks and the C runtime are found from the exe itself. What else the logs show as reached
+Static initializers, import thunks and the C runtime are found from the exe itself; the engine DLLs share the list. What else the logs show as reached
 is listed by the region of the code it lies in; a function no rule covers is printed, to be ported or given a reason.
 """
 import bisect
@@ -83,6 +83,45 @@ for address in starts:
         entries[address] = "MSVC6 C runtime and unwind code"
 for address in hooks:
     entries.pop(address, None)
+
+
+def dll_entries():
+    """Reasons for what the logs show as reached in the engine DLLs, read from each function itself."""
+    with open(os.path.join(SOURCES, "engine", "versions", "StartsDll.inc")) as inc:
+        text = inc.read()
+    for short, name in re.findall(r'\{"(\w+)\.dll", kStarts(\w+),', text):
+        dll = pefile.PE(os.path.join(os.path.dirname(sys.argv[1]), short + ".dll"))
+        dll_base = dll.OPTIONAL_HEADER.ImageBase
+        code = dll.get_memory_mapped_image()
+        imports = {i.address: (i.name or b"").decode() for d in dll.DIRECTORY_ENTRY_IMPORT for i in d.imports}
+        entry_point = dll_base + dll.OPTIONAL_HEADER.AddressOfEntryPoint
+        array = re.search(r"kStarts%s\[\] = \{(.*?)\};" % name, text, re.S).group(1)
+        dll_starts = [int(x, 16) for x in re.findall(r"0x([0-9A-F]{8})", array)]
+        last = dll_base + dll.sections[0].VirtualAddress + dll.sections[0].Misc_VirtualSize
+        for index, address in enumerate(dll_starts):
+            if address not in reached:
+                continue
+            end = dll_starts[index + 1] if index + 1 < len(dll_starts) else last
+            body_of = list(disassembler.disasm(code[address - dll_base : end - dll_base], address))
+            called = []
+            for instruction in body_of:
+                slot = re.search(r"\[0x([0-9a-f]+)\]", instruction.op_str)
+                if slot and int(slot.group(1), 16) in imports:
+                    called.append(imports[int(slot.group(1), 16)])
+            if code[address - dll_base : address - dll_base + 2] == b"\xff\x25":
+                kind = "import thunk"
+            elif address >= entry_point - 0x200:
+                kind = "C runtime"
+            elif any("@std@@" in symbol for symbol in called):
+                kind = "STL code"
+            elif end - address <= 16:
+                kind = "thunk or stub"
+            else:
+                kind = "game code not rebuilt yet"
+            yield address, "%s.dll: %s" % (short, kind)
+
+
+entries.update(dll_entries())
 for reason, addresses in REASONS.items():
     for address in (int(x, 16) for x in addresses.split()):
         if address in reached and address not in hooks:
