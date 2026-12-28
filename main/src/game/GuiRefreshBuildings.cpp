@@ -29,7 +29,7 @@ constexpr uint8_t kFreeCountTypeB = 0x29;
 constexpr uint8_t kFreeCountTypeC = 0x2A;
 
 /* 0x660A44 = "+%u" (read-only data): the count 0x794657 when it is above 0 */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44)); }
+const char *PlusUnsignedFormat() { return "+%u"; }
 
 } /* namespace */
 

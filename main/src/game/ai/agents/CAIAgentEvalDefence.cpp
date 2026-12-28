@@ -23,7 +23,7 @@ using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentEvalDefence;
 
 #define AI_VTABLE_CAIAGENTEVALDEFENCE ((const void *)EXE_ADDRESS(0x005F5D40))
-static inline const char * AiEvaldefName() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E93C)); } /* 'defence evaluation' */
+static inline const char * AiEvaldefName() { return "defence evaluation"; } /* 'defence evaluation' */
 
 /* the tags of the defence part, after the base's part (the original's values) */
 #define AI_EVALDEF_TAG_BEGIN   0xA59F5000u   /* before the one-value index */

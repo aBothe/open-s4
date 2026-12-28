@@ -86,11 +86,11 @@ constexpr int32_t kEyeCatcherControls[12][2] = {
 
 /* the format texts of the read-only data, named by their use (the text itself is in the comment) */
 /* 0x660A44 = "+%u": the second value of a row */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44)); }
+const char *PlusUnsignedFormat() { return "+%u"; }
 /* 0x660A48 = "%u%%": the value of a slider of dialog 0x2E */
-const char *UnsignedPercentFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A48)); }
+const char *UnsignedPercentFormat() { return "%u%%"; }
 /* 0x661778 = "0%": the reset text of two labels of dialog 1 */
-const char *ZeroPercentText() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00661778)); }
+const char *ZeroPercentText() { return "0%"; }
 
 /* the extra text of dialog 0x23 (the pointer at 0x7B4400, NULL when there is none); the name is by use only */
 

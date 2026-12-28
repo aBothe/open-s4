@@ -144,3 +144,16 @@ Not trapped at all:
 | `binkw32.dll`, `mss32.dll`, `DbgHelp.dll`, system DLLs | third party |
 
 The data is not trapped: that needs the constants and globals of point 5.
+
+## Constants in the code (point 5, first step)
+
+About 220 format strings, names, file names and keys that are identical in 1516 and 1508 are now string literals.
+Strings that differ between the two stay read from the exe. Matching text alone does not make a replacement safe; two
+traps broke it, both found only by a save and load round trip:
+
+- an address that is the start of a table (`LogoExtensions()`: 5-byte entries up to an empty one, and the month names of
+  the save date), where a literal keeps the first entry only;
+- a string compared by pointer (`CMapObjectMgr` recognises its own trace line by the format address).
+
+Open: the remaining constants (numbers, tables), and all globals.
+

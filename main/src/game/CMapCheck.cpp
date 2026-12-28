@@ -12,7 +12,7 @@ inline const uint32_t &SeedKeyWordA2() { return *reinterpret_cast<const uint32_t
 inline const uint32_t &SeedKeyWordB1() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065D514)); }
 inline const uint32_t &SeedKeyWordB2() { return *reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065D518)); }
 /* the text "ao_settle1" that record 1 gets */
-inline const char *SeedTextAoSettle1() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065D508)); }
+inline const char *SeedTextAoSettle1() { return "ao_settle1"; }
 /* the table of 16-byte records at 0x65D520 (record 2 is the zeroed end) */
 inline CMapCheck::Record *TableRecords() { return reinterpret_cast<CMapCheck::Record *>(EXE_ADDRESS(0x0065D520)); }
 

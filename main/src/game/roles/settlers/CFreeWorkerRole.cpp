@@ -44,7 +44,7 @@
 /* the global of slot 0 (the owner is not known) */
 
 /* the trace of an unknown event (0x44B2D9 path, the event type as %u) */
-#define FREE_WORKER_TEXT_UNKNOWN_EVENT  ((const char *)EXE_ADDRESS(0x006299C4))
+#define FREE_WORKER_TEXT_UNKNOWN_EVENT  ("ConvertEventIntoGoal FreeWorkerRole - unknown event %u")
 
 /* original functions still called */
 
@@ -530,9 +530,9 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
 namespace {
 
 /* the trace of the logic step's default (0x44B03A; the text at 0x62992C) */
-#define FREE_WORKER_TEXT_UNKNOWN_TASK  ((const char *)EXE_ADDRESS(0x0062992C))
+#define FREE_WORKER_TEXT_UNKNOWN_TASK  ("FreeWorkerJob - TakeJob unknown task")
 /* the trace of a working entity that differs from the stored one (0x44AD74 path; the text at 0x629954: settler type, race, entity) */
-#define FREE_WORKER_TEXT_ENTITY_DIFFERS ((const char *)EXE_ADDRESS(0x00629954))
+#define FREE_WORKER_TEXT_ENTITY_DIFFERS ("Freeworkerrole: Working entity differs from stored entity! Should not happen! Settler %u, Race %u, Entity %u")
 
 /* the walk of the logic step (0x44AE57, the tail of states 10, 14, 19): WalkSettler (0x479FD0) to pos with flags, then the state
    becomes 6, the settler's action becomes Walk (5), and the base step (virtual slot 4) runs */

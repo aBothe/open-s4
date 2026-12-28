@@ -16,8 +16,8 @@
 using game::CTextScroller;
 
 #define mbs_ninc ((char *(CC_CDECL *)(const char *, size_t))crt_mbsninc)
-#define STR_LF   ((const char *)EXE_ADDRESS(0x0064EC4C)) /* "\n" */
-#define STR_CR   ((const char *)EXE_ADDRESS(0x00661998)) /* "\r" */
+#define STR_LF   ("\n") /* "\n" */
+#define STR_CR   ("\r") /* "\r" */
 
 static_assert(sizeof(CTextScroller) == 0x7F0, "CTextScroller layout");
 static_assert(offsetof(CTextScroller, count) == 0x7D0, "CTextScroller layout");

@@ -58,7 +58,7 @@ using game::simulation::CObjectList;
 /* original functions still called (their stack cleanup as in the disassembly) */
 
 #define SLAVE_VTABLE       EXE_ADDRESS(0x005C9504)   /* the vtable the constructor stores (the object's +0x00) */
-#define SLAVE_TEXT_FREEING ((const char *)EXE_ADDRESS(0x0062BF60))  /* "SlaveRole: Freeing %i from %i" */
+#define SLAVE_TEXT_FREEING ("SlaveRole: Freeing %i from %i")  /* "SlaveRole: Freeing %i from %i" */
 
 #define SLAVE_WALK_NOTHING 0xFFFFFFFF   /* the -1 of the constructor and Reset (+0x2C, +0x30) */
 
@@ -370,7 +370,7 @@ void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
 #define SLAVE_TICKS_WAIT         0x1F  /* the object task of a waiting settler (RegisterForLogicUpdate) */
 #define SLAVE_TICKS_IDLE         1
 #define SLAVE_VT_RECORD_CLEAN   19    /* slot 19 of the record at a building target's +0x58: two arguments (target, settler id) */
-#define SLAVE_TEXT_TASK_UNKNOWN ((const char *)EXE_ADDRESS(0x0062BF18))  /* "SlaveRole - TakeJob unknown task" */
+#define SLAVE_TEXT_TASK_UNKNOWN ("SlaveRole - TakeJob unknown task")  /* "SlaveRole - TakeJob unknown task" */
 #define SLAVE_NEAR_DISTANCE     4     /* a flying entity at this hex distance or more is not taken */
 
 /* 0x45A600 (thiscall, one argument: the settler; ret 4): slot 10, the logic step of the slave. The settler's cursor (the

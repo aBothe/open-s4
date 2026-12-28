@@ -117,6 +117,6 @@ void CC_CDECL S4R_StaticString_5326F0(void)
  * listing stores the top byte of the saved ecx as the allocator byte; it is written as the empty allocator (0). */
 void CC_CDECL S4R_StaticString_532600(void)
 {
-    msvc6::InitMsvcStringFromLiteral(util::StaticStringAt(EXE_ADDRESS(0x00A0A520)), reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A58)));
+    msvc6::InitMsvcStringFromLiteral(util::StaticStringAt(EXE_ADDRESS(0x00A0A520)), "Snd\\Campaign\\ao_picture%1i.mp3");
     S4R_NO_TAIL_JUMP();
 }

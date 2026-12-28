@@ -66,7 +66,7 @@ using game::tasks::CEntityEvent;
 namespace game::simulation {
 
 #define CBUILDING_VTBL        ((void *)EXE_ADDRESS(0x005C464C))     /* CBuilding */
-#define BUILDING_TRACE_FORMAT ((const char *)EXE_ADDRESS(0x006281A0)) /* "CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)" */
+#define BUILDING_TRACE_FORMAT ("CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)") /* "CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)" */
 
 namespace {
 

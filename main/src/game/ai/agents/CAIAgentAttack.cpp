@@ -28,7 +28,7 @@ using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentAttack;
 
 #define AI_VTABLE_CAIAGENTATTACK ((const void *)EXE_ADDRESS(0x005F5A94))
-static const char *AttackName() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E560)); } /* 'attack' */
+static const char *AttackName() { return "attack"; } /* 'attack' */
 
 /* the tags of the attack part, after the base's part (the original's values) */
 #define AI_ATTACK_TAG_BEGIN  0xA59F4000u   /* before the one-value index (the state) */

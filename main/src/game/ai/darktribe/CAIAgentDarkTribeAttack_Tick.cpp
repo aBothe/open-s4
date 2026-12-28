@@ -44,20 +44,20 @@ using game::ai::taskforce::CAITaskForce;
 namespace game::ai::darktribe {
 
 /* the trace texts of the transitions (the original's strings; the argument is the player index) */
-#define AI_DT_ATTACK_TRACE_IDLE_CHECK       ((const char *)EXE_ADDRESS(0x0065E4D0))  /* 'DarkAttack %i: IDLE -> CHECK' */
-#define AI_DT_ATTACK_TRACE_MK_CHECK_WAIT    ((const char *)EXE_ADDRESS(0x0065E4AC))  /* 'DarkAttack %i: MK: CHECK -> WAIT' */
-#define AI_DT_ATTACK_TRACE_CHECK_WAIT       ((const char *)EXE_ADDRESS(0x0065E48C))  /* 'DarkAttack %i: CHECK -> WAIT' */
-#define AI_DT_ATTACK_TRACE_CHECK_ABORTED    ((const char *)EXE_ADDRESS(0x0065E468))  /* 'DarkAttack %i: CHECK aborted attack' */
-#define AI_DT_ATTACK_TRACE_MK_WAIT_INIT     ((const char *)EXE_ADDRESS(0x0065E440))  /* 'DarkAttack %i: MK: WAIT -> INIT_ATTACK' */
-#define AI_DT_ATTACK_TRACE_WAIT_ATTACK      ((const char *)EXE_ADDRESS(0x0065E420))  /* 'DarkAttack %i: WAIT -> ATTACK' */
-#define AI_DT_ATTACK_TRACE_WAIT_ABORTED     ((const char *)EXE_ADDRESS(0x0065E3FC))  /* 'DarkAttack %i: WAIT aborted attack' */
-#define AI_DT_ATTACK_TRACE_MK_INIT_ATTACK   ((const char *)EXE_ADDRESS(0x0065E3D0))  /* 'DarkAttack %i: MK: INIT_ATTACK -> ATTACK' */
-#define AI_DT_ATTACK_TRACE_MK_ATTACK_WAIT   ((const char *)EXE_ADDRESS(0x0065E3A0))  /* 'DarkAttack %i: MK: ATTACK -> WAIT_FOR_RETURN' */
-#define AI_DT_ATTACK_TRACE_ATTACK_RETURN    ((const char *)EXE_ADDRESS(0x0065E380))  /* 'DarkAttack %i: ATTACK -> RETURN' */
-#define AI_DT_ATTACK_TRACE_MK_WAIT_RETURN   ((const char *)EXE_ADDRESS(0x0065E350))  /* 'DarkAttack %i: MK: WAIT_FOR_RETURN -> RETURN' */
-#define AI_DT_ATTACK_TRACE_WAIT_RETURN_FOOT ((const char *)EXE_ADDRESS(0x0065E320))  /* 'DarkAttack %i: WAIT_FOR_RETURN -> RETURN - FOOT' */
-#define AI_DT_ATTACK_TRACE_MK_FINISHED      ((const char *)EXE_ADDRESS(0x0065E2FC))  /* 'DarkAttack %i: MK: Finished Attack' */
-#define AI_DT_ATTACK_TRACE_FINISHED_FOOT    ((const char *)EXE_ADDRESS(0x0065E2D4))  /* 'DarkAttack %i: Finished Attack - FOOT' */
+#define AI_DT_ATTACK_TRACE_IDLE_CHECK       ("DarkAttack %i: IDLE -> CHECK")  /* 'DarkAttack %i: IDLE -> CHECK' */
+#define AI_DT_ATTACK_TRACE_MK_CHECK_WAIT    ("DarkAttack %i: MK: CHECK -> WAIT")  /* 'DarkAttack %i: MK: CHECK -> WAIT' */
+#define AI_DT_ATTACK_TRACE_CHECK_WAIT       ("DarkAttack %i: CHECK -> WAIT")  /* 'DarkAttack %i: CHECK -> WAIT' */
+#define AI_DT_ATTACK_TRACE_CHECK_ABORTED    ("DarkAttack %i: CHECK aborted attack")  /* 'DarkAttack %i: CHECK aborted attack' */
+#define AI_DT_ATTACK_TRACE_MK_WAIT_INIT     ("DarkAttack %i: MK: WAIT -> INIT_ATTACK")  /* 'DarkAttack %i: MK: WAIT -> INIT_ATTACK' */
+#define AI_DT_ATTACK_TRACE_WAIT_ATTACK      ("DarkAttack %i: WAIT -> ATTACK")  /* 'DarkAttack %i: WAIT -> ATTACK' */
+#define AI_DT_ATTACK_TRACE_WAIT_ABORTED     ("DarkAttack %i: WAIT aborted attack")  /* 'DarkAttack %i: WAIT aborted attack' */
+#define AI_DT_ATTACK_TRACE_MK_INIT_ATTACK   ("DarkAttack %i: MK: INIT_ATTACK -> ATTACK")  /* 'DarkAttack %i: MK: INIT_ATTACK -> ATTACK' */
+#define AI_DT_ATTACK_TRACE_MK_ATTACK_WAIT   ("DarkAttack %i: MK: ATTACK -> WAIT_FOR_RETURN")  /* 'DarkAttack %i: MK: ATTACK -> WAIT_FOR_RETURN' */
+#define AI_DT_ATTACK_TRACE_ATTACK_RETURN    ("DarkAttack %i: ATTACK -> RETURN")  /* 'DarkAttack %i: ATTACK -> RETURN' */
+#define AI_DT_ATTACK_TRACE_MK_WAIT_RETURN   ("DarkAttack %i: MK: WAIT_FOR_RETURN -> RETURN")  /* 'DarkAttack %i: MK: WAIT_FOR_RETURN -> RETURN' */
+#define AI_DT_ATTACK_TRACE_WAIT_RETURN_FOOT ("DarkAttack %i: WAIT_FOR_RETURN -> RETURN - FOOT")  /* 'DarkAttack %i: WAIT_FOR_RETURN -> RETURN - FOOT' */
+#define AI_DT_ATTACK_TRACE_MK_FINISHED      ("DarkAttack %i: MK: Finished Attack")  /* 'DarkAttack %i: MK: Finished Attack' */
+#define AI_DT_ATTACK_TRACE_FINISHED_FOOT    ("DarkAttack %i: Finished Attack - FOOT")  /* 'DarkAttack %i: Finished Attack - FOOT' */
 
 #define AI_DT_ATTACK_STATE_IDLE           0
 #define AI_DT_ATTACK_STATE_CHECK          1

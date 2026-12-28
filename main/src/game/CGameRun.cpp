@@ -538,7 +538,7 @@ bool CC_CDECL S4R_GameRun_Run()
     {
         unsigned counter = CGameType::Current()->random.counter, tick = static_cast<unsigned>(CGameType::Current()->tick), seed = CGameType::Current()->random.seed;
         if (STraceEntry *e = util::CTraceRing::Instance().Next()) {
-            e->format = (const char *)EXE_ADDRESS(0x00654C14); /* "==> GameRun::Run(): tick %u, seed 0x%08x, counter %u" */
+            e->format = "==> GameRun::Run(): tick %u, seed 0x%08x, counter %u"; /* "==> GameRun::Run(): tick %u, seed 0x%08x, counter %u" */
             e->a      = tick;
             e->b      = seed;
             e->c      = counter;
@@ -548,25 +548,25 @@ bool CC_CDECL S4R_GameRun_Run()
        switch between the rebuilt and the original code */
     S4R_UpdateCamera(); /* 0x4E4BD0 */
     S4R_CheckPlayTimeReminder(); /* 0x4CAF90 */
-    Trace((const char *)EXE_ADDRESS(0x00654BE4)); /* "--> Logic::Update()" */
+    Trace("--> Logic::Update(): seed 0x%08x, counter %u"); /* "--> Logic::Update()" */
     S4R_CLogic_Update(CLogic::Current()); /* 0x4B2860 */
-    Trace((const char *)EXE_ADDRESS(0x00654BB8)); /* "--> AI::Update()" */
+    Trace("--> AI::Update(): seed 0x%08x, counter %u"); /* "--> AI::Update()" */
     game::ai::CAIMain::Current()->Update(); /* 0x50AFC0, the AI manager's slot 6 */
-    Trace((const char *)EXE_ADDRESS(0x00654B88)); /* "--> Tiling::Update()" */
+    Trace("--> Tiling::Update(): seed 0x%08x, counter %u"); /* "--> Tiling::Update()" */
     game::map::CTiling::Tick();
-    Trace((const char *)EXE_ADDRESS(0x00654B58)); /* "--> Script::Update()" */
+    Trace("--> Script::Update(): seed 0x%08x, counter %u"); /* "--> Script::Update()" */
     CGameScriptManager::OfGameRun()->Update(static_cast<unsigned>(CGameType::Current()->tick));
-    Trace((const char *)EXE_ADDRESS(0x00654B28)); /* "--> Animal::Update()" */
+    Trace("--> Animal::Update(): seed 0x%08x, counter %u"); /* "--> Animal::Update()" */
     game::animals::CAnimalManager::Instance().Update(); /* 0x415E80 */
-    Trace((const char *)EXE_ADDRESS(0x00654AF8)); /* "--> Sound::Update()" */
+    Trace("--> Sound::Update(): seed 0x%08x, counter %u"); /* "--> Sound::Update()" */
     resources::CSoundManager::Current()->Update(); /* CSoundManager.cpp */
-    Trace((const char *)EXE_ADDRESS(0x00654AC4)); /* "--> EcoSector::Update()" */
+    Trace("--> EcoSector::Update(): seed 0x%08x, counter %u"); /* "--> EcoSector::Update()" */
     game::ecosector::CEcoSectorManager::Instance().Update();
-    Trace((const char *)EXE_ADDRESS(0x00654A94)); /* "--> Minimap::Update()" */
+    Trace("--> Minimap::Update(): seed 0x%08x, counter %u"); /* "--> Minimap::Update()" */
     S4R_UpdatePlayerColors(); /* 0x4F0BC0 */
-    Trace((const char *)EXE_ADDRESS(0x00654A60)); /* "--> Statistic::Update()" */
+    Trace("--> Statistic::Update(): seed 0x%08x, counter %u"); /* "--> Statistic::Update()" */
     S4R_Statistic_Update((char *)&CStatistic::Instance());
-    Trace((const char *)EXE_ADDRESS(0x00654A2C)); /* "--> End of CGameRun::Run()" */
+    Trace("--> End of CGameRun::Run(): seed 0x%08x, counter %u"); /* "--> End of CGameRun::Run()" */
     TraceSeed();
     util::SoldierWatchTick(); /* TEST ONLY: debug watch, active only with S4REBUILD_WATCH=1 */
     return true;
@@ -595,7 +595,7 @@ bool CC_CDECL S4R_GameRun_Run()
 bool CC_CDECL S4R_GameRun_Exit()
 {
     if (STraceEntry *e = util::CTraceRing::Instance().Next())
-        e->format = (const char *)EXE_ADDRESS(0x00654C4C); /* "==> CGameRun::Exit()..." */
+        e->format = "==> CGameRun::Exit()..."; /* "==> CGameRun::Exit()..." */
     util::CTraceRing::Instance().Stop();
     util::CTraceRing::Evaluation().Stop();
 

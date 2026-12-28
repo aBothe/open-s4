@@ -106,7 +106,7 @@ const StatEntry *StatEntries() { return reinterpret_cast<const StatEntry *>(EXE_
 /* the busy flag of the refresh (0xA094F4): 1 while the refresh runs; the dispatcher writes it too */
 
 /* 0x660A44 = "+%u" (read-only data): a positive count */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44)); }
+const char *PlusUnsignedFormat() { return "+%u"; }
 
 } /* namespace */
 

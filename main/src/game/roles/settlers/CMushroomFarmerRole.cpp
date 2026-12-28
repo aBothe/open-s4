@@ -38,8 +38,8 @@
 using game::simulation::CObjectList;
 
 /* the trace of the logic step's default branch (0x629F98) */
-static inline const char * MushroomTextTakejobUnknown() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629F98)); }
-static inline const char * TextMushroomUpdateUnknown() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629F6C)); }
+static inline const char * MushroomTextTakejobUnknown() { return "MushroomFarmerRole - TakeJob unknown task"; }
+static inline const char * TextMushroomUpdateUnknown() { return "MushroomfarmerRole - Update unknown task"; }
 
 #define MUSHROOM_STATE_AT_END   0x11       /* the role state set by the queue step when the list has no next entry */
 

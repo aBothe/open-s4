@@ -42,8 +42,8 @@ constexpr unsigned kMessageLogicType = 0x1CC;
 constexpr unsigned kMessageEventType = 0x260;
 
 /* the format "%u%%" (0x660A48) and "%u" (0x62CC14) */
-const char *PercentFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A48)); }
-const char *UnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0062CC14)); }
+const char *PercentFormat() { return "%u%%"; }
+const char *UnsignedFormat() { return "%u"; }
 
 /* the pending flag (0xA094FF): sends the two messages before the button is disabled */
 /* the select flag (0xA09500): set by the percent rows, selects control 0x5A4 when set */

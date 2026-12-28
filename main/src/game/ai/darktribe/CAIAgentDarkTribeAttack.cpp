@@ -30,7 +30,7 @@ using game::ai::darktribe::CAIAgentDarkTribeAttack;
 namespace game::ai::darktribe {
 
 #define AI_VTABLE_DARKTRIBEATTACK ((const void *)EXE_ADDRESS(0x005F58A4))
-static const char *DarkTribeAttackName() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E2C8)); } /* 'dark attack' */
+static const char *DarkTribeAttackName() { return "dark attack"; } /* 'dark attack' */
 
 /* the tags of the attack part, after the base's part (the original's values; Load expects them in this order) */
 #define AI_DT_ATTACK_TAG_BEGIN  0xA59F1000u   /* before the version (1 or 2) */

@@ -49,7 +49,7 @@ int32_t RecordValue(int k) { return GAME_VAR(int32_t, kRecordBase + 4 + 12 * k);
 uint8_t RecordPercent(int k) { return GAME_VAR(uint8_t, kRecordBase + 8 + 12 * k); }
 
 /* the format "%u%%" of the percent texts (the string at 0x660A48) */
-const char *PercentFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A48)); }
+const char *PercentFormat() { return "%u%%"; }
 
 /* the value of one record case: the slot keeps the value, the value text goes on valueCtrl, the slider image and position are
    set on slider, and the text textId shows the percent as "%u%%" (the order of the listing) */

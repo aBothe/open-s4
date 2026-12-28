@@ -38,7 +38,7 @@ int CObjectList::AllocId()
                 SearchStart() = i;
                 util::STraceEntry *e = util::CTraceRing::Instance().Next();
                 if (e != 0) {
-                    e->format = (const char *)EXE_ADDRESS(0x0062C998); /* "CMapObjectMgr::GetFreeSlot() : Next free slot %d" */
+                    e->format = "CMapObjectMgr::GetFreeSlot(): New free slot %i"; /* "CMapObjectMgr::GetFreeSlot() : Next free slot %d" */
                     e->a = (unsigned)i;
                 }
                 return i;
@@ -48,7 +48,7 @@ int CObjectList::AllocId()
     SearchStart() = 0xFFFF;
     util::STraceEntry *e = util::CTraceRing::Instance().Next();
     if (e != 0)
-        e->format = (const char *)EXE_ADDRESS(0x0062C9C8); /* "CMapObjectMgr::GetFreeSlot() : No free slot" */
+        e->format = "CMapObjectMgr::GetFreeSlot(): No new free slot"; /* "CMapObjectMgr::GetFreeSlot() : No free slot" */
     return -1;
 }
 

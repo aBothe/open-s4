@@ -190,14 +190,14 @@ CGameHost *CGameHost::Construct(bool async)
     if (deliverAsync) {
         engine = CreateEngine();
         if (!engine) {
-            BBSupportTracePrint(3, reinterpret_cast<const char *>(EXE_ADDRESS(0x00661A34)));
+            BBSupportTracePrint(3, "GameHost.cpp: Error initializing Network!");
             refusesStart = 1;
             return this;
         }
         if (static_cast<game::net::CSimpleNet *>(engine)->CallReturnByteCC()) {
             MsvcString text;
             MsvcString *const r = static_cast<game::net::CSimpleNet *>(engine)->CallCopyBufferTo(&text);
-            BBSupportTracePrintF(3, reinterpret_cast<const char *>(EXE_ADDRESS(0x00661A20)),
+            BBSupportTracePrintF(3, "GameHost.cpp: %s!",
                                  r->ptr ? r->ptr : msvc6::StringOps<char>::Nullstr());
             text.Free();
             refusesStart = 1;
@@ -223,7 +223,7 @@ bool CGameHost::Poll()
     if (!static_cast<game::net::CSimpleNet *>(engine)->CallPollNodes()) {
         MsvcString text;
         MsvcString *const r = static_cast<game::net::CSimpleNet *>(engine)->CallCopyBufferTo(&text);
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00661A20)), r->ptr ? r->ptr : msvc6::StringOps<char>::Nullstr());
+        S4R_Trace("GameHost.cpp: %s!", r->ptr ? r->ptr : msvc6::StringOps<char>::Nullstr());
         text.Free();
     }
 
@@ -269,7 +269,7 @@ bool CGameHost::Poll()
             S4R_ListDispatch(sendTarget, 0x415u, 1);
             const uint32_t retries = loginRetries + 1;
             loginRetries           = retries;
-            S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00661B70)));
+            S4R_Trace("GameHost.cpp: Resending login after lobby request!");
             loginStamp = Now();
             if (loginRetries > static_cast<uint32_t>(LoginTimeoutMs() / 1000)) {
                 GameState state = {&::game::states::menus::CStateMessageBox::Create, 0x968};
@@ -297,7 +297,7 @@ bool CGameHost::Poll()
             const uint32_t now     = Now();
             start                  = notReadyStamp + timeout < now;
             if (start)
-                S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00661B1C)));
+                S4R_Trace("GameHost.cpp: One or more clients r not ready for game. Starting it due to timeout!");
         }
         if (start)
             S4R_ListDispatch(sendTarget, 0x3F7u, 0);
@@ -308,7 +308,7 @@ bool CGameHost::Poll()
         const uint32_t timeout = StartTickTimeoutMs();
         const uint32_t now     = Now();
         if (startTickStamp + timeout < now) {
-            S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00661AD0)));
+            S4R_Trace("GameHost.cpp: No start tick signal from host got. Starting due to timeout!");
             S4R_ListDispatch(sendTarget, 0x3FBu, 0);
         }
     }
@@ -318,7 +318,7 @@ bool CGameHost::Poll()
         const uint32_t timeout = LobbyMissingTimeoutMs();
         const uint32_t now     = Now();
         if (timeout + lobbyMissingStamp < now) {
-            S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00661A7C)));
+            S4R_Trace("GameHost.cpp: One or more clients missing after lobby. Initing game due to timeout!");
             S4R_ListDispatch(sendTarget, 0x3F6u, 0);
         }
     }
@@ -515,7 +515,7 @@ void CGameHost::CheckLobbyTimeouts()
             continue;
         const unsigned address = c->address;
         const char    *name    = static_cast<game::net::CSimpleNet *>(engine)->CallStoreAddressAndConvert(address);
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00661C04)), i, name);
+        S4R_Trace("GameHost.cpp: Client %d with IP %s removed from lobby due to timeout!", i, name);
         static_cast<game::net::CSimpleNet *>(engine)->CallRemoveMessagesForAddress(address);
         S4R_CGameSettings_ClaimSlot(static_cast<int32_t>(address), -1);
         clients->Remove(address);
@@ -550,7 +550,7 @@ void CGameHost::WaitForPlayers(uint32_t mask)
             continue;
         }
         if (static_cast<int32_t>(KickTimeoutMs() + stamp) < static_cast<int32_t>(now)) {
-            S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00664188)), i);
+            S4R_Trace("GameHost.cpp: Kicking player index#%d!", i);
             const unsigned addr = static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]);
             int            p    = 1;
             for (; p <= game::CPlayerManager::NumPlayers(); p++)
@@ -575,7 +575,7 @@ void CGameHost::WaitForPlayers(uint32_t mask)
                 continue;
             if (waitStamp && waitStamp + WaitNoticeRepeatMs() >= now)
                 continue;
-            S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x00664158)), i);
+            S4R_Trace("CGameHost.cpp: Waiting for Player index#%d !", i);
             waitStamp = now;
             MsvcWString        first, second;
             const MsvcWString *a  = S4R_CGameSettings_PlayerName(game::CGameSettings::Current(), &first, static_cast<int>(i));

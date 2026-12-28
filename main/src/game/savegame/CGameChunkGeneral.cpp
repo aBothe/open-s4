@@ -226,7 +226,7 @@ uint32_t CGameChunkGeneral::Load(void *s)
     }
     if (version < 1 || version > 8) {
         /* the original's error: the log line (3, 0x62675C), then the exception object (its vptr 0x5C1B88) thrown */
-        BBSupportTracePrintF(3, reinterpret_cast<const char *>(EXE_ADDRESS(0x0062675C)));
+        BBSupportTracePrintF(3, "Defect CGameChunkGeneral data!");
         alignas(8) uint8_t exception[0x10] = {};
         reinterpret_cast<CS4InvalidMapException *>(exception)->SetVtableOnlyReturnThis();
         msvc6::CxxThrowException(exception,

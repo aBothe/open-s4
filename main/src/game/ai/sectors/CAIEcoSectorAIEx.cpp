@@ -35,8 +35,8 @@ static inline const uint32_t kEcoPoolBase = EXE_ADDRESS(0x007D2938u);
 #define AI_ECO_POOL_OBJECT  48
 
 /* the trace lines of Execute (the original's texts, in the sync ring) */
-const char *const kBeforeExecuteFormat = reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EABC));
-const char *const kAfterExecuteFormat = reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EA88));
+const char *const kBeforeExecuteFormat = "Before IAIEcoSectorAI->Execute(): eco-sector %u, rand counter %u";
+const char *const kAfterExecuteFormat = "After IAIEcoSectorAI->Execute(): rand counter %u";
 
 /* the trace line before the run: the format, the sector and the random counter (the entry is skipped when tracing is off) */
 void TraceBefore(const CAIEcoSectorAIEx *self, uint32_t counter)

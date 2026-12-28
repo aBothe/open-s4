@@ -49,15 +49,15 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
-static inline const char * TextUnknownEvent() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629F0C)); } /* "ConvertEventIntoGoal HunterRole - unknown event %u" */
-static inline const char * TextGatherSent() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629ED4)); } /* "HunterRole: GATHER was sent to Hunter %d for Entity %d" */
-static inline const char * TextUpdateUnknownTask() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629E90)); } /* "HunterJob - Update unknown task" (ReduceFrame) */
-static inline const char * TextTakejobUnknownTask() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629EB0)); } /* "HunterJob - TakeJob unknown task" (LogicStep) */
-static inline const char * TextOutOfSector() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629E50)); } /* "HunterRole: Animal went out of our economy sector. Going home!" */
-static inline const char * TextTookAnimal() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629E24)); } /* "HunterRole: Hunter %d took animal entity %d" */
-static inline const char * TextMissedAnimal() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629DF0)); } /* "HunterRole: Hunter %d missed animal %d. Going home!" */
-static inline const char * TextKilledAnimal() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629DB8)); } /* "HunterRole: Hunter %d killed animal %d. Harvesting..." */
-static inline const char * TextNoChaseTarget() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00629D64)); } /* "No more animal in chasing mode! This may not happen! ..." (HasChaseTarget) */
+static inline const char * TextUnknownEvent() { return "ConvertEventIntoGoal HunterRole - unknown event %u"; } /* "ConvertEventIntoGoal HunterRole - unknown event %u" */
+static inline const char * TextGatherSent() { return "HunterRole: GATHER was sent to Hunter %d for Entity %d"; } /* "HunterRole: GATHER was sent to Hunter %d for Entity %d" */
+static inline const char * TextUpdateUnknownTask() { return "HunterJob - Update unknown task"; } /* "HunterJob - Update unknown task" (ReduceFrame) */
+static inline const char * TextTakejobUnknownTask() { return "HunterJob - TakeJob unknown task"; } /* "HunterJob - TakeJob unknown task" (LogicStep) */
+static inline const char * TextOutOfSector() { return "HunterRole: Animal went out of our economy sector. Going home!"; } /* "HunterRole: Animal went out of our economy sector. Going home!" */
+static inline const char * TextTookAnimal() { return "HunterRole: Hunter %d took animal entity %d"; } /* "HunterRole: Hunter %d took animal entity %d" */
+static inline const char * TextMissedAnimal() { return "HunterRole: Hunter %d missed animal %d. Going home!"; } /* "HunterRole: Hunter %d missed animal %d. Going home!" */
+static inline const char * TextKilledAnimal() { return "HunterRole: Hunter %d killed animal %d. Harvesting..."; } /* "HunterRole: Hunter %d killed animal %d. Harvesting..." */
+static inline const char * TextNoChaseTarget() { return "No more animal in chasing mode! This may not happen! Trace file -> Thomas or Stefan"; } /* "No more animal in chasing mode! This may not happen! ..." (HasChaseTarget) */
 
 namespace game {
 namespace roles {

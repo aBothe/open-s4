@@ -153,7 +153,7 @@ CSettler *CSettler::ConstructFromStream(msvc6::IStream &stream)
 
 /* calls kept original in this function (their addresses; the names are not known) */
 /* the trace line's format, in the game's string table */
-static const char *SettlerTraceFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0062A060)); }
+static const char *SettlerTraceFormat() { return "CSettler::CSettler(): entity id %u, player %u, settler type %u, position (%i, %i)"; }
 
 /* 0x453180 (thiscall, seven arguments: x, y, the sub-type word, the player, the owned flag, the role, the id; ret 0x1C): the
    creation constructor that places a settler. The original's order is kept: MovingEntity::Construct, the owned flag and the

@@ -22,7 +22,7 @@ namespace {
 /* ---- the constant strings and the flags ---- */
 
 /* 0x660A44 = "+%u" (read-only data): the count above 0 */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44)); }
+const char *PlusUnsignedFormat() { return "+%u"; }
 
 int32_t Magnitude(int32_t value) { return value < 0 ? -value : value; }
 

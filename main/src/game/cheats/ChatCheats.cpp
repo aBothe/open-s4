@@ -88,7 +88,7 @@ bool ChatCheats::HandleLine(CStateGame &state, const MsvcString &line)
         }
         state.CheatsActive() = 0;
         ResetToggles();
-        CTextMsgHandler::ShowText((const char *)EXE_ADDRESS(0x0065238C) /* "Cheats deactivated!" */, 9, 0, 0, 0);
+        CTextMsgHandler::ShowText("Cheats deactivated!" /* "Cheats deactivated!" */, 9, 0, 0, 0);
         return true;
     }
     if (state.SendSync())
@@ -97,10 +97,10 @@ bool ChatCheats::HandleLine(CStateGame &state, const MsvcString &line)
         if (state.CheatsActive()) {
             state.CheatsActive() = 0;
             ResetToggles();
-            CTextMsgHandler::ShowText((const char *)EXE_ADDRESS(0x0065238C) /* "Cheats deactivated!" */, 9, 0, 0, 0);
+            CTextMsgHandler::ShowText("Cheats deactivated!" /* "Cheats deactivated!" */, 9, 0, 0, 0);
         } else {
             state.CheatsActive() = 1;
-            CTextMsgHandler::ShowText((const char *)EXE_ADDRESS(0x00652378) /* "Cheats activated!" */, 9, 0, 0, 0);
+            CTextMsgHandler::ShowText("Cheats activated!" /* "Cheats activated!" */, 9, 0, 0, 0);
         }
         return true;
     }

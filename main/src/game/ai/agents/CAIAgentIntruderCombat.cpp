@@ -34,7 +34,7 @@ using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentIntruderCombat;
 
 #define AI_VTABLE_CAIAGENTINTRUDERCOMBAT ((const void *)EXE_ADDRESS(0x005F5D58))
-static const char *IntruderName() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E978)); } /* 'intruder combat' */
+static const char *IntruderName() { return "intruder combat"; } /* 'intruder combat' */
 /* six kinds (0x2E, 0x30, 0x31, 0x2F, 0x32, 0x2D), read by NextScan */
 static const uint32_t *IntruderKindTable() { return reinterpret_cast<const uint32_t *>(EXE_ADDRESS(0x0065E760)); }
 

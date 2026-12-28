@@ -167,9 +167,9 @@ bool CC_CDECL S4R_InitGfxEngine()
 
 /* the messages when nothing works (English and German, in the game's data) */
 static const char *SwDirectXMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065CF08)); } /* "Software 3D: The Settlers IV needs at least DirectX7.0 ..." */
-static const char *SwErrorMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065CEA0)); } /* "Software 3D: Error initializing Graphic Interface! ..." */
+static const char *SwErrorMessage() { return "Software 3D: Error initializing Graphic Interface!\nSoftware 3D: Fehler beim Starten der Grafikausgabe!"; } /* "Software 3D: Error initializing Graphic Interface! ..." */
 static const char *HwDirectXMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065CDB4)); } /* "Hardware 3D: The Settlers IV needs at least DirectX7.0 ..." */
-static const char *HwErrorMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065CD4C)); } /* "Hardware 3D: Error initializing Graphic Interface! ..." */
+static const char *HwErrorMessage() { return "Hardware 3D: Error initializing Graphic Interface!\nHardware 3D: Fehler beim Starten der Grafikausgabe!"; } /* "Hardware 3D: Error initializing Graphic Interface! ..." */
 
 /* error codes 1..4 and 6 of InitEngine mean "DirectX missing" */
 static bool IsDirectXError(int e) { return e > 0 && (e <= 4 || e == 6); }

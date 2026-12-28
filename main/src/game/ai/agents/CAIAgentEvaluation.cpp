@@ -24,8 +24,8 @@ using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentEvaluation;
 
 #define AI_VTABLE_CAIAGENTEVALUATION ((const void *)EXE_ADDRESS(0x005F5C54))
-#define AI_EVAL_NAME                 ((const char *)EXE_ADDRESS(0x0065E734))   /* 'player evaluation' */
-#define AI_EVAL_TRACE_FORMAT         ((const char *)EXE_ADDRESS(0x0065E748))   /* 'Evaluating player %i' */
+#define AI_EVAL_NAME                 ("player evaluation")   /* 'player evaluation' */
+#define AI_EVAL_TRACE_FORMAT         ("Evaluating player %i")   /* 'Evaluating player %i' */
 
 
 

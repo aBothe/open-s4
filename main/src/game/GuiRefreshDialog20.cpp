@@ -13,7 +13,7 @@ namespace {
 constexpr int32_t kDialog20 = 0x20;
 
 /* 0x661724 = "+%d" (read-only data): a value of 0 and above, with the plus sign */
-const char *SignedPlusFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00661724)); }
+const char *SignedPlusFormat() { return "+%d"; }
 
 /* the value dwords of the range; the names are not known */
 int32_t Value(uintptr_t address) { return GAME_VAR(int32_t, address); }

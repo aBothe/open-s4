@@ -33,7 +33,7 @@ public:
     /* {text pointer, classification} per visible message (0x7D20E8) */
     static int *MsgArray() { return reinterpret_cast<int *>(EXE_ADDRESS(0x007D20E8)); }
     /* the config section of the classification: "WARNINGMSG_CLASSIFICATION" (0x65DE70) */
-    static const char *CfgSection() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065DE70)); }
+    static const char *CfgSection() { return "WARNINGMSG_CLASSIFICATION"; }
     /* {key name, ?} per text id (0xEFC records) (0x5EABD4) */
     static const char *const *KeyTable() { return reinterpret_cast<const char *const *>(EXE_ADDRESS(0x005EABD4)); }
 

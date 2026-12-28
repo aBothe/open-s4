@@ -71,7 +71,7 @@ bool ObjectBase::ConvertEventIntoGoal()
 
         entity->RemoveFlag(ObjectFlags::EventPending);
         if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
-            entry->format = reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C6C0)); /* "ConvertEventIntoGoal(): event %u, type %u, data %u, %u, %u" */
+            entry->format = "ConvertEventIntoGoal(): event %u, type %u, data %u, %u, %u"; /* "ConvertEventIntoGoal(): event %u, type %u, data %u, %u, %u" */
             entry->a = static_cast<unsigned>(event.event);
             entry->b = static_cast<unsigned>(event.type);
             entry->c = static_cast<unsigned>(event.data0);

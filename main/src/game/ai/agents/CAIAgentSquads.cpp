@@ -68,7 +68,7 @@ using game::ai::agents::SAISquadTable;
 using game::ai::agents::SAISquadTableEntry;
 
 #define AI_VTABLE_CAIAGENTSQUADS ((const void *)EXE_ADDRESS(0x005F5F48))
-#define AI_SQUADS_NAME           ((const char *)EXE_ADDRESS(0x0065EA50))   /* 'squad management' */
+#define AI_SQUADS_NAME           ("squad management")   /* 'squad management' */
 
 /* the game's globals of the squad tick and its tables */
 #define AI_SQUADS_RECORD_STRIDE  0x17C

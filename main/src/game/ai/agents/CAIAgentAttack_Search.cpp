@@ -36,9 +36,9 @@ using game::ai::agents::CAIAgentAttack;
 /* the original's functions called here (cdecl unless noted; the arguments are pushed in the order of the calls) */
 
 /* the trace texts (the original's strings, in the order of their use) */
-#define AI_ATTACK_TRACE_START    ((const char *)EXE_ADDRESS(0x0065E5E8))  /* 'CheckStrengthAndFindAnyTarget(): TargetPlayerId %u, Mode %u' */
-#define AI_ATTACK_TRACE_TARGET   ((const char *)EXE_ADDRESS(0x0065E568))  /* 'CheckStrengthAndFindAnyTarget(): Attack target %u' */
-#define AI_ATTACK_TRACE_NONE     ((const char *)EXE_ADDRESS(0x0065E5AC))  /* 'CheckStrengthAndFindAnyTarget(): No attack' */
+#define AI_ATTACK_TRACE_START    ("CAIAgentAttack::CheckStrengthAndFindAnyTarget(): TargetPlayerId %u, Mode %u")  /* 'CheckStrengthAndFindAnyTarget(): TargetPlayerId %u, Mode %u' */
+#define AI_ATTACK_TRACE_TARGET   ("CAIAgentAttack::CheckStrengthAndFindAnyTarget(): Attack target %u")  /* 'CheckStrengthAndFindAnyTarget(): Attack target %u' */
+#define AI_ATTACK_TRACE_NONE     ("CAIAgentAttack::CheckStrengthAndFindAnyTarget(): No attack")  /* 'CheckStrengthAndFindAnyTarget(): No attack' */
 
 /* the step counter from which FindTarget searches with a mode above 0 (0x5038E0 compares the step with 15) */
 #define AI_ATTACK_STEP_MIN       15

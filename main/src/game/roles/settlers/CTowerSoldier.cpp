@@ -429,7 +429,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         /* other events: nothing when the settler's state bit 29 is set; otherwise the log and the settler's task 1 */
         if (settler->HasFlag(ObjectFlags::EventHandled))
             return;
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C004)), static_cast<int>(id));
+        S4R_Trace("ConvertEventIntoGoal SoldierRole - unknown event %u", static_cast<int>(id));
         settler->RegisterForLogicUpdate(1);
         return;
     }

@@ -20,7 +20,7 @@ using ::game::CEndStatistic;
 using ::game::states::menus::CStateEndStatistic;
 
 #define ES_DIALOG          0x0D
-#define ES_PERCENT         (reinterpret_cast<const char *>(EXE_ADDRESS(0x0066149C))) /* "%" */
+#define ES_PERCENT         ("%") /* "%" */
 
 /* control ids of the eight rows, indexed by player - 1 */
 #define ES_CTRL(address)   (reinterpret_cast<const int *>(address))
@@ -165,7 +165,7 @@ void CC_CDECL CStateEndStatistic::InitStatistic()
 
     const uint32_t seconds = SecondsOfTicks((uint32_t)stats.GameTime());
     char time[0x34];
-    crt_snprintf(time, 0x32, reinterpret_cast<const char *>(EXE_ADDRESS(0x0066148C)), /* "%02u:%02u:%02u" */
+    crt_snprintf(time, 0x32, "%02u:%02u:%02u", /* "%02u:%02u:%02u" */
                 seconds / 3600u, (seconds / 60u) % 60u, seconds % 60u);
 
     Gui()->SetTooltipID(ES_DIALOG, 0xA18, 0x356, 0);

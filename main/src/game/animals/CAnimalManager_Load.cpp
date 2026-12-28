@@ -158,7 +158,7 @@ void CAnimalManager::LoadAnimalData()
         const char *name = KindName(k);
         if (!ConfigSectionExists(name)) {
             S4R_Trace(
-                (const char *)EXE_ADDRESS(0x0062756C), name); /* "CAnimalMgr::LoadAnimalData : No config data for animal %s available" */
+                "CAnimalMgr::LoadAnimalData : No config data for animal %s available", name); /* "CAnimalMgr::LoadAnimalData : No config data for animal %s available" */
             continue;
         }
         AnimalKind *e = &AnimalKind::Kinds()[k];
@@ -174,7 +174,7 @@ void CAnimalManager::LoadAnimalData()
         const char *name = EFFECT_NAMES[k * 2];
         if (!ConfigSectionExists(name)) {
             S4R_Trace(
-                (const char *)EXE_ADDRESS(0x00627520), name); /* "... No config data for animal effect %s available" */
+                "CAnimalMgr::LoadAnimalData : No config data for animal effect %s available", name); /* "... No config data for animal effect %s available" */
             continue;
         }
         AnimalKind *e = &AnimalKind::Effects()[k];

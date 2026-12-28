@@ -32,8 +32,8 @@ constexpr uint32_t kDescriptionSize = 0x2000;
 char *DescriptionBuffer() { return reinterpret_cast<char *>(EXE_ADDRESS(0x007B45A4)); }
 
 /* hint texts of the game (0x6521D0 German, 0x652208 English) */
-const char *GermanHint()  { return reinterpret_cast<const char *>(EXE_ADDRESS(0x006521D0)); }
-const char *EnglishHint() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00652208)); }
+const char *GermanHint()  { return "Tragen Sie bitte hier Ihre Fehlerbeschreibung ein..."; }
+const char *EnglishHint() { return "Please fill in your problem description here..."; }
 
 } // namespace
 

@@ -64,7 +64,7 @@ int32_t TooltipSecond(int32_t kind)
 }
 
 /* 0x660A44 = "+%u" (read-only data): the count 0x794AC7 when it is above 0 */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44)); }
+const char *PlusUnsignedFormat() { return "+%u"; }
 
 /* one row (the two addresses are the row and its control pair): the text of the value (its absolute value as "%u"), the image of the
    kind and its tooltip, then both controls shown and the font 2 for a negative value, 1 otherwise. A row whose kind is not above 0

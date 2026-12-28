@@ -40,7 +40,7 @@ CAIAgentRecruitment *CAIAgentRecruitment::DeletingDtor(uint32_t flags)
     return this;
 }
 
-#define AI_RECRUITMENT_NAME          ((const char *)EXE_ADDRESS(0x0065E9E4))   /* 'recruitment' */
+#define AI_RECRUITMENT_NAME          ("recruitment")   /* 'recruitment' */
 #define AI_VTABLE_CAIAGENTRECRUITMENT ((const void *)EXE_ADDRESS(0x005F5D88))
 
 /* 0x5066A0 (ret 0): the constructor (thiscall, no arguments; returns this in eax). The base constructor (0x5030A0) is called

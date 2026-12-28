@@ -423,7 +423,7 @@ bool CEcoManager::Slot9(void *object, uint32_t player, uint32_t x, uint32_t y)
    original is not rebuilt (it has no catch block). */
 bool CEcoManager::Slot29(void *object, uint32_t first, uint32_t x, uint32_t y)
 {
-    TraceCommand(reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E030)), object, first, x, y);
+    TraceCommand("CEcoManager::ChangeWorkingAreaTo(): player %i, eco-sector %i, building id %i, position (%i, %i)", object, first, x, y);
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (x >= width || y >= width)
         return false;
@@ -2721,13 +2721,13 @@ int32_t CEcoManager::PostCommand(void *source, uint32_t first, uint32_t second, 
 /* 0x4FA9A0 (slot 67): PostCommand with the format at 0x65E090 and the event type 0x13A9 */
 int32_t CEcoManager::Slot67(void *source, uint32_t first, uint32_t second, uint32_t third)
 {
-    return PostCommand(source, first, second, third, reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E090)), engine::EvnEventType::kProduceOrder);
+    return PostCommand(source, first, second, third, "CEcoManager::SendProduceOrder(): player %i, eco-sector %i, building id %i, good %i, amount %i", engine::EvnEventType::kProduceOrder);
 }
 
 /* 0x4FAAB0 (slot 68): PostCommand with the format at 0x65E0F0 and the event type 0x13B7 */
 int32_t CEcoManager::Slot68(void *source, uint32_t first, uint32_t second, uint32_t third)
 {
-    return PostCommand(source, first, second, third, reinterpret_cast<const char *>(EXE_ADDRESS(0x0065E0F0)), engine::EvnEventType::kRecruitSpecialist);
+    return PostCommand(source, first, second, third, "CEcoManager::RecruteSpecialist(): player %i, eco-sector %i, building id %i, settler type %i, amount %i", engine::EvnEventType::kRecruitSpecialist);
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot67(game::ecosector::CEcoManager *self, void *source, uint32_t first, uint32_t second, uint32_t third)

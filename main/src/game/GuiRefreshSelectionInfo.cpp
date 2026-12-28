@@ -52,7 +52,7 @@ int32_t SelRowSign() { return GAME_VAR(int8_t, EXE_ADDRESS(0x007944BD)); }
 uint32_t SelNumber() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x007944C0)); }
 
 /* the format "+%u" (read-only data; GuiRefreshDialogs.cpp uses the same string) */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44)); }
+const char *PlusUnsignedFormat() { return "+%u"; }
 
 /* the info table at 0x5FB9F8: 20-byte records; the dword at +0 is the tooltip text of the row, the dword at +4 the second text */
 int32_t RowTooltip(int32_t row)

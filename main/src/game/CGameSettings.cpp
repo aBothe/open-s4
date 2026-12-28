@@ -760,7 +760,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
         f.msvcFile = 0;
         f.vptr    = VTBL_CFile;
         f.isTextMode = 1;
-        f.delimiters.Assign((const char *)EXE_ADDRESS(0x00626684)); /* " /\n\r\t" */
+        f.delimiters.Assign(" /\n\r\t"); /* " /\n\r\t" */
         S4R_CFile_Open(&f, &m_mapFile, 6, FILE_H, 0);
         m_mapFileSize = (int)S4R_CFile_GetSize(&f);
         S4R_CFile_Close(&f, FILE_H, 0);

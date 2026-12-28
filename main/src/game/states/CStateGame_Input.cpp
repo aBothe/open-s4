@@ -863,7 +863,7 @@ static void CheckSync(unsigned *kept, const CEvn_Event *ev, DWORD *time, const c
     if (ev->wParam == *kept)
         return;
     *time = timeGetTime();
-    CTextMsgHandler::ShowText((const char *)EXE_ADDRESS(0x00652350) /* "DESYNC: Game not synchronized anymore!" */, 0, 0, 0, 1);
+    CTextMsgHandler::ShowText("DESYNC: Game not synchronized anymore!" /* "DESYNC: Game not synchronized anymore!" */, 0, 0, 0, 1);
     BBSupportTracePrintF(3, trace);
     if (BBSupportIsDevelopmentMachine()) {
         CTraceRing::Instance().Dump(0x80000001, 0);
@@ -922,7 +922,7 @@ static void OnPlayerAddress(const CEvn_Event *ev)
             continue;
         MsvcString text;
         (::game::net::CNetGame::Current())->AddressText(&text, (unsigned)::game::CGameSettings::Current()->m_address[i]);
-        S4R_Trace((const char *)EXE_ADDRESS(0x0065229C) /* "Connectionloss: Removing Player index%i, with ip %s" */, i, text.CStr());
+        S4R_Trace("Connectionloss: Removing Player index%i, with ip %s" /* "Connectionloss: Removing Player index%i, with ip %s" */, i, text.CStr());
         text.Free();
         ((CGameHost *)NetSession())->DropPlayer(::game::CGameSettings::Current()->m_address[i]);
     }
@@ -983,7 +983,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             }
             name.Assign(file);
             /* name += ".exe", as VC6 inlines it */
-            const char *exe = (const char *)EXE_ADDRESS(0x005D9090);
+            const char *exe = ".exe";
             unsigned    add = (unsigned)strlen(exe);
             if (MSVCP60_npos - name.len <= add)
                 msvcp_xlen();
@@ -996,17 +996,17 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             }
             path.Free();
         } else {
-            name.Assign((const char *)EXE_ADDRESS(0x005D9098) /* "QuickSave.exe" */);
+            name.Assign("QuickSave.exe" /* "QuickSave.exe" */);
         }
     } else {
         MsvcString full;
-        msvcp_string_concat_cstr(&full, &game::states::menus::SaveListGlobals::Instance().saveName, (const char *)EXE_ADDRESS(0x005D9090) /* ".exe" */);
+        msvcp_string_concat_cstr(&full, &game::states::menus::SaveListGlobals::Instance().saveName, ".exe" /* ".exe" */);
         name.Assign(full);
         full.Free();
     }
     engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
     engine::IGuiEngine::Current()->SelectControl(8, 0x3A0, true);
-    S4R_Trace((const char *)EXE_ADDRESS(0x00652280) /* "StateGameII: Saving %s" */, name.CStr());
+    S4R_Trace("StateGameII: Saving %s" /* "StateGameII: Saving %s" */, name.CStr());
     if (!S4R_WriteSave(&name)) {
         CTextMsgHandler::ShowMessage(0x9E4, 0, 1);
     } else {
@@ -1049,11 +1049,11 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
     char       *me = (char *)this;
     unsigned    type = ev->type;
     if (type > 0x190 && type < 0x1E9) {
-        ToGuiController(this, ev, 0x113, (const char *)EXE_ADDRESS(0x00652450) /* "Internal error (L1)- aborting! ..." */);
+        ToGuiController(this, ev, 0x113, "Internal error (L1)- aborting!\nInterner Fehler (L1) aufgetreten! Programm wird abgebrochen!" /* "Internal error (L1)- aborting! ..." */);
         return true;
     }
     if (type > 0x1388 && type < 0x13BD) {
-        ToGuiController(this, ev, 0x12C, (const char *)EXE_ADDRESS(0x006523AC) /* "Internal error (L2)- aborting! ..." */);
+        ToGuiController(this, ev, 0x12C, "Internal error (L2)- aborting!\nInterner Fehler (L2) aufgetreten! Programm wird abgebrochen!" /* "Internal error (L2)- aborting! ..." */);
         return true;
     }
     switch (static_cast<GameEventType>(type)) {
@@ -1122,13 +1122,13 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
     case GameEventType::SessionRandomSync:
         if (BothActive(ev))
             CheckSync((unsigned *)&Field10(), ev, &CStateGame::DesyncTimeRandom(),
-                      (const char *)EXE_ADDRESS(0x00652310) /* "DESYNC: ... (random check failed)!" */);
+                      "DESYNC: Game not synchronized anymore (random check failed)!" /* "DESYNC: ... (random check failed)!" */);
         return true;
     case GameEventType::ChatReceived: OnChatReceived(ev); return true;
     case GameEventType::SessionUpdateSync:
         if (BothActive(ev) && SendSync())
             CheckSync((unsigned *)&Field18(), ev, &CStateGame::DesyncTimeUpdate(),
-                      (const char *)EXE_ADDRESS(0x006522D0) /* "DESYNC: ... (update check failed)!" */);
+                      "DESYNC: Game not synchronized anymore (update check failed)!" /* "DESYNC: ... (update check failed)!" */);
         return true;
     case GameEventType::SessionTimeAdjust:
         /* the session moves the frame time */
@@ -1137,7 +1137,7 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
         if (NextFrameTime() == 0)
             NextFrameTime() = timeGetTime();
         NextFrameTime() += ev->wParam;
-        S4R_Trace((const char *)EXE_ADDRESS(0x00652254) /* "StateGame: Time adjusted from network! %d" */, ev->wParam);
+        S4R_Trace("StateGame: Time adjusted from network! %d" /* "StateGame: Time adjusted from network! %d" */, ev->wParam);
         return true;
     case GameEventType::SessionSaveGame: OnSaveGame(this, ev); return true;
     case GameEventType::SessionPlayerAddress: OnPlayerAddress(ev); return true;

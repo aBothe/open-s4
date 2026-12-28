@@ -26,7 +26,7 @@ constexpr int32_t kSiteSelectCtrl = 0x197;
 constexpr int32_t kSiteFlag1B8Ctrl = 0x1A1;
 
 /* 0x660A44 = "+%u" (read-only data): the count 0x794AFF when it is above 0 */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44)); }
+const char *PlusUnsignedFormat() { return "+%u"; }
 
 /* the busy flag 0xA094D0: 1 while this refresh runs (the dialog procedure of the panel tests it); its name is not known */
 

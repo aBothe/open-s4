@@ -77,7 +77,7 @@ void CMapObjectMgr::LogicUpdate()
     crc = util::Adler32(sizes, sizeof(sizes), crc);
 
     if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
-        entry->format = reinterpret_cast<const char *>(EXE_ADDRESS(0x0062CA30)); /* "CMapObjectMgr::LogicUpdate(): size %u, CRCs 0x%08x, 0x%08x, 0x%08x, 0x%08x" */
+        entry->format = "CMapObjectMgr::LogicUpdate(): size %u, CRCs 0x%08x, 0x%08x, 0x%08x, 0x%08x"; /* "CMapObjectMgr::LogicUpdate(): size %u, CRCs 0x%08x, 0x%08x, 0x%08x, 0x%08x" */
         entry->a = list.count;
         entry->b = crcBefore;
         entry->c = crcChunks;

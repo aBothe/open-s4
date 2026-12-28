@@ -166,7 +166,7 @@ bool CHJBMgr::CheckDataFile()
     f.msvcFile = 0;
     f.vptr    = VTBL_CFile;
     f.isTextMode = 1;
-    f.delimiters.Assign((const char *)EXE_ADDRESS(0x00626684)); /* " /\n\r\t" */
+    f.delimiters.Assign(" /\n\r\t"); /* " /\n\r\t" */
     volatile CatchAllFrame frame;
     if (CATCH_ALL_TRY(frame)) {
         S4R_CFile_OpenC(&f, found.CStr(), 6, FILE_H, 0);

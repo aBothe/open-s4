@@ -45,7 +45,7 @@ uint32_t CMapObjectMgr::Kill(uint32_t id, int attacker)
     /* the trace entry (the sync trace ring): id, kind, type word, attacker */
     util::STraceEntry *e = util::CTraceRing::Instance().Next();
     if (e) {
-        e->format = (const char *)EXE_ADDRESS(0x0062C9F8); /* 'CMapObjectMgr::Kill(): id %u, type %u / %u, attacker %i' */
+        e->format = "CMapObjectMgr::Kill(): id %u, type %u / %u, attacker %i"; /* 'CMapObjectMgr::Kill(): id %u, type %u / %u, attacker %i' */
         e->a = id;
         e->b = kind;
         e->c = type;

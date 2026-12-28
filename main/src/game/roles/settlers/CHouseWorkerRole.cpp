@@ -63,7 +63,7 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
-#define TEXT_UNKNOWN_EVENT  ((const char *)EXE_ADDRESS(0x00629D10))   /* "ConvertEventIntoGoal HouseWorker - unknown event %u" */
+#define TEXT_UNKNOWN_EVENT  ("ConvertEventIntoGoal HouseWorker - unknown event %u")   /* "ConvertEventIntoGoal HouseWorker - unknown event %u" */
 
 namespace game {
 namespace roles {

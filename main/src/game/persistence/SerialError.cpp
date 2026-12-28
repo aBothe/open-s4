@@ -11,7 +11,7 @@
 #include "game/persistence/SerialError.hpp"
 
 /* the message string in the game's data */
-static inline const char * SerialErrorMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00626830)); }
+static inline const char * SerialErrorMessage() { return "persistence (de)-serialisation error"; }
 
 namespace game::persistence {
 

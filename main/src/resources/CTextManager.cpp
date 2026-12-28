@@ -71,7 +71,7 @@ CTextManager *CTextManager::Construct(int language)
     vtbl = reinterpret_cast<const void *>(EXE_ADDRESS(0x005F4DA0));
     char format[19];
     __builtin_memcpy(format, reinterpret_cast<const void *>(EXE_ADDRESS(0x0065DB80)), sizeof format);
-    BBSupportTracePrintF(1u,reinterpret_cast<const char *>(EXE_ADDRESS(0x0065DB60)), language);
+    BBSupportTracePrintF(1u,"Init strings for language %i...", language);
     const SprintfFn print = crt_sprintf; /* MSVCRT sprintf (the import slot 0x5C1780) */
     char path[32];
     print(path, format, language);

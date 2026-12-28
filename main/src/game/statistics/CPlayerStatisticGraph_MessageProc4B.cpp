@@ -53,7 +53,7 @@ float FloatAt(uintptr_t address)
 /* the text "%" of the data (0x66149C, the value text of dialog 0x4B) */
 const char *PercentText()
 {
-    return reinterpret_cast<const char *>(EXE_ADDRESS(0x0066149C));
+    return "%";
 }
 
 /* the click tails: a redraw of the panel unless suppressRedraw is set; the mode texts first when asked */

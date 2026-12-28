@@ -31,7 +31,7 @@ constexpr int32_t kStatImageCtrl = 0x442;  /* the image and tooltip of the stat 
 constexpr int32_t kStatTextCtrl = 0x443;   /* the value 0x793F35 as "%u" */
 
 /* 0x660A44 = "+%u" (read-only data): the count 0x793F2F when it is above 0 */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44)); }
+const char *PlusUnsignedFormat() { return "+%u"; }
 
 /* the busy flag of the refresh functions (0xA094EC): 1 while this function runs; the other refresh functions set it the same way */
 

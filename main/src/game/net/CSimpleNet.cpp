@@ -455,25 +455,25 @@ static void SimpleNetSetMessageSlot21(CSimpleNet *self, const char *text, bool f
 int CSimpleNet::StartWinsock()
 {
     uint8_t wsadata[0x190];
-    BBSupportTracePrintF(1, reinterpret_cast<const char *>(EXE_ADDRESS(0x00664F60)), 1, 1);
+    BBSupportTracePrintF(1, "SimpleNet: Requesting Winsock Version %d.%d!", 1, 1);
     const int err = SIMPLENET_WSASTARTUP(0x101, wsadata);
 
     /* WSAEINPROGRESS 10036, WSAEPROCLIM 10067, WSASYSNOTREADY 10091, WSAVERNOTSUPPORTED 10092 */
     const uint32_t index = static_cast<uint32_t>(err) - 10036u;
     if (index == 0) {
-        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(EXE_ADDRESS(0x00664EB8)), true);
+        SimpleNetSetMessageSlot21(this, "Winsock general failure!", true);
     } else if (index == 31) {
-        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(EXE_ADDRESS(0x00664ED4)), true);
+        SimpleNetSetMessageSlot21(this, "Winsock task limit reached. Please close other Applications and try again!", true);
     } else if (index == 55) {
-        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(EXE_ADDRESS(0x00664F4C)), true);
+        SimpleNetSetMessageSlot21(this, "Winsock not ready!", true);
     } else if (index == 56) {
-        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(EXE_ADDRESS(0x00664F20)), true);
+        SimpleNetSetMessageSlot21(this, "Requested Winsock Version not available!", true);
     }
 
     /* the version bytes: the high byte is the first vararg, as the original pushes it first */
-    BBSupportTracePrintF(1, reinterpret_cast<const char *>(EXE_ADDRESS(0x00664E90)), static_cast<int>(wsadata[1]), static_cast<int>(wsadata[0]));
-    BBSupportTracePrintF(1, reinterpret_cast<const char *>(EXE_ADDRESS(0x00664E7C)), reinterpret_cast<const char *>(&wsadata[4]));
-    BBSupportTracePrintF(1, reinterpret_cast<const char *>(EXE_ADDRESS(0x00664E7C)), reinterpret_cast<const char *>(&wsadata[0x105]));
+    BBSupportTracePrintF(1, "SimpleNet: Got Winsock Version %d.%d", static_cast<int>(wsadata[1]), static_cast<int>(wsadata[0]));
+    BBSupportTracePrintF(1, "SimpleNet: Info: %s", reinterpret_cast<const char *>(&wsadata[4]));
+    BBSupportTracePrintF(1, "SimpleNet: Info: %s", reinterpret_cast<const char *>(&wsadata[0x105]));
     return messageFlag == 0 ? 1 : 0;
 }
 
@@ -514,7 +514,7 @@ bool CSimpleNet::PollNodes()
             const char *const text = static_cast<const char *>(convert(this, *reinterpret_cast<uint32_t *>(node + 0x10)));
             const uint32_t bits = (*reinterpret_cast<uint32_t *>(node + 0x16) >> 2) & 0x3FF;
             const uint32_t word = *reinterpret_cast<uint16_t *>(node + 0x1A);
-            S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x006652CC)), bits, word, text, count);
+            S4R_Trace("SimpleNet.cpp: Msg %d with ID %d resent to IP %s for #%d times!", bits, word, text, count);
         }
         node = *reinterpret_cast<uint8_t *const *>(node);
         head = static_cast<uint8_t *>(resendList.sentinel);
@@ -564,7 +564,7 @@ bool CSimpleNet::SelectSockets(int which)
     if (result == -1) {
         char *const buf = textBuffer;
         const int error = S4R_SIMPLENET_WSAGetLastError();
-        crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x006651F0)), error);
+        crt_sprintf(buf, "::select() failed: LastWSAError: %d!", error);
         ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(this))[0x54 / 4]))(this, buf, 1);
         return false;
     }
@@ -675,7 +675,7 @@ bool CSimpleNet::ReceivePacket(uint32_t *data, uint32_t *length)
         const int received = S4R_WINSOCK_recvfrom(sock, &receiveHeader, 0x804, 0, &receivedFrom, &fromLen);
         if (received == 0 || received == -1) {
             char *const buf = textBuffer;
-            crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x00665218)), S4R_SIMPLENET_WSAGetLastError());
+            crt_sprintf(buf, "::recvfrom() failed: LastWSAError: %d!", S4R_SIMPLENET_WSAGetLastError());
             ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(this))[0x54 / 4]))(this, buf, 1);
             return false;
         }
@@ -720,7 +720,7 @@ bool CSimpleNet::ReceivePacket(uint32_t *data, uint32_t *length)
             const int sent = S4R_WINSOCK_sendto(senderSocket, &ackWord, 2, 0, &senderAddr, 0x10);
             if (sent == -1) {
                 char *const buf = textBuffer;
-                crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x00665240)), S4R_SIMPLENET_WSAGetLastError());
+                crt_sprintf(buf, "Ack: ::sendto() failed: LastWSAError: %d!", S4R_SIMPLENET_WSAGetLastError());
                 ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(this))[0x54 / 4]))(this, buf, 1);
                 return false;
             }
@@ -838,7 +838,7 @@ void CC_THISCALL S4R_CSimpleNet_SetDwordB4(game::net::CSimpleNet *self, uint32_t
 /* 0x57EDA0 (thiscall, no arguments; plain ret; virtual slot 14; the name comes from the trace text) */
 void CSimpleNet::ClearResendList()
 {
-    S4R_SIMPLENET_TRACE_PLAIN(reinterpret_cast<const char *>(EXE_ADDRESS(0x00664E2C)));
+    S4R_SIMPLENET_TRACE_PLAIN("SimpleNet: Clearing resend list!");
     if (resendList.count != 0)
         DrainList(&resendList);
 }
@@ -888,7 +888,7 @@ bool CSimpleNet::SendRecordTo(const uint8_t *record)
     NetLog::Wire(*reinterpret_cast<const uint32_t *>(record + 8), header, len, sent);
     if (sent == -1) {
         char *const buf = textBuffer;
-        crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x006654D0)), S4R_SIMPLENET_WSAGetLastError());
+        crt_sprintf(buf, "::sendto() failed: LastWSAError: %d!", S4R_SIMPLENET_WSAGetLastError());
         winapi::kernel32::OutputDebugStringA(buf);
         ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(this))[0x54 / 4]))(this, buf, 1);
         return false;
@@ -941,13 +941,13 @@ bool CSimpleNet::SendBroadcastOverNodes(const uint8_t *record)
         const char *const nodeText = reinterpret_cast<const char *>(node + 0xC);
         senderAddr.address = nodeAddr;
         if (S4R_WINSOCK_bind(senderSocket, &senderAddr, 0x10) == -1) {
-            crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x0066549C)), nodeText, S4R_SIMPLENET_WSAGetLastError());
+            crt_sprintf(buf, "Broadcast ::bind() to %s failed: LastWSAError: %d!", nodeText, S4R_SIMPLENET_WSAGetLastError());
             S4R_SN_SLOT21_CALL(this, buf);
             ok = false;
         }
         int addrLen = 0x10;
         if (S4R_WINSOCK_getsockname(senderSocket, &senderAddr, &addrLen) == -1) {
-            crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x00665460)), nodeText, S4R_SIMPLENET_WSAGetLastError());
+            crt_sprintf(buf, "Broadcast ::getsockname() to %s failed: LastWSAError: %d!", nodeText, S4R_SIMPLENET_WSAGetLastError());
             S4R_SN_SLOT21_CALL(this, buf);
         }
         const uint32_t boundAddr = senderAddr.address;
@@ -956,10 +956,10 @@ bool CSimpleNet::SendBroadcastOverNodes(const uint8_t *record)
         if (!S4R_SN_SLOT19_CALL(this, record))
             ok = false;
         if (!ok)
-            S4R_SIMPLENET_TRACE_MSG_NONE(reinterpret_cast<const char *>(EXE_ADDRESS(0x006653A0)), nodeText);
+            S4R_SIMPLENET_TRACE_MSG_NONE("SimpleNet.cpp: Broadcast message could not be sent over %s!", nodeText);
 
         if (S4R_WINSOCK_shutdown(senderSocket, 2) == -1) {
-            crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x00665368)), nodeText, S4R_SIMPLENET_WSAGetLastError());
+            crt_sprintf(buf, "Broadcast ::shutdown() to %s failed: LastWSAError: %d!", nodeText, S4R_SIMPLENET_WSAGetLastError());
             S4R_SN_SLOT21_CALL(this, buf);
             ok = false;
         }
@@ -967,20 +967,20 @@ bool CSimpleNet::SendBroadcastOverNodes(const uint8_t *record)
         const uint32_t newSock = S4R_WINSOCK_socket(2, 2, 0);
         senderSocket = newSock;
         if (static_cast<int>(newSock) == -1) {
-            crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x00665338)), nodeText, S4R_SIMPLENET_WSAGetLastError());
+            crt_sprintf(buf, "Socket couldn't be opened!: LastWSAError: %d!", nodeText, S4R_SIMPLENET_WSAGetLastError());
             S4R_SN_SLOT21_CALL(this, buf);
             ok = false;
         }
 
         int one = 1;
         if (S4R_WINSOCK_setsockopt(senderSocket, 0xFFFF, 0x20, &one, 4) == -1) {
-            crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x0066530C)), S4R_SIMPLENET_WSAGetLastError());
+            crt_sprintf(buf, "::setsocketopt() failed: LastWSAError: %d!", S4R_SIMPLENET_WSAGetLastError());
             S4R_SN_SLOT21_CALL(this, buf);
             return false;
         }
         int one2 = 1;
         if (S4R_WINSOCK_setsockopt(senderSocket, 0xFFFF, 4, &one2, 4) == -1) {
-            crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x0066530C)), S4R_SIMPLENET_WSAGetLastError());
+            crt_sprintf(buf, "::setsocketopt() failed: LastWSAError: %d!", S4R_SIMPLENET_WSAGetLastError());
             S4R_SN_SLOT21_CALL(this, buf);
             return false;
         }
@@ -1015,18 +1015,18 @@ bool CSimpleNet::CollectLocalAddresses()
 
     const uint32_t tempSocket = S4R_WINSOCK_socket(2, 2, 0);
     if (tempSocket == 0xFFFFFFFFu) {
-        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(EXE_ADDRESS(0x00665018)), true); /* Unable to create temporary socket! */
+        SimpleNetSetMessageSlot21(this, "Unable to create temporary socket!", true); /* Unable to create temporary socket! */
         return false;
     }
     char hostName[0x100];
     if (S4R_WINSOCK_gethostname(hostName, 0x100) == -1) {
-        crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x00664FEC)), S4R_SIMPLENET_WSAGetLastError());
+        crt_sprintf(buf, "::gethostname() failed: LastWSAError: %d!", S4R_SIMPLENET_WSAGetLastError());
         SimpleNetSetMessageSlot21(this, buf, true);
         return false;
     }
     uint8_t *const hostEntry = S4R_WINSOCK_gethostbyname(hostName);
     if (hostEntry == nullptr) {
-        crt_sprintf(buf, reinterpret_cast<const char *>(EXE_ADDRESS(0x00664FC0)), S4R_SIMPLENET_WSAGetLastError());
+        crt_sprintf(buf, "::gethostbyname() failed: LastWSAError: %d!", S4R_SIMPLENET_WSAGetLastError());
         SimpleNetSetMessageSlot21(this, buf, true);
         return false;
     }
@@ -1053,9 +1053,9 @@ bool CSimpleNet::CollectLocalAddresses()
         __builtin_memcpy(record + 4, text, n + 1);
 
         /* the original converts the address a second time for the trace */
-        BBSupportTracePrintF(1, reinterpret_cast<const char *>(EXE_ADDRESS(0x00664F9C)), CallStoreAddressAndConvert(ip)); /* Found local IP %s! */
+        BBSupportTracePrintF(1, "Simplenet.cpp: Found local IP %s!", CallStoreAddressAndConvert(ip)); /* Found local IP %s! */
         if (record[0xA0] == 0 || ip == 0 ||
-            crt_mbscmp(reinterpret_cast<const char *>(record + 4), reinterpret_cast<const char *>(EXE_ADDRESS(0x00664F90))) == 0)
+            crt_mbscmp(reinterpret_cast<const char *>(record + 4), "127.0.0.1") == 0)
             continue; /* "127.0.0.1" is not listed */
 
         uint8_t *const sentinel = static_cast<uint8_t *>(addressList.sentinel);
@@ -1115,8 +1115,8 @@ bool CSimpleNet::OpenSockets()
         const uint32_t receiver = S4R_WINSOCK_socket(2, 2, 0);
         receiverSockets[count] = receiver;
         if (receiver == 0xFFFFFFFFu) {
-            SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(EXE_ADDRESS(0x006651D4)), true); /* Unable to create socket! */
-            BBSupportTracePrintF(3, reinterpret_cast<const char *>(EXE_ADDRESS(0x006651D4)));
+            SimpleNetSetMessageSlot21(this, "Unable to create socket!", true); /* Unable to create socket! */
+            BBSupportTracePrintF(3, "Unable to create socket!");
             continue;
         }
 
@@ -1125,7 +1125,7 @@ bool CSimpleNet::OpenSockets()
         senderAddr.address = *reinterpret_cast<uint32_t *>(node + 8);
         if (S4R_WINSOCK_bind(receiver, &senderAddr, 0x10) == -1) {
             char *const failText = textBuffer;
-            crt_sprintf(failText, reinterpret_cast<const char *>(EXE_ADDRESS(0x006651A0)),
+            crt_sprintf(failText, "SimpleNet: ::bind() to %s failed: LastWSAError: %d!",
                                reinterpret_cast<const char *>(node + 0xC), S4R_SIMPLENET_WSAGetLastError());
             SimpleNetSetMessageSlot21(this, failText, true);
             BBSupportTracePrintF(3, failText); /* the buffer is the format of the original's trace */
@@ -1134,29 +1134,29 @@ bool CSimpleNet::OpenSockets()
 
         const uint16_t portHost = S4R_WINSOCK_htons(senderAddr.port);
         const char *const text = CallStoreAddressAndConvert(senderAddr.address);
-        BBSupportTracePrintF(1, reinterpret_cast<const char *>(EXE_ADDRESS(0x00665170)), count, text, static_cast<int>(portHost));
+        BBSupportTracePrintF(1, "Simplenet.cpp: Receiver socket %d named %s:%d", count, text, static_cast<int>(portHost));
         receiverCount = count + 1;
     }
 
     if (receiverCount == 0) {
-        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(EXE_ADDRESS(0x00665140)), true); /* No Receiver socket ... */
+        SimpleNetSetMessageSlot21(this, "No Receiver socket could be bound! Aborting!", true); /* No Receiver socket ... */
         return false;
     }
     const uint32_t sender = S4R_WINSOCK_socket(2, 2, 0);
     senderSocket = sender;
     if (sender == 0xFFFFFFFFu) {
-        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(EXE_ADDRESS(0x00665120)), true); /* Unable to create sender socket! */
+        SimpleNetSetMessageSlot21(this, "Unable to create sender socket!", true); /* Unable to create sender socket! */
         return false;
     }
     int one = 1;
     int one2 = 1;
     if (S4R_WINSOCK_setsockopt(sender, 0xFFFF, 0x20, &one, 4) == -1) { /* SO_BROADCAST */
-        BBSupportTracePrintF(3, reinterpret_cast<const char *>(EXE_ADDRESS(0x006650E8)), S4R_SIMPLENET_WSAGetLastError());
-        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(EXE_ADDRESS(0x006650D4)), true); /* SetSockOpt() failed */
+        BBSupportTracePrintF(3, "::setsocketopt(SO_BROADCAST) failed: LastWSAError: %d!", S4R_SIMPLENET_WSAGetLastError());
+        SimpleNetSetMessageSlot21(this, "SetSockOpt() failed", true); /* SetSockOpt() failed */
     }
     if (S4R_WINSOCK_setsockopt(senderSocket, 0xFFFF, 4, &one2, 4) == -1) { /* SO_REUSEADDR */
-        BBSupportTracePrintF(3, reinterpret_cast<const char *>(EXE_ADDRESS(0x0066509C)), S4R_SIMPLENET_WSAGetLastError());
-        SimpleNetSetMessageSlot21(this, reinterpret_cast<const char *>(EXE_ADDRESS(0x006650D4)), true);
+        BBSupportTracePrintF(3, "::setsocketopt(SO_REUSEADDR) failed: LastWSAError: %d!", S4R_SIMPLENET_WSAGetLastError());
+        SimpleNetSetMessageSlot21(this, "SetSockOpt() failed", true);
     }
 
     senderAddr.port = S4R_WINSOCK_htons(0xC21);
@@ -1165,12 +1165,12 @@ bool CSimpleNet::OpenSockets()
     uint8_t name[0x10] = {};
     int nameLen = 0x10;
     if (S4R_WINSOCK_getsockname(senderSocket, name, &nameLen) == -1)
-        BBSupportTracePrintF(3, reinterpret_cast<const char *>(EXE_ADDRESS(0x00665064)), S4R_SIMPLENET_WSAGetLastError());
+        BBSupportTracePrintF(3, "::getsocketname SenderSocket failed: LastWSAError: %d!", S4R_SIMPLENET_WSAGetLastError());
     const uint16_t namePort = *reinterpret_cast<uint16_t *>(name + 2);
     const uint32_t nameAddr = *reinterpret_cast<uint32_t *>(name + 4);
     const uint16_t namePortHost = S4R_WINSOCK_htons(namePort);
     const char *const text = CallStoreAddressAndConvert(nameAddr);
-    BBSupportTracePrintF(1, reinterpret_cast<const char *>(EXE_ADDRESS(0x0066503C)), text, static_cast<int>(namePortHost));
+    BBSupportTracePrintF(1, "Simplenet.cpp: Sendersocket named %s:%d", text, static_cast<int>(namePortHost));
     return messageFlag == 0;
 }
 

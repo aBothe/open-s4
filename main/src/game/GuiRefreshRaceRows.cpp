@@ -61,7 +61,7 @@ constexpr int32_t kBlockText = 0x08;
 constexpr int32_t kBlockText2 = 0x0C;
 
 /* 0x660A44 = "+%u" (read-only data) */
-const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A44)); }
+const char *PlusUnsignedFormat() { return "+%u"; }
 
 /* the busy flag of the refresh */
 uint8_t &RowsBusyFlag() { return GAME_VAR(uint8_t, EXE_ADDRESS(0x00A094DC)); }

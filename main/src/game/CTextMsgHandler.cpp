@@ -110,7 +110,7 @@ static char *FormatText(const char *fmt, va_list ap)
 const char *CTextMsgHandler::GetKey(unsigned textId)
 {
     if (textId >= 0xEFC)
-        return (const char *)EXE_ADDRESS(0x005F4350); /* "<INVALID>" */
+        return "<INVALID>"; /* "<INVALID>" */
     return *(const char *const *)((const char *)KeyTable() + textId * 8);
 }
 

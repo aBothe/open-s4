@@ -11,7 +11,7 @@
 #include "game/persistence/BadClassID.hpp"
 
 /* the message string in the game's data */
-static const char *BadClassIdMessage() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00626858)); }
+static const char *BadClassIdMessage() { return "persistence bad class ID"; }
 
 namespace game::persistence {
 

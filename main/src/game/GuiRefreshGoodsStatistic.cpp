@@ -13,7 +13,7 @@ namespace {
 constexpr int32_t kGoodsDialog = 1;
 
 /* 0x660A48 = "%u%%" (read-only data): the value and a percent sign */
-const char *UnsignedPercentFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660A48)); }
+const char *UnsignedPercentFormat() { return "%u%%"; }
 
 /* the dword at an address of the goods statistic values (the addresses of kGoodsTexts) */
 int32_t &Int32At(uintptr_t address)

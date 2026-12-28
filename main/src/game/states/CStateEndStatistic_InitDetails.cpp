@@ -37,10 +37,10 @@ namespace {
 const char *Text(int id) { return resources::CTextManager::Current()->GetText(id); }
 
 /* the literal line of dashes (0x6614A0) */
-const char *Dashes() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x006614A0)); }
+const char *Dashes() { return "----------------------------------------------------------------------------------------------------------------------"; }
 
 /* the "%" suffix (0x66149C) */
-const char *PercentSign() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0066149C)); }
+const char *PercentSign() { return "%"; }
 
 /* the three image tables of the players, indexed by the colour, the race and the team of the player (0x5FDC04, 0x5FDC44, 0x5FDC20) */
 const int *ColorIcons() { return reinterpret_cast<const int *>(EXE_ADDRESS(0x005FDC04)); }

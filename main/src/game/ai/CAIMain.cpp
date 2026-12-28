@@ -379,7 +379,7 @@ void CAIMain::UpdateCellNeighbourhood(int cellX, int cellY)
 void CAIMain::Event(int type, game::map::MapPosition a, int b, int c)
 {
     if (util::STraceEntry *e = util::CTraceRing::Instance().Next()) {
-        e->format = (const char *)EXE_ADDRESS(0x0065F050);   /* 'CAIMain::PostAIEvent(): type %i, data %i, %i, %i' */
+        e->format = "CAIMain::PostAIEvent(): type %i, data %i, %i, %i";   /* 'CAIMain::PostAIEvent(): type %i, data %i, %i, %i' */
         e->a = (unsigned)type;
         e->b = (unsigned)a;
         e->c = (unsigned)b;

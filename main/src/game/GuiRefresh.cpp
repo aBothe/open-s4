@@ -25,7 +25,7 @@ namespace {
 int ExchangeMode() { return static_cast<int>(game::info::CInfoExchangeInt::Instance().exchangeFlag); }
 
 /* the text of control 0x8E3 of dialog 2 (the string at 0x660AA4 of the read-only data; the text itself is not decoded here) */
-const char *Dialog2Control8E3Text() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x00660AA4)); }
+const char *Dialog2Control8E3Text() { return "IP"; }
 
 /* the signed count bytes shown by 0x54CE70 on the controls 0xEA..0xF0. The names come from the control each one is shown on; the
    meaning of the counts is not known. */

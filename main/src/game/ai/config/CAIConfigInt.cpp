@@ -82,7 +82,7 @@ inline CAIConfigInt &TrojanMilitarySpellChanceNoneVar() { return GAME_VAR(CAICon
 CAIConfigInt *CAIConfigInt::Construct(const char *key, int32_t value)
 {
     S4R_ConfigVarBase_ctor(reinterpret_cast<::config::CConfigVar *>(this),
-        reinterpret_cast<const char *>(EXE_ADDRESS(0x00628DAC)), key, 1, 1);
+        "AI", key, 1, 1);
     this->m_vptr = reinterpret_cast<const void *>(EXE_ADDRESS(0x005C5A14));
     this->m_value = value;
     return this;

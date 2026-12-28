@@ -17,16 +17,16 @@
 namespace {
 
 /* the trace formats of the evaluation, in the game's string table */
-const char *EvalTickFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065ED70)); } /* '==> Evaluation: AI_tick %u, seed 0x%08x, counter %u' */
-const char *EvalGoodsFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EE2C)); } /* 'CAIPlayerEvaluation(Goods): Player %i: %i %i %i %i' */
-const char *EvalMilUnitsFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EE60)); } /* 'CAIPlayerEvaluation(MilUnits): Player %i: %i %i %i %i' */
-const char *EvalMilBuildingsFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EFD0)); } /* 'CAIPlayerEvaluation(MilBuildings): Player %i: %i %i' */
-const char *EvalSettlerFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EFA4)); } /* 'SettlerEvals %i, Eval type %i number: %i' */
-const char *EvalSettlerExFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EF78)); } /* 'SettlerEvalsEx %i, Eval type %i number: %i' */
-const char *EvalFighterFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EF44)); } /* 'FighterNumber %i, FighterValue %i, LeaderValue %i.' */
-const char *EvalOfferedFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EEFC)); } /* 'OfferedSwordmen %i, OfferedBowmen %i, TotalSwordmen %i, TotalBowmen %i.' */
-const char *EvalSpecialistsFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EEC0)); } /* 'SpecialistsNumber %i, LeadersNumber %i, PriestsNumber %i' */
-const char *EvalFighterExFormat() { return reinterpret_cast<const char *>(EXE_ADDRESS(0x0065EE98)); } /* 'FighterNumberEx %i, FighterValueEx %i' */
+const char *EvalTickFormat() { return "==> Evaluation: AI_tick %u, seed 0x%08x, counter %u"; } /* '==> Evaluation: AI_tick %u, seed 0x%08x, counter %u' */
+const char *EvalGoodsFormat() { return "CAIPlayerEvaluation(Goods): Player %i: %i %i %i %i"; } /* 'CAIPlayerEvaluation(Goods): Player %i: %i %i %i %i' */
+const char *EvalMilUnitsFormat() { return "CAIPlayerEvaluation(MilUnits): Player %i: %i %i %i %i"; } /* 'CAIPlayerEvaluation(MilUnits): Player %i: %i %i %i %i' */
+const char *EvalMilBuildingsFormat() { return "CAIPlayerEvaluation(MilBuildings): Player %i: %i %i"; } /* 'CAIPlayerEvaluation(MilBuildings): Player %i: %i %i' */
+const char *EvalSettlerFormat() { return "SettlerEvals %i, Eval type %i number: %i"; } /* 'SettlerEvals %i, Eval type %i number: %i' */
+const char *EvalSettlerExFormat() { return "SettlerEvalsEx %i, Eval type %i number: %i"; } /* 'SettlerEvalsEx %i, Eval type %i number: %i' */
+const char *EvalFighterFormat() { return "FighterNumber %i, FighterValue %i, LeaderValue %i."; } /* 'FighterNumber %i, FighterValue %i, LeaderValue %i.' */
+const char *EvalOfferedFormat() { return "OfferedSwordmen %i, OfferedBowmen %i, TotalSwordmen %i, TotalBowmen %i."; } /* 'OfferedSwordmen %i, OfferedBowmen %i, TotalSwordmen %i, TotalBowmen %i.' */
+const char *EvalSpecialistsFormat() { return "SpecialistsNumber %i, LeadersNumber %i, PriestsNumber %i"; } /* 'SpecialistsNumber %i, LeadersNumber %i, PriestsNumber %i' */
+const char *EvalFighterExFormat() { return "FighterNumberEx %i, FighterValueEx %i"; } /* 'FighterNumberEx %i, FighterValueEx %i' */
 
 /* the player stride of the kind table at 0x72D744 */
 constexpr uint32_t kKindStridePerPlayer = 67;

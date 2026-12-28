@@ -424,7 +424,7 @@ void game::simulation::CVehicle::LogicUpdate()
     }
 
     /* the vehicle is complete: the debug report, then the virtual slot 40 */
-    S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C3A0)), static_cast<uint32_t>(this->id)); /* 0x4F69B0 */
+    S4R_Trace("Vehicle %u is complete done", static_cast<uint32_t>(this->id)); /* 0x4F69B0 */
     CallRelinkRoleAndNotify();
 }
 
@@ -470,7 +470,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
     const game::RaceKind nibble = this->Race();
     if (kind - 1u > 3u) {
         /* the debug report for a kind that has no message */
-        S4R_Trace(reinterpret_cast<const char *>(EXE_ADDRESS(0x0062C348)), static_cast<unsigned>(nibble), kind); /* 0x4F69B0 */
+        S4R_Trace("Workshopbuildingrole: Text message for this vehicle Race %u, Type %u not implemented", static_cast<unsigned>(nibble), kind); /* 0x4F69B0 */
         return;
     }
 

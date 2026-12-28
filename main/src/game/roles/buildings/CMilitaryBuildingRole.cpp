@@ -769,7 +769,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
     if (other->Player() != obj->Player() && static_cast<uint32_t>(garrisonSettlerId) == id) {
         /* the settler tried to turn into an enemy guard: its id is released, the trace line, and false */
         game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(id));
-        BBSupportTracePrintF(1, reinterpret_cast<const char *>(EXE_ADDRESS(0x006291E8)));   /* "[MM] Settler tried to turn into enemy guard!" */
+        BBSupportTracePrintF(1, "[MM] Settler tried to turn into enemy guard!");   /* "[MM] Settler tried to turn into enemy guard!" */
         return false;
     }
 
