@@ -182,7 +182,7 @@ IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
 
 /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1. Each field is written as " value " (a space, the
    value, a space) in this order: the constant 4, active, flag05, ownerId, targetId, ticks, candidateValue, candidatePosition, searchCursor0,
-   searchLimit0, searchCursor1, searchLimit1, searchWrapPending (bool), byte1D (bool), level, levelLimit, levelCounter, cycle, levelImageX, levelImageY,
+   searchLimit0, searchCursor1, searchLimit1, searchWrapPending (bool), hasTarget (bool), level, levelLimit, levelCounter, cycle, levelImageX, levelImageY,
    levelFlags, nextLimit, extraSoundId, extraChance, extraTrigger, the ten job pairs and the ten sound slots (the rest
    of the list; the reader 0x428D70 fails on a save that stops here). */
 void IBuildingRole::Dump(msvc6::OStream &stream)
@@ -202,7 +202,7 @@ void IBuildingRole::Dump(msvc6::OStream &stream)
     s << (char)(' ') << (uint16_t)(searchCursor1) << (char)(' ');
     s << (char)(' ') << (uint16_t)(searchLimit1) << (char)(' ');
     s << (char)(' ') << (bool)(searchWrapPending != 0) << (char)(' ');
-    s << (char)(' ') << (bool)(byte1D != 0) << (char)(' ');
+    s << (char)(' ') << (bool)(hasTarget != 0) << (char)(' ');
     s << (char)(' ') << (int)(level) << (char)(' ');
     s << (char)(' ') << (int)(levelLimit) << (char)(' ');
     s << (char)(' ') << (int)(levelCounter) << (char)(' ');
@@ -303,7 +303,7 @@ IBuildingRole *IBuildingRole::LoadFromStream(msvc6::IStream &stream)
     stream >> (&searchCursor1);
     stream >> (&searchLimit1);
     ReadBoolField(stream, &searchWrapPending);
-    ReadBoolField(stream, &byte1D);
+    ReadBoolField(stream, &hasTarget);
     ReadByteField(stream, &level);
     ReadByteField(stream, &levelLimit);
     ReadByteField(stream, &levelCounter);
@@ -350,7 +350,7 @@ void IBuildingRole::Init()
     flag05 = 0;
     targetId = 0;
     CObjectList::Instance()[owner]->RegisterForLogicUpdate(1); /* 0x470C70 */
-    byte1D = 0;
+    hasTarget = 0;
 }
 
 /* 0x429520 (thiscall, one argument: the building; ret 4): virtual slot 30, the target search (see the header) */
@@ -744,7 +744,7 @@ void IBuildingRole::StoreLevelImage(game::simulation::DrawRecord &record) const
    The listing has no EH frame. */
 void IBuildingRole::StoreBaseImages(game::simulation::DrawRecord &record, uint32_t player)
 {
-    if (byte1D == 0)
+    if (hasTarget == 0)
         return;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     if ((game::roles::IBuildingRole::BaseImagesReady() & 1) == 0) {
@@ -775,7 +775,7 @@ void IBuildingRole::StoreBaseImages(game::simulation::DrawRecord &record, uint32
 
 void IBuildingRole::StoreTargetImage(game::simulation::DrawRecord::TargetImage &at)
 {
-    if (byte1D == 1)
+    if (hasTarget == 1)
         static_cast<::game::simulation::CSettler *>(::game::simulation::CObjectList::Instance()[targetId])->StoreTargetImage(&at);
 }
 
@@ -784,7 +784,7 @@ void IBuildingRole::StoreTargetImage(game::simulation::DrawRecord::TargetImage &
 uint32_t IBuildingRole::BaseInit(game::simulation::ObjectBase *object)
 {
     targetId = 0;
-    byte1D = 0;
+    hasTarget = 0;
     flag05 = 0;
     S4R_RoleClearFields429A30(this);
 

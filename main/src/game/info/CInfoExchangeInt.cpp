@@ -55,7 +55,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
         object->settlerKind == SettlerKind::Thief || object->settlerKind == SettlerKind::Gardener || object->settlerKind == SettlerKind::Landscaper;
     if (selectedKind && object->HasFlag(ObjectFlags::Bit25)) {
         eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(sub));
-        if (static_cast<const game::roles::IBuildingRole *>(sub)->byte1D != 0u) {
+        if (static_cast<const game::roles::IBuildingRole *>(sub)->hasTarget != 0u) {
             const uint32_t nibble = object->Player();
             eax = game::buildings::CBuildingLists::Instance().ReachedFlaggedCount(static_cast<int>(nibble), 2);
             if (static_cast<uint8_t>(eax) == 0) {

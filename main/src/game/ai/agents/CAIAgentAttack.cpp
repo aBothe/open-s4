@@ -110,7 +110,7 @@ void CAIAgentAttack::Reset()
 {
     this->targetPlayer = 0;
     this->targetB = 0;
-    this->field44 = 0;
+    this->targetOwnerPlayer = 0;
     this->countLo = 0;
     this->countHi = 0;
 }
@@ -139,7 +139,7 @@ void CAIAgentAttack::Load(io::stream::CMemStream &stream)
     stream >> this->chance;
     stream >> this->targetPlayer;
     stream >> this->targetB;
-    stream >> this->field44;
+    stream >> this->targetOwnerPlayer;
     stream >> this->countLo;
     stream >> this->countHi;
     stream.ReadDwordExpect(AI_ATTACK_TAG_END);
@@ -167,7 +167,7 @@ void CAIAgentAttack::Save(io::stream::CMemStream &stream)
     stream << this->chance;
     stream << this->targetPlayer;
     stream << this->targetB;
-    stream << this->field44;
+    stream << this->targetOwnerPlayer;
     stream << this->countLo;
     stream << this->countHi;
     stream.WriteTag(AI_ATTACK_TAG_END);

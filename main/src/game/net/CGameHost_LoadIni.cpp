@@ -321,9 +321,9 @@ bool CGameHost::LoadIni(const char *iniName)
     }
     mapNameText.ReleaseShared();
 
-    /* the flags of the map load are stored: m_4ad = IsLadderGame, m_usePlayerName2 (+0x4AC) = IsClanGame */
+    /* the flags of the map load are stored: isLadderGame = IsLadderGame, m_usePlayerName2 (+0x4AC) = IsClanGame */
     game::CGameSettings *settings = game::CGameSettings::Current();
-    settings->m_4ad = static_cast<uint8_t>(isLadderGame);
+    settings->isLadderGame = static_cast<uint8_t>(isLadderGame);
     settings->m_usePlayerName2 = static_cast<uint8_t>(isClanGame);
 
     /* "ProductID=": searched after the MapName line; its low byte must be the product id at 0x00A31AE8 */
@@ -407,13 +407,13 @@ bool CGameHost::LoadIni(const char *iniName)
         ReportIniFailure(0x567, 0x00662B24);
     }
 
-    /* "IsTrojan=" (optional): its value is or-ed into m_218 and copied to the add-on flags (0xA15880) */
+    /* "IsTrojan=" (optional): its value is or-ed into addOnFlags and copied to the add-on flags (0xA15880) */
     {
         char *value = crt_strstr(buffer, Text(0x00603F54));
         if (value != nullptr) {
             const int32_t trojan = static_cast<int32_t>(crt_strtol(value + 9, &numberEnd, 10));
-            settings->m_218 = static_cast<uint8_t>(settings->m_218 | static_cast<uint8_t>(trojan));
-            AddOnFlags::Bits() = settings->m_218;
+            settings->addOnFlags = static_cast<uint8_t>(settings->addOnFlags | static_cast<uint8_t>(trojan));
+            AddOnFlags::Bits() = settings->addOnFlags;
         }
     }
 
@@ -540,7 +540,7 @@ bool CGameHost::LoadIni(const char *iniName)
     }
     settings->m_hostAddress = playerAddresses[0];
     if (localPlayer == 0) {
-        settings->m_4a6 = 1;
+        settings->isHost = 1;
         /* a savegame stores the host's address at the local player's index (m_localPlayerIndex, a signed byte: 0xFF is -1) */
         if (settings->m_isSavegame != 0)
             settings->m_address[static_cast<int8_t>(settings->m_localPlayerIndex)] = playerAddresses[0];
@@ -582,7 +582,7 @@ bool CGameHost::LoadIni(const char *iniName)
         *lineEnd = 0x0A;
     }
 
-    /* "ProcedureServerPort=" (0x576944): the port, a 16-bit value at m_2fc (the listing's key length: 20) */
+    /* "ProcedureServerPort=" (0x576944): the port, a 16-bit value at procedureServerPort (the listing's key length: 20) */
     {
         char *value = crt_strstr(buffer, Text(0x00603EE0));
         if (value == nullptr) {
@@ -595,7 +595,7 @@ bool CGameHost::LoadIni(const char *iniName)
             ReportIniFailure(0x63A, 0x00661DC0);
         }
         *lineEnd = 0;
-        settings->m_2fc = static_cast<uint16_t>(crt_strtol(value + 20, &numberEnd, 10));
+        settings->procedureServerPort = static_cast<uint16_t>(crt_strtol(value + 20, &numberEnd, 10));
         *lineEnd = 0x0A;
     }
 
@@ -606,7 +606,7 @@ bool CGameHost::LoadIni(const char *iniName)
             engineForHost, settings->m_hostAddress);
         S4R_Trace(Text(0x00661DA4), hostText);
     }
-    settings->m_254 = 0;
+    settings->openSlotCount = 0;
     if (settings->m_usePlayerName2 != 0)
         settings->m_317 = 0;
 
@@ -624,7 +624,7 @@ bool CGameHost::LoadIni(const char *iniName)
         }
     }
 
-    /* the race of each random-race player is 0; each player of type 0 counts once more in m_254 (0x576ACD).
+    /* the race of each random-race player is 0; each player of type 0 counts once more in openSlotCount (0x576ACD).
      * The listing's [ebp+8] is the offset cursor of the PlayerTeam loop, left at 0x80 + 4 * count; proc_create_game writes the
      * game id there on success, and every other path stores the cursor as m_dbGameId */
     int32_t procedureGameId = 0x80 + 4 * settings->m_sessionPlayerCount;
@@ -632,7 +632,7 @@ bool CGameHost::LoadIni(const char *iniName)
         if (settings->m_isRandomRace[slot] != 0)
             settings->m_race[slot] = 0;
         if (settings->m_playerType[slot] == 0)
-            settings->m_254 += 1;
+            settings->openSlotCount += 1;
     }
     settings->m_gameMode = 2;
     settings->m_4a7 = 1;
@@ -700,10 +700,10 @@ bool CGameHost::LoadIni(const char *iniName)
     }
 
     /* 0x576DD0: the connection to the proc server: vfunc slot 1 (offset 4) with the client, the ProcedureServer text (or the
-     * empty string) and the port (m_2fc). Failure: trace, and the end without the store (0x576FE6). */
+     * empty string) and the port (procedureServerPort). Failure: trace, and the end without the store (0x576FE6). */
     void *bbgc = DatabaseConnection();
     if (reinterpret_cast<uint8_t (CC_STDCALL *)(void *, const char *, uint32_t)>(VFUNC(bbgc, 1))(
-            bbgc, TextOrEmpty(settings->m_2ec.ptr), settings->m_2fc) == 0) {
+            bbgc, TextOrEmpty(settings->m_2ec.ptr), settings->procedureServerPort) == 0) {
         BBSupportTracePrint(1, Text(0x00661D74)); /* "BBGC: Error opening connection to ProcServer!" */
         return true;
     }
@@ -741,9 +741,9 @@ bool CGameHost::LoadIni(const char *iniName)
     const int32_t mapFileTestValue = mapFileTest != 0 ? 2 : 1;
 
     /* the statement: "{ ? = CALL proc_create_game( '%s', %d, %d, %d, %d, %d, %d, %d, %d, '' ) }" with the escaped name, 3, 0,
-     * the test value, IsClanGame (m_usePlayerName2), the ladder flag (m_4ad), 0, 0 and m_mapChecksum (0x576D83..0x576D8F) */
+     * the test value, IsClanGame (m_usePlayerName2), the ladder flag (isLadderGame), 0, 0 and m_mapChecksum (0x576D83..0x576D8F) */
     crt_sprintf(sqlStatement, Text(0x00661D28), sqlEscaped, 3, 0, mapFileTestValue, settings->m_usePlayerName2 != 0 ? 1 : 0,
-                settings->m_4ad != 0 ? 1 : 0, 0, 0, settings->m_mapChecksum);
+                settings->isLadderGame != 0 ? 1 : 0, 0, 0, settings->m_mapChecksum);
 
     /* proc_create_game: vfunc slot 3 (offset 0xC) with the client, the statement and &game id (listing [ebp+8]); the
      * game id is stored in any case (0x576F6F), an error is traced first (0x576DB6) */

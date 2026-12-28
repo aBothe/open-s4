@@ -95,7 +95,7 @@ bool CDarkMushroomFarmRole::SetTarget(int unused, unsigned id)
     (void)unused;
     targetId = (uint16_t)id;
     CObjectList::Instance()[id]->RemoveFlag(ObjectFlags::Visible);
-    byte1D = 1;
+    hasTarget = 1;
     return false;
 }
 
@@ -311,16 +311,16 @@ static uint32_t MushroomGfxCount(game::RaceKind kind, uint32_t job)
    virtual slot 22 runs with (the object, 1). Then the state byte active selects the state:
      1: when 0x42DE10 is true, 0x470C70 gets 0x1F. Otherwise the manager's slot 0 gives a value for the object's id; when it
         is above zero, active becomes 3 and 0x470C70 gets 1, else 0x470C70 gets 0x1F.
-     3: 0x42E670 runs first. When byte1D is set and the frame counter words180[2] is below framesResult, 0x42E330 and 0x42DE10
+     3: 0x42E670 runs first. When hasTarget is set and the frame counter words180[2] is below framesResult, 0x42E330 and 0x42DE10
         must both allow the send (otherwise the counter is left alone); when it is not below, the counter is cleared and the
         send flag is 1. The send calls the target's slot 16 (with -1) and the manager's slot 1 (the target id, the flag), then
-        active becomes 1, the target id 0, byte1D 0 and 0x470C70 gets 1. Otherwise, when the counter equals framesResult, or
+        active becomes 1, the target id 0, hasTarget 0 and 0x470C70 gets 1. Otherwise, when the counter equals framesResult, or
         words180[5] + 0x118 is not below the tick, or 0x42E1A0 is false, 0x470C70 gets 1. Else the timer words180[5] takes
         the tick, active becomes 4, sound slot 0 is activated with limit = the graphics count (kind, its job dword), and
         0x470C70 gets the limit.
-     4: when byte1D is set, 0x42E330 runs. When the tick is below words180[6], 0x470C70 gets the graphics count. Otherwise
+     4: when hasTarget is set, 0x42E330 runs. When the tick is below words180[6], 0x470C70 gets the graphics count. Otherwise
         0x42E670 runs, sound slot 0 is deactivated, slot 1 is activated, active becomes 5, and 0x470C70 gets (limit - 1).
-     5: when byte1D is set, 0x42E330 runs; then 0x42E670; sound slot 1 is deactivated, words180[2] increases, active becomes 3,
+     5: when hasTarget is set, 0x42E330 runs; then 0x42E670; sound slot 1 is deactivated, words180[2] increases, active becomes 3,
         and 0x470C70 gets 1.
    Any other state logs the unknown update (0x4F69B0). The helpers are rebuilt. */
 void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::ObjectBase *obj)
@@ -348,7 +348,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
     case 3: {
         const uint32_t ticks = MushroomTick();
         CounterEventSlot30(obj);
-        if (byte1D != 0) {
+        if (hasTarget != 0) {
             uint8_t flag = 0;
             bool send = true;
             if (static_cast<int32_t>(words180[2]) < framesResult) {
@@ -367,7 +367,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
                 game::GoalFinder::Current()->CallSlot1(tid, flag);
                 active = 1;
                 targetId = 0;
-                byte1D = 0;
+                hasTarget = 0;
                 MushroomExec(obj, 1);
                 return;
             }
@@ -399,7 +399,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
         return;
     }
     case 4: {
-        if (byte1D != 0)
+        if (hasTarget != 0)
             SendTargetToPlant(obj);
         const uint32_t ticks = MushroomTick();
         if (ticks < static_cast<uint32_t>(words180[6])) {
@@ -424,7 +424,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
         return;
     }
     case 5: {
-        if (byte1D != 0)
+        if (hasTarget != 0)
             SendTargetToPlant(obj);
         CounterEventSlot30(obj);
         soundSlots[1].active = 0;
@@ -674,7 +674,7 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SendTargetToPlant(game::simu
     game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0,
                                        static_cast<int>(code), candidatePosition};
     CObjectList::Instance()[targetId]->CallPostEvent(&event);
-    byte1D = 0;
+    hasTarget = 0;
     return true;
 }
 

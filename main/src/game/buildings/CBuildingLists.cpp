@@ -1508,7 +1508,7 @@ uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
     role->ticks = 0;
     role->candidateValue = 0;
     role->candidatePosition = 0;
-    role->byte1D = 0;
+    role->hasTarget = 0;
     role->nextLimit = 0;
     static_cast<game::roles::TypedBuildingRole *>(role)->typeRecord = nullptr;
     role->vtable = reinterpret_cast<void *>(0x005C4244u);
@@ -1678,7 +1678,7 @@ uint32_t CBuildingLists::ReachedFlaggedCount(int player, int limit)
         while (id != 0) {
             const game::simulation::CBuilding *const building = static_cast<const game::simulation::CBuilding *>(
                 game::simulation::CObjectList::Instance()[id]);
-            if (building->HasFlag(game::simulation::ObjectFlags::Bit25) && building->role->byte1D != 0) {
+            if (building->HasFlag(game::simulation::ObjectFlags::Bit25) && building->role->hasTarget != 0) {
                 ++count;
                 if (count >= limit) {
                     return trueResult;

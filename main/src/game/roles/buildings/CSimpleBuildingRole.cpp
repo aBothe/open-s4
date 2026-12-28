@@ -161,7 +161,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         return;
     }
 
-    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Working)) {
+    if (hasTarget == 0 || !obj->HasFlag(ObjectFlags::Working)) {
         obj->RegisterForLogicUpdate(0x1F);
         return;
     }
@@ -538,7 +538,7 @@ void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::Objec
     rec.kind = typeIs1B ? 0u : 2u;
     rec.type = static_cast<uint8_t>(obj->type);
     rec.race = static_cast<uint8_t>(obj->Race());
-    rec.active = byte1D;
+    rec.active = hasTarget;
     rec.one = 1;
     rec.flagBit = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
     rec.flagD = 0;
@@ -547,7 +547,7 @@ void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::Objec
     const int player = static_cast<int>(obj->Player());
     rec.countNone = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
     rec.countBuilt = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
-    if (byte1D != 0)
+    if (hasTarget != 0)
         rec.entryByte = static_cast<const uint8_t *>(typeEntry)[0x1DE];
     if (!typeIs1B) {
         rec.pad14 = 0;
@@ -589,8 +589,8 @@ CC_THISCALL void S4R_CSimpleBuildingRole_SetType(game::roles::buildings::CSimple
 bool game::roles::buildings::CSimpleBuildingRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
 {
     game::simulation::CSettler &settler = *static_cast<game::simulation::CSettler *>(game::simulation::CObjectList::Instance()[id]);
-    if (byte1D == 0) {
-        byte1D = 1;
+    if (hasTarget == 0) {
+        hasTarget = 1;
         targetId = static_cast<uint16_t>(id);
     }
     if (obj->type == 0x1B) {

@@ -209,8 +209,8 @@ bool game::net::CGameHost::OnMapBlockArrived(const void *record)
         game::CGameStateHandler::PushStateInlined(STATE_LOBBY_CONNECT, 0);
         game::CGameStateHandler::StateListChanged() = 1;
     } else {
-        /* the last two LoadMap flags of the listing: m_4ad & m_4a7 (the one before the last) and m_usePlayerName2 & m_4a7 (the last) */
-        const int32_t flagAnd = settings->m_4ad & settings->m_4a7;
+        /* the last two LoadMap flags of the listing: isLadderGame & m_4a7 (the one before the last) and m_usePlayerName2 & m_4a7 (the last) */
+        const int32_t flagAnd = settings->isLadderGame & settings->m_4a7;
         const int32_t flagUse = settings->m_usePlayerName2 & settings->m_4a7;
         /* LoadMap takes its name by value: the callee owns the copy */
         msvc6::MsvcString name = {};

@@ -46,7 +46,7 @@ const char kPlayerClanResult[]    = "BBGC: Error occured during proc_add_to_play
 
 /* the tail of 0x57A970 and 0x57A5C0: the message stacks are made again for the session. A block of 0x65C bytes (game_new) is
    set up by CMessageStacks::Construct (0x57DCF0) with the session's player count, the second argument
-   (m_27c * 0xE6C2B449 >> 38: the multiply-shift the original uses for its constant divisor, kept as it is) and the tick m_298.
+   (timeDelayMs * 0xE6C2B449 >> 38: the multiply-shift the original uses for its constant divisor, kept as it is) and the tick m_298.
    this->stacks gets the result (null without the block). Each player below the count whose type (m_playerType, +0x5C) is 2 or 3
    gets SetPlayerFlag(player, 1) on the stacks. Last, the event 0x18 with wParam = the address of the settings pointer (0x7B65C0)
    and lParam 0 goes to the event engine.
@@ -59,7 +59,7 @@ void RebuildStacksAndNotify(game::net::CGameHost &host)
     game::net::CMessageStacks *made = nullptr;
     if (block != nullptr) {
         const uint32_t quotient = static_cast<uint32_t>(
-            (static_cast<uint64_t>(static_cast<uint32_t>(game::CGameSettings::Current()->m_27c)) * 0xE6C2B449u) >> 38);
+            (static_cast<uint64_t>(static_cast<uint32_t>(game::CGameSettings::Current()->timeDelayMs)) * 0xE6C2B449u) >> 38);
         made = reinterpret_cast<game::net::CMessageStacks *>(block)->Construct(
             game::CGameSettings::Current()->m_sessionPlayerCount, static_cast<int>(quotient), game::CGameSettings::Current()->m_298);
     }
@@ -379,8 +379,8 @@ bool game::net::CGameHost::OnSingleEventRecord(const void *record)
 /* 0x577120 (handler table slot 0x8C; thiscall, one stack argument that is not read; ret 4; al = 1): the game settings packet, 0x162
    bytes: the kind word 0x3FE, the name (wide, up to 0x40 units, at 2), the map file (narrow, 0x100 bytes, at 0x42) and the settings fields
    packed at their byte positions (the writes come first, in the original's order): m_249 (+0x14A), m_mapChecksum (+0x142),
-   m_sessionPlayerCount (+0x14B), m_254 (+0x14F), m_mapFileSize (+0x146), m_280 has text (+0x153), m_dbGameId (+0x154), m_4a8 (+0x158),
-   m_isSavegame (+0x15C), m_298 (+0x15D), m_218 (+0x161). The map file is written last, so a long name overwrites the checksum bytes
+   m_sessionPlayerCount (+0x14B), openSlotCount (+0x14F), m_mapFileSize (+0x146), m_280 has text (+0x153), m_dbGameId (+0x154), m_4a8 (+0x158),
+   m_isSavegame (+0x15C), m_298 (+0x15D), addOnFlags (+0x161). The map file is written last, so a long name overwrites the checksum bytes
    (the original's order, kept). The packet goes to the engine's address (slot 9, no argument) through the engine's slot 8 (kind 0xC21,
    sendMode 0, flag 1). The names of the packet fields are guesses from the settings' names. */
 bool game::net::CGameHost::OnSendGameSettings(const void *)
@@ -390,7 +390,7 @@ bool game::net::CGameHost::OnSendGameSettings(const void *)
     const uint16_t             kind = 0x3FE;
     __builtin_memcpy(packet, &kind, sizeof(kind));
     PutPacked<uint8_t>(packet, 0x14A, settings->m_249);
-    PutPacked(packet, 0x14F, settings->m_254);
+    PutPacked(packet, 0x14F, settings->openSlotCount);
     PutPacked(packet, 0x142, settings->m_mapChecksum);
     PutPacked(packet, 0x14B, settings->m_sessionPlayerCount);
     PutPacked(packet, 0x146, settings->m_mapFileSize);
@@ -399,7 +399,7 @@ bool game::net::CGameHost::OnSendGameSettings(const void *)
     PutPacked(packet, 0x15D, settings->m_298);
     PutPacked(packet, 0x154, settings->m_dbGameId);
     PutPacked(packet, 0x158, settings->m_4a8);
-    PutPacked(packet, 0x161, settings->m_218);
+    PutPacked(packet, 0x161, settings->addOnFlags);
     const wchar_t *const name = settings->m_name.ptr != nullptr ? settings->m_name.ptr : kEmptyWide;
     /* bug of the original kept: the name may take 0x40 units from +2, and the map file at +0x42 then overwrites its tail */
     util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(packet + 0x02), reinterpret_cast<const uint16_t *>(name), 0x40);

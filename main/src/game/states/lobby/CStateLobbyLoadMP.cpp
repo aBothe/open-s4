@@ -65,7 +65,7 @@ void CStateLobbyLoadMP::SetupSettings()
 {
     ::game::CGameSettings *g = ::game::CGameSettings::Current();
     if (g->m_4a7 == 0) {
-        g->m_4a6 = 1;
+        g->isHost = 1;
         ::game::net::CNetGame *net = ::game::net::CNetGame::Current();
         uint32_t ip;
         if (net->usesNetwork == 0)
@@ -104,7 +104,7 @@ void CStateLobbyLoadMP::SetupSettings()
         } else {
             g->m_1a0[i] = 1;
         }
-        if (g->m_4a6 != 0) {
+        if (g->isHost != 0) {
             const int now = g->m_playerType[i];
             const bool nowComputer = (now == 2 || now == 3);
             if (!(nowComputer && g->m_race[i] == 3))

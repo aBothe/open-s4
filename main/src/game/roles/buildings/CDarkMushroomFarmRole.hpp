@@ -113,7 +113,7 @@ public:
        a random draw below 0x40000000 is a try that does not advance. A cell counts when it is inside the map, in the sector
        of the settler type's point of the record, and the record's callback (its third dword) accepts it. Then the settler
        is put on the building's first footprint point, made visible and gets event 6 with the deco code and the cell
-       (also stored in candidatePosition); byte1D is cleared. False when the record has no callback or no cell is found. The name is
+       (also stored in candidatePosition); hasTarget is cleared. False when the record has no callback or no cell is found. The name is
        a guess. */
     bool SendTargetToPlant(game::simulation::ObjectBase *obj);
 

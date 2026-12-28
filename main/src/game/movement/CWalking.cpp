@@ -356,7 +356,7 @@ void CWalking::SetPosition(game::map::MapPosition goalPos, int flags)
         SetState(raw != -1 ? 1 : 0);
     }
     stateFlags = arg | masked;
-    word44 = 0;
+    jobSpreadPosition = 0;
     goal14 = goal;
     stepCount = 0;
     if ((masked & 0x40000) == 0)

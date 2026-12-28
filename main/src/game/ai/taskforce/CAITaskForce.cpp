@@ -187,7 +187,7 @@ CAITaskForce *CAITaskForce::Construct(uint32_t flagsA, int32_t listIndexIn, int3
     listNext = nullptr;
     owner = nullptr;
     partner = nullptr;
-    byte34 = 0;
+    stateCountdown = 0;
     subState = 0;
     resumeSubState = 0;
     state = 0;
@@ -350,7 +350,7 @@ uint8_t CAITaskForce::AssignKind(uint32_t kind, uint32_t id, uint32_t bits) {
     subState = 0;
     resumeSubState = 0;
     SetState(1);
-    byte34 = 0;
+    stateCountdown = 0;
     if (kind == 0) {
         return 1;
     }
@@ -374,7 +374,7 @@ uint8_t CAITaskForce::AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits)
     subState = 0;
     resumeSubState = 0;
     SetState(1);
-    byte34 = 0;
+    stateCountdown = 0;
     if (kind > 0xE) {
         return 0;
     }
@@ -482,9 +482,9 @@ void CAITaskForce::Step()
             return;
     }
     for (int32_t done = 0;;) {
-        const uint8_t v = node->byte34;
+        const uint8_t v = node->stateCountdown;
         const uint8_t nv = (v > 8u) ? static_cast<uint8_t>(v - 8u) : static_cast<uint8_t>(0u);
-        node->byte34 = nv;
+        node->stateCountdown = nv;
         CAITaskForce *next = node->globalNext;
         if (nv == 0u)
             ((void (CC_THISCALL *)(void *))VFUNC(node, 10))(node);  /* slot 10: name differs per vtable, left as VFUNC */
@@ -554,7 +554,7 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskFo
         self->state = 1;
         self->stateStamp = game::ai::CAIMain::GameTick();
     }
-    self->byte34 = 0;
+    self->stateCountdown = 0;
     self->nextTime60 = 0;
     if (kind == 0)
         return 1;
@@ -782,7 +782,7 @@ void CC_STDCALL S4R_CAITaskForceBase_Load(game::ai::taskforce::CAITaskForce *sel
     stream.ReadDwordExpect(kTagBaseBegin);
     stream.ReadIndex(1, 1);
     stream.ReadDwordExpect(kTagBaseState);
-    self->byte34 = static_cast<uint8_t>(stream.ReadDword());
+    self->stateCountdown = static_cast<uint8_t>(stream.ReadDword());
     self->subState = static_cast<uint8_t>(stream.ReadDword());
     self->resumeSubState = static_cast<uint8_t>(stream.ReadDword());
     self->state = static_cast<uint8_t>(stream.ReadDword());
@@ -808,7 +808,7 @@ void CC_STDCALL S4R_CAITaskForceBase_Save(game::ai::taskforce::CAITaskForce *sel
     stream.WriteTag(kTagBaseBegin);
     stream << 1;
     stream.WriteTag(kTagBaseState);
-    stream << self->byte34;
+    stream << self->stateCountdown;
     stream << self->subState;
     stream << self->resumeSubState;
     stream << self->state;

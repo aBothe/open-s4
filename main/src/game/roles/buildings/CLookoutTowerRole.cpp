@@ -107,7 +107,7 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
     }
 
     if (state == 3) {
-        if (byte1D == 0) {
+        if (hasTarget == 0) {
             obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
             return;
         }
@@ -166,7 +166,7 @@ void CLookoutTowerRole::SetEntry(game::simulation::ObjectBase *obj)
 bool CLookoutTowerRole::StartTask(game::simulation::ObjectBase *obj, int unused)
 {
     (void)unused;
-    byte1D = 1;
+    hasTarget = 1;
     active = 3;
     obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
     return true;
@@ -353,8 +353,8 @@ uint8_t game::roles::buildings::CLookoutTowerRole::Slot22(game::simulation::Obje
     const int player = static_cast<int>(obj->Player());
     game::roles::buildings::CEyeCatcherRole::StatCount0() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
     game::roles::buildings::CEyeCatcherRole::StatCount1() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
-    game::roles::buildings::CEyeCatcherRole::StatByteA() = byte1D;
-    if (byte1D != 0)
+    game::roles::buildings::CEyeCatcherRole::StatByteA() = hasTarget;
+    if (hasTarget != 0)
         game::roles::buildings::CEyeCatcherRole::StatFootprint() = entry[0x1DE];
     /* the event: a CEvn_Event of the original's stack layout (0x24 bytes: the 0x18 of CEvn_Event, then the dword at +0x20) */
     struct {

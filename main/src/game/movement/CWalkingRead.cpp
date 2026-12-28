@@ -80,7 +80,7 @@ CWalking *CWalking::ReadFromStream(msvc6::IStream &in)
     in >> &value;
     walker->word40 = value;                            /* +0x40 */
     in >> &value;
-    walker->word44 = value;                            /* +0x44 */
+    walker->jobSpreadPosition = value;                            /* +0x44 */
     in >> &value;                                      /* read and dropped by the original */
 
     return walker;

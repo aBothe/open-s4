@@ -3,7 +3,7 @@
  * @brief CAIAgentAttack
  * @details
  *   `src/game/ai/CAIAgentAttack_Search.cpp` (CAIAgentAttack's helpers)
- *   the target helpers: SetCounters 0x503730 (ret 8: the step at +0x2C and the strength at +0x30), StartAttack 0x503750 (ret 8: the kind's team gate (0x8076DC), the state 0 test, FindTarget (kind, mode 0) and AssignAttackers 0x503B00 (arg); then state 1 and SetKey 0x503370 on the parent), SetTarget 0x503840 (ret 4: the value 0x508230, the packed position 0x508AB0 (x low word, y high word, kept as countLo and countHi), the kind 0x5083A0 in field44; else Reset), FindTarget 0x5038E0 (ret 8: the trace "CheckStrengthAndFindAnyTarget", Reset, the search for mode 0 or a step of 15 or more, the owner's entries at +0x5C0 (count +0x5B0: id and value, 12 bytes), the mask 0x807700 of the player (or the complement of the bit of the target player), the strength of mode above 0 scaled by P[3] (mode 1) or P[4] of the player record, the kind records 0x7D89B0, the first hit by SetTarget), CheckTarget 0x503A90 (ret 4: 0x508330 of the target, the team test, a flag gives Reset or FindTarget with field44). Owner side: the calls listed in the CAIAgentAttack row. Checked (2026-12-10, milestone 3): checkrets; in Vikings 1 with the test-only mutations, FindTarget, SetTarget and CheckTarget ran with no exception line (AssignAttackers ran too in its first port; the current one has not been reached in a test). The trace texts and the ring writes follow the original's order.
+ *   the target helpers: SetCounters 0x503730 (ret 8: the step at +0x2C and the strength at +0x30), StartAttack 0x503750 (ret 8: the kind's team gate (0x8076DC), the state 0 test, FindTarget (kind, mode 0) and AssignAttackers 0x503B00 (arg); then state 1 and SetKey 0x503370 on the parent), SetTarget 0x503840 (ret 4: the value 0x508230, the packed position 0x508AB0 (x low word, y high word, kept as countLo and countHi), the owner player 0x5083A0 in targetOwnerPlayer; else Reset), FindTarget 0x5038E0 (ret 8: the trace "CheckStrengthAndFindAnyTarget", Reset, the search for mode 0 or a step of 15 or more, the owner's entries at +0x5C0 (count +0x5B0: id and value, 12 bytes), the mask 0x807700 of the player (or the complement of the bit of the target player), the strength of mode above 0 scaled by P[3] (mode 1) or P[4] of the player record, the kind records 0x7D89B0, the first hit by SetTarget), CheckTarget 0x503A90 (ret 4: 0x508330 of the target, the team test, a flag gives Reset or FindTarget with targetOwnerPlayer). Owner side: the calls listed in the CAIAgentAttack row. Checked (2026-12-10, milestone 3): checkrets; in Vikings 1 with the test-only mutations, FindTarget, SetTarget and CheckTarget ran with no exception line (AssignAttackers ran too in its first port; the current one has not been reached in a test). The trace texts and the ring writes follow the original's order.
  */
 
 /*
@@ -108,7 +108,7 @@ uint8_t CC_THISCALL S4R_CAIAgentAttack_StartAttack(CAIAgentAttack *self, uint32_
 namespace game::ai::agents {
 /* 0x503840 (ret 4, thiscall, one argument: the id): SetTarget. The value of the id (0x508230) and its packed position
    (0x508AB0) must both be above 0; then the target player is the id, the target's value is stored in targetB, its kind
-   (0x5083A0) in field44 and the packed position in the count (x in the low word, y in the high word). Otherwise the target
+   (0x5083A0, the player that owns the target) in targetOwnerPlayer and the packed position in the count (x in the low word, y in the high word). Otherwise the target
    is reset (0x503820). Returns 1 when the target is set. */
 uint8_t CAIAgentAttack::SetTarget(uint32_t id)
 {
@@ -120,7 +120,7 @@ uint8_t CAIAgentAttack::SetTarget(uint32_t id)
     }
     this->targetPlayer = id;
     this->targetB = static_cast<uint32_t>(value);
-    this->field44 = static_cast<uint8_t>(S4R_AIObjectTable_ByteNibble20(static_cast<int32_t>(id)));
+    this->targetOwnerPlayer = static_cast<uint8_t>(S4R_AIObjectTable_ByteNibble20(static_cast<int32_t>(id)));
     this->countLo = static_cast<uint32_t>(packed) & 0xFFFF;
     this->countHi = static_cast<uint32_t>(packed >> 16);
     return 1;
@@ -213,9 +213,9 @@ uint8_t CC_THISCALL S4R_CAIAgentAttack_FindTarget(CAIAgentAttack *self, uint32_t
 
 namespace game::ai::agents {
 /* 0x503A90 (ret 4, thiscall, one argument: the flag): CheckTarget. The target must pass the id's check (0x508330 with
-   targetPlayer and targetB); then it returns 1 when the target's kind (0x5083A0) is in another team than the owner's
+   targetPlayer and targetB); then it returns 1 when the target's owner (0x5083A0) is in another team than the owner's
    (the team table 0x8076DC). Otherwise, with a flag of 0, the target is reset and the result is 0; with a flag, the
-   search FindTarget (the field44 as the target player, mode 0) gives the result. */
+   search FindTarget (the targetOwnerPlayer as the target player, mode 0) gives the result. */
 uint8_t CAIAgentAttack::CheckTarget(uint8_t flag)
 {
     if (game::ai::ObjectFlag24Or25AndSerial(this->targetPlayer, this->targetB)) {
@@ -228,7 +228,7 @@ uint8_t CAIAgentAttack::CheckTarget(uint8_t flag)
         Reset();
         return 0;
     }
-    return FindTarget(this->field44, 0);
+    return FindTarget(this->targetOwnerPlayer, 0);
 }
 } /* namespace game::ai::agents */
 

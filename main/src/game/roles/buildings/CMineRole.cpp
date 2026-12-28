@@ -168,7 +168,7 @@ int32_t CMineRole::AverageTable1A8()
    1: the role's slot 30 (this, object) true makes the state 3 with flag05 0; false gives the object task 0x1F.
    2: flag05 above the limit (the table entry's byte 0x1E0, at least 4) makes the state 3, flag05 0 and task 1; otherwise flag05 + 1
       and task 0xE.
-   3: when byte1D is set, the object has flag 0x1000 and the object at +0x17E has health below 8, the table average 0x435EE0 counts
+   3: when hasTarget is set, the object has flag 0x1000 and the object at +0x17E has health below 8, the table average 0x435EE0 counts
       the steps (counter1B8: 0 after a positive average, else +1). Above 15 the message MINE_TEXT_ID is shown when the object's
       player is the local one, and the counter restarts. Then 0x435890 runs on (this, object). Any other path gives task 0x1F.
    Other states do nothing. */
@@ -207,7 +207,7 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
     }
 
     /* state 3 */
-    if (byte1D == 0 || !object->HasFlag(ObjectFlags::Working)) {
+    if (hasTarget == 0 || !object->HasFlag(ObjectFlags::Working)) {
         object->RegisterForLogicUpdate(0x1F);
         return;
     }
@@ -443,7 +443,7 @@ static uint32_t MineListCount(const uint16_t *begin, const uint16_t *end)
    original's EH frame (fs:[0], the unwind of a local CEvn_Event) is NOT reproduced: its FuncInfo (0x60EF18) has no try blocks,
    and the normal path calls no destructor. The globals 0x794AB8 (the lParam of the event) to 0x794AE6 are the object's fields,
    the table values of 0x4261D0 (the building table, read with the object's player, its type and the mode 0 and 1 of the
-   original), the byte1D and the footprint's byte 0x1DE (kept when byte1D is zero), and the value of 0x435EE0. The pairs at 0x794ACC
+   original), the hasTarget and the footprint's byte 0x1DE (kept when hasTarget is zero), and the value of 0x435EE0. The pairs at 0x794ACC
    (byte +0 = slot 15, byte +1 = slot 10) are the listed objects' values; the word 0x17E object gives 0x794AD7 and 0x794AD6. The
    event is 0x25C when the flag is set, else 0x25A, with the lParam 0x794AB8, sent to the event engine. */
 void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
@@ -469,8 +469,8 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
         (&game::buildings::CBuildingLists::Instance()), static_cast<int>(player), static_cast<int>(object->type), 0));
     game::roles::buildings::CMineRole::StatCount1() = static_cast<uint8_t>(S4R_CBuildingLists_CountOf(
         (&game::buildings::CBuildingLists::Instance()), static_cast<int>(player), static_cast<int>(object->type), 1));
-    game::roles::buildings::CMineRole::StatByteA() = byte1D;
-    if (byte1D != 0)
+    game::roles::buildings::CMineRole::StatByteA() = hasTarget;
+    if (hasTarget != 0)
         game::roles::buildings::CMineRole::StatFootprint() = static_cast<const game::buildings::BuildingFootprint *>(tableEntry)->inhabitant;
     game::roles::buildings::CMineRole::StatByteE() = static_cast<uint8_t>(AverageTable1A8());
 

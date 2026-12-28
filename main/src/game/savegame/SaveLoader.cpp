@@ -161,7 +161,7 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
 
     gs->m_isSinglePlayer        = (HDR_INT(s, 0x10) != 2);
     gs->m_298        = HDR_INT(s, 0x848);
-    gs->m_27c        = HDR_INT(s, 0x84C);
+    gs->timeDelayMs  = HDR_INT(s, 0x84C);
     gs->m_mapSize    = HDR_INT(s, 0x20);
     gs->m_dbGameId        = HDR_INT(s, 0x428);
     gs->m_hostAddress      = 0x0100007F;
@@ -184,7 +184,7 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
     gs->m_usePlayerName2 = HDR_U8(s, 0x844);
     if (gs->m_localPlayerIndex == 0xFF)
         gs->m_localPlayerIndex = HDR_U8(s, 0x83C);
-    gs->m_4a6 = HDR_U8(s, 0x83D);
+    gs->isHost = HDR_U8(s, 0x83D);
     gs->m_4a8 = HDR_INT(s, 0x840);
 
     /* the save's data chunk: catch (...) of the original; the file is destroyed in both cases */
@@ -302,7 +302,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
 
     if (game::CGameSettings::Current()->m_gameMode == 2) {
         S4R_CNetGame_Start((game::net::CNetGame *)net, 1, 0, 0, NULL);
-        game::CGameSettings::Current()->m_4a6 = 1;
+        game::CGameSettings::Current()->isHost = 1;
         CGameStateHandler::PushStateInlined(STATE_NETGAME_LOBBY, 1);
         ::game::CGameStateHandler::StateListChanged() = 1;
         S4R_PlayGuiSound(0x41B, 0);

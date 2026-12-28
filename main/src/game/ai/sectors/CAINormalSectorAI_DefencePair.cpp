@@ -139,7 +139,7 @@ void CAINormalSectorAI::DefencePair(uint32_t id)
     taskforce::CAITaskForceMember *const record = game::ai::AttachRecord(id, 1u);
 
     /* the object's role has its byte +0x1D set: the record's pair is cleared, and nothing else is done */
-    if (building->role->byte1D != 0) {
+    if (building->role->hasTarget != 0) {
         record->pairedId = 0;
         return;
     }

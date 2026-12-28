@@ -99,14 +99,14 @@ int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self)
 int32_t game::simulation::CTree::ResolveWord0C(int32_t flag)
 {
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    const int32_t word = this->type;
+    const int32_t objectType = this->type;
     const int32_t found = deco->LookupWord0C((flag & 0xFF) != 0);
-    if (found == word)
+    if (found == objectType)
         return found;
     if (static_cast<uint8_t>(deco->buildOver) != 0)
         return found;
     if (deco->stage == 1)
-        return word;
+        return objectType;
     return 0;
 }
 

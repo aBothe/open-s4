@@ -224,7 +224,7 @@ static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
             int idx = (w->backIndex - k) & 0xF;
             sum += WalkTables::GoalSteps()[w->backDirs[idx]];
         }
-        w->word44 = sum;                 /* 0x52444E */
+        w->jobSpreadPosition = sum;                 /* 0x52444E */
         w->SpreadJob(sum, 0x40000);      /* 0x523B20 */
     }
     w->SetState(6);                      /* 0x524459 */
@@ -235,11 +235,11 @@ static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
 /* state 9 (0x5241D5) */
 static bool State9(CWalking *w, WalkFrame &f, int &ret)
 {
-    if (w->word44 != 0) {                /* 0x5241DA */
+    if (w->jobSpreadPosition != 0) {                /* 0x5241DA */
         if (w->linkPrev == 0 && w->linkNext != 0) {   /* 0x5241FA */
             bool skipCount = false;
-            if (w->word44 >= 0) {        /* 0x524202: the distance of the argument from word44 */
-                const game::map::MapPosition wordAt(w->word44);
+            if (w->jobSpreadPosition >= 0) {        /* 0x524202: the distance of the argument from jobSpreadPosition */
+                const game::map::MapPosition wordAt(w->jobSpreadPosition);
                 const game::map::MapPosition argAt(f.arg);
                 int d = game::map::HexDistance(argAt.X() - wordAt.X(), argAt.Y() - wordAt.Y());
                 if (d > 2)
@@ -254,13 +254,13 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
                     members++;
                 }
                 if (big > (members >> 2)) {   /* 0x524251 */
-                    w->word44 = -1;      /* 0x5246B6 */
+                    w->jobSpreadPosition = -1;      /* 0x5246B6 */
                     ret = w->CallScan(f.arg, 0) | 0x10;
                     return true;
                 }
             }
         } else {
-            w->word44 = 0;               /* 0x524266 */
+            w->jobSpreadPosition = 0;               /* 0x524266 */
         }
     }
     /* 0x52426D */
@@ -340,7 +340,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
         ret = w->CallScan(f.arg, 0) | 0x10;
         return true;
     case 1:                              /* 0x5244CD */
-        w->word44 = 0;
+        w->jobSpreadPosition = 0;
         w->SetState(2);
         ret = 0x48;
         return true;
@@ -350,7 +350,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
     case 3: {                            /* 0x5244FB */
         CWalking *next = w->linkNext;
         CWalking *prev = w->linkPrev;
-        w->word44 = 0;
+        w->jobSpreadPosition = 0;
         if (prev == 0 && next != 0)
             w->SpreadJob(w->goal14, 0);  /* 0x523B20 */
         if ((w->stateFlags & 0x40000) != 0) {   /* 0x524528 */

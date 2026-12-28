@@ -816,7 +816,7 @@ void CFogging::ObjectSightPass(int arg)
    tests (the original jumps past them). Other objects need the owner bit of their nibble at +0x20, flag +0x14 bit
    0x2000000, and a level from their type: 1 (flag +0x14 low nibble set, bit 15 clear; level 0x19 when the word at +0x0C
    is 0x30, else 0x0F), 2 (0x19), 4 (0x14), 8 (the word at +0x0C, minus 0x1F, indexes the kind table at 0x51AB14: kinds
-   0 and 1 give 0x14 and 0x2D; kinds 2, 3 and 4 give 0x23, 0x28 and 0x2D, each only when byte1D of the
+   0 and 1 give 0x14 and 0x2D; kinds 2, 3 and 4 give 0x23, 0x28 and 0x2D, each only when hasTarget of the
    object at +0x58 is set). Types 3, 5, 6 and 7 do nothing. The stamp needs the position x >= 2 and y >= 2. */
 void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
 {
@@ -871,9 +871,9 @@ void CFogging::ObjectSight(game::simulation::ObjectBase *obj, uint32_t owner)
         switch (kind) {
         case 0: level = 0x14; break;
         case 1: level = 0x2D; break;
-        case 2: if (sub == NULL || sub->byte1D == 0) return; level = 0x23; break;
-        case 3: if (sub == NULL || sub->byte1D == 0) return; level = 0x28; break;
-        case 4: if (sub == NULL || sub->byte1D == 0) return; level = 0x2D; break;
+        case 2: if (sub == NULL || sub->hasTarget == 0) return; level = 0x23; break;
+        case 3: if (sub == NULL || sub->hasTarget == 0) return; level = 0x28; break;
+        case 4: if (sub == NULL || sub->hasTarget == 0) return; level = 0x2D; break;
         default: return;
         }
         break;

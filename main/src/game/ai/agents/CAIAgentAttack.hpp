@@ -34,7 +34,7 @@ public:
     uint32_t        chance;          /* +0x38: the chance threshold of the random draw (0x51E at Init, grows by 0x51E up to 0x28F5); saved */
     uint32_t        targetPlayer;    /* +0x3C: the player the attack is aimed at (0 when none); cleared by Reset; saved */
     uint32_t        targetB;         /* +0x40: the count of the target (0x508230 of it, the second value of the target); cleared by Reset; saved */
-    uint32_t        field44;         /* +0x44: the team or kind of the target (0x5083A0 of it); cleared by Reset and saved */
+    uint32_t        targetOwnerPlayer; /* +0x44: the player that owns the target (0x5083A0 of it); cleared by Reset and saved */
     uint32_t        countLo;         /* +0x48: the low word of the count (countLo + countHi * 0x10000); cleared by Reset; saved */
     uint32_t        countHi;         /* +0x4C: the high word of the count; cleared by Reset; saved */
 
@@ -72,7 +72,7 @@ static_assert(offsetof(game::ai::agents::CAIAgentAttack, nextTime) == 0x34, "CAI
 static_assert(offsetof(game::ai::agents::CAIAgentAttack, chance) == 0x38, "CAIAgentAttack layout");
 static_assert(offsetof(game::ai::agents::CAIAgentAttack, targetPlayer) == 0x3C, "CAIAgentAttack layout");
 static_assert(offsetof(game::ai::agents::CAIAgentAttack, targetB) == 0x40, "CAIAgentAttack layout");
-static_assert(offsetof(game::ai::agents::CAIAgentAttack, field44) == 0x44, "CAIAgentAttack layout");
+static_assert(offsetof(game::ai::agents::CAIAgentAttack, targetOwnerPlayer) == 0x44, "CAIAgentAttack layout");
 static_assert(offsetof(game::ai::agents::CAIAgentAttack, countLo) == 0x48, "CAIAgentAttack layout");
 static_assert(offsetof(game::ai::agents::CAIAgentAttack, countHi) == 0x4C, "CAIAgentAttack layout");
 #pragma clang diagnostic pop

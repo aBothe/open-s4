@@ -35,7 +35,7 @@ public:
        shared destructor body (the CAITaskForceEx vtable, then the base body 0x514720) and frees the object when flags & 1. */
     CTaskForceWarMachines *ScalarDtor(uint32_t flags);
 
-    /* 0x517830 (vtable slot 10, thiscall, no arguments, ret 0): byte34 = 8, then up to ten steps of the state machine by
+    /* 0x517830 (vtable slot 10, thiscall, no arguments, ret 0): stateCountdown = 8, then up to ten steps of the state machine by
        subState. Each step is one of the AI_TF_WM_SUB_* cases; the others (and the states above 0x67) go to the default, which
        clears subState and resumeSubState and, when the state was not 1, sets the state to 1 and stamps the AI clock. */
     void RunStates();

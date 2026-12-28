@@ -476,8 +476,8 @@ void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::O
     const int player = static_cast<int>(obj->Player());
     rec.countNone = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
     rec.countBuilt = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
-    rec.active = byte1D;
-    if (byte1D != 0)
+    rec.active = hasTarget;
+    if (hasTarget != 0)
         rec.entryByte = static_cast<const uint8_t *>(typeEntry)[0x1DE];
 
     StoreItemPairs(listB, listBEnd, reinterpret_cast<ItemPair *>(kPairsListB));
@@ -518,7 +518,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::Ob
             obj->RegisterForLogicUpdate(0x0E);
         }
     } else if (active == 3) {
-        const bool ready = byte1D != 0 && obj->HasFlag(ObjectFlags::Working) /* read again: slot 22 ran above */
+        const bool ready = hasTarget != 0 && obj->HasFlag(ObjectFlags::Working) /* read again: slot 22 ran above */
             && SumListASlot10BelowEight()
             && AllListBSlot10Hold()
             && PickListEntry();

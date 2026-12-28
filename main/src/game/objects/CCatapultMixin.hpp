@@ -74,7 +74,7 @@ public:
        callbacks, 0x47B630 (cdecl), 0x47D090, 0x47D4B0 and 0x47D450 (thiscall), all members here. See CCatapultMixin.cpp. */
     uint32_t StepState(game::simulation::CVehicle *owner, uint32_t clock, uint32_t flags);
     /* 0x47D4B0 (thiscall on the mixin, two stack arguments: the owner and the entry; ret 8; the answer is eax): the steps 0 .. the
-       last step of the ring of the table's radius (StepTable::dword20; LastStepOfRing inclusive) are tried from the entry's
+       last step of the ring of the table's radius (StepTable::distanceLimit; LastStepOfRing inclusive) are tried from the entry's
        cell. A cell inside the map that util::PointAcceptedForKind accepts for the owner's type gives its packed position
        (y << 16) + x; none gives 0. */
     uint32_t FindAcceptedCell(game::simulation::ObjectBase *owner, game::simulation::ObjectBase *entry);

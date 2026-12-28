@@ -53,15 +53,15 @@ public:
     int         m_1ac[9];               /* +0x1ac */
     int         m_1d0[9];               /* +0x1d0 */
     int         m_aiSinceTick[9];                  /* +0x1f4: the tick at which the player was handed to the AI (CGameHost::DropPlayer), -1 none */
-    uint8_t     m_218, pad219[3];       /* +0x218 */
+    uint8_t     addOnFlags, pad219[3];  /* +0x218: the add-on flags (IsTrojan is or-ed in; copied to AddOnFlags::Bits()) */
     int         m_21c[9];               /* +0x21c */
     uint8_t     m_isComputerSlot[9];    /* +0x240: a computer player of the map */
     uint8_t     m_249, pad24a[2];       /* +0x249 */
     int         m_mapId;                /* +0x24c: MA_OpenMapFile */
     int         m_mapChecksum;          /* +0x250 */
-    int         m_254;                  /* +0x254 */
+    int         openSlotCount;          /* +0x254: slots not yet taken by a player (ClaimSlot goes down, the release goes up) */
     int         m_258[9];               /* +0x258 */
-    int         m_27c;                  /* +0x27c */
+    int         timeDelayMs;            /* +0x27c: the trace "Time Delay: %d ms" at the end of a game; divided by 71 for the network tick */
     msvc6::MsvcString  m_280;                  /* +0x280 */
     int         m_gameMode;             /* +0x290: 3 campaign */
     uint8_t     m_isSavegame, pad295[3]; /* +0x294: a loaded save (set by the save loader) */
@@ -79,7 +79,7 @@ public:
     uint8_t     m_2da, pad2db;          /* +0x2da */
     msvc6::MsvcString  m_2dc;                  /* +0x2dc */
     msvc6::MsvcString  m_2ec;                  /* +0x2ec */
-    uint16_t    m_2fc, pad2fe;          /* +0x2fc */
+    uint16_t    procedureServerPort, pad2fe; /* +0x2fc: the "ProcedureServerPort=" value of the INI */
     int         m_playerCount;          /* +0x300 */
     int         m_mapFileSize;          /* +0x304 */
     /* list flags read by the map scanner (0x4D1DF0), set by LoadMap from the player types, not from the map flags:
@@ -102,9 +102,9 @@ public:
     msvc6::MsvcWString m_playerName[9];        /* +0x380 */
     msvc6::MsvcWString m_playerName2[9];       /* +0x410 */
     int         m_dbGameId;                        /* +0x4a0: the game's id in the game database, -1 none */
-    uint8_t     m_4a4, m_localPlayerIndex, m_4a6, m_4a7; /* +0x4a4; +0x4a5 the local player's index (0x4F1530), 0xFF unset */
+    uint8_t     m_4a4, m_localPlayerIndex, isHost, m_4a7; /* +0x4a4; +0x4a5 the local player's index (0x4F1530), 0xFF unset; +0x4a6 this machine hosts */
     int         m_4a8;                  /* +0x4a8 */
-    uint8_t     m_usePlayerName2, m_4ad, m_4ae, m_4af, m_4b0, m_4b1, pad4b2[2]; /* +0x4ac; SetPlayerName2 stores only while +0x4ac is set */
+    uint8_t     m_usePlayerName2, isLadderGame, m_4ae, m_4af, m_4b0, m_4b1, pad4b2[2]; /* +0x4ac; SetPlayerName2 stores only while +0x4ac is set */
     int         m_checksum1;            /* +0x4b4 */
     int         m_checksum2;            /* +0x4b8 */
     int         m_4bc, m_4c0;           /* +0x4bc */
@@ -150,7 +150,7 @@ public:
      * (which teams are in use; a guess). */
     static int32_t MarkTeams(int32_t teamCount, int32_t *marks);
     /* 0x57D020 (cdecl, two stack arguments (the address, the slot); ret 0; always returns true): the slot whose address (m_address)
-     * equals the argument is taken: m_1a0 of it is 1, m_254 goes down by one, m_1ac is 6, m_playerType is 1 and m_isFreeSlot is 1.
+     * equals the argument is taken: m_1a0 of it is 1, openSlotCount goes down by one, m_1ac is 6, m_playerType is 1 and m_isFreeSlot is 1.
      * The slot is the given one, or, when it is -1, the first slot below m_playerCount with that address. Names are guesses. */
     static bool ClaimSlot(int32_t address, int32_t slot);
     /* 0x57CD20 (cdecl, two stack arguments (the player, the slot); ret 0; al = 1 when seated): the player takes the given slot, or
@@ -172,6 +172,12 @@ static_assert(__builtin_offsetof(game::CGameSettings, m_briefingText) == 0x320, 
 static_assert(__builtin_offsetof(game::CGameSettings, m_playerName) == 0x380, "game::CGameSettings");
 static_assert(__builtin_offsetof(game::CGameSettings, m_dbGameId) == 0x4A0, "game::CGameSettings");
 static_assert(__builtin_offsetof(game::CGameSettings, m_4a7) == 0x4A7, "game::CGameSettings");
+static_assert(__builtin_offsetof(game::CGameSettings, addOnFlags) == 0x218, "game::CGameSettings::addOnFlags");
+static_assert(__builtin_offsetof(game::CGameSettings, openSlotCount) == 0x254, "game::CGameSettings::openSlotCount");
+static_assert(__builtin_offsetof(game::CGameSettings, timeDelayMs) == 0x27C, "game::CGameSettings::timeDelayMs");
+static_assert(__builtin_offsetof(game::CGameSettings, procedureServerPort) == 0x2FC, "game::CGameSettings::procedureServerPort");
+static_assert(__builtin_offsetof(game::CGameSettings, isHost) == 0x4A6, "game::CGameSettings::isHost");
+static_assert(__builtin_offsetof(game::CGameSettings, isLadderGame) == 0x4AD, "game::CGameSettings::isLadderGame");
 
 /* hook targets */
 extern "C" {

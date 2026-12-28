@@ -29,7 +29,7 @@ public:
     static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x00794254); } /* +4 of the block at 0x794250: the event kind (4) */
     static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794258); } /* +8: the type byte */
     static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794259); } /* +9: the race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x0079425A); } /* +0xA: the byte1D value (guess) */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x0079425A); } /* +0xA: the hasTarget value (guess) */
     static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x0079425B); } /* +0xB: cleared */
     static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x0079425C); } /* +0xC: the object's working flag */
     static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x0079425D); } /* +0xD: cleared */
@@ -49,7 +49,7 @@ public:
        taken from its sound entry (one more while the object of targetSettlerId lacks flag 0x10000), the step runs, and the image
        is drawn with flags 9. Then: the owner colour; when levelActive is set, the first levelIndex images of the table for the
        race and type; the images of the garrison, one target place each (a zero id and the word garrisonSettlerId leave the place
-       empty); and, when byte1D is set, the image by race, the flag place from the type record and the owner's image. */
+       empty); and, when hasTarget is set, the image by race, the flag place from the type record and the owner's image. */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
     /* 0x425390 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs ReleaseBuffers and,
@@ -334,7 +334,7 @@ public:
     static void MarkOwnedSpiral(int32_t x, int32_t y, uint32_t type, uint32_t player);
 
     /* 0x401E30 (cdecl, two arguments: x, y; ret 0; static): the territory around (x, y) is worked out again. Every building
-       within 100 cells whose role has byte1D set and whose type has a range (RangeOfType) puts its strength on the cells of its
+       within 100 cells whose role has hasTarget set and whose type has a range (RangeOfType) puts its strength on the cells of its
        range into a 101 x 101 window around (x, y). Then each cell of ring 40 around (x, y) gets the flag 0x80 when a player
        has strength there, and changes to the strongest player's ownership when its owner has none. */
     static void UpdateTerritory(int32_t x, int32_t y);

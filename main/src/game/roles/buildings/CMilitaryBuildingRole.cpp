@@ -710,7 +710,7 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
     game::roles::buildings::CMilitaryBuildingRole::StatWorking() = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
     game::roles::buildings::CMilitaryBuildingRole::StatCount0() = static_cast<uint8_t>(MilitaryTableValue(player, type, 0));
     game::roles::buildings::CMilitaryBuildingRole::StatCount1() = static_cast<uint8_t>(MilitaryTableValue(player, type, 1));
-    game::roles::buildings::CMilitaryBuildingRole::StatByteA() = byte1D;
+    game::roles::buildings::CMilitaryBuildingRole::StatByteA() = hasTarget;
 
     uint8_t *const listA = reinterpret_cast<uint8_t *>(0x00794279);
     uint8_t *const listB = reinterpret_cast<uint8_t *>(0x00794265);
@@ -774,7 +774,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
     }
 
     /* 0x432800: a free settler of the same owner (or any object not at the garrisonSettlerId id) with byte +0x1D zero goes through 0x432430 */
-    if (byte1D == 0) {
+    if (hasTarget == 0) {
         const bool probe = ApproachSettler(static_cast<game::simulation::CBuilding *>(obj), id);
         if (probe) {
             game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(id));
@@ -915,7 +915,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
             static_cast<game::simulation::CSettler *>(game::simulation::CObjectList::Instance()[id])->StoreTargetImage(place);
     }
 
-    if (byte1D == 0)
+    if (hasTarget == 0)
         return;
 
     uint32_t image;
@@ -1096,7 +1096,7 @@ void game::roles::buildings::CMilitaryBuildingRole::UpdateTerritory(int32_t x, i
                 continue;
             game::simulation::CBuilding *const building =
                 static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
-            if (building->role->byte1D == 0)
+            if (building->role->hasTarget == 0)
                 continue;
             int32_t count = 0;
             int32_t reach = 0;
@@ -1555,7 +1555,7 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
     }
 
     /* Phase A */
-    byte1D = 0;
+    hasTarget = 0;
     const uint32_t ownerPlayer = static_cast<uint32_t>(owner->Player());
     const uint32_t P = game::ai::AIMaskTables::SearchMasks()[ownerPlayer];
     game::map::NeighbourWalk walk = {0, static_cast<int32_t>(owner48 & 0xFFFFu), point48 >> 16,
@@ -1673,7 +1673,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::ApproachSettler(game::simula
     game::simulation::ObjectBase *const other = game::simulation::CObjectList::Instance()[id];
     if (other->Race() == game::RaceKind::DarkTribe)
         return true;
-    byte1D = 1;
+    hasTarget = 1;
     const int32_t x = building->pos.X();
     const int32_t y = building->pos.Y();
     if (game::roles::buildings::CMilitaryBuildingRole::DebugTraceFlag() != 0) {

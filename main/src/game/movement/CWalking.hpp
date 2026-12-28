@@ -232,7 +232,7 @@ public:
     int       shipCounter;   /* +0x38: the count of the ship's checks in Walk (the kind 4 path) */
     int       word3C;        /* +0x3C: not used by the rebuilt walker code; the dump (0x525A00) writes it */
     int       word40;        /* +0x40: the same */
-    int       word44;        /* +0x44: cleared by SetPosition; Walk sets it to -1 or to the position summed from the back-step */
+    int       jobSpreadPosition; /* +0x44: the position the job list spreads from (SpreadJob); cleared by SetPosition; Walk sets it to -1 (a big job) or to the position summed from the back-step */
     int       pathGoal;      /* +0x48: the first position of the path FindPath writes (Walk's result buffer starts here) */
     uint8_t   pad4C[0x54 - 0x4C];
     int       pathCount;     /* +0x54: the number of entries left in the path ring */
@@ -277,7 +277,7 @@ static_assert(offsetof(CWalking, stepCount) == 0x24, "stepCount");
 static_assert(offsetof(CWalking, stateFlags) == 0x30, "stateFlags");
 static_assert(offsetof(CWalking, word3C) == 0x3C, "word3C");
 static_assert(offsetof(CWalking, word40) == 0x40, "word40");
-static_assert(offsetof(CWalking, word44) == 0x44, "word44");
+static_assert(offsetof(CWalking, jobSpreadPosition) == 0x44, "jobSpreadPosition");
 static_assert(offsetof(CWalking, waypoint) == 0x28, "waypoint");
 static_assert(offsetof(CWalking, nextPos) == 0x2C, "nextPos");
 static_assert(offsetof(CWalking, shipCounter) == 0x38, "shipCounter");

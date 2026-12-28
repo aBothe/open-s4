@@ -142,7 +142,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
         return;
 
     /* state 3 */
-    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Working)
+    if (hasTarget == 0 || !obj->HasFlag(ObjectFlags::Working)
         || !reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->AllIdsAmountAboveByte46(obj)) {
         obj->RegisterForLogicUpdate(0x1F);
         return;

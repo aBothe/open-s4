@@ -373,7 +373,7 @@ void CStateLobbyGameSettings::ConstructTail(int flag)
     for (int i = 0; i < GS_DIRTY_COUNT; ++i) {
         m_dirty[i] = 0;
         /* slot 0 is never marked; the other slots are marked unless they are a player of type 2 or 3 with race 3 */
-        if (settings == nullptr || settings->m_gameMode != 2 || settings->m_4a6 == 0 || i == 0)
+        if (settings == nullptr || settings->m_gameMode != 2 || settings->isHost == 0 || i == 0)
             continue;
         const int playerType = settings->m_playerType[i];
         const bool keepsSlot = (playerType == 2 || playerType == 3) && settings->m_race[i] == 3;

@@ -7,7 +7,7 @@
  *   prologue (SetObjectFlags, slot 11 with -1, subState and resumeSubState cleared, SetState(1)), then by kind (0..12): 0 returns true;
  *   1 sets flag 0x2000, calls slot 11 with the id, subState 0x6D, SetState(8); 11 and 12 set subState 0x6E and SetState(1) or SetState(0xA);
  *   other kinds return false.
- *   StepState (0x517D60, vtable slot 10 of 0x5F7638, thiscall, ret 0): byte34 = 8, then subState selects a step. 0x67 checks the first
+ *   StepState (0x517D60, vtable slot 10 of 0x5F7638, thiscall, ret 0): stateCountdown = 8, then subState selects a step. 0x67 checks the first
  *   member's flying entity (IsReadyOf) and on not-ready clears subState and resumeSubState and calls SetState(1). 0x6D sends each member to
  *   position50 (SetTargetOf) when objectId > 0 and sets subState = 0x67. 0x6E makes each member unload its passengers (UnloadPassengersOf)
  *   and clears subState.
@@ -32,7 +32,7 @@ uint8_t CAITaskForceManakopters::AssignKindManakopters(uint32_t kind, uint32_t i
     subState = 0;
     resumeSubState = 0;
     SetState(1);
-    byte34 = 0;
+    stateCountdown = 0;
     if (kind > 12) {
         return 0;
     }
@@ -63,7 +63,7 @@ uint8_t CAITaskForceManakopters::AssignKindManakopters(uint32_t kind, uint32_t i
 
 /* 0x517D60 (vtable slot 10, thiscall, no arguments, ret 0): the step of the task force, by subState (see the header). */
 void CAITaskForceManakopters::StepState() {
-    byte34 = 8;
+    stateCountdown = 8;
     const uint8_t mode = subState;
     if (mode == 0x67) {
         CAITaskForceMember *first = childHead;

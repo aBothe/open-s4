@@ -109,7 +109,7 @@ int32_t CGatherBuildingRole::FindNearest(int x, int y, int32_t radius, bool chec
    1: slot 30 (AcquireTarget) with the building; true makes the state 3, false registers the building with 0x1F.
    2: flag05 above the type entry's count at +0x1E0 (unsigned): flag05 = 0, state 3, register 1; otherwise flag05 + 1 and
       register 0x0E.
-   3: candidateValue and candidatePosition are cleared; when byte1D is set and the building has Working, the found object (foundId) gives its
+   3: candidateValue and candidatePosition are cleared; when hasTarget is set and the building has Working, the found object (foundId) gives its
       slot 10 (signed compare with 8). Below 8 and the building type 7: the cell record of the building point (0x4202D0)
       goes to 0x51CC30 with the type entry's dword at +0x1EC; a result other than -1 is looked up in the cell table
       (0x681E08) and kept in candidateValue and candidatePosition when that object is of kind Animal with UnderConstruction or Bit25 set. Other types:
@@ -143,7 +143,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
     case 3: {
         candidateValue = 0;
         candidatePosition = 0;
-        if (byte1D != 0 && building->HasFlag(ObjectFlags::Working)) {
+        if (hasTarget != 0 && building->HasFlag(ObjectFlags::Working)) {
             game::simulation::ObjectBase *found = CObjectList::Instance()[foundId];
             const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(found, 10))(found);
             if (slot10 < game::simulation::CPile::kCapacity) {
@@ -225,7 +225,7 @@ int CGatherBuildingRole::TypeId()
 /* 0x430790 (thiscall, two arguments: the building object and the object id; ret 8): virtual slot 19 */
 bool CGatherBuildingRole::Start(game::simulation::ObjectBase *building, int id)
 {
-    byte1D = 1;
+    hasTarget = 1;
     targetId = (uint16_t)id;
     game::simulation::ObjectBase *target = CObjectList::Instance()[id];
     target->RemoveFlag(ObjectFlags::Visible);
@@ -264,8 +264,8 @@ void CGatherBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag
     game::roles::buildings::CFarmBuildingRole::StatCount1() = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 1));
     game::roles::buildings::CFarmBuildingRole::StatByteE() = 0xFF;
 
-    game::roles::buildings::CFarmBuildingRole::StatByteA() = byte1D;
-    if (byte1D != 0)
+    game::roles::buildings::CFarmBuildingRole::StatByteA() = hasTarget;
+    if (hasTarget != 0)
         game::roles::buildings::CFarmBuildingRole::StatFootprint() = reinterpret_cast<const uint8_t *>(typeEntry)[0x1DE];
 
     /* the object of foundId: its virtual slot 10, then slot 15 (both return a byte; the object is looked up again) */

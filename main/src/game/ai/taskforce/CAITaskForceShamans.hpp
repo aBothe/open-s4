@@ -16,7 +16,7 @@ namespace game::ai::taskforce {
 
 class CAITaskForceShamans : public CAITaskForceEx {
 public:
-    /* 0x517AB0 (vtable slot 10, thiscall, no arguments, ret 0): byte34 = 8, then subState selects a step (see the .cpp). */
+    /* 0x517AB0 (vtable slot 10, thiscall, no arguments, ret 0): stateCountdown = 8, then subState selects a step (see the .cpp). */
     void StepState();
 
     /* 0x5086A0 (cdecl, (id, data0), ret 0): sends the event 0x1C (data0) to the object of the id, when it is an animated entity */

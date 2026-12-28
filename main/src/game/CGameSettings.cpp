@@ -118,7 +118,7 @@ void CGameSettings::Reset()
     m_hostAddress       = 0;
     m_teamCount   = 0;
     m_sessionPlayerCount         = 0;
-    m_218         = 0;
+    addOnFlags    = 0;
     m_preview     = NULL; /* bug of the original kept: a preview image is not freed (LoadMap leaks it) */
     m_previewW    = 0;
     m_previewH    = 0;
@@ -131,8 +131,8 @@ void CGameSettings::Reset()
     m_listAsMultiplayer = m_listAsSinglePlayer = 0;
     m_campaign    = 0;
     m_249         = 1;
-    m_254         = 0;
-    m_27c         = 0;
+    openSlotCount = 0;
+    timeDelayMs   = 0;
     m_dbGameId         = -1;
     m_280.Assign("");
     m_gameMode = 1;
@@ -163,16 +163,16 @@ void CGameSettings::Reset()
         m_playerName2[i].Assign(EmptyName(), (unsigned)crt_wcslen(EmptyName()));
         m_21c[i]      = -1;
     }
-    m_27c = GameTypeDefault();
+    timeDelayMs = GameTypeDefault();
     m_298 = 0;
-    m_2fc = 0;
+    procedureServerPort = 0;
     m_2d4 = 0;
     m_2d8 = 0;
     m_2da = 0;
     m_localPlayerIndex = 0xFF;
-    m_4a6 = m_4a7 = 0;
+    isHost = m_4a7 = 0;
     m_4a8 = 0;
-    m_usePlayerName2 = m_4ad = m_4ae = m_4af = m_4b0 = m_4b1 = 0;
+    m_usePlayerName2 = isLadderGame = m_4ae = m_4af = m_4b0 = m_4b1 = 0;
     m_checksum1 = m_checksum2 = m_4bc = m_4c0 = 0;
 }
 
@@ -937,7 +937,7 @@ void CGameSettings::ResolveRandomRaces()
         int *race = Current()->m_race + i;
         if (*race != kRaceRandom)
             continue;
-        if ((Current()->m_218 & 1) &&
+        if ((Current()->addOnFlags & 1) &&
             (addons::CAddOn::CallIsAvailable() || addons::CMissionCD2::CallIsAvailable() || addons::CMissionCD3::Current()->IsAvailable())) {
             *race = crt_rand() & 3;
             if (game::IsRace(*race, game::RaceKind::DarkTribe))
@@ -1019,7 +1019,7 @@ bool CGameSettings::ClaimSlot(int32_t address, int32_t slot)
     for (int32_t i = first; i < last; ++i) {
         if (g->m_address[i] == address) {
             g->m_1a0[i]         = 1;
-            g->m_254            = g->m_254 - 1;
+            g->openSlotCount    = g->openSlotCount - 1;
             g->m_1ac[i]         = 6;
             g->m_playerType[i]  = 1;
             g->m_isFreeSlot[i]  = 1;
@@ -1078,7 +1078,7 @@ bool CGameSettings::SeatJoiningPlayer(const SJoiningPlayer *player, int32_t slot
             Current()->m_playerName[i].Assign(name);
         }
         Current()->m_1a0[i] = 0;
-        ++Current()->m_254;
+        ++Current()->openSlotCount;
         if (!SlotTeamIsUnique(i)) {
             do {
                 Current()->m_slot[i] = (Current()->m_slot[i] + 1) & 7;

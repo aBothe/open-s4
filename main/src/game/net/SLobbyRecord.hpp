@@ -11,7 +11,7 @@ namespace game::net {
 
 struct __attribute__((packed)) SLobbyRecord {
     uint8_t  flag;            /* +0x00: 1 for a player record (the lobby tests it before 0x578F90) */
-    uint8_t  settingsByte1;   /* +0x01: settings m_254 */
+    uint8_t  openSlotCount;   /* +0x01: settings openSlotCount (the slots not yet taken) */
     uint8_t  sessionPlayers;  /* +0x02: settings m_sessionPlayerCount */
     uint8_t  playerIndex;     /* +0x03: the slot index of the player (the settings' per-player arrays) */
     uint8_t  unused04;        /* +0x04 */
@@ -37,14 +37,14 @@ struct __attribute__((packed)) SLobbyRecord {
     uint16_t word66;          /* +0x66: settings m_2d8 */
     uint8_t  byte68;          /* +0x68: settings m_2da */
     uint32_t slotOfPlayer;    /* +0x69: settings m_21c[playerIndex] (the player's slot; the name is from its use) */
-    uint16_t word6D;          /* +0x6D: settings m_27c */
+    uint16_t timeDelayMs;     /* +0x6D: settings timeDelayMs */
     uint32_t dbGameId;        /* +0x6F: settings m_dbGameId */
-    uint8_t  m218;            /* +0x73: settings m_218 */
+    uint8_t  addOnFlags;      /* +0x73: settings addOnFlags */
     uint8_t  tail[0x77 - 0x74]; /* +0x74..+0x76 */
 };
 
 static_assert(sizeof(SLobbyRecord) == 0x77, "SLobbyRecord: 0x77 bytes (0x577ED0 sends 0x77)");
-static_assert(__builtin_offsetof(SLobbyRecord, settingsByte1) == 0x01, "SLobbyRecord::settingsByte1");
+static_assert(__builtin_offsetof(SLobbyRecord, openSlotCount) == 0x01, "SLobbyRecord::openSlotCount");
 static_assert(__builtin_offsetof(SLobbyRecord, playerIndex) == 0x03, "SLobbyRecord::playerIndex");
 static_assert(__builtin_offsetof(SLobbyRecord, address) == 0x51, "SLobbyRecord::address");
 static_assert(__builtin_offsetof(SLobbyRecord, dbPlayerId) == 0x55, "SLobbyRecord::dbPlayerId");
@@ -55,7 +55,8 @@ static_assert(__builtin_offsetof(SLobbyRecord, m30c) == 0x61, "SLobbyRecord::m30
 static_assert(__builtin_offsetof(SLobbyRecord, head) == 0x62, "SLobbyRecord::head");
 static_assert(__builtin_offsetof(SLobbyRecord, slotOfPlayer) == 0x69, "SLobbyRecord::slotOfPlayer");
 static_assert(__builtin_offsetof(SLobbyRecord, dbGameId) == 0x6F, "SLobbyRecord::dbGameId");
-static_assert(__builtin_offsetof(SLobbyRecord, m218) == 0x73, "SLobbyRecord::m218");
+static_assert(__builtin_offsetof(SLobbyRecord, addOnFlags) == 0x73, "SLobbyRecord::addOnFlags");
+static_assert(__builtin_offsetof(SLobbyRecord, timeDelayMs) == 0x6D, "SLobbyRecord::timeDelayMs");
 
 }
 

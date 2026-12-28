@@ -6,7 +6,7 @@
  *   CGameHost (CGameHost.hpp): 0x577ED0 (thiscall, one stack argument: the deliver-async flag; ret 4; no result). Callers:
  *   OnRefreshSlots (0x577E50, flag 0) and 0x579350 (flag 1). CGameHost_LobbyRecord.cpp (0x578F90) reads the record back.
  *   Per player i below m_playerCount (the loop re-reads the count and the settings each time, as the original does):
- *     - the record is zeroed, +0 = the flag byte, +1 = m_254, +2 = m_sessionPlayerCount, +3 = i;
+ *     - the record is zeroed, +0 = the flag byte, +1 = openSlotCount, +2 = m_sessionPlayerCount, +3 = i;
  *     - +5 = name 1 (m_playerName[i], or the empty string when it has no buffer), 0x40 units bounded copy;
  *     - +0x45 = name 2 (CopyPlayerName2(i), or the empty string), 0x0C units bounded copy; the temporary is released;
  *     - the per-player fields of SLobbyRecord, then the game-wide ones;
@@ -51,7 +51,7 @@ void game::net::CGameHost::SendLobbyPlayerRecords(uint32_t deliverAsync)
         SLobbyRecord *const record = reinterpret_cast<SLobbyRecord *>(buffer);
 
         record->flag = static_cast<uint8_t>(deliverAsync);
-        record->settingsByte1 = static_cast<uint8_t>(settings->m_254);
+        record->openSlotCount = static_cast<uint8_t>(settings->openSlotCount);
         record->sessionPlayers = static_cast<uint8_t>(settings->m_sessionPlayerCount);
         record->playerIndex = static_cast<uint8_t>(playerIndex);
 
@@ -88,9 +88,9 @@ void game::net::CGameHost::SendLobbyPlayerRecords(uint32_t deliverAsync)
         record->head = static_cast<uint32_t>(settings->m_2d4);
         record->word66 = settings->m_2d8;
         record->byte68 = settings->m_2da;
-        record->word6D = static_cast<uint16_t>(settings->m_27c);
+        record->timeDelayMs = static_cast<uint16_t>(settings->timeDelayMs);
         record->dbGameId = static_cast<uint32_t>(settings->m_dbGameId);
-        record->m218 = settings->m_218;
+        record->addOnFlags = settings->addOnFlags;
 
         SendToEachClient(kind, record, kRecordBytes, nullptr, 0, sendMode);
     }

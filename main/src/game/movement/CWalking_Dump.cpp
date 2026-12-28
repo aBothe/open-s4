@@ -10,7 +10,7 @@
  *   4. the state flags +0x30, the state dword +0x08 (id, flag, pad0B), the dword +0x0C (word0C, pad0E),
  *      the goal +0x10, the dword +0x14, the position +0x18, the links dword +0x1C (prevId, nextId),
  *      the cell +0x20, the step count +0x24, the waypoint +0x28, the next position +0x2C, the arg +0x34,
- *      the ship counter +0x38, the words +0x3C and +0x40, word44 +0x44
+ *      the ship counter +0x38, the words +0x3C and +0x40, jobSpreadPosition +0x44
  *   5. the int 0x66ED0BD9 (a literal of the original, written as a signed int)
  */
 #include "s4.h"
@@ -52,7 +52,7 @@ void CWalking::Dump(msvc6::OStream &os)
     os << ' ' << shipCounter << ' ';
     os << ' ' << word3C << ' ';
     os << ' ' << word40 << ' ';
-    os << ' ' << word44 << ' ';
+    os << ' ' << jobSpreadPosition << ' ';
     os << ' ' << (int)WALK_DUMP_MARKER_LAST << ' ';
 }
 

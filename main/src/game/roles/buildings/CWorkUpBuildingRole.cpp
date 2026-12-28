@@ -251,7 +251,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot22(game::simulation::Objec
     info.mode = 3;
     info.objectType = static_cast<uint8_t>(obj->type);
     info.race = static_cast<uint8_t>(obj->Race());
-    info.roleFlag = byte1D;
+    info.roleFlag = hasTarget;
     info.one = 1;
     info.selected = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
     info.zero = 0;
@@ -260,7 +260,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot22(game::simulation::Objec
     const int player = static_cast<int>(obj->Player());
     info.countUnderConstruction = static_cast<uint8_t>(lists.CountOf(player, obj->type, 0));
     info.countFinished = static_cast<uint8_t>(lists.CountOf(player, obj->type, 1));
-    if (byte1D != 0)
+    if (hasTarget != 0)
         info.tableByte = reinterpret_cast<const uint8_t *>(tableEntry)[0x1DE];
 
     WorkUpAnswer *answers = reinterpret_cast<WorkUpAnswer *>(info.answerBytes);
@@ -318,7 +318,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot3(game::simulation::Object
     if (active != 3)
         return;
 
-    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Working)) {
+    if (hasTarget == 0 || !obj->HasFlag(ObjectFlags::Working)) {
         obj->RegisterForLogicUpdate(0x1F);
         return;
     }

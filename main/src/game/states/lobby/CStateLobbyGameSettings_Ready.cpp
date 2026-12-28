@@ -33,7 +33,7 @@ bool CStateLobbyGameSettings::CheckReady()
                 players++;
         }
     }
-    return settings->m_4ad == 0 || static_cast<unsigned>(players) >= static_cast<unsigned>(settings->m_sessionPlayerCount);
+    return settings->isLadderGame == 0 || static_cast<unsigned>(players) >= static_cast<unsigned>(settings->m_sessionPlayerCount);
 }
 
 void CStateLobbyGameSettings::DrawMapPreview()

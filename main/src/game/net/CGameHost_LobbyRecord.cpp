@@ -24,7 +24,7 @@ void game::net::CGameHost::ApplyLobbyRecord(const SLobbyRecord *record)
     if (settings->m_hostAddress == 0)
         settings->m_hostAddress = static_cast<int32_t>(clients->first->address); /* the first client's address */
 
-    settings->m_254 = record->settingsByte1;
+    settings->openSlotCount = record->openSlotCount;
     settings->m_sessionPlayerCount = record->sessionPlayers;
 
     const uint32_t playerIndex = record->playerIndex;
@@ -65,8 +65,8 @@ void game::net::CGameHost::ApplyLobbyRecord(const SLobbyRecord *record)
     /* game-wide fields */
     settings->m_mapData28 = record->mapData28;
     settings->m_30c = record->m30c;
-    settings->m_218 = record->m218;
-    settings->m_27c = record->word6D;
+    settings->addOnFlags = record->addOnFlags;
+    settings->timeDelayMs = record->timeDelayMs;
     settings->m_dbGameId = static_cast<int32_t>(record->dbGameId);
     settings->m_2d4 = static_cast<int32_t>(record->head);
     settings->m_2d8 = record->word66;

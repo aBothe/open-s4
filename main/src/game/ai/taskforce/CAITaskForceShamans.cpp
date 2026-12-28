@@ -3,7 +3,7 @@
  * @brief CAITaskForceShamans (namespace game::ai::taskforce): the shamans task force
  * @details
  *   ScalarDtor (0x515390, vtable 0x5F766C slot 2) runs the shared body (0x50CB70).
- *   StepState (0x517AB0, vtable slot 10 of 0x5F766C, thiscall, ret 0): byte34 = 8, then a switch on subState over 0x6B..0x70.
+ *   StepState (0x517AB0, vtable slot 10 of 0x5F766C, thiscall, ret 0): stateCountdown = 8, then a switch on subState over 0x6B..0x70.
  *   0x6B sends a message to each member (SendEvent1C), sets subState = 0x6C and SetState(9). 0x6C requires bit 0x8000 of each
  *   member's ObjectField14 (0x508390), then SetState(8). 0x6F requires IsShamanGoalStateAtMostZero on every member, then SetState(0xA).
  *   0x70 requires SendEvent3IfKind36 on every member, then subState = 0x6F. 0x6D, 0x6E and the rest call RunSubState (0x516260) by address.
@@ -114,10 +114,10 @@ bool CAITaskForceShamans::IsShamanGoalStateAtMostZero(uint32_t id) {
     return role->goalState <= 0;
 }
 
-/* 0x517AB0 (vtable slot 10, thiscall, ret 0): the shaman step. byte34 is set to 8 first. The values 0x6D, 0x6E and every
+/* 0x517AB0 (vtable slot 10, thiscall, ret 0): the shaman step. stateCountdown is set to 8 first. The values 0x6D, 0x6E and every
    value outside 0x6B..0x70 go to RunSubState (0x516260). */
 void CAITaskForceShamans::StepState() {
-    byte34 = 8;
+    stateCountdown = 8;
     const uint8_t mode = subState;
     switch (mode) {
     case AI_TF_SHAMANS_STEP_A: {

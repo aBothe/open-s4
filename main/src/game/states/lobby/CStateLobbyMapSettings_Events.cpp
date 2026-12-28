@@ -149,7 +149,7 @@ void StartNetGame(uint8_t flag, int dialogId)
     const int8_t localPlayerIndex = CGameSettings::FindLocalPlayerIndex();
     if (settings->m_localPlayerIndex == 0xFF)
         settings->m_localPlayerIndex = static_cast<uint8_t>(localPlayerIndex);
-    settings->m_218 = Globals::ButtonFlags();
+    settings->addOnFlags = Globals::ButtonFlags();
 
     /* the team of every slot is taken modulo the team count (a zero team count faults, as the original does) */
     const unsigned sessionCount = static_cast<unsigned>(settings->m_sessionPlayerCount);
@@ -168,7 +168,7 @@ void StartNetGame(uint8_t flag, int dialogId)
         for (unsigned team = 0; team < static_cast<unsigned>(settings->m_teamCount); ++team)
             settings->m_teamSize[team] = half;
     }
-    settings->m_4a6 = 1;
+    settings->isHost = 1;
 
     PushState(STATE_NETGAME, 1);
     CGameStateHandler::StateListChanged() = 1;

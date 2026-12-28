@@ -62,7 +62,7 @@ public:
     static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x00794664); } /* +4 of the block at 0x794660: the event kind (5) */
     static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794668); } /* +8: the type byte */
     static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794669); } /* +9: the race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x0079466A); } /* +0xA: the byte1D value (guess) */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x0079466A); } /* +0xA: the hasTarget value (guess) */
     static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x0079466B); } /* +0xB: set to 1 */
     static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x0079466C); } /* +0xC: the object's working flag */
     static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x0079466D); } /* +0xD: cleared */
@@ -310,7 +310,7 @@ public:
     static int32_t TargetKindShortfall(uint32_t word, int32_t index);
 
     /* 0x43ED70 (thiscall, one argument: the building; ret 4; not virtual). Runs only when the building's flags have 0x1000 and
-       (the building's role byte1D is nonzero or the building's type is 0x21). For each index 0..0x2A with table1D6[index] nonzero:
+       (the building's role hasTarget is nonzero or the building's type is 0x21). For each index 0..0x2A with table1D6[index] nonzero:
        0x43DA60 and 0x441F00 run on (building, index); when primaryTargetId is nonzero and 0x43DEE0 (index) or 0x43E160 (index, 0) is
        positive, the object of primaryTargetId (flag 0x1000 required) gets 0x43E750 (building, 0) unless 0x43E870 (building, 0) answers
        nonzero. Then 0x43E9C0 runs; when 0x43EA00 answers nonzero, 0x43ECF0 runs; then 0x43E370, 0x43ED30 and 0x43E3D0 run.

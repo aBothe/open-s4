@@ -135,7 +135,7 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int messa
 
     if (iniName) {
         CGameHost_LoadIni_Original(host, iniName);
-        self->isHost = game::CGameSettings::Current()->m_4a6; /* the settings' flag, set by the INI reader */
+        self->isHost = game::CGameSettings::Current()->isHost; /* the settings' flag, set by the INI reader */
         return true;
     }
     if (!self->usesNetwork && playerCount) {

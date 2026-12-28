@@ -370,7 +370,7 @@ void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBa
     rec.kind = 8;
     rec.type = static_cast<uint8_t>(obj->type);
     rec.race = static_cast<uint8_t>(obj->Race());
-    rec.active = byte1D;
+    rec.active = hasTarget;
     rec.one = 1;
     rec.flagBit = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
     rec.flagD = 0;
@@ -379,7 +379,7 @@ void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBa
     const int player = static_cast<int>(obj->Player());
     rec.countNone = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
     rec.countBuilt = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
-    if (byte1D != 0)
+    if (hasTarget != 0)
         rec.entryByte = entry[0x1DE];
 
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[servedPileId];
@@ -451,7 +451,7 @@ void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBas
             obj->RegisterForLogicUpdate(0x0E);
         }
     } else if (active == 3) {
-        const bool ready = byte1D != 0 && obj->HasFlag(ObjectFlags::Working) /* read again: slot 22 ran above */
+        const bool ready = hasTarget != 0 && obj->HasFlag(ObjectFlags::Working) /* read again: slot 22 ran above */
             && TargetSlot10NonZero();
         if (ready) {
             const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(entry + 0x2C4);

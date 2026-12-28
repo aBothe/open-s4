@@ -41,7 +41,7 @@ bool game::net::CGameHost::OnClearListBAndPushState(const void *)
    records (unkBC, +0xBC) is zero, the trace 0x6640C8 is written and the client list is emptied (EraseAt(0) until it has no
    client). With a message, its first ReceivedPayloadLength() bytes are copied to a 0x78-byte record (the original's copy has no
    bound check; kept). When the record's first byte is 1, 0x578F90 (original, thiscall, one argument: the record; ret 4) runs,
-   the settings' m_254 gets record byte 1 and m_sessionPlayerCount gets record byte 2, and unkBC goes up by one. Last, when
+   the settings' openSlotCount gets record byte 1 and m_sessionPlayerCount gets record byte 2, and unkBC goes up by one. Last, when
    unkBC equals m_sessionPlayerCount, the send target gets 0x407 through S4R_ListForward (with 0). The compare also runs
    without a message. */
 bool game::net::CGameHost::OnPlayerCountRecord(const void *message)
@@ -58,7 +58,7 @@ bool game::net::CGameHost::OnPlayerCountRecord(const void *message)
         if (record[0] == 1) {
             S4R_CGameHost_ApplyLobbyRecord(this, reinterpret_cast<const game::net::SLobbyRecord *>(record));
             game::CGameSettings *const settings = game::CGameSettings::Current();
-            settings->m_254 = record[1];
+            settings->openSlotCount = record[1];
             settings->m_sessionPlayerCount = record[2];
             ++unkBC;
         }

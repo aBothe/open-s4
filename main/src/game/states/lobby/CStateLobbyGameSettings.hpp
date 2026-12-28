@@ -54,7 +54,7 @@ public:
         uint8_t            m_05a;              /* +0x05A: the flag at +0x41C4 of the GameSettings object */
         uint8_t            m_05b;              /* +0x05B: CGameSettings +0x2AC == 0 */
         uint8_t            m_05c;              /* +0x05C: CGameSettings +0x4A7 */
-        uint8_t            m_05d;              /* +0x05D: CGameSettings m_218 */
+        uint8_t            m_05d;              /* +0x05D: CGameSettings addOnFlags */
         uint8_t            m_pad05E[2];
         int32_t            m_logos[8];         /* +0x060: CGameSettings m_158 */
         int32_t            m_ownLogo;          /* +0x080: the local player's m_158 */
@@ -63,7 +63,7 @@ public:
         int32_t            m_08c;              /* +0x08C: the local player's m_team */
         int32_t            m_090;              /* +0x090: the local player's m_158 */
         uint8_t            m_094;              /* +0x094: the result of CheckReady */
-        uint8_t            m_095;              /* +0x095: CGameSettings m_4ad */
+        uint8_t            m_095;              /* +0x095: CGameSettings isLadderGame */
         uint8_t            m_pad096[0xA8 - 0x96];
         uint8_t            m_0a8;              /* +0x0A8: set to 0 by FillRecord and the LoadMP fill */
         uint8_t            m_0a9;              /* +0x0A9: set to 1 by FillRecord */
@@ -134,7 +134,7 @@ public:
 
     /* 0x4cf370 (ecx not read, so static; ret 0; returns al): false when a slot with its m_1a0 byte set has a player type, when
        (with SkipApply set, 0x7B7673) a record of a slot without that byte does not have a second text of six characters, or when
-       m_4ad is set and fewer players of type 1 than m_sessionPlayerCount exist (CStateLobbyGameSettings_Ready.cpp) */
+       isLadderGame is set and fewer players of type 1 than m_sessionPlayerCount exist (CStateLobbyGameSettings_Ready.cpp) */
     static bool CheckReady();
 
     /* 0x00661518: the selected slot of the settings screen */

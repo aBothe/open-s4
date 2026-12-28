@@ -36,7 +36,7 @@ public:
     static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x00794234); } /* +4 of the block at 0x794230: the event kind (7) */
     static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794238); } /* +8: low byte of the object's type word */
     static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794239); } /* +9: the object's race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x0079423A); } /* +0xA: the byte1D value (guess) */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x0079423A); } /* +0xA: the hasTarget value (guess) */
     static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x0079423B); } /* +0xB: set to 1 */
     static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x0079423C); } /* +0xC: the object's working flag */
     static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x0079423D); } /* +0xD: cleared */

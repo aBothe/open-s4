@@ -317,8 +317,8 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
     const int player = static_cast<int>(obj->Player());
     game::roles::buildings::CBarrackRole::StatCount0() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
     game::roles::buildings::CBarrackRole::StatCount1() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
-    game::roles::buildings::CBarrackRole::StatByteA() = byte1D;
-    if (byte1D != 0)
+    game::roles::buildings::CBarrackRole::StatByteA() = hasTarget;
+    if (hasTarget != 0)
         game::roles::buildings::CBarrackRole::StatFootprint() = footprint[0x1DE];
     /* the ids: slot 10 and slot 15 of each id's object (the bytes go two apart, the first at 0x794245, the second at 0x794244) */
     for (uint32_t i = 0; ids != nullptr; ++i) {

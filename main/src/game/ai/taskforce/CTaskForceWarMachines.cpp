@@ -50,12 +50,12 @@ CTaskForceWarMachines *CTaskForceWarMachines::ScalarDtor(uint32_t flags) {
 
 /* 0x517830 (thiscall, ret 0), vtable slot 10. Verified by reading the disassembly against the case table (0x517934 and
    0x517920): states 0x00 and 0x64 return; 0x65 returns when there is no child or the member value is at least 0x40 (signed),
-   else subState = 0x67 and the loop goes on; 0x66 calls the route, then 0x517720(0), byte34 = 0x20, subState = 0x65 and returns;
+   else subState = 0x67 and the loop goes on; 0x66 calls the route, then 0x517720(0), stateCountdown = 0x20, subState = 0x65 and returns;
    0x67 with target[0] == position50 calls 0x517720(1) and the queue clear, then subState = resumeSubState; otherwise the queue pops,
    and while target[0] is empty, 0x5177D0 and the route run; a target left at any point ends the function with 0x517720(0);
    an empty queue after the route moves subState = resumeSubState. Every other state, and the states above 0x67, take the default. */
 void CTaskForceWarMachines::RunStates() {
-    byte34 = 8;
+    stateCountdown = 8;
     for (int step = 0; step < 10; ++step) {
         switch (subState) {
         case 0x00:
@@ -75,7 +75,7 @@ void CTaskForceWarMachines::RunStates() {
         case AI_TF_WM_SUB_ROUTE:
             this->Route();
             S4R_CAITaskForceDerived_PostFlagAtTarget_517720(this, 0);
-            byte34 = 0x20;
+            stateCountdown = 0x20;
             subState = AI_TF_WM_SUB_CHECK;
             return;
         case AI_TF_WM_SUB_WAIT:

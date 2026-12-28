@@ -407,7 +407,7 @@ void CTradingBuildingRole::SetTarget(int unused, uint16_t target)
 {
     (void)unused;
     targetId = target;
-    byte1D = 1;
+    hasTarget = 1;
 }
 
 /* 0x43B3C0 (thiscall, no arguments; ret 0): virtual slot 10 */
@@ -1757,7 +1757,7 @@ uint32_t CTradingBuildingRole::SweepTargetsForBuilding(game::simulation::CBuildi
         return Bits(building->flags);
 
     const uint32_t roleValue = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
-    if (building->role->byte1D == 0 && building->type != 0x21)
+    if (building->role->hasTarget == 0 && building->type != 0x21)
         return roleValue;
 
     for (int32_t index = 0; index < 0x2B; ++index) {
@@ -2940,7 +2940,7 @@ static uint32_t BuildingTableValue(uint32_t player, uint32_t word, uint32_t mode
 /* 0x43D800 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22. The
    original's EH frame (fs:[0], the unwind of a local CEvn_Event) is NOT reproduced: its FuncInfo (0x60F440) has no try blocks,
    and the normal path calls no destructor. The struct at 0x794660 is cleared by 0x4A95A0 first (its size is read from its vtable).
-   The table values come from 0x4261D0 with the type as the word. For the type 0x20 the byte1D and, when it is set, the
+   The table values come from 0x4261D0 with the type as the word. For the type 0x20 the hasTarget and, when it is set, the
    footprint's byte 0x1DE are kept; for the type 0x21 the footprint byte is cleared. The pairs at 0x794674 (byte +0 = slot 15,
    byte +1 = slot 10) are the trade piles' values, the pairs untouched for a pile whose slot 10 is zero. The event is 0x25C
    (flag set) or 0x25A, with the lParam 0x794660. */
@@ -2961,8 +2961,8 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
         game::roles::buildings::CTradingBuildingRole::StatCount1() = static_cast<uint8_t>(BuildingTableValue(player, type, 1));
     }
     if (type == 0x20) {
-        game::roles::buildings::CTradingBuildingRole::StatByteA() = byte1D;
-        if (byte1D != 0)
+        game::roles::buildings::CTradingBuildingRole::StatByteA() = hasTarget;
+        if (hasTarget != 0)
             game::roles::buildings::CTradingBuildingRole::StatFootprint() = footprint->inhabitant;
     } else if (type == 0x21) {
         game::roles::buildings::CTradingBuildingRole::StatFootprint() = 0;

@@ -55,7 +55,7 @@ void game::roles::buildings::CFarmBuildingRole::StepAndDraw(game::simulation::CB
    writes. Selected objects get slot 22 with the flag 1 first. The states:
    1: slot 30 (AcquireTarget); true makes the state 3, false registers the object with 0x1F.
    2: the same as the gather's state 2, with the footprint's count at +0x1E0.
-   3: needs byte1D set and the object's Working flag; then candidateCallback = the first dword of the record of the kind (the dword table at
+   3: needs hasTarget set and the object's Working flag; then candidateCallback = the first dword of the record of the kind (the dword table at
       0x72E154, index 11 * the footprint's signed byte +0x1DE + 770 * the object's race). When the target (objectId) has slot 10
       below 8 and slot 26 (flag 0) is true: the target (targetId) gets Visible, its slot 20 gets the CEntityEvent {event 5, type 0,
       data0 0, data1 candidateValue, data2 candidatePosition}, and slot 18 runs with (object, 1). Otherwise candidateCallback becomes the record's dword +8,
@@ -87,7 +87,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
         break;
     }
     case 3: {
-        if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Working)) {
+        if (hasTarget == 0 || !obj->HasFlag(ObjectFlags::Working)) {
             obj->RegisterForLogicUpdate(0x1F);
             break;
         }
@@ -192,8 +192,8 @@ void CFarmBuildingRole::Slot6(game::simulation::ObjectBase *obj)
    is cleared) or 0x1F. The active is 2 and slot 18 runs on the object with 0. Returns true. */
 bool CFarmBuildingRole::Slot19(game::simulation::ObjectBase *obj, int id)
 {
-    if (byte1D == 0) {
-        byte1D = 1;
+    if (hasTarget == 0) {
+        hasTarget = 1;
         targetId = static_cast<uint16_t>(id);
     }
     game::simulation::CPile *target = static_cast<game::simulation::CPile *>(CObjectList::Instance()[id]);
@@ -235,8 +235,8 @@ void CFarmBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     game::roles::buildings::CFarmBuildingRole::StatCount0() = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 0));
     game::roles::buildings::CFarmBuildingRole::StatCount1() = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 1));
 
-    game::roles::buildings::CFarmBuildingRole::StatByteA() = byte1D;
-    if (byte1D != 0)
+    game::roles::buildings::CFarmBuildingRole::StatByteA() = hasTarget;
+    if (hasTarget != 0)
         game::roles::buildings::CFarmBuildingRole::StatFootprint() = footprint[0x1DE];
 
     /* the object of the farm's objectId: its virtual slot 10, then slot 15 (both return a byte; the object is looked up again) */

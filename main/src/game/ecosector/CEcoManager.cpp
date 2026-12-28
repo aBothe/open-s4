@@ -1241,7 +1241,7 @@ uint32_t CEcoManager::Slot15(void *object, uint32_t column, uint32_t selector)
 /* 0x4F8A10 (slot 21, thiscall, two stack arguments, the first unused; ret 8): the sub-object at +0x58 of the object of the id
    (CObjectList, read as it is: no check for a missing object, as in the original), and its byte at +0x1D.
    The original loads the id into eax, then writes the byte into al, so eax keeps the id's upper 24 bits: this does the same.
-   For a building the sub-object is its IBuildingRole, and the byte is IBuildingRole::byte1D (+0x1D, named there only as
+   For a building the sub-object is its IBuildingRole, and the byte is IBuildingRole::hasTarget (+0x1D, named there only as
    "cleared by Init; printed by the dump"); the kind of the object is not checked here, so the raw offset is kept.
    No call: the callees are none. */
 uint32_t CEcoManager::Slot21(uint32_t unused, uint32_t id)

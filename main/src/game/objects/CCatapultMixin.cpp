@@ -306,17 +306,18 @@ namespace {
 /* the object at +4 of the mixin (called P here; its name is not known): the fields StepState reads */
 struct StepTable {
     uint8_t  pad00[0x10];
-    uint32_t dword10;      /* +0x10: the flags word that StepState passes to the mixin's slot 3 */
-    uint32_t dword14;      /* +0x14: read by the callee 0x47B630 and by the kind 0 and 1 search */
+    uint32_t stepFlags;            /* +0x10: the flags word that StepState passes to the mixin's slot 3 */
+    uint32_t targetFilterArgument; /* +0x14: read by the callee 0x47B630 and by the kind 0 and 1 search */
     uint8_t  pad18[0x1C - 0x18];
-    int32_t  dword1C;      /* +0x1C: the lower bound of the distance test of InRange */
-    uint32_t dword20;      /* +0x20: the distance limit that the distance test compares with */
+    int32_t  distanceMin;          /* +0x1C: the lower bound of the distance test of InRange */
+    uint32_t distanceLimit;        /* +0x20: the distance limit that the distance test compares with (also the ring radius) */
     uint8_t  pad24[0x28 - 0x24];
-    uint32_t table28[16];  /* +0x28: indexed by the entry's flags & 0xF */
+    uint32_t table28[16];          /* +0x28: indexed by the entry's flags & 0xF */
 };
-static_assert(offsetof(StepTable, dword10) == 0x10, "dword10");
-static_assert(offsetof(StepTable, dword1C) == 0x1C, "dword1C");
-static_assert(offsetof(StepTable, dword20) == 0x20, "dword20");
+static_assert(offsetof(StepTable, stepFlags) == 0x10, "stepFlags");
+static_assert(offsetof(StepTable, targetFilterArgument) == 0x14, "targetFilterArgument");
+static_assert(offsetof(StepTable, distanceMin) == 0x1C, "distanceMin");
+static_assert(offsetof(StepTable, distanceLimit) == 0x20, "distanceLimit");
 static_assert(offsetof(StepTable, table28) == 0x28, "table28");
 
 /* the calls of StepState by address (thiscall: this, then the stack arguments; the result is the eax of the callee) */
@@ -360,8 +361,8 @@ uint32_t game::simulation::CCatapultMixin::InRange(ObjectBase *from, ObjectBase 
     const int32_t dy = (toPos >> 16) - (fromPos >> 16);
     const int32_t dist = static_cast<int32_t>(game::map::HexDistance(dx, dy));
     const StepTable *const P = reinterpret_cast<const StepTable *>(table04);
-    const int32_t limit = static_cast<int32_t>(P->dword20) + (static_cast<uint8_t>(target->kind) == 4 ? 1 : 0);
-    return (dist <= limit && dist >= P->dword1C) ? 1u : 0u;
+    const int32_t limit = static_cast<int32_t>(P->distanceLimit) + (static_cast<uint8_t>(target->kind) == 4 ? 1 : 0);
+    return (dist <= limit && dist >= P->distanceMin) ? 1u : 0u;
 }
 
 /* 0x47BC10 (thiscall, three stack arguments: the owner, the clock, the flags; ret 0xC): see CCatapultMixin.hpp. The eax returned
@@ -375,7 +376,7 @@ uint32_t game::simulation::CCatapultMixin::FindAcceptedCell(ObjectBase *owner, O
     const StepTable *const P = reinterpret_cast<const StepTable *>(table04);
     const int32_t width = game::map::Landscape::Get().Size();
     const int8_t *steps = game::CellOffsetTable::Steps();
-    const int32_t last = static_cast<int32_t>(game::CellOffsetTable::LastStepOfRing(P->dword20));
+    const int32_t last = static_cast<int32_t>(game::CellOffsetTable::LastStepOfRing(P->distanceLimit));
     const int32_t baseX = entry->pos.X();
     const int32_t baseY = entry->pos.Y();
     for (int32_t i = 0; i <= last; ++i) {
@@ -544,7 +545,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             return slot2();
         /* 0x47BF7C */
         flags09 = static_cast<uint8_t>(flags09 | 1);
-        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, static_cast<uint32_t>(index0A), P->dword10);
+        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, static_cast<uint32_t>(index0A), P->stepFlags);
     }
 
     if (kind != 0 && kind != 1 && kind != 7) {
@@ -585,7 +586,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             ok = (game::ai::AIMaskTables::SearchMasks()[k2] & static_cast<uint32_t>(testMask)) != 0;
         }
         if (ok) {
-            ok = (TargetFilter(entry, P->dword14) & 0xFFu) != 0;
+            ok = (TargetFilter(entry, P->targetFilterArgument) & 0xFFu) != 0;
         }
         if (ok) {
             /* the distance from the owner (HexDistance of the differences; x is the low word, y the high word) */
@@ -594,7 +595,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             const int32_t dx = (entryPos & 0xFFFF) - (ownerPos & 0xFFFF);
             const int32_t dy = (entryPos >> 16) - (ownerPos >> 16);
             dist = static_cast<uint32_t>(game::map::HexDistance(dx, dy));
-            const bool cf = P->dword20 < dist;
+            const bool cf = P->distanceLimit < dist;
             const uint32_t sel = P->table28[static_cast<uint32_t>(entry->flags) & 0xFu];
             middle = sel + (cf ? 0u : 10u);
         } else {
@@ -635,13 +636,13 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
         /* 0x47BDB6 */
         flags09 = static_cast<uint8_t>(flags09 | 1);
         index0A = static_cast<uint16_t>(eax);
-        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, eax, P->dword10);
+        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, eax, P->stepFlags);
     }
 
     /* 0x47BDFE: no flag */
     if (index != 0 && middle > 0xAu) {
         flags09 = static_cast<uint8_t>(flags09 | 1);
-        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, index, P->dword10);
+        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, index, P->stepFlags);
     }
     /* 0x47BE2D */
     index0A = 0;

@@ -154,7 +154,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         return;
     }
 
-    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Working)) {
+    if (hasTarget == 0 || !obj->HasFlag(ObjectFlags::Working)) {
         obj->RegisterForLogicUpdate(0x1F);
         return;
     }
@@ -220,7 +220,7 @@ void game::roles::buildings::CWorkshopBuildingRole::StepAndDraw(game::simulation
     StorePlayerColour(record, player);
     StoreLevelImage(record);
     StoreBaseImages(record, player);
-    if (byte1D == 1) /* the table entry is read only then; its signed byte +0x1DC picks the place */
+    if (hasTarget == 1) /* the table entry is read only then; its signed byte +0x1DC picks the place */
         StoreTargetImage(*(record.targets + static_cast<int8_t>(reinterpret_cast<const uint8_t *>(tableEntry)[0x1DC])));
     game::simulation::DrawRecord::PileImage *next = record.piles;
     AddListedRecords(ids, idsEnd, next);
@@ -553,7 +553,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot22(game::simulation::Obj
     info.mode = 9;
     info.objectType = static_cast<uint8_t>(obj->type);
     info.race = static_cast<uint8_t>(obj->Race());
-    info.roleFlag = byte1D;
+    info.roleFlag = hasTarget;
     info.one = 1;
     info.selected = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
     info.zero = 0;
@@ -561,7 +561,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot22(game::simulation::Obj
     const int player = static_cast<int>(obj->Player());
     info.countUnderConstruction = static_cast<uint8_t>(lists.CountOf(player, obj->type, 0));
     info.countFinished = static_cast<uint8_t>(lists.CountOf(player, obj->type, 1));
-    if (byte1D != 0)
+    if (hasTarget != 0)
         info.tableByte = reinterpret_cast<const uint8_t *>(tableEntry)[0x1DE];
 
     WorkshopAnswer *answers = reinterpret_cast<WorkshopAnswer *>(info.answerBytes);

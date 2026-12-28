@@ -105,13 +105,13 @@ inline void SetWalkTargetFromFootprint(game::simulation::CSettler &settler, cons
         : "memory", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
 }
 
-/* a settler not yet noted by the role (byte1D) is noted as the role's target; a building with the flag 0x1000 then gets the
+/* a settler not yet noted by the role (hasTarget) is noted as the role's target; a building with the flag 0x1000 then gets the
    event. Returns false when the role already had one. */
 inline bool NoteEnteredSettler(game::roles::IBuildingRole &role, game::simulation::ObjectBase &building, uint32_t id)
 {
-    if (role.byte1D != 0)
+    if (role.hasTarget != 0)
         return false;
-    role.byte1D = 1;
+    role.hasTarget = 1;
     role.targetId = static_cast<uint16_t>(id);
     if (building.HasFlag(game::simulation::ObjectFlags::Working))
         PostSettlerEnteredEvent(building, role.ownerId);

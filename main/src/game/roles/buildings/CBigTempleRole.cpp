@@ -353,7 +353,7 @@ uint8_t game::roles::buildings::CBigTempleRole::Slot22(game::simulation::ObjectB
     const int player = static_cast<int>(obj->Player());
     game::roles::buildings::CEyeCatcherRole::StatCount0() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
     game::roles::buildings::CEyeCatcherRole::StatCount1() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
-    game::roles::buildings::CEyeCatcherRole::StatByteA() = byte1D;
+    game::roles::buildings::CEyeCatcherRole::StatByteA() = hasTarget;
     /* the event: a CEvn_Event of the original's stack layout (0x24 bytes: the 0x18 of CEvn_Event, then the dword at +0x20) */
     struct {
         void    *vtable;

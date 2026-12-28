@@ -373,7 +373,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     uint8_t localPlayer = (uint8_t)game::CGameSettings::FindLocalPlayerIndex();   /* 0x4DB6BE: the index from 0x4F1530 */
     if (Settings()->m_localPlayerIndex == 0xFF)                 /* 0x4DB6C9 */
         Settings()->m_localPlayerIndex = localPlayer;
-    Settings()->m_218 = CStateMDRandomMapParameters::ButtonFlags();                 /* 0x4DB6E6 */
+    Settings()->addOnFlags = CStateMDRandomMapParameters::ButtonFlags();                 /* 0x4DB6E6 */
     Settings()->m_4b1 = CStateMDRandomMapParameters::ButtonFlagB();                 /* 0x4DB6F7 */
 
     /* 0x4DB700: the team of each player is the remainder by the teams (the division by the teams, kept) */
@@ -397,7 +397,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
                 Settings()->m_teamSize[t] = (int)half;
         }
     }
-    Settings()->m_4a6 = 1;                         /* 0x4DB783 */
+    Settings()->isHost = 1;                         /* 0x4DB783 */
 
     CloseScreenDialog();                           /* 0x4DB78A */
     ShowMainScreenNone();                          /* 0x4DB79D */

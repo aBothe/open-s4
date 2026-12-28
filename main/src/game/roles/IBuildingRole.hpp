@@ -90,7 +90,7 @@ public:
     void BaseStep(game::simulation::CBuilding *building);
 
     /* 0x42A630 (thiscall, one argument, unused; ret 4): virtual slot 20, the init. Sets active = 1, flag05 = 0 and targetId = 0,
-       calls RegisterForLogicUpdate(1) on the object of ownerId, then byte1D = 0. */
+       calls RegisterForLogicUpdate(1) on the object of ownerId, then hasTarget = 0. */
     void Init();
 
     /* 0x429520 (thiscall, one argument: the building; ret 4): virtual slot 30. True when targetId is set already. Otherwise the
@@ -150,7 +150,7 @@ public:
     uint16_t  searchCursor1;            /* +0x18: pair 1 cursor of SearchCandidate (printed by the dump) */
     uint16_t  searchLimit1;            /* +0x1A: pair 1 limit of SearchCandidate (printed by the dump) */
     uint8_t   searchWrapPending;            /* +0x1C: printed by the dump as a bool; SearchCandidate's wrap flag */
-    uint8_t   byte1D;            /* +0x1D: cleared by Init; printed by the dump as a bool */
+    uint8_t   hasTarget;            /* +0x1D: cleared by Init; printed by the dump as a bool */
     char      pad1E[0x20 - 0x1E];
     uint32_t  candidateCallback;           /* +0x20: a FUNCTION POINTER, not a vtable slot (0 = none). SearchCandidate calls it cdecl with
                                     (cx, cy, 0) and reads the int result. The simple and gather roles' type setters store it from
@@ -196,7 +196,7 @@ public:
     /* 0x42A3C0 (thiscall, one argument: the kind; ret 4; no result): applies the kind record of the owner's race and the kind (the sound
        slots, the job counters, the level part). See the .cpp */
     void ApplyKind(int kind);
-    void StoreTargetImage(game::simulation::DrawRecord::TargetImage &at);     /* when byte1D is 1: the object image (0x4544B0) of
+    void StoreTargetImage(game::simulation::DrawRecord::TargetImage &at);     /* when hasTarget is 1: the object image (0x4544B0) of
                                                                        the target object */
 
     /* the virtual slots that forward, or do nothing (their bodies are in IBuildingRole.cpp) */
@@ -247,7 +247,7 @@ static_assert(offsetof(IBuildingRole, searchLimit0) == 0x16, "searchLimit0");
 static_assert(offsetof(IBuildingRole, searchCursor1) == 0x18, "searchCursor1");
 static_assert(offsetof(IBuildingRole, searchLimit1) == 0x1A, "searchLimit1");
 static_assert(offsetof(IBuildingRole, searchWrapPending) == 0x1C, "searchWrapPending");
-static_assert(offsetof(IBuildingRole, byte1D) == 0x1D, "byte1D");
+static_assert(offsetof(IBuildingRole, hasTarget) == 0x1D, "hasTarget");
 static_assert(offsetof(IBuildingRole, candidateCallback) == 0x20, "candidateCallback");
 static_assert(offsetof(IBuildingRole::SoundSlot, job) == 0x04, "job");
 static_assert(offsetof(IBuildingRole, jobs) == 0x4C, "jobs");

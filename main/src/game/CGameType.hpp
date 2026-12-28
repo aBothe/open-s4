@@ -36,7 +36,7 @@ struct CGameType {
     uint8_t notSinglePlayer; /* +0x64: 1 when CGameSettings::m_isSinglePlayer is 0 */
     uint8_t unknown65;       /* +0x65: 0 after the constructor */
     uint8_t unknown66;       /* +0x66: not written by the constructor */
-    uint8_t isLadderGame;        /* +0x67: a copy of CGameSettings::m_4ad (IsLadderGame, the ladder flag of the map load) */
+    uint8_t isLadderGame;        /* +0x67: a copy of CGameSettings::isLadderGame (IsLadderGame, the ladder flag of the map load) */
     uint8_t settings2D4[7];  /* +0x68: the 7 bytes at CGameSettings::m_2d4 (m_2d4, m_2d8, m_2da) */
 
     /* 0x583830 (thiscall, no arguments, plain ret; eax = this): the constructor. Builds the clock from the current game

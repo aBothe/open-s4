@@ -32,7 +32,7 @@ class CFarmBuildingRole : public IBuildingRole {
 public:
     static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00793F28); } /* +8 of the block at 0x793F20: low byte of the object's type word */
     static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00793F29); } /* +9: the object's race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x00793F2A); } /* +0xA: the byte1D value (guess) */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x00793F2A); } /* +0xA: the hasTarget value (guess) */
     static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x00793F2B); } /* +0xB: set to 1 */
     static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x00793F2C); } /* +0xC: the object's working flag */
     static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x00793F2D); } /* +0xD: set to 1 */

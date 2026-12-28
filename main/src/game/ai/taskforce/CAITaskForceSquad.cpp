@@ -8,7 +8,7 @@
  *   and slot 10 (0x5167F0, StepState) are rebuilt too, and the state function 0x516260 (RunSubState) that StepState calls.
  *   The test 0x5086A0 and the other functions of the state machine are not rebuilt: they are
  *   called at their addresses.
- *   The vtable is 0x5F7810. The tick is 0x5179D0 (owner not confirmed): subState not 2 calls RunSubState and returns; subState 2 routes (0x516080) unless the state is 6, then SetState(6) and byte34 = 0xFA.
+ *   The vtable is 0x5F7810. The tick is 0x5179D0 (owner not confirmed): subState not 2 calls RunSubState and returns; subState 2 routes (0x516080) unless the state is 6, then SetState(6) and stateCountdown = 0xFA.
  *   ScalarDtor (0x5164C0, vtable 0x5F7810 slot 2) runs the shared body (0x50CB70).
  */
 
@@ -139,7 +139,7 @@ uint8_t CAITaskForceSquad::Assign(uint32_t kind, uint32_t id, uint32_t bits)
     subState = 0;
     resumeSubState = 0;
     SetState(1);
-    byte34 = 0;
+    stateCountdown = 0;
     if (kind > 10)
         return 0;
     switch (kind) {
@@ -187,20 +187,20 @@ uint8_t CAITaskForceSquad::Assign(uint32_t kind, uint32_t id, uint32_t bits)
     }
 }
 
-/* 0x516260 (thiscall, no arguments, plain ret): the state function. byte34 is set to 8, then the switch on subState (the
+/* 0x516260 (thiscall, no arguments, plain ret): the state function. stateCountdown is set to 8, then the switch on subState (the
    index table at 0x516408 is read directly; values above 0x6A return). The cases (the original's order of the blocks):
    0 (0x5163CC): SetState(1). 0x64 (0x516288): subState = resumeSubState. 0x66 (0x516294): 0x516080 and 0x516250, flag 0x10000 cleared,
-   byte34 0x20, subState 0x65. 0x68 (0x51636A) and 0x69 (0x51639B), the same test: when field14 of the object (0x508390)
+   stateCountdown 0x20, subState 0x65. 0x68 (0x51636A) and 0x69 (0x51639B), the same test: when field14 of the object (0x508390)
    lacks bit 0x2000000, subState = 0. 0x6A (0x5163B8): when 0x515DA0 is false, subState = 0.
    0x65 (0x5162BB) and the tail (0x5162E2..0x516311): with flag 0x10000 the limit is childCount / 2 and the threshold 0x80,
    else the limit 0 and the threshold 3. Each member whose 0x508960 value is at least the threshold adds one; the count
    reaching the limit returns at once (so with the limit 0 the first such member returns). After the walk the flag 0x10000
    is set. When target[0] equals position50, the queue is cleared (0x515C30) and subState = resumeSubState and return. Else the queue
    pops (0x515C40); when 0x515F40 is false and 0x516080 is also false, subState = resumeSubState and return; else 0x516250 and
-   byte34 0x20. The walk of 0x516387 (in the 0x68 case) has no effect and is not kept. */
+   stateCountdown 0x20. The walk of 0x516387 (in the 0x68 case) has no effect and is not kept. */
 void CAITaskForceSquad::RunSubState()
 {
-    byte34 = AI_TF_RUN_BYTE34_ENTRY;
+    stateCountdown = AI_TF_RUN_BYTE34_ENTRY;
     switch (subState) {
     case AI_TF_SUB_0:   /* 0x5163CC */
         SetState(1);
@@ -239,14 +239,14 @@ void CAITaskForceSquad::RunSubState()
             }
         }
         CallNotSixFlag();
-        byte34 = AI_TF_RUN_BYTE34_DONE;
+        stateCountdown = AI_TF_RUN_BYTE34_DONE;
         return;
     }
     case AI_TF_SUB_66:  /* 0x516294 */
         this->Route();
         CallNotSixFlag();
         flags &= ~AI_TF_FLAG_10000; /* read after the calls, as the original does */
-        byte34 = AI_TF_RUN_BYTE34_DONE;
+        stateCountdown = AI_TF_RUN_BYTE34_DONE;
         subState = AI_TF_SUB_65;
         return;
     case AI_TF_SUB_68:  /* 0x51636A */
@@ -263,14 +263,14 @@ void CAITaskForceSquad::RunSubState()
     }
 }
 
-/* 0x5167F0 (thiscall, ret 0), vtable slot 10: the state machine by the sub-state subState. byte34 is set to 1 first. The
+/* 0x5167F0 (thiscall, ret 0), vtable slot 10: the state machine by the sub-state subState. stateCountdown is set to 1 first. The
    cases 1, 3 and 4 check the object (0x508360 with AI_TF_SLOT10_KIND); cases 1 and 3 pass the object's Dword4C (0x508AB0)
    to vtable slot 11 and call RunSubState on success. The cases 0x6B and 0x6C walk the child list (0x5086A0, and the field14
    of each member through 0x508390). Every value without a case (0, 5, 7..0x6A, above 0x6C) and case 6 with the state reset
    call RunSubState or return as the original does. */
 void CAITaskForceSquad::StepState()
 {
-    byte34 = 1;
+    stateCountdown = 1;
     switch (subState) {
     case AI_TF_SUB_1: { /* 0x516814 */
         if (!game::ai::ObjectKindNibbleFlagged(objectId, AI_TF_SLOT10_KIND)) {
@@ -289,7 +289,7 @@ void CAITaskForceSquad::StepState()
         SetState(4);
         subState = 1;
         resumeSubState = 0;
-        byte34 = 0x28;
+        stateCountdown = 0x28;
         return;
     case AI_TF_SUB_3: { /* 0x516875 */
         if (!game::ai::ObjectKindNibbleFlagged(objectId, AI_TF_SLOT10_KIND)) {
@@ -313,11 +313,11 @@ void CAITaskForceSquad::StepState()
             SetState(1);
         }
         SetState(5);
-        byte34 = 0x14;
+        stateCountdown = 0x14;
         return;
     case AI_TF_SUB_6: /* 0x516915 */
         SetState(5);
-        byte34 = 0x14;
+        stateCountdown = 0x14;
         return;
     case AI_TF_SUB_6B: { /* 0x516932 */
         if (childHead == nullptr || static_cast<int32_t>(objectId) <= 0)
@@ -353,7 +353,7 @@ void CAITaskForceSquad::StepState()
 }
 
 /* 0x5179D0 (thiscall, no arguments, ret 0): the tick. subState not 2: RunSubState (0x516260) and return. subState 2: when the state is
- * already AI_TF_STATE_SIX it returns; else the route (0x516080), 0x516150 with 1, SetState(6), then byte34 = 0xFA. */
+ * already AI_TF_STATE_SIX it returns; else the route (0x516080), 0x516150 with 1, SetState(6), then stateCountdown = 0xFA. */
 void CAITaskForceSquad::Tick()
 {
     if (subState != AI_TF_SUB_2) {
@@ -368,7 +368,7 @@ void CAITaskForceSquad::Tick()
     this->Route();
     PostMemberPlacements(1u);
     SetState(AI_TF_STATE_SIX);
-    byte34 = AI_TF_TICK_BYTE34;
+    stateCountdown = AI_TF_TICK_BYTE34;
 }
 
 /* 0x516150 (thiscall, one stack argument (flag), ret 4; the name is a guess; see CAITaskForceSquad.hpp). The walk of the child

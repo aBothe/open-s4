@@ -187,13 +187,13 @@ CDecoObject *CDecoObject::ConstructDeco(int x, int y, int objectType, int id, in
     ConstructBase(x, y, objectType, id, 1);
     vtbl = DECO_VTBL;
 
-    int word = (int)S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), objectType); /* 0x586030 */
-    graphicsJob = (uint16_t)word;
+    int firstJob = (int)S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), objectType); /* 0x586030 */
+    graphicsJob = (uint16_t)firstJob;
     playingForward = 1;
     stage = (startStageFlag == 0) ? 1 : 0;
-    int random = (int)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (unsigned)(uint16_t)word); /* 0x5860C0 */
-    frameCount = (uint8_t)random;
-    int divisor = random & 0xFF;
+    int frames = (int)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (unsigned)(uint16_t)firstJob); /* 0x5860C0 */
+    frameCount = (uint8_t)frames;
+    int divisor = frames & 0xFF;
     animationFrame = (uint8_t)(startFrame % divisor);
     lastTick = (uint16_t)game::CGameClock::Instance().GetTick();
     return this;
@@ -343,9 +343,9 @@ void CDecoObject::Load(msvc6::IStream &stream)
     }
     stream >> (bool *)(&playingForward);
     stream >> (bool *)(&stage);
-    short byte4AValue = 0;
-    stream >> (&byte4AValue);   /* the original reads a short here (operator>>(short&), 0x5C151C) */
-    frameCount = (uint8_t)byte4AValue;
+    short frameCountWord = 0;
+    stream >> (&frameCountWord);   /* the original reads a short here (operator>>(short&), 0x5C151C) */
+    frameCount = (uint8_t)frameCountWord;
     stream >> (&lastTick);
 }
 

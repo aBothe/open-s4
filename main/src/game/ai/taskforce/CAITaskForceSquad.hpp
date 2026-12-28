@@ -42,7 +42,7 @@ namespace game::ai::taskforce {
 #define AI_TF_SUB_68            0x68
 #define AI_TF_SUB_69            0x69
 #define AI_TF_SUB_6A            0x6A
-/* the state function's own constants: byte34 at entry and after case 0x66; the flag bit 0x10000 of the flags; the
+/* the state function's own constants: stateCountdown at entry and after case 0x66; the flag bit 0x10000 of the flags; the
    threshold of the tail's member count (3 without the flag, 0x80 with it); bit 0x2000000 of the object's field14 */
 #define AI_TF_RUN_BYTE34_ENTRY  0x08
 #define AI_TF_RUN_BYTE34_DONE   0x20
@@ -50,7 +50,7 @@ namespace game::ai::taskforce {
 #define AI_TF_TAIL_THRESHOLD_NO_FLAG 3
 #define AI_TF_TAIL_THRESHOLD_FLAG    0x80
 /* the state value that Tick (0x5179D0) sets when it runs the route and the sub-step (the meaning is not known) and the
-   byte34 value it writes after that */
+   stateCountdown value it writes after that */
 #define AI_TF_STATE_SIX         0x06
 #define AI_TF_TICK_BYTE34       0xFA
 
@@ -94,22 +94,22 @@ public:
     /* 0x516630 (thiscall, ret 0): clears the members (CAITaskForce::ClearChildren) and the four counters */
     void ClearMembers();
     /* 0x516650 (thiscall, three stack arguments (kind, id, bits), ret 0xC): SetObjectFlags (0x514C50); vtable slot 11 with -1;
-       subState and resumeSubState are 0; SetState(1); byte34 is 0. A kind above 10 returns 0. Else a case (table at 0x516798):
+       subState and resumeSubState are 0; SetState(1); stateCountdown is 0. A kind above 10 returns 0. Else a case (table at 0x516798):
        0 returns 1; 1 sets flag 0x2000, calls slot 11 with id, subState 0x66, resumeSubState 0, SetState(2), returns 1; 2 SetObjectDword,
        subState 1, resumeSubState 0, SetState(2), returns 1; 3 sets flag 0x2000, returns 0 when the path scan (0x515C60) fails, else
        subState 0x66, resumeSubState 6, SetState(2), returns 1; 4 SetObjectDword, subState 3, resumeSubState 0, SetState(1), returns 1;
        5, 7, 8, 9 return 0; 6 subState 0x6A, resumeSubState 0, SetState(7), returns 1; 10 subState 0x6B, resumeSubState 0, SetState(2), returns 1.
        Returns the bool as a byte. */
     uint8_t Assign(uint32_t kind, uint32_t id, uint32_t bits);
-    /* 0x5167F0 (thiscall, ret 0), vtable slot 10: sets byte34 to 1, then switches on subState. The cases 1, 3 and 4 check the
+    /* 0x5167F0 (thiscall, ret 0), vtable slot 10: sets stateCountdown to 1, then switches on subState. The cases 1, 3 and 4 check the
        object (0x508360 with AI_TF_SLOT10_KIND) and pass its Dword4C (0x508AB0) to vtable slot 11. The cases 1 and 3 call the
        state function 0x516260 on success. The cases 0x6B and 0x6C loop over the child list (0x5086A0 and 0x508390). The other
        values, and 0 and the values above 0x6C, go to 0x516260 alone. */
     void StepState();
-    /* 0x516260 (thiscall, no arguments, plain ret): the state function. byte34 is set to 8, then the switch on subState (read
+    /* 0x516260 (thiscall, no arguments, plain ret): the state function. stateCountdown is set to 8, then the switch on subState (read
        directly through the index table at 0x516408, values 0..0x6A). The cases: 0 SetState(1); 0x64 subState = resumeSubState; 0x65
        the tail (member count against the threshold, the target queue, then 0x515C30 or 0x515C40 and 0x515F40, 0x516080,
-       0x516250); 0x66 0x516080 and 0x516250, flag 0x10000 cleared, byte34 0x20, subState 0x65; 0x68 and 0x69 subState = 0 when
+       0x516250); 0x66 0x516080 and 0x516250, flag 0x10000 cleared, stateCountdown 0x20, subState 0x65; 0x68 and 0x69 subState = 0 when
        field14 of the object lacks bit 0x2000000 (0x508390); 0x6A subState = 0 when 0x515DA0 is false. Other values return. */
     void RunSubState();
     /* 0x508960 (cdecl, one argument: the member id; ret 0; returns eax): the object table entry of the id (0x738A4C, one pointer per id)
@@ -118,7 +118,7 @@ public:
        Static: it uses no task force. Called by the member loop of the squad (the limit count). */
     static uint32_t MemberValue(uint32_t memberId);
     /* 0x5179D0 (thiscall, no arguments, ret 0): when subState is not AI_TF_SUB_2, RunSubState and return. Otherwise, when the state
-       is AI_TF_STATE_SIX it returns; else the route (0x516080), 0x516150 with 1, SetState(AI_TF_STATE_SIX), and byte34 is set
+       is AI_TF_STATE_SIX it returns; else the route (0x516080), 0x516150 with 1, SetState(AI_TF_STATE_SIX), and stateCountdown is set
        to AI_TF_TICK_BYTE34. The owning vtable is not confirmed (0x5F7810 does not list it); the name is by what it does. */
     void Tick();
 

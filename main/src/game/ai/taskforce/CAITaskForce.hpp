@@ -53,7 +53,7 @@ public:
     CAITaskForceGroup *owner;        /* +0x28: the group that holds this task force (0 when none) */
     CAITaskForce *partner;           /* +0x2C: the task force linked with this one (both sides are cleared together) */
     uint8_t unknown30[4];            /* +0x30: not known */
-    uint8_t byte34;                  /* +0x34: cleared by the restart of the derived task forces (0x516D20) */
+    uint8_t stateCountdown;                  /* +0x34: cleared by the restart of the derived task forces (0x516D20) */
     uint8_t subState;                /* +0x35: the sub-state the StepState switch reads; cleared by the restart */
     uint8_t resumeSubState;          /* +0x36: the sub-state a finished wait returns to (subState = resumeSubState); cleared by the restart */
     uint8_t state;                   /* +0x37: the state; a change stamps stateStamp (0x5167D0) */
@@ -107,7 +107,7 @@ public:
        objectDword = 0; flagsStamp = the AI clock. */
     void SetObjectFlags(uint32_t kind, uint32_t id, uint32_t bits);
     /* 0x517A20 (thiscall, three stack arguments (kind, id, bits), ret 0xC; returns a bool): SetObjectFlags; vtable slot 11 with -1;
-       byte34, subState and resumeSubState are 0; SetState(1). Kind 0 returns true. Kind 5 calls SetFlag2000, slot 11 with id, subState 0x66,
+       stateCountdown, subState and resumeSubState are 0; SetState(1). Kind 0 returns true. Kind 5 calls SetFlag2000, slot 11 with id, subState 0x66,
        resumeSubState 2, SetState(2) and returns true. Any other kind returns false. */
     uint8_t AssignKind(uint32_t kind, uint32_t id, uint32_t bits);
     /* 0x517C10 (thiscall, three stack arguments (kind, id, bits), ret 0xC; returns a bool): the same prologue as AssignKind, then
@@ -211,7 +211,7 @@ static_assert(offsetof(CAITaskForce, listPrev) == 0x20, "CAITaskForce::listPrev"
 static_assert(offsetof(CAITaskForce, listNext) == 0x24, "CAITaskForce::listNext");
 static_assert(offsetof(CAITaskForce, owner) == 0x28, "CAITaskForce::owner");
 static_assert(offsetof(CAITaskForce, partner) == 0x2C, "CAITaskForce::partner");
-static_assert(offsetof(CAITaskForce, byte34) == 0x34, "CAITaskForce::byte34");
+static_assert(offsetof(CAITaskForce, stateCountdown) == 0x34, "CAITaskForce::stateCountdown");
 static_assert(offsetof(CAITaskForce, state) == 0x37, "CAITaskForce::state");
 static_assert(offsetof(CAITaskForce, flags) == 0x38, "CAITaskForce::flags");
 static_assert(offsetof(CAITaskForce, objectId) == 0x3C, "CAITaskForce::objectId");

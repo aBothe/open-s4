@@ -43,7 +43,7 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
         own = ::game::CGameSettings::FindLocalPlayerIndex();
     }
 
-    ::game::CGameSettings::Current()->m_254 = 0;
+    ::game::CGameSettings::Current()->openSlotCount = 0;
     bool anyValue = false;
     for (int i = 0; i < ::game::CGameSettings::Current()->m_playerCount; i++) {
         if (::game::CGameSettings::Current()->m_1ac[i] != kNoValue)
@@ -55,7 +55,7 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
         const uint8_t     closed = ::game::CGameSettings::Current()->m_1a0[i];
         slot.closed = closed;
         if (closed == 0)
-            ++::game::CGameSettings::Current()->m_254;
+            ++::game::CGameSettings::Current()->openSlotCount;
         {
             msvc6::MsvcWString name;
             S4R_CGameSettings_PlayerName(::game::CGameSettings::Current(), &name, i);
@@ -82,7 +82,7 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
         slot.isLocal = 0;
         settings = ::game::CGameSettings::Current();
         if (settings->m_isSavegame != 0) {
-            slot.isFreeSlot = settings->m_4a6 != 0 ? settings->m_isFreeSlot[i] : 0;
+            slot.isFreeSlot = settings->isHost != 0 ? settings->m_isFreeSlot[i] : 0;
         } else if (settings->m_isFreeSlot[i] != 0) {
             slot.isFreeSlot = 1;
         } else {
@@ -111,7 +111,7 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
         }
         summary.m_058 = settings->m_isRandomRace[own] == 0;
     }
-    summary.m_048 = settings->m_254;
+    summary.m_048 = settings->openSlotCount;
     summary.m_054 = settings->m_mapSize;
     {
         msvc6::MsvcString address;
@@ -121,13 +121,13 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
     }
     settings = ::game::CGameSettings::Current();
     summary.m_04c = settings->m_sessionPlayerCount;
-    summary.m_095 = settings->m_4ad;
+    summary.m_095 = settings->isLadderGame;
     summary.m_059 = settings->m_317 == 0;
     summary.m_list = &m_records[0];
     summary.m_name.Assign(settings->m_name);
     summary.m_text34.Assign("Conflict Mode");
     settings = ::game::CGameSettings::Current();
-    summary.m_05d = settings->m_218;
+    summary.m_05d = settings->addOnFlags;
     for (int i = 0; i < kPlayerCount; i++) {
         summary.m_logos[i] = settings->m_158[i];
         if (own == i)

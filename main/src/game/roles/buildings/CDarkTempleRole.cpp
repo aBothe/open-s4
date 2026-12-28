@@ -685,7 +685,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::NotifyOwnerSettlers(game::simu
 void game::roles::buildings::CDarkTempleRole::Slot6(game::simulation::ObjectBase *obj)
 {
     RoleBaseInit(this, obj);                                      /* 0x42A160 */
-    byte1D = 1;
+    hasTarget = 1;
     const uint32_t first = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->point48);
     typeKey = first + 0x10001u;
     for (int i = 0; i < 6; ++i)

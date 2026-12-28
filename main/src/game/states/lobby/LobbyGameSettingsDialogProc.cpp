@@ -104,7 +104,7 @@ void ClickSound()
 }
 
 /* the slot m_21c[index] of the settings. The index is the local player (-1 without a session): the original then writes the
- * dword before the array (the m_218 byte and its padding), which this reproduces by the same index. */
+ * dword before the array (the addOnFlags byte and its padding), which this reproduces by the same index. */
 int32_t &Entry21c(::game::CGameSettings *settings, int index)
 {
     return settings->m_21c[index];

@@ -362,7 +362,7 @@ public:
        (EraseListBNode per node), the state 0x4CD040 is pushed, the list-changed flag is set. The name is a guess. See CGameHost_Lobby.cpp. */
     bool OnClearListBAndPushState(const void *arg);
     /* 0x5793B0 (handler table slot 0x1C; thiscall, one stack argument: the message; ret 4; al = 1): the player count record of the
-       lobby (0x578F90, m_254, m_sessionPlayerCount). The name is a guess. See CGameHost_Lobby.cpp. */
+       lobby (0x578F90, openSlotCount, m_sessionPlayerCount). The name is a guess. See CGameHost_Lobby.cpp. */
     bool OnPlayerCountRecord(const void *message);
     /* 0x57B870 (handler table slot 0xF8; thiscall, one stack argument: the SSlotRequest; ret 4; al = 1): changes one setting of a
        player's slot (kind 0..9, see CGameHost_Lobby.cpp), then RedrawStep. The name is a guess. */
