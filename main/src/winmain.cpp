@@ -21,6 +21,7 @@
  * (code 0xE06D7363), unwinds the nested C++ frames with RtlUnwind exactly like
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
  */
+#include "engine/MovedGlobals.hpp"
 #include "game/info/CInstallationInfo.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "s4.h"
@@ -292,6 +293,7 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
     char  startDir[0x400], nowDir[0x400];
     HKEY  hKey;
     DWORD valueType, valueSize;
+    engine::MovedGlobals::Watch();
     (void)hPrev;
     (void)cmdLine;
     (void)nShow;

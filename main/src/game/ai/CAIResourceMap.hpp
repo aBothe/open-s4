@@ -61,7 +61,11 @@ public:
     /* 0x805E3C: the block count n (int32; the cell-weight move reads it as its column limit) */
     static int32_t &BlockCount() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00805E3C)); }
     /* 0x805E2C: the cached threshold of CountAtOrAbove, -1 when none (int32) */
-    static int32_t &CachedThreshold() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00805E2C)); }
+    static int32_t &CachedThreshold()
+    {
+        static int32_t value;
+        return value;
+    }
     /* 0x805EB4: the cached count of CountAtOrAbove for CachedThreshold (int32) */
     static int32_t &CachedCount() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00805EB4)); }
     /* 0x805E74 + 4 * i: the bucket limits of the histogram (16 dwords; SetupConstants sets 7, and 1, 2, 3, 4 at entries 1, 4, 9, 2) */
@@ -69,7 +73,11 @@ public:
     /* 0x805EC0: the ready flag (1 after Init, 0 after Stop) */
     static uint32_t &ReadyFlag() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x00805EC0)); }
     /* 0x805E28: the run count of StepCursor (int32 readers; Init stores it as uint32) */
-    static int32_t &StepCount() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00805E28)); }
+    static int32_t &StepCount()
+    {
+        static int32_t value;
+        return value;
+    }
     /* 0x805EBC and 0x805EB8: the StepCursor position x and y (int32 readers) */
     static int32_t &CursorX() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00805EBC)); }
     static int32_t &CursorY() { return GAME_VAR(int32_t, EXE_ADDRESS(0x00805EB8)); }

@@ -157,3 +157,17 @@ traps broke it, both found only by a save and load round trip:
 
 Open: the remaining constants (numbers, tables), and all globals.
 
+## Globals in our variables (point 5)
+
+`tools/movable.py <S4_Main.exe>` picks globals that look standalone: of the 1985 addresses in the zero-filled area that
+the sources name, the scalar ones with one type, no other use nearby, no original code or data naming them (on 1516 and
+on 1508) and no base address shortly before. Four moved: `CAIResourceMap::StepCount` and `CachedThreshold`,
+`SpareWordPoolDword`, `WalkTables::CellResetPending`.
+
+The scan proves little. A fifth candidate, `CMilitaryBuildingRole::DebugTraceFlag` (0x6E7E4C), is written during play
+through another address and cleared again within a tick; moving it changed the state hashes, while a check of the old
+place every tick saw nothing. A move therefore needs a run with `S4REBUILD_WATCHMOVED=1`, which puts a processor write
+watchpoint on each old place (four at most). Such a run covers only the paths it takes.
+
+For the rest, a move needs the whole structure around an address to be known and moved as one object. That is the real
+cost of this point: most of the area is arrays and objects reached from a base, not single variables.

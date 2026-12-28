@@ -53,7 +53,11 @@ struct WalkTables {
     /* 0x9F8CAC (dword): set to 1 by Initialize (the end of 0x525CE0), cleared by ReleaseCellReset. The original has no
        name; it is the dword just behind the id table 0x9B8CAC (0x10000 dwords). Nonzero means the cell influence
        table (CWalkingCells::Reset) has to be released first. */
-    static uint32_t &CellResetPending() { return GAME_VAR(uint32_t, EXE_ADDRESS(0x009F8CACu)); }
+    static uint32_t &CellResetPending()
+    {
+        static uint32_t value;
+        return value;
+    }
 
     /* 0x525D80 (cdecl, no arguments; plain ret): when a cell reset is pending, clears the cell influence flag
        (CWalkingCells::ClearResetFlag, 0x51BDF0) and the pending dword. */
