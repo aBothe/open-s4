@@ -37,10 +37,10 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
 
 | Range | Functions hooked | Code bytes hooked | Unhooked |
 |---|---|---|---|
-| 0x401000-0x59FFFF (game and engine code) | 7170 of 12079 (59.4 %) | 1,430,634 of 1,542,324 (92.8 %) | 4909 functions, 111,690 B |
+| 0x401000-0x59FFFF (game and engine code) | 7173 of 12079 (59.4 %) | 1,433,796 of 1,542,324 (93.0 %) | 4906 functions, 108,528 B |
 | 0x5A0000 to the end of `.text` (XML library, Lua core, CRT, unwind funclets) | 68 of 4392 (1.5 %) | 4836 of 93,698 (5.2 %) | 4324 functions, 88,862 B |
 
-- Ghidra's own function list only, sizes only, no gap scan, range 0x401000-0x5A0000: 1,011,175 of 1,123,435 bytes (90.0 %).
+- Ghidra's own function list only, sizes only, no gap scan, range 0x401000-0x5A0000: 1,014,299 of 1,123,435 bytes (90.3 %).
   Same base as the earlier dates of this method: 48.1 % on 2026-12-23, 80.1 % on 2026-12-25.
 - Function starts: 16,723, of which Ghidra 11,719, added by hooks 2341 (no Ghidra function there), by vtables 16, by calls and
   the gap scan 2647 (2638 of them by the scan).
