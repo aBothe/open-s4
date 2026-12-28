@@ -63,6 +63,17 @@ def starts_of(path):
         if image[offset : offset + 2] == b"\xff\x25" and struct.unpack_from("<I", image, offset + 2)[0] in slots:  # an import thunk
             certain.add(base + offset)
     certain.update(a for a in hook_addresses() if start <= a < end)
+    # a switch case is no function, although it may be aligned and lie behind a jump: the entries of the jump tables
+    # ("jmp dword ptr [index * 4 + table]") are left out
+    sites = {entry.rva for block in pe.DIRECTORY_ENTRY_BASERELOC for entry in block.entries if entry.type == 3}
+    for offset in range(start - base, end - base - 7):
+        if image[offset] == 0xFF and image[offset + 1] == 0x24 and image[offset + 2] & 0xC7 == 0x85:
+            at = struct.unpack_from("<I", image, offset + 3)[0] - base
+            while at in sites and start <= struct.unpack_from("<I", image, at)[0] < end:
+                case = struct.unpack_from("<I", image, at)[0]
+                called.discard(case)
+                referenced.discard(case)
+                at += 4
     found = certain | {a for a in called | {a for a in referenced if a % 16 == 0} if cannot_be_fallen_into(a)}
     return sorted(a for a in found if start <= a < end), end
 

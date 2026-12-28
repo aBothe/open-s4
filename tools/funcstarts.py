@@ -46,6 +46,18 @@ def cannot_be_fallen_into(address):
 
 found = {address for address in found if address == start or cannot_be_fallen_into(address)}
 
+# a switch case is no function, although it may be aligned and lie behind a jump: the entries of the jump tables
+# ("jmp dword ptr [index * 4 + table]") are left out
+for offset in range(start - base, end - base - 7):
+    if image[offset] == 0xFF and image[offset + 1] == 0x24 and image[offset + 2] & 0xC7 == 0x85:
+        at = struct.unpack_from("<I", image, offset + 3)[0]
+        while start <= at < end - 3:
+            case = struct.unpack_from("<I", image, at - base)[0]
+            if not (start <= case < end and abs(case - (base + offset)) < 0x10000):
+                break
+            found.discard(case)
+            at += 4
+
 # certain starts, whatever precedes them: the entries of the CRT's initializer table and the import thunks
 found.update(v for v in (struct.unpack_from("<I", image, at - base)[0] for at in TABLE) if start <= v < end)
 for offset in range(start - base, end - base - 6):
