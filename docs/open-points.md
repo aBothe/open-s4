@@ -47,9 +47,11 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
 - **Method change.** The figures of 2026-12-25 (54.2 % of the functions, 81.1 % of the bytes: 6675 of 12316 and 1,280,521 of
   1,578,223) were measured on another function list, before the 252 library functions were excluded. They are not
   comparable with the table above. The jump in bytes is partly the method, not only new ports.
-- At 7238 hooks: static object glue 3057 (35,193 B) and 639 functions of kind "other" (57,245 B). The stubs and unclassified
-  functions were swept on 2026-12-28; what is left of them was classified as glue, library code or fragments by haiku
-  agents, which was not independently checked. The two lists by kind and size below were measured at 6976 hooks.
+- At 7238 hooks: static object glue 3057 (35,193 B) and 639 functions of kind "other" (57,245 B). Every "other" and
+  exception-framed function and every stub has a class from the sweeps: glue, library, fragment, dead, or game code that is
+  rebuilt but not hooked (0x48FF00 `NameValueMapHolder::Destroy`, 0x59F300 `PackedEncoder::Construct`, 0x59F410 the packed
+  block writer, 0x47F9E0, 0x49E760-0x49E780, 0x49A700, 0x49A710, 0x4A48D0). The classes come from haiku agents and were not
+  independently checked. The two lists by kind and size below were measured at 6976 hooks.
 - Unhooked in 0x401000-0x59FFFF, by kind (approximate, from the first bytes and the Ghidra name): other 792 functions,
   65,666 B; static object glue 3057, 35,193 B; exception-framed 24, 11,497 B; stubs of 16 bytes or less 1141, 10,864 B;
   unwind/catch funclets 63, 1,783 B; jump thunks 94, 543 B.

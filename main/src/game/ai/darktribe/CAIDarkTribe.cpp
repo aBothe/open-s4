@@ -1335,10 +1335,11 @@ void CC_THISCALL S4R_CAIDarkTribe_ListErase_501730(void *self, uint32_t *outNext
 }
 
 /* the second stack argument is not read */
-void CC_THISCALL S4R_CAIDarkTribe_ListPopFront_501770(uint32_t *headSlot, uint32_t *outNode, uint32_t unused)
+uint32_t *CC_THISCALL S4R_CAIDarkTribe_ListPopFront_501770(uint32_t *headSlot, uint32_t *outNode, uint32_t unused)
 {
     (void)unused;
     CAIDarkTribe::NodeList::PopFront(reinterpret_cast<CAIDarkTribe::ListNode **>(headSlot), reinterpret_cast<CAIDarkTribe::ListNode **>(outNode));
+    return outNode; /* the callers read through eax */
 }
 
 void *CC_THISCALL S4R_CAIDarkTribe_NodeList_Construct_501660(void *self, const uint8_t *allocByte)
