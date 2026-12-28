@@ -2017,6 +2017,8 @@ static const hooks::Hook kHooks[] = {
     {0x005890E0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CFile_Close, "CFile::Close"},
     {0x00407280, {0x6A, 0xFF, 0x68, 0xE0, 0x0B}, (void *)S4R_CFile_ctor, "CFile ctor"},
     {0x00403B40, {0x6A, 0xFF, 0x68, 0x30, 0x0A}, (void *)S4R_CFile_dtor, "CFile dtor"},
+    {0x00588C30, {0x6A, 0xFF, 0x68, 0x74, 0xF1}, (void *)S4R_CFile_ConstructNamedMode, "CFile::ConstructNamedMode (0x588C30; thiscall; name mode; ret 8; returns this; no caller, BUGS 51)", true},
+    {0x00588DF0, {0x6A, 0xFF, 0x68, 0xBA, 0xF1}, (void *)S4R_CFile_ConstructDiscardingTemporary, "CFile::ConstructDiscardingTemporary (0x588DF0; thiscall; name mode; ret 8; returns this; no caller, BUGS 51)", true},
     {0x00589F50, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CFileEx_Open, "CFileEx::Open"},
     {0x00589F90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CFileEx_OpenC, "CFileEx::Open(char)"},
     {0x0058A0E0, {0x81, 0xEC, 0x18, 0x01, 0x00}, (void *)S4R_CFileEx_Read, "CFileEx::Read"},
@@ -8424,6 +8426,12 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
     /* the words on the stack that point into the game (0x401000-0x5C0737) or into this DLL */
     HMODULE self = NULL;
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)&CrashLogger, &self);
+    /* the size of this DLL, from its own headers: return addresses up to it are logged */
+    DWORD selfSize = 0;
+    if (self) {
+        const IMAGE_DOS_HEADER *dos = (const IMAGE_DOS_HEADER *)self;
+        selfSize = ((const IMAGE_NT_HEADERS *)((const char *)self + dos->e_lfanew))->OptionalHeader.SizeOfImage;
+    }
     const DWORD *sp = (const DWORD *)c->Esp;
     char         line[256];
     int          n = 0, found = 0;
@@ -8432,7 +8440,7 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
         if (!ReadProcessMemory(GetCurrentProcess(), sp + i, &v, 4, NULL))
             break;
         bool game = v >= 0x401000 && v < 0x5C0737;
-        bool dll  = self && v >= (DWORD)(uintptr_t)self && v < (DWORD)(uintptr_t)self + 0x74000;
+        bool dll  = self && v >= (DWORD)(uintptr_t)self && v < (DWORD)(uintptr_t)self + selfSize;
         if (!game && !dll)
             continue;
         n += wsprintfA(line + n, " %s%08lX", dll ? "dll+" : "", dll ? v - (DWORD)(uintptr_t)self : v);

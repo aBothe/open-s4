@@ -384,6 +384,10 @@ static bool StartMapFile(const char *path, int campaign, int mission, bool fromC
     ::game::CGameSettings::Current()->m_gameMode = fromCommandLine ? 1 : 3;
     for (int i = 0; i < ::game::CGameSettings::Current()->m_playerCount; i++)
         ::game::CGameSettings::Current()->m_1a0[i] = 0;
+    /* not part of the original: the lobby draws the random races before a start (0x4CE490); this start skips the lobby, and
+       race 5 left in place indexes past the race tables */
+    if (fromCommandLine)
+        ::game::CGameSettings::ResolveRandomRaces();
     S4R_CNetGame_Start(::game::net::CNetGame::Current(), 1, 1, ::game::CGameSettings::Current()->m_playerCount, NULL);
     S4R_Log("campaign map %s loaded, starting the game", path);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);

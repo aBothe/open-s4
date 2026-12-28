@@ -65,8 +65,10 @@ call targets and a scan of the gaps, minus the 252 replaced library functions of
   0x4E58F5, 0x4E62F5, 0x4E6E45, 0x4EA110, 0x41AE7C, 0x46B8D3, 0x4F41C9, 0x4F4106, 0x4E40BC, 0x4E9FA7) start in the middle
   of a function (they use a frame set up earlier): pieces split off by the gap scan. Their owners are all hooked (a
   caller and pointer scan, then the two that are switch cases or catch blocks by hand: `LoadRacePlaylists` 0x4F3C80 and
-  `FileExists` 0x4E3F60). Still unsure, probably containers: 0x405090, 0x40C3B0, 0x46ACE0, 0x46AFA0, 0x488540, 0x4795A0, 0x49E570,
-  0x49F9E0, 0x4FC250.
+  `FileExists` 0x4E3F60). A further reading settled the nine unsure ones: 0x405090, 0x46ACE0, 0x46AFA0,
+  0x488540, 0x49E570, 0x49F9E0 and 0x4FC250 are container code (tree insert and clear, vector insert, `copy_backward`),
+  and 0x4795A0 is the `std::deque` map growth (the deque of the eco sector kind queue). 0x40C3B0 is game code (a floor
+  lookup in the map at 0x682A08) with no call or pointer in the image: not ported.
 - **What rebuilt code still calls unhooked** (counted before the two ports above): the STL members above, the XML and config map helpers, 34
   `atexit` destructor stubs of CSupplyPriorityVar, and a few stubs and compiler-generated destructors. Of the 506
   functions of 64 bytes or less, a caller and data-pointer scan finds 468 reachable: 194 `atexit` and guard stubs, 33 by
@@ -564,3 +566,8 @@ tests and eight random-map tests ran clean. Neither cause is proven; two related
 (AddObjectRecord calling 0x41A2A0 without the pile, the 0x49E210 hook freeing at a wrong offset).
 With a temporary trace for ids above 0xFFFF in `CAIMain::Event`, five replays of seed 643405 ran clean and the trace
 did not fire.
+
+A third one was found on 2026-12-28 and is fixed: `User\6er-Metzel.map` started with `-Map` crashed about a second after the
+start (`CAIPlayerAI::AddFreeObjectsToSlotList`, or settler creation). The start skips the lobby, so random-race players kept
+race 5, which indexes past the race tables; it now draws the races as the lobby does (0x4CE490). Only maps with random
+races started that way were affected, and it does not explain the two crashes above.

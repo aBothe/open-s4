@@ -929,6 +929,24 @@ bool CGameSettings::ByteRepeatsBefore(int n)
     return false;
 }
 
+/* the loop of 0x4CE490: each player with race 5 (random) gets a real race */
+void CGameSettings::ResolveRandomRaces()
+{
+    for (int i = 0; i < Current()->m_playerCount; i++) {
+        int *race = Current()->m_race + i;
+        if (*race != kRaceRandom)
+            continue;
+        if ((Current()->m_218 & 1) &&
+            (addons::CAddOn::CallIsAvailable() || addons::CMissionCD2::CallIsAvailable() || addons::CMissionCD3::Current()->IsAvailable())) {
+            *race = crt_rand() & 3;
+            if (*race == 3)
+                *race = 4;
+        } else {
+            *race = crt_rand() % 3;
+        }
+    }
+}
+
 bool CC_STDCALL S4R_CGameSettings_ByteRepeatsBefore(int n)
 {
     return CGameSettings::ByteRepeatsBefore(n);
@@ -944,19 +962,7 @@ void CC_THISCALL S4R_RandomizeRaces(void *self)
 {
     if (!*((char *)self + 0x41C4))
         return;
-    for (int i = 0; i < CGameSettings::Current()->m_playerCount; i++) {
-        int *race = CGameSettings::Current()->m_race + i;
-        if (*race != 5)
-            continue;
-        if ((CGameSettings::Current()->m_218 & 1) &&
-            (addons::CAddOn::CallIsAvailable() || addons::CMissionCD2::CallIsAvailable() || addons::CMissionCD3::Current()->IsAvailable())) {
-            *race = crt_rand() & 3;
-            if (*race == 3)
-                *race = 4;
-        } else {
-            *race = crt_rand() % 3;
-        }
-    }
+    CGameSettings::ResolveRandomRaces();
 }
 
 /* 0x4E54D0 (see the header): for each slot below the count (+0x300, read again every pass) the team (+0x80) above the argument

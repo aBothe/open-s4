@@ -32,6 +32,7 @@
 #include "io/OpenFileList.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
+#include "UnwindGuard.hpp"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
 
@@ -321,6 +322,156 @@ int32_t io::CFile::CallSlot2OfArgument(void *obj)
 int32_t CC_THISCALL S4R_CFile_Slot5(io::CFile *self, void *obj)
 {
     const int32_t result = self->CallSlot2OfArgument(obj);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* The unwind actions of the two constructors (their SEH frames). The state is the number of live objects in the original's
+ * terms: a state is written before the destruction of the object it names, so the action of a state releases the object
+ * that was alive in that state. States 0 to 2: this (vptr, name, delimiters); 3 to 8: the temporary. */
+void io::CFile::UnwindConstruction(CFile &temporary, int32_t unwindState)
+{
+    while (unwindState != -1) {
+        switch (unwindState) {
+        case 0:
+            SetVtableOnly();
+            unwindState = -1;
+            break;
+        case 1:
+            name.Free();
+            unwindState = 0;
+            break;
+        case 2:
+            delimiters.Free();
+            unwindState = 1;
+            break;
+        case 3:
+            temporary.SetVtableOnly();
+            unwindState = 2;
+            break;
+        case 4:
+            temporary.name.Free();
+            unwindState = 3;
+            break;
+        case 5:
+            temporary.delimiters.Free();
+            unwindState = 4;
+            break;
+        case 6:
+            temporary.SetVtableOnly();
+            unwindState = 2;
+            break;
+        case 7:
+            temporary.name.Free();
+            unwindState = 6;
+            break;
+        case 8:
+            temporary.delimiters.Free();
+            unwindState = 7;
+            break;
+        default:
+            return;
+        }
+    }
+}
+
+/* 0x588C30 (thiscall, two arguments: the name (const char *), the mode (int); ret 8; returns this). The listing's state writes
+ * are kept (see UnwindConstruction). Bug of the original kept: mode 0 closes this->msvcFile, which is never initialised here. */
+io::CFile *io::CFile::ConstructNamedMode(const char *name, int32_t mode)
+{
+    CFile temporary;
+    int32_t unwindState = 0;
+    msvc6::UnwindGuard unwindOnThrow([&] { UnwindConstruction(temporary, unwindState); });
+
+    vptr                 = VTBL_CFile;
+    this->name.allocator = static_cast<uint8_t>(mode); /* the listing stores the low byte of mode (no value) */
+    this->name.ptr       = nullptr;
+    this->name.len       = 0;
+    this->name.res       = 0;
+    delimiters.allocator = static_cast<uint8_t>(mode);
+    delimiters.ptr       = nullptr;
+    delimiters.len       = 0;
+    delimiters.res       = 0;
+    unwindState          = 2;
+
+    if (mode == 0) {
+        /* temporary: name "test", delimiters " /\n\r\t", isTextMode 1, msvcFile 0 (the same as S4R_CFile_ctor) */
+        temporary.vptr = VTBL_IFile_base;
+        unwindState    = 3;
+        temporary.name.InitEmpty();
+        temporary.name.Assign("test");
+        unwindState = 4;
+        temporary.delimiters.InitEmpty();
+        unwindState         = 5;
+        temporary.msvcFile  = 0;
+        temporary.vptr      = VTBL_CFile;
+        temporary.isTextMode = 1;
+        temporary.delimiters.Assign(" /\n\r\t");
+
+        crt_fclose(FileFp(this));                     /* bug of the original kept: this->msvcFile was never initialised */
+        msvcFile = temporary.msvcFile;
+
+        unwindState = 8;
+        S4R_CFile_Close(&temporary, FILE_H, 0);
+        unwindState = 7;
+        temporary.delimiters.Free();
+        unwindState = 6;
+        temporary.name.Free();
+    } else {
+        /* _Grow(5, keep) then copy the delimiters, as the listing does */
+        const unsigned delimiterLength = msvc6::StringOps<char>::Length(" /\n\r\t");
+        if (msvcp_string_grow(&delimiters, delimiterLength, true)) {
+            __builtin_memcpy(delimiters.ptr, " /\n\r\t", delimiterLength);
+            delimiters.len = delimiterLength;
+            delimiters.ptr[delimiterLength] = 0;
+        }
+        S4R_CFile_OpenC(this, name, mode, FILE_H, 0);
+    }
+    unwindOnThrow.Dismiss();
+    return this;
+}
+
+/* 0x588DF0 (thiscall, two arguments: the name (const msvc6::MsvcString *), the mode (int); ret 8; returns this). The temporary's
+ * buffers are released with the inline release of the listing (ReleaseShared), not with _Tidy. */
+io::CFile *io::CFile::ConstructDiscardingTemporary(const msvc6::MsvcString *name, int32_t mode)
+{
+    CFile temporary;
+    int32_t unwindState = 0;
+    msvc6::UnwindGuard unwindOnThrow([&] { UnwindConstruction(temporary, unwindState); });
+
+    const uint8_t nameByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(name));
+    this->name.allocator       = nameByte;
+    this->name.ptr             = nullptr;
+    this->name.len             = 0;
+    this->name.res             = 0;
+    delimiters.allocator       = nameByte;
+    delimiters.ptr             = nullptr;
+    delimiters.len             = 0;
+    delimiters.res             = 0;
+    vptr                       = VTBL_CFile;
+    unwindState                = 2;
+
+    temporary.ConstructNamedMode(name->CStr(), mode);
+    temporary.vptr = VTBL_CFile;
+    unwindState    = 5;
+    S4R_CFile_Close(&temporary, FILE_H, 0);
+    temporary.delimiters.ReleaseShared();
+    temporary.name.ReleaseShared();
+
+    unwindOnThrow.Dismiss();
+    return this;
+}
+
+io::CFile *CC_THISCALL S4R_CFile_ConstructNamedMode(io::CFile *self, const char *name, int32_t mode)
+{
+    io::CFile *result = self->ConstructNamedMode(name, mode);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+io::CFile *CC_THISCALL S4R_CFile_ConstructDiscardingTemporary(io::CFile *self, const msvc6::MsvcString *name, int32_t mode)
+{
+    io::CFile *result = self->ConstructDiscardingTemporary(name, mode);
     S4R_NO_TAIL_JUMP();
     return result;
 }

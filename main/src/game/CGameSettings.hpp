@@ -137,6 +137,10 @@ public:
     /* 0x4CEDA0 (cdecl, two stack arguments: the result and the player slot; ret 0; eax = the result): a copy of the AI player's
      * name in the table g_aiNamesW (9 names), the copy made by the library's assign (see the cpp). */
     static msvc6::MsvcWString *AIPlayerName(msvc6::MsvcWString *out, int index);
+    /* m_race value of a player whose race is still to be drawn */
+    static constexpr int kRaceRandom = 5;
+    /* replaces every random race of the current settings by a real one (the loop of 0x4CE490) */
+    static void ResolveRandomRaces();
     /* 0x4E54D0 (cdecl, one stack argument (the team); ret 0; eax = the settings pointer, as the original leaves it): every slot i
      * below m_playerCount whose team (m_team, the array at +0x80) is above the argument gets one less. The renumbering's meaning
      * is a guess (team slots after a removed one). */
