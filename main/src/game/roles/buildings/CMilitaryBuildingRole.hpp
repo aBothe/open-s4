@@ -9,6 +9,7 @@
 #define S4R_CMILITARYBUILDINGROLE_HPP
 
 #include "game/RingStepTable.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "msvc6.h"
@@ -73,7 +74,7 @@ public:
     static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x10u)); } /* +0x10: MilitaryTableValue(player, type, 1) */
     static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x12u)); } /* the limit (fourth field) of the NeighbourWalk in SeekGarrisonTarget (guess) */
     static uint8_t &DebugTraceFlag() { return game::buildings::CBuildingLists::Instance().chunkRecordsLoading; } /* 0x6E7E4C: non-zero: ApproachSettler only marks the owned area */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x006291E4u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::militaryBuildingRole; } /* the role's type id (slot 0) */
     /* one entry of the table of the garrison images (0x628E60): 5 entries for each race and building type */
     struct GarrisonImage {
         uint32_t id;    /* the resource id, 0 ends the list */

@@ -7,35 +7,36 @@
 #include "msvc6_tree.h"
 #include "msvc6.h"
 #include "game/persistence/CPersistenceRegistry.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 
 namespace {
 struct ClassEntry {
-    uint32_t idVariable; /* the address of the class's id global */
+    int     *idVariable; /* the class's id */
     uint32_t factory;    /* the address of its stream factory */
 };
 
 /* 78 entries, in the original's order */
 const ClassEntry kClasses[] = {
-    {0x00628180u, 0x00409D40u}, {0x0062A044u, 0x00409EC0u}, {0x00627750u, 0x00409E60u}, {0x006276A0u, 0x0040A0A0u},
-    {0x00626C80u, 0x00409F20u}, {0x00626CC4u, 0x00409F80u}, {0x00626CE0u, 0x00409FE0u}, {0x00626CA0u, 0x0040A040u},
-    {0x00626AD0u, 0x00409E00u}, {0x006276C4u, 0x0040A100u}, {0x00627700u, 0x0040A160u}, {0x0062772Cu, 0x0040A1C0u},
-    {0x00627AD0u, 0x0040A220u}, {0x00627AD4u, 0x0040A280u}, {0x00627AD8u, 0x0040A2E0u}, {0x00627ADCu, 0x0040A3A0u},
-    {0x00628138u, 0x0040A400u}, {0x0062815Cu, 0x0040A460u}, {0x00628974u, 0x0040A4C0u}, {0x00628A1Cu, 0x0040A580u},
-    {0x00628AA4u, 0x0040A5E0u}, {0x00628AA8u, 0x0040A6A0u}, {0x00628AACu, 0x0040A700u}, {0x00628AB0u, 0x0040A760u},
-    {0x00628AB4u, 0x0040A7C0u}, {0x006291E4u, 0x0040A520u}, {0x00629218u, 0x0040A880u}, {0x0062921Cu, 0x0040A8E0u},
-    {0x00629220u, 0x0040A940u}, {0x006293D8u, 0x0040A9A0u}, {0x006293DCu, 0x0040AA00u}, {0x006293E0u, 0x0040AA60u},
-    {0x006293E4u, 0x0040AAC0u}, {0x00629474u, 0x0040AB20u}, {0x00629478u, 0x0040A340u}, {0x0062947Cu, 0x0040AB80u},
-    {0x006294BCu, 0x0040ABE0u}, {0x006294DCu, 0x0040AC40u}, {0x0062963Cu, 0x0040ACA0u}, {0x00629D44u, 0x0040B300u},
-    {0x0062965Cu, 0x0040AD00u}, {0x006296F8u, 0x0040AD60u}, {0x00629730u, 0x0040ADC0u}, {0x00629750u, 0x0040AE20u},
-    {0x006299FCu, 0x0040AE80u}, {0x00629B9Cu, 0x0040AEE0u}, {0x00629CE8u, 0x0040AF40u}, {0x00629F40u, 0x0040AFA0u},
-    {0x00629FC4u, 0x0040B000u}, {0x00629FE4u, 0x0040B060u}, {0x0062A004u, 0x0040B120u}, {0x0062BEC4u, 0x0040B180u},
-    {0x0062BF14u, 0x0040B1E0u}, {0x0062BF80u, 0x0040B0C0u}, {0x0062C03Cu, 0x0040B240u}, {0x0062C0C0u, 0x0040B2A0u},
-    {0x0062C114u, 0x0040B3C0u}, {0x0062C210u, 0x0040B420u}, {0x0062C218u, 0x0040B480u}, {0x0062C214u, 0x0040B4E0u},
-    {0x0062C21Cu, 0x0040B540u}, {0x0062C2B8u, 0x0040B5A0u}, {0x0062C30Cu, 0x0040B600u}, {0x0062C50Cu, 0x0040B660u},
-    {0x0062C728u, 0x00409DA0u}, {0x0062C724u, 0x00409CE0u}, {0x0064FFF8u, 0x0040B960u}, {0x00650224u, 0x0040B900u},
-    {0x0064EDB0u, 0x0040B8A0u}, {0x00628A20u, 0x0040A640u}, {0x0062C510u, 0x0040B6C0u}, {0x0062C518u, 0x0040B720u},
-    {0x0062C514u, 0x0040B780u}, {0x0062C51Cu, 0x0040B7E0u}, {0x0062C038u, 0x0040B360u}, {0x0062C650u, 0x0040B840u},
-    {0x00628AB8u, 0x0040A820u}, {0x00629C6Cu, 0x0040B9C0u},
+    {&game::persistence::PersistentClassIds::building, 0x00409D40u}, {&game::persistence::PersistentClassIds::settler, 0x00409EC0u}, {&game::persistence::PersistentClassIds::pile, 0x00409E60u}, {&game::persistence::PersistentClassIds::landAnimal, 0x0040A0A0u},
+    {&game::persistence::PersistentClassIds::plant, 0x00409F20u}, {&game::persistence::PersistentClassIds::stone, 0x00409F80u}, {&game::persistence::PersistentClassIds::tree, 0x00409FE0u}, {&game::persistence::PersistentClassIds::shadowHerb, 0x0040A040u},
+    {&game::persistence::PersistentClassIds::decoObject, 0x00409E00u}, {&game::persistence::PersistentClassIds::anyWherePileRole, 0x0040A100u}, {&game::persistence::PersistentClassIds::buildingSitePileRole, 0x0040A160u}, {&game::persistence::PersistentClassIds::deliverPileRole, 0x0040A1C0u},
+    {&game::persistence::PersistentClassIds::productionPileRole, 0x0040A220u}, {&game::persistence::PersistentClassIds::storagePileRole, 0x0040A280u}, {&game::persistence::PersistentClassIds::tradePileRole, 0x0040A2E0u}, {&game::persistence::PersistentClassIds::animalRanchRole, 0x0040A3A0u},
+    {&game::persistence::PersistentClassIds::barrackRole, 0x0040A400u}, {&game::persistence::PersistentClassIds::bigTempleRole, 0x0040A460u}, {&game::persistence::PersistentClassIds::buildingSiteRole, 0x0040A4C0u}, {&game::persistence::PersistentClassIds::castleRole, 0x0040A580u},
+    {&game::persistence::PersistentClassIds::darkTempleRole, 0x0040A5E0u}, {&game::persistence::PersistentClassIds::eyeCatcherRole, 0x0040A6A0u}, {&game::persistence::PersistentClassIds::farmBuildingRole, 0x0040A700u}, {&game::persistence::PersistentClassIds::gatherBuildingRole, 0x0040A760u},
+    {&game::persistence::PersistentClassIds::lookoutTowerRole, 0x0040A7C0u}, {&game::persistence::PersistentClassIds::militaryBuildingRole, 0x0040A520u}, {&game::persistence::PersistentClassIds::mineRole, 0x0040A880u}, {&game::persistence::PersistentClassIds::productionBuildingRole, 0x0040A8E0u},
+    {&game::persistence::PersistentClassIds::residenceBuildingRole, 0x0040A940u}, {&game::persistence::PersistentClassIds::simpleBuildingRole, 0x0040A9A0u}, {&game::persistence::PersistentClassIds::smallTempleRole, 0x0040AA00u}, {&game::persistence::PersistentClassIds::storageBuildingRole, 0x0040AA60u},
+    {&game::persistence::PersistentClassIds::tradingBuildingRole, 0x0040AAC0u}, {&game::persistence::PersistentClassIds::workshopBuildingRole, 0x0040AB20u}, {&game::persistence::PersistentClassIds::workUpBuildingRole, 0x0040A340u}, {&game::persistence::PersistentClassIds::builderRole, 0x0040AB80u},
+    {&game::persistence::PersistentClassIds::carrierRole, 0x0040ABE0u}, {&game::persistence::PersistentClassIds::darkGardenerRole, 0x0040AC40u}, {&game::persistence::PersistentClassIds::diggerRole, 0x0040ACA0u}, {&game::persistence::PersistentClassIds::hunterRole, 0x0040B300u},
+    {&game::persistence::PersistentClassIds::donkeyRole, 0x0040AD00u}, {&game::persistence::PersistentClassIds::doorRole, 0x0040AD60u}, {&game::persistence::PersistentClassIds::fleeRole, 0x0040ADC0u}, {&game::persistence::PersistentClassIds::freeWorkerRole, 0x0040AE20u},
+    {&game::persistence::PersistentClassIds::gardenerRole, 0x0040AE80u}, {&game::persistence::PersistentClassIds::geologistRole, 0x0040AEE0u}, {&game::persistence::PersistentClassIds::houseWorkerRole, 0x0040AF40u}, {&game::persistence::PersistentClassIds::mushroomFarmerRole, 0x0040AFA0u},
+    {&game::persistence::PersistentClassIds::pioneerRole, 0x0040B000u}, {&game::persistence::PersistentClassIds::priestRole, 0x0040B060u}, {&game::persistence::PersistentClassIds::saboteurRole, 0x0040B120u}, {&game::persistence::PersistentClassIds::shamanRole, 0x0040B180u},
+    {&game::persistence::PersistentClassIds::slaveRole, 0x0040B1E0u}, {&game::persistence::PersistentClassIds::soldierRole, 0x0040B0C0u}, {&game::persistence::PersistentClassIds::thiefRole, 0x0040B240u}, {&game::persistence::PersistentClassIds::towerSoldier, 0x0040B2A0u},
+    {&game::persistence::PersistentClassIds::cart, 0x0040B3C0u}, {&game::persistence::PersistentClassIds::romanCatapult, 0x0040B420u}, {&game::persistence::PersistentClassIds::mayaCatapult, 0x0040B480u}, {&game::persistence::PersistentClassIds::vikingCatapult, 0x0040B4E0u},
+    {&game::persistence::PersistentClassIds::trojanCatapult, 0x0040B540u}, {&game::persistence::PersistentClassIds::ferryShip, 0x0040B5A0u}, {&game::persistence::PersistentClassIds::transportShip, 0x0040B600u}, {&game::persistence::PersistentClassIds::warShip, 0x0040B660u},
+    {&game::persistence::PersistentClassIds::entityTask, 0x00409DA0u}, {&game::persistence::PersistentClassIds::entityEvent, 0x00409CE0u}, {&game::persistence::PersistentClassIds::ecoSector, 0x0040B960u}, {&game::persistence::PersistentClassIds::goodTransportPriority, 0x0040B900u},
+    {&game::persistence::PersistentClassIds::buildingSupplyPriority, 0x0040B8A0u}, {&game::persistence::PersistentClassIds::darkMushroomFarmRole, 0x0040A640u}, {&game::persistence::PersistentClassIds::romanWarShip, 0x0040B6C0u}, {&game::persistence::PersistentClassIds::mayaWarShip, 0x0040B720u},
+    {&game::persistence::PersistentClassIds::vikingWarShip, 0x0040B780u}, {&game::persistence::PersistentClassIds::trojanWarShip, 0x0040B7E0u}, {&game::persistence::PersistentClassIds::squadLeaderRole, 0x0040B360u}, {&game::persistence::PersistentClassIds::manakopter, 0x0040B840u},
+    {&game::persistence::PersistentClassIds::manakopterHallRole, 0x0040A820u}, {&game::persistence::PersistentClassIds::hJBRole, 0x0040B9C0u},
 };
 
 }

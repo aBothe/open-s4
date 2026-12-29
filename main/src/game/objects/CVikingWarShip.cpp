@@ -3,6 +3,7 @@
  * @brief CVikingWarShip (CVikingWarShip.hpp): the Viking kind's getter.
  */
 #include "config/ConfigVariables.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "s4.h"
 #include "game/objects/CVikingWarShip.hpp"
 #include "game/objects/CWarShip.hpp"
@@ -20,7 +21,7 @@ CVikingWarShip *CVikingWarShip::ConstructForLoad(msvc6::IStream &stream)
 
 uint32_t CVikingWarShip::ReturnKindWord()
 {
-    return *reinterpret_cast<const uint32_t *>(0x0062C514u);
+    return reinterpret_cast<const uint32_t &>(::game::persistence::PersistentClassIds::vikingWarShip);
 }
 
 /* 0x46D9C0 (thiscall, one stack argument: the flags, ret 4): DeletingDestructor. The body is CWarShip::DtorBody (0x46CF60,

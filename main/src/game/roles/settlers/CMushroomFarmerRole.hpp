@@ -10,6 +10,7 @@
 #define S4R_CMUSHROOMFARMERROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -79,7 +80,7 @@ public:
         return static_cast<int>(this->CMushroomFarmerRole::TypeId());
     } /* 18 */
 
-    static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x00629F40u); } /* the value ReturnGlobal629F40 returns (guess: a role id) */
+    static int32_t &GlobalReturned() { return reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::mushroomFarmerRole); } /* the value ReturnGlobal629F40 returns (guess: a role id) */
     /* 0x450580 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x629F40 (not named yet) */
     int32_t ReturnGlobal629F40();
 

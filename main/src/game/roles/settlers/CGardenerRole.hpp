@@ -12,6 +12,7 @@
 #define S4R_CGARDENERROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
@@ -76,7 +77,7 @@ public:
         return static_cast<int>(this->CGardenerRole::TypeId());
     } /* 18 */
 
-    static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x006299FCu); } /* the value ReturnGlobal6299FC returns (guess: a role id) */
+    static int32_t &GlobalReturned() { return reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::gardenerRole); } /* the value ReturnGlobal6299FC returns (guess: a role id) */
     /* 0x44B630 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x006299FC (not named yet) */
     int32_t ReturnGlobal6299FC();
 

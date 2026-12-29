@@ -9,6 +9,7 @@
 #define S4R_CLOOKOUTTOWERROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -45,7 +46,7 @@ public:
     uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOp23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
     int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
 
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AB4u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::lookoutTowerRole; } /* the role's type id (slot 0) */
     /* 0x425730 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AB4) */
     int TypeId() override;
 

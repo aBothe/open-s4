@@ -15,6 +15,7 @@
 #define S4R_CTHIEFROLE_HPP
 
 #include "game/roles/SettlerRoleId.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
@@ -89,7 +90,7 @@ public:
         return static_cast<int>(this->CThiefRole::RoleId());
     } /* 18 */
 
-    static uint32_t &GlobalSlot0Value() { return GAME_VAR(uint32_t, 0x0062C03Cu); } /* the role type id of slot 0 (the global of Slot0Value) */
+    static uint32_t &GlobalSlot0Value() { return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::thiefRole); } /* the role type id of slot 0 (the global of Slot0Value) */
     /* 0x45D900 (thiscall, one argument: the stream; ret 4; returns this): the loader constructor. The base load 0x452CC0, the
        byte +0x30 from the stream argument's stack slot (BUGS.md row 140), the list (sentinel and the entries read by the
        persistence registry), the version (1 only, else the settler exception), the carry +0x40 and the byte +0x0C.

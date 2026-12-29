@@ -8,6 +8,7 @@
 #define S4R_CRESIDENCEBUILDINGROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
@@ -42,7 +43,7 @@ public:
     uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOp23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
     int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
 
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00629220u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::residenceBuildingRole; } /* the role's type id (slot 0) */
     /* 0x425520 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs Release and, with
        bit 0 of the flags, frees the block (0x5AFEF6, cdecl). Returns the object. */
     CResidenceBuildingRole *ScalarDeleting(unsigned flags);

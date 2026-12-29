@@ -6,6 +6,7 @@
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
 #include "game/RingStepTable.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/map/LandscapeState.hpp"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
@@ -61,7 +62,7 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CFerryShip_StepAndDraw(game::simul
 namespace game::simulation {
 uint32_t CFerryShip::TypeId()
 {
-    return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x0062C2B8u));
+    return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::ferryShip);
 }
 }
 

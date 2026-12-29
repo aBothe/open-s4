@@ -5,6 +5,7 @@
 #define S4R_CTOWERSOLDIER_HPP
 
 #include "game/RingStepTable.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
 #include "game/roles/SettlerRoleId.hpp"
 #include "msvc6_stream.h"
@@ -80,7 +81,7 @@ public:
 
     static uint32_t &RivalFirstWord() { return GAME_VAR(uint32_t, ::game::RingStepTable::Bytes(0x08u)); } /* the first word of the rival range in FindRivalTarget (guess) */
     static uint16_t &RivalLastWord() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x56u)); } /* the last word of the rival range in FindRivalTarget (guess) */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062C0C0u); }
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::towerSoldier; }
     /* 0x45E8B0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. ISettlerRole::Load
        (0x458710) first, then the vtable 0x5C9A1C at +0x00; the version (unsigned) must be 1, else the settler exception
        (ThrowSettlerLoadError); then the bytes +0x2C, +0x2D, +0x2E and +0x2F (each a 16-bit read, low byte kept) and the

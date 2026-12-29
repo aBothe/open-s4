@@ -8,6 +8,7 @@
 #define S4R_CSLAVEROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
@@ -89,7 +90,7 @@ public:
         return this->CSlaveRole::SpiralStep(center);
     } /* 33 */
 
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BF14u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::slaveRole; } /* the role's type id (slot 0) */
     /* the static task list at 0x731DE8 that a released settler takes over (SetTaskList): it holds one record, put there
        when the list is empty (the name is a guess) */
     static game::tasks::EntityTaskList &ReleaseList() { alignas(4) static uint8_t storage[sizeof(game::tasks::EntityTaskList)]; return *reinterpret_cast<game::tasks::EntityTaskList *>(storage); }

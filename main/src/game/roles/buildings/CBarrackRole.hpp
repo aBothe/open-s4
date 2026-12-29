@@ -16,6 +16,7 @@
 #define S4R_CBARRACKROLE_HPP
 
 #include "game/info/CBarracksInfo.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -61,7 +62,7 @@ public:
     static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0xFu)); } /* +0xF: CountOf(player, type, 0) */
     static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x10u)); } /* +0x10: CountOf(player, type, 1) */
     static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x11u)); } /* +0x11: the footprint byte 0x1DE */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628138u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::barrackRole; } /* the role's type id (slot 0) */
     /* 0x41D6E0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
     game::roles::IBuildingRole *ScalarDeleting(unsigned flags);

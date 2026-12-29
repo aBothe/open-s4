@@ -10,6 +10,7 @@
 #define S4R_CGEOLOGISTROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
@@ -71,7 +72,7 @@ public:
         return static_cast<int>(this->CGeologistRole::Kind());
     } /* 18 */
 
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00629B9Cu); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::geologistRole; } /* the role's type id (slot 0) */
     /* 0x44C8D0 (thiscall, no arguments; ret 0; returns this): the constructor. ISelectableSettlerRole::Construct (0x452C70),
        the byte +0x30 from the frame (BUGS.md row 138; stored as 0 here), the list sentinel of 0x20 bytes at +0x34, the
        dword +0x38 = 0, the vtable 0x5C7424. */

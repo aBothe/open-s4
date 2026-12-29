@@ -9,6 +9,7 @@
 #define S4R_CEYECATCHERROLE_HPP
 
 #include "game/info/CBuildingInfoEx.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
 #include "game/roles/IBuildingRole.hpp"
 
@@ -48,7 +49,7 @@ public:
     static uint8_t &StatByteC() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0xCu)); } /* +0xC of the block at 0x794648: 1 (guess) */
     static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0x11u)); } /* +0x11: the footprint byte 0x1DE */
     static uint8_t &StatFreeCount() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CBuildingInfoEx::Instance()) + 0x13u)); } /* +0x13: FreeCount() of the residence (guess) */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AA8u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::eyeCatcherRole; } /* the role's type id (slot 0) */
 
     /* The statistics block of slot 22 (0x794648, the event's lParam); the names are guesses from the writes. Its dword +4 is the
        building info record: game::info::CBuildingInfoEx::Instance().field04. The bytes at 0x794AFB and 0x794AFC belong to the site

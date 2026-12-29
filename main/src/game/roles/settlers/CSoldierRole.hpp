@@ -10,6 +10,7 @@
 #define S4R_CSOLDIERROLE_HPP
 
 #include "game/RingStepTable.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "game/roles/SettlerRoleId.hpp"
@@ -118,7 +119,7 @@ public:
         return id == game::roles::SettlerRoleId::SOLDIER || id == game::roles::SettlerRoleId::SABOTEUR
             || id == game::roles::SettlerRoleId::SHAMAN || id == game::roles::SettlerRoleId::SQUAD_LEADER;
     }
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BF80u); }
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::soldierRole; }
     /* 0x45B200 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor 0x452C70, the warrior
        behaviour mixin at +0x30 (0x47B320), a list sentinel at +0x58 (game_new 0x20 bytes), the vtables 0x5C967C at +0 and
        0x5C9664 at +0x30, and the fields zeroed. Its frame has an EH record in the original: the cleanup on an exception is

@@ -10,6 +10,7 @@
 #define S4R_CSHADOWHERB_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
@@ -24,7 +25,7 @@ public:
     /* 0x4121B0 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626CA0 */
     int ClassWord();
     /* the dword that ClassWord returns (the global at 0x626CA0) */
-    static int &ClassWordValue() { return GAME_VAR(int, 0x00626CA0u); }
+    static int &ClassWordValue() { return ::game::persistence::PersistentClassIds::shadowHerb; }
     /* 0x4121C0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
        of the flags the object goes back to the deco pool. Returns the object. */
     CShadowHerb *ScalarDeleting(unsigned flags);

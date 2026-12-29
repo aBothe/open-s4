@@ -8,6 +8,7 @@
 #define S4R_CSIMPLEBUILDINGROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -44,7 +45,7 @@ public:
     uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
     int32_t RoleKind() override { return static_cast<int32_t>(ReturnOneSlot28()); }
 
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x006293D8u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::simpleBuildingRole; } /* the role's type id (slot 0) */
 
     /* 0x4255D0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs the body, then
        frees the object (0x5AFEF6) when bit 0 of the flags is set. Returns the object. */

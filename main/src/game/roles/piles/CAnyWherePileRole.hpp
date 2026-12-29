@@ -8,6 +8,7 @@
 #define S4R_CANYWHEREPILEROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IPileRole.hpp"
 
@@ -22,7 +23,7 @@ namespace piles {
 
 class CAnyWherePileRole final : public IPileRole {
 public:
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x006276C4u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::anyWherePileRole; } /* the role's type id (slot 0) */
 
     /* 0x419320 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, run on the object the factory's stream
        case placed (the object is constructed first, see the hook thunk). IPileRole::LoadBase (0x41BE40) first, then the version (must be 1). */

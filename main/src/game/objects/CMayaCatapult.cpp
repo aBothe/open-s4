@@ -3,6 +3,7 @@
  * @brief CMayaCatapult (CMayaCatapult.hpp): the Maya kind's getter.
  */
 #include "s4.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/CMayaCatapult.hpp"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
@@ -15,7 +16,7 @@ namespace game::simulation {
 /* 0x464A00 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C218. */
 uint32_t CMayaCatapult::ReturnKindWord()
 {
-    return *reinterpret_cast<const uint32_t *>(0x0062C218u);
+    return reinterpret_cast<const uint32_t &>(::game::persistence::PersistentClassIds::mayaCatapult);
 }
 
 /* 0x464A40 (thiscall, no arguments; ret 0): DtorBody. A jump to CCatapult::DtorBody (0x463830) with the same this. */

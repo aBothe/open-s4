@@ -3,6 +3,7 @@
  * @brief CRomanCatapult (CRomanCatapult.hpp): the Roman kind's body, forwarded to the CCatapult base body.
  */
 #include "s4.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
@@ -22,7 +23,7 @@ void CRomanCatapult::DtorBody()
 /* 0x464580 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C210 (the Roman kind's constant). */
 uint32_t CRomanCatapult::ReturnKindWord()
 {
-    return *reinterpret_cast<const uint32_t *>(0x0062C210u);
+    return reinterpret_cast<const uint32_t &>(::game::persistence::PersistentClassIds::romanCatapult);
 }
 
 /* 0x464590 (thiscall, one stack argument: the flags, ret 4): DeletingDestructor. The body is DtorBody (0x4645B0); the free is the

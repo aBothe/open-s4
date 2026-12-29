@@ -3,6 +3,7 @@
  * @brief CVikingCatapult (CVikingCatapult.hpp): the Viking kind's getter.
  */
 #include "config/ConfigVariables.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "s4.h"
 #include "game/objects/CVikingCatapult.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -25,7 +26,7 @@ uint32_t StatCountOrOne()
 }
 
 /* the kind word of the Viking catapult (the dword at 0x62C214) */
-inline const uint32_t &VikingKindWord() { return *reinterpret_cast<const uint32_t *>(0x0062C214u); }
+inline const uint32_t &VikingKindWord() { return reinterpret_cast<const uint32_t &>(::game::persistence::PersistentClassIds::vikingCatapult); }
 
 } /* namespace */
 

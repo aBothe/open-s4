@@ -9,6 +9,7 @@
 #define S4R_CPRIESTROLE_HPP
 
 #include "config/MagicConfigTables.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "config/ConfigVariables.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
@@ -77,7 +78,7 @@ public:
         return static_cast<int>(this->CPriestRole::OwnSelectionMark());
     } /* 27 */
 
-    static uint32_t &GlobalSlot0Value() { return GAME_VAR(uint32_t, 0x00629FE4u); } /* the role type id of slot 0 (the global of Slot0Value) */
+    static uint32_t &GlobalSlot0Value() { return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::priestRole); } /* the role type id of slot 0 (the global of Slot0Value) */
     static int32_t &SpellRaiseBase() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_SpellCostIncrease); } /* the base of the spell raise in CastSpell (guess) */
     static int32_t &SpellLimitBase() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_SpellCostMaxIncrease); } /* the base of the spell limit in CastSpell (guess) */
     static int32_t &ThresholdValue() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_DefaultSpellRange); }

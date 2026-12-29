@@ -3,6 +3,7 @@
  * @brief IAnimatedEntity (IAnimatedEntity.hpp): the scalar deleting destructor of the animated entity's interface part (0x40D8F0).
  */
 #include "s4.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -88,7 +89,7 @@ void IAnimatedEntity::LoadBase(void *stream)
         /* the original casts with __RTDynamicCast to CEntityEvent (a failure throws); the rebuilt class has no runtime type data,
            so the class id (virtual slot 0 of every persistent object) is compared */
         auto *const record = static_cast<game::tasks::CEntityEvent *>(object);
-        if (record != nullptr && record->ReturnGlobal62C724() != GAME_VAR(int32_t, 0x0062C724u))
+        if (record != nullptr && record->ReturnGlobal62C724() != reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::entityEvent))
             game::persistence::ThrowInvalidEntityVersion();
         /* std::vector insert (thiscall on the record array, position, count 1, the value; ret 0xC) at the end */
         game::tasks::CEntityEvent::InsertN(

@@ -6,6 +6,7 @@
 #define S4R_CTRANSPORTSHIP_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/objects/TransportCargo.hpp"
@@ -15,7 +16,7 @@ namespace game::simulation {
 class CTransportShip : public CShip {
 public:
     /* the dword at 0x62C30C: the transport ship's type id, returned by the slot 0 getter (0x467ED0); the name is a guess */
-    static uint32_t &Global62C30C() { return GAME_VAR(uint32_t, 0x0062C30Cu); }
+    static uint32_t &Global62C30C() { return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::transportShip); }
     /* 0x467E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the transport ship constructor. The ship
        constructor 0x467400 (CShip, not rebuilt; called by address) runs first with the seven arguments. Then the ship's kind
        byte (CVehicle::kindByte) goes to kindByteBC, the flags and the cargo keys and counts are zeroed, and

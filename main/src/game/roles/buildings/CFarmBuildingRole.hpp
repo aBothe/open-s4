@@ -14,6 +14,7 @@
 #define S4R_CFARMBUILDINGROLE_HPP
 
 #include "game/info/CResourceCollectorInfo.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
 #include "game/roles/IBuildingRole.hpp"
 
@@ -62,7 +63,7 @@ public:
     static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0x11u)); } /* +0x11: the footprint byte 0x1DE */
     static uint8_t &StatSlot15() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0x14u)); } /* +0x14: slot 15 of the target (guess) */
     static uint8_t &StatSlot10() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()) + 0x15u)); } /* +0x15: slot 10 of the target (guess) */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AACu); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::farmBuildingRole; } /* the role's type id (slot 0) */
     /* 0x4256C0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
     game::roles::IBuildingRole *ScalarDeleting(unsigned flags);

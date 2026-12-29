@@ -9,6 +9,7 @@
    The copy stores the CPersistence vtable (0x5C2224) first, copies the payload (+4..+0x15, the fields of the
    record) and then stores the CEntityTask vtable, so the derived vtable is the one left in place. */
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/persistence/CPersistence.hpp"
 #include "game/tasks/CEntityTask.hpp"
 #include "engine/bbsupport/CBBException.hpp"
@@ -77,7 +78,7 @@ void CC_THISCALL S4R_CEntityTask_Write(game::tasks::CEntityTask *self, msvc6::OS
 /* 0x413EB0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x62C728 */
 int32_t game::tasks::CEntityTask::ReturnGlobal62C728()
 {
-    return GAME_VAR(int32_t, 0x0062C728u);
+    return reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::entityTask);
 }
 
 int32_t CC_THISCALL S4R_CEntityTask_ReturnGlobal62C728(game::tasks::CEntityTask *self)

@@ -24,6 +24,7 @@
 #define S4R_CPILE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
@@ -86,7 +87,7 @@ public:
     /* 0x419C40 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x627750 (not named yet) */
     int32_t ReturnGlobal627750();
     /* the dword at 0x627750, returned by ReturnGlobal627750; its meaning is not known yet */
-    static int32_t &Global627750() { return GAME_VAR(int32_t, 0x00627750u); }
+    static int32_t &Global627750() { return reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::pile); }
 
     /* 0x41A5C0 (thiscall, two arguments that are not read; ret 8; a direct call, not a vtable slot): true when the amount byte
        (+0x45) is above the byte at +0x46, that is when one item is available to take (the difference TakeAmount reads).

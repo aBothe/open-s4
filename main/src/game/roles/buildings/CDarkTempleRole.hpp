@@ -11,6 +11,7 @@
 #define S4R_CDARKTEMPLEROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
 /* CDarkTempleRole.cpp */
@@ -44,7 +45,7 @@ public:
     uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
     int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
 
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AA4u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::darkTempleRole; } /* the role's type id (slot 0) */
     /* 0x42E900 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AA4) */
     int TypeId() override;
 

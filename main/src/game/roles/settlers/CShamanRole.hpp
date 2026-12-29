@@ -9,6 +9,7 @@
 #define S4R_CSHAMANROLE_HPP
 
 #include "game/ai/config/CAIConfigInt.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "msvc6.h"
 #include "game/roles/SettlerRoleId.hpp"
@@ -61,7 +62,7 @@ public:
     static int &GoalStepB() { return ::game::ai::config::CAIConfigInt::DTManaCostTeleportVar().m_value; } /* subtracted from the goal state for the tag 7 (meaning not known) */
     static int &InitValue6C() { return ::game::ai::config::CAIConfigInt::DTShamanManaPoolVar().m_value; } /* copied to +0x6C by the constructor; meaning not known */
     static void *Manager(); /* the manager of the goal positions (vtable slot 3) */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BEC4u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::shamanRole; } /* the role's type id (slot 0) */
     /* 0x459AF0 (thiscall, no arguments; ret 0; returns this): the constructor. It calls the original 0x45B200 (the base
        part), stores both vtables (0x5C93A8 at +0x00, 0x5C9390 at +0x30) and sets +0x64, +0x68, +0x70 to 0 and +0x6C to
        the global at 0x731DD8 */

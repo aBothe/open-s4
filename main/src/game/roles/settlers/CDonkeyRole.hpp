@@ -10,6 +10,7 @@
 #define S4R_CDONKEYROLE_HPP
 
 #include "game/info/CVehicleLoadInfo.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
@@ -91,7 +92,7 @@ public:
     static uint32_t &SnapshotFirst54() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0xCu)); } /* snapshot of entries[0].first (this +0x54) */
     static uint32_t &SnapshotField5C() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0x14u)); } /* snapshot of entries[0].field08 (this +0x5C) */
     static uint32_t &SnapshotSecond60() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0x18u)); } /* snapshot of entries[1].first (this +0x60) */
-    static int &StoredValue() { return GAME_VAR(int, 0x0062965Cu); }
+    static int &StoredValue() { return ::game::persistence::PersistentClassIds::donkeyRole; }
     /* 0x448050 (thiscall, no arguments; ret 0; returns this): the factory's constructor. The ISettlerRole constructor
        0x4586C0, then the vtable 0x5C6D18 and the fields zeroed. */
     CDonkeyRole *Construct();

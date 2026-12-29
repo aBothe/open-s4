@@ -12,6 +12,7 @@
 #define S4R_CPLANT_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
@@ -28,7 +29,7 @@ public:
     /* 0x411AF0 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626C80 */
     int ClassWord();
     /* the dword at 0x626C80, returned by slot 0 (ClassWord) */
-    static int &SlotZeroWord() { return GAME_VAR(int, 0x00626C80u); }
+    static int &SlotZeroWord() { return ::game::persistence::PersistentClassIds::plant; }
     /* 0x411B00 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
        of the flags the object goes back to the deco pool. Returns the object. */
     CPlant *ScalarDeleting(unsigned flags);

@@ -6,6 +6,7 @@
 #define S4R_CSABOTEURROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
@@ -54,7 +55,7 @@ public:
     }
 
     static uint32_t &SabotageChance() { return game::roles::SettlerTables::Instance().sabotageChance; } /* the threshold of the random step in Slot6 (guess) */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062A004u); } /* the role's type id (slot 0), the global read by 0x452970 */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::saboteurRole; } /* the role's type id (slot 0), the global read by 0x452970 */
     /* 0x452940 (thiscall, no arguments; ret 0; returns this): the constructor. Calls the soldier's constructor 0x45B200,
        then stores the vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30, and zeroes the dword +0x64. */
     CSaboteurRole *Construct();

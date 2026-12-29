@@ -3,6 +3,7 @@
  * @brief CMayaWarShip (CMayaWarShip.hpp): the Maya kind's getter.
  */
 #include "s4.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/CMayaWarShip.hpp"
 #include "game/objects/CWarShip.hpp"
 
@@ -11,7 +12,7 @@ namespace game::simulation {
 namespace {
 
 /* the kind word of the Maya warship (the dword at 0x62C518) */
-inline const uint32_t &MayaKindWord() { return *reinterpret_cast<const uint32_t *>(0x0062C518u); }
+inline const uint32_t &MayaKindWord() { return reinterpret_cast<const uint32_t &>(::game::persistence::PersistentClassIds::mayaWarShip); }
 
 }
 

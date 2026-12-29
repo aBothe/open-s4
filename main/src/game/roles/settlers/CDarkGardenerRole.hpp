@@ -13,6 +13,7 @@
 #define S4R_CDARKGARDENERROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -72,7 +73,7 @@ public:
         return static_cast<int>(this->CDarkGardenerRole::TypeId());
     } /* 18 */
 
-    static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x006294DCu); } /* the value ReturnGlobal6294DC returns (guess: a role id) */
+    static int32_t &GlobalReturned() { return reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::darkGardenerRole); } /* the value ReturnGlobal6294DC returns (guess: a role id) */
     /* 0x446890 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x006294DC (not named yet) */
     int32_t ReturnGlobal6294DC();
 

@@ -13,6 +13,7 @@
 #define S4R_CWORKSHOPBUILDINGROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
 /* CWorkshopBuildingRole.cpp */
@@ -51,7 +52,7 @@ public:
     uint32_t HandleEvent(game::simulation::ObjectBase *object, game::tasks::CEntityEvent *event) override { NoOpSlot23(static_cast<int>(reinterpret_cast<uintptr_t>(object)), static_cast<int>(reinterpret_cast<uintptr_t>(event))); return 0; }
     int32_t RoleKind() override { return static_cast<int32_t>(KindSlot28()); }
 
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00629474u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::workshopBuildingRole; } /* the role's type id (slot 0) */
 
     /* 0x4428D0 (thiscall, no arguments; ret 0; returns this): the constructor. Runs the base constructor (0x428D10, rebuilt as
        S4R_RoleBaseConstruct428D10), stores the allocator byte of the id vector at +0x184 (the original stores the high byte of an

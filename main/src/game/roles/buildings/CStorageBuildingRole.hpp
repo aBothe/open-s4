@@ -14,6 +14,7 @@
 #define S4R_CSTORAGEBUILDINGROLE_HPP
 
 #include "game/info/CStorageInfo.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -61,7 +62,7 @@ public:
     static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0xFu)); } /* +0xF: BuildingTableValue(player, type, 0) */
     static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x10u)); } /* +0x10: BuildingTableValue(player, type, 1) */
     static uint8_t &StatByte11() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x11u)); } /* +0x11: cleared */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x006293E0u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::storageBuildingRole; } /* the role's type id (slot 0) */
     /* 0x439DE0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
     game::roles::IBuildingRole *ScalarDeleting(unsigned flags);

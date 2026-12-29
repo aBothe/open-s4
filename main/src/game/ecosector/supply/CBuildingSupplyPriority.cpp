@@ -12,6 +12,7 @@
  * (al and cl both come from that one dword) for the base's +4 and +5 bytes: kept (see BUGS.md).
  */
 #include "s4.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/BuildingKind.hpp"
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
 #include "game/ecosector/supply/SupplyKindEntry.hpp"
@@ -463,7 +464,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(CBuildingSupplyPriority
 /* 0x4881C0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x0064EDB0 */
 int32_t game::ecosector::supply::CBuildingSupplyPriority::ReturnGlobal64EDB0()
 {
-    return GAME_VAR(int32_t, 0x0064EDB0u);
+    return reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::buildingSupplyPriority);
 }
 
 int32_t CC_THISCALL S4R_CBuildingSupplyPriority_ReturnGlobal64EDB0(game::ecosector::supply::CBuildingSupplyPriority *self)

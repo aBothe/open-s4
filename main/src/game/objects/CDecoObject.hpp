@@ -12,6 +12,7 @@
 #define S4R_CDECOOBJECT_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
@@ -24,7 +25,7 @@ public:
     /* 0x40DB30 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626AD0 */
     int ClassWord();
     /* the dword at 0x626AD0, returned by slot 0 (ClassWord); its meaning is not known */
-    static int &SlotZeroWord() { return GAME_VAR(int, 0x00626AD0u); }
+    static int &SlotZeroWord() { return ::game::persistence::PersistentClassIds::decoObject; }
     /* the lookup table at 0x6268F0 of 8-byte entries (LookupTableKeyFirst and LookupTableKeySecond): the key at +0, the value at
        +4, and the key of the next entry at +8 (its names are guesses from the two lookups) */
     static uint32_t &TableKeyAt(uint32_t index) { return GAME_VAR(uint32_t, 0x006268F0u + 8 * index); }

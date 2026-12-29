@@ -10,6 +10,7 @@
 #define S4R_CANIMALRANCHROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 
@@ -31,7 +32,7 @@ public:
     void ApplyTypeEntry(game::simulation::ObjectBase *object) override { SetTableEntry(object); }
     int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
 
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00627ADCu); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::animalRanchRole; } /* the role's type id (slot 0) */
     /* 0x41CFE0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x627ADC) */
     int TypeId() override;
 

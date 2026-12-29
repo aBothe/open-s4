@@ -6,6 +6,7 @@
 #define S4R_CBUILDERROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -69,7 +70,7 @@ public:
         return static_cast<int>(this->CBuilderRole::Kind());
     } /* 18 */
 
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062947Cu); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::builderRole; } /* the role's type id (slot 0) */
     /* 0x444A60 (thiscall, no arguments; ret 0; returns this): the constructor. The ISettlerRole constructor 0x4586C0,
        then the vtable 0x5C6720 and the bytes +0x2C and +0x2D cleared */
     CBuilderRole *Construct();

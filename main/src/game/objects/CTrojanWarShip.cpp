@@ -3,6 +3,7 @@
  * @brief CTrojanWarShip (CTrojanWarShip.hpp): the Trojan kind's getter.
  */
 #include "s4.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/CTrojanWarShip.hpp"
 #include "game/objects/CWarShip.hpp"
 
@@ -11,7 +12,7 @@ namespace game::simulation {
 namespace {
 
 /* the kind word of the Trojan warship (the dword at 0x62C51C) */
-inline const uint32_t &TrojanKindWord() { return *reinterpret_cast<const uint32_t *>(0x0062C51Cu); }
+inline const uint32_t &TrojanKindWord() { return reinterpret_cast<const uint32_t &>(::game::persistence::PersistentClassIds::trojanWarShip); }
 
 }
 

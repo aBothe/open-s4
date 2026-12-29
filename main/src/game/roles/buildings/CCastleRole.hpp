@@ -4,6 +4,7 @@
 #define S4R_CCASTLEROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 
@@ -29,7 +30,7 @@ public:
     int32_t ScaleCount(int32_t count) override { return static_cast<int32_t>(Slot27(static_cast<int>(count))); }
     int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
 
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628A1Cu); }
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::castleRole; }
     /* 0x0072C290: not the role's jobs; the name is a guess */
     static uint32_t &ImageJobBlock() { return GAME_VAR(uint32_t, 0x0072C290u); }
     /* 0x42D9B0 (thiscall, one argument: the stream; ret 4) */

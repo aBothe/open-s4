@@ -16,6 +16,7 @@
 #define S4R_CMINEROLE_HPP
 
 #include "game/info/CResourceUpgradeInfo.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -71,7 +72,7 @@ public:
     static uint32_t &StatDword26() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x26u)); } /* +0x26: cleared (guess) */
     static uint32_t &StatDword2A() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x2Au)); } /* +0x2A: cleared (guess) */
     static uint32_t &StatDword2E() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x2Eu)); } /* +0x2E: cleared (guess) */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00629218u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::mineRole; } /* the role's type id (slot 0) */
     /* 0x434B10 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629218) */
     int TypeId() override;
 

@@ -9,6 +9,7 @@
 #define S4R_CPRODUCTIONPILEROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6_stream.h"
 #include "game/roles/IPileRole.hpp"
 
@@ -23,7 +24,7 @@ namespace piles {
 
 class CProductionPileRole final : public IPileRole {
 public:
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00627AD0u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::productionPileRole; } /* the role's type id (slot 0) */
 
     /* 0x41C0F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, run on the object the factory's stream case
        placed. IPileRole::LoadBase (0x41BE40) first, then the version (must be 1). */

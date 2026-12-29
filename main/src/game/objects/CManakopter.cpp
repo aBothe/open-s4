@@ -6,6 +6,7 @@
  *   CManakopter::TakeDamage (0x46FE90, virtual slot 8 of 0x5CBBE4). Calls ObjectBase::SubHealth (0x4728D0, rebuilt).
  */
 #include "game/ai/config/CAIConfigInt.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
@@ -48,7 +49,7 @@ void CManakopter::TakeDamage(int amount)
    (it reads 0xFFFFFFFF until then). The global is not named yet, so the method is named after the slot's result. */
 uint32_t CManakopter::TypeId()
 {
-    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x0062C650u));
+    return reinterpret_cast<const uint32_t &>(::game::persistence::PersistentClassIds::manakopter);
 }
 
 /* the operator delete of the original (0x5AFEF6, cdecl, one argument: the block; it is called even when the block is null) */

@@ -5,6 +5,7 @@
 #define S4R_CPIONEERROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -64,7 +65,7 @@ public:
         return static_cast<int>(this->CPioneerRole::ReturnEleven());
     } /* 18 */
 
-    static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x00629FC4u); } /* the value ReturnGlobal629FC4 returns (guess: a role id) */
+    static int32_t &GlobalReturned() { return reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::pioneerRole); } /* the value ReturnGlobal629FC4 returns (guess: a role id) */
     /* 0x4512B0 (thiscall, one argument: the settler; ret 4; virtual slot 11): settlerId = the settler's id (+8); the settler's
        field14 gets the flags 0x32000; then the cdecl registration of CWalking (0x526010). The name is a guess. */
     void PrepareWalk(game::simulation::ObjectBase *settler);

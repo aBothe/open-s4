@@ -6,6 +6,7 @@
  *   Selftest against the original code: `tools\test\emu\priority_selftest.py`.
  */
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "engine/bbsupport/CBBException.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
@@ -200,7 +201,7 @@ CGoodTransportPriority *CGoodTransportPriority::Construct(Tribe tribe)
 /* 0x4A5900 */
 uint32_t CGoodTransportPriority::StampValue() const
 {
-    return GAME_VAR(const uint32_t, 0x00650224u);
+    return reinterpret_cast<const uint32_t &>(::game::persistence::PersistentClassIds::goodTransportPriority);
 }
 
 /* 0x4A5910: count times, the good with the lowest value above the one written last; of equal values the highest good id.

@@ -11,6 +11,7 @@
 #define S4R_CDOORROLE_HPP
 
 #include "config/ConfigVariables.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -82,7 +83,7 @@ public:
     } /* 18 */
 
     static uint32_t &StoredLimit() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MaxTowerDoorHealth)); }
-    static int &StoredValue() { return GAME_VAR(int, 0x006296F8u); }
+    static int &StoredValue() { return ::game::persistence::PersistentClassIds::doorRole; }
     /* 0x449A30 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Calls
        the destructor body 0x449A50 (not rebuilt: it stores the vptr 0x5C67A8), then frees the object when bit 0 of the flags is
        set (operator delete 0x5AFEF6, cdecl). */

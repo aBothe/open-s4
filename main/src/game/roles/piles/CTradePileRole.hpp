@@ -13,6 +13,7 @@
 #define S4R_CTRADEPILEROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IPileRole.hpp"
 
@@ -27,7 +28,7 @@ namespace piles {
 
 class CTradePileRole final : public IPileRole {
 public:
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x00627AD8u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::tradePileRole; } /* the role's type id (slot 0) */
 
     /* 0x41C480 (thiscall, no arguments; ret 0): clears the word at +0x04 and the dwords at +0x08, +0x0C and +0x10. The constructor of the
        class runs it; the factory's object is constructed in place (its vptr is the compiler's). */

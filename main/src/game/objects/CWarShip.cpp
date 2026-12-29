@@ -6,6 +6,7 @@
  */
 
 #include "config/ConfigVariables.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/RingScan.hpp"
 #include "msvc6_stream.h"
 #include "msvc6.h"
@@ -78,7 +79,7 @@ uint32_t CC_THISCALL S4R_CWarShip_ClassConstant(game::simulation::CWarShip *self
 
 uint32_t game::simulation::CWarShip::GlobalWord62C50C()
 {
-    return *reinterpret_cast<const uint32_t *>(0x0062C50Cu);
+    return reinterpret_cast<const uint32_t &>(::game::persistence::PersistentClassIds::warShip);
 }
 
 uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C50C(game::simulation::CWarShip *self)

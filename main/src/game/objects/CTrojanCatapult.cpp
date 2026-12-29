@@ -3,6 +3,7 @@
  * @brief CTrojanCatapult (CTrojanCatapult.hpp): the Trojan kind's body, a forward to the catapult base body.
  */
 #include "s4.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/CTrojanCatapult.hpp"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
@@ -37,7 +38,7 @@ void CTrojanCatapult::FreeBlock(void *block)
 /* 0x464C10 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C21C. */
 uint32_t CTrojanCatapult::ReturnKindWord()
 {
-    return *reinterpret_cast<const uint32_t *>(0x0062C21Cu);
+    return reinterpret_cast<const uint32_t &>(::game::persistence::PersistentClassIds::trojanCatapult);
 }
 
 /* 0x464CE0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CCatapult::Dump (0x463940)

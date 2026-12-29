@@ -10,6 +10,7 @@
 #define S4R_CCART_HPP
 
 #include "config/ConfigVariables.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
@@ -321,7 +322,7 @@ public:
        in the rebuild names yet. It does not use this, so it is static. The name is a guess. */
     static uint32_t ReadGlobal62C114();
     /* the dword at 0x62C114, returned by ReadGlobal62C114; its meaning is not known yet */
-    static uint32_t &Global62C114() { return GAME_VAR(uint32_t, 0x0062C114u); }
+    static uint32_t &Global62C114() { return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::cart); }
     /* the int32 reads of the thresholds of BeginDirectDamage and SectorLevelsReached (0x731E88, 0x731EA8, 0x731EB8); the
        uint32 and uint8 reads of the same addresses stay raw. The names are guesses from their use. */
     static int32_t &LevelA() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfBoards); }

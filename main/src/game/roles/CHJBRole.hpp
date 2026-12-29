@@ -4,6 +4,7 @@
 #define S4R_CHJBROLE_HPP
 
 #include "msvc6.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 
@@ -46,7 +47,7 @@ public:
         return this->CHJBRole::Slot39();
     } /* 33 */
 
-    static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x00629C6Cu); } /* the value Slot6 returns (guess: a role id) */
+    static int32_t &GlobalReturned() { return reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::hJBRole); } /* the value Slot6 returns (guess: a role id) */
     /* the squad leader ends at +0x74; its fields, and the second base CWarriorBehavior at +0x30, hold the rest of the role\'s state */
     uint32_t field74;   /* +0x74: printed by the dump (meaning not known) */
     uint32_t nextHealTick;          /* +0x78: the tick when slot 7 next adds health to the settler (a guess from the comparison) */

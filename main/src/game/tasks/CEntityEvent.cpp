@@ -4,6 +4,7 @@
  */
 
 #include "s4.h"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6_stream.h"
 #include "engine/bbsupport/CBBException.hpp"
 #include "msvc6_vector.h"
@@ -18,7 +19,7 @@ namespace game::tasks {
 /* 0x40D8A0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x62C724 */
 int32_t CEntityEvent::ReturnGlobal62C724()
 {
-    return GAME_VAR(int32_t, 0x0062C724u);
+    return reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::entityEvent);
 }
 
 } /* namespace game::tasks */

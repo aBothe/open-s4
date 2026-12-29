@@ -30,6 +30,7 @@
 #define S4R_CTRADINGBUILDINGROLE_HPP
 
 #include "game/info/CPortInfo.hpp"
+#include "game/persistence/PersistentClassIds.hpp"
 #include "msvc6.h"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
@@ -90,7 +91,7 @@ public:
     static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x11u)); } /* +0x11: the footprint byte 0x1DE, or 0 */
     static uint32_t &IconLinkX() { return GAME_VAR(uint32_t, 0x0072C3B0u); } /* the x of the icon line drawn by DrawIconLinkTo (guess) */
     static int32_t &IconLinkY() { return GAME_VAR(int32_t, 0x0072C3B4u); } /* the y of the icon line drawn by DrawIconLinkTo (guess) */
-    static int &GlobalTypeId() { return GAME_VAR(int, 0x006293E4u); } /* the role's type id (slot 0) */
+    static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::tradingBuildingRole; } /* the role's type id (slot 0) */
     /* one 12-byte entry of the list at +0x2A0 (the dump prints the two dwords and the bool) */
     struct Entry2A0 {
         int32_t id;        /* +0x00 */
