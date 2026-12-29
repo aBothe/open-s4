@@ -167,40 +167,6 @@ inline void Seh_UnwindTo(void *frame, EXCEPTION_RECORD *rec)
                                                   (frame).next = (CatchAllFrame *)Seh_Head(), Seh_SetHead((void *)&(frame)), true))
 inline void CatchAll_End(volatile msvc6::CatchAllFrame &frame) { Seh_SetHead(frame.next); }
 
-/* ---------------------------------------------------------------------------
- * catch (T&) for one class type T, by its decorated name (".?AVCBBFileException@@"):
- * the handler (S4R_CatchTypeHandler, runtime.cpp) only takes MSVC C++ exceptions
- * whose catchable types include T, unwinds the nested frames, destroys the thrown
- * object (as the CRT does after the catch body) and resumes after __builtin_setjmp. A catch body
- * that reads the object uses frame.thrown, a copy of its first bytes made before it is destroyed
- * (the real object lies below the stack the body runs on). Anything else passes on to the outer
- * handlers.
- *
- *   CatchTypeFrame frame;
- *   if (CATCH_TYPE_TRY(frame, ".?AVCBBFileException@@")) { ...; CatchType_End(frame); }
- *   else { ...catch body... }
- * ------------------------------------------------------------------------- */
-namespace msvc6 {
-struct CatchTypeFrame {
-    CatchTypeFrame *next;
-    void           *handler;
-    void           *jmpBuf[5];
-    const char     *typeName;
-    unsigned char   thrown[0x120]; /* the first bytes of the caught object (set by the handler) */
-};
-}
-
-extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchTypeHandler(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx,
-                                                               void *dispatcher);
-
-#define CATCH_TYPE_TRY(frame, name)                                                            \
-    ((frame).typeName = (name),                                                                \
-     __builtin_setjmp((void **)(frame).jmpBuf) ? (Seh_SetHead((frame).next), false)            \
-                                               : ((frame).handler = (void *)S4R_CatchTypeHandler, \
-                                                  (frame).next = (CatchTypeFrame *)Seh_Head(),  \
-                                                  Seh_SetHead((void *)&(frame)), true))
-inline void CatchType_End(volatile msvc6::CatchTypeFrame &frame) { Seh_SetHead(frame.next); }
-
 /* the empty list of the MSVC6 std::list head: a 0x20-byte node (the caller allocates it) whose prev (+0) and next (+4) both
    point to itself. The constructors of the settler roles and the census use it; the list head is the node returned here. */
 inline void *InitListSentinel(void *node)

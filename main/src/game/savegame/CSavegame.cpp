@@ -32,7 +32,7 @@
  *
  * The original wraps the writing in try { } catch (CBBFileException&) { } catch (CS4InvalidMapException&)
  * { }: both trace a message and make the result false. They are emulated with two nested SEH catch
- * frames (msvc6.h, CATCH_TYPE_TRY); the objects the original destroys while unwinding (the chunk file
+ * frames (nested try blocks); the objects the original destroys while unwinding (the chunk file
  * and the traders' list) are destroyed by hand before the catch body, in the same order.
  */
 #include "game/savegame/CUserLogoChunk.hpp"
@@ -73,9 +73,10 @@
 #include "msvc6_crt.h"
 #include "BBSupportImports.h"
 #include "msvc6_msvcp.h"
+#include "CS4InvalidMapException.hpp"
+#include "thrown/CBBFileException.hpp"
 
 using msvc6::CatchAllFrame;
-using msvc6::CatchTypeFrame;
 using msvc6::MsvcString;
 
 /* the parts that write themselves */
@@ -166,11 +167,10 @@ static void UnwindLocals(game::savegame::SaveLocals *l)
 /* catch (CBBFileException&): 0 = no exception, 1 = caught */
 static int __attribute__((noinline)) TryCatchFile(game::savegame::SaveLocals *l, const MsvcString *path)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         WriteChunks(l, path);
-        CatchType_End(frame);
         return 0;
+    } catch (::CBBFileException &) {
     }
     return 1;
 }
@@ -178,11 +178,10 @@ static int __attribute__((noinline)) TryCatchFile(game::savegame::SaveLocals *l,
 /* catch (CS4InvalidMapException&) around it: 2 = caught */
 static int __attribute__((noinline)) TryCatchInvalidMap(game::savegame::SaveLocals *l, const MsvcString *path)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, MSVC_TYPE_CS4INVALIDMAPEXCEPTION)) {
+    try {
         int r = TryCatchFile(l, path);
-        CatchType_End(frame);
         return r;
+    } catch (::CS4InvalidMapException &) {
     }
     return 2;
 }
@@ -352,11 +351,10 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
 /* catch (CBBFileException&): 0 = no exception, 1 = caught */
 static int __attribute__((noinline)) TryLoadFile(const MsvcString *path)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         ReadSaveChunks(path);
-        CatchType_End(frame);
         return 0;
+    } catch (::CBBFileException &) {
     }
     return 1;
 }
@@ -364,11 +362,10 @@ static int __attribute__((noinline)) TryLoadFile(const MsvcString *path)
 /* catch (CS4InvalidMapException&) around it: 2 = caught */
 static int __attribute__((noinline)) TryLoadInvalidMap(const MsvcString *path)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, MSVC_TYPE_CS4INVALIDMAPEXCEPTION)) {
+    try {
         const int r = TryLoadFile(path);
-        CatchType_End(frame);
         return r;
+    } catch (::CS4InvalidMapException &) {
     }
     return 2;
 }

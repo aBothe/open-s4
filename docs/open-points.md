@@ -519,6 +519,13 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
   `-Wno-unnecessary-virtual-specifier` switch in `build.cmd`; its hooks could then only be skipped as a group.
   The same test applies to other converted classes. Not decided (2026-12-29).
 
+### 5.5 Catch-all blocks and layering
+
+- `CATCH_ALL_TRY` (msvc6.h) stays: the original's `catch (...)` also catches hardware faults, which a real `catch (...)` built
+  with `-fexceptions` does not. The real `catch (...)` blocks already in the sources are not yet checked against that.
+- `engine\economyai\sector\EcoSectorParent.hpp` includes a `game` header (`IAIEcoManager`), against the layering rule that
+  engine code does not include game code.
+
 ## 6. Re-measuring
 
 1. Build (`build.cmd`), then list the Ghidra functions: `tools\ghidra.ps1 Funcs.java <log> <funcs.txt> 0x401000 0x5C0000`.

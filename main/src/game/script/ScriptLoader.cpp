@@ -18,8 +18,8 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/IScriptFile.hpp"
 #include "game/script/SLuaHolder.hpp"
+#include "thrown/CBBFileException.hpp"
 
-using msvc6::CatchTypeFrame;
 
 #define LuaOpen        lua::Open                         /* the Lua core's setup */
 #define LuaOsIoLibsOpen        lua::OsIoLibsOpen
@@ -67,16 +67,15 @@ bool CC_THISCALL S4R_RunScriptFile(SLuaHolder *holder, IScriptFile *file)
 /* reads the file's text into *buf (size *size) inside the typed catch: a CBBFileException means it cannot be read */
 static bool __attribute__((noinline)) ReadScriptFile(io::CFileEx *f, const char *name, char **buf, unsigned *size)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         S4R_CFileEx_OpenC(FileEx_Base(f), name, 6, false, FILEEX_H, 0x5C);
         *size = (unsigned)S4R_CFileEx_GetSize(f);
         if (*size > 0) {
             *buf = util::NewBytes<char>(*size + 8);
             S4R_CFileEx_Read(FileEx_Base(f), *buf, 1, *size, FILEEX_H, 0x6E);
         }
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
     return false;
 }

@@ -23,12 +23,13 @@
 #include "game/states/CStateBriefing.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "CS4InvalidMapException.hpp"
+#include "thrown/CBBFileException.hpp"
 
 using game::CGameSettings;
 using game::CGameStateHandler;
 using io::CMapFile;
 using msvc6::CatchAllFrame;
-using msvc6::CatchTypeFrame;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
 using resources::CGfxManager;
@@ -222,26 +223,24 @@ static void ReadSaveFile(LoaderLocals *l, const MsvcString *path)
 /* catch (CBBFileException&): 0 = no exception, 1 = caught (the exception goes to *info) */
 static int __attribute__((noinline)) TryReadFile(LoaderLocals *l, const MsvcString *path, FileExceptionInfo *info)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         ReadSaveFile(l, path);
-        CatchType_End(frame);
         return 0;
+    } catch (::CBBFileException &e) {
+        info->cause = e.cause;
+        memcpy(info->file, e.fileName, sizeof info->file - 1);
+        info->file[sizeof info->file - 1] = 0;
+        return 1;
     }
-    memcpy(&info->cause, (const void *)(frame.thrown + 4), sizeof info->cause);
-    memcpy(info->file, (const void *)(frame.thrown + 8), sizeof info->file - 1);
-    info->file[sizeof info->file - 1] = 0;
-    return 1;
 }
 
 /* catch (CS4InvalidMapException&) around it: 2 = caught */
 static int __attribute__((noinline)) TryReadInvalidMap(LoaderLocals *l, const MsvcString *path, FileExceptionInfo *info)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, MSVC_TYPE_CS4INVALIDMAPEXCEPTION)) {
+    try {
         int r = TryReadFile(l, path, info);
-        CatchType_End(frame);
         return r;
+    } catch (::CS4InvalidMapException &) {
     }
     return 2;
 }

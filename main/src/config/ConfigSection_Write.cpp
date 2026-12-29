@@ -31,12 +31,12 @@
 #include "config/CConfigVar.hpp"
 #include "config/CConfigManager.hpp"
 #include "config/ConfigSection.hpp"
+#include "thrown/CBBFileException.hpp"
 
 using config::CConfigManager;
 using config::CConfigVar;
 using config::ConfigSection;
 using io::CFile;
-using msvc6::CatchTypeFrame; /* CATCH_TYPE_TRY names it unqualified */
 using msvc6::MsvcString;
 using ValueNode = config::CConfigManager::ValueNode;
 
@@ -166,11 +166,10 @@ bool ConfigSection::Write(const char *path)
     /* the CFile destructor runs at each return: Close, then the delimiters and the name are released */
     CFile file;
 
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         WriteSectionBody(this, &file, path);
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
 
     /* catch (CBBFileException &): the file is closed when the function returns */

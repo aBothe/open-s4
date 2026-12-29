@@ -14,10 +14,10 @@
 #include "msvc6_heap.h"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
+#include "thrown/ios_base.hpp"
 
 using game::ecosector::CEcoSectorManager;
 using msvc6::CatchAllFrame;
-using msvc6::CatchTypeFrame;
 
 namespace {
 
@@ -86,13 +86,12 @@ void __attribute__((noinline)) ReadFields(CEcoSectorManager &manager, msvc6::ISt
 /* catch (std::ios_base::failure&): false when it was caught */
 bool __attribute__((noinline)) TryReadFields(CEcoSectorManager &manager, msvc6::IStream &in, unsigned version)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, ".?AVfailure@ios_base@std@@")) {
+    try {
         if (version != 3)
             game::persistence::ThrowInvalidEntityVersion();
         ReadFields(manager, in);
-        CatchType_End(frame);
         return true;
+    } catch (std::ios_base::failure &) {
     }
     return false;
 }

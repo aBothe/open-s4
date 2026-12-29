@@ -28,7 +28,6 @@
 using engine::IEventEngine;
 using msvc6::MsvcTm;
 using resources::CTextManager;
-using msvc6::CatchTypeFrame;
 #include "io/archive/CLibraryArchive.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
@@ -38,6 +37,7 @@ using config::ConfigTableEntry;
 
 /* the 15 static configuration tables the exe registers at start-up (0x5DC720 to 0x5E8588 and 0x5F4E90 in the exe) */
 #include "startup/StaticConfigTables.inc"
+#include "thrown/CBBFileException.hpp"
 
 /* 0x4f69b0 - printf-style trace into the BB_Support log (called from ~270 places) */
 void CC_CDECL S4R_Trace(const char *fmt, ...)
@@ -450,16 +450,15 @@ void CC_CDECL S4R_ApplyConfigOverrides()
  * (CBBFileException&) resumes after the try). */
 static bool __attribute__((noinline)) TryShowVersionTxt(io::CFile *file, char *buf)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         S4R_CFile_OpenC(file, "Version.txt", 5, FILE_H, 0);
         long size = S4R_CFile_GetSize(file);
         memset(buf, 0, 0x80);
         S4R_CFile_Read(file, buf, (size_t)size, 1, FILE_H, 0);
         S4R_CFile_Close(file, FILE_H, 0);
         MessageBoxA(util::SAppGlobals::MainWindow(), buf, "S4", 0x30);
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
     return false;
 }

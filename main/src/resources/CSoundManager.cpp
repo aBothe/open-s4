@@ -24,7 +24,7 @@
  *   0x4F4B00 IsRunning
  *
  * SoundEngine.dll itself is not part of S4_Main and stays as it is. The C++ try/catch blocks of the
- * original (catch (CBBFileException&) around the file functions) are emulated with CATCH_TYPE_TRY.
+ * original (catch (CBBFileException&) around the file functions) are catch clauses.
  * Volumes are computed with the original's x87 instructions and its _ftol, so the rounding is the same.
  *
  * 0x4F3660 (a looping GUI sound), 0x4F4660 (fade), 0x4F4AE0 (pause) are in CSoundManager_Sweep9.cpp: nothing calls them.
@@ -50,12 +50,12 @@
 #include "game/states/CStateGame.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "thrown/CBBFileException.hpp"
 
 using io::CFileEx;
 
 using io::CFile;
 using resources::CSoundManager;
-using msvc6::CatchTypeFrame;
 using engine::ISoundEngine;
 using msvc6::MsvcString;
 
@@ -463,19 +463,18 @@ CSoundManager::~CSoundManager()
     m_str.Free(); /* the original erases the string first; the result is the same */
 }
 
-/* open(); in catch (CBBFileException&) emulation: false when it threw */
+/* open(); with catch (CBBFileException&): false when it threw */
 static bool __attribute__((noinline)) TryFileExOpen(void *base, const char *path, int mode, int a, const char *src,
                                                     int line, bool isVirtual)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         if (isVirtual) /* IFileEx::Open, slot 0 */
             ((void (CC_THISCALL *)(void *, const char *, int, int, const char *, int))VFUNC(base, 0))(base, path, mode,
                                                                                                     a, src, line);
         else
             S4R_CFileEx_OpenC(base, path, mode, a, src, line);
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
     return false;
 }
@@ -789,12 +788,11 @@ bool CSoundManager::LoadPlaylists(int race, const char *dir)
 /* the file test of 0x4F3C80: try { CFile.Open(name, 6); CFile.Close(); } catch (CBBFileException&) */
 static bool __attribute__((noinline)) TryOpenClose(CFile *f, MsvcString *name)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         S4R_CFile_Open(f, name, 6, FILE_H, 0);
         S4R_CFile_Close(f, FILE_H, 0);
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
     return false;
 }

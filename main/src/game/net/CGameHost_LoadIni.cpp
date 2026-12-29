@@ -31,6 +31,7 @@
 #include "game/states/CStateEndStatistic.hpp"
 #include "CRandomMaps.hpp"
 #include "CInputProcessor.hpp"
+#include "thrown/CBBFileException.hpp"
 
 using msvc6::CatchAllFrame;
 
@@ -180,13 +181,10 @@ bool CGameHost::LoadIni(const char *iniName)
 
     /* S4R_CFile_Open(name, mode 5 (text, read), BaseLib file, line 0); a failure is traced, reported and goes on */
     {
-        using msvc6::CatchTypeFrame; /* the macro names the type unqualified */
-        volatile msvc6::CatchTypeFrame openFrame;
-        if (CATCH_TYPE_TRY(openFrame, CBBFILEEXCEPTION_TYPE)) {
+        try {
             S4R_CFile_Open(&iniFile, &iniPath, 5, FILE_H, 0);
-            CatchType_End(openFrame);
             iniPath.ReleaseShared(); /* 0x57569A: not on the throw path, which resumes at 0x5756BB */
-        } else {
+        } catch (::CBBFileException &) {
             S4R_Trace("GameHost.cpp: Net game ini file %s could not be opened for reading!", path); /* "GameHost.cpp: Net game ini file %s could not be opened for reading!" */
             ReportIniFailure(0x45B, kIniDamagedMessageI0);
         }

@@ -32,7 +32,7 @@
  *   0x586730, 0x586770 / 0x586810, 0x586860 the screen rectangle of an image
  *
  * The C++ try/catch blocks of the original (catch (CBBFileException&) around the BaseLib file functions)
- * are emulated with CATCH_TYPE_TRY. 0x584640 (a loader of .gf5/.gf6 files, no caller anywhere) is in
+ * are catch clauses. 0x584640 (a loader of .gf5/.gf6 files, no caller anywhere) is in
  * CGfxManager_LoadGf5Or6.cpp. 0x587EB0, 0x587F90, 0x587FF0 and 0x588080 (image lookups, no caller either) are in CGfxManager_Image.cpp.
  */
 #include "s4.h"
@@ -48,10 +48,10 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
+#include "thrown/CBBFileException.hpp"
 
 using io::CFileEx;
 using resources::CGfxManager;
-using msvc6::CatchTypeFrame;
 using resources::GfxIndexList;
 using resources::GfxImage;
 using engine::IGfxEngine;
@@ -439,20 +439,20 @@ bool CGfxManager::LoadSil(int file, int version)
     return true;
 }
 
-/* map a palette file into palette[file]; in catch (CBBFileException&) emulation */
+/* map a palette file into palette[file]; a CBBFileException is caught when guarded */
 static void __attribute__((noinline)) MapPalette(CGfxManager *self, const MsvcString &name, int file, int version,
                                                   bool guarded)
 {
-    volatile CatchTypeFrame frame;
-    if (!guarded || CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         CFileEx *f = self->MapFile(CopyString(name), version);
         if (f) {
             self->palette[file].data = FileEx_VData(f);
             self->palette[file].file = f;
             self->palette[file].size = FileEx_VSize(f);
         }
-        if (guarded)
-            CatchType_End(frame);
+    } catch (::CBBFileException &) {
+        if (!guarded)
+            throw; /* the unguarded call has no catch */
     }
 }
 
@@ -566,8 +566,7 @@ void CGfxManager::ShowError(MsvcString text)
 static bool __attribute__((noinline)) LoadFileTry(CFileEx *f, const char *path, unsigned *sizeOut, uint8_t **bufOut,
                                                    volatile int *stage)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         *stage = 0;
         ::new (f) CFileEx();
         S4R_CFileEx_OpenC(FileEx_Base(f), path, 6, 0, GFXMANAGER_CPP, 0x721);
@@ -587,8 +586,8 @@ static bool __attribute__((noinline)) LoadFileTry(CFileEx *f, const char *path, 
         *stage = 1;
         f->CFile::~CFile();
         *stage = 2;
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
     return false;
 }
@@ -635,14 +634,13 @@ uint8_t *CGfxManager::LoadFile(MsvcString name, unsigned *size, int version)
     return buf;
 }
 
-/* IFileEx::Open in catch (CBBFileException&) emulation: false when it threw */
+/* IFileEx::Open with catch (CBBFileException&): false when it threw */
 static bool __attribute__((noinline)) TryVOpen(CFileEx *f, const char *path, int line)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         FileEx_VOpen(f, path, 6, 1, GFXMANAGER_CPP, line);
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
     return false;
 }

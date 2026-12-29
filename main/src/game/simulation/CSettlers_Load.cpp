@@ -12,8 +12,8 @@
 #include "msvc6_exception.h"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
+#include "thrown/ios_base.hpp"
 
-using msvc6::CatchTypeFrame;
 
 namespace game::simulation {
 
@@ -42,11 +42,10 @@ __attribute__((noinline)) void ReadSettlers(CSettlers &settlers, msvc6::IStream 
 /* false when a stream failure was caught */
 __attribute__((noinline)) bool TryReadSettlers(CSettlers &settlers, msvc6::IStream &in)
 {
-    volatile msvc6::CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, MSVC_TYPE_IOS_FAILURE)) {
+    try {
         ReadSettlers(settlers, in);
-        CatchType_End(frame);
         return true;
+    } catch (std::ios_base::failure &) {
     }
     return false;
 }

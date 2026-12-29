@@ -6,9 +6,9 @@
 #include "io/CFileEx.hpp"
 #include "io/FileCommon.hpp"
 #include "io/archive/CLibraryArchive.hpp"
+#include "thrown/CBBFileException.hpp"
 
 using io::CFileEx;
-using msvc6::CatchTypeFrame;
 using io::SFileLookup;
 
 
@@ -17,8 +17,7 @@ namespace io {
 /* the part that can throw: the file is opened and measured; a CBBFileException means it is not there */
 static bool __attribute__((noinline)) OpenAndMeasure(CFileEx *f, const char *name, SFileLookup *out)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         S4R_CFileEx_OpenC(FileEx_Base(f), name, 6, false, FILEEX_H, 0x5C);
         out->size = (uint32_t)S4R_CFileEx_GetSize(f);
         if (f->isFromArchive) {
@@ -29,8 +28,8 @@ static bool __attribute__((noinline)) OpenAndMeasure(CFileEx *f, const char *nam
             bool archive = io::archive::S4R_CLibraryArchive_HasFile(&io::archive::CLibraryArchive::Instance(), name);
             out->library = 1 | (archive ? 0x100u : 0u);
         }
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
     return false;
 }

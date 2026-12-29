@@ -27,8 +27,8 @@
 #include "util/GameHeap.hpp"
 #include "util/SCommandLine.hpp"
 #include "startup.hpp"
+#include "thrown/CBBFileException.hpp"
 
-using msvc6::CatchTypeFrame; /* CATCH_TYPE_TRY names it unqualified */
 using io::CFileEx;
 using util::SCommandLine;
 
@@ -71,8 +71,7 @@ void CutExtractPrefix(char *text)
  * thrown (the original's catch: the success flag is cleared). */
 __attribute__((noinline)) bool TryReadNamedFile(CFileEx *file, const char *name, char **buffer, uint32_t *size)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         S4R_CFileEx_OpenC(FileEx_Base(file), name, kReadOpenMode, false, FILEEX_H, kOpenLine);
         *size = static_cast<uint32_t>(S4R_CFileEx_GetSize(file));
         if (*size != 0) {
@@ -81,8 +80,8 @@ __attribute__((noinline)) bool TryReadNamedFile(CFileEx *file, const char *name,
             *buffer = block;
             S4R_CFileEx_Read(FileEx_Base(file), block, 1, static_cast<int>(*size), FILEEX_H, kReadLine);
         }
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
     return false;
 }

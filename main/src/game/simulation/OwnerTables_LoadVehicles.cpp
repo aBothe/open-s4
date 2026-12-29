@@ -31,8 +31,8 @@
 #include "io/stream/CIStringStream.hpp"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
+#include "thrown/ios_base.hpp"
 
-using msvc6::CatchTypeFrame;
 
 namespace game::simulation {
 
@@ -82,8 +82,7 @@ void __attribute__((noinline)) ReadVehicle(OwnerTables &tables, msvc6::IStream &
 /* the try block of the original: the version, the count and the objects. false when an ios_base::failure was caught */
 bool __attribute__((noinline)) TryReadVehicles(OwnerTables &tables, msvc6::IStream &in)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, ".?AVfailure@ios_base@std@@")) {
+    try {
         unsigned version = 0;
         in >> &version;
         if (version != 1)
@@ -92,8 +91,8 @@ bool __attribute__((noinline)) TryReadVehicles(OwnerTables &tables, msvc6::IStre
         in >> &count;
         for (unsigned i = 0; i < count; ++i)
             ReadVehicle(tables, in);
-        CatchType_End(frame);
         return true;
+    } catch (std::ios_base::failure &) {
     }
     return false;
 }

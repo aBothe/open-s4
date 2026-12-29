@@ -43,9 +43,9 @@
 #include "game/states/CStateMainMenu.hpp"
 #include "game/states/ProblemReportDialog.hpp"
 #include "util/SAppGlobals.hpp"
+#include "thrown/CBBFileException.hpp"
 
 using io::CFile;
-using msvc6::CatchTypeFrame; /* CATCH_TYPE_TRY names it unqualified */
 using msvc6::MsvcString;
 
 extern char S4R_ProblemDescription[0x2000]; /* ProblemReportDialog.cpp */
@@ -121,12 +121,11 @@ void WriteReportFile()
        (catch (CBBFileException &)) the file is closed there too, and execution resumes after the try */
     CFile file;
 
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         S4R_CFile_Open(&file, &ReportFileName(), kReportFileModeBits, FILE_H, 0);
         S4R_CFile_Write(&file, ReportDescription(), __builtin_strlen(ReportDescription()), 1, FILE_H, 0);
         S4R_CFile_Close(&file, FILE_H, 0);
-        CatchType_End(frame);
+    } catch (::CBBFileException &) {
     }
 }
 

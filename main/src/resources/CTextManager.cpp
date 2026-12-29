@@ -6,8 +6,8 @@
 #include "util/GameHeap.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "thrown/CBBFileException.hpp"
 
-using msvc6::CatchTypeFrame; /* the CATCH_TYPE_TRY macro names it unqualified */
 
 namespace resources {
 
@@ -23,8 +23,7 @@ static uint32_t TableBytes()
 static bool __attribute__((noinline)) TryReadTextFile(CTextManager *self, io::CFileEx *file, const char *path, uint8_t **buffer,
                                                       int32_t *readCount, int32_t *size)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         S4R_CFileEx_OpenC(FileEx_Base(file), path, 6, 0, FILEEX_H, 0x5C);
         if (self->table == nullptr) {
             self->table = util::NewBytes<char *>(TableBytes());
@@ -33,8 +32,8 @@ static bool __attribute__((noinline)) TryReadTextFile(CTextManager *self, io::CF
         *size       = static_cast<int32_t>(S4R_CFileEx_GetSize(file));
         *buffer     = util::NewBytes<uint8_t>(static_cast<size_t>(*size));
         *readCount  = S4R_CFileEx_Read(FileEx_Base(file), *buffer, 1, *size, FILEEX_H, 0x6E);
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
     return false;
 }

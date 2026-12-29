@@ -33,8 +33,8 @@
 #include "util/SAppGlobals.hpp"
 #include "s4.h"
 #include "startup.hpp"
+#include "thrown/CBBFileException.hpp"
 
-using msvc6::CatchTypeFrame; /* CATCH_TYPE_TRY names it unqualified */
 using msvc6::MsvcString;
 using io::CFile;
 
@@ -83,8 +83,7 @@ void AppendText(MsvcString *text, const char *appended)
 __attribute__((noinline)) bool TryWriteIniFile(CFile *file, const MsvcString *iniPath, const char *drive, const char *directory,
                                                const char *fileName, const char *extension)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         S4R_CFile_Open(file, iniPath, kIniWriteModeBits, FILE_H, 0);
 
         char formatted[kTextBufferSize];
@@ -105,8 +104,8 @@ __attribute__((noinline)) bool TryWriteIniFile(CFile *file, const MsvcString *in
 
         S4R_CFile_Write(file, escaped, strlen(escaped), 1, FILE_H, 0);
         S4R_CFile_Close(file, FILE_H, 0);
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
     return false;
 }

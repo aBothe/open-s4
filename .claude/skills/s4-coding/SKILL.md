@@ -254,7 +254,7 @@ then compare the built vtable with the original's, slot by slot.
 - A function returning `std::string` takes a hidden out pointer: declare it explicitly as the first argument. A string by
   value: pass the struct; clang copies it to the stack as MSVC does; the callee destroys it.
 - C++ exception frames: an unwind action is a `msvc6::UnwindGuard` (`Dismiss()` on success for a half-built object), a
-  catch block is `try`/`catch`; a `catch (T&)` body reads the caught object from `CatchTypeFrame::thrown` (a copy).
+  catch block is `try`/`catch`; a catch clause names a type of `main\src\thrown\` (the runtime matches the decorated name, so they stay global).
   Older code emulates `catch(...)` with an SEH frame (`winmain.cpp`, `S4R_CatchAllHandler` in `CConfigManager.cpp`):
   record {next, handler, jmpbuf}, `fs:0`, RtlUnwind, `__builtin_setjmp/longjmp`, and the handler registered with
   `__asm__(".safeseh _Name")`.

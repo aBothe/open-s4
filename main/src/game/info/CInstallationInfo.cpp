@@ -20,15 +20,14 @@
 #include "util/GameHeap.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "thrown/CBBFileException.hpp"
 
-using msvc6::CatchTypeFrame;
 
 /* the try block of FileRoutine (0x4E0F60): the file is opened and read whole into a new buffer of size + 8 bytes (zeroed).
  * false when a CBBFileException was thrown (the original's catch (CBBFileException&) resumes after the try). */
 static bool __attribute__((noinline)) TryReadWhole(io::CFileEx *f, const char *name, uint32_t *size, uint8_t **buf)
 {
-    volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+    try {
         S4R_CFileEx_OpenC(FileEx_Base(f), name, 6, 0, FILEEX_H, 0x5C);
         *size = (uint32_t)S4R_CFileEx_GetSize(f);
         if (*size != 0) {
@@ -36,8 +35,8 @@ static bool __attribute__((noinline)) TryReadWhole(io::CFileEx *f, const char *n
             memset(*buf, 0, *size + 8);
             S4R_CFileEx_Read(FileEx_Base(f), *buf, 1, (int)*size, FILEEX_H, 0x6E);
         }
-        CatchType_End(frame);
         return true;
+    } catch (::CBBFileException &) {
     }
     return false;
 }

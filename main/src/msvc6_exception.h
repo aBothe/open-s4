@@ -1,10 +1,6 @@
 /* msvc6_exception.h - the decorated type names of the C++ exceptions that the game and BaseLib throw and catch
  *
- * A catch clause of the original (catch (T &)) is emulated by CATCH_TYPE_TRY (msvc6.h), which takes the decorated name
- * of the class (its RTTI type name, ".?AV<class>@<namespace>@@"). The names are kept here, once.
- *
- *   if (CATCH_TYPE_TRY(frame, MSVC_TYPE_CBBFILEEXCEPTION)) { ...; CatchType_End(frame); } else { ... }
- *   if (CATCH_TYPE_TRY(frame, MSVC_TYPE_BAD_ALLOC)) ...     (catch (std::bad_alloc &))
+ * A catch clause of the original (catch (T &)) is a real catch clause; the types it names are in thrown/.
  */
 #ifndef S4R_MSVC6_EXCEPTION_H
 #define S4R_MSVC6_EXCEPTION_H
