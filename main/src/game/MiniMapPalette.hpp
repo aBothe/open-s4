@@ -10,6 +10,7 @@
 #include "game/MiniMapColor.hpp"
 #include "game/MiniMapCategory.hpp"
 #include "game/MiniMapPaletteState.hpp"
+#include "util/CTraceRing.hpp"
 
 namespace game {
 
@@ -43,6 +44,9 @@ public:
     /* the colour of a player slot (0 to 11; at 0x7D1404, 12 bytes each) */
     const MiniMapColor &Player(unsigned slot) const
     {
+        /* slot 0 (an object without a player) is, in the exe, the last 12 bytes of the trace ring in front of the table */
+        if (slot == 0)
+            return *reinterpret_cast<const MiniMapColor *>(&util::CTraceRing::Evaluation().entries[0x7FF].c);
         return ::game::MiniMapPaletteState::Instance().playerColours[slot];
     }
 

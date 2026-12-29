@@ -1,10 +1,8 @@
 /* game/MiniMapPaletteState.hpp - MiniMapPaletteState (name is a guess): the variables of the minimap palette, 0x7D1404 to
    0x7D19A0 in the exe, all zero at the start. The layout is the exe's: the ground colour of player slot 8 overruns into the
    kind table (MiniMapPalette::Initialise), and the player colours of CPlayerViewColors lie inside the colour slots. A variable
-   of the rebuild now (engine/MovedGlobals.cpp).
-   Difference from the original: colour slot 0 overlaps the last bytes of the CTraceRing at 0x7C5408, so there an object
-   without a player is drawn in the colour of whatever trace entry lies there; here slot 0 stays zero, as before the ring
-   first wraps. */
+   of the rebuild now (engine/MovedGlobals.cpp). Colour slot 0 is not used:
+   MiniMapPalette::Player takes it from the trace ring, as the exe does. */
 #ifndef S4R_GAME_MINIMAPPALETTESTATE_HPP
 #define S4R_GAME_MINIMAPPALETTESTATE_HPP
 

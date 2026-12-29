@@ -1,4 +1,5 @@
 /* game/unnamed/GlobalInitialisers.cpp - the four static initialisers of GlobalInitialisers.hpp */
+#include "util/CTraceRing.hpp"
 #include "msvc6.h"
 #include "game/CTextScroller.hpp"
 #include "game/unnamed/GlobalInitialisers.hpp"
@@ -25,13 +26,15 @@ inline int32_t StoreNegativeOnePair(uintptr_t firstAddress, uintptr_t secondAddr
 /* 0x4F0810 (cdecl, no arguments; ret 0; returns -1 in eax): the entry jumps to the body at 0x4F0820 */
 int32_t CC_CDECL S4R_NegativeOnePair_4F0810(void)
 {
-    return StoreNegativeOnePair(0x007B93F8u, 0x007B93FCu);
+    util::CTraceRing &ring = util::CTraceRing::Instance(); /* 0x7B93F8: the ring starts off */
+    return StoreNegativeOnePair(reinterpret_cast<uintptr_t>(&ring.next), reinterpret_cast<uintptr_t>(&ring.stopped));
 }
 
 /* 0x4F0830 (cdecl, no arguments; ret 0; returns -1 in eax): the entry jumps to the body at 0x4F0840 */
 int32_t CC_CDECL S4R_NegativeOnePair_4F0830(void)
 {
-    return StoreNegativeOnePair(0x007C5408u, 0x007C540Cu);
+    util::CTraceRing &ring = util::CTraceRing::Evaluation(); /* 0x7C5408 */
+    return StoreNegativeOnePair(reinterpret_cast<uintptr_t>(&ring.next), reinterpret_cast<uintptr_t>(&ring.stopped));
 }
 
 /* 0x581BE0 (cdecl, no arguments; ret 0): the thiscall 0x4E3A20 takes one argument and pops it (ret 4) */

@@ -97,7 +97,9 @@ static const struct {
     {0x00A18258u, 0x4u, "InGameDialogState"},
     {0x00A18262u, 0x12u, "InGameDialogState"},
     {0x00A18276u, 0x1u, "InGameDialogState"},
-    {0x007D1410u, 0xA8u, "MiniMapPaletteState"}, /* below it the trace ring still writes its tail */
+    {0x007B93F8u, 0xC008u, "CTraceRing"},
+    {0x007C5408u, 0xC008u, "CTraceRing"},
+    {0x007D1404u, 0xB4u, "MiniMapPaletteState"},
     {0x007D14C0u, 0x4E0u, "MiniMapPaletteState"},
     {0x007D19ACu, 0x6D8u, "CPlayerManager"},
     {0x008327A4u, 0x2104u, "CTilingState"},
