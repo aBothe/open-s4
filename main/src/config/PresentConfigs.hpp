@@ -48,6 +48,23 @@ public:
     static TStaticConfigIntArray *InitGoodsMaya();
     /* 0x4B3EE0 (cdecl, plain ret; returns eax): global 0x7951C0, key "PresentGoodsDark" */
     static TStaticConfigIntArray *InitGoodsDark();
+
+    /* the global objects the initialisers construct, named after their keys */
+    static TStaticConfigIntArray &PresentGoodsTrojan() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7953D0 */
+    static TStaticConfigIntArray &PresentChancesRoman() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795870 */
+    static TStaticConfigIntArray &PresentChancesViking() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x794F60 */
+    static TStaticConfigIntArray &PresentChancesMaya() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x794FD8 */
+    static TStaticConfigIntArray &PresentChancesDark() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795468 */
+    static TStaticConfigIntArray &PresentChancesTrojan() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7954B8 */
+    static TStaticConfigIntArray &PresentAmountsRoman() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795168 */
+    static TStaticConfigIntArray &PresentAmountsViking() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7957D8 */
+    static TStaticConfigIntArray &PresentAmountsMaya() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795430 */
+    static TStaticConfigIntArray &PresentAmountsDark() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795800 */
+    static TStaticConfigIntArray &PresentAmountsTrojan() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795378 */
+    static TStaticConfigIntArray &PresentGoodsRoman() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7958D0 */
+    static TStaticConfigIntArray &PresentGoodsViking() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795898 */
+    static TStaticConfigIntArray &PresentGoodsMaya() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795298 */
+    static TStaticConfigIntArray &PresentGoodsDark() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7951C0 */
 };
 }
 

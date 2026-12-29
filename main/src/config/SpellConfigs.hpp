@@ -84,6 +84,43 @@ public:
     static TStaticConfigIntArray *InitDurationsRoman();
     /* 0x4B3C40 (cdecl, plain ret; returns eax): global 0x794F88, key "SpellDurationsViking" */
     static TStaticConfigIntArray *InitDurationsViking();
+
+    /* the global objects the initialisers construct, named after their keys */
+    static TStaticConfigIntArray &SpellEffectsMaya() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795530 */
+    static TStaticConfigIntArray &SpellSoundEffectsMaya() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7954E0 */
+    static TStaticConfigIntArray &SpellEffectsDark() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795108 */
+    static TStaticConfigIntArray &SpellSoundEffectsDark() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795080 */
+    static TStaticConfigIntArray &SpellEffectsTrojan() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795568 */
+    static TStaticConfigIntArray &SpellSoundEffectsTrojan() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795350 */
+    static TStaticConfigIntArray &SpellCostsRoman() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795508 */
+    static TStaticConfigIntArray &SpellCostsViking() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7955E8 */
+    static TStaticConfigIntArray &SpellCostsMaya() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7958F8 */
+    static TStaticConfigIntArray &SpellCostsDark() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795220 */
+    static TStaticConfigIntArray &SpellCostsTrojan() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7950D0 */
+    static TStaticConfigIntArray &SpellRadiiRoman() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795778 */
+    static TStaticConfigIntArray &SpellRadiiViking() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795718 */
+    static TStaticConfigIntArray &SpellRadiiMaya() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795838 */
+    static TStaticConfigIntArray &SpellRadiiDark() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795408 */
+    static TStaticConfigIntArray &SpellRadiiTrojan() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7952E0 */
+    static TStaticConfigIntArray &SpellDurationsMaya() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7956C8 */
+    static TStaticConfigIntArray &SpellDurationsDark() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795028 */
+    static TStaticConfigIntArray &SpellDurationsTrojan() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795490 */
+    static TStaticConfigIntArray &SpellEffectsRoman() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795740 */
+    static TStaticConfigIntArray &SpellSoundEffectsRoman() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7957A0 */
+    static TStaticConfigIntArray &SpellEffectsViking() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795000 */
+    static TStaticConfigIntArray &SpellSoundEffectsViking() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795590 */
+    static TStaticConfigIntArray &SpellLimitsMinRoman() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795270 */
+    static TStaticConfigIntArray &SpellLimitsMinViking() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795610 */
+    static TStaticConfigIntArray &SpellLimitsMinMaya() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x794FB0 */
+    static TStaticConfigIntArray &SpellLimitsMinDark() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795638 */
+    static TStaticConfigIntArray &SpellLimitsMinTrojan() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7950A8 */
+    static TStaticConfigIntArray &SpellLimitsMaxRoman() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795248 */
+    static TStaticConfigIntArray &SpellLimitsMaxViking() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7951F8 */
+    static TStaticConfigIntArray &SpellLimitsMaxMaya() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795140 */
+    static TStaticConfigIntArray &SpellLimitsMaxDark() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x795308 */
+    static TStaticConfigIntArray &SpellLimitsMaxTrojan() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7956A0 */
+    static TStaticConfigIntArray &SpellDurationsRoman() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x7956F0 */
+    static TStaticConfigIntArray &SpellDurationsViking() { alignas(4) static uint8_t storage[sizeof(TStaticConfigIntArray)]{}; return reinterpret_cast<TStaticConfigIntArray &>(storage); } /* 0x794F88 */
 };
 }
 

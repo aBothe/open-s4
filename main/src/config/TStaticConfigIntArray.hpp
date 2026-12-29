@@ -53,6 +53,7 @@ config::TStaticConfigIntArray *CC_THISCALL S4R_TStaticConfigIntArray_Construct4(
                                                                               const char *key, int32_t v0, int32_t v1, int32_t v2,
                                                                               int32_t v3);
 
+static_assert(sizeof(config::TStaticConfigIntArray) == 0x28, "TStaticConfigIntArray size");
 static_assert(offsetof(config::TStaticConfigIntArray, m_values) == 8, "TStaticConfigIntArray::m_values");
 
 #endif

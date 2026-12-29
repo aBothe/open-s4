@@ -4,6 +4,7 @@
 #ifndef S4R_PRIESTSPELLCAST_HPP
 #define S4R_PRIESTSPELLCAST_HPP
 
+#include "config/SpellConfigs.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectFlags.hpp"
@@ -136,8 +137,8 @@ private:
     /* the values of "LightningBoltDamageMin" and "LightningBoltDamageMax" (the CConfigVar objects at 0x795828 and 0x7957C8) */
     static int32_t LightningBoltDamageMin() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_LightningBoltDamageMin); }
     static int32_t LightningBoltDamageMax() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_LightningBoltDamageMax); }
-    /* value 7 of the array "SpellDurationsTrojan" (0x795490) */
-    static int32_t RevealDuration() { return GAME_VAR(int32_t, 0x007954B4u); }
+    /* value 7 of the array "SpellDurationsTrojan" */
+    static int32_t RevealDuration() { return ::config::SpellConfigs::SpellDurationsTrojan().m_values[7]; }
 };
 
 static_assert(sizeof(PriestSpellCast) == 0x24, "PriestSpellCast");

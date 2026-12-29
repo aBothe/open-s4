@@ -291,252 +291,252 @@ static void CC_CDECL Destroy_004A9680()
 
 static void CC_CDECL Destroy_004B30E0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795740u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellEffectsRoman()));
 }
 
 static void CC_CDECL Destroy_004B3140()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007957A0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellSoundEffectsRoman()));
 }
 
 static void CC_CDECL Destroy_004B31A0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795000u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellEffectsViking()));
 }
 
 static void CC_CDECL Destroy_004B3200()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795590u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellSoundEffectsViking()));
 }
 
 static void CC_CDECL Destroy_004B3260()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795530u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellEffectsMaya()));
 }
 
 static void CC_CDECL Destroy_004B32C0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007954E0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellSoundEffectsMaya()));
 }
 
 static void CC_CDECL Destroy_004B3320()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795108u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellEffectsDark()));
 }
 
 static void CC_CDECL Destroy_004B3380()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795080u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellSoundEffectsDark()));
 }
 
 static void CC_CDECL Destroy_004B33E0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795568u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellEffectsTrojan()));
 }
 
 static void CC_CDECL Destroy_004B3440()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795350u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellSoundEffectsTrojan()));
 }
 
 static void CC_CDECL Destroy_004B34A0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795508u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellCostsRoman()));
 }
 
 static void CC_CDECL Destroy_004B3500()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007955E8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellCostsViking()));
 }
 
 static void CC_CDECL Destroy_004B3560()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007958F8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellCostsMaya()));
 }
 
 static void CC_CDECL Destroy_004B35C0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795220u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellCostsDark()));
 }
 
 static void CC_CDECL Destroy_004B3620()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007950D0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellCostsTrojan()));
 }
 
 static void CC_CDECL Destroy_004B3680()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795778u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellRadiiRoman()));
 }
 
 static void CC_CDECL Destroy_004B36E0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795718u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellRadiiViking()));
 }
 
 static void CC_CDECL Destroy_004B3740()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795838u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellRadiiMaya()));
 }
 
 static void CC_CDECL Destroy_004B37A0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795408u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellRadiiDark()));
 }
 
 static void CC_CDECL Destroy_004B3800()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007952E0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellRadiiTrojan()));
 }
 
 static void CC_CDECL Destroy_004B3860()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795270u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellLimitsMinRoman()));
 }
 
 static void CC_CDECL Destroy_004B38C0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795610u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellLimitsMinViking()));
 }
 
 static void CC_CDECL Destroy_004B3920()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00794FB0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellLimitsMinMaya()));
 }
 
 static void CC_CDECL Destroy_004B3980()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795638u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellLimitsMinDark()));
 }
 
 static void CC_CDECL Destroy_004B39E0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007950A8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellLimitsMinTrojan()));
 }
 
 static void CC_CDECL Destroy_004B3A40()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795248u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellLimitsMaxRoman()));
 }
 
 static void CC_CDECL Destroy_004B3AA0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007951F8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellLimitsMaxViking()));
 }
 
 static void CC_CDECL Destroy_004B3B00()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795140u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellLimitsMaxMaya()));
 }
 
 static void CC_CDECL Destroy_004B3B60()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795308u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellLimitsMaxDark()));
 }
 
 static void CC_CDECL Destroy_004B3BC0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007956A0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellLimitsMaxTrojan()));
 }
 
 static void CC_CDECL Destroy_004B3C20()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007956F0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellDurationsRoman()));
 }
 
 static void CC_CDECL Destroy_004B3C80()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00794F88u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellDurationsViking()));
 }
 
 static void CC_CDECL Destroy_004B3CE0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007956C8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellDurationsMaya()));
 }
 
 static void CC_CDECL Destroy_004B3D40()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795028u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellDurationsDark()));
 }
 
 static void CC_CDECL Destroy_004B3DA0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795490u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellDurationsTrojan()));
 }
 
 static void CC_CDECL Destroy_004B3E00()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007958D0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentGoodsRoman()));
 }
 
 static void CC_CDECL Destroy_004B3E60()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795898u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentGoodsViking()));
 }
 
 static void CC_CDECL Destroy_004B3EC0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795298u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentGoodsMaya()));
 }
 
 static void CC_CDECL Destroy_004B3F20()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007951C0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentGoodsDark()));
 }
 
 static void CC_CDECL Destroy_004B3F80()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007953D0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentGoodsTrojan()));
 }
 
 static void CC_CDECL Destroy_004B3FF0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795870u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentChancesRoman()));
 }
 
 static void CC_CDECL Destroy_004B4060()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00794F60u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentChancesViking()));
 }
 
 static void CC_CDECL Destroy_004B40D0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00794FD8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentChancesMaya()));
 }
 
 static void CC_CDECL Destroy_004B4140()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795468u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentChancesDark()));
 }
 
 static void CC_CDECL Destroy_004B41B0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007954B8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentChancesTrojan()));
 }
 
 static void CC_CDECL Destroy_004B4210()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795168u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentAmountsRoman()));
 }
 
 static void CC_CDECL Destroy_004B4270()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007957D8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentAmountsViking()));
 }
 
 static void CC_CDECL Destroy_004B42D0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795430u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentAmountsMaya()));
 }
 
 static void CC_CDECL Destroy_004B4330()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795800u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentAmountsDark()));
 }
 
 static void CC_CDECL Destroy_004B4390()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x00795378u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentAmountsTrojan()));
 }
 
 static void CC_CDECL Destroy_004BA950()

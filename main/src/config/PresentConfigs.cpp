@@ -17,105 +17,105 @@ TStaticConfigIntArray *PresentConfigs::Construct(void *object, const char *secti
 TStaticConfigIntArray *PresentConfigs::InitGoodsTrojan()
 {
     const int32_t values[8] = {0x07, 0x20, 0x14, 0x0E, 0x22, 0x08, 0x19, 0x12};
-    return Construct(reinterpret_cast<void *>(0x007953D0u), "MAGIC", "PresentGoodsTrojan", values);
+    return Construct(&PresentGoodsTrojan(), "MAGIC", "PresentGoodsTrojan", values);
 }
 
 /* 0x4B3FA0 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitChancesRoman()
 {
     const int32_t values[8] = {0x7D, 0xFA, 0x177, 0x1F4, 0x271, 0x2EE, 0x36B, 0x3E8};
-    return Construct(reinterpret_cast<void *>(0x00795870u), "MAGIC", "PresentChancesRoman", values);
+    return Construct(&PresentChancesRoman(), "MAGIC", "PresentChancesRoman", values);
 }
 
 /* 0x4B4010 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitChancesViking()
 {
     const int32_t values[8] = {0x7D, 0xFA, 0x177, 0x1F4, 0x271, 0x2EE, 0x36B, 0x3E8};
-    return Construct(reinterpret_cast<void *>(0x00794F60u), "MAGIC", "PresentChancesViking", values);
+    return Construct(&PresentChancesViking(), "MAGIC", "PresentChancesViking", values);
 }
 
 /* 0x4B4080 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitChancesMaya()
 {
     const int32_t values[8] = {0x7D, 0xFA, 0x177, 0x1F4, 0x271, 0x2EE, 0x36B, 0x3E8};
-    return Construct(reinterpret_cast<void *>(0x00794FD8u), "MAGIC", "PresentChancesMaya", values);
+    return Construct(&PresentChancesMaya(), "MAGIC", "PresentChancesMaya", values);
 }
 
 /* 0x4B40F0 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitChancesDark()
 {
     const int32_t values[8] = {0x7D, 0xFA, 0x177, 0x1F4, 0x271, 0x2EE, 0x36B, 0x3E8};
-    return Construct(reinterpret_cast<void *>(0x00795468u), "MAGIC", "PresentChancesDark", values);
+    return Construct(&PresentChancesDark(), "MAGIC", "PresentChancesDark", values);
 }
 
 /* 0x4B4160 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitChancesTrojan()
 {
     const int32_t values[8] = {0x7D, 0xFA, 0x177, 0x1F4, 0x271, 0x2EE, 0x36B, 0x3E8};
-    return Construct(reinterpret_cast<void *>(0x007954B8u), "MAGIC", "PresentChancesTrojan", values);
+    return Construct(&PresentChancesTrojan(), "MAGIC", "PresentChancesTrojan", values);
 }
 
 /* 0x4B41D0 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitAmountsRoman()
 {
     const int32_t values[8] = {8, 8, 6, 6, 4, 4, 4, 4};
-    return Construct(reinterpret_cast<void *>(0x00795168u), "MAGIC", "PresentAmountsRoman", values);
+    return Construct(&PresentAmountsRoman(), "MAGIC", "PresentAmountsRoman", values);
 }
 
 /* 0x4B4230 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitAmountsViking()
 {
     const int32_t values[8] = {8, 8, 6, 6, 4, 4, 4, 4};
-    return Construct(reinterpret_cast<void *>(0x007957D8u), "MAGIC", "PresentAmountsViking", values);
+    return Construct(&PresentAmountsViking(), "MAGIC", "PresentAmountsViking", values);
 }
 
 /* 0x4B4290 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitAmountsMaya()
 {
     const int32_t values[8] = {8, 8, 6, 6, 4, 4, 4, 4};
-    return Construct(reinterpret_cast<void *>(0x00795430u), "MAGIC", "PresentAmountsMaya", values);
+    return Construct(&PresentAmountsMaya(), "MAGIC", "PresentAmountsMaya", values);
 }
 
 /* 0x4B42F0 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitAmountsDark()
 {
     const int32_t values[8] = {8, 8, 6, 6, 4, 4, 4, 4};
-    return Construct(reinterpret_cast<void *>(0x00795800u), "MAGIC", "PresentAmountsDark", values);
+    return Construct(&PresentAmountsDark(), "MAGIC", "PresentAmountsDark", values);
 }
 
 /* 0x4B4350 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitAmountsTrojan()
 {
     const int32_t values[8] = {8, 8, 6, 6, 4, 4, 4, 4};
-    return Construct(reinterpret_cast<void *>(0x00795378u), "MAGIC", "PresentAmountsTrojan", values);
+    return Construct(&PresentAmountsTrojan(), "MAGIC", "PresentAmountsTrojan", values);
 }
 
 /* 0x4B3DC0 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitGoodsRoman()
 {
     const int32_t values[8] = {0x07, 0x20, 0x14, 0x0E, 0x22, 0x08, 0x19, 0x12};
-    return Construct(reinterpret_cast<void *>(0x007958D0u), "MAGIC", "PresentGoodsRoman", values);
+    return Construct(&PresentGoodsRoman(), "MAGIC", "PresentGoodsRoman", values);
 }
 
 /* 0x4B3E20 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitGoodsViking()
 {
     const int32_t values[8] = {0x07, 0x20, 0x14, 0x0E, 0x22, 0x08, 0x19, 0x12};
-    return Construct(reinterpret_cast<void *>(0x00795898u), "MAGIC", "PresentGoodsViking", values);
+    return Construct(&PresentGoodsViking(), "MAGIC", "PresentGoodsViking", values);
 }
 
 /* 0x4B3E80 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitGoodsMaya()
 {
     const int32_t values[8] = {0x07, 0x20, 0x14, 0x0E, 0x22, 0x08, 0x19, 0x12};
-    return Construct(reinterpret_cast<void *>(0x00795298u), "MAGIC", "PresentGoodsMaya", values);
+    return Construct(&PresentGoodsMaya(), "MAGIC", "PresentGoodsMaya", values);
 }
 
 /* 0x4B3EE0 (cdecl; plain ret; eax = the constructor's result) */
 TStaticConfigIntArray *PresentConfigs::InitGoodsDark()
 {
     const int32_t values[8] = {0x07, 0x20, 0x14, 0x0E, 0x22, 0x08, 0x19, 0x12};
-    return Construct(reinterpret_cast<void *>(0x007951C0u), "MAGIC", "PresentGoodsDark", values);
+    return Construct(&PresentGoodsDark(), "MAGIC", "PresentGoodsDark", values);
 }
 
 } /* namespace config */
