@@ -31,6 +31,9 @@ static const struct {
     {0x006E4F80u, 0x472F4u, "CBuildingLists"},
     {0x0072C450u, 0x1C44u, "CSettlers"},
     {0x00779890u, 0x100CCu, "CEcoSectorManager"},
+    {0x00789C40u, 0x9B8Cu, "CEndStatistic"},
+    {0x0068CDB8u, 0x188u, "CAnimalManager"},
+    {0x007B8ED0u, 0x4C4u, "CGameSettings"},
 };
 static constexpr unsigned kRangeCount = sizeof(kMovedRanges) / sizeof(kMovedRanges[0]);
 static constexpr uint8_t  kFill       = 0xCD;

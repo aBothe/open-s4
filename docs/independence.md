@@ -30,11 +30,11 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 | code addresses | 4602 | 729 | 678 | 678 |
 | vtable addresses | 351 | 351 | 351 | 351 |
 | data addresses written | 4294 | 3784 | 3776 | 3776 |
-| data addresses only read | 445 | 442 | 440 | 400 |
-| data addresses only passed around | 1165 | 1162 | 1152 | 1140 |
+| data addresses only read | 445 | 442 | 440 | 387 |
+| data addresses only passed around | 1165 | 1162 | 1152 | 1135 |
 | constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 1150 |
 | import slots | 410 | 410 | 408 | 408 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 5318 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 5314 |
 | wipe allow list | 6949 functions | 2073 functions | 140 functions (none of the exe) | 140 functions |
 
 The first move of step 3 raised `written` by 7, `read` by 5 and `constant` by 1 (after the second move: 2, 3 and 1; after the third only `constant` is up, by 1). The sources name no new address: with
@@ -197,6 +197,9 @@ back to zero later, a stray read gets the fill byte. A move also needs: no addre
 | `CBuildingLists` | `0x6E4F80` | `0x472F4` |
 | `CSettlers` | `0x72C450` | `0x1C44` |
 | `CEcoSectorManager` | `0x779890` | `0x100CC` |
+| `CEndStatistic` | `0x789C40` | `0x9B8C` |
+| `CAnimalManager` | `0x68CDB8` | `0x188` |
+| `CGameSettings` | `0x7B8ED0` | `0x4C4` |
 
 For the rest, a move needs the whole structure around an address to be known and moved as one object. That is the real
 cost of this point: most of the area is arrays and objects reached from a base, not single variables.

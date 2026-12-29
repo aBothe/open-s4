@@ -12,6 +12,7 @@ namespace game {
 class CGameSettings {           /* 0x4C4 bytes */
 public:
     static CGameSettings *&Current() { return GAME_VAR(CGameSettings *, 0x007B65C0u); } /* the pointer at 0x7B65C0 */
+    static CGameSettings s_instance; /* the one object, 0x7B8ED0 in the exe (engine/MovedGlobals.cpp) */
     /* the AI level setting GAMESETTINGS.AILevel as last written to the config (the config variable at 0x7B8DF8) */
     static int &ConfiguredAILevel() { return *reinterpret_cast<int *>(0x007B8DF8u); }
     /* the AI level chosen in the menus (0x7B874C); saved to ConfiguredAILevel() on leaving them */

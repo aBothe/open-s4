@@ -50,6 +50,8 @@ using io::CFile;
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
 #include "game/RaceKind.hpp"
+
+game::CGameSettings game::CGameSettings::s_instance;
 using game::CGameSettings;
 
 

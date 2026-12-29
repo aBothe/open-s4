@@ -15,6 +15,8 @@
 #include "util/DwordVector.hpp"
 #include "UnwindGuard.hpp"
 
+game::animals::CAnimalManager game::animals::CAnimalManager::s_instance;
+
 namespace game {
 namespace animals {
 

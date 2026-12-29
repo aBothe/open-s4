@@ -30,6 +30,8 @@
 #include "game/CPlayerManager.hpp"
 #include "io/stream/CMemStream.hpp"
 
+game::CEndStatistic game::CEndStatistic::s_instance;
+
 #define STREAM_READ(stream, buf, count) \
     (reinterpret_cast<io::stream::CMemStream *>(stream)->Read((buf), (count)))
 #define STREAM_READ_INDEX(stream, min, max) \
@@ -49,6 +51,7 @@ using game::CGameType;
 
 
 static_assert(offsetof(CEndStatistic, hasGameInfo) == 0x9A70, "CEndStatistic layout");
+static_assert(sizeof(CEndStatistic) == 0x9B8C, "CEndStatistic size");
 static_assert(offsetof(CEndStatistic, mapName) == 0x9A78, "CEndStatistic layout");
 static_assert(offsetof(CEndStatistic, names) == 0x9A88, "CEndStatistic layout");
 static_assert(offsetof(CEndStatistic, numPlayers) == 0x9B18, "CEndStatistic layout");

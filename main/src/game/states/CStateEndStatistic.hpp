@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATEENDSTATISTIC_HPP
 #define S4R_CSTATEENDSTATISTIC_HPP
 
+#include "game/CEndStatistic.hpp"
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
 
@@ -28,7 +29,7 @@ public:
 
 
     static void *&Obj65D6D0() { return GAME_VAR(void *, 0x0065D6D0u); }
-    static int &FirstHidden() { return GAME_VAR(int, 0x007936ACu); } /* subtracted from the player count: the rows shown */
+    static int &FirstHidden() { return ::game::CEndStatistic::Instance().tail; } /* subtracted from the player count: the rows shown */
     static uint8_t &StrengthPage() { return GAME_VAR(uint8_t, 0x00A161B2u); } /* set by the 0xA18 / 0xA19 buttons */
     static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B4580u); }
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B4584u); }

@@ -12,7 +12,8 @@
    One at 0x789C40 (g_statHistory). Index 0 of the player arrays is unused (players are 1..8). */
 namespace game {
 struct CEndStatistic : game::statistics::CStatistic {
-    static CEndStatistic &Instance() { return GAME_VAR(CEndStatistic, 0x00789C40u); } /* the object at 0x789C40 (g_statHistory) */
+    static CEndStatistic &Instance() { return s_instance; }
+    static CEndStatistic s_instance; /* 0x789C40 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
     uint8_t     hasGameInfo;   /* +0x9A70: from the game type's +0x34 */
     int         gameInfo;      /* +0x9A74: the game type's +0x38 when hasGameInfo */
     msvc6::MsvcString  mapName;       /* +0x9A78 */

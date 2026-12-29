@@ -28,7 +28,7 @@ static void CC_CDECL Destroy_004010B0()
 
 static void CC_CDECL Destroy_00414C70()
 {
-    startup::CallThis(S4R_CAnimalManager_Destruct, 0x0068CDB8u);
+    startup::CallThis(S4R_CAnimalManager_Destruct, reinterpret_cast<uintptr_t>(&game::animals::CAnimalManager::s_instance));
 }
 
 static void CC_CDECL Destroy_004205F0()
@@ -281,7 +281,7 @@ static void CC_CDECL Destroy_0049FD40()
 
 static void CC_CDECL Destroy_004A4070()
 {
-    startup::CallThis(S4R_CEndStatistic_Destruct, 0x00789C40u);
+    startup::CallThis(S4R_CEndStatistic_Destruct, reinterpret_cast<uintptr_t>(&game::CEndStatistic::s_instance));
 }
 
 static void CC_CDECL Destroy_004A9680()
@@ -601,7 +601,7 @@ static void CC_CDECL Destroy_004DE570()
 
 static void CC_CDECL Destroy_004EAB80()
 {
-    startup::CallThis(S4R_CGameSettings_dtor, 0x007B8ED0u);
+    startup::CallThis(S4R_CGameSettings_dtor, reinterpret_cast<uintptr_t>(&game::CGameSettings::s_instance));
 }
 
 static void CC_CDECL Destroy_004F0990()
@@ -1059,7 +1059,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x0068C998u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x0068CC71u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x0068CC70u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CAnimalManager_Construct, 0x0068CDB8u);
+    startup::CallThis(S4R_CAnimalManager_Construct, reinterpret_cast<uintptr_t>(&game::animals::CAnimalManager::s_instance));
     msvc6::AtExit(Destroy_00414C70);
     startup::ConstructImported<0x0068CF41u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x0068CF40u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
@@ -1399,7 +1399,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x00789960u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x00789C39u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00789C38u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CEndStatistic_Construct, 0x00789C40u);
+    startup::CallThis(S4R_CEndStatistic_Construct, reinterpret_cast<uintptr_t>(&game::CEndStatistic::s_instance));
     msvc6::AtExit(Destroy_004A4070);
     startup::ConstructImported<0x007937CDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007937CCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
@@ -1939,7 +1939,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x007B93C0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     game::S4R_StateList_Initialize();
     msvc6::AtExit(game::StateList::Clear);
-    startup::CallThis(S4R_CGameSettings_ctor, 0x007B8ED0u);
+    startup::CallThis(S4R_CGameSettings_ctor, reinterpret_cast<uintptr_t>(&game::CGameSettings::s_instance));
     msvc6::AtExit(Destroy_004EAB80);
     startup::ConstructImported<0x007B93EDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B93ECu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
