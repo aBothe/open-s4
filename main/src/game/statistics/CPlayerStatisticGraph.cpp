@@ -16,22 +16,28 @@
 namespace game::statistics {
 
 namespace {
-
+// BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
 /* 0x5C71E0: the float 1.0 */
-const uintptr_t kOneFloat = 0x005C71E0u;
-/* the factor 1/15 of the x scale (0x602A08; the same float as the one of the local graph) */
-const float &LabelColumnScale() { return GAME_VAR(const float, 0x00602A08u); }
+const float kOneFloat = 0x1.0000000000000p+0f;
+/* 0x602A08: the factor 1/15 of the x scale (the same float as the local graph) */
+const float kLabelColumnScale = 0x1.1111120000000p-4f;
+/* 0x602AE8: the image width of dialog 0x4B (299.0) */
+const float kPanel4BWidth = 0x1.2b00000000000p+8f;
+/* 0x602AEC: the image height of dialog 0x4B (179.0) */
+const float kPanel4BHeight = 0x1.6600000000000p+7f;
+/* 0x602BC4: the image width of dialog 0x1C */
+const float kPanel1CWidth = 0x1.2b00000000000p+8f;
+/* 0x602BC8: the image height of dialog 0x1C */
+const float kPanel1CHeight = 0x1.6600000000000p+7f;
+// END GENERATED FROM S4_Main.exe
 
-float FloatAt(uintptr_t address)
-{
-    return *reinterpret_cast<const float *>(address);
-}
+const float &LabelColumnScale() { return kLabelColumnScale; }
 
 /* the panel of dialog 0x4B (0x56A960 is its LineDDA callback, 0x569D50 its axis marks, 0x56AE30 its rescale): the label controls
  * 0x60D..0x60F with the value in 0x60B, the image 0x5EF, the floats 0x602AEC (height) and 0x602AE8 (width) */
 const CPlayerStatisticGraph::Panel &Layout4B()
 {
-    static const CPlayerStatisticGraph::Panel panel = {0x4B, 0x5EF, 0x006617BCu, 0x00602AECu, 0x00602AE8u, 0x60B,
+    static const CPlayerStatisticGraph::Panel panel = {0x4B, 0x5EF, 0x006617BCu, &kPanel4BHeight, &kPanel4BWidth, 0x60B,
                                                        reinterpret_cast<const void *>(&S4R_CPlayerStatisticGraph_PlotPoint4B)};
     return panel;
 }
@@ -40,7 +46,7 @@ const CPlayerStatisticGraph::Panel &Layout4B()
  * 0x602BC8 (height) and 0x602BC4 (width) */
 const CPlayerStatisticGraph::Panel &Layout1C()
 {
-    static const CPlayerStatisticGraph::Panel panel = {0x1C, 0x61B, 0x0066185Cu, 0x00602BC8u, 0x00602BC4u, 0x637,
+    static const CPlayerStatisticGraph::Panel panel = {0x1C, 0x61B, 0x0066185Cu, &kPanel1CHeight, &kPanel1CWidth, 0x637,
                                                        reinterpret_cast<const void *>(&S4R_CPlayerStatisticGraph_PlotPoint1C)};
     return panel;
 }
@@ -51,7 +57,7 @@ const CPlayerStatisticGraph::Panel &Layout1C()
  * The mode 0, 1 or 2 picks the texts of the three controls: the format 0x661570, then for mode 0 the literal 0x62CC10 and the text 0x39D;
  * for mode 1 the text 0x3A0 and 0x39F; for mode 2 the text 0x3A1 and 0x39E. Then labelColumn = 15 and xScale = scale * (1/15). Nothing else
  * happens when the mode is not 0, 1 or 2. */
-void CPlayerStatisticGraph::SetModeTexts(int dialog, int firstLabel, uintptr_t scaleAddr)
+void CPlayerStatisticGraph::SetModeTexts(int dialog, int firstLabel, const float *scale)
 {
     const char *const zeroText = game::GuiStrings::Zero();
     const char *const literal = game::GuiStrings::Space();
@@ -77,7 +83,7 @@ void CPlayerStatisticGraph::SetModeTexts(int dialog, int firstLabel, uintptr_t s
         return;
     }
     labelColumn = 15;
-    xScale = static_cast<float>(*reinterpret_cast<const float *>(scaleAddr) * LabelColumnScale());
+    xScale = static_cast<float>(*scale * LabelColumnScale());
 }
 
 void CPlayerStatisticGraph::Draw(const Panel &panel)
@@ -119,7 +125,7 @@ void CPlayerStatisticGraph::Draw(const Panel &panel)
                 curve.labelColumn = &labelColumn;
                 curve.xScale = &xScale;
                 curve.yScale = &yScale;
-                curve.height = reinterpret_cast<const float *>(panel.height);
+                curve.height = panel.height;
                 curve.plotProc = panel.plot;
                 curve.dialog = panel.dialog;
                 curve.labelCtrl = reinterpret_cast<const int32_t *>(panel.labels) + 3 * i;
@@ -161,7 +167,7 @@ void CPlayerStatisticGraph::PlotPoint(int32_t x, int32_t y, uint16_t colour)
 /* 0x569D50 and 0x56B530 (cdecl, no arguments; ret 0): the axis marks of the panel */
 void CPlayerStatisticGraph::DrawAxisMarks(const Panel &panel)
 {
-    CStatisticCurve::DrawAxisMarks(FloatAt(panel.width), FloatAt(panel.height), panel.plot);
+    CStatisticCurve::DrawAxisMarks(*panel.width, *panel.height, panel.plot);
 }
 
 /* 0x56AE30 and 0x56C4F0 (cdecl, no arguments; ret 0): the rescale redraw. The quotient (height - 1) / largest is computed on the x87
@@ -169,8 +175,8 @@ void CPlayerStatisticGraph::DrawAxisMarks(const Panel &panel)
  * is drawn again (the original calls the panel's Draw4B or Draw1C through 0x56A950 and 0x56C130). */
 void CPlayerStatisticGraph::RedrawRescaled(const Panel &panel)
 {
-    const float height = FloatAt(panel.height);
-    const float one = FloatAt(kOneFloat);
+    const float height = *panel.height;
+    const float one = kOneFloat;
     __asm__ __volatile__("flds %1\n\t"
                          "fsubs %2\n\t"
                          "fdivs %3\n\t"
@@ -203,14 +209,14 @@ void CC_CDECL S4R_CPlayerStatisticGraph_Draw1C()
 /* 0x56AE90: dialog 0x4B, the labels 0x60D..0x60F, the scale at 0x602AE8 */
 void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts4B()
 {
-    game::statistics::CPlayerStatisticGraph::Panel4B().SetModeTexts(0x4B, 0x60D, 0x00602AE8u);
+    game::statistics::CPlayerStatisticGraph::Panel4B().SetModeTexts(0x4B, 0x60D, &game::statistics::kPanel4BWidth);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x56C550: dialog 0x1C, the labels 0x639..0x63B, the scale at 0x602BC4 */
 void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts1C()
 {
-    game::statistics::CPlayerStatisticGraph::Panel1C().SetModeTexts(0x1C, 0x639, 0x00602BC4u);
+    game::statistics::CPlayerStatisticGraph::Panel1C().SetModeTexts(0x1C, 0x639, &game::statistics::kPanel1CWidth);
     S4R_NO_TAIL_JUMP();
 }
 

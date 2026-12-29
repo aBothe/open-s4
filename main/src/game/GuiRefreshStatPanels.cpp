@@ -19,6 +19,26 @@ using game::roles::buildings::CBarrackRole;
 using game::roles::buildings::CStorageBuildingRole;
 
 namespace {
+// BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
+/* 0x5FC368: the text control of each storage row (i = 0..9 of kStoragePairCount = 10) */
+const int32_t kStorageRowTextControlIds[10] = {
+    0x0653, 0x0654, 0x064C, 0x0655, 0x0656, 0x065D, 0x065E, 0x065F,
+    0x0660, 0x0661,
+};
+/* 0x5FC36C: the image control of each storage row (i = 0..9) */
+const int32_t kStorageRowImageControlIds[10] = {
+    0x064F, 0x0650, 0x064B, 0x0651, 0x0652, 0x0658, 0x0659, 0x065A,
+    0x065B, 0x065C,
+};
+/* 0x5F9898: the text control of each barracks row (slot 0..4 of BarracksRowOfKey) */
+const int32_t kBarracksRowTextControlIds[5] = {
+    0x0155, 0x0156, 0x014F, 0x0157, 0x015A,
+};
+/* 0x5F989C: the image control of each barracks row (slot 0..4) */
+const int32_t kBarracksRowImageControlIds[5] = {
+    0x0152, 0x0153, 0x014E, 0x0154, 0x0159,
+};
+// END GENERATED FROM S4_Main.exe
 
 /* ---- the constant strings and the flags ---- */
 
@@ -50,8 +70,8 @@ int32_t StoragePairAmount(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t
 
 /* the control rows of the pairs: 8 bytes each at 0x5FC368, the text control at +0 and the image control at +4 (the original reads the
    text control at esi-4 and the image control at esi, with esi = 0x5FC36C + 8 * row) */
-int32_t StorageRowTextCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005FC368u) + 8u * static_cast<uintptr_t>(i)); }
-int32_t StorageRowImageCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005FC36Cu) + 8u * static_cast<uintptr_t>(i)); }
+int32_t StorageRowTextCtrl(int i) { return kStorageRowTextControlIds[i]; }
+int32_t StorageRowImageCtrl(int i) { return kStorageRowImageControlIds[i]; }
 
 /* the tooltip texts of a key: 20-byte records at 0x5FC018 (the text id at +0 and the second text id at +4; the key times 20) */
 int32_t StorageTooltipText(int32_t key) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005FC018u) + 20u * static_cast<uintptr_t>(key)); }
@@ -100,8 +120,8 @@ constexpr int32_t kBarracksPendingSelectCtrl = 0x158;
 
 /* the table of five rows (0x5F9898): the text control at +0 and the image control at +4 of each 8-byte row */
 constexpr int kBarracksRowCount = 5;
-int32_t BarracksRowTextCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005F9898u) + 8u * static_cast<uintptr_t>(i)); }
-int32_t BarracksRowImageCtrl(int i) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005F989Cu) + 8u * static_cast<uintptr_t>(i)); }
+int32_t BarracksRowTextCtrl(int i) { return kBarracksRowTextControlIds[i]; }
+int32_t BarracksRowImageCtrl(int i) { return kBarracksRowImageControlIds[i]; }
 
 /* the five listed pairs at 0x794244: byte +0 is the key (slot 15 of the listed object, written by CBarrackRole::Slot22), byte +1 the
    amount (health) */

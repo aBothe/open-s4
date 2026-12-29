@@ -11,20 +11,33 @@
 #include "Win32Imports.h"
 
 namespace {
+// BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
+/* 0x5F9EF0: the controls of ferry values 0..4 (ShowFerryLabels(0, 5, ...)) */
+const int32_t kFerryLabelControlsFirst[5] = {
+    0x02DB, 0x02DC, 0x02DD, 0x02DE, 0x02DF,
+};
+/* 0x5F9EC8: the controls of ferry values 5..9 (ShowFerryLabels(5, 5, ...)) */
+const int32_t kFerryLabelControlsSecond[5] = {
+    0x02E0, 0x02E1, 0x02E2, 0x02E3, 0x02E7,
+};
+/* 0x5F9F18: the controls of ferry values 10..11 (ShowFerryLabels(10, 2, ...)) */
+const int32_t kFerryLabelControlsThird[2] = {
+    0x02E4, 0x02E5,
+};
+// END GENERATED FROM S4_Main.exe
 
 /* the row records of dialog 0x28 (0x794060): three pairs of dwords, (kind, value), 8 bytes each */
 int32_t *Dialog28Records() { return reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CVehicleInfo::s_instance) + 0x8u)); }
 
-/* the ferry values of dialog 0x2A: count values from index first, each shown as "%u" on the control of its table entry. The table
-   (0x5F9EF0, 0x5F9EC8 or 0x5F9F18) has one 8-byte entry per value: the control is the first dword of the entry. */
-void ShowFerryLabels(int first, int count, uintptr_t table)
+/* the ferry values of dialog 0x2A: count values from index first, each shown as "%u" on its control (controls[i] is the control
+   of value first + i; the tables are generated above). */
+void ShowFerryLabels(int first, int count, const int32_t *controls)
 {
     const uint32_t *const values = game::info::CFerryLoadInfo::Instance().values;
-    const int32_t *const controls = reinterpret_cast<const int32_t *>(table);
     char buf[0x100];
     for (int i = 0; i < count; ++i) {
         winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), values[first + i]);
-        engine::IGuiEngine::Current()->SetText(0x2A, controls[2 * i], buf);
+        engine::IGuiEngine::Current()->SetText(0x2A, controls[i], buf);
     }
 }
 
@@ -38,9 +51,9 @@ void CC_CDECL S4R_RefreshDialog2ALabels(void)
         return;
     resources::CTextManager *const texts = resources::CTextManager::Current();
     engine::IGuiEngine::Current()->SetText(0x2A, 0x2CB, texts->GetText(0x507));
-    ShowFerryLabels(0, 5, 0x005F9EF0u);
-    ShowFerryLabels(5, 5, 0x005F9EC8u);
-    ShowFerryLabels(10, 2, 0x005F9F18u);
+    ShowFerryLabels(0, 5, kFerryLabelControlsFirst);
+    ShowFerryLabels(5, 5, kFerryLabelControlsSecond);
+    ShowFerryLabels(10, 2, kFerryLabelControlsThird);
 }
 
 /* 0x52F130 (cdecl, no arguments; ret 0): the three rows of dialog 0x28. Nothing when the GUI engine does not exist. */

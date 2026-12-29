@@ -209,7 +209,17 @@ decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 decoder.detail = True
 decoder.skipdata = True
 code = bytes(dll_image[dll_text.VirtualAddress : dll_text.VirtualAddress + dll_text.Misc_VirtualSize])
-for instruction in decoder.disasm(code, dll_base + dll_text.VirtualAddress):
+def decode(code, address):
+    """the instructions of code, a few at a time: capstone would allocate all of them at once, about 2 GB here"""
+    offset, count = 0, 4096
+    while offset < len(code):
+        # the window holds more than count instructions of the longest kind (15 bytes), so none is cut off
+        for instruction in decoder.disasm(code[offset : offset + 16 * count], address + offset, count):
+            yield instruction
+            offset = instruction.address - address + instruction.size
+
+
+for instruction in decode(code, dll_base + dll_text.VirtualAddress):
     if instruction.id == 0:
         continue
     rva = instruction.address - dll_base

@@ -22,21 +22,61 @@
 #include "resources/CTextManager.hpp"
 
 namespace {
+// BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
+/* 0x5FEE38: the name control of each player row (row 0..7 of kRows = 8) */
+const int32_t kNameControlIds[8] = {
+    0x0ADB, 0x0ADC, 0x0ADD, 0x0ADE, 0x0ADF, 0x0AE0, 0x0AE1, 0x0AE2,
+};
+/* 0x5FEE58: the colour control of each player row (row 0..7) */
+const int32_t kColorControlIds[8] = {
+    0x0A79, 0x0A7A, 0x0A7B, 0x0A7C, 0x0A7D, 0x0A7E, 0x0A7F, 0x0A80,
+};
+/* 0x5FEE78: the team control of each player row (row 0..7) */
+const int32_t kTeamControlIds[8] = {
+    0x0A8B, 0x0A8C, 0x0A8D, 0x0A8E, 0x0A8F, 0x0A90, 0x0A91, 0x0A92,
+};
+/* 0x5FEE98: the race control of each player row (row 0..7) */
+const int32_t kRaceControlIds[8] = {
+    0x0A83, 0x0A84, 0x0A85, 0x0A86, 0x0A87, 0x0A88, 0x0A89, 0x0A8A,
+};
+/* 0x5FEEB8: the status control of each player row (row 0..7) */
+const int32_t kStatusControlIds[8] = {
+    0x0A93, 0x0A94, 0x0A95, 0x0A96, 0x0A97, 0x0A98, 0x0A99, 0x0A9A,
+};
+/* 0x5FEED8: the icon control of each kind (i = 0..7 of kIcons = 8; the exe loop runs 8 times) */
+const int32_t kIconControlIds[8] = {
+    0x0AD0, 0x0AD1, 0x0AD2, 0x0AD3, 0x0AD4, 0x0AD5, 0x0ADA, 0x0001,
+};
+/* 0x5FED04: the statistic grid, int[8][7] flattened: row * 7 + column */
+const int32_t kStatisticCellControlIds[56] = {
+    0x0A9B, 0x0AA3, 0x0AAB, 0x0AB3, 0x0ABB, 0x0AC3, 0x0AE3, 0x0A9C,
+    0x0AA4, 0x0AAC, 0x0AB4, 0x0ABC, 0x0AC4, 0x0AE4, 0x0A9D, 0x0AA5,
+    0x0AAD, 0x0AB5, 0x0ABD, 0x0AC5, 0x0AE5, 0x0A9E, 0x0AA6, 0x0AAE,
+    0x0AB6, 0x0ABE, 0x0AC6, 0x0AE6, 0x0A9F, 0x0AA7, 0x0AAF, 0x0AB7,
+    0x0ABF, 0x0AC7, 0x0AE7, 0x0AA0, 0x0AA8, 0x0AB0, 0x0AB8, 0x0AC0,
+    0x0AC8, 0x0AE8, 0x0AA1, 0x0AA9, 0x0AB1, 0x0AB9, 0x0AC1, 0x0AC9,
+    0x0AE9, 0x0AA2, 0x0AAA, 0x0AB2, 0x0ABA, 0x0AC2, 0x0ACA, 0x0AEA,
+};
+/* 0x5FECE8 + 32 * player for players 3..8: the control hidden with rows 3..8 (inside the grid, kept as the original) */
+const int32_t kHiddenOverlapControlIds[6] = {
+    0x0AB5, 0x0ABE, 0x0AC7, 0x0AE8, 0x0AA2, 0x0002,
+};
+// END GENERATED FROM S4_Main.exe
 
 const int kDialog = 0x16;   /* the dialog of the clock and the player table */
 const int kRows = 8;        /* rows of the table: players 1..8, row = player - 1 */
 const int kColumns = 7;     /* statistic columns: the kinds of the kind table; the grid is int[8][7] */
 const int kIcons = 8;       /* icon controls, one per kind of the kind table */
 
-/* the per-row control ids: tables of 8 ints (0x20 bytes apart) */
-int NameCtrl(int row) { return GAME_VAR(int, 0x005FEE38u + 4u * row); }
-int ColorCtrl(int row) { return GAME_VAR(int, 0x005FEE58u + 4u * row); }
-int TeamCtrl(int row) { return GAME_VAR(int, 0x005FEE78u + 4u * row); }
-int RaceCtrl(int row) { return GAME_VAR(int, 0x005FEE98u + 4u * row); }
-int StatusCtrl(int row) { return GAME_VAR(int, 0x005FEEB8u + 4u * row); }
-int IconCtrl(int i) { return GAME_VAR(int, 0x005FEED8u + 4u * i); }
-/* the statistic grid: int[8][7] (rows of 28 bytes) */
-int GridCell(int row, int col) { return GAME_VAR(int, 0x005FED04u + 4u * (row * kColumns + col)); }
+/* the per-row control ids (the tables are generated above) */
+int NameCtrl(int row) { return kNameControlIds[row]; }
+int ColorCtrl(int row) { return kColorControlIds[row]; }
+int TeamCtrl(int row) { return kTeamControlIds[row]; }
+int RaceCtrl(int row) { return kRaceControlIds[row]; }
+int StatusCtrl(int row) { return kStatusControlIds[row]; }
+int IconCtrl(int i) { return kIconControlIds[i]; }
+/* the statistic grid: int[8][7] (rows of 28 bytes), flattened in kStatisticCellControlIds */
+int GridCell(int row, int col) { return kStatisticCellControlIds[row * kColumns + col]; }
 /* the images of the colour, team and race values */
 int ColorImage(int value) { return GAME_VAR(int, 0x005FEDE4u + 4u * value); }
 int TeamImage(int value) { return GAME_VAR(int, 0x005FEE00u + 4u * value); }
@@ -54,8 +94,8 @@ game::CEndStatistic &Stat() { return game::CEndStatistic::Instance(); }
 /* 0x5FDC58: the float that scales the game time in seconds to the clock (name is a guess from its use) */
 const float &ClockScaleFactor() { static const float value = 0x1.0624de0000000p-10f; /* 0.001000000047 */ return value; }
 
-/* 0x5FECE8: the int the original also hides with each row 3..8 (32-byte stride; a quirk kept as it is) */
-int &GridOverlapWord(int player) { return GAME_VAR(int, 0x005FECE8u + 32u * static_cast<uint32_t>(player)); }
+/* the int the original also hides with each row 3..8 (a 32-byte stride from 0x5FECE8, inside the grid; a quirk kept as it is) */
+int GridOverlapWord(int player) { return kHiddenOverlapControlIds[player - 3]; }
 
 /* 0x542FB0 (cdecl, one argument: the kind; returns the image id of the icon) */
 int32_t IconImage(int32_t kind) { return S4R_CStateMD2Briefing_TextIdOf(kind); }

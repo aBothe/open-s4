@@ -24,14 +24,28 @@
 namespace game::statistics {
 
 namespace {
+// BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
+/* 0x661570: the title text of both panels */
+const char kTitleText[] = "0";
+/* 0x66149C: the second title text of dialog 0x1C */
+const char kSecondTitleText[] = "%";
+/* 0x6617B4: the label rows of dialog 0x4B, 8 rows of three dwords (12 bytes) */
+const int32_t kLabelRows4B[24] = {
+    0x05FB, 0x05F3, 0x0603, 0x05FC, 0x05F4, 0x0604, 0x05FD, 0x05F5,
+    0x0605, 0x05FE, 0x05F6, 0x0606, 0x05FF, 0x05F7, 0x0607, 0x0600,
+    0x05F8, 0x0608, 0x0601, 0x05F9, 0x0609, 0x0602, 0x05FA, 0x060A,
+};
+/* 0x661854: the label rows of dialog 0x1C, 8 rows of three dwords (12 bytes) */
+const int32_t kLabelRows1C[24] = {
+    0x0627, 0x061F, 0x062F, 0x0628, 0x0620, 0x0630, 0x0629, 0x0621,
+    0x0631, 0x062A, 0x0622, 0x0632, 0x062B, 0x0623, 0x0633, 0x062C,
+    0x0624, 0x0634, 0x062D, 0x0625, 0x0635, 0x062E, 0x0626, 0x0636,
+};
+// END GENERATED FROM S4_Main.exe
 
-/* 0x661570: the title text of both panels; 0x66149C: the second title text of dialog 0x1C */
-const uintptr_t kTitleText = 0x00661570u;
-const uintptr_t kSecondTitleText = 0x0066149Cu;
 const uintptr_t kNameCopy = 0x0056ACF0u;
 
 constexpr uintptr_t kRecordPlayer = 0x14;
-constexpr uintptr_t kRowStride = 12;
 constexpr int kRowCount = 8;
 constexpr int kTextSize = 0x100;
 
@@ -55,8 +69,9 @@ void ConvertName(uintptr_t record, char (&text)[kTextSize])
     name.ReleaseShared();
 }
 
-/* the rows of the legend; the title texts are already set. labelBase is the control table of the panel, pairBase its image pairs */
-void RefreshRows(CPlayerStatisticGraph &graph, int dialog, uintptr_t labelBase, uintptr_t pairBase)
+/* the rows of the legend; the title texts are already set. labelRows is the generated control table of the panel (three ids per
+   row), pairBase its image pairs (exe data, not yet generated) */
+void RefreshRows(CPlayerStatisticGraph &graph, int dialog, const int32_t *labelRows, uintptr_t pairBase)
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
 
@@ -82,12 +97,12 @@ void RefreshRows(CPlayerStatisticGraph &graph, int dialog, uintptr_t labelBase, 
             ConvertName(recordAddr, text);
             const int32_t row = graph.playerCount;
             graph.players[row] = i;
-            const uintptr_t rowAddr = labelBase + kRowStride * static_cast<uintptr_t>(row);
-            gui->SetText(dialog, ReadInt(rowAddr), text);
-            gui->SetImages(dialog, ReadInt(rowAddr + 4), ReadInt(pairBase + 8 * player + 4), ReadInt(pairBase + 8 * player));
-            gui->SetControlVisibility(dialog, ReadInt(rowAddr), true);
-            gui->SetControlVisibility(dialog, ReadInt(rowAddr + 4), true);
-            gui->SetControlVisibility(dialog, ReadInt(rowAddr + 8), true);
+            const int32_t *const rowAddr = labelRows + 3 * row;
+            gui->SetText(dialog, rowAddr[0], text);
+            gui->SetImages(dialog, rowAddr[1], ReadInt(pairBase + 8 * player + 4), ReadInt(pairBase + 8 * player));
+            gui->SetControlVisibility(dialog, rowAddr[0], true);
+            gui->SetControlVisibility(dialog, rowAddr[1], true);
+            gui->SetControlVisibility(dialog, rowAddr[2], true);
             ++graph.playerCount;
         } else {
             /* single player: the last (count - hidden) players are skipped; the row is the player's own index i - 1 */
@@ -97,24 +112,24 @@ void RefreshRows(CPlayerStatisticGraph &graph, int dialog, uintptr_t labelBase, 
             ++graph.playerCount;
             const uintptr_t player = static_cast<uintptr_t>(ReadInt(recordAddr + kRecordPlayer));
             ConvertName(recordAddr, text);
-            const uintptr_t rowAddr = labelBase + kRowStride * static_cast<uintptr_t>(i - 1);
-            gui->SetText(dialog, ReadInt(rowAddr), text);
-            gui->SetImages(dialog, ReadInt(rowAddr + 4), ReadInt(pairBase + 8 * player + 4), ReadInt(pairBase + 8 * player));
-            gui->SetControlVisibility(dialog, ReadInt(rowAddr), true);
-            gui->SetControlVisibility(dialog, ReadInt(rowAddr + 4), true);
-            gui->SetControlVisibility(dialog, ReadInt(rowAddr + 8), true);
+            const int32_t *const rowAddr = labelRows + 3 * (i - 1);
+            gui->SetText(dialog, rowAddr[0], text);
+            gui->SetImages(dialog, rowAddr[1], ReadInt(pairBase + 8 * player + 4), ReadInt(pairBase + 8 * player));
+            gui->SetControlVisibility(dialog, rowAddr[0], true);
+            gui->SetControlVisibility(dialog, rowAddr[1], true);
+            gui->SetControlVisibility(dialog, rowAddr[2], true);
         }
     }
 
     /* the rows that have a player are selected, the others hidden */
     for (int k = 0; k < kRowCount; ++k) {
-        const uintptr_t rowAddr = labelBase + kRowStride * static_cast<uintptr_t>(k);
+        const int32_t *const rowAddr = labelRows + 3 * k;
         if (k < graph.playerCount) {
-            gui->SelectControl(dialog, ReadInt(rowAddr + 4), true);
+            gui->SelectControl(dialog, rowAddr[1], true);
         } else {
-            gui->SetControlVisibility(dialog, ReadInt(rowAddr), false);
-            gui->SetControlVisibility(dialog, ReadInt(rowAddr + 4), false);
-            gui->SetControlVisibility(dialog, ReadInt(rowAddr + 8), false);
+            gui->SetControlVisibility(dialog, rowAddr[0], false);
+            gui->SetControlVisibility(dialog, rowAddr[1], false);
+            gui->SetControlVisibility(dialog, rowAddr[2], false);
         }
     }
 }
@@ -124,8 +139,8 @@ void RefreshLegend4B()
 {
     if (resources::CTextManager::Current() == nullptr)
         return;
-    engine::IGuiEngine::Current()->SetText(0x4B, 0x60C, reinterpret_cast<const char *>(kTitleText));
-    RefreshRows(CPlayerStatisticGraph::Panel4B(), 0x4B, 0x006617B4u, 0x00661814u);
+    engine::IGuiEngine::Current()->SetText(0x4B, 0x60C, kTitleText);
+    RefreshRows(CPlayerStatisticGraph::Panel4B(), 0x4B, kLabelRows4B, 0x00661814u);
 }
 
 /* 0x56C170: dialog 0x1C, the titles on controls 0x638 and 0x63C */
@@ -134,9 +149,9 @@ void RefreshLegend1C()
     if (resources::CTextManager::Current() == nullptr)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SetText(0x1C, 0x638, reinterpret_cast<const char *>(kTitleText));
-    gui->SetText(0x1C, 0x63C, reinterpret_cast<const char *>(kSecondTitleText));
-    RefreshRows(CPlayerStatisticGraph::Panel1C(), 0x1C, 0x00661854u, 0x006618B4u);
+    gui->SetText(0x1C, 0x638, kTitleText);
+    gui->SetText(0x1C, 0x63C, kSecondTitleText);
+    RefreshRows(CPlayerStatisticGraph::Panel1C(), 0x1C, kLabelRows1C, 0x006618B4u);
 }
 
 } /* namespace */

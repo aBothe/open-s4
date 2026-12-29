@@ -14,6 +14,18 @@
 #include "game/roles/settlers/CDonkeyRole.hpp"
 
 namespace {
+// BEGIN GENERATED FROM S4_Main.exe (pefile, tools not in repo)
+/* 0x5FCAA4: the text control of each goods entry (i = 0..14 of kGoodsCount = 15; the goods table ends at 0x79434C) */
+const int32_t kGoodsTextControlIds[15] = {
+    0x06B6, 0x06B7, 0x06B8, 0x06B9, 0x06BA, 0x06BB, 0x06BC, 0x06BD,
+    0x06BE, 0x06BF, 0x06C0, 0x06C1, 0x06C2, 0x06C3, 0x06C4,
+};
+/* 0x5FCAA8: the image control of each goods entry (i = 0..14) */
+const int32_t kGoodsImageControlIds[15] = {
+    0x06C6, 0x06C7, 0x06C8, 0x06C9, 0x06CA, 0x06CB, 0x06CC, 0x06CD,
+    0x06CE, 0x06CF, 0x06D0, 0x06D1, 0x06D2, 0x06D3, 0x06D4,
+};
+// END GENERATED FROM S4_Main.exe
 
 /* the dialog of the panel */
 const int kDialog29 = 0x29;
@@ -33,9 +45,9 @@ int32_t GoodsKind(int i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>
 int32_t GoodsCurrent(int i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0x8u) + 12u * static_cast<uint32_t>(i) + 4u); }
 int32_t GoodsMaximum(int i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0x8u) + 12u * static_cast<uint32_t>(i) + 8u); }
 
-/* the controls of the entries: 8-byte pairs from 0x5FCAA4 (the text control, first dword) and 0x5FCAA8 (the image control) */
-int32_t TextControl(int i) { return GAME_VAR(int32_t, 0x005FCAA4u + 8u * static_cast<uint32_t>(i)); }
-int32_t ImageControl(int i) { return GAME_VAR(int32_t, 0x005FCAA8u + 8u * static_cast<uint32_t>(i)); }
+/* the controls of the entries (the tables are generated above) */
+int32_t TextControl(int i) { return kGoodsTextControlIds[i]; }
+int32_t ImageControl(int i) { return kGoodsImageControlIds[i]; }
 
 /* the per-kind tooltip texts (20 bytes per kind): the dword at 0x5FC754 and the dword at 0x5FC758 */
 int32_t TooltipText(int32_t kind) { return GAME_VAR(int32_t, 0x005FC754u + 20u * static_cast<uint32_t>(kind)); }

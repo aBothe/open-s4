@@ -32,8 +32,8 @@ public:
         int        dialog;
         int        image;       /* the owner image control */
         uintptr_t  labels;      /* label controls, three ints per curve, the first is used */
-        uintptr_t  height;      /* the image height, a float (179.0) */
-        uintptr_t  width;       /* the image width, a float (299.0) */
+        const float *height;      /* the image height, a float (179.0) */
+        const float *width;       /* the image width, a float (299.0) */
         int        valueCtrl;   /* the control that shows the rescaled largest value (the label before the first one) */
         const void *plot;       /* the LineDDA callback of the panel */
     };
@@ -61,7 +61,7 @@ public:
     /* the mode texts of a panel (0x56AE90 for dialog 0x4B and 0x56C550 for dialog 0x1C; cdecl, no arguments; ret 0). dialog and firstLabel
      * are the dialog and its first of three text controls; scaleAddr is the address of the float that is multiplied by the float at
      * 0x602A08 for xScale. The three texts are the format (0x661570), the literal at 0x62CC10 and the text of the mode (see the .cpp). */
-    void SetModeTexts(int dialog, int firstLabel, uintptr_t scaleAddr);
+    void SetModeTexts(int dialog, int firstLabel, const float *scale);
 
     /* 0x56C680 (cdecl; msg, wParam, lParam; returns al, true unless the event engine is missing): the message procedure of the
        statistic panel dialog 0x1C, on Panel1C(). See CPlayerStatisticGraph_MessageProc1C.cpp. */
