@@ -1,48 +1,60 @@
 /* game/ecosector/supply/SupplyPriorityVars.hpp - SupplyPriorityVars: the 35 variables of the section BUILDINGSUPPLYPRIORITY, by their
-   key <GOOD>_<BUILDING> (addresses and keys from their static initializers) */
+   key <GOOD>_<BUILDING> (keys from their static initializers;
+   in the original each variable is a global of its own) */
 #ifndef S4R_SUPPLYPRIORITYVARS_HPP
 #define S4R_SUPPLYPRIORITYVARS_HPP
 
 #include "game/ecosector/supply/CSupplyPriorityVar.hpp"
+#include "game/ecosector/supply/SupplyPriorityVariable.hpp"
 
 namespace game::ecosector::supply {
 
 struct SupplyPriorityVars {
-    static const CSupplyPriorityVar &BreadCoalmine() { return GAME_VAR(CSupplyPriorityVar, 0x007795B0u); }
-    static const CSupplyPriorityVar &BreadGoldmine() { return GAME_VAR(CSupplyPriorityVar, 0x00779618u); }
-    static const CSupplyPriorityVar &BreadIronmine() { return GAME_VAR(CSupplyPriorityVar, 0x00779738u); }
-    static const CSupplyPriorityVar &BreadStonemine() { return GAME_VAR(CSupplyPriorityVar, 0x00779798u); }
-    static const CSupplyPriorityVar &BreadSulfurmine() { return GAME_VAR(CSupplyPriorityVar, 0x007796B8u); }
-    static const CSupplyPriorityVar &CoalAmmomakerhut() { return GAME_VAR(CSupplyPriorityVar, 0x007797B8u); }
-    static const CSupplyPriorityVar &CoalGoldmelt() { return GAME_VAR(CSupplyPriorityVar, 0x007793F0u); }
-    static const CSupplyPriorityVar &CoalIronmelt() { return GAME_VAR(CSupplyPriorityVar, 0x007795D8u); }
-    static const CSupplyPriorityVar &CoalToolsmith() { return GAME_VAR(CSupplyPriorityVar, 0x00779430u); }
-    static const CSupplyPriorityVar &CoalWeaponsmith() { return GAME_VAR(CSupplyPriorityVar, 0x00779818u); }
-    static const CSupplyPriorityVar &FishCoalmine() { return GAME_VAR(CSupplyPriorityVar, 0x007797D8u); }
-    static const CSupplyPriorityVar &FishGoldmine() { return GAME_VAR(CSupplyPriorityVar, 0x00779490u); }
-    static const CSupplyPriorityVar &FishIronmine() { return GAME_VAR(CSupplyPriorityVar, 0x007794B0u); }
-    static const CSupplyPriorityVar &FishStonemine() { return GAME_VAR(CSupplyPriorityVar, 0x00779658u); }
-    static const CSupplyPriorityVar &FishSulfurmine() { return GAME_VAR(CSupplyPriorityVar, 0x007797F8u); }
-    static const CSupplyPriorityVar &GrainAnimalranch() { return GAME_VAR(CSupplyPriorityVar, 0x00779590u); }
-    static const CSupplyPriorityVar &GrainDonkeyfarm() { return GAME_VAR(CSupplyPriorityVar, 0x00779450u); }
-    static const CSupplyPriorityVar &GrainMill() { return GAME_VAR(CSupplyPriorityVar, 0x00779638u); }
-    static const CSupplyPriorityVar &IronbarShipyard() { return GAME_VAR(CSupplyPriorityVar, 0x007794D0u); }
-    static const CSupplyPriorityVar &IronbarToolsmith() { return GAME_VAR(CSupplyPriorityVar, 0x00779550u); }
-    static const CSupplyPriorityVar &IronbarVehiclehall() { return GAME_VAR(CSupplyPriorityVar, 0x007795F8u); }
-    static const CSupplyPriorityVar &IronbarWeaponsmith() { return GAME_VAR(CSupplyPriorityVar, 0x00779470u); }
-    static const CSupplyPriorityVar &LogAmmomakerhut() { return GAME_VAR(CSupplyPriorityVar, 0x00779410u); }
-    static const CSupplyPriorityVar &LogCharcoalmaker() { return GAME_VAR(CSupplyPriorityVar, 0x00779838u); }
-    static const CSupplyPriorityVar &LogSawmill() { return GAME_VAR(CSupplyPriorityVar, 0x00779758u); }
-    static const CSupplyPriorityVar &MeatCoalmine() { return GAME_VAR(CSupplyPriorityVar, 0x00779718u); }
-    static const CSupplyPriorityVar &MeatGoldmine() { return GAME_VAR(CSupplyPriorityVar, 0x00779530u); }
-    static const CSupplyPriorityVar &MeatIronmine() { return GAME_VAR(CSupplyPriorityVar, 0x00779778u); }
-    static const CSupplyPriorityVar &MeatStonemine() { return GAME_VAR(CSupplyPriorityVar, 0x007796D8u); }
-    static const CSupplyPriorityVar &MeatSulfurmine() { return GAME_VAR(CSupplyPriorityVar, 0x00779698u); }
-    static const CSupplyPriorityVar &WaterAnimalfarm() { return GAME_VAR(CSupplyPriorityVar, 0x007796F8u); }
-    static const CSupplyPriorityVar &WaterBakery() { return GAME_VAR(CSupplyPriorityVar, 0x007794F0u); }
-    static const CSupplyPriorityVar &WaterDonkeyfarm() { return GAME_VAR(CSupplyPriorityVar, 0x00779570u); }
-    static const CSupplyPriorityVar &WaterMeadmakerhut() { return GAME_VAR(CSupplyPriorityVar, 0x00779678u); }
-    static const CSupplyPriorityVar &WaterTequilamakehut() { return GAME_VAR(CSupplyPriorityVar, 0x00779510u); }
+    static CSupplyPriorityVar &At(SupplyPriorityVariable variable)
+    {
+        return reinterpret_cast<CSupplyPriorityVar *>(storage_)[static_cast<uint32_t>(variable)];
+    }
+
+    static const CSupplyPriorityVar &BreadCoalmine() { return At(SupplyPriorityVariable::BreadCoalmine); }
+    static const CSupplyPriorityVar &BreadGoldmine() { return At(SupplyPriorityVariable::BreadGoldmine); }
+    static const CSupplyPriorityVar &BreadIronmine() { return At(SupplyPriorityVariable::BreadIronmine); }
+    static const CSupplyPriorityVar &BreadStonemine() { return At(SupplyPriorityVariable::BreadStonemine); }
+    static const CSupplyPriorityVar &BreadSulfurmine() { return At(SupplyPriorityVariable::BreadSulfurmine); }
+    static const CSupplyPriorityVar &CoalAmmomakerhut() { return At(SupplyPriorityVariable::CoalAmmomakerhut); }
+    static const CSupplyPriorityVar &CoalGoldmelt() { return At(SupplyPriorityVariable::CoalGoldmelt); }
+    static const CSupplyPriorityVar &CoalIronmelt() { return At(SupplyPriorityVariable::CoalIronmelt); }
+    static const CSupplyPriorityVar &CoalToolsmith() { return At(SupplyPriorityVariable::CoalToolsmith); }
+    static const CSupplyPriorityVar &CoalWeaponsmith() { return At(SupplyPriorityVariable::CoalWeaponsmith); }
+    static const CSupplyPriorityVar &FishCoalmine() { return At(SupplyPriorityVariable::FishCoalmine); }
+    static const CSupplyPriorityVar &FishGoldmine() { return At(SupplyPriorityVariable::FishGoldmine); }
+    static const CSupplyPriorityVar &FishIronmine() { return At(SupplyPriorityVariable::FishIronmine); }
+    static const CSupplyPriorityVar &FishStonemine() { return At(SupplyPriorityVariable::FishStonemine); }
+    static const CSupplyPriorityVar &FishSulfurmine() { return At(SupplyPriorityVariable::FishSulfurmine); }
+    static const CSupplyPriorityVar &GrainAnimalranch() { return At(SupplyPriorityVariable::GrainAnimalranch); }
+    static const CSupplyPriorityVar &GrainDonkeyfarm() { return At(SupplyPriorityVariable::GrainDonkeyfarm); }
+    static const CSupplyPriorityVar &GrainMill() { return At(SupplyPriorityVariable::GrainMill); }
+    static const CSupplyPriorityVar &IronbarShipyard() { return At(SupplyPriorityVariable::IronbarShipyard); }
+    static const CSupplyPriorityVar &IronbarToolsmith() { return At(SupplyPriorityVariable::IronbarToolsmith); }
+    static const CSupplyPriorityVar &IronbarVehiclehall() { return At(SupplyPriorityVariable::IronbarVehiclehall); }
+    static const CSupplyPriorityVar &IronbarWeaponsmith() { return At(SupplyPriorityVariable::IronbarWeaponsmith); }
+    static const CSupplyPriorityVar &LogAmmomakerhut() { return At(SupplyPriorityVariable::LogAmmomakerhut); }
+    static const CSupplyPriorityVar &LogCharcoalmaker() { return At(SupplyPriorityVariable::LogCharcoalmaker); }
+    static const CSupplyPriorityVar &LogSawmill() { return At(SupplyPriorityVariable::LogSawmill); }
+    static const CSupplyPriorityVar &MeatCoalmine() { return At(SupplyPriorityVariable::MeatCoalmine); }
+    static const CSupplyPriorityVar &MeatGoldmine() { return At(SupplyPriorityVariable::MeatGoldmine); }
+    static const CSupplyPriorityVar &MeatIronmine() { return At(SupplyPriorityVariable::MeatIronmine); }
+    static const CSupplyPriorityVar &MeatStonemine() { return At(SupplyPriorityVariable::MeatStonemine); }
+    static const CSupplyPriorityVar &MeatSulfurmine() { return At(SupplyPriorityVariable::MeatSulfurmine); }
+    static const CSupplyPriorityVar &WaterAnimalfarm() { return At(SupplyPriorityVariable::WaterAnimalfarm); }
+    static const CSupplyPriorityVar &WaterBakery() { return At(SupplyPriorityVariable::WaterBakery); }
+    static const CSupplyPriorityVar &WaterDonkeyfarm() { return At(SupplyPriorityVariable::WaterDonkeyfarm); }
+    static const CSupplyPriorityVar &WaterMeadmakerhut() { return At(SupplyPriorityVariable::WaterMeadmakerhut); }
+    static const CSupplyPriorityVar &WaterTequilamakehut() { return At(SupplyPriorityVariable::WaterTequilamakehut); }
+
+private:
+    static_assert(sizeof(CSupplyPriorityVar) == 0x20, "CSupplyPriorityVar is 0x20 bytes");
+    alignas(4) static inline uint8_t storage_[sizeof(CSupplyPriorityVar) *
+                                             static_cast<uint32_t>(SupplyPriorityVariable::Count)] = {};
 };
 
 }

@@ -311,6 +311,45 @@ MOVED = {0x795938: "reinterpret_cast<uintptr_t>(&game::statistics::CStatistic::s
          0x794AF0: "reinterpret_cast<uintptr_t>(&game::info::CBuildingSiteInfo::s_instance)",
          0x794B18: "reinterpret_cast<uintptr_t>(&game::info::CPortGoodsTradeBarInfo::s_instance)",
          0x794B58: "reinterpret_cast<uintptr_t>(&game::info::CGroupSideBarInfo::s_instance)"}
+for address, name in sorted({
+    0x7793F0: "CoalGoldmelt",
+    0x779410: "LogAmmomakerhut",
+    0x779430: "CoalToolsmith",
+    0x779450: "GrainDonkeyfarm",
+    0x779470: "IronbarWeaponsmith",
+    0x779490: "FishGoldmine",
+    0x7794B0: "FishIronmine",
+    0x7794D0: "IronbarShipyard",
+    0x7794F0: "WaterBakery",
+    0x779510: "WaterTequilamakehut",
+    0x779530: "MeatGoldmine",
+    0x779550: "IronbarToolsmith",
+    0x779570: "WaterDonkeyfarm",
+    0x779590: "GrainAnimalranch",
+    0x7795B0: "BreadCoalmine",
+    0x7795D8: "CoalIronmelt",
+    0x7795F8: "IronbarVehiclehall",
+    0x779618: "BreadGoldmine",
+    0x779638: "GrainMill",
+    0x779658: "FishStonemine",
+    0x779678: "WaterMeadmakerhut",
+    0x779698: "MeatSulfurmine",
+    0x7796B8: "BreadSulfurmine",
+    0x7796D8: "MeatStonemine",
+    0x7796F8: "WaterAnimalfarm",
+    0x779718: "MeatCoalmine",
+    0x779738: "BreadIronmine",
+    0x779758: "LogSawmill",
+    0x779778: "MeatIronmine",
+    0x779798: "BreadStonemine",
+    0x7797B8: "CoalAmmomakerhut",
+    0x7797D8: "FishCoalmine",
+    0x7797F8: "FishSulfurmine",
+    0x779818: "CoalWeaponsmith",
+    0x779838: "LogCharcoalmaker",
+}.items()):
+    MOVED[address] = ("reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At("
+                      "game::ecosector::supply::SupplyPriorityVariable::%s))" % name)
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

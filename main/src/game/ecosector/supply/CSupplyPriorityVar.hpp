@@ -6,6 +6,7 @@
 
 #include "config/CConfigVar.hpp"
 #include "game/RaceKind.hpp"
+#include "game/ecosector/supply/SupplyPriorityVariable.hpp"
 
 #define VTBL_CSupplyPriorityVar ((const void *)0x005D68E0u)
 
@@ -23,7 +24,7 @@ struct CSupplyPriorityVar : config::CConfigVar {
     int For(game::RaceKind tribe) const { return m_byTribe[static_cast<int>(tribe)]; }
 
     /* 0x48B720 .. 0x48C2F0 (cdecl, no arguments; plain ret; eax is the object): the static initializer of one variable. Each
-       constructs the global at its address with its key and returns it. The keys are the original strings at 0x64EF14 .. 0x64F040;
+       constructs one variable with its key and returns it. The keys are the original strings at 0x64EF14 .. 0x64F040;
        the section is the one at 0x64EDE0. */
     static CSupplyPriorityVar *InitLogCharcoalmaker();   /* 0x48B870 */
     static CSupplyPriorityVar *InitLogSawmill();          /* 0x48B8E0 */
@@ -74,7 +75,7 @@ struct CSupplyPriorityVar : config::CConfigVar {
 
 private:
     /* constructs the variable in the global at address; the shared int and the five tribe ints as the constructor takes them */
-    static CSupplyPriorityVar *Place(uint32_t address, const char *key, int shared, int byTribe0, int byTribe1, int byTribe2,
+    static CSupplyPriorityVar *Place(SupplyPriorityVariable variable, const char *key, int shared, int byTribe0, int byTribe1, int byTribe2,
         int byTribe3, int byTribe4);
 };
 
