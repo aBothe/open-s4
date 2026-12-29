@@ -300,7 +300,7 @@ void CAIResourceMap::Init()
     CAIResourceMap::CursorX() = 0;
     CAIResourceMap::CursorY() = 0;
 
-    uint32_t *table = reinterpret_cast<uint32_t *>(0x007DA928u);
+    uint32_t *table = reinterpret_cast<uint32_t *>(CAIResourceMap::State().blockRecords);
     for (int i = 0; i < 0xAD40; ++i)
         table[i] = 0;
 

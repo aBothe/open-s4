@@ -17,6 +17,7 @@
 #ifndef S4R_CAIRESOURCEMAP_HPP
 #define S4R_CAIRESOURCEMAP_HPP
 
+#include "game/ai/CAIResourceMapState.hpp"
 #include "msvc6.h"
 
 namespace game::ai {
@@ -57,9 +58,11 @@ public:
      * count are stored in 0x805E2C and 0x805EB4. Static. */
     static int32_t CountAtOrAbove(int32_t threshold);
 
+    static CAIResourceMapState &State() { static CAIResourceMapState state{}; return state; } /* 0x7DA8D8 */
+
     /* the globals of the map above, as accessors (the names are guesses from their use, see the header comment) */
     /* 0x805E3C: the block count n (int32; the cell-weight move reads it as its column limit) */
-    static int32_t &BlockCount() { return GAME_VAR(int32_t, 0x00805E3Cu); }
+    static int32_t &BlockCount() { return State().blockCount; }
     /* 0x805E2C: the cached threshold of CountAtOrAbove, -1 when none (int32) */
     static int32_t &CachedThreshold()
     {
@@ -67,11 +70,11 @@ public:
         return value;
     }
     /* 0x805EB4: the cached count of CountAtOrAbove for CachedThreshold (int32) */
-    static int32_t &CachedCount() { return GAME_VAR(int32_t, 0x00805EB4u); }
+    static int32_t &CachedCount() { return State().cachedCount; }
     /* 0x805E74 + 4 * i: the bucket limits of the histogram (16 dwords; SetupConstants sets 7, and 1, 2, 3, 4 at entries 1, 4, 9, 2) */
-    static uint32_t &BucketLimit(uint32_t i) { return GAME_VAR(uint32_t, 0x00805E74u + 4 * i); }
+    static uint32_t &BucketLimit(uint32_t i) { return State().bucketLimits[i]; }
     /* 0x805EC0: the ready flag (1 after Init, 0 after Stop) */
-    static uint32_t &ReadyFlag() { return GAME_VAR(uint32_t, 0x00805EC0u); }
+    static uint32_t &ReadyFlag() { return State().readyFlag; }
     /* 0x805E28: the run count of StepCursor (int32 readers; Init stores it as uint32) */
     static int32_t &StepCount()
     {
@@ -79,16 +82,16 @@ public:
         return value;
     }
     /* 0x805EBC and 0x805EB8: the StepCursor position x and y (int32 readers) */
-    static int32_t &CursorX() { return GAME_VAR(int32_t, 0x00805EBCu); }
-    static int32_t &CursorY() { return GAME_VAR(int32_t, 0x00805EB8u); }
+    static int32_t &CursorX() { return State().cursorX; }
+    static int32_t &CursorY() { return State().cursorY; }
     /* 0x7DA91C: the copy of the map width that Init stores (int32) */
-    static int32_t &WidthCopy() { return GAME_VAR(int32_t, 0x007DA91Cu); }
+    static int32_t &WidthCopy() { return State().widthCopy; }
     /* 0x7DA918: a word that Init clears; its use is not known */
-    static uint16_t &ClearedWord() { return GAME_VAR(uint16_t, 0x007DA918u); }
+    static uint16_t &ClearedWord() { return State().clearedWord; }
     /* 0x7DA8D8 + row: the row flag bytes (set by MarkBlock, read and cleared by CountAtOrAbove; the row is the block row) */
-    static uint8_t &RowFlag(uint32_t row) { return reinterpret_cast<uint8_t *>(0x007DA8D8u)[row]; }
+    static uint8_t &RowFlag(uint32_t row) { return State().rowFlags[row]; }
     /* 0x7DA8D8 + 4 * i: the dwords that Init clears (the row flags area, sixteen of them) */
-    static uint32_t &RowFlagDword(uint32_t i) { return reinterpret_cast<uint32_t *>(0x007DA8D8u)[i]; }
+    static uint32_t &RowFlagDword(uint32_t i) { return reinterpret_cast<uint32_t *>(State().rowFlags)[i]; }
 };
 
 }

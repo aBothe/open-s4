@@ -6,6 +6,7 @@
  *   game tables or globals, has no callee, and keeps the original's return value in eax.
  */
 
+#include "game/map/MapSector.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
@@ -23,7 +24,7 @@ int32_t &CappedCounter() { return GAME_VAR(int32_t, 0x00A31260u); }
 const uint32_t &GateDword() { return reinterpret_cast<const uint32_t &>(::resources::CTextManager::Current()); }
 uint32_t &FlagDword() { return GAME_VAR(uint32_t, 0x0066197Cu); }
 /* the 16-bit block table (0x7DB3A8) indexed by 21 * (c * 64 + b) + (a >> 4) (the caller's index) */
-const uint16_t &BlockWordTableAt(int32_t index) { return reinterpret_cast<const uint16_t *>(0x007DB3A8u)[index]; }
+const uint16_t &BlockWordTableAt(int32_t index) { return reinterpret_cast<const uint16_t *>(::game::map::MapSector::Table())[index]; }
 
 /* 8-byte records: the first dword of the record at the index. An index from `count` on gives the address of the string
    "<INVALID>" (0x005F4350) instead. */

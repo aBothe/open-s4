@@ -468,7 +468,7 @@ uint32_t CEcoManager::Slot41(const void *, int32_t value, uint32_t x, uint32_t y
 /* 0x4F9390 (slot 42, thiscall, four stack arguments, ret 0x10): as slot 41, with the table at 0x7DB3B8 */
 uint32_t CEcoManager::Slot42(const void *, int32_t value, uint32_t x, uint32_t y)
 {
-    return CellRecordWord(0x007DB3B8u, value, x, y);
+    return CellRecordWord(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::MapSector::Table())) + 0x10, value, x, y);
 }
 
 /* the word at tableBase + 42 * cell + 2 * layer, cell = (y << 6) + x (42 bytes a cell), layer = value >> 4; 0 when x or y is
@@ -500,42 +500,42 @@ bool CEcoManager::CellRecordBit(uint32_t fieldAddress, uint32_t bit, uint32_t x,
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot53(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(0x7DB3CFu, 0, x, y);
+    return CellRecordBit(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::MapSector::Table())) + 0x27, 0, x, y);
 }
 
 /* 0x4FA070 (slot 54, thiscall, three stack arguments, ret 0xC): bit 0 of the byte at 0x7DB3CF + 42 * cell, cell = (y << 6) + x;
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot54(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(0x7DB3CFu, 0, x, y);
+    return CellRecordBit(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::MapSector::Table())) + 0x27, 0, x, y);
 }
 
 /* 0x4FA0B0 (slot 55, thiscall, three stack arguments, ret 0xC): bit 1 of the byte at 0x7DB3CF + 42 * cell, cell = (y << 6) + x;
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot55(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(0x7DB3CFu, 1, x, y);
+    return CellRecordBit(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::MapSector::Table())) + 0x27, 1, x, y);
 }
 
 /* 0x4FA0F0 (slot 56, thiscall, three stack arguments, ret 0xC): bit 1 of the byte at 0x7DB3D0 + 42 * cell, cell = (y << 6) + x;
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot56(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(0x7DB3D0u, 1, x, y);
+    return CellRecordBit(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::MapSector::Table())) + 0x28, 1, x, y);
 }
 
 /* 0x4FA130 (slot 57, thiscall, three stack arguments, ret 0xC): bit 2 of the byte at 0x7DB3CF + 42 * cell, cell = (y << 6) + x;
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot57(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(0x7DB3CFu, 2, x, y);
+    return CellRecordBit(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::MapSector::Table())) + 0x27, 2, x, y);
 }
 
 /* 0x4FA170 (slot 58, thiscall, three stack arguments, ret 0xC): bit 2 of the byte at 0x7DB3D0 + 42 * cell, cell = (y << 6) + x;
    the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
 bool CEcoManager::Slot58(const void *, uint32_t x, uint32_t y)
 {
-    return CellRecordBit(0x7DB3D0u, 2, x, y);
+    return CellRecordBit(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::MapSector::Table())) + 0x28, 2, x, y);
 }
 
 /* 0x4FA300 (slot 61, thiscall, four stack arguments, ret 0x10): the byte at 0x7DB3C8 + 42 * cell + value, cell = (y << 6) + x;

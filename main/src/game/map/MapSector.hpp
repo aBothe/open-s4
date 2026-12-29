@@ -4,6 +4,7 @@
 #ifndef S4R_GAME_MAPSECTOR_HPP
 #define S4R_GAME_MAPSECTOR_HPP
 
+#include "game/ai/CAIResourceMap.hpp"
 #include "msvc6.h"
 
 namespace game::map {
@@ -23,7 +24,7 @@ struct MapSector {
     static constexpr unsigned kWidth = 64; /* the table's row length (index = (y << 6) + x) */
 
     /* the table (0x7DB3A8) */
-    static MapSector *Table() { return reinterpret_cast<MapSector *>(0x007DB3A8u); }
+    static MapSector *Table() { return reinterpret_cast<MapSector *>(::game::ai::CAIResourceMap::State().blockRecords + 64 * 42); }
 
     /* the sector at (x, y); the index wraps in 32 bits as in the binary */
     static MapSector *At(uint32_t x, uint32_t y) { return Table() + ((y << 6) + x); }

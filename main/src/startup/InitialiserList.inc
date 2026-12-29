@@ -2098,7 +2098,7 @@ static void RunStaticInitialisers()
     S4R_ConfigVarInit_199();
     S4R_ConfigVarInit_200();
     S4R_ConfigVarInit_201();
-    startup::CallThis(S4R_PerfTimer_InitCounters, 0x00805E50u);
+    startup::CallThis(S4R_PerfTimer_InitCounters, reinterpret_cast<uintptr_t>(game::ai::CAIResourceMap::State().timer));
     startup::ConstructImported<0x00806D21u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00806D20u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CAIConfigIntEx_RegisterAttackMode();
