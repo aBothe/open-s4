@@ -26,18 +26,13 @@
 #include "game/net/CNetGame.hpp"
 #include "game/net/CGameHost.hpp"
 #include "msvc6_string.h"
-#include "StoreVtable.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CStateLobbyLoadMP;
 using ::game::states::lobby::RunFrame;
 
-#define LM_VTABLE       ((void *)0x005D9554u)
-
 /* boundary: the GameSettings body (0x4CD690, ret 0), entered by the body of the LoadMP dtor with its ECX */
 #define NET_GAME_TICK   S4R_CNetGame_Poll /* 0x57C860: CNetGame's per-frame poll (ret 0) */
-/* boundary: the GameSettings ctor (0x4CD0A0, thiscall, ret 4, original), run first by the LoadMP ctor with the int */
-#define GS_CTOR_BASE    ((void *(CC_THISCALL *)(void *, int))0x004CD0A0u)
 /* 0x5394C0 (cdecl, no arguments; RedrawDialog, rebuilt and hooked; called by address): the step run after the map record is
  * filled (name by its place) */
 #define LobbyLoadStep ((void (CC_CDECL *)(void))0x005394C0u)
@@ -51,7 +46,7 @@ CGameState *CC_CDECL CStateLobbyLoadMP::Create(int unused)
     void *mem = util::Alloc<CStateLobbyLoadMP>();
     if (mem == nullptr)
         return nullptr;
-    return (CGameState *)static_cast<CStateLobbyLoadMP *>(mem)->Construct(unused);
+    return new (mem) CStateLobbyLoadMP(unused);
 }
 
 /* 0x4D1300 (cdecl, no arguments; ret 0; reads no ecx): prepares the global settings for the lobby. When the settings' flag
@@ -122,17 +117,15 @@ void CStateLobbyLoadMP::SetupSettings()
  * at +0x805C = 0, the LoadMP vtable, SetupSettings (0x4D1300), the settings' map title (CGameSettings::GetMapTitle, rebuilt) into
  * a local string, 0x4D14C0 with the constant 0x7B7618 and that string, then the local string's buffer is released (the inlined
  * release of the library's string, ReleaseShared). */
-CStateLobbyLoadMP *CStateLobbyLoadMP::Construct(int unused)
+CStateLobbyLoadMP::CStateLobbyLoadMP(int unused)
+    : CStateLobbyGameSettings(unused)
 {
-    GS_CTOR_BASE(this, unused);
     m_805C = 0;
-    StoreVtable(this, reinterpret_cast<const void *>(0x005D9554u));
     SetupSettings();
     msvc6::MsvcString title;
     ::game::CGameSettings::Current()->GetMapTitle(&title);
     FillMapRecord(reinterpret_cast<Record *>(::game::LobbyScreenState::Instance().summaryRecord), &title);
     title.ReleaseShared();
-    return this;
 }
 
 /* 0x4D14C0 (thiscall, two stack arguments: the record and the map title; ret 8): the slot 4 fill of the LoadMP state, called by
@@ -183,8 +176,7 @@ void CStateLobbyLoadMP::FillMapRecord(Record *rec, const msvc6::MsvcString *titl
     }
     text.ReleaseShared();
 
-    void **vt = *(void ***)this;
-    ((void (CC_THISCALL *)(void *, int))vt[3])(this, 1);
+    Update(true);
     LobbyLoadStep();
 }
 
@@ -203,16 +195,15 @@ bool CStateLobbyLoadMP::Run()
 /* hook entry point for 0x4D1180: the ctor, one stack argument (ret 4), returns this in eax */
 CStateLobbyLoadMP *CC_THISCALL S4R_CStateLobbyLoadMP_Construct(CStateLobbyLoadMP *self, int unused)
 {
-    CStateLobbyLoadMP *r = self->Construct(unused);
+    CStateLobbyLoadMP *r = new (self) CStateLobbyLoadMP(unused);
     S4R_NO_TAIL_JUMP();
     return r;
 }
 
-/* 0x4D1260: the LoadMP vtable is set, then the GameSettings body runs (the original ends in a jump to it) */
+/* 0x4D1260: the destructor; the compiled one runs the GameSettings body (DtorBody) through the base destructor */
 void CC_THISCALL S4R_CStateLobbyLoadMP_dtor(CStateLobbyLoadMP *self)
 {
-    *(void **)self = LM_VTABLE;
-    self->CStateLobbyGameSettings::DtorBody();
+    self->CStateLobbyLoadMP::~CStateLobbyLoadMP();
     /* a barrier keeps this a call followed by its own ret (the original ends in a jump); a tail jump through a pointer
      * is what checkrets cannot follow */
     S4R_NO_TAIL_JUMP();

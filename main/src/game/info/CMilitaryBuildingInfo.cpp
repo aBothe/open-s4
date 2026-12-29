@@ -11,26 +11,20 @@
    0x004A8E40. */
 #include "game/info/CMilitaryBuildingInfo.hpp"
 
-game::info::CMilitaryBuildingInfo game::info::CMilitaryBuildingInfo::s_instance;
+alignas(4) uint8_t game::info::CMilitaryBuildingInfo::s_storage[game::info::CMilitaryBuildingInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A8E20 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CMilitaryBuildingInfo::Construct() {
+CMilitaryBuildingInfo::CMilitaryBuildingInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CMilitaryBuildingInfo::ConstructInstance() {
+    new (&Instance()) CMilitaryBuildingInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A8E40 (virtual slot 1 of CMilitaryBuildingInfo, thiscall with no arguments; ret): the record size, 0x3C. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CMilitaryBuildingInfo_GetSize(game::info::CMilitaryBuildingInfo *self) {
-    (void)self;
-    return game::info::CMilitaryBuildingInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A8E20: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CMilitaryBuildingInfo_Construct() {
-    game::info::CMilitaryBuildingInfo::Instance().Construct();
-}

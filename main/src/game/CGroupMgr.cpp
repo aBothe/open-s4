@@ -39,17 +39,6 @@ void SendDispatchRecord(game::simulation::ObjectBase *obj, CGroupMgr::DispatchRe
     static_cast<game::simulation::ObjectBase *>(obj)->CallPostEvent(record);
 }
 
-/* the type descriptors of the two targets of the side bar commands (the source is game::RttiTypes::InfoExchange) */
-const uintptr_t kTdCGroupSideBarInfo = 0x0062C8E0u;
-const uintptr_t kTdCMagicSpellSideBarInfo = 0x0062C900u;
-
-/* __RTDynamicCast (0x5B03B0, cdecl; no virtual base offset): the object as the target type, or null */
-void *RttiCast(void *object, uintptr_t target)
-{
-    return msvc6::RTDynamicCast(
-        object, 0, game::RttiTypes::InfoExchange(), reinterpret_cast<const void *>(target), 0);
-}
-
 /* the end of 0x4749F0 and 0x474B50: the event 0x25E (flag set) or 0x25F goes to the event engine when there is one, with the info
    record as its lParam. The original's stack copy has a dword more at +0x20 that the event does not use; it is not reproduced. */
 void SendSideBarEvent(void *info, uint8_t flag)
@@ -205,7 +194,7 @@ int32_t CC_THISCALL S4R_CGroupMgr_ValueAt68(CGroupMgr *self, uint32_t a, uint32_
 void CGroupMgr::FillGroupSideBar(void *exchange, uint8_t flag, uint32_t unused)
 {
     (void)unused;
-    auto *info = static_cast<game::info::CGroupSideBarInfo *>(RttiCast(exchange, kTdCGroupSideBarInfo));
+    auto *info = game::info::CGroupSideBarInfo::FromExchange(exchange);
     if (info == nullptr) {
         return;
     }
@@ -247,7 +236,7 @@ void CGroupMgr::FillGroupSideBar(void *exchange, uint8_t flag, uint32_t unused)
 void CGroupMgr::FillMagicSpellSideBar(void *exchange, uint8_t flag, uint32_t unused)
 {
     (void)unused;
-    auto *info = static_cast<game::info::CMagicSpellSideBarInfo *>(RttiCast(exchange, kTdCMagicSpellSideBarInfo));
+    auto *info = game::info::CMagicSpellSideBarInfo::FromExchange(exchange);
     if (info == nullptr) {
         return;
     }

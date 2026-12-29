@@ -283,6 +283,16 @@ uint32_t MovingEntity::GoalValue(uint32_t value)
 
 } /* namespace game::simulation */
 
+namespace {
+
+/* the branch of each event from 7 on; 4: the default (0x46E3E0, a table inside the code of the original) */
+constexpr uint8_t kEventCase46E230[19] = {
+    0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 4, 4, 4, 4, 4,
+    4, 2, 3,
+};
+
+} /* namespace */
+
 /* the hook entry of MovingEntity::GoalValue (0x454590, thiscall, one argument; ret 4) */
 uint32_t CC_THISCALL S4R_MovingEntity_GoalValue(game::simulation::MovingEntity *self, uint32_t value)
 {
@@ -315,7 +325,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
     const uint32_t t = type - 0x07u;
     uint32_t caseIndex = 4; /* the default */
     if (t <= 0x12u) {
-        caseIndex = *reinterpret_cast<const uint8_t *>(uintptr_t(0x0046E3E0u) + t);
+        caseIndex = kEventCase46E230[t];
     }
     switch (caseIndex) {
     case 0: {

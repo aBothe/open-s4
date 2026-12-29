@@ -21,9 +21,6 @@
 
 namespace {
 
-const uintptr_t kRunningStateFromType = 0x00651678u; /* RTTI type descriptor of CGameState (the source) */
-const uintptr_t kLobbyConnectToType   = 0x00652518u; /* RTTI type descriptor of CStateLobbyConnect (the target) */
-
 /* std::string::assign(text, n) as the original inlines it: _Grow(n, true) (the import), then the copy, the length and the
  * terminator. When the grow fails the string is left as it is. */
 void AssignNarrow(msvc6::MsvcString *s, const char *text, unsigned n)
@@ -56,9 +53,8 @@ namespace game::states::lobby {
  * Sessions the tail array, and RefreshDialog runs. */
 void CStateLobbyConnect::RebuildSessionList()
 {
-    CStateLobbyConnect *const lobby = static_cast<CStateLobbyConnect *>(msvc6::RTDynamicCast(
-        ::game::states::CGameState::Current(), 0, reinterpret_cast<const void *>(kRunningStateFromType),
-        reinterpret_cast<const void *>(kLobbyConnectToType), 0));
+    ::game::states::CGameState *const running = ::game::states::CGameState::Current();
+    CStateLobbyConnect *const lobby = (running != nullptr) ? running->AsLobbyConnect() : nullptr;
     if (lobby == nullptr)
         return;
 

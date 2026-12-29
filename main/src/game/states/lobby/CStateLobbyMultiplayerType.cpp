@@ -31,7 +31,6 @@ using engine::CEvn_Event;
 using ::game::states::CGameState;
 using ::game::states::lobby::CStateLobbyMultiplayerType;
 
-#define MT_VTABLE           0x005D9724u
 #define MT_DIALOG           1
 #define MT_PROC             ((GuiDialogProc)&CStateLobbyMultiplayerType::DialogProc) /* 0x549480 */
 #define MT_TEXT_TITLE       0x809   /* the text of the button 0x9DA (InitTexts) */
@@ -51,7 +50,6 @@ CGameState *CC_CDECL CStateLobbyMultiplayerType::Create(int unused) { return new
 /* 0x4D3A70: the state's vtable, the GUI mode is set when needed, the dialog is opened */
 CStateLobbyMultiplayerType::CStateLobbyMultiplayerType(int)
 {
-    *(void **)this = (void *)MT_VTABLE;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
@@ -61,7 +59,6 @@ CStateLobbyMultiplayerType::CStateLobbyMultiplayerType(int)
 /* 0x4D3B00: the dialog is closed; the base class sets its vtable at the end of the destructor */
 CStateLobbyMultiplayerType::~CStateLobbyMultiplayerType()
 {
-    *(void **)this = (void *)MT_VTABLE;
     engine::IGuiEngine::Current()->CloseDialog(MT_DIALOG);
 }
 

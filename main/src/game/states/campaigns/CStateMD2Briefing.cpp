@@ -123,8 +123,6 @@ CGameState *CC_CDECL CStateMD2Briefing::Create(int param) { return new CStateMD2
    campaigns 0x11..0x14 use their map texts, other values the texts of the game settings */
 CStateMD2Briefing::CStateMD2Briefing(int param)
 {
-    /* the game's vtable 0x005D99F4 replaces the compiled one (see CStateMDBriefing.cpp) */
-    *(void **)this = (void *)0x005D99F4u;
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
     ::addons::CMissionCD2::Current()->ShowStartScreen(1, (int)(uintptr_t)MD2B_PROC);

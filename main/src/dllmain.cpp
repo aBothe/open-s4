@@ -319,7 +319,7 @@ bool CC_CDECL S4R_GameRun_Exit();  /* CGameRun.cpp */
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CPileManager.hpp"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/info/CInstallationInfo.hpp"
 #include "game/ai/entities/CAIEntityInfoEx.hpp"
@@ -3432,99 +3432,11 @@ static const hooks::Hook kHooks[] = {
     {0x0041EDF0, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CBuilding_ScalarDeleting, "game::simulation::CBuilding::ScalarDeleting"},
     {0x0041EF40, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CBuildingLists_AllocBlock, "game::buildings::CBuildingLists::AllocBlock"},
     {0x0041EFB0, {0x8A, 0x0D, 0x94, 0x4F, 0x6E}, (void *)S4R_CBuildingLists_FreeBlock, "game::buildings::CBuildingLists::FreeBlock"},
-    /* CInfoRecord (game/info/CInfoRecord.cpp): the shared Reset of the info records (virtual slot 0 of 32 record classes) */
-    {0x004A95A0, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_CInfoRecord_Reset, "game::info::CInfoRecord::Reset"},
+    /* CInfoExchange (game/info/CInfoExchange.cpp): the shared Reset of the info records (virtual slot 0) */
+    {0x004A95A0, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_CInfoExchange_Reset, "game::info::CInfoExchange::Reset"},
     /* info records of the group A (game/info/C*.cpp): slot 1 size functions and constructors, see the headers */
-    {0x004A8CA0, {0xC7, 0x05, 0xDC, 0x40, 0x79}, (void *)S4R_CInfoExchangeEx_Construct, "game::info::CInfoExchangeEx::Construct"},
-    {0x004A8CC0, {0xB8, 0x08, 0x00, 0x00, 0x00}, (void *)S4R_CInfoExchangeEx_GetSize, "game::info::CInfoExchangeEx::GetSize"},
-    {0x004A8CE0, {0xC7, 0x05, 0xE4, 0x40, 0x79}, (void *)S4R_CInfoExchangeInt_Construct, "game::info::CInfoExchangeInt::Construct"},
-    {0x004A8D00, {0xB8, 0x0C, 0x00, 0x00, 0x00}, (void *)S4R_CInfoExchangeInt_GetSize, "game::info::CInfoExchangeInt::GetSize"},
-    {0x004A8D20, {0xC7, 0x05, 0x4C, 0x46, 0x79}, (void *)S4R_CBuildingInfoEx_Construct, "game::info::CBuildingInfoEx::Construct"},
-    {0x004A8D40, {0xB8, 0x14, 0x00, 0x00, 0x00}, (void *)S4R_CBuildingInfoEx_GetSize, "game::info::CBuildingInfoEx::GetSize"},
-    {0x004A8D60, {0xC7, 0x05, 0xF4, 0x4A, 0x79}, (void *)S4R_CBuildingSiteInfo_Construct, "game::info::CBuildingSiteInfo::Construct"},
-    {0x004A8D80, {0xB8, 0x24, 0x00, 0x00, 0x00}, (void *)S4R_CBuildingSiteInfo_GetSize, "game::info::CBuildingSiteInfo::GetSize"},
-    {0x004A8F20, {0xC7, 0x05, 0x34, 0x42, 0x79}, (void *)S4R_CBarracksInfo_Construct, "game::info::CBarracksInfo::Construct"},
-    {0x004A8F40, {0xB8, 0x20, 0x00, 0x00, 0x00}, (void *)S4R_CBarracksInfo_GetSize, "game::info::CBarracksInfo::GetSize"},
-    {0x004A90A0, {0xC7, 0x05, 0xDC, 0x45, 0x79}, (void *)S4R_CFerryLoadInfo_Construct, "game::info::CFerryLoadInfo::Construct"},
-    {0x004A90C0, {0xB8, 0x38, 0x00, 0x00, 0x00}, (void *)S4R_CFerryLoadInfo_GetSize, "game::info::CFerryLoadInfo::GetSize"},
-    {0x004A91A0, {0xC7, 0x05, 0x74, 0x3F, 0x79}, (void *)S4R_CFreeCarrierInfo_Construct, "game::info::CFreeCarrierInfo::Construct"},
-    {0x004A91C0, {0xB8, 0x38, 0x00, 0x00, 0x00}, (void *)S4R_CFreeCarrierInfo_GetSize, "game::info::CFreeCarrierInfo::GetSize"},
-    {0x004A91E0, {0xC7, 0x05, 0xC4, 0x46, 0x79}, (void *)S4R_CGoodsStatisticInfo_Construct, "game::info::CGoodsStatisticInfo::Construct"},
-    {0x004A9200, {0xB8, 0x64, 0x01, 0x00, 0x00}, (void *)S4R_CGoodsStatisticInfo_GetSize, "game::info::CGoodsStatisticInfo::GetSize"},
-    {0x004A9260, {0x33, 0xC0, 0xC7, 0x05, 0xD8}, (void *)S4R_CGoodDistributionInfo_Construct, "game::info::CGoodDistributionInfo::Construct"},
-    {0x004A9290, {0xB8, 0x44, 0x00, 0x00, 0x00}, (void *)S4R_CGoodDistributionInfo_GetSize, "game::info::CGoodDistributionInfo::GetSize"},
-    {0x004A92B0, {0xC7, 0x05, 0xB4, 0x49, 0x79}, (void *)S4R_CEconomyGameInfo_Construct, "game::info::CEconomyGameInfo::Construct"},
-    {0x004A92D0, {0xB8, 0x5C, 0x00, 0x00, 0x00}, (void *)S4R_CEconomyGameInfo_GetSize, "game::info::CEconomyGameInfo::GetSize"},
-    {0x004A92F0, {0xC7, 0x05, 0x14, 0x46, 0x79}, (void *)S4R_CExtendedMenuInfo_Construct, "game::info::CExtendedMenuInfo::Construct"},
-    {0x004A9310, {0xB8, 0x34, 0x00, 0x00, 0x00}, (void *)S4R_CExtendedMenuInfo_GetSize, "game::info::CExtendedMenuInfo::GetSize"},
-    {0x004A9330, {0xC7, 0x05, 0xAC, 0x41, 0x79}, (void *)S4R_CMagicSpellSideBarInfo_Construct, "game::info::CMagicSpellSideBarInfo::Construct"},
-    {0x004A9350, {0xB8, 0x88, 0x00, 0x00, 0x00}, (void *)S4R_CMagicSpellSideBarInfo_GetSize, "game::info::CMagicSpellSideBarInfo::GetSize"},
-    {0x004A9370, {0xC7, 0x05, 0x5C, 0x4B, 0x79}, (void *)S4R_CGroupSideBarInfo_Construct, "game::info::CGroupSideBarInfo::Construct"},
-    {0x004A9390, {0xB8, 0x2C, 0x00, 0x00, 0x00}, (void *)S4R_CGroupSideBarInfo_GetSize, "game::info::CGroupSideBarInfo::GetSize"},
-    {0x004A93B0, {0xC7, 0x05, 0xF4, 0x40, 0x79}, (void *)S4R_CAddSoldierSideBarInfo_Construct, "game::info::CAddSoldierSideBarInfo::Construct"},
-    {0x004A93D0, {0xB8, 0x18, 0x00, 0x00, 0x00}, (void *)S4R_CAddSoldierSideBarInfo_GetSize, "game::info::CAddSoldierSideBarInfo::GetSize"},
-    {0x004A93F0, {0xC7, 0x05, 0x14, 0x4A, 0x79}, (void *)S4R_CAddToolSideBarInfo_Construct, "game::info::CAddToolSideBarInfo::Construct"},
-    {0x004A9410, {0xB8, 0x10, 0x00, 0x00, 0x00}, (void *)S4R_CAddToolSideBarInfo_GetSize, "game::info::CAddToolSideBarInfo::GetSize"},
-    {0x004A94F0, {0xC7, 0x05, 0xE4, 0x43, 0x79}, (void *)S4R_CEyeCatcherBarInfo_Construct, "game::info::CEyeCatcherBarInfo::Construct"},
-    {0x004A9510, {0xB8, 0xC8, 0x00, 0x00, 0x00}, (void *)S4R_CEyeCatcherBarInfo_GetSize, "game::info::CEyeCatcherBarInfo::GetSize"},
-    {0x004A9570, {0xC7, 0x05, 0xC4, 0x45, 0x79}, (void *)S4R_CAddVehicleBarInfo_Construct, "game::info::CAddVehicleBarInfo::Construct"},
-    {0x004A9590, {0xB8, 0x14, 0x00, 0x00, 0x00}, (void *)S4R_CAddVehicleBarInfo_GetSize, "game::info::CAddVehicleBarInfo::GetSize"},
-    /* CMilitaryBuildingInfo (game/info/CMilitaryBuildingInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A8E10) and the slot-1 size function */
-    {0x004A8E20, {0xC7, 0x05, 0x54, 0x42, 0x79}, (void *)S4R_CMilitaryBuildingInfo_Construct, "game::info::CMilitaryBuildingInfo::Construct"},
-    {0x004A8E40, {0xB8, 0x3C, 0x00, 0x00, 0x00}, (void *)S4R_CMilitaryBuildingInfo_GetSize, "game::info::CMilitaryBuildingInfo::GetSize"},
-    /* CPortGoodsOutBarInfo (game/info/CPortGoodsOutBarInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A9460) and the slot-1 size function */
-    {0x004A9470, {0xC7, 0x05, 0x3C, 0x3F, 0x79}, (void *)S4R_CPortGoodsOutBarInfo_Construct, "game::info::CPortGoodsOutBarInfo::Construct"},
-    {0x004A9490, {0xB8, 0x34, 0x00, 0x00, 0x00}, (void *)S4R_CPortGoodsOutBarInfo_GetSize, "game::info::CPortGoodsOutBarInfo::GetSize"},
-    /* CPortGoodsTradeBarInfo (game/info/CPortGoodsTradeBarInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A94A0) and the slot-1 size function */
-    {0x004A94B0, {0xC7, 0x05, 0x1C, 0x4B, 0x79}, (void *)S4R_CPortGoodsTradeBarInfo_Construct, "game::info::CPortGoodsTradeBarInfo::Construct"},
-    {0x004A94D0, {0xB8, 0x3C, 0x00, 0x00, 0x00}, (void *)S4R_CPortGoodsTradeBarInfo_GetSize, "game::info::CPortGoodsTradeBarInfo::GetSize"},
-    /* CPortInfo (game/info/CPortInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A8E50) and the slot-1 size function */
-    {0x004A8E60, {0xC7, 0x05, 0x64, 0x46, 0x79}, (void *)S4R_CPortInfo_Construct, "game::info::CPortInfo::Construct"},
-    {0x004A8E80, {0xB8, 0x34, 0x00, 0x00, 0x00}, (void *)S4R_CPortInfo_GetSize, "game::info::CPortInfo::GetSize"},
-    /* CResourceCollectorInfo (game/info/CResourceCollectorInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A8D90) and the slot-1 size function */
-    {0x004A8DA0, {0xC7, 0x05, 0x24, 0x3F, 0x79}, (void *)S4R_CResourceCollectorInfo_Construct, "game::info::CResourceCollectorInfo::Construct"},
-    {0x004A8DC0, {0xB8, 0x18, 0x00, 0x00, 0x00}, (void *)S4R_CResourceCollectorInfo_GetSize, "game::info::CResourceCollectorInfo::GetSize"},
-    /* CResourceUpgradeInfo (game/info/CResourceUpgradeInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A8DD0) and the slot-1 size function */
-    {0x004A8DE0, {0xC7, 0x05, 0xBC, 0x4A, 0x79}, (void *)S4R_CResourceUpgradeInfo_Construct, "game::info::CResourceUpgradeInfo::Construct"},
-    {0x004A8E00, {0xB8, 0x34, 0x00, 0x00, 0x00}, (void *)S4R_CResourceUpgradeInfo_GetSize, "game::info::CResourceUpgradeInfo::GetSize"},
-    /* CSettlerProductionInfo (game/info/CSettlerProductionInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A9150) and the slot-1 size function */
-    {0x004A9160, {0xC7, 0x05, 0x0C, 0x41, 0x79}, (void *)S4R_CSettlerProductionInfo_Construct, "game::info::CSettlerProductionInfo::Construct"},
-    {0x004A9180, {0xB8, 0xA0, 0x00, 0x00, 0x00}, (void *)S4R_CSettlerProductionInfo_GetSize, "game::info::CSettlerProductionInfo::GetSize"},
-    /* CSettlerStatisticInfo (game/info/CSettlerStatisticInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A9110) and the slot-1 size function */
-    {0x004A9120, {0xC7, 0x05, 0x6C, 0x48, 0x79}, (void *)S4R_CSettlerStatisticInfo_Construct, "game::info::CSettlerStatisticInfo::Construct"},
-    {0x004A9140, {0xB8, 0x48, 0x01, 0x00, 0x00}, (void *)S4R_CSettlerStatisticInfo_GetSize, "game::info::CSettlerStatisticInfo::GetSize"},
-    /* CSmallTempleInfo (game/info/CSmallTempleInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A8ED0) and the slot-1 size function */
-    {0x004A8EE0, {0xC7, 0x05, 0xAC, 0x44, 0x79}, (void *)S4R_CSmallTempleInfo_Construct, "game::info::CSmallTempleInfo::Construct"},
-    {0x004A8F00, {0xB8, 0x1C, 0x00, 0x00, 0x00}, (void *)S4R_CSmallTempleInfo_GetSize, "game::info::CSmallTempleInfo::GetSize"},
-    /* CSoldierInfo (game/info/CSoldierInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A8F90) and the slot-1 size function */
-    {0x004A8FA0, {0xC7, 0x05, 0x24, 0x4A, 0x79}, (void *)S4R_CSoldierInfo_Construct, "game::info::CSoldierInfo::Construct"},
-    {0x004A8FC0, {0xB8, 0x98, 0x00, 0x00, 0x00}, (void *)S4R_CSoldierInfo_GetSize, "game::info::CSoldierInfo::GetSize"},
-    /* CSpecialistsInfo (game/info/CSpecialistsInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A8FD0) and the slot-1 size function */
-    {0x004A8FE0, {0xC7, 0x05, 0x54, 0x45, 0x79}, (void *)S4R_CSpecialistsInfo_Construct, "game::info::CSpecialistsInfo::Construct"},
-    {0x004A9000, {0xB8, 0x44, 0x00, 0x00, 0x00}, (void *)S4R_CSpecialistsInfo_GetSize, "game::info::CSpecialistsInfo::GetSize"},
-    /* CStorageInfo (game/info/CStorageInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A8E90) and the slot-1 size function */
-    {0x004A8EA0, {0xC7, 0x05, 0x9C, 0x45, 0x79}, (void *)S4R_CStorageInfo_Construct, "game::info::CStorageInfo::Construct"},
-    {0x004A8EC0, {0xB8, 0x28, 0x00, 0x00, 0x00}, (void *)S4R_CStorageInfo_GetSize, "game::info::CStorageInfo::GetSize"},
-    /* CStorageSideBarInfo (game/info/CStorageSideBarInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A9520) and the slot-1 size function */
-    {0x004A9530, {0xC7, 0x05, 0x7C, 0x40, 0x79}, (void *)S4R_CStorageSideBarInfo_Construct, "game::info::CStorageSideBarInfo::Construct"},
-    {0x004A9550, {0xB8, 0x60, 0x00, 0x00, 0x00}, (void *)S4R_CStorageSideBarInfo_GetSize, "game::info::CStorageSideBarInfo::GetSize"},
-    /* CTransportpriorityInfo (game/info/CTransportpriorityInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A9210) and the slot-1 size function */
-    {0x004A9220, {0x33, 0xC0, 0xC7, 0x05, 0xC8}, (void *)S4R_CTransportpriorityInfo_Construct, "game::info::CTransportpriorityInfo::Construct"},
-    {0x004A9240, {0xB8, 0x88, 0x00, 0x00, 0x00}, (void *)S4R_CTransportpriorityInfo_GetSize, "game::info::CTransportpriorityInfo::GetSize"},
-    /* CVehicleInfo (game/info/CVehicleInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A9010) and the slot-1 size function */
-    {0x004A9020, {0xC7, 0x05, 0x5C, 0x40, 0x79}, (void *)S4R_CVehicleInfo_Construct, "game::info::CVehicleInfo::Construct"},
-    {0x004A9040, {0xB8, 0x20, 0x00, 0x00, 0x00}, (void *)S4R_CVehicleInfo_GetSize, "game::info::CVehicleInfo::GetSize"},
-    /* CVehicleLoadInfo (game/info/CVehicleLoadInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A9050) and the slot-1 size function */
-    {0x004A9060, {0xC7, 0x05, 0x94, 0x42, 0x79}, (void *)S4R_CVehicleLoadInfo_Construct, "game::info::CVehicleLoadInfo::Construct"},
-    {0x004A9080, {0xB8, 0x04, 0x01, 0x00, 0x00}, (void *)S4R_CVehicleLoadInfo_GetSize, "game::info::CVehicleLoadInfo::GetSize"},
     /* CVehicleInfoMgr (game/info/CVehicleInfoMgr.cpp): the init, slot 0 of its vtable 0x5CB158 */
     {0x0046C790, {0x8A, 0x44, 0x24, 0x04, 0x55}, (void *)S4R_CVehicleInfoMgr_Init, "game::info::CVehicleInfoMgr::Init"},
-    /* CVehicleProductionInfo (game/info/CVehicleProductionInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A8F50) and the slot-1 size function */
-    {0x004A8F60, {0xC7, 0x05, 0x9C, 0x46, 0x79}, (void *)S4R_CVehicleProductionInfo_Construct, "game::info::CVehicleProductionInfo::Construct"},
-    {0x004A8F80, {0xB8, 0x28, 0x00, 0x00, 0x00}, (void *)S4R_CVehicleProductionInfo_GetSize, "game::info::CVehicleProductionInfo::GetSize"},
-    /* CWeaponSideBarInfo (game/info/CWeaponSideBarInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A9420) and the slot-1 size function */
-    {0x004A9430, {0xC7, 0x05, 0x2C, 0x48, 0x79}, (void *)S4R_CWeaponSideBarInfo_Construct, "game::info::CWeaponSideBarInfo::Construct"},
-    {0x004A9450, {0xB8, 0x3C, 0x00, 0x00, 0x00}, (void *)S4R_CWeaponSideBarInfo_GetSize, "game::info::CWeaponSideBarInfo::GetSize"},
     /* AI entity info classes (game/ai/CAIEntityInfoEx.cpp, CAIEntityInfoTower.cpp) */
     {0x00507F50, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CAIEntityInfoTower_Create, "entities::CAIEntityInfoTower::Create", true},
     {0x00508560, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIEntityInfoTower_AttachToId, "entities::CAIEntityInfoTower::AttachToId (0x508560)", true},
@@ -3536,7 +3448,6 @@ static const hooks::Hook kHooks[] = {
     {0x004F1160, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerInfo_Load, "CPlayerInfo::Load (slot 0)"},
     {0x004F1190, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerInfo_Save, "CPlayerInfo::Save (slot 1)"},
     {0x004F10A0, {0x53, 0x56, 0x57, 0x33, 0xDB}, (void *)S4R_CPlayerInfo_Reset, "CPlayerInfo::Reset"},
-    /* CInstallationInfo (game/info/CInstallationInfo.cpp): the constructor, the start-up loads and their helpers */
     {0x004E1990, {0xC7, 0x05, 0xEC, 0x89, 0x7B}, (void *)S4R_CInstallationInfo_Construct, "CInstallationInfo::Construct"},
     {0x004E1350, {0x8B, 0x0D, 0x80, 0xB9, 0x5D}, (void *)S4R_CInstallationInfo_LoadStartupConfigs, "CInstallationInfo::LoadStartupConfigs (slot 0)"},
     {0x004E13D0, {0x6A, 0x01, 0x68, 0x68, 0x64}, (void *)S4R_CInstallationInfo_RunStartResources, "CInstallationInfo::RunStartResources (slot 1)"},
@@ -4452,8 +4363,6 @@ static const hooks::Hook kHooks[] = {
     {0x00444B60, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x444B60; CBuilderRole base part)", true},
     {0x00447620, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x447620; CDiggerRole base part)", true},
     {0x00448100, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISettlerRole_SetVtableOnly, "ISettlerRole::SetVtableOnly (0x448100; CDonkeyRole base part)", true},
-    {0x004BD2E0, {0xC7, 0x01, 0x6C, 0x81, 0x5D}, (void *)S4R_CGameState_SetVtableOnly, "CGameState::SetVtableOnly (0x4BD2E0; base-part store)"},
-    {0x00573960, {0xC7, 0x01, 0x6C, 0x81, 0x5D}, (void *)S4R_CGameState_SetVtableOnly, "CGameState::SetVtableOnly (0x573960; base-part store)", true},
     /* CAIConfigInt (vtable 0x5C5A14): slots 0, 1, 7, 8, 9 rebuilt (slots 3 to 6 are the CConfigVar defaults above); the constructor
      * 0x431150 and slot 2 (0x431180) stay original */
     {0x00431290, {0x8B, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_CAIConfigInt_GetValue, "config::CAIConfigInt::GetValue (slot 0)"},

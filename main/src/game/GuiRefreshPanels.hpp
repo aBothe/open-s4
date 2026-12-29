@@ -23,7 +23,7 @@ inline uint8_t &Dialog2EBusyFlag() { return ::game::InGameDialogState::Instance(
 namespace GuiRefreshPanels {
 
 /* 0x00794830 */
-inline uint8_t &Dialog2EFlag() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CWeaponSideBarInfo::s_instance) + 0x8u)); }
+inline uint8_t &Dialog2EFlag() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CWeaponSideBarInfo::Instance()) + 0x8u)); }
 
 } /* namespace GuiRefreshPanels */
 

@@ -34,7 +34,7 @@
 #include "msvc6_deque.h"
 
 /* the global byte table at 0x79483C (stride 12), read by the constructor's copy */
-inline uint8_t *GlobalByteTable() { return reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CWeaponSideBarInfo::s_instance) + 0x14u)); }
+inline uint8_t *GlobalByteTable() { return reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CWeaponSideBarInfo::Instance()) + 0x14u)); }
 /* entry 0 is at 0x79483C, entry 1 at 0x794848, entry 2 at 0x794854, entry 3 at 0x794860: the first byte of each */
 inline uint8_t &GlobalByteTableEntry(uint32_t entry) { return GlobalByteTable()[12u * entry]; }
 

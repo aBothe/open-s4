@@ -40,6 +40,7 @@ public:
     ~CStateLobbyConnect() override;            /* 0x4cc210 (deleting: 0x4cc110) */
     bool Run() override;                       /* 0x4cc280 */
     bool HandleEvent(const engine::CEvn_Event *event) override; /* 0x4cc4a0: the keys and the join, create, search and back commands */
+    CStateLobbyConnect *AsLobbyConnect() override { return this; }
     void Open();                               /* 0x4cce40: OpenDialog(2, 0x5335F0) */
     /* the cases 0x3C (join the session of the clicked row) and 0x72 (close the error, reopen) of HandleEvent, split out in
        CStateLobbyConnect_HandleEvent.cpp: no original address of their own */

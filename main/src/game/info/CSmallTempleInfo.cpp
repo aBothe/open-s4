@@ -11,26 +11,20 @@
    0x004A8F00. */
 #include "game/info/CSmallTempleInfo.hpp"
 
-game::info::CSmallTempleInfo game::info::CSmallTempleInfo::s_instance;
+alignas(4) uint8_t game::info::CSmallTempleInfo::s_storage[game::info::CSmallTempleInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A8EE0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CSmallTempleInfo::Construct() {
+CSmallTempleInfo::CSmallTempleInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CSmallTempleInfo::ConstructInstance() {
+    new (&Instance()) CSmallTempleInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A8F00 (virtual slot 1 of CSmallTempleInfo, thiscall with no arguments; ret): the record size, 0x1C. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CSmallTempleInfo_GetSize(game::info::CSmallTempleInfo *self) {
-    (void)self;
-    return game::info::CSmallTempleInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A8EE0: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CSmallTempleInfo_Construct() {
-    game::info::CSmallTempleInfo::Instance().Construct();
-}

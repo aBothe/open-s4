@@ -50,7 +50,7 @@ namespace tasks {
 struct CEntityEvent;
 }
 namespace info {
-class CInfoRecord;
+class CInfoExchange;
 }
 }
 
@@ -60,16 +60,16 @@ namespace buildings {
 
 class CTradingBuildingRole : public IBuildingRole {
 public:
-    static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x4u)); } /* +4 of the block at 0x794660: the event kind (5) */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x8u)); } /* +8: the type byte */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x9u)); } /* +9: the race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0xAu)); } /* +0xA: the hasTarget value (guess) */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0xBu)); } /* +0xB: set to 1 */
-    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0xCu)); } /* +0xC: the object's working flag */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0xDu)); } /* +0xD: cleared */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0xFu)); } /* +0xF: BuildingTableValue(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x10u)); } /* +0x10: BuildingTableValue(player, type, 1) */
-    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x11u)); } /* +0x11: the footprint byte 0x1DE, or 0 */
+    static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x4u)); } /* +4 of the block at 0x794660: the event kind (5) */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x8u)); } /* +8: the type byte */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x9u)); } /* +9: the race */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0xAu)); } /* +0xA: the hasTarget value (guess) */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0xBu)); } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0xCu)); } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0xDu)); } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0xFu)); } /* +0xF: BuildingTableValue(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x10u)); } /* +0x10: BuildingTableValue(player, type, 1) */
+    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x11u)); } /* +0x11: the footprint byte 0x1DE, or 0 */
     static uint32_t &IconLinkX() { return GAME_VAR(uint32_t, 0x0072C3B0u); } /* the x of the icon line drawn by DrawIconLinkTo (guess) */
     static int32_t &IconLinkY() { return GAME_VAR(int32_t, 0x0072C3B4u); } /* the y of the icon line drawn by DrawIconLinkTo (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x006293E4u); } /* the role's type id (slot 0) */
@@ -132,13 +132,13 @@ public:
     /* 0x43D720 (thiscall, two stack arguments: the info record and the flag; ret 8; void; the sub-object forward 0x426930 reaches it):
        the record gets 0x0E as its kind dword (+4), the 43 bytes from +8 are table1AB[i] where TestTable1D6(i, 2) holds (else 0). The event
        is 0x25E when the flag is nonzero, else 0x25F, with the record as its lParam. (CTradingBuildingRole_SendSideBarInfo.cpp) */
-    void SendSideBarInfo(game::info::CInfoRecord *info, uint8_t flag);
+    void SendSideBarInfo(game::info::CInfoExchange *info, uint8_t flag);
 
     /* 0x43D5E0 (thiscall, two stack arguments: the info record and the flag; ret 8; void): the record gets 0x0D as its kind dword (+4);
        the owner (the object of ownerId) must be a building and list2AC must be set; the record's bytes +8, +0xC and +0x10 are cleared, then
        +8+i (i = 1..the player count) get 4B16B0 (the owner's player, i), and +0x11+i (i = 0..42) get 4B17C0 (the owner's player, the owner, i);
        the event 0x25E (flag nonzero) or 0x25F, with the record as its lParam, is sent when the event engine exists (CTradingBuildingRole_FillSideBarRecord0D.cpp). */
-    void FillSideBarRecord0D(game::info::CInfoRecord *info, uint8_t flag);
+    void FillSideBarRecord0D(game::info::CInfoExchange *info, uint8_t flag);
 
     /* 0x442190 (thiscall, two arguments: the index and the mask; ret 8; not virtual): table1D6[index] loses the bits of the mask
        (the low byte of the mask). eax is the index at the ret, so it is returned. The name is a guess. */

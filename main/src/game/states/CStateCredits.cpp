@@ -46,8 +46,6 @@ CGameState *CC_CDECL CStateCredits::Create(int param) { return new CStateCredits
 /* 0x4C32D0 */
 CStateCredits::CStateCredits(int)
 {
-    /* the game's vtable 0x005D8D00 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005D8D00u;
     if (!engine::IGfxEngine::Current() || !engine::IGfxEngine::Current()->IsGuiMode())
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     Open();

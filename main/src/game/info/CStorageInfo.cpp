@@ -11,26 +11,20 @@
    0x004A8EC0. */
 #include "game/info/CStorageInfo.hpp"
 
-game::info::CStorageInfo game::info::CStorageInfo::s_instance;
+alignas(4) uint8_t game::info::CStorageInfo::s_storage[game::info::CStorageInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A8EA0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CStorageInfo::Construct() {
+CStorageInfo::CStorageInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CStorageInfo::ConstructInstance() {
+    new (&Instance()) CStorageInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A8EC0 (virtual slot 1 of CStorageInfo, thiscall with no arguments; ret): the record size, 0x28. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CStorageInfo_GetSize(game::info::CStorageInfo *self) {
-    (void)self;
-    return game::info::CStorageInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A8EA0: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CStorageInfo_Construct() {
-    game::info::CStorageInfo::Instance().Construct();
-}

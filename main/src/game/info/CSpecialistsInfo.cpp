@@ -17,16 +17,19 @@
 #include "engine/IEventEngine.hpp"
 #include "CInputProcessor.hpp"
 
-game::info::CSpecialistsInfo game::info::CSpecialistsInfo::s_instance;
+alignas(4) uint8_t game::info::CSpecialistsInfo::s_storage[game::info::CSpecialistsInfo::kSize];
 
 using game::simulation::SettlerKind;
 
 namespace game::info {
 
 /* 0x004A8FE0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CSpecialistsInfo::Construct() {
+CSpecialistsInfo::CSpecialistsInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CSpecialistsInfo::ConstructInstance() {
+    new (&Instance()) CSpecialistsInfo();
 }
 
 
@@ -95,16 +98,6 @@ uint32_t CSpecialistsInfo::Command(CSpecialistsInfo *record, uint32_t flag)
 
 /* 0x004A9000 (virtual slot 1 of CSpecialistsInfo, thiscall with no arguments; ret): the record size, 0x44. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CSpecialistsInfo_GetSize(game::info::CSpecialistsInfo *self) {
-    (void)self;
-    return game::info::CSpecialistsInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A8FE0: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CSpecialistsInfo_Construct() {
-    game::info::CSpecialistsInfo::Instance().Construct();
-}
-
 uint32_t CC_CDECL S4R_CSpecialistsInfo_Command457BC0(game::info::CSpecialistsInfo *record, uint32_t flag)
 {
     const uint32_t result = game::info::CSpecialistsInfo::Command(record, flag);

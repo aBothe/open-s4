@@ -14,14 +14,17 @@
 #include "game/ecosector/CEcoManager.hpp"
 #include "CInputProcessor.hpp"
 
-game::info::CFreeCarrierInfo game::info::CFreeCarrierInfo::s_instance;
+alignas(4) uint8_t game::info::CFreeCarrierInfo::s_storage[game::info::CFreeCarrierInfo::kSize];
 
 namespace game::info {
 
 /* 0x004a91a0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d7468 at +0. */
-void CFreeCarrierInfo::Construct() {
+CFreeCarrierInfo::CFreeCarrierInfo() {
     kind = 0;  /* +0x04: mov [0x00793f74], 0 */
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
+}
+
+void CFreeCarrierInfo::ConstructInstance() {
+    new (&Instance()) CFreeCarrierInfo();
 }
 
 
@@ -91,14 +94,6 @@ uint32_t CFreeCarrierInfo::Command(CFreeCarrierInfo *record, uint32_t flag)
 }
 
 } /* namespace game::info */
-
-/* 0x004a91c0 (virtual slot 1 of CFreeCarrierInfo, thiscall, ret 0): mov eax, 0x38; ret. */
-uint32_t CC_THISCALL S4R_CFreeCarrierInfo_GetSize(game::info::CFreeCarrierInfo *self) {
-    (void)self;
-    return game::info::CFreeCarrierInfo::kSize;
-}
-
-void S4R_CFreeCarrierInfo_Construct(void) { game::info::CFreeCarrierInfo::Instance().Construct(); }
 
 uint32_t CC_CDECL S4R_CFreeCarrierInfo_Command457800(game::info::CFreeCarrierInfo *record, uint32_t flag)
 {

@@ -13,7 +13,7 @@
 #include "game/info/CResourceUpgradeInfo.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/buildings/CBuildingLists.hpp"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
@@ -428,8 +428,8 @@ struct ItemPair {
 static_assert(sizeof(ItemPair) == 2, "ItemPair is two bytes");
 
 /* the pairs of list B start at 0x794ACC and the pairs of list A at 0x794AD6 (fixed bases, as the original writes them) */
-const uint32_t kPairsListB = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x14u);
-const uint32_t kPairsListA = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x1Eu);
+const uint32_t kPairsListB = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x14u);
+const uint32_t kPairsListA = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x1Eu);
 
 /* the virtual slots 10 and 15 of each listed object, stored as pairs from the base (slot 10 first, as the original calls) */
 void StoreItemPairs(const uint16_t *begin, const uint16_t *end, ItemPair *pairs)
@@ -464,9 +464,9 @@ static_assert(sizeof(StepRecord) == 0x18, "StepRecord is 0x18 bytes");
    unwinding (no catch block), and it is not reproduced. The engine is not checked for null before the send, as in the original. */
 void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
-    game::info::CInfoRecord *info = &game::info::CResourceUpgradeInfo::Instance();
-    info->Reset();
-    ProductionMessageRecord &rec = *reinterpret_cast<ProductionMessageRecord *>(info);
+    game::info::CResourceUpgradeInfo &info = game::info::CResourceUpgradeInfo::Instance();
+    info.Reset();
+    ProductionMessageRecord &rec = *reinterpret_cast<ProductionMessageRecord *>(&info);
     rec.kind = 3;
     rec.race = static_cast<uint8_t>(obj->Race());
     rec.type = static_cast<uint8_t>(obj->type);

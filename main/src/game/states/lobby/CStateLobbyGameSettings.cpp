@@ -27,7 +27,6 @@
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "CInputProcessor.hpp"
 #include "msvc6_ehvec.h"
-#include "StoreVtable.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/net/CNetGame.hpp"
 #include "resources/CGfxManager.hpp"
@@ -57,14 +56,14 @@ namespace game::states::lobby {
 
 using ::game::states::CGameState;
 
-/* 0x4CD040: the factory (STATE_NETGAME): the object is allocated (game_new, 0x805C bytes), the constructor (Construct,
- * 0x4CD0A0) runs on it with the flag, and the object is returned; a failed allocation returns null. */
+/* 0x4CD040: the factory (STATE_NETGAME): the object is allocated (game_new, 0x805C bytes), the constructor
+ * 0x4CD0A0 runs on it with the flag, and the object is returned; a failed allocation returns null. */
 CGameState *CC_CDECL CStateLobbyGameSettings::Create(int flag)
 {
     void *mem = util::Alloc<CStateLobbyGameSettings>();
     if (mem == nullptr)
         return nullptr;
-    return static_cast<CStateLobbyGameSettings *>(mem)->Construct(flag);
+    return new (mem) CStateLobbyGameSettings(flag);
 }
 
 /* 0x4CE330: a frame at most every 30 ms (the RunFrame of LobbyCommon). Then every dirty flag (+0x8054..+0x805B) is
@@ -98,9 +97,8 @@ bool CStateLobbyGameSettings::Run()
         uint8_t code = ::game::CGameSettings::StateCode();
         if (code != CStateLobbyGameSettings::LastCode()) {
             CStateLobbyGameSettings::LastCode() = code;
-            /* the original calls vtable slot 3 (0x4CDB60) with one int: the raw slot, as the listing does it */
-            void **vt = *(void ***)this;
-            ((void (CC_THISCALL *)(void *, int))vt[3])(this, 1);
+            /* the original calls slot 3 (Update, 0x4CDB60) with one int */
+            Update(true);
         }
         CodeStep();
     }
@@ -114,12 +112,10 @@ bool CStateLobbyGameSettings::Run()
  * one it faults here too (kept). The eax that the last call leaves is not reproduced: the result is void. */
 void CC_CDECL CStateLobbyGameSettings::RedrawStep()
 {
-    void *lobby = msvc6::RTDynamicCast(
-        ::game::states::CGameState::Current(), 0, (const void *)0x00651678u, (const void *)0x006525E0u, 0);
-    if (lobby != NULL) {
-        void **vt = *(void ***)lobby;
-        ((void (CC_THISCALL *)(void *, int))vt[3])(lobby, 1);
-    }
+    ::game::states::CGameState *const running = ::game::states::CGameState::Current();
+    CStateLobbyGameSettings *const lobby = (running != nullptr) ? running->AsLobbyGameSettings() : nullptr;
+    if (lobby != nullptr)
+        lobby->Update(true);
     ::game::net::CGameHost *const host = ::game::net::CGameHost::Current();
     if (host->isHost != 0)
         S4R_ListForward(host->sendTarget, 0x403, 0);
@@ -157,12 +153,10 @@ void CStateLobbyGameSettings::AddNamedLine(const wchar_t *name, const wchar_t *t
  * vtable slot 3 runs with 1. Then AddNamedLine runs; the original passes the result in ecx, which AddNamedLine does not use. */
 void CC_CDECL CStateLobbyGameSettings::ShowNamedLine(const wchar_t *name, const wchar_t *text)
 {
-    void *lobby = msvc6::RTDynamicCast(
-        ::game::states::CGameState::Current(), 0, (const void *)0x00651678u, (const void *)0x006525E0u, 0);
-    if (lobby != NULL) {
-        void **vt = *(void ***)lobby;
-        ((void (CC_THISCALL *)(void *, int))vt[3])(lobby, 1);
-    }
+    ::game::states::CGameState *const running = ::game::states::CGameState::Current();
+    CStateLobbyGameSettings *const lobby = (running != nullptr) ? running->AsLobbyGameSettings() : nullptr;
+    if (lobby != nullptr)
+        lobby->Update(true);
     AddNamedLine(name, text);
 }
 
@@ -261,14 +255,12 @@ static void CC_THISCALL CStateLobbyGameSettings_DestroyRecord(void *record)
  * assigns m_name at record +4 (its buffer pointer at +8). Not resolved here: the original's behaviour is kept by calling it. */
 void CStateLobbyGameSettings::DtorBody()
 {
-    StoreVtable(this, reinterpret_cast<const void *>(0x005D9460u));
     if (CStateLobbyGameSettings::SkipApply() != 0 && CStateLobbyGameSettings::ApplyOnDtor() != 0)
         ApplyChange(0, 0);
     engine::IGuiEngine::Current()->CloseDialog(m_dialog);
     ClearTexts();
     msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), (int32_t)(sizeof(m_texts) / sizeof(m_texts[0])), msvcp_string_dtor);
     msvc6::EhVectorDestructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, CStateLobbyGameSettings_DestroyRecord);
-    StoreVtable(this, reinterpret_cast<const void *>(0x005D816Cu));
 }
 
 /* the logo directory "Logo\Current" assigned to a string: Grow (keep), copy, Eos (the listing's inline assign) */
@@ -344,10 +336,9 @@ static bool CopyLogosAndCheckCompiler(const msvc6::MsvcString *texts)
  * records (state 1) and the 1000 strings (state 2). Here they are two guards, dismissed once the whole setup has run. The base
  * vtable (CGameState 0x5D816C) is stored first, the derived one (0x5D9460) after the strings, as the listing does. The base's own
  * unwind action (0x4BD2E0, the CGameState part) has nothing to release here and is not called. */
-CStateLobbyGameSettings *CStateLobbyGameSettings::Construct(int flag)
+CStateLobbyGameSettings::CStateLobbyGameSettings(int flag)
 {
     const int32_t textCount = static_cast<int32_t>(sizeof(m_texts) / sizeof(m_texts[0]));
-    StoreVtable(this, reinterpret_cast<const void *>(0x005D816Cu));
     msvc6::EhVectorConstructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, GS_RECORD_CTOR, CStateLobbyGameSettings_DestroyRecord);
     msvc6::UnwindGuard destroyRecords([this] {
         msvc6::EhVectorDestructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, CStateLobbyGameSettings_DestroyRecord);
@@ -356,11 +347,14 @@ CStateLobbyGameSettings *CStateLobbyGameSettings::Construct(int flag)
     msvc6::UnwindGuard destroyTexts([this] {
         msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), textCount, msvcp_string_dtor);
     });
-    StoreVtable(this, reinterpret_cast<const void *>(0x005D9460u));
     ConstructTail(flag);
     destroyTexts.Dismiss();
     destroyRecords.Dismiss();
-    return this;
+}
+
+CStateLobbyGameSettings::~CStateLobbyGameSettings()
+{
+    DtorBody();
 }
 
 /* the rest of the constructor after the vtable and the two arrays: the dirty flags and the free slots of the map, the title of the
@@ -466,8 +460,8 @@ void CStateLobbyGameSettings::ApplyChange(int a, int b)
 /* 0x4D0EF0 (thiscall, two stack arguments: the record and a string; ret 8). No EH frame in this function.
  * The record gets the settings' bits and strings in the listing's order; the string copies are the MSVC6
  * basic_string::assign bodies of the listing, called through the MSVCP60 wrappers (the self-assign and shared-buffer
- * branches are inside the library). "Conflict Mode" is the literal at 0x6526DC. Then vtable slot 3 of this object is
- * called with 0, and eax is returned as the call left it (the original's return value is slot 3's). */
+ * branches are inside the library). "Conflict Mode" is the literal at 0x6526DC. Then Update(false) runs (the original's
+ * slot 3); the eax that the original call leaves is not reproduced, so the result is 0. */
 int CStateLobbyGameSettings::FillRecord(Record *rec, const msvc6::MsvcString *name)
 {
     ::game::CGameSettings *settings = ::game::CGameSettings::Current();
@@ -483,8 +477,8 @@ int CStateLobbyGameSettings::FillRecord(Record *rec, const msvc6::MsvcString *na
     rec->m_05b = (settings->m_isSinglePlayer == 0);
     rec->m_059 = (settings->m_317 == 0);
     rec->m_050 = settings->m_sessionPlayerCount;
-    void **vt = *(void ***)this;
-    return ((int (CC_THISCALL *)(void *, int))vt[3])(this, 0);
+    Update(false);
+    return 0;
 }
 
 }
@@ -570,7 +564,7 @@ void CC_THISCALL S4R_CStateLobbyGameSettings_ApplyChange(CStateLobbyGameSettings
 /* hook entry point for 0x4CD0A0: the constructor, thiscall, one stack argument (the flag), ret 4; returns this in eax */
 CStateLobbyGameSettings *CC_THISCALL S4R_CStateLobbyGameSettings_Construct(CStateLobbyGameSettings *self, int flag)
 {
-    CStateLobbyGameSettings *result = self->Construct(flag);
+    CStateLobbyGameSettings *result = new (self) CStateLobbyGameSettings(flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }

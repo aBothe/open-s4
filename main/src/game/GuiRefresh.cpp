@@ -35,21 +35,21 @@ const char *Dialog2Control8E3Text() { return "IP"; }
 
 /* the signed count bytes shown by 0x54CE70 on the controls 0xEA..0xF0. The names come from the control each one is shown on; the
    meaning of the counts is not known. */
-int8_t CountLabelEA() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::s_instance) + 0x9u)); }
-int8_t CountLabelEB() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::s_instance) + 0xDu)); }
-int8_t CountLabelEC() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::s_instance) + 0x8u)); }
-int8_t CountLabelED() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::s_instance) + 0xEu)); }
-int8_t CountLabelEE() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::s_instance) + 0xCu)); }
-int8_t CountLabelEF() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::s_instance) + 0xAu)); }
-int8_t CountLabelF0() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::s_instance) + 0xBu)); }
+int8_t CountLabelEA() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::Instance()) + 0x9u)); }
+int8_t CountLabelEB() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::Instance()) + 0xDu)); }
+int8_t CountLabelEC() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::Instance()) + 0x8u)); }
+int8_t CountLabelED() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::Instance()) + 0xEu)); }
+int8_t CountLabelEE() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::Instance()) + 0xCu)); }
+int8_t CountLabelEF() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::Instance()) + 0xAu)); }
+int8_t CountLabelF0() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::Instance()) + 0xBu)); }
 
 /* the counts of dialog 0x30 (0x54A790): three rows of three signed bytes, then the signed flag byte of control 0x9F and the unsigned
    dword of control 0xA7. The three groups are named by their place in a row; the meaning is not known. */
-int8_t Dialog30CountFirst(int row) { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddSoldierSideBarInfo::s_instance) + 0x8u) + row); }
-int8_t Dialog30CountSecond(int row) { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddSoldierSideBarInfo::s_instance) + 0xBu) + row); }
-int8_t Dialog30CountThird(int row) { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddSoldierSideBarInfo::s_instance) + 0xEu) + row); }
-int8_t Dialog30CountFlag() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddSoldierSideBarInfo::s_instance) + 0x11u)); }
-uint32_t Dialog30Total() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddSoldierSideBarInfo::s_instance) + 0x14u)); }
+int8_t Dialog30CountFirst(int row) { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddSoldierSideBarInfo::Instance()) + 0x8u) + row); }
+int8_t Dialog30CountSecond(int row) { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddSoldierSideBarInfo::Instance()) + 0xBu) + row); }
+int8_t Dialog30CountThird(int row) { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddSoldierSideBarInfo::Instance()) + 0xEu) + row); }
+int8_t Dialog30CountFlag() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddSoldierSideBarInfo::Instance()) + 0x11u)); }
+uint32_t Dialog30Total() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddSoldierSideBarInfo::Instance()) + 0x14u)); }
 
 /* the control ids of the three groups of dialog 0x30: 8-byte entries of read-only data (row i at +8 i); the first dword is the control id */
 /* 0x5FFB54: the first control of each row 0..2 (8-byte entries; dword 0 of entry i at [2 * i]), generated */
@@ -70,7 +70,7 @@ const int32_t *Dialog30ControlsThird() { return kDialog30ControlsThird; }
 
 /* the busy flag of the selection list of dialog 0x32 (0xA17AA4): set while S4R_RefreshSelectionFlags runs */
 /* the 43 (index, flag) byte pairs of the selection list, from 0x794080 (the flag of pair k is at 0x794081 + 2k) */
-const int8_t *SelectionPairs() { return reinterpret_cast<const int8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CStorageSideBarInfo::s_instance) + 0x8u)); }
+const int8_t *SelectionPairs() { return reinterpret_cast<const int8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CStorageSideBarInfo::Instance()) + 0x8u)); }
 /* the control id of each index of the selection list (dword table at 0xA17AA8) */
 const int32_t *SelectionControls() { return ::game::InGameDialogState::Instance().selectionControls; }
 
@@ -326,17 +326,17 @@ namespace {
 /* the busy flag of dialog 0x1F (0xA30CBC): set while its values are refreshed (not rebuilt) */
 
 /* the byte 0x794870: when it is 0, control 0x546 of dialog 0x1F is selected (its meaning is not known) */
-uint8_t &Dialog1FSelectFlag() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0x8u)); }
+uint8_t &Dialog1FSelectFlag() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::Instance()) + 0x8u)); }
 
 /* the dwords of dialog 0x1F between 0x794874 and 0x79488C (the names are guesses from the texts they fill: "%u" on 0x54B, 0x551,
    0x552, 0x54D, and "(%u/%u)" of the two dwords 0x794878 and 0x79487C on 0x54C) */
-int &Dialog1FValue54B() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0xCu)); }
-int &Dialog1FNumerator() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0x10u)); }
-int &Dialog1FDenominator() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0x14u)); }
-int &Dialog1FValue551() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0x18u)); }
-int &Dialog1FValue552() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0x1Cu)); }
-int &Dialog1FFirstValue() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0x20u)); }
-int &Dialog1FValue54D() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0x24u)); }
+int &Dialog1FValue54B() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::Instance()) + 0xCu)); }
+int &Dialog1FNumerator() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::Instance()) + 0x10u)); }
+int &Dialog1FDenominator() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::Instance()) + 0x14u)); }
+int &Dialog1FValue551() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::Instance()) + 0x18u)); }
+int &Dialog1FValue552() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::Instance()) + 0x1Cu)); }
+int &Dialog1FFirstValue() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::Instance()) + 0x20u)); }
+int &Dialog1FValue54D() { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::Instance()) + 0x24u)); }
 
 /* 36 slots of 8 bytes at 0x794890: {flag, value}; the slot with a non-zero flag shows its value on the control of the same index */
 struct SDialog1FSlot {
@@ -346,7 +346,7 @@ struct SDialog1FSlot {
 static_assert(sizeof(SDialog1FSlot) == 8, "SDialog1FSlot");
 const int kDialog1FSlotCount = 36; /* the loop of the original: 0x794894 .. 0x7949B0 in steps of 8 */
 
-SDialog1FSlot *Dialog1FSlots() { return reinterpret_cast<SDialog1FSlot *>((reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0x28u)); }
+SDialog1FSlot *Dialog1FSlots() { return reinterpret_cast<SDialog1FSlot *>((reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::Instance()) + 0x28u)); }
 
 /* the control id of each slot (dword table 0x602894, read-only data of the exe) */
 /* 0x602894: the control of each slot k = 0..35 (kDialog1FSlotCount), generated */
@@ -410,8 +410,8 @@ struct SDialog1ERecord {
 static_assert(sizeof(SDialog1ERecord) == 0x18, "SDialog1ERecord");
 
 const int kDialog1ERecordCount = 6; /* 0x794110 .. 0x7941A0 */
-SDialog1ERecord *Dialog1ERecords() { return reinterpret_cast<SDialog1ERecord *>((reinterpret_cast<uintptr_t>(&::game::info::CSettlerProductionInfo::s_instance) + 0x8u)); }
-int32_t Dialog1ETotal() { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerProductionInfo::s_instance) + 0x98u)); }
+SDialog1ERecord *Dialog1ERecords() { return reinterpret_cast<SDialog1ERecord *>((reinterpret_cast<uintptr_t>(&::game::info::CSettlerProductionInfo::Instance()) + 0x8u)); }
+int32_t Dialog1ETotal() { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerProductionInfo::Instance()) + 0x98u)); }
 
 } /* namespace */
 
@@ -523,7 +523,7 @@ struct Dialog2CRowBinding {
 };
 
 /* the row at 0x794558 + 12 * index (the five rows are consecutive, 12 bytes apart: sizeof(GuiPercentRow)) */
-game::GuiPercentRow &Dialog2CRow(uint32_t index) { return GAME_VAR(game::GuiPercentRow, (reinterpret_cast<uintptr_t>(&::game::info::CSpecialistsInfo::s_instance) + 0x8u) + 12u * index); }
+game::GuiPercentRow &Dialog2CRow(uint32_t index) { return GAME_VAR(game::GuiPercentRow, (reinterpret_cast<uintptr_t>(&::game::info::CSpecialistsInfo::Instance()) + 0x8u) + 12u * index); }
 
 const Dialog2CRowBinding kDialog2CRows[] = {
     {0, 0x5AF, 0x5B5}, {1, 0x5B0, 0x5B6}, {2, 0x5B1, 0x5B7},

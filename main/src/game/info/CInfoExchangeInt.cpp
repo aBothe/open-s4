@@ -12,7 +12,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 
-game::info::CInfoExchangeInt game::info::CInfoExchangeInt::s_instance;
+alignas(4) uint8_t game::info::CInfoExchangeInt::s_storage[game::info::CInfoExchangeInt::kSize];
 
 using game::simulation::SettlerKind;
 
@@ -21,20 +21,15 @@ using game::simulation::ObjectFlags;
 namespace game::info {
 
 /* 0x004a8ce0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d7384 at +0. */
-void CInfoExchangeInt::Construct() {
+CInfoExchangeInt::CInfoExchangeInt() {
     exchangeMode = 0;  /* +0x04: mov [0x007940e4], 0 */
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
+}
+
+void CInfoExchangeInt::ConstructInstance() {
+    new (&Instance()) CInfoExchangeInt();
 }
 
 } /* namespace game::info */
-
-/* 0x004a8d00 (virtual slot 1 of CInfoExchangeInt, thiscall, ret 0): mov eax, 0xc; ret. */
-uint32_t CC_THISCALL S4R_CInfoExchangeInt_GetSize(game::info::CInfoExchangeInt *self) {
-    (void)self;
-    return game::info::CInfoExchangeInt::kSize;
-}
-
-void S4R_CInfoExchangeInt_Construct(void) { game::info::CInfoExchangeInt::Instance().Construct(); }
 
 uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
 {
@@ -49,7 +44,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
         return eax;
     }
 
-    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CInfoExchangeInt::s_instance) + 0x4u))) = 10u;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CInfoExchangeInt::Instance()) + 0x4u))) = 10u;
     game::info::CInfoExchangeInt::Instance().exchangeFlag = 0u;
     const uint32_t type = object->type;
     eax = type;

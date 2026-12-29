@@ -30,9 +30,9 @@ struct GoodsText {
 
 /* the texts in the order of the original (each one is an independent SetText) */
 const GoodsText kGoodsTexts[] = {
-    {0x26E, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x10u), false}, {0x26F, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x14u), false}, {0x270, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x1Cu), false}, {0x271, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x18u), false},
-    {0x276, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x20u), false}, {0x277, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x8u), false}, {0x278, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0xCu), false}, {0x279, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x24u), false},
-    {0x27D, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x28u), true},  {0x27E, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x2Cu), true},  {0x27F, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x30u), false},
+    {0x26E, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x10u), false}, {0x26F, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x14u), false}, {0x270, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x1Cu), false}, {0x271, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x18u), false},
+    {0x276, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x20u), false}, {0x277, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x8u), false}, {0x278, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0xCu), false}, {0x279, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x24u), false},
+    {0x27D, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x28u), true},  {0x27E, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x2Cu), true},  {0x27F, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::Instance()) + 0x30u), false},
 };
 
 } /* namespace */

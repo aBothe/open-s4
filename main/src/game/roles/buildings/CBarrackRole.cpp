@@ -326,10 +326,10 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
         if (i >= static_cast<uint32_t>(idsEnd - ids))
             break;
         game::simulation::ObjectBase *first = game::simulation::CObjectList::Instance()[ids[i]];
-        reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::s_instance) + 0x15u))[2 * i] =
+        reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x15u))[2 * i] =
             static_cast<uint8_t>(first->CallGetHealth());
         game::simulation::ObjectBase *second = game::simulation::CObjectList::Instance()[ids[i]];
-        reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::s_instance) + 0x14u))[2 * i] =
+        reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x14u))[2 * i] =
             static_cast<uint8_t>(second->CallSlot15());
     }
     /* the event: a CEvn_Event of the original's stack layout (0x24 bytes: the 0x18 of CEvn_Event, then the dword at +0x20) */
@@ -347,7 +347,7 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
     ev.vtable = CEvn_Event_vftable;
     ev.type = (static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     ev.wParam = 0;
-    ev.lParam = reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::s_instance);
+    ev.lParam = reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance());
     /* extra: the first word of the event engine's current handle, 0 when there is none (the same as the inline constructor) */
     void **target = events != nullptr ? events->CurrentHandle() : nullptr;
     ev.extra = target != nullptr ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(*target)) : 0;

@@ -11,26 +11,20 @@
    0x004A8DC0. */
 #include "game/info/CResourceCollectorInfo.hpp"
 
-game::info::CResourceCollectorInfo game::info::CResourceCollectorInfo::s_instance;
+alignas(4) uint8_t game::info::CResourceCollectorInfo::s_storage[game::info::CResourceCollectorInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A8DA0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CResourceCollectorInfo::Construct() {
+CResourceCollectorInfo::CResourceCollectorInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CResourceCollectorInfo::ConstructInstance() {
+    new (&Instance()) CResourceCollectorInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A8DC0 (virtual slot 1 of CResourceCollectorInfo, thiscall with no arguments; ret): the record size, 0x18. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CResourceCollectorInfo_GetSize(game::info::CResourceCollectorInfo *self) {
-    (void)self;
-    return game::info::CResourceCollectorInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A8DA0: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CResourceCollectorInfo_Construct() {
-    game::info::CResourceCollectorInfo::Instance().Construct();
-}

@@ -11,28 +11,22 @@
    0x004A9240. */
 #include "game/info/CTransportpriorityInfo.hpp"
 
-game::info::CTransportpriorityInfo game::info::CTransportpriorityInfo::s_instance;
+alignas(4) uint8_t game::info::CTransportpriorityInfo::s_storage[game::info::CTransportpriorityInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A9220 (no arguments; ret): the constructor. Original order: vtable store, then +0x04 dword, +0x08 byte and +0x0C dword cleared (no +0x09..+0x0B writes). */
-void CTransportpriorityInfo::Construct() {
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+CTransportpriorityInfo::CTransportpriorityInfo() {
     firstDword = 0;
     valid = 0;
     count = 0;
+}
+
+void CTransportpriorityInfo::ConstructInstance() {
+    new (&Instance()) CTransportpriorityInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A9240 (virtual slot 1 of CTransportpriorityInfo, thiscall with no arguments; ret): the record size, 0x88. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CTransportpriorityInfo_GetSize(game::info::CTransportpriorityInfo *self) {
-    (void)self;
-    return game::info::CTransportpriorityInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A9220: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CTransportpriorityInfo_Construct() {
-    game::info::CTransportpriorityInfo::Instance().Construct();
-}

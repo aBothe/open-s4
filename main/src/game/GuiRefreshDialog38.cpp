@@ -19,7 +19,7 @@ const uint32_t kValue1Ctrl = 0x3AC;
 const uint32_t kValue2Ctrl = 0x3B4;
 
 /* the eight records of 16 bytes at 0x7941B0: kind, value1, one unused dword, value2 (the loop of 0x552310 ends at 0x794220) */
-const uint32_t kRecordBase = (reinterpret_cast<uintptr_t>(&::game::info::CMagicSpellSideBarInfo::s_instance) + 0x8u);
+const uint32_t kRecordBase = (reinterpret_cast<uintptr_t>(&::game::info::CMagicSpellSideBarInfo::Instance()) + 0x8u);
 const uint32_t kRecordStride = 0x10;
 const uint32_t kRecordCount = 8;
 const uint32_t kKindOffset = 0x0;

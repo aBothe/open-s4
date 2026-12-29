@@ -17,7 +17,7 @@ const int kDialog2E = 0x2E;
 
 /* the four records of the loop: 12-byte entries from 0x794834. The code byte is at +0 and the value dword at +4 of each entry. The loop
    ends at 0x794868, where CSettlerStatisticInfo starts, so the records are not part of that object. */
-const uintptr_t kRecordBase = (reinterpret_cast<uintptr_t>(&::game::info::CWeaponSideBarInfo::s_instance) + 0xCu);
+const uintptr_t kRecordBase = (reinterpret_cast<uintptr_t>(&::game::info::CWeaponSideBarInfo::Instance()) + 0xCu);
 const int kRecordCount = 4;
 uint8_t RecordCode(int k) { return GAME_VAR(uint8_t, kRecordBase + 12 * k); }
 int32_t RecordValue(int k) { return GAME_VAR(int32_t, kRecordBase + 4 + 12 * k); }

@@ -11,26 +11,20 @@
    0x004A94D0. */
 #include "game/info/CPortGoodsTradeBarInfo.hpp"
 
-game::info::CPortGoodsTradeBarInfo game::info::CPortGoodsTradeBarInfo::s_instance;
+alignas(4) uint8_t game::info::CPortGoodsTradeBarInfo::s_storage[game::info::CPortGoodsTradeBarInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A94B0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CPortGoodsTradeBarInfo::Construct() {
+CPortGoodsTradeBarInfo::CPortGoodsTradeBarInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CPortGoodsTradeBarInfo::ConstructInstance() {
+    new (&Instance()) CPortGoodsTradeBarInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A94D0 (virtual slot 1 of CPortGoodsTradeBarInfo, thiscall with no arguments; ret): the record size, 0x3C. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CPortGoodsTradeBarInfo_GetSize(game::info::CPortGoodsTradeBarInfo *self) {
-    (void)self;
-    return game::info::CPortGoodsTradeBarInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A94B0: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CPortGoodsTradeBarInfo_Construct() {
-    game::info::CPortGoodsTradeBarInfo::Instance().Construct();
-}

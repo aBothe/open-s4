@@ -19,17 +19,17 @@ constexpr int32_t kTextCtrlB = 0x58E;
 constexpr int32_t kTextCtrlC = 0x5A8;
 
 /* the fixed rows and their controls: text 0x58D and slider 0x59C; text 0x5A2 and slider 0x5A3 */
-const uintptr_t kFixedRowA = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::s_instance) + 0x74u);
-const uintptr_t kFixedRowB = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::s_instance) + 0x80u);
+const uintptr_t kFixedRowA = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x74u);
+const uintptr_t kFixedRowB = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x80u);
 constexpr int32_t kFixedRowATextCtrl = 0x58D;
 constexpr int32_t kFixedRowASliderCtrl = 0x59C;
 constexpr int32_t kFixedRowBTextCtrl = 0x5A2;
 constexpr int32_t kFixedRowBSliderCtrl = 0x5A3;
 
 /* the three groups of rows: group k (k = 0..2) has rows at kRowBase + 12 k + the offsets below; the control pairs are eight bytes per group */
-const uintptr_t kGroupRowFirst = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::s_instance) + 0x8u); /* row of the left column: the middle row minus 0x24 */
-const uintptr_t kGroupRowMid = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::s_instance) + 0x2Cu);   /* middle row */
-const uintptr_t kGroupRowLast = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::s_instance) + 0x50u);  /* row of the right column: the middle row plus 0x24 */
+const uintptr_t kGroupRowFirst = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x8u); /* row of the left column: the middle row minus 0x24 */
+const uintptr_t kGroupRowMid = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x2Cu);   /* middle row */
+const uintptr_t kGroupRowLast = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x50u);  /* row of the right column: the middle row plus 0x24 */
 constexpr uintptr_t kRowStride = 0x0C;
 constexpr uintptr_t kGroupCount = 3;
 /* 0x5FBE34: text and slider of the first row of each group (3 pairs; slider at +1), generated */
@@ -102,13 +102,13 @@ void CC_CDECL S4R_RefreshDialog2DPanel(void)
     }
 
     char buf[0x40];
-    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(Dword((reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::s_instance) + 0x8Cu))));
+    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(Dword((reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x8Cu))));
     engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlA, buf);
 
-    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(Dword((reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::s_instance) + 0x90u))));
+    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(Dword((reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x90u))));
     engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlB, buf);
 
-    winapi::user32::wsprintfA(buf, UnsignedFormat(), static_cast<uint32_t>(Dword((reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::s_instance) + 0x94u))));
+    winapi::user32::wsprintfA(buf, UnsignedFormat(), static_cast<uint32_t>(Dword((reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::Instance()) + 0x94u))));
     engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlC, buf);
 
     if (::GuiRefreshDialog2DPanel::RowSelectFlag() != 0) {

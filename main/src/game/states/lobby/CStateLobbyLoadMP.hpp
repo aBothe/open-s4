@@ -25,8 +25,8 @@ public:
 
     static ::game::states::CGameState *CC_CDECL Create(int unused); /* 0x4d1120 */
     bool Run() override;                     /* 0x4d1280 */
-    /* 0x4d1180 (thiscall, one stack argument: the int; ret 4; returns this): the ctor (the SEH frame is not reproduced) */
-    CStateLobbyLoadMP *Construct(int unused);
+    /* 0x4d1180 (thiscall, one stack argument: the int; ret 4): the ctor (the SEH frame is not reproduced) */
+    explicit CStateLobbyLoadMP(int unused);
     /* 0x4d1300 (cdecl, no arguments; ret 0; reads no ecx): the global settings' player table for the lobby (see the cpp) */
     static void CC_CDECL SetupSettings();
     /* 0x4d14c0 (thiscall, two stack arguments: the record and the map title; ret 8): the slot 4 fill (see the cpp) */

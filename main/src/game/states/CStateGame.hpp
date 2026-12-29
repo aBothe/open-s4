@@ -27,7 +27,8 @@ public:
     /* 0x4C4950 (thiscall, one stack argument that is not read; ret 4; returns this): the constructor, run on the block the
        state factory (0x4C4850) allocated. It builds the running game's members, loads the game (0x4E4710; a failure queues
        two states), sets the view on the local player and traces the game info. (CStateGame_Dtor.cpp) */
-    CStateGame *Construct(int unused);
+    explicit CStateGame(int unused);
+    ~CStateGame() override; /* runs DestructBody (CStateGame_Dtor.cpp) */
     /* 0x4C4850 (cdecl, one stack argument; ret 0): the state factory (STATE_GAME). Allocates 0x238 bytes, runs Construct with
        the argument and returns its result; a failed allocation returns null. (CStateGame_Create.cpp) */
     static CGameState *CC_CDECL Create(int unused);

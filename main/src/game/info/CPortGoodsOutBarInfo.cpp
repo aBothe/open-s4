@@ -11,26 +11,20 @@
    0x004A9490. */
 #include "game/info/CPortGoodsOutBarInfo.hpp"
 
-game::info::CPortGoodsOutBarInfo game::info::CPortGoodsOutBarInfo::s_instance;
+alignas(4) uint8_t game::info::CPortGoodsOutBarInfo::s_storage[game::info::CPortGoodsOutBarInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A9470 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CPortGoodsOutBarInfo::Construct() {
+CPortGoodsOutBarInfo::CPortGoodsOutBarInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CPortGoodsOutBarInfo::ConstructInstance() {
+    new (&Instance()) CPortGoodsOutBarInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A9490 (virtual slot 1 of CPortGoodsOutBarInfo, thiscall with no arguments; ret): the record size, 0x34. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CPortGoodsOutBarInfo_GetSize(game::info::CPortGoodsOutBarInfo *self) {
-    (void)self;
-    return game::info::CPortGoodsOutBarInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A9470: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CPortGoodsOutBarInfo_Construct() {
-    game::info::CPortGoodsOutBarInfo::Instance().Construct();
-}

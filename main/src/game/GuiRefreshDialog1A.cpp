@@ -21,12 +21,12 @@ const int kEntries = 5;
    is below the count (read on every pass, as the original does) */
 
 /* the owner global (0x7943A4): the first argument of the image and of the text of each entry */
-int32_t EntryOwner() { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::s_instance) + 0xCu)); }
+int32_t EntryOwner() { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::Instance()) + 0xCu)); }
 
 /* the entries: 8-byte pairs from 0x7943A8. The first dword (0x7943A8 + 8i) is the kind of the entry (the second argument of the helpers);
    the second dword (0x7943AC + 8i) is the value that the slider shows and that 0xA1823C[i] keeps */
-int32_t EntryKind(int32_t i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::s_instance) + 0x10u) + 8u * static_cast<uint32_t>(i)); }
-int32_t EntryValue(int32_t i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::s_instance) + 0x14u) + 8u * static_cast<uint32_t>(i)); }
+int32_t EntryKind(int32_t i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::Instance()) + 0x10u) + 8u * static_cast<uint32_t>(i)); }
+int32_t EntryValue(int32_t i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::Instance()) + 0x14u) + 8u * static_cast<uint32_t>(i)); }
 
 /* the per-entry dword tables (read-only data): the image control 0x661764, the text control 0x661728, the slider control 0x66173C and the
    visibility control 0x661750. Each has five dwords. */

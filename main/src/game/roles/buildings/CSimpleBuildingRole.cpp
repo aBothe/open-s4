@@ -523,7 +523,7 @@ static_assert(offsetof(SimpleMessageRecord, entryByte) == 0x11, "entryByte");
 static_assert(offsetof(SimpleMessageRecord, pad15) == 0x15, "pad15");
 
 /* the copy of the record at 0x793F20 (the other building types, kind 2) */
-inline SimpleMessageRecord &OtherTypeMessageRecord() { return *reinterpret_cast<SimpleMessageRecord *>(reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::s_instance)); }
+inline SimpleMessageRecord &OtherTypeMessageRecord() { return *reinterpret_cast<SimpleMessageRecord *>(reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance())); }
 
 }
 
@@ -558,7 +558,7 @@ void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::Objec
 
     const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event ev(type, 0, typeIs1B ? static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CBuildingInfoEx::Instance()))
-                                            : reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::s_instance));
+                                            : reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::Instance()));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

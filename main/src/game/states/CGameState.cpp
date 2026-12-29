@@ -4,7 +4,6 @@
  */
 
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "game/states/CGameState.hpp"
 
 /* 0x4BCA10 (thiscall, no arguments; ret; slot 1): the base state does nothing and returns false. */
@@ -25,29 +24,16 @@ bool CC_THISCALL S4R_CGameState_HandleEvent(game::states::CGameState *self, cons
 
 namespace game::states {
 
-/* 0x4BCA30 (thiscall, one argument: the flags; ret 4; slot 0): stores the base vtable 0x5D816C, then frees the object when
-   bit 0 of the flags is set (game_delete, 0x5AFEF6). Returns this. */
+/* 0x4BCA30 (thiscall, one argument: the flags; ret 4; slot 0): the base part of the deleting destructor (the compiled
+   destructor of the state does the work); frees the object when bit 0 of the flags is set (game_delete, 0x5AFEF6). Returns this. */
 CGameState *CGameState::ScalarDtor(uint32_t flags)
 {
-    *reinterpret_cast<uint32_t *>(this) = 0x005D816Cu;
+    this->game::states::CGameState::~CGameState();
     if (flags & 1)
         game_delete(this);
     return this;
 }
 
-/* 0x4BD2E0 and 0x573960 (thiscall, no arguments; ret 0): the base-part store, the same store as ScalarDtor */
-void CGameState::SetVtableOnly()
-{
-    StoreVtable(this, reinterpret_cast<const void *>(0x005D816Cu));
-}
-
-}
-
-/* 0x4BD2E0 and 0x573960 (thiscall, ret 0): hook entry, see SetVtableOnly. */
-void CC_THISCALL S4R_CGameState_SetVtableOnly(game::states::CGameState *self)
-{
-    self->SetVtableOnly();
-    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4BCA30 (thiscall, one argument: the flags; ret 4; slot 0): hook entry, see ScalarDtor. */

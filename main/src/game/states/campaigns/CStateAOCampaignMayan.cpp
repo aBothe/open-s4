@@ -71,7 +71,6 @@ CGameState *CC_CDECL CStateAOCampaignMayan::Create(int unused) { return new CSta
 /* 0x4BED10: the start screen 3 is shown, the progress is read, the dialog is opened */
 CStateAOCampaignMayan::CStateAOCampaignMayan(int)
 {
-    *(void **)this = (void *)0x005D8418u;
     CStateAOCampaignMayan::Progress() = aocampaign::EnterScreen(AOMAYAN_DIALOG, AOMAYAN_PROC, AOMAYAN_MENU_ID, AOMAYAN_CAMPAIGN);
     Open();
 }

@@ -39,8 +39,6 @@ using ::game::states::CGameState;
 using ::game::states::lobby::CLobbySession;
 using ::game::states::lobby::CStateLobbyConnect;
 
-#define CONNECT_VTABLE_BASE   0x005D816Cu  /* CGameState's vtable, set by the ctor and the dtor */
-#define CONNECT_VTABLE        0x005D9374u  /* this state's vtable */
 #define CONNECT_DIALOG        2           /* OpenDialog(2, proc) in Open, CloseDialog(2) in the dtor */
 #define CONNECT_TEXT_ID       0x962       /* the message text of the failed network start */
 #define CONNECT_ERR_STARTUP   0x416       /* the error report id of a network start or check failure */
@@ -132,10 +130,8 @@ void CStateLobbyConnect::FreeSession(CLobbySession *s)
  * narrow name to "", the wide name to a copy of the player's name), the dialog is opened and the cursor set. */
 CStateLobbyConnect::CStateLobbyConnect(int)
 {
-    *(void **)this = (void *)CONNECT_VTABLE_BASE;
     for (int i = 0; i < SESSION_COUNT; i++)
         InitSession(&sessions[i]);
-    *(void **)this = (void *)CONNECT_VTABLE;
 
     if (::game::net::CNetGame::Current() != nullptr) {
         void **vt = *(void ***)::game::net::CNetGame::Current();
@@ -165,11 +161,9 @@ CStateLobbyConnect::CStateLobbyConnect(int)
  * and the base vtable is set (the base class's destructor) */
 CStateLobbyConnect::~CStateLobbyConnect()
 {
-    *(void **)this = (void *)CONNECT_VTABLE;
     engine::IGuiEngine::Current()->CloseDialog(CONNECT_DIALOG);
     for (int i = SESSION_COUNT - 1; i >= 0; i--)
         FreeSession(&sessions[i]);
-    *(void **)this = (void *)CONNECT_VTABLE_BASE;
 }
 
 /* 0x4CCE40 */

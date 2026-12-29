@@ -66,7 +66,6 @@ CGameState *CC_CDECL CStateAOCampaignBonus::Create(int unused) { return new CSta
  * The game's vtable 0x5D8334 replaces the compiled one (the game's dynamic_cast reads the RTTI at vptr[-1]). */
 CStateAOCampaignBonus::CStateAOCampaignBonus(int)
 {
-    *(void **)this = (void *)0x005D8334u;
     CStateAOCampaignBonus::Progress() = aocampaign::EnterScreen(AOBONUS_DIALOG, AOBONUS_PROC, AOBONUS_MENU_ID, AOBONUS_CAMPAIGN);
     Open();
 }

@@ -5,22 +5,27 @@
 #define S4R_CECONOMYGAMEINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CEconomyGameInfo : public CInfoRecord {
+class CEconomyGameInfo : public CInfoExchange {
 public:
     /* The object at 0x007949b0 (a global of the original; the accessor is the only place of its address). */
-    static CEconomyGameInfo &Instance() { return s_instance; }
-    static CEconomyGameInfo s_instance; /* 0x7949B0 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
-    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = 0x005d7498u;
+    static CEconomyGameInfo &Instance() { return *reinterpret_cast<CEconomyGameInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
     /* The size of the record: slot 1 returns it (0x004a92d0: mov eax, 0x5c). */
     static constexpr uint32_t kSize = 0x5c;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 7;
+    /* the DLL storage of the object (0x7949B0 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The constructor (0x004a92b0): clears the first data dword and stores the vtable at +0. */
-    void Construct();
+    CEconomyGameInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     struct Row {
         uint32_t key;  /* +0: the key of the row: a byte of the global table at 0xA326C0 + 0x68 + i */
@@ -42,8 +47,5 @@ static_assert(offsetof(CEconomyGameInfo, rows) == 0x8, "CEconomyGameInfo::rows")
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004a92b0) and the slot 1 size function (0x004a92d0). */
-void S4R_CEconomyGameInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
-uint32_t CC_THISCALL S4R_CEconomyGameInfo_GetSize(game::info::CEconomyGameInfo *self);
 
 #endif

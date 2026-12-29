@@ -43,7 +43,7 @@
 #include "game/objects/CCart.hpp"
 #include "game/objects/CTransportShip.hpp"
 #include "game/objects/CSettler.hpp"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 #include "game/simulation/NearestObject.hpp"
 #include "game/tasks/TaskEntryList.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
@@ -460,7 +460,7 @@ namespace {
 /* the init guard byte of the icon node pool (bit 0 set once the pool is initialised) at 0xA340FD */
 inline uint8_t &IconNodePoolGuardByte() { return *reinterpret_cast<uint8_t *>(0x00A340FDu); }
 /* the pair table of the trade piles (the ids and values of slot 10 and 15) at 0x794674 */
-inline uint8_t *TradePairTable() { return reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x14u)); }
+inline uint8_t *TradePairTable() { return reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x14u)); }
 
 /* the pool of the icon nodes (0xA34540) for slot 12 and slot 3: the guard is bit 0 of the byte at 0xA340FD (the walk of
  * TSparseMapU8 uses 0xA340FC, so the two pools are not initialised by each other). The first free runs the pool init 0x4036E0
@@ -2948,7 +2948,7 @@ static uint32_t BuildingTableValue(uint32_t player, uint32_t word, uint32_t mode
    (flag set) or 0x25A, with the lParam 0x794660. */
 void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 {
-    static_cast<game::info::CInfoRecord &>(game::info::CPortInfo::Instance()).Reset();
+    game::info::CPortInfo::Instance().Reset();
     game::roles::buildings::CTradingBuildingRole::StatKind() = 5;
     game::roles::buildings::CTradingBuildingRole::StatRace() = static_cast<uint8_t>(object->Race());
 
@@ -2983,7 +2983,7 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794660; wParam 0 */
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
-    engine::CEvn_Event event(eventType, 0, reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance));
+    engine::CEvn_Event event(eventType, 0, reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()));
     engine::IEventEngine::Current()->SendAMessage(event);
 }
 

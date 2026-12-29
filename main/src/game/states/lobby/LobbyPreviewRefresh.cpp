@@ -11,21 +11,15 @@
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/LobbyPreviewRefresh.hpp"
 
-namespace {
-const uintptr_t kRunningStateFromType = 0x00651678u; /* RTTI type descriptor of CGameState (the source) */
-const uintptr_t kLobbySettingsToType = 0x006525E0u;  /* RTTI type descriptor of CStateLobbyGameSettings (the target) */
-}
-
 namespace game::states::lobby {
 
 void LobbyPreviewRefresh()
 {
-    void *const cast = msvc6::RTDynamicCast(
-        game::states::CGameState::Current(), 0, reinterpret_cast<const void *>(kRunningStateFromType),
-        reinterpret_cast<const void *>(kLobbySettingsToType), 0);
-    if (cast == nullptr)
+    game::states::CGameState *const running = game::states::CGameState::Current();
+    CStateLobbyGameSettings *const settings = (running != nullptr) ? running->AsLobbyGameSettings() : nullptr;
+    if (settings == nullptr)
         return;
-    static_cast<CStateLobbyGameSettings *>(cast)->DrawMapPreview();
+    settings->DrawMapPreview();
 }
 
 } /* namespace game::states::lobby */

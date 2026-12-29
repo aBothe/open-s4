@@ -20,14 +20,17 @@
 #include "game/ecosector/CEcoManager.hpp"
 #include "CInputProcessor.hpp"
 
-game::info::CSettlerProductionInfo game::info::CSettlerProductionInfo::s_instance;
+alignas(4) uint8_t game::info::CSettlerProductionInfo::s_storage[game::info::CSettlerProductionInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A9160 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CSettlerProductionInfo::Construct() {
+CSettlerProductionInfo::CSettlerProductionInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CSettlerProductionInfo::ConstructInstance() {
+    new (&Instance()) CSettlerProductionInfo();
 }
 
 
@@ -99,16 +102,6 @@ uint32_t CSettlerProductionInfo::Command(CSettlerProductionInfo *record, uint32_
 
 /* 0x004A9180 (virtual slot 1 of CSettlerProductionInfo, thiscall with no arguments; ret): the record size, 0xA0. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CSettlerProductionInfo_GetSize(game::info::CSettlerProductionInfo *self) {
-    (void)self;
-    return game::info::CSettlerProductionInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A9160: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CSettlerProductionInfo_Construct() {
-    game::info::CSettlerProductionInfo::Instance().Construct();
-}
-
 uint32_t CC_CDECL S4R_CSettlerProductionInfo_Command457620(game::info::CSettlerProductionInfo *record, uint32_t flag)
 {
     const uint32_t result = game::info::CSettlerProductionInfo::Command(record, flag);

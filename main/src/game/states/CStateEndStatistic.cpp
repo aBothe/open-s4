@@ -30,8 +30,6 @@ CGameState *CC_CDECL CStateEndStatistic::Create(int param) { return new CStateEn
 
 CStateEndStatistic::CStateEndStatistic(int)
 {
-    /* the game's vtable 0x005D8EC8 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005D8EC8u;
     SetGuiModeIfNeeded();
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Arrow);

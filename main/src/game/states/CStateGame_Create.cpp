@@ -23,7 +23,7 @@ CGameState *CC_CDECL CStateGame::Create(int unused)
     if (mem == nullptr)
         return nullptr;
     try {
-        return mem->Construct(unused);
+        return new (mem) CStateGame(unused);
     } catch (...) {
         util::Free(mem); /* unwind action of the original factory (0x5B7600) */
         throw;

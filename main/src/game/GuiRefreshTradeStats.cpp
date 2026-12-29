@@ -58,7 +58,7 @@ static_assert(offsetof(KindRecord, tooltipText2) == 4, "tooltipText2");
 
 /* the busy byte of the panel refresh (0xA094E4): 1 while the refresh runs, 0 when it is done */
 
-const int8_t *TradePairs() { return reinterpret_cast<const int8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x14u)); }
+const int8_t *TradePairs() { return reinterpret_cast<const int8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x14u)); }
 const ControlPair *ControlPairs() { return reinterpret_cast<const ControlPair *>(0x005FA8B4u); }
 const KindRecord *KindRecords() { return reinterpret_cast<const KindRecord *>(0x005FA564u); }
 

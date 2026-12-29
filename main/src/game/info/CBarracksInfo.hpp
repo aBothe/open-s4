@@ -5,22 +5,27 @@
 #define S4R_CBARRACKSINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CBuildingInfo.hpp"
 
 namespace game::info {
 
-class CBarracksInfo : public CInfoRecord {
+class CBarracksInfo : public CBuildingInfo {
 public:
     /* The object at 0x00794230 (a global of the original; the accessor is the only place of its address). */
-    static CBarracksInfo &Instance() { return s_instance; }
-    static CBarracksInfo s_instance; /* 0x794230 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
-    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = 0x005d73f0u;
+    static CBarracksInfo &Instance() { return *reinterpret_cast<CBarracksInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
     /* The size of the record: slot 1 returns it (0x004a8f40: mov eax, 0x20). */
     static constexpr uint32_t kSize = 0x20;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 4;
+    /* the DLL storage of the object (0x794230 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The constructor (0x004a8f20): clears the first data dword and stores the vtable at +0. */
-    void Construct();
+    CBarracksInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     uint32_t kind;  /* +0x4: cleared by the constructor; named kind as in the sibling records, no writer of a kind was found */
     uint8_t bytes08[0x18];  /* +0x8: not named, no reader of these bytes was found */
@@ -31,8 +36,5 @@ static_assert(offsetof(CBarracksInfo, kind) == 0x4, "CBarracksInfo::kind");
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004a8f20) and the slot 1 size function (0x004a8f40). */
-void S4R_CBarracksInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
-uint32_t CC_THISCALL S4R_CBarracksInfo_GetSize(game::info::CBarracksInfo *self);
 
 #endif

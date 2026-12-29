@@ -22,7 +22,7 @@ const int kDialog36 = 0x36;
 ::game::DialogGoodsRow &Row(int32_t r) { return ::game::InGameDialogState::Instance().dialog36Rows[r]; }
 
 /* the rule bytes of the rows (0x794B29 + r, read as signed bytes: a row is active when the rule is above 0) */
-int8_t RowRule(int32_t r) { return static_cast<int8_t>(GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsTradeBarInfo::s_instance) + 0x11u) + static_cast<uint32_t>(r))); }
+int8_t RowRule(int32_t r) { return static_cast<int8_t>(GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsTradeBarInfo::Instance()) + 0x11u) + static_cast<uint32_t>(r))); }
 
 /* the flag bytes of the keys: one byte per key at 0xA17E58 + 8k (cleared by an active row of the key k; 1 at the start) */
 uint8_t &KeyFlag(int32_t key) { return ::game::InGameDialogState::Instance().dialog36Categories[key].hidden; }
@@ -43,7 +43,7 @@ int32_t PairImage2(int32_t index) { return GAME_VAR(int32_t, 0x006615E0u + 8u * 
 int32_t PairImage(int32_t index) { return GAME_VAR(int32_t, 0x006615E4u + 8u * static_cast<uint32_t>(index)); }
 
 /* the rule byte of player entry k (0x794B21 + k) */
-uint8_t PlayerRule(int32_t k) { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsTradeBarInfo::s_instance) + 0x9u) + static_cast<uint32_t>(k)); }
+uint8_t PlayerRule(int32_t k) { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsTradeBarInfo::Instance()) + 0x9u) + static_cast<uint32_t>(k)); }
 
 /* the player count (0x7D207C, signed) and the local player (0x7D2080, one-based) */
 int32_t PlayerCount() { return game::CPlayerManager::NumPlayers(); }

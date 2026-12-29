@@ -65,8 +65,8 @@ constexpr int32_t kStoragePendingSelectCtrl = 0x657;
 /* the ten listed pairs at 0x7945AC: byte +0 is the key (slot 15 of the listed object, written by CStorageBuildingRole::Slot22), byte +1 the
    amount (slot 10) */
 constexpr int kStoragePairCount = 10;
-int32_t StoragePairKey(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>((reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0x14u)) + 2u * static_cast<uintptr_t>(i)); }
-int32_t StoragePairAmount(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>((reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0x15u)) + 2u * static_cast<uintptr_t>(i)); }
+int32_t StoragePairKey(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>((reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x14u)) + 2u * static_cast<uintptr_t>(i)); }
+int32_t StoragePairAmount(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>((reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x15u)) + 2u * static_cast<uintptr_t>(i)); }
 
 /* the control rows of the pairs: 8 bytes each at 0x5FC368, the text control at +0 and the image control at +4 (the original reads the
    text control at esi-4 and the image control at esi, with esi = 0x5FC36C + 8 * row) */
@@ -125,8 +125,8 @@ int32_t BarracksRowImageCtrl(int i) { return kBarracksRowImageControlIds[i]; }
 
 /* the five listed pairs at 0x794244: byte +0 is the key (slot 15 of the listed object, written by CBarrackRole::Slot22), byte +1 the
    amount (health) */
-int32_t BarracksPairKey(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::s_instance) + 0x14u)) + 2u * static_cast<uintptr_t>(i)); }
-int32_t BarracksPairAmount(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::s_instance) + 0x15u)) + 2u * static_cast<uintptr_t>(i)); }
+int32_t BarracksPairKey(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x14u)) + 2u * static_cast<uintptr_t>(i)); }
+int32_t BarracksPairAmount(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::Instance()) + 0x15u)) + 2u * static_cast<uintptr_t>(i)); }
 
 /* the row of the table that a key fills (the jump table and the byte map of the original, read from the listing: keys 3, 5, 6, 8, 0xE,
    0x22 and 0x26 are the only ones that do something; every other key, also 0 and the keys outside 3..0x26, is skipped) */

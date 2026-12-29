@@ -1,5 +1,5 @@
 /* game/info/CSettlerProductionInfo.hpp - the info record CSettlerProductionInfo (RTTI; vtable 0x005D745C, object 0x00794108, record size 0xA0).
-   Slot 0 of the vtable is the shared Reset (CInfoRecord, 0x4A95A0); slot 1 is the size function 0x004A9180,
+   Slot 0 of the vtable is the shared Reset (CInfoExchange, 0x4A95A0); slot 1 is the size function 0x004A9180,
    rebuilt in CSettlerProductionInfo.cpp as S4R_CSettlerProductionInfo_GetSize. The constructor 0x004A9160 is rebuilt as CSettlerProductionInfo::Construct and hooked;
    the CRT's static initializer calls it through the thunk 0x004A9150. Fields: the constructor clears +0x04 and stores the vtable at +0x00; the other fields are not decoded yet.
    Readers (Ghidra XrefsAll, the object address): 2 data references (CInputProcessor::RegisterSettlerProductionInfo); the constructor store at 0x004A916A.
@@ -8,25 +8,29 @@
 #define S4R_CSETTLERPRODUCTIONINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CSettlerProductionInfo : public CInfoRecord {
+class CSettlerProductionInfo : public CInfoExchange {
 public:
-    /* The game's vtable of the class (slot 0: the shared Reset, slot 1: the size function); the constructor stores
-       its address at +0x00. Not a vtable of ours. */
-    static inline const uint32_t kVTable = 0x005D745Cu;
     /* The record size: slot 1 of the class returns it (S4R_CSettlerProductionInfo_GetSize). */
     static constexpr uint32_t kSize = 0xA0;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 24;
+    /* the DLL storage of the object (0x794108 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The object of the original: the global at 0x00794108. */
-    static CSettlerProductionInfo &Instance() { return s_instance; }
-    static CSettlerProductionInfo s_instance; /* 0x794108 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    static CSettlerProductionInfo &Instance() { return *reinterpret_cast<CSettlerProductionInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
 
     /* 0x004A9160 (no arguments; ret): the constructor, clear +0x04, then the vtable store at +0x00. Named method, not a C++ constructor: the object
        is at a fixed address. */
-    void Construct();
+    CSettlerProductionInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     /* 0x457620 (cdecl, the record and the flag byte, ret 0; returns eax): the command the logic table runs for this record. Calls slot 0
        (Reset), then fills the record from the cursor object (0x458000) when it belongs to the local player: a loop over five keys
@@ -46,9 +50,6 @@ static_assert(offsetof(CSettlerProductionInfo, reserved) == 0x08, "CSettlerProdu
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004A9160, no arguments) and the slot-1 size function (0x004A9180). */
-void CC_CDECL S4R_CSettlerProductionInfo_Construct();
-uint32_t CC_THISCALL S4R_CSettlerProductionInfo_GetSize(game::info::CSettlerProductionInfo *self);
 uint32_t CC_CDECL S4R_CSettlerProductionInfo_Command457620(game::info::CSettlerProductionInfo *record, uint32_t flag); /* 0x457620 */
 
 #endif

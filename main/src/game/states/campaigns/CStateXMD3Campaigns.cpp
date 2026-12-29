@@ -86,8 +86,6 @@ CGameState *CC_CDECL CStateXMD3Campaigns::Create(int unused) { return new CState
    The original stores the progress in the order 0x15, 0x17, 0x16, 0x18 (see the defines above). */
 CStateXMD3Campaigns::CStateXMD3Campaigns(int)
 {
-    /* the game's vtable 0x005DA824 replaces the compiled one (see CStateMDCampaigns.cpp) */
-    *(void **)this = (void *)0x005DA824u;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);

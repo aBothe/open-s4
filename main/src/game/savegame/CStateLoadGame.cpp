@@ -46,8 +46,6 @@ CGameState *CC_CDECL CStateLoadGame::Create(int param) { return new CStateLoadGa
 
 CStateLoadGame::CStateLoadGame(int param)
 {
-    /* the game's vtable 0x005D91A0 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
-    *(void **)this = (void *)0x005D91A0u;
     SetGuiModeIfNeeded();
     engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
     /* bug of the original kept: the table is cleared before S4R_BuildSaveList frees it, so the

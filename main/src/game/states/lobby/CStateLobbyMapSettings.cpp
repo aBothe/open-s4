@@ -44,8 +44,6 @@ using ::game::states::CGameState;
 using ::game::states::lobby::CMapEntry;
 using ::game::states::lobby::CStateLobbyMapSettings;
 
-#define MS_VTABLE           0x005D9640u  /* this state's vtable */
-#define MS_VTABLE_BASE      0x005D816Cu  /* CGameState's vtable, set by the dtor at the end */
 #define MS_DIALOG_SINGLE    0x12        /* dialog id when the flag is 0 */
 #define MS_DIALOG_MULTI     3           /* dialog id when the flag is set */
 #define MS_TEXT_ID          0x315       /* the text of the default game name: "dummy" or the "%s's Game" format */
@@ -97,7 +95,6 @@ CGameState *CC_CDECL CStateLobbyMapSettings::Create(int flag)
  * player's name); the map scanner fills the list. */
 CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
 {
-    *(void **)this = (void *)MS_VTABLE;
     CStateLobbyMapSettings::NetError() = 0;
     flag = (uint8_t)flagArg;
     sortKind = 0;
@@ -151,10 +148,8 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
 /* 0x4D1D90: the vtable is set, the dialog is closed, the list is freed, the base vtable is set */
 CStateLobbyMapSettings::~CStateLobbyMapSettings()
 {
-    *(void **)this = (void *)MS_VTABLE;
     engine::IGuiEngine::Current()->CloseDialog(dialogId);
     ClearEntries();
-    *(void **)this = (void *)MS_VTABLE_BASE;
 }
 
 /* 0x4D2580: the entry's strings are released in the order C (+0x48), B (+0x10), A (+0x00); each pointer and its len

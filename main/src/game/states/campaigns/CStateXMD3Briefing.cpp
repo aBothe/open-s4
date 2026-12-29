@@ -181,8 +181,6 @@ static void StartPreloadedMission3(int campaign, int mission)
    original's fall-through after SetCursorShape). */
 CStateXMD3Briefing::CStateXMD3Briefing(int param)
 {
-    /* the game's vtable 0x005DA740 replaces the compiled one (see CStateMDBriefing.cpp) */
-    *(void **)this = (void *)0x005DA740u;
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
     ::addons::CMissionCD3::Current()->ShowStartScreen(XMD3B_DLG, (int)(uintptr_t)XMD3B_PROC);

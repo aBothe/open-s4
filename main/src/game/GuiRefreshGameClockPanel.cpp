@@ -82,9 +82,9 @@ int ColorImage(int value) { return GAME_VAR(int, 0x005FEDE4u + 4u * value); }
 int TeamImage(int value) { return GAME_VAR(int, 0x005FEE00u + 4u * value); }
 int RaceImage(int value) { return GAME_VAR(int, 0x005FEE24u + 4u * value); }
 /* the kind table: entries of 12 bytes { kind, value of team 1 (+4), value of team 2 (+8) } */
-int KindOf(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::s_instance) + 0x8u) + 12u * entry); }
-int TeamValue1(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::s_instance) + 0xCu) + 12u * entry); }
-int TeamValue2(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::s_instance) + 0x10u) + 12u * entry); }
+int KindOf(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::Instance()) + 0x8u) + 12u * entry); }
+int TeamValue1(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::Instance()) + 0xCu) + 12u * entry); }
+int TeamValue2(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::Instance()) + 0x10u) + 12u * entry); }
 /* the tooltips of a kind: records of 20 bytes, the two texts at -4 and 0 from 0x5FE9B8 */
 int KindTipA(int kind) { return GAME_VAR(int, 0x005FE9B4u + 20u * static_cast<uint32_t>(kind)); }
 int KindTipB(int kind) { return GAME_VAR(int, 0x005FE9B8u + 20u * static_cast<uint32_t>(kind)); }

@@ -42,7 +42,7 @@ int CC_CDECL S4R_LuaTableValueByKey(void)
     int key = (int)lua_tonumber(lua_getparam(1));
 
     for (int i = 0; i < 6; ++i) {
-        const int32_t *entry = reinterpret_cast<const int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CSettlerProductionInfo::s_instance) + 0x8u) + 24u * (uint32_t)i);
+        const int32_t *entry = reinterpret_cast<const int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CSettlerProductionInfo::Instance()) + 0x8u) + 24u * (uint32_t)i);
         if (entry[0] == key) {
             holder->Select();
             return lua::PushNumberResult((double)entry[1]);

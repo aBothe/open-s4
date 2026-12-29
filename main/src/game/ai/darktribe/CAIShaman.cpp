@@ -277,6 +277,17 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
     }
 }
 
+namespace {
+
+/* per decoration kind from Wheat1 on: 0 is a match of FindNearby (0x5145B8, a table inside the code of the original) */
+constexpr uint8_t kSkippedDecoKinds[47] = {
+    0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
+};
+
+} /* namespace */
+
 /*
  * 0x5144C0 (slot 3, thiscall with three stack arguments, ret 0xC; `self` unused): searches the hex ring of offsets around
  * (*xp, *yp) for a cell whose object is of type 0x20 with a word at +0xC in 0xD1..0xFF whose dispatch byte (0x5145B8) is 0.
@@ -289,7 +300,6 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
 uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
 {
     const int8_t *pairs = game::movement::WalkTables::Spiral();
-    const uint8_t *dispatch = reinterpret_cast<const uint8_t *>(0x005145B8u);
     const uint16_t *cellIds = game::map::Landscape::Get().ObjectStore();
 
     int32_t x0 = *xp;
@@ -312,7 +322,7 @@ uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
             continue;
 
         uint32_t t = static_cast<uint32_t>(obj->decoKind) - static_cast<uint32_t>(DecoKind::Wheat1);
-        if (t > 0x2E || dispatch[t] != 0)
+        if (t > 0x2E || kSkippedDecoKinds[t] != 0)
             continue;
 
         found = id;

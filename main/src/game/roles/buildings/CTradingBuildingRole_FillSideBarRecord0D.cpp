@@ -13,7 +13,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/trade/CInternationalTrader.hpp"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 #include "game/CPlayerManager.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/EvnEventType.hpp"
@@ -46,7 +46,7 @@ static_assert(offsetof(SideBarRecord0D, bytes11) == 0x11, "bytes11");
 } /* namespace */
 
 /* 0x43D5E0 (thiscall, two stack arguments: the info record and the flag; ret 8; void): see the file header */
-void CTradingBuildingRole::FillSideBarRecord0D(game::info::CInfoRecord *info, uint8_t flag)
+void CTradingBuildingRole::FillSideBarRecord0D(game::info::CInfoExchange *info, uint8_t flag)
 {
     if (list2AC == nullptr)
         return;
@@ -79,7 +79,7 @@ void CTradingBuildingRole::FillSideBarRecord0D(game::info::CInfoRecord *info, ui
 } /* namespace game::roles::buildings */
 
 /* 0x43D5E0 (thiscall, two stack arguments; ret 8): the hook thunk */
-void CC_THISCALL S4R_CTradingBuildingRole_FillSideBarRecord0D(game::roles::buildings::CTradingBuildingRole *self, game::info::CInfoRecord *info, uint8_t flag)
+void CC_THISCALL S4R_CTradingBuildingRole_FillSideBarRecord0D(game::roles::buildings::CTradingBuildingRole *self, game::info::CInfoExchange *info, uint8_t flag)
 {
     self->FillSideBarRecord0D(info, flag);
     S4R_NO_TAIL_JUMP();

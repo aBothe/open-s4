@@ -11,26 +11,20 @@
    0x004A8F80. */
 #include "game/info/CVehicleProductionInfo.hpp"
 
-game::info::CVehicleProductionInfo game::info::CVehicleProductionInfo::s_instance;
+alignas(4) uint8_t game::info::CVehicleProductionInfo::s_storage[game::info::CVehicleProductionInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A8F60 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CVehicleProductionInfo::Construct() {
+CVehicleProductionInfo::CVehicleProductionInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CVehicleProductionInfo::ConstructInstance() {
+    new (&Instance()) CVehicleProductionInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A8F80 (virtual slot 1 of CVehicleProductionInfo, thiscall with no arguments; ret): the record size, 0x28. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CVehicleProductionInfo_GetSize(game::info::CVehicleProductionInfo *self) {
-    (void)self;
-    return game::info::CVehicleProductionInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A8F60: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CVehicleProductionInfo_Construct() {
-    game::info::CVehicleProductionInfo::Instance().Construct();
-}

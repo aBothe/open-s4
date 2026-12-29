@@ -20,14 +20,28 @@
 #include "CInputProcessor.hpp"
 #include "game/CPlayerManager.hpp"
 
-game::info::CSettlerStatisticInfo game::info::CSettlerStatisticInfo::s_instance;
+alignas(4) uint8_t game::info::CSettlerStatisticInfo::s_storage[game::info::CSettlerStatisticInfo::kSize];
+
+namespace {
+
+/* how the statistic of a settler type from 0x1D on is summed; 6: not from the tables (0x4575FC, a table inside the code of the original) */
+constexpr uint8_t kCaseBySettlerType[35] = {
+    0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 6,
+    6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+    5, 5, 5,
+};
+
+} /* namespace */
 
 namespace game::info {
 
 /* 0x004A9120 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CSettlerStatisticInfo::Construct() {
+CSettlerStatisticInfo::CSettlerStatisticInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CSettlerStatisticInfo::ConstructInstance() {
+    new (&Instance()) CSettlerStatisticInfo();
 }
 
 
@@ -57,13 +71,11 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t refresh, uint32_t
     const uintptr_t kCaseTables[6] = {reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0x9FC)), reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA08)), reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA14)), reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA20)), reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA2C)), reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA7C))};
     const uint8_t flagByte = static_cast<uint8_t>(detailFlag);
 
-    /* __RTDynamicCast(source, 0, CInfoExchange, CSettlerStatisticInfo, 0) */
-    void *const cast = msvc6::RTDynamicCast(
-        source, 0, game::RttiTypes::InfoExchange(), reinterpret_cast<const void *>(uintptr_t(0x0062BEA0u)), 0);
-    if (cast == nullptr) {
+    CSettlerStatisticInfo *const record = FromExchange(source);
+    if (record == nullptr) {
         return 0;
     }
-    uint8_t *const r = static_cast<uint8_t *>(cast);
+    uint8_t *const r = reinterpret_cast<uint8_t *>(record);
     const uint32_t player = game::CPlayerManager::LocalPlayer();
     const uint32_t playerIndex = 67u * player;
     r[0x08] = flagByte;
@@ -87,7 +99,7 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t refresh, uint32_t
         const uint32_t typeOffset = key - 0x1Du;
         uint32_t caseIndex = 6;
         if (typeOffset <= 0x22u) {
-            caseIndex = *reinterpret_cast<const uint8_t *>(uintptr_t(0x004575FCu) + typeOffset);
+            caseIndex = kCaseBySettlerType[typeOffset];
         }
         uint32_t value = 0;
         if (caseIndex < 6) {
@@ -139,16 +151,6 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t refresh, uint32_t
 
 /* 0x004A9140 (virtual slot 1 of CSettlerStatisticInfo, thiscall with no arguments; ret): the record size, 0x148. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CSettlerStatisticInfo_GetSize(game::info::CSettlerStatisticInfo *self) {
-    (void)self;
-    return game::info::CSettlerStatisticInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A9120: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CSettlerStatisticInfo_Construct() {
-    game::info::CSettlerStatisticInfo::Instance().Construct();
-}
-
 uint32_t CC_CDECL S4R_CSettlerStatisticInfo_Command4572E0(void *source, uint32_t refresh, uint32_t detailFlag)
 {
     const uint32_t result = game::info::CSettlerStatisticInfo::Command(source, refresh, detailFlag);

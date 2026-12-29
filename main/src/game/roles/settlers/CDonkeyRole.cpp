@@ -932,7 +932,7 @@ CDonkeyRole *CDonkeyRole::DeletingDestructor(uint32_t flags)
 bool CDonkeyRole::Slot33(bool flag)
 {
     game::info::CVehicleLoadInfo &info = game::info::CVehicleLoadInfo::Instance();
-    info.Reset();                                                  /* 0x4A95A0, CInfoRecord::Reset: the size (slot 1), then the zeroing */
+    info.Reset();                                                  /* 0x4A95A0, CInfoExchange::Reset: the size (slot 1), then the zeroing */
     game::roles::settlers::CDonkeyRole::SnapshotField50() = firstCarryKind;                      /* +0x08 <- this +0x50 */
     game::roles::settlers::CDonkeyRole::SnapshotFirst54() = entries[0].first;             /* +0x0C <- this +0x54 */
     game::roles::settlers::CDonkeyRole::SnapshotField5C() = entries[0].field08;           /* +0x14 <- this +0x5C */

@@ -11,26 +11,20 @@
    0x004A8E80. */
 #include "game/info/CPortInfo.hpp"
 
-game::info::CPortInfo game::info::CPortInfo::s_instance;
+alignas(4) uint8_t game::info::CPortInfo::s_storage[game::info::CPortInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A8E60 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CPortInfo::Construct() {
+CPortInfo::CPortInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CPortInfo::ConstructInstance() {
+    new (&Instance()) CPortInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A8E80 (virtual slot 1 of CPortInfo, thiscall with no arguments; ret): the record size, 0x34. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CPortInfo_GetSize(game::info::CPortInfo *self) {
-    (void)self;
-    return game::info::CPortInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A8E60: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CPortInfo_Construct() {
-    game::info::CPortInfo::Instance().Construct();
-}

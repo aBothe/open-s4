@@ -69,10 +69,8 @@ void CallFogSlot10()
 namespace game::states::game {
 
 /* 0x4c4950 (thiscall, ret 4; returns this). The call of the empty method 0x4C7220 (xor al,al; ret 4) is left out. */
-CStateGame *CStateGame::Construct(int)
+CStateGame::CStateGame(int unused)
 {
-    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D816Cu); /* the base class */
-    msvc6::UnwindGuard baseGuard([this] { *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D816Cu); });
     ::game::CGameType *const clock = static_cast<::game::CGameType *>(Session20());
     S4R_CGameType_Construct(clock);
     msvc6::UnwindGuard clockGuard([clock] { clock->Destruct(); });
@@ -83,7 +81,6 @@ CStateGame *CStateGame::Construct(int)
     }
     msvc6::UnwindGuard recordGuard(
         [this] { msvc6::EhVectorDestructorIterator(Records158(), 0x1C, 8, CStateGame_ReleaseRecordString); });
-    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D8FB0u);
 
     ::resources::CGfxManager::Current()->SetAltLandscape(::game::CGameSettings::Current()->m_4b1 != 0);
     ::engine::IGfxEngine *const gfx = ::engine::IGfxEngine::Current();
@@ -217,15 +214,18 @@ CStateGame *CStateGame::Construct(int)
                                                          static_cast<double>(::game::script::SecondsPerTick())));
     recordGuard.Dismiss();
     clockGuard.Dismiss();
-    baseGuard.Dismiss();
-    return this;
+}
+
+/* the compiled destructor runs DestructBody and then the base part */
+CStateGame::~CStateGame()
+{
+    DestructBody();
 }
 
 /* 0x4c5340 (thiscall, no argument; ret 0): the destructor body. The order is the original's. The vtable is stored at the start
    (0x5D8FB0) and at the end (0x5D816C, the base class), as the original does; the EH state is not reproduced. */
 void CStateGame::DestructBody()
 {
-    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D8FB0u);
     ::game::CGameType::Current() = nullptr;
     Timed() = 0;
     S4R_GameRun_Exit();
@@ -251,7 +251,6 @@ void CStateGame::DestructBody()
     msvc6::EhVectorDestructorIterator(Records158(), 0x1C, 8, CStateGame_ReleaseRecordString);
     StringAt74().ReleaseShared();
     StringAt60().ReleaseShared();
-    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D816Cu);
 }
 
 /* 0x4c6430 (cdecl, no argument; ret 0; the ecx is not read): the GUI objects of the game (see the header). The listing, in order:
@@ -296,7 +295,7 @@ void *CStateGame::DeletingDestructor(uint8_t flags)
 /* 0x4c4950 (hook entry) */
 ::game::states::game::CStateGame *CC_THISCALL S4R_CStateGame_Construct(::game::states::game::CStateGame *self, int unused)
 {
-    ::game::states::game::CStateGame *r = self->Construct(unused);
+    ::game::states::game::CStateGame *r = new (self) ::game::states::game::CStateGame(unused);
     S4R_NO_TAIL_JUMP();
     return r;
 }

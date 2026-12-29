@@ -5,22 +5,27 @@
 #define S4R_CINFOEXCHANGEINT_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CInfoExchangeInt : public CInfoRecord {
+class CInfoExchangeInt : public CInfoExchange {
 public:
     /* The object at 0x007940e0 (a global of the original; the accessor is the only place of its address). */
-    static CInfoExchangeInt &Instance() { return s_instance; }
-    static CInfoExchangeInt s_instance; /* 0x7940E0 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
-    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = 0x005d7384u;
+    static CInfoExchangeInt &Instance() { return *reinterpret_cast<CInfoExchangeInt *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
     /* The size of the record: slot 1 returns it (0x004a8d00: mov eax, 0xc). */
     static constexpr uint32_t kSize = 0xc;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 16;
+    /* the DLL storage of the object (0x7940E0 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The constructor (0x004a8ce0): clears the first data dword and stores the vtable at +0. */
-    void Construct();
+    CInfoExchangeInt();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     uint32_t exchangeMode;  /* +0x4: set to 10 by S4R_CInfoExchangeInt_Event41F960 (0x41F960) before its checks */
     uint32_t exchangeFlag;  /* +0x8: set to 1 by S4R_CInfoExchangeInt_Event41F960 (0x41F960) when the exchange is blocked (width as in the decompile) */
@@ -32,9 +37,6 @@ static_assert(offsetof(CInfoExchangeInt, exchangeFlag) == 0x8, "CInfoExchangeInt
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004a8ce0) and the slot 1 size function (0x004a8d00). */
-void S4R_CInfoExchangeInt_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
-uint32_t CC_THISCALL S4R_CInfoExchangeInt_GetSize(game::info::CInfoExchangeInt *self);
 
 /* 0x41F960 (thiscall, the object as ECX, no arguments; returns eax): the event handler of the first selected object. The sub-object at +0x58
    answers virtual slot 10; when it is false, the result is that value. Else the internal exchange record (0x7940E0) gets +4 = 10 and +8 = 0 or 1

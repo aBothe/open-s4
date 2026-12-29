@@ -91,8 +91,6 @@ CGameState *CC_CDECL CStateMD2Campaigns::Create(int unused) { return new CStateM
    The original stores the progress into the globals in the order 0x11, 0x13, 0x12, 0x14 (see the defines above). */
 CStateMD2Campaigns::CStateMD2Campaigns(int)
 {
-    /* the game's vtable 0x005D9AD8 replaces the compiled one (see CStateMDCampaigns.cpp) */
-    *(void **)this = (void *)0x005D9AD8u;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);

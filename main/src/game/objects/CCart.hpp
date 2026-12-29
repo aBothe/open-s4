@@ -336,14 +336,14 @@ public:
     /* the result block that Slot37 writes (0x794294..0x794390). The names are guesses from the writes; the same addresses are
        the donkey role's snapshot in CDonkeyRole.hpp, so the two meanings are not yet proven to be one. */
     /* the count at 0x794294 is CDonkeyRole::SnapshotSize() (the same dword) */
-    static uint32_t &ResultSlotWord0(unsigned i) { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0x8u) + 12 * i); }
-    static uint32_t &ResultSlotWord1(unsigned i) { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0xCu) + 12 * i); }
-    static uint32_t &ResultSlotWord2(unsigned i) { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0x10u) + 12 * i); }
-    static uint8_t &ResultWithinLimits() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0xF8u)); }
-    static uint8_t &ResultDirectDamage() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0xF9u)); }
-    static uint8_t &ResultSectorLevels() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0xFAu)); }
-    static uint32_t &ResultCounters() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0xFCu)); }
-    static uint32_t &ResultLimitSum() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0x100u)); }
+    static uint32_t &ResultSlotWord0(unsigned i) { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0x8u) + 12 * i); }
+    static uint32_t &ResultSlotWord1(unsigned i) { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0xCu) + 12 * i); }
+    static uint32_t &ResultSlotWord2(unsigned i) { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0x10u) + 12 * i); }
+    static uint8_t &ResultWithinLimits() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0xF8u)); }
+    static uint8_t &ResultDirectDamage() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0xF9u)); }
+    static uint8_t &ResultSectorLevels() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0xFAu)); }
+    static uint32_t &ResultCounters() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0xFCu)); }
+    static uint32_t &ResultLimitSum() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::Instance()) + 0x100u)); }
     /* 0x4B7B10 (cdecl, one id, plain ret; static): the object of the id when it is a vehicle (CObjectList::VehicleWithField14Bit2000000,
        0x4B7AD0), cast by __RTDynamicCast from CVehicle (0x62C198) to CCart (0x62C1C8); null when there is none or the cast fails.
        The original's name is not known; the target is CCart, not CVehicle. */

@@ -81,9 +81,11 @@ public:
 
     static ::game::states::CGameState *CC_CDECL Create(int flag); /* 0x4cd040 */
 
-    /* 0x4cd0a0 (thiscall, one stack argument: the flag; ret 4; returns this): the constructor (CStateLobbyGameSettings.cpp).
-       The base vtable, the eight records and the 1000 strings are built under two unwind guards; the rest is ConstructTail. */
-    CStateLobbyGameSettings *Construct(int flag);
+    /* 0x4cd0a0 (thiscall, one stack argument: the flag; ret 4): the constructor (CStateLobbyGameSettings.cpp).
+       The eight records and the 1000 strings are built under two unwind guards; the rest is ConstructTail. */
+    explicit CStateLobbyGameSettings(int flag);
+    ~CStateLobbyGameSettings() override; /* the body DtorBody (0x4cd690) */
+    CStateLobbyGameSettings *AsLobbyGameSettings() override { return this; }
     void ConstructTail(int flag);
     bool Run() override;                     /* 0x4ce330 */
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4ce550 (CStateLobbyGameSettings_Events.cpp) */

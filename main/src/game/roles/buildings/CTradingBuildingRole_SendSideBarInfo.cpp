@@ -8,7 +8,7 @@
 #include "msvc6.h"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "game/roles/buildings/CTradingBuildingRole_SendSideBarInfo.hpp"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/EvnEventType.hpp"
 
@@ -29,7 +29,7 @@ static_assert(offsetof(TradeSideBarRecord, amounts) == 0x08, "amounts");
 }
 
 /* 0x43D720 (thiscall, two stack arguments: the info record and the flag; ret 8; void) */
-void CTradingBuildingRole::SendSideBarInfo(game::info::CInfoRecord *info, uint8_t flag)
+void CTradingBuildingRole::SendSideBarInfo(game::info::CInfoExchange *info, uint8_t flag)
 {
     TradeSideBarRecord *const record = reinterpret_cast<TradeSideBarRecord *>(info);
     record->kind = 0x0E;
@@ -47,7 +47,7 @@ void CTradingBuildingRole::SendSideBarInfo(game::info::CInfoRecord *info, uint8_
 }
 
 /* 0x43D720 (thiscall, two stack arguments; ret 8): the hook thunk */
-void CC_THISCALL S4R_CTradingBuildingRole_SendSideBarInfo(CTradingBuildingRole *self, game::info::CInfoRecord *info, uint8_t flag)
+void CC_THISCALL S4R_CTradingBuildingRole_SendSideBarInfo(CTradingBuildingRole *self, game::info::CInfoExchange *info, uint8_t flag)
 {
     self->SendSideBarInfo(info, flag);
     S4R_NO_TAIL_JUMP();

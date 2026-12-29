@@ -43,7 +43,7 @@ int32_t &SliderValue(int slot) { return ::game::InGameDialogState::Instance().di
 /* the flag byte 0x794830: the selection of control 0x6F2 is its inverse (the flag of the enable calls of GuiRefreshPanels) */
 
 /* the four records of msg 0: 12-byte entries from 0x794834: the code byte at +0, the value dword at +4, the percent byte at +8 */
-const uintptr_t kRecordBase = (reinterpret_cast<uintptr_t>(&::game::info::CWeaponSideBarInfo::s_instance) + 0xCu);
+const uintptr_t kRecordBase = (reinterpret_cast<uintptr_t>(&::game::info::CWeaponSideBarInfo::Instance()) + 0xCu);
 const int kRecordCount = 4;
 uint8_t RecordCode(int k) { return GAME_VAR(uint8_t, kRecordBase + 12 * k); }
 int32_t RecordValue(int k) { return GAME_VAR(int32_t, kRecordBase + 4 + 12 * k); }

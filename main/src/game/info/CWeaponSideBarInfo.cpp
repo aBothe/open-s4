@@ -11,26 +11,20 @@
    0x004A9450. */
 #include "game/info/CWeaponSideBarInfo.hpp"
 
-game::info::CWeaponSideBarInfo game::info::CWeaponSideBarInfo::s_instance;
+alignas(4) uint8_t game::info::CWeaponSideBarInfo::s_storage[game::info::CWeaponSideBarInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A9430 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CWeaponSideBarInfo::Construct() {
+CWeaponSideBarInfo::CWeaponSideBarInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CWeaponSideBarInfo::ConstructInstance() {
+    new (&Instance()) CWeaponSideBarInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A9450 (virtual slot 1 of CWeaponSideBarInfo, thiscall with no arguments; ret): the record size, 0x3C. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CWeaponSideBarInfo_GetSize(game::info::CWeaponSideBarInfo *self) {
-    (void)self;
-    return game::info::CWeaponSideBarInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A9430: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CWeaponSideBarInfo_Construct() {
-    game::info::CWeaponSideBarInfo::Instance().Construct();
-}

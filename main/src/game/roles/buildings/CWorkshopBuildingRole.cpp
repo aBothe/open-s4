@@ -572,7 +572,7 @@ static uint32_t WorkshopIdCount(const uint16_t *begin, const uint16_t *end)
 
 /* 0x443BA0 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22. The original's EH frame is not reproduced: its
    only unwind action destroys the local CEvn_Event, which the normal path never destroys (the event is a plain value here). The
-   record CVehicleProductionInfo (0x794698) is reset (CInfoRecord::Reset) and filled: the object's type, race, the role's byte +0x1D,
+   record CVehicleProductionInfo (0x794698) is reset (CInfoExchange::Reset) and filled: the object's type, race, the role's byte +0x1D,
    the flag 0x1000 of the object, the building counts of 0x4261D0 (player, type; mode 0 and mode 1), and the table byte when +0x1D is set.
    Then each listed id gets its answers (slot 15, then slot 10). When the id of word +0x17E is not above the peak id, the object of it
    gives the walk progress (CVehicle::UpdateProgress, 0x46A990) and the role's byte +0x17C is stored. The event 0x25C (flag not 0) or

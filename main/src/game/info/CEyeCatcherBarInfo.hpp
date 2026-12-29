@@ -5,22 +5,27 @@
 #define S4R_CEYECATCHERBARINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CEyeCatcherBarInfo : public CInfoRecord {
+class CEyeCatcherBarInfo : public CInfoExchange {
 public:
     /* The object at 0x007943e0 (a global of the original; the accessor is the only place of its address). */
-    static CEyeCatcherBarInfo &Instance() { return s_instance; }
-    static CEyeCatcherBarInfo s_instance; /* 0x7943E0 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
-    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = 0x005d7504u;
+    static CEyeCatcherBarInfo &Instance() { return *reinterpret_cast<CEyeCatcherBarInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
     /* The size of the record: slot 1 returns it (0x004a9510: mov eax, 0xc8). */
     static constexpr uint32_t kSize = 0xc8;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 9;
+    /* the DLL storage of the object (0x7943E0 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The constructor (0x004a94f0): clears the first data dword and stores the vtable at +0. */
-    void Construct();
+    CEyeCatcherBarInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     struct Entry {
         uint32_t id;      /* +0: the id of the entry (the key of S4R_LogicRecordCommand426990 (0x426990); zero: the entry is skipped) */
@@ -45,8 +50,5 @@ static_assert(offsetof(CEyeCatcherBarInfo, entries) == 0x8, "CEyeCatcherBarInfo:
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004a94f0) and the slot 1 size function (0x004a9510). */
-void S4R_CEyeCatcherBarInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
-uint32_t CC_THISCALL S4R_CEyeCatcherBarInfo_GetSize(game::info::CEyeCatcherBarInfo *self);
 
 #endif

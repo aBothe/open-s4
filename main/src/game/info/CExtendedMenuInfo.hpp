@@ -5,22 +5,27 @@
 #define S4R_CEXTENDEDMENUINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CExtendedMenuInfo : public CInfoRecord {
+class CExtendedMenuInfo : public CInfoExchange {
 public:
     /* The object at 0x00794610 (a global of the original; the accessor is the only place of its address). */
-    static CExtendedMenuInfo &Instance() { return s_instance; }
-    static CExtendedMenuInfo s_instance; /* 0x794610 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
-    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = 0x005d74a4u;
+    static CExtendedMenuInfo &Instance() { return *reinterpret_cast<CExtendedMenuInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
     /* The size of the record: slot 1 returns it (0x004a9310: mov eax, 0x34). */
     static constexpr uint32_t kSize = 0x34;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 8;
+    /* the DLL storage of the object (0x794610 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The constructor (0x004a92f0): clears the first data dword and stores the vtable at +0. */
-    void Construct();
+    CExtendedMenuInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     /* +0x4: the record's kind, a constant (0x25) that S4R_PlayerStatSums4BA360 (0x4BA360) stores after the fill, before the event
        that carries the record (the store is at 0x794614 in CGoodsStatisticInfo.cpp); the reader was not found. */
@@ -54,8 +59,5 @@ static_assert(offsetof(CExtendedMenuInfo, stat30) == 0x30, "CExtendedMenuInfo::s
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004a92f0) and the slot 1 size function (0x004a9310). */
-void S4R_CExtendedMenuInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
-uint32_t CC_THISCALL S4R_CExtendedMenuInfo_GetSize(game::info::CExtendedMenuInfo *self);
 
 #endif

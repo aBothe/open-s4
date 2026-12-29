@@ -47,10 +47,20 @@ static void GameFree(void *p)
     msvc6::OperatorDelete(p);
 }
 
+namespace {
+
+/* the sight kind per building from Shipyard on (0x51AB14, a table inside the code of the original) */
+constexpr uint8_t kBuildingSightKinds[18] = {
+    0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 2,
+    3, 4,
+};
+
+} /* namespace */
+
 /* the kind table of the building sight (one byte per building index, 0x51AB14; the owner is not known) */
-static uint8_t &BuildingSightKind(uint32_t index)
+static uint8_t BuildingSightKind(uint32_t index)
 {
-    return GAME_VAR(uint8_t, 0x0051AB14u + index);
+    return kBuildingSightKinds[index];
 }
 
 /* 0x51ad90 (ret 0): clears the state; the grid and the rule go to zero, the two heap blocks are freed */

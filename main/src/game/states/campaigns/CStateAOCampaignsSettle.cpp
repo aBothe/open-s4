@@ -71,7 +71,6 @@ CGameState *CC_CDECL CStateAOCampaignsSettle::Create(int unused) { return new CS
 /* 0x4BFAA0: the start screen 4 is shown, the progress is read, the dialog is opened */
 CStateAOCampaignsSettle::CStateAOCampaignsSettle(int)
 {
-    *(void **)this = (void *)0x005D86C4u;
     CStateAOCampaignsSettle::Progress() = aocampaign::EnterScreen(AOSETTLE_DIALOG, AOSETTLE_PROC, AOSETTLE_MENU_ID, AOSETTLE_CAMPAIGN);
     Open();
 }

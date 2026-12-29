@@ -134,7 +134,7 @@ int32_t *VehicleBarSlots() { return ::game::InGameDialogState::Instance().vehicl
 constexpr int kDialog35Rows = 42;
 /* dialog 0x35: the current key, the flag byte of a key and the count byte of a row (read at 0x54F510) */
 uint8_t &Dialog35KeyFlag(int32_t key) { return ::game::InGameDialogState::Instance().dialog35Categories[key].hidden; }
-int8_t Dialog35Count(int32_t row) { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsOutBarInfo::s_instance) + 0x9u) + row); }
+int8_t Dialog35Count(int32_t row) { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsOutBarInfo::Instance()) + 0x9u) + row); }
 
 /* the rows of dialog 0x35 from row 1 on */
 ::game::DialogGoodsRow *Dialog35Rows() { return &::game::InGameDialogState::Instance().dialog35Rows[1]; }
@@ -204,7 +204,7 @@ const int32_t *InGameSaveRowControls() { return kInGameSaveRowControlIds; }
 
 /* the nine controls of dialog 0x37 (read-only data at 0x600BB0) and the state of each (nine dwords at 0x794B60; 0 hidden, 1 to 4 an image) */
 const int32_t *Dialog37Controls() { return kDialog37ControlIds; }
-const int32_t *Dialog37States() { return reinterpret_cast<const int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CGroupSideBarInfo::s_instance) + 0x8u)); }
+const int32_t *Dialog37States() { return reinterpret_cast<const int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CGroupSideBarInfo::Instance()) + 0x8u)); }
 
 /* the four slider values of dialog 0x2E, kept by S4R_RefreshDialog2ESliders (dwords at 0xA18144) */
 int32_t *Dialog2ESliderValues() { return ::game::InGameDialogState::Instance().dialog2ESliderValues; }

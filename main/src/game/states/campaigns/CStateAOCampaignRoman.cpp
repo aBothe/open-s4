@@ -71,7 +71,6 @@ CGameState *CC_CDECL CStateAOCampaignRoman::Create(int unused) { return new CSta
 /* 0x4BF0E0: the start screen 1 is shown, the progress is read, the dialog is opened */
 CStateAOCampaignRoman::CStateAOCampaignRoman(int)
 {
-    *(void **)this = (void *)0x005D84FCu;
     CStateAOCampaignRoman::Progress() = aocampaign::EnterScreen(AOROMAN_DIALOG, AOROMAN_PROC, AOROMAN_MENU_ID, AOROMAN_CAMPAIGN);
     Open();
 }

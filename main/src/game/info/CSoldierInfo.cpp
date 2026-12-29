@@ -19,16 +19,30 @@
 #include "game/CPlayerManager.hpp"
 #include "CInputProcessor.hpp"
 
-game::info::CSoldierInfo game::info::CSoldierInfo::s_instance;
+alignas(4) uint8_t game::info::CSoldierInfo::s_storage[game::info::CSoldierInfo::kSize];
 
 using game::simulation::SettlerKind;
+
+namespace {
+
+/* which row of the military panel a settler type from Swordsman_01 on counts in; 7: none (0x457B94, a table inside the code of the original) */
+constexpr uint8_t kRowKindBySoldierType[35] = {
+    0, 0, 0, 1, 1, 1, 0, 0, 0, 2, 2, 2, 3, 3, 3, 4,
+    5, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    6, 6, 6,
+};
+
+} /* namespace */
 
 namespace game::info {
 
 /* 0x004A8FA0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CSoldierInfo::Construct() {
+CSoldierInfo::CSoldierInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CSoldierInfo::ConstructInstance() {
+    new (&Instance()) CSoldierInfo();
 }
 
 
@@ -63,7 +77,7 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
         if (cls > 0x22u) {
             continue;
         }
-        const uint8_t map = *reinterpret_cast<const uint8_t *>(0x00457B94u + cls);
+        const uint8_t map = kRowKindBySoldierType[cls];
         uint32_t offset = 0;
         switch (map) {
         case 0:
@@ -111,16 +125,6 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
 
 /* 0x004A8FC0 (virtual slot 1 of CSoldierInfo, thiscall with no arguments; ret): the record size, 0x98. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CSoldierInfo_GetSize(game::info::CSoldierInfo *self) {
-    (void)self;
-    return game::info::CSoldierInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A8FA0: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CSoldierInfo_Construct() {
-    game::info::CSoldierInfo::Instance().Construct();
-}
-
 uint32_t CC_CDECL S4R_CSoldierInfo_Command457970(game::info::CSoldierInfo *record, uint32_t flag)
 {
     const uint32_t result = game::info::CSoldierInfo::Command(record, flag);

@@ -5,22 +5,27 @@
 #define S4R_CFERRYLOADINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CFerryLoadInfo : public CInfoRecord {
+class CFerryLoadInfo : public CInfoExchange {
 public:
     /* The object at 0x007945d8 (a global of the original; the accessor is the only place of its address). */
-    static CFerryLoadInfo &Instance() { return s_instance; }
-    static CFerryLoadInfo s_instance; /* 0x7945D8 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
-    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = 0x005d7438u;
+    static CFerryLoadInfo &Instance() { return *reinterpret_cast<CFerryLoadInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
     /* The size of the record: slot 1 returns it (0x004a90c0: mov eax, 0x38). */
     static constexpr uint32_t kSize = 0x38;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 10;
+    /* the DLL storage of the object (0x7945D8 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The constructor (0x004a90a0): clears the first data dword and stores the vtable at +0. */
-    void Construct();
+    CFerryLoadInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     uint32_t kind;  /* +0x4: the record kind the GUI event reads; cleared by the constructor */
     uint32_t values[12];  /* +0x8: the twelve numbers shown by the labels of 0x528650 (+8..+0x18, +0x1C..+0x2C, +0x30..+0x34); the writer is not identified */
@@ -32,8 +37,5 @@ static_assert(offsetof(CFerryLoadInfo, values) == 0x8, "CFerryLoadInfo::values")
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004a90a0) and the slot 1 size function (0x004a90c0). */
-void S4R_CFerryLoadInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
-uint32_t CC_THISCALL S4R_CFerryLoadInfo_GetSize(game::info::CFerryLoadInfo *self);
 
 #endif

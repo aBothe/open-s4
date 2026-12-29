@@ -27,7 +27,7 @@ const int32_t kFerryLabelControlsThird[2] = {
 // END GENERATED FROM S4_Main.exe
 
 /* the row records of dialog 0x28 (0x794060): three pairs of dwords, (kind, value), 8 bytes each */
-int32_t *Dialog28Records() { return reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CVehicleInfo::s_instance) + 0x8u)); }
+int32_t *Dialog28Records() { return reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CVehicleInfo::Instance()) + 0x8u)); }
 
 /* the ferry values of dialog 0x2A: count values from index first, each shown as "%u" on its control (controls[i] is the control
    of value first + i; the tables are generated above). */

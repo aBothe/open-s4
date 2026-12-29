@@ -243,7 +243,6 @@ CGameState *CC_CDECL CStateAOBriefing::Create(int param) { return new CStateAOBr
    plays (or the error dialog shows when its file is missing). The game's vtable 0x5D8250 replaces the compiled one. */
 CStateAOBriefing::CStateAOBriefing(int param)
 {
-    *(void **)this = (void *)0x005D8250u;
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
     ::addons::CAddOn::Current()->ShowStartScreen(AOBRIEF_DLG, (int)(uintptr_t)AOBRIEF_PROC);

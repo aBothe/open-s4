@@ -17,7 +17,7 @@ void CC_CDECL S4R_CursorChangeTransportPriority4A1A60(uint32_t good, int32_t cha
         return;
     ((void(CC_THISCALL *)(void *, uint32_t, int32_t))0x0049CCE0u)(cursorObject, good, change);
     engine::IEventEngine *const events = engine::IEventEngine::Current();
-    engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelRefresh, 0, reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::s_instance));
+    engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelRefresh, 0, reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::Instance()));
     if (events != nullptr)
         events->SendAMessage(ev);
 }

@@ -5,22 +5,33 @@
 #define S4R_CMAGICSPELLSIDEBARINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CMagicSpellSideBarInfo : public CInfoRecord {
+class CMagicSpellSideBarInfo : public CInfoExchange {
 public:
     /* The object at 0x007941a8 (a global of the original; the accessor is the only place of its address). */
-    static CMagicSpellSideBarInfo &Instance() { return s_instance; }
-    static CMagicSpellSideBarInfo s_instance; /* 0x7941A8 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
-    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = 0x005d74b0u;
+    static CMagicSpellSideBarInfo &Instance() { return *reinterpret_cast<CMagicSpellSideBarInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
+    /* the record as this class when source is one of this class (null otherwise): replaces the RTTI cast from CInfoExchange */
+    static CMagicSpellSideBarInfo *FromExchange(void *source)
+    {
+        CInfoExchange *const exchange = static_cast<CInfoExchange *>(source);
+        return exchange != nullptr && exchange->TypeId() == kTypeId ? static_cast<CMagicSpellSideBarInfo *>(exchange) : nullptr;
+    }
     /* The size of the record: slot 1 returns it (0x004a9350: mov eax, 0x88). */
     static constexpr uint32_t kSize = 0x88;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 17;
+    /* the DLL storage of the object (0x7941A8 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The constructor (0x004a9330): clears the first data dword and stores the vtable at +0. */
-    void Construct();
+    CMagicSpellSideBarInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     /* one of the eight entries that 0x474B50 fills (the entry i of the walk of the local player's groups): the index i, the first
        value (0x4B7540 (player, i, 0)), the second value (0x4B7310 (player, i)) and the quotient 100 * second / third (0x4B72F0 (player)
@@ -43,8 +54,5 @@ static_assert(sizeof(CMagicSpellSideBarInfo::Entry) == 0x10, "CMagicSpellSideBar
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004a9330) and the slot 1 size function (0x004a9350). */
-void S4R_CMagicSpellSideBarInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
-uint32_t CC_THISCALL S4R_CMagicSpellSideBarInfo_GetSize(game::info::CMagicSpellSideBarInfo *self);
 
 #endif

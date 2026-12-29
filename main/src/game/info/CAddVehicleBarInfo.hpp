@@ -5,22 +5,27 @@
 #define S4R_CADDVEHICLEBARINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CAddVehicleBarInfo : public CInfoRecord {
+class CAddVehicleBarInfo : public CInfoExchange {
 public:
     /* The object at 0x007945c0 (a global of the original; the accessor is the only place of its address). */
-    static CAddVehicleBarInfo &Instance() { return s_instance; }
-    static CAddVehicleBarInfo s_instance; /* 0x7945C0 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
-    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = 0x005d751cu;
+    static CAddVehicleBarInfo &Instance() { return *reinterpret_cast<CAddVehicleBarInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
     /* The size of the record: slot 1 returns it (0x004a9590: mov eax, 0x14). */
     static constexpr uint32_t kSize = 0x14;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 3;
+    /* the DLL storage of the object (0x7945C0 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The constructor (0x004a9570): clears the first data dword and stores the vtable at +0. */
-    void Construct();
+    CAddVehicleBarInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     uint32_t kind;  /* +0x4: the record kind the GUI event reads; cleared by the constructor */
     /* one vehicle of the bar, filled by CWorkshopBuildingRole::FillVehicleBarInfo */
@@ -38,8 +43,5 @@ static_assert(offsetof(CAddVehicleBarInfo, kind) == 0x4, "CAddVehicleBarInfo::ki
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004a9570) and the slot 1 size function (0x004a9590). */
-void S4R_CAddVehicleBarInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
-uint32_t CC_THISCALL S4R_CAddVehicleBarInfo_GetSize(game::info::CAddVehicleBarInfo *self);
 
 #endif

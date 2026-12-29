@@ -356,7 +356,7 @@ static_assert(offsetof(TempleMessageRecord, slot15Value) == 0x14, "slot15Value")
 static_assert(offsetof(TempleMessageRecord, statValue) == 0x18, "statValue");
 
 /* the message record of slot 22 (0x7944A8), filled by Slot22 and sent with its event */
-TempleMessageRecord &TempleMessageRecordGlobal() { return *reinterpret_cast<TempleMessageRecord *>(reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance)); }
+TempleMessageRecord &TempleMessageRecordGlobal() { return *reinterpret_cast<TempleMessageRecord *>(reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::Instance())); }
 
 }
 

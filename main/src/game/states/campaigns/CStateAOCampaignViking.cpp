@@ -72,7 +72,6 @@ CGameState *CC_CDECL CStateAOCampaignViking::Create(int unused) { return new CSt
 /* 0x4C0330: the start screen 2 is shown, the progress is read, the dialog is opened */
 CStateAOCampaignViking::CStateAOCampaignViking(int)
 {
-    *(void **)this = (void *)0x005D888Cu;
     CStateAOCampaignViking::Progress() = aocampaign::EnterScreen(AOVIKING_DIALOG, AOVIKING_PROC, AOVIKING_MENU_ID, AOVIKING_CAMPAIGN);
     Open();
 }

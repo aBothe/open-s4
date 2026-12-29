@@ -11,26 +11,20 @@
    0x004A9550. */
 #include "game/info/CStorageSideBarInfo.hpp"
 
-game::info::CStorageSideBarInfo game::info::CStorageSideBarInfo::s_instance;
+alignas(4) uint8_t game::info::CStorageSideBarInfo::s_storage[game::info::CStorageSideBarInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A9530 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CStorageSideBarInfo::Construct() {
+CStorageSideBarInfo::CStorageSideBarInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CStorageSideBarInfo::ConstructInstance() {
+    new (&Instance()) CStorageSideBarInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A9550 (virtual slot 1 of CStorageSideBarInfo, thiscall with no arguments; ret): the record size, 0x60. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CStorageSideBarInfo_GetSize(game::info::CStorageSideBarInfo *self) {
-    (void)self;
-    return game::info::CStorageSideBarInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A9530: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CStorageSideBarInfo_Construct() {
-    game::info::CStorageSideBarInfo::Instance().Construct();
-}

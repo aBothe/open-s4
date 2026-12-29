@@ -43,7 +43,7 @@ const int32_t kBlockOfKind[kKindBlockCount] = {
 };
 
 /* the row pairs: 20 pairs of (kind byte, signed argument byte) at 0x794264; rows 0..9 are the left column and rows 10..19 the right one */
-const uintptr_t kRowPairsBase = (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0x14u);
+const uintptr_t kRowPairsBase = (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::Instance()) + 0x14u);
 constexpr uintptr_t kRowPairStride = 2;
 constexpr uintptr_t kRowPairArgOffset = 1;
 constexpr int32_t kRightColumnFirstRow = 10;

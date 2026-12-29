@@ -1,5 +1,5 @@
 /* game/info/CSettlerStatisticInfo.hpp - the info record CSettlerStatisticInfo (RTTI; vtable 0x005D7450, object 0x00794868, record size 0x148).
-   Slot 0 of the vtable is the shared Reset (CInfoRecord, 0x4A95A0); slot 1 is the size function 0x004A9140,
+   Slot 0 of the vtable is the shared Reset (CInfoExchange, 0x4A95A0); slot 1 is the size function 0x004A9140,
    rebuilt in CSettlerStatisticInfo.cpp as S4R_CSettlerStatisticInfo_GetSize. The constructor 0x004A9120 is rebuilt as CSettlerStatisticInfo::Construct and hooked;
    the CRT's static initializer calls it through the thunk 0x004A9110. Fields: the constructor clears +0x04 and stores the vtable at +0x00; the other fields are not decoded yet.
    Readers (Ghidra XrefsAll, the object address): 4 data references (CInputProcessor::RegisterSettlerStatisticInfo, 0x5530C0, and 1 in unnamed code); the constructor store at 0x004A912A.
@@ -8,25 +8,35 @@
 #define S4R_CSETTLERSTATISTICINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CSettlerStatisticInfo : public CInfoRecord {
+class CSettlerStatisticInfo : public CInfoExchange {
 public:
-    /* The game's vtable of the class (slot 0: the shared Reset, slot 1: the size function); the constructor stores
-       its address at +0x00. Not a vtable of ours. */
-    static inline const uint32_t kVTable = 0x005D7450u;
     /* The record size: slot 1 of the class returns it (S4R_CSettlerStatisticInfo_GetSize). */
     static constexpr uint32_t kSize = 0x148;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 25;
+    /* the DLL storage of the object (0x794868 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The object of the original: the global at 0x00794868. */
-    static CSettlerStatisticInfo &Instance() { return s_instance; }
-    static CSettlerStatisticInfo s_instance; /* 0x794868 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    static CSettlerStatisticInfo &Instance() { return *reinterpret_cast<CSettlerStatisticInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
+    /* the record as this class when source is one of this class (null otherwise): replaces the RTTI cast from CInfoExchange */
+    static CSettlerStatisticInfo *FromExchange(void *source)
+    {
+        CInfoExchange *const exchange = static_cast<CInfoExchange *>(source);
+        return exchange != nullptr && exchange->TypeId() == kTypeId ? static_cast<CSettlerStatisticInfo *>(exchange) : nullptr;
+    }
 
     /* 0x004A9120 (no arguments; ret): the constructor, clear +0x04, then the vtable store at +0x00. Named method, not a C++ constructor: the object
        is at a fixed address. */
-    void Construct();
+    CSettlerStatisticInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     /* 0x4572E0 (cdecl, the source object, a refresh byte and the detail flag byte; ret 0; returns eax): the command that fills this record. The source is
        cast to this class with __RTDynamicCast (CInfoExchange to CSettlerStatisticInfo); a null cast returns 0. Then the detail flag goes to +8 (set: the values come from the selected eco sector),
@@ -47,9 +57,6 @@ static_assert(offsetof(CSettlerStatisticInfo, reserved) == 0x08, "CSettlerStatis
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004A9120, no arguments) and the slot-1 size function (0x004A9140). */
-void CC_CDECL S4R_CSettlerStatisticInfo_Construct();
-uint32_t CC_THISCALL S4R_CSettlerStatisticInfo_GetSize(game::info::CSettlerStatisticInfo *self);
 uint32_t CC_CDECL S4R_CSettlerStatisticInfo_Command4572E0(void *source, uint32_t refresh, uint32_t detailFlag); /* 0x4572E0 */
 
 #endif

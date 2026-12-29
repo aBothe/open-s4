@@ -34,8 +34,8 @@ constexpr uint8_t kSliderHidden = 0xFF;
 
 /* the value rows: 2 bytes each, the kind (signed; above 0 shows the row) at +0 and the value (signed) at +1. Five rows at 0x794ACC and
    ten rows at 0x794AD6 (contiguous: the second table follows the first). */
-const uintptr_t kRowsFirst = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x14u);
-const uintptr_t kRowsSecond = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x1Eu);
+const uintptr_t kRowsFirst = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x14u);
+const uintptr_t kRowsSecond = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::Instance()) + 0x1Eu);
 constexpr int kRowsFirstCount = 5;
 constexpr int kRowsSecondCount = 10;
 constexpr uintptr_t kRowStride = 2;

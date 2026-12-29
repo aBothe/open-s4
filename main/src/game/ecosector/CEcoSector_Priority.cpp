@@ -37,8 +37,8 @@ struct TransportButtonRecord {
 static_assert(sizeof(TransportButtonRecord) == 0x14, "TransportButtonRecord is 20 bytes");
 
 inline TransportButtonRecord &ButtonRecord(int32_t index) { return reinterpret_cast<TransportButtonRecord *>(0x00602CA4u)[index]; }
-inline int32_t &ButtonRecordIndex(int i) { return reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::s_instance) + 0x10u))[i]; }     /* 0x7944D8[i] */
-inline int32_t &ButtonRecordCount() { return *reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::s_instance) + 0xCu)); }           /* 0x7944D4 */
+inline int32_t &ButtonRecordIndex(int i) { return reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::Instance()) + 0x10u))[i]; }     /* 0x7944D8[i] */
+inline int32_t &ButtonRecordCount() { return *reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::Instance()) + 0xCu)); }           /* 0x7944D4 */
 inline int32_t &ButtonControl(int i) { return reinterpret_cast<int32_t *>(0x006618F4u)[i]; }       /* 0x6618F4[i]: control id */
 inline int32_t &ButtonSelectedValue() { return ::game::InGameDialogState::Instance().transportSelection; }        /* 0xA30D98 */
 inline int32_t &ButtonLastIndex(int i) { return ::game::InGameDialogState::Instance().transportSlots[i]; }     /* 0xA30DA0[i] */

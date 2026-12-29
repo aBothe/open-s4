@@ -11,26 +11,20 @@
    0x004A8E00. */
 #include "game/info/CResourceUpgradeInfo.hpp"
 
-game::info::CResourceUpgradeInfo game::info::CResourceUpgradeInfo::s_instance;
+alignas(4) uint8_t game::info::CResourceUpgradeInfo::s_storage[game::info::CResourceUpgradeInfo::kSize];
 
 namespace game::info {
 
 /* 0x004A8DE0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
-void CResourceUpgradeInfo::Construct() {
+CResourceUpgradeInfo::CResourceUpgradeInfo() {
     firstDword = 0;
-    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+void CResourceUpgradeInfo::ConstructInstance() {
+    new (&Instance()) CResourceUpgradeInfo();
 }
 
 } /* namespace game::info */
 
 /* 0x004A8E00 (virtual slot 1 of CResourceUpgradeInfo, thiscall with no arguments; ret): the record size, 0x34. The object
    (ECX) is not used. */
-uint32_t CC_THISCALL S4R_CResourceUpgradeInfo_GetSize(game::info::CResourceUpgradeInfo *self) {
-    (void)self;
-    return game::info::CResourceUpgradeInfo::kSize;
-}
-
-/* Hook entry of the constructor 0x004A8DE0: the CRT's static initializer calls it without arguments. */
-void CC_CDECL S4R_CResourceUpgradeInfo_Construct() {
-    game::info::CResourceUpgradeInfo::Instance().Construct();
-}

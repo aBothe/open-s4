@@ -5,22 +5,33 @@
 #define S4R_CGOODSSTATISTICINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CGoodsStatisticInfo : public CInfoRecord {
+class CGoodsStatisticInfo : public CInfoExchange {
 public:
     /* The object at 0x007946c0 (a global of the original; the accessor is the only place of its address). */
-    static CGoodsStatisticInfo &Instance() { return s_instance; }
-    static CGoodsStatisticInfo s_instance; /* 0x7946C0 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
-    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = 0x005d7474u;
+    static CGoodsStatisticInfo &Instance() { return *reinterpret_cast<CGoodsStatisticInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
+    /* the record as this class when source is one of this class (null otherwise): replaces the RTTI cast from CInfoExchange */
+    static CGoodsStatisticInfo *FromExchange(void *source)
+    {
+        CInfoExchange *const exchange = static_cast<CInfoExchange *>(source);
+        return exchange != nullptr && exchange->TypeId() == kTypeId ? static_cast<CGoodsStatisticInfo *>(exchange) : nullptr;
+    }
     /* The size of the record: slot 1 returns it (0x004a9200: mov eax, 0x164). */
     static constexpr uint32_t kSize = 0x164;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 13;
+    /* the DLL storage of the object (0x7946C0 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The constructor (0x004a91e0): clears the first data dword and stores the vtable at +0. */
-    void Construct();
+    CGoodsStatisticInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     uint32_t kind;  /* +0x4: cleared by the constructor; named kind as in the sibling records, no writer of a kind was found */
     uint8_t bytes08[0x15c];  /* +0x8: not named, no reader of these bytes was found */
@@ -31,8 +42,6 @@ static_assert(offsetof(CGoodsStatisticInfo, kind) == 0x4, "CGoodsStatisticInfo::
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004a91e0) and the slot 1 size function (0x004a9200). */
-void S4R_CGoodsStatisticInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 /* 0x4A1760 (cdecl: the CInfoExchange source, a refresh byte and the detail flag byte; ret 0): the logic
    command of the goods statistic record. The source is cast (__RTDynamicCast 0x5B03B0, CInfoExchange to this class); the record gets +8 = the detail flag,
    and its 42 table entries (key k at +0xC+8(k-1), value at +0x10+8(k-1)) are filled from 0x4B8F00 (detail flag 0) or from the cursor object (0x4A1E10,
@@ -48,6 +57,5 @@ void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void);
    0x794618..0x79462C and 0x794630, the table sums (base + 4 * 67 player) at 0x794634, the scaled values at 0x794638 and 0x79463C, 0x4B9B70
    at 0x794640, then 0x794614 = 0x25 and event 0x25C with 0x794610 as lParam. The self object is not named yet. SEH frame not reproduced. */
 void CC_THISCALL S4R_PlayerStatSums4BA360(void *self);
-uint32_t CC_THISCALL S4R_CGoodsStatisticInfo_GetSize(game::info::CGoodsStatisticInfo *self);
 
 #endif

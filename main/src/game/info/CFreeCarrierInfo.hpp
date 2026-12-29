@@ -5,22 +5,27 @@
 #define S4R_CFREECARRIERINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CFreeCarrierInfo : public CInfoRecord {
+class CFreeCarrierInfo : public CInfoExchange {
 public:
     /* The object at 0x00793f70 (a global of the original; the accessor is the only place of its address). */
-    static CFreeCarrierInfo &Instance() { return s_instance; }
-    static CFreeCarrierInfo s_instance; /* 0x793F70 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
-    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = 0x005d7468u;
+    static CFreeCarrierInfo &Instance() { return *reinterpret_cast<CFreeCarrierInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
     /* The size of the record: slot 1 returns it (0x004a91c0: mov eax, 0x38). */
     static constexpr uint32_t kSize = 0x38;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 11;
+    /* the DLL storage of the object (0x793F70 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The constructor (0x004a91a0): clears the first data dword and stores the vtable at +0. */
-    void Construct();
+    CFreeCarrierInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
     /* 0x457800 (cdecl, two stack arguments: the record and the flag byte, ret 0): the command the logic table runs for this record.
        Calls slot 0 (Reset), fills the record from the cursor object (0x458000) when it belongs to the local player, then sends the
        event 0x25C (flag set) or 0x25A with the record as lParam. Returns the send result (0 without an event engine). */
@@ -35,9 +40,6 @@ static_assert(offsetof(CFreeCarrierInfo, kind) == 0x4, "CFreeCarrierInfo::kind")
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004a91a0) and the slot 1 size function (0x004a91c0). */
-void S4R_CFreeCarrierInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
-uint32_t CC_THISCALL S4R_CFreeCarrierInfo_GetSize(game::info::CFreeCarrierInfo *self);
 uint32_t CC_CDECL S4R_CFreeCarrierInfo_Command457800(game::info::CFreeCarrierInfo *record, uint32_t flag); /* 0x457800 */
 
 #endif

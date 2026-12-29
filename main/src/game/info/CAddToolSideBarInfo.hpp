@@ -5,22 +5,27 @@
 #define S4R_CADDTOOLSIDEBARINFO_HPP
 
 #include "msvc6.h"
-#include "game/info/CInfoRecord.hpp"
+#include "game/info/CInfoExchange.hpp"
 
 namespace game::info {
 
-class CAddToolSideBarInfo : public CInfoRecord {
+class CAddToolSideBarInfo : public CInfoExchange {
 public:
     /* The object at 0x00794a10 (a global of the original; the accessor is the only place of its address). */
-    static CAddToolSideBarInfo &Instance() { return s_instance; }
-    static CAddToolSideBarInfo s_instance; /* 0x794A10 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
-    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
-    static inline const uint32_t kVtable = 0x005d74d4u;
+    static CAddToolSideBarInfo &Instance() { return *reinterpret_cast<CAddToolSideBarInfo *>(s_storage); }
+    /* constructs the object in place (the start-up list runs it once); the vptr is the class's own */
+    static void ConstructInstance();
     /* The size of the record: slot 1 returns it (0x004a9410: mov eax, 0x10). */
     static constexpr uint32_t kSize = 0x10;
+    /* the type id of this record (virtual slot 2 of the base; replaces the RTTI cast of the original) */
+    static constexpr uint32_t kTypeId = 2;
+    /* the DLL storage of the object (0x794A10 in the exe): Instance() reads it, ConstructInstance() constructs it */
+    alignas(4) static uint8_t s_storage[kSize];
 
     /* The constructor (0x004a93f0): clears the first data dword and stores the vtable at +0. */
-    void Construct();
+    CAddToolSideBarInfo();
+    uint32_t GetSize() override { return kSize; }
+    uint32_t TypeId() const override { return kTypeId; }
 
     uint32_t kind;  /* +0x4: cleared by the constructor; named kind as in the sibling records, no writer of a kind was found */
     uint8_t bytes08[0x8];  /* +0x8: not named, no reader of these bytes was found */
@@ -31,8 +36,5 @@ static_assert(offsetof(CAddToolSideBarInfo, kind) == 0x4, "CAddToolSideBarInfo::
 
 } /* namespace game::info */
 
-/* Hook entry points: the constructor (0x004a93f0) and the slot 1 size function (0x004a9410). */
-void S4R_CAddToolSideBarInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
-uint32_t CC_THISCALL S4R_CAddToolSideBarInfo_GetSize(game::info::CAddToolSideBarInfo *self);
 
 #endif
