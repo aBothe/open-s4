@@ -42,7 +42,7 @@ uint8_t CC_STDCALL PointAcceptedForKind(uint32_t x, uint32_t y, uint32_t index)
         const uint16_t *const cells = game::map::Landscape::Get().CellWords();
         if (cells[cell] != 0)
             return 0;
-        for (uintptr_t addr = reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets()); addr < 0x00681E38u; addr += 4u) {
+        for (uintptr_t addr = reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets()); addr < reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets() + 6); addr += 4u) {
             const uint32_t layer = *reinterpret_cast<const uint32_t *>(addr);
             if (cells[layer + cell] != 0)
                 return 0;

@@ -4935,7 +4935,7 @@ static int32_t S4R_RecordOwner428440(uint32_t index)
 static bool S4R_LayersClear428440(int32_t cell)
 {
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
-    for (uintptr_t addr = reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets()); addr < 0x00681E38u; addr += 4u) {
+    for (uintptr_t addr = reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets()); addr < reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets() + 6); addr += 4u) {
         const int32_t offset = *reinterpret_cast<const int32_t *>(addr);
         if ((flags[offset + cell] & 0x5Fu) != 0u) {
             return false;

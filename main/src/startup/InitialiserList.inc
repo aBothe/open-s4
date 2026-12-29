@@ -23,7 +23,7 @@ void CC_CDECL Initialise_0059EBF0();
 
 static void CC_CDECL Destroy_004010B0()
 {
-    startup::CallThis(S4R_CWorldManager_DtorBody_4015D0, 0x00681E00u);
+    startup::CallThis(S4R_CWorldManager_DtorBody_4015D0, reinterpret_cast<uintptr_t>(&game::map::LandscapeState::Instance().worldManagerVtable));
 }
 
 static void CC_CDECL Destroy_00414C70()
@@ -988,7 +988,7 @@ static void RunStaticInitialisers()
 {
     startup::ConstructImported<0x00681DF9u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00681DF8u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CWorldManager_Construct, 0x00681E00u);
+    startup::CallThis(S4R_CWorldManager_Construct, reinterpret_cast<uintptr_t>(&game::map::LandscapeState::Instance().worldManagerVtable));
     msvc6::AtExit(Destroy_004010B0);
     S4R_KindFlagTableAt681CF8_Init();
     S4R_CWorldManager_ZeroGlobal_4011B0();

@@ -3,6 +3,7 @@
 #ifndef S4R_GAME_LANDSCAPE_HPP
 #define S4R_GAME_LANDSCAPE_HPP
 
+#include "game/map/LandscapeState.hpp"
 #include "game/map/CTilingState.hpp"
 #include "game/map/TileRecord.hpp"
 #include "msvc6.h"
@@ -28,7 +29,7 @@ public:
        height. Read and written on every call (the release zeroes it). */
     static int32_t &SizeGlobal()
     {
-        return GAME_VAR(int32_t, 0x006829A8u);
+        return ::game::map::LandscapeState::Instance().mapSize;
     }
 
     int Size() const
@@ -39,13 +40,13 @@ public:
     /* the array of records */
     MapCell *&Cells() const
     {
-        return *reinterpret_cast<MapCell **>(0x006829A0u);
+        return ::game::map::LandscapeState::Instance().cells;
     }
 
     /* the flag byte of a terrain kind: the table at 0x681CF8 (one byte per kind, read by the tiling, the dark tribe and the building site) */
     static uint8_t KindFlags(uint32_t kind)
     {
-        return GAME_VAR(uint8_t, 0x00681CF8u + kind);
+        return ::game::map::LandscapeState::Instance().kindFlags[kind];
     }
 
     /* 0x4A5080 (cdecl, two stack arguments: the terrain kind and the transition 0 to 5; plain ret; static): the place of the
@@ -90,47 +91,47 @@ public:
        table). Used by the minimap callback and by the cell queries (MapCells.cpp, CDecoObject). */
     uint16_t *&ObjectStore() const
     {
-        return *reinterpret_cast<uint16_t **>(0x006829A4u);
+        return ::game::map::LandscapeState::Instance().cellWords;
     }
 
     /* the cell words: a pointer at 0x681E08 to one word per cell. Read as the object id of a cell by the render and the
        object code, and as a cost or flag word by the walkers and the pathfinder (the same table has both uses). */
     uint16_t *&CellWords() const
     {
-        return *reinterpret_cast<uint16_t **>(0x00681E08u);
+        return ::game::map::LandscapeState::Instance().passWords;
     }
 
     /* a word per cell at the pointer 0x68299C: the catapult path classes pass a cell whose word minus one is below 0xBFFF, and
        CHJBRole::FindKeyCell prefers a cell with a nonzero word. The name is a guess. */
     uint16_t *&PassWords() const
     {
-        return *reinterpret_cast<uint16_t **>(0x0068299Cu);
+        return ::game::map::LandscapeState::Instance().objectStore;
     }
 
     /* the cell flags: a pointer at 0x681CF0 to one byte per cell (the cell index is y * Size() + x; bit 0 blocked, bit 2 and
        bit 4 are used by the AI and the animals; the readers name the bits) */
     uint8_t *&CellFlags() const
     {
-        return *reinterpret_cast<uint8_t **>(0x00681CF0u);
+        return ::game::map::LandscapeState::Instance().cellFlags;
     }
 
     /* the tile of a cell: a pointer at 0x681DFC to one word per cell, the index of the cell's TileRecord */
     uint16_t *&TileIds() const
     {
-        return *reinterpret_cast<uint16_t **>(0x00681DFCu);
+        return ::game::map::LandscapeState::Instance().tileIds;
     }
 
     /* the level byte of a cell: a pointer at 0x681E0C to one byte per cell (low nibble: the level; high nibble set: fixed) */
     uint8_t *&LevelBytes() const
     {
-        return *reinterpret_cast<uint8_t **>(0x00681E0Cu);
+        return ::game::map::LandscapeState::Instance().levelBytes;
     }
 
     /* a second flag byte per cell: a pointer at 0x681E04 (the path search and the settlers' steps read it; 0x7 marks a
        cell that holds a pile). The name is a guess: the bits are not all known. */
     uint8_t *&StepFlags() const
     {
-        return *reinterpret_cast<uint8_t **>(0x00681E04u);
+        return ::game::map::LandscapeState::Instance().stepFlags;
     }
 
     /* the ship word of a cell: a pointer at 0xA094C8 to one word per cell (bits 8 to 15 mark coast and ship state, the low

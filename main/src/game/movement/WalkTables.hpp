@@ -3,6 +3,7 @@
 #ifndef S4R_WALKTABLES_HPP
 #define S4R_WALKTABLES_HPP
 
+#include "game/map/LandscapeState.hpp"
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
 #include "game/movement/WalkCellList.hpp"
@@ -25,15 +26,15 @@ struct WalkTables {
     static const int8_t *Spiral() { return reinterpret_cast<const int8_t *>(0x0066E6ECu); }
 
     /* 0x681E20 (dwords): the six cell offsets of the neighbours of a cell (filled at run time by the walkers) */
-    static const int *NearOffsets() { return reinterpret_cast<const int *>(0x00681E20u); }
+    static const int *NearOffsets() { return ::game::map::LandscapeState::Instance().nearStrides; }
     /* 0x681E1C: the entry before NearOffsets (index k is NearOffsets()[k - 1]; GoalValue reads indexes 1 to 6) */
-    static const int *NearOffsetsBefore() { return reinterpret_cast<const int *>(0x00681E1Cu); }
+    static const int *NearOffsetsBefore() { return &::game::map::LandscapeState::Instance().beforeNearStrides; }
 
     /* 0x681E58 (dwords): the offsets of the second ring; entry k at 4k (271 entries in the coast and mark rings) */
-    static const int *RingOffsets() { return reinterpret_cast<const int *>(0x00681E58u); }
+    static const int *RingOffsets() { return ::game::map::LandscapeState::Instance().ringStrides; }
 
     /* 0x6829AC: the count of cells; a cell at or above it is not checked (scan, coast and mark) */
-    static int &CellLimit() { return GAME_VAR(int, 0x006829ACu); }
+    static int &CellLimit() { return ::game::map::LandscapeState::Instance().cellCount; }
 
     /* 0x9A4174 (ints): by word at +0x0C, for flags with bit 2 or 6 */
     static const int *TypeValueA() { return reinterpret_cast<const int *>(0x009A4174u); }

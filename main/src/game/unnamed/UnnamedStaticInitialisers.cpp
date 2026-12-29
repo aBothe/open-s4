@@ -1,4 +1,5 @@
 /* game/unnamed/UnnamedStaticInitialisers.cpp - the four static initialisers of UnnamedStaticInitialisers.hpp */
+#include "game/map/LandscapeState.hpp"
 #include "game/ecosector/supply/SupplyPriorityVars.hpp"
 #include "s4.h"
 #include "config/CConfigVar.hpp"
@@ -10,12 +11,11 @@
 namespace {
 
 const uintptr_t kDwordPairAddress = 0x007792C8u;
-const uintptr_t kKindFlagTableAddress = 0x00681CF8u;
 const uintptr_t kConfigVarOnceFlagsAddress = 0x007793E9u;
 
 void WriteKindFlag(uint32_t kind, uint8_t value)
 {
-    *reinterpret_cast<uint8_t *>(kKindFlagTableAddress + kind) = value;
+    ::game::map::LandscapeState::Instance().kindFlags[kind] = value;
 }
 
 } /* namespace */

@@ -874,7 +874,7 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
                     continue;
                 }
                 /* 0x42792B..0x427949: the six blocking entries of 0x681E20 must not have the bit 1 of the cell */
-                for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < 0x00681E38u; p += 4u) {
+                for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets() + 6)); p += 4u) {
                     if ((Peek8(Peek32(p) + flagsBase + cellIdx) & 1u) != 0u) {
                         return LevellingRating::Blocked;
                     }
@@ -926,7 +926,7 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
                     return LevellingRating::Blocked;
                 }
                 if (engine::IsInGroup(kind, engine::CellKind::Beach)) {
-                    for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < 0x00681E38u; p += 4u) {
+                    for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets() + 6)); p += 4u) {
                         if ((Peek8(Peek32(p) + static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags())) + cellIdx) & 0x5Fu) != 0u) {
                             return LevellingRating::Blocked;
                         }

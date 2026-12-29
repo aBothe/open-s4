@@ -20,7 +20,6 @@ constexpr simulation::ObjectKind kSettlerWithRoleKey = static_cast<simulation::O
 class MiniMapPalette {
 public:
     /* the tables are in MiniMapPaletteState */
-    static inline const uint32_t kResultBuffer      = 0x00681E10u; /* the callback's result buffer */
     static constexpr unsigned kOwnSlot           = 9;  /* the own, allied and enemy colours (CPlayerViewColors) and the other objects */
     static constexpr unsigned kAllySlot          = 10;
     static constexpr unsigned kEnemySlot         = 11;
@@ -77,7 +76,8 @@ public:
     /* the callback's result buffer (0x681E10): the colour the graphics engine reads after the callback returns */
     MiniMapColor &Result() const
     {
-        return *reinterpret_cast<MiniMapColor *>(kResultBuffer);
+        static MiniMapColor result{}; /* 0x681E10 */
+        return result;
     }
 };
 

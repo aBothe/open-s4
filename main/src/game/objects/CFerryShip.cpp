@@ -5,6 +5,7 @@
  * The ship step 0x467600 is called at its original address (not rebuilt yet). The state word at +0x14 is read after
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
+#include "game/map/LandscapeState.hpp"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
@@ -319,11 +320,10 @@ namespace {
 using KindRuleFn = uint8_t(CC_STDCALL *)(int32_t, int32_t, uint32_t);
 const uintptr_t kKindRule = 0x0046C1F0u;
 /* the six layer offsets of the cell index (dwords at 0x681E20 + 4 * n, shared with the map code) */
-const uintptr_t kLayerOffsetTable = 0x00681E20u;
 
 int32_t LayerOffset(uint32_t n)
 {
-    return *reinterpret_cast<const int32_t *>(kLayerOffsetTable + 4u * n);
+    return ::game::map::LandscapeState::Instance().nearStrides[n];
 }
 
 } /* namespace */
