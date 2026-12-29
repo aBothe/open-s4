@@ -36,11 +36,11 @@ namespace game::net {
 namespace {
 
 /* the address that StoreAddressAndConvert keeps (0xA31C24; its use is not named) */
-uint32_t &StoredAddress() { return GAME_VAR(uint32_t, 0x00A31C24u); }
+uint32_t &StoredAddress() { return SWinsockLibrary::State().storedAddress; }
 /* the sockaddr that SendRecordTo fills (0xA32458): the family word, the port word and the address dword */
-uint16_t &SendSockaddrFamily() { return GAME_VAR(uint16_t, 0x00A32458u); }
-uint16_t &SendSockaddrPort() { return GAME_VAR(uint16_t, 0x00A3245Au); }
-uint32_t &SendSockaddrAddress() { return GAME_VAR(uint32_t, 0x00A3245Cu); }
+uint16_t &SendSockaddrFamily() { return SWinsockLibrary::State().sendAddressFamily; }
+uint16_t &SendSockaddrPort() { return SWinsockLibrary::State().sendAddressPort; }
+uint32_t &SendSockaddrAddress() { return SWinsockLibrary::State().sendAddress; }
 
 } /* namespace */
 
@@ -48,9 +48,9 @@ uint32_t &SendSockaddrAddress() { return GAME_VAR(uint32_t, 0x00A3245Cu); }
 #define VTBL_CSimpleNet ((const void *)0x006044ACu)
 /* BB_Support's trace function (level, format, ...) */
 /* the runtime-filled slots: 0xA32478(s, 2) and 0xA32470(s) are called once per receiver, 0xA32450() once */
-#define SIMPLENET_SLOT_A32478 ((void (CC_STDCALL *)(void *, int))IAT_PTR(0x00A32478u))
-#define SIMPLENET_SLOT_A32470 ((void (CC_STDCALL *)(void *))IAT_PTR(0x00A32470u))
-#define SIMPLENET_SLOT_A32450 ((void (CC_STDCALL *)(void))IAT_PTR(0x00A32450u))
+#define SIMPLENET_SLOT_A32478 ((void (CC_STDCALL *)(void *, int))SWinsockLibrary::Shutdown())
+#define SIMPLENET_SLOT_A32470 ((void (CC_STDCALL *)(void *))SWinsockLibrary::Closesocket())
+#define SIMPLENET_SLOT_A32450 ((void (CC_STDCALL *)(void))SWinsockLibrary::WSACleanup())
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 void CSimpleNet::EraseNode(NodeList *list, void *nodev)
@@ -261,7 +261,7 @@ void *CC_THISCALL S4R_CSimpleNet_StoreAddressAndConvert(void *self, uint32_t add
 }
 
 /* the Winsock inet_addr pointer (resolved at runtime; stored at 0xA32588) */
-#define S4R_WINSOCK_inet_addr ((uint32_t (CC_STDCALL *)(const char *))IAT_PTR(0x00A32588u))
+#define S4R_WINSOCK_inet_addr ((uint32_t (CC_STDCALL *)(const char *))SWinsockLibrary::InetAddr())
 
 uint32_t CSimpleNet::ConvertAddressString(uint32_t unused1, const char *text, uint32_t unused2, uint32_t unused3)
 {
@@ -442,7 +442,7 @@ void CC_THISCALL S4R_CSimpleNet_SetMessageLiteral(CSimpleNet *self)
 }
 
 /* WSAStartup, through the runtime-filled slot 0xA3246C (stdcall, two arguments) */
-#define SIMPLENET_WSASTARTUP ((int (CC_STDCALL *)(uint32_t, void *))IAT_PTR(0x00A3246Cu))
+#define SIMPLENET_WSASTARTUP ((int (CC_STDCALL *)(uint32_t, void *))SWinsockLibrary::WSAStartup())
 
 /* SetMessage through vtable slot 21 (0x6044AC + 0x54), as the original calls it */
 static void SimpleNetSetMessageSlot21(CSimpleNet *self, const char *text, bool flag)
@@ -531,8 +531,8 @@ bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self)
 }
 
 /* 0x57FB00 (vtable slot 6), see CSimpleNet.hpp */
-#define S4R_WINSOCK_select ((int (CC_STDCALL *)(int, void *, void *, void *, void *))IAT_PTR(0x00A3244Cu))
-#define S4R_SIMPLENET_WSAGetLastError ((int (CC_STDCALL *)(void))IAT_PTR(0x00A31C20u))
+#define S4R_WINSOCK_select ((int (CC_STDCALL *)(int, void *, void *, void *, void *))SWinsockLibrary::Select())
+#define S4R_SIMPLENET_WSAGetLastError ((int (CC_STDCALL *)(void))SWinsockLibrary::WSAGetLastError())
 
 bool CSimpleNet::SelectSockets(int which)
 {
@@ -579,7 +579,7 @@ bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int w
 }
 
 /* 0x57FF80 (vtable slot 8), see CSimpleNet.hpp */
-#define S4R_WINSOCK_htons ((uint16_t (CC_STDCALL *)(uint32_t))IAT_PTR(0x00A31C18u))
+#define S4R_WINSOCK_htons ((uint16_t (CC_STDCALL *)(uint32_t))SWinsockLibrary::Htons())
 #define S4R_SIMPLENET_NEW(bytes) static_cast<uint8_t *>(msvc6::OperatorNew(bytes)) /* the game's operator new */
 
 void CSimpleNet::SendPacket(uint32_t argument, uint32_t port, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress)
@@ -653,8 +653,8 @@ void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t
 
 /* the receive and the decoder: recvfrom (IAT 0xA32468, stdcall, six arguments) and sendto (IAT 0xA32590, stdcall, six arguments);
    the decoder 0x589230 creates its context (no arguments), 0x589250 decodes (five cdecl arguments), 0x589270 deletes it */
-#define S4R_WINSOCK_recvfrom ((int (CC_STDCALL *)(uint32_t, void *, int, int, void *, int *))IAT_PTR(0x00A32468u))
-#define S4R_WINSOCK_sendto   ((int (CC_STDCALL *)(uint32_t, const void *, int, int, const void *, int))IAT_PTR(0x00A32590u))
+#define S4R_WINSOCK_recvfrom ((int (CC_STDCALL *)(uint32_t, void *, int, int, void *, int *))SWinsockLibrary::RecvFrom())
+#define S4R_WINSOCK_sendto   ((int (CC_STDCALL *)(uint32_t, const void *, int, int, const void *, int))SWinsockLibrary::SendTo())
 
 /* 0x57FC00 (thiscall, two stack arguments: the out pointers; ret 8; virtual slot 7; returns bool): see the header. The name is a guess.
    The ack word is 2 | (header & 0xFFC); the original's upper bits come from an uninitialized local and are not read by the receiver. */
@@ -911,12 +911,12 @@ bool CC_THISCALL S4R_CSimpleNet_SendRecordTo(game::net::CSimpleNet *self, const 
 
 /* the imports of the broadcast path (stdcall): bind (IAT 0xA31C10), getsockname (0xA32448), setsockopt (0xA32444), socket
    (0xA32594), shutdown (0xA32478), closesocket (0xA32470) */
-#define S4R_WINSOCK_bind ((int (CC_STDCALL *)(uint32_t, const void *, int))IAT_PTR(0x00A31C10u))
-#define S4R_WINSOCK_getsockname ((int (CC_STDCALL *)(uint32_t, void *, int *))IAT_PTR(0x00A32448u))
-#define S4R_WINSOCK_setsockopt ((int (CC_STDCALL *)(uint32_t, int, int, const void *, int))IAT_PTR(0x00A32444u))
-#define S4R_WINSOCK_socket ((uint32_t (CC_STDCALL *)(int, int, int))IAT_PTR(0x00A32594u))
-#define S4R_WINSOCK_shutdown ((int (CC_STDCALL *)(uint32_t, int))IAT_PTR(0x00A32478u))
-#define S4R_WINSOCK_closesocket ((int (CC_STDCALL *)(uint32_t))IAT_PTR(0x00A32470u))
+#define S4R_WINSOCK_bind ((int (CC_STDCALL *)(uint32_t, const void *, int))SWinsockLibrary::Bind())
+#define S4R_WINSOCK_getsockname ((int (CC_STDCALL *)(uint32_t, void *, int *))SWinsockLibrary::GetSockName())
+#define S4R_WINSOCK_setsockopt ((int (CC_STDCALL *)(uint32_t, int, int, const void *, int))SWinsockLibrary::SetSockOpt())
+#define S4R_WINSOCK_socket ((uint32_t (CC_STDCALL *)(int, int, int))SWinsockLibrary::Socket())
+#define S4R_WINSOCK_shutdown ((int (CC_STDCALL *)(uint32_t, int))SWinsockLibrary::Shutdown())
+#define S4R_WINSOCK_closesocket ((int (CC_STDCALL *)(uint32_t))SWinsockLibrary::Closesocket())
 /* the trace (fmt, text) and the slot calls used by the broadcast path */
 #define S4R_SN_SLOT19_CALL(self, rec) ((bool (CC_THISCALL *)(void *, const uint8_t *))((*reinterpret_cast<void *const *const *>(self))[0x4C / 4]))((self), (rec))
 #define S4R_SN_SLOT21_CALL(self, text) ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(self))[0x54 / 4]))((self), (text), 1)
@@ -999,8 +999,8 @@ bool CC_THISCALL S4R_CSimpleNet_SendBroadcastOverNodes(game::net::CSimpleNet *se
 
 /* the imports of the local address setup (stdcall): gethostname (IAT 0xA32474) and gethostbyname (IAT 0xA31C14), and
    _mbscmp (MSVCRT, cdecl, IAT 0x5C16E4). closesocket, bind, socket, setsockopt, getsockname are defined above */
-#define S4R_WINSOCK_gethostname   ((int (CC_STDCALL *)(char *, int))IAT_PTR(0x00A32474u))
-#define S4R_WINSOCK_gethostbyname ((uint8_t *(CC_STDCALL *)(const char *))IAT_PTR(0x00A31C14u))
+#define S4R_WINSOCK_gethostname   ((int (CC_STDCALL *)(char *, int))SWinsockLibrary::GetHostName())
+#define S4R_WINSOCK_gethostbyname ((uint8_t *(CC_STDCALL *)(const char *))SWinsockLibrary::GetHostByName())
 
 /* 0x57F520 (vtable slot 24; thiscall, no stack argument; plain ret; returns bool; the name is a guess). Creates a temporary
    UDP socket, reads the host name and its addresses, and appends one node per address to the list at +8 (count at +0xC),
