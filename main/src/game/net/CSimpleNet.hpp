@@ -11,6 +11,7 @@
 #ifndef S4R_CSIMPLENET_HPP
 #define S4R_CSIMPLENET_HPP
 
+#include "config/ConfigVariables.hpp"
 #include <stddef.h>
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -234,7 +235,7 @@ public:
     /* the global send block at 0xA31C28 (the record SendPacket fills and queues, see SendBlock) */
     static SendBlock &SendBlockInstance() { return *reinterpret_cast<SendBlock *>(0x00A31C28u); }
     /* 0x00A31B70: the timeout in ms that PollNodes adds to a node's stamp before the node is sent again */
-    static uint32_t ResendNodeDelay() { return *reinterpret_cast<const uint32_t *>(0x00A31B70u); }
+    static uint32_t ResendNodeDelay() { return reinterpret_cast<const uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_ResendTimeout)); }
 
     /* the select fd set (0x57FB00): fd_set.fd_count at 0xA32480 and fd_set.fd_array at 0xA32484 */
     static uint32_t &FdCount() { return *reinterpret_cast<uint32_t *>(0x00A32480u); }

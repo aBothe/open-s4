@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATETUTORIAL_HPP
 #define S4R_CSTATETUTORIAL_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
 
@@ -17,7 +18,7 @@ public:
 
     static int &Tutorial7B8940() { return GAME_VAR(int, 0x007B8940u); }
     static int &Tutorial7B8944() { return GAME_VAR(int, 0x007B8944u); }
-    static int &Cfg7B8C60() { return GAME_VAR(int, 0x007B8C60u); }
+    static int &Cfg7B8C60() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_Tutorial); }
     static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B894Au); }
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B894Cu); }
 

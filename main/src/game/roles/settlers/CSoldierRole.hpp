@@ -9,6 +9,7 @@
 #ifndef S4R_CSOLDIERROLE_HPP
 #define S4R_CSOLDIERROLE_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
@@ -32,9 +33,9 @@ public:
     static uint16_t &GarrisonCount() { return GAME_VAR(uint16_t, 0x0066E5D2u); } /* the count of the object loop in ConvertEventIntoGoal (guess) */
     static uint8_t *&ConfigTable() { return GAME_VAR(uint8_t *, 0x005D78A4u); } /* the pointer to the config table of Slot7 (guess) */
     static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, 0x0066E5CEu); } /* the limit (fourth field) of the NeighbourWalk in Slot7 (guess) */
-    static uint32_t &TickDelay() { return GAME_VAR(uint32_t, 0x00731E08u); } /* the tick period of the attack-charge recharge in Slot7 (guess) */
-    static uint32_t &AttackChargesLimit() { return GAME_VAR(uint32_t, 0x00731E18u); } /* the bound of attackCharges in Slot7, read as a dword (guess) */
-    static uint8_t &InitialAttackCharges() { return GAME_VAR(uint8_t, 0x00731E18u); } /* the byte that starts attackCharges (guess) */
+    static uint32_t &TickDelay() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MedicTicksToRegeneration)); } /* the tick period of the attack-charge recharge in Slot7 (guess) */
+    static uint32_t &AttackChargesLimit() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MedicNumberOfHealings)); } /* the bound of attackCharges in Slot7, read as a dword (guess) */
+    static uint8_t &InitialAttackCharges() { return reinterpret_cast<uint8_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MedicNumberOfHealings)); } /* the byte that starts attackCharges (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BF80u); }
     /* 0x45B200 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor 0x452C70, the warrior
        behaviour mixin at +0x30 (0x47B320), a list sentinel at +0x58 (game_new 0x20 bytes), the vtables 0x5C967C at +0 and

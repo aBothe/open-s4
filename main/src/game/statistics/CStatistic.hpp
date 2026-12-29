@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATISTIC_HPP
 #define S4R_CSTATISTIC_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "game/statistics/StatisticPlayerRecord.hpp"
 
@@ -22,13 +23,13 @@ struct CStatistic {
     /* 1 once the start values are copied (CopyStartValues, 0x79F3C4). The snapshot step of the update uses the same byte. */
     static uint8_t &StartValuesCopiedFlag() { return GAME_VAR(uint8_t, 0x0079F3C4u); }
     /* the int at 0x795770: the amount of AddClampedAmount, clamped to 1..99 */
-    static int32_t &ClampedAmount() { return GAME_VAR(int32_t, 0x00795770u); }
+    static int32_t &ClampedAmount() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_ManaPerDonation); }
     /* the int at 0x795058: the amount of AddClampedAmountB, clamped to 0..999 (its name is not known) */
-    static int32_t &ClampedAddendB() { return GAME_VAR(int32_t, 0x00795058u); }
+    static int32_t &ClampedAddendB() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_ManaPerBigTemple); }
     /* the int at 0x7955D0: the amount of SubtractClampedAmount, clamped to 1..999 (its name is not known) */
-    static int32_t &ClampedSubtrahend() { return GAME_VAR(int32_t, 0x007955D0u); }
+    static int32_t &ClampedSubtrahend() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_VikingWarmachineShotCost); }
     /* the divisor of the statistic (1000 when not positive) (0x79F3B0) */
-    static int &StatDivisor() { return GAME_VAR(int, 0x0079F3B0u); }
+    static int &StatDivisor() { return ::config::ConfigVariables::Value(::config::ConfigVariable::LOGIC_FightingStrengthDivisor); }
     const void          *vtable;
     /* +0x04: the player records, players[p] at +4 + 0x1128 * p (players[0] unused); the layout is in StatisticPlayerRecord.hpp */
     StatisticPlayerRecord players[9];

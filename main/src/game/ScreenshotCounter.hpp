@@ -3,6 +3,7 @@
 #ifndef S4R_SCREENSHOTCOUNTER_HPP
 #define S4R_SCREENSHOTCOUNTER_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 
 namespace game {
@@ -10,7 +11,7 @@ namespace game {
 struct ScreenshotCounter {
     static int &Next() { return GAME_VAR(int, 0x007B89E0u); }
     /* the quality that SaveJpeg of Utility.DLL gets (Screenshot.cpp) */
-    static int &JpegQuality() { return GAME_VAR(int, 0x007B89D8u); }
+    static int &JpegQuality() { return ::config::ConfigVariables::Value(::config::ConfigVariable::COMMANDLINE_grabjpegquality); }
 };
 
 } /* namespace game */

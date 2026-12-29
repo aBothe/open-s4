@@ -2,6 +2,7 @@
 #ifndef S4R_CGAMESETTINGS_HPP
 #define S4R_CGAMESETTINGS_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "game/SJoiningPlayer.hpp"
 
@@ -14,7 +15,7 @@ public:
     static CGameSettings *&Current() { return GAME_VAR(CGameSettings *, 0x007B65C0u); } /* the pointer at 0x7B65C0 */
     static CGameSettings s_instance; /* the one object, 0x7B8ED0 in the exe (engine/MovedGlobals.cpp) */
     /* the AI level setting GAMESETTINGS.AILevel as last written to the config (the config variable at 0x7B8DF8) */
-    static int &ConfiguredAILevel() { return *reinterpret_cast<int *>(0x007B8DF8u); }
+    static int &ConfiguredAILevel() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_AILevel); }
     /* the AI level chosen in the menus (0x7B874C); saved to ConfiguredAILevel() on leaving them */
     static int &ChosenAILevel() { return *reinterpret_cast<int *>(0x007B874Cu); }
     /* the state flag read by StateCode (0x4CF410); not decoded further */
@@ -22,7 +23,7 @@ public:
     /* the map checksum object of the original (an object, slot 0 = checksum of the map data, slot 1 = the map file) */
     static void *&MapChecksumObject() { return GAME_VAR(void *, 0x0065D550u); }
     /* the game type a new game starts with (0x00A31B30) */
-    static int &GameTypeDefault() { return GAME_VAR(int, 0x00A31B30u); }
+    static int &GameTypeDefault() { return ::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_NetworkTimeDelta); }
     /* L"": the empty name of a player or of the game type (the string at 0x7B76D0) */
     static const wchar_t *EmptyName() { return reinterpret_cast<const wchar_t *>(0x007B76D0u); }
     /* 0x4D0EB0 (stdcall, one argument; ret 4): true when the byte n after m_2d4 equals one of the bytes 0..n-1 before it

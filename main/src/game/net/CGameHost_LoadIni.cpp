@@ -11,6 +11,7 @@
  *   - the allocator byte of each std::string is padding; the listing stores flags there, which nothing reads.
  *   - the C++ exception of the file open is caught by type, CBBFileException (the listing's funclet at 0x575A5E).
  */
+#include "config/ConfigVariables.hpp"
 #include "s4.h"
 #include "msvc6_string.h"
 #include "msvc6_crt.h"
@@ -35,7 +36,7 @@ namespace game::net {
 namespace {
 
 /* the product id of the game (0xA31AE8); the ProductID line of the ini file must carry its low byte */
-const uint32_t &ProductIdGlobal() { return GAME_VAR(const uint32_t, 0x00A31AE8u); }
+const uint32_t &ProductIdGlobal() { return reinterpret_cast<const uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::GENERAL_ProductID)); }
 
 /* A string constant of the executable, by its address (the keys, the messages and the BBSupport expressions below). */
 const char *Text(uintptr_t address)

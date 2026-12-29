@@ -196,11 +196,11 @@ void  CC_CDECL    S4R_SaveGameSettings();                                       
 void  CC_CDECL    S4R_ReadSettings();                                                         /* 0x4e8490 */
 void  CC_CDECL    S4R_SetPlayerName(msvc6::MsvcWString name);                                        /* 0x4e90a0 */
 void  CC_CDECL    S4R_LoadAINames();                                                          /* 0x4e9220 */
-#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) void CC_CDECL S4R_ConfigVarInit_##n();
+#define CONFIG_VAR(n, thunk, bytes, name, section, key, def) void CC_CDECL S4R_ConfigVarInit_##n();
 #include "config/configvars.inc"
+#undef CONFIG_VAR
 #include "game/CGameSettings.hpp"
 #include "game/net/CNetGame.hpp"
-#undef CONFIG_VAR
 
 /* CStateMainMenu.cpp */
 void  CC_CDECL    S4R_OpenStartScreens();                                                     /* 0x4d59c0 */

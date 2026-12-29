@@ -6,6 +6,7 @@
  */
 
 /* CNetGame.cpp - CNetGame (CNetGame.hpp): the front of the session at g_pNetGame */
+#include "config/ConfigVariables.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CNetGame.hpp"
@@ -157,7 +158,7 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int messa
 /* the dword at 0xA31BE0 that NetSaveDone passes to the host's SetStackTimers */
 static uint32_t &NetSaveStackTimers()
 {
-    return GAME_VAR(uint32_t, 0x00A31BE0u);
+    return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_SaveingTimeout));
 }
 
 /* 0x57CC60 (thiscall, no arguments; ret 0): the host (+8) gets SetStackTimers (0x57BF60) with the dword at 0xA31BE0.

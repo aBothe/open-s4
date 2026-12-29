@@ -2072,7 +2072,7 @@ static const hooks::Hook kHooks[] = {
 
     /* static initializers of the 219 configuration variables (CConfigManager.cpp, configvars.inc) */
 #define S4R_UNPAREN(...) __VA_ARGS__
-#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) \
+#define CONFIG_VAR(n, thunk, bytes, name, section, key, def) \
     {thunk, {S4R_UNPAREN bytes}, (void *)S4R_ConfigVarInit_##n, "init " section "." key},
 #include "config/configvars.inc"
 #undef CONFIG_VAR

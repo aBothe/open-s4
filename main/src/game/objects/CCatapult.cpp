@@ -7,6 +7,7 @@
  *   0x463940) is rebuilt too.
  */
 
+#include "config/ConfigVariables.hpp"
 #include "game/objects/RingScan.hpp"
 #include "msvc6.h"
 #include "s4.h"
@@ -48,7 +49,7 @@ inline uint32_t &LevelTableFirstEntry() { return *reinterpret_cast<uint32_t *>(0
 /* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
 inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(0x5D78ACu); }
 /* the byte global at 0x732BB0 added to the health step (its name is not known) */
-inline const uint8_t &HealthStepByte() { return *reinterpret_cast<const uint8_t *>(0x732BB0u); }
+inline const uint8_t &HealthStepByte() { return reinterpret_cast<const uint8_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Vehicle_WheelerRepairRate)); }
 /* the dword global at 0x5CB7F8 read by Slot36 (its name is not known) */
 /* the dword at 0x5CB7F8 added to the catapult's timer (lastTickD0): the name is a guess from that use */
 inline const uint32_t &CatapultTimerInterval() { static const uint32_t value = 20; return value; }

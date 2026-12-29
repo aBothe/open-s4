@@ -9,6 +9,7 @@
  * CConfigVar.cpp - CConfigVar / CStaticConfigVarInt: the 219 global configuration variables of the game (table:
  * configvars.inc): construction, destruction and the static initializers that register them
  */
+#include "config/ConfigVariables.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "config/CConfigVar.hpp"
@@ -257,22 +258,23 @@ void CC_THISCALL S4R_CConfigVarFloat_SetCellFromInt(CConfigVar *self, int32_t v)
  *   thunk:  call init; jmp register          (called by the CRT before WinMain)
  *   init:   var.CStaticConfigVarInt(section, key, default)
  *   register: atexit(destroy)
- *   destroy:  if (!(guard & bit)) { guard |= bit; var.~CStaticConfigVarInt(); }
+ *   destroy:  if (!(guard & bit)) { guard |= bit; var.~CStaticConfigVarInt(); }   (the guard only keeps the one atexit
+ *             call from running twice, so the rebuild has none)
  * Here one function replaces thunk, init and register, and a second one the destructor stub. */
 namespace config {
 struct ConfigVarDef {
-    uintptr_t   var; /* CStaticConfigVarInt in the game's data */
-    const char *section;
-    const char *key;
-    int         def;
-    uintptr_t   guard; /* uint8_t */
-    uint8_t     bit;
+    ConfigVariable variable;
+    const char    *section;
+    const char    *key;
+    int            def;
 };
 }
 using config::ConfigVarDef;
+using config::ConfigVariable;
+using config::ConfigVariables;
 
 static const ConfigVarDef kConfigVars[] = {
-#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) {var, section, key, def, guard, bit},
+#define CONFIG_VAR(n, thunk, bytes, name, section, key, def) {ConfigVariable::name, section, key, def},
 #include "config/configvars.inc"
 #undef CONFIG_VAR
 };
@@ -281,13 +283,7 @@ const unsigned g_configVarCount = (unsigned)(sizeof kConfigVars / sizeof kConfig
 
 static void ConfigVarDestroy(const ConfigVarDef *d)
 {
-    if (d->guard) {
-        uint8_t *guard = (uint8_t *)d->guard;
-        if (*guard & d->bit)
-            return;
-        *guard |= d->bit;
-    }
-    ((CStaticConfigVarInt *)d->var)->~CStaticConfigVarInt();
+    ConfigVariables::At(d->variable).~CStaticConfigVarInt();
 }
 
 int g_configVarsConstructed; /* diagnostics: how many of the initializers above ran */
@@ -295,11 +291,11 @@ int g_configVarsConstructed; /* diagnostics: how many of the initializers above 
 static void ConfigVarInit(const ConfigVarDef *d, void (CC_CDECL *destroy)())
 {
     g_configVarsConstructed++;
-    new ((void *)d->var) CStaticConfigVarInt(d->section, d->key, d->def);
+    new (&ConfigVariables::At(d->variable)) CStaticConfigVarInt(d->section, d->key, d->def);
     game_atexit(destroy);
 }
 
-#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit)                        \
+#define CONFIG_VAR(n, thunk, bytes, name, section, key, def)                           \
     static void CC_CDECL ConfigVarDestroy_##n() { ConfigVarDestroy(&kConfigVars[n]); }        \
     void CC_CDECL S4R_ConfigVarInit_##n() { ConfigVarInit(&kConfigVars[n], ConfigVarDestroy_##n); }
 #include "config/configvars.inc"

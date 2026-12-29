@@ -9,6 +9,7 @@
 #ifndef S4R_CCART_HPP
 #define S4R_CCART_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
@@ -323,15 +324,15 @@ public:
     static uint32_t &Global62C114() { return GAME_VAR(uint32_t, 0x0062C114u); }
     /* the int32 reads of the thresholds of BeginDirectDamage and SectorLevelsReached (0x731E88, 0x731EA8, 0x731EB8); the
        uint32 and uint8 reads of the same addresses stay raw. The names are guesses from their use. */
-    static int32_t &LevelA() { return GAME_VAR(int32_t, 0x00731E88u); }
-    static int32_t &LevelB() { return GAME_VAR(int32_t, 0x00731EA8u); }
-    static int32_t &LevelC() { return GAME_VAR(int32_t, 0x00731EB8u); }
+    static int32_t &LevelA() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfBoards); }
+    static int32_t &LevelB() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfStones); }
+    static int32_t &LevelC() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfHammer); }
     /* the amount of the pile that ReplaceWithPile creates (0x731E68) */
-    static int32_t &PileAmount() { return GAME_VAR(int32_t, 0x00731E68u); }
+    static int32_t &PileAmount() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfRecycledBoard); }
     /* the counter limit of CountersWithinLimits (0x731E98); the byte read of the same address stays raw */
-    static int32_t &CounterLimit() { return GAME_VAR(int32_t, 0x00731E98u); }
+    static int32_t &CounterLimit() { return ::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfPioneers); }
     /* the dword at 0x731E78 that Slot37 adds to the counter limit (the name is a guess) */
-    static uint32_t &CounterSumBase() { return GAME_VAR(uint32_t, 0x00731E78u); }
+    static uint32_t &CounterSumBase() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::FoundationCart_AmountOfCarrier)); }
     /* the result block that Slot37 writes (0x794294..0x794390). The names are guesses from the writes; the same addresses are
        the donkey role's snapshot in CDonkeyRole.hpp, so the two meanings are not yet proven to be one. */
     /* the count at 0x794294 is CDonkeyRole::SnapshotSize() (the same dword) */

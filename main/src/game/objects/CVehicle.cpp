@@ -10,6 +10,7 @@
  *   (see CVehicle.hpp). Its callers are the ferry and transport step slots (0x466E00, 0x468E20, not rebuilt) and the
  *   ship step 0x467600 (not rebuilt).
  */
+#include "config/ConfigVariables.hpp"
 #include "msvc6_list.h"
 #include "s4.h"
 #include "util/BlockPool.hpp"
@@ -1041,7 +1042,7 @@ int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self)
 namespace {
 
 /* the byte at 0x731ED8 that AddHealthStep adds to the health (the name is from that use) */
-const uint8_t &HealthStepAmount() { return GAME_VAR(const uint8_t, 0x00731ED8u); }
+const uint8_t &HealthStepAmount() { return reinterpret_cast<const uint8_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Vehicle_ShipRepairRate)); }
 
 } /* namespace */
 

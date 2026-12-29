@@ -29,12 +29,12 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 |---|---|---|---|---|
 | code addresses | 4602 | 729 | 678 | 647 |
 | vtable addresses | 351 | 351 | 351 | 351 |
-| data addresses written | 4294 | 3784 | 3776 | 3450 |
+| data addresses written | 4294 | 3784 | 3776 | 2116 |
 | data addresses only read | 445 | 442 | 440 | 305 |
 | data addresses only passed around | 1165 | 1162 | 1152 | 1076 |
 | constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 1151 |
 | import slots | 410 | 410 | 408 | 408 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 4991 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 4677 |
 | calls to exe functions without a hook | not counted | not counted | 29 | 0 |
 | wipe allow list | 6949 functions | 2073 functions | 140 functions (none of the exe) | 140 functions |
 
@@ -66,6 +66,9 @@ by ports. `independence.py` counts the function entries the sources name that ha
 4. Real C++ classes with `virtual` methods, one hierarchy at a time.
 5. Constants in the code; large tables read from the exe file.
 6. S4Rebuild.exe with its own entry point, which never maps S4_Main.exe as executable.
+
+The 219 integer configuration variables are `config::ConfigVariables`, indexed by `ConfigVariable` (`<section>_<key>`).
+`S4REBUILD_WATCHMOVED=1` also fills their old places.
 
 ## Start-up (step 1)
 

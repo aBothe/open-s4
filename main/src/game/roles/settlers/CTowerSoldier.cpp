@@ -39,6 +39,7 @@
  *   not logged in a test run: `WalkOrNotify` is not exercised by the test saves; the rest is verified by reading and the gates.
 */
 
+#include "config/ConfigVariables.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "game/map/TileRecord.hpp"
@@ -202,7 +203,7 @@ inline const int8_t &NeighbourOffsetDy(uint32_t index) { return *reinterpret_cas
 inline const uint8_t &GoalTableByte(uint32_t goalIndex) { return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E14Bu + 44u * goalIndex)); }
 /* the dword global at 0x731E30 that the neighbour case adds the goal byte to (its name is not known) */
 /* the dword at 0x731E30 added to the settler's goal byte to form byte2F (its meaning is not known) */
-inline const uint32_t &GoalIndexBase() { return *reinterpret_cast<const uint32_t *>(0x00731E30u); }
+inline const uint32_t &GoalIndexBase() { return reinterpret_cast<const uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::LOGIC_TowerStoneThrowerExtraDmg)); }
 /* the dword of a player's block at 0x7964F8 (4392 bytes per owner) */
 inline const uint32_t &OwnerBlockDword(uint32_t owner) { return game::statistics::CStatistic::DamageScaleAt(4392u * owner); }
 
@@ -577,7 +578,7 @@ static void DefaultTask(CTowerSoldier &self, game::simulation::ObjectBase *settl
 /* the rival case (0x45ECAB): the rival target of the settler's owner group at the settler's position; a target (word +0x22)
    takes the goal, the direction and, when the settler's state is 3, the sender block; without one, the default */
 static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object,
-                        int found, uint32_t base, bool flag);
+                        int found, const int &goalBase, bool flag);
 
 static void CaseRival(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object)
 {
@@ -586,18 +587,18 @@ static void CaseRival(CTowerSoldier &self, game::simulation::ObjectBase *settler
         DefaultTask(self, settler);
         return;
     }
-    AttachFound(self, settler, object, rival, 0x00731E40u, false);
+    AttachFound(self, settler, object, rival, ::config::ConfigVariables::Value(::config::ConfigVariable::LOGIC_TowerBowmanExtraDmg), false);
 }
 
 /* the found object (0x45ECCE, shared by the rival and the neighbour-with-delay cases): the goal byte and the direction
    (HexDirection of the target minus the settler), then the goal (index 3 when the flag is set, else index 1 and, for the
    settler's state 3, the sender block) */
 static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object,
-                        int found, uint32_t base, bool flag)
+                        int found, const int &goalBase, bool flag)
 {
     const uint8_t cl = SettlerGoalByte(settler);
     self.taskObjectId = static_cast<uint16_t>(found);
-    self.byte2F = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(base)) + cl);
+    self.byte2F = static_cast<uint8_t>(goalBase + cl);
 
     const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos));
     const uint32_t targetPos = static_cast<uint32_t>(static_cast<int>(CObjectList::Instance()[found]->pos));
@@ -622,7 +623,7 @@ static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler
     const uint16_t wordC = ISettlerRole::MovingOf(settler).type;
     const bool flag = game::simulation::TypeByteTable::Entries()[wordC] == 3;
     if (nb > 0) {
-        AttachFound(self, settler, object, nb, 0x00731E50u, flag);
+        AttachFound(self, settler, object, nb, ::config::ConfigVariables::Value(::config::ConfigVariable::LOGIC_TowerDoorGuardExtraDmg), flag);
         return;
     }
     const uint32_t threshold = self.lastEventTick + 0x2D;

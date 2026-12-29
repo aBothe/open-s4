@@ -575,3 +575,8 @@ A third one was found on 2026-12-28 and is fixed: `User\6er-Metzel.map` started 
 start (`CAIPlayerAI::AddFreeObjectsToSlotList`, or settler creation). The start skips the lobby, so random-race players kept
 race 5, which indexes past the race tables; it now draws the races as the lobby does (0x4CE490). Only maps with random
 races started that way were affected, and it does not explain the two crashes above.
+
+## Tools
+
+- `tools\test\emu\priority_selftest.py` fails since independence step 2: the DLL's own heap and other imports are not
+  resolved in the emulator, and it sets the transport priority variables at their old addresses.

@@ -8,6 +8,7 @@
 #ifndef S4R_CPRIESTROLE_HPP
 #define S4R_CPRIESTROLE_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
 #include "game/roles/SettlerRoleId.hpp"
@@ -26,9 +27,9 @@ namespace settlers {
 class CPriestRole : public ISelectableSettlerRole {
 public:
     static uint32_t &GlobalSlot0Value() { return GAME_VAR(uint32_t, 0x00629FE4u); } /* the role type id of slot 0 (the global of Slot0Value) */
-    static int32_t &SpellRaiseBase() { return GAME_VAR(int32_t, 0x00795338u); } /* the base of the spell raise in CastSpell (guess) */
-    static int32_t &SpellLimitBase() { return GAME_VAR(int32_t, 0x00795868u); } /* the base of the spell limit in CastSpell (guess) */
-    static int32_t &ThresholdValue() { return GAME_VAR(int32_t, 0x00795068u); }
+    static int32_t &SpellRaiseBase() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_SpellCostIncrease); } /* the base of the spell raise in CastSpell (guess) */
+    static int32_t &SpellLimitBase() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_SpellCostMaxIncrease); } /* the base of the spell limit in CastSpell (guess) */
+    static int32_t &ThresholdValue() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_DefaultSpellRange); }
     /* the dword table at 0x005D78EC: the row pointer of each race (the row holds the spell values; dword 2 + spell) */
     static const uint32_t *RowPointerTable() { return reinterpret_cast<const uint32_t *>(0x005D78ECu); }
     /* the thiscall spell handlers, indexed by spell + 8 * race (dword table at 0x005D79C8) */

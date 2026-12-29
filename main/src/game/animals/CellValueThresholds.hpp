@@ -4,6 +4,7 @@
 #ifndef S4R_GAME_ANIMALS_CELLVALUETHRESHOLDS_HPP
 #define S4R_GAME_ANIMALS_CELLVALUETHRESHOLDS_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 
 namespace game {
@@ -11,11 +12,11 @@ namespace animals {
 
 struct CellValueThresholds {
     /* 0x805E38: the threshold A (tests 3 and 4) */
-    static int &ThreshA() { return GAME_VAR(int, 0x00805E38u); }
+    static int &ThreshA() { return ::config::ConfigVariables::Value(::config::ConfigVariable::ANIMAL_DATA_DEEP_TREES); }
     /* 0x805E48: the threshold B (tests 1 and 2) */
-    static int &ThreshB() { return GAME_VAR(int, 0x00805E48u); }
+    static int &ThreshB() { return ::config::ConfigVariables::Value(::config::ConfigVariable::ANIMAL_DATA_PLAIN_TREES); }
     /* 0x805E70: the threshold C (tests 2 and 3) */
-    static int &ThreshC() { return GAME_VAR(int, 0x00805E70u); }
+    static int &ThreshC() { return ::config::ConfigVariables::Value(::config::ConfigVariable::ANIMAL_DATA_LIGHT_TREES); }
 };
 
 }

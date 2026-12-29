@@ -2,6 +2,7 @@
 #ifndef S4R_CCONFIGMANAGER_HPP
 #define S4R_CCONFIGMANAGER_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6_string.h"
 #include "msvc6.h"
 #include "msvc6/StringMap.hpp"
@@ -52,11 +53,11 @@ public:
     static const void *BaseVtable() { return reinterpret_cast<const void *>(0x00604EACu); }
     static const void *Vtable() { return reinterpret_cast<const void *>(0x00604EF0u); }
     /* GAMESETTINGS values: the config variables (globals at 0x7B8xxx), read and written by ReadSettings and the option screens */
-    static int &Language() { return GAME_VAR(int, 0x007B8D48u); } /* 1 = German */
-    static int &WindowHeight() { return GAME_VAR(int, 0x007B8CB0u); }
-    static int &Fullscreen() { return GAME_VAR(int, 0x007B8D98u); } /* "gfxfullscreen" */
-    static int &WindowWidth() { return GAME_VAR(int, 0x007B8DC8u); }
-    static int &PlayIntro() { return GAME_VAR(int, 0x007B8E28u); } /* ShowVideos */
+    static int &Language() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MISCDATA1_Language); } /* 1 = German */
+    static int &WindowHeight() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_WindowHeight); }
+    static int &Fullscreen() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_Fullscreen); } /* "gfxfullscreen" */
+    static int &WindowWidth() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_WindowWidth); }
+    static int &PlayIntro() { return ::config::ConfigVariables::Value(::config::ConfigVariable::ADVGAMESETTINGS_ShowVideos); } /* ShowVideos */
     /* the graphics options of GameSettings.cfg and Video.cfg as flags. Object hardware without landscape hardware
        reads as off */
     static GraphicsFlags Graphics()
@@ -78,21 +79,21 @@ public:
         StoredTextureQuality() = HasGraphicsFlag(flags, GraphicsFlags::HighTextureQuality);
         StoredFiltering() = HasGraphicsFlag(flags, GraphicsFlags::TextureFiltering);
     }
-    static int &MusicOn() { return GAME_VAR(int, 0x007B8CC8u); }
-    static int &MusicVolume() { return GAME_VAR(int, 0x007B8E48u); }
-    static int &Sound2On() { return GAME_VAR(int, 0x007B8C50u); }
-    static int &Sound2Volume() { return GAME_VAR(int, 0x007B8CD8u); }
-    static ::engine::ScreenMode::Id &GfxMode() { return GAME_VAR(::engine::ScreenMode::Id, 0x007B8D88u); } /* Screenmode */
-    static int &BorderScroll() { return GAME_VAR(int, 0x007B8E38u); }
-    static int &ScrollStep() { return GAME_VAR(int, 0x007B8D78u); }
-    static int &MsgHistory() { return GAME_VAR(int, 0x007B8CE8u); }
-    static int &MsgLevelMask() { return GAME_VAR(int, 0x007B8C90u); }
-    static int &VoiceChatEnabled() { return GAME_VAR(int, 0x007B8DA8u); }
-    static int &VoiceChatVolume() { return GAME_VAR(int, 0x007B8DD8u); }
-    static int &VoiceChatMicro() { return GAME_VAR(int, 0x007B8D38u); }
-    static int &MP3UserFolder() { return GAME_VAR(int, 0x007B8BA0u); }
-    static int &ExtendedTooltip() { return GAME_VAR(int, 0x007B8C80u); }
-    static int &PopupAllMsgs() { return GAME_VAR(int, 0x007B8DE8u); }
+    static int &MusicOn() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_MusicEnabled); }
+    static int &MusicVolume() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_MusicVolume); }
+    static int &Sound2On() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_SoundFXEnabled); }
+    static int &Sound2Volume() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_SoundFXVolume); }
+    static ::engine::ScreenMode::Id &GfxMode() { return reinterpret_cast<::engine::ScreenMode::Id &>(::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_Screenmode)); } /* Screenmode */
+    static int &BorderScroll() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_BorderScroll); }
+    static int &ScrollStep() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_ScrollStepValue); }
+    static int &MsgHistory() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_MsgHistory); }
+    static int &MsgLevelMask() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_MsgLevelMask); }
+    static int &VoiceChatEnabled() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_VoiceChatEnabled); }
+    static int &VoiceChatVolume() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_VoiceChatVolume); }
+    static int &VoiceChatMicro() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_VoiceChatMicro); }
+    static int &MP3UserFolder() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_MP3UserFolder); }
+    static int &ExtendedTooltip() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_ExtendedTooltip); }
+    static int &PopupAllMsgs() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_PopupAllMsgs); }
     /* 0x4BDAE0 (cdecl, one argument: the result; ret 0; returns the result): a copy of the player name (g_playerNameW at 0x7B8D00,
        set by S4R_SetPlayerName) as a std::wstring: the allocator byte, then assign(name, 0, npos) */
     static msvc6::MsvcWString *CC_CDECL CopyPlayerName(msvc6::MsvcWString *out);
@@ -115,12 +116,12 @@ public:
     static void CC_CDECL ZeroFullscreenMusicAndVideoSettings();
 private:
     /* the config variables behind Graphics() */
-    static int &StoredTextureQuality() { return GAME_VAR(int, 0x007B8B80u); }
-    static int &StoredLandscapeHardware() { return GAME_VAR(int, 0x007B8D28u); }
-    static int &StoredObjectHardware() { return GAME_VAR(int, 0x007B8DB8u); }
-    static int &StoredPureSoftwareMode() { return GAME_VAR(int, 0x007B8E08u); }
-    static int &StoredForceBlit() { return GAME_VAR(int, 0x007B8D68u); }
-    static int &StoredFiltering() { return GAME_VAR(int, 0x007B8E68u); }
+    static int &StoredTextureQuality() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_TextureQuality); }
+    static int &StoredLandscapeHardware() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_LandscapeHardware); }
+    static int &StoredObjectHardware() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_ObjectHardware); }
+    static int &StoredPureSoftwareMode() { return ::config::ConfigVariables::Value(::config::ConfigVariable::ADVGAMESETTINGS_PureSoftwareMode); }
+    static int &StoredForceBlit() { return ::config::ConfigVariables::Value(::config::ConfigVariable::ADVGAMESETTINGS_ForceBlit); }
+    static int &StoredFiltering() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_Filtering); }
 
 public:
     void SetCommandLine(const char *sec, unsigned argc, char **argv)

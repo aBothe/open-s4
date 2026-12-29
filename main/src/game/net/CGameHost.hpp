@@ -2,6 +2,7 @@
 #ifndef S4R_CGAMEHOST_HPP
 #define S4R_CGAMEHOST_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "engine/IEventEngine.hpp"
@@ -116,21 +117,21 @@ public:
     /* the timeouts of the host, in milliseconds, and the ratio threshold of the sync test. Names are by use (the readers are the
        functions named in their comments in CGameHost_Session.cpp; no string or RTTI names them). */
     /* login: the give-up count is this value / 1000 retries of one second (0xA31BD0) */
-    static int32_t &LoginTimeoutMs() { return GAME_VAR(int32_t, 0x00A31BD0u); }
+    static int32_t &LoginTimeoutMs() { return ::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_AfterLobbyConnectTimeout); }
     /* the wait after a lobby request (Poll, state 0x28), also the wait before the game starts (states 0x1E and 0x12) (0xA31BC0) */
-    static uint32_t &RequestTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31BC0u); }
+    static uint32_t &RequestTimeoutMs() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_NotReadyGameStartTimeout)); }
     /* the wait in state 0x1B before the start is dispatched (0xA31B20) */
-    static uint32_t &StartTickTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31B20u); }
+    static uint32_t &StartTickTimeoutMs() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_ClientWaitingStartTickTimeout)); }
     /* the wait in state 0xF before the missing lobby is dispatched (0xA31B10) */
-    static uint32_t &LobbyMissingTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31B10u); }
+    static uint32_t &LobbyMissingTimeoutMs() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_HostWaitAfterLobbyForClientsTimeout)); }
     /* the interval of StartGameStep, and the silence of a client before it is removed in CheckLobbyTimeouts (0xA31BB0) */
-    static uint32_t &ClientIntervalMs() { return GAME_VAR(uint32_t, 0x00A31BB0u); }
+    static uint32_t &ClientIntervalMs() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_ClientTimeOut)); }
     /* the time a missing player is kept before he is dropped in WaitForPlayers (0xA31B60) */
-    static uint32_t &KickTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31B60u); }
+    static uint32_t &KickTimeoutMs() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_NotReadyKickDelay)); }
     /* the time before "Waiting for Player" is shown in WaitForPlayers (0xA31BA0) */
-    static uint32_t &WaitNoticeTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31BA0u); }
+    static uint32_t &WaitNoticeTimeoutMs() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_NotReadyWarnDelay)); }
     /* the time between two "Waiting for Player" messages (0xA31B40) */
-    static uint32_t &WaitNoticeRepeatMs() { return GAME_VAR(uint32_t, 0x00A31B40u); }
+    static uint32_t &WaitNoticeRepeatMs() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_NotReadyWarnAgainDelay)); }
     /* the ratio of JudgeRatio's first test: 3.0 (the fcoms constant of the listing, 0x603F7C) */
     static const float &RatioThreshold() { static const float value = 0x1.8000000000000p+1f; /* 3 */ return value; }
     /* 0x57BF60 (thiscall, one stack argument: the delay; ret 4): the message stacks (+0x14) get CMessageStacks::SetTimers with the

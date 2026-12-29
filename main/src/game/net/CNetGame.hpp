@@ -2,6 +2,7 @@
 #ifndef S4R_CNETGAME_HPP
 #define S4R_CNETGAME_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "engine/IEventEngine.hpp"
@@ -19,8 +20,8 @@ class CNetGame {
 public:
     static CNetGame *&Current() { return GAME_VAR(CNetGame *, 0x00A32A38u); } /* the pointer at 0xA32A38 (g_pNetGame) */
     /* the two dwords the constructor copies into setup10 and setup14 (their meaning is not known) */
-    static uint32_t &SetupA() { return GAME_VAR(uint32_t, 0x00A31B80u); }
-    static uint32_t &SetupB() { return GAME_VAR(uint32_t, 0x00A31B50u); }
+    static uint32_t &SetupA() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_SenderPort)); }
+    static uint32_t &SetupB() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_ReceiverPort)); }
     const void *vptr;       /* +0x00: vtable 0x604058 (INetworkEngine) */
     uint8_t     isHost;     /* +0x04: first argument of Start (the local creator); the game's end statistic prints it as Host or Client */
     uint8_t     pad05[2];   /* +0x05, +0x06: zeroed by the constructor */

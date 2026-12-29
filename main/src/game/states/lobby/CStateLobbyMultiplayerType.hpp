@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATELOBBYMULTIPLAYERTYPE_HPP
 #define S4R_CSTATELOBBYMULTIPLAYERTYPE_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -16,7 +17,7 @@ public:
 
     static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B873Au); } /* bit 0: the last render time is set */
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8734u); }
-    static int &Flag() { return GAME_VAR(int, 0x007B8D58u); } /* selects CopyText_7B8C98 / 7B8C38 (flag set) or 7B8B88 / 7B8CF0 */
+    static int &Flag() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_WebHelpMode); } /* selects CopyText_7B8C98 / 7B8C38 (flag set) or 7B8B88 / 7B8CF0 */
     static msvc6::MsvcString &TextA() { return GAME_VAR(msvc6::MsvcString, 0x007B8C38u); }
     static msvc6::MsvcString &TextB() { return GAME_VAR(msvc6::MsvcString, 0x007B8C98u); }
     static msvc6::MsvcString &TextC() { return GAME_VAR(msvc6::MsvcString, 0x007B8B88u); }

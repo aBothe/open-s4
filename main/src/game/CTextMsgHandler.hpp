@@ -2,6 +2,7 @@
 #ifndef S4R_CTEXTMSGHANDLER_HPP
 #define S4R_CTEXTMSGHANDLER_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "msvc6_vector.h"
 #include "engine/IEventEngine.hpp"
@@ -27,7 +28,7 @@ public:
     /* the maximum number of visible messages (0x65DCA0) */
     static unsigned &MaxMessages() { return GAME_VAR(unsigned, 0x0065DCA0u); }
     /* the shown time, halved into the message's timer (0x7D20C8) */
-    static int &MsgDuration() { return GAME_VAR(int, 0x007D20C8u); }
+    static int &MsgDuration() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MSG_DISPLAYTIMES_DefaultMessageTimeOut); }
     /* counts the ticks until Age (every 20th) (0x7D2728) */
     static int &MsgTickCount() { return GAME_VAR(int, 0x007D2728u); }
     /* {text pointer, classification} per visible message (0x7D20E8) */

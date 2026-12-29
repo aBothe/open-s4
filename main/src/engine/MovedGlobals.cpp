@@ -77,6 +77,40 @@ static const struct {
     {0x00794B18u, 0x3Cu, "CPortGoodsTradeBarInfo"},
     {0x00794B58u, 0x2Cu, "CGroupSideBarInfo"},
 };
+/* the configuration variables, 12 bytes each, now ConfigVariables; volatile as above */
+static volatile uintptr_t kMovedConfigVariables[] = {
+    0x0072C3E0u, 0x00731E10u, 0x00731E00u, 0x00731E38u, 0x00731E28u, 0x00731E48u, 0x00731E90u, 0x00731E70u,
+    0x00731E80u, 0x00731EA0u, 0x00731EB0u, 0x00731E60u, 0x00731ED0u, 0x00731EE8u, 0x00732BA8u, 0x00793CA0u,
+    0x00793C90u, 0x007939B0u, 0x00793930u, 0x00793DE0u, 0x00793DF0u, 0x00793A60u, 0x00793E70u, 0x00793E90u,
+    0x00793900u, 0x00793950u, 0x00793B50u, 0x00793B40u, 0x00793B00u, 0x007939A0u, 0x00793960u, 0x00793EA0u,
+    0x00793940u, 0x007939F0u, 0x00793980u, 0x00793BB0u, 0x00793D30u, 0x00793B20u, 0x00793B90u, 0x00793A50u,
+    0x00793910u, 0x00793DD0u, 0x00793AC0u, 0x00793E40u, 0x007938E0u, 0x00793E30u, 0x00793C20u, 0x00793970u,
+    0x00793CC0u, 0x00793C70u, 0x00793D00u, 0x007938C0u, 0x00793D10u, 0x00793C50u, 0x00793D40u, 0x00793D50u,
+    0x00793890u, 0x00793B70u, 0x00793B80u, 0x00793DA0u, 0x00793A30u, 0x00793990u, 0x00793DC0u, 0x00793810u,
+    0x00793E50u, 0x00793F00u, 0x00793AA0u, 0x00793BE0u, 0x00793C30u, 0x00793CD0u, 0x00793E00u, 0x00793A00u,
+    0x007938A0u, 0x00793EE0u, 0x00793A80u, 0x007937F0u, 0x00793A10u, 0x00793920u, 0x00793BD0u, 0x00793C60u,
+    0x00793E80u, 0x00793C80u, 0x00793BF0u, 0x007938D0u, 0x007937D0u, 0x00793800u, 0x00793EF0u, 0x00793870u,
+    0x00793820u, 0x00793880u, 0x00793E20u, 0x00793C40u, 0x00793D60u, 0x007937E0u, 0x00793C00u, 0x00793830u,
+    0x00793CF0u, 0x00793A70u, 0x00793B60u, 0x00793AB0u, 0x00793C10u, 0x007938B0u, 0x007939E0u, 0x00793D80u,
+    0x00793BA0u, 0x00793AF0u, 0x00793B30u, 0x00793860u, 0x007939D0u, 0x00793CE0u, 0x00793EC0u, 0x00793E60u,
+    0x00793D90u, 0x00793850u, 0x00793AD0u, 0x00793EB0u, 0x007939C0u, 0x00793D20u, 0x00793AE0u, 0x00793F10u,
+    0x00793A40u, 0x007938F0u, 0x00793A20u, 0x00793840u, 0x00793E10u, 0x00793ED0u, 0x00793CB0u, 0x00793BC0u,
+    0x00793A90u, 0x00793D70u, 0x00793DB0u, 0x00793B10u, 0x007951E8u, 0x00795190u, 0x00795070u, 0x007952D0u,
+    0x007953B0u, 0x007953A0u, 0x007952C0u, 0x007951B0u, 0x00795680u, 0x007955B8u, 0x007958C0u, 0x007951A0u,
+    0x007950F8u, 0x007953C0u, 0x00795660u, 0x00795458u, 0x007955D8u, 0x00795340u, 0x00795558u, 0x00795670u,
+    0x00795828u, 0x007957C8u, 0x00795130u, 0x00795690u, 0x007953F8u, 0x007955C8u, 0x00795330u, 0x00795860u,
+    0x00795768u, 0x00795050u, 0x00795060u, 0x0079F3B8u, 0x0079F3A8u, 0x007B65A8u, 0x007B4598u, 0x007B89D0u,
+    0x007B8D90u, 0x007B8D80u, 0x007B8D20u, 0x007B8DB0u, 0x007B8B78u, 0x007B8E60u, 0x007B8DC0u, 0x007B8CA8u,
+    0x007B8D60u, 0x007B8E00u, 0x007B8E20u, 0x007B8C88u, 0x007B8CE0u, 0x007B8E30u, 0x007B8C78u, 0x007B8D70u,
+    0x007B8C68u, 0x007B8D50u, 0x007B8DF0u, 0x007B8DE0u, 0x007B8D40u, 0x007B8E40u, 0x007B8CC0u, 0x007B8CD0u,
+    0x007B8C48u, 0x007B8DA0u, 0x007B8DD0u, 0x007B8D30u, 0x007B8B98u, 0x007B8C58u, 0x007D20C0u, 0x00805E40u,
+    0x00805E68u, 0x00805E30u, 0x00A31AE0u, 0x00A31BA8u, 0x00A31B88u, 0x00A31B78u, 0x00A31B48u, 0x00A31B98u,
+    0x00A31B38u, 0x00A31B58u, 0x00A31BB8u, 0x00A31B28u, 0x00A31BC8u, 0x00A31B18u, 0x00A31B08u, 0x00A31B68u,
+    0x00A31AF8u, 0x00A31BE8u, 0x00A31BD8u,
+};
+static constexpr unsigned kConfigVariableCount = sizeof(kMovedConfigVariables) / sizeof(kMovedConfigVariables[0]);
+static constexpr size_t   kConfigVariableSize  = 0x0C;
+static bool g_configVariableWritten[kConfigVariableCount];
 static constexpr unsigned kRangeCount = sizeof(kMovedRanges) / sizeof(kMovedRanges[0]);
 static constexpr uint8_t  kFill       = 0xCD;
 static bool g_filled;
@@ -110,6 +144,8 @@ void MovedGlobals::Watch()
 
     for (const auto &range : kMovedRanges)
         __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(range.place)), kFill, range.size);
+    for (const auto &place : kMovedConfigVariables)
+        __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(place)), kFill, kConfigVariableSize);
     g_filled = true;
     S4R_Log("moved globals: filled %u old structures", kRangeCount);
 
@@ -138,6 +174,15 @@ void MovedGlobals::Check()
                 g_rangeWritten[n] = true;
                 S4R_Log("moved structure written at its old place: %s, offset 0x%X", kMovedRanges[n].name,
                         static_cast<unsigned>(offset));
+            }
+        }
+    }
+    for (unsigned n = 0; n < kConfigVariableCount; n++) {
+        const uint8_t *const place = reinterpret_cast<const uint8_t *>(kMovedConfigVariables[n]);
+        for (size_t offset = 0; offset < kConfigVariableSize && !g_configVariableWritten[n]; offset++) {
+            if (place[offset] != kFill) {
+                g_configVariableWritten[n] = true;
+                S4R_Log("moved configuration variable written at its old place: %u, offset 0x%X", n, static_cast<unsigned>(offset));
             }
         }
     }

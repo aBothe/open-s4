@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATEGAME_HPP
 #define S4R_CSTATEGAME_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "engine/CursorShape.hpp"
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -47,11 +48,11 @@ public:
     uint8_t &FieldD8() { return *((uint8_t *)this + 0xD8); }
 
     static RECT &SelRect() { return GAME_VAR(RECT, 0x007B65D0u); }
-    static int &ChatMask() { return GAME_VAR(int, 0x007B8C70u); } /* the players the chat goes to, bit n = player n + 1 */
+    static int &ChatMask() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_ChatMessageFilter); } /* the players the chat goes to, bit n = player n + 1 */
     static DWORD &DesyncTimeRandom() { return GAME_VAR(DWORD, 0x007B65E8u); }
     static DWORD &DesyncTimeUpdate() { return GAME_VAR(DWORD, 0x007B65ECu); }
     static uint8_t &ExtrasEconomyGame() { return GAME_VAR(uint8_t, 0x00A30E38u); } /* set when dialog 8 opens */
-    static unsigned &RenderSkipLimit() { return GAME_VAR(unsigned, 0x007B65B0u); } /* render history below this: render although on time */
+    static unsigned &RenderSkipLimit() { return reinterpret_cast<unsigned &>(::config::ConfigVariables::Value(::config::ConfigVariable::GFXOPTIONS_RenderSlice)); } /* render history below this: render although on time */
     static unsigned &CurrentTick() { return GAME_VAR(unsigned, 0x00A329FCu); }
     static engine::CursorShape &SavedCursor() { return GAME_VAR(engine::CursorShape, 0x007B4590u); }
 

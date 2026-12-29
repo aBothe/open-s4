@@ -4,6 +4,7 @@
 #ifndef S4R_PRIESTSPELLCAST_HPP
 #define S4R_PRIESTSPELLCAST_HPP
 
+#include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectFlags.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -133,8 +134,8 @@ private:
     static ConfigByRace TerrainSources() { return reinterpret_cast<ConfigByRace>(0x005D79A0u); }
     static ConfigByRace TerrainTargets() { return reinterpret_cast<ConfigByRace>(0x005D79B4u); }
     /* the values of "LightningBoltDamageMin" and "LightningBoltDamageMax" (the CConfigVar objects at 0x795828 and 0x7957C8) */
-    static int32_t LightningBoltDamageMin() { return GAME_VAR(int32_t, 0x00795830u); }
-    static int32_t LightningBoltDamageMax() { return GAME_VAR(int32_t, 0x007957D0u); }
+    static int32_t LightningBoltDamageMin() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_LightningBoltDamageMin); }
+    static int32_t LightningBoltDamageMax() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_LightningBoltDamageMax); }
     /* value 7 of the array "SpellDurationsTrojan" (0x795490) */
     static int32_t RevealDuration() { return GAME_VAR(int32_t, 0x007954B4u); }
 };
