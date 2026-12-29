@@ -3,6 +3,7 @@
  * Each original starts with `push ecx` and reads its flag byte from [esp+3]: the top byte of the incoming ecx. The
  * static-initialiser wrappers do not set ecx to a fixed value, so the thunks read it from their register argument.
  */
+#include "game/SMessageVector.hpp"
 #include "config/CConfigManager.hpp"
 #include "CInputProcessor.hpp"
 #include "util/ConstructorInitialise.hpp"
@@ -84,7 +85,7 @@ void CC_THISCALL S4R_StaticStringInit_4E83A0(uintptr_t registerValue)
 /* 0x4F5790 (thiscall, the flag from ecx; ret 0): the string at 0x7D20D0 */
 void CC_THISCALL S4R_StaticStringInit_4F5790(uintptr_t registerValue)
 {
-    InitStaticStringAt(0x007D20D0u, registerValue);
+    InitStaticStringAt(reinterpret_cast<uintptr_t>(&game::SMessageVector::Instance()), registerValue);
     S4R_NO_TAIL_JUMP();
 }
 

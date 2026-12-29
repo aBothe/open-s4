@@ -68,9 +68,9 @@ public:
     /* 0x4F71F0 (thiscall, two stack arguments: row, column; ret 8; uses this): the same as TableByteB5A with the table at +0xE98 */
     uint32_t TableByteE98(int32_t row, uint32_t column) const;
     /* the singleton pointer at 0x7D27FC: the object that 0x4F70D0 returns (the table entries are read from it) */
-    static CEcoManager *&SingletonSlot() { return *reinterpret_cast<CEcoManager **>(static_cast<uintptr_t>(0x007D27FCu)); }
+    static CEcoManager *&SingletonSlot() { static CEcoManager *singleton{}; return singleton; }
     /* the live count at 0x7D2804 (the destructor body decrements it through 0x4FAEE0) */
-    static uint32_t &LiveCount() { return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007D2804u)); }
+    static uint32_t &LiveCount() { static uint32_t count{}; return count; }
     /* 0x4F70C0 (cdecl, no arguments; ret 0): clears the singleton pointer (0x7D27FC); the object is not freed here */
     static void ClearSingleton();
     /* 0x4F70A0 (thiscall, no arguments; ret 0; returns this in eax): the constructor on a block. It stores this in the singleton

@@ -10,7 +10,7 @@ namespace game {
 
 /* A std::vector<SGameMessage *> (VC6 layout of msvc6::Vector: allocator byte, first, last, end) */
 struct SMessageVector : msvc6::Vector<SGameMessage *> {
-    static SMessageVector &Instance() { return GAME_VAR(SMessageVector, 0x007D20D0u); } /* the queue at 0x7D20D0 */
+    static SMessageVector &Instance() { alignas(4) static uint8_t storage[0x10]{}; return reinterpret_cast<SMessageVector &>(storage); } /* 0x7D20D0 */
 };
 
 } /* namespace game */

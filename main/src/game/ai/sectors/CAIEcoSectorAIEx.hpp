@@ -36,7 +36,9 @@ public:
      * at the node's +4 with Construct. Returns it, or null when the list is empty. The exception frame is not reproduced. */
     static CAIEcoSectorAIEx *Create(CAINormalSectorAI *parent, uint32_t sectorId);
     /* 0x7D2938: the head of the free pool of these objects (int32; a negative index is an empty pool); see kEcoPoolBase in the .cpp */
-    static int32_t &PoolHead() { return GAME_VAR(int32_t, 0x007D2938u); }
+    static int32_t &PoolHead() { return *reinterpret_cast<int32_t *>(Pool()); }
+    /* the 512 nodes of 48 bytes (0x7D2938 to 0x7D8937); the head is the first dword of node 0 */
+    static uint8_t *Pool() { alignas(4) static uint8_t pool[512 * 48]{}; return pool; }
     /* 0x507A60 (cdecl, no arguments; ret 0): InitPool. Builds the free list of the pool at 0x7D2938 (48-byte nodes): the head is node 0;
      * node 0 has prev -1 and next 1; nodes 1 to 510 have prev n - 1 and next n + 1 (the node's +4 and +8). Node 511, the last one, has prev 510 (0x7D890C) and next -1 (0x7D8910). */
     static void InitPool();

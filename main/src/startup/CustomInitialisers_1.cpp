@@ -1,6 +1,7 @@
 /* startup/CustomInitialisers_1.cpp - the static initializers and atexit destructors of S4_Main.exe that the generator cannot
    write (InitialiserList.inc declares them), first part; see CustomInitialisers_2.cpp. */
 
+#include "util/CTrace.hpp"
 #include "game/states/campaigns/CStateAOBriefing.hpp"
 #include "config/CConfigManager.hpp"
 #include "util/SSystemInfo.hpp"
@@ -129,13 +130,13 @@ void CC_CDECL Destroy_004F1010()
 /* 0x004F6890 (cdecl, no arguments; ret 0): the global log stream at 0x7D2738 is constructed (basic_ofstream, thiscall, with the hidden virtual-base flag 1 of the import; the import pops it) */
 void CC_CDECL Initialise_004F6890()
 {
-    ((void (CC_THISCALL *)(void *, int32_t))IAT_PTR(0x005C1490u))(reinterpret_cast<void *>(0x007D2738u), 1);
+    ((void (CC_THISCALL *)(void *, int32_t))IAT_PTR(0x005C1490u))(CTrace::LogStream(), 1);
 }
 
 /* 0x004F68B0 (cdecl, no arguments; ret 0): the stream constructed at 0x7D2738 is destroyed through the address 0x7D2790 the listing passes (the basic_ofstream destructor, then the basic_ios one) */
 void CC_CDECL Destroy_004F68B0()
 {
-    ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C148Cu))(reinterpret_cast<void *>(0x007D2790u));
-    msvcp_basic_ios_dtor(reinterpret_cast<void *>(0x007D2790u));
+    ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C148Cu))(CTrace::LogStream() + 0x58);
+    msvcp_basic_ios_dtor(CTrace::LogStream() + 0x58);
 }
 

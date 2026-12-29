@@ -24,15 +24,21 @@ namespace game {
 class CTextMsgHandler {
 public:
     static inline const uint32_t kVtable = 0x005F4F04u; /* stored at +0x00 of the object */
-    static inline const uint32_t kInstance = 0x007D20E0u; /* the global object (its owner is not named in the repo) */
+    /* the global object, the visible messages and the tick count (0x7D20E0 to 0x7D272B); the owner is not named */
+    struct State {
+        uint32_t object[2];
+        int      messages[0x190];
+        int      tickCount;
+    };
+    static State &Globals() { static State state{}; return state; }
     /* the maximum number of visible messages (0x65DCA0) */
     static unsigned &MaxMessages() { return GAME_VAR(unsigned, 0x0065DCA0u); }
     /* the shown time, halved into the message's timer (0x7D20C8) */
     static int &MsgDuration() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MSG_DISPLAYTIMES_DefaultMessageTimeOut); }
     /* counts the ticks until Age (every 20th) (0x7D2728) */
-    static int &MsgTickCount() { return GAME_VAR(int, 0x007D2728u); }
+    static int &MsgTickCount() { return Globals().tickCount; }
     /* {text pointer, classification} per visible message (0x7D20E8) */
-    static int *MsgArray() { return reinterpret_cast<int *>(0x007D20E8u); }
+    static int *MsgArray() { return Globals().messages; }
     /* the config section of the classification: "WARNINGMSG_CLASSIFICATION" (0x65DE70) */
     static const char *CfgSection() { return "WARNINGMSG_CLASSIFICATION"; }
     /* {key name, ?} per text id (0xEFC records) (0x5EABD4) */

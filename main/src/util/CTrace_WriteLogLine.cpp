@@ -11,10 +11,10 @@
 
 namespace {
 
-/* 0x7D2738: the global log stream (a guess, see the file header) */
+/* the global log stream (a guess, see the file header) */
 void *LogStream()
 {
-    return reinterpret_cast<void *>(static_cast<uintptr_t>(0x007D2738u));
+    return CTrace::LogStream();
 }
 
 /* the basic_ios part of a stream: the virtual base, at the offset stored in the vtable (+4) */

@@ -25,7 +25,7 @@
 /* 0x004F5810 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void game::CTextMsgHandler::SetVtableOnly()
 {
-    StoreVtable(reinterpret_cast<void *>(game::CTextMsgHandler::kInstance), reinterpret_cast<const void *>(game::CTextMsgHandler::kVtable));
+    StoreVtable(game::CTextMsgHandler::Globals().object, reinterpret_cast<const void *>(game::CTextMsgHandler::kVtable));
 }
 
 void CC_CDECL S4R_CTextMsgHandler_SetVtableOnly()
@@ -496,7 +496,7 @@ void CTextMsgHandler::Refresh(int force, int lParamHighByte)
         if (id == 0x2A7)
             type = 0x27A;
     }
-    CEvn_Event ev(type, 0x007D20E8u, (((unsigned)lParamHighByte & 0xFF) << 16) | (unsigned)count);
+    CEvn_Event ev(type, reinterpret_cast<uintptr_t>(MsgArray()), (((unsigned)lParamHighByte & 0xFF) << 16) | (unsigned)count);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
@@ -539,7 +539,7 @@ void CC_CDECL S4R_ApplyClassMask(unsigned mask)
 /* 0x4F5820 */
 bool game::CTextMsgHandler::RegisterEventHandle()
 {
-    return engine::IEventEngine::Current()->RegisterHandle(reinterpret_cast<void *>(kInstance));
+    return engine::IEventEngine::Current()->RegisterHandle(Globals().object);
 }
 
 bool CC_CDECL S4R_CTextMsgHandler_RegisterEventHandle()
