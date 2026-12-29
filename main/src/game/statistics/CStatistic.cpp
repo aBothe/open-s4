@@ -44,6 +44,8 @@ static_assert(sizeof(CStatistic) == 0x9A70, "CStatistic layout");
 static_assert(offsetof(CStatistic, players) == 0x04, "players");
 static_assert(offsetof(CStatistic, tail) == 0x9A6C, "tail");
 
+CStatistic CStatistic::s_instance;
+
 /* ------------------------------------------------------------------------ */
 /* CStatistic                                                                */
 /* ------------------------------------------------------------------------ */

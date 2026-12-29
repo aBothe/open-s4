@@ -9,6 +9,7 @@
      0x79F3A4  a count set by a script command (0x485190); in a single player game the last (count - this) players get no row
      0x6617B4 / 0x661854  the control table of the rows, 12 bytes each: label, image, third control
      0x661814 / 0x6618B4  the image pair of each player, 8 bytes each (the values at +0 and +4) */
+#include "game/statistics/CStatistic.hpp"
 #include "s4.h"
 #include "game/statistics/CPlayerStatisticLegend.hpp"
 #include "game/statistics/CPlayerStatisticGraph.hpp"
@@ -29,7 +30,6 @@ const uintptr_t kCurrentPlayer = 0x007D2080u;
 const uintptr_t kPlayerCount = 0x007D207Cu;
 const uintptr_t kTeamTable = 0x008076DCu;
 const uintptr_t kRecords = 0x007D19E0u;
-const uintptr_t kHiddenCount = 0x0079F3A4u;
 const uintptr_t kNameCopy = 0x0056ACF0u;
 
 constexpr uintptr_t kRecordSize = 0x30;
@@ -94,7 +94,7 @@ void RefreshRows(CPlayerStatisticGraph &graph, int dialog, uintptr_t labelBase, 
             ++graph.playerCount;
         } else {
             /* single player: the last (count - hidden) players are skipped; the row is the player's own index i - 1 */
-            if (i - 1 >= count - ReadInt(kHiddenCount))
+            if (i - 1 >= count - game::statistics::CStatistic::Instance().tail)
                 continue;
             graph.players[graph.playerCount] = i;
             ++graph.playerCount;

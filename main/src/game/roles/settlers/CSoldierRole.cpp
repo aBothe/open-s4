@@ -14,6 +14,7 @@
    0x45C550, 0x45C1E0, 0x45D010, 0x45D050, 0x45D060 and the interface slots 0x458F20, 0x458C10, 0x444A90,
    0x444AA0, 0x4597F0, 0x452DF0, 0x444AC0, 0x459410, 0x459440, 0x459870, 0x459860, 0x459750, 0x459260,
    0x452D90-0x452DD0 (see the notes at the end of CSquadLeaderRole.cpp). */
+#include "game/statistics/CStatistic.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
 #include "game/map/NeighbourWalk.hpp"
@@ -946,8 +947,8 @@ static int32_t SoldierBaseDamage(const game::simulation::ObjectBase *settler)
     const uint32_t player = settler->Player();
     const uint32_t offset = 0x1128u * player;
     if (game::CPlayerManager::Team(static_cast<int>(player)) == game::CPlayerManager::Team(static_cast<int>(cellRace)))
-        return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964F8u + offset));
-    return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964FCu + offset));
+        return static_cast<int32_t>(game::statistics::CStatistic::DamageScaleAt(offset));
+    return static_cast<int32_t>(game::statistics::CStatistic::DamageScaleAt(offset + 4u));
 }
 
 /* 0x45B8C0 (slot 7, thiscall, one argument: the settler; ret 4; returns eax). Steps, as the original (the state of the role is

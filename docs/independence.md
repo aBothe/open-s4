@@ -29,15 +29,15 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 |---|---|---|---|---|
 | code addresses | 4602 | 729 | 678 | 678 |
 | vtable addresses | 351 | 351 | 351 | 351 |
-| data addresses written | 4294 | 3784 | 3776 | 3783 |
-| data addresses only read | 445 | 442 | 440 | 445 |
-| data addresses only passed around | 1165 | 1162 | 1152 | 1147 |
+| data addresses written | 4294 | 3784 | 3776 | 3778 |
+| data addresses only read | 445 | 442 | 440 | 443 |
+| data addresses only passed around | 1165 | 1162 | 1152 | 1145 |
 | constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 1150 |
 | import slots | 410 | 410 | 408 | 408 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 5354 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 5350 |
 | wipe allow list | 6949 functions | 2073 functions | 140 functions (none of the exe) | 140 functions |
 
-The first move of step 3 raised `written` by 7, `read` by 5 and `constant` by 1. The sources name no new address: with
+The first move of step 3 raised `written` by 7, `read` by 5 and `constant` by 1 (after the second move: 2, 3 and 1). The sources name no new address: with
 the object table a variable of its own, the compiler knows it cannot alias the exe's globals and folds other field
 addresses differently in the code that reads it. The baseline keeps the lower values, so `--check` fails on these three
 until later moves bring them below it.
@@ -193,6 +193,7 @@ back to zero later, a stray read gets the fill byte. A move also needs: no addre
 | Moved structure | Old place | Size |
 |---|---|---|
 | `CObjectList` (the object of every id) | `0x738A4C` | `0x40000` |
+| `CStatistic` | `0x795938` | `0x9A70` |
 
 For the rest, a move needs the whole structure around an address to be known and moved as one object. That is the real
 cost of this point: most of the area is arrays and objects reached from a base, not single variables.

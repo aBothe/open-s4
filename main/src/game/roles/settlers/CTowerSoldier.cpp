@@ -39,6 +39,7 @@
  *   not logged in a test run: `WalkOrNotify` is not exercised by the test saves; the rest is verified by reading and the gates.
 */
 
+#include "game/statistics/CStatistic.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
@@ -203,7 +204,7 @@ inline const uint8_t &GoalTableByte(uint32_t goalIndex) { return *reinterpret_ca
 /* the dword at 0x731E30 added to the settler's goal byte to form byte2F (its meaning is not known) */
 inline const uint32_t &GoalIndexBase() { return *reinterpret_cast<const uint32_t *>(0x00731E30u); }
 /* the dword of a player's block at 0x7964F8 (4392 bytes per owner) */
-inline const uint32_t &OwnerBlockDword(uint32_t owner) { return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007964F8u + 4392u * owner)); }
+inline const uint32_t &OwnerBlockDword(uint32_t owner) { return game::statistics::CStatistic::DamageScaleAt(4392u * owner); }
 
 }
 

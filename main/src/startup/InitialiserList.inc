@@ -1713,7 +1713,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x00795928u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x00795931u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00795930u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CStatistic_Construct, 0x00795938u);
+    startup::CallThis(S4R_CStatistic_Construct, reinterpret_cast<uintptr_t>(&game::statistics::CStatistic::s_instance));
     S4R_ConfigVarInit_163();
     S4R_ConfigVarInit_164();
     startup::ConstructImported<0x007B3F91u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ

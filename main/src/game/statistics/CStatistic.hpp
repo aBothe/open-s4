@@ -11,7 +11,14 @@
    the vtable, 0x269A dwords of values and one more dword. Its per-tick update (S4R_Statistic_*) is in game::statistics::CStatistic.cpp. */
 namespace game::statistics {
 struct CStatistic {
-    static CStatistic &Instance() { return GAME_VAR(CStatistic, 0x00795938u); } /* the object at 0x795938 */
+    static CStatistic &Instance() { return s_instance; }
+    static CStatistic s_instance; /* 0x795938 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    /* 0x7964F8: per player record a pair of dwords, the damage scale for the own team and (+4) for other teams; byteOffset is
+       8 * slot or the player's record offset, as the callers compute it */
+    static const uint32_t &DamageScaleAt(uint32_t byteOffset)
+    {
+        return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(&s_instance) + 0xBC0 + byteOffset);
+    }
     /* 1 once the start values are copied (CopyStartValues, 0x79F3C4). The snapshot step of the update uses the same byte. */
     static uint8_t &StartValuesCopiedFlag() { return GAME_VAR(uint8_t, 0x0079F3C4u); }
     /* the int at 0x795770: the amount of AddClampedAmount, clamped to 1..99 */

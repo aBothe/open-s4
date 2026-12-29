@@ -87,8 +87,8 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
 
     const uint32_t player = game::CPlayerManager::LocalPlayer();
     const uint32_t slot = 549u * player;
-    const uint32_t a = *reinterpret_cast<const uint32_t *>(0x007964FCu + 8u * slot);
-    const uint32_t b = *reinterpret_cast<const uint32_t *>(0x007964F8u + 8u * slot);
+    const uint32_t a = game::statistics::CStatistic::DamageScaleAt(4u + 8u * slot);
+    const uint32_t b = game::statistics::CStatistic::DamageScaleAt(8u * slot);
     DwordAtS(r, 0x8C) = static_cast<uint32_t>(static_cast<int32_t>((25u * a) << 2) >> 8);
     DwordAtS(r, 0x90) = static_cast<uint32_t>(static_cast<int32_t>((25u * b) << 2) >> 8);
     DwordAtS(r, 0x94) = game::statistics::CStatistic::Instance().PlayerWord1064(player);
