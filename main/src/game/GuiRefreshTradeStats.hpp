@@ -16,7 +16,7 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void);
 namespace GuiRefreshTradeStats {
 
 /* 0x00A094E4 */
-inline uint8_t &TradeStatsBusyFlag() { return GAME_VAR(uint8_t, 0x00A094E4u); }
+inline uint8_t &TradeStatsBusyFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshTradeStats */
 

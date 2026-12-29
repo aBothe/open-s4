@@ -25,6 +25,8 @@
 #include "game/states/DialogProcHelpers.hpp"
 
 using namespace game::states::dialogproc;
+using game::racerows::RaceIndex;
+using game::racerows::RowsBusyFlag;
 
 namespace {
 
@@ -40,11 +42,7 @@ constexpr unsigned WORD_EVENT_WPARAM1 = 0x3E9;    /* the first of the logics 0x1
 constexpr unsigned WORD_EVENT_WPARAM0 = 0x3F3;    /* the first of the logics 0x1BC with wParam 0, lParam 0 to 9 */
 
 /* 0xA094E0: the race index, set to the local player's race (CPlayerInfo::race); 0xA094DC: the rows-busy byte */
-const uint32_t RACE_INDEX_ADDRESS = 0x00A094E0u;
-const uint32_t ROWS_BUSY_ADDRESS = 0x00A094DCu;
 
-uint8_t &RowsBusyFlag() { return GAME_VAR(uint8_t, ROWS_BUSY_ADDRESS); }
-int32_t &RaceIndex() { return GAME_VAR(int32_t, RACE_INDEX_ADDRESS); }
 
 /* the event of a word of the range 0x3E9 to 0x3FC: the logic 0x1BC with wParam 1 (words 0x3E9 to 0x3F2) or 0 (words 0x3F3 to
    0x3FC) and lParam from the word's position (0 to 9); the words 0x3E9 and 0x3F3 start the two runs */

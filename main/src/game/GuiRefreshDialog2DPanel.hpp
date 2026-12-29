@@ -16,14 +16,14 @@ void CC_CDECL S4R_RefreshDialog2DPanel(void);
 namespace GuiRefreshDialog2DPanel {
 
 /* 0x00A094FF */
-inline uint8_t &PendingMessageFlag() { return GAME_VAR(uint8_t, 0x00A094FFu); }
+inline uint8_t &PendingMessageFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshDialog2DPanel */
 
 namespace GuiRefreshDialog2DPanel {
 
 /* 0x00A09500 */
-inline uint8_t &RowSelectFlag() { return GAME_VAR(uint8_t, 0x00A09500u); }
+inline uint8_t &RowSelectFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshDialog2DPanel */
 

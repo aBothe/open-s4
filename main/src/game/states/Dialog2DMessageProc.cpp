@@ -46,7 +46,7 @@ constexpr int PLAIN_EVENT_AFTER_1CC = 0x260;      /* EVENT_PLAIN_AFTER_1CC of th
 
 /* the flags of the dialog (bytes): 0xA094FF is the pending flag, 0xA09500 the row select flag (both named in
    GuiRefreshDialog2DPanel.cpp), 0xA094FC the flag of the toggle 0x5A0 (a guess from its writes) */
-uint8_t &Flag5A0() { return GAME_VAR(uint8_t, 0x00A094FCu); }
+uint8_t &Flag5A0() { static uint8_t value{}; return value; }
 
 /* the local player (0x7D2080), the sender of the three logics of the rows */
 uint8_t LocalPlayerByte() { return static_cast<uint8_t>(game::CPlayerManager::LocalPlayer()); }

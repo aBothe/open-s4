@@ -87,7 +87,7 @@ void CC_CDECL S4R_RefreshDialog2CRows(void);
 
 /* the pending select flag, byte 0xA094F1: set elsewhere to ask for one selection after a refresh. Each refresh that reads it selects
    its own control (dialog 0x13: 0x472, dialog 0x18: 0x565, dialog 0x28: 0x6E1, the barracks panel: 0x158), then clears the flag. */
-inline uint8_t &PendingSelectFlag() { return GAME_VAR(uint8_t, 0x00A094F1u); }
+inline uint8_t &PendingSelectFlag() { static uint8_t value{}; return value; }
 
 namespace GuiRefresh {
 

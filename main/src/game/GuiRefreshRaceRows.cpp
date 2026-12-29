@@ -10,6 +10,9 @@
 #include "Win32Imports.h"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 
+using game::racerows::RaceIndex;
+using game::racerows::RowsBusyFlag;
+
 namespace {
 
 /* the dialog of the controls */
@@ -62,12 +65,6 @@ constexpr int32_t kBlockText2 = 0x0C;
 
 /* 0x660A44 = "+%u" (read-only data) */
 const char *PlusUnsignedFormat() { return "+%u"; }
-
-/* the busy flag of the refresh */
-uint8_t &RowsBusyFlag() { return GAME_VAR(uint8_t, 0x00A094DCu); }
-
-/* the race index: the record of the race in the race records (and the first argument of the two helpers) */
-int32_t RaceIndex() { return GAME_VAR(int32_t, 0x00A094E0u); }
 
 /* the header bytes: the type (signed), the count (signed), the signed "+" count, the select flag and the visibility flag */
 

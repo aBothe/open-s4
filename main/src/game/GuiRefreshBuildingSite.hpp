@@ -16,7 +16,7 @@ void CC_CDECL S4R_RefreshBuildingSitePanel(void);
 namespace GuiRefreshBuildingSite {
 
 /* 0x00A094D0 */
-inline uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094D0u); }
+inline uint8_t &RefreshBusyFlag() { static uint8_t value{}; return value; }
 
 } /* namespace GuiRefreshBuildingSite */
 
