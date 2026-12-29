@@ -861,7 +861,7 @@ uintptr_t *CSettler::FillDrawRecord()
     if (static_cast<uint32_t>(id) == static_cast<uint32_t>(game::cheats::CHJBMgr::ResetFlag()) && game::cheats::CHJBMgr::EnabledCache() > 0)
         race = 5;
 
-    uintptr_t *out = reinterpret_cast<uintptr_t *>(0x00732C98u);
+    uintptr_t *out = reinterpret_cast<uintptr_t *>(&DrawRecord::Instance());
     S4R_GfxGetSettlerImage(resources::CGfxManager::Current(), out, race, job, drawFrame, static_cast<int8_t>(heading));
 
     DrawRecord &drawn = DrawRecord::Instance();

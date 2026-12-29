@@ -9,6 +9,7 @@
      +5 (byte):  atoi of the text of child "sound" / "frame"
    A parse error throws CBBFileException(ReadError, name) (ThrowFileException), as the other XML loads do. The document and the buffer are
    freed at the end. */
+#include "game/roles/ISettlerRole.hpp"
 #include "s4.h"
 #include "io/FileCommon.hpp"
 #include "io/ReadWholeFile.hpp"
@@ -22,7 +23,6 @@ namespace {
 /* the file of this load (the literal GameData\jobSoundList.xml) */
 constexpr char kJobSoundFileName[] = "GameData\\jobSoundList.xml";
 /* the job sound table: 0x2DE dwords zeroed at the start, 8-byte records at JL * 8 */
-const uint32_t kJobSoundTableAddress = 0x00732F80u;
 constexpr uint32_t kJobSoundTableDwords = 0x2DEu;
 /* the default of the random byte when its text is 0 (the literal 0x64) */
 constexpr uint8_t kDefaultRandom = 100;
@@ -33,7 +33,7 @@ void ConstructLoadJobSoundList(GoalTable *self)
 {
     (void)self;
     /* the table is zeroed before the file is read (0x473C4C) */
-    __builtin_memset(reinterpret_cast<void *>(kJobSoundTableAddress), 0, kJobSoundTableDwords * sizeof(uint32_t));
+    __builtin_memset(ISettlerRole::WalkTable(), 0, kJobSoundTableDwords * sizeof(uint32_t));
 
     uint32_t size = 0;
     uint8_t *buffer = S4R_ReadWholeFile(kJobSoundFileName, &size);
@@ -64,7 +64,7 @@ void ConstructLoadJobSoundList(GoalTable *self)
         const AdvXmlElement *sound = AdvXml_Child(element, "sound", 0);
         const int32_t soundValue = GoalTableAnimValue(AdvXml_Attribute(document, sound, "id"));
 
-        uint8_t *record = reinterpret_cast<uint8_t *>(kJobSoundTableAddress) + static_cast<uint32_t>(jobList) * 8u;
+        uint8_t *record = reinterpret_cast<uint8_t *>(ISettlerRole::WalkTable()) + static_cast<uint32_t>(jobList) * 8u;
         *reinterpret_cast<uint32_t *>(record) = soundValue == -1 ? 0u : static_cast<uint32_t>(soundValue);
 
         /* frame: atoi of the text of the "frame" child of "sound" (low byte) */

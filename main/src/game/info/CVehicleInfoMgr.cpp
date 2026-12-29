@@ -21,7 +21,7 @@
 /* 0x0046CDF0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void game::info::CVehicleInfoMgr::SetVtableOnly()
 {
-    StoreVtable(reinterpret_cast<void *>(game::info::CVehicleInfoMgr::kInstance), reinterpret_cast<const void *>(game::info::CVehicleInfoMgr::kVtable));
+    StoreVtable(game::info::CVehicleInfoMgr::GlobalObject(), reinterpret_cast<const void *>(game::info::CVehicleInfoMgr::kVtable));
 }
 
 void CC_CDECL S4R_CVehicleInfoMgr_SetVtableOnly()
@@ -47,7 +47,7 @@ static_assert(sizeof(InfoNode) == 12, "CVehicleInfoMgr: a list node is 12 bytes"
 
 /* 0x0046C790 (thiscall, two byte arguments; ret 8): see the header. */
 void CVehicleInfoMgr::Init(uint8_t force, uint8_t loadFile) {
-    auto *flag = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(kFlagAddr));
+    auto *flag = &Flag();
     if (force == 0 && *flag != 0) {
         return;
     }

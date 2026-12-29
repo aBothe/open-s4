@@ -1,5 +1,6 @@
 /* game/UnownedFunctions_Sweep2.cpp - the free functions of UnownedFunctions_Sweep2.hpp. Their owner is not known, so they are not members.
  * Each body is the original's listing; a name is a guess from the listing only. */
+#include "game/info/CVehicleInfoMgr.hpp"
 #include "game/UnownedFunctions_Sweep2.hpp"
 
 /* 0x437B90 (cdecl, no arguments; ret 0; returns 0): xor eax, eax; ret. */
@@ -31,7 +32,7 @@ uint32_t CC_THISCALL S4R_Unowned_ReadWordAt17C_43CD00(void *object)
 namespace {
 
 /* the global object pointer that 0x46C600 calls through (0x62C470; the owner is not known) */
-void *&GlobalObjectPointer() { return GAME_VAR(void *, 0x0062C470u); }
+void *GlobalObjectPointer() { return game::info::CVehicleInfoMgr::GlobalObject(); }
 
 } /* namespace */
 

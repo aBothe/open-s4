@@ -65,7 +65,7 @@ public:
     static int &Stamp() { static int stamp; return stamp; } /* 0x6829F0 */
     /* the attacker of the damage that is being dealt: NotifyWithValue (slot 7) sets it around SubHealth (slot 8), which gives it
        to CMapObjectMgr::Kill; 0 otherwise */
-    static int &Attacker() { return *reinterpret_cast<int *>(0x00732F68u); }
+    static int &Attacker() { static int attacker; return attacker; } /* 0x732F68 */
 
     /* 0x472A30 (thiscall, no arguments; ret 0): the object manager at 0x62C8DC gets this object's id in its slot 7
        (ObjectBase_Members.cpp; the callers are the role release paths) */
