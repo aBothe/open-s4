@@ -3,6 +3,7 @@
  * @brief game::ai::FindNearestKeyedEntry (0x508BB0, cdecl; see NearestKeyedEntry.hpp). The name is a guess.
  */
 
+#include "game/map/CTilingState.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
@@ -19,7 +20,7 @@ namespace {
 const uint32_t kListHeadLookupAddr = 0x00426020u;
 /* the object table (one pointer per id) */
 /* the 20-byte records at 0x9040FC (table A, the tile id grid of pass 0, is CTiling::TileIdGrid(0)) */
-const uint32_t kRecordBase = 0x009040FCu;
+uint8_t *const kRecordBase = ::game::map::CTilingState::Instance().records + 4; /* 0x9040FC */
 constexpr uint32_t kRecordSize = 20u;
 /* the distance bound: an entry must measure below it */
 constexpr int32_t kDistanceBound = 0x4000;

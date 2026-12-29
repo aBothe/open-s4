@@ -20,6 +20,7 @@
 #ifndef S4R_GAME_MAP_TILERECORD_HPP
 #define S4R_GAME_MAP_TILERECORD_HPP
 
+#include "game/map/CTilingState.hpp"
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
 
@@ -27,7 +28,7 @@ namespace game::map {
 
 class TileRecord {
 public:
-    static TileRecord &At(uint32_t index) { return reinterpret_cast<TileRecord *>(0x009040F8u)[index]; }
+    static TileRecord &At(uint32_t index) { return reinterpret_cast<TileRecord *>(CTilingState::Instance().records)[index]; }
 
     /* all flags of the tile; the low nibble is the owning player */
     uint32_t Flags() const { return flags_; }

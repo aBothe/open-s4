@@ -53,6 +53,7 @@
  * CEcoManager.cpp - the static members of CEcoManager (CEcoManager.hpp) and their thiscall hook thunks. Slots 71 and 72
  * (0x4FAE00, 0x4FAE20) forward to 0x4B9610 and 0x4B9660 and stay original.
  */
+#include "game/map/CTilingState.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/roles/buildings/CResidenceBuildingRole.hpp"
 #include "game/map/MapSector.hpp"
@@ -630,7 +631,7 @@ uint32_t CEcoManager::EntryRecordHighWord(const game::simulation::CBuilding *ent
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint32_t tile = (static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16) * width) + (packed & 0xFFFFu);
     const uint32_t id = game::map::Landscape::Get().TileIds()[tile];
-    const uint32_t *const records = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu));
+    const uint32_t *const records = reinterpret_cast<const uint32_t *>(::game::map::CTilingState::Instance().records + 4); /* 0x9040FC */
     const uint32_t firstDword = records[id * 5u]; /* 20 bytes per record */
     return firstDword >> 16;
 }

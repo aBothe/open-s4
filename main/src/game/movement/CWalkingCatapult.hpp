@@ -2,6 +2,7 @@
 #ifndef S4R_CWALKINGCATAPULT_HPP
 #define S4R_CWALKINGCATAPULT_HPP
 
+#include "game/map/CTilingState.hpp"
 #include "msvc6.h"
 #include "game/movement/CWalking.hpp"
 
@@ -13,7 +14,7 @@ namespace movement {
 class CWalkingCatapult {
 public:
     /* 0x9A4128: the table pointer of the cell map: a walker index word per cell (a word of 0x8000 or more is none) */
-    static uint16_t *&CatapultIndex() { return GAME_VAR(uint16_t *, 0x009A4128u); }
+    static uint16_t *&CatapultIndex() { return ::game::map::CTilingState::Instance().tileIdGrids[1]; }
     /* 0x524F00 (fastcall, no argument): the walker of the catapult kind (RTTI CWalkingCatapult, vtable 0x5F9460); kind 3, the int at +0x34 is 0x200 */
     static CWalking *Construct(CWalking *self);
     /* 0x524F50 (thiscall, one argument): the deleting destructor of CWalkingCatapult (vtable 0x5F9460): the base

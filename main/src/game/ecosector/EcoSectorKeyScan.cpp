@@ -3,6 +3,7 @@
  * @brief game::ecosector::FindSectorIdByKey (0x5098F0, cdecl; see EcoSectorKeyScan.hpp). The name is a guess.
  */
 
+#include "game/map/CTilingState.hpp"
 #include "s4.h"
 #include "game/ecosector/EcoSectorKeyScan.hpp"
 #include "game/map/CTiling.hpp"
@@ -19,7 +20,7 @@ constexpr uint32_t kSectorIdLimit = 0x4000u;
 /* the tiling object's vtable slot of PositionOfEcoSector (0x522DF0), by its byte offset 0x2C */
 constexpr uint32_t kTilingPositionSlotOffset = 0x2Cu;
 /* the 20-byte records at 0x9040FC; table A (the tile id grid of pass 0, at 0x9A4124) is CTiling::TileIdGrid(0) */
-const uint32_t kRecordBase = 0x009040FCu;
+uint8_t *const kRecordBase = ::game::map::CTilingState::Instance().records + 4; /* 0x9040FC */
 constexpr uint32_t kRecordSize = 20u;
 
 using TilingPositionFn = uint32_t(CC_THISCALL *)(void *self, uint32_t sectorId);

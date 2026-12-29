@@ -25,7 +25,7 @@
 /* 0x0051F3F0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void game::map::CTiling::SetVtableOnly()
 {
-    StoreVtable(reinterpret_cast<void *>(game::map::CTiling::kInstance), reinterpret_cast<const void *>(game::map::CTiling::kVtable));
+    StoreVtable(&game::map::CTilingState::Instance().vtable, reinterpret_cast<const void *>(game::map::CTiling::kVtable));
 }
 
 void CC_CDECL S4R_CTiling_SetVtableOnly()
@@ -259,7 +259,7 @@ int32_t game::map::CTiling::PlayerLand(int32_t index)
 {
     if (static_cast<uint32_t>(index) >= 9)
         return 0;
-    return reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(kFlaggedTilesByOwner))[index];
+    return reinterpret_cast<const int32_t *>(::game::map::CTilingState::Instance().flaggedTilesByOwner)[index];
 }
 
 int32_t CC_THISCALL S4R_CTiling_ReadGlobalTable9A4100(game::map::CTiling *self, int32_t index)
@@ -3060,7 +3060,7 @@ void game::map::CTiling::BuildTileNeighbourLists()
         TileIdSet *const set = setOf(static_cast<uint32_t>(id));
         set->value_ = static_cast<uint32_t>(id);
         const uint32_t list = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(TileLinks::CreateFromSet(set)));
-        *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x009041D0u) + static_cast<uint32_t>(id - 10) * 0x14u) = list;
+        *reinterpret_cast<uint32_t *>(::game::map::CTilingState::Instance().records + 0xD8 + static_cast<uint32_t>(id - 10) * 0x14u) = list;
     }
     S4R_TileLinks_ResetFirstFreeToTop();
     game_delete(sets);

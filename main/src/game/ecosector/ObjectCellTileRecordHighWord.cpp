@@ -6,6 +6,7 @@
  *   4. (flags & 0x2000080) != 0x2000000, or kind == 0x12, or flags & 0x8000: return 0.
  *   5. word = the word at (*0x9A4124)[cellIndex] (the owner table); the high word of the dword at 0x9040FC + 20 * word.
  */
+#include "game/map/CTilingState.hpp"
 #include "s4.h"
 #include "game/ecosector/ObjectCellTileRecordHighWord.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -15,8 +16,6 @@ namespace game::ecosector {
 namespace {
 
 const uintptr_t kCellIndexFunction = 0x00472930u;
-const uintptr_t kOwnerTableAddress = 0x009A4124u;
-const uintptr_t kTileRecordBase = 0x009040FCu;
 constexpr uint32_t kTileRecordBytes = 20u;
 
 /* reads a dword at a byte offset of an object whose layout is not proven (the offsets are the original's) */
@@ -52,9 +51,9 @@ uint32_t CC_CDECL S4R_ObjectCellTileRecordHighWord_49DE20(game::simulation::Obje
         return 0;
 
     /* the cell index is not checked against the table size, as in the original */
-    const uint16_t *const ownerWords = *reinterpret_cast<const uint16_t *const *>(kOwnerTableAddress);
+    const uint16_t *const ownerWords = ::game::map::CTilingState::Instance().tileIdGrids[0]; /* 0x9A4124 */
     const uint32_t tileWord = ownerWords[cellIndex];
-    const uint32_t record = DwordAt(reinterpret_cast<const void *>(kTileRecordBase), tileWord * kTileRecordBytes);
+    const uint32_t record = DwordAt(::game::map::CTilingState::Instance().records + 4 /* 0x9040FC */, tileWord * kTileRecordBytes);
     return record >> 16;
 }
 

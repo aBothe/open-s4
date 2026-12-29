@@ -3,6 +3,7 @@
 #ifndef S4R_GAME_LANDSCAPE_HPP
 #define S4R_GAME_LANDSCAPE_HPP
 
+#include "game/map/CTilingState.hpp"
 #include "game/map/TileRecord.hpp"
 #include "msvc6.h"
 #include "game/map/MapCell.hpp"
@@ -142,7 +143,7 @@ public:
     /* the territory of a cell: a pointer at 0x9A4124 to one word per cell, an index into the territory records */
     uint16_t *TerritoryIndex() const
     {
-        return *reinterpret_cast<uint16_t *const *>(0x009A4124u);
+        return ::game::map::CTilingState::Instance().tileIdGrids[0];
     }
 
     /* the player slot that owns a cell's territory, from the cell's TileRecord */
