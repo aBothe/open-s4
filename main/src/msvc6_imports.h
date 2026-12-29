@@ -1,4 +1,4 @@
-/* msvc6_imports.h - the import slots of the DLL's own imports from MSVCRT and MSVCP60 (main/imports/*.def). A slot holds
+/* msvc6_imports.h - the import slots of the DLL's own imports from MSVCRT and MSVCP60 (the .def files in main/imports). A slot holds
  * the address of the function, so it is called through a cast that states the calling convention, or from inline asm
  * ("calll *%[x]" with [x] "m"(slot)). Included from msvc6.h. */
 #ifndef S4R_MSVC6_IMPORTS_H
