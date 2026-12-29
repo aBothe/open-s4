@@ -44,9 +44,9 @@ constexpr unsigned kCtrlEvent4D = 0x85D;          /* sound, then event 0x4D */
 constexpr unsigned kCtrlTextInput = 0x869;        /* the text field: its text is sent as event 0x26, then it is cleared */
 constexpr unsigned kCtrlSlotFirst = 0x86B;        /* 0x86B..0x872: the eight slot buttons */
 constexpr unsigned kCtrlSlotLast = 0x872;
-constexpr unsigned kCtrlEvent57First = 0x8AE;     /* 0x8AE..0x8B5: event 0x57 with wParam 0 and lParam 0 (listing 0x53B09B..) */
+constexpr unsigned kCtrlEvent57First = 0x8AE;     /* 0x8AE..0x8B5: event 0x57 with wParam = the slot 0..7 and lParam 0 (listing 0x53B09B..) */
 constexpr unsigned kCtrlEvent57Last = 0x8B5;
-constexpr unsigned kCtrlEvent58First = 0x8B6;     /* 0x8B6..0x8BD: event 0x58 with wParam 0 and lParam 0 (listing 0x53B4BE..) */
+constexpr unsigned kCtrlEvent58First = 0x8B6;     /* 0x8B6..0x8BD: event 0x58 with wParam = the slot 0..7 and lParam 0 (listing 0x53B4BE..) */
 constexpr unsigned kCtrlEvent58Last = 0x8BD;
 constexpr unsigned kCtrlTopDown = 0x8BE;          /* the line list's top, one line up */
 constexpr unsigned kCtrlTopUp = 0x8BF;            /* the line list's top, one line down */
@@ -280,12 +280,12 @@ void OnClick(unsigned wParam)
         }
     }
     if (ctrl >= kCtrlEvent57First && ctrl <= kCtrlEvent57Last) {
-        Send(0x57, 0, 0);
+        Send(0x57, ctrl - kCtrlEvent57First, 0);
         ClickSound();
         return;
     }
     if (ctrl >= kCtrlEvent58First && ctrl <= kCtrlEvent58Last) {
-        Send(0x58, 0, 0);
+        Send(0x58, ctrl - kCtrlEvent58First, 0);
         ClickSound();
         return;
     }
