@@ -1598,7 +1598,6 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
 void game::roles::buildings::CMilitaryBuildingRole::ReleaseBuildingObjects(game::simulation::CBuilding *building)
 {
     game::tasks::CEntityEvent event;
-    event.vtbl = ENTITY_EVENT_VTBL;
     event.event = 9;
     event.type = 0;
     event.data0 = static_cast<int>(ownerId);

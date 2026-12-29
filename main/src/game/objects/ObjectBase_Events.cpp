@@ -27,7 +27,6 @@ using game::tasks::CEntityEvent;
 namespace game::simulation {
 
 #define EVENT_VECTOR_OFFSET    0x34                  /* the vector of MovingEntity, CBuilding and CPile (not part of ObjectBase) */
-#define EVENT_VTBL             ((void *)0x005C2524u)  /* CEntityEvent */
 #define ENTITY_SLOT_HANDLE_EVENT 27                  /* the virtual slot that takes an event (the entity's default is a no-op, 0x40D740) */
 
 /* 0x454700 (thiscall on this, one argument: the object index; ret 4; not virtual). The original reads the object of the index
@@ -51,14 +50,13 @@ bool ObjectBase::ConvertEventIntoGoal()
     bool done = false;
     while (events.Size() != 0) {
         CEntityEvent event;
-        event.vtbl = EVENT_VTBL;
         event.event = events.first->event;
         event.type = events.first->type;
         event.data0 = events.first->data0;
         event.data1 = events.first->data1;
         event.data2 = events.first->data2;
 
-        /* vector::erase of the first element: the later ones move up by their fields (the vtable stays), the last is dropped */
+        /* vector::erase of the first element: the later ones move up by their fields (the vptr stays), the last is dropped */
         for (CEntityEvent *p = events.first + 1; p != events.last; ++p) {
             p[-1].event = p->event;
             p[-1].type = p->type;
@@ -66,7 +64,7 @@ bool ObjectBase::ConvertEventIntoGoal()
             p[-1].data1 = p->data1;
             p[-1].data2 = p->data2;
         }
-        events.last[-1].vtbl = EVENT_VTBL;
+        ::new (&events.last[-1]) CEntityEvent;
         events.last -= 1;
 
         entity->RemoveFlag(ObjectFlags::EventPending);

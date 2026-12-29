@@ -198,7 +198,6 @@ void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
         return;
     }
     game::tasks::CEntityEvent ev;
-    ev.vtbl = ENTITY_EVENT_VTBL;
     ev.event = 0x11;
     ev.type = 0xD;
     ev.data0 = (flag & 0xFFu) != 0 ? 0 : 4;
@@ -219,7 +218,6 @@ void FlaggedObjectStep(uint32_t id)
     if (object->kind != game::simulation::ObjectKind::Vehicle && object->kind != game::simulation::ObjectKind::VehicleAlt)
         return;
     game::tasks::CEntityEvent ev;
-    ev.vtbl = ENTITY_EVENT_VTBL;
     ev.event = 0x11;
     ev.type = 0xD;
     ev.data0 = 0x12;

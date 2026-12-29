@@ -460,10 +460,10 @@ void CBuildingSiteRole::Slot8()
         S4R_Trace("BuildingSite %u stopped", static_cast<unsigned>(ownerId));
         obj->RemoveFlag(ObjectFlags::Working);
 
-        uint32_t rec[6] = {0x005C2524u, 7u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
+        game::tasks::CEntityEvent rec(7, 0, static_cast<int>(ownerId), 0, 0);
         ReleaseOwnerCellSectors();
         void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
-        static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
+        static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec)));
         static_cast<game::simulation::ObjectIdList *>(list)->RemoveNotPilesAndNotify();
 
         diggersOnSite = 0;
@@ -477,9 +477,9 @@ void CBuildingSiteRole::Slot8()
         offsetIndex = 0;
     } else {
         S4R_Trace("BuildingSite %u started", static_cast<unsigned>(ownerId));
-        uint32_t rec[6] = {0x005C2524u, 8u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
+        game::tasks::CEntityEvent rec(8, 0, static_cast<int>(ownerId), 0, 0);
         void **vt = *reinterpret_cast<void ***>(obj);
-        ((void (CC_THISCALL *)(void *, void *))vt[31])(obj, rec);
+        ((void (CC_THISCALL *)(void *, void *))vt[31])(obj, &rec);
         obj->AddFlag(ObjectFlags::Working);
         obj->RegisterForLogicUpdate(1);
     }
@@ -1222,9 +1222,9 @@ void CBuildingSiteRole::MarkBuildingReady(game::simulation::ObjectBase *obj)
         game::simulation::CPileManager::Instance()->KillPile(goldPile);
     }
 
-    uint32_t rec[6] = {0x005C2524u, 9u, 0u, 0u, 0u, 0u};
+    game::tasks::CEntityEvent rec(9, 0, 0, 0, 0);
     void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
-    static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
+    static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec)));
     S4R_NotifyObjectIdsAndClear(list);
     obj->RemoveFlag(ObjectFlags::UnderConstruction);
     obj->AddFlag(ObjectFlags::Bit25);

@@ -292,7 +292,6 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
     const int32_t quotient = limit / divisor;
 
     game::tasks::CEntityEvent event;
-    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = 0xB;
     event.type = 0;
     event.data0 = quotient;
@@ -562,8 +561,7 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::tasks::CEntityEvent
                     const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
                     const uint32_t cell = cells[hereY * width + hereX];
                     const int32_t value = static_cast<int32_t>(game::map::TileRecord::At(cell).EcoSector());
-                    game::tasks::CEntityEvent local{};
-                    local.vtbl = reinterpret_cast<void *>(0x005C2524u);
+                    game::tasks::CEntityEvent local;
                     local.event = 9;
                     local.type = 0;
                     local.data0 = static_cast<int32_t>(id);
@@ -609,8 +607,7 @@ void game::simulation::CCatapult::Slot56(uint32_t objectId)
     const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
     const uint32_t cell = cells[hereY * width + hereX];
     const int32_t value = static_cast<int32_t>(game::map::TileRecord::At(cell).EcoSector());
-    game::tasks::CEntityEvent local{};
-    local.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    game::tasks::CEntityEvent local;
     local.event = 9;
     local.type = 0;
     local.data0 = static_cast<int32_t>(id);

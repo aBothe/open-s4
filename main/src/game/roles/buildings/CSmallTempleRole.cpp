@@ -399,20 +399,6 @@ CC_THISCALL void S4R_CSmallTempleRole_Slot22(game::roles::buildings::CSmallTempl
     S4R_NO_TAIL_JUMP();
 }
 
-namespace {
-
-/* the record that the logic step gives to the target's slot 20 (vtable 0x5C2524, a local in the original) */
-struct TempleStepRecord {
-    const void *vtbl;   /* +0x00: 0x5C2524 */
-    uint32_t    type;   /* +0x04: 3 */
-    uint32_t    zeroA;  /* +0x08 */
-    uint32_t    zeroB;  /* +0x0C */
-    uint32_t    value;  /* +0x10: the byte at the type entry's pointer +0x2C4 */
-    uint32_t    zeroC;  /* +0x14 */
-};
-static_assert(sizeof(TempleStepRecord) == 0x18, "TempleStepRecord is 0x18 bytes");
-
-}
 
 /* 0x439A80 (thiscall, one stack argument that is not read; ret 4; not virtual). The object of the id in servedPileId (CObjectList) gets its
    virtual slot 10 with no argument; the answer is true when the full eax of that call is not zero. */
@@ -456,10 +442,7 @@ void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBas
             && TargetSlot10NonZero();
         if (ready) {
             const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(entry + 0x2C4);
-            TempleStepRecord rec{};
-            rec.vtbl = reinterpret_cast<const void *>(0x005C2524u);
-            rec.type = 3;
-            rec.value = *valueSource;
+            game::tasks::CEntityEvent rec(3, 0, 0, static_cast<int>(*valueSource), 0);
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
             target->CallPostEvent(&rec);
             CallSlot18(obj, 1);

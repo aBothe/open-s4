@@ -6,8 +6,6 @@
 #include "msvc6.h"
 #include "engine/bbsupport/CBBException.hpp"
 
-/* the vtable of the element of an entity's event vector (0x18 bytes each, at +0x38): CEntityEvent */
-#define ENTITY_EVENT_VTBL             ((void *)0x005C2524u)
 /* the intermediate vtable of the entity's IAnimatedEntity part (stored by the base load and by the destructors) */
 #define ANIMATED_ENTITY_VTBL          ((void *)0x005C2530u)
 /* the exception of an entity save with a bad version (CS4InvalidMapException): its vtable and its throw info */

@@ -18,7 +18,6 @@ void CSettler::ChangeTypeForBuilding(unsigned newType, unsigned buildingId)
     ChangeType(newType, 1, 0);
     role->CallSetWord20(buildingId);
     game::tasks::CEntityEvent event;
-    event.vtbl = ENTITY_EVENT_VTBL;
     event.event = 1;
     event.type = 0;
     event.data0 = static_cast<int>(buildingId);

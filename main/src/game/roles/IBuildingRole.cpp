@@ -442,7 +442,7 @@ void IBuildingRole::BaseSlot8()
         uint32_t unset1C;
         uint32_t flag;
     } message = {};
-    message.event.vtbl = ENTITY_EVENT_VTBL;
+    message.event = game::tasks::CEntityEvent(0, 0, 0, 0, 0);
     message.event.data0 = ownerId;
     if (owner->HasFlag(game::simulation::ObjectFlags::Working)) {
         owner->RemoveFlag(game::simulation::ObjectFlags::Working);

@@ -236,7 +236,7 @@ void CPile::Destruct()
     uint8_t *record = (uint8_t *)eventsBegin;
     uint8_t *end = (uint8_t *)eventsEnd;
     for (; record != end; record += 0x18)
-        *(void **)record = ENTITY_EVENT_VTBL;
+        ::new (record) game::tasks::CEntityEvent;
     CALL_OPERATOR_DELETE(eventsBegin);
     eventsBegin = 0;
     eventsEnd = 0;
@@ -714,7 +714,7 @@ void game::simulation::CPile::ReleaseFromWorld()
     cellFlags[cell] = (uint8_t)(cellFlags[cell] & 0xFD);
 
     /* the CEntityEvent of the original's local: vtable 0x5C2524, event 9, type 0, data0 = the id, data1 and data2 zero */
-    CEntityEvent event = {(void *)0x005C2524u, 9, 0, static_cast<int>(id), 0, 0};
+    CEntityEvent event(9, 0, static_cast<int>(id), 0, 0);
     subRecord.VisitSlot20(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&event)));
     subRecord.VisitSlot17();
     game::simulation::CMapObjectMgr::Current()->UnregisterFromLogicUpdate(managerAnswer, static_cast<int>(id));

@@ -75,34 +75,19 @@ inline void InsertOneWord(void *vec, const void *pos, int id)
 /* the event 8 with the owner id as data0, posted to the building through its virtual slot 31 */
 inline void PostSettlerEnteredEvent(game::simulation::ObjectBase &building, int ownerId)
 {
-    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 8, 0, ownerId, 0, 0};
+    game::tasks::CEntityEvent event(8, 0, ownerId, 0, 0);
     ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))VFUNC(&building, 31))(&building, &event);
 }
 
-// Origin (inferred): compiler-generated from ordinary C++: the float chain of the Slot19 functions (0x4351A0, same in 0x4441F0)
-// Float to int: none
-/* the walk target of the settler's role from the owner's footprint point (+0x48) relative to its position:
-   walkX = (dx - dy * 0.5f) * 24.0f and walkY = dy * 24.0f * 0.5. The x87 chain of the listing, one instruction for one (the
-   constants are the exe's: 0x5C5D24 float 0.5, 0x5C5D20 float 24.0, 0x5C5D18 double 0.5); fsubp is written as its bytes
-   DE E9 (st1 = st1 - st0, pop), so that the assembler's operand order cannot reverse it. */
+/* the walk target of the settler's role from the owner's footprint point (+0x48) relative to its position (the x87 chain
+   of the Slot19 functions, 0x4351A0, same in 0x4441F0): walkX = (dx - dy * 0.5) * 24 and walkY = dy * 24 * 0.5. dx and dy
+   come from 16-bit coordinates, so both results are whole numbers a float holds exactly: no rounding can differ. */
 inline void SetWalkTargetFromFootprint(game::simulation::CSettler &settler, const game::simulation::CBuilding &owner)
 {
     const int32_t dy = (owner.point48 >> 16) - owner.pos.Y();
     const int32_t dx = static_cast<int32_t>(owner.point48 & 0xFFFF) - static_cast<uint16_t>(owner.pos.X());
-    __asm__ __volatile__(
-        "fildl (%[dy])\n\t"
-        "fildl (%[dx])\n\t"
-        "fld %%st(1)\n\t"
-        "fmuls 0x5C5D24\n\t"
-        ".byte 0xDE, 0xE9\n\t"
-        "fmuls 0x5C5D20\n\t"
-        "fstps (%[x])\n\t"
-        "fmuls 0x5C5D20\n\t"
-        "fmull 0x5C5D18\n\t"
-        "fstps (%[y])\n\t"
-        :
-        : [dy] "r"(&dy), [dx] "r"(&dx), [x] "r"(&settler.role->walkX), [y] "r"(&settler.role->walkY)
-        : "memory", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)");
+    settler.role->walkX = static_cast<float>(24 * dx - 12 * dy);
+    settler.role->walkY = static_cast<float>(12 * dy);
 }
 
 /* a settler not yet noted by the role (hasTarget) is noted as the role's target; a building with the flag 0x1000 then gets the

@@ -693,8 +693,7 @@ uint8_t CTradingBuildingRole::AssignDonkeyToTrade(game::simulation::CBuilding *b
 
     S4R_KeyPairList_Add(this, static_cast<unsigned>(found->id), 2u, flag);
 
-    game::tasks::CEntityEvent entityEvent{};
-    entityEvent.vtbl = ENTITY_EVENT_VTBL;
+    game::tasks::CEntityEvent entityEvent;
     entityEvent.event = 0x0A;
     entityEvent.type = 0;
     entityEvent.data0 = 0;
@@ -920,8 +919,7 @@ uint8_t CTradingBuildingRole::AssignShipToTrade(game::simulation::CBuilding *bui
 
     /* the event record of the original: CEntityEvent {vtable 0x5C2524, event 0x11, type 0xD, data0 0, data1 the building's point, data2 0}.
        The record has no destructor, so nothing runs after the call. Virtual slot 20 (0x50) of the ship takes it. */
-    game::tasks::CEntityEvent record{};
-    record.vtbl = ENTITY_EVENT_VTBL;
+    game::tasks::CEntityEvent record;
     record.event = 0x11;
     record.type = 0xD;
     record.data0 = 0;
@@ -1660,8 +1658,7 @@ void CTradingBuildingRole::SetDonkeyTarget(uint32_t id)
     const uint16_t word = donkey->id;
     game::tasks::KeyPairAdd(this, word, 2u, flag68);
 
-    game::tasks::CEntityEvent record{};
-    record.vtbl = ENTITY_EVENT_VTBL;
+    game::tasks::CEntityEvent record;
     record.event = 0x0A;
     record.type = 0;
     record.data0 = 0;

@@ -197,7 +197,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         const uint32_t footprintCell = building->FootprintCellIndex();
         game::map::Landscape::Get().CellWords()[footprintCell] = targetId;
         pile->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Held);
-        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0, static_cast<int>(helper), candidatePosition};
+        game::tasks::CEntityEvent event(6, 0, 0, static_cast<int>(helper), candidatePosition);
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
         target->CallPostEvent(&event);
         return;
@@ -220,7 +220,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
             if (slot10 < static_cast<int32_t>(candidateEntry[2])) {
                 const uint8_t *table2c4 = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
                 searchCooldown = 0;
-                game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, *table2c4, static_cast<int>(candidateId)};
+                game::tasks::CEntityEvent event(3, 0, 0, *table2c4, static_cast<int>(candidateId));
                 game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
                 target->CallPostEvent(&event);
                 return;
@@ -267,7 +267,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         const uint8_t roleState = static_cast<uint8_t>(static_cast<game::simulation::CSettler *>(settler)->role->state);
         if (roleState != 0x1B && roleState != 0x11)
             continue;
-        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 0x11, 0x0D, 0, building->point4C, 0};
+        game::tasks::CEntityEvent event(0x11, 0x0D, 0, building->point4C, 0);
         settler->CallPostEvent(&event);
         steps = i + 1;
         found = true;

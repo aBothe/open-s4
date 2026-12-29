@@ -375,7 +375,6 @@ void AddSettlerWithEvent(int32_t x, int32_t y, uint32_t kind)
     const uint32_t id = S4R_CSettlers_AddSettler(&game::simulation::CSettlers::Instance(), static_cast<uint32_t>(x),
                                                  static_cast<uint32_t>(y), 3, kind, 0);
     game::tasks::CEntityEvent ev;
-    ev.vtbl = reinterpret_cast<void *>(uintptr_t(0x005C2524u));
     ev.event = 0x1C;
     ev.type = 0;
     ev.data0 = static_cast<int32_t>(game::simulation::FlyingEntityBuckets::Instance().lastSpawnedId);

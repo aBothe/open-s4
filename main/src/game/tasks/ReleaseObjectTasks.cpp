@@ -45,13 +45,7 @@ void ReleaseObjectTasks(MovingEntity *self)
 
     const uint16_t id = self->id;
 
-    CEntityEvent task{};
-    task.vtbl = reinterpret_cast<void *>(0x005C2524u);
-    task.event = 9;
-    task.type = 0;
-    task.data0 = static_cast<int>(id);
-    task.data1 = self->byte25;
-    task.data2 = 0;
+    CEntityEvent task(9, 0, static_cast<int>(id), self->byte25, 0);
 
     NotifyObjectIdsSlot20(bytes + 0x98, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&task)));
     NotifyObjectIdsAndClear(bytes + 0x98);

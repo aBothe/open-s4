@@ -83,12 +83,12 @@ void CAITaskForceDerived::SendResult(uint32_t id, int32_t a, int32_t b)
     if (object->type != 0x2D)
         return;
     uint32_t record[9] = {};
-    record[0] = 0x005C2524u;
-    record[1] = 3;
-    record[2] = static_cast<uint32_t>(a);
-    record[3] = object->Player();
-    record[4] = 0;
-    record[5] = static_cast<uint32_t>(b);
+    auto *event = ::new (static_cast<void *>(record)) game::tasks::CEntityEvent;
+    event->event = 3;
+    event->type = static_cast<int32_t>(a);
+    event->data0 = static_cast<int32_t>(object->Player());
+    event->data1 = 0;
+    event->data2 = static_cast<int32_t>(b);
     record[8] = 0;
     object->CallPostEvent(record); /* slot 20 (PostEvent); the old cast dropped the answer too */
 }

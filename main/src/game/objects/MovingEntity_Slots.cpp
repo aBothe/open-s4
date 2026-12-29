@@ -16,7 +16,6 @@ namespace game::simulation {
 
 #define MOV_VTBL          ((void *)0x005CC494u)   /* IMovingEntity */
 #define MOV_INNER_VTBL    ((void *)0x005C2530u)   /* the vtable the destructor leaves while it frees the array */
-#define MOV_ELEMENT_VTBL  ((void *)0x005C2524u)   /* the vtable of each 0x18-byte element of the array at +0x38 */
 
 /* 0x479CD0 (thiscall, no arguments; ret 0): the destructor body. The vtable is IMovingEntity's; with byte +0x50 set and a
    walker at +0x54 its slot 14 runs with 1; the vtable becomes the inner one, each element of the array (+0x38 to +0x3C, 0x18
@@ -31,7 +30,7 @@ void MovingEntity::Destruct()
     }
     vtbl = MOV_INNER_VTBL;
     for (CEntityEvent *element = events.first; element != events.last; ++element)
-        element->vtbl = MOV_ELEMENT_VTBL;
+        ::new (element) game::tasks::CEntityEvent;
     game_delete(events.first);
     events.first = nullptr;
     events.last = nullptr;
@@ -159,7 +158,7 @@ void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, i
 void game::simulation::MovingEntity::ClearEvents()
 {
     for (CEntityEvent *p = events.first; p != events.last; p++)
-        p->vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
+        ::new (p) game::tasks::CEntityEvent;
     events.last = events.first;
 }
 

@@ -574,7 +574,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::CounterEventSlot30(game::sim
         void *wrapperVtbl;
         game::tasks::CEntityEvent event;
     };
-    EventArg arg = {reinterpret_cast<void *>(0x005C5318u), {reinterpret_cast<void *>(0x005C2524u), 5, 0, 0, 0, 0}};
+    EventArg arg = {reinterpret_cast<void *>(0x005C5318u), game::tasks::CEntityEvent(5, 0, 0, 0, 0)};
     void **vt = *reinterpret_cast<void ***>(obj);
     ((void(CC_THISCALL *)(void *, void *, void *))vt[30])(obj, &arg.event, &arg);
 }
@@ -672,8 +672,7 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SendTargetToPlant(game::simu
     game::map::Landscape::Get().CellWords()[building->FootprintCellIndex()] = settlerId;
     settler->AddFlag(ObjectFlags::Visible);
 
-    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0,
-                                       static_cast<int>(code), candidatePosition};
+    game::tasks::CEntityEvent event(6, 0, 0, static_cast<int>(code), candidatePosition);
     CObjectList::Instance()[targetId]->CallPostEvent(&event);
     hasTarget = 0;
     return true;

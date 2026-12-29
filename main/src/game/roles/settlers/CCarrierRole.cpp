@@ -55,7 +55,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* the task of a carry: vtable 0x5C2524 (guess: CEntityTask), type 0x11, sub-type 0xD (the pile search) or 0 (the object) */
-#define CARRIER_TASK_VTABLE  ((void *)0x005C2524u)
 #define CARRIER_TASK_KIND    0x11
 #define CARRIER_TASK_SUB     0xD
 
@@ -257,14 +256,7 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
             continue;
 
         /* found: the carry task at this cell goes to the settler */
-        struct {
-            void *vtbl;
-            uint32_t kindOfTask;
-            uint32_t sub;
-            uint32_t zero0;
-            uint32_t where;
-            uint32_t zero1;
-        } task = { CARRIER_TASK_VTABLE, CARRIER_TASK_KIND, CARRIER_TASK_SUB, 0, (uint32_t)(((unsigned)cy << 16) + (unsigned)cx), 0 };
+        game::tasks::CEntityEvent task(CARRIER_TASK_KIND, CARRIER_TASK_SUB, 0, (uint32_t)(((unsigned)cy << 16) + (unsigned)cx), 0);
         settler->CallPostEvent(&task);
         return;
     }
@@ -414,14 +406,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         CarryOrRelease(settler, 1, 0);
         game::roles::ISettlerRole *settlerRole = static_cast<game::simulation::CSettler *>(settler)->role;
         settlerRole->CallSetWord20(static_cast<uint32_t>(targetId));
-        struct {
-            void *vtbl;
-            uint32_t one;
-            uint32_t zero0;
-            uint32_t object;
-            uint32_t zero1;
-            uint32_t zero2;
-        } task = { CARRIER_TASK_VTABLE, 1, 0, targetId, 0, 0 };
+        game::tasks::CEntityEvent task(1, 0, targetId, 0, 0);
         settler->CallPostEvent(&task);
         return;
     }
@@ -845,14 +830,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
         CarryOrRelease(settler, 1, 0);
         game::roles::ISettlerRole *role = RoleOf(settler);
         role->CallSetWord20(target);
-        struct {
-            void *vtable;
-            uint32_t type;
-            uint32_t subType;
-            uint32_t objectId;
-            uint32_t entity;
-            uint32_t flags;
-        } task = { CARRIER_TASK_VTABLE, 1, 0, static_cast<uint32_t>(target), 0, 0 };
+        game::tasks::CEntityEvent task(1, 0, static_cast<uint32_t>(target), 0, 0);
         settler->CallPostEvent(&task);
         return;
     }

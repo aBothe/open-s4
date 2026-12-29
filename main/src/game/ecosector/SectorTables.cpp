@@ -70,12 +70,6 @@ uint32_t SectorRecordDword(uint32_t cell)
     return game::map::TileRecord::At(static_cast<uint32_t>(index)).SectorDword();
 }
 
-/* the entry that a CEntityEvent is sent to: the event's first dword is the vtable 0x5C2524 (the entity event vtable) */
-void *EntityEventVtable()
-{
-    return reinterpret_cast<void *>(0x005C2524u);
-}
-
 }
 
 /* 0x49bf80 (thiscall, no arguments; ret 0): one pass over the five kinds of the table at 0x64FFB0 (the kind is the dword of
@@ -186,10 +180,10 @@ void CEcoSector::ProcessPendingKinds()
             /* the jump table at 0x49C2A8: kinds 0x2E, 0x2F, 0x31 and 0x32 send the pile event, the others the default event */
             const uint32_t sel = kind - 0x2Eu;
             if (sel <= 4u && sel != 2u) {
-                game::tasks::CEntityEvent ev = {EntityEventVtable(), 0x15, 0, static_cast<int32_t>(kind), static_cast<int32_t>(pileId), 0};
+                game::tasks::CEntityEvent ev(0x15, 0, static_cast<int32_t>(kind), static_cast<int32_t>(pileId), 0);
                 reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VTableOf(obj)[0x50 / 4])(obj, &ev);
             } else {
-                game::tasks::CEntityEvent ev = {EntityEventVtable(), 0x14, 0, static_cast<int32_t>(kind), 0, 0};
+                game::tasks::CEntityEvent ev(0x14, 0, static_cast<int32_t>(kind), 0, 0);
                 reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VTableOf(obj)[0x50 / 4])(obj, &ev);
             }
 
@@ -262,7 +256,7 @@ void CEcoSector::ProcessKindFlags()
 
         MoveToSlot(head, static_cast<int32_t>(kind));
 
-        game::tasks::CEntityEvent ev = {EntityEventVtable(), 0x15, 0, static_cast<int32_t>(kind), static_cast<int32_t>(pileId), 0};
+        game::tasks::CEntityEvent ev(0x15, 0, static_cast<int32_t>(kind), static_cast<int32_t>(pileId), 0);
         reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VTableOf(obj)[0x50 / 4])(obj, &ev);
 
         game::script::CGameScriptManager *const mgr = game::script::CGameScriptManager::OfGameRun();

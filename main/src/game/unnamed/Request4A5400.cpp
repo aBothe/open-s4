@@ -89,15 +89,14 @@ void Request4A5400::Run()
                                                                                                           settlerId);
 
     /* the event is built after the flying entity's call and posted through the settler's slot 20 (PostEvent). Its unwind
-       action (0x5B6310) only stores the vtable again (CEntityEvent::SetVtableOnly), which the guard repeats. */
+       action (0x5B6310) only stores the vptr again (a placement new of CEntityEvent), which the guard repeats. */
     game::tasks::CEntityEvent event;
-    event.SetVtableOnly();
     event.event = kSettlerReplacementEventNumber;
     event.type = 0;
     event.data0 = static_cast<int32_t>(flyingEntityId);
     event.data1 = 0;
     event.data2 = 0;
-    msvc6::UnwindGuard restoreVtable([&event] { event.SetVtableOnly(); });
+    msvc6::UnwindGuard restoreVtable([&event] { ::new (&event) game::tasks::CEntityEvent; });
     settler->CallPostEvent(&event);
     restoreVtable.Dismiss();
 }

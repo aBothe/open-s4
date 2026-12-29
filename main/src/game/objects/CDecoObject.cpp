@@ -55,7 +55,6 @@ void CDecoObject::LogicUpdate()
 #define DECO_VTBL              ((void *)0x005C25A4u)   /* CDecoObject */
 #define DECO_INTERFACE_VTBL    ((void *)0x005C24ACu)   /* IDecoObject */
 #define DECO_ELEMENT_INNER_VTBL ((void *)0x005C2530u)  /* the vtable the destructor leaves while it frees the array */
-#define DECO_ELEMENT_VTBL      ((void *)0x005C2524u)   /* the vtable of each 0x18-byte element */
 
 /* 0x40DB40 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
 CDecoObject *CDecoObject::ScalarDeleting(unsigned flags)
@@ -85,7 +84,7 @@ void CDecoObject::DestructInterface()
     uint8_t *element = (uint8_t *)(uintptr_t)elementsBegin;
     uint8_t *end = (uint8_t *)(uintptr_t)elementsEnd;
     while (element != end) {
-        *(void **)element = DECO_ELEMENT_VTBL;
+        ::new (element) game::tasks::CEntityEvent;
         element += 0x18;
     }
     game_delete((void *)(uintptr_t)elementsBegin);

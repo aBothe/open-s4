@@ -40,23 +40,6 @@ using game::simulation::ObjectBase;
 
 namespace {
 
-/* the local command record the original builds on the stack for some commands: the vtable 0x5C2524 and six dwords
-   (type, then three words, then two more). Its destructor is not called by the original. */
-struct LocalCommand {
-    const void *vtable;
-    uint32_t    type;
-    uint32_t    a;
-    uint32_t    b;
-    uint32_t    c;
-    uint32_t    d;
-};
-static_assert(sizeof(LocalCommand) == 0x18, "LocalCommand is six dwords");
-
-const void *LocalCommandVtable()
-{
-    return reinterpret_cast<const void *>(static_cast<uintptr_t>(0x005C2524u));
-}
-
 /* the role of a building (every caller has a building from 0x4B7A60 or 0x4B7A90) */
 game::roles::IBuildingRole *RoleOf(const ObjectBase *obj)
 {
@@ -313,7 +296,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         if (obj == nullptr || lParam != 0xFFFFFFFFu)
             break;
-        LocalCommand rec = {LocalCommandVtable(), 0x12, 0, 0, 0, 0};
+        game::tasks::CEntityEvent rec(0x12, 0, 0, 0, 0);
         static_cast<game::simulation::ObjectBase *>(obj)->CallPostEvent(&rec);
         break;
     }
@@ -321,7 +304,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr)
             break;
-        LocalCommand rec = {LocalCommandVtable(), 0x13, wParam & 0xFFFFu, lParam, 0, 0};
+        game::tasks::CEntityEvent rec(0x13, static_cast<int>(wParam & 0xFFFFu), static_cast<int>(lParam), 0, 0);
         static_cast<game::simulation::ObjectBase *>(obj)->CallPostEvent(&rec);
         break;
     }
@@ -427,7 +410,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *settler = CObjectList::SettlerWithField14Bit2000000(wParam >> 16);
         if (settler == nullptr || settler->type != 0x2D || settler->Player() != sender)
             break;
-        LocalCommand rec = {LocalCommandVtable(), 3, wParam & 0xFFFFu, sender, 0, lParam};
+        game::tasks::CEntityEvent rec(3, static_cast<int>(wParam & 0xFFFFu), static_cast<int>(sender), 0, static_cast<int>(lParam));
         static_cast<game::simulation::ObjectBase *>(settler)->CallPostEvent(&rec);
         break;
     }

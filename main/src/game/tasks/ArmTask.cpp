@@ -38,12 +38,6 @@ using game::simulation::ObjectBase;
 
 namespace game::tasks {
 
-namespace {
-
-const uintptr_t kEntityEventVtbl = 0x005C2524u;
-
-}
-
 /* 0x440920 (thiscall, three stack arguments; ret 0xC) */
 bool ArmTask(void *self, void *target, void *second, uint8_t flag)
 {
@@ -102,13 +96,7 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
     chosen->SetFlag128(1);
     chosen->SetFlag12A(0);
 
-    CEntityEvent task{};
-    task.vtbl = reinterpret_cast<void *>(kEntityEventVtbl);
-    task.event = 0x11;
-    task.type = 0x0D;
-    task.data0 = 0;
-    task.data1 = t->point4C;
-    task.data2 = 0;
+    CEntityEvent task(0x11, 0x0D, 0, t->point4C, 0);
     void **vtbl = *reinterpret_cast<void ***>(chosen);
     ((void (CC_THISCALL *)(void *, CEntityEvent *))vtbl[20])(chosen, &task);
 

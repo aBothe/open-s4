@@ -54,13 +54,7 @@ void ReleaseTaskLists(void *self)
 {
     CPile *owner = static_cast<CPile *>(self);
 
-    CEntityEvent task{};
-    task.vtbl = reinterpret_cast<void *>(0x005C2524u);
-    task.event = 9;
-    task.type = 0;
-    task.data0 = static_cast<int>(owner->id);
-    task.data1 = 0;
-    task.data2 = 0;
+    CEntityEvent task(9, 0, static_cast<int>(owner->id), 0, 0);
 
     owner->subRecord.VisitSlot20(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&task)));
     owner->subRecord.VisitSlot17();

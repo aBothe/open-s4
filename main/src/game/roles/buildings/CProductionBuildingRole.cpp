@@ -445,17 +445,6 @@ void StoreItemPairs(const uint16_t *begin, const uint16_t *end, ItemPair *pairs)
     }
 }
 
-/* the record that the logic step gives to the target's slot 20 (vtable 0x5C2524, a local in the original) */
-struct StepRecord {
-    const void *vtbl;   /* +0x00: 0x5C2524 */
-    uint32_t    type;   /* +0x04: 3 */
-    uint32_t    zeroA;  /* +0x08 */
-    uint32_t    zeroB;  /* +0x0C */
-    uint32_t    value;  /* +0x10: the byte at the type entry's pointer +0x2C4 */
-    uint32_t    zeroC;  /* +0x14 */
-};
-static_assert(sizeof(StepRecord) == 0x18, "StepRecord is 0x18 bytes");
-
 }
 
 /* 0x437120 (thiscall, two arguments: the object and the flag byte; ret 8): virtual slot 22. Resets the message record at 0x794AB8
@@ -524,10 +513,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::Ob
             && PickListEntry();
         if (ready) {
             const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
-            StepRecord rec{};
-            rec.vtbl = reinterpret_cast<const void *>(0x005C2524u);
-            rec.type = 3;
-            rec.value = *valueSource;
+            game::tasks::CEntityEvent rec(3, 0, 0, static_cast<int>(*valueSource), 0);
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
             target->CallPostEvent(&rec);
             CallSlot18(obj, 1);

@@ -10,6 +10,7 @@
 #include "game/objects/FlyingPassenger.hpp"
 #include "game/simulation/FlyingPassengerList.hpp"
 #include "game/map/Heading.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 namespace msvc6 { class OStream; }
 
@@ -17,8 +18,6 @@ namespace game::simulation {
 
 class IFlyingEntity {
 public:
-    struct DetachRecord;
-
     void     *vtbl;                             /* +0x00: the vptr (0x5C2530 while the base constructor runs, then 0x5CB9BC) */
     char pad04[0x04];                           /* +0x04 */
     uint16_t objectId;                          /* +0x08: the object's id (the word ObjectBase::id has; DetachAllObservers reads it) */
@@ -37,11 +36,11 @@ public:
     uint32_t field30;                           /* +0x30: -1 after the constructor (meaning not known) */
     uint8_t  taskRecordsAlloc;                  /* +0x34: the allocator byte of the task record array (the constructor's argument) */
     char pad35[0x03];                           /* +0x35 */
-    /* the array of 0x18-byte records (each with the task vtable 0x5C2524, like DetachRecord); the destructor only stores the vtable
+    /* the array of 0x18-byte records (each a CEntityEvent); the destructor only stores the vtable
        and frees the array. Begin, end and the end of the block. */
-    DetachRecord *taskRecordsBegin;             /* +0x38 */
-    DetachRecord *taskRecordsEnd;               /* +0x3C */
-    DetachRecord *taskRecordsCapacity;          /* +0x40 */
+    game::tasks::CEntityEvent *taskRecordsBegin;             /* +0x38 */
+    game::tasks::CEntityEvent *taskRecordsEnd;               /* +0x3C */
+    game::tasks::CEntityEvent *taskRecordsCapacity;          /* +0x40 */
     uint32_t effectKind;                        /* +0x44: the kind the constructor was given; the effect sender is asked with it */
     uint32_t effectEntry;                       /* +0x48: the entry that the effect sender's CallAddEntry returns for (kind, lo, hi) */
     uint16_t targetX;                           /* +0x4C: the target's x (SetTarget) */
@@ -99,25 +98,14 @@ public:
        +0x48, the unsigned shorts at +0x4C and +0x4E and the short at +0x50, each as ' ' value ' '. */
     void Dump(msvc6::OStream &os);
 
-    /* The record that DetachAllObservers passes to the observers (0x18 bytes; the vtable is the task vtable 0x5C2524). */
-    struct DetachRecord {
-        void *vtbl;        /* +0x00: 0x005C2524 */
-        int type;          /* +0x04: 9 */
-        int sub;           /* +0x08: 0 */
-        uint32_t id;       /* +0x0C: the entity's id */
-        uint32_t field25;  /* +0x10: the entity's byte +0x25 */
-        int tail;          /* +0x14: 0 */
-    };
-
     /* 0x46EC80 (vtable slot 4 of IFlyingEntity 0x5CB9BC; thiscall, no arguments; ret 0): the observers of the entity are told it
-       goes (0x47A240 with a DetachRecord, slot 20 of each observer), the observer list is cleared (0x47A160), the trace "FlyingEntity:
+       goes (0x47A240 with a CEntityEvent, slot 20 of each observer), the observer list is cleared (0x47A160), the trace "FlyingEntity:
        DetachAllObservers for ID %i called!" is written (0x4F69B0), and the count of the entity's bucket goes down (0x46F540 on the
        global at 0x732BC0). The original's EH frame has no try block; its only cleanup stores the vtable into the record (0x41A220),
        so the rebuild has none. */
     void DetachAllObservers();
 };
 
-static_assert(sizeof(IFlyingEntity::DetachRecord) == 0x18, "IFlyingEntity::DetachRecord");
 static_assert(offsetof(IFlyingEntity, objectId) == 0x08, "IFlyingEntity::objectId");
 static_assert(offsetof(IFlyingEntity, field25) == 0x25, "IFlyingEntity::field25");
 static_assert(offsetof(IFlyingEntity, targetX) == 0x4C, "IFlyingEntity::targetX");

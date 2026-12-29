@@ -284,21 +284,8 @@ void game::roles::buildings::CBarrackRole::Slot6(game::simulation::ObjectBase *o
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
         CallSlot22(obj, 0);
     if (obj->HasFlag(game::simulation::ObjectFlags::Working)) {
-        /* the local object of the original: vptr 0x5C2524, 8, 0, the owner id, 0, 0 (its type is not known) */
-        struct {
-            void    *vtable;
-            uint32_t cap;
-            uint32_t zero08;
-            uint32_t ownerId;
-            uint32_t zero10;
-            uint32_t zero14;
-        } local;
-        local.vtable = reinterpret_cast<void *>(0x005C2524u);
-        local.cap = 8;
-        local.zero08 = 0;
-        local.ownerId = ownerId;
-        local.zero10 = 0;
-        local.zero14 = 0;
+        /* the local object of the original: 8, 0, the owner id, 0, 0 (its first word, the kind, is not known; it is the event number here) */
+        game::tasks::CEntityEvent local(8, 0, static_cast<int>(ownerId), 0, 0);
         ((void (CC_THISCALL *)(void *, void *))VFUNC(obj, 31))(obj, &local);
     }
     obj->RegisterForLogicUpdate(0x1F);
@@ -563,7 +550,6 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
 
     /* the event 0x1A (data0 the kind, data1 the first good's id, data2 the object's id) to the settler's slot 20 */
     game::tasks::CEntityEvent event;
-    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = 0x1A;
     event.type = 0;
     event.data0 = bestKind;

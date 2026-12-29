@@ -247,7 +247,7 @@ void CMineRole::RunWork(game::simulation::ObjectBase *obj)
     takeDelay = static_cast<uint8_t>(takeDelay - 1);
     if (MarkRandomCell(obj)) {
         const uint8_t *kind = *reinterpret_cast<const uint8_t *const *>(static_cast<const char *>(tableEntry) + 0x2C4);
-        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, static_cast<int>(*kind), 0};
+        game::tasks::CEntityEvent event(3, 0, 0, static_cast<int>(*kind), 0);
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         target->CallPostEvent(&event);
         ShiftTable1A8(obj, 1);

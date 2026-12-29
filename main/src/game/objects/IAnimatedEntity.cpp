@@ -31,7 +31,7 @@ void IAnimatedEntity::DestructBody()
     *reinterpret_cast<const void **>(self) = reinterpret_cast<const void *>(0x005C2530u);
     uint8_t *const end = *reinterpret_cast<uint8_t **>(self + 0x3C);
     for (uint8_t *element = *reinterpret_cast<uint8_t **>(self + 0x38); element != end; element += 0x18)
-        *reinterpret_cast<const void **>(element) = reinterpret_cast<const void *>(0x005C2524u);
+        ::new (static_cast<void *>(element)) game::tasks::CEntityEvent;
     game_delete(*reinterpret_cast<void **>(self + 0x38));
     *reinterpret_cast<void **>(self + 0x38) = nullptr;
     *reinterpret_cast<void **>(self + 0x3C) = nullptr;

@@ -698,7 +698,6 @@ bool game::ecosector::CEcoSector::ProduceEntry(uint32_t pileId, uint32_t targetI
     Remove(found);
 
     game::tasks::CEntityEvent event;
-    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = 10;
     event.type = 0;
     event.data0 = 0;
@@ -819,7 +818,6 @@ uint32_t game::ecosector::CEcoSector::ClaimNearest(uint32_t objectId, int32_t ki
     game::simulation::CObjectList::Instance()[foundId]->GiveOwnIdTo(objectId);
 
     game::tasks::CEntityEvent event;
-    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = 1;
     event.type = 0;
     event.data0 = static_cast<int>(objectId);
@@ -861,7 +859,6 @@ int32_t game::ecosector::CEcoSector::DeliverNearest(uint32_t objectId, uint32_t 
     ((void(CC_THISCALL *)(void *, int32_t))VFUNC(source, 41))(source, static_cast<int32_t>(nearestId));
 
     game::tasks::CEntityEvent event;
-    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = 0xB;
     event.type = 0;
     event.data0 = 1;
@@ -892,7 +889,6 @@ static uint8_t RequiredPileKind(uint32_t index)
 static void PostEntityEvent(game::simulation::ObjectBase *target, int eventNumber, int data0, int data1, int data2)
 {
     game::tasks::CEntityEvent event;
-    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = eventNumber;
     event.type = 0;
     event.data0 = data0;

@@ -96,7 +96,7 @@ void CManakopter::DestructBody()
 
     /* 5 */
     for (tasks::CEntityEvent *record = events.first; record != events.last; ++record)
-        record->vtbl = reinterpret_cast<void *>(0x005C2524u);
+        ::new (record) tasks::CEntityEvent;
     OPERATOR_DELETE(events.first);
     events.first = nullptr;
     events.last = nullptr;

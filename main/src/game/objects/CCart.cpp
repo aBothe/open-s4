@@ -747,7 +747,6 @@ bool CCart::RefillGarrisonFromCounters()
                 return false;
 
             game::tasks::CEntityEvent event;
-            event.vtbl = reinterpret_cast<void *>(0x005C2524u);
             event.event = 0x18;
             event.type = 0;
             event.data0 = static_cast<int>(id);
@@ -1168,13 +1167,7 @@ static void PostTask(ObjectBase *entity, CEntityEvent *task)
    posted to the cart through its slot 20. The third argument (a flag, 0 at the callers) is popped but not read. */
 void CCart::PostPositionEvent(int32_t x, int32_t y)
 {
-    CEntityEvent ev{};
-    ev.vtbl = ENTITY_EVENT_VTBL;
-    ev.event = 0x11;
-    ev.type = 0xD;
-    ev.data0 = 0;
-    ev.data1 = static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x));
-    ev.data2 = 0;
+    CEntityEvent ev(0x11, 0xD, 0, static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x)), 0);
     PostTask(this, &ev);
 }
 
@@ -1251,13 +1244,13 @@ void CCart::ReleaseGarrison()
         if (slot.isLocked != 0) {
             /* two tasks one hex step from the cart: a leave (type 0x19) and a carry (type 0x11, sub-type 0xD) */
             const int target = HexStepPosition(pos, heading);
-            CEntityEvent leave = {ENTITY_EVENT_VTBL, 0x19, 0, 0, target, 0};
-            CEntityEvent carry = {ENTITY_EVENT_VTBL, 0x11, 0xD, 0, target, 0};
+            CEntityEvent leave(0x19, 0, 0, target, 0);
+            CEntityEvent carry(0x11, 0xD, 0, target, 0);
             PostTask(entity, &leave);
             PostTask(entity, &carry);
         } else {
             /* one task of type 9 with the cart's id (the word at +8) */
-            CEntityEvent release = {ENTITY_EVENT_VTBL, 9, 0, id, 0, 0};
+            CEntityEvent release(9, 0, id, 0, 0);
             PostTask(entity, &release);
             if (entity->type == 1)
                 PushOrReleaseEntity(this, entity);
@@ -1282,7 +1275,7 @@ bool CCart::ReleaseDirectDamageSlots()
         if (slot.isLocked != 0 || slot.word0 == 0)
             continue;
         ObjectBase *entity = CObjectList::Instance()[slot.objectId];
-        CEntityEvent release = {ENTITY_EVENT_VTBL, 9, 0, id, 0, 0};
+        CEntityEvent release(9, 0, id, 0, 0);
         PostTask(entity, &release);
     }
     ReleaseGarrisonAndPlans();

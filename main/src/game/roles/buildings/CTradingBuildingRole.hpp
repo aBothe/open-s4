@@ -47,7 +47,7 @@ class CPile;
 class ObjectBase;
 }
 namespace tasks {
-struct CEntityEvent;
+class CEntityEvent;
 }
 namespace info {
 class CInfoExchange;

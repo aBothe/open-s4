@@ -4,6 +4,7 @@
 #include "s4.h"
 #include "game/RttiTypes.hpp"
 #include "game/CGroupMgr.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -18,9 +19,6 @@
 
 using game::simulation::SettlerKind;
 
-static_assert(offsetof(CGroupMgr::DispatchRecord, flags) == 0x0C, "DispatchRecord::flags");
-static_assert(offsetof(CGroupMgr::DispatchRecord, pos) == 0x10, "DispatchRecord::pos");
-static_assert(offsetof(CGroupMgr::DispatchRecord, target) == 0x14, "DispatchRecord::target");
 static_assert(offsetof(CGroupMgr::CellList, count) == 0x00, "CellList::count");
 static_assert(offsetof(CGroupMgr::CellList, index) == 0x04, "CellList::index");
 static_assert(offsetof(CGroupMgr::CellList, cells) == 0x08, "CellList::cells");
@@ -34,7 +32,7 @@ bool IsUsableForDispatch(game::simulation::ObjectBase *obj)
 }
 
 /* the object's virtual slot 20 with the record (the task handler of the object) */
-void SendDispatchRecord(game::simulation::ObjectBase *obj, CGroupMgr::DispatchRecord *record)
+void SendDispatchRecord(game::simulation::ObjectBase *obj, game::tasks::CEntityEvent *record)
 {
     static_cast<game::simulation::ObjectBase *>(obj)->CallPostEvent(record);
 }
@@ -330,7 +328,6 @@ void CGroupMgr::Save(CGroupMgr *group, io::stream::CMemStream *ar)
    for each object, as the original rewrites its fields per object. */
 void CGroupMgr::DispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, uint32_t y, uint32_t flags)
 {
-    static void *const kTaskVtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
     if (count <= 0 || ids == nullptr)
         return;
 
@@ -350,7 +347,7 @@ void CGroupMgr::DispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, ui
             game::simulation::ObjectBase *obj = objects[ids[i]];
             if (!IsUsableForDispatch(obj))
                 continue;
-            CGroupMgr::DispatchRecord record = {kTaskVtable, 0x11, 0xD, flags, 0u, 0u};
+            game::tasks::CEntityEvent record(0x11, 0xD, static_cast<int32_t>(flags), 0, 0);
             SendDispatchRecord(obj, &record);
         }
         return;
@@ -370,7 +367,7 @@ void CGroupMgr::DispatchTasks(int32_t count, const uint16_t *ids, uint32_t x, ui
             const int32_t index = list.index;
             const uint32_t pos = list.cells[index];
             list.index = index < list.count ? index + 1 : 0;
-            CGroupMgr::DispatchRecord record = {kTaskVtable, 0x11, 0xD, flags, pos, target};
+            game::tasks::CEntityEvent record(0x11, 0xD, static_cast<int32_t>(flags), static_cast<int32_t>(pos), static_cast<int32_t>(target));
             SendDispatchRecord(obj, &record);
         }
         ++cell;

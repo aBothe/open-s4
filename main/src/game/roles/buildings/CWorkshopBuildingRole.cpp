@@ -225,7 +225,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         auto *building = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
         if (static_cast<uint8_t>(building->byte45) > static_cast<uint8_t>(building->word46)) {
             const uint8_t dataByte = (*reinterpret_cast<const uint8_t *const *>(entry + 0x2C4))[i];   /* +0x2C4: a pointer to the values */
-            game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 4, 0, 0, dataByte, holderId};
+            game::tasks::CEntityEvent event(4, 0, 0, dataByte, holderId);
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
             target->CallPostEvent(&event);
             CallSlot18(obj, 1);

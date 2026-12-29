@@ -236,7 +236,7 @@ void CBuilding::Destruct()
         role->CallScalarDeleting(1);
 
     for (CEntityEvent *record = events.first; record != events.last; record++)
-        record->vtbl = ENTITY_EVENT_VTBL;
+        ::new (record) CEntityEvent;
     CALL_OPERATOR_DELETE(events.first);
     events.first = 0;
     events.last  = 0;
@@ -855,7 +855,6 @@ void game::simulation::CBuilding::RemoveFromWorld()
 
     /* the event: event 9, type 0, the id word, the byte at +0x25 (byte25; the meaning is not known) and 0 */
     game::tasks::CEntityEvent event;
-    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
     event.event = 9;
     event.type = 0;
     event.data0 = static_cast<int>(id);
@@ -1022,18 +1021,10 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     capacityEnd = fresh + newCount * 2u;
 }
 
-/* the element copy of the original's copy-construct 0x471830 (dst, src): the payload +4..+0x14 and the vtable 0x5C2524
-   (the original stores 0x5C2224 first and overwrites it) */
+/* the element copy of the original's copy-construct 0x471830 (dst, src): the payload +4..+0x14 and the vptr */
 static void CopyEventRecord(game::tasks::CEntityEvent *dst, const game::tasks::CEntityEvent *src)
 {
-    uint32_t *d = reinterpret_cast<uint32_t *>(dst);
-    const uint32_t *s = reinterpret_cast<const uint32_t *>(src);
-    d[0] = 0x005C2524u;
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
-    d[4] = s[4];
-    d[5] = s[5];
+    game::tasks::CEntityEvent::ConstructCopy(dst, src);
 }
 
 /* 0x471130 (thiscall, one argument: the event; ret 4; virtual slot 20): see the header. The name is a guess. */
@@ -1076,7 +1067,7 @@ void game::simulation::CBuilding::PostEvent(const game::tasks::CEntityEvent *eve
     ++out;
 
     for (game::tasks::CEntityEvent *p = events.first; p != events.last; ++p)
-        *reinterpret_cast<uint32_t *>(p) = 0x005C2524u;
+        ::new (p) game::tasks::CEntityEvent;
     msvc6::OperatorDelete(events.first);
 
     events.first = fresh;

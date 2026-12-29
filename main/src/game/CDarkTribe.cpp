@@ -139,7 +139,7 @@ int32_t CDarkTribe::Slot0(uint32_t id)
     ObjectBase *target = CObjectList::Instance()[static_cast<uint32_t>(found)];
     /* 0x00454700 (thiscall: the object in ecx, one argument: the id; ret 4; rebuilt as ObjectBase::GiveOwnIdTo) */
     target->GiveOwnIdTo(id);
-    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(id), 0, 0};
+    game::tasks::CEntityEvent event(1, 0, static_cast<int>(id), 0, 0);
     void **vtbl = *reinterpret_cast<void ***>(target);
     ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(target, &event);
     return found;
@@ -264,7 +264,7 @@ uint32_t CDarkTribe::SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingI
     void *role = *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(building) + 0x58);
     /* the role of the building is a CDarkTempleRole (0x42E610, its counter goes up); its eax is not read here */
     reinterpret_cast<game::roles::buildings::CDarkTempleRole *>(role)->CountVisit(building, settlerId);
-    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(buildingId), 0, 0};
+    game::tasks::CEntityEvent event(1, 0, static_cast<int>(buildingId), 0, 0);
     void **vtbl = *reinterpret_cast<void ***>(settler);
     return ((uint32_t(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(settler, &event);
 }
@@ -295,7 +295,7 @@ int32_t CDarkTribe::Slot1(uint32_t id, uint32_t flag)
     }
     /* 0x00454700 (thiscall: the settler in ecx, the building's id as the argument; ret 4; rebuilt as ObjectBase::GiveOwnIdTo) */
     obj->GiveOwnIdTo(building->id);
-    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 2, 0, static_cast<int>(building->id), static_cast<int>(flag & 0xFF), 0};
+    game::tasks::CEntityEvent event(2, 0, static_cast<int>(building->id), static_cast<int>(flag & 0xFF), 0);
     void **vtbl = *reinterpret_cast<void ***>(obj);
     ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(obj, &event);
     return 1;

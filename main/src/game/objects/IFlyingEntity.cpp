@@ -43,18 +43,6 @@ namespace game::simulation {
    hex neighbours; the values are read from the game's memory, index -5..5) */
 static inline uintptr_t FlyingStepTable() { return 0x0066E70Cu; }
 
-/* the task record a settler gets from UnloadPassengers (0x18 bytes); the vtable 0x5C2524 is the entity task of the carry code (see
-   CCarrierRole.cpp, a guess: CEntityTask). The first task has type 0x19; the second has type 0x11 and sub-type 0xD. */
-struct PassengerTask {
-    void *vtbl;  /* +0x00 */
-    int type;    /* +0x04 */
-    int sub;     /* +0x08 */
-    int unused;  /* +0x0C: zero */
-    int pos;     /* +0x10: the new position */
-    int tail;    /* +0x14: zero */
-};
-static_assert(sizeof(PassengerTask) == 0x18, "PassengerTask is 0x18 bytes");
-
 /* 0x470230 (thiscall; see IFlyingEntity.hpp) */
 bool IFlyingEntity::AddPassenger(uint32_t id)
 {
@@ -99,8 +87,6 @@ bool IFlyingEntity::AddPassenger(uint32_t id)
    not called. The settler's handler may change the list, so the last element is read again after each pass. */
 void IFlyingEntity::UnloadPassengers()
 {
-    static void *const kTaskVtable = reinterpret_cast<void *>(0x005C2524u);
-
     while (passengers.Size() != 0) {
         const FlyingPassenger entry = passengers.last[-1];
         ObjectBase *settler = CObjectList::Instance()[entry.id];
@@ -118,8 +104,8 @@ void IFlyingEntity::UnloadPassengers()
             uint32_t newPos = (uint32_t)(hi + dy) << 16;
             newPos += (uint32_t)(lo + dx);
 
-            PassengerTask leave = {kTaskVtable, 0x19, 0, 0, (int)newPos, 0};
-            PassengerTask carry = {kTaskVtable, 0x11, 0xD, 0, (int)newPos, 0};
+            game::tasks::CEntityEvent leave(0x19, 0, 0, static_cast<int>(newPos), 0);
+            game::tasks::CEntityEvent carry(0x11, 0xD, 0, static_cast<int>(newPos), 0);
             settler->CallPostEvent(&leave);
             settler->CallPostEvent(&carry);
         }
@@ -140,9 +126,7 @@ void IFlyingEntity::UnloadPassengers()
    record; the trace and the bucket removal read the word +8 again after them, as the original does. */
 void IFlyingEntity::DetachAllObservers()
 {
-    static void *const kRecordVtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
-
-    DetachRecord record = {kRecordVtable, 9, 0, objectId, field25, 0};
+    game::tasks::CEntityEvent record(9, 0, static_cast<int>(objectId), static_cast<int>(field25), 0);
     NotifyObjectIdsSlot20(&objectIdList54, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&record))); /* 0x47A240 */
     NotifyObjectIdsAndClear(&objectIdList54);                                                             /* 0x47A160 */
 
@@ -198,7 +182,6 @@ void game::simulation::IFlyingEntity::DestructBody()
 {
     static void *const kFlyingEntityVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CB9BCu));
     static void *const kAnimatedEntityVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2530u));
-    static void *const kTaskVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
 
     *reinterpret_cast<void **>(this) = kFlyingEntityVtbl;
 
@@ -216,8 +199,8 @@ void game::simulation::IFlyingEntity::DestructBody()
 
     *reinterpret_cast<void **>(this) = kAnimatedEntityVtbl;
 
-    for (DetachRecord *record = taskRecordsBegin; record != taskRecordsEnd; record++)
-        *reinterpret_cast<void **>(record) = kTaskVtbl;
+    for (game::tasks::CEntityEvent *record = taskRecordsBegin; record != taskRecordsEnd; record++)
+        ::new (record) game::tasks::CEntityEvent;
     game_delete(taskRecordsBegin);
     taskRecordsBegin = nullptr;
     taskRecordsEnd = nullptr;

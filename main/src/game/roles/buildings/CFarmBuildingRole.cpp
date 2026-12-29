@@ -101,7 +101,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
         if (slot10 < game::simulation::CPile::kCapacity && SearchCandidate(static_cast<game::simulation::CBuilding *>(obj), 0)) {
             game::simulation::ObjectBase *t = CObjectList::Instance()[targetId];
             t->AddFlag(ObjectFlags::Visible);
-            game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 5, 0, 0, static_cast<int>(candidateValue), candidatePosition};
+            game::tasks::CEntityEvent event(5, 0, 0, static_cast<int>(candidateValue), candidatePosition);
             t->CallPostEvent(&event);
             CallSlot18(static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 1);
             break;
@@ -131,7 +131,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
         game::simulation::CDecoObjects::Instance().MarkKindCells(cellX, cellY, helperResult, 0u);
         pile->AddFlag(ObjectFlags::Visible);
         game::simulation::ObjectBase *t2 = CObjectList::Instance()[targetId];
-        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0, static_cast<int>(helperResult), candidatePosition};
+        game::tasks::CEntityEvent event(6, 0, 0, static_cast<int>(helperResult), candidatePosition);
         t2->CallPostEvent(&event);
         CallSlot18(static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 1);
         break;

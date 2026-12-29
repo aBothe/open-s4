@@ -43,16 +43,6 @@ public:
      * tag 0x3257F151. */
     static void Save(CGroupMgr *group, io::stream::CMemStream *ar);
 
-    /* the task record that DispatchTasks sends to an object (0x18 bytes; the vtable is the task vtable 0x5C2524; type 0x11, sub 0xD) */
-    struct DispatchRecord {
-        void *vtbl;        /* +0x00: 0x005C2524 */
-        int32_t type;      /* +0x04: 0x11 */
-        int32_t sub;       /* +0x08: 0xD */
-        uint32_t flags;    /* +0x0C: the flags argument of DispatchTasks */
-        uint32_t pos;      /* +0x10: the cell of the walk list (zero on the flags path) */
-        uint32_t target;   /* +0x14: (y << 16) + x (zero on the flags path) */
-    };
-
     /* the cell list that 0x474440 fills for the walk (its `this`): the last index at +0x00 (the number of cells less one), the
      * index of the next cell at +0x04 and up to 100 cells from +0x08 (the first one is the start cell) */
     struct CellList {

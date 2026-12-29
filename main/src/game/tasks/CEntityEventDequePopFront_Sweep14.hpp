@@ -6,7 +6,7 @@
 #include "msvc6.h"
 
 namespace msvc6 { template <class T> struct DequeRecord; }
-namespace game::tasks { struct CEntityEvent; }
+namespace game::tasks { class CEntityEvent; }
 
 /* 0x471FA0 (thiscall, one stack argument: the out record; ret 4; returns out) */
 game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEventDequeRecord_PopFrontCopy(msvc6::DequeRecord<game::tasks::CEntityEvent> *self,

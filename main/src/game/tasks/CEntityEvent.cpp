@@ -1,10 +1,9 @@
 /**
  * @file CEntityEvent.cpp
- * @brief CEntityEvent (game/tasks/CEntityEvent.hpp, vtable 0x5C2524): the getter at slot 0
+ * @brief CEntityEvent (game/tasks/CEntityEvent.hpp): the getter at virtual slot 0, the dump at slot 1
  */
 
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "msvc6_stream.h"
 #include "engine/bbsupport/CBBException.hpp"
 #include "msvc6_vector.h"
@@ -16,7 +15,7 @@
 
 namespace game::tasks {
 
-/* 0x40D8A0 (thiscall, no arguments; ret 0; vtable slot 0): the global at 0x62C724 */
+/* 0x40D8A0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x62C724 */
 int32_t CEntityEvent::ReturnGlobal62C724()
 {
     return GAME_VAR(int32_t, 0x0062C724u);
@@ -26,16 +25,16 @@ int32_t CEntityEvent::ReturnGlobal62C724()
 
 int32_t CC_THISCALL S4R_CEntityEvent_ReturnGlobal62C724(game::tasks::CEntityEvent *self)
 {
-    const int32_t result = self->ReturnGlobal62C724();
+    const int32_t result = self->game::tasks::CEntityEvent::ReturnGlobal62C724();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x4723C0 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The vtable is stored, then bit 0 of the flags
-   frees the block with operator delete (0x5AFEF6, cdecl). */
+/* 0x4723C0 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor. The original stores the vptr
+   first; nothing reads it afterwards (the element is dead), so the rebuild does not store it. Bit 0 of the flags frees the block with
+   operator delete (0x5AFEF6, cdecl). */
 game::tasks::CEntityEvent *game::tasks::CEntityEvent::DeletingDestructor(unsigned flags)
 {
-    vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
     if ((flags & 1u) != 0)
         msvc6::OperatorDelete(this);
     return this;
@@ -48,19 +47,11 @@ game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_DeletingDestructor(game:
     return r;
 }
 
-namespace game::tasks {
-
-/* 0x41A220 (thiscall, no arguments; ret 0): the constructor body, the store of the vtable only */
-void CEntityEvent::SetVtableOnly()
-{
-    StoreVtable(this, reinterpret_cast<const void *>(0x005C2524u));
-}
-
-} /* namespace game::tasks */
-
+/* 0x41A220 (thiscall, no arguments; ret 0): the constructor body, the store of the vptr only: the default constructor, placed over
+   the object, writes nothing else */
 void CC_THISCALL S4R_CEntityEvent_SetVtableOnly(game::tasks::CEntityEvent *self)
 {
-    self->SetVtableOnly();
+    ::new (self) game::tasks::CEntityEvent;
     S4R_NO_TAIL_JUMP();
 }
 
@@ -74,7 +65,7 @@ void game::tasks::CEntityEvent::Dump(msvc6::OStream &os)
 
 void CC_THISCALL S4R_CEntityEvent_Dump(game::tasks::CEntityEvent *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->game::tasks::CEntityEvent::Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -83,7 +74,6 @@ namespace game::tasks {
 /* 0x472B10 (thiscall, one stack argument: the stream; ret 4; returns this): the load of one event (see the header) */
 CEntityEvent *CEntityEvent::Read(msvc6::IStream &stream)
 {
-    vtbl = reinterpret_cast<void *>(0x005C2524u);
     unsigned version = 0;
     stream >> &version;
     if (version != 1u) {
@@ -111,13 +101,13 @@ CEntityEvent *CEntityEvent::AssignFields(const CEntityEvent *src)
 }
 
 /* 0x471830 (cdecl, the destination and the source; ret 0; returns the destination): the copy construction, nothing for a null
-   destination (null is returned then). The original's intermediate vtable store (0x5C2224) is not observable and is left out. */
+   destination (null is returned then). The original's intermediate vptr store (0x5C2224) is not observable and is left out. */
 CEntityEvent *CEntityEvent::ConstructCopy(CEntityEvent *dst, const CEntityEvent *src)
 {
     if (dst == nullptr)
         return nullptr;
+    ::new (dst) CEntityEvent;
     dst->AssignFields(src);
-    dst->vtbl = reinterpret_cast<void *>(0x005C2524u);
     return dst;
 }
 
@@ -125,14 +115,13 @@ void CEntityEvent::InsertN(msvc6::Vector<CEntityEvent> &list, CEntityEvent *pos,
 {
     /* 0x471430: VC6 vector<CEntityEvent>::insert; its copy construction slices a derived value to a plain event */
     CEntityEvent event = *value;
-    event.vtbl = ENTITY_EVENT_VTBL;
     list.InsertN(pos, count, &event);
 }
 
 void CEntityEvent::ConstructRange(CEntityEvent *first, CEntityEvent *end)
 {
     for (CEntityEvent *element = first; element != end; ++element)
-        element->vtbl = ENTITY_EVENT_VTBL;
+        ::new (element) CEntityEvent;
 }
 
 } /* namespace game::tasks */

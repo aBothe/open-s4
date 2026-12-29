@@ -20,12 +20,6 @@
 
 namespace {
 
-/* the vtable of CEntityEvent (0x5C2524) */
-void *EntityEventVtable()
-{
-    return reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
-}
-
 } // namespace
 
 game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEventDequeRecord_PopFrontCopy(msvc6::DequeRecord<game::tasks::CEntityEvent> *self,
@@ -35,11 +29,11 @@ game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEventDequeRecord_PopFrontCopy(
     using msvc6::DequeIterator;
 
     /* the original's frame local (ebp-0x24): its unwind action only sets the vtable */
-    CEntityEvent unwindLocal = {};
-    msvc6::UnwindGuard unwindGuard([&] { unwindLocal.SetVtableOnly(); });
+    CEntityEvent unwindLocal;
+    msvc6::UnwindGuard unwindGuard([&] { ::new (&unwindLocal) CEntityEvent; });
 
     if (self->count == 0) {
-        out->vtbl = EntityEventVtable();
+        ::new (out) CEntityEvent;
         out->event = 0;
         out->type = 0;
         out->data0 = 0;
@@ -55,7 +49,7 @@ game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEventDequeRecord_PopFrontCopy(
     const int data2 = element->data2;
 
     self->begin.cur = element + 1; /* one element of 0x18 bytes on */
-    element->vtbl = EntityEventVtable();
+    ::new (element) CEntityEvent;
     self->count -= 1;
 
     if (self->count == 0 || self->begin.cur == self->begin.blockEnd) {
@@ -72,7 +66,7 @@ game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEventDequeRecord_PopFrontCopy(
         }
     }
 
-    out->vtbl = EntityEventVtable();
+    ::new (out) CEntityEvent;
     out->event = typeByte;
     out->type = 0;
     out->data0 = 0;

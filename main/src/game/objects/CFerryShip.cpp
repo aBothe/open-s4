@@ -535,7 +535,6 @@ bool game::simulation::CFerryShip::ObjectCheck(uint32_t id, int32_t cellA, int32
                                         reinterpret_cast<const void *>(kTypeCWheeler), 0);
     if (wheeler != nullptr) {
         game::tasks::CEntityEvent ev;
-        ev.vtbl = ENTITY_EVENT_VTBL;
         ev.event = 0x19;
         ev.type = 0;
         ev.data0 = static_cast<int>(this->id);
@@ -552,7 +551,6 @@ bool game::simulation::CFerryShip::ObjectCheck(uint32_t id, int32_t cellA, int32
     if (settler == nullptr)
         return false;
     game::tasks::CEntityEvent ev;
-    ev.vtbl = ENTITY_EVENT_VTBL;
     ev.event = 0x19;
     ev.type = 0;
     ev.data0 = 0;
@@ -737,7 +735,6 @@ void game::simulation::CFerryShip::ApplyEntries()
             continue;
 
         game::tasks::CEntityEvent ev;
-        ev.vtbl = ENTITY_EVENT_VTBL;
         ev.event = 7;
         ev.type = 0;
         ev.data0 = static_cast<int>(this->id);
@@ -781,7 +778,6 @@ void game::simulation::CFerryShip::EraseEntry(uint32_t key)
         game::tasks::CEntityEvent event;
         uint32_t beyondEvent[3];
     } frame{};
-    frame.event.vtbl = ENTITY_EVENT_VTBL;
     frame.event.event = 0x11;
     frame.event.type = 0xD;
     frame.event.data0 = 0;
@@ -943,7 +939,6 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
             CallNotifyObjectReleased(entry->objectId);
         } else {
             game::tasks::CEntityEvent ev;
-            ev.vtbl = ENTITY_EVENT_VTBL;
             ev.event = 7;
             ev.type = 0;
             ev.data0 = static_cast<int>(this->id);
@@ -1020,7 +1015,6 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
     int32_t y = static_cast<int32_t>(pickedPacked) >> 16;
 
     game::tasks::CEntityEvent ev;
-    ev.vtbl = ENTITY_EVENT_VTBL;
     ev.event = 0x18;
     ev.type = 0;
     ev.data0 = static_cast<int>(this->id);
@@ -1048,7 +1042,6 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
 
     const uint32_t packedCell = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
     game::tasks::CEntityEvent frame;
-    frame.vtbl = ENTITY_EVENT_VTBL;
     frame.event = 0x11;
     frame.type = 0xD;
     frame.data0 = 0;

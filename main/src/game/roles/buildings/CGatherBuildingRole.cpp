@@ -179,7 +179,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
         const int32_t flagWidth = game::map::Landscape::Get().Size();
         uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
         cellFlags[(candidatePosition >> 16) * flagWidth + (candidatePosition & 0xFFFF)] |= 0x20;
-        game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, candidateValue == 0 ? 6 : 5, 0, 0, static_cast<int>(candidateValue), candidatePosition};
+        game::tasks::CEntityEvent event(candidateValue == 0 ? 6 : 5, 0, 0, static_cast<int>(candidateValue), candidatePosition);
         target->CallPostEvent(&event);
         break;
     }
