@@ -12,7 +12,6 @@
 #include "engine/IEventEngine.hpp"
 #include "game/net/CGameHost.hpp"
 #include "game/net/CNetGame.hpp"
-#include "game/net/CNet_Event.hpp"
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
 #include "game/net/CSimpleNet.hpp"
@@ -243,7 +242,6 @@ bool CGameHost::Poll()
                 ev.player  = 0;
                 ev.logic18 = 0;
                 ev.logic1c = 0;
-                ev.vtable  = reinterpret_cast<const void *>(static_cast<uintptr_t>(game::net::CNet_Event::kVtable));
                 ev.extra   = target;
                 uint8_t buf[0x22];
                 *reinterpret_cast<uint16_t *>(buf) = 0x40F;

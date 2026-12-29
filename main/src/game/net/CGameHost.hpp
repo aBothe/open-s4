@@ -65,7 +65,7 @@ public:
     struct QueueNode {
         QueueNode *next;     /* +0x00 */
         QueueNode *prev;     /* +0x04 */
-        unsigned char event[0x20]; /* +0x08: a copy of the whole CEvn_Logic (0x57C0B0), with the vtable 0x603F70 */
+        unsigned char event[0x20]; /* +0x08: a copy of the whole CEvn_Logic (0x57C0B0), with the logic event vtable */
     };
     QueueNode      *queueSentinel; /* +0x11C */
     uint32_t        queueCount;    /* +0x120 */

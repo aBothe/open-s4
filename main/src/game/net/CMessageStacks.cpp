@@ -10,7 +10,6 @@
 #include "util/Ftol.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CMessageStacks.hpp"
-#include "game/net/CNet_Event.hpp"
 #include "Win32Imports.h"
 using engine::CEvn_Logic;
 using game::net::CMessageStack;
@@ -168,7 +167,7 @@ CMessageStack *CMessageStacks::Stack(int channel, int player)
  * loop stops there) gives its front event through CMessageStack::PopFront (0x57D5E0) into a local buffer of
  * 0x20 bytes. The copy: +4 to +0x17 (four dwords and the four bytes at +0x14), +0x18 (dword), +0x1C (word), +0x1F (byte) come
  * from the local; the player byte +0x1E is the player index + 1; +0x1D is not written. When no stack has a count, the event is the
- * empty one: vtable 0x603F70, type, wParam, lParam, extra, handled, logic18, logic1c and player are 0. The original also reads the
+ * empty one: logic event vtable, type, wParam, lParam, extra, handled, logic18, logic1c and player are 0. The original also reads the
  * event engine's handle chain (0xA32A10) and writes it into +0x10, and the zero store that follows replaces it: the read is not
  * made here. */
 engine::CEvn_Logic *CMessageStacks::FrontOfFirstBusyStack(engine::CEvn_Logic *out)
@@ -184,7 +183,7 @@ engine::CEvn_Logic *CMessageStacks::FrontOfFirstBusyStack(engine::CEvn_Logic *ou
         }
     }
     if (found == nullptr) {
-        out->vtable  = reinterpret_cast<const void *>(static_cast<uintptr_t>(game::net::CNet_Event::kVtable));
+        out->vtable  = CEvn_Logic_vftable;
         out->type    = 0;
         out->wParam  = 0;
         out->lParam  = 0;
@@ -203,7 +202,7 @@ engine::CEvn_Logic *CMessageStacks::FrontOfFirstBusyStack(engine::CEvn_Logic *ou
     __builtin_memcpy(d + 0x1C, local + 0x1C, 2);
     d[0x1E] = static_cast<uint8_t>(index + 1);
     d[0x1F] = local[0x1F];
-    out->vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(game::net::CNet_Event::kVtable));
+    out->vtable = CEvn_Logic_vftable;
     return out;
 }
 

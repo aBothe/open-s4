@@ -96,7 +96,6 @@
 #include "game/tasks/CTaskEntryList.hpp"
 #include "game/ai/ObjectKindSectorKey.hpp"
 #include "game/map/NeighbourWalk.hpp"
-#include "game/net/CNet_Event.hpp"
 #include "io/IFSNode.hpp"
 #include "config/TStaticConfigIntArray.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -5163,7 +5162,6 @@ static const hooks::Hook kHooks[] = {
     {0x004F2450, {0x51, 0x8B, 0x54, 0x24, 0x08}, (void *)S4R_CRandomMaps_ParseMapName, "CRandomMaps::ParseMapName (vtable slot 9; 0x4F2450; stdcall ret 8)"},
     {0x00574270, {0x56, 0x8B, 0xF1, 0xE8, 0x98}, (void *)S4R_CGameHost_DeletingDestructor, "CGameHost::DeletingDestructor (vtable slot 0; 0x574270)"},
     {0x00574290, {0x8B, 0x41, 0x04, 0xC7, 0x80}, (void *)S4R_CGameHost_InstallHandlerTable, "CGameHost::InstallHandlerTable (vtable slot 1; 0x574290)"},
-    {0x00574F00, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, (void *)S4R_CNet_Event_DeletingDestructor, "CNet_Event::DeletingDestructor (vtable slot 2; 0x574F00)"},
     {0x0057F520, {0x81, 0xEC, 0xB0, 0x01, 0x00}, (void *)S4R_CSimpleNet_CollectLocalAddresses, "CSimpleNet::CollectLocalAddresses (vtable slot 24; 0x57F520)"},
     {0x0057F760, {0x83, 0xEC, 0x1C, 0x55, 0x56}, (void *)S4R_CSimpleNet_OpenSockets, "CSimpleNet::OpenSockets (vtable slot 25; 0x57F760)"},
     {0x004E0050, {0x81, 0xEC, 0x00, 0x09, 0x00}, (void *)S4R_CCDDrive_FindOnDrive, "CCDDrive::FindOnDrive (vtable slot 2; 0x4E0050)"},
@@ -6033,7 +6031,6 @@ static const hooks::Hook kHooks[] = {
     {0x00507EB0, {0x8B, 0xC1, 0x66, 0x8B, 0x4C}, (void *)S4R_CAITaskForceMember_Construct, "game::ai::taskforce::CAITaskForceMember::Construct (0x507EB0; thiscall; ret 4)"},
     {0x0051EDD0, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_TileLinks_TouchLinks, "game::map::TileLinks::TouchLinks no-op (0x51EDD0; cdecl; plain ret)"},
     {0x00526480, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ShipRegistry_PackedDistance, "CShipRegistryLeaves::PackedDistance (0x526480; cdecl; two arguments; ret 0; already in CShipRegistryLeaves.cpp; hook missing from dllmain)"},
-    {0x00574EF0, {0xC7, 0x01, 0x70, 0x3F, 0x60}, (void *)S4R_CNet_Event_DestructBody, "game::net::CNet_Event::DestructBody (0x574EF0; thiscall; plain ret)"},
     {0x0057C710, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_CNetGame_DtorBody, "game::net::CNetGame::DtorBody (0x57C710; thiscall; plain ret)"},
     {0x005806B0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CSimpleNet_EraseNodeOut, "game::net::CSimpleNet::EraseNode with out pointer (0x5806B0; thiscall; two stack arguments; ret 8)"},
     {0x00580700, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CSimpleNet_EraseNodeOut, "game::net::CSimpleNet::EraseNode with out pointer (0x580700; thiscall; two stack arguments; ret 8)"},

@@ -78,7 +78,7 @@ struct CEvn_Logic : CEvn_Event {
      * VectorDeletingDestructor), as the original does. */
     static void ConstructDefault(CEvn_Logic *self);
     /* 0x57C0B0 (cdecl, two stack arguments: dst, src; plain ret; returns dst): copies the event src into dst (+4 to +0x17, +0x18,
-     * +0x1C, the player byte +0x1E and the byte +0x1F; the unnamed byte +0x1D is not copied), then dst gets the vtable 0x603F70.
+     * +0x1C, the player byte +0x1E and the byte +0x1F; the unnamed byte +0x1D is not copied), then dst gets the logic event vtable.
      * A null dst returns at once; a null src faults, as the original does. */
     static void *CopyTo(void *dst, const void *src);
     /* 0x402FE0 (vtable slot 2 of 0x5DC46C; thiscall, one stack argument; ret 4): the scalar deleting destructor when flags bit 2
@@ -118,7 +118,7 @@ inline void *engine::CEvn_Logic::CopyTo(void *dst, const void *src)
     __builtin_memcpy(d + 0x1C, s + 0x1C, 2);    /* logic1c */
     d[0x1E] = s[0x1E];                          /* player */
     d[0x1F] = s[0x1F];
-    *reinterpret_cast<const void **>(d) = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F70u));
+    *reinterpret_cast<const void **>(d) = IAT_PTR(0x005C10ACu);
     return dst;
 }
 #define GetEvnInterfaceVersion        ((int (CC_STDCALL *)(void))IAT_PTR(0x005C1098u))

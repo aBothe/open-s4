@@ -13,7 +13,6 @@
 #include "engine/IEventEngine.hpp"
 #include "game/net/CMessageStack.hpp"
 #include "game/net/SMsgNode.hpp"
-#include "game/net/CNet_Event.hpp"
 #include "Win32Imports.h"
 using game::net::CMessageStack;
 using game::net::SMsgNode;
@@ -170,9 +169,9 @@ CMessageStack *CC_THISCALL S4R_CMessageStack_ScalarDeleting(CMessageStack *self,
 void CC_THISCALL S4R_CMessageStack_DestructBody(CMessageStack *self) { self->DestructBody(); }
 
 /* 0x57D5E0 (thiscall, one stack argument: out; ret 4; returns out). The first node's event (node + 8) is copied into a local event
- * (+4 to +0x13, the bytes +0x14..+0x17, +0x18, +0x1C, +0x1E and +0x1F; the vtable 0x603F70), then the node is unlinked, its event
+ * (+4 to +0x13, the bytes +0x14..+0x17, +0x18, +0x1C, +0x1E and +0x1F; the logic event vtable), then the node is unlinked, its event
  * gets slot 2 with flag 0, the node is deleted and the count goes down. out is copy-constructed from the local (the imported
- * CEvn_Event copy constructor), then gets +0x18, +0x1C, +0x1E, +0x1F and the vtable 0x603F70. The iterator step 0x57DAF0 of the
+ * CEvn_Event copy constructor), then gets +0x18, +0x1C, +0x1E, +0x1F and the logic event vtable. The iterator step 0x57DAF0 of the
  * list is inline here. The EH frame (cleanup of the local) is not reproduced. */
 engine::CEvn_Logic *CMessageStack::PopFront(engine::CEvn_Logic *out)
 {
@@ -184,7 +183,7 @@ engine::CEvn_Logic *CMessageStack::PopFront(engine::CEvn_Logic *out)
     __builtin_memcpy(local + 0x1C, payload + 0x1C, 2);
     local[0x1E] = payload[0x1E];
     local[0x1F] = payload[0x1F];
-    *reinterpret_cast<uint32_t *>(local) = game::net::CNet_Event::kVtable;
+    *reinterpret_cast<const void **>(local) = CEvn_Logic_vftable;
 
     node->prev->next = node->next;
     node->next->prev = node->prev;
@@ -198,7 +197,7 @@ engine::CEvn_Logic *CMessageStack::PopFront(engine::CEvn_Logic *out)
     __builtin_memcpy(d + 0x1C, local + 0x1C, 2);
     d[0x1E] = local[0x1E];
     d[0x1F] = local[0x1F];
-    *reinterpret_cast<uint32_t *>(d) = game::net::CNet_Event::kVtable;
+    *reinterpret_cast<const void **>(d) = CEvn_Logic_vftable;
     return out;
 }
 

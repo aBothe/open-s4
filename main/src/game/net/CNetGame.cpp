@@ -11,7 +11,6 @@
 #include "engine/IEventEngine.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/net/CGameHost.hpp"
-#include "game/net/CNet_Event.hpp"
 #include "game/net/CMessageStacks.hpp"
 #include "game/CPlayerManager.hpp"
 #include "util/CTraceRing.hpp"
@@ -25,7 +24,7 @@ using msvc6::MsvcString;
 /* 0x4CA690 (ret 8) */
 MsvcString *CNetGame::AddressText(MsvcString *out, unsigned addr) { return host->AddressText(out, addr); }
 
-/* 0x57CA90 (ret 8): the event goes to the host as a network event (the vtable 0x603F70 of CNet_Event) */
+/* 0x57CA90 (ret 8): the event goes to the host as a network event (a logic event) */
 void CNetGame::SendTo(CEvn_Event *ev, uint8_t mask)
 {
     CEvn_Logic *src = (CEvn_Logic *)ev;
@@ -34,13 +33,12 @@ void CNetGame::SendTo(CEvn_Event *ev, uint8_t mask)
     net.extra   = src->extra; /* copied, not taken from the event engine as a new event does */
     net.logic18 = src->logic18;
     net.logic1c = src->logic1c;
-    net.vtable  = (const void *)game::net::CNet_Event::kVtable;
     host->SendAsyncMessage(&net, mask);
 }
 
 /* 0x57C880 (thiscall, four stack arguments; ret 0x10): the message is traced into the sync ring (format 0x664980: type, player,
  * wParam, lParam). A player whose record is not active gets nothing, unless the type is 0xFA2. Otherwise a CEvn_Logic-shaped
- * event with the vtable 0x603F70 (CNet_Event), the player byte and the lParam goes to the host's queue (0x57A050, thiscall with
+ * event with the logic event vtable, the player byte and the lParam goes to the host's queue (0x57A050, thiscall with
  * the event as one stack argument, ret 4). The result is the eax of the original: (eax & ~0xFF) | 1 on every path, where eax is
  * the queue's result when the message is sent, and the player index times 48 when it is not. The SEH frame of the original
  * holds only the old fs:[0] and the state word (set to 0 before the event is built); the frame is not reproduced. */
@@ -59,7 +57,6 @@ uint32_t CNetGame::SendNetMessage(uint32_t type, uint32_t wParam, uint32_t lPara
 
     engine::CEvn_Logic ev(type, wParam, static_cast<uint8_t>(player));
     ev.lParam = lParam;
-    ev.vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(game::net::CNet_Event::kVtable));
     const uint32_t queued = host->QueueEvent(&ev);
     return (queued & 0xFFFFFF00u) | 1u;
 }
@@ -67,7 +64,7 @@ uint32_t CNetGame::SendNetMessage(uint32_t type, uint32_t wParam, uint32_t lPara
 /* 0x57C980 (thiscall, one stack argument: the event, a CEvn_Logic; ret 4; returns eax). The trace (0x664980: type, player, wParam,
  * lParam) is written first, always. A player whose record is not active gets nothing, unless the type is 0xFA2 (the skip path returns
  * the event pointer in eax). Otherwise the event is copied field by field (not with the constructor: the handled byte is 0, the vtable
- * is 0x603F70) and queued on the host (CGameHost::QueueEvent). The result is (value & ~0xFF) | 1. The original's copy has one dead dword
+ * is the logic event one) and queued on the host (CGameHost::QueueEvent). The result is (value & ~0xFF) | 1. The original's copy has one dead dword
  * past the event (frame slot); its SEH frame only cleans up and is not reproduced. */
 uint32_t CNetGame::Send(engine::CEvn_Event *evBase)
 {
@@ -84,7 +81,6 @@ uint32_t CNetGame::Send(engine::CEvn_Event *evBase)
         return (static_cast<uint32_t>(reinterpret_cast<uintptr_t>(ev)) & 0xFFFFFF00u) | 1u;
 
     engine::CEvn_Logic copy(ev->type, ev->wParam, ev->player);
-    copy.vtable  = reinterpret_cast<const void *>(static_cast<uintptr_t>(game::net::CNet_Event::kVtable));
     copy.lParam  = ev->lParam;
     copy.extra   = ev->extra;
     copy.logic18 = ev->logic18;

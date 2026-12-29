@@ -35,7 +35,7 @@ public:
     msvc6::MsvcString *AddressText(msvc6::MsvcString *out, unsigned addr); /* 0x4ca690 (ret 8) */
     void        SendTo(engine::CEvn_Event *ev, uint8_t mask);        /* 0x57ca90 (ret 8): to the players of the mask */
     /* 0x57C880 (thiscall, four stack arguments: the message type, wParam, lParam and the player; ret 0x10; returns eax): traces
-     * the message (0x664980), then, when the player is active or the type is 0xFA2, queues a CNet_Event (vtable 0x603F70) on the
+     * the message (0x664980), then, when the player is active or the type is 0xFA2, queues a logic event on the
      * host (0x57A050). The callers ignore the result; the eax is kept as the original leaves it. */
     uint32_t    SendNetMessage(uint32_t type, uint32_t wParam, uint32_t lParam, uint32_t player);
     /* 0x57C710 (thiscall, no stack argument; plain ret): the destructor body, see the destructor */
