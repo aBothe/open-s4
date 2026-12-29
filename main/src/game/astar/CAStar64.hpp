@@ -10,6 +10,7 @@
 #ifndef S4R_CASTAR64_HPP
 #define S4R_CASTAR64_HPP
 
+#include "game/astar/WindowSearchState.hpp"
 #include "game/astar/PathSearchState.hpp"
 #include "game/map/Landscape.hpp"
 #include "msvc6.h"
@@ -59,9 +60,9 @@ public:
     static unsigned &GoalCell() { return reinterpret_cast<unsigned &>(::game::astar::PathSearchState::Instance().goalCell); }
     static int &WindowBase() { return reinterpret_cast<int &>(::game::astar::PathSearchState::Instance().windowBase); }
     static uint32_t *VisitedBits() { return ::game::astar::PathSearchState::Instance().visitedBits; }
-    static unsigned &StartCell() { return *reinterpret_cast<unsigned *>(0x008179E4u); }
-    static uint32_t *Records() { return reinterpret_cast<uint32_t *>(0x008179E8u); }
-    static util::MinHeap &Open() { return *reinterpret_cast<util::MinHeap *>(0x008079E0u); }
+    static unsigned &StartCell() { return ::game::astar::WindowSearchState::Instance().startCell; }
+    static uint32_t *Records() { return ::game::astar::WindowSearchState::Instance().records; }
+    static util::MinHeap &Open() { return reinterpret_cast<util::MinHeap &>(::game::astar::WindowSearchState::Instance().open); }
     /* 0x5194A0 (cdecl, no arguments, ret 0): empties the open list: its count (+0) and the key of the sentinel (+4) become 0. Static. */
     static void ResetOpen();
 

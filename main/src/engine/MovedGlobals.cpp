@@ -248,6 +248,7 @@ static const struct {
     {0x00807070u, 0x208u, "AI task force list"},
     {0x0080727Cu, 0x4u, "AI task force list"},
     {0x00807380u, 0x33Cu, "AI watch towers"},
+    {0x008079D8u, 0x18010u, "window search state"},
     {0x007B872Eu, 0x1u, "menu state statics"},
     {0x007B8730u, 0x8u, "menu state statics"},
     {0x007B873Au, 0x1u, "menu state statics"},
