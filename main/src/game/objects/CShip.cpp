@@ -43,7 +43,7 @@ namespace game::simulation {
 /* the ship's vtable (CShip) and the one int of the save at +0xA4 */
 #define SHIP_VTBL                 ((void *)0x005CA4E4u)
 
-CShip::~CShip() noexcept(false)
+void CShip::DestroyShip() noexcept(false)
 {
     DestroyBase(); /* 0x469250 */
 }
@@ -222,13 +222,13 @@ void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, msvc6::OStream *
 
 void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self)
 {
-    self->~CShip();
+    self->DestroyShip();
     S4R_NO_TAIL_JUMP();
 }
 
 game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CShip *self, int flags)
 {
-    self->~CShip();
+    self->DestroyShip();
     if (flags & 1) {
         operator delete(self);
     }
@@ -389,7 +389,7 @@ void game::simulation::CShip::MoveToNeighbour(uint32_t arg)
         TurnToHeading(dir);
     pos = game::map::MapPosition(target);
     stepRemaining = 0xFF;
-    game::movement::WalkRegistry::UpdateRegistration(hdr, oldPos);
+    game::movement::WalkRegistry::UpdateRegistration(Properties(), oldPos);
     flags64 = static_cast<uint8_t>(arg);
 }
 

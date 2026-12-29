@@ -67,7 +67,7 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
                         int id, uint8_t imageFrameArg, uint8_t byte49Arg, uint16_t word4CArg, uint16_t word4EArg)
 {
     ObjectBase::Construct(id);
-    vtbl = CPILE_VTBL;
+    StoreExeVtable(CPILE_VTBL);
     byte24 = 0;
     byte25 = 0;
     word26 = 0;
@@ -178,7 +178,7 @@ CPile *CPile::ConstructForLoad(msvc6::IStream &stream)
     roleOwned = 0;
     role = 0;
     subRecord.Load(stream);
-    vtbl = CPILE_VTBL;
+    StoreExeVtable(CPILE_VTBL);
 
     unsigned version = 0;
     stream >> (&version);
@@ -228,11 +228,11 @@ CPile *CPile::ConstructForLoad(msvc6::IStream &stream)
    freed; then ObjectBase::Destruct. No sub-object destructor runs: the original has none at +0x5C. */
 void CPile::Destruct()
 {
-    vtbl = CPILE_VTBL;
+    StoreExeVtable(CPILE_VTBL);
     if (roleOwned != 0 && role != 0)
         role->CallScalarDeleting(1);
 
-    vtbl = ANIMATED_ENTITY_VTBL;
+    StoreExeVtable(ANIMATED_ENTITY_VTBL);
     uint8_t *record = (uint8_t *)eventsBegin;
     uint8_t *end = (uint8_t *)eventsEnd;
     for (; record != end; record += 0x18)

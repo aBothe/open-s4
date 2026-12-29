@@ -9,7 +9,6 @@
  * game/objects/CTree.cpp - the class word (0x412C30), the scalar deleting destructor (0x412C40) and the destructor helper (0x412C60)
  * of CTree (CTree.hpp).
  */
-#include "UnwindGuard.hpp"
 #include "s4.h"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CTree.hpp"
@@ -26,7 +25,17 @@
 
 namespace game::simulation {
 
-#define TREE_VTBL        ((void *)0x005C2E44u)                 /* CTree */
+int CTree::SaveClassId() { return ClassWord(); }
+void CTree::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+DrawRecord *CTree::UpdateImage() { return StepAndDraw(); }
+unsigned CTree::ApplyHealing(int amount) { return static_cast<unsigned>(ReturnOne(amount)); }
+void CTree::ApplyDamage(int amount) { AdvanceStage(amount); }
+void CTree::EntitySlot9(int value) { ForwardStep(value); }
+unsigned CTree::EntitySlot15() { return static_cast<unsigned>(ReturnTwentyTwo()); }
+int32_t CTree::EntitySlot28(int32_t value) { return ResolveWord0C(value); }
+void CTree::TickLogic() { LogicUpdate(); }
+void CTree::operator delete(void *block) { CDecoObjects::FreeBlock(block); }
+
 
 /* 0x412C30 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CTree::ClassWord()
@@ -34,51 +43,35 @@ int CTree::ClassWord()
     return SlotZeroWord();
 }
 
-/* 0x412C60 (thiscall, no arguments; ret 0): the vtable store, then the decorative interface's destructor (0x40D800, a jump) */
-void CTree::Destruct()
-{
-    vtbl = TREE_VTBL;
-    /* the decorative objects share one destructor body (CDecoObject::DestructInterface); the layout of CTree is the same */
-    reinterpret_cast<CDecoObject *>(this)->DestructInterface();
-}
-
 /* 0x412C70 (thiscall, four arguments: the source object, the new id, x, y; ret 0x10): the constructor of a tree. See CTree.hpp.
    The frame has one unwind action: after the interface constructor it destructs that base. */
-CTree *CTree::Construct(const CDecoObject *source, int id, int x, int y)
+CTree::CTree(const CDecoObject *source, int id, int x, int y)
+    : SequencedDecoObject(reinterpret_cast<const uint8_t *>(source), id, x, y)
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    deco->InterfaceConstruct(reinterpret_cast<const uint8_t *>(source), id, x, y);
-    msvc6::UnwindGuard base([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1C10 */
-    vtbl = TREE_VTBL;
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
-    deco->stage = 3;
+    growthCounter = 0;
+    this->stage = 3;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, this->type);
-    deco->graphicsJob = (uint16_t)(job + deco->stage);
-    deco->frameCount = source->frameCount;
-    deco->animationFrame = source->animationFrame;
-    deco->playingForward = 1;
-    base.Dismiss();
-    return this;
-}
-
-/* 0x412C40 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
-CTree *CTree::ScalarDeleting(unsigned flags)
-{
-    Destruct();
-    if ((flags & 1) != 0)
-        CDecoObjects::FreeBlock(this);
-    return this;
+    this->graphicsJob = (uint16_t)(job + this->stage);
+    this->frameCount = source->frameCount;
+    this->animationFrame = source->animationFrame;
+    this->playingForward = 1;
 }
 
 }
 
 int CC_THISCALL S4R_CTree_ClassWord(game::simulation::CTree *self) { return self->ClassWord(); }
-game::simulation::CTree *CC_THISCALL S4R_CTree_ScalarDeleting(game::simulation::CTree *self, unsigned flags) { return self->ScalarDeleting(flags); }
-void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self) { self->Destruct(); }
+game::simulation::CTree *CC_THISCALL S4R_CTree_ScalarDeleting(game::simulation::CTree *self, unsigned flags)
+{
+    self->CTree::~CTree();
+    if ((flags & 1) != 0)
+        game::simulation::CTree::operator delete(self);
+    return self;
+}
+void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self) { self->CTree::~CTree(); S4R_NO_TAIL_JUMP(); }
 game::simulation::CTree *CC_THISCALL S4R_CTree_Construct(game::simulation::CTree *self, const game::simulation::CDecoObject *source, int id, int x, int y)
 {
-    return self->Construct(source, id, x, y);
+    return ::new (static_cast<void *>(self)) game::simulation::CTree(source, id, x, y);
 }
 
 /* 0x413280 (thiscall, no arguments; ret 0; virtual slot 15): the constant 22 */
@@ -98,14 +91,13 @@ int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self)
    CDecoObject (the same layout): buildOver at +0x44, stage at +0x49; the word at +0x0C is the one LookupWord0C falls back to. */
 int32_t game::simulation::CTree::ResolveWord0C(int32_t flag)
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
     const int32_t objectType = this->type;
-    const int32_t found = deco->LookupWord0C((flag & 0xFF) != 0);
+    const int32_t found = this->LookupWord0C((flag & 0xFF) != 0);
     if (found == objectType)
         return found;
-    if (static_cast<uint8_t>(deco->buildOver) != 0)
+    if (static_cast<uint8_t>(this->buildOver) != 0)
         return found;
-    if (deco->stage == 1)
+    if (this->stage == 1)
         return objectType;
     return 0;
 }
@@ -138,21 +130,20 @@ int32_t CC_THISCALL S4R_CTree_ReturnOne(game::simulation::CTree *self, int32_t u
 void game::simulation::CTree::AdvanceStage(int32_t unused)
 {
     (void)unused;
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    if (deco->stage == 3) {
+    if (this->stage == 3) {
         const unsigned cell = CellIndex();
         game::map::Landscape::Get().LevelBytes()[cell] = 0;
     }
     const uint32_t sequence = this->type;
-    deco->stage = (uint8_t)(deco->stage + 1);
-    deco->animationFrame = 0;
+    this->stage = (uint8_t)(this->stage + 1);
+    this->animationFrame = 0;
     const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)sequence);
-    deco->graphicsJob = (uint16_t)(job + deco->stage);
-    const uint32_t frame = (job + deco->stage) & 0xFFFF;
-    deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), frame);
-    if (deco->stage == 4)
-        RegisterForLogicUpdate((int)deco->frameCount - 1);
-    if (deco->stage == 9)
+    this->graphicsJob = (uint16_t)(job + this->stage);
+    const uint32_t frame = (job + this->stage) & 0xFFFF;
+    this->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), frame);
+    if (this->stage == 4)
+        RegisterForLogicUpdate((int)this->frameCount - 1);
+    if (this->stage == 9)
         RegisterForLogicUpdate(0x1F);
 }
 
@@ -168,26 +159,11 @@ void CC_THISCALL S4R_CTree_AdvanceStage(game::simulation::CTree *self, int32_t u
    0x412FA6). */
 game::simulation::DrawRecord *game::simulation::CTree::StepAndDraw()
 {
-    CDecoObject &deco = *reinterpret_cast<CDecoObject *>(this);
-    deco.AdvanceAnimation(deco.stage != 10);
-    return deco.DrawImage(deco.stage == 3 ? static_cast<uint8_t>(kind) : 0x10, deco.animationFrame, 1);
+    this->AdvanceAnimation(this->stage != 10);
+    return this->DrawImage(this->stage == 3 ? static_cast<uint8_t>(kind) : 0x10, this->animationFrame, 1);
 }
 
 namespace {
-
-/* the dword at +0x4C (the header has a word there; the original reads and writes a dword) */
-int32_t &Counter4C(void *obj)
-{
-    return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
-}
-
-/* adds to the counter at +0x4C (unsigned add, as the original) and returns the new value for the signed compares */
-int32_t AddCounter4C(void *obj, uint32_t add)
-{
-    int32_t &counter = Counter4C(obj);
-    counter = static_cast<int32_t>(static_cast<uint32_t>(counter) + add);
-    return counter;
-}
 
 /* the view object at 0x66063C (CFogging): its virtual slot 8 (+0x20) with (x, y); the bool is in al (callee cleans) */
 bool FogCellTest(int32_t x, int32_t y)
@@ -205,33 +181,27 @@ util::CRandom &GameRandom()
 
 /* 0x412B40 (thiscall, five stack arguments: x, y, word0C, id, flag; ret 0x14; returns this): see CTree.hpp. The raw flag byte goes
    to +0x49 (the callers pass 3 or 0). Unlike the plant, no flag bit and no byte4B are set. */
-game::simulation::CTree *game::simulation::CTree::ConstructPlaced(int x, int y, int word0C, int id, int flag)
+game::simulation::CTree::CTree(int x, int y, int word0C, int id, int flag)
+    : SequencedDecoObject(x, y, word0C, id, static_cast<uint8_t>(flag != 0 ? 1 : 0))
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    deco->ConstructBase(x, y, word0C, id, static_cast<uint8_t>(flag != 0 ? 1 : 0));
-
-    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1BF0 */
-    vtbl = TREE_VTBL;
-    deco->playingForward = 1;
-    deco->stage = static_cast<uint8_t>(flag);
+    this->playingForward = 1;
+    this->stage = static_cast<uint8_t>(flag);
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, static_cast<int>(type));
-    deco->graphicsJob = static_cast<uint16_t>(job + deco->stage);
-    deco->frameCount = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob));
-    Counter4C(this) = 0;
-    if (static_cast<uint8_t>(deco->buildOver) == 0) {
+    this->graphicsJob = static_cast<uint16_t>(job + this->stage);
+    this->frameCount = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), this->graphicsJob));
+    growthCounter = 0;
+    if (static_cast<uint8_t>(this->buildOver) == 0) {
         RegisterForLogicUpdate(0x1F);
     } else {
         const uint32_t seed = GameRandom().Step();
-        deco->animationFrame = static_cast<uint8_t>((seed >> 16) % deco->frameCount);
+        this->animationFrame = static_cast<uint8_t>((seed >> 16) % this->frameCount);
     }
-    onThrow.Dismiss();
-    return this;
 }
 
 game::simulation::CTree *CC_THISCALL S4R_CTree_ConstructPlaced(game::simulation::CTree *self, int x, int y, int word0C, int id, int flag)
 {
-    game::simulation::CTree *result = self->ConstructPlaced(x, y, word0C, id, flag);
+    game::simulation::CTree *result = ::new (static_cast<void *>(self)) game::simulation::CTree(x, y, word0C, id, flag);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x14 of this function */
     return result;
 }
@@ -241,18 +211,17 @@ game::simulation::CTree *CC_THISCALL S4R_CTree_ConstructPlaced(game::simulation:
    state 4 returns after the sound. */
 void game::simulation::CTree::LogicUpdate()
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    const uint8_t state = deco->stage;
+    const uint8_t state = this->stage;
     switch (state) {
     case 0:
     case 1:
     case 2:
-        if (AddCounter4C(this, 1u) >= 0x28) {
-            Counter4C(this) = 0;
+        if (AddToCounter(growthCounter, 1u) >= 0x28) {
+            growthCounter = 0;
             const uint8_t next = static_cast<uint8_t>(state + 1);
-            deco->stage = next;
+            this->stage = next;
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
-            deco->graphicsJob = (uint16_t)(job + next);
+            this->graphicsJob = (uint16_t)(job + next);
             if (next == 3) {
                 /* the cell's level byte becomes 0x71 (x plus y times the map size), then the cell marks */
                 const game::map::Landscape land = game::map::Landscape::Get();
@@ -264,34 +233,34 @@ void game::simulation::CTree::LogicUpdate()
         break;
     case 4: {
         const uint8_t next = static_cast<uint8_t>(state + 1);
-        deco->stage = next;
-        Counter4C(this) = 0;
-        deco->animationFrame = 0;
+        this->stage = next;
+        growthCounter = 0;
+        this->animationFrame = 0;
         const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
-        deco->graphicsJob = (uint16_t)(job + next);
-        deco->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob);
+        this->graphicsJob = (uint16_t)(job + next);
+        this->frameCount = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), this->graphicsJob);
         if (FogCellTest(pos.X(), pos.Y()))
             S4R_CSoundManager_PlaySoundFXAt(resources::CSoundManager::Current(), 0x60, pos.X(), pos.Y(), 0);
         return;
     }
     case 9:
-        if (AddCounter4C(this, 1u) >= 2) {
+        if (AddToCounter(growthCounter, 1u) >= 2) {
             const uint8_t next = static_cast<uint8_t>(state + 1);
-            Counter4C(this) = 0;
-            deco->animationFrame = 0;
-            deco->stage = next;
+            growthCounter = 0;
+            this->animationFrame = 0;
+            this->stage = next;
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
-            deco->frameCount = 1;
-            deco->graphicsJob = (uint16_t)(job + next);
+            this->frameCount = 1;
+            this->graphicsJob = (uint16_t)(job + next);
         }
         break;
     case 10:
-        if (AddCounter4C(this, 1u) >= 2) {
-            deco->animationFrame = static_cast<uint8_t>(deco->animationFrame + 1);
-            Counter4C(this) = 0;
-            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob);
+        if (AddToCounter(growthCounter, 1u) >= 2) {
+            this->animationFrame = static_cast<uint8_t>(this->animationFrame + 1);
+            growthCounter = 0;
+            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), this->graphicsJob);
             const int32_t limit = static_cast<int32_t>(frames) - 1;
-            if (static_cast<int32_t>(deco->animationFrame) > limit) {
+            if (static_cast<int32_t>(this->animationFrame) > limit) {
                 /* the object is removed: the deco manager's removal (0x40EA10, thiscall, the id) */
                 CDecoObjects::Instance().RemoveObject((int)id);
                 return;
@@ -318,8 +287,8 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CTree_StepAndDraw(game::simulation
     return record;
 }
 
-/* 0x413220 (thiscall, one argument, unused; ret 4; virtual slot 9): calls the virtual slot 8 of the object (VFUNC, 0x20 in the
-   vtable) with the argument 1; the argument of this slot is not read. */
+/* 0x413220 (thiscall, one argument, unused; ret 4; virtual slot 9): calls the virtual slot 8 of the object (ApplyDamage, through
+   CallSubHealth) with the argument 1; the argument of this slot is not read. */
 void game::simulation::CTree::ForwardStep(int32_t unused)
 {
     (void)unused;
@@ -336,13 +305,12 @@ void CC_THISCALL S4R_CTree_ForwardStep(game::simulation::CTree *self, int32_t un
    a dword: the decorative lastTick and the two bytes after it. */
 void game::simulation::CTree::Dump(msvc6::OStream &os)
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    deco->SaveInterface(os);
+    this->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
-    os << ' '; os.OutBoolByte(deco->playingForward); os << ' ';
-    os << ' '; os << static_cast<int>(deco->stage); os << ' ';
-    os << ' '; os << static_cast<int>(deco->frameCount); os << ' ';
-    os << ' '; os << *reinterpret_cast<int32_t *>(&deco->lastTick); os << ' ';
+    os << ' '; os.OutBoolByte(this->playingForward); os << ' ';
+    os << ' '; os << static_cast<int>(this->stage); os << ' ';
+    os << ' '; os << static_cast<int>(this->frameCount); os << ' ';
+    os << ' '; os << growthCounter; os << ' ';
 }
 
 void CC_THISCALL S4R_CTree_Dump(game::simulation::CTree *self, void *stream)
@@ -353,35 +321,28 @@ void CC_THISCALL S4R_CTree_Dump(game::simulation::CTree *self, void *stream)
 
 /* 0x412D00 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CTree.hpp). The interface's load
    runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1) and the fields. */
-game::simulation::CTree *game::simulation::CTree::ConstructForLoad(msvc6::IStream &stream)
+game::simulation::CTree::CTree(msvc6::IStream &stream)
+    : SequencedDecoObject(stream)
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    deco->InterfaceLoad(stream);
-
-    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); });
-    vtbl = TREE_VTBL;
-
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    stream >> (bool *)(&deco->playingForward);
+    stream >> (bool *)(&this->playingForward);
     short stage = 0;
     stream >> (&stage);
-    deco->stage = static_cast<uint8_t>(stage);
+    this->stage = static_cast<uint8_t>(stage);
     short frameCount = 0;
     stream >> (&frameCount);
-    deco->frameCount = static_cast<uint8_t>(frameCount);
+    this->frameCount = static_cast<uint8_t>(frameCount);
     int32_t lastTick = 0;
     stream >> (&lastTick);
-    *reinterpret_cast<int32_t *>(&deco->lastTick) = lastTick; /* the original reads a dword here */
-    onThrow.Dismiss();
-    return this;
+    growthCounter = lastTick; /* the original reads a dword here */
 }
 
 game::simulation::CTree *CC_THISCALL S4R_CTree_ConstructForLoad(game::simulation::CTree *self, void *stream)
 {
-    game::simulation::CTree *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::simulation::CTree *result = ::new (static_cast<void *>(self)) game::simulation::CTree(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

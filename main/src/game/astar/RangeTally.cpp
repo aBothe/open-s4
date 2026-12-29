@@ -88,7 +88,7 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
                     }
                 }
             }
-            id = o->hdr.nextId;
+            id = o->nextId;
         }
     }
 
@@ -184,7 +184,7 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
                     }
                 }
             }
-            id = obj->hdr.nextId;
+            id = obj->nextId;
         }
     }
 

@@ -11,6 +11,7 @@
  *   (0x68CF60) and the statistic (0x795938).
  */
 
+#include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/PlayerTeams.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -119,13 +120,13 @@ uint16_t SpiralCount(int ring)
 /* the signed dx of spiral entry i (the byte before the dy byte) */
 int32_t SpiralDx(uint32_t i)
 {
-    return *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6ECu) + 4u * i);
+    return ::game::CellOffsetTable::StepDx(i);
 }
 
 /* the signed dy of spiral entry i (0x66E6ED, 4 bytes an entry) */
 int32_t SpiralDy(uint32_t i)
 {
-    return *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6EDu) + 4u * i);
+    return ::game::CellOffsetTable::StepDy(i);
 }
 
 /* the team table (0x8076DC, one dword per player 1..8): a player with a positive entry */

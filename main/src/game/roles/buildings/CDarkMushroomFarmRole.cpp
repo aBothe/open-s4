@@ -522,8 +522,8 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SearchTargetCell(game::simul
 
     for (;;) {
         const int32_t i = words180[0];
-        const int32_t dx = *reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6ECu) + 4 * i);
-        const int32_t dy = *reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6EDu) + 4 * i);
+        const int32_t dx = ::game::CellOffsetTable::StepDx(static_cast<uint32_t>(i));
+        const int32_t dy = ::game::CellOffsetTable::StepDy(static_cast<uint32_t>(i));
         const int32_t xx = x + dx;
         const int32_t yy = y + dy;
         if (static_cast<uint32_t>(xx) < bound && static_cast<uint32_t>(yy) < bound) {

@@ -40,7 +40,7 @@ CLandAnimal *CLandAnimal::Construct(int x, int y, int kind, int id)
 {
     CAnimal::Construct(x, y, kind, id);
     lastPosition = 0;
-    vtbl = LAND_ANIMAL_VTBL;
+    StoreExeVtable(LAND_ANIMAL_VTBL);
     /* the ring list: every listed node is unlinked and freed (none for a new animal) */
     RingNode *sentinel = ring;
     RingNode *node = sentinel->next;
@@ -72,7 +72,7 @@ CLandAnimal *CLandAnimal::ConstructForLoad(msvc6::IStream &stream)
     CAnimal::ConstructForLoad(stream); /* 0x413470 */
     msvc6::UnwindGuard onBaseThrow([this] { CAnimal::DtorBody(); }); /* 0x413410 */
 
-    vtbl = LAND_ANIMAL_VTBL;
+    StoreExeVtable(LAND_ANIMAL_VTBL);
 
     unsigned version = 0;
     stream >> (&version);
@@ -190,7 +190,7 @@ bool CLandAnimal::StateLookup(unsigned cell)
    is freed, the base destructor (0x479CD0, MovingEntity, not rebuilt) runs last. */
 void CLandAnimal::Destruct()
 {
-    vtbl = LAND_ANIMAL_VTBL_ANIMAL;
+    StoreExeVtable(LAND_ANIMAL_VTBL_ANIMAL);
     RingNode *sentinel = ring;
     RingNode *node = sentinel->next;
     while (node != sentinel) {

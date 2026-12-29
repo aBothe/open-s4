@@ -31,6 +31,8 @@ struct PairedBufferRecord {
     /* 0x454990 (cdecl, no arguments; ret 0): the at-exit destructor of the 350-record array at 0x72E148 (registered by 0x454980).
        Once only: bit 0 of the guard byte at 0x72C448 is set first. The CRT iterator destroys the records, last first, with Destroy. */
     static void DestroyArrayAtExit();
+    /* 0x72C448: the guard byte of DestroyArrayAtExit (bit 0) */
+    static uint8_t &ArrayDestroyGuard() { static uint8_t guard; return guard; }
 };
 
 static_assert(sizeof(PairedBufferRecord) == 0x2C, "PairedBufferRecord is 0x2C bytes");

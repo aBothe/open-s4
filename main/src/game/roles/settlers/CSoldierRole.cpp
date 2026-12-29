@@ -14,6 +14,7 @@
    0x45C550, 0x45C1E0, 0x45D010, 0x45D050, 0x45D060 and the interface slots 0x458F20, 0x458C10, 0x444A90,
    0x444AA0, 0x4597F0, 0x452DF0, 0x444AC0, 0x459410, 0x459440, 0x459870, 0x459860, 0x459750, 0x459260,
    0x452D90-0x452DD0 (see the notes at the end of CSquadLeaderRole.cpp). */
+#include "game/CellOffsetTable.hpp"
 #include "config/ConfigVariables.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/map/TileRecord.hpp"
@@ -704,7 +705,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                     const uint32_t settlerPlayerAndRace = settler->playerAndRace;
                     const uint16_t *objectIds = game::map::Landscape::Get().CellWords();
                     const int32_t count = game::roles::settlers::CSoldierRole::GarrisonCount();
-                    const int8_t *offsets = reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6ECu));
+                    const int8_t *offsets = ::game::CellOffsetTable::Spiral();
                     const uint16_t *posGrid = game::map::Landscape::Get().TerritoryIndex();
                     const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(&settler->pos);
                     uint32_t foundId = 0;

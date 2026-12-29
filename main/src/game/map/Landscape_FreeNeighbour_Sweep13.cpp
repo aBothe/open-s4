@@ -4,6 +4,7 @@
  * flags byte at +2 (bit 0x20). A free cell has kind 0 or 0x30 and no bit 0x20. The offsets of 0x66E708 are twelve (dx, dy) pairs of
  * signed bytes; the neighbour index is x + dx + (y + dy) * width, and only an index below the count at 0x6829AC is looked at.
  */
+#include "game/CellOffsetTable.hpp"
 #include "game/map/LandscapeState.hpp"
 #include "game/map/Landscape.hpp"
 
@@ -37,7 +38,7 @@ bool Landscape::FreeCellWithFreeNeighbour(int32_t x, int32_t y)
         return false;
     }
 
-    const int8_t *offsets = reinterpret_cast<const int8_t *>(0x0066E708u);
+    const int8_t *offsets = ::game::CellOffsetTable::Spiral() + 0x1C;
     const uint32_t count = CellCountGlobal();
     for (uint32_t offsetIndex = 0; offsetIndex < 12; ++offsetIndex) {
         const int32_t dx = offsets[offsetIndex * 4];

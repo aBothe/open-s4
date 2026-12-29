@@ -1,4 +1,4 @@
-/* game/objects/CStone.hpp - a stone of the decorative objects (RTTI CStone, vtable 0x5C2CF4), derived from ObjectBase.
+/* game/objects/CStone.hpp - a stone of the decorative objects (RTTI CStone, vtable 0x5C2CF4), derived from IDecoObject.
    Rebuilt and hooked: the class word of slot 0 (0x412730, ClassWord; the dword at 0x626CC4), the scalar deleting destructor
    of slot 2 (0x412740, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the destructor
    helper 0x4127E0 (Destruct: the vtable store; when buildOver is TooBig, the terrain byte of the object's cell (the table
@@ -14,7 +14,7 @@
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
-#include "game/objects/ObjectBase.hpp"
+#include "game/objects/IDecoObject.hpp"
 
 namespace msvc6 {
 class IStream;
@@ -24,15 +24,27 @@ namespace game::simulation {
 
 class CDecoObject;
 
-class CStone : public ObjectBase {
+class CStone final : public IDecoObject {
 public:
+    /* the virtual slots that differ from IDecoObject's */
+    int SaveClassId() override;                              /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x4128C0 */
+    DrawRecord *UpdateImage() override;                      /* 5: 0x4129A0 */
+    void ApplyDamage(int amount) override;                   /* 8: 0x412720 */
+    void EntitySlot9(int value) override;                    /* 9: 0x412A10 */
+    unsigned EntitySlot15() override;                        /* 15: 0x412AB0 */
+    int32_t EntitySlot28(int32_t value) override;            /* 28: 0x412AA0 */
+    void TickLogic() override;                               /* 25: 0x412A00 */
+    virtual void EntitySlot29();                             /* 29: 0x412710 */
+    /* slot 2: the terrain byte of the cell is cleared when the stone cannot be built over */
+    ~CStone() override;
+    /* the block goes back to the deco pool */
+    static void operator delete(void *block);
+
     /* 0x412730 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626CC4 */
     int ClassWord();
     /* 0x626CC4 (dword): the value ClassWord() returns (the class word of slot 0) */
     static int &StoredClassWord() { return ::game::persistence::PersistentClassIds::stone; }
-    /* 0x412740 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
-       of the flags the object goes back to the deco pool. Returns the object. */
-    CStone *ScalarDeleting(unsigned flags);
 
     /* 0x4129A0 (thiscall, no arguments; ret 0; virtual slot 5): the image update. When the byte at +0x21 (the health byte, the
        stone's count) is zero it returns 0; else it calls GfxGetObjectImage on the manager 0xA32A1C (image 0x732C98, job = the word
@@ -54,9 +66,6 @@ public:
 
     /* 0x412710 (thiscall, no arguments; ret 0; virtual slot 29): a bare ret. The name is a guess. */
     void NoOpSlot29();
-    /* 0x4127E0 (thiscall, no arguments; ret 0): sets the vtable to CStone's, clears the terrain byte of the cell when the stone
-       cannot be built over (buildOver TooBig), and runs the decorative interface's destructor */
-    void Destruct();
     /* 0x412A10 (thiscall, one argument, unused; ret 4; virtual slot 9): the count goes down by one (the health byte, +0x21). At
        zero the object is removed through 0x40EA10 (thiscall on the deco manager, the id as its argument). Otherwise the cell's
        terrain byte takes the new count in its low nibble (the high nibble is kept), and the cell marks are set again at the
@@ -69,15 +78,17 @@ public:
        from a deco object (Landscape::GrowStone, called by address). The interface constructor 0x40D770 runs first on the source
        (as its record), then the vptr, the job word at +0x26 (GfxObjectFirstJob of the type at +0x0C) and the health byte copied
        from the source's byte at +0x21. */
-    CStone *Construct(const CDecoObject *source, int id, int x, int y);
+    CStone(const CDecoObject *source, int id, int x, int y);
     /* 0x412840 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The interface's load 0x40D910 runs
        first (CDecoObject::InterfaceLoad); then the vptr, and the version (must be 1; else the invalid-map exception). */
-    CStone *ConstructForLoad(msvc6::IStream &stream);
+    explicit CStone(msvc6::IStream &stream);
     /* 0x412690 (thiscall, five stack arguments: x, y, word0C, count, id; ret 0x14; returns this): the constructor of a stone placed on
        the map. The base constructor gets the flag 1 and the id (the fifth argument); the job of word0C goes to graphicsJob and the count
        (the fourth argument, low byte) to the health byte at +0x21. The callers pass (x, y, word0C, count, id). */
-    CStone *ConstructPlaced(int x, int y, int word0C, int count, int id);
+    CStone(int x, int y, int word0C, int count, int id);
 };
+
+static_assert(sizeof(CStone) == 0x48, "CStone size");
 
 }
 

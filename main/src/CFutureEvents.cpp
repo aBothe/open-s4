@@ -9,6 +9,7 @@
  * rebuild stores at this directly, which differs only for the impossible object address 4, where the original faults.
  * The block freed is this-4, and the destructor returns the block address on both paths.
  */
+#include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
 #include "s4.h"
 #include "CFutureEvents.hpp"
@@ -368,7 +369,7 @@ void CFutureEvents::Record::ApplyToRing()
     const int32_t first = *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x04u) + 4u * index);
     const int32_t last = *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + 4u * index);
     for (int32_t n = first; n <= last; ++n) {
-        const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(n));
+        const int8_t *offset = ::game::CellOffsetTable::Steps() + 4u * static_cast<uint32_t>(n);
         const uint32_t tileX = x + offset[-1];
         const uint32_t tileY = y + offset[0];
         if (tileX - 3u < size - 6u && tileY - 3u < size - 6u)

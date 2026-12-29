@@ -58,7 +58,7 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
     }
     ring = node;
     ringCount = 0;
-    vtbl = ANIMAL_VTBL;
+    StoreExeVtable(ANIMAL_VTBL);
     pos = y * 0x10000 + x; /* overwrites the byte stored above (kept as in the original) */
     this->game::simulation::ObjectBase::kind = game::simulation::ObjectKind::Animal;   /* the parameter `kind` is the animal's kind index, not this byte */
     this->type = (uint16_t)kind;
@@ -227,7 +227,7 @@ CAnimal *CAnimal::ConstructForLoad(msvc6::IStream &stream)
     ringCount = 0;
     msvc6::UnwindGuard onRingThrow([this] { reinterpret_cast<msvc6::List<uint32_t> *>(&pad64)->Destroy(); }); /* the list at +0x64 */
 
-    vtbl = ANIMAL_VTBL;
+    StoreExeVtable(ANIMAL_VTBL);
 
     unsigned version = 0;
     stream >> (&version);
@@ -268,7 +268,7 @@ CAnimal *CAnimal::ConstructForLoad(msvc6::IStream &stream)
    base destructor (MovingEntity::Destruct, 0x479CD0) runs last. Same shape as CLandAnimal::Destruct. */
 void CAnimal::DtorBody()
 {
-    vtbl = ANIMAL_VTBL;
+    StoreExeVtable(ANIMAL_VTBL);
     RingNode *sentinel = ring;
     RingNode *node = sentinel->next;
     while (node != sentinel) {

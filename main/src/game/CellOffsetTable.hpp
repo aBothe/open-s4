@@ -12,6 +12,8 @@
 namespace game {
 
 struct CellOffsetTable {
+    static constexpr uint32_t kStepTotal = 19825;
+
     /* 0x66E6EC: the spiral bytes, 19825 steps of 4 (0x66E6EC..0x681CAF) */
     static inline const int8_t kSpiralBytes[79300] = {
 #include "game/CellOffsetTableSpiral.inc"

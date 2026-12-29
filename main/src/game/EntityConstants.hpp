@@ -3,6 +3,8 @@
 #ifndef S4R_GAME_ENTITYCONSTANTS_HPP
 #define S4R_GAME_ENTITYCONSTANTS_HPP
 
+#include "game/CellOffsetTable.hpp"
+
 #include "msvc6.h"
 #include "engine/bbsupport/CBBException.hpp"
 
@@ -15,6 +17,6 @@
 /* 0x5AFEF6 (cdecl, one argument: the block; ret 0): operator delete */
 #define CALL_OPERATOR_DELETE(block)   msvc6::OperatorDelete((block))
 /* the signed hex step table (0x66E70C, 6 entries of 4 bytes: dx, dy, then two bytes unused): index (heading + 3) % 6 */
-#define HEX_STEP_TABLE                ((const int8_t *)0x0066E70Cu)
+#define HEX_STEP_TABLE                (::game::CellOffsetTable::Spiral() + 0x20)
 
 #endif

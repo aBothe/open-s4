@@ -23,12 +23,12 @@ namespace game::simulation {
    The original's EH frame is not reproduced. */
 void MovingEntity::Destruct()
 {
-    vtbl = MOV_VTBL;
+    StoreExeVtable(MOV_VTBL);
     if (walkerOwned != 0 && walker != 0) {
         void *w = walker;
         ((void (CC_THISCALL *)(void *, int))VFUNC(w, 14))(w, 1);
     }
-    vtbl = MOV_INNER_VTBL;
+    StoreExeVtable(MOV_INNER_VTBL);
     for (CEntityEvent *element = events.first; element != events.last; ++element)
         ::new (element) game::tasks::CEntityEvent;
     game_delete(events.first);

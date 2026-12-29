@@ -53,6 +53,7 @@
  * CEcoManager.cpp - the static members of CEcoManager (CEcoManager.hpp) and their thiscall hook thunks. Slots 71 and 72
  * (0x4FAE00, 0x4FAE20) forward to 0x4B9610 and 0x4B9660 and stay original.
  */
+#include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/map/CTilingState.hpp"
@@ -107,8 +108,6 @@ using game::ecosector::CEcoManager;
 
 namespace {
 
-/* the word table of slot 74 (stride 4) and the byte table of slot 75 (stride 4, the second byte at +1) */
-const uint32_t kByteTable = 0x0066E6ECu;
 /* the word slot 27 reads at 0x66E5BE + 4 * r: the last index of the neighbour pairs (the ring tables read it the same way) */
 /* the dword table of slot 34 (stride 48) */
 /* the dword tables of slots 31 and 35 (stride 848) */
@@ -831,7 +830,7 @@ static uint32_t CountNeighbourCells(uint32_t x, uint32_t y, int32_t last, uint8_
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     uint32_t count = 0;
     for (int32_t i = 0; i <= last; ++i) {
-        const int8_t *const pair = reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(kByteTable + 4u * static_cast<uint32_t>(i)));
+        const int8_t *const pair = ::game::CellOffsetTable::Spiral() + 4u * static_cast<uint32_t>(i);
         const uint32_t xx = x + static_cast<uint32_t>(static_cast<int32_t>(pair[0]));
         const uint32_t yy = y + static_cast<uint32_t>(static_cast<int32_t>(pair[1]));
         if (xx >= width || yy >= width)
@@ -2034,7 +2033,7 @@ uint32_t CEcoManager::FindObjectInSector(void *visitor, int32_t arg2, int32_t po
             vtable, visitor, arg2, pos, obj->type, static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C));
         if (found != 0)
             return id;
-        id = obj->hdr.nextId;
+        id = obj->nextId;
     }
     return 0;
 }
@@ -2064,10 +2063,11 @@ int32_t CEcoManager::WordTableMinusOne(uint32_t index)
     return static_cast<int32_t>(word) - 1;
 }
 
-/* 0x4FAE70 (slot 75): two signed bytes of the table at 0x66E6EC + index * 4, stored as dwords; ret 0xC */
+/* 0x4FAE70 (slot 75): two signed bytes of the table at 0x66E6EC + index * 4, stored as dwords; ret 0xC. The index is not
+   checked; the callers stay below the word of slot 74 */
 void CEcoManager::ByteTablePair(uint32_t index, int32_t *first, int32_t *second)
 {
-    const int8_t *entry = reinterpret_cast<const int8_t *>(kByteTable + index * 4);
+    const int8_t *entry = ::game::CellOffsetTable::Spiral() + index * 4;
     *first = static_cast<int32_t>(entry[0]);
     *second = static_cast<int32_t>(entry[1]);
 }

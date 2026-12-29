@@ -6,13 +6,45 @@
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/tasks/CEntityEvent.hpp"
-#include "game/objects/ObjectBase.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "msvc6_stream.h"
 
 namespace game::simulation {
+
+IAnimatedEntity::IAnimatedEntity(int id)
+{
+    Construct(id);
+}
+
+IAnimatedEntity::IAnimatedEntity(msvc6::IStream &stream)
+{
+    LoadBase(&stream);
+}
+
+IAnimatedEntity::~IAnimatedEntity()
+{
+    DestructBody();
+}
+
+void IAnimatedEntity::DiscardEvents()
+{
+    reinterpret_cast<MovingEntity *>(this)->ClearEvents(); /* the same body and layout */
+}
+
+void IAnimatedEntity::WriteSaveRecord(msvc6::OStream &stream)
+{
+    reinterpret_cast<MovingEntity *>(this)->WriteBase(stream); /* the same body and layout */
+}
+
+uint32_t IAnimatedEntity::ReceiveEvent(void *event)
+{
+    reinterpret_cast<CBuilding *>(this)->PostEvent(static_cast<const tasks::CEntityEvent *>(event)); /* the same body */
+    return 0;
+}
 
 /* 0x40D8F0 (thiscall, one stack argument: the flags; ret 4): ScalarDeleting. The destructor body (DestructBody, 0x40D8B0) runs on
    this; the block is freed with bit 0 of the flags. */
@@ -28,17 +60,15 @@ IAnimatedEntity *IAnimatedEntity::ScalarDeleting(uint32_t flags)
    end (the end is read first, as the original does); the array is freed from its begin. */
 void IAnimatedEntity::DestructBody()
 {
-    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<const void **>(self) = reinterpret_cast<const void *>(0x005C2530u);
-    uint8_t *const end = *reinterpret_cast<uint8_t **>(self + 0x3C);
-    for (uint8_t *element = *reinterpret_cast<uint8_t **>(self + 0x38); element != end; element += 0x18)
-        ::new (static_cast<void *>(element)) game::tasks::CEntityEvent;
-    game_delete(*reinterpret_cast<void **>(self + 0x38));
-    *reinterpret_cast<void **>(self + 0x38) = nullptr;
-    *reinterpret_cast<void **>(self + 0x3C) = nullptr;
-    *reinterpret_cast<void **>(self + 0x40) = nullptr;
-    /* ObjectBase::Destruct (0x472570, thiscall, ret 0): the object base's destructor body, not rebuilt */
-    S4R_ObjectBase_Destruct(reinterpret_cast<game::simulation::ObjectBase *>(this)); /* 0x472570 */
+    StoreExeVtable(ANIMATED_ENTITY_VTBL);
+    tasks::CEntityEvent *const end = events.last;
+    for (tasks::CEntityEvent *element = events.first; element != end; ++element)
+        ::new (static_cast<void *>(element)) tasks::CEntityEvent;
+    game_delete(events.first);
+    events.first = nullptr;
+    events.last = nullptr;
+    events.end = nullptr;
+    ObjectBase::Destruct(); /* 0x472570 */
 }
 
 /* 0x4709C0 (thiscall, one stack argument: the stream; ret 4): the base load. ObjectBase::Load (0x472610) runs first; then the vptr
@@ -51,14 +81,13 @@ void IAnimatedEntity::DestructBody()
    port takes the same byte from the stream argument. The original's unwind frame (fs:[0]) is not reproduced. */
 void IAnimatedEntity::LoadBase(void *stream)
 {
-    reinterpret_cast<game::simulation::ObjectBase *>(this)->Load(stream);
+    Load(stream);
 
-    InterfaceTail &tail = *reinterpret_cast<InterfaceTail *>(reinterpret_cast<uint8_t *>(this) + sizeof(ObjectBase));
-    *reinterpret_cast<void **>(this) = ANIMATED_ENTITY_VTBL;
-    tail.recordsAllocator = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(stream));
-    tail.recordsBegin = nullptr;
-    tail.recordsEnd = nullptr;
-    tail.recordsCapacity = nullptr;
+    StoreExeVtable(ANIMATED_ENTITY_VTBL);
+    events.alloc = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(stream));
+    events.first = nullptr;
+    events.last = nullptr;
+    events.end = nullptr;
 
     msvc6::IStream &in = *static_cast<msvc6::IStream *>(stream);
     uint32_t version = 0;
@@ -73,14 +102,14 @@ void IAnimatedEntity::LoadBase(void *stream)
 
     int16_t shortValue = 0;
     in >> &shortValue;
-    tail.frame = static_cast<uint8_t>(shortValue);
+    animationFrame = static_cast<uint8_t>(shortValue);
     in >> &shortValue;
-    tail.field25 = static_cast<uint8_t>(shortValue);
-    in >> &tail.gfxJob;
-    in >> &tail.previousListId;
-    in >> &tail.nextListId;
-    in >> &tail.lastTick;
-    in >> &tail.logicUpdateSlot;
+    byte25 = static_cast<uint8_t>(shortValue);
+    in >> &graphicsJob;
+    in >> &word28;
+    in >> &word2A;
+    in >> &lastStepTick;
+    in >> &logicUpdateSlot;
 
     uint32_t count = 0;
     in >> &count;
@@ -92,10 +121,7 @@ void IAnimatedEntity::LoadBase(void *stream)
         if (record != nullptr && record->ReturnGlobal62C724() != reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::entityEvent))
             game::persistence::ThrowInvalidEntityVersion();
         /* std::vector insert (thiscall on the record array, position, count 1, the value; ret 0xC) at the end */
-        game::tasks::CEntityEvent::InsertN(
-            *reinterpret_cast<msvc6::Vector<game::tasks::CEntityEvent> *>(&tail.recordsAllocator),
-            reinterpret_cast<game::tasks::CEntityEvent *>(tail.recordsEnd), 1u,
-            record);
+        game::tasks::CEntityEvent::InsertN(events, events.last, 1u, record);
     }
 }
 

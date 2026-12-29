@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "game/map/Landscape.hpp"
 #include "msvc6_vector.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -136,25 +137,13 @@ void LoadRecordFields(AdvXmlDocument *document, game::names::CNameValueMap *map,
                  static_cast<uint8_t>(AtoiOf(ChildText(document, record, kMiscName))));
 }
 
-/* 0x00438860 (cdecl, one argument: the value; ret 0; returns a 0x10-byte table entry). Not rebuilt: called by address. */
-struct SettlerKindEntry {
-    int32_t first;          /* +0x00 */
-    int32_t second;         /* +0x04 */
-    uint8_t flagA;          /* +0x08 */
-    uint8_t padding09[3];   /* +0x09 */
-    uint8_t flagB;          /* +0x0C */
-};
-static_assert(sizeof(SettlerKindEntry) == 0x10, "the kind entry is 16 bytes");
-static_assert(offsetof(SettlerKindEntry, flagB) == 0x0C, "the second flag byte at +0x0C");
-using KindEntryLookupFunction = SettlerKindEntry *(CC_CDECL *)(uint32_t value);
-
-/* the item that 0x004583F0 takes (the original's 8-byte local at [ebp-0x4C]): the first dword of the kind entry, the value, the two
-   flags of the kind entry and a zero byte */
+/* the item that 0x004583F0 takes (the original's 8-byte local at [ebp-0x4C]): the function of the search kind, the value, the two
+   cell offsets of the search kind and a zero byte */
 struct SettlerListItem {
-    int32_t first;          /* from SettlerKindEntry::first */
+    const void *find;       /* from CellSearchKind::find */
     uint8_t value;          /* the name-value of the item's text */
-    uint8_t flagA;          /* from SettlerKindEntry::flagA */
-    uint8_t flagB;          /* from SettlerKindEntry::flagB */
+    uint8_t cellOffsetX;
+    uint8_t cellOffsetY;
     uint8_t zero;
 };
 static_assert(sizeof(SettlerListItem) == 8, "the list item is 8 bytes");
@@ -171,8 +160,9 @@ void LoadSearchList(AdvXmlDocument *document, game::names::CNameValueMap *map, c
     const AdvXmlElement *search = AdvXml_Child(record, kSearchName, 0);
     for (int index = 0; const AdvXmlElement *child = AdvXml_ChildAt(search, index); ++index) {
         const uint32_t value = static_cast<uint32_t>(ValueByNameOf(map, AdvXml_Text(document, child)));
-        const SettlerKindEntry *kind = reinterpret_cast<KindEntryLookupFunction>(static_cast<uintptr_t>(0x00438860u))(value);
-        SettlerListItem item{kind->first, static_cast<uint8_t>(value), kind->flagA, kind->flagB, 0};
+        const game::map::CellSearchKind &kind = game::map::Landscape::SearchKindOrNone(static_cast<int32_t>(value));
+        SettlerListItem item{kind.find, static_cast<uint8_t>(value), static_cast<uint8_t>(kind.cellOffsetX),
+                             static_cast<uint8_t>(kind.cellOffsetY), 0};
         auto &items = *reinterpret_cast<msvc6::Vector<SettlerListItem> *>(reinterpret_cast<uint8_t *>(&entry) + kSearchVectorOffset);
         items.InsertN(reinterpret_cast<SettlerListItem *>(EntryDword(entry, kSearchListOffset)), 1u, &item);
     }

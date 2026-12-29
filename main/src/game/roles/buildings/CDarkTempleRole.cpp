@@ -364,7 +364,7 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
         }
 
         const bool lucky = (game::CGameType::Running().random.Step() >> 16) < chance;
-        const uint32_t distance = *(reinterpret_cast<const uint8_t *>(0x0066E6EEu) + i * 4);
+        const uint32_t distance = static_cast<uint8_t>(::game::CellOffsetTable::Spiral()[i * 4 + 2]);
         bool strike = lucky;
         if (distance > 0x10) {
             ++hits;

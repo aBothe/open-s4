@@ -1,6 +1,7 @@
 /*
  * NeighbourWalk.cpp - game::map::NeighbourWalk::Step, the neighbour walk 0x434140 (thiscall, two stack arguments; ret 8).
  */
+#include "game/CellOffsetTable.hpp"
 #include "msvc6.h"
 #include "game/map/NeighbourWalk.hpp"
 #include "game/map/Landscape.hpp"
@@ -10,7 +11,7 @@ namespace {
 /* the neighbour offsets: a signed byte pair (dx, dy) per index, 4 bytes per index, the array at 0x66E6EC */
 const int8_t *NeighbourOffsets()
 {
-    return reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6ECu));
+    return ::game::CellOffsetTable::Spiral();
 }
 
 } /* namespace */

@@ -53,7 +53,7 @@ MovingEntity *MovingEntity::Construct(int id)
     heading = game::map::Heading::East;
     stepRemaining = 0;
     action = game::EntityAction::None;
-    vtbl = MOVING_ENTITY_VTBL;
+    StoreExeVtable(MOVING_ENTITY_VTBL);
     return this;
 }
 

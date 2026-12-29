@@ -220,8 +220,8 @@ uint32_t CDarkTribe::SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *fo
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const uint16_t *objectWords = game::map::Landscape::Get().ObjectStore();
     for (uint32_t i = 1; i < count; ++i) {
-        const int32_t dx = *reinterpret_cast<const int8_t *>(0x0066E6ECu + 4u * i);
-        const int32_t dy = *reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * i);
+        const int32_t dx = ::game::CellOffsetTable::StepDx(i);
+        const int32_t dy = ::game::CellOffsetTable::StepDy(i);
         const int32_t cx = x + dx;
         const int32_t cy = y + dy;
         const uint32_t cell = static_cast<uint32_t>(width * cy + cx);

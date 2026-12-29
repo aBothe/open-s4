@@ -9,6 +9,7 @@
 /*
  * Landscape.cpp - Landscape::UpdateCellGround, original 0x4019E0 (cdecl, one argument, ret 0). No EH frame.
  */
+#include "game/CellOffsetTable.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -177,8 +178,8 @@ bool NeighboursFree(int32_t x, int32_t y)
     const int32_t w = land.Size();
     const uint8_t *const flags = land.CellFlags();
     for (uint32_t i = 0; i < 7; ++i) {
-        const int8_t dx = *reinterpret_cast<const int8_t *>(0x0066E6ECu + 4u * i);
-        const int8_t dy = *reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * i);
+        const int8_t dx = ::game::CellOffsetTable::StepDx(i);
+        const int8_t dy = ::game::CellOffsetTable::StepDy(i);
         const int32_t index = (y + dy) * w + x + dx;
         if ((flags[index] & 0x7F) != 0)
             return false;
@@ -439,14 +440,43 @@ int32_t Landscape::CellFlag4Clear(int32_t x, int32_t y)
     return (land.CellFlags()[y * land.Size() + x] & 0x04u) == 0 ? -1 : 0;
 }
 
-/* 0x438860 (cdecl, one argument; ret 0; the names and the table are guesses): see Landscape.hpp. */
-uint8_t *Landscape::RecordOrFirst(int32_t index)
+/* 0x629228: the exe's function pointers are the rebuilt entries here */
+const CellSearchKind Landscape::s_searchKinds[Landscape::kSearchKindCount] = {
+    {nullptr, 0, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_TakeLevelCell), 0, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_FlatFreeCell), 1, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_GrowPlantD1D2), 1, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_FlatFreeCellNibble40), 1, 0, -1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_GrowPlantD3), 1, 0, -1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_DecoCellWithDraw), 1, -1, -1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_DecoCellWithDrawOr40), 1, -1, -1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_GrowTree), 1, 1, 1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_SteepFreeCell), 1, -1, -1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_GrowPlantA2), 1, 1, 1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_RandomDecoKindD9), 1, 0, -1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_DecoObjectD9At), 1, 0, 1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_DecoKindD4Cell), 1, 0, -1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_DecoObjectD4To6At), 1, 0, -1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_GrowStone), 1, 2, 2},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_HuntableObjectAt), 1, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_KindNibble60), 1, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_LevelNibble10), 0, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_LevelNibble20), 0, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_LevelNibble10B), 0, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_LevelNibble50), 0, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_LevelNibble40), 0, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_CellFlag4Set), 0, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_CellFlag4Clear), 0, 0, 0},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_FlatFreeCellNot1D), 1, 0, -1},
+    {reinterpret_cast<const void *>(&::S4R_Landscape_GrowPlantFF), 1, 0, -1},
+};
+
+/* 0x438860 (cdecl, one argument; ret 0): see Landscape.hpp. */
+const CellSearchKind &Landscape::SearchKindOrNone(int32_t index)
 {
-    const uintptr_t kRecordTable = 0x00629228u;
-    constexpr int32_t kRecordCount = 27;
-    if (index <= 0 || index >= kRecordCount)
-        return reinterpret_cast<uint8_t *>(kRecordTable);
-    return reinterpret_cast<uint8_t *>(kRecordTable + 16u * static_cast<uintptr_t>(index));
+    if (index <= 0 || index >= kSearchKindCount)
+        return s_searchKinds[0];
+    return s_searchKinds[index];
 }
 
 } /* namespace game::map */
@@ -616,9 +646,9 @@ int32_t CC_CDECL S4R_Landscape_CellFlag4Clear(int32_t x, int32_t y)
     return result;
 }
 
-uint8_t *CC_CDECL S4R_Landscape_RecordOrFirst(int32_t index)
+const game::map::CellSearchKind *CC_CDECL S4R_Landscape_SearchKindOrNone(int32_t index)
 {
-    uint8_t *const result = game::map::Landscape::RecordOrFirst(index);
+    const game::map::CellSearchKind *const result = &game::map::Landscape::SearchKindOrNone(index);
     S4R_NO_TAIL_JUMP();
     return result;
 }

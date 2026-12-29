@@ -1,4 +1,4 @@
-/* game/objects/CShadowHerb.hpp - a shadow herb of the decorative objects (RTTI CShadowHerb, vtable 0x5C2BA8), derived from ObjectBase.
+/* game/objects/CShadowHerb.hpp - a shadow herb of the decorative objects (RTTI CShadowHerb, vtable 0x5C2BA8), derived from IDecoObject.
    Rebuilt and hooked: the class word of slot 0 (0x4121B0, ClassWord; the dword at 0x626CA0), the scalar deleting destructor
    of slot 2 (0x4121C0, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the destructor
    helper 0x4121E0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
@@ -12,7 +12,7 @@
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
-#include "game/objects/ObjectBase.hpp"
+#include "game/objects/SequencedDecoObject.hpp"
 
 namespace msvc6 {
 class IStream;
@@ -20,15 +20,25 @@ class IStream;
 
 namespace game::simulation {
 
-class CShadowHerb : public ObjectBase {
+class CShadowHerb final : public SequencedDecoObject {
 public:
+    /* the virtual slots that differ from IDecoObject's */
+    int SaveClassId() override;                              /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x4122B0 */
+    DrawRecord *UpdateImage() override;                      /* 5: 0x412410 */
+    unsigned ApplyHealing(int amount) override;              /* 6: 0x4125F0 */
+    void ApplyDamage(int amount) override;                   /* 8: 0x4125E0 */
+    int32_t EntitySlot28(int32_t value) override;            /* 28: 0x412600 */
+    void TickLogic() override;                               /* 25: 0x4124A0 */
+    /* slot 2 */
+    ~CShadowHerb() override = default;
+    /* the block goes back to the deco pool */
+    static void operator delete(void *block);
+
     /* 0x4121B0 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626CA0 */
     int ClassWord();
     /* the dword that ClassWord returns (the global at 0x626CA0) */
     static int &ClassWordValue() { return ::game::persistence::PersistentClassIds::shadowHerb; }
-    /* 0x4121C0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
-       of the flags the object goes back to the deco pool. Returns the object. */
-    CShadowHerb *ScalarDeleting(unsigned flags);
 
     /* 0x4125F0 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
     int32_t ReturnOne(int32_t unused);
@@ -38,8 +48,6 @@ public:
 
     /* 0x4125E0 (thiscall, one argument, unused; ret 4; virtual slot 8): a no-op. The name is a guess. */
     void NoOpSlot8(int32_t unused);
-    /* 0x4121E0 (thiscall, no arguments; ret 0): sets the vtable to CShadowHerb's and runs the decorative interface's destructor */
-    void Destruct();
     /* 0x412410 (thiscall, no arguments; ret 0; virtual slot 5): the step and draw. As CHive::StepAndDraw (0x410F40), but the counter at +0x24 only
        moves while the flag byte at +0x49 is neither 1 nor 2. The name is a guess. */
     DrawRecord *StepAndDraw();
@@ -57,12 +65,17 @@ public:
        runs first; its unwind action is DestructInterface (0x40D800), run when a throw passes the rest of the body. Then the vptr,
        the version (must be 1; else the invalid-map exception), the bool at +0x48, the bytes at +0x49 and +0x4A (read as shorts)
        and the dword at +0x4C. */
-    CShadowHerb *ConstructForLoad(msvc6::IStream &stream);
+    explicit CShadowHerb(msvc6::IStream &stream);
     /* 0x412100 (thiscall, five stack arguments: x, y, word0C, id, unused; ret 0x14; returns this): the placed constructor. The base
        constructor gets the flag 0; the fifth argument is not read. The job word at +0x26, playingForward 1, stage 0, the frame count byte
        at +0x4A and the dword at +0x4C = 0; then it registers with the frame count as task. */
-    CShadowHerb *ConstructPlaced(int x, int y, int word0C, int id, int unused);
+    CShadowHerb(int x, int y, int word0C, int id, int unused);
+
+    int32_t growthCounter; /* +0x4C: zeroed by the constructor and read by the load and the dump */
 };
+
+static_assert(sizeof(CShadowHerb) == 0x50, "CShadowHerb size");
+static_assert(offsetof(CShadowHerb, growthCounter) == 0x4C, "growthCounter");
 
 }
 

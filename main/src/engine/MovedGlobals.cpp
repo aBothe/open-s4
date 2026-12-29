@@ -590,6 +590,14 @@ static const struct {
     {0x00794AF0u, 0x24u, "CBuildingSiteInfo"},
     {0x00794B18u, 0x3Cu, "CPortGoodsTradeBarInfo"},
     {0x00794B58u, 0x2Cu, "CGroupSideBarInfo"},
+    {0x00629228u, 0x1B0u, "Landscape::s_searchKinds"},
+    {0x0062C978u, 4, "CObjectList::SearchStart"},
+    {0x0062C97Cu, 4, "CObjectList::NextSerial"},
+    {0x0062C980u, 4, "CMapObjectMgr::LogicCrc"},
+    {0x0072C448u, 1, "PairedBufferRecord::ArrayDestroyGuard"},
+    {0x00A0A520u, 0x10u, "add-on picture speech file format"},
+    {0x00A32CF8u, 8, "util::RegistryHolder"},
+    {0x00A32D00u, 1, "util::RegistryHolder::Guard"},
 };
 /* the configuration variables, 12 bytes each, now ConfigVariables; volatile as above */
 static volatile uintptr_t kMovedConfigVariables[] = {

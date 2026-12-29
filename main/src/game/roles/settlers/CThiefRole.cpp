@@ -9,6 +9,7 @@
 /* CThiefRole.cpp - CThiefRole (CThiefRole.hpp): 0x45D7F0 (Construct), 0x45E160 (QueueStep, slot 9), 0x45DE70 (LogicStep, slot 10),
    0x45DC40 (Release, slot 16), 0x45DBD0 (Assign, slot 11), 0x45DC10 (CreateTask, slot 5), 0x45D880 (ScalarDelete, slot 2),
    0x45D870 (Slot0Value, slot 0), 0x45D860 (RoleId, slot 18) */
+#include "game/CellOffsetTable.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
@@ -494,7 +495,7 @@ bool CThiefRole::FindCarryCell(game::simulation::ObjectBase *settler)
     uint16_t *tiles = land.TileIds();
     uint16_t *objectIds = land.ObjectStore();
     for (uint32_t k = 0; k < 80; ++k) {
-        const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * k);
+        const int8_t *offset = ::game::CellOffsetTable::Steps() + 4u * k;
         const int nx = px + offset[-1];
         const int ny = py + offset[0];
         if (static_cast<uint32_t>(nx) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(ny) >= static_cast<uint32_t>(width)) {

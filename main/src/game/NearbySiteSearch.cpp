@@ -9,14 +9,13 @@
  *         result = 0x424750(this, x, y, player, kindCode, 0); if flag: 0x426C20(this, result, 0); return result.
  *   return 0.
  * unusedArg5 is never read. The callees are called at their addresses with the original conventions. */
+#include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
 #include "s4.h"
 #include "game/NearbySiteSearch.hpp"
 #include "game/map/Landscape.hpp"
 
 namespace {
-
-const uintptr_t kOffsetTableAddress = 0x0066E6ECu; /* int8 x at +0, int8 y at +1, entry stride 4 */
 
 const uintptr_t kFlagCallee = 0x004262E0u;         /* cdecl (index): 1 for two building-kind codes, else 0 */
 const uintptr_t kProbeCallee = 0x00427610u;        /* thiscall (x, y, player, kindCode, delta), ret 0x14 */
@@ -47,9 +46,8 @@ int32_t CC_THISCALL S4R_SearchNearbySites_424940(game::buildings::CBuildingLists
 
     const uint32_t count = *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + 4u * static_cast<uint32_t>(index));
     for (uint32_t i = 0; i < count; ++i) {
-        const uintptr_t entry = kOffsetTableAddress + 4u * static_cast<uintptr_t>(i);
-        const int32_t x = static_cast<int32_t>(*reinterpret_cast<const int8_t *>(entry)) + centerX;
-        const int32_t y = static_cast<int32_t>(*reinterpret_cast<const int8_t *>(entry + 1u)) + centerY;
+        const int32_t x = static_cast<int32_t>(::game::CellOffsetTable::StepDx(i)) + centerX;
+        const int32_t y = static_cast<int32_t>(::game::CellOffsetTable::StepDy(i)) + centerY;
 
         const uint32_t limit = static_cast<uint32_t>(::game::map::Landscape::SizeGlobal());
         if (static_cast<uint32_t>(x) >= limit || static_cast<uint32_t>(y) >= limit) {

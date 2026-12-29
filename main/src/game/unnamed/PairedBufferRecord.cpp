@@ -34,12 +34,6 @@ void PairedBufferRecord::Destroy()
 
 namespace {
 
-/* the guard byte of the at-exit destructor (bit 0) */
-uint8_t &ArrayDestroyGuard()
-{
-    return *reinterpret_cast<uint8_t *>(0x0072C448u);
-}
-
 /* the array of 350 records at 0x72E148 */
 constexpr uint32_t kRecordArrayCount = 0x15Eu;
 

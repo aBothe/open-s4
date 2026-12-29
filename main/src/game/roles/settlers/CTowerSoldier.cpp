@@ -39,6 +39,7 @@
  *   not logged in a test run: `WalkOrNotify` is not exercised by the test saves; the rest is verified by reading and the gates.
 */
 
+#include "game/CellOffsetTable.hpp"
 #include "config/ConfigVariables.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
@@ -194,8 +195,8 @@ uint8_t CTowerSoldier::Release(game::simulation::ObjectBase *settler, int value)
 namespace {
 
 /* the neighbour offsets of the ring (dx, dy bytes, four bytes per pair) at 0x66E6EC */
-inline const int8_t &NeighbourOffsetDx(uint32_t index) { return *reinterpret_cast<const int8_t *>(0x0066E6ECu + 4u * index); }
-inline const int8_t &NeighbourOffsetDy(uint32_t index) { return *reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * index); }
+inline const int8_t &NeighbourOffsetDx(uint32_t index) { return ::game::CellOffsetTable::StepDx(index); }
+inline const int8_t &NeighbourOffsetDy(uint32_t index) { return ::game::CellOffsetTable::StepDy(index); }
 /* the goal byte of a goal index (44 bytes per entry, the byte at +3) in the goal table at 0x72E148 */
 inline const uint8_t &GoalTableByte(uint32_t goalIndex) { return game::roles::SettlerTables::Instance().entries[goalIndex].towerGoal; }
 /* the dword global at 0x731E30 that the neighbour case adds the goal byte to (its name is not known) */

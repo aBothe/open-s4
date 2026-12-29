@@ -35,7 +35,7 @@ ObjectBase *ObjectBase::Construct(int id)
     cellLinks = kNotListed;
     playerAndRace = 0;
     health = 0;
-    vtbl = Vtable();
+    StoreExeVtable(Vtable());
     CObjectList::Instance().Register(id, this, true);
     return this;
 }
@@ -80,7 +80,7 @@ namespace game::simulation {
 void ObjectBase::Reregister()
 {
     /* the registry works on the header, the first member of the object */
-    game::movement::WalkRegistry::Reregister(hdr);
+    game::movement::WalkRegistry::Reregister(Properties());
 }
 
 }

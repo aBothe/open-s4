@@ -81,7 +81,7 @@ CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
     this->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Bit11 | ObjectFlags::Selectable | ObjectFlags::Bit16 | ObjectFlags::Bit17);
     this->type = word0C;
     action = game::EntityAction::Walk;
-    vtbl = CSETTLER_VTBL;
+    StoreExeVtable(CSETTLER_VTBL);
     return this;
 }
 
@@ -100,7 +100,7 @@ CSettler *CSettler::ConstructFromStream(msvc6::IStream &stream)
         if (roleOwned != 0 && role != nullptr)
             role->CallScalarDeleting(1);
     });
-    vtbl = CSETTLER_VTBL;
+    StoreExeVtable(CSETTLER_VTBL);
     task = nullptr;
 
     uint32_t version = 0;
@@ -169,7 +169,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     MovingEntity::Construct(id);
     roleOwned = owned;
     role = newRole;
-    vtbl = CSETTLER_VTBL;
+    StoreExeVtable(CSETTLER_VTBL);
 
     util::STraceEntry *entry = util::CTraceRing::Instance().Next();
     if (entry != nullptr) {
@@ -247,7 +247,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     MovingEntity::Construct(id);
     roleOwned = owned;
     role = newRole;
-    vtbl = CSETTLER_VTBL;
+    StoreExeVtable(CSETTLER_VTBL);
     stepRemaining = 0;
     pos = game::map::MapPosition::Pack(x, y);
     int width = game::map::Landscape::Get().Size();
@@ -277,7 +277,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
    walker and the element array of the base). */
 void CSettler::Destruct()
 {
-    vtbl = CSETTLER_VTBL;
+    StoreExeVtable(CSETTLER_VTBL);
     if (roleOwned != 0 && role != 0)
         role->CallScalarDeleting(1);
     MovingEntity::Destruct();

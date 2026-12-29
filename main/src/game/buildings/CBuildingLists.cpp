@@ -18,6 +18,7 @@
 
 /* CBuildingLists.cpp - CBuildingLists (CBuildingLists.hpp): FirstObject 0x426020, and the building pool's alloc 0x41EF40 and free 0x41EFB0.
    The pool is the block pool at 0x6E4F80 (the same code as the deco pool, util::BlockPool, with another pool). */
+#include "game/CellOffsetTable.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
@@ -1394,8 +1395,7 @@ namespace {
 
 /* the spiral of candidate cells of 0x425D50: a signed (dx, dy) byte pair at p-1 and p for every 4 bytes from p = 0x66E6ED
    up to 0x67819D (9900 entries; the table is static data of the executable) */
-const uintptr_t kHallCandidatesBegin425D50 = 0x0066E6EDu;
-const uintptr_t kHallCandidatesEnd425D50   = 0x0067819Du;
+constexpr uint32_t kHallCandidateSteps425D50 = 9900;
 
 /* the object with this id (CObjectList), or null */
 game::simulation::CBuilding *ObjectById425D50(uint32_t id)
@@ -1452,9 +1452,9 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
     const uint16_t *map1 = game::map::Landscape::Get().CellWords();
     const uint16_t *map2 = game::map::Landscape::Get().ObjectStore();
 
-    for (uintptr_t p = kHallCandidatesBegin425D50; p < kHallCandidatesEnd425D50; p += 4) {
-        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(p - 1));
-        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(p));
+    for (const int8_t *p = ::game::CellOffsetTable::Steps(); p < ::game::CellOffsetTable::Steps() + 4u * kHallCandidateSteps425D50; p += 4) {
+        const int32_t dx = p[-1];
+        const int32_t dy = p[0];
         const uint32_t nx = static_cast<uint32_t>(x + dx);
         const uint32_t ny = static_cast<uint32_t>(y + dy);
         if (nx >= width || ny >= width) {

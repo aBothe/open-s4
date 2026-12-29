@@ -6,6 +6,7 @@
    ClaimSectorFor7, ClaimSectorFor32, ClaimSectorByFlagA, ClaimSectorByFlag9). The base constructors
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses; 0x428D70 is hooked
    to IBuildingRole::LoadFromStream, so the call below runs the port. */
+#include "game/CellOffsetTable.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "CInputProcessor.hpp"
@@ -845,7 +846,7 @@ bool CBuildingSiteRole::AnyPileHasAvailable()
      (x, kind 0xE) are created by CPileManager::Create at the cell plus the entry's bytes +0x26 and +0x27 and given to the object;
    - the mode is 4 or 2 by RecordKindIsSeven (0x4262C0) on the type word; when the entry's byte +6 is zero nothing more happens;
    - the lists at +0x330 (cell words and flags) and +0x340 (flags only) are walked with the same origin.
-   The ring search has no bound (as the original): a cell that is not in the ring table never ends it. The records' x and y are set
+   The original's ring search has no bound; here it ends with the table (assumed: footprints are far smaller than the spiral). The records' x and y are set
    only with their value, so the fields that are not set are never read. */
 void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
 {
@@ -879,13 +880,14 @@ void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
 
     /* the owner ring search of one cell (x, y): the first ring offset whose cell is (x, y) when added to the object's position */
     const auto recordOwnerRing = [&](int32_t x, int32_t y) {
-        for (uintptr_t a = 0x0066E6ECu;; a += 4) {
-            if (static_cast<int32_t>(static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(a))) + lowX != x)
+        for (uint32_t step = 0; step < ::game::CellOffsetTable::kStepTotal; ++step) {
+            const int8_t *const a = ::game::CellOffsetTable::Spiral() + 4u * step;
+            if (static_cast<int32_t>(a[0]) + lowX != x)
                 continue;
-            if (static_cast<int32_t>(static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(a + 1))) + highY != y)
+            if (static_cast<int32_t>(a[1]) + highY != y)
                 continue;
-            const int32_t distance = *reinterpret_cast<const uint8_t *>(a + 2);
-            const int32_t slot = *reinterpret_cast<const uint8_t *>(a + 3);
+            const int32_t distance = static_cast<uint8_t>(a[2]);
+            const int32_t slot = static_cast<uint8_t>(a[3]);
             if (distance >= best[slot].value) {
                 best[slot].value = distance;
                 best[slot].x = x;

@@ -51,7 +51,7 @@ void CAINearbyCounts::Fill(CAINearbyCounts *out, uint32_t x, uint32_t y, uint32_
                     c[2 + other + (allied ? 0 : 2)] += 1;
                 }
             }
-            oid = obj->hdr.nextId;
+            oid = obj->nextId;
         }
     }
 

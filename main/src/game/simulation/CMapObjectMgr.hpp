@@ -45,7 +45,7 @@ public:
 
     /* the sync checksum of the logic: the Adler-32 that LogicUpdate continues every tick (sent with event 0xFA6, saved
        with the objects) */
-    static unsigned &LogicCrc() { return *reinterpret_cast<unsigned *>(0x0062C980u); }
+    static unsigned &LogicCrc() { static unsigned logicCrc = 1; return logicCrc; }
 
     /* the object: the pointer stored at 0xA32A2C */
     static CMapObjectMgr * &Current() { static CMapObjectMgr *value{}; return value; } /* 0xA32A2C */

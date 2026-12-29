@@ -11,6 +11,8 @@ namespace game {
 struct RttiTypes {
     /* 0x626AD8: IEntity (the source of the entity casts) */
     static const void *IEntity() { return reinterpret_cast<const void *>(0x00626AD8u); }
+    /* 0x626AF0: IAnimatedEntity */
+    static const void *IAnimatedEntity() { return reinterpret_cast<const void *>(0x00626AF0u); }
     /* 0x626D00: IMovingEntity */
     static const void *IMovingEntity() { return reinterpret_cast<const void *>(0x00626D00u); }
     /* 0x626890: CPersistence (the base type of the persistence readers) */

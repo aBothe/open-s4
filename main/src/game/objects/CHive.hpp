@@ -1,4 +1,4 @@
-/* game/objects/CHive.hpp - a hive of the decorative objects (RTTI CHive, vtable 0x5C27C4), derived from ObjectBase.
+/* game/objects/CHive.hpp - a hive of the decorative objects (RTTI CHive, vtable 0x5C27C4), derived from IDecoObject.
    Rebuilt and hooked: the class word of slot 0 (0x410C50, ClassWord; the dword at 0x626C48), the scalar deleting destructor
    of slot 2 (0x410C60, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the destructor
    helper 0x410CE0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
@@ -9,24 +9,31 @@
 
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
-#include "game/objects/ObjectBase.hpp"
+#include "game/objects/SequencedDecoObject.hpp"
 
 namespace game::simulation {
 
-class CHive : public ObjectBase {
+class CHive final : public SequencedDecoObject {
 public:
+    /* the virtual slots that differ from IDecoObject's */
+    int SaveClassId() override;                              /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x410DC0 */
+    DrawRecord *UpdateImage() override;                      /* 5: 0x410F40 */
+    unsigned ApplyHealing(int amount) override;              /* 6: 0x411260 */
+    void ApplyDamage(int amount) override;                   /* 8: 0x4111B0 */
+    void TickLogic() override;                               /* 25: 0x410FC0 */
+    /* slot 2 */
+    ~CHive() override = default;
+    /* the block goes back to the deco pool */
+    static void operator delete(void *block);
+
     /* 0x410C50 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626C48 */
     int ClassWord();
     /* the dword at 0x626C48, returned by slot 0 (ClassWord) */
     static int &SlotZeroWord() { return GAME_VAR(int, 0x00626C48u); }
-    /* 0x410C60 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
-       of the flags the object goes back to the deco pool. Returns the object. */
-    CHive *ScalarDeleting(unsigned flags);
 
     /* 0x411260 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
     int32_t ReturnOne(int32_t unused);
-    /* 0x410CE0 (thiscall, no arguments; ret 0): sets the vtable to CHive's and runs the decorative interface's destructor */
-    void Destruct();
 
     /* 0x410F40 (thiscall, no arguments; ret 0; virtual slot 5): the tick. The time dword at +0x2C takes the game tick; the
        difference moves the counter at +0x24 modulo the period at +0x4A; then the draw record. Returns the record (0x732C98).
@@ -50,21 +57,28 @@ public:
        vptr, +0x50 = 0x196, the bool 1 at +0x48, the byte flag at +0x49, the dword at +0x4C = 0. The predicate 0x411270 picks the
        sequence job: true adds 1 to +0x49 and uses the job of word0C; false keeps +0x49 and uses the job plus 1. Then graphicsJob, the frame
        count into +0x4A, the registration with 0x1F and byte +0x24 = 0. Name is a guess. */
-    CHive *ConstructPlaced(int x, int y, int word0C, int id, int flag);
+    CHive(int x, int y, int word0C, int id, int flag);
     /* 0x410CF0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, the mirror of CPlant::ConstructForLoad.
        CDecoObject::InterfaceLoad (0x40D910) runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version
        (must be 1; else the invalid-map exception), the bool at +0x48, the shorts at +0x49 and +0x4A, the dword at +0x4C and the dword
        at +0x50. */
-    CHive *ConstructForLoad(msvc6::IStream &stream);
+    explicit CHive(msvc6::IStream &stream);
     /* 0x410C80 (thiscall, four arguments: the source hive and three words passed on to the base constructor 0x40D770; ret 0x10; returns
        this): the copy constructor. The base constructor runs first with the four arguments in their order; then the dword at +0x4C is 0,
        the vptr is 0x5C27C4, the bytes +0x49 and +0x4A, the word +0x26, the dword +0x50 and the byte +0x24 are copied from the source, and
        the bool byte +0x48 is 1. The three words are not named (the base constructor's arguments). */
-    CHive *ConstructCopy(const CHive *source, uint32_t baseArgument2, uint32_t baseArgument3, uint32_t baseArgument4);
+    CHive(const CHive *source, uint32_t baseArgument2, uint32_t baseArgument3, uint32_t baseArgument4);
     /* 0x410DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0,
        CDecoObject::SaveInterface) first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dwords at +0x4C and +0x50. */
     void Dump(msvc6::OStream &os);
+
+    int32_t growthCounter; /* +0x4C: the tick count towards the next stage */
+    int32_t countdown; /* +0x50: stage 3 counts it down */
 };
+
+static_assert(sizeof(CHive) == 0x54, "CHive size");
+static_assert(offsetof(CHive, growthCounter) == 0x4C, "growthCounter");
+static_assert(offsetof(CHive, countdown) == 0x50, "countdown");
 
 }
 

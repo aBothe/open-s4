@@ -24,6 +24,7 @@
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition, MapCellRecordLow, MapCellRecordNibble,
  * MapCellIsRock.
  */
+#include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
@@ -48,10 +49,6 @@ using GeoRecord = CAIAgentGeologists::GeoRecord;
 /* the two 16-bit tables FillRecord reads (stride 4); the end index is clamped to kRecordEndClamp when it is kRecordEndLimit or more */
 constexpr uint32_t kRecordEndLimit = 0x4B;
 constexpr uint32_t kRecordEndClamp = 0x4A;
-/* the walk tables of NextCell: signed bytes with stride 4 (the x step at kCellDxTable, the y step at kCellDyTable) */
-const uint32_t kCellDxTable = 0x0066E6ECu;
-const uint32_t kCellDyTable = 0x0066E6EDu;
-
 /* boundary calls: the originals, with their conventions (thiscall with ecx = the object; the stack arguments as the listing) */
 
 /* the game's map stride (the cell index is y * stride + x) and the game time */
@@ -69,8 +66,8 @@ bool CAIAgentGeologists::NextCell(GeoRecord *rec, uint32_t *x, uint32_t *y)
     int32_t index = static_cast<int32_t>(rec->startIndex);
     const int32_t end = static_cast<int32_t>(rec->endIndex);
     while (index <= end) {
-        const uint32_t dx = static_cast<uint32_t>(static_cast<int32_t>(*reinterpret_cast<const int8_t *>(kCellDxTable + static_cast<uint32_t>(index) * 4)));
-        const uint32_t dy = static_cast<uint32_t>(static_cast<int32_t>(*reinterpret_cast<const int8_t *>(kCellDyTable + static_cast<uint32_t>(index) * 4)));
+        const uint32_t dx = static_cast<uint32_t>(static_cast<int32_t>(::game::CellOffsetTable::StepDx(static_cast<uint32_t>(index))));
+        const uint32_t dy = static_cast<uint32_t>(static_cast<int32_t>(::game::CellOffsetTable::StepDy(static_cast<uint32_t>(index))));
         const uint32_t xc = rec->x + dx;
         const uint32_t yc = rec->y + dy;
         index = index + (index >> 5) + 1;

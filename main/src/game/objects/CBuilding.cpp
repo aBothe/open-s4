@@ -135,7 +135,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     nextInList = 0;
     lastStepTick = 0;
     managerAnswer = -1;
-    vtbl = CBUILDING_VTBL;
+    StoreExeVtable(CBUILDING_VTBL);
     /* the event vector's init (the original's helper 0x420490, inlined): the allocator byte is the id's low byte, then zeroed
        pointers. This is the constructor's own write of the allocator object; no generic vector code writes it. */
     events.alloc = (uint8_t)id;
@@ -201,7 +201,7 @@ CBuilding *CBuilding::ConstructForLoad(msvc6::IStream &stream)
     roleOwned = 0;
     role = 0;
     objects.Load(stream);
-    vtbl = CBUILDING_VTBL;
+    StoreExeVtable(CBUILDING_VTBL);
 
     unsigned version = 0;
     stream >> (&version);
@@ -239,7 +239,7 @@ CBuilding *CBuilding::ConstructForLoad(msvc6::IStream &stream)
    vtable (0x5C2530) is not repeated: no virtual call can see it. */
 void CBuilding::Destruct()
 {
-    vtbl = CBUILDING_VTBL;
+    StoreExeVtable(CBUILDING_VTBL);
 
     void *head = objects.sentinel;
     void *node = *(void **)head;
@@ -891,7 +891,7 @@ void game::simulation::CBuilding::RemoveFromWorld()
     if (word46 != 0)
     {
         ObjectBase *const object = game::simulation::CObjectList::Instance()[word46];
-        void **const objectVtbl = static_cast<void **>(object->vtbl);
+        void **const objectVtbl = static_cast<void **>(object->VtablePointer());
         reinterpret_cast<void(CC_THISCALL *)(void *, int)>(objectVtbl[0x40 / 4])(object, static_cast<int>(id));
     }
 

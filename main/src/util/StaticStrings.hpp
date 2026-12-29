@@ -19,6 +19,12 @@ inline msvc6::MsvcString &BugreportFileNameString()
     return reinterpret_cast<msvc6::MsvcString &>(storage);
 }
 
+/* "Snd\Campaign\ao_picture%1i.mp3" (0xA0A520): the speech file of an add-on campaign picture */
+inline msvc6::MsvcString &AddOnPictureSpeechFormatString()
+{
+    alignas(4) static uint8_t storage[sizeof(msvc6::MsvcString)]{};
+    return reinterpret_cast<msvc6::MsvcString &>(storage);
+}
 
 /* The string object at `objectAddress` (its allocator byte at +0, ptr at +4, len at +8, res at +0xC). */
 inline msvc6::MsvcString &StaticStringAt(uintptr_t objectAddress)

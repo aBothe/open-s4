@@ -2,6 +2,7 @@
  * CellProperty.cpp - the cell property getters of the table at 0x665500 (see CellProperty.hpp). Each getter reads the map
  * globals through Landscape and TileRecord. No EH frame in any of them.
  */
+#include "game/objects/CastEntity.hpp"
 #include "game/movement/WalkTablesMemory.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/map/CTilingState.hpp"
@@ -54,8 +55,7 @@ const uint32_t kCastByte67Offset = 0x67;
    (descriptor 0x626AD8); null when it is not one */
 void *AsAnimatedEntity(void *object)
 {
-    return msvc6::RTDynamicCast(
-        object, 0, game::RttiTypes::IEntity(), reinterpret_cast<const void *>(0x00626AF0u), 0);
+    return game::simulation::CastEntity(object, game::RttiTypes::IAnimatedEntity());
 }
 
 /* the cell index y * Size() + x, in 32-bit unsigned arithmetic like the original's imul and add */
@@ -544,8 +544,7 @@ uint32_t CellProperty::CastByte67(int32_t x, int32_t y)
     if (id == 0) {
         return 0;
     }
-    void *cast = msvc6::RTDynamicCast(
-        ObjectOfId(id), 0, game::RttiTypes::IEntity(), game::RttiTypes::CVehicle(), 0);
+    void *cast = game::simulation::CastEntity(ObjectOfId(id), game::RttiTypes::CVehicle());
     if (cast == nullptr) {
         return 0;
     }

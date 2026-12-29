@@ -137,7 +137,7 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, game::map::MapPosit
     w.nextId = old;
     WalkTables::CellLists()[idx].head = w.id;
     if (old != 0)
-        CObjectList::Instance()[old]->hdr.prevId = w.id;
+        CObjectList::Instance()[old]->prevId = w.id;
     WalkTables::CellLists()[idx].count = (int16_t)(WalkTables::CellLists()[idx].count + 1);
 }
 
@@ -162,9 +162,9 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, game::map::MapPos
     if (w.prevId == 0)
         WalkTables::CellLists()[idx].head = w.nextId;
     else
-        CObjectList::Instance()[w.prevId]->hdr.nextId = w.nextId;
+        CObjectList::Instance()[w.prevId]->nextId = w.nextId;
     if (w.nextId != 0)
-        CObjectList::Instance()[w.nextId]->hdr.prevId = w.prevId;
+        CObjectList::Instance()[w.nextId]->prevId = w.prevId;
     w.prevId = 0xFFFF; /* not listed */
     w.nextId = 0;
 }

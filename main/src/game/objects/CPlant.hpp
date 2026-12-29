@@ -1,4 +1,4 @@
-/* game/objects/CPlant.hpp - a plant of the decorative objects (RTTI CPlant, vtable 0x5C2A5C), derived from ObjectBase.
+/* game/objects/CPlant.hpp - a plant of the decorative objects (RTTI CPlant, vtable 0x5C2A5C), derived from IDecoObject.
    Rebuilt and hooked: the class word of slot 0 (0x411AF0, ClassWord; the dword at 0x626C80), the scalar deleting destructor
    of slot 2 (0x411B00, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the
    destructor helper 0x411BC0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
@@ -14,7 +14,7 @@
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
-#include "game/objects/ObjectBase.hpp"
+#include "game/objects/SequencedDecoObject.hpp"
 
 namespace msvc6 {
 class IStream;
@@ -24,15 +24,26 @@ namespace game::simulation {
 
 class CDecoObject;
 
-class CPlant : public ObjectBase {
+class CPlant final : public SequencedDecoObject {
 public:
+    /* the virtual slots that differ from IDecoObject's */
+    int SaveClassId() override;                              /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x411CA0 */
+    DrawRecord *UpdateImage() override;                      /* 5: 0x411E20 */
+    unsigned ApplyHealing(int amount) override;              /* 6: 0x412070 */
+    void ApplyDamage(int amount) override;                   /* 8: 0x412060 */
+    void EntitySlot9(int value) override;                    /* 9: 0x411FF0 */
+    unsigned EntitySlot15() override;                        /* 15: 0x411AE0 */
+    void TickLogic() override;                               /* 25: 0x411EA0 */
+    /* slot 2 */
+    ~CPlant() override = default;
+    /* the block goes back to the deco pool */
+    static void operator delete(void *block);
+
     /* 0x411AF0 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626C80 */
     int ClassWord();
     /* the dword at 0x626C80, returned by slot 0 (ClassWord) */
     static int &SlotZeroWord() { return ::game::persistence::PersistentClassIds::plant; }
-    /* 0x411B00 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
-       of the flags the object goes back to the deco pool. Returns the object. */
-    CPlant *ScalarDeleting(unsigned flags);
 
     /* 0x412070 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
     int32_t ReturnOne(int32_t unused);
@@ -42,18 +53,16 @@ public:
 
     /* 0x411AE0 (thiscall, no arguments; ret 0; virtual slot 15): xor eax, eax; mov al, [ecx+0x4B]: returns the byte at +0x4B of the decorative object (not named in CDecoObject) */
     uint8_t ReturnByte4B();
-    /* 0x411BC0 (thiscall, no arguments; ret 0): sets the vtable to CPlant's and runs the decorative interface's destructor */
-    void Destruct();
     /* 0x411B20 (thiscall, four arguments: the source deco object, the new id, x, y; ret 0x10): the constructor of a plant that grows
        out of a source object (CDecoObjects::UpdateCell calls it by address). The interface constructor (0x40D770) takes the source
        as its record; then bit 0x02000000 of the flags, the vtable, stage = 3, graphicsJob = the sequence job of word0C plus 3, and the
        source's frameCount, animationFrame and byte4B; playingForward = 1 and lastTick = 0. Returns this.  */
-    CPlant *Construct(const CDecoObject *source, int id, int x, int y);
+    CPlant(const CDecoObject *source, int id, int x, int y);
     /* 0x4119F0 (thiscall, six stack arguments: x, y, word0C, id, byte4B, flag; ret 0x18; returns this): the constructor of a plant
        placed on the map. The base constructor gets the flag as 0 or 1. The flag byte is stored at +0x49, byte4B at +0x4B. When the
        buildOver byte is nonzero the bit 0x02000000 is set and animationFrame takes a random value modulo frameCount; when it is zero the object
        registers for the logic update with task 0x1F. */
-    CPlant *ConstructPlaced(int x, int y, int word0C, int id, int byte4B, int flag);
+    CPlant(int x, int y, int word0C, int id, int byte4B, int flag);
 
     /* 0x411FF0 (thiscall, one argument: the step, a byte; ret 4; void): virtual slot 9. Adds the step to the decorative stage,
        clears bit 0x02000000 of field14 and animationFrame, sets graphicsJob to the sequence job's frame (S4R_GfxObjectFirstJob of word0C) plus stage,
@@ -77,8 +86,13 @@ public:
     /* 0x411BD0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CDecoObject::InterfaceLoad (0x40D910)
        runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1; else the invalid-map
        exception), the bool at +0x48, the bytes at +0x49, +0x4A and +0x4B (read as shorts) and the dword at +0x4C. */
-    CPlant *ConstructForLoad(msvc6::IStream &stream);
+    explicit CPlant(msvc6::IStream &stream);
+
+    int32_t growthCounter; /* +0x4C: the tick count towards the next stage */
 };
+
+static_assert(sizeof(CPlant) == 0x50, "CPlant size");
+static_assert(offsetof(CPlant, growthCounter) == 0x4C, "growthCounter");
 
 }
 

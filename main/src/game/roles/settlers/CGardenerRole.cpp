@@ -190,7 +190,7 @@ uint8_t CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
     if (taskObjectId != 0) {
         game::simulation::ObjectBase *obj = CObjectList::Instance()[taskObjectId];
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
-            static_cast<game::simulation::CDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
+            static_cast<game::simulation::IDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
             int x = obj->pos.X();
             int y = obj->pos.Y();
             int result = static_cast<int>(obj->CallGetHealth());
@@ -315,7 +315,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
         if (taskObjectId != 0) {
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
             if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
-                static_cast<game::simulation::CDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
+                static_cast<game::simulation::IDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
                 const int x = obj->pos.X();
                 const int y = obj->pos.Y();
                 const uint16_t type = obj->type;
@@ -437,7 +437,7 @@ bool CGardenerRole::TestCell(int x, int y, int searchType, bool flag)
         const uint16_t type = obj->type;
         if (type != 0xD4 && type != 0xD5 && type != 0xD6)
             return false;
-        return static_cast<uint8_t>(static_cast<game::simulation::CDecoObject *>(obj)->buildOver) != 0;
+        return static_cast<uint8_t>(static_cast<game::simulation::IDecoObject *>(obj)->buildOver) != 0;
     }
     if (searchType == 1) {
         const uint16_t word = game::map::Landscape::Get().CellWords()[index];
@@ -647,7 +647,7 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
            mushroom from the object at obj (its bytes +0x24 and +0x4A are read by the constructor) */
         void *block = game::simulation::CDecoObjects::AllocBlock(0x50);
         if (block != nullptr) {
-            static_cast<game::simulation::CMushroom *>(block)->Construct(reinterpret_cast<const uint8_t *>(obj), id, x + 1, y - 1);
+            ::new (static_cast<void *>(block)) game::simulation::CMushroom(reinterpret_cast<const uint8_t *>(obj), id, x + 1, y - 1);
         }
         SetTask(id);
         return;

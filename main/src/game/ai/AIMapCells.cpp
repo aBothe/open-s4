@@ -11,6 +11,7 @@
  * AIMapCells.cpp - the readers listed in AIMapCells.hpp. Each one reads a table of the map and returns a word, a bit or a
  * flag. The original code is a leaf with no calls (checked from the disassembly).
  */
+#include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "game/CPlayerManager.hpp"
@@ -49,11 +50,6 @@ inline uint32_t TableBWord(game::map::CellIndex cell)
     const uint16_t *table = game::map::CTiling::TileIdGrid(1);
     return table[cell];
 }
-
-/* the ring tables of 0x508D50 and 0x509370: the offset count of ring r is a word at 0x66E5BE + 4 * r; the offsets are signed byte
-   pairs at 0x66E6EC + 4 * i (dx) and 0x66E6ED + 4 * i (dy). The GAME_VAR reads of the ring code use the accessors of AIMapCells.hpp;
-   the pointer-cast reads below keep these constants. */
-const uint32_t kRingOffsetTable = 0x0066E6ECu;
 
 /* the map width in cells, read at 0x6829A8 */
 inline uint32_t MapWidthCells()
@@ -329,7 +325,7 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
                         }
                     }
                 }
-                oid = obj->hdr.nextId;
+                oid = obj->nextId;
             }
         }
     }
@@ -369,7 +365,7 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
                     }
                 }
             }
-            oid = obj->hdr.nextId;
+            oid = obj->nextId;
         }
     }
     return bestDist <= radius ? bestPos : -1;
@@ -421,7 +417,7 @@ uint8_t CC_CDECL S4R_AIMapCell_EnemyInArea_51CDB0(int32_t x, int32_t y, int32_t 
                         return 1;
                 }
             }
-            oid = obj->hdr.nextId;
+            oid = obj->nextId;
         }
     }
     return 0;
@@ -438,9 +434,9 @@ int32_t S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y)
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const int32_t cx = *x;
     const int32_t cy = *y;
-    for (uintptr_t offsetAddress = 0x0066E6EDu; offsetAddress < 0x00681CB1u; offsetAddress += 4) {
-        const int32_t ox = *reinterpret_cast<const int8_t *>(offsetAddress - 1);
-        const int32_t oy = *reinterpret_cast<const int8_t *>(offsetAddress);
+    for (uint32_t step = 0; step < ::game::CellOffsetTable::kStepTotal; ++step) {
+        const int32_t ox = ::game::CellOffsetTable::StepDx(step);
+        const int32_t oy = ::game::CellOffsetTable::StepDy(step);
         const int32_t x2 = cx + ox;
         const int32_t y2 = cy + oy;
         if (static_cast<uint32_t>(x2) < w && static_cast<uint32_t>(y2) < w) {
@@ -528,7 +524,7 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
                     }
                 }
             }
-            oid = obj->hdr.nextId;
+            oid = obj->nextId;
         }
     }
     out[0] = bestId;
@@ -558,7 +554,7 @@ int32_t CC_CDECL S4R_AIMapCell_NearestKind_508D50(int32_t kind, int32_t x0, int3
 {
     const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + ring * 4));
     const uint32_t width = game::ai::MapWidthCells();
-    const int8_t *offsets = reinterpret_cast<const int8_t *>(game::ai::kRingOffsetTable);
+    const int8_t *offsets = ::game::CellOffsetTable::Spiral();
     for (int32_t i = 0; i <= count; ++i) {
         const int32_t x = static_cast<int32_t>(offsets[4 * i]) + x0;
         const int32_t y = static_cast<int32_t>(offsets[4 * i + 1]) + y0;
@@ -586,7 +582,7 @@ bool RingFindsRecordLow(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range
     const int32_t y0 = static_cast<int32_t>(*y);
     const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + range * 4));
     const uint32_t width = MapWidthCells();
-    const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);
+    const int8_t *offsets = ::game::CellOffsetTable::Spiral();
     for (int32_t i = 0; i <= count; ++i) {
         const int32_t cx = static_cast<int32_t>(offsets[4 * i]) + x0;
         const int32_t cy = static_cast<int32_t>(offsets[4 * i + 1]) + y0;
@@ -609,7 +605,7 @@ bool RingNoForeignOwnerOnHighKind(int32_t x, int32_t y, uint32_t ring, uint32_t 
     const uint32_t width = MapWidthCells();
     const uint16_t *words = game::map::CTiling::TileIdGrid(0); /* the tile word per cell */
     const uint8_t *cells = game::map::Landscape::Get().Bytes();
-    const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);
+    const int8_t *offsets = ::game::CellOffsetTable::Spiral();
     for (int32_t i = 0; i <= count; ++i) {
         const int32_t cx = static_cast<int32_t>(offsets[4 * i]) + x;
         const int32_t cy = static_cast<int32_t>(offsets[4 * i + 1]) + y;
@@ -631,7 +627,7 @@ bool RingFreeOfFlag4(int32_t x, int32_t y, uint32_t ring)
     const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + ring * 4));
     const uint32_t width = MapWidthCells();
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
-    const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);
+    const int8_t *offsets = ::game::CellOffsetTable::Spiral();
     for (int32_t i = 0; i <= count; ++i) {
         const int32_t cx = static_cast<int32_t>(offsets[4 * i]) + x;
         const int32_t cy = static_cast<int32_t>(offsets[4 * i + 1]) + y;
@@ -650,7 +646,7 @@ bool RingAllFlag4(int32_t x, int32_t y, uint32_t ring)
     const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + ring * 4));
     const uint32_t width = MapWidthCells();
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
-    const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);
+    const int8_t *offsets = ::game::CellOffsetTable::Spiral();
     for (int32_t i = 0; i <= count; ++i) {
         const int32_t cx = static_cast<int32_t>(offsets[4 * i]) + x;
         const int32_t cy = static_cast<int32_t>(offsets[4 * i + 1]) + y;

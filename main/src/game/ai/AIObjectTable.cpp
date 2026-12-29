@@ -19,6 +19,7 @@
  * AIObjectTable.cpp - the packed position reader of the AI's object table (AIObjectTable.hpp). A leaf: it reads the table
  * and the object, with no call and no check (the original has none either).
  */
+#include "game/objects/CastEntity.hpp"
 #include "game/tasks/EntityTaskNode.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "s4.h"
@@ -181,9 +182,8 @@ ObjectFlags ObjectField14(uint32_t id)
     return CObjectList::Instance()[id]->flags;
 }
 
-/* the original's __RTDynamicCast import and the type descriptors of 0x5085F0: the object table entry, cast from IEntity
+/* the original's __RTDynamicCast (now CastEntity) and the type descriptors of 0x5085F0: the object table entry, cast from IEntity
    to IMovingEntity */
-#define PLACE_RTDYNAMICCAST msvc6::RTDynamicCast
 /* the vtable slot that takes a CEntityEvent (IMovingEntity, the slot 0x50 of the original) */
 #define PLACE_ENTITY_EVENT_SLOT 20
 
@@ -193,7 +193,7 @@ ObjectFlags ObjectField14(uint32_t id)
    destructor call. */
 void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
 {
-    void *entity = PLACE_RTDYNAMICCAST(CObjectList::Instance()[id], 0, game::RttiTypes::IEntity(), game::RttiTypes::IMovingEntity(), 0);
+    void *entity = game::simulation::CastEntity(CObjectList::Instance()[id], game::RttiTypes::IMovingEntity());
     if (entity == nullptr) {
         return;
     }

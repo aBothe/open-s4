@@ -37,7 +37,7 @@ public:
     static uint32_t ReadGlobal62C30C();
 
     /* 0x467EE0 (thiscall, one argument: the flags, bit 0 frees; ret 4; slot 2): the deleting destructor. The vtable is set to
-       CTransportShip 0x5CA698, the ship destructor 0x467500 (CShip::~CShip) runs, and bit 0 frees the object through the
+       CTransportShip 0x5CA698, the ship destructor 0x467500 (CShip::DestroyShip) runs, and bit 0 frees the object through the
        allocator's free path 0x468510 (util::BlockPool::FreeShipPool). Returns this. */
     CTransportShip *DeletingDestructor(unsigned flags);
 
@@ -77,7 +77,7 @@ public:
        value stays. The eax left at the ret is not reproduced: the callers 0x43F5B5 and 0x441949 do not read it. The name is a guess. */
     void SetFlagBD(uint8_t flag);
 
-    /* 0x467F00 (thiscall, no arguments; ret 0): stores the vtable 0x5CA698 at +0, then the ship destructor body 0x467500 (CShip::~CShip). */
+    /* 0x467F00 (thiscall, no arguments; ret 0): stores the vtable 0x5CA698 at +0, then the ship destructor body 0x467500 (CShip::DestroyShip). */
     void DtorBody();
 
     /* 0x468EC0 (thiscall, no arguments; ret 0; eax is 0 at the ret, the hook returns 0): clears signedCountMode and targetIdSelector, then sets the

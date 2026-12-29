@@ -8,6 +8,7 @@
  */
 
 #include "config/ConfigVariables.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "game/objects/RingScan.hpp"
 #include "msvc6.h"
 #include "s4.h"
@@ -41,7 +42,7 @@ namespace game::simulation {
 namespace {
 
 /* the neighbour offsets of the ring scan (dx, dy bytes, four bytes per pair) at 0x66E6EC */
-inline const int8_t *NeighbourOffsetTable() { return reinterpret_cast<const int8_t *>(0x66E6ECu); }
+inline const int8_t *NeighbourOffsetTable() { return ::game::CellOffsetTable::Spiral(); }
 /* the dword table of the ratio entries (indexed by 7 - q) at 0x62C1F0 */
 inline uint32_t &RatioTableEntryAt(uint32_t index) { return *reinterpret_cast<uint32_t *>(0x62C1F0u + 4u * index); }
 /* the level table of the Viking and the other races (indexed by 4 - q) at 0x62C1DC */

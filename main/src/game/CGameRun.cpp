@@ -20,6 +20,7 @@
  * loops). The logic is in CLogic.cpp, the sound in CSoundManager.cpp; AI, tiling, script and animals are
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
+#include "game/objects/CastEntity.hpp"
 #include "game/MiniMapPaletteState.hpp"
 #include "game/CameraView.hpp"
 #include "engine/MovedGlobals.hpp"
@@ -97,7 +98,6 @@ static void Trace(const char *format)
    (W = 0x66177C) minus the render height of the cell. The original computes this in x87 code (listings below); the
    values are only drawn, so this is plain C++: at a higher x87 precision than double a view position of the original
    could differ by a pixel. */
-#define RTDynamicCast msvc6::RTDynamicCast
 
 // Origin (inferred): compiler-generated from ordinary C++ (MSVC-style codegen: 2 _ftol calls for the float->int casts, x87 ops fmul/fild/fld/fsubp)
 // Float->int: _ftol truncation (call 0x5B043E, 2x)
@@ -284,7 +284,7 @@ void CC_CDECL S4R_UpdateCamera()
         return;
     }
     game::simulation::MovingEntity *moving =
-        static_cast<game::simulation::MovingEntity *>(RTDynamicCast(obj, 0, game::RttiTypes::IEntity(), game::RttiTypes::IMovingEntity(), 0));
+        static_cast<game::simulation::MovingEntity *>(game::simulation::CastEntity(obj, game::RttiTypes::IMovingEntity()));
     int   h      = RenderHeightAt(pos.X(), pos.Y());
     game::CCameraFollow::ViewCellX() = obj->pos.X();
     game::CCameraFollow::ViewCellY() = obj->pos.Y();

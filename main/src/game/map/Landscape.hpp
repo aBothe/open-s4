@@ -10,6 +10,7 @@
 #include "game/map/MapCell.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/map/CellIndex.hpp"
+#include "game/map/CellSearchKind.hpp"
 
 namespace game::map {
 
@@ -261,11 +262,13 @@ public:
     /* 0x5236E0 (stdcall, two arguments x and y; ret 8; returns the cell byte of CellFlags zero-extended). The index is y * Size() + x. */
     static uint32_t CellFlagAt(uint32_t x, uint32_t y);
 
-    /* 0x438860 (cdecl, one argument: the index; ret 0; returns a pointer). The name and the table are guesses (the table at 0x629228 is
-       not named elsewhere): the 16-byte record at 0x629228 + 16 * index for an index from 1 to 26, else the record at 0x629228. */
-    static uint8_t *RecordOrFirst(int32_t index);
+    /* 0x438860 (cdecl, one argument: the index; ret 0; returns a pointer). The name is a guess: the search kind of an index from 1
+       to 26, else the empty first one. */
+    static const CellSearchKind &SearchKindOrNone(int32_t index);
+    static constexpr int32_t kSearchKindCount = 27;
+    static const CellSearchKind s_searchKinds[kSearchKindCount]; /* 0x629228 */
 
-    /* 0x437C70 (cdecl, three arguments x, y and flags; ret 0; entry 6 of the record table at 0x629228, see RecordOrFirst). The name is a
+    /* 0x437C70 (cdecl, three arguments x, y and flags; ret 0; search kind 6, see SearchKindOrNone). The name is a
        guess. 0 when the cell word (CellWords) at x, y is nonzero. Else one draw of the generator (CGameType random): the value is the
        dword of the table 0x5C5FA4 at (seed >> 16) & 7 when the low nibble of flags is 0, else 1 when (seed & 0x30000) is 0 and 0
        otherwise. CDecoObjects::TestKindCells (x, y, kind 1, 0, value) must be true. The seven ring neighbours (WalkTables::RingOffsets,
@@ -348,7 +351,7 @@ int32_t CC_CDECL S4R_Landscape_LevelNibble40(int32_t x, int32_t y);        /* 0x
 int32_t CC_CDECL S4R_Landscape_LevelNibble50(int32_t x, int32_t y);        /* 0x4387E0 */
 int32_t CC_CDECL S4R_Landscape_CellFlag4Set(int32_t x, int32_t y);         /* 0x438810 */
 int32_t CC_CDECL S4R_Landscape_CellFlag4Clear(int32_t x, int32_t y);       /* 0x438830 */
-uint8_t *CC_CDECL S4R_Landscape_RecordOrFirst(int32_t index);              /* 0x438860 */
+const game::map::CellSearchKind *CC_CDECL S4R_Landscape_SearchKindOrNone(int32_t index); /* 0x438860 */
 uint32_t CC_STDCALL S4R_Landscape_CellFlagAt(uint32_t x, uint32_t y);     /* 0x5236E0 */
 bool CC_STDCALL S4R_Landscape_FreeCellWithFreeNeighbour(int32_t x, int32_t y); /* 0x416280 (stdcall; ret 8) */
 

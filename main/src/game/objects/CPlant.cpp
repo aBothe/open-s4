@@ -11,7 +11,6 @@
  * of CPlant (CPlant.hpp).
  */
 #include "config/ConfigVariables.hpp"
-#include "UnwindGuard.hpp"
 #include "s4.h"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CPlant.hpp"
@@ -27,7 +26,16 @@ using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
-#define PLANT_VTBL        ((void *)0x005C2A5Cu)                 /* CPlant */
+int CPlant::SaveClassId() { return ClassWord(); }
+void CPlant::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+DrawRecord *CPlant::UpdateImage() { return StepAndDraw(); }
+unsigned CPlant::ApplyHealing(int amount) { return static_cast<unsigned>(ReturnOne(amount)); }
+void CPlant::ApplyDamage(int amount) { NoOpSlot8(amount); }
+void CPlant::EntitySlot9(int value) { AdvanceFrames(static_cast<uint8_t>(value)); }
+unsigned CPlant::EntitySlot15() { return ReturnByte4B(); }
+void CPlant::TickLogic() { LogicUpdate(); }
+void CPlant::operator delete(void *block) { CDecoObjects::FreeBlock(block); }
+
 
 /* 0x411AF0 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CPlant::ClassWord()
@@ -35,72 +43,56 @@ int CPlant::ClassWord()
     return SlotZeroWord();
 }
 
-/* 0x411BC0 (thiscall, no arguments; ret 0): the vtable store, then the decorative interface's destructor (0x40D800, a jump) */
-void CPlant::Destruct()
-{
-    vtbl = PLANT_VTBL;
-    reinterpret_cast<CDecoObject *>(this)->DestructInterface();
-}
-
 /* 0x411B20 (thiscall, four arguments: the source object, the new id, x, y; ret 0x10): the constructor of a grown plant.
    The source is the interface constructor's record (0x40D770). The order of the stores is the original's: the flags, the
    vtable, stage, the graphicsJob (the job of word0C plus stage, from 0x586030), the bytes copied from the source, playingForward. The
    frame has one unwind action: after the interface constructor it destructs that base. */
-CPlant *CPlant::Construct(const CDecoObject *source, int id, int x, int y)
+CPlant::CPlant(const CDecoObject *source, int id, int x, int y)
+    : SequencedDecoObject(reinterpret_cast<const uint8_t *>(source), id, x, y)
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    deco->InterfaceConstruct(reinterpret_cast<const uint8_t *>(source), id, x, y);
-    msvc6::UnwindGuard base([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1AF0 */
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
+    growthCounter = 0;
     AddFlag(ObjectFlags::Bit25);
-    vtbl = PLANT_VTBL;
-    deco->stage = 3;
+    this->stage = 3;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, this->type);
-    deco->graphicsJob = (uint16_t)(job + deco->stage);
-    deco->frameCount = source->frameCount;
-    deco->animationFrame = source->animationFrame;
-    deco->playingForward = 1;
-    deco->byte4B = source->byte4B;
-    base.Dismiss();
-    return this;
-}
-
-/* 0x411B00 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
-CPlant *CPlant::ScalarDeleting(unsigned flags)
-{
-    Destruct();
-    if ((flags & 1) != 0)
-        CDecoObjects::FreeBlock(this);
-    return this;
+    this->graphicsJob = (uint16_t)(job + this->stage);
+    this->frameCount = source->frameCount;
+    this->animationFrame = source->animationFrame;
+    this->playingForward = 1;
+    this->byte4B = source->byte4B;
 }
 
 /* 0x411FF0 (thiscall, one argument: the step, a byte; ret 4; void): virtual slot 9. See CPlant.hpp. The gfx manager is the
    global at 0x00A32A1C, read before each call as the original does. */
 void CPlant::AdvanceFrames(uint8_t step)
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    deco->stage = (uint8_t)(deco->stage + step);
+    this->stage = (uint8_t)(this->stage + step);
     this->RemoveFlag(ObjectFlags::Bit25);
-    deco->animationFrame = 0;
+    this->animationFrame = 0;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, this->type);
-    const uint16_t frame = (uint16_t)(job + deco->stage);
-    deco->graphicsJob = frame;
+    const uint16_t frame = (uint16_t)(job + this->stage);
+    this->graphicsJob = frame;
     gfx = resources::CGfxManager::Current();
-    deco->frameCount = (uint8_t)S4R_GfxObjectFrames(gfx, frame);
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
+    this->frameCount = (uint8_t)S4R_GfxObjectFrames(gfx, frame);
+    growthCounter = 0;
     RegisterForLogicUpdate(0x1F);
 }
 
 }
 
 int CC_THISCALL S4R_CPlant_ClassWord(game::simulation::CPlant *self) { return self->ClassWord(); }
-game::simulation::CPlant *CC_THISCALL S4R_CPlant_ScalarDeleting(game::simulation::CPlant *self, unsigned flags) { return self->ScalarDeleting(flags); }
-void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self) { self->Destruct(); }
+game::simulation::CPlant *CC_THISCALL S4R_CPlant_ScalarDeleting(game::simulation::CPlant *self, unsigned flags)
+{
+    self->CPlant::~CPlant();
+    if ((flags & 1) != 0)
+        game::simulation::CPlant::operator delete(self);
+    return self;
+}
+void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self) { self->CPlant::~CPlant(); S4R_NO_TAIL_JUMP(); }
 game::simulation::CPlant *CC_THISCALL S4R_CPlant_Construct(game::simulation::CPlant *self, const game::simulation::CDecoObject *source, int id, int x, int y)
 {
-    return self->Construct(source, id, x, y);
+    return ::new (static_cast<void *>(self)) game::simulation::CPlant(source, id, x, y);
 }
 
 void CC_THISCALL S4R_CPlant_AdvanceFrames(game::simulation::CPlant *self, uint8_t step)
@@ -126,7 +118,7 @@ int32_t CC_THISCALL S4R_CPlant_ReturnOne(game::simulation::CPlant *self, int32_t
 /* 0x411AE0 (thiscall, no arguments; ret 0; virtual slot 15): the byte at +0x4B of the decorative object */
 uint8_t game::simulation::CPlant::ReturnByte4B()
 {
-    return *reinterpret_cast<const uint8_t *>(reinterpret_cast<const uint8_t *>(this) + 0x4B);
+    return byte4B;
 }
 
 int32_t CC_THISCALL S4R_CPlant_ReturnByte4B(game::simulation::CPlant *self)
@@ -152,18 +144,11 @@ void CC_THISCALL S4R_CPlant_NoOpSlot8(game::simulation::CPlant *self, int32_t un
    0x732C98 is filled (kind 0x10, the draw flag) and returned in eax. */
 game::simulation::DrawRecord *game::simulation::CPlant::StepAndDraw()
 {
-    CDecoObject &deco = *reinterpret_cast<CDecoObject *>(this);
-    deco.AdvanceAnimation(deco.stage < 4);
-    return deco.DrawImage(0x10, deco.animationFrame, 1);
+    this->AdvanceAnimation(this->stage < 4);
+    return this->DrawImage(0x10, this->animationFrame, 1);
 }
 
 namespace {
-
-/* the dword at +0x4C (the header has a word there; the original reads and writes a dword) */
-int32_t &Counter4C(void *obj)
-{
-    return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
-}
 
 /* the game's random generator: the CRandom at +0x4C of the CStateGame object at 0xA32A04 (the same as CMushroom) */
 util::CRandom &GameRandom()
@@ -171,49 +156,35 @@ util::CRandom &GameRandom()
     return *reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
 }
 
-/* adds to the counter at +0x4C (unsigned add, as the original) and returns the new value for the signed compares */
-int32_t AddCounter4C(void *obj, uint32_t add)
-{
-    int32_t &counter = Counter4C(obj);
-    counter = static_cast<int32_t>(static_cast<uint32_t>(counter) + add);
-    return counter;
-}
-
 } /* namespace */
 
 /* 0x4119F0 (thiscall, six stack arguments: x, y, word0C, id, byte4B, flag; ret 0x18; returns this): see CPlant.hpp. The raw flag
    byte goes to +0x49 (the base constructor gets 0 or 1). The graphicsJob is the job of word0C plus the flag byte. A zero frameCount
    divides by zero here as in the original. */
-game::simulation::CPlant *game::simulation::CPlant::ConstructPlaced(int x, int y, int word0C, int id, int byte4B, int flag)
+game::simulation::CPlant::CPlant(int x, int y, int word0C, int id, int byte4B, int flag)
+    : SequencedDecoObject(x, y, word0C, id, static_cast<uint8_t>(flag != 0 ? 1 : 0))
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    deco->ConstructBase(x, y, word0C, id, static_cast<uint8_t>(flag != 0 ? 1 : 0));
-
-    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1AD0 */
-    vtbl = PLANT_VTBL;
-    deco->playingForward = 1;
-    deco->stage = static_cast<uint8_t>(flag);
-    deco->byte4B = static_cast<uint8_t>(byte4B);
-    Counter4C(this) = 0;
+    this->playingForward = 1;
+    this->stage = static_cast<uint8_t>(flag);
+    this->byte4B = static_cast<uint8_t>(byte4B);
+    growthCounter = 0;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const uint32_t job = S4R_GfxObjectFirstJob(gfx, static_cast<int>(type));
-    deco->graphicsJob = static_cast<uint16_t>(job + deco->stage);
-    deco->frameCount = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob));
-    if (static_cast<uint8_t>(deco->buildOver) == 0) {
+    this->graphicsJob = static_cast<uint16_t>(job + this->stage);
+    this->frameCount = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), this->graphicsJob));
+    if (static_cast<uint8_t>(this->buildOver) == 0) {
         RegisterForLogicUpdate(0x1F);
     } else {
         const uint32_t seed = GameRandom().Step();
-        const uint32_t remainder = (seed >> 16) % deco->frameCount;
+        const uint32_t remainder = (seed >> 16) % this->frameCount;
         AddFlag(ObjectFlags::Bit25);
-        deco->animationFrame = static_cast<uint8_t>(remainder);
+        this->animationFrame = static_cast<uint8_t>(remainder);
     }
-    onThrow.Dismiss();
-    return this;
 }
 
 game::simulation::CPlant *CC_THISCALL S4R_CPlant_ConstructPlaced(game::simulation::CPlant *self, int x, int y, int word0C, int id, int byte4B, int flag)
 {
-    game::simulation::CPlant *result = self->ConstructPlaced(x, y, word0C, id, byte4B, flag);
+    game::simulation::CPlant *result = ::new (static_cast<void *>(self)) game::simulation::CPlant(x, y, word0C, id, byte4B, flag);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x18 of this function */
     return result;
 }
@@ -221,18 +192,17 @@ game::simulation::CPlant *CC_THISCALL S4R_CPlant_ConstructPlaced(game::simulatio
 /* 0x411EA0 (thiscall, no arguments; ret 0; virtual slot 25): see CPlant.hpp. */
 void game::simulation::CPlant::LogicUpdate()
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    const uint8_t state = deco->stage;
+    const uint8_t state = this->stage;
     switch (state) {
     case 0:
     case 1:
     case 2:
-        if (AddCounter4C(this, 1u) >= 0x1E) {
-            Counter4C(this) = 0;
+        if (AddToCounter(growthCounter, 1u) >= 0x1E) {
+            growthCounter = 0;
             const uint8_t next = static_cast<uint8_t>(state + 1);
-            deco->stage = next;
+            this->stage = next;
             const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
-            deco->graphicsJob = (uint16_t)(job + next);
+            this->graphicsJob = (uint16_t)(job + next);
             if (next == 3) {
                 AddFlag(ObjectFlags::Bit25);
                 CDecoObjects::Instance().SetCellMarks(pos.X(), pos.Y(), (int)type, 0);
@@ -250,18 +220,18 @@ void game::simulation::CPlant::LogicUpdate()
         return;
     case 4:
     case 5:
-        if (AddCounter4C(this, 1u) < 0x1E)
+        if (AddToCounter(growthCounter, 1u) < 0x1E)
             break;
         if (type == 0xD1 || type == 0xD2) {
             /* 0x411FB8: the object is removed (0x40EA10) */
             CDecoObjects::Instance().RemoveObject((int)id);
             return;
         }
-        deco->animationFrame = static_cast<uint8_t>(deco->animationFrame + 1);
-        Counter4C(this) = 0;
+        this->animationFrame = static_cast<uint8_t>(this->animationFrame + 1);
+        growthCounter = 0;
         {
-            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->graphicsJob);
-            if (static_cast<uint32_t>(deco->animationFrame) >= frames) {
+            const uint32_t frames = S4R_GfxObjectFrames(resources::CGfxManager::Current(), this->graphicsJob);
+            if (static_cast<uint32_t>(this->animationFrame) >= frames) {
                 CDecoObjects::Instance().RemoveObject((int)id);
                 return;
             }
@@ -291,14 +261,13 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CPlant_StepAndDraw(game::simulatio
    between the bytes +0x4A and the dword +0x4C. */
 void game::simulation::CPlant::Dump(msvc6::OStream &os)
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    deco->SaveInterface(os);
+    this->SaveInterface(os);
     os << ' '; os << 1u; os << ' ';
-    os << ' '; os.OutBoolByte(deco->playingForward); os << ' ';
-    os << ' '; os << static_cast<int>(deco->stage); os << ' ';
-    os << ' '; os << static_cast<int>(deco->frameCount); os << ' ';
-    os << ' '; os << static_cast<int>(deco->byte4B); os << ' ';
-    os << ' '; os << *reinterpret_cast<int32_t *>(&deco->lastTick); os << ' ';
+    os << ' '; os.OutBoolByte(this->playingForward); os << ' ';
+    os << ' '; os << static_cast<int>(this->stage); os << ' ';
+    os << ' '; os << static_cast<int>(this->frameCount); os << ' ';
+    os << ' '; os << static_cast<int>(this->byte4B); os << ' ';
+    os << ' '; os << growthCounter; os << ' ';
 }
 
 void CC_THISCALL S4R_CPlant_Dump(game::simulation::CPlant *self, void *stream)
@@ -309,38 +278,31 @@ void CC_THISCALL S4R_CPlant_Dump(game::simulation::CPlant *self, void *stream)
 
 /* 0x411BD0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CPlant.hpp). The interface's load
    runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1) and the fields. */
-game::simulation::CPlant *game::simulation::CPlant::ConstructForLoad(msvc6::IStream &stream)
+game::simulation::CPlant::CPlant(msvc6::IStream &stream)
+    : SequencedDecoObject(stream)
 {
-    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    deco->InterfaceLoad(stream);
-
-    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); });
-    vtbl = PLANT_VTBL;
-
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    stream >> (bool *)(&deco->playingForward);
+    stream >> (bool *)(&this->playingForward);
     short stage = 0;
     stream >> (&stage);
-    deco->stage = static_cast<uint8_t>(stage);
+    this->stage = static_cast<uint8_t>(stage);
     short frameCount = 0;
     stream >> (&frameCount);
-    deco->frameCount = static_cast<uint8_t>(frameCount);
+    this->frameCount = static_cast<uint8_t>(frameCount);
     short byte4B = 0;
     stream >> (&byte4B);
-    deco->byte4B = static_cast<uint8_t>(byte4B);
+    this->byte4B = static_cast<uint8_t>(byte4B);
     int32_t lastTick = 0;
     stream >> (&lastTick);
-    *reinterpret_cast<int32_t *>(&deco->lastTick) = lastTick; /* the original reads a dword here */
-    onThrow.Dismiss();
-    return this;
+    growthCounter = lastTick; /* the original reads a dword here */
 }
 
 game::simulation::CPlant *CC_THISCALL S4R_CPlant_ConstructForLoad(game::simulation::CPlant *self, void *stream)
 {
-    game::simulation::CPlant *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::simulation::CPlant *result = ::new (static_cast<void *>(self)) game::simulation::CPlant(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

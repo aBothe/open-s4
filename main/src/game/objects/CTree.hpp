@@ -1,4 +1,4 @@
-/* game/objects/CTree.hpp - a tree of the decorative objects (RTTI CTree, vtable 0x5C2E44), derived from ObjectBase.
+/* game/objects/CTree.hpp - a tree of the decorative objects (RTTI CTree, vtable 0x5C2E44), derived from IDecoObject.
    Rebuilt and hooked: the class word of slot 0 (0x412C30, ClassWord), the destructor helper 0x412C60 (Destruct: the vtable
    is set, then the decorative interface's destructor 0x40D800 (CDecoObject::DestructInterface) runs) and the scalar deleting
    destructor of slot 2 (0x412C40, ScalarDeleting; the pool free is the same code as CDecoObject's, 0x412EE0 = 0x40DD40).
@@ -16,7 +16,7 @@
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
-#include "game/objects/ObjectBase.hpp"
+#include "game/objects/SequencedDecoObject.hpp"
 
 namespace msvc6 {
 class IStream;
@@ -26,15 +26,27 @@ namespace game::simulation {
 
 class CDecoObject;
 
-class CTree : public ObjectBase {
+class CTree final : public SequencedDecoObject {
 public:
+    /* the virtual slots that differ from IDecoObject's */
+    int SaveClassId() override;                              /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;   /* 1: 0x412DC0 */
+    DrawRecord *UpdateImage() override;                      /* 5: 0x412F20 */
+    unsigned ApplyHealing(int amount) override;              /* 6: 0x413230 */
+    void ApplyDamage(int amount) override;                   /* 8: 0x4131A0 */
+    void EntitySlot9(int value) override;                    /* 9: 0x413220 */
+    unsigned EntitySlot15() override;                        /* 15: 0x413280 */
+    int32_t EntitySlot28(int32_t value) override;            /* 28: 0x413240 */
+    void TickLogic() override;                               /* 25: 0x412FB0 */
+    /* slot 2 */
+    ~CTree() override = default;
+    /* the block goes back to the deco pool */
+    static void operator delete(void *block);
+
     /* 0x412C30 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626CE0 (the meaning is not known) */
     int ClassWord();
     /* the dword at 0x626CE0, returned by slot 0 (ClassWord) */
     static int &SlotZeroWord() { return ::game::persistence::PersistentClassIds::tree; }
-    /* 0x412C40 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with
-       bit 0 of the flags the object goes back to the deco pool (CDecoObjects::FreeBlock). Returns the object. */
-    CTree *ScalarDeleting(unsigned flags);
 
     /* 0x413230 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
     int32_t ReturnOne(int32_t unused);
@@ -46,13 +58,11 @@ public:
        (0x40DA00, the flag as a bool) gives r; w is the word at +0x0C. Returns r when r == w; r when buildOver (+0x44) is
        nonzero; w when the byte stage (+0x49) is 1; else 0. The name is a guess. */
     int32_t ResolveWord0C(int32_t flag);
-    /* 0x412C60 (thiscall, no arguments; ret 0): sets the vtable to CTree's and runs the decorative interface's destructor */
-    void Destruct();
     /* 0x412C70 (thiscall, four arguments: the source deco object, the new id, x, y; ret 0x10): the constructor of a tree. The interface
        constructor (0x40D770) takes the source as its record; then the vtable, the graphicsJob (the job of word0C plus stage = 3, from
        0x586030), the bytes frameCount and animationFrame copied from the source, playingForward = 1 and lastTick = 0. Unlike the plant, no flag bit and
        no byte4B are set. Returns this.  */
-    CTree *Construct(const CDecoObject *source, int id, int x, int y);
+    CTree(const CDecoObject *source, int id, int x, int y);
     /* 0x4131A0 (thiscall, one argument, not read; ret 4; virtual slot 8): the tree's per-step update. When stage is 3 the
        terrain byte of the object's cell (CellIndex, the terrain pointer at 0x681E0C) is cleared. Then stage counts up, animationFrame
        is zeroed, graphicsJob becomes the sequence job of word0C plus stage, frameCount the object-frames result of that frame; at stage 4
@@ -78,13 +88,18 @@ public:
     /* 0x412D00 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CDecoObject::InterfaceLoad (0x40D910)
        runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1; else the invalid-map
        exception), the bool at +0x48, the bytes at +0x49 and +0x4A (read as shorts) and the dword at +0x4C. */
-    CTree *ConstructForLoad(msvc6::IStream &stream);
+    explicit CTree(msvc6::IStream &stream);
     /* 0x412B40 (thiscall, five stack arguments: x, y, word0C, id, flag; ret 0x14; returns this): the constructor of a tree placed on
        the map. The base constructor gets the flag as 0 or 1; the raw flag byte is stored at +0x49. The graphicsJob is the job of word0C plus
        the flag byte, frameCount its frame count, and the dword at +0x4C is zeroed. No flag bit and no byte4B are set. When the buildOver
        byte is zero the object registers with task 0x1F; otherwise animationFrame takes a random value modulo frameCount. */
-    CTree *ConstructPlaced(int x, int y, int word0C, int id, int flag);
+    CTree(int x, int y, int word0C, int id, int flag);
+
+    int32_t growthCounter; /* +0x4C: the tick count towards the next stage */
 };
+
+static_assert(sizeof(CTree) == 0x50, "CTree size");
+static_assert(offsetof(CTree, growthCounter) == 0x4C, "growthCounter");
 
 }
 

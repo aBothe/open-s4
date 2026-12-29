@@ -26,9 +26,9 @@ public:
     /* 0x778A54: the highest id ever registered (Delete leaves it) */
     static int &PeakId() { static int peakId; return peakId; }
     /* 0x62C97C: the serial number of the next object registered with one */
-    static int &NextSerial() { return *reinterpret_cast<int *>(0x0062C97Cu); }
+    static int &NextSerial() { static int nextSerial = 1; return nextSerial; }
     /* 0x62C978: where AllocId starts to search */
-    static int &SearchStart() { return *reinterpret_cast<int *>(0x0062C978u); }
+    static int &SearchStart() { static int searchStart = 1; return searchStart; }
 
     ObjectBase *&operator[](unsigned id) { return entries[id]; }
 

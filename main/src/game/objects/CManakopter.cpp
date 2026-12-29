@@ -76,7 +76,7 @@ void CManakopter::DestructBody()
     field6C = 0;
 
     /* 2 */
-    vtbl = reinterpret_cast<void *>(0x005CB9BCu);
+    StoreExeVtable(reinterpret_cast<void *>(0x005CB9BCu));
 
     /* 3 */
     msvc6::MsvcListHead *const list = reinterpret_cast<msvc6::MsvcListHead *>(&walkers);
@@ -93,7 +93,7 @@ void CManakopter::DestructBody()
     walkers.count = 0;
 
     /* 4 */
-    vtbl = reinterpret_cast<void *>(0x005C2530u);
+    StoreExeVtable(reinterpret_cast<void *>(0x005C2530u));
 
     /* 5 */
     for (tasks::CEntityEvent *record = events.first; record != events.last; ++record)
@@ -351,7 +351,7 @@ CManakopter *CManakopter::Construct(int id, uint32_t lo, uint32_t hi, uint32_t o
     listBegin = nullptr;
     listEnd = nullptr;
     field6C = 0;
-    vtbl = CMANAKOPTER_VTBL;
+    StoreExeVtable(CMANAKOPTER_VTBL);
     playerAndRace = static_cast<uint8_t>((owner << 4) | 3u);
 
     eventValue74 = static_cast<uint32_t>(EventEffects()->CallFillFromFreeHead(0x6Fu, eventValue48, 0u));

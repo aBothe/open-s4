@@ -214,7 +214,7 @@ uint8_t CFreeWorkerRole::Release(game::simulation::ObjectBase *settler, int valu
         if (taskObjectId != 0) {
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
             if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject
-                && static_cast<game::simulation::CDecoObject *>(obj)->buildOver == game::simulation::BuildOverRule::TooBig) {
+                && static_cast<game::simulation::IDecoObject *>(obj)->buildOver == game::simulation::BuildOverRule::TooBig) {
                 const int x = obj->pos.X();
                 const int y = obj->pos.Y();
                 const int type = obj->type;

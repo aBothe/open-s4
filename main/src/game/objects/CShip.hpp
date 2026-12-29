@@ -39,8 +39,10 @@ public:
     void StepTimerAndWalker();
 
     /* 0x467500 (thiscall; ret 0): the destructor. The vtable is set to CShip 0x5CA4E4 by the compiler; the base destructor
-       0x469250 (CVehicle, not rebuilt) finishes the object. */
-    ~CShip() noexcept(false);
+       0x469250 (CVehicle, not rebuilt) finishes the object. A plain member, not a C++ destructor, while CShip writes the exe's
+       vtables: a C++ destructor would store a vtable of the DLL and run the destructors of IAnimatedEntity and ObjectBase
+       after the base body. */
+    void DestroyShip() noexcept(false);
 
     /* 0x467510 (thiscall, one argument: the stream; ret 4): the load constructor of a ship from a save. The base load 0x469300
        (CVehicle, not rebuilt) runs first, then the vtable CShip 0x5CA4E4, the version (must be 1, else the invalid-map

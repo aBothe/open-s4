@@ -12,6 +12,7 @@
  * AnimalSpots.cpp - the map tests of the animal manager (AnimalSpots.hpp): 0x416110, 0x4160A0 and 0x40EA80.
  * The map: the cells at 0x6829A0 (a pointer, four bytes per cell; the flag byte at +1), the width at 0x6829A8.
  */
+#include "game/CellOffsetTable.hpp"
 #include "game/movement/WalkTablesMemory.hpp"
 #include "s4.h"
 #include "game/map/MapSector.hpp"
@@ -28,7 +29,7 @@ using game::simulation::CObjectList;
 namespace game {
 namespace animals {
 
-#define NEIGHBOUR_OFFSETS ((const int8_t *)0x0066E708u) /* twelve (dx, dy) pairs, four bytes each */
+#define NEIGHBOUR_OFFSETS (::game::CellOffsetTable::Spiral() + 0x1C) /* twelve (dx, dy) pairs, four bytes each */
 
 /* 0x416110 (stdcall, two arguments) */
 bool IsCell10(int x, int y)

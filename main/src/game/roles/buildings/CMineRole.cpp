@@ -3,6 +3,7 @@
    0x4352E0 (slot 3, StartObjectTask), 0x435560 (slot 14, FindIdForKey), 0x434FC0 (slot 6, Slot6).
    The destructor body 0x434B50 is rebuilt (DtorBody); slot 6 0x434FC0 (Slot6, the setup) too. The debug dump 0x434D80 (Dump) too. Not rebuilt (original code):
    slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
+#include "game/CellOffsetTable.hpp"
 #include "util/SUShortVector.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
@@ -641,8 +642,8 @@ bool game::roles::buildings::CMineRole::MarkRandomCell(game::simulation::ObjectB
     for (int32_t pass = 0; pass < n; ++pass) {
         const uint32_t draw = game::CGameType::Current()->NextRandom();
         const uint32_t index = (draw >> 16) & 0x3Fu;
-        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0066E6ECu + index * 4u)));
-        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0066E6EDu + index * 4u)));
+        const int32_t dx = ::game::CellOffsetTable::StepDx(index);
+        const int32_t dy = ::game::CellOffsetTable::StepDy(index);
         const uint32_t x = static_cast<uint32_t>(obj->pos.X() + dx);
         const uint32_t y = static_cast<uint32_t>(obj->pos.Y() + dy);
         if (y < width && x < width) {

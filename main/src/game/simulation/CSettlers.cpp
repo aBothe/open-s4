@@ -53,7 +53,7 @@ namespace game::simulation {
 namespace {
 
 /* the neighbour offsets: pairs of signed bytes, 4 bytes per step (the y byte at ebx-1, the x byte at ebx) */
-#define CELL_OFFSET_TABLE_END   ((const int8_t *)0x0066F68Du)
+#define CELL_OFFSET_TABLE_END   (::game::CellOffsetTable::Steps() + 4 * 1000)
 /* the tables of the constructor (0x454A30): the flag table of the types is TypeByteTable (0x72E0B4); the class byte table (0x72E0FC,
    0x46 bytes like it) and the role table (0x72E148, 0xF0A dwords) are zeroed; the keyed records at 0x5C9120 (4 bytes each, the key
    in byte 0, zero-terminated) give the two byte tables their values */

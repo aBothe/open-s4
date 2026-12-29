@@ -24,8 +24,55 @@ class CAITaskForceMember;
 
 namespace game::simulation {
 
+struct DrawRecord;
+
 class ObjectBase {
 public:
+    /* The virtual table, in the order of the original's (IEntity, 0x5CBEE0, 25 slots; bodies in ObjectBase_Slots.cpp).
+       IAnimatedEntity adds slots 25 to 27, IDecoObject slot 28. The classes that are not converted yet do not override:
+       they write their vtable of the binary over the vptr (StoreExeVtable), and these calls go through it. */
+    virtual int SaveClassId();                              /* 0: the class word a save writes (StampValue, 0x40C510) */
+    virtual void WriteSaveRecord(msvc6::OStream &stream);   /* 1: Save, 0x472720 */
+    virtual ~ObjectBase() {}                                /* 2: the deleting destructor (0x472550) */
+    virtual void ClearSelectionMarks();                     /* 3: 0x472840 */
+    virtual void EntitySlot4();                             /* 4: 0x40D6D0 */
+    virtual DrawRecord *UpdateImage();                      /* 5: the draw record; pure in the original */
+    virtual unsigned ApplyHealing(int amount);              /* 6: 0x472890 */
+    virtual void ApplyAttack(int first, int value);         /* 7: 0x472910 */
+    virtual void ApplyDamage(int amount);                   /* 8: 0x4728D0 */
+    virtual void EntitySlot9(int value);                    /* 9: 0x40D6E0 */
+    virtual unsigned HitPoints();                           /* 10: 0x472A60 */
+    virtual unsigned EntitySlot11();                        /* 11: 0x472A50 */
+    virtual void EntitySlot12(int first, int second);       /* 12: 0x472950 */
+    virtual void PlaceAt(int position);                     /* 13: 0x472960 */
+    virtual void TakeOffMap();                              /* 14: 0x4729B0 */
+    virtual unsigned EntitySlot15();                        /* 15: 0x40D6F0 */
+    virtual void EntitySlot16(int value);                   /* 16: 0x472A00 */
+    virtual void EntitySlot17(int first, int second);       /* 17: 0x472A10 */
+    virtual unsigned EntitySlot18(int value);               /* 18: 0x472A20 */
+    virtual void RegisterCellIfFlagged();                   /* 19: 0x472A70 */
+    virtual uint32_t ReceiveEvent(void *event);             /* 20: 0x472540 */
+    virtual unsigned EntitySlot21();                        /* 21: 0x40D700 */
+    virtual unsigned EntitySlot22(int value);               /* 22: 0x40D710 */
+    virtual unsigned EntitySlot23(int value);               /* 23: 0x40D720 */
+    virtual unsigned EntitySlot24(int value);               /* 24: 0x40D730 */
+
+    /* the object's memory is the game's */
+    static void operator delete(void *block) { game_delete(block); }
+
+    /* for the classes that still use a vtable of the binary: the vptr is written and read as the original does */
+    void StoreExeVtable(const void *vtable) { __builtin_memcpy(static_cast<void *>(this), &vtable, sizeof(vtable)); }
+    void StoreExeVtable(uint32_t address) { StoreExeVtable(reinterpret_cast<const void *>(address)); }
+    void *VtablePointer() const
+    {
+        void *vtable;
+        __builtin_memcpy(&vtable, static_cast<const void *>(this), sizeof(vtable));
+        return vtable;
+    }
+
+    /* +0x00 up to the fields as the registry's view (ObjectProperties.hpp) */
+    ObjectProperties &Properties() { return *reinterpret_cast<ObjectProperties *>(this); }
+
     /* 0x4724C0 (thiscall, one argument: the id): the fields, the vtable, and the registration in the object table
        (serial number set) */
     ObjectBase *Construct(int id);
@@ -110,30 +157,36 @@ public:
     void CallLogicUpdate() { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 25))(this); }
 
     /* slot 8, SubHealth, or the class's override of it */
-    void CallSubHealth(int amount) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int)>(VFUNC(this, 8))(this, amount); }
+    void CallSubHealth(int amount) { ApplyDamage(amount); }
 
     /* virtual slot dispatch by hook name (the rebuilt body of the same slot keeps the plain name, so the wrapper takes the Run
        prefix): slot 0 StampValue, 2 the deleting destructor (flags: 1 deletes), 4 NoOp, 9 NoOp4, 10 GetHealth, 15 ReturnZero15,
        19 RegisterIfFlag25, 20 the event entry (PostEvent in the vehicles and buildings, NoOp4c in ObjectBase), 21 ReturnZero21 */
-    int CallStampValue() { return reinterpret_cast<int (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 0))(this); }
-    void CallScalarDeleting(unsigned flags) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, unsigned)>(VFUNC(this, 2))(this, flags); }
-    void CallNoOp() { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 4))(this); }
-    void CallNoOp4(int unused) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int)>(VFUNC(this, 9))(this, unused); }
-    unsigned CallGetHealth() { return reinterpret_cast<unsigned (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 10))(this); }
-    unsigned CallSlot15() { return reinterpret_cast<unsigned (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 15))(this); }
-    void CallRegisterIfFlag25() { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 19))(this); }
-    uint32_t CallPostEvent(void *event) { return reinterpret_cast<uint32_t (CC_THISCALL *)(ObjectBase *, void *)>(VFUNC(this, 20))(this, event); }
-    unsigned CallReturnZero21() { return reinterpret_cast<unsigned (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 21))(this); }
+    int CallStampValue() { return SaveClassId(); }
+    void CallScalarDeleting(unsigned flags)
+    {
+        if ((flags & 1) != 0)
+            delete this;
+        else
+            this->~ObjectBase();
+    }
+    void CallNoOp() { EntitySlot4(); }
+    void CallNoOp4(int unused) { EntitySlot9(unused); }
+    unsigned CallGetHealth() { return HitPoints(); }
+    unsigned CallSlot15() { return EntitySlot15(); }
+    void CallRegisterIfFlag25() { RegisterCellIfFlagged(); }
+    uint32_t CallPostEvent(void *event) { return ReceiveEvent(event); }
+    unsigned CallReturnZero21() { return EntitySlot21(); }
 
     /* the settler's slots (the vtable of CSettler, 0x5C8238), called by the roles on a settler: slot 6 AddHealthCapped (thiscall,
        one argument; ret 4), slot 13 SetPosAndRegister (ret 4), slot 14 UnregisterAndHold (ret 0), slot 28 SetGoal (thiscall, two
        arguments: the goal result, the word; ret 8). Named Call<Name> where the rebuilt body of the same name is a CSettler method. */
-    void CallAddHealthCapped(int32_t amount) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int32_t)>(VFUNC(this, 6))(this, amount); }
+    void CallAddHealthCapped(int32_t amount) { ApplyHealing(amount); }
     void CallSetPosAndRegister(int32_t value)
     {
         S4R_COUNT_WRAPPER(ObjectBase_SetPosAndRegister);
         if (S4R_WRAPPER_VIRTUAL(ObjectBase_SetPosAndRegister))
-            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(this, 13))(this, value);
+            PlaceAt(value);
         else
             SetPosAndRegister(value);
     }
@@ -141,20 +194,20 @@ public:
     {
         S4R_COUNT_WRAPPER(ObjectBase_UnregisterAndHold);
         if (S4R_WRAPPER_VIRTUAL(ObjectBase_UnregisterAndHold))
-            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 14))(this);
+            TakeOffMap();
         else
             UnregisterAndHold();
     }
     /* vtable slot 16 (the release notification of an object: NoOp4b in ObjectBase, NotifyObjectReleased in the vehicles;
        thiscall, one argument: the id; ret 4). The roles call it on the objects of the object table with the settler's id. */
-    void CallNotifyObjectReleased(int id) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int)>(VFUNC(this, 16))(this, id); }
+    void CallNotifyObjectReleased(int id) { EntitySlot16(id); }
     void CallSetGoal(int goal, unsigned word) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int, unsigned)>(VFUNC(this, 28))(this, goal, word); }
     /* vtable slot 7 (NotifyWithValue, 0x472910; thiscall, two stack arguments; ret 8): one body in the family (vtcmp) */
     void CallNotifyWithValue(uint32_t first, uint32_t value) /* slot 7: the only body */
     {
         S4R_COUNT_WRAPPER(ObjectBase_NotifyWithValue);
         if (S4R_WRAPPER_VIRTUAL(ObjectBase_NotifyWithValue))
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 7))(this, first, value);
+            ApplyAttack(static_cast<int>(first), static_cast<int>(value));
         else
             NotifyWithValue(static_cast<int>(first), static_cast<int>(value));
     }
@@ -163,7 +216,7 @@ public:
     {
         S4R_COUNT_WRAPPER(ObjectBase_UnregisterAndHoldVirtual);
         if (S4R_WRAPPER_VIRTUAL(ObjectBase_UnregisterAndHoldVirtual))
-            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 14))(this);
+            TakeOffMap();
         else
             UnregisterAndHold();
     }
@@ -200,48 +253,42 @@ public:
     static constexpr uint32_t kNotListed = 0xFFFF;
     bool IsListed() const { return cellLinks != kNotListed; }
 
-    /* The fields. The registry view (hdr, ObjectProperties.hpp) and the named fields are the same bytes: the union puts
-       (ObjectProperties.hpp lists which of these bytes CWalking uses for another meaning: SHARED BY TWO TYPES)
-       them at the same offsets, so a settler or an animal can be handed to the registry as its header. */
+    /* The fields, after the vptr. The registry view (Properties, ObjectProperties.hpp) is the same bytes, so a settler or
+       an animal can be handed to the registry as its header (ObjectProperties.hpp lists which of these bytes CWalking uses
+       for another meaning: SHARED BY TWO TYPES). */
+    int       serial;     /* +0x04: set by the registration */
+    uint16_t  id;         /* +0x08 */
+    ObjectKind kind;      /* +0x0A: the object's kind (see ObjectKind) */
+    /* +0x0C: the type within `kind`. Use the view of the object's kind; `type` is for code that does not depend on
+       it (table indexes, save and load, calls into the original). A building's vehicle halls and shipyards of the
+       tribes are stored as Vehiclehall and Shipyard; its exact type is CBuilding::buildingType */
     union {
-        ObjectProperties hdr;   /* +0x00: the first member (the registry's view) */
+        uint16_t     type;
+        SettlerKind  settlerKind;
+        BuildingKind buildingKind;
+        VehicleKind  vehicleKind;
+        AnimalKind   animalKind;
+        DecoKind     decoKind;
+    };
+    ai::taskforce::CAITaskForceMember *aiMember; /* +0x10: the object's AI record, owned (made by 0x508400); null when none */
+    ObjectFlags flags;    /* +0x14 */
+    map::MapPosition pos;      /* +0x18: the position in whole cells (game/map/MapPosition.hpp) */
+    /* +0x1C: the links of the object's cell list (CWalking); together 0xFFFF (kNotListed) when not listed */
+    union {
+        uint32_t cellLinks;
         struct {
-            void     *vtbl;       /* +0x00 */
-            int       serial;     /* +0x04: set by the registration */
-            uint16_t  id;         /* +0x08 */
-            ObjectKind kind;      /* +0x0A: the object's kind (see ObjectKind) */
-            /* +0x0C: the type within `kind`. Use the view of the object's kind; `type` is for code that does not depend on
-               it (table indexes, save and load, calls into the original). A building's vehicle halls and shipyards of the
-               tribes are stored as Vehiclehall and Shipyard; its exact type is CBuilding::buildingType */
-            union {
-                uint16_t     type;
-                SettlerKind  settlerKind;
-                BuildingKind buildingKind;
-                VehicleKind  vehicleKind;
-                AnimalKind   animalKind;
-                DecoKind     decoKind;
-            };
-            ai::taskforce::CAITaskForceMember *aiMember; /* +0x10: the object's AI record, owned (made by 0x508400); null when none */
-            ObjectFlags flags;    /* +0x14 */
-            map::MapPosition pos;      /* +0x18: the position in whole cells (game/map/MapPosition.hpp) */
-            /* +0x1C: the links of the object's cell list (CWalking); together 0xFFFF (kNotListed) when not listed */
-            union {
-                uint32_t cellLinks;
-                struct {
-                    uint16_t prevId;
-                    uint16_t nextId;
-                };
-            };
-            uint8_t   playerAndRace; /* +0x20: the owner player (high nibble) and the race (low nibble) */
-            /* +0x21: health. A unit's current health. Settlers are capped by the per-type table at 0x72E14A (the
-               "Hitpoints" value) and tower doors by the MaxTowerDoorHealth global at 0x72C3E8. Written by SubHealth
-               (0x4728D0: the damage, the death handler 0x476070 at zero) and AddHealth (0x472890); read by GetHealth
-               (0x472A60, the script's GetHealth command reads it for vehicles). Trade piles and stones reuse the byte
-               as their stock or count (CTradePileRole, the stone's slot 10), so for them it is not health. */
-            uint8_t   health;
-            uint8_t   pad22[0x24 - 0x22];
+            uint16_t prevId;
+            uint16_t nextId;
         };
     };
+    uint8_t   playerAndRace; /* +0x20: the owner player (high nibble) and the race (low nibble) */
+    /* +0x21: health. A unit's current health. Settlers are capped by the per-type table at 0x72E14A (the
+       "Hitpoints" value) and tower doors by the MaxTowerDoorHealth global at 0x72C3E8. Written by SubHealth
+       (0x4728D0: the damage, the death handler 0x476070 at zero) and AddHealth (0x472890); read by GetHealth
+       (0x472A60, the script's GetHealth command reads it for vehicles). Trade piles and stones reuse the byte
+       as their stock or count (CTradePileRole, the stone's slot 10), so for them it is not health. */
+    uint8_t   health;
+    uint8_t   pad22[0x24 - 0x22];
 };
 
 static_assert(sizeof(ObjectBase) == 0x24, "object base size");
@@ -250,8 +297,7 @@ static_assert(offsetof(ObjectBase, kind) == 0x0A, "kind");
 static_assert(offsetof(ObjectBase, type) == 0x0C, "type");
 static_assert(offsetof(ObjectBase, flags) == 0x14, "flags");
 static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
-/* the properties (ObjectProperties.hpp) is the first member: the named fields overlap its fields */
-static_assert(offsetof(ObjectBase, hdr) == 0, "hdr is the first member");
+static_assert(offsetof(ObjectBase, serial) == 0x04, "serial: the first member after the vptr");
 
 }
 

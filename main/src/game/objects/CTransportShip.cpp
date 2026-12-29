@@ -54,7 +54,7 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CTransportShip_StepAndDraw(game::s
 }
 
 /* 0x467F10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CShip::ConstructForLoad (0x467510) runs
-   first; its unwind action (state 0) is the ship destructor body (CShip::~CShip, 0x467500). Then the byte +0xBD, the dword +0x120 and
+   first; its unwind action (state 0) is the ship destructor body (CShip::DestroyShip, 0x467500). Then the byte +0xBD, the dword +0x120 and
    the byte +0x124 are zeroed and the vtable 0x5CA698 is stored. The version must be 1 to 4 (else the invalid-map exception). Every
    version reads the ints +0xA8, +0xAC and +0xB0, the bools +0xB4 and +0xB5, the int +0xB8, the low byte of a short (+0xBC) and eight
    12-byte elements (each read as its count, its word8 and its key). Version 2 then reads the bool +0xBD, version 3 the int +0x120 and
@@ -62,7 +62,7 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CTransportShip_StepAndDraw(game::s
 game::simulation::CTransportShip *game::simulation::CTransportShip::ConstructForLoad(msvc6::IStream &stream)
 {
     CShip::ConstructForLoad(stream);
-    msvc6::UnwindGuard onShip([this] { this->CShip::~CShip(); }); /* state 0: the ship destructor body */
+    msvc6::UnwindGuard onShip([this] { this->CShip::DestroyShip(); }); /* state 0: the ship destructor body */
     signedCountMode = 0;
     targetIdSelector = 0;
     drainCargoRequested = 0;
@@ -125,7 +125,7 @@ uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTran
 game::simulation::CTransportShip *game::simulation::CTransportShip::DeletingDestructor(unsigned flags)
 {
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CA698u));
-    this->CShip::~CShip();
+    this->CShip::DestroyShip();
     if (flags & 1u) {
         util::BlockPool::FreeShipPool(this);
     }

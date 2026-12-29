@@ -16,6 +16,7 @@
    The original has an EH frame (fs:[0], handler 0x5B4538) with no try block; its only cleanup (state 0, while the list
    inserts) is 0x46FAE0, a bare ret, so the rebuilt function has no frame. An exception from the insert still propagates. */
 #include "msvc6_list.h"
+#include "game/CellOffsetTable.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "msvc6.h"
@@ -40,8 +41,8 @@ using game::simulation::ObjectFlags;
 namespace game::simulation {
 
 /* the step table of UnloadPassengers: 6 entries of 4 bytes, the signed (dx, dy) of a hex step in the first two bytes (a guess for the
-   hex neighbours; the values are read from the game's memory, index -5..5) */
-static inline uintptr_t FlyingStepTable() { return 0x0066E70Cu; }
+   hex neighbours; entries of the spiral table, index -5..5) */
+static inline uintptr_t FlyingStepTable() { return reinterpret_cast<uintptr_t>(::game::CellOffsetTable::Spiral() + 0x20); }
 
 /* 0x470230 (thiscall; see IFlyingEntity.hpp) */
 bool IFlyingEntity::AddPassenger(uint32_t id)

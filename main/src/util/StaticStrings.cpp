@@ -109,7 +109,7 @@ void CC_CDECL S4R_StaticString_4E9EB0(void)
  * res are zeroed. The listing stores 0 to the three dwords after the release; the allocator byte at +0 is not touched. */
 void CC_CDECL S4R_StaticString_5326F0(void)
 {
-    ReleaseStaticString(0x00A0A520u);
+    ReleaseStaticString(reinterpret_cast<uintptr_t>(&util::AddOnPictureSpeechFormatString()));
     S4R_NO_TAIL_JUMP();
 }
 
@@ -117,6 +117,6 @@ void CC_CDECL S4R_StaticString_5326F0(void)
  * listing stores the top byte of the saved ecx as the allocator byte; it is written as the empty allocator (0). */
 void CC_CDECL S4R_StaticString_532600(void)
 {
-    msvc6::InitMsvcStringFromLiteral(util::StaticStringAt(0x00A0A520u), "Snd\\Campaign\\ao_picture%1i.mp3");
+    msvc6::InitMsvcStringFromLiteral(util::AddOnPictureSpeechFormatString(), "Snd\\Campaign\\ao_picture%1i.mp3");
     S4R_NO_TAIL_JUMP();
 }

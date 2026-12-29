@@ -30,6 +30,36 @@ unsigned ObjectBase::CellIndex()
     return (unsigned)ObjCellOf(pos);
 }
 
+/* the virtual slots of the classes that do not override them; each forwards to the body below */
+int ObjectBase::SaveClassId() { return StampValue(); }
+void ObjectBase::WriteSaveRecord(msvc6::OStream &stream) { Save(stream); }
+void ObjectBase::ClearSelectionMarks() { ClearFlagBits9And10(); }
+void ObjectBase::EntitySlot4() { NoOp(); }
+DrawRecord *ObjectBase::UpdateImage() { return nullptr; }
+unsigned ObjectBase::ApplyHealing(int amount) { return AddHealth(amount); }
+void ObjectBase::ApplyAttack(int first, int value) { NotifyWithValue(first, value); }
+void ObjectBase::ApplyDamage(int amount) { SubHealth(amount); }
+void ObjectBase::EntitySlot9(int value) { NoOp4(value); }
+unsigned ObjectBase::HitPoints() { return GetHealth(); }
+unsigned ObjectBase::EntitySlot11() { return ReturnZero(); }
+void ObjectBase::EntitySlot12(int first, int second) { NoOp8(first, second); }
+void ObjectBase::PlaceAt(int position) { SetPosAndRegister(position); }
+void ObjectBase::TakeOffMap() { UnregisterAndHold(); }
+unsigned ObjectBase::EntitySlot15() { return ReturnZero15(); }
+void ObjectBase::EntitySlot16(int value) { NoOp4b(value); }
+void ObjectBase::EntitySlot17(int first, int second) { NoOp8b(first, second); }
+unsigned ObjectBase::EntitySlot18(int value) { return ReturnZero4(value); }
+void ObjectBase::RegisterCellIfFlagged() { RegisterIfFlag25(); }
+uint32_t ObjectBase::ReceiveEvent(void *event)
+{
+    NoOp4c(static_cast<int>(reinterpret_cast<uintptr_t>(event)));
+    return 0;
+}
+unsigned ObjectBase::EntitySlot21() { return ReturnZero21(); }
+unsigned ObjectBase::EntitySlot22(int value) { return ReturnZero22(value); }
+unsigned ObjectBase::EntitySlot23(int value) { return ReturnZero23(value); }
+unsigned ObjectBase::EntitySlot24(int value) { return ReturnZero24(value); }
+
 /* 0x40C510 (thiscall, no arguments; ret 0): virtual slot 0. The global dword at 0x6829F0 */
 int ObjectBase::StampValue()
 {
@@ -52,9 +82,9 @@ ObjectBase *ObjectBase::ScalarDeleting(unsigned flags)
    in the binary and is not called here. The original's EH frame is not reproduced. */
 void ObjectBase::Destruct()
 {
-    vtbl = Vtable();
+    StoreExeVtable(Vtable());
     if (IsListed())
-        game::movement::WalkRegistry::UnregisterIfListed(hdr);
+        game::movement::WalkRegistry::UnregisterIfListed(Properties());
     if (aiMember != nullptr) {
         game::ai::taskforce::CAITaskForceMember *object = aiMember;
         object->Release();
@@ -161,7 +191,7 @@ void ObjectBase::UnregisterAndHold()
 {
     this->AddFlag(ObjectFlags::Held);
     game::map::Landscape::Get().CellWords()[ObjCellOf(pos)] = 0;
-    game::movement::WalkRegistry::UnregisterIfListed(hdr);
+    game::movement::WalkRegistry::UnregisterIfListed(Properties());
 }
 
 /* 0x40D6F0 (thiscall, no arguments; ret 0): virtual slot 15. Zero (a shared stub) */

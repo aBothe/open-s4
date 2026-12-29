@@ -21,6 +21,7 @@
  */
 
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40, 0x4504B0 */
+#include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "game/objects/CPile.hpp"
@@ -357,8 +358,8 @@ bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int in
     const int high = *(const uint16_t *)(::game::RingStepTable::Bytes(0x06u) + index * 4);
     for (int n = high; n >= low; --n)
     {
-        const int dx = *(const int8_t *)(0x0066E6ECu + n * 4);
-        const int dy = *(const int8_t *)(0x0066E6EDu + n * 4);
+        const int dx = ::game::CellOffsetTable::StepDx(static_cast<uint32_t>(n));
+        const int dy = ::game::CellOffsetTable::StepDy(static_cast<uint32_t>(n));
         const int nx = startX + dx;
         const int ny = startY + dy;
         if ((unsigned)nx >= (unsigned)width || (unsigned)ny >= (unsigned)width)

@@ -6293,7 +6293,7 @@ static const hooks::Hook kHooks[] = {
     {0x004387E0, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_Landscape_LevelNibble50, "game::map::Landscape::LevelNibble50 (0x4387E0; cdecl; ret 0)"},
     {0x00438810, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_Landscape_CellFlag4Set, "game::map::Landscape::CellFlag4Set (0x438810; cdecl; ret 0)"},
     {0x00438830, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_Landscape_CellFlag4Clear, "game::map::Landscape::CellFlag4Clear (0x438830; cdecl; ret 0)"},
-    {0x00438860, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_Landscape_RecordOrFirst, "game::map::Landscape::RecordOrFirst (0x438860; cdecl; ret 0)"},
+    {0x00438860, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_Landscape_SearchKindOrNone, "game::map::Landscape::SearchKindOrNone (0x438860; cdecl; ret 0)"},
     {0x0043A9D0, {0x33, 0xC0, 0x53, 0x33, 0xD2}, (void *)S4R_CStorageBuildingRole_CountKeysSet, "game::roles::buildings::CStorageBuildingRole::CountKeysSet (0x43A9D0; thiscall; ret 0)"},
     {0x0043A9F0, {0x55, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CStorageBuildingRole_CountPilesNotStateZero, "game::roles::buildings::CStorageBuildingRole::CountPilesNotStateZero (0x43A9F0; thiscall; ret 0)"},
     {0x0043ABE0, {0x8B, 0x54, 0x24, 0x04, 0x8D}, (void *)S4R_CStorageBuildingRole_NextKeySet, "game::roles::buildings::CStorageBuildingRole::NextKeySet (0x43ABE0; thiscall; ret 4)"},

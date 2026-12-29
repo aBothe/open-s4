@@ -54,6 +54,7 @@
  *   were not logged in any test run, so they are verified by reading and checkrets only. The ReleaseAndNotifyBuilding
  *   building branch may not run in romans1.
  */
+#include "game/CellOffsetTable.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/CPile.hpp"
@@ -524,8 +525,8 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
     for (;;) {
         const int32_t q = k % 6;
         const int32_t idx = 2 * ((q + 3) % 6) + 8;
-        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * static_cast<uint32_t>(idx)));
-        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(idx)));
+        const int32_t dx = static_cast<int8_t>(::game::CellOffsetTable::Spiral()[4u * static_cast<uint32_t>(idx)]);
+        const int32_t dy = static_cast<int8_t>(::game::CellOffsetTable::Spiral()[4u * static_cast<uint32_t>(idx) + 1u]);
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
         const uint32_t id = game::map::Landscape::Get().CellWords()[width * y + x];
@@ -554,8 +555,8 @@ uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
     for (;;) {
         const int32_t q = k % 6;
         const int32_t idx = 2 * ((q + 3) % 6) + 0x11;
-        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * static_cast<uint32_t>(idx)));
-        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(idx)));
+        const int32_t dx = static_cast<int8_t>(::game::CellOffsetTable::Spiral()[4u * static_cast<uint32_t>(idx)]);
+        const int32_t dy = static_cast<int8_t>(::game::CellOffsetTable::Spiral()[4u * static_cast<uint32_t>(idx) + 1u]);
         const int32_t x = x0 + dx;
         const int32_t y = y0 + dy;
         const uint32_t id = game::map::Landscape::Get().CellWords()[width * y + x];
@@ -587,7 +588,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
     if (obj == nullptr || (obj->kind != ObjectKind::VehicleAlt && obj->kind != ObjectKind::Vehicle)) {
         return;
     }
-    void *const *const objVtable = static_cast<void *const *>(obj->vtbl);
+    void *const *const objVtable = static_cast<void *const *>(obj->VtablePointer());
     const uint32_t thisId = *reinterpret_cast<const uint16_t *>(base + 8);
     const uint32_t packed = reinterpret_cast<ByteWordFn>(objVtable[0x8C / 4])(obj, static_cast<uint8_t>(kind), thisId);
     packedA4 = packed;
@@ -672,7 +673,7 @@ void CCart::ApplyDirection(uint32_t flags)
         if (index != 0u && static_cast<uint32_t>(static_cast<int>(pos)) == packedA4) {
             ObjectBase *const obj = CObjectList::Instance()[index];
             if (obj != nullptr && (obj->kind == ObjectKind::VehicleAlt || obj->kind == ObjectKind::Vehicle)) {
-                void *const *const objVtable = static_cast<void *const *>(obj->vtbl);
+                void *const *const objVtable = static_cast<void *const *>(obj->VtablePointer());
                 reinterpret_cast<VoidArgFn>(objVtable[0x80 / 4])(obj, static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(base + 8)));
                 objectIdA8 = 0u;
             }
@@ -2464,7 +2465,7 @@ void game::simulation::CCart::FillStartingGarrison()
         game::roles::GoalTable::SendOwnGoal(settler);
         /* virtual slot 14 of the settler (vtable offset 0x38), no arguments */
         using SettlerNoArgSlot = void(CC_THISCALL *)(void *);
-        void *const *const settlerVtable = static_cast<void *const *>(settler->vtbl);
+        void *const *const settlerVtable = static_cast<void *const *>(settler->VtablePointer());
         reinterpret_cast<SettlerNoArgSlot>(settlerVtable[14])(settler);
         settler->UnregisterFromLogicUpdate();
         settler->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Selectable);

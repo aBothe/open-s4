@@ -94,7 +94,7 @@ void CC_CDECL S4R_RefreshAddOnPicture(void)
     const uint32_t idx = static_cast<uint32_t>(::GuiRefreshAddOnPicture::PictureIndex()) + 1u;
     const int number = idx <= 10u ? SpeechNumber(idx) : 0;
     if (idx <= 10u && number != 0) {
-        crt_snprintf(buf, 0xFF, util::StaticStringAt(0x00A0A520u).CStr(), number);
+        crt_snprintf(buf, 0xFF, util::AddOnPictureSpeechFormatString().CStr(), number);
     } else {
         crt_sprintf(buf, "Snd\\Campaign\\ao_picture4V.mp3");
     }

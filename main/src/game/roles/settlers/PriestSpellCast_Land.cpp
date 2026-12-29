@@ -1,5 +1,6 @@
 /* PriestSpellCast_Land.cpp - the priest spells that act on the land (entries of the spell table at 0x5D79C8, see
    PriestSpellCast.hpp): 0x4B5340, 0x4B5500, 0x4B59B0, 0x4B5EA0, 0x4B6550, 0x4B6710 and 0x4B6CF0 */
+#include "game/objects/CastEntity.hpp"
 #include "config/MagicConfigTables.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CPriestRole.hpp"
@@ -154,8 +155,7 @@ int32_t PriestSpellCast::MarkPlants()
         const uint32_t objectId = land.ObjectStore()[cell];
         if (objectId == 0)
             return true;
-        void *plant = msvc6::RTDynamicCast(CObjectList::Instance()[objectId], 0, game::RttiTypes::IEntity(),
-                                           game::RttiTypes::CPlant(), 0);
+        void *plant = game::simulation::CastEntity(CObjectList::Instance()[objectId], game::RttiTypes::CPlant());
         if (plant != nullptr) {
             static_cast<game::simulation::ObjectBase *>(plant)->AddFlag(ObjectFlags::SettlerTask);
             ++marked;

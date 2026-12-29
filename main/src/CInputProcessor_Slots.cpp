@@ -126,7 +126,7 @@ static inline const uint16_t &RingFirstWord(uint32_t index) { return *reinterpre
 /* a second step count, read as the last index of a ring loop (like CellOffsetTable::StepCount); the owner is not known */
 static inline const uint16_t &SecondStepCount() { return *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x1Au)); }
 /* the first control byte of the spiral table at 0x66E6EE, the start value of the ring walk of FindWorkingAreaCell */
-static inline const uint8_t &FirstSpiralControlByte() { return *reinterpret_cast<const uint8_t *>(0x0066E6EEu); }
+static inline uint8_t FirstSpiralControlByte() { return static_cast<uint8_t>(::game::CellOffsetTable::Spiral()[2]); }
 /* a byte that guards the one-time init of the icon node pool (bit 0 set by its first use in MarkWorkingAreaCells) */
 static inline uint8_t &MarkNodePoolInitFlag() { return *reinterpret_cast<uint8_t *>(0x00A340FEu); }
 // BEGIN exe table kWorkingAreaRingValues3
@@ -1400,7 +1400,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
             const uint16_t last = game::CellOffsetTable::LastStepOfRing(static_cast<uint32_t>(hi));
             const uint8_t value = ring[j];
             for (uint32_t m = first; first <= last && m <= last; m++) {
-                const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * m);
+                const int8_t *offset = ::game::CellOffsetTable::Steps() + 4u * m;
                 const uint32_t px = static_cast<uint32_t>(x0 + offset[-1]);
                 const uint32_t py = static_cast<uint32_t>(y0 + offset[0]);
                 if (!(py < width && px < width)) {
@@ -5427,8 +5427,8 @@ uint32_t CC_CDECL S4R_CursorIndex4A1D00(void)
     const uint8_t *const cells = reinterpret_cast<const uint8_t *>(game::map::Landscape::Get().TerritoryIndex());
     const uint8_t *const objects = reinterpret_cast<const uint8_t *>(game::map::Landscape::Get().TileIds());
     for (uint32_t i = 0; i <= count; ++i) {
-        const int8_t dx = *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6ECu + 4u * i));
-        const int8_t dy = *reinterpret_cast<const int8_t *>(uintptr_t(0x0066E6EDu + 4u * i));
+        const int8_t dx = ::game::CellOffsetTable::StepDx(i);
+        const int8_t dy = ::game::CellOffsetTable::StepDy(i);
         const uint32_t nx = x + static_cast<uint32_t>(static_cast<int32_t>(dx));
         const uint32_t ny = y + static_cast<uint32_t>(static_cast<int32_t>(dy));
         if (!(nx < width && ny < width)) {

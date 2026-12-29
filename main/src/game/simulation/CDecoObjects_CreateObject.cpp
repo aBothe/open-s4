@@ -3,8 +3,8 @@
  * the group is found by the byte table of the first dispatch (kind - 1, 0x40FA98; 8 targets in the jump table 0x40FA78) and, for the
  * group of kinds 162, 209, 210, 211 and 255, the type code is found by the second dispatch (0x40FBAC / 0x40FB98).
  *
- * Calls that the original makes through addresses are made the same way. The constructors return eax, which the original reads
- * (the cell of a stored object, see GroupA), so they are typed as returning the object. The unwind frame of the original (fs:[0],
+ * The allocators are called at their addresses, the objects are built by placement new. The original reads the constructor's
+ * result (the cell of a stored object, see GroupA).  The unwind frame of the original (fs:[0],
  * the state byte at [esp+0x1C]) is not reproduced: a constructor that throws leaves the block allocated.
  *
  * Globals: the cell word table 0x6829A4 (Landscape::ObjectStore), the cell level bytes 0x681E0C (Landscape::LevelBytes), the map
@@ -21,6 +21,12 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/CDecoObject.hpp"
+#include "game/objects/CHive.hpp"
+#include "game/objects/CMushroom.hpp"
+#include "game/objects/CPlant.hpp"
+#include "game/objects/CShadowHerb.hpp"
+#include "game/objects/CStone.hpp"
+#include "game/objects/CTree.hpp"
 #include "game/map/Landscape.hpp"
 #include "resources/CGfxManager.hpp"
 
@@ -29,10 +35,6 @@ namespace {
 
 /* the allocators of the original: cdecl, one argument (the size), plain ret; each returns a block of its pool or 0 */
 using AllocFn = void *(CC_CDECL *)(int size);
-/* the constructors and loaders: thiscall on the new block; ret 4 (one argument) or 0x14 / 0x18 (five or six) */
-using Ctor1Fn = void *(CC_THISCALL *)(void *self, void *a);
-using Ctor5Fn = void *(CC_THISCALL *)(void *self, int a, int b, int c, int d, int e);
-using Ctor6Fn = void *(CC_THISCALL *)(void *self, int a, int b, int c, int d, int e, int f);
 /* 0x586030 and 0x5860C0 (thiscall on the GfxManager, one argument, ret 4) */
 using KindCountFn = int32_t(CC_THISCALL *)(void *self, int kind);
 using CapacityFn = int32_t(CC_THISCALL *)(void *self, int value);
@@ -63,21 +65,6 @@ constexpr uint8_t kGroupOfKindMinusOne[255] = {
 void *Alloc(uint32_t address, int size)
 {
     return reinterpret_cast<AllocFn>(address)(size);
-}
-
-void *Ctor1(uint32_t address, void *obj, void *a)
-{
-    return reinterpret_cast<Ctor1Fn>(address)(obj, a);
-}
-
-void *Ctor5(uint32_t address, void *obj, int a, int b, int c, int d, int e)
-{
-    return reinterpret_cast<Ctor5Fn>(address)(obj, a, b, c, d, e);
-}
-
-void *Ctor6(uint32_t address, void *obj, int a, int b, int c, int d, int e, int f)
-{
-    return reinterpret_cast<Ctor6Fn>(address)(obj, a, b, c, d, e, f);
 }
 
 /* the type code of the group of kinds 162, 209, 210, 211 and 255 (the second dispatch sets ebx: 0x25, 0x10, 0x10, 1 and 0x2A); 0
@@ -140,7 +127,7 @@ ObjectBase *ObjectOf(int id)
 /* buildOver of a deco object (a null object faults, as in the listing) */
 uint8_t BuildOverOf(const ObjectBase *obj)
 {
-    return static_cast<uint8_t>(static_cast<const CDecoObject *>(obj)->buildOver);
+    return static_cast<uint8_t>(static_cast<const IDecoObject *>(obj)->buildOver);
 }
 
 /* the ring's tail of a pooled object: ids[used] = id, used++ */
@@ -179,9 +166,9 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         void *const obj = Alloc(0x00412E70u, 0x50);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor5(0x00412B40u, obj, x, y, kind, resultId, 0);
+                ::new (obj) CTree(x, y, kind, resultId, 0);
         } else if (obj != nullptr) {
-            Ctor1(0x00412D00u, obj, stream);
+            ::new (obj) CTree(*static_cast<msvc6::IStream *>(stream));
         }
         return;
     }
@@ -193,9 +180,9 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         void *const obj = Alloc(0x00412E70u, 0x50);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor5(0x00412B40u, obj, x, y, kind, resultId, 3);
+                ::new (obj) CTree(x, y, kind, resultId, 3);
         } else if (obj != nullptr) {
-            Ctor1(0x00412D00u, obj, stream);
+            ::new (obj) CTree(*static_cast<msvc6::IStream *>(stream));
         }
         AppendRingId(ring, resultId);
         SetCellLevel(x, y, 0x71);
@@ -212,7 +199,7 @@ void GroupA(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
     }
     void *const obj = Alloc(0x00412E70u, 0x50);
     /* a failed allocation leaves a null object, which the listing then reads (a fault, as in the original) */
-    void *const built = (obj != nullptr) ? Ctor1(0x00412D00u, obj, stream) : nullptr;
+    void *const built = (obj != nullptr) ? ::new (obj) CTree(*static_cast<msvc6::IStream *>(stream)) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
     SetCellLevel(x, y, 0x71);
 }
@@ -230,9 +217,9 @@ void GroupB(CDecoObjects &self, int x, int y, int kind, int variant, int id, voi
         void *const obj = Alloc(0x004128F0u, 0x48);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor5(0x00412690u, obj, x, y, kind, variant, resultId);
+                ::new (obj) CStone(x, y, kind, variant, resultId);
         } else if (obj != nullptr) {
-            Ctor1(0x00412840u, obj, stream);
+            ::new (obj) CStone(*static_cast<msvc6::IStream *>(stream));
         }
         /* 0x40F3AA: the object of the new id is a deco object with buildOver set: it takes the slot */
         const ObjectBase *const found = ObjectOf(resultId);
@@ -247,7 +234,7 @@ void GroupB(CDecoObjects &self, int x, int y, int kind, int variant, int id, voi
     } else {
         /* 0x40F3DC: a stream: the loaded object decides the cell word */
         void *const obj = Alloc(0x004128F0u, 0x48);
-        const ObjectBase *const built = (obj != nullptr) ? static_cast<const ObjectBase *>(Ctor1(0x00412840u, obj, stream)) : nullptr;
+        const ObjectBase *const built = (obj != nullptr) ? static_cast<const ObjectBase *>(::new (obj) CStone(*static_cast<msvc6::IStream *>(stream))) : nullptr;
         if (BuildOverOf(built) != 0) {
             CObjectList::Instance().Delete(built->id);
             SetCellWord(x, y, static_cast<uint16_t>(slot));
@@ -274,7 +261,7 @@ void GroupC(CDecoObjects &self, int x, int y, int kind, int id, void *stream, in
         if (id == 0) {
             void *const obj = Alloc(0x004128F0u, 0x48);
             if (obj != nullptr)
-                Ctor5(0x00412690u, obj, x, y, 0x29, index, resultId);
+                ::new (obj) CStone(x, y, 0x29, index, resultId);
         }
         single = static_cast<uint32_t>(resultId);
         self.GroupCCount() = static_cast<uint8_t>(self.GroupCCount() + 1);
@@ -296,9 +283,9 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         void *const obj = Alloc(0x00411D70u, 0x50);
         if (stream == nullptr) {
             if (obj != nullptr)
-                Ctor6(0x004119F0u, obj, x, y, kind, resultId, typeCode, 0);
+                ::new (obj) CPlant(x, y, kind, resultId, typeCode, 0);
         } else if (obj != nullptr) {
-            Ctor1(0x00411BD0u, obj, stream);
+            ::new (obj) CPlant(*static_cast<msvc6::IStream *>(stream));
         }
         return;
     }
@@ -310,9 +297,9 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         void *const obj = Alloc(0x00411D70u, 0x50);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor6(0x004119F0u, obj, x, y, kind, resultId, typeCode, 3);
+                ::new (obj) CPlant(x, y, kind, resultId, typeCode, 3);
         } else if (obj != nullptr) {
-            Ctor1(0x00411BD0u, obj, stream);
+            ::new (obj) CPlant(*static_cast<msvc6::IStream *>(stream));
         }
         AppendRingId(ring, resultId);
         return;
@@ -326,7 +313,7 @@ void GroupD(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         return;
     }
     void *const obj = Alloc(0x00411D70u, 0x50);
-    void *const built = (obj != nullptr) ? Ctor1(0x00411BD0u, obj, stream) : nullptr;
+    void *const built = (obj != nullptr) ? ::new (obj) CPlant(*static_cast<msvc6::IStream *>(stream)) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
 }
 
@@ -339,9 +326,9 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         void *const obj = Alloc(0x004116E0u, 0x50);
         if (stream == nullptr) {
             if (obj != nullptr)
-                Ctor5(0x004113B0u, obj, x, y, kind, resultId, 0);
+                ::new (obj) CMushroom(x, y, kind, resultId, 0);
         } else if (obj != nullptr) {
-            Ctor1(0x00411570u, obj, stream);
+            ::new (obj) CMushroom(*static_cast<msvc6::IStream *>(stream));
         }
         return;
     }
@@ -353,9 +340,9 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         void *const obj = Alloc(0x004116E0u, 0x50);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor5(0x004113B0u, obj, x, y, kind, resultId, 3);
+                ::new (obj) CMushroom(x, y, kind, resultId, 3);
         } else if (obj != nullptr) {
-            Ctor1(0x00411570u, obj, stream);
+            ::new (obj) CMushroom(*static_cast<msvc6::IStream *>(stream));
         }
         AppendRingId(ring, resultId);
         return;
@@ -368,7 +355,7 @@ void GroupE(CDecoObjects &self, int x, int y, int kind, int pooled, int id, void
         return;
     }
     void *const obj = Alloc(0x004116E0u, 0x50);
-    void *const built = (obj != nullptr) ? Ctor1(0x00411570u, obj, stream) : nullptr;
+    void *const built = (obj != nullptr) ? ::new (obj) CMushroom(*static_cast<msvc6::IStream *>(stream)) : nullptr;
     FullRingCellWord(x, y, static_cast<const ObjectBase *>(built), ring);
 }
 
@@ -378,9 +365,9 @@ void GroupF(int x, int y, int kind, int id, void *stream, int resultId)
     void *const obj = Alloc(0x00412360u, 0x50);
     if (id == 0) {
         if (obj != nullptr)
-            Ctor5(0x00412100u, obj, x, y, kind, resultId, 0);
+            ::new (obj) CShadowHerb(x, y, kind, resultId, 0);
     } else if (obj != nullptr) {
-        Ctor1(0x004121F0u, obj, stream);
+        ::new (obj) CShadowHerb(*static_cast<msvc6::IStream *>(stream));
     }
 }
 
@@ -390,9 +377,9 @@ void GroupG(int x, int y, int kind, int id, void *stream, int resultId)
     void *const obj = Alloc(0x00410E90u, 0x54);
     if (id == 0) {
         if (obj != nullptr)
-            Ctor5(0x00410B70u, obj, x, y, kind, resultId, 0);
+            ::new (obj) CHive(x, y, kind, resultId, 0);
     } else if (obj != nullptr) {
-        Ctor1(0x00410CF0u, obj, stream);
+        ::new (obj) CHive(*static_cast<msvc6::IStream *>(stream));
     }
 }
 
@@ -408,9 +395,9 @@ void GroupDefault(CDecoObjects &self, int x, int y, int kind, int id, void *stre
         void *const obj = Alloc(0x0040DCD0u, 0x50);
         if (id == 0) {
             if (obj != nullptr)
-                Ctor6(0x0040DA30u, obj, x, y, kind, resultId, ring.used, self.Record(kind).objectFlag);
+                ::new (obj) CDecoObject(x, y, kind, resultId, ring.used, self.Record(kind).objectFlag);
         } else if (obj != nullptr) {
-            Ctor1(0x0040DB70u, obj, stream);
+            ::new (obj) CDecoObject(*static_cast<msvc6::IStream *>(stream));
         }
         AppendRingId(ring, resultId);
         return;
