@@ -6,7 +6,7 @@ usage: wipeallow.py <S4_Main.exe 2.50.1516> [log of a run with S4REBUILD_WIPE=le
 
 Without a log the entries the earlier logs led to are kept.
 
-Import thunks and the C runtime are found from the exe itself; the engine DLLs share the list. What else the logs show as reached
+No import thunk and no part of the C runtime is allowed as such; the engine DLLs share the list. What else the logs show as reached
 is listed by the region of the code it lies in; a function no rule covers is printed, to be ported or given a reason.
 """
 import os
@@ -34,7 +34,6 @@ pe = pefile.PE(sys.argv[1])
 base = pe.OPTIONAL_HEADER.ImageBase
 image = pe.get_memory_mapped_image()
 assert pe.sections[0].Misc_VirtualSize == 0x1BF737, "not the exe of 2.50.1516"
-RUNTIME = 0x5AF000  # where the C runtime begins
 with open(os.path.join(SOURCES, "engine", "versions", "Starts1516.inc")) as inc:
     starts = [int(x, 16) for x in re.findall(r"0x([0-9A-F]{8}),", inc.read())]
 end_of_text = base + pe.sections[0].VirtualAddress + pe.sections[0].Misc_VirtualSize
@@ -58,13 +57,16 @@ if len(sys.argv) == 2:
     # (main/src/startup), so none of them is allowed.
     with open(ALLOW) as previous:
         for address, reason in re.findall(r'\{0x([0-9A-F]{8}), "(.*)"\},', previous.read()):
-            if not reason.startswith("static initializer"):
+            if not reason.startswith(("static initializer", "MSVC6 C runtime")):
                 entries[int(address, 16)] = reason
 for address in starts:
+    # Import thunks are not allowed: the pointers to them are redirected (startup/ImportThunkPointers.cpp). The
+    # exceptions are operator new, operator delete and free, which the STL instances still original call directly.
     if image[address - base : address - base + 2] == b"\xff\x25":
-        entries[address] = "import thunk"
-    elif address >= RUNTIME:
-        entries[address] = "MSVC6 C runtime and unwind code"
+        if address in (0x5AFEF0, 0x5B0242, 0x5B062E):
+            entries[address] = "import thunk called by original STL instances"
+        else:
+            entries.pop(address, None)
 for address in hooks:
     entries.pop(address, None)
 

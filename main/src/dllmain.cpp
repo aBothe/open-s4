@@ -795,6 +795,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/stream/StrStreamBufScalarDelete.hpp"
 #include "io/stream/CIStrStreamScalarDelete.hpp"
 #include "startup/StaticInitialisers.hpp"
+#include "startup/ImportThunkPointers.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -8328,6 +8329,9 @@ static void InstallHooks()
         }
     }
     unsigned ok = 0, skipped = 0, trapped = 0;
+    /* before the wipe: the pass recognises a thunk by its code */
+    startup::RedirectImportThunkPointers();
+
     /* S4REBUILD_WIPE=1: the exe's code becomes int3 except the hooks and the allow list (docs/independence.md). Not
        with skipped hooks, which run the original. */
     const bool wipe = engine::ExeWipe::Requested() && skip[0] == '\0';

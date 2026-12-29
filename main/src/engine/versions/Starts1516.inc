@@ -13252,6 +13252,7 @@ inline constexpr uint32_t kFunctionStarts1516[] = {
     0x005B0628,
     0x005B062E,
     0x005B0634,
+    0x005B063A,
     0x005B0798,
     0x005B079E,
     0x005B07A4,

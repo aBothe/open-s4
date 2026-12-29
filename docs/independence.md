@@ -25,17 +25,17 @@ instruction or a data word of the DLL holds (the hook table and the wipe tables 
 header). `--list <category>` prints the addresses with their source files, `--check` fails when a figure is above
 `tools/independence_baseline.json`, `--update` lowers the baseline. Each step runs `--update` and records its figures here.
 
-| Figure | step 0 | step 1 |
-|---|---|---|
-| code addresses | 4602 | 729 |
-| vtable addresses | 351 | 351 |
-| data addresses written | 4294 | 3784 |
-| data addresses only read | 445 | 442 |
-| data addresses only passed around | 1165 | 1162 |
-| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 |
-| import slots | 410 | 410 |
-| addresses the sources write as literals | 5413 | 5413 |
-| wipe allow list | 6949 functions | 2073 functions |
+| Figure | step 0 | step 1 | step 2 so far |
+|---|---|---|---|
+| code addresses | 4602 | 729 | 717 |
+| vtable addresses | 351 | 351 | 351 |
+| data addresses written | 4294 | 3784 | 3784 |
+| data addresses only read | 445 | 442 | 442 |
+| data addresses only passed around | 1165 | 1162 | 1162 |
+| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 |
+| import slots | 410 | 410 | 410 |
+| addresses the sources write as literals | 5413 | 5413 | 5400 |
+| wipe allow list | 6949 functions | 2073 functions | 177 functions |
 
 The figures also count what the exe's static initializers reference for as long as the exe runs them (the step-0 column
 was recounted that way, so it differs from the first measurement). The data figures count every field the compiler folded
@@ -79,7 +79,12 @@ Checked against the original initializers (`S4REBUILD_SKIP` of the hook, which r
 
 The DLL imports the MSVCRT and MSVCP60 functions it needs itself (`main/imports/*.def`, `msvc6_imports.h`): `operator
 new` and `delete`, `atexit`, `_ftol`, `_CIpow`, `__RTDynamicCast`, `_CxxThrowException`, `_purecall` and the string
-`operator+`. No call goes through an import thunk or a C runtime helper of the exe any more; the CRT start-up does not run.
+`operator+`. The rebuilt code calls no import thunk and no C runtime helper of the exe any more, and the CRT start-up does not run.
+
+The exe's vtables and throw information also point at import thunks. `startup/ImportThunkPointers.cpp` changes every
+such dword of `.rdata` and the initialised `.data` to the imported function, before the wipe. A thunk is told by its
+bytes (`FF 25`) with a slot inside the import address table. Only `operator new`, `operator delete` and `free` are still
+reached, by direct calls from the STL instances that are not ported yet.
 
 ## Data wipe test (the list of what still reads the exe's data)
 
@@ -116,13 +121,14 @@ What still runs original code of the exe (functions on the list):
 
 | Reason | Functions |
 |---|---|
-| MSVC6 C runtime and unwind code | 1348 |
-| import thunks | 551 |
 | MSVC6 STL and iostream instances | 33 |
+| import thunks those call (`operator new`, `operator delete`, `free`) | 3 |
 | `CNameValueMap` destructor (only frees an STL tree) | 1 |
 
-The first two rows are taken whole from the exe. The last two hold only what the test set reaches: a function on a path
-no test takes is wiped without being listed, so a run outside the set can still hit one. `learn` mode finds it.
+Until step 2 the list also held all 1348 functions of the C runtime and unwind area (from `0x5AF000`) and 551 import
+thunks, without evidence that they ran. The list now holds only what the routes reach: a function on a path no test takes
+is wiped without being listed, so a run outside the set can still hit one. `learn` mode finds it. This includes the unwind
+code of the original STL instances, which runs only when one of them throws.
 
 ### The engine DLLs
 
