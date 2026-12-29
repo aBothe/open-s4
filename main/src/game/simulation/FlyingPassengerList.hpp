@@ -29,6 +29,15 @@ public:
        (game_new), and the old block is freed (game_delete). */
     void InsertN(FlyingPassenger *pos, unsigned count, const FlyingPassenger *value);
 
+    /* the vector's destructor (0x4705A0 in the exe): the records are freed, the three pointers zeroed */
+    void Destroy()
+    {
+        msvc6::OperatorDelete(first);
+        first = nullptr;
+        last = nullptr;
+        end = nullptr;
+    }
+
     /* 0x470920 (cdecl, two stack arguments; ret 0): copies the record src to dst; a null dst is left alone */
     static void CopyPassenger(FlyingPassenger *dst, const FlyingPassenger *src);
 };

@@ -3,6 +3,7 @@
    Lookup(kind, x, y) for kinds 0x10, 0x20 and 0x40 with one to three levels of FindChild/Child) and LookupInRange (0x4FE580, Lookup at
    the centre, then over a square of radius r), with their thunks. The out-pointer slots of the key pair are local variables here; the
    caller never reads them back, so the result is the same. */
+#include "msvc6_vector.h"
 #include "game/ecosector/CEcoPointerList.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
 #include "UnwindGuard.hpp"
@@ -12,8 +13,6 @@ namespace game::ecosector {
 
 namespace {
 constexpr uint32_t kAddSiteNodeBytes = 0x68u;                  /* the size of the node (operator new) */
-/* 0x4FE710 (thiscall; ret 0xC): the library's vector::insert(pos, count, value) of the list, not rebuilt */
-using PointerListInsertFn = void(CC_THISCALL *)(CEcoPointerList *self, uint32_t pos, uint32_t count, const uint32_t *value);
 /* 0x4FDB80 (thiscall, three stack arguments: x, y, candidates; ret 0xC; returns al): the node's candidate pass, rebuilt as
    CEcoTreeNode::AddSiteCandidates; this call still goes through the original address (its result is not used here) */
 using NodeAddSitesFn = void(CC_THISCALL *)(CEcoTreeNode *self, uint32_t x, uint32_t y, CEcoSiteCandidateList *candidates);
@@ -214,7 +213,8 @@ uint8_t CEcoPointerList::AddSite(uint32_t kind, uint32_t x, uint32_t y, CEcoSite
         }
         node = created;
         const uint32_t element = node;
-        reinterpret_cast<PointerListInsertFn>(0x004FE710u)(this, end, 1u, &element);
+        /* the list is a VC6 vector of the node pointers (its insert is 0x4FE710 in the exe) */
+        reinterpret_cast<msvc6::Vector<uint32_t> *>(this)->PushBack(element);
         index = static_cast<int32_t>(Size()) - 1;
     }
 

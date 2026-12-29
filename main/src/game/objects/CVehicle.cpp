@@ -10,6 +10,7 @@
  *   (see CVehicle.hpp). Its callers are the ferry and transport step slots (0x466E00, 0x468E20, not rebuilt) and the
  *   ship step 0x467600 (not rebuilt).
  */
+#include "msvc6_list.h"
 #include "s4.h"
 #include "util/BlockPool.hpp"
 #include "game/objects/DrawRecord.hpp"
@@ -1305,7 +1306,7 @@ uint8_t CC_THISCALL S4R_CVehicle_QueueWalkTasks(game::simulation::CVehicle *self
    Frame: handler 0x5B40CD (__CxxFrameHandler, FuncInfo 0x610978), trylevel 0 after MovingEntity::Read, 1 while the
    record list is empty and the list loads, 2 after the list loaded. Unwind actions: state 0 MovingEntity::Destruct (0x479CD0),
    state 1 frees the list's block (0x46AC80: operator delete of _First, then the three pointers zeroed), state 2 the list's
-   destructor body (0x41EE10, not rebuilt: called by its address).
+   destructor body (0x41EE10 in the exe; msvc6::List::Destroy here).
    Stream order: MovingEntity::Read; the three list pointers zeroed; ObjectIdList::Load at +0x98; the vptr 0x5CA9AC; the
    version (dword). A version of 0 stops there. Otherwise: ten bytes (short reads, low byte) at +0x64..+0x6D, the dword +0x70,
    the global bool 0x731EF4, the bytes +0x74..+0x77 (short reads), the words +0x78..+0x80, a float text token (spaces
@@ -1318,7 +1319,6 @@ uint8_t CC_THISCALL S4R_CVehicle_QueueWalkTasks(game::simulation::CVehicle *self
    byte in the original; the port leaves it. */
 game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream &stream)
 {
-    using ObjectIdListDestroyFn = void(CC_THISCALL *)(ObjectIdList *);
 
     /* state 0: MovingEntity::Read done; the unwind action is MovingEntity::Destruct (0x479CD0) */
     MovingEntity::Read(&stream);
@@ -1338,7 +1338,7 @@ game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream 
 
     /* state 2: the list is loaded; the unwind action is the list's destructor body (0x41EE10) */
     msvc6::UnwindGuard onListThrow([this] {
-        reinterpret_cast<ObjectIdListDestroyFn>(static_cast<uintptr_t>(0x0041EE10u))(&idList);
+        reinterpret_cast<msvc6::List<uint32_t> *>(&idList)->Destroy();
     });
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CA9ACu));
 

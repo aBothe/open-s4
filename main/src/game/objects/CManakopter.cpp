@@ -272,13 +272,10 @@ static game::CEffects *EventEffects()
 
 /* 0x46F940 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The original's frame
    has three unwind actions: after the base load the state is 0 (IFlyingEntity::DestructBody, 0x46E990); after the passenger list is
-   set up the state is 1 (the list's free body, 0x4705A0, not rebuilt, called by its address); the state 2 action (0x46FAE0) is a bare ret,
+   set up the state is 1 (the list's free body, 0x4705A0 in the exe); the state 2 action (0x46FAE0) is a bare ret,
    so it is not run. The allocator byte of the list is the stream slot's low byte in the original: stored as 0 here (uninitialized). */
 CManakopter *CManakopter::ConstructForLoad(msvc6::IStream &stream)
 {
-    using ListFreeFn = void(CC_THISCALL *)(void *);
-    const auto freePassengers = reinterpret_cast<ListFreeFn>(static_cast<uintptr_t>(0x004705A0u));
-
     IFlyingEntity *const flying = reinterpret_cast<IFlyingEntity *>(this);
     flying->ConstructForLoad(stream); /* 0x46EA50 */
     msvc6::UnwindGuard onBaseThrow([flying] { flying->DestructBody(); });
@@ -289,7 +286,7 @@ CManakopter *CManakopter::ConstructForLoad(msvc6::IStream &stream)
     passengers.first = nullptr;
     passengers.last = nullptr;
     passengers.end = nullptr;
-    msvc6::UnwindGuard onListThrow([flying, freePassengers] { freePassengers(&flying->passengers); });
+    msvc6::UnwindGuard onListThrow([flying] { flying->passengers.Destroy(); });
 
     *reinterpret_cast<void **>(this) = CMANAKOPTER_VTBL;
 

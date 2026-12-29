@@ -1,62 +1,65 @@
 /*
- * CLoadedObjectMap.cpp - CLoadedObjectMap::Set (0x40C090): the original inlines std::map::insert; the tree's _Insert
- * (0x40CB10) and the iterator's _Dec (0x40CE00) are library code and stay calls.
+ * CLoadedObjectMap.cpp - CLoadedObjectMap::Set (0x40C090): the original inlines std::map::insert. The tree operations
+ * (_Insert 0x40CB10, iterator::_Dec 0x40CE00, lower_bound 0x40CD80 in the exe) are those of msvc6_tree.h.
  */
 #include "s4.h"
 #include "game/persistence/CLoadedObjectMap.hpp"
+#include "msvc6_tree.h"
 
 namespace game::persistence {
 
-void CLoadedObjectMap::Set(uint32_t id, void *object)
+namespace {
+
+/* the map's node as it is allocated: the colour follows the key-value pair */
+struct ColouredNode {
+    ColouredNode *left;
+    ColouredNode *parent;
+    ColouredNode *right;
+    uint32_t      id;
+    void         *object;
+    int           colour;
+};
+static_assert(sizeof(ColouredNode) == 0x18, "a map node");
+
+struct LoadedMapPolicy {
+    using Node = ColouredNode;
+    using Value = CLoadedObjectMap::Entry;
+    static Node *Nil() { return reinterpret_cast<Node *>(CLoadedObjectMap::Nil()); }
+    static int &Color(Node *node) { return node->colour; }
+    static bool Less(const Value &value, const Node *node) { return value.id < node->id; }
+    static bool Less(const Node *node, const Value &value) { return node->id < value.id; }
+    static void Construct(Node *node, const Value &value)
+    {
+        node->id = value.id;
+        node->object = value.object;
+    }
+};
+
+msvc6::Tree<ColouredNode> &ColouredTree()
 {
-    /* _Tree::_Insert(result, x, y, value) (thiscall, ret 0x10) and iterator::_Dec (thiscall on the iterator) */
-    using LoadedMapInsertFn = Node **(CC_THISCALL *)(msvc6::Tree<Node> *, Node **, Node *, Node *, const Entry *);
-    using DecrementFn = void (CC_THISCALL *)(Node **);
-    const LoadedMapInsertFn insert = reinterpret_cast<LoadedMapInsertFn>(0x0040CB10u);
-
-    msvc6::Tree<Node> &tree = Tree();
-    const Entry entry = {id, nullptr};
-    Node *parent = tree.head;
-    Node *node = tree.head->parent; /* the root */
-    bool less = true;
-    while (node != Nil()) {
-        parent = node;
-        less = id < node->id;
-        node = less ? node->left : node->right;
-    }
-
-    Node *found = nullptr;
-    if (tree.multi) {
-        insert(&tree, &found, node, parent, &entry);
-    } else {
-        Node *previous = parent;
-        if (less && previous == tree.head->left) { /* begin() */
-            insert(&tree, &found, node, parent, &entry);
-        } else {
-            if (less)
-                reinterpret_cast<DecrementFn>(0x0040CE00u)(&previous);
-            if (previous->id < id)
-                insert(&tree, &found, node, parent, &entry);
-            else
-                found = previous;
-        }
-    }
-    found->object = object;
+    return reinterpret_cast<msvc6::Tree<ColouredNode> &>(CLoadedObjectMap::Tree());
 }
 
-/* 0x40CD80 (thiscall on the tree, one stack argument: the address of the key; ret 4): _Tree::lower_bound. Returns the first
- * node whose id is not less than the key, or the header node when there is none. */
-static CLoadedObjectMap::Node *LowerBoundId(msvc6::Tree<CLoadedObjectMap::Node> *tree, const uint32_t *key)
+}
+
+void CLoadedObjectMap::Set(uint32_t id, void *object)
 {
-    using LowerBoundFn = CLoadedObjectMap::Node *(CC_THISCALL *)(msvc6::Tree<CLoadedObjectMap::Node> *, const uint32_t *);
-    return reinterpret_cast<LowerBoundFn>(0x0040CD80u)(tree, key);
+    bool inserted;
+    msvc6::TreeInsert<LoadedMapPolicy>(ColouredTree(), {id, nullptr}, inserted)->object = object;
+}
+
+/* _Tree::lower_bound: the first node whose id is not less than the key, or the header node when there is none */
+static CLoadedObjectMap::Node *LowerBoundId(uint32_t id)
+{
+    return reinterpret_cast<CLoadedObjectMap::Node *>(
+        msvc6::TreeLowerBound<LoadedMapPolicy>(ColouredTree(), {id, nullptr}));
 }
 
 /* 0x40C310 (cdecl, one stack argument: the id; plain ret) */
 void *CLoadedObjectMap::Get(uint32_t id)
 {
     msvc6::Tree<Node> &tree = Tree();
-    Node *const node = LowerBoundId(&tree, &id);
+    Node *const node = LowerBoundId(id);
     /* no node: the value slot of the header is returned, as the original does */
     if (node == tree.head || id < node->id)
         return tree.head->object;
@@ -67,7 +70,7 @@ void *CLoadedObjectMap::Get(uint32_t id)
 void *CLoadedObjectMap::Find(uint32_t id)
 {
     msvc6::Tree<Node> &tree = Tree();
-    Node *const node = LowerBoundId(&tree, &id);
+    Node *const node = LowerBoundId(id);
     if (node == tree.head || id < node->id)
         return nullptr;
     return node->object;

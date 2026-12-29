@@ -1751,16 +1751,11 @@ CC_THISCALL void S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t ga
    (0x469250) runs. The EH frame of the original (no catch block) is not reproduced. */
 void game::simulation::CCart::DestructorBody()
 {
-    using ElementDtorFn = void *(CC_THISCALL *)(void *, uint32_t);
     using FreeFn = void(CC_CDECL *)(void *);
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C9B78u));
     garrisonPlans.last = garrisonPlans.first;
 
-    uint8_t *slot = reinterpret_cast<uint8_t *>(garrisonSlots.first);
-    while (slot != reinterpret_cast<uint8_t *>(garrisonSlots.last)) {
-        reinterpret_cast<ElementDtorFn>(static_cast<uintptr_t>(0x00463660u))(slot, 0u);
-        slot += 0x10;
-    }
+    /* the original destroys each slot here (0x463660 with flag 0: nothing to do) */
     garrisonSlots.last = garrisonSlots.first;
 
     const FreeFn freeBlock = reinterpret_cast<FreeFn>(s4r_slot_crt_free);

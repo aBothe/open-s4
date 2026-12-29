@@ -4,6 +4,7 @@
 #define S4R_CECOSITECANDIDATELIST_HPP
 
 #include "game/ecosector/CEcoSiteCandidate.hpp"
+#include "msvc6_vector.h"
 
 namespace game::ecosector {
 
@@ -12,11 +13,10 @@ struct CEcoSiteCandidateList {
     CEcoSiteCandidate *begin;         /* +0x04 */
     CEcoSiteCandidate *end;           /* +0x08 */
     CEcoSiteCandidate *storageEnd;    /* +0x0C */
-    /* 0x4FC250 (thiscall; ret 0xC): the library's vector::insert(pos, count, value), not rebuilt */
+    /* the library's vector::insert(pos, count, value) (0x4FC250 in the exe) */
     void Insert(CEcoSiteCandidate *pos, uint32_t count, const CEcoSiteCandidate *value)
     {
-        using CandidateFillInsertFn = void(CC_THISCALL *)(CEcoSiteCandidateList *, CEcoSiteCandidate *, uint32_t, const CEcoSiteCandidate *);
-        reinterpret_cast<CandidateFillInsertFn>(0x004FC250u)(this, pos, count, value);
+        reinterpret_cast<msvc6::Vector<CEcoSiteCandidate> *>(this)->InsertN(pos, count, value);
     }
 };
 static_assert(sizeof(CEcoSiteCandidateList) == 0x10, "CEcoSiteCandidateList size");

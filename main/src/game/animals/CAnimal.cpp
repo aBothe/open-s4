@@ -11,6 +11,7 @@
 /*
  * CAnimal.cpp - CAnimal (CAnimal.hpp): the constructor 0x413310, and the kind table count 0x586050.
  */
+#include "msvc6_list.h"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
@@ -210,13 +211,10 @@ void AddKindTasks(CAnimal *animal, int kind)
 
 /* 0x413470 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The original's frame has
    two unwind actions: after the base load the state is 0 (MovingEntity::Destruct, 0x479CD0); after the ring list is made the state is 1
-   (the ring free, 0x413DE0 on the list at +0x64, not rebuilt, called by its address). The allocator byte of the list is the stream slot's
+   (the ring free, 0x413DE0 on the list at +0x64 in the exe; List::Destroy here). The allocator byte of the list is the stream slot's
    low byte in the original: stored as 0 here (uninitialized). */
 CAnimal *CAnimal::ConstructForLoad(msvc6::IStream &stream)
 {
-    using RingFreeFn = void(CC_THISCALL *)(void *);
-    const auto freeRing = reinterpret_cast<RingFreeFn>(static_cast<uintptr_t>(0x00413DE0u));
-
     game::simulation::MovingEntity::Read(&stream); /* 0x479D70 */
     msvc6::UnwindGuard onBaseThrow([this] { game::simulation::MovingEntity::Destruct(); }); /* 0x479CD0 */
 
@@ -227,7 +225,7 @@ CAnimal *CAnimal::ConstructForLoad(msvc6::IStream &stream)
     sentinel->prev = sentinel;
     ring = sentinel;
     ringCount = 0;
-    msvc6::UnwindGuard onRingThrow([this, freeRing] { freeRing(&pad64); }); /* 0x413DE0 on the list at +0x64 */
+    msvc6::UnwindGuard onRingThrow([this] { reinterpret_cast<msvc6::List<uint32_t> *>(&pad64)->Destroy(); }); /* the list at +0x64 */
 
     vtbl = ANIMAL_VTBL;
 

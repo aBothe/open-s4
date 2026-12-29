@@ -33,6 +33,23 @@ template <class T> struct List {
         head->prev = head;
         size = 0;
     }
+
+    /* the destructor: every node is unlinked and freed, then the sentinel */
+    void Destroy()
+    {
+        ListNode<T> *const sentinel = head;
+        for (ListNode<T> *node = sentinel->next; node != sentinel;) {
+            ListNode<T> *const next = node->next;
+            node->prev->next = next;
+            next->prev = node->prev;
+            game_delete(node);
+            --size;
+            node = next;
+        }
+        game_delete(head);
+        head = nullptr;
+        size = 0;
+    }
 };
 
 static_assert(sizeof(List<uint32_t>) == 0x0C, "msvc6::List is 0x0C bytes");

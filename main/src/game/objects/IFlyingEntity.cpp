@@ -15,6 +15,7 @@
 /* game/objects/IFlyingEntity.cpp - IFlyingEntity::AddPassenger (0x470230): the flying entity takes a settler on board.
    The original has an EH frame (fs:[0], handler 0x5B4538) with no try block; its only cleanup (state 0, while the list
    inserts) is 0x46FAE0, a bare ret, so the rebuilt function has no frame. An exception from the insert still propagates. */
+#include "msvc6_list.h"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "msvc6.h"
@@ -328,20 +329,17 @@ void CC_THISCALL S4R_IFlyingEntity_ConstructBase(game::simulation::IFlyingEntity
 
 /* 0x46EA50 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see IFlyingEntity.hpp). The original's
    frame has two unwind actions: after the base load the state is 0 and an exception runs IAnimatedEntity::DestructBody (0x40D8B0); after
-   the list load the state is 1 and it runs the list's free body (0x41EE10, not rebuilt, called by its address). The reads do not throw
+   the list load the state is 1 and it runs the list's free body (0x41EE10 in the exe; msvc6::List::Destroy here). The reads do not throw
    (the stream operators set their failbit only), so neither action runs in practice; both are kept. Another version than 1 returns
    without reading the rest and without an exception. */
 game::simulation::IFlyingEntity *game::simulation::IFlyingEntity::ConstructForLoad(msvc6::IStream &stream)
 {
-    using ListFreeFn = void(CC_THISCALL *)(void *);
-    const auto freeObjectIdList = reinterpret_cast<ListFreeFn>(static_cast<uintptr_t>(0x0041EE10u));
-
     reinterpret_cast<IAnimatedEntity *>(this)->LoadBase(&stream); /* 0x4709C0 */
     msvc6::UnwindGuard onBaseThrow([this] { reinterpret_cast<IAnimatedEntity *>(this)->DestructBody(); }); /* 0x40D8B0 */
 
     /* the list at +0x54 has the layout of ObjectIdList (the sentinel at +4, the count at +8) */
     reinterpret_cast<ObjectIdList *>(&objectIdList54)->Load(stream); /* 0x47A340 */
-    msvc6::UnwindGuard onListThrow([this, freeObjectIdList] { freeObjectIdList(&objectIdList54); });
+    msvc6::UnwindGuard onListThrow([this] { reinterpret_cast<msvc6::List<uint32_t> *>(&objectIdList54)->Destroy(); });
 
     vtbl = (void *)0x005CB9BCu;
 
