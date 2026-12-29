@@ -41,8 +41,9 @@ public:
     static int *MsgArray() { return Globals().messages; }
     /* the config section of the classification: "WARNINGMSG_CLASSIFICATION" (0x65DE70) */
     static const char *CfgSection() { return "WARNINGMSG_CLASSIFICATION"; }
-    /* {key name, ?} per text id (0xEFC records) (0x5EABD4) */
-    static const char *const *KeyTable() { return reinterpret_cast<const char *const *>(0x005EABD4u); }
+    /* the config key name per text id (the {name, next id} records at 0x5EABD4) */
+    static constexpr unsigned KEY_COUNT = 0xEFC;
+    static const char *const *KeyTable();
 
     /* 0x004F5810 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();

@@ -106,12 +106,20 @@ static char *FormatText(const char *fmt, va_list ap)
     return buf;
 }
 
+const char *const *CTextMsgHandler::KeyTable()
+{
+    static const char *const keys[KEY_COUNT] = {
+#include "game/CTextMsgKeys.inc"
+    };
+    return keys;
+}
+
 /* 0x4F3200 */
 const char *CTextMsgHandler::GetKey(unsigned textId)
 {
-    if (textId >= static_cast<unsigned>(0xEFC))
+    if (textId >= KEY_COUNT)
         return "<INVALID>"; /* "<INVALID>" */
-    return *(const char *const *)((const char *)KeyTable() + textId * 8);
+    return KeyTable()[textId];
 }
 
 /* 0x4F3230 (cdecl, one argument: the key name; ret 0; returns the text id of the first key equal to the name, else -1). The
@@ -122,7 +130,7 @@ int CTextMsgHandler::TextIdByKey(const char *name)
 {
     if (name == nullptr || *name == '\0')
         return -1;
-    for (unsigned id = 0; id < 0xEFCu; id++) {
+    for (unsigned id = 0; id < KEY_COUNT; id++) {
         const char *a = name;
         const char *b = GetKey(id);
         while (*a != '\0' && *a == *b) {
