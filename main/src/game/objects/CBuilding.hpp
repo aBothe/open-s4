@@ -1,9 +1,6 @@
-/* game/objects/CBuilding.hpp - the building object of the shared object table (RTTI CBuilding, vtable 0x5C464C), a subtype of ObjectBase
-   with the kind ObjectKind::Building (the byte at +0x0A is 8). It replaces the older guess game::simulation::Building (Building.hpp):
+/* game/objects/CBuilding.hpp - the building object of the shared object table (RTTI CBuilding, vtable 0x5C464C in the exe), a C++
+   class derived from IAnimatedEntity, with the kind ObjectKind::Building (the byte at +0x0A is 8). It replaces the older guess game::simulation::Building (Building.hpp):
    the RTTI name is CBuilding, and the size is 0x68 (the object allocator is called with 0x68 by the load caller 0x409D40).
-   The base ObjectBase is constructed first (ObjectBase::Construct, rebuilt); the intermediate vtable 0x5C2530 (the interface
-   IAnimatedEntity) is stored by the base load 0x4709C0 and by the destructor, and no virtual call runs between those stores and
-   the class's own, so only CBuilding's vtable is named here.
 
    The role at +0x58 is an IBuildingRole (the building role interface, RTTI vtable 0x5C4244), not an ISettlerRole: the role factory
    0x425A40 (building type -> role class, kept original) returns it, and the code calls these role slots: 2 (scalar deleting, flag 1),
@@ -29,7 +26,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "msvc6_stream.h"
 #include "msvc6_vector.h"
-#include "game/objects/ObjectBase.hpp"
+#include "game/objects/IAnimatedEntity.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 
@@ -41,12 +38,45 @@ class IBuildingRole;
 
 namespace game::simulation {
 
-class CBuilding : public ObjectBase {
+class CBuilding : public IAnimatedEntity {
 public:
-    /* 0x41EBB0 (thiscall, seven arguments; ret 0x1C): the creation constructor. The base ObjectBase::Construct(id) runs first,
-       then the object's own fields, the vtable, the footprint from the table at 0x68CFB0, the trace line (0x41EDD0 for the
-       entry), and the role's slot 6 with this. x and y are the position, type the building type, player the owner, roleOwned
-       the byte at +0x54, role the building role (+0x58), id the entity id. Returns the object. */
+    /* 0x41EBB0 (thiscall, seven arguments; ret 0x1C): the creation constructor. ObjectBase::Construct(id) runs first, then
+       the object's own fields, the footprint from the table at 0x68CFB0, the trace line (0x41EDD0 for the entry), and the
+       role's slot 6 with this. x and y are the position, type the building type, player the owner, roleOwned the byte at
+       +0x54, role the building role (+0x58), id the entity id. */
+    CBuilding(int x, int y, int type, int player, uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
+
+    /* 0x41EFF0 (thiscall, one argument: the stream; ret 4): the load constructor of a building from a save. The base load
+       0x4709C0, the list load ObjectIdList::Load (0x47A340), the version (must be 1, else the "CBuilding" exception of the
+       original is thrown), three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type (a short), and the role from the
+       factory 0x425A40 (the owned flag and the old role are handled as in the original). */
+    explicit CBuilding(msvc6::IStream &stream);
+
+    /* 0x41EE60 (the destructor body; slot 2 is 0x41EDF0): the list at +0x5C is emptied (EraseNode per node, then the head
+       is freed) and the owned role gets its slot 2 with 1; then ~IAnimatedEntity clears and frees the CEntityEvent records
+       and runs ObjectBase::Destruct. The original's EH frame (0x5B2263) is not reproduced. */
+    ~CBuilding() override;
+
+    /* the block goes back to the building pool (CBuildingLists::FreeBlock) */
+    static void operator delete(void *block);
+
+    /* the virtual slots, in the order of the exe's vtable 0x5C464C; the others are the base's */
+    int SaveClassId() override { return ReturnGlobal628180(); }                              /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override { Save(stream); }                  /* 1 */
+    void ClearSelectionMarks() override { Refresh(); }                                       /* 3 */
+    void EntitySlot4() override { RemoveFromWorld(); }                                       /* 4 */
+    DrawRecord *UpdateImage() override { return StepAndDraw(); }                             /* 5 */
+    void ApplyDamage(int amount) override { SubHealthByRole(amount); }                       /* 8 */
+    void EntitySlot16(int value) override { RemoveIdAndNotifyRole(value); }                  /* 16 */
+    void EntitySlot17(int first, int second) override { SetWord46WhenZero(first, second); }  /* 17 */
+    unsigned EntitySlot18(int value) override { return ReturnWord46WhenZero(value); }        /* 18 */
+    void TickLogic() override { LogicUpdate(); }                                             /* 25 */
+    void ReactToEvent(tasks::CEntityEvent *event) override { HandleEventInRole(event); }     /* 27 */
+    virtual int32_t RoleBaseStep();                                                          /* 28: 0x41ED90 */
+    virtual void AppendIdNode(int32_t id);                                                   /* 29: 0x420340 */
+    virtual void NotifyListWhere(int32_t value, void *object);                               /* 30: 0x420390 */
+    virtual void NotifyIds(int32_t value);                                                   /* 31: 0x420380 */
+
     /* 0x4203B0 (thiscall, no arguments; ret 0): virtual slot 25, the building's work of one tick: when no event was handled
        (ConvertEventIntoGoal), the role's slot 3 gets the building. */
     /* 0x41EDA0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x628180. The name is a guess: the global's
@@ -119,12 +149,9 @@ public:
        update, the id leaves its building count, and the AI manager's slot 11 gets the event. The name is a guess. */
     void RemoveFromWorld();
 
-    /* 0x420390 (thiscall, two arguments: the value, the object; ret 8; virtual slot 30): forwards both to the list walk 0x47A270
-       with the object list at +0x5C as its this (the walk's name is a guess; it calls the object's slot 0 and then slot 20) */
-    void NotifyListWhere(int32_t value, void *object);
-
-    /* 0x420380 (thiscall, one argument: the value; ret 4; virtual slot 31): the object list at +0x5C gets NotifyEach with the value (see ObjectIdList) */
-    void NotifyIds(int32_t value);
+    /* NotifyListWhere (slot 30, 0x420390) forwards both arguments to the list walk 0x47A270 with the object list at +0x5C as
+       its this (the walk's name is a guess; it calls the object's slot 0 and then slot 20). NotifyIds (slot 31, 0x420380):
+       the object list at +0x5C gets NotifyEach with the value (see ObjectIdList). */
 
     /* not in the original (the cheat "!cornucopia"): the production and deliver piles in the object list at +0x5C are filled
        with CPile::AddAmount, up to eight goods less the room reserved for goods on their way */
@@ -138,17 +165,15 @@ public:
        thiscall with (this, object, id); that pushes the same two stack arguments, so the first one is the building. */
     static void RemoveIdFromObjects(CBuilding *building, uint32_t id);
 
-    /* 0x41ED90 (thiscall, no arguments; ret 0; virtual slot 28): the role's base step. Calls virtual slot 4 of the role at +0x58
-       (IBuildingRole::BaseStep, 0x429E00) with this and returns its result */
-    int32_t RoleBaseStep();
+    /* RoleBaseStep (slot 28, 0x41ED90) calls virtual slot 4 of the role at +0x58 (IBuildingRole::BaseStep, 0x429E00) with
+       this and returns its result. */
 
     /* 0x41EDB0 (thiscall, one argument: the event; ret 4; virtual slot 27, HandleEvent): calls virtual slot 23 of the role at +0x58
        with this and the event, and returns its result. The role's slot 23 is not rebuilt, so its meaning is not known. */
     int32_t HandleEventInRole(const game::tasks::CEntityEvent *event);
 
-    /* 0x420340 (thiscall, one argument: the id; ret 4; virtual slot 29): appends the id to the list at +0x5C (AppendIdAndNotify); the
-       value is the word +8 of this building, and the object of the id gets virtual slot 17 with (0, that word) */
-    void AppendIdNode(int32_t id);
+    /* AppendIdNode (slot 29, 0x420340) appends the id to the list at +0x5C (AppendIdAndNotify); the value is the word +8 of
+       this building, and the object of the id gets virtual slot 17 with (0, that word). */
 
     /* 0x4202B0 (thiscall, no arguments; ret 0): the cell index of the footprint's first point (+0x48: x low word, y high word, signed),
        that is y * the map width (the dword at 0x6829A8) + x. Called by address from CBigTempleRole and others. */
@@ -178,24 +203,6 @@ public:
 
     void LogicUpdate();
 
-    CBuilding *Construct(int x, int y, int type, int player, uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
-
-    /* 0x41EFF0 (thiscall, one argument: the stream; ret 4): the load constructor of a building from a save. The base load 0x4709C0
-       is called by address, the list load is ObjectIdList::Load (0x47A340); then the vtable, the version (must be 1, else the "CBuilding" exception
-       of the original is thrown), three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type (a short), and the role from the
-       factory 0x425A40 (the owned flag and the old role are handled as in the original). */
-    CBuilding *ConstructForLoad(msvc6::IStream &stream);
-
-    /* 0x41EE60 (thiscall, no arguments; ret 0): the destructor body. The vtable becomes CBuilding's; the list at +0x5C is emptied
-       (EraseNode per node, then the head is freed); the owned role gets its slot 2 with 1; the vtable becomes 0x5C2530's and the
-       CEntityEvent records are cleared and freed; then ObjectBase::Destruct (0x472570). The original's EH frame (0x5B2263) is not
-       reproduced, as in the other destructors. */
-    void Destruct();
-
-    /* 0x41EDF0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0 of
-       the flags the block goes back to the building pool (CBuildingLists::FreeBlock). Returns the object. */
-    CBuilding *ScalarDeleting(unsigned flags);
-
     /* 0x462AE0 (thiscall, one stack argument: the object table index of the settler; ret 4): the building gives the settler
        back (CBuilding_Release.cpp): the settler's cell word, its flags and task are released, it leaves the selection and
        the settler pool, then this building's flags are cleared and its update 0x469AF0 runs. */
@@ -221,18 +228,11 @@ public:
        the vtable 0x5C1B88 only (as 0x404200 stores it) and is thrown with the throw info 0x60C650. Static. */
     static void ThrowUnknownRoleType();
 
-    /* the fields, by the original's offsets. The names come from the code that reads or writes them. */
-    uint8_t  byte24;                 /* +0x24: zeroed by the constructor (not read elsewhere in the rebuilt code); the meaning is not known */
-    uint8_t  byte25;                 /* +0x25: zeroed by the constructor; read as the data of the removal event (RemoveFromWorld); the meaning is not known */
-    uint16_t word26;                 /* +0x26: zeroed by the constructor; the meaning is not known */
-    uint16_t prevInList;             /* +0x28: the previous building of the same player and type (CBuildingLists), 0 none */
-    uint16_t nextInList;             /* +0x2A: the next building of the same player and type (CBuildingLists) */
-    /* +0x2C: the game tick of the last role base step. IBuildingRole::BaseStep (0x429E00) reads now - this and stores now (ticks
-       since the last step); zeroed by the constructor. MovingEntity (its last walk step) and CAnimal use the same offset for their
-       own fields, so the name is this class's. */
-    uint32_t lastStepTick;
-    int      managerAnswer;          /* +0x30: the object manager's answer (ObjectBase::RegisterForLogicUpdate); -1 at construction */
-    msvc6::Vector<tasks::CEntityEvent> events; /* +0x34: the CEntityEvent records; events.alloc is the allocator byte (not read) */
+    /* the fields past IAnimatedEntity, by the original's offsets. The names come from the code that reads or writes them.
+       Of the base's fields: animationFrame and graphicsJob are only zeroed here; byte25 is read as the data of the removal
+       event; prevInList and nextInList link the buildings of the same player and type (CBuildingLists); lastStepTick is the
+       game tick of the last role base step (IBuildingRole::BaseStep, 0x429E00). events.alloc is the id's low byte (see
+       CBuilding.cpp). */
     uint8_t  buildingType;           /* +0x44: the building type (the byte of the type argument; the save writes it) */
     uint8_t  byte45;                 /* +0x45: zeroed by the constructor; the meaning is not known */
     uint16_t word46;                 /* +0x46: zeroed by the constructor, read by the load */
@@ -245,14 +245,8 @@ public:
 };
 
 static_assert(sizeof(CBuilding) == 0x68, "CBuilding size");
-static_assert(offsetof(CBuilding, byte24) == 0x24, "byte24");
-static_assert(offsetof(CBuilding, byte25) == 0x25, "byte25");
-static_assert(offsetof(CBuilding, word26) == 0x26, "word26");
 static_assert(offsetof(CBuilding, prevInList) == 0x28, "prevInList");
 static_assert(offsetof(CBuilding, nextInList) == 0x2A, "nextInList");
-static_assert(offsetof(CBuilding, lastStepTick) == 0x2C, "lastStepTick");
-static_assert(offsetof(CBuilding, managerAnswer) == 0x30, "managerAnswer");
-static_assert(offsetof(CBuilding, events) == 0x34, "events (alloc +0x34, first +0x38, last +0x3C, end +0x40)");
 static_assert(offsetof(CBuilding, buildingType) == 0x44, "buildingType");
 static_assert(offsetof(CBuilding, byte45) == 0x45, "byte45");
 static_assert(offsetof(CBuilding, word46) == 0x46, "word46");

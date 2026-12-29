@@ -56,9 +56,7 @@ void ReleaseObjectTasks(MovingEntity *self)
     RemoveFromOwnerBucket(static_cast<void *>(&util::BlockPool::Instance()), id);
 
     const uint32_t owner = self->Player();
-    void *global = game::ai::CAIMain::Current();
-    void **globalVtbl = *reinterpret_cast<void ***>(global);
-    ((void (CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, int32_t))globalVtbl[11])(global, 0x17, owner, id, 0);
+    game::ai::CAIMain::Current()->Event(0x17, owner, id, 0); /* slot 11 */
 }
 
 }

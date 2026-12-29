@@ -1494,7 +1494,6 @@ game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_LoadBase(game::simulation::
     self->MovingEntity::Read(stream);
     msvc6::UnwindGuard onBaseThrow([self] { self->MovingEntity::Destruct(); });
     self->InitialiseLoaded(*stream);
-    self->StoreExeVtable(0x005CA9ACu);
     onBaseThrow.Dismiss();
     S4R_NO_TAIL_JUMP();
     return self;
@@ -1521,11 +1520,9 @@ uint32_t CVehicle::ReceiveEvent(void *event)
 unsigned CVehicle::EntitySlot21() { return GetFlags6E(); }
 unsigned CVehicle::EntitySlot23(int value) { return SetFlags6E(static_cast<unsigned>(value)); }
 unsigned CVehicle::EntitySlot24(int value) { return ClearFlags6E(static_cast<unsigned>(value)); }
-void CVehicle::VirtualLogicUpdate() { LogicUpdate(); }
-void CVehicle::VirtualDiscardEvents() { ClearEvents(); }
+void CVehicle::TickLogic() { LogicUpdate(); }
 /* 0x46A8F0 was rebuilt as CShip::HandleEvent; it uses the fields of CVehicle only */
-void CVehicle::VirtualHandleEvent(game::tasks::CEntityEvent *event) { reinterpret_cast<CShip *>(this)->CShip::HandleEvent(event); }
-void CVehicle::VirtualSetTaskList(game::tasks::EntityTaskList *list, int unused) { SetTaskList(list, unused); }
+void CVehicle::ReactToEvent(game::tasks::CEntityEvent *event) { reinterpret_cast<CShip *>(this)->CShip::HandleEvent(event); }
 bool CVehicle::VirtualTestKind() { return TestKindAndFlag2000000(); }
 void CVehicle::VirtualSlot30(uint32_t first, uint32_t second) { NoOpSlot30(first, second); }
 void CVehicle::VirtualSlot31(uint32_t argument) { NoOpSlot31(argument); }

@@ -3,8 +3,8 @@
  * @brief CAIMain (CAIMain.hpp), the AI manager at 0x7D8FE0
  * @details
  *   The AI manager, the static object at 0x7D8FE0 (`g_pAI` at 0x65F01C holds its address; `CAIMain::Current()`,
- *   `Instance()`, namespace game::ai). Rebuilt: the constructor (0x50AE30: the interface vtable 0x5F6668 first, then the
- *   scheduler and the sub-object at +0x5C, then the class vtable 0x5F6628), the destructor body (0x50ADE0, run at the
+ *   `Instance()`, namespace game::ai). Rebuilt: the constructor (0x50AE30: the
+ *   scheduler and the evaluation agent at +0x5C), the destructor (0x50ADE0, run at the
  *   game's exit), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the tick Update
  *   (slot 6, 0x50AFC0), PlayerAdded (slot 7, 0x50B020), PlayerRemoved (slot 8, 0x50B050: deletes the player's object
  *   through slot 0 and clears its bit), RemoveAllPlayers (slot 9, 0x50B0A0), HasPlayer (slot 10, 0x50B0C0) and
@@ -88,36 +88,34 @@ using game::ai::CAIMain;
 /* the sync trace ring (CTraceRing) is in AIConstants.hpp; the AI's game tick is CAIMain::GameTick() (written by 0x5085E0
    from the object at [0xA32A04] + 0x20) */
 
-/* vtables: the interface IAIMain is stored first by the constructor, the class's own vtable last */
-#define AI_VTABLE_IAIMAIN ((const void *)0x005F6668u)
-#define AI_VTABLE_CAIMAIN ((const void *)0x005F6628u)
-
 /* the static objects the manager's parts are built on (their classes are not rebuilt) */
 
 
 namespace game::ai {
 
-/* 0x50AE30 (ret 0): the constructor (thiscall, returns this in eax). The interface vtable is stored first, then the
-   scheduler and the sub-object are built, then the class vtable, the active flag and the flags are cleared. */
-CAIMain *CAIMain::Construct()
+/* 0x50AE30 (ret 0): the constructor (thiscall, returns this in eax). The scheduler and the evaluation agent are built, then
+   the active flag and the flags are cleared. The players are not set (the storage is zero). */
+CAIMain::CAIMain()
 {
-    this->vtable = AI_VTABLE_IAIMAIN;
     ::new (static_cast<void *>(this->Scheduler())) game::ai::agents::CAIScheduler();
     S4R_CAIAgentEvaluation_Ctor(&this->evaluation, &game::ai::CAIEvaluationTable::Instance());   /* the evaluation sub-object (0x505440, rebuilt) */
     this->Scheduler()->Init(this->SubObject(), 0x0F, 0x100, 8);
-    this->vtable = AI_VTABLE_CAIMAIN;
     this->active = 0;
     this->flags = 0;
-    return this;
 }
 
-/* 0x50ADE0 (ret 0): the destructor body, run at exit (the static's atexit entry 0x50ADD0). The sub-object and the
-   scheduler are destroyed; the vtable is not changed. */
-void CAIMain::DtorBody()
+/* 0x50ADE0 (ret 0): the destructor, run at exit (the static's atexit entry 0x50ADD0). The evaluation agent and the scheduler
+   are destroyed. */
+CAIMain::~CAIMain()
 {
     S4R_CAIAgent_DtorBody(this->SubObject());   /* the sub-object's base body (0x5030F0), as the original's chain does */
-    S4R_CAIScheduler_DtorBody(reinterpret_cast<game::ai::agents::CAIScheduler *>(this->Scheduler()));
-    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the scheduler's destructor) */
+    S4R_CAIScheduler_DtorBody(this->Scheduler());
+}
+
+/* 0x50AEC0 (slot 2): see S4R_CAIMain_Slot2 below */
+void CAIMain::Slot2()
+{
+    __asm__("movl $_S4R_AIScriptingObject, %ecx\n\tmovl (%ecx), %eax\n\tjmpl *(%eax)");
 }
 
 /* 0x50AED0 (ret 0): slot 3, Start. Stops a running manager, clears the players, starts the parts and sets the
@@ -194,7 +192,7 @@ void CAIMain::CreatePlayer(int player, io::stream::CMemStream *arg)
 {
     if (this->flags == 0)
         CAIEvaluationTable::Instance().EvaluateAll();
-    void *obj = players::CAIPlayerAI::Create(player, arg);
+    players::CAIPlayerAI *const obj = players::CAIPlayerAI::Create(player, arg);
     this->players[player] = obj;
     this->flags |= 1u << player;
 }
@@ -213,9 +211,9 @@ void CAIMain::Update()
     /* each player's AI object, slot 1 (stdcall, ret 4, the object as its only argument) */
     int count = game::CPlayerManager::NumPlayers();
     for (int i = 0; i < count; i++) {
-        void *obj = this->players[1 + i];
-        if (obj)
-            ((void (CC_STDCALL *)(void *))VFUNC(obj, 1))(obj);
+        players::CAIPlayerAI *const player = this->players[1 + i];
+        if (player)
+            player->Update();
     }
 }
 
@@ -238,10 +236,10 @@ void CAIMain::PlayerRemoved(int player)
         return;
     if ((unsigned)(player - 1) > 7)
         return;
-    void *obj = this->players[player];
+    players::CAIPlayerAI *const obj = this->players[player];
     if (!obj)
         return;
-    game::ai::players::CAIPlayerAI::Release(static_cast<game::ai::players::CAIPlayerAI *>(obj));
+    obj->Release();
     this->players[player] = nullptr;
     this->flags &= ~(1u << player);
 }
@@ -280,16 +278,16 @@ bool CAIMain::HasPlayer(int player)
    count = 0x7D207C, its object's call) call the AI player's event 0x50C520 (thiscall, ret 0x10: type, a, b, c). Bug of the
    original kept: types 0, 1 and 12 are only traced, they never reach a player (see BUGS.md). */
 /* the player's event (0x50C520, the member CAIPlayerAI::Event; ret 0x10: type, a, b, c) */
-static void PlayerEvent(void *obj, int type, int a, int b, int c)
+static void PlayerEvent(game::ai::players::CAIPlayerAI *obj, int type, int a, int b, int c)
 {
-    reinterpret_cast<game::ai::players::CAIPlayerAI *>(obj)->Event(type, a, b, c);
+    obj->Event(type, a, b, c);
 }
 
 static void AIEventToPlayer(CAIMain *self, int type, int a, int b, int c)
 {
     if ((unsigned)(a - 1) > 7)
         return;
-    void *obj = self->players[a];
+    game::ai::players::CAIPlayerAI *const obj = self->players[a];
     if (obj)
         PlayerEvent(obj, type, a, b, c);
 }
@@ -298,7 +296,7 @@ static void AIEventBroadcast(CAIMain *self, int type, int a, int b, int c)
 {
     int count = game::CPlayerManager::NumPlayers();
     for (int i = 1; i <= count; i++) {
-        void *obj = self->players[i];
+        game::ai::players::CAIPlayerAI *const obj = self->players[i];
         if (obj)
             PlayerEvent(obj, type, a, b, c);
     }
@@ -424,22 +422,26 @@ void CAIMain::Event(int type, game::map::MapPosition a, int b, int c)
 
 } /* namespace game::ai */
 
-/* 0x50AE30: thunk to CAIMain::Construct */
+/* 0x50AE30: thunk to the constructor */
 CAIMain * CC_THISCALL S4R_CAIMain_Ctor(CAIMain *self)
 {
-    return self->Construct();
+    CAIMain *result = ::new (self) CAIMain();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
-/* 0x50ADE0: thunk to CAIMain::DtorBody */
+/* 0x50ADE0: thunk to the destructor */
 void CC_THISCALL S4R_CAIMain_DtorBody(CAIMain *self)
 {
-    self->DtorBody();
+    self->CAIMain::~CAIMain();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50AED0: thunk to CAIMain::Start */
 void CC_THISCALL S4R_CAIMain_Start(CAIMain *self)
 {
-    self->Start();
+    self->CAIMain::Start();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x5085C0: thunk to CAIMain::StopPartGlobals (cdecl, ret 0) */
@@ -466,13 +468,16 @@ void CC_CDECL S4R_CAIMain_SetTickValue_5085E0(void)
 /* 0x50AF40: thunk to CAIMain::Stop */
 void CC_THISCALL S4R_CAIMain_Stop(CAIMain *self)
 {
-    self->Stop();
+    self->CAIMain::Stop();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50AF30: thunk to CAIMain::IsActive */
 bool CC_THISCALL S4R_CAIMain_IsActive(CAIMain *self)
 {
-    return self->IsActive();
+    const bool result = self->CAIMain::IsActive();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x50AF80: thunk to CAIMain::CreatePlayer */
@@ -484,37 +489,44 @@ void CC_THISCALL S4R_CAIMain_CreatePlayer(CAIMain *self, int player, io::stream:
 /* 0x50AFC0: thunk to CAIMain::Update */
 void CC_THISCALL S4R_CAIMain_Update(CAIMain *self)
 {
-    self->Update();
+    self->CAIMain::Update();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50B020: thunk to CAIMain::PlayerAdded */
 void CC_THISCALL S4R_CAIMain_PlayerAdded(CAIMain *self, int player)
 {
-    self->PlayerAdded(player);
+    self->CAIMain::PlayerAdded(player);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50B050: thunk to CAIMain::PlayerRemoved */
 void CC_THISCALL S4R_CAIMain_PlayerRemoved(CAIMain *self, int player)
 {
-    self->PlayerRemoved(player);
+    self->CAIMain::PlayerRemoved(player);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50B0A0: thunk to CAIMain::RemoveAllPlayers */
 void CC_THISCALL S4R_CAIMain_RemoveAllPlayers(CAIMain *self)
 {
-    self->RemoveAllPlayers();
+    self->CAIMain::RemoveAllPlayers();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50B0C0: thunk to CAIMain::HasPlayer */
 bool CC_THISCALL S4R_CAIMain_HasPlayer(CAIMain *self, int player)
 {
-    return self->HasPlayer(player);
+    const bool result = self->CAIMain::HasPlayer(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x50B0F0: thunk to CAIMain::Event */
 void CC_THISCALL S4R_CAIMain_Event(CAIMain *self, int type, int a, int b, int c)
 {
-    self->Event(type, a, b, c);
+    self->CAIMain::Event(type, a, b, c);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x5096A0 */
@@ -668,10 +680,15 @@ void CAIMain::NoOpSlot14(int arg)
     (void)arg;
 }
 
+/* slot 13 */
+void *CAIMain::ObjectForKind(int kind)
+{
+    return GlobalForKind(kind);
+}
+
 void CC_THISCALL S4R_CAIMain_ForwardPlayerRecordField(CAIMain *self, int player)
 {
-    (void)self;
-    CAIMain::ForwardPlayerRecordField(player);
+    self->CAIMain::ForwardPlayerRecordField(player);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
@@ -686,8 +703,7 @@ void *CC_THISCALL S4R_CAIMain_GlobalForKind(CAIMain *self, int kind)
 
 void CC_THISCALL S4R_CAIMain_NoOpSlot14(CAIMain *self, int arg)
 {
-    (void)self;
-    CAIMain::NoOpSlot14(arg);
+    self->CAIMain::NoOpSlot14(arg);
     S4R_NO_TAIL_JUMP();
 }
 

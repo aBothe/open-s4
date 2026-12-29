@@ -159,8 +159,7 @@ game::buildings::CBuildingLists *BuildingLists()
 void AIPlayerCommand(int player)
 {
     if (player >= 1 && player <= 8) {
-        void *ai = game::ai::CAIMain::Current();
-        ((ObjectSlot8Fn)VirtualAt(ai, SLOT_8))(ai, player);
+        game::ai::CAIMain::Current()->PlayerRemoved(player); /* slot 8 */
     }
 }
 

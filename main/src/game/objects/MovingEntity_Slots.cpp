@@ -3,7 +3,7 @@
  * walker chain setter (0x479FB0, slot 28) and a stub (0x40D740, slot 27) of the IMovingEntity vtable (0x5CC494).
  * Slot 1 (0x479EC0) is the object's Save and stays original; slot 20 (0x471130, the trace ring) stays original for now. Slot 26
  * (0x471340) is ClearEvents, which empties the events vector. The walker's slot 14 (0x479CD0 calls it with 1 when byte +0x50 is set) and the element
- * vtable of the array at +0x38 belong to other classes; their vtables are kept as the original sets them.
+ * vtable of the array at +0x38 belong to other classes.
  */
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
@@ -14,21 +14,15 @@ using game::tasks::EntityTaskList;
 
 namespace game::simulation {
 
-#define MOV_VTBL          ((void *)0x005CC494u)   /* IMovingEntity */
-#define MOV_INNER_VTBL    ((void *)0x005C2530u)   /* the vtable the destructor leaves while it frees the array */
-
-/* 0x479CD0 (thiscall, no arguments; ret 0): the destructor body. The vtable is IMovingEntity's; with byte +0x50 set and a
-   walker at +0x54 its slot 14 runs with 1; the vtable becomes the inner one, each element of the array (+0x38 to +0x3C, 0x18
-   bytes) gets its vtable, the array is freed and its pointers cleared (+0x40 too); then the ObjectBase destructor runs.
+/* 0x479CD0 (thiscall, no arguments; ret 0): the destructor body. With byte +0x50 set and a walker at +0x54 its slot 14 runs
+   with 1; each element of the array (+0x38 to +0x3C, 0x18 bytes) gets its vtable, the array is freed and its pointers cleared (+0x40 too); then the ObjectBase destructor runs.
    The original's EH frame is not reproduced. */
 void MovingEntity::Destruct()
 {
-    StoreExeVtable(MOV_VTBL);
     if (walkerOwned != 0 && walker != 0) {
         void *w = walker;
         ((void (CC_THISCALL *)(void *, int))VFUNC(w, 14))(w, 1);
     }
-    StoreExeVtable(MOV_INNER_VTBL);
     for (CEntityEvent *element = events.first; element != events.last; ++element)
         ::new (element) game::tasks::CEntityEvent;
     game_delete(events.first);
@@ -86,6 +80,11 @@ uint32_t MovingEntity::WalkerSlot5(int arg)
     const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, arg);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
     return result;
+}
+
+void ObjectBase::CallSetGoal(int goal, unsigned word)
+{
+    static_cast<MovingEntity *>(this)->AssignTaskList(reinterpret_cast<EntityTaskList *>(static_cast<uintptr_t>(goal)), static_cast<int>(word));
 }
 
 /* 0x40D740 (thiscall, one argument; ret 4): virtual slot 27. Nothing (a stub shared with other vtables) */

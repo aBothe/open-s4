@@ -15,14 +15,12 @@ class IStream;
 
 namespace game::simulation {
 
-/* Converted: the decorative objects derive from it. CBuilding, CPile and the moving entities do not yet: they use the
-   functions below on their own memory and write their own vtable of the binary. Its fields are the bytes +0x24 to +0x43. */
+/* The base of the decorative objects, CBuilding and CPile. The moving entities have the same bytes and slots 25 to 27
+   through MovingEntity. Its fields are the bytes +0x24 to +0x43. */
 class IAnimatedEntity : public ObjectBase {
 public:
-    /* slots 25 to 27 */
-    virtual void TickLogic() {}                                      /* 25: the work of one tick; pure in the original */
-    virtual void DiscardEvents();                                    /* 26: 0x471340, MovingEntity::ClearEvents */
-    virtual void ReactToEvent(tasks::CEntityEvent *event) {}         /* 27: 0x40D740, takes the event and does nothing */
+    /* slot 26 (0x471340, MovingEntity::ClearEvents) */
+    void DiscardEvents() override;
 
     /* slot 1 (0x470B10): the base record of an entity, MovingEntity::WriteBase */
     void WriteSaveRecord(msvc6::OStream &stream) override;
@@ -36,11 +34,11 @@ public:
     /* 0x4709C0: LoadBase */
     explicit IAnimatedEntity(msvc6::IStream &stream);
 
-    /* 0x40D8F0 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor of the objects that have
-       the vtable 0x5C2530 of the binary. DestructBody, then with bit 0 of the flags the block is freed. Returns this. */
+    /* 0x40D8F0 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor of the class of the
+       exe's vtable 0x5C2530. DestructBody, then with bit 0 of the flags the block is freed. Returns this. */
     IAnimatedEntity *ScalarDeleting(uint32_t flags);
 
-    /* 0x40D8B0 (thiscall, no arguments; ret 0): the destructor body. The vptr becomes 0x5C2530; each 0x18-byte element of
+    /* 0x40D8B0 (thiscall, no arguments; ret 0): the destructor body. Each 0x18-byte element of
        the array from +0x38 up to +0x3C gets the vptr 0x5C2524; the array is freed with operator delete (0x5AFEF6); the
        words +0x38, +0x3C and +0x40 become 0; ObjectBase::Destruct (0x472570) runs last. */
     void DestructBody();
@@ -54,8 +52,14 @@ public:
     uint8_t  animationFrame;     /* +0x24: the frame of the image of graphicsJob */
     uint8_t  byte25;             /* +0x25 */
     uint16_t graphicsJob;        /* +0x26: the graphics job the entity is drawn with */
-    uint16_t word28;             /* +0x28: the previous id of the sector list */
-    uint16_t word2A;             /* +0x2A: the next id of the sector list */
+    union {
+        uint16_t word28;         /* +0x28: the previous id of the sector list */
+        uint16_t prevInList;     /* a building: the previous one of the same player and type (CBuildingLists), 0 none */
+    };
+    union {
+        uint16_t word2A;         /* +0x2A: the next id of the sector list */
+        uint16_t nextInList;     /* a building: the next one of the same player and type (CBuildingLists) */
+    };
     uint32_t lastStepTick;       /* +0x2C: the game tick of the last step */
     int      logicUpdateSlot;    /* +0x30: the update list of CMapObjectMgr it is in, -1 for none */
     msvc6::Vector<tasks::CEntityEvent> events; /* +0x34: the events waiting for the entity */

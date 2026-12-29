@@ -11,12 +11,11 @@
 #include "util/DwordVector.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/map/MapSector.hpp"
-
-#define VTBL_CAIDarkTribe ((const void *)0x005F5790u)
+#include "game/ai/darktribe/IAIDarkTribeEcoAI.hpp"
 
 namespace game::ai::darktribe {
 
-class CAIDarkTribe {
+class CAIDarkTribe final : public IAIDarkTribeEcoAI {
 public:
     /* 0x7D2814: the pointer to the live dark tribe AI object. The constructor (0x4FEAA3) stores `this` there, the teardown
      * (0x4FECF0) clears it, and 0x581260 (a dispatcher of the in-game state) checks it for null before calling 0x4FF4D0. */
@@ -50,7 +49,6 @@ public:
         static void PopFront(ListNode **cursor, ListNode **outNode);
     };
 
-    uint32_t vptr;                 /* +0x00: the vtable 0x5F5790 */
     uint8_t  player;               /* +0x04: the owner's player number; slot 5 sends it as the command's sender */
     uint8_t  pad05[3];             /* +0x05 */
     int32_t  width;                /* +0x08: the area's width (exclusive bound) */
@@ -72,19 +70,24 @@ public:
     util::DwordVector cells;       /* +0x2074: the recorded cells (the first, last and end at +0x2078, +0x207C, +0x2080) */
     uint16_t cellSlots[0x1000];    /* +0x2084: per cell the index in `cells` + 1, 0 when none */
 
-    /* the entry points of the object's vtable (slots 0, 2, 3, 4, 6) */
-    void Destroy();                                                  /* 0x4FEED0 (slot 0): deleting destructor */
-    uint32_t Slot2(uint32_t packed);                                 /* 0x4FF040 (slot 2) */
-    uint32_t Slot3();                                                /* 0x4FF320 (slot 3): removes the entries of the first id */
-    __attribute__((noinline)) bool Slot4(uint32_t kind) const;                                 /* 0x4FF3B0 (slot 4) */
-    bool Slot5(uint32_t type);                                       /* 0x4FF3E0 (slot 5): sends a command when the cell lookup finds one */
+    /* 0x4FE9A0 (thiscall, one stack argument: the player, read as a dword; ret 4; returns this): the constructor, see the .cpp */
+    explicit CAIDarkTribe(uint32_t player);
+    /* 0x4FECF0 (thiscall, ret 0): the destructor */
+    ~CAIDarkTribe();
+
+    /* the vtable (0x5F5790), all stdcall with the object */
+    void CC_STDCALL Release() override;                              /* 0x4FEED0 (slot 0): destroys and frees the object */
+    void CC_STDCALL Update() override;                               /* 0x4FEEF0 (slot 1): the tick */
+    uint32_t CC_STDCALL Slot2(uint32_t packed) override;             /* 0x4FF040 (slot 2) */
+    uint32_t CC_STDCALL Slot3() override;                            /* 0x4FF320 (slot 3): removes the entries of the first id */
+    virtual bool CC_STDCALL Slot4(uint32_t kind);                    /* 0x4FF3B0 (slot 4) */
+    virtual bool CC_STDCALL Slot5(uint32_t type);                    /* 0x4FF3E0 (slot 5): sends a command when the cell lookup finds one */
     /* 0x500C20 (stdcall, ret 4): slot 5's cell lookup. Takes the recorded block nearest to `position` (with no manakopter hall
        around and not flagged) out of `cells` and returns the first cell of it, packed (y << 16 | x), that lies in the home
        sector and can take a building of kind 0x31; 0 when there is none. */
     uint32_t FindBuildCell();
-    uint64_t Slot6(int32_t x, int32_t y, uint32_t flagArg);          /* 0x4FEF10 (slot 6): the list removal and the block visit */
+    virtual uint64_t CC_STDCALL Slot6(int32_t x, int32_t y, uint32_t flagArg); /* 0x4FEF10 (slot 6): the list removal and the block visit */
 
-    void Teardown();                                                 /* 0x4FECF0 */
     /* 0x4FEBB0 (thiscall on the sub-object at this + 0x28, ret 0): frees the members of the object the same way as Teardown,
        without the vtable store, the base reset, the Current() reset and the empty stub. It is the unwind cleanup of the
        constructor (the funclet at 0x5BA343 passes this + 0x28). The port takes the object itself (the thunk subtracts 0x28). */
@@ -157,8 +160,6 @@ public:
     /* 0x4FF6E0 (stdcall, the object; ret 4): the object's start, run by Construct: resets the tables, visits every cell, takes the
        home position and cell from the player's first building and marks the records of the building chain (see the .cpp) */
     void Start();
-    /* 0x4FE9A0 (thiscall, one stack argument: the player, read as a dword; ret 4; returns this): the constructor, see the .cpp */
-    CAIDarkTribe *Construct(uint32_t player);
 
 private:
     uint32_t Slot2Search(uint32_t packed, util::DwordVector &vec);
@@ -189,6 +190,7 @@ static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, search) == 0x2058, "CA
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, list) == 0x2068, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, cells) == 0x2074, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, cellSlots) == 0x2084, "CAIDarkTribe layout");
+static_assert(sizeof(game::ai::darktribe::CAIDarkTribe) == 0x4084, "CAIDarkTribe size");
 static_assert(sizeof(game::ai::darktribe::CAIDarkTribe::NodeList) == 0xC, "CAIDarkTribe::NodeList size");
 static_assert(sizeof(game::ai::darktribe::CAIDarkTribe::ListNode) == 0xC, "CAIDarkTribe::ListNode size");
 

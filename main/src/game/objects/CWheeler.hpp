@@ -21,7 +21,7 @@ public:
     DrawRecord *UpdateImage() override;                            /* 5: 0x46E5E0 */
     void EntitySlot17(int first, int second) override;             /* 17: 0x46E7B0 */
     unsigned EntitySlot18(int value) override;                     /* 18: 0x46E7E0 */
-    void VirtualHandleEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x46E230 */
+    void ReactToEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x46E230 */
     void VirtualSlot37(uint32_t argument) override;                /* 37: 0x4637E0 */
     void VirtualSlot38() override;                                 /* 38: 0x45FA40 */
     void VirtualRegisterCell(uint32_t position) override;          /* 49: 0x46E530 */

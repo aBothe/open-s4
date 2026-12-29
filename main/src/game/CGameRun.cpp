@@ -63,6 +63,7 @@ using game::simulation::ObjectBase;
 #include "game/CPlayerViewColors.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/states/CStateGame.hpp"
+#include "CLogicRingBuffer.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/GameRunFlags.hpp"
 
@@ -446,7 +447,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace("--> AI::Update(): seed 0x%08x, counter %u"); /* "--> AI::Update()" */
     game::ai::CAIMain::Current()->Update(); /* 0x50AFC0, the AI manager's slot 6 */
     Trace("--> Tiling::Update(): seed 0x%08x, counter %u"); /* "--> Tiling::Update()" */
-    game::map::CTiling::Tick();
+    game::map::CTiling::Current()->Tick();
     Trace("--> Script::Update(): seed 0x%08x, counter %u"); /* "--> Script::Update()" */
     CGameScriptManager::OfGameRun()->Update(static_cast<unsigned>(CGameType::Current()->tick));
     Trace("--> Animal::Update(): seed 0x%08x, counter %u"); /* "--> Animal::Update()" */
@@ -498,9 +499,7 @@ bool CC_CDECL S4R_GameRun_Exit()
     }
     ::engine::IGfxEngine::Current()->SetObjectLayerAccess(nullptr, nullptr, nullptr);
     {
-        void *ai = game::ai::CAIMain::Current();
-        void **vtable = *reinterpret_cast<void ***>(ai);
-        ((void (CC_THISCALL *)(void *))vtable[5])(ai);
+        game::ai::CAIMain::Current()->Stop(); /* slot 5 */
     }
     if (game::script::CGameScriptManager *script = game::script::CGameScriptManager::OfGameRun()) {
         delete script;
@@ -517,22 +516,16 @@ bool CC_CDECL S4R_GameRun_Exit()
         game::simulation::CMapObjectMgr::Current() = nullptr;
     }
     game::animals::CAnimalManager::Instance().Clear();
-    if (void *c = game::simulation::CLogic::Current()) {
-        void **vtable = *reinterpret_cast<void ***>(c);
-        ((void (CC_THISCALL *)(void *, int))vtable[0])(c, 1);
+    if (game::simulation::CLogic *const logic = game::simulation::CLogic::Current()) {
+        delete logic;
         game::simulation::CLogic::Current() = nullptr;
     }
-    if (void *d = *reinterpret_cast<void **>(static_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0xB0)) {
-        void **vtable = *reinterpret_cast<void ***>(d);
-        ((void (CC_THISCALL *)(void *, int))vtable[0])(d, 1);
-        *reinterpret_cast<void **>(static_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0xB0) = nullptr;
+    if (CLogicRingBuffer *const ring = game::states::game::CStateGame::Current()->LogicRing()) {
+        delete ring;
+        game::states::game::CStateGame::Current()->LogicRing() = nullptr;
     }
     game::CPlayerManager::ResetFlags();
-    {
-        void *tiling = game::map::CTiling::Current();
-        void **vtable = *reinterpret_cast<void ***>(tiling);
-        ((void (CC_THISCALL *)(void *))vtable[1])(tiling);
-    }
+    game::map::CTiling::Current()->ResetTables();
     CWorldManager::ReleaseGlobals();
     ::GameRunFlags::Byte7B8B64() = 0;
     return true;

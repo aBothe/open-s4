@@ -47,13 +47,6 @@ namespace game::script {
 
 namespace {
 
-/* the virtual slots called here (byte offsets, as the original's [reg + offset]) */
-#define SLOT_3 0x0Cu
-#define SLOT_4 0x10u
-#define SLOT_5 0x14u
-#define SLOT_6 0x18u
-#define SLOT_7 0x1Cu
-
 /* the flags byte of a cell (+3) and its mark (bit 7) */
 #define CELL_FLAGS_BYTE  3u
 #define CELL_FLAG_MARK   0x80u
@@ -68,8 +61,6 @@ namespace {
 #define SPIRAL_RECORD_SIZE    0x350u
 #define SPIRAL_RADIUS_OFFSET  0x38u
 
-typedef void (CC_THISCALL *Slot2Fn)(void *self, int x, int y);
-typedef void (CC_THISCALL *Slot3Fn)(void *self, int x, int y, int z);
 
 /* the Lua state of the script manager (the global at 0x7792A0) */
 SLuaHolder *CurrentLuaHolder()
@@ -91,13 +82,6 @@ const char *ArgString(SLuaHolder *holder, int index)
     holder->Select();
     S4R_LuaCheckArg(holder, index);
     return lua::GetString(lua::Lua2C(index));
-}
-
-/* the function at byte offset `slot` of the object's vtable */
-void *VirtualAt(void *obj, uint32_t slot)
-{
-    void *const *vtable = *reinterpret_cast<void *const *const *>(obj);
-    return vtable[slot / 4u];
 }
 
 /* the cell array (the map's MapCell records) and the map size (read on each use, as the original does) */
@@ -160,18 +144,17 @@ uint16_t OwnerOfCell(int index)
 
 /* the body shared by 0x481EE0 and 0x482180: the map test is on x - 2 and y - 2 below the map size minus 4; a kind above 8
    takes the slot `high` of the tiling object with (x, y), else the slot `low` */
-void CellSlotCommand(int x, int y, uint32_t low, uint32_t high)
+using TilingCellMethod = void (game::map::CTiling::*)(int32_t x, int32_t y);
+
+void CellSlotCommand(int x, int y, TilingCellMethod low, TilingCellMethod high)
 {
     const uint32_t size = (uint32_t)MapSize();
     if ((uint32_t)(x - 2) >= size - 4u || (uint32_t)(y - 2) >= size - 4u)
         return;
     const int index = CellIndex(x, y, (int)size);
     const uint8_t kind = static_cast<uint8_t>(Cells()[index].kind);
-    void *tiling = game::map::CTiling::Current();
-    if (kind > 8)
-        ((Slot2Fn)VirtualAt(tiling, high))(tiling, x, y);
-    else
-        ((Slot2Fn)VirtualAt(tiling, low))(tiling, x, y);
+    game::map::CTiling *const tiling = game::map::CTiling::Current();
+    (tiling->*(kind > 8 ? high : low))(x, y);
 }
 
 } /* namespace */
@@ -193,7 +176,7 @@ void CC_CDECL S4R_LuaCommand_481EE0(void)
     SLuaHolder *holder = CurrentLuaHolder();
     const int x = ArgInt(holder, 1);
     const int y = ArgInt(holder, 2);
-    CellSlotCommand(x, y, SLOT_4, SLOT_3);
+    CellSlotCommand(x, y, &game::map::CTiling::SetCellBit9, &game::map::CTiling::ExcludeCellRing);
 }
 
 /* 0x481F80 (cdecl; void): four arguments (x, y, shape, kind); the ring of the shape, offsets 0..count inclusive; each cell
@@ -240,7 +223,7 @@ void CC_CDECL S4R_LuaCommand_482180(void)
     SLuaHolder *holder = CurrentLuaHolder();
     const int x = ArgInt(holder, 1);
     const int y = ArgInt(holder, 2);
-    CellSlotCommand(x, y, SLOT_6, SLOT_5);
+    CellSlotCommand(x, y, &game::map::CTiling::ClearCellBit9, &game::map::CTiling::ClearExcludedCellRing);
 }
 
 /* 0x482220 (cdecl; void): two strings; the row tag of the name gets the first byte of the value (the callee keeps the low byte) */
@@ -305,8 +288,7 @@ void CC_CDECL S4R_LuaCommand_482350(void)
                 continue;
             const uint16_t owner = OwnerOfCell(index);
             if (game::map::TileRecord::At(owner).OwningPlayer() == 0u) {
-                void *tiling = game::map::CTiling::Current();
-                ((Slot3Fn)VirtualAt(tiling, SLOT_7))(tiling, x, y, 1);
+                game::map::CTiling::Current()->ChangeCellOwner(x, y, 1u);
             }
             CellFlags(cells[index]) |= CELL_FLAG_MARK;
         }

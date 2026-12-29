@@ -64,9 +64,9 @@ bool CStateGame::SetupGui(void *guiSet)
         /* 3. the GUI event handler; the test on the object at +0x20 (0x5839F0) is the type 4 check */
         const bool netGame = reinterpret_cast<::game::CGameType *>(Session20())->IsType4();
         state = 1;
-        void *block = game_new(0x54);
+        void *block = game_new(sizeof(CGuiEventHandler));
         pending = block;
-        CGuiEventHandler *handler = block ? reinterpret_cast<CGuiEventHandler *>(block)->Construct(netGame ? 1 : 0) : nullptr;
+        CGuiEventHandler *handler = block ? ::new (block) CGuiEventHandler(netGame ? 1 : 0) : nullptr;
         CGuiEventHandler::Current() = handler;
         engine::IEventEngine::Current()->RegisterHandle(handler);
 

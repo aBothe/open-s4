@@ -21,6 +21,7 @@
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/EntityConstants.hpp"
@@ -49,7 +50,6 @@ namespace game::simulation {
 /* the record table of GfxGetObjectImage3 (0xB4 dwords), and the two bytes the record copies to (+0x0A and a flag) */
 #define PILE_RECORD_DWORDS    0xB4u
 
-#define CPILE_VTBL            ((void *)0x005C3A80u)   /* CPile */
 /* the cell arrays the constructor marks (the original's 0x681E04 and 0x681CF0 are byte arrays by the cell index; their names
    are not known) and the cells per row (0x6829A8) */
 
@@ -61,24 +61,22 @@ namespace game::simulation {
 
 /* 0x419AD0 (thiscall, eleven arguments; ret 0x2C): the creation constructor (see CPile.hpp). The original's trace-less order
    is kept: the base, the record fields, the sub-object, the kind and position, the cell words, the statistics and the role's
-   slot 9. The vtable of CPile is stored right after the base construct (the original stores the IAnimatedEntity vtable there
-   and its own after the sub-object: no call in between reads it). */
-CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t roleOwnedArg, game::roles::IPileRole *roleArg,
-                        int id, uint8_t imageFrameArg, uint8_t byte49Arg, uint16_t word4CArg, uint16_t word4EArg)
+   slot 9. */
+CPile::CPile(int x, int y, uint8_t pileKindArg, int amount, uint8_t roleOwnedArg, game::roles::IPileRole *roleArg,
+             int id, uint8_t imageFrameArg, uint8_t byte49Arg, uint16_t word4CArg, uint16_t word4EArg)
+    : IAnimatedEntity(id)
 {
-    ObjectBase::Construct(id);
-    StoreExeVtable(CPILE_VTBL);
-    byte24 = 0;
+    animationFrame = 0;
     byte25 = 0;
-    word26 = 0;
+    graphicsJob = 0;
     word28 = 0;
     word2A = 0;
-    dword2C = 0;
-    managerAnswer = -1;
-    amountLow = (uint8_t)amount;
-    eventsBegin = 0;
-    eventsEnd = 0;
-    eventsCap = 0;
+    lastStepTick = 0;
+    logicUpdateSlot = -1;
+    events.alloc = (uint8_t)amount;
+    events.first = nullptr;
+    events.last = nullptr;
+    events.end = nullptr;
     pileKind = pileKindArg;
     roleOwned = roleOwnedArg;
     role = roleArg;
@@ -106,7 +104,6 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     CountAmount(amount, 0);
     /* the role's slot 9 with this (no null check, as the original: the creator always passes a role) */
     role->CallAttach(this);
-    return this;
 }
 
 /* 0x41A500 (thiscall, one argument: the count; ret 4): adds up to count items (see CPile.hpp). The room is the capacity less the
@@ -172,13 +169,12 @@ void CPile::CountAmount(int amount, int sector)
    load come first, then the vtable, the version (1), the eleven values, and the role: the factory of the byte at +0x48; the
    owned flag and the old role are handled as the original does (the same role: the flag is set when it is not NULL; another
    role: the old one is freed through its slot 19 when owned). */
-CPile *CPile::ConstructForLoad(msvc6::IStream &stream)
+CPile::CPile(msvc6::IStream &stream)
+    : IAnimatedEntity(stream)
 {
-    reinterpret_cast<game::simulation::IAnimatedEntity *>(this)->LoadBase(&stream);
     roleOwned = 0;
     role = 0;
     subRecord.Load(stream);
-    StoreExeVtable(CPILE_VTBL);
 
     unsigned version = 0;
     stream >> (&version);
@@ -220,39 +216,15 @@ CPile *CPile::ConstructForLoad(msvc6::IStream &stream)
         roleOwned = haveRole ? 1 : 0;
     }
     role = newRole;
-    return this;
 }
 
-/* 0x419C70 (thiscall, no arguments; ret 0): the destructor body (see CPile.hpp). The vtable becomes CPile's; the owned role gets
-   its slot 19 with 1; the vtable becomes the IAnimatedEntity's; the CEntityEvent records get their vtable and the vector is
-   freed; then ObjectBase::Destruct. No sub-object destructor runs: the original has none at +0x5C. */
-void CPile::Destruct()
+/* 0x419C70 (thiscall, no arguments; ret 0): the destructor body (see CPile.hpp): the owned role gets its slot 19 with 1.
+   The events and ObjectBase::Destruct follow in ~IAnimatedEntity. No sub-object destructor runs: the original has none at
+   +0x5C. */
+CPile::~CPile()
 {
-    StoreExeVtable(CPILE_VTBL);
     if (roleOwned != 0 && role != 0)
         role->CallScalarDeleting(1);
-
-    StoreExeVtable(ANIMATED_ENTITY_VTBL);
-    uint8_t *record = (uint8_t *)eventsBegin;
-    uint8_t *end = (uint8_t *)eventsEnd;
-    for (; record != end; record += 0x18)
-        ::new (record) game::tasks::CEntityEvent;
-    CALL_OPERATOR_DELETE(eventsBegin);
-    eventsBegin = 0;
-    eventsEnd = 0;
-    eventsCap = 0;
-
-    ObjectBase::Destruct();
-}
-
-/* 0x419C50 (thiscall, one argument: the flags; ret 4): virtual slot 2 of CPile's vtable, the scalar deleting destructor. Destruct,
-   and with bit 0 of the flags the block goes back to the pile pool. Returns the object (eax). */
-CPile *CPile::ScalarDeleting(unsigned flags)
-{
-    Destruct();
-    if ((flags & 1) != 0)
-        FreeBlock(this);
-    return this;
 }
 
 /* 0x41A0F0 (cdecl, one argument: the block; ret 0): the pile pool's free. The debug check of the block when the pool's debug
@@ -289,19 +261,27 @@ game::simulation::CPile *CC_THISCALL S4R_CPile_Construct(game::simulation::CPile
                                                          uint8_t roleOwned, game::roles::IPileRole *role, int id, uint8_t imageFrame,
                                                          uint8_t byte49, uint16_t word4C, uint16_t word4E)
 {
-    return self->Construct(x, y, pileKind, amount, roleOwned, role, id, imageFrame, byte49, word4C, word4E);
+    return ::new (self) game::simulation::CPile(x, y, pileKind, amount, roleOwned, role, id, imageFrame, byte49, word4C, word4E);
 }
 
 game::simulation::CPile *CC_THISCALL S4R_CPile_ConstructForLoad(game::simulation::CPile *self, void *stream)
 {
-    return self->ConstructForLoad(*(msvc6::IStream *)stream);
+    return ::new (self) game::simulation::CPile(*static_cast<msvc6::IStream *>(stream));
 }
 
-void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self) { self->Destruct(); }
+void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self)
+{
+    self->CPile::~CPile();
+    S4R_NO_TAIL_JUMP();
+}
 
 game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::CPile *self, unsigned flags)
 {
-    return self->ScalarDeleting(flags);
+    self->CPile::~CPile();
+    if ((flags & 1) != 0)
+        game::simulation::CPile::FreeBlock(self);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 void CC_CDECL S4R_CPile_FreeBlock(void *block) { game::simulation::CPile::FreeBlock(block); }
@@ -504,7 +484,7 @@ namespace game::simulation {
 /* 0x419D10 */
 void CPile::LogicUpdate()
 {
-    /* the event vector is at +0x34 (its allocator byte is amountLow, which the loop does not touch) */
+    /* the event vector is at +0x34 (its allocator byte holds the constructor's amount, which the loop does not touch) */
     if (!ConvertEventIntoGoal())
         role->CallNoOpSlot10(this); /* the role's step of the tick (slot 10) */
 }
@@ -717,7 +697,7 @@ void game::simulation::CPile::ReleaseFromWorld()
     CEntityEvent event(9, 0, static_cast<int>(id), 0, 0);
     subRecord.VisitSlot20(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&event)));
     subRecord.VisitSlot17();
-    game::simulation::CMapObjectMgr::Current()->UnregisterFromLogicUpdate(managerAnswer, static_cast<int>(id));
+    game::simulation::CMapObjectMgr::Current()->UnregisterFromLogicUpdate(logicUpdateSlot, static_cast<int>(id));
     /* 0x41B620: the pile pool's stub (ret 4, nothing to do); it belongs to the pile manager at 0x68CF60 */
     game::simulation::CPileManager::IgnoreId(static_cast<uint32_t>(id));
 }
@@ -763,7 +743,7 @@ void CC_THISCALL S4R_CPile_Dump(game::simulation::CPile *self, void *stream)
 void game::simulation::CPile::GivePileToOwner(uint32_t ownerId)
 {
     ObjectBase *owner = CObjectList::Instance()[ownerId];
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(owner, 29))(owner, static_cast<uint32_t>(id));
+    static_cast<CBuilding *>(owner)->AppendIdNode(static_cast<int32_t>(id));
 }
 
 /* 0x41A320 (thiscall, one stack argument: the role type; ret 4; returns eax). See CPile.hpp. The role factory 0x41B2D0 is the rebuilt

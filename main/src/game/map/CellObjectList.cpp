@@ -125,8 +125,7 @@ void CellListRemove(void *table, uint32_t index, uint32_t id)
     if (prev != 0) {
         ObjectAt(prev)->nextListId = next;
     } else {
-        void **vtbl = static_cast<void **>(obj->VtablePointer());
-        const uint32_t slot = ((uint32_t (CC_THISCALL *)(void *))vtbl[15])(obj);
+        const uint32_t slot = obj->EntitySlot15();
         *(reinterpret_cast<uint16_t *>(tbl + 0x130) + slot) = next;
     }
 

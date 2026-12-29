@@ -2,49 +2,35 @@
  * @file CSystemEventHandler.cpp
  * @brief CSystemEventHandler (= CGameStateEventHandle)
  * @details
- *   extended: the scalar deleting destructor 0x4E9F10 (slot 1) and the body 0x4EAA00. Slot 0 (0x4E9F30, the event switch) is in CSystemEventHandler_OnEvent.cpp.
- *
- *   the 4-byte system event handler made at start-up (vtable 0x5DC640; the class name is a guess): its constructor (0x4E9F00)
+ *   The hook entry points of the 4-byte system event handler (the class name is a guess): constructor (0x4E9F00), scalar
+ *   deleting destructor (0x4E9F10) and destructor body (0x4EAA00). Slot 0 is in CSystemEventHandler_OnEvent.cpp.
  */
 
 /* CSystemEventHandler.cpp - the system event handler object (CSystemEventHandler.hpp) */
 #include "s4.h"
 #include "game/CSystemEventHandler.hpp"
 
-/* 0x4E9F00 - the constructor: vptr = 0x5DC640 (the vtable keeps its original code), returns this */
+/* 0x4E9F00 - the constructor: the vptr store; returns this */
 void *CC_THISCALL S4R_CSystemEventHandler_ctor(game::CSystemEventHandler *self)
 {
-    self->vptr = VTBL_CSystemEventHandler;
+    void *const result = ::new (self) game::CSystemEventHandler;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4E9F10 (slot 1; thiscall, ret 4): bit 0 of the flags deletes the object; returns this */
+game::CSystemEventHandler *CC_THISCALL S4R_CSystemEventHandler_ScalarDeleting(game::CSystemEventHandler *self, uint32_t flags)
+{
+    self->game::CSystemEventHandler::~CSystemEventHandler();
+    if (flags & 1)
+        game_delete(self);
+    S4R_NO_TAIL_JUMP();
     return self;
 }
 
-namespace game {
-
-/* 0x4EAA00 (thiscall, ret 0): the destructor body, which stores the vtable again */
-void CSystemEventHandler::DestructBody()
-{
-    vptr = VTBL_CSystemEventHandler;
-}
-
-/* 0x4E9F10 (thiscall, ret 4): the scalar deleting destructor; bit 0 of the flags deletes the object; returns this */
-CSystemEventHandler *CSystemEventHandler::ScalarDeleting(uint32_t flags)
-{
-    DestructBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
-
-} /* namespace game */
-
-/* 0x4E9F10 (slot 1) */
-game::CSystemEventHandler *CC_THISCALL S4R_CSystemEventHandler_ScalarDeleting(game::CSystemEventHandler *self, uint32_t flags)
-{
-    return self->ScalarDeleting(flags);
-}
-
-/* 0x4EAA00 */
+/* 0x4EAA00 (thiscall, ret 0) */
 void CC_THISCALL S4R_CSystemEventHandler_DestructBody(game::CSystemEventHandler *self)
 {
-    self->DestructBody();
+    self->game::CSystemEventHandler::~CSystemEventHandler();
+    S4R_NO_TAIL_JUMP();
 }

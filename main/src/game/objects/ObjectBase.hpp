@@ -29,8 +29,8 @@ struct DrawRecord;
 class ObjectBase {
 public:
     /* The virtual table, in the order of the original's (IEntity, 0x5CBEE0, 25 slots; bodies in ObjectBase_Slots.cpp).
-       IAnimatedEntity adds slots 25 to 27, IDecoObject slot 28. The classes that are not converted yet do not override:
-       they write their vtable of the binary over the vptr (StoreExeVtable), and these calls go through it. */
+       Slots 25 to 27 are those of the interfaces IAnimatedEntity and IMovingEntity, which every object class has; IDecoObject,
+       MovingEntity and CBuilding add their own from slot 28. */
     virtual int SaveClassId();                              /* 0: the class word a save writes (StampValue, 0x40C510) */
     virtual void WriteSaveRecord(msvc6::OStream &stream);   /* 1: Save, 0x472720 */
     virtual ~ObjectBase() {}                                /* 2: the deleting destructor (0x472550) */
@@ -56,24 +56,17 @@ public:
     virtual unsigned EntitySlot22(int value);               /* 22: 0x40D710 */
     virtual unsigned EntitySlot23(int value);               /* 23: 0x40D720 */
     virtual unsigned EntitySlot24(int value);               /* 24: 0x40D730 */
+    virtual void TickLogic() {}                             /* 25: the work of one tick; pure in the original */
+    virtual void DiscardEvents() {}                         /* 26: the waiting events are dropped */
+    virtual void ReactToEvent(tasks::CEntityEvent *event) {} /* 27: 0x40D740, takes the event and does nothing */
 
     /* the object's memory is the game's */
     static void operator delete(void *block) { game_delete(block); }
 
-    /* for the classes that still use a vtable of the binary: the vptr is written and read as the original does */
-    void StoreExeVtable(const void *vtable) { __builtin_memcpy(static_cast<void *>(this), &vtable, sizeof(vtable)); }
-    void StoreExeVtable(uint32_t address) { StoreExeVtable(reinterpret_cast<const void *>(address)); }
-    void *VtablePointer() const
-    {
-        void *vtable;
-        __builtin_memcpy(&vtable, static_cast<const void *>(this), sizeof(vtable));
-        return vtable;
-    }
-
     /* +0x00 up to the fields as the registry's view (ObjectProperties.hpp) */
     ObjectProperties &Properties() { return *reinterpret_cast<ObjectProperties *>(this); }
 
-    /* 0x4724C0 (thiscall, one argument: the id): the fields, the vtable, and the registration in the object table
+    /* 0x4724C0 (thiscall, one argument: the id): the fields and the registration in the object table
        (serial number set) */
     ObjectBase *Construct(int id);
 
@@ -106,8 +99,6 @@ public:
        id (the word at +0x08) through its virtual slot 29 (0x74); returns the eax of that call (ObjectBase_Events.cpp). */
     uint32_t GiveOwnIdTo(uint32_t objectIndex);
 
-    /* the class's vtable in the binary */
-    static void *Vtable() { return reinterpret_cast<void *>(0x005CBEE0u); }
     /* the global that slot 0 (StampValue) returns */
     static int &Stamp() { static int stamp; return stamp; } /* 0x6829F0 */
     /* the attacker of the damage that is being dealt: NotifyWithValue (slot 7) sets it around SubHealth (slot 8), which gives it
@@ -154,7 +145,7 @@ public:
        IMovingEntity); CMapObjectMgr::LogicUpdate calls it for each object on the tick's list. The classes: CAnimal 0x4138E0,
        CDecoObject 0x40DAF0 (nothing), CSettler 0x454510, CBuilding 0x4203B0, the vehicles 0x46A1C0, CManakopter 0x46FEC0, CPile
        0x419D10, CStone 0x412A00, CTree 0x412FB0. */
-    void CallLogicUpdate() { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 25))(this); }
+    void CallLogicUpdate() { TickLogic(); }
 
     /* slot 8, SubHealth, or the class's override of it */
     void CallSubHealth(int amount) { ApplyDamage(amount); }
@@ -201,7 +192,8 @@ public:
     /* vtable slot 16 (the release notification of an object: NoOp4b in ObjectBase, NotifyObjectReleased in the vehicles;
        thiscall, one argument: the id; ret 4). The roles call it on the objects of the object table with the settler's id. */
     void CallNotifyObjectReleased(int id) { EntitySlot16(id); }
-    void CallSetGoal(int goal, unsigned word) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int, unsigned)>(VFUNC(this, 28))(this, goal, word); }
+    /* only for moving entities: virtual slot 28, AssignTaskList (MovingEntity_Slots.cpp) */
+    void CallSetGoal(int goal, unsigned word);
     /* vtable slot 7 (NotifyWithValue, 0x472910; thiscall, two stack arguments; ret 8): one body in the family (vtcmp) */
     void CallNotifyWithValue(uint32_t first, uint32_t value) /* slot 7: the only body */
     {
@@ -221,7 +213,7 @@ public:
             UnregisterAndHold();
     }
     /* vtable slot 27 (HandleEvent; thiscall, one stack argument (the event); ret 4): the entity's pending event goes to the handler */
-    void CallHandleEvent(game::tasks::CEntityEvent *event) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, game::tasks::CEntityEvent *)>(VFUNC(this, 27))(this, event); }
+    void CallHandleEvent(game::tasks::CEntityEvent *event) { ReactToEvent(event); }
 
     /* 0x470CD0 (thiscall, no arguments; ret 0; named after the game's trace line): the events of the event vector are taken off
        the front one by one, bit 31 of field14 is cleared, the trace line is written and slot 27 (HandleEvent) gets the event.

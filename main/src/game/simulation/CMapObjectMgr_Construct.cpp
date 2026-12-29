@@ -103,8 +103,7 @@ CMapObjectMgr *CMapObjectMgr::Construct()
                 CSettler::FreeBlock(block);
         });
         if (block) {
-            CSettler *settler = static_cast<CSettler *>(block);
-            settler->ConstructForLoad(kSettlerWord0C, CObjectList::Instance().AllocId());
+            ::new (block) CSettler(kSettlerWord0C, CObjectList::Instance().AllocId());
         }
         freeBlock.Dismiss();
     }

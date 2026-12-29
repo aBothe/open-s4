@@ -94,7 +94,7 @@ uint32_t BlockPositionOfWord(uint32_t raw)
 namespace game::ai::darktribe {
 
 /* 0x4FF3B0 (slot 4) */
-bool CAIDarkTribe::Slot4(uint32_t kind) const
+bool CAIDarkTribe::Slot4(uint32_t kind)
 {
     if (kind != 0x31)
         return false;
@@ -487,12 +487,11 @@ void CAIDarkTribe::BaseReset()
         cellSlots[i] = 0;
 }
 
-/* 0x4FECF0 (thiscall, ret 0): teardown. Sets the vtable, runs the base reset, then frees each owned block and clears its
+/* 0x4FECF0 (thiscall, ret 0): the destructor. Sets the vtable, runs the base reset, then frees each owned block and clears its
  * slot. The original installs an SEH frame (fs:[0]) around this body and restores it at the end; that frame is not modelled
  * here (nothing in this path throws), so the port has no exception frame. */
-void CAIDarkTribe::Teardown()
+CAIDarkTribe::~CAIDarkTribe()
 {
-    vptr = 0x005F5790u;
     BaseReset();
     Current() = nullptr;
 
@@ -538,7 +537,7 @@ void CAIDarkTribe::Teardown()
     records.end = nullptr;
 }
 
-/* 0x4FEBB0 (thiscall on the sub-object at this + 0x28, ret 0): the members are freed in the order of Teardown: the cells, the
+/* 0x4FEBB0 (thiscall on the sub-object at this + 0x28, ret 0): the members are freed in the order of the destructor: the cells, the
  * list (each node popped and erased, then the sentinel), the search, the block counts, the blocks and the records; each first
  * is zeroed with last and end. The object itself is this (the caller's pointer minus 0x28). */
 void CAIDarkTribe::ReleaseMembers()
@@ -581,12 +580,20 @@ void CAIDarkTribe::ReleaseMembers()
     records.end = nullptr;
 }
 
-/* 0x4FEED0 (slot 0, stdcall, ret 4): deleting destructor. Runs the teardown, then frees the object (unconditionally, as the
- * binary does; the flag argument is not read). The caller has checked for a null object. */
-void CAIDarkTribe::Destroy()
+/* 0x4FEED0 (slot 0, stdcall, ret 4): runs the destructor, then frees the object. The original tests the object for null
+ * first (kept in the hook thunk). */
+void CAIDarkTribe::Release()
 {
-    Teardown();
+    this->~CAIDarkTribe();
     game_delete(this);
+}
+
+/* 0x4FEEF0 (slot 1, stdcall, ret 4): the tick. 0x5014D0, 0x500700 and 0x500F30, in this order, each with the object. */
+void CAIDarkTribe::Update()
+{
+    RequestManakopterHall();
+    ExpandFrontier();
+    SweepRecords();
 }
 
 /* 0x5016E0 (thiscall, ret 8): copies the dwords from begin up to the end pointer (+8 of the vector) into dest, then sets the
@@ -1267,9 +1274,24 @@ namespace {
 inline CAIDarkTribe *Tribe(void *self) { return static_cast<CAIDarkTribe *>(self); }
 }
 
-bool CC_STDCALL S4R_CAIDarkTribe_Slot4(void *self, uint32_t kind) { return Tribe(self)->Slot4(kind); }
-bool CC_STDCALL S4R_CAIDarkTribe_Slot5(void *self, uint32_t type) { return Tribe(self)->Slot5(type); }
-uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self) { return Tribe(self)->Slot3(); }
+bool CC_STDCALL S4R_CAIDarkTribe_Slot4(void *self, uint32_t kind)
+{
+    const bool result = Tribe(self)->CAIDarkTribe::Slot4(kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+bool CC_STDCALL S4R_CAIDarkTribe_Slot5(void *self, uint32_t type)
+{
+    const bool result = Tribe(self)->CAIDarkTribe::Slot5(type);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self)
+{
+    const uint32_t result = Tribe(self)->CAIDarkTribe::Slot3();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt(void *self, int32_t index) { return Tribe(self)->ListIdAt(index); }
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value) { return Tribe(self)->IndexOfValue(value); }
 
@@ -1309,7 +1331,12 @@ void CC_CDECL S4R_CopyDwordIfSet_501A00(uint32_t *dst, const uint32_t *src)
 bool CC_STDCALL S4R_CAIDarkTribe_HasMarkedNeighbour_5012D0(void *area, int32_t x, int32_t y) { return Tribe(area)->HasMarkedNeighbour(x, y); }
 void CC_STDCALL S4R_CAIDarkTribe_Visit_4FFC90(void *self, uint32_t packed) { Tribe(self)->VisitCell(packed); }
 uint64_t CC_STDCALL S4R_CAIDarkTribe_Visit_4FFA10(void *self, uint32_t packed, uint32_t flagArg) { return Tribe(self)->VisitFlagged(packed, flagArg); }
-uint64_t CC_STDCALL S4R_CAIDarkTribe_Slot6_4FEF10(void *self, int32_t x, int32_t y, uint32_t flagArg) { return Tribe(self)->Slot6(x, y, flagArg); }
+uint64_t CC_STDCALL S4R_CAIDarkTribe_Slot6_4FEF10(void *self, int32_t x, int32_t y, uint32_t flagArg)
+{
+    const uint64_t result = Tribe(self)->CAIDarkTribe::Slot6(x, y, flagArg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 uint32_t CC_STDCALL S4R_CAIDarkTribe_NeighbourFlagCount(uint32_t unused, int32_t x, int32_t y)
 {
@@ -1347,7 +1374,11 @@ void *CC_THISCALL S4R_CAIDarkTribe_NodeList_Construct_501660(void *self, const u
 }
 
 void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self) { Tribe(self)->BaseReset(); }
-void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self) { Tribe(self)->Teardown(); }
+void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self)
+{
+    Tribe(self)->CAIDarkTribe::~CAIDarkTribe();
+    S4R_NO_TAIL_JUMP();
+}
 /* 0x4FEBB0: the caller's pointer is the sub-object at this + 0x28 */
 void CC_THISCALL S4R_CAIDarkTribe_ReleaseMembers_4FEBB0(void *self) { Tribe(static_cast<uint8_t *>(self) - 0x28)->ReleaseMembers(); }
 
@@ -1355,22 +1386,14 @@ void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self)
 {
     if (self == nullptr)
         return;
-    Tribe(self)->Destroy();
+    Tribe(self)->CAIDarkTribe::Release();
+    S4R_NO_TAIL_JUMP();
 }
 
-namespace {
-/* a stdcall function with the object as its one argument and ret 4 */
-}
-
-/* 0x4FEEF0 (slot 1, stdcall, ret 4): the teardown wrapper. It calls three helpers with the object, in this order: 0x5014D0
-   (RequestManakopterHall, rebuilt and hooked), 0x500700 (ExpandFrontier, rebuilt and hooked) and 0x500F30 (the
-   record sweep, rebuilt as SweepRecords and hooked). All three are stdcall with ret 4, so they are called at their original addresses. */
+/* 0x4FEEF0 (slot 1, stdcall, ret 4): thunk to CAIDarkTribe::Update */
 void CC_STDCALL S4R_CAIDarkTribe_Slot1_4FEEF0(void *self)
 {
-    S4R_CAIDarkTribe_RequestManakopterHall_5014D0(self);
-    S4R_CAIDarkTribe_ExpandFrontier_500700(self);
-    S4R_CAIDarkTribe_RecordSweep_500F30(self);
-    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    Tribe(self)->CAIDarkTribe::Update();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1390,7 +1413,12 @@ uint32_t CC_STDCALL S4R_CAIDarkTribe_EntryByteSum(void *unused, const uint8_t *e
 
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfId(void *self, uint32_t value) { return Tribe(self)->IndexOfId(value); }
 int32_t CC_STDCALL S4R_CAIDarkTribe_NearestEntry(void *self) { return Tribe(self)->NearestEntry(); }
-uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot2_4FF040(void *self, uint32_t packed) { return Tribe(self)->Slot2(packed); }
+uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot2_4FF040(void *self, uint32_t packed)
+{
+    const uint32_t result = Tribe(self)->CAIDarkTribe::Slot2(packed);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t unusedArg1, uint32_t blockX, uint32_t blockY, uint32_t unusedArg4, util::DwordVector *vec)
 {
@@ -1533,7 +1561,7 @@ void CAIDarkTribe::Start()
 }
 
 /* 0x4FE9A0 (thiscall, one stack argument: the player, read as a dword; ret 4; returns this): the constructor. The vptr 0x5F57B0
-   first; records, blocks and block counts get the player's byte as their allocator byte and no storage; the search vector
+   (IAIDarkTribeEcoAI) first; records, blocks and block counts get the player's byte as their allocator byte and no storage; the search vector
    (0x5015F0) and the node list (0x501660, which makes its sentinel) are built by their constructors, which take the allocator byte
    by pointer (the search one gets the low byte of the cell words' address, the list one a zero: the allocator bytes are not read).
    The cell vector (0x4FEAD0, still original) takes no argument: it reads an uninitialised stack byte as its allocator and also
@@ -1542,10 +1570,9 @@ void CAIDarkTribe::Start()
    object's player byte and the three after it), the object becomes the current one (0x7D2814) and its start (0x4FF6E0, stdcall, the
    object) runs. The original's exception frame (it destroys the members built so far when a later constructor throws) is not
    kept. */
-CAIDarkTribe *CAIDarkTribe::Construct(uint32_t playerArg)
+CAIDarkTribe::CAIDarkTribe(uint32_t playerArg)
 {
     const uint8_t playerByte = static_cast<uint8_t>(playerArg);
-    vptr = 0x005F57B0u;
     records.alloc = playerByte;
     records.first = nullptr;
     records.last = nullptr;
@@ -1565,28 +1592,31 @@ CAIDarkTribe *CAIDarkTribe::Construct(uint32_t playerArg)
     list.Construct(&listAlloc);
     S4R_CAIDarkTribe_CellsConstruct_4FEAD0(&cells);
 
-    for (size_t i = offsetof(CAIDarkTribe, player); i < offsetof(CAIDarkTribe, cellWords); ++i)
-        reinterpret_cast<uint8_t *>(this)[i] = 0;
-
-    vptr = 0x005F5790u;
+    position = game::map::MapPosition(0);
+    sourcePos = 0;
+    homeCell = 0;
+    cursor = 0;
+    fewListEntries = 0;
+    cellChanged = 0;
+    pad26[0] = 0;
+    pad26[1] = 0;
     width = game::map::Landscape::Get().Size() >> 4;
     height = game::map::Landscape::Get().Size() >> 4;
     threshold = 1;
     *reinterpret_cast<uint32_t *>(&player) = playerArg;   /* the whole dword: FindBuildCell reads it as one */
     Current() = this;
     Start();
-    return this;
 }
 
 /* 0x501460 (stdcall, one stack argument: the pointer to {player, id}; ret 4; returns the object): the factory. The block of 0x4084
-   bytes (operator new, 0x5B0242, cdecl) gets the constructor (Construct, 0x4FE9A0). The constructor returns the block (eax = this),
+   bytes (operator new, 0x5B0242, cdecl) gets the constructor (0x4FE9A0). The constructor returns the block (eax = this),
    which is the result; a null block gives null. */
 CAIDarkTribe *CAIDarkTribe::Create(const uint32_t *key)
 {
     void *block = msvc6::OperatorNew(0x4084u);
     if (block == nullptr)
         return nullptr;
-    return static_cast<CAIDarkTribe *>(block)->Construct(key[0]);
+    return ::new (block) CAIDarkTribe(key[0]);
 }
 
 } /* namespace game::ai::darktribe */
@@ -1602,7 +1632,7 @@ game::ai::darktribe::CAIDarkTribe *CC_STDCALL S4R_CAIDarkTribe_Create_501460(con
 /* 0x4FE9A0: thunk to CAIDarkTribe::Construct (thiscall, one stack argument: the player; ret 4; returns this) */
 CAIDarkTribe *CC_THISCALL S4R_CAIDarkTribe_Construct_4FE9A0(CAIDarkTribe *self, uint32_t player)
 {
-    CAIDarkTribe *const result = self->Construct(player);
+    CAIDarkTribe *const result = ::new (static_cast<void *>(self)) CAIDarkTribe(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }

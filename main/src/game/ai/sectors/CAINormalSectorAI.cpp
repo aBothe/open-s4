@@ -27,15 +27,8 @@
  */
 
 /*
- * CAINormalSectorAI.cpp - the normal AI of one sector (CAINormalSectorAI.hpp). Rebuilt: Load and Save. Calls kept as calls to
- * the original CAISectorAI code (0x5101D0 Load, 0x510270 Save; the hooks of CAISectorAI.cpp redirect them). The stream is
- * called through its vtable as stdcall with the stream first:
- *   vtable +0x04  check a dword with two arguments (stream, a, b); returns the value
- *   vtable +0x0C  read a tag (stream, tag)
- *   vtable +0x14  write a dword (stream, value)
- *   vtable +0x18  write a tag (stream, tag)
- * The embedded sub-objects are called through their own vtables as stdcall (the object, then the stream): Load through slot 0
- * (group 1) and slot 3 (group 2); Save through slot 1 (group 1) and slot 4 (group 2).
+ * CAINormalSectorAI.cpp - the normal AI of one sector (CAINormalSectorAI.hpp). The stream is a io::stream::CMemStream. The
+ * keyed lists are still called through their vtables as stdcall (the object, then the stream): Load slot 0, Save slot 1.
  */
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
@@ -91,11 +84,9 @@ const uint32_t kGroup1[] = {
 const uint32_t kGroup2[] = {
     0xAF4, 0xB44, 0xB70, 0xB98, 0xBC0, 0xBE8, 0xC14, 0xC3C, 0xC84, 0xCB0, 0xCD8, 0xD00, 0xD28};
 
-/* the original code of the base CAISectorAI (its hooks redirect these to the rebuilt code) */
-
 typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
 
-/* the vtable entry at byteOffset of obj (obj's first dword is its vtable pointer) */
+/* the vtable entry at byteOffset of obj, for the keyed lists (their class is not converted here) */
 template <typename Fn>
 Fn VtableSlot(void *obj, uint32_t byteOffset)
 {
@@ -116,10 +107,10 @@ namespace game::ai::sectors {
 /* 0x512650 (thiscall, two stack arguments, ret 8; returns this). The original's exception frame (it destroys the parts built
    so far when a later constructor throws) is not reproduced. 0x510130, 0x505F10, 0x5066A0, 0x50C2F0, 0x513260 and
    stay original. */
-CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedPos)
+CAINormalSectorAI::CAINormalSectorAI(void *secondary, int32_t packedPos)
+    : CAISectorAI(static_cast<uint8_t *>(secondary))
 {
     char *const base = reinterpret_cast<char *>(this);
-    CAISectorAI::Construct(static_cast<uint8_t *>(secondary));
 
     /* the five value lists: the vtable, then 0x50B510 */
     static const uint32_t kLists[5] = {kPart108, kPart294, kPart420, kPart5AC, kPart738};
@@ -154,7 +145,6 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
     *reinterpret_cast<uint32_t *>(base + kChildCount) = 0;
     for (uint32_t i = 0; i < 0x200; ++i)
         reinterpret_cast<uint32_t *>(base + kChildren)[i] = 0;
-    vptr = 0x005F7324u;
 
     const uint32_t owner = *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC);
     /* 0x50C2F0 (thiscall, three stack arguments: a player mask, 0x2E, 0x30; ret 0xC): the two cursors at +0xD50 and +0xD74 */
@@ -185,7 +175,6 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
         sectorNumber = game::ai::MapCellRecordLow(static_cast<game::map::CellIndex>(cell));
         AddSectorChildren();
     }
-    return this;
 }
 
 /* 0x510330 (cdecl, two arguments: the secondary base of the player's AI (this-4 of CAINormalPlayerAI, the caller's list owner) and
@@ -199,7 +188,7 @@ CAINormalSectorAI *CAINormalSectorAI::Create(void *secondary, uint32_t flag)
     void *block = msvc6::OperatorNew(0x159C);
     if (block == nullptr)
         return nullptr;
-    return static_cast<CAINormalSectorAI *>(block)->Construct(secondary, static_cast<int32_t>(flag));
+    return ::new (block) CAINormalSectorAI(secondary, static_cast<int32_t>(flag));
 }
 
 /* 0x512E80 (ret 8): slot 5, Load. The tag, a check (1, 1; not used), the base's Load, the tag 2, the group 1 sub-objects
@@ -208,7 +197,7 @@ void CAINormalSectorAI::Load(io::stream::CMemStream &stream)
 {
     stream.ReadDwordExpect(kTagBegin);
     stream.ReadIndex(1, 1);
-    S4R_CAISectorAI_Load(reinterpret_cast<game::ai::sectors::CAISectorAI *>(this), &stream);
+    CAISectorAI::Load(stream);
     stream.ReadDwordExpect(kTagBase);
 
     char *base = reinterpret_cast<char *>(this);
@@ -233,7 +222,7 @@ void CAINormalSectorAI::Save(io::stream::CMemStream &stream)
 {
     stream.WriteTag(kTagBegin);
     stream << 1;
-    S4R_CAISectorAI_Save(reinterpret_cast<game::ai::sectors::CAISectorAI *>(this), &stream);
+    CAISectorAI::Save(stream);
     stream.WriteTag(kTagBase);
 
     char *base = reinterpret_cast<char *>(this);
@@ -298,8 +287,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
     case 3: { /* 0x5138F7 */
         char *sector = *reinterpret_cast<char **>(self + kSectorRef);
         if (record[3] == *reinterpret_cast<uint32_t *>(sector + 0x0C)) {
-            VtableSlot<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t)>(this, 0x1C)(
-                this, 0x1F, *reinterpret_cast<uint32_t *>(sector + 0x0C), record[2], 0x0A);
+            Slot7(0x1F, *reinterpret_cast<uint32_t *>(sector + 0x0C), record[2], 0x0A);
         }
         return true;
     }
@@ -342,7 +330,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
         }
         const uint32_t ebp = record[2];
         const uint32_t arg = (ebp == 9 ? 1u : 0u) + 3u;
-        void *obj = reinterpret_cast<game::ai::taskforce::CAITaskForceGroup *>(self + kPart5C)->CreateTaskForce(arg);
+        taskforce::CAITaskForce *const obj = group.CreateTaskForce(arg);
         uint32_t *node = *reinterpret_cast<uint32_t **>(self + kListHead9C4);
         while (node != nullptr) {
             uint32_t *next = reinterpret_cast<uint32_t *>(node[4]);
@@ -350,16 +338,16 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
             const uint32_t shift = S4R_AIObjectTable_KindNibble(code);
             const uint32_t bit = 1u << (shift & 31u);
             if ((bit & 0x1Cu) != 0) {
-                VtableSlot<void (CC_THISCALL *)(void *, void *, uint32_t)>(obj, 0x14)(obj, node, 0u);
+                obj->CallAddChild(reinterpret_cast<taskforce::CAITaskForceMember *>(node), 0u);
             }
             node = next;
         }
-        if (static_cast<int32_t>(*reinterpret_cast<uint32_t *>(static_cast<char *>(obj) + 0x0C)) > 0) {
+        if (static_cast<int32_t>(obj->childCount) > 0) {
             CollectSectorObjects();
             if (ebp == 9) {
-                const int32_t idx = ChooseMissionTarget(*reinterpret_cast<taskforce::CAITaskForce *>(obj));
+                const int32_t idx = ChooseMissionTarget(*obj);
                 if (idx > 0) {
-                    VtableSlot<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(obj, 0x20)(obj, 4u, static_cast<uint32_t>(idx), 0u);
+                    obj->CallSlot8(4u, static_cast<uint32_t>(idx), 0u);
                     /* the tail: the embedded object at kPartCB0 is read through its pointer */
                     const uint32_t sum = *reinterpret_cast<uint32_t *>(self + kCB8) + GlobalCounter7D8950();
                     const uint32_t limit = *reinterpret_cast<uint32_t *>(self + kCB4);
@@ -370,11 +358,11 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
                     return true;
                 }
             }
-            OrderEntryToCell(*reinterpret_cast<taskforce::CAITaskForce *>(obj));
+            OrderEntryToCell(*obj);
             return true;
         }
         if (obj != nullptr) {
-            VtableSlot<void (CC_THISCALL *)(void *, uint32_t)>(obj, 0x08)(obj, 1u);
+            obj->CallScalarDtor(1u);
         }
         return true;
     }
@@ -394,7 +382,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
    bit 0 is clear, the child's vtable slot 1 with the child as its one argument (stdcall, ret 4); if it is set, the child's
    record vector at +0x18 is emptied (its end is set to its begin, and the dword at +0x14 is zeroed). The original also copies
    the vector's range from its end to its end on that path, an empty range, so the copy is not written here. */
-void CAINormalSectorAI::Slot1()
+void CAINormalSectorAI::Update()
 {
     DrainEvents();
     char *self = reinterpret_cast<char *>(this);
@@ -413,9 +401,7 @@ void CAINormalSectorAI::Slot1()
             child->queue.head = 0;
             child->queue.items.last = child->queue.items.first;
         } else {
-            /* the original loads the child's vtable into ecx and calls [ecx+4] with the child as its one stack argument */
-            void **vtable = *reinterpret_cast<void ***>(child);
-            ((void (CC_THISCALL *)(void *, void *))vtable[1])(vtable, child);
+            child->Execute();
         }
     }
 }
@@ -446,24 +432,23 @@ void CAINormalSectorAI::PushBack(game::ai::CAIEventQueue::Items &v, const game::
 }
 
 /* 0x513F40: the child array destructor (thiscall, no argument, ret 0). The count is read again on every pass, as the original does:
-   each child's vtable slot 0 is called with the vtable in ecx and the child as the one stack argument (a deleting destructor);
+   each child's vtable slot 0 (its deleting destructor, stdcall with the child) is called;
    the slot is then zeroed. The count is zeroed last. */
 void CAINormalSectorAI::ChildArray::Destroy()
 {
     for (int32_t i = 0; i < count; ++i) {
         CAIEcoSectorAIEx **slot = Items() + i;
         CAIEcoSectorAIEx *child = *slot;
-        void **vtable = *reinterpret_cast<void ***>(child);
-        ((void (CC_THISCALL *)(void *, void *))vtable[0])(vtable, child);
+        child->DeletingDtor();
         *slot = nullptr;
     }
     count = 0;
 }
 
-/* 0x512CF0: the destructor body (thiscall, no argument, ret 0). The original's SEH frame (fs:[0] and its state bytes) is not kept,
-   as in CAIPlayerAI::DtorBody. The calls are the original's, in its order: the child array (0x513F40), 13 sub-objects by 0x5030F0
+/* 0x512CF0: the destructor's body (thiscall, no argument, ret 0). The original's SEH frame (fs:[0] and its state bytes) is not
+   kept. The calls are the original's, in its order: the child array (0x513F40), 13 sub-objects by 0x5030F0
    (0xD28 down to 0xAF4), 7 sub-objects by 0x514720 (0xAA4 down to 0x8C4), then the base body 0x5104F0 last. */
-void CAINormalSectorAI::DtorBody()
+CAINormalSectorAI::~CAINormalSectorAI()
 {
     char *base = reinterpret_cast<char *>(this);
     reinterpret_cast<ChildArray *>(base + kChildCount)->Destroy();
@@ -487,18 +472,6 @@ void CAINormalSectorAI::DtorBody()
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart964)->DtorBody();
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart914)->DtorBody();
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart8C4)->DtorBody();
-    CAISectorAI::DtorBody();
-}
-
-/* 0x512CD0 (slot 4, ret 4): the scalar deleting destructor. Runs DtorBody, then frees the object (cdecl 0x5AFEF6) when bit 0 of
-   flags is set. Returns this. */
-CAINormalSectorAI *CAINormalSectorAI::ScalarDtor(uint32_t flags)
-{
-    DtorBody();
-    if ((flags & 1u) != 0) {
-        msvc6::OperatorDelete(this);
-    }
-    return this;
 }
 
 /* 0x5134A0 (slot 7): the object's own vector at +0x10 gets the record (MSVC6 insert at the end, through 0x511D70), then each
@@ -674,19 +647,21 @@ bool CAINormalSectorAI::RemoveChild(uint32_t key)
 /* 0x512E80: thunk to CAINormalSectorAI::Load */
 void CC_STDCALL S4R_CAINormalSectorAI_Load(CAINormalSectorAI *self, io::stream::CMemStream *stream)
 {
-    self->Load(*stream);
+    self->CAINormalSectorAI::Load(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x513070: thunk to CAINormalSectorAI::Save */
 void CC_STDCALL S4R_CAINormalSectorAI_Save(CAINormalSectorAI *self, io::stream::CMemStream *stream)
 {
-    self->Save(*stream);
+    self->CAINormalSectorAI::Save(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x513DE0 (slot 8): thunk to CAINormalSectorAI::Slot8 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAINormalSectorAI_Slot8(CAINormalSectorAI *self)
 {
-    self->Slot8();
+    self->CAINormalSectorAI::Slot8();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
@@ -694,7 +669,9 @@ void CC_THISCALL S4R_CAINormalSectorAI_Slot8(CAINormalSectorAI *self)
 /* 0x512CC0 (slot 9): thunk to CAINormalSectorAI::Slot9 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(CAINormalSectorAI *self)
 {
-    return self->Slot9();
+    const bool result = self->CAINormalSectorAI::Slot9();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x510330 (cdecl, two arguments, ret 0): thunk to CAINormalSectorAI::Create */
@@ -703,13 +680,15 @@ CAINormalSectorAI *CC_CDECL S4R_CAINormalSectorAI_Create(void *secondary, uint32
     return CAINormalSectorAI::Create(secondary, flag);
 }
 
-/* 0x512CD0 (slot 4): thunk to CAINormalSectorAI::ScalarDtor (thiscall, one stack argument, ret 4) */
+/* 0x512CD0 (slot 4): the deleting destructor (thiscall, one stack argument, ret 4) */
 CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_ScalarDtor(CAINormalSectorAI *self, uint32_t flags)
 {
-    CAINormalSectorAI *r = self->ScalarDtor(flags);
+    self->CAINormalSectorAI::~CAINormalSectorAI();
+    if ((flags & 1u) != 0)
+        msvc6::OperatorDelete(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
-    return r;
+    return self;
 }
 
 /* 0x513F40: thunk to CAINormalSectorAI::ChildArray::Destroy (thiscall, no argument, ret 0) */
@@ -720,18 +699,18 @@ void CC_THISCALL S4R_CAINormalSectorAI_ChildArray_Destroy(CAINormalSectorAI::Chi
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x512650: thunk to CAINormalSectorAI::Construct (thiscall, two stack arguments, ret 8; returns this) */
+/* 0x512650: thunk to the constructor (thiscall, two stack arguments, ret 8; returns this) */
 CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_Construct(CAINormalSectorAI *self, void *secondary, int32_t packedPos)
 {
-    CAINormalSectorAI *const result = self->Construct(secondary, packedPos);
+    CAINormalSectorAI *const result = ::new (static_cast<void *>(self)) CAINormalSectorAI(secondary, packedPos);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x512CF0: thunk to CAINormalSectorAI::DtorBody (thiscall, no argument, ret 0) */
+/* 0x512CF0: thunk to CAINormalSectorAI::~CAINormalSectorAI (thiscall, no argument, ret 0) */
 void CC_THISCALL S4R_CAINormalSectorAI_DtorBody(CAINormalSectorAI *self)
 {
-    self->DtorBody();
+    self->CAINormalSectorAI::~CAINormalSectorAI();
     /* not a tail call: a jump at the end would hide this ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
@@ -739,7 +718,7 @@ void CC_THISCALL S4R_CAINormalSectorAI_DtorBody(CAINormalSectorAI *self)
 /* 0x5134A0 (slot 7): thunk to CAINormalSectorAI::Slot7 (thiscall, four stack arguments, ret 0x10) */
 void CC_THISCALL S4R_CAINormalSectorAI_Slot7(CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    self->Slot7(a, b, c, d);
+    self->CAINormalSectorAI::Slot7(a, b, c, d);
     /* not a tail call: a jump at the end would hide this slot's ret 0x10 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
@@ -752,10 +731,10 @@ void CC_THISCALL S4R_CAINormalSectorAI_PushRecordToChildren(CAINormalSectorAI *s
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x513BF0 (slot 1): thunk to CAINormalSectorAI::Slot1 (stdcall, the object first, ret 4) */
+/* 0x513BF0 (slot 1): thunk to CAINormalSectorAI::Update (stdcall, the object first, ret 4) */
 void CC_STDCALL S4R_CAINormalSectorAI_Slot1(CAINormalSectorAI *self)
 {
-    self->Slot1();
+    self->CAINormalSectorAI::Update();
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
@@ -763,7 +742,9 @@ void CC_STDCALL S4R_CAINormalSectorAI_Slot1(CAINormalSectorAI *self)
 /* 0x5136E0 (slot 10): thunk to CAINormalSectorAI::Slot10 (thiscall, one stack argument, ret 4) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(CAINormalSectorAI *self, const uint32_t *record)
 {
-    return self->Slot10(record);
+    const bool result = self->CAINormalSectorAI::Slot10(record);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x5139F0: thunk to CAINormalSectorAI::FindChild (thiscall, one stack argument, ret 4) */

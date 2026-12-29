@@ -21,33 +21,58 @@ namespace game::simulation {
 
 class CSettler : public MovingEntity {
 public:
-    /* 0x453490 (thiscall, two arguments: the word for +0x0C, the id; ret 8): the constructor of a settler that is loaded
-       from a save. The kind byte (+0x0A) is set to 0 here; the loader sets it. The vtable is set last. */
-    CSettler *ConstructForLoad(uint16_t word0C, int id);
+    /* the virtual slots, in the order of the exe's vtable 0x5C8238; the others are the base's */
+    int SaveClassId() override { return ReturnGlobal62A044(); }                                  /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override { Write(stream); }                     /* 1 */
+    void EntitySlot4() override { ReleaseFromWorld(); }                                          /* 4 */
+    DrawRecord *UpdateImage() override { return reinterpret_cast<DrawRecord *>(FillDrawRecord()); } /* 5 */
+    unsigned ApplyHealing(int amount) override { return AddHealthCapped(amount); }               /* 6 */
+    void ApplyDamage(int amount) override { TakeDamage(amount); }                                /* 8 */
+    unsigned EntitySlot11() override { return HealthCap(); }                                     /* 11 */
+    void EntitySlot17(int first, int second) override { ReleaseKindFlag(first, second); }        /* 17 */
+    unsigned EntitySlot18(int value) override { return KindObjectId(value); }                    /* 18 */
+    uint32_t ReceiveEvent(void *event) override;                                                 /* 20: 0x471130 */
+    unsigned EntitySlot21() override { return RoleSlot23(); }                                    /* 21 */
+    unsigned EntitySlot22(int value) override { return RoleSlot24(value); }                      /* 22 */
+    unsigned EntitySlot23(int value) override { return RoleSlot25(value); }                      /* 23 */
+    unsigned EntitySlot24(int value) override { return RoleSlot26(value); }                      /* 24 */
+    void TickLogic() override { LogicUpdate(); }                                                 /* 25 */
+    void ReactToEvent(game::tasks::CEntityEvent *event) override                                 /* 27 */
+    {
+        RoleSlot14ForSettler(static_cast<int>(reinterpret_cast<uintptr_t>(event)));
+    }
+    void AssignTaskList(game::tasks::EntityTaskList *list, int word) override                    /* 28 */
+    {
+        SetGoal(list, static_cast<unsigned>(word));
+    }
+    virtual uint32_t RoleSlot19();                                                               /* 29: 0x4533E0 */
+    virtual uint32_t RoleSlot22();                                                               /* 30: 0x453430 */
 
-    /* 0x4536F0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor, the reverse of Write.
-       MovingEntity::Read, an empty role, the vtable and a null task first; then the version (must be 1), the word +0x48,
+    /* 0x453490 (thiscall, two arguments: the word for +0x0C, the id; ret 8): the constructor of a settler that is loaded
+       from a save. The kind byte (+0x0A) is set to 0 here; the loader sets it. */
+    CSettler(uint16_t word0C, int id);
+
+    /* 0x4536F0 (thiscall, one argument: the stream; ret 4): the stream constructor, the reverse of Write.
+       MovingEntity::Read, an empty role and a null task first; then the version (must be 1), the word +0x48,
        the index of the current task (only when the word is not 0xFFFF) and the role's kind and record. The task list comes
        from the goal table (the word +0x48, else the type), and the role's slot 3 gets the settler. */
-    CSettler *ConstructFromStream(msvc6::IStream &stream);
+    explicit CSettler(msvc6::IStream &stream);
 
     /* 0x453180 (thiscall, seven arguments: x, y, the sub-type word, the player, the owned flag, the role, the id; ret 0x1C):
-       the creation constructor that places a settler. The original's order is kept (see CSettler.cpp). The name is a guess. */
-    CSettler *CreateAndPlace(unsigned x, unsigned y, unsigned subType, unsigned player, uint8_t owned, game::roles::ISettlerRole *newRole, int id);
+       the creation constructor that places a settler. The original's order is kept (see CSettler.cpp). */
+    CSettler(unsigned x, unsigned y, unsigned subType, unsigned player, uint8_t owned, game::roles::ISettlerRole *newRole, int id);
 
     /* 0x4534D0 (thiscall, six arguments: x, y, the type index, the owned flag, the role, the id; ret 0x18): the creation
        of a settler with its role. The rebuilt order is the original's; the role's slot 11 gets the settler itself (BUGS.md
        row 142, kept). The original's SEH frame is not reproduced. */
-    CSettler *Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t owned, game::roles::ISettlerRole *newRole, int id);
+    CSettler(unsigned x, unsigned y, unsigned typeIndex, uint8_t owned, game::roles::ISettlerRole *newRole, int id);
 
-    /* 0x4535E0 (thiscall, no arguments; ret 0): the destructor body. The vtable becomes CSettler's; when the role is owned
-       (+0x60 set and the role object non-null) its slot 2 runs with 1 (the role is freed); then MovingEntity::Destruct.
-       The original's EH frame (handler 0x5B36E8) is not reproduced, as in MovingEntity::Destruct. */
-    void Destruct();
-
-    /* 0x453470 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with
-       bit 0 of the flags the block goes back to the settler pool (FreeBlock). Returns the object. */
-    CSettler *ScalarDeleting(unsigned flags);
+    /* 0x4535E0 (the destructor body; slot 2 is 0x453470): when the role is owned (+0x60 set and the role object non-null)
+       its slot 2 runs with 1 (the role is freed); then MovingEntity::Destruct. The original's EH frame (handler 0x5B36E8)
+       is not reproduced, as in MovingEntity::Destruct. */
+    ~CSettler();
+    /* the block goes back to the settler pool (FreeBlock) */
+    static void operator delete(void *block) { FreeBlock(block); }
 
     /* 0x453440 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x62A044 (not named yet) */
     int32_t ReturnGlobal62A044();
@@ -76,13 +101,10 @@ public:
        returns the role's answer. The name is a guess. */
     uint32_t RoleSlot14ForSettler(int arg);
 
-    /* the three tail-jump thunks below (0x4533E0, 0x4533F0, 0x453430; thiscall, no arguments; ret 0). Each loads the role
-       (+0x64) into ecx and jumps to the role's virtual slot, so the callee's ret and eax are the thunk's. The callees are
-       the same in the five role classes (see CSettler.cpp), all of them ret 0. */
+    /* the three forwards below (thiscall, no arguments; ret 0) are tail jumps into the role's slot in the exe */
     /* 0x4533E0 (virtual slot 29): the role's virtual slot 19 (0x444AC0 in the base, which sets only al) */
-    uint32_t RoleSlot19();
+    /* (declared with the virtual slots above) */
     /* 0x453430 (virtual slot 30): the role's virtual slot 22 (0x444AD0 in the base: xor eax, eax) */
-    uint32_t RoleSlot22();
     /* 0x4533F0 (virtual slot 21): the role's virtual slot 23 (0x444AE0 in the base; 0x452D90 in CPioneerRole, mov ax, [ecx+2Ch]) */
     uint32_t RoleSlot23();
 

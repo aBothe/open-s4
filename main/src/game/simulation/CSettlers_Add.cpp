@@ -95,7 +95,7 @@ uint32_t CSettlers::AddSettler(unsigned x, unsigned y, unsigned player, unsigned
     if (block != nullptr) {
         game::roles::CLookupResult taken;
         taken.TakeFrom(&found);
-        settler = reinterpret_cast<game::simulation::CSettler *>(block)->CreateAndPlace(
+        settler = ::new (block) game::simulation::CSettler(
             x, y, kind, player, taken.found, static_cast<game::roles::ISettlerRole *>(taken.object), id);
     }
 
@@ -149,7 +149,7 @@ uint32_t CSettlers::CreateDoorSettler(unsigned x, unsigned y, unsigned player)
     if (settlerBlock != nullptr) {
         game::roles::CLookupResult taken;
         taken.TakeFrom(&found);
-        settler = reinterpret_cast<game::simulation::CSettler *>(settlerBlock)->Create(
+        settler = ::new (settlerBlock) game::simulation::CSettler(
             x, y, player, taken.found, static_cast<game::roles::ISettlerRole *>(taken.object), id);
     }
 

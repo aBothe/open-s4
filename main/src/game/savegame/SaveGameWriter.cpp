@@ -22,6 +22,7 @@
 #include "game/net/CNetGame.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/states/CStateGame.hpp"
+#include "CLogicRingBuffer.hpp"
 #include "config/CConfigManager.hpp"
 #include "BBSupportImports.h"
 #include "game/RaceKind.hpp"
@@ -81,9 +82,8 @@ void SaveGameWriter::WriteObject(unsigned id, unsigned a, void *obj, const char 
  * is none), chunk 0x84 */
 bool SaveGameWriter::SaveCurrent()
 {
-    char *p = reinterpret_cast<char *>(game::states::game::CStateGame::Current());
-    char *q = *(char **)(p + 0xB0);
-    file_->WriteObjectChunk(0x84, 0, q ? q + 0x18 : 0, 0);
+    io::ISaveChunkObject *const ring = game::states::game::CStateGame::Current()->LogicRing(); /* null stays null */
+    file_->WriteObjectChunk(0x84, 0, ring, 0);
     return true;
 }
 

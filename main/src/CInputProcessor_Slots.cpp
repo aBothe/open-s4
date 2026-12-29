@@ -85,6 +85,7 @@
 #include "game/map/HexOffset.hpp"
 #include "util/BlockPool.hpp"
 #include "game/states/CStateGame.hpp"
+#include "CLogicRingBuffer.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
@@ -2006,9 +2007,7 @@ void CInputProcessor::ApplyBoxSelection()
 static uint8_t StateSub3(void *state)
 {
     /* the slot returns a bool in AL; the upper bits of EAX are not defined, so only AL is tested (the original's test al,al) */
-    void *sub = *reinterpret_cast<void *const *>(reinterpret_cast<uint8_t *>(state) + 0xB0);
-    void *const *vt = *reinterpret_cast<void *const *const *>(sub);
-    return ((uint8_t (CC_THISCALL *)(void *))vt[3])(sub);
+    return static_cast<game::states::game::CStateGame *>(state)->LogicRing()->HeadIsNotTail() ? 1 : 0;
 }
 
 /* 0x4AAA80 (thiscall, no arguments; ret 0): the update pump. Gate: the byte +0x34 calls 0x4AEA20, else the byte +0x6A calls 0x4AEA30;
@@ -3185,10 +3184,8 @@ namespace game {
    reads from address 0 in that case; the pump calls only after slot 3 is true). */
 void CInputProcessor::FetchEvent(void *state, uint8_t *out)
 {
-    void *const sub = *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(state) + 0xB0u);
-    void *const *vt = *reinterpret_cast<void *const *const *>(sub);
-    /* 0x4E7340 (TakeHeadEntry; thiscall, no arguments; ret 0; rebuilt) */
-    const uint8_t *entry = ((const uint8_t *(CC_THISCALL *)(void *))vt[2])(sub);
+    CLogicRingBuffer *const ring = static_cast<game::states::game::CStateGame *>(state)->LogicRing();
+    const uint8_t *const entry = static_cast<const uint8_t *>(ring->TakeHeadEntry()); /* 0x4E7340 */
     if (entry == nullptr) {
         return;
     }
@@ -5063,7 +5060,7 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
         const uint32_t *const listBegin = reinterpret_cast<const uint32_t *>(rec->siteMask.begin);
         const uint32_t *const listEnd = reinterpret_cast<const uint32_t *>(rec->siteMask.end);
         const int32_t listCount = listBegin != nullptr ? static_cast<int32_t>(listEnd - listBegin) : 0;
-        if (!game::map::CTiling::CallRowMaskConflict(x - b0, y - b1, static_cast<uint32_t>(listCount), listBegin, 0x5Fu)) {
+        if (!game::map::CTiling::Current()->RowMaskConflict(x - b0, y - b1, static_cast<uint32_t>(listCount), listBegin, 0x5Fu)) {
             continue;
         }
 

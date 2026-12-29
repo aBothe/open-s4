@@ -38,10 +38,8 @@ public:
     unsigned EntitySlot21() override;                             /* 21: 0x46AA80 */
     unsigned EntitySlot23(int value) override;                    /* 23: 0x46AA90 */
     unsigned EntitySlot24(int value) override;                    /* 24: 0x46AAB0 */
-    virtual void VirtualLogicUpdate();                            /* 25: 0x46A1C0 */
-    virtual void VirtualDiscardEvents();                          /* 26: 0x471340 */
-    virtual void VirtualHandleEvent(game::tasks::CEntityEvent *event); /* 27: 0x46A8F0 */
-    virtual void VirtualSetTaskList(game::tasks::EntityTaskList *list, int unused); /* 28: 0x479FB0 */
+    void TickLogic() override;                                    /* 25: 0x46A1C0 */
+    void ReactToEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x46A8F0 */
     virtual bool VirtualTestKind();                               /* 29: 0x46AA00 */
     virtual void VirtualSlot30(uint32_t first, uint32_t second);  /* 30: 0x469D80 */
     virtual void VirtualSlot31(uint32_t argument);                /* 31: 0x469D90 */

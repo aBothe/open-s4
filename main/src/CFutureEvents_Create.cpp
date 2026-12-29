@@ -19,7 +19,7 @@ CFutureEvents *CFutureEvents::Create()
     void *const block = msvc6::OperatorNew(sizeof(CFutureEvents));
     if (block == nullptr)
         return nullptr;
-    return static_cast<CFutureEvents *>(block)->Construct();
+    return ::new (block) CFutureEvents;
 }
 
 CFutureEvents *CC_CDECL S4R_CFutureEvents_Create(void)

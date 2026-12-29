@@ -1,8 +1,8 @@
 /* game/objects/CastEntity.hpp - the runtime cast of a shared object from IEntity.
  *
  * The exe casts with __RTDynamicCast (0x5B03B0). That reads the type data in front of the vtable, which the rebuilt classes
- * do not have: the deco objects (IDecoObject and its six subclasses), the vehicles (CVehicle and its subclasses) and the
- * land animals are answered here by their class id, everything else still has the exe's vtable and goes to the exe's cast.
+ * do not have. Every shared object is a rebuilt class, so the cast is answered here by the object's class id (deco objects by
+ * their kind byte) from the classes each one derives from, and the exe's cast is never given an object.
  */
 #ifndef S4R_GAME_OBJECTS_CASTENTITY_HPP
 #define S4R_GAME_OBJECTS_CASTENTITY_HPP
@@ -63,13 +63,19 @@ inline void *CastEntity(void *object, const void *toType)
         return nullptr;
     }
     const int classId = base->SaveClassId();
+    const bool animated = IsSameType(toType, game::RttiTypes::IAnimatedEntity());
+    if (classId == game::persistence::PersistentClassIds::settler) {
+        const bool settler = animated || IsSameType(toType, game::RttiTypes::IMovingEntity()) || IsSameType(toType, game::RttiTypes::CSettler());
+        return settler ? object : nullptr;
+    }
     if (classId == game::persistence::PersistentClassIds::landAnimal) {
-        const bool moving = IsSameType(toType, game::RttiTypes::IAnimatedEntity()) || IsSameType(toType, game::RttiTypes::IMovingEntity());
+        const bool moving = animated || IsSameType(toType, game::RttiTypes::IMovingEntity());
         return moving ? object : nullptr;
     }
     if (IsVehicleClassId(classId))
         return CastVehicle(object, classId, toType);
-    return msvc6::RTDynamicCast(object, 0, game::RttiTypes::IEntity(), toType, 0);
+    /* buildings, piles and manakopters: no caller casts to their own classes, so only the shared interface is answered */
+    return animated ? object : nullptr;
 }
 
 }  // namespace game::simulation

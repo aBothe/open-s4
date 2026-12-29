@@ -20,6 +20,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
+#include "CLogicRingBuffer.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
 #include "game/CPlayerManager.hpp"
@@ -254,7 +255,7 @@ bool CStateGame::TicksAllowed()
     return true;
 }
 
-/* 0x4C65C0 (ret 0x18): a command of the local GUI to the GUI controller (this + 0xB0, its vtable slot 1) */
+/* 0x4C65C0 (ret 0x18): a command of the local GUI into the logic ring (this + 0xB0, its slot 1) */
 void CStateGame::SendOrder(int type, unsigned a, unsigned b, int player, int c18, int c1c)
 {
     if (NoTicks() || !::game::CPlayerManager::Info(player).active)
@@ -263,8 +264,7 @@ void CStateGame::SendOrder(int type, unsigned a, unsigned b, int player, int c18
     ev.lParam  = b;
     ev.logic18 = (unsigned)c18;
     ev.logic1c = (uint16_t)c1c;
-    void *ctl  = *(void **)((char *)this + 0xB0);
-    ((bool (CC_THISCALL *)(void *, CEvn_Event *))VFUNC(ctl, 1))(ctl, &ev);
+    LogicRing()->PutTailEntry(&ev);
 }
 
 /* 0x4C6690 (ret 8): a point of the minimap (the diamond with its top at the panel's top) to cell

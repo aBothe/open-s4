@@ -1,44 +1,58 @@
 /**
  * @file CRingBuffer_CEvn_Logic.cpp
- * @brief The ring-buffer instance for CEvn_Logic (global namespace): the scalar deleting destructor.
+ * @brief The ring-buffer instance for CEvn_Logic (global namespace).
  */
 
-/*
- * CRingBuffer_CEvn_Logic.cpp - the deleting destructor of the CEvn_Logic ring buffer (0x4E73B0, vtable 0x5DC41C). The pointer
- * at +0x14 is read first, then the vtable is stored; the child's slot 2 is called with flag 3 when the pointer is set, and the
- * object is freed when bit 0 of the flags is set.
- */
 #include "s4.h"
+#include "msvc6_ehvec.h"
+#include "msvc6_runtime.hpp"
+#include "UnwindGuard.hpp"
 #include "CRingBuffer_CEvn_Logic.hpp"
 
-/* the game's vtable of this instance (its slot 0 is the deleting destructor) */
-#define VTBL_CRingBuffer_CEvn_Logic ((const void *)0x005DC41Cu)
-/* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
+/* 0x4E73E0 (thiscall): the constructor of one entry; 0x5C109C: the import of its destructor */
+#define CEVN_LOGIC_ENTRY_CONSTRUCTOR 0x004E73E0u
+#define CEVN_LOGIC_ENTRY_DESTRUCTOR_IMPORT 0x005C109Cu
 
-/* 0x4E4BB0 (thiscall, no arguments; ret 0): the body of the destructor, see the header */
-void CRingBuffer_CEvn_Logic::DestructorBody()
+CRingBuffer_CEvn_Logic::CRingBuffer_CEvn_Logic()
 {
-    void *child = owned14;
-    *reinterpret_cast<const void **>(this) = VTBL_CRingBuffer_CEvn_Logic;
-    if (child)
-        ((void (CC_THISCALL *)(void *, int))VFUNC(child, 2))(child, 3);
+    tail = 0;
+    head = 0;
+    savedHead = 0;
+    capacity = EntryCount;
+
+    void *constructed = nullptr;
+    void *elementBlock = game_new(4 + EntryCount * 0x20);
+    msvc6::UnwindGuard guardElements([&elementBlock] {
+        if (elementBlock)
+            game_delete(elementBlock);
+    });
+    if (elementBlock) {
+        /* the block starts with the element count; the elements follow it */
+        *static_cast<uint32_t *>(elementBlock) = EntryCount;
+        void *const elements = static_cast<uint8_t *>(elementBlock) + 4;
+        msvc6::EhVectorConstructorIterator(elements, 0x20, EntryCount,
+                                           reinterpret_cast<void (CC_THISCALL *)(void *)>(CEVN_LOGIC_ENTRY_CONSTRUCTOR),
+                                           reinterpret_cast<void (CC_THISCALL *)(void *)>(IAT_PTR(CEVN_LOGIC_ENTRY_DESTRUCTOR_IMPORT)));
+        constructed = elements;
+    }
+    entries = constructed;
+    guardElements.Dismiss();
 }
 
-void *CRingBuffer_CEvn_Logic::DeletingDestructor(uint8_t flags)
+/* 0x4E4BB0: the entries are CEvn_Logic objects of EventEngine.dll; slot 2 of the first one with flags 3 destroys the array
+   and frees the block */
+CRingBuffer_CEvn_Logic::~CRingBuffer_CEvn_Logic()
 {
-    DestructorBody();
-    if (flags & 1)
-        OPERATOR_DELETE(this);
-    return this;
+    if (entries)
+        reinterpret_cast<void(CC_THISCALL *)(void *, int)>(VFUNC(entries, 2))(entries, 3);
 }
 
-/* 0x4E7340 (vtable slot 2; thiscall, no arguments; ret 0): the entry at the head, then the head moves on by one, modulo
+/* 0x4E7340 (slot 2; thiscall, no arguments; ret 0): the entry at the head, then the head moves on by one, modulo
  * the capacity. The original computes the entry from the old head before the division, and stores the remainder at +0x08. */
 void *CRingBuffer_CEvn_Logic::TakeHeadEntry()
 {
     const uint32_t oldHead = head;
-    uint8_t *entry = reinterpret_cast<uint8_t *>(owned14) + oldHead * 0x20; /* 0x20-byte entries */
+    uint8_t *entry = reinterpret_cast<uint8_t *>(entries) + oldHead * 0x20; /* 0x20-byte entries */
     head = (oldHead + 1) % capacity;
     return entry;
 }
@@ -68,7 +82,7 @@ bool CRingBuffer_CEvn_Logic::PutTailEntry(const void *source)
 {
     if ((tail + 1) % capacity == head)
         return false;
-    uint8_t *const entry = reinterpret_cast<uint8_t *>(owned14) + tail * 0x20;
+    uint8_t *const entry = reinterpret_cast<uint8_t *>(entries) + tail * 0x20;
     const uint8_t *const from = static_cast<const uint8_t *>(source);
     for (uint32_t i = 4; i < 0x20; ++i)
         entry[i] = from[i];
@@ -80,7 +94,7 @@ bool CRingBuffer_CEvn_Logic::PutTailEntry(const void *source)
 void *CRingBuffer_CEvn_Logic::TakeSavedEntry()
 {
     const uint32_t oldSaved = savedHead;
-    uint8_t *const entry = reinterpret_cast<uint8_t *>(owned14) + oldSaved * 0x20;
+    uint8_t *const entry = reinterpret_cast<uint8_t *>(entries) + oldSaved * 0x20;
     savedHead = (oldSaved + 1) % capacity;
     return entry;
 }
@@ -88,55 +102,58 @@ void *CRingBuffer_CEvn_Logic::TakeSavedEntry()
 /* 0x4E4BB0 (thiscall, no arguments; ret 0) */
 void CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DestructorBody(CRingBuffer_CEvn_Logic *self)
 {
-    self->DestructorBody();
+    self->CRingBuffer_CEvn_Logic::~CRingBuffer_CEvn_Logic();
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4E73B0 (thiscall, one stack argument; ret 4; returns this) */
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_DeletingDestructor(CRingBuffer_CEvn_Logic *self, uint8_t flags)
 {
-    void *r = self->DeletingDestructor(flags);
+    self->CRingBuffer_CEvn_Logic::~CRingBuffer_CEvn_Logic();
+    if (flags & 1)
+        game_delete(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
-    return r;
+    return self;
 }
 
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_TakeHeadEntry(CRingBuffer_CEvn_Logic *self)
 {
-    void *r = self->TakeHeadEntry();
+    void *r = self->CRingBuffer_CEvn_Logic::TakeHeadEntry();
     S4R_NO_TAIL_JUMP();
     return r;
 }
 
 bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_HeadIsNotTail(const CRingBuffer_CEvn_Logic *self)
 {
-    const bool r = self->HeadIsNotTail();
+    const bool r = self->CRingBuffer_CEvn_Logic::HeadIsNotTail();
     S4R_NO_TAIL_JUMP();
     return r;
 }
 
 void CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SaveHead(CRingBuffer_CEvn_Logic *self)
 {
-    self->SaveHead();
+    self->CRingBuffer_CEvn_Logic::SaveHead();
     S4R_NO_TAIL_JUMP();
 }
 
 bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_SavedHeadIsNotTail(const CRingBuffer_CEvn_Logic *self)
 {
-    const bool r = self->SavedHeadIsNotTail();
+    const bool r = self->CRingBuffer_CEvn_Logic::SavedHeadIsNotTail();
     S4R_NO_TAIL_JUMP();
     return r;
 }
 
 bool CC_THISCALL S4R_CRingBuffer_CEvn_Logic_PutTailEntry(CRingBuffer_CEvn_Logic *self, const void *source)
 {
-    const bool r = self->PutTailEntry(source);
+    const bool r = self->CRingBuffer_CEvn_Logic::PutTailEntry(source);
     S4R_NO_TAIL_JUMP();
     return r;
 }
 
 void *CC_THISCALL S4R_CRingBuffer_CEvn_Logic_TakeSavedEntry(CRingBuffer_CEvn_Logic *self)
 {
-    void *r = self->TakeSavedEntry();
+    void *r = self->CRingBuffer_CEvn_Logic::TakeSavedEntry();
     S4R_NO_TAIL_JUMP();
     return r;
 }

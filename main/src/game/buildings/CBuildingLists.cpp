@@ -815,19 +815,16 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
             return LevellingRating::Blocked;
         }
 
-        /* 0x427786..0x4277F2: the count of the first list (0 when it has no begin); then the virtual slot 0x40 (index 16) of the
+        /* 0x427786..0x4277F2: the count of the first list (0 when it has no begin); then CTiling::RowMaskConflict (slot 16) of the
            object at 0x5F916C takes (x - dx, y - dy, count, begin, 0x5F); it must return nonzero */
         const uint32_t begin = list->begin;
         int32_t count = 0;
         if (begin != 0u) {
             count = static_cast<int32_t>(list->end - begin) >> 2;
         }
-        const uint32_t object = reinterpret_cast<uintptr_t>(game::map::CTiling::Current());
-        const uintptr_t vtable = static_cast<uintptr_t>(Peek32(object));
-        const uintptr_t fn = reinterpret_cast<uintptr_t>(reinterpret_cast<void *const *>(vtable)[16]);
-        const uint8_t ok = ((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t, uint32_t))fn)(
-            reinterpret_cast<void *>(static_cast<uintptr_t>(object)), x - dx, y - dy, count, begin, 0x5Fu);
-        if (ok == 0u) {
+        const bool ok = game::map::CTiling::Current()->RowMaskConflict(x - dx, y - dy, static_cast<uint32_t>(count),
+            reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin)), 0x5Fu);
+        if (!ok) {
             return LevellingRating::Blocked;
         }
 
@@ -1142,7 +1139,7 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
         const uint8_t movedByte = pendingByte;
         pendingByte = 0u;
         void *const movedPtr = pendingPtr;
-        obj = static_cast<game::simulation::CBuilding *>(block)->Construct(x, y, kind, player, movedByte, static_cast<game::roles::IBuildingRole *>(movedPtr), id);
+        obj = ::new (block) game::simulation::CBuilding(x, y, kind, player, movedByte, static_cast<game::roles::IBuildingRole *>(movedPtr), id);
     }
 
     /* a null block (out of memory) faults here, as the original does */

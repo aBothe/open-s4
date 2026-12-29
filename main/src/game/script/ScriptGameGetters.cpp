@@ -28,7 +28,6 @@
 #include "game/statistics/CStatistic.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/map/CTiling.hpp"
-#include "WrapperTrace.hpp"
 #include "resources/CSoundManager.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/script/ScriptIntArgument.hpp"
@@ -189,15 +188,6 @@ void CC_CDECL S4R_LuaPlayGuiSound(void)
     S4R_NO_TAIL_JUMP();
 }
 
-/* vtable slot 13 of the tiling object (CTiling::ReturnGlobalDifference, 0x522F10; the only body of the slot, rebuilt) */
-static int32_t CallTilingReturnGlobalDifference(game::map::CTiling *tiling)
-{
-    S4R_COUNT_WRAPPER(CTiling_ReturnGlobalDifference);
-    if (S4R_WRAPPER_VIRTUAL(CTiling_ReturnGlobalDifference))
-        return ((int32_t (CC_THISCALL *)(void *))VFUNC(tiling, 13))(tiling);
-    return S4R_CTiling_ReturnGlobalDifference(tiling);
-}
-
 /* 0x486720 (cdecl, one argument; plain ret): for a valid player, (StrengthBase(player) * 100) divided by the value of the
    virtual slot 13 (offset 0x34) of the tiling object at 0x5F916C, as a double; 0 for an invalid player. The name is a guess:
    a percent of a map quantity. The division is done in double (the original uses x87 fdivr; the rounding may differ). */
@@ -208,7 +198,7 @@ int CC_CDECL S4R_LuaStrengthPercent(void)
     double value = 0.0;
     if (ValidPlayerWithTeam(player)) {
         int32_t scaled = (int32_t)(S4R_CStatistic_StrengthBase(&game::statistics::CStatistic::Instance(), (uint32_t)player) * 100u);
-        int32_t total = CallTilingReturnGlobalDifference(game::map::CTiling::Current());
+        int32_t total = game::map::CTiling::Current()->LandTotal();
         value = (double)scaled / (double)total;
     }
     int r = PushNumber(holder, value);

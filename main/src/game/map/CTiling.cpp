@@ -18,14 +18,15 @@
 #include "game/movement/WalkTables.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/HexOffset.hpp"
 
-/* 0x0051F3F0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+static_assert(sizeof(game::map::CTiling) == 4, "CTiling is one vptr");
+
+/* 0x0051F3F0 (cdecl, no arguments; ret 0): constructs the global object, which stores the vptr and nothing else */
 void game::map::CTiling::SetVtableOnly()
 {
-    StoreVtable(&game::map::CTilingState::Instance().vtable, reinterpret_cast<const void *>(game::map::CTiling::kVtable));
+    ::new (&game::map::CTilingState::Instance().tilingObject) game::map::CTiling;
 }
 
 void CC_CDECL S4R_CTiling_SetVtableOnly()
@@ -130,14 +131,14 @@ uint32_t CTiling::PositionOfEcoSector(int32_t ecoSector)
 
 int32_t CC_THISCALL S4R_CTiling_ClampedTable849D34(game::map::CTiling *self, int32_t index)
 {
-    const int32_t result = self->ClampedTable849D34(index);
+    const int32_t result = self->game::map::CTiling::ClampedTable849D34(index);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int32_t CC_THISCALL S4R_CTiling_NegativeOrZeroTable8F3E0C(game::map::CTiling *self, int32_t index)
 {
-    const int32_t result = self->NegativeOrZeroTable8F3E0C(index);
+    const int32_t result = self->game::map::CTiling::NegativeOrZeroTable8F3E0C(index);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -183,7 +184,7 @@ uint32_t CC_CDECL S4R_CTiling_SectorOfEcoSector(int32_t ecoSector)
 
 uint32_t CC_THISCALL S4R_CTiling_PositionOfEcoSector(game::map::CTiling *self, int32_t ecoSector)
 {
-    const uint32_t result = self->PositionOfEcoSector(ecoSector);
+    const uint32_t result = self->game::map::CTiling::PositionOfEcoSector(ecoSector);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -196,7 +197,7 @@ int32_t game::map::CTiling::ReturnGlobal9A40FC()
 
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobal9A40FC(game::map::CTiling *self)
 {
-    const int32_t result = self->ReturnGlobal9A40FC();
+    const int32_t result = self->game::map::CTiling::ReturnGlobal9A40FC();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -210,7 +211,7 @@ int32_t game::map::CTiling::ReturnZero(int32_t unused)
 
 int32_t CC_THISCALL S4R_CTiling_ReturnZero(game::map::CTiling *self, int32_t unused)
 {
-    const int32_t result = self->ReturnZero(unused);
+    const int32_t result = self->game::map::CTiling::ReturnZero(unused);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -223,7 +224,7 @@ int32_t game::map::CTiling::LandTotal()
 
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self)
 {
-    const int32_t result = self->LandTotal();
+    const int32_t result = self->game::map::CTiling::LandTotal();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -237,7 +238,7 @@ int32_t game::map::CTiling::ReturnGlobalAtLeastOne()
 
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobalAtLeastOne(game::map::CTiling *self)
 {
-    const int32_t result = self->ReturnGlobalAtLeastOne();
+    const int32_t result = self->game::map::CTiling::ReturnGlobalAtLeastOne();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -250,7 +251,7 @@ void game::map::CTiling::DoNothing(int32_t unused)
 
 void CC_THISCALL S4R_CTiling_DoNothing(game::map::CTiling *self, int32_t unused)
 {
-    self->DoNothing(unused);
+    self->game::map::CTiling::DoNothing(unused);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -264,7 +265,7 @@ int32_t game::map::CTiling::PlayerLand(int32_t index)
 
 int32_t CC_THISCALL S4R_CTiling_ReadGlobalTable9A4100(game::map::CTiling *self, int32_t index)
 {
-    const int32_t result = self->PlayerLand(index);
+    const int32_t result = self->game::map::CTiling::PlayerLand(index);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -313,8 +314,7 @@ void game::map::CTiling::ResetTables()
 
 void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self)
 {
-    (void)self;
-    game::map::CTiling::ResetTables();
+    self->game::map::CTiling::ResetTables();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -323,7 +323,7 @@ void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self)
    the flag table at 0x9A4140 one byte per cell. */
 void game::map::CTiling::Init(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag)
 {
-    CallResetTables();
+    ResetTables();
     Setup(width, cells, flags, extra);
     TileIdGrid(0) = static_cast<uint16_t *>(table124);
     TileIdGrid(1) = static_cast<uint16_t *>(table128);
@@ -350,7 +350,20 @@ void game::map::CTiling::Init(int32_t width, void *cells, void *flags, void *tab
 void CC_THISCALL S4R_CTiling_Init(game::map::CTiling *self, int32_t width, void *cells, void *flags, void *table124, void *table128,
                                   void *extra, uint32_t sectorFlag)
 {
-    self->Init(width, cells, flags, table124, table128, extra, sectorFlag);
+    self->game::map::CTiling::Init(width, cells, flags, table124, table128, extra, sectorFlag);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* vtable slot 8 (0x522F50) */
+bool game::map::CTiling::FindLinkedMatch(int32_t x, int32_t y, uint32_t a, uint32_t b)
+{
+    return TileRecord::FindLinkedMatch(x, y, a, b);
+}
+
+/* vtable slot 16 (0x523020) */
+bool game::map::CTiling::RowMaskConflict(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask)
+{
+    return S4R_RowMaskConflict523020(x, y, count, rows, mask);
 }
 
 /* 0x5226A0 (thiscall, no arguments, ret 0; vtable slot 2): see the header. The fog object's slot 5 takes no arguments. */
@@ -364,8 +377,8 @@ void game::map::CTiling::Tick()
 
 void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self)
 {
-    (void)self;
-    game::map::CTiling::Tick();
+    self->game::map::CTiling::Tick();
+    S4R_NO_TAIL_JUMP();
 }
 
 namespace {
@@ -1385,7 +1398,7 @@ int32_t game::map::CTiling::ProbeEdgeCells(int32_t unused)
 
 int32_t CC_THISCALL S4R_CTiling_ProbeEdgeCells(game::map::CTiling *self, int32_t unused)
 {
-    const int32_t result = self->ProbeEdgeCells(unused);
+    const int32_t result = self->game::map::CTiling::ProbeEdgeCells(unused);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1473,7 +1486,7 @@ void game::map::CTiling::ExcludeCellRing(int32_t x, int32_t y)
 
 void CC_THISCALL S4R_CTiling_ExcludeCellRing(game::map::CTiling *self, int32_t x, int32_t y)
 {
-    self->ExcludeCellRing(x, y);
+    self->game::map::CTiling::ExcludeCellRing(x, y);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1496,7 +1509,7 @@ void game::map::CTiling::SetCellBit9(int32_t x, int32_t y)
 
 void CC_THISCALL S4R_CTiling_SetCellBit9(game::map::CTiling *self, int32_t x, int32_t y)
 {
-    self->SetCellBit9(x, y);
+    self->game::map::CTiling::SetCellBit9(x, y);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1585,7 +1598,7 @@ void game::map::CTiling::ClearExcludedCellRing(int32_t x, int32_t y)
 
 void CC_THISCALL S4R_CTiling_ClearExcludedCellRing(game::map::CTiling *self, int32_t x, int32_t y)
 {
-    self->ClearExcludedCellRing(x, y);
+    self->game::map::CTiling::ClearExcludedCellRing(x, y);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1611,7 +1624,7 @@ void game::map::CTiling::ClearCellBit9(int32_t x, int32_t y)
 
 void CC_THISCALL S4R_CTiling_ClearCellBit9(game::map::CTiling *self, int32_t x, int32_t y)
 {
-    self->ClearCellBit9(x, y);
+    self->game::map::CTiling::ClearCellBit9(x, y);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1627,13 +1640,13 @@ void game::map::CTiling::ReinitFromGlobals(int32_t unused)
     const int32_t width = GridWidth();
     void *const cells = CellRecordTable();
     void *const flags = CellFlagTable();
-    CallResetTables();
-    CallInit(width, cells, flags, table124, table128, extra, 1u);
+    ResetTables();
+    Init(width, cells, flags, table124, table128, extra, 1u);
 }
 
 void CC_THISCALL S4R_CTiling_ReinitFromGlobals(game::map::CTiling *self, int32_t unused)
 {
-    self->ReinitFromGlobals(unused);
+    self->game::map::CTiling::ReinitFromGlobals(unused);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1740,7 +1753,7 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
 
 void CC_THISCALL S4R_CTiling_ChangeCellOwner(game::map::CTiling *self, int32_t x, int32_t y, uint32_t owner)
 {
-    self->ChangeCellOwner(x, y, owner);
+    self->game::map::CTiling::ChangeCellOwner(x, y, owner);
     S4R_NO_TAIL_JUMP();
 }
 

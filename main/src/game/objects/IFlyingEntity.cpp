@@ -27,12 +27,10 @@
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
-#include "game/EntityConstants.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/CEffects.hpp"
 
@@ -127,12 +125,12 @@ void IFlyingEntity::UnloadPassengers()
    record; the trace and the bucket removal read the word +8 again after them, as the original does. */
 void IFlyingEntity::DetachAllObservers()
 {
-    game::tasks::CEntityEvent record(9, 0, static_cast<int>(objectId), static_cast<int>(field25), 0);
+    game::tasks::CEntityEvent record(9, 0, static_cast<int>(id), static_cast<int>(byte25), 0);
     NotifyObjectIdsSlot20(&objectIdList54, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&record))); /* 0x47A240 */
     NotifyObjectIdsAndClear(&objectIdList54);                                                             /* 0x47A160 */
 
-    S4R_Trace("FlyingEntity: DetachAllObservers for ID %i called!", static_cast<int>(objectId));         /* 0x4F69B0 */
-    FlyingEntityBuckets::Instance().RemoveCounted(objectId);                                   /* 0x46F540 */
+    S4R_Trace("FlyingEntity: DetachAllObservers for ID %i called!", static_cast<int>(id));         /* 0x4F69B0 */
+    FlyingEntityBuckets::Instance().RemoveCounted(id);                                   /* 0x46F540 */
 }
 
 }
@@ -156,15 +154,14 @@ void CC_THISCALL S4R_IFlyingEntity_DetachAllObservers(game::simulation::IFlyingE
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x46EC00 (thiscall, two stack arguments: x and y, the low words of the arguments; ret 8). The original's second call is
-   0x470C70 (ObjectBase::RegisterForLogicUpdate, rebuilt), called here at its address since this interface is not an
-   ObjectBase. */
+/* 0x46EC00 (thiscall, two stack arguments: x and y, the low words of the arguments; ret 8). The second call of the original is
+   0x470C70 (ObjectBase::RegisterForLogicUpdate). */
 void game::simulation::IFlyingEntity::SetTarget(uint32_t x, uint32_t y)
 {
     flags = static_cast<uint16_t>(flags | 1);
     targetX = static_cast<uint16_t>(x);
     targetY = static_cast<uint16_t>(y);
-    S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(this), 1); /* 0x470C70 */
+    RegisterForLogicUpdate(1); /* 0x470C70 */
 }
 
 void CC_THISCALL S4R_IFlyingEntity_SetTarget(game::simulation::IFlyingEntity *self, uint32_t x, uint32_t y)
@@ -174,18 +171,11 @@ void CC_THISCALL S4R_IFlyingEntity_SetTarget(game::simulation::IFlyingEntity *se
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x46E990 (thiscall, no arguments; ret 0): the destructor body (see IFlyingEntity.hpp). The vtable becomes IFlyingEntity's; the
-   list at +0x54 is emptied (each node erased through MsvcListHead::Erase, which is rebuilt at 0x420500, then the head is freed);
-   the vtable becomes 0x5C2530's (no virtual call can see it); the task records get the vtable 0x5C2524 and the array is freed;
-   then ObjectBase::Destruct (0x472570). The original's EH frame (handler 0x5B43C8) is not reproduced: its cleanups only free and
-   store vtables, as in CBuilding::Destruct. */
-void game::simulation::IFlyingEntity::DestructBody()
+/* 0x46E990 (thiscall, no arguments; ret 0): the destructor body (see IFlyingEntity.hpp). The list at +0x54 is emptied (each
+   node erased through MsvcListHead::Erase, which is rebuilt at 0x420500, then the head is freed). The task records and
+   ObjectBase::Destruct (0x472570) follow in ~IAnimatedEntity. The original's EH frame (handler 0x5B43C8) is not reproduced. */
+game::simulation::IFlyingEntity::~IFlyingEntity()
 {
-    static void *const kFlyingEntityVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CB9BCu));
-    static void *const kAnimatedEntityVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2530u));
-
-    *reinterpret_cast<void **>(this) = kFlyingEntityVtbl;
-
     msvc6::MsvcListNode *const sentinel = objectIdList54.head;
     msvc6::MsvcListNode *node = sentinel->next;
     while (node != sentinel) {
@@ -197,48 +187,50 @@ void game::simulation::IFlyingEntity::DestructBody()
     game_delete(sentinel);
     objectIdList54.head = nullptr;
     objectIdList54.size = 0;
-
-    *reinterpret_cast<void **>(this) = kAnimatedEntityVtbl;
-
-    for (game::tasks::CEntityEvent *record = taskRecordsBegin; record != taskRecordsEnd; record++)
-        ::new (record) game::tasks::CEntityEvent;
-    game_delete(taskRecordsBegin);
-    taskRecordsBegin = nullptr;
-    taskRecordsEnd = nullptr;
-    taskRecordsCapacity = nullptr;
-
-    reinterpret_cast<game::simulation::ObjectBase *>(this)->Destruct();
 }
 
 void CC_THISCALL S4R_IFlyingEntity_DestructBody(game::simulation::IFlyingEntity *self)
 {
-    self->DestructBody();
-    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    self->IFlyingEntity::~IFlyingEntity();
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x46E970 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor (see IFlyingEntity.hpp). The body
-   DestructBody runs on this; the block is freed with bit 0 of the flags. */
-game::simulation::IFlyingEntity *game::simulation::IFlyingEntity::ScalarDeleting(uint32_t flags)
-{
-    DestructBody();
-    if ((flags & 1u) != 0)
-        game_delete(this);
-    return this;
-}
-
+/* 0x46E970 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor; the block is freed with bit 0 of
+   the flags */
 game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ScalarDeleting(game::simulation::IFlyingEntity *self, uint32_t flags)
 {
-    game::simulation::IFlyingEntity *result = self->ScalarDeleting(flags);
-    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    self->IFlyingEntity::~IFlyingEntity();
+    if ((flags & 1u) != 0)
+        game::simulation::IFlyingEntity::operator delete(self);
     S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
+}
+
+/* 0x46EC40 (thiscall, one argument; ret 4): virtual slot 16. The id leaves the list at +0x54, then virtual slot 30 gets it. */
+void game::simulation::IFlyingEntity::EntitySlot16(int value)
+{
+    Walkers().RemoveIdAndNotify(static_cast<uint32_t>(value));
+    Slot30(static_cast<uint32_t>(value));
+}
+
+/* 0x46EC20 (thiscall, one argument: the id; ret 4): virtual slot 28. The list at +0x54 gets the id, and the value is the word
+   +8 of this */
+void game::simulation::IFlyingEntity::AddToWalkerList(uint32_t walkerId)
+{
+    const uint32_t value = id;
+    Walkers().AppendIdAndNotify(value, walkerId);
+}
+
+/* 0x46EC60 (thiscall, one argument; ret 4): virtual slot 29. The list at +0x54 gets NotifyEach with the argument. */
+void game::simulation::IFlyingEntity::NotifyWalkers(uint32_t value)
+{
+    Walkers().NotifyEach(value);
 }
 
 /* 0x46EB10 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (see IFlyingEntity.hpp). */
 void game::simulation::IFlyingEntity::Dump(msvc6::OStream &os)
 {
-    S4R_MovingEntity_WriteBase(reinterpret_cast<game::simulation::MovingEntity *>(this), &os); /* 0x470B10 */
+    IAnimatedEntity::WriteSaveRecord(os); /* 0x470B10 */
     WriteObjectIds(&objectIdList54, os);
     os << ' ' << 1u << ' ' << ' ' << static_cast<int>(static_cast<int8_t>(heading)) << ' ' << ' ' << static_cast<unsigned>(effectKind)
        << ' ' << ' ' << static_cast<unsigned>(effectEntry) << ' ' << ' ' << static_cast<uint16_t>(targetX) << ' ' << ' '
@@ -259,28 +251,24 @@ void *EventSenderObject()
 }
 } /* namespace */
 
-/* 0x46E880 (thiscall, four stack arguments: id, kind, lo, hi; ret 0x10; see IFlyingEntity.hpp). The eax of the original (this) is
-   not read: its one caller 0x46F6C0 overwrites it. The listing's EH state byte only guards the construction; the frame is not
-   reproduced. The ObjectBase part is made by 0x4724C0 (S4R_ObjectBase_Construct, thiscall, one argument: the id word). */
-void game::simulation::IFlyingEntity::ConstructBase(int32_t id, uint32_t effect, uint32_t lo, uint32_t hi)
+/* 0x46E880 (thiscall, four stack arguments: id, kind, lo, hi; ret 0x10; see IFlyingEntity.hpp). The listing's EH state byte
+   only guards the construction; the frame is not reproduced. */
+game::simulation::IFlyingEntity::IFlyingEntity(int32_t newId, uint32_t effect, uint32_t lo, uint32_t hi)
+    : IAnimatedEntity(newId)
 {
-    /* the same address as the original's this (the ObjectBase part of the object) */
-    S4R_ObjectBase_Construct(reinterpret_cast<game::simulation::ObjectBase *>(this), id); /* 0x4724C0 */
-
-    vtbl = ANIMATED_ENTITY_VTBL;
-    /* the low byte of the id is the allocator byte of the task record array (+0x34) and of the list at +0x54 */
-    const uint8_t allocByte = static_cast<uint8_t>(id);
-    field24 = 0;
-    field25 = 0;
-    word26 = 0;
+    /* the low byte of the id is the allocator byte of the event array (+0x34) and of the list at +0x54 */
+    const uint8_t allocByte = static_cast<uint8_t>(newId);
+    animationFrame = 0;
+    byte25 = 0;
+    graphicsJob = 0;
     word28 = 0;
     word2A = 0;
-    field2C = 0;
-    field30 = 0xFFFFFFFFu;
-    taskRecordsAlloc = allocByte;
-    taskRecordsBegin = nullptr;
-    taskRecordsEnd = nullptr;
-    taskRecordsCapacity = nullptr;
+    lastStepTick = 0;
+    logicUpdateSlot = -1;
+    events.alloc = allocByte;
+    events.first = nullptr;
+    events.last = nullptr;
+    events.end = nullptr;
 
     /* the list head of the object id list: a self-linked node of 0xC bytes, size 0 */
     msvc6::MsvcListNode *node = static_cast<msvc6::MsvcListNode *>(msvc6::OperatorNew(0xCu));
@@ -290,11 +278,10 @@ void game::simulation::IFlyingEntity::ConstructBase(int32_t id, uint32_t effect,
     objectIdList54.head = node;
     objectIdList54.size = 0;
 
-    vtbl = (void *)0x005CB9BCu;
     heading = static_cast<game::map::Heading>(0);
     flags = 2;
-    objectFlags |= 0x8000u;
-    kind = static_cast<uint8_t>(ObjectKind::FlyingEntity);
+    ObjectBase::flags |= static_cast<ObjectFlags>(0x8000u);
+    kind = ObjectKind::FlyingEntity;
     effectKind = effect;
     targetX = static_cast<uint16_t>(lo);
     targetY = static_cast<uint16_t>(hi);
@@ -307,25 +294,19 @@ void game::simulation::IFlyingEntity::ConstructBase(int32_t id, uint32_t effect,
 /* the hook entry for 0x46E880 (thiscall: the flying entity in ecx; four stack arguments: id, kind, lo, hi; ret 0x10) */
 void CC_THISCALL S4R_IFlyingEntity_ConstructBase(game::simulation::IFlyingEntity *self, int32_t id, uint32_t kind, uint32_t lo, uint32_t hi)
 {
-    self->ConstructBase(id, kind, lo, hi);
+    ::new (self) game::simulation::IFlyingEntity(id, kind, lo, hi);
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x46EA50 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see IFlyingEntity.hpp). The original's
-   frame has two unwind actions: after the base load the state is 0 and an exception runs IAnimatedEntity::DestructBody (0x40D8B0); after
-   the list load the state is 1 and it runs the list's free body (0x41EE10 in the exe; msvc6::List::Destroy here). The reads do not throw
-   (the stream operators set their failbit only), so neither action runs in practice; both are kept. Another version than 1 returns
-   without reading the rest and without an exception. */
-game::simulation::IFlyingEntity *game::simulation::IFlyingEntity::ConstructForLoad(msvc6::IStream &stream)
+/* 0x46EA50 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see IFlyingEntity.hpp). The
+   original's frame has two unwind actions: the base's destructor (~IAnimatedEntity here) and the list's free body (0x41EE10 in
+   the exe; msvc6::List::Destroy here). The reads do not throw (the stream operators set their failbit only). */
+game::simulation::IFlyingEntity::IFlyingEntity(msvc6::IStream &stream)
+    : IAnimatedEntity(stream)
 {
-    reinterpret_cast<IAnimatedEntity *>(this)->LoadBase(&stream); /* 0x4709C0 */
-    msvc6::UnwindGuard onBaseThrow([this] { reinterpret_cast<IAnimatedEntity *>(this)->DestructBody(); }); /* 0x40D8B0 */
-
     /* the list at +0x54 has the layout of ObjectIdList (the sentinel at +4, the count at +8) */
-    reinterpret_cast<ObjectIdList *>(&objectIdList54)->Load(stream); /* 0x47A340 */
+    Walkers().Load(stream); /* 0x47A340 */
     msvc6::UnwindGuard onListThrow([this] { reinterpret_cast<msvc6::List<uint32_t> *>(&objectIdList54)->Destroy(); });
-
-    vtbl = (void *)0x005CB9BCu;
 
     unsigned version = 0;
     stream >> (&version);
@@ -342,13 +323,11 @@ game::simulation::IFlyingEntity *game::simulation::IFlyingEntity::ConstructForLo
         flags = static_cast<uint16_t>(flagsWord);
     }
     onListThrow.Dismiss();
-    onBaseThrow.Dismiss();
-    return this;
 }
 
 game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ConstructForLoad(game::simulation::IFlyingEntity *self, void *stream)
 {
-    game::simulation::IFlyingEntity *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    game::simulation::IFlyingEntity *const result = ::new (self) game::simulation::IFlyingEntity(*static_cast<msvc6::IStream *>(stream));
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

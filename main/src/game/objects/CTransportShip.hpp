@@ -24,7 +24,7 @@ public:
     int SaveClassId() override;                                   /* 0: 0x467ED0 */
     void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x4682C0 */
     DrawRecord *UpdateImage() override;                            /* 5: 0x468E20 */
-    void VirtualHandleEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x468CF0 */
+    void ReactToEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x468CF0 */
     void VirtualStepWalk() override;                               /* 36: 0x468C00 */
     void VirtualSlot37(uint32_t argument) override;                /* 37: 0x468D60 */
     void VirtualApplyCurrentRecord() override;                     /* 47: 0x468D40 */

@@ -22,6 +22,7 @@
  * distance to the node's position is above 5.
  * No random draw: the generator is not used.
  */
+#include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -54,15 +55,6 @@ CAIAgentDarkTribeDarkGardeners::~CAIAgentDarkTribeDarkGardeners()
 /* 0x5113C0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
 
 /* the object's virtual calls (stdcall: the object is the first argument; slot 2 takes an id, slot 3 takes nothing more) */
-static uint32_t GardenersValueOfId(void *obj, uint32_t id)
-{
-    return reinterpret_cast<uint32_t (CC_STDCALL *)(void *, uint32_t)>(VFUNC(obj, 2))(obj, id);
-}
-static uint32_t GardenersValueOfObject(void *obj)
-{
-    return reinterpret_cast<uint32_t (CC_STDCALL *)(void *)>(VFUNC(obj, 3))(obj);
-}
-
 /* the reset path (0x50507F): the flag 0x4000000 is cleared, waitTime is the time, and the object's value (slot 3) gives the
    order when it is above zero: the value's low word and high word go through 0x5093F0 and the distance to the node's position
    (the 0x514A30 pair pa, pb) moves waitTime. The order is (5, value, 0). */
@@ -70,8 +62,7 @@ static void GardenersReset(CAITaskForce *node, game::ai::sectors::CAIDarkTribeSe
 {
     node->flags = node->flags & ~AI_DT_GARDENERS_FLAG_WAIT;
     node->waitTime = time;
-    void *obj = owner->part414;
-    uint32_t value = GardenersValueOfObject(obj);
+    uint32_t value = owner->part414->Slot3();
     if (static_cast<int32_t>(value) <= 0)
         return;
     game::map::CellCoord target = game::map::CellCoord::FromPacked(value);
@@ -116,8 +107,7 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t budget)
         if (game::ai::FindSectorCell(&idPos.x, &idPos.y, AI_DT_GARDENERS_RANGE) != 0) {
             node->CallSlot8(AI_DT_GARDENERS_ORDER_KIND, static_cast<uint32_t>(static_cast<int>(idPos.Packed())), 0);
         } else {
-            void *obj = owner->part414;
-            uint32_t value = GardenersValueOfId(obj, id);
+            uint32_t value = owner->part414->Slot2(id);
             if (static_cast<int32_t>(value) <= 0) {
                 GardenersReset(node, owner, time, at);
             } else {

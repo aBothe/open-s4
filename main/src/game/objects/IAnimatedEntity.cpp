@@ -60,7 +60,6 @@ IAnimatedEntity *IAnimatedEntity::ScalarDeleting(uint32_t flags)
    end (the end is read first, as the original does); the array is freed from its begin. */
 void IAnimatedEntity::DestructBody()
 {
-    StoreExeVtable(ANIMATED_ENTITY_VTBL);
     tasks::CEntityEvent *const end = events.last;
     for (tasks::CEntityEvent *element = events.first; element != end; ++element)
         ::new (static_cast<void *>(element)) tasks::CEntityEvent;
@@ -83,7 +82,6 @@ void IAnimatedEntity::LoadBase(void *stream)
 {
     Load(stream);
 
-    StoreExeVtable(ANIMATED_ENTITY_VTBL);
     events.alloc = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(stream));
     events.first = nullptr;
     events.last = nullptr;

@@ -5,6 +5,7 @@
 #include "msvc6.h"
 #include "config/CConfigManager.hpp"
 #include "util/ProfileTimer.hpp"
+#include "util/CBBObject.hpp"
 
 /* CLogic.cpp: CLogic, the object at *0xA32A28 (its other members are original) */
 class CFutureEvents;
@@ -13,7 +14,8 @@ class CEffects;
 }
 
 namespace game::simulation {
-class CLogic {
+/* RTTI CLogic, vtable 0x5D77C8 (one slot, the destructor); derives from CBBObject. */
+class CLogic final : public util::CBBObject {
 public:
     /* The two info panel refreshes that Update runs every 16 ticks, set and cleared by the input processor. The first one is
        called as fn(record, 1, flag), the second as fn(record, 1, id). */
@@ -32,7 +34,6 @@ public:
     }
     void ClearSelectionRefresh() { SetSelectionRefresh(nullptr, nullptr, 0); }
 
-    void       *vtable;                 /* +0x00 */
     const void *panelRefreshFn;         /* +0x04 */
     const void *panelRefreshRecord;     /* +0x08 */
     uint8_t     panelRefreshFlag;       /* +0x0C */
@@ -42,9 +43,9 @@ public:
     uint32_t    selectionRefreshId;     /* +0x18 */
     uint8_t     recordStatistics;       /* +0x1C: when 1, Update runs the statistic step 0x4BA360 (guess from that use) */
     uint8_t     pad1D[3];
-    CFutureEvents    *futureEvents;     /* +0x20: released by DtorBody through its slot 2 */
-    game::CEffects *effects;            /* +0x24: the effects (released by DtorBody through its slot 3) */
-    /* +0x28 .. +0x38: zeroed by Construct (0x4B2680); no reader found yet, so only the offset is named */
+    CFutureEvents    *futureEvents;     /* +0x20: released by the destructor through its slot 2 (DeleteSubobjectAt4) */
+    game::CEffects *effects;            /* +0x24: the effects (released by the destructor through its slot 3 (ReleaseMember)) */
+    /* +0x28 .. +0x38: zeroed by the constructor (0x4B2680); no reader found yet, so only the offset is named */
     uint32_t    unknown28;
     uint32_t    unknown2C;
     uint32_t    unknown30;
@@ -62,17 +63,14 @@ public:
     void SpreadLevels();       /* 0x4b2de0 */
     void UpdateCursor();       /* 0x4b2a20 */
     void UpdateAmbientSound(); /* 0x4b2d00 */
-    /* 0x4B2730 (thiscall, no argument; ret 0): the destructor body. It sets the vtable 0x5D77C8, runs the destructors of nine
-     * static objects, releases the objects at +0x20 (vtable slot 2) and +0x24 (slot 3), and sets the base vtable 0x5D6FE0.
-     * The original's exception frame (fs:[0] and the state word) is not reproduced. */
-    void DtorBody();
-    /* 0x4B2680 (thiscall, no argument; ret 0; eax result: this): the constructor. It stores the vtable 0x5D77C8, makes the unwind
-     * guard (its action stores the base vtable 0x5D6FE0), takes the future events object (0x4A47F0) into futureEvents and the
-     * effects (0x4A2E80) into effects, zeroes the refresh fields and the unknown words, and starts the static timer 0x794F38. */
-    CLogic *Construct();
-    /* 0x4B2710 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor, virtual slot 0 of the
-     * vtable 0x5D77C8: DtorBody (0x4B2730), then game_delete when bit 0 of the flags is set */
-    CLogic *ScalarDtor(uint8_t flags);
+    /* 0x4B2680 (thiscall, no argument; ret 0; eax result: this): zeroes the refresh fields and the unknown words, takes the
+     * future events object (0x4A47F0) into futureEvents and the effects (0x4A2E80) into effects, and starts the static timer
+     * 0x794F38. */
+    CLogic();
+    /* 0x4B2730 (thiscall, no argument; ret 0) is the body; 0x4B2710 (thiscall, the flags; ret 4; returns this) is slot 0, the
+     * deleting form. It runs the destructors of nine static objects and releases the objects at +0x20 (slot 2) and +0x24
+     * (slot 3). */
+    ~CLogic() override;
     /* 0x4C73F0 (cdecl in effect, no argument; plain ret; ecx is not read): the modifier keys (0x10 alt, 4 shift, 8 ctrl; the
      * alt and ctrl pair alone gives 0x10). Static: it reads no object. Called by UpdateCursor. */
     static uint32_t ModifierKeys();

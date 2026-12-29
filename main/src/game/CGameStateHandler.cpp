@@ -132,10 +132,9 @@ bool CC_CDECL CGameStateHandler::Init()
     S4R_Trace(S4R_InitSoundManager() ? "INIT SOUND-MANAGER COMPLETE" : "INIT SOUND-MANAGER FAILED");
 
     /* system event handler (receives window/system events from the event engine) */
-    void *handler = game_new(4);
-    if (handler)
-        handler = S4R_CSystemEventHandler_ctor((game::CSystemEventHandler *)handler);
-    ::game::CSystemEventHandler::Current() = static_cast<::game::CSystemEventHandler *>(handler);
+    void *const handlerBlock = game_new(sizeof(::game::CSystemEventHandler));
+    ::game::CSystemEventHandler *const handler = handlerBlock ? ::new (handlerBlock) ::game::CSystemEventHandler : nullptr;
+    ::game::CSystemEventHandler::Current() = handler;
     engine::IEventEngine::Current()->RegisterHandle(handler);
 
     memset(::game::states::menus::CStateLoadGame::SaveTable(), 0, 1000 * sizeof(game::states::menus::SaveEntry *));
@@ -198,7 +197,7 @@ void CC_CDECL CGameStateHandler::Shutdown()
     if (engine::IEventEngine::Current())
         engine::IEventEngine::Current()->InputBlocked() = 1; /* quit flag */
     if (::game::CSystemEventHandler::Current()) {
-        CppDeleteObject(::game::CSystemEventHandler::Current(), 1);
+        delete ::game::CSystemEventHandler::Current(); /* virtual: slot 1 */
         ::game::CSystemEventHandler::Current() = NULL;
     }
     if (game::net::CNetGame::Current()) {

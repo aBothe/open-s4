@@ -476,7 +476,7 @@ namespace game::simulation {
 int CWarShip::SaveClassId() { return static_cast<int>(GlobalWord62C50C()); }
 void CWarShip::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
 DrawRecord *CWarShip::UpdateImage() { return CWarShip::StepAndDraw(); }
-void CWarShip::VirtualHandleEvent(game::tasks::CEntityEvent *event) { Slot27(reinterpret_cast<const uint8_t *>(event)); }
+void CWarShip::ReactToEvent(game::tasks::CEntityEvent *event) { Slot27(reinterpret_cast<const uint8_t *>(event)); }
 void CWarShip::VirtualStepWalk() { Slot36(); }
 void CWarShip::VirtualApplyCurrentRecord() { Slot47(); }
 uint32_t CWarShip::VirtualClassConstant() { return ClassConstant(); }

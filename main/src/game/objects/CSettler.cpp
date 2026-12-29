@@ -67,13 +67,11 @@ using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
-#define CSETTLER_VTBL     ((void *)0x005C8238u)   /* CSettler */
-
 /* 0x453490 (thiscall, two arguments: the word, the id; ret 8): the load constructor. MovingEntity::Construct, then the
-   settler's own fields, then the vtable. The word goes to +0x0C (ObjectBase::word0C). */
-CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
+   settler's own fields. The word goes to +0x0C (ObjectBase::word0C). */
+CSettler::CSettler(uint16_t word0C, int id)
+    : MovingEntity(id)
 {
-    MovingEntity::Construct(id);
     roleOwned = 0;
     role = 0;
     stepRemaining = 0;
@@ -81,17 +79,15 @@ CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
     this->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Bit11 | ObjectFlags::Selectable | ObjectFlags::Bit16 | ObjectFlags::Bit17);
     this->type = word0C;
     action = game::EntityAction::Walk;
-    StoreExeVtable(CSETTLER_VTBL);
-    return this;
 }
 
 /* 0x4536F0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. The unwind actions of the
    original (handler 0x5B371B): state 0 MovingEntity::Destruct (0x479CD0), state 1 the role's auto_ptr destructor (0x4348B0).
    The third state covers the temporary auto_ptr of the loaded role; the member takes its ownership before anything can
    throw, so it has no guard here. */
-CSettler *CSettler::ConstructFromStream(msvc6::IStream &stream)
+CSettler::CSettler(msvc6::IStream &stream)
+    : MovingEntity(stream)
 {
-    MovingEntity::Read(&stream);
     msvc6::UnwindGuard destructBase([this] { MovingEntity::Destruct(); });
 
     roleOwned = 0;
@@ -100,7 +96,6 @@ CSettler *CSettler::ConstructFromStream(msvc6::IStream &stream)
         if (roleOwned != 0 && role != nullptr)
             role->CallScalarDeleting(1);
     });
-    StoreExeVtable(CSETTLER_VTBL);
     task = nullptr;
 
     uint32_t version = 0;
@@ -147,7 +142,6 @@ CSettler *CSettler::ConstructFromStream(msvc6::IStream &stream)
 
     destroyRole.Dismiss();
     destructBase.Dismiss();
-    return this;
 }
 
 /* calls kept original in this function (their addresses; the names are not known) */
@@ -164,12 +158,11 @@ static const char *SettlerTraceFormat() { return "CSettler::CSettler(): entity i
    row 142), and the goal (SendOwnGoal). The original compares the walker slot with a stack local, which is never equal, so
    its block always runs and the tail that releases the new walker never runs (dropped here). The SEH frame is not
    reproduced, as in ConstructForLoad. The name is a guess. */
-CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, unsigned player, uint8_t owned, game::roles::ISettlerRole *newRole, int id)
+CSettler::CSettler(unsigned x, unsigned y, unsigned subType, unsigned player, uint8_t owned, game::roles::ISettlerRole *newRole, int id)
+    : MovingEntity(id)
 {
-    MovingEntity::Construct(id);
     roleOwned = owned;
     role = newRole;
-    StoreExeVtable(CSETTLER_VTBL);
 
     util::STraceEntry *entry = util::CTraceRing::Instance().Next();
     if (entry != nullptr) {
@@ -232,7 +225,6 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
 
     role->CallAssign(this);   /* the settler as the event (BUGS.md row 142) */
     game::roles::GoalTable::SendOwnGoal(this);
-    return this;
 }
 
 /* 0x4534D0 (thiscall, six arguments: x, y, the type index, the owned flag, the role, the id; ret 0x18): the creation of a
@@ -242,12 +234,11 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
    as the event (bug of the original kept, BUGS.md row 142), then the goal of the byte +0x20 (GoalTable::Lookup with word 1)
    given to the goal setter 0x453FB0. The original's SEH frame is not reproduced, as in ConstructForLoad. The type index
    and the goal name are guesses (see the table's and the setter's notes in BUGS.md). */
-CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t owned, game::roles::ISettlerRole *newRole, int id)
+CSettler::CSettler(unsigned x, unsigned y, unsigned typeIndex, uint8_t owned, game::roles::ISettlerRole *newRole, int id)
+    : MovingEntity(id)
 {
-    MovingEntity::Construct(id);
     roleOwned = owned;
     role = newRole;
-    StoreExeVtable(CSETTLER_VTBL);
     stepRemaining = 0;
     pos = game::map::MapPosition::Pack(x, y);
     int width = game::map::Landscape::Get().Size();
@@ -269,28 +260,23 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     const game::RaceKind goalKind = Race();
     int goal = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), goalKind, 1);
     SetGoal(reinterpret_cast<game::tasks::EntityTaskList *>(goal), 1);
-    return this;
 }
 
 /* 0x4535E0 (thiscall, no arguments; ret 0): the destructor body (see CSettler.hpp). The role's slot 2 is called with 1 (the
    scalar deleting destructor of the role class frees the role); then MovingEntity::Destruct runs (0x479CD0, with the
    walker and the element array of the base). */
-void CSettler::Destruct()
+CSettler::~CSettler()
 {
-    StoreExeVtable(CSETTLER_VTBL);
     if (roleOwned != 0 && role != 0)
         role->CallScalarDeleting(1);
     MovingEntity::Destruct();
 }
 
-/* 0x453470 (thiscall, one argument: the flags; ret 4): virtual slot 2 of CSettler's vtable. Destruct, and with bit 0 of the
-   flags the block goes back to the settler pool. Returns the object (eax). */
-CSettler *CSettler::ScalarDeleting(unsigned flags)
+/* 0x471130, the same body as CBuilding::PostEvent: the event is queued */
+uint32_t CSettler::ReceiveEvent(void *event)
 {
-    Destruct();
-    if ((flags & 1) != 0)
-        FreeBlock(this);
-    return this;
+    reinterpret_cast<CBuilding *>(this)->PostEvent(static_cast<const game::tasks::CEntityEvent *>(event));
+    return 0;
 }
 
 /* 0x4536B0 (cdecl, one argument: the block; ret 0): the settler pool's free. It is the same pool discipline as the deco
@@ -306,31 +292,39 @@ void CSettler::FreeBlock(void *block)
 /* the hook entries */
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructFromStream(game::simulation::CSettler *self, msvc6::IStream *stream)
 {
-    game::simulation::CSettler *result = self->ConstructFromStream(*stream);
+    game::simulation::CSettler *result = ::new (self) game::simulation::CSettler(*stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simulation::CSettler *self, unsigned word0C, int id)
 {
-    return self->ConstructForLoad((uint16_t)word0C, id);
+    return ::new (self) game::simulation::CSettler(static_cast<uint16_t>(word0C), id);
 }
 
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_Create(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned typeIndex, unsigned owned, game::roles::ISettlerRole *role, int id)
 {
-    return self->Create(x, y, typeIndex, (uint8_t)owned, role, id);
+    return ::new (self) game::simulation::CSettler(x, y, typeIndex, static_cast<uint8_t>(owned), role, id);
 }
 
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_CreateAndPlace(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned subType, unsigned player, unsigned owned, game::roles::ISettlerRole *role, int id)
 {
-    return self->CreateAndPlace(x, y, subType, player, (uint8_t)owned, role, id);
+    return ::new (self) game::simulation::CSettler(x, y, subType, player, static_cast<uint8_t>(owned), role, id);
 }
 
-void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self) { self->Destruct(); }
+void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self)
+{
+    self->CSettler::~CSettler();
+    S4R_NO_TAIL_JUMP();
+}
 
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ScalarDeleting(game::simulation::CSettler *self, unsigned flags)
 {
-    return self->ScalarDeleting(flags);
+    self->CSettler::~CSettler();
+    if ((flags & 1) != 0)
+        game::simulation::CSettler::FreeBlock(self);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 void CC_CDECL S4R_CSettler_FreeBlock(void *block) { game::simulation::CSettler::FreeBlock(block); }
@@ -379,12 +373,12 @@ void CSettler::TakeDamage(int amount)
 
 void CC_THISCALL S4R_CSettler_LogicUpdate(game::simulation::CSettler *self)
 {
-    self->LogicUpdate();
+    self->CSettler::LogicUpdate();
 }
 
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount)
 {
-    self->TakeDamage(amount);
+    self->CSettler::TakeDamage(amount);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -410,7 +404,7 @@ unsigned CSettler::AddHealthCapped(int amount)
 
 unsigned CC_THISCALL S4R_CSettler_AddHealthCapped(game::simulation::CSettler *self, int amount)
 {
-    const unsigned result = self->AddHealthCapped(amount);
+    const unsigned result = self->CSettler::AddHealthCapped(amount);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -487,7 +481,7 @@ int32_t game::simulation::CSettler::ReturnGlobal62A044()
 
 int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *self)
 {
-    const int32_t result = self->ReturnGlobal62A044();
+    const int32_t result = self->CSettler::ReturnGlobal62A044();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -501,7 +495,7 @@ uint8_t game::simulation::CSettler::HealthCap()
 
 int32_t CC_THISCALL S4R_CSettler_HealthCap(game::simulation::CSettler *self)
 {
-    const int32_t result = self->HealthCap();
+    const int32_t result = self->CSettler::HealthCap();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -637,28 +631,28 @@ ObjectFlags CSettler::ReleaseFromWorld()
 
 uint32_t CC_THISCALL S4R_CSettler_RoleSlot24(game::simulation::CSettler *self, int arg)
 {
-    const uint32_t result = self->RoleSlot24(arg);
+    const uint32_t result = self->CSettler::RoleSlot24(arg);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_THISCALL S4R_CSettler_RoleSlot25(game::simulation::CSettler *self, int arg)
 {
-    const uint32_t result = self->RoleSlot25(arg);
+    const uint32_t result = self->CSettler::RoleSlot25(arg);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_THISCALL S4R_CSettler_RoleSlot26(game::simulation::CSettler *self, int arg)
 {
-    const uint32_t result = self->RoleSlot26(arg);
+    const uint32_t result = self->CSettler::RoleSlot26(arg);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_THISCALL S4R_CSettler_RoleSlot14ForSettler(game::simulation::CSettler *self, int arg)
 {
-    const uint32_t result = self->RoleSlot14ForSettler(arg);
+    const uint32_t result = self->CSettler::RoleSlot14ForSettler(arg);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -684,27 +678,27 @@ __attribute__((naked)) uint32_t CC_THISCALL S4R_CSettler_RoleSlot23(game::simula
 
 void CC_THISCALL S4R_CSettler_SetGoal(game::simulation::CSettler *self, game::tasks::EntityTaskList *goal, unsigned word)
 {
-    self->SetGoal(goal, word);
+    self->CSettler::SetGoal(goal, word);
     S4R_NO_TAIL_JUMP();
 }
 
 int32_t CC_THISCALL S4R_CSettler_ReleaseKindFlag(game::simulation::CSettler *self, int roleKind, int value)
 {
-    const int32_t result = self->ReleaseKindFlag(roleKind, value);
+    const int32_t result = self->CSettler::ReleaseKindFlag(roleKind, value);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_THISCALL S4R_CSettler_KindObjectId(game::simulation::CSettler *self, int roleKind)
 {
-    const uint32_t result = self->KindObjectId(roleKind);
+    const uint32_t result = self->CSettler::KindObjectId(roleKind);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 game::simulation::ObjectFlags CC_THISCALL S4R_CSettler_ReleaseFromWorld(game::simulation::CSettler *self)
 {
-    const game::simulation::ObjectFlags result = self->ReleaseFromWorld();
+    const game::simulation::ObjectFlags result = self->CSettler::ReleaseFromWorld();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -938,14 +932,14 @@ uint32_t CSettler::StoreTargetImage(game::simulation::DrawRecord::TargetImage *o
 /* the hook entry of CSettler::Write (0x4538D0, thiscall, one argument; ret 4) */
 void CC_THISCALL S4R_CSettler_Write(game::simulation::CSettler *self, msvc6::OStream *stream)
 {
-    self->Write(*stream);
+    self->CSettler::Write(*stream);
     S4R_NO_TAIL_JUMP();
 }
 
 /* the hook entry of CSettler::FillDrawRecord (0x4540A0, thiscall, no arguments; ret 0) */
 uintptr_t *CC_THISCALL S4R_CSettler_FillDrawRecord(game::simulation::CSettler *self)
 {
-    uintptr_t *result = self->FillDrawRecord();
+    uintptr_t *result = self->CSettler::FillDrawRecord();
     S4R_NO_TAIL_JUMP();
     return result;
 }

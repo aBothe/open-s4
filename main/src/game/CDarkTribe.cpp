@@ -445,9 +445,7 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
     }
 
     /* the AI manager (g_pAI at 0x65F01C): virtual slot 11 (0x2C), thiscall, four arguments: 0x1D, x, y, flag & 0xFF; ret 0x10 */
-    void *ai = game::ai::CAIMain::Current();
-    void **aiVtbl = *reinterpret_cast<void ***>(ai);
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))aiVtbl[0x2C / 4])(ai, 0x1Du, x, y, flag & 0xFFu);
+    return game::ai::CAIMain::Current()->CallEvent(0x1Du, x, y, flag & 0xFFu);
 }
 
 /* 0x00410740: thunk to CDarkTribe::SearchRing (stdcall, ret 0x14) */

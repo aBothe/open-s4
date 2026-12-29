@@ -19,6 +19,7 @@
  * 0x7D8960 clamped to 1..3600 and the draw is the generator's bits 16..22 (one draw). The early exit returns 0x3E8000 when the
  * count is not above zero.
  */
+#include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -43,16 +44,6 @@ CAIAgentDarkTribeMushroomFarms::~CAIAgentDarkTribeMushroomFarms()
 }
 
 /* 0x5113F0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-
-/* the object's kind tests (stdcall: the object first, then the kind; slots 4 and 5) */
-static uint8_t MushroomTestSlot4(void *obj, uint32_t kind)
-{
-    return reinterpret_cast<uint8_t (CC_STDCALL *)(void *, uint32_t)>(VFUNC(obj, 4))(obj, kind);
-}
-static uint8_t MushroomTestSlot5(void *obj, uint32_t kind)
-{
-    return reinterpret_cast<uint8_t (CC_STDCALL *)(void *, uint32_t)>(VFUNC(obj, 5))(obj, kind);
-}
 
 /* 0x505130 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns a time (see the header). */
 uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t budget)
@@ -79,10 +70,10 @@ uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t budget)
             return 0;
     }
 
-    void *obj = owner->part414;
-    if (!MushroomTestSlot4(obj, AI_DT_MUSHROOM_KIND))
+    CAIDarkTribe *const tribe = owner->part414;
+    if (!tribe->Slot4(AI_DT_MUSHROOM_KIND))
         return 0;
-    if (!MushroomTestSlot5(obj, AI_DT_MUSHROOM_KIND))
+    if (!tribe->Slot5(AI_DT_MUSHROOM_KIND))
         return 0;
 
     int32_t G = CAIAgentDarkTribeMushroomFarms::TimeSetting();

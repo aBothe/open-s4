@@ -89,7 +89,7 @@ bool CC_CDECL S4R_LoadMapFile_4022D0(io::CMapFile *f, int32_t size)
      *    the chain tail and the sector flag 0 */
     ::game::map::CTiling *const tiling = ::game::map::CTiling::Current();
     const ::game::map::Landscape land = ::game::map::Landscape::Get();
-    tiling->CallInit(size, land.Cells(), land.CellFlags(), land.TileIds(), land.PassWords(), CWorldManager::ChainTail(), 0);
+    tiling->Init(size, land.Cells(), land.CellFlags(), land.TileIds(), land.PassWords(), CWorldManager::ChainTail(), 0);
 
     return true;
 }

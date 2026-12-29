@@ -86,7 +86,6 @@ using game::tasks::CEntityEvent;
 
 namespace game::simulation {
 
-#define CBUILDING_VTBL        ((void *)0x005C464Cu)     /* CBuilding */
 #define BUILDING_TRACE_FORMAT ("CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)") /* "CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)" */
 
 namespace {
@@ -122,20 +121,19 @@ uint8_t *&ScreenValueCapacityEnd() { return GAME_VAR(uint8_t *, reinterpret_cast
    CWheeler write the same globals in their step); the names are the uses seen here (see CBuilding.hpp). */
 /* The two flags that run the screen-value recording (0x470E50) before the draw: CShip and CCart name them flags A and B. */
 
-/* 0x41EBB0 (thiscall, seven arguments; ret 0x1C): the creation constructor (see CBuilding.hpp). The original's order is kept
-   except for the vtable, which is stored right after the base construct (no virtual call runs in between). The id is passed by
-   address, as the original does: the allocator bytes are its low byte (the value the original passes; not a flag). */
-CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t roleOwnedArg, game::roles::IBuildingRole *roleArg, int id)
+/* 0x41EBB0 (thiscall, seven arguments; ret 0x1C): the creation constructor (see CBuilding.hpp). The original's order is kept.
+   The id is passed by address, as the original does: the allocator bytes are its low byte (the value the original passes;
+   not a flag). */
+CBuilding::CBuilding(int x, int y, int type, int player, uint8_t roleOwnedArg, game::roles::IBuildingRole *roleArg, int id)
+    : IAnimatedEntity(id)
 {
-    ObjectBase::Construct(id);
-    byte24 = 0;
+    animationFrame = 0;
     byte25 = 0;
-    word26 = 0;
+    graphicsJob = 0;
     prevInList = 0;
     nextInList = 0;
     lastStepTick = 0;
-    managerAnswer = -1;
-    StoreExeVtable(CBUILDING_VTBL);
+    logicUpdateSlot = -1;
     /* the event vector's init (the original's helper 0x420490, inlined): the allocator byte is the id's low byte, then zeroed
        pointers. This is the constructor's own write of the allocator object; no generic vector code writes it. */
     events.alloc = (uint8_t)id;
@@ -188,20 +186,18 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
     /* the role's slot 6 with this (no null check, as the original: the caller always passes a role) */
     ((void (CC_THISCALL *)(void *, CBuilding *))VFUNC(role, 6))(role, this);
-    return this;
 }
 
 /* 0x41EFF0 (thiscall, one argument: the stream; ret 4): the load constructor (see CBuilding.hpp). The base load and the list
    load come first, then the vtable, the version (1), three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type (a short,
    the low byte goes to +0x44), and the role: the factory of the second short's byte; the owned flag and the old role are
    handled as the original does (same role: the flag is set when it is not NULL; another role: the old one is freed when owned). */
-CBuilding *CBuilding::ConstructForLoad(msvc6::IStream &stream)
+CBuilding::CBuilding(msvc6::IStream &stream)
+    : IAnimatedEntity(stream)
 {
-    reinterpret_cast<game::simulation::IAnimatedEntity *>(this)->LoadBase(&stream);
     roleOwned = 0;
     role = 0;
     objects.Load(stream);
-    StoreExeVtable(CBUILDING_VTBL);
 
     unsigned version = 0;
     stream >> (&version);
@@ -230,17 +226,13 @@ CBuilding *CBuilding::ConstructForLoad(msvc6::IStream &stream)
     }
     role = newRole;
     AfterLoadStep();
-    return this;
 }
 
-/* 0x41EE60 (thiscall, no arguments; ret 0): the destructor body (see CBuilding.hpp). The vtable becomes CBuilding's; the list at
-   +0x5C is emptied (each node erased, then the head freed); the owned role gets its slot 2 with 1; the CEntityEvent records get
-   their vtable and the vector is freed; then ObjectBase::Destruct. The original's intermediate store of the IAnimatedEntity
-   vtable (0x5C2530) is not repeated: no virtual call can see it. */
-void CBuilding::Destruct()
+/* 0x41EE60 (thiscall, no arguments; ret 0): the destructor body (see CBuilding.hpp). The list at +0x5C is emptied (each node
+   erased, then the head freed) and the owned role gets its slot 2 with 1. The CEntityEvent records and ObjectBase::Destruct
+   follow in ~IAnimatedEntity. */
+CBuilding::~CBuilding()
 {
-    StoreExeVtable(CBUILDING_VTBL);
-
     void *head = objects.sentinel;
     void *node = *(void **)head;
     while (node != head) {
@@ -256,25 +248,11 @@ void CBuilding::Destruct()
 
     if (roleOwned != 0 && role != 0)
         role->CallScalarDeleting(1);
-
-    for (CEntityEvent *record = events.first; record != events.last; record++)
-        ::new (record) CEntityEvent;
-    CALL_OPERATOR_DELETE(events.first);
-    events.first = 0;
-    events.last  = 0;
-    events.end   = 0;
-
-    ObjectBase::Destruct();
 }
 
-/* 0x41EDF0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct, and with bit 0 of
-   the flags the block goes back to the building pool. Returns the object (eax). */
-CBuilding *CBuilding::ScalarDeleting(unsigned flags)
+void CBuilding::operator delete(void *block)
 {
-    Destruct();
-    if ((flags & 1) != 0)
-        CBuildingLists::FreeBlock(this);
-    return this;
+    CBuildingLists::FreeBlock(block);
 }
 
 }
@@ -283,19 +261,27 @@ CBuilding *CBuilding::ScalarDeleting(unsigned flags)
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulation::CBuilding *self, int x, int y, int type, int player,
                                                                  uint8_t roleOwned, game::roles::IBuildingRole *role, int id)
 {
-    return self->Construct(x, y, type, player, roleOwned, role, id);
+    return ::new (self) game::simulation::CBuilding(x, y, type, player, roleOwned, role, id);
 }
 
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream)
 {
-    return self->ConstructForLoad(*(msvc6::IStream *)stream);
+    return ::new (self) game::simulation::CBuilding(*static_cast<msvc6::IStream *>(stream));
 }
 
-void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self) { self->Destruct(); }
+void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self)
+{
+    self->CBuilding::~CBuilding();
+    S4R_NO_TAIL_JUMP();
+}
 
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags)
 {
-    return self->ScalarDeleting(flags);
+    self->CBuilding::~CBuilding();
+    if ((flags & 1) != 0)
+        game::simulation::CBuilding::operator delete(self);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 namespace game::simulation {
@@ -824,7 +810,7 @@ uint32_t CC_THISCALL S4R_CBuilding_CellRecordHighWord(game::simulation::CBuildin
 
 void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self, int32_t value, void *object)
 {
-    self->NotifyListWhere(value, object);
+    self->CBuilding::NotifyListWhere(value, object);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -891,13 +877,12 @@ void game::simulation::CBuilding::RemoveFromWorld()
     if (word46 != 0)
     {
         ObjectBase *const object = game::simulation::CObjectList::Instance()[word46];
-        void **const objectVtbl = static_cast<void **>(object->VtablePointer());
-        reinterpret_cast<void(CC_THISCALL *)(void *, int)>(objectVtbl[0x40 / 4])(object, static_cast<int>(id));
+        object->CallNotifyObjectReleased(static_cast<int>(id));
     }
 
-    /* the object manager (0xA32A2C) unregisters the logic update: the slot is the manager's answer (managerAnswer), the id the word +8 */
+    /* the object manager (0xA32A2C) unregisters the logic update: the slot is the manager's answer (logicUpdateSlot), the id the word +8 */
     game::simulation::CMapObjectMgr *const manager = game::simulation::CMapObjectMgr::Current();
-    manager->UnregisterFromLogicUpdate(managerAnswer, static_cast<int>(id));
+    manager->UnregisterFromLogicUpdate(logicUpdateSlot, static_cast<int>(id));
 
     /* the id leaves the count of its role (0x424A40 on the table at 0x6E4F80, one argument: the id word) */
     game::buildings::CBuildingLists::Instance().Remove(static_cast<uint32_t>(id));
@@ -1178,7 +1163,7 @@ void game::simulation::CBuilding::NotifyIds(int32_t value)
 
 void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int32_t value)
 {
-    self->NotifyIds(value);
+    self->CBuilding::NotifyIds(value);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1223,7 +1208,7 @@ int32_t game::simulation::CBuilding::RoleBaseStep()
 
 int32_t CC_THISCALL S4R_CBuilding_RoleBaseStep(game::simulation::CBuilding *self)
 {
-    const int32_t result = self->RoleBaseStep();
+    const int32_t result = self->CBuilding::RoleBaseStep();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1239,7 +1224,7 @@ int32_t game::simulation::CBuilding::HandleEventInRole(const game::tasks::CEntit
 
 int32_t CC_THISCALL S4R_CBuilding_HandleEventInRole(game::simulation::CBuilding *self, const game::tasks::CEntityEvent *event)
 {
-    const int32_t result = self->HandleEventInRole(event);
+    const int32_t result = self->CBuilding::HandleEventInRole(event);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1266,7 +1251,7 @@ void game::simulation::CBuilding::AppendIdNode(int32_t objectId)
 
 void CC_THISCALL S4R_CBuilding_AppendIdNode(game::simulation::CBuilding *self, int32_t id)
 {
-    self->AppendIdNode(id);
+    self->CBuilding::AppendIdNode(id);
     S4R_NO_TAIL_JUMP();
 }
 

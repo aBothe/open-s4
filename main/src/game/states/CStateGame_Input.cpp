@@ -32,6 +32,7 @@
 #include "game/states/PanelSetting.hpp"
 #include "game/states/SGameOptions.hpp"
 #include "game/states/CStateGame.hpp"
+#include "CLogicRingBuffer.hpp"
 #include "game/states/GameEventType.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
@@ -1032,11 +1033,10 @@ static void LogMouseClick(const char *kind, const CEvn_Event *ev)
 }
 
 
-/* the GUI controller at +0xb0 handles the event types of its range; vfunc 1 = HandleEvent */
+/* the event types of the logic go into the ring at +0xb0 (PutTailEntry, its slot 1) */
 static void ToGuiController(CStateGame *self, const CEvn_Event *ev, unsigned line, const char *msg)
 {
-    void *ctl = *(void **)((char *)self + 0xB0);
-    if (!((bool (CC_THISCALL *)(void *, const CEvn_Event *))VFUNC(ctl, 1))(ctl, ev) &&
+    if (!self->LogicRing()->PutTailEntry(ev) &&
         BBSupportDbgReport(1, "Main\\States\\StateGameII.cpp" /* source file of StateGameII.cpp */, line, msg) == 1)
         __debugbreak();
 }

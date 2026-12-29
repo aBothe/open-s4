@@ -1,4 +1,5 @@
-/* game/CEffects.hpp - CEffects (RTTI CEffects, vtable 0x5D6F74; the table at 0x5D6F60 is the same class's second vtable).
+/* game/CEffects.hpp - CEffects (RTTI CEffects). It derives from IEffects (offset 0, vtable 0x5D6F74), io::ISaveChunkObject
+   (offset 4, vtable 0x5D6F68: load and save) and util::CBBObject (offset 8, vtable 0x5D6F60: the destructor).
    The object holds the effect table: 0x1000 entries of 60 bytes, a 64x64 grid of entry chains, 16 draw rings and the
    per-frame counters. Names are taken from the use in the code; a name marked "guess" has no caller that settles it yet. */
 #ifndef S4R_CEFFECTS_HPP
@@ -7,7 +8,9 @@
 #include "msvc6.h"
 
 #include <stddef.h>
-#include "WrapperTrace.hpp"
+#include "game/IEffects.hpp"
+#include "io/ISaveChunkObject.hpp"
+#include "util/CBBObject.hpp"
 
 namespace io {
 namespace stream {
@@ -17,7 +20,7 @@ class CMemStream;
 
 namespace game {
 
-class CEffects {
+class CEffects final : public IEffects, public io::ISaveChunkObject, public util::CBBObject {
 public:
     /* the draw handler of a kind: the dword at 0x650070 + 4 * kind */
     static uint32_t &DrawHandlerAt(uint32_t kind) { return GAME_VAR(uint32_t, 0x00650070u + 4u * kind); }
@@ -183,32 +186,29 @@ public:
         static uint32_t DirectionCode(float a, float b);
     };
 
-    /* 0x4A3060 (thiscall, no arguments, ret 0): the destructor body of the secondary base. The this of the original is the
-       secondary base (object + 8), not a CEffects at this, so it is static and takes the secondary. See CEffects.cpp. */
-    static void DestroySecondaryBody(void *secondary);
-    /* 0x4A3B40 (thiscall, one argument, ret 4; vtable slot 12 of the 0x5D6F60 table): the frame counter of frame id 'index'
+    /* 0x4A3B40 (thiscall, one argument, ret 4; vtable slot 12 of the 0x5D6F74 table): the frame counter of frame id 'index'
        (the dword at +0x441B8 + 4 * index): the number of live kind-8 entries of that frame. */
-    int32_t ReadFrameCount(int32_t index);
+    int32_t ReadFrameCount(int32_t index) override;
 
-    /* 0x4A3D50 (thiscall, one argument, ret 4; vtable slot 18 of the 0x5D6F60 table): entryValues[index], the dword at
+    /* 0x4A3D50 (thiscall, one argument, ret 4; vtable slot 18 of the 0x5D6F74 table): entryValues[index], the dword at
        +0x401B0 + 4 * index. One value per entry index; its owner is not known yet. */
-    int32_t ReadEntryValue(int32_t index);
+    int32_t ReadEntryValue(int32_t index) override;
 
     /* 0x4A3D30 (thiscall, two arguments, ret 8; vtable slot 19): stores value as entryValues[index], the write side of
        ReadEntryValue. */
-    void WriteEntryValue(int32_t index, int32_t value);
+    void WriteEntryValue(int32_t index, int32_t value) override;
 
     /* 0x4A3CB0 (thiscall, one argument, ret 4; vtable slot 16): for an index 1..0xFFF whose entry is kind 8, the entry's
        direction (+5); otherwise 0. */
-    uint8_t GetEntryDirection(int32_t index);
+    uint8_t GetEntryDirection(int32_t index) override;
 
     /* 0x4A3C10 (thiscall, two arguments, ret 8; vtable slot 14): for an index 1..0xFFF whose entry is kind 8, stores value
        clamped to 10..500 as its scale (partnerOrScale). */
-    void SetEntryScale(int32_t index, int32_t value);
+    void SetEntryScale(int32_t index, int32_t value) override;
 
     /* 0x4A3CE0 (thiscall, two arguments, ret 8; vtable slot 17): for an index 1..0xFFF whose entry is kind 8 with more than
        one direction, and for value >= 0, stores value % directionCount as its direction. */
-    void SetEntryDirection(int32_t index, int32_t value);
+    void SetEntryDirection(int32_t index, int32_t value) override;
 
     /* 0x4A3590 (thiscall, one argument, ret 4): links the entry at index into the chain of its cell (cell = (y >> 4) * 64 +
        (x >> 4), from the entry's x and y). An entry that is kind 0 gets kind 1 and the draw handler of kind 1 (0x650074).
@@ -221,51 +221,51 @@ public:
 
     /* 0x4A3C60 (thiscall, four stack arguments, ret 0x10; eax result; the name is a guess): index 0 gives 0. Else UnlinkEntry,
        Entry::SetTarget of the entry with (targetX, targetY, flag), then LinkEntry. */
-    int32_t RefillEntry(int32_t index, int32_t targetX, int32_t targetY, uint32_t flag);
+    int32_t RefillEntry(int32_t index, int32_t targetX, int32_t targetY, uint32_t flag) override;
 
     /* 0x4A3D60 (thiscall, three stack arguments, ret 0xC; eax result; the name is a guess): 0 for index 0 or >= 0x1000, and
        for a source entry of kind 0 or 0xB. Else the free-list head is unlinked, filled by Entry::FillFromSource (0x4A2DF0)
        from the source with (newId, index, flag), linked again, and the head is the result (0 when the list is empty). */
-    int32_t FillFromFreeHead(uint32_t newId, uint32_t index, uint32_t flag);
+    int32_t FillFromFreeHead(uint32_t newId, uint32_t index, uint32_t flag) override;
 
     /* 0x4A3800 (thiscall, six stack arguments, ret 0x18; eax result; vtable slot 6; the name is a guess): with an empty free
        list the result is addedTicks (a guess from AddTicks below). Else the head is unlinked, filled by the original at 0x4A22C0
        (not rebuilt) with (fillArgument1..fillArgument6, not decoded: passed on unchanged), linked again, and the result is the
        head's lifetime plus addedTicks. */
     int32_t FillFreeHeadSpan(uint32_t fillArgument1, uint32_t fillArgument2, uint32_t fillArgument3, uint32_t addedTicks,
-                             uint32_t fillArgument5, uint32_t fillArgument6);
+                             uint32_t fillArgument5, uint32_t fillArgument6) override;
 
     /* 0x4A3DE0 (thiscall, three stack arguments, ret 0xC; the name is a guess): for an index 1..0xFFF whose entry is kind 0xB,
        stores pairScreenX at screenX and pairScreenY at screenY (the pair of a partnered entry). */
-    void SetPartnerPair(uint32_t index, int32_t pairScreenX, int32_t pairScreenY);
+    void SetPartnerPair(uint32_t index, int32_t pairScreenX, int32_t pairScreenY) override;
 
     /* 0x4A3E20 (thiscall, one stack argument, ret 4): for an index whose entry is kind 0xB and whose partner (partnerOrScale)
        is in 1..0xFFF with a kind other than 0 and 0xB, the entry is unlinked, refilled from the partner by Entry::CopyFrom
        (0x4A2DB0) and linked again. */
-    void RefillFromPartner(uint32_t index);
+    void RefillFromPartner(uint32_t index) override;
 
     /* 0x4A3EA0 (thiscall, one stack argument, ret 4; the name is a guess): for an index whose entry is kind 0xB, returns 1
        when its flag byte (the low byte of targetX) was set and clears it; otherwise 0. */
-    uint8_t TakePartnerFlag(uint32_t index);
+    uint8_t TakePartnerFlag(uint32_t index) override;
 
     /* 0x4A3EE0 (thiscall, no arguments, ret; the name is a guess): walks (s * s + 31) / 32 cells of the grid from the cursor
        sweepCursor (x in the low word, y in the high word; s = map size >> 4). Each cell's chain is searched: an entry whose
        age (the object's tick minus startTick) is at or past its lifetime is unlinked and freed. The cursor is stored at the
        end as (y << 16) + x. */
-    void SweepCellsFromCursor();
+    void SweepCellsFromCursor() override;
 
-    /* 0x4A33B0 (the load; stdcall on the secondary base, see the thunk; ret 8; vtable 0x5D6F60 slot 2): zeroes the table from
+    /* 0x4A33B0 (the load; stdcall on the secondary base, see the thunk; ret 8; vtable 0x5D6F68 slot 0): zeroes the table from
        limits to the end of the cell heads, sets cursorPos and cursorRow to -1, then reads from the stream: the tag 0x93465693,
        the version 1, the entry count 0x1000, the entry size 0x3C, a dword that is not kept, the 0x2100 bytes of cellHead (with
        the 0x100 bytes after it) and the 0x3C000 bytes of the entries; the tag 0x56939346 ends it. Then sweepCursor and sweepTick
        are cleared, the frame counters and the draw record 0x789968 are cleared, and every entry from index 2 on takes its draw
        handler (a kind above 0xB becomes 1 first) and counts its frame. */
-    void Load(io::stream::CMemStream &stream);
+    void CC_STDCALL Load(io::stream::CMemStream &stream) override;
 
-    /* 0x4A34A0 (the save; stdcall on the secondary base, see the thunk; ret 8; vtable 0x5D6F60 slot 3): when sweepTick is below
+    /* 0x4A34A0 (the save; stdcall on the secondary base, see the thunk; ret 8; vtable 0x5D6F68 slot 1): when sweepTick is below
        the clock's tick, SweepEntries runs first. Then the stream gets the tag 0x93465693, the values 1, 0x1000, 0x3C and 0x3C000,
        the 0x2100 bytes of cellHead and the 0x3C000 bytes of the entries, and the tag 0x56939346. */
-    void Save(io::stream::CMemStream &stream);
+    void CC_STDCALL Save(io::stream::CMemStream &stream) override;
 
     /* 0x4A3690 (thiscall, no arguments, ret): the sweep of the entry table. sweepCursor becomes 0, sweepTick the tick, and the
        free-list head 0. Then indices 2..0xFFF: an entry of a non-zero kind whose age is below its lifetime is kept; the
@@ -273,9 +273,9 @@ public:
        list. */
     void SweepEntries();
 
-    /* vtable slot 3 (0x4A33A0, thiscall, no arguments, ret 0): if the owned object at +0x08 is not null, calls its slot 0 (the
-       scalar deleting destructor) with 1. */
-    void ReleaseMember();
+    /* vtable slot 3 (0x4A33A0, thiscall, no arguments, ret 0): deletes the object through its CBBObject base (slot 0 with
+       flags 1). The null test of this is in the thunk. */
+    void ReleaseMember() override;
 
     /* 0x4A3540 (thiscall, one argument, ret 4): puts the entry at index at the head of the free list: its kind is cleared,
        next takes the old head, prev becomes 1 (the sentinel), and the old head's prev becomes index. */
@@ -284,11 +284,11 @@ public:
     /* vtable slot 9 (0x4A39E0, thiscall, one argument, ret 4): ignores index 0, indices >= 0x1000 and free entries. A kind-8
        entry whose frame id is below 0x74 gives up one count of its frame counter (not below 0). Then UnlinkEntry and
        FreeEntry. */
-    void ReleaseEntry(int32_t index);
+    void ReleaseEntry(int32_t index) override;
 
     /* 0x4A30D0 (thiscall, five arguments, ret 0x14; vtable slot 0): the five arguments are clamped to 0..0x3FF and stored at
        limits. The clock's tick is stored at tick; cursorPos and cursorRow become -1 and ringPos 0. */
-    void SetLimits(int32_t firstLimit, int32_t secondLimit, int32_t thirdLimit, int32_t fourthLimit, int32_t fifthLimit);
+    void SetLimits(int32_t firstLimit, int32_t secondLimit, int32_t thirdLimit, int32_t fourthLimit, int32_t fifthLimit) override;
 
     /* 0x4A3180 (thiscall, one argument, ret 4; vtable slot 1): pos >> 4 is the row. When it differs from cursorRow, the 16
        group counts are cleared and the cells of that row from limits[0] (minus 1) to limits[4] (plus 1) are walked. Each
@@ -296,182 +296,136 @@ public:
        sound (soundId) plays when the age is 0; the others are queued in the ring group of their y & 0xF while that group's
        count is below 0x40, else unlinked and freed. Then cursorPos = pos, ringPos = 0, and PopRing (slot 2) runs; its eax (the
        record, or 0) is the result, which GfxEngine reads. */
-    uint32_t UpdateCells(int32_t pos);
+    uint32_t UpdateCells(int32_t pos) override;
 
     /* 0x4A32D0 (thiscall, no argument, ret; vtable slot 2): takes the next entry of the ring group cursorPos & 0xF at ringPos.
        When the position reaches the group's count it returns 0. Otherwise the entry is drawn: a kind-0xB entry first draws
        its partner (when the partner is valid and is neither free nor kind 0xB), then the entry itself through its draw
        handler (ecx = entry, edx = 0x789968, one stack argument: the age). The entry's x and y are copied to 0x789C28 and
        0x789C2C; the result is 0x789968. */
-    __attribute__((noinline)) uint32_t PopRing();
+    __attribute__((noinline)) uint32_t PopRing() override;
     /* vtable slot 2 (thiscall, no arguments; ret 0): PopRing; the slot has this one body, so it is called directly */
     uint32_t CallPopRing()
     {
-        S4R_COUNT_WRAPPER(CEffects_PopRing);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_PopRing))
-            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 2))(this);
         return PopRing();
     }
 
     /* 0x4A3530 (thiscall, one argument, ret 4; eax 0): vtable slot 25; a stub: the argument is not read and the result is 0. */
-    int32_t ReturnZero(int32_t arg);
+    int32_t ReturnZero(int32_t arg) override;
 
     /* 0x4A2E80 (cdecl, no arguments, plain ret): new CEffects. operator new of sizeof(CEffects) (0x44388, 0x5B0242), then the
        original constructor 0x4A2EE0 (thiscall); the result is the constructed object, or null when the allocation fails. */
     static CEffects *Create();
-    /* 0x4A2EE0 (thiscall, no arguments, ret 0; eax result: this): the original constructor. It fills the object (the vtables,
-       the cell heads, the entry free list, the frame counters) and returns it. See CEffects.cpp. */
-    CEffects *Construct();
+    /* 0x4A2EE0 (thiscall): the constructor. It clears the object from the limits on, chains the free entries and gives
+       itself to the graphics engine. */
+    CEffects();
+    /* 0x4A3060 (thiscall on the CBBObject base, object + 8; ret 0) is the body, 0x4A3030 (ret 4) the deleting form: it takes
+       the object back from the graphics engine. */
+    ~CEffects() override;
 
     /* 0x4A3B50 (thiscall, five arguments, ret 0x14; vtable slot 13): index selects the entry. *a is its id. The elapsed time is
        the clock's tick minus startTick (0 before it). When elapsed >= spanOrLevel, *b and *c are targetX and targetY; when
        elapsed <= 0 they are x and y; otherwise both are interpolated from x to targetX and from y to targetY by
        elapsed / span. *d is the direction. */
-    void SampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
+    void SampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d) override;
 
     /* 0x4A3AB0 (thiscall, two arguments, ret 8; vtable slot 11): for index != 0 and a frame below 0x56 of a kind-8 entry: the
        counter of its old frame id falls by one when positive, the counter of the new frame rises by one, the id is stored,
        and frameCount (at least 1) and frameTicks (0) are set from GfxResourceFrames. */
-    void SetEntryFrame(int32_t index, int32_t frame);
+    void SetEntryFrame(int32_t index, int32_t frame) override;
 
     /* 0x4A3A50 (thiscall, three stack arguments, ret 0xC; eax result; vtable slot 10): the head of the free list is taken
        (unlink), filled as a frame (Entry::FillFrame), linked again; the frame counter of frame (when below 0x74) rises by
        one. The result is the index (0 when the free list is empty). */
-    uint32_t AddEntry(uint32_t frame, int32_t x, int32_t y);
+    uint32_t AddEntry(uint32_t frame, int32_t x, int32_t y) override;
 
     /* 0x4A3750 (thiscall, seven stack arguments, ret 0x1C; eax result; vtable slot 4): when x and y are both below the bound
        at 0x6829A8 and the free-list head is not 0, the head is unlinked, filled as a resource (Entry::FillResource), linked
        again, and the result is its lifetime plus tickOffset. Otherwise the result is tickOffset, or 1 when that is 0. */
-    int32_t PlaceResourceEntry(int32_t resource, int32_t soundIdArgument, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag);
+    int32_t PlaceResourceEntry(int32_t resource, int32_t soundIdArgument, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag) override;
 
     /* 0x4A3960 (thiscall, six stack arguments, ret 0x18; eax result; vtable slot 5): when job is not 0 and the free-list head
        is not 0, the head is unlinked, filled as a settler (Entry::FillSettler), linked again, and the result is its lifetime
        plus tickOffset. Otherwise the result is tickOffset. */
-    int32_t PlaceSettlerEntry(int32_t job, int32_t soundIdArgument, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
+    int32_t PlaceSettlerEntry(int32_t job, int32_t soundIdArgument, int32_t x, int32_t y, int32_t record, int32_t tickOffset) override;
 
     /* 0x4A3870 (thiscall, three stack arguments, ret 0xC; eax result; vtable slot 7): a move from the packed point 'from' to
        'to'. The result of PlaceResourceEntry (resource 0x14 at from) is the tick. When the free list is empty that result is
        returned; else the head is unlinked, filled as a move (Entry::FillMove), linked again, and the result is its lifetime
        plus the tick. */
-    int32_t PlaceMoveEntry(uint32_t from, uint32_t to, int32_t tickOffset);
+    int32_t PlaceMoveEntry(uint32_t from, uint32_t to, int32_t tickOffset) override;
 
     /* 0x4A38F0 (thiscall, six stack arguments, ret 0x18; eax result; vtable slot 8): when the free-list head is 0 the last
        argument is the result. Otherwise the head is unlinked, filled with Entry::Fill, linked again, and the result is its
        lifetime plus the last argument. */
-    __attribute__((noinline)) int32_t PlaceEntry(int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset);
+    __attribute__((noinline)) int32_t PlaceEntry(int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset) override;
     /* vtable slot 8 (PlaceEntry; thiscall, six stack arguments, ret 0x18; eax result) */
     int32_t CallPlaceEntry(int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset)
     {
-        S4R_COUNT_WRAPPER(CEffects_PlaceEntry);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_PlaceEntry))
-            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 8))(this, animalType, soundIdArgument, mapX, mapY, directionArgument, tickOffset);
         return PlaceEntry(animalType, soundIdArgument, mapX, mapY, directionArgument, tickOffset);
     }
 
     /* vtable slot 4 (PlaceResourceEntry; thiscall, seven stack arguments, ret 0x1C; eax result) */
     int32_t CallPlaceResourceEntry(int32_t resource, int32_t soundIdArgument, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
     {
-        S4R_COUNT_WRAPPER(CEffects_PlaceResourceEntry);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_PlaceResourceEntry))
-            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 4))(this, resource, soundIdArgument, x, y, tickOffset, frameOverride, flag);
         return PlaceResourceEntry(resource, soundIdArgument, x, y, tickOffset, frameOverride, flag);
     }
 
     /* vtable slot 5 (PlaceSettlerEntry; thiscall, six stack arguments, ret 0x18; eax result) */
     int32_t CallPlaceSettlerEntry(int32_t job, int32_t soundIdArgument, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
     {
-        S4R_COUNT_WRAPPER(CEffects_PlaceSettlerEntry);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_PlaceSettlerEntry))
-            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 5))(this, job, soundIdArgument, x, y, record, tickOffset);
         return PlaceSettlerEntry(job, soundIdArgument, x, y, record, tickOffset);
     }
 
     /* vtable slot 9 (ReleaseEntry; thiscall, one stack argument, ret 4) */
     void CallReleaseEntry(int32_t index)
     {
-        S4R_COUNT_WRAPPER(CEffects_ReleaseEntry);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_ReleaseEntry)) {
-            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(this, 9))(this, index);
-            return;
-        }
         ReleaseEntry(index);
     }
 
     /* vtable slot 10 (AddEntry; thiscall, three stack arguments, ret 0xC; eax result) */
     uint32_t CallAddEntry(uint32_t frame, int32_t x, int32_t y)
     {
-        S4R_COUNT_WRAPPER(CEffects_AddEntry);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_AddEntry))
-            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t)>(VFUNC(this, 10))(this, frame, x, y);
         return AddEntry(frame, x, y);
     }
 
     /* vtable slot 13 (SampleEntry; thiscall, five stack arguments, ret 0x14) */
     void CallSampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d)
     {
-        S4R_COUNT_WRAPPER(CEffects_SampleEntry);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_SampleEntry)) {
-            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, uint32_t *, uint32_t *, uint32_t *, uint32_t *)>(VFUNC(this, 13))(this, index, a, b, c, d);
-            return;
-        }
         SampleEntry(index, a, b, c, d);
     }
 
     /* vtable slot 14 (SetEntryScale; thiscall, two stack arguments, ret 8) */
     void CallSetEntryScale(int32_t index, int32_t value)
     {
-        S4R_COUNT_WRAPPER(CEffects_SetEntryScale);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_SetEntryScale)) {
-            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, int32_t)>(VFUNC(this, 14))(this, index, value);
-            return;
-        }
         SetEntryScale(index, value);
     }
 
     /* vtable slot 15 (RefillEntry; thiscall, four stack arguments, ret 0x10; eax result) */
     int32_t CallRefillEntry(int32_t index, int32_t targetX, int32_t targetY, uint32_t flag)
     {
-        S4R_COUNT_WRAPPER(CEffects_RefillEntry);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_RefillEntry))
-            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t)>(VFUNC(this, 15))(this, index, targetX, targetY, flag);
         return RefillEntry(index, targetX, targetY, flag);
     }
 
     /* vtable slot 20 (FillFromFreeHead; thiscall, three stack arguments, ret 0xC; eax result) */
     int32_t CallFillFromFreeHead(uint32_t newId, uint32_t index, uint32_t flag)
     {
-        S4R_COUNT_WRAPPER(CEffects_FillFromFreeHead);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_FillFromFreeHead))
-            return reinterpret_cast<int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 20))(this, newId, index, flag);
         return FillFromFreeHead(newId, index, flag);
     }
 
     /* vtable slot 21 (SetPartnerPair; thiscall, three stack arguments, ret 0xC) */
     void CallSetPartnerPair(uint32_t index, int32_t pairScreenX, int32_t pairScreenY)
     {
-        S4R_COUNT_WRAPPER(CEffects_SetPartnerPair);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_SetPartnerPair)) {
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t)>(VFUNC(this, 21))(this, index, pairScreenX, pairScreenY);
-            return;
-        }
         SetPartnerPair(index, pairScreenX, pairScreenY);
     }
 
     /* vtable slot 22 (RefillFromPartner; thiscall, one stack argument, ret 4) */
     void CallRefillFromPartner(uint32_t index)
     {
-        S4R_COUNT_WRAPPER(CEffects_RefillFromPartner);
-        if (S4R_WRAPPER_VIRTUAL(CEffects_RefillFromPartner)) {
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 22))(this, index);
-            return;
-        }
         RefillFromPartner(index);
     }
 
     /* ---- the fields of the object (each offset is pinned by a static_assert below) ---- */
-    uint32_t vtable;                            /* +0x00 the vtable pointer (0x5D6F74); not used by the rebuilt code */
-    uint32_t subObjectVtable;                   /* +0x04 a vtable pointer (0x5D6F68, code slots) stored by the constructor; the sub-object it belongs to is a guess */
-    uint32_t ownedObject;                       /* +0x08 an object embedded here; its vtable pointer is this dword (ReleaseMember) */
     int32_t limits[5];                          /* +0x0C .. +0x1C the five limits of SetLimits (0..0x3FF): limits[0] is the lowest
                                                    column (in units of 16 cells), limits[4] the highest; limits[1..3] are not read yet */
     uint32_t tick;                              /* +0x20 the clock's tick as of SetLimits; UpdateCells, PopRing and the sweeps read it as now */
@@ -495,8 +449,6 @@ public:
     uint16_t &FreeListHead() { return entries[1].next; }
 };
 
-static_assert(offsetof(CEffects, vtable) == 0x00, "vtable");
-static_assert(offsetof(CEffects, ownedObject) == 0x08, "ownedObject");
 static_assert(offsetof(CEffects, limits) == 0x0C, "limits");
 static_assert(offsetof(CEffects, tick) == 0x20, "tick");
 static_assert(offsetof(CEffects, cursorPos) == 0x24, "cursorPos");

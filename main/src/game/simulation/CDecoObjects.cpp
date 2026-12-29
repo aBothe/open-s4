@@ -23,7 +23,6 @@
 #include "game/objects/CDecoObject.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CTiling.hpp"
-#include "WrapperTrace.hpp"
 #include "game/CGameType.hpp"
 
 void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block) { game::simulation::CDecoObjects::FreeBlock(block); }
@@ -219,65 +218,25 @@ void ApplyCellBit(int32_t x, int32_t y, uint8_t bit, bool set)
 
 /* the tiling object (the pointer at 0x5F916C, read on every call) gets its virtual slot with (x, y): thiscall, ret 8.
    The slots are CTiling::ExcludeCellRing (3), SetCellBit9 (4), ClearExcludedCellRing (5) and ClearCellBit9 (6). */
-/* the four slots of CTiling taking (x, y) are called directly (each has one body in the family, rebuilt); any other slot
-   keeps the vtable call */
-static void CallTilingExcludeCellRing(game::map::CTiling *tiling, int32_t x, int32_t y)
-{
-    S4R_COUNT_WRAPPER(CTiling_ExcludeCellRing);
-    if (S4R_WRAPPER_VIRTUAL(CTiling_ExcludeCellRing))
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 3))(tiling, x, y);
-    else
-        tiling->ExcludeCellRing(x, y);
-}
-
-static void CallTilingSetCellBit9(game::map::CTiling *tiling, int32_t x, int32_t y)
-{
-    S4R_COUNT_WRAPPER(CTiling_SetCellBit9);
-    if (S4R_WRAPPER_VIRTUAL(CTiling_SetCellBit9))
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 4))(tiling, x, y);
-    else
-        tiling->SetCellBit9(x, y);
-}
-
-static void CallTilingClearExcludedCellRing(game::map::CTiling *tiling, int32_t x, int32_t y)
-{
-    S4R_COUNT_WRAPPER(CTiling_ClearExcludedCellRing);
-    if (S4R_WRAPPER_VIRTUAL(CTiling_ClearExcludedCellRing))
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, x, y);
-    else
-        tiling->ClearExcludedCellRing(x, y);
-}
-
-static void CallTilingClearCellBit9(game::map::CTiling *tiling, int32_t x, int32_t y)
-{
-    S4R_COUNT_WRAPPER(CTiling_ClearCellBit9);
-    if (S4R_WRAPPER_VIRTUAL(CTiling_ClearCellBit9))
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 6))(tiling, x, y);
-    else
-        tiling->ClearCellBit9(x, y);
-}
-
 void CallTilingCell(uint32_t slot, int32_t x, int32_t y)
 {
     game::map::CTiling *tiling = game::map::CTiling::Current();
     switch (slot) {
     case 3:
-        CallTilingExcludeCellRing(tiling, x, y);
+        tiling->ExcludeCellRing(x, y);
         return;
     case 4:
-        CallTilingSetCellBit9(tiling, x, y);
+        tiling->SetCellBit9(x, y);
         return;
     case 5:
-        CallTilingClearExcludedCellRing(tiling, x, y);
+        tiling->ClearExcludedCellRing(x, y);
         return;
     case 6:
-        CallTilingClearCellBit9(tiling, x, y);
+        tiling->ClearCellBit9(x, y);
         return;
-    default:
-        break;
+    default: /* the callers pass the four slots above only */
+        return;
     }
-    typedef void (CC_THISCALL *Fn)(game::map::CTiling *, int32_t, int32_t);
-    reinterpret_cast<Fn>(VFUNC(tiling, slot))(tiling, x, y);
 }
 
 /* the shared body of MarkKindCells (set, ring slot 3, pile slot 4) and ClearKindCells (clear, ring slot 5, pile slot 6) */

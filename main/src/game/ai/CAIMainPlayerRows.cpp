@@ -13,8 +13,6 @@ namespace {
    (the name of the record is not known). The player count is CPlayerManager::NumPlayers(). */
 constexpr uint32_t kStateA = 2;
 constexpr uint32_t kStateB = 3;
-/* slot 7 of the AI manager's vtable (0x1C bytes in): PlayerAdded(int player) */
-constexpr int kPlayerAddedSlot = 7;
 } /* namespace */
 
 /* 0x4E6500 (cdecl, no arguments; ret 0): for players 1..count whose record state is 2 or 3, the AI manager's slot 7
@@ -28,9 +26,7 @@ void CAIMainSelectPlayerRows(void)
         if (*state != kStateA && *state != kStateB)
             continue;
 
-        CAIMain *const ai = CAIMain::Current();
-        void **const vtable = *reinterpret_cast<void ***>(ai);
-        reinterpret_cast<void(CC_THISCALL *)(void *, int32_t)>(vtable[kPlayerAddedSlot])(ai, player);
+        CAIMain::Current()->PlayerAdded(player);
 
         const uint32_t kind = (*state != kStateA) ? 2u : 1u;
         CAIPlayerSlotTable::SelectRow(player, kind);

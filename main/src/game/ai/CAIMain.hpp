@@ -1,7 +1,7 @@
-/* game/ai/CAIMain.hpp - CAIMain (RTTI name, vtable 0x5F6628, interface IAIMain at 0x5F6668): the AI manager of the game.
+/* game/ai/CAIMain.hpp - CAIMain (RTTI name, vtable 0x5F6628, interface IAIMain, IAIMain.hpp): the AI manager of the game.
    The object is the static one at 0x7D8FE0 (the .data initializer of g_pAI, 0x65F01C, holds its address, and the
-   static constructor 0x50ADB0 -> 0x50AE30 sets its vtable). It keeps one AI player object per player (players 1..8, a
-   pointer each; the object's class is players::CAIPlayerAI or a subclass, not rebuilt yet), a bit per player in `flags`, the
+   static constructor 0x50ADB0 -> 0x50AE30 constructs it; the rebuild's initialiser list does it by placement new). It keeps one AI player object per player (players 1..8, a
+   pointer each; a players::CAINormalPlayerAI or CAIDarkTribePlayerAI), a bit per player in `flags`, the
    scheduler at +0x30 (agents::CAIScheduler, an agent with the child list; the list helpers are rebuilt, the ctor and tick are not),
    a sub-object at +0x5C (agents::CAIAgentEvaluation, see SubObject) and the active flag at +4. The same pointer is also used by the event
    code of the eco sector manager and the roles (vtable slot 11). */
@@ -12,18 +12,19 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
+#include "game/ai/IAIMain.hpp"
 #include "game/map/MapPosition.hpp"
 #include "WrapperTrace.hpp"
-
-namespace io::stream {
-class CMemStream;
-}
 
 /* the AI manager object (0x7D8FE0 in the original); a named symbol for the thunk that loads its address */
 extern "C" uint8_t S4R_AIMainStorage[0x88];
 
+namespace game::ai::players {
+class CAIPlayerAI;
+}
+
 namespace game::ai {
-class CAIMain {
+class CAIMain final : public IAIMain {
 public:
     /* the object at 0x7D8FE0 */
     static CAIMain &Instance() { return reinterpret_cast<CAIMain &>(S4R_AIMainStorage); }
@@ -37,60 +38,55 @@ public:
        squad managers); the task forces read the same dwords as their subtype list (CAITaskForce::SetSubtype) */
     static const uint32_t *SquadTypeTable() { return reinterpret_cast<const uint32_t *>(0x005F75C0u); }
 
-    /* the AI manager's own methods; the S4R_ hook entries below are thunks to them */
-    void Load(io::stream::CMemStream &stream);                                             /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
-    void Save(io::stream::CMemStream &stream);                                             /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
-    CAIMain *Construct();                                               /* 0x50AE30, ret 0 */
-    void DtorBody();                                                     /* 0x50ADE0, ret 0 */
-    void Start();                                    /* 0x50AED0 (slot 3): stops, clears the players, starts the parts, sets +4 and +0x80 */
-    void Stop();                                     /* 0x50AF40 (slot 5): when active: removes the players, stops the parts, clears +4 */
-    void Update();                                   /* 0x50AFC0 (vtable slot 6): the tick of the AI */
-    void PlayerAdded(int player);                    /* 0x50B020 (slot 7): an AI player takes over; creates its object if the player has none */
-    void PlayerRemoved(int player);                  /* 0x50B050 (slot 8): a player leaves; deletes its object and clears its bit */
-    void RemoveAllPlayers();                         /* 0x50B0A0 (slot 9): PlayerRemoved for players 1..8 (through slot 8) */
-    __attribute__((noinline)) bool HasPlayer(int player);                      /* 0x50B0C0 (slot 10): active and the player has an AI object */
-    __attribute__((noinline)) bool IsActive();                                 /* 0x50AF30 (slot 4): the active flag at +4 */
-    void CreatePlayer(int player, io::stream::CMemStream *arg);        /* 0x50AF80 (creator, not a slot): makes the object of a player (arg: the load stream or 0) */
-    void Event(int type, game::map::MapPosition a, int b, int c);       /* slot 11 (0x50B0F0, rebuilt): the event call of the GUI and the eco sectors */
+    CAIMain();                                       /* 0x50AE30 (ret 0): the constructor */
+    ~CAIMain();                                      /* 0x50ADE0 (ret 0): destroys the evaluation agent and the scheduler */
 
-    /* the slots above as calls (bodies: Start, PlayerRemoved, HasPlayer and Event). A slot with one body in the family is called
-       directly; the others still go through the vtable. Each is thiscall. */
-    /* the same slot read as a full dword (the Lua callers keep eax as it is): for the callers that do not use the bool */
-    /* vtable slot 4 (IsActive; thiscall, no arguments; bool in al) */
+    /* the vtable slots, in the order of IAIMain; the S4R_ hook entries below are thunks to them */
+    void CC_STDCALL Load(io::stream::CMemStream &stream) override; /* slot 0 (0x50B240, ret 8; CAIMain_Save.cpp) */
+    void CC_STDCALL Save(io::stream::CMemStream &stream) override; /* slot 1 (0x50B320, ret 8; CAIMain_Save.cpp) */
+    __attribute__((naked)) void Slot2() override;    /* slot 2 (0x50AEC0): a tail jump to the scripting object's slot 0 */
+    void Start() override;                           /* slot 3 (0x50AED0): stops, clears the players, starts the parts, sets +4 and +0x80 */
+    __attribute__((noinline)) bool IsActive() override; /* slot 4 (0x50AF30): the active flag at +4 */
+    void Stop() override;                            /* slot 5 (0x50AF40): when active: removes the players, stops the parts, clears +4 */
+    void Update() override;                          /* slot 6 (0x50AFC0): the tick of the AI */
+    void PlayerAdded(int player) override;           /* slot 7 (0x50B020): an AI player takes over; creates its object if the player has none */
+    void PlayerRemoved(int player) override;         /* slot 8 (0x50B050): a player leaves; deletes its object and clears its bit */
+    void RemoveAllPlayers() override;                /* slot 9 (0x50B0A0): PlayerRemoved for players 1..8 */
+    __attribute__((noinline)) bool HasPlayer(int player) override; /* slot 10 (0x50B0C0): active and the player has an AI object */
+    void Event(int type, game::map::MapPosition a, int b, int c) override; /* slot 11 (0x50B0F0): the event call of the GUI and the eco sectors */
+    /* slot 12 (0x50B3C0, ret 4): forwards word 11 (+0x2C) of the record of player p to 0x5096A0 (cdecl, player and value).
+     * The record is the dword at 0x805F50 + p * 0x17C (AIConstants.hpp). */
+    __attribute__((noinline)) void ForwardPlayerRecordField(int player) override;
+    void *ObjectForKind(int kind) override;          /* slot 13 (0x50B3F0): GlobalForKind */
+    void NoOpSlot14(int arg) override;               /* slot 14 (0x50B470, ret 4): a no-op with one argument */
+
+    /* 0x50AF80 (creator, not a slot): makes the object of a player (arg: the load stream or 0) */
+    void CreatePlayer(int player, io::stream::CMemStream *arg);        /* 0x50AF80 (creator, not a slot): makes the object of a player (arg: the load stream or 0) */
+
+    /* the slots above under the names the callers outside use; the class is final, so each is a direct call */
     bool CallIsActive()
     {
         S4R_COUNT_WRAPPER(CAIMain_IsActive);
-        if (S4R_WRAPPER_VIRTUAL(CAIMain_IsActive))
-            return reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this);
         return IsActive();
     }
-    /* vtable slot 10 (HasPlayer; thiscall, one stack argument; bool in al) */
     bool CallHasPlayer(int player)
     {
         S4R_COUNT_WRAPPER(CAIMain_HasPlayer);
-        if (S4R_WRAPPER_VIRTUAL(CAIMain_HasPlayer))
-            return reinterpret_cast<bool (CC_THISCALL *)(void *, int)>(VFUNC(this, 10))(this, player);
         return HasPlayer(player);
     }
-    uint32_t CallHasPlayerWord(int player) {
-        return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int)>(VFUNC(this, 10))(this, player);
+    /* HasPlayer as a full dword (the original's eax is 0 or 1): the Lua callers keep it */
+    uint32_t CallHasPlayerWord(int player) { return HasPlayer(player) ? 1u : 0u; }
+    /* slot 11 for callers that keep eax; the slot has no result, so 0 */
+    uint32_t CallEvent(uint32_t type, int32_t a, int32_t b, int32_t c)
+    {
+        Event(static_cast<int>(type), a, b, c);
+        return 0;
     }
-    /* vtable slot 11 (Event; four stack arguments, ret 0x10; the callers read a dword result) */
-    uint32_t CallEvent(uint32_t type, int32_t a, int32_t b, int32_t c) {
-        return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 11))(this, type, a, b, c);
-    }
-    /* vtable slot 12 (ForwardPlayerRecordField; thiscall, one stack argument (the player); ret 4; the body does not use this) */
     void CallForwardPlayerRecordField(uint32_t player)
     {
         S4R_COUNT_WRAPPER(CAIMain_ForwardPlayerRecordField);
-        if (S4R_WRAPPER_VIRTUAL(CAIMain_ForwardPlayerRecordField))
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 12))(this, player);
-        else
-            ForwardPlayerRecordField(static_cast<int>(player));
+        ForwardPlayerRecordField(static_cast<int>(player));
     }
-    /* slot 12 (0x50B3C0, ret 4): forwards word 11 (+0x2C) of the record of player p to 0x5096A0 (cdecl, player and value).
-     * The record is the dword at 0x805F50 + p * 0x17C (AIConstants.hpp). Static: it does not use this. */
-    __attribute__((noinline)) static void ForwardPlayerRecordField(int player);
     /* 0x5096A0 (cdecl, two arguments: the player, the value; ret 0): adds the value to the counter of the player through the
      * original 0x4B7760 (the counter table at 0x7D1B68, 144 bytes a player, obfuscated field at +4; the layout is not named yet).
      * Callers: ForwardPlayerRecordField and the dark tribe tick. Static: it does not use this. */
@@ -132,11 +128,9 @@ public:
      * for the player, it is the kind of the player's slot (CAIPlayerSlotTable::Instance().slots[player].kind); otherwise 0.
      * Callers: SearchCandidate (IBuildingRole) and the statistic of a player (CStatistic). Static. */
     static int32_t AiPlayerValue(int player);
-    /* slot 13 (0x50B3F0, ret 4): the static object of a kind code: kind 0x1D gives 0x7D8FA8, 0x20 gives 0x7D8F98, 0x34 gives
+    /* the body of slot 13 (0x50B3F0): the static object of a kind code: kind 0x1D gives 0x7D8FA8, 0x20 gives 0x7D8F98, 0x34 gives
      * 0x7D8968, 0x35 gives 0x7D8FC8, 0x36 gives 0x7D8FB8, every other kind gives null. Static. */
     static void *GlobalForKind(int kind);
-    /* slot 14 (0x50B470, ret 4): a no-op with one argument. Static. */
-    static void NoOpSlot14(int arg);
     /* 0x5085C0 (cdecl, no arguments, ret 0): the reset half of the part 0x508590 starts; clears the map width (0x7D8948),
        the AI random generator pointer (0x7D894C) and the game tick (0x7D8950). Called by Stop. */
     static void StopPartGlobals();
@@ -148,11 +142,10 @@ public:
        the game clock object (the object at 0xA32A04, game::CGameClock::Tick). Called first by Update. Static. */
     static void SetTickValue();
 
-    const void *vtable;                              /* +0x00: 0x5F6628 (set by the constructor) */
     uint8_t     active;                              /* +0x04: the manager is running (set by Start, cleared by Stop) */
     uint8_t     pad[3];
     uint32_t    flags;                               /* +0x08: bit p set = player p has an AI object (cleared by PlayerRemoved) */
-    void       *players[9];                          /* +0x0C: the AI object of player p at index p (index 0 unused, 1..8) */
+    players::CAIPlayerAI *players[9];                /* +0x0C: the AI object of player p at index p (index 0 unused, 1..8) */
     uint8_t     scheduler[0x2C];                     /* +0x30: the scheduler (CAIScheduler.hpp, 0x2C bytes; typed by Scheduler()) */
 
     /* the scheduler object: a CAIScheduler (its list helpers are rebuilt; the byte array keeps CAIMain standard-layout) */
@@ -160,17 +153,16 @@ public:
     /* +0x5C: the evaluation sub-object, a CAIAgentEvaluation (CAIAgentEvaluation.hpp, 0x2C bytes: its CAIAgent part,
        then its index at +0x80 and its entries pointer at +0x84). Its index is the dword that Start sets to 1 (the
        original's "started" is this field; see BUGS.md row 108). */
-    agents::CAIAgentEvaluation evaluation;
+    union { agents::CAIAgentEvaluation evaluation; }; /* built and destroyed by the constructor and destructor */
 
     /* the sub-object as its CAIAgent base (the scheduler's Init and the base's body take an agent) */
     agents::CAIAgent *SubObject() { return &evaluation; }
 };
 }
 
-/* the evaluation member derives from CAIAgent, so CAIMain is not standard-layout: offsetof is used on purpose here */
+/* CAIMain is polymorphic, so offsetof is used on purpose here */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(game::ai::CAIMain, vtable) == 0x00, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, active) == 0x04, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, flags) == 0x08, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, players) == 0x0C, "CAIMain layout");
@@ -214,6 +206,6 @@ int32_t CC_CDECL S4R_CAIMain_AiPlayerValue(int32_t player);                     
 void CC_STDCALL S4R_CAIMain_Load(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
 void CC_STDCALL S4R_CAIMain_Save(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
 
-static_assert(sizeof(game::ai::CAIMain) <= sizeof S4R_AIMainStorage, "CAIMain storage");
+static_assert(sizeof(game::ai::CAIMain) == sizeof S4R_AIMainStorage, "CAIMain size");
 
 #endif

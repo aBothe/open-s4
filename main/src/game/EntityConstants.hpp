@@ -8,8 +8,6 @@
 #include "msvc6.h"
 #include "engine/bbsupport/CBBException.hpp"
 
-/* the intermediate vtable of the entity's IAnimatedEntity part (stored by the base load and by the destructors) */
-#define ANIMATED_ENTITY_VTBL          ((void *)0x005C2530u)
 /* the exception of an entity save with a bad version (CS4InvalidMapException): its vtable and its throw info */
 #define INVALID_MAP_EXCEPTION_VTBL    ((void *)0x005C1B88u)
 /* 0x5B0280 (stdcall, the exception object and the throw info; does not return): _CxxThrowException */

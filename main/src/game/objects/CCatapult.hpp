@@ -25,7 +25,7 @@ public:
     void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x463940 */
     void ClearSelectionMarks() override;                           /* 3: 0x463910 */
     DrawRecord *UpdateImage() override;                            /* 5: 0x463B00 */
-    void VirtualHandleEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x463E20 */
+    void ReactToEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x463E20 */
     void VirtualSlot31(uint32_t argument) override;                /* 31: 0x463DD0 */
     void VirtualSlot33(uint32_t first, uint32_t second) override;  /* 33: 0x463DF0 */
     void VirtualSlot34(uint32_t first, uint32_t second) override;  /* 34: 0x463DE0 */

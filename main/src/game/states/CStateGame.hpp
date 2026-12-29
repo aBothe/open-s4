@@ -17,6 +17,8 @@
    rebuilt code only reads it in CStateGame::HandleEvent (not checked against every sender in the original). */
 #define EVENT_GAME_RESULT 0x37
 
+class CLogicRingBuffer;
+
 namespace game::states::game {
 /* The running game (state factory 0x4C4850, vtable 0x5D8FB0). Still original except the function that
  * ends the game (CStateGame_Run.cpp), the constructor (Construct) and the factory (Create, CStateGame_Create.cpp); the members are
@@ -140,6 +142,8 @@ public:
     bool    EmptyReturnsFalse(int unused);
     void    SendOrder(int type, unsigned a, unsigned b, int player, int c18, int c1c); /* 0x4c65c0 (ret 0x18) */
     static bool ScreenToMinimap(const int *pt, int *out); /* 0x4c6690 (ret 8) */
+    /* the ring of the logic events (+0xB0), built by InitGameRun and deleted with the game */
+    CLogicRingBuffer *&LogicRing() { return *reinterpret_cast<CLogicRingBuffer **>((char *)this + 0xB0); }
     void    *Session20() { return (char *)this + 0x20; }       /* object tested by 0x5839F0 */
     int     &ResultTeam() { return *(int *)((char *)this + 0x58); } /* compared with the local player's team */
     uint8_t &EndRequested() { return *((uint8_t *)this + 0xDB); } /* set by HandleEvent on event 0x17 */

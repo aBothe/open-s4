@@ -807,7 +807,7 @@ namespace game::simulation {
 int CTransportShip::SaveClassId() { return static_cast<int>(ReadGlobal62C30C()); }
 void CTransportShip::WriteSaveRecord(msvc6::OStream &stream) { CTransportShip::Write(stream); }
 DrawRecord *CTransportShip::UpdateImage() { return CTransportShip::StepAndDraw(); }
-void CTransportShip::VirtualHandleEvent(game::tasks::CEntityEvent *event) { CTransportShip::HandleEvent(event); }
+void CTransportShip::ReactToEvent(game::tasks::CEntityEvent *event) { CTransportShip::HandleEvent(event); }
 void CTransportShip::VirtualStepWalk() { CTransportShip::StepTimerAndWalker(); }
 void CTransportShip::VirtualSlot37(uint32_t argument) { SendCargoEvent(static_cast<uint8_t>(argument) != 0); }
 void CTransportShip::VirtualApplyCurrentRecord() { ApplyCurrentRecordAndCopyKind(); }

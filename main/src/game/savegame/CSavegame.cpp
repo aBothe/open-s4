@@ -65,6 +65,8 @@
 #include "game/states/CStateEndStatistic.hpp"
 #include "CRandomMaps.hpp"
 #include "game/states/CStateGame.hpp"
+#include "CFutureEvents.hpp"
+#include "game/CEffects.hpp"
 #include "UnwindGuard.hpp"
 #include "CInputProcessor.hpp"
 #include "game/savegame/SaveHeader.hpp"
@@ -107,9 +109,10 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.SaveCurrent();
     w.WriteSection("WORLD", 0);
     w.SaveWorld();
-    w.WriteObject(0x8E, 0, *(void **)(reinterpret_cast<char *>(game::simulation::CLogic::Current()) + 0x20), "FUTUREEVENTS", 0);
-    char *effects = *(char **)(reinterpret_cast<char *>(game::simulation::CLogic::Current()) + 0x24);
-    w.WriteObject(0x8F, 0, effects ? effects + 4 : NULL, "EFFECTS", 0);
+    io::ISaveChunkObject *const futureEvents = game::simulation::CLogic::Current()->futureEvents;
+    w.WriteObject(0x8E, 0, futureEvents, "FUTUREEVENTS", 0);
+    io::ISaveChunkObject *const effects = game::simulation::CLogic::Current()->effects; /* null stays null */
+    w.WriteObject(0x8F, 0, effects, "EFFECTS", 0);
     w.WriteObject(0x96, 0, game::ai::CAIMain::Current(), "AI", 0);
     w.WriteSection("ES", 0);
     w.SaveEcoSectors(&game::ecosector::CEcoSectorManager::Instance());
@@ -255,10 +258,7 @@ static void __attribute__((noinline)) TryReadTraderChunk(io::CMapFile *f)
 static void CallAIMainStart(game::ai::CAIMain *ai)
 {
     S4R_COUNT_WRAPPER(CAIMain_Start);
-    if (S4R_WRAPPER_VIRTUAL(CAIMain_Start))
-        ((void (CC_THISCALL *)(void *))VFUNC(ai, 3))(ai);
-    else
-        ai->Start();
+    ai->Start();
 }
 
 /* the body of the try block */
@@ -310,10 +310,10 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     BBSupportTracePrintF(1, "\tLoad VehicleMgr\t\tok");
     S4R_FlyingEntityBuckets_Load(&game::simulation::FlyingEntityBuckets::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad FlyingMgr\t\tok");
-    f->ReadChunk(0x8E, 0, game::simulation::CLogic::Current()->futureEvents, 1);
+    f->ReadChunk(0x8E, 0, static_cast<io::ISaveChunkObject *>(game::simulation::CLogic::Current()->futureEvents), 1);
     BBSupportTracePrintF(1, "\tLoad FUTURE_EVENTS\t\tok");
-    char *const effects = reinterpret_cast<char *>(game::simulation::CLogic::Current()->effects);
-    f->ReadChunk(0x8F, 0, effects ? effects + 4 : nullptr, 1); /* the effects' second base */
+    io::ISaveChunkObject *const effects = game::simulation::CLogic::Current()->effects; /* null stays null */
+    f->ReadChunk(0x8F, 0, effects, 1);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_EFFECTS\t\tok");
     S4R_CDecoObjects_Load(&::game::simulation::CDecoObjects::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad DecoObjMgr\t\tok");

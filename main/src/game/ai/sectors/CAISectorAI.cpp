@@ -17,8 +17,8 @@
  */
 
 /*
- * CAISectorAI.cpp - the AI of one sector (CAISectorAI.hpp). Rebuilt: Load and Save. The stream is called through its vtable
- * as stdcall with the stream first:
+ * CAISectorAI.cpp - the AI of one sector (CAISectorAI.hpp). The stream is a io::stream::CMemStream.
+ * Its vtable as the original calls it:
  *   vtable +0x00  read bytes (stream, pointer, size)
  *   vtable +0x04  check a dword with two arguments (stream, a, b); returns the value
  *   vtable +0x08  read a dword (stream)
@@ -26,9 +26,6 @@
  *   vtable +0x10  write bytes (stream, pointer, size)
  *   vtable +0x14  write a dword (stream, value)
  *   vtable +0x18  write a tag (stream, tag)
- * The embedded sub-objects and the items are called through their own vtables: the sub-object at +0x08 with its own address
- * only (slot 0 for Load, slot 1 for Save), the item and the sub-object at +0x5C with the stream (slot 0 for Load, slot 1 for
- * Save).
  */
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "s4.h"
@@ -46,17 +43,6 @@ const uint32_t kTagVersion2 = 0xA5920002;
 const uint32_t kTagEnd = 0xA5920001;
 const uint32_t kItemCount = 0xF;
 
-typedef void (CC_STDCALL *ObjectFn)(void *object);
-typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
-
-/* the vtable entry at byteOffset of obj (obj's first dword is its vtable pointer) */
-template <typename Fn>
-Fn VtableSlot(void *obj, uint32_t byteOffset)
-{
-    void **vtable = *reinterpret_cast<void ***>(obj);
-    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
-}
-
 } /* namespace */
 
 namespace game::ai::sectors {
@@ -70,8 +56,7 @@ void CAISectorAI::Load(io::stream::CMemStream &stream)
     stream.ReadIndex(1, 1);
     stream.ReadDwordExpect(kTagVersion2);
 
-    void *sub08 = reinterpret_cast<char *>(this) + 0x08;
-    VtableSlot<PartStreamFn>(sub08, 0)(sub08, &stream);
+    this->events.Load(stream);
 
     const int32_t count = static_cast<int32_t>(stream.ReadIndex(0, kItemCount));
     for (int32_t i = 0; i < count; ++i) {
@@ -97,8 +82,7 @@ void CAISectorAI::Save(io::stream::CMemStream &stream)
     stream << 1;
     stream.WriteTag(kTagVersion2);
 
-    void *sub08 = reinterpret_cast<char *>(this) + 0x08;
-    VtableSlot<PartStreamFn>(sub08, 4)(sub08, &stream);
+    this->events.Save(stream);
 
     stream << kItemCount;
     for (uint32_t i = 0; i < kItemCount; ++i) {
@@ -135,11 +119,10 @@ void CAISectorAI::Slot2(uint32_t unusedArg1, uint32_t unusedArg2, uint32_t unuse
 /* 0x5104E0 (ret 0xC): slot 3. Returns 0; the arguments are not read. */
 namespace game::ai::sectors {
 
-/* 0x5104F0 (thiscall, no arguments; ret 0): the base body (see the header). The group's destructor body (0x514CC0) runs before
-   the free of the event queue's block, as the listing does. */
-void CAISectorAI::DtorBody()
+/* 0x5104F0 (thiscall, no arguments; ret 0): the destructor's body (see the header). The group's destructor body (0x514CC0)
+   runs before the free of the event queue's block, as the listing does. */
+CAISectorAI::~CAISectorAI()
 {
-    vptr = 0x005F7060u;
     group.DtorBody();
     game_delete(events.items.first);
     events.items.first = nullptr;
@@ -147,16 +130,12 @@ void CAISectorAI::DtorBody()
     events.items.end = nullptr;
 }
 
-/* 0x5101B0 (slot 4, ret 4): scalar deleting destructor. Runs the base body 0x5104F0, then frees the object when bit 0 is set */
-CAISectorAI *CAISectorAI::ScalarDtor(uint32_t flags)
+/* 0x510410 (slot 0, ret 4): deletes the object (vtable slot 4 with flag 1); the hook thunk tests for null as the original does */
+void CAISectorAI::Release()
 {
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
+    delete this;
 }
 
-/* 0x510410 (slot 0, ret 4): the deleting helper. If the pointer argument is not null, calls its vtable slot 4 with flag 1 */
 /* 0x510460 (thiscall, two stack arguments; ret 8): see the header */
 void CAISectorAI::NotifyItem(uint32_t id, uint32_t value)
 {
@@ -180,12 +159,6 @@ void CAISectorAI::NotifyItemOfKind(uint32_t id)
     NotifyItem(id, ObjectKindNibble(id));
 }
 
-void CAISectorAI::Slot0(void *p)
-{
-    if (p)
-        reinterpret_cast<void(CC_THISCALL *)(void *, int32_t)>(VFUNC(p, 4))(p, 1);
-}
-
 uint32_t CAISectorAI::Slot3(uint32_t a, uint32_t b, uint32_t c)
 {
     (void)a;
@@ -199,19 +172,21 @@ uint32_t CAISectorAI::Slot3(uint32_t a, uint32_t b, uint32_t c)
 /* 0x5101D0: thunk to CAISectorAI::Load */
 void CC_STDCALL S4R_CAISectorAI_Load(CAISectorAI *self, io::stream::CMemStream *stream)
 {
-    self->Load(*stream);
+    self->CAISectorAI::Load(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x510270: thunk to CAISectorAI::Save */
 void CC_STDCALL S4R_CAISectorAI_Save(CAISectorAI *self, io::stream::CMemStream *stream)
 {
-    self->Save(*stream);
+    self->CAISectorAI::Save(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x5104B0 (slot 10): the stub returns false (xor al, al; ret 4); the argument is not read */
-bool CAISectorAI::Slot10(uint32_t a)
+bool CAISectorAI::Slot10(const uint32_t *record)
 {
-    (void)a;
+    (void)record;
     return false;
 }
 
@@ -221,7 +196,7 @@ void CAISectorAI::DrainEvents()
 {
     void *item = events.Pop(1);
     while (item != nullptr) {
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, item);
+        Slot10(static_cast<const uint32_t *>(item));
         item = events.Pop(1);
     }
 }
@@ -268,7 +243,7 @@ void CAISectorAI::ResolvePosition()
     sectorNumber = S4R_AIMapCell_RecordLow(cell);
 }
 
-/* 0x5104B0: thunk to CAISectorAI::Slot10 */
+/* 0x510460: thunk to CAISectorAI::NotifyItem */
 void CC_THISCALL S4R_CAISectorAI_NotifyItem(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t value)
 {
     self->NotifyItem(id, value);
@@ -281,9 +256,11 @@ void CC_THISCALL S4R_CAISectorAI_NotifyItemOfKind(game::ai::sectors::CAISectorAI
     S4R_NO_TAIL_JUMP();
 }
 
-bool CC_THISCALL S4R_CAISectorAI_Slot10(CAISectorAI *self, uint32_t a)
+bool CC_THISCALL S4R_CAISectorAI_Slot10(CAISectorAI *self, const uint32_t *record)
 {
-    return self->Slot10(a);
+    const bool result = self->CAISectorAI::Slot10(record);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x510480: thunk to CAISectorAI::DrainEvents (thiscall, ret 0) */
@@ -303,26 +280,33 @@ void CC_THISCALL S4R_CAISectorAI_ReleaseEmptyTaskForces(CAISectorAI *self, uint3
 /* 0x5104C0: thunk to CAISectorAI::Slot2 */
 void CC_THISCALL S4R_CAISectorAI_Slot2(CAISectorAI *self, uint32_t unusedArg1, uint32_t unusedArg2, uint32_t unusedArg3, uint32_t unusedArg4, uint32_t *out)
 {
-    self->Slot2(unusedArg1, unusedArg2, unusedArg3, unusedArg4, out);
+    self->CAISectorAI::Slot2(unusedArg1, unusedArg2, unusedArg3, unusedArg4, out);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x5104E0: thunk to CAISectorAI::Slot3 */
 uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(CAISectorAI *self, uint32_t a, uint32_t b, uint32_t c)
 {
-    return self->Slot3(a, b, c);
+    const uint32_t result = self->CAISectorAI::Slot3(a, b, c);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
-/* 0x510410: thunk to CAISectorAI::Slot0 */
+/* 0x510410: thunk to CAISectorAI::Release; a null object is left alone */
 void CC_STDCALL S4R_CAISectorAI_Slot0(void *p)
 {
-    CAISectorAI::Slot0(p);
+    if (p != nullptr)
+        static_cast<CAISectorAI *>(p)->CAISectorAI::Release();
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x5101B0: thunk to CAISectorAI::ScalarDtor */
+/* 0x5101B0: the deleting destructor: the body, then the block is freed when bit 0 of flags is set */
 CAISectorAI * CC_THISCALL S4R_CAISectorAI_ScalarDtor(CAISectorAI *self, uint32_t flags)
 {
-    return self->ScalarDtor(flags);
+    self->CAISectorAI::~CAISectorAI();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }
 
 /* 0x510740: thunk to CAISectorAI::ResolvePosition (thiscall, no arguments; ret 0) */
@@ -334,14 +318,12 @@ void CC_THISCALL S4R_CAISectorAI_ResolvePosition(CAISectorAI *self)
 
 namespace game::ai::sectors {
 
-/* 0x510130: the base constructor (thiscall, one stack argument; ret 4; returns this) */
-CAISectorAI *CAISectorAI::Construct(uint8_t *secondary)
+/* 0x510130: the base constructor (thiscall, one stack argument; ret 4; returns this). Its only callers are the two derived
+   constructors, so it needs no hook. */
+CAISectorAI::CAISectorAI(uint8_t *secondary)
+    : player(secondary), group(*reinterpret_cast<const uint32_t *>(secondary + 0xC))
 {
-    vptr = 0x005F7090u;
-    player = secondary;
     events.Construct();
-    group.Construct(PlayerIndex());
-    vptr = 0x005F7060u;
     for (taskforce::CAITaskForce *&item : items)
         item = nullptr;
     word0E8 = 0;
@@ -352,22 +334,13 @@ CAISectorAI *CAISectorAI::Construct(uint8_t *secondary)
     posY = 0;
     cell = 0;
     sectorNumber = 0;
-    return this;
 }
 
 } /* namespace game::ai::sectors */
 
-/* 0x510130: thunk to CAISectorAI::Construct (thiscall, one stack argument; ret 4; returns this) */
-CAISectorAI *CC_THISCALL S4R_CAISectorAI_Construct(CAISectorAI *self, uint8_t *secondary)
-{
-    CAISectorAI *const result = self->Construct(secondary);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x5104F0: thunk to CAISectorAI::DtorBody (thiscall, no arguments; ret 0) */
+/* 0x5104F0: thunk to CAISectorAI::~CAISectorAI (thiscall, no arguments; ret 0) */
 void CC_THISCALL S4R_CAISectorAI_DtorBody(CAISectorAI *self)
 {
-    self->DtorBody();
+    self->CAISectorAI::~CAISectorAI();
     S4R_NO_TAIL_JUMP();
 }

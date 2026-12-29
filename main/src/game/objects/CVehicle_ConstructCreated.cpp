@@ -17,7 +17,6 @@
 namespace {
 
 /* the vtable of CVehicle (0x5CA9AC) */
-const uintptr_t kVehicleVtable = 0x005CA9ACu;
 /* the offset of the shared game random (util::CRandom) in the clock object at 0xA32A04 */
 constexpr uintptr_t kClockRandomOffset = 0x4Cu;
 
@@ -146,7 +145,6 @@ game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_ConstructCreated(game::simu
 {
     /* a base constructor: the derived constructors are C++ now, so only the hook reaches this; it keeps the binary's vtable */
     self->MovingEntity::Construct(static_cast<int>(id));
-    self->StoreExeVtable(kVehicleVtable);
     self->InitialiseCreated(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP();
     return self;

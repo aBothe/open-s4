@@ -1,6 +1,6 @@
-/* game/objects/IFlyingEntity.hpp - the flying entity's part of its object (the interface IFlyingEntity, RTTI vtable 0x5CB9BC; a guess
-   for the layout of the fields below, named after their use). The object is the one whose kind (+0x0A) is FlyingEntity (see
-   FlyingEntityOfId). Only the fields and the method used by the rebuilt code are here. */
+/* game/objects/IFlyingEntity.hpp - the flying entity's part of its object (the interface IFlyingEntity, RTTI, the exe's vtable
+   0x5CB9BC), a C++ class between IAnimatedEntity and CManakopter (a guess for the layout of the fields below, named after their
+   use). The object is the one whose kind (+0x0A) is FlyingEntity (see FlyingEntityOfId). */
 #ifndef S4R_IFLYINGENTITY_HPP
 #define S4R_IFLYINGENTITY_HPP
 
@@ -10,66 +10,59 @@
 #include "game/objects/FlyingPassenger.hpp"
 #include "game/simulation/FlyingPassengerList.hpp"
 #include "game/map/Heading.hpp"
-#include "game/tasks/CEntityEvent.hpp"
+#include "game/objects/IAnimatedEntity.hpp"
+#include "game/objects/ObjectIdList.hpp"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 { class OStream; class IStream; }
 
 namespace game::simulation {
 
-class IFlyingEntity {
+class IFlyingEntity : public IAnimatedEntity {
 public:
-    void     *vtbl;                             /* +0x00: the vptr (0x5C2530 while the base constructor runs, then 0x5CB9BC) */
-    char pad04[0x04];                           /* +0x04 */
-    uint16_t objectId;                          /* +0x08: the object's id (the word ObjectBase::id has; DetachAllObservers reads it) */
-    uint8_t  kind;                              /* +0x0A: the object's kind (ObjectKind::FlyingEntity, 0x40, set by the constructor) */
-    char pad0B[0x14 - 0x0B];                    /* +0x0B */
-    uint32_t objectFlags;                       /* +0x14: the object's flags (ObjectBase::flags; the constructor sets 0x8000) */
-    int pos;                                    /* +0x18: the entity's position, x in the low word and y in the high word (the same
-                                                   layout as the objects' pos) */
-    char pad1C[0x08];                           /* +0x1C */
-    uint8_t field24;                            /* +0x24: zeroed by the constructor (meaning not known) */
-    uint8_t field25;                            /* +0x25: not named yet; DetachAllObservers copies it into the notification record */
-    uint16_t word26;                            /* +0x26: zeroed by the constructor (meaning not known) */
-    uint16_t word28;                            /* +0x28: zeroed by the constructor (meaning not known) */
-    uint16_t word2A;                            /* +0x2A: zeroed by the constructor (meaning not known) */
-    uint32_t field2C;                           /* +0x2C: zeroed by the constructor (meaning not known) */
-    uint32_t field30;                           /* +0x30: -1 after the constructor (meaning not known) */
-    uint8_t  taskRecordsAlloc;                  /* +0x34: the allocator byte of the task record array (the constructor's argument) */
-    char pad35[0x03];                           /* +0x35 */
-    /* the array of 0x18-byte records (each a CEntityEvent); the destructor only stores the vtable
-       and frees the array. Begin, end and the end of the block. */
-    game::tasks::CEntityEvent *taskRecordsBegin;             /* +0x38 */
-    game::tasks::CEntityEvent *taskRecordsEnd;               /* +0x3C */
-    game::tasks::CEntityEvent *taskRecordsCapacity;          /* +0x40 */
+    /* the virtual slots, in the order of the exe's vtable 0x5CB9BC; the others are the base's */
+    void WriteSaveRecord(msvc6::OStream &stream) override { Dump(stream); }  /* 1: 0x46EB10 */
+    void ClearSelectionMarks() override { ObjectBase::ClearSelectionMarks(); } /* 3 */
+    void EntitySlot4() override { DetachAllObservers(); }                    /* 4: 0x46EC80 */
+    void EntitySlot16(int value) override;                                   /* 16: 0x46EC40 */
+    virtual void AddToWalkerList(uint32_t id);                               /* 28: 0x46EC20 */
+    virtual void NotifyWalkers(uint32_t value);                              /* 29: 0x46EC60 */
+    virtual void Slot30(uint32_t value) {}                                   /* 30: 0x46E960, the value is ignored */
+
+    /* IAnimatedEntity holds +0x24 to +0x43 (the events are the task records) */
     uint32_t effectKind;                        /* +0x44: the kind the constructor was given; the effect sender is asked with it */
     uint32_t effectEntry;                       /* +0x48: the entry that the effect sender's CallAddEntry returns for (kind, lo, hi) */
     uint16_t targetX;                           /* +0x4C: the target's x (SetTarget) */
     uint16_t targetY;                           /* +0x4E: the target's y (SetTarget) */
-    uint16_t flags;                             /* +0x50: flags word; AddPassenger clears 0x02, sets 0x04, and sets 0x08 when the
-                                                   three words below are zero */
-    game::map::Heading heading;                      /* +0x52: where it faces (UnloadPassengers: (heading + 3) % 6, the byte signed) */
+    uint16_t flags;                             /* +0x50: the flying flags word (hides ObjectBase::flags, the object flags);
+                                                   AddPassenger clears 0x02, sets 0x04, and sets 0x08 when the three words
+                                                   below are zero */
+    game::map::Heading heading;                 /* +0x52: where it faces (UnloadPassengers: (heading + 3) % 6, the byte signed) */
     char pad53[0x01];                           /* +0x53 */
-    msvc6::MsvcListHead objectIdList54;         /* +0x54: the object id list (WriteObjectIds, 0x47A480); its head sentinel is at +0x58 */
+    msvc6::MsvcListHead objectIdList54;         /* +0x54: the walker list, an ObjectIdList (Walkers); its sentinel is at +0x58 */
     FlyingPassengerList passengers;             /* +0x60: the passenger list (the allocator byte at +0x60, _First at +0x64) */
-    char pad70[0x08];                           /* +0x70 */
+    uint32_t eventValue70;                      /* +0x70: an effect entry of the manakopter (CManakopter) */
+    uint32_t eventValue74;                      /* +0x74: the other one */
     uint32_t field78;                           /* +0x78: tested for zero by AddPassenger (named after the test) */
     uint32_t field7C;                           /* +0x7C */
     uint32_t field80;                           /* +0x80 */
 
-    /* 0x46E880 (thiscall, four stack arguments: id, kind, lo, hi; ret 0x10; eax = this, not read by its caller 0x46F6C0): the base
-       constructor of the flying entity. The object base part is made by 0x4724C0 (not rebuilt, the id). Then the vptr 0x5C2530, the
-       task record array (allocator byte = the id's low byte, three null pointers), the words of +0x24..+0x34 (-1 at +0x30), the list
-       head at +0x54 (the same allocator byte, a self-linked node from operator new 0x5B0242, size 0), the vptr 0x5CB9BC, heading 0,
-       flags 2, the kind (+0x44), the target (lo, hi), the flags 0x8000 and the kind byte 0x40 (FlyingEntity). The event sender's
-       slot 10 with (kind, lo, hi) gives effectEntry. The EH frame of the original guards the construction only: not reproduced. */
-    void ConstructBase(int32_t id, uint32_t kind, uint32_t lo, uint32_t hi);
+    /* the list at +0x54 as the object id list */
+    ObjectIdList &Walkers() { return *reinterpret_cast<ObjectIdList *>(&objectIdList54); }
 
-    /* 0x46EA50 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor, the base of CManakopter. The base
-       record IAnimatedEntity::LoadBase (0x4709C0) runs first; its unwind action is IAnimatedEntity::DestructBody (0x40D8B0). Then the
-       object id list at +0x54 (ObjectIdList::Load, 0x47A340), whose unwind action frees the list (0x41EE10). Then the vptr 0x5CB9BC and
-       the version (a dword): when it is 1, the heading (a short, low byte), the dwords +0x44 and +0x48, the words +0x4C and +0x4E and the
-       short +0x50 are read. Another version returns without reading them and without an exception. */
-    IFlyingEntity *ConstructForLoad(msvc6::IStream &stream);
+    /* the block came from operator new (0x5B0242) */
+    static void operator delete(void *block) { msvc6::OperatorDelete(block); }
+
+    /* 0x46E880 (thiscall, four stack arguments: id, kind, lo, hi; ret 0x10): the creation constructor. ObjectBase::Construct(id),
+       the events (allocator byte = the id's low byte), the words of +0x24..+0x34 (-1 at +0x30), the list head at +0x54 (the same
+       allocator byte, a self-linked node, size 0), heading 0, flags 2, the kind (+0x44), the target (lo, hi), the object flag
+       0x8000 and the kind byte 0x40 (FlyingEntity). The event sender's slot 10 with (kind, lo, hi) gives effectEntry. */
+    IFlyingEntity(int32_t id, uint32_t kind, uint32_t lo, uint32_t hi);
+
+    /* 0x46EA50 (thiscall, one stack argument: the stream; ret 4): the load constructor, the base of CManakopter. The base load
+       (IAnimatedEntity, 0x4709C0), the object id list at +0x54 (ObjectIdList::Load, 0x47A340), then the version (a dword): when
+       it is 1, the heading (a short, low byte), the dwords +0x44 and +0x48, the words +0x4C and +0x4E and the short +0x50.
+       Another version returns without reading them and without an exception. */
+    explicit IFlyingEntity(msvc6::IStream &stream);
 
     /* 0x470230 (thiscall, one stack argument: the settler's id; ret 4; returns bool): takes the settler on board. The id must be a
        settler (kind 1) that is not yet taken (field14 flag 0x4000000 clear). It is added to the passenger list unless it is listed
@@ -85,14 +78,10 @@ public:
     /* 0x46EC00 (thiscall, two stack arguments: x and y, the low words; ret 8): the flags word gets 1, the target words are set,
        and the object is registered for the logic update (0x470C70 with 1). */
     void SetTarget(uint32_t x, uint32_t y);
-    /* 0x46E990 (thiscall, no arguments; ret 0): the destructor body. The vtable becomes IFlyingEntity's; the list at +0x54 is
-       emptied (each node erased through MsvcListHead::Erase, then the head is freed); the vtable becomes 0x5C2530's; the task records
-       get their vtable 0x5C2524 and the array is freed; then ObjectBase::Destruct (0x472570). The original's EH frame (handler
-       0x5B43C8) is not reproduced, as in the other destructors. */
-    void DestructBody();
-    /* 0x46E970 (thiscall, one stack argument: the flags; ret 4; virtual slot 2 of IFlyingEntity 0x5CB9BC): the scalar deleting
-       destructor. DestructBody runs; with bit 0 of the flags the object is freed through 0x5AFEF6. Returns this. */
-    IFlyingEntity *ScalarDeleting(uint32_t flags);
+    /* 0x46E990 (the destructor body; slot 2 is 0x46E970): the list at +0x54 is emptied (each node erased, then the head is
+       freed); ~IAnimatedEntity then clears the events and runs ObjectBase::Destruct. */
+    ~IFlyingEntity() override;
+
     /* 0x46EB10 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base record (0x470B10, called by
        address), WriteObjectIds of the list at +0x54, then ' ' 1 ' ', the heading (signed byte), the unsigned words at +0x44 and
        +0x48, the unsigned shorts at +0x4C and +0x4E and the short at +0x50, each as ' ' value ' '. */
@@ -106,28 +95,17 @@ public:
     void DetachAllObservers();
 };
 
-static_assert(offsetof(IFlyingEntity, objectId) == 0x08, "IFlyingEntity::objectId");
-static_assert(offsetof(IFlyingEntity, field25) == 0x25, "IFlyingEntity::field25");
-static_assert(offsetof(IFlyingEntity, targetX) == 0x4C, "IFlyingEntity::targetX");
-static_assert(offsetof(IFlyingEntity, targetY) == 0x4E, "IFlyingEntity::targetY");
-static_assert(offsetof(IFlyingEntity, pos) == 0x18, "IFlyingEntity::pos");
-static_assert(offsetof(IFlyingEntity, flags) == 0x50, "IFlyingEntity::flags");
-static_assert(offsetof(IFlyingEntity, heading) == 0x52, "IFlyingEntity::heading");
-static_assert(offsetof(IFlyingEntity, passengers) == 0x60, "IFlyingEntity::passengers");
-static_assert(offsetof(IFlyingEntity, field78) == 0x78, "IFlyingEntity::field78");
-static_assert(offsetof(IFlyingEntity, field7C) == 0x7C, "IFlyingEntity::field7C");
-static_assert(offsetof(IFlyingEntity, field80) == 0x80, "IFlyingEntity::field80");
+static_assert(sizeof(IFlyingEntity) == 0x84, "IFlyingEntity size");
 static_assert(offsetof(IFlyingEntity, effectKind) == 0x44, "IFlyingEntity::effectKind");
 static_assert(offsetof(IFlyingEntity, effectEntry) == 0x48, "IFlyingEntity::effectEntry");
+static_assert(offsetof(IFlyingEntity, targetX) == 0x4C, "IFlyingEntity::targetX");
+static_assert(offsetof(IFlyingEntity, targetY) == 0x4E, "IFlyingEntity::targetY");
+static_assert(offsetof(IFlyingEntity, flags) == 0x50, "IFlyingEntity::flags");
+static_assert(offsetof(IFlyingEntity, heading) == 0x52, "IFlyingEntity::heading");
 static_assert(offsetof(IFlyingEntity, objectIdList54) == 0x54, "IFlyingEntity::objectIdList54");
-static_assert(offsetof(IFlyingEntity, kind) == 0x0A, "IFlyingEntity::kind");
-static_assert(offsetof(IFlyingEntity, objectFlags) == 0x14, "IFlyingEntity::objectFlags");
-static_assert(offsetof(IFlyingEntity, field24) == 0x24, "IFlyingEntity::field24");
-static_assert(offsetof(IFlyingEntity, word26) == 0x26, "IFlyingEntity::word26");
-static_assert(offsetof(IFlyingEntity, field2C) == 0x2C, "IFlyingEntity::field2C");
-static_assert(offsetof(IFlyingEntity, field30) == 0x30, "IFlyingEntity::field30");
-static_assert(offsetof(IFlyingEntity, taskRecordsAlloc) == 0x34, "IFlyingEntity::taskRecordsAlloc");
-static_assert(offsetof(IFlyingEntity, taskRecordsBegin) == 0x38, "IFlyingEntity::taskRecordsBegin");
+static_assert(offsetof(IFlyingEntity, passengers) == 0x60, "IFlyingEntity::passengers");
+static_assert(offsetof(IFlyingEntity, eventValue70) == 0x70, "IFlyingEntity::eventValue70");
+static_assert(offsetof(IFlyingEntity, field78) == 0x78, "IFlyingEntity::field78");
 
 }
 

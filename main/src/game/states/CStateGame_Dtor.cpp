@@ -256,13 +256,10 @@ void CStateGame::DestructBody()
  * then cleared. Each global is read again after the calls, as the listing does. */
 void CStateGame::ReleaseGuiObjects()
 {
-    void *&controller = reinterpret_cast<void *&>(::CGuiEventHandler::Current());
+    ::CGuiEventHandler *&controller = ::CGuiEventHandler::Current();
     if (controller != nullptr) {
         ::engine::IEventEngine::Current()->UnRegisterHandle(controller);
-        if (controller != nullptr) {
-            void **vtable = *(void ***)controller;
-            ((void (CC_THISCALL *)(void *, int))vtable[1])(controller, 1);
-        }
+        delete controller; /* virtual: slot 1; deleting null does nothing, as the original's second test */
         controller = nullptr;
     }
     ::engine::IGuiEngine *gui = ::engine::IGuiEngine::Current();

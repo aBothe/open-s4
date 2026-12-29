@@ -35,7 +35,6 @@ ObjectBase *ObjectBase::Construct(int id)
     cellLinks = kNotListed;
     playerAndRace = 0;
     health = 0;
-    StoreExeVtable(Vtable());
     CObjectList::Instance().Register(id, this, true);
     return this;
 }

@@ -1,14 +1,6 @@
-/* game/ai/CAIDarkTribeSectorAI.hpp - CAIDarkTribeSectorAI (vtable 0x5F7178): the dark tribe AI of one sector. Its Load and Save
-   call the CAISectorAI Load and Save (0x5101D0 and 0x510270) on the same object, which lays out the object up to +0x108, and
-   then load or save eight embedded sub-objects at +0x108, +0x14C, +0x174, +0x19C, +0x1C4, +0x214, +0x1EC and +0x240.
-   Rebuilt: Load (slot 5, 0x5116B0) and Save (slot 6, 0x511780), both stdcall with the object and the stream (ret 8), and slot 1
-   (0x511A90, stdcall with the object, ret 4), which calls 0x510480 on the object and then slot 1 of the sub-object at +0x414;
-   slot 8 (0x511520, a plain return) and slot 9 (0x511530, returns false), both thiscall with no arguments. Slot 0 (0x510410) is a static member:
-   stdcall with one pointer, which calls vtable slot 4 of a non-null object with the argument 1. The other
-   slots stay original: 2 (0x5104C0), 3 (0x5104E0), and 10 (0x511AB0; the record dispatch is Slot10). The sub-objects' own code stays original.
-   Slot 4 (0x511540) is rebuilt as ScalarDtor: DtorBody (0x511560) sets the vptr, releases the part pointed to at +0x414, the Entries16 at
-   +0x404 (0x50A140), 5 and 8 sub-objects, then the base body 0x5104F0. The SEH frame of the original is not kept.
-   It derives from CAISectorAI (the constructor 0x511040 calls 0x510130 first). Namespace game::ai. */
+/* game/ai/sectors/CAIDarkTribeSectorAI.hpp - CAIDarkTribeSectorAI (vtable 0x5F7178): the dark tribe AI of one sector, derived from
+   CAISectorAI. Its Load and Save call the base's and then load or save eight embedded agents at +0x108, +0x14C, +0x174,
+   +0x19C, +0x1C4, +0x214, +0x1EC and +0x240. The SEH frames of the original are not kept. */
 #ifndef S4R_CAIDARKTRIBESECTORAI_HPP
 #define S4R_CAIDARKTRIBESECTORAI_HPP
 
@@ -19,27 +11,33 @@ namespace io::stream {
 class CMemStream;
 }
 
+namespace game::ai::darktribe {
+class CAIDarkTribe;
+}
+
 namespace game::ai::sectors {
-class CAIDarkTribeSectorAI : public CAISectorAI {
+class CAIDarkTribeSectorAI final : public CAISectorAI {
 public:
-    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
-    void Load(io::stream::CMemStream &stream);                                             /* 0x5116B0 (slot 5), ret 8 */
     /* 0x511040 (thiscall, two stack arguments: the secondary base of the player's AI and an object id; ret 8; returns this):
        the constructor. The base constructor 0x510130, the agents and task forces in place, the vptr, the agents' registration
        (0x511850) and, for an id above zero, the sector's position from that object. */
-    CAIDarkTribeSectorAI *Construct(void *secondary, int32_t id);
-    void Save(io::stream::CMemStream &stream);                                             /* 0x511780 (slot 6), ret 8 */
-    void Slot1();                                                                          /* 0x511A90 (slot 1), stdcall, ret 4 */
-    void Slot8();                                                                          /* 0x511520 (slot 8), ret 0: a plain return */
-    bool Slot9();                                                                          /* 0x511530 (slot 9), ret 0: returns false */
-    bool Slot10(const uint32_t *record);                                                   /* 0x511AB0 (slot 10), thiscall, ret 4: dispatch on record[0] */                                                                          /* 0x511530 (slot 9), ret 0: returns false */
+    CAIDarkTribeSectorAI(void *secondary, int32_t id);
+    /* 0x511560 (thiscall, no argument, ret 0): the destructor's body; slot 4 (0x511540) is the compiler's deleting variant */
+    ~CAIDarkTribeSectorAI() override;
+
+    /* the overridden slots of the vtable (0x5F7178) */
+    void CC_STDCALL Update() override;                                                     /* 0x511A90 (slot 1), ret 4 */
+    void CC_STDCALL Load(io::stream::CMemStream &stream) override;                         /* 0x5116B0 (slot 5), ret 8 */
+    void CC_STDCALL Save(io::stream::CMemStream &stream) override;                         /* 0x511780 (slot 6), ret 8 */
+    void Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d) override;                   /* 0x511880 (slot 7, thiscall, ret 0x10) */
+    void Slot8() override;                                                                 /* 0x511520 (slot 8), ret 0: a plain return */
+    bool Slot9() override;                                                                 /* 0x511530 (slot 9), ret 0: returns false */
+    bool Slot10(const uint32_t *record) override;                                          /* 0x511AB0 (slot 10), thiscall, ret 4: dispatch on record[0] */
+
     /* 0x511850 (thiscall, four stack arguments: the agent, number, a, b; ret 0x10): RegisterAgent (the same as CAINormalSectorAI's
        0x513260). The agent's owner becomes this (0x504630, not rebuilt), then the scheduler at the player's +0x1C takes the agent
        (CAIScheduler::Init, 0x503240). The name is a guess. */
     void RegisterAgent(void *agent, uint32_t number, uint32_t a, uint32_t b);
-    CAIDarkTribeSectorAI *ScalarDtor(uint32_t flags);                                      /* 0x511540 (slot 4, thiscall, ret 4) */
-    void DtorBody();                                                                       /* 0x511560: thiscall, no argument, ret 0 */
-    void Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d);                            /* 0x511880 (slot 7, thiscall, ret 0x10) */
 
     /* a 16-byte record: the four dwords Slot7 pushes */
     struct Entry16 {
@@ -61,8 +59,7 @@ public:
         void Insert(Entry16 *pos, uint32_t count, const Entry16 *value);
     };
 
-    /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer); Load uses vtable slot 3 and
-       Save uses slot 4 for each of them */
+    /* the offsets of the embedded agents and task forces */
     enum : uint32_t {
         kEntries10 = 0x10,      /* a vector of Entry16 (Slot7 pushes to it through 0x511D70) */
         kPart108 = 0x108, kPart14C = 0x14C, kPart174 = 0x174, kPart19C = 0x19C,
@@ -70,16 +67,17 @@ public:
         kPart26C = 0x26C, kPart2BC = 0x2BC, kPart30C = 0x30C, kPart35C = 0x35C, kPart3AC = 0x3AC,
         kPart3FC = 0x3FC,       /* a CAIEventQueue, built by the constructor (its items are the vector at +0x404) */
         kPart404 = 0x404,       /* a Entries16 (its begin at +4), released by 0x50A140 */
-        kPart414 = 0x414   /* a POINTER to the part, not the part itself; slot 1 calls its vtable slot 1 with the vtable in ecx and the part as the stack argument */
+        kPart414 = 0x414   /* the pointer to the sector's CAIDarkTribe (part414) */
     };
 
-    /* the fields after the base (the vtable is 0x5F7178); only the one the agents use is named */
+    /* the fields after the base; only the one the agents use is named */
     uint8_t  pad108[0x414 - 0x108];
-    void    *part414;       /* +0x414: see kPart414 */
+    darktribe::CAIDarkTribe *part414; /* +0x414: the sector's Dark Tribe object */
 };
 }
 
 static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, part414) == 0x414, "CAIDarkTribeSectorAI layout");
+static_assert(sizeof(game::ai::sectors::CAIDarkTribeSectorAI) == 0x418, "CAIDarkTribeSectorAI size");
 
 /* hook entry points (the rebuilt code of CAIDarkTribeSectorAI.cpp; stdcall with the object and the stream, ret 8) */
 static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI::Entries16, begin) == 0x04, "Entries16 layout");

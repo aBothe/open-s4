@@ -580,18 +580,15 @@ uint32_t CCart::SearchFreeCellSecondRing(uint32_t, uint32_t)
    the slot 0x2C of the object at 0x65F01C is called with (0x12, byte at +0x20 >> 4, this id, the object's id). The name is a guess. */
 void CCart::HandleObjectReached(uint32_t objectId)
 {
-    using ByteWordFn = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t);
     using BoolFn = uint8_t(CC_THISCALL *)(void *, uint32_t);
-    using VoidArgFn = void(CC_THISCALL *)(void *, uint32_t);
     using Four = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t);
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     ObjectBase *const obj = CObjectList::Instance()[objectId];
     if (obj == nullptr || (obj->kind != ObjectKind::VehicleAlt && obj->kind != ObjectKind::Vehicle)) {
         return;
     }
-    void *const *const objVtable = static_cast<void *const *>(obj->VtablePointer());
     const uint32_t thisId = *reinterpret_cast<const uint16_t *>(base + 8);
-    const uint32_t packed = reinterpret_cast<ByteWordFn>(objVtable[0x8C / 4])(obj, static_cast<uint8_t>(kind), thisId);
+    const uint32_t packed = static_cast<CVehicle *>(obj)->VirtualSlot35(static_cast<uint8_t>(kind), thisId);
     packedA4 = packed;
     if (packed == 0u) {
         return;
@@ -608,7 +605,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
     }
     const uint8_t flag = this->QueueWalkTasks(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
     game::simulation::CShip::EventFlag() = static_cast<uint8_t>(game::simulation::CShip::EventFlag() | flag);
-    reinterpret_cast<VoidArgFn>(objVtable[0xA4 / 4])(obj, thisId);
+    static_cast<CVehicle *>(obj)->VirtualAppendOwnIdNode(thisId);
     ::CGroupMgr::Current()->CallProcessTable(thisId);
     if (this->HasFlag(ObjectFlags::Selected)) {
         game::CInputProcessor::Instance().RemoveId(static_cast<int>(thisId));
@@ -674,8 +671,7 @@ void CCart::ApplyDirection(uint32_t flags)
         if (index != 0u && static_cast<uint32_t>(static_cast<int>(pos)) == packedA4) {
             ObjectBase *const obj = CObjectList::Instance()[index];
             if (obj != nullptr && (obj->kind == ObjectKind::VehicleAlt || obj->kind == ObjectKind::Vehicle)) {
-                void *const *const objVtable = static_cast<void *const *>(obj->VtablePointer());
-                reinterpret_cast<VoidArgFn>(objVtable[0x80 / 4])(obj, static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(base + 8)));
+                static_cast<CVehicle *>(obj)->VirtualSlot32(static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(base + 8)));
                 objectIdA8 = 0u;
             }
         }
@@ -2464,10 +2460,7 @@ void game::simulation::CCart::FillStartingGarrison()
             break;
 
         game::roles::GoalTable::SendOwnGoal(settler);
-        /* virtual slot 14 of the settler (vtable offset 0x38), no arguments */
-        using SettlerNoArgSlot = void(CC_THISCALL *)(void *);
-        void *const *const settlerVtable = static_cast<void *const *>(settler->VtablePointer());
-        reinterpret_cast<SettlerNoArgSlot>(settlerVtable[14])(settler);
+        settler->TakeOffMap();   /* virtual slot 14 */
         settler->UnregisterFromLogicUpdate();
         settler->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
 
@@ -2496,7 +2489,7 @@ void CCart::EntitySlot4() { ReleaseAndNotifyBuilding(); }
 DrawRecord *CCart::UpdateImage() { return CCart::StepAndDraw(); }
 void CCart::ApplyDamage(int amount) { TakeDamage(amount); }
 void CCart::EntitySlot16(int id) { ReleaseGarrisonSlotAndNotify(static_cast<uint32_t>(id)); }
-void CCart::VirtualHandleEvent(game::tasks::CEntityEvent *event) { HandleEvent(event); }
+void CCart::ReactToEvent(game::tasks::CEntityEvent *event) { HandleEvent(event); }
 bool CCart::VirtualTestKind() { return TestKindAndNoDirectDamage(); }
 void CCart::VirtualSlot30(uint32_t first, uint32_t second) { CreditGarrisonPlan(first, second); }
 void CCart::VirtualSlot31(uint32_t argument) { ReleaseGarrisonSlot(argument); }

@@ -62,7 +62,7 @@ public:
     /* 0x50FA50 (Lua CastGratisSpell, ret 0): the player is ReadFirstArg; without HasPlayer (slot 10) the raw eax of that
        call is returned. Else CPriestRole::CastSpell (0x4B6E50) with (player, arg 2, arg 3, arg 4, flags 1, id 0); its result */
     static uint32_t CastGratisSpell();
-    /* 0x50FAC0 (Lua DbgPrt, ret 0): the first argument goes to the AI manager's slot 14 (thiscall, ret 4); its eax is returned */
+    /* 0x50FAC0 (Lua DbgPrt, ret 0): the first argument goes to the AI manager's slot 14 (thiscall, ret 4) */
     static uint32_t DbgPrt();
     /* 0x50FAE0 (Lua AttackNow, ret 0): HasPlayer (slot 10) for the player, else its raw eax. Then the event slot 11 (Event)
        with (0x1B, player, arg 2, arg 3) and the slot's eax is returned */

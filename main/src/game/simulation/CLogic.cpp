@@ -26,7 +26,6 @@
 #include "CFutureEvents.hpp"
 #include "game/CEffects.hpp"
 #include "util/ProfileTimer.hpp"
-#include "UnwindGuard.hpp"
 #include "game/CGameType.hpp"
 #include "game/CGameClock.hpp"
 #include "game/statistics/CStatistic.hpp"
@@ -303,9 +302,8 @@ void CLogic::Update()
         game::statistics::CStatisticArchive::Instance().Tick();
 
     SpreadLevels();
-    void *a = *(void **)((char *)this + 0x20), *b = *(void **)((char *)this + 0x24);
-    ((void (CC_THISCALL *)(void *))VFUNC(a, 4))(a);
-    ((void (CC_THISCALL *)(void *))VFUNC(b, 24))(b);
+    futureEvents->Sweep();
+    effects->SweepCellsFromCursor();
     UpdateCursor();
     if (!::config::CConfigManager::MP3UserFolder())
         UpdateAmbientSound();
@@ -337,14 +335,12 @@ uint32_t CLogic::ModifierKeys()
 }
 
 /* 0x4B2680 (thiscall, no argument; ret 0; eax result: this): the constructor. The original's EH frame is state -1 until its state
- * word is zeroed after the vtable store, and state 0 after it; its one unwind action (0x5B6AF0) runs 0x4A3000, which stores the base
- * vtable 0x5D6FE0. The guard below is made at that point, so a throw from the two creations leaves that vtable. The static timer at
- * 0x794F38 is a util::ProfileTimer (its constructor is the thunk 0x4B2670, which jumps to ProfileTimer::Init); this constructor only
+ * word is zeroed after the vtable store, and state 0 after it; its one unwind action (0x5B6AF0) runs 0x4A3000, the base
+ * constructor's vtable store, which is what a throw from the two creations leaves. The static timer at 0x794F38 is a
+ * util::ProfileTimer (its constructor is the thunk 0x4B2670, which jumps to ProfileTimer::Init); this constructor only
  * starts it. The words 0x794F58 and 0x794F5C are zeroed here; no other reader was found in S4_Main.exe. */
-CLogic *CLogic::Construct()
+CLogic::CLogic()
 {
-    vtable = reinterpret_cast<void *>(0x005D77C8u);
-    msvc6::UnwindGuard onThrow([this] { vtable = reinterpret_cast<void *>(0x005D6FE0u); });
     panelRefreshFn = nullptr;
     panelRefreshRecord = nullptr;
     selectionRefreshFn = nullptr;
@@ -361,15 +357,12 @@ CLogic *CLogic::Construct()
     StartupTimer().Start();
     StaticUnknownWord0() = 0;
     StaticUnknownWord1() = 0;
-    onThrow.Dismiss();
-    return this;
 }
 
 /* 0x4B2730: the destructor body of CLogic (thiscall, no argument; ret 0). The calls are the destructors of the static objects
- * at the addresses below, in the original's order; the two owned objects are released through their vtables. */
-void CLogic::DtorBody()
+ * at the addresses below, in the original's order; the two owned objects are released through their virtual functions. */
+CLogic::~CLogic()
 {
-    *reinterpret_cast<const void **>(this) = (const void *)0x005D77C8u;
     game::animals::CAnimalManager::Instance().ClearBlocks();
     game::simulation::CDecoObjects::Instance().ClearCells();
     game::simulation::CPileManager::Instance()->ClearCreations();
@@ -379,46 +372,37 @@ void CLogic::DtorBody()
     game::ecosector::CEcoSectorManager::Instance().Reset(); /* 0x49FE50 */
     game::statistics::CStatistic::Instance().Reset(); /* 0x4B8D20 */
     FlyingEntityBuckets::Instance().ClearBuckets(); /* 0x46EDE0 */
-    void *a = *(void **)((char *)this + 0x20);
-    if (a) {
-        ((void (CC_THISCALL *)(void *))VFUNC(a, 2))(a);
-        *(void **)((char *)this + 0x20) = NULL;
+    if (futureEvents) {
+        futureEvents->DeleteSubobjectAt4();
+        futureEvents = nullptr;
     }
-    void *b = *(void **)((char *)this + 0x24);
-    if (b) {
-        static_cast<game::CEffects *>(b)->ReleaseMember();
-        *(void **)((char *)this + 0x24) = NULL;
+    if (effects) {
+        effects->ReleaseMember();
+        effects = nullptr;
     }
-    *reinterpret_cast<const void **>(this) = (const void *)0x005D6FE0u;
 }
 
 void CC_THISCALL S4R_CLogic_DtorBody(CLogic *self)
 {
-    self->DtorBody();
+    self->CLogic::~CLogic();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4B2710 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor, virtual slot 0 */
-CLogic *CLogic::ScalarDtor(uint8_t flags)
-{
-    DtorBody();
-    if ((flags & 1) != 0)
-        game_delete(this);
-    return this;
-}
-
 CLogic *CC_THISCALL S4R_CLogic_ScalarDtor(CLogic *self, uint8_t flags)
 {
-    CLogic *result = self->ScalarDtor(flags);
+    self->CLogic::~CLogic();
+    if ((flags & 1) != 0)
+        game_delete(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
 }
 
 CLogic *CC_THISCALL S4R_CLogic_Construct(CLogic *self)
 {
-    CLogic *result = self->Construct();
+    CLogic *const result = ::new (self) CLogic();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return result;

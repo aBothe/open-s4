@@ -1,13 +1,6 @@
-/* game/ai/CAINormalSectorAI.hpp - CAINormalSectorAI (vtable 0x5F7324): the normal AI of one sector. Its Load and Save call the
-   CAISectorAI Load and Save (0x5101D0 and 0x510270) on the same object, which lays out the object up to +0x108, and then load
-   or save twenty-five embedded sub-objects at offsets from +0x108 to +0xD28. Rebuilt: Load (slot 5, 0x512E80) and Save (slot 6,
-   0x513070), both stdcall with the object and the stream (ret 8). The other slots stay original: 0 (0x510410),
-   2 (0x5104C0), 3 (0x5104E0). Slot 4 (0x512CD0) is rebuilt as ScalarDtor: it runs DtorBody (0x512CF0), which destroys the
-   child array (ChildArray::Destroy, 0x513F40) and the sub-objects, then the base body 0x5104F0. The SEH frame of the original is not kept.
-   Slot 1 (0x513BF0) is rebuilt as a stdcall member with the object as its one argument (ret 4).    Slot 7 (0x5134A0) is rebuilt as a thiscall member with four arguments (ret 0x10): it pushes a 16-byte record onto the object's own
-   vector at +0x10 and onto each child's vector at +0x18. Slot 8 (0x513DE0, a debug dump) is rebuilt as a thiscall member with no arguments. Slot 9 (0x512CC0, returns true) is rebuilt
-   as a thiscall member with no arguments. Slot 10 (0x5136E0) is rebuilt as a thiscall member with one record argument. The sub-objects' own code stays original. It derives from CAISectorAI (the constructor 0x512650 calls
-   0x510130 first). Namespace game::ai. */
+/* game/ai/sectors/CAINormalSectorAI.hpp - CAINormalSectorAI (vtable 0x5F7324): the normal AI of one sector, derived from
+   CAISectorAI. Its Load and Save call the base's and then load or save twenty-five embedded sub-objects at offsets from +0x108
+   to +0xD28. The SEH frames of the original are not kept. */
 #ifndef S4R_CAINORMALSECTORAI_HPP
 #define S4R_CAINORMALSECTORAI_HPP
 
@@ -26,25 +19,26 @@ class CAIAgentAttack;
 }
 
 namespace game::ai::sectors {
-class CAINormalSectorAI : public CAISectorAI {
+class CAINormalSectorAI final : public CAISectorAI {
 public:
-    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
-    void Load(io::stream::CMemStream &stream);                                             /* 0x512E80 (slot 5), ret 8 */
-    void Save(io::stream::CMemStream &stream);                                             /* 0x513070 (slot 6), ret 8 */
-    bool Slot9();                                                                          /* 0x512CC0 (slot 9), ret 0: returns true */
-    void Slot8();                                                                          /* 0x513DE0 (slot 8), ret 0: a debug dump */
-    void Slot1();                                                                          /* 0x513BF0 (slot 1), stdcall, ret 4: a child step */
-    void Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d);                           /* 0x5134A0 (slot 7), thiscall, ret 0x10: a record push */
-    CAINormalSectorAI *ScalarDtor(uint32_t flags);                                      /* 0x512CD0 (slot 4, thiscall, ret 4) */
-    void DtorBody();                                                                     /* 0x512CF0: thiscall, no argument, ret 0 */
+    /* the overridden slots of the vtable (0x5F7324) */
+    void CC_STDCALL Update() override;                                                     /* 0x513BF0 (slot 1), ret 4: a child step */
+    void CC_STDCALL Load(io::stream::CMemStream &stream) override;                         /* 0x512E80 (slot 5), ret 8 */
+    void CC_STDCALL Save(io::stream::CMemStream &stream) override;                         /* 0x513070 (slot 6), ret 8 */
+    void Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d) override;                   /* 0x5134A0 (slot 7), thiscall, ret 0x10: a record push */
+    void Slot8() override;                                                                 /* 0x513DE0 (slot 8), ret 0: a debug dump */
+    bool Slot9() override;                                                                 /* 0x512CC0 (slot 9), ret 0: returns true */
+    bool Slot10(const uint32_t *record) override;                                          /* 0x5136E0 (slot 10), ret 4: a record dispatch */
+
+    /* 0x512CF0 (thiscall, no argument, ret 0): the destructor's body; slot 4 (0x512CD0) is the compiler's deleting variant */
+    ~CAINormalSectorAI() override;
     /* 0x510330 (cdecl, two arguments: the secondary base of the player's AI and a flag; ret 0): the factory of a sector AI (the
        new block of 0x159C bytes and the constructor 0x512650). Returns the constructor's eax, or null. See the .cpp. */
     static CAINormalSectorAI *Create(void *secondary, uint32_t flag);
     /* 0x512650 (thiscall, two stack arguments: the secondary base of the player's AI and a packed position; ret 8; returns
        this): the constructor. The base constructor 0x510130, the parts and agents in place, the vptr, the agents' registration
        (0x513260), the fifteen task forces of items and, for a position above zero, the sector's cell and 0x513B80. */
-    CAINormalSectorAI *Construct(void *secondary, int32_t packedPos);
-    bool Slot10(const uint32_t *record);                                                   /* 0x5136E0 (slot 10), ret 4: a record dispatch */
+    CAINormalSectorAI(void *secondary, int32_t packedPos);
     /* 0x513E90 (thiscall, one argument: the entry, ret 4): orders an entry to the sector's cell (subtype 3, slot 8 order at the
        packed cell position, and the scheduler key of the embedded agent kPart C14 when the timer is due). Callers: the moving
        home and suicide missions ticks and the attack agent's node lists. */
@@ -124,8 +118,8 @@ public:
         kKindCursor = 0xD50
     };
 
-    /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable
-       slot 0, Save through slot 1) and group 2 (Load through slot 3, Save through slot 4) */
+    /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (the keyed lists and the
+       task forces) and group 2 (the agents) */
     enum : uint32_t {
         kPart108 = 0x108, kPart294 = 0x294, kPart420 = 0x420, kPart5AC = 0x5AC,
         kPart738 = 0x738, kPart8C4 = 0x8C4, kPart914 = 0x914, kPart964 = 0x964,
@@ -195,7 +189,7 @@ public:
         taskforce::CAITaskForce &TaskForce() { return *reinterpret_cast<taskforce::CAITaskForce *>(this); }
     };
 
-    /* the fields after the base (the vtable is 0x5F7324); only those the agents use are named */
+    /* the fields after the base; only those the agents use are named */
     agents::SAISquadList squadLists[5];  /* +0x108: the squad tick's value lists, 0x18C bytes each */
     uint8_t  pad8C4[0x914 - 0x8C4];
     Part     geologists;             /* +0x914: the geologist agent's settlers */
@@ -210,12 +204,15 @@ public:
     uint8_t  padB70[0xCAC - 0xB70];
     int32_t  valueCAC;               /* +0xCAC: +0x28 of the recruitment agent at +0xC84, set by the squads agent */
 
+    uint8_t  padCB0[0x159C - 0xCB0]; /* +0xCB0: the remaining agents and the children (see the offsets above) */
+
     agents::SAISquadList &SquadList(uint32_t index) { return squadLists[index]; }
     agents::CAIAgentAttack &AttackAgent() { return *reinterpret_cast<agents::CAIAgentAttack *>(attackAgent); }
 };
 }
 
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, squadLists) == 0x108, "CAINormalSectorAI layout");
+static_assert(sizeof(game::ai::sectors::CAINormalSectorAI) == 0x159C, "CAINormalSectorAI size");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, geologists) == 0x914, "CAINormalSectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, intruders) == 0x964, "CAINormalSectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, towers) == 0xA04, "CAINormalSectorAI layout");

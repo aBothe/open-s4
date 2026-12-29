@@ -19,7 +19,6 @@
 #include "game/map/CTiling.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/script/CGameScriptManager.hpp"
-#include "WrapperTrace.hpp"
 #include "game/script/ScriptDebugOlNatives.hpp"
 #include "game/script/ScriptIntArgument.hpp"
 #include "game/script/SLuaHolder.hpp"
@@ -53,20 +52,10 @@ uint32_t EntryNibble(uint32_t id)
     return *reinterpret_cast<const uint32_t *>(::game::map::CTilingState::Instance().records + 20u * id) & 0x0Fu;
 }
 
-/* virtual slot 7 of the global object at 0x5F916C (CTiling::ChangeCellOwner, 0x522B40; the only body of the slot, rebuilt),
-   thiscall with (x, y, player); the player's bits are passed on unchanged */
-static void CallTilingChangeCellOwner(game::map::CTiling *tiling, int32_t x, int32_t y, int32_t player)
-{
-    S4R_COUNT_WRAPPER(CTiling_ChangeCellOwner);
-    if (S4R_WRAPPER_VIRTUAL(CTiling_ChangeCellOwner))
-        reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t)>(VFUNC(tiling, 7))(tiling, x, y, player);
-    else
-        tiling->ChangeCellOwner(x, y, static_cast<uint32_t>(player));
-}
-
 void CallCellSlot(int32_t x, int32_t y, int32_t player)
 {
-    CallTilingChangeCellOwner(game::map::CTiling::Current(), x, y, player);
+    /* virtual slot 7 (CTiling::ChangeCellOwner, 0x522B40); the player's bits are passed on unchanged */
+    game::map::CTiling::Current()->ChangeCellOwner(x, y, static_cast<uint32_t>(player));
 }
 
 /* 0x425D50 (thiscall on the object at 0x6E4F80, three stack arguments (x, y, -1); ret 0xC) */

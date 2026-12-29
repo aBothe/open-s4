@@ -134,7 +134,7 @@ void CC_CDECL DoNothing() {} /* 0x482B90, 0x482BA0, 0x482C30, 0x482CD0, 0x482C40
 void CC_CDECL CheckBlocking()
 {
     game::map::CTiling *const tiling = game::map::CTiling::Current();
-    reinterpret_cast<void(CC_THISCALL *)(void *, int32_t)>(VFUNC(tiling, 20))(tiling, 0);
+    tiling->ProbeEdgeCells(0);
 }
 void CC_CDECL CheckGfxFrames() { S4R_CheckGfxSettlerFrames(); }                              /* 0x482B60 */
 void CC_CDECL ReloadBuildingInfo() { S4R_LoadBuildingInfoOnce_420B10(&S4R_BuildingInfoOnceObject, 1); } /* 0x481790 */

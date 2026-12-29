@@ -1,5 +1,5 @@
 /* game/map/CTilingState.hpp - CTilingState (name is a guess): the variables of CTiling and of the tile code around it, 0x8327A4 to
-   0x9A4148 in the exe, all zero at the start. The layout is the exe's, as neighbouring tables overrun into each other: the CTiling object starts at vtable, and the head index, the end sentinel and
+   0x9A4148 in the exe, all zero at the start. The layout is the exe's, as neighbouring tables overrun into each other: the CTiling object starts at tilingObject, and the head index, the end sentinel and
    two free list words lie inside the record table (CTiling's accessors). A variable of the rebuild now
    (engine/MovedGlobals.cpp). */
 #ifndef S4R_GAME_MAP_CTILINGSTATE_HPP
@@ -114,7 +114,7 @@ struct CTilingState {
     uint32_t pendingFlag;
     /* 0x9040D8: the six neighbour offsets of UpdateEdgeFlag (dwords: -1 - W, -W, -1, 1, W, W + 1); Setup writes them. */
     int32_t  edgeNeighbourOffsets[6];
-    const void *vtable;              /* the CTiling object starts here (CTiling::Current()) */
+    const void *tilingObject;        /* the CTiling object starts here (CTiling::Current()); its one word is the vptr */
     uint32_t unusedF4;
     uint8_t  records[0x7FFF * 0x14]; /* the TileRecord table (TileRecord::At); some scalars lie inside it */
     uint32_t unusedE4;
@@ -173,7 +173,7 @@ static_assert(offsetof(CTilingState, ecoSectorCells) == 0xC1668, "CTilingState::
 static_assert(offsetof(CTilingState, walkQueue) == 0xD166C, "CTilingState::walkQueue");
 static_assert(offsetof(CTilingState, usedTileCount) == 0xD18BC, "CTilingState::usedTileCount");
 static_assert(offsetof(CTilingState, recordList) == 0xD18D4, "CTilingState::recordList");
-static_assert(offsetof(CTilingState, vtable) == 0xD194C, "CTilingState::vtable");
+static_assert(offsetof(CTilingState, tilingObject) == 0xD194C, "CTilingState::tilingObject");
 static_assert(offsetof(CTilingState, records) == 0xD1954, "CTilingState::records");
 static_assert(offsetof(CTilingState, lastFreeTile) == 0x171944, "CTilingState::lastFreeTile");
 static_assert(offsetof(CTilingState, gridWidth) == 0x171990, "CTilingState::gridWidth");

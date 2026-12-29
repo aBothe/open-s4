@@ -4,10 +4,8 @@
  */
 
 /*
- * CFutureEvents.cpp - the deleting destructor of CFutureEvents (0x4A48A0). The body (0x4A48D0) stores the vtable 0x5D6FE0.
- * The original computes the store address as (this == 4 ? 0 : this), a compiled null check on the pointer adjustment; the
- * rebuild stores at this directly, which differs only for the impossible object address 4, where the original faults.
- * The block freed is this-4, and the destructor returns the block address on both paths.
+ * CFutureEvents.cpp - CFutureEvents. The destructor body (0x4A48D0) only restores the base vtable of the CBBObject part; the
+ * deleting destructor (0x4A48A0) gets the CBBObject pointer, frees the whole object and returns its address.
  */
 #include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
@@ -23,35 +21,20 @@
 #include "game/roles/settlers/PriestSpellEvent_4B7850.hpp"
 #include "io/stream/CMemStream.hpp"
 
-/* the base vtable stored by the body (the same as CLogic's base vtable) */
-#define VTBL_CFutureEvents_Base ((const void *)0x005D6FE0u)
-/* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 /* the tick is game::CGameClock::Instance().GetTick(), which reads the dword at +0x20
  * of the object whose pointer is at 0xA32A04 */
 /* the kinds below this have an expiry handler (FutureEventKind) */
 #define FUTURE_HANDLED_KINDS 10
 
-void CFutureEvents::DtorBody()
+void *CC_THISCALL S4R_CFutureEvents_DeletingDestructor(util::CBBObject *base, uint8_t flags)
 {
-    vtable = VTBL_CFutureEvents_Base;
-}
-
-void *CFutureEvents::DeletingDestructor(uint8_t flags)
-{
-    DtorBody();
-    void *block = reinterpret_cast<uint8_t *>(this) - 4;
+    CFutureEvents *const self = static_cast<CFutureEvents *>(base);
+    self->CFutureEvents::~CFutureEvents();
     if (flags & 1)
-        OPERATOR_DELETE(block);
-    return block;
-}
-
-void *CC_THISCALL S4R_CFutureEvents_DeletingDestructor(CFutureEvents *self, uint8_t flags)
-{
-    void *r = self->DeletingDestructor(flags);
+        game_delete(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
-    return r;
+    return self;
 }
 
 /* 0x4A4950 (thiscall, two stack arguments, ret 8): only the low words of the arguments are used. The old next of `after` is
@@ -142,7 +125,7 @@ void CFutureEvents::Sweep()
 
 void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self)
 {
-    self->Sweep();
+    self->CFutureEvents::Sweep();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -177,7 +160,7 @@ bool CFutureEvents::Schedule(FutureEventKind kind, uint32_t delay, uint32_t obje
 
 bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t firstValue, uint32_t secondValue)
 {
-    const bool r = self->Schedule(kind, delay, objectId, firstValue, secondValue);
+    const bool r = self->CFutureEvents::Schedule(kind, delay, objectId, firstValue, secondValue);
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -263,20 +246,16 @@ void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4A4850 (thiscall, no stack argument, ret; returns this): see the header. The listing stores 0x5D6FE0 at +4 first and then
- * overwrites it, so only the final vptrs are written here. The exception frame of the original guards the body only; Init
- * cannot throw, so the frame has no effect on this path. */
-CFutureEvents *CFutureEvents::Construct()
+/* 0x4A4850 (thiscall, no stack argument, ret; returns this): see the header. The exception frame of the original guards the
+ * body only; Init cannot throw, so the frame has no effect. */
+CFutureEvents::CFutureEvents()
 {
-    vtable = reinterpret_cast<const void *>(0x005D71A8u);
-    subObjectVtable = 0x005D71A0u;
     Init();
-    return this;
 }
 
 CFutureEvents *CC_THISCALL S4R_CFutureEvents_Construct(CFutureEvents *self)
 {
-    CFutureEvents *const constructed = self->Construct();
+    CFutureEvents *const constructed = ::new (self) CFutureEvents;
     S4R_NO_TAIL_JUMP();
     return constructed;
 }
@@ -412,7 +391,7 @@ int32_t CC_THISCALL S4R_CFutureEvents_Record_ForwardToGlobal4B7850(CFutureEvents
     return self->ForwardToGlobal4B7850();
 }
 
-/* 0x4A4D70 (vtable slot 7 of 0x5D71A0; thiscall, one stack argument; ret 4): returns 0 */
+/* 0x4A4D70 (slot 5 of 0x5D71A8; thiscall, one stack argument; ret 4): returns 0 */
 int32_t CFutureEvents::ReturnZeroSlot7(int32_t unused)
 {
     (void)unused;
@@ -421,7 +400,7 @@ int32_t CFutureEvents::ReturnZeroSlot7(int32_t unused)
 
 int32_t CC_THISCALL S4R_CFutureEvents_ReturnZeroSlot7(CFutureEvents *self, int32_t unused)
 {
-    const int32_t result = self->ReturnZeroSlot7(unused);
+    const int32_t result = self->CFutureEvents::ReturnZeroSlot7(unused);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -477,9 +456,10 @@ void ThrowLoadError()
 
 } /* namespace */
 
-/* 0x4A4D20 (vtable slot 3; stdcall, ret 8): see the header. The stream calls are made in the original's order. */
-void CFutureEvents::Save(void *stream)
+/* 0x4A4D20 (slot 1; stdcall, ret 8): see the header. The stream calls are made in the original's order. */
+void CC_STDCALL CFutureEvents::Save(io::stream::CMemStream &memStream)
 {
+    void *const stream = &memStream;
     StreamWriteTag(stream, 0x67127912u);
     StreamWriteCount(stream, 0xFFFFFFFFu);
     StreamWriteCount(stream, 0x60000u);
@@ -489,16 +469,17 @@ void CFutureEvents::Save(void *stream)
 
 void CC_STDCALL S4R_CFutureEvents_Save(CFutureEvents *self, void *stream)
 {
-    self->Save(stream);
+    self->CFutureEvents::Save(*static_cast<io::stream::CMemStream *>(stream));
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4A4C50 (vtable slot 2; stdcall, ret 8): see the header. The original calls Init first, then reads the count:
+/* 0x4A4C50 (slot 0; stdcall, ret 8): see the header. The original calls Init first, then reads the count:
  * -1 calls slot 1 with 0x60000 twice, then reads the 0x60000 bytes of records; another count from 0 to 0x3FDE reads the
  * 24 * (count + 0x20) bytes of the bucket records (from record 2) and sets the free head to record count + 0x22, when that is
  * below 0x4000 (its prev is the free sentinel). The end tag is read on every path that does not throw. */
-void CFutureEvents::Load(void *stream)
+void CC_STDCALL CFutureEvents::Load(io::stream::CMemStream &memStream)
 {
+    void *const stream = &memStream;
     Init();
     StreamCheckTag(stream, 0x67127912u);
     const int32_t count = StreamReadCount(stream);
@@ -527,29 +508,27 @@ void CFutureEvents::Load(void *stream)
 
 void CC_STDCALL S4R_CFutureEvents_Load(CFutureEvents *self, void *stream)
 {
-    self->Load(stream);
+    self->CFutureEvents::Load(*static_cast<io::stream::CMemStream *>(stream));
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4A48E0 (vtable slot 4; thiscall, ret): see the header. The sub-object is entered at &subObjectVtable; its vtable pointer is
- * subObjectVtable, and its slot 0 is called with flags 1. */
+/* 0x4A48E0 (slot 2; thiscall, ret): see the header. Deleted through the CBBObject base, as the original does. */
 void CFutureEvents::DeleteSubobjectAt4()
 {
-    void *const sub = &subObjectVtable;
-    void *const *const subVtable = reinterpret_cast<void *const *>(static_cast<uintptr_t>(subObjectVtable));
-    reinterpret_cast<void(CC_THISCALL *)(void *, int32_t)>(subVtable[0])(sub, 1);
+    delete static_cast<util::CBBObject *>(this);
 }
 
 void CC_THISCALL S4R_CFutureEvents_DeleteSubobjectAt4(CFutureEvents *self)
 {
     /* the original returns at once for a null this */
     if (self != nullptr)
-        self->DeleteSubobjectAt4();
+        self->CFutureEvents::DeleteSubobjectAt4();
     S4R_NO_TAIL_JUMP();
 }
 
-CFutureEvents *CC_THISCALL S4R_CFutureEvents_DtorBody(CFutureEvents *self) /* 0x4A48D0; the original leaves this in eax */
+util::CBBObject *CC_THISCALL S4R_CFutureEvents_DtorBody(util::CBBObject *base) /* 0x4A48D0; the original leaves this in eax */
 {
-    self->DtorBody();
-    return self;
+    static_cast<CFutureEvents *>(base)->CFutureEvents::~CFutureEvents();
+    S4R_NO_TAIL_JUMP();
+    return base;
 }

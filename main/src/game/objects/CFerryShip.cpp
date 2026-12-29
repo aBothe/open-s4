@@ -506,12 +506,6 @@ void CC_THISCALL S4R_CFerryShip_Dump(game::simulation::CFerryShip *self, void *s
 
 namespace {
 
-/* the original's RTTI cast (__RTDynamicCast, cdecl, 0x5B03B0): the object, the offset 0, the source type (IEntity, 0x626AD8),
-   the target type (IMovingEntity, 0x626D00) and isReference 0 */
-using RtDynamicCastFn = void *(CC_CDECL *)(void *, long, const void *, const void *, int);
-/* the type descriptors of ReleaseUnmarkedEntries (0x466140): the settler cast from CSettler to CSettler (the vehicle cast to
-   CWheeler is CastEntity) */
-const uintptr_t kTypeCSettler = 0x0062A048u;
 /* the dword per object key (indexed by the key itself, 4 bytes each) that ApplyEntries reads */
 /* ReportSubkindCounts: the report word (CFerryShip::ReportWord, index 0 to 11) that gets the count of an entry, by subkind - 4
    (subkinds 4 to 63); -1 = none. The table is the original's: the byte index table at 0x466770 and the jump table at 0x46673C,
@@ -536,7 +530,6 @@ constexpr int8_t kReportWordOfSubkind[0x3C] = {
    the packed cell (cellB << 16) + cellA; a vehicle gets this's id in data0 and the two cells in data1 and data2. */
 bool game::simulation::CFerryShip::ObjectCheck(uint32_t id, int32_t cellA, int32_t cellB)
 {
-    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(s4r_slot_crt_dynamic_cast);
     ObjectBase *const vehicleIn = CObjectList::Instance()[id];
     ObjectBase *const vehicleCandidate =
         (vehicleIn != nullptr && (vehicleIn->kind == ObjectKind::Vehicle || vehicleIn->kind == ObjectKind::VehicleAlt)) ? vehicleIn : nullptr;
@@ -554,8 +547,7 @@ bool game::simulation::CFerryShip::ObjectCheck(uint32_t id, int32_t cellA, int32
 
     ObjectBase *const settlerIn = CObjectList::Instance()[id];
     ObjectBase *const settlerCandidate = (settlerIn != nullptr && settlerIn->kind == ObjectKind::Settler) ? settlerIn : nullptr;
-    void *const settler = rtDynamicCast(settlerCandidate, 0, reinterpret_cast<const void *>(kTypeCSettler),
-                                        reinterpret_cast<const void *>(kTypeCSettler), 0);
+    void *const settler = game::simulation::CastEntity(settlerCandidate, game::RttiTypes::CSettler());
     if (settler == nullptr)
         return false;
     game::tasks::CEntityEvent ev;
@@ -581,7 +573,7 @@ bool CC_THISCALL S4R_CFerryShip_ObjectCheck(game::simulation::CFerryShip *self, 
    - a vehicle (kind 2 or 4) is cast to CWheeler (__RTDynamicCast, source CVehicle 0x62C198, target CWheeler 0x62C1B0). The
      wheeler's virtual slot 50 gets its position; the position is then cleared, its logic update is released by the object
      manager (0xA32A2C, 0x476940) with its slot (+0x30) and key (word +8), its bit 15 (Held) is set, and this's slot 16 gets the key;
-   - a settler (kind 1) is cast to CSettler (__RTDynamicCast, the same type twice, 0x62A048). It leaves the walker lists
+   - a settler (kind 1) is cast to CSettler (the original: __RTDynamicCast, the same type twice, 0x62A048). It leaves the walker lists
      (0x526040), its cell word is cleared, bit 15 is set, it leaves the selection (CInputProcessor::RemoveId) when bit 9 is set,
      and this's slot 16 gets the key.
    When neither cast gives an object the function returns false at once. Otherwise the counter at +0xC0 gets 5 for a kind 4
@@ -591,7 +583,6 @@ bool CC_THISCALL S4R_CFerryShip_ObjectCheck(game::simulation::CFerryShip *self, 
 bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
 {
     using Slot50Fn = void(CC_THISCALL *)(void *, int);
-    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(s4r_slot_crt_dynamic_cast);
     for (uint32_t i = 0;; ++i) {
         FerryEntry *const begin = entries.first;
         if (begin == nullptr)
@@ -611,8 +602,7 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
         ObjectBase *const settlerIn = CObjectList::Instance()[entry->objectId];
         ObjectBase *const settlerCandidate =
             (settlerIn != nullptr && settlerIn->kind == ObjectKind::Settler) ? settlerIn : nullptr;
-        void *const settler = rtDynamicCast(settlerCandidate, 0, reinterpret_cast<const void *>(kTypeCSettler),
-                                            reinterpret_cast<const void *>(kTypeCSettler), 0);
+        void *const settler = game::simulation::CastEntity(settlerCandidate, game::RttiTypes::CSettler());
 
         if (wheeler == nullptr && settler == nullptr)
             return false;
@@ -980,14 +970,12 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
     if (!HasFlag(ObjectFlags::Bit25))
         return 2;
 
-    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(s4r_slot_crt_dynamic_cast);
     ObjectBase *const listed = CObjectList::Instance()[id];
     ObjectBase *const vehicleCandidate =
         (listed != nullptr && (listed->kind == ObjectKind::Vehicle || listed->kind == ObjectKind::VehicleAlt)) ? listed : nullptr;
     void *const vehicle = game::simulation::CastEntity(vehicleCandidate, game::RttiTypes::CWheeler());
     ObjectBase *const settlerCandidate = (listed != nullptr && listed->kind == ObjectKind::Settler) ? listed : nullptr;
-    void *const settler = rtDynamicCast(settlerCandidate, 0, reinterpret_cast<const void *>(kTypeCSettler),
-                                        reinterpret_cast<const void *>(kTypeCSettler), 0);
+    void *const settler = game::simulation::CastEntity(settlerCandidate, game::RttiTypes::CSettler());
 
     /* a settler is preferred over a vehicle; neither gives the refusal code 2 */
     void *target = nullptr;

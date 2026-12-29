@@ -1,14 +1,12 @@
 /* CFutureEvents.hpp - part of the address map of S4_Main.exe, see s4.h
  *
- * The future-events list of the game (RTTI name .?AVCFutureEvents@@, vtable 0x5D71A0). Its scalar deleting destructor is
- * 0x4A48A0. The destructor body (0x4A48D0) stores the vtable 0x5D6FE0 at the object. The object is entered at +4 of its
- * allocation: the destructor frees the block at this-4 when bit 0 of the flags is set, and returns that block address.
+ * The future-events list of the game (RTTI name .?AVCFutureEvents@@). It derives from game::simulation::IFutureEvents
+ * (offset 0, vtable 0x5D71A8, six slots) and util::CBBObject (offset 4, vtable 0x5D71A0, the destructor). The deleting
+ * destructor 0x4A48A0 and the destructor body 0x4A48D0 get the CBBObject pointer (+4 of the object).
  *
- * Layout of the object (the offsets are the object's, from this):
- *   +0x00 vtable      the constructor (0x4A4850) stores 0x5D71A8, the primary vptr of CFutureEvents in RTTI; the destructor
- *                     body stores 0x5D6FE0 (the name is a guess). The vptr 0x5D71A0 is at +4 (RTTI offset 4), see subObjectVtable
- *   +0x04 subObjectVtable  the vtable pointer of a sub-object at +4: slot 4 (0x4A48E0) calls its slot 0 (see DeleteSubobjectAt4);
- *                     the other functions do not touch it
+ * Layout of the object:
+ *   +0x00 vptr of IFutureEvents
+ *   +0x04 vptr of CBBObject
  *   +0x08 isSweeping  1 while Sweep runs, 0 when it ends
  *   +0x09 unknown09   3 bytes that these functions do not touch (unknown)
  *   +0x0C usedCount   -1 when stale (Schedule and Sweep set it); Compact recomputes it as the number of event records in use
@@ -16,20 +14,16 @@
  *                     0x22..0x3FFF hold the events; record 1 is the sentinel of the free list (the next word of record 1 is
  *                     the free head, +0x3E); records 2..0x21 are the 32 time buckets (the next word of record 2 + slot is the
  *                     head of bucket slot, +0x56 + slot * 24, the chain that Sweep walks).
- *
- * Evidence: the vtable slots of 0x5D71A0 are 0 deleting destructor, 2 0x4A4C50 (a load: it reads the count and then the
- * 0x60000 bytes of the table, between the chunk tags 0x67127912 and 0x75903184), 3 0x4A4D20 (the save of the same table),
- * 5 Schedule (+0x14 of the vtable), 6 Sweep (+0x18), 7 ReturnZeroSlot7 (+0x1C). Schedule's callers are not found yet (they call
- * through the vtable).
  */
 #ifndef S4R_CFUTUREEVENTS_HPP
 #define S4R_CFUTUREEVENTS_HPP
 
-#include "WrapperTrace.hpp"
 #include "msvc6.h"
 #include "FutureEventKind.hpp"
+#include "game/simulation/IFutureEvents.hpp"
+#include "util/CBBObject.hpp"
 
-class CFutureEvents {
+class CFutureEvents final : public game::simulation::IFutureEvents, public util::CBBObject {
 public:
     /* One record of the table: 24 bytes, at records[index]. The layout is the one Schedule writes. */
     struct Record {
@@ -80,24 +74,17 @@ public:
         RecordCount = 0x4000,
     };
 
-    /* 0x4A48D0 (thiscall, no stack argument): stores the vtable 0x5D6FE0 at this (the vtable word). */
-    void DtorBody();
+    /* 0x4A48E0 (slot 2 of 0x5D71A8; thiscall, no stack argument, ret): the object is deleted through its CBBObject base
+     * (slot 0 with flags 1). The null test of this is in the thunk. */
+    void DeleteSubobjectAt4() override;
 
-    /* 0x4A48E0 (vtable slot 4 of 0x5D71A0; thiscall, no stack argument, ret): the sub-object at +4 is deleted through its
-     * vtable: its slot 0 is called with the sub-object as this and flags 1. The null test of this is in the thunk. */
-    void DeleteSubobjectAt4();
-
-    /* 0x4A4D20 (vtable slot 3 of 0x5D71A0; stdcall: this is the first stack argument, the stream the second; ret 8): writes the
+    /* 0x4A4D20 (slot 1 of 0x5D71A8; stdcall: this is the first stack argument, the stream the second; ret 8): writes the
      * table: the chunk tag 0x67127912, the count -1, the count 0x60000, the 0x60000 bytes of records, the end tag 0x75903184. */
-    void Save(void *stream);
+    void CC_STDCALL Save(io::stream::CMemStream &stream) override;
 
-    /* 0x4A4C50 (vtable slot 2 of 0x5D71A0; stdcall, the same arguments; ret 8): reads the table back (the count rules are in
+    /* 0x4A4C50 (slot 0 of 0x5D71A8; stdcall, the same arguments; ret 8): reads the table back (the count rules are in
      * CFutureEvents.cpp). A count below 0 or above 0x3FDE throws the invalid-map exception (0x5B0280, info 0x60C650). */
-    void Load(void *stream);
-
-    /* 0x4A48A0 (vtable slot 0 of 0x5D71A0; thiscall, one stack argument; ret 4): runs DtorBody, frees the block at this-4
-     * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns the block address (this-4) on both paths. */
-    void *DeletingDestructor(uint8_t flags);
+    void CC_STDCALL Load(io::stream::CMemStream &stream) override;
 
     /* 0x4A4950 (thiscall, two stack arguments, ret 8; the name is a guess): links the record `node` after the record `after`
      * in the list: node.prev = after, node.next takes the old next of `after`, after.next = node, and the old next's prev
@@ -109,26 +96,22 @@ public:
      * record are cleared to 0. */
     void UnlinkRecord(uint32_t index);
 
-    /* 0x4A4A90 (vtable slot 6 of 0x5D71A0; thiscall, no stack argument, ret): the expiry sweep. It walks the bucket chain of the
+    /* 0x4A4A90 (slot 4 of 0x5D71A8; thiscall, no stack argument, ret): the expiry sweep. It walks the bucket chain of the
      * current clock slot (tick & 0x1F, tick = game::CGameClock::Instance().GetTick()). A record expires when its object (CObjectList
      * at objectId) has an object stamp that differs from objectStamp, or when its dueTick is not after the tick; an expired
      * record of kind below 10 first runs the handler at ExpireHandlers()[kind] (its name is not known). Expired records are unlinked
      * and moved behind the free sentinel. isSweeping is 1 while the sweep runs. */
-    void Sweep();
+    void Sweep() override;
 
-    /* 0x4A4A00 (vtable slot 5 of 0x5D71A0; thiscall, five stack arguments, ret 0x14; returns bool; the name is a guess):
+    /* 0x4A4A00 (slot 3 of 0x5D71A8; thiscall, five stack arguments, ret 0x14; returns bool; the name is a guess):
      * takes the free-list head and fills it: kind = kind (the low byte), dueTick = clock tick + delay, objectId, objectStamp =
      * that object's dword +4 (0 when none), firstValue and secondValue. It is then inserted into the bucket of its dueTick. False when kind
      * is 0 or the free list is empty. */
-    bool Schedule(FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t firstValue, uint32_t secondValue);
+    bool Schedule(FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t firstValue, uint32_t secondValue) override;
 
-    /* the same through vtable slot 3 of 0x5D71A8 */
+    /* Schedule, under the name its callers use */
     bool CallSchedule(FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t firstValue, uint32_t secondValue)
     {
-        S4R_COUNT_WRAPPER(CFutureEvents_Schedule);
-        if (S4R_WRAPPER_VIRTUAL(CFutureEvents_Schedule))
-            return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, FutureEventKind, uint32_t, uint32_t, uint32_t, uint32_t)>(
-                       VFUNC(this, 3))(this, kind, delay, objectId, firstValue, secondValue) != 0;
         return Schedule(kind, delay, objectId, firstValue, secondValue);
     }
 
@@ -138,13 +121,11 @@ public:
      * event records in use. */
     int32_t Compact();
 
-    /* 0x4A4D70 (vtable slot 7 of 0x5D71A0; thiscall, one stack argument; ret 4): returns 0. The name is a guess. */
-    int32_t ReturnZeroSlot7(int32_t unused);
+    /* 0x4A4D70 (slot 5 of 0x5D71A8; thiscall, one stack argument; ret 4): returns 0. The name is a guess. */
+    int32_t ReturnZeroSlot7(int32_t unused) override;
 
-    /* 0x4A4850 (thiscall, no stack argument, ret; returns this): the constructor. Its listing first stores the CBBObject vptr
-     * 0x5D6FE0 at +4 and then overwrites it: the final state is vtable 0x5D71A8 at +0 and 0x5D71A0 at +4, and Init runs last.
-     * The rebuild writes only the final state. */
-    CFutureEvents *Construct();
+    /* 0x4A4850 (thiscall, no stack argument, ret; returns this): the constructor; Init runs last */
+    CFutureEvents();
 
     /* 0x4A47F0 (cdecl, no argument, ret 0): allocates a block of sizeof(CFutureEvents) (operator new 0x5B0242) and constructs it;
      * returns the object, or 0 when the allocation fails. Defined in CFutureEvents_Create.cpp. */
@@ -168,16 +149,14 @@ public:
     uint16_t &BucketHead(uint32_t slot) { return records[FirstBucketRecord + slot].next; }
 
     /* the fields (see the layout above) */
-    const void *vtable;
-    uint32_t subObjectVtable; /* the sub-object's vptr (0x5D71A0), see the layout above */
     uint8_t isSweeping;
     uint8_t unknown09[3];
     int32_t usedCount;
     Record records[RecordCount];
 };
 
-CFutureEvents *CC_THISCALL S4R_CFutureEvents_DtorBody(CFutureEvents *self); /* 0x4A48D0 */
-void *CC_THISCALL S4R_CFutureEvents_DeletingDestructor(CFutureEvents *self, uint8_t flags); /* 0x4A48A0 */
+util::CBBObject *CC_THISCALL S4R_CFutureEvents_DtorBody(util::CBBObject *base); /* 0x4A48D0 */
+void *CC_THISCALL S4R_CFutureEvents_DeletingDestructor(util::CBBObject *base, uint8_t flags); /* 0x4A48A0 */
 void CC_THISCALL S4R_CFutureEvents_DeleteSubobjectAt4(CFutureEvents *self); /* 0x4A48E0 */
 void CC_STDCALL S4R_CFutureEvents_Load(CFutureEvents *self, void *stream); /* 0x4A4C50 */
 void CC_STDCALL S4R_CFutureEvents_Save(CFutureEvents *self, void *stream); /* 0x4A4D20 */
@@ -199,8 +178,6 @@ void CC_THISCALL S4R_CFutureEvents_Record_CountAnimalQuotaAtPoints(CFutureEvents
 bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t firstValue, uint32_t secondValue); /* 0x4A4A00 */
 
 /* pins the layout of the object and of its record (the game's constructor and the Save/Load code depend on it) */
-static_assert(offsetof(CFutureEvents, vtable) == 0x00, "vtable");
-static_assert(offsetof(CFutureEvents, subObjectVtable) == 0x04, "subObjectVtable");
 static_assert(offsetof(CFutureEvents, isSweeping) == 0x08, "isSweeping");
 static_assert(offsetof(CFutureEvents, unknown09) == 0x09, "unknown09");
 static_assert(offsetof(CFutureEvents, usedCount) == 0x0C, "usedCount");

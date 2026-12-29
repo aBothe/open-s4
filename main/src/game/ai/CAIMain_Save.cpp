@@ -17,6 +17,7 @@
 #include "game/EntityConstants.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/ai/players/CAIPlayerAI.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
@@ -46,9 +47,9 @@ static __attribute__((noinline)) void ThrowAiLoadError()
 namespace game::ai {
 
 /* 0x50B240 (ret 8): slot 0, the load. Start (slot 3) runs before the version is read, as the original does. */
-void CAIMain::Load(CMemStream &stream)
+void CC_STDCALL CAIMain::Load(CMemStream &stream)
 {
-    Start();      /* Start, through the vtable (slot 3) */
+    Start();      /* slot 3 */
     CAIEvaluationTable::Instance().EvaluateAll();
 
     uint32_t version = stream.ReadDword();
@@ -74,7 +75,7 @@ void CAIMain::Load(CMemStream &stream)
 }
 
 /* 0x50B320 (ret 8): slot 1, the save. The order and the tags are those of the original (see the file comment). */
-void CAIMain::Save(CMemStream &stream)
+void CC_STDCALL CAIMain::Save(CMemStream &stream)
 {
     stream.WriteTag(AI_SAVE_VERSION);
     stream << 1;
@@ -86,13 +87,12 @@ void CAIMain::Save(CMemStream &stream)
     int count = game::PlayerTeams::HighestPlayer();
     stream << (uint32_t)count;
     for (int player = 1; player <= count; player++) {
-        void *obj = this->players[player];
+        players::CAIPlayerAI *const obj = this->players[player];
         if (!obj)
             continue;
         stream << (uint32_t)player;
-        /* the player object's save: slot 1 of its sub-object at +4, stdcall (the sub-object, the stream) */
-        void *sub = (char *)obj + 4;
-        ((void (CC_STDCALL *)(void *, CMemStream *))VFUNC(sub, 1))(sub, &stream);
+        /* the player object's save: slot 1 of its chunk object base at +4 */
+        obj->Save(stream);
     }
     stream << (uint32_t)count + 1;
     stream.WriteTag(AI_SAVE_TAG_END);
@@ -103,11 +103,13 @@ void CAIMain::Save(CMemStream &stream)
 /* 0x50B240: thunk to CAIMain::Load */
 void CC_STDCALL S4R_CAIMain_Load(CAIMain *self, CMemStream *stream)
 {
-    self->Load(*stream);
+    self->CAIMain::Load(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50B320: thunk to CAIMain::Save */
 void CC_STDCALL S4R_CAIMain_Save(CAIMain *self, CMemStream *stream)
 {
-    self->Save(*stream);
+    self->CAIMain::Save(*stream);
+    S4R_NO_TAIL_JUMP();
 }

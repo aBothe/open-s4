@@ -25,10 +25,9 @@ uint32_t ForwardUnlessReturned(int32_t result, const uint8_t *event)
 
 } // namespace
 
-uint32_t CC_STDCALL S4R_CSystemEventHandler_OnEvent(game::CSystemEventHandler *self, const engine::CEvn_Event *event)
+uint32_t CC_STDCALL game::CSystemEventHandler::OnEvent(const engine::CEvn_Event *event)
 {
     using namespace game::system_event;
-    (void)self;
     const uint8_t *const bytes = reinterpret_cast<const uint8_t *>(event);
     uint32_t result;
     switch (event->type) {
@@ -46,6 +45,12 @@ uint32_t CC_STDCALL S4R_CSystemEventHandler_OnEvent(game::CSystemEventHandler *s
     case 0x76: result = static_cast<uint32_t>(Case76(event)); break;
     default: result = CaseDefault(bytes); break;
     }
+    return result;
+}
+
+uint32_t CC_STDCALL S4R_CSystemEventHandler_OnEvent(game::CSystemEventHandler *self, const engine::CEvn_Event *event)
+{
+    const uint32_t result = self->game::CSystemEventHandler::OnEvent(event);
     /* not a tail call: a jump at the end would hide this function's ret 8 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return result;

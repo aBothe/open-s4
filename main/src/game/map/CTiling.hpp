@@ -1,12 +1,12 @@
 /* game/map/CTiling.hpp - the game's tiling object, the pointer at 0x5F916C (named CTiling in the notes of CGameRun and the
-   dark tribe; no RTTI check yet, the name is a guess). Its vtable slots used so far are named by use below (guesses). */
+   dark tribe; no RTTI check yet, the name is a guess). Its virtual methods are named by use (guesses); it has no data members of
+   its own (the tile data lies behind it in CTilingState). */
 #ifndef S4R_GAME_CTILING_HPP
 #define S4R_GAME_CTILING_HPP
 
 #include "msvc6.h"
 #include "game/map/CTilingState.hpp"
 #include "game/map/MapPosition.hpp"
-#include "WrapperTrace.hpp"
 
 bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask); /* 0x523020 */
 
@@ -15,19 +15,136 @@ void CC_CDECL S4R_CTiling_SetVtableOnly();
 
 namespace game::map {
 
-class CTiling {
+class CTiling final {
 public:
-    static inline const uint32_t kVtable = 0x005F9210u; /* stored at +0x00 of the object */
-    
-    /* 0x0051F3F0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    /* 0x0051F3F0 (cdecl, no arguments; ret 0): constructs the global object (its vptr), and nothing else */
     static void SetVtableOnly();
+
+    /* ---- the virtual methods, in the slot order of the vtable (0x5F9210 in the exe): engine and game code call by slot ---- */
+
+    /* slot 0 */
+    /* 0x5225B0 (thiscall, seven stack arguments; ret 0x1C; vtable slot 0): calls slot 1 of this (ResetTables), Setup with the
+       width, cells, flags and extra; stores table124 at 0x9A4124 and table128 at 0x9A4128 and sets the flag byte of each cell of
+       the width x width grid that has the byte at 4*i+1 of 0x9A413C at most 8 (the flag bit 1 at 0x9A4140 + i); SetBorderFlags;
+       slot 2 of the fog object with (cells, extra); CShipRegistry::Begin(table128); BuildBlocks; the original 0x520720; the
+       sector helpers with sectorFlag; RebuildBlockTables; UpdateEdgeFlagsForBlocks; then sets the flag at 0x9A40F8 to 1 */
+    virtual void Init(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag);
+
+    /* slot 1 */
+    /* 0x522660 (thiscall, no arguments; ret 0; vtable slot 1): when the flag at 0x9A40F8 is set, clears it, calls slot 3 of the
+       fog object (CFogging::Current), CShipRegistry::CleanUp, clears the table pointers at 0x9A4124 and 0x9A4128 and the
+       five words at 0x9A4130..0x9A4140 (the tail jump into 0x51F4F0) */
+    virtual void ResetTables();
+
+    /* slot 2 */
+    /* 0x5226A0 (thiscall, no arguments; ret 0; vtable slot 2): the body behind Update. When the flag at 0x9A40F8 is set it calls
+       CompactWordPool (0x51EE50, cdecl, the argument 0x10), then tail-jumps to slot 5 of the fog object (CFogging::Current). */
+    virtual void Tick();
+
+    /* slot 3 */
+    /* 0x5226C0 (thiscall, two stack arguments (x, y), ret 8; vtable slot 3): when (x, y) is inside the grid border and the cell's
+       flag bit 0 is clear, sets it, calls 0x5227C0 (stdcall; pass 0) for the cell and (pass 1) for each of the 19 neighbours of
+       the table at 0x66E6EC, then UpdateEdgeFlagsAround (0x51F5C0) */
+    virtual void ExcludeCellRing(int32_t x, int32_t y);
+
+    /* slot 4 */
+    /* 0x522750 (thiscall, two stack arguments (x, y), ret 8; vtable slot 4): when (x, y) is inside and the cell's word at the
+       ship word table 0xA094C8 has (word & 0xC300) == 0xC000, sets bit 9 of the word and calls 0x5227C0 (pass 0) */
+    virtual void SetCellBit9(int32_t x, int32_t y);
+
+    /* slot 5 */
+    /* 0x5228D0 (thiscall, two stack arguments (x, y), ret 8; vtable slot 5): when (x, y) is inside, the cell's kind (byte +1 of its
+       record) is above 8 and its flag bit 0 is set, clears the bit and calls 0x522A40 (stdcall; pass 0) for the cell; then for each
+       of the 19 neighbours (x + dx, y + dy) (table 0x66E6EC) it calls 0x522A40 (pass 1) unless one of the 19 cells around that
+       neighbour, (x + dx + dx', y + dy + dy') with the same table, has bit 0 of the flag grid set; then UpdateEdgeFlagsAround */
+    virtual void ClearExcludedCellRing(int32_t x, int32_t y);
+
+    /* slot 6 */
+    /* 0x5229C0 (thiscall, two stack arguments (x, y), ret 8; vtable slot 6): when (x, y) is inside and the cell's word at 0xA094C8
+       is at least 0xC000 with bit 9 set, clears bit 9, and when the stored word & 0xCB00 is 0xC000 calls 0x522A40 (pass 0) */
+    virtual void ClearCellBit9(int32_t x, int32_t y);
+
+    /* slot 7 */
+    /* 0x522B40 (thiscall, three stack arguments (x, y, owner); ret 0xC; vtable slot 7). When the owner (low nibble) of the cell's
+       tile record already equals the argument, nothing happens. Otherwise the counters at 0x9A4100 move from the old owner to the
+       new one. An excluded cell (bit 0 of 0x9A4140) with kind above 8 gets the owner as its tile word, then UpdateEdgeFlagsAround
+       and the fog's slot 7 (CFogging::Stamp) run; an excluded cell with kind 8 or less stops there. Any other cell leaves its tile
+       (see the .cpp for the calls and the record and eco sector updates) and then runs UpdateEdgeFlagsAround, 0x5232F0 and the fog's
+       slot 7. The caller's ecx is not read: the original overwrites it before its first use. */
+    virtual void ChangeCellOwner(int32_t x, int32_t y, uint32_t owner);
+
+    /* slot 8 */
+    /* 0x522F50 (vtable slot 8; four stack arguments, ret 0x10; the object is not read): TileRecord::FindLinkedMatch */
+    virtual bool FindLinkedMatch(int32_t x, int32_t y, uint32_t a, uint32_t b);
+
+    /* slot 9 */
+    /* 0x522DA0 (thiscall, one argument, ret 4; vtable slot 9): the int32 at the table 0x849D34 indexed by the argument,
+       not below 0 (the table is not named yet) */
+    virtual int32_t ClampedTable849D34(int32_t index);
+
+    /* slot 10 */
+    /* 0x522DC0 (thiscall, one argument, ret 4; vtable slot 10): the int32 at the table 0x8F3E0C indexed by the argument when
+       the argument is below 0x4000 (as unsigned), returned when it is negative, else 0; 0 for an argument of 0x4000 or more */
+    virtual int32_t NegativeOrZeroTable8F3E0C(int32_t index);
+
+    /* slot 11 */
+    /* 0x522DF0 (thiscall, one argument, ret 4; vtable slot 11): the packed position (dword +8) of the tile whose eco sector (word
+       +6) is the argument, 0 when there is none. The argument must be 1 to 0x4000 and its entry in the table 0x8F3E0C positive.
+       A word cache at 0x86BE04 (by eco sector) and the cursor at 0x86BE00 narrow the search: the cached record is tried first,
+       then the records from the cursor up to the count at 0x869D3C, then the records 10 to the cursor; the cursor moves to the
+       record found (and to 10 when none is found). */
+    virtual uint32_t PositionOfEcoSector(int32_t ecoSector);
+
+    /* slot 12 */
+    /* 0x522F00 (virtual slot 12; no arguments): the global at 0x9A4138, or 1 when that is not positive */
+    virtual int32_t ReturnGlobalAtLeastOne();
+
+    /* slot 13 */
+    /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC. The statistic divides by it and
+       the animal manager scales its animal cap with it, hence the name (a guess from those two uses) */
+    virtual int32_t LandTotal();
+
+    /* slot 14 */
+    /* 0x522F20 (thiscall, no arguments; ret 0; virtual slot 14): returns the global at 0x009A40FC (not named yet) */
+    virtual int32_t ReturnGlobal9A40FC();
+
+    /* slot 15 */
+    /* 0x522F30 (virtual slot 15; one stack argument, ret 4): the dword at 0x9A4100 + 4 * index when index is below 9, else 0: that player's land count
+       (CStatistic::UpdateLand; a guess from that use) */
+    virtual int32_t PlayerLand(int32_t index);
+
+    /* slot 16 */
+    /* 0x523020 (vtable slot 16; five stack arguments, the object is not read; ret 0x14; returns al):
+       S4R_RowMaskConflict523020 */
+    virtual bool RowMaskConflict(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask);
+
+    /* slot 17 */
+    /* 0x523160 (virtual slot 17; one stack argument, ret 4): does nothing; the argument is unused */
+    virtual void DoNothing(int32_t unused);
+
+    /* slot 18 */
+    /* 0x523170 (thiscall, one argument; ret 4; virtual slot 18): returns the constant 0 */
+    virtual int32_t ReturnZero(int32_t unused);
+
+    /* slot 19 */
+    /* 0x523180 (thiscall, one unused stack argument, ret 4; vtable slot 19): calls 0x51FD20 (cdecl, no arguments), reads the
+       globals 0x9A4124 .. 0x9A4144 (before ResetTables clears some), calls slot 1 (ResetTables), then slot 0 (Init) with the
+       saved values and the sector flag 1 */
+    virtual void ReinitFromGlobals(int32_t unused);
+
+    /* slot 20 */
+    /* 0x520620 (thiscall, one unused stack argument, ret 4; vtable slot 20): reads only. Its loops write nothing but stack slots
+       (a value kept in the frame at esp+0x24 is never read), so the function has no effect; eax at every exit is the width minus 2
+       (the loop bound it leaves in eax), which the function returns. */
+    virtual int32_t ProbeEdgeCells(int32_t unused);
+
+    /* ---- the rest ---- */
+
     /* 0x6606E0 (a string): the source path "...\Pathing\TilesAndLinks.cpp", the file argument of the debug reports of the tile
        pool (CTiling.cpp and TileLinks.cpp, BBSupportDbgReport) */
     static const char *SourceFile() { return "Pathing\\TilesAndLinks.cpp"; }
     /* The game's tiling globals: the ones of 0x8327A4 to 0x9A4148 are members of CTilingState; the others stay at their
        addresses. Each name comes from its uses in this class; the original's own names are not known. */
-
-
 
     /* 0x5F7FC8 (dwords, by index): the position deltas that AdjustCurrentRecordPos adds to a record's position (copied from the exe;
        the same six values as WalkTables::GoalSteps) */
@@ -41,7 +158,7 @@ public:
     /* 0x86BE00 (the search cursor) and 0x86BE04 (the record index per eco sector id) are EcoSectorRecordCache in EcoSectorRecordCache.hpp. */
 
     /* the tiling object (the exe reaches it through the pointer at 0x5F916C) */
-    static CTiling *Current() { return reinterpret_cast<CTiling *>(&CTilingState::Instance().vtable); }
+    static CTiling *Current() { return reinterpret_cast<CTiling *>(&CTilingState::Instance().tilingObject); }
 
     /* Accessors of the globals above, typed as the readers of the original use them (a use with another type stays raw). */
     static int32_t &GridWidth() { return CTilingState::Instance().gridWidth; } /* 0x9A4134 */
@@ -135,20 +252,6 @@ public:
        (CTilingBlock::BuildFlagged walks them; the name is by use) */
     static uint32_t NeighbourSlotIndex(uintptr_t byteOffset) { return kNeighbourSlotIndices[byteOffset / 4]; }
 
-    /* 0x522DA0 (thiscall, one argument, ret 4; vtable slot 9): the int32 at the table 0x849D34 indexed by the argument,
-       not below 0 (the table is not named yet) */
-    int32_t ClampedTable849D34(int32_t index);
-
-    /* 0x522DC0 (thiscall, one argument, ret 4; vtable slot 10): the int32 at the table 0x8F3E0C indexed by the argument when
-       the argument is below 0x4000 (as unsigned), returned when it is negative, else 0; 0 for an argument of 0x4000 or more */
-    int32_t NegativeOrZeroTable8F3E0C(int32_t index);
-
-    /* 0x522DF0 (thiscall, one argument, ret 4; vtable slot 11): the packed position (dword +8) of the tile whose eco sector (word
-       +6) is the argument, 0 when there is none. The argument must be 1 to 0x4000 and its entry in the table 0x8F3E0C positive.
-       A word cache at 0x86BE04 (by eco sector) and the cursor at 0x86BE00 narrow the search: the cached record is tried first,
-       then the records from the cursor up to the count at 0x869D3C, then the records 10 to the cursor; the cursor moves to the
-       record found (and to 10 when none is found). */
-    uint32_t PositionOfEcoSector(int32_t ecoSector);
     /* 0x509840 (cdecl: the eco sector, then the two out pointers x and y; ret 0): through the tiling object (the global at 0x5F916C),
        PositionOfEcoSector gives the packed position; when it is positive, x gets its low word and y its high word (signed), and
        the result is true. Otherwise x and y are 0 and the result is false. */
@@ -156,12 +259,6 @@ public:
     /* 0x509890 (cdecl: the eco sector; ret 0): the sector id (low word of the tile record's +4) of the tile at the eco sector's
        position (x + y * width, the cell word of 0x681DFC); 0 when the eco sector has no position. */
     static uint32_t SectorOfEcoSector(int32_t ecoSector);
-
-    /* 0x522F20 (thiscall, no arguments; ret 0; virtual slot 14): returns the global at 0x009A40FC (not named yet) */
-    int32_t ReturnGlobal9A40FC();
-
-    /* 0x523170 (thiscall, one argument; ret 4; virtual slot 18): returns the constant 0 */
-    int32_t ReturnZero(int32_t unused);
 
     /* 0x520270 (cdecl, no arguments; ret 0): sets bit 0 of the flag bytes at the grid 0x9A4140 (width W = the dword at 0x9A4134)
        on its border: row 0, row W-1, column 0 and column W-1 */
@@ -332,67 +429,6 @@ public:
        last free index before a byte at or above 0xFE, plus 2. Name is a guess from the two marks it stores. */
     static void FindWordPoolMarks();
 
-    /* 0x5226A0 (thiscall, no arguments; ret 0; vtable slot 2): the body behind Update. When the flag at 0x9A40F8 is set it calls
-       CompactWordPool (0x51EE50, cdecl, the argument 0x10), then tail-jumps to slot 5 of the fog object (CFogging::Current). */
-    static void Tick();
-
-    /* 0x522660 (thiscall, no arguments; ret 0; vtable slot 1): when the flag at 0x9A40F8 is set, clears it, calls slot 3 of the
-       fog object (CFogging::Current), CShipRegistry::CleanUp, clears the table pointers at 0x9A4124 and 0x9A4128 and the
-       five words at 0x9A4130..0x9A4140 (the tail jump into 0x51F4F0) */
-    __attribute__((noinline)) static void ResetTables();
-
-    /* vtable slot 1 (ResetTables; thiscall, no arguments; ret 0) */
-    void CallResetTables() /* vtable slot 1: the only body of the slot */
-    {
-        S4R_COUNT_WRAPPER(CTiling_ResetTables);
-        if (S4R_WRAPPER_VIRTUAL(CTiling_ResetTables))
-            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 1))(this);
-        else
-            ResetTables();
-    }
-
-    /* 0x5225B0 (thiscall, seven stack arguments; ret 0x1C; vtable slot 0): calls slot 1 of this (ResetTables), Setup with the
-       width, cells, flags and extra; stores table124 at 0x9A4124 and table128 at 0x9A4128 and sets the flag byte of each cell of
-       the width x width grid that has the byte at 4*i+1 of 0x9A413C at most 8 (the flag bit 1 at 0x9A4140 + i); SetBorderFlags;
-       slot 2 of the fog object with (cells, extra); CShipRegistry::Begin(table128); BuildBlocks; the original 0x520720; the
-       sector helpers with sectorFlag; RebuildBlockTables; UpdateEdgeFlagsForBlocks; then sets the flag at 0x9A40F8 to 1 */
-    __attribute__((noinline)) void Init(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag);
-
-    /* vtable slot 0 (Init; thiscall, seven stack arguments; ret 0x1C) */
-    void CallInit(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag)
-    {
-        S4R_COUNT_WRAPPER(CTiling_Init);
-        if (S4R_WRAPPER_VIRTUAL(CTiling_Init))
-            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, void *, void *, void *, void *, void *, uint32_t)>(VFUNC(this, 0))(this, width, cells, flags, table124, table128, extra, sectorFlag);
-        else
-            Init(width, cells, flags, table124, table128, extra, sectorFlag);
-    }
-
-    /* vtable slot 16 (0x523020; stdcall, five stack arguments, the object is not read; ret 0x14; returns al). The object is
-       Current(): the pointer at 0x5F916C starts as 0x9040F0 and nothing writes it, and the vtable 0x5F9210 is stored only by the
-       constructor 0x51F3F0. Slot 16 has one body in that vtable (vtcmp: DIRECT). */
-    static bool CallRowMaskConflict(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask)
-    {
-        S4R_COUNT_WRAPPER(CTiling_RowMaskConflict);
-        if (S4R_WRAPPER_VIRTUAL(CTiling_RowMaskConflict))
-            return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, const uint32_t *, uint32_t)>(VFUNC(Current(), 16))(Current(), x, y, count, rows, mask) != 0;
-        return S4R_RowMaskConflict523020(x, y, count, rows, mask);
-    }
-
-    /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC. The statistic divides by it and
-       the animal manager scales its animal cap with it, hence the name (a guess from those two uses) */
-    int32_t LandTotal();
-
-    /* 0x522F00 (virtual slot 12; no arguments): the global at 0x9A4138, or 1 when that is not positive */
-    int32_t ReturnGlobalAtLeastOne();
-
-    /* 0x523160 (virtual slot 17; one stack argument, ret 4): does nothing; the argument is unused */
-    void DoNothing(int32_t unused);
-
-    /* 0x522F30 (virtual slot 15; one stack argument, ret 4): the dword at 0x9A4100 + 4 * index when index is below 9, else 0: that player's land count
-       (CStatistic::UpdateLand; a guess from that use) */
-    int32_t PlayerLand(int32_t index);
-
     /* 0x51F600 (cdecl, no arguments, ret 0): clears the 0x80 bit of byte 3 of every cell of the 0x9A4134 x 0x9A4134 grid at
        0x9A413C */
     static void ClearEdgeFlagsOnGrid();
@@ -453,43 +489,6 @@ public:
        kind above 8, the outline around the cells of its kind is walked; when it winds inwards, the cells inside the outline
        take the kind of (x, y) as their tile word. The name is a guess. See the .cpp. */
     static void FillEnclosedArea(int32_t x, int32_t y);
-
-    /* 0x520620 (thiscall, one unused stack argument, ret 4; vtable slot 20): reads only. Its loops write nothing but stack slots
-       (a value kept in the frame at esp+0x24 is never read), so the function has no effect; eax at every exit is the width minus 2
-       (the loop bound it leaves in eax), which the function returns. */
-    int32_t ProbeEdgeCells(int32_t unused);
-
-    /* 0x5226C0 (thiscall, two stack arguments (x, y), ret 8; vtable slot 3): when (x, y) is inside the grid border and the cell's
-       flag bit 0 is clear, sets it, calls 0x5227C0 (stdcall; pass 0) for the cell and (pass 1) for each of the 19 neighbours of
-       the table at 0x66E6EC, then UpdateEdgeFlagsAround (0x51F5C0) */
-    void ExcludeCellRing(int32_t x, int32_t y);
-
-    /* 0x522750 (thiscall, two stack arguments (x, y), ret 8; vtable slot 4): when (x, y) is inside and the cell's word at the
-       ship word table 0xA094C8 has (word & 0xC300) == 0xC000, sets bit 9 of the word and calls 0x5227C0 (pass 0) */
-    void SetCellBit9(int32_t x, int32_t y);
-
-    /* 0x5228D0 (thiscall, two stack arguments (x, y), ret 8; vtable slot 5): when (x, y) is inside, the cell's kind (byte +1 of its
-       record) is above 8 and its flag bit 0 is set, clears the bit and calls 0x522A40 (stdcall; pass 0) for the cell; then for each
-       of the 19 neighbours (x + dx, y + dy) (table 0x66E6EC) it calls 0x522A40 (pass 1) unless one of the 19 cells around that
-       neighbour, (x + dx + dx', y + dy + dy') with the same table, has bit 0 of the flag grid set; then UpdateEdgeFlagsAround */
-    void ClearExcludedCellRing(int32_t x, int32_t y);
-
-    /* 0x5229C0 (thiscall, two stack arguments (x, y), ret 8; vtable slot 6): when (x, y) is inside and the cell's word at 0xA094C8
-       is at least 0xC000 with bit 9 set, clears bit 9, and when the stored word & 0xCB00 is 0xC000 calls 0x522A40 (pass 0) */
-    void ClearCellBit9(int32_t x, int32_t y);
-
-    /* 0x523180 (thiscall, one unused stack argument, ret 4; vtable slot 19): calls 0x51FD20 (cdecl, no arguments), reads the
-       globals 0x9A4124 .. 0x9A4144 (before ResetTables clears some), calls slot 1 (ResetTables), then slot 0 (Init) with the
-       saved values and the sector flag 1 */
-    void ReinitFromGlobals(int32_t unused);
-
-    /* 0x522B40 (thiscall, three stack arguments (x, y, owner); ret 0xC; vtable slot 7). When the owner (low nibble) of the cell's
-       tile record already equals the argument, nothing happens. Otherwise the counters at 0x9A4100 move from the old owner to the
-       new one. An excluded cell (bit 0 of 0x9A4140) with kind above 8 gets the owner as its tile word, then UpdateEdgeFlagsAround
-       and the fog's slot 7 (CFogging::Stamp) run; an excluded cell with kind 8 or less stops there. Any other cell leaves its tile
-       (see the .cpp for the calls and the record and eco sector updates) and then runs UpdateEdgeFlagsAround, 0x5232F0 and the fog's
-       slot 7. The caller's ecx is not read: the original overwrites it before its first use. */
-    void ChangeCellOwner(int32_t x, int32_t y, uint32_t owner);
 
     /* 0x5219B0 (cdecl, two stack arguments: the tile, the owner; plain ret; eax result; name a guess): stores the owner and the tile
        as the current record, scans the record list (count at 0x904068, entries from 0x904078) for the tile and sets the match

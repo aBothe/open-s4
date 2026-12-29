@@ -799,13 +799,13 @@ uint32_t CEffects::Entry::FillFromRecord(uint32_t recordIndex, uint32_t fromPoin
 
 /* ---- CEffects ---- */
 
-/* 0x4A3B40 (thiscall, one argument, ret 4; vtable slot 12 of the 0x5D6F60 table): the frame counter of frame id index */
+/* 0x4A3B40 (thiscall, one argument, ret 4; vtable slot 12 of the 0x5D6F74 table): the frame counter of frame id index */
 int32_t CEffects::ReadFrameCount(int32_t index)
 {
     return frameCounts[static_cast<uint32_t>(index)];
 }
 
-/* 0x4A3D50 (thiscall, one argument, ret 4; vtable slot 18 of the 0x5D6F60 table): entryValues[index] */
+/* 0x4A3D50 (thiscall, one argument, ret 4; vtable slot 18 of the 0x5D6F74 table): entryValues[index] */
 int32_t CEffects::ReadEntryValue(int32_t index)
 {
     return entryValues[static_cast<uint32_t>(index)];
@@ -908,13 +908,11 @@ void CEffects::UnlinkEntry(int32_t index)
     entry.next = 0;
 }
 
-/* vtable slot 3 (0x4A33A0, thiscall, no arguments, ret 0): calls the owned object's slot 0 (the scalar deleting destructor)
-   with 1. The owned object is embedded at +0x08. The null check of the original is in the thunk (S4R_CEffects_ReleaseMember). */
+/* vtable slot 3 (0x4A33A0, thiscall, no arguments, ret 0): deletes the object through its CBBObject base, the original's call
+   of slot 0 with 1 on the pointer at +0x08. The null check of the original is in the thunk (S4R_CEffects_ReleaseMember). */
 void CEffects::ReleaseMember()
 {
-    void *const member = &ownedObject;
-    typedef void(CC_THISCALL * DeleteFn)(void *, uint32_t);
-    reinterpret_cast<DeleteFn>(VFUNC(member, 0))(member, 1);
+    delete static_cast<util::CBBObject *>(this);
 }
 
 /* 0x4A3540 (thiscall, one argument, ret 4): puts the entry at the head of the free list */
@@ -1376,7 +1374,7 @@ int32_t CEffects::PlaceEntry(int32_t animalType, int32_t soundIdArgument, int32_
 }
 
 /* 0x4A33B0 (see the header): the load. The stream reads are the CMemStream slots: 3 (tag), 1 (ranges), 2 (a dword), 0 (bytes). */
-void CEffects::Load(io::stream::CMemStream &stream)
+void CC_STDCALL CEffects::Load(io::stream::CMemStream &stream)
 {
     /* zeroed from limits (+0x0C) up to the cell heads (+0x20B0): 0x20A4 bytes, as the original's 0x829 dwords */
     __builtin_memset(reinterpret_cast<uint8_t *>(this) + offsetof(CEffects, limits), 0,
@@ -1411,7 +1409,7 @@ void CEffects::Load(io::stream::CMemStream &stream)
 }
 
 /* 0x4A34A0 (see the header): the save. */
-void CEffects::Save(io::stream::CMemStream &stream)
+void CC_STDCALL CEffects::Save(io::stream::CMemStream &stream)
 {
     const uint32_t now = static_cast<uint32_t>(CGameClock::Instance().GetTick());
     if (static_cast<uint32_t>(sweepTick) < now) {
@@ -1427,20 +1425,10 @@ void CEffects::Save(io::stream::CMemStream &stream)
     stream.WriteTag(0x56939346u);
 }
 
-/* 0x4A2EE0 (thiscall, no arguments, ret 0; eax result: this): the constructor. The original's EH frame has state -1 until the
-   zeroing below and state 0 after it; its one unwind action (0x5B61F0) runs 0x4A3000, which stores 0x5D6FE0 in the secondary
-   base's vtable (ownedObject). Nothing before the engine call can throw, so the guard is made just before the zeroing.
-   The engine call is the last store: SetEffectSystemInterfacePtr(this) on the engine (no null check in the original). */
-CEffects *CEffects::Construct()
+/* 0x4A2EE0: the constructor. The engine call is its last store: SetEffectSystemInterfacePtr(this) on the engine (no null check
+   in the original). The original's unwind action restores the base vtable, which the base destructor does. */
+CEffects::CEffects()
 {
-    subObjectVtable = 0x005CC820u;
-    ownedObject = 0x005D6FE0u;
-    vtable = 0x005D6F74u;
-    subObjectVtable = 0x005D6F68u;
-    ownedObject = 0x005D6F60u;
-
-    msvc6::UnwindGuard onThrow([this] { ownedObject = 0x005D6FE0u; });
-
     /* limits .. entryValues (0x0C .. 0x401B0) are cleared: the fields, cellHead, the 0x2100 bytes after it and the entries */
     __builtin_memset(reinterpret_cast<uint8_t *>(this) + offsetof(CEffects, limits), 0,
                      offsetof(CEffects, entryValues) - offsetof(CEffects, limits));
@@ -1467,8 +1455,6 @@ CEffects *CEffects::Construct()
     __builtin_memset(&Output(), 0, sizeof(PopOutput));
 
     engine::IGfxEngine::Current()->SetEffectSystemInterfacePtr(this);
-    onThrow.Dismiss();
-    return this;
 }
 
 /* 0x4A2E80 (cdecl, no arguments, plain ret): new CEffects. The block of sizeof(CEffects) (0x44388) bytes comes from operator new
@@ -1480,7 +1466,7 @@ CEffects *CEffects::Create()
     if (block == nullptr)
         return nullptr;
     msvc6::UnwindGuard onThrow([&] { game_delete(block); });
-    CEffects *const object = static_cast<CEffects *>(block)->Construct();
+    CEffects *const object = ::new (block) CEffects;
     onThrow.Dismiss();
     return object;
 }
@@ -1497,10 +1483,10 @@ game::CEffects *S4R_CEffects_Create(void)
     return r;
 }
 
-/* 0x4A2EE0 (thiscall, no arguments, ret 0; eax result: this): thunk to CEffects::Construct */
+/* 0x4A2EE0 (thiscall, no arguments, ret 0; eax result: this): the constructor */
 game::CEffects *CC_THISCALL S4R_CEffects_Construct(game::CEffects *self)
 {
-    game::CEffects *const result = self->Construct();
+    game::CEffects *const result = ::new (self) game::CEffects;
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return result;
@@ -1508,40 +1494,40 @@ game::CEffects *CC_THISCALL S4R_CEffects_Construct(game::CEffects *self)
 
 int32_t CC_THISCALL S4R_CEffects_ReadFrameCount(game::CEffects *self, int32_t index)
 {
-    const int32_t result = self->ReadFrameCount(index);
+    const int32_t result = self->CEffects::ReadFrameCount(index);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int32_t CC_THISCALL S4R_CEffects_ReadEntryValue(game::CEffects *self, int32_t index)
 {
-    const int32_t result = self->ReadEntryValue(index);
+    const int32_t result = self->CEffects::ReadEntryValue(index);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 void CC_THISCALL S4R_CEffects_WriteEntryValue(game::CEffects *self, int32_t index, int32_t value)
 {
-    self->WriteEntryValue(index, value);
+    self->CEffects::WriteEntryValue(index, value);
     S4R_NO_TAIL_JUMP();
 }
 
 uint8_t CC_THISCALL S4R_CEffects_GetEntryDirection(game::CEffects *self, int32_t index)
 {
-    const uint8_t result = self->GetEntryDirection(index);
+    const uint8_t result = self->CEffects::GetEntryDirection(index);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 void CC_THISCALL S4R_CEffects_SetEntryScale(game::CEffects *self, int32_t index, int32_t value)
 {
-    self->SetEntryScale(index, value);
+    self->CEffects::SetEntryScale(index, value);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CEffects_SetEntryDirection(game::CEffects *self, int32_t index, int32_t value)
 {
-    self->SetEntryDirection(index, value);
+    self->CEffects::SetEntryDirection(index, value);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1559,40 +1545,40 @@ void CC_THISCALL S4R_CEffects_UnlinkEntry(game::CEffects *self, int32_t index)
 
 int32_t CC_THISCALL S4R_CEffects_RefillEntry(game::CEffects *self, int32_t index, int32_t targetX, int32_t targetY, uint32_t flag)
 {
-    const int32_t result = self->RefillEntry(index, targetX, targetY, flag);
+    const int32_t result = self->CEffects::RefillEntry(index, targetX, targetY, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(game::CEffects *self, uint32_t newId, uint32_t index, uint32_t flag)
 {
-    const int32_t result = self->FillFromFreeHead(newId, index, flag);
+    const int32_t result = self->CEffects::FillFromFreeHead(newId, index, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(game::CEffects *self, uint32_t fillArgument1, uint32_t fillArgument2, uint32_t fillArgument3, uint32_t addedTicks, uint32_t fillArgument5, uint32_t fillArgument6)
 {
-    const int32_t result = self->FillFreeHeadSpan(fillArgument1, fillArgument2, fillArgument3, addedTicks, fillArgument5, fillArgument6);
+    const int32_t result = self->CEffects::FillFreeHeadSpan(fillArgument1, fillArgument2, fillArgument3, addedTicks, fillArgument5, fillArgument6);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 void CC_THISCALL S4R_CEffects_SetPartnerPair(game::CEffects *self, uint32_t index, int32_t pairScreenX, int32_t pairScreenY)
 {
-    self->SetPartnerPair(index, pairScreenX, pairScreenY);
+    self->CEffects::SetPartnerPair(index, pairScreenX, pairScreenY);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CEffects_RefillFromPartner(game::CEffects *self, uint32_t index)
 {
-    self->RefillFromPartner(index);
+    self->CEffects::RefillFromPartner(index);
     S4R_NO_TAIL_JUMP();
 }
 
 uint8_t CC_THISCALL S4R_CEffects_TakePartnerFlag(game::CEffects *self, uint32_t index)
 {
-    const uint8_t result = self->TakePartnerFlag(index);
+    const uint8_t result = self->CEffects::TakePartnerFlag(index);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1605,14 +1591,14 @@ void CC_THISCALL S4R_CEffects_SweepEntries(game::CEffects *self)
 
 void CC_THISCALL S4R_CEffects_SweepCellsFromCursor(game::CEffects *self)
 {
-    self->SweepCellsFromCursor();
+    self->CEffects::SweepCellsFromCursor();
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CEffects_ReleaseMember(game::CEffects *self)
 {
     if (self != nullptr) {
-        self->ReleaseMember();
+        self->CEffects::ReleaseMember();
     }
     S4R_NO_TAIL_JUMP();
 }
@@ -1625,7 +1611,7 @@ void CC_THISCALL S4R_CEffects_FreeEntry(game::CEffects *self, int32_t index)
 
 void CC_THISCALL S4R_CEffects_ReleaseEntry(game::CEffects *self, int32_t index)
 {
-    self->ReleaseEntry(index);
+    self->CEffects::ReleaseEntry(index);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1673,41 +1659,41 @@ void CC_THISCALL S4R_CEffects_Entry_FillMove(game::CEffects::Entry *self, uint32
 
 int32_t CC_THISCALL S4R_CEffects_PlaceEntry(game::CEffects *self, int32_t animalType, int32_t soundIdArgument, int32_t mapX, int32_t mapY, int32_t directionArgument, int32_t tickOffset)
 {
-    const int32_t result = self->PlaceEntry(animalType, soundIdArgument, mapX, mapY, directionArgument, tickOffset);
+    const int32_t result = self->CEffects::PlaceEntry(animalType, soundIdArgument, mapX, mapY, directionArgument, tickOffset);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(game::CEffects *self, int32_t resource, int32_t soundIdArgument, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
 {
-    const int32_t result = self->PlaceResourceEntry(resource, soundIdArgument, x, y, tickOffset, frameOverride, flag);
+    const int32_t result = self->CEffects::PlaceResourceEntry(resource, soundIdArgument, x, y, tickOffset, frameOverride, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(game::CEffects *self, int32_t job, int32_t soundIdArgument, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
 {
-    const int32_t result = self->PlaceSettlerEntry(job, soundIdArgument, x, y, record, tickOffset);
+    const int32_t result = self->CEffects::PlaceSettlerEntry(job, soundIdArgument, x, y, record, tickOffset);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int32_t CC_THISCALL S4R_CEffects_PlaceMoveEntry(game::CEffects *self, uint32_t from, uint32_t to, int32_t tickOffset)
 {
-    const int32_t result = self->PlaceMoveEntry(from, to, tickOffset);
+    const int32_t result = self->CEffects::PlaceMoveEntry(from, to, tickOffset);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 void CC_THISCALL S4R_CEffects_SetLimits(game::CEffects *self, int32_t firstLimit, int32_t secondLimit, int32_t thirdLimit, int32_t fourthLimit, int32_t fifthLimit)
 {
-    self->SetLimits(firstLimit, secondLimit, thirdLimit, fourthLimit, fifthLimit);
+    self->CEffects::SetLimits(firstLimit, secondLimit, thirdLimit, fourthLimit, fifthLimit);
     S4R_NO_TAIL_JUMP();
 }
 
 uint32_t CC_THISCALL S4R_CEffects_PopRing(game::CEffects *self)
 {
-    const uint32_t r = self->PopRing();
+    const uint32_t r = self->CEffects::PopRing();
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return r;
@@ -1715,7 +1701,7 @@ uint32_t CC_THISCALL S4R_CEffects_PopRing(game::CEffects *self)
 
 int32_t CC_THISCALL S4R_CEffects_ReturnZero(game::CEffects *self, int32_t arg)
 {
-    const int32_t r = self->ReturnZero(arg);
+    const int32_t r = self->CEffects::ReturnZero(arg);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return r;
@@ -1723,21 +1709,21 @@ int32_t CC_THISCALL S4R_CEffects_ReturnZero(game::CEffects *self, int32_t arg)
 
 void CC_THISCALL S4R_CEffects_SampleEntry(game::CEffects *self, int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d)
 {
-    self->SampleEntry(index, a, b, c, d);
+    self->CEffects::SampleEntry(index, a, b, c, d);
     /* not a tail call: a jump at the end would hide this slot's ret 0x14 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 
 uint32_t CC_THISCALL S4R_CEffects_UpdateCells(game::CEffects *self, int32_t pos)
 {
-    return self->UpdateCells(pos);
+    return self->CEffects::UpdateCells(pos);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CEffects_SetEntryFrame(game::CEffects *self, int32_t index, int32_t frame)
 {
-    self->SetEntryFrame(index, frame);
+    self->CEffects::SetEntryFrame(index, frame);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -1778,47 +1764,35 @@ uint32_t CC_FASTCALL S4R_IntegerSqrt(uint32_t value)
 
 uint32_t CC_THISCALL S4R_CEffects_AddEntry(game::CEffects *self, uint32_t frame, int32_t x, int32_t y)
 {
-    const uint32_t r = self->AddEntry(frame, x, y);
+    const uint32_t r = self->CEffects::AddEntry(frame, x, y);
     /* not a tail call: a jump at the end would hide this slot's ret 0xC from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return r;
 }
 
-/* 0x4A3060 (thiscall, no arguments, ret 0): the destructor body of the secondary base; the secondary is the this (object + 8).
-   The original's EH frame (fs:[0], handler 0x5B6238) only links itself in and out and sets a state word: no local object has a
-   destructor, so the frame is cleanup-only and is not reproduced. The body stores the vtables 0x5D6F74 at secondary - 8, 0x5D6F68
-   at secondary - 4 and 0x5D6F60 at secondary. When the engine (0xA32A08) is set, its effect system interface is set to null
+/* 0x4A3060 (the destructor body; thiscall on the CBBObject base, object + 8; ret 0): the graphics engine gives the object up
    (IGfxEngine::SetEffectSystemInterfacePtr, stdcall, the IAT slot 0x5C11F8, the engine as this and null as the argument).
-   Then the dword at secondary is 0x5D6FE0, which overwrites the 0x5D6F60 store. If the secondary is 8 the first store already
-   writes to address 0 (an access violation in the original, the same here). */
-void game::CEffects::DestroySecondaryBody(void *secondary)
+   The original's EH frame is cleanup-only and is not reproduced. */
+game::CEffects::~CEffects()
 {
-    uint8_t *const base = static_cast<uint8_t *>(secondary);
-    *reinterpret_cast<uint32_t *>(base - 8) = 0x005D6F74u;
-    *reinterpret_cast<uint32_t *>(base - 4) = 0x005D6F68u;
-    *reinterpret_cast<uint32_t *>(base) = 0x005D6F60u;
-
     engine::IGfxEngine *const engine = engine::IGfxEngine::Current();
     if (engine != nullptr)
         engine->SetEffectSystemInterfacePtr(nullptr);
-
-    *reinterpret_cast<uint32_t *>(base) = 0x005D6FE0u;
 }
 
-/* 0x4A3060 (thiscall, no arguments; ret 0): thunk to CEffects::DestroySecondaryBody */
 void CC_THISCALL S4R_CEffects_DestroySecondaryBody(void *secondary)
 {
-    game::CEffects::DestroySecondaryBody(secondary);
+    static_cast<game::CEffects *>(static_cast<util::CBBObject *>(secondary))->game::CEffects::~CEffects();
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4A3030 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor of the secondary base. The caller's
-   this is the object + 8. The destructor body 0x4A3060 (thiscall, no arguments, ret 0; the original's EH frame, not rebuilt) runs
-   on that this; with bit 0 of the flags the object (this - 8) is freed through 0x5AFEF6, and the object is returned. */
+/* 0x4A3030 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor, entered with the CBBObject base
+   (object + 8). The destructor body 0x4A3060 runs; with bit 0 of the flags the object is freed through 0x5AFEF6, and the
+   object is returned. */
 void *CC_THISCALL S4R_CEffects_SecondaryScalarDeleting(void *self, uint32_t flags)
 {
-    game::CEffects::DestroySecondaryBody(self);
-    uint8_t *object = static_cast<uint8_t *>(self) - 8;
+    game::CEffects *const object = static_cast<game::CEffects *>(static_cast<util::CBBObject *>(self));
+    object->game::CEffects::~CEffects();
     if ((flags & 1u) != 0)
         game_delete(object);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
@@ -1829,8 +1803,7 @@ void *CC_THISCALL S4R_CEffects_SecondaryScalarDeleting(void *self, uint32_t flag
 /* 0x4A33B0 (stdcall, the secondary base at object + 4 and the stream; ret 8): the listing's this is object + 4 */
 void CC_STDCALL S4R_CEffects_SecondaryLoad(void *self, io::stream::CMemStream *stream)
 {
-    game::CEffects *object = reinterpret_cast<game::CEffects *>(static_cast<uint8_t *>(self) - 4);
-    object->Load(*stream);
+    static_cast<game::CEffects *>(static_cast<io::ISaveChunkObject *>(self))->game::CEffects::Load(*stream);
     /* not a tail call: a jump at the end would hide this slot's ret 8 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
@@ -1838,8 +1811,7 @@ void CC_STDCALL S4R_CEffects_SecondaryLoad(void *self, io::stream::CMemStream *s
 /* 0x4A34A0 (stdcall, the secondary base at object + 4 and the stream; ret 8) */
 void CC_STDCALL S4R_CEffects_SecondarySave(void *self, io::stream::CMemStream *stream)
 {
-    game::CEffects *object = reinterpret_cast<game::CEffects *>(static_cast<uint8_t *>(self) - 4);
-    object->Save(*stream);
+    static_cast<game::CEffects *>(static_cast<io::ISaveChunkObject *>(self))->game::CEffects::Save(*stream);
     /* not a tail call: a jump at the end would hide this slot's ret 8 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }

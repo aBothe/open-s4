@@ -37,7 +37,6 @@ namespace game::simulation {
 ObjectBase *ObjectBase::Load(void *streamPtr)
 {
     msvc6::IStream &stream = *static_cast<msvc6::IStream *>(streamPtr);
-    StoreExeVtable(Vtable());
     cellLinks = kNotListed;
     unsigned version = 0;
     stream >> &version;

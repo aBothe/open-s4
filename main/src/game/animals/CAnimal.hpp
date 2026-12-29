@@ -43,14 +43,13 @@ public:
     void ApplyDamage(int amount) override { NoOpSlot8(amount); }                 /* 8: 0x4133D0 */
     void EntitySlot9(int value) override { NoOpSlot9(value); }                   /* 9: 0x4133E0 */
     uint32_t ReceiveEvent(void *event) override;                                 /* 20: 0x471130 */
-    virtual void LogicUpdate();                                                  /* 25: 0x4138E0 */
-    virtual void VirtualDiscardEvents() { ClearEvents(); }                       /* 26: 0x471340 */
-    virtual void VirtualHandleEvent(game::tasks::CEntityEvent *) { SetFlagBit31(0); }    /* 27: 0x413BB0 */
-    virtual void VirtualSetTaskList(game::tasks::EntityTaskList *list, int unused) { SetTaskList(list, unused); } /* 28: 0x479FB0 */
+    void TickLogic() override { LogicUpdate(); }                                 /* 25: 0x4138E0 */
+    void ReactToEvent(game::tasks::CEntityEvent *) override { SetFlagBit31(0); } /* 27: 0x413BB0 */
     virtual bool ReturnFalse();                                                  /* 29: 0x4133C0 */
     virtual void UpdateByState();                                                /* 30: 0x413780 (CAnimal_Update.cpp) */
     virtual void Lifecycle() { __builtin_trap(); }                               /* 31: CLandAnimal::Lifecycle (0x418570) */
     virtual void SetRecord(int flag);                                            /* 32: 0x413950 */
+    void LogicUpdate();                                                          /* the body of slot 25 */
 
     /* 0x418910 (thiscall, one argument: the AnimalKind entry): the kind's flags, a walker (CWalkingNormal) for the
        animal, its cell entry, a random direction (0..5) and the virtual method of slot 32 */

@@ -47,6 +47,7 @@
 #include "game/ai/taskforce/CAITaskForceReservoir.hpp"
 #include "game/ai/agents/CAIAgentGlobalSuicideMission.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
+#include "msvc6_heap.h"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/players/CAIFreeObjectChain.hpp"
 #include "game/ai/players/CAIDarkTribePlayerAI.hpp"
@@ -61,22 +62,6 @@ namespace {
 const uint32_t kTagBegin = 0xA5910000;
 const uint32_t kTagVersion2 = 0xA5910002;
 const uint32_t kTagEnd = 0xA5910001;
-
-typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
-
-/* the vtable entry at byteOffset of obj (obj's first dword is its vtable pointer) */
-template <typename Fn>
-Fn VtableSlot(void *obj, uint32_t byteOffset)
-{
-    void **vtable = *reinterpret_cast<void ***>(obj);
-    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
-}
-
-/* the sub-object at offset of the player */
-void *Part(CAIPlayerAI *self, uint32_t offset)
-{
-    return reinterpret_cast<char *>(self) + offset;
-}
 
 } /* namespace */
 
@@ -98,26 +83,22 @@ namespace game::ai::players {
    order (Log\Trace*.txt), and the calls of the building image lookup 0x586370 are identical. The 5 bytes patched at 0x50D520 are
    not shared with another hook and no code jumps into them. The cause is not found; do not assume the piles or buildings
    problem is in this function's code. See BUGS.md. */
-void CAIPlayerAI::Load(io::stream::CMemStream &stream)
+void CC_STDCALL CAIPlayerAI::Load(io::stream::CMemStream &stream)
 {
     stream.ReadDwordExpect(kTagBegin);
     const uint32_t version = stream.ReadIndex(1, 2);
     stream.ReadDwordExpect(kTagVersion2);
 
-    /* part A is the event queue (stdcall); parts B to F and H are task forces */
-    void *partA = Part(this, CAIPlayerAI::kPartA);
-    VtableSlot<PartStreamFn>(partA, 0x00)(partA, &stream);
-    const uint32_t partsBtoE[] = { CAIPlayerAI::kPartB, CAIPlayerAI::kPartC, CAIPlayerAI::kPartD, CAIPlayerAI::kPartE };
-    for (uint32_t offset : partsBtoE)
-        static_cast<game::ai::taskforce::CAITaskForce *>(Part(this, offset))->Load(stream);
+    events.Load(stream);
+    taskForce84.Load(stream);
+    taskForceD4.Load(stream);
+    taskForce124.Load(stream);
+    taskForce174.Load(stream);
 
     if (version >= 2) {
-        void *partF = Part(this, CAIPlayerAI::kPartF);
-        static_cast<game::ai::taskforce::CAITaskForce *>(partF)->Load(stream);
-        void *partG = Part(this, CAIPlayerAI::kPartG);
-        static_cast<game::ai::agents::CAIAgent *>(partG)->Load(stream);
-        void *partH = Part(this, CAIPlayerAI::kPartH);
-        static_cast<game::ai::taskforce::CAITaskForce *>(partH)->Load(stream);
+        taskForce1C4.Load(stream);
+        suicideAgent.Load(stream);
+        suicideSquad.Load(stream);
     }
 
     stream.ReadDwordExpect(kTagEnd);
@@ -125,23 +106,20 @@ void CAIPlayerAI::Load(io::stream::CMemStream &stream)
 
 /* 0x50D5E0 (ret 8): slot 1, Save. Tag, version 2, tag, the parts A to F, G and H (vtable +4, G with +0x10), then the end
    tag. */
-void CAIPlayerAI::Save(io::stream::CMemStream &stream)
+void CC_STDCALL CAIPlayerAI::Save(io::stream::CMemStream &stream)
 {
     stream.WriteTag(kTagBegin);
     stream << 2;
     stream.WriteTag(kTagVersion2);
 
-    void *partA = Part(this, CAIPlayerAI::kPartA);
-    VtableSlot<PartStreamFn>(partA, 0x04)(partA, &stream);
-    const uint32_t partsBtoF[] = { CAIPlayerAI::kPartB, CAIPlayerAI::kPartC, CAIPlayerAI::kPartD,
-                                   CAIPlayerAI::kPartE, CAIPlayerAI::kPartF };
-    for (uint32_t offset : partsBtoF)
-        static_cast<game::ai::taskforce::CAITaskForce *>(Part(this, offset))->Save(stream);
-
-    void *partG = Part(this, CAIPlayerAI::kPartG);
-    static_cast<game::ai::agents::CAIAgent *>(partG)->Save(stream);
-    void *partH = Part(this, CAIPlayerAI::kPartH);
-    static_cast<game::ai::taskforce::CAITaskForce *>(partH)->Save(stream);
+    events.Save(stream);
+    taskForce84.Save(stream);
+    taskForceD4.Save(stream);
+    taskForce124.Save(stream);
+    taskForce174.Save(stream);
+    taskForce1C4.Save(stream);
+    suicideAgent.Save(stream);
+    suicideSquad.Save(stream);
 
     stream.WriteTag(kTagEnd);
 }
@@ -149,26 +127,22 @@ void CAIPlayerAI::Save(io::stream::CMemStream &stream)
 /* 0x50D4C0 (slot 4): the base tick. StepItems, 0x50D0D0 (not rebuilt) and ApplyNodes are called on this with no arguments
    (thiscall). The embedded object at kTickPart gets (the game tick, 0x1FF) through its slot 1, then each pointer of
    the list is called through its slot 1 with the element as its stdcall argument. */
-void CAIPlayerAI::Tick()
+void CC_STDCALL CAIPlayerAI::Update()
 {
     const uint32_t tick = game::ai::CAIMain::GameTick();
     StepItems();
-    reinterpret_cast<game::ai::players::CAIDarkTribePlayerAI *>(this)->ProcessEvents();
+    ProcessEvents();
     ApplyNodes();
 
-    void *tickPart = reinterpret_cast<char *>(this) + kTickPart;
-    reinterpret_cast<game::ai::agents::CAIScheduler *>(tickPart)->CallTick(tick, 0x1FF);
+    scheduler.CallTick(tick, 0x1FF);
 
-    const int32_t count = *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(this) + kListCount);
-    void **items = reinterpret_cast<void **>(reinterpret_cast<char *>(this) + kListItems);
-    for (int32_t i = 0; i < count; ++i) {
-        void *item = items[i];
-        ((void (CC_STDCALL *)(void *))VFUNC(item, 1))(item);
-    }
+    const int32_t count = listCount;
+    for (int32_t i = 0; i < count; ++i)
+        sectorList[i]->Update();
 }
 
-/* 0x50D510 (slot 5): ret, no body. */
-void CAIPlayerAI::NoOpSlot5()
+/* 0x50D510 (slot 2): ret, no body. */
+void CAIPlayerAI::Initialize()
 {
 }
 
@@ -178,11 +152,9 @@ void CAIPlayerAI::NoOpSlot5()
    nothing (signed, as the original's jle). */
 void CAIPlayerAI::StepItems()
 {
-    const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + kListCount);
-    for (int32_t i = 0; i < count; ++i) {
-        void *item = reinterpret_cast<void *const *>(reinterpret_cast<char *>(this) + kListItems)[i];
-        reinterpret_cast<game::ai::sectors::CAISectorAI *>(item)->ResolvePosition();
-    }
+    const int32_t count = listCount;
+    for (int32_t i = 0; i < count; ++i)
+        sectorList[i]->ResolvePosition();
 }
 
 /* 0x50CF60 (thiscall, three stack arguments: id, kind, word; ret 0xC): the list items (each a CAISectorAI) are scanned from
@@ -191,11 +163,9 @@ void CAIPlayerAI::StepItems()
    signed; an empty or negative count gives false. */
 bool CAIPlayerAI::ContainsSectorNumber(uint32_t number)
 {
-    const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + kListCount);
+    const int32_t count = listCount;
     for (int32_t i = 0; i < count; ++i) {
-        const game::ai::sectors::CAISectorAI *sector =
-            reinterpret_cast<game::ai::sectors::CAISectorAI *const *>(reinterpret_cast<const char *>(this) + kListItems)[i];
-        if (sector->sectorNumber == number)
+        if (sectorList[i]->sectorNumber == number)
             return true;
     }
     return false;
@@ -203,10 +173,9 @@ bool CAIPlayerAI::ContainsSectorNumber(uint32_t number)
 
 void CAIPlayerAI::NotifySector(uint32_t id, uint32_t kind, uint32_t word)
 {
-    const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + kListCount);
+    const int32_t count = listCount;
     for (int32_t i = 0; i < count; ++i) {
-        game::ai::sectors::CAISectorAI *sector =
-            reinterpret_cast<game::ai::sectors::CAISectorAI *const *>(reinterpret_cast<char *>(this) + kListItems)[i];
+        game::ai::sectors::CAISectorAI *sector = sectorList[i];
         if (sector->sectorNumber == word) {
             sector->NotifyItem(id, kind);
             return;
@@ -214,15 +183,15 @@ void CAIPlayerAI::NotifySector(uint32_t id, uint32_t kind, uint32_t word)
     }
 }
 
-/* 0x50D470 (thiscall, no arguments; ret 0): for each node of the list at nodeHead, the next node and the id (the zero-extended word
+/* 0x50D470 (thiscall, no arguments; ret 0): for each member of taskForce84, the next node and the id (the zero-extended word
    at +0) are read first. ObjectKindAndSectorKey (0x508520) gives the kind nibble of the id and the low word of its entry; then
-   NotifySector (0x50CF60) runs with (id, kind, word). The node type is not named yet, so its fields are read by offset. */
+   NotifySector (0x50CF60) runs with (id, kind, word). */
 void CAIPlayerAI::ApplyNodes()
 {
-    uint8_t *node = nodeHead;
+    game::ai::taskforce::CAITaskForceMember *node = taskForce84.childHead;
     while (node != nullptr) {
-        uint8_t *const next = *reinterpret_cast<uint8_t *const *>(node + 0x10);
-        const uint32_t id = *reinterpret_cast<const uint16_t *>(node);
+        game::ai::taskforce::CAITaskForceMember *const next = node->next;
+        const uint32_t id = node->id;
         uint32_t kind = 0;
         uint32_t word = 0;
         game::ai::ObjectKindAndSectorKey(id, &kind, &word);
@@ -235,29 +204,25 @@ void CAIPlayerAI::ApplyNodes()
  * (-1 when no member is pending). unwindState is that state: the guard runs UnwindDtorBodyFrom(unwindState) when a throw leaves
  * the body, and on the normal path the state is -1 by then, so the guard does nothing. The state k is set before the member of
  * state k is destroyed. The vptr writes and the sub-object calls are those of the original. */
-void CAIPlayerAI::DtorBody()
+CAIPlayerAI::~CAIPlayerAI() noexcept(false)
 {
-    char *const base = reinterpret_cast<char *>(this);
     int32_t unwindState = -1;
     msvc6::UnwindGuard onThrow([this, &unwindState] { UnwindDtorBodyFrom(unwindState); });
 
-    vptr = 0x005F6930u;
-    *reinterpret_cast<uint32_t *>(base + 0x04) = 0x005F6924u;
-
     unwindState = 8;
-    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart23C)->DtorBody();
+    suicideSquad.CAITaskForce::DtorBody();
     unwindState = 7;
-    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kDtorPart214));
+    S4R_CAIAgent_DtorBody(&suicideAgent);
     unwindState = 6;
-    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart1C4)->DtorBody();
+    taskForce1C4.DtorBody();
     unwindState = 5;
-    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart174)->DtorBody();
+    taskForce174.DtorBody();
     unwindState = 4;
-    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart124)->DtorBody();
+    taskForce124.DtorBody();
     unwindState = 3;
-    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPartD4)->DtorBody();
+    taskForceD4.DtorBody();
     unwindState = 2;
-    reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart84)->DtorBody();
+    taskForce84.DtorBody();
 
     /* still state 2 in the original: the event items are freed inline, the same as the unwind action of state 2 */
     FreeEventItems();
@@ -266,7 +231,7 @@ void CAIPlayerAI::DtorBody()
     ReleaseListItems();
 
     unwindState = -1;
-    S4R_CAIScheduler_DtorBody(reinterpret_cast<game::ai::agents::CAIScheduler *>(base + kDtorScheduler));
+    S4R_CAIScheduler_DtorBody(&scheduler);
 }
 
 /* 0x618270 (the unwind map of the frame of 0x50CBA0, the states 8 to 0): the state k is unwound to k-1 by its action, the walk ends
@@ -274,26 +239,25 @@ void CAIPlayerAI::DtorBody()
  * 3 +0x84, 2 the event items, 1 the list, 0 the scheduler +0x1C. */
 void CAIPlayerAI::UnwindDtorBodyFrom(int32_t state)
 {
-    char *const base = reinterpret_cast<char *>(this);
     for (; state >= 0; --state) {
         switch (state) {
         case 8:
-            S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kDtorPart214));
+            S4R_CAIAgent_DtorBody(&suicideAgent);
             break;
         case 7:
-            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart1C4)->DtorBody();
+            taskForce1C4.DtorBody();
             break;
         case 6:
-            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart174)->DtorBody();
+            taskForce174.DtorBody();
             break;
         case 5:
-            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart124)->DtorBody();
+            taskForce124.DtorBody();
             break;
         case 4:
-            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPartD4)->DtorBody();
+            taskForceD4.DtorBody();
             break;
         case 3:
-            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart84)->DtorBody();
+            taskForce84.DtorBody();
             break;
         case 2:
             FreeEventItems();
@@ -302,7 +266,7 @@ void CAIPlayerAI::UnwindDtorBodyFrom(int32_t state)
             ReleaseListItems();
             break;
         default:
-            S4R_CAIScheduler_DtorBody(reinterpret_cast<game::ai::agents::CAIScheduler *>(base + kDtorScheduler));
+            S4R_CAIScheduler_DtorBody(&scheduler);
             break;
         }
     }
@@ -312,38 +276,32 @@ void CAIPlayerAI::UnwindDtorBodyFrom(int32_t state)
  * whose dword +0xC is eventItems.first) */
 void CAIPlayerAI::FreeEventItems()
 {
-    void *const owned78 = eventItems.first;
-    game_delete(owned78);
-    eventItems.first = nullptr;
-    eventItems.last = nullptr;
-    eventItems.end = nullptr;
+    game_delete(events.items.first);
+    events.items.first = nullptr;
+    events.items.last = nullptr;
+    events.items.end = nullptr;
 }
 
 /* the list at +0x48: each item gets slot 0 (stdcall, the item as its argument) and its slot is zeroed; the count is read on every
  * pass, as the original does; the count is zeroed at the end (the loop of 0x50CBA0's state 0 and 0x50D6A0) */
 void CAIPlayerAI::ReleaseListItems()
 {
-    char *const base = reinterpret_cast<char *>(this);
     for (int32_t i = 0; i < listCount; ++i) {
-        void **slot = reinterpret_cast<void **>(base + 0x4C + i * 4);
-        void *item = *slot;
-        ((void (CC_STDCALL *)(void *))VFUNC(item, 0))(item);
-        *slot = nullptr;
+        sectorList[i]->Release();
+        sectorList[i] = nullptr;
     }
     listCount = 0;
 }
 
-/* 0x50C890 (slot 3): when the player is not null, DtorBody, then the index of the player in the table at 0x7D9074 (692 bytes
-   a node) is pushed onto the free list at 0x7D9070 (node field a = -1, field b = the old head, the old head's field a = the
-   new index). */
-void CAIPlayerAI::Release(CAIPlayerAI *player)
+/* 0x50C890 (slot 0): the destructor body, then the node's index in the pool (692 bytes a node) is pushed onto the free list
+   (node field a = -1, field b = the old head, the old head's field a = the new index). The links overwrite the two vptrs. The
+   original's null test is in the hook thunk. */
+void CC_STDCALL CAIPlayerAI::Release()
 {
-    if (player == nullptr) {
-        return;
-    }
-    player->DtorBody();
+    const int32_t index = static_cast<int32_t>(reinterpret_cast<uintptr_t>(this) - CAIPlayerAI::PoolBase()) /
+                          static_cast<int32_t>(CAIPlayerAI::kPoolStride);
+    this->CAIPlayerAI::~CAIPlayerAI();
 
-    const int32_t index = static_cast<int32_t>(reinterpret_cast<uintptr_t>(player) - CAIPlayerAI::PoolBase()) / 692;
     CAIPlayerAI::PoolPrev(index) = -1;
     CAIPlayerAI::PoolNext(index) = CAIPlayerAI::ReleaseHead();
     if (CAIPlayerAI::ReleaseHead() >= 0) {
@@ -383,9 +341,7 @@ static bool AddWhenFree(game::ai::taskforce::CAITaskForce *slots, uint32_t id)
    0x508E50 and 0x508EA0 the same for the second list. */
 int32_t CAIPlayerAI::AddFreeObjectsToSlotList()
 {
-    /* the task force at +0x84 (the sub-object of the original's AddCandidate calls) */
-    game::ai::taskforce::CAITaskForce *slots =
-        reinterpret_cast<game::ai::taskforce::CAITaskForce *>(reinterpret_cast<char *>(this) + 0x84);
+    game::ai::taskforce::CAITaskForce *const slots = &taskForce84;
 
     int32_t firstPass = 0;
     for (const uint32_t *value = valueList14; *value != 0; ++value) {
@@ -407,7 +363,7 @@ int32_t CAIPlayerAI::AddFreeObjectsToSlotList()
     return firstPass + secondPass;
 }
 
-/* 0x50C520 (thiscall, four stack arguments; ret 0x10). The queue is eventItems (the vector at +0x74). With room for one more item
+/* 0x50C520 (thiscall, four stack arguments; ret 0x10). The items are those of the event queue (events.items, at +0x74). With room for one more item
  * (spare = (end - last) / 16 at least 1) the item is filled at the end and last moves on by one. Else the new block gets
  * count + grow items, where count = (last - first) / 16 (0 when there is no block) and grow = count when count is above 1, else 1;
  * the old items are copied to the block (CopyItems), the item is filled after them, the old block is freed and first, last and end
@@ -417,7 +373,7 @@ void CAIPlayerAI::Event(int32_t type, int32_t a, int32_t b, int32_t c)
 {
     const CAIEventQueue::Item value = {{static_cast<uint32_t>(type), static_cast<uint32_t>(a), static_cast<uint32_t>(b),
                                         static_cast<uint32_t>(c)}};
-    CAIEventQueue::Items &v = eventItems;
+    CAIEventQueue::Items &v = events.items;
 
     const int32_t spare = static_cast<int32_t>(v.end - v.last); /* in items: the original shifts the byte difference */
     if (spare >= 1) {
@@ -486,102 +442,79 @@ bool CC_THISCALL S4R_CAIPlayerAI_ContainsSectorNumber(CAIPlayerAI *self, uint32_
     return result;
 }
 
-/* 0x50D4C0 (slot 4): thunk to CAIPlayerAI::Tick. The object is the first stack argument (stdcall, ret 4). */
+/* 0x50D4C0 (slot 4): thunk to CAIPlayerAI::Update. The object is the first stack argument (stdcall, ret 4). */
 void CC_STDCALL S4R_CAIPlayerAI_Tick(CAIPlayerAI *self)
 {
-    self->Tick();
+    self->CAIPlayerAI::Update();
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x50D510 (slot 5): thunk to CAIPlayerAI::NoOpSlot5 (thiscall, ret 0) */
+/* 0x50D510 (slot 5): thunk to CAIPlayerAI::Initialize (thiscall, ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_NoOpSlot5(CAIPlayerAI *self)
 {
-    self->NoOpSlot5();
+    self->CAIPlayerAI::Initialize();
+    S4R_NO_TAIL_JUMP();
 }
 
-/* 0x50C910 (thiscall, the object as ecx, the player and the flag; ret 8): the base constructor of the three player AI classes.
-   The original's EH frame is cleanup-only (no catch) and is not reproduced. The sub-objects are placed where the constructor
-   stores them: the task forces at +0x84, +0xD4, +0x124, +0x174, +0x1C4 and the squad at +0x23C (their members are at the
-   offsets of the destructor, not the kPart values used by Load and Save). The callers ignore eax. */
-void CAIPlayerAI::ConstructBase(void *object, int32_t player, uint32_t flag)
+/* 0x50C910 (thiscall, the player and the flag; ret 8): the base constructor. The original's EH frame is cleanup-only (no
+   catch) and is not reproduced. The sub-objects are built in the order of the original. */
+CAIPlayerAI::CAIPlayerAI(int32_t player, uint32_t flag)
 {
-    CAIPlayerAI *const self = static_cast<CAIPlayerAI *>(object);
-    char *const base = reinterpret_cast<char *>(object);
-
-    /* the temporary vtables of the base body; the last two stores below are the final ones */
-    self->vptr = 0x005F6114u;
-    self->secondaryVptr = 0x005CC820u;
-    self->darkTribeFlag = static_cast<uint8_t>(flag);
-    self->playerIndex = static_cast<uint32_t>(player);
+    darkTribeFlag = static_cast<uint8_t>(flag);
+    playerIndex = static_cast<uint32_t>(player);
 
     /* the race, and the two lists of the race (the tables are arrays indexed by the race, not pointers) */
-    const int32_t race = S4R_CPlayerManager_Race(static_cast<uint32_t>(player));
-    self->race = static_cast<uint32_t>(race);
-    self->valueList14 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0065F188u)[race]));
-    self->valueList18 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0065F1B4u)[race]));
+    const int32_t playerRace = S4R_CPlayerManager_Race(static_cast<uint32_t>(player));
+    race = static_cast<uint32_t>(playerRace);
+    valueList14 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0065F188u)[playerRace]));
+    valueList18 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0065F1B4u)[playerRace]));
 
-    /* the scheduler at +0x1C */
-    game::ai::agents::CAIScheduler *const scheduler =
-        reinterpret_cast<game::ai::agents::CAIScheduler *>(base + kDtorScheduler);
-    ::new (static_cast<void *>(scheduler)) game::ai::agents::CAIScheduler();
+    ::new (static_cast<void *>(&scheduler)) game::ai::agents::CAIScheduler();
 
-    /* the list count and the eight dwords from +0x4C are cleared */
-    self->listCount = 0;
-    uint32_t *const cleared = reinterpret_cast<uint32_t *>(base + 0x4C);
-    for (uint32_t i = 0; i < 8u; ++i)
-        cleared[i] = 0;
+    listCount = 0;
+    for (game::ai::sectors::CAISectorAI *&sector : sectorList)
+        sector = nullptr;
 
-    /* the event queue at +0x6C */
-    reinterpret_cast<game::ai::CAIEventQueue *>(base + 0x6C)->Construct();
+    events.Construct();
 
-    /* five reservoir task forces: a placement new of CAITaskForceReservoir (its vptr, 0x5F6958 in the original), then
-       CAITaskForce::Construct (player, list 1, subtype 1, 0x80000000) */
-    static const uint32_t kTaskForceOffsets[5] = { 0x84u, 0xD4u, 0x124u, 0x174u, 0x1C4u };
-    for (uint32_t offset : kTaskForceOffsets) {
-        game::ai::taskforce::CAITaskForce *const taskForce = ::new (static_cast<void *>(base + offset))
-            game::ai::taskforce::CAITaskForceReservoir();
-        taskForce->Construct(static_cast<uint32_t>(player), 1u, 1, 0x80000000u);
+    /* five reservoir task forces: the placement new, then CAITaskForce::Construct (player, list 1, subtype 1, 0x80000000) */
+    game::ai::taskforce::CAITaskForceReservoir *const reservoirs[] =
+        {&taskForce84, &taskForceD4, &taskForce124, &taskForce174, &taskForce1C4};
+    for (game::ai::taskforce::CAITaskForceReservoir *reservoir : reservoirs) {
+        ::new (static_cast<void *>(reservoir)) game::ai::taskforce::CAITaskForceReservoir();
+        reservoir->Construct(static_cast<uint32_t>(player), 1u, 1, 0x80000000u);
     }
 
-    /* the global suicide mission agent at +0x214: built by its constructor with the name (the owner is zeroed there) */
-    game::ai::agents::CAIAgentGlobalSuicideMission *const suicide =
-        ::new (static_cast<void *>(base + 0x214)) game::ai::agents::CAIAgentGlobalSuicideMission("global suicide");
+    ::new (static_cast<void *>(&suicideAgent)) game::ai::agents::CAIAgentGlobalSuicideMission("global suicide");
 
-    /* the squad task force of the suicide target at +0x23C: a placement new of CAITaskForceSquad (its vptr), then
-       CAITaskForceSquad::Construct (player, subtype 4, flags 0) */
-    game::ai::taskforce::CAITaskForceSquad *const suicideSquad = ::new (static_cast<void *>(base + 0x23C))
-        game::ai::taskforce::CAITaskForceSquad();
-    suicideSquad->Construct(static_cast<uint32_t>(player), 4, 0u);
+    ::new (static_cast<void *>(&suicideSquad)) game::ai::taskforce::CAITaskForceSquad();
+    suicideSquad.Construct(static_cast<uint32_t>(player), 4, 0u);
 
-    /* the final vtables of the base body, then the owner of the agent is this object */
-    self->vptr = 0x005F6930u;
-    self->secondaryVptr = 0x005F6924u;
-    suicide->SetOwner(self);
+    suicideAgent.SetOwner(this);
 
     /* the scheduler starts with the agent as its node and the values 0x96, 0x100 and 8 */
-    scheduler->Init(static_cast<game::ai::agents::CAIAgent *>(suicide), 0x96u, 0x100u, 8u);
+    scheduler.Init(&suicideAgent, 0x96u, 0x100u, 8u);
 }
 
-/* 0x50C910: thunk to CAIPlayerAI::ConstructBase (thiscall, two stack arguments, ret 8; returns the object) */
+/* 0x50C910: thunk to the constructor (thiscall, two stack arguments, ret 8; returns the object) */
 void *CC_THISCALL S4R_CAIPlayerAI_ConstructBase(void *object, int32_t player, uint32_t flag)
 {
-    game::ai::players::CAIPlayerAI::ConstructBase(object, player, flag);
+    void *result = ::new (object) game::ai::players::CAIPlayerAI(player, flag);
     S4R_NO_TAIL_JUMP();
-    return object;
+    return result;
 }
 
 /* 0x50C740 (cdecl, two stack arguments: the player and the load stream or 0; ret 0; eax = the object): Create. The race of the
    player (S4R_CPlayerManager_Race) is 3 for a dark tribe player. The first node of the pool at CAIPlayerAI::ReleaseHead() is taken (the
    next index at its +4 becomes the head; the new head's field a is set to -1). The object is constructed when the pool gave one.
-   Then the primary vtable slot 2 runs thiscall with no argument (stream 0), or the secondary vtable (object + 4) slot 0 runs
-   stdcall with the object's secondary base and the stream. Bug of the original kept: an empty pool gives a null object, and the
-   vtable reads on it crash. The original's exception frame is cleanup-only and is not reproduced. */
-void *CAIPlayerAI::Create(int32_t player, io::stream::CMemStream *arg)
+   Then Initialize (stream 0) or Load runs through the vtables. Bug of the original kept: an empty pool gives a null object, and
+   the virtual call on it crashes. The original's exception frame is cleanup-only and is not reproduced. */
+CAIPlayerAI *CAIPlayerAI::Create(int32_t player, io::stream::CMemStream *arg)
 {
     const int32_t race = S4R_CPlayerManager_Race(static_cast<uint32_t>(player));
 
-    char *object = nullptr;
+    void *object = nullptr;
     const int32_t head = CAIPlayerAI::ReleaseHead();
     if (head >= 0) {
         const int32_t next = CAIPlayerAI::PoolNext(head);
@@ -589,24 +522,21 @@ void *CAIPlayerAI::Create(int32_t player, io::stream::CMemStream *arg)
         if (next >= 0) {
             CAIPlayerAI::PoolPrev(next) = -1;
         }
-        object = static_cast<char *>(CAIPlayerAI::PoolObject(head));
+        object = CAIPlayerAI::PoolObject(head);
     }
 
-    void *result = nullptr;
+    CAIPlayerAI *result = nullptr;
     if (object != nullptr) {
-        result = (game::IsRace(race, game::RaceKind::DarkTribe)) ? game::ai::players::CAIDarkTribePlayerAI::Construct(object, player)
-                             : game::ai::players::CAINormalPlayerAI::Construct(object, player);
+        if (game::IsRace(race, game::RaceKind::DarkTribe))
+            result = ::new (object) CAIDarkTribePlayerAI(player);
+        else
+            result = ::new (object) CAINormalPlayerAI(player);
     }
 
-    /* the vtable reads of the original: a null result faults here, as it does there */
-    void **primary = *reinterpret_cast<void ***>(result);
-    if (arg == nullptr) {
-        ((void (CC_THISCALL *)(void *))primary[2])(result);
-    } else {
-        void *secondary = static_cast<char *>(result) + 4;
-        void **secondaryVtable = *reinterpret_cast<void ***>(secondary);
-        ((void (CC_STDCALL *)(void *, io::stream::CMemStream *))secondaryVtable[0])(secondary, arg);
-    }
+    if (arg == nullptr)
+        result->Initialize();
+    else
+        result->Load(*arg);
     return result;
 }
 
@@ -621,7 +551,8 @@ void *CC_CDECL S4R_CAIPlayerAI_Create(int32_t player, io::stream::CMemStream *ar
 /* 0x50C890 (slot 3): thunk to CAIPlayerAI::Release (stdcall, ret 4) */
 void CC_STDCALL S4R_CAIPlayerAI_Release(CAIPlayerAI *player)
 {
-    CAIPlayerAI::Release(player);
+    if (player != nullptr)
+        player->CAIPlayerAI::Release();
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
@@ -632,21 +563,23 @@ void CC_CDECL S4R_CAIPlayerAI_InitPool(void)
     CAIPlayerAI::InitPool();
 }
 
-/* 0x50D520: thunk to CAIPlayerAI::Load */
-void CC_STDCALL S4R_CAIPlayerAI_Load(CAIPlayerAI *self, io::stream::CMemStream *stream)
+/* 0x50D520: thunk to CAIPlayerAI::Load (the vtable passes the secondary base) */
+void CC_STDCALL S4R_CAIPlayerAI_Load(io::ISaveChunkObject *self, io::stream::CMemStream *stream)
 {
-    self->Load(*stream);
+    static_cast<CAIPlayerAI *>(self)->CAIPlayerAI::Load(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50D5E0: thunk to CAIPlayerAI::Save */
-void CC_STDCALL S4R_CAIPlayerAI_Save(CAIPlayerAI *self, io::stream::CMemStream *stream)
+void CC_STDCALL S4R_CAIPlayerAI_Save(io::ISaveChunkObject *self, io::stream::CMemStream *stream)
 {
-    self->Save(*stream);
+    static_cast<CAIPlayerAI *>(self)->CAIPlayerAI::Save(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
-/* 0x50CBA0: thunk to CAIPlayerAI::DtorBody (thiscall, no arguments, ret 0) */
+/* 0x50CBA0: thunk to the destructor (thiscall, no arguments, ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_DtorBody(CAIPlayerAI *self)
 {
-    self->DtorBody();
+    self->CAIPlayerAI::~CAIPlayerAI();
     S4R_NO_TAIL_JUMP();
 }

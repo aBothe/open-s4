@@ -51,8 +51,7 @@ int CPileManager::Create(int x, int y, uint8_t pileKind, int amount, unsigned ro
            run for a role that the pile now owns */
         PileRoleOwner moved;
         moved.MoveFrom(&ownedRole);
-        static_cast<CPile *>(block)->Construct(x, y, pileKind, amount, moved.owned, moved.role, id, byte4A, byte49, word4C,
-                                               word4E);
+        ::new (block) CPile(x, y, pileKind, amount, moved.owned, moved.role, id, byte4A, byte49, word4C, word4E);
     }
     /* the owned role is freed through its slot 19 with 1 when no pile took it */
     if (ownedRole.owned != 0 && ownedRole.role != nullptr)

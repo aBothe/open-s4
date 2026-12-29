@@ -10,7 +10,7 @@
 namespace game::ai::darktribe {
 
 /* 0x4FEE60 (stdcall, one stack argument: the player; ret 4; returns the object): the original has an exception frame with one unwind
-   action and no catch: the block of 0x4084 bytes (operator new, 0x5B0242) gets the constructor (Construct, 0x4FE9A0, thiscall, one
+   action and no catch: the block of 0x4084 bytes (operator new, 0x5B0242) gets the constructor (0x4FE9A0, thiscall, one
    argument, ret 4), which returns the block. A null block gives null. When the constructor throws, the block is deleted again and
    the exception goes on (the guard below). */
 CAIDarkTribe *CAIDarkTribe::CreateForPlayer(uint32_t player)
@@ -19,7 +19,7 @@ CAIDarkTribe *CAIDarkTribe::CreateForPlayer(uint32_t player)
     if (block == nullptr)
         return nullptr;
     msvc6::UnwindGuard freeBlockOnThrow([&block] { msvc6::OperatorDelete(block); });
-    CAIDarkTribe *const result = static_cast<CAIDarkTribe *>(block)->Construct(player);
+    CAIDarkTribe *const result = ::new (block) CAIDarkTribe(player);
     freeBlockOnThrow.Dismiss();
     return result;
 }

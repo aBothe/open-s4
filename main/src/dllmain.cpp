@@ -6590,7 +6590,6 @@ static const hooks::Hook kHooks[] = {
     {0x004FE9A0, {0x6A, 0xFF, 0x68, 0xC1, 0xA2}, (void *)S4R_CAIDarkTribe_Construct_4FE9A0, "game::ai::darktribe::CAIDarkTribe::Construct (0x4FE9A0; thiscall; ret 4; returns this)"},
     {0x005011E0, {0x81, 0xEC, 0xE8, 0x00, 0x00}, (void *)S4R_CAIDarkTribe_NoObjectNear_5011E0, "game::ai::darktribe::CAIDarkTribe::NoObjectNear (0x5011E0; stdcall; ret 0xC; returns bool)"},
     {0x00504630, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CAIAgent_SetOwner, "game::ai::agents::CAIAgent::SetOwner (0x504630; thiscall; ret 4)"},
-    {0x00510130, {0x6A, 0xFF, 0x68, 0xBB, 0xA7}, (void *)S4R_CAISectorAI_Construct, "game::ai::sectors::CAISectorAI::Construct (0x510130; thiscall; ret 4; returns this)"},
     /* wave: eighteenth wave */
     {0x00476E40, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_DequeRecordDrain, "msvc6::DequeRecord::Drain (0x476E40; thiscall; ret 0)"},
     {0x00476FD0, {0x81, 0xEC, 0xFC, 0x00, 0x00}, (void *)S4R_EcoVector_InsertQueues, "game::ecosector::EcoVector::InsertQueues (0x476FD0; thiscall; ret 0xC)"},

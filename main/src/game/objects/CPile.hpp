@@ -1,7 +1,5 @@
-/* game/objects/CPile.hpp - the pile object of the shared object table (RTTI CPile, vtable 0x5C3A80), a subtype of ObjectBase with the
-   kind ObjectKind::Pile (the byte at +0x0A is 0x10). Its base is the IAnimatedEntity part (vtable 0x5C2530), as CBuilding's.
-   The original's constructor stores the IAnimatedEntity vtable through the base part and the pile's own vtable after its
-   record fields; the destructor leaves the IAnimatedEntity vtable before ObjectBase::Destruct.
+/* game/objects/CPile.hpp - the pile object of the shared object table (RTTI CPile, vtable 0x5C3A80 in the exe), a C++ class
+   derived from IAnimatedEntity with the kind ObjectKind::Pile (the byte at +0x0A is 0x10).
 
    The role at +0x58 is an IPileRole (the pile role interface, RTTI vtable 0x5C3708). It is owned when the byte at +0x54 is
    set: the owned role is then freed through its slot 19, which is the scalar deleting destructor of IPileRole (0x419410
@@ -27,7 +25,7 @@
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "msvc6_stream.h"
-#include "game/objects/ObjectBase.hpp"
+#include "game/objects/IAnimatedEntity.hpp"
 #include "game/objects/PileRoleType.hpp"
 #include "game/tasks/CTaskEntryList.hpp"
 
@@ -39,38 +37,53 @@ class IPileRole;
 
 namespace game::simulation {
 
-class CPile : public ObjectBase {
+class CPile : public IAnimatedEntity {
 public:
     /* the most goods a pile holds: the amount (+0x45) plus the room reserved for goods on their way (+0x47) */
     static constexpr int kCapacity = 8;
 
-    /* 0x419AD0 (thiscall, eleven arguments; ret 0x2C): the creation constructor. The base ObjectBase::Construct(id) runs first,
-       then the record fields, the vtable, the sub-object, the kind and the position; the cell words are set (0x401C40 with the
-       id and the flags), the statistics of the amount (CountAmount, 0x41AAE0), and the role's slot 9 with this. x and y are
-       the position, pileKind the kind (+0x44), amount the amount (its low byte at +0x34 and +0x45), roleOwned the owned flag
-       (+0x54), role the pile role (+0x58), id the entity id; the four last arguments are stored at +0x4A, +0x49, +0x4C and +0x4E. */
-    /* 0x419D10 (thiscall, no arguments; ret 0): virtual slot 25, the pile's work of one tick: when no event was handled
-       (ConvertEventIntoGoal), the role's slot 10 gets the pile. */
-    void LogicUpdate();
-
-    CPile *Construct(int x, int y, uint8_t pileKind, int amount, uint8_t roleOwned, game::roles::IPileRole *role, int id,
-                     uint8_t imageFrame, uint8_t byte49, uint16_t word4C, uint16_t word4E);
+    /* 0x419AD0 (thiscall, eleven arguments; ret 0x2C): the creation constructor. ObjectBase::Construct(id) runs first, then
+       the record fields, the sub-object, the kind and the position; the cell words are set (0x401C40 with the id and the
+       flags), the statistics of the amount (CountAmount, 0x41AAE0), and the role's slot 9 with this. x and y are the
+       position, pileKind the kind (+0x44), amount the amount (its low byte at +0x34 and +0x45), roleOwned the owned flag
+       (+0x54), role the pile role (+0x58), id the entity id; the four last arguments are stored at +0x4A, +0x49, +0x4C and
+       +0x4E. */
+    CPile(int x, int y, uint8_t pileKind, int amount, uint8_t roleOwned, game::roles::IPileRole *role, int id,
+          uint8_t imageFrame, uint8_t byte49, uint16_t word4C, uint16_t word4E);
 
     /* 0x419D30 (thiscall, one argument: the stream; ret 4): the load constructor of a pile from a save. The base load 0x4709C0,
-       the owned flag and the role are cleared, the sub-object load 0x41BC40, the vtable, the version (must be 1, else the
+       the owned flag and the role are cleared, the sub-object load 0x41BC40, the version (must be 1, else the
        invalid-map exception of the original is thrown), then eleven values: seven bytes (read as shorts, their low bytes) at
        +0x44..+0x4A, two shorts at +0x4C and +0x4E, the bool at +0x50 and the ushort at +0x52. The role comes from the factory
        0x41B4D0 with the byte at +0x48, and the owned flag and the old role are handled as in the original. */
-    CPile *ConstructForLoad(msvc6::IStream &stream);
+    explicit CPile(msvc6::IStream &stream);
 
-    /* 0x419C70 (thiscall, no arguments; ret 0): the destructor body. The vtable becomes CPile's; when the role is owned its slot
-       19 runs with 1 (the role is freed); the vtable becomes the IAnimatedEntity's, the CEntityEvent records get their vtable
-       and the vector is freed; then ObjectBase::Destruct (0x472570). The original's EH frame (0x5B1F18) is not reproduced. */
-    void Destruct();
+    /* 0x419C70 (the destructor body; slot 2 is 0x419C50): the owned role is freed through its slot 19 with 1; then
+       ~IAnimatedEntity frees the events and runs ObjectBase::Destruct. */
+    ~CPile() override;
 
-    /* 0x419C50 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
-       of the flags the block goes back to the pile pool (FreeBlock). Returns the object. */
-    CPile *ScalarDeleting(unsigned flags);
+    /* the block goes back to the pile pool */
+    static void operator delete(void *block) { FreeBlock(block); }
+
+    /* the virtual slots, in the order of the exe's vtable 0x5C3A80; the others are the base's */
+    int SaveClassId() override { return ReturnGlobal627750(); }                          /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override { Dump(stream); }              /* 1 */
+    void EntitySlot4() override { ReleaseFromWorld(); }                                  /* 4 */
+    DrawRecord *UpdateImage() override { return StepAndDraw(); }                         /* 5 */
+    unsigned ApplyHealing(int amount) override { return ReturnZero(amount); }            /* 6 */
+    void ApplyDamage(int amount) override { NoOpSlot8(amount); }                         /* 8 */
+    unsigned HitPoints() override { return GetAmountByte(); }                            /* 10 */
+    unsigned EntitySlot15() override { return GetPileKind(); }                           /* 15 */
+    void EntitySlot16(int value) override { QueueStepSlot16(value); }                    /* 16 */
+    void EntitySlot17(int first, int second) override { SetWord52OrRelease(first, second); } /* 17 */
+    unsigned EntitySlot18(int value) override { return ReturnWord52WhenZero(value); }    /* 18 */
+    void TickLogic() override { LogicUpdate(); }                                         /* 25 */
+    void ReactToEvent(tasks::CEntityEvent *event) override { HandleRoleEvent(event); }   /* 27 */
+    virtual void VisitSubRecordSlot20(uint32_t arg);                                     /* 28: 0x41A900 */
+
+    /* 0x419D10 (thiscall, no arguments; ret 0): virtual slot 25, the pile's work of one tick: when no event was handled
+       (ConvertEventIntoGoal), the role's slot 10 gets the pile. */
+    void LogicUpdate();
 
     /* 0x419EF0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base (0x470B10, the shared base
        save), the sub-object at +0x5C (0x41BCF0, original), then ' ' 1 ' ', the bytes +0x44 to +0x4A as int, the words +0x4C and
@@ -81,7 +94,7 @@ public:
     /* 0x41A130 (thiscall, no arguments; ret 0; virtual slot 4): the pile leaves the world. The name is a guess. The cell of the pile
        gets SetCellWord with 0, its step flags become (flags & 0xFA) | 2 and bit 0x2 of its cell flags is cleared. The sub-record
        gets a CEntityEvent (event 9, data0 = the id) through CTaskEntryList::VisitSlot20, then VisitSlot17; the object manager
-       unregisters the logic update (managerAnswer, id); and the pile pool's stub 0x41B620 (ret 4, does nothing) gets the id. */
+       unregisters the logic update (logicUpdateSlot, id); and the pile pool's stub 0x41B620 (ret 4, does nothing) gets the id. */
     void ReleaseFromWorld();
 
     /* 0x419C40 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x627750 (not named yet) */
@@ -159,10 +172,6 @@ public:
     /* 0x41A950 (thiscall, one argument: the object id; ret 4): an entry goes into the sub-record, TaskList().Add (0x41BAC0: flag
        1, this pile's id, the object id, amount 1), then AddReserve. No caller reads eax. The name is a guess. */
     void AddReserveEntry(int objectId);
-
-    /* 0x41A900 (thiscall, one argument; ret 4; virtual slot 28): the sub-record list (+0x5C) is visited with the argument
-       (CTaskEntryList::VisitSlot20, 0x41BB60). The name is a guess. */
-    void VisitSubRecordSlot20(uint32_t arg);
 
     /* 0x419C20 (thiscall, no arguments; ret 0): virtual slot 15, returns the pile kind (the byte at +0x44) */
     uint32_t GetPileKind();
@@ -266,18 +275,8 @@ public:
        become (flags & 0xFA) | 2 and bit 0x2 of 0x681CF0 is cleared. Static. */
     static void SetCellWord(unsigned cell, int id);
 
-    /* the fields, by the original's offsets; the names come from the code that reads or writes them */
-    uint8_t  byte24;                 /* +0x24: zeroed by the constructor */
-    uint8_t  byte25;                 /* +0x25: zeroed by the constructor */
-    uint16_t word26;                 /* +0x26: zeroed by the constructor */
-    uint16_t word28;                 /* +0x28: zeroed by the constructor */
-    uint16_t word2A;                 /* +0x2A: zeroed by the constructor */
-    uint32_t dword2C;                /* +0x2C: zeroed by the constructor */
-    int      managerAnswer;          /* +0x30: the object manager's answer (ObjectBase::RegisterForLogicUpdate); -1 at construction */
-    uint8_t  amountLow;              /* +0x34: the low byte of the amount. In the original this is the event vector's allocator byte, but CPile keeps the byte as data, so the vector is not a msvc6::Vector here (its alloc byte would be written by the amount) */
-    void    *eventsBegin;            /* +0x38: the CEntityEvent records (0x18 bytes each, vtable 0x5C2524) */
-    void    *eventsEnd;              /* +0x3C */
-    void    *eventsCap;              /* +0x40 */
+    /* the fields past IAnimatedEntity, by the original's offsets; the names come from the code that reads or writes them.
+       events.alloc (+0x34) holds the low byte of the constructor's amount: it is the event vector's allocator byte. */
     uint8_t  pileKind;               /* +0x44: the pile kind (the statistics index of 0x41AAE0) */
     uint8_t  amountByte;             /* +0x45: the low byte of the amount */
     uint8_t  claimedItemCount;       /* +0x46: items claimed for taking: ReserveItems adds one per item, TakeClaim and TakeAmount clear it; available = amountByte - this */
@@ -295,11 +294,6 @@ public:
     game::tasks::CTaskEntryList subRecord; /* +0x5C..+0x7C: the sub-record (8 entries and the count) */
 };
 
-static_assert(offsetof(CPile, word2A) == 0x2A, "word2A");
-static_assert(offsetof(CPile, managerAnswer) == 0x30, "managerAnswer");
-static_assert(offsetof(CPile, amountLow) == 0x34, "amountLow");
-static_assert(offsetof(CPile, eventsBegin) == 0x38, "eventsBegin");
-static_assert(offsetof(CPile, eventsCap) == 0x40, "eventsCap");
 static_assert(offsetof(CPile, pileKind) == 0x44, "pileKind");
 static_assert(offsetof(CPile, amountByte) == 0x45, "amountByte");
 static_assert(offsetof(CPile, claimedItemCount) == 0x46, "claimedItemCount");
@@ -313,6 +307,7 @@ static_assert(offsetof(CPile, linkedObjectId) == 0x52, "linkedObjectId");
 static_assert(offsetof(CPile, roleOwned) == 0x54, "roleOwned");
 static_assert(offsetof(CPile, role) == 0x58, "role");
 static_assert(offsetof(CPile, subRecord) == 0x5C, "subRecord");
+static_assert(sizeof(CPile) <= 0x80, "CPile fits its pool block");
 
 }
 

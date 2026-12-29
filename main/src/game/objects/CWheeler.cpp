@@ -118,10 +118,8 @@ game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simu
 {
     /* a base constructor: the derived constructors are C++ now, so only the hook reaches this; it keeps the binary's vtable */
     self->MovingEntity::Construct(static_cast<int>(id));
-    self->StoreExeVtable(0x005CA9ACu);
     self->InitialiseCreated((x == -1) ? 3 : x, static_cast<int32_t>((x == -1) ? 1u : y), player, id, type,
                             static_cast<int32_t>(heading), finished);
-    self->StoreExeVtable(0x005CB800u);
     self->InitialiseWheelerCreated(x);
     S4R_NO_TAIL_JUMP();
     return self;
@@ -158,7 +156,6 @@ game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simu
     self->InitialiseLoaded(*stream);
     onBaseThrow.Dismiss();
     msvc6::UnwindGuard onVehicleThrow([self] { self->DestroyBase(); });
-    self->StoreExeVtable(0x005CB800u);
     self->InitialiseWheelerLoaded(*stream);
     onVehicleThrow.Dismiss();
     S4R_NO_TAIL_JUMP();
@@ -197,7 +194,7 @@ DrawRecord *CWheeler::UpdateImage() { return CWheeler::StepAndDraw(); }
 /* slots 17, 18, 27, 38, 49, 50, 54 and 56 were rebuilt as members of the cart; they use the fields of CWheeler and below */
 void CWheeler::EntitySlot17(int first, int second) { reinterpret_cast<CCart *>(this)->SetValueA8(static_cast<uint32_t>(first), second); }
 unsigned CWheeler::EntitySlot18(int value) { return static_cast<unsigned>(reinterpret_cast<CCart *>(this)->GetValueA8(static_cast<uint32_t>(value))); }
-void CWheeler::VirtualHandleEvent(game::tasks::CEntityEvent *event) { S4R_MovingEntity_HandleEvent46E230(this, event); }
+void CWheeler::ReactToEvent(game::tasks::CEntityEvent *event) { S4R_MovingEntity_HandleEvent46E230(this, event); }
 void CWheeler::VirtualSlot37(uint32_t argument) { CWheeler::Slot37(argument); }
 void CWheeler::VirtualSlot38() {} /* 0x45FA40: only the return */
 void CWheeler::VirtualRegisterCell(uint32_t position) { reinterpret_cast<CCart *>(this)->MarkCellAndNeighbours(position); }

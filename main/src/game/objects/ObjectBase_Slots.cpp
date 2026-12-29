@@ -82,7 +82,6 @@ ObjectBase *ObjectBase::ScalarDeleting(unsigned flags)
    in the binary and is not called here. The original's EH frame is not reproduced. */
 void ObjectBase::Destruct()
 {
-    StoreExeVtable(Vtable());
     if (IsListed())
         game::movement::WalkRegistry::UnregisterIfListed(Properties());
     if (aiMember != nullptr) {

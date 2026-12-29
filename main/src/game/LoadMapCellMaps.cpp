@@ -110,7 +110,7 @@ void CC_CDECL S4R_LoadMapCellMaps_402790(io::CMapFile *map, uint32_t chunkId, in
      *    words, the chain tail and the sector flag 1. The globals are read at this point, as the original reads them. */
     ::game::map::CTiling *const tiling = ::game::map::CTiling::Current();
     const ::game::map::Landscape land = ::game::map::Landscape::Get();
-    tiling->CallInit(size, land.Cells(), land.CellFlags(), land.TileIds(), land.PassWords(), CWorldManager::ChainTail(), 1);
+    tiling->Init(size, land.Cells(), land.CellFlags(), land.TileIds(), land.PassWords(), CWorldManager::ChainTail(), 1);
 
     /* 5. */
     map->ReleaseChunk(chunkId, 0);

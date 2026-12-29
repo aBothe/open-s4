@@ -41,7 +41,7 @@ public:
     DrawRecord *UpdateImage() override;                            /* 5: 0x460C30 */
     void ApplyDamage(int amount) override;                         /* 8: 0x461220 */
     void EntitySlot16(int id) override;                            /* 16: 0x461FF0 */
-    void VirtualHandleEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x4611C0 */
+    void ReactToEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x4611C0 */
     bool VirtualTestKind() override;                               /* 29: 0x462C50 */
     void VirtualSlot30(uint32_t first, uint32_t second) override;  /* 30: 0x462480 */
     void VirtualSlot31(uint32_t argument) override;                /* 31: 0x462010 */

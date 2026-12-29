@@ -7,28 +7,26 @@
 
 /* CSystemEventHandler.cpp. The object made at start-up (game_new(4), g_pSystemEventHandler) and registered
  * with the event engine. Its class name is a guess: no RTTI of its own was found, the vtable 0x5DC640 is
- * not in the RTTI list. Only the vptr is stored, the object has no fields of its own. */
+ * not in the RTTI list. The object has no fields of its own. */
 namespace game {
-class CSystemEventHandler {
+class CSystemEventHandler final {
 public:
-    const void *vptr; /* +0x00: vtable 0x5DC640 */
     /* g_pSystemEventHandler (0x7B8EC8): the object made by CGameStateHandler::Init, or NULL */
     static CSystemEventHandler *&Current() { static CSystemEventHandler *value{}; return value; } /* 0x7B8EC8 */
 
-    /* 0x4E9F10 (thiscall, one argument: the flags, bit 0 = delete; ret 4): slot 1, the scalar deleting destructor; returns this */
-    CSystemEventHandler *ScalarDeleting(uint32_t flags);
-    /* 0x4EAA00 (thiscall, no argument, ret 0): the destructor body, the vtable store */
-    void DestructBody();
+    /* The constructor (0x4E9F00) only stores the vtable.
+       slot 0, 0x4E9F30 (CSystemEventHandler_OnEvent.cpp): the switch on the event's type. Stdcall: the handler and the event
+       are stack arguments, ret 8 (the event engine pushes them). */
+    virtual uint32_t CC_STDCALL OnEvent(const engine::CEvn_Event *event);
+    /* slot 1: 0x4E9F10 (thiscall, the flags, bit 0 = delete; ret 4) is the deleting form, 0x4EAA00 (ret 0) the body */
+    virtual ~CSystemEventHandler() = default;
 };
-static_assert(sizeof(CSystemEventHandler) == 4, "CSystemEventHandler is the 4-byte object of game_new(4)");
+static_assert(sizeof(CSystemEventHandler) == 4, "CSystemEventHandler is its vptr");
 }
 
-#define VTBL_CSystemEventHandler ((const void *)0x005DC640u)
-
-/* 0x4E9F00: stores the vtable, returns the object (THISCALL, no arguments on the stack) */
+/* 0x4E9F00 (thiscall, no arguments on the stack): the constructor; returns the object */
 void *CC_THISCALL S4R_CSystemEventHandler_ctor(game::CSystemEventHandler *self);
-/* 0x4E9F30 (slot 0; CSystemEventHandler_OnEvent.cpp): the switch on the event's type. Not thiscall: two stack arguments,
- * the handler and the event, ret 8 (EventEngine.dll 0x184014C0 pushes them) */
+/* 0x4E9F30 (slot 0) */
 uint32_t CC_STDCALL S4R_CSystemEventHandler_OnEvent(game::CSystemEventHandler *self, const engine::CEvn_Event *event);
 /* 0x4E9F10 (slot 1) and 0x4EAA00 (the destructor body) */
 game::CSystemEventHandler *CC_THISCALL S4R_CSystemEventHandler_ScalarDeleting(game::CSystemEventHandler *self, uint32_t flags);

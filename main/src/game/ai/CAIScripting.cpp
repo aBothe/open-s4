@@ -321,12 +321,13 @@ uint32_t CAIScripting::CastGratisSpell()
 }
 
 /* 0x50FAC0 (Lua DbgPrt, cdecl, ret 0): the first argument is passed to the AI manager's slot 14 (thiscall, ret 4, a no-op);
-   the eax of that call is the result. */
+   a Lua native has no result, so 0. */
 uint32_t CAIScripting::DbgPrt()
 {
     const int32_t arg = ReadFirstArg();
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-    return ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 14))(ai, arg);
+    ai->NoOpSlot14(arg);
+    return 0;
 }
 
 /* 0x50FAE0 (Lua AttackNow, cdecl, ret 0): HasPlayer (slot 10) for the player, else its raw eax is the result. Then the

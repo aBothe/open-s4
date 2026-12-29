@@ -672,7 +672,7 @@ namespace game::simulation {
 void CCatapult::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
 void CCatapult::ClearSelectionMarks() { Slot3(); }
 DrawRecord *CCatapult::UpdateImage() { return CCatapult::StepAndDraw(); }
-void CCatapult::VirtualHandleEvent(game::tasks::CEntityEvent *event) { ConvertEventIntoGoal(event); }
+void CCatapult::ReactToEvent(game::tasks::CEntityEvent *event) { ConvertEventIntoGoal(event); }
 void CCatapult::VirtualSlot31(uint32_t argument) { ClearIndex(argument); }
 void CCatapult::VirtualSlot33(uint32_t first, uint32_t second) { Slot33(first, second); }
 void CCatapult::VirtualSlot34(uint32_t first, uint32_t second) { ClearIndexWithArgs(first, second); }

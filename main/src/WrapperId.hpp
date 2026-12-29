@@ -6,32 +6,13 @@
 #define S4R_WRAPPERID_HPP
 
 #define S4R_WRAPPERS(X) \
-    X(CTiling_RowMaskConflict, 0x523020, "wrapper:CTiling::CallRowMaskConflict") \
     X(CAddOn_IsAvailable, 0x4E43D0, "wrapper:CAddOn::CallIsAvailable") \
     X(CMissionCD2_IsAvailable, 0x4E43D0, "wrapper:CMissionCD2::CallIsAvailable") \
     X(CWarriorBehavior_Init, 0x47B350, "wrapper:CWarriorBehavior::CallInit") \
-    X(CEffects_PopRing, 0x4A32D0, "wrapper:CEffects::CallPopRing") \
-    X(CEffects_PlaceEntry, 0x4A38F0, "wrapper:CEffects::CallPlaceEntry") \
-    X(CEffects_PlaceResourceEntry, 0x4A3750, "wrapper:CEffects::CallPlaceResourceEntry") \
-    X(CEffects_PlaceSettlerEntry, 0x4A3960, "wrapper:CEffects::CallPlaceSettlerEntry") \
-    X(CEffects_ReleaseEntry, 0x4A39E0, "wrapper:CEffects::CallReleaseEntry") \
-    X(CEffects_AddEntry, 0x4A3A50, "wrapper:CEffects::CallAddEntry") \
-    X(CEffects_SampleEntry, 0x4A3B50, "wrapper:CEffects::CallSampleEntry") \
-    X(CEffects_SetEntryScale, 0x4A3C10, "wrapper:CEffects::CallSetEntryScale") \
-    X(CEffects_RefillEntry, 0x4A3C60, "wrapper:CEffects::CallRefillEntry") \
-    X(CEffects_FillFromFreeHead, 0x4A3D60, "wrapper:CEffects::CallFillFromFreeHead") \
-    X(CEffects_SetPartnerPair, 0x4A3DE0, "wrapper:CEffects::CallSetPartnerPair") \
-    X(CEffects_RefillFromPartner, 0x4A3E20, "wrapper:CEffects::CallRefillFromPartner") \
     X(CFerryShip_PickNearbyCell, 0x466B70, "wrapper:CFerryShip::CallPickNearbyCell") \
-    X(CRingBuffer_PutTailEntry, 0x4E72A0, "wrapper:CRingBuffer_CEvn_Logic::CallPutTailEntry") \
-    X(CRingBuffer_SaveHead, 0x4E7370, "wrapper:CRingBuffer_CEvn_Logic::CallSaveHead") \
-    X(CRingBuffer_SavedHeadIsNotTail, 0x4E7380, "wrapper:CRingBuffer_CEvn_Logic::CallSavedHeadIsNotTail") \
-    X(CRingBuffer_TakeSavedEntry, 0x4E7390, "wrapper:CRingBuffer_CEvn_Logic::CallTakeSavedEntry") \
     X(CAIMain_IsActive, 0x50AF30, "wrapper:CAIMain::CallIsActive") \
     X(CAIMain_HasPlayer, 0x50B0C0, "wrapper:CAIMain::CallHasPlayer") \
     X(CAIMain_ForwardPlayerRecordField, 0x50B3C0, "wrapper:CAIMain::CallForwardPlayerRecordField") \
-    X(CTiling_ResetTables, 0x522660, "wrapper:CTiling::CallResetTables") \
-    X(CTiling_Init, 0x5225B0, "wrapper:CTiling::CallInit") \
     X(CWalking_SetPosition, 0x523A20, "wrapper:CWalking::CallSetPosition") \
     X(CWalking_Walk, 0x523EA0, "wrapper:CWalking::CallWalk") \
     X(CWalking_Priority, 0x524BD0, "wrapper:CWalking::CallPriority") \
@@ -43,12 +24,6 @@
     X(CSlaveRole_SpiralStep, 0x45ADB0, "wrapper:CSlaveRole::CallSpiralStep") \
     X(CAITaskForce_Delete, 0x514750, "wrapper:CAITaskForce::CallDelete") \
     X(CAIMain_Start, 0x50AED0, "wrapper:CAIMain::CallStart") \
-    X(CTiling_ReturnGlobalDifference, 0x522F10, "wrapper:CTiling::CallReturnGlobalDifference") \
-    X(CTiling_ExcludeCellRing, 0x5226C0, "wrapper:CTiling::CallExcludeCellRing") \
-    X(CTiling_SetCellBit9, 0x522750, "wrapper:CTiling::CallSetCellBit9") \
-    X(CTiling_ClearExcludedCellRing, 0x5228D0, "wrapper:CTiling::CallClearExcludedCellRing") \
-    X(CTiling_ClearCellBit9, 0x5229C0, "wrapper:CTiling::CallClearCellBit9") \
-    X(CTiling_ChangeCellOwner, 0x522B40, "wrapper:CTiling::CallChangeCellOwner") \
     X(CFileEx_GetSize, 0x58A2B0, "wrapper:CFileEx::CallGetSize") \
     X(ISettlerRole_SetWord20, 0x444A90, "wrapper:ISettlerRole::CallSetWord20") \
     X(ISettlerRole_StartWalkTasks, 0x459260, "wrapper:ISettlerRole::CallStartWalkTasks") \
@@ -78,7 +53,6 @@
     X(CRandomMaps_ResolveMapName, 0x4F2C20, "wrapper:CRandomMaps::CallResolveMapName") \
     X(CRandomMaps_ReturnDword0CIfFlag04, 0x4F2F30, "wrapper:CRandomMaps::CallReturnDword0CIfFlag04") \
     X(CRandomMaps_ReturnDword08Plus0xC4IfFlag04, 0x4F2F40, "wrapper:CRandomMaps::CallReturnDword08Plus0xC4IfFlag04") \
-    X(CFutureEvents_Schedule, 0x4A4A00, "wrapper:CFutureEvents::CallSchedule") \
     X(CDarkTribe_Slot0, 0x48F0C0, "wrapper:CDarkTribe::CallSlot0") \
     X(CDarkTribe_Slot1, 0x48F1F0, "wrapper:CDarkTribe::CallSlot1") \
     X(CDarkTribe_Slot2, 0x48F2D0, "wrapper:CDarkTribe::CallSlot2") \

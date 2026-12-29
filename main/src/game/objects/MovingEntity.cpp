@@ -31,8 +31,6 @@ using game::tasks::CEntityEvent;
 
 namespace game::simulation {
 
-#define MOVING_ENTITY_VTBL ((void *)0x005CC494u)
-
 /* 0x479C50 (thiscall, one argument): the base constructor first, then the fields of the moving entity */
 MovingEntity *MovingEntity::Construct(int id)
 {
@@ -53,7 +51,6 @@ MovingEntity *MovingEntity::Construct(int id)
     heading = game::map::Heading::East;
     stepRemaining = 0;
     action = game::EntityAction::None;
-    StoreExeVtable(MOVING_ENTITY_VTBL);
     return this;
 }
 
@@ -121,8 +118,7 @@ namespace {
 }
 
 /* 0x479D70 (thiscall, one argument: the stream; ret 4; returns this): the moving record, the reverse of Write (0x479EC0).
-   The base record first: IAnimatedEntity::LoadBase (0x4709C0, hooked) stores its own vptr 0x5C2530, which the vptr 0x5CC494 below
-   overwrites. Then taskList (+0x58) is NULL, the owned flag (byte +0x50) and the walker (+0x54) are cleared. The version (an
+   The base record first: IAnimatedEntity::LoadBase (0x4709C0, hooked). Then taskList (+0x58) is NULL, the owned flag (byte +0x50) and the walker (+0x54) are cleared. The version (an
    unsigned, must be 1, else the invalid map exception is thrown). Three shorts give the low bytes of the heading (+0x44), the
    stepRemaining (+0x45) and the action (+0x46); the int dword4C; then a bool. When the bool is set, 0x525890 reads the walker and
    it is assigned to walker as MSVC6's auto_ptr operator= does: when it is the same pointer, the owned flag is set if the new one
@@ -135,7 +131,6 @@ game::simulation::MovingEntity *MovingEntity::Read(msvc6::IStream *stream)
     /* the base record: IAnimatedEntity::LoadBase, through its original address (its hook runs the rebuilt code) */
     S4R_IAnimatedEntity_LoadBase(reinterpret_cast<game::simulation::IAnimatedEntity *>(this), stream);
 
-    *reinterpret_cast<void **>(this) = MOVING_ENTITY_VTBL;
     taskList = nullptr;
     walkerOwned = 0;
     walker = nullptr;

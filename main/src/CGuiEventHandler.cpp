@@ -34,14 +34,10 @@
 #include "util/Ftol.hpp"
 #include "msvc6_crt.h"
 
-/* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
-
-/* 0x55F810 (thiscall, no arguments; ret 0): the body of the destructor: stores the vtable 0x602040 and clears the fields.
- * Every store of the listing is here; +8..+0x17 are left as they are, as in the original. */
+/* 0x55F810 (thiscall, no arguments; ret 0): the body of the destructor. Every store of the listing is here; +8..+0x17 are left
+ * as they are, as in the original. */
 void CGuiEventHandler::ResetFields()
 {
-    vptr             = (const void *)0x00602040u;
     panelFlag        = 0;
     reportPanel      = 0;
     lastProgressTick = 0;
@@ -65,24 +61,14 @@ void CGuiEventHandler::ResetFields()
 
 /* 0x55F7A0 (thiscall, one stack argument: netGame; ret 4; returns this): the constructor. Its stores are those of ResetFields, and
  * +0x50 takes the argument instead of 0. */
-CGuiEventHandler *CGuiEventHandler::Construct(uint8_t netGameFlag)
+CGuiEventHandler::CGuiEventHandler(uint8_t netGameFlag)
 {
     ResetFields();
     netGame = netGameFlag;
-    return this;
 }
 
-/* 0x55F7F0 (vtable slot 1; thiscall, one argument: flags; ret 4) */
-CGuiEventHandler *CGuiEventHandler::DeletingDestructor(uint32_t flags)
-{
-    ResetFields();
-    if ((flags & 1) != 0)
-        OPERATOR_DELETE(this);
-    return this;
-}
-
-/* 0x560930 (vtable slot 2; thiscall, no arguments; ret 0): eax = 0 */
-int32_t CGuiEventHandler::Slot2()
+/* 0x560930 (slot 2; thiscall, no arguments; ret 0): eax = 0 */
+int32_t CGuiEventHandler::ReturnZero()
 {
     return 0;
 }
@@ -828,7 +814,7 @@ uint8_t CGuiEventHandler::OnTooltip(const engine::CEvn_Event &message)
     return 1;
 }
 
-uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
+uint8_t CC_STDCALL CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
 {
     switch (message.type) {
     case engine::EvnEventType::kTick: return OnTick();
@@ -1017,21 +1003,23 @@ bool CC_CDECL S4R_CGuiEventHandler_WaitDialogProc(int32_t event, int32_t ctrl, i
 /* the stdcall hook thunk (two arguments, ret 8) */
 uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, const engine::CEvn_Event *message)
 {
-    uint8_t result = self->HandleEvent(*message);
+    uint8_t result = self->CGuiEventHandler::HandleEvent(*message);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_DeletingDestructor(CGuiEventHandler *self, uint32_t flags)
 {
-    CGuiEventHandler *result = self->DeletingDestructor(flags);
+    self->CGuiEventHandler::~CGuiEventHandler();
+    if ((flags & 1) != 0)
+        game_delete(self);
     S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
 }
 
 int32_t CC_THISCALL S4R_CGuiEventHandler_Slot2(CGuiEventHandler *self)
 {
-    int32_t result = self->Slot2();
+    int32_t result = self->CGuiEventHandler::ReturnZero();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1105,7 +1093,7 @@ void CC_CDECL S4R_CGuiEventHandler_MenuMessage(const engine::CEvn_Event *message
 
 CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_Construct(CGuiEventHandler *self, uint8_t netGameFlag)
 {
-    CGuiEventHandler *const result = self->Construct(netGameFlag);
+    CGuiEventHandler *const result = ::new (self) CGuiEventHandler(netGameFlag);
     S4R_NO_TAIL_JUMP();
     return result;
 }

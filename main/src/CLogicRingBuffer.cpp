@@ -1,6 +1,6 @@
 /**
  * @file CLogicRingBuffer.cpp
- * @brief CLogicRingBuffer (CLogicRingBuffer.hpp): the deleting destructor (0x4E4B90) and the drain of the saved entries (0x4E4B20).
+ * @brief CLogicRingBuffer (CLogicRingBuffer.hpp): its load and save and the hook entry points.
  */
 
 #include "engine/IEventEngine.hpp"
@@ -10,47 +10,26 @@
 #include "BBSupportImports.h"
 #include "io/stream/CMemStream.hpp"
 
-/* the slot types of the ring (thiscall, no arguments) and of the stream and entry calls (stdcall, as the original pushes the
-   arguments and does not clean up) */
-typedef void (CC_THISCALL *RingVoidFn)(void *);
-typedef uint32_t (CC_THISCALL *RingBoolFn)(void *);
-typedef void *(CC_THISCALL *RingTakeFn)(void *);
-typedef void (CC_STDCALL *StreamCountFn)(void *, uint32_t);
+/* slot 1 of CEvn_Logic (EventEngine.dll; stdcall, this and the stream) */
 typedef void (CC_STDCALL *EntryFn)(void *, void *);
-
-/* 0x4E4B90 (thiscall, one stack argument (flags); ret 4; vtable slot 0 of 0x5DC3FC). The original calls the destructor body of the
-   CRingBuffer<CEvn_Logic> part (0x4E4BB0), which is the base's deleting destructor on the same object (the base is at offset 0). */
-void *CLogicRingBuffer::DeletingDestructor(uint8_t flags)
-{
-    return reinterpret_cast<CRingBuffer_CEvn_Logic *>(this)->DeletingDestructor(flags);
-}
 
 /* 0x4E4B20 (stdcall, two stack arguments (the secondary this, the stream); ret 8; secondary vtable 0x5DC3F0 slot 1). See the
    header. The original keeps the eax of the last slot 5 call as its return; this port returns that call's eax as well. */
 uint32_t CLogicRingBuffer::DrainSaved(void *stream)
 {
-    CRingBuffer_CEvn_Logic *const ring = reinterpret_cast<CRingBuffer_CEvn_Logic *>(this);
-    ring->CallSaveHead();
+    SaveHead();
     uint32_t count = 0;
-    uint32_t last = ring->CallSavedHeadIsNotTail();
-    if (static_cast<uint8_t>(last) != 0) {
-        do {
-            ring->CallTakeSavedEntry();
-            ++count;
-            last = ring->CallSavedHeadIsNotTail();
-        } while (static_cast<uint8_t>(last) != 0);
+    while (SavedHeadIsNotTail()) {
+        TakeSavedEntry();
+        ++count;
     }
     reinterpret_cast<io::stream::CMemStream *>(stream)->WriteDword(count);
-    ring->CallSaveHead();
-    last = ring->CallSavedHeadIsNotTail();
-    if (static_cast<uint8_t>(last) != 0) {
-        do {
-            void *const entry = ring->CallTakeSavedEntry();
-            reinterpret_cast<EntryFn>(VFUNC(entry, 1))(entry, stream);
-            last = ring->CallSavedHeadIsNotTail();
-        } while (static_cast<uint8_t>(last) != 0);
+    SaveHead();
+    while (SavedHeadIsNotTail()) {
+        void *const entry = TakeSavedEntry();
+        reinterpret_cast<EntryFn>(VFUNC(entry, 1))(entry, stream);
     }
-    return last;
+    return 0; /* the last SavedHeadIsNotTail answered false */
 }
 
 /* 0x4E4A30 (stdcall, two stack arguments (the secondary this, the stream); ret 8; secondary vtable 0x5DC3F0 slot 0). See the
@@ -72,7 +51,7 @@ uint32_t CLogicRingBuffer::LoadSavedEntries(void *stream)
     const uint32_t count = reinterpret_cast<io::stream::CMemStream *>(stream)->ReadDword();
     for (uint32_t i = 0; i < count; ++i) {
         /* slot 1 of this (thiscall, the scratch as its one argument; the answer is al) */
-        const uint8_t wrote = static_cast<uint8_t>(reinterpret_cast<CRingBuffer_CEvn_Logic *>(this)->CallPutTailEntry(scratch));
+        const uint8_t wrote = PutTailEntry(scratch) ? 1 : 0;
         if (wrote == 0) {
             BBSupportTracePrint(3, "FATAL ERROR: Can't write to logic ringbuffer during load!");
             BBSupportTracePrintF(3, "->          Event#: %d", static_cast<unsigned>(i));
@@ -86,17 +65,20 @@ uint32_t CLogicRingBuffer::LoadSavedEntries(void *stream)
     return count;
 }
 
+/* 0x4E4B90 (thiscall, one stack argument (flags); ret 4; slot 0 of 0x5DC3FC; returns this) */
 void *CC_THISCALL S4R_CLogicRingBuffer_DeletingDestructor(CLogicRingBuffer *self, uint8_t flags)
 {
-    void *r = self->DeletingDestructor(flags);
+    self->CLogicRingBuffer::~CLogicRingBuffer();
+    if (flags & 1)
+        game_delete(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
-    return r;
+    return self;
 }
 
 uint32_t CC_STDCALL S4R_CLogicRingBuffer_DrainSaved(void *secondary, void *stream)
 {
-    CLogicRingBuffer *const self = reinterpret_cast<CLogicRingBuffer *>(static_cast<uint8_t *>(secondary) - 0x18);
+    CLogicRingBuffer *const self = static_cast<CLogicRingBuffer *>(static_cast<io::ISaveChunkObject *>(secondary));
     const uint32_t r = self->DrainSaved(stream);
     S4R_NO_TAIL_JUMP();
     return r;
@@ -104,7 +86,7 @@ uint32_t CC_STDCALL S4R_CLogicRingBuffer_DrainSaved(void *secondary, void *strea
 
 uint32_t CC_STDCALL S4R_CLogicRingBuffer_LoadSavedEntries(void *secondary, void *stream)
 {
-    CLogicRingBuffer *const self = reinterpret_cast<CLogicRingBuffer *>(static_cast<uint8_t *>(secondary) - 0x18);
+    CLogicRingBuffer *const self = static_cast<CLogicRingBuffer *>(static_cast<io::ISaveChunkObject *>(secondary));
     const uint32_t r = self->LoadSavedEntries(stream);
     S4R_NO_TAIL_JUMP();
     return r;

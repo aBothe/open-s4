@@ -25,13 +25,7 @@
 /*
  * CAIDarkTribeSectorAI.cpp - the dark tribe AI of one sector (CAIDarkTribeSectorAI.hpp). Rebuilt: Load and Save. Calls kept as
  * calls to the original CAISectorAI code (0x5101D0 Load, 0x510270 Save; the hooks of CAISectorAI.cpp redirect them). The
- * stream is called through its vtable as stdcall with the stream first:
- *   vtable +0x04  check a dword with two arguments (stream, a, b); returns the value
- *   vtable +0x0C  read a tag (stream, tag)
- *   vtable +0x14  write a dword (stream, value)
- *   vtable +0x18  write a tag (stream, tag)
- * The eight embedded sub-objects are called through their own vtables as stdcall (the object, then the stream): Load through
- * slot 3, Save through slot 4.
+ * stream is a io::stream::CMemStream.
  */
 #include "s4.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
@@ -66,18 +60,6 @@ const uint32_t kTagEnd = 0xA5921001;
 /* the sub-objects, in the order of the original code */
 const uint32_t kParts[] = {0x108, 0x14C, 0x174, 0x19C, 0x1C4, 0x214, 0x1EC, 0x240};
 
-/* the original code of the base CAISectorAI (its hooks redirect these to the rebuilt code) */
-
-typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
-
-/* the vtable entry at byteOffset of obj (obj's first dword is its vtable pointer) */
-template <typename Fn>
-Fn VtableSlot(void *obj, uint32_t byteOffset)
-{
-    void **vtable = *reinterpret_cast<void ***>(obj);
-    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
-}
-
 } /* namespace */
 
 namespace game::ai::sectors {
@@ -88,7 +70,7 @@ void CAIDarkTribeSectorAI::Load(io::stream::CMemStream &stream)
 {
     stream.ReadDwordExpect(kTagBegin);
     stream.ReadIndex(1, 1);
-    S4R_CAISectorAI_Load(reinterpret_cast<game::ai::sectors::CAISectorAI *>(this), &stream);
+    CAISectorAI::Load(stream);
     stream.ReadDwordExpect(kTagBase);
 
     char *base = reinterpret_cast<char *>(this);
@@ -106,7 +88,7 @@ void CAIDarkTribeSectorAI::Save(io::stream::CMemStream &stream)
 {
     stream.WriteTag(kTagBegin);
     stream << 1;
-    S4R_CAISectorAI_Save(reinterpret_cast<game::ai::sectors::CAISectorAI *>(this), &stream);
+    CAISectorAI::Save(stream);
     stream.WriteTag(kTagBase);
 
     char *base = reinterpret_cast<char *>(this);
@@ -127,19 +109,15 @@ void CAIDarkTribeSectorAI::Entries16::Release()
     cap = nullptr;
 }
 
-/* 0x511560: the destructor body (thiscall, no argument, ret 0). The original's SEH frame is not kept, as in CAIPlayerAI::DtorBody.
-   The vptr is set first. The part at +0x414 is a pointer: its vtable slot 0 is called with the vtable in ecx and the part as the stack
-   argument, then the pointer is zeroed. The calls after it are the original's, in order: the Entries16 at +0x404, 5 sub-objects by
+/* 0x511560: the destructor's body (thiscall, no argument, ret 0). The original's SEH frame is not kept.
+   The CAIDarkTribe at +0x414 is released (its slot 0), then the pointer is zeroed. The calls after it are the original's, in order: the Entries16 at +0x404, 5 sub-objects by
    0x514720 (0x3AC down to 0x26C), 8 by 0x5030F0 (0x240 down to 0x108), then the base body 0x5104F0 last. */
-void CAIDarkTribeSectorAI::DtorBody()
+CAIDarkTribeSectorAI::~CAIDarkTribeSectorAI()
 {
     char *base = reinterpret_cast<char *>(this);
-    *reinterpret_cast<uint32_t *>(base + 0x00) = 0x005F7178u;
-    void *part = *reinterpret_cast<void **>(base + kPart414);
-    if (part != nullptr) {
-        void **vtable = *reinterpret_cast<void ***>(part);
-        ((void (CC_THISCALL *)(void *, void *))vtable[0])(vtable, part);
-        *reinterpret_cast<uint32_t *>(base + kPart414) = 0;
+    if (part414 != nullptr) {
+        part414->Release();
+        part414 = nullptr;
     }
     reinterpret_cast<Entries16 *>(base + kPart404)->Release();
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart3AC)->DtorBody();
@@ -155,18 +133,6 @@ void CAIDarkTribeSectorAI::DtorBody()
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart174));
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart14C));
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart108));
-    CAISectorAI::DtorBody();
-}
-
-/* 0x511540 (slot 4, ret 4): the scalar deleting destructor. Runs DtorBody, then frees the object (cdecl 0x5AFEF6) when bit 0 of flags
-   is set. Returns this. */
-CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::ScalarDtor(uint32_t flags)
-{
-    DtorBody();
-    if ((flags & 1u) != 0) {
-        msvc6::OperatorDelete(this);
-    }
-    return this;
 }
 
 /* the inline push_back of Slot7 (MSVC6 _Insert_n with n = 1 at the end): in place when there is room for one more element, otherwise
@@ -270,10 +236,10 @@ void CAIDarkTribeSectorAI::RegisterAgent(void *agent, uint32_t number, uint32_t 
 
 /* 0x511040 (thiscall, two stack arguments, ret 8; returns this). The original's exception frame (it destroys the parts built
    so far when a later constructor throws) is not reproduced. The base constructor is CAISectorAI::Construct (0x510130). */
-CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t id)
+CAIDarkTribeSectorAI::CAIDarkTribeSectorAI(void *secondary, int32_t id)
+    : CAISectorAI(static_cast<uint8_t *>(secondary))
 {
     char *const base = reinterpret_cast<char *>(this);
-    CAISectorAI::Construct(static_cast<uint8_t *>(secondary));
     ::new (static_cast<void *>(base + kPart108)) game::ai::darktribe::CAIAgentDarkTribeAttack();
 
     /* the agents: each is built by its class's constructor (the name of the original; the owner and the words after it are zeroed there) */
@@ -298,7 +264,6 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t i
     force(kPart35C);
     force(kPart3AC);
     reinterpret_cast<game::ai::CAIEventQueue *>(base + kPart3FC)->Construct();
-    vptr = 0x005F7178u;
 
     /* the agents are registered in the original's order (RegisterAgent, 0x511850: the agent, 0x64, 0x100, 8) */
     const uint32_t order[8] = {kPart19C, kPart14C, kPart1C4, kPart1EC, kPart214, kPart174, kPart108, kPart240};
@@ -328,7 +293,6 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t i
                            static_cast<uint32_t>(id)};
         part414 = game::ai::darktribe::CAIDarkTribe::Create(key);
     }
-    return this;
 }
 
 } /* namespace game::ai::sectors */
@@ -343,13 +307,12 @@ void CC_THISCALL S4R_CAIDarkTribeSectorAI_Entries16_Insert(game::ai::sectors::CA
 /* 0x511040: thunk to CAIDarkTribeSectorAI::Construct (thiscall, two stack arguments, ret 8; returns this) */
 game::ai::sectors::CAIDarkTribeSectorAI *CC_THISCALL S4R_CAIDarkTribeSectorAI_Construct(game::ai::sectors::CAIDarkTribeSectorAI *self, void *secondary, int32_t id)
 {
-    game::ai::sectors::CAIDarkTribeSectorAI *const result = self->Construct(secondary, id);
+    game::ai::sectors::CAIDarkTribeSectorAI *const result =
+        ::new (static_cast<void *>(self)) game::ai::sectors::CAIDarkTribeSectorAI(secondary, id);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x5116B0: thunk to CAIDarkTribeSectorAI::Load */
-/* 0x511A90 (slot 1): 0x510480 on the object (thiscall, no arguments), then vtable slot 1 of the pointer stored at +0x414 */
 /* 0x511AB0 (slot 10): the record's first dword picks the case: 0x14 calls 0x510440 on this with record[2]; 0x1B calls 0x5027A0 on the
  * embedded object at +0x108 (the first argument is 1 << record[2] >> 1 when record[2] is above zero, else 0; then record[3] and 1);
  * 0x1D calls vtable slot 6 of the object at +0x414 (ecx = the object, which is also its first stack argument; then record[1],
@@ -370,10 +333,8 @@ bool game::ai::sectors::CAIDarkTribeSectorAI::Slot10(const uint32_t *record)
         return true;
     }
     if (type == 0x1D) {
-        void *part = *reinterpret_cast<void **>(reinterpret_cast<char *>(this) + kPart414);
-        void **vtable = *reinterpret_cast<void ***>(part);
         const uint32_t flag = record[3] != 0 ? 1u : 0u;
-        ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t))vtable[6])(part, part, record[1], record[2], flag);
+        part414->Slot6(static_cast<int32_t>(record[1]), static_cast<int32_t>(record[2]), flag);
         return true;
     }
     return false;
@@ -390,30 +351,30 @@ bool game::ai::sectors::CAIDarkTribeSectorAI::Slot9()
     return false;
 }
 
-void game::ai::sectors::CAIDarkTribeSectorAI::Slot1()
+void game::ai::sectors::CAIDarkTribeSectorAI::Update()
 {
     DrainEvents();
-    /* the original loads the part's vtable into ecx and calls [ecx+4] with the part as the one stack argument: the vtable is the ecx value */
-    void *part = *reinterpret_cast<void **>(reinterpret_cast<char *>(this) + kPart414); /* a pointer stored at +0x414 */
-    void **vtable = *reinterpret_cast<void ***>(part);
-    ((void (CC_THISCALL *)(void *, void *))vtable[1])(vtable, part);
+    part414->Update();
 }
 
+/* 0x5116B0: thunk to CAIDarkTribeSectorAI::Load */
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream)
 {
-    self->Load(*stream);
+    self->CAIDarkTribeSectorAI::Load(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x511780: thunk to CAIDarkTribeSectorAI::Save */
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream)
 {
-    self->Save(*stream);
+    self->CAIDarkTribeSectorAI::Save(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
-/* 0x511A90 (slot 1): thunk to CAIDarkTribeSectorAI::Slot1 (stdcall, the object first, ret 4) */
+/* 0x511A90 (slot 1): thunk to CAIDarkTribeSectorAI::Update (stdcall, the object first, ret 4) */
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot1(CAIDarkTribeSectorAI *self)
 {
-    self->Slot1();
+    self->CAIDarkTribeSectorAI::Update();
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
@@ -421,24 +382,26 @@ void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot1(CAIDarkTribeSectorAI *self)
 /* 0x511880 (slot 7, ret 0x10): thunk to CAIDarkTribeSectorAI::Slot7 (thiscall, four stack arguments) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot7(CAIDarkTribeSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    self->Slot7(a, b, c, d);
+    self->CAIDarkTribeSectorAI::Slot7(a, b, c, d);
     /* not a tail call: a jump at the end would hide this slot's ret 0x10 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x511540 (slot 4): thunk to CAIDarkTribeSectorAI::ScalarDtor (thiscall, one stack argument, ret 4) */
+/* 0x511540 (slot 4): the deleting destructor (thiscall, one stack argument, ret 4) */
 CAIDarkTribeSectorAI *CC_THISCALL S4R_CAIDarkTribeSectorAI_ScalarDtor(CAIDarkTribeSectorAI *self, uint32_t flags)
 {
-    CAIDarkTribeSectorAI *r = self->ScalarDtor(flags);
+    self->CAIDarkTribeSectorAI::~CAIDarkTribeSectorAI();
+    if ((flags & 1u) != 0)
+        msvc6::OperatorDelete(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
-    return r;
+    return self;
 }
 
-/* 0x511560: thunk to CAIDarkTribeSectorAI::DtorBody (thiscall, no argument, ret 0) */
+/* 0x511560: thunk to CAIDarkTribeSectorAI::~CAIDarkTribeSectorAI (thiscall, no argument, ret 0) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_DtorBody(CAIDarkTribeSectorAI *self)
 {
-    self->DtorBody();
+    self->CAIDarkTribeSectorAI::~CAIDarkTribeSectorAI();
     /* not a tail call: a jump at the end would hide this ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
@@ -454,19 +417,24 @@ void CC_THISCALL S4R_CAIDarkTribeSectorAI_Entries16_Release(CAIDarkTribeSectorAI
 /* 0x511520 to CAIDarkTribeSectorAI::Slot8 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot8(CAIDarkTribeSectorAI *self)
 {
-    self->Slot8();
+    self->CAIDarkTribeSectorAI::Slot8();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x511530 (slot 9): thunk to CAIDarkTribeSectorAI::Slot9 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot9(CAIDarkTribeSectorAI *self)
 {
-    return self->Slot9();
+    const bool result = self->CAIDarkTribeSectorAI::Slot9();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x511AB0 (slot 10): thunk to CAIDarkTribeSectorAI::Slot10 (thiscall, one stack argument, ret 4) */
 bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot10(CAIDarkTribeSectorAI *self, const uint32_t *record)
 {
-    return self->Slot10(record);
+    const bool result = self->CAIDarkTribeSectorAI::Slot10(record);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x511850: thunk to CAIDarkTribeSectorAI::RegisterAgent (thiscall, four stack arguments, ret 0x10) */
