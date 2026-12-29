@@ -51,9 +51,6 @@ static_assert(offsetof(CGameHost, unk48) == 0x48, "CGameHost layout");
 static_assert(offsetof(CGameHost, ownedPtr98) == 0x98, "CGameHost layout");
 static_assert(offsetof(CGameHost, listBHead) == 0x110, "CGameHost layout");
 static_assert(offsetof(CGameHost, listBCount) == 0x114, "CGameHost layout");
-/* the vtable of CGameHost (RTTI CGameHost) and the vtable the base class's part leaves behind at the end of the destructor body */
-static const void *CGameHostVtable() { return reinterpret_cast<const void *>(0x00603F64u); }
-static const void *CGameHostBaseVtable() { return reinterpret_cast<const void *>(0x005D7608u); }
 
 /* the network engine's functions through its vtable (INetworkEngine; the slot numbers are the original's) */
 #define NET_SEND(eng, addr, id, buf, size) static_cast<game::net::CSimpleNet *>(eng)->SendPacket(addr, id, buf, size, 1, 1)
@@ -572,9 +569,8 @@ void CC_THISCALL S4R_CGameHost_ExpireListB(CGameHost *self)
  * engine (its slot 0, with no argument); the eight pointers at +0x98 (deleted); the queue at +0x118 (every node erased through 0x57C070,
  * the list object at +0x118, then the sentinel is deleted); the second list at +0x10C (every node erased through 0x57BFD0, then its head
  * is deleted); last the base's part: the handler table (+4) is deleted and the vtable becomes 0x5D7608. */
-void CGameHost::DestructBody()
+CGameHost::~CGameHost()
 {
-    vptr = CGameHostVtable();
     if (stacks) {
         stacks->CallScalarDeleting(1);
         stacks = NULL;
@@ -630,24 +626,12 @@ void CGameHost::DestructBody()
     OPERATOR_DELETE(listBHead);
     listBHead  = NULL;
     listBCount = 0;
-    /* the base's part: the handler table is deleted (not cleared) and the vtable of the base is stored */
-    OPERATOR_DELETE(handlerTable);
-    vptr = CGameHostBaseVtable();
-}
-
-/* 0x574270 (vtable slot 0; thiscall, one stack argument; ret 4; returns this): the deleting destructor */
-CGameHost *CGameHost::DeletingDestructor(uint8_t flags)
-{
-    DestructBody();
-    if (flags & 1)
-        OPERATOR_DELETE(this);
-    return this;
 }
 
 /* the hook entry of 0x574510 (thiscall, ret 0) */
 void CC_THISCALL S4R_CGameHost_DestructBody(CGameHost *self)
 {
-    self->DestructBody();
+    self->CGameHost::~CGameHost();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -670,17 +654,19 @@ void *CGameHost::InstallHandlerTable()
 {
     const unsigned count = sizeof(kHandlerTableEntries) / sizeof(kHandlerTableEntries[0]);
     for (unsigned i = 0; i < count; ++i) {
-        uint8_t *const table = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(this) + 4);
+        uint8_t *const table = handlerTable;
         *reinterpret_cast<uint32_t *>(table + kHandlerTableEntries[i][0]) = kHandlerTableEntries[i][1];
     }
-    return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 4);
+    return handlerTable;
 }
 
 CGameHost *CC_THISCALL S4R_CGameHost_DeletingDestructor(CGameHost *self, uint8_t flags)
 {
-    CGameHost *const result = self->DeletingDestructor(flags);
+    self->CGameHost::~CGameHost();
+    if (flags & 1)
+        OPERATOR_DELETE(self);
     S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
 }
 
 void *CC_THISCALL S4R_CGameHost_InstallHandlerTable(CGameHost *self)

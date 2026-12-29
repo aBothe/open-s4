@@ -51,7 +51,6 @@
 #include "game/unnamed/OnceGuards.hpp"
 #include "game/unnamed/DwordQuadAt9A4160.hpp"
 #include "game/unnamed/BufferTripleRecord.hpp"
-#include "game/unnamed/VptrBlockRecord.hpp"
 #include "game/unnamed/StaticStringsAt7B8AD8.hpp"
 #include "util/StaticStringInitialisers.hpp"
 #include "game/unnamed/TwoWordRecord.hpp"
@@ -1090,7 +1089,7 @@ static const hooks::Hook kHooks[] = {
     {0x00408610, {0x51, 0x8D, 0x44, 0x24, 0x02}, (void *)S4R_ByteKeyTreeInsert408610, "game::unnamed byte key tree insert wrapper (0x408610; key and value from ecx; ret 0)"},
     {0x0040BF60, {0x51, 0x8D, 0x44, 0x24, 0x02}, (void *)S4R_ByteKeyTreeInsert40BF60, "game::unnamed byte key tree insert wrapper (0x40BF60; key and value from ecx; ret 0)"},
     {0x004A96A0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4A96A0, "StaticString init (0x4A96A0; thiscall; flag from ecx; ret 0)"},
-    {0x004A9980, {0x8B, 0x41, 0x04, 0xC7, 0x01}, (void *)S4R_VptrBlockRecord_ReleaseBlock, "VptrBlockRecord::ReleaseBlock (0x4A9980)"},
+    {0x004A9980, {0x8B, 0x41, 0x04, 0xC7, 0x01}, (void *)S4R_IEventHandler_Destruct, "IEventHandler destructor (0x4A9980)"},
     {0x004C0E60, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_StaticStringsAt7B43D8_Construct, "StaticStringsAt7B43D8::Construct (0x4C0E60)"},
     {0x004CBEC0, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_StaticStringsAt7B75D8_Construct, "StaticStringsAt7B75D8::Construct (0x4CBEC0)"},
     {0x004CCFF0, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_StaticStringsAt7B7618_Construct, "StaticStringsAt7B7618::Construct (0x4CCFF0)"},
@@ -2146,7 +2145,7 @@ static const hooks::Hook kHooks[] = {
     {0x004A3960, {0x53, 0x56, 0x57, 0x8B, 0x5C}, (void *)S4R_CEffects_PlaceSettlerEntry, "CEffects::PlaceSettlerEntry"},
     {0x004A3870, {0x8B, 0x44, 0x24, 0x0C, 0x55}, (void *)S4R_CEffects_PlaceMoveEntry, "CEffects::PlaceMoveEntry (0x4A3870; vtable slot 7)"},
     {0x004A30D0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CEffects_SetLimits, "CEffects::SetLimits (0x4A30D0; vtable slot 0; five arguments clamped to 0..0x3FF)"},
-    {0x004AA680, {0x8B, 0x41, 0x04, 0xC7, 0x00}, (void *)S4R_CInputProcessor_SetBlockVtables, "CInputProcessor::SetBlockVtables (0x4AA680; 84 dword stores into the block at +4)"},
+    {0x004AA680, {0x8B, 0x41, 0x04, 0xC7, 0x00}, (void *)S4R_CInputProcessor_InstallHandlerTable, "CInputProcessor::InstallHandlerTable (0x4AA680; 84 dword stores into the block at +4)"},
     {0x004A32D0, {0x56, 0x8B, 0xF1, 0x33, 0xC9}, (void *)S4R_CEffects_PopRing, "CEffects::PopRing (0x4A32D0; vtable slot 2)"},
     {0x004A3B50, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CEffects_SampleEntry, "CEffects::SampleEntry (0x4A3B50; vtable slot 13; five arguments)"},
     {0x004A3180, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CEffects_UpdateCells, "CEffects::UpdateCells (0x4A3180; vtable slot 1)"},

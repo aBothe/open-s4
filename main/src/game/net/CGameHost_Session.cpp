@@ -133,8 +133,8 @@ int JudgeRatio(const int32_t *sum, int32_t samples, int32_t limit)
  * bug of the original kept: lobbyRequestStamp (+0x38) is not set, Poll reads it as a time. */
 CGameHost *CGameHost::Construct(bool async)
 {
-    vptr         = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x005D7608u));
-    handlerTable = game_new(0x7D0);
+    ::new (this) CGameHost(KeepFields{});
+    handlerTable = static_cast<uint8_t *>(game_new(0x7D0));
     deliverAsync = async;
     isHost       = 0;
     b09          = 0;
@@ -167,7 +167,6 @@ CGameHost *CGameHost::Construct(bool async)
     queueSentinel  = sentinel;
     queueCount     = 0;
 
-    vptr = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F64u));
     __builtin_memset(unk58, 0, sizeof(unk58));
     __builtin_memset(unk78, 0, sizeof(unk78));
     __builtin_memset(ownedPtr98, 0, sizeof(ownedPtr98));

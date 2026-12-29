@@ -10,19 +10,17 @@
 #include "game/net/CMessageStacks.hpp"
 #include "game/net/SSlotRequest.hpp"
 #include "game/net/SLobbyRecord.hpp"
-#include "WrapperTrace.hpp"
+#include "IEventHandler.hpp"
 
 /* CGameHost.cpp */
 
 /* The session object (RTTI CGameHost, vtable 0x603F64; at *(g_pNetGame + 8)) */
 namespace game::net {
-class CGameHost {
+class CGameHost final : public ::IEventHandler {
 public:
     /* the game host of the process (0xA31BF8), written only by Construct (0x574174); NULL without a network game */
     static CGameHost *&Current() { static CGameHost *current; return current; } /* 0xA31BF8 */
 
-    const void     *vptr;         /* +0x00: vtable 0x603F64 (CGameHost); the base class's 0x5D7608 after the destructor body */
-    void           *handlerTable; /* +4: a pointer to a table of function pointers, filled by InstallHandlerTable; deleted by the body */
     uint8_t         isHost;        /* +0x08: this machine is the host */
     uint8_t         b09;           /* +0x09 */
     uint8_t         deliverAsync;  /* +0x0A: send asynchronous messages to the other players */
@@ -244,25 +242,14 @@ public:
        this getter (the meaning of the value: the level that the game setup uses, see CGameHost.cpp). */
     static int CC_CDECL AILevel();
     msvc6::MsvcString *AddressText(msvc6::MsvcString *out, unsigned addr); /* 0x5746c0 (ret 8) */
-    /* 0x574270 (vtable slot 0; thiscall, one stack argument; ret 4; returns this): the deleting destructor. It calls
-       DestructBody, then deletes the object (operator delete at 0x5AFEF6) when bit 0 of flags is set. */
-    __attribute__((noinline)) CGameHost *DeletingDestructor(uint8_t flags);
-    /* vtable slot 0 (thiscall, one argument: the flags; ret 4): DeletingDestructor */
-    void CallDeletingDestructor(uint32_t flags) /* slot 0: the only body; result unused */
-    {
-        S4R_COUNT_WRAPPER(CGameHost_DeletingDestructor);
-        if (S4R_WRAPPER_VIRTUAL(CGameHost_DeletingDestructor))
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 0))(this, flags);
-        else
-            DeletingDestructor(static_cast<uint8_t>(flags));
-    }
     /* 0x574510 (thiscall, no argument; ret 0): the body of the destructor: the stacks, the client list, the send target, the engine,
        the eight pointers, the two lists (their nodes are erased by 0x57C070 and 0x57BFD0), then the base's handler table. Its
        C++ exception frame (cleanup only) is not reproduced. */
-    void  DestructBody();
+    explicit CGameHost(KeepFields keep) : ::IEventHandler(keep) {}
+    ~CGameHost() override;
     /* 0x574290 (vtable slot 1; thiscall, no stack argument; plain ret; returns the table pointer in eax): stores 51
        function addresses into the table at this+4 (see CGameHost.cpp). The name is a guess. */
-    void *InstallHandlerTable();
+    void *InstallHandlerTable() override;
 
     /* Message handlers of the handler table (installed by InstallHandlerTable). Each takes one stack argument (the event
        or its player byte), ret 4, and returns al. The names are guesses from their bodies; the table slots are not named. */

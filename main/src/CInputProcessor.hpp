@@ -12,6 +12,7 @@
 #ifndef S4R_CINPUTPROCESSOR_HPP
 #define S4R_CINPUTPROCESSOR_HPP
 
+#include "IEventHandler.hpp"
 #include "game/map/CellRectangle.hpp"
 #include "msvc6.h"
 #include "msvc6_vector.h"
@@ -30,7 +31,7 @@ namespace game {
      SendSupplyPriorities 0x13A4, SendTransportPriority 0x13A5, SendStoreGroup 0x13B1, SendPlaceBuilding 0x13A1,
      SendMoveOrder* 0x1396 (a guess from the right click moving the selected settlers).
    A handler that is still named SendOrderNNNN has no evidence that settles its meaning. */
-class CInputProcessor {
+class CInputProcessor final : public ::IEventHandler {
 public:
     /* the object's flag bits (+0x14) of a map object in the selection. 0x200: the object is in the selection; set by the add
        (0x4AD5DE in 0x4AD540, which refuses past kMaxSelected; a second `or ..., 0x200` at 0x4AD9FE is the success path of ApplySelectionAction, 0x4AD640), cleared by RemoveId and gated on by CCart::HandleObjectReached. 0x400: cleared
@@ -39,10 +40,11 @@ public:
     static constexpr int      kMaxSelected       = 0x64; /* the most units one selection holds: the add (0x4AD540) returns false at this count (cmp ecx, 0x64) */
 
     /* the object at 0x794B98 (a singleton at a fixed address, see the Globals rule) */
-    static CInputProcessor &Instance() { return s_instance; }
-    static CInputProcessor s_instance; /* 0x794B98 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    static CInputProcessor &Instance() { return *reinterpret_cast<CInputProcessor *>(s_storage); }
+    alignas(4) static uint8_t s_storage[0x80]; /* 0x794B98 in the exe; built in place by Construct */
+    explicit CInputProcessor(KeepFields keep) : ::IEventHandler(keep) {}
     /* the byte at an offset from the object, for code that reads a member by another type */
-    static uint8_t *ByteAt(uint32_t offset) { return reinterpret_cast<uint8_t *>(&s_instance) + offset; }
+    static uint8_t *ByteAt(uint32_t offset) { return s_storage + offset; }
     /* the selection's u16 id list: its begin and end dwords (0x794C0C and 0x794C10; the vector at +0x70 is 0x794C08) */
     static uint32_t &SelectionBegin() { return *reinterpret_cast<uint32_t *>(ByteAt(0x74)); }
     static uint32_t &SelectionEnd() { return *reinterpret_cast<uint32_t *>(ByteAt(0x78)); }
@@ -430,7 +432,7 @@ public:
 
     /* 0x4AA5F0 (thiscall, no stack argument; ret): stores the vtable, releases the owned blocks, then stores the final
      * vtable 0x5D7608 and frees the block at +4. */
-    void DtorBody();
+    ~CInputProcessor() override;
 
     /* 0x59B8B0 (thiscall, no stack argument; ret): empties the circular list at q+0x10 (node: next at +0, prev at +4;
      * count at q+0x14), frees the block at q+4, then frees the sentinel. The owner class of this object (the one at +8) is
@@ -439,10 +441,9 @@ public:
 
     /* 0x4A99D0 (vtable slot 0 of 0x5D75FC; thiscall, one stack argument; ret 4): runs DtorBody, then frees the object
      * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
-    void *DeletingDestructor(uint8_t flags);
     /* 0x4AA680 (thiscall, no stack argument; ret): stores 84 dwords into the block at +4 (vtable pointers of the parts
      * of the block, each at its offset), in the order of the disassembly. */
-    void SetBlockVtables();
+    void *InstallHandlerTable() override;
     /* 0x4A97E0 (thiscall, no stack argument; ret 0; returns this): the constructor. It makes the handler block (0x5DC bytes, at +4),
        stores the vtables (0x5D7608 while the block is made, then 0x5D75FC), clears the boxIds vector (+0x54), the cursor marker
        record (0x794C20, 0xB8 dwords), builds the handler table (SetBlockVtables), reserves selectedIds (0x80 words) and boxIds
@@ -454,8 +455,6 @@ public:
     uint16_t FirstSelectedId() const { return *selectedIds.first; }
 
     /* The layout (0x80 bytes). The names come from the methods that read and write each field. */
-    const void *vtable;            /* +0x00: 0x5D75FC, then 0x5D7608 in the destructor */
-    uint8_t    *handlers;          /* +0x04: the block of 84 handler pointers (SetBlockVtables; BuildEventList rows index it) */
     uint8_t    *stateMachine;      /* +0x08: the state list built by BuildEventList (state, next state, event type, handler) */
     uint32_t    field0C;           /* +0x0C: SelectAtPosition picks only while this is 0; no writer is rebuilt (meaning not known) */
     uint32_t    modeArgument;      /* +0x10: the lParam of the event that entered the mode; in the site scan the building kind
@@ -498,7 +497,7 @@ public:
 };
 
 static_assert(sizeof(CInputProcessor) == 0x80, "CInputProcessor size (the last member ends at 0x80)");
-static_assert(offsetof(CInputProcessor, handlers) == 0x04, "handlers");
+static_assert(offsetof(CInputProcessor, handlerTable) == 0x04, "handlerTable");
 static_assert(offsetof(CInputProcessor, stateMachine) == 0x08, "stateMachine");
 static_assert(offsetof(CInputProcessor, modeArgument) == 0x10, "modeArgument");
 static_assert(offsetof(CInputProcessor, orderArgument) == 0x14, "orderArgument");
@@ -524,7 +523,7 @@ static_assert(offsetof(CInputProcessor, selectedIds) == 0x70, "selectedIds");
  * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
 void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(game::CInputProcessor *self, uint8_t flags);
 void CC_THISCALL S4R_CInputProcessor_DtorBody(game::CInputProcessor *self);                       /* 0x4AA5F0 */
-void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(game::CInputProcessor *self);                /* 0x4AA680 */
+void CC_THISCALL S4R_CInputProcessor_InstallHandlerTable(game::CInputProcessor *self);                /* 0x4AA680 */
 game::CInputProcessor *CC_THISCALL S4R_CInputProcessor_Construct(game::CInputProcessor *self);    /* 0x4A97E0 (ret 0; returns self) */
 void CC_THISCALL S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int id);               /* 0x4AF230 */
 uint32_t CC_THISCALL S4R_CInputProcessor_AddId(game::CInputProcessor *self, int id);              /* 0x4AF1B0 (ret 4; eax = flags or id) */

@@ -24,8 +24,6 @@ namespace game {
 
 namespace {
 
-const uintptr_t kFinalVtableAddress = 0x005D7608u;
-const uintptr_t kInitialVtableAddress = 0x005D75FCu;
 constexpr uint32_t kHandlerBlockBytes = 0x5DCu;
 constexpr uint32_t kSelectedIdsCapacityWords = 0x80u;
 constexpr uint32_t kBoxIdsCapacityWords = 0x100u;
@@ -61,12 +59,9 @@ void ReserveWords(msvc6::Vector<uint16_t> &vector, uint32_t capacityWords)
 /* 0x4A97E0 */
 CInputProcessor *CInputProcessor::Construct()
 {
-    vtable = reinterpret_cast<const void *>(kFinalVtableAddress);
-    handlers = static_cast<uint8_t *>(game_new(kHandlerBlockBytes));
-    msvc6::UnwindGuard freeHandlers([this] {
-        vtable = reinterpret_cast<const void *>(kFinalVtableAddress);
-        game_delete(handlers);
-    });
+    ::new (this) CInputProcessor(KeepFields{});
+    handlerTable = static_cast<uint8_t *>(game_new(kHandlerBlockBytes));
+    msvc6::UnwindGuard freeHandlers([this] { game_delete(handlerTable); });
 
     boxFinishPending = 0;
     boxIds.alloc = 0;
@@ -75,7 +70,6 @@ CInputProcessor *CInputProcessor::Construct()
     boxIds.end = nullptr;
     __builtin_memset(CursorMarker(), 0, kCursorMarkerDwords * sizeof(int32_t));
 
-    vtable = reinterpret_cast<const void *>(kInitialVtableAddress);
     msvc6::UnwindGuard freeBoxIds([this] {
         if (boxIds.first != nullptr)
             game_delete(boxIds.first);
@@ -83,7 +77,7 @@ CInputProcessor *CInputProcessor::Construct()
         boxIds.last = nullptr;
         boxIds.end = nullptr;
     });
-    SetBlockVtables();
+    InstallHandlerTable();
 
     ReserveWords(selectedIds, kSelectedIdsCapacityWords);
     ReserveWords(boxIds, kBoxIdsCapacityWords);

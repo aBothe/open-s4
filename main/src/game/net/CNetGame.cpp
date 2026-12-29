@@ -255,13 +255,12 @@ uint32_t CC_THISCALL S4R_CNetGame_SendNetMessage(CNetGame *self, uint32_t type, 
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
-/* 0x57C710 - the destructor body: the vtable is stored first, then the host (+8) is released through slot 0 of its vtable
- * with flag 1 (the original's call: ecx = host, one stack argument 1), and the pointer is cleared */
+/* 0x57C710 - the destructor body: the vtable is stored first, then the host (+8) is deleted and the pointer is cleared */
 void CNetGame::DtorBody()
 {
     CGameHost *h = host;
     if (h) {
-        h->CallDeletingDestructor(1);
+        delete h;
         host = NULL;
     }
 }

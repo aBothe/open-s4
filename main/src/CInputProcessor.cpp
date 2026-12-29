@@ -12,13 +12,10 @@
 #include "s4.h"
 #include "CInputProcessor.hpp"
 
-game::CInputProcessor game::CInputProcessor::s_instance;
+alignas(4) uint8_t game::CInputProcessor::s_storage[0x80];
 
 namespace game {
 
-/* the vtable stored first (0x5D75FC, RTTI CInputProcessor) and the final vtable stored before the block at +4 is freed */
-#define VTBL_CInputProcessor_Initial ((const void *)0x005D75FCu)
-#define VTBL_CInputProcessor_Final   ((const void *)0x005D7608u)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
@@ -46,10 +43,8 @@ void CInputProcessor::ClearQueue(void *qv)
     *reinterpret_cast<int *>(q + 0x14) = 0;
 }
 
-void CInputProcessor::DtorBody()
+CInputProcessor::~CInputProcessor()
 {
-    vtable = VTBL_CInputProcessor_Initial;
-
     /* the list owned at +8 */
     if (stateMachine) {
         ClearQueue(stateMachine);
@@ -62,19 +57,6 @@ void CInputProcessor::DtorBody()
     boxIds.first = NULL;
     boxIds.last = NULL;
     boxIds.end = NULL;
-
-    /* the final vtable is stored, then the block of handlers is freed (also without a null test) */
-    uint8_t *block = handlers;
-    vtable = VTBL_CInputProcessor_Final;
-    OPERATOR_DELETE(block);
-}
-
-void *CInputProcessor::DeletingDestructor(uint8_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        OPERATOR_DELETE(this);
-    return this;
 }
 
 /* 0x4AA680 (see the header): (offset, value) pairs of the 84 dword stores into the block at +4 */
@@ -102,33 +84,36 @@ static const uint32_t kBlockStores[] = {
     324, 0x004B0560u, 8, 0x004AF330u, 332, 0x004B0760u, 336, 0x004B0770u
 };
 
-void CInputProcessor::SetBlockVtables()
+void *CInputProcessor::InstallHandlerTable()
 {
-    uint8_t *const block = handlers;
+    uint8_t *const block = handlerTable;
     for (size_t i = 0; i < sizeof(kBlockStores) / sizeof(kBlockStores[0]); i += 2) {
         *reinterpret_cast<uint32_t *>(block + kBlockStores[i]) = kBlockStores[i + 1];
     }
+    return block;
 }
 
 }
 
 void CC_THISCALL S4R_CInputProcessor_DtorBody(game::CInputProcessor *self)
 {
-    self->DtorBody();
+    self->CInputProcessor::~CInputProcessor();
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 
 void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(game::CInputProcessor *self, uint8_t flags)
 {
-    void *r = self->DeletingDestructor(flags);
+    self->CInputProcessor::~CInputProcessor();
+    if (flags & 1)
+        OPERATOR_DELETE(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
-    return r;
+    return self;
 }
 
-void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(game::CInputProcessor *self)
+void CC_THISCALL S4R_CInputProcessor_InstallHandlerTable(game::CInputProcessor *self)
 {
-    self->SetBlockVtables();
+    self->CInputProcessor::InstallHandlerTable();
     S4R_NO_TAIL_JUMP();
 }

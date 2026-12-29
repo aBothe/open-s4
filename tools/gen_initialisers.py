@@ -319,7 +319,7 @@ MOVED = {0x795938: "reinterpret_cast<uintptr_t>(&game::statistics::CStatistic::s
          0x7B8ED0: "reinterpret_cast<uintptr_t>(&game::CGameSettings::s_instance)",
          0xA18278: "reinterpret_cast<uintptr_t>(&CMenuItemList::s_instance)",
          0x79F3C8: "reinterpret_cast<uintptr_t>(&game::statistics::CStatisticArchive::s_instance)",
-         0x794B98: "reinterpret_cast<uintptr_t>(&game::CInputProcessor::s_instance)",
+         0x794B98: "reinterpret_cast<uintptr_t>(&game::CInputProcessor::Instance())",
          0x793F20: "reinterpret_cast<uintptr_t>(&game::info::CResourceCollectorInfo::Instance())",
          0x793F38: "reinterpret_cast<uintptr_t>(&game::info::CPortGoodsOutBarInfo::Instance())",
          0x793F70: "reinterpret_cast<uintptr_t>(&game::info::CFreeCarrierInfo::Instance())",

@@ -286,7 +286,7 @@ static void CC_CDECL Destroy_004A4070()
 
 static void CC_CDECL Destroy_004A9680()
 {
-    startup::CallThis(S4R_CInputProcessor_DtorBody, reinterpret_cast<uintptr_t>(&game::CInputProcessor::s_instance));
+    startup::CallThis(S4R_CInputProcessor_DtorBody, reinterpret_cast<uintptr_t>(&game::CInputProcessor::Instance()));
 }
 
 static void CC_CDECL Destroy_004B30E0()
@@ -1562,7 +1562,7 @@ static void RunStaticInitialisers()
     game::info::CAddVehicleBarInfo::ConstructInstance();
     startup::ConstructImported<0x00794C05u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00794C04u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CInputProcessor_Construct, reinterpret_cast<uintptr_t>(&game::CInputProcessor::s_instance));
+    startup::CallThis(S4R_CInputProcessor_Construct, reinterpret_cast<uintptr_t>(&game::CInputProcessor::Instance()));
     msvc6::AtExit(Destroy_004A9680);
     S4R_StaticStringInit_4A96A0(0);
     msvc6::AtExit(S4R_CInputProcessor_ReleaseSelectionIds);
