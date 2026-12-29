@@ -21,6 +21,7 @@
  *   and CellProperty::SetRowTagByName (the rebuilt functions; the tag keeps its low byte).
  */
 
+#include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/CDarkTribe.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
@@ -64,7 +65,6 @@ namespace {
 
 /* the tables read by address (see the file comment) */
 static inline const uint32_t kRingCountWords = 0x0066E5BEu; /* 4-byte steps: the count of the ring (RingOffsetCount) */
-static inline const uint32_t kSpiralRecordBase = 0x0068CFB0u; /* 0x350-byte records: the radius byte at +0x38 */
 #define SPIRAL_RECORD_SIZE    0x350u
 #define SPIRAL_RADIUS_OFFSET  0x38u
 
@@ -328,7 +328,7 @@ void CC_CDECL S4R_LuaCommand_4825E0(void)
 
     const uint32_t owner = obj[OBJECT_FLAGS_BYTE] & 0x0Fu;
     const uint32_t e = 83u * owner + (uint32_t)*reinterpret_cast<const uint16_t *>(obj + OBJECT_TYPE_WORD);
-    const uint32_t radius = ByteAt(kSpiralRecordBase + SPIRAL_RECORD_SIZE * (uintptr_t)e + SPIRAL_RADIUS_OFFSET);
+    const uint32_t radius = ByteAt(::game::buildings::BuildingInfoAddress() + SPIRAL_RECORD_SIZE * (uintptr_t)e + SPIRAL_RADIUS_OFFSET);
     const int count = (int)(3u * radius * (radius + 1u) + 1u);
 
     const uint32_t position = *reinterpret_cast<const uint32_t *>(obj + OBJECT_POSITION);

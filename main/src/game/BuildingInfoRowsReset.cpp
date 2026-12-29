@@ -8,6 +8,7 @@
  * ClearMaskList is the vector clear: the copy 0x423D30 (bytes) or 0x417E80 (dwords) of [end, end) to begin returns begin, the
  * stub setter (0x423B50 or 0x417E00, thiscall, ret 8, no effect) is called with the header, then end = begin. The copies copy
  * nothing (begin == end). The callees are called anyway, as the original does. */
+#include "game/buildings/BuildingInfoMemory.hpp"
 #include "s4.h"
 #include "game/BuildingInfoRowsReset.hpp"
 #include "game/BuildingInfoOnce.hpp"
@@ -18,10 +19,8 @@ namespace {
 using game::buildings::BuildingFootprint;
 using game::buildings::BuildingMaskList;
 
-const uintptr_t kFootprintTableAddress = 0x0068CFB0u; /* the first record (BuildingFootprint::At(0)) */
 constexpr uint32_t kFootprintCount = 415u;                /* 5 passes of 0x53 records; the cursor ends at 0x6E3128 */
 constexpr uint32_t kHeaderClearDwords = 0xB0u;            /* the record bytes before byteList2C0 (0x2C0) */
-const uintptr_t kTailClearAddress = 0x006E2E68u;      /* zeroed once after the loop */
 constexpr uint32_t kTailClearDwords = 0x843u;
 
 const uintptr_t kCopyBytesCallee = 0x00423D30u;       /* cdecl (begin, end, dest), returns dest + length */
@@ -67,11 +66,11 @@ void CC_THISCALL S4R_ResetBuildingInfoRows_420970(void *self)
 {
     BuildingInfoLoadedFlag() = 0;
 
-    BuildingFootprint *records = reinterpret_cast<BuildingFootprint *>(kFootprintTableAddress);
+    BuildingFootprint *records = reinterpret_cast<BuildingFootprint *>(::game::buildings::BuildingInfoAddress());
     for (uint32_t i = 0; i < kFootprintCount; ++i) {
         ResetRecord(records[i]);
     }
 
-    ZeroDwords(reinterpret_cast<void *>(kTailClearAddress), kTailClearDwords);
+    ZeroDwords(reinterpret_cast<void *>((::game::buildings::BuildingInfoAddress() + 0x55EB8u)), kTailClearDwords);
     *reinterpret_cast<uint32_t *>(self) = 0;
 }

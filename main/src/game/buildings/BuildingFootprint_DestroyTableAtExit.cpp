@@ -13,7 +13,8 @@ namespace {
 /* the guard byte of the at-exit destructor (bit 0) */
 uint8_t &TableDestroyGuard()
 {
-    return *reinterpret_cast<uint8_t *>(0x0068CFA8u);
+    static uint8_t value;
+    return value;
 }
 
 /* the table of 415 records at 0x68CFB0 */

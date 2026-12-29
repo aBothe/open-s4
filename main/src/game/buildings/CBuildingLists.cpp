@@ -18,6 +18,7 @@
 
 /* CBuildingLists.cpp - CBuildingLists (CBuildingLists.hpp): FirstObject 0x426020, and the building pool's alloc 0x41EF40 and free 0x41EFB0.
    The pool is the block pool at 0x6E4F80 (the same code as the deco pool, util::BlockPool, with another pool). */
+#include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
@@ -528,7 +529,7 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
     }
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
     uint8_t *const map = game::map::Landscape::Get().Bytes();
-    const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x006C0880u + static_cast<uint32_t>(subIndex) * 0x350u));
+    const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>((::game::buildings::BuildingInfoAddress() + 0x338D0u) + static_cast<uint32_t>(subIndex) * 0x350u));
     const int32_t dx = record->dx;
     const int32_t dy = record->dy;
 

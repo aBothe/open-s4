@@ -6,6 +6,7 @@
 #ifndef S4R_ROLES_BUILDINGS_BUILDINGTYPETABLE_HPP
 #define S4R_ROLES_BUILDINGS_BUILDINGTYPETABLE_HPP
 
+#include "game/buildings/BuildingInfoMemory.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 
@@ -14,14 +15,14 @@ namespace roles {
 namespace buildings {
 
 /* the table at 0x68CFB0, its entry size and the factor of the kind nibble in the index */
-const uintptr_t kBuildingTypeTable    = 0x0068CFB0u;
+inline uintptr_t BuildingTypeTableAddress() { return ::game::buildings::BuildingInfoAddress(); }
 constexpr unsigned  kBuildingTypeEntrySize = 0x350;
 constexpr unsigned  kBuildingTypeKindStep  = 83;
 
 /* the entry at an index: 0x68CFB0 + index * 0x350 */
 inline uint8_t *BuildingTypeEntry(unsigned index)
 {
-    return reinterpret_cast<uint8_t *>(kBuildingTypeTable + index * kBuildingTypeEntrySize);
+    return reinterpret_cast<uint8_t *>(BuildingTypeTableAddress() + index * kBuildingTypeEntrySize);
 }
 
 /* the entry of an object's type: the index is 83 * (byte +0x20 & 0xF) + the word at +0x0C */

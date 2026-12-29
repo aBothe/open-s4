@@ -19,6 +19,7 @@
  *  - the sub-object at +0x22C is constructed by 0x488090 (sub-object size 0x14, up to +0x240); the destructor
  *    calls CSupplyKindTable::Destroy (0x49E120) with this+0x230, which is the sub-object's own member +4 (see CEcoSector_Dtor.cpp).
  */
+#include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/info/CWeaponSideBarInfo.hpp"
 #include "game/CPlayerManager.hpp"
 #include "util/ByteRanges.hpp"
@@ -335,7 +336,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
 
     /* row of the table at 0x691890 for the owner's kind: its entries go to the vectors at +0x398, +0x388, +0x3A8 */
     {
-        uint8_t *row = game::ecosector::TableRow(0x00691890u, KindOf(s->owner));
+        uint8_t *row = game::ecosector::TableRow((::game::buildings::BuildingInfoAddress() + 0x48E0u), KindOf(s->owner));
         const int32_t n = (int8_t)row[0x39];                 /* 0x497932: signed count */
         for (int32_t i = 0; i < n; ++i) {
             const uint8_t *entry = row + 0x3E + 16 * i;     /* 0x49793B: [esp+0x10] */
@@ -379,7 +380,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
     /* 0x497A27..0x497D5B: the row of the table at 0x691540 for the owner's kind. An entry with flag 0 appends its
      * value to the vector at +0x374 and a zero byte to the vector at +0x364 (ebp) */
     {
-        uint8_t *row = game::ecosector::TableRow(0x00691540u, KindOf(s->owner));
+        uint8_t *row = game::ecosector::TableRow((::game::buildings::BuildingInfoAddress() + 0x4590u), KindOf(s->owner));
         const int32_t n = (int8_t)row[0x39];                 /* 0x497A5A: signed count */
         for (int32_t i = 0; i < n; ++i) {
             const uint8_t *entry = row + 0x3E + 16 * i;     /* 0x497A63: [esp+0x1C] */

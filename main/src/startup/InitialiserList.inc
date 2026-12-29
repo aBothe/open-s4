@@ -1073,7 +1073,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x0068CF50u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x0068CF59u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x0068CF58u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CPileManager_Construct, 0x0068CF60u);
+    startup::CallThis(S4R_CPileManager_Construct, reinterpret_cast<uintptr_t>(game::simulation::CPileManager::Instance()));
     msvc6::AtExit(Destroy_0041AD10);
     startup::ConstructImported<0x0068CF81u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x0068CF80u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
@@ -1095,9 +1095,9 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x0068CFA0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x006E2E61u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x006E2E60u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_ResetBuildingInfoRowsThenReturnSelf_420950, 0x0068CFACu);
+    startup::CallThis(S4R_ResetBuildingInfoRowsThenReturnSelf_420950, reinterpret_cast<uintptr_t>(&S4R_BuildingInfoOnceObject));
     msvc6::AtExit(Destroy_004205F0);
-    startup::CallStandard(S4R_EhVectorConstructorIterator, 0x0068CFB0u, 848, 415, 0x004206B0u, 0x004207C0u);
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(&game::buildings::BuildingInfoMemory::Instance()), 848, 415, 0x004206B0u, 0x004207C0u);
     msvc6::AtExit(S4R_BuildingFootprint_DestroyTableAtExit);
     startup::ConstructImported<0x006E4F79u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x006E4F78u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ

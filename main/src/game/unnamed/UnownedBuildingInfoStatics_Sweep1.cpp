@@ -7,6 +7,8 @@
 #include "game/names/NameValueMapHolder.hpp"
 #include "game/BuildingInfoOnce.hpp"
 
+uint32_t S4R_BuildingInfoOnceObject; /* 0x68CFAC in the original */
+
 namespace game::unnamed {
 
 /* 0x420970 is ResetBuildingInfoRows (hooked; thiscall, no argument) */
@@ -18,7 +20,7 @@ typedef void(CC_THISCALL *BuildingInfoOnceLoadFn)(void *self, bool argument);
 namespace {
 
 /* the static BuildingInfoOnce object (see the file header) */
-inline void *BuildingInfoOnceObject() { return reinterpret_cast<void *>(0x0068CFACu); }
+inline void *BuildingInfoOnceObject() { return &S4R_BuildingInfoOnceObject; }
 }
 
 /* 0x420950 (thiscall; ret 0; eax = self) */

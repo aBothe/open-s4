@@ -1,5 +1,6 @@
 /* IBuildingRole.cpp - IBuildingRole (IBuildingRole.hpp): 0x41CFB0 (slot 2), 0x429E00 (slot 4), 0x42A630 (slot 20),
    0x429A50 (slot 26), 0x4297D0 (slot 27) and the forwarding and empty slots 9, 12, 15, 16, 18, 19, 21, 29, 31 */
+#include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/info/CPlayerInfo.hpp"
@@ -897,7 +898,7 @@ void IBuildingRole::ApplyKind(int kind)
 {
     game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
     const uint32_t race = static_cast<uint32_t>(owner->Race());
-    const uint32_t entryAddress = 0x006E2E68u + 36u * (race * 47u + static_cast<uint32_t>(kind));
+    const uint32_t entryAddress = (::game::buildings::BuildingInfoAddress() + 0x55EB8u) + 36u * (race * 47u + static_cast<uint32_t>(kind));
     const KindEntry &entry = *reinterpret_cast<const KindEntry *>(static_cast<uintptr_t>(entryAddress));
 
     if (entry.count > 0) {

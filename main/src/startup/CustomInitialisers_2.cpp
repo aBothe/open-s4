@@ -1,6 +1,7 @@
 /* startup/CustomInitialisers_2.cpp - the static initializers and atexit destructors of S4_Main.exe that the generator cannot
    write (InitialiserList.inc declares them). Each is the function at its address in the listing, in the order of the table.
    The destructors are not registered here: the table entry calls atexit with them. */
+#include "game/simulation/CPileManager.hpp"
 #include "game/AlertSlots.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/simulation/CSettlers.hpp"
@@ -24,7 +25,7 @@ void CC_CDECL Destroy_0040BF90()
 /* 0x41AD10: mov ecx, 0x68CF60; jmp 0x41AD50 -> jmp 0x588870 (the pile pool's ReleaseChunks) */
 void CC_CDECL Destroy_0041AD10()
 {
-    startup::CallThis(S4R_BlockPool_ReleaseChunks, 0x0068CF60u);
+    startup::CallThis(S4R_BlockPool_ReleaseChunks, reinterpret_cast<uintptr_t>(game::simulation::CPileManager::Instance()));
 }
 
 /* 0x4548F0: mov ecx, 0x72C450; jmp 0x454AE0 -> jmp 0x588870 (the settlers' pool's ReleaseChunks) */

@@ -53,6 +53,7 @@
  * CEcoManager.cpp - the static members of CEcoManager (CEcoManager.hpp) and their thiscall hook thunks. Slots 71 and 72
  * (0x4FAE00, 0x4FAE20) forward to 0x4B9610 and 0x4B9660 and stay original.
  */
+#include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/map/CTilingState.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/roles/buildings/CResidenceBuildingRole.hpp"
@@ -112,8 +113,8 @@ const uint32_t kByteTable = 0x0066E6ECu;
 const uint32_t kSlot27LastWords = 0x0066E5BEu;
 /* the dword table of slot 34 (stride 48) */
 /* the dword tables of slots 31 and 35 (stride 848) */
-const uint32_t kLookupTable848Slot31 = 0x0068D19Cu;
-const uint32_t kLookupTable848Slot35 = 0x0068D194u;
+inline uint32_t kLookupTable848Slot31() { return (::game::buildings::BuildingInfoAddress() + 0x1ECu); }
+inline uint32_t kLookupTable848Slot35() { return (::game::buildings::BuildingInfoAddress() + 0x1E4u); }
 /* slot 52: the object's vtable slot 61 (+0xF4); the original passes the neighbour's x in ecx, so the probe is a thiscall with that x as its first argument */
 const uint32_t kObjectProbeSlot = 61;
 /* slot 23: the object's sub-object at +0x58 (its type is not named yet), passed as ecx to the function at 0x437670 */
@@ -158,7 +159,7 @@ const uint32_t kObjectVtableSlot244 = 0x000000F4;
 /* slot 22: the vtable slot at +0x88 of the object (called with the vtable address as this, the object as the stack argument), and the
    table of 848-byte records at 0x68D1A0, read at the dword of the record whose index is 83 * result + column */
 const uint32_t kObjectVtableSlot88 = 0x00000088;
-const uint32_t kSlot22Table = 0x0068D1A0u;
+inline uint32_t kSlot22Table() { return (::game::buildings::BuildingInfoAddress() + 0x1F0u); }
 const uint32_t kSlot22Stride = 848;
 /* slot 7: the manager's table of entry pointers at +0x10 (indexed by the second argument), the search helper 0x4FE4E0 (thiscall on
    the entry, with the mode and the x and y cell coordinates, ret 0xC; it returns a 76-byte record or 0) and the vector insert helper
@@ -1263,7 +1264,7 @@ uint32_t CEcoManager::Slot22(void *object, uint32_t column)
     typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
     const uint32_t r = reinterpret_cast<Call>(slots[kObjectVtableSlot88 / 4])(vtableAddress, object);
     const uint32_t index = 83u * r + column;
-    return *reinterpret_cast<const uint32_t *>(kSlot22Table + index * kSlot22Stride);
+    return *reinterpret_cast<const uint32_t *>(kSlot22Table() + index * kSlot22Stride);
 }
 
 /* 0x4FAE00 (slot 71, thiscall, one stack argument; ret 4) and 0x4FAE20 (slot 72): see the constants above. The vtable address is
@@ -1810,7 +1811,7 @@ CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void 
    before its record, so the five bytes are copied from record byte -1 to byte +3. Column 0 of each row is not written. */
 void CEcoManager::InitEntryTable()
 {
-    const uintptr_t kSourceBase = 0x0068D334u;  /* the byte before the first record of the source table */
+    const uintptr_t kSourceBase = (::game::buildings::BuildingInfoAddress() + 0x384u);  /* the byte before the first record of the source table */
     constexpr uint32_t kRecordStride = 0x350;
     constexpr uint32_t kColumnsPerRow = 83;
     constexpr uint32_t kColumnsWritten = 82;
@@ -1830,7 +1831,7 @@ void CEcoManager::InitEntryTable()
    pointer (at the record) are added up by their set bits; the word of the table at +0x81C takes the low word of that count. */
 void CEcoManager::InitWordCounts()
 {
-    const uintptr_t kSourceBase = 0x0068D5D8u;  /* the end pointer of the first record; its begin pointer is 4 bytes before */
+    const uintptr_t kSourceBase = (::game::buildings::BuildingInfoAddress() + 0x628u);  /* the end pointer of the first record; its begin pointer is 4 bytes before */
     constexpr uint32_t kRecordStride = 0x350;
     constexpr uint32_t kColumnsPerRow = 83;
     constexpr uint32_t kColumnsWritten = 82;
@@ -1860,7 +1861,7 @@ void CEcoManager::InitWordCounts()
    InitEntryTable; the three bytes of the record (0, 1 and 2) go to the three byte tables of the object. */
 void CEcoManager::InitByteTableB5A()
 {
-    const uintptr_t kSourceBase = 0x0068D302u;
+    const uintptr_t kSourceBase = (::game::buildings::BuildingInfoAddress() + 0x352u);
     constexpr uint32_t kRecordStride = 0x350;
     constexpr uint32_t kColumnsPerRow = 83;
     constexpr uint32_t kColumnsWritten = 82;
@@ -2483,12 +2484,12 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot34(CEcoManager *, const void *object)
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot31(CEcoManager *, const void *object, uint32_t offset)
 {
-    return CEcoManager::Lookup83(object, offset, kLookupTable848Slot31);
+    return CEcoManager::Lookup83(object, offset, kLookupTable848Slot31());
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot35(CEcoManager *, const void *object, uint32_t offset)
 {
-    return CEcoManager::Lookup83(object, offset, kLookupTable848Slot35);
+    return CEcoManager::Lookup83(object, offset, kLookupTable848Slot35());
 }
 
 bool CC_THISCALL S4R_CEcoManager_ClearPlayer(CEcoManager *, void *object, uint32_t player)

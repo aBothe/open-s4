@@ -17,6 +17,7 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/buildings/BuildingInfoMemory.hpp"
 #include "engine/DataWipe.hpp"
 #include "engine/ExeWipe.hpp"
 #include "game/info/LoadBuildingInfoXml.hpp"

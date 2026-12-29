@@ -2,6 +2,7 @@
 #ifndef S4R_CECOSECTORMANAGER_HPP
 #define S4R_CECOSECTORMANAGER_HPP
 
+#include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "msvc6.h"
@@ -36,9 +37,9 @@ public:
     static int32_t &WantedSize(int p) { return *reinterpret_cast<int32_t *>(uintptr_t(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA98))) + 0x10Cu * uintptr_t(p - 1)); }
     /* the per-race factors of the building counts in Value: dword tables at 0x695CC0 (kind 0x2A), 0x695970 (0x29) and
        0x695620 (0x28), indexed by the race's record offset (race * 70384); the meaning is a guess from the use */
-    static int32_t &RaceFactorKind2A(unsigned raceOffset) { return *reinterpret_cast<int32_t *>(uintptr_t(0x00695CC0u) + raceOffset); }
-    static int32_t &RaceFactorKind29(unsigned raceOffset) { return *reinterpret_cast<int32_t *>(uintptr_t(0x00695970u) + raceOffset); }
-    static int32_t &RaceFactorKind28(unsigned raceOffset) { return *reinterpret_cast<int32_t *>(uintptr_t(0x00695620u) + raceOffset); }
+    static int32_t &RaceFactorKind2A(unsigned raceOffset) { return *reinterpret_cast<int32_t *>((::game::buildings::BuildingInfoAddress() + 0x8D10u) + raceOffset); }
+    static int32_t &RaceFactorKind29(unsigned raceOffset) { return *reinterpret_cast<int32_t *>((::game::buildings::BuildingInfoAddress() + 0x89C0u) + raceOffset); }
+    static int32_t &RaceFactorKind28(unsigned raceOffset) { return *reinterpret_cast<int32_t *>((::game::buildings::BuildingInfoAddress() + 0x8670u) + raceOffset); }
     void Update();                       /* 0x49fee0: every 32nd tick */
     void Step();                         /* 0x4a1190: trim or fill each player's ids to the wanted size */
     int  Value(int player);              /* 0x4a1620: the player's eco value */

@@ -7,6 +7,7 @@
  *   SetOrderArgument (0x4ACB10, slot 168): this+0x14 = the dword at the argument's +8, returns true.
  *   All are thiscall with one stack argument (ret 4).
  */
+#include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/CNetInputProcessor.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
@@ -118,7 +119,7 @@ static void RegisterWithFlag(uint8_t flag69, const void *fn, const void *info);
 /* the key of the good distribution: set by RegisterGoodDistributionInfo (0x4AB5E0) from the event's wParam, read by SendSupplyPriorities */
 static inline uint32_t &GoodDistributionKey() { return *reinterpret_cast<uint32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::s_instance) + 0x3Cu)); }
 /* the count of working area offsets: the dword at +0x1EC of a 848-byte building type record (0x68CFB0), see MarkWorkingAreaCells */
-static inline const int32_t &WorkingAreaOffsetCount(uint32_t row) { return *reinterpret_cast<const int32_t *>(0x0068D19Cu + 848u * row); }
+static inline const int32_t &WorkingAreaOffsetCount(uint32_t row) { return *reinterpret_cast<const int32_t *>((::game::buildings::BuildingInfoAddress() + 0x1ECu) + 848u * row); }
 /* the first word of the start/end pair of ring hi (the end word is CellOffsetTable::LastStepOfRing); the name is a guess */
 static inline const uint16_t &RingFirstWord(uint32_t index) { return *reinterpret_cast<const uint16_t *>(0x0066E5BCu + 4u * index); }
 /* a second step count, read as the last index of a ring loop (like CellOffsetTable::StepCount); the owner is not known */

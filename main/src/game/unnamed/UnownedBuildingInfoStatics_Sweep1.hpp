@@ -6,6 +6,9 @@
 
 #include "msvc6.h"
 
+/* the once object of the building information loader (the self of 0x420950 and 0x420B10) */
+extern uint32_t S4R_BuildingInfoOnceObject;
+
 namespace game::unnamed {
 
 /* 0x420950 (thiscall; ret 0; eax = self): the constructor part of the static BuildingInfoOnce object at 0x68CFAC (its initializer

@@ -501,6 +501,9 @@ MOVED[0x806D28] = "reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx
 MOVED[0x806D08] = "reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::UsePioneersVar())"
 MOVED[0x807048] = "reinterpret_cast<uintptr_t>(&game::ai::darktribe::CAIShaman::Instance())"
 MOVED[0x7D8FE0] = "reinterpret_cast<uintptr_t>(S4R_AIMainStorage)"
+MOVED[0x68CF60] = "reinterpret_cast<uintptr_t>(game::simulation::CPileManager::Instance())"
+MOVED[0x68CFAC] = "reinterpret_cast<uintptr_t>(&S4R_BuildingInfoOnceObject)"
+MOVED[0x68CFB0] = "reinterpret_cast<uintptr_t>(&game::buildings::BuildingInfoMemory::Instance())"
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]
