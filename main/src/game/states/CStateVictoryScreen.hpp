@@ -11,8 +11,8 @@
 namespace game::states::menus {
 class CStateVictoryScreen : public CGameState {
 public:
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B8956u); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8958u); }
+    static uint8_t &RenderInit() { static uint8_t value{}; return value; }
+    static DWORD &LastRender() { static DWORD value{}; return value; }
 
     explicit CStateVictoryScreen(int param);          /* 0x4dd850 */
     ~CStateVictoryScreen() override;                  /* 0x4dd900 (deleting: 0x4dd8e0) */

@@ -10,8 +10,8 @@ namespace game::script {
  * the two globals are only used through these accessors. */
 class CFileCheckState {
 public:
-    static uint8_t &Result() { return GAME_VAR(uint8_t, 0x007B89E6u); } /* AND of all checks; cleared by an invalid call */
-    static int &Mask() { return GAME_VAR(int, 0x007B89E8u); }          /* flags every check starts with */
+    static uint8_t &Result() { static uint8_t value{}; return value; } /* AND of all checks; cleared by an invalid call */
+    static int &Mask() { static int value{}; return value; }          /* flags every check starts with */
 };
 }
 

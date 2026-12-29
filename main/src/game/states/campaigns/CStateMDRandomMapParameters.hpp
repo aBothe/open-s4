@@ -57,7 +57,7 @@ public:
 
     /* the state block (see State) and the game name string of the screen (0x7B772C, a std::wstring of the Map Settings:
        "Player's game" by default, written by the constructor) */
-    static State &Block() { return GAME_VAR(State, 0x007B8860u); }
+    static State &Block() { static State value{}; return value; }
     static msvc6::MsvcWString &GameName() { return GAME_VAR(msvc6::MsvcWString, 0x007B772Cu); }
 
     /* the settings of the screen (its arrows and buttons; the constructor sets the defaults). The constructor and the
@@ -71,12 +71,12 @@ public:
     static uint8_t &CycleB() { return GAME_VAR(uint8_t, 0x007B7727u); } /* set by the cycle (1 with value 1, 0 with value 3); 1 by default */
     static uint8_t &ButtonFlags() { return GAME_VAR(uint8_t, 0x007B7750u); } /* bit 0: the 0x4B button; settings +0x218 */
     static uint8_t &ButtonFlagB() { return GAME_VAR(uint8_t, 0x007B7751u); } /* the 0x4C button; settings +0x4B1 */
-    static uint8_t &NetErrorShown() { return GAME_VAR(uint8_t, 0x007B8858u); } /* 1 while the network error box is shown (set by 0x1B6B) */
+    static uint8_t &NetErrorShown() { static uint8_t value{}; return value; } /* 1 while the network error box is shown (set by 0x1B6B) */
 
     /* the render clock of Run (original globals, owned by this class): the flag byte (bit 0: the last render time is set)
        and the time of the last frame (timeGetTime) */
-    static uint8_t &RenderFlags() { return GAME_VAR(uint8_t, 0x007B8859u); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B885Cu); }
+    static uint8_t &RenderFlags() { static uint8_t value{}; return value; }
+    static DWORD &LastRender() { static DWORD value{}; return value; }
 
     uint8_t m_flag;       /* +0x04: the flag of the factory (the constructor's argument, a byte) */
     uint8_t m_unknown5[7]; /* +0x05: not set by the constructor */

@@ -16,8 +16,8 @@ public:
     bool HandleEvent(const engine::CEvn_Event *ev) override;   /* 0x4d51a0 */
     static CGameState *CC_CDECL Create(int param);     /* 0x4d4a40: the state factory */
     static int &MainMenuCombo() { return GAME_VAR(int, 0x00A161A8u); } /* 1 MD1 | 2 AddOn | 4 MD2 | 8 MD3 */
-    static uint8_t &MenuRenderInit() { return GAME_VAR(uint8_t, 0x007B8754u); } /* function-static guard of Run */
-    static DWORD &MenuLastRender() { return GAME_VAR(DWORD, 0x007B8758u); }
+    static uint8_t &MenuRenderInit() { static uint8_t value{}; return value; } /* function-static guard of Run */
+    static DWORD &MenuLastRender() { static DWORD value{}; return value; }
     /* the dialog id of the open setup / map screen (set by the menus and the lobby's map settings) */
     static int &CurrentDialog() { return GAME_VAR(int, 0x007B774Cu); }
     /* main menu table built by S4R_BuildMainScreen: [button position][add-on combination] of {command, text id,

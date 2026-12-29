@@ -6,6 +6,7 @@
  * 0x4E7FA0 releases the wide player name (CConfigManager::PlayerNameW): its count byte is at ptr - 1 and its allocation
  * starts one character (2 bytes) before the text.
  */
+#include "util/MapFileNameFormats.hpp"
 #include "util/StaticStrings.hpp"
 #include "msvc6_string.h"
 #include "config/CConfigManager.hpp"
@@ -27,7 +28,7 @@ uint8_t &WidePlayerNameGuard() { return GAME_VAR(uint8_t, 0x007B8B73u); }
 /* 0x4DD010 (cdecl, ret 0): the string at 0x7B8930 (ptr 0x7B8934) */
 void CC_CDECL S4R_StaticString_4DD010(void)
 {
-    ReleaseStaticString(0x007B8930u);
+    ReleaseStaticString(reinterpret_cast<uintptr_t>(&::util::MapFileNameFormats::tutorial));
     S4R_NO_TAIL_JUMP();
 }
 

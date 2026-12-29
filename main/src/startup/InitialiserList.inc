@@ -591,12 +591,12 @@ static void CC_CDECL Destroy_004D1790()
 
 static void CC_CDECL Destroy_004D63E0()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B8770u, 16, 4, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(util::MapFileNameFormats::missionCd2), 16, 4, IAT_PTR(0x005C1530u));
 }
 
 static void CC_CDECL Destroy_004DE570()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B8968u, 16, 4, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(util::MapFileNameFormats::missionCd3), 16, 4, IAT_PTR(0x005C1530u));
 }
 
 static void CC_CDECL Destroy_004EAB80()

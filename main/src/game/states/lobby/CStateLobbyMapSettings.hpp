@@ -37,8 +37,8 @@ public:
     static uint8_t &Flag28() { return GAME_VAR(uint8_t, 0x007B7728u); } /* 1 when the selected entry's setupCount is not 1 */
     static CMapEntry **&Cursor() { return GAME_VAR(CMapEntry **, 0x007B76F8u); } /* the list cursor: the start of the list (0x7B778C) */
     static int &Count() { return GAME_VAR(int, 0x007B76F0u); } /* the number of entries */
-    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B872Eu); } /* bit 0: the last render time is set (RunFrame) */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8730u); } /* the last render (timeGetTime) */
+    static uint8_t &FrameInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set (RunFrame) */
+    static DWORD &LastRender() { static DWORD value{}; return value; } /* the last render (timeGetTime) */
 
     static int &ListScroll() { return GAME_VAR(int, 0x00A15884u); } /* the entry shown in the first row of the list */
     static uint8_t &ListRedrawing() { return GAME_VAR(uint8_t, 0x00A1587Au); } /* 1 while RefreshList fills the rows */

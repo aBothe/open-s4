@@ -12,7 +12,7 @@ void CC_CDECL S4R_RefreshDialogCImage(void);
 namespace GuiRefreshDialogCImage {
 
 /* 0x007B8950 */
-inline int32_t &StateKind() { return GAME_VAR(int32_t, 0x007B8950u); }
+inline int32_t &StateKind() { static int32_t value{}; return value; }
 
 } /* namespace GuiRefreshDialogCImage */
 

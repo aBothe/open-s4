@@ -17,7 +17,7 @@ public:
     /* the AI level setting GAMESETTINGS.AILevel as last written to the config (the config variable at 0x7B8DF8) */
     static int &ConfiguredAILevel() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_AILevel); }
     /* the AI level chosen in the menus (0x7B874C); saved to ConfiguredAILevel() on leaving them */
-    static int &ChosenAILevel() { return *reinterpret_cast<int *>(0x007B874Cu); }
+    static int &ChosenAILevel() { static int value{}; return value; }
     /* the state flag read by StateCode (0x4CF410); not decoded further */
     static uint8_t &StateCodeFlag() { return GAME_VAR(uint8_t, 0x007B76C3u); }
     /* the map checksum object of the original (an object, slot 0 = checksum of the map data, slot 1 = the map file) */

@@ -15,8 +15,8 @@ namespace game::states::lobby {
 class CStateLobbyMultiplayerType : public ::game::states::CGameState {
 public:
 
-    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B873Au); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8734u); }
+    static uint8_t &FrameInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { static DWORD value{}; return value; }
     static int &Flag() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_WebHelpMode); } /* selects CopyText_7B8C98 / 7B8C38 (flag set) or 7B8B88 / 7B8CF0 */
     static msvc6::MsvcString &TextA() { return GAME_VAR(msvc6::MsvcString, 0x007B8C38u); }
     static msvc6::MsvcString &TextB() { return GAME_VAR(msvc6::MsvcString, 0x007B8C98u); }

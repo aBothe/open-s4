@@ -14,12 +14,12 @@ namespace game::states::menus {
 class CStateSlideshow : public CGameState {
 public:
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B8928u); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B892Cu); }
-    static int32_t &SurfaceMode() { return GAME_VAR(int32_t, 0x007B8A08u); } /* the mode of the slides (CreateSlideSurface) */
-    static engine::GfxGuiSurfaceDescription &Desc() { return GAME_VAR(engine::GfxGuiSurfaceDescription, 0x007B89F0u); }
+    static uint8_t &RenderInit() { static uint8_t value{}; return value; }
+    static DWORD &LastRender() { static DWORD value{}; return value; }
+    static int32_t &SurfaceMode() { static int32_t value{}; return value; } /* the mode of the slides (CreateSlideSurface) */
+    static engine::GfxGuiSurfaceDescription &Desc() { static engine::GfxGuiSurfaceDescription value{}; return value; }
     static int32_t &Surface() { return GAME_VAR(int32_t, 0x00653E60u); } /* the GUI surface handle of the slides */
-    static int32_t &KeyCount() { return GAME_VAR(int32_t, 0x007B8A0Cu); } /* incremented by CountKeyPress; the body reads it (0..10) */
+    static int32_t &KeyCount() { static int32_t value{}; return value; } /* incremented by CountKeyPress; the body reads it (0..10) */
 
     explicit CStateSlideshow(int mode);               /* 0x4dc940 */
     ~CStateSlideshow() override;                      /* 0x4dc9e0 (deleting: 0x4dc9c0) */

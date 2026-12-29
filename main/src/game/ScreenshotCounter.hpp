@@ -9,7 +9,7 @@
 namespace game {
 
 struct ScreenshotCounter {
-    static int &Next() { return GAME_VAR(int, 0x007B89E0u); }
+    static int &Next() { static int value{}; return value; }
     /* the quality that SaveJpeg of Utility.DLL gets (Screenshot.cpp) */
     static int &JpegQuality() { return ::config::ConfigVariables::Value(::config::ConfigVariable::COMMANDLINE_grabjpegquality); }
 };

@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATETUTORIAL_HPP
 #define S4R_CSTATETUTORIAL_HPP
 
+#include "util/MapFileNameFormats.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -13,14 +14,14 @@ namespace game::states::menus {
 class CStateTutorial : public CGameState {
 public:
 
-    static msvc6::MsvcString * MapFormat() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8930u); } /* printf format of the tutorial maps' names */
+    static msvc6::MsvcString * MapFormat() { return &::util::MapFileNameFormats::tutorial; } /* printf format of the tutorial maps' names */
 
 
-    static int &Tutorial7B8940() { return GAME_VAR(int, 0x007B8940u); }
-    static int &Tutorial7B8944() { return GAME_VAR(int, 0x007B8944u); }
+    static int &Tutorial7B8940() { static int value{}; return value; }
+    static int &Tutorial7B8944() { static int value{}; return value; }
     static int &Cfg7B8C60() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_Tutorial); }
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B894Au); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B894Cu); }
+    static uint8_t &RenderInit() { static uint8_t value{}; return value; }
+    static DWORD &LastRender() { static DWORD value{}; return value; }
 
     explicit CStateTutorial(int param);              /* 0x4dd0c0 */
     ~CStateTutorial() override;                      /* 0x4dd160 (deleting: 0x4dd140) */

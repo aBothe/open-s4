@@ -271,6 +271,8 @@ MOVED = {0x795938: "reinterpret_cast<uintptr_t>(&game::statistics::CStatistic::s
          0x779890: "reinterpret_cast<uintptr_t>(&game::ecosector::CEcoSectorManager::s_instance)",
          0x789C40: "reinterpret_cast<uintptr_t>(&game::CEndStatistic::s_instance)",
          0x68CDB8: "reinterpret_cast<uintptr_t>(&game::animals::CAnimalManager::s_instance)",
+         0x7B8770: "reinterpret_cast<uintptr_t>(util::MapFileNameFormats::missionCd2)",
+         0x7B8968: "reinterpret_cast<uintptr_t>(util::MapFileNameFormats::missionCd3)",
          0x7B8ED0: "reinterpret_cast<uintptr_t>(&game::CGameSettings::s_instance)",
          0xA18278: "reinterpret_cast<uintptr_t>(&CMenuItemList::s_instance)",
          0x79F3C8: "reinterpret_cast<uintptr_t>(&game::statistics::CStatisticArchive::s_instance)",
