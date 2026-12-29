@@ -22,7 +22,7 @@ public:
     static DWORD &LastRender() { static DWORD value{}; return value; }
 
     /* the scrolling text of the dialog: the object at 0x00A172A0 */
-    static ::game::CTextScroller &Scroller() { return *reinterpret_cast<::game::CTextScroller *>(0x00A172A0u); }
+    static ::game::CTextScroller &Scroller() { static ::game::CTextScroller scroller; return scroller; }
     explicit CStateXMD3Briefing(int param);                  /* 0x4de590: param = mission << 16 | campaign */
     ~CStateXMD3Briefing() override;                          /* 0x4de9d0 (deleting: 0x4de9b0) */
     bool Run() override;                                     /* 0x4defc0 */

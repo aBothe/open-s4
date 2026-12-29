@@ -23,14 +23,14 @@ inline uint8_t &Byte15881() { static uint8_t value; return value; }
 namespace GuiRefreshRandomMapParameters {
 
 /* 0x00A171D0 */
-inline uint8_t &Byte171D0() { return GAME_VAR(uint8_t, 0x00A171D0u); }
+inline uint8_t &Byte171D0() { static uint8_t value; return value; }
 
 } /* namespace GuiRefreshRandomMapParameters */
 
 namespace GuiRefreshRandomMapParameters {
 
 /* 0x00A17290 */
-inline uint8_t &Byte17290() { return GAME_VAR(uint8_t, 0x00A17290u); }
+inline uint8_t &Byte17290() { static uint8_t value; return value; }
 
 } /* namespace GuiRefreshRandomMapParameters */
 

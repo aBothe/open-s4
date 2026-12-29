@@ -31,7 +31,7 @@ public:
 
     static void *&Obj65D6D0() { return GAME_VAR(void *, 0x0065D6D0u); }
     static int &FirstHidden() { return ::game::CEndStatistic::Instance().tail; } /* subtracted from the player count: the rows shown */
-    static uint8_t &StrengthPage() { return GAME_VAR(uint8_t, 0x00A161B2u); } /* set by the 0xA18 / 0xA19 buttons */
+    static uint8_t &StrengthPage() { static uint8_t page; return page; } /* set by the 0xA18 / 0xA19 buttons */
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* 0x7B4580 */
     static DWORD &LastRender() { static DWORD value{}; return value; } /* 0x7B4584 */
     static int &DetailsOpen() { static int value{}; return value; } /* 0x7B458C */
