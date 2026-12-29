@@ -16,7 +16,7 @@ public:
     bool Run() override;                               /* 0x4d5940 */
     bool HandleEvent(const engine::CEvn_Event *ev) override;   /* 0x4d51a0 */
     static CGameState *CC_CDECL Create(int param);     /* 0x4d4a40: the state factory */
-    static int &MainMenuCombo() { return GAME_VAR(int, 0x00A161A8u); } /* 1 MD1 | 2 AddOn | 4 MD2 | 8 MD3 */
+    static int &MainMenuCombo() { static int value{}; return value; } /* 1 MD1 | 2 AddOn | 4 MD2 | 8 MD3 */
     static uint8_t &MenuRenderInit() { static uint8_t value{}; return value; } /* function-static guard of Run */
     static DWORD &MenuLastRender() { static DWORD value{}; return value; }
     /* the dialog id of the open setup / map screen (set by the menus and the lobby's map settings) */
@@ -27,7 +27,9 @@ public:
     static int MenuCombinationCount() { return 16; }
     static MenuEntry &MainMenu(int position, int combination)
     {
-        return reinterpret_cast<MenuEntry *>(0x00A158A8u)[position * MenuCombinationCount() + combination];
+        static_assert(sizeof(MenuEntry) == 12, "MenuEntry");
+        static MenuEntry table[12 * 16]{};
+        return table[position * MenuCombinationCount() + combination];
     }
     /* [8][5] control ids per session row */
     static const int (*LobbyRows())[5] { return reinterpret_cast<const int (*)[5]>(0x005FD62Cu); }

@@ -180,6 +180,7 @@ static const struct {
     {0x00805E74u, 0x50u, "AI resource map"},
     {0x00A31C10u, 0x830u, "Winsock state"},
     {0x00A32444u, 0x158u, "Winsock state"},
+    {0x00A158A8u, 0x904u, "main menu table"},
     {0x007B872Eu, 0x1u, "menu state statics"},
     {0x007B8730u, 0x8u, "menu state statics"},
     {0x007B873Au, 0x1u, "menu state statics"},
