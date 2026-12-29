@@ -149,6 +149,9 @@ passes with it on.
 - `S4REBUILD_WIPE=learn` restores a function on the first hit and logs it; feed those logs to `wipeallow.py`, which names
   any function that has no reason yet.
 
+Strict run of 2026-12-29 (`routes.ps1 -Wipe 1`, then the five saves of `tools/test/savegames` and tutorial 12 with
+`S4REBUILD_WIPE=1`): no trap, seed traces identical. This is the done condition of step 2 of the goal.
+
 No function of the exe is on the list: the test routes run no original code of it. The rows left are those of the engine
 DLLs.
 
