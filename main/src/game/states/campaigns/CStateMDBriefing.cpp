@@ -81,13 +81,64 @@ static const char *const kMdMapFormats[MD_MAP_FORMAT_COUNT] = {
     "Map\\Campaign\\md_bonus.map",
 };
 
+/* 0x00653084: the Mission CD Roman text ids, flat [field * 5 + mission]: 4 fields of 5 missions (the campaigns are 0x50 bytes apart) */
+static const int kMdRomanTextIds[20] = {
+    0xC4B, 0xC4C, 0xC4D, 0xC4E, 0xC4F,
+    0xC69, 0xC6A, 0xC6B, 0xC6C, 0xC6D,
+    0xC6E, 0xC6F, 0xC70, 0xC71, 0xC72,
+    0xC73, 0xC74, 0xC75, 0xC76, 0xC77,
+};
+/* 0x006530D4: the Mission CD Viking text ids, flat [field * 5 + mission]: 4 fields of 5 missions */
+static const int kMdVikingTextIds[20] = {
+    0xBD1, 0xBD2, 0xBD3, 0xBD4, 0xBD5,
+    0xBEF, 0xBF0, 0xBF1, 0xBF2, 0xBF3,
+    0xBF4, 0xBF5, 0xBF6, 0xBF7, 0xBF8,
+    0xBF9, 0xBFA, 0xBFB, 0xBFC, 0xBFD,
+};
+/* 0x00653124: the Mission CD Mayan text ids, flat [field * 5 + mission]: 4 fields of 5 missions */
+static const int kMdMayaTextIds[20] = {
+    0xC94, 0xC95, 0xC96, 0xC97, 0xC98,
+    0xCB2, 0xCB3, 0xCB4, 0xCB5, 0xCB6,
+    0xCB7, 0xCB8, 0xCB9, 0xCBA, 0xCBB,
+    0xCBC, 0xCBD, 0xCBE, 0xCBF, 0xCC0,
+};
+/* 0x00653174: the Mission CD Settle text ids, flat [field * 3 + mission]: 4 fields of 3 missions */
+static const int kMdSettleTextIds[12] = {
+    0xC78, 0xC79, 0xC7A,
+    0xC8A, 0xC8B, 0xC8C,
+    0xC8D, 0xC8E, 0xC8F,
+    0xC90, 0xC91, 0xC92,
+};
+/* 0x006531A4: the Mission CD Conflict text ids, flat [field * 3 + mission]: 4 fields of 3 missions */
+static const int kMdConflictTextIds[12] = {
+    0xBB6, 0xBB7, 0xBB8,
+    0xBC8, 0xBC9, 0xBCA,
+    0xBCB, 0xBCC, 0xBCD,
+    0xBCE, 0xBCF, 0xBD0,
+};
+/* 0x006531D4: the Mission CD Bonus text ids, flat [field]: 4 fields of 1 mission */
+static const int kMdBonusTextIds[4] = {
+    0xB5D,
+    0xB68,
+    0xB69,
+    0xB6A,
+};
 /* the text ids of the Mission CD campaigns (index campaign - 5). Each campaign has four fields in this order:
    subtitle, text, picture text, title; field f of mission m is base[f * missions + m] (the missions per campaign:
    5, 5, 5, 3, 3, 1). The bonus campaign has one mission. */
 static const int *const kMdTextBase[MD_MAP_FORMAT_COUNT] = {
-    (const int *)0x00653084u, (const int *)0x006530D4u, (const int *)0x00653124u,
-    (const int *)0x00653174u, (const int *)0x006531A4u, (const int *)0x006531D4u,
+    kMdRomanTextIds, kMdVikingTextIds, kMdMayaTextIds, kMdSettleTextIds, kMdConflictTextIds, kMdBonusTextIds,
 };
+/* 0x005FF294: the Mission CD briefing pictures [5 * (campaign - 5) + mission]: 30 = 6 campaigns x 5; the 3-, 3- and 1-mission rows are padded with 0 */
+static const int kMdBriefingImages[30] = {
+    0x74, 0x75, 0x76, 0x77, 0x78,
+    0x7C, 0x7D, 0x7E, 0x7F, 0x80,
+    0x6F, 0x70, 0x71, 0x72, 0x73,
+    0x79, 0x7A, 0x7B, 0x0, 0x0,
+    0x6C, 0x6D, 0x6E, 0x0, 0x0,
+    0x6B, 0x0, 0x0, 0x0, 0x0,
+};
+const int *CStateMDBriefing::BriefingImages() { return kMdBriefingImages; }
 static const int kMdMissions[MD_MAP_FORMAT_COUNT] = {5, 5, 5, 3, 3, 1};
 
 /* the factories of the campaign screens that the back command pushes (index campaign - 5) */

@@ -27,7 +27,7 @@ public:
     static void CC_CDECL InitMapFormats();         /* 0x4C0F20: the static initializer's part for CampaignMapFormats() */
     static void CC_CDECL InitSpeechFormats();      /* 0x4C1120: the static initializer's part for CampaignSpeechFormats() */
     /* [campaign * 12 + mission] */
-    static const int *BriefingImages() { return reinterpret_cast<const int *>(0x005FD844u); }
+    static const int *BriefingImages();
 
     /* the texts of the briefing dialog: std::strings at fixed addresses, filled by the briefing states and the save loader */
     static msvc6::MsvcString &TitleText() { return ::game::unnamed::StaticStringsAt7B43D8::Instance().stringAt04; }    /* control 0x814 */

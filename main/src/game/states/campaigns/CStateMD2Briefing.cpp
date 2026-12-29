@@ -71,14 +71,50 @@ using msvc6::MsvcWString;
 #define MD2B_CAMPAIGN_FORMATS    4
 #define MD2B_MAP_FORMAT_LENGTH   0x10     /* each map format is a std::string of 0x10 bytes at 0x7B8770 */
 
+/* 0x00652E54: the Mission CD 2 text ids of campaign 0x11 [field][mission]: subtitle, text, picture text, title; 5 missions (fields 0x14 bytes apart) */
+static const int kMd2FirstCampaignTextIds[4][5] = {
+    {0xAAC, 0xAAD, 0xAAE, 0xAAF, 0xAB0},
+    {0xACE, 0xACF, 0xAD0, 0xAD1, 0xAD2},
+    {0xAD3, 0xAD4, 0xAD5, 0xAD6, 0xAD7},
+    {0xAD8, 0xAD9, 0xADA, 0xADB, 0xADC},
+};
+/* 0x00652EA4: the Mission CD 2 text ids of campaign 0x12 [field][mission]; 5 missions */
+static const int kMd2SecondCampaignTextIds[4][5] = {
+    {0xB29, 0xB2A, 0xB2B, 0xB2C, 0xB2D},
+    {0xB4E, 0xB4F, 0xB50, 0xB51, 0xB52},
+    {0xB53, 0xB54, 0xB55, 0xB56, 0xB57},
+    {0xB58, 0xB59, 0xB5A, 0xB5B, 0xB5C},
+};
+/* 0x00652EF4: the Mission CD 2 text ids of campaign 0x13 [field][mission]; 5 missions */
+static const int kMd2ThirdCampaignTextIds[4][5] = {
+    {0xA72, 0xA73, 0xA74, 0xA75, 0xA76},
+    {0xA93, 0xA94, 0xA95, 0xA96, 0xA97},
+    {0xA98, 0xA99, 0xA9A, 0xA9B, 0xA9C},
+    {0xA9D, 0xA9E, 0xA9F, 0xAA0, 0xAA1},
+};
+/* 0x00652F44: the Mission CD 2 text ids of campaign 0x14 [field][mission]; 5 missions */
+static const int kMd2FourthCampaignTextIds[4][5] = {
+    {0xAFC, 0xAFD, 0xAFE, 0xAFF, 0xB00},
+    {0xB1A, 0xB1B, 0xB1C, 0xB1D, 0xB1E},
+    {0xB1F, 0xB20, 0xB21, 0xB22, 0xB23},
+    {0xB24, 0xB25, 0xB26, 0xB27, 0xB28},
+};
 /* the text ids of the Mission CD 2 campaigns: for each campaign four fields in this order: subtitle, text, picture text,
    title; field f of mission m is base[f][m] (5 missions per campaign). */
 static const int *const kMd2TextBase[MD2B_CAMPAIGN_FORMATS][4] = {
-    {(const int *)0x00652E54u, (const int *)0x00652E68u, (const int *)0x00652E7Cu, (const int *)0x00652E90u},
-    {(const int *)0x00652EA4u, (const int *)0x00652EB8u, (const int *)0x00652ECCu, (const int *)0x00652EE0u},
-    {(const int *)0x00652EF4u, (const int *)0x00652F08u, (const int *)0x00652F1Cu, (const int *)0x00652F30u},
-    {(const int *)0x00652F44u, (const int *)0x00652F58u, (const int *)0x00652F6Cu, (const int *)0x00652F80u},
+    {kMd2FirstCampaignTextIds[0], kMd2FirstCampaignTextIds[1], kMd2FirstCampaignTextIds[2], kMd2FirstCampaignTextIds[3]},
+    {kMd2SecondCampaignTextIds[0], kMd2SecondCampaignTextIds[1], kMd2SecondCampaignTextIds[2], kMd2SecondCampaignTextIds[3]},
+    {kMd2ThirdCampaignTextIds[0], kMd2ThirdCampaignTextIds[1], kMd2ThirdCampaignTextIds[2], kMd2ThirdCampaignTextIds[3]},
+    {kMd2FourthCampaignTextIds[0], kMd2FourthCampaignTextIds[1], kMd2FourthCampaignTextIds[2], kMd2FourthCampaignTextIds[3]},
 };
+/* 0x005FF09C: the Mission CD 2 briefing pictures [5 * (campaign - 0x11) + mission]: 20 = 4 campaigns x 5 */
+static const int kMd2BriefingImages[20] = {
+    0x58, 0x59, 0x5A, 0x5B, 0x5C,
+    0x5D, 0x5E, 0x5F, 0x60, 0x61,
+    0x53, 0x54, 0x55, 0x56, 0x57,
+    0x4D, 0x4E, 0x4F, 0x50, 0x51,
+};
+const int *CStateMD2Briefing::BriefingImages() { return kMd2BriefingImages; }
 
 /* 0x4D6210: the state factory (cdecl, one parameter) */
 CGameState *CC_CDECL CStateMD2Briefing::Create(int param) { return new CStateMD2Briefing(param); }

@@ -16,7 +16,7 @@ class CStateMDBriefing : public CGameState {
 public:
 
     static msvc6::MsvcString * MapFormat() { static msvc6::MsvcString formats[6]{}; return formats; } /* six strings of 0x10 bytes: the map file formats */
-    static const int * BriefingImages() { return reinterpret_cast<const int *>(0x005FF294u); } /* [5 * (campaign - 5) + mission] */
+    static const int * BriefingImages(); /* [5 * (campaign - 5) + mission] */
 
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */
