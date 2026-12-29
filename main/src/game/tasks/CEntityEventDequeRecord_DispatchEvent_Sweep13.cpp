@@ -5,11 +5,13 @@
 #include "msvc6.h"
 #include "msvc6_deque.h"
 
-/* the deque's block pops (0x472150 and 0x472270 in the exe): the transcribed code calls them through these pointers */
+/* the deque's block pops (DequeRecord::PopFront and PopBack) (0x472150 and 0x472270 in the exe): the transcribed code calls them through these pointers */
+static_assert(sizeof(game::tasks::CEntityEvent) == 24, "170 events in a block of the deque (0xFF0 bytes)");
+
 namespace {
 
-void CC_THISCALL EventDequePopFrontBlock(msvc6::DequeRecord<game::tasks::CEntityEvent> *deque) { deque->PopFrontBlock(); }
-void CC_THISCALL EventDequePopBackBlock(msvc6::DequeRecord<game::tasks::CEntityEvent> *deque) { deque->PopBackBlock(); }
+void CC_THISCALL EventDequePopFrontBlock(msvc6::DequeRecord<game::tasks::CEntityEvent> *deque) { deque->PopFront(); }
+void CC_THISCALL EventDequePopBackBlock(msvc6::DequeRecord<game::tasks::CEntityEvent> *deque) { deque->PopBack(); }
 
 }
 
