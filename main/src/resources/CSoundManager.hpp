@@ -20,7 +20,7 @@ struct AmbientSlot;     /* defined in CSoundManager.cpp */
 class CSoundManager {   /* 0x1D8 bytes */
 public:
     /* g_pMusic (0xA32A20): the pointer variable of the sound manager (reference: the game assigns it) */
-    static CSoundManager *&Current() { return GAME_VAR(CSoundManager *, 0x00A32A20u); }
+    static CSoundManager * &Current() { static CSoundManager *value{}; return value; } /* 0xA32A20 */
     /* the samples expected in snd\0.sil: the two parts add up to 300 + 1 (checked by OpenSoundFiles) */
     static const int &ExpectedSamples1() { static const int value = 300; return value; }
     static const int &ExpectedSamples2() { static const int value = 1; return value; }

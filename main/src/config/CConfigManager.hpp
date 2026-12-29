@@ -46,7 +46,7 @@ public:
     msvc6::List<uint32_t>   list;     /* +0x14: std::list (alloc +0x14, head +0x18, size +0x1C); the element type is not known */
 
     /* g_pConfig (0xA32A34): the pointer variable the game reads its configuration through (reference: assigned at start-up) */
-    static CConfigManager *&Current() { return GAME_VAR(CConfigManager *, 0x00A32A34u); }
+    static CConfigManager * &Current() { static CConfigManager *value{}; return value; } /* 0xA32A34 */
     /* g_pConfigManager (0xA32B6C): the singleton behind GetConfig (0x5994E0), created on first use */
     static CConfigManager *&Manager() { return GAME_VAR(CConfigManager *, 0x00A32B6Cu); }
     /* the vtables of the manager: the base part while it is built (0x604EAC), the class after (0x604EF0) */

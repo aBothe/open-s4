@@ -16,7 +16,7 @@ struct CEvn_Event;
 class CGuiEventHandler {
 public:
     /* the handler object the game keeps at 0xA32A30 (MenuDialog, CStateGame's options and the in-game panel); NULL when none */
-    static CGuiEventHandler *&Current() { return GAME_VAR(CGuiEventHandler *, 0x00A32A30u); }
+    static CGuiEventHandler * &Current() { static CGuiEventHandler *value{}; return value; } /* 0xA32A30 */
 
     /* the flags of the last SelectMenuButtons call (0xA30C90, written only there in the rebuilt code) */
     static uint32_t &MenuButtonFlags() { return ::game::InGameDialogState::Instance().menuButtonFlags; }

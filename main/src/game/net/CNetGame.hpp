@@ -18,7 +18,7 @@
 namespace game::net {
 class CNetGame {
 public:
-    static CNetGame *&Current() { return GAME_VAR(CNetGame *, 0x00A32A38u); } /* the pointer at 0xA32A38 (g_pNetGame) */
+    static CNetGame * &Current() { static CNetGame *value{}; return value; } /* 0xA32A38: the pointer at 0xA32A38 (g_pNetGame) */
     /* the two dwords the constructor copies into setup10 and setup14 (their meaning is not known) */
     static uint32_t &SetupA() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_SenderPort)); }
     static uint32_t &SetupB() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_ReceiverPort)); }

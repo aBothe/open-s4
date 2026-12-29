@@ -6,6 +6,7 @@
  *   game tables or globals, has no callee, and keeps the original's return value in eax.
  */
 
+#include "resources/CTextManager.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
 #include "game/Sweep5_Accessors.hpp"
@@ -19,7 +20,7 @@ const uint32_t &PlayerKindDwordTableAt(uint32_t index) { return reinterpret_cast
 /* the counter of S4R_CounterIncrementCapped_572BF0 (0xA31260; the name is not known) */
 int32_t &CappedCounter() { return GAME_VAR(int32_t, 0x00A31260u); }
 /* the dword that gates the flag of S4R_SetFlagWhenA32A3CNonZero_56DA40 (0xA32A3C), and the flag it sets (0x66197C) */
-const uint32_t &GateDword() { return GAME_VAR(const uint32_t, 0x00A32A3Cu); }
+const uint32_t &GateDword() { return reinterpret_cast<const uint32_t &>(::resources::CTextManager::Current()); }
 uint32_t &FlagDword() { return GAME_VAR(uint32_t, 0x0066197Cu); }
 /* the 16-bit block table (0x7DB3A8) indexed by 21 * (c * 64 + b) + (a >> 4) (the caller's index) */
 const uint16_t &BlockWordTableAt(int32_t index) { return reinterpret_cast<const uint16_t *>(0x007DB3A8u)[index]; }

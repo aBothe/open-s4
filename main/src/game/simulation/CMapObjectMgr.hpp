@@ -45,7 +45,7 @@ public:
     static unsigned &LogicCrc() { return *reinterpret_cast<unsigned *>(0x0062C980u); }
 
     /* the object: the pointer stored at 0xA32A2C */
-    static CMapObjectMgr *&Current() { return *reinterpret_cast<CMapObjectMgr **>(0x00A32A2Cu); }
+    static CMapObjectMgr * &Current() { static CMapObjectMgr *value{}; return value; } /* 0xA32A2C */
 
     /* 0x476470 (thiscall, no arguments; ret 0): one tick of the objects: the checksum over the tick's update list and the
        32 list sizes, each object of the list taken off the front and run through its virtual slot 25, the objects of the

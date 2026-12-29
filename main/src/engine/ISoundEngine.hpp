@@ -10,7 +10,7 @@ namespace engine {
 class ISoundEngine {
 public:
     /* g_pSoundEngine (0xA32A14): the pointer variable of the sound engine object (reference: the game assigns it) */
-    static ISoundEngine *&Current() { return GAME_VAR(ISoundEngine *, 0x00A32A14u); }
+    static ISoundEngine * &Current() { static ISoundEngine *value{}; return value; } /* 0xA32A14 */
     void VCSetMicVolume(int v) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C17FCu))(this, v); }
     void VCSetVolume(int v) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C1808u))(this, v); }
     bool Init(const char *path, int rate, bool stereo, int bits, int channels, int a)

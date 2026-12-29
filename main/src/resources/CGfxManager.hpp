@@ -56,7 +56,7 @@ public:
     uint8_t      padca7;
 
     /* g_pGfxManager (0xA32A1C): the pointer variable of the object (reference: the game assigns it) */
-    static CGfxManager *&Current() { return GAME_VAR(CGfxManager *, 0x00A32A1Cu); }
+    static CGfxManager * &Current() { static CGfxManager *value{}; return value; } /* 0xA32A1C */
 
     /* vtable slot 1 (GfxGetGuiImage2, S4R_GfxGetGuiImage2 0x585E80; thiscall, three stack arguments (out, idx, unused); ret 0xC; no
        result). Named Call<Name> because the class has a rebuilt body of that name. */
@@ -67,20 +67,20 @@ public:
 
     /* the globals of the class (its functions read and write them, see CGfxManager.cpp) */
     static uint8_t *WarnedFiles() { return reinterpret_cast<uint8_t *>(0x00A326E0u); }   /* "unloaded gfx file" warnings, once per file (42 bytes; 0x14 on: the settler files) */
-    static uint8_t &VersionWarned() { return GAME_VAR(uint8_t, 0x00A329F4u); }           /* the wrong-version message box is shown once */
-    static uint8_t &LoadFile25() { return GAME_VAR(uint8_t, 0x00A329F5u); }              /* Init also loads file 25 */
+    static uint8_t &VersionWarned() { static uint8_t value{}; return value; } /* 0xA329F4: the wrong-version message box is shown once */
+    static uint8_t &LoadFile25() { static uint8_t value{}; return value; } /* 0xA329F5: Init also loads file 25 */
     /* the last pointers the getters went through (written only, kept as the original does) */
     static uintptr_t &LastGetterA() { return GAME_VAR(uintptr_t, 0x00A326DCu); }
-    static uintptr_t &LastGetterB() { return GAME_VAR(uintptr_t, 0x00A329E4u); }
-    static uintptr_t &LastGetterC() { return GAME_VAR(uintptr_t, 0x00A329E0u); }
+    static uintptr_t &LastGetterB() { static uintptr_t value{}; return value; } /* 0xA329E4 */
+    static uintptr_t &LastGetterC() { static uintptr_t value{}; return value; } /* 0xA329E0 */
     static uintptr_t &LastGetterD() { return GAME_VAR(uintptr_t, 0x00A326CCu); }
-    static uintptr_t &LastGetterE() { return GAME_VAR(uintptr_t, 0x00A329E8u); }
-    static uintptr_t &LastGetterF() { return GAME_VAR(uintptr_t, 0x00A329ECu); }
+    static uintptr_t &LastGetterE() { static uintptr_t value{}; return value; } /* 0xA329E8 */
+    static uintptr_t &LastGetterF() { static uintptr_t value{}; return value; } /* 0xA329EC */
     /* written by GetJobFrameImage only: the table pointer of the job (other files), or of the direction (building files) */
     static uintptr_t &LastGetterG() { return GAME_VAR(uintptr_t, 0x00A326C8u); }
     /* written by GetJobFrameImage only: the direction list (other files), or the image (building files) */
     static uintptr_t &LastGetterH() { return GAME_VAR(uintptr_t, 0x00A3270Cu); }
-    static uintptr_t *&LastJob() { return GAME_VAR(uintptr_t *, 0x00A329F0u); }
+    static uintptr_t * &LastJob() { static uintptr_t *value{}; return value; } /* 0xA329F0 */
     /* number of directions of a job, by file */
     static const int *DirectionCounts() { return reinterpret_cast<const int *>(0x00604A30u); }
     /* per file (bytes): 1 for the files whose sil list is walked by FindImageEntry (guess: the files that have a sequence index) */

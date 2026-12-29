@@ -13,12 +13,11 @@ namespace game {
 class CGameClock
 {
 public:
-    static inline const uint32_t kGlobalPointer = 0x00A32A04u; /* the global pointer to the clock object */
     static const uint32_t kTickOffset = 0x20;          /* the dword at +0x20 is the current tick */
 
-    /* the pointer stored at 0xA32A04 (kGlobalPointer): the clock object, NULL in the menus. Not made here; the game owns it. */
-    static CGameClock *&Current() { return GAME_VAR(CGameClock *, kGlobalPointer); }
-    /* the global instance: the object the pointer at kGlobalPointer holds */
+    /* the pointer stored at 0xA32A04 : the clock object, NULL in the menus. Not made here; the game owns it. */
+    static CGameClock *&Current() { static CGameClock *value{}; return value; } /* 0xA32A04 */
+    /* the global instance: the object the pointer at Current() holds */
     static CGameClock &Instance() { return *Current(); }
 
     /* the current game tick of the global instance */

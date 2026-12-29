@@ -51,7 +51,7 @@ public:
     uint32_t    unknown34;
     uint32_t    unknown38;
 
-    static CLogic *&Current() { return GAME_VAR(CLogic *, 0x00A32A28u); } /* the pointer at 0xA32A28 */
+    static CLogic * &Current() { static CLogic *value{}; return value; } /* 0xA32A28: the pointer at 0xA32A28 */
     /* the static timer the constructor starts (0x794F38; no other reader was found) */
     static util::ProfileTimer &StartupTimer() { return GAME_VAR(util::ProfileTimer, 0x00794F38u); }
     /* two words the constructor zeroes (0x794F58, 0x794F5C); their meaning is not known, no other reader was found */

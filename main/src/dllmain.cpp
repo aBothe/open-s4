@@ -8442,9 +8442,9 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
             c->Edx, c->Esi, c->Edi, c->Ebp, c->Esp, c->Eip);
     {
         /* the game tick: game::CGameClock::Tick reads the dword at CGameClock::kTickOffset of the clock object at
-           CGameClock::kGlobalPointer. The memory may be bad after the fault, so both reads are checked first; "?" when
+           CGameClock::Current(). The memory may be bad after the fault, so both reads are checked first; "?" when
            they cannot be read */
-        const game::CGameClock *clock = *reinterpret_cast<const game::CGameClock *const *>(game::CGameClock::kGlobalPointer);
+        const game::CGameClock *clock = game::CGameClock::Current();
         if (clock != NULL && !IsBadReadPtr(&clock->tick, sizeof(int32_t)))
             S4R_Log("CRASH tick %d", (int)clock->GetTick());
         else

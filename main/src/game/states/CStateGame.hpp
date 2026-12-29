@@ -9,6 +9,7 @@
 #include "game/states/CGameState.hpp"
 #include "game/states/SGameOptions.hpp"
 #include "game/CPlayTimeReminder.hpp"
+#include "game/CGameClock.hpp"
 #include "game/net/CMessageStacks.hpp"
 
 /* The game result event (0x37): wParam = the winning team. It is the event that ends a game with a win: a victory
@@ -54,10 +55,10 @@ public:
     static DWORD &DesyncTimeUpdate() { return GAME_VAR(DWORD, 0x007B65ECu); }
     static uint8_t &ExtrasEconomyGame() { return ::game::InGameDialogState::Instance().extrasEconomyGame; } /* set when dialog 8 opens */
     static unsigned &RenderSkipLimit() { return reinterpret_cast<unsigned &>(::config::ConfigVariables::Value(::config::ConfigVariable::GFXOPTIONS_RenderSlice)); } /* render history below this: render although on time */
-    static unsigned &CurrentTick() { return GAME_VAR(unsigned, 0x00A329FCu); }
+    static unsigned &CurrentTick() { static unsigned value{}; return value; } /* 0xA329FC */
     static engine::CursorShape &SavedCursor() { static engine::CursorShape value{}; return value; } /* 0x7B4590 */
 
-    static CStateGame *&Current() { return GAME_VAR(CStateGame *, 0x00A32A04u); } /* the pointer at 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */
+    static CStateGame *&Current() { return reinterpret_cast<CStateGame *&>(::game::CGameClock::Current()); } /* 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */
     /* the game speed (0x652250): 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */
     static int &GameSpeed() { return GAME_VAR(int, 0x00652250u); }
     bool Run() override; /* 0x4c54a0: one frame (CStateGame_Run.cpp) */
