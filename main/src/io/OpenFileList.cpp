@@ -132,9 +132,6 @@ namespace {
 
 /* the open mode table at 0x00666F38: entries of two dwords {name, flags}; the walk stops at an entry with a null name */
 const uintptr_t kOpenModeTable = 0x00666F38u;
-/* the list holds at most this many entries; RecordOpenFile throws when it is full */
-constexpr int32_t kOpenFileLimit = 0x80;
-
 const char *OpenModeName(uint32_t index)
 {
     return reinterpret_cast<const char *const *>(kOpenModeTable)[2 * index];
@@ -219,7 +216,7 @@ OpenFileEntry *RecordOpenFile(MsvcFile *file, int32_t modeIndex, int32_t line, c
                               uint32_t flags)
 {
     int32_t &count = OpenFileList::Count();
-    if (count >= kOpenFileLimit) {
+    if (count >= OpenFileList::kMaximumEntries) {
         /* the exception object lives in a plain buffer: the original keeps no destructor call on this path */
         alignas(8) unsigned char storage[sizeof(engine::bbsupport::CBBFileException)];
         /* the original's import of the constructor (BB_Support.dll, thiscall, cause and name) */

@@ -41,7 +41,6 @@ namespace game::simulation {
 
 /* the base destructor is CVehicle::DestroyBase (0x469250, S4R_CVehicle_DestroyBase) */
 /* the ship's vtable (CShip) and the one int of the save at +0xA4 */
-#define SHIP_VTBL                 ((void *)0x005CA4E4u)
 
 void CShip::DestroyShip() noexcept(false)
 {
@@ -49,17 +48,13 @@ void CShip::DestroyShip() noexcept(false)
 }
 
 /* 0x467510: the load constructor (see CShip.hpp). The vtable is stored after the base load, as the original does. */
-CShip *CShip::ConstructForLoad(msvc6::IStream &stream)
+CShip::CShip(msvc6::IStream &stream) : CVehicle(stream)
 {
-    CVehicle::LoadBase(stream);
-    *(void **)this = SHIP_VTBL;
-
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
     stream >> (reinterpret_cast<int *>(&timerA4));
-    return this;
 }
 
 /* 0x4675A0: the save side (see CShip.hpp). The base writer is called at its original address (a CVehicle function). */
@@ -106,12 +101,11 @@ game::simulation::DrawRecord *CShip::StepAndDraw()
 
 /* 0x467400 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the ship constructor (see CShip.hpp). The original's
    EH frame is left out. The packed position is read after the base call, and again after the CWalking registration. */
-game::simulation::CShip *game::simulation::CShip::Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type,
-                                                             int32_t heading, uint32_t finished)
+game::simulation::CShip::CShip(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading,
+                               uint32_t finished)
+    : CVehicle(x, y, player, id, type, heading, finished)
 {
-    ConstructCreated(x, y, player, id, type, heading, finished);
     timerA4 = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA4E4u);
     RegisterCellAndSetId(static_cast<uint32_t>(static_cast<int>(pos)));
     if ((finished & 0xFFu) == 0) {
         S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(this)); /* the CWalking registration, cdecl: this */
@@ -120,7 +114,6 @@ game::simulation::CShip *game::simulation::CShip::Construct(int32_t x, int32_t y
         QueueWalkTasks(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
         ApplyCurrentRecord();
     }
-    return this;
 }
 
 /* 0x4677B0 (see CShip.hpp): the record at the index byte +0x6C (1-based, in the 24-byte table whose first entry is at +0x8C)
@@ -195,7 +188,7 @@ void CC_THISCALL S4R_CShip_ApplyCurrentRecord(game::simulation::CShip *self)
 game::simulation::CShip *CC_THISCALL S4R_CShip_Construct(game::simulation::CShip *self, int32_t x, int32_t y, uint32_t player, uint32_t id,
                                                          uint32_t type, int32_t heading, uint32_t finished)
 {
-    self->Construct(x, y, player, id, type, heading, finished);
+    new (self) game::simulation::CShip(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -209,7 +202,7 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CShip_StepAndDraw(game::simulation
 
 game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream)
 {
-    self->ConstructForLoad(*stream);
+    new (self) game::simulation::CShip(*stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -404,3 +397,17 @@ void CC_THISCALL S4R_CShip_UnregisterCellAndClearId(game::simulation::CShip *sel
     self->UnregisterCellAndClearId(pos);
     S4R_NO_TAIL_JUMP();
 }
+
+namespace game::simulation {
+
+void CShip::WriteSaveRecord(msvc6::OStream &stream) { CShip::Write(stream); }
+DrawRecord *CShip::UpdateImage() { return CShip::StepAndDraw(); }
+void CShip::VirtualStepWalk() { StepTimerAndWalker(); }
+void CShip::VirtualSlot37(uint32_t argument) { NoOp37(argument); }
+void CShip::VirtualSlot38() { NoOp38(); }
+void CShip::VirtualApplyCurrentRecord() { CShip::ApplyCurrentRecord(); }
+void CShip::VirtualRegisterCell(uint32_t position) { RegisterCellAndSetId(position); }
+void CShip::VirtualUnregisterCell(uint32_t position) { UnregisterCellAndClearId(position); }
+void CShip::VirtualMove(uint32_t argument) { MoveToNeighbour(argument); }
+
+} /* namespace game::simulation */

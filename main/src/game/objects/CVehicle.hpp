@@ -19,6 +19,60 @@ namespace game::simulation {
 
 class CVehicle : public MovingEntity {
 public:
+    /* The constructors, 0x468F60 and 0x469300. The class is abstract: only the derived classes run them. */
+    CVehicle(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
+    explicit CVehicle(msvc6::IStream &stream);
+    /* the body of the base destructor, 0x469250 (DestroyBase) */
+    ~CVehicle() override;
+
+    /* The virtual table 0x5CA9AC in its slot order. Slots 0, 6, 7, 9 to 15, 17, 18 and 22 stay ObjectBase's. The overrides
+       call the members below, which the hooks call as well. */
+    void WriteSaveRecord(msvc6::OStream &stream) override;       /* 1: 0x469610 */
+    void ClearSelectionMarks() override;                          /* 3: 0x469980 */
+    void EntitySlot4() override;                                  /* 4: 0x469C70 */
+    DrawRecord *UpdateImage() override = 0;                       /* 5 */
+    void ApplyDamage(int amount) override;                        /* 8: 0x46AAD0 */
+    void EntitySlot16(int value) override;                        /* 16: 0x46AA40 */
+    void RegisterCellIfFlagged() override;                        /* 19: 0x4699D0 */
+    uint32_t ReceiveEvent(void *event) override;                  /* 20: 0x471130 */
+    unsigned EntitySlot21() override;                             /* 21: 0x46AA80 */
+    unsigned EntitySlot23(int value) override;                    /* 23: 0x46AA90 */
+    unsigned EntitySlot24(int value) override;                    /* 24: 0x46AAB0 */
+    virtual void VirtualLogicUpdate();                            /* 25: 0x46A1C0 */
+    virtual void VirtualDiscardEvents();                          /* 26: 0x471340 */
+    virtual void VirtualHandleEvent(game::tasks::CEntityEvent *event); /* 27: 0x46A8F0 */
+    virtual void VirtualSetTaskList(game::tasks::EntityTaskList *list, int unused); /* 28: 0x479FB0 */
+    virtual bool VirtualTestKind();                               /* 29: 0x46AA00 */
+    virtual void VirtualSlot30(uint32_t first, uint32_t second);  /* 30: 0x469D80 */
+    virtual void VirtualSlot31(uint32_t argument);                /* 31: 0x469D90 */
+    virtual uint32_t VirtualSlot32(uint32_t argument);            /* 32: 0x469D70 */
+    virtual void VirtualSlot33(uint32_t first, uint32_t second);  /* 33: 0x469DA0 */
+    virtual void VirtualSlot34(uint32_t first, uint32_t second);  /* 34: 0x469DB0 */
+    virtual uint32_t VirtualSlot35(uint32_t first, uint32_t second); /* 35: 0x4674B0 */
+    virtual void VirtualStepWalk();                               /* 36: 0x46A950 */
+    virtual void VirtualSlot37(uint32_t argument);                /* 37: 0x469220 */
+    virtual void VirtualSlot38() = 0;                             /* 38 */
+    virtual void VirtualAddByte6B(uint32_t amount);               /* 39: 0x469E50 */
+    virtual void VirtualRelinkRoleAndNotify();                    /* 40: 0x469AF0 */
+    virtual void VirtualAppendOwnIdNode(uint32_t argument);       /* 41: 0x46AA20 */
+    virtual void VirtualNotifyListSlot20(uint32_t argument);      /* 42: 0x46AA60 */
+    virtual void VirtualSetField14Bit2000();                      /* 43: 0x4637C0 */
+    virtual void VirtualClearField14Bit2000();                    /* 44: 0x4637D0 */
+    virtual void VirtualSlot45(uint32_t argument);                /* 45: 0x45FA20 */
+    virtual void VirtualDrawSprite();                             /* 46: 0x469DC0 */
+    virtual void VirtualApplyCurrentRecord() = 0;                 /* 47 */
+    virtual void VirtualSlot48(uint32_t argument);                /* 48: 0x45FA30 */
+    virtual void VirtualRegisterCell(uint32_t position) = 0;      /* 49 */
+    virtual void VirtualUnregisterCell(uint32_t position) = 0;    /* 50 */
+    virtual uint32_t VirtualHasByte6B();                          /* 51: 0x469E20 */
+    virtual uint32_t VirtualReadByte6B();                         /* 52: 0x469E30 */
+    virtual uint32_t VirtualSlot53();                             /* 53: 0x469E40 */
+    virtual void VirtualMove(uint32_t argument) = 0;              /* 54 */
+
+    /* what the constructors do after their base, without the vptr; the hooks of the two base constructors run them too */
+    void InitialiseCreated(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
+    void InitialiseLoaded(msvc6::IStream &stream);
+
     /* 0x46AAD0 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8. A hit with an amount above the
        vehicle's cap (the int at +0x34 of the type data at +0x60) takes half of the excess (at least 1) from the health.
        When the health is then zero, the event 0x5B is sent at the position of the vehicle through the event manager at
@@ -87,10 +141,8 @@ public:
     /* 0x468F60 (thiscall, seven stack arguments; ret 0x1C; returns this): the base constructor of a new vehicle (CShip, CWheeler).
        With `finished` (its low byte) not 0 the counters are reset and the object is registered for the logic update; otherwise
        flags of an unfinished vehicle are set. A heading of -1 takes a random one. Not a C++ constructor. */
-    CVehicle *ConstructCreated(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
     /* 0x469300 (thiscall, one argument: the stream; ret 4; returns this): the base load constructor of a vehicle from a save.
        A version of 0 reads nothing more. */
-    CVehicle *LoadBase(msvc6::IStream &stream);
 
     /* 0x469610 (thiscall, one argument: the stream; ret 4): the save side of the vehicle base, the mirror of 0x469300. It
        writes the MovingEntity part (MovingEntity::Write, 0x479EC0), the list at +0x98 (game::simulation::WriteObjectIds, 0x47A480), then the version 2,

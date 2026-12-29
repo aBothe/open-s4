@@ -9,18 +9,26 @@
 
 namespace msvc6 { class IStream; class OStream; }
 
+#include "game/objects/CCatapult.hpp"
 namespace game::simulation {
 
-class CTrojanCatapult {
+class CTrojanCatapult final : public CCatapult {
 public:
+    /* The constructors, 0x464BC0 and 0x464C50: the base constructor, then the kind's vtable 0x5CA168 (and the mixin's
+       0x5CA150); the destructor is the base's. */
+    CTrojanCatapult(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
+    explicit CTrojanCatapult(msvc6::IStream &stream);
+    static void operator delete(void *block) { FreeBlock(block); }
+
+    /* what this kind changes of the base's table */
+    int SaveClassId() override;                                   /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1 */
+
     /* 0x464C50 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CCatapult::ConstructForLoad (0x463850)
        runs first; then the kind's vtable 0x5CA168 at +0x00, the mixin vtable 0x5CA150 at the mixin (+0xB0), and the version (must be 1). */
-    CTrojanCatapult *ConstructForLoad(msvc6::IStream &stream);
     /* 0x464BC0 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The catapult
        constructor 0x463700 (not hooked; called by address on this with the seven arguments) runs first. Then the
        kind's vtable 0x005CA168 goes to +0 and the mixin vtable 0x005CA150 to +0xB0. */
-    CTrojanCatapult *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                  uint32_t finished);
     /* 0x464C40 (thiscall, no arguments; ret 0): the Trojan body. A jump to CCatapult::DtorBody (0x463830) with the same this. */
     void DtorBody();
     /* 0x464C20 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody runs; when bit 0 of the

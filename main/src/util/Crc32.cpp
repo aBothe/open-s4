@@ -8,7 +8,7 @@ namespace {
 /* the init flag byte of the table (bit 0: the table is built) */
 inline uint8_t &TableInitFlagByte() { return *reinterpret_cast<uint8_t *>(0x00A34104u); }
 /* the 256 dwords of the table */
-inline uint32_t *TableEntries() { return reinterpret_cast<uint32_t *>(0x00A34120u); }
+inline uint32_t *TableEntries() { return Crc32::s_table; }
 
 }
 

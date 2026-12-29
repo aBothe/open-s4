@@ -6,21 +6,34 @@
 
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
-#include "game/objects/CVehicle.hpp"
+#include "game/objects/CShip.hpp"
 #include "game/objects/CWarShipMixin.hpp"
 
 namespace msvc6 { class IStream; class OStream; }
 
 namespace game::simulation {
 
-class CWarShip : public CVehicle {
+class CWarShip : public CShip {
 public:
+    /* The constructors, 0x46CE80 and 0x46CF80; the destructor body (0x46CF60) is only the ship's. */
+    CWarShip(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
+    explicit CWarShip(msvc6::IStream &stream);
+    static void operator delete(void *block); /* 0x46D170: the pool */
+
+    /* The virtual table 0x5CB250: what it changes of CShip's, then slot 55. */
+    int SaveClassId() override;                                   /* 0: 0x46CF20 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x46D060 */
+    DrawRecord *UpdateImage() override;                            /* 5: 0x46D290 */
+    void VirtualHandleEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x46D1B0 */
+    void VirtualStepWalk() override;                               /* 36: 0x46D2C0 */
+    void VirtualApplyCurrentRecord() override;                     /* 47: 0x46D340 */
+    virtual uint32_t VirtualClassConstant();                       /* 55: 0x46CF30 */
+
     /* 0x46CE80 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the warship constructor (the Maya, Roman,
        Trojan and Viking kinds call it first). The ship constructor CShip::Construct (0x467400) runs on this with the seven
        arguments; then the mixin at +0xA8 is built (0x47B320, CWarriorBehavior::Construct on it), the byte at +0xC0 is 1, the vtable
        0x5CB250 goes to +0 and 0x5CB238 to +0xA8, and the mixin's init (0x47B350, CWarriorBehavior::Init: the object, -1, 0) runs.
        The argument names follow CShip::Construct. The original's EH frame is left out. */
-    CWarShip *Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
 
     /* 0x46CF30 (thiscall, no arguments; ret 0; virtual slot 55 of CWarShip 0x5CB250): returns 4, the same class constant as
        CCatapult::ConstantFour (virtual slot 57 of the catapult). */
@@ -114,13 +127,11 @@ public:
        EH state 0 starts after the base load; its unwind action is DtorBody (0x46CF60). The base is the
        warship's stream constructor 0x46CF80 (ConstructForLoad, called on this with the stream). Then the kind's vtable goes to
        +0 and the mixin's to +0xA8, and the version dword (must be 1; else the invalid-map exception) is read. Returns this. */
-    CWarShip *LoadKindRecord(msvc6::IStream &stream, uintptr_t kindVtable, uintptr_t mixinVtable);
 
     /* 0x46CF80 (thiscall, one argument: the stream; ret 4; returns this): the warship's own load constructor, called by LoadKindRecord.
        The base load CShip::ConstructForLoad (0x467510) runs first, then the unwind guard (action S4R_CShip_Dtor) is set. Then the mixin is
        built (CWarriorBehavior::Construct, 0x47B320), the vtables 0x5CB250 and 0x5CB238 are stored, the version (must be 1; else the
        invalid-map exception), the bool at +0xC0, two ints a and b, and the mixin's Init (0x47B350) with (this, a, b). */
-    CWarShip *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x46CF40 (thiscall, one argument: the flags; ret 4; returns this; virtual slot 2 of CWarShip 0x5CB250): the deleting
        destructor. It calls DtorBody and, when bit 0 of the flags is set, 0x46D170 (cdecl, one argument: the free, see FreeBlock). */
@@ -131,11 +142,10 @@ public:
        the owning class is a guess (only the warship destructor calls it). */
     static void FreeBlock(void *block);
 
-    uint32_t timerA4;      /* +0xA4: the tick of the last search for a marked object */
     CWarShipMixin mixin;   /* +0xA8 */
 };
-static_assert(offsetof(CWarShip, timerA4) == 0xA4, "timerA4");
 static_assert(offsetof(CWarShip, mixin) == 0xA8, "mixin");
+static_assert(sizeof(CWarShip) == 0xC4, "the warship object is 0xC4 bytes");
 
 }
 

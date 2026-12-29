@@ -1,5 +1,5 @@
-/* io/OpenFileList.hpp - BaseLib's list of open files: a static array of OpenFileEntry at 0x00A32ED8, its count at
- * 0x00666FEC. The list is filled by the tracked fopen (0x59ED00, original; it calls the rebuilt RecordOpenFile at 0x59F000). */
+/* io/OpenFileList.hpp - BaseLib's list of open files: a static array of OpenFileEntry (the exe's place was 0x00A32ED8, its
+ * count 0x00666FEC; both are variables now). The list is filled by the tracked fopen (0x59ED00, original; it calls the rebuilt RecordOpenFile at 0x59F000). */
 #ifndef S4R_OPENFILELIST_HPP
 #define S4R_OPENFILELIST_HPP
 
@@ -11,11 +11,20 @@
 namespace io {
 
 struct OpenFileList {
-    /* the number of entries in use (a global int at 0x00666FEC) */
-    static int32_t &Count() { return GAME_VAR(int32_t, 0x00666FECu); }
+    /* the list holds at most this many entries; RecordOpenFile throws when it is full */
+    static constexpr int32_t kMaximumEntries = 0x80;
+
+    /* the number of entries in use (the exe's start value is 3: the three standard streams) */
+    static int32_t &Count() { return s_count; }
 
     /* the array itself (not a pointer to it): entry i is at Table()[i] */
-    static OpenFileEntry *Table() { return reinterpret_cast<OpenFileEntry *>(0x00A32ED8u); }
+    static OpenFileEntry *Table() { return s_entries; }
+
+private:
+    static inline OpenFileEntry s_entries[kMaximumEntries] = {};
+    static inline int32_t s_count = 3;
+
+public:
 
     /* 0x59F1D0 (cdecl, one argument; ret 0): the entry whose FILE* is the argument, or null */
     static OpenFileEntry *FindByFile(MsvcFile *file);

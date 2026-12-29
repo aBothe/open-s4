@@ -210,6 +210,12 @@ def translate(instructions):
     return None if stack else statements
 
 
+# the once-guard bytes of the destructors that a moved object owns (the byte is a variable now, not an exe address)
+GUARDS = {
+    0x7793E8: "reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags())",
+}
+
+
 def destroy_statements(address):
     """the statements of a destructor stub, or None"""
     instructions = body(address)
@@ -225,7 +231,9 @@ def destroy_statements(address):
     statements = translate(instructions)
     if statements is None or not guard or not statements:
         return statements
-    return ["if (startup::FirstDestruction(0x%08Xu, 0x%02X)) {" % (int(guard[0], 16), number(guard[1]))] + [
+    guard_address = int(guard[0], 16)
+    guard_text = GUARDS.get(guard_address, "0x%08Xu" % guard_address)
+    return ["if (startup::FirstDestruction(%s, 0x%02X)) {" % (guard_text, number(guard[1]))] + [
         "    " + statement for statement in statements
     ] + ["}"]
 

@@ -87,56 +87,56 @@ static void CC_CDECL Destroy_0048B760()
 
 static void CC_CDECL Destroy_0048B7D0()
 {
-    if (startup::FirstDestruction(0x007793E8u, 0x01)) {
+    if (startup::FirstDestruction(reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags()), 0x01)) {
         startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At(game::ecosector::supply::SupplyPriorityVariable::IronbarVehiclehall)));
     }
 }
 
 static void CC_CDECL Destroy_0048B840()
 {
-    if (startup::FirstDestruction(0x007793E8u, 0x02)) {
+    if (startup::FirstDestruction(reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags()), 0x02)) {
         startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At(game::ecosector::supply::SupplyPriorityVariable::LogAmmomakerhut)));
     }
 }
 
 static void CC_CDECL Destroy_0048B8B0()
 {
-    if (startup::FirstDestruction(0x007793E8u, 0x04)) {
+    if (startup::FirstDestruction(reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags()), 0x04)) {
         startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At(game::ecosector::supply::SupplyPriorityVariable::LogCharcoalmaker)));
     }
 }
 
 static void CC_CDECL Destroy_0048B920()
 {
-    if (startup::FirstDestruction(0x007793E8u, 0x08)) {
+    if (startup::FirstDestruction(reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags()), 0x08)) {
         startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At(game::ecosector::supply::SupplyPriorityVariable::LogSawmill)));
     }
 }
 
 static void CC_CDECL Destroy_0048B990()
 {
-    if (startup::FirstDestruction(0x007793E8u, 0x10)) {
+    if (startup::FirstDestruction(reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags()), 0x10)) {
         startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At(game::ecosector::supply::SupplyPriorityVariable::GrainAnimalranch)));
     }
 }
 
 static void CC_CDECL Destroy_0048BA00()
 {
-    if (startup::FirstDestruction(0x007793E8u, 0x20)) {
+    if (startup::FirstDestruction(reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags()), 0x20)) {
         startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At(game::ecosector::supply::SupplyPriorityVariable::GrainDonkeyfarm)));
     }
 }
 
 static void CC_CDECL Destroy_0048BA70()
 {
-    if (startup::FirstDestruction(0x007793E8u, 0x40)) {
+    if (startup::FirstDestruction(reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags()), 0x40)) {
         startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At(game::ecosector::supply::SupplyPriorityVariable::GrainMill)));
     }
 }
 
 static void CC_CDECL Destroy_0048BAE0()
 {
-    if (startup::FirstDestruction(0x007793E8u, 0x80)) {
+    if (startup::FirstDestruction(reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags()), 0x80)) {
         startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At(game::ecosector::supply::SupplyPriorityVariable::WaterBakery)));
     }
 }

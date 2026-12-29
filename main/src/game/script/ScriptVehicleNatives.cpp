@@ -40,6 +40,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "lua/LuaCore.hpp"
 #include "util/PointAcceptedForKind.hpp"
+#include "game/objects/CastEntity.hpp"
 
 namespace game::script {
 
@@ -129,8 +130,7 @@ void CC_CDECL S4R_LuaAddWheelerToFerry(void)
     const int32_t kind = ReadIntArgument(holder, 2);
 
     const int32_t placementKind = kind == 0x406 ? 5 : kind;
-    const void *ferry = msvc6::RTDynamicCast(VehicleOfId(static_cast<uint32_t>(objectId)), 0, game::RttiTypes::CVehicle(),
-                                             reinterpret_cast<const void *>(0x0062A028u), 0);
+    const void *ferry = game::simulation::CastEntity(VehicleOfId(static_cast<uint32_t>(objectId)), game::RttiTypes::CFerryShip());
     if (ferry == nullptr) {
         return;
     }

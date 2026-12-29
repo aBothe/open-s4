@@ -54,12 +54,18 @@ void AssignWalker(game::simulation::MovingEntity &entity, bool owned, game::move
    constructor of a new vehicle (CShip, CWheeler). With `finished` (its low byte) not 0 the counters are reset and the object
    is registered for the logic update; otherwise the type's flags are set on the unfinished vehicle. A heading of -1 takes a
    random one (the shared random of the clock object, (seed >> 16) % 6). The id is passed to MovingEntity::Construct. */
-game::simulation::CVehicle *game::simulation::CVehicle::ConstructCreated(int32_t x, int32_t y, uint32_t player, uint32_t id,
-                                                                         uint32_t type, int32_t heading, uint32_t finished)
+game::simulation::CVehicle::CVehicle(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading,
+                                     uint32_t finished)
+    : MovingEntity(static_cast<int>(id))
+{
+    InitialiseCreated(x, y, player, id, type, heading, finished);
+}
+
+void game::simulation::CVehicle::InitialiseCreated(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type,
+                                                   int32_t heading, uint32_t finished)
 {
     const uint8_t finishedByte = static_cast<uint8_t>(finished);
 
-    MovingEntity::Construct(static_cast<int>(id));
     flags6E = 0;
     progressScale = 0.0f;
     /* the byte at +0x88 is the allocator byte of the record list (msvc6::Vector), set to the finished flag by the original */
@@ -77,8 +83,6 @@ game::simulation::CVehicle *game::simulation::CVehicle::ConstructCreated(int32_t
     sentinelNode->prev = sentinelNode;
     idList.sentinel = sentinelNode;
     idList.count = 0;
-
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(kVehicleVtable);
 
     /* the art index of the player is the race of its player record (see CreateVehicle.cpp) */
     const uint32_t artIndex = static_cast<uint32_t>(game::CPlayerManager::Info(static_cast<int>(player)).race);
@@ -133,8 +137,6 @@ game::simulation::CVehicle *game::simulation::CVehicle::ConstructCreated(int32_t
     readyAtTick = 0;
     /* the original's copy loop over the record list never runs (its compare is always equal); the list ends where it starts */
     tasks.last = tasks.first;
-
-    return this;
 }
 
 /* the hook entry (thiscall; seven stack arguments; ret 0x1C) */
@@ -142,7 +144,10 @@ game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_ConstructCreated(game::simu
                                                                       uint32_t player, uint32_t id, uint32_t type,
                                                                       int32_t heading, uint32_t finished)
 {
-    game::simulation::CVehicle *const result = self->ConstructCreated(x, y, player, id, type, heading, finished);
+    /* a base constructor: the derived constructors are C++ now, so only the hook reaches this; it keeps the binary's vtable */
+    self->MovingEntity::Construct(static_cast<int>(id));
+    self->StoreExeVtable(kVehicleVtable);
+    self->InitialiseCreated(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
 }

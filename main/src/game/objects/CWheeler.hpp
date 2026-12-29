@@ -11,13 +11,35 @@ namespace game::simulation {
 
 class CWheeler : public CVehicle {
 public:
+    /* The constructors, 0x46DEA0 and 0x46DF80; abstract like CVehicle (slot 47), so only the derived classes run them. */
+    CWheeler(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
+    explicit CWheeler(msvc6::IStream &stream);
+
+    /* The virtual table 0x5CB800: what it changes of CVehicle's, then slots 55 and 56. */
+    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x46E030 */
+    void EntitySlot4() override;                                   /* 4: 0x46E0D0 */
+    DrawRecord *UpdateImage() override;                            /* 5: 0x46E5E0 */
+    void EntitySlot17(int first, int second) override;             /* 17: 0x46E7B0 */
+    unsigned EntitySlot18(int value) override;                     /* 18: 0x46E7E0 */
+    void VirtualHandleEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x46E230 */
+    void VirtualSlot37(uint32_t argument) override;                /* 37: 0x4637E0 */
+    void VirtualSlot38() override;                                 /* 38: 0x45FA40 */
+    void VirtualRegisterCell(uint32_t position) override;          /* 49: 0x46E530 */
+    void VirtualUnregisterCell(uint32_t position) override;        /* 50: 0x46E590 */
+    void VirtualMove(uint32_t argument) override;                  /* 54: 0x46E400 */
+    virtual void VirtualSlot55(uint32_t argument);                 /* 55: 0x4637F0 */
+    virtual void VirtualHandleObjectReached(uint32_t objectId);    /* 56: 0x46E100 */
+
+    /* what the constructors do after CVehicle's, without the vptr */
+    void InitialiseWheelerCreated(int32_t x);
+    void InitialiseWheelerLoaded(msvc6::IStream &stream);
+
     /* 0x46DEA0 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor of a new wheeled object, called by the
        catapult's constructor (CCatapult::Construct), which the binary treats as a CWheeler. Not a C++ constructor. The base
        constructor 0x468F60 (CVehicle::ConstructCreated) takes (id, y), or (3, 1) when id is -1, then player to finished. Then the vtable
        0x5CB800, the words fieldA4, fieldA8 and fieldAC are zeroed. When id is not negative: the position dword goes to 0x46E530
        (CCart::MarkCellAndNeighbours, by address) and the CWalking registration 0x526010 runs on this; when id is negative the flag
        Visible is cleared and Held set. The original's SEH frame is not reproduced. Argument names are guesses. */
-    CWheeler *ConstructCreated(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
 
     /* 0x46E5E0 (thiscall, no arguments; ret 0; returns the result buffer 0x732C98). Virtual slot 5 of CWheeler 0x5CB800. The same
        body as CCart::StepAndDraw (0x460C30), except that the job is the word +0x26 with no HasWork bump. The flags 0x794C02 /
@@ -43,7 +65,6 @@ public:
        save. The base loader 0x469300 (CVehicle::LoadBase) runs first, then the vtable is set to 0x5CB800. The version dword
        must be 1, or ThrowInvalidEntityVersion throws; then the three ints at +0xA4, +0xA8 and +0xAC are read. Returns this. The same
        form as CShip::ConstructForLoad. */
-    CWheeler *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x4637E0 (thiscall, one argument; ret 4): virtual slot 37 of CWheeler 0x5CB800. The body is empty; the argument is ignored.
        The caller of the slot is not identified. */
@@ -52,12 +73,13 @@ public:
     /* 0x4637F0 (thiscall, one argument; ret 4): virtual slot 55 of CWheeler 0x5CB800. The body is empty; the argument is ignored. */
     void Slot55(uint32_t arg);
 
-    int32_t fieldA4;   /* +0xA4: saved and loaded (meaning not known) */
-    int32_t fieldA8;   /* +0xA8: saved and loaded (meaning not known) */
+    uint32_t packedA4;   /* +0xA4: the packed position of the object HandleObjectReached (slot 56) went to */
+    uint32_t objectIdA8; /* +0xA8: an object id, set by slot 17 (SetValueA8), cleared once it is served */
     int32_t fieldAC;   /* +0xAC: saved and loaded (meaning not known) */
 };
-static_assert(offsetof(CWheeler, fieldA4) == 0xA4, "fieldA4");
+static_assert(offsetof(CWheeler, packedA4) == 0xA4, "packedA4");
 static_assert(offsetof(CWheeler, fieldAC) == 0xAC, "fieldAC");
+static_assert(sizeof(CWheeler) == 0xB0, "the wheeled part ends at 0xB0");
 
 } // namespace game::simulation
 

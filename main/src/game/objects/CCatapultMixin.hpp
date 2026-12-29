@@ -13,10 +13,21 @@
 #include "msvc6.h"
 #include "game/objects/CVehicle.hpp"
 
+#include "game/roles/CWarriorBehavior.hpp"
+
 namespace game::simulation {
 
-class CCatapultMixin {
+class CCatapultMixin : public game::roles::CWarriorBehavior {
 public:
+    /* The virtual table 0x5C9D40 (each race has its own copy with the same bodies): slot 0 is the warrior behaviour's Init.
+       The fields up to +0x14 are CWarriorBehavior's: record is the object the state step reads, mode the state kind that
+       StepState switches on, enemyId the object table index of the current target, target the second argument of slot 0,
+       flags the flags of slot 0 (also the walk flags) and searchTick the clock of the next search. */
+    uint32_t VirtualSlot1(ObjectBase *settler) override;                                         /* 1: 0x4641E0 */
+    uint32_t VirtualSlot2(ObjectBase *settler) override;                                         /* 2: 0x464190 */
+    uint32_t VirtualSlot3(ObjectBase *settler, uint32_t targetId, uint32_t engageMode) override; /* 3: 0x464210 */
+    void VirtualSlot4(ObjectBase *settler) override;                                             /* 4: 0x464250 */
+
     /* the dword at 0x778A50: the highest index of the object table that the kind 5 step accepts (the name is a guess) */
     static uint32_t &IndexLimit() { return reinterpret_cast<uint32_t &>(game::simulation::CObjectList::LastId()); }
     /* 0x4641E0 (thiscall, one stack argument, not read; ret 4): virtual slot 1 of the mixin. Asks the owner's walker
@@ -101,19 +112,10 @@ public:
        cells of the owner, by the record's class priorities */
     void FindBestTarget(game::simulation::ObjectBase *owner, TargetSearch *result);
 
-    void    *vtbl;       /* +0x00 (owner +0xB0) */
-    void    *table04;    /* +0x04: the object the state step reads (its +0x10, +0x14, +0x20 and the 16 dwords at +0x28); the name is not known */
-    uint8_t  kind08;     /* +0x08: the state kind (0 to 8) that StepState switches on */
-    uint8_t  flags09;    /* +0x09: bit 0 is set by StepState on the paths that change the state */
-    uint16_t index0A;    /* +0x0A: the object table index of the current target (0 when none) */
-    uint32_t dword0C;    /* +0x0C (owner +0xBC): second argument of the mixin's slot 0 (meaning not known); the count of StepState */
-    uint32_t walkFlags;  /* +0x10 (owner +0xC0): third argument of slot 0; the flags word passed to CallSetPosition (masked with 0x1060, plus 0x2000) and read by StepState */
-    uint32_t nextSearchClock; /* +0x14: the clock before which StepState does not search for a target again (it stores the clock plus 0x14, or plus 0x28 when nothing was found) */
     uint8_t  loadFromNeighbourPileEnabled; /* +0x18 (owner +0xC8): LoadFromNeighbourPile returns at once while it is 0 (CCatapult.cpp) */
     uint8_t  pad19[0x1C - 0x19];
     int32_t  targetId;   /* +0x1C (owner +0xCC): the object id of the target */
 };
-static_assert(offsetof(CCatapultMixin, dword0C) == 0x0C, "dword0C");
 static_assert(offsetof(CCatapultMixin, loadFromNeighbourPileEnabled) == 0x18, "loadFromNeighbourPileEnabled");
 static_assert(sizeof(CCatapultMixin) == 0x20, "the mixin is 0x20 bytes");
 

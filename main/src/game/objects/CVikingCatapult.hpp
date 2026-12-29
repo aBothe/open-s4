@@ -9,18 +9,30 @@
 
 namespace msvc6 { class IStream; class OStream; }
 
+#include "game/objects/CCatapult.hpp"
 namespace game::simulation {
 
-class CVikingCatapult {
+class CVikingCatapult final : public CCatapult {
 public:
+    /* The constructors, 0x464730 and 0x4647D0: the base constructor, then the kind's vtable 0x5C9F60 (and the mixin's
+       0x5C9F48); the destructor is the base's. */
+    CVikingCatapult(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
+    explicit CVikingCatapult(msvc6::IStream &stream);
+    static void operator delete(void *block) { FreeBlock(block); }
+
+    /* what this kind changes of the base's table */
+    int SaveClassId() override;                                   /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1 */
+    void VirtualAddByte6B(uint32_t amount) override;              /* 39: 0x464790 */
+    uint32_t VirtualHasByte6B() override;                          /* 51: 0x464940 */
+    uint32_t VirtualReadByte6B() override;                         /* 52: 0x464970 */
+    uint32_t VirtualSlot53() override;                             /* 53: 0x4649A0 */
+
     /* 0x4647D0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CCatapult::ConstructForLoad (0x463850)
        runs first; then the kind's vtable 0x5C9F60 at +0x00, the mixin vtable 0x5C9F48 at the mixin (+0xB0), and the version (must be 1). */
-    CVikingCatapult *ConstructForLoad(msvc6::IStream &stream);
     /* 0x464730 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The catapult
        constructor 0x463700 (not hooked; called by address on this with the seven arguments) runs first. Then the
        kind's vtable 0x005C9F60 goes to +0 and the mixin vtable 0x005C9F48 to +0xB0. */
-    CVikingCatapult *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                  uint32_t finished);
     /* 0x464780 (thiscall, no arguments; ret 0): returns the dword at 0x62C214 (the Viking kind's constant; the name is a guess) */
     uint32_t ReturnKindWord();
     /* 0x4647C0 (thiscall, no arguments; ret 0): the Viking body. A jump to CCatapult::DtorBody (0x463830) with the same this. */

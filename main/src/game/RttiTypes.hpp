@@ -22,6 +22,11 @@ struct RttiTypes {
     static const void *InfoExchange() { return reinterpret_cast<const void *>(0x0062BE80u); }
     /* 0x62C198: CVehicle */
     static const void *CVehicle() { return reinterpret_cast<const void *>(0x0062C198u); }
+    /* the vehicle classes under it: CWheeler, CCart, CCatapult and CFerryShip */
+    static const void *CWheeler() { return reinterpret_cast<const void *>(0x0062C1B0u); }
+    static const void *CCart() { return reinterpret_cast<const void *>(0x0062C1C8u); }
+    static const void *CCatapult() { return reinterpret_cast<const void *>(0x0062C220u); }
+    static const void *CFerryShip() { return reinterpret_cast<const void *>(0x0062A028u); }
     /* 0x629480: ISettlerRole (the source type of the role casts) */
     static const void *ISettlerRole() { return reinterpret_cast<const void *>(0x00629480u); }
     /* the settler role classes: the targets of the role loader's casts (CSettlers::LoadRole); names by their RTTI */

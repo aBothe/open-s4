@@ -168,16 +168,16 @@ uint32_t CC_THISCALL S4R_CCatapultMixin_CallSlot2(game::simulation::CCatapultMix
 /* 0x47BB30 (thiscall, one stack argument: the owner vehicle; ret 4): the kind 1 and kind 4 callback (see CCatapultMixin.hpp) */
 uint32_t game::simulation::CCatapultMixin::Callback1(game::simulation::CVehicle *owner)
 {
-    if ((flags09 & 1u) != 0) {
-        flags09 = static_cast<uint8_t>(flags09 & 0xFEu);
-        const uint32_t b = (walkFlags & 0x1060u) | 0x2000u;
+    if ((stateFlags & 1u) != 0) {
+        stateFlags = static_cast<uint8_t>(stateFlags & 0xFEu);
+        const uint32_t b = (this->flags & 0x1060u) | 0x2000u;
         game::movement::CWalking *const w = owner->walker;
-        w->CallSetPosition(static_cast<int>(dword0C), static_cast<int>(b));
+        w->CallSetPosition(static_cast<int>(target), static_cast<int>(b));
     }
     const uint32_t r = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, void *)>(VFUNC(static_cast<void *>(this), 1))(
         static_cast<void *>(this), owner);
     if ((r & 0x70u) != 0)
-        kind08 = 8;
+        mode = 8;
     return r;
 }
 
@@ -189,11 +189,11 @@ uint32_t CC_THISCALL S4R_CCatapultMixin_Callback1(game::simulation::CCatapultMix
 }
 
 /* 0x47BB80 (thiscall, one stack argument: the owner vehicle; ret 4): the kind 7 callback (see CCatapultMixin.hpp). The target
-   is the object id at dword0C; the owner's position and the target's give the hex distance (dx = owner x - target x, dy = owner
+   is the object id at target; the owner's position and the target's give the hex distance (dx = owner x - target x, dy = owner
    y - target y, as the original passes them). */
 uint32_t game::simulation::CCatapultMixin::Callback7(game::simulation::CVehicle *owner)
 {
-    const int32_t index = static_cast<int32_t>(dword0C);
+    const int32_t index = static_cast<int32_t>(target);
     if (index > 0) {
         ObjectBase *const target = game::simulation::CObjectList::Instance()[static_cast<unsigned>(index)];
         if ((static_cast<uint32_t>(target->flags) & 0x2000000u) != 0) {
@@ -245,7 +245,7 @@ int32_t game::simulation::CCatapultMixin::SendWalkerToTarget(CVehicle *owner, ui
             send = false;
     }
     if (send) {
-        const uint32_t flags = (walkFlags & 0x1060u) | 0x2000u;
+        const uint32_t flags = (this->flags & 0x1060u) | 0x2000u;
         owner->walker->CallSetPosition(static_cast<int>(targetPos), static_cast<int>(flags));
     }
     return static_cast<int32_t>(dist);
@@ -360,7 +360,7 @@ uint32_t game::simulation::CCatapultMixin::InRange(ObjectBase *from, ObjectBase 
     const int32_t dx = (toPos & 0xFFFF) - (fromPos & 0xFFFF);
     const int32_t dy = (toPos >> 16) - (fromPos >> 16);
     const int32_t dist = static_cast<int32_t>(game::map::HexDistance(dx, dy));
-    const StepTable *const P = reinterpret_cast<const StepTable *>(table04);
+    const StepTable *const P = reinterpret_cast<const StepTable *>(record);
     const int32_t limit = static_cast<int32_t>(P->distanceLimit) + (static_cast<uint8_t>(target->kind) == 4 ? 1 : 0);
     return (dist <= limit && dist >= P->distanceMin) ? 1u : 0u;
 }
@@ -373,7 +373,7 @@ uint32_t game::simulation::CCatapultMixin::InRange(ObjectBase *from, ObjectBase 
    it. Both coordinates must be below the map width (unsigned). The owner's type word goes to PointAcceptedForKind. */
 uint32_t game::simulation::CCatapultMixin::FindAcceptedCell(ObjectBase *owner, ObjectBase *entry)
 {
-    const StepTable *const P = reinterpret_cast<const StepTable *>(table04);
+    const StepTable *const P = reinterpret_cast<const StepTable *>(record);
     const int32_t width = game::map::Landscape::Get().Size();
     const int8_t *steps = game::CellOffsetTable::Steps();
     const int32_t last = static_cast<int32_t>(game::CellOffsetTable::LastStepOfRing(P->distanceLimit));
@@ -398,7 +398,7 @@ void game::simulation::CCatapultMixin::FindBestTarget(ObjectBase *owner, TargetS
 {
     using Record = game::roles::CWarriorBehavior::Record;
     const uint32_t enemies = game::ai::AIMaskTables::SearchMasks()[owner->Player()];
-    const Record *const rec = reinterpret_cast<const Record *>(table04);
+    const Record *const rec = reinterpret_cast<const Record *>(record);
     const uint32_t recordMask = rec->refusedClasses;
     const int32_t range = rec->range20;
     const int32_t x = owner->pos.X();
@@ -483,8 +483,8 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
 {
     void *const self = this;
     void *const ownerPtr = owner;
-    StepTable *const P = reinterpret_cast<StepTable *>(table04);
-    const uint8_t kind = kind08;
+    StepTable *const P = reinterpret_cast<StepTable *>(record);
+    const uint8_t kind = mode;
 
     /* the mixin's slot 4 with the owner (the default paths; they do not clear the kind) */
     const auto slot4 = [&]() -> uint32_t { return reinterpret_cast<StepOneArgFn>(VFUNC(self, 4))(self, ownerPtr); };
@@ -499,43 +499,43 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
     if (kind == 5) {
         /* 0x47BE5E: the table search of the object id and the walker */
         const uint32_t limit = IndexLimit();
-        const uint32_t idx = index0A;
+        const uint32_t idx = enemyId;
         if (idx > limit)
             return slot4();
         ObjectBase *entry = StepObjectAt(idx);
         if (entry == nullptr)
             return slot4();
 
-        if (dword0C == 0)
-            dword0C = FindAcceptedCell(owner, entry);
-        if (static_cast<int32_t>(dword0C) > 0) {
-            flags09 = static_cast<uint8_t>(flags09 | 1);
-            const uint32_t b = (walkFlags & 0x1060u) | 0x2000u;
+        if (target == 0)
+            target = FindAcceptedCell(owner, entry);
+        if (static_cast<int32_t>(target) > 0) {
+            stateFlags = static_cast<uint8_t>(stateFlags | 1);
+            const uint32_t b = (this->flags & 0x1060u) | 0x2000u;
             game::movement::CWalking *const w = owner->walker;
-            w->CallSetPosition(static_cast<int>(dword0C), static_cast<int>(b));
+            w->CallSetPosition(static_cast<int>(target), static_cast<int>(b));
         }
 
         /* 0x47BED3 */
-        if (clock >= nextSearchClock) {
+        if (clock >= searchTick) {
             const uint32_t limit2 = IndexLimit();
-            const uint32_t idx2 = index0A;
+            const uint32_t idx2 = enemyId;
             if (idx2 > limit2 || StepObjectAt(idx2) == nullptr)
                 return slot4();
             /* the flags are read from the entry found above (ebp), not from the new lookup */
             if ((static_cast<uint32_t>(entry->flags) & 0x2000000u) == 0)
                 return slot4();
             const uint32_t r = FindAcceptedCell(owner, entry);
-            if (r != 0 && r != dword0C) {
-                dword0C = r;
-                flags09 = static_cast<uint8_t>(flags09 | 1);
-                const uint32_t b = (walkFlags & 0x1060u) | 0x2000u;
+            if (r != 0 && r != static_cast<uint32_t>(target)) {
+                target = r;
+                stateFlags = static_cast<uint8_t>(stateFlags | 1);
+                const uint32_t b = (this->flags & 0x1060u) | 0x2000u;
                 game::movement::CWalking *const w = owner->walker;
                 w->CallSetPosition(static_cast<int>(r), static_cast<int>(b));
             }
         }
 
         /* 0x47BF36 */
-        if (static_cast<int32_t>(dword0C) <= 0)
+        if (static_cast<int32_t>(target) <= 0)
             return slot4();
         if ((flags & 2u) != 0)
             return slot4();
@@ -544,13 +544,13 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
         if ((flags & 1u) != 0)
             return slot2();
         /* 0x47BF7C */
-        flags09 = static_cast<uint8_t>(flags09 | 1);
-        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, static_cast<uint32_t>(index0A), P->stepFlags);
+        stateFlags = static_cast<uint8_t>(stateFlags | 1);
+        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, static_cast<uint32_t>(enemyId), P->stepFlags);
     }
 
     if (kind != 0 && kind != 1 && kind != 7) {
         /* 0x47BFC8: the default (kinds 2, 3, 6, 8 and the values above 8); the kind is cleared first */
-        kind08 = 0;
+        mode = 0;
         return slot4();
     }
 
@@ -565,13 +565,13 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
 
     if ((flags & 2u) != 0) {
         /* 0x47BC5D */
-        index0A = 0;
+        enemyId = 0;
         return callback();
     }
 
     /* 0x47BC78: the flag is the clock at or above the stored clock (unsigned) */
-    bool geFlag = clock >= nextSearchClock;
-    uint32_t index = index0A;
+    bool geFlag = clock >= searchTick;
+    uint32_t index = enemyId;
     uint32_t middle = 0;   /* edi: only read when index is not zero */
     uint32_t dist = 0;     /* [esp+0x18]: only read when index is not zero */
 
@@ -617,13 +617,13 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
         TargetSearch search = {0, 0, 0, 0};
         FindBestTarget(owner, &search);
         if (search.targetId == 0) {
-            nextSearchClock = clock + 0x28;
-            index0A = 0;
+            searchTick = clock + 0x28;
+            enemyId = 0;
             return callback();
         }
-        nextSearchClock = clock + 0x14;
+        searchTick = clock + 0x14;
         if (search.score <= 0xAu) {
-            index0A = 0;
+            enemyId = 0;
             return callback();
         }
         uint32_t eax = search.targetId;
@@ -634,18 +634,18 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
                 eax = index;
         }
         /* 0x47BDB6 */
-        flags09 = static_cast<uint8_t>(flags09 | 1);
-        index0A = static_cast<uint16_t>(eax);
+        stateFlags = static_cast<uint8_t>(stateFlags | 1);
+        enemyId = static_cast<uint16_t>(eax);
         return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, eax, P->stepFlags);
     }
 
     /* 0x47BDFE: no flag */
     if (index != 0 && middle > 0xAu) {
-        flags09 = static_cast<uint8_t>(flags09 | 1);
+        stateFlags = static_cast<uint8_t>(stateFlags | 1);
         return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, index, P->stepFlags);
     }
     /* 0x47BE2D */
-    index0A = 0;
+    enemyId = 0;
     return callback();
 }
 
@@ -663,3 +663,16 @@ uint32_t CC_THISCALL S4R_CCatapultMixin_FindAcceptedCell(game::simulation::CCata
     S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
     return result;
 }
+
+namespace game::simulation {
+
+uint32_t CCatapultMixin::VirtualSlot1(ObjectBase *settler) { return Slot1(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(settler))); }
+uint32_t CCatapultMixin::VirtualSlot2(ObjectBase *settler) { return Slot2(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(settler))); }
+uint32_t CCatapultMixin::VirtualSlot3(ObjectBase *settler, uint32_t targetId, uint32_t engageMode)
+{
+    Slot3(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(settler)), targetId, engageMode);
+    return 0;
+}
+void CCatapultMixin::VirtualSlot4(ObjectBase *settler) { Slot4(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(settler))); }
+
+} /* namespace game::simulation */

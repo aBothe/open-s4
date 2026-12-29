@@ -9,22 +9,30 @@
 
 namespace msvc6 { class IStream; class OStream; }
 
+#include "game/objects/CWarShip.hpp"
 namespace game::simulation {
 
-class CMayaWarShip {
+class CMayaWarShip final : public CWarShip {
 public:
+    /* The constructors, 0x46DB20 and 0x46DBC0: the base constructor, then the kind's vtable 0x5CB544 (and the mixin's
+       0x5CB52C); the destructor is the base's. */
+    CMayaWarShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
+    explicit CMayaWarShip(msvc6::IStream &stream);
+
+    /* what this kind changes of the base's table */
+    int SaveClassId() override;                                   /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1 */
+    uint32_t VirtualClassConstant() override;                      /* 55 */
+
     /* 0x46DC50 (thiscall, one stack argument: the stream; ret 4; virtual slot 1): CWarShip::SaveKindRecord. */
     void Save(msvc6::OStream &stream);
     /* 0x46DB20 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The warship
        constructor 0x46CE80 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the
        kind's vtable 0x005CB544 goes to +0 and 0x005CB52C to +0xA8. */
-    CMayaWarShip *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                  uint32_t finished);
     /* 0x46DB70 (thiscall, no arguments; ret 0; virtual slot 0 of CMayaWarShip 0x5CB544): returns the dword at 0x62C518 (the
        Maya kind's constant; the name is a guess) */
     /* 0x46DBC0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Maya kind. See
        CWarShip::LoadKindRecord: the vtable 0x5CB544 and the mixin's 0x5CB52C. */
-    CMayaWarShip *ConstructForLoad(msvc6::IStream &stream);
     uint32_t ReturnKindWord();
     /* 0x46DB80 (thiscall, no arguments; ret 0; a vtable slot of CMayaWarShip): returns 8 (mov eax, 8). The name is a guess. */
     uint32_t ReturnEight();

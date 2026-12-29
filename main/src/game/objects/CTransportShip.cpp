@@ -59,14 +59,12 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CTransportShip_StepAndDraw(game::s
    version reads the ints +0xA8, +0xAC and +0xB0, the bools +0xB4 and +0xB5, the int +0xB8, the low byte of a short (+0xBC) and eight
    12-byte elements (each read as its count, its word8 and its key). Version 2 then reads the bool +0xBD, version 3 the int +0x120 and
    version 4 the bool +0x124. */
-game::simulation::CTransportShip *game::simulation::CTransportShip::ConstructForLoad(msvc6::IStream &stream)
+game::simulation::CTransportShip::CTransportShip(msvc6::IStream &stream) : CShip(stream)
 {
-    CShip::ConstructForLoad(stream);
-    msvc6::UnwindGuard onShip([this] { this->CShip::DestroyShip(); }); /* state 0: the ship destructor body */
+    /* state 0 of the original's frame, the ship destructor body, is C++'s cleanup of the base */
     signedCountMode = 0;
     targetIdSelector = 0;
     drainCargoRequested = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA698u);
 
     unsigned version = 0;
     stream >> (&version);
@@ -93,9 +91,6 @@ game::simulation::CTransportShip *game::simulation::CTransportShip::ConstructFor
         stream >> reinterpret_cast<int32_t *>(&targetIdSelector);
     if (version >= 4u)
         stream >> reinterpret_cast<bool *>(&drainCargoRequested);
-
-    onShip.Dismiss();
-    return this;
 }
 
 /* 0x467ED0 (slot 0): mov eax, [0x62C30C]; ret. The argument is not used. */
@@ -107,7 +102,7 @@ uint32_t game::simulation::CTransportShip::ReadGlobal62C30C()
 /* 0x467F10 (thiscall, one argument: the stream; ret 4; returns this): the thunk of ConstructForLoad */
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_ConstructForLoad(game::simulation::CTransportShip *self, void *stream)
 {
-    game::simulation::CTransportShip *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::simulation::CTransportShip *const result = new (self) game::simulation::CTransportShip(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -120,16 +115,19 @@ uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTran
     return r;
 }
 
-/* 0x467EE0 (slot 2): the deleting destructor. Sets the vtable to 0x5CA698 (as 0x467F00 does), then the ship destructor,
-   then frees through 0x468510 when bit 0 is set. */
+/* 0x467EE0 (slot 2): the deleting destructor: the destructor (as 0x467F00), then the pool free 0x468510 when bit 0 is set. */
 game::simulation::CTransportShip *game::simulation::CTransportShip::DeletingDestructor(unsigned flags)
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CA698u));
-    this->CShip::DestroyShip();
+    this->CTransportShip::~CTransportShip();
     if (flags & 1u) {
-        util::BlockPool::FreeShipPool(this);
+        CTransportShip::operator delete(this);
     }
     return this;
+}
+
+void game::simulation::CTransportShip::operator delete(void *block)
+{
+    util::BlockPool::FreeShipPool(block);
 }
 
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_DeletingDestructor(game::simulation::CTransportShip *self, unsigned flags)
@@ -774,15 +772,14 @@ namespace game::simulation {
 
 /* 0x467E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The ship constructor 0x467400 runs first
    on this with the seven arguments (called by address). */
-CTransportShip *CTransportShip::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                                          uint32_t finished)
+CTransportShip::CTransportShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                               uint32_t finished)
+    : CShip(x, static_cast<int32_t>(y), player, id, type, static_cast<int32_t>(heading), finished)
 {
-    CShip::Construct(x, y, player, id, type, heading, finished);
     kindByteBC = kindByte;
     signedCountMode = 0;
     targetIdSelector = 0;
     drainCargoRequested = 0;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA698u);
     for (TransportCargo &element : cargo) {
         element.key = 0;
         element.count = 0;
@@ -792,7 +789,6 @@ CTransportShip *CTransportShip::Construct(int32_t x, uint32_t y, uint32_t player
     loadState = 0;
     pendingTaskOnIdAc = 0;
     pendingSecondaryTasks = 0;
-    return this;
 }
 
 } /* namespace game::simulation */
@@ -801,7 +797,19 @@ game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_Construct(game:
                                                                           uint32_t y, uint32_t player, uint32_t id,
                                                                           uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(x, y, player, id, type, heading, finished);
+    new (self) game::simulation::CTransportShip(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }
+
+namespace game::simulation {
+
+int CTransportShip::SaveClassId() { return static_cast<int>(ReadGlobal62C30C()); }
+void CTransportShip::WriteSaveRecord(msvc6::OStream &stream) { CTransportShip::Write(stream); }
+DrawRecord *CTransportShip::UpdateImage() { return CTransportShip::StepAndDraw(); }
+void CTransportShip::VirtualHandleEvent(game::tasks::CEntityEvent *event) { CTransportShip::HandleEvent(event); }
+void CTransportShip::VirtualStepWalk() { CTransportShip::StepTimerAndWalker(); }
+void CTransportShip::VirtualSlot37(uint32_t argument) { SendCargoEvent(static_cast<uint8_t>(argument) != 0); }
+void CTransportShip::VirtualApplyCurrentRecord() { ApplyCurrentRecordAndCopyKind(); }
+
+} /* namespace game::simulation */

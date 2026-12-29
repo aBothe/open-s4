@@ -34,6 +34,7 @@
 #include "game/simulation/CLogic.hpp"
 #include "game/CGroupMgr.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
+#include "game/objects/CastEntity.hpp"
 
 using game::simulation::CBuilding;
 using game::simulation::CObjectList;
@@ -51,12 +52,6 @@ game::roles::IBuildingRole *RoleOf(const ObjectBase *obj)
 uint32_t PackedPosOf(const ObjectBase *obj)
 {
     return *reinterpret_cast<const uint32_t *>(&obj->pos);
-}
-
-/* 0x5B03B0 (__RTDynamicCast, cdecl): the pointer cast from src to dst (type descriptors), no virtual base offset */
-void *DynamicCast(const void *obj, const void *src, const void *dst)
-{
-    return msvc6::RTDynamicCast(obj, 0, src, dst, 0);
 }
 
 /* the role of an object as the role class Role, or null (the original's __RTDynamicCast from IBuildingRole) */
@@ -189,7 +184,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::VehicleWithField14Bit2000000(wParam);
         if (obj == nullptr)
             break;
-        void *cast = DynamicCast(obj, game::RttiTypes::CVehicle(), reinterpret_cast<const void *>(0x0062C220u));
+        void *cast = game::simulation::CastEntity(obj, game::RttiTypes::CCatapult());
         if (cast != nullptr)
             reinterpret_cast<game::simulation::CCatapult *>(cast)->AcquireTarget();
         break;
@@ -425,7 +420,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             break;
         if (obj->HasFlag(game::simulation::ObjectFlags::OutOfAction) || obj->Player() != sender)
             break;
-        if (DynamicCast(obj, game::RttiTypes::CVehicle(), reinterpret_cast<const void *>(0x0062C1B0u)) == nullptr)
+        if (game::simulation::CastEntity(obj, game::RttiTypes::CWheeler()) == nullptr)
             break;
         const uint32_t pos = PackedPosOf(obj);
         const uint32_t x = pos & 0xFFFFu;

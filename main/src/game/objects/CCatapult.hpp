@@ -8,15 +8,33 @@
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/tasks/CEntityEvent.hpp"
-#include "game/objects/CVehicle.hpp"
+#include "game/objects/CWheeler.hpp"
 #include "game/objects/CCatapultMixin.hpp"
 
 namespace msvc6 { class OStream; class IStream; }
 
 namespace game::simulation {
 
-class CCatapult : public CVehicle {
+class CCatapult : public CWheeler {
 public:
+    /* The constructors, 0x463700 and 0x463850; the destructor body (0x463830) is only the vehicle's. */
+    CCatapult(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
+    explicit CCatapult(msvc6::IStream &stream);
+
+    /* The virtual table 0x5C9D58: what it changes of CWheeler's, then slot 57. */
+    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x463940 */
+    void ClearSelectionMarks() override;                           /* 3: 0x463910 */
+    DrawRecord *UpdateImage() override;                            /* 5: 0x463B00 */
+    void VirtualHandleEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x463E20 */
+    void VirtualSlot31(uint32_t argument) override;                /* 31: 0x463DD0 */
+    void VirtualSlot33(uint32_t first, uint32_t second) override;  /* 33: 0x463DF0 */
+    void VirtualSlot34(uint32_t first, uint32_t second) override;  /* 34: 0x463DE0 */
+    uint32_t VirtualSlot35(uint32_t first, uint32_t second) override; /* 35: 0x4643B0 */
+    void VirtualStepWalk() override;                               /* 36: 0x463F60 */
+    void VirtualApplyCurrentRecord() override;                     /* 47: 0x463FE0 */
+    void VirtualHandleObjectReached(uint32_t objectId) override;   /* 56: 0x464460 */
+    virtual int VirtualConstantFour();                             /* 57: 0x463800 */
+
     /* 0x463700 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor of the catapult. Calls the base
        constructor 0x46DEA0 (thiscall, seven arguments, ret 0x1C; this is the CWheeler constructor, which stores the CWheeler vtable 0x5CB800 at +0; so the binary
        treats a catapult as a CWheeler. CWheeler adds no fields to CVehicle, so the layout is the same; the C++ base is still CVehicle. It calls
@@ -28,7 +46,6 @@ public:
        first is an id (-1 takes the base's other path, see 0x46DEA0), the others are only forwarded. The base's own
        exception cleanup (the unwind action 0x5B3DC0 = 0x45FA80, i.e. CVehicle::DestroyBase on this) is not reproduced,
        like the other constructors (C++ EH is left out). */
-    CCatapult *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
 
     /* 0x463DD0 (thiscall, one argument, not read; ret 4). Virtual slot 31 of CCatapult 0x5C9D58: clears the target index at +0xCC. */
     void ClearIndex(uint32_t unusedA);
@@ -160,17 +177,14 @@ public:
        0x5C9D40 at +0xB0, a version dword that must be 1 (else ThrowInvalidEntityVersion), the bool at +0xC8, the int at +0xCC and
        the int at +0xD0. The unwind action after the base load is CVehicle::DestroyBase (0x5B3DE0 -> 0x45FA80), kept with an
        UnwindGuard. */
-    CCatapult *ConstructForLoad(msvc6::IStream &stream);
 
-    uint32_t packedA4;         /* +0xA4: as CCart::packedA4 (the shared slot 56 writes it) */
-    uint32_t objectIdA8;       /* +0xA8: as CCart::objectIdA8 */
-    uint8_t  padAC[0xB0 - 0xAC];
     CCatapultMixin mixin;      /* +0xB0 */
     uint32_t lastTickD0;       /* +0xD0: the tick Slot36 last loaded at */
 };
 static_assert(offsetof(CCatapult, objectIdA8) == 0xA8, "objectIdA8");
 static_assert(offsetof(CCatapult, mixin) == 0xB0, "mixin");
 static_assert(offsetof(CCatapult, lastTickD0) == 0xD0, "lastTickD0");
+static_assert(sizeof(CCatapult) == 0xD4, "the catapult object is 0xD4 bytes");
 
 }
 

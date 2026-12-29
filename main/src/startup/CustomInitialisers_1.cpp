@@ -117,7 +117,8 @@ void CC_CDECL Destroy_004E8040()
 /* 0x004F1010 (cdecl, no arguments; ret 0): once per run, 9 CPlayerGameData elements of 0x90 bytes at 0x7D1B60 are destroyed */
 void CC_CDECL Destroy_004F1010()
 {
-    if (!startup::FirstDestruction(0x007D19A8u, 0x01))
+    static uint8_t destroyed = 0; /* bit 0x01 of 0x7D19A8 */
+    if (!startup::FirstDestruction(reinterpret_cast<uintptr_t>(&destroyed), 0x01))
         return;
     startup::CallStandard(S4R_EhVectorDestructorIterator, ::game::CPlayerManager::Instance().gameData, 0x90, 9, S4R_CPlayerGameData_FreeSlotList);
 }

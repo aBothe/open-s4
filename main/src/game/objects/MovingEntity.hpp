@@ -17,6 +17,13 @@ namespace game::simulation {
 
 class MovingEntity : public ObjectBase {
 public:
+    /* The default leaves the fields as they are. The other two run Construct (0x479C50) and Read (0x479D70) as base
+       constructors: the converted vehicle classes derive from them, so their vptr is stored after these have written the
+       vtables of the binary. */
+    MovingEntity() {}
+    explicit MovingEntity(int id) { Construct(id); }
+    explicit MovingEntity(msvc6::IStream &stream) { Read(&stream); }
+
     /* 0x479C50 (thiscall, one argument: the id; the low byte goes to +0x34) */
     MovingEntity *Construct(int id);
 

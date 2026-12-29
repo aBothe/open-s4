@@ -1,7 +1,7 @@
 /**
  * @file CMapGeneratorHost.cpp
- * @brief CMapGeneratorHost (slots 0 to 9: 0x4F16E0, 0x4F1860, 0x4F1930, 0x4F16F0, 0x4F1700, 0x4F1710, 0x4F1C30, 0x4F1720,
- *        0x4F1730)
+ * @brief CMapGeneratorHost (virtual slots 0 to 9: 0x4F16E0, 0x4F1860, 0x4F1930, 0x4F16F0, 0x4F1700, 0x4F1710, 0x4F1990,
+ *        0x4F1C30, 0x4F1720, 0x4F1730). The exe's vtable is gone: the constructor makes the vptr of this class.
  */
 
 #include "game/RingStepTable.hpp"
@@ -14,17 +14,43 @@
 #include "io/CMapFile.hpp"
 
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
-#define OPERATOR_NEW(bytes) msvc6::OperatorNew((bytes))
 
-/* 0x4F16E0 (thiscall, one argument, ret 4; virtual slot 0): returns 2. The argument is not read. */
+/* 0x4F1640 (thiscall, one argument: the parameter block; ret 4; returns this): the steps follow the listing: the deco table is
+   loaded (0x40EAC0, not rebuilt here), isInitialized and cellCount cleared, ResetSubBlock, the parameter block (0x2E dwords)
+   copied to +0x0C, both cell array pointers cleared, mapSideCells clamped to 0x40 .. 0x400 (signed) and its low six bits
+   cleared, and field2C clamped to 1 .. 9 (signed). The listing has no EH frame. */
+CMapGeneratorHost::CMapGeneratorHost(const void *params)
+{
+    game::simulation::CDecoObjects::Instance().EnsureObjectInfoLoaded(); /* 0x40EAC0 on the deco table */
+    isInitialized = 0;
+    cellCount = 0;
+    ResetSubBlock();
+    __builtin_memcpy(reinterpret_cast<uint8_t *>(this) + 0x0C, params, 0x2E * 4);
+    cells138 = nullptr;
+    cells13C = nullptr;
+
+    int32_t dim = mapSideCells;
+    if (dim < 0x40)
+        dim = 0x40;
+    else if (dim > 0x400)
+        dim = 0x400;
+    mapSideCells = dim & ~0x3F;
+
+    if (field2C < 1)
+        field2C = 1;
+    else if (field2C > 9)
+        field2C = 9;
+}
+
+/* slot 0, 0x4F16E0 (thiscall, one argument, ret 4): returns 2. The argument is not read. */
 int32_t CMapGeneratorHost::Slot0(int32_t unused)
 {
     (void)unused;
     return 2;
 }
 
-/* 0x4F1860 (thiscall, one argument (not read), ret 4; virtual slot 1). The steps follow the listing in order. The return
-   value is eax at the exit: the count when it is above 0, otherwise 0 (the loop leaves eax at the count). */
+/* slot 1, 0x4F1860 (thiscall, one argument (not read), ret 4). The steps follow the listing in order. The return value is eax at
+   the exit: the count when it is above 0, otherwise 0 (the loop leaves eax at the count). */
 int32_t CMapGeneratorHost::Init(uint32_t unused)
 {
     (void)unused;
@@ -48,9 +74,9 @@ int32_t CMapGeneratorHost::Init(uint32_t unused)
     field12C = mapSideCells;
 
     const uint32_t bytes = static_cast<uint32_t>(cellCount) << 2;
-    cells138 = static_cast<uint8_t *>(OPERATOR_NEW(bytes));
+    cells138 = static_cast<uint8_t *>(msvc6::OperatorNew(bytes));
     __builtin_memset(cells138, 0, bytes);
-    cells13C = static_cast<uint8_t *>(OPERATOR_NEW(bytes));
+    cells13C = static_cast<uint8_t *>(msvc6::OperatorNew(bytes));
     __builtin_memset(cells13C, 0, bytes);
 
     /* for i = 1 .. count: the byte at 4 * i - 3 of the first array (the +1 byte of dword i - 1) is set to 7 */
@@ -61,7 +87,7 @@ int32_t CMapGeneratorHost::Init(uint32_t unused)
     return n > 0 ? n : 0;
 }
 
-/* 0x4F1930 (thiscall, no arguments; ret 0; virtual slot 2) */
+/* slot 2, 0x4F1930 (thiscall, no arguments; ret 0) */
 void CMapGeneratorHost::MarkCellsByKindTable()
 {
     if (isInitialized == 0)
@@ -79,25 +105,25 @@ void CMapGeneratorHost::MarkCellsByKindTable()
     }
 }
 
-/* 0x4F16F0 (thiscall, no arguments; ret 0; virtual slot 3): the int32 at +0xD0 */
-int32_t CMapGeneratorHost::ReturnField0D0()
+/* slot 3, 0x4F16F0 (thiscall, no arguments; ret 0): the int32 at +0xD0 */
+int32_t CMapGeneratorHost::Side()
 {
-    return this->widthCells;
+    return widthCells;
 }
 
-/* 0x4F1700 (thiscall, no arguments; ret 0; virtual slot 4): the int32 at +0x138 */
-int32_t CMapGeneratorHost::ReturnField138()
+/* slot 4, 0x4F1700 (thiscall, no arguments; ret 0): the pointer at +0x138 */
+void *CMapGeneratorHost::PrimaryGrid()
 {
-    return *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + 0x138);
+    return cells138;
 }
 
-/* 0x4F1710 (thiscall, no arguments; ret 0; virtual slot 5): the int32 at +0x13C */
-int32_t CMapGeneratorHost::ReturnField13C()
+/* slot 5, 0x4F1710 (thiscall, no arguments; ret 0): the pointer at +0x13C */
+void *CMapGeneratorHost::SecondaryGrid()
 {
-    return *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + 0x13C);
+    return cells13C;
 }
 
-/* 0x4F1720 (thiscall, no arguments; ret 0; virtual slot 8): returns false */
+/* slot 8, 0x4F1720 (thiscall, no arguments; ret 0): returns false */
 bool CMapGeneratorHost::ReturnFalse()
 {
     return false;
@@ -105,42 +131,42 @@ bool CMapGeneratorHost::ReturnFalse()
 
 bool CC_THISCALL S4R_CMapGeneratorHost_ReturnFalse(CMapGeneratorHost *self)
 {
-    const bool result = self->ReturnFalse();
+    const bool result = self->CMapGeneratorHost::ReturnFalse();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField138(CMapGeneratorHost *self)
+void *CC_THISCALL S4R_CMapGeneratorHost_ReturnField138(CMapGeneratorHost *self)
 {
-    const int32_t result = self->ReturnField138();
+    void *const result = self->CMapGeneratorHost::PrimaryGrid();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField13C(CMapGeneratorHost *self)
+void *CC_THISCALL S4R_CMapGeneratorHost_ReturnField13C(CMapGeneratorHost *self)
 {
-    const int32_t result = self->ReturnField13C();
+    void *const result = self->CMapGeneratorHost::SecondaryGrid();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField0D0(CMapGeneratorHost *self)
 {
-    const int32_t result = self->ReturnField0D0();
+    const int32_t result = self->CMapGeneratorHost::Side();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int32_t CC_THISCALL S4R_CMapGeneratorHost_Slot0(CMapGeneratorHost *self, int32_t unused)
 {
-    auto result = self->Slot0(unused);
+    const int32_t result = self->CMapGeneratorHost::Slot0(unused);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x4F1C30 (thiscall, three arguments: the index, the value A, the value B; ret 0xC; virtual slot 7). The two tables are
-   the dwords at +0xD8 and +0xFC (indexed by index * 4, the valid indexes are 1 to 8). The layout of the object is not decoded
-   beyond these two tables, so the offsets are named here and not in the body. */
+/* slot 7, 0x4F1C30 (thiscall, three arguments: the index, the value A, the value B; ret 0xC). The two tables are the dwords at
+   +0xD8 and +0xFC (indexed by index * 4, the valid indexes are 1 to 8). The layout of the object is not decoded beyond these two
+   tables, so the offsets are named here and not in the body. */
 static const int32_t kTableAOffset = 0xD8;
 static const int32_t kTableBOffset = 0xFC;
 static const int32_t kTablePairFirstIndex = 1;
@@ -157,15 +183,14 @@ void CMapGeneratorHost::SetTablePair(int32_t index, int32_t valueA, int32_t valu
 
 void CC_THISCALL S4R_CMapGeneratorHost_SetTablePair(CMapGeneratorHost *self, int32_t index, int32_t valueA, int32_t valueB)
 {
-    self->SetTablePair(index, valueA, valueB);
+    self->CMapGeneratorHost::SetTablePair(index, valueA, valueB);
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4F1730 (thiscall, one argument: the flags; ret 4; virtual slot 9). The 0x4F1750 stub sets the vtable and jumps to the
-   cleanup at 0x4F17D0, which is called here by its address after the vtable store. Returns this. */
+/* slot 9, 0x4F1730 (thiscall, one argument: the flags; ret 4). The cleanup runs; the object is freed when bit 0 is set. Returns
+   this. */
 CMapGeneratorHost *CMapGeneratorHost::ScalarDeletingDtor(uint32_t flags)
 {
-    vtable = 0x005E8DF8u;
     Cleanup();
     if (flags & 1)
         OPERATOR_DELETE(this);
@@ -174,21 +199,21 @@ CMapGeneratorHost *CMapGeneratorHost::ScalarDeletingDtor(uint32_t flags)
 
 CMapGeneratorHost *CC_THISCALL S4R_CMapGeneratorHost_ScalarDeletingDtor(CMapGeneratorHost *self, uint32_t flags)
 {
-    CMapGeneratorHost *const result = self->ScalarDeletingDtor(flags);
+    CMapGeneratorHost *const result = self->CMapGeneratorHost::ScalarDeletingDtor(flags);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int32_t CC_THISCALL S4R_CMapGeneratorHost_Init(CMapGeneratorHost *self, uint32_t unused)
 {
-    const int32_t result = self->Init(unused);
+    const int32_t result = self->CMapGeneratorHost::Init(unused);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 void CC_THISCALL S4R_CMapGeneratorHost_MarkCellsByKindTable(CMapGeneratorHost *self)
 {
-    self->MarkCellsByKindTable();
+    self->CMapGeneratorHost::MarkCellsByKindTable();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -209,10 +234,10 @@ static int32_t OffsetDy(uint32_t k)
     return game::CellOffsetTable::Steps()[4u * k];
 }
 
-/* 0x4F1990 (thiscall, three stack arguments: x, y, kind; ret 0xC; not a vtable slot; returns bool in al). The steps follow the
-   listing in order. Every early return is a return false with nothing written: the writes come after all the checks. The
-   table 0x682A38 is read by 0x40EAE0 (thiscall, ret 0x10) into the byte flag, and the dwords endA and endB (the table
-   values v14 and v24). The cell (4 bytes per cell): byte 0 is the kind, byte 2 holds the marks. */
+/* slot 6, 0x4F1990 (thiscall, three stack arguments: x, y, kind; ret 0xC; returns bool in al). The steps follow the listing in
+   order. Every early return is a return false with nothing written: the writes come after all the checks. The table 0x682A38
+   is read by 0x40EAE0 (thiscall, ret 0x10) into the byte flag, and the dwords endA and endB (the table values v14 and v24). The
+   cell (4 bytes per cell): byte 0 is the kind, byte 2 holds the marks. */
 bool CMapGeneratorHost::TryPlaceKind(uint32_t x, uint32_t y, uint32_t kind)
 {
     const uint32_t width = static_cast<uint32_t>(widthCells);
@@ -280,49 +305,22 @@ bool CMapGeneratorHost::TryPlaceKind(uint32_t x, uint32_t y, uint32_t kind)
 
 bool CC_THISCALL S4R_CMapGeneratorHost_TryPlaceKind(CMapGeneratorHost *self, uint32_t x, uint32_t y, uint32_t kind)
 {
-    const bool result = self->TryPlaceKind(x, y, kind);
+    const bool result = self->CMapGeneratorHost::TryPlaceKind(x, y, kind);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x4F1640 (thiscall, one argument: the parameter block; ret 4; returns this). The steps follow the listing: the vtable, then 0x40EAC0
-   on the deco table (thiscall, no arguments, not rebuilt), isInitialized and cellCount cleared, ResetSubBlock, the parameter block (0x2E
-   dwords) copied to +0x0C, both cell array pointers cleared, mapSideCells clamped to 0x40 .. 0x400 (signed) and its low six bits cleared,
-   and field2C clamped to 1 .. 9 (signed). The listing has no EH frame. */
-CMapGeneratorHost *CMapGeneratorHost::Construct(const void *params)
+/* 0x4F1640 (thiscall, one argument: the parameter block; ret 4; returns this): the hook entry. The block at self is the memory of
+   the caller; the object is constructed in place (the vptr is the constructor's). */
+CMapGeneratorHost *CC_THISCALL S4R_CMapGeneratorHost_Construct(void *self, const void *params)
 {
-    vtable = 0x005E8DF8u;
-    game::simulation::CDecoObjects::Instance().EnsureObjectInfoLoaded(); /* 0x40EAC0 on the deco table */
-    isInitialized = 0;
-    cellCount = 0;
-    ResetSubBlock();
-    __builtin_memcpy(reinterpret_cast<uint8_t *>(this) + 0x0C, params, 0x2E * 4);
-    cells138 = nullptr;
-    cells13C = nullptr;
-
-    int32_t dim = mapSideCells;
-    if (dim < 0x40)
-        dim = 0x40;
-    else if (dim > 0x400)
-        dim = 0x400;
-    mapSideCells = dim & ~0x3F;
-
-    if (field2C < 1)
-        field2C = 1;
-    else if (field2C > 9)
-        field2C = 9;
-    return this;
-}
-
-CMapGeneratorHost *CC_THISCALL S4R_CMapGeneratorHost_Construct(CMapGeneratorHost *self, const void *params)
-{
-    CMapGeneratorHost *const result = self->Construct(params);
+    CMapGeneratorHost *const object = new (self) CMapGeneratorHost(params);
     S4R_NO_TAIL_JUMP();
-    return result;
+    return object;
 }
 
-/* 0x4F1820 (thiscall, no arguments; ret 0): the 0x5C bytes at +0xC4 are zeroed (rep stosd of 0x17 dwords), then the size 0x5C, 1 and 9
-   are stored at +0xC4, +0xC8 and +0xCC. eax is 0 at the exit (the original's callers do not read it). */
+/* 0x4F1820 (thiscall, no arguments; ret 0): the 0x5C bytes at +0xC4 are zeroed (rep stosd of 0x17 dwords), then the size 0x5C, 1 and
+   9 are stored at +0xC4, +0xC8 and +0xCC. eax is 0 at the exit (the original's callers do not read it). */
 void CMapGeneratorHost::ResetSubBlock()
 {
     __builtin_memset(reinterpret_cast<uint8_t *>(this) + 0xC4, 0, 0x17 * 4);
@@ -333,12 +331,13 @@ void CMapGeneratorHost::ResetSubBlock()
 
 void CC_THISCALL S4R_CMapGeneratorHost_ResetSubBlock(CMapGeneratorHost *self)
 {
-    self->ResetSubBlock();
+    self->CMapGeneratorHost::ResetSubBlock();
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4F17D0 (thiscall, no arguments; ret 0): the cleanup. Does nothing when isInitialized is 0. The second cell array (+0x13C) is deleted
-   first, then the first (+0x138); each pointer is cleared after its delete. Then ResetSubBlock, cellCount and isInitialized are cleared. */
+/* 0x4F17D0 (thiscall, no arguments; ret 0): the cleanup. Does nothing when isInitialized is 0. The second cell array (+0x13C) is
+   deleted first, then the first (+0x138); each pointer is cleared after its delete. Then ResetSubBlock, cellCount and isInitialized
+   are cleared. */
 void CMapGeneratorHost::Cleanup()
 {
     if (isInitialized == 0)
@@ -358,13 +357,14 @@ void CMapGeneratorHost::Cleanup()
 
 void CC_THISCALL S4R_CMapGeneratorHost_Cleanup(CMapGeneratorHost *self)
 {
-    self->Cleanup();
+    self->CMapGeneratorHost::Cleanup();
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4F1760 (thiscall, one argument i; ret 4). The first array's record i is e (4 bytes, byte 0 is the kind). up is the kind of record
-   i - mapSideCells when i >= mapSideCells (signed), otherwise e's kind; down is the kind of record i + mapSideCells when i < cellCount - mapSideCells (signed),
-   otherwise e's kind. d = up - down; n = 8 when d is 0, else (d >> 1) + 8 (arithmetic shift). The low nibble of byte 2 becomes n. */
+/* 0x4F1760 (thiscall, one argument i; ret 4). The first array's record i is e (4 bytes, byte 0 is the kind). up is the kind of
+   record i - mapSideCells when i >= mapSideCells (signed), otherwise e's kind; down is the kind of record i + mapSideCells when
+   i < cellCount - mapSideCells (signed), otherwise e's kind. d = up - down; n = 8 when d is 0, else (d >> 1) + 8 (arithmetic
+   shift). The low nibble of byte 2 becomes n. */
 void CMapGeneratorHost::SetVerticalNibble(int32_t i)
 {
     uint8_t *const cells = cells138;
@@ -384,13 +384,13 @@ void CMapGeneratorHost::SetVerticalNibble(int32_t i)
 
 void CC_THISCALL S4R_CMapGeneratorHost_SetVerticalNibble(CMapGeneratorHost *self, int32_t i)
 {
-    self->SetVerticalNibble(i);
+    self->CMapGeneratorHost::SetVerticalNibble(i);
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4F1C60 (thiscall, one argument: the file; ret 4). Four calls of the file's writer 0x404950 (thiscall on the file, five stack
-   arguments: kind, sub-kind, data, size, zero; ret 0x14; not rebuilt): kind 1 with the 0x18 bytes at +0x120, kind 0xD with
-   cells138 (cellCount * 4 bytes), kind 6 with cells13C (cellCount * 4 bytes) and kind 0xDC with the 0x5C bytes at +0xC4. Sub-kind 0 for all. */
+   arguments: kind, sub-kind, data, size, zero; ret 0x14; not rebuilt): kind 1 with the 0x18 bytes at +0x120, kind 0xD with cells138
+   (cellCount * 4 bytes), kind 6 with cells13C (cellCount * 4 bytes) and kind 0xDC with the 0x5C bytes at +0xC4. Sub-kind 0 for all. */
 void CMapGeneratorHost::WriteBlocks(io::CMapFile *file)
 {
     const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
@@ -404,6 +404,6 @@ void CMapGeneratorHost::WriteBlocks(io::CMapFile *file)
 
 void CC_THISCALL S4R_CMapGeneratorHost_WriteBlocks(CMapGeneratorHost *self, io::CMapFile *file)
 {
-    self->WriteBlocks(file);
+    self->CMapGeneratorHost::WriteBlocks(file);
     S4R_NO_TAIL_JUMP();
 }

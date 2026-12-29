@@ -598,6 +598,12 @@ static const struct {
     {0x00A0A520u, 0x10u, "add-on picture speech file format"},
     {0x00A32CF8u, 8, "util::RegistryHolder"},
     {0x00A32D00u, 1, "util::RegistryHolder::Guard"},
+    {0x007793E8u, 1, "SupplyPriorityVars::DestructionFlags"},
+    {0x007D19A8u, 1, "Destroy_004F1010 guard"},
+    {0x007D19A9u, 1, "Destroy_004F0EF0 guard"},
+    {0x00666FECu, 4, "io::OpenFileList::s_count"},
+    {0x00A32ED8u, 0x1200u, "io::OpenFileList::s_entries"},
+    {0x00A34120u, 0x400u, "util::Crc32::s_table"},
 };
 /* the configuration variables, 12 bytes each, now ConfigVariables; volatile as above */
 static volatile uintptr_t kMovedConfigVariables[] = {

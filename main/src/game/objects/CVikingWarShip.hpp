@@ -9,22 +9,33 @@
 
 namespace msvc6 { class IStream; class OStream; }
 
+#include "game/objects/CWarShip.hpp"
 namespace game::simulation {
 
-class CVikingWarShip {
+class CVikingWarShip final : public CWarShip {
 public:
+    /* The constructors, 0x46D950 and 0x46D9F0: the base constructor, then the kind's vtable 0x5CB448 (and the mixin's
+       0x5CB430); the destructor is the base's. */
+    CVikingWarShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
+    explicit CVikingWarShip(msvc6::IStream &stream);
+
+    /* what this kind changes of the base's table */
+    int SaveClassId() override;                                   /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1 */
+    void VirtualAddByte6B(uint32_t amount) override;              /* 39: 0x46D9B0 */
+    uint32_t VirtualHasByte6B() override;                          /* 51: 0x46DAB0 */
+    uint32_t VirtualReadByte6B() override;                         /* 52 */
+    uint32_t VirtualSlot53() override;                             /* 53: 0x46DB10 */
+
     /* 0x0046D950 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The warship
        constructor 0x46CE80 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the
        kind's vtable 0x005CB448 goes to +0 and the mixin vtable 0x005CB430 to +0xA8. */
-    CVikingWarShip *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                  uint32_t finished);
     /* 0x46DA80 (thiscall, one stack argument: the stream; ret 4; virtual slot 1): CWarShip::SaveKindRecord. */
     void Save(msvc6::OStream &stream);
     /* 0x46D9A0 (thiscall, no arguments; ret 0; virtual slot 0 of CVikingWarShip 0x5CB448): returns the dword at 0x62C514 (the
        Viking kind's constant; the name is a guess) */
     /* 0x46D9F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Viking kind. See
        CWarShip::LoadKindRecord: the vtable 0x5CB448 and the mixin's 0x5CB430. */
-    CVikingWarShip *ConstructForLoad(msvc6::IStream &stream);
     uint32_t ReturnKindWord();
     /* 0x46D9C0 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody (0x46D9E0, a jump to
        CWarShip::DtorBody) runs; when bit 0 of the flags is set the object is released by the free helper 0x46D170 (called by

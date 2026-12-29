@@ -17,7 +17,7 @@ namespace game::simulation {
    so the object is the CCatapult itself. */
 void CRomanCatapult::DtorBody()
 {
-    reinterpret_cast<CCatapult *>(this)->DtorBody();
+    this->CRomanCatapult::~CRomanCatapult();
 }
 
 /* 0x464580 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C210 (the Roman kind's constant). */
@@ -30,7 +30,7 @@ uint32_t CRomanCatapult::ReturnKindWord()
    helper 0x4646F0, called by address. */
 void *CRomanCatapult::DeletingDestructor(uint32_t flags)
 {
-    DtorBody();
+    this->CRomanCatapult::~CRomanCatapult();
     if (flags & 1u)
         FreeBlock(this);
     return this;
@@ -47,7 +47,7 @@ void CRomanCatapult::FreeBlock(void *block)
    runs on this, then ' ' 1 ' '. */
 void CRomanCatapult::Dump(msvc6::OStream &os)
 {
-    reinterpret_cast<CCatapult *>(this)->Dump(os);
+    CCatapult::Dump(os);
     os << ' ' << 1u << ' ';
 }
 
@@ -87,15 +87,11 @@ void CC_CDECL S4R_CRomanCatapult_FreeBlock_4646F0(void *block)
 
 namespace game::simulation {
 
-/* 0x464530 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The catapult constructor 0x463700 runs first
-   on this (called by address); then the vtables are stored as the original does. */
-CRomanCatapult *CRomanCatapult::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                  uint32_t finished)
+/* 0x464530 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor for a new object: CCatapult's
+   constructor, then the kind's tables. */
+CRomanCatapult::CRomanCatapult(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
+    : CCatapult(x, y, player, id, type, heading, finished)
 {
-    reinterpret_cast<CCatapult *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9E5Cu);
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005C9E44u);
-    return this;
 }
 
 } /* namespace game::simulation */
@@ -103,7 +99,7 @@ CRomanCatapult *CRomanCatapult::Construct(int32_t x, uint32_t y, uint32_t player
 game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_Construct(game::simulation::CRomanCatapult *self, int32_t x, uint32_t y,
                                  uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(x, y, player, id, type, heading, finished);
+    new (self) game::simulation::CRomanCatapult(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }
@@ -111,26 +107,24 @@ game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_Construct(game:
 /* 0x4645C0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Roman kind. CCatapult::ConstructForLoad
    (0x463850) runs first; its unwind action is the base body CCatapult::DtorBody (0x463830). Then the kind's vtable, the mixin's
    vtable, and the version (must be 1; else the invalid-map exception). */
-game::simulation::CRomanCatapult *game::simulation::CRomanCatapult::ConstructForLoad(msvc6::IStream &stream)
+game::simulation::CRomanCatapult::CRomanCatapult(msvc6::IStream &stream) : CCatapult(stream)
 {
-    CCatapult *base = reinterpret_cast<CCatapult *>(this);
-    base->ConstructForLoad(stream);
-
-    msvc6::UnwindGuard onThrow([base] { base->DtorBody(); });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9E5Cu);
-    base->mixin.vtbl = reinterpret_cast<void *>(0x005C9E44u);
-
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    onThrow.Dismiss();
-    return this;
 }
 
 game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_ConstructForLoad(game::simulation::CRomanCatapult *self, void *stream)
 {
-    game::simulation::CRomanCatapult *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::simulation::CRomanCatapult *result = new (self) game::simulation::CRomanCatapult(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
+
+namespace game::simulation {
+
+int CRomanCatapult::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
+void CRomanCatapult::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+
+} /* namespace game::simulation */

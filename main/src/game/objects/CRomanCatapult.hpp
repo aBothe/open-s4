@@ -9,18 +9,26 @@
 
 namespace msvc6 { class IStream; class OStream; }
 
+#include "game/objects/CCatapult.hpp"
 namespace game::simulation {
 
-class CRomanCatapult {
+class CRomanCatapult final : public CCatapult {
 public:
+    /* The constructors, 0x464530 and 0x4645C0: the base constructor, then the kind's vtable 0x5C9E5C (and the mixin's
+       0x5C9E44); the destructor is the base's. */
+    CRomanCatapult(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
+    explicit CRomanCatapult(msvc6::IStream &stream);
+    static void operator delete(void *block) { FreeBlock(block); }
+
+    /* what this kind changes of the base's table */
+    int SaveClassId() override;                                   /* 0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1 */
+
     /* 0x4645C0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CCatapult::ConstructForLoad (0x463850)
        runs first; then the kind's vtable 0x5C9E5C at +0x00, the mixin vtable 0x5C9E44 at the mixin (+0xB0), and the version (must be 1). */
-    CRomanCatapult *ConstructForLoad(msvc6::IStream &stream);
     /* 0x464530 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The catapult
        constructor 0x463700 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the kind's
        vtable 0x005C9E5C goes to +0 and the mixin vtable 0x005C9E44 to +0xB0. */
-    CRomanCatapult *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                  uint32_t finished);
     /* 0x4645B0 (thiscall, no arguments; ret 0): the Roman body. A jump to CCatapult::DtorBody (0x463830) with the same this. */
     void DtorBody();
     /* 0x464580 (thiscall, no arguments; ret 0): returns the dword at 0x62C210, a constant of the Roman kind (the name is a guess) */

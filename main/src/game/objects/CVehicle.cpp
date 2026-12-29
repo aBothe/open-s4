@@ -19,6 +19,9 @@
 #include "game/CPlayerManager.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CShip.hpp"
+#include "game/objects/CCart.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/tasks/ReleaseObjectTasks.hpp"
 #include "game/tasks/CEntityTask.hpp"
 #include "game/CGameClock.hpp"
 #include "game/map/SpiralSearch.hpp"
@@ -59,7 +62,6 @@ namespace game::simulation {
 #define VEHICLE_EVENT_SEND_SLOT 4
 /* the CVehicle vtable, the list erase (ecx = list, two stack arguments: the out iterator and the node; ret 8), the
    MovingEntity base destructor (0x479CD0) and the layout of the list and buffer fields of the destructor */
-#define VEHICLE_VTBL                ((void *)0x005CA9ACu)
 #define VEHICLE_LIST_ERASE_ADDR     0x00420500u
 #define VEHICLE_BASE_DESTRUCT_ADDR  0x00479CD0u
 /* the health getter's virtual slot (0x28 / 4) */
@@ -161,8 +163,6 @@ void CVehicle::AdvanceMotion()
    erase is 0x420500 per node, from the head's successor on; the next node is read before the erase, as the original. */
 void game::simulation::CVehicle::DestroyBase()
 {
-    *(void **)this = VEHICLE_VTBL;
-
     void **sentinel = reinterpret_cast<void **>(idList.sentinel);
     void **node = (void **)sentinel[0];
     while (node != sentinel) {
@@ -1400,13 +1400,8 @@ uint8_t CC_THISCALL S4R_CVehicle_QueueWalkTasks(game::simulation::CVehicle *self
    is never true, so it is not ported.
    Not reproduced: the byte at +0x88 (the list's allocator slot, which nothing reads) is copied from an uninitialised stack
    byte in the original; the port leaves it. */
-game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream &stream)
+void game::simulation::CVehicle::InitialiseLoaded(msvc6::IStream &stream)
 {
-
-    /* state 0: MovingEntity::Read done; the unwind action is MovingEntity::Destruct (0x479CD0) */
-    MovingEntity::Read(&stream);
-    msvc6::UnwindGuard onBaseThrow([this] { MovingEntity::Destruct(); });
-
     /* state 1: the record list is empty; the unwind action frees its block (0x46AC80) */
     tasks.first = nullptr;
     tasks.last = nullptr;
@@ -1423,8 +1418,6 @@ game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream 
     msvc6::UnwindGuard onListThrow([this] {
         reinterpret_cast<msvc6::List<uint32_t> *>(&idList)->Destroy();
     });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CA9ACu));
-
     uint32_t version = 0;
     stream >> &version;
     if (version >= 1) {
@@ -1492,16 +1485,75 @@ game::simulation::CVehicle *game::simulation::CVehicle::LoadBase(msvc6::IStream 
 
     onListThrow.Dismiss();
     onTasksThrow.Dismiss();
+}
+
+/* state 0 of the original's frame: MovingEntity::Read is done, and its unwind action is MovingEntity::Destruct (0x479CD0) */
+game::simulation::CVehicle::CVehicle(msvc6::IStream &stream) : MovingEntity(stream)
+{
+    msvc6::UnwindGuard onBaseThrow([this] { MovingEntity::Destruct(); });
+    InitialiseLoaded(stream);
     onBaseThrow.Dismiss();
-    return this;
 }
 
 /* 0x469300 (thiscall, one argument: the stream; ret 4; returns this) as a hook entry */
 game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_LoadBase(game::simulation::CVehicle *self, msvc6::IStream *stream)
 {
-    game::simulation::CVehicle *const result = self->LoadBase(*stream);
+    /* a base constructor: the derived constructors are C++ now, so only the hook reaches this; it keeps the binary's vtable */
+    self->MovingEntity::Read(stream);
+    msvc6::UnwindGuard onBaseThrow([self] { self->MovingEntity::Destruct(); });
+    self->InitialiseLoaded(*stream);
+    self->StoreExeVtable(0x005CA9ACu);
+    onBaseThrow.Dismiss();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
 }
 
 
+
+namespace game::simulation {
+
+CVehicle::~CVehicle() { DestroyBase(); }
+
+void CVehicle::WriteSaveRecord(msvc6::OStream &stream) { CVehicle::Write(stream); }
+void CVehicle::ClearSelectionMarks() { SetTypeRecordAndRegister(); }
+void CVehicle::EntitySlot4() { game::tasks::ReleaseObjectTasks(this); }
+void CVehicle::ApplyDamage(int amount) { TakeDamage(amount); }
+/* 0x46AA40 was rebuilt as a member of the cart (NotifyObjectReleased); it uses the fields of CVehicle only */
+void CVehicle::EntitySlot16(int value) { reinterpret_cast<CCart *>(this)->NotifyObjectReleased(static_cast<uint32_t>(value)); }
+void CVehicle::RegisterCellIfFlagged() { RegisterIfFlag25(); }
+uint32_t CVehicle::ReceiveEvent(void *event)
+{
+    reinterpret_cast<CBuilding *>(this)->PostEvent(static_cast<const game::tasks::CEntityEvent *>(event)); /* 0x471130 */
+    return 0;
+}
+unsigned CVehicle::EntitySlot21() { return GetFlags6E(); }
+unsigned CVehicle::EntitySlot23(int value) { return SetFlags6E(static_cast<unsigned>(value)); }
+unsigned CVehicle::EntitySlot24(int value) { return ClearFlags6E(static_cast<unsigned>(value)); }
+void CVehicle::VirtualLogicUpdate() { LogicUpdate(); }
+void CVehicle::VirtualDiscardEvents() { ClearEvents(); }
+/* 0x46A8F0 was rebuilt as CShip::HandleEvent; it uses the fields of CVehicle only */
+void CVehicle::VirtualHandleEvent(game::tasks::CEntityEvent *event) { reinterpret_cast<CShip *>(this)->CShip::HandleEvent(event); }
+void CVehicle::VirtualSetTaskList(game::tasks::EntityTaskList *list, int unused) { SetTaskList(list, unused); }
+bool CVehicle::VirtualTestKind() { return TestKindAndFlag2000000(); }
+void CVehicle::VirtualSlot30(uint32_t first, uint32_t second) { NoOpSlot30(first, second); }
+void CVehicle::VirtualSlot31(uint32_t argument) { NoOpSlot31(argument); }
+uint32_t CVehicle::VirtualSlot32(uint32_t argument) { NoOpSlot32(argument); return 0; }
+void CVehicle::VirtualSlot33(uint32_t first, uint32_t second) { NoOpSlot33(first, second); }
+void CVehicle::VirtualSlot34(uint32_t first, uint32_t second) { NoOpSlot34(first, second); }
+uint32_t CVehicle::VirtualSlot35(uint32_t first, uint32_t second) { return static_cast<uint32_t>(GetPositionPacked(first, second)); }
+void CVehicle::VirtualStepWalk() { StepWalk(); }
+void CVehicle::VirtualSlot37(uint32_t argument) { NoOpSlot37(argument); }
+void CVehicle::VirtualAddByte6B(uint32_t amount) { AddByte6B(amount); }
+void CVehicle::VirtualRelinkRoleAndNotify() { RelinkRoleAndNotify(); }
+void CVehicle::VirtualAppendOwnIdNode(uint32_t argument) { AppendOwnIdNode(argument); }
+void CVehicle::VirtualNotifyListSlot20(uint32_t argument) { NotifyListSlot20(argument); }
+void CVehicle::VirtualSetField14Bit2000() { SetField14Bit2000(); }
+void CVehicle::VirtualClearField14Bit2000() { ClearField14Bit2000(); }
+void CVehicle::VirtualSlot45(uint32_t) {} /* 0x45FA20: only the return */
+void CVehicle::VirtualDrawSprite() { DrawSprite(); }
+void CVehicle::VirtualSlot48(uint32_t) {} /* 0x45FA30: only the return */
+uint32_t CVehicle::VirtualHasByte6B() { return HasByte6B(); }
+uint32_t CVehicle::VirtualReadByte6B() { return ReadByte6B(); }
+uint32_t CVehicle::VirtualSlot53() { DecrementByte6B(); return 0; }
+
+} /* namespace game::simulation */

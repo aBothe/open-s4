@@ -13,16 +13,28 @@
 
 namespace game::simulation {
 
-class CTransportShip : public CShip {
+class CTransportShip final : public CShip {
 public:
+    /* The constructors, 0x467E40 and 0x467F50; the destructor body (0x467F00) is only the ship's. */
+    CTransportShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
+    explicit CTransportShip(msvc6::IStream &stream);
+    static void operator delete(void *block); /* 0x468510: the pool */
+
+    /* The virtual table 0x5CA698: what it changes of CShip's. */
+    int SaveClassId() override;                                   /* 0: 0x467ED0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x4682C0 */
+    DrawRecord *UpdateImage() override;                            /* 5: 0x468E20 */
+    void VirtualHandleEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x468CF0 */
+    void VirtualStepWalk() override;                               /* 36: 0x468C00 */
+    void VirtualSlot37(uint32_t argument) override;                /* 37: 0x468D60 */
+    void VirtualApplyCurrentRecord() override;                     /* 47: 0x468D40 */
+
     /* the dword at 0x62C30C: the transport ship's type id, returned by the slot 0 getter (0x467ED0); the name is a guess */
     static uint32_t &Global62C30C() { return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::transportShip); }
     /* 0x467E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the transport ship constructor. The ship
        constructor 0x467400 (CShip, not rebuilt; called by address) runs first with the seven arguments. Then the ship's kind
        byte (CVehicle::kindByte) goes to kindByteBC, the flags and the cargo keys and counts are zeroed, and
        the vtable 0x5CA698 goes to +0. */
-    CTransportShip *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                              uint32_t finished);
 
     /* 0x468E20 (thiscall, no arguments; ret 0): virtual slot 5 of CTransportShip 0x5CA698. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x400 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
@@ -30,7 +42,6 @@ public:
     DrawRecord *StepAndDraw();
 
     /* 0x467F10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. See CTransportShip.cpp */
-    CTransportShip *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x467ED0 (thiscall, no arguments; ret 0; CTransportShip vtable slot 0): returns the dword of the global 0x62C30C. The
        global is unnamed; the name is a guess, as for CCart::ReadGlobal62C114. */

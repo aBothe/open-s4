@@ -1,8 +1,8 @@
 /* game/objects/CastEntity.hpp - the runtime cast of a shared object from IEntity.
  *
  * The exe casts with __RTDynamicCast (0x5B03B0). That reads the type data in front of the vtable, which the rebuilt classes
- * do not have: the deco objects (IDecoObject and its six subclasses) are answered here by their class id, everything else
- * still has the exe's vtable and goes to the exe's cast.
+ * do not have: the deco objects (IDecoObject and its six subclasses) and the vehicles (CVehicle and its subclasses) are
+ * answered here by their class id, everything else still has the exe's vtable and goes to the exe's cast.
  */
 #ifndef S4R_GAME_OBJECTS_CASTENTITY_HPP
 #define S4R_GAME_OBJECTS_CASTENTITY_HPP
@@ -14,17 +14,57 @@
 
 namespace game::simulation {
 
+/* whether the class id is one of the vehicle classes rebuilt as C++ classes (the manakopter is not one of them) */
+inline bool IsVehicleClassId(int classId)
+{
+    using Ids = game::persistence::PersistentClassIds;
+    return classId == Ids::cart || classId == Ids::romanCatapult || classId == Ids::vikingCatapult || classId == Ids::mayaCatapult
+           || classId == Ids::trojanCatapult || classId == Ids::ferryShip || classId == Ids::transportShip || classId == Ids::warShip
+           || classId == Ids::romanWarShip || classId == Ids::mayaWarShip || classId == Ids::vikingWarShip
+           || classId == Ids::trojanWarShip;
+}
+
+/* whether two type descriptors are the same one. Not inlined: a chain of comparisons with descriptor addresses is otherwise
+   compiled into range checks against neighbouring values, which tools/independence.py counts as further exe constants */
+__attribute__((noinline)) inline bool IsSameType(const void *type, const void *other) { return type == other; }
+
+/* the vehicle of the class id as the class of the type descriptor toType; null when it is not one */
+inline void *CastVehicle(void *object, int classId, const void *toType)
+{
+    using Ids = game::persistence::PersistentClassIds;
+    const bool cart = classId == Ids::cart;
+    const bool catapult = classId == Ids::romanCatapult || classId == Ids::vikingCatapult || classId == Ids::mayaCatapult
+                          || classId == Ids::trojanCatapult;
+    if (IsSameType(toType, game::RttiTypes::IAnimatedEntity()) || IsSameType(toType, game::RttiTypes::IMovingEntity())
+        || IsSameType(toType, game::RttiTypes::CVehicle()))
+        return object;
+    if (IsSameType(toType, game::RttiTypes::CWheeler()))
+        return (cart || catapult) ? object : nullptr;
+    if (IsSameType(toType, game::RttiTypes::CCart()))
+        return cart ? object : nullptr;
+    if (IsSameType(toType, game::RttiTypes::CCatapult()))
+        return catapult ? object : nullptr;
+    if (IsSameType(toType, game::RttiTypes::CFerryShip()))
+        return classId == Ids::ferryShip ? object : nullptr;
+    return nullptr;
+}
+
 /* object cast from IEntity to the class of the type descriptor toType; null when it is not one or object is null */
 inline void *CastEntity(void *object, const void *toType)
 {
     ObjectBase *const base = static_cast<ObjectBase *>(object);
-    if (base != nullptr && base->kind == ObjectKind::DecoObject) {
-        if (toType == game::RttiTypes::IAnimatedEntity())
+    if (base == nullptr)
+        return nullptr;
+    if (base->kind == ObjectKind::DecoObject) {
+        if (IsSameType(toType, game::RttiTypes::IAnimatedEntity()))
             return object;
-        if (toType == game::RttiTypes::CPlant() && base->SaveClassId() == game::persistence::PersistentClassIds::plant)
+        if (IsSameType(toType, game::RttiTypes::CPlant()) && base->SaveClassId() == game::persistence::PersistentClassIds::plant)
             return object;
         return nullptr;
     }
+    const int classId = base->SaveClassId();
+    if (IsVehicleClassId(classId))
+        return CastVehicle(object, classId, toType);
     return msvc6::RTDynamicCast(object, 0, game::RttiTypes::IEntity(), toType, 0);
 }
 

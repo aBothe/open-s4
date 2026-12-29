@@ -30,6 +30,7 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CSettlers.hpp"
+#include "game/objects/CastEntity.hpp"
 
 namespace game::script {
 
@@ -39,12 +40,6 @@ namespace {
 SLuaHolder *CurrentLuaHolder()
 {
     return CGameScriptManager::OfGameRun()->lua;
-}
-
-/* the ferry ship type descriptor (0x62A028; the cast target of the command) */
-const void *FerryType()
-{
-    return reinterpret_cast<const void *>(0x0062A028u);
 }
 
 /* the vehicle of the id: the object of the id when its id is at most the last id and its kind byte is 2 or 4, else null */
@@ -76,7 +71,7 @@ void CC_CDECL S4R_LuaAddSettlersToFerry(void)
     const int32_t total = count < 1 ? 1 : count;
 
     game::simulation::ObjectBase *vehicle = VehicleOfId(static_cast<uint32_t>(objectId));
-    const void *ferry = msvc6::RTDynamicCast(vehicle, 0, game::RttiTypes::CVehicle(), FerryType(), 0);
+    const void *ferry = game::simulation::CastEntity(vehicle, game::RttiTypes::CFerryShip());
     if (ferry == nullptr) {
         return;
     }

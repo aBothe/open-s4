@@ -79,16 +79,18 @@ uint32_t CC_THISCALL S4R_CFerryShip_TypeId(game::simulation::CFerryShip *self)
    +0xB4, +0xB8 and +0xBC are cleared, and the ship base destructor 0x467500 runs at the end. The offsets are used raw because the
    ship's own fields are not decoded yet. */
 namespace game::simulation {
-void CFerryShip::BaseDestructor()
+CFerryShip::~CFerryShip()
 {
     using FreeFn = void(CC_CDECL *)(void *);
-    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
-    *reinterpret_cast<uintptr_t *>(base) = static_cast<uintptr_t>(0x005CA328u);
     reinterpret_cast<FreeFn>(s4r_slot_crt_free)(entries.first);
     entries.first = nullptr;
     entries.last = nullptr;
     entries.end = nullptr;
-    S4R_CShip_Dtor(this); /* 0x467500: the CShip destructor body */
+}
+
+void CFerryShip::BaseDestructor()
+{
+    this->CFerryShip::~CFerryShip();
 }
 }
 
@@ -102,11 +104,16 @@ void CC_THISCALL S4R_CFerryShip_BaseDestructor(game::simulation::CFerryShip *sel
 namespace game::simulation {
 CFerryShip *CFerryShip::DeletingDestructor(uint32_t flags)
 {
-    BaseDestructor();
+    this->CFerryShip::~CFerryShip();
     if (flags & 1u) {
-        S4R_BlockPool_FreeShipPool_4653A0(this);
+        CFerryShip::operator delete(this);
     }
     return this;
+}
+
+void CFerryShip::operator delete(void *block)
+{
+    S4R_BlockPool_FreeShipPool_4653A0(block);
 }
 }
 
@@ -502,9 +509,8 @@ namespace {
 /* the original's RTTI cast (__RTDynamicCast, cdecl, 0x5B03B0): the object, the offset 0, the source type (IEntity, 0x626AD8),
    the target type (IMovingEntity, 0x626D00) and isReference 0 */
 using RtDynamicCastFn = void *(CC_CDECL *)(void *, long, const void *, const void *, int);
-/* the type descriptors of ReleaseUnmarkedEntries (0x466140): the vehicle cast from CVehicle to CWheeler, the settler cast from
-   CSettler to CSettler */
-const uintptr_t kTypeCWheeler = 0x0062C1B0u;
+/* the type descriptors of ReleaseUnmarkedEntries (0x466140): the settler cast from CSettler to CSettler (the vehicle cast to
+   CWheeler is CastEntity) */
 const uintptr_t kTypeCSettler = 0x0062A048u;
 /* the dword per object key (indexed by the key itself, 4 bytes each) that ApplyEntries reads */
 /* ReportSubkindCounts: the report word (CFerryShip::ReportWord, index 0 to 11) that gets the count of an entry, by subkind - 4
@@ -534,8 +540,7 @@ bool game::simulation::CFerryShip::ObjectCheck(uint32_t id, int32_t cellA, int32
     ObjectBase *const vehicleIn = CObjectList::Instance()[id];
     ObjectBase *const vehicleCandidate =
         (vehicleIn != nullptr && (vehicleIn->kind == ObjectKind::Vehicle || vehicleIn->kind == ObjectKind::VehicleAlt)) ? vehicleIn : nullptr;
-    void *const wheeler = rtDynamicCast(vehicleCandidate, 0, game::RttiTypes::CVehicle(),
-                                        reinterpret_cast<const void *>(kTypeCWheeler), 0);
+    void *const wheeler = game::simulation::CastEntity(vehicleCandidate, game::RttiTypes::CWheeler());
     if (wheeler != nullptr) {
         game::tasks::CEntityEvent ev;
         ev.event = 0x19;
@@ -601,8 +606,7 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
         ObjectBase *const vehicleIn = CObjectList::Instance()[entry->objectId];
         ObjectBase *const vehicleCandidate =
             (vehicleIn != nullptr && (vehicleIn->kind == ObjectKind::Vehicle || vehicleIn->kind == ObjectKind::VehicleAlt)) ? vehicleIn : nullptr;
-        void *const wheeler = rtDynamicCast(vehicleCandidate, 0, game::RttiTypes::CVehicle(),
-                                            reinterpret_cast<const void *>(kTypeCWheeler), 0);
+        void *const wheeler = game::simulation::CastEntity(vehicleCandidate, game::RttiTypes::CWheeler());
 
         ObjectBase *const settlerIn = CObjectList::Instance()[entry->objectId];
         ObjectBase *const settlerCandidate =
@@ -980,8 +984,7 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
     ObjectBase *const listed = CObjectList::Instance()[id];
     ObjectBase *const vehicleCandidate =
         (listed != nullptr && (listed->kind == ObjectKind::Vehicle || listed->kind == ObjectKind::VehicleAlt)) ? listed : nullptr;
-    void *const vehicle = rtDynamicCast(vehicleCandidate, 0, game::RttiTypes::CVehicle(),
-                                        reinterpret_cast<const void *>(kTypeCWheeler), 0);
+    void *const vehicle = game::simulation::CastEntity(vehicleCandidate, game::RttiTypes::CWheeler());
     ObjectBase *const settlerCandidate = (listed != nullptr && listed->kind == ObjectKind::Settler) ? listed : nullptr;
     void *const settler = rtDynamicCast(settlerCandidate, 0, reinterpret_cast<const void *>(kTypeCSettler),
                                         reinterpret_cast<const void *>(kTypeCSettler), 0);
@@ -1077,10 +1080,10 @@ int32_t CC_THISCALL S4R_CFerryShip_TryTakeObject(game::simulation::CFerryShip *s
 namespace game::simulation {
 
 /* 0x464E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, see CFerryShip.hpp */
-CFerryShip *CFerryShip::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                                  uint32_t finished)
+CFerryShip::CFerryShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
+                       uint32_t finished)
+    : CShip(x, static_cast<int32_t>(y), player, id, type, static_cast<int32_t>(heading), finished)
 {
-    CShip::Construct(x, y, player, id, type, heading, finished);
     searchIndexA8 = 10;
     limitAC = 50;
     entries.alloc = static_cast<uint8_t>(finished);
@@ -1092,8 +1095,6 @@ CFerryShip *CFerryShip::Construct(int32_t x, uint32_t y, uint32_t player, uint32
     dwordC8 = 0xF;
     pendingState = 0;
     lastKindByte = kindByte;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA328u);
-    return this;
 }
 
 namespace {
@@ -1110,10 +1111,9 @@ uint8_t ReadLowByteOfShort(msvc6::IStream &stream)
 
 /* 0x464F50 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see CFerryShip.hpp. The entry
    records are 24 bytes and are read in the order of FerryEntry's dump: subkind, count, object id, packed, marked, kind, flag. */
-CFerryShip *CFerryShip::ConstructForLoad(msvc6::IStream &stream)
+CFerryShip::CFerryShip(msvc6::IStream &stream) : CShip(stream)
 {
-    CShip::ConstructForLoad(stream);
-    msvc6::UnwindGuard onShip([this] { S4R_CShip_Dtor(this); }); /* state 0: the ship destructor body */
+    /* state 0 of the original's frame, the ship destructor body, is C++'s cleanup of the base */
     searchIndexA8 = 10;
     limitAC = 50;
     const uint8_t allocByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&stream));
@@ -1125,7 +1125,6 @@ CFerryShip *CFerryShip::ConstructForLoad(msvc6::IStream &stream)
         entries.end = nullptr;
     });
     dwordC8 = 0xF;
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA328u);
 
     unsigned version = 0;
     stream >> &version;
@@ -1165,8 +1164,6 @@ CFerryShip *CFerryShip::ConstructForLoad(msvc6::IStream &stream)
         entries.PushBack(record);
     }
     onEntries.Dismiss();
-    onShip.Dismiss();
-    return this;
 }
 
 /* 0x466D10 (thiscall, one argument: the key; ret 4; returns bool): HasEntryWithKey */
@@ -1186,14 +1183,14 @@ game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulat
                                                                    uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
                                                                    uint32_t finished)
 {
-    self->Construct(x, y, player, id, type, heading, finished);
+    new (self) game::simulation::CFerryShip(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }
 
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_ConstructForLoad(game::simulation::CFerryShip *self, void *stream)
 {
-    game::simulation::CFerryShip *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::simulation::CFerryShip *result = new (self) game::simulation::CFerryShip(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -1204,3 +1201,20 @@ bool CC_THISCALL S4R_CFerryShip_HasEntryWithKey(game::simulation::CFerryShip *se
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return found;
 }
+
+namespace game::simulation {
+
+int CFerryShip::SaveClassId() { return static_cast<int>(TypeId()); }
+void CFerryShip::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CFerryShip::EntitySlot4() { ApplyEntries(); }
+DrawRecord *CFerryShip::UpdateImage() { return CFerryShip::StepAndDraw(); }
+void CFerryShip::VirtualSlot31(uint32_t argument) { EraseEntry(argument); }
+uint32_t CFerryShip::VirtualSlot32(uint32_t argument) { return MarkEntry(argument); }
+uint32_t CFerryShip::VirtualSlot35(uint32_t first, uint32_t second) { return PickNearbyCell(first, second); }
+void CFerryShip::VirtualStepWalk() { StepWalkerAndEntries(); }
+void CFerryShip::VirtualSlot37(uint32_t argument) { ReportSubkindCounts(argument); }
+void CFerryShip::VirtualSlot38() { ProcessEntries(); }
+void CFerryShip::VirtualSlot45(uint32_t argument) { ReportFlaggedEntries(reinterpret_cast<void *>(static_cast<uintptr_t>(argument))); }
+void CFerryShip::VirtualSlot48(uint32_t argument) { NotifyUnflagged(argument); }
+
+} /* namespace game::simulation */

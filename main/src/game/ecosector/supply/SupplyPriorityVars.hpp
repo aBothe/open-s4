@@ -51,8 +51,13 @@ struct SupplyPriorityVars {
     static const CSupplyPriorityVar &WaterMeadmakerhut() { return At(SupplyPriorityVariable::WaterMeadmakerhut); }
     static const CSupplyPriorityVar &WaterTequilamakehut() { return At(SupplyPriorityVariable::WaterTequilamakehut); }
 
+    /* the once-guard bits of the eight destructors that reset the variables at exit (startup/InitialiserList.inc); bit 0x01 is
+       the first (the exe's byte at 0x7793E8, its initial value 0) */
+    static uint8_t &DestructionFlags() { return destructionFlags_; }
+
 private:
     static_assert(sizeof(CSupplyPriorityVar) == 0x20, "CSupplyPriorityVar is 0x20 bytes");
+    static inline uint8_t destructionFlags_ = 0;
     alignas(4) static inline uint8_t storage_[sizeof(CSupplyPriorityVar) *
                                              static_cast<uint32_t>(SupplyPriorityVariable::Count)] = {};
 };

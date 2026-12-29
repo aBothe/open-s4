@@ -14,7 +14,7 @@
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "msvc6.h"
 #include "game/objects/DrawRecord.hpp"
-#include "game/objects/CVehicle.hpp"
+#include "game/objects/CWheeler.hpp"
 #include "game/garrison/CGarrisonSlot.hpp"
 #include "game/garrison/CGarrisonPlan.hpp"
 #include "game/objects/CartGoodsSlot.hpp"
@@ -26,8 +26,39 @@ class OStream;
 
 namespace game::simulation {
 
-class CCart : public CVehicle {
+class CCart final : public CWheeler {
 public:
+    /* The constructors, 0x45F860 (a new cart) and 0x45FD40 (the load), and the destructor, 0x45FA90. */
+    CCart(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
+    explicit CCart(msvc6::IStream &stream);
+    ~CCart() override;
+    static void operator delete(void *block); /* the ship pool */
+
+    /* The virtual table 0x5C9B78: what it changes of CWheeler's, then slot 57. */
+    int SaveClassId() override;                                    /* 0: 0x45FA50 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x460280 */
+    void EntitySlot4() override;                                   /* 4: 0x462970 */
+    DrawRecord *UpdateImage() override;                            /* 5: 0x460C30 */
+    void ApplyDamage(int amount) override;                         /* 8: 0x461220 */
+    void EntitySlot16(int id) override;                            /* 16: 0x461FF0 */
+    void VirtualHandleEvent(game::tasks::CEntityEvent *event) override; /* 27: 0x4611C0 */
+    bool VirtualTestKind() override;                               /* 29: 0x462C50 */
+    void VirtualSlot30(uint32_t first, uint32_t second) override;  /* 30: 0x462480 */
+    void VirtualSlot31(uint32_t argument) override;                /* 31: 0x462010 */
+    uint32_t VirtualSlot32(uint32_t argument) override;            /* 32: 0x461DF0 */
+    void VirtualSlot33(uint32_t first, uint32_t second) override;  /* 33: 0x4624E0 */
+    void VirtualSlot34(uint32_t first, uint32_t second) override;  /* 34: 0x462560 */
+    uint32_t VirtualSlot35(uint32_t first, uint32_t second) override; /* 35: 0x45FBD0 */
+    void VirtualStepWalk() override;                               /* 36: 0x460DF0 */
+    void VirtualSlot37(uint32_t argument) override;                /* 37: 0x460EE0 */
+    void VirtualRelinkRoleAndNotify() override;                    /* 40: 0x4629D0 */
+    void VirtualSetField14Bit2000() override;                      /* 43: 0x462B60 */
+    void VirtualClearField14Bit2000() override;                    /* 44: 0x462C00 */
+    void VirtualDrawSprite() override;                             /* 46: 0x460D70 */
+    void VirtualApplyCurrentRecord() override;                     /* 47: 0x460A30 */
+    void VirtualSlot55(uint32_t argument) override;                /* 55: 0x462C20 */
+    virtual uint32_t VirtualSearchFreeCellSecondRing(uint32_t first, uint32_t second); /* 57: 0x45FC90 */
+
     /* the number of goods slots and the most goods one slot holds */
     static constexpr unsigned kGoodsSlotCount = 6;
     static constexpr int kGoodsSlotCapacity = 8;
@@ -414,18 +445,13 @@ public:
     /* 0x45FD40 (thiscall, one argument: the stream; ret 4; returns this): the cart from a save. The wheeler loader
        (CWheeler::ConstructForLoad) runs first, then the two garrison lists are made empty and the vtable 0x5C9B78 is set. The
        version must be 1 or 2, otherwise the entity-version error throws; version 2 adds flag13D. UpdateStateFlags runs last. */
-    CCart *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x45F860 (thiscall, seven stack arguments: the id, y, player, vehicleId, the creation id, heading, allocatorByte; ret 0x1C; returns this): the
        constructor of a new cart: the wheeled base (CWheeler::ConstructCreated, the kind 5 for the creation id 0x406), the garrison lists
        with the allocator byte allocatorByte, the fields, the vtable 0x5C9B78, sectorMatchD5, the goods slots, UpdateStateFlags and, for 0x406, the
        starting garrison (CCart_ConstructCreated.cpp) */
-    CCart *ConstructCreated(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
 
     /* the fields, by the original's offsets; the CVehicle part is inherited (size 0xA4, with heading at +0x44 and the flags word at +0x6E) */
-    uint32_t packedA4;       /* +0xA4: the packed position of the object HandleObjectReached went to */
-    uint32_t objectIdA8;     /* +0xA8: an object id, set by SetValueA8 (slot 17), cleared once it is served */
-    uint8_t  padAC[0xB0 - 0xAC];
     game::garrison::CGarrisonSlotList garrisonSlots; /* +0xB0: the slots (alloc byte, first +0xB4, last +0xB8, end +0xBC) */
     game::garrison::CGarrisonPlanList garrisonPlans; /* +0xC0: the plans (first +0xC4, last +0xC8, end +0xCC) */
     uint8_t  counterD0;      /* +0xD0: incremented by 0x461DF0 when HasGarrisonSlotKind2F holds (a guess) */

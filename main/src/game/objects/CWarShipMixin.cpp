@@ -107,3 +107,16 @@ void CC_THISCALL S4R_CWarShipMixin_Slot4(game::simulation::CWarShipMixin *self, 
     self->Slot4(unusedA);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
+
+namespace game::simulation {
+
+uint32_t CWarShipMixin::VirtualSlot1(ObjectBase *settler) { return Slot1(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(settler))); }
+uint32_t CWarShipMixin::VirtualSlot2(ObjectBase *settler) { return Slot2(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(settler))); }
+uint32_t CWarShipMixin::VirtualSlot3(ObjectBase *settler, uint32_t targetId, uint32_t engageMode)
+{
+    Slot3(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(settler)), targetId, engageMode);
+    return 0;
+}
+void CWarShipMixin::VirtualSlot4(ObjectBase *settler) { Slot4(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(settler))); }
+
+} /* namespace game::simulation */

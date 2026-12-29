@@ -16,14 +16,32 @@ namespace msvc6 { class OStream; }
 
 namespace game::simulation {
 
-class CFerryShip : public CShip {
+class CFerryShip final : public CShip {
 public:
+    /* The constructors, 0x464E40 and 0x464F50; the destructor body is 0x464F00 (the entry block; then the ship's). */
+    CFerryShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished);
+    explicit CFerryShip(msvc6::IStream &stream);
+    ~CFerryShip() override;
+    static void operator delete(void *block); /* 0x4653A0: the pool */
+
+    /* The virtual table 0x5CA328: what it changes of CShip's. */
+    int SaveClassId() override;                                   /* 0: 0x464EE0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override;        /* 1: 0x465110 */
+    void EntitySlot4() override;                                   /* 4: 0x465680 */
+    DrawRecord *UpdateImage() override;                            /* 5: 0x466E00 */
+    void VirtualSlot31(uint32_t argument) override;                /* 31: 0x465820 */
+    uint32_t VirtualSlot32(uint32_t argument) override;            /* 32: 0x4667B0 */
+    uint32_t VirtualSlot35(uint32_t first, uint32_t second) override; /* 35: 0x466B70 */
+    void VirtualStepWalk() override;                               /* 36: 0x4653E0 */
+    void VirtualSlot37(uint32_t argument) override;                /* 37: 0x466500 */
+    void VirtualSlot38() override;                                 /* 38: 0x4659C0 */
+    void VirtualSlot45(uint32_t argument) override;                /* 45: 0x466F70 */
+    void VirtualSlot48(uint32_t argument) override;                /* 48: 0x465990 */
+
     /* 0x464E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the ferry constructor. The ship constructor
        0x467400 (CShip, not rebuilt; called by address) runs first. Then searchIndexA8 = 10, limitAC = 50, the allocator byte of
        entries = the low byte of the seventh argument, the entry vector is empty, markedWeight and entryWeight are 0, the dword at +0xC8
        is 0xF, pendingState is 0, lastKindByte is the ship's kind byte (CVehicle::kindByte), and the vtable 0x5CA328 goes to +0. */
-    CFerryShip *Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                          uint32_t finished);
     /* 0x464F50 (thiscall, one argument: the stream; ret 4; returns this): the ferry's load constructor. The ship base load
        CShip::ConstructForLoad (0x467510) runs first; its unwind action (state 0) is the ship destructor body 0x467500. Then
        searchIndexA8 = 10, limitAC = 50, the entry vector is empty with its allocator byte set to the low byte of the stream
@@ -31,7 +49,6 @@ public:
        0x5CA328. Its unwind action (state 1) frees the entry block. Then the version (must be 1), markedWeight and entryWeight (ints),
        pendingState (the low byte of a 16-bit value), lastKindByte (int), and a count (the low byte of a 16-bit value) of entries, each read
        as subkind, count, object id, packed, marked (bool), kind and flag (bool) and appended. */
-    CFerryShip *ConstructForLoad(msvc6::IStream &stream);
     /* 0x466D10 (thiscall, one argument: the key; ret 4; returns bool): true when an entry has the key as its objectId (+0xC).
        The helper TryTakeObject uses it (the name is a guess). */
     bool HasEntryWithKey(uint32_t key);

@@ -106,6 +106,7 @@
 #include "game/simulation/NearestObject.hpp"
 #include "game/CGroupMgr.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/objects/CastEntity.hpp"
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
@@ -1748,12 +1749,11 @@ CC_THISCALL void S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t ga
    to 0x5C9B78. The original's copy loop of the plan list runs zero times (it compares a pointer with itself), so only its end
    store is kept: the plan list's last becomes its first. Each garrison slot gets the record destructor 0x463660 with flags 0, which
    frees nothing. The slot list is emptied and its block freed (operator delete 0x5AFEF6, called even when null); the plan list
-   block is freed the same way and its three pointers are zeroed; the slot list's three pointers are zeroed. Then CVehicle::DestroyBase
-   (0x469250) runs. The EH frame of the original (no catch block) is not reproduced. */
-void game::simulation::CCart::DestructorBody()
+   block is freed the same way and its three pointers are zeroed; the slot list's three pointers are zeroed. Then the base destructors run
+   (CVehicle::DestroyBase, 0x469250). The EH frame of the original (no catch block) is not reproduced. */
+game::simulation::CCart::~CCart()
 {
     using FreeFn = void(CC_CDECL *)(void *);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C9B78u));
     garrisonPlans.last = garrisonPlans.first;
 
     /* the original destroys each slot here (0x463660 with flag 0: nothing to do) */
@@ -1769,8 +1769,16 @@ void game::simulation::CCart::DestructorBody()
     garrisonSlots.first = nullptr;
     garrisonSlots.last = nullptr;
     garrisonSlots.end = nullptr;
+}
 
-    CVehicle::DestroyBase();
+void game::simulation::CCart::DestructorBody()
+{
+    this->CCart::~CCart();
+}
+
+void game::simulation::CCart::operator delete(void *block)
+{
+    util::BlockPool::FreeShipPool(block);
 }
 
 void CC_THISCALL S4R_CCart_DestructorBody(game::simulation::CCart *self)
@@ -1781,9 +1789,9 @@ void CC_THISCALL S4R_CCart_DestructorBody(game::simulation::CCart *self)
 
 game::simulation::CCart *game::simulation::CCart::DeletingDestructor(unsigned flags)
 {
-    DestructorBody();
+    this->CCart::~CCart();
     if (flags & 1u)
-        util::BlockPool::FreeShipPool(this);
+        CCart::operator delete(this);
     return this;
 }
 
@@ -2048,11 +2056,8 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CCart_StepAndDraw(game::simulation
     return record;
 }
 
-/* the RTTI cast of the original (__RTDynamicCast, 0x5B03B0, cdecl): the object, the offset 0, the source and the target type
-   descriptors, 0 (the same import as CGameRun.cpp's RTDynamicCast) */
-#define CART_RTDYNAMICCAST msvc6::RTDynamicCast
+/* the original casts with __RTDynamicCast (0x5B03B0); CastEntity does it for the rebuilt classes */
 static inline const void * CartTdNearestTo() { return reinterpret_cast<const void *>(0x0062A048u); } /* the target type of the first cast (not named yet) */
-static inline const void * CartTdCart() { return reinterpret_cast<const void *>(0x0062C1C8u); } /* CCart, the target type of CartOfVehicleId */
 
 /* 0x4B7B10 (cdecl, one id; plain ret; static): the vehicle or animal of the id (0x4B7AD0, CObjectList::VehicleWithField14Bit2000000),
    cast with __RTDynamicCast from CVehicle to CCart; null when the object is null or the cast fails */
@@ -2061,7 +2066,7 @@ game::simulation::CCart *game::simulation::CCart::CartOfVehicleId(uint32_t id)
     ObjectBase *const object = CObjectList::VehicleWithField14Bit2000000(id);
     if (object == nullptr)
         return nullptr;
-    return static_cast<CCart *>(CART_RTDYNAMICCAST(object, 0, game::RttiTypes::CVehicle(), CartTdCart(), 0));
+    return static_cast<CCart *>(game::simulation::CastEntity(object, game::RttiTypes::CCart()));
 }
 
 /* 0x4629D0 (thiscall, no arguments; ret 0; CCart vtable slot 40): see the header. The name is a guess. */
@@ -2074,7 +2079,7 @@ void game::simulation::CCart::Slot40()
 
     bool linked = false;
     if (nearest != nullptr) {
-        void *first = CART_RTDYNAMICCAST(nearest, 0, game::RttiTypes::IMovingEntity(), CartTdNearestTo(), 0);
+        void *first = game::simulation::CastEntity(nearest, CartTdNearestTo());
         if (first != nullptr) {
             void *inner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(first) + 0x64);
             /* the original casts to CDonkeyRole at run time; the classes have no runtime type data, so the role id is compared */
@@ -2202,7 +2207,7 @@ void DumpBool(msvc6::OStream &os, uint32_t value)
    The original's EH frame is not reproduced: no try block, and its one unwind action (0x460270) is a bare ret. */
 void CCart::Dump(msvc6::OStream &os)
 {
-    reinterpret_cast<CWheeler *>(this)->Write(os);
+    CWheeler::Write(os);
     DumpUnsigned(os, 2u);
     DumpInt(os, counterD0);
     DumpInt(os, counterD1);
@@ -2287,9 +2292,8 @@ bool CC_THISCALL S4R_CCart_RefillGarrisonFromCounters(game::simulation::CCart *s
 }
 
 /* 0x45FD40 (thiscall, one argument: the stream; ret 4; returns this): see CCart.hpp. */
-game::simulation::CCart *game::simulation::CCart::ConstructForLoad(msvc6::IStream &stream)
+game::simulation::CCart::CCart(msvc6::IStream &stream) : CWheeler(stream) /* 0x46DF80 */
 {
-    reinterpret_cast<CWheeler *>(this)->ConstructForLoad(stream); /* 0x46DF80 */
 
     /* the two lists are made empty. The original takes the allocator byte of each from the argument slot, which still
        holds the stream: its low byte. The same slot is the temporary of every 16-bit read below. */
@@ -2299,7 +2303,7 @@ game::simulation::CCart *game::simulation::CCart::ConstructForLoad(msvc6::IStrea
     garrisonPlans.Construct(&allocByte);
 
     /* the original's unwind actions from here: the plan list (0x462FC0), the slot list (0x462F90), then the vehicle base
-       (0x45FA80). The action of the loop state for the temporary slot (0x460270) is empty. */
+       (0x45FA80; C++ destroys the base itself). The action of the loop state for the temporary slot (0x460270) is empty. */
     msvc6::UnwindGuard onThrow([&] {
         msvc6::OperatorDelete(garrisonPlans.first);
         garrisonPlans.first = nullptr;
@@ -2309,9 +2313,7 @@ game::simulation::CCart *game::simulation::CCart::ConstructForLoad(msvc6::IStrea
         garrisonSlots.first = nullptr;
         garrisonSlots.last = nullptr;
         garrisonSlots.end = nullptr;
-        DestroyBase();
     });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9B78u);
 
     unsigned version = 0;
     stream >> (&version);
@@ -2401,12 +2403,11 @@ game::simulation::CCart *game::simulation::CCart::ConstructForLoad(msvc6::IStrea
 
     UpdateStateFlags(); /* 0x462B60 */
     onThrow.Dismiss();
-    return this;
 }
 
 game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructForLoad(game::simulation::CCart *self, msvc6::IStream *stream)
 {
-    game::simulation::CCart *const result = self->ConstructForLoad(*stream);
+    game::simulation::CCart *const result = new (self) game::simulation::CCart(*stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -2486,3 +2487,35 @@ void CC_THISCALL S4R_CCart_FillStartingGarrison(game::simulation::CCart *self)
     self->FillStartingGarrison();
     S4R_NO_TAIL_JUMP();
 }
+
+namespace game::simulation {
+
+int CCart::SaveClassId() { return static_cast<int>(ReadGlobal62C114()); }
+void CCart::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CCart::EntitySlot4() { ReleaseAndNotifyBuilding(); }
+DrawRecord *CCart::UpdateImage() { return CCart::StepAndDraw(); }
+void CCart::ApplyDamage(int amount) { TakeDamage(amount); }
+void CCart::EntitySlot16(int id) { ReleaseGarrisonSlotAndNotify(static_cast<uint32_t>(id)); }
+void CCart::VirtualHandleEvent(game::tasks::CEntityEvent *event) { HandleEvent(event); }
+bool CCart::VirtualTestKind() { return TestKindAndNoDirectDamage(); }
+void CCart::VirtualSlot30(uint32_t first, uint32_t second) { CreditGarrisonPlan(first, second); }
+void CCart::VirtualSlot31(uint32_t argument) { ReleaseGarrisonSlot(argument); }
+uint32_t CCart::VirtualSlot32(uint32_t argument)
+{
+    LockGarrisonSlot(argument);
+    return 0;
+}
+void CCart::VirtualSlot33(uint32_t first, uint32_t second) { AddGarrisonPlanRequest(first, second); }
+void CCart::VirtualSlot34(uint32_t first, uint32_t second) { TakeGarrisonPlanAmount(first, second); }
+uint32_t CCart::VirtualSlot35(uint32_t first, uint32_t second) { return SearchFreeCell(first, second); }
+void CCart::VirtualStepWalk() { Step(); }
+void CCart::VirtualSlot37(uint32_t argument) { Slot37(static_cast<uint8_t>(argument)); }
+void CCart::VirtualRelinkRoleAndNotify() { Slot40(); }
+void CCart::VirtualSetField14Bit2000() { UpdateStateFlags(); }
+void CCart::VirtualClearField14Bit2000() { ClearStateFlags(); }
+void CCart::VirtualDrawSprite() { DrawSprite(); }
+void CCart::VirtualApplyCurrentRecord() { ApplyCurrentRecord(); }
+void CCart::VirtualSlot55(uint32_t argument) { MoveTo(argument); }
+uint32_t CCart::VirtualSearchFreeCellSecondRing(uint32_t first, uint32_t second) { return SearchFreeCellSecondRing(first, second); }
+
+} /* namespace game::simulation */

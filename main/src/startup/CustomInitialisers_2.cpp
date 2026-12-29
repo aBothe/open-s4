@@ -4,6 +4,7 @@
 #include "game/simulation/CPileManager.hpp"
 #include "game/AlertSlots.hpp"
 #include "game/CPlayerManager.hpp"
+#include "io/OpenFileList.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "msvc6.h"
 #include "msvc6_ehvec.h"
@@ -71,42 +72,23 @@ void CC_CDECL Initialise_004CABC0()
 /* 0x4F0EF0: destroys the nine CPlayerInfo records at 0x7D19B0 once, guarded by bit 0 of the byte at 0x7D19A9 */
 void CC_CDECL Destroy_004F0EF0()
 {
-    if (!startup::FirstDestruction(0x007D19A9u, 1))
+    static uint8_t destroyed = 0; /* bit 0x01 of 0x7D19A9 */
+    if (!startup::FirstDestruction(reinterpret_cast<uintptr_t>(&destroyed), 1))
         return;
     startup::CallStandard(S4R_EhVectorDestructorIterator, ::game::CPlayerManager::Instance().players, 0x30u, 9,
                           reinterpret_cast<void (CC_THISCALL *)(void *)>(S4R_CPlayerInfo_Destroy));
 }
 
-/* 0x59EBF0 -> 0x59EC00: the three standard streams of the statically linked lex scanner (stdin, stdout, stderr; the
-   records at 0xA32ED8, 0x1C bytes each, then the count at 0xA32F40) */
+/* 0x59EBF0 -> 0x59EC00: the three standard streams of the statically linked lex scanner (stdin, stdout, stderr), the first
+   three entries of the open file list (0x24 bytes each; the list's count starts at 3) */
 void CC_CDECL Initialise_0059EBF0()
 {
-    const uint32_t streams = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(IAT_PTR(0x005C16A4u))); /* MSVCRT _iob */
-    GAME_VAR(uint32_t, 0x00A32ED8u) = streams;
-    GAME_VAR(uint32_t, 0x00A32EDCu) = reinterpret_cast<uintptr_t>("(stdin)");
-    GAME_VAR(uint32_t, 0x00A32EE0u) = reinterpret_cast<uintptr_t>("r");
-    GAME_VAR(uint32_t, 0x00A32EE4u) = 0xFFFFFF9Du;
-    GAME_VAR(uint32_t, 0x00A32EE8u) = reinterpret_cast<uintptr_t>("(internal)");
-    GAME_VAR(uint32_t, 0x00A32EECu) = 0;
-    GAME_VAR(uint32_t, 0x00A32EF0u) = 1;
-    GAME_VAR(uint32_t, 0x00A32EF4u) = 0;
-    GAME_VAR(uint32_t, 0x00A32EF8u) = 3;
-    GAME_VAR(uint32_t, 0x00A32EFCu) = streams + 0x20u;
-    GAME_VAR(uint32_t, 0x00A32F00u) = reinterpret_cast<uintptr_t>("(stdout)");
-    GAME_VAR(uint32_t, 0x00A32F04u) = reinterpret_cast<uintptr_t>("w");
-    GAME_VAR(uint32_t, 0x00A32F08u) = 0xFFFFFF9Du;
-    GAME_VAR(uint32_t, 0x00A32F0Cu) = reinterpret_cast<uintptr_t>("(internal)");
-    GAME_VAR(uint32_t, 0x00A32F10u) = 0;
-    GAME_VAR(uint32_t, 0x00A32F14u) = 2;
-    GAME_VAR(uint32_t, 0x00A32F18u) = 0;
-    GAME_VAR(uint32_t, 0x00A32F1Cu) = 3;
-    GAME_VAR(uint32_t, 0x00A32F20u) = streams + 0x40u;
-    GAME_VAR(uint32_t, 0x00A32F24u) = reinterpret_cast<uintptr_t>("(stderr)");
-    GAME_VAR(uint32_t, 0x00A32F28u) = reinterpret_cast<uintptr_t>("w");
-    GAME_VAR(uint32_t, 0x00A32F2Cu) = 0xFFFFFF9Du;
-    GAME_VAR(uint32_t, 0x00A32F30u) = reinterpret_cast<uintptr_t>("(internal)");
-    GAME_VAR(uint32_t, 0x00A32F34u) = 0;
-    GAME_VAR(uint32_t, 0x00A32F38u) = 2;
-    GAME_VAR(uint32_t, 0x00A32F3Cu) = 0;
-    GAME_VAR(uint32_t, 0x00A32F40u) = 3;
+    const uintptr_t streams = reinterpret_cast<uintptr_t>(IAT_PTR(0x005C16A4u)); /* MSVCRT _iob, 0x20 bytes per stream */
+    io::OpenFileEntry *entries = io::OpenFileList::Table();
+    entries[0] = {reinterpret_cast<io::MsvcFile *>(streams), "(stdin)", const_cast<char *>("r"), -99,
+                  const_cast<char *>("(internal)"), 0, 1, 0, 3};
+    entries[1] = {reinterpret_cast<io::MsvcFile *>(streams + 0x20u), "(stdout)", const_cast<char *>("w"), -99,
+                  const_cast<char *>("(internal)"), 0, 2, 0, 3};
+    entries[2] = {reinterpret_cast<io::MsvcFile *>(streams + 0x40u), "(stderr)", const_cast<char *>("w"), -99,
+                  const_cast<char *>("(internal)"), 0, 2, 0, 3};
 }

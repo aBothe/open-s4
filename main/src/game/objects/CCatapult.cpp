@@ -79,53 +79,40 @@ int CCatapult::ConstantFour()
 /* 0x463810 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the deleting destructor. The base body
    0x463830 stores the catapult vtable 0x5C9D58 and the mixin vtable 0x5C9D40 at +0xB0, then jumps to CVehicle::DestroyBase
    (0x469250); here the stores are written out and DestroyBase is called. Bit 0 of the flags frees the object. */
-/* 0x463830 (thiscall, no arguments; ret 0): DtorBody, the base body. The vtable 0x5C9D58 at +0, the mixin vtable 0x5C9D40 at +0xB0,
-   then DestroyBase (the original's jump to 0x469250). */
+/* 0x463830 (thiscall, no arguments; ret 0): DtorBody, the destructor; the catapult adds nothing to the wheeler's. */
 void CCatapult::DtorBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58u);
-    mixin.vtbl = reinterpret_cast<void *>(0x005C9D40u);
-    DestroyBase();
+    this->CCatapult::~CCatapult();
 }
 
 CCatapult *CCatapult::DeletingDestructor(uint32_t flags)
 {
-    DtorBody();
+    this->CCatapult::~CCatapult();
     if ((flags & 1u) != 0) {
         msvc6::OperatorDelete(this);
     }
     return this;
 }
 
-/* 0x463700 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor, see CCatapult.hpp. The original's SEH
-   frame is not reproduced (C++ EH is left out): its unwind action for an exception after the base constructor is the
-   CVehicle::DestroyBase path (0x5B3DC0 -> 0x45FA80 on this). */
-CCatapult *CCatapult::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                                uint32_t finished)
+/* 0x463700 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor, see CCatapult.hpp. The base constructor
+   is the CWheeler one (0x46DEA0), the same seven arguments in the same order. */
+CCatapult::CCatapult(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
+    : CWheeler(x, y, player, id, type, heading, finished)
 {
-    /* base constructor 0x46DEA0 (thiscall, ret 0x1C): the CWheeler constructor, the same seven arguments in the same order (the
-       binary treats a catapult as a CWheeler; CWheeler::ConstructCreated is not virtual, so the call is not dispatched) */
-    reinterpret_cast<game::simulation::CWheeler *>(this)->ConstructCreated(x, y, player, id, type, heading, finished);
-
-    CCatapultMixin *const mixinPtr = &mixin;   /* lea edi, [esi+0xB0] */
-
-    /* mixin constructor 0x47B320 (CWarriorBehavior::Construct, hooked; thiscall, no arguments; ret 0) */
-    reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->Construct();
+    /* mixin constructor 0x47B320 (CWarriorBehavior::Construct, thiscall, no arguments; ret 0), on this + 0xB0 */
+    mixin.Construct();
 
     mixin.loadFromNeighbourPileEnabled = 1;
     mixin.targetId = 0;
     lastTickD0 = 0;                                                  /* Slot36 compares it with the clock */
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58u);
-    mixinPtr->vtbl = reinterpret_cast<void *>(0x005C9D40u);
 
-    /* mixin init 0x47B350 (CWarriorBehavior::Init, hooked; thiscall, three arguments: the object, -1, 0; ret 0xC) */
-    reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->Init(this, -1, 0u);
+    /* mixin init 0x47B350 (CWarriorBehavior::Init; thiscall, three arguments: the object, -1, 0; ret 0xC) */
+    mixin.Init(this, -1, 0u);
 
     /* the low byte of the seventh argument (test bl, bl in the original) */
     if ((finished & 0xFFu) == 0) {
         Slot47();
     }
-    return this;
 }
 
 }
@@ -150,7 +137,7 @@ CC_THISCALL int S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self)
 game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_Construct(game::simulation::CCatapult *self, int32_t x, uint32_t y, uint32_t player,
                                                                  uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(x, y, player, id, type, heading, finished);
+    new (self) game::simulation::CCatapult(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0x1C of this function */
     return self;
 }
@@ -321,8 +308,8 @@ CC_THISCALL uint32_t S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult
 void game::simulation::CCatapult::Slot3()
 {
     CCatapultMixin *const mixinPtr = &mixin;
-    const uint32_t arg2 = mixin.dword0C;
-    const uint32_t flags = mixin.walkFlags;
+    const uint32_t arg2 = mixin.target;
+    const uint32_t flags = mixin.flags;
     reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->CallInit(this, static_cast<int>(arg2), flags);
     SetTypeRecordAndRegister();
 }
@@ -644,7 +631,7 @@ CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::
    index at +0xCC and the dword at +0xD0 (ints), each as ' ' value ' '. */
 void game::simulation::CCatapult::Dump(msvc6::OStream &os)
 {
-    reinterpret_cast<game::simulation::CWheeler *>(this)->Write(os);
+    CWheeler::Write(os);
     os << ' ' << 1u << ' ' << ' ';
     os.OutBoolByte(mixin.loadFromNeighbourPileEnabled) <<' ' << ' ' << static_cast<int>(mixin.targetId) << ' ' << ' ' << static_cast<int>(lastTickD0) << ' ';
 }
@@ -656,17 +643,9 @@ CC_THISCALL void S4R_CCatapult_Dump(game::simulation::CCatapult *self, void *str
 }
 
 /* 0x463850 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see CCatapult.hpp. */
-game::simulation::CCatapult *game::simulation::CCatapult::ConstructForLoad(msvc6::IStream &stream)
+game::simulation::CCatapult::CCatapult(msvc6::IStream &stream) : CWheeler(stream)   /* 0x46DF80 */
 {
-    reinterpret_cast<game::simulation::CWheeler *>(this)->ConstructForLoad(stream);   /* 0x46DF80 */
-
-    /* the original's EH state is 0 from here on: its unwind action 0x5B3DE0 runs CVehicle::DestroyBase (0x45FA80) on this */
-    msvc6::UnwindGuard onThrow([this] { CVehicle::DestroyBase(); });
-
-    CCatapultMixin *const mixinPtr = &mixin;   /* lea ebx, [esi+0xB0] */
-    reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->Construct();   /* 0x47B320 */
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58u);
-    mixinPtr->vtbl = reinterpret_cast<void *>(0x005C9D40u);
+    mixin.Construct();   /* 0x47B320 */
 
     unsigned version = 0;
     stream >> (&version);
@@ -679,13 +658,28 @@ game::simulation::CCatapult *game::simulation::CCatapult::ConstructForLoad(msvc6
     stream >> (reinterpret_cast<int *>(&mixin.targetId));              /* +0xCC */
     stream >> (reinterpret_cast<int *>(&lastTickD0));                  /* +0xD0 */
 
-    onThrow.Dismiss();
-    return this;
 }
 
 game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_ConstructForLoad(game::simulation::CCatapult *self, msvc6::IStream *stream)
 {
-    self->ConstructForLoad(*stream);
+    new (self) game::simulation::CCatapult(*stream);
     S4R_NO_TAIL_JUMP();
     return self;
 }
+
+namespace game::simulation {
+
+void CCatapult::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CCatapult::ClearSelectionMarks() { Slot3(); }
+DrawRecord *CCatapult::UpdateImage() { return CCatapult::StepAndDraw(); }
+void CCatapult::VirtualHandleEvent(game::tasks::CEntityEvent *event) { ConvertEventIntoGoal(event); }
+void CCatapult::VirtualSlot31(uint32_t argument) { ClearIndex(argument); }
+void CCatapult::VirtualSlot33(uint32_t first, uint32_t second) { Slot33(first, second); }
+void CCatapult::VirtualSlot34(uint32_t first, uint32_t second) { ClearIndexWithArgs(first, second); }
+uint32_t CCatapult::VirtualSlot35(uint32_t first, uint32_t second) { return FindNeighbourCell(first, second); }
+void CCatapult::VirtualStepWalk() { Slot36(); }
+void CCatapult::VirtualApplyCurrentRecord() { Slot47(); }
+void CCatapult::VirtualHandleObjectReached(uint32_t objectId) { Slot56(objectId); }
+int CCatapult::VirtualConstantFour() { return ConstantFour(); }
+
+} /* namespace game::simulation */

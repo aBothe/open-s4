@@ -6,6 +6,7 @@
 #include "game/persistence/PersistentClassIds.hpp"
 #include "s4.h"
 #include "game/objects/CVikingWarShip.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CWarShip.hpp"
 #include "game/statistics/CStatistic.hpp"
 
@@ -13,10 +14,13 @@ namespace game::simulation {
 
 /* 0x46D9A0 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C514. */
 /* 0x46D9F0 (thiscall, one argument: the stream; ret 4; returns this) */
-CVikingWarShip *CVikingWarShip::ConstructForLoad(msvc6::IStream &stream)
+CVikingWarShip::CVikingWarShip(msvc6::IStream &stream) : CWarShip(stream)
 {
-    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, 0x005CB448u, 0x005CB430u);
-    return this;
+    /* each kind reads one more version word; a throw runs the base destructor (C++'s cleanup of the base) */
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
 }
 
 uint32_t CVikingWarShip::ReturnKindWord()
@@ -28,7 +32,7 @@ uint32_t CVikingWarShip::ReturnKindWord()
    reached through the jump at 0x46D9E0); the free is the helper 0x46D170, called by address. */
 void *CVikingWarShip::DeletingDestructor(uint32_t flags)
 {
-    reinterpret_cast<CWarShip *>(this)->DtorBody();
+    this->CVikingWarShip::~CVikingWarShip();
     if (flags & 1u)
         CWarShip::FreeBlock(this); /* 0x46D170 */
     return this;
@@ -130,12 +134,12 @@ uint32_t CC_THISCALL S4R_CVikingWarShip_OwnerStatValue(game::simulation::CViking
 
 void game::simulation::CVikingWarShip::Save(msvc6::OStream &stream)
 {
-    reinterpret_cast<game::simulation::CWarShip *>(this)->SaveKindRecord(stream);
+    SaveKindRecord(stream);
 }
 
 game::simulation::CVikingWarShip *CC_THISCALL S4R_CVikingWarShip_ConstructForLoad(game::simulation::CVikingWarShip *self, void *stream)
 {
-    game::simulation::CVikingWarShip *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::simulation::CVikingWarShip *const result = new (self) game::simulation::CVikingWarShip(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -147,15 +151,11 @@ void CC_THISCALL S4R_CVikingWarShip_Save(game::simulation::CVikingWarShip *self,
 }
 namespace game::simulation {
 
-/* 0x0046D950 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The warship constructor 0x46CE80 runs first
-   on this (called by address); then the vtables are stored as the original does. */
-CVikingWarShip *CVikingWarShip::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                  uint32_t finished)
+/* 0x0046D950 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor for a new object: CWarShip's
+   constructor, then the kind's tables. */
+CVikingWarShip::CVikingWarShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
+    : CWarShip(x, static_cast<int32_t>(y), player, id, type, static_cast<int32_t>(heading), finished)
 {
-    reinterpret_cast<game::simulation::CWarShip *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB448u);
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB430u);
-    return this;
 }
 
 } /* namespace game::simulation */
@@ -163,7 +163,18 @@ CVikingWarShip *CVikingWarShip::Construct(int32_t x, uint32_t y, uint32_t player
 game::simulation::CVikingWarShip *CC_THISCALL S4R_CVikingWarShip_Construct(game::simulation::CVikingWarShip *self, int32_t x, uint32_t y, uint32_t player,
                                                    uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(x, y, player, id, type, heading, finished);
+    new (self) game::simulation::CVikingWarShip(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }
+
+namespace game::simulation {
+
+int CVikingWarShip::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
+void CVikingWarShip::WriteSaveRecord(msvc6::OStream &stream) { Save(stream); }
+void CVikingWarShip::VirtualAddByte6B(uint32_t amount) { NoOpArg(static_cast<int32_t>(amount)); }
+uint32_t CVikingWarShip::VirtualHasByte6B() { return CompareOwnerStat(); }
+uint32_t CVikingWarShip::VirtualReadByte6B() { return OwnerStatShare(); }
+uint32_t CVikingWarShip::VirtualSlot53() { return OwnerStatValue(); }
+
+} /* namespace game::simulation */

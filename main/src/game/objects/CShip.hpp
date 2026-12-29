@@ -17,6 +17,21 @@ namespace game::simulation {
 
 class CShip : public CVehicle {
 public:
+    /* The constructors, 0x467400 and 0x467510. */
+    CShip(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
+    explicit CShip(msvc6::IStream &stream);
+
+    /* The virtual table 0x5CA4E4: what it changes of CVehicle's. The destructor is CVehicle's (0x467500 is a jump to it). */
+    void WriteSaveRecord(msvc6::OStream &stream) override;      /* 1: 0x4675A0 */
+    DrawRecord *UpdateImage() override;                          /* 5: 0x467600 */
+    void VirtualStepWalk() override;                             /* 36: 0x467730 */
+    void VirtualSlot37(uint32_t argument) override;              /* 37: 0x4674C0 */
+    void VirtualSlot38() override;                               /* 38: 0x4674D0 */
+    void VirtualApplyCurrentRecord() override;                   /* 47: 0x4677B0 */
+    void VirtualRegisterCell(uint32_t position) override;        /* 49: 0x467BC0 */
+    void VirtualUnregisterCell(uint32_t position) override;      /* 50: 0x467C00 */
+    void VirtualMove(uint32_t argument) override;                /* 54: 0x4678C0 */
+
     /* 0x731EF4 (byte): the ship's event flags, or'ed in by the ship events (shared with CCart and CVehicle) */
     static uint8_t &EventFlag() { static uint8_t flag; return flag; }
     /* 0x467600 (thiscall, no arguments; ret 0): the shared ship step, virtual slot of CShip 0x5CA4E4 (not known; called by the
@@ -47,7 +62,6 @@ public:
     /* 0x467510 (thiscall, one argument: the stream; ret 4): the load constructor of a ship from a save. The base load 0x469300
        (CVehicle, not rebuilt) runs first, then the vtable CShip 0x5CA4E4, the version (must be 1, else the invalid-map
        exception of the original is thrown) and one int at +0xA4. */
-    CShip *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x4675A0 (thiscall, one argument: the stream; ret 4): the save side of the ship. The base writer 0x469610 (CVehicle,
        not rebuilt) runs first; then the fields as ' ' 1 ' ' (the int at +0xA4) ' ', the mirror of ConstructForLoad
@@ -92,7 +106,6 @@ public:
        (0x467BC0) runs on the packed position (+0x18). When the low byte of finished is 0: the CWalking registration (0x526010, cdecl,
        this), QueueWalkTasks (0x46A520, low word, signed high word, 0) on the position, and ApplyCurrentRecord (0x4677B0). The argument
        names follow ConstructCreated; the derived ship constructors pass their own names. */
-    CShip *Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
 
     uint32_t timerA4;   /* +0xA4: the tick of the last search for a marked object */
 };

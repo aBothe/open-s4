@@ -40,26 +40,21 @@ inline const uint32_t &ShipTimerInterval() { static const uint32_t value = 20; r
 }
 
 /* 0x46CE80 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, see CWarShip.hpp */
-game::simulation::CWarShip *game::simulation::CWarShip::Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type,
-                                                                   int32_t heading, uint32_t finished)
+game::simulation::CWarShip::CWarShip(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading,
+                                     uint32_t finished)
+    : CShip(x, y, player, id, type, heading, finished)
 {
-    reinterpret_cast<CShip *>(this)->Construct(x, y, player, id, type, heading, finished);
-
     /* the mixin at +0xA8: its constructor 0x47B320 (CWarriorBehavior::Construct, thiscall, no arguments) */
-    game::roles::CWarriorBehavior *const mixinBehavior = reinterpret_cast<game::roles::CWarriorBehavior *>(&mixin);
-    mixinBehavior->Construct();
-    *reinterpret_cast<uint8_t *>(reinterpret_cast<uint8_t *>(this) + 0xC0) = 1; /* the byte at +0xC0 (not named yet) */
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB250u);
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB238u);
+    mixin.Construct();
+    mixin.loadFromPile = 1;
     /* the mixin's init 0x47B350 (CWarriorBehavior::Init: the object, -1, 0) */
-    mixinBehavior->Init(this, -1, 0u);
-    return this;
+    mixin.Init(this, -1, 0u);
 }
 
 game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_Construct(game::simulation::CWarShip *self, int32_t x, int32_t y, uint32_t player,
                                                                uint32_t id, uint32_t type, int32_t heading, uint32_t finished)
 {
-    self->Construct(x, y, player, id, type, heading, finished);
+    new (self) game::simulation::CWarShip(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP();
     return self;
 }
@@ -102,8 +97,8 @@ void game::simulation::CWarShip::Dump(msvc6::OStream &os)
     os << ' ' << 1u << ' ' << ' ';
     const uint8_t *base = reinterpret_cast<const uint8_t *>(this);
     const uint8_t byteC0 = base[0xC0];
-    const int32_t dwordB4 = *reinterpret_cast<const int32_t *>(base + 0xB4);
-    const uint32_t dwordB8 = *reinterpret_cast<const uint32_t *>(base + 0xB8);
+    const int32_t dwordB4 = mixin.target;
+    const uint32_t dwordB8 = mixin.flags;
     os.OutBoolByte(byteC0) << ' ' << ' ' << dwordB4 << ' ' << ' ' << dwordB8 << ' ';
 }
 
@@ -301,7 +296,7 @@ uint32_t CC_THISCALL S4R_CWarShip_NearestRival(game::simulation::CWarShip *self)
 /* 0x46D630 (thiscall, no arguments; ret 0): see CWarShip.hpp. eax is not a result (the caller does not read it). */
 void game::simulation::CWarShip::LoadFromNearbyPile()
 {
-    if (*(reinterpret_cast<const uint8_t *>(this) + 0xC0) == 0) {
+    if (mixin.loadFromPile == 0) {
         return;
     }
     if (static_cast<uint32_t>(ammoCount) >= typeData->ammoCapacity54) {
@@ -396,12 +391,10 @@ void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self)
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
 }
 
-/* 0x46CF60 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
+/* 0x46CF60 (thiscall, no arguments; ret 0): the destructor; the warship adds nothing to the ship's. */
 void game::simulation::CWarShip::DtorBody()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB250u);
-    mixin.vtbl = reinterpret_cast<void *>(0x005CB238u);
-    S4R_CShip_Dtor(reinterpret_cast<game::simulation::CShip *>(this)); /* 0x467500: the CShip destructor body */
+    this->CWarShip::~CWarShip();
 }
 
 void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self)
@@ -410,54 +403,29 @@ void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* the load of the four kinds (0x46D890, 0x46D9F0, 0x46DBC0, 0x46DD10; see CWarShip.hpp): EH state 0 starts after the base load;
-   its unwind action is DtorBody on this (0x46CF60). */
-game::simulation::CWarShip *game::simulation::CWarShip::LoadKindRecord(msvc6::IStream &stream, uintptr_t kindVtable, uintptr_t mixinVtable)
-{
-    S4R_CWarShip_ConstructForLoad(this, &stream);
-    msvc6::UnwindGuard onThrow([this] { DtorBody(); });
-    *reinterpret_cast<uintptr_t *>(this) = kindVtable;
-    mixin.vtbl = reinterpret_cast<void *>(mixinVtable);
-
-    unsigned version = 0;
-    stream >> (&version);
-    if (version != 1)
-        game::persistence::ThrowInvalidEntityVersion();
-    onThrow.Dismiss();
-    return this;
-}
-
 /* 0x46CF80 (thiscall, one argument: the stream; ret 4; returns this): the warship's load constructor (see CWarShip.hpp). The unwind
    guard is set after the base load (EH state 0), as in LoadKindRecord; its action is the CShip destructor body (0x467500). */
-game::simulation::CWarShip *game::simulation::CWarShip::ConstructForLoad(msvc6::IStream &stream)
+game::simulation::CWarShip::CWarShip(msvc6::IStream &stream) : CShip(stream)
 {
-    reinterpret_cast<CShip *>(this)->ConstructForLoad(stream);
-    msvc6::UnwindGuard onThrow([this] { S4R_CShip_Dtor(reinterpret_cast<CShip *>(this)); });
-
     /* the mixin at +0xA8: its constructor 0x47B320 (CWarriorBehavior::Construct) */
-    game::roles::CWarriorBehavior *const mixinBehavior = reinterpret_cast<game::roles::CWarriorBehavior *>(&mixin);
-    mixinBehavior->Construct();
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB250u);
-    mixin.vtbl = reinterpret_cast<void *>(0x005CB238u);
+    mixin.Construct();
 
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    stream >> reinterpret_cast<bool *>(reinterpret_cast<uint8_t *>(this) + 0xC0); /* the byte at +0xC0 (not named yet) */
+    stream >> reinterpret_cast<bool *>(&mixin.loadFromPile);
     int32_t target = 0;
     stream >> (&target);
     int32_t flags = 0;
     stream >> (&flags);
     /* the mixin's init 0x47B350 (CWarriorBehavior::Init: the object, the target, the flags) */
-    mixinBehavior->Init(this, target, static_cast<unsigned>(flags));
-    onThrow.Dismiss();
-    return this;
+    mixin.Init(this, target, static_cast<unsigned>(flags));
 }
 
 game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_ConstructForLoad(game::simulation::CWarShip *self, void *stream)
 {
-    game::simulation::CWarShip *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::simulation::CWarShip *result = new (self) game::simulation::CWarShip(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -465,11 +433,16 @@ game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_ConstructForLoad(game::simu
 /* 0x46CF40 (thiscall, one argument: the flags; ret 4): see CWarShip.hpp. */
 game::simulation::CWarShip *game::simulation::CWarShip::DeletingDestructor(uint32_t flags)
 {
-    DtorBody();
+    this->CWarShip::~CWarShip();
     if ((flags & 1u) != 0) {
         FreeBlock(this);
     }
     return this;
+}
+
+void game::simulation::CWarShip::operator delete(void *block)
+{
+    FreeBlock(block);
 }
 
 game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_DeletingDestructor(game::simulation::CWarShip *self, uint32_t flags)
@@ -497,3 +470,15 @@ void CC_THISCALL S4R_CWarShip_Dump(game::simulation::CWarShip *self, void *strea
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
+
+namespace game::simulation {
+
+int CWarShip::SaveClassId() { return static_cast<int>(GlobalWord62C50C()); }
+void CWarShip::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+DrawRecord *CWarShip::UpdateImage() { return CWarShip::StepAndDraw(); }
+void CWarShip::VirtualHandleEvent(game::tasks::CEntityEvent *event) { Slot27(reinterpret_cast<const uint8_t *>(event)); }
+void CWarShip::VirtualStepWalk() { Slot36(); }
+void CWarShip::VirtualApplyCurrentRecord() { Slot47(); }
+uint32_t CWarShip::VirtualClassConstant() { return ClassConstant(); }
+
+} /* namespace game::simulation */

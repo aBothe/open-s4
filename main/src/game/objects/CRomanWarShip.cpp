@@ -4,15 +4,19 @@
  */
 #include "s4.h"
 #include "game/objects/CRomanWarShip.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CWarShip.hpp"
 
 namespace game::simulation {
 
 /* 0x46D890 (thiscall, one argument: the stream; ret 4; returns this) */
-CRomanWarShip *CRomanWarShip::ConstructForLoad(msvc6::IStream &stream)
+CRomanWarShip::CRomanWarShip(msvc6::IStream &stream) : CWarShip(stream)
 {
-    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, 0x005CB34Cu, 0x005CB334u);
-    return this;
+    /* each kind reads one more version word; a throw runs the base destructor (C++'s cleanup of the base) */
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
 }
 
 /* 0x46D850 (thiscall, no arguments; ret 0) */
@@ -24,13 +28,13 @@ uint32_t CRomanWarShip::ReturnKindWord()
 /* 0x46D920 (thiscall, one stack argument; ret 4) */
 void CRomanWarShip::Save(msvc6::OStream &stream)
 {
-    reinterpret_cast<CWarShip *>(this)->SaveKindRecord(stream);
+    SaveKindRecord(stream);
 }
 
 /* 0x46D860 (thiscall, one stack argument: the flags; ret 4) */
 void *CRomanWarShip::DeletingDestructor(uint32_t flags)
 {
-    reinterpret_cast<CWarShip *>(this)->DtorBody();
+    this->CRomanWarShip::~CRomanWarShip();
     if (flags & 1u)
         game::simulation::CWarShip::FreeBlock(this);
     return this;
@@ -40,7 +44,7 @@ void *CRomanWarShip::DeletingDestructor(uint32_t flags)
 
 game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_ConstructForLoad(game::simulation::CRomanWarShip *self, void *stream)
 {
-    game::simulation::CRomanWarShip *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::simulation::CRomanWarShip *const result = new (self) game::simulation::CRomanWarShip(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -66,15 +70,11 @@ void *CC_THISCALL S4R_CRomanWarShip_DeletingDestructor(game::simulation::CRomanW
 }
 namespace game::simulation {
 
-/* 0x0046D800 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The warship constructor 0x46CE80 runs first
-   on this (called by address); then the vtables are stored as the original does. */
-CRomanWarShip *CRomanWarShip::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                  uint32_t finished)
+/* 0x0046D800 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor for a new object: CWarShip's
+   constructor, then the kind's tables. */
+CRomanWarShip::CRomanWarShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
+    : CWarShip(x, static_cast<int32_t>(y), player, id, type, static_cast<int32_t>(heading), finished)
 {
-    reinterpret_cast<game::simulation::CWarShip *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB34Cu);
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB334u);
-    return this;
 }
 
 } /* namespace game::simulation */
@@ -82,7 +82,14 @@ CRomanWarShip *CRomanWarShip::Construct(int32_t x, uint32_t y, uint32_t player, 
 game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_Construct(game::simulation::CRomanWarShip *self, int32_t x, uint32_t y, uint32_t player,
                                                    uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(x, y, player, id, type, heading, finished);
+    new (self) game::simulation::CRomanWarShip(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }
+
+namespace game::simulation {
+
+int CRomanWarShip::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
+void CRomanWarShip::WriteSaveRecord(msvc6::OStream &stream) { Save(stream); }
+
+} /* namespace game::simulation */

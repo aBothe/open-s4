@@ -10,10 +10,20 @@
 #include "msvc6.h"
 #include "game/objects/CVehicle.hpp"
 
+#include "game/roles/CWarriorBehavior.hpp"
+
 namespace game::simulation {
 
-class CWarShipMixin {
+class CWarShipMixin : public game::roles::CWarriorBehavior {
 public:
+    /* The virtual table 0x5CB238 (each race has its own copy with the same bodies): slot 0 is the warrior behaviour's Init. */
+    uint32_t VirtualSlot1(ObjectBase *settler) override;                                         /* 1: 0x46D4F0 */
+    uint32_t VirtualSlot2(ObjectBase *settler) override;                                         /* 2: 0x46D4C0 */
+    uint32_t VirtualSlot3(ObjectBase *settler, uint32_t targetId, uint32_t engageMode) override; /* 3: 0x46D520 */
+    void VirtualSlot4(ObjectBase *settler) override;                                             /* 4: 0x46D560 */
+
+    uint8_t loadFromPile; /* +0x18 (owner +0xC0): as CCatapultMixin::loadFromNeighbourPileEnabled */
+
     /* 0x46D4F0 (thiscall, one stack argument, not read; ret 4): virtual slot 1 of the mixin. Asks the owner's walker
        (CVehicle::walker, +0x54) for the state of its position (walker slot 3, one argument: the packed position, +0x18).
        The result goes to AdvanceWalkResult with the flag 0. Returns the owner's byte +0x64 (flags64).
@@ -36,8 +46,8 @@ public:
        steps is the owner. */
     void Slot4(uint32_t unusedA);
 
-    void *vtbl;   /* +0x00 (owner +0xA8) */
 };
+static_assert(sizeof(CWarShipMixin) == 0x1C, "the warship mixin is 0x1C bytes");
 
 }
 

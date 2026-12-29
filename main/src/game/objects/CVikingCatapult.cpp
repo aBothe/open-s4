@@ -39,13 +39,13 @@ uint32_t CVikingCatapult::ReturnKindWord()
 /* 0x4647C0 (thiscall, no arguments; ret 0): DtorBody. A jump to CCatapult::DtorBody (0x463830) with the same this. */
 void CVikingCatapult::DtorBody()
 {
-    reinterpret_cast<CCatapult *>(this)->DtorBody();
+    this->CVikingCatapult::~CVikingCatapult();
 }
 
 /* 0x4647A0 (thiscall, one stack argument: the flags, ret 4): DeletingDestructor. */
 void *CVikingCatapult::DeletingDestructor(uint32_t flags)
 {
-    DtorBody();
+    this->CVikingCatapult::~CVikingCatapult();
     if (flags & 1u)
         FreeBlock(this);
     return this;
@@ -93,7 +93,7 @@ void CVikingCatapult::IgnoreArgument(uint32_t argument)
    runs on this, then ' ' 1 ' '. */
 void CVikingCatapult::Dump(msvc6::OStream &os)
 {
-    reinterpret_cast<CCatapult *>(this)->Dump(os);
+    CCatapult::Dump(os);
     os << ' ' << 1u << ' ';
 }
 
@@ -162,16 +162,11 @@ uint32_t CC_THISCALL S4R_CVikingCatapult_OwnerStatShare(game::simulation::CVikin
 }
 namespace game::simulation {
 
-/* 0x464730 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The catapult constructor 0x463700
-   (CCatapult::Construct) runs first on this with the seven arguments; then the kind's vtable and the mixin vtable
-   are stored, as the original does. */
-CVikingCatapult *CVikingCatapult::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                  uint32_t finished)
+/* 0x464730 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor for a new object: CCatapult's
+   constructor, then the kind's tables. */
+CVikingCatapult::CVikingCatapult(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
+    : CCatapult(x, y, player, id, type, heading, finished)
 {
-    reinterpret_cast<CCatapult *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9F60u);
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005C9F48u);
-    return this;
 }
 
 } /* namespace game::simulation */
@@ -179,7 +174,7 @@ CVikingCatapult *CVikingCatapult::Construct(int32_t x, uint32_t y, uint32_t play
 game::simulation::CVikingCatapult *CC_THISCALL S4R_CVikingCatapult_Construct(game::simulation::CVikingCatapult *self, int32_t x, uint32_t y, uint32_t player,
                                                    uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(x, y, player, id, type, heading, finished);
+    new (self) game::simulation::CVikingCatapult(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }
@@ -187,26 +182,28 @@ game::simulation::CVikingCatapult *CC_THISCALL S4R_CVikingCatapult_Construct(gam
 /* 0x4647D0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Viking kind. CCatapult::ConstructForLoad
    (0x463850) runs first; its unwind action is the base body CCatapult::DtorBody (0x463830). Then the kind's vtable, the mixin's
    vtable, and the version (must be 1; else the invalid-map exception). */
-game::simulation::CVikingCatapult *game::simulation::CVikingCatapult::ConstructForLoad(msvc6::IStream &stream)
+game::simulation::CVikingCatapult::CVikingCatapult(msvc6::IStream &stream) : CCatapult(stream)
 {
-    CCatapult *base = reinterpret_cast<CCatapult *>(this);
-    base->ConstructForLoad(stream);
-
-    msvc6::UnwindGuard onThrow([base] { base->DtorBody(); });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9F60u);
-    base->mixin.vtbl = reinterpret_cast<void *>(0x005C9F48u);
-
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    onThrow.Dismiss();
-    return this;
 }
 
 game::simulation::CVikingCatapult *CC_THISCALL S4R_CVikingCatapult_ConstructForLoad(game::simulation::CVikingCatapult *self, void *stream)
 {
-    game::simulation::CVikingCatapult *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::simulation::CVikingCatapult *result = new (self) game::simulation::CVikingCatapult(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
+
+namespace game::simulation {
+
+int CVikingCatapult::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
+void CVikingCatapult::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+void CVikingCatapult::VirtualAddByte6B(uint32_t amount) { IgnoreArgument(amount); }
+uint32_t CVikingCatapult::VirtualHasByte6B() { return CompareOwnerStat(); }
+uint32_t CVikingCatapult::VirtualReadByte6B() { return OwnerStatShare(); }
+uint32_t CVikingCatapult::VirtualSlot53() { return ReturnByte20HighNibble(); }
+
+} /* namespace game::simulation */

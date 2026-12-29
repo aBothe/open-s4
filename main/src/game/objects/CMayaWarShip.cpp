@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "game/persistence/PersistentClassIds.hpp"
 #include "game/objects/CMayaWarShip.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CWarShip.hpp"
 
 namespace game::simulation {
@@ -18,10 +19,13 @@ inline const uint32_t &MayaKindWord() { return reinterpret_cast<const uint32_t &
 
 /* 0x46DB70 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C518. */
 /* 0x46DBC0 (thiscall, one argument: the stream; ret 4; returns this) */
-CMayaWarShip *CMayaWarShip::ConstructForLoad(msvc6::IStream &stream)
+CMayaWarShip::CMayaWarShip(msvc6::IStream &stream) : CWarShip(stream)
 {
-    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, 0x005CB544u, 0x005CB52Cu);
-    return this;
+    /* each kind reads one more version word; a throw runs the base destructor (C++'s cleanup of the base) */
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
 }
 
 uint32_t CMayaWarShip::ReturnKindWord()
@@ -39,7 +43,7 @@ uint32_t CMayaWarShip::ReturnEight()
    reached through the jump at 0x46DBB0); the free is the helper 0x46D170, called by address. */
 void *CMayaWarShip::DeletingDestructor(uint32_t flags)
 {
-    reinterpret_cast<CWarShip *>(this)->DtorBody();
+    this->CMayaWarShip::~CMayaWarShip();
     if (flags & 1u)
         CWarShip::FreeBlock(this); /* 0x46D170 */
     return this;
@@ -70,12 +74,12 @@ uint32_t CC_THISCALL S4R_CMayaWarShip_ReturnEight(game::simulation::CMayaWarShip
 
 void game::simulation::CMayaWarShip::Save(msvc6::OStream &stream)
 {
-    reinterpret_cast<game::simulation::CWarShip *>(this)->SaveKindRecord(stream);
+    SaveKindRecord(stream);
 }
 
 game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_ConstructForLoad(game::simulation::CMayaWarShip *self, void *stream)
 {
-    game::simulation::CMayaWarShip *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::simulation::CMayaWarShip *const result = new (self) game::simulation::CMayaWarShip(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -88,15 +92,11 @@ void CC_THISCALL S4R_CMayaWarShip_Save(game::simulation::CMayaWarShip *self, msv
 
 namespace game::simulation {
 
-/* 0x46DB20 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The warship constructor 0x46CE80 runs first
-   on this (called by address); then the vtables are stored as the original does. */
-CMayaWarShip *CMayaWarShip::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                  uint32_t finished)
+/* 0x46DB20 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor for a new object: CWarShip's
+   constructor, then the kind's tables. */
+CMayaWarShip::CMayaWarShip(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
+    : CWarShip(x, static_cast<int32_t>(y), player, id, type, static_cast<int32_t>(heading), finished)
 {
-    reinterpret_cast<game::simulation::CWarShip *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB544u);
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB52Cu);
-    return this;
 }
 
 } /* namespace game::simulation */
@@ -104,7 +104,15 @@ CMayaWarShip *CMayaWarShip::Construct(int32_t x, uint32_t y, uint32_t player, ui
 game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_Construct(game::simulation::CMayaWarShip *self, int32_t x, uint32_t y, uint32_t player, uint32_t id,
                                  uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(x, y, player, id, type, heading, finished);
+    new (self) game::simulation::CMayaWarShip(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }
+
+namespace game::simulation {
+
+int CMayaWarShip::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
+void CMayaWarShip::WriteSaveRecord(msvc6::OStream &stream) { Save(stream); }
+uint32_t CMayaWarShip::VirtualClassConstant() { return ReturnEight(); }
+
+} /* namespace game::simulation */

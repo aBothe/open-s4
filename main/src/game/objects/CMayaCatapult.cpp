@@ -22,13 +22,13 @@ uint32_t CMayaCatapult::ReturnKindWord()
 /* 0x464A40 (thiscall, no arguments; ret 0): DtorBody. A jump to CCatapult::DtorBody (0x463830) with the same this. */
 void CMayaCatapult::DtorBody()
 {
-    reinterpret_cast<CCatapult *>(this)->DtorBody();
+    this->CMayaCatapult::~CMayaCatapult();
 }
 
 /* 0x464A20 (thiscall, one stack argument: the flags, ret 4): DeletingDestructor. */
 void *CMayaCatapult::DeletingDestructor(uint32_t flags)
 {
-    DtorBody();
+    this->CMayaCatapult::~CMayaCatapult();
     if (flags & 1u)
         FreeBlock(this);
     return this;
@@ -51,7 +51,7 @@ uint32_t CMayaCatapult::ClassConstant()
    runs on this, then ' ' 1 ' '. */
 void CMayaCatapult::Dump(msvc6::OStream &os)
 {
-    reinterpret_cast<CCatapult *>(this)->Dump(os);
+    CCatapult::Dump(os);
     os << ' ' << 1u << ' ';
 }
 
@@ -98,16 +98,11 @@ uint32_t CC_THISCALL S4R_CMayaCatapult_ReturnKindWord(game::simulation::CMayaCat
 }
 namespace game::simulation {
 
-/* 0x4649B0 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The catapult constructor 0x463700
-   (CCatapult::Construct) runs first on this with the seven arguments; then the kind's vtable and the mixin vtable
-   are stored, as the original does. */
-CMayaCatapult *CMayaCatapult::Construct(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading,
-                  uint32_t finished)
+/* 0x4649B0 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor for a new object: CCatapult's
+   constructor, then the kind's tables. */
+CMayaCatapult::CMayaCatapult(int32_t x, uint32_t y, uint32_t player, uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
+    : CCatapult(x, y, player, id, type, heading, finished)
 {
-    reinterpret_cast<CCatapult *>(this)->Construct(x, y, player, id, type, heading, finished);
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA064u);
-    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005CA04Cu);
-    return this;
 }
 
 } /* namespace game::simulation */
@@ -115,7 +110,7 @@ CMayaCatapult *CMayaCatapult::Construct(int32_t x, uint32_t y, uint32_t player, 
 game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_Construct(game::simulation::CMayaCatapult *self, int32_t x, uint32_t y, uint32_t player,
                                                    uint32_t id, uint32_t type, uint32_t heading, uint32_t finished)
 {
-    self->Construct(x, y, player, id, type, heading, finished);
+    new (self) game::simulation::CMayaCatapult(x, y, player, id, type, heading, finished);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
 }
@@ -123,26 +118,25 @@ game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_Construct(game::s
 /* 0x464A50 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Maya kind. CCatapult::ConstructForLoad
    (0x463850) runs first; its unwind action is the base body CCatapult::DtorBody (0x463830). Then the kind's vtable, the mixin's
    vtable, and the version (must be 1; else the invalid-map exception). */
-game::simulation::CMayaCatapult *game::simulation::CMayaCatapult::ConstructForLoad(msvc6::IStream &stream)
+game::simulation::CMayaCatapult::CMayaCatapult(msvc6::IStream &stream) : CCatapult(stream)
 {
-    CCatapult *base = reinterpret_cast<CCatapult *>(this);
-    base->ConstructForLoad(stream);
-
-    msvc6::UnwindGuard onThrow([base] { base->DtorBody(); });
-    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA064u);
-    base->mixin.vtbl = reinterpret_cast<void *>(0x005CA04Cu);
-
     unsigned version = 0;
     stream >> (&version);
     if (version != 1)
         game::persistence::ThrowInvalidEntityVersion();
-    onThrow.Dismiss();
-    return this;
 }
 
 game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_ConstructForLoad(game::simulation::CMayaCatapult *self, void *stream)
 {
-    game::simulation::CMayaCatapult *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    game::simulation::CMayaCatapult *result = new (self) game::simulation::CMayaCatapult(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
+
+namespace game::simulation {
+
+int CMayaCatapult::SaveClassId() { return static_cast<int>(ReturnKindWord()); }
+void CMayaCatapult::WriteSaveRecord(msvc6::OStream &stream) { Dump(stream); }
+int CMayaCatapult::VirtualConstantFour() { return static_cast<int>(ClassConstant()); }
+
+} /* namespace game::simulation */
