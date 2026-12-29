@@ -6,6 +6,7 @@
  *   game tables or globals, has no callee, and keeps the original's return value in eax.
  */
 
+#include "game/ai/taskforce/CAITaskForceGlobals.hpp"
 #include "game/map/MapSector.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -17,7 +18,7 @@ namespace {
 /* the pointer table of the entries by index (0x738A4C, the object table) */
 const uint8_t *const &ObjectTableEntryAt(uint32_t index) { return reinterpret_cast<const uint8_t *const *>(game::simulation::CObjectList::Instance().entries)[index]; }
 /* the dword table (0x807080) indexed by player and kind: the caller computes b + 14 * a (names by use, not known) */
-const uint32_t &PlayerKindDwordTableAt(uint32_t index) { return reinterpret_cast<const uint32_t *>(0x00807080u)[index]; }
+const uint32_t &PlayerKindDwordTableAt(uint32_t index) { return game::ai::taskforce::CAITaskForceGlobals::Instance().table[index]; }
 /* the counter of S4R_CounterIncrementCapped_572BF0 (0xA31260; the name is not known) */
 int32_t &CappedCounter() { return GAME_VAR(int32_t, 0x00A31260u); }
 /* the dword that gates the flag of S4R_SetFlagWhenA32A3CNonZero_56DA40 (0xA32A3C), and the flag it sets (0x66197C) */

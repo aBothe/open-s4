@@ -45,112 +45,83 @@ game::ai::config::CAIConfigIntEx *ConstructAtOriginal(game::ai::config::CAIConfi
 
 }
 
-namespace {
-
-/* The global objects of the registrations below, one accessor per Register function. Each name is the key of its registration:
- * taken from the function name (the key strings are not decoded here; the names of the keys in the comments are as written there). */
-inline game::ai::config::CAIConfigIntEx &AttackThresholdTotalVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CF0u); }
-inline game::ai::config::CAIConfigIntEx &SoldierLimitAbsoluteVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CC0u); }
-inline game::ai::config::CAIConfigIntEx &SoldierLimitRelativeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F10u); }
-inline game::ai::config::CAIConfigIntEx &SpellMaskVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805EC8u); }
-inline game::ai::config::CAIConfigIntEx &DTExtraManaLimitVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F70u); }
-inline game::ai::config::CAIConfigIntEx &DTManakopterHallDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F58u); }
-inline game::ai::config::CAIConfigIntEx &DTManakopterDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CA8u); }
-inline game::ai::config::CAIConfigIntEx &AttackModeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F88u); }
-inline game::ai::config::CAIConfigIntEx &AttackChancePartialVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D88u); }
-inline game::ai::config::CAIConfigIntEx &AttackThresholdPartialVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805EE0u); }
-inline game::ai::config::CAIConfigIntEx &AttackDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F28u); }
-inline game::ai::config::CAIConfigIntEx &DTManakopterLimitVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CD8u); }
-inline game::ai::config::CAIConfigIntEx &DTAttackCheckDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805F10u); }
-inline game::ai::config::CAIConfigIntEx &WarmachineModeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F40u); }
-inline game::ai::config::CAIConfigIntEx &MagicModeVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D58u); }
-inline game::ai::config::CAIConfigIntEx &SpellFlagsVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805F28u); }
-inline game::ai::config::CAIConfigIntEx &DTManaPerSphereVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D40u); }
-inline game::ai::config::CAIConfigIntEx &DTMaxFarmsBaseVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806FA0u); }
-inline game::ai::config::CAIConfigIntEx &DTMaxFarmsPerHourVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805EF8u); }
-inline game::ai::config::CAIConfigIntEx &DTExtraManaBaseAmountVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806FB8u); }
-inline game::ai::config::CAIConfigIntEx &DTExtraManaAmountPerFarm2Var() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D70u); }
-inline game::ai::config::CAIConfigIntEx &DTExtraManaDelayVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D28u); }
-inline game::ai::config::CAIConfigIntEx &UsePioneersVar() { return GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D08u); }
-
-}
 
 /* 0x0050EE50 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterAttackThresholdTotal()
 {
-    return ConstructAtOriginal(&AttackThresholdTotalVar(), 0x0065F610u, 0xE1, kNotGiven, kNotGiven);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::AttackThresholdTotalVar(), 0x0065F610u, 0xE1, kNotGiven, kNotGiven);
 }
 
 /* 0x0050EEA0 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterSoldierLimitAbsolute()
 {
-    return ConstructAtOriginal(&SoldierLimitAbsoluteVar(), 0x0065F628u, 0xFA, 0x1F4, 0);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::SoldierLimitAbsoluteVar(), 0x0065F628u, 0xFA, 0x1F4, 0);
 }
 
 /* 0x0050EEF0 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterSoldierLimitRelative()
 {
-    return ConstructAtOriginal(&SoldierLimitRelativeVar(), 0x0065F640u, 0xC8, 0xFA, 0);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::SoldierLimitRelativeVar(), 0x0065F640u, 0xC8, 0xFA, 0);
 }
 
 /* 0x0050EFE0 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterSpellMask()
 {
-    return ConstructAtOriginal(&SpellMaskVar(), 0x0065F674u, 0x7F, 0xFF, 0xFF);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::SpellMaskVar(), 0x0065F674u, 0x7F, 0xFF, 0xFF);
 }
 
 /* 0x0050F260 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTExtraManaLimit()
 {
-    return ConstructAtOriginal(&DTExtraManaLimitVar(), 0x0065F708u, 0x64, 0xC8, 0);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::DTExtraManaLimitVar(), 0x0065F708u, 0x64, 0xC8, 0);
 }
 
 /* 0x0050F300 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTManakopterHallDelay()
 {
-    return ConstructAtOriginal(&DTManakopterHallDelayVar(), 0x0065F728u, 0xF0, 0x78, 0x3C);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::DTManakopterHallDelayVar(), 0x0065F728u, 0xF0, 0x78, 0x3C);
 }
 
 /* 0x0050F350 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTManakopterDelay()
 {
-    return ConstructAtOriginal(&DTManakopterDelayVar(), 0x0065F740u, 0x258, 0x12C, 0x96);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::DTManakopterDelayVar(), 0x0065F740u, 0x258, 0x12C, 0x96);
 }
 
 /* 0x0050EC70 (cdecl; ret 0; eax = the object): the registration of "AttackMode" (value 2; the object at 0x00806F88) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterAttackMode()
 {
-    return ConstructAtOriginal(&AttackModeVar(), 0x0065F54Cu, 2, kNotGiven, kNotGiven);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::AttackModeVar(), 0x0065F54Cu, 2, kNotGiven, kNotGiven);
 }
 
 /* 0x0050EDB0 (cdecl; ret 0; eax = the object): the registration of "AttackChancePartial" (value 0x14; the object at 0x00806D88) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterAttackChancePartial()
 {
-    return ConstructAtOriginal(&AttackChancePartialVar(), 0x0065F5E4u, 0x14, kNotGiven, kNotGiven);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::AttackChancePartialVar(), 0x0065F5E4u, 0x14, kNotGiven, kNotGiven);
 }
 
 /* 0x0050EE00 (cdecl; ret 0; eax = the object): the registration of "AttackThresholdPartial" (value 0xAF; the object at 0x00805EE0) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterAttackThresholdPartial()
 {
-    return ConstructAtOriginal(&AttackThresholdPartialVar(), 0x0065F5F8u, 0xAF, kNotGiven, kNotGiven);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::AttackThresholdPartialVar(), 0x0065F5F8u, 0xAF, kNotGiven, kNotGiven);
 }
 
 /* 0x0050ED60 (cdecl; ret 0; eax = the object): the registration of "AttackDelay" (value 0x4B, third 0x2D, fourth 0x1E; the object at 0x00806F28) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterAttackDelay()
 {
-    return ConstructAtOriginal(&AttackDelayVar(), 0x0065F5D8u, 0x4B, 0x2D, 0x1E);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::AttackDelayVar(), 0x0065F5D8u, 0x4B, 0x2D, 0x1E);
 }
 
 /* 0x0050F3A0 (cdecl; ret 0; eax = the object): the registration of "DTManakopterLimit" (value 1, third 1, fourth 1; the object at 0x00806CD8) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTManakopterLimit()
 {
-    return ConstructAtOriginal(&DTManakopterLimitVar(), 0x0065F754u, 1, 1, 1);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::DTManakopterLimitVar(), 0x0065F754u, 1, 1, 1);
 }
 
 /* 0x0050F3F0 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTAttackCheckDelay()
 {
-    return ConstructAtOriginal(&DTAttackCheckDelayVar(), 0x0065F768u, 0xA, 5, 1);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::DTAttackCheckDelayVar(), 0x0065F768u, 0xA, 5, 1);
 }
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTAttackCheckDelay()
@@ -247,7 +218,7 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopt
 /* 0x50EF40 (cdecl; ret; eax = the object): the registration of "WarmachineMode" at the global 0x00806F40 */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterWarmachineMode()
 {
-    return ConstructAtOriginal(&WarmachineModeVar(), 0x0065F658u, 0x0, 0x0, 0x0);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::WarmachineModeVar(), 0x0065F658u, 0x0, 0x0, 0x0);
 }
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterWarmachineMode()
@@ -260,7 +231,7 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterWarmachine
 /* 0x50EF90 (cdecl; ret; eax = the object): the registration of "MagicMode" at the global 0x00806D58 */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterMagicMode()
 {
-    return ConstructAtOriginal(&MagicModeVar(), 0x0065F668u, 0x0, 0x0, 0x0);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::MagicModeVar(), 0x0065F668u, 0x0, 0x0, 0x0);
 }
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterMagicMode()
@@ -273,7 +244,7 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterMagicMode(
 /* 0x50F030 (cdecl; ret; eax = the object): the registration of "SpellFlags" at the global 0x00805F28 */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterSpellFlags()
 {
-    return ConstructAtOriginal(&SpellFlagsVar(), 0x0065F680u, 0x0, 0x0, 0x0);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::SpellFlagsVar(), 0x0065F680u, 0x0, 0x0, 0x0);
 }
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterSpellFlags()
@@ -286,7 +257,7 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterSpellFlags
 /* 0x50F080 (cdecl; ret; eax = the object): the registration of "DTManaPerSphere" at the global 0x00806D40 */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTManaPerSphere()
 {
-    return ConstructAtOriginal(&DTManaPerSphereVar(), 0x0065F68Cu, 0x2, 0x6, 0x8);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::DTManaPerSphereVar(), 0x0065F68Cu, 0x2, 0x6, 0x8);
 }
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManaPerSphere()
@@ -299,7 +270,7 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManaPerS
 /* 0x50F0D0 (cdecl; ret; eax = the object): the registration of "DTMaxFarmsBase" at the global 0x00806FA0 */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTMaxFarmsBase()
 {
-    return ConstructAtOriginal(&DTMaxFarmsBaseVar(), 0x0065F69Cu, 0x3, 0x5, 0x0);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::DTMaxFarmsBaseVar(), 0x0065F69Cu, 0x3, 0x5, 0x0);
 }
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTMaxFarmsBase()
@@ -312,7 +283,7 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTMaxFarms
 /* 0x50F120 (cdecl; ret; eax = the object): the registration of "DTMaxFarmsPerHour" at the global 0x00805EF8 */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTMaxFarmsPerHour()
 {
-    return ConstructAtOriginal(&DTMaxFarmsPerHourVar(), 0x0065F6ACu, 0xC, 0xF, 0x0);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::DTMaxFarmsPerHourVar(), 0x0065F6ACu, 0xC, 0xF, 0x0);
 }
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTMaxFarmsPerHour()
@@ -325,7 +296,7 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTMaxFarms
 /* 0x50F170 (cdecl; ret; eax = the object): the registration of "DTExtraManaBaseAmount" at the global 0x00806FB8 */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTExtraManaBaseAmount()
 {
-    return ConstructAtOriginal(&DTExtraManaBaseAmountVar(), 0x0065F6C0u, 0x1, 0x2, 0x3);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::DTExtraManaBaseAmountVar(), 0x0065F6C0u, 0x1, 0x2, 0x3);
 }
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraManaBaseAmount()
@@ -338,7 +309,7 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraMan
 /* 0x50F1C0 (cdecl; ret; eax = the object): the registration of "DTExtraManaAmountPerFarm2" at the global 0x00806D70 */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTExtraManaAmountPerFarm2()
 {
-    return ConstructAtOriginal(&DTExtraManaAmountPerFarm2Var(), 0x0065F6D8u, 0x1, 0x2, 0x3);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::DTExtraManaAmountPerFarm2Var(), 0x0065F6D8u, 0x1, 0x2, 0x3);
 }
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraManaAmountPerFarm2()
@@ -351,7 +322,7 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraMan
 /* 0x50F210 (cdecl; ret; eax = the object): the registration of "DTExtraManaDelay" at the global 0x00806D28 */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTExtraManaDelay()
 {
-    return ConstructAtOriginal(&DTExtraManaDelayVar(), 0x0065F6F4u, 0x3C, 0x3C, 0x3C);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::DTExtraManaDelayVar(), 0x0065F6F4u, 0x3C, 0x3C, 0x3C);
 }
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraManaDelay()
@@ -364,7 +335,7 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraMan
 /* 0x50F2B0 (cdecl; ret; eax = the object): the registration of "UsePioneers" at the global 0x00806D08 */
 game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterUsePioneers()
 {
-    return ConstructAtOriginal(&UsePioneersVar(), 0x0065F71Cu, 0x1, 0x2, 0x2);
+    return ConstructAtOriginal(&game::ai::config::CAIConfigIntEx::UsePioneersVar(), 0x0065F71Cu, 0x1, 0x2, 0x2);
 }
 
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterUsePioneers()

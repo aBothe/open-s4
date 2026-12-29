@@ -736,117 +736,117 @@ static void CC_CDECL Destroy_0050ADD0()
 
 static void CC_CDECL Destroy_0050ED40()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806F88u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::AttackModeVar()));
 }
 
 static void CC_CDECL Destroy_0050ED90()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806F28u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::AttackDelayVar()));
 }
 
 static void CC_CDECL Destroy_0050EDE0()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806D88u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::AttackChancePartialVar()));
 }
 
 static void CC_CDECL Destroy_0050EE30()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00805EE0u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::AttackThresholdPartialVar()));
 }
 
 static void CC_CDECL Destroy_0050EE80()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806CF0u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::AttackThresholdTotalVar()));
 }
 
 static void CC_CDECL Destroy_0050EED0()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806CC0u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::SoldierLimitAbsoluteVar()));
 }
 
 static void CC_CDECL Destroy_0050EF20()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806F10u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::SoldierLimitRelativeVar()));
 }
 
 static void CC_CDECL Destroy_0050EF70()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806F40u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::WarmachineModeVar()));
 }
 
 static void CC_CDECL Destroy_0050EFC0()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806D58u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::MagicModeVar()));
 }
 
 static void CC_CDECL Destroy_0050F010()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00805EC8u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::SpellMaskVar()));
 }
 
 static void CC_CDECL Destroy_0050F060()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00805F28u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::SpellFlagsVar()));
 }
 
 static void CC_CDECL Destroy_0050F0B0()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806D40u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTManaPerSphereVar()));
 }
 
 static void CC_CDECL Destroy_0050F100()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806FA0u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTMaxFarmsBaseVar()));
 }
 
 static void CC_CDECL Destroy_0050F150()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00805EF8u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTMaxFarmsPerHourVar()));
 }
 
 static void CC_CDECL Destroy_0050F1A0()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806FB8u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTExtraManaBaseAmountVar()));
 }
 
 static void CC_CDECL Destroy_0050F1F0()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806D70u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTExtraManaAmountPerFarm2Var()));
 }
 
 static void CC_CDECL Destroy_0050F240()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806D28u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTExtraManaDelayVar()));
 }
 
 static void CC_CDECL Destroy_0050F290()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806F70u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTExtraManaLimitVar()));
 }
 
 static void CC_CDECL Destroy_0050F2E0()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806D08u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::UsePioneersVar()));
 }
 
 static void CC_CDECL Destroy_0050F330()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806F58u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTManakopterHallDelayVar()));
 }
 
 static void CC_CDECL Destroy_0050F380()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806CA8u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTManakopterDelayVar()));
 }
 
 static void CC_CDECL Destroy_0050F3D0()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00806CD8u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTManakopterLimitVar()));
 }
 
 static void CC_CDECL Destroy_0050F420()
 {
-    startup::CallThis(S4R_CConfigVar_DtorBody, 0x00805F10u);
+    startup::CallThis(S4R_CConfigVar_DtorBody, reinterpret_cast<uintptr_t>(&game::ai::config::CAIConfigIntEx::DTAttackCheckDelayVar()));
 }
 
 static void CC_CDECL Destroy_00512140()

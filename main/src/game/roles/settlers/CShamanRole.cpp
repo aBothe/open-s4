@@ -17,6 +17,7 @@
    0x452DA0, 0x452DB0, 0x452DD0), and slot 17 0x452DF0 (shared with CGeologistRole, not rebuilt).
    The original base constructor 0x45B200, the second base's destructor body 0x45B2D0 and the second base's slot 0
    (0x47B350, ret 0xC, thiscall) are called as they are. */
+#include "game/ai/darktribe/CAIShaman.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
@@ -53,6 +54,12 @@
 #include "game/objects/CPile.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
+
+/* the pointer at 0x65FE28 in the original holds the address of the CAIShaman object */
+void *game::roles::settlers::CShamanRole::Manager()
+{
+    return &::game::ai::darktribe::CAIShaman::Instance();
+}
 
 using game::simulation::ObjectFlags;
 

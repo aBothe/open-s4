@@ -3,12 +3,14 @@
  * @brief Lua C function that stores clamped arguments into the per-player range tables (namespace game::script), 0x50F800.
  * @details
  *   Layout of the original's data (all guesses of meaning; the addresses are exact):
- *     - range table 0x5F6D48: 23 entries of 12 bytes {owner pointer, min, max}; the owner's name is the word at owner + 0x14;
+ *     - range table 0x5F6D48: 23 entries of 12 bytes {owner pointer (the original's address; the object is CAIPlayerSlotTable::ColumnObject), min, max}; the owner's name is the word at owner + 0x14;
  *     - three tables of 9 rows x 95 words (row stride 380 bytes): 0x805FB0 (argument 3), 0x80600C (argument 5), 0x806068
  *       (argument 4). Row = player (1 to 8), column = the index of the range entry.
  *   The Lua name of the command is not known; the function is named after what it stores.
  */
 
+#include "game/ai/config/CAIConfigIntEx.hpp"
+#include "game/ai/CAIPlayerSlotTable.hpp"
 #include "s4.h"
 #include "game/CPlayerManager.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -24,15 +26,18 @@ namespace {
 const uintptr_t kRangeTable = 0x005F6D48u;
 constexpr int kRangeCount = 23;
 /* the three tables: row stride 95 words, the owner's name at +0x14 */
-const uintptr_t kArg3Table = 0x00805FB0u;
-const uintptr_t kArg5Table = 0x0080600Cu;
-const uintptr_t kArg4Table = 0x00806068u;
 constexpr uintptr_t kRowStride = 95u * 4u;
 constexpr uintptr_t kOwnerNameOffset = 0x14u;
 
 SLuaHolder *CurrentLuaHolder()
 {
     return CGameScriptManager::OfGameRun()->lua;
+}
+
+/* row r of the first player slot; the same row of player p lies p slots further on */
+uintptr_t SlotRow(int r)
+{
+    return reinterpret_cast<uintptr_t>(game::ai::CAIPlayerSlotTable::Instance().slots[0].rows[r]);
 }
 
 /* the words of range entry i: [0] owner, [1] min, [2] max */
@@ -106,11 +111,10 @@ void CC_CDECL S4R_LuaSetNamedRangeRow(void)
     int32_t max = 0;
     for (int i = 0; i < kRangeCount; ++i) {
         const uint32_t *entry = RangeEntry(i);
-        const void *owner = reinterpret_cast<const void *>(static_cast<uintptr_t>(entry[0]));
-        if (owner == nullptr) {
+        if (entry[0] == 0) {
             continue;
         }
-        const char *ownerName = OwnerName(owner);
+        const char *ownerName = OwnerName(&game::ai::CAIPlayerSlotTable::ColumnObject(i));
         if (ownerName == nullptr) {
             continue;
         }
@@ -148,9 +152,9 @@ void CC_CDECL S4R_LuaSetNamedRangeRow(void)
     const int firstRow = (player != 0) ? player : 1;
     const int lastRow = (player != 0) ? player : 8;
     for (int row = firstRow; row <= lastRow; ++row) {
-        TableWord(kArg3Table, row, column) = arg3;
-        TableWord(kArg5Table, row, column) = arg5;
-        TableWord(kArg4Table, row, column) = arg4;
+        TableWord(SlotRow(1), row, column) = arg3;
+        TableWord(SlotRow(2), row, column) = arg5;
+        TableWord(SlotRow(3), row, column) = arg4;
     }
 }
 

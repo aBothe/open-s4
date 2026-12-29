@@ -1,6 +1,6 @@
-/* game/ai/CAIPlayerSlotTable.hpp - the AI's player slots, the static object at 0x805F48: 9 slots of 0x17C bytes, each with
+/* game/ai/CAIPlayerSlotTable.hpp - the AI's player slots, the static object (0x805F48 in the original): 9 slots of 0x17C bytes, each with
    a kind (0..3), a dword and four rows of 23 dwords; the slot points at the row of its kind. The defaults of the rows are
-   the table at 0x806DA0. No RTTI: the class name is a guess from its job. Rebuilt: the reset of all slots (0x50F590) and of
+   DefaultRows(). No RTTI: the class name is a guess from its job. Rebuilt: the reset of all slots (0x50F590) and of
    one (0x50F430), the load (0x50F5B0) with the load of one slot (0x50F470), the save (0x50F630) with the save of one
    slot (0x50F540), and the initialisation of the default rows (0x50FE40, InitDefaultRows). */
 #ifndef S4R_CAIPLAYERSLOTTABLE_HPP
@@ -11,6 +11,8 @@
 namespace io::stream {
 class CMemStream;
 }
+
+namespace game::ai::config { class CAIConfigIntEx; }
 
 namespace game::ai {
 
@@ -33,7 +35,18 @@ public:
 
     Slot slots[kSlotCount];
 
-    static CAIPlayerSlotTable &Instance() { return *reinterpret_cast<CAIPlayerSlotTable *>(0x00805F48u); }
+    static CAIPlayerSlotTable &Instance()
+    {
+        alignas(4) static uint8_t storage[kSlotCount * 0x17C]{};
+        static_assert(sizeof(CAIPlayerSlotTable) == sizeof storage, "CAIPlayerSlotTable size");
+        return reinterpret_cast<CAIPlayerSlotTable &>(storage);
+    }
+
+    /* the integer config object whose values fill a column (the exe's column table holds their old addresses) */
+    static config::CAIConfigIntEx &ColumnObject(int column);
+
+    /* 4 rows of 23 dwords: what a reset slot holds (0x806DA0 in the original) */
+    static uint32_t *DefaultRows() { static uint32_t rows[kRowCount * kRowLength]{}; return rows; }
 
     void Reset();                               /* 0x50F590 (ret 0) */
     void Load(io::stream::CMemStream &stream);  /* 0x50F5B0 (ret 4) */

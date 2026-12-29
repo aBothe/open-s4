@@ -37,6 +37,7 @@
  * The embedded sub-objects are called through their own vtables as stdcall (the object, then the stream): Load through slot 0
  * (group 1) and slot 3 (group 2); Save through slot 1 (group 1) and slot 4 (group 2).
  */
+#include "game/ai/CAIPlayerSlotTable.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
@@ -67,11 +68,8 @@ using game::ai::sectors::CAINormalSectorAI;
 namespace {
 
 /* the per-sector flag bytes: 95 dwords per sector number, so 380 bytes per sector; bit 0 selects the flagged path of Slot1 */
-const uint32_t kSectorFlagTable = 0x00805F4Cu;
-const uint32_t kSectorFlagStride = 380;
-
 /* the flag byte of the sector's table entry (the first byte of its 380-byte block; bit 0 selects the flagged path) */
-const uint8_t &SectorFlagByte(uint32_t sectorNumber) { return *reinterpret_cast<const uint8_t *>(kSectorFlagTable + kSectorFlagStride * sectorNumber); }
+const uint8_t &SectorFlagByte(uint32_t sectorNumber) { return reinterpret_cast<const uint8_t &>(game::ai::CAIPlayerSlotTable::Instance().slots[sectorNumber].flagBits); }
 
 const uint32_t kTagBegin = 0xA5922000;
 const uint32_t kTagBase = 0xA5920002;

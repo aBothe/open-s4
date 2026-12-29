@@ -37,6 +37,7 @@
  */
 
 /* game/ai/CAIDarkTribe.cpp - CAIDarkTribe */
+#include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/CDarkTribe.hpp"
 #include "s4.h"
 #include "game/GoalFinder.hpp"
@@ -1179,15 +1180,13 @@ void CAIDarkTribe::RequestManakopterHall()
     const int32_t *const kHallLimit = game::buildings::CBuildingLists::Instance().manakopterHallCount;
     const uint32_t *const kHallOrigin = reinterpret_cast<const uint32_t *>(game::buildings::CBuildingLists::Instance().manakopterHallTime);
     /* the player records: a pointer table indexed by 95 * player (AIPlayerRecordSlot, 0x805F50) */
-    static const uint8_t *const *const kPlayerRecords = reinterpret_cast<const uint8_t *const *>(0x00805F50u);
-
     const uint32_t p = *reinterpret_cast<const uint32_t *>(&player);
     if (kHallLimit[p] <= 0)
         return;
     if (game::buildings::CBuildingLists::Instance().FirstObject(static_cast<int>(p), 0x50) != 0)
         return;
 
-    const uint8_t *record = kPlayerRecords[p * 95];
+    const uint8_t *record = reinterpret_cast<const uint8_t *>(game::ai::CAIPlayerSlotTable::Instance().slots[p].current);
     const uint32_t tick = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     const uint32_t delta = tick - kHallOrigin[p];
     /* the unsigned division by 14 as the original computes it: a multiply by 1/7 and a shift */

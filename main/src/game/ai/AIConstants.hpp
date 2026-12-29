@@ -37,7 +37,7 @@ static inline util::CRandom &AIRandom() { return *AIRandomRef(); }
 /* the dword at 0x805F50 + p * 0x17C: a pointer to the player record P of player p (the table above) */
 static inline uint32_t *&AIPlayerRecordSlot(uint32_t p)
 {
-    return *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(0x00805F50u) + p * AI_PLAYER_RECORD_STRIDE);
+    return game::ai::CAIPlayerSlotTable::Instance().slots[p].current;
 }
 
 /* per-player tables, a dword per player index: the team (0x8076DC: players are allied when their teams are equal, see

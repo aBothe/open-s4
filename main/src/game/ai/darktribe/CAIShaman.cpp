@@ -48,7 +48,7 @@
 /* 0x00514600 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void game::ai::darktribe::CAIShaman::SetVtableOnly()
 {
-    StoreVtable(reinterpret_cast<void *>(game::ai::darktribe::CAIShaman::kInstance), reinterpret_cast<const void *>(game::ai::darktribe::CAIShaman::kVtable));
+    StoreVtable(&game::ai::darktribe::CAIShaman::Instance(), reinterpret_cast<const void *>(game::ai::darktribe::CAIShaman::kVtable));
 }
 
 void CC_CDECL S4R_CAIShaman_SetVtableOnly()

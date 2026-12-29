@@ -145,9 +145,9 @@ uint32_t CAITaskForce::AddChild(CAITaskForceMember *member, uint32_t mode) {
     return 3;
 }
 
-CAITaskForce *&CAITaskForce::GlobalHead() { return GAME_VAR(CAITaskForce *, 0x00807078u); }
-CAITaskForce *&CAITaskForce::GlobalTail() { return GAME_VAR(CAITaskForce *, 0x0080707Cu); }
-int32_t &CAITaskForce::GlobalCount() { return GAME_VAR(int32_t, 0x00807070u); }
+CAITaskForce *&CAITaskForce::GlobalHead() { return CAITaskForceGlobals::Instance().head; }
+CAITaskForce *&CAITaskForce::GlobalTail() { return CAITaskForceGlobals::Instance().tail; }
+int32_t &CAITaskForce::GlobalCount() { return CAITaskForceGlobals::Instance().count; }
 
 /* 0x515530 (cdecl, one argument, ret 0): the neighbours are linked to each other; the head and the tail follow;
    when the list is empty the tail is the head (which is null then too) */

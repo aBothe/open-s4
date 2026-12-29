@@ -57,6 +57,7 @@
  *   run (its caller, PlayerAdded or the load, was not separated).
  */
 
+#include "game/ai/CAIScripting.hpp"
 #include "game/ai/config/CAIConfigInt.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
@@ -689,10 +690,10 @@ void CC_THISCALL S4R_CAIMain_NoOpSlot14(CAIMain *self, int arg)
 }
 
 /* 0x50AEC0 (slot 2, thiscall, no ret of its own): the original is a tail jump, not a body. It loads the global at 0x65F36C
-   into ecx, then jumps to that object's vtable slot 0 with the caller's stack arguments left in place, so the callee's ret
+   (the address of the CAIScripting object) into ecx, then jumps to that object's vtable slot 0 with the caller's stack arguments left in place, so the callee's ret
    decides the stack cleanup. The thunk repeats those three instructions and ends in the same jump; a C++ body would hide
    the callee's ret size. ecx is not read on entry (the original overwrites it). */
 __attribute__((naked)) void CC_THISCALL S4R_CAIMain_Slot2(void)
 {
-    __asm__("movl 0x65F36C, %ecx\n\tmovl (%ecx), %eax\n\tjmpl *(%eax)");
+    __asm__("movl $_S4R_AIScriptingObject, %ecx\n\tmovl (%ecx), %eax\n\tjmpl *(%eax)");
 }

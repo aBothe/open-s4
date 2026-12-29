@@ -1,6 +1,7 @@
 /*
  * CAIPlayerSlotTable.cpp - the AI's player slots; see CAIPlayerSlotTable.hpp.
  */
+#include "game/ai/config/CAIConfigIntEx.hpp"
 #include "s4.h"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -8,7 +9,6 @@
 using io::stream::CMemStream;
 
 namespace {
-const uintptr_t kDefaultRows = 0x00806DA0u; /* 4 rows of 23 dwords: what a reset slot holds */
 constexpr uint32_t  kDefaultKind = 2;
 constexpr uint32_t  kSaveTag = 0xA5967720;
 
@@ -21,18 +21,40 @@ struct Column {
     int32_t  max;
 };
 
-/* what a column's source holds: +0x00 and +0x04 are not read by the defaults */
-struct Source {
-    uint32_t pad00;
-    uint32_t pad04;
-    int32_t  row1;  /* +0x08 */
-    int32_t  row2;  /* +0x0C */
-    int32_t  row3;  /* +0x10 */
+/* the exe's column table holds the addresses of the original's globals; these are the objects, in its order */
+typedef game::ai::config::CAIConfigIntEx &(*ColumnSource)();
+#define SOURCE(name) &game::ai::config::CAIConfigIntEx::name##Var
+constexpr ColumnSource kColumnSources[game::ai::CAIPlayerSlotTable::kRowLength] = {
+    SOURCE(AttackMode),
+    SOURCE(AttackDelay),
+    SOURCE(AttackChancePartial),
+    SOURCE(AttackThresholdPartial),
+    SOURCE(AttackThresholdTotal),
+    SOURCE(SoldierLimitAbsolute),
+    SOURCE(SoldierLimitRelative),
+    SOURCE(WarmachineMode),
+    SOURCE(MagicMode),
+    SOURCE(SpellMask),
+    SOURCE(SpellFlags),
+    SOURCE(DTManaPerSphere),
+    SOURCE(DTMaxFarmsBase),
+    SOURCE(DTMaxFarmsPerHour),
+    SOURCE(DTExtraManaBaseAmount),
+    SOURCE(DTExtraManaAmountPerFarm2),
+    SOURCE(DTExtraManaDelay),
+    SOURCE(DTExtraManaLimit),
+    SOURCE(UsePioneers),
+    SOURCE(DTManakopterHallDelay),
+    SOURCE(DTManakopterDelay),
+    SOURCE(DTManakopterLimit),
+    SOURCE(DTAttackCheckDelay),
 };
+#undef SOURCE
+
 
 const uint32_t *DefaultRow(int row)
 {
-    return reinterpret_cast<const uint32_t *>(kDefaultRows) + row * game::ai::CAIPlayerSlotTable::kRowLength;
+    return game::ai::CAIPlayerSlotTable::DefaultRows() + row * game::ai::CAIPlayerSlotTable::kRowLength;
 }
 
 /* the value clamped to [min, max]: below min is min, else above max is max (the order of the original) */
@@ -44,6 +66,12 @@ int32_t Clamp(int32_t value, int32_t min, int32_t max)
         return max;
     return value;
 }
+
+}
+
+game::ai::config::CAIConfigIntEx &game::ai::CAIPlayerSlotTable::ColumnObject(int column)
+{
+    return kColumnSources[column]();
 }
 
 namespace game::ai {
@@ -96,15 +124,15 @@ void CAIPlayerSlotTable::Slot::Save(CMemStream &stream)
 void CAIPlayerSlotTable::InitDefaultRows()
 {
     const Column *columns = reinterpret_cast<const Column *>(kColumnTable);
-    uint32_t *rows = reinterpret_cast<uint32_t *>(kDefaultRows);
+    uint32_t *rows = DefaultRows();
     for (int i = 0; i < kRowLength; i++) {
         const Column &column = columns[i];
         int32_t values[kRowCount] = {0, 0, 0, 0};
         if (column.source != 0) {
-            const Source *source = reinterpret_cast<const Source *>(column.source);
-            values[1] = Clamp(source->row1, column.min, column.max);
-            values[2] = Clamp(source->row2, column.min, column.max);
-            values[3] = Clamp(source->row3, column.min, column.max);
+            const config::CAIConfigIntEx &source = game::ai::CAIPlayerSlotTable::ColumnObject(i);
+            values[1] = Clamp(source.m_value, column.min, column.max);
+            values[2] = Clamp(source.m_third, column.min, column.max);
+            values[3] = Clamp(source.m_fourth, column.min, column.max);
         }
         for (int row = 0; row < kRowCount; row++)
             rows[row * kRowLength + i] = static_cast<uint32_t>(values[row]);

@@ -19,9 +19,15 @@ namespace game::ai::darktribe {
 class CAIShaman {
 public:
     static inline const uint32_t kVtable = 0x005F74DCu; /* stored at +0x00 of the object */
-    static inline const uint32_t kInstance = 0x00807048u; /* the global object (its owner is not named in the repo) */
+    /* the global object (0x807048 in the original; its owner is not named in the repo) */
+    static CAIShaman &Instance()
+    {
+        alignas(4) static uint8_t storage[0x1C]{};
+        static_assert(sizeof(CAIShaman) == sizeof storage, "CAIShaman size");
+        return reinterpret_cast<CAIShaman &>(storage);
+    }
 
-    /* 0x00514600 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    /* 0x00514600 (cdecl, no arguments; ret 0): stores the vptr at Instance(), and nothing else */
     static void SetVtableOnly();
     const void *vtable;      /* +0x00 */
     int32_t kind;            /* +0x04: the kind of the last search (slot 0, 0x514100) */

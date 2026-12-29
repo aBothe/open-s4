@@ -55,6 +55,30 @@ public:
      * Calls the CConfigVar base constructor (0x599320) with the section and the key, then stores the vptr 0x5F6F4C and the values. */
     CAIConfigIntEx *Construct(const char *key, int32_t value, int32_t third, int32_t fourth);
 public:
+    /* the global objects of the registrations, each named after its key */
+    static CAIConfigIntEx &AttackThresholdTotalVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806CF0 */
+    static CAIConfigIntEx &SoldierLimitAbsoluteVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806CC0 */
+    static CAIConfigIntEx &SoldierLimitRelativeVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806F10 */
+    static CAIConfigIntEx &SpellMaskVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x805EC8 */
+    static CAIConfigIntEx &DTExtraManaLimitVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806F70 */
+    static CAIConfigIntEx &DTManakopterHallDelayVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806F58 */
+    static CAIConfigIntEx &DTManakopterDelayVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806CA8 */
+    static CAIConfigIntEx &AttackModeVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806F88 */
+    static CAIConfigIntEx &AttackChancePartialVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806D88 */
+    static CAIConfigIntEx &AttackThresholdPartialVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x805EE0 */
+    static CAIConfigIntEx &AttackDelayVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806F28 */
+    static CAIConfigIntEx &DTManakopterLimitVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806CD8 */
+    static CAIConfigIntEx &DTAttackCheckDelayVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x805F10 */
+    static CAIConfigIntEx &WarmachineModeVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806F40 */
+    static CAIConfigIntEx &MagicModeVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806D58 */
+    static CAIConfigIntEx &SpellFlagsVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x805F28 */
+    static CAIConfigIntEx &DTManaPerSphereVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806D40 */
+    static CAIConfigIntEx &DTMaxFarmsBaseVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806FA0 */
+    static CAIConfigIntEx &DTMaxFarmsPerHourVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x805EF8 */
+    static CAIConfigIntEx &DTExtraManaBaseAmountVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806FB8 */
+    static CAIConfigIntEx &DTExtraManaAmountPerFarm2Var() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806D70 */
+    static CAIConfigIntEx &DTExtraManaDelayVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806D28 */
+    static CAIConfigIntEx &UsePioneersVar() { alignas(4) static uint8_t storage[0x18]{}; return reinterpret_cast<CAIConfigIntEx &>(storage); } /* 0x806D08 */
     /* static registrations: each constructs one global with its key and values */
     static game::ai::config::CAIConfigIntEx *RegisterWarmachineMode();   /* 0x50EF40 (cdecl; global 0x00806F40) */
     static game::ai::config::CAIConfigIntEx *RegisterMagicMode();   /* 0x50EF90 (cdecl; global 0x00806D58) */

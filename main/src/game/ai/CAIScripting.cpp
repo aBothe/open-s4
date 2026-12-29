@@ -28,6 +28,8 @@ using game::ai::CAIPlayerSlotTable;
 using game::script::CGameScriptManager;
 using game::script::SScriptRegEntry;
 
+extern "C" uint32_t S4R_AIScriptingObject = 0;
+
 namespace {
 
 /* the constants of the library: {name, int} entries, a null name ends the table */
@@ -391,7 +393,7 @@ uint32_t CAIScripting::DarkTribeUseDarkGardeners()
    section "AI" (0x628DAC) and the file "Log\AICfgVars.txt" (0x65F77C); the result is returned. */
 uint32_t CAIScripting::DbgSaveCfgVars()
 {
-    config::CConfigManager *config = S4R_GetConfig();
+    ::config::CConfigManager *config = S4R_GetConfig();
     return ((uint32_t (CC_THISCALL *)(void *, const char *, const char *))VFUNC(config, 9))(
         config, "AI", "Log\\AICfgVars.txt");
 }
