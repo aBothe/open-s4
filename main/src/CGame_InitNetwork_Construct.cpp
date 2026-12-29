@@ -13,7 +13,7 @@ using msvc6::MsvcString;
 static_assert(sizeof(CGame_InitNetwork) == 4, "CGame_InitNetwork is the 4-byte object of the factory (game_new(4))");
 
 /* 0x573700 (thiscall, one stack argument: the ini name, a const char * or null; ret 4; returns this in eax).
-   Stores the vtable 0x603D50 first. With an ini name: the settings object (CGameSettings::Current, 0x7B65C0) is made when it
+   The vptr is set by the constructor (the C++ class); the body starts here. With an ini name: the settings object (CGameSettings::Current, 0x7B65C0) is made when it
    is missing; the network object (CNetGame::Current, 0xA32A38) is made with flag 1 and started with (true, 0, 0, the name).
    Without one: COMMANDLINE/gamemode from the configuration (default "normal") is compared with "normal"; when they are equal
    the network object is made with flag 0 and started with (true, 0, 0, null), else nothing more happens. The original's
@@ -22,8 +22,6 @@ static_assert(sizeof(CGame_InitNetwork) == 4, "CGame_InitNetwork is the 4-byte o
    are not freed on an exception, as the helpers they call do not throw on these paths. */
 CGame_InitNetwork *CGame_InitNetwork::Construct(const char *iniName)
 {
-    vptr = reinterpret_cast<const void *>(0x00603D50u);
-
     if (iniName != nullptr) {
         if (CGameSettings::Current() == nullptr) {
             void *settingsBlock = game_new(0x4C4);
@@ -76,7 +74,7 @@ CGame_InitNetwork *CGame_InitNetwork::Construct(const char *iniName)
 }
 
 /* 0x5736A0 (cdecl, one stack argument: the ini name; ret 0; returns the new object in eax, or null when the block is not
-   allocated). game_new(4), then Construct. The original's handler frees the block when the constructor throws: the same
+   allocated). game_new(4), placement new (the vptr of the class), then Construct. The original's handler frees the block when the constructor throws: the same
    block is freed by an unwind guard here, and the guard is dismissed once Construct returns. */
 CGame_InitNetwork *CGame_InitNetwork::Create(const char *iniName)
 {
@@ -84,7 +82,8 @@ CGame_InitNetwork *CGame_InitNetwork::Create(const char *iniName)
     if (block == nullptr)
         return nullptr;
     msvc6::UnwindGuard releaseBlock([block] { game_delete(block); });
-    CGame_InitNetwork *const object = static_cast<CGame_InitNetwork *>(block)->Construct(iniName);
+    CGame_InitNetwork *const object = new (block) CGame_InitNetwork();
+    object->Construct(iniName);
     releaseBlock.Dismiss();
     return object;
 }
