@@ -225,7 +225,7 @@ int CC_CDECL S4R_StatValueB(int player)
 {
     if ((unsigned)(player - 1) >= (unsigned)game::CPlayerManager::NumPlayers())
         return 0;
-    return (int)(*(const uint32_t *)((uintptr_t)0x007D1B70u + 0x90u * (unsigned)player) ^ 0x17A65B3Cu);
+    return (int)(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(&::game::CPlayerManager::GameData(static_cast<int>(player)).keyBlock) + 8) ^ 0x17A65B3Cu);
 }
 
 /* 0x4B7310 (cdecl, two arguments: the player and the slot; ret 0). The player must be in 1..NumPlayers and the slot in 0..7, else
@@ -258,7 +258,7 @@ int32_t game::statistics::CStatistic::SlotCount(uint32_t player, uint32_t slot, 
 {
     if (player - 1u >= static_cast<uint32_t>(game::CPlayerManager::NumPlayers()))
         return 0;
-    const uint32_t race = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(player)).race);
+    const uint32_t race = static_cast<uint32_t>(game::CPlayerManager::Info(static_cast<int>(player)).race);
     if (race >= 5u)
         return 0;
     if (slot >= 8u)
@@ -880,7 +880,7 @@ void game::statistics::CStatistic::SetPlayerShares()
 
 namespace {
 /* the coded dword of a player's slot in the table at 0x7D1B98 (index slot + 36 * player) */
-const uint32_t &CodedSlotWordAt(uint32_t player, uint32_t slot) { return GAME_VAR(const uint32_t, 0x007D1B98u + 4u * (slot + 36u * player)); }
+const uint32_t &CodedSlotWordAt(uint32_t player, uint32_t slot) { return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(&::game::CPlayerManager::GameData(static_cast<int>(player)).keyBlock) + 0x30 + 4u * slot); }
 } /* namespace */
 
 /* 0x4B7360 (cdecl, two arguments: the player and the slot; ret 0; static): see the header. Players outside 1..count and slots of 8 and up

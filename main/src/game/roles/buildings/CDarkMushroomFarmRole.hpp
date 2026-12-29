@@ -9,6 +9,7 @@
 #ifndef S4R_CDARKMUSHROOMFARMROLE_HPP
 #define S4R_CDARKMUSHROOMFARMROLE_HPP
 
+#include "game/CPlayerManager.hpp"
 #include "msvc6.h"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -29,7 +30,7 @@ class CDarkMushroomFarmRole : public IBuildingRole {
 public:
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628A20u); } /* the role's type id (slot 0) */
     /* the dword of the record `count` (0x90 bytes each, from 0x007D1BD8) that slot 11 increments; the table's name is not known */
-    static int &CountedRecordCount(uint32_t count) { return *reinterpret_cast<int *>(0x007D1BD8u + 0x90u * count); }
+    static int &CountedRecordCount(uint32_t count) { return *reinterpret_cast<int *>(::game::CPlayerManager::GameData(static_cast<int>(count)).block78); }
     /* 0x42DC00 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
        then " 1 " and the seven dwords words180 (int each). */
     void Dump(msvc6::OStream &stream);

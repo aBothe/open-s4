@@ -21,6 +21,7 @@
  *   The guard of a leaf is dismissed once its constructor has returned: the original leaves its state set and returns, so
  *   nothing is released after a normal return.
  */
+#include "game/CPlayerManager.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
@@ -39,8 +40,6 @@ using CtorFn = void *(CC_THISCALL *)(void *self, uint32_t pairA, uint32_t pairB,
 /* the object list's id allocator (0x475F50, cdecl, no arguments; the id or -1) */
 
 /* the owners' records: 0x30 bytes each from 0x7D19B4; the first word of a record is the sub kind of kinds 1 and 4 */
-const uint32_t kPlayerTable = 0x007D19B4u;
-constexpr uint32_t kPlayerRecordSize = 0x30u;
 
 /* kindArg 0x406 is the "no kind" value, and it counts as kind 5 */
 constexpr uint32_t kNoKind = 0x406u;
@@ -146,7 +145,7 @@ uint32_t BuildOne(const Leaf &leaf, const Args &args, uint32_t ctorKind)
 uint32_t CreateVehicle(uint32_t pairA, uint32_t pairB, uint32_t owner, uint32_t kindArg, uint32_t productKind, uint32_t weightFlag)
 {
     const uint32_t kind = (kindArg == kNoKind) ? kDefaultKind : kindArg;
-    const uint32_t sub = *reinterpret_cast<const uint32_t *>(kPlayerTable + owner * kPlayerRecordSize);
+    const uint32_t sub = static_cast<uint32_t>(::game::CPlayerManager::Info(static_cast<int>(owner)).race);
 
     const uint32_t id = static_cast<uint32_t>(S4R_CObjectList_AllocId());
     const Args args{pairA, pairB, owner, id, productKind, weightFlag};

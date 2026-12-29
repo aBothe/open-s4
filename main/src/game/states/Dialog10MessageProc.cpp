@@ -66,7 +66,7 @@ bool CC_CDECL S4R_Dialog10_MessageProc(int msg, int wParam, int lParam)
     case MSG_TEXTS: {
         RowsBusyFlag() = 0;
         const uint32_t player = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
-        RaceIndex() = game::info::CPlayerInfo::Record(static_cast<int>(player)).race;
+        RaceIndex() = game::CPlayerManager::Info(static_cast<int>(player)).race;
         S4R_RefreshRaceRows();
         return true;
     }

@@ -97,6 +97,7 @@ static const struct {
     {0x00A18258u, 0x4u, "InGameDialogState"},
     {0x00A18262u, 0x12u, "InGameDialogState"},
     {0x00A18276u, 0x1u, "InGameDialogState"},
+    {0x007D19ACu, 0x6D8u, "CPlayerManager"},
     {0x007793F0u, 0x1E0u, "SupplyPriorityVars"},
     {0x007795D8u, 0x280u, "SupplyPriorityVars, second part"},
     {0x00789C40u, 0x9B8Cu, "CEndStatistic"},

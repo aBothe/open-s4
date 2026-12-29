@@ -1,6 +1,7 @@
 /* startup/CustomInitialisers_1.cpp - the static initializers and atexit destructors of S4_Main.exe that the generator cannot
    write (InitialiserList.inc declares them), first part; see CustomInitialisers_2.cpp. */
 
+#include "game/CPlayerManager.hpp"
 #include "startup/StaticInitialisers.hpp"
 #include "msvc6_ehvec.h"
 #include "msvc6_msvcp.h"
@@ -117,7 +118,7 @@ void CC_CDECL Destroy_004F1010()
 {
     if (!startup::FirstDestruction(0x007D19A8u, 0x01))
         return;
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007D1B60u, 0x90, 9, S4R_CPlayerGameData_FreeSlotList);
+    startup::CallStandard(S4R_EhVectorDestructorIterator, ::game::CPlayerManager::Instance().gameData, 0x90, 9, S4R_CPlayerGameData_FreeSlotList);
 }
 
 /* 0x004F6890 (cdecl, no arguments; ret 0): the global log stream at 0x7D2738 is constructed (basic_ofstream, thiscall, with the hidden virtual-base flag 1 of the import; the import pops it) */

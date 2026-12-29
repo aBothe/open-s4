@@ -23,7 +23,7 @@ const uintptr_t kRaceSeedTables = 0x005D78D8u;
 /* 0x004F0E40 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void game::CPlayerManager::SetVtableOnly()
 {
-    StoreVtable(reinterpret_cast<void *>(game::CPlayerManager::kInstance), reinterpret_cast<const void *>(game::CPlayerManager::kVtable));
+    StoreVtable(game::CPlayerManager::SaveData(), reinterpret_cast<const void *>(game::CPlayerManager::kVtable));
 }
 
 void CC_CDECL S4R_CPlayerManager_SetVtableOnly()

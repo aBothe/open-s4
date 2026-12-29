@@ -1964,9 +1964,9 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x007D19ABu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007D19AAu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CPlayerManager_SetVtableOnly();
-    startup::CallStandard(S4R_EhVectorConstructorIterator, 0x007D19B0u, 48, 9, 0x004F0E80u, 0x004F0F20u);
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::CPlayerManager::Instance().players), 48, 9, 0x004F0E80u, 0x004F0F20u);
     msvc6::AtExit(Destroy_004F0EF0);
-    startup::CallStandard(S4R_EhVectorConstructorIterator, 0x007D1B60u, 144, 9, 0x004F0F90u, 0x004F1040u);
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::CPlayerManager::Instance().gameData), 144, 9, 0x004F0F90u, 0x004F1040u);
     msvc6::AtExit(Destroy_004F1010);
     startup::ConstructImported<0x007D2085u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007D2084u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ

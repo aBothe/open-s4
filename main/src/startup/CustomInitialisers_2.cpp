@@ -1,6 +1,7 @@
 /* startup/CustomInitialisers_2.cpp - the static initializers and atexit destructors of S4_Main.exe that the generator cannot
    write (InitialiserList.inc declares them). Each is the function at its address in the listing, in the order of the table.
    The destructors are not registered here: the table entry calls atexit with them. */
+#include "game/CPlayerManager.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "msvc6.h"
 #include "msvc6_ehvec.h"
@@ -70,7 +71,7 @@ void CC_CDECL Destroy_004F0EF0()
 {
     if (!startup::FirstDestruction(0x007D19A9u, 1))
         return;
-    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<void *>(0x007D19B0u), 0x30u, 9,
+    startup::CallStandard(S4R_EhVectorDestructorIterator, ::game::CPlayerManager::Instance().players, 0x30u, 9,
                           reinterpret_cast<void (CC_THISCALL *)(void *)>(S4R_CPlayerInfo_Destroy));
 }
 

@@ -11,6 +11,7 @@
  * 0x419C70, the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0. The debug dump (slot 1, 0x419EF0)
  * is rebuilt too (Dump), the getter (slot 0, 0x419C40) and the helpers that the bodies call by address (see the macros below) stay original.
  */
+#include "game/CPlayerManager.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/CellRecordMap.hpp"
 #include "game/info/CPlayerInfo.hpp"
@@ -846,7 +847,7 @@ void game::simulation::CPile::LeaveSector(int sector)
 void game::simulation::CPile::EnterSector(int sector)
 {
     const uint32_t owner = static_cast<uint32_t>(game::ecosector::CEcoSectorManager::SectorSlot(sector)->owner);
-    const uint32_t record = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(owner)).race);
+    const uint32_t record = static_cast<uint32_t>(game::CPlayerManager::Info(static_cast<int>(owner)).race);
     const uint32_t kind = CallSlot15();
     pileKind = static_cast<uint8_t>(game::map::CellRecordMap::Find(kind, record));
     role->CallNoOpSlot12(this, sector);

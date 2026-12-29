@@ -72,8 +72,6 @@ struct VehicleBarArt {
 static_assert(sizeof(VehicleBarArt) == 140, "VehicleBarArt: 140 bytes per record (0x5FFF04 table)");
 
 const uintptr_t ART_TABLE = 0x005FFF04u; /* the first record (guess: the table of the vehicle bar art) */
-const uintptr_t PLAYER_TABLE = 0x007D19B4u; /* per player, 48 bytes; the first dword is the art index of the player */
-constexpr uintptr_t PLAYER_STRIDE = 48u;
 
 /* the first dword pairs (image, tooltip) of each control: (first, first + 1) */
 constexpr int IMG_FD_A = 0;   /* control 0xFD, first pair of the images */
@@ -110,7 +108,7 @@ const VehicleBarArt &ArtRecord(int32_t index)
 /* the art index of a player (the first dword of its 48-byte record in the player table) */
 int32_t &PlayerArtIndexOf(uint32_t player)
 {
-    return GAME_VAR(int32_t, PLAYER_TABLE + PLAYER_STRIDE * player);
+    return ::game::CPlayerManager::Info(static_cast<int>(player)).race;
 }
 
 /* the art index of the local player */

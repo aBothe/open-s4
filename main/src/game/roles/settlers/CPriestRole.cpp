@@ -199,7 +199,7 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
         return 0;
     if (static_cast<uint32_t>(spell) >= 8)
         return 0;
-    int32_t race = game::info::CPlayerInfo::Record(player).race;
+    int32_t race = game::CPlayerManager::Info(player).race;
     if ((flags & 0x8000000u) != 0) {
         race = static_cast<int32_t>(flags >> 24) & 7;
         flags = (flags & 0xEFFFFFFDu) | 5u;

@@ -87,7 +87,7 @@ int CC_CDECL S4R_LuaGetDifficulty(void)
 /* 0x4844A0 (cdecl, plain ret): LocalPlayer. The dword at 0x7D2080 (the local player, as CInputProcessor reads it). */
 int CC_CDECL S4R_LuaLocalPlayer(void)
 {
-    int r = PushDword(0x007D2080u);
+    int r = PushDword(reinterpret_cast<uintptr_t>(&::game::CPlayerManager::LocalPlayer()));
     S4R_NO_TAIL_JUMP();
     return r;
 }

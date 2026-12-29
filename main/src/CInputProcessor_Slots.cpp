@@ -5301,7 +5301,7 @@ void CC_CDECL S4R_CursorRecord4A18C0(void *record)
     uint8_t *const rec = static_cast<uint8_t *>(record);
     const uint32_t player = game::CPlayerManager::LocalPlayer();
     *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x22u;
-    *reinterpret_cast<uint32_t *>(rec + 0x0Cu) = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(player)).race);
+    *reinterpret_cast<uint32_t *>(rec + 0x0Cu) = static_cast<uint32_t>(game::CPlayerManager::Info(static_cast<int>(player)).race);
     uint32_t id = 0xFFFFFFFFu;
     void *const object = S4R_CursorObject4A1E10();
     if (object != nullptr) {

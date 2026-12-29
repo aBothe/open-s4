@@ -9,6 +9,7 @@
      0x79F3A4  a count set by a script command (0x485190); in a single player game the last (count - this) players get no row
      0x6617B4 / 0x661854  the control table of the rows, 12 bytes each: label, image, third control
      0x661814 / 0x6618B4  the image pair of each player, 8 bytes each (the values at +0 and +4) */
+#include "game/CPlayerManager.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "s4.h"
 #include "game/statistics/CPlayerStatisticLegend.hpp"
@@ -26,13 +27,9 @@ namespace {
 /* 0x661570: the title text of both panels; 0x66149C: the second title text of dialog 0x1C */
 const uintptr_t kTitleText = 0x00661570u;
 const uintptr_t kSecondTitleText = 0x0066149Cu;
-const uintptr_t kCurrentPlayer = 0x007D2080u;
-const uintptr_t kPlayerCount = 0x007D207Cu;
 const uintptr_t kTeamTable = 0x008076DCu;
-const uintptr_t kRecords = 0x007D19E0u;
 const uintptr_t kNameCopy = 0x0056ACF0u;
 
-constexpr uintptr_t kRecordSize = 0x30;
 constexpr uintptr_t kRecordPlayer = 0x14;
 constexpr uintptr_t kRowStride = 12;
 constexpr int kRowCount = 8;
@@ -70,12 +67,12 @@ void RefreshRows(CPlayerStatisticGraph &graph, int dialog, uintptr_t labelBase, 
     for (int k = 0; k < kRowCount; ++k)
         graph.visible[k] = 0;
 
-    const int32_t current = ReadInt(kCurrentPlayer);
+    const int32_t current = ::game::CPlayerManager::LocalPlayer();
     const int32_t currentTeam = ReadInt(kTeamTable + 4 * static_cast<uintptr_t>(current));
-    const int32_t count = ReadInt(kPlayerCount);
+    const int32_t count = ::game::CPlayerManager::NumPlayers();
 
     for (int32_t i = 1; i <= count; ++i) {
-        const uintptr_t recordAddr = kRecords + kRecordSize * static_cast<uintptr_t>(i - 1);
+        const uintptr_t recordAddr = reinterpret_cast<uintptr_t>(&::game::CPlayerManager::Info(i));
         char text[kTextSize];
         if (CGameType::Current()->notSinglePlayer != 0) {
             /* only the players of the current player's team get a row */

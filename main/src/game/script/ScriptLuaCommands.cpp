@@ -564,7 +564,7 @@ int CC_CDECL S4R_LuaCommand_485C00(void)
     int value = 0;
     if ((uint32_t)(player - 1) <= 7u && game::CPlayerManager::Team(player) > 0) {
         if (race < 0)
-            race = game::info::CPlayerInfo::Record(static_cast<int>(player)).race;
+            race = game::CPlayerManager::Info(static_cast<int>(player)).race;
         const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
         if (race < 5 && spell >= 0 && spell < 8 && (uint32_t)y < size && (uint32_t)x < size) {
             const uint32_t flags = ((uint32_t)race | 8u) << 24;

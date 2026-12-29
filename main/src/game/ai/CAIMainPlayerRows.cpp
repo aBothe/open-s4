@@ -11,8 +11,6 @@ namespace game::ai {
 namespace {
 /* the player records: 0x30 bytes each, record i-1 at 0x007D1A08 + 0x30 * (i - 1), the state is the dword at +0
    (the name of the record is not known). The player count is CPlayerManager::NumPlayers(). */
-const uintptr_t kPlayerRecords = 0x007D1A08u;
-constexpr uintptr_t kRecordSize = 0x30;
 constexpr uint32_t kStateA = 2;
 constexpr uint32_t kStateB = 3;
 /* slot 7 of the AI manager's vtable (0x1C bytes in): PlayerAdded(int player) */
@@ -26,7 +24,7 @@ void CAIMainSelectPlayerRows(void)
 {
     const int32_t count = game::CPlayerManager::NumPlayers();
     for (int32_t player = 1; player <= count; ++player) {
-        uint32_t *state = reinterpret_cast<uint32_t *>(kPlayerRecords + kRecordSize * static_cast<uintptr_t>(player - 1));
+        uint32_t *state = reinterpret_cast<uint32_t *>(&::game::CPlayerManager::Info(static_cast<int>(player)).type);
         if (*state != kStateA && *state != kStateB)
             continue;
 

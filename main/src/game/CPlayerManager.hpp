@@ -1,13 +1,10 @@
 /* game/CPlayerManager.hpp - CPlayerManager (RTTI, vtable 0x5E8D00): the save part of the player table. Its object is the
- * global at 0x7D19AC (CPlayerInfo.hpp); it has no data of its own. The state is in globals:
- *   0x7D207C  the number of players (count; the game's g_numPlayers)
- *   0x7D2080  the local player's index (LocalPlayer())
- *   0x7D19B0  CPlayerInfo records, stride 0x30 (record 1 at 0x7D19E0)
- *   0x7D1B60  CPlayerGameData records, stride 0x90 (record 1 at 0x7D1BF0)
+ * one object of the player table (0x7D19AC in the exe, up to 0x7D2084; a variable of the rebuild now, engine/MovedGlobals.cpp):
+ * the vtable pointer, nine CPlayerInfo records, nine CPlayerGameData records, the reset flags and the two counts.
  * Records are 1-based: record 0 is not saved.
  *
  * Vtable: slots 0 and 1 are Load and Save (stdcall, the object and the stream as two arguments; ret 8). The object
- * argument is not used: the manager is the global at 0x7D19AC. Save and Load use the stream's virtual slots (see
+ * argument is not used: there is one manager. Save and Load use the stream's virtual slots (see
  * CPlayerGameData.cpp): slot 1 reads a dword between two bounds, slot 2 reads a dword, slot 5 writes a dword.
  * Namespace game. */
 #ifndef S4R_CPLAYERMANAGER_HPP
@@ -34,32 +31,29 @@ namespace game {
 class CPlayerManager {
 public:
     static inline const uint32_t kVtable = 0x005E8D00u; /* stored at +0x00 of the object */
-    static inline const uint32_t kInstance = 0x007D19ACu; /* the global object (the store at 0x004F0E40 writes its vptr) */
-    /* 0x7D19AC: the 0x8C bytes of the player data that a save's PLAYERS chunk holds (the global object's address) */
-    static void *SaveData() { return reinterpret_cast<void *>(kInstance); }
+    static CPlayerManager &Instance() { return s_instance; }
+    /* the object, as a save's PLAYERS chunk (0x8C) reads and writes it through the vtable */
+    static void *SaveData() { return &s_instance; }
 
     /* 0x004F0E40 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();
-    /* the player count (0x7D207C) and the local player (0x7D2080): the globals, read and written in place */
-    static int &NumPlayers() { return *reinterpret_cast<int *>(0x007D207Cu); }
-    static int &LocalPlayer() { return *reinterpret_cast<int *>(0x007D2080u); }
+    /* the player count and the local player */
+    static int &NumPlayers() { return s_instance.numPlayers; }
+    static int &LocalPlayer() { return s_instance.localPlayer; }
 
-    /* the record of player i (1 to NumPlayers): CPlayerInfo at 0x7D19B0 + 0x30 * i */
-    static info::CPlayerInfo &Info(int player)
-    {
-        return *reinterpret_cast<info::CPlayerInfo *>(0x007D19B0u + 0x30 * player);
-    }
+    /* the record of player i (1 to NumPlayers) */
+    static info::CPlayerInfo &Info(int player) { return s_instance.players[player]; }
 
     /* the team of player i, the global table at 0x8076DC (0 when the player is not active); players with the same team
        are allied */
     static int &Team(int player) { return reinterpret_cast<int *>(0x008076DCu)[player]; }
 
-    /* the flags of the reset (the names are guessed from the code): 0x7D2070 is set to 1 at the end of ResetPlayers and
-       cleared by ResetFlags; 0x7D2074 is cleared by ResetPlayers and ResetFlags and set by Query; 0x7D2078 is only
+    /* the flags of the reset (the names are guessed from the code): ResetDone is set to 1 at the end of ResetPlayers and
+       cleared by ResetFlags; QueryDone is cleared by ResetPlayers and ResetFlags and set by Query; Field2078 is only
        cleared by ResetPlayers (its use is not known) */
-    static int &ResetDone() { return *reinterpret_cast<int *>(0x007D2070u); }
-    static int &QueryDone() { return *reinterpret_cast<int *>(0x007D2074u); }
-    static int &Field2078() { return *reinterpret_cast<int *>(0x007D2078u); }
+    static int &ResetDone() { return s_instance.resetDone; }
+    static int &QueryDone() { return s_instance.queryDone; }
+    static int &Field2078() { return s_instance.field2078; }
 
     /* 0x4F11C0 (cdecl, no arguments; ret 0): calls ResetFlags, clears Field2078, NumPlayers and LocalPlayer, then for each
        of the nine records (i = 0 to 8) the CPlayerInfo reset (CPlayerInfo::Reset, rebuilt) and the game data's reset
@@ -82,12 +76,8 @@ public:
        block keeps the Init values with bit 0 set. The table of the race is not named (its meaning is not known). */
     static void InitPlayerBlock(int player);
 
-    /* the saved game data of player i: CPlayerGameData at 0x7D1B60 + 0x90 * i (the size of the record is not known, so
-       the stride is kept as bytes) */
-    static CPlayerGameData &GameData(int player)
-    {
-        return *reinterpret_cast<CPlayerGameData *>(0x007D1B60u + 0x90 * player);
-    }
+    /* the saved game data of player i */
+    static CPlayerGameData &GameData(int player) { return s_instance.gameData[player]; }
 
     /* 0x4F1430 (slot 0, stdcall, ret 8): the count (slot 1 of the stream, between 0 and 0xC), the local player (slot 2),
        then for each player: the game data's Load and the reset of its lists (0x4B8A30, not rebuilt: called as an
@@ -97,7 +87,25 @@ public:
     /* 0x4F14B0 (slot 1, stdcall, ret 8): the count and the local player (slot 5 of the stream), then the game data's
        Save for each player, then the CPlayerInfo Save for each player. */
     void Save(void *stream);
+
+    const void       *vtable;
+    info::CPlayerInfo players[9];
+    CPlayerGameData   gameData[9];
+    int               resetDone;
+    int               queryDone;
+    int               field2078;
+    int               numPlayers;
+    int               localPlayer;
+
+private:
+    static CPlayerManager s_instance;
 };
+
+inline CPlayerManager CPlayerManager::s_instance{};
+
+static_assert(sizeof(CPlayerGameData) == 0x90, "CPlayerGameData is 0x90 bytes");
+static_assert(offsetof(CPlayerManager, gameData) == 0x1B4, "CPlayerManager::gameData");
+static_assert(offsetof(CPlayerManager, localPlayer) == 0x6D4, "CPlayerManager::localPlayer");
 
 } /* namespace game */
 

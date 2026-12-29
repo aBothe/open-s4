@@ -35,6 +35,7 @@
  * frames (msvc6.h, CATCH_TYPE_TRY); the objects the original destroys while unwinding (the chunk file
  * and the traders' list) are destroyed by hand before the catch body, in the same order.
  */
+#include "game/CPlayerManager.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "game/simulation/FlyingEntityBuckets.hpp"
@@ -129,7 +130,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteSection("ANIMALS", 0);
     w.SaveAnimals(&::game::animals::CAnimalManager::Instance());
     w.WriteObject(0x83, 0, game::script::CGameScriptManager::OfGameRun(), "SCRIPT", 0);
-    w.WriteObject(0x8C, 0, (void *)0x007D19ACu, "PLAYERS", 0);
+    w.WriteObject(0x8C, 0, ::game::CPlayerManager::SaveData(), "PLAYERS", 0);
     w.WriteObject(0x85, 0, &game::statistics::CStatistic::Instance(), "STATISTIC1", 0);
     w.WriteObject(0x89, 0, &game::statistics::CStatisticArchive::Instance(), "STATISTIC2", 0);
     w.WriteObject(0x86, 0, ::CGroupMgr::Current(), "GROUPS", 0);
@@ -319,7 +320,7 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     BBSupportTracePrintF(1, "\tLoad DecoObjMgr\t\tok");
     f->ReadChunk(0x83, 0, game::script::CGameScriptManager::OfGameRun(), 0);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_SCRIPT\t\tok");
-    f->ReadChunk(0x8C, 0, reinterpret_cast<void *>(0x007D19ACu), 0); /* the player table */
+    f->ReadChunk(0x8C, 0, ::game::CPlayerManager::SaveData(), 0); /* the player table */
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_PLAYER_GAMEDATA\t\tok");
     f->ReadChunk(0x85, 0, &game::statistics::CStatistic::Instance(), 0);
     f->ReadChunk(0x89, 0, &game::statistics::CStatisticArchive::Instance(), 0);

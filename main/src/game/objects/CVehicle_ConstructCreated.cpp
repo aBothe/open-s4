@@ -2,6 +2,7 @@
    The sentinel of the list at +0x98 is allocated here with the operator new 0x5B0242 (the original calls the list's
    constructor 0x46ACB0 with two null links, which gives the same self-linked node). The original's SEH frame (handler 0x5B406C)
    is not reproduced: nothing in the body throws except an allocation failure. */
+#include "game/CPlayerManager.hpp"
 #include "msvc6.h"
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/ObjectIdList.hpp"
@@ -80,7 +81,7 @@ game::simulation::CVehicle *game::simulation::CVehicle::ConstructCreated(int32_t
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(kVehicleVtable);
 
     /* the art index of the player is the race of its player record (see CreateVehicle.cpp) */
-    const uint32_t artIndex = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(player)).race);
+    const uint32_t artIndex = static_cast<uint32_t>(game::CPlayerManager::Info(static_cast<int>(player)).race);
     playerAndRace = static_cast<uint8_t>((player << 4) | artIndex);
     this->type = static_cast<uint16_t>(type);
     typeData = &game::simulation::VehicleTypeData::At(static_cast<uint32_t>(type & 0xFFFFu) + 6u * artIndex);

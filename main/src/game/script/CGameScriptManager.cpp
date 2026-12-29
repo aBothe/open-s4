@@ -425,7 +425,7 @@ void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptMa
    that the idle step tests (odd or even) */
 static uint8_t *PlayerRecord(uint32_t player)
 {
-    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x007D1B64u + player * 0x90u));
+    return reinterpret_cast<uint8_t *>(&::game::CPlayerManager::GameData(static_cast<int>(player)).playerLostMarker);
 }
 
 /* the zero-ended list of the players of a team (1-based): 0x20 bytes (eight dwords) at 0x8077B0 + (team - 1) * 0x20 */

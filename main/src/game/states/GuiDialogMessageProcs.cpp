@@ -211,7 +211,7 @@ bool CC_CDECL S4R_Dialog02_CameraMessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS: {
-        const game::info::CPlayerInfo &record = game::info::CPlayerInfo::Record(game::CPlayerManager::LocalPlayer());
+        const game::info::CPlayerInfo &record = game::CPlayerManager::Info(game::CPlayerManager::LocalPlayer());
         game::CCameraFollow::ViewCellX() = static_cast<int>(record.homeCellX);
         game::CCameraFollow::ViewCellY() = static_cast<int>(record.homeCellY);
         S4R_SetupCameraWindow();

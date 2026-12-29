@@ -74,7 +74,7 @@ bool PlayerEntryPositive(int player)
 /* the first byte of the player record at 0x7D1B64 (144 bytes per player, indexed by the player number) */
 uint8_t PlayerRecordFirstByte(int player)
 {
-    return GAME_VAR(uint8_t, 0x007D1B64u + (uint32_t)player * 144u);
+    return *reinterpret_cast<uint8_t *>(&::game::CPlayerManager::GameData(static_cast<int>(player)).playerLostMarker);
 }
 
 /* the value set by the script command 0x485190 (0x79F3A4), a count of the statistics (see CPlayerStatisticLegend.cpp) */
@@ -98,7 +98,7 @@ int CC_CDECL S4R_LuaGetRecord48(void)
 {
     SLuaHolder *holder = CurrentHolder();
     const int index = IntArg(holder, 1);
-    const int32_t value = game::info::CPlayerInfo::Record(index).race;
+    const int32_t value = game::CPlayerManager::Info(index).race;
     return PushNumber(holder, (double)value);
 }
 

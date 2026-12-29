@@ -4,6 +4,7 @@
    0x43C8C0 (slot 3), 0x43D500 (NotifyOwnerList), 0x441750 (NotifyOwnerListPair), 0x43FBB0 (ClearShipTarget), 0x440DF0
    (RouteCartGoods), 0x4405A0 (ClearDonkeyTarget), 0x43EA00 (IsDispatchDue), 0x43E230 (SumCountersForIndex), 0x441690
    (ChooseOwnerAction), 0x441430 (SumTradeAmounts). Not rebuilt: see the header. */
+#include "game/CPlayerManager.hpp"
 #include "msvc6_vector.h"
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -388,7 +389,7 @@ uint32_t CTradingBuildingRole::Slot14(int key)
 
     /* the value of the key for the owner's player: CellRecordMap::Find(key, the dword of the player's entry at 0x7D19B4) */
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
-    const uint32_t playerEntry = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(owner->Player())).race);
+    const uint32_t playerEntry = static_cast<uint32_t>(game::CPlayerManager::Info(static_cast<int>(owner->Player())).race);
     const uint32_t found = game::map::CellRecordMap::Find(static_cast<uint32_t>(key), playerEntry);
 
     for (int i = 0; i < static_cast<int8_t>(footprint->tradePileCount); ++i) {
@@ -805,7 +806,7 @@ int32_t CTradingBuildingRole::KindShortfall(int32_t kind)
 
     /* the owner player's dword of 0x7D19B4 (12 dwords per player), the value the piles are matched with */
     game::simulation::ObjectBase *const owner = TradingObjectAt(ownerId);
-    const uint32_t playerEntry = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(owner->Player())).race);
+    const uint32_t playerEntry = static_cast<uint32_t>(game::CPlayerManager::Info(static_cast<int>(owner->Player())).race);
     const uint32_t found = game::map::CellRecordMap::Find(static_cast<uint32_t>(kind), playerEntry);
 
     if (static_cast<int8_t>(footprint->tradePileCount) <= 0)
@@ -1498,7 +1499,7 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
 {
     const uint8_t flagByte = static_cast<uint8_t>(flag);
     game::simulation::ObjectBase *const owner = TradingObjectAt(ownerId);
-    const uint32_t playerEntry = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(owner->Player())).race);
+    const uint32_t playerEntry = static_cast<uint32_t>(game::CPlayerManager::Info(static_cast<int>(owner->Player())).race);
     const uint32_t found = game::map::CellRecordMap::Find(static_cast<uint32_t>(key), playerEntry);
 
     /* first pass: the pile with the value takes what it has room for (only when the flag is zero) */

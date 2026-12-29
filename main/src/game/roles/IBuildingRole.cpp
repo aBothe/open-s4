@@ -760,7 +760,7 @@ void IBuildingRole::StoreBaseImages(game::simulation::DrawRecord &record, uint32
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
     const uint32_t direction = owner->HasFlag(game::simulation::ObjectFlags::Working) ? 1u : 2u;
     const uint32_t frame = static_cast<uint32_t>(game::roles::IBuildingRole::BaseImageFrame());
-    const uint32_t job = game::info::CPlayerInfo::Record(static_cast<int>(player)).colour + 0x220u;
+    const uint32_t job = game::CPlayerManager::Info(static_cast<int>(player)).colour + 0x220u;
 
     uint32_t image[2];
     S4R_GfxGetObjectImage(gfx, reinterpret_cast<resources::GfxImage *>(image), job, frame, static_cast<int>(direction));

@@ -788,7 +788,7 @@ uintptr_t *CSettler::FillDrawRecord()
 
     if (HasFlag(ObjectFlags::AreaWatchOff)) {
         if (TeamOf(static_cast<uint32_t>(local)) == TeamOf(owner)) {
-            playerDword = game::info::CPlayerInfo::Record(static_cast<int>(owner)).colour;
+            playerDword = game::CPlayerManager::Info(static_cast<int>(owner)).colour;
             job = gfxJob;
             drawFrame = frame;
         } else {
@@ -800,8 +800,8 @@ uintptr_t *CSettler::FillDrawRecord()
             const uint32_t cellOwner = game::map::TileRecord::At(tile).OwningPlayer();
             const bool unowned = cellOwner == 0;
             const uint32_t idx = unowned ? static_cast<uint32_t>(local) : cellOwner;
-            playerDword = game::info::CPlayerInfo::Record(static_cast<int>(idx)).colour;
-            race = game::info::CPlayerInfo::Record(static_cast<int>(idx)).race;
+            playerDword = game::CPlayerManager::Info(static_cast<int>(idx)).colour;
+            race = game::CPlayerManager::Info(static_cast<int>(idx)).race;
             job = gfxJob;
             drawFrame = frame;
 
@@ -853,7 +853,7 @@ uintptr_t *CSettler::FillDrawRecord()
         }
         if (!caseDone)
             job = gfxJob;                         /* 0x4542CE: the default, the word +0x26 */
-        playerDword = game::info::CPlayerInfo::Record(static_cast<int>(owner)).colour;
+        playerDword = game::CPlayerManager::Info(static_cast<int>(owner)).colour;
         drawFrame = frame;
     }
 

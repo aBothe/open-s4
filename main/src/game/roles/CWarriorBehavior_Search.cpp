@@ -226,7 +226,7 @@ int32_t CWarriorBehavior::FindRangedOrFlyingTarget(ObjectBase *settler)
         /* not in the original: it looks at Dark Tribe players only; others fly only the cheat's manacopters */
         if (game::ai::AIMaskTables::IsAllied(player, ownBit))
 #else
-        if (game::info::CPlayerInfo::Record(player).race != kRaceWithFlyingTargets
+        if (game::CPlayerManager::Info(player).race != kRaceWithFlyingTargets
             || game::ai::AIMaskTables::IsAllied(player, ownBit))
 #endif
             continue;
@@ -333,7 +333,7 @@ int32_t CWarriorBehavior::FindFarOrFlyingTarget(ObjectBase *settler, uint32_t *o
         /* not in the original: it looks at Dark Tribe players only; others fly only the cheat's manacopters */
         if (game::ai::AIMaskTables::IsAllied(player, ownBit))
 #else
-        if (game::info::CPlayerInfo::Record(player).race != kRaceWithFlyingTargets
+        if (game::CPlayerManager::Info(player).race != kRaceWithFlyingTargets
             || game::ai::AIMaskTables::IsAllied(player, ownBit))
 #endif
             continue;

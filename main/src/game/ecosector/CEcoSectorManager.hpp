@@ -2,6 +2,7 @@
 #ifndef S4R_CECOSECTORMANAGER_HPP
 #define S4R_CECOSECTORMANAGER_HPP
 
+#include "game/CPlayerManager.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "msvc6.h"
 #include "util/SUShortVector.hpp"
@@ -28,7 +29,7 @@ public:
     static CEcoSectorManager &Instance() { return s_instance; } /* the registry of the sectors */
     static CEcoSectorManager s_instance; /* 0x779890 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
     /* one iterator per player, from player 1 (0x7D1BF0) */
-    static CEcoSectorIterator *Iterators() { return reinterpret_cast<CEcoSectorIterator *>(0x007D1BF0u); }
+    static CEcoSectorIterator *Iterators() { return reinterpret_cast<CEcoSectorIterator *>(&::game::CPlayerManager::GameData(1)); }
     /* the sector table at 0x7798A4: the sector (a pointer per id, below 0x4000; null for an empty id). The slots are the manager's. */
     static CEcoSector *&SectorSlot(uint32_t id) { return s_instance.slots[id]; }
     /* the wanted size of player p's sector ids: the first dword of the player's 0x10C-byte record at 0x72CEE8 */

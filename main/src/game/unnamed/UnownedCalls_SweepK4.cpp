@@ -17,8 +17,6 @@ using ClampFn = uint32_t(CC_CDECL *)(uint32_t value, uint32_t second);
 /* 0x4B73E0 (cdecl, three arguments; returns eax, the second out-pointer) */
 using TablePairFn = uint32_t *(CC_CDECL *)(uint32_t index, uint32_t *firstOut, uint32_t *secondOut);
 
-constexpr uint32_t kTableEntryStride = 48u; /* lea eax,[eax+eax*2]; shl eax,4 */
-
 /* 0x794F24: the table of the kind entries, indexed by the high nibble of a kind byte */
 void *const *KindEntryTable()
 {
@@ -62,7 +60,7 @@ bool CC_STDCALL S4R_UnownedCalls_KindEntryIsTwentyAt4(void *object)
 /* 0x4B72D0 (cdecl, two stack arguments; the eax of 0x4B6D30 is returned) */
 uint32_t CC_CDECL S4R_UnownedCalls_ClampedTableValue(uint32_t index, uint32_t second)
 {
-    uint32_t tableValue = *reinterpret_cast<uint32_t *>(0x007D19B4u + kTableEntryStride * index);
+    uint32_t tableValue = static_cast<uint32_t>(::game::CPlayerManager::Info(static_cast<int>(index)).race);
     uint32_t result = reinterpret_cast<ClampFn>(0x004B6D30u)(tableValue, second);
     S4R_NO_TAIL_JUMP();
     return result;
@@ -74,7 +72,7 @@ uint32_t *CC_CDECL S4R_UnownedCalls_TableValuePair(uint32_t index, uint32_t *fir
     uint32_t selected = 5u;
     uint32_t count = static_cast<uint32_t>(game::CPlayerManager::NumPlayers());
     if (index - 1u < count)
-        selected = *reinterpret_cast<uint32_t *>(0x007D19B4u + kTableEntryStride * index);
+        selected = static_cast<uint32_t>(::game::CPlayerManager::Info(static_cast<int>(index)).race);
     uint32_t *result = reinterpret_cast<TablePairFn>(0x004B73E0u)(selected, firstOut, secondOut);
     S4R_NO_TAIL_JUMP();
     return result;
