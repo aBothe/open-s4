@@ -59,7 +59,7 @@ bool CHJBMgr::IsCommand(const char *text)
 /* 0x44DE90 (ret 4): the name L"Jodwein" */
 bool CHJBMgr::IsSecretName(const msvc6::MsvcWString *name)
 {
-    const wchar_t *secret = (const wchar_t *)0x00629BD0u;
+    const wchar_t *secret = L"Jodwein";
     unsigned       n      = 0;
     while (secret[n])
         n++;

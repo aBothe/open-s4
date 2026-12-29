@@ -89,8 +89,16 @@ namespace {
 #define AI_SHAMAN_CELL_WIDTH     (static_cast<int32_t>(game::map::CellStride()))
 /* the team table (a dword per kind), the key table (dword, index = rem + 4 * kind), the count table (dword per kind), the limit
    of the loop (a dword) and the object's score helper (thiscall on the object at +0x58, returns 7, 0x14 or other) */
-static inline const uint32_t * AiShamanKeyTable() { return reinterpret_cast<const uint32_t *>(0x0065FDD8u); }
-static inline const uint32_t * AiShamanCountTable() { return reinterpret_cast<const uint32_t *>(0x0065FE18u); }
+static inline const uint32_t * AiShamanKeyTable()
+{
+    static constexpr uint32_t keys[16] = {41, 42, 4, 1, 3, 34, 31, 23, 22, 20, 34, 21, 11, 36, 82, 35}; /* 0x65FDD8 of the original */
+    return keys;
+}
+static inline const uint32_t * AiShamanCountTable()
+{
+    static constexpr uint32_t counts[4] = {4, 4, 4, 4}; /* 0x65FE18 of the original */
+    return counts;
+}
 #define AI_SHAMAN_LIMIT        (game::PlayerTeams::HighestPlayer())
 /* the constants of slot 0: the player's building list kind of FirstObject, the object flag and the scores that pick a sub-kind,
    the generator threshold for sub-kind 3, and the kinds of the vtable searches (slot 2 for 7 and 0x14, slot 3 for 0x19) */

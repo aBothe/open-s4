@@ -27,8 +27,16 @@ public:
     /* the playlist handle StartPlaylist returned (-1 at start) */
     static inline unsigned s_musicHandle = 0xFFFFFFFFu; /* 0x0065D830 */
     static unsigned &MusicHandle() { return s_musicHandle; }
-    /* the six ambient slots of Update (handle and fades; the exe's data at 0x65D7E8) */
-    static AmbientSlot *AmbientSlots() { return reinterpret_cast<AmbientSlot *>(0x0065D7E8u); }
+    /* the six ambient slots of Update (handle and fades; 0x65D7E8 of the original) */
+    static AmbientSlot *AmbientSlots()
+    {
+        /* {index, handle (-1: none), fading bytes} as words; AmbientSlot is defined in CSoundManager.cpp */
+        alignas(4) static uint32_t slots[6][3] = {
+            {0, 0xFFFFFFFFu, 0}, {1, 0xFFFFFFFFu, 0}, {2, 0xFFFFFFFFu, 0},
+            {3, 0xFFFFFFFFu, 0}, {4, 0xFFFFFFFFu, 0}, {5, 0xFFFFFFFFu, 0},
+        };
+        return reinterpret_cast<AmbientSlot *>(slots);
+    }
     CSoundManager();                                             /* 0x4f3380 */
     ~CSoundManager();                                              /* 0x4f3410 */
     bool     OpenSoundFiles();                                     /* 0x4f4690 */

@@ -1,8 +1,8 @@
 /* game/info/CVehicleInfoMgr.hpp - the vehicle info manager CVehicleInfoMgr (the exe's vtable 0x005CB158; no object of its own is decoded).
    Its vtable slot 0 is the init 0x0046C790, rebuilt here as the virtual CVehicleInfoMgr::Init. The slots after it of that vtable hold
    values (1, 1, 1, 8, 16, 16, 16, 1), not code; no source reads them, so the class declares only Init. The init fills the 92-byte
-   record table at 0x007320C8 (30 records of 23 dwords, 0x2B2 dwords in all) from the list at 0x005CB058 (12-byte nodes: d at +0, c at
-   +4, a record pointer p at +8, the list ends at a null p), and loads GameData\VehicleInfo.xml through LoadXml (0x0046C810, rebuilt
+   record table at 0x007320C8 (30 records of 23 dwords, 0x2B2 dwords in all) from its list of records (CVehicleInfoMgr.cpp; 0x005CB058
+   in the original), and loads GameData\VehicleInfo.xml through LoadXml (0x0046C810, rebuilt
    in CVehicleInfoMgr_LoadXml.cpp). The init's done-flag is the byte at 0x00732B98.
    The object is the DLL variable behind Instance(): its vtable pointer is the compiler's, and the exe's 0x732B94 is a moved global
    (engine/MovedGlobals.cpp). */
@@ -31,9 +31,6 @@ public:
     static constexpr uint32_t kRecordDwords = 0x17;
     /* The done flag of the init: 1 once the table has been filled. */
     static uint8_t &Flag() { static uint8_t flag; return flag; } /* 0x732B98 */
-    /* The list of record sources: 12-byte nodes starting at 0x005CB058. */
-    static inline const uint32_t kListAddr = 0x005CB058u;
-
     /* 0x0046C790 (thiscall, two byte arguments; ret 8), virtual slot 0: force (nonzero: refill even when the flag is set) and loadFile
        (nonzero: skip the XML load). With force zero and the flag set, it returns at once. Otherwise it sets the flag, clears the table,
        copies every list record into it, and, unless loadFile is nonzero, calls LoadXml on this. */

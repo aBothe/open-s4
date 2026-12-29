@@ -22,6 +22,19 @@ public:
     static constexpr int kRowCount = 4;
     static constexpr int kRowLength = 23;
 
+    /* the clamp range of each column (0x5F6D48 of the original, 12 bytes per column: the source's address, min, max; every
+       column has a source, ColumnObject) */
+    struct ColumnRange {
+        int32_t min;
+        int32_t max;
+    };
+    static constexpr ColumnRange kColumnRanges[kRowLength] = {
+        {0, 3}, {1, 600}, {1, 20}, {1, 1000}, {1, 1000}, {0, 10000},
+        {0, 1000}, {0, 99}, {0, 99}, {0, 255}, {0, 2147483647}, {1, 1000},
+        {0, 1000}, {0, 1000}, {0, 1000}, {0, 1000}, {1, 1000}, {0, 10000},
+        {0, 2}, {0, 3600}, {0, 3600}, {1, 1}, {1, 1000},
+    };
+
     struct Slot {
         uint32_t  kind;                         /* +0x00: 0..3, the row in use */
         uint32_t  flagBits;                       /* +0x04 */

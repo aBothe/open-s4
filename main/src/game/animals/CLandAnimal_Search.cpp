@@ -12,6 +12,7 @@
 #include "game/movement/WalkTables.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/CGameType.hpp"
+#include "game/movement/CWalking.hpp"
 
 namespace game {
 namespace animals {
@@ -268,15 +269,15 @@ int CLandAnimal::TargetSearch()
         }
         if (list.count == 0) {
             /* the second pass: the six cells that are free and have an object of the animal's object list (slots 5 and 6) */
-            void *objs = *(void **)((char *)this + 0x54);
+            game::movement::CWalking *const objs = walker; /* +0x54 */
             for (int k = 0; k < 6; ++k) {
                 unsigned c = (unsigned)((ay + game::map::HexOffset::Neighbours()[k].dy) * game::map::Landscape::Get().Size() + (ax + game::map::HexOffset::Neighbours()[k].dx));
                 if (!CellFree(c))
                     continue;
-                bool a = ((bool (CC_THISCALL *)(void *, int))VFUNC(objs, 5))(objs, (int)c);
+                const bool a = static_cast<uint8_t>(objs->CellFlagClear(static_cast<int>(c))) != 0; /* slot 5, al */
                 if (!a)
                     continue;
-                bool b = ((bool (CC_THISCALL *)(void *, int))VFUNC(objs, 6))(objs, (int)c);
+                const bool b = static_cast<uint8_t>(objs->CellClosed(static_cast<int>(c))) != 0; /* slot 6, al */
                 if (b)
                     SearchListAdd(&list, k);
             }

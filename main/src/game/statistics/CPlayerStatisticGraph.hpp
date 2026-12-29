@@ -31,7 +31,7 @@ public:
     struct Panel {
         int        dialog;
         int        image;       /* the owner image control */
-        uintptr_t  labels;      /* label controls, three ints per curve, the first is used */
+        const int32_t *labels;  /* label controls, three ints per curve, the first is used */
         const float *height;      /* the image height, a float (179.0) */
         const float *width;       /* the image width, a float (299.0) */
         int        valueCtrl;   /* the control that shows the rescaled largest value (the label before the first one) */

@@ -378,10 +378,7 @@ bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
     if (table->Player() != group)
         return false;
     uint32_t bit = 1u << index;
-    typedef uint32_t(CC_THISCALL * MaskFn)(void *);
-    typedef uint32_t(CC_THISCALL * ResultFn)(void *, uint32_t);
-    typedef void(CC_THISCALL * VoidFn)(void *, uint32_t);
-    uint32_t mask = reinterpret_cast<MaskFn>(VFUNC(table, 21))(table);
+    uint32_t mask = table->EntitySlot21();
     if ((bit & mask) != 0)
         return false;
 
@@ -392,7 +389,7 @@ bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
 
     bool special = table->settlerKind == SettlerKind::Squadleader && (static_cast<uint8_t>(table->kind) & 1) != 0;
     if (!special) {
-        uint32_t result = reinterpret_cast<ResultFn>(VFUNC(table, 23))(table, bit);
+        uint32_t result = table->EntitySlot23(static_cast<int>(bit));
         if ((bit & result) == 0)
             return false;
     } else {
@@ -401,12 +398,12 @@ bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
             return false;
         if (mask != 0)
             return false;
-        reinterpret_cast<VoidFn>(VFUNC(table, 22))(table, (index << 12) | bit);
+        table->EntitySlot22(static_cast<int>((index << 12) | bit));
         int32_t words = entry.wordCount;
         for (int32_t i = 0; i < words; ++i) {
-            void *other = objects[entry.words[i]];
+            game::simulation::ObjectBase *other = objects[entry.words[i]];
             if (other != nullptr)
-                reinterpret_cast<VoidFn>(VFUNC(other, 23))(other, 0x800);
+                other->EntitySlot23(0x800);
         }
         flag = static_cast<uint8_t>(flag | 1);
     }
@@ -426,8 +423,7 @@ bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
     if (table->Player() != group)
         return false;
     uint32_t bit = 1u << index;
-    typedef uint32_t(CC_THISCALL * MaskFn)(void *);
-    if ((bit & reinterpret_cast<MaskFn>(VFUNC(table, 21))(table)) == 0)
+    if ((bit & table->EntitySlot21()) == 0)
         return false;
 
     const uint32_t idx = EntryIndex(group, index);
@@ -452,18 +448,16 @@ bool CGroupMgr::RemoveWord(uint32_t group, uint32_t index, uint32_t kind)
 
     bool special = table->settlerKind == SettlerKind::Squadleader && (static_cast<uint8_t>(table->kind) & 1) != 0;
     if (!special) {
-        typedef void(CC_THISCALL * SlotFn)(void *, uint32_t);
-        reinterpret_cast<SlotFn>(VFUNC(table, 24))(table, bit);
+        table->EntitySlot24(static_cast<int>(bit));
         return true;
     }
-    typedef void(CC_THISCALL * EndFn)(void *, uint32_t);
-    reinterpret_cast<EndFn>(VFUNC(table, 22))(table, 0);
+    table->EntitySlot22(0);
     entryFlags[idx] = static_cast<uint8_t>(entryFlags[idx] & 0xFE);
     int32_t n = entry.wordCount;
     for (int32_t i = 0; i < n; ++i) {
-        void *other = objects[entry.words[i]];
+        game::simulation::ObjectBase *other = objects[entry.words[i]];
         if (other != nullptr)
-            reinterpret_cast<EndFn>(VFUNC(other, 24))(other, 0x800);
+            other->EntitySlot24(0x800);
     }
     return true;
 }
@@ -475,14 +469,12 @@ void CGroupMgr::ProcessTable(uint32_t kind)
     if (table == nullptr)
         return;
     uint32_t group = table->Player();
-    typedef uint32_t(CC_THISCALL * MaskFn)(void *);
-    uint32_t mask = reinterpret_cast<MaskFn>(VFUNC(table, 21))(table);
+    uint32_t mask = table->EntitySlot21();
     for (uint32_t i = 1; i <= 10; ++i) {
         if (mask & (1u << i))
             CallRemoveWord(group, i, kind);
     }
-    typedef void(CC_THISCALL * EndFn)(void *, uint32_t);
-    reinterpret_cast<EndFn>(VFUNC(table, 22))(table, 0);
+    table->EntitySlot22(0);
 }
 
 void CGroupMgr::ClearEntries()

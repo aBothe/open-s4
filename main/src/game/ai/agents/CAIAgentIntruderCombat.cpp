@@ -35,7 +35,11 @@ using game::ai::agents::CAIAgentIntruderCombat;
 
 static const char *IntruderName() { return "intruder combat"; } /* 'intruder combat' */
 /* six kinds (0x2E, 0x30, 0x31, 0x2F, 0x32, 0x2D), read by NextScan */
-static const uint32_t *IntruderKindTable() { return reinterpret_cast<const uint32_t *>(0x0065E760u); }
+static const uint32_t *IntruderKindTable()
+{
+    static constexpr uint32_t kinds[6] = {46, 48, 49, 47, 50, 45}; /* 0x65E760 of the original */
+    return kinds;
+}
 
 #define AI_PLAYER_INDEX        0x0C    /* the player index, in the player's data object */
 
@@ -109,7 +113,7 @@ void CC_THISCALL S4R_CAIAgentIntruderCombat_SendToFreePlace(CAIAgentIntruderComb
 
 namespace game::ai::agents {
 /* 0x505C70 (ret 0): the next kind of the scan. The index (+0x28) counts up to 5 and wraps to 0; the kind is read from the
-   table at 0x65E760, and the scan (ScanKind) runs with it. Its result is the number of attacks of that scan. */
+   table (IntruderKindTable), and the scan (ScanKind) runs with it. Its result is the number of attacks of that scan. */
 uint32_t CAIAgentIntruderCombat::NextScan()
 {
     uint32_t index = this->kindIndex + 1;

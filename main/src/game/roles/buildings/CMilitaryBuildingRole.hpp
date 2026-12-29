@@ -75,11 +75,29 @@ public:
     static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x12u)); } /* the limit (fourth field) of the NeighbourWalk in SeekGarrisonTarget (guess) */
     static uint8_t &DebugTraceFlag() { return game::buildings::CBuildingLists::Instance().chunkRecordsLoading; } /* 0x6E7E4C: non-zero: ApproachSettler only marks the owned area */
     static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::militaryBuildingRole; } /* the role's type id (slot 0) */
-    /* one entry of the table of the garrison images (0x628E60): 5 entries for each race and building type */
+    /* one entry of kGarrisonImages: 5 entries for each race and building type */
     struct GarrisonImage {
         uint32_t id;    /* the resource id, 0 ends the list */
         int32_t  x;
         int32_t  y;
+    };
+    /* the garrison images, [race][type][5] (0x628E60 of the original) */
+    static constexpr GarrisonImage kGarrisonImages[75] = {
+        {79, 12, -35}, {79, -20, -91}, {80, 29, -79}, {80, -28, -15}, {81, -5, -59},
+        {80, 17, -14}, {80, -51, -45}, {81, 65, -35}, {81, -5, -89}, {82, 43, -70},
+        {81, -114, -42}, {81, 109, -33}, {82, -11, 32}, {82, 0, -184}, {83, -54, -49},
+        {79, 36, -14}, {79, -1, -61}, {80, -24, -30}, {80, 40, -65}, {81, -10, -81},
+        {80, 15, -12}, {80, -49, -71}, {81, 21, -103}, {81, -27, -111}, {82, -2, -146},
+        {81, 121, 15}, {81, -105, 51}, {82, -45, -4}, {82, -45, 63}, {83, 62, -94},
+        {79, -32, -3}, {79, 27, -15}, {80, -30, -96}, {80, 22, -91}, {81, -7, -61},
+        {80, -26, -79}, {80, 17, -85}, {81, -34, -123}, {81, 10, 18}, {82, 29, -162},
+        {81, -135, -20}, {81, 121, -5}, {82, -24, 59}, {82, -80, -18}, {83, 55, -100},
+        {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0},
+        {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0},
+        {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0},
+        {79, -32, -3}, {79, 27, -15}, {80, -30, -96}, {80, 22, -91}, {81, -7, -61},
+        {80, -26, -79}, {80, 17, -85}, {81, -34, -123}, {81, 10, 18}, {82, 29, -162},
+        {81, -135, -20}, {81, 121, -5}, {82, -24, 59}, {82, -80, -18}, {83, 55, -100},
     };
 
     /* 0x432CA0 (thiscall, two arguments: the building and the draw record; ret 8): virtual slot 5. The job 9 counter is

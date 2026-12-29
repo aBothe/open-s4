@@ -36,6 +36,7 @@
 #include "game/statistics/CStatistic.hpp"
 #include "resources/CTextManager.hpp"
 #include "Win32Imports.h"
+#include "game/objects/ObjectBase.hpp"
 
 #define lua_getparam     lua::Lua2C
 #define lua_tonumber     lua::GetNumber
@@ -382,7 +383,7 @@ void AddSettlerWithEvent(int32_t x, int32_t y, uint32_t kind)
     ev.data1 = 0;
     ev.data2 = 0;
     void *object = game::simulation::CObjectList::Instance().entries[id];
-    reinterpret_cast<void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *)>(VFUNC(object, 20))(object, &ev);
+    static_cast<game::simulation::ObjectBase *>(object)->ReceiveEvent(&ev); /* slot 20 */
 }
 
 void CC_CDECL S4R_LuaAddSettlersAt(void)

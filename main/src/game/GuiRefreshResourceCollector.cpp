@@ -1,8 +1,9 @@
 /* game/GuiRefreshResourceCollector.cpp - GUI refresh of dialog 0x12 (0x52AF70; see GuiRefreshResourceCollector.hpp). The bytes read are the
    fields of the block at 0x793F20 that CFarmBuildingRole writes (its names are in CFarmBuildingRole.hpp; the block is the object of
    CResourceCollectorInfo). The image of the statistic, the text of a type and the image of a stat index come from game::GuiKindImages.
-   The tooltip table at 0x5FAA0C has 20-byte records. */
+   The tooltips are those of game::MaterialTooltip. */
 #include "s4.h"
+#include "game/MaterialTooltip.hpp"
 #include "game/GuiRefreshResourceCollector.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/GuiStrings.hpp"
@@ -34,23 +35,10 @@ const char *PlusUnsignedFormat() { return "+%u"; }
 
 /* the busy flag of the refresh functions (0xA094EC): 1 while this function runs; the other refresh functions set it the same way */
 
-/* the tooltip table at 0x5FAA0C: the record of the index (signed, 20 bytes each); the two text ids are the dwords at +0 and +4 */
-/* the first text id of the tooltip record of the index (dword +0) */
-int32_t &TooltipTextId(int32_t index)
-{
-    return GAME_VAR(int32_t, 0x005FAA0Cu + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
-}
-
-/* the second text id of the tooltip record of the index (dword +4) */
-int32_t &TooltipSecondTextId(int32_t index)
-{
-    return GAME_VAR(int32_t, 0x005FAA0Cu + 4u + static_cast<uintptr_t>(static_cast<intptr_t>(index) * 20));
-}
-
 void TooltipOf(int32_t index, int32_t &text, int32_t &text2)
 {
-    text = TooltipTextId(index);
-    text2 = TooltipSecondTextId(index);
+    text = game::MaterialTooltip::Of(index).text;
+    text2 = game::MaterialTooltip::Of(index).text2;
 }
 
 } /* namespace */

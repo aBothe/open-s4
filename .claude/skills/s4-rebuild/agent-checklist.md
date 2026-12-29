@@ -1,10 +1,4 @@
----
-name: s4-rebuild-haiku
-description: Step-by-step version of s4-rebuild for Claude Haiku - convert one class family of S4Rebuild to real C++ classes, move a global or constant into the sources, or port one remaining function. Use only when running as Haiku; other models use s4-rebuild.
-allowed-tools: Agent
----
-
-# S4Rebuild, short version
+# Checklist for Haiku agents
 
 `S4_Main.exe` and its DLLs are rewritten in C++. The aim now: the rebuild uses none of their code and none of their
 memory. Your C++ must do **exactly** what the original does, including its bugs.

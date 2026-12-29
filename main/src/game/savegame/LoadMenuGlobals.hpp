@@ -23,7 +23,16 @@ struct LoadMenuGlobals {
      * and by 0x55EB3C (one row up or down, the wheel handlers 0x55E952 and 0x55E979) */
     static int &DialogScroll() { return ::game::InGameDialogState::Instance().dialogScroll; }
     /* [18]: name and text control of each row */
-    static const int (*Rows())[2] { return reinterpret_cast<const int (*)[2]>(0x005FE01Cu); }
+    static const int (*Rows())[2]
+    {
+        /* 0x5FE01C of the original */
+        static constexpr int rows[18][2] = {
+            {2343, 2344}, {2345, 2362}, {2346, 2363}, {2347, 2364}, {2348, 2365}, {2349, 2366},
+            {2350, 2367}, {2351, 2368}, {2352, 2369}, {2353, 2370}, {2354, 2371}, {2355, 2372},
+            {2356, 2373}, {2357, 2374}, {2358, 2375}, {2359, 2376}, {2360, 2377}, {2361, 2378},
+        };
+        return rows;
+    }
 };
 
 } /* namespace game::savegame */

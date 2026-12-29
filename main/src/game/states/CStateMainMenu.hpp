@@ -32,7 +32,17 @@ public:
         return table[position * MenuCombinationCount() + combination];
     }
     /* [8][5] control ids per session row */
-    static const int (*LobbyRows())[5] { return reinterpret_cast<const int (*)[5]>(0x005FD62Cu); }
+    static constexpr int kLobbyRows[8][5] = {
+        {2277, 2314, 2285, 2301, 2293},
+        {2278, 2315, 2286, 2302, 2294},
+        {2279, 2316, 2287, 2303, 2295},
+        {2280, 2317, 2288, 2304, 2296},
+        {2281, 2318, 2289, 2305, 2297},
+        {2282, 2319, 2290, 2306, 2298},
+        {2283, 2320, 2291, 2307, 2299},
+        {2284, 2321, 2292, 2308, 2300},
+    };
+    static const int (*LobbyRows())[5] { return kLobbyRows; }
 
     int     m_param;       /* +4: sub-menu to open right away (0 = main screen) */
     uint8_t m_leave;       /* +8: Run() returns false when set */

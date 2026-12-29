@@ -14,6 +14,7 @@
 #include "game/movement/ship/CShipCoastMap.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/map/CellIndex.hpp"
+#include "game/map/NeighbourStrides.hpp"
 #include "engine/CellKind.hpp"
 
 namespace game {
@@ -64,8 +65,8 @@ void CShipCoastMap::Build()
     const int s = W + 4;
     int off[61];
     for (int k = 0; k < 61; k++) {
-        int dx = (int8_t)*(const int8_t *)(0x005F8130u + 4 * k);
-        int dy = (int8_t)*(const int8_t *)(0x005F8131u + 4 * k);
+        int dx = game::map::NeighbourStrides::RingSteps()[k].dx;
+        int dy = game::map::NeighbourStrides::RingSteps()[k].dy;
         off[k] = dy * s + dx;
     }
     const int n = s * s;

@@ -4,6 +4,7 @@
    from game::GuiKindImages. The listing of both functions was checked line by line.
    The pending flags (0xA0950B for the storage, the shared PendingSelectFlag 0xA094F1 for the barracks) ask for one selection at the end. */
 #include "game/info/CStorageInfo.hpp"
+#include "game/MaterialTooltip.hpp"
 #include "game/info/CBarracksInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshStatPanels.hpp"
@@ -73,9 +74,9 @@ int32_t StoragePairAmount(int i) { return GAME_VAR(int8_t, static_cast<uintptr_t
 int32_t StorageRowTextCtrl(int i) { return kStorageRowTextControlIds[i]; }
 int32_t StorageRowImageCtrl(int i) { return kStorageRowImageControlIds[i]; }
 
-/* the tooltip texts of a key: 20-byte records at 0x5FC018 (the text id at +0 and the second text id at +4; the key times 20) */
-int32_t StorageTooltipText(int32_t key) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005FC018u) + 20u * static_cast<uintptr_t>(key)); }
-int32_t StorageTooltipText2(int32_t key) { return GAME_VAR(int32_t, static_cast<uintptr_t>(0x005FC01Cu) + 20u * static_cast<uintptr_t>(key)); }
+/* the tooltip texts of a key (a material kind) */
+int32_t StorageTooltipText(int32_t key) { return game::MaterialTooltip::Of(key).text; }
+int32_t StorageTooltipText2(int32_t key) { return game::MaterialTooltip::Of(key).text2; }
 
 /* one listed pair of the storage: a key of 0 hides both controls; otherwise the amount as "%u" (its magnitude) on the text control, the
    image of the key on the image control, the tooltip of the key, both controls shown, and the font: 1 on the text control when the amount is

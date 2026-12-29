@@ -12,15 +12,6 @@ namespace {
 constexpr uint32_t  kDefaultKind = 2;
 constexpr uint32_t  kSaveTag = 0xA5967720;
 
-const uintptr_t kColumnTable = 0x005F6D48u; /* 23 columns of {source, min, max}, 12 bytes each */
-
-/* one column of the table at 0x5F6D48: source is a Source (0 for none), the values are clamped to [min, max] */
-struct Column {
-    uint32_t source;
-    int32_t  min;
-    int32_t  max;
-};
-
 /* the exe's column table holds the addresses of the original's globals; these are the objects, in its order */
 typedef game::ai::config::CAIConfigIntEx &(*ColumnSource)();
 #define SOURCE(name) &game::ai::config::CAIConfigIntEx::name##Var
@@ -118,22 +109,18 @@ void CAIPlayerSlotTable::Slot::Save(CMemStream &stream)
     }
 }
 
-/* 0x50FE40 (ret 0): the default rows. Column i of the four rows comes from entry i of the table at 0x5F6D48. Row 0 is
-   always 0. Rows 1..3 take the source's values at +0x08, +0x0C and +0x10, clamped to the column's [min, max]. A column
-   without a source is 0 in every row. The loop is over the 23 columns (the original's bound is inclusive). */
+/* 0x50FE40 (ret 0): the default rows. Column i of the four rows comes from ColumnObject(i). Row 0 is
+   always 0. Rows 1..3 take the source's values at +0x08, +0x0C and +0x10, clamped to kColumnRanges[i]. The loop is over the 23 columns (the original's bound is inclusive). */
 void CAIPlayerSlotTable::InitDefaultRows()
 {
-    const Column *columns = reinterpret_cast<const Column *>(kColumnTable);
     uint32_t *rows = DefaultRows();
     for (int i = 0; i < kRowLength; i++) {
-        const Column &column = columns[i];
+        const ColumnRange &range = kColumnRanges[i];
+        const config::CAIConfigIntEx &source = game::ai::CAIPlayerSlotTable::ColumnObject(i);
         int32_t values[kRowCount] = {0, 0, 0, 0};
-        if (column.source != 0) {
-            const config::CAIConfigIntEx &source = game::ai::CAIPlayerSlotTable::ColumnObject(i);
-            values[1] = Clamp(source.m_value, column.min, column.max);
-            values[2] = Clamp(source.m_third, column.min, column.max);
-            values[3] = Clamp(source.m_fourth, column.min, column.max);
-        }
+        values[1] = Clamp(source.m_value, range.min, range.max);
+        values[2] = Clamp(source.m_third, range.min, range.max);
+        values[3] = Clamp(source.m_fourth, range.min, range.max);
         for (int row = 0; row < kRowCount; row++)
             rows[row * kRowLength + i] = static_cast<uint32_t>(values[row]);
     }

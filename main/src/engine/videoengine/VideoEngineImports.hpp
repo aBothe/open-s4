@@ -1,6 +1,6 @@
 /*
- * VideoEngineImports.hpp - the imports of VideoEngine.dll (image base 0x19400000), called through the DLL's own import address
- * table, so the very same binkw32.dll and msvcrt.dll code runs as in the original. Slot addresses are from the import table.
+ * VideoEngineImports.hpp - the functions of binkw32.dll that the video engine uses, fetched by name. binkw32.dll is loaded on
+ * the first use.
  */
 #ifndef S4R_VIDEOENGINE_VIDEOENGINEIMPORTS_HPP
 #define S4R_VIDEOENGINE_VIDEOENGINEIMPORTS_HPP
@@ -13,40 +13,38 @@ namespace videoengine {
 
 class VideoEngineImports {
 public:
-    /* binkw32.dll */
-    /* 0x19402050: BinkOpen(file, flags) */
     static BinkHandle *BinkOpen(const char *file, unsigned flags)
     {
-        return ((BinkHandle * (CC_STDCALL *)(const char *, unsigned))IAT_PTR(0x19402050))(file, flags);
+        return reinterpret_cast<BinkHandle *(CC_STDCALL *)(const char *, unsigned)>(Address("_BinkOpen@8"))(file, flags);
     }
-    /* 0x19402040: BinkClose(bink) */
-    static void BinkClose(BinkHandle *bink) { ((void (CC_STDCALL *)(BinkHandle *))IAT_PTR(0x19402040))(bink); }
-    /* 0x19402034: BinkWait(bink), nonzero while the next frame is still being decoded */
-    static int BinkWait(BinkHandle *bink) { return ((int (CC_STDCALL *)(BinkHandle *))IAT_PTR(0x19402034))(bink); }
-    /* 0x1940203C: BinkDoFrame(bink) */
-    static void BinkDoFrame(BinkHandle *bink) { ((void (CC_STDCALL *)(BinkHandle *))IAT_PTR(0x1940203C))(bink); }
-    /* 0x19402030: BinkNextFrame(bink) */
-    static void BinkNextFrame(BinkHandle *bink) { ((void (CC_STDCALL *)(BinkHandle *))IAT_PTR(0x19402030))(bink); }
-    /* 0x19402038: BinkCopyToBuffer(bink, dest, destPitch, destHeight, destX, destY, flags) */
+    static void BinkClose(BinkHandle *bink) { OfHandle("_BinkClose@4")(bink); }
+    /* nonzero while the next frame is still being decoded */
+    static int BinkWait(BinkHandle *bink)
+    {
+        return reinterpret_cast<int (CC_STDCALL *)(BinkHandle *)>(Address("_BinkWait@4"))(bink);
+    }
+    static void BinkDoFrame(BinkHandle *bink) { OfHandle("_BinkDoFrame@4")(bink); }
+    static void BinkNextFrame(BinkHandle *bink) { OfHandle("_BinkNextFrame@4")(bink); }
     static void BinkCopyToBuffer(BinkHandle *bink, void *dest, int destPitch, unsigned destHeight, unsigned destX, unsigned destY,
                                  unsigned flags)
     {
-        ((void (CC_STDCALL *)(BinkHandle *, void *, int, unsigned, unsigned, unsigned, unsigned))IAT_PTR(0x19402038))(
-            bink, dest, destPitch, destHeight, destX, destY, flags);
+        reinterpret_cast<void (CC_STDCALL *)(BinkHandle *, void *, int, unsigned, unsigned, unsigned, unsigned)>(
+            Address("_BinkCopyToBuffer@28"))(bink, dest, destPitch, destHeight, destX, destY, flags);
     }
-    /* 0x19402044: BinkSetSoundSystem(open, param) */
     static void BinkSetSoundSystem(void *open, unsigned param)
     {
-        ((void (CC_STDCALL *)(void *, unsigned))IAT_PTR(0x19402044))(open, param);
+        reinterpret_cast<void (CC_STDCALL *)(void *, unsigned)>(Address("_BinkSetSoundSystem@8"))(open, param);
     }
-    /* the value of the slot 0x19402048 (BinkOpenMiles): the function itself is passed to BinkSetSoundSystem, not called */
-    static void *BinkOpenMilesAddress() { return IAT_PTR(0x19402048); }
+    /* passed to BinkSetSoundSystem, not called */
+    static void *BinkOpenMilesAddress() { return Address("_BinkOpenMiles@4"); }
+    static void *BinkOpenDirectSoundAddress() { return Address("_BinkOpenDirectSound@4"); }
 
-    /* msvcrt.dll */
-    /* 0x19402008: operator new (??2@YAPAXI@Z), cdecl */
-    static void *New(unsigned size) { return ((void *(CC_CDECL *)(unsigned))IAT_PTR(0x19402008))(size); }
-    /* 0x19402020: operator delete (??3@YAXPAX@Z), cdecl */
-    static void Delete(void *block) { ((void (CC_CDECL *)(void *))IAT_PTR(0x19402020))(block); }
+private:
+    static void *Address(const char *name); /* VideoEngineImports.cpp */
+    static void (CC_STDCALL *OfHandle(const char *name))(BinkHandle *)
+    {
+        return reinterpret_cast<void (CC_STDCALL *)(BinkHandle *)>(Address(name));
+    }
 };
 
 } /* namespace videoengine */

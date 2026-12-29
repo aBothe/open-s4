@@ -8,8 +8,8 @@
 namespace util {
 
 struct FloatSectorCode {
-    /* 0x5F8000: the eight-byte table of the codes, indexed by 0..7 (values are the game's data, read at run time). */
-    static inline const uintptr_t kTableAddress = 0x005F8000u;
+    /* the codes, indexed by 0..7 (0x5F8000 of the original); HexDirection reads the same table */
+    static constexpr uint8_t kCodes[8] = {0, 1, 2, 2, 5, 3, 4, 3};
 
     /* 0x51BC20 (cdecl, two float arguments: a, b; plain ret; returns eax): the index is 4 when -b > a, plus 2 when 2a <= b, plus 1 when
        2b >= a; each compare is exact (doubling and negation do not round). A NaN gives the x87 unordered result (the test sees C0 set):

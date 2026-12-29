@@ -420,7 +420,7 @@ void IBuildingRole::ReleaseTarget(game::simulation::ObjectBase *obj)
                 FindSettlerCell(&x, &y, second);
         }
         int packed = static_cast<int>(game::map::MapPosition::Pack(x, y));
-        ((void (CC_THISCALL *)(void *, int))VFUNC(target, 13))(target, packed); /* the target's virtual slot 13 */
+        target->PlaceAt(packed); /* the target's virtual slot 13 */
     }
     /* the target's flags: bit 0x100 set, bits 0x8000 and 0x80000 cleared (the names of these bits are not known) */
     target->RemoveFlag(game::simulation::ObjectFlags::Held | game::simulation::ObjectFlags::Hidden);

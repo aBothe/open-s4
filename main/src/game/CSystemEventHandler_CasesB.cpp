@@ -22,10 +22,10 @@ namespace system_event {
 
 namespace {
 
-/* the listener (0x7B93D4): the object that gets the events the switch does not handle; vtable slot 2 takes the event */
-void *&Listener()
+/* the listener (0x7B93D4): the current state gets the events the switch does not handle (HandleEvent, slot 2) */
+::game::states::CGameState *Listener()
 {
-    return reinterpret_cast<void *&>(::game::states::CGameState::Current());
+    return ::game::states::CGameState::Current();
 }
 
 /* the flag of case 0x19 (0x7B8D58): read there, cleared when the "netgame" value differs; its meaning is not known */
@@ -97,10 +97,10 @@ bool IsEmptyRectangle(const RECT &rectangle)
 /* 0x4EA51C: the listener's vtable slot 2 (thiscall, one argument: the event). Without a listener the listing returns al = 0 */
 uint32_t CaseDefault(const uint8_t *event)
 {
-    void *listener = Listener();
+    ::game::states::CGameState *const listener = Listener();
     if (!listener)
         return 0;
-    return ((uint32_t(CC_THISCALL *)(void *, const uint8_t *))VFUNC(listener, 2))(listener, event);
+    return listener->HandleEvent(reinterpret_cast<const engine::CEvn_Event *>(event)) ? 1u : 0u;
 }
 
 /* 0x4EA506: the case of event type 0. The configuration files are reloaded on the message 0x9C49, then the forward runs */
@@ -133,8 +133,7 @@ uint32_t Case19(const uint8_t *)
     ::config::CConfigManager *config = ::config::CConfigManager::Current();
     msvc6::MsvcString value; /* the out buffer: the callee constructs it */
     msvc6::MsvcString *valuePointer =
-        ((msvc6::MsvcString *(CC_THISCALL *)(void *, msvc6::MsvcString *, const char *, const char *, const msvc6::MsvcString *))
-             VFUNC(config, 5))(config, &value, "COMMANDLINE", "netgame", &defaultText);
+        config->GetString(&value, "COMMANDLINE", "netgame", &defaultText);
     const bool differs = MSVCP60_NeStr(valuePointer, &compareText);
 
     value.ReleaseShared();

@@ -60,7 +60,33 @@ const int32_t kRowControlPairs[40] = {
 
 /* the race records: one 200-byte record per race at 0x5FA000 (index 0xA094E0), ten blocks of 0x14 bytes: two image dwords and two tooltip
    dwords (the last dword of a block is not used here) */
-const uintptr_t kRaceRecordsBase = 0x005FA000u;
+constexpr int32_t kRaceRecords[250] = {
+    640, 639, 1351, 1352, 631, 637, 652, 1353, 1354, 632,
+    635, 636, 1355, 1356, 627, 644, 645, 1333, 1334, 628,
+    643, 642, 1335, 1336, 629, 647, 641, 1337, 1338, 625,
+    634, 648, 1341, 1342, 624, 653, 638, 1343, 1344, 618,
+    651, 650, 1345, 1346, 626, 649, 646, 1349, 1350, 646,
+    653, 654, 1351, 1352, 645, 651, 652, 1353, 1354, 648,
+    668, 650, 1355, 1356, 644, 667, 649, 1333, 1334, 643,
+    665, 666, 1335, 1336, 642, 663, 664, 1337, 1338, 640,
+    659, 660, 1321, 1322, 633, 657, 658, 1323, 1324, 647,
+    655, 656, 1325, 1326, 641, 661, 662, 1349, 1350, 647,
+    653, 654, 1351, 1352, 646, 651, 652, 1353, 1354, 648,
+    668, 650, 1355, 1356, 641, 667, 649, 1333, 1334, 640,
+    665, 666, 1335, 1336, 645, 663, 664, 1337, 1338, 643,
+    659, 660, 1327, 1328, 642, 657, 658, 1329, 1330, 633,
+    655, 656, 1331, 1332, 644, 661, 662, 1349, 1350, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 737,
+    739, 738, 1351, 1352, 740, 742, 741, 1353, 1354, 743,
+    745, 744, 1355, 1356, 643, 645, 644, 1333, 1334, 646,
+    648, 647, 1335, 1336, 649, 651, 650, 1337, 1338, 724,
+    726, 725, 244, 245, 727, 729, 728, 246, 247, 730,
+    732, 731, 248, 249, 688, 690, 689, 1349, 1350, 1001,
+};
 constexpr uintptr_t kRaceRecordSize = 200;
 constexpr int32_t kBlockImage = 0x00;
 constexpr int32_t kBlockImage2 = 0x04;
@@ -83,7 +109,7 @@ int32_t RowCtrlB(int32_t row) { return kRowControlPairs[2 * row + 1]; }
 /* a dword of a block of the race record: field is one of kBlockImage .. kBlockText2 */
 int32_t RaceBlockValue(int32_t race, int32_t block, int32_t field)
 {
-    return GAME_VAR(int32_t, kRaceRecordsBase + kRaceRecordSize * static_cast<uintptr_t>(race) + static_cast<uintptr_t>(block + field));
+    return kRaceRecords[(kRaceRecordSize * static_cast<uintptr_t>(race) + static_cast<uintptr_t>(block + field)) / 4];
 }
 
 /* one row of the original's loop (rows 0..9 left, 10..19 right). A special kind (0xFE, 0xFF) sets the image of control A to its special

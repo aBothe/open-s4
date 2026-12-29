@@ -2,12 +2,12 @@
  "VideoEngine": {
   "imports": 9,
   "functions": 30,
-  "hooked": 21,
-  "open": 12,
+  "hooked": 0,
+  "open": 0,
   "data": 40,
   "resources": 0,
-  "addresses": 69,
-  "slots": 9,
+  "addresses": 49,
+  "slots": 0,
   "names": 0
  },
  "EventEngine": {
@@ -25,7 +25,7 @@
   "imports": 28,
   "functions": 221,
   "hooked": 151,
-  "open": 73,
+  "open": 0,
   "data": 672,
   "resources": 0,
   "addresses": 578,
@@ -40,7 +40,7 @@
   "data": 3488,
   "resources": 0,
   "addresses": 411,
-  "slots": 23,
+  "slots": 13,
   "names": 0
  },
  "MapAccess": {

@@ -1,14 +1,7 @@
----
-name: s4-symbol-names
-description: Deduce meaningful names for unnamed symbols (fields, offsets, getters, tables, constants, helper functions) of the S4 rebuild from their callers and uses, and make rebuilt method code more expressive by replacing raw offsets and magic numbers with named members and small helpers. Use when asked to decode, name, rename or clarify a field, property, offset or guessed name (PlayerWordXXX, "+0x1234", "table at +0xNNN", FUN_xxxx), or to make rebuilt code more readable. Works on src\ in Exe\decomp\rebuild; the rebuild itself is the s4-rebuild skill.
----
+# Naming unnamed symbols from evidence
 
-# S4 symbol naming: decode names from evidence, make method code expressive
-
-Repository: `Exe\decomp\rebuild\` (the game is `A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe`). Read `.claude\skills\s4-rebuild\SKILL.md` for the
-shell rules (PowerShell for build, test and tools; Bash only for git) and the build and test steps. Before changing C++,
-load the `s4-coding` skill (`.claude\skills\s4-coding\SKILL.md`): it has the namespace, class, member, constant and
-table-type rules. This skill does not repeat them; it says how to find and apply names.
+For decoding a field, offset, table, constant or `FUN_xxxx` name, or making rebuilt code more expressive. The rules for
+the resulting code are in `SKILL.md` next to this file; build, test and commit are in the `s4-rebuild` skill.
 
 ## 1. Rules that always hold
 - **Evidence first.** A name is given only when a caller, a string, a table, RTTI, a vtable slot or a Lua binding
@@ -64,7 +57,7 @@ A rebuilt method reads as the game's logic, with the layout and the magic number
 ("Members, not offsets", "Tables indexed by an id", "Constants") to the functions you touch. In addition:
 1. Delete comments that the new names make redundant; keep the original address.
 2. Give the function a name that says its job when the `S4R_` name is a guess (the member name, not the address).
-3. A table-type change is verified like a rename (section 6): the trace must be identical.
+3. A table-type change is verified like a rename (see "Verify" below): the trace must be identical.
 
 ## 5. Procedure for one symbol or one class
 1. Read the header and the `.cpp` of the class (`main\src\game\...`), its thunks in the header and the `kHooks[]`
@@ -74,31 +67,9 @@ A rebuilt method reads as the game's logic, with the layout and the magic number
    quotes the old name. Keep old names out of `BUGS.md` rows unless the row is about that name.
 4. Trim the comments to what "Expressive names, few comments" in `s4-coding` allows.
 5. Add or update `static_assert(offsetof)` for every named field.
-6. Build, check, test (section 6), commit, push (section 7).
 
-## 6. Verify
-- Setup: system Python lacks `pefile`, `capstone`, `ziglang`; create a venv in the scratchpad and install them first.
-- Build: `$env:PYTHON = '<scratchpad>\venv\Scripts\python.exe'; cmd /c .\build.cmd` in the repository folder. Check for
-  new errors (warnings from the existing macro redefinitions were already there).
-- Stack cleanup: `& $env:PYTHON -I tools\checkrets.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" build\S4Rebuild.dll` must say 0 mismatches.
-- Behaviour: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\test\seedrun.ps1 -Skip "<full hook names>"`
-  and compare with the hooks on. Use the full `kHooks` names; short names skip nothing. Skip every hook whose body you
-  touched. `grep -n` the function in `dllmain.cpp` first: a function with no `kHooks[]` entry (or one reached only
-  through a vtable patch) cannot be skipped and the trace does not exercise it; say so in the commit and the report.
-  Also run `tools\test\random-map.ps1` when the code runs during map generation (sector and tile tables). Renames only: the trace must be
-  identical. If a change is more than a rename, also run the other seed suites the class touches.
-- A name is correct when the caller's code still reads as the game's logic after the rename. If it reads worse, the
-  name is wrong; keep the guess and say so.
-
-## 7. Commit and push
-- Work on `main` (no feature branch). Commit at a milestone: one class or one renamed group, built and checked.
-- Commit message: the subject says what was named (`game: name the decoded CStatistic player getters`); the body gives
-  the evidence in a few lines, the counts (checkrets, seed trace) and which names remain guesses. Write the message with
-  a Bash heredoc (`git commit -F - <<'EOF'`), not PowerShell `Set-Content`, which adds a BOM.
-- End with `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.
-- Push to `origin/main`; never force-push.
-
-## 8. What to report
-- The names given, each with its one-line evidence and the callers checked.
-- Names left as guesses, and what would settle each one (a caller not yet found, a string, a Lua binding).
-- Build, checkrets and seed-trace results, stated as they came out.
+## 6. Verify and report
+- A rename changes no behaviour: build, `tools\checkrets.py` 0 mismatches, identical seed traces. `-Skip` takes the full hook
+  name; a function reached only through a vtable cannot be skipped, so say that the trace does not exercise it.
+- A name is right when the caller reads as the game's logic with it. Otherwise keep the guess and say so.
+- Report each name with its one-line evidence (also in the commit message), and what would settle each remaining guess.

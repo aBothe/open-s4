@@ -130,17 +130,35 @@ void ReportDebugError(const char *format, const char *srcFile, int32_t line, ...
 
 namespace {
 
-/* the open mode table at 0x00666F38: entries of two dwords {name, flags}; the walk stops at an entry with a null name */
-const uintptr_t kOpenModeTable = 0x00666F38u;
-const char *OpenModeName(uint32_t index)
-{
-    return reinterpret_cast<const char *const *>(kOpenModeTable)[2 * index];
-}
-
-uint32_t OpenModeFlags(uint32_t index)
-{
-    return reinterpret_cast<const uint32_t *>(kOpenModeTable)[2 * index + 1];
-}
+/* the open mode table (0x00666F38 of the original): {name, flags}; the walk stops at an entry with a null name */
+struct OpenMode {
+    const char *name;
+    uint32_t flags;
+};
+constexpr OpenMode kOpenModes[20] = {
+    {"rb+", 11},
+    {"wb+", 11},
+    {"ab+", 13},
+    {"r+b", 11},
+    {"w+b", 11},
+    {"a+b", 13},
+    {"wrb", 11},
+    {"rwb", 11},
+    {"rw", 3},
+    {"wr", 3},
+    {"rb", 9},
+    {"wb", 10},
+    {"ab", 12},
+    {"r+", 3},
+    {"w+", 3},
+    {"a+", 5},
+    {"r", 1},
+    {"w", 2},
+    {"a", 4},
+    {nullptr, 0},
+};
+const char *OpenModeName(uint32_t index) { return kOpenModes[index].name; }
+uint32_t OpenModeFlags(uint32_t index) { return kOpenModes[index].flags; }
 
 /* strncmp(mode, name, strlen(name)) == 0: the name is a prefix of the mode */
 bool HasPrefix(const char *mode, const char *name)

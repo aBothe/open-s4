@@ -55,9 +55,17 @@ namespace {
 /* the neighbour offsets: pairs of signed bytes, 4 bytes per step (the y byte at ebx-1, the x byte at ebx) */
 #define CELL_OFFSET_TABLE_END   (::game::CellOffsetTable::Steps() + 4 * 1000)
 /* the tables of the constructor (0x454A30): the flag table of the types is TypeByteTable (0x72E0B4); the class byte table (0x72E0FC,
-   0x46 bytes like it) and the role table (0x72E148, 0xF0A dwords) are zeroed; the keyed records at 0x5C9120 (4 bytes each, the key
-   in byte 0, zero-terminated) give the two byte tables their values */
-const uintptr_t kKeyedRecordsAddress = 0x005C9120u;
+   0x46 bytes like it) and the role table (0x72E148, 0xF0A dwords) are zeroed; the keyed records (0x5C9120 in the original;
+   the key in byte 0, ended by a key of 0) give the two byte tables their values */
+constexpr uint8_t kKeyedRecords[31][4] = {
+    {29, 2, 1, 0}, {30, 2, 2, 0}, {31, 2, 3, 0}, {32, 3, 1, 0}, {33, 3, 2, 0},
+    {34, 3, 3, 0}, {35, 4, 1, 0}, {36, 4, 2, 0}, {37, 4, 3, 0}, {38, 4, 1, 0},
+    {39, 4, 2, 0}, {40, 4, 3, 0}, {41, 4, 1, 0}, {42, 4, 2, 0}, {43, 4, 3, 0},
+    {44, 5, 4, 0}, {45, 6, 0, 0}, {46, 7, 0, 0}, {47, 7, 0, 0}, {48, 7, 0, 0},
+    {49, 7, 0, 0}, {50, 7, 0, 0}, {52, 7, 0, 0}, {53, 1, 0, 0}, {54, 4, 0, 0},
+    {55, 1, 0, 0}, {60, 14, 0, 0}, {61, 4, 1, 0}, {62, 4, 2, 0}, {63, 4, 3, 0},
+    {0, 0, 0, 0},
+};
 constexpr unsigned kByteTableSize = 0x46;
 constexpr unsigned kRoleTableDwords = 0xF0A;
 /* a word per cell: the object id that occupies it (0x681E08) */
@@ -203,7 +211,7 @@ CSettlers *CSettlers::Construct()
     __builtin_memset(roles, 0, kRoleTableDwords * sizeof(uint32_t));
 
     /* a record is key, the type flag, the class byte, one unused byte; the walk stops at a key of zero */
-    for (const uint8_t *record = reinterpret_cast<const uint8_t *>(kKeyedRecordsAddress); record[0] != 0; record += 4) {
+    for (const uint8_t *record = kKeyedRecords[0]; record[0] != 0; record += 4) {
         typeFlags[record[0]] = record[1];
         classBytes[record[0]] = record[2];
     }
@@ -322,12 +330,13 @@ uint32_t CSettlers::TakeNearestSettler(uint32_t ownerId, uint32_t a, uint32_t b)
 }
 
 /* 0x455370 (thiscall, six stack arguments; ret 0x18; returns left at every exit: the eax the caller 0x47FC02 returns on).
-   The loop runs while left is not 0 and the offset is below 0x681F6D; each offset is 4 bytes (dx at -1, dy at 0). */
+   The loop runs while left is not 0 and the offset is inside the spiral table; each offset is 4 bytes (dx at -1, dy at 0). */
 uint32_t CSettlers::PlaceOrder(int x, int y, int player, int kind, int left, int addCount)
 {
     const int8_t *offset = game::CellOffsetTable::Steps();
-    const uintptr_t end = 0x00681F6Du;
-    for (; reinterpret_cast<uintptr_t>(offset) < end && left != 0; offset += 4) {
+    /* the end of the table (the original's bound, 0x681F6D, lies 700 bytes past it) */
+    const int8_t *const end = game::CellOffsetTable::kSpiralBytes + sizeof(game::CellOffsetTable::kSpiralBytes);
+    for (; offset < end && left != 0; offset += 4) {
         const int width = game::map::Landscape::Get().Size();   /* read again after each AddSettler, as the original does */
         const int nx = x + offset[-1];
         const int ny = y + offset[0];

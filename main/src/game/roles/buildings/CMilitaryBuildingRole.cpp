@@ -876,7 +876,6 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_Slot22(game::roles::buildings::CMilit
 void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation::CBuilding &building,
                                                                 game::simulation::DrawRecord &record)
 {
-    const uintptr_t GARRISON_IMAGES = 0x00628E60u;  /* [race][type][5] */
     constexpr game::simulation::ObjectFlags FLAG_NO_EXTRA_STEP = game::simulation::ObjectFlags::Bit16;  /* of the object of targetSettlerId; meaning not known */
     constexpr uint16_t  TYPE_SECOND = 0x2F, TYPE_THIRD = 0x30; /* the other military types count as the first */
     constexpr uint32_t  DRAW_FLAGS = 9;
@@ -895,7 +894,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
 
     if (levelActive != 0) {
         const uint32_t typeIndex = building.type == TYPE_SECOND ? 1u : building.type == TYPE_THIRD ? 2u : 0u;
-        const GarrisonImage *entry = reinterpret_cast<const GarrisonImage *>(GARRISON_IMAGES) + 5 * (3 * static_cast<unsigned>(race) + typeIndex);
+        const GarrisonImage *entry = kGarrisonImages + 5 * (3 * static_cast<unsigned>(race) + typeIndex);
         for (int32_t i = 0; i < levelIndex && entry->id != 0; ++i, ++entry) {
             uintptr_t image[2] = {0, 0};
             S4R_GfxGetResourceImage(resources::CGfxManager::Current(), image, entry->id, 0, cycle);

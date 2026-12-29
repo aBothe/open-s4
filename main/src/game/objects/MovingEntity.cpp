@@ -26,6 +26,8 @@
 #include "game/objects/CShip.hpp"
 #include "game/objects/CFerryShip.hpp"
 #include "game/CFerrySearch.hpp"
+#include "game/tasks/CEntityEvent.hpp"
+#include "game/objects/CWheeler.hpp"
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
@@ -80,8 +82,7 @@ void MovingEntity::WriteBase(msvc6::OStream &stream)
     stream << ' ' << logicUpdateSlot << ' ';
     stream << ' ' << events.Size() << ' ';
     for (CEntityEvent *p = events.first; p != events.last; ++p) {
-        void **vtbl = *reinterpret_cast<void ***>(p);
-        ((void (CC_THISCALL *)(void *, msvc6::OStream *))vtbl[1])(p, &stream);
+        p->Dump(stream); /* slot 1 */
     }
 }
 
@@ -98,8 +99,7 @@ void MovingEntity::Write(msvc6::OStream &stream)
     stream << ' ' << dword4C << ' ';
     stream << ' ' << (walker != nullptr) << ' ';
     if (walker != nullptr) {
-        void **vtbl = *reinterpret_cast<void ***>(walker);
-        ((void (CC_THISCALL *)(void *, msvc6::OStream *))vtbl[0])(walker, &stream);
+        walker->Dump(stream); /* slot 0 */
     }
 }
 
@@ -163,7 +163,7 @@ game::simulation::MovingEntity *MovingEntity::Read(msvc6::IStream *stream)
                 walkerOwned = 1;
         } else {
             if (walkerOwned != 0 && walker != nullptr)
-                ((void (CC_THISCALL *)(void *, int))VFUNC(walker, 14))(walker, 1);
+                delete walker; /* slot 14 with 1 */
             walkerOwned = owns;
             walker = read;
         }
@@ -296,12 +296,6 @@ uint32_t CC_THISCALL S4R_MovingEntity_GoalValue(game::simulation::MovingEntity *
 namespace {
 
 
-void CallVirtualSlotWithOne(void *object, uint32_t slotOffset, uint32_t argument)
-{
-    const uintptr_t fn = reinterpret_cast<uintptr_t>(reinterpret_cast<void *const *>(*reinterpret_cast<void *const *>(object))[slotOffset / 4u]);
-    ((void(CC_THISCALL *)(void *, uint32_t))fn)(object, argument);
-}
-
 } /* namespace */
 
 void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
@@ -350,7 +344,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
         break;
     }
     case 2: {
-        CallVirtualSlotWithOne(entity, 0xE0u, static_cast<uint32_t>(ev->data0));
+        static_cast<game::simulation::CWheeler *>(moving)->VirtualHandleObjectReached(static_cast<uint32_t>(ev->data0)); /* slot 56 */
         break;
     }
     case 3: {
@@ -361,7 +355,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
         const uint8_t accepted = util::PointAcceptedForKind(low, high, kind);
         if (accepted != 0) {
             const uint32_t position = (high << 16) + low;
-            CallVirtualSlotWithOne(entity, 0xC4u, position);
+            static_cast<game::simulation::CWheeler *>(moving)->VirtualRegisterCell(position); /* slot 49 */
             moving->pos = static_cast<int>(position);
             reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
             moving->RemoveFlag(ObjectFlags::Held);

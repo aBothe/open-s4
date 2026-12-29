@@ -1,6 +1,6 @@
 ---
 name: s4-rebuild
-description: Work on S4Rebuild, the C++ rebuild of The Settlers IV Gold (S4_Main.exe V2.50.1516 and the game's own DLLs) in Exe\decomp\rebuild - make it independent of the original binaries (real C++ classes instead of exe vtables, globals and constants in the sources, own imports and executable, replaced engine DLLs), analyse disassembly, port what is left, build and test. Use for any change of behaviour or structure of the rebuild, and when asked to decompile, rewrite, hook or test something of the game.
+description: Work on S4Rebuild, the C++ rebuild of The Settlers IV Gold (S4_Main.exe V2.50.1516 and the game's own DLLs) in Exe\decomp\rebuild - make it independent of the original binaries (real C++ classes instead of exe vtables, globals and constants in the sources, own imports and executable, replaced engine DLLs), analyse disassembly, port what is left, build and test. Use for any change of behaviour or structure of the rebuild, when asked to decompile, rewrite, hook or test something of the game, and to catch or reproduce a crash (0xC0000005) under the cdb debugger (debugging.md).
 ---
 
 # S4Rebuild: independent of the original binaries
@@ -81,7 +81,8 @@ Analyse with `tools\disasm.py`, `rets.py`, `findstr.py`, `findptr.py`, `funcinfo
 - `tools\excluded.txt` lists what is not ported.
 
 ## Agents
-Use Haiku agents for porting and conversion. What has gone wrong before, so say it in the prompt:
+Use Haiku agents for porting and conversion, Sonnet when a task is too big for Haiku. Tell a Haiku agent to read
+`agent-checklist.md` next to this file. What has gone wrong before, so say it in the prompt:
 - **One owner per class.** Check the RTTI base lists before splitting: two agents on overlapping families
   (CBuildingInfo is a CInfoExchange) overwrite each other. Give exact class names that exist.
 - The agent does not build, test or run git; it changes only its own lines in shared files (`dllmain.cpp`).
@@ -97,6 +98,9 @@ python -I tools\checkrets.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" buil
 python -I tools\checkcalls.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe"                         # after adding a call of an original address
 ```
 If Python lacks `pefile`, `capstone` or `ziglang`, set `$env:PYTHON` to a venv that has them.
+
+## Debugging
+A crash that must be reproduced by hand runs under cdb: see `debugging.md` next to this file.
 
 ## Test
 Do not start the game while the user plays (`Get-Process S4_Main`). The test scripts back up and restore

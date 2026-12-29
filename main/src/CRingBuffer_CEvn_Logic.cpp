@@ -8,6 +8,7 @@
 #include "msvc6_runtime.hpp"
 #include "UnwindGuard.hpp"
 #include "CRingBuffer_CEvn_Logic.hpp"
+#include "engine/CEvn_LogicEntry.hpp"
 
 /* 0x4E73E0 (thiscall): the constructor of one entry; 0x5C109C: the import of its destructor */
 #define CEVN_LOGIC_ENTRY_CONSTRUCTOR 0x004E73E0u
@@ -44,7 +45,7 @@ CRingBuffer_CEvn_Logic::CRingBuffer_CEvn_Logic()
 CRingBuffer_CEvn_Logic::~CRingBuffer_CEvn_Logic()
 {
     if (entries)
-        reinterpret_cast<void(CC_THISCALL *)(void *, int)>(VFUNC(entries, 2))(entries, 3);
+        static_cast<engine::CEvn_LogicEntry *>(entries)->VectorDeletingDestructor(3);
 }
 
 /* 0x4E7340 (slot 2; thiscall, no arguments; ret 0): the entry at the head, then the head moves on by one, modulo

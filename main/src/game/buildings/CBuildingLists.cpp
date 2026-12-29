@@ -361,13 +361,17 @@ uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, ui
 /* 0x508AF0 */
 uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind) { return CBuildingLists::FirstFor(player, kind); }
 
-/* 0x4F3120 (cdecl, one argument: the kind; ret 0): the first dword of the 8-byte record at 0x5E9114 + 8 * kind, which is the name
-   of the kind; "<INVALID>" (0x5F4350) when the kind is 83 or more (unsigned compare, so a negative kind is invalid too). */
+namespace {
+#include "game/buildings/BuildingKindNames.inc"
+static_assert(sizeof(kBuildingKindNames) / sizeof(kBuildingKindNames[0]) == 83, "one name per building kind");
+}
+
+/* 0x4F3120 (cdecl, one argument: the kind; ret 0): the name of the kind (BuildingKindNames.inc); "<INVALID>" (0x5F4350) when the kind is 83 or more (unsigned compare, so a negative kind is invalid too). */
 const char *CBuildingLists::KindName(uint32_t kind)
 {
     if (kind >= static_cast<uint32_t>(kBuildingTypes))
         return "<INVALID>";
-    return *reinterpret_cast<const char *const *>(static_cast<uintptr_t>(0x005E9114u) + 8u * kind);
+    return kBuildingKindNames[kind];
 }
 
 const char *CC_CDECL S4R_CBuildingLists_KindName(uint32_t kind) { return CBuildingLists::KindName(kind); } /* 0x4F3120 (ret 0) */

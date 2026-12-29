@@ -35,7 +35,6 @@ using msvc6::MsvcString;
 
 
 
-#define CFile_GetPosition(cf) (((long (CC_THISCALL *)(void *))VFUNC(cf, 4))(cf))
 
 /* KERNEL32 IsBadReadPtr, called through its import slot as the original does */
 #define CSAVEFILE_CPP "LoadSave\\CSaveFile.cpp"
@@ -398,7 +397,7 @@ void CMapFile::Open(const MsvcString *n, unsigned m, bool check)
             sub.Close();
             S4R_ThrowCBBException();
         }
-        long end = CFile_GetPosition(&sub.file);
+        long end = sub.file.GetSize();
         sub.Seek((long)position + 8, 0);
         if (check) {
             if (Crc((unsigned)position + 8, (unsigned)end) != header) {
@@ -410,7 +409,7 @@ void CMapFile::Open(const MsvcString *n, unsigned m, bool check)
         /* write: the self-test for writing, the position, the header word and the magic of a save */
         sub.OpenWithSivMap(n, 3);
         unsigned magic = 0x1F;
-        position       = (int)CFile_GetPosition(&sub.file);
+        position       = (int)sub.file.GetSize();
         sub.Write(&header, 4);
         sub.Write(&magic, 4);
     }
@@ -482,7 +481,7 @@ void CMapFile::Close()
 
     /* mode 2 (a written save): the CRC of the data is written at the end */
     if (mode == 2) {
-        long end     = CFile_GetPosition(&sub.file);
+        long end     = sub.file.GetSize();
         sub.Seek((long)position + 8, 0);
         unsigned crc = Crc((unsigned)position + 8, (unsigned)end);
         sub.Seek((long)position, 0);

@@ -10,23 +10,20 @@
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "game/info/CPlayerInfo.hpp"
+#include "io/stream/CMemStream.hpp"
 
 namespace game::info {
 
-/* The stream's virtual functions: slot 0 reads count bytes into buf, slot 4 writes them (stdcall: stream, buf, count). */
-#define STREAM_READ(stream, buf, count)  (((uint32_t (CC_STDCALL *)(void *, void *, uint32_t))VFUNC((stream), 0))((stream), (buf), (count)))
-#define STREAM_WRITE(stream, buf, count) (((uint32_t (CC_STDCALL *)(void *, void *, uint32_t))VFUNC((stream), 4))((stream), (buf), (count)))
-
 /* 0x4F1160: the race (+4) first, then the colour (+0x14), four bytes each */
 void CPlayerInfo::Load(void *stream) {
-    STREAM_READ(stream, &race, 4);
-    STREAM_READ(stream, &colour, 4);
+    reinterpret_cast<io::stream::CMemStream *>(stream)->Read(&race, 4);
+    reinterpret_cast<io::stream::CMemStream *>(stream)->Read(&colour, 4);
 }
 
 /* 0x4F1190: the same two dwords, written in the same order */
 void CPlayerInfo::Save(void *stream) {
-    STREAM_WRITE(stream, &race, 4);
-    STREAM_WRITE(stream, &colour, 4);
+    reinterpret_cast<io::stream::CMemStream *>(stream)->WriteBytes(&race, 4);
+    reinterpret_cast<io::stream::CMemStream *>(stream)->WriteBytes(&colour, 4);
 }
 
 /* 0x4F0E80 (thiscall, no arguments; ret 0; returns this): the constructor. See the header. */

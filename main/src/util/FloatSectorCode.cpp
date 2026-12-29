@@ -22,7 +22,7 @@ uint32_t FloatSectorCode::Of(float a, float b)
     const bool isNegatedSecondAboveFirst = !isUnordered && (-second > first);
 
     const uint32_t index = (isNegatedSecondAboveFirst ? 4u : 0u) + 2u * lowerHalfFlag + upperHalfFlag;
-    return *reinterpret_cast<const uint8_t *>(kTableAddress + index);
+    return kCodes[index];
 }
 
 } /* namespace util */

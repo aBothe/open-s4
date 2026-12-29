@@ -34,9 +34,11 @@ public:
     static uint32_t &GameTick() { static uint32_t value{}; return value; }
     /* the value written by the save after the version (0x7D8940; read by the load, not traced) */
     static uint32_t &SaveValue() { static uint32_t value{}; return value; }
-    /* the squad type table at 0x5F75C0: one dword per type argument, the chain index of the type (AttachMembers, the
-       squad managers); the task forces read the same dwords as their subtype list (CAITaskForce::SetSubtype) */
-    static const uint32_t *SquadTypeTable() { return reinterpret_cast<const uint32_t *>(0x005F75C0u); }
+    /* the squad type table (0x5F75C0 of the original): one dword per type argument, the chain index of the type
+       (AttachMembers, the squad managers); the task forces read the same dwords as their subtype list
+       (CAITaskForce::SetSubtype) and as the case index of their kind */
+    static constexpr uint32_t kSquadTypes[15] = {0, 1, 2, 2, 2, 2, 2, 2, 3, 4, 5, 6, 7, 8, 6338160};
+    static const uint32_t *SquadTypeTable() { return kSquadTypes; }
 
     CAIMain();                                       /* 0x50AE30 (ret 0): the constructor */
     ~CAIMain();                                      /* 0x50ADE0 (ret 0): destroys the evaluation agent and the scheduler */

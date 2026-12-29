@@ -15,6 +15,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/tasks/CEntityTask.hpp"
 #include "resources/CGfxManager.hpp"
+#include "config/CConfigManager.hpp"
 
 namespace game::roles {
 
@@ -80,7 +81,7 @@ inline const char *GoalTableChildText(AdvXmlDocument *document, const AdvXmlElem
 inline int32_t GoalTableAnimValue(const char *text)
 {
     void *defines = reinterpret_cast<goal_table_raw::AnimDefinesFn>(0x005994E0u)();
-    return ((int32_t(CC_THISCALL *)(void *, const char *))VFUNC(defines, 8))(defines, text);
+    return static_cast<config::CConfigManager *>(defines)->CallLookupValue(text);
 }
 
 /* the value of a name in the name table (0x496220 with the table in ecx); the name is copied into a std::string for the call */

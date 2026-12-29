@@ -81,9 +81,8 @@ bool CC_CDECL S4R_LoadMapFile_4022D0(io::CMapFile *f, int32_t size)
     CopyChunkWhole(f, kChunkStepFlags, ::game::map::Landscape::Get().StepFlags(), cellCount);
 
     /* 6. the icon layer (a TSparseMapU8 at 0x681CEC) loads chunk 0xCC: virtual slot 0 (thiscall, file and id; ret 8) */
-    void *const iconLayer = util::TSparseMapU8::IconLayer();
-    reinterpret_cast<uint8_t(CC_THISCALL *)(void *, io::CMapFile *, uint32_t)>(VFUNC(iconLayer, 0))(iconLayer, f,
-                                                                                                    kChunkIconLayer);
+    util::TSparseMapU8 *const iconLayer = util::TSparseMapU8::IconLayer();
+    iconLayer->LoadChunk(f, kChunkIconLayer);
 
     /* 7. the tiling object's virtual slot 0 (CTiling::Init): size, the cells, the flag bytes, the tile words, the pass words,
      *    the chain tail and the sector flag 0 */

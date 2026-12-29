@@ -128,14 +128,14 @@ void SoundAndSendEvent(unsigned type, unsigned wParam, bool setsPreviewTextFlag)
 /* 0x54819C (control 0x7E7, no sound): bit 16 of the parameter sets or clears bit 0 of 0xA15880, then the event 0x4B with the byte */
 void AddOnFlagCommand(uint32_t wParam)
 {
-    void *first = ::addons::CAddOn::Current();
+    ::addons::IExtraCD *first = ::addons::CAddOn::Current();
     if (first == nullptr && ::addons::CMissionCD2::Current() == nullptr)
         return;
     /* bug of the original kept: first is null here when only CMissionCD2 exists; the vtable read then faults */
-    if (!((bool (CC_THISCALL *)(void *))VFUNC(first, 2))(first)) {
-        void *second = ::addons::CMissionCD2::Current();
+    if (!first->IsAvailable()) {
+        ::addons::IExtraCD *second = ::addons::CMissionCD2::Current();
         /* bug of the original kept: second is not tested for null on this path */
-        if (!((bool (CC_THISCALL *)(void *))VFUNC(second, 2))(second))
+        if (!second->IsAvailable())
             return;
     }
     const bool bit = ((wParam >> 16) & 1) != 0;

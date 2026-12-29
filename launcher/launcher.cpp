@@ -38,10 +38,10 @@ static bool WantsOwnSound()
     return true;
 }
 
-/* Removes the import descriptor of SoundEngine.dll in the not yet initialised process: the loader runs with the first
+/* Removes the import descriptor of a DLL in the not yet initialised process: the loader runs with the first
    thread that is created there, and S4Rebuild.dll, loaded by that thread, fills the import slots before the game runs.
    The exe has no relocations, so it is mapped at the base its header names. */
-static bool RemoveSoundEngineImport(HANDLE process, const char *exe)
+static bool RemoveImport(HANDLE process, const char *exe, const char *library)
 {
     HANDLE file = CreateFileA(exe, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     if (file == INVALID_HANDLE_VALUE)
@@ -61,23 +61,23 @@ static bool RemoveSoundEngineImport(HANDLE process, const char *exe)
 
     /* the whole table with its terminating entry */
     static IMAGE_IMPORT_DESCRIPTOR descriptors[64];
-    int count = 0, sound = -1;
+    int count = 0, found = -1;
     for (;; count++) {
         if (count == 64 || !ReadProcessMemory(process, table + count * sizeof descriptors[0], &descriptors[count],
                                               sizeof descriptors[0], NULL))
             return false;
         if (descriptors[count].Name == 0)
             break;
-        char name[sizeof "SoundEngine.dll"];
-        if (!ReadProcessMemory(process, image + descriptors[count].Name, name, sizeof name, NULL))
+        char name[32] = "";
+        if (!ReadProcessMemory(process, image + descriptors[count].Name, name, lstrlenA(library) + 1, NULL))
             continue;
         name[sizeof name - 1] = '\0';
-        if (lstrcmpiA(name, "SoundEngine.dll") == 0)
-            sound = count;
+        if (lstrcmpiA(name, library) == 0)
+            found = count;
     }
-    if (sound < 0)
+    if (found < 0)
         return false;
-    for (int i = sound; i < count; i++)
+    for (int i = found; i < count; i++)
         descriptors[i] = descriptors[i + 1];
     SIZE_T size = count * sizeof descriptors[0];
     DWORD  old  = 0;
@@ -120,7 +120,11 @@ extern "C" int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR args, 
         return 1;
     }
 
-    if (WantsOwnSound() && !RemoveSoundEngineImport(pi.hProcess, exe))
+    /* the video engine is part of S4Rebuild.dll: VideoEngine.dll is not loaded */
+    if (!Flag("S4REBUILD", '0'))
+        RemoveImport(pi.hProcess, exe, "VideoEngine.dll");
+
+    if (WantsOwnSound() && !RemoveImport(pi.hProcess, exe, "SoundEngine.dll"))
         MessageBoxA(NULL, "Could not replace the sound engine; the game runs with the original sound engine.", "S4Rebuild",
                     MB_ICONWARNING);
 

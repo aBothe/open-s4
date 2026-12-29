@@ -69,25 +69,25 @@ void AppendText(msvc6::MsvcString &s, const char *text)
 /* the config manager's slot 11 (0x598F30): true when the section has the key (bool in al) */
 bool HasConfigKey(config::CConfigManager *manager, const char *section, const char *key)
 {
-    return ((bool (CC_THISCALL *)(config::CConfigManager *, const char *, const char *))VFUNC(manager, 11))(manager, section, key);
+    return manager->CallHasKey(section, key);
 }
 
 /* the config manager's slot 6 (0x596790): the variable of the section and key, or null */
 config::CConfigVar *FindConfigVar(config::CConfigManager *manager, const char *section, const char *key)
 {
-    return ((config::CConfigVar * (CC_THISCALL *)(config::CConfigManager *, const char *, const char *))VFUNC(manager, 6))(manager, section, key);
+    return static_cast<config::CConfigVar *>(manager->GetEntry(section, key));
 }
 
 /* the variable's slot 8 (SetValue, 0x4312B0 for CStaticConfigVarInt; a no-op for CConfigVarArray at 0x431330) */
 void SetConfigVarValue(config::CConfigVar *var, int32_t value)
 {
-    ((void (CC_THISCALL *)(config::CConfigVar *, int32_t))VFUNC(var, 8))(var, value);
+    var->SetValue(value);
 }
 
 /* the variable's slot 4 (0x599B90 for CConfigVarArray: the cells at +8) */
 int32_t *ConfigVarCells(config::CConfigVar *var)
 {
-    return ((int32_t * (CC_THISCALL *)(config::CConfigVar *))VFUNC(var, 4))(var);
+    return var->ArrayAddress();
 }
 
 } /* namespace */

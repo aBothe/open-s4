@@ -185,7 +185,6 @@ ObjectFlags ObjectField14(uint32_t id)
 /* the original's __RTDynamicCast (now CastEntity) and the type descriptors of 0x5085F0: the object table entry, cast from IEntity
    to IMovingEntity */
 /* the vtable slot that takes a CEntityEvent (IMovingEntity, the slot 0x50 of the original) */
-#define PLACE_ENTITY_EVENT_SLOT 20
 
 /* 0x5085F0 (cdecl, four arguments: the id, x, y, flag): the object of the id, cast to IMovingEntity (nothing when the cast
    fails), gets a CEntityEvent {vtable 0x5C2524, event 0x11, type 0xD, data0 4 when the flag's low byte is 0 else 0, data1
@@ -203,7 +202,7 @@ void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
     ev.data0 = (flag & 0xFFu) != 0 ? 0 : 4;
     ev.data1 = static_cast<int>((y << 16) + x);
     ev.data2 = 0;
-    reinterpret_cast<void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *)>(VFUNC(entity, PLACE_ENTITY_EVENT_SLOT))(entity, &ev);
+    static_cast<game::simulation::MovingEntity *>(entity)->ReceiveEvent(&ev); /* slot 20 */
 }
 
 /* 0x5088A0 (cdecl, one id argument; ret 0): the object of the id, when it is a vehicle (kind 0x02 or 0x04, the byte +0xA), gets a

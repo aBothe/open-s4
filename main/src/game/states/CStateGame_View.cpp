@@ -130,16 +130,19 @@ static void ScaleOffsets(CStateGame *g, unsigned long long newZoom, bool signedD
 
 // Origin (inferred): compiler-generated from ordinary C++: fild qword and fmul by a double, _ftol in ZoomUp/ZoomDown (0x4CA6C0)
 // Float to int: _ftol truncation
-/* event 0x25D: the zoom as a fraction of its range, lParam = ftol((zoom - min) * *0x5D90B0) */
+/* 0x5D90B0 of the original: 1 / (ZOOM_MAX - ZOOM_MIN) scaled to the event's range (the exact bits) */
+static const double kZoomFraction = 0x1.b9611a7b9611ap-16;
+
+/* event 0x25D: the zoom as a fraction of its range, lParam = ftol((zoom - min) * kZoomFraction) */
 static void SendZoomEvent(CStateGame *g, bool signedDword)
 {
     long long span = (long long)(unsigned)(g->Zoom() - ZOOM_MIN);
     unsigned  param;
     __asm__ volatile("fildll %[s]\n\t"
-                     "fmull  0x5D90B0\n\t"
+                     "fmull  %[scale]\n\t"
                      "calll  *%[ftol]\n\t"
                      : "=a"(param)
-                     : [s] "m"(span), [ftol] "m"(kFtol)
+                     : [s] "m"(span), [ftol] "m"(kFtol), [scale] "m"(kZoomFraction)
                      : "edx", "ecx", "st", "memory", "cc");
     (void)signedDword;
     CEvn_Event ev(engine::EvnEventType::kZoom, 0, param);

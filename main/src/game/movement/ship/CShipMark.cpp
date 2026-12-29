@@ -14,13 +14,13 @@
 #include "game/movement/ship/CShipMark.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/map/CellIndex.hpp"
+#include "game/map/NeighbourStrides.hpp"
 #include "engine/CellKind.hpp"
 
 namespace game {
 namespace movement {
 namespace ship {
 
-#define MARK_CODE     ((const uint8_t *)0x005F8132u)      /* the code of entry k at +4k */
 
 void CShipMark::MarkCell(game::map::MapPosition cell)
 {
@@ -37,7 +37,7 @@ void CShipMark::MarkCell(game::map::MapPosition cell)
         uint32_t w = words[n];
         if (w < 0xC000)
             continue;
-        int code = MARK_CODE[4 * k];
+        int code = game::map::NeighbourStrides::RingSteps()[k].code;
         int a = 10 - code;
         int b = (int)(w & 0xF);
         int byte;

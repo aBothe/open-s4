@@ -46,6 +46,7 @@
 #include "game/CPlayerManager.hpp"
 #include "msvc6_stream.h"
 #include "game/CGroupMgr.hpp"
+#include "game/objects/CVehicle.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -369,7 +370,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         if (objId == 0)
             return;
         game::simulation::ObjectBase *target = CObjectList::Instance()[objId];
-        ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_STATE))(target, (int)settler->id);
+        static_cast<game::simulation::CVehicle *>(target)->VirtualSlot32(settler->id);
         return;
     }
 
@@ -818,14 +819,14 @@ void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler,
     const game::RaceKind kind = settler->Race();
     uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
     game::simulation::ObjectBase *obj = CObjectList::Instance()[ev->objectId];
-    int result = ((int(CC_THISCALL *)(void *, int, int))VFUNC(obj, 35))(obj, static_cast<uint8_t>(settler->kind), settler->id);
+    int result = static_cast<int>(static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot35(static_cast<uint8_t>(settler->kind), settler->id));
     if (result == 0 || settler->HasNoFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
         settler->AddFlag(ObjectFlags::Selectable);
         SendGoal(settler, settler->type);
         return;
     }
     self->SetTarget(settler, result);
-    ((void(CC_THISCALL *)(void *, int))VFUNC(obj, 41))(obj, settler->id);
+    static_cast<game::simulation::CVehicle *>(obj)->VirtualAppendOwnIdNode(settler->id);
     settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
     ::CGroupMgr *mgr = ::CGroupMgr::Current();
     mgr->CallProcessTable(static_cast<uint32_t>(settler->id));

@@ -8,7 +8,7 @@
 #include "msvc6.h"
 #include "MiniaudioSoundEngine.hpp"
 #include "SoundImports.hpp"
-#include "VideoSound.hpp"
+#include "engine/videoengine/RebuiltVideoEngine.hpp"
 
 namespace engine {
 namespace audio {
@@ -40,7 +40,7 @@ unsigned CC_STDCALL GetDigitalDriver(void *)
 {
     if (!Sound().IsOpen())
         return 0;
-    VideoSound::Redirect();
+    videoengine::RebuiltVideoEngine::UseDirectSound();
     return 1;
 }
 

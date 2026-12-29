@@ -28,13 +28,17 @@ int32_t &FlagDword() { return CGuiEventHandler::TooltipShakeCounter(); }
 /* the 16-bit block table (0x7DB3A8) indexed by 21 * (c * 64 + b) + (a >> 4) (the caller's index) */
 const uint16_t &BlockWordTableAt(int32_t index) { return reinterpret_cast<const uint16_t *>(::game::map::MapSector::Table())[index]; }
 
-/* 8-byte records: the first dword of the record at the index. An index from `count` on gives the address of the string
-   "<INVALID>" (0x005F4350) instead. */
-uint32_t FirstDwordOfRecordOrInvalid(uint32_t tableAddress, uint32_t index, uint32_t count)
+#include "game/GoodNames.inc"
+#include "game/ObjectNames.inc"
+#include "game/SettlerTypeNames.inc"
+
+/* the address of the name at the index. An index from `count` on gives the address of the string "<INVALID>" (0x005F4350)
+   instead. */
+uint32_t NameOrInvalid(const char *const *table, uint32_t index, uint32_t count)
 {
     if (index >= count)
         return reinterpret_cast<uintptr_t>("<INVALID>");
-    return reinterpret_cast<const uint32_t *>(tableAddress)[index * 2];
+    return reinterpret_cast<uintptr_t>(table[index]);
 }
 
 } /* namespace */
@@ -42,19 +46,19 @@ uint32_t FirstDwordOfRecordOrInvalid(uint32_t tableAddress, uint32_t index, uint
 /* 0x4F3140 (cdecl, one argument: the index; ret; returns eax): record table 0x005E9CEC, 0x2B records */
 uint32_t CC_CDECL S4R_RecordTableFirstDword_4F3140(uint32_t index)
 {
-    return FirstDwordOfRecordOrInvalid(0x005E9CECu, index, 0x2B);
+    return NameOrInvalid(kGoodNames, index, 0x2B);
 }
 
 /* 0x4F3160 (cdecl, one argument: the index; ret; returns eax): record table 0x005F28FC, 0x123 records */
 uint32_t CC_CDECL S4R_RecordTableFirstDword_4F3160(uint32_t index)
 {
-    return FirstDwordOfRecordOrInvalid(0x005F28FCu, index, 0x123);
+    return NameOrInvalid(kObjectNames, index, 0x123);
 }
 
 /* 0x4F3180 (cdecl, one argument: the index; ret; returns eax): record table 0x005E9E44, 0x43 records */
 uint32_t CC_CDECL S4R_RecordTableFirstDword_4F3180(uint32_t index)
 {
-    return FirstDwordOfRecordOrInvalid(0x005E9E44u, index, 0x43);
+    return NameOrInvalid(kSettlerTypeNames, index, 0x43);
 }
 
 /* 0x4F6770 (thiscall, no argument; ret; returns eax): the element count of a block whose pointer pair is at this + 4

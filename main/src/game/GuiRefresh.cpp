@@ -1,6 +1,7 @@
 /* game/GuiRefresh.cpp - GUI refresh functions of the game screens (see GuiRefresh.hpp). Free functions: no class is known as their
    owner. The dialogs are guesses from the controls they change: 0x2B and 0x2F for the number labels, 0x32 for the selection list. The
    current dialog (0x7B774C) is CStateMainMenu::CurrentDialog. The GUI engine is GuiEngine2 (IGuiEngine); texts come from CTextManager. */
+#include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/InGameDialogState.hpp"
 #include "game/info/CStorageSideBarInfo.hpp"
 #include "game/info/CSpecialistsInfo.hpp"
@@ -199,10 +200,9 @@ static void SetCountTextOn(int dialog, int ctrl, int value)
 
 /* the page of the slot labels (0x7B76BC): not named, set elsewhere */
 
-/* the control of a player's slot label: the table at 0x5FDD30 has rows of 0x2C bytes (11 dwords, one row per player of the nine); the
+/* the control of a player's slot label: the table at 0x5FDD30 (CStateLobbyGameSettings::kSlotDialogWords) has rows of 0x2C bytes (11 dwords, one row per player of the nine); the
    first dword of the row is the control id */
-static const uintptr_t kSlotLabelTable = 0x005FDD30u;
-static int32_t SlotLabelControl(int32_t player) { return reinterpret_cast<const int32_t *>(kSlotLabelTable)[player * 11]; }
+static int32_t SlotLabelControl(int32_t player) { return game::states::lobby::CStateLobbyGameSettings::kSlotDialogWords[player * 11]; }
 
 /* the single-number label of 0x539320 (the original's block at 0x53945A): the text "player + 1" on the player's control with font template 1 */
 static void ShowPlayerNumber(engine::IGuiEngine *gui, int32_t dialog, int32_t player)

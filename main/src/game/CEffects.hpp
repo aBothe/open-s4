@@ -24,8 +24,9 @@ class CEffects final : public IEffects, public io::ISaveChunkObject, public util
 public:
     /* the draw handler of a kind: the dword at 0x650070 + 4 * kind */
     static uint32_t &DrawHandlerAt(uint32_t kind) { return GAME_VAR(uint32_t, 0x00650070u + 4u * kind); }
-    /* the resource id of a job: the dword at 0x5D6E04 + 4 * job */
-    static uint32_t &JobIdAt(uint32_t job) { return GAME_VAR(uint32_t, 0x005D6E04u + 4u * job); }
+    /* the resource id of a job (0x5D6E04 of the original) */
+    static constexpr uint32_t kJobIds[5] = {0, 333, 334, 335, 0};
+    static uint32_t JobIdAt(uint32_t job) { return kJobIds[job]; }
 
     /* One record of the effect table at 0x5D6E18 (28 bytes), indexed by the record argument of the fill at 0x4A22C0
        (Entry::FillFromRecord). The names of the float fields are guesses from their use in that fill. */
@@ -35,11 +36,11 @@ public:
         float speedScale;           /* +0x08 scales the speed of the movement (guess) */
         float stepScale;            /* +0x0C scales the level of the movement into a count of ticks (guess) */
         float reach;                /* +0x10 the distance is reduced by twice this, and the step is this times 1/distance (guess) */
-        uint32_t directionFunction; /* +0x14 the direction function, stdcall with two floats: DirectionCode (0x4A2070) or a stub (0x4A2060) */
+        uint32_t (CC_STDCALL *directionFunction)(float, float); /* +0x14 DirectionCode or a stub that returns 0 (0x4A2060) */
         uint32_t kind;              /* +0x18 the kind of the entry; a value above 0xB becomes 1 */
     };
     static_assert(sizeof(Record) == 28, "CEffects::Record is 28 bytes");
-    static Record &RecordAt(uint32_t index) { return *reinterpret_cast<Record *>(0x005D6E18u + 28u * index); }
+    static const Record &RecordAt(uint32_t index); /* the table at 0x5D6E18, in CEffects.cpp */
     /* float constants of DirectionCode: K1 at 0x5D6F54, K2 = -K1 at 0x5D6F50, K3 = tan 22.5 degrees at 0x5D6F4C */
     static const float &DirectionK1() { static const float value = 0x1.561b820000000p-1f; /* 0.668178618 */ return value; }
     static const float &DirectionK2() { static const float value = -0x1.561b820000000p-1f; /* -0.668178618 */ return value; }

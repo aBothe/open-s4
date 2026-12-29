@@ -13,7 +13,7 @@
  * code lengths (0x5A04F0), the code assignment (0x5A01F0), the counts (0x5A00D0), the shell sort (0x5A0010) and the
  * final flush (0x5A0A70). The decoder shares the sort and the counts with the original's loader, not rebuilt here.
  *
- * Layouts and the table data are read from the binary (the default code table at 0x667260, the length codes at
+ * The tables are copies of the original's (the default code table at 0x667260, the length codes at
  * 0x6676A8, the distance codes at 0x667760). The translation follows the disassembly: the decompiler's view of the
  * stack context of Block is wrong in places (the context lives on Block's stack), so the field names come from the
  * register uses of the helpers.
@@ -32,9 +32,26 @@ namespace io {
 
 namespace {
 
-#define PK_DEFAULT_TABLE ((const uint32_t *)0x00667260u)  /* 274 dwords: the default code table (len, code) */
-#define PK_LEN_TABLE     ((const uint8_t *)0x006676A8u)   /* 12-byte entries: sym (u16) +0, bits (i32) +4, base (u16) +8 */
-#define PK_DIST_TABLE    ((const uint8_t *)0x00667760u)   /* 8-byte entries: bits (i32) +0, code (u16) +4 */
+/* the default code table (0x667260 of the original): one dword per symbol, the code in the high half and its length in the
+   low half. Kept as runs of consecutive codes of one length; as a plain table its dwords read like exe addresses */
+struct CodeRun {
+    uint16_t count;
+    uint16_t length;
+    uint16_t firstCode;
+};
+constexpr CodeRun kDefaultCodeRuns[11] = {
+    {1, 7, 0x014}, {31, 8, 0x030}, {1, 7, 0x015}, {15, 8, 0x04F},
+    {1, 7, 0x016}, {114, 8, 0x05E}, {92, 9, 0x1A0}, {1, 7, 0x017},
+    {4, 6, 0x000}, {12, 7, 0x008}, {2, 9, 0x1FC},
+};
+
+void FillDefaultCodes(uint32_t *table)
+{
+    for (const CodeRun &run : kDefaultCodeRuns) {
+        for (unsigned i = 0; i < run.count; ++i)
+            *table++ = static_cast<uint32_t>(run.firstCode + i) << 16 | run.length;
+    }
+}
 
 struct LenEntry {
     unsigned sym;
@@ -42,15 +59,38 @@ struct LenEntry {
     unsigned base;
 };
 
-inline LenEntry LenAt(unsigned k)
-{
-    const uint8_t *p = PK_LEN_TABLE + k * 12;
-    LenEntry e;
-    e.sym  = *(const uint16_t *)(p + 0);
-    e.bits = *(const int32_t *)(p + 4);
-    e.base = *(const uint16_t *)(p + 8);
-    return e;
-}
+/* the length codes (0x6676A8 of the original): {symbol, extra bits, base} */
+constexpr LenEntry kLengthEntries[15] = {
+    {264, 1, 0}, {265, 2, 0}, {265, 2, 2}, {266, 3, 0}, {266, 3, 2},
+    {266, 3, 4}, {266, 3, 6}, {267, 4, 0}, {267, 4, 2}, {267, 4, 4},
+    {267, 4, 6}, {267, 4, 8}, {267, 4, 10}, {267, 4, 12}, {267, 4, 14},
+};
+
+inline LenEntry LenAt(unsigned k) { return kLengthEntries[k]; }
+
+/* the distance codes by slot (0x667760 of the original) */
+struct DistanceCode {
+    int32_t  bits;
+    uint16_t code;
+};
+constexpr DistanceCode kDistanceEntries[128] = {
+    {3, 0}, {3, 1}, {4, 4}, {4, 5}, {5, 12}, {5, 13}, {5, 14}, {5, 15},
+    {6, 32}, {6, 33}, {6, 34}, {6, 35}, {6, 36}, {6, 37}, {6, 38}, {6, 39},
+    {7, 80}, {7, 81}, {7, 82}, {7, 83}, {7, 84}, {7, 85}, {7, 86}, {7, 87},
+    {7, 88}, {7, 89}, {7, 90}, {7, 91}, {7, 92}, {7, 93}, {7, 94}, {7, 95},
+    {8, 192}, {8, 193}, {8, 194}, {8, 195}, {8, 196}, {8, 197}, {8, 198}, {8, 199},
+    {8, 200}, {8, 201}, {8, 202}, {8, 203}, {8, 204}, {8, 205}, {8, 206}, {8, 207},
+    {8, 208}, {8, 209}, {8, 210}, {8, 211}, {8, 212}, {8, 213}, {8, 214}, {8, 215},
+    {8, 216}, {8, 217}, {8, 218}, {8, 219}, {8, 220}, {8, 221}, {8, 222}, {8, 223},
+    {9, 448}, {9, 449}, {9, 450}, {9, 451}, {9, 452}, {9, 453}, {9, 454}, {9, 455},
+    {9, 456}, {9, 457}, {9, 458}, {9, 459}, {9, 460}, {9, 461}, {9, 462}, {9, 463},
+    {9, 464}, {9, 465}, {9, 466}, {9, 467}, {9, 468}, {9, 469}, {9, 470}, {9, 471},
+    {9, 472}, {9, 473}, {9, 474}, {9, 475}, {9, 476}, {9, 477}, {9, 478}, {9, 479},
+    {9, 480}, {9, 481}, {9, 482}, {9, 483}, {9, 484}, {9, 485}, {9, 486}, {9, 487},
+    {9, 488}, {9, 489}, {9, 490}, {9, 491}, {9, 492}, {9, 493}, {9, 494}, {9, 495},
+    {9, 496}, {9, 497}, {9, 498}, {9, 499}, {9, 500}, {9, 501}, {9, 502}, {9, 503},
+    {9, 504}, {9, 505}, {9, 506}, {9, 507}, {9, 508}, {9, 509}, {9, 510}, {9, 511},
+};
 
 inline uint32_t Rol5(uint32_t x) { return (x << 5) | (x >> 27); }
 /* a byte rotated as the original does: (b << 25) | (b >> 7) */
@@ -313,8 +353,8 @@ void EmitMatch(PackedBits &c, const uint8_t *data, unsigned k, unsigned len4, un
 
     /* the distance: a code of its slot (dist >> 9) and the low 9 bits */
     unsigned slot = dist >> 9;
-    int dbits = *(const int32_t *)(PK_DIST_TABLE + slot * 8);
-    uint32_t dcode = *(const uint16_t *)(PK_DIST_TABLE + slot * 8 + 4);
+    int dbits = kDistanceEntries[slot].bits;
+    uint32_t dcode = kDistanceEntries[slot].code;
     int nb = dbits + 9;
     if (nb < 0x11) {
         int b0 = c.bits;
@@ -399,8 +439,7 @@ void PackedEncoder::Construct()
         ((uint32_t *)code.counts)[i] = 0;
     code.blockLeft = 0x1000;
     code.table = util::NewBytes<PackedCode>(0x448);
-    for (unsigned i = 0; i < 0x112; i++)
-        ((uint32_t *)code.table)[i] = PK_DEFAULT_TABLE[i];
+    FillDefaultCodes(reinterpret_cast<uint32_t *>(code.table));
 
     head = util::NewBytes<uint16_t>(0x10000);
     for (unsigned i = 0; i < 0x8000; i++)

@@ -32,6 +32,7 @@
 #include "game/map/MapCell.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/CGroupMgr.hpp"
+#include "game/objects/CVehicle.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -273,7 +274,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         if (targetId == 0)
             return;
         game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
-        ((void (CC_THISCALL *)(void *, int))VFUNC(obj, OBJECT_VT_STATE))(obj, (int)settler->id);
+        static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot32(settler->id); /* slot 32 */
         return;
     }
 
@@ -342,14 +343,14 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     case PIONEER_EVENT_GOAL: {
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         uint8_t *entry = GoalTable::Entry(kind, word0C);
-        int r = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, (int)settler->kind, (int)settler->id);
+        int r = static_cast<int>(static_cast<game::simulation::CVehicle *>(target)->VirtualSlot35(static_cast<unsigned>(settler->kind), settler->id));
         if (r != 0 && target->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             SetTarget(settler, r);
             settler->AddFlag(ObjectFlags::SettlerTask);
             GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));
             if (((int)settler->Player()) == game::CPlayerManager::LocalPlayer())
                 game::CInputProcessor::Instance().RemoveId((int)settler->id);
-            ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
+            static_cast<game::simulation::CVehicle *>(target)->VirtualAppendOwnIdNode(settler->id);
             settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);   /* clears 0x200 and 0x2000 (the original's `and ..., 0xFFFFDDFF`) */
             ::CGroupMgr::Current()->CallProcessTable((int)settler->id);
             NotifyGui(0x12, (int)settler->Player(), (int)settler->id, (int)targetId);
@@ -659,7 +660,7 @@ void game::roles::settlers::CPioneerRole::Destruct()
     if (targetId != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         if (target != nullptr && (target->kind == game::simulation::ObjectKind::Vehicle || target->kind == game::simulation::ObjectKind::VehicleAlt))
-            ((void (CC_THISCALL *)(void *, unsigned))VFUNC(target, 31))(target, static_cast<unsigned>(settler->id));
+            static_cast<game::simulation::CVehicle *>(target)->VirtualSlot31(settler->id);
     }
 
     game::tasks::EntityTaskNode *sentinel = queue.sentinel;

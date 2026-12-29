@@ -31,6 +31,7 @@
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/CSettler.hpp"
 
 /* the squad leader's type id (slot 0, 0x44E500 reads it) */
 /* the squad leader's kind number (slot 18, 0x44E480): the SQUAD_LEADER role id (0x17) */
@@ -183,7 +184,8 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *member = game::simulation::CObjectList::Instance()[id];
         if (member == nullptr || *(reinterpret_cast<const uint8_t *>(member) + 0x0A) != 1)
             member = nullptr;    /* then slot 30 is read from a null pointer, as the original does */
-        game::roles::CWarriorBehavior *beh = ((game::roles::CWarriorBehavior *(CC_THISCALL *)(void *))VFUNC(member, 30))(member);
+        game::roles::CWarriorBehavior *beh = reinterpret_cast<game::roles::CWarriorBehavior *>(
+            static_cast<uintptr_t>(static_cast<game::simulation::CSettler *>(member)->RoleSlot22()));
         if (beh == nullptr)
             continue;
         const uint32_t targetPosition = static_cast<uint32_t>(beh->target);

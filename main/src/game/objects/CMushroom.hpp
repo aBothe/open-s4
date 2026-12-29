@@ -27,10 +27,10 @@ public:
     /* the block goes back to the deco pool */
     static void operator delete(void *block);
 
-    /* 0x4114A0 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626C64 */
+    /* 0x4114A0 (thiscall, no arguments; ret 0): virtual slot 0. ClassWordValue(), -1 (0x626C64 of the original; nothing writes it) */
     int ClassWord();
     /* the dword that ClassWord returns (the global at 0x626C64) */
-    static int &ClassWordValue() { return GAME_VAR(int, 0x00626C64u); }
+    static int &ClassWordValue() { static int value = -1; return value; }
 
     /* 0x4114D0 (thiscall, four arguments: the record, the id, x, y; ret 0x10; returns this): the mushroom's constructor. The
        interface's constructor (CDecoObject::InterfaceConstruct), the vtable 0x5C2910, playingForward = 1, stage = 3, animationFrame and frameCount

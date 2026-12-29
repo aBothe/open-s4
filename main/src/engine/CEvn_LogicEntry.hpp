@@ -12,8 +12,8 @@ namespace engine {
 
 class CEvn_LogicEntry final : public io::ISaveChunkObject {
 public:
-    void CC_STDCALL Load(io::stream::CMemStream &stream) override; /* slot 0: Load@CEvn_Logic of EventEngine.dll (IAT 0x5C10D0) */
-    void CC_STDCALL Save(io::stream::CMemStream &stream) override; /* slot 1: Save@CEvn_Logic of EventEngine.dll (IAT 0x5C10CC) */
+    void CC_STDCALL Load(io::stream::CMemStream &stream) override; /* slot 0: the rebuilt eventengine::CEvn_Logic::Load (0x18401DD1) */
+    void CC_STDCALL Save(io::stream::CMemStream &stream) override; /* slot 1: the rebuilt eventengine::CEvn_Logic::Save (0x18401D70) */
     virtual void *VectorDeletingDestructor(uint8_t flags);         /* slot 2: 0x402FE0 (thiscall, ret 4) */
 };
 

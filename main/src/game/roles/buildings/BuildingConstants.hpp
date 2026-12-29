@@ -76,7 +76,7 @@ inline void InsertOneWord(void *vec, const void *pos, int id)
 inline void PostSettlerEnteredEvent(game::simulation::ObjectBase &building, int ownerId)
 {
     game::tasks::CEntityEvent event(8, 0, ownerId, 0, 0);
-    ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))VFUNC(&building, 31))(&building, &event);
+    static_cast<game::simulation::CBuilding &>(building).NotifyIds(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&event)));
 }
 
 /* the walk target of the settler's role from the owner's footprint point (+0x48) relative to its position (the x87 chain

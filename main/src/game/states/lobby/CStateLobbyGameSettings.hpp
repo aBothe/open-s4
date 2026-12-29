@@ -174,7 +174,24 @@ public:
         int32_t pairSecond;   /* +0x28 */
     };
     static_assert(sizeof(SlotRecord) == 0x2C, "SlotRecord is 0x2C bytes");
-    static const SlotRecord *SlotTable() { return reinterpret_cast<const SlotRecord *>(0x005FDD30u); }
+    /* 0x5FDD30 to 0x5FDF48, one block: the slot table (eight rows of eleven words), then the image tables by team (word 88),
+       start slot (96), race (105), state28 (111), choice (115) and the rows of three words by player type (122) */
+    static constexpr int32_t kSlotDialogWords[134] = {
+        2155, 2163, 2265, 2171, 2190, 2257, 2198, 2206, 2214, 2222, 2230,
+        2156, 2164, 2266, 2172, 2191, 2258, 2199, 2207, 2215, 2223, 2231,
+        2157, 2165, 2267, 2173, 2192, 2259, 2200, 2208, 2216, 2224, 2232,
+        2158, 2166, 2268, 2174, 2193, 2260, 2201, 2209, 2217, 2225, 2233,
+        2159, 2167, 2269, 2175, 2194, 2261, 2202, 2210, 2218, 2226, 2234,
+        2160, 2168, 2270, 2176, 2195, 2262, 2203, 2211, 2219, 2227, 2235,
+        2161, 2169, 2271, 2177, 2196, 2263, 2204, 2212, 2220, 2228, 2236,
+        2162, 2170, 2272, 2178, 2197, 2264, 2205, 2213, 2221, 2229, 2237,
+        115, 116, 117, 118, 119, 120, 121, 122, 1, 3, 5,
+        7, 9, 11, 13, 15, 17, 33, 34, 32, 35, 38,
+        332, 29, 31, 30, 96, 28, 123, 124, 125, 126, 127,
+        27, 89, 90, 2274, 87, 88, 2278, 93, 94, 2265, 97,
+        98, 2316,
+    };
+    static const SlotRecord *SlotTable() { return reinterpret_cast<const SlotRecord *>(kSlotDialogWords); }
     /* 0x53a2c0 (cdecl, no arguments; ret 0): the init of the open: the gate on, the slot -1, the texts, the slot pairs, the labels, the line list; CStateLobbyGameSettings_OpenInit.cpp */
     static void CC_CDECL OpenDialogInit();
 

@@ -27,8 +27,13 @@
 namespace game {
 namespace animals {
 
-#define EFFECT_NAMES     ((const char **)0x005C322Cu)  /* name pointers, eight bytes apart */
 #define ANIMAL_SECTION   "ANIMAL_DATA"
+
+/* 0x5C322C of the original */
+static constexpr const char *kEffectNames[8] = {
+    "EFFECT_BUTTERFLY1", "EFFECT_BUTTERFLY2", "EFFECT_BUTTERFLY3", "EFFECT_BIRD",
+    "EFFECT_SEAGULL1", "EFFECT_SEAGULL2", "EFFECT_DUCKMA", "EFFECT_DUCKFE",
+};
 
 /* the config object: GetInt(section, key, default) and SectionExists(section, 0) */
 static int ConfigInt(const char *section, const char *key, int def)
@@ -170,7 +175,7 @@ void CAnimalManager::LoadAnimalData()
 
     /* the effects 0..7 */
     for (int k = 0; k < 8; k++) {
-        const char *name = EFFECT_NAMES[k * 2];
+        const char *name = kEffectNames[k];
         if (!ConfigSectionExists(name)) {
             S4R_Trace(
                 "CAnimalMgr::LoadAnimalData : No config data for animal effect %s available", name); /* "... No config data for animal effect %s available" */

@@ -11,7 +11,7 @@
  * 0x5A0C80), the driver (0x59DD00: the archive's key when the record is encrypted, then the decode) and the core
  * (0x5A0CE0). The model is the encoder's (io/PackedEncoder.cpp): every decoded symbol counts (the counts are the
  * table's), symbol 272 starts a new table (the 16 groups from the unary code lengths, the counts sorted), and 273 ends
- * the block. The table data are read from the binary (0x667B60, 0x667BE0 the first table, 0x6675C8 and 0x667E48 the
+ * the block. The table data are copies of the original's (0x667B60, 0x667BE0 the first table, 0x667E08 and 0x667E48 the
  * length and distance codes).
  *
  * The per-file read of the archive is 0x59DB70 (CLibraryArchive::ReadEntry); it checks the record with the checksum 0x59EA20,
@@ -31,10 +31,15 @@ namespace io {
 
 namespace {
 
-#define PK_LEN_BITS      ((const int32_t *)0x006675C8u)    /* 8-byte entries by symbol: extra bits (i32) +0 */
-#define PK_LEN_BASE      ((const int32_t *)0x006675CCu)    /* the same entries: base (i32) +4 */
-#define PK_DIST_BITS     ((const int32_t *)0x00667E48u)    /* 8-byte entries by slot: extra bits (i32) +0 */
-#define PK_DIST_BASE     ((const int32_t *)0x00667E4Cu)    /* the same entries: base (i32) +4 */
+/* an extra-bit code: the number of extra bits and the base value */
+struct ExtraCode {
+    int32_t bits;
+    int32_t base;
+};
+/* the length codes of the symbols 0x108 to 0x10F (0x667E08 of the original) */
+constexpr ExtraCode kLengthCodes[8] = {{1, 8}, {2, 10}, {3, 14}, {4, 22}, {5, 38}, {6, 70}, {7, 134}, {8, 262}};
+/* the distance codes by slot (0x667E48 of the original) */
+constexpr ExtraCode kDistanceCodes[8] = {{0, 0}, {0, 1}, {1, 2}, {2, 4}, {3, 8}, {4, 16}, {5, 32}, {6, 64}};
 
 /* copies n bytes of the window at src (wrapping at 0x10000) to dst */
 void WindowToDst(const uint8_t *win, unsigned src, uint8_t *dst, unsigned n)
@@ -208,8 +213,8 @@ bool PackedDecoder::Decode(uint8_t *dst0, unsigned size, const uint8_t *in, unsi
         if (sym < 0x108) {
             len = sym - 0x100;
         } else {
-            int32_t eb = PK_LEN_BITS[2 * sym];
-            int32_t ebase = PK_LEN_BASE[2 * sym];
+            int32_t eb = kLengthCodes[sym - 0x108].bits;
+            int32_t ebase = kLengthCodes[sym - 0x108].base;
             int n = nbits;
             if (n < eb) {
                 if (cur >= inEnd)
@@ -238,7 +243,7 @@ bool PackedDecoder::Decode(uint8_t *dst0, unsigned size, const uint8_t *in, unsi
         bits <<= 3;
         nbits = nAfter3;
         uint32_t extra = 0;
-        int32_t db = PK_DIST_BITS[2 * slot];
+        int32_t db = kDistanceCodes[slot].bits;
         int shift = db + 1;
         if (nAfter3 < 8) {
             if (cur < inEnd) {
@@ -273,7 +278,7 @@ bool PackedDecoder::Decode(uint8_t *dst0, unsigned size, const uint8_t *in, unsi
         nbits -= shift;
         if ((int32_t)ext2 < 0)
             return false;
-        uint32_t dist = (ext2 | extra) + (uint32_t)PK_DIST_BASE[2 * slot] * 0x200u;
+        uint32_t dist = (ext2 | extra) + (uint32_t)kDistanceCodes[slot].base * 0x200u;
 
         unsigned L = (unsigned)len + 4;
         if (dst + L > dstEnd)

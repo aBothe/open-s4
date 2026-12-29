@@ -20,6 +20,7 @@
 #include "msvc6_deque.h"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
 
@@ -91,7 +92,7 @@ void CMapObjectMgr::DumpObjectOwners(int32_t detail)
         }
 
         /* 0x476CA8-0x476CB9: the object's virtual slot 12 (+0x30), the detail argument first, the text second */
-        ((void (CC_THISCALL *)(void *, int32_t, char *))VFUNC(object, 12))(object, detail, text);
+        static_cast<game::simulation::ObjectBase *>(object)->EntitySlot12(detail, static_cast<int>(reinterpret_cast<uintptr_t>(text)));
     }
 }
 

@@ -10,7 +10,7 @@ fixed addresses inside its image, the exe's import slots of its functions, and i
 imported exports of one DLL with their importers.
 
 A function counted as open may be statically linked library code: the script cannot tell the two apart. A DLL whose
-whole interface is replaced (SoundEngine) still shows its functions as open. Exports fetched with GetProcAddress and
+whole interface is replaced (REPLACED) has no open functions. Exports fetched with GetProcAddress and
 calls through vtables do not show in the import counts.
 """
 import argparse
@@ -32,6 +32,8 @@ OTHER = ["SaveGameAccess"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES = os.path.join(HERE, "..", "main")
 BASELINE = os.path.join(HERE, "enginedependence_baseline.json")
+# replaced by the rebuild and no longer loaded (launcher/launcher.cpp): no function of theirs is left to port
+REPLACED = ["SoundEngine", "VideoEngine"]
 # figures that no step may raise ("hooked" only grows)
 FALLING = ["imports", "open", "addresses", "slots", "names"]
 
@@ -106,7 +108,7 @@ def main():
             "imports": len(used[name.lower()]),
             "functions": len(real),
             "hooked": len(hooked),
-            "open": len([a for a in real if a not in hooked_rows]),
+            "open": 0 if name in REPLACED else len([a for a in real if a not in hooked_rows]),
             "data": data,
             "resources": resources,
             "addresses": sum(1 for v in values if base <= v < base + size),

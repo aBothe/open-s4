@@ -287,8 +287,6 @@ const int32_t &TrojanWeightKind4() { return ::game::ai::config::CAIConfigInt::Tr
 const int32_t &TrojanWeightKind6() { return ::game::ai::config::CAIConfigInt::TrojanMilitarySpellChanceSoldierVar().m_value; }
 const int32_t &TrojanWeightFourthEntry() { return ::game::ai::config::CAIConfigInt::TrojanMilitarySpellChanceNoneVar().m_value; }
 
-/* the case index of a task force kind: the dword at 0x5F75C0 + 4 * kind (a table of the original's .rdata) */
-
 } /* namespace */
 
 /* 0x5171B0 (stdcall, ret 8; vtable slot 0 of the derived task forces): the candidate roll (slot 12 of the Viking priests; `this` is not read). counts = the

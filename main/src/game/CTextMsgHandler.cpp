@@ -538,12 +538,12 @@ bool CC_STDCALL S4R_CTextMsgHandler_HandleEvent(void *self, engine::CEvn_Event *
     return result;
 }
 
-/* 0x4F0B70: switch the 11 message classes (the table at 0x5E8AFC: indices into the class arrays) on or off by
+/* 0x4F0B70: switch the 11 message classes (0x5E8AFC in the original: indices into the class arrays) on or off by
    a bit mask: the class' flag is 1 when its bits at 0x7D1580 meet the mask. Entries mapped to 5 are left. */
 void CC_CDECL S4R_ApplyClassMask(unsigned mask)
 {
-    for (const int *p = (const int *)0x005E8AFCu; (uintptr_t)p < 0x005E8B28u; p++) {
-        int idx = *p;
+    static constexpr int classes[11] = {1, 22, 2, 4, 8, 10, 127, 16, 32, 64, 128};
+    for (const int idx : classes) {
         int to  = ::game::MiniMapPaletteState::Instance().categories[idx];
         if (to == 5)
             continue;

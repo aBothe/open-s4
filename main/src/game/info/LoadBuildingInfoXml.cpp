@@ -69,7 +69,7 @@ int32_t Atoi(const char *text)
 int32_t ConfigValue(const char *name)
 {
     config::CConfigManager *config = S4R_GetConfig();
-    return ((int32_t(CC_THISCALL *)(void *, const char *))VFUNC(config, 8))(config, name);
+    return config->CallLookupValue(name);
 }
 
 /* the name table value of a name (0x496220 through the holder 0x48FE80) */

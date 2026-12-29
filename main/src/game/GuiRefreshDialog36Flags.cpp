@@ -39,8 +39,12 @@ int32_t PlayerControl(int32_t k) { return kPlayerControlIds[k]; }
 int32_t PlayerColour(int32_t k) { return static_cast<int32_t>(game::CPlayerManager::Info(k + 1).colour); }
 
 /* the pairs of 8 bytes at 0x6615E0 (image2 at +0, image at +4) */
-int32_t PairImage2(int32_t index) { return GAME_VAR(int32_t, 0x006615E0u + 8u * static_cast<uint32_t>(index)); }
-int32_t PairImage(int32_t index) { return GAME_VAR(int32_t, 0x006615E4u + 8u * static_cast<uint32_t>(index)); }
+constexpr int32_t kColourImagePairs[16] = {
+    154, 153, 152, 151, 150, 149, 148, 147,
+    146, 145, 144, 143, 142, 141, 140, 136,
+};
+int32_t PairImage2(int32_t index) { return kColourImagePairs[2u * static_cast<uint32_t>(index)]; }
+int32_t PairImage(int32_t index) { return kColourImagePairs[2u * static_cast<uint32_t>(index) + 1u]; }
 
 /* the rule byte of player entry k (0x794B21 + k) */
 uint8_t PlayerRule(int32_t k) { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsTradeBarInfo::Instance()) + 0x9u) + static_cast<uint32_t>(k)); }

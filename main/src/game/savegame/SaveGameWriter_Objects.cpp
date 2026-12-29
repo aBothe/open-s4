@@ -49,6 +49,8 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/objects/CDecoObject.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 
 namespace game {
 namespace savegame {
@@ -79,7 +81,7 @@ static void CopyBytes(void *dst, const void *src, unsigned n)
 static void SaveObjectCallback(void *object, void *ctx)
 {
     io::stream::COStrStream *s = (io::stream::COStrStream *)ctx;
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(object, 1))(object, &s->Stream());
+    static_cast<game::simulation::ObjectBase *>(object)->WriteSaveRecord(s->Stream()); /* slot 1 */
 }
 
 /* the text of the objects of the shared list whose flag (+0xA) matches: " 1 <count> " then each matching object's Save
@@ -135,7 +137,7 @@ static void SaveDecoCallback(void *object, void *ctx)
     s.Stream().OutBoolByte(static_cast<uint8_t>(static_cast<game::simulation::IDecoObject *>(object)->buildOver));
     s.Stream() << (char)(' ');
     /* slot 1 stays virtual: CHive, CMushroom, CPlant, CShadowHerb, CStone and CTree override CDecoObject::Save */
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(object, 1))(object, &s.Stream());
+    static_cast<game::simulation::ObjectBase *>(object)->WriteSaveRecord(s.Stream());
 }
 
 void SaveGameWriter::SaveDecoObjects(game::simulation::CDecoObjects *manager)
@@ -374,7 +376,7 @@ void SaveGameWriter::SaveEcoSectors(void *manager)
     for (int i = 1; i <= m[2]; i++) {
         void *sector = (void *)m[i + 5];
         if (sector != 0)
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(sector, 1))(sector, &s.Stream());
+            static_cast<game::ecosector::CEcoSector *>(sector)->Save(s.Stream()); /* slot 1 */
     }
     BlockInt(s, m[0x4005]);
     BlockUint(s, 4);

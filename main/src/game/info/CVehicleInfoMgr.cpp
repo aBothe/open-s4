@@ -9,7 +9,7 @@
 /* game/info/CVehicleInfoMgr.cpp - the init of the vehicle info manager. Rebuilt from 0x0046C790:
    1. If force is zero and the done flag at 0x00732B98 is set, return.
    2. Set the flag, clear the 0x2B2-dword record table at 0x007320C8.
-   3. For each node of the list at 0x005CB058 (12 bytes: d, c, p; the list ends at a null p), copy the 23 dwords at p to the record
+   3. For each node of the list kNodes (d, c, p), copy the 23 dwords at p to the record
       at index d + 6*c, and set the byte at that record's +0x58 to 1.
    4. Unless loadFile is nonzero, call the XML loader (0x0046C810, LoadXml) on this. */
 #include <string.h>
@@ -25,14 +25,50 @@ namespace {
    start-up; SetVtableOnly constructs it */
 alignas(4) uint8_t kVehicleInfoMgrStorage[sizeof(CVehicleInfoMgr)] = {};
 
-/* One 12-byte node of the list at 0x005CB058: the record index parts d and c, and the pointer p to the 23 record dwords. */
+/* the records of the list (0x5CAC38 of the original, 23 dwords each) */
+constexpr uint32_t kRecords[11][CVehicleInfoMgr::kRecordDwords] = {
+    {5, 1, 2, 1, 10, 4, 8, 1, 2, 6, 8192, 6, 250, 2, 50, 2, 85, 0, 2, 10, 2, 40, 0},
+    {5, 1, 2, 1, 10, 4, 8, 1, 2, 6, 8192, 6, 250, 2, 50, 3, 85, 0, 2, 10, 0, 0, 0},
+    {5, 1, 2, 1, 10, 4, 8, 1, 2, 6, 8192, 6, 250, 2, 50, 4, 85, 0, 2, 10, 17, 40, 0},
+    {5, 1, 2, 1, 10, 4, 8, 1, 2, 6, 8192, 6, 250, 2, 50, 10, 85, 0, 2, 10, 40, 40, 0},
+    {5, 1, 2, 2, 11, 4, 17, 10, 11, 6, 8192, 6, 75, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {5, 1, 2, 3, 11, 4, 26, 19, 20, 6, 16384, 8, 75, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {5, 1, 4, 4, 8, 3, 28, 28, 29, 0, 270336, 8, 125, 2, 50, 2, 85, 92, 5, 28, 2, 40, 0},
+    {5, 1, 4, 4, 8, 3, 28, 28, 29, 0, 270336, 8, 125, 2, 50, 6, 0, 0, 9, 28, 0, 0, 0},
+    {5, 1, 4, 4, 8, 3, 28, 28, 29, 0, 270336, 8, 125, 2, 50, 4, 85, 92, 13, 28, 17, 40, 0},
+    {5, 1, 4, 4, 8, 3, 28, 28, 29, 0, 270336, 8, 125, 2, 50, 10, 85, 92, 13, 28, 40, 40, 0},
+    {5, 1, 4, 5, 9, 3, 37, 37, 39, 6, 16384, 8, 75, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+};
+
+/* One node of the list (0x5CB058 of the original): the record index parts d and c, and the 23 record dwords. */
 struct InfoNode {
     uint32_t d;
     uint32_t c;
     const uint32_t *p;
 };
 
-static_assert(sizeof(InfoNode) == 12, "CVehicleInfoMgr: a list node is 12 bytes");
+constexpr InfoNode kNodes[20] = {
+    {1, 0, kRecords[0]},
+    {1, 1, kRecords[1]},
+    {1, 2, kRecords[2]},
+    {1, 4, kRecords[3]},
+    {2, 0, kRecords[4]},
+    {2, 1, kRecords[4]},
+    {2, 2, kRecords[4]},
+    {2, 4, kRecords[4]},
+    {3, 0, kRecords[5]},
+    {3, 1, kRecords[5]},
+    {3, 2, kRecords[5]},
+    {3, 4, kRecords[5]},
+    {4, 0, kRecords[6]},
+    {4, 1, kRecords[7]},
+    {4, 2, kRecords[8]},
+    {4, 4, kRecords[9]},
+    {5, 0, kRecords[10]},
+    {5, 1, kRecords[10]},
+    {5, 2, kRecords[10]},
+    {5, 4, kRecords[10]},
+};
 
 } /* namespace */
 
@@ -59,7 +95,8 @@ void CVehicleInfoMgr::Init(uint8_t force, uint8_t loadFile) {
     auto *table = reinterpret_cast<uint32_t *>(&game::simulation::VehicleTypeData::At(0));
     memset(table, 0, kTableDwords * sizeof(uint32_t));
 
-    for (const auto *node = reinterpret_cast<const InfoNode *>(static_cast<uintptr_t>(kListAddr)); node->p != nullptr; ++node) {
+    for (const InfoNode &entry : kNodes) {
+        const InfoNode *const node = &entry;
         uint32_t index = node->d + 6u * node->c;
         uint32_t *record = table + kRecordDwords * index;
         memcpy(record, node->p, kRecordDwords * sizeof(uint32_t));

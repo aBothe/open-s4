@@ -22,6 +22,7 @@
 #include "io/stream/CMemStream.hpp"
 #include "util/GameHeap.hpp"
 #include "BBSupportImports.h"
+#include "io/ISaveChunkObject.hpp"
 
 using io::ChunkEntry;
 using io::ChunkInsertResult;
@@ -151,7 +152,7 @@ bool CMapFile::ReadChunk(unsigned id, unsigned a, void *dst, unsigned optional)
     if ((int32_t)size > 0 && data) {
         io::stream::CMemStream stream;
         stream.InitWrap(data, size);
-        ((void (CC_STDCALL *)(void *, void *))VFUNC(dst, 0))(dst, &stream);
+        static_cast<io::ISaveChunkObject *>(dst)->Load(stream);
         return true;
     }
     if (optional == 0)

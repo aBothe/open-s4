@@ -44,6 +44,9 @@
 #include "game/CPlayerManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CLogic.hpp"
+#include "game/CEffects.hpp"
+#include "CFutureEvents.hpp"
+#include "game/objects/CSettler.hpp"
 
 #include "CDarkTempleRole_KeyTable.inc"
 
@@ -291,9 +294,9 @@ void game::roles::buildings::CDarkTempleRole::SpawnCurseSparks(int32_t count, in
         const uint32_t draw = game::CGameType::Current()->random.Step();
         const uint32_t idx = first + (draw >> 16) % range;
         const int8_t *entry = game::movement::WalkTables::Spiral() + idx * 4;
-        void *effects = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))VFUNC(effects, 4))(
-            effects, 0x4E, i % count == 0 ? 0x30 : 0, x + entry[0], y + entry[1], i * 2, 0, 0);
+        game::CEffects *const effects = game::simulation::CLogic::Current()->effects;
+        effects->PlaceResourceEntry(
+            0x4E, i % count == 0 ? 0x30 : 0, x + entry[0], y + entry[1], i * 2, 0, 0);
     }
 }
 
@@ -375,12 +378,11 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
         }
         if (strike) {
             const int32_t variant = static_cast<int32_t>((game::CGameType::Running().random.Step() >> 16) & 0x0Fu);
-            void *effects = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
-            ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))VFUNC(effects, 4))(
-                effects, 0x4E, 0x30, cx, cy, variant, 0, 0);
-            void *second = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x20);
-            ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, int32_t, int32_t))VFUNC(second, 3))(
-                second, 2, variant + 6, id, 0xFF, 0);
+            game::CEffects *const effects = game::simulation::CLogic::Current()->effects;
+            effects->PlaceResourceEntry(
+                0x4E, 0x30, cx, cy, variant, 0, 0);
+            game::simulation::CLogic::Current()->futureEvents->Schedule(static_cast<FutureEventKind>(2),
+                static_cast<uint32_t>(variant + 6), id, 0xFF, 0);
             if (static_cast<int32_t>(victim->Player()) == localPlayer) {
                 obj->AddFlag(game::simulation::ObjectFlags::Bit21);
                 obj->AddFlag(game::simulation::ObjectFlags::Stunned);
@@ -576,7 +578,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::SearchPlayerKind35(game::simul
 int32_t game::roles::buildings::CDarkTempleRole::CountVisit(game::simulation::ObjectBase *building, uint32_t settlerId)
 {
     /* the building's virtual slot 29 (0x74) with the settler id; the callee cleans its argument */
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(building, 29))(building, settlerId);
+    static_cast<game::simulation::CBuilding *>(building)->AppendIdNode(static_cast<int32_t>(settlerId));
     return ++counters[3];
 }
 
@@ -671,8 +673,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::NotifyOwnerSettlers(game::simu
     uint32_t hits = 0;
     do {
         game::simulation::ObjectBase *target = CObjectList::Instance()[id];
-        void **vt = *reinterpret_cast<void ***>(target);
-        eax = ((uint32_t(CC_THISCALL *)(void *))vt[0x74 / 4])(target);
+        eax = static_cast<game::simulation::CSettler *>(target)->RoleSlot19();
         if (static_cast<uint8_t>(eax) != 0) {
             eax = game::GoalFinder::Current()->CallSlot2(id);
             ++hits;

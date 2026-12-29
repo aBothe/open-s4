@@ -6,6 +6,7 @@
 
 /* game/info/CInfoPanel.cpp - the bodies of the functions listed in CInfoPanel.hpp. */
 #include "game/InGameDialogState.hpp"
+#include "game/MaterialTooltip.hpp"
 #include "s4.h"
 #include "game/info/CInfoPanel.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -21,8 +22,13 @@ namespace {
 /* the count of the table (0x7943A0), read on every pass */
 
 /* the tables of 5 dwords (dialog 0x1A controls) and of the entries (controls), and the slider values of the entries */
-int32_t *ImageControls() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x0066173Cu)); }
-int32_t *TextControls() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x00661728u)); }
+/* 0x661728: the five text controls, then (0x66173C) the five slider controls */
+constexpr int32_t kSliderDialogControls[10] = {
+    800, 801, 802, 803, 804,
+    795, 796, 797, 798, 799,
+};
+const int32_t *ImageControls() { return kSliderDialogControls + 5; }
+const int32_t *TextControls() { return kSliderDialogControls; }
 int32_t *SliderValues() { return ::game::InGameDialogState::Instance().dialog1ASliderValues; }
 
 /* GuiEngine2 GetSliderPosition (stdcall; this, dialog, control; returns the position) */
@@ -89,18 +95,19 @@ void CInfoPanel::RefreshTexts()
     }
     const char *const text = texts->GetText(0x7FA);
     engine::IGuiEngine::Current()->SetText(0x4D, 0x286, text);
-    engine::IGuiEngine::Current()->SetText(0x4D, 0x29E, reinterpret_cast<const char *>(static_cast<uintptr_t>(0x00661720u)));
-    engine::IGuiEngine::Current()->SetText(0x4D, 0x29F, reinterpret_cast<const char *>(static_cast<uintptr_t>(0x0066171Cu)));
+    engine::IGuiEngine::Current()->SetText(0x4D, 0x29E, "I");
+    engine::IGuiEngine::Current()->SetText(0x4D, 0x29F, "II");
 }
 
 namespace {
 
 /* the seven rows of dialog 0x4D (CInfoPanel::RefreshCountRows): word w of row k at table + 12k + 4w, and the tooltip ids of a stat index:
-   word w (0 and 1) of the 20-byte record at 0x6016A4 + 20 * index */
+   text w (0 and 1) of game::MaterialTooltip */
 constexpr int32_t kCountRows = 7;
 int32_t TooltipTextId(int32_t index, uint32_t w)
 {
-    return *reinterpret_cast<const int32_t *>(0x006016A4u + 20u * static_cast<uint32_t>(index) + 4u * w);
+    const game::MaterialTooltip &tooltip = game::MaterialTooltip::Of(index);
+    return w == 0 ? tooltip.text : tooltip.text2;
 }
 
 } /* namespace */

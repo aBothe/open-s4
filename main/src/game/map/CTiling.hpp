@@ -7,6 +7,7 @@
 #include "msvc6.h"
 #include "game/map/CTilingState.hpp"
 #include "game/map/MapPosition.hpp"
+#include "game/map/NeighbourStrides.hpp"
 
 bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask); /* 0x523020 */
 
@@ -149,8 +150,6 @@ public:
     /* 0x5F7FC8 (dwords, by index): the position deltas that AdjustCurrentRecordPos adds to a record's position (copied from the exe;
        the same six values as WalkTables::GoalSteps) */
     static inline const uint32_t kDeltaTable[6] = {1u, 0x10001u, 0x10000u, 0xFFFFFFFFu, 0xFFFEFFFFu, 0xFFFF0000u};
-    /* 0x5F8134 (byte pairs, stride 4 per step): the signed dx (at 0x5F8134) and dy (at 0x5F8135) of the 720 probe steps of FindNeighbour */
-    static inline const uintptr_t kProbeSteps = 0x005F8134u;
     /* 0x5F91B4 (six dwords): the six neighbour deltas of the walk queue (TileWalkQueue reads the same address as kMarkOffsets). */
 #include "CTiling_Tables.inc"
 
@@ -211,9 +210,9 @@ public:
     static uint8_t &BlockLevelByte(uint32_t offset) { return CTilingState::Instance().BlockLevels()[offset]; }
     /* the scratch dword i at 0x8327A8 + 4i (i below 0x840), cleared by RebuildBlockTables */
     static uint32_t &BlockScratch(uint32_t i) { return CTilingState::Instance().blockScratch[i]; }
-    /* the signed dx and dy of probe step i (0x5F8134 + 4i and 0x5F8135 + 4i), read by FindNeighbour */
-    static uint8_t &ProbeStepDx(uint32_t i) { return GAME_VAR(uint8_t, kProbeSteps + 4u * i); }
-    static uint8_t &ProbeStepDy(uint32_t i) { return GAME_VAR(uint8_t, kProbeSteps + 1u + 4u * i); }
+    /* the dx and dy of probe step i (i below 720): the steps of the spiral table after its first, read by FindNeighbour */
+    static int8_t ProbeStepDx(uint32_t i) { return NeighbourStrides::RingSteps()[1u + i].dx; }
+    static int8_t ProbeStepDy(uint32_t i) { return NeighbourStrides::RingSteps()[1u + i].dy; }
     /* the delta k (0x5F91B4 + 4k) of the six walk neighbours (read only) */
     static int32_t WalkDelta(uint32_t k) { return kWalkDeltas[k]; }
     /* the position delta i (0x5F7FC8 + 4i, see kDeltaTable) (read only) */

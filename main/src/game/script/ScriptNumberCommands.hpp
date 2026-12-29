@@ -30,8 +30,9 @@ int CC_CDECL S4R_LuaRandomRoll(void);           /* 0x484500: a random number in 
 
 namespace game::script {
 
-/* 0x005D6548: the seconds per game tick (0.071), read by the scaled quotient and the state teardown */
-inline const float &SecondsPerTick() { return GAME_VAR(const float, 0x005D6548u); }
+/* the seconds per game tick (0.071; 0x005D6548 of the original), read by the scaled quotient and the state teardown */
+inline constexpr float kSecondsPerTick = 0x1.22d0e60000000p-4f;
+inline const float &SecondsPerTick() { return kSecondsPerTick; }
 
 } /* namespace game::script */
 

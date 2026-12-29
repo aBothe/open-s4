@@ -11,6 +11,7 @@
      6. slider 0x568 at progress (visible above 0, hidden otherwise)
      7. the pending select flag (PendingSelectFlag, 0xA094F1) selects control 0x565 and is cleared; the busy flag (0xA094F4) is 1 during the refresh
    Every number is the one of the listing; the names of the flags and the tables are the ones of their use, not known from the game. */
+#include "game/MaterialTooltip.hpp"
 #include "s4.h"
 #include "game/GuiRefreshWorkshop.hpp"
 #include "game/GuiKindImages.hpp"
@@ -71,21 +72,13 @@ static_assert(offsetof(WorkshopInfoView, answers) == 0x14, "answers");
 static_assert(offsetof(WorkshopInfoView, progress) == 0x20, "progress");
 static_assert(offsetof(WorkshopInfoView, roleByte17C) == 0x24, "roleByte17C");
 
-/* the five rows of answers: the text control and the image control of each row (0x5FB8F0, two dwords per row) */
+/* the five rows of answers: the text control and the image control of each row (RowControls, two dwords per row) */
 struct AnswerRowControls {
     int32_t textCtrl;
     int32_t imageCtrl;
 };
 static_assert(sizeof(AnswerRowControls) == 8, "two dwords per row");
 constexpr int kAnswerRowCount = 5;
-
-/* the tooltip of each kind of answer (0x5FB5A0, 20 bytes per kind) */
-struct KindTooltip {
-    int32_t text;
-    int32_t text2;
-    uint8_t pad08[12];
-};
-static_assert(sizeof(KindTooltip) == 20, "20 bytes per kind");
 
 /* the statistic of race * 7 + n (0x5FB2D8, 20 bytes per entry): the image, and the tooltip texts at +0x0C and +0x10 */
 struct StatEntry {
@@ -98,9 +91,37 @@ static_assert(sizeof(StatEntry) == 20, "20 bytes per entry");
 static_assert(offsetof(StatEntry, text) == 0x0C, "text");
 static_assert(offsetof(StatEntry, text2) == 0x10, "text2");
 
-const AnswerRowControls *RowControls() { return reinterpret_cast<const AnswerRowControls *>(0x005FB8F0u); }
-const KindTooltip *KindTooltips() { return reinterpret_cast<const KindTooltip *>(0x005FB5A0u); }
-const StatEntry *StatEntries() { return reinterpret_cast<const StatEntry *>(0x005FB2D8u); }
+const AnswerRowControls *RowControls()
+{
+    /* 0x5FB8F0 of the original */
+    static constexpr AnswerRowControls rows[kAnswerRowCount] = {{1377, 1373}, {1378, 1374}, {1370, 1369}, {1379, 1375}, {1380, 1376}};
+    return rows;
+}
+const StatEntry *StatEntries()
+{
+    /* 0x5FB2D8 of the original; the last entry is empty */
+    static constexpr StatEntry entries[36] = {
+        {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0}, {611, {102, 2, 0, 0, 101, 2, 0, 0}, 2248, 2249},
+        {603, {95, 2, 0, 0, 92, 2, 0, 0}, 2236, 2237}, {602, {98, 2, 0, 0, 93, 2, 0, 0}, 2246, 2247},
+        {606, {100, 2, 0, 0, 96, 2, 0, 0}, 2232, 2233}, {616, {97, 2, 0, 0, 103, 2, 0, 0}, 2230, 2231},
+        {617, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0}, {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+        {966, {200, 3, 0, 0, 199, 3, 0, 0}, 2248, 2249}, {960, {194, 3, 0, 0, 193, 3, 0, 0}, 2236, 2237},
+        {959, {197, 3, 0, 0, 196, 3, 0, 0}, 2246, 2247}, {969, {202, 3, 0, 0, 195, 3, 0, 0}, 2244, 2245},
+        {972, {203, 3, 0, 0, 205, 3, 0, 0}, 2230, 2231}, {974, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+        {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0}, {980, {214, 3, 0, 0, 213, 3, 0, 0}, 2248, 2249},
+        {974, {208, 3, 0, 0, 207, 3, 0, 0}, 2236, 2237}, {973, {211, 3, 0, 0, 210, 3, 0, 0}, 2246, 2247},
+        {983, {216, 3, 0, 0, 209, 3, 0, 0}, 2238, 2239}, {985, {219, 3, 0, 0, 218, 3, 0, 0}, 2230, 2231},
+        {988, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0}, {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+        {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0}, {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+        {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0}, {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+        {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0}, {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+        {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0}, {1016, {251, 3, 0, 0, 250, 3, 0, 0}, 2248, 2249},
+        {1000, {235, 3, 0, 0, 234, 3, 0, 0}, 2236, 2237}, {1004, {239, 3, 0, 0, 238, 3, 0, 0}, 2246, 2247},
+        {1012, {247, 3, 0, 0, 246, 3, 0, 0}, 298, 299}, {1008, {243, 3, 0, 0, 242, 3, 0, 0}, 2230, 2231},
+        {999, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0}, {0, {0, 0, 0, 0, 0, 0, 0, 0}, 0, 0},
+    };
+    return entries;
+}
 
 /* the busy flag of the refresh (0xA094F4): 1 while the refresh runs; the dispatcher writes it too */
 
@@ -165,7 +186,7 @@ int32_t CC_CDECL S4R_RefreshWorkshopPanel(void)
 
         const int32_t kind = answer.kind;
         gui->SetImages(kWorkshopDialog, ctrl.imageCtrl, game::GuiKindImages::MaterialImage(kind), 0);
-        const KindTooltip &tip = KindTooltips()[kind];
+        const game::MaterialTooltip &tip = game::MaterialTooltip::Of(kind);
         gui->SetTooltipID(kWorkshopDialog, ctrl.imageCtrl, tip.text, tip.text2);
         gui->SetControlVisibility(kWorkshopDialog, ctrl.textCtrl, true);
         gui->SetControlVisibility(kWorkshopDialog, ctrl.imageCtrl, true);

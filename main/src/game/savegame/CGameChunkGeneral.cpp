@@ -32,8 +32,17 @@ using game::savegame::GeneralEntry;
 using msvc6::MsvcString;
 using msvc6::MsvcTm;
 
-#define DATE_TABLE_DAY ((const char *)0x00653F24u)           /* the month names of the day-first form, 6 bytes each */
-#define DATE_TABLE_EN  ((const char *)0x00653EDCu)           /* the month names of the 12-hour form */
+namespace {
+/* the month names of the day-first form (0x653F24, German) and of the 12-hour form (0x653EDC) */
+constexpr char kMonthNamesDayFirst[12][6] = {
+    "Jan", "Feb", "M\344r", "Apr", "Mai", "Jun",
+    "Jul", "Aug", "Sep", "Okt", "Nov", "Dez",
+};
+constexpr char kMonthNamesEnglish[12][6] = {
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+};
+}
 
 /* ---------- the CRC helpers (0x407F80, 0x407F30, 0x407EF0) ---------- */
 
@@ -298,10 +307,10 @@ MsvcString *CC_CDECL S4R_DateString(MsvcString *out, int dayFirst)
             tm->hour -= 12;
         if (tm->hour == 0)
             tm->hour = 12;
-        crt_sprintf(buf, "%s %dth, %d, %02i:%02i%s", DATE_TABLE_EN + 6 * tm->mon, tm->mday, tm->year + 1900,
+        crt_sprintf(buf, "%s %dth, %d, %02i:%02i%s", kMonthNamesEnglish[tm->mon], tm->mday, tm->year + 1900,
                     tm->hour, tm->min, suffix);
     } else {
-        crt_sprintf(buf, "%d. %s, %d, %02i:%02i", tm->mday, DATE_TABLE_DAY + 6 * tm->mon, tm->year + 1900,
+        crt_sprintf(buf, "%d. %s, %d, %02i:%02i", tm->mday, kMonthNamesDayFirst[tm->mon], tm->year + 1900,
                     tm->hour, tm->min);
     }
     out->InitEmpty();

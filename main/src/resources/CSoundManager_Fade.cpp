@@ -6,7 +6,7 @@
  *
  * Nothing in the game calls them (see CSoundManager.cpp). The original's control flow is kept step by step.
  * Not known: what the first argument of CrossFade means. The original uses it both as the handle it fades
- * out (ISoundEngine::Fade) and as the index of a name table (0x5F443C, 8-byte entries) that it reads the
+ * out (ISoundEngine::Fade) and as the index of a name table (SoundNames.inc) that it reads the
  * SOUND_VOLUMES key from; the name is kept as "first" until a caller shows which one it is.
  */
 #include "resources/CSoundManager.hpp"
@@ -16,8 +16,9 @@
 #include "msvc6.h"
 
 namespace {
-/* 0x5F443C: a pointer to a name at [index * 8] (read as dwords [index * 2]), used as the key of SOUND_VOLUMES */
-const char *const *CrossFadeKeys() { return reinterpret_cast<const char *const *>(0x005F443Cu); }
+/* the name of the sound, used as the key of SOUND_VOLUMES */
+#include "resources/SoundNames.inc"
+
 const int kCentrePan = 0x40;        /* the pan of the centre, as m_pan (0x40 = centre) */
 const int kFullPlayVolume = 100;    /* the argument a of PlaySoundFX that PlaySoundFXAt also passes */
 }
@@ -36,7 +37,7 @@ unsigned CSoundManager::CrossFade(unsigned first, unsigned soundId, int targetVo
         return 0;
     }
     engine::ISoundEngine::Current()->Fade(first, 0, fadeTime);
-    int sampleVolume = config::CConfigManager::Current()->GetInt("SOUND_VOLUMES", CrossFadeKeys()[first * 2], 0);
+    int sampleVolume = config::CConfigManager::Current()->GetInt("SOUND_VOLUMES", kSoundNames[first], 0);
     int level = CalcVolume(m_soundVolume, sampleVolume, targetVolume);
     engine::ISoundEngine::Current()->Fade(newHandle, level, fadeTime);
     return newHandle;

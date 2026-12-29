@@ -8,6 +8,7 @@
      flag != 0: player view. Each player 1..8 gets its row (hidden when above NumPlayers) and the statistic grid,
                 font template 1 when the player's count equals the highest count of the others, else 2. */
 #include "game/info/CEconomyGameInfo.hpp"
+#include "game/MaterialTooltip.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/states/campaigns/CStateMD2Briefing.hpp"
 #include "s4.h"
@@ -77,17 +78,22 @@ int StatusCtrl(int row) { return kStatusControlIds[row]; }
 int IconCtrl(int i) { return kIconControlIds[i]; }
 /* the statistic grid: int[8][7] (rows of 28 bytes), flattened in kStatisticCellControlIds */
 int GridCell(int row, int col) { return kStatisticCellControlIds[row * kColumns + col]; }
-/* the images of the colour, team and race values */
-int ColorImage(int value) { return GAME_VAR(int, 0x005FEDE4u + 4u * value); }
-int TeamImage(int value) { return GAME_VAR(int, 0x005FEE00u + 4u * value); }
-int RaceImage(int value) { return GAME_VAR(int, 0x005FEE24u + 4u * value); }
+/* the images of the colour, team and race values: one block at 0x5FEDE4 (team images from word 7, race images from word 16) */
+constexpr int32_t kValueImages[21] = {
+    0, 2, 4, 6, 8, 10, 12, 14,
+    115, 116, 117, 118, 119, 120, 121, 122,
+    33, 34, 32, 35, 38,
+};
+int ColorImage(int value) { return kValueImages[value]; }
+int TeamImage(int value) { return kValueImages[7 + value]; }
+int RaceImage(int value) { return kValueImages[16 + value]; }
 /* the kind table: entries of 12 bytes { kind, value of team 1 (+4), value of team 2 (+8) } */
 int KindOf(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::Instance()) + 0x8u) + 12u * entry); }
 int TeamValue1(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::Instance()) + 0xCu) + 12u * entry); }
 int TeamValue2(int entry) { return GAME_VAR(int, (reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::Instance()) + 0x10u) + 12u * entry); }
-/* the tooltips of a kind: records of 20 bytes, the two texts at -4 and 0 from 0x5FE9B8 */
-int KindTipA(int kind) { return GAME_VAR(int, 0x005FE9B4u + 20u * static_cast<uint32_t>(kind)); }
-int KindTipB(int kind) { return GAME_VAR(int, 0x005FE9B8u + 20u * static_cast<uint32_t>(kind)); }
+/* the tooltips of a material kind */
+int KindTipA(int kind) { return game::MaterialTooltip::Of(kind).text; }
+int KindTipB(int kind) { return game::MaterialTooltip::Of(kind).text2; }
 
 game::CEndStatistic &Stat() { return game::CEndStatistic::Instance(); }
 

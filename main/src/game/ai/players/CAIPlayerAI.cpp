@@ -55,6 +55,21 @@
 #include "game/CPlayerManager.hpp"
 #include "game/RaceKind.hpp"
 
+namespace {
+
+/* the value lists of each race, ended by 0 (the pointer tables 0x65F188 and 0x65F1B4 of the original) */
+uint32_t kFirstValuesRace0[15] = {29, 30, 31, 32, 33, 34, 35, 36, 37, 44, 45, 49, 47, 46, 0};
+uint32_t kFirstValuesRace1[15] = {29, 30, 31, 32, 33, 34, 38, 39, 40, 44, 45, 49, 47, 46, 0};
+uint32_t kFirstValuesRace2[15] = {29, 30, 31, 32, 33, 34, 41, 42, 43, 44, 45, 49, 47, 46, 0};
+uint32_t kFirstValuesRace3[5] = {52, 29, 32, 54, 0};
+uint32_t kFirstValuesRace4[15] = {29, 30, 31, 32, 33, 34, 61, 62, 63, 44, 45, 49, 47, 46, 0};
+uint32_t kSecondValues[6] = {1, 2, 3, 4, 5, 0};
+uint32_t kNoValues[1] = {0};
+uint32_t *const kFirstValueLists[5] = {kFirstValuesRace0, kFirstValuesRace1, kFirstValuesRace2, kFirstValuesRace3, kFirstValuesRace4};
+uint32_t *const kSecondValueLists[5] = {kSecondValues, kSecondValues, kSecondValues, kNoValues, kSecondValues};
+
+} /* namespace */
+
 using game::ai::players::CAIPlayerAI;
 
 namespace {
@@ -467,8 +482,8 @@ CAIPlayerAI::CAIPlayerAI(int32_t player, uint32_t flag)
     /* the race, and the two lists of the race (the tables are arrays indexed by the race, not pointers) */
     const int32_t playerRace = S4R_CPlayerManager_Race(static_cast<uint32_t>(player));
     race = static_cast<uint32_t>(playerRace);
-    valueList14 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0065F188u)[playerRace]));
-    valueList18 = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0065F1B4u)[playerRace]));
+    valueList14 = kFirstValueLists[playerRace];
+    valueList18 = kSecondValueLists[playerRace];
 
     ::new (static_cast<void *>(&scheduler)) game::ai::agents::CAIScheduler();
 

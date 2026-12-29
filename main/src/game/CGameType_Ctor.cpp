@@ -28,8 +28,10 @@ namespace game {
 
 namespace {
 /* the name tables of the original: const char * entries, indexed by the game mode (0x65D434) and by the mode index (0x65D418) */
-const char *const *GameTypeNameTable() { return reinterpret_cast<const char *const *>(0x0065D434u); }
-const char *const *GameModeNameTable() { return reinterpret_cast<const char *const *>(0x0065D418u); }
+const char *const kGameTypeNames[5] = {"NONE", "Singleplayer", "Multiplayer", "Campaign", "Tutorial"};
+const char *const kGameModeNames[7] = {"NONE", "Conflict Mode", "Cooperation Mode", "--not found---", "--not found---", "--not found---", "--not found---"};
+const char *const *GameTypeNameTable() { return kGameTypeNames; }
+const char *const *GameModeNameTable() { return kGameModeNames; }
 } /* namespace */
 
 CGameType *CGameType::Construct()

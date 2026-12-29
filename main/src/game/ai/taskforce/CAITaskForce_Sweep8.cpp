@@ -4,8 +4,8 @@
 
 namespace game::ai::taskforce {
 
-/* 0x65FE60: the table of eight label strings ("-", "R", "S-R", "S-MH", "S-SM", "S-D", "S-A", "S-E"), indexed by subtype. */
-static const char *const *const kSubtypeLabels = reinterpret_cast<const char *const *>(0x0065FE60u);
+/* the eight label strings (0x65FE60 of the original; "-", "R", "S-R", "S-MH", "S-SM", "S-D", "S-A", "S-E"), indexed by subtype. */
+static constexpr const char *kSubtypeLabels[8] = {"-   ", "R   ", "S-R", "S-MH", "S-SM", "S-D ", "S-A ", "S-E "};
 
 /* 0x5149C0 (thiscall, no arguments, ret 0; returns the label pointer in eax): kSubtypeLabels[subtype], subtype at +0x08. */
 const char *CAITaskForce::SubtypeLabel() const

@@ -159,10 +159,10 @@ int CWalkingShip::Scan(game::map::MapPosition pos, int b)
     /* 0x525657: the spiral search when there is no target */
     if (this->scanTarget.Y() < 0) {
         bool found = false;
-        for (uint32_t a = kSpiralScanBegin; a < kSpiralScanEnd; a += 4) {   /* 0x525662 */
-            const int8_t *p = (const int8_t *)(uintptr_t)a;
-            int nx = (int)p[-1] + x0;
-            int ny = (int)p[0] + y0;
+        for (int i = 0; i < kSpiralScanCount; ++i) {                      /* 0x525662 */
+            const auto &step = game::map::NeighbourStrides::RingSteps()[i];
+            int nx = (int)step.dx + x0;
+            int ny = (int)step.dy + y0;
             if ((unsigned)ny >= (unsigned)W || (unsigned)nx >= (unsigned)W)
                 continue;
             int c = ny * W + nx;

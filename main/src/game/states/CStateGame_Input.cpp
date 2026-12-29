@@ -193,7 +193,7 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
     ::game::info::CPlayerInfo &pl = ::game::CPlayerManager::Info(ev->wParam);
     pl.type = 2;
     MsvcWString prefixed;
-    MSVCP60_WConcat(&prefixed, (const wchar_t *)0x006523A0u /* L"(AI) " */, &pl.name);
+    MSVCP60_WConcat(&prefixed, L"(AI) ", &pl.name);
     pl.name.Assign(prefixed);
     prefixed.Free();
     CTextMsgHandler::ShowMessageFmt(0x8D2, ::game::CPlayerManager::Info(ev->wParam).colour, 0, 1, name);
@@ -969,7 +969,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             strcpy(buf, path.CStr());
             /* the part after the last '\' */
             const char *file = buf;
-            if (unsigned char *p = crt_mbsstr((unsigned char *)buf, (const unsigned char *)0x00652298u /* "\\" */)) {
+            if (unsigned char *p = crt_mbsstr((unsigned char *)buf, (const unsigned char *)"\\")) {
                 for (;;) {
                     p++;
                     if (*p == 0) {
@@ -977,7 +977,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
                         break;
                     }
                     file = (const char *)p;
-                    p    = crt_mbsstr(p, (const unsigned char *)0x00652298u);
+                    p    = crt_mbsstr(p, (const unsigned char *)"\\");
                     if (!p)
                         break;
                 }

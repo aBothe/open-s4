@@ -42,6 +42,8 @@
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/roles/IBuildingRole.hpp"
+#include "game/objects/CVehicle.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -165,7 +167,7 @@ uint8_t CCarrierRole::Release16(game::simulation::ObjectBase *settler, int relea
         if (settler->HasFlag(ObjectFlags::Bit5)) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
             void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
-            ((void (CC_THISCALL *)(void *, int))VFUNC(mgr, 20))(mgr, (int)id);
+            static_cast<game::roles::IBuildingRole *>(mgr)->VirtualSlot20((int)id);
             if (settler->HasFlag(ObjectFlags::Bit5))
                 obj->CallNotifyObjectReleased((int)id);
             targetId = 0;
@@ -380,10 +382,10 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
             return;
         if (obj->kind == game::simulation::ObjectKind::Building) {
             void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
-            ((void (CC_THISCALL *)(void *, void *, int))VFUNC(mgr, 19))(mgr, obj, (int)settler->id);
+            static_cast<game::roles::IBuildingRole *>(mgr)->VirtualSlot19(obj, settler->id);
         }
         if (obj->kind == game::simulation::ObjectKind::VehicleAlt)
-            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 32))(obj, (int)settler->id);
+            static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot32(settler->id);
         return;
     }
 
@@ -487,7 +489,7 @@ void CCarrierRole::StateSwitch(game::simulation::ObjectBase *settler)
             return;
         }
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[targetId];
-        ((void (CC_THISCALL *)(void *, int, int))VFUNC(obj, 33))(obj, (int)byte2C, 1);
+        static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot33(byte2C, 1);
         obj->CallNotifyObjectReleased((int)settler->id);
         byte2C = 0;
         ReleaseVirtual(settler, -1);
@@ -735,8 +737,9 @@ static int ObjectField48(const game::simulation::ObjectBase *obj)
 /* the tail of the cases that wait for the objects: the object a gets its slot 15 (with 1), the object b its slot 34 (with that value) */
 static void SlotTail(game::simulation::ObjectBase *entityObject, game::simulation::ObjectBase *flagsObject)
 {
-    int answer = ((int (CC_THISCALL *)(void *, int))VFUNC(entityObject, 15))(entityObject, 1);
-    ((void (CC_THISCALL *)(void *, int))VFUNC(flagsObject, 34))(flagsObject, answer);
+    /* the original pushes the 1 before the slot 15 call, which takes no argument: it is slot 34's second */
+    const unsigned answer = entityObject->EntitySlot15();
+    static_cast<game::simulation::CVehicle *>(flagsObject)->VirtualSlot34(answer, 1);
 }
 
 /* 0x445FE0 (thiscall, two arguments: the settler, the event; ret 8; virtual slot 14): the goal handler of the carrier. The
@@ -788,8 +791,8 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
             Release16(settler, -1);
             return;
         }
-        const int foundTarget = ((int (CC_THISCALL *)(void *, unsigned, unsigned))VFUNC(flagsObject, 35))(
-            flagsObject, static_cast<unsigned>(settler->kind), static_cast<unsigned>(settler->id));
+        const int foundTarget = static_cast<int>(static_cast<game::simulation::CVehicle *>(flagsObject)->VirtualSlot35(
+            static_cast<unsigned>(settler->kind), static_cast<unsigned>(settler->id)));
         if (foundTarget == 0) {
             Release16(settler, -1);
             SlotTail(entityObject, flagsObject);
@@ -797,8 +800,8 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
         }
         SetTarget(settler, foundTarget);
         game::roles::GoalTable::Send(settler, settler->Race(), 0x99);
-        int answer = ((int (CC_THISCALL *)(void *, int))VFUNC(entityObject, 15))(entityObject, 1);
-        ((void (CC_THISCALL *)(void *, int))VFUNC(flagsObject, 30))(flagsObject, answer);
+        const unsigned answer = entityObject->EntitySlot15(); /* the pushed 1 is slot 30's second, as in SlotTail */
+        static_cast<game::simulation::CVehicle *>(flagsObject)->VirtualSlot30(answer, 1);
         return;
     }
 
@@ -842,13 +845,13 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
     case 24: {                                  /* 0x446328: the goal of the object of the event, when its checks pass */
         game::simulation::ObjectBase *obj = CObjectList::Instance()[ev->objectId];
         uint8_t *goalEntry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
-        const int foundTarget = ((int (CC_THISCALL *)(void *, unsigned, unsigned))VFUNC(obj, 35))(
-            obj, static_cast<unsigned>(settler->kind), static_cast<unsigned>(settler->id));
+        const int foundTarget = static_cast<int>(static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot35(
+            static_cast<unsigned>(settler->kind), static_cast<unsigned>(settler->id)));
         if (foundTarget != 0 && obj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             SetTarget(settler, foundTarget);
             settler->AddFlag(ObjectFlags::SettlerTask);
             game::roles::GoalTable::Send(settler, settler->Race(), game::roles::GoalTable::Word(goalEntry, 0));
-            ((void (CC_THISCALL *)(void *, unsigned))VFUNC(obj, 41))(obj, static_cast<unsigned>(settler->id));
+            static_cast<game::simulation::CVehicle *>(obj)->VirtualAppendOwnIdNode(settler->id);
             settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SettlerGoal);
             NotifyCarrierManager(0x12, settler, targetId);
             return;
@@ -884,7 +887,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
         const uint16_t entityTile = game::map::Landscape::Get().TileIds()[entityCellIndex];
         if (game::map::TileRecord::At(entityTile).OwningPlayer() != settler->Player()) {
             game::roles::ISettlerRole *role = RoleOf(settler);
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(role, 16))(role, settler, -1);
+            role->VirtualRelease(settler, -1);
         }
         return;
     }

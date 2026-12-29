@@ -19,6 +19,7 @@
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "msvc6_stream.h"
+#include "game/roles/IBuildingRole.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -178,7 +179,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
-        ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(manager, 19))(manager, target, settler->id);
+        static_cast<game::roles::IBuildingRole *>(manager)->VirtualSlot19(target, settler->id);
         MovingOf(settler).action = game::EntityAction::InPlace;
         settler->RegisterForLogicUpdate(frames);
         MovingOf(settler).heading = static_cast<game::map::Heading>(byte2C);

@@ -37,7 +37,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and the constants of the type table */
-#define PRODUCTION_VCALL_KIND_SLOT  15                    /* the object's virtual slot that the list searches compare with */
 
 namespace game {
 namespace roles {
@@ -175,7 +174,7 @@ uint32_t CProductionBuildingRole::FindInSecondList(int kind)
     unsigned count = WordCount(listB, listBEnd);
     for (unsigned i = 0; i < count; i++) {
         game::simulation::ObjectBase *obj = CObjectList::Instance()[listB[i]];
-        if (((int (CC_THISCALL *)(void *))VFUNC(obj, PRODUCTION_VCALL_KIND_SLOT))(obj) == kind)
+        if (static_cast<int>(obj->EntitySlot15()) == kind)
             return listB[i];
     }
     return 0;
@@ -188,7 +187,7 @@ uint32_t CProductionBuildingRole::FindInEitherList(int kind)
         unsigned count = WordCount(listB, listBEnd);
         for (unsigned i = 0; i < count; i++) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[listB[i]];
-            if (((int (CC_THISCALL *)(void *))VFUNC(obj, PRODUCTION_VCALL_KIND_SLOT))(obj) == kind)
+            if (static_cast<int>(obj->EntitySlot15()) == kind)
                 return listB[i];
         }
     }
@@ -196,7 +195,7 @@ uint32_t CProductionBuildingRole::FindInEitherList(int kind)
         unsigned count = WordCount(listA, listAEnd);
         for (unsigned i = 0; i < count; i++) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[listA[i]];
-            if (((int (CC_THISCALL *)(void *))VFUNC(obj, PRODUCTION_VCALL_KIND_SLOT))(obj) == kind)
+            if (static_cast<int>(obj->EntitySlot15()) == kind)
                 return listA[i];
         }
     }
@@ -439,8 +438,8 @@ void StoreItemPairs(const uint16_t *begin, const uint16_t *end, ItemPair *pairs)
     const unsigned count = game::roles::buildings::WordCount(begin, end);
     for (unsigned i = 0; i < count; i++) {
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[begin[i]];
-        pairs[i].slot10 = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj));
-        pairs[i].slot15 = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj));
+        pairs[i].slot10 = static_cast<uint8_t>(obj->HitPoints());
+        pairs[i].slot15 = static_cast<uint8_t>(obj->EntitySlot15());
     }
 }
 
@@ -698,7 +697,7 @@ bool game::roles::buildings::CProductionBuildingRole::SumListASlot10BelowEight()
         if (index >= count)
             break;
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[begin[index]];
-        sum += ((int32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
+        sum += static_cast<int32_t>(obj->HitPoints());
     }
     return sum < game::simulation::CPile::kCapacity;
 }
@@ -716,7 +715,7 @@ bool game::roles::buildings::CProductionBuildingRole::AllListBSlot10Hold()
         if (index >= count)
             return true;
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[begin[index]];
-        if (((int32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj) == 0)
+        if (static_cast<int32_t>(obj->HitPoints()) == 0)
             return false;
     }
 }

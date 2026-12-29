@@ -57,7 +57,7 @@ using game::CGameSettings;
 
 /* the map checksum (an object of the original, slot 0) */
 #define MapChecksum(a, b, c, d, e) static_cast<int>(game::CMapCheck::Instance().KeyHashSlot0(static_cast<uint32_t>(a), static_cast<uint32_t>(b), static_cast<uint32_t>(c), static_cast<uint32_t>(d), static_cast<uint32_t>(e)))
-static inline const wchar_t * GametypeAeneasW() { return reinterpret_cast<const wchar_t *>(0x0065D4E4u); } /* L"Aeneas" */
+static inline const wchar_t * GametypeAeneasW() { return L"Aeneas"; }
 /* texts of the briefing of a loaded savegame (cleared) */
 
 /* ------------------------------------------------------------------------ */

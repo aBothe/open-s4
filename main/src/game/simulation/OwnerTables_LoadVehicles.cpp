@@ -56,7 +56,7 @@ void __attribute__((noinline)) ReadVehicle(OwnerTables &tables, msvc6::IStream &
 
     /* bit 0x200 (ObjectFlags::Selected) is cleared before the slot-3 call (a guess: the bit's meaning is not known) */
     vehicle->RemoveFlag(ObjectFlags::Selected);
-    reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(vehicle, 3))(vehicle);
+    vehicle->ClearSelectionMarks(); /* slot 3 */
 
     /* the fields are read again after the call, as the original does */
     InsertIntoBucket(&tables, vehicle->Player(), vehicle->type, vehicle->id);

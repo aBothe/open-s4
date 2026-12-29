@@ -27,10 +27,10 @@ public:
     /* the block goes back to the deco pool */
     static void operator delete(void *block);
 
-    /* 0x410C50 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626C48 */
+    /* 0x410C50 (thiscall, no arguments; ret 0): virtual slot 0. SlotZeroWord(), -1 (0x626C48 of the original; nothing writes it) */
     int ClassWord();
     /* the dword at 0x626C48, returned by slot 0 (ClassWord) */
-    static int &SlotZeroWord() { return GAME_VAR(int, 0x00626C48u); }
+    static int &SlotZeroWord() { static int value = -1; return value; }
 
     /* 0x411260 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
     int32_t ReturnOne(int32_t unused);

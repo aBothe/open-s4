@@ -12,6 +12,7 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/script/CGameScriptManager.hpp"
+#include "game/CEffects.hpp"
 
 using game::script::CGameScriptManager;
 using game::CTutorial;
@@ -277,14 +278,6 @@ void SetBitOf(uintptr_t table, uint32_t index, bool on)
 
 } // namespace
 
-/* the event sender: the object at +0x24 of CLogic (the pointer at 0x00A32A28; the same offset as
-   CVehicle.cpp and CManakopter.cpp use) */
-void *CTutorial::EventSender()
-{
-    const uint8_t *const logic = reinterpret_cast<const uint8_t *>(game::simulation::CLogic::Current());
-    return *reinterpret_cast<void *const *>(logic + 0x24);
-}
-
 /* 0x004BBE30 (thiscall, no arguments; ret 0; returns eax = 0): the order of the original. The GUI object (0xA32A0C) gets
    SetDlgToIgnore(0x24, true) twice, with the status callback 0x4BBEB0 set in between; the event engine (0xA32A10) registers the
    global object between ResetGuiSize and the second ignore call, and the second callback is 0x4BBF10. The original clears eax
@@ -307,27 +300,24 @@ int32_t CTutorial::Init()
     return 0;
 }
 
-/* 0x004BC880 (thiscall, two stack arguments; ret 8): when handle is not zero, the sender's slot 9 gets it. Then the sender (loaded
-   again, as the original does) gets slot 10 with (0x39, first, second); its result is the new handle. The callees pop their own
+/* 0x004BC880 (thiscall, two stack arguments; ret 8): when handle is not zero, the effects' slot 9 (ReleaseEntry) gets it. Then the effects (loaded
+   again, as the original does) get slot 10 (AddEntry) with (0x39, first, second); its result is the new handle. The callees pop their own
    arguments (ret 4 and ret 0xC), so the port's thiscall types match the original's stack. */
 void CTutorial::SetHandle(int32_t first, int32_t second)
 {
     if (handle != 0) {
-        void *const released = EventSender();
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(released, 9))(released, handle);
+        game::simulation::CLogic::Current()->effects->ReleaseEntry(static_cast<int32_t>(handle));
     }
-    void *const sender = EventSender();
-    handle = ((uint32_t (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t))VFUNC(sender, 10))(sender, kSenderHandleKind, first, second);
+    handle = game::simulation::CLogic::Current()->effects->AddEntry(kSenderHandleKind, first, second);
 }
 
-/* 0x004BC8C0 (thiscall, no arguments; ret 0): when handle is not zero, the sender's slot 9 gets it and handle is cleared. The eax
+/* 0x004BC8C0 (thiscall, no arguments; ret 0): when handle is not zero, the effects' slot 9 gets it and handle is cleared. The eax
    left by the slot call is not a value of the original's own, so void. */
 void CTutorial::ReleaseHandle()
 {
     if (handle == 0)
         return;
-    void *const sender = EventSender();
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(sender, 9))(sender, handle);
+    game::simulation::CLogic::Current()->effects->ReleaseEntry(static_cast<int32_t>(handle));
     handle = 0;
 }
 

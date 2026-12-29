@@ -62,6 +62,8 @@
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "UnwindGuard.hpp"
+#include "game/roles/settlers/CSquadLeaderRole.hpp"
+#include "game/roles/SettlerRoleId.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -218,7 +220,7 @@ CSettler::CSettler(unsigned x, unsigned y, unsigned subType, unsigned player, ui
             walkerOwned = 1;
     } else {
         if (walkerOwned != 0 && oldWalker != nullptr)
-            ((void (CC_THISCALL *)(void *, int))VFUNC(oldWalker, 14))(oldWalker, 1);
+            delete static_cast<game::movement::CWalking *>(oldWalker); /* slot 14 with 1 */
         walkerOwned = ownsWalker ? 1 : 0;
     }
     walker = (game::movement::CWalking *)newWalker;
@@ -344,8 +346,6 @@ void *CC_CDECL S4R_CSettler_AllocBlock(int size) { return game::simulation::CSet
 
 namespace game::simulation {
 
-#define SETTLER_ROLE_SLOT_FIRST  15          /* the role's slot 15: takes the settler; a nonzero answer ends the tick */
-#define SETTLER_ROLE_SLOT_STEP   6           /* the role's slot 6: the role's step of the tick */
 
 /* 0x454510 */
 void CSettler::LogicUpdate()
@@ -354,18 +354,18 @@ void CSettler::LogicUpdate()
         return;
     if (HasFlag(ObjectFlags::RoleFirst)) {
         RemoveFlag(ObjectFlags::RoleFirst);
-        if (((uint8_t (CC_THISCALL *)(void *, CSettler *))VFUNC(role, SETTLER_ROLE_SLOT_FIRST))(role, this) != 0)
+        if (role->VirtualStepSector(this) != 0 /* slot 15 */)
             return;
     }
     if (ConvertEventIntoGoal())
         return;
-    ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, SETTLER_ROLE_SLOT_STEP))(role, this);
+    role->VirtualStepTarget(this); /* slot 6 */
 }
 
 /* 0x454790: the role's slot 17 (the role is the settler's +0x64) gives the damage for the amount; SubHealth takes it */
 void CSettler::TakeDamage(int amount)
 {
-    int damage = ((int(CC_THISCALL *)(void *, int))VFUNC(role, 17))(role, amount);
+    const int damage = role->VirtualAdjustValue(amount); /* slot 17 */
     SubHealth(damage);
 }
 
@@ -458,7 +458,7 @@ void CSettler::AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleA
     else
     {
         if (*taskOwns && *taskPtr)
-            ((void (CC_THISCALL *)(void *, int))VFUNC(*taskPtr, 14))(*taskPtr, 1);
+            delete static_cast<game::movement::CWalking *>(*taskPtr); /* slot 14 with 1 */
         *taskOwns = tempOwns;
     }
     tempOwns = 0;
@@ -508,19 +508,19 @@ namespace game::simulation {
 /* 0x453400 (thiscall, one argument; ret 4; virtual slot 22): the role's slot 24 with the argument (the answer is eax) */
 uint32_t CSettler::RoleSlot24(int arg)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(role, 24))(role, arg);
+    return role->VirtualSetFlags(arg);
 }
 
 /* 0x453410 (thiscall, one argument; ret 4; virtual slot 23): the role's slot 25 with the argument */
 uint32_t CSettler::RoleSlot25(int arg)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(role, 25))(role, arg);
+    return role->VirtualAddFlags(arg);
 }
 
 /* 0x453420 (thiscall, one argument; ret 4; virtual slot 24): the role's slot 26 with the argument */
 uint32_t CSettler::RoleSlot26(int arg)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(role, 26))(role, arg);
+    return role->VirtualClearFlags(arg);
 }
 
 /* 0x453450 (thiscall, one argument; ret 4; virtual slot 27): the role's slot 14 with (the settler, the argument). The original
@@ -535,14 +535,14 @@ uint32_t CSettler::RoleSlot14ForSettler(int arg)
    upper bits stay as the callee left them. The five role classes all have 0x444AC0 here. */
 uint32_t CSettler::RoleSlot19()
 {
-    return ((uint32_t (CC_THISCALL *)(void *))VFUNC(role, 19))(role);
+    return role->VirtualIsIdle();
 }
 
 /* 0x453430 (thiscall, no arguments; ret 0; virtual slot 30): `jmp [eax+58h]`, the role's slot 22 (0x444AD0 in the base:
    xor eax, eax; ret). The five role classes all have 0x444AD0 here. */
 uint32_t CSettler::RoleSlot22()
 {
-    return ((uint32_t (CC_THISCALL *)(void *))VFUNC(role, 22))(role);
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(role->VirtualBehavior()));
 }
 
 /* 0x4533F0 (thiscall, no arguments; ret 0; virtual slot 21): `jmp [eax+5Ch]`, the role's slot 23. The base (0x444AE0) and
@@ -550,7 +550,7 @@ uint32_t CSettler::RoleSlot22()
    which is ret 0 too, so the thunk's ret 0 is right for all five. */
 uint32_t CSettler::RoleSlot23()
 {
-    return ((uint32_t (CC_THISCALL *)(void *))VFUNC(role, 23))(role);
+    return role->VirtualFlags();
 }
 
 /* 0x453FB0 (thiscall, two stack arguments: the goal and the word; ret 8; void; virtual slot 28). See CSettler.hpp. The goal is
@@ -731,10 +731,11 @@ void CSettler::Write(msvc6::OStream &stream)
         stream << ' ' << static_cast<int>(index) << ' ';
     }
     uint8_t kind18 = static_cast<uint8_t>(role->CallRoleId());
-    if (kind18 == 0x17 && ((uint8_t(CC_THISCALL *)(void *))VFUNC(role, 33))(role) != 0)
+    if (kind18 == static_cast<uint8_t>(game::roles::SettlerRoleId::SQUAD_LEADER)
+            && static_cast<game::roles::settlers::CSquadLeaderRole *>(role)->VirtualSlot33())
         kind18 = 0x18;
     stream << ' ' << static_cast<int>(kind18) << ' ';
-    ((void(CC_THISCALL *)(void *, msvc6::OStream *))VFUNC(role, 1))(role, &stream);
+    role->VirtualDump(stream);
 }
 
 namespace {
@@ -871,7 +872,7 @@ uintptr_t *CSettler::FillDrawRecord()
     drawn.selectionMark = game::simulation::SelectionMark::None;
 
     if (HasFlag(ObjectFlags::Selected)) {
-        drawn.selectionMark = static_cast<game::simulation::SelectionMark>(((uint8_t (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 27))(role, this));
+        drawn.selectionMark = static_cast<game::simulation::SelectionMark>(static_cast<uint8_t>(role->VirtualSelectionMark(this)));
         const uint32_t cap = HealthCap();
         if (cap != 0) {
             const uint32_t q = (7u * static_cast<uint32_t>(health)) / cap;

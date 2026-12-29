@@ -3,7 +3,14 @@
 #include "game/CErrorMessages.hpp"
 #include "BBSupportImports.h"
 
-#define ERROR_MESSAGE_TABLE ((const CErrorMessages::Entry *)0x00654544u)
+namespace {
+/* 0x654544: entry 0's aux is the message name of the missing CD; the original's aux of entry 1 is the address of the object,
+   which nothing reads */
+constexpr CErrorMessages::Entry kErrorMessageTable[2] = {
+    {"Unknown Error", "F_NO_CD_FND"},
+    {"Could not find a Settlers IV CD-ROM.\n\nPlease insert a Settlers IV CD-ROM in any CD drive.", nullptr},
+};
+}
 
 namespace {
 /* the object's storage (the original's global at 0x7B8B3C, moved here): zeroed, and the constructor sets the vptr */
@@ -20,7 +27,7 @@ const char *CErrorMessages::Text(const uint32_t *code)
 {
     uint32_t value = *code;
     int index = ((int)value == 1) ? 1 : 0;
-    return ERROR_MESSAGE_TABLE[index].text;
+    return kErrorMessageTable[index].text;
 }
 
 /* 0x4E3AF0 (slot 0; thiscall, one stack argument; ret 4) */
@@ -67,12 +74,12 @@ bool SameString(const char *a, const char *b)
 
 } /* namespace */
 
-/* 0x4E3A20 (see the header). The key is the aux string of entry 0 (the dword at 0x654548). */
+/* 0x4E3A20 (see the header). The key is the aux string of entry 0 (the dword at 0x654548 in the original). */
 uint32_t *CErrorMessages::FindCode(uint32_t *code, const char *name)
 {
     *code = 0;
     if (name != nullptr && name[0] != '\0') {
-        const char *const key = static_cast<const char *>(ERROR_MESSAGE_TABLE[0].aux);
+        const char *const key = static_cast<const char *>(kErrorMessageTable[0].aux);
         if (SameString(name, key)) {
             *code = 1;
             return code;

@@ -942,7 +942,7 @@ uint32_t CEcoManager::Slot69(SectorStatusRequest *request, uint32_t buildingId)
     }
     const uint8_t accepted = static_cast<uint8_t>(reinterpret_cast<const CEcoManager *>(request)->Slot32());
     uint32_t event[11] = {};
-    event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
+    event[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(CEvn_Logic_vftable));
     event[1] = kSwitchBuildingEventId;
     event[2] = buildingId;
     event[4] = NodeLinkValue();
@@ -978,7 +978,7 @@ uint32_t CEcoManager::Slot70(SectorStatusRequest *request, uint32_t messageId, u
         entry->second = request->sector;
     }
     uint32_t event[11] = {};
-    event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
+    event[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(CEvn_Logic_vftable));
     event[1] = messageId;
     if (messageId == kNetMessageId) {
         event[2] = ((wParam & 0xFFFF) << 16) | (lParam & 0xFFFF);
@@ -1011,7 +1011,7 @@ uint32_t CEcoManager::Slot25(SectorStatusRequest *request, uint32_t buildingType
     }
     const uint8_t accepted = static_cast<uint8_t>(reinterpret_cast<const CEcoManager *>(request)->Slot32());
     uint32_t event[11] = {};
-    event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
+    event[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(CEvn_Logic_vftable));
     event[1] = kConstructBuildingEventId;
     event[2] = buildingType;
     event[3] = (y << 16) + x; /* the original: shl ecx, 0x10 on y, then add x */
@@ -1035,7 +1035,7 @@ uint32_t CEcoManager::Slot26(SectorStatusRequest *request, uint32_t buildingId)
     }
     const uint8_t accepted = static_cast<uint8_t>(reinterpret_cast<const CEcoManager *>(request)->Slot32());
     uint32_t event[11] = {};
-    event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
+    event[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(CEvn_Logic_vftable));
     event[1] = kDestroyBuildingEventId;
     event[2] = buildingId;
     event[3] = 0;

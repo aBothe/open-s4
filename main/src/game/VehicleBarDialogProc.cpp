@@ -71,7 +71,14 @@ struct VehicleBarArt {
 };
 static_assert(sizeof(VehicleBarArt) == 140, "VehicleBarArt: 140 bytes per record (0x5FFF04 table)");
 
-const uintptr_t ART_TABLE = 0x005FFF04u; /* the first record (guess: the table of the vehicle bar art) */
+/* 0x5FFF04: one record per race (guess: the table of the vehicle bar art) */
+constexpr VehicleBarArt kArtRecords[5] = {
+    {{614, 613, 2248, 2249, 603, 607, 604, 2236, 2237, 602, 610, 605, 2246, 2247, 606, 612, 608, 2232, 2233, 616, 609, 615, 2230, 2231, 617, 0, 0, 0, 0, 0, 0, 0, 0, 0, 966}},
+    {{968, 967, 2248, 2249, 960, 962, 961, 2236, 2237, 959, 965, 964, 2246, 2247, 969, 970, 963, 2244, 2245, 972, 971, 973, 2230, 2231, 974, 0, 0, 0, 0, 0, 0, 0, 0, 0, 980}},
+    {{982, 981, 2248, 2249, 974, 976, 975, 2236, 2237, 973, 979, 978, 2246, 2247, 983, 984, 977, 2238, 2239, 985, 987, 986, 2230, 2231, 988, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1016}},
+    {{1019, 1018, 2248, 2249, 1000, 1003, 1002, 2236, 2237, 1004, 1007, 1006, 2246, 2247, 1012, 1015, 1014, 298, 299, 1008, 1011, 1010, 2230, 2231, 999, 0, 0, 0, 0, 1, 1, 1, 8, 16, 16}},
+};
 
 /* the first dword pairs (image, tooltip) of each control: (first, first + 1) */
 constexpr int IMG_FD_A = 0;   /* control 0xFD, first pair of the images */
@@ -102,7 +109,7 @@ int Bit16(unsigned word)
 /* the art record of an index (index from the player table); the table is read only */
 const VehicleBarArt &ArtRecord(int32_t index)
 {
-    return *reinterpret_cast<const VehicleBarArt *>(ART_TABLE + 140u * static_cast<uint32_t>(index));
+    return kArtRecords[index];
 }
 
 /* the art index of a player (the first dword of its 48-byte record in the player table) */

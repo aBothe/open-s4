@@ -58,8 +58,12 @@ namespace {
 /* the dword table at 0x731D7C by the settler's race: the damage scale of the random step */
 uint32_t RaceDamageScale(uint32_t race) { return (&game::roles::SettlerTables::Instance().raceDamageScale[0])[race]; }
 
-/* the dword table at 0x629FC0 by the settler's type: the factor of the spiral walk's values */
-uint32_t SpiralWalkScale(uint32_t type) { return GAME_VAR(uint32_t, 0x00629FC0u + 4u * type); }
+/* by the settler's type, for the types 0x3D..0x3F only (0x62A0B4 of the original): the factor of the spiral walk's values */
+uint32_t SpiralWalkScale(uint32_t type)
+{
+    static constexpr uint32_t scales[3] = {55, 65, 75};
+    return scales[type - 0x3Du];
+}
 
 /* the dword table at 0x731CCC by the settler's type: the threshold of the second random step */
 uint32_t TypeChanceThreshold(uint32_t type) { return reinterpret_cast<const uint32_t *>(reinterpret_cast<uint8_t *>(game::roles::SettlerTables::Instance().entries) + 0x3B84)[type]; /* 0x731CCC, inside the entries */ }

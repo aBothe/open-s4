@@ -276,7 +276,6 @@ public:
     static uint8_t TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y); /* 0x4F87E0 (slot 13, ret 0x10, static; the first stack argument is not read) */
     static uint32_t ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y); /* 0x4F87A0 (slot 12, ret 0xC, static; the first stack argument is not read) */
     static inline const char *const kSwitchBuildingStatusText = "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i"; /* the message text "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i" */
-    static inline const uint32_t kEventLogicVtableGlobal = 0x005C10ACu; /* the vtable address of CEvn_Logic, stored as the event's first dword */
     static const uint32_t kSwitchBuildingEventId = engine::EvnEventType::kSwitchBuildingStatus; /* the event id slot 69 posts */
     static const uint32_t kNodeLinkOffset = 0x18;               /* the offset of the sender link in the node */
     static inline const char *const kConstructBuildingText = "CEcoManager::ConstructBuilding(): player %i, eco-sector %i, building type %i, position (%i, %i)"; /* "CEcoManager::ConstructBuilding(): player %i, eco-sector %i, building type %i, position (%i, %i)" */

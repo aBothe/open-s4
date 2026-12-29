@@ -11,6 +11,7 @@
 #include "io/stream/CMemStream.hpp"
 #include "io/stream/ReadQuotedString.hpp"
 #include "io/stream/StreamBlockReaders_Sweep12.hpp"
+#include "io/ISaveChunkObject.hpp"
 
 namespace {
 
@@ -29,8 +30,8 @@ void ReadThroughMemStream(void *reader, uint8_t *buffer, uint32_t bufferSize)
 {
     CMemStream stream;
     stream.InitWrap(buffer, bufferSize);
-    /* virtual slot 0 of the object, stdcall: (this, the stream); the callee pops both; ecx holds the stream at the call */
-    ((void(CC_THISCALL *)(void *, void *, CMemStream *))VFUNC(reader, 0))(&stream, reader, &stream);
+    /* the object's Load (slot 0, stdcall) */
+    static_cast<io::ISaveChunkObject *>(reader)->Load(stream);
 }
 
 void ReadCountedBlock(void *reader, uint8_t **outData, uint32_t *outSize)
@@ -38,10 +39,10 @@ void ReadCountedBlock(void *reader, uint8_t **outData, uint32_t *outSize)
     CMemStream stream;
     /* first pass: no buffer, the slot counts the bytes through the stream's callbacks */
     stream.InitEmpty();
-    ((void(CC_THISCALL *)(void *, void *, CMemStream *))VFUNC(reader, 1))(&stream, reader, &stream);
+    static_cast<io::ISaveChunkObject *>(reader)->Save(stream);
     /* the buffer of that size, owned (mode 3); second pass stores into it */
     stream.InitOwned(false);
-    ((void(CC_THISCALL *)(void *, void *, CMemStream *))VFUNC(reader, 1))(&stream, reader, &stream);
+    static_cast<io::ISaveChunkObject *>(reader)->Save(stream);
     /* the listing writes the base first, then the size */
     *outData = stream.base;
     *outSize = stream.size;

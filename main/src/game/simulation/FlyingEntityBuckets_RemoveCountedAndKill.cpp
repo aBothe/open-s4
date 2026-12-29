@@ -19,7 +19,7 @@ uint32_t game::simulation::FlyingEntityBuckets::RemoveCountedAndKill(uint32_t id
     counts[sub + 2 * owner] -= 1;
 
     ObjectBase *const killedObject = CObjectList::Instance()[id];
-    reinterpret_cast<void(CC_THISCALL *)(void *)>(VFUNC(killedObject, 4))(killedObject);
+    killedObject->EntitySlot4();
     return CMapObjectMgr::Current()->Kill(id, 0);
 }
 

@@ -33,14 +33,14 @@
 #include "game/cheats/CHJBMgr.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/map/CFogging.hpp"
+#include "game/CEffects.hpp"
 
 /* the logic's sender (CLogic +0x24) gets its slot 4 with (code, 0, x, y, 0, 0, 0); returns eax. The sender is read from the
    logic at each call, as the originals do. */
 static uint32_t SendToLogic(uint32_t code, uint32_t x, uint32_t y)
 {
-    void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))VFUNC(sender, 4))(
-        sender, code, 0u, x, y, 0u, 0u, 0u);
+    return static_cast<uint32_t>(game::simulation::CLogic::Current()->effects->PlaceResourceEntry(
+        static_cast<int32_t>(code), 0, static_cast<int32_t>(x), static_cast<int32_t>(y), 0, 0, 0));
 }
 
 /* the random step of the clock object at 0xA32A04: the counter at +0x50 goes up, the seed at +0x4C becomes

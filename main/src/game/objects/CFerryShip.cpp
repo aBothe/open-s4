@@ -34,6 +34,7 @@
 #include "game/tasks/ReleaseObjectTasks.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/jobs/CJobGate.hpp"
+#include "game/objects/CWheeler.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -181,9 +182,7 @@ void CFerryShip::NotifyUnflagged(uint32_t id)
     if (obj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
         return;
     }
-    void *const *const vtable = *reinterpret_cast<void *const *const *>(this);
-    using IdFn = void(CC_THISCALL *)(void *, uint32_t);
-    reinterpret_cast<IdFn>(vtable[31])(this, id);
+    VirtualSlot31(id);
 }
 
 /* 0x466F70 (thiscall, one argument: the target; ret 4): see the declaration. The count is read once, as the byte distance of the
@@ -582,7 +581,6 @@ bool CC_THISCALL S4R_CFerryShip_ObjectCheck(game::simulation::CFerryShip *self, 
    eax on the true path is the loop counter with its low byte set to 1; the bool gives 1 for fewer than 256 entries. */
 bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
 {
-    using Slot50Fn = void(CC_THISCALL *)(void *, int);
     for (uint32_t i = 0;; ++i) {
         FerryEntry *const begin = entries.first;
         if (begin == nullptr)
@@ -609,7 +607,7 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
 
         if (wheeler != nullptr) {
             ObjectBase *const w = reinterpret_cast<ObjectBase *>(wheeler);
-            reinterpret_cast<Slot50Fn>(VFUNC(wheeler, 50))(wheeler, static_cast<int>(w->pos));
+            static_cast<game::simulation::CWheeler *>(wheeler)->VirtualUnregisterCell(static_cast<uint32_t>(static_cast<int>(w->pos))); /* slot 50 */
             const int slot = w->LogicUpdateSlot();
             const uint32_t wheelerId = w->id;
             w->pos = game::map::MapPosition(0);
@@ -992,8 +990,7 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
     /* the owner is the high nibble of the byte at +0x20 */
     if (((object->playerAndRace ^ playerAndRace) & 0xF0u) != 0)
         return 4;
-    using Slot18Fn = unsigned(CC_THISCALL *)(ObjectBase *, int);
-    if (reinterpret_cast<Slot18Fn>(VFUNC(object, 18))(object, 0) != 0)
+    if (object->EntitySlot18(0) != 0)
         return 4;
     if (HasEntryWithKey(static_cast<uint32_t>(object->id)))
         return 4;

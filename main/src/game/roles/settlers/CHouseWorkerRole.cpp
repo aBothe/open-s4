@@ -29,6 +29,7 @@
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/roles/IBuildingRole.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -154,7 +155,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         walkY = 0.0f;
         game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
         void *manager = static_cast<game::simulation::CBuilding *>(obj)->role;
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(manager, 19))(manager, obj, (int)settler->id);
+        static_cast<game::roles::IBuildingRole *>(manager)->VirtualSlot19(obj, settler->id);
         return;
     }
 
@@ -445,7 +446,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
         void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
-        int id = ((int (CC_THISCALL *)(void *, int))VFUNC(mgr, 14))(mgr, (int)entity);
+        int id = static_cast<int>(static_cast<game::roles::IBuildingRole *>(mgr)->VirtualSlot14((int)entity));
         game::simulation::ObjectBase *target = CObjectList::Instance()[id];
         if (stateValue == 4) {
             static_cast<game::simulation::CPile *>(target)->AddAmount(1);

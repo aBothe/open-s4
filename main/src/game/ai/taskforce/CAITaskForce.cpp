@@ -277,7 +277,7 @@ void CAITaskForce::SetState(uint32_t v) {
     }
 }
 
-/* 0x514760 (thiscall, one stack argument, ret 4): see the header. The list of a subtype is read from the table at 0x5F75C0. */
+/* 0x514760 (thiscall, one stack argument, ret 4): see the header. The list of a subtype is read from CAIMain's squad type table. */
 
 void CAITaskForce::SetSubtype(int32_t newSubtype) {
     if (subtype == newSubtype)
@@ -714,10 +714,10 @@ uint32_t AddressOf(const void *object)
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object));
 }
 
-/* the case index of a task force kind: the dword at 0x5F75C0 + 4 * kind (a table of the original's .rdata) */
+/* the case index of a task force kind (CAIMain's squad type table) */
 uint32_t TaskForceCaseOfKind(uint32_t kind)
 {
-    return GAME_VAR(const uint32_t, uintptr_t(0x005F75C0u) + 4u * kind);
+    return game::ai::CAIMain::SquadTypeTable()[kind];
 }
 
 } /* namespace */

@@ -969,10 +969,10 @@ void CCart::DrawSprite()
 {
     const game::RaceKind a = Race();
     const VehicleTypeData *type = typeData;
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870u)) + 20u * (turnState & 0x7Fu);
-    const uint32_t word0 = *reinterpret_cast<const uint32_t *>(entry);
-    const uint32_t dir = *reinterpret_cast<const uint32_t *>(entry + 4);
-    const uint32_t frame = *reinterpret_cast<const uint32_t *>(entry + 8);
+    const CVehicle::TurnFrame &entry = CVehicle::kTurnFrames[turnState & 0x7Fu];
+    const uint32_t word0 = entry.job;
+    const uint32_t dir = entry.direction;
+    const uint32_t frame = entry.frame;
     uint32_t job = (word0 == 0) ? type->job1C
                                 : type->jobBase20 + word0 - 1u;
     if (!HasWork())

@@ -18,9 +18,9 @@ using game::simulation::ObjectFlags;
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
 #define PILE_TICKS_ANYWHERE   0x1F                        /* the RegisterForLogicUpdate argument of the any-where role */
 
-/* the pile's virtual slots: 10 is ObjectBase::GetHealth (0x472A60, ret 0); slot 26 (vtable offset 0x68) is not named yet */
+/* the pile's virtual slots: 10 is ObjectBase::GetHealth (0x472A60, ret 0); slot 26 is DiscardEvents */
 #define PILE_VT_GETBYTE21(p)  ((p)->CallGetHealth())
-#define PILE_VT_SLOT26(p)     ((void (CC_THISCALL *)(void *))VFUNC(p, 26))(p)
+#define PILE_VT_SLOT26(p)     ((p)->DiscardEvents())
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 

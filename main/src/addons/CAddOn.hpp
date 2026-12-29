@@ -23,7 +23,7 @@ public:
     {
         S4R_COUNT_WRAPPER(CAddOn_IsAvailable);
         if (S4R_WRAPPER_VIRTUAL(CAddOn_IsAvailable))
-            return reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(Current(), 2))(Current());
+            return Current()->IsAvailable();
         return static_cast<CAddOn *>(Current())->CExtraCD::IsAvailable();
     }
     void ShowStartScreen(int a, int b) override; /* 0x4e4520 */

@@ -52,6 +52,7 @@ util::PerfTimer *CC_THISCALL S4R_PerfTimer_ResetAfterFrequencySetup(util::PerfTi
 namespace {
 
 /* 0x666CF8: the format of the lap summary (the buffer of 0xA32B80) */
+const double kPercent = 0x1.9000000000000p+6; /* 100.0; 0x604F98 of the original */
 const char kLapSummaryFormat[] = "%5i x %6.3f ms = %9.1f ms, %5.2f%%";
 /* 0x666D1C: the format of the lap history (the buffer of 0xA32BC8) */
 const char kLapHistoryFormat[] = "%i x %.3f ms = %.1f ms, %5.2f%% (%.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f)";
@@ -138,7 +139,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::Perf
         "mov ecx, esi\n\t"
         "sub esp, 8\n\t"
         "fdivr st(1)\n\t"
-        "fmul qword ptr [0x604F98]\n\t"
+        "fmul qword ptr %[percent]\n\t"
         "fstp qword ptr [esp + 8]\n\t"
         "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp]\n\t"
@@ -159,7 +160,8 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::Perf
         "ret\n\t"
         ".att_syntax prefix\n\t" : : [lapSummaryFormat] "m"(kLapSummaryFormat),
         [lapSummaryText] "m"(util::PerfTimer::s_lapSummaryText),
-        [millisecondsPerTick] "m"(util::PerfTimer::s_millisecondsPerTick));
+        [millisecondsPerTick] "m"(util::PerfTimer::s_millisecondsPerTick),
+        [percent] "m"(kPercent));
 }
 
 /* 0x59B1B0 LapHistoryText (thiscall, no argument, plain ret; x87) (original listing, to its last ret):
@@ -443,7 +445,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::Perf
         "fstp qword ptr [esp + 0x10]\n\t"
         "fild qword ptr [esp + 0x98]\n\t"
         "fdivr st(1)\n\t"
-        "fmul qword ptr [0x604F98]\n\t"
+        "fmul qword ptr %[percent]\n\t"
         "fstp qword ptr [esp + 8]\n\t"
         "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp]\n\t"
@@ -465,5 +467,6 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::Perf
         "ret\n\t"
         ".att_syntax prefix\n\t" : : [lapHistoryFormat] "m"(kLapHistoryFormat),
         [lapHistoryText] "m"(util::PerfTimer::s_lapHistoryText),
-        [millisecondsPerTick] "m"(util::PerfTimer::s_millisecondsPerTick));
+        [millisecondsPerTick] "m"(util::PerfTimer::s_millisecondsPerTick),
+        [percent] "m"(kPercent));
 }

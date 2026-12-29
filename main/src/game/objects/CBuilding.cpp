@@ -76,6 +76,7 @@
 #include "game/roles/buildings/CEyeCatcherRole.hpp"
 #include "game/roles/buildings/CDarkMushroomFarmRole.hpp"
 #include "game/roles/buildings/CManakopterHallRole.hpp"
+#include "game/roles/IBuildingRole.hpp"
 
 using game::BuildingKind;
 
@@ -186,7 +187,7 @@ CBuilding::CBuilding(int x, int y, int type, int player, uint8_t roleOwnedArg, g
 
     reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
     /* the role's slot 6 with this (no null check, as the original: the caller always passes a role) */
-    ((void (CC_THISCALL *)(void *, CBuilding *))VFUNC(role, 6))(role, this);
+    role->BeginRole(this);
 }
 
 /* 0x41EFF0 (thiscall, one argument: the stream; ret 4): the load constructor (see CBuilding.hpp). The base load and the list
@@ -321,12 +322,6 @@ struct RemoveEvent41FBA0 {
 };
 static_assert(sizeof(RemoveEvent41FBA0) == 0x24, "RemoveEvent41FBA0 size");
 
-/* the function pointer at vtable slot `slot` of obj (the slots are dwords, slot n at +4n) */
-uintptr_t VSlot41FBA0(const void *obj, uint32_t slot)
-{
-    return *reinterpret_cast<const uintptr_t *>(*reinterpret_cast<const uintptr_t *>(obj) + 4u * slot);
-}
-
 uint32_t SehHead41FBA0()
 {
     uint32_t head = 0;
@@ -404,7 +399,7 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
     }
 
     /* the role's slot 25 with this object, then the map cell word (kinds other than 3) */
-    ((void(CC_THISCALL *)(void *, void *))VSlot41FBA0(role, 25))(role, this);
+    role->ReleaseRoleTarget(this);
     if (Race() != game::RaceKind::DarkTribe) {
         const uint32_t cell = static_cast<uint32_t>(CellOfPoint4C());
         const uint16_t w = game::map::Landscape::Get().TileIds()[cell];
@@ -423,7 +418,7 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
         game::simulation::CMapObjectMgr::Current()->Kill(static_cast<uint32_t>(id), 0);
     }
     /* the role's slot 11 result is the eax the original leaves at its ret 4 (the last call of every path) */
-    const uint32_t eax = ((uint32_t(CC_THISCALL *)(void *))VSlot41FBA0(role, 11))(role);
+    const uint32_t eax = role->VirtualSlot11(); /* only al is set by the slot */
     byte25 = 0;
     return eax;
 }
@@ -706,10 +701,8 @@ uint32_t CBuilding::Demolish()
     const uint32_t packedPos = *reinterpret_cast<const uint32_t *>(&pos);
     const uint32_t x = packedPos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(packedPos) >> 16;
-    void *logic = static_cast<void *>(game::simulation::CLogic::Current());
-    void *sub = *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(logic) + 0x24);
-    reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, int32_t, uint32_t, uint32_t, uint32_t)>(VFUNC(sub, 4))(
-        sub, kind, kindCount, x, y, 0u, 0u, 0u);
+    game::simulation::CLogic::Current()->effects->PlaceResourceEntry(static_cast<int32_t>(kind),
+        static_cast<int32_t>(kindCount), static_cast<int32_t>(x), y, 0, 0, 0);
 
     if (static_cast<unsigned>(Race()) != 3u) {
         const int32_t cell = CellOfPoint4C();
@@ -722,8 +715,7 @@ uint32_t CBuilding::Demolish()
     game::simulation::CMapObjectMgr *mgr = game::simulation::CMapObjectMgr::Current();
     mgr->Kill(static_cast<uint32_t>(id), 0);
 
-    void *const r = role;
-    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(r, 11))(r);
+    return role->VirtualSlot11(); /* only al is set by the slot */
 }
 
 /* 0x4203B0 */
@@ -769,7 +761,7 @@ uint32_t game::simulation::CBuilding::ReleaseToRole(uint32_t value)
     game::script::CGameScriptManager *manager = game::script::CGameScriptManager::OfGameRun();
     if (*reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(manager) + 0x4A0) > 0)
         manager->FireEvent(0x11, static_cast<int32_t>(type), static_cast<int32_t>(value), 1);
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t))VFUNC(role, 17))(role, value);
+    return role->VirtualSlot17(value);
 }
 
 uint32_t CC_THISCALL S4R_CBuilding_ReleaseToRole420300(game::simulation::CBuilding *self, uint32_t value)
@@ -889,10 +881,7 @@ void game::simulation::CBuilding::RemoveFromWorld()
     game::buildings::CBuildingLists::Instance().Remove(static_cast<uint32_t>(id));
 
     /* the AI manager (g_pAI at 0x65F01C) gets its slot 11 (the event call, CAIMain::Event): type 4, the owner (playerAndRace >> 4), the id word, 0 */
-    void *const ai = game::ai::CAIMain::Current();
-    void **const aiVtbl = *reinterpret_cast<void ***>(ai);
-    reinterpret_cast<void(CC_THISCALL *)(void *, int, int, int, int)>(aiVtbl[0x2C / 4])(
-        ai, 4, Player(), static_cast<int>(id), 0);
+    game::ai::CAIMain::Current()->Event(4, game::map::MapPosition(static_cast<int>(Player())), static_cast<int>(id), 0);
 }
 
 /* 0x41F2B0 (thiscall, no arguments; ret 0; virtual slot 4): see CBuilding::RemoveFromWorld. */
@@ -917,9 +906,7 @@ void game::simulation::CBuilding::SubHealthByRole(int32_t damage)
     /* not in the original (the cheat "!god"): before the role's slot 27, which also adjusts the garrison to the health */
     if (game::cheats::ChatCheats::HasGodMode(*this))
         return;
-    void *const roleObject = role;
-    void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
-    const int32_t n = reinterpret_cast<int32_t(CC_THISCALL *)(void *, int32_t)>(roleVtbl[27])(roleObject, damage);
+    const int32_t n = role->ScaleCount(damage); /* slot 27 */
     if (n <= 0)
         return;
     if (n < static_cast<int32_t>(health)) {
@@ -929,7 +916,7 @@ void game::simulation::CBuilding::SubHealthByRole(int32_t damage)
     health = 0;
     if ((static_cast<uint32_t>(serial) & 0x20000000u) != 0)
         return;
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[29])(roleObject, this);
+    role->VirtualSlot29(this);
     RemoveFromMap(0);
 }
 
@@ -945,9 +932,7 @@ void game::simulation::CBuilding::Refresh()
 {
     ClearFlagBits9And10();
     reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
-    void *const roleObject = role;
-    void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[7])(roleObject, this);
+    role->ApplyTypeEntry(this); /* slot 7 */
     const uint8_t *object = static_cast<const game::roles::TypedBuildingRole *>(role)->typeRecord;
     if (object == nullptr || object[6] == 0 || this->HasNoFlag(ObjectFlags::Bit25))
         return;
@@ -1091,8 +1076,7 @@ game::simulation::DrawRecord *game::simulation::CBuilding::StepAndDraw()
     record.word58 = 0;
     record.progress = 0;
     /* the role's slot 5 (the building roles' StepAndDraw) fills the record with this building's image */
-    void **const roleVtbl = *reinterpret_cast<void ***>(role);
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *, void *)>(roleVtbl[5])(role, this, &record);
+    role->StepAndDraw(*this, record);
     record.SetKindAndVisibility(static_cast<uint8_t>(kind), flags);
     record.selectionMark = HasFlag(ObjectFlags::Selected) ? game::simulation::SelectionMark::Building : game::simulation::SelectionMark::None;
     return &record;
@@ -1109,11 +1093,9 @@ void game::simulation::CBuilding::Save(msvc6::OStream &stream)
     stream << ' ' << point50 << ' ';
     stream << ' ' << static_cast<uint16_t>(word46) << ' ';
     stream << ' ' << static_cast<int32_t>(buildingType) << ' ';
-    void *const roleObject = role;
-    void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
-    const uint8_t roleByte = reinterpret_cast<uint8_t(CC_THISCALL *)(void *)>(roleVtbl[28])(roleObject);
+    const uint8_t roleByte = static_cast<uint8_t>(role->RoleKind()); /* slot 28 */
     stream << ' ' << static_cast<int32_t>(roleByte) << ' ';
-    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[1])(roleObject, &stream);
+    role->Dump(stream);
 }
 
 /* 0x420290 (thiscall, no arguments; ret 0): the cell index of point4C. The row is the high word read as signed (sar 16), the
@@ -1172,10 +1154,7 @@ void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int3
 void game::simulation::CBuilding::RemoveIdAndNotifyRole(int32_t value)
 {
     objects.RemoveIdAndNotify(static_cast<uint32_t>(value));
-    void *const roleObject = role;
-    void **const vtbl = *reinterpret_cast<void ***>(roleObject);
-    typedef void (CC_THISCALL *Slot31Fn)(void *self, void *building, int32_t value);
-    reinterpret_cast<Slot31Fn>(reinterpret_cast<uintptr_t>(vtbl[31]))(roleObject, this, value);
+    role->VirtualSlot31(this, value);
 }
 
 void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value)
@@ -1217,10 +1196,7 @@ int32_t CC_THISCALL S4R_CBuilding_RoleBaseStep(game::simulation::CBuilding *self
 /* 0x41EDB0 (thiscall, one argument: the event; ret 4; virtual slot 27, HandleEvent): virtual slot 23 of the role at +0x58 with (this, event); its result is returned */
 int32_t game::simulation::CBuilding::HandleEventInRole(const game::tasks::CEntityEvent *event)
 {
-    void *const roleObject = role;
-    void **const vtbl = *reinterpret_cast<void ***>(roleObject);
-    typedef int32_t (CC_THISCALL *Slot23Fn)(void *self, void *building, const void *event);
-    return reinterpret_cast<Slot23Fn>(reinterpret_cast<uintptr_t>(vtbl[23]))(roleObject, this, event);
+    return static_cast<int32_t>(role->HandleEvent(this, const_cast<game::tasks::CEntityEvent *>(event)));
 }
 
 int32_t CC_THISCALL S4R_CBuilding_HandleEventInRole(game::simulation::CBuilding *self, const game::tasks::CEntityEvent *event)

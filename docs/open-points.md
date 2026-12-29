@@ -504,7 +504,7 @@ Engine DLL candidates: `EcoDecisionPlanner` and `EcoSectorPlanner` (EconomyAI, s
 - **FindPath (0x518730), tile-id bound and runtime watch.** The static reading of the open-list count (frame slot `esp+0x4105C`) is done,
   but the runtime check is not. A tile id of 0x8000 would alias the candidate records (index `0x105C + 8 * tile`) and the count slot,
   if terrain ids reach 0x8000. Whether they do depends on the tileset size and is not checked. Settle with a cdb watch on the count slot
-  (s4-debug skill) and a tileset size check.
+  (s4-rebuild skill, debugging.md) and a tileset size check.
 - **Config variable thunks** (99 of the unhooked "portable" functions): these are static-initialiser glue of `config/configvars.inc`,
   covered by the `CONFIG_VAR` hooks. Their count is too high in the scan.
 - **Fifteenth and later waves: not reached by the tests.** Of the hooks that the save/load, seed and random map runs check, 0x478290 and

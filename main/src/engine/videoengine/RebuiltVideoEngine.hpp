@@ -1,8 +1,7 @@
 /*
  * RebuiltVideoEngine.hpp - engine::videoengine::RebuiltVideoEngine, the interface of VideoEngine.dll (image base 0x19400000,
- * engine/IVideoEngine.hpp is the game's view of it). The game allocates one byte for the object and the DLL keeps the real state
- * in a VideoPlayer at the global 0x19403010. The exports ignore `this` and work on that global; every member here has the
- * calling convention of its export (stdcall with `this` on the stack, except the constructor and operator=, which are thiscall).
+ * engine/IVideoEngine.hpp is the game's view of it). The game allocates one byte for the object and the engine keeps the real
+ * state in one VideoPlayer. The exports ignore `this` and work on that one.
  * The constructor (0x19401104) is ported (Construct): its SEH frame is the UnwindGuard below, whose only action is a delete
  * of the new block when the body is left by a throw.
  */
@@ -19,8 +18,10 @@ class RebuiltVideoEngine {
 public:
     uint8_t marker; /* +0x00: the one byte of the game's object, copied by operator= only */
 
-    /* g_pVideoPlayer (0x19403010): the open movie object, set by the constructor, cleared by the destructor */
-    static VideoPlayer *&Current() { return GAME_VAR(VideoPlayer *, 0x19403010); }
+    /* the open movie object (0x19403010 in the DLL), set by the constructor, cleared by the destructor */
+    static VideoPlayer *&Current() { return s_player; }
+    /* the game has no Miles driver when its sound engine is replaced: Bink then plays through DirectSound */
+    static void UseDirectSound() { s_directSound = true; }
 
     /* 0x194010FE (stdcall, no arguments): the interface version, 0x97 */
     static unsigned GetVideoInterfaceVersion();
@@ -53,6 +54,10 @@ public:
 
     /* 0x19401217 (thiscall, ret 4): operator=, copies the one byte of src and returns this */
     RebuiltVideoEngine *Assign(const RebuiltVideoEngine *src);
+
+private:
+    static inline VideoPlayer *s_player = nullptr;
+    static inline bool s_directSound = false;
 };
 
 static_assert(sizeof(RebuiltVideoEngine) == 1, "RebuiltVideoEngine is the game's one-byte object");

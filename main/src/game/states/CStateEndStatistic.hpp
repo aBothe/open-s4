@@ -57,9 +57,16 @@ public:
         static constexpr int values[8] = { 0xA5A, 0xA5B, 0xA5C, 0xA5D, 0xA5E, 0xA5F, 0xA60, 0xA61 };
         return values;
     }
-    static const int *ColorImage() { return reinterpret_cast<const int *>(0x005FE7E0u); }
-    static const int *TeamImage() { return reinterpret_cast<const int *>(0x005FE7FCu); }
-    static const int *RaceImage() { return reinterpret_cast<const int *>(0x005FE820u); }
+    /* 0x5FE7E0: the image ids of the colour, team and race values, one block (the team images start at word 7, the race
+       images at word 16) */
+    static constexpr int kValueImages[21] = {
+        0, 2, 4, 6, 8, 10, 12, 14,
+        115, 116, 117, 118, 119, 120, 121, 122,
+        33, 34, 32, 35, 38,
+    };
+    static const int *ColorImage() { return kValueImages; }
+    static const int *TeamImage() { return kValueImages + 7; }
+    static const int *RaceImage() { return kValueImages + 16; }
 
 
     static void *&Obj65D6D0() { return GAME_VAR(void *, 0x0065D6D0u); }

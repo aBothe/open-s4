@@ -22,9 +22,8 @@ namespace game::script {
 
 namespace {
 
-/* the range table of 23 entries (12 bytes each), 0x5F6D48 up to and including 0x5F6E50 */
-const uintptr_t kRangeTable = 0x005F6D48u;
-constexpr int kRangeCount = 23;
+/* the columns of the player slot table, with their ranges (CAIPlayerSlotTable::kColumnRanges) */
+constexpr int kRangeCount = game::ai::CAIPlayerSlotTable::kRowLength;
 /* the three tables: row stride 95 words, the owner's name at +0x14 */
 constexpr uintptr_t kRowStride = 95u * 4u;
 constexpr uintptr_t kOwnerNameOffset = 0x14u;
@@ -38,12 +37,6 @@ SLuaHolder *CurrentLuaHolder()
 uintptr_t SlotRow(int r)
 {
     return reinterpret_cast<uintptr_t>(game::ai::CAIPlayerSlotTable::Instance().slots[0].rows[r]);
-}
-
-/* the words of range entry i: [0] owner, [1] min, [2] max */
-const uint32_t *RangeEntry(int i)
-{
-    return reinterpret_cast<const uint32_t *>(kRangeTable + 12u * static_cast<uintptr_t>(i));
 }
 
 /* the name of an owner (0 when there is none) */
@@ -110,18 +103,14 @@ void CC_CDECL S4R_LuaSetNamedRangeRow(void)
     int32_t min = 0;
     int32_t max = 0;
     for (int i = 0; i < kRangeCount; ++i) {
-        const uint32_t *entry = RangeEntry(i);
-        if (entry[0] == 0) {
-            continue;
-        }
         const char *ownerName = OwnerName(&game::ai::CAIPlayerSlotTable::ColumnObject(i));
         if (ownerName == nullptr) {
             continue;
         }
         if (crt_stricmp(name, ownerName) == 0) {
             column = i;
-            min = static_cast<int32_t>(entry[1]);
-            max = static_cast<int32_t>(entry[2]);
+            min = game::ai::CAIPlayerSlotTable::kColumnRanges[i].min;
+            max = game::ai::CAIPlayerSlotTable::kColumnRanges[i].max;
             break;
         }
     }

@@ -4,6 +4,9 @@
  */
 #include "util/FloatPairFunctions.hpp"
 
+/* 0.0f (0x5C5168 of the original), read by the inline asm below */
+extern "C" __attribute__((used)) const uint32_t S4R_kFloatPairZero = 0x00000000u;
+
 /* 0x51BB20 (cdecl, two stack arguments; plain ret; returns eax). */
 __attribute__((naked)) int32_t S4R_FloatPairSignCode(float, float)
 {
@@ -14,7 +17,7 @@ __attribute__((naked)) int32_t S4R_FloatPairSignCode(float, float)
         "fld dword ptr [esp + 4]\n\t"            /* 0051bb28 */
         "fadd dword ptr [esp + 8]\n\t"           /* 0051bb2c */
         "fst dword ptr [esp + 4]\n\t"            /* 0051bb30 */
-        "fcomp dword ptr [0x5C5168]\n\t"         /* 0051bb34 */
+        "fcomp dword ptr [_S4R_kFloatPairZero]\n\t"         /* 0051bb34 */
         "fnstsw ax\n\t"                          /* 0051bb3a */
         "test ah, 1\n\t"                         /* 0051bb3c */
         "je .L_51bb48\n\t"                       /* 0051bb3f */
@@ -24,7 +27,7 @@ __attribute__((naked)) int32_t S4R_FloatPairSignCode(float, float)
         "xor edx, edx\n\t"                       /* 0051bb48 */
         ".L_51bb4a:\n\t"
         "fld dword ptr [esp + 4]\n\t"            /* 0051bb4a */
-        "fcomp dword ptr [0x5C5168]\n\t"         /* 0051bb4e */
+        "fcomp dword ptr [_S4R_kFloatPairZero]\n\t"         /* 0051bb4e */
         "fnstsw ax\n\t"                          /* 0051bb54 */
         "test ah, 0x40\n\t"                      /* 0051bb56 */
         "je .L_51bb62\n\t"                       /* 0051bb59 */
@@ -33,7 +36,7 @@ __attribute__((naked)) int32_t S4R_FloatPairSignCode(float, float)
         ".L_51bb62:\n\t"
         "xor ecx, ecx\n\t"                       /* 0051bb62 */
         ".L_51bb64:\n\t"
-        "fcom dword ptr [0x5C5168]\n\t"          /* 0051bb64 */
+        "fcom dword ptr [_S4R_kFloatPairZero]\n\t"          /* 0051bb64 */
         "fnstsw ax\n\t"                          /* 0051bb6a */
         "test ah, 1\n\t"                         /* 0051bb6c */
         "je .L_51bb78\n\t"                       /* 0051bb6f */

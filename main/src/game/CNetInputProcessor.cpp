@@ -35,6 +35,7 @@
 #include "game/CGroupMgr.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/objects/CastEntity.hpp"
+#include "game/objects/CVehicle.hpp"
 
 using game::simulation::CBuilding;
 using game::simulation::CObjectList;
@@ -124,7 +125,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             break;
         void *cast = RoleCast<game::roles::buildings::CBuildingSiteRole>(obj);
         if (cast != nullptr)
-            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(cast, 9))(cast);
+            static_cast<game::roles::buildings::CBuildingSiteRole *>(cast)->VirtualSlot9();
         break;
     }
     case engine::EvnEventType::kTradeDestination: { /* slot 4 */
@@ -177,7 +178,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
 #endif
         ObjectBase *obj = CObjectList::VehicleWithField14Bit2000000(wParam);
         if (obj != nullptr)
-            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(obj, 38))(obj);
+            static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot38();
         break;
     }
     case 0x1392: { /* slot 9 */

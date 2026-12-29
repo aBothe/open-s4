@@ -1,6 +1,6 @@
 /*
- * RebuiltVideoEngine.cpp - the exports of VideoEngine.dll (engine::videoengine::RebuiltVideoEngine). Port of the listing; the hook
- * thunks are in VideoEngineHooks.cpp.
+ * RebuiltVideoEngine.cpp - the exports of VideoEngine.dll (engine::videoengine::RebuiltVideoEngine), ported from the listing.
+ * The game calls them through engine/IVideoEngine.hpp; the DLL is not loaded.
  */
 #include "engine/videoengine/RebuiltVideoEngine.hpp"
 #include "engine/videoengine/VideoEngineImports.hpp"
@@ -19,7 +19,7 @@ void RebuiltVideoEngine::Destruct()
     VideoPlayer *player = Current();
     if (player != nullptr) {
         player->Close();
-        VideoEngineImports::Delete(player);
+        msvc6::OperatorDelete(player);
     }
     Current() = nullptr;
 }
@@ -36,7 +36,10 @@ bool RebuiltVideoEngine::Init(unsigned digitalDriver)
 /* 0x19401075 */
 void RebuiltVideoEngine::SetSoundDriver(unsigned driver)
 {
-    VideoEngineImports::BinkSetSoundSystem(VideoEngineImports::BinkOpenMilesAddress(), driver);
+    if (s_directSound)
+        VideoEngineImports::BinkSetSoundSystem(VideoEngineImports::BinkOpenDirectSoundAddress(), 0);
+    else
+        VideoEngineImports::BinkSetSoundSystem(VideoEngineImports::BinkOpenMilesAddress(), driver);
 }
 
 /* 0x19401191 */
@@ -83,8 +86,8 @@ RebuiltVideoEngine *RebuiltVideoEngine::Construct()
 {
     void *block = nullptr;
     VideoPlayer *player = nullptr;
-    msvc6::UnwindGuard onThrow([&] { VideoEngineImports::Delete(block); });
-    block = VideoEngineImports::New(8);
+    msvc6::UnwindGuard onThrow([&] { msvc6::OperatorDelete(block); });
+    block = msvc6::OperatorNew(8);
     if (block != nullptr)
         player = static_cast<VideoPlayer *>(block)->Construct();
     Current() = player;

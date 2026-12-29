@@ -14,7 +14,16 @@
 namespace game {
 namespace animals {
 
-#define KIND_NAMES   ((const char **)0x005F271Cu) /* name pointers, eight bytes apart (two dwords per entry) */
+namespace {
+/* 0x5F271C of the original */
+constexpr const char *kKindNames[18] = {
+    "ANIMAL_NO_ANIMAL", "ANIMAL_BOAR", "ANIMAL_DARKBUG", "ANIMAL_DARKBUGBIG",
+    "ANIMAL_DEERFE", "ANIMAL_DEERMA", "ANIMAL_FOX", "ANIMAL_CHICKEN",
+    "ANIMAL_JAGUAR", "ANIMAL_RABBIT", "ANIMAL_DOLPHIN", "ANIMAL_NESSY",
+    "ANIMAL_SHARK", "ANIMAL_WILDBEAR", "ANIMAL_WOLF", "ANIMAL_FISH",
+    "ANIMAL_RABBIT2", "ANIMAL_BULL",
+};
+}
 
 /* 0x415300 (stdcall, one argument) */
 AnimalKind *FindKind(int index)
@@ -46,7 +55,7 @@ const char *KindName(int index)
 {
     if ((unsigned)index >= 0x12)
         return "<INVALID>";
-    return KIND_NAMES[index * 2];
+    return kKindNames[index];
 }
 
 }

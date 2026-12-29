@@ -74,8 +74,7 @@ void CSimpleBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     SetType(obj);
     obj->RegisterForLogicUpdate(2);
     if (obj->HasFlag(ObjectFlags::Selected)) {
-        void **vt = *reinterpret_cast<void ***>(this);
-        ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, obj, 0);
+        VirtualSlot22(obj, 0);
     }
 }
 
@@ -216,7 +215,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         game::simulation::ObjectBase *candidate = game::simulation::CObjectList::Instance()[candidateId];
         const uint8_t *candidateEntry = SimpleEntryOf(SimpleRecordIndex(candidate->type, static_cast<uint32_t>(candidate->Race())));
         if (SimpleTeamOf(candidate->Player()) == SimpleTeamOf(obj->Player()) && candidate->FlagClass() != game::simulation::ObjectClass::Civilian) {
-            const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(candidate, 10))(candidate);
+            const int32_t slot10 = static_cast<int32_t>(candidate->HitPoints());
             if (slot10 < static_cast<int32_t>(candidateEntry[2])) {
                 const uint8_t *table2c4 = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
                 searchCooldown = 0;
@@ -260,7 +259,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
             continue;
         if (SimpleTeamOf(settler->Player()) != SimpleTeamOf(obj->Player()))
             continue;
-        const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(settler, 10))(settler);
+        const int32_t slot10 = static_cast<int32_t>(settler->HitPoints());
         if (slot10 >= static_cast<int32_t>(settlerEntry[2]))
             continue;
         /* the settler's role (the settler's pointer at +0x64) and its state byte (+0x04) */

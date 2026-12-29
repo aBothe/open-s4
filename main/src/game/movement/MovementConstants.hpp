@@ -1,18 +1,16 @@
 /* game/movement/MovementConstants.hpp - the constants that the walkers' scan files share (namespace game::movement).
-   The scan spiral is a table of 4-byte entries (dx one byte before the entry, dy at the entry, both signed). The scan loops
-   walk the entries with the address a from kSpiralScanBegin to kSpiralScanEnd (not included): 721 entries. The addresses
-   are the original's; the spiral comments that name 466 entries are older and wrong. */
+   The scans walk the first kSpiralScanCount steps of the spiral table (game::map::NeighbourStrides::RingSteps()): 721
+   entries; the spiral comments that name 466 entries are older and wrong. */
 #ifndef S4R_GAME_MOVEMENT_MOVEMENTCONSTANTS_HPP
 #define S4R_GAME_MOVEMENT_MOVEMENTCONSTANTS_HPP
 
-#include <stdint.h>
+#include "game/map/NeighbourStrides.hpp"
 
 namespace game {
 namespace movement {
 
-/* the scan spiral (0x005F8131 to 0x005F8C75), used by CWalking, CWalkingCatapult and CWalkingShip scans */
-static inline const uint32_t kSpiralScanBegin = 0x005F8131u;
-static inline const uint32_t kSpiralScanEnd = 0x005F8C75u;
+/* the steps of the scan spiral, used by CWalking, CWalkingCatapult and CWalkingShip scans */
+static constexpr int kSpiralScanCount = game::map::NeighbourStrides::kSpiralStepCount;
 
 } /* namespace movement */
 } /* namespace game */

@@ -39,10 +39,23 @@ public:
 
     /* the global class word itself (0x64FFF8; start-up stores it, StampValue() reads it) */
     static uint32_t &ClassWordGlobal() { return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::ecoSector); }
-    /* 0x64FFE0: the key table of KeyValueByte, KeyValueStep and ProcessKindFlags (a zero key ends a scan) */
-    static const SectorKeyEntry *KeyValueTable() { return reinterpret_cast<const SectorKeyEntry *>(0x0064FFE0u); }
-    /* 0x64FFB0: the key table of KeyedSectorByte and ProcessPendingKinds (five entries) */
-    static const SectorKeyEntry *KeyedSectorTable() { return reinterpret_cast<const SectorKeyEntry *>(0x0064FFB0u); }
+    /* the key table of KeyValueByte, KeyValueStep and ProcessKindFlags (a zero key ends a scan; 0x64FFE0 of the original) */
+    static constexpr SectorKeyEntry kKeyValues[3] = {
+        {3u, 0u},
+        {2u, 1u},
+        {0u, 4294967295u},
+    };
+    static const SectorKeyEntry *KeyValueTable() { return kKeyValues; }
+    /* the key table of KeyedSectorByte and ProcessPendingKinds (five entries; 0x64FFB0 of the original) */
+    static constexpr SectorKeyEntry kKeyedSectors[6] = {
+        {48u, 0u},
+        {49u, 1u},
+        {47u, 2u},
+        {46u, 3u},
+        {50u, 4u},
+        {0u, 4294967295u},
+    };
+    static const SectorKeyEntry *KeyedSectorTable() { return kKeyedSectors; }
     int  FirstId(int slot);              /* 0x49a7c0 */
     void Push(int slot, unsigned id);    /* 0x49a730: put object id at the front of the slot */
     /* 0x49A790 (thiscall, two arguments: the slot and the id; ret 8): Push(slot, id), then the word of the slot in the table at +0x24

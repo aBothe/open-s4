@@ -13,6 +13,7 @@
  */
 
 /* game/ai/taskforce/CAITaskForceSquad.cpp - the squad task force's counters and member removal */
+#include "game/map/NeighbourStrides.hpp"
 #include "game/objects/CastEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
@@ -381,16 +382,16 @@ void CAITaskForceEx::PostMemberPlacements(uint32_t flag)
     const uint32_t y = static_cast<uint32_t>(packed) >> 16;
     const uint32_t stride = static_cast<uint32_t>(game::map::CellStride());
     const uint32_t startValue = game::ai::MapCellRecordLow(game::map::CellIndex(stride * y + x));
-    const int8_t *ring = reinterpret_cast<const int8_t *>(0x005F8130u);
+    const auto *ring = game::map::NeighbourStrides::RingSteps();
 
     uint32_t k = 0;
     while (member != nullptr) {
         uint32_t cellX = 0;
         uint32_t cellY = 0;
         for (;;) {
-            /* the candidate: dx at 4k, dy at 4k + 1 (signed bytes), twice the offset; both coordinates must be on the map */
-            const uint32_t candX = x + 2u * static_cast<uint32_t>(static_cast<int32_t>(ring[4 * k]));
-            const uint32_t candY = y + 2u * static_cast<uint32_t>(static_cast<int32_t>(ring[4 * k + 1]));
+            /* the candidate: step k of the spiral, twice the offset; both coordinates must be on the map */
+            const uint32_t candX = x + 2u * static_cast<uint32_t>(static_cast<int32_t>(ring[k].dx));
+            const uint32_t candY = y + 2u * static_cast<uint32_t>(static_cast<int32_t>(ring[k].dy));
             if (candX < stride && candY < stride) {
                 if (game::ai::MapCellRecordLow(game::map::CellIndex(candY * stride + candX)) == startValue) {
                     cellX = candX;

@@ -165,9 +165,17 @@ bool CC_CDECL S4R_InitGfxEngine()
 }
 
 /* the messages when nothing works (English and German, in the game's data) */
-static const char *SwDirectXMessage() { return reinterpret_cast<const char *>(0x0065CF08u); } /* "Software 3D: The Settlers IV needs at least DirectX7.0 ..." */
+static const char *SwDirectXMessage()
+{
+    return "Software 3D: The Settlers IV needs at least DirectX7.0 for Windows 95/98/2000 or DirectX3.0 for Windows NT4.0\n"
+        "Software 3D: Die Siedler IV ben\366tigt mindestens DirectX7.0 unter Windows 95/98/2000 und DirectX3.0 unter Windows NT 4.0!";
+}
 static const char *SwErrorMessage() { return "Software 3D: Error initializing Graphic Interface!\nSoftware 3D: Fehler beim Starten der Grafikausgabe!"; } /* "Software 3D: Error initializing Graphic Interface! ..." */
-static const char *HwDirectXMessage() { return reinterpret_cast<const char *>(0x0065CDB4u); } /* "Hardware 3D: The Settlers IV needs at least DirectX7.0 ..." */
+static const char *HwDirectXMessage()
+{
+    return "Hardware 3D: The Settlers IV needs at least DirectX7.0 for Windows 95/98/2000 or DirectX3.0 for Windows NT4.0\n"
+        "Hardware 3D: Die Siedler IV ben\366tigt mindestens DirectX7.0 unter Windows 95/98/2000 und DirectX3.0 unter Windows NT 4.0!";
+}
 static const char *HwErrorMessage() { return "Hardware 3D: Error initializing Graphic Interface!\nHardware 3D: Fehler beim Starten der Grafikausgabe!"; } /* "Hardware 3D: Error initializing Graphic Interface! ..." */
 
 /* error codes 1..4 and 6 of InitEngine mean "DirectX missing" */

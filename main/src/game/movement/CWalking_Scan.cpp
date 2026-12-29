@@ -217,10 +217,10 @@ int CWalkingBase::Scan(game::map::MapPosition pos, int b)
     /* 0x524897: no target yet: search the spiral for a cell with the same record value and flags below 7 */
     if (this->scanTargetValue < 0) {
         bool found = false;
-        for (uint32_t a = kSpiralScanBegin; a < kSpiralScanEnd; a += 4) {   /* 0x5248B3 */
-            const int8_t *p = (const int8_t *)(uintptr_t)a;
-            int ny = (int)p[0] + y0;
-            int nx = (int)p[-1] + x0;
+        for (int i = 0; i < kSpiralScanCount; ++i) {                      /* 0x5248B3 */
+            const auto &step = game::map::NeighbourStrides::RingSteps()[i];
+            int ny = (int)step.dy + y0;
+            int nx = (int)step.dx + x0;
             if ((unsigned)ny >= (unsigned)W || (unsigned)nx >= (unsigned)W)
                 continue;
             int c = ny * W + nx;

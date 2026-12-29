@@ -54,6 +54,10 @@
 #include "game/objects/CPile.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
+#include "game/roles/IBuildingRole.hpp"
+#include "game/objects/CVehicle.hpp"
+#include "game/CEffects.hpp"
+#include "CFutureEvents.hpp"
 
 /* the pointer at 0x65FE28 in the original holds the address of the CAIShaman object */
 void *game::roles::settlers::CShamanRole::Manager()
@@ -165,12 +169,10 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
             int tag = 0;
             bool manager = true;
             if (obj != nullptr && static_cast<uint8_t>(obj->kind) == 0x10) {
-                void **ovt = *reinterpret_cast<void ***>(obj);
-                int state = reinterpret_cast<int (CC_THISCALL *)(void *)>(ovt[15])(obj);
+                const int state = static_cast<int>(obj->EntitySlot15());
                 bool known = state == 7;
                 if (!known) {
-                    ovt = *reinterpret_cast<void ***>(obj);
-                    known = reinterpret_cast<int (CC_THISCALL *)(void *)>(ovt[15])(obj) == 0x14;
+                    known = static_cast<int>(obj->EntitySlot15()) == 0x14;
                 }
                 if (known) {
                     uint8_t pileAmount = static_cast<game::simulation::CPile *>(obj)->amountByte;
@@ -182,9 +184,8 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
                 }
             }
             if (manager) {
-                void *mgr = CShamanRole::Manager();
-                void **mvtbl = *reinterpret_cast<void ***>(mgr);
-                int managerResult = reinterpret_cast<int (CC_THISCALL *)(void *, int *, int *, int)>(mvtbl[3])(mgr, &y, &y, 2);
+                const int managerResult = static_cast<int>(static_cast<game::ai::darktribe::CAIShaman *>(CShamanRole::Manager())
+                    ->FindNearby(&y, &y, 2)); /* slot 3 */
                 if (managerResult == 0) {
                     proceed = false;
                     tag = 0;
@@ -510,14 +511,10 @@ void game::roles::ISettlerRole::StepTarget(game::simulation::ObjectBase *settler
 
     MovingOf(settler).stepRemaining = 0;
     frames = 1;
-    void *walker = MovingOf(settler).walker;
-    void **walkerVtbl = *reinterpret_cast<void ***>(walker);
-    reinterpret_cast<void (CC_THISCALL *)(void *, int, int)>(walkerVtbl[2])(walker, -1, 0);
+    MovingOf(settler).walker->SetPosition(game::map::MapPosition(-1), 0);
 
-    walker = MovingOf(settler).walker;
-    walkerVtbl = *reinterpret_cast<void ***>(walker);
     const int pos = static_cast<int>(MovingOf(settler).pos);
-    const int result = reinterpret_cast<int (CC_THISCALL *)(void *, int)>(walkerVtbl[3])(walker, pos);
+    const int result = MovingOf(settler).walker->Walk(game::map::MapPosition(pos));
 
     const uint8_t low = static_cast<uint8_t>(MovingOf(settler).GoalValue(static_cast<uint32_t>(result))); /* 0x454590 */
     goalFlags = static_cast<int8_t>(low);
@@ -627,14 +624,11 @@ void game::roles::settlers::CSoldierRole::TakeJob(game::simulation::ObjectBase *
         switch (static_cast<uint8_t>(object->kind)) {
         case 2:
         case 4: {
-            void **objVtbl = *reinterpret_cast<void ***>(object);
-            reinterpret_cast<void (CC_THISCALL *)(void *, int)>(objVtbl[32])(object, settler->id);
+            static_cast<game::simulation::CVehicle *>(object)->VirtualSlot32(settler->id);
             break;
         }
         case 8: {
-            void *sub = static_cast<game::simulation::CBuilding *>(object)->role;
-            void **subVtbl = *reinterpret_cast<void ***>(sub);
-            reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(subVtbl[19])(sub, object, settler->id);
+            static_cast<game::simulation::CBuilding *>(object)->role->VirtualSlot19(object, settler->id);
             break;
         }
         case 64: {
@@ -855,17 +849,15 @@ uint32_t game::roles::settlers::CShamanRole::SecondarySlot3(game::simulation::Ob
     if (object == nullptr || object->HasFlag(game::simulation::ObjectFlags::OutOfAction))
         return eaxAfterGoal;
 
-    void *logic = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x20);
     const uint32_t packed = (static_cast<uint32_t>(goalFlyingId) << 16) | targetId;
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))VFUNC(logic, 3))(
-        logic, 8u, 5u, static_cast<uint32_t>(settler->id), packed, targetSerial);
+    game::simulation::CLogic::Current()->futureEvents->Schedule(static_cast<FutureEventKind>(8), 5,
+        static_cast<uint32_t>(settler->id), packed, targetSerial);
 
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&object->pos);
     const uint32_t x = pos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(pos) >> 16;
-    void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, int32_t, uint32_t, uint32_t, uint32_t))VFUNC(sender, 4))(
-        sender, 0x4Cu, 0x54u, x, y, 5u, 0u, 1u);
+    return static_cast<uint32_t>(game::simulation::CLogic::Current()->effects->PlaceResourceEntry(0x4C, 0x54,
+        static_cast<int32_t>(x), y, 5, 0, 1));
 }
 
 CC_THISCALL uint32_t S4R_CShamanRole_SecondarySlot3(void *sub, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t unused)

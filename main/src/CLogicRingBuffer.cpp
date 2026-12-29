@@ -9,9 +9,7 @@
 #include "CRingBuffer_CEvn_Logic.hpp"
 #include "BBSupportImports.h"
 #include "io/stream/CMemStream.hpp"
-
-/* slot 1 of CEvn_Logic (EventEngine.dll; stdcall, this and the stream) */
-typedef void (CC_STDCALL *EntryFn)(void *, void *);
+#include "io/ISaveChunkObject.hpp"
 
 /* 0x4E4B20 (stdcall, two stack arguments (the secondary this, the stream); ret 8; secondary vtable 0x5DC3F0 slot 1). See the
    header. The original keeps the eax of the last slot 5 call as its return; this port returns that call's eax as well. */
@@ -27,7 +25,7 @@ uint32_t CLogicRingBuffer::DrainSaved(void *stream)
     SaveHead();
     while (SavedHeadIsNotTail()) {
         void *const entry = TakeSavedEntry();
-        reinterpret_cast<EntryFn>(VFUNC(entry, 1))(entry, stream);
+        static_cast<io::ISaveChunkObject *>(entry)->Save(*reinterpret_cast<io::stream::CMemStream *>(stream));
     }
     return 0; /* the last SavedHeadIsNotTail answered false */
 }

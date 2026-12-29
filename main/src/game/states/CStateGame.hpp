@@ -112,8 +112,9 @@ public:
     int     &ViewX() { return *(int *)((char *)this + 0x34); }
     int     &ViewY() { return *(int *)((char *)this + 0x38); }
     int     &Zoom() { return *(int *)((char *)this + 0x3C); }
-    /* the float at 0x5D8FA8: the scale of ZoomScale (about 1 / 38000) */
-    static const float &ZoomScaleFactor() { return GAME_VAR(const float, 0x005D8FA8u); }
+    /* the scale of ZoomScale (about 1 / 38000; 0x5D8FA8 of the original) */
+    static constexpr float kZoomScaleFactor = 0x1.b9611a0000000p-16f;
+    static const float &ZoomScaleFactor() { return kZoomScaleFactor; }
     /* 0x4C60E0 (thiscall, no arguments; ret 0; the value is returned in st(0), so a double here): (uint32)(Zoom - 0xE0000) times
        the float of ZoomScaleFactor, computed in double, which holds the original's 80-bit product exactly in this range.
        CSoundManager::CalcVolume adds 20 to it and truncates. */

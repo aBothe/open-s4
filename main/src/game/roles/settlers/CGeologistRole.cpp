@@ -37,6 +37,8 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/CGroupMgr.hpp"
+#include "game/objects/CVehicle.hpp"
+#include "game/CEffects.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
@@ -439,9 +441,8 @@ void CGeologistRole::ReportDeposits(game::simulation::ObjectBase *settler)
     const int32_t sy = static_cast<int32_t>(packed) >> 16;
 
     if (level == 2) {
-        void *sender = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))VFUNC(sender, 4))(
-            sender, 0, 0x26, sx, sy, 0, 0, 0);
+        game::simulation::CLogic::Current()->effects->PlaceResourceEntry(
+            0, 0x26, sx, sy, 0, 0, 0);
     }
 
     int32_t count = 0;
@@ -558,7 +559,7 @@ void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
 
     case 24: { /* 0x44D100: the target object's slot 32 with the settler's id */
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        ((void (CC_THISCALL *)(void *, int))VFUNC(target, 32))(target, settler->id);
+        static_cast<game::simulation::CVehicle *>(target)->VirtualSlot32(settler->id);
         return;
     }
 
@@ -633,7 +634,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
 
     case 24: { /* 0x44D2DD: the target object's slot 35 decides; the goal of the object, the removal and the AI call */
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
-        const int result = ((int (CC_THISCALL *)(void *, int, unsigned))VFUNC(target, 35))(target, 1, settler->id);
+        const int result = static_cast<int>(static_cast<game::simulation::CVehicle *>(target)->VirtualSlot35(1, settler->id));
         if (result != 0 && target->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25)) {
             uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
             SetTarget(settler, result);
@@ -641,7 +642,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
             game::roles::GoalTable::Send(settler, kind, word);
             if (settler->Player() == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer()))
                 game::CInputProcessor::Instance().RemoveId(settler->id);
-            ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, settler->id);
+            static_cast<game::simulation::CVehicle *>(target)->VirtualAppendOwnIdNode(settler->id);
             settler->flags = settler->flags & ~(ObjectFlags::SettlerGoal | ObjectFlags::Selected);
             ::CGroupMgr::Current()->CallProcessTable(settler->id);
             game::ai::CAIMain::Current()->CallEvent(0x12, settler->Player(), settler->id, targetId);

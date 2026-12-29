@@ -26,9 +26,13 @@ namespace game::script {
 namespace {
 
 /* the stream's virtual slots (stdcall, the object first) */
-void WriteDwordSlot(void *s, int slot, unsigned v)
+void WriteDword(void *s, unsigned v)
 {
-    ((void (CC_STDCALL *)(void *, unsigned))VFUNC(s, slot))(s, v);
+    reinterpret_cast<io::stream::CMemStream *>(s)->WriteDword(v);
+}
+void WriteTag(void *s, unsigned v)
+{
+    reinterpret_cast<io::stream::CMemStream *>(s)->WriteTag(v);
 }
 void ReadDwordExpect(void *s, unsigned v)
 {
@@ -117,9 +121,9 @@ void SScriptHandlers::Load(void *s)
 /* 0x47d700 (ret 4): one handler list to the stream */
 void SScriptHandlers::Save(void *s)
 {
-    WriteDwordSlot(s, 6, kListMarker);
-    WriteDwordSlot(s, 5, 0x40);
-    WriteDwordSlot(s, 5, (unsigned)count);
+    WriteTag(s, kListMarker);
+    WriteDword(s, 0x40);
+    WriteDword(s, (unsigned)count);
     WriteBytes(s, ids, 0x40);
 }
 
@@ -147,16 +151,16 @@ void CGameScriptManager::LoadBody(void *s)
 /* 0x47eaf0 (ret 4): the state, the same layout as LoadBody */
 void CGameScriptManager::SaveBody(void *s)
 {
-    WriteDwordSlot(s, 6, kBodyStart);
+    WriteTag(s, kBodyStart);
     double vars[9];
     GetVars(vars, 9);
-    WriteDwordSlot(s, 5, 9);
+    WriteDword(s, 9);
     WriteBytes(s, vars, 0x48);
-    WriteDwordSlot(s, 6, kLists);
-    WriteDwordSlot(s, 5, 0x17);
+    WriteTag(s, kLists);
+    WriteDword(s, 0x17);
     for (int i = 0; i < 0x17; i++)
         handlers[i].Save(s);
-    WriteDwordSlot(s, 6, kBodyEnd);
+    WriteTag(s, kBodyEnd);
 }
 
 /* 0x47eb70 (ret 8, vtable slot 0): the script chunk from the stream: the text (kept as the buffer, not run here),
@@ -180,13 +184,13 @@ void CC_STDCALL CGameScriptManager::LoadChunk(void *s)
 /* 0x47ebe0 (ret 8, vtable slot 1): the script chunk to the stream */
 void CC_STDCALL CGameScriptManager::SaveChunk(void *s)
 {
-    WriteDwordSlot(s, 6, kChunkStart);
-    WriteDwordSlot(s, 5, bufferSize);
+    WriteTag(s, kChunkStart);
+    WriteDword(s, bufferSize);
     if (bufferSize)
         WriteBytes(s, buffer, bufferSize);
-    WriteDwordSlot(s, 6, kPartA);
+    WriteTag(s, kPartA);
     SaveBody(s);
-    WriteDwordSlot(s, 6, kPartB);
+    WriteTag(s, kPartB);
 }
 
 }

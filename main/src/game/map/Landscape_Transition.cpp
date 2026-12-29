@@ -18,7 +18,15 @@ namespace {
 using engine::CellKind;
 
 /* the addresses of the spread (S4_Main.exe image) */
-const uint32_t kSpreadValueTableAddress = 0x00650144u;   /* int32 per level + 5 * transition: the value of SetCellKindAndTile */
+/* the value of SetCellKindAndTile per level + 5 * transition (0x650144 of the original) */
+constexpr int32_t kSpreadValues[30] = {
+    128, 129, 35, 32, 0,
+    80, 81, 21, 16, 0,
+    64, 65, 20, 16, 0,
+    16, 20, 65, 64, 0,
+    0, 0, 0, 0, 0,
+    16, 23, 145, 144, 0,
+};
 const uint32_t kNeighbourCount = 6u;
 const int32_t kScanLevel = 3;                            /* the level at which the offset scan runs */
 const int32_t kLowestSpreadLevel = 1;
@@ -99,7 +107,7 @@ int32_t Landscape::SpreadTransition(int32_t x, int32_t y, int32_t level, int32_t
         game::GoalFinder::Current()->CallSlot4(x, y, 1);
     } else {
         const uint32_t valueIndex = static_cast<uint32_t>(level) + 5u * static_cast<uint32_t>(transition);
-        const int32_t value = *reinterpret_cast<const int32_t *>(kSpreadValueTableAddress + 4u * valueIndex);
+        const int32_t value = kSpreadValues[valueIndex];
         game::roles::buildings::CBuildingSiteRole::SetCellKindAndTile(x, y, value);
         game::simulation::CDecoObjects::Instance().RemoveCellObject(x, y, 0u);
         engine::IGfxEngine::Current()->UpdateWorldPosition(x, y);

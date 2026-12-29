@@ -127,7 +127,7 @@ public:
        (0x5B2158) guards only the local object; it has no catch block and is not reproduced. */
     void Slot6(game::simulation::ObjectBase *obj);
 
-    /* one record of the step's table (slot 3): 10 per race, at 0x627B48 + 240 * race (the race is the low nibble of the
+    /* one record of the step's table (slot 3): 10 per race, kStepEntries[race] (the race is the low nibble of the
        object's byte +0x20), 24 bytes each. The step reads only the first four dwords. */
     struct StepEntry {
         int32_t kind;        /* +0x00: the kind; the key of the pairs table (StepKindSlot) and the argument of 0x41D5A0 and 0x41D610 */
@@ -136,6 +136,40 @@ public:
         int32_t gold;        /* +0x0C: the amount of the third pile (the free count of the slot-14 pile must not be below it) */
         int32_t reserved10;  /* +0x10: not read by the step */
         int32_t reserved14;  /* +0x14: not read by the step */
+    };
+
+    /* the records of each race (0x627B48 of the original) */
+    static constexpr StepEntry kStepEntries[5][10] = {
+        {
+            {32, 8, 0, 0, 14, 0}, {29, 34, 0, 0, 14, 0}, {35, 34, 0, 0, 14, 0},
+            {33, 8, 0, 1, 28, 0}, {30, 34, 0, 1, 28, 0}, {36, 34, 0, 1, 28, 0},
+            {34, 8, 0, 2, 48, 0}, {31, 34, 0, 2, 42, 0}, {37, 34, 0, 2, 42, 0},
+            {44, 34, 3, 3, 56, 0},
+        },
+        {
+            {32, 8, 0, 0, 14, 0}, {29, 34, 0, 0, 14, 0}, {38, 5, 0, 0, 14, 0},
+            {33, 8, 0, 1, 28, 0}, {30, 34, 0, 1, 28, 0}, {39, 5, 0, 1, 28, 0},
+            {34, 8, 0, 2, 48, 0}, {31, 34, 0, 2, 42, 0}, {40, 5, 0, 2, 42, 0},
+            {44, 34, 3, 3, 56, 0},
+        },
+        {
+            {32, 8, 0, 0, 14, 0}, {29, 34, 0, 0, 14, 0}, {41, 6, 0, 0, 14, 0},
+            {33, 8, 0, 1, 28, 0}, {30, 34, 0, 1, 28, 0}, {42, 6, 0, 1, 28, 0},
+            {34, 8, 0, 2, 48, 0}, {31, 34, 0, 2, 42, 0}, {43, 6, 0, 2, 42, 0},
+            {44, 34, 3, 3, 56, 0},
+        },
+        {
+            {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0},
+        },
+        {
+            {32, 8, 0, 0, 14, 0}, {29, 34, 0, 0, 14, 0}, {61, 38, 0, 0, 14, 0},
+            {33, 8, 0, 1, 28, 0}, {30, 34, 0, 1, 28, 0}, {62, 38, 0, 1, 28, 0},
+            {34, 8, 0, 2, 48, 0}, {31, 34, 0, 2, 42, 0}, {63, 38, 0, 2, 42, 0},
+            {44, 34, 3, 3, 56, 0},
+        },
     };
 
     /* 0x41DB60 (thiscall, one argument: the object; ret 4): virtual slot 3, the step of the barrack. With the flag 0x200 the

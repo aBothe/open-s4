@@ -43,10 +43,12 @@ namespace {
 
 /* the neighbour offsets of the ring scan (dx, dy bytes, four bytes per pair) at 0x66E6EC */
 inline const int8_t *NeighbourOffsetTable() { return ::game::CellOffsetTable::Spiral(); }
-/* the dword table of the ratio entries (indexed by 7 - q) at 0x62C1F0 */
-inline uint32_t &RatioTableEntryAt(uint32_t index) { return *reinterpret_cast<uint32_t *>(0x62C1F0u + 4u * index); }
-/* the level table of the Viking and the other races (indexed by 4 - q) at 0x62C1DC */
-inline uint32_t &LevelTableFirstEntry() { return *reinterpret_cast<uint32_t *>(0x62C1DCu); }
+/* the ratio entries (indexed by 7 - q; 0x62C1F0 of the original) */
+constexpr uint32_t kRatioTable[8] = {65, 66, 67, 68, 69, 70, 71, 72};
+inline uint32_t RatioTableEntryAt(uint32_t index) { return kRatioTable[index]; }
+/* the level table of the Viking and the other races (indexed by 4 - q; 0x62C1DC of the original) */
+constexpr uint32_t kLevelTable[5] = {60, 61, 62, 63, 64};
+inline uint32_t LevelTableFirstEntry() { return kLevelTable[0]; }
 /* the byte global at 0x732BB0 added to the health step (its name is not known) */
 inline const uint8_t &HealthStepByte() { return reinterpret_cast<const uint8_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Vehicle_WheelerRepairRate)); }
 /* the dword global at 0x5CB7F8 read by Slot36 (its name is not known) */
@@ -382,11 +384,11 @@ CC_THISCALL uint32_t S4R_CCatapult_RatioTableEntry(game::simulation::CCatapult *
     return result;
 }
 
-/* Entry 4 - q of the table at base (q <= 4), else entry 0: the common end of 0x4639F0. */
-static uint32_t LevelTablePick(uint32_t base, uint32_t quantizedLevel)
+/* Entry 4 - q of the level table (q <= 4), else entry 0: the common end of 0x4639F0. */
+static uint32_t LevelTablePick(uint32_t quantizedLevel)
 {
     const uint32_t tableIndex = (quantizedLevel <= 4u) ? 4u - quantizedLevel : 0u;
-    return *reinterpret_cast<uint32_t *>(base + 4u * tableIndex);
+    return game::simulation::kLevelTable[tableIndex];
 }
 
 /* 0x4639F0 (thiscall, no arguments; ret 0): see CCatapult.hpp. */
@@ -410,11 +412,11 @@ uint32_t game::simulation::CCatapult::LevelTableEntry()
         if (mana > cap) {
             mana = cap;
         }
-        return LevelTablePick(0x62C1DCu, (mana * 4u) / cap);
+        return LevelTablePick((mana * 4u) / cap);
     }
     const uint32_t ammo = ammoCount;
     const uint32_t capacity = typeRecord->ammoCapacity54;
-    return LevelTablePick(0x62C1DCu, (ammo * 4u) / capacity);
+    return LevelTablePick((ammo * 4u) / capacity);
 }
 
 CC_THISCALL uint32_t S4R_CCatapult_LevelTableEntry(game::simulation::CCatapult *self)

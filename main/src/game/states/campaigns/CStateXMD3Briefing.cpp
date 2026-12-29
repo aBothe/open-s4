@@ -78,8 +78,13 @@ using msvc6::MsvcWString;
 #define XMD3B_CAMPAIGN_LAST      0x18
 
 /* the text ids of the Mission CD 3 campaigns: for each campaign four fields (subtitle, text, picture text, title), 4 missions.
-   Field f of campaign k: 0x6535EC + 0x40 * k + 0x10 * f, one id per mission. */
-#define XMD3B_TEXT_TABLE(k, f) ((const int *)(0x006535ECu + 0x40 * (k) + 0x10 * (f)))
+   XMD3B_TEXT_TABLE[campaign k][field f], one id per mission (0x6535EC of the original). */
+static const int XMD3B_TEXT_TABLE[4][4][4] = {
+    {{3786, 3787, 3788, 3789}, {3790, 3791, 3792, 3793}, {3794, 3795, 3796, 3797}, {3798, 3799, 3800, 3801}},
+    {{3819, 3820, 3821, 3822}, {3824, 3825, 3826, 3827}, {3828, 3829, 3830, 3831}, {3832, 3833, 3834, 3835}},
+    {{3755, 3756, 3757, 3758}, {3773, 3774, 3775, 3776}, {3777, 3778, 3779, 3780}, {3781, 3782, 3783, 3784}},
+    {{3802, 3803, 3804, 3805}, {3806, 3807, 3808, 3809}, {3810, 3811, 3812, 3813}, {3814, 3815, 3816, 3817}},
+};
 
 /* 0x4DE3A0: the state factory (cdecl, one parameter) */
 CGameState *CC_CDECL CStateXMD3Briefing::Create(int param) { return new CStateXMD3Briefing(param); }
@@ -228,10 +233,10 @@ void CC_CDECL CStateXMD3Briefing::SetTexts(int campaign, int mission)
         return;
     const int k = campaign - XMD3B_CAMPAIGN_FIRST;
     resources::CTextManager *texts = resources::CTextManager::Current();
-    ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 0)[mission]));
-    ::game::states::campaigns::CStateBriefing::BodyText().Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 1)[mission]));
-    ::game::states::campaigns::CStateBriefing::PictureText().Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 2)[mission]));
-    ::game::states::campaigns::CStateBriefing::TitleText().Assign(texts->GetText(XMD3B_TEXT_TABLE(k, 3)[mission]));
+    ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(texts->GetText(XMD3B_TEXT_TABLE[k][0][mission]));
+    ::game::states::campaigns::CStateBriefing::BodyText().Assign(texts->GetText(XMD3B_TEXT_TABLE[k][1][mission]));
+    ::game::states::campaigns::CStateBriefing::PictureText().Assign(texts->GetText(XMD3B_TEXT_TABLE[k][2][mission]));
+    ::game::states::campaigns::CStateBriefing::TitleText().Assign(texts->GetText(XMD3B_TEXT_TABLE[k][3][mission]));
 }
 
 /* 0x549790: the dialog's open handler: the label, the title, the subtitle and the hidden picture controls, the scroller text.

@@ -107,7 +107,7 @@ public:
     {
         S4R_COUNT_WRAPPER(MovingEntity_ClearEvents);
         if (S4R_WRAPPER_VIRTUAL(MovingEntity_ClearEvents))
-            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 26))(this);
+            DiscardEvents(); /* slot 26 */
         else
             ClearEvents();
     }

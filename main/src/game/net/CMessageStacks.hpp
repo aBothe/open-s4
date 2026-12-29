@@ -16,8 +16,8 @@ struct CEvn_Logic;
 
 namespace game::net {
 struct CMessageStacks {
-    /* 0x0066480C: the mask of the players that take part in the sync check (signed dword) */
-    static int32_t &SyncPlayerMask() { return GAME_VAR(int32_t, 0x0066480Cu); }
+    /* the mask of the players that take part in the sync check (signed dword, 1; 0x0066480C of the original, never written) */
+    static int32_t &SyncPlayerMask() { static int32_t mask = 1; return mask; }
     /* +0x00: the vtable pointer, the compiler's (RTTI name CMsgStacks; slot 0 is the deleting destructor) */
     uint8_t         ready04;        /* +0x04: the result of 0x57DDE0 (the stacks are made), stored by Construct */
     char            pad05[3];

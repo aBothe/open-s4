@@ -31,6 +31,8 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "lua/LuaCore.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "game/roles/ISettlerRole.hpp"
 
 namespace game::script {
 
@@ -51,13 +53,13 @@ uint32_t WalkEndOfKind(uint32_t kind)
 /* virtual slot 6 of an object (the settler's AddHealthCapped, 0x4547B0): returns the value the slot returns (the health) */
 uint32_t CallAddHealthCapped(game::simulation::ObjectBase *obj, int32_t amount)
 {
-    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int32_t)>(VFUNC(obj, 6))(obj, amount);
+    return obj->ApplyHealing(amount);
 }
 
 /* virtual slot 17 of the settler's role (ISelectableSettlerRole::AdjustForGoal, 0x452DF0); the result is not read */
-void CallRoleSlot17(void *role, int32_t value)
+void CallRoleSlot17(game::roles::ISettlerRole *role, int32_t value)
 {
-    (void)reinterpret_cast<int (CC_THISCALL *)(void *, int32_t)>(VFUNC(role, 17))(role, value);
+    (void)role->VirtualAdjustValue(value);
 }
 
 /* cur - target with the wrap-around of the original's sub */
@@ -142,7 +144,7 @@ void CC_CDECL S4R_LuaSetHealthInArea(void)
 
         const int32_t cur = static_cast<int32_t>(CallAddHealthCapped(obj, 0));
         if (target < cur) {
-            void *role = static_cast<game::simulation::CSettler *>(obj)->role;
+            game::roles::ISettlerRole *const role = static_cast<game::simulation::CSettler *>(obj)->role;
             CallRoleSlot17(role, Difference(cur, target));
         } else {
             (void)CallAddHealthCapped(obj, Difference(cur, target));

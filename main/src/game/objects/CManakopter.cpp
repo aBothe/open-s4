@@ -166,12 +166,7 @@ game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_ConstructForLoad(game
 namespace game::simulation {
 
 /* the event sender: the object at +0x24 of the CLogic at 0xA32A28 (the event manager; CVehicle.cpp uses the same offset) */
-static void *EventSender()
-{
-    return *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(CLogic::Current()) + 0x24);
-}
-
-/* the same object as EventSender, typed: the effects of the event manager (CLogic +0x24) */
+/* the effects of the event manager (CLogic +0x24) */
 static game::CEffects *EventEffects()
 {
     return CLogic::Current()->effects;
@@ -342,8 +337,6 @@ static const uint8_t &ManakopterHealthByteGlobal() { return reinterpret_cast<con
    The locals x and y are the slot-13 outputs; the sound block at the end reads them, so the step uses nx and ny. */
 void CManakopter::Slot25()
 {
-    using SlotTwentyOneFn = void(CC_THISCALL *)(void *, uint32_t, float, float);
-    using SlotTwentyThreeFn = bool(CC_THISCALL *)(void *, uint32_t);
 
     if (HasFlag(ObjectFlags::OutOfAction))
         return;
@@ -373,10 +366,12 @@ void CManakopter::Slot25()
             spriteOffsetY += 5;
             const float spriteOffsetXFloat = static_cast<float>(spriteOffsetX);
             const float spriteOffsetYFloat = static_cast<float>(spriteOffsetY);
-            void *sender = EventSender();
-            reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, spriteOffsetXFloat, spriteOffsetYFloat);
-            sender = EventSender();
-            reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, spriteOffsetXFloat, spriteOffsetYFloat);
+            game::CEffects *sender = EventEffects();
+            sender->SetPartnerPair(eventValue74, __builtin_bit_cast(int32_t, spriteOffsetXFloat),
+                __builtin_bit_cast(int32_t, spriteOffsetYFloat)); /* slot 21: the floats go by their bits */
+            sender = EventEffects();
+            sender->SetPartnerPair(eventValue70, __builtin_bit_cast(int32_t, spriteOffsetXFloat),
+                __builtin_bit_cast(int32_t, spriteOffsetYFloat)); /* slot 21: the floats go by their bits */
             RegisterForLogicUpdate(1);
             flags = static_cast<uint16_t>(flags & ~0x0001u);
             goto afterSteps;
@@ -404,10 +399,12 @@ void CManakopter::Slot25()
         spriteOffsetY -= 5;
         const float spriteOffsetXFloat = static_cast<float>(spriteOffsetX);
         const float spriteOffsetYFloat = static_cast<float>(spriteOffsetY);
-        void *sender = EventSender();
-        reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue74, spriteOffsetXFloat, spriteOffsetYFloat);
-        sender = EventSender();
-        reinterpret_cast<SlotTwentyOneFn>(VFUNC(sender, 21))(sender, eventValue70, spriteOffsetXFloat, spriteOffsetYFloat);
+        game::CEffects *sender = EventEffects();
+        sender->SetPartnerPair(eventValue74, __builtin_bit_cast(int32_t, spriteOffsetXFloat),
+            __builtin_bit_cast(int32_t, spriteOffsetYFloat)); /* slot 21: the floats go by their bits */
+        sender = EventEffects();
+        sender->SetPartnerPair(eventValue70, __builtin_bit_cast(int32_t, spriteOffsetXFloat),
+            __builtin_bit_cast(int32_t, spriteOffsetYFloat)); /* slot 21: the floats go by their bits */
         RegisterForLogicUpdate(1);
         goto afterSteps;
     }
@@ -432,8 +429,7 @@ void CManakopter::Slot25()
 
 afterSteps:
     /* the sender's slot 23 answers whether the step is done; the sounds follow */
-    void *sender = EventSender();
-    const bool busy = reinterpret_cast<SlotTwentyThreeFn>(VFUNC(sender, 23))(sender, eventValue70);
+    const bool busy = EventEffects()->TakePartnerFlag(eventValue70) != 0; /* slot 23 */
     auto *sound = resources::CSoundManager::Current();
 
     if (!busy)

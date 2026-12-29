@@ -34,6 +34,8 @@
 #include "game/objects/CPile.hpp"
 #include "msvc6_stream.h"
 #include "game/simulation/CLogic.hpp"
+#include "game/roles/IBuildingRole.hpp"
+#include "game/CEffects.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -378,7 +380,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
         const int settlerPos = static_cast<int>(settler->pos);
         MovingOf(settler).heading = game::map::HexDirection((target & 0xFFFF) - (settlerPos & 0xFFFF), (target >> 16) - (settlerPos >> 16));
         game::simulation::ObjectBase *obj = CObjectList::Instance()[taskObjectId];
-        byte2C = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
+        byte2C = static_cast<uint8_t>(obj->EntitySlot15());
         if (byte2C == 0) {
             ReleaseTarget(settler);
             return;
@@ -400,7 +402,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
         }
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
-        const int pileIndex = ((int (CC_THISCALL *)(void *, int))VFUNC(role, 14))(role, byte2C);
+        const int pileIndex = static_cast<int>(static_cast<game::roles::IBuildingRole *>(role)->VirtualSlot14(byte2C));
         game::simulation::ObjectBase *pile = CObjectList::Instance()[static_cast<unsigned>(pileIndex)];
         static_cast<game::simulation::CPile *>(pile)->AddAmount(1);
         settler->RegisterForLogicUpdate(half - 1);
@@ -559,7 +561,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
             return;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
-        const int otherObjectId = ((int (CC_THISCALL *)(void *, int))VFUNC(role, 14))(role, byte2C);
+        const int otherObjectId = static_cast<int>(static_cast<game::roles::IBuildingRole *>(role)->VirtualSlot14(byte2C));
         game::simulation::ObjectBase *other = CObjectList::Instance()[static_cast<unsigned>(otherObjectId)];
         WalkSettler(settler, static_cast<int>(other->pos), 0x1000);
         state = 6;
@@ -576,7 +578,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         mover.action = game::EntityAction::InPlace;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(role, 19))(role, target, (int)settler->id);
+        static_cast<game::roles::IBuildingRole *>(role)->VirtualSlot19(target, settler->id);
         return;
     }
     case 28: { /* 0x45009D: the heading to the target, the duration, then the global's slot 6 with the two positions */
@@ -589,10 +591,8 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         const int settlerPos = static_cast<int>(settler->pos);
         mover.heading = game::map::HexDirection((target & 0xFFFF) - (settlerPos & 0xFFFF), (target >> 16) - (settlerPos >> 16));
         settler->RegisterForLogicUpdate(static_cast<int>(duration));
-        void *logic = static_cast<void *>(game::simulation::CLogic::Current());
-        void *logicSubobject = *reinterpret_cast<void **>(reinterpret_cast<char *>(logic) + 0x24);
-        ((void (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(logicSubobject, 6))(
-            logicSubobject, 0, settlerPos, static_cast<int>(TaskObjectPos()), static_cast<int>(duration) - 3, 0, 0);
+        game::simulation::CLogic::Current()->effects->FillFreeHeadSpan(
+            0, settlerPos, static_cast<int>(TaskObjectPos()), static_cast<int>(duration) - 3, 0, 0);
         return;
     }
     default: /* the other states, and the states outside the table (0x450222) */

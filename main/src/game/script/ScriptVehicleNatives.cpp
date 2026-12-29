@@ -41,6 +41,7 @@
 #include "lua/LuaCore.hpp"
 #include "util/PointAcceptedForKind.hpp"
 #include "game/objects/CastEntity.hpp"
+#include "game/objects/CVehicle.hpp"
 
 namespace game::script {
 
@@ -86,7 +87,7 @@ void CC_CDECL S4R_LuaAddVehicle(void)
                                                                          static_cast<uint32_t>(kind), static_cast<uint32_t>(sub), 0u));
         if (result > 0) {
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(result)];
-            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(obj, 39))(obj, slot39Argument);
+            static_cast<game::simulation::CVehicle *>(obj)->VirtualAddByte6B(static_cast<uint32_t>(slot39Argument)); /* slot 39 */
             if (notifyAi == 1) {
                 game::ai::CAIMain::Current()->CallEvent(0x19u, player, result, 1);
             }
@@ -261,7 +262,8 @@ void CC_CDECL S4R_LuaGetFerryCargoInArea(void)
             const int32_t dx = static_cast<int32_t>(obj->pos.x) - x;
             const int32_t dy = static_cast<int32_t>(obj->pos.y) - y;
             if (game::map::HexDistance(dx, dy) <= radius) {
-                reinterpret_cast<void (CC_THISCALL *)(void *, CStdCargoCounter *)>(VFUNC(obj, 45))(obj, &counter);
+                /* slot 45: the counter's address goes as the slot's dword */
+                static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot45(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&counter)));
             }
             // the walk continues from the cursor's current object, skipping objects without the flags 0x3000000
             for (;;) {

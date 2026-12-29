@@ -79,9 +79,9 @@ public:
 
     /* 0x467D30 (thiscall, no arguments; ret 0): the sprite frame of the vehicle's health. The health (virtual slot 10, the
        health getter) times 7, divided by the dword at +0x30 of the type data (the name is a guess from its use: the maximum
-       health); the frame is the dword 7 - q of the table of eight frames at 0x62C2D4 (0x51 .. 0x58). A type without a
-       divisor (no type data or a zero dword) gives 0. Not checked: a health above the divisor gives q > 7, which the original
-       reads below the table (kept). Called by the ferry and transport step slots and by 0x467600 (the ship step). */
+       health); the frame is entry 7 - q of kHealthFrames (0x51 .. 0x58). A type without a
+       divisor (no type data or a zero dword) gives 0. A health above the divisor gives q > 7: the original
+       reads below the table, the rebuild gives 0. Called by the ferry and transport step slots and by 0x467600 (the ship step). */
     int HealthFrame();
 
     /* 0x467D00 (thiscall, one stack argument; ret 4): the id that 0x467C70 found, pushed by its callers; not read. When the
@@ -257,11 +257,38 @@ public:
        of the argument is stored at +0x65 and returned. */
     int TurnToHeading(int dir);
 
-    /* the dword of the 16-step turn ring at 0x5CA84C, entry index (4 bytes each; the table's values are not named yet) */
-    static int32_t &TurnRingEntry(int index) { return GAME_VAR(int32_t, 0x005CA84Cu + index * 4); }
+    /* the ring step of a heading (0x5CA84C of the original; the values are not named yet) */
+    static constexpr int32_t kTurnRing[9] = {0, 2, 6, 8, 10, 14, 0, 0, 1};
+    static int32_t TurnRingEntry(int index) { return kTurnRing[index]; }
+    /* the sprite of each of the 16 ring steps (0x5CA870 of the original, 20 bytes per step, of which three words are read) */
+    struct TurnFrame {
+        uint32_t job;
+        uint32_t direction;
+        uint32_t frame;
+    };
+    static constexpr TurnFrame kTurnFrames[16] = {
+        {0, 0, 0},
+        {5, 2, 0},
+        {0, 1, 0},
+        {6, 2, 0},
+        {6, 2, 1},
+        {6, 2, 2},
+        {0, 2, 0},
+        {1, 2, 0},
+        {0, 3, 0},
+        {2, 2, 0},
+        {0, 4, 0},
+        {3, 2, 0},
+        {3, 2, 1},
+        {3, 2, 2},
+        {0, 5, 0},
+        {4, 2, 0},
+    };
 
-    /* the dword of the table of eight health frames at 0x62C2D4 (index 0 to 7; the frame of the health step, see HealthFrame) */
-    static const int32_t &HealthFrameAt(uint32_t index) { return *reinterpret_cast<const int32_t *>(0x0062C2D4u + 4u * index); }
+    /* the eight health frames (0x62C2D4 of the original; index 0 to 7, the frame of the health step, see HealthFrame).
+       An index outside them gives 0 (the original reads its neighbouring data there) */
+    static constexpr int32_t kHealthFrames[8] = {81, 82, 83, 84, 85, 86, 87, 88};
+    static int32_t HealthFrameAt(uint32_t index) { return index < 8u ? kHealthFrames[index] : 0; }
 
     /* 0x46A160 (thiscall, one argument: the amount of time; ret 4; a helper of AdvanceMotion, which still calls it by address):
        the part of the amount that the turn distance (+0x65) has, min(amount, distance), is taken from the distance and moves

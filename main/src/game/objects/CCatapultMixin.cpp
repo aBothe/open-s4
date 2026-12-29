@@ -155,7 +155,7 @@ uint32_t CC_THISCALL S4R_CCatapultMixin_Slot2(game::simulation::CCatapultMixin *
 /* 0x47BB20 (thiscall, one stack argument: the owner; ret 4): virtual slot 2 of this with the owner (the kind 0 callback) */
 uint32_t game::simulation::CCatapultMixin::CallSlot2(uint32_t owner)
 {
-    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t)>(VFUNC(static_cast<void *>(this), 2))(static_cast<void *>(this), owner);
+    return VirtualSlot2(reinterpret_cast<ObjectBase *>(owner));
 }
 
 uint32_t CC_THISCALL S4R_CCatapultMixin_CallSlot2(game::simulation::CCatapultMixin *self, uint32_t owner)
@@ -174,8 +174,7 @@ uint32_t game::simulation::CCatapultMixin::Callback1(game::simulation::CVehicle 
         game::movement::CWalking *const w = owner->walker;
         w->CallSetPosition(static_cast<int>(target), static_cast<int>(b));
     }
-    const uint32_t r = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, void *)>(VFUNC(static_cast<void *>(this), 1))(
-        static_cast<void *>(this), owner);
+    const uint32_t r = VirtualSlot1(owner);
     if ((r & 0x70u) != 0)
         mode = 8;
     return r;
@@ -205,12 +204,10 @@ uint32_t game::simulation::CCatapultMixin::Callback7(game::simulation::CVehicle 
             if (dist > 9) {
                 SendWalkerToTarget(owner, static_cast<uint32_t>(targetPos));
                 /* then the virtual slot 1 with the owner */
-                return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, void *)>(VFUNC(static_cast<void *>(this), 1))(
-                    static_cast<void *>(this), static_cast<void *>(owner));
+                return VirtualSlot1(owner);
             }
             /* the nearer target: the virtual slot 2 with the owner */
-            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, void *)>(VFUNC(static_cast<void *>(this), 2))(
-                static_cast<void *>(this), static_cast<void *>(owner));
+            return VirtualSlot2(owner);
         }
     }
     /* no target with the flag: the virtual slot 4 with the owner */
@@ -322,7 +319,6 @@ static_assert(offsetof(StepTable, table28) == 0x28, "table28");
 
 /* the calls of StepState by address (thiscall: this, then the stack arguments; the result is the eax of the callee) */
 typedef uint32_t (CC_THISCALL *StepOneArgFn)(void *self, void *owner);
-typedef uint32_t (CC_THISCALL *StepSlot3Fn)(void *self, void *owner, uint32_t index, uint32_t flagsWord);
 
 /* the object table of the game (0x738A4C, one object pointer per id) */
 ObjectBase *StepObjectAt(uint32_t index)
@@ -489,7 +485,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
     /* the mixin's slot 4 with the owner (the default paths; they do not clear the kind) */
     const auto slot4 = [&]() -> uint32_t { return reinterpret_cast<StepOneArgFn>(VFUNC(self, 4))(self, ownerPtr); };
     /* the mixin's slot 2 with the owner */
-    const auto slot2 = [&]() -> uint32_t { return reinterpret_cast<StepOneArgFn>(VFUNC(self, 2))(self, ownerPtr); };
+    const auto slot2 = [&]() -> uint32_t { return VirtualSlot2(owner); };
 
     if (kind == 4) {
         /* 0x47BE48: 0x47BB30 with the owner */
@@ -545,7 +541,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             return slot2();
         /* 0x47BF7C */
         stateFlags = static_cast<uint8_t>(stateFlags | 1);
-        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, static_cast<uint32_t>(enemyId), P->stepFlags);
+        return VirtualSlot3(owner, static_cast<uint32_t>(enemyId), P->stepFlags);
     }
 
     if (kind != 0 && kind != 1 && kind != 7) {
@@ -636,13 +632,13 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
         /* 0x47BDB6 */
         stateFlags = static_cast<uint8_t>(stateFlags | 1);
         enemyId = static_cast<uint16_t>(eax);
-        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, eax, P->stepFlags);
+        return VirtualSlot3(owner, eax, P->stepFlags);
     }
 
     /* 0x47BDFE: no flag */
     if (index != 0 && middle > 0xAu) {
         stateFlags = static_cast<uint8_t>(stateFlags | 1);
-        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, index, P->stepFlags);
+        return VirtualSlot3(owner, index, P->stepFlags);
     }
     /* 0x47BE2D */
     enemyId = 0;

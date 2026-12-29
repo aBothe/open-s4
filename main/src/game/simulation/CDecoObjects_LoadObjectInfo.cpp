@@ -114,7 +114,7 @@ void LoadEntry(AdvXmlDocument *document, CDecoObjects *self, const AdvXmlElement
 
     const char *kindName = AdvXml_Attribute(document, element, kIdAttributeName);
     config::CConfigManager *config = S4R_GetConfig();
-    const int32_t kind = ((int32_t(CC_THISCALL *)(void *, const char *))VFUNC(config, 8))(config, kindName);
+    const int32_t kind = config->CallLookupValue(kindName);
     if (kind <= 0 || kind >= kKindLimit)
         return;
 

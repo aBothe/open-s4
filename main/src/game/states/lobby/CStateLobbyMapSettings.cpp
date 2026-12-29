@@ -637,7 +637,15 @@ namespace game::states::lobby {
 void CStateLobbyMapSettings::RefreshList()
 {
     /* the controls of a row: name, value at +0x24, player count, three flag icons */
-    const int32_t (*const rows)[6] = reinterpret_cast<const int32_t (*)[6]>(0x005FE328u);
+    static constexpr int32_t rows[7][6] = {
+        {2417, 2434, 2424, 2453, 2460, 2467},
+        {2418, 2435, 2425, 2454, 2461, 2468},
+        {2419, 2436, 2426, 2455, 2462, 2469},
+        {2420, 2437, 2427, 2456, 2463, 2470},
+        {2421, 2438, 2428, 2457, 2464, 2471},
+        {2422, 2439, 2429, 2458, 2465, 2472},
+        {2423, 2440, 2430, 2459, 2466, 2473},
+    };
     ListRedrawing() = 1;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     const int dialog = ::game::states::menus::CStateMainMenu::CurrentDialog();

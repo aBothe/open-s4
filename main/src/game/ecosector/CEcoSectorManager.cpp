@@ -37,6 +37,8 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/map/CellObjectList.hpp"
 #include "game/info/CTransportpriorityInfo.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/roles/ISettlerRole.hpp"
 
 game::ecosector::CEcoSectorManager game::ecosector::CEcoSectorManager::s_instance;
 using engine::CEvn_Event;
@@ -657,11 +659,6 @@ static game::simulation::ObjectBase *ObjectTableAt(uint32_t index)
 }
 
 /* the sub-object at +0x64 of an object: its vtable is called by ReassignSector (the field has no name yet) */
-static void *ObjectSubAt64(const game::simulation::ObjectBase *obj)
-{
-    return *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(obj) + 0x64);
-}
-
 /* 0x4A09E0 (thiscall, three stack arguments: cell, from, to; ret 0xC). Moves a map cell from eco sector `from` to eco sector `to`
  * (0 = none). The owner byte of sector[from] is read first (the original keeps it in the stack slot of `from`), then slot 11 of the AI
  * manager gets (0xC, cell, from, to). The pile of the cell (table 0x6829A4) and its kind-one object (table 0x681E08) follow the cell.
@@ -694,11 +691,9 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
         CEcoSector *const sector = sectors[from];
         if (obj->HasFlag(game::simulation::ObjectFlags::InCellList))
             sector->Remove(id);
-        void *const sub = ObjectSubAt64(obj);
-        if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub, 18))(sub) != 0x12u)
+        if (static_cast<game::simulation::CSettler *>(obj)->role->VirtualRoleId() != 0x12)
             sector->AddToWord24(static_cast<int>(obj->type), -1);
-        void *const sub2 = ObjectSubAt64(obj);
-        if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub2, 28))(sub2) != 0)
+        if (static_cast<game::simulation::CSettler *>(obj)->role->VirtualReturnZero28() != 0)
             sector->LeaveSlot(id);
         obj->AddFlag(game::simulation::ObjectFlags::RoleFirst);
         return;
@@ -741,13 +736,11 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
     if (obj->Player() != owner || obj->FlagClass() != game::simulation::ObjectClass::Civilian)
         return;
 
-    void *const sub = ObjectSubAt64(obj);
-    if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub, 18))(sub) != 0x12u) {
+    if (static_cast<game::simulation::CSettler *>(obj)->role->VirtualRoleId() != 0x12) {
         sectors[to]->AddToWord24(static_cast<int>(obj->type), 1);
         sectors[from]->AddToWord24(static_cast<int>(obj->type), -1);
     }
-    void *const sub2 = ObjectSubAt64(obj);
-    if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub2, 28))(sub2) != 0) {
+    if (static_cast<game::simulation::CSettler *>(obj)->role->VirtualReturnZero28() != 0) {
         --sectors[from]->settlerSlotCount;
         ++sectors[to]->settlerSlotCount;
     }

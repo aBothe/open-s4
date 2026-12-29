@@ -2,6 +2,7 @@
    CGuiEventHandler_Panels.cpp). The statistics block at 0x794AF0 is written by CBuildingSiteRole slot 22 (0x42D4F0); the bytes read here
    are the accessors of CBuildingSiteRole.hpp. The images and the type text come from game::GuiKindImages. */
 #include "s4.h"
+#include "game/MaterialTooltip.hpp"
 #include "game/GuiRefreshBuildingSite.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/GuiStrings.hpp"
@@ -46,20 +47,15 @@ struct RowControls {
     int32_t image;
 };
 static_assert(sizeof(RowControls) == 8, "RowControls: two dwords per row");
-const RowControls *RowControlTable() { return reinterpret_cast<const RowControls *>(0x005F9CF0u); }
-
-/* the tooltip ids of a material kind: 20 bytes per kind at 0x5F99A0, the first two dwords are the ids (the rest is not read here) */
-struct MaterialTip {
-    int32_t first;
-    int32_t second;
-    int32_t unused[3];
+constexpr RowControls kRowControls[6] = {
+    {416, 413},
+    {415, 412},
+    {414, 411},
+    {425, 422},
+    {426, 423},
+    {427, 424},
 };
-static_assert(sizeof(MaterialTip) == 20, "MaterialTip: 20 bytes per kind");
-const MaterialTip &TipOf(int32_t kind)
-{
-    const uint32_t address = 0x005F99A0u + static_cast<uint32_t>(kind) * 20u;
-    return *reinterpret_cast<const MaterialTip *>(static_cast<uintptr_t>(address));
-}
+const RowControls *RowControlTable() { return kRowControls; }
 
 /* a row whose kind is not zero: the text of the signed value as its absolute value ("%u"), the image of the kind on the image control,
    the tooltip of the kind on the tooltip control, both controls shown, and the font 2 for a negative value (1 otherwise). The tooltip
@@ -72,8 +68,8 @@ void ShowRow(engine::IGuiEngine *gui, const SiteRow &row, const RowControls &ctr
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), magnitude);
     gui->SetText(kSiteDialog, ctrl.text, buf);
     gui->SetImages(kSiteDialog, ctrl.image, game::GuiKindImages::MaterialImage(row.kind), 0);
-    const MaterialTip &tip = TipOf(row.kind);
-    gui->SetTooltipID(kSiteDialog, tipCtrl, tip.first, tip.second);
+    const game::MaterialTooltip &tip = game::MaterialTooltip::Of(row.kind);
+    gui->SetTooltipID(kSiteDialog, tipCtrl, tip.text, tip.text2);
     gui->SetControlVisibility(kSiteDialog, ctrl.text, true);
     gui->SetControlVisibility(kSiteDialog, ctrl.image, true);
     gui->SetFontTemplate(kSiteDialog, ctrl.text, value < 0 ? 2 : 1);

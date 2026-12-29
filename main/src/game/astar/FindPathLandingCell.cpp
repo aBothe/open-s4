@@ -9,25 +9,19 @@
 #include "game/map/MapPosition.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "game/map/NeighbourStrides.hpp"
 
 namespace game::astar {
 
 namespace {
-/* the shape steps: signed bytes, dx then dy, four bytes per entry, at 0x5F8130 (19 entries) */
-const uint32_t kShapeStepTable = 0x005F8130u;
-/* the ring steps: signed bytes, dx then dy, four bytes per entry, at 0x5F81C4 (54 entries) */
-const uint32_t kRingStepTable = 0x005F81C4u;
+/* the shape steps are the first 19 steps of the spiral table (NeighbourStrides::RingSteps()), the ring steps the 54 from
+   step 37 on (0x5F81C4 in the original) */
+constexpr int kRingFirstStep = 37;
 constexpr int kShapeCount = 0x13;
 constexpr int kRingCount = 54;
 /* the path search's mode word and result size (the caller's frame of the original) */
 constexpr unsigned kPathMode = 0x300u;
 constexpr unsigned kPathResultSize = 0x58u;
-
-/* one signed step component (0 = dx, 1 = dy) of a step table entry; the entry is a byte address in the table */
-int32_t StepComponent(uint32_t entry, uint32_t component)
-{
-    return static_cast<int8_t>(GAME_VAR(uint8_t, entry + component));
-}
 } // namespace
 
 int FindPathLandingCell(unsigned start, unsigned goal, int32_t *out)
@@ -63,18 +57,18 @@ int FindPathLandingCell(unsigned start, unsigned goal, int32_t *out)
         return 0;
     }
 
-    const uint32_t stepAddr = kShapeStepTable + 4u * static_cast<uint32_t>(shapeIndex);
-    const int32_t dx = x + StepComponent(stepAddr, 0u);
-    const int32_t dy = y + StepComponent(stepAddr, 1u);
+    const auto &shapeStep = game::map::NeighbourStrides::RingSteps()[shapeIndex];
+    const int32_t dx = x + shapeStep.dx;
+    const int32_t dy = y + shapeStep.dy;
     if (dx < 0) {
         return 0;
     }
 
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     for (int i = 0; i < kRingCount; ++i) {
-        const uint32_t entry = kRingStepTable + 4u * static_cast<uint32_t>(i);
-        const int32_t ex = dx + StepComponent(entry, 0u);
-        const int32_t ey = dy + StepComponent(entry, 1u);
+        const auto &ringStep = game::map::NeighbourStrides::RingSteps()[kRingFirstStep + i];
+        const int32_t ex = dx + ringStep.dx;
+        const int32_t ey = dy + ringStep.dy;
         /* both coordinates must be on the map (unsigned compares, as the original's sbb pairs) */
         if (static_cast<uint32_t>(ey) < static_cast<uint32_t>(width) && static_cast<uint32_t>(ex) < static_cast<uint32_t>(width)) {
             const uint32_t flagIndex = static_cast<uint32_t>(width) * static_cast<uint32_t>(ey) + static_cast<uint32_t>(ex);

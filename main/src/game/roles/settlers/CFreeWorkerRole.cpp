@@ -34,6 +34,7 @@
 #include "game/objects/BuildOverRule.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/roles/IBuildingRole.hpp"
 
 /* the role id of the free worker (the value of slot 18) */
 
@@ -407,7 +408,7 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
         }
         game::simulation::ObjectBase *source = game::simulation::CObjectList::Instance()[targetId];
         void *role = static_cast<game::simulation::CBuilding *>(source)->role;
-        const uint32_t pileId = ((uint32_t (CC_THISCALL *)(void *, unsigned))VFUNC(role, 14))(role, static_cast<unsigned>(byte2C));
+        const uint32_t pileId = static_cast<game::roles::IBuildingRole *>(role)->VirtualSlot14(byte2C);
         static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[pileId])->AddAmount(1);
         byte2C = 0;
         settler->RegisterForLogicUpdate(half - 1);
@@ -425,7 +426,7 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
             return;
         }
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
-        const uint8_t got = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
+        const uint8_t got = static_cast<uint8_t>(obj->EntitySlot15());
         byte2C = got;
         if (got >= 0x2B)
             byte2C = 0;
@@ -453,7 +454,7 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
         uint8_t got = 0;
         if (obj != nullptr) {
-            got = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
+            got = static_cast<uint8_t>(obj->EntitySlot15());
             if (got >= 0x2B)
                 got = 0;
         }
@@ -723,7 +724,7 @@ void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
             return;
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[targetId];
         void *role = static_cast<game::simulation::CBuilding *>(obj)->role;
-        const uint32_t pileId = ((uint32_t (CC_THISCALL *)(void *, unsigned))VFUNC(role, 14))(role, static_cast<unsigned>(byte2C));
+        const uint32_t pileId = static_cast<game::roles::IBuildingRole *>(role)->VirtualSlot14(byte2C);
         game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[pileId];
         StartWalkThenBaseStep(this, settler, static_cast<int>(pile->pos), 0x1000);
         return;
@@ -739,7 +740,7 @@ void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
         mover.action = static_cast<game::EntityAction>(10);
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[targetId];
         void *role = static_cast<game::simulation::CBuilding *>(obj)->role;
-        ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(role, 19))(role, obj, static_cast<unsigned>(settler->id));
+        static_cast<game::roles::IBuildingRole *>(role)->VirtualSlot19(obj, settler->id);
         return;
     }
 

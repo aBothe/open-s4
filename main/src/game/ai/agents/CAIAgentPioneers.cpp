@@ -76,7 +76,17 @@ int32_t NeighbourEnd()
 /* the 49 ring offsets (dx, dy pairs of int32_t) of the block walk */
 const int32_t *BlockRingOffsets()
 {
-    return reinterpret_cast<const int32_t *>(0x0065E790u);
+    /* 0x65E790 of the original */
+    static constexpr int32_t offsets[98] = {
+        0, 0, 1, 0, 1, 1, 0, 1, -1, 1, -1, 0, -1, -1,
+        0, -1, 1, -1, 2, 0, 2, 1, 2, 2, 1, 2, 0, 2,
+        -1, 2, -2, 2, -2, 1, -2, 0, -2, -1, -2, -2, -1, -2,
+        0, -2, 1, -2, 2, -2, 2, -1, 3, 0, 3, 1, 3, 2,
+        3, 3, 2, 3, 1, 3, 0, 3, -1, 3, -2, 3, -3, 3,
+        -3, 2, -3, 1, -3, 0, -3, -1, -3, -2, -3, -3, -2, -3,
+        -1, -3, 0, -3, 1, -3, 2, -3, 3, -3, 3, -2, 3, -1,
+    };
+    return offsets;
 }
 
 uint32_t Dword(const uint8_t *base, uint32_t offset)
@@ -142,7 +152,7 @@ bool CAIAgentPioneers::CandidateCheck(int32_t x, int32_t y)
 /* 0x506010 (thiscall, two stack arguments: the x and y pointers; ret 8; returns bool). The original's order is kept:
    the record low word of the cell (*y) * stride + *x; 0 returns false at once, before any store. Then candidateX and
    candidateY are 0, candidateDistance is 0x7FFFFFFF, and scanRecordLow and scanTeam are set. The 49 ring offsets (the
-   pairs (dx, dy) at 0x65E790, in order) are walked from the block of (*x, *y): an offset whose block lies outside the
+   pairs (dx, dy) of BlockRingOffsets, in order) are walked from the block of (*x, *y): an offset whose block lies outside the
    map (the block coordinates, unsigned, below stride >> 4) is done. Inside, when the block's flag byte 0 has a bit of the
    player's enemy mask (0x807724), the offset stays open; otherwise it is done, and when byte 1 has a bit of the player's
    mask (0x807700) the candidate check 0x505F70 gets the block (x, y). Then the open offsets are checked too when

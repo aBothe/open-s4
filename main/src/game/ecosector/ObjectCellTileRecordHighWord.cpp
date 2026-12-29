@@ -10,6 +10,8 @@
 #include "s4.h"
 #include "game/ecosector/ObjectCellTileRecordHighWord.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/roles/ISettlerRole.hpp"
 
 namespace game::ecosector {
 
@@ -37,11 +39,10 @@ uint32_t CC_CDECL S4R_ObjectCellTileRecordHighWord_49DE20(game::simulation::Obje
     using CellIndexFn = uint32_t(CC_THISCALL *)(void *);
     const uint32_t cellIndex = reinterpret_cast<CellIndexFn>(kCellIndexFunction)(static_cast<void *>(object));
 
-    /* the object at +0x64 and the flags at +0x14, read after the cell index call as the original does */
-    void *const subObject = *reinterpret_cast<void *const *>(static_cast<uint8_t *>(static_cast<void *>(object)) + 0x64);
+    /* the role at +0x64 and the flags at +0x14, read after the cell index call as the original does */
+    game::roles::ISettlerRole *const subObject = static_cast<game::simulation::CSettler *>(object)->role;
     const uint32_t flags = DwordAt(object, 0x14);
-    using KindFn = uint32_t(CC_THISCALL *)(void *);
-    const uint32_t kind = reinterpret_cast<KindFn>(VFUNC(subObject, 0x48 / 4))(subObject);
+    const uint32_t kind = static_cast<uint32_t>(subObject->VirtualRoleId()); /* slot 18 */
 
     if ((flags & 0x2000080u) != 0x2000000u)
         return 0;

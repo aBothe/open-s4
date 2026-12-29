@@ -77,6 +77,11 @@ inline void Log(const char *message)
 /* the mode block of AStarTiling::FindPath (0x518845 to 0x518A44), moved out verbatim: it sets and reads the registers
    eax, ecx, edx, edi and ebp, which are passed in and returned, so the code after the call sees the same values as before.
    The block's gotos stay inside it: the cases jump to the labels of the common tails. */
+/* the step costs of the eight directions of the modes 3 and 4 (0x5F7C70 and 0x5F7C90 of the original), read through
+   AStarTiling::ModeSlotPointer() */
+static const uint32_t kCoastStepCosts[8] = {738197504, 671088640, 469762048, 1006632960, 1006632960, 1006632960, 1006632960, 1006632960};
+static const uint32_t kSkipFlaggedStepCosts[8] = {738197504, 671088640, 469762048, 402653184, 738197504, 738197504, 1006632960, 1006632960};
+
 /* the callbacks are stored as the rebuilt functions' own addresses (not the original ones), so no call of the
    path finder goes through the original entry, and the hooks of the distance functions are not needed for it */
 template <typename Fn>
@@ -138,13 +143,13 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
             edi = CostFnAddress(S4R_AStarTiling_PathCoastConstruct);
             AStarTiling::ModeCostFn() = CostFnAddress(S4R_AStarTiling_KindCost);
             AStarTiling::ModePathFn() = edi;
-            ebp = 0x005F7C70u;
+            ebp = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(kCoastStepCosts));
             goto l_common_518A1E;
         case 4:   /* 0x51891D */
             edi = CostFnAddress(S4R_AStarTiling_PathSkipFlagged);
             AStarTiling::ModeCostFn() = CostFnAddress(S4R_AStarTiling_DirectionCost);
             AStarTiling::ModePathFn() = edi;
-            ebp = 0x005F7C90u;
+            ebp = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(kSkipFlaggedStepCosts));
             goto l_common_518A1E;
         case 5:   /* 0x51893C */
             ecx = eax & 0xF;

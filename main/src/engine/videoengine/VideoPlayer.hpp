@@ -1,6 +1,6 @@
 /*
  * VideoPlayer.hpp - engine::videoengine::VideoPlayer, the 8-byte object VideoEngine.dll allocates for the open movie (operator new(8)).
- * The engine keeps it in the global at 0x19403010 (RebuiltVideoEngine::Current). Layout from the listing:
+ * The engine keeps one (RebuiltVideoEngine::Current). Layout from the listing:
  *   +0x00 the BinkHandle of the open movie, null when none is open
  *   +0x04 the surface format that RenderToSurface passes to BinkCopyToBuffer; -1 until Set_555/Set_565 is called
  */
@@ -45,10 +45,6 @@ public:
 static_assert(offsetof(VideoPlayer, bink) == 0x00, "VideoPlayer::bink");
 static_assert(offsetof(VideoPlayer, surfaceFormat) == 0x04, "VideoPlayer::surfaceFormat");
 static_assert(sizeof(VideoPlayer) == 8, "VideoPlayer is 8 bytes (operator new(8))");
-
-/* the hook thunks of MovieHeight and MovieWidth: thiscall (the player in ecx), ret 0, the value in eax */
-unsigned CC_THISCALL S4R_VideoPlayer_MovieHeight(VideoPlayer *self);
-unsigned CC_THISCALL S4R_VideoPlayer_MovieWidth(VideoPlayer *self);
 
 } /* namespace videoengine */
 } /* namespace engine */

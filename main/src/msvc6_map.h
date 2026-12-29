@@ -137,9 +137,4 @@ template <class V> void TreeDecrementNode(TreeNode<V> **it, const TreeNode<V> *n
 }
 
 }
-
-/* 0x595120 (thiscall, the iterator in ecx, no argument, plain ret): _Tree::_Decrement of the tree whose element is 0x10 bytes
- * (its nil is the pointer stored at 0x00A32B64; the owner of that tree is not known yet). Defined in msvc6_map.cpp. */
-void CC_THISCALL S4R_TreeOpaque16_DecrementNode(msvc6::TreeNode<msvc6::Opaque<0x10>> **it);
-
 #endif

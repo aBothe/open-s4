@@ -91,6 +91,8 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "engine/CellKind.hpp"
 #include "Win32Imports.h"
+#include "game/objects/CVehicle.hpp"
+#include "game/roles/settlers/CDonkeyRole.hpp"
 
 using game::simulation::VehicleKind;
 
@@ -883,8 +885,7 @@ void CInputProcessor::DispatchSelectedKind()
     const uint16_t type = obj->type;
     /* the slot 37 of the object (0x94) with the argument 0 */
     auto slot37 = [&]() {
-        void *o = obj;
-        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(o, 37))(o, 0u);
+        static_cast<game::simulation::CVehicle *>(static_cast<game::simulation::ObjectBase *>(obj))->VirtualSlot37(0u);
     };
     const auto registerSelectionCounts = [&]() {
         RegisterWithFlag(flag, reinterpret_cast<const void *>(0x0046C500u), &game::info::CVehicleInfo::Instance());
@@ -894,8 +895,7 @@ void CInputProcessor::DispatchSelectedKind()
         if (obj->FlagClass() == game::simulation::ObjectClass::Specialist) {
             RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457BC0u), &game::info::CSpecialistsInfo::Instance());
         } else if (type == static_cast<uint16_t>(SettlerKind::Donkey)) {
-            void *role = static_cast<simulation::CSettler *>(obj)->role;
-            ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 33))(role, 0u);
+            static_cast<game::roles::settlers::CDonkeyRole *>(static_cast<simulation::CSettler *>(obj)->role)->VirtualSlot33(false);
         } else {
             RegisterWithFlag(flag, reinterpret_cast<const void *>(0x00457970u), &game::info::CSoldierInfo::Instance());
         }
@@ -4876,11 +4876,9 @@ static uint32_t SumMatchedSlots43DEE0(uint8_t *self, int32_t index)
         if (kindValue != 1u && kindValue != 3u) {
             continue;
         }
-        void **const vt = *reinterpret_cast<void ***>(obj);
-        using Slot = uint32_t (CC_THISCALL *)(void *);
-        const uint32_t r = reinterpret_cast<Slot>(vt[0x3C / 4])(obj);
+        const uint32_t r = obj->EntitySlot15();
         if (r == static_cast<uint32_t>(index)) {
-            acc += reinterpret_cast<Slot>(vt[0x28 / 4])(obj);
+            acc += obj->HitPoints(); /* slot 10 */
         }
     }
     return acc;

@@ -15,6 +15,7 @@
 #include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
 #include "io/stream/CMemStream.hpp"
+#include "io/ISaveChunkObject.hpp"
 
 using io::CMapFile;
 using io::stream::CMemStream;
@@ -93,9 +94,9 @@ void CMapFile::WriteObjectChunk(unsigned id, unsigned a, void *obj, unsigned zer
 {
     io::stream::CMemStream s;
     s.InitEmpty();
-    ((void (CC_STDCALL *)(void *, void *))VFUNC(obj, 1))(obj, &s);
+    static_cast<io::ISaveChunkObject *>(obj)->Save(s);
     s.InitOwned(true);
-    ((void (CC_STDCALL *)(void *, void *))VFUNC(obj, 1))(obj, &s);
+    static_cast<io::ISaveChunkObject *>(obj)->Save(s);
     WriteChunk(id, a, s.size, s.base, zero);
 }
 

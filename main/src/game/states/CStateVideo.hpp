@@ -12,7 +12,18 @@ namespace game::states::menus {
 class CStateVideo final : public CGameState {
 public:
 
-    static const char *const * VideoFileNames() { return reinterpret_cast<const char *const *>(0x006534DCu); } /* "Video\\S4.bik", BB_Logo, Intro, Cut1..3 */
+    static constexpr const char *kVideoFileNames[9] = { /* 0x6534DC */
+        "Video\\S4.bik",
+        "Video\\BB_Logo.bik",
+        "Video\\Intro.bik",
+        "Video\\Cut1.bik",
+        "Video\\Cut2.bik",
+        "Video\\Cut3.bik",
+        "Video\\Extro.bik",
+        "Video\\UbiSoft_Logo.bik",
+        "Video\\TroIntro.bik",
+    };
+    static const char *const * VideoFileNames() { return kVideoFileNames; }
 
     explicit CStateVideo(int index);                  /* 0x4dded0 */
     ~CStateVideo() override;                          /* 0x4de070 (deleting: 0x4de050) */

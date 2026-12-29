@@ -553,6 +553,31 @@ uint32_t CEffects::Entry::DirectionCode(float a, float b)
     return static_cast<double>(s1) * k3 > static_cast<double>(s0) ? base : base + 1;
 }
 
+/* the direction function of the records without a direction (0x4A2060 of the original) */
+static uint32_t CC_STDCALL NoDirection(float, float)
+{
+    return 0;
+}
+
+/* the effect records, 0x5D6E18 of the original */
+const CEffects::Record &CEffects::RecordAt(uint32_t index)
+{
+    static const Record records[11] = {
+        {1, -0x1.5000000000000p+5f, 0x1.99999a0000000p-4f, 0x1.99999a0000000p-5f, 0x1.9000000000000p+5f, &S4R_CEffects_Entry_DirectionCode, 4},
+        {84, -0x1.0000000000000p+5f, 0x1.99999a0000000p-5f, 0x1.99999a0000000p-5f, 0x1.e000000000000p+4f, &S4R_CEffects_Entry_DirectionCode, 4},
+        {9, -0x1.e000000000000p+4f, 0x1.3333340000000p-3f, 0x1.47ae140000000p-5f, 0x1.6800000000000p+6f, &NoDirection, 10},
+        {5, -0x1.4000000000000p+4f, 0x1.0000000000000p-3f, 0x1.47ae140000000p-5f, 0x1.6800000000000p+6f, &NoDirection, 10},
+        {10, -0x1.4000000000000p+4f, 0x1.0000000000000p-3f, 0x1.47ae140000000p-5f, 0x1.6800000000000p+6f, &NoDirection, 10},
+        {19, 0x0.0p+0f, 0x0.0p+0f, 0x1.99999a0000000p-5f, 0x0.0p+0f, &NoDirection, 4},
+        {23, 0x0.0p+0f, 0x0.0p+0f, 0x0.0p+0f, 0x0.0p+0f, &NoDirection, 2},
+        {65, -0x1.5000000000000p+5f, 0x1.99999a0000000p-4f, 0x1.99999a0000000p-5f, 0x1.9000000000000p+5f, &NoDirection, 4},
+        {113, -0x1.5000000000000p+5f, 0x1.99999a0000000p-4f, 0x1.99999a0000000p-5f, 0x1.9000000000000p+5f, &NoDirection, 4},
+        {112, -0x1.5000000000000p+5f, 0x1.99999a0000000p-4f, 0x1.99999a0000000p-5f, 0x1.9000000000000p+5f, &NoDirection, 4},
+        {107, -0x1.5000000000000p+5f, 0x1.99999a0000000p-4f, 0x1.99999a0000000p-5f, 0x1.9000000000000p+5f, &S4R_CEffects_Entry_DirectionCode, 10},
+    };
+    return records[index];
+}
+
 /* 0x4A22C0 (thiscall, six stack arguments: recordIndex, fromPoint, toPoint, tickOffset, offsetX, offsetY; ret 0x18; eax: the
    kind). The original fill that FillFreeHeadSpan (0x4A3800) calls through its address. Its calls are the original's:
    GfxResourceFrames (0x586810, thiscall, one argument, ret 4), the record's direction function (stdcall, two floats, ret 8),
@@ -746,7 +771,7 @@ uint32_t CEffects::Entry::FillFromRecord(uint32_t recordIndex, uint32_t fromPoin
     const float distance = X87Sqrt(X87Add(X87Mul(deltaY, deltaY), X87Mul(deltaX, deltaX)));
 
     frameCount = static_cast<uint8_t>(ResourceFrameCount(record.resourceId));
-    const uint32_t directionCode = reinterpret_cast<uint32_t(CC_STDCALL *)(float, float)>(record.directionFunction)(deltaX, deltaY);
+    const uint32_t directionCode = record.directionFunction(deltaX, deltaY);
     direction = static_cast<uint8_t>(directionCode);
     startTick = AddTicks(static_cast<int32_t>(CGameClock::Instance().GetTick()), tickOffset);
 

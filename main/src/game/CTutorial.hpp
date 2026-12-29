@@ -112,10 +112,6 @@ public:
 private:
     /* the int at +offset of the script manager object (0x7792A0), read at each use */
     static int32_t ManagerInt(uint32_t offset);
-
-    /* the event sender (the object at +0x24 of the event manager whose pointer is the global at 0xA32A28); its slots 9 and 10
-       take the handle. The same offset is used by CVehicle.cpp and CManakopter.cpp. */
-    static void *EventSender();
 };
 
 static_assert(sizeof(CTutorial::Message) == 0x10, "CTutorial::Message is four dwords");

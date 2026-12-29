@@ -22,18 +22,26 @@ const int32_t kFooterCtrl2 = 0x24D;
 const int32_t kFontWhenSet = 0xD;
 const int32_t kFontWhenClear = 0xB;
 
-/* the rows: four dwords each at 0x661668 (label at +0, select at +4, icon at +8, icon2 at +0xC); eight rows */
-const uint32_t kRowBase = 0x00661668u;
+/* the rows: the controls of label, select, icon and icon2; eight rows (0x661668 of the original) */
 const uint32_t kRowInts = 4;
 const uint32_t kRowCount = 8;
+constexpr int32_t kRowControls[kRowCount][kRowInts] = {
+    {570, 579, 590, 598}, {571, 580, 591, 599},
+    {572, 581, 592, 600}, {573, 582, 593, 601},
+    {574, 583, 594, 602}, {575, 584, 595, 603},
+    {576, 585, 596, 604}, {577, 586, 597, 605},
+};
 const uint32_t kRowLabel = 0;
 const uint32_t kRowSelect = 1;
 const uint32_t kRowIcon = 2;
 const uint32_t kRowIcon2 = 3;
 
 /* the image tables (dwords, read as arrays): the icon of a record is table1[+0x10], the icon2 table2[+0x14] */
-const uint32_t kImageTable1 = 0x006616E8u;
-const uint32_t kImageTable2 = 0x00661708u;
+/* one block at 0x6616E8: the second table starts at word 8 (0x661708) */
+constexpr int32_t kImageTables[13] = {
+    505, 506, 507, 508, 509, 510, 511, 512,
+    319, 320, 318, 321, 322,
+};
 
 /* the records of CStateGame: 0x1C bytes each, from Records158 (+0x158). Layout: the string (16 bytes, its c_str), then the image index at
    +0x10, the icon2 index at +0x14, the selected byte at +0x18 and the font byte at +0x19. */
@@ -67,19 +75,19 @@ uint8_t RecordByte(const char *record, uint32_t offset)
 
 int32_t RowInt(uint32_t row, uint32_t field)
 {
-    return GAME_VAR(int32_t, kRowBase + (row * kRowInts + field) * 4);
+    return kRowControls[row][field];
 }
 
 /* the image of an index of the first image table (0x6616E8; four bytes per entry) */
 int32_t ImageTable1Entry(int32_t index)
 {
-    return GAME_VAR(int32_t, kImageTable1 + 4u * static_cast<uint32_t>(index));
+    return kImageTables[static_cast<uint32_t>(index)];
 }
 
 /* the image of an index of the second image table (0x661708; four bytes per entry) */
 int32_t ImageTable2Entry(int32_t index)
 {
-    return GAME_VAR(int32_t, kImageTable2 + 4u * static_cast<uint32_t>(index));
+    return kImageTables[8u + static_cast<uint32_t>(index)];
 }
 
 } /* namespace */

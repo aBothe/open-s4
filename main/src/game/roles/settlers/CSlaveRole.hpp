@@ -195,7 +195,7 @@ public:
     {
         S4R_COUNT_WRAPPER(CSlaveRole_SpiralStep);
         if (S4R_WRAPPER_VIRTUAL(CSlaveRole_SpiralStep))
-            return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *)>(VFUNC(this, 33))(this, settler);
+            return static_cast<uint8_t>(VirtualSlot33(settler));
         return SpiralStep(settler);
     }
 

@@ -25,6 +25,7 @@
 #include "game/objects/ObjectFlags.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/SettlerKind.hpp"
+#include "game/objects/IFlyingEntity.hpp"
 
 namespace game::unnamed {
 
@@ -36,7 +37,6 @@ constexpr int32_t kSettlerReplacementEventNumber = 0x1C;
 constexpr unsigned kReplacementSettlerKind = 0x37;
 constexpr int32_t kReplacementFlag = 2;
 /* the vtable slot of the flying entity that takes the new settler's id (one argument; the slot's name is not known) */
-constexpr unsigned kFlyingEntityReceiveSlot = 28;
 
 } /* namespace */
 
@@ -85,8 +85,7 @@ void Request4A5400::Run()
     if (settler == nullptr || settler->kind != game::simulation::ObjectKind::Settler)
         return;
 
-    reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(flyingEntity, kFlyingEntityReceiveSlot))(flyingEntity,
-                                                                                                          settlerId);
+    static_cast<game::simulation::IFlyingEntity *>(flyingEntity)->AddToWalkerList(settlerId); /* slot 28 */
 
     /* the event is built after the flying entity's call and posted through the settler's slot 20 (PostEvent). Its unwind
        action (0x5B6310) only stores the vptr again (a placement new of CEntityEvent), which the guard repeats. */

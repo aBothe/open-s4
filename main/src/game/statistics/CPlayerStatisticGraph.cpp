@@ -29,6 +29,17 @@ const float kPanel4BHeight = 0x1.6600000000000p+7f;
 const float kPanel1CWidth = 0x1.2b00000000000p+8f;
 /* 0x602BC8: the image height of dialog 0x1C */
 const float kPanel1CHeight = 0x1.6600000000000p+7f;
+/* 0x6617BC and 0x66185C: the label controls of the curves, three per curve */
+constexpr int32_t kLabels4B[22] = {
+    1539, 1532, 1524, 1540, 1533, 1525, 1541, 1534,
+    1526, 1542, 1535, 1527, 1543, 1536, 1528, 1544,
+    1537, 1529, 1545, 1538, 1530, 1546,
+};
+constexpr int32_t kLabels1C[22] = {
+    1583, 1576, 1568, 1584, 1577, 1569, 1585, 1578,
+    1570, 1586, 1579, 1571, 1587, 1580, 1572, 1588,
+    1581, 1573, 1589, 1582, 1574, 1590,
+};
 // END GENERATED FROM S4_Main.exe
 
 const float &LabelColumnScale() { return kLabelColumnScale; }
@@ -37,7 +48,7 @@ const float &LabelColumnScale() { return kLabelColumnScale; }
  * 0x60D..0x60F with the value in 0x60B, the image 0x5EF, the floats 0x602AEC (height) and 0x602AE8 (width) */
 const CPlayerStatisticGraph::Panel &Layout4B()
 {
-    static const CPlayerStatisticGraph::Panel panel = {0x4B, 0x5EF, 0x006617BCu, &kPanel4BHeight, &kPanel4BWidth, 0x60B,
+    static const CPlayerStatisticGraph::Panel panel = {0x4B, 0x5EF, kLabels4B, &kPanel4BHeight, &kPanel4BWidth, 0x60B,
                                                        reinterpret_cast<const void *>(&S4R_CPlayerStatisticGraph_PlotPoint4B)};
     return panel;
 }
@@ -46,7 +57,7 @@ const CPlayerStatisticGraph::Panel &Layout4B()
  * 0x602BC8 (height) and 0x602BC4 (width) */
 const CPlayerStatisticGraph::Panel &Layout1C()
 {
-    static const CPlayerStatisticGraph::Panel panel = {0x1C, 0x61B, 0x0066185Cu, &kPanel1CHeight, &kPanel1CWidth, 0x637,
+    static const CPlayerStatisticGraph::Panel panel = {0x1C, 0x61B, kLabels1C, &kPanel1CHeight, &kPanel1CWidth, 0x637,
                                                        reinterpret_cast<const void *>(&S4R_CPlayerStatisticGraph_PlotPoint1C)};
     return panel;
 }
@@ -128,7 +139,7 @@ void CPlayerStatisticGraph::Draw(const Panel &panel)
                 curve.height = panel.height;
                 curve.plotProc = panel.plot;
                 curve.dialog = panel.dialog;
-                curve.labelCtrl = reinterpret_cast<const int32_t *>(panel.labels) + 3 * i;
+                curve.labelCtrl = panel.labels + 3 * i;
                 curve.largest = &seen;
                 curve.Draw(shown == 1, shown == 0 ? &largest : nullptr);
             }

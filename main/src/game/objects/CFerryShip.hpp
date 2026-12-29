@@ -123,7 +123,7 @@ public:
     {
         S4R_COUNT_WRAPPER(CFerryShip_PickNearbyCell);
         if (S4R_WRAPPER_VIRTUAL(CFerryShip_PickNearbyCell))
-            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 35))(this, unused, id);
+            return VirtualSlot35(unused, id);
         return PickNearbyCell(unused, id);
     }
 

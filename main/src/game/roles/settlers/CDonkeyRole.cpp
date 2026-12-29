@@ -40,6 +40,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/objects/CVehicle.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -655,7 +656,7 @@ void CDonkeyRole::CleanupJob()
         }
         if (byte2D != 0 && byte48 == 0) {
             game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[word4A];
-            byte48 = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+            byte48 = static_cast<uint8_t>(pile->EntitySlot15());
             /* the pile of word +0x4A is read again after the slot 15 call, as the original does */
             pile = game::simulation::CObjectList::Instance()[word4A];
             static_cast<game::simulation::CPile *>(pile)->QueueStep(static_cast<int>(donkeyId));
@@ -774,7 +775,7 @@ void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
 
         case 23: {                                                 /* 0x4486EB */
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word4C];
-            ((void (CC_THISCALL *)(void *, int, int))VFUNC(obj, 33))(obj, (int)byte48, (int)field44);
+            static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot33(byte48, field44);
             obj->CallNotifyObjectReleased((int)settler->id);
             word4C = 0;
             field44 = 0;
@@ -1005,7 +1006,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         const uint32_t state = game::tasks::GetDwordAt40(this);
         if (state != 0 && state != 5) {
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[ev->flags];
-            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 31))(obj, static_cast<int>(settlerId));
+            static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot31(settlerId);
             return;
         }
         /* 0x449634: the two targets take the event's entity and flags words; the target is the event's objectId, cut to the
@@ -1016,14 +1017,14 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         int target = static_cast<int>(ev->objectId);
         game::simulation::ObjectBase *pileObject = game::simulation::CObjectList::Instance()[word4A];
         game::simulation::ObjectBase *obj4C = game::simulation::CObjectList::Instance()[word4C];
-        const int r10 = ((int (CC_THISCALL *)(void *))VFUNC(pileObject, 10))(pileObject);
+        const int r10 = static_cast<int>(pileObject->HitPoints());
         if (r10 < target)
             target = r10;
         if (target == 0)
             return;
         const int id = static_cast<int>(ownId);
         const int kind = static_cast<int>(settler->kind);
-        const int r35 = ((int (CC_THISCALL *)(void *, int, int))VFUNC(obj4C, 35))(obj4C, kind, id);
+        const int r35 = static_cast<int>(static_cast<game::simulation::CVehicle *>(obj4C)->VirtualSlot35(kind, id));
         if (obj4C->HasNoFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25) || r35 == 0) {
             TaskEndCheck();
             return;
@@ -1032,10 +1033,10 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         game::roles::GoalTable::Send(settler, settler->Race(), 0xA4);
         static_cast<game::simulation::CPile *>(pileObject)->AddEntry(id, static_cast<int>(target), 2);
         field44 = static_cast<uint32_t>(target);
-        ((void (CC_THISCALL *)(void *, int))VFUNC(obj4C, 41))(obj4C, id);
+        static_cast<game::simulation::CVehicle *>(obj4C)->VirtualAppendOwnIdNode(id);
         /* slot 15 of the pile takes no argument (the material); the push of the amount before it is slot 30's second */
-        const int material = ((int (CC_THISCALL *)(void *))VFUNC(pileObject, 15))(pileObject);
-        ((void (CC_THISCALL *)(void *, int, int))VFUNC(obj4C, 30))(obj4C, material, target);
+        const int material = static_cast<int>(pileObject->EntitySlot15());
+        static_cast<game::simulation::CVehicle *>(obj4C)->VirtualSlot30(material, target);
         byte2D = 1;
         game::tasks::SetOwnerValue(this, 1);
         return;

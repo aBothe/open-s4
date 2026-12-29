@@ -27,8 +27,7 @@ using msvc6::MsvcString;
 /* the base of the IFileEx subobject, slot 3 of it: the data of a mapped file (the same as FileEx_VData in CGfxManager.cpp) */
 static uint8_t *FileExMappedData(CFileEx *f)
 {
-    void *base = FileEx_Base(f);
-    return ((uint8_t * (CC_THISCALL *)(void *))VFUNC(base, 3))(base);
+    return static_cast<io::IFileEx *>(FileEx_Base(f))->GetData();
 }
 
 /* slot 4 of the file object itself: its size (the call of 0x584640 on esi) */

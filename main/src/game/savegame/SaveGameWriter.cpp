@@ -124,7 +124,7 @@ bool SaveGameWriter::SaveWorld()
         file_->WriteChunk(0xD1, 0, cells, arr, 0);
 
     util::TSparseMapU8 *obj = util::TSparseMapU8::IconLayer();
-    ((void (CC_THISCALL *)(void *, io::CMapFile *, unsigned))VFUNC(obj, 1))(obj, file_, 0xCC);
+    obj->Save(file_, 0xCC); /* slot 1 */
     return true;
 }
 

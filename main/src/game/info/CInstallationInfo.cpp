@@ -158,7 +158,26 @@ void CInstallationInfo::CheckGfx34()
     uint8_t cur = 0;
     uint16_t w1 = 0;
     uint16_t w2 = 0;
-    const Gfx34Entry *const table = reinterpret_cast<const Gfx34Entry *>(0x005DBB48u);
+    /* 0x5DBB48 of the original; an offset of 0 ends it */
+    static constexpr Gfx34Entry table[17] = {
+        {0xC2205, 123, 170, 159, 142},
+        {0xC70C3, 123, 170, 159, 142},
+        {0xCBC1C, 123, 170, 159, 142},
+        {0xD0886, 123, 170, 159, 142},
+        {0xD5607, 123, 170, 159, 142},
+        {0xD98C1, 123, 170, 159, 142},
+        {0xDE502, 115, 140, 151, 112},
+        {0xE346F, 116, 124, 152, 96},
+        {0xE7EC2, 87, 133, 123, 105},
+        {0xEBCDC, 87, 133, 123, 105},
+        {0xEFFA2, 87, 133, 123, 105},
+        {0xF4849, 112, 151, 148, 123},
+        {0xF9684, 101, 167, 137, 139},
+        {0xFE228, 88, 170, 124, 142},
+        {0x102D4B, 88, 170, 124, 142},
+        {0x107636, 88, 170, 124, 142},
+        {0, 0, 0, 0, 0},
+    };
     /* reads one byte into cur; false at the end of the file (nread is then 0) */
     auto read1 = [&]() -> bool {
         ReadFile(h, &cur, 1, &nread, NULL);

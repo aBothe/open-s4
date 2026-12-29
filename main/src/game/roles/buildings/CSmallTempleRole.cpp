@@ -381,7 +381,7 @@ void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBa
         rec.entryByte = entry[0x1DE];
 
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[servedPileId];
-    rec.slot10Value = ((uint8_t (CC_THISCALL *)(void *))VFUNC(target, 10))(target);
+    rec.slot10Value = static_cast<uint8_t>(target->HitPoints());
     rec.slot15Value = static_cast<uint8_t>(target->CallSlot15());
     rec.statValue = static_cast<uint32_t>(S4R_PlayerMana(player));
 
@@ -402,7 +402,7 @@ CC_THISCALL void S4R_CSmallTempleRole_Slot22(game::roles::buildings::CSmallTempl
 bool game::roles::buildings::CSmallTempleRole::TargetSlot10NonZero()
 {
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[servedPileId];
-    const int32_t value = ((int32_t (CC_THISCALL *)(void *))VFUNC(target, 10))(target);
+    const int32_t value = static_cast<int32_t>(target->HitPoints());
     return value != 0;
 }
 

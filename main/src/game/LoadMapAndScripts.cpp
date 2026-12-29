@@ -41,14 +41,12 @@
 namespace {
 
 /* VFUNC takes the slot index (the byte offset divided by 4) */
-constexpr int kMapDeleteSlot = 0;           /* the map's deleting destructor, called with 1 */
 
 constexpr uint32_t kMapFileBlockSize = 0x47C;   /* the operator new size of the map object */
 constexpr uint32_t kScriptChunkId = 0x10;       /* the chunk of the map that holds the script text */
 constexpr uint32_t kMinScriptLength = 4;        /* a shorter script text is dropped */
 constexpr uint32_t kStateGameValueOffset = 0x28; /* the dword at +0x28 of the current CStateGame (not named) */
 
-using MapDeleteFn = void (CC_THISCALL *)(void *self, uint32_t deleting);
 
 } // namespace
 
@@ -113,7 +111,7 @@ bool CC_CDECL S4R_LoadMapAndScripts_4E6360(const msvc6::MsvcString *name, uint32
 
     S4R_CMapFile_ReleaseChunk(map, kScriptChunkId, 0);
     if (owned && map)
-        ((MapDeleteFn)VFUNC(map, kMapDeleteSlot))(map, 1);
+        delete map;
 
     /* the AI manager's slot 3 is CAIMain::Start (DIRECT in tools\vtcmp.py) */
     ::game::ai::CAIMain::Current()->Start();

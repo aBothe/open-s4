@@ -21,6 +21,7 @@
 #include "game/states/campaigns/CStateCampaign3X3.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "game/states/CStateLocalType.hpp"
+#include "config/CConfigVar.hpp"
 
 using config::CConfigManager;
 using engine::CEvn_Event;
@@ -93,7 +94,7 @@ void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsW
     const char *const path = "Config\\MiscData2.cfg"; /* "Config\MiscData2.cfg" */
     auto write = [](const char *key, const int &value) {
         void *entry = CConfigManager::Current()->GetEntry(MiscData2Section(), key);
-        ((void (CC_THISCALL *)(void *, int))VFUNC(entry, 8))(entry, value); /* value is read after the lookup */
+        static_cast<::config::CConfigVar *>(entry)->SetValue(value); /* value is read after the lookup */
     };
     for (;;) {
         const int current = S4R_GetCampaignProgress(campaign);

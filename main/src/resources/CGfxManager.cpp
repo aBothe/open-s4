@@ -164,18 +164,15 @@ static inline uintptr_t *P(uintptr_t v) { return (uintptr_t *)v; }
 /* virtual members of the IFileEx base */
 static void FileEx_VOpen(CFileEx *f, const char *path, int mode, int a, const char *src, int line)
 {
-    void *base = FileEx_Base(f);
-    ((void (CC_THISCALL *)(void *, const char *, int, int, const char *, int))VFUNC(base, 0))(base, path, mode, a, src, line);
+    static_cast<io::IFileEx *>(FileEx_Base(f))->OpenByName(path, mode, a != 0, src, line);
 }
 static uint8_t *FileEx_VData(CFileEx *f)
 {
-    void *base = FileEx_Base(f);
-    return ((uint8_t * (CC_THISCALL *)(void *))VFUNC(base, 3))(base);
+    return static_cast<io::IFileEx *>(FileEx_Base(f))->GetData();
 }
 static void FileEx_VClose(CFileEx *f)
 {
-    void *base = FileEx_Base(f);
-    ((void (CC_THISCALL *)(void *, const char *, int))VFUNC(base, 8))(base, FILEEX_H, 0x92);
+    static_cast<io::IFileEx *>(FileEx_Base(f))->Close(FILEEX_H, 0x92);
 }
 /* CFileEx slot 4 (GetSize, 0x58A2B0; the only body of the slot, rebuilt): called directly */
 static unsigned FileEx_VSize(CFileEx *f)

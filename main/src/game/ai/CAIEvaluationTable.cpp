@@ -44,6 +44,21 @@ struct KindWeightRow {
     uint32_t weight;
 };
 
+constexpr KindTypeRow kSettlerRows[21] = {
+    {29, 3, 2}, {30, 3, 3}, {31, 3, 4}, {32, 4, 2}, {33, 4, 3},
+    {34, 4, 4}, {35, 5, 3}, {36, 5, 4}, {37, 5, 5}, {38, 5, 3},
+    {39, 5, 4}, {40, 5, 5}, {41, 5, 3}, {42, 5, 4}, {43, 5, 5},
+    {44, 6, 10}, {45, 7, 0}, {61, 5, 3}, {62, 5, 4}, {63, 5, 5},
+    {0, 0, 0},
+};
+constexpr KindTypeRow kSettlerRowsEx[7] = {
+    {29, 1, 2}, {30, 1, 3}, {31, 1, 4}, {32, 2, 2}, {33, 2, 3},
+    {34, 2, 4}, {0, 0, 0},
+};
+constexpr KindWeightRow kMilitaryBuildingRows[4] = {
+    {46, 1}, {47, 2}, {48, 4}, {0, 0},
+};
+
 /* the statistic of the player and the kind (0x4B8F00 on the statistics object at 0x795938) */
 uint32_t StatisticCount(uint32_t player, uint32_t kind)
 {
@@ -145,7 +160,7 @@ void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
     auto val = [&arr](uint32_t t) -> uint32_t & { return arr[2 * t + 1]; };
 
     uint32_t counter = 0;
-    for (const KindTypeRow *row = reinterpret_cast<const KindTypeRow *>(0x0065EB88u); row->kind != 0; ++row, ++counter) {
+    for (const KindTypeRow *row = kSettlerRows; row->kind != 0; ++row, ++counter) {
         const uint32_t count = CAIMain::PlayerKindCount(player, row->kind);
         if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
             e->format = EvalSettlerFormat();
@@ -159,7 +174,7 @@ void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
 
     const uint32_t kindBase = kKindStridePerPlayer * player;
     counter = 0;
-    for (const KindTypeRow *row = reinterpret_cast<const KindTypeRow *>(0x0065EC88u); row->kind != 0; ++row, ++counter) {
+    for (const KindTypeRow *row = kSettlerRowsEx; row->kind != 0; ++row, ++counter) {
         const uint32_t count = reinterpret_cast<const uint32_t *>(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0x12F4)))[row->kind + kindBase];
         if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
             e->format = EvalSettlerExFormat();
@@ -234,7 +249,7 @@ void CAIEvaluationTable::Entry::EvaluateMilBuildings(uint32_t player)
 
     uint32_t total = 0;
     uint32_t weighted = 0;
-    for (const KindWeightRow *row = reinterpret_cast<const KindWeightRow *>(0x0065ECE0u); row->kind != 0; ++row) {
+    for (const KindWeightRow *row = kMilitaryBuildingRows; row->kind != 0; ++row) {
         const uint32_t count = game::buildings::CBuildingLists::CountFor(player, row->kind, 2);
         total += count;
         weighted += row->weight * count;

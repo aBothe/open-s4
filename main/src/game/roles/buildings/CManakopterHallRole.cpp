@@ -20,6 +20,10 @@
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "BBSupportImports.h"
 
+namespace {
+#include "game/GoodNames.inc"
+}
+
 /* game globals and constants */
 #define MANA_KIND             0x15                         /* the constant of slot 28 (its meaning is not known) */
 
@@ -427,9 +431,9 @@ void game::roles::buildings::CManakopterHallRole::OnGoodTeleported(int good)
         ++counter184;
         return;
     }
-    const uint32_t *names = reinterpret_cast<const uint32_t *>(0x005C58B8u);
+    /* the original passes the number of the good to %s and its name as an argument that nothing prints */
     BBSupportTracePrintF(1, "Shaman teleported invalid good %s to ManakopterHall.",
-        reinterpret_cast<const char *>(names[good * 2]), reinterpret_cast<const char *>(names[good * 2 + 1]));
+        reinterpret_cast<const char *>(good), kGoodNames[good]);
 }
 
 void CC_THISCALL S4R_CManakopterHallRole_OnGoodTeleported(game::roles::buildings::CManakopterHallRole *self, int good)
@@ -451,9 +455,8 @@ void game::roles::buildings::CManakopterHallRole::OnGoodsTeleported(int good, ui
         counter184 += amount;
         return;
     }
-    const uint32_t *names = reinterpret_cast<const uint32_t *>(0x005C58B8u);
     BBSupportTracePrintF(1, "Shaman teleported %d invalid goods %s to ManakopterHall.",
-        static_cast<int>(amount), reinterpret_cast<const char *>(names[good * 2]), reinterpret_cast<const char *>(names[good * 2 + 1]));
+        static_cast<int>(amount), reinterpret_cast<const char *>(good), kGoodNames[good]);
 }
 
 void CC_THISCALL S4R_CManakopterHallRole_OnGoodsTeleported(game::roles::buildings::CManakopterHallRole *self, int good, uint32_t amount)

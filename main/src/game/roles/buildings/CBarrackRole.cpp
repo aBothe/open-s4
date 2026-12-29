@@ -433,8 +433,8 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
     const int32_t modulus = static_cast<int32_t>(self->mode % 3) + 3;
 
     const game::ecosector::KeySlot *pairs = game::ecosector::KeySlot::Table();
-    game::roles::buildings::CBarrackRole::StepEntry *entries =
-        reinterpret_cast<game::roles::buildings::CBarrackRole::StepEntry *>(0x00627B48u + 240u * static_cast<uint32_t>(race));
+    const game::roles::buildings::CBarrackRole::StepEntry *entries =
+        game::roles::buildings::CBarrackRole::kStepEntries[static_cast<uint32_t>(race)];
 
     bool none = true;                       /* [S+0x13]: no record reached the sector test */
     int32_t bestPriority = -1;              /* [S+0x24] */

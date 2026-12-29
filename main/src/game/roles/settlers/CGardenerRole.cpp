@@ -41,6 +41,7 @@
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/CGroupMgr.hpp"
+#include "game/objects/CVehicle.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -351,14 +352,14 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
            settler's flags gain 0x2000 and its own goal goes out. */
         uint8_t *entry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[ev->objectId];
-        const int answer = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, 35))(
-            target, 1, static_cast<int>(settler->id));
+        const int answer = static_cast<int>(static_cast<game::simulation::CVehicle *>(target)->VirtualSlot35(
+            1, static_cast<unsigned>(settler->id)));
         if (answer != 0 && target->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             SetTarget(settler, answer);
             game::roles::GoalTable::Send(settler, settler->Race(), game::roles::GoalTable::Word(entry, 0));
             if (game::CPlayerManager::LocalPlayer() == static_cast<int32_t>(settler->Player()))
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(settler->id));
-            ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, static_cast<int>(settler->id));
+            static_cast<game::simulation::CVehicle *>(target)->VirtualAppendOwnIdNode(settler->id);
             settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SettlerGoal);
             ::CGroupMgr::Current()->CallProcessTable(static_cast<uint32_t>(settler->id));
             NotifyManager(0x12, settler, targetId);
@@ -673,7 +674,7 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case 24: {                              /* 0x44BF6C: the object of word +0x20 gets the settler's id (its slot 32) */
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[targetId];
-        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(obj, 32))(obj, static_cast<unsigned>(settler->id));
+        static_cast<game::simulation::CVehicle *>(obj)->VirtualSlot32(settler->id);
         return;
     }
 

@@ -13,6 +13,7 @@
 #include "msvc6_ehvec.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/CEvn_LogicEntry.hpp"
+#include "engine/eventengine/CEvn_Logic.hpp"
 
 using engine::CEvn_Logic;
 using engine::CEvn_LogicEntry;
@@ -22,12 +23,12 @@ using engine::CEvn_LogicEntry;
 
 void CC_STDCALL CEvn_LogicEntry::Load(io::stream::CMemStream &stream)
 {
-    ((void (CC_STDCALL *)(void *, void *))IAT_PTR(0x005C10D0u))(this, &stream);
+    reinterpret_cast<engine::eventengine::CEvn_Logic *>(this)->Load(&stream);
 }
 
 void CC_STDCALL CEvn_LogicEntry::Save(io::stream::CMemStream &stream)
 {
-    ((void (CC_STDCALL *)(void *, void *))IAT_PTR(0x005C10CCu))(this, &stream);
+    reinterpret_cast<engine::eventengine::CEvn_Logic *>(this)->Save(&stream);
 }
 
 void *CEvn_LogicEntry::VectorDeletingDestructor(uint8_t flags)

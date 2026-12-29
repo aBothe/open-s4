@@ -41,6 +41,7 @@
 #include "game/simulation/CLogic.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "msvc6_crt.h"
+#include "game/CEffects.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -52,7 +53,6 @@ using game::simulation::CObjectList;
 
 #define SITE_ATOF(p)            crt_atof(p)                     /* MSVCRT atof */
 
-#define SITE_PILE_AMOUNT_SLOT  10     /* 0x28: the pile object's virtual slot: the amount the pile holds (no arguments) */
 
 /* the clobbers of the x87 blocks: the ftol call uses eax, ecx and edx; the stack of the FPU is left empty */
 #define SITE_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
@@ -71,13 +71,11 @@ void CBuildingSiteRole::SetCellKindAndTile(int32_t x, int32_t y, int32_t kind)
     const uint32_t cell = static_cast<uint32_t>(game::map::Landscape::Get().Size()) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
     game::map::Landscape::Get().Bytes()[cell * 4u + 1u] = static_cast<uint8_t>(kind);
     const uint8_t kindBits = game::map::Landscape::KindFlags(static_cast<uint32_t>(kind));
-    void *const tiling = static_cast<void *>(game::map::CTiling::Current());
-    void *const *const vtable = *reinterpret_cast<void *const *const *>(tiling);
-    using SlotFn = void(CC_THISCALL *)(void *, int32_t, int32_t);
+    game::map::CTiling *const tiling = game::map::CTiling::Current();
     if ((kindBits & 0x10) != 0) {
-        reinterpret_cast<SlotFn>(vtable[3])(tiling, x, y);
+        tiling->ExcludeCellRing(x, y);
     } else {
-        reinterpret_cast<SlotFn>(vtable[5])(tiling, x, y);
+        tiling->ClearExcludedCellRing(x, y);
         uint8_t *const stepFlags = game::map::Landscape::Get().StepFlags();
         stepFlags[cell] = static_cast<uint8_t>((stepFlags[cell] & 0xFA) | 2);
     }
@@ -158,8 +156,8 @@ float ReadFloatToken(msvc6::IStream &stream)
 /* the amount a pile holds: its virtual slot 10 (no arguments, the result in eax) */
 int PileAmount(uint16_t pileId)
 {
-    void *pile = CObjectList::Instance()[pileId];
-    return ((int (CC_THISCALL *)(void *))VFUNC(pile, SITE_PILE_AMOUNT_SLOT))(pile);
+    game::simulation::ObjectBase *pile = CObjectList::Instance()[pileId];
+    return static_cast<int>(pile->HitPoints());
 }
 
 /* the dword at an address of the game's memory */
@@ -398,13 +396,10 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
     PlaceCellsAndPiles(obj);
     obj->RegisterForLogicUpdate(0x10);
 
-    void *manager = game::ai::CAIMain::Current();
-    void **vt = *reinterpret_cast<void ***>(manager);
-    /* Event takes four arguments (ret 0x10): the type 5, the group, the object's 16-bit id (zero-extended) and 0 (the original's ebx).
+        /* Event takes four arguments (ret 0x10): the type 5, the group, the object's 16-bit id (zero-extended) and 0 (the original's ebx).
        Passing only the first two left the other two as stack leftovers; the AI event handler 0x515490 used that third value as an
        object id (an access violation in AttachRecord for a heap pointer). */
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))vt[11])(
-        manager, 5u, obj->Player(), static_cast<uint32_t>(obj->id), 0u);
+    game::ai::CAIMain::Current()->Event(5, game::map::MapPosition(static_cast<int>(obj->Player())), static_cast<int>(obj->id), 0);
 }
 
 /* 0x42C6D0 (thiscall, no arguments; ret 0): virtual slot 9. OwnerCellRecordWord (0x42AC60, no arguments) gives a count n; if n is
@@ -466,8 +461,7 @@ void CBuildingSiteRole::Slot8()
     } else {
         S4R_Trace("BuildingSite %u started", static_cast<unsigned>(ownerId));
         game::tasks::CEntityEvent rec(8, 0, static_cast<int>(ownerId), 0, 0);
-        void **vt = *reinterpret_cast<void ***>(obj);
-        ((void (CC_THISCALL *)(void *, void *))vt[31])(obj, &rec);
+        static_cast<game::simulation::CBuilding *>(obj)->NotifyIds(static_cast<int32_t>(reinterpret_cast<uintptr_t>(&rec)));
         obj->AddFlag(ObjectFlags::Working);
         obj->RegisterForLogicUpdate(1);
     }
@@ -1723,7 +1717,7 @@ CC_THISCALL void S4R_CBuildingSiteRole_Slot22(game::roles::buildings::CBuildingS
    Rebuilt helpers are called as C++: CBuilding::StateTest (0x4262E0), CBuilding::MarkFootprint (0x41F570), ObjectBase::CellIndex
    (0x472930), ObjectBase::RegisterForLogicUpdate (0x470C70), S4R_VectorCount420470 (0x420470), and S4R_FootprintBlockInit420250
    (0x420250, the walk block of 7 dwords: vector at +0, x at +4, y at +8, value at +0xC, index at +0x10, the x and y of the walk
-   at +0x14 and +0x18). Slot 22 is called as the virtual (VFUNC) on this, as in the original.
+   at +0x14 and +0x18). Slot 22 is called as the virtual on this, as in the original.
    Stale registers (kept on purpose): in case 4 the second walk puts the map cell A (0x681E04) and the 0x402970 call on the x and
    the row that the LAST set bit of the first loop left in edi and ebx (0 when no bit was set), not on its own values.
    Case 6 falls through into case 7 when its walk is done, as in the original. */
@@ -1885,11 +1879,10 @@ void Site3Mode7(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     }
 done:
     if (obj->type == 0x31) {
-        void *global = static_cast<void *>(game::simulation::CLogic::Current());
-        void *sub = *reinterpret_cast<void **>(static_cast<uint8_t *>(global) + 0x24);
+        game::CEffects *const effects = game::simulation::CLogic::Current()->effects;
         const int32_t p = static_cast<int32_t>(obj->pos);
-        ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))VFUNC(sub, 4))(
-            sub, 0x3A, 0, p & 0xFFFF, p >> 16, 0, 0, 0);
+        effects->PlaceResourceEntry(
+            0x3A, 0, p & 0xFFFF, p >> 16, 0, 0, 0);
     }
     static_cast<game::simulation::CBuilding *>(obj)->MarkFootprint();
     obj->RegisterForLogicUpdate(1);

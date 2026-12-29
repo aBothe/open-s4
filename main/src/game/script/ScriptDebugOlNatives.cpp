@@ -89,7 +89,7 @@ void CC_CDECL S4R_LuaOl(void)
             if (static_cast<int32_t>(obj->Player()) == player) {
                 continue;
             }
-            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(obj, 8))(obj, 10000);
+            obj->ApplyDamage(10000); /* slot 8 */
         }
     }
 

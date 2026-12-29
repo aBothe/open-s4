@@ -3,6 +3,7 @@
    from game::GuiKindImages (the race and the type), and the image of a row kind from game::GuiKindImages::MaterialImage. The state bytes
    0x794AC0..0x794AC8 and the rows are written by other code; their owner is not known, so they keep their addresses. */
 #include "game/info/CResourceUpgradeInfo.hpp"
+#include "game/MaterialTooltip.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog13.hpp"
 #include "game/GuiKindImages.hpp"
@@ -49,20 +50,13 @@ const int32_t kRowControlPairs[30] = {
     0x0465, 0x045A, 0x0466, 0x045B, 0x0467, 0x045C,
 };
 
-/* the tooltip ids of a row kind: 20 bytes per kind (table 0x5FAE3C), the two ids at +0 and +4 */
-const uintptr_t kTooltipTable = 0x005FAE3Cu;
-constexpr uintptr_t kTooltipStride = 20;
-constexpr uintptr_t kTooltipSecondOffset = 4;
-
 int8_t RowKind(uintptr_t row) { return GAME_VAR(int8_t, row); }
 int8_t RowValue(uintptr_t row) { return GAME_VAR(int8_t, row + kRowValueOffset); }
 int32_t PairText(int32_t pair) { return kRowControlPairs[2 * pair]; }
 int32_t PairImage(int32_t pair) { return kRowControlPairs[2 * pair + 1]; }
-int32_t TooltipFirst(int32_t kind) { return GAME_VAR(int32_t, kTooltipTable + kTooltipStride * static_cast<uintptr_t>(kind)); }
-int32_t TooltipSecond(int32_t kind)
-{
-    return GAME_VAR(int32_t, kTooltipTable + kTooltipStride * static_cast<uintptr_t>(kind) + kTooltipSecondOffset);
-}
+/* the tooltip ids of a row kind */
+int32_t TooltipFirst(int32_t kind) { return game::MaterialTooltip::Of(kind).text; }
+int32_t TooltipSecond(int32_t kind) { return game::MaterialTooltip::Of(kind).text2; }
 
 /* 0x660A44 = "+%u" (read-only data): the count 0x794AC7 when it is above 0 */
 const char *PlusUnsignedFormat() { return "+%u"; }

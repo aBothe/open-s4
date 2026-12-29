@@ -27,19 +27,19 @@ using Lobby = CStateLobbyGameSettings;
 using Slot = SLobbyPlayerSlot;
 
 /* the slot table: eight rows of eleven dwords (0x2C bytes) at 0x5FDD30, one row per player */
-const uintptr_t kSlotRowTable = 0x005FDD30u;
+const int32_t *const kSlotRowTable = Lobby::kSlotDialogWords;
 constexpr int       kSlotRowWords = 11;
 constexpr int       kSlotRowCount = 8;
 constexpr int       kSettingsSlotCount = 8; /* the entries of CGameSettings::m_21c that the local player is searched in */
 
 /* value tables (dwords) indexed by a player's field */
-const uintptr_t kTeamImageTable = 0x005FDE90u;      /* by team */
-const uintptr_t kStartSlotImageTable = 0x005FDEB0u; /* by start slot */
-const uintptr_t kRaceImageTable = 0x005FDED4u;      /* by race */
-const uintptr_t kState28ImageTable = 0x005FDEECu;   /* by state28 */
-const uintptr_t kChoiceImageTable = 0x005FDEFCu;    /* by choiceValue */
+const int32_t *const kTeamImageTable = Lobby::kSlotDialogWords + 88;      /* by team */
+const int32_t *const kStartSlotImageTable = Lobby::kSlotDialogWords + 96; /* by start slot */
+const int32_t *const kRaceImageTable = Lobby::kSlotDialogWords + 105;      /* by race */
+const int32_t *const kState28ImageTable = Lobby::kSlotDialogWords + 111;   /* by state28 */
+const int32_t *const kChoiceImageTable = Lobby::kSlotDialogWords + 115;    /* by choiceValue */
 /* rows of three dwords by player type (type * 12 bytes): the first image, the second image, the tooltip text id */
-const uintptr_t kPlayerTypeTable = 0x005FDF18u;
+const int32_t *const kPlayerTypeTable = Lobby::kSlotDialogWords + 122;
 
 /* texts of the game's data: "-" (no value), "%u" and "%u / %u" */
 /* 0x661524: the text "-" with its terminator (a char array), generated */
@@ -66,9 +66,9 @@ Slot *Slots() { return reinterpret_cast<Slot *>(Lobby::Records()); }
 /* the local player's index (0x4F1530; -1 without a session) */
 int LocalPlayer() { return ::game::CGameSettings::FindLocalPlayerIndex(); }
 
-const int32_t *SlotRow(int player) { return reinterpret_cast<const int32_t *>(kSlotRowTable) + kSlotRowWords * player; }
+const int32_t *SlotRow(int player) { return kSlotRowTable + kSlotRowWords * player; }
 
-int32_t TableEntry(uintptr_t table, int index) { return reinterpret_cast<const int32_t *>(table)[index]; }
+int32_t TableEntry(const int32_t *table, int index) { return table[index]; }
 int32_t TypeImage(int32_t type) { return TableEntry(kPlayerTypeTable, 3 * type); }
 int32_t TypeSecondImage(int32_t type) { return TableEntry(kPlayerTypeTable, 3 * type + 1); }
 int32_t TypeTooltip(int32_t type) { return TableEntry(kPlayerTypeTable, 3 * type + 2); }

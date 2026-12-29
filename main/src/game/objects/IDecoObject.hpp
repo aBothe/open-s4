@@ -38,16 +38,31 @@ public:
     /* 0x40DA00 (thiscall, one argument: a bool; ret 4): the word at +0x0C looked up in the table (the first lookup for a
        nonzero argument, else the second); the word itself when the lookup finds nothing */
     int LookupWord0C(bool first);
-    /* 0x40D540 (cdecl): the table at 0x6268F0 (8-byte entries: key, value); a zero key ends it. The value of the first
+    /* 0x40D540 (cdecl): the table kKeyTable (key, value); a zero key ends it. The value of the first
        entry whose key is the argument; 0 when there is none. */
     static int CC_CDECL LookupTableKeyFirst(int key);
     /* 0x40D580 (cdecl): the same table; the key of the first entry whose value is the argument; 0 when there is none */
     static int CC_CDECL LookupTableKeySecond(int value);
-    /* the table of the two lookups: entries of 8 bytes, the key at +0, the value at +4, and the key of the next entry at
-       +8 (its names are guesses from the two lookups) */
-    static uint32_t &TableKeyAt(uint32_t index) { return GAME_VAR(uint32_t, 0x006268F0u + 8 * index); }
-    static uint32_t &TableValueAt(uint32_t index) { return GAME_VAR(uint32_t, 0x006268F4u + 8 * index); }
-    static uint32_t &TableNextKeyAt(uint32_t index) { return GAME_VAR(uint32_t, 0x006268F8u + 8 * index); }
+    /* the table of the two lookups (0x6268F0 of the original) */
+    struct KeyEntry {
+        uint32_t key;
+        uint32_t value;
+    };
+    static constexpr KeyEntry kKeyTable[60] = {
+        {1, 27}, {2, 28}, {3, 23}, {4, 24}, {5, 25}, {6, 26},
+        {7, 27}, {8, 28}, {9, 29}, {10, 29}, {11, 31}, {12, 31},
+        {13, 23}, {14, 24}, {43, 114}, {44, 112}, {45, 111}, {46, 113},
+        {47, 113}, {48, 112}, {49, 111}, {160, 114}, {56, 233}, {57, 234},
+        {58, 235}, {59, 236}, {60, 237}, {61, 238}, {62, 239}, {63, 240},
+        {64, 241}, {65, 242}, {66, 243}, {67, 244}, {68, 245}, {69, 246},
+        {70, 247}, {71, 248}, {72, 249}, {73, 250}, {74, 251}, {75, 252},
+        {41, 253}, {124, 137}, {125, 138}, {126, 139}, {127, 140}, {128, 141},
+        {129, 142}, {130, 143}, {131, 144}, {132, 145}, {133, 146}, {134, 147},
+        {135, 148}, {136, 149}, {89, 150}, {215, 151}, {51, 51}, {0, 0},
+    };
+    static uint32_t TableKeyAt(uint32_t index) { return kKeyTable[index].key; }
+    static uint32_t TableValueAt(uint32_t index) { return kKeyTable[index].value; }
+    static uint32_t TableNextKeyAt(uint32_t index) { return kKeyTable[index + 1].key; }
 
     /* the image of graphicsJob goes to the draw record with its kind, no selection mark and the visibility */
     DrawRecord *DrawImage(uint8_t drawKind, uint32_t frame, int direction);

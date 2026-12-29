@@ -427,13 +427,13 @@ void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t 
     uint8_t *const pairs = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::Instance()) + 0x14u));
     for (uint32_t i = 0; ids != nullptr && i < StorageListCount(ids, idsEnd); ++i) {
         game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[ids[i]];
-        if (((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 10))(listed) == 0) {
+        if (listed->HitPoints() == 0) {
             pairs[2 * i] = 0;
             pairs[2 * i + 1] = 0;
             continue;
         }
-        pairs[2 * i + 1] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 10))(listed));
-        pairs[2 * i] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 15))(listed));
+        pairs[2 * i + 1] = static_cast<uint8_t>(listed->HitPoints());
+        pairs[2 * i] = static_cast<uint8_t>(listed->EntitySlot15());
     }
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794598; wParam 0 */

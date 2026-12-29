@@ -4,14 +4,15 @@
 #define S4R_RACENAME_HPP
 
 #include "msvc6.h"
+#include "game/RaceKind.hpp"
 
 namespace game {
 
 class RaceName {
 public:
-    /* 0x4F3100 (cdecl; one stack argument; plain ret): the name of the race index (0..4: ROMAN, VIKING, MAYA, DARK, TROJAN),
-       "<INVALID>" for any other value. Unsigned compare: a negative index is invalid too. */
-    static const char *Of(uint32_t race);
+    /* 0x4F3100 (cdecl; one stack argument; plain ret): the name of the race (0..4: ROMAN, VIKING, MAYA, DARK, TROJAN),
+       "<INVALID>" for any other value. */
+    static const char *Of(RaceKind race);
 };
 
 }

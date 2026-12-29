@@ -95,7 +95,7 @@ uint8_t CMushroomFarmerRole::Release(game::simulation::ObjectBase *settler, int 
     (void)value; /* the original never reads the value */
     if (targetId != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        ((void (CC_THISCALL *)(void *, int))VFUNC(target, 16))(target, settler->id);
+        target->EntitySlot16(settler->id);
     }
     MovingOf(settler).CallClearEvents();
     return 0;
@@ -136,7 +136,7 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
     if (state == 0x10) {
         if (taskObjectId != 0) {
             game::simulation::ObjectBase *target = CObjectList::Instance()[taskObjectId];
-            ((void (CC_THISCALL *)(void *, int))VFUNC(target, 8))(target, 1); /* SubHealth(1) */
+            target->ApplyDamage(1); /* SubHealth(1) */
         }
     } else {
         /* the deco pool entry of the settler's kind (+0x20 low nibble) and its word at +0x0C; the table at 0x72E154 */

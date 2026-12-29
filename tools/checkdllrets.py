@@ -12,7 +12,6 @@ DLL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, 'build', 'S4Rebui
 TABLES = (('EventEngine.dll', 'eventengine/EventEngineHooks.cpp'),
           ('GuiEngine2.dll', 'guiengine/GuiEngineHooks.cpp'),
           ('SoundEngine.dll', 'soundengine/SoundEngineHooks.cpp'),
-          ('VideoEngine.dll', 'videoengine/VideoEngineHooks.cpp'),
           ('BB_Support.dll', 'bbsupport/BBSupportHooks.cpp'),
           ('MapAccess.dll', 'mapaccess/MapAccessHooks.cpp'),
           ('EconomyAI.dll', 'economyai/EconomyAIHooks.cpp'))

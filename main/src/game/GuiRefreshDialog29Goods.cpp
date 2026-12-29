@@ -1,8 +1,9 @@
 /* game/GuiRefreshDialog29Goods.cpp - GUI refresh of dialog 0x29 (see GuiRefreshDialog29Goods.hpp). Free functions: the owner is not known.
    The mode word 0x794294 is set by CCart::Slot37 (0x15). The three kind tables are indexed by the kind of the local player's record:
    0x5FC4C8 (branch 0x16), 0x5FC504 (branch 0x18) and 0x5FC4F0 (other modes); each entry is 35 dwords (140 bytes) per kind. The
-   tooltips of a goods kind are the dwords at 0x5FC754 and 0x5FC758 (20 bytes per kind). */
+   tooltips of a goods kind are those of game::MaterialTooltip. */
 #include "game/info/CVehicleLoadInfo.hpp"
+#include "game/MaterialTooltip.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog29Goods.hpp"
 #include "game/GuiKindImages.hpp"
@@ -49,14 +50,33 @@ int32_t GoodsMaximum(int i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr
 int32_t TextControl(int i) { return kGoodsTextControlIds[i]; }
 int32_t ImageControl(int i) { return kGoodsImageControlIds[i]; }
 
-/* the per-kind tooltip texts (20 bytes per kind): the dword at 0x5FC754 and the dword at 0x5FC758 */
-int32_t TooltipText(int32_t kind) { return GAME_VAR(int32_t, 0x005FC754u + 20u * static_cast<uint32_t>(kind)); }
-int32_t TooltipText2(int32_t kind) { return GAME_VAR(int32_t, 0x005FC758u + 20u * static_cast<uint32_t>(kind)); }
+/* the tooltip texts of a goods kind */
+int32_t TooltipText(int32_t kind) { return game::MaterialTooltip::Of(kind).text; }
+int32_t TooltipText2(int32_t kind) { return game::MaterialTooltip::Of(kind).text2; }
 
 /* the per-kind image tables (35 dwords per kind, the kind is the first dword of a player's record at 0x7D19B4 + 48 * player) */
-int32_t ImageTableA(int32_t kind) { return GAME_VAR(int32_t, 0x005FC4C8u + 140u * static_cast<uint32_t>(kind)); } /* mode 0x16 */
-int32_t ImageTableB(int32_t kind) { return GAME_VAR(int32_t, 0x005FC504u + 140u * static_cast<uint32_t>(kind)); } /* mode 0x18 */
-int32_t ImageTableC(int32_t kind) { return GAME_VAR(int32_t, 0x005FC4F0u + 140u * static_cast<uint32_t>(kind)); } /* other modes */
+/* one block at 0x5FC4C8 (35 words per kind; table B starts at word 15, table C at word 10) */
+constexpr int32_t kKindImages[160] = {
+    602, 610, 605, 2246, 2247, 606, 612, 608, 2232, 2233,
+    616, 609, 615, 2230, 2231, 617, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 966, 968, 967, 2248, 2249,
+    960, 962, 961, 2236, 2237, 959, 965, 964, 2246, 2247,
+    969, 970, 963, 2244, 2245, 972, 971, 973, 2230, 2231,
+    974, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    980, 982, 981, 2248, 2249, 974, 976, 975, 2236, 2237,
+    973, 979, 978, 2246, 2247, 983, 984, 977, 2238, 2239,
+    985, 987, 986, 2230, 2231, 988, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    1016, 1019, 1018, 2248, 2249, 1000, 1003, 1002, 2236, 2237,
+    1004, 1007, 1006, 2246, 2247, 1012, 1015, 1014, 298, 299,
+    1008, 1011, 1010, 2230, 2231, 999, 0, 0, 0, 0,
+};
+int32_t ImageTableA(int32_t kind) { return kKindImages[35u * static_cast<uint32_t>(kind)]; }      /* mode 0x16 */
+int32_t ImageTableB(int32_t kind) { return kKindImages[35u * static_cast<uint32_t>(kind) + 15u]; } /* mode 0x18 */
+int32_t ImageTableC(int32_t kind) { return kKindImages[35u * static_cast<uint32_t>(kind) + 10u]; } /* other modes */
 
 /* the race of the local player: CPlayerInfo::race (+0x04) of its record 0x7D19B0 + 0x30 * player (the old note called it the kind) */
 int32_t LocalPlayerKind()

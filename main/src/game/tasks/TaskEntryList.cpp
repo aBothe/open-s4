@@ -13,6 +13,8 @@
 #include "game/tasks/CTaskEntryList.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "game/roles/IPileRole.hpp"
 
 using game::simulation::CObjectList;
 using game::simulation::CPile;
@@ -24,9 +26,9 @@ void CTaskEntryList::VisitSlot20(uint32_t arg)
 {
     for (uint32_t i = 0; i < count; i++) {
         const uint16_t id = entries[i].ObjectId();
-        void *obj = (id != 0) ? CObjectList::Instance()[id] : nullptr;
+        game::simulation::ObjectBase *obj = (id != 0) ? CObjectList::Instance()[id] : nullptr;
         if (obj != nullptr)
-            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 20))(obj, arg);
+            obj->ReceiveEvent(reinterpret_cast<void *>(static_cast<uintptr_t>(arg))); /* slot 20 */
     }
 }
 
@@ -42,9 +44,9 @@ void CTaskEntryList::VisitSlot17()
 {
     for (uint32_t i = 0; i < count; i++) {
         const uint16_t id = entries[i].ObjectId();
-        void *obj = (id != 0) ? CObjectList::Instance()[id] : nullptr;
+        game::simulation::ObjectBase *obj = (id != 0) ? CObjectList::Instance()[id] : nullptr;
         if (obj != nullptr)
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(obj, 17))(obj, entries[i].flag, 0u);
+            obj->EntitySlot17(static_cast<int>(entries[i].flag), 0); /* slot 17 */
     }
     Clear();
 }
@@ -59,16 +61,14 @@ void ReleaseTaskLists(void *self)
     owner->subRecord.VisitSlot20(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&task)));
     owner->subRecord.VisitSlot17();
 
-    void *child = owner->role;
+    game::roles::IPileRole *const child = owner->role;
     if (owner->reservedRoomCount > 0) {
         owner->reservedRoomCount = 0;
-        void **vtbl = *reinterpret_cast<void ***>(child);
-        ((void (CC_THISCALL *)(void *, void *))vtbl[8])(child, self);
+        child->Slot8(owner);
     }
     if (owner->claimedItemCount > 0) {
         owner->claimedItemCount = 0;
-        void **vtbl = *reinterpret_cast<void ***>(child);
-        ((void (CC_THISCALL *)(void *, void *))vtbl[6])(child, self);
+        child->Slot6(owner);
     }
 }
 

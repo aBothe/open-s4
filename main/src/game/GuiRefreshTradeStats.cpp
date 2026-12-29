@@ -3,6 +3,7 @@
    The image of the statistic, the text of the type and the image of a trade kind come from game::GuiKindImages. The table of the control
    pairs (0x5FA8B4) and of the kind records (0x5FA564) are read at their addresses. The dialog's name is not known: the controls are the
    ids of the original's calls. */
+#include "game/MaterialTooltip.hpp"
 #include "game/info/CPortInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshTradeStats.hpp"
@@ -39,7 +40,7 @@ constexpr uint8_t kTypeSelectsByteA = 0x20;
 /* the trade pairs: 15 pairs of signed bytes (kind, value) at 0x794674; the loop of the original reads them one by one */
 constexpr int32_t kTradePairCount = 15;
 
-/* one entry of the control pair table (0x5FA8B4, eight bytes): the text control and the image control of a pair */
+/* one entry of the control pair table (ControlPairs, eight bytes): the text control and the image control of a pair */
 struct ControlPair {
     int32_t textCtrl;
     int32_t imageCtrl;
@@ -47,20 +48,19 @@ struct ControlPair {
 static_assert(sizeof(ControlPair) == 8, "ControlPair");
 static_assert(offsetof(ControlPair, imageCtrl) == 4, "imageCtrl");
 
-/* one record of the trade kind table (0x5FA564, twenty bytes per kind): the tooltip text ids of the image control */
-struct KindRecord {
-    int32_t tooltipText;
-    int32_t tooltipText2;
-    int32_t spare[3];
-};
-static_assert(sizeof(KindRecord) == 20, "KindRecord");
-static_assert(offsetof(KindRecord, tooltipText2) == 4, "tooltipText2");
-
 /* the busy byte of the panel refresh (0xA094E4): 1 while the refresh runs, 0 when it is done */
 
 const int8_t *TradePairs() { return reinterpret_cast<const int8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x14u)); }
-const ControlPair *ControlPairs() { return reinterpret_cast<const ControlPair *>(0x005FA8B4u); }
-const KindRecord *KindRecords() { return reinterpret_cast<const KindRecord *>(0x005FA564u); }
+const ControlPair *ControlPairs()
+{
+    /* 0x5FA8B4 of the original */
+    static constexpr ControlPair pairs[kTradePairCount] = {
+        {1055, 1044}, {1056, 1045}, {1058, 1059}, {1062, 1064}, {1063, 1065},
+        {1046, 1035}, {1047, 1036}, {1032, 1031}, {1048, 1037}, {1049, 1038},
+        {1050, 1039}, {1051, 1040}, {1052, 1041}, {1053, 1042}, {1054, 1043},
+    };
+    return pairs;
+}
 
 /* 0x62CC14 = "%u" (read-only data) and 0x660A44 = "+%u" */
 const char *PlusUnsignedFormat() { return "+%u"; }
@@ -117,8 +117,8 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void)
 
             gui->SetImages(kDialog, pair.imageCtrl, game::GuiKindImages::MaterialImage(kind), 0);
 
-            const KindRecord &record = KindRecords()[kind];
-            gui->SetTooltipID(kDialog, pair.imageCtrl, record.tooltipText, record.tooltipText2);
+            const game::MaterialTooltip &tip = game::MaterialTooltip::Of(kind);
+            gui->SetTooltipID(kDialog, pair.imageCtrl, tip.text, tip.text2);
 
             gui->SetControlVisibility(kDialog, pair.textCtrl, true);
             gui->SetControlVisibility(kDialog, pair.imageCtrl, true);

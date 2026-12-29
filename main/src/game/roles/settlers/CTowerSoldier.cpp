@@ -73,6 +73,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/roles/SettlerTables.hpp"
+#include "game/CEffects.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::ClassValue;
@@ -493,9 +494,9 @@ void CTowerSoldier::NotifyTargetRole(game::simulation::ObjectBase *settler)
 {
     taskObjectId = 0;
     game::simulation::ObjectBase *object = CObjectList::Instance()[targetId];
-    void *role = static_cast<game::simulation::MovingEntity *>(object)->taskList;
+    game::roles::IBuildingRole *const role = static_cast<game::simulation::CBuilding *>(object)->role;
     const uint16_t settlerWord8 = settler->id;
-    ((void(CC_THISCALL *)(void *, void *, unsigned))VFUNC(role, 19))(role, object, settlerWord8);
+    role->VirtualSlot19(object, settlerWord8);
 }
 
 /* 0x45F000 (thiscall, one argument: the settler; ret 4). See the header. */
@@ -535,12 +536,10 @@ static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *sett
     const uint32_t valueA = *reinterpret_cast<const uint32_t *>(buildingTypeEntry + 4 * (3 * assignmentIndex + 57));
     const uint32_t valueB = *reinterpret_cast<const uint32_t *>(buildingTypeEntry + 4 * (3 * assignmentIndex) + 0xE0);
 
-    void *logic = game::simulation::CLogic::Current();
-    void *sender = *reinterpret_cast<void **>(static_cast<uint8_t *>(logic) + 0x24);
+    game::CEffects *const effects = game::simulation::CLogic::Current()->effects;
     const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos));
     const uint32_t targetPos = static_cast<uint32_t>(static_cast<int>(CObjectList::Instance()[self.taskObjectId]->pos));
-    ((void(CC_THISCALL *)(void *, int, uint32_t, uint32_t, int, uint32_t, uint32_t))VFUNC(sender, 6))(
-        sender, kind, settlerPos, targetPos, 0xF, valueB, valueA);
+    effects->FillFreeHeadSpan(kind, settlerPos, targetPos, 0xF, valueB, valueA);
 }
 
 /* the neighbour case (0x45EBD3): the building found (nb > 0) takes the goal of the settler's kind; the settler's

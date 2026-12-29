@@ -23,7 +23,7 @@ void CTaskEntryList::Add(int32_t flag, uint32_t pileId, uint32_t objectId, int32
     count = static_cast<uint8_t>(count + 1);
 
     game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectId];
-    ((void (CC_THISCALL *)(void *, int32_t, uint32_t))VFUNC(obj, 17))(obj, flag, pileId);
+    obj->EntitySlot17(flag, static_cast<int>(pileId)); /* slot 17 */
 }
 
 /* 0x41BC40 (thiscall, one stack argument: the stream; ret 4). The version error is the shared ThrowInvalidEntityVersion (the same
@@ -88,7 +88,7 @@ int32_t CTaskEntryList::Remove(uint32_t objectId)
         entries[index] = entries[last];
 
     game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectId];
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(obj, 17))(obj, flag, 0u);
+    obj->EntitySlot17(static_cast<int>(flag), 0); /* slot 17 */
     return amount;
 }
 

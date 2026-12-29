@@ -1,6 +1,6 @@
 ---
 name: s4-coding
-description: C++ coding rules of the S4Rebuild hook DLL (classes, members, namespaces, globals, constants, typed pointers, ABI, traps that compile but break the game). Use before writing, editing, refactoring or reviewing any C++ in main\src of Exe\decomp\rebuild; the s4-rebuild, s4-rebuild-haiku and s4-symbol-names skills rely on it.
+description: C++ coding rules of the S4Rebuild hook DLL (classes, members, namespaces, globals, constants, typed pointers, ABI, traps that compile but break the game). Use before writing, editing, refactoring or reviewing any C++ in main\src of Exe\decomp\rebuild; also covers naming unnamed fields, offsets and functions from evidence (decode, rename, clarify PlayerWordXXX, +0x1234, FUN_xxxx; naming.md); the s4-rebuild skill relies on it.
 ---
 
 # S4Rebuild C++ coding rules
@@ -39,7 +39,7 @@ Names carry the meaning, so that the code reads as the game's logic without comm
   - a bug of the original kept, and the listing above x87 code;
   - in a file header: the rewrite boundary (the originals that are still called) and why a function is free.
 - A name is not a place to guess: without evidence, a neutral name (`job`, `previousListId`) and its one-line note are
-  better than a confident wrong name. The `s4-symbol-names` skill says how to find the evidence.
+  better than a confident wrong name. `naming.md` says how to find the evidence.
 
 ### Every class and struct has a namespace
 No exceptions, including small helper structs in a `.cpp` file.
@@ -135,19 +135,11 @@ signature and `ret` size.
 - Saved classes keep their saved format (a load/save adapter where the layout changes).
 
 ## Globals: owned by their class
-- New work moves a global into a variable of the rebuild (the whole structure, all users). The accessors below are
-  for what has not moved yet.
-- A game global whose type is a class is a singleton at a fixed address. Declare it in the class's header as an accessor:
-  ```cpp
-  static CLibraryArchive &Instance() { return *reinterpret_cast<CLibraryArchive *>(0x00A32D10); }
-  ```
-  Never use a function-local `static` (the game constructs the object; there must not be a second one), and never a free
-  `g_` variable of the class type.
-- A global that is a pointer stored at an address gets a separate accessor that returns the pointer (`static T *Current()`).
-- The address is written once, in the accessor. No alias macros (`..._TABLE`, `..._PTR`, `g_*`) and no cast to the type
-  the accessor already returns.
-- A global that is not a class (flag, counter, table) is declared with its owner: a `static` member or a named constant
-  in the owner's header. `s4.h` declares a global only while several folders use it and it has no owner.
+- The rebuild keeps no state in the exe's memory. A global is a variable of the rebuild, owned by its class: a `static`
+  member, or an accessor `Instance()` over static storage (`Current()` for a stored pointer). No new fixed addresses.
+- No dynamic initialisers (the DLL runs none): constant initialisers, or raw storage plus placement new.
+- A global that is not a class (flag, counter, table) is declared with its owner. `s4.h` declares one only while several
+  folders use it and it has no owner.
 - For the map grids use `game::map::Landscape::Get()` (`CellFlags()`, `StepFlags()`, `TileIds()`, `CellWords()`,
   `TerritoryIndex()`, ...). Game functions and imports are named once: `src\s4.h` or the owner, `msvc6_crt.h`,
   `msvc6_msvcp.h`, `BBSupportImports.h`, `Win32Imports.h`, `GameDllImports.h`, the `engine\` classes. No `IAT_PTR` casts

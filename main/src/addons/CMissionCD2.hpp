@@ -23,7 +23,7 @@ public:
     {
         S4R_COUNT_WRAPPER(CMissionCD2_IsAvailable);
         if (S4R_WRAPPER_VIRTUAL(CMissionCD2_IsAvailable))
-            return reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(Current(), 2))(Current());
+            return Current()->IsAvailable();
         return static_cast<CMissionCD2 *>(Current())->CExtraCD::IsAvailable();
     }
     void ShowStartScreen(int a, int b) override; /* 0x4e45a0 */

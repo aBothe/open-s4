@@ -449,8 +449,7 @@ CSoundManager::~CSoundManager()
     if (engine::ISoundEngine::Current())
         engine::ISoundEngine::Current()->StopPlayback();
     if (m_sndFile) {
-        void *base = FileEx_Base(m_sndFile); /* IFileEx::Close (virtual, slot 8) */
-        ((void (CC_THISCALL *)(void *, const char *, int))VFUNC(base, 8))(base, FILEEX_H, 0x92);
+        static_cast<io::IFileEx *>(FileEx_Base(m_sndFile))->Close(FILEEX_H, 0x92);
         util::Free(m_silData);
         m_silData = NULL;
         CppDeleteObject(m_sndFile, 6);
@@ -469,8 +468,7 @@ static bool __attribute__((noinline)) TryFileExOpen(void *base, const char *path
 {
     try {
         if (isVirtual) /* IFileEx::Open, slot 0 */
-            ((void (CC_THISCALL *)(void *, const char *, int, int, const char *, int))VFUNC(base, 0))(base, path, mode,
-                                                                                                    a, src, line);
+            static_cast<io::IFileEx *>(base)->OpenByName(path, mode, a != 0, src, line);
         else
             S4R_CFileEx_OpenC(base, path, mode, a, src, line);
         return true;
@@ -507,8 +505,7 @@ bool CSoundManager::OpenSoundFiles()
     }
     m_samples       = util::NewArray<SoundSample *>(m_sampleCount);
     m_sampleVolumes = util::NewArray<int>(m_sampleCount);
-    void *base      = FileEx_Base(snd); /* IFileEx slot 3: the file's data */
-    m_sndData       = ((uint8_t * (CC_THISCALL *)(void *))VFUNC(base, 3))(base);
+    m_sndData       = static_cast<io::IFileEx *>(FileEx_Base(snd))->GetData();
     for (unsigned i = 0; i < m_sampleCount; i++) {
         uint32_t offset = m_silData[5 + i];
         m_samples[i]    = offset ? (SoundSample *)(m_sndData + (offset & ~3u)) : NULL;

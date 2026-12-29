@@ -84,7 +84,7 @@ void CAnimal::SetKind(AnimalKind *kind)
             walkerOwned = 1;
     } else {
         if (walkerOwned != 0 && old != 0)
-            ((void (CC_THISCALL *)(void *, int))VFUNC(old, 14))(old, 1); /* the deleting destructor */
+            delete old; /* slot 14 with 1, the deleting destructor */
         walkerOwned = created ? 1 : 0;
     }
     this->walker = walker;

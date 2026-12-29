@@ -654,7 +654,6 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "engine/mapgenerator/MapGeneratorHooks.hpp"
 #include "engine/guiengine/GuiEngineHooks.hpp"
 #include "engine/soundengine/SoundEngineHooks.hpp"
-#include "engine/videoengine/VideoEngineHooks.hpp"
 #include "engine/bbsupport/BBSupportHooks.hpp"
 #include "engine/mapaccess/MapAccessHooks.hpp"
 #include "engine/economyai/EconomyAIHooks.hpp"
@@ -6764,7 +6763,6 @@ static const hooks::Hook kHooks[] = {
     {0x00552FF0, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_SetValueTextDialog2E, "S4R_SetValueTextDialog2E (0x552FF0; cdecl; ctrl and value)"},
     {0x00553FA0, {0x83, 0xEC, 0x34, 0x8B, 0x0D}, (void *)S4R_RefreshGoodsSelection, "S4R_RefreshGoodsSelection (0x553FA0; cdecl; no arguments)"},
     {0x00554030, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_InitGoodsControlTable, "S4R_InitGoodsControlTable (0x554030; cdecl; no arguments)"},
-    {0x00595120, {0x8B, 0x01, 0x56, 0x8B, 0x50}, (void *)S4R_TreeOpaque16_DecrementNode, "TreeNode::DecrementNode (0x595120; thiscall; no arguments)"},
     {0x0047FD60, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaReleaseSettler, "game::script::LuaReleaseSettler (0x47FD60; cdecl; one argument; ret 0; guess name)"},
     {0x00480010, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaPlayerKindCount, "game::script::LuaPlayerKindCount (0x480010; cdecl; two arguments; ret 0; guess name)"},
     {0x0050BD90, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CKindHeadCursor_BeginSettler, "game::ai::CKindHeadCursor::BeginSettler (0x50BD90; thiscall; ret 0)"},
@@ -8258,7 +8256,6 @@ static void InstallHooks()
     engine::mapgenerator::S4R_InstallMapGeneratorHooks();
     S4R_InstallGuiEngineHooks();
     S4R_InstallSoundEngineHooks();
-    engine::videoengine::S4R_InstallVideoEngineHooks();
     engine::bbsupport::S4R_InstallBBSupportHooks();
     engine::mapaccess::S4R_InstallMapAccessHooks();
     engine::economyai::S4R_InstallEconomyAIHooks();

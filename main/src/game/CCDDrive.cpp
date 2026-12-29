@@ -6,8 +6,14 @@
 #include "BBSupportImports.h"
 #include "msvc6_msvcp.h"
 
-#define S4R_CCDDRIVE_NAMES ((const char *const *)0x005DA904u)
-#define S4R_CCDDRIVE_NAME_COUNT 9 /* the table of CD file names, 0x5DA904-0x5DA928 */
+#define S4R_CCDDRIVE_NAME_COUNT 9 /* the table of CD file names (0x5DA904 of the original) */
+namespace {
+constexpr const char *kCdFileNames[S4R_CCDDRIVE_NAME_COUNT] = {
+    nullptr, nullptr, "s4cd1.dat", "s4x1cd1.dat",
+    "s4x2cd1.dat", "s4gcd2.dat", "s4x3cd1.dat", "s4pcd2.dat",
+    "s4x4cd1.dat",
+};
+}
 /* the directory between drive and name (0x5DA928) */
 #define S4R_CCDDRIVE_SUBDIR ((const char *)0x005DA928u)
 
@@ -80,7 +86,7 @@ int CCDDrive::ProbeDrive(char letter)
     if (DriveType(c) != DRIVE_CDROM)
         return 0;
     for (int i = 0; i < S4R_CCDDRIVE_NAME_COUNT; ++i) {
-        const char *name = S4R_CCDDRIVE_NAMES[i];
+        const char *name = kCdFileNames[i];
         if (name == nullptr)
             continue;
         char path[0x100];

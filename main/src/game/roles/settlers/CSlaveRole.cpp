@@ -47,6 +47,8 @@
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/CGroupMgr.hpp"
+#include "game/roles/IBuildingRole.hpp"
+#include "CFutureEvents.hpp"
 
 using game::BuildingKind;
 
@@ -365,7 +367,6 @@ void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
 #define SLAVE_STATE_AFTER_WALK  6     /* the role's state after a walk */
 #define SLAVE_TICKS_WAIT         0x1F  /* the object task of a waiting settler (RegisterForLogicUpdate) */
 #define SLAVE_TICKS_IDLE         1
-#define SLAVE_VT_RECORD_CLEAN   19    /* slot 19 of the record at a building target's +0x58: two arguments (target, settler id) */
 #define SLAVE_TEXT_TASK_UNKNOWN ("SlaveRole - TakeJob unknown task")  /* "SlaveRole - TakeJob unknown task" */
 #define SLAVE_NEAR_DISTANCE     4     /* a flying entity at this hex distance or more is not taken */
 
@@ -454,7 +455,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
     if (target->kind == game::simulation::ObjectKind::Building) {
         /* the building's role */
         void *record = static_cast<game::simulation::CBuilding *>(target)->role;
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(record, SLAVE_VT_RECORD_CLEAN))(record, target, settler->id);
+        static_cast<game::roles::IBuildingRole *>(record)->VirtualSlot19(target, settler->id);
         return;
     }
     if (target->kind == game::simulation::ObjectKind::FlyingEntity) {
@@ -707,12 +708,11 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         ReleaseVirtual(settler, -1);
         AddReleaseRecord();
         if (static_cast<int32_t>(event->entity) > 0) {
-            ((void (CC_THISCALL *)(void *, void *, int))VFUNC(settler, 28))(settler, &ReleaseList(), -1);
+            static_cast<game::simulation::MovingEntity *>(settler)->AssignTaskList(&ReleaseList(), -1);
             MovingOf(settler).action = game::EntityAction::InPlace;
             game::simulation::CLogic *logic = game::simulation::CLogic::Current();
-            void *callee = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(logic) + 0x20);
-            ((void (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(callee, 3))(
-                callee, 9, 4, static_cast<int>(settler->id), static_cast<int>(event->entity), 0);
+            logic->futureEvents->Schedule(static_cast<FutureEventKind>(9), 4, settler->id,
+                                          static_cast<uint32_t>(event->entity), 0);
         } else {
             FinderFallback(settler, true);
         }

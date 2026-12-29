@@ -21,6 +21,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/CGameType.hpp"
 #include "msvc6_stream.h"
+#include "game/roles/IBuildingRole.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -373,7 +374,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         void *manager = ManagerOf(target);
         MovingOf(settler).action = game::EntityAction::InPlace;
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
-        ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(manager, 19))(manager, target, settler->id);
+        static_cast<game::roles::IBuildingRole *>(manager)->VirtualSlot19(target, settler->id);
         GoalTable::Send(settler, settler->Race(), DIGGER_GOAL_WORD_CELL);
         return;
     }
@@ -416,7 +417,7 @@ uint8_t CDiggerRole::Release(game::simulation::ObjectBase *settler, int value)
     if (targetId != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
-        if (((int (CC_THISCALL *)(void *))VFUNC(manager, 28))(manager) == 0)
+        if (static_cast<game::roles::IBuildingRole *>(manager)->RoleKind() == 0)
             reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->DecrementCountersOf(settler->id);
     }
     Byte2E() = 0;

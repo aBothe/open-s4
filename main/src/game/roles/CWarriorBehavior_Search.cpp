@@ -419,7 +419,7 @@ int32_t CWarriorBehavior::FindSecondFarTarget(ObjectBase *settler, uint32_t *out
         if ((enemies & PlayerBit(entry)) == 0 || !EntryPasses(entry, rec->refusedClasses))
             continue;
         found = static_cast<int32_t>(id);
-        hitStep = static_cast<uint8_t>(steps[i].pad[1]);   /* the fourth byte of the step: the direction class */
+        hitStep = static_cast<uint8_t>(steps[i].pad);   /* the fourth byte of the step: the direction class */
         break;
     }
     if (found == 0)

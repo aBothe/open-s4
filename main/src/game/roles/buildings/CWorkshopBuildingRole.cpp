@@ -33,6 +33,7 @@
 #include "game/info/CAddVehicleBarInfo.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/objects/VehicleTypeData.hpp"
+#include "game/CEffects.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -437,12 +438,12 @@ bool CWorkshopBuildingRole::Slot11()
     const uint16_t id = holderId;
     if (id != 0) {
         void *logic = game::simulation::CLogic::Current();
-        void *sub = *(void **)((uint8_t *)logic + 0x24);
+        game::CEffects *const effects = static_cast<game::simulation::CLogic *>(logic)->effects;
         const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[id];
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(target->pos));
         const int x = (int)(pos & 0xFFFFu);
         const int y = (int)pos >> 16;
-        ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x3E, 3, x, y, 0, 0, 0);
+        effects->PlaceResourceEntry(0x3E, 3, x, y, 0, 0, 0);
         S4R_CInputProcessor_RemoveAndKill46C350(static_cast<unsigned>(id)); /* 0x46C350 (its ecx, 0x731EF8, is not read) */
         holderId = 0;
     }
@@ -453,8 +454,7 @@ bool CWorkshopBuildingRole::Slot11()
    (no arguments) gives the value that the key is compared with */
 static inline int32_t WorkshopSlot15Of(game::simulation::ObjectBase *obj)
 {
-    void **vt = *reinterpret_cast<void ***>(obj);
-    return ((int32_t (CC_THISCALL *)(void *))vt[15])(obj);
+    return static_cast<int32_t>(obj->EntitySlot15());
 }
 
 /* 0x443770 (thiscall, one argument: the key; ret 4): virtual slot 14. */
@@ -553,8 +553,7 @@ static_assert(offsetof(WorkshopProductionRecord, progress) == 0x20, "progress");
 /* the virtual slot 10 of an object, as the byte the original stores (al) */
 static uint8_t WorkshopSlot10Of(game::simulation::ObjectBase *obj)
 {
-    void **vt = *reinterpret_cast<void ***>(obj);
-    return ((uint8_t (CC_THISCALL *)(void *))vt[10])(obj);
+    return static_cast<uint8_t>(obj->HitPoints());
 }
 
 /* the number of entries of an id vector: (end - begin) / 2 as a signed shift, compared unsigned by the callers */
@@ -849,12 +848,12 @@ uint8_t game::roles::buildings::CWorkshopBuildingRole::ReleaseHolder()
     if (id == 0)
         return 0;
     void *logic = game::simulation::CLogic::Current();
-    void *sub = *(void **)((uint8_t *)logic + 0x24);
+    game::CEffects *const effects = static_cast<game::simulation::CLogic *>(logic)->effects;
     const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[id];
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(target->pos));
     const int x = (int)(pos & 0xFFFFu);
     const int y = (int)pos >> 16;
-    ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x3E, 3, x, y, 0, 0, 0);
+    effects->PlaceResourceEntry(0x3E, 3, x, y, 0, 0, 0);
     S4R_CInputProcessor_RemoveAndKill46C350(static_cast<unsigned>(id)); /* 0x46C350 (its ecx, 0x731EF8, is not read) */
     holderId = 0;
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];

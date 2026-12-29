@@ -2626,7 +2626,7 @@ void CTradingBuildingRole::SetWord17C(uint32_t value)
     primaryTargetId = static_cast<uint16_t>(value);
     NotifyCarriersOfTarget(static_cast<uint16_t>(value));
     game::simulation::ObjectBase *obj = TradingObjectAt(primaryTargetId);
-    reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(obj, 29))(obj, ownerId);
+    static_cast<game::simulation::CBuilding *>(obj)->AppendIdNode(static_cast<int32_t>(ownerId));
     game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
     if (owner != nullptr && TradingKindOf(owner) == 8 &&
         owner->HasFlag(game::simulation::ObjectFlags::Selected))

@@ -6,7 +6,7 @@
 
 /* CErrorMessages (RTTI vtable 0x5DC0E8 in the original, one slot): its code slot 0x4E3AF0 maps an error code to its message
  * text. The object is kept in DLL storage (Instance()); the original's global at 0x7B8B3C is moved there.
- * The table of entries at 0x654544 (two dwords each: the text, then an auxiliary pointer) is read-only data. */
+ * The table of entries (0x654544 in the original; two dwords each: the text, then an auxiliary pointer) is in CErrorMessages.cpp. */
 class CErrorMessages {
 public:
     /* the dword at 0x7B8B44: counts the message names that the table does not know (the name is a guess from the use) */

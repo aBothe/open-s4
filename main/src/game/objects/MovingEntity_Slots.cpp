@@ -20,8 +20,7 @@ namespace game::simulation {
 void MovingEntity::Destruct()
 {
     if (walkerOwned != 0 && walker != 0) {
-        void *w = walker;
-        ((void (CC_THISCALL *)(void *, int))VFUNC(w, 14))(w, 1);
+        delete walker; /* slot 14 with 1 */
     }
     for (CEntityEvent *element = events.first; element != events.last; ++element)
         ::new (element) game::tasks::CEntityEvent;
@@ -77,7 +76,7 @@ uint32_t MovingEntity::WalkerSlot5(int arg)
 {
     game::movement::CWalking *w = walker;
     /* the slot's whole eax: CWalking::CallCellFlagClear would mask it to the low byte (0x47A050 does not) */
-    const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, arg);
+    const uint32_t result = static_cast<uint32_t>(w->CellFlagClear(arg));
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
     return result;
 }

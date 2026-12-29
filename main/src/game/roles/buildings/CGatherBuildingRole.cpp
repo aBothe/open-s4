@@ -146,7 +146,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
         candidatePosition = 0;
         if (hasTarget != 0 && building->HasFlag(ObjectFlags::Working)) {
             game::simulation::ObjectBase *found = CObjectList::Instance()[foundId];
-            const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(found, 10))(found);
+            const int32_t slot10 = static_cast<int32_t>(found->HitPoints());
             if (slot10 < game::simulation::CPile::kCapacity) {
                 if (building->type == 7) {
                     const uint32_t cellRecord = building->CellRecordHighWord();
@@ -264,11 +264,10 @@ void CGatherBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag
         game::roles::buildings::CFarmBuildingRole::StatFootprint() = reinterpret_cast<const uint8_t *>(typeEntry)[0x1DE];
 
     /* the object of foundId: its virtual slot 10, then slot 15 (both return a byte; the object is looked up again) */
-    using ByteGetter = uint8_t (CC_THISCALL *)(void *);
     game::simulation::ObjectBase *target = CObjectList::Instance()[foundId];
-    game::roles::buildings::CFarmBuildingRole::StatSlot10() = reinterpret_cast<ByteGetter>(VFUNC(target, 10))(target);
+    game::roles::buildings::CFarmBuildingRole::StatSlot10() = static_cast<uint8_t>(target->HitPoints());
     target = CObjectList::Instance()[foundId];
-    game::roles::buildings::CFarmBuildingRole::StatSlot15() = reinterpret_cast<ByteGetter>(VFUNC(target, 15))(target);
+    game::roles::buildings::CFarmBuildingRole::StatSlot15() = static_cast<uint8_t>(target->EntitySlot15());
 
     engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CResourceCollectorInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);

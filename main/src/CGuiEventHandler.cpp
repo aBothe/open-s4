@@ -18,6 +18,7 @@
 #include "CMenuItemList.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/script/ScriptNumberCommands.hpp"
 #include "game/GuiTooltips.hpp"
 #include "game/GuiRefreshMenuMessage.hpp"
 #include "game/GuiRefreshInGameSave.hpp"
@@ -312,12 +313,13 @@ int32_t CountdownTicks(int32_t start, int32_t tick)
     int32_t result;
     __asm__ volatile("fildl  %[start]\n\t"
                      "fildl  %[tick]\n\t"
-                     "fmuls  0x5D6548\n\t"
+                     "fmuls  %[seconds]\n\t"
                      ".byte 0xDE, 0xE9\n\t" /* fsubp st(1), st: st(1) = st(1) - st(0), pop */
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [start] "m"(start), [tick] "m"(tick), [ftol] "m"(kFtol)
+                     : [start] "m"(start), [tick] "m"(tick), [ftol] "m"(kFtol),
+                        [seconds] "m"(game::script::kSecondsPerTick)
                      : X87_CALL_CLOBBERS);
     return result;
 }
@@ -330,11 +332,11 @@ int32_t ScaledTicks(int32_t tick)
 {
     int32_t result;
     __asm__ volatile("fildl  %[tick]\n\t"
-                     "fmuls  0x5D6548\n\t"
+                     "fmuls  %[seconds]\n\t"
                      "calll  *%[ftol]\n\t"
                      "movl   %%eax, %[result]\n\t"
                      : [result] "=m"(result)
-                     : [tick] "m"(tick), [ftol] "m"(kFtol)
+                     : [tick] "m"(tick), [ftol] "m"(kFtol), [seconds] "m"(game::script::kSecondsPerTick)
                      : X87_CALL_CLOBBERS);
     return result;
 }
