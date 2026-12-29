@@ -6,6 +6,8 @@
 #include "game/CTutorial.hpp"
 #include "game/TutorialFlagsInit.hpp"
 
+using game::CTutorial;
+
 /* the second word of the state (0x7B429C) gets 0x10 | 0x20 | 0x2000000 */
 #define TUTORIAL_STATE_WORD1_VALUE 0x02000030u
 /* the flag words whose bits are cleared (dwords of the flag table): 0x7B416C clears bits 2, 3 and 4; 0x7B419C bits 29 to 31;

@@ -6,9 +6,9 @@
 #include "util/GameHeap.hpp"
 
 /* 0x5A2D50 (thiscall, one argument: the path; ret 4; returns this).
-   The original's frame holds the file object (io::CFileEx, built by FileEx_Construct; its name and delimiters strings are
-   the two MsvcString temporaries of the listing, FileEx_Destruct frees them). The unwind states of the original: the path
-   is released when a later step throws, the file is destroyed (FileEx_Destruct) from the open to the read. */
+   The original's frame holds the file object (io::CFileEx, a C++ local: its constructor builds the name and delimiters
+   strings, its destructor frees them). The unwind states of the original: the path is released when a later step throws,
+   and the file is destroyed by the unwinding from the open to the read. */
 config::CEncodedTextFile *config::CEncodedTextFile::Construct(const char *pathText)
 {
     static const char *const kSourceFile = "D:\\Src\\SourceSafe\\Settlers4Project\\BaseLib\\Source\\ConfigManager\\ConfigFile.cpp";
@@ -29,8 +29,6 @@ config::CEncodedTextFile *config::CEncodedTextFile::Construct(const char *pathTe
 
     msvc6::UnwindGuard pathOnThrow([this] { path.Free(); });
     io::CFileEx file;
-    FileEx_Construct(&file);
-    msvc6::UnwindGuard fileOnThrow([&file] { FileEx_Destruct(&file); });
 
     S4R_CFileEx_OpenC(FileEx_Base(&file), pathText, 6, false, kSourceFile, 20);
     length = static_cast<int>(S4R_CFileEx_GetSize(&file));
@@ -39,8 +37,6 @@ config::CEncodedTextFile *config::CEncodedTextFile::Construct(const char *pathTe
     S4R_CFileEx_Read(FileEx_Base(&file), text, 1, length, kSourceFile, 0x20);
     S4R_CFileEx_Close(FileEx_Base(&file), FILEEX_H, 0x92);
 
-    fileOnThrow.Dismiss();
-    FileEx_Destruct(&file);
     pathOnThrow.Dismiss();
     return this;
 }

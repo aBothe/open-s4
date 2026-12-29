@@ -55,6 +55,5 @@ static inline void __attribute__((noinline)) ThrowFileException(io::FileExceptio
 
 /* CFile.cpp: shared with CFileEx.cpp */
 void ModeString(io::CFile *self, unsigned mode, char *out); /* the fopen mode text of a BaseLib mode */
-void CFile_Destroy(io::CFile *self);                         /* the members of io::CFile's destructor after the vptr store */
 
 #endif

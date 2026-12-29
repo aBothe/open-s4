@@ -6,8 +6,6 @@
 #define S4R_WRAPPERID_HPP
 
 #define S4R_WRAPPERS(X) \
-    X(CMapCheck_KeyHashSlot0, 0x4F04E0, "wrapper:CMapCheck::CallKeyHash") \
-    X(CMapCheck_Lookup, 0x4F0570, "wrapper:CMapCheck::CallLookup") \
     X(CTiling_RowMaskConflict, 0x523020, "wrapper:CTiling::CallRowMaskConflict") \
     X(CAddOn_IsAvailable, 0x4E43D0, "wrapper:CAddOn::CallIsAvailable") \
     X(CMissionCD2_IsAvailable, 0x4E43D0, "wrapper:CMissionCD2::CallIsAvailable") \

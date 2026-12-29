@@ -56,7 +56,7 @@ using game::CGameSettings;
 
 
 /* the map checksum (an object of the original, slot 0) */
-#define MapChecksum(a, b, c, d, e) static_cast<int>(::CMapCheck::CallKeyHash(static_cast<uint32_t>(a), static_cast<uint32_t>(b), static_cast<uint32_t>(c), static_cast<uint32_t>(d), static_cast<uint32_t>(e)))
+#define MapChecksum(a, b, c, d, e) static_cast<int>(game::CMapCheck::Instance().KeyHashSlot0(static_cast<uint32_t>(a), static_cast<uint32_t>(b), static_cast<uint32_t>(c), static_cast<uint32_t>(d), static_cast<uint32_t>(e)))
 static inline const wchar_t * GametypeAeneasW() { return reinterpret_cast<const wchar_t *>(0x0065D4E4u); } /* L"Aeneas" */
 /* texts of the briefing of a loaded savegame (cleared) */
 
@@ -305,7 +305,7 @@ msvc6::MsvcWString *CGameSettings::AIPlayerName(msvc6::MsvcWString *out, int ind
  *   other values: nothing. The original has no EH frame (no fs:[0]); its string code is the library's assign. */
 void CGameSettings::ApplyMapCheckResult(int human)
 {
-    const int result = static_cast<int>(::CMapCheck::CallLookup(m_mapFile.CStr(), static_cast<uint32_t>(m_mapChecksum), static_cast<uint32_t>(m_mapFileSize)));
+    const int result = static_cast<int>(game::CMapCheck::Instance().Lookup(m_mapFile.CStr(), static_cast<uint32_t>(m_mapChecksum), static_cast<uint32_t>(m_mapFileSize)));
     if (result == 1) {
         m_listAsMultiplayer = 1;
         m_isFreeSlot[0] = 1;
@@ -755,20 +755,9 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
 
         /* the size of the map file */
         CFile f;
-        f.vptr = VTBL_IFile_base;
-        f.name.Init("test");
-        f.delimiters.InitEmpty();
-        f.msvcFile = 0;
-        f.vptr    = VTBL_CFile;
-        f.isTextMode = 1;
-        f.delimiters.Assign(" /\n\r\t"); /* " /\n\r\t" */
         S4R_CFile_Open(&f, &m_mapFile, 6, FILE_H, 0);
         m_mapFileSize = (int)S4R_CFile_GetSize(&f);
         S4R_CFile_Close(&f, FILE_H, 0);
-        f.vptr = VTBL_CFile;
-        S4R_CFile_Close(&f, FILE_H, 0);
-        f.delimiters.Free();
-        f.name.Free();
     }
 
     for (int i = 0; i < m_playerCount; i++)

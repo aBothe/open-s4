@@ -1,74 +1,66 @@
-/* io/CFile.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* io/CFile.hpp - BaseLib's io::CFile (File.h, RTTI ".?AVCFile@@"): a C stdio FILE* with a name and delimiters. It is an
+ * IFSNode (vtable 0x5C1B68 in the original); its out-of-line members are rebuilt in CFile.cpp. */
 #ifndef S4R_CFILE_HPP
 #define S4R_CFILE_HPP
 
 #include "msvc6.h"
+#include "io/IFSNode.hpp"
 
-/* BaseLib io::CFile / io::CFileEx (classes from ..\BaseLib\Include\File.h and FileEx.h, inlined by the compiler).
- * They keep the original vtables; their out-of-line member functions are rebuilt in CFile.cpp. */
 namespace io {
-struct CFile {                  /* io::CFile : IFile, 0x30 bytes (RTTI ".?AVCFile@@") */
-    const void *vptr;              /* +0x00 */
-    msvc6::MsvcString name;        /* +0x04 */
-    int         isTextMode;        /* +0x14: 1 after a 't' mode letter, 0 after 'b' (the text flag) */
-    msvc6::MsvcString delimiters;  /* +0x18 */
-    int         field28;           /* +0x28: meaning not known; the map file constructor leaves it unset (bug of the original kept) */
-    int         msvcFile;          /* +0x2c: the MsvcFile pointer of the fopen handle (see FileFp) */
 
-    /* 0x403AA0 (virtual slot 0; one argument; ret 4): returns the constant 0 */
-    int32_t ReturnZeroSlot0(int32_t unused);
+class CFile : public IFSNode {
+public:
+    /* the two constructors that build the object in its own storage (the original's constructors 0x588C30 and 0x588DF0) */
+    struct DiscardingTemporary {};
 
-    /* 0x403AB0 (virtual slot 1; one argument; ret 4): returns the constant 0 */
-    int32_t ReturnZeroSlot1(int32_t unused);
+    /* 0x407280 (thiscall, no arguments; ret 0; returns this): the name "test", the delimiters " /\n\r\t", isTextMode 1 and
+     * msvcFile 0. field28 is not written, as in the original. */
+    CFile();
+    /* 0x588C30 (thiscall, two arguments: the name (const char *), the mode (int); ret 8; returns this). Mode 0 builds a temporary
+     * CFile named "test", closes it and takes over its FILE* (always null); any other mode sets the delimiters and opens the file.
+     * Bug of the original kept: mode 0 calls fclose on this->msvcFile, which this constructor never initialises. No caller in the
+     * image (BUGS.md 51). */
+    CFile(const char *name, int32_t mode);
+    /* 0x588DF0 (thiscall, two arguments: the name (const msvc6::MsvcString *), the mode (int); ret 8; returns this). It builds this
+     * with a name and a mode in a temporary, closes it, and releases the temporary's buffers. Bugs of the original kept: the stored
+     * allocator bytes are the low byte of the name pointer (no value), and the temporary is not destroyed by its destructor. No
+     * caller in the image (BUGS.md 51). */
+    CFile(DiscardingTemporary, const msvc6::MsvcString *name, int32_t mode);
+    /* 0x403B40 (the destructor body; the scalar deleting destructor 0x403B20 is the compiler's, see CFile.cpp): closes the file,
+     * releases the delimiters and the name */
+    ~CFile() override;
 
-    /* 0x403AC0 (virtual slot 2; one argument; ret 4): a no-op. The slot is also in the IFile base vtable 0x5C1B48. The name is a guess. */
-    void NoOpSlot2(int32_t unused);
-
-    /* 0x403B00 (virtual slot 3): lea eax, [ecx+4]; ret: the address of the name member */
-    msvc6::MsvcString *ReturnNameAddress();
-
-    /* 0x403B10 (virtual slot 5 of VTBL_CFile and of the CFileEx vtable 0x5C1C94; thiscall, one argument: obj; ret 4): calls
-       the virtual slot 2 of obj with this as its one argument (mov eax,ecx; mov ecx,[esp+4]; push eax; call [edx+8]) and returns
-       what that call leaves in eax */
-    int32_t CallSlot2OfArgument(void *obj);
-
-    /* 0x403B20 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 6 of the vtable 0x5C1B68, the scalar
-       deleting destructor: the destructor body (0x403B40), then game_delete when bit 0 of the flags is set */
-    io::CFile *ScalarDeleting(uint8_t flags);
-
-    /* 0x403AD0 (thiscall, no arguments; ret 0): the base-part store of the IFile interface: stores the vptr 0x5C1B48 at +0x00 and
-       nothing else */
-    void SetVtableOnly();
+    /* 0x403B00 (virtual slot 3): the address of the name member */
+    msvc6::MsvcString *ReturnNameAddress() override;
+    /* 0x589090 (virtual slot 4): the file size, by seeking to the end and back */
+    long GetSize() override;
+    /* 0x403B10 (virtual slot 5; thiscall, one argument: obj; ret 4): calls the virtual slot 2 of obj with this as its one argument,
+     * and returns what that call leaves in eax */
+    int32_t CallSlot2OfArgument(void *obj) override;
 
     /* 0x588970 (thiscall, two arguments: the mode bits (low byte), the std::string to append to; ret 8): appends the fopen
-       mode letters of the bits (a 0x20, r 0x04, w 0x08, + 0x10, t 0x01, b 0x02); t and b set isTextMode to 1 and 0 */
+     * mode letters of the bits (a 0x20, r 0x04, w 0x08, + 0x10, t 0x01, b 0x02); t and b set isTextMode to 1 and 0 */
     void AppendModeText(uint8_t mode, msvc6::MsvcString *text);
 
-    /* 0x588C30 (thiscall, two arguments: the name (const char *), the mode (int); ret 8; returns this): the constructor with a
-       name and a mode. Mode 0 builds a temporary CFile named "test", closes it and takes over its FILE* (always null); any other
-       mode sets the delimiters and opens the file (0x588F20). Bug of the original kept: mode 0 calls fclose on this->msvcFile,
-       which this constructor never initialises. No caller in the image (BUGS.md 51). */
-    io::CFile *ConstructNamedMode(const char *name, int32_t mode);
+    msvc6::MsvcString name;        /* +0x04 */
+    int               isTextMode;  /* +0x14: 1 after a 't' mode letter, 0 after 'b' (the text flag) */
+    msvc6::MsvcString delimiters;  /* +0x18 */
+    int               field28;     /* +0x28: meaning not known; the map file constructor leaves it unset (bug of the original kept) */
+    int               msvcFile;    /* +0x2c: the MsvcFile pointer of the fopen handle (see FileFp) */
 
-    /* 0x588DF0 (thiscall, two arguments: the name (const msvc6::MsvcString *), the mode (int); ret 8; returns this): a constructor
-       whose result is discarded. It builds this with a name and a mode in a temporary, closes it, and releases the temporary's
-       buffers. Bugs of the original kept: the stored allocator bytes are the low byte of the name pointer (no value), and the
-       temporary is not destroyed by its destructor. No caller in the image (BUGS.md 51). */
-    io::CFile *ConstructDiscardingTemporary(const msvc6::MsvcString *name, int32_t mode);
-
-    /* The unwind actions of the frames of 0x588C30 (map 0x61C860) and 0x588DF0 (map 0x61C8C8): from unwindState down to -1, each
-       state runs its action. States 0 to 2 are this, states 3 to 8 are the temporary. */
+private:
     void UnwindConstruction(CFile &temporary, int32_t unwindState);
 };
 
 static_assert(sizeof(CFile) == 0x30, "io::CFile is 0x30 bytes");
-static_assert(offsetof(CFile, vptr) == 0x00, "vptr");
 static_assert(offsetof(CFile, name) == 0x04, "name");
 static_assert(offsetof(CFile, isTextMode) == 0x14, "isTextMode");
 static_assert(offsetof(CFile, delimiters) == 0x18, "delimiters");
 static_assert(offsetof(CFile, field28) == 0x28, "field28");
 static_assert(offsetof(CFile, msvcFile) == 0x2C, "msvcFile");
-}
+
+} /* namespace io */
+
 #define VTBL_IFile_base     ((const void *)0x005C1B48u)
 #define VTBL_CFile          ((const void *)0x005C1B68u)
 #define FILE_H              "..\\BaseLib\\Include\\File.h"

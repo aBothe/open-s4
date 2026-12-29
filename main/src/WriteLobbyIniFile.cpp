@@ -119,14 +119,8 @@ void CC_CDECL S4R_WriteLobbyIniFile(void)
     char systemRoot[kPathBufferSize];
     winapi::kernel32::GetEnvironmentVariableA(kEnvironmentVariableName, systemRoot, kPathBufferSize);
 
-    CFile file{};
-    file.vptr    = VTBL_IFile_base;
-    file.name.Init("test");
-    file.delimiters.Init(" /\n\r\t");
-    file.isTextMode = 1;
-    file.msvcFile = 0;
-    /* the io::CFile part is destroyed when an exception leaves the function (state 3 of the original's unwind map) */
-    msvc6::UnwindGuard fileOnThrow([&file] { S4R_CFile_dtor(&file); });
+    /* the io::CFile is destroyed at the return, and when an exception leaves the function (state 3 of the original's unwind map) */
+    CFile file;
 
     MsvcString iniPath{}; /* the original zeroes the three words inline (no _Tidy), then assigns the directory */
     iniPath.Assign(systemRoot);
@@ -147,6 +141,4 @@ void CC_CDECL S4R_WriteLobbyIniFile(void)
 
     iniPath.ReleaseShared();
     iniPathOnThrow.Dismiss();
-    S4R_CFile_dtor(&file);
-    fileOnThrow.Dismiss();
 }

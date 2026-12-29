@@ -13,8 +13,8 @@
  *   5. SetupGui (0x4C6F10) builds the GUI with the block. When it fails, the message "Error initializing User Interface!" is shown
  *      and the program exits with code 0.
  *   6. The GUI engine's tooltips are enabled with the extended tooltip option (the options' +0x12C field).
- *   7. The CFileEx is destroyed (inlined destructor, FileEx_Destruct). While an exception passes, the same destructor runs
- *      (msvc6::UnwindGuard), as the original's EH frame does.
+ *   7. The CFileEx is destroyed (its destructor, at the end of the scope). While an exception passes, the same destructor runs
+ *      (the unwinding of the C++ local), as the original's EH frame does.
  */
 
 /* CStateGame_GuiSet.cpp - CStateGame::LoadRaceGuiSet, the race's GUI set and the in-game GUI */
@@ -60,8 +60,6 @@ void CStateGame::LoadRaceGuiSet()
     }
 
     io::CFileEx f;
-    FileEx_Construct(&f);
-    msvc6::UnwindGuard fileGuard([&f] { FileEx_Destruct(&f); }); /* the unwind action of the original's frame */
 
     const int race = ::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).race;
     S4R_CFileEx_OpenC(FileEx_Base(&f), RaceGuiSetFile(race), 6, false, FILEEX_H, 0x5C);
@@ -76,8 +74,6 @@ void CStateGame::LoadRaceGuiSet()
     }
     ::engine::IGuiEngine::Current()->EnableTooltipsExt(Options()->extendedTooltip != 0);
 
-    FileEx_Destruct(&f);
-    fileGuard.Dismiss();
 }
 
 } /* namespace game::states::game */

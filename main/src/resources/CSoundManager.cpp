@@ -485,10 +485,8 @@ static bool __attribute__((noinline)) TryFileExOpen(void *base, const char *path
 bool CSoundManager::OpenSoundFiles()
 {
     CFileEx sil;
-    FileEx_Construct(&sil);
     if (!TryFileExOpen(FileEx_Base(&sil), "snd\\0.sil", 6, 0, SOUNDMANAGER_CPP, 0x391, false)) {
         S4R_Trace("CSoundManager::OpenSoundFiles : Couldn't open file snd\\0.sil");
-        FileEx_Destruct(&sil);
         return false;
     }
     unsigned size = S4R_CFileEx_GetSize(&sil);
@@ -502,27 +500,11 @@ bool CSoundManager::OpenSoundFiles()
 
     /* new CFileEx (inlined constructor; the CFile part is out of line here) */
     CFileEx *snd = util::Alloc<CFileEx>();
-    if (snd) {
-        snd->vbptr     = VBTBL_CFileEx;
-        snd->vbaseVptr = VTBL_IFileEx;
-        S4R_CFile_ctor(&snd->file);
-        snd->file.vptr = VTBL_CFileEx;
-        int vbaseOffset = snd->vbptr[1];
-        *(const void **)((char *)&snd->vbptr + vbaseOffset) = VTBL_CFileEx_IFileEx;
-        *(int *)((char *)&snd->vbptr + vbaseOffset - 4)     = vbaseOffset - 0x20;
-        snd->file.isTextMode = 1;
-        snd->mappingHandle = 0;
-        snd->mappedView    = 0;
-        snd->isFromArchive = 0;
-        snd->isMapped      = 0;
-        snd->file.msvcFile = 0;
-        snd->fileSize      = 0;
-        snd->mapPosition   = 0;
-    }
+    if (snd)
+        ::new (snd) CFileEx();
     m_sndFile = snd; /* bug of the original kept: used without a NULL test */
     if (!TryFileExOpen(FileEx_Base(snd), "snd\\0.snd", 6, 1, SOUNDMANAGER_CPP, 0x3B6, true)) {
         S4R_Trace("CSoundManager::OpenSoundFiles : Couldn't open file snd\\0.snd");
-        FileEx_Destruct(&sil);
         return false;
     }
     m_samples       = util::NewArray<SoundSample *>(m_sampleCount);
@@ -536,7 +518,6 @@ bool CSoundManager::OpenSoundFiles()
            of the same number ("<INVALID>" from sample 0x6D on), and PlaySoundFX indexes them by sound id */
         m_sampleVolumes[i] = config::CConfigManager::Current()->GetInt("SOUND_VOLUMES", SoundName(i), 100);
     }
-    FileEx_Destruct(&sil);
     return true;
 }
 
@@ -863,16 +844,7 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
             if (!MSVCP60_NeCStr(&file, engine::IGuiEngine::EmptyText()))
                 continue;
 
-            /* CFile f; (inlined constructor) */
             CFile f;
-            f.vptr = VTBL_IFile_base;
-            f.name.Init("test");
-            f.delimiters.InitEmpty();
-            f.msvcFile = 0;
-            f.vptr    = VTBL_CFile;
-            f.isTextMode = 1;
-            f.delimiters.Assign(" /\n\r\t", 5);
-
             bool ok = TryOpenClose(&f, &file);
             if (!ok && dir) {
                 /* bug of the original kept: 256-byte buffer, no length check */
@@ -884,12 +856,6 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
             if (ok)
                 engine::ISoundEngine::Current()->AddTitleToPlaylist(list, &file, config::CConfigManager::Current()->GetInt(fadeSection.CStr(), key.CStr(), 0));
 
-            /* ~CFile() */
-            f.vptr = VTBL_CFile;
-            S4R_CFile_Close(&f, FILE_H, 0);
-            f.delimiters.Free();
-            f.name.Free();
-            f.vptr = VTBL_IFile_base;
         }
     }
     file.Free();

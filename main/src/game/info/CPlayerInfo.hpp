@@ -5,9 +5,9 @@
    The other agents' code reads the same records as bytes from 0x7D19B4 + 0x30 * p (race, colour, name) and from
    0x7D19B8 + 0x30 * p (the game's PlayerInfo: colour, type, active flag): the offsets below are the same bytes.
 
-   Vtable: slots 0 and 1 are Load and Save (stdcall, two arguments: the record and the stream; ret 8). Each reads or writes
-   two dwords through the stream's virtual slots: slot 0 (read) and slot 4 (write) of the stream, count 4 each.
-   The dword after slot 1 (0x5E8D14) is the RTTI object locator of the next class's vtable (0x60A358), not a slot.
+   Virtual methods, in the original's slot order: slot 0 Load and slot 1 Save (the original is stdcall with the record and the
+   stream as two arguments, ret 8; the hook thunks keep that). Each reads or writes two dwords through the stream's virtual
+   slots: slot 0 (read) and slot 4 (write) of the stream, count 4 each. There is no destructor slot.
    Namespace game::info. */
 #ifndef S4R_CPLAYERINFO_HPP
 #define S4R_CPLAYERINFO_HPP
@@ -17,10 +17,14 @@
 
 namespace game::info {
 
-#define VTBL_CPlayerInfo  ((const void *)0x005E8D0Cu)
-
 struct CPlayerInfo {
-    const void            *vtable;      /* +0x00: VTBL_CPlayerInfo (the constructor stores it) */
+    /* 0x4F1160 (virtual, slot 0; thiscall, one stack argument: the stream; ret 4): reads race (+4) and colour (+0x14) */
+    virtual void Load(void *stream);
+
+    /* 0x4F1190 (virtual, slot 1; thiscall, one stack argument: the stream; ret 4): writes race and colour */
+    virtual void Save(void *stream);
+
+    /* +0x00: the vptr of the class (set by Construct) */
     int32_t                race;        /* +0x04: the race; saved by Load and Save (the other code's "+0 race") */
     uint32_t               homeCellX;   /* +0x08: cleared by the constructor's reset (0x4F10A0); not saved. The camera window (dialog 0x02) starts at it and the go-home command (0x13) sends it: the name is a guess from those two uses */
     uint32_t               homeCellY;   /* +0x0C: cleared by the reset; not saved; the y of homeCellX */
@@ -33,14 +37,6 @@ struct CPlayerInfo {
     int32_t                type;        /* +0x28: 2 or 3 = computer (the game's PlayerInfo +0x20); set by the game, not by Load */
     uint8_t                active;      /* +0x2C: the game's PlayerInfo +0x24 */
     uint8_t                pad2D[3];    /* +0x2D: the record is 0x30 bytes */
-
-    /* 0x4F1160 (stdcall, the record and the stream as two arguments; ret 8): slot 0. Reads race (+4) and colour (+0x14),
-       four bytes each, with the stream's read (its vtable slot 0). */
-    void Load(void *stream);
-
-    /* 0x4F1190 (stdcall, the record and the stream as two arguments; ret 8): slot 1. Writes race and colour with the
-       stream's write (its vtable slot 4). */
-    void Save(void *stream);
 
     /* 0x4F0E80 (thiscall, no arguments; ret 0; returns this): the constructor (EH frame). The vtable is stored, the name is made
        empty (the allocator byte is zeroed: the original copies an uninitialised stack byte there), then Reset runs; if Reset
@@ -61,7 +57,7 @@ struct CPlayerInfo {
 };
 
 static_assert(sizeof(CPlayerInfo) == 0x30, "CPlayerInfo is 0x30 bytes");
-static_assert(offsetof(CPlayerInfo, vtable) == 0x00, "CPlayerInfo::vtable");
+static_assert(offsetof(CPlayerInfo, race) == 0x04, "CPlayerInfo::race (after the vptr)");
 static_assert(offsetof(CPlayerInfo, race) == 0x04, "CPlayerInfo::race");
 static_assert(offsetof(CPlayerInfo, colour) == 0x14, "CPlayerInfo::colour");
 static_assert(offsetof(CPlayerInfo, name) == 0x18, "CPlayerInfo::name");

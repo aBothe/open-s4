@@ -1,43 +1,34 @@
 /**
  * @file CFile.cpp
- * @brief CFile, CFileEx: BaseLib's file classes
+ * @brief io::CFile: BaseLib's file class
  * @details
  *   BaseLib's file classes (`File.h` / `FileEx.h` of the original). CFile, a `FILE*` from BaseLib's tracked fopen: open
  *   with mode bits, read, write, seek, tell, size, close, constructor and destructor (0x588EF0-0x5890E0, 0x407280,
- *   0x403B40). CFileEx opens a file from disk or from the game's archive (the file system at 0xA32D10, still original)
- *   and can memory-map it (0x589F50-0x58A6B0, 0x4073F0), with BaseLib's error trace (0x58A210). Errors are thrown as
- *   `CBBFileException` through the game's `_CxxThrowException`.
+ *   0x403B40). CFileEx (io/CFileEx.cpp) derives from it.
+ *   Errors are thrown as `CBBFileException` through the game's `_CxxThrowException`.
  */
 
 /*
- * CFile.cpp - BaseLib's file classes CFile and CFileEx (..\BaseLib\Include\File.h, FileEx.h)
+ * CFile.cpp - io::CFile (..\BaseLib\Include\File.h)
  *
- * CFile (0x30 bytes) wraps a C stdio FILE*: open with a mode bit set, read, write, seek, tell, size and
- * close (0x588EF0-0x589130). The FILE* comes from BaseLib's tracked fopen (0x59ED00) and is removed from
- * that list again on close (io::FindOpenFile / io::RemoveOpenFile, io/OpenFileList.cpp; the tracked fopen itself is original).
+ * CFile (0x30 bytes) wraps a C stdio FILE*: open with a mode bit set, read, write, seek, tell, size and close
+ * (0x588EF0-0x589130). The FILE* comes from BaseLib's tracked fopen (0x59ED00) and is removed from that list again on
+ * close (io::FindOpenFile / io::RemoveOpenFile, io/OpenFileList.cpp; the tracked fopen itself is original).
  *
- * CFileEx (0x54 bytes) = CFile + virtual base IFileEx. Its members (0x589F50-0x58A6B0) take `this` as
- * the IFileEx subobject at +0x50 and reach the CFile part at -0x50. A CFileEx reads a file from
- * disk through CFile, or, when fopen fails, from the game's archive (the file system at 0xA32D10),
- * and it can memory-map a file (MapFile) from disk or from the archive. The archive functions are
- * original.
- *
- * Errors are thrown as CBBFileException (BB_Support.dll) with the game's own _CxxThrowException, so
- * the original catch handlers see the same exceptions. The rebuilt frames have no C++ EH state: a
- * temporary that the original would destroy while unwinding is freed before the throw instead.
+ * The vtable pointer is the compiler's: the constructors and the destructor do not store vptrs by hand. The two
+ * constructors that the original builds with unwind frames (0x588C30, 0x588DF0) keep their states; a temporary CFile
+ * they build is raw storage that the original fills field by field and never destroys with its destructor.
  */
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "io/FileCommon.hpp"
 #include "io/OpenFileList.hpp"
 #include "io/CFile.hpp"
-#include "io/CFileEx.hpp"
 #include "UnwindGuard.hpp"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
 
 using io::CFile;
-using io::CFileEx;
 using io::MsvcFile;
 using msvc6::MsvcString;
 
@@ -159,14 +150,22 @@ long CC_THISCALL S4R_CFile_Tell(CFile *self, const char *file, int line)
     return crt_ftell(FileFp(self));
 }
 
-/* 0x589090: the file size, by seeking to the end and back */
+/* 0x589090 (virtual slot 4 of the CFile vtable): the file size, by seeking to the end and back */
+long CFile::GetSize()
+{
+    long pos = crt_ftell(FileFp(this));
+    crt_fseek(FileFp(this), 0, SEEK_END);
+    long size = crt_ftell(FileFp(this));
+    crt_fseek(FileFp(this), pos, SEEK_SET);
+    return size;
+}
+
 long CC_THISCALL S4R_CFile_GetSize(CFile *self)
 {
-    long pos = crt_ftell(FileFp(self));
-    crt_fseek(FileFp(self), 0, SEEK_END);
-    long size = crt_ftell(FileFp(self));
-    crt_fseek(FileFp(self), pos, SEEK_SET);
-    return size;
+    /* qualified: CFileEx overrides GetSize, and this is the CFile body */
+    const long result = self->CFile::GetSize();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x5890D0: end of file (_IOEOF) */
@@ -188,114 +187,65 @@ int CC_THISCALL S4R_CFile_Close(CFile *self, const char *file, int line)
     return r;
 }
 
-/* 0x407280: the CFile constructor as used by CFileEx: name "test", delimiters " /\n\r\t" */
-CFile *CC_THISCALL S4R_CFile_ctor(CFile *self)
+/* 0x407280 (thiscall, no arguments; ret 0; returns this): the name "test", the delimiters " /\n\r\t", isTextMode 1 and msvcFile 0.
+ * field28 is not written, as in the original. */
+CFile::CFile()
 {
-    self->vptr = VTBL_IFile_base;
-    self->name.InitEmpty();
-    self->name.Assign("test");
-    self->delimiters.InitEmpty();
-    self->msvcFile = 0;
-    self->vptr    = VTBL_CFile;
-    self->isTextMode = 1;
-    self->delimiters.Assign(" /\n\r\t");
-    return self;
+    name.InitEmpty();
+    name.Assign("test");
+    delimiters.InitEmpty();
+    msvcFile = 0;
+    isTextMode = 1;
+    delimiters.Assign(" /\n\r\t");
 }
 
-/* the members of CFile's destructor after the vptr store (0x403B40, 0x4073F0) */
-void CFile_Destroy(CFile *self)
+io::CFile *CC_THISCALL S4R_CFile_ctor(CFile *self)
 {
-    self->vptr = VTBL_CFile;
-    S4R_CFile_Close(self, FILE_H, 0);
-    self->delimiters.Free();
-    self->name.Free();
-    self->vptr = VTBL_IFile_base;
+    return ::new (self) CFile();
 }
 
-/* 0x403B40: CFile destructor */
+/* 0x403B40: the destructor body: close the file, then release the delimiters and the name */
+CFile::~CFile()
+{
+    S4R_CFile_Close(this, FILE_H, 0);
+    delimiters.Free();
+    name.Free();
+}
+
 void CC_THISCALL S4R_CFile_dtor(CFile *self)
 {
-    CFile_Destroy(self);
+    self->CFile::~CFile();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4039F0 (thiscall, no arguments; ret 0): the destructor body of the io::CFile at +4 of the owner (ecx). The owner's class is not
- * known. The steps are those of CFile_Destroy (0x403B40): the vptr 0x5C1B68, Close (FILE_H, line 0), the two names released, the
- * vptr 0x5C1B48. The original runs them under an SEH frame (handler 0x5B0A00, state 2 around the Close call); the unwind action of
- * that frame is in the handler's scope table, which the listing does not give, so the port has no unwind action. */
+ * known. The steps are those of the destructor (0x403B40): Close (FILE_H, line 0), the two names released. The original runs them
+ * under an SEH frame (handler 0x5B0A00, state 2 around the Close call); the unwind action of that frame is in the handler's scope
+ * table, which the listing does not give, so the port has no unwind action. */
 void CC_THISCALL S4R_CFile_DestroyMemberAt4(void *owner)
 {
     CFile *file = reinterpret_cast<CFile *>(static_cast<uint8_t *>(owner) + 4);
-    CFile_Destroy(file);
+    file->CFile::~CFile();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x403B20 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 6 of the vtable 0x5C1B68, the scalar deleting
-   destructor: the body (0x403B40), then game_delete when bit 0 of the flags is set */
-io::CFile *io::CFile::ScalarDeleting(uint8_t flags)
+ * destructor: the destructor body, then game_delete when bit 0 of the flags is set */
+io::CFile *CC_THISCALL S4R_CFile_ScalarDeleting(CFile *self, uint8_t flags)
 {
-    CFile_Destroy(this);
+    self->CFile::~CFile();
     if ((flags & 1) != 0)
-        game_delete(this);
-    return this;
-}
-
-io::CFile *CC_THISCALL S4R_CFile_ScalarDeleting(io::CFile *self, uint8_t flags)
-{
-    io::CFile *result = self->ScalarDeleting(flags);
+        game_delete(self);
     S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
 }
 
-/* 0x403AA0 (virtual slot 0; one argument; ret 4): the constant 0 */
-int32_t io::CFile::ReturnZeroSlot0(int32_t unused)
+/* 0x403AD0 (thiscall, no arguments; ret 0): the base-part store of the IFSNode vptr 0x5C1B48, and nothing else. Only the original's
+ * callers use it: the rebuilt code builds its objects with the compiler's vptr. */
+void CC_THISCALL S4R_CFile_SetVtableOnly(CFile *self)
 {
-    (void)unused;
-    return 0;
-}
-
-int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot0(io::CFile *self, int32_t unused)
-{
-    const int32_t result = self->ReturnZeroSlot0(unused);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x403AB0 (virtual slot 1; one argument; ret 4): the constant 0 */
-int32_t io::CFile::ReturnZeroSlot1(int32_t unused)
-{
-    (void)unused;
-    return 0;
-}
-
-int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot1(io::CFile *self, int32_t unused)
-{
-    const int32_t result = self->ReturnZeroSlot1(unused);
-    S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-/* 0x403AC0 (virtual slot 2; one argument; ret 4): a no-op */
-void io::CFile::NoOpSlot2(int32_t unused)
-{
-    (void)unused;
-}
-
-void CC_THISCALL S4R_CFile_NoOpSlot2(io::CFile *self, int32_t unused)
-{
-    self->NoOpSlot2(unused);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x403AD0 (thiscall, no arguments; ret 0): the base-part store of the IFile vptr 0x5C1B48 */
-void io::CFile::SetVtableOnly()
-{
-    StoreVtable(this, VTBL_IFile_base);
-}
-
-void CC_THISCALL S4R_CFile_SetVtableOnly(io::CFile *self)
-{
-    self->SetVtableOnly();
+    StoreVtable(self, VTBL_IFile_base);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -305,9 +255,9 @@ msvc6::MsvcString *io::CFile::ReturnNameAddress()
     return &name;
 }
 
-msvc6::MsvcString *CC_THISCALL S4R_CFile_ReturnNameAddress(io::CFile *self)
+msvc6::MsvcString *CC_THISCALL S4R_CFile_ReturnNameAddress(CFile *self)
 {
-    msvc6::MsvcString *const result = self->ReturnNameAddress();
+    msvc6::MsvcString *const result = self->CFile::ReturnNameAddress();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -319,22 +269,22 @@ int32_t io::CFile::CallSlot2OfArgument(void *obj)
     return ((int32_t (CC_THISCALL *)(void *, void *))VFUNC(obj, 2))(obj, this);
 }
 
-int32_t CC_THISCALL S4R_CFile_Slot5(io::CFile *self, void *obj)
+int32_t CC_THISCALL S4R_CFile_Slot5(CFile *self, void *obj)
 {
-    const int32_t result = self->CallSlot2OfArgument(obj);
+    const int32_t result = self->CFile::CallSlot2OfArgument(obj);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 /* The unwind actions of the two constructors (their SEH frames). The state is the number of live objects in the original's
  * terms: a state is written before the destruction of the object it names, so the action of a state releases the object
- * that was alive in that state. States 0 to 2: this (vptr, name, delimiters); 3 to 8: the temporary. */
+ * that was alive in that state. States 0 to 2: this (name, delimiters); 3 to 8: the temporary (the vptr stores of the
+ * original are the compiler's). */
 void io::CFile::UnwindConstruction(CFile &temporary, int32_t unwindState)
 {
     while (unwindState != -1) {
         switch (unwindState) {
         case 0:
-            SetVtableOnly();
             unwindState = -1;
             break;
         case 1:
@@ -346,7 +296,6 @@ void io::CFile::UnwindConstruction(CFile &temporary, int32_t unwindState)
             unwindState = 1;
             break;
         case 3:
-            temporary.SetVtableOnly();
             unwindState = 2;
             break;
         case 4:
@@ -358,7 +307,6 @@ void io::CFile::UnwindConstruction(CFile &temporary, int32_t unwindState)
             unwindState = 4;
             break;
         case 6:
-            temporary.SetVtableOnly();
             unwindState = 2;
             break;
         case 7:
@@ -377,17 +325,18 @@ void io::CFile::UnwindConstruction(CFile &temporary, int32_t unwindState)
 
 /* 0x588C30 (thiscall, two arguments: the name (const char *), the mode (int); ret 8; returns this). The listing's state writes
  * are kept (see UnwindConstruction). Bug of the original kept: mode 0 closes this->msvcFile, which is never initialised here. */
-io::CFile *io::CFile::ConstructNamedMode(const char *name, int32_t mode)
+io::CFile::CFile(const char *fileName, int32_t mode)
 {
-    CFile temporary;
+    /* the temporary of mode 0: raw storage that the original fills field by field and never destroys */
+    alignas(8) uint8_t temporaryStorage[sizeof(CFile)];
+    CFile &temporary = *reinterpret_cast<CFile *>(temporaryStorage);
     int32_t unwindState = 0;
     msvc6::UnwindGuard unwindOnThrow([&] { UnwindConstruction(temporary, unwindState); });
 
-    vptr                 = VTBL_CFile;
-    this->name.allocator = static_cast<uint8_t>(mode); /* the listing stores the low byte of mode (no value) */
-    this->name.ptr       = nullptr;
-    this->name.len       = 0;
-    this->name.res       = 0;
+    name.allocator = static_cast<uint8_t>(mode); /* the listing stores the low byte of mode (no value) */
+    name.ptr       = nullptr;
+    name.len       = 0;
+    name.res       = 0;
     delimiters.allocator = static_cast<uint8_t>(mode);
     delimiters.ptr       = nullptr;
     delimiters.len       = 0;
@@ -395,16 +344,14 @@ io::CFile *io::CFile::ConstructNamedMode(const char *name, int32_t mode)
     unwindState          = 2;
 
     if (mode == 0) {
-        /* temporary: name "test", delimiters " /\n\r\t", isTextMode 1, msvcFile 0 (the same as S4R_CFile_ctor) */
-        temporary.vptr = VTBL_IFile_base;
-        unwindState    = 3;
+        /* temporary: name "test", delimiters " /\n\r\t", isTextMode 1, msvcFile 0 (the same as the default constructor) */
+        unwindState = 3;
         temporary.name.InitEmpty();
         temporary.name.Assign("test");
         unwindState = 4;
         temporary.delimiters.InitEmpty();
         unwindState         = 5;
         temporary.msvcFile  = 0;
-        temporary.vptr      = VTBL_CFile;
         temporary.isTextMode = 1;
         temporary.delimiters.Assign(" /\n\r\t");
 
@@ -425,17 +372,25 @@ io::CFile *io::CFile::ConstructNamedMode(const char *name, int32_t mode)
             delimiters.len = delimiterLength;
             delimiters.ptr[delimiterLength] = 0;
         }
-        S4R_CFile_OpenC(this, name, mode, FILE_H, 0);
+        S4R_CFile_OpenC(this, fileName, mode, FILE_H, 0);
     }
     unwindOnThrow.Dismiss();
-    return this;
+}
+
+io::CFile *CC_THISCALL S4R_CFile_ConstructNamedMode(CFile *self, const char *name, int32_t mode)
+{
+    ::new (self) CFile(name, mode);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 /* 0x588DF0 (thiscall, two arguments: the name (const msvc6::MsvcString *), the mode (int); ret 8; returns this). The temporary's
  * buffers are released with the inline release of the listing (ReleaseShared), not with _Tidy. */
-io::CFile *io::CFile::ConstructDiscardingTemporary(const msvc6::MsvcString *name, int32_t mode)
+io::CFile::CFile(DiscardingTemporary, const MsvcString *name, int32_t mode)
 {
-    CFile temporary;
+    /* the temporary: raw storage, built by the mode constructor and never destroyed by its destructor (the original's bug) */
+    alignas(8) uint8_t temporaryStorage[sizeof(CFile)];
+    CFile &temporary = *reinterpret_cast<CFile *>(temporaryStorage);
     int32_t unwindState = 0;
     msvc6::UnwindGuard unwindOnThrow([&] { UnwindConstruction(temporary, unwindState); });
 
@@ -448,30 +403,20 @@ io::CFile *io::CFile::ConstructDiscardingTemporary(const msvc6::MsvcString *name
     delimiters.ptr             = nullptr;
     delimiters.len             = 0;
     delimiters.res             = 0;
-    vptr                       = VTBL_CFile;
     unwindState                = 2;
 
-    temporary.ConstructNamedMode(name->CStr(), mode);
-    temporary.vptr = VTBL_CFile;
+    ::new (&temporary) CFile(name->CStr(), mode);
     unwindState    = 5;
     S4R_CFile_Close(&temporary, FILE_H, 0);
     temporary.delimiters.ReleaseShared();
     temporary.name.ReleaseShared();
 
     unwindOnThrow.Dismiss();
-    return this;
 }
 
-io::CFile *CC_THISCALL S4R_CFile_ConstructNamedMode(io::CFile *self, const char *name, int32_t mode)
+io::CFile *CC_THISCALL S4R_CFile_ConstructDiscardingTemporary(CFile *self, const MsvcString *name, int32_t mode)
 {
-    io::CFile *result = self->ConstructNamedMode(name, mode);
+    ::new (self) CFile(CFile::DiscardingTemporary{}, name, mode);
     S4R_NO_TAIL_JUMP();
-    return result;
-}
-
-io::CFile *CC_THISCALL S4R_CFile_ConstructDiscardingTemporary(io::CFile *self, const msvc6::MsvcString *name, int32_t mode)
-{
-    io::CFile *result = self->ConstructDiscardingTemporary(name, mode);
-    S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
 }

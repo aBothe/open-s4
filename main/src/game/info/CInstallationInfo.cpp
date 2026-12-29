@@ -107,10 +107,10 @@ uint32_t CInstallationInfo::LoadGfxIndex(int index, uint32_t flags) {
     return acc;
 }
 
-/* 0x4E0F60 (cdecl, the path and the flags; ret 0). The original's frame: the CFileEx is constructed (FileEx_Construct, the
+/* 0x4E0F60 (cdecl, the path and the flags; ret 0). The original's frame: the CFileEx is constructed (the
  * inlined constructor), the file is opened, its size taken and read whole (TryReadWhole, the try block), the file is closed
  * (state 3), and when nothing was thrown and a buffer exists its Adler-32 (seeded with flags) is the result, else the flags.
- * The buffer is freed only on the success path. The object's destructor (FileEx_Destruct) closes it again and frees its
+ * The buffer is freed only on the success path. The object's destructor closes it again and frees its
  * strings, as the inlined destructor of the original does. The original also writes the first byte of the name and of the
  * delimiters with the high byte of flags before their tidy; the tidy overwrites that byte, so it is not reproduced. */
 uint32_t CInstallationInfo::FileRoutine(const char *name, uint32_t flags)
@@ -121,7 +121,6 @@ uint32_t CInstallationInfo::FileRoutine(const char *name, uint32_t flags)
     if (!io::CanOpenFile(name))
         return flags;
     io::CFileEx f;
-    FileEx_Construct(&f);
     uint8_t *buf  = nullptr;
     uint32_t size = 0;
     const bool ok = TryReadWhole(&f, name, &size, &buf);
@@ -131,7 +130,6 @@ uint32_t CInstallationInfo::FileRoutine(const char *name, uint32_t flags)
         result = S4R_Adler32(buf, size, flags);
         util::Free(buf);
     }
-    FileEx_Destruct(&f);
     return result;
 }
 

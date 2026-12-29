@@ -7,7 +7,7 @@
  *   if (strstr(name, "EXTRACT:\"") == 0) return 0;      (the match position is not used: bug of the original kept)
  *   the name is cut: the strlen-9 bytes after the 9-byte prefix move to the front, and the byte at strlen-10 (the closing
  *   quote) becomes the terminator;
- *   CFileEx file (FileEx_Construct: the CFile part "test" and " /\n\r\t", the virtual base IFileEx);
+ *   CFileEx file (its constructor: the CFile part "test" and " /\n\r\t", the virtual base IFileEx);
  *   try {  file.Open(name, mode 6); size = file.GetSize(); if (size != 0) { buffer = new(size + 8), zeroed; file.Read(buffer, 1, size) } }
  *   catch (CBBFileException &) { success = false; }
  *   file.Close(0x92);
@@ -104,8 +104,6 @@ bool CC_CDECL S4R_ExtractCommandLineFile(void)
     CutExtractPrefix(argument);
 
     CFileEx file;
-    FileEx_Construct(&file);
-    msvc6::UnwindGuard fileOnThrow([&file] { FileEx_Destruct(&file); });
 
     char *readBuffer = nullptr;
     uint32_t size    = 0;
@@ -122,7 +120,5 @@ bool CC_CDECL S4R_ExtractCommandLineFile(void)
         winapi::user32::MessageBoxA(nullptr, "Error while reading file!", "", 0);
     }
 
-    FileEx_Destruct(&file);
-    fileOnThrow.Dismiss();
     return true;
 }

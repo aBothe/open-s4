@@ -60,8 +60,6 @@ void ReadMapFileForSlot(game::net::CGameHost &host, int32_t slot)
     msvc6::UnwindGuard releaseName([&name] { name.ReleaseShared(); });
 
     io::CFile file;
-    S4R_CFile_ctor(&file);
-    msvc6::UnwindGuard destroyFile([&file] { S4R_CFile_dtor(&file); });
     S4R_CFile_Open(&file, &name, 6, FILE_H, 0);
     S4R_CFile_Read(&file, host.ownedPtr98[slot], size, 1, FILE_H, 0);
     S4R_CFile_Close(&file, FILE_H, 0);
@@ -77,8 +75,6 @@ void ReadMapFileForSlot(game::net::CGameHost &host, int32_t slot)
     host.unk78[slot]      = blocks;
     settings->m_1ac[slot] = 1;
 
-    destroyFile.Dismiss();
-    S4R_CFile_dtor(&file);
     releaseName.Dismiss();
     name.ReleaseShared();
 }
@@ -146,13 +142,9 @@ void WriteReceivedMap(game::net::CGameHost &host)
     name.Assign(settings->m_mapFile);
     msvc6::UnwindGuard releaseName([&name] { name.ReleaseShared(); });
     io::CFile file;
-    S4R_CFile_ctor(&file);
-    msvc6::UnwindGuard destroyFile([&file] { S4R_CFile_dtor(&file); });
     S4R_CFile_Open(&file, &name, 0xA, FILE_H, 0);
     S4R_CFile_Write(&file, host.unk44, static_cast<size_t>(settings->m_mapFileSize), 1, FILE_H, 0);
     S4R_CFile_Close(&file, FILE_H, 0);
-    destroyFile.Dismiss();
-    S4R_CFile_dtor(&file);
     releaseName.Dismiss();
     name.ReleaseShared();
 }

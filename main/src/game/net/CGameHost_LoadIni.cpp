@@ -124,17 +124,6 @@ struct WideStringReleaser {
     }
 };
 
-/* the destructor of the ini CFile (0x576FE6..0x577021 and 0x576F39..0x576F6A): Close again, then delimiters and name */
-struct IniFileReleaser {
-    io::CFile *file;
-    ~IniFileReleaser()
-    {
-        S4R_CFile_Close(file, FILE_H, 0);
-        file->delimiters.ReleaseShared();
-        file->name.ReleaseShared();
-    }
-};
-
 /* the destructor of the player name array (0x576F8C) */
 struct PlayerNamesReleaser {
     msvc6::MsvcWString *names;
@@ -181,15 +170,9 @@ bool CGameHost::LoadIni(const char *iniName)
     AppendText(path, "\\"); /* "\" */
     AppendText(path, iniName);
 
-    /* the file object: the IFile base vtable, then the name "test", the delimiters, the CFile vtable and the text mode */
+    /* the file object: built by its constructor (the name "test", the delimiters, the text mode); its destructor runs at the
+       end of the function, after the last use */
     io::CFile iniFile;
-    iniFile.vptr = VTBL_IFile_base;
-    iniFile.name.Init("test");                       /* "test" */
-    iniFile.vptr = VTBL_CFile;
-    iniFile.isTextMode = 1;
-    iniFile.delimiters.Init(" /\n\r\t");                  /* " /\n\r\t" */
-    iniFile.msvcFile = 0;
-    IniFileReleaser iniFileReleaser{&iniFile};
 
     msvc6::MsvcString iniPath;                                  /* [ebp-0x44] */
     iniPath.Init(path);

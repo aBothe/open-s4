@@ -1724,7 +1724,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x007B3F94u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x007B3FA5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B3FA4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    S4R_CTutorial_SetVtableOnly();
+    game::CTutorial::ConstructInstance();
     startup::ConstructImported<0x007B42ADu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B42ACu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x007B42B1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
@@ -1946,7 +1946,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x007B93F1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B93F0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CMapCheck_FillTable();
-    S4R_CMapCheck_SetVtableOnly();
+    game::CMapCheck::ConstructInstance();
     startup::ConstructImported<0x007C5401u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007C5400u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_NegativeOnePair_4F0810();

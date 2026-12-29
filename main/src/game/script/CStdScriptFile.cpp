@@ -34,8 +34,6 @@ CStdScriptFile *CStdScriptFile::Construct(const char *name)
 
     msvc6::UnwindGuard baseOnThrow([this] { StoreVtable(this, VTBL_IScriptFile); });
     io::CFileEx file;
-    FileEx_Construct(&file);
-    msvc6::UnwindGuard fileOnThrow([&file] { FileEx_Destruct(&file); });
 
     S4R_CFileEx_OpenC(FileEx_Base(&file), name, 6, false, kSourceFile, 0x25);
     m_size = static_cast<unsigned>(S4R_CFileEx_GetSize(&file));
@@ -44,8 +42,6 @@ CStdScriptFile *CStdScriptFile::Construct(const char *name)
     S4R_CFileEx_Read(FileEx_Base(&file), m_data, 1, static_cast<int>(m_size), kSourceFile, 0x31);
     S4R_CFileEx_Close(FileEx_Base(&file), FILEEX_H, 0x92);
 
-    fileOnThrow.Dismiss();
-    FileEx_Destruct(&file);
     baseOnThrow.Dismiss();
     return this;
 }

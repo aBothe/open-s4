@@ -44,7 +44,6 @@ void CUserLogoChunk::Load(io::stream::CMemStream &stream)
         char path[0x100];
         LogoPath(path, extension);
         io::CFileEx file;
-        FileEx_Construct(&file);
         S4R_CFileEx_OpenC(FileEx_Base(&file), path, OPEN_WRITE, false, FILEEX_H, 0x5C);
         uint32_t size = stream.ReadDword();
         void *data = game_new(size);
@@ -52,7 +51,6 @@ void CUserLogoChunk::Load(io::stream::CMemStream &stream)
         S4R_CFileEx_Write(FileEx_Base(&file), data, 1, size, FILEEX_H, 0x78);
         S4R_CFileEx_Close(FileEx_Base(&file), FILEEX_H, 0x92);
         game_delete(data);
-        FileEx_Destruct(&file);
     }
     stream.ReadDwordExpect(CHUNK_END);
 }
@@ -66,7 +64,6 @@ void CUserLogoChunk::Save(io::stream::CMemStream &stream)
         char path[0x100];
         LogoPath(path, extension);
         io::CFileEx file;
-        FileEx_Construct(&file);
         S4R_CFileEx_OpenC(FileEx_Base(&file), path, OPEN_READ, false, FILEEX_H, 0x5C);
         long size = S4R_CFileEx_GetSize(&file);
         void *data = game_new(size);
@@ -75,7 +72,6 @@ void CUserLogoChunk::Save(io::stream::CMemStream &stream)
         stream.WriteDword(size);
         stream.WriteBytes(data, size);
         game_delete(data);
-        FileEx_Destruct(&file);
     }
     stream.WriteTag(CHUNK_END);
 }

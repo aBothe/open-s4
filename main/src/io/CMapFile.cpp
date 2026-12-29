@@ -35,7 +35,6 @@ using msvc6::MsvcString;
 
 
 #define CFile_GetPosition(cf) (((long (CC_THISCALL *)(void *))VFUNC(cf, 4))(cf))
-#define VTBL_IFile_base   ((const void *)0x005C1B48u)
 #define VTBL_CBBException ((const void *)0x005C1B88u)
 
 /* KERNEL32 IsBadReadPtr, called through its import slot as the original does */
@@ -116,26 +115,13 @@ static void ReleaseShared(char *p)
 /* the sub-object at CMapFile+0x08 and its CFile wrappers                     */
 /* ------------------------------------------------------------------------ */
 
-/* 0x406c50: the flag byte, the CFile with the name "test" and the delimiters " /\n\r\t" */
+/* 0x406c50: the flag byte. The CFile part (the name "test", the delimiters " /\n\r\t") is built by the default constructor of
+   the member before this runs; the original's flag goes into the allocator byte of the name, as it did there. */
 void MapFileSub::Init(uint8_t f)
 {
-    flag            = f;
-    file.vptr       = VTBL_IFile_base;
+    flag                = f;
     file.name.allocator = (char)f;
-    file.name.ptr   = NULL;
-    file.name.len   = 0;
-    file.name.res   = 0;
-    file.name.Assign("test");
-    file.isTextMode = 1;
-    file.delimiters.allocator = 0; /* the allocator byte is unused by the string */
-    file.delimiters.ptr = NULL;
-    file.delimiters.len = 0;
-    file.delimiters.res = 0;
-    file.delimiters.Assign(" /\n\r\t", 5);
-    /* bug of the original kept: CFile::field28 is not initialised here */
-    file.msvcFile = 0;
-    error        = 0;
-    file.vptr    = VTBL_CFile;
+    error               = 0;
 }
 
 /* 0x407500: CFile::Close("File.h", 0); returns true */
@@ -386,15 +372,7 @@ CMapFile::~CMapFile() noexcept(false)
     name.len = 0;
     name.res = 0;
 
-    /* the CFile: closed, its delimiters and its name ("test") released */
-    sub.file.vptr = VTBL_CFile;
-    S4R_CFile_Close(&sub.file, FILE_H, 0);
-    sub.file.delimiters.Free();
-    ReleaseShared(sub.file.name.ptr);
-    sub.file.name.ptr = NULL;
-    sub.file.name.len = 0;
-    sub.file.name.res = 0;
-    sub.file.vptr     = VTBL_IFile_base;
+    /* the CFile (sub.file) is closed and its strings released by the destructor of the member, after this body */
 }
 
 /* 0x403f90 */
@@ -834,7 +812,6 @@ bool io::MapFileSub::OpenWithSivMap(const MsvcString *name, unsigned mode)
         S4R_CFile_Open(&file, name, 0x1A, CSAVEFILE_CPP, 0x47);
 
         io::CFileEx image;
-        FileEx_Construct(&image);
         S4R_CFileEx_OpenC(FileEx_Base(&image), "gamedata\\map.dat", 6, false, FILEEX_H, 0x5C);
         uint8_t *data = util::NewBytes<uint8_t>((size_t)S4R_CFileEx_GetSize(&image));
         S4R_CFileEx_Read(FileEx_Base(&image), data, (int)S4R_CFileEx_GetSize(&image), 1, FILEEX_H, 0x6E);
@@ -845,11 +822,9 @@ bool io::MapFileSub::OpenWithSivMap(const MsvcString *name, unsigned mode)
         S4R_CFile_Write(&file, data, (size_t)S4R_CFileEx_GetSize(&image), 1, FILE_H, 0);
         util::Free(data);
         S4R_CFileEx_Close(FileEx_Base(&image), FILEEX_H, 0x92);
-        FileEx_Destruct(&image);
     } else if (mode & 1) {
         uint32_t offset = 0;
         io::CFileEx image;
-        FileEx_Construct(&image);
         S4R_CFileEx_Open(FileEx_Base(&image), name, 6, true, CSAVEFILE_CPP, 0x68);
         offset = CMapFile::PeSectionRawOffset(S4R_CFileEx_GetData(FileEx_Base(&image)), "sivmap");
         S4R_CFileEx_Close(FileEx_Base(&image), FILEEX_H, 0x92);
@@ -861,7 +836,6 @@ bool io::MapFileSub::OpenWithSivMap(const MsvcString *name, unsigned mode)
             S4R_CFile_Read(&file, &offset, 4, 1, FILE_H, 0);
             S4R_CFile_Seek(&file, (long)offset, 0, FILE_H, 0);
         }
-        FileEx_Destruct(&image);
     }
     return true;
 }

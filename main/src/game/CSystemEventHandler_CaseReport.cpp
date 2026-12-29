@@ -117,12 +117,9 @@ void OpenManualPage()
 /* states 1-8 of the original's frame: the report description goes to the file Bugreport\Message.txt */
 void WriteReportFile()
 {
-    CFile file{};
-    file.name.Init("test");
-    file.delimiters.Init(" /\n\r\t");
-    file.isTextMode = 1;
-    file.msvcFile = 0;
-    file.vptr = VTBL_CFile;
+    /* the CFile destructor runs at the return: its close, then the delimiters and the name are released. In the catch
+       (catch (CBBFileException &)) the file is closed there too, and execution resumes after the try */
+    CFile file;
 
     volatile CatchTypeFrame frame;
     if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
@@ -130,15 +127,7 @@ void WriteReportFile()
         S4R_CFile_Write(&file, ReportDescription(), __builtin_strlen(ReportDescription()), 1, FILE_H, 0);
         S4R_CFile_Close(&file, FILE_H, 0);
         CatchType_End(frame);
-        /* the CFile destructor: the vptr is stored again, then Close */
-        file.vptr = VTBL_CFile;
-        S4R_CFile_Close(&file, FILE_H, 0);
-    } else {
-        /* catch (CBBFileException &): the unwinder runs the CFile destructor's close; execution resumes after the try */
-        S4R_CFile_Close(&file, FILE_H, 0);
     }
-    file.delimiters.Free();
-    file.name.Free();
 }
 
 /* 0x4EA2C8 onwards: copy the trace log to Bugreport\..., then start Autoreport.exe */

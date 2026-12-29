@@ -471,16 +471,6 @@ void CC_CDECL S4R_ShowVersionTxt(void)
 {
     io::CFile file;
     char buf[0x80];
-    file.vptr = VTBL_IFile_base;
-    file.name.Init("test");
-    file.delimiters.Init(" /\n\r\t");
-    file.isTextMode = 1;
-    file.msvcFile = 0;
-    file.vptr = VTBL_CFile;
     if (io::CanOpenFile("Version.txt"))
         TryShowVersionTxt(&file, buf);
-    file.vptr = VTBL_CFile;
-    S4R_CFile_Close(&file, FILE_H, 0);
-    file.delimiters.Free();
-    file.name.Free();
 }

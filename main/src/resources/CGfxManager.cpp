@@ -161,26 +161,6 @@ static inline uintptr_t *P(uintptr_t v) { return (uintptr_t *)v; }
 /* BaseLib file objects                                                     */
 /* ------------------------------------------------------------------------ */
 
-/* CFileEx constructor as inlined here (the CFile part out of line) */
-static void FileEx_ConstructOutOfLine(CFileEx *f)
-{
-    f->vbptr     = VBTBL_CFileEx;
-    f->vbaseVptr = VTBL_IFileEx;
-    S4R_CFile_ctor(&f->file);
-    f->file.vptr = VTBL_CFileEx;
-    int vb       = f->vbptr[1];
-    *(const void **)((char *)&f->vbptr + vb) = VTBL_CFileEx_IFileEx;
-    *(int *)((char *)&f->vbptr + vb - 4)     = vb - 0x20;
-    f->file.isTextMode = 1;
-    f->mappingHandle = 0;
-    f->mappedView    = 0;
-    f->isFromArchive = 0;
-    f->isMapped      = 0;
-    f->file.msvcFile = 0;
-    f->fileSize      = 0;
-    f->mapPosition   = 0;
-}
-
 /* virtual members of the IFileEx base */
 static void FileEx_VOpen(CFileEx *f, const char *path, int mode, int a, const char *src, int line)
 {
@@ -200,7 +180,7 @@ static void FileEx_VClose(CFileEx *f)
 /* CFileEx slot 4 (GetSize, 0x58A2B0; the only body of the slot, rebuilt): called directly */
 static unsigned FileEx_VSize(CFileEx *f)
 {
-    return static_cast<unsigned>(f->CallGetSize());
+    return static_cast<unsigned>(f->GetSize());
 }
 
 /* std::string(s, 0, npos), the copy passed by value */
@@ -589,7 +569,7 @@ static bool __attribute__((noinline)) LoadFileTry(CFileEx *f, const char *path, 
     volatile CatchTypeFrame frame;
     if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
         *stage = 0;
-        FileEx_ConstructOutOfLine(f);
+        ::new (f) CFileEx();
         S4R_CFileEx_OpenC(FileEx_Base(f), path, 6, 0, GFXMANAGER_CPP, 0x721);
         int size = (int)S4R_CFileEx_GetSize(f);
         if (size <= 0) {
@@ -602,14 +582,10 @@ static bool __attribute__((noinline)) LoadFileTry(CFileEx *f, const char *path, 
             S4R_CFileEx_Close(FileEx_Base(f), FILEEX_H, 0x92);
             *sizeOut = size;
         }
-        /* ~CFileEx */
-        f->file.vptr = VTBL_CFileEx;
-        int vb       = f->vbptr[1];
-        *(const void **)((char *)&f->vbptr + vb) = VTBL_CFileEx_IFileEx;
-        *(int *)((char *)&f->vbptr + vb - 4)     = vb - 0x20;
+        /* ~CFileEx: the Close of the IFileEx part, then the CFile part (the object is not a C++ local here) */
         S4R_CFileEx_Close(FileEx_Base(f), FILEEX_H, 0x92);
         *stage = 1;
-        S4R_CFile_dtor(&f->file);
+        f->CFile::~CFile();
         *stage = 2;
         CatchType_End(frame);
         return true;
@@ -620,7 +596,9 @@ static bool __attribute__((noinline)) LoadFileTry(CFileEx *f, const char *path, 
 /* 0x586B10: read a whole file into a new block; NULL when it cannot be read */
 uint8_t *CGfxManager::LoadFile(MsvcString name, unsigned *size, int version)
 {
-    CFileEx      f;
+    /* the file object is built and destroyed by hand: `stage` says which parts are alive when an exception passes */
+    alignas(8) uint8_t fileStorage[sizeof(CFileEx)];
+    CFileEx     *f   = reinterpret_cast<CFileEx *>(fileStorage);
     uint8_t     *buf = NULL;
     unsigned     n   = 0;
     volatile int stage = -1;
@@ -629,11 +607,11 @@ uint8_t *CGfxManager::LoadFile(MsvcString name, unsigned *size, int version)
         EraseAndFree(&name);
         return NULL;
     }
-    if (!LoadFileTry(&f, name.CStr(), &n, &buf, &stage)) {
+    if (!LoadFileTry(f, name.CStr(), &n, &buf, &stage)) {
         if (stage == 0)
-            FileEx_Destruct(&f);
+            f->~CFileEx();
         else if (stage == 1)
-            S4R_CFile_dtor(&f.file);
+            f->CFile::~CFile();
         /* bug of the original kept: a block already allocated (the read failed) is not freed */
         BBSupportTracePrintF(2, "File %s could not be opened!", name.CStr());
         EraseAndFree(&name);
@@ -678,7 +656,7 @@ CFileEx *CGfxManager::MapFile(MsvcString name, int version)
     }
     CFileEx *f = util::Alloc<CFileEx>();
     if (f)
-        FileEx_ConstructOutOfLine(f);
+        ::new (f) CFileEx();
     /* bug of the original kept: f is used without a NULL test */
     if (!TryVOpen(f, name.CStr(), 0x772)) {
         /* bug of the original kept: the file object is not freed */

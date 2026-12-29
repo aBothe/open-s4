@@ -163,29 +163,17 @@ __attribute__((noinline)) void WriteSectionBody(ConfigSection *section, CFile *f
 /* 0x595CF0 (thiscall, one stack argument: the path; ret 4; bool in al) */
 bool ConfigSection::Write(const char *path)
 {
-    CFile file{};
-    file.name.Init("test");
-    file.isTextMode = 1;
-    file.delimiters.Init(" /\n\r\t");
-    file.msvcFile = 0;
-    file.vptr = VTBL_CFile;
+    /* the CFile destructor runs at each return: Close, then the delimiters and the name are released */
+    CFile file;
 
     volatile CatchTypeFrame frame;
     if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
         WriteSectionBody(this, &file, path);
         CatchType_End(frame);
-        /* the CFile destructor: Close again, then the delimiters and the name are released */
-        file.vptr = VTBL_CFile;
-        S4R_CFile_Close(&file, kSourceFileTrace, 0);
-        file.delimiters.ReleaseShared();
-        file.name.ReleaseShared();
         return true;
     }
 
-    /* catch (CBBFileException &): the file is closed, the strings are freed */
-    S4R_CFile_Close(&file, kSourceFileTrace, 0);
-    file.delimiters.Free();
-    file.name.Free();
+    /* catch (CBBFileException &): the file is closed when the function returns */
     return false;
 }
 

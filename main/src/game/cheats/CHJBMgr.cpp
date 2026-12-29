@@ -156,30 +156,21 @@ bool CHJBMgr::CheckDataFile()
     __builtin_memset(buf, 0, 0x4000);
     bool ok = true;
 
-    CFile f;
-    f.vptr = VTBL_IFile_base;
-    f.name.Init("test");
-    f.delimiters.InitEmpty();
-    f.msvcFile = 0;
-    f.vptr    = VTBL_CFile;
-    f.isTextMode = 1;
-    f.delimiters.Assign(" /\n\r\t"); /* " /\n\r\t" */
-    volatile CatchAllFrame frame;
-    if (CATCH_ALL_TRY(frame)) {
-        S4R_CFile_OpenC(&f, found.CStr(), 6, FILE_H, 0);
-        S4R_CFile_Seek(&f, 0x400000, 0, FILE_H, 0);
-        S4R_CFile_Read(&f, buf, 1, 0x4000, FILE_H, 0);
-        S4R_CFile_Close(&f, FILE_H, 0);
-        if (util::Adler32(buf, 0x4000, 1) != 0xB2E8003Au)
+    {
+        CFile f;
+        volatile CatchAllFrame frame;
+        if (CATCH_ALL_TRY(frame)) {
+            S4R_CFile_OpenC(&f, found.CStr(), 6, FILE_H, 0);
+            S4R_CFile_Seek(&f, 0x400000, 0, FILE_H, 0);
+            S4R_CFile_Read(&f, buf, 1, 0x4000, FILE_H, 0);
+            S4R_CFile_Close(&f, FILE_H, 0);
+            if (util::Adler32(buf, 0x4000, 1) != 0xB2E8003Au)
+                ok = false;
+            CatchAll_End(frame);
+        } else {
             ok = false;
-        CatchAll_End(frame);
-    } else {
-        ok = false;
+        }
     }
-    f.vptr = VTBL_CFile;
-    S4R_CFile_Close(&f, FILE_H, 0);
-    f.delimiters.Free();
-    f.name.Free();
     operator delete(buf);
     found.Free();
     return ok;

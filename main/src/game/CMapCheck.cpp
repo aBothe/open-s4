@@ -1,9 +1,12 @@
-/* game/CMapCheck.cpp - the key hash (0x4F0510) and slot 0 (0x4F04E0), see game/CMapCheck.hpp */
+/* game/CMapCheck.cpp - CMapCheck (namespace game): the key hash (0x4F0510), slot 0 (0x4F04E0), the table fill (0x4F0470),
+ * the table lookup (slot 1, 0x4F0570), and the object's construction (0x4F0660). See game/CMapCheck.hpp. */
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "game/CMapCheck.hpp"
 
 namespace {
+
+/* the object's storage (the original's global object, moved here): the constructor sets the vptr */
+alignas(8) uint8_t s_mapCheckStorage[sizeof(game::CMapCheck)];
 
 /* the four seed words of the table fill (names unknown; see FillTable). Their values are the exe's data words at
    0x65D500, 0x65D504, 0x65D514 and 0x65D518, which nothing writes. */
@@ -14,25 +17,26 @@ inline uint32_t SeedKeyWordB2() { return 0x0005D240u; }
 /* the text "ao_settle1" that record 1 gets */
 inline const char *SeedTextAoSettle1() { return "ao_settle1"; }
 /* the table of 16-byte records at 0x65D520 (record 2 is the zeroed end) */
-inline CMapCheck::Record *TableRecords() { return reinterpret_cast<CMapCheck::Record *>(0x0065D520u); }
+inline game::CMapCheck::Record *TableRecords() { return reinterpret_cast<game::CMapCheck::Record *>(0x0065D520u); }
 
+} /* namespace */
+
+namespace game {
+
+CMapCheck &CMapCheck::Instance()
+{
+    return *reinterpret_cast<CMapCheck *>(s_mapCheckStorage);
 }
 
-/* 0x004F0660 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-void CMapCheck::SetVtableOnly()
+/* 0x4F0660 (cdecl, no arguments; ret 0): stores the class's vptr at the object, and nothing else */
+void CMapCheck::ConstructInstance()
 {
-    StoreVtable(&CMapCheck::Object(), reinterpret_cast<const void *>(CMapCheck::kVtable));
-}
-
-void CC_CDECL S4R_CMapCheck_SetVtableOnly()
-{
-    CMapCheck::SetVtableOnly();
-    S4R_NO_TAIL_JUMP();
+    new (&Instance()) CMapCheck;
 }
 
 /* 0x4F0510: the bit fields of the five arguments are packed into a key; the result keeps the upper
  * half of a mixed value and the first argument in the lower half */
-uint32_t CC_CDECL CMapCheck::KeyHash(uint32_t lowHalfValue, uint32_t firstField, uint32_t secondField, uint32_t thirdField, uint32_t fourthField)
+uint32_t CMapCheck::KeyHash(uint32_t lowHalfValue, uint32_t firstField, uint32_t secondField, uint32_t thirdField, uint32_t fourthField)
 {
     uint32_t key = ((fourthField & 0x3f) << 2) | (thirdField & 3);
     /* cdq/sar 6 on (secondField - 0x100): a truncating signed divide by 64 */
@@ -43,14 +47,14 @@ uint32_t CC_CDECL CMapCheck::KeyHash(uint32_t lowHalfValue, uint32_t firstField,
     return (mixed & 0xffff0000u) ^ lowHalfValue;
 }
 
-/* 0x4F04E0 (slot 0): the same five arguments in the same order, cleaned up by the callee */
-uint32_t CC_STDCALL CMapCheck::KeyHashSlot0(uint32_t lowHalfValue, uint32_t firstField, uint32_t secondField, uint32_t thirdField, uint32_t fourthField)
+/* 0x4F04E0 (slot 0): the same five arguments in the same order */
+uint32_t CMapCheck::KeyHashSlot0(uint32_t lowHalfValue, uint32_t firstField, uint32_t secondField, uint32_t thirdField, uint32_t fourthField)
 {
     return KeyHash(lowHalfValue, firstField, secondField, thirdField, fourthField);
 }
 
 /* 0x4F05D0: the name is copied (at most 1023 bytes) and lowercased in a 0x400-byte buffer; strstr looks for needle in it */
-bool CC_CDECL CMapCheck::Match(const char *name, const char *needle)
+bool CMapCheck::Match(const char *name, const char *needle)
 {
     if (name == nullptr || *name == '\0')
         return false;
@@ -66,7 +70,7 @@ bool CC_CDECL CMapCheck::Match(const char *name, const char *needle)
 /* 0x4F0470 (cdecl, no arguments; plain ret): the four data words 0x65D500, 0x65D504, 0x65D514 and 0x65D518 (names unknown)
  * become the keys of records 0 and 1 of the table at 0x65D520, record 1 gets the text at 0x65D508 ("ao_settle1"), the values
  * are 1 and 2, and the record at 0x65D540 is zeroed (the end of the table). Record 0's text is not written. */
-void CC_CDECL CMapCheck::FillTable()
+void CMapCheck::FillTable()
 {
     const uint32_t keyA1 = SeedKeyWordA1();
     const uint32_t keyA2 = SeedKeyWordA2();
@@ -86,15 +90,9 @@ void CC_CDECL CMapCheck::FillTable()
     table[2].value = 0;
 }
 
-void CC_CDECL S4R_CMapCheck_FillTable()
-{
-    CMapCheck::FillTable();
-    S4R_NO_TAIL_JUMP();
-}
-
 /* 0x4F0570 (slot 1): the table at 0x65D520 holds 16-byte records; a record's value is read at +0xC. The loop tests the value of
  * the next record before it enters it, so the records are read while their value is nonzero. */
-uint32_t CC_STDCALL CMapCheck::Lookup(const char *name, uint32_t key1, uint32_t key2)
+uint32_t CMapCheck::Lookup(const char *name, uint32_t key1, uint32_t key2)
 {
     const Record *table = TableRecords();
     if (table[0].value == 0)
@@ -106,4 +104,31 @@ uint32_t CC_STDCALL CMapCheck::Lookup(const char *name, uint32_t key1, uint32_t 
         if (table[i + 1].value == 0)
             return 0;
     }
+}
+
+} /* namespace game */
+
+/* the hook thunks (the original's calling conventions; the object is not read, so the thunks do not need one) */
+void CC_CDECL S4R_CMapCheck_SetVtableOnly()
+{
+    game::CMapCheck::ConstructInstance();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CMapCheck_FillTable()
+{
+    game::CMapCheck::FillTable();
+    S4R_NO_TAIL_JUMP();
+}
+
+uint32_t CC_STDCALL S4R_CMapCheck_KeyHashSlot0(uint32_t lowHalfValue, uint32_t firstField, uint32_t secondField, uint32_t thirdField, uint32_t fourthField)
+{
+    return game::CMapCheck::KeyHash(lowHalfValue, firstField, secondField, thirdField, fourthField);
+}
+
+uint32_t CC_STDCALL S4R_CMapCheck_Lookup(const char *name, uint32_t key1, uint32_t key2)
+{
+    const uint32_t result = game::CMapCheck::Instance().Lookup(name, key1, key2);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

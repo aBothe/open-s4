@@ -45,12 +45,10 @@ static bool __attribute__((noinline)) TryReadTextFile(CTextManager *self, io::CF
 bool CTextManager::Load(const char *path, bool append)
 {
     io::CFileEx file;
-    FileEx_Construct(&file);
     uint8_t *buffer    = nullptr;
     int32_t  readCount = 0;
     int32_t  size      = 0;
     if (!TryReadTextFile(this, &file, path, &buffer, &readCount, &size)) {
-        FileEx_Destruct(&file);
         return false;
     }
     S4R_CFileEx_Close(FileEx_Base(&file), FILEEX_H, 0x92);
@@ -58,7 +56,6 @@ bool CTextManager::Load(const char *path, bool append)
     if (readCount >= size)
         result = ExtractStrings(buffer, size, append);
     util::Free(buffer);
-    FileEx_Destruct(&file);
     return result;
 }
 

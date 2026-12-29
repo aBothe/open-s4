@@ -19,22 +19,23 @@ public:
     void FillVikings();                /* 0x4A5C20 */
     void FillMayans();                 /* 0x4A5D70 */
     void FillTrojans();                /* 0x4A5ED0 */
-    uint32_t StampValue() const;           /* 0x4A5900, vtable slot 0 */
+    /* 0x4A5900 (virtual, slot 0; thiscall, no arguments; ret 0) */
+    virtual uint32_t StampValue() const;
     /* 0x4A5910: writes up to count goods to out, by ascending priority value, leaving out the goods with 0.
        Returns count (the original's eax) */
     int GoodsByPriority(game::GoodKind *out) const;
     /* 0x4A5990: kToFront gives the good priority 1, kToBack the priority count, and the goods in between move by one.
        Any other change swaps the good with the one whose priority is that much higher or lower, if there is one */
     void ChangePriority(game::GoodKind good, int change);
-    /* 0x4A5700 (vtable slot 1): the stamp of the base record, then the priorities as the save writes them */
-    void Save(msvc6::OStream &stream);
+    /* 0x4A5700 (virtual, slot 1; thiscall, one argument; ret 4): the stamp of the base record, then the priorities as the save writes them */
+    virtual void Save(msvc6::OStream &stream);
     /* 0x4A57D0 (thiscall, ret 4): the reader of Save; returns this. Not a vtable slot (the vtable is StampValue, Save) */
     CGoodTransportPriority *Read(msvc6::IStream &stream);
 
     static constexpr int kToFront = 0;
     static constexpr int kToBack = 100;
 
-    void    *vtable;                                        /* +0x00: 0x5D7298 (no C++ virtuals: the vtable is the original's) */
+    /* +0x00: the vptr of the class (the virtuals StampValue and Save, in this order) */
     uint16_t priority[game::kGoodKindCount];    /* +0x04: indexed by GoodKind */
     int32_t  count;                                         /* +0x5C: the number of goods the tribe has a priority for */
     uint8_t  ready;                                         /* +0x60: 1 after the constructor */
@@ -48,7 +49,6 @@ private:
 };
 
 static_assert(sizeof(CGoodTransportPriority) == 0x64, "CGoodTransportPriority is 0x64 bytes: CEcoSector +0x240..+0x2A4");
-static_assert(offsetof(CGoodTransportPriority, vtable) == 0x00, "CGoodTransportPriority layout");
 static_assert(offsetof(CGoodTransportPriority, priority) == 0x04, "CGoodTransportPriority layout");
 static_assert(offsetof(CGoodTransportPriority, count) == 0x5C, "CGoodTransportPriority layout");
 static_assert(offsetof(CGoodTransportPriority, ready) == 0x60, "CGoodTransportPriority layout");

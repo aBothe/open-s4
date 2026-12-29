@@ -44,10 +44,8 @@ bool CC_CDECL S4R_FindFile(const char *name, SFileLookup *out)
         return false;
 
     CFileEx f;
-    FileEx_Construct(&f);
     bool found = OpenAndMeasure(&f, name, out);
     S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
-    FileEx_Destruct(&f);
     return found;
 }
 

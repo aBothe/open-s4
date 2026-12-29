@@ -1,21 +1,25 @@
-/* game/CTutorial.hpp - the tutorial object (RTTI ".?AVCTutorial@@", vtable 0x005D7FBC). It is the fixed global object at 0x007B3F98.
- * The vptr store (0x004BBE20) and virtual slot 0 (0x004BC040, the event handler) are rebuilt here. */
+/* game/CTutorial.hpp - CTutorial (RTTI ".?AVCTutorial@@", vtable 0x005D7FBC in the original). It is the fixed global object at
+ * 0x007B3F98 (the first dword of State().object). Namespace game.
+ *
+ * Virtual method: slot 0 HandleEvent (0x004BC040, thiscall, two stack arguments, ret 8). There is no other slot and no
+ * destructor. ConstructInstance (0x004BBE20) stores the class's own vptr at the object and nothing else. */
 
 #ifndef S4R_CTUTORIAL_HPP
-
 #define S4R_CTUTORIAL_HPP
-
-
 
 #include "msvc6.h"
 
-
+namespace game {
 
 class CTutorial {
-
 public:
-
-    static inline const uint32_t kVtable = 0x005D7FBCu; /* stored at +0x00 of the object */
+    /* the event record that the second argument of HandleEvent points to (only the fields the slot reads) */
+    struct Message {
+        uint32_t unknown00; /* +0x00: not read by the slot */
+        int32_t  kind;      /* +0x04: the event kind, the switch key of the slot */
+        int32_t  a;         /* +0x08 */
+        int32_t  b;         /* +0x0C */
+    };
 
     /* the global object and its tables (0x7B3F98 to 0x7B42AB in the original), one block */
     struct Globals {
@@ -42,8 +46,7 @@ public:
        0x7B41A4, 0x7B4194 and 0x7B41F4 of the tutorial's flag setup are dwords 19, 31, 33, 29 and 53 of it) */
     static uint32_t &FlagDword(uint32_t index) { return State().flags[index]; }
 
-    /* +0x00: the vtable pointer (kVtable) */
-    uint32_t vtable;
+    /* +0x00: the vptr, the class's own (set by ConstructInstance) */
 
     /* +0x04: cleared by Teardown and Init; no other use is known */
     uint32_t unknown04;
@@ -52,23 +55,12 @@ public:
        (slot 9); zero when nothing is held. The name is a guess from the two functions. */
     uint32_t handle;
 
-    /* the event record that the second argument of HandleEvent points to (only the fields the slot reads) */
-    struct Message {
-        uint32_t unknown00; /* +0x00: not read by the slot */
-        int32_t  kind;      /* +0x04: the event kind, the switch key of the slot */
-        int32_t  a;         /* +0x08 */
-        int32_t  b;         /* +0x0C */
-    };
+    /* 0x004BBE20 (cdecl, no arguments; ret 0): constructs the object at Instance(): the vptr is stored and nothing else */
+    static void ConstructInstance();
 
-
-
-    /* 0x004BBE20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-
-    static void SetVtableOnly();
-
-    /* 0x004BC040 (thiscall, two stack arguments: out, msg; ret 8): virtual slot 0. Switches on msg->kind and calls the
-       script manager's event handlers (see the .cpp). The this pointer is not read. Always returns 0. */
-    int32_t HandleEvent(int32_t *out, const Message *msg);
+    /* 0x004BC040 (virtual slot 0; thiscall, two stack arguments: out, msg; ret 8): switches on msg->kind and calls the
+       script manager's event handlers (see the .cpp). Always returns 0. */
+    virtual int32_t HandleEvent(int32_t *out, const Message *msg);
 
     /* 0x004BBFD0 (thiscall, no arguments; ret 0): the teardown. Clears +0x04, calls ClearStateTables and ResetGuiSize, sets dialog
        0x24 to be not ignored, clears the control status callback, and unregisters the global object (0x7B3F98) as an event handle
@@ -118,58 +110,55 @@ public:
     static bool CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate);
 
 private:
-
     /* the int at +offset of the script manager object (0x7792A0), read at each use */
     static int32_t ManagerInt(uint32_t offset);
 
     /* the event sender (the object at +0x24 of the event manager whose pointer is the global at 0xA32A28); its slots 9 and 10
        take the handle. The same offset is used by CVehicle.cpp and CManakopter.cpp. */
     static void *EventSender();
-
 };
 
 static_assert(sizeof(CTutorial::Message) == 0x10, "CTutorial::Message is four dwords");
+static_assert(sizeof(CTutorial) == 0x0C, "CTutorial: vptr, unknown04, handle");
 static_assert(offsetof(CTutorial, unknown04) == 0x04, "CTutorial::unknown04");
 static_assert(offsetof(CTutorial, handle) == 0x08, "CTutorial::handle");
 
+} /* namespace game */
 
+/* hook thunks of CTutorial (CTutorial.cpp) */
 
-/* hook thunk of CTutorial::SetVtableOnly (0x004BBE20) */
-
+/* 0x004BBE20 (cdecl, no arguments; ret 0) */
 void CC_CDECL S4R_CTutorial_SetVtableOnly();
 
-/* hook thunk of CTutorial::HandleEvent (0x004BC040, virtual slot 0) */
+/* 0x004BC040 (virtual slot 0; thiscall, ret 8) */
+int32_t CC_THISCALL S4R_CTutorial_HandleEvent(game::CTutorial *self, int32_t *out, const game::CTutorial::Message *msg);
 
-int32_t CC_THISCALL S4R_CTutorial_HandleEvent(CTutorial *self, int32_t *out, const CTutorial::Message *msg);
+/* 0x004BBFD0 (thiscall, ret 0) */
+void CC_THISCALL S4R_CTutorial_Teardown(game::CTutorial *self);
 
-/* hook thunk of CTutorial::Teardown (0x004BBFD0, thiscall, ret 0) */
-void CC_THISCALL S4R_CTutorial_Teardown(CTutorial *self);
-
-/* hook thunk of CTutorial::ClearStateTables (0x004BC6D0, cdecl, ret 0; returns eax = 0) */
+/* 0x004BC6D0 (cdecl, ret 0; returns eax = 0) */
 int32_t CC_CDECL S4R_CTutorial_ClearStateTables();
 
-/* hook thunk of CTutorial::ResetGuiSize (0x004BC020, cdecl, ret 0) */
+/* 0x004BC020 (cdecl, ret 0) */
 void CC_CDECL S4R_CTutorial_ResetGuiSize();
 
-/* hook thunk of CTutorial::SetFlag22 (0x004BC7D0, cdecl, ret 0) */
+/* 0x004BC7D0 (cdecl, ret 0) */
 void CC_CDECL S4R_CTutorial_SetFlag22(uint32_t index);
 
-/* hook thunk of CTutorial::ClearFlag (0x004BC800 and 0x004BC840, stdcall, ret 4) */
+/* 0x004BC800 and 0x004BC840 (stdcall, ret 4) */
 void CC_STDCALL S4R_CTutorial_ClearFlag(uint32_t index);
 
-/* hook thunk of CTutorial::Init (0x004BBE30, thiscall, ret 0; returns 0) */
-int32_t CC_THISCALL S4R_CTutorial_Init(CTutorial *self);
+/* 0x004BBE30 (thiscall, ret 0; returns 0) */
+int32_t CC_THISCALL S4R_CTutorial_Init(game::CTutorial *self);
 
-/* hook thunk of CTutorial::SetHandle (0x004BC880, thiscall, ret 8) */
-void CC_THISCALL S4R_CTutorial_SetHandle(CTutorial *self, int32_t first, int32_t second);
+/* 0x004BC880 (thiscall, ret 8) */
+void CC_THISCALL S4R_CTutorial_SetHandle(game::CTutorial *self, int32_t first, int32_t second);
 
-/* hook thunks of the two control status callbacks (stdcall, five arguments, ret 0x14) */
-uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, uint32_t unusedSecondArgument, uint8_t enable, uint32_t unusedThirdArgument); /* 0x004BBEB0 */
-bool CC_STDCALL S4R_CTutorial_CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate); /* 0x004BBF10 */
+/* the two control status callbacks (stdcall, five arguments, ret 0x14): 0x004BBEB0 and 0x004BBF10 */
+uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, uint32_t unusedSecondArgument, uint8_t enable, uint32_t unusedThirdArgument);
+bool CC_STDCALL S4R_CTutorial_CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate);
 
-/* hook thunk of CTutorial::ReleaseHandle (0x004BC8C0, thiscall, ret 0) */
-void CC_THISCALL S4R_CTutorial_ReleaseHandle(CTutorial *self);
-
-
+/* 0x004BC8C0 (thiscall, ret 0) */
+void CC_THISCALL S4R_CTutorial_ReleaseHandle(game::CTutorial *self);
 
 #endif

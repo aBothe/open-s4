@@ -43,6 +43,9 @@ DROPPED = {0x58E3B0, 0x58E4D0, 0x58E5F0, 0x58E760, 0x58E940, 0x590FD0}
 
 # Constructors of converted classes: no hook row (the object is ours), but the start-up list still calls them.
 CONSTRUCTORS = {0x4E1990: "game::info::CInstallationInfo::ConstructInstance();",
+                0x4F0660: "game::CMapCheck::ConstructInstance();",
+                0x4F0650: "game::CMapCheck::ConstructInstance();",
+                0x4BBE20: "game::CTutorial::ConstructInstance();",
                 0x4E3B20: "CErrorMessages::ConstructInstance();",
                 0x4E2590: "S4R_CClipboard_ConstructInstance();",
                 0x004A8CA0: "game::info::CInfoExchangeEx::ConstructInstance();",
@@ -255,6 +258,9 @@ def emit(entry):
         return ["S4R_ConfigVarInit_%d();" % config_variables[entry]]
     instructions = body(entry)
     # an entry that registers a destructor is translated: its hook may pass the exe's destructor to atexit
+    if entry in CONSTRUCTORS:
+        kinds["hooked function"] += 1
+        return [CONSTRUCTORS[entry]]
     if entry in hooks and [m for m, _ in instructions] != ["call", "jmp"]:
         kinds["hooked function"] += 1
         return [hooked_call(hooks[entry])]

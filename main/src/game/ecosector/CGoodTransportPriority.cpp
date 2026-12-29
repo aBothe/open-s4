@@ -20,9 +20,6 @@ using Good = game::GoodKind;
 using Tribe = game::RaceKind;
 using Vars = TransportPriorityVars;
 
-/* the vtable of the class (RTTI CGoodTransportPriority) */
-void *const kVtable = reinterpret_cast<void *>(0x005D7298u);
-
 }
 
 /* what the four tables share: every good to 0, the tribe's goods to the value of their variable (the original reads
@@ -188,7 +185,7 @@ void CGoodTransportPriority::FillTrojans()
 /* 0x4A5A60 */
 CGoodTransportPriority *CGoodTransportPriority::Construct(Tribe tribe)
 {
-    vtable = kVtable;
+    new (this) CGoodTransportPriority;
     switch (tribe) {
     case Tribe::Romans:  FillRomans(); break;
     case Tribe::Vikings: FillVikings(); break;
@@ -305,7 +302,7 @@ static __attribute__((noinline)) void ThrowPriorityVersionError()
    priority; a larger number goes through a buffer of 2 bytes each, whose first 43 entries are copied. Returns this. */
 CGoodTransportPriority *CGoodTransportPriority::Read(msvc6::IStream &stream)
 {
-    vtable = kVtable;
+    new (this) CGoodTransportPriority;
     uint32_t stamp = 0;
     InStamp(stream, &stamp);
     uint32_t version = 0;
@@ -343,7 +340,12 @@ void CC_THISCALL S4R_CGoodTransportPriority_Vikings(CGoodTransportPriority *self
 void CC_THISCALL S4R_CGoodTransportPriority_Mayans(CGoodTransportPriority *self)  { self->FillMayans(); }
 void CC_THISCALL S4R_CGoodTransportPriority_Trojans(CGoodTransportPriority *self) { self->FillTrojans(); }
 
-uint32_t CC_THISCALL S4R_CGoodTransportPriority_StampValue(const CGoodTransportPriority *self) { return self->StampValue(); }
+uint32_t CC_THISCALL S4R_CGoodTransportPriority_StampValue(const CGoodTransportPriority *self)
+{
+    const uint32_t result = self->StampValue();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 int CC_THISCALL S4R_CGoodTransportPriority_GoodsByPriority(const CGoodTransportPriority *self, game::GoodKind *out)
 {

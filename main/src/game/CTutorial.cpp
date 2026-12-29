@@ -1,13 +1,12 @@
 /**
  * @file CTutorial.cpp
- * @brief CTutorial: the base-part vptr store of the global object (0x004BBE20, vtable 0x005D7FBC) and virtual
- *        slot 0, the event handler (0x004BC040).
+ * @brief CTutorial: the constructor of the global object (0x004BBE20, vtable 0x005D7FBC) and the virtual
+ *        event handler HandleEvent (0x004BC040).
  */
 
 #include "game/info/SBuildingMenu.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "game/CTutorial.hpp"
 #include "CInputProcessor.hpp"
 #include "engine/IEventEngine.hpp"
@@ -15,16 +14,17 @@
 #include "game/script/CGameScriptManager.hpp"
 
 using game::script::CGameScriptManager;
+using game::CTutorial;
 
-/* 0x004BBE20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-void CTutorial::SetVtableOnly()
+/* 0x004BBE20 (cdecl, no arguments; ret 0): constructs the object at Instance(); the vptr is the class's own and nothing else */
+void CTutorial::ConstructInstance()
 {
-    StoreVtable(CTutorial::State().object, reinterpret_cast<const void *>(kVtable));
+    new (&Instance()) CTutorial;
 }
 
 void CC_CDECL S4R_CTutorial_SetVtableOnly()
 {
-    CTutorial::SetVtableOnly();
+    CTutorial::ConstructInstance();
     S4R_NO_TAIL_JUMP();
 }
 

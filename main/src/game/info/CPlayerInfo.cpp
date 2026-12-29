@@ -31,11 +31,11 @@ void CPlayerInfo::Save(void *stream) {
 
 /* 0x4F0E80 (thiscall, no arguments; ret 0; returns this): the constructor. See the header. */
 CPlayerInfo *CPlayerInfo::Construct() {
+    new (this) CPlayerInfo; /* before the name fields, so that the construction cannot drop their stores */
     name.allocator = 0;
     name.ptr = nullptr;
     name.len = 0;
     name.res = 0;
-    vtable = VTBL_CPlayerInfo;
     msvc6::UnwindGuard freeName([this] { name.Free(); });
     Reset();
     freeName.Dismiss();

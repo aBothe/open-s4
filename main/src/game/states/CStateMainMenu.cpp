@@ -138,63 +138,17 @@ using msvc6::MsvcString;
 /* 0x4D59C0 - start screens GUI set and GUI engine                          */
 /* ------------------------------------------------------------------------ */
 
-/* CFileEx f; (inlined constructor) */
-void FileEx_Construct(CFileEx *f)
-{
-    f->vbptr     = VBTBL_CFileEx;
-    f->vbaseVptr = VTBL_IFileEx;
-    f->file.vptr = VTBL_IFile_base;
-    f->file.name.Init("test");
-    f->file.delimiters.allocator = 0;
-    MSVCP60_Tidy(&f->file.delimiters, false);
-    f->file.msvcFile = 0;
-    f->file.vptr    = VTBL_CFile;
-    f->file.isTextMode = 1;
-    MSVCP60_Assign(&f->file.delimiters, " /\n\r\t", 5);
-
-    int virtualBaseOffset = f->vbptr[1]; /* offset of the virtual base IFileEx from vbptr (0x20) */
-    f->file.vptr = VTBL_CFileEx;
-    *(const void **)((char *)&f->vbptr + virtualBaseOffset) = VTBL_CFileEx_IFileEx;
-    *(int *)((char *)&f->vbptr + virtualBaseOffset - 4)     = virtualBaseOffset - 0x20; /* vtordisp */
-    f->file.isTextMode = 1;
-    f->mappingHandle = 0;
-    f->mappedView    = 0;
-    f->isFromArchive = 0;
-    f->isMapped      = 0;
-    f->file.msvcFile = 0;
-    f->fileSize      = 0;
-    f->mapPosition   = 0;
-}
-
-void *FileEx_Base(CFileEx *f) { return (char *)&f->vbptr + f->vbptr[1]; }
-
-/* ~CFileEx() (inlined destructor) */
-void FileEx_Destruct(CFileEx *f)
-{
-    int virtualBaseOffset = f->vbptr[1];
-    f->file.vptr = VTBL_CFileEx;
-    *(const void **)((char *)&f->vbptr + virtualBaseOffset) = VTBL_CFileEx_IFileEx;
-    *(int *)((char *)&f->vbptr + virtualBaseOffset - 4)     = virtualBaseOffset - 0x20;
-    S4R_CFileEx_Close(FileEx_Base(f), FILEEX_H, 0x92);
-    f->file.vptr = VTBL_CFile;
-    S4R_CFile_Close(&f->file, FILE_H, 0);
-    f->file.delimiters.Free();
-    f->file.name.Free();
-    f->file.vptr = VTBL_IFile_base;
-}
-
 /* first part of 0x4D59C0 (and of its copies 0x4C2030, 0x4C43E0): load the GUI set once */
 void S4R_LoadStartScreensGuiSet()
 {
     if (!::addons::SStartScreens::GuiSet()) {
-        CFileEx f;
-        FileEx_Construct(&f);
-        S4R_CFileEx_OpenC(FileEx_Base(&f), "Menu\\GUISetStartscreens.dat", 6, 0, FILEEX_H, 0x5C);
-        ::addons::SStartScreens::GuiSet() = game_new(S4R_CFileEx_GetSize(&f));
-        S4R_CFileEx_Read(FileEx_Base(&f), ::addons::SStartScreens::GuiSet(), 1, S4R_CFileEx_GetSize(&f), FILEEX_H,
-                                 0x6E);
-        S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
-        FileEx_Destruct(&f);
+        {
+            CFileEx f;
+            f.OpenByName("Menu\\GUISetStartscreens.dat", 6, 0, FILEEX_H, 0x5C);
+            ::addons::SStartScreens::GuiSet() = game_new(f.GetSize());
+            f.Read(::addons::SStartScreens::GuiSet(), 1, f.GetSize(), FILEEX_H, 0x6E);
+            f.Close(FILEEX_H, 0x92);
+        }
         S4R_Log("start screens GUI set loaded");
     }
 }
@@ -230,16 +184,7 @@ static bool StartNetGame(void)
     ::game::CGameSettings::Current() = settings ? new (settings) CGameSettings : NULL;
     int localPlayerCreator = 0;
 
-    /* CFile f; (inlined constructor) */
     CFile f;
-    char     alloc = 0;
-    f.vptr        = VTBL_IFile_base;
-    f.name.Init("test");
-    MSVCP60_CtorAlloc(&f.delimiters, &alloc);
-    f.msvcFile = 0;
-    f.vptr    = VTBL_CFile;
-    f.isTextMode = 1;
-    MSVCP60_Assign(&f.delimiters, " /\n\r\t", 5);
 
     MsvcString fileName;
     fileName.Init("netgame.ini");
@@ -280,11 +225,6 @@ static bool StartNetGame(void)
         ::game::CGameStateHandler::StateListChanged() = 1;
     }
 
-    /* ~CFile() */
-    f.vptr = VTBL_CFile;
-    S4R_CFile_Close(&f, FILE_H, 0);
-    f.delimiters.Free();
-    f.name.Free();
     return started;
 }
 

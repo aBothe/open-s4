@@ -5,9 +5,9 @@
  *   0x58A8C0 (cdecl, two arguments: the file name, the out size; ret 0; returns the buffer). Reads a whole file through
  *   io::CFileEx and returns it in a new block (operator new 0x5B0242 of size + 1 bytes, its last byte 0). The callers are the
  *   XML and data loaders of game/info, game/roles and game/simulation, which parse the block and free it.
- *   Boundary: the CFileEx members (Construct, GetSize, Read, Close), FileEx_Destruct and operator new are called as they are.
+ *   Boundary: the CFileEx members (constructor, GetSize, Read, Close) and operator new are called as they are.
  *   The unwind of the original: a throw after the open destroys the file, not the block (the block is not freed).
- *   Differences: the destructor's Close and CFile Close take the strings of FileEx_Destruct (BaseLib's full paths), not the
+ *   Differences: the destructor's Close and CFile Close take the strings of the original's destructor (BaseLib's full paths), not the
  *   short "Include\\File.h" literals of the original's inlined destructor; these strings only reach a trace. The listing is
  *   the authority for the rest.
  */
@@ -34,13 +34,11 @@ const int kCloseLine      = 0x92;
 } /* namespace */
 
 /* 0x58A8C0 (cdecl, two arguments: the file name, the out size; ret 0; returns the buffer). The file is opened on a stack
-   CFileEx (the constructor 0x589B20 with mode 6, not mapped, most-derived flag 1). The state of the original: the object
-   is destroyed by the unwind action of the frame once the constructor has returned; the block is not freed on a throw. */
+   CFileEx (the constructor 0x589B20 with mode 6, not mapped; its most-derived flag is not needed). The object is destroyed at
+   the return, and by the unwinding of a throw; the block is not freed on a throw. */
 uint8_t *CC_CDECL S4R_ReadWholeFile(const char *fileName, uint32_t *outSize)
 {
-    io::CFileEx file;
-    file.Construct(fileName, kOpenMode, false, 1);
-    msvc6::UnwindGuard fileOnThrow([&file] { FileEx_Destruct(&file); });
+    io::CFileEx file(fileName, kOpenMode, false);
 
     *outSize                 = static_cast<uint32_t>(S4R_CFileEx_GetSize(&file));
     uint8_t *const buffer    = static_cast<uint8_t *>(msvc6::OperatorNew(*outSize + 1));
@@ -48,7 +46,5 @@ uint8_t *CC_CDECL S4R_ReadWholeFile(const char *fileName, uint32_t *outSize)
     buffer[*outSize] = 0;
     S4R_CFileEx_Close(FileEx_Base(&file), kFileExSourceFile, kCloseLine);
 
-    fileOnThrow.Dismiss();
-    FileEx_Destruct(&file);
     return buffer;
 }

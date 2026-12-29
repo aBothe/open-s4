@@ -151,12 +151,10 @@ void CExtraCD::LoadGuiSet(const char *guiSetFile)
         m_guiSet = NULL;
     }
     CFileEx f;
-    FileEx_Construct(&f);
     S4R_CFileEx_OpenC(FileEx_Base(&f), guiSetFile, 6, 0, FILEEX_H, 0x5C);
     m_guiSet = game_new(S4R_CFileEx_GetSize(&f));
     S4R_CFileEx_Read(FileEx_Base(&f), m_guiSet, 1, S4R_CFileEx_GetSize(&f), FILEEX_H, 0x6E);
     S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
-    FileEx_Destruct(&f);
 }
 
 void CC_THISCALL S4R_ExtraCD_LoadGuiSet(addons::CExtraCD *self, const char *guiSetFile) { self->LoadGuiSet(guiSetFile); }

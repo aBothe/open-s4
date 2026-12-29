@@ -88,10 +88,8 @@ bool S4R_ReadScriptText(const char *name, char **buf, unsigned *size)
     *buf = NULL;
     *size = 0;
     io::CFileEx f;
-    FileEx_Construct(&f);
     bool ok = ReadScriptFile(&f, name, buf, size);
     S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
-    FileEx_Destruct(&f);
     if (!ok && *buf) {
         game_delete(*buf);
         *buf = NULL;
@@ -107,12 +105,10 @@ bool CC_THISCALL S4R_LoadScriptFile(SLuaHolder *holder, const char *name)
     holder->Select();
 
     io::CFileEx f;
-    FileEx_Construct(&f);
     char *buf = NULL;
     unsigned size = 0;
     bool ok = ReadScriptFile(&f, name, &buf, &size);
     S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
-    FileEx_Destruct(&f);
 
     if (buf) {
         if (ok)
