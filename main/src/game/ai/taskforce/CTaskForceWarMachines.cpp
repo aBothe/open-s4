@@ -43,10 +43,6 @@ bool CTaskForceWarMachines::IsAddEntityOk(uint32_t entity) {
 
 /* 0x515300 (thiscall, ret 4): the shared destructor body of the task-force scalar destructors (0x50CB70), on this object;
    the original wrapper does the same: the body, then the free when flags & 1. */
-CTaskForceWarMachines *CTaskForceWarMachines::ScalarDtor(uint32_t flags) {
-    S4R_CAITaskForceEx_ScalarDtor(this, flags);
-    return this;
-}
 
 /* 0x517830 (thiscall, ret 0), vtable slot 10. Verified by reading the disassembly against the case table (0x517934 and
    0x517920): states 0x00 and 0x64 return; 0x65 returns when there is no child or the member value is at least 0x40 (signed),
@@ -54,7 +50,7 @@ CTaskForceWarMachines *CTaskForceWarMachines::ScalarDtor(uint32_t flags) {
    0x67 with target[0] == position50 calls 0x517720(1) and the queue clear, then subState = resumeSubState; otherwise the queue pops,
    and while target[0] is empty, 0x5177D0 and the route run; a target left at any point ends the function with 0x517720(0);
    an empty queue after the route moves subState = resumeSubState. Every other state, and the states above 0x67, take the default. */
-void CTaskForceWarMachines::RunStates() {
+void CTaskForceWarMachines::StepState() {
     stateCountdown = 8;
     for (int step = 0; step < 10; ++step) {
         switch (subState) {
@@ -65,7 +61,7 @@ void CTaskForceWarMachines::RunStates() {
             if (childHead == nullptr) {
                 return;
             }
-            const uint32_t value = game::ai::taskforce::CAITaskForceSquad::MemberValue(childHead->id);
+            const uint32_t value = game::ai::taskforce::CAITaskForceEx::MemberValue(childHead->id);
             if (static_cast<int32_t>(value) >= 0x40) {
                 return;
             }
@@ -121,15 +117,15 @@ bool CC_THISCALL S4R_CTaskForceWarMachines_IsAddEntityOk_5176D0(game::ai::taskfo
     return r;
 }
 
-game::ai::taskforce::CTaskForceWarMachines *CC_THISCALL S4R_CTaskForceWarMachines_ScalarDtor_515300(game::ai::taskforce::CTaskForceWarMachines *self, uint32_t flags) {
-    game::ai::taskforce::CTaskForceWarMachines *r = self->ScalarDtor(flags);
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CTaskForceWarMachines_ScalarDtor_515300(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
+    game::ai::taskforce::CAITaskForce *r = self->ScalarDtor(flags);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
     return r;
 }
 
 void CC_THISCALL S4R_CTaskForceWarMachines_RunStates_517830(game::ai::taskforce::CTaskForceWarMachines *self) {
-    self->RunStates();
+    self->StepState();
     /* not a tail call: keeps the ret 0 of this slot visible to tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
 }

@@ -1,27 +1,29 @@
 /* game/ai/taskforce/CAITaskForceReservoir.hpp - CAITaskForceReservoir (vtable 0x5F6958), a task force of the reservoir kind,
    namespace game::ai::taskforce, derived from CAITaskForce.
-   Rebuilt here (disassembly): slot 4 (0x50CAF0, Unused: returns -1, stdcall with one argument, ret 4). It uses no fields, so
-   it is a static member.
-   The other slots are rebuilt in the base and derived task-force code (CAITaskForce.cpp): slot 0 (0x514A90) and slot 1
-   (0x514B70) are the base load and save, slot 2 (0x50CB30) the derived scalar destructor, slot 3 (0x514750) the base
-   Delete, slot 5 (0x5147B0) the base AddChild, and slot 10 (0x50CB20) an empty function. */
+   The vtable's slots: 0 and 1 the base load and save, 2 the base scalar deleting destructor (0x50CB30), 3 the base Delete, 4 the
+   base KindCount (0x50CAF0, always -1), 5 the base AddChild, and 10 StepState (0x50CB20), which is empty here. */
 #ifndef S4R_CAITASKFORCERESERVOIR_HPP
 #define S4R_CAITASKFORCERESERVOIR_HPP
 
 #include "msvc6.h"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForceReservoir ((const void *)0x005F6958u)
+class CAITaskForceReservoir : public CAITaskForce {
+public:
+    CAITaskForceReservoir() {}
 
-struct CAITaskForceReservoir {
-    /* 0x50CAF0 (slot 4, stdcall, one argument; ret 4): always -1 */
-    static int32_t Unused(void *arg);
+    /* slot 10 (0x50CB20, thiscall, ret 0): empty; the reservoir has no state to run */
+    void StepState() override;
 };
 
-}
+static_assert(sizeof(CAITaskForceReservoir) == 0x50, "CAITaskForceReservoir adds no fields");
 
-/* hook entry point (CAITaskForceReservoir.cpp): the calling convention of the original */
-int32_t CC_STDCALL S4R_CAITaskForceReservoir_Slot4_50CAF0(void *arg);
+} /* namespace game::ai::taskforce */
+
+/* hook entry points (CAITaskForceReservoir.cpp, CAITaskForce.cpp) */
+int32_t CC_STDCALL S4R_CAITaskForceReservoir_Slot4_50CAF0(void *arg); /* 0x50CAF0 (slot 4, stdcall, ret 4): always -1 */
+void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::taskforce::CAITaskForceReservoir *self); /* 0x50CB20 (slot 10, ret 0) */
 
 #endif

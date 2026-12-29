@@ -170,9 +170,7 @@ void CAIDarkTribePlayerAI::NotifyCellItems(uint32_t x, uint32_t y, uint8_t flag)
         S4R_AIObjectTable_PostPlaceEvent(id, x, y, 1u);
         if (flag != 0)
             game::ai::FlaggedObjectStep(id);
-        void *const force = base + kForce124;
-        void **const vtable = *reinterpret_cast<void ***>(force);
-        reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(vtable[6])(force, node);
+        reinterpret_cast<taskforce::CAITaskForce *>(base + kForce124)->RemoveChild(node);
         node = next;
     }
 }
@@ -195,9 +193,7 @@ void CAIDarkTribePlayerAI::DispatchListNodes()
         if (S4R_CAIPlayerAI_ContainsSectorNumber(reinterpret_cast<game::ai::players::CAIPlayerAI *>(this), sector)) {
             reinterpret_cast<game::ai::players::CAIPlayerAI *>(this)->NotifySector(id, kind, sector);
         } else {
-            void *const force = base + kForce23C;
-            void **const vtable = *reinterpret_cast<void ***>(force);
-            reinterpret_cast<void(CC_THISCALL *)(void *, void *, uint32_t)>(vtable[5])(force, node, 0u);
+            reinterpret_cast<taskforce::CAITaskForce *>(base + kForce23C)->AddChild(node, 0u);
         }
         node = next;
     }

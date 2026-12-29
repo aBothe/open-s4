@@ -60,6 +60,7 @@
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceReservoir.hpp"
 #include "game/ai/agents/CAIAgentEvalDefence.hpp"
 #include "game/ai/agents/CAIAgentIntruderCombat.hpp"
 #include "game/ai/agents/CAIAgentSquads.hpp"
@@ -130,9 +131,9 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
     /* seven task forces; the player index is read from the secondary base for each one */
     static const uint32_t kForces[7] = {kPart8C4, kPart914, kPart964, kPart9B4, kPartA04, kPartA54, kPartAA4};
     for (uint32_t i = 0; i < 7; ++i) {
-        reinterpret_cast<taskforce::CAITaskForce *>(base + kForces[i])->Construct(
+        taskforce::CAITaskForce *const force = ::new (static_cast<void *>(base + kForces[i])) taskforce::CAITaskForceReservoir();
+        force->Construct(
             *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC), 1, 1, 0x80000000u);
-        *reinterpret_cast<uint32_t *>(base + kForces[i]) = 0x005F6958u;
     }
 
     /* the agents: each is built by its class's constructor (the name of the original; the owner is zeroed there) */
@@ -213,7 +214,10 @@ void CAINormalSectorAI::Load(io::stream::CMemStream &stream)
     char *base = reinterpret_cast<char *>(this);
     for (uint32_t off : kGroup1) {
         void *part = base + off;
-        VtableSlot<PartStreamFn>(part, 0x00)(part, &stream);
+        if (off >= kPart8C4)
+            static_cast<taskforce::CAITaskForce *>(part)->Load(stream);
+        else
+            VtableSlot<PartStreamFn>(part, 0x00)(part, &stream);
     }
     for (uint32_t off : kGroup2) {
         void *part = base + off;
@@ -235,7 +239,10 @@ void CAINormalSectorAI::Save(io::stream::CMemStream &stream)
     char *base = reinterpret_cast<char *>(this);
     for (uint32_t off : kGroup1) {
         void *part = base + off;
-        VtableSlot<PartStreamFn>(part, 0x04)(part, &stream);
+        if (off >= kPart8C4)
+            static_cast<taskforce::CAITaskForce *>(part)->Save(stream);
+        else
+            VtableSlot<PartStreamFn>(part, 0x04)(part, &stream);
     }
     for (uint32_t off : kGroup2) {
         void *part = base + off;
@@ -555,7 +562,7 @@ int32_t CAINormalSectorAI::ChooseMissionTarget(taskforce::CAITaskForce &entry)
 {
     if (entry.childCount == 0)
         return 0;
-    if (((int32_t (CC_THISCALL *)(void *, uint32_t))VFUNC(&entry, 4))(&entry, 2u) < 1)
+    if (entry.KindCount(2u) < 1)
         return 0;
 
     uint32_t x = 0;

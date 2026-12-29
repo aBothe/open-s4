@@ -2,24 +2,31 @@
  * @file CAITaskForcePriestsMaya.cpp
  * @brief CAITaskForcePriestsMaya (namespace game::ai::taskforce): the maya priest task force
  * @details
- *   ScalarDtor (0x516CC0, vtable 0x5F78BC slot 2) runs the shared body (CAITaskForceEx::ScalarDtor, 0x50CB70).
- *   A subclass of CAITaskForcePriests; its vtable differs only in slot 2.
+ *   Pick (slot 12) is S4R_CAITaskForceDerived_Pick_517380 and Search (slot 13) is the family's RandomSpot (0x517490). The scalar deleting destructor
+ *   (0x516CC0, slot 2) is the base's (CAITaskForce::ScalarDtor).
  */
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForcePriestsMaya.hpp"
-#include "game/ai/taskforce/CAITaskForceEx.hpp"
+#include "game/ai/taskforce/CAITaskForceDerived.hpp"
 
 namespace game::ai::taskforce {
 
-/* 0x516CC0 (thiscall, ret 4), vtable slot 2: the shared task-force destructor body (CAITaskForceEx), frees the object when flags & 1. */
-CAITaskForcePriestsMaya *CAITaskForcePriestsMaya::ScalarDtor(uint32_t flags) {
-    return static_cast<CAITaskForcePriestsMaya *>(S4R_CAITaskForceEx_ScalarDtor(this, flags));
+/* the candidate roll of the family: the stdcall body at S4R_CAITaskForceDerived_Pick_517380 (the flags and the counts are passed on) */
+int32_t CAITaskForcePriestsMaya::Pick(const CAINearbyCounts &counts, uint32_t flags)
+{
+    return S4R_CAITaskForceDerived_Pick_517380(counts, flags);
+}
+
+/* the search of the family: RandomSpot at 0x517490 */
+int32_t CAITaskForcePriestsMaya::Search(int32_t type, int32_t startX, int32_t startY, int32_t unusedArg)
+{
+    return RandomSpot(type, startX, startY, unusedArg);
 }
 
 } /* namespace game::ai::taskforce */
 
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForcePriestsMaya_ScalarDtor_516CC0(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
-    game::ai::taskforce::CAITaskForcePriestsMaya *r = reinterpret_cast<game::ai::taskforce::CAITaskForcePriestsMaya *>(self)->ScalarDtor(flags);
+    game::ai::taskforce::CAITaskForce *r = self->ScalarDtor(flags);
     /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
     return r;

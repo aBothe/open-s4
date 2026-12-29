@@ -30,7 +30,7 @@ namespace game::ai::taskforce {
 /* 0x515F40 (thiscall, no arguments, ret 0; returns al): InTargetSector (see the header). The stride of the map is 0x7D8948; the
    packed target is x in the low word and y in the high word. The sector of the target cell and the sector of the squad's first
    member position (FirstMemberPosition writes x then y) are compared. */
-bool CAITaskForceSquad::InTargetSector()
+bool CAITaskForceEx::InTargetSector()
 {
     const int32_t packedTarget = target[0];
     if (packedTarget <= 0)
@@ -57,16 +57,15 @@ bool CAITaskForceSquad::InTargetSector()
 CAITaskForceSquad *CAITaskForceSquad::Construct(uint32_t flagsA, int32_t subtypeIn, uint32_t flagsB)
 {
     CAITaskForce::Construct(flagsA, 2, subtypeIn, flagsB);
-    vtable = VTBL_CAITaskForceSquad;
     for (int32_t &count : kindCount)
         count = 0;
     return this;
 }
 
 /* 0x5164E0 (thiscall, one argument, ret 4): the counter of the kind (kind 2 is +0x60), -1 for another kind */
-int32_t CAITaskForceSquad::KindCount(int32_t kind)
+int32_t CAITaskForceSquad::KindCount(uint32_t kind)
 {
-    uint32_t k = static_cast<uint32_t>(kind) - AI_TF_SQUAD_KIND_FIRST;
+    uint32_t k = kind - AI_TF_SQUAD_KIND_FIRST;
     if (k >= AI_TF_SQUAD_KIND_COUNT)
         return -1;
     return kindCount[k];
@@ -74,7 +73,7 @@ int32_t CAITaskForceSquad::KindCount(int32_t kind)
 
 /* 0x516530 (thiscall, two stack arguments, ret 8): the base add (0x5147B0); a member that was linked (3) raises
    the counter of its kind (the kind is 2..5; another kind is not counted) */
-uint32_t CAITaskForceSquad::AddMember(game::ai::taskforce::CAITaskForceMember *member, uint32_t mode)
+uint32_t CAITaskForceSquad::AddChild(game::ai::taskforce::CAITaskForceMember *member, uint32_t mode)
 {
     uint32_t result = CAITaskForce::AddChild(member, mode);
     if (result == 3) {
@@ -87,9 +86,9 @@ uint32_t CAITaskForceSquad::AddMember(game::ai::taskforce::CAITaskForceMember *m
 }
 
 /* 0x5165B0 (thiscall, one argument, ret 4): the member leaves; its kind's counter goes down when it was removed */
-uint32_t CAITaskForceSquad::RemoveMember(game::ai::taskforce::CAITaskForceMember *member)
+uint32_t CAITaskForceSquad::RemoveChild(game::ai::taskforce::CAITaskForceMember *member)
 {
-    uint32_t result = RemoveChild(member);
+    uint32_t result = CAITaskForce::RemoveChild(member);
     if (result == AI_TF_REMOVE_DONE) {
         uint32_t kind = game::ai::ObjectKindNibble(member->id);
         uint32_t k = kind - AI_TF_SQUAD_KIND_FIRST;
@@ -100,9 +99,9 @@ uint32_t CAITaskForceSquad::RemoveMember(game::ai::taskforce::CAITaskForceMember
 }
 
 /* 0x516630 (thiscall, ret 0): the child list is cleared, then the counters */
-void CAITaskForceSquad::ClearMembers()
+void CAITaskForceSquad::ClearChildren()
 {
-    ClearChildren();
+    CAITaskForce::ClearChildren();
     for (int32_t i = 0; i < AI_TF_SQUAD_KIND_COUNT; ++i)
         kindCount[i] = 0;
 }
@@ -112,7 +111,7 @@ void CAITaskForceSquad::ClearMembers()
 /* vtable slot 11 of a task force (thiscall, one stack argument, ret 4) */
 /* 0x508960 (cdecl, one argument: the member id; ret 0; returns eax): see CAITaskForceSquad.hpp. The cast is the original's
    __RTDynamicCast call (object, 0, IEntity-side type 0x626AD8, target type 0x626D00, 0); the sub-object at +0x54 is not named. */
-uint32_t CAITaskForceSquad::MemberValue(uint32_t memberId)
+uint32_t CAITaskForceEx::MemberValue(uint32_t memberId)
 {
     void *const object = game::simulation::CObjectList::Instance()[memberId];
     void *const cast = msvc6::RTDynamicCast(
@@ -125,17 +124,12 @@ uint32_t CAITaskForceSquad::MemberValue(uint32_t memberId)
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(sub, 13))(sub, 0u);
 }
 
-static void CallSlot11(CAITaskForce *tf, uint32_t value)
-{
-    tf->SetCurrent(static_cast<int32_t>(value));
-}
-
 /* 0x516650 (thiscall, three stack arguments, ret 0xC): the object flags, the slot 11 call with -1, the state reset and a
    dispatch on the kind (0..10; the cases are described in the header) */
-uint8_t CAITaskForceSquad::Assign(uint32_t kind, uint32_t id, uint32_t bits)
+bool CAITaskForceSquad::Assign(uint32_t kind, uint32_t id, uint32_t bits)
 {
     SetObjectFlags(kind, id, bits);
-    CallSlot11(this, 0xFFFFFFFFu);
+    SetCurrent(static_cast<int32_t>(0xFFFFFFFFu));
     subState = 0;
     resumeSubState = 0;
     SetState(1);
@@ -147,7 +141,7 @@ uint8_t CAITaskForceSquad::Assign(uint32_t kind, uint32_t id, uint32_t bits)
         return 1;
     case 1:
         SetFlag2000();
-        CallSlot11(this, id);
+        SetCurrent(static_cast<int32_t>(id));
         subState = 0x66;
         resumeSubState = 0;
         SetState(2);
@@ -198,7 +192,7 @@ uint8_t CAITaskForceSquad::Assign(uint32_t kind, uint32_t id, uint32_t bits)
    is set. When target[0] equals position50, the queue is cleared (0x515C30) and subState = resumeSubState and return. Else the queue
    pops (0x515C40); when 0x515F40 is false and 0x516080 is also false, subState = resumeSubState and return; else 0x516250 and
    stateCountdown 0x20. The walk of 0x516387 (in the 0x68 case) has no effect and is not kept. */
-void CAITaskForceSquad::RunSubState()
+void CAITaskForceEx::RunSubState()
 {
     stateCountdown = AI_TF_RUN_BYTE34_ENTRY;
     switch (subState) {
@@ -279,7 +273,7 @@ void CAITaskForceSquad::StepState()
             SetState(1);
             return;
         }
-        CallSlot11(this, S4R_AIObjectTable_Dword4C_508AB0(objectId));
+        SetCurrent(static_cast<int32_t>(S4R_AIObjectTable_Dword4C_508AB0(objectId)));
         subState = AI_TF_SUB_66;
         resumeSubState = 2;
         RunSubState();
@@ -298,7 +292,7 @@ void CAITaskForceSquad::StepState()
             SetState(1);
             return;
         }
-        CallSlot11(this, S4R_AIObjectTable_Dword4C_508AB0(objectId));
+        SetCurrent(static_cast<int32_t>(S4R_AIObjectTable_Dword4C_508AB0(objectId)));
         subState = AI_TF_SUB_66;
         resumeSubState = 4;
         RunSubState();
@@ -354,7 +348,7 @@ void CAITaskForceSquad::StepState()
 
 /* 0x5179D0 (thiscall, no arguments, ret 0): the tick. subState not 2: RunSubState (0x516260) and return. subState 2: when the state is
  * already AI_TF_STATE_SIX it returns; else the route (0x516080), 0x516150 with 1, SetState(6), then stateCountdown = 0xFA. */
-void CAITaskForceSquad::Tick()
+void CAITaskForceEx::Tick()
 {
     if (subState != AI_TF_SUB_2) {
         RunSubState();
@@ -374,7 +368,7 @@ void CAITaskForceSquad::Tick()
 /* 0x516150 (thiscall, one stack argument (flag), ret 4; the name is a guess; see CAITaskForceSquad.hpp). The walk of the child
  * list posts each member to the next ring cell (cyclic over the 38 offsets at 0x5F8130) whose record low value equals the start
  * cell's value; the start is target[0] (packed, must be positive). The ring index goes on from the found one. */
-void CAITaskForceSquad::PostMemberPlacements(uint32_t flag)
+void CAITaskForceEx::PostMemberPlacements(uint32_t flag)
 {
     CAITaskForceMember *member = childHead;
     if (member == nullptr)
@@ -417,10 +411,13 @@ void CAITaskForceSquad::PostMemberPlacements(uint32_t flag)
 
 uint8_t CC_THISCALL S4R_CAITaskForceSquad_Assign(game::ai::taskforce::CAITaskForceSquad *self, uint32_t kind, uint32_t id, uint32_t bits)
 {
-    return self->Assign(kind, id, bits);
+    const bool r = self->Assign(kind, id, bits);
+    /* not a tail call: keeps the ret 0xC of this slot visible to tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
 }
 
-void CC_THISCALL S4R_CAITaskForceSquad_PostMemberPlacements(game::ai::taskforce::CAITaskForceSquad *self, uint32_t flag)
+void CC_THISCALL S4R_CAITaskForceSquad_PostMemberPlacements(game::ai::taskforce::CAITaskForceEx *self, uint32_t flag)
 {
     self->PostMemberPlacements(flag);
     /* not a tail call: keeps the ret 4 of this function visible to tools/checkrets.py */
@@ -429,63 +426,64 @@ void CC_THISCALL S4R_CAITaskForceSquad_PostMemberPlacements(game::ai::taskforce:
 
 int32_t CC_THISCALL S4R_CAITaskForceSquad_KindCount(game::ai::taskforce::CAITaskForceSquad *self, int32_t kind)
 {
-    return self->KindCount(kind);
+    int32_t result = self->CAITaskForceSquad::KindCount(static_cast<uint32_t>(kind));
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_CAITaskForceSquad_AddMember(game::ai::taskforce::CAITaskForceSquad *self, game::ai::taskforce::CAITaskForceMember *member, uint32_t mode)
 {
-    return self->AddMember(member, mode);
+    uint32_t result = self->CAITaskForceSquad::AddChild(member, mode);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_CAITaskForceSquad_RemoveMember(game::ai::taskforce::CAITaskForceSquad *self, game::ai::taskforce::CAITaskForceMember *member)
 {
-    return self->RemoveMember(member);
+    uint32_t result = self->CAITaskForceSquad::RemoveChild(member);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 void CC_THISCALL S4R_CAITaskForceSquad_ClearMembers(game::ai::taskforce::CAITaskForceSquad *self)
 {
-    self->ClearMembers();
+    self->CAITaskForceSquad::ClearChildren();
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CAITaskForceSquad_StepState(game::ai::taskforce::CAITaskForceSquad *self)
 {
-    self->StepState();
+    self->CAITaskForceSquad::StepState();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x508960: thunk to CAITaskForceSquad::MemberValue (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_CAITaskForceSquad_MemberValue(uint32_t memberId)
 {
-    const uint32_t value = game::ai::taskforce::CAITaskForceSquad::MemberValue(memberId);
+    const uint32_t value = game::ai::taskforce::CAITaskForceEx::MemberValue(memberId);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
     return value;
 }
 
-void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskForceSquad *self)
+void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskForceEx *self)
 {
     self->RunSubState();
 }
 
-/* 0x515F40: thunk to CAITaskForceSquad::InTargetSector (thiscall, no arguments; ret 0) */
-bool CC_THISCALL S4R_CAITaskForceSquad_InTargetSector(game::ai::taskforce::CAITaskForceSquad *self)
+/* 0x515F40: thunk to CAITaskForceEx::InTargetSector (thiscall, no arguments; ret 0) */
+bool CC_THISCALL S4R_CAITaskForceSquad_InTargetSector(game::ai::taskforce::CAITaskForceEx *self)
 {
     const bool inside = self->InTargetSector();
     S4R_NO_TAIL_JUMP();
     return inside;
 }
 
-void CC_THISCALL S4R_CAITaskForceSquad_Tick_5179D0(game::ai::taskforce::CAITaskForceSquad *self)
+void CC_THISCALL S4R_CAITaskForceSquad_Tick_5179D0(game::ai::taskforce::CAITaskForceEx *self)
 {
     self->Tick();
 }
 
-namespace game::ai::taskforce {
 
-/* 0x5164C0 (thiscall, ret 4), vtable slot 2: the shared task-force destructor body (CAITaskForceEx). */
-CAITaskForce *CAITaskForceSquad::ScalarDtor(uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(this, flags);
-}
-
-} /* namespace game::ai::taskforce */
 
 
 /* 0x516480 */
@@ -497,8 +495,7 @@ game::ai::taskforce::CAITaskForceSquad *CC_THISCALL S4R_CAITaskForceSquad_Constr
 }
 
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceSquad_ScalarDtor_5164C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
-    game::ai::taskforce::CAITaskForceSquad *obj = static_cast<game::ai::taskforce::CAITaskForceSquad *>(self);
-    game::ai::taskforce::CAITaskForce *r = obj->ScalarDtor(flags);
+    game::ai::taskforce::CAITaskForce *r = self->ScalarDtor(flags);
     /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
     return r;

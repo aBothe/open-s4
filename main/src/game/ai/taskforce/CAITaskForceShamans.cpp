@@ -27,7 +27,6 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/ai/AIObjectTable.hpp"
-#include "game/ai/taskforce/CAITaskForceSquad.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -36,7 +35,7 @@ using game::simulation::ObjectFlags;
 namespace game::ai::taskforce {
 
 /* Not rebuilt yet, called by address (as TimedRetarget does for its callees). What it does is not analysed:
-   0x516260 (thiscall, ret 0): RunSubState, the state machine of the family (see CAITaskForceSquad). */
+   0x516260 (thiscall, ret 0): RunSubState, the state machine of the family (see CAITaskForceEx). */
 
 /* the original's __RTDynamicCast import (0x5B03B0) and its type descriptors: the object table entry is cast from IEntity to
    IAnimatedEntity */
@@ -178,7 +177,7 @@ void CAITaskForceShamans::StepState() {
     }
     default:
         /* 0x6D, 0x6E and the rest: 0x517BDF calls RunSubState */
-        reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this)->RunSubState();
+        RunSubState();
         return;
     }
 }
@@ -211,17 +210,11 @@ uint8_t CC_CDECL S4R_CAITaskForceShamans_IsShamanGoalStateAtMostZero_5087D0(uint
 
 namespace game::ai::taskforce {
 
-/* 0x515390 (thiscall, ret 4), vtable slot 2: the shared task-force destructor body (CAITaskForceEx). */
-CAITaskForce *CAITaskForceShamans::ScalarDtor(uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(this, flags);
-}
-
 } /* namespace game::ai::taskforce */
 
 
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceShamans_ScalarDtor_515390(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
-    game::ai::taskforce::CAITaskForceShamans *obj = static_cast<game::ai::taskforce::CAITaskForceShamans *>(self);
-    game::ai::taskforce::CAITaskForce *r = obj->ScalarDtor(flags);
+    game::ai::taskforce::CAITaskForce *r = self->ScalarDtor(flags);
     /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
     return r;

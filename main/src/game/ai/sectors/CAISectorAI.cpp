@@ -30,6 +30,7 @@
  * only (slot 0 for Load, slot 1 for Save), the item and the sub-object at +0x5C with the stream (slot 0 for Load, slot 1 for
  * Save).
  */
+#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "s4.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -76,12 +77,11 @@ void CAISectorAI::Load(io::stream::CMemStream &stream)
     for (int32_t i = 0; i < count; ++i) {
         if (static_cast<int32_t>(stream.ReadDword()) >= 0) {
             void *item = this->items[i];
-            VtableSlot<PartStreamFn>(item, 0)(item, &stream);
+            static_cast<game::ai::taskforce::CAITaskForce *>(item)->Load(stream);
         }
     }
 
-    void *sub5C = reinterpret_cast<char *>(this) + 0x5C;
-    VtableSlot<PartStreamFn>(sub5C, 0)(sub5C, &stream);
+    this->group.Load(stream);
 
     stream.ReadIndex(0x20, 0x20);
     stream.Read(&this->word0E8, 0x20);
@@ -106,14 +106,13 @@ void CAISectorAI::Save(io::stream::CMemStream &stream)
         if (item != nullptr) {
             const int32_t field = this->items[i]->childCount;
             stream << (field < 0 ? 0u : static_cast<uint32_t>(field));
-            VtableSlot<PartStreamFn>(item, 4)(item, &stream);
+            static_cast<game::ai::taskforce::CAITaskForce *>(item)->Save(stream);
         } else {
             stream << 0xFFFFFFFFu;
         }
     }
 
-    void *sub5C = reinterpret_cast<char *>(this) + 0x5C;
-    VtableSlot<PartStreamFn>(sub5C, 4)(sub5C, &stream);
+    this->group.Save(stream);
 
     stream << 0x20;
     stream.WriteBytes(&this->word0E8, 0x20);

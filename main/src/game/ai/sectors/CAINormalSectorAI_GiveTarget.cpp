@@ -27,8 +27,7 @@ int32_t CountOfField(const void *owner, uint32_t offset)
 /* the node's virtual slot 4 (thiscall, one argument, ret 4): the key's value. The vtable is read at each call, as the original does. */
 int32_t NodeKey(void *node, uint32_t key)
 {
-    void **const vtable = *reinterpret_cast<void ***>(node);
-    return reinterpret_cast<int32_t (CC_THISCALL *)(void *, uint32_t)>(vtable[4])(node, key);
+    return static_cast<game::ai::taskforce::CAITaskForce *>(node)->KindCount(key);
 }
 
 } /* namespace */

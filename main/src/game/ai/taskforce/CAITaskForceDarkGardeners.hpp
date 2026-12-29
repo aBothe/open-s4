@@ -1,7 +1,6 @@
 /* game/ai/taskforce/CAITaskForceDarkGardeners.hpp - CAITaskForceDarkGardeners (RTTI name; vtable 0x5F76A0): the dark gardener
-   task force, derived from CAITaskForce. Its vtable slot 15 (0x515330, deleting destructor) is its own: it sets the base vtable
-   0x5F6988 (CAITaskForceEx) and runs the base body (CAITaskForce::DtorBody), and frees the object when bit 0 of the flags is set.
-   The other slots come from the base or are hooked elsewhere. The member takes no extra object beyond this. Namespace game::ai::taskforce. */
+   task force, derived from CAITaskForceEx. Its vtable slots: 2 the scalar deleting destructor (0x515360, the base's), 8 Assign
+   (0x517A20, the kind assignment AssignKind), 10 StepState (0x5179D0, the tick of CAITaskForceEx::Tick). Namespace game::ai::taskforce. */
 #ifndef S4R_CAITASKFORCEDARKGARDENERS_HPP
 #define S4R_CAITASKFORCEDARKGARDENERS_HPP
 
@@ -10,22 +9,22 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForceDarkGardeners ((const void *)0x005F76A0u)
-
-/* the vtable of the base the destructor leaves behind (CAITaskForceEx) */
-#define VTBL_CAITaskForceEx_Base ((uint32_t)0x005F6988u)
-
 class CAITaskForceDarkGardeners : public CAITaskForceEx {
 public:
-    /* 0x515330 (vtable slot 15, thiscall, one argument (the flags), ret 4): sets the vtable to 0x5F6988, runs the base body
-       (DtorBody), frees the object when bit 0 of flags is set (game_delete, 0x5AFEF6), and returns this. */
-    CAITaskForce *ScalarDtor(uint32_t flags);
+    CAITaskForceDarkGardeners() {}
+
+    /* slot 8 (0x517A20, thiscall, three stack arguments (kind, id, bits), ret 0xC; returns a bool): the kind assignment (AssignKind) */
+    bool Assign(uint32_t kind, uint32_t id, uint32_t bits) override;
+    /* slot 10 (0x5179D0, thiscall, ret 0): the tick (CAITaskForceEx::Tick) */
+    void StepState() override;
 };
+
+static_assert(sizeof(CAITaskForceDarkGardeners) == 0x60, "CAITaskForceDarkGardeners size");
 
 } /* namespace game::ai::taskforce */
 
-/* hook entry point (CAITaskForceDarkGardeners.cpp) */
+/* hook entry points (CAITaskForceDarkGardeners.cpp) */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceDarkGardeners_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x515330 (thiscall, ret 4) */
-
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceDarkGardeners_ScalarDtor_515360(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x515360 (slot 2, ret 4) */
+
 #endif

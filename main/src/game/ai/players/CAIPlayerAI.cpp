@@ -44,6 +44,7 @@
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
+#include "game/ai/taskforce/CAITaskForceReservoir.hpp"
 #include "game/ai/agents/CAIAgentGlobalSuicideMission.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -103,20 +104,20 @@ void CAIPlayerAI::Load(io::stream::CMemStream &stream)
     const uint32_t version = stream.ReadIndex(1, 2);
     stream.ReadDwordExpect(kTagVersion2);
 
-    const uint32_t partsAtoE[] = { CAIPlayerAI::kPartA, CAIPlayerAI::kPartB, CAIPlayerAI::kPartC,
-                                   CAIPlayerAI::kPartD, CAIPlayerAI::kPartE };
-    for (uint32_t offset : partsAtoE) {
-        void *part = Part(this, offset);
-        VtableSlot<PartStreamFn>(part, 0x00)(part, &stream);
-    }
+    /* part A is the event queue (stdcall); parts B to F and H are task forces */
+    void *partA = Part(this, CAIPlayerAI::kPartA);
+    VtableSlot<PartStreamFn>(partA, 0x00)(partA, &stream);
+    const uint32_t partsBtoE[] = { CAIPlayerAI::kPartB, CAIPlayerAI::kPartC, CAIPlayerAI::kPartD, CAIPlayerAI::kPartE };
+    for (uint32_t offset : partsBtoE)
+        static_cast<game::ai::taskforce::CAITaskForce *>(Part(this, offset))->Load(stream);
 
     if (version >= 2) {
         void *partF = Part(this, CAIPlayerAI::kPartF);
-        VtableSlot<PartStreamFn>(partF, 0x00)(partF, &stream);
+        static_cast<game::ai::taskforce::CAITaskForce *>(partF)->Load(stream);
         void *partG = Part(this, CAIPlayerAI::kPartG);
         static_cast<game::ai::agents::CAIAgent *>(partG)->Load(stream);
         void *partH = Part(this, CAIPlayerAI::kPartH);
-        VtableSlot<PartStreamFn>(partH, 0x00)(partH, &stream);
+        static_cast<game::ai::taskforce::CAITaskForce *>(partH)->Load(stream);
     }
 
     stream.ReadDwordExpect(kTagEnd);
@@ -130,17 +131,17 @@ void CAIPlayerAI::Save(io::stream::CMemStream &stream)
     stream << 2;
     stream.WriteTag(kTagVersion2);
 
-    const uint32_t partsA[] = { CAIPlayerAI::kPartA, CAIPlayerAI::kPartB, CAIPlayerAI::kPartC,
-                                CAIPlayerAI::kPartD, CAIPlayerAI::kPartE, CAIPlayerAI::kPartF };
-    for (uint32_t offset : partsA) {
-        void *part = Part(this, offset);
-        VtableSlot<PartStreamFn>(part, 0x04)(part, &stream);
-    }
+    void *partA = Part(this, CAIPlayerAI::kPartA);
+    VtableSlot<PartStreamFn>(partA, 0x04)(partA, &stream);
+    const uint32_t partsBtoF[] = { CAIPlayerAI::kPartB, CAIPlayerAI::kPartC, CAIPlayerAI::kPartD,
+                                   CAIPlayerAI::kPartE, CAIPlayerAI::kPartF };
+    for (uint32_t offset : partsBtoF)
+        static_cast<game::ai::taskforce::CAITaskForce *>(Part(this, offset))->Save(stream);
 
     void *partG = Part(this, CAIPlayerAI::kPartG);
     static_cast<game::ai::agents::CAIAgent *>(partG)->Save(stream);
     void *partH = Part(this, CAIPlayerAI::kPartH);
-    VtableSlot<PartStreamFn>(partH, 0x04)(partH, &stream);
+    static_cast<game::ai::taskforce::CAITaskForce *>(partH)->Save(stream);
 
     stream.WriteTag(kTagEnd);
 }
@@ -243,7 +244,6 @@ void CAIPlayerAI::DtorBody()
     vptr = 0x005F6930u;
     *reinterpret_cast<uint32_t *>(base + 0x04) = 0x005F6924u;
 
-    *reinterpret_cast<uint32_t *>(base + kDtorPart23C) = 0x005F6988u;
     unwindState = 8;
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart23C)->DtorBody();
     unwindState = 7;
@@ -535,21 +535,24 @@ void CAIPlayerAI::ConstructBase(void *object, int32_t player, uint32_t flag)
     /* the event queue at +0x6C */
     reinterpret_cast<game::ai::CAIEventQueue *>(base + 0x6C)->Construct();
 
-    /* five task forces: CAITaskForce::Construct (player, list 1, subtype 1, 0x80000000), then their vtable 0x5F6958 */
+    /* five reservoir task forces: a placement new of CAITaskForceReservoir (its vptr, 0x5F6958 in the original), then
+       CAITaskForce::Construct (player, list 1, subtype 1, 0x80000000) */
     static const uint32_t kTaskForceOffsets[5] = { 0x84u, 0xD4u, 0x124u, 0x174u, 0x1C4u };
     for (uint32_t offset : kTaskForceOffsets) {
-        game::ai::taskforce::CAITaskForce *const taskForce =
-            reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + offset);
+        game::ai::taskforce::CAITaskForce *const taskForce = ::new (static_cast<void *>(base + offset))
+            game::ai::taskforce::CAITaskForceReservoir();
         taskForce->Construct(static_cast<uint32_t>(player), 1u, 1, 0x80000000u);
-        *reinterpret_cast<uint32_t *>(base + offset) = 0x005F6958u;
     }
 
     /* the global suicide mission agent at +0x214: built by its constructor with the name (the owner is zeroed there) */
     game::ai::agents::CAIAgentGlobalSuicideMission *const suicide =
         ::new (static_cast<void *>(base + 0x214)) game::ai::agents::CAIAgentGlobalSuicideMission("global suicide");
 
-    /* the squad task force of the suicide target at +0x23C: CAITaskForceSquad::Construct (player, subtype 4, flags 0) */
-    reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(base + 0x23C)->Construct(static_cast<uint32_t>(player), 4, 0u);
+    /* the squad task force of the suicide target at +0x23C: a placement new of CAITaskForceSquad (its vptr), then
+       CAITaskForceSquad::Construct (player, subtype 4, flags 0) */
+    game::ai::taskforce::CAITaskForceSquad *const suicideSquad = ::new (static_cast<void *>(base + 0x23C))
+        game::ai::taskforce::CAITaskForceSquad();
+    suicideSquad->Construct(static_cast<uint32_t>(player), 4, 0u);
 
     /* the final vtables of the base body, then the owner of the agent is this object */
     self->vptr = 0x005F6930u;

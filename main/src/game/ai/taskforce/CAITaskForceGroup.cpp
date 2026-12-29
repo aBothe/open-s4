@@ -42,7 +42,7 @@ void CAITaskForceGroup::ClearAll() {
         CAITaskForce *node = lists[type];
         while (node) {
             CAITaskForce *next = node->listNext;
-            node->CallScalarDtor(1);
+            node->ScalarDtor(1);
             node = next;
         }
     }
@@ -135,18 +135,7 @@ void CC_THISCALL S4R_CAITaskForceGroup_RemoveTaskForce(CAITaskForceGroup *self, 
  * The lists are walked from +0x6C, eight of them (the binary does not walk the list at +0x68; see the header).
  * The member index (+0x30) is not a named field yet, so it is read by offset.
  */
-namespace {
-
-typedef void (CC_STDCALL *GroupMemberSaveFn)(void *member, io::stream::CMemStream *stream);
-
-template <typename Fn>
-Fn GroupVtableSlot(void *obj, uint32_t byteOffset)
-{
-    void **vtable = *reinterpret_cast<void ***>(obj);
-    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
-}
-
-} namespace game::ai::taskforce {
+namespace game::ai::taskforce {
 
 /* namespace */
 
@@ -176,8 +165,7 @@ void CAITaskForceGroup::Save(io::stream::CMemStream &stream)
         for (game::ai::taskforce::CAITaskForce *tf = lists[list]; tf; tf = tf->listNext) {
             stream << static_cast<uint32_t>(tf->subtype);
             stream << 0;
-            GroupMemberSaveFn memberSave = GroupVtableSlot<GroupMemberSaveFn>(tf, 0x04);
-            memberSave(tf, &stream);
+            tf->Save(stream);
 
             int32_t partnerIndex = -1;
             game::ai::taskforce::CAITaskForce *partner = tf->partner;
@@ -203,19 +191,7 @@ void CAITaskForceGroup::Save(io::stream::CMemStream &stream)
  * (its vtable slot 0, stdcall (member, stream)), and a dword gives the index of its partner, which is linked when it is
  * an earlier member. Ends with tag 0xA59E0001. The temporary array of members is not freed (the binary does not free it).
  */
-namespace {
-
-
-typedef void (CC_STDCALL *GroupMemberLoadFn)(void *member, io::stream::CMemStream *stream);
-
-template <typename Fn>
-Fn GroupLoadSlot(void *obj, uint32_t byteOffset)
-{
-    void **vtable = *reinterpret_cast<void ***>(obj);
-    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
-}
-
-} namespace game::ai::taskforce {
+namespace game::ai::taskforce {
 
 /* namespace */
 
@@ -236,8 +212,7 @@ void CAITaskForceGroup::Load(io::stream::CMemStream &stream)
             stream.ReadDword(); /* read, not used */
             game::ai::taskforce::CAITaskForce *tf = static_cast<game::ai::taskforce::CAITaskForce *>(CreateTaskForce(type));
             members[i] = tf;
-            GroupMemberLoadFn memberLoad = GroupLoadSlot<GroupMemberLoadFn>(tf, 0x00);
-            memberLoad(tf, &stream);
+            tf->Load(stream);
 
             int32_t partnerIndex = static_cast<int32_t>(stream.ReadDword());
             if (partnerIndex >= 0 && partnerIndex < i) {

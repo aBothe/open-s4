@@ -26,7 +26,7 @@ namespace game::ai::taskforce {
    words at +0x4C and +0x4E, then the object manager (0x470C70). */
 
 /* 0x517E20 (vtable slot 8, thiscall, three stack arguments, ret 0xC; returns a bool): the manakopter kind assignment. */
-uint8_t CAITaskForceManakopters::AssignKindManakopters(uint32_t kind, uint32_t id, uint32_t bits) {
+bool CAITaskForceManakopters::Assign(uint32_t kind, uint32_t id, uint32_t bits) {
     SetObjectFlags(kind, id, bits);
     SetCurrent(-1);
     subState = 0;
@@ -130,7 +130,7 @@ bool CAITaskForceManakopters::IsReadyOf(uint32_t id) {
 } /* namespace game::ai::taskforce */
 
 uint8_t CC_THISCALL S4R_CAITaskForceManakopters_AssignKind_517E20(game::ai::taskforce::CAITaskForceManakopters *self, uint32_t kind, uint32_t id, uint32_t bits) {
-    uint8_t r = self->AssignKindManakopters(kind, id, bits);
+    const bool r = self->Assign(kind, id, bits);
     /* not a tail call: a jump at the end would hide this slot's ret 0xC from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
     return r;
@@ -160,17 +160,11 @@ uint8_t CC_CDECL S4R_CAITaskForceManakopters_IsReadyOf_508780(uint32_t id) {
 
 namespace game::ai::taskforce {
 
-/* 0x5153C0 (thiscall, ret 4), vtable slot 2: the shared task-force destructor body (CAITaskForceEx). */
-CAITaskForce *CAITaskForceManakopters::ScalarDtor(uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(this, flags);
-}
-
 } /* namespace game::ai::taskforce */
 
 
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceManakopters_ScalarDtor_5153C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
-    game::ai::taskforce::CAITaskForceManakopters *obj = static_cast<game::ai::taskforce::CAITaskForceManakopters *>(self);
-    game::ai::taskforce::CAITaskForce *r = obj->ScalarDtor(flags);
+    game::ai::taskforce::CAITaskForce *r = self->ScalarDtor(flags);
     /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
     return r;

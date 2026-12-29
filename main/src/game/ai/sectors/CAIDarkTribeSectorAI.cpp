@@ -49,6 +49,7 @@
 #include "game/ai/darktribe/CAIAgentDarkTribeManakopterHalls.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceReservoir.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAIEventQueue.hpp"
@@ -286,9 +287,10 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t i
 
     /* five task forces; the player index is read from the secondary base for each one */
     auto force = [base, secondary](uint32_t offset) {
-        reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + offset)->Construct(
+        game::ai::taskforce::CAITaskForce *const force = ::new (static_cast<void *>(base + offset))
+            game::ai::taskforce::CAITaskForceReservoir();
+        force->Construct(
             *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC), 1, 1, 0x80000000u);
-        *reinterpret_cast<uint32_t *>(base + offset) = 0x005F6958u;
     };
     force(kPart26C);
     force(kPart2BC);

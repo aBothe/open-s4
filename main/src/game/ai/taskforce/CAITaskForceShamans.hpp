@@ -12,12 +12,14 @@
 
 namespace game::ai::taskforce {
 
-#define VTBL_CAITaskForceShamans ((const void *)0x005F766Cu)
-
 class CAITaskForceShamans : public CAITaskForceEx {
 public:
+    CAITaskForceShamans() {}
+
+    /* slot 8 (0x517C10): the kind table assignment */
+    bool Assign(uint32_t kind, uint32_t id, uint32_t bits) override { return AssignKindTable(kind, id, bits); }
     /* 0x517AB0 (vtable slot 10, thiscall, no arguments, ret 0): stateCountdown = 8, then subState selects a step (see the .cpp). */
-    void StepState();
+    void StepState() override;
 
     /* 0x5086A0 (cdecl, (id, data0), ret 0): sends the event 0x1C (data0) to the object of the id, when it is an animated entity */
     static void SendEvent1C(uint32_t id, int32_t data0);
@@ -27,10 +29,9 @@ public:
     /* 0x5087D0 (cdecl, (id), returns a bool): the object of the id is a settler of type 0x36 whose shaman role's goalState is at most 0 */
     static bool IsShamanGoalStateAtMostZero(uint32_t id);
 
-    /* slot 2 (thiscall, one stack argument (the flags), ret 4): the scalar deleting destructor. It stores the CAITaskForceEx
-       vtable, runs the base body (CAITaskForce::DtorBody) and frees the object when bit 0 of the flags is set. */
-    CAITaskForce *ScalarDtor(uint32_t flags);
 };
+
+static_assert(sizeof(CAITaskForceShamans) == 0x60, "CAITaskForceShamans size");
 
 } /* namespace game::ai::taskforce */
 

@@ -35,8 +35,7 @@ namespace {
 /* the virtual slot 8 of a task force (the order): called through the vtable, thiscall, three arguments (ret 0xC), as the original */
 uint32_t CallOrderSlot(game::ai::taskforce::CAITaskForce *node, uint32_t a, uint32_t b, uint32_t c)
 {
-    void **const vtable = *reinterpret_cast<void ***>(node);
-    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(vtable[8])(node, a, b, c);
+    return static_cast<uint32_t>(node->Assign(a, b, c));
 }
 
 /* the child count above which a partner sheds its excess members (0x7D2828; the name is a guess from its use) */

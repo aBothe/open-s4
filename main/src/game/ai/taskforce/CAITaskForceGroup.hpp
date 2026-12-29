@@ -28,8 +28,10 @@ constexpr int kTaskForceSubtypeCount = 14;
 class CAITaskForceGroup {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
-    virtual void CC_STDCALL Load(io::stream::CMemStream &stream);                                             /* 0x514DE0 (slot 0, ret 8) */
-    virtual void CC_STDCALL Save(io::stream::CMemStream &stream);                                             /* 0x514ED0 (slot 1, ret 8) */
+    /* slot 0 (0x514DE0, stdcall in the original, ret 8): the load */
+    virtual void Load(io::stream::CMemStream &stream);
+    /* slot 1 (0x514ED0, stdcall in the original, ret 8): the save */
+    virtual void Save(io::stream::CMemStream &stream);
 
     uint32_t arg;                                        /* +0x04: the constructor's argument (passed to the factory 0x515060) */
     int32_t count = 0;                                       /* +0x08: all task forces in the lists */
@@ -40,7 +42,7 @@ public:
     /* 0x514C90 (thiscall, one argument, ret 4): the constructor; the argument is kept at +0x04, the counts and lists start at zero */
     CAITaskForceGroup(uint32_t argument);
     /* 0x514CC0 (thiscall, ret 0): the destructor: clears the lists */
-    ~CAITaskForceGroup();
+    virtual ~CAITaskForceGroup();
     /* in-place construction and destruction of the owner's member (CAISectorAI, not converted yet) */
     CAITaskForceGroup *Construct(uint32_t argument);
     void DtorBody();
