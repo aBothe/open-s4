@@ -29,6 +29,7 @@
  * file function throws) is not reproduced: an exception passes through these
  * frames to the caller's handler, and only the temporary strings leak.
  */
+#include "util/BuildInfo.hpp"
 #include "game/info/CInstallationInfo.hpp"
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
@@ -60,14 +61,6 @@
 #include "config/CConfigManager.hpp"
 #include "addons/SStartScreens.hpp"
 #include "game/SErrorDialogText.hpp"
-/* the commit of this build (tools\gen_build_info.ps1); the fallback is for checks without the build's include path */
-#if __has_include("BuildInfo.generated.hpp")
-#include "BuildInfo.generated.hpp"
-#else
-#define S4R_COMMIT_HASH      "unknown"
-#define S4R_COMMIT_DATE      ""
-#define S4R_COMMIT_TIMESTAMP ""
-#endif
 
 using ::game::states::menus::CStateMainMenu;
 #include "game/states/CStateEndStatistic.hpp"
@@ -746,8 +739,8 @@ void CC_CDECL S4R_BuildMainScreen()
     /* not in the original: "S4Rebuild" and the commit of this build behind the game's version */
     char version[64];
     wsprintfA(version, " V%d.%02d.%d S4Rebuild %s %s", util::SAppGlobals::VersionMajor(), util::SAppGlobals::VersionMinor(),
-              util::SAppGlobals::VersionBuild(), S4R_COMMIT_HASH, S4R_COMMIT_DATE);
-    S4R_Log("  S4Rebuild commit %s of %s", S4R_COMMIT_HASH, S4R_COMMIT_TIMESTAMP);
+              util::SAppGlobals::VersionBuild(), util::BuildInfo::CommitHash(), util::BuildInfo::CommitDate());
+    S4R_Log("  S4Rebuild commit %s of %s", util::BuildInfo::CommitHash(), util::BuildInfo::CommitTimestamp());
     /* the box of the original only fits the game's version: widen it to the left, its right edge stays (not found when
      * the original GUI engine runs: the text is then cut off) */
     constexpr uint16_t kVersionWidth = 300;
