@@ -21,11 +21,6 @@ SOURCES = os.path.join(HERE, "..", "main", "src")
 
 # functions not rebuilt that the tests reach, read one by one; an entry is only written while a log shows it reached
 REASONS = {
-    "MSVC6 std::map/_Tree instance, called by address": "409380",
-    "MSVCP60 strstreambuf constructor emitted into the exe": "455060",
-    "MSVC6 std::list copy instance": "4580D0 458270",
-    "MSVC6 std::vector::insert instance (its port was not verified)": "471430",
-    "MSVC6 std::map<std::string> instance of the configuration manager": "4583F0",
 }
 
 pe = pefile.PE(sys.argv[1])
@@ -58,13 +53,9 @@ if len(sys.argv) == 2:
             if not reason.startswith(("static initializer", "MSVC6 C runtime")):
                 entries[int(address, 16)] = reason
 for address in starts:
-    # Import thunks are not allowed: the pointers to them are redirected (startup/ImportThunkPointers.cpp). The
-    # exceptions are operator new, operator delete and free, which the STL instances still original call directly.
+    # Import thunks are not allowed: the pointers to them are redirected (startup/ImportThunkPointers.cpp).
     if image[address - base : address - base + 2] == b"\xff\x25":
-        if address in (0x5AFEF0, 0x5B0242, 0x5B062E):
-            entries[address] = "import thunk called by original STL instances"
-        else:
-            entries.pop(address, None)
+        entries.pop(address, None)
 for address in hooks:
     entries.pop(address, None)
 

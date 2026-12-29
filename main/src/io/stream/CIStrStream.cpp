@@ -1,8 +1,8 @@
 /*
  * CIStrStream.cpp - the std::istrstream wrapper of io/stream/CIStrStream.hpp. The calls and their order are those the
- * original's settler loader (0x454DD0) inlines. The strstreambuf constructor 0x455060 is library code emitted into
- * S4_Main and is called there.
+ * original's settler loader (0x454DD0) inlines. The strstreambuf constructor 0x455060 is io::stream::StrStreamBuf.
  */
+#include "io/stream/StrStreamBuf.hpp"
 #include "s4.h"
 #include "io/stream/CIStrStream.hpp"
 #include "msvc6_msvcp.h"
@@ -37,8 +37,6 @@ void SetVtable(void *object, uint32_t vftable)
 const uint32_t ISTRSTREAM_VBTABLE = 0x005C91A4u;
 const uint32_t ISTRSTREAM_VFTABLE = 0x005C91A0u;
 
-using StrStreamBufCtorFn = void *(CC_THISCALL *)(void *self, const char *text, int count);
-
 }
 
 uint32_t CIStrStream::Construct(const char *text)
@@ -47,7 +45,7 @@ uint32_t CIStrStream::Construct(const char *text)
     msvcp_ios_base_ctor(raw + OFF_VBASE);
     *reinterpret_cast<void **>(raw + OFF_VBASE) = msvcp_basic_ios_vftable;
     msvcp_istream_ctor(raw, raw + OFF_STREAMBUF, false, 0);
-    reinterpret_cast<StrStreamBufCtorFn>(0x00455060u)(raw + OFF_STREAMBUF, text, 0);
+    StrStreamBuf::Construct(raw + OFF_STREAMBUF, text, 0);
     IosBase &ios = VBase(raw);
     SetVtable(&ios, ISTRSTREAM_VFTABLE);
     const uint32_t old = ios.exceptMask;

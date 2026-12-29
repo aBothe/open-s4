@@ -2,7 +2,9 @@
  * RegisterClass (0x408770; cdecl: the address of the class's id variable, the factory that reads an object from a stream,
  * and the id, 0 for the next free one) adds one class to the registry. A flag keeps it to the first run.
  * RegisterClass: the insert-or-overwrite of the registry map, the lower-bound walk inlined as in the original; the tree's
- * _Insert (0x409380) is library code and stays a call, its _Decrement is msvc6::TreeDecrementNode. */
+ * _Insert (0x409380) and its
+ * _Decrement are those of msvc6_tree.h and msvc6_map.h. */
+#include "msvc6_tree.h"
 #include "msvc6.h"
 #include "game/persistence/CPersistenceRegistry.hpp"
 
@@ -63,20 +65,36 @@ struct RegistryEntry {
     void    *factory;
 };
 
-/* _Tree::_Insert (0x409380; thiscall on the tree; four stack arguments: the result (the new node is written to it), the
-   node where the walk ended, its parent, the entry; ret 0x10). The original pushes a fifth argument, a bool pointer: the
-   caller's pair copy (0x409360, ret 8) reads it after the call as the pair's flag. The callee never reads it, and the flag
-   is not needed by Register, so it is not passed here. */
-using RegistryInsertFn = PersistenceRegistryNode **(CC_THISCALL *)(msvc6::Tree<PersistenceRegistryNode> *, PersistenceRegistryNode **,
-                                                                   PersistenceRegistryNode *, PersistenceRegistryNode *,
-                                                                   const RegistryEntry *);
+/* the policy of msvc6_tree.h for the registry map: the nil node is at 0x6829F8, the colour follows the node */
+struct RegistryMap {
+    /* PersistenceRegistryNode with the colour; its links typed as the tree code walks them */
+    struct Node {
+        Node                              *left, *parent, *right;
+        uint32_t                           classId;
+        game::persistence::PersistenceFactory factory;
+        int                                color; /* +0x14: 1 black, 0 red */
+    };
+    using Value = RegistryEntry;
 
+    static Node *Nil() { return GAME_VAR(Node *, 0x006829F8u); }
+    static int &Color(Node *node) { return node->color; }
+    static bool Less(const Value &value, const Node *node) { return value.classId < node->classId; }
+    static void Construct(Node *node, const Value &value)
+    {
+        node->classId = value.classId;
+        node->factory = reinterpret_cast<game::persistence::PersistenceFactory>(value.factory);
+    }
+};
+static_assert(sizeof(RegistryMap::Node) == 0x18, "a registry node is 0x18 bytes");
+
+/* _Tree::_Insert (0x409380) */
 PersistenceRegistryNode *InsertNode(msvc6::Tree<PersistenceRegistryNode> &tree, PersistenceRegistryNode *where,
                                     PersistenceRegistryNode *parent, const RegistryEntry &entry)
 {
-    PersistenceRegistryNode *inserted = nullptr;
-    reinterpret_cast<RegistryInsertFn>(0x00409380u)(&tree, &inserted, where, parent, &entry);
-    return inserted;
+    static_assert(offsetof(RegistryMap::Node, classId) == offsetof(PersistenceRegistryNode, classId), "registry node");
+    auto &map = reinterpret_cast<msvc6::Tree<RegistryMap::Node> &>(tree);
+    return reinterpret_cast<PersistenceRegistryNode *>(msvc6::TreeInsertAt<RegistryMap>(
+        map, reinterpret_cast<RegistryMap::Node *>(where), reinterpret_cast<RegistryMap::Node *>(parent), entry));
 }
 
 }

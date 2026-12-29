@@ -58,6 +58,25 @@ template <class T> struct Vector {
         return -1;
     }
 
+    /* operator= as VC6 compiles it: the elements are copied into the buffer when they fit into its size or capacity,
+     * else it is replaced by one of exactly the source's size */
+    Vector &Assign(const Vector &source)
+    {
+        if (this == &source)
+            return *this;
+        const unsigned count = source.Size();
+        if (count > Size() && count > (first ? static_cast<unsigned>(end - first) : 0u)) {
+            if (first != nullptr)
+                game_delete(first);
+            first = util::NewArray<T>(count);
+            end = first + count;
+        }
+        for (unsigned i = 0; i < count; ++i)
+            first[i] = source.first[i];
+        last = first + count;
+        return *this;
+    }
+
     /* the usual push_back: insert one element at the end */
     void PushBack(const T &value) { InsertN(last, 1, &value); }
 

@@ -25,17 +25,17 @@ instruction or a data word of the DLL holds (the hook table and the wipe tables 
 header). `--list <category>` prints the addresses with their source files, `--check` fails when a figure is above
 `tools/independence_baseline.json`, `--update` lowers the baseline. Each step runs `--update` and records its figures here.
 
-| Figure | step 0 | step 1 | step 2 so far |
+| Figure | step 0 | step 1 | step 2 |
 |---|---|---|---|
-| code addresses | 4602 | 729 | 687 |
+| code addresses | 4602 | 729 | 678 |
 | vtable addresses | 351 | 351 | 351 |
-| data addresses written | 4294 | 3784 | 3784 |
-| data addresses only read | 445 | 442 | 442 |
-| data addresses only passed around | 1165 | 1162 | 1162 |
+| data addresses written | 4294 | 3784 | 3776 |
+| data addresses only read | 445 | 442 | 440 |
+| data addresses only passed around | 1165 | 1162 | 1152 |
 | constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 |
 | import slots | 410 | 410 | 408 |
-| addresses the sources write as literals | 5413 | 5413 | 5368 |
-| wipe allow list | 6949 functions | 2073 functions | 149 functions |
+| addresses the sources write as literals | 5413 | 5413 | 5359 |
+| wipe allow list | 6949 functions | 2073 functions | 140 functions (none of the exe) |
 
 The figures also count what the exe's static initializers reference for as long as the exe runs them (the step-0 column
 was recounted that way, so it differs from the first measurement). The data figures count every field the compiler folded
@@ -51,7 +51,7 @@ They are gone. The "C runtime" row rose by 3 in step 1: four stubs behind the `_
 
 0. Measure (done).
 1. Start-up: our own initializers and `atexit` destructors (done, below).
-2. Runtime: our own CRT imports and layout-compatible containers, until the exe's wipe allow list is empty.
+2. Runtime: our own CRT imports and layout-compatible containers, until the exe's wipe allow list is empty (done).
 3. Globals into our variables, one whole structure at a time.
 4. Real C++ classes with `virtual` methods, one hierarchy at a time.
 5. Constants in the code; large tables read from the exe file.
@@ -75,7 +75,7 @@ Checked against the original initializers (`S4REBUILD_SKIP` of the hook, which r
   entries whose function is hooked stand at the same positions; the others are matched by count only.
 - Seed traces of roman01 and dark-test are identical.
 
-## Runtime imports (step 2, first part)
+## Runtime imports (step 2)
 
 The DLL imports the MSVCRT and MSVCP60 functions it needs itself (`main/imports/*.def`, `msvc6_imports.h`): `operator
 new` and `delete`, `atexit`, `_ftol`, `_CIpow`, `__RTDynamicCast`, `_CxxThrowException`, `_purecall` and the string
@@ -83,14 +83,19 @@ new` and `delete`, `atexit`, `_ftol`, `_CIpow`, `__RTDynamicCast`, `_CxxThrowExc
 
 The exe's vtables and throw information also point at import thunks. `startup/ImportThunkPointers.cpp` changes every
 such dword of `.rdata` and the initialised `.data` to the imported function, before the wipe. A thunk is told by its
-bytes (`FF 25`) with a slot inside the import address table. Only `operator new`, `operator delete` and `free` are still
-reached, by direct calls from the STL instances that are not ported yet.
+bytes (`FF 25`) with a slot inside the import address table.
 
 ## String maps
 
 The `std::map<std::string, int>` instances of the configuration manager, its sections and the game's enumeration names
 are `msvc6/StringMap.hpp` (over `msvc6_tree.h`). They differ only in the shared nil node of their element type. The maps
 stay at their old addresses in VC6's layout, so the next steps can move them.
+
+## The other library instances
+
+The vector assignments and inserts are those of `msvc6::Vector<T>`, the persistence registry's insert that of
+`msvc6_tree.h`, and the `strstreambuf` constructor is `io::stream::StrStreamBuf`, with a vtable of the DLL's own made of
+MSVCP60's methods. With them no STL or iostream code of the exe runs.
 
 ## Data wipe test (the list of what still reads the exe's data)
 
@@ -123,17 +128,13 @@ passes with it on.
 - `S4REBUILD_WIPE=learn` restores a function on the first hit and logs it; feed those logs to `wipeallow.py`, which names
   any function that has no reason yet.
 
-What still runs original code of the exe (functions on the list):
-
-| Reason | Functions |
-|---|---|
-| MSVC6 STL and iostream instances | 6 |
-| import thunks those call (`operator new`, `operator delete`, `free`) | 3 |
+No function of the exe is on the list: the test routes run no original code of it. The rows left are those of the engine
+DLLs.
 
 Until step 2 the list also held all 1348 functions of the C runtime and unwind area (from `0x5AF000`) and 551 import
 thunks, without evidence that they ran. The list now holds only what the routes reach: a function on a path no test takes
-is wiped without being listed, so a run outside the set can still hit one. `learn` mode finds it. This includes the unwind
-code of the original STL instances, which runs only when one of them throws.
+is wiped without being listed, so a run outside the set can still hit one. `learn` mode finds it. An empty exe list is
+therefore proof for the routes only; `tools/independence.py --list code` shows the addresses the sources still name.
 
 ### The engine DLLs
 

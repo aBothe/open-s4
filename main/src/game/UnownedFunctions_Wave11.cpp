@@ -4,6 +4,7 @@
    listing. */
 #include "game/UnownedFunctions_Wave11.hpp"
 #include "msvc6.h"
+#include "msvc6_ehvec.h"
 #include "UnwindGuard.hpp"
 #include "config/CConfigManager.hpp"
 
@@ -15,8 +16,10 @@ extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DAE0 __asm
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB30 __asm__("s4r_w11u_target_57DB30") = 0x0057DB30u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB60 __asm__("s4r_w11u_target_57DB60") = 0x0057DB60u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DC30 __asm__("s4r_w11u_target_57DC30") = 0x0057DC30u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0286 __asm__("s4r_w11u_target_5B0286") = 0x005B0286u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B03B6 __asm__("s4r_w11u_target_5B03B6") = 0x005B03B6u;
+extern "C" __attribute__((used)) const void *const s4r_w11u_target_5B0286 __asm__("s4r_w11u_target_5B0286") =
+    reinterpret_cast<const void *>(&S4R_EhVectorDestructorIterator);
+extern "C" __attribute__((used)) const void *const s4r_w11u_target_5B03B6 __asm__("s4r_w11u_target_5B03B6") =
+    reinterpret_cast<const void *>(&S4R_EhVectorConstructorIterator);
 
 namespace game {
 namespace unowned {

@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "msvc6_vector.h"
 #include "msvc6.h"
 #include "msvc6_string.h"
 #include "UnwindGuard.hpp"
@@ -156,9 +157,8 @@ struct SettlerListItem {
     uint8_t zero;
 };
 static_assert(sizeof(SettlerListItem) == 8, "the list item is 8 bytes");
-/* 0x004583F0 and 0x0041E3F0 (thiscall, ret 0xC): vector::insert(position, count, value) on the vectors of an entry at +8
-   (8-byte items) and +0x18 (dword values); the original passes the vector's end (its dword +8) as the position. Not rebuilt. */
-using VectorInsertFunction = void(CC_THISCALL *)(void *vector, uint32_t position, uint32_t count, const void *value);
+/* the vectors of an entry: the search items at +8 and the animation list ids at +0x18; the original's insert position is the
+   vector's end (its dword +8) */
 constexpr uint32_t kSearchVectorOffset = 0x08;
 constexpr uint32_t kAnimVectorOffset = 0x18;
 
@@ -172,8 +172,8 @@ void LoadSearchList(AdvXmlDocument *document, game::names::CNameValueMap *map, c
         const uint32_t value = static_cast<uint32_t>(ValueByNameOf(map, AdvXml_Text(document, child)));
         const SettlerKindEntry *kind = reinterpret_cast<KindEntryLookupFunction>(static_cast<uintptr_t>(0x00438860u))(value);
         SettlerListItem item{kind->first, static_cast<uint8_t>(value), kind->flagA, kind->flagB, 0};
-        reinterpret_cast<VectorInsertFunction>(static_cast<uintptr_t>(0x004583F0u))(
-            reinterpret_cast<uint8_t *>(&entry) + kSearchVectorOffset, EntryDword(entry, kSearchListOffset), 1u, &item);
+        auto &items = *reinterpret_cast<msvc6::Vector<SettlerListItem> *>(reinterpret_cast<uint8_t *>(&entry) + kSearchVectorOffset);
+        items.InsertN(reinterpret_cast<SettlerListItem *>(EntryDword(entry, kSearchListOffset)), 1u, &item);
     }
 }
 
@@ -183,9 +183,9 @@ void LoadAnimList(AdvXmlDocument *document, const AdvXmlElement *record, game::r
 {
     const AdvXmlElement *animLists = AdvXml_Child(record, kAnimListsName, 0);
     for (int index = 0; const AdvXmlElement *child = AdvXml_ChildAt(animLists, index); ++index) {
-        int32_t value = ConfigValueOf(AdvXml_Text(document, child));
-        reinterpret_cast<VectorInsertFunction>(static_cast<uintptr_t>(0x0041E3F0u))(
-            reinterpret_cast<uint8_t *>(&entry) + kAnimVectorOffset, EntryDword(entry, kAnimListOffset), 1u, &value);
+        const uint16_t value = static_cast<uint16_t>(ConfigValueOf(AdvXml_Text(document, child)));
+        auto &ids = *reinterpret_cast<msvc6::Vector<uint16_t> *>(reinterpret_cast<uint8_t *>(&entry) + kAnimVectorOffset);
+        ids.InsertN(reinterpret_cast<uint16_t *>(EntryDword(entry, kAnimListOffset)), 1u, &value);
     }
 }
 
@@ -210,10 +210,6 @@ void LoadTypeElement(AdvXmlDocument *document, game::names::CNameValueMap *map, 
         LoadRecord(document, map, record, type);
 }
 
-/* 0x0004580D0 (thiscall, one argument; ret 4) and 0x00458270 (thiscall, one argument; ret 4): the two list copies of an entry's
-   parts (the original's [entry + 8] and [entry + 0x18] objects). Not rebuilt: called by address. */
-using EntryPartCopyFunction = void(CC_THISCALL *)(void *self, const void *source);
-
 /* the byte of a global at a fixed address (the original's mov al, [address]) */
 uint8_t &ByteGlobal(uintptr_t address)
 {
@@ -228,7 +224,7 @@ int32_t &DwordGlobal(uintptr_t address)
 
 /* step 4: the default race entries. For each type 1..66 and race 0..4 (the original's loop: outer ebx, inner ecx) the entry
    type + 70 * race takes the type's first entry when its role byte is still 0: bytes 0..7 are copied, the parts at +8 and +0x18 are
-   copied by 0x4580D0 and 0x458270, and the bytes +0x28 and +0x29 are copied last. */
+   assigned (0x4580D0 and 0x458270), and the bytes +0x28 and +0x29 are copied last. */
 void FillRaceEntries()
 {
     for (uint32_t typeIndex = 1; typeIndex < 0x43; ++typeIndex) {
@@ -240,10 +236,12 @@ void FillRaceEntries()
 
             for (uint32_t byteIndex = 0; byteIndex < 8; ++byteIndex)
                 reinterpret_cast<uint8_t *>(&target)[byteIndex] = reinterpret_cast<const uint8_t *>(&source)[byteIndex];
-            reinterpret_cast<EntryPartCopyFunction>(static_cast<uintptr_t>(0x004580D0u))(&reinterpret_cast<uint8_t *>(&target)[8],
-                                                                                    &reinterpret_cast<uint8_t *>(&source)[8]);
-            reinterpret_cast<EntryPartCopyFunction>(static_cast<uintptr_t>(0x00458270u))(&reinterpret_cast<uint8_t *>(&target)[0x18],
-                                                                                    &reinterpret_cast<uint8_t *>(&source)[0x18]);
+            using ItemVector = msvc6::Vector<SettlerListItem>;
+            using IdVector = msvc6::Vector<uint16_t>;
+            reinterpret_cast<ItemVector *>(&reinterpret_cast<uint8_t *>(&target)[kSearchVectorOffset])
+                ->Assign(*reinterpret_cast<const ItemVector *>(&reinterpret_cast<uint8_t *>(&source)[kSearchVectorOffset]));
+            reinterpret_cast<IdVector *>(&reinterpret_cast<uint8_t *>(&target)[kAnimVectorOffset])
+                ->Assign(*reinterpret_cast<const IdVector *>(&reinterpret_cast<uint8_t *>(&source)[kAnimVectorOffset]));
             reinterpret_cast<uint8_t *>(&target)[kDamage2Offset] = reinterpret_cast<uint8_t *>(&source)[kDamage2Offset];
             reinterpret_cast<uint8_t *>(&target)[kDamage3Offset] = reinterpret_cast<uint8_t *>(&source)[kDamage3Offset];
         }

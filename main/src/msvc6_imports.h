@@ -23,6 +23,22 @@ S4R_IMPORT_SLOT(cp_concat);
 S4R_IMPORT_SLOT(cp_concat_text);
 S4R_IMPORT_SLOT(cp_concat_text_left);
 S4R_IMPORT_SLOT(cp_concat_wide_text_left);
+S4R_IMPORT_SLOT(cp_strstreambuf_dtor);
+S4R_IMPORT_SLOT(cp_strstreambuf_overflow);
+S4R_IMPORT_SLOT(cp_strstreambuf_pbackfail);
+S4R_IMPORT_SLOT(cp_strstreambuf_showmanyc);
+S4R_IMPORT_SLOT(cp_strstreambuf_underflow);
+S4R_IMPORT_SLOT(cp_strstreambuf_uflow);
+S4R_IMPORT_SLOT(cp_strstreambuf_xsgetn);
+S4R_IMPORT_SLOT(cp_strstreambuf_xsputn);
+S4R_IMPORT_SLOT(cp_strstreambuf_seekoff);
+S4R_IMPORT_SLOT(cp_strstreambuf_seekpos);
+S4R_IMPORT_SLOT(cp_strstreambuf_setbuf);
+S4R_IMPORT_SLOT(cp_strstreambuf_sync);
+S4R_IMPORT_SLOT(cp_strstreambuf_imbue);
+S4R_IMPORT_SLOT(cp_strstreambuf_init);
+S4R_IMPORT_SLOT(cp_locale_init);
+S4R_IMPORT_SLOT(cp_locale_global); /* data */
 
 #undef S4R_IMPORT_SLOT
 

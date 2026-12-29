@@ -5,3 +5,19 @@ s4r_cp_concat == ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator
 s4r_cp_concat_text == ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 s4r_cp_concat_text_left == ??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
 s4r_cp_concat_wide_text_left == ??Hstd@@YA?AV?$basic_string@GU?$char_traits@G@std@@V?$allocator@G@2@@0@PBGABV10@@Z
+s4r_cp_strstreambuf_dtor == ??1strstreambuf@std@@UAE@XZ
+s4r_cp_strstreambuf_overflow == ?overflow@strstreambuf@std@@MAEHH@Z
+s4r_cp_strstreambuf_pbackfail == ?pbackfail@strstreambuf@std@@MAEHH@Z
+s4r_cp_strstreambuf_showmanyc == ?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ
+s4r_cp_strstreambuf_underflow == ?underflow@strstreambuf@std@@MAEHXZ
+s4r_cp_strstreambuf_uflow == ?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ
+s4r_cp_strstreambuf_xsgetn == ?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHPADH@Z
+s4r_cp_strstreambuf_xsputn == ?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHPBDH@Z
+s4r_cp_strstreambuf_seekoff == ?seekoff@strstreambuf@std@@MAE?AV?$fpos@H@2@JW4seekdir@ios_base@2@H@Z
+s4r_cp_strstreambuf_seekpos == ?seekpos@strstreambuf@std@@MAE?AV?$fpos@H@2@V32@H@Z
+s4r_cp_strstreambuf_setbuf == ?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEPAV12@PADH@Z
+s4r_cp_strstreambuf_sync == ?sync@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ
+s4r_cp_strstreambuf_imbue == ?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEXABVlocale@2@@Z
+s4r_cp_strstreambuf_init == ?_Init@strstreambuf@std@@IAEXHPAD0H@Z
+s4r_cp_locale_init == ?_Init@locale@std@@CAPAV_Locimp@12@XZ
+s4r_cp_locale_global == ?_Global@_Locimp@locale@std@@0PAV123@A DATA

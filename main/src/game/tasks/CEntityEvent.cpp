@@ -123,10 +123,10 @@ CEntityEvent *CEntityEvent::ConstructCopy(CEntityEvent *dst, const CEntityEvent 
 
 void CEntityEvent::InsertN(msvc6::Vector<CEntityEvent> &list, CEntityEvent *pos, unsigned count, const CEntityEvent *value)
 {
-    using Fn = void(CC_THISCALL *)(void *, CEntityEvent *, unsigned, const CEntityEvent *);
-    /* 0x471430 (thiscall on the vector, three stack arguments; ret 0xC). Not rebuilt: the port was not verified against the
-       listing, so the original runs, called by its address. */
-    reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00471430u))(&list, pos, count, value);
+    /* 0x471430: VC6 vector<CEntityEvent>::insert; its copy construction slices a derived value to a plain event */
+    CEntityEvent event = *value;
+    event.vtbl = ENTITY_EVENT_VTBL;
+    list.InsertN(pos, count, &event);
 }
 
 void CEntityEvent::ConstructRange(CEntityEvent *first, CEntityEvent *end)
