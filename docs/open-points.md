@@ -218,7 +218,7 @@ what would settle it. "Listing only" means it was compared with the disassembly 
   - **Debug commands:** `dbg.av` and `dbg.scv` (rebuilt) are not run by any test.
   - Nightly workflow not yet run with the Lua sources and licence files (as of 2026-12-25).
 - The Lua command functions of 0x47F900 to 0x4874FF are rebuilt. 0x485480 is the time-limit victory callback (mode 3, hooked).
-  0x47F630, 0x47F720 and 0x47F870 are Lua helpers with no reference in the exe and stay original.
+  0x47F630, 0x47F720 and 0x47F870 are Lua helpers with no reference in the exe; none is rebuilt (the ports of the first two were removed on 2026-12-29).
 - XML: the loaders use AdvXMLParser 1.1.4 (the tenth wave). Their paths for a missing or damaged file are not tested (the bridge
   rejects a damaged document). `XmlDocument` slot 2 (0x5904F0, 0x593E00) belonged to the removed parser. 0x5A28D0 (`XmlDeclaration::Write`, slot 5 of the
   XmlDocument vtable 0x604DF4) is not hooked. Not run by any test: the text node clone, the comment constructor with the default

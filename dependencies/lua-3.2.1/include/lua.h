@@ -21,12 +21,7 @@
 #define LUA_ANYTAG    (-1)
 
 typedef struct lua_State lua_State;
-/* S4REBUILD: altered from upstream, see README.S4R.md */
-#ifdef LUA_STATE_AT
-#define lua_state	(*(lua_State **)(LUA_STATE_AT))
-#else
 extern lua_State *lua_state;
-#endif
 
 typedef void (*lua_CFunction) (void);
 typedef unsigned int lua_Object;

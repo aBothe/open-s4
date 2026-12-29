@@ -14,6 +14,7 @@
  * from wParam, the tooltip from lParam.
  */
 #include "game/InGameDialogState.hpp"
+#include "game/CameraView.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -49,7 +50,6 @@ constexpr int CTRL_20_FIRST = 0x2F3;
 constexpr int CTRL_20_SELECT = 0x2FD;
 
 /* dialog 0x02 (camera): the triangle size and the hovered object (0 none) */
-const uintptr_t CAMERA_TRIANGLE_ADDR = 0x0066177Cu;
 constexpr int CAMERA_ENABLE_X = 0x10;
 constexpr int CAMERA_ENABLE_Y = 0x332;
 constexpr int CAMERA_ENABLE_W = 0xAE;
@@ -72,7 +72,7 @@ int &StateOf20()
 /* the camera's triangle size (0x66177C); the engine gets it shifted left 16 */
 int &CameraTriangle()
 {
-    return GAME_VAR(int, CAMERA_TRIANGLE_ADDR);
+    return ::game::CameraView::triangleSize;
 }
 
 /* the object last hovered by the camera procedure (0xA18268), null for none */

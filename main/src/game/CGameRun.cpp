@@ -21,6 +21,7 @@
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
 #include "game/MiniMapPaletteState.hpp"
+#include "game/CameraView.hpp"
 #include "engine/MovedGlobals.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/map/MapVisibility.hpp"
@@ -151,7 +152,7 @@ static void Trace(const char *format)
 /* the view position of a cell without height (0x4E4F9F, 0x4E4F2B, 0x4E4E90) */
 static void CellToView(const int *x, const int *y, int *vx, int *vy)
 {
-    __asm__ volatile("fildl  0x66177C\n\t"
+    __asm__ volatile("fildl  %[scale]\n\t"
                      "fildl  %[y]\n\t"
                      "fld    %%st(1)\n\t"
                      "fmull  0x5DC460\n\t"
@@ -175,7 +176,7 @@ static void CellToView(const int *x, const int *y, int *vx, int *vy)
                      "movl   %%eax, %[vx]\n\t"
                      "fstp   %%st(0)\n\t"
                      : [vx] "=m"(*vx), [vy] "=m"(*vy)
-                     : [x] "m"(*x), [y] "m"(*y), [ftol] "m"(kFtol)
+                     : [x] "m"(*x), [y] "m"(*y), [scale] "m" (::game::CameraView::triangleSize), [ftol] "m"(kFtol)
                      : X87_CLOBBERS);
 }
 
@@ -185,7 +186,7 @@ static void CellToView(const int *x, const int *y, int *vx, int *vy)
 /* the followed object's cell minus its render height h (0x4E4CC2) */
 static void ObjectCellToView(const int *x, const int *y, const int *h, int *vx, int *vy)
 {
-    __asm__ volatile("fildl  0x66177C\n\t"
+    __asm__ volatile("fildl  %[scale]\n\t"
                      "fildl  %[y]\n\t"
                      "fld    %%st(1)\n\t"
                      "fmull  0x5DC460\n\t"
@@ -210,7 +211,7 @@ static void ObjectCellToView(const int *x, const int *y, const int *h, int *vx, 
                      "movl   %%eax, %[vx]\n\t"
                      "fstp   %%st(0)\n\t"
                      : [vx] "=m"(*vx), [vy] "=m"(*vy)
-                     : [x] "m"(*x), [y] "m"(*y), [h] "m"(*h), [ftol] "m"(kFtol)
+                     : [x] "m"(*x), [y] "m"(*y), [scale] "m" (::game::CameraView::triangleSize), [h] "m"(*h), [ftol] "m"(kFtol)
                      : X87_CLOBBERS);
 }
 
@@ -252,7 +253,7 @@ static void ObjectCellToView(const int *x, const int *y, const int *h, int *vx, 
 static void TargetCellToView(const int *x, const int *y, const int *h, int *vx, int *vy)
 {
     __asm__ volatile("fildl  %[y]\n\t"
-                     "fildl  0x66177C\n\t"
+                     "fildl  %[scale]\n\t"
                      "fld    %%st(0)\n\t"
                      "fmull  0x5DC460\n\t"
                      "fildl  %[x]\n\t"
@@ -275,7 +276,7 @@ static void TargetCellToView(const int *x, const int *y, const int *h, int *vx, 
                      "movl   %%eax, %[vy]\n\t"
                      "fstp   %%st(0)\n\t"
                      : [vx] "=m"(*vx), [vy] "=m"(*vy)
-                     : [x] "m"(*x), [y] "m"(*y), [h] "m"(*h), [ftol] "m"(kFtol)
+                     : [x] "m"(*x), [y] "m"(*y), [scale] "m" (::game::CameraView::triangleSize), [h] "m"(*h), [ftol] "m"(kFtol)
                      : X87_CLOBBERS);
 }
 

@@ -17,10 +17,7 @@
 #include "ltm.h"
 
 
-/* S4REBUILD: altered from upstream, see README.S4R.md */
-#ifndef LUA_STATE_AT
 lua_State *lua_state = NULL;
-#endif
 
 
 void lua_open (void)

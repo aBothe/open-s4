@@ -280,7 +280,6 @@ bool CC_CDECL S4R_GameRun_Exit();  /* CGameRun.cpp */
 #include "game/persistence/UniqueStream_Sweep13.hpp"
 #include "game/unowned/UnownedSweep13.hpp"
 #include "CursorTransportPriority_Sweep14.hpp"
-#include "game/script/LuaArgumentBridge_Sweep14.hpp"
 #include "game/tasks/CEntityEventDequePopFront_Sweep14.hpp"
 #include "game/unnamed/UnownedAccessors_Sweep1.hpp"
 #include "game/unnamed/UnownedEmptyMethods_Sweep1.hpp"
@@ -7682,8 +7681,6 @@ static const hooks::Hook kHooks[] = {
     {0x00459770, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_ForwardToSlot20WhenNonNull, "game::unowned::ForwardToSlot20WhenNonNull (0x459770; thiscall; ret 4)"},
     {0x0046BD90, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_ForwardAddToOwnerBucketKind406, "game::unowned::ForwardAddToOwnerBucketKind406 (0x46BD90; thiscall; ret 0x10)"},
     {0x004A1A60, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CursorChangeTransportPriority4A1A60, "cursor object: ChangeTransportPriority (0x49CCE0) and event 0x25C (0x4A1A60; cdecl; two arguments; plain ret; SEH frame not reproduced)", true},
-    {0x0047F630, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)S4R_LuaPushArguments47F630, "Lua argument bridge: push the type-coded list (0x47F630; cdecl; naked x87; plain ret)"},
-    {0x0047F720, {0x8B, 0x44, 0x24, 0x04, 0x55}, (void *)S4R_LuaReadResults47F720, "Lua result bridge: read the typed results (0x47F720; cdecl; naked x87; plain ret)"},
     {0x00471FA0, {0x6A, 0xFF, 0x68, 0xB8, 0x45}, (void *)S4R_CEntityEventDequeRecord_PopFrontCopy, "msvc6::DequeRecord<CEntityEvent>::PopFront with the copy to out (0x471FA0; thiscall; ret 4; SEH frame via UnwindGuard)", true},
     {0x00471920, {0x83, 0xEC, 0x38, 0x53, 0x8B}, (void *)S4R_CEntityEventDequeRecord_DispatchEvent, "game::tasks::DispatchEntityEventDequeEvent (0x471920; thiscall; ret 4)"},
     {0x004015D0, {0xC7, 0x01, 0x54, 0x1A, 0x5C}, (void *)S4R_CWorldManager_DtorBody_4015D0, "CWorldManager::DtorBody (0x4015D0; thiscall; ret 0)"},

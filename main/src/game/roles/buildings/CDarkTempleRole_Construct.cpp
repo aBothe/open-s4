@@ -17,7 +17,7 @@ namespace {
 
 /* the once-only flag of the tables (0x72C344), the index table (67 bytes at 0x72C2E4), the entry table (six dwords at 0x72C32C) and
    the six keys (six signed dwords at 0x5C53F0) */
-const uintptr_t kTablesInitFlag = 0x0072C344u;
+uint8_t tablesInitialised = 0; /* 0x0072C344 */
 const uintptr_t kIndexTable = 0x0072C2E4u;
 constexpr uint32_t kIndexTableBytes = 67;
 const uintptr_t kEntryTable = 0x0072C32Cu;
@@ -27,7 +27,7 @@ constexpr int32_t kKeyCount = 6;
 /* the one-time fill of the index and entry tables (the body after the flag test of the original) */
 void FillDarkTempleTables()
 {
-    *reinterpret_cast<uint8_t *>(kTablesInitFlag) = 1;
+    tablesInitialised = 1;
 
     uint8_t *const indexTable = reinterpret_cast<uint8_t *>(kIndexTable);
     for (uint32_t i = 0; i < kIndexTableBytes; ++i)
@@ -60,7 +60,7 @@ CDarkTempleRole::CDarkTempleRole(Created created)
     itemsEnd = nullptr;
     itemsCap = nullptr;
 
-    if (*reinterpret_cast<uint8_t *>(kTablesInitFlag) == 0)
+    if (tablesInitialised == 0)
         FillDarkTempleTables();
 }
 

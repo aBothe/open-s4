@@ -18,13 +18,18 @@
 
 #include <stdint.h>
 
+extern "C" {
+typedef struct lua_State lua_State;
+extern lua_State *lua_state; /* the library's current state (lstate.c) */
+}
+
 namespace lua {
 
 /* lua_Object: an index of the stack, counted from 1; 0 is LUA_NOOBJECT */
 typedef unsigned int Object;
 
-/* the global lua_state (0xA340E4): the current state of the linked core, a lua_State pointer */
-inline void *&State() { return GAME_VAR(void *, 0x00A340E4u); }
+/* the current state of the linked core, a lua_State pointer */
+inline void *&State() { return reinterpret_cast<void *&>(::lua_state); }
 
 /* the TObject at the object (luaA_Address, 0x5A3470): NULL for 0 (the stack base at +4, index * 16 - 16) */
 void *Address(Object o);

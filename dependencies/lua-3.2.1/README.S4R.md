@@ -10,6 +10,5 @@ The script library that `S4_Main.exe` links statically, taken from upstream and 
 
 ## Changes to upstream (marked `S4REBUILD` in the files)
 
-`include/lua.h` and `src/lstate.c`: with `LUA_STATE_AT` defined, `lua_state` is the pointer at that address instead
-of a variable of the library. The build sets it to the game's own `0x00A340E4`, so the rebuilt code and the game's
-code see one current state. Without the define the sources behave as upstream.
+None in `include/lua.h` and `src/lstate.c` since 2026-12-29: `lua_state` is the library's own variable again (before, it was the
+game's pointer at 0x00A340E4, while code of the game still ran).

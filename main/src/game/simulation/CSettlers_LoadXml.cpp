@@ -211,11 +211,8 @@ void LoadTypeElement(AdvXmlDocument *document, game::names::CNameValueMap *map, 
         LoadRecord(document, map, record, type);
 }
 
-/* the dword of a global at a fixed address */
-int32_t &DwordGlobal(uintptr_t address)
-{
-    return *reinterpret_cast<int32_t *>(address);
-}
+/* 0x62A0B4, 0x62A0B8, 0x62A0BC: written here, no reader in the exe */
+int32_t rolePercent[3] = {55, 65, 75};
 
 /* step 4: the default race entries. For each type 1..66 and race 0..4 (the original's loop: outer ebx, inner ecx) the entry
    type + 70 * race takes the type's first entry when its role byte is still 0: bytes 0..7 are copied, the parts at +8 and +0x18 are
@@ -280,13 +277,13 @@ void SetTableGlobals()
 
     if (percentByte(201) == 0)
         percentByte(201) = 0x37;
-    DwordGlobal(0x0062A0B4u) = percentByte(201);
+    rolePercent[0] = percentByte(201);
     if (percentByte(202) == 0)
         percentByte(202) = 0x41;
-    DwordGlobal(0x0062A0B8u) = percentByte(202);
+    rolePercent[1] = percentByte(202);
     if (percentByte(203) == 0)
         percentByte(203) = 0x4B;
-    DwordGlobal(0x0062A0BCu) = percentByte(203);
+    rolePercent[2] = percentByte(203);
 
     storeScaled(46, tables.sabotageChance);
 }

@@ -1,6 +1,7 @@
 /* game/GuiRefreshCameraWindow.cpp - 0x55F2E0 (see GuiRefreshCameraWindow.hpp). A free function: the owner is not known. The EnableCameraWindow and
    SetCameraTriangleSize methods of GfxEngine are called through their import slots (IAT 0x5C11B4 and 0x5C11B8), as no wrapper exists. */
 #include "game/InGameDialogState.hpp"
+#include "game/CameraView.hpp"
 #include "s4.h"
 #include "game/GuiRefreshCameraWindow.hpp"
 #include "game/CCameraFollow.hpp"
@@ -32,7 +33,7 @@ void ClearFollowedObject()
 }
 
 /* the global of the triangle size (0x66177C) */
-int32_t &CameraTriangleSizeGlobal() { return GAME_VAR(int32_t, 0x0066177Cu); }
+int32_t &CameraTriangleSizeGlobal() { return ::game::CameraView::triangleSize; }
 
 } /* namespace */
 
