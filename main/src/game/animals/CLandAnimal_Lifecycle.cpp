@@ -136,4 +136,4 @@ void CLandAnimal::Lifecycle()
 }
 
 /* the hook entry (thiscall) */
-void CC_THISCALL S4R_CLandAnimal_Lifecycle(game::animals::CLandAnimal *self) { self->Lifecycle(); }
+void CC_THISCALL S4R_CLandAnimal_Lifecycle(game::animals::CLandAnimal *self) { self->CLandAnimal::Lifecycle(); S4R_NO_TAIL_JUMP(); }

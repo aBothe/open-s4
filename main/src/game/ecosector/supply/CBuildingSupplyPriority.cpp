@@ -2,7 +2,7 @@
  * @file CBuildingSupplyPriority.cpp
  * @brief CBuildingSupplyPriority
  * @details
- *   The constructor 0x488090 (hook): the base part, the vtable, then the tribe's initializer through the jump table 0x4881A4.
+ *   The constructor 0x488090 (hook): the map, then the tribe's initializer through the jump table 0x4881A4.
  *   `InitCommon` (0x488B30) and the four tribe initializers (hooks) fill the table: per building, the priority of each good it is supplied with, read from the configuration variables of BUILDINGSUPPLYPRIORITY. Rows and the goods inside a row are written in the order of the original, which decides the shape of the trees.
  *   Selftest against the original code: `tools\test\emu\priority_selftest.py`.
  */
@@ -22,6 +22,7 @@
 #include "game/persistence/EntityLoad.hpp"
 #include "msvc6_msvcp.h"
 #include "UnwindGuard.hpp"
+#include "util/GameHeap.hpp"
 
 namespace game::ecosector::supply {
 
@@ -361,12 +362,57 @@ void CBuildingSupplyPriority::InitTrojans()
     }
 }
 
-/* 0x488090 (thiscall, ret 4): the base part, the vtable, the tribe's initializer. The object in eax on return
- * is kept by the hook entry below. */
-void CBuildingSupplyPriority::Construct(game::RaceKind tribe)
+/* a node of the map: 0x14 bytes of links and element, the colour int after the element (0x24 bytes) */
+static_assert(sizeof(game::persistence::PersistenceMapNode) + 4 == 0x24, "the map node is 0x24 bytes");
+
+using game::persistence::PersistenceMapNil;
+using game::persistence::PersistenceMapNode;
+
+/* 0x488090, the start of the constructor: the bytes and the map header (after the base's vptr store at 0x4880B8); thiscall, two arguments (the caller's single argument
+ * is the kind, its low byte is passed twice: see CBuildingSupplyPriority.cpp) */
+void CBuildingSupplyPriority::InitMap(uint8_t a, uint8_t b)
 {
-    ConstructBase(static_cast<uint8_t>(tribe), static_cast<uint8_t>(tribe));
-    vtable = VTBL_CBuildingSupplyPriority;
+    map.compare = a;                                     /* 0x4880C4: mov [esi+4], al */
+    map.alloc   = b;                                     /* 0x4880C7: mov [esi+5], cl */
+    map.multi   = 0;                                     /* 0x4880CA: mov [esi+0xC], bl (bl = 0) */
+
+    /* 0x4880BE-0x4880DD: the first node of 0x24 bytes. If the nil node does not exist yet it becomes the nil node,
+     * otherwise this node is a spare that is freed after the lock (0x48811F). */
+    PersistenceMapNode *node = util::NewBytes<PersistenceMapNode>(0x24);   /* 0x4880CD: call 0x5B0242 */
+    PersistenceMapNode *unneeded = node;
+    node->parent = NULL;                                 /* 0x4880DD: mov [edi+4], ebx */
+    msvc6::TreeColor(node) = 1;                          /* 0x4880E0: mov [edi+0x20], 1 (black) */
+
+    char lock[4];                                        /* the std::_Lockit of the map code */
+    MSVCP60_Lockit_ctor(lock);                           /* 0x4880E7: call [0x5C1538] */
+    if (!PersistenceMapNil::Node()) {                    /* 0x4880ED: cmp [0x77985C], ebx */
+        PersistenceMapNil::Node() = node;                /* 0x4880F5: mov [0x77985C], edi */
+        node->left = NULL;                               /* 0x4880FB: mov [edi], ebx */
+        unneeded = NULL;                                 /* 0x488103: xor ebp, ebp (the node is kept) */
+        node->right = NULL;                              /* 0x488105: mov [edx+8], ebx */
+    }
+    PersistenceMapNil::Refs()++;                         /* 0x488108: inc dword [0x779858] */
+    MSVCP60_Lockit_dtor(lock);                           /* 0x488119: call [0x5C1534] */
+    if (unneeded)                                        /* 0x48811F: cmp ebp, ebx */
+        util::Free(unneeded);                            /* 0x488124: call 0x5AFEF6 */
+
+    /* 0x48812C-0x488147: the header node of the map (0x24 bytes): parent = the nil node, colour red, left and right
+     * point to the node itself (as the constructor of CConfigManager's map header does) */
+    PersistenceMapNode *nil = PersistenceMapNil::Node();                    /* 0x48812C: mov edi, [0x77985C] */
+    PersistenceMapNode *header = util::NewBytes<PersistenceMapNode>(0x24);  /* 0x488134: call 0x5B0242 */
+    header->parent = nil;                                /* 0x488139: mov [eax+4], edi */
+    msvc6::TreeColor(header) = 0;                        /* 0x48813C: mov [eax+0x20], ebx */
+    map.head = header;                                   /* 0x48813F: mov [esi+8], eax */
+    map.size = 0;                                        /* 0x488142: mov [esi+0x10], ebx */
+    header->left = header;                               /* 0x488145: mov [eax], eax */
+    map.head->right = header;                            /* 0x48814D: mov [eax+8], eax */
+}
+
+/* 0x488090 (thiscall, ret 4): the map, then the tribe's initializer. The object in eax on return
+ * is kept by the hook entry below. */
+CBuildingSupplyPriority::CBuildingSupplyPriority(game::RaceKind tribe)
+{
+    InitMap(static_cast<uint8_t>(tribe), static_cast<uint8_t>(tribe));
 
     switch (tribe) {
     case Tribe::Romans:    InitRomans(); break;
@@ -381,11 +427,10 @@ void CBuildingSupplyPriority::Construct(game::RaceKind tribe)
 /* 0x4882D0 (thiscall, ret 4). The compare and allocator bytes of the maps are unset stack bytes in the original; they are
  * 0 here (no code reads them). The loaded rows are built in a local map, put into the table as an empty row by insert()
  * and then assigned to the row the insert returns, as table[building] = row does. */
-CBuildingSupplyPriority *CBuildingSupplyPriority::ConstructForLoad(msvc6::IStream &stream)
+CBuildingSupplyPriority::CBuildingSupplyPriority(msvc6::IStream &stream)
 {
-    ConstructBase(0, 0);
+    InitMap(0, 0);
     msvc6::UnwindGuard tableGuard([this] { Table().Destroy(); });
-    vtable = VTBL_CBuildingSupplyPriority;
 
     uint32_t unused = 0;
     msvcp_istream_get_ulong(&stream, &unused);
@@ -434,7 +479,6 @@ CBuildingSupplyPriority *CBuildingSupplyPriority::ConstructForLoad(msvc6::IStrea
         target.Assign(&row);
     }
     tableGuard.Dismiss();
-    return this;
 }
 
 }
@@ -443,7 +487,7 @@ using game::ecosector::supply::CBuildingSupplyPriority;
 
 CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_ConstructForLoad(CBuildingSupplyPriority *self, msvc6::IStream *stream)
 {
-    CBuildingSupplyPriority *const result = self->ConstructForLoad(*stream);
+    CBuildingSupplyPriority *const result = ::new (static_cast<void *>(self)) CBuildingSupplyPriority(*stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -451,8 +495,7 @@ CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_ConstructForLoa
 /* hook entries */
 CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(CBuildingSupplyPriority *self, game::RaceKind tribe)
 {
-    self->Construct(tribe);
-    return self;
+    return ::new (static_cast<void *>(self)) CBuildingSupplyPriority(tribe);
 }
 
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitCommon(CBuildingSupplyPriority *self)  { self->InitCommon(); }
@@ -462,19 +505,19 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(CBuildingSupplyPriority 
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(CBuildingSupplyPriority *self) { self->InitTrojans(); }
 
 /* 0x4881C0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x0064EDB0 */
-int32_t game::ecosector::supply::CBuildingSupplyPriority::ReturnGlobal64EDB0()
+uint32_t game::ecosector::supply::CBuildingSupplyPriority::StampValue() const
 {
-    return reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::buildingSupplyPriority);
+    return static_cast<uint32_t>(::game::persistence::PersistentClassIds::buildingSupplyPriority);
 }
 
 int32_t CC_THISCALL S4R_CBuildingSupplyPriority_ReturnGlobal64EDB0(game::ecosector::supply::CBuildingSupplyPriority *self)
 {
-    const int32_t result = self->ReturnGlobal64EDB0();
+    const int32_t result = static_cast<int32_t>(self->CBuildingSupplyPriority::StampValue());
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x48C350 (thiscall, no arguments; ret 0; virtual slot 7) and 0x48C360 (virtual slot 6, the same code): the address of the
+/* 0x48C350 (thiscall, no arguments; ret 0) and 0x48C360 (the same code): the address of the
    map's header pointer, map.head (+8) */
 void *game::ecosector::supply::CBuildingSupplyPriority::MapHeadAddress()
 {
@@ -496,13 +539,13 @@ void *CC_THISCALL S4R_CBuildingSupplyPriority_MapHeadAddress_48C360(CBuildingSup
 }
 
 /* 0x497DA0 (thiscall, ret 0): see CBuildingSupplyPriority.hpp */
-void game::ecosector::supply::CBuildingSupplyPriority::DestroyTable()
+game::ecosector::supply::CBuildingSupplyPriority::~CBuildingSupplyPriority()
 {
     Table().Destroy();
 }
 
 void CC_THISCALL S4R_CBuildingSupplyPriority_DestroyTable(game::ecosector::supply::CBuildingSupplyPriority *self)
 {
-    self->DestroyTable();
+    self->~CBuildingSupplyPriority();
     S4R_NO_TAIL_JUMP();
 }

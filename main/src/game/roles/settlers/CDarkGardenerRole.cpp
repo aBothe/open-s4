@@ -543,7 +543,7 @@ namespace {
 void DumpQueueTasks(game::tasks::EntityTaskNode *head, msvc6::OStream &stream)
 {
     for (game::tasks::EntityTaskNode *node = head->next; node != head; node = node->next) {
-        node->record.CallWrite(stream);
+        node->record.Write(stream);
     }
 }
 

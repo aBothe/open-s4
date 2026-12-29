@@ -40,7 +40,7 @@ static const uint8_t kUpdateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 3
    record's bytes copied from the animal (+0x44, +0x45, +0x0A, and the flag for +0x14 bit 8 with bit 16 clear); returns the table */
 game::simulation::DrawRecord *CAnimal::StepAndDraw()
 {
-    CallUpdateByState();
+    UpdateByState(); /* slot 30 */
     game::simulation::DrawRecord &record = game::simulation::DrawRecord::Instance();
     UPD_RECORD_UPDATE(resources::CGfxManager::Current(), &record, static_cast<int>(gfxJob), static_cast<int8_t>(heading), static_cast<int>(frame));
     record.direction = static_cast<uint8_t>(heading);
@@ -71,7 +71,7 @@ void CAnimal::LogicUpdate()
     game::movement::CWalking *walker = this->walker;
     uint32_t answer = static_cast<uint32_t>(walker->CallScan((int)pos, 0));
     if ((answer & 8) != 0) {
-        CallLifecycle();
+        Lifecycle(); /* slot 31 */
         return;
     }
     SetState2AndMoveTo(answer);
@@ -166,5 +166,5 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CAnimal_StepAndDraw(game::animals:
     S4R_NO_TAIL_JUMP();
     return record;
 }
-void CC_THISCALL S4R_CAnimal_LogicUpdate(game::animals::CAnimal *self) { self->LogicUpdate(); }
-void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self) { self->UpdateByState(); }
+void CC_THISCALL S4R_CAnimal_LogicUpdate(game::animals::CAnimal *self) { self->CAnimal::LogicUpdate(); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self) { self->CAnimal::UpdateByState(); S4R_NO_TAIL_JUMP(); }

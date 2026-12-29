@@ -3,7 +3,7 @@
    in GoalTable_LoadJobInfo.cpp (GameData\JobInfo.xml) and GoalTable_LoadJobSoundList.cpp (GameData\jobSoundList.xml).
 
    The table: entries[kind][word] (kind < GoalTable::kRows, word < GoalTable::kColumns) are dwords of the object, each a pointer to
-   a list object (0xC bytes: allocator byte, head pointer at +4, size at +8) of GoalTableRecord values. Callees that are not
+   a list object (0xC bytes: allocator byte, head pointer at +4, size at +8) of CEntityTask records. Callees that are not
    rebuilt are called by address through the typedefs below; their argument order and cleanup follow the disassembly. */
 #ifndef S4R_GOALTABLECONSTRUCT_HPP
 #define S4R_GOALTABLECONSTRUCT_HPP
@@ -13,7 +13,7 @@
 #include "s4.h"
 #include "io/xml/AdvXmlBridge.h"
 #include "game/roles/GoalTable.hpp"
-#include "game/roles/GoalTableRecord.hpp"
+#include "game/tasks/CEntityTask.hpp"
 #include "resources/CGfxManager.hpp"
 
 namespace game::roles {
@@ -29,7 +29,7 @@ using ListNewFn = void *(CC_THISCALL *)(void *unused, uint32_t first, uint32_t s
 /* 0x00474340 (thiscall, one stack argument: the out dword; ret 4): *out = the first node (head->next), returns out */
 using ListBeginFn = uint32_t *(CC_THISCALL *)(void *list, uint32_t *out);
 /* 0x00447470 (thiscall, three stack arguments: the out iterator, the position, the record; ret 0xC): inserts a copy of the record */
-using ListInsertFn = void *(CC_THISCALL *)(void *list, void *out, uint32_t position, const GoalTableRecord *record);
+using ListInsertFn = void *(CC_THISCALL *)(void *list, void *out, uint32_t position, const game::tasks::CEntityTask *record);
 /* 0x004598A0 (thiscall, three stack arguments: the out iterator, the first and the last node; ret 0xC): erases the range */
 using ListEraseFn = void *(CC_THISCALL *)(void *list, void *out, uint32_t first, uint32_t last);
 /* 0x00496220 (thiscall, the name table in ecx, one stack argument: the name (std::string *); ret 4): the value of the name */
@@ -120,7 +120,7 @@ inline void GoalTableEraseAll(void *list)
 }
 
 /* inserts a copy of the record at the end of the list (0x447470 with the list's head as the position) */
-inline void GoalTableInsertRecord(void *list, const GoalTableRecord *record)
+inline void GoalTableInsertRecord(void *list, const game::tasks::CEntityTask *record)
 {
     const uint32_t head = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(list) + 4);
     uint32_t out[2] = {0, 0};

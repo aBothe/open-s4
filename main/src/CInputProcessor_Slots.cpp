@@ -1846,15 +1846,12 @@ bool CInputProcessor::SendSupplyPriorities(const engine::CEvn_Event &)
     for (size_t k = 0; k < recSize; k++) {
         rec[k] = 0;
     }
-    *reinterpret_cast<uint32_t *>(rec + 0x00) = 0x005D748Cu;
-    *reinterpret_cast<uint32_t *>(rec + 0x04) = 0;
-    rec[0x38] = 0;
-    *reinterpret_cast<uint32_t *>(rec + 0x3C) = key;
-    *reinterpret_cast<int32_t *>(rec + 0x40) = -1;
+    /* the constructor sets the vptr, +0x04, +0x38 and +0x40 as the original's record had them; the key goes to +0x3C */
+    game::info::CGoodDistributionInfo *const record = new (rec) game::info::CGoodDistributionInfo();
+    record->good = static_cast<game::GoodKind>(key);
     void *owner = game::ecosector::CEcoSectorManager::Instance().slots[r];
     /* 0x49CC40: S4R_CEcoSector_GetSupplyPriorities (thiscall on the owner, the record) */
-    S4R_CEcoSector_GetSupplyPriorities(static_cast<game::ecosector::CEcoSector *>(owner),
-        reinterpret_cast<game::info::CGoodDistributionInfo *>(rec));
+    S4R_CEcoSector_GetSupplyPriorities(static_cast<game::ecosector::CEcoSector *>(owner), record);
     if (n <= 0) {
         util::Free(rec);
         return false;

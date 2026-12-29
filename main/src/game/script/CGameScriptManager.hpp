@@ -15,8 +15,13 @@
    through it. Handler lists by event: 1 start, 2 start (after the first tick), 3 every 8th tick after tick
    0x8C, 4 every tick, 5 every 5th tick. */
 namespace game::script {
-class CGameScriptManager {
+class CGameScriptManager final {
 public:
+    /* vtable slots 0 to 2, in the original's order: the savegame chunk is read (0x47EB70) and written (0x47EBE0), both
+       stdcall with the object as the first argument and ret 8; the deleting destructor is slot 2 (0x47D7B0). */
+    virtual void CC_STDCALL LoadChunk(void *s);
+    virtual void CC_STDCALL SaveChunk(void *s);
+    virtual ~CGameScriptManager() noexcept(false);
     /* the current object (0x7792A4), set by the constructor and read by the script commands: a pointer, not the object */
     static CGameScriptManager *&Current() { static CGameScriptManager * value{}; return value; }
     /* the script manager of the game run (0x7792A0), written by 0x4E481C and cleared by 0x4E52E5: a pointer. It is what
@@ -24,7 +29,6 @@ public:
     static CGameScriptManager *&OfGameRun() { static CGameScriptManager * value{}; return value; }
     CGameScriptManager();                                    /* 0x47d740 (ret 0): empty handler lists, the object is the
                                                                 current one (0x7792A4), then Init */
-    ~CGameScriptManager() noexcept(false);                                   /* 0x47d7d0 (ret 0): Release, then the current object is cleared */
     /* 0x47ef90 (cdecl, one argument; ret 0): the file name after the last path separator, see the loader .cpp */
     static const char *ScriptBaseName(const char *path);
     void Load(const void *data, unsigned size);              /* 0x47db10 (ret 8): the script text is kept, the handlers are cleared */
@@ -77,15 +81,12 @@ public:
     void RunBuffer();                                        /* 0x47da20: runs the text again, when there is one (public for the hook thunk) */
     void RegisterFunctions();                                /* 0x47da40: the global register_functions, while the registry is enabled (public for the hook thunk) */
     void CallNewGame();                                      /* 0x47dab0: the global new_game (public for the hook thunk) */
-    void LoadChunk(void *s);                                 /* 0x47eb70 (vtable slot 0, ret 4): the script chunk, read */
-    void SaveChunk(void *s);                                 /* 0x47ebe0 (vtable slot 1, ret 4): the script chunk, written */
     void LoadBody(void *s);                                  /* 0x47ea20 (ret 4): the state, read (see CGameScriptManager_SaveLoad.cpp) */
     void SaveBody(void *s);                                  /* 0x47eaf0 (ret 4): the state, written */
     void GetVars(double *out, int n);                        /* 0x47e8f0 (ret 8): Vars.Save1 .. Save<n> as numbers */
     void SetVars(const double *in, int n);                   /* 0x47e980 (ret 8): the same keys set to numbers */
 public:
-
-    const void      *vtable;                                 /* +0x00 */
+    /* +0x00 is the vptr of the class (virtual slots above) */
     int              loadState;                              /* +0x04: 1 after Load (the script text is there), 3 after Start */
     int              state;                                  /* +0x08: 1 / 2 before the first tick, then 3 */
     SLuaHolder      *lua;                                    /* +0x0C */
@@ -96,6 +97,10 @@ public:
     char             pad_[0x638 - (0x1C + 0x17 * 0x44)];
     void           (*callback)();                            /* +0x638: replaces the 8-tick events when set */
 };
+
+static_assert(offsetof(CGameScriptManager, loadState) == 0x4, "CGameScriptManager::loadState");
+static_assert(offsetof(CGameScriptManager, handlers) == 0x1C, "CGameScriptManager::handlers");
+static_assert(offsetof(CGameScriptManager, callback) == 0x638, "CGameScriptManager::callback");
 }
 
 void CC_THISCALL S4R_CGameScriptManager_FireEvent0(game::script::CGameScriptManager *self, int ev);

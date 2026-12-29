@@ -167,7 +167,6 @@ CGameScriptManager::CGameScriptManager()
         for (int k = 0; k < 0x40; k++)
             handlers[i].ids[k] = 0xFF;
     }
-    vtable = (const void *)0x005CC810u;
     loadState = 0;
     state = 0;
     lua = NULL;
@@ -417,6 +416,7 @@ void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptMa
     self->game::script::CGameScriptManager::~CGameScriptManager();
     if (flags & 1)
         operator delete(self);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x47DA20 (thiscall, no arguments; ret 0): the thunk of RunBuffer. The body calls lua_doBuffer directly; the original calls

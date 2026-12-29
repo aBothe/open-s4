@@ -174,7 +174,7 @@ void CSoldierRole::Dump(msvc6::OStream &stream)
     game::tasks::EntityTaskNode *const sentinel = queue.sentinel;
     for (game::tasks::EntityTaskNode *node = sentinel->next; node != sentinel; node = node->next) {
         game::tasks::CEntityTask *task = &node->record;
-        task->CallWrite(stream);
+        task->Write(stream);
     }
 
     uint8_t count = 0;
@@ -474,12 +474,11 @@ static void SendAiEvent(int type, uint32_t player, uint32_t id, uint32_t data)
     ai->CallEvent(static_cast<uint32_t>(type), static_cast<int32_t>(player), static_cast<int32_t>(id), static_cast<int32_t>(data));
 }
 
-/* the goal record of StartGoalPath: the vtable 0x5C3018, the fixed fields (dir and duration 0xFF, the trigger and the words
+/* the goal record of StartGoalPath: the fixed fields (dir and duration 0xFF, the trigger and the words
    0x10 and 0x12 zero, visible and forward 1, the entity byte zero) and the given type, frames, job and position */
 static game::tasks::CEntityTask GoalRecord(uint8_t type, uint8_t frames, uint16_t gfxJob, uint16_t x, uint16_t y)
 {
     game::tasks::CEntityTask rec = {};
-    rec.vtbl = reinterpret_cast<void *>(0x005C3018u);
     rec.type = type;
     rec.dir = 0xFF;
     rec.duration = 0xFF;

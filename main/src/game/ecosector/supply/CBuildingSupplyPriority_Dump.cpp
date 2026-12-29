@@ -14,15 +14,14 @@
  */
 #include "s4.h"
 #include "msvc6_stream.h"
-#include "game/objects/ObjectBase.hpp"
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
 
 namespace game::ecosector::supply {
 
 /* 0x488630 (thiscall, one argument: the stream; ret 4; virtual slot 1). See the file's comment. */
-void CBuildingSupplyPriority::Dump(msvc6::OStream &os)
+void CBuildingSupplyPriority::Save(msvc6::OStream &os)
 {
-    reinterpret_cast<game::simulation::ObjectBase *>(this)->WriteStamp(os);
+    WriteStamp(os);
     os << ' ' << 1u << ' ';
     os << ' ' << static_cast<int>(Table().map.size) << ' ';
 
@@ -45,6 +44,6 @@ void CBuildingSupplyPriority::Dump(msvc6::OStream &os)
 /* 0x488630 hook entry (thiscall, one argument; ret 4) */
 void CC_THISCALL S4R_CBuildingSupplyPriority_Dump(game::ecosector::supply::CBuildingSupplyPriority *self, void *stream)
 {
-    self->Dump(*(msvc6::OStream *)stream);
+    self->CBuildingSupplyPriority::Save(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }

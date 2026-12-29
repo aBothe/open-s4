@@ -7,27 +7,51 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/animals/RingNode.hpp"
-#include "WrapperTrace.hpp"
 
 namespace game {
 namespace animals {
 struct AnimalKind;
 }
+namespace tasks {
+class CEntityEvent;
+}
 }
 
 namespace game {
 namespace animals {
 
+/* The virtual table 0x5C2F90 in its slot order. Slots 3, 6, 7 and 10 to 19 and 21 to 24 stay ObjectBase's; 25 to 32 are the
+   animal's own. Slot 31 is pure in the original (_purecall); it has a body here, so that the hooks of the constructors can
+   build a CAnimal in place. Only CLandAnimal objects are made. */
 class CAnimal : public game::simulation::MovingEntity {
 public:
     /* 0x413310 (thiscall, four arguments: x, y, the kind's index, the object id) */
-    CAnimal *Construct(int x, int y, int kind, int id);
+    CAnimal(int x, int y, int kind, int id);
     /* 0x413470 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (the factory's stream case). The base
        MovingEntity::Read (0x479D70) first; its unwind action is MovingEntity::Destruct (0x479CD0). Then the ring list at +0x64 (the
        allocator byte, stored as 0; a sentinel of 0x20 bytes at +0x68; the count at +0x6C); its unwind action is the ring free (0x413DE0).
        Then the vptr 0x5C2F90 and the version: from 1 on, the bytes +0x74 to +0x79 (short reads), the int +0x84 and the int +0x7C; a version
        below 2 throws the invalid-map exception after those reads; from 2 on the short at +0x60 (sign-extended). */
-    CAnimal *ConstructForLoad(msvc6::IStream &stream);
+    explicit CAnimal(msvc6::IStream &stream);
+    /* 2: 0x413410 (the body; the scalar deleting destructor is 0x4133F0): every node of the ring list is unlinked and freed
+       (ringCount drops per node), the sentinel is freed, then MovingEntity::Destruct (0x479CD0) runs */
+    ~CAnimal() override;
+
+    void WriteSaveRecord(msvc6::OStream &stream) override { Dump(stream); }      /* 1: 0x4135C0 */
+    void EntitySlot4() override { CallObjectUpdateAndGetFlags(); }               /* 4: 0x413D90 */
+    game::simulation::DrawRecord *UpdateImage() override { return StepAndDraw(); } /* 5: 0x413710 */
+    void ApplyDamage(int amount) override { NoOpSlot8(amount); }                 /* 8: 0x4133D0 */
+    void EntitySlot9(int value) override { NoOpSlot9(value); }                   /* 9: 0x4133E0 */
+    uint32_t ReceiveEvent(void *event) override;                                 /* 20: 0x471130 */
+    virtual void LogicUpdate();                                                  /* 25: 0x4138E0 */
+    virtual void VirtualDiscardEvents() { ClearEvents(); }                       /* 26: 0x471340 */
+    virtual void VirtualHandleEvent(game::tasks::CEntityEvent *) { SetFlagBit31(0); }    /* 27: 0x413BB0 */
+    virtual void VirtualSetTaskList(game::tasks::EntityTaskList *list, int unused) { SetTaskList(list, unused); } /* 28: 0x479FB0 */
+    virtual bool ReturnFalse();                                                  /* 29: 0x4133C0 */
+    virtual void UpdateByState();                                                /* 30: 0x413780 (CAnimal_Update.cpp) */
+    virtual void Lifecycle() { __builtin_trap(); }                               /* 31: CLandAnimal::Lifecycle (0x418570) */
+    virtual void SetRecord(int flag);                                            /* 32: 0x413950 */
+
     /* 0x418910 (thiscall, one argument: the AnimalKind entry): the kind's flags, a walker (CWalkingNormal) for the
        animal, its cell entry, a random direction (0..5) and the virtual method of slot 32 */
     void SetKind(AnimalKind *kind);
@@ -35,10 +59,6 @@ public:
        the walker is made as in SetKind (without the flags and the cell entry), Reregister (0x526010), then the task pointer is the
        list's first node (taskList->sentinel->next) moved on by the count. CAnimal_SetKindEntry.cpp. */
     void SetKindEntry(AnimalKind *entry, unsigned skip);
-    /* 0x413950 (thiscall, one argument: a flag; virtual slot 32 of the animal classes): loads the animation record of
-       the object's current record pointer (+0x5C, its byte 8) into the fields, sets the state 0x48, and calls the
-       object manager (0x470C70) for the flag */
-    void SetRecord(int flag);
     /* 0x413BC0 (thiscall, one argument: a flag): the record pointer of the walker chain (+0x58 -> +4 -> *) changed:
        store it, call virtual slot 32 with the flag; the state goes to 0. Without a change: slot 32 with 1 when the flag is set */
     void SetPending(int flag);
@@ -70,38 +90,10 @@ public:
     void SetFlagBit31(int unused);
     /* 0x413710 (thiscall, no arguments): virtual slot 5. Runs UpdateByState, fills the record table (0x732C98), returns it */
     game::simulation::DrawRecord *StepAndDraw();
-    /* 0x4138E0 (thiscall, no arguments; ret 0): virtual slot 25. The counter of state 5, or the move of the walker's answer */
-    void LogicUpdate();
-    /* 0x413780 (thiscall, no arguments; ret 0): virtual slot 30 (one body in the family). The sound and sub-state update (CAnimal_Update.cpp) */
-    __attribute__((noinline)) void UpdateByState();
-    /* vtable slot 30: UpdateByState, called directly */
-    void CallUpdateByState()
-    {
-        S4R_COUNT_WRAPPER(CAnimal_UpdateByState);
-        if (S4R_WRAPPER_VIRTUAL(CAnimal_UpdateByState))
-            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 30))(this);
-        else
-            UpdateByState();
-    }
-    /* vtable slot 31 (thiscall, no arguments; ret 0): CAnimal's own slot is pure (0x5B037A); the body is
-       CLandAnimal::Lifecycle (0x418570), so the call stays virtual */
-    void CallLifecycle()
-    {
-        ((void (CC_THISCALL *)(void *))VFUNC(this, 31))(this);
-    }
     /* the handlers of UpdateByState's jump table (guessed names): A (0x4137D3), B (0x41380A), and the sound at the end of B */
     void StepMoveByRemainder();
     void StepSoundRoll();
     void PlaySoundAtPosition(int sound);
-    /* 0x4133C0 (thiscall, no arguments; ret 0): virtual slot 29. Always false */
-    bool ReturnFalse();
-    /* 0x413410 (thiscall, no arguments; ret 0): the destructor body. The vtable of CAnimal (0x5C2F90) is stored, every node
-       of the ring list is unlinked and freed (ringCount drops per node), the sentinel is freed, then MovingEntity::Destruct
-       (0x479CD0) runs. See CAnimal.cpp. */
-    void DtorBody();
-    /* 0x4133F0 (thiscall, one argument: the flags; ret 4; returns this; virtual slot 2): the scalar deleting destructor.
-       DtorBody; with bit 0 of the flags the object is freed with operator delete (0x5AFEF6). See CAnimal.cpp. */
-    CAnimal *ScalarDeleting(unsigned flags);
     /* 0x4133D0 (thiscall, one argument, unused; ret 4): virtual slot 8. Does nothing. The name is a guess from the slot. */
     void NoOpSlot8(int unused);
     /* 0x4133E0 (thiscall, one argument, unused; ret 4): virtual slot 9. Does nothing. The name is a guess from the slot. */
@@ -112,7 +104,7 @@ public:
 
     int       state;      /* +0x60: 0..5, the state of the animal (SetState1..5, Lifecycle) */
     uint8_t   pad64[4];
-    RingNode *ring;       /* +0x68: the sentinel of the ring list (freed by DtorBody) */
+    RingNode *ring;       /* +0x68: the sentinel of the ring list (freed by the destructor) */
     int       ringCount;  /* +0x6C */
     void     *kindEntry;  /* +0x70: the AnimalKind of the animal (set by SetKind) */
     uint8_t   moveFlags;  /* +0x74: 0x48 (set by SetRecord); bit 3 stops the frame, the low nibble selects the move */

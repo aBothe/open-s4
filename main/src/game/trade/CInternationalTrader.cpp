@@ -1,11 +1,10 @@
 /**
  * @file CInternationalTrader.cpp
- * @brief CInternationalTrader (namespace game::trade): the base-part vptr store (0x4B1180, vtable 0x5D76E8), and the virtual
- *        slots 0 (Load, 0x4B1360) and 1 (Save, 0x4B1560), which walk the table at 0x794F24.
+ * @brief CInternationalTrader (namespace game::trade): the constructor, the virtual slots 0
+ *        (Load, 0x4B1360) and 1 (Save, 0x4B1560), which walk the table at 0x794F24, and the release of an object.
  */
 
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "CInputProcessor.hpp"
 #include "game/ecosector/EcoVector.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -16,33 +15,26 @@
 
 using game::trade::CInternationalTrader;
 
-/* 0x4B1180 (thiscall, no arguments; ret 0): stores the vptr 0x5D76E8 at +0x00 and nothing else */
-void CInternationalTrader::SetVtableOnly()
-{
-    StoreVtable(this, reinterpret_cast<const void *>(kVtable));
-}
-
+/* 0x4B1180 (thiscall, no arguments; ret 0): the destructor; it has no body */
 void CC_THISCALL S4R_CInternationalTrader_SetVtableOnly(CInternationalTrader *self)
 {
-    self->SetVtableOnly();
+    self->~CInternationalTrader();
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4B1340 (thiscall, no arguments; ret 0; returns this): the listing stores +0x08 = 1, then the vptr, then calls
    0x4B1190 (rebuilt as S4R_InitTables4B1190: cdecl, no arguments; its SEH frame is not reproduced), then +0x04 = -1
    and eax = this. The call takes no argument from this object. */
-CInternationalTrader *CInternationalTrader::Construct()
+CInternationalTrader::CInternationalTrader()
 {
     version08 = 1;
-    vtable = kVtable;
     S4R_InitTables4B1190();
     tradingPlayer = -1;
-    return this;
 }
 
 CInternationalTrader *CC_THISCALL S4R_CInternationalTrader_Construct(CInternationalTrader *self)
 {
-    CInternationalTrader *const result = self->Construct();
+    CInternationalTrader *const result = ::new (static_cast<void *>(self)) CInternationalTrader();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -97,9 +89,8 @@ void InsertRecordLast(msvc6::List<CInternationalTrader::Record> &list, const CIn
    (4 bytes), then that many records, each read into a buffer whose first dword is -1 and second dword 0 (the rest zero, then the
    read fills the 0x160 bytes), appended to list A with its size counted up; the count of list B is read into the same variable
    (no zeroing), then its records likewise. At the end the byte 0x794F30 is set to 1. */
-void CInternationalTrader::Load(void *object, void *stream)
+void CC_STDCALL CInternationalTrader::Load(void *stream)
 {
-    (void)object;
     static_cast<io::stream::CMemStream *>(stream)->ReadDwordExpect(0x2D6EBB9Bu);
     uint32_t version = 0;
     StreamRead(stream, &version, 4);
@@ -142,9 +133,9 @@ void CInternationalTrader::Load(void *object, void *stream)
    (end - begin) >> 2 of the table at 0x794F24 / 0x794F28 (0 when begin is null), is written as a dword; then for each i below the
    count (the table is read again at each i): the 9 bytes at +0x1C, the size of list A (+8) as a dword, the records of list A
    (0x160 bytes each, from each node's value), the size of list B (+0x14) as a dword, and the records of list B. */
-void CInternationalTrader::Save(void *object, void *stream)
+void CC_STDCALL CInternationalTrader::Save(void *stream)
 {
-    const uint32_t version = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + 8);
+    const uint32_t version = version08;
     static_cast<io::stream::CMemStream *>(stream)->WriteTag(0x2D6EBB9Bu);
     StreamWrite(stream, &version, 4);
 
@@ -173,13 +164,13 @@ void CInternationalTrader::Save(void *object, void *stream)
 /* the hook thunks (stdcall, two stack arguments, ret 8) */
 void CC_STDCALL S4R_CInternationalTrader_Load(void *object, void *stream)
 {
-    CInternationalTrader::Load(object, stream);
+    static_cast<CInternationalTrader *>(object)->CInternationalTrader::Load(stream);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_STDCALL S4R_CInternationalTrader_Save(void *object, void *stream)
 {
-    CInternationalTrader::Save(object, stream);
+    static_cast<CInternationalTrader *>(object)->CInternationalTrader::Save(stream);
     S4R_NO_TAIL_JUMP();
 }
 

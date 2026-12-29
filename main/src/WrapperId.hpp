@@ -30,7 +30,6 @@
     X(CAIMain_IsActive, 0x50AF30, "wrapper:CAIMain::CallIsActive") \
     X(CAIMain_HasPlayer, 0x50B0C0, "wrapper:CAIMain::CallHasPlayer") \
     X(CAIMain_ForwardPlayerRecordField, 0x50B3C0, "wrapper:CAIMain::CallForwardPlayerRecordField") \
-    X(CAnimal_UpdateByState, 0x413780, "wrapper:CAnimal::CallUpdateByState") \
     X(CTiling_ResetTables, 0x522660, "wrapper:CTiling::CallResetTables") \
     X(CTiling_Init, 0x5225B0, "wrapper:CTiling::CallInit") \
     X(CWalking_SetPosition, 0x523A20, "wrapper:CWalking::CallSetPosition") \
@@ -42,7 +41,6 @@
     X(ObjectBase_UnregisterAndHoldVirtual, 0x4729B0, "wrapper:ObjectBase::CallUnregisterAndHoldVirtual") \
     X(ISettlerRole_BaseStepBody, 0x458F20, "wrapper:ISettlerRole::CallBaseStepBody") \
     X(CSlaveRole_SpiralStep, 0x45ADB0, "wrapper:CSlaveRole::CallSpiralStep") \
-    X(CEntityTask_Write, 0x472E00, "wrapper:CEntityTask::CallWrite") \
     X(CAITaskForce_Delete, 0x514750, "wrapper:CAITaskForce::CallDelete") \
     X(CAIMain_Start, 0x50AED0, "wrapper:CAIMain::CallStart") \
     X(CTiling_ReturnGlobalDifference, 0x522F10, "wrapper:CTiling::CallReturnGlobalDifference") \

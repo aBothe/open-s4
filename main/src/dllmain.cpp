@@ -1705,7 +1705,7 @@ static const hooks::Hook kHooks[] = {
     {0x004F63B0, {0xA1, 0xA0, 0xDC, 0x65, 0x00}, (void *)CTextMsgHandler::SetMaxMessages, "CTextMsgHandler::SetMaxMessages"},
     {0x004F6470, {0x51, 0xA1, 0xD8, 0x20, 0x7D}, (void *)CTextMsgHandler::PurgeUnclassified, "CTextMsgHandler::PurgeUnclassified"},
     {0x004F6530, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)CTextMsgHandler::Refresh, "CTextMsgHandler::Refresh", true},
-    {0x004F61C0, {0x8B, 0x4C, 0x24, 0x08, 0x8B}, (void *)CTextMsgHandler::HandleEvent, "CTextMsgHandler::HandleEvent"},
+    {0x004F61C0, {0x8B, 0x4C, 0x24, 0x08, 0x8B}, (void *)S4R_CTextMsgHandler_HandleEvent, "CTextMsgHandler::HandleEvent"},
     {0x004A1620, {0x53, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CEcoSectorManager_Value, "CEcoSectorManager::Value"},
     {0x004B8B70, {0x8B, 0x81, 0x84, 0x00, 0x00}, (void *)S4R_CEcoSectorIterator_Reset, "CEcoSectorIterator::Reset"},
     {0x004B8B80, {0x8B, 0x81, 0x88, 0x00, 0x00}, (void *)S4R_CEcoSectorIterator_Next, "CEcoSectorIterator::Next"},

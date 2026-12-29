@@ -482,7 +482,6 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 /* ---- slot 14 (0x45A890, the event switch) and the cell flag helper 0x45B090 ---- */
 
 /* the globals of the event switch (addresses from the disassembly; the names are guesses, see the comments) */
-#define ENTITY_TASK_VTABLE     0x005C3018u  /* the vtable stored at +0x00 of the release record (CEntityTask) */
 #define SLAVE_TEXT_DIES        "SlaveRole: Target %i dies for %i"  /* the trace text of event type 9 (the same text as the game's) */
 
 #define SLAVE_STATE_CALLED     0x11        /* the role's state of a called settler: type 5 needs it, type 25 sets it */
@@ -536,7 +535,6 @@ static void AddReleaseRecord()
     if (list.size != 0)
         return;
     game::tasks::CEntityTask record = {};
-    record.vtbl = reinterpret_cast<void *>(ENTITY_TASK_VTABLE);
     record.type = 0x1B;
     record.dir = 0xFF;
     record.duration = 0xFF;

@@ -502,9 +502,8 @@ bool CC_CDECL S4R_GameRun_Exit()
         void **vtable = *reinterpret_cast<void ***>(ai);
         ((void (CC_THISCALL *)(void *))vtable[5])(ai);
     }
-    if (void *script = game::script::CGameScriptManager::OfGameRun()) {
-        void **vtable = *reinterpret_cast<void ***>(script);
-        ((void (CC_THISCALL *)(void *, int))vtable[2])(script, 1);
+    if (game::script::CGameScriptManager *script = game::script::CGameScriptManager::OfGameRun()) {
+        delete script;
         game::script::CGameScriptManager::OfGameRun() = nullptr;
     }
     if (void *a = game::roles::GoalTable::Current()) {

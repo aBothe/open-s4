@@ -28,9 +28,9 @@
  *     frees the player object via 0x4FE0F0.
  *   - Slot 44 (0x4F9570, added, stdcall): the 16 by 16 walk that calls slots 49 and 59 and sums the results.
  *   - Slot 51 (0x4F9DB0, added, five stack arguments): the copied 42-byte record words and the circle search of the candidate cells.
- *   - BaseDeletingDtor (0x4F75B0, added): IAIEcoManager's slot 1 (vptr kBaseVtable, optional cdecl delete, ret 4).
+ *   - BaseDeletingDtor (0x4F75B0): IAIEcoManager's slot 1 (optional cdecl delete, ret 4).
  *   - Slot 1 (0x4F75D0, the deleting destructor): calls DtorBody and frees the object when flags bit 0 is set.
- *   - DtorBody (0x4F76C0, added): sets the vtables, clears the players (ClearPlayer), frees the singleton from 0x4F70D0 when the counter at
+ *   - DtorBody (0x4F76C0, the destructor): clears the players (ClearPlayer), frees the singleton from 0x4F70D0 when the counter at
  *     0x7D2804 reaches zero, and destroys three 0x53-element arrays through the CRT helper 0x5B0286. The SEH frame is not rebuilt. Slot 1
  *     calls it directly, so its own hook is not hit.
  *   - Slot 5 (0x4F7C80, added): a player's dword of the table at +0x10 is zero (true) or is the this of the helper 0x4FE360.
@@ -66,7 +66,6 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "StoreVtable.hpp"
 #include "s4.h"
 #include "msvc6_ehvec.h"
 #include "game/ecosector/CEcoManager.hpp"
@@ -113,8 +112,6 @@ namespace {
 /* the dword tables of slots 31 and 35 (stride 848) */
 inline uint32_t kLookupTable848Slot31() { return (::game::buildings::BuildingInfoAddress() + 0x1ECu); }
 inline uint32_t kLookupTable848Slot35() { return (::game::buildings::BuildingInfoAddress() + 0x1E4u); }
-/* slot 52: the object's vtable slot 61 (+0xF4); the original passes the neighbour's x in ecx, so the probe is a thiscall with that x as its first argument */
-const uint32_t kObjectProbeSlot = 61;
 /* slot 23: the object's sub-object at +0x58 (its type is not named yet), passed as ecx to the function at 0x437670 */
 /* slot 24: the object's kind byte (+0xA, 8 for a building-like object), its field14 (+0x14) with the flag 0x04000000 */
 /* slot 36: the index (dword at +4) of the record that selects the entry in CEcoSectorManager::slots */
@@ -135,7 +132,6 @@ const uint32_t kSlot16Argument2 = 0x0F;
 /* slots 71 and 72: the vtable slot at +0x80 of the object argument, called with the vtable address as this (ecx, as the original sets it)
    and the object as the stack argument; then the helper at 0x4B9610 (slot 71) or 0x4B9660 (slot 72), thiscall on the global object at
    0x795938 with the result as its one stack argument */
-const uint32_t kObjectVtableSlot80 = 0x00000080;
 const uint32_t kSlot72Helper = 0x004B9660u;
 /* slot 39: the vtable call on the object (+0x80, this = the CEcoManager, as the original leaves ecx), the lookup at 0x426020 on the
    global object at 0x6E4F80 (thiscall, two stack arguments), the test at 0x4FBBB0 (thiscall on the object, one stack argument), the
@@ -149,14 +145,10 @@ const uint32_t kVectorBeginOffset = 0x4;
 const uint32_t kVectorEndOffset = 0x8;
 /* slot 46: the vector insert at 0x4FCD20 (thiscall on the vector, three stack arguments: the position, the count and a pointer to
    the value; ret 0xC) and the vtable slot at +0xA8 of the object (Slot42, stdcall, four stack arguments) */
-const uint32_t kObjectVtableSlot164 = 0x000000A4;
-const uint32_t kObjectVtableSlot168 = 0x000000A8;
 /* slot 48: the visited word per
    cell at 0x832828 (index (y << 6) + x, two bytes each); the low byte of the word is tested against the mask */
-const uint32_t kObjectVtableSlot244 = 0x000000F4;
 /* slot 22: the vtable slot at +0x88 of the object (called with the vtable address as this, the object as the stack argument), and the
    table of 848-byte records at 0x68D1A0, read at the dword of the record whose index is 83 * result + column */
-const uint32_t kObjectVtableSlot88 = 0x00000088;
 inline uint32_t kSlot22Table() { return (::game::buildings::BuildingInfoAddress() + 0x1F0u); }
 const uint32_t kSlot22Stride = 848;
 /* slot 7: the manager's table of entry pointers at +0x10 (indexed by the second argument), the search helper 0x4FE4E0 (thiscall on
@@ -166,9 +158,6 @@ const uint32_t kSlot7TableOffset = 0x10;
 const int32_t kSlot7RecordSize = 76;
 /* slot 43: the object's vtable slots at +0xC4 (stdcall test of a cell) and +0xEC (thiscall with the vtable as this, and the object,
    the kind and the block cell as stack arguments) */
-const uint32_t kObjectVtableSlotC4 = 0x000000C4;
-const uint32_t kObjectVtableSlotEC = 0x000000EC;
-const uint32_t kSlot28VtableOffset = 0x0000006C;
 
 }
 
@@ -189,9 +178,7 @@ uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t 
         return 2;
     game::ecosector::CEcoPlayerTables *const tables = static_cast<game::ecosector::CEcoPlayerTables *>(object);
     if (tables->active[player] == 0) {
-        void *const vptr = *reinterpret_cast<void *const *>(object);
-        void *const slot4 = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x10);
-        reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t)>(slot4)(object, player);
+        static_cast<CEcoManager *>(object)->Slot4(player);
         tables->active[player] = 1;
         tables->cleared2A8[player] = 0;
         tables->cleared202[player] = 0;
@@ -242,11 +229,7 @@ uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t 
 uint32_t CEcoManager::Slot3(void *object, uint32_t player)
 {
     game::ecosector::CEcoPlayerTables *const tables = static_cast<game::ecosector::CEcoPlayerTables *>(object);
-    void *const vptr = *reinterpret_cast<void *const *>(object);
-    void *const slot4 = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x10);
-    const auto callSlot4 = [&]() {
-        reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t)>(slot4)(object, player);
-    };
+    const auto callSlot4 = [&]() { static_cast<CEcoManager *>(object)->Slot4(player); };
     if (tables->active[player] == 0) {
         callSlot4();
         tables->active[player] = 1;
@@ -312,16 +295,14 @@ bool CEcoManager::ClearPlayer(void *object, uint32_t player)
     return true;
 }
 
-/* 0x4F76C0 (the destructor body; ret 0): sets the vtable, clears the 0x53 players (ClearPlayer), then, when the global counter
+/* 0x4F76C0 (the destructor body; ret 0): clears the 0x53 players (ClearPlayer), then, when the global counter
    0x7D2804 (decremented by 0x4FAEE0) reaches zero, frees the singleton that 0x4F70D0 returns (cleared by 0x4F70C0 and freed with
    the cdecl delete). Then it destroys three arrays of 0x53 elements through the CRT helper 0x5B0286 (stdcall: ptr, element size,
    count, element destructor): the entries at this + 0x34B5C (dtor 0x4FBFC0), the entry headers at this + 0x3462C (dtor 0x4FC1B0,
-   the same table ClearPlayer clears) and the 0xA10-byte elements at this + 0x2FC (dtor 0x4F6BF0). Finally it sets the base
-   vtable. The original's SEH frame is not rebuilt. */
-void CEcoManager::DtorBody()
+   the same table ClearPlayer clears) and the 0xA10-byte elements at this + 0x2FC (dtor 0x4F6BF0). The original's SEH frame is not rebuilt. */
+CEcoManager::~CEcoManager()
 {
     game::ecosector::CEcoPlayerTables *const tables = reinterpret_cast<game::ecosector::CEcoPlayerTables *>(this);
-    *reinterpret_cast<uint32_t *>(tables) = kVtable;
     for (uint32_t player = 0; player < kPlayerCount; ++player)
         ClearPlayer(this, player);
     const uint32_t remaining = CEcoManager::DecrementLiveCount();
@@ -338,33 +319,14 @@ void CEcoManager::DtorBody()
         tables->entryVector, kEntryVectorHeaderStride, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoListItemList_ReleaseStorage));
     S4R_EhVectorDestructorIterator(
         tables->elements2FC, kSubArrayC_Size, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_DtorBody));
-    *reinterpret_cast<uint32_t *>(tables) = kBaseVtable;
-}
-
-/* 0x4F75B0 (IAIEcoManager's vtable slot 1, thiscall, one stack argument: flags; ret 4): the deleting destructor of the base part.
-   It stores kBaseVtable (IAIEcoManager's vptr) at the object and runs no body. If flags' bit 0 is set, the object is freed with the
-   game's cdecl delete (0x5AFEF6). The object is returned. */
-void *CEcoManager::BaseDeletingDtor(void *object, uint32_t flags)
-{
-    StoreVtable(object, reinterpret_cast<const void *>(kBaseVtable));
-    if ((flags & 1) != 0)
-        msvc6::OperatorDelete(object);
-    return object;
 }
 
 void *CC_THISCALL S4R_CEcoManager_BaseDeletingDtor(CEcoManager *self, uint32_t flags)
 {
-    return CEcoManager::BaseDeletingDtor(self, flags);
-}
-
-/* 0x4F75D0 (slot 1, ret 4): the deleting destructor. The object's destructor body (DtorBody, 0x4F76C0) runs first. If the
-   flags' bit 0 is set, the object is freed with the game's cdecl delete (0x5AFEF6). The object is returned. */
-void *CEcoManager::DeletingDtor(void *object, uint32_t flags)
-{
-    reinterpret_cast<CEcoManager *>(object)->DtorBody();
+    /* 0x4F75B0 (slot 1 of IAIEcoManager's vtable, ret 4): the base part has no body; bit 0 of flags frees the object */
     if ((flags & 1) != 0)
-        msvc6::OperatorDelete(object);
-    return object;
+        msvc6::OperatorDelete(self);
+    return self;
 }
 
 /* 0x4F7C80 (slot 5, ret 0xC): the object, the player and one argument (stdcall; ecx is not used). The player's dword (the
@@ -390,10 +352,7 @@ int32_t CEcoManager::Constant2()
    and the object as the one stack argument, as the original does; the callee is not known yet. */
 int32_t CEcoManager::Lookup48(const void *object)
 {
-    void *vptr = *reinterpret_cast<void *const *>(object);
-    void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x80);
-    const uint32_t index = static_cast<uint32_t>(
-        reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *)>(slot)(vptr, object));
+    const uint32_t index = static_cast<uint32_t>(static_cast<const CEcoManager *>(object)->Slot32());
     return game::CPlayerManager::Info(index).race;
 }
 
@@ -407,9 +366,7 @@ bool CEcoManager::Slot9(void *object, uint32_t player, uint32_t x, uint32_t y)
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (x >= width || y >= width)
         return false;
-    void *vptr = *reinterpret_cast<void *const *>(object);
-    void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x80);
-    const int32_t value = reinterpret_cast<int32_t (CC_THISCALL *)(void *, void *)>(slot)(vptr, object);
+    const int32_t value = static_cast<CEcoManager *>(object)->Slot32();
     /* the stack order of the original (x, y, value, player, mode): the member's parameter names player and kind are swapped against it */
     const game::buildings::LevellingRating result = game::buildings::CBuildingLists::Instance().FindSite427610(static_cast<int>(x), static_cast<int>(y), static_cast<int>(value), static_cast<int>(player), 0);
     return result > game::buildings::LevellingRating::None;
@@ -426,9 +383,7 @@ bool CEcoManager::Slot29(void *object, uint32_t first, uint32_t x, uint32_t y)
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (x >= width || y >= width)
         return false;
-    void *const vtable = *static_cast<void *const *>(object);
-    void *const probe = static_cast<void *const *>(vtable)[0x80 / 4]; /* slot 0x80, as the namespace constant below */
-    const uint8_t player = reinterpret_cast<uint8_t (CC_STDCALL *)(void *)>(probe)(object);
+    const uint8_t player = static_cast<uint8_t>(static_cast<CEcoManager *>(object)->Slot32());
     engine::CEvn_Logic ev(engine::EvnEventType::kChangeWorkingArea, first, player);
     ev.lParam = (y << 16) + x;
     game::net::CNetGame::Current()->Send(&ev);
@@ -642,10 +597,7 @@ uint32_t CEcoManager::EntryRecordHighWord(const game::simulation::CBuilding *ent
    stay as the original makes them */
 uint32_t CEcoManager::Slot39(void *object, uint32_t kind)
 {
-    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
-    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
-    typedef uint32_t(CC_THISCALL * Virtual)(void *self, void *argument);
-    const uint32_t index = reinterpret_cast<Virtual>(slots[kObjectVtableSlot80 / 4])(static_cast<void *>(this), object);
+    const uint32_t index = static_cast<uint32_t>(static_cast<CEcoManager *>(object)->Slot32());
     const uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(kind)));
     if (first == 0)
         return 0;
@@ -672,10 +624,7 @@ uint32_t CEcoManager::Slot39(void *object, uint32_t kind)
 uint32_t CEcoManager::Slot40(void *object, uint32_t kind, void *vector)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
-    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
-    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
-    typedef uint32_t(CC_THISCALL * Virtual)(void *self, void *argument);
-    const uint32_t index = reinterpret_cast<Virtual>(slots[kObjectVtableSlot80 / 4])(static_cast<void *>(this), object);
+    const uint32_t index = static_cast<uint32_t>(static_cast<CEcoManager *>(object)->Slot32());
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
     uint32_t current = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(), static_cast<int>(index), static_cast<int>(kind)));
     if (current == 0)
@@ -705,21 +654,19 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t kind, void *vector)
    when the vector's begin is null. The queue's destructor (0x4F6BF0) is a bare ret, so it is not called. */
 uint32_t CEcoManager::Slot46(void *object, uint32_t value, void *vector)
 {
-    return FillCellVector(object, value, vector, kObjectVtableSlot168);
+    return FillCellVector(object, value, vector, &CEcoManager::Slot42);
 }
 
 /* 0x4F9670 (slot 45, stdcall, ret 0xC): the same flood fill as slot 46; the two tests go through the vtable slot at +0xA4 (slot 41) */
 uint32_t CEcoManager::Slot45(void *object, uint32_t value, void *vector)
 {
-    return FillCellVector(object, value, vector, kObjectVtableSlot164);
+    return FillCellVector(object, value, vector, &CEcoManager::Slot41);
 }
 
-uint32_t CEcoManager::FillCellVector(void *object, uint32_t value, void *vector, uint32_t testSlotOffset)
+uint32_t CEcoManager::FillCellVector(void *object, uint32_t value, void *vector, CellTest testSlot)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
-    void *const *const slots = *reinterpret_cast<void *const *const *>(object);
-    typedef uint32_t(CC_STDCALL * Virtual)(void *object, uint32_t value, uint32_t x, uint32_t y);
-    const Virtual testSlot = reinterpret_cast<Virtual>(slots[testSlotOffset / 4]);
+    const CEcoManager *const manager = static_cast<const CEcoManager *>(object);
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
     CEcoBlockQueue queue;
     queue.Reset();
@@ -728,10 +675,10 @@ uint32_t CEcoManager::FillCellVector(void *object, uint32_t value, void *vector,
         const uint32_t cell = static_cast<uint32_t>(queue.NextCell());
         const uint32_t x = cell & 0xFF;
         const uint32_t y = (cell >> 8) & 0xFF;
-        if (testSlot(object, value, x, y) != 0) {
+        if ((manager->*testSlot)(static_cast<int32_t>(value), x, y) != 0) {
             CellRecord record = {};
             record.value = value;
-            record.result = static_cast<uint16_t>(testSlot(object, value, x, y));
+            record.result = static_cast<uint16_t>((manager->*testSlot)(static_cast<int32_t>(value), x, y));
             record.x = static_cast<uint16_t>(x);
             record.y = static_cast<uint16_t>(y);
             record.flag = 1;
@@ -772,13 +719,7 @@ uint32_t CEcoManager::Slot44(void *object, uint32_t kind, uint32_t x, uint32_t y
     if (px >= width || py >= width)
         return 0;
     const int32_t d = kind == 0x70 ? 1 : (kind == 0x60 ? 2 : 0);
-    const uint32_t kSlot49Index = 0xC4 / 4;
-    const uint32_t kSlot59Index = 0xEC / 4;
-    void *const *const slots = *reinterpret_cast<void *const *const *>(object);
-    typedef bool(CC_STDCALL * Test)(void *, uint32_t, uint32_t);
-    typedef uint32_t(CC_STDCALL * Count)(void *, uint32_t, uint32_t, uint32_t);
-    const Test test = reinterpret_cast<Test>(slots[kSlot49Index]);
-    const Count count = reinterpret_cast<Count>(slots[kSlot59Index]);
+    CEcoManager *const manager = static_cast<CEcoManager *>(object);
     uint32_t total = 0;
     for (uint32_t i = 0; i < 16; ++i) {
         for (uint32_t j = 0; j < 16; ++j) {
@@ -790,8 +731,8 @@ uint32_t CEcoManager::Slot44(void *object, uint32_t kind, uint32_t x, uint32_t y
                 i = 16;
                 break;
             }
-            if (test(object, static_cast<uint32_t>(d + xs), static_cast<uint32_t>(d + ys)))
-                total += count(object, kind, static_cast<uint32_t>(xs), static_cast<uint32_t>(ys));
+            if (manager->Slot49(static_cast<uint32_t>(d + xs), static_cast<uint32_t>(d + ys)))
+                total += manager->Slot59(static_cast<int32_t>(kind), static_cast<uint32_t>(xs), static_cast<uint32_t>(ys));
             width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         }
     }
@@ -813,7 +754,7 @@ uint32_t CEcoManager::Slot47(void *object, uint32_t value, void *vector)
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
     if (CEcoSectorManager::Instance().slots[index] == nullptr)
         return 0;
-    return ScanCellGrid(object, value, vector, kObjectVtableSlot164, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
+    return ScanCellGrid(object, value, vector, &CEcoManager::Slot41, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
 }
 
 uint32_t CC_STDCALL S4R_CEcoManager_Slot47(void *object, uint32_t value, void *vector)
@@ -891,7 +832,7 @@ uint32_t CEcoManager::Slot48(void *object, uint32_t value, void *vector)
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
     if (CEcoSectorManager::Instance().slots[index] == nullptr)
         return 0;
-    return ScanCellGrid(object, value, vector, kObjectVtableSlot168, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
+    return ScanCellGrid(object, value, vector, &CEcoManager::Slot42, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
 }
 
 /* 0x4FA4B0 (slot 63, stdcall, ret 0xC): the same grid scan as slot 48 without the entry pointer check. The vector is emptied (the erase helper 0x4FD390 is a bare ret 8,
@@ -901,7 +842,7 @@ uint32_t CEcoManager::Slot63(void *object, uint32_t value, void *vector)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
-    return ScanCellGrid(object, value, vector, kObjectVtableSlot244, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
+    return ScanCellGrid(object, value, vector, &CEcoManager::Slot61, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
 }
 
 /* the grid scan shared by slots 47, 48 and 63. The mask is (1 << r) >> 1 with r the object's vtable slot 32 result (Field8Of, which
@@ -910,21 +851,16 @@ uint32_t CEcoManager::Slot63(void *object, uint32_t value, void *vector)
    mask bits set, when RecordChainHasOwner of its word is true, or when the test at testSlotOffset is zero. Otherwise the test is
    called again and a CellRecord {value, low word of that result, x, y, flag 0} is inserted at the end of the vector through
    insertAddress. The result is the element count, or 0 when begin is null. */
-uint32_t CEcoManager::ScanCellGrid(void *object, uint32_t value, void *vector, uint32_t testSlotOffset, uint32_t insertAddress)
+uint32_t CEcoManager::ScanCellGrid(void *object, uint32_t value, void *vector, CellTest testSlot, uint32_t insertAddress)
 {
     CEcoManager *const self = static_cast<CEcoManager *>(object);
     uint8_t *const v = static_cast<uint8_t *>(vector);
-    void *const *const slots = *reinterpret_cast<void *const *const *>(object);
-    typedef int32_t(CC_THISCALL * Field)(void *self, const void *entry);
-    typedef uint32_t(CC_STDCALL * Virtual)(void *object, uint32_t value, uint32_t x, uint32_t y);
     typedef void(CC_THISCALL * Insert)(void *self, void *position, uint32_t count, const void *value);
 
-    /* the original pushes the object as the one stack argument; its ecx is not used by Field8Of, so this passes the object as self too */
-    const int32_t r = reinterpret_cast<Field>(slots[kObjectVtableSlot80 / 4])(object, object);
+    const int32_t r = self->Slot32();
     const uint8_t mask = static_cast<uint8_t>((1u << (static_cast<uint32_t>(r) & 0x1F)) >> 1);
     const uint32_t maxX = static_cast<const EcoMapArea *>(object)->maxX;
     const uint32_t maxY = static_cast<const EcoMapArea *>(object)->maxY;
-    const Virtual test = reinterpret_cast<Virtual>(slots[testSlotOffset / 4]);
     for (uint32_t x = 0; x < maxX; ++x) {
         for (uint32_t y = 0; y < maxY; ++y) {
             const uint32_t cell = (y << 6) + x;
@@ -934,9 +870,9 @@ uint32_t CEcoManager::ScanCellGrid(void *object, uint32_t value, void *vector, u
                 continue;
             if (self->RecordChainHasOwner(word))
                 continue;
-            if (test(object, value, x, y) == 0)
+            if ((self->*testSlot)(static_cast<int32_t>(value), x, y) == 0)
                 continue;
-            const uint32_t result = test(object, value, x, y);
+            const uint32_t result = (self->*testSlot)(static_cast<int32_t>(value), x, y);
             CellRecord record = {};
             record.value = value;
             record.result = static_cast<uint16_t>(result);
@@ -1004,9 +940,7 @@ uint32_t CEcoManager::Slot69(SectorStatusRequest *request, uint32_t buildingId)
         entry->second = request->sector;
         entry->third = buildingId;
     }
-    typedef uint8_t(CC_STDCALL * Accept)(SectorStatusRequest *request);
-    void *const *const slots = reinterpret_cast<void *const *>(request->vtable);
-    const uint8_t accepted = reinterpret_cast<Accept>(slots[kRequestVtableSlot / 4])(request);
+    const uint8_t accepted = static_cast<uint8_t>(reinterpret_cast<const CEcoManager *>(request)->Slot32());
     uint32_t event[11] = {};
     event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
     event[1] = kSwitchBuildingEventId;
@@ -1075,9 +1009,7 @@ uint32_t CEcoManager::Slot25(SectorStatusRequest *request, uint32_t buildingType
         entry->unused[0] = x;
         entry->unused[1] = y;
     }
-    typedef uint8_t(CC_STDCALL * Accept)(SectorStatusRequest *request);
-    void *const *const slots = reinterpret_cast<void *const *>(request->vtable);
-    const uint8_t accepted = reinterpret_cast<Accept>(slots[kRequestVtableSlot / 4])(request);
+    const uint8_t accepted = static_cast<uint8_t>(reinterpret_cast<const CEcoManager *>(request)->Slot32());
     uint32_t event[11] = {};
     event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
     event[1] = kConstructBuildingEventId;
@@ -1101,9 +1033,7 @@ uint32_t CEcoManager::Slot26(SectorStatusRequest *request, uint32_t buildingId)
         entry->second = request->sector;
         entry->third = buildingId;
     }
-    typedef uint8_t(CC_STDCALL * Accept)(SectorStatusRequest *request);
-    void *const *const slots = reinterpret_cast<void *const *>(request->vtable);
-    const uint8_t accepted = reinterpret_cast<Accept>(slots[kRequestVtableSlot / 4])(request);
+    const uint8_t accepted = static_cast<uint8_t>(reinterpret_cast<const CEcoManager *>(request)->Slot32());
     uint32_t event[11] = {};
     event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
     event[1] = kDestroyBuildingEventId;
@@ -1133,10 +1063,7 @@ uint8_t CEcoManager::Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_
     const int32_t startX = static_cast<int32_t>(baseX);
     const int32_t startY = static_cast<int32_t>(baseY);
     const int32_t d = kind == 0x70 ? 1 : (kind == 0x60 ? 2 : 0);
-    void *const vtable = *reinterpret_cast<void *const *>(object);
-    void *const *const slots = reinterpret_cast<void *const *>(vtable);
-    typedef uint8_t(CC_STDCALL * Accept)(void *object, int32_t x, int32_t y);
-    typedef uint32_t(CC_THISCALL * Confirm)(void *self, void *object, uint32_t kind, int32_t x, int32_t y);
+    const CEcoManager *const manager = static_cast<const CEcoManager *>(object);
     int32_t count = 0;
     int32_t sumX = 0;
     int32_t sumY = 0;
@@ -1153,9 +1080,9 @@ uint8_t CEcoManager::Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_
             }
             const int32_t x = px + d;
             const int32_t y = py + d;
-            if (reinterpret_cast<Accept>(slots[kObjectVtableSlotC4 / 4])(object, x, y) == 0)
+            if (!manager->Slot49(static_cast<uint32_t>(x), static_cast<uint32_t>(y)))
                 continue;
-            if (reinterpret_cast<Confirm>(slots[kObjectVtableSlotEC / 4])(vtable, object, kind, px, py) == 0)
+            if (manager->Slot59(static_cast<int32_t>(kind), static_cast<uint32_t>(px), static_cast<uint32_t>(py)) == 0)
                 continue;
             ++count;
             sumX += x;
@@ -1222,10 +1149,7 @@ uint32_t CEcoManager::Slot15(void *object, uint32_t column, uint32_t selector)
 {
     if (selector > 2)
         return 0;
-    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
-    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
-    typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
-    const uint32_t r = reinterpret_cast<Call>(slots[kObjectVtableSlot88 / 4])(vtableAddress, object);
+    const uint32_t r = static_cast<uint32_t>(static_cast<const CEcoManager *>(object)->Slot34());
     CEcoManager *const singleton = CEcoManager::Singleton();
     const int32_t row = static_cast<int32_t>(r);
     switch (selector) {
@@ -1257,10 +1181,7 @@ uint32_t CEcoManager::Slot21(uint32_t unused, uint32_t id)
    result is the dword at the start of record 83 * r + column of the table at 0x68D1A0 (848 bytes each) */
 uint32_t CEcoManager::Slot22(void *object, uint32_t column)
 {
-    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
-    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
-    typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
-    const uint32_t r = reinterpret_cast<Call>(slots[kObjectVtableSlot88 / 4])(vtableAddress, object);
+    const uint32_t r = static_cast<uint32_t>(static_cast<const CEcoManager *>(object)->Slot34());
     const uint32_t index = 83u * r + column;
     return *reinterpret_cast<const uint32_t *>(kSlot22Table() + index * kSlot22Stride);
 }
@@ -1269,19 +1190,13 @@ uint32_t CEcoManager::Slot22(void *object, uint32_t column)
    the this of the vtable call, as the original passes it in ecx; the object is its stack argument; the result is the helper's */
 uint32_t CEcoManager::Slot71(void *object)
 {
-    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
-    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
-    typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
-    const uint32_t result = reinterpret_cast<Call>(slots[kObjectVtableSlot80 / 4])(vtableAddress, object);
+    const uint32_t result = static_cast<uint32_t>(static_cast<const CEcoManager *>(object)->Slot32());
     return game::statistics::CStatistic::Instance().PlayerWord8(result);
 }
 
 uint32_t CEcoManager::Slot72(void *object)
 {
-    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
-    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
-    typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
-    const uint32_t result = reinterpret_cast<Call>(slots[kObjectVtableSlot80 / 4])(vtableAddress, object);
+    const uint32_t result = static_cast<uint32_t>(static_cast<const CEcoManager *>(object)->Slot32());
     typedef uint32_t(CC_THISCALL * Helper)(void *self, uint32_t value);
     return reinterpret_cast<Helper>(kSlot72Helper)(&game::statistics::CStatistic::Instance(), result);
 }
@@ -1291,14 +1206,12 @@ uint32_t CEcoManager::Slot72(void *object)
    the low word of its dword at +0x50 and the signed high word. The object type is not named yet */
 uint32_t CEcoManager::Slot28(void *object, uint32_t id)
 {
-    void *const *const vtable = *reinterpret_cast<void *const *const *>(object);
     const game::simulation::ObjectBase *entry = game::simulation::CObjectList::Instance()[id];
     const uint32_t objectType = entry->type;
     const uint32_t point50Dword = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(entry)->point50);
     const uint32_t low = point50Dword & 0xFFFF;
     const int32_t high = static_cast<int32_t>(point50Dword) >> 16;
-    typedef uint32_t(CC_THISCALL * Call)(void *self, void *object, uint32_t word, uint32_t low, int32_t high);
-    return reinterpret_cast<Call>(vtable[kSlot28VtableOffset / 4])(const_cast<game::simulation::ObjectBase *>(entry), object, objectType, low, high);
+    return static_cast<const CEcoManager *>(object)->Slot27(objectType, low, static_cast<uint32_t>(high));
 }
 
 /* 0x4F8910 (slot 16, thiscall, three stack arguments, the first unused; ret 0xC): 0 unless the object id has kind 8; else the
@@ -1469,9 +1382,6 @@ bool CEcoManager::Slot52(const void *object, int32_t value, uint32_t x, uint32_t
         return true;
     const int32_t maxX = static_cast<const EcoMapArea *>(object)->maxX;
     const int32_t maxY = static_cast<const EcoMapArea *>(object)->maxY;
-    void *const *const vtable = *reinterpret_cast<void *const *const *>(object);
-    typedef uint32_t(CC_THISCALL * Probe)(uint32_t self, const void *object, int32_t value, uint32_t x, uint32_t y);
-    const Probe probe = reinterpret_cast<Probe>(vtable[kObjectProbeSlot]);
     const int32_t r = static_cast<int32_t>(radius);
     const int32_t cx = static_cast<int32_t>(x);
     const int32_t cy = static_cast<int32_t>(y);
@@ -1487,7 +1397,7 @@ bool CEcoManager::Slot52(const void *object, int32_t value, uint32_t x, uint32_t
             const int32_t ny = cy + dy;
             if (nx < 0 || nx > maxX || ny < 0 || ny > maxY)
                 continue;
-            if (probe(static_cast<uint32_t>(nx), object, value, static_cast<uint32_t>(nx), static_cast<uint32_t>(ny)) != 0)
+            if (static_cast<const CEcoManager *>(object)->Slot61(value, static_cast<uint32_t>(nx), static_cast<uint32_t>(ny)) != 0)
                 return true;
         }
     }
@@ -1748,7 +1658,7 @@ CEcoManager *CEcoManager::Create(uint32_t sectorId, void *parent, void *items)
     void *const block = msvc6::OperatorNew(0x3FE60u);
     if (block == nullptr)
         return nullptr;
-    return reinterpret_cast<CEcoManager *>(block)->ConstructSector(sectorId, parent, items);
+    return ::new (block) CEcoManager(sectorId, parent, items);
 }
 
 /* 0x4F70A0 (thiscall, ret 0; eax = this): the singleton slot gets this first, then the three table initialisers run on this (0x4F7220,
@@ -1764,7 +1674,7 @@ CEcoManager *CEcoManager::Construct()
 
 /* 0x4F7480 (thiscall, three stack arguments; ret 0xC; eax = this): the constructor of the block that Create allocates (the field
    offsets are the ones of the object; see the declaration). The SEH frame only undoes a failed construction and is not reproduced. */
-CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void *items)
+CEcoManager::CEcoManager(uint32_t sectorId, void *parent, void *items)
 {
     static const uint32_t kSectorIdOffset = 0x4;
     static const uint32_t kSectorByteOffset = 0x8;
@@ -1777,7 +1687,6 @@ CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void 
     static const uint32_t kHalfWidthOffsetB = 0x3FE55;
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
 
-    *reinterpret_cast<uint32_t *>(base) = kBaseVtable;
     msvc6::EhVectorConstructorIterator(base + kFirstArrayOffset, kSubArrayC_Size, kPlayerCount,
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(reinterpret_cast<void *>(&S4R_CEcoBlockQueue_Reset)),
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_DtorBody));
@@ -1789,7 +1698,6 @@ CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void 
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoFlaggedPairList_ClearItems));
     *reinterpret_cast<void **>(base + kItemsOffset) = items;
     *reinterpret_cast<void **>(base + kParentOffset) = parent;
-    *reinterpret_cast<uint32_t *>(base) = kVtable;
     for (uint32_t offset = kSectorIdOffset; offset < kParentOffset; offset += 4)
         *reinterpret_cast<uint32_t *>(base + offset) = 0;
     if (++LiveCount() != 0)
@@ -1801,7 +1709,6 @@ CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void 
     const uint8_t halfWidth = static_cast<uint8_t>(game::map::Landscape::Get().Size() / 16);
     base[kHalfWidthOffsetA] = halfWidth;
     base[kHalfWidthOffsetB] = halfWidth;
-    return this;
 }
 
 /* 0x4F7220 (thiscall, no arguments; ret 0). The five rows and the 82 columns come from the original's two nested loops: the rows
@@ -1893,10 +1800,7 @@ uint32_t CEcoManager::DecrementLiveCount()
    bytes of an entry are read at +0..+3. The SEH frame of 0x4F70D0 is not rebuilt in this file. */
 bool CEcoManager::PairBoundsTest(void *object, uint32_t firstColumn, uint32_t pos1, uint32_t secondColumn, uint32_t pos2)
 {
-    void *vptr = *reinterpret_cast<void *const *>(object);
-    void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x88);
-    const uint32_t t = static_cast<uint32_t>(
-        reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *)>(slot)(vptr, object));
+    const uint32_t t = static_cast<uint32_t>(static_cast<const CEcoManager *>(object)->Slot34());
 
     const int8_t *const b1 = reinterpret_cast<const int8_t *>(CEcoManager::Singleton()->TableEntry(t, firstColumn));
     const int8_t *const b2 = reinterpret_cast<const int8_t *>(CEcoManager::Singleton()->TableEntry(t, secondColumn));
@@ -1924,10 +1828,7 @@ bool CEcoManager::PairBoundsTest(void *object, uint32_t firstColumn, uint32_t po
    0x68D194 for slot 35. */
 int32_t CEcoManager::Lookup83(const void *object, uint32_t offset, uint32_t table)
 {
-    void *vptr = *reinterpret_cast<void *const *>(object);
-    void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x88);
-    const uint32_t r = static_cast<uint32_t>(
-        reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *)>(slot)(vptr, object));
+    const uint32_t r = static_cast<uint32_t>(static_cast<const CEcoManager *>(object)->Slot34());
     const uint32_t index = offset + r * 83u;
     return *reinterpret_cast<const int32_t *>(table + index * 848u);
 }
@@ -2027,11 +1928,8 @@ uint32_t CEcoManager::FindObjectInSector(void *visitor, int32_t arg2, int32_t po
         const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
         if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
             return 0;
-        void *const vtable = *reinterpret_cast<void *const *>(visitor);
-        const uint8_t found = reinterpret_cast<uint8_t (CC_THISCALL *)(void *, void *, int32_t, int32_t, uint32_t, uint32_t)>(
-            reinterpret_cast<void *const *>(vtable)[kVisitorSlot])(
-            vtable, visitor, arg2, pos, obj->type, static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C));
-        if (found != 0)
+        const bool found = static_cast<CEcoManager *>(visitor)->Slot10(static_cast<uint32_t>(arg2), static_cast<uint32_t>(pos), obj->type, static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C));
+        if (found)
             return id;
         id = obj->nextId;
     }
@@ -2448,8 +2346,7 @@ CEcoManager *CC_THISCALL S4R_CEcoManager_Construct(CEcoManager *self)
 /* 0x4F7480 hook (thiscall, ret 0xC; eax = this) */
 CEcoManager *CC_THISCALL S4R_CEcoManager_ConstructSector(CEcoManager *self, uint32_t sectorId, void *parent, void *items)
 {
-    CEcoManager *const constructed = self->ConstructSector(sectorId, parent, items);
-    S4R_NO_TAIL_JUMP();
+    CEcoManager *const constructed = ::new (self) CEcoManager(sectorId, parent, items);
     return constructed;
 }
 
@@ -2500,25 +2397,21 @@ bool CC_THISCALL S4R_CEcoManager_ClearPlayer(CEcoManager *, void *object, uint32
 
 void CC_THISCALL S4R_CEcoManager_DtorBody(CEcoManager *self)
 {
-    self->DtorBody();
-    S4R_NO_TAIL_JUMP();   /* keeps the ret here (no tail jump to DtorBody) */
+    self->~CEcoManager();
 }
 
-/* 0x4F75A0 (thiscall, no arguments; ret 0): the base-part store of IAIEcoManager's vptr kBaseVtable (0x5F53BC) */
-void CEcoManager::SetVtableOnly()
-{
-    StoreVtable(this, reinterpret_cast<const void *>(kBaseVtable));
-}
-
+/* 0x4F75A0 (thiscall, ret 0): IAIEcoManager's base destructor, a vptr store on a dying object; nothing to do */
 void CC_THISCALL S4R_CEcoManager_SetVtableOnly(CEcoManager *self)
 {
-    self->SetVtableOnly();
-    S4R_NO_TAIL_JUMP();   /* keeps the ret here (no tail jump to SetVtableOnly) */
+    (void)self;
 }
 
 void *CC_THISCALL S4R_CEcoManager_DeletingDtor(CEcoManager *self, uint32_t flags)
 {
-    return CEcoManager::DeletingDtor(self, flags);
+    self->~CEcoManager();
+    if ((flags & 1) != 0)
+        msvc6::OperatorDelete(self);
+    return self;
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot5(CEcoManager *, void *object, uint32_t player, uint32_t arg)
@@ -2620,15 +2513,6 @@ namespace {
 
 /* the source's owner is the dword at +4 of the object passed to slot 62; its virtual slot 61 (+0xF4) is probed */
 const uint32_t kSourceOwnerOffset = 0x4;
-const uint32_t kSourceProbeSlotIndex = 0xF4 / 4;
-
-/* the source's virtual probe (stdcall: the source, the player, x and y; the caller cleans) */
-uint32_t ProbeSource(void *source, uint32_t player, uint32_t x, uint32_t y)
-{
-    void *const vtable = *static_cast<void *const *>(source);
-    void *const probe = static_cast<void *const *>(vtable)[kSourceProbeSlotIndex];
-    return reinterpret_cast<uint32_t (CC_STDCALL *)(void *, uint32_t, uint32_t, uint32_t)>(probe)(source, player, x, y);
-}
 
 } /* namespace */
 
@@ -2650,10 +2534,10 @@ int32_t CEcoManager::Slot62(void *source, uint32_t player, game::ecosector::CEco
         const uint32_t cell = static_cast<uint32_t>(queue.NextCell());
         const uint32_t x = cell & 0xFFu;
         const uint32_t y = (cell >> 8) & 0xFFu;
-        if (ProbeSource(source, player, x, y) != 0) {
+        if (static_cast<const CEcoManager *>(source)->Slot61(static_cast<int32_t>(player), x, y) != 0) {
             game::ecosector::CEcoTriple item = game::ecosector::CEcoTriple();
             item.owner = player;
-            item.value = static_cast<uint16_t>(ProbeSource(source, player, x, y));
+            item.value = static_cast<uint16_t>(static_cast<const CEcoManager *>(source)->Slot61(static_cast<int32_t>(player), x, y));
             item.x = static_cast<uint16_t>(x);
             item.y = static_cast<uint16_t>(y);
             item.flag = 1;
@@ -2680,7 +2564,6 @@ namespace {
    gives the player byte */
 const uint32_t kSourceFieldA = 0x8;
 const uint32_t kSourceFieldB = 0x4;
-const uint32_t kSourceEventSlotIndex = 0x80 / 4;
 
 } /* namespace */
 
@@ -2708,9 +2591,7 @@ void CEcoManager::TraceCommand(const char *format, void *source, uint32_t first,
 int32_t CEcoManager::PostCommand(void *source, uint32_t first, uint32_t second, uint32_t third, const char *format, unsigned eventType)
 {
     TraceCommand(format, source, first, second, third);
-    void *const vtable = *static_cast<void *const *>(source);
-    void *const probe = static_cast<void *const *>(vtable)[kSourceEventSlotIndex];
-    const uint8_t player = reinterpret_cast<uint8_t (CC_STDCALL *)(void *)>(probe)(source);
+    const uint8_t player = static_cast<uint8_t>(static_cast<const CEcoManager *>(source)->Slot32());
     const unsigned wParam = ((first & 0xFFFFu) << 16) | (second & 0xFFFFu);
     engine::CEvn_Logic ev(eventType, wParam, player);
     ev.lParam = third;
@@ -2750,15 +2631,6 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot68(game::ecosector::CEcoManager *self, v
 namespace {
 
 /* slot 64: the source's virtual slot 50 (+0xC8) decides for each cell (stdcall: source, x, y; the caller cleans) */
-const uint32_t kSourceCellProbeSlotIndex = 0xC8 / 4;
-
-/* the cell probe of slot 64 (its result is a byte: non-zero keeps the cell) */
-uint8_t ProbeCell(void *source, uint32_t x, uint32_t y)
-{
-    void *const vtable = *static_cast<void *const *>(source);
-    void *const probe = static_cast<void *const *>(vtable)[kSourceCellProbeSlotIndex];
-    return reinterpret_cast<uint8_t (CC_STDCALL *)(void *, uint32_t, uint32_t)>(probe)(source, x, y);
-}
 
 } /* namespace */
 
@@ -2779,7 +2651,7 @@ int32_t CEcoManager::Slot64(void *source, util::DwordVector *out)
         const uint32_t cell = static_cast<uint32_t>(queue.NextCell());
         const uint32_t x = cell & 0xFFu;
         const uint32_t y = (cell >> 8) & 0xFFu;
-        if (ProbeCell(source, x, y) != 0) {
+        if (static_cast<const CEcoManager *>(source)->Slot50(x, y)) {
             const uint32_t packed = (y << 16) | x;
             out->InsertN(out->last, 1, &packed);
         }
@@ -2828,10 +2700,7 @@ bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(game::ecosector::CEcoManage
    table: 3 gives 0, and every other result (0, 1, 2, 4, or above 4) gives 1. */
 int32_t CEcoManager::ObjectKindIsNotThree() const
 {
-    const void *vptr = *reinterpret_cast<void *const *>(this);
-    void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x88);
-    const uint32_t kind = static_cast<uint32_t>(
-        reinterpret_cast<int32_t (CC_THISCALL *)(const void *, const void *)>(slot)(this, this));
+    const uint32_t kind = static_cast<uint32_t>(Slot34());
     return kind == 3u ? 0 : 1;
 }
 
@@ -2872,27 +2741,6 @@ bool CC_THISCALL S4R_CEcoManager_BlockHasFlaggedRecord(game::ecosector::CEcoMana
     return self->BlockHasFlaggedRecord(x, y);
 }
 
-namespace {
-
-/* a vtable slot of obj called as the original does: ecx is self, the object is the first stack argument, then the arguments;
-   the callee pops them (ret N) */
-template <typename R, typename... A>
-R VSlotWithSelf(const void *self, const void *obj, uint32_t offset, A... args)
-{
-    void *const vptr = *reinterpret_cast<void *const *>(obj);
-    void *const fn = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + offset);
-    return reinterpret_cast<R (CC_THISCALL *)(const void *, const void *, A...)>(fn)(self, obj, args...);
-}
-
-/* the same with ecx = the object */
-template <typename R, typename... A>
-R VSlot(const void *obj, uint32_t offset, A... args)
-{
-    return VSlotWithSelf<R>(obj, obj, offset, args...);
-}
-
-}
-
 /* 0x4FB6A0 (thiscall: this is ecx, four stack arguments: the player (the caller's player, read here as a kind), xx, yy and a
    fourth value that is never read; ret 0x10; returns bool). The object's vtable slots are used as the original does: 0xD4 and
    0xDC test a cell (object, x, y), 0x88 gives the kind of the object, 0xF4 counts (object, kind, x, y), and the kinds in the switch
@@ -2910,28 +2758,26 @@ R VSlot(const void *obj, uint32_t offset, A... args)
 bool CEcoManager::CellSuitsKind(uint32_t kind, uint32_t xx, uint32_t yy, uint32_t unusedValue) const
 {
     (void)unusedValue;
-    const void *const obj = this;
-    if (!VSlot<bool>(obj, 0xD4, xx, yy))
+    if (!Slot53(xx, yy))
         return false;
 
     const int32_t notThree = ObjectKindIsNotThree();
     if (kind < 0xEu || kind > 0x12u) {
-        const void *const vptr = *reinterpret_cast<void *const *>(obj);
-        const int32_t s = VSlotWithSelf<int32_t>(vptr, obj, 0x88);
+        const int32_t s = Slot34();
         if (s == 4) {
-            int32_t sum = VSlot<int32_t>(obj, 0xF4, notThree, xx, yy);
-            sum += VSlot<int32_t>(obj, 0xF4, 3u, xx, yy);
-            sum += VSlot<int32_t>(obj, 0xF4, 2u, xx, yy);
+            int32_t sum = Slot61(static_cast<int32_t>(notThree), xx, yy);
+            sum += Slot61(3, xx, yy);
+            sum += Slot61(2, xx, yy);
             if (sum <= 0)
                 return false;
         } else if (s == 2 || s == 1) {
             const uint32_t k = (s == 2) ? 2u : 3u;
-            int32_t sum = VSlot<int32_t>(obj, 0xF4, k, xx, yy);
-            sum += VSlot<int32_t>(obj, 0xF4, notThree, xx, yy);
+            int32_t sum = Slot61(static_cast<int32_t>(k), xx, yy);
+            sum += Slot61(static_cast<int32_t>(notThree), xx, yy);
             if (sum <= 0)
                 return false;
         } else {
-            if (VSlot<int32_t>(obj, 0xF4, notThree, xx, yy) <= 0)
+            if (static_cast<int32_t>(Slot61(notThree, xx, yy)) <= 0)
                 return false;
         }
     }
@@ -2939,17 +2785,17 @@ bool CEcoManager::CellSuitsKind(uint32_t kind, uint32_t xx, uint32_t yy, uint32_
     switch (kind) {
     case 1:
     case 7:
-        if (VSlot<bool>(obj, 0xCC, 0x70u, xx, yy, 2u))
+        if (Slot51(0x70, xx, yy, 2u))
             return true;
-        return VSlot<int32_t>(obj, 0xA4, 0x70u, xx, yy) != 0;
+        return Slot41(0x70, xx, yy) != 0;
     case 4:
-        if (VSlot<bool>(obj, 0xCC, 0x60u, xx, yy, 2u))
+        if (Slot51(0x60, xx, yy, 2u))
             return true;
-        return VSlot<int32_t>(obj, 0xA4, 0x60u, xx, yy) != 0;
+        return Slot41(0x60, xx, yy) != 0;
     case 5:
-        return VSlot<bool>(obj, 0xE8, xx, yy);
+        return Slot58(xx, yy);
     case 6: {
-        if (!VSlot<bool>(obj, 0xCC, 0u, xx, yy, 2u))
+        if (!Slot51(0, xx, yy, 2u))
             return false;
         if (BlockHasFlaggedRecord(xx, yy))
             return true;
@@ -2967,7 +2813,7 @@ bool CEcoManager::CellSuitsKind(uint32_t kind, uint32_t xx, uint32_t yy, uint32_
                     continue;
                 const uint32_t ux = static_cast<uint32_t>(x);
                 const uint32_t uy = static_cast<uint32_t>(y);
-                if (VSlot<bool>(obj, 0xD4, ux, uy) && VSlot<bool>(obj, 0xDC, ux, uy) && BlockHasFlaggedRecord(ux, uy))
+                if (Slot53(ux, uy) && Slot55(ux, uy) && BlockHasFlaggedRecord(ux, uy))
                     return true;
             }
         }
@@ -2987,21 +2833,21 @@ bool CEcoManager::CellSuitsKind(uint32_t kind, uint32_t xx, uint32_t yy, uint32_
             code = 0x30u;
         else if (kind == 0x11)
             code = 0x10u;
-        return VSlot<int32_t>(obj, 0xA4, code, xx, yy) != 0;
+        return Slot41(static_cast<int32_t>(code), xx, yy) != 0;
     }
     case 0x1F:
     case 0x20:
-        return VSlot<bool>(obj, 0xE0, xx, yy);
+        return Slot56(xx, yy);
     case 0x23:
-        return VSlot<bool>(obj, 0xD0, 6u, xx, yy, 1u);
+        return Slot52(6, xx, yy, 1u);
     case 0x24:
-        if (VSlot<bool>(obj, 0xD0, 2u, xx, yy, 1u))
+        if (Slot52(2, xx, yy, 1u))
             return true;
-        return VSlot<int32_t>(obj, 0xF4, 2u, xx, yy) != 0;
+        return Slot61(2, xx, yy) != 0;
     case 0x52:
-        if (VSlot<bool>(obj, 0xD0, 1u, xx, yy, 1u))
+        if (Slot52(1, xx, yy, 1u))
             return true;
-        return VSlot<int32_t>(obj, 0xF4, 1u, xx, yy) != 0;
+        return Slot61(1, xx, yy) != 0;
     default:
         return true;
     }
@@ -3018,7 +2864,7 @@ bool CC_THISCALL S4R_CEcoManager_CellSuitsKind(game::ecosector::CEcoManager *sel
    (thiscall, one stack argument key, ret 4), and that call's eax is returned. The original does not check for a missing object:
    the role is then read from address 0x58, which faults, and this port reads the same address. 0x43AE10 is not rebuilt, so it is
    called by its address. */
-uint32_t CEcoManager::Slot81(uint32_t id, uint32_t key)
+uint32_t CEcoManager::RoleSumForKey(uint32_t id, uint32_t key)
 {
     game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     if (object == nullptr || object->kind != game::simulation::ObjectKind::Building) {
@@ -3032,7 +2878,433 @@ uint32_t CEcoManager::Slot81(uint32_t id, uint32_t key)
 
 uint32_t CC_STDCALL S4R_CEcoManager_Slot81(uint32_t id, uint32_t key)
 {
-    const uint32_t result = CEcoManager::Slot81(id, key);
+    const uint32_t result = CEcoManager::RoleSumForKey(id, key);
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+namespace game::ecosector {
+
+/* The vtable, in slot order (IAIEcoManager.hpp). */
+
+int32_t CC_STDCALL CEcoManager::Slot0() const
+{
+    return Constant2();
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot2(uint32_t player, uint32_t x, uint32_t y)
+{
+    return Slot2(this, player, x, y);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot3(uint32_t player)
+{
+    return Slot3(this, player);
+}
+
+bool CC_STDCALL CEcoManager::Slot4(uint32_t player)
+{
+    return ClearPlayer(this, player);
+}
+
+bool CC_STDCALL CEcoManager::Slot5(uint32_t player, uint32_t arg)
+{
+    return Slot5(this, player, arg);
+}
+
+CEcoRecord *CC_STDCALL CEcoManager::Slot6(CEcoRecord *out, uint32_t targetLevel, uint32_t player, uint32_t id1, uint32_t id2, uint32_t id3)
+{
+    return RecordNearObjects(this, out, targetLevel, player, id1, id2, id3);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot7(uint32_t index, const void *centre, void *vector, uint32_t radius)
+{
+    return Slot7(this, index, centre, vector, radius);
+}
+
+int32_t CC_STDCALL CEcoManager::Slot8(uint32_t mode, uint32_t player, CEcoRecordList *records)
+{
+    return CollectRecords(this, mode, player, records);
+}
+
+bool CC_STDCALL CEcoManager::Slot9(uint32_t player, uint32_t x, uint32_t y)
+{
+    return Slot9(this, player, x, y);
+}
+
+bool CC_STDCALL CEcoManager::Slot10(uint32_t firstColumn, uint32_t pos1, uint32_t secondColumn, uint32_t pos2)
+{
+    return PairBoundsTest(this, firstColumn, pos1, secondColumn, pos2);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot11(int32_t argument, int32_t position)
+{
+    return FindObjectInSector(this, argument, position);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot12(int32_t x, int32_t y) const
+{
+    return ObjectAtCell(0, x, y);
+}
+
+uint8_t CC_STDCALL CEcoManager::Slot13(uint32_t id, uint32_t *x, int32_t *y) const
+{
+    return TryGetObjectPosition(0, id, x, y);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot14(uint32_t id, uint32_t value) const
+{
+    return Slot14(0, id, value);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot15(uint32_t column, uint32_t selector)
+{
+    return Slot15(this, column, selector);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot16(uint32_t id, uint32_t value) const
+{
+    return Slot16(0, id, value);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot17(uint32_t id) const
+{
+    return Slot17(0, id);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot18(uint32_t id) const
+{
+    return Slot18(this, id);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot19(uint32_t id) const
+{
+    return Slot19(this, id);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot20(uint32_t id) const
+{
+    return Slot20(this, id);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot21(uint32_t id) const
+{
+    return Slot21(0, id);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot22(uint32_t column)
+{
+    return Slot22(this, column);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot23(uint32_t id) const
+{
+    return Slot23(0, id);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot24(uint32_t id) const
+{
+    return Slot24(0, id);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot25(uint32_t buildingType, uint32_t x, uint32_t y)
+{
+    return Slot25(reinterpret_cast<SectorStatusRequest *>(this), buildingType, x, y);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot26(uint32_t buildingId)
+{
+    return Slot26(reinterpret_cast<SectorStatusRequest *>(this), buildingId);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot27(uint32_t value, uint32_t x, uint32_t y) const
+{
+    return Slot27(this, value, x, y);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot28(uint32_t id)
+{
+    return Slot28(this, id);
+}
+
+bool CC_STDCALL CEcoManager::Slot29(uint32_t first, uint32_t x, uint32_t y)
+{
+    return Slot29(this, first, x, y);
+}
+
+bool CC_STDCALL CEcoManager::Slot30(uint32_t id, uint32_t *lowWord, uint32_t *highWord) const
+{
+    return Slot30(0, id, lowWord, highWord);
+}
+
+int32_t CC_STDCALL CEcoManager::Slot31(uint32_t offset) const
+{
+    return Lookup83(this, offset, kLookupTable848Slot31());
+}
+
+int32_t CC_STDCALL CEcoManager::Slot32() const
+{
+    return Field8Of(reinterpret_cast<const CEcoEntry *>(this));
+}
+
+int32_t CC_STDCALL CEcoManager::Slot33() const
+{
+    return Field4Of(reinterpret_cast<const CEcoEntry *>(this));
+}
+
+int32_t CC_STDCALL CEcoManager::Slot34() const
+{
+    return Lookup48(this);
+}
+
+int32_t CC_STDCALL CEcoManager::Slot35(uint32_t offset) const
+{
+    return Lookup83(this, offset, kLookupTable848Slot35());
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot36(uint32_t argument) const
+{
+    return Slot36(this, argument);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot37(uint32_t argument) const
+{
+    return Slot37(this, argument);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot38(uint32_t argument) const
+{
+    return Slot38(this, argument);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot39(uint32_t kind)
+{
+    return Slot39(this, kind);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot40(uint32_t kind, void *vector)
+{
+    return Slot40(this, kind, vector);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot41(int32_t value, uint32_t x, uint32_t y) const
+{
+    return Slot41(this, value, x, y);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot42(int32_t value, uint32_t x, uint32_t y) const
+{
+    return Slot42(this, value, x, y);
+}
+
+uint8_t CC_STDCALL CEcoManager::Slot43(uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY)
+{
+    return Slot43(this, kind, cellX, cellY, outX, outY);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot44(uint32_t kind, uint32_t x, uint32_t y)
+{
+    return Slot44(this, kind, x, y);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot45(uint32_t value, void *vector)
+{
+    return Slot45(this, value, vector);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot46(uint32_t value, void *vector)
+{
+    return Slot46(this, value, vector);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot47(uint32_t value, void *vector)
+{
+    return Slot47(this, value, vector);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot48(uint32_t value, void *vector)
+{
+    return Slot48(this, value, vector);
+}
+
+bool CC_STDCALL CEcoManager::Slot49(uint32_t x, uint32_t y) const
+{
+    return Slot49(this, x, y);
+}
+
+bool CC_STDCALL CEcoManager::Slot50(uint32_t x, uint32_t y) const
+{
+    return Slot50(this, x, y);
+}
+
+bool CC_STDCALL CEcoManager::Slot51(int32_t value, uint32_t x, uint32_t y, int32_t radius) const
+{
+    return Slot51(this, value, x, y, radius);
+}
+
+bool CC_STDCALL CEcoManager::Slot52(int32_t value, uint32_t x, uint32_t y, uint32_t radius) const
+{
+    return Slot52(this, value, x, y, radius);
+}
+
+bool CC_STDCALL CEcoManager::Slot53(uint32_t x, uint32_t y) const
+{
+    return Slot53(this, x, y);
+}
+
+bool CC_STDCALL CEcoManager::Slot54(uint32_t x, uint32_t y) const
+{
+    return Slot54(this, x, y);
+}
+
+bool CC_STDCALL CEcoManager::Slot55(uint32_t x, uint32_t y) const
+{
+    return Slot55(this, x, y);
+}
+
+bool CC_STDCALL CEcoManager::Slot56(uint32_t x, uint32_t y) const
+{
+    return Slot56(this, x, y);
+}
+
+bool CC_STDCALL CEcoManager::Slot57(uint32_t x, uint32_t y) const
+{
+    return Slot57(this, x, y);
+}
+
+bool CC_STDCALL CEcoManager::Slot58(uint32_t x, uint32_t y) const
+{
+    return Slot58(this, x, y);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot59(int32_t value, uint32_t x, uint32_t y) const
+{
+    return Slot59(this, value, x, y);
+}
+
+bool CC_STDCALL CEcoManager::Slot60(int32_t value, uint32_t x, uint32_t y) const
+{
+    return Slot60(this, value, x, y);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot61(int32_t value, uint32_t x, uint32_t y) const
+{
+    return Slot61(this, value, x, y);
+}
+
+int32_t CC_STDCALL CEcoManager::Slot62(uint32_t player, CEcoTripleList *out)
+{
+    return Slot62(this, player, out);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot63(uint32_t value, void *vector)
+{
+    return Slot63(this, value, vector);
+}
+
+int32_t CC_STDCALL CEcoManager::Slot64(util::DwordVector *out)
+{
+    return Slot64(this, out);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot65(uint32_t x, uint32_t y) const
+{
+    return Slot65(this, x, y);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot66(uint32_t player, uint32_t targetLevel, const LevelQuery *query, CEcoRecord *out) const
+{
+    return Slot66(this, player, targetLevel, query, out);
+}
+
+int32_t CC_STDCALL CEcoManager::Slot67(uint32_t first, uint32_t second, uint32_t third)
+{
+    return Slot67(this, first, second, third);
+}
+
+int32_t CC_STDCALL CEcoManager::Slot68(uint32_t first, uint32_t second, uint32_t third)
+{
+    return Slot68(this, first, second, third);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot69(uint32_t buildingId)
+{
+    return Slot69(reinterpret_cast<SectorStatusRequest *>(this), buildingId);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot70(uint32_t messageId, uint32_t wParam, uint32_t lParam, uint32_t arg5, uint32_t arg6)
+{
+    return Slot70(reinterpret_cast<SectorStatusRequest *>(this), messageId, wParam, lParam, arg5, arg6);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot71()
+{
+    return Slot71(this);
+}
+
+uint32_t CC_STDCALL CEcoManager::Slot72()
+{
+    return Slot72(this);
+}
+
+int32_t CC_STDCALL CEcoManager::Slot73() const
+{
+    return Field20OfGlobalObject();
+}
+
+int32_t CC_THISCALL CEcoManager::Slot74(uint32_t index) const
+{
+    return WordTableMinusOne(index);
+}
+
+void CC_THISCALL CEcoManager::Slot75(uint32_t index, int32_t *first, int32_t *second) const
+{
+    ByteTablePair(index, first, second);
+}
+
+uint8_t CC_THISCALL CEcoManager::Slot76(uint32_t id)
+{
+    return Slot76(reinterpret_cast<SectorTarget *>(this), id);
+}
+
+uint32_t CC_THISCALL CEcoManager::Slot77() const
+{
+    return Word20OfIndexedEntry();
+}
+
+uint32_t CC_THISCALL CEcoManager::Slot78(int32_t value)
+{
+    return SetWord20OfIndexedEntry(value);
+}
+
+uint32_t CC_THISCALL CEcoManager::Slot79() const
+{
+    return Byte1EOfIndexedEntry();
+}
+
+uint32_t CC_THISCALL CEcoManager::Slot80(int32_t value)
+{
+    return SetByte1EOfIndexedEntry(value);
+}
+
+uint32_t CC_THISCALL CEcoManager::Slot81(uint32_t id, uint32_t key) const
+{
+    return RoleSumForKey(id, key);
+}
+
+void *CC_STDCALL CEcoManager::Slot82() const
+{
+    return Slot82(0);
+}
+
+int32_t CC_STDCALL CEcoManager::Slot83() const
+{
+    return Field3FE58Of(this);
+}
+
+int32_t CC_STDCALL CEcoManager::Slot84() const
+{
+    return Field3FE5COf(this);
+}
+
+} /* namespace game::ecosector */

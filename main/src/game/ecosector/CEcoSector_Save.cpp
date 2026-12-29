@@ -6,7 +6,6 @@
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "game/ecosector/CEcoSector.hpp"
-#include "game/objects/ObjectBase.hpp"
 #include "msvc6_deque.h"
 #include "game/ecosector/EcoSectorQueue.hpp"
 using game::ecosector::CEcoSector;
@@ -44,13 +43,14 @@ static void SaveByteGroup(msvc6::OStream &stream, unsigned char *x)
 }
 
 /* 0x499C30 (thiscall, one argument: the stream; ret 4): virtual slot 1 */
-void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
+void CEcoSector::Save(msvc6::OStream &stream)
 {
-    S4R_ObjectBase_WriteStamp(reinterpret_cast<game::simulation::ObjectBase *>(self), &stream); /* the stamp */
+    CEcoSector *const self = this;
+    WriteStamp(stream);
 
     /* the two embedded objects, their slot 1 (the one body of each class in the family, called directly): the supply
-       table's Dump (not a Save by name: CBuildingSupplyPriority::Dump writes the table) and the transport priority's Save */
-    self->supplyPriority.Dump(stream);
+       table's Save and the transport priority's */
+    self->supplyPriority.Save(stream);
     self->transportPriority.Save(stream);
 
     FieldInt(stream, (int)0xCEE458C8u);
@@ -139,4 +139,10 @@ void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
     FieldUInt(stream, self->dwords3B8[1]);
     FieldUInt(stream, self->dwords3B8[2]);
     FieldUInt(stream, self->dwords3B8[3]);
+}
+
+void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, msvc6::OStream &stream)
+{
+    self->CEcoSector::Save(stream);
+    S4R_NO_TAIL_JUMP();
 }

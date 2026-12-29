@@ -651,7 +651,7 @@ void CPriestRole::Dump(msvc6::OStream &stream)
     game::tasks::EntityTaskNode *sentinel = queue.sentinel;
     for (game::tasks::EntityTaskNode *node = sentinel->next; node != sentinel; node = node->next) {
         game::tasks::CEntityTask *task = &node->record;
-        task->CallWrite(stream);
+        task->Write(stream);
     }
 }
 

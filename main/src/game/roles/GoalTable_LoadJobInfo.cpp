@@ -9,7 +9,7 @@
    A miss of jobPart prints the job error and keeps -1 (the original does not stop). A parse error throws CBBFileException(3, name)
    (ThrowFileException), as the other XML loads do. The document and the buffer are freed at the end.
 
-   Values per job (the record, GoalTableRecord):
+   Values per job (the record, a CEntityTask):
      task     = name value (map) of the 'task' text (low byte)
      entity   = anim value of the 'entity' text, -1 as 0 (low byte)
      direction= atoi('dir') (low byte)
@@ -87,17 +87,16 @@ void LoadJob(AdvXmlDocument *document, void *map, void *gfx, GoalTable *self, ui
     const bool visible = GoalTableAtoi(JobText(document, job, "visible")) != 0;
     const bool forward = GoalTableAtoi(JobText(document, job, "forward")) != 0;
 
-    GoalTableRecord record = {};
-    record.vtable = 0x005C3018u;
-    record.task = static_cast<uint8_t>(task);
+    game::tasks::CEntityTask record = {};
+    record.type = static_cast<uint8_t>(task);
     record.entity = entityByte;
-    record.direction = static_cast<uint8_t>(dir);
+    record.dir = static_cast<uint8_t>(dir);
     record.duration = durationByte;
-    record.lookupByte = lookupByte;
+    record.frames = lookupByte;
     record.trigger = static_cast<uint8_t>(trigger);
     record.x = static_cast<uint16_t>(x);
     record.y = static_cast<uint16_t>(y);
-    record.jobPart = static_cast<uint16_t>(jobPart);
+    record.gfxJob = static_cast<uint16_t>(jobPart);
     record.word10 = 0;
     record.word12 = 0;
     record.visible = visible ? 1 : 0;

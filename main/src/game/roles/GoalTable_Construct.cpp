@@ -9,7 +9,7 @@
    4. JobInfo.xml (GoalTable_LoadJobInfo.cpp) and then jobSoundList.xml (GoalTable_LoadJobSoundList.cpp). A missing JobInfo.xml ends
       the constructor (the sound list is not loaded).
 
-   The records and the list calls are the original's: see GoalTableRecord.hpp and GoalTableConstruct.hpp. */
+   The records and the list calls are the original's: see game/tasks/CEntityTask.hpp and GoalTableConstruct.hpp. */
 #include "s4.h"
 #include "game/roles/GoalTableConstruct.hpp"
 
@@ -17,8 +17,6 @@ namespace game::roles {
 
 namespace {
 
-/* the vptr that the original stores in every record */
-const uint32_t kRecordVtable = 0x005C3018u;
 /* the table A columns: words 1..66 (0x43 is the exclusive end of the original's loop) */
 constexpr uint32_t kTableAEnd = 0x43u;
 /* the table B columns: index 1..65 (0x42 is the exclusive end), at word 66 + index */
@@ -28,19 +26,18 @@ constexpr uint32_t kTableBWordBase = 66u;
 constexpr uint32_t kGfxByteThird = 2u;
 
 /* the table A record of an alloc: the byte values of the original's first record */
-GoalTableRecord MakeTableARecord(uint8_t lookupByte, uint32_t lookup)
+game::tasks::CEntityTask MakeTableARecord(uint8_t lookupByte, uint32_t lookup)
 {
-    GoalTableRecord record = {};
-    record.vtable = kRecordVtable;
-    record.task = 0x11;
+    game::tasks::CEntityTask record = {};
+    record.type = 0x11;
     record.entity = 0;
-    record.direction = 0xFF;
+    record.dir = 0xFF;
     record.duration = 1;
-    record.lookupByte = lookupByte;
+    record.frames = lookupByte;
     record.trigger = 0;
     record.x = 0;
     record.y = 0;
-    record.jobPart = static_cast<uint16_t>(lookup);
+    record.gfxJob = static_cast<uint16_t>(lookup);
     record.word10 = 0;
     record.word12 = 0;
     record.visible = 1;
@@ -49,19 +46,18 @@ GoalTableRecord MakeTableARecord(uint8_t lookupByte, uint32_t lookup)
 }
 
 /* the table B records of an alloc: the first (0x0A, 0xFF) and the second (0x18) */
-GoalTableRecord MakeTableBRecordFirst(uint8_t lookupByte, uint32_t lookup)
+game::tasks::CEntityTask MakeTableBRecordFirst(uint8_t lookupByte, uint32_t lookup)
 {
-    GoalTableRecord record = {};
-    record.vtable = kRecordVtable;
-    record.task = 0x0A;
+    game::tasks::CEntityTask record = {};
+    record.type = 0x0A;
     record.entity = 0;
-    record.direction = 1;
+    record.dir = 1;
     record.duration = 0xFF;
-    record.lookupByte = lookupByte;
+    record.frames = lookupByte;
     record.trigger = 0;
     record.x = 0;
     record.y = 0;
-    record.jobPart = static_cast<uint16_t>(lookup);
+    record.gfxJob = static_cast<uint16_t>(lookup);
     record.word10 = 0;
     record.word12 = 0;
     record.visible = 1;
@@ -69,19 +65,18 @@ GoalTableRecord MakeTableBRecordFirst(uint8_t lookupByte, uint32_t lookup)
     return record;
 }
 
-GoalTableRecord MakeTableBRecordSecond(uint8_t lookupByte, uint32_t lookup)
+game::tasks::CEntityTask MakeTableBRecordSecond(uint8_t lookupByte, uint32_t lookup)
 {
-    GoalTableRecord record = {};
-    record.vtable = kRecordVtable;
-    record.task = 0x18;
+    game::tasks::CEntityTask record = {};
+    record.type = 0x18;
     record.entity = 0;
-    record.direction = 1;
+    record.dir = 1;
     record.duration = 0xFF;
-    record.lookupByte = lookupByte;
+    record.frames = lookupByte;
     record.trigger = 0;
     record.x = 0;
     record.y = 0;
-    record.jobPart = static_cast<uint16_t>(lookup);
+    record.gfxJob = static_cast<uint16_t>(lookup);
     record.word10 = 0;
     record.word12 = 0;
     record.visible = 1;
@@ -109,7 +104,7 @@ GoalTable *ConstructGoalTable(GoalTable *self)
                 if (list != nullptr) {
                     GoalTableEraseAll(list);
                     const uint8_t lookupByte = reinterpret_cast<goal_table_raw::GfxByteFn>(0x00585FA0u)(gfx, kind, lookup, kGfxByteThird);
-                    const GoalTableRecord record = MakeTableARecord(lookupByte, lookup);
+                    const game::tasks::CEntityTask record = MakeTableARecord(lookupByte, lookup);
                     GoalTableInsertRecord(list, &record);
                 }
             } else {
@@ -130,9 +125,9 @@ GoalTable *ConstructGoalTable(GoalTable *self)
                 if (list != nullptr) {
                     GoalTableEraseAll(list);
                     const uint8_t lookupByte = reinterpret_cast<goal_table_raw::GfxByteFn>(0x00585FA0u)(gfx, kind, lookup, kGfxByteThird);
-                    const GoalTableRecord first = MakeTableBRecordFirst(lookupByte, lookup);
+                    const game::tasks::CEntityTask first = MakeTableBRecordFirst(lookupByte, lookup);
                     GoalTableInsertRecord(list, &first);
-                    const GoalTableRecord second = MakeTableBRecordSecond(lookupByte, lookup);
+                    const game::tasks::CEntityTask second = MakeTableBRecordSecond(lookupByte, lookup);
                     GoalTableInsertRecord(list, &second);
                 }
             } else {

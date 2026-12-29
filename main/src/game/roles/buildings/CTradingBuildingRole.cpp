@@ -2404,8 +2404,8 @@ void CTradingBuildingRole::RefreshIfUnmatched()
 CTradingBuildingRole::~CTradingBuildingRole()
 {
     if (list2AC != nullptr) {
-        /* 0x4B1180 (CInternationalTrader::SetVtableOnly, thiscall, no arguments; rebuilt) on the block, then the block is freed */
-        reinterpret_cast<game::trade::CInternationalTrader *>(list2AC)->SetVtableOnly();
+        /* the trader's destructor (0x4B1180) on the block, then the block is freed */
+        reinterpret_cast<game::trade::CInternationalTrader *>(list2AC)->~CInternationalTrader();
         msvc6::OperatorDelete(list2AC);
         list2AC = nullptr;
     }
@@ -4065,7 +4065,7 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
     {
         msvc6::UnwindGuard onTraderThrow([block] { msvc6::OperatorDelete(block); });
         list2AC = block != nullptr
-                      ? S4R_CInternationalTrader_Construct(static_cast<game::trade::CInternationalTrader *>(block)) /* 0x4B1340 */
+                      ? ::new (block) game::trade::CInternationalTrader() /* 0x4B1340 */
                       : nullptr;
         onTraderThrow.Dismiss();
     }
@@ -4216,7 +4216,7 @@ game::roles::buildings::CTradingBuildingRole::CTradingBuildingRole(Created creat
     {
         msvc6::UnwindGuard onTraderThrow([block] { msvc6::OperatorDelete(block); });
         list2AC = block != nullptr
-                      ? S4R_CInternationalTrader_Construct(static_cast<game::trade::CInternationalTrader *>(block)) /* 0x4B1340 */
+                      ? ::new (block) game::trade::CInternationalTrader() /* 0x4B1340 */
                       : nullptr;
         onTraderThrow.Dismiss();
     }

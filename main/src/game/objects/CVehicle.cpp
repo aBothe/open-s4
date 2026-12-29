@@ -1003,8 +1003,7 @@ void game::simulation::CVehicle::Write(msvc6::OStream &stream)
     unsigned count = begin ? (unsigned)(tasks.last - begin) : 0u;
     VehiclePutField(stream, count);
     for (CEntityTask *p = begin; p != tasks.last; ++p) {
-        void **vtbl = static_cast<void **>(p->vtbl);
-        ((void (CC_THISCALL *)(void *, msvc6::OStream *))vtbl[1])(p, &stream);
+        p->Write(stream);
     }
 
     VehiclePutField(stream, flags6E);
@@ -1298,7 +1297,6 @@ namespace {
 CEntityTask WalkTask(uint8_t type, uint8_t frames, uint16_t x, uint16_t y, uint16_t job, uint16_t word10)
 {
     CEntityTask task;
-    task.vtbl = reinterpret_cast<void *>(0x005C3018u);
     task.type = type;
     task.entity = 0;
     task.dir = 0xFF;
@@ -1468,15 +1466,9 @@ void game::simulation::CVehicle::InitialiseLoaded(msvc6::IStream &stream)
 
         uint32_t recordCount = 0;
         stream >> &recordCount;
-        const void *const persistenceType = game::RttiTypes::CPersistence();
-        const void *const entityTaskType = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00626D38u));
         for (uint32_t index = 0; index < recordCount; ++index) {
-            void *const object = S4R_PersistenceRegistry_ReadObject(&stream);
-            CEntityTask *const record = static_cast<CEntityTask *>(
-                msvc6::RTDynamicCast(object, 0, persistenceType, entityTaskType, 1));
-            /* the original's element copy (0x413E30) ends with the CEntityTask vtable 0x5C3018, not the record's */
-            CEntityTask *const element = tasks.Insert(tasks.last, record);
-            element->vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C3018u));
+            CEntityTask *const record = CEntityTask::FromPersistent(S4R_PersistenceRegistry_ReadObject(&stream));
+            tasks.Insert(tasks.last, record); /* the original's element copy 0x413E30 */
         }
 
         if (version >= 2)

@@ -24,10 +24,20 @@ class CPile;
 }
 
 namespace game::ecosector {
-class CEcoSector {
+class CEcoSector final : public game::persistence::CPersistence {
 public:
-    uint32_t ClassWord();                /* 0x497d90 (ret 0): the class word of the registration (global 0x64fff8) */
-    /* the global class word itself (0x64FFF8; start-up stores it, ClassWord() reads it) */
+    /* 0x4975A0 (thiscall, a byte: the owner, and a dword: the sector's index; ret 8): the constructor, see CEcoSector_Ctor.cpp */
+    CEcoSector(uint8_t owner, uint32_t index);
+    /* 0x498070 (thiscall, the stream; ret 4): the constructor from a saved record (versions 5 to 7), the mirror of
+       Save. An unknown version throws. See CEcoSector_Load.cpp. */
+    explicit CEcoSector(msvc6::IStream &stream);
+    /* 0x497EA0 (thiscall, no arguments; ret 0): the destructor, not a vtable slot, see CEcoSector_Dtor.cpp */
+    ~CEcoSector();
+
+    uint32_t StampValue() const override;          /* slot 0, 0x497d90 (ret 0): the class word of the registration (global 0x64fff8) */
+    void Save(msvc6::OStream &stream) override;    /* slot 1, 0x499C30 (ret 4), see CEcoSector_Save.cpp */
+
+    /* the global class word itself (0x64FFF8; start-up stores it, StampValue() reads it) */
     static uint32_t &ClassWordGlobal() { return reinterpret_cast<uint32_t &>(::game::persistence::PersistentClassIds::ecoSector); }
     /* 0x64FFE0: the key table of KeyValueByte, KeyValueStep and ProcessKindFlags (a zero key ends a scan) */
     static const SectorKeyEntry *KeyValueTable() { return reinterpret_cast<const SectorKeyEntry *>(0x0064FFE0u); }
@@ -246,7 +256,6 @@ public:
 
     /* Fields named after their offset have no known meaning; the constructor (CEcoSector_Ctor.cpp) and Save (0x499C30) give the
        widths and the array lengths. */
-    void    *vtbl;                       /* +0x00 */
     uint32_t cellCount;                  /* +0x04: saved; the cells in the sector (IncrementCellCount when a cell joins, DecrementCellCount when one leaves; CEcoSectorManager::ReassignSector) */
     int32_t  savedCellIndex;                    /* +0x08: -1 after construction and after Save */
     int32_t  aiEventData;                    /* +0x0C: saved; the destructor sets -1 first */
@@ -275,7 +284,7 @@ public:
     EcoVector ownerIdValueRecords;                      /* +0x1B8 */
     EcoVector ownerKeyPairs;                      /* +0x1C8 */
     uint16_t buildingEntryCounts[0x2A];             /* +0x1D8 */
-    supply::CBuildingSupplyPriority supplyPriority;  /* +0x22C */
+    union { supply::CBuildingSupplyPriority supplyPriority; };  /* +0x22C; in a union: the constructors build it */
     CGoodTransportPriority          transportPriority; /* +0x240 */
     int8_t   keyedSectorBytes[5];                /* +0x2A4: one byte per slot of the table at 0x64FFB0 (KeyedSectorByte) */
     int8_t   keyValueSectorBytes[3];                /* +0x2A9: one byte per slot of the table at 0x64FFE0 (KeyValueByte) */
@@ -295,10 +304,7 @@ public:
     EcoVector storedDwordBytes;                      /* +0x3A8: a byte vector; StoreDwordV3A8 writes the dword's bytes here (the name is a guess) */
     uint32_t dwords3B8[4];               /* +0x3B8: zeroed by the constructor, saved last */
 
-    /* 0x498070 (thiscall, the stream; ret 4; returns this): the constructor from a saved record (versions 5 to 7), the mirror of
-       Save. An unknown version throws. See CEcoSector_Load.cpp. */
-    CEcoSector *ConstructForLoad(msvc6::IStream &stream);
-    /* the three loaders of ConstructForLoad (cdecl, static; CEcoSector_Load.cpp). Each returns the stream.
+    /* the three loaders of the stream constructor (cdecl, static; CEcoSector_Load.cpp). Each returns the stream.
        0x49EA40 and 0x49EB00 read a dword (not used), the element count and the elements into a table of `bytes` bytes;
        elements that do not fit are read and dropped. */
     static msvc6::IStream &LoadWordTable(msvc6::IStream &stream, uint16_t *table, uint32_t bytes);

@@ -400,7 +400,7 @@ int32_t CC_THISCALL S4R_CEcoSector_KeyValueStep(CEcoSector *self, uint32_t key, 
 }
 
 /* 0x497D90 (ret 0): the class word of CEcoSector, the value that start-up stores in the global 0x64FFF8 */
-uint32_t CEcoSector::ClassWord() { return CEcoSector::ClassWordGlobal(); }
+uint32_t CEcoSector::StampValue() const { return CEcoSector::ClassWordGlobal(); }
 
 /* 0x49E210 (thiscall, no arguments; ret 0): ReleaseV198Entries. Each 16-byte record of wordArrayRecords frees its pointer at +4 (the free is
    called even for zero) and its words +4, +8 and +0xC are zeroed; then the array (begin) is freed and the three words of wordArrayRecords
@@ -454,7 +454,12 @@ uint32_t CC_THISCALL S4R_CEcoSector_PopV198Word(game::ecosector::CEcoSector *sel
 }
 
 int CC_THISCALL S4R_CEcoSector_FirstId(CEcoSector *self, int slot) { return self->FirstId(slot); }
-uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(CEcoSector *self) { return self->ClassWord(); }
+uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(CEcoSector *self)
+{
+    const uint32_t result = self->CEcoSector::StampValue();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 void CC_THISCALL S4R_CEcoSector_Push(CEcoSector *self, int slot, unsigned id) { self->Push(slot, id); }
 void CC_THISCALL S4R_CEcoSector_Remove(CEcoSector *self, unsigned id) { self->Remove(id); }
 uint8_t CC_THISCALL S4R_CEcoSector_RemovePairV1A8(CEcoSector *self, uint32_t owner, uint32_t id)

@@ -2,13 +2,13 @@
  * @file CLandAnimal.cpp
  * @brief CLandAnimal (RTTI CLandAnimal, vtable 0x5C3558)
  * @details
- *   the constructor 0x417F30 (`Construct`): the animal's constructor, then the land fields (+0x58, +0x88..+0x9C, -1 at +0xA4), and the ring list emptied (none for a new animal). Checked: 8 land animals created in a Romans 1 start (temporary counter, removed); the animal count (8) matches the initialiser's count; the seed trace is identical with and without the hooks.
+ *   the constructor 0x417F30: the animal's constructor, then the land fields (+0x58, +0x88..+0x9C, -1 at +0xA4), and the ring list emptied (none for a new animal). Checked: 8 land animals created in a Romans 1 start (temporary counter, removed); the animal count (8) matches the initialiser's count; the seed trace is identical with and without the hooks.
  *
  *   Not rebuilt (animal behaviour): the per-tick state machine of the land animals and its helpers stay the original's: the lifecycle 0x418570 (state 4 calls the rebuilt SetState5; a counter at +0x94).
  */
 
 /*
- * CLandAnimal.cpp - CLandAnimal (CLandAnimal.hpp): the constructor 0x417F30.
+ * CLandAnimal.cpp - CLandAnimal (CLandAnimal.hpp): the constructors 0x417F30 and 0x418060 and the small slots.
  */
 #include "s4.h"
 #include "game/map/Landscape.hpp"
@@ -31,16 +31,10 @@ using game::simulation::ObjectFlags;
 namespace game {
 namespace animals {
 
-#define LAND_ANIMAL_VTBL ((void *)0x005C3558u)
-#define LAND_ANIMAL_VTBL_ANIMAL ((void *)0x005C2F90u)     /* the CAnimal vtable: the object's type while its base is destroyed */
-#define LAND_BASE_DTOR(p) S4R_MovingEntity_Destruct(reinterpret_cast<game::simulation::MovingEntity *>(p)) /* MovingEntity's destructor, 0x479CD0 */
-
 /* 0x417F30 (thiscall, four arguments) */
-CLandAnimal *CLandAnimal::Construct(int x, int y, int kind, int id)
+CLandAnimal::CLandAnimal(int x, int y, int kind, int id) : CAnimal(x, y, kind, id)
 {
-    CAnimal::Construct(x, y, kind, id);
     lastPosition = 0;
-    StoreExeVtable(LAND_ANIMAL_VTBL);
     /* the ring list: every listed node is unlinked and freed (none for a new animal) */
     RingNode *sentinel = ring;
     RingNode *node = sentinel->next;
@@ -60,20 +54,14 @@ CLandAnimal *CLandAnimal::Construct(int x, int y, int kind, int id)
     scanTarget = 0;
     taskList = reinterpret_cast<game::tasks::EntityTaskList *>((uint8_t *)this + 0x64);
     keptDirection = -1;
-    return this;
 }
 
 /* 0x418060 (thiscall, one stack argument: the stream; ret 4; returns this): the land animal's load constructor (see the header).
-   The base load is 0x413470; its unwind action (state 0) is CAnimal::DtorBody. The flag of the kind entry is 0 when the version is below 2
-   (the original leaves that stack byte unset there). The kind entry is &AnimalKind::Kinds()[type] (the word at +0xC). */
-CLandAnimal *CLandAnimal::ConstructForLoad(msvc6::IStream &stream)
+   The base load is 0x413470; its unwind action (state 0) is the animal's destructor. The flag of the kind entry is 0 when the
+   version is below 2 (the original leaves that stack byte unset there). The kind entry is &AnimalKind::Kinds()[type] (the word
+   at +0xC). */
+CLandAnimal::CLandAnimal(msvc6::IStream &stream) : CAnimal(stream) /* 0x413470 */
 {
-
-    CAnimal::ConstructForLoad(stream); /* 0x413470 */
-    msvc6::UnwindGuard onBaseThrow([this] { CAnimal::DtorBody(); }); /* 0x413410 */
-
-    StoreExeVtable(LAND_ANIMAL_VTBL);
-
     unsigned version = 0;
     stream >> (&version);
     if (version >= 1) {
@@ -127,9 +115,6 @@ CLandAnimal *CLandAnimal::ConstructForLoad(msvc6::IStream &stream)
     const int kindIndex = static_cast<int>(type);
     AddKindTasks(this, kindIndex); /* 0x416D10 */
     SetKindEntry(AnimalKind::Kinds() + kindIndex, flag); /* 0x4183D0, CAnimal::SetKindEntry */
-
-    onBaseThrow.Dismiss();
-    return this;
 }
 
 /* 0x419240 (thiscall, one argument, unused): virtual slot 9, removes the animal from the manager at 0x68CDB8 by its id
@@ -185,37 +170,9 @@ bool CLandAnimal::StateLookup(unsigned cell)
     }
 }
 
-/* 0x418000 (thiscall, no arguments; ret 0): the destructor body. The object is an animal while the base is destroyed (the
-   vtable of CAnimal, 0x5C2F90); every node of the ring list is unlinked and freed (ringCount drops per node), the sentinel
-   is freed, the base destructor (0x479CD0, MovingEntity, not rebuilt) runs last. */
-void CLandAnimal::Destruct()
+void CLandAnimal::operator delete(void *block)
 {
-    StoreExeVtable(LAND_ANIMAL_VTBL_ANIMAL);
-    RingNode *sentinel = ring;
-    RingNode *node = sentinel->next;
-    while (node != sentinel) {
-        RingNode *following = node->next;
-        node->prev->next = node->next;
-        node->next->prev = node->prev;
-        game_delete(node);
-        ringCount--;
-        node = following;
-    }
-    game_delete(sentinel);
-    ring = nullptr;
-    ringCount = 0;
-    LAND_BASE_DTOR(this);
-    S4R_NO_TAIL_JUMP();   /* keeps the base destructor's ret 0 in this function (no tail jump) */
-}
-
-/* 0x417FE0 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor. Destruct; with bit 0 of the flags the
-   object is freed by the pool (0x418530, cdecl, not rebuilt). Returns the object. */
-CLandAnimal *CLandAnimal::ScalarDeleting(unsigned flags)
-{
-    Destruct();
-    if ((flags & 1) != 0)
-        S4R_FreeAnimalBlock(this); /* 0x418530: the pool's free */
-    return this;
+    S4R_FreeAnimalBlock(block); /* 0x418530: the pool's free */
 }
 
 /* 0x417FD0 (thiscall, no arguments; ret 0): virtual slot 0; the global dword at 0x6276A0 */
@@ -247,13 +204,16 @@ void CLandAnimal::ResetFlagsToState4(int unused)
 /* the hook entries */
 game::animals::CLandAnimal *CC_THISCALL S4R_CLandAnimal_Construct(game::animals::CLandAnimal *self, int x, int y, int kind, int id)
 {
-    return self->Construct(x, y, kind, id);
+    game::animals::CLandAnimal *const result = ::new (static_cast<void *>(self)) game::animals::CLandAnimal(x, y, kind, id);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x10 of this function */
+    return result;
 }
 
 /* the hook entry of ConstructForLoad (0x418060: thiscall, one stack argument, the stream; ret 4; returns this) */
 game::animals::CLandAnimal *CC_THISCALL S4R_CLandAnimal_ConstructForLoad(game::animals::CLandAnimal *self, void *stream)
 {
-    game::animals::CLandAnimal *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    game::animals::CLandAnimal *const result =
+        ::new (static_cast<void *>(self)) game::animals::CLandAnimal(*static_cast<msvc6::IStream *>(stream));
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -273,11 +233,15 @@ uint8_t CC_THISCALL S4R_CLandAnimal_StateLookup(game::animals::CLandAnimal *self
     return self->StateLookup(cell) ? 1 : 0;
 }
 
-void CC_THISCALL S4R_CLandAnimal_Destruct(game::animals::CLandAnimal *self) { self->Destruct(); }
+void CC_THISCALL S4R_CLandAnimal_Destruct(game::animals::CLandAnimal *self) { self->CLandAnimal::~CLandAnimal(); S4R_NO_TAIL_JUMP(); }
 
 game::animals::CLandAnimal *CC_THISCALL S4R_CLandAnimal_ScalarDeleting(game::animals::CLandAnimal *self, unsigned flags)
 {
-    return self->ScalarDeleting(flags);
+    self->CLandAnimal::~CLandAnimal();
+    if ((flags & 1) != 0)
+        game::animals::CLandAnimal::operator delete(self);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 int CC_THISCALL S4R_CLandAnimal_GetClassWord(game::animals::CLandAnimal *self) { return self->GetClassWord(); }

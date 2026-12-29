@@ -177,9 +177,7 @@ void CAIEcoSectorAIEx::DtorBody()
         ownedB = nullptr;
     }
     if (ownedA != nullptr) {
-        void *object = ownedA;
-        void **vtable = *reinterpret_cast<void ***>(object);
-        reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(vtable[1])(object, 1);
+        delete static_cast<game::ecosector::IAIEcoManager *>(ownedA);
         ownedA = nullptr;
     }
     queue.items.last = queue.items.first;

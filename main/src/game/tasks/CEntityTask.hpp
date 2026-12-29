@@ -1,18 +1,34 @@
 /* game/tasks/CEntityTask.hpp - a task of an entity (RTTI CEntityTask, vtable 0x5C3018, 0x18 bytes): the record of the task lists.
    One is built from each <jobPart> of GameData\JobInfo.xml (the loader at 0x473500); the field names are that file's
-   attribute names (the game's loader writes each to the offset given here). The roles and CAnimal::SetRecord read them. */
+   attribute names (the game's loader writes each to the offset given here). The roles and CAnimal::SetRecord read them.
+
+   A record is copy constructed into raw memory (placement new: the list nodes, the vehicle's vector) and copy assigned
+   over a constructed one; the implicit assignment moves the fields and leaves the vptr, as the original's element copy
+   does. The default constructor is defaulted, so that "CEntityTask record = {};" clears every field. */
 #ifndef S4R_CENTITYTASK_HPP
 #define S4R_CENTITYTASK_HPP
 
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "msvc6_vector.h"
-#include "WrapperTrace.hpp"
 
 namespace game::tasks {
 
-struct CEntityTask {
-    void     *vtbl;     /* +0x00 */
+class CEntityTask final {
+public:
+    CEntityTask() = default;
+
+    /* 0x413EB0 (thiscall, no arguments; ret 0): the class id of a save, the global at 0x62C728 */
+    virtual int SaveClassId();                        /* 0 */
+    /* 0x472E00 (thiscall, ret 4): the element writer of a CEntityTask list (called by CVehicle::Write and the roles): the
+       base record (the class id, as ObjectBase::WriteStamp 0x408740 writes it), then the fields as ' ' value ' ' pairs in
+       the order of the struct */
+    virtual void Write(msvc6::OStream &stream);       /* 1 */
+
+    /* an object the persistence registry has read, as a task: null stays null; an object of another class throws (the
+       original casts with __RTDynamicCast, which needs type data that the rebuilt classes do not have) */
+    static CEntityTask *FromPersistent(void *object);
+
     uint8_t   type;     /* +0x04: "task", what to do */
     uint8_t   entity;   /* +0x05: "entity" (the role's byte +0xB takes it when not 0) */
     uint8_t   dir;      /* +0x06: "dir", the heading; 0xFF (negative) leaves it */
@@ -27,27 +43,11 @@ struct CEntityTask {
     uint8_t   visible;  /* +0x14: "visible" (the settler's flag 0x100) */
     uint8_t   forward;  /* +0x15: "forward": the frames start at 0, else at the last one */
 
-    /* 0x413EB0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x62C728 (not named yet) */
-    int32_t ReturnGlobal62C728();
-
     /* 0x472CE0 (thiscall, one stack argument: the stream; ret 4; returns this): the load of one task record. The vtable 0x5C3018 is
-       stored first. The version is read; when it is not 1 an exception is thrown (0x404200 and 0x5B0280, as in CEntityEvent::Read).
+       the constructor's (the thunk runs it in place). The version is read; when it is not 1 an exception is thrown (0x404200 and 0x5B0280, as in CEntityEvent::Read).
        Then six bytes (each read as a short, the low byte kept: type, entity, dir, duration, frames, trigger), two shorts (x, y), three
        ushorts (gfxJob, word10, word12), and the flags visible and forward as bools. */
     CEntityTask *Read(msvc6::IStream &stream);
-    /* 0x472E00 (thiscall, ret 4): the element writer of a CEntityTask list (the vtable slot 1, called by CVehicle::Write):
-       the base record (0x408740), then the fields as ' ' value ' ' pairs in the order of the struct */
-    __attribute__((noinline)) void Write(msvc6::OStream &stream);
-    /* vtable slot 1 (Write, 0x472E00; thiscall, one stack argument: the stream; ret 4) */
-    void CallWrite(msvc6::OStream &stream) /* slot 1: the only body in the family */
-    {
-        S4R_COUNT_WRAPPER(CEntityTask_Write);
-        if (S4R_WRAPPER_VIRTUAL(CEntityTask_Write))
-            reinterpret_cast<void (CC_THISCALL *)(void *, msvc6::OStream *)>(VFUNC(this, 1))(this, &stream);
-        else
-            Write(stream);
-    }
-
     /* 0x46B2C0 (stdcall: first, last, dst; ret 0xC): copies the records from first up to last (not included) to dst,
        one after the other with CEntityTask::Copy (0x413E30); returns the dst after the last copy (dst itself when
        first == last). Static: it works on an array of tasks, not on one object. */
@@ -64,12 +64,12 @@ struct CEntityTask {
        the first argument's stack slot; that write is not reproduced (the caller does not read it, the guess is by the code). */
     static CEntityTask *ListEraseRange(msvc6::Vector<CEntityTask> *list, CEntityTask *first, CEntityTask *last);
     /* 0x46B330 (cdecl, three arguments: first, last, dst; ret 0; returns the dst after the copies): copies the records of [first, last)
-       to dst, the bytes +4 .. +0x15 only (the vptr at +0 is not copied, as the original's element copy does not copy it). */
+       to dst by assignment: the fields +4 .. +0x15 only (the vptr at +0 is left alone). */
     static CEntityTask *CopyRecords(const CEntityTask *first, const CEntityTask *last, CEntityTask *dst);
-    /* 0x46B3B0 (cdecl, three arguments: dst, end, value; ret 0; returns end): fills [dst, end) with the bytes +4 .. +0x15 of value. */
+    /* 0x46B3B0 (cdecl, three arguments: dst, end, value; ret 0; returns end): assigns value to every record of [dst, end). */
     static CEntityTask *FillRecords(CEntityTask *dst, CEntityTask *end, const CEntityTask *value);
     /* 0x46B430 (cdecl, three arguments: first, last, dstEnd; ret 0; returns the new dst begin): copies [first, last) backward so that
-       the last record ends at dstEnd, with the same partial copy. */
+       the last record ends at dstEnd, by the same assignment. */
     static CEntityTask *CopyRecordsBackward(const CEntityTask *first, const CEntityTask *last, CEntityTask *dstEnd);
 };
 

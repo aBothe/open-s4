@@ -19,11 +19,16 @@ void CC_CDECL S4R_CTextMsgHandler_SetVtableOnly();
 bool CC_CDECL S4R_CTextMsgHandler_RegisterEventHandle();
 /* hook thunk of game::CTextMsgHandler::TextIdByKey (0x004F3230, cdecl, one argument; ret 0) */
 int CC_CDECL S4R_CTextMsgHandler_TextIdByKey(const char *name);
+/* hook thunk of game::CTextMsgHandler::HandleEvent (0x004F61C0, stdcall, the object and the event; ret 8) */
+bool CC_STDCALL S4R_CTextMsgHandler_HandleEvent(void *self, engine::CEvn_Event *ev);
 
 namespace game {
-class CTextMsgHandler {
+/* The message line's event handler (RTTI CTextMsgHandler, vtable slot 0 = HandleEvent). The object is the global at
+   Globals().object; it holds only the vptr (4 bytes). The rest of the class is static: the message line functions. */
+class CTextMsgHandler final {
 public:
-    static inline const uint32_t kVtable = 0x005F4F04u; /* stored at +0x00 of the object */
+    /* vtable slot 0, stdcall with the object as the first stack argument, ret 8 (0x4F61C0) */
+    virtual bool CC_STDCALL HandleEvent(engine::CEvn_Event *ev);
     /* the global object, the visible messages and the tick count (0x7D20E0 to 0x7D272B); the owner is not named */
     struct State {
         uint32_t object[2];
@@ -31,6 +36,8 @@ public:
         int      tickCount;
     };
     static State &Globals() { static State state{}; return state; }
+    /* the object of the handler at Globals().object (constructed by SetVtableOnly) */
+    static CTextMsgHandler &Instance() { return *reinterpret_cast<CTextMsgHandler *>(Globals().object); }
     /* the maximum number of visible messages (0x65DCA0) */
     static unsigned &MaxMessages() { return GAME_VAR(unsigned, 0x0065DCA0u); }
     /* the shown time, halved into the message's timer (0x7D20C8) */
@@ -45,7 +52,8 @@ public:
     static constexpr unsigned KEY_COUNT = 0xEFC;
     static const char *const *KeyTable();
 
-    /* 0x004F5810 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    /* 0x004F5810 (cdecl, no arguments; ret 0): constructs the handler in place at the global object (the name is the
+       original's; the body is the constructor, which stores the vptr and nothing else) */
     static void SetVtableOnly();
     /* 0x4F5820 (cdecl, no arguments; returns al): registers the global object as an event handle of the event engine */
     static bool RegisterEventHandle();
@@ -71,8 +79,9 @@ public:
     static void SetMaxMessages(unsigned n);                           /* 0x4f63b0 */
     static void PurgeUnclassified();                                  /* 0x4f6470 */
     static void Refresh(int force, int lParamHighByte);                        /* 0x4f6530: send the list to the GUI */
-    static bool CC_STDCALL HandleEvent(void *unused, engine::CEvn_Event *ev); /* 0x4f61c0 (vtable slot 0) */
 };
+
+static_assert(sizeof(CTextMsgHandler) == 4, "CTextMsgHandler is the vptr only");
 }
 
 #endif

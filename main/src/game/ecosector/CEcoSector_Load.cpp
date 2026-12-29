@@ -54,11 +54,10 @@ void InitVector(EcoVector &vector, uint8_t tag)
 
 } // namespace
 
-CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
+CEcoSector::CEcoSector(msvc6::IStream &stream)
 {
     const uint8_t allocByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&stream));
 
-    vtbl = reinterpret_cast<void *>(0x005C2224u); /* CPersistence */
     InitVector(kindQueues, allocByte);
     InitVector(wordArrayRecords, allocByte);
     InitVector(ownerIdPairs, allocByte);
@@ -71,8 +70,8 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
         ReleaseV198Entries(wordArrayRecords);
         kindQueues.DestroyQueueRecords();
     });
-    S4R_CBuildingSupplyPriority_ConstructForLoad(&supplyPriority, &stream);
-    msvc6::UnwindGuard supplyGuard([this] { S4R_CBuildingSupplyPriority_DestroyTable(&supplyPriority); });
+    ::new (static_cast<void *>(&supplyPriority)) supply::CBuildingSupplyPriority(stream);
+    msvc6::UnwindGuard supplyGuard([this] { supplyPriority.~CBuildingSupplyPriority(); });
     S4R_CGoodTransportPriority_Read(&transportPriority, &stream);
     InitVector(roundRobinAmountsType15, allocByte);
     InitVector(roundRobinKeysType15, allocByte);
@@ -86,8 +85,6 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
         roundRobinKeysType15.ReleaseStorage();
         roundRobinAmountsType15.ReleaseStorage();
     });
-    vtbl = reinterpret_cast<void *>(0x005D6BBCu); /* CEcoSector */
-
     int32_t unused = 0;
     stream >> (&unused);
     /* the version goes into the argument slot, which still holds the stream pointer */
@@ -198,7 +195,6 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
     bytesGuard.Dismiss();
     supplyGuard.Dismiss();
     listsGuard.Dismiss();
-    return this;
 }
 
 msvc6::IStream &CEcoSector::LoadWordTable(msvc6::IStream &stream, uint16_t *table, uint32_t bytes)
@@ -268,7 +264,7 @@ msvc6::IStream &CEcoSector::LoadWordVector(msvc6::IStream &stream, msvc6::Vector
 
 game::ecosector::CEcoSector *CC_THISCALL S4R_CEcoSector_ConstructForLoad(game::ecosector::CEcoSector *self, msvc6::IStream *stream)
 {
-    game::ecosector::CEcoSector *const result = self->ConstructForLoad(*stream);
+    game::ecosector::CEcoSector *const result = ::new (static_cast<void *>(self)) game::ecosector::CEcoSector(*stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }

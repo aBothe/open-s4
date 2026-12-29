@@ -19,13 +19,12 @@
 #include "resources/CTextManager.hpp"
 #include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"
-#include "StoreVtable.hpp"
 #include "game/CTextMsgHandler.hpp"
 
-/* 0x004F5810 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+/* 0x004F5810 (cdecl, no arguments; ret 0): constructs the handler in place at the global object: the vptr only */
 void game::CTextMsgHandler::SetVtableOnly()
 {
-    StoreVtable(game::CTextMsgHandler::Globals().object, reinterpret_cast<const void *>(game::CTextMsgHandler::kVtable));
+    new (static_cast<void *>(game::CTextMsgHandler::Globals().object)) game::CTextMsgHandler();
 }
 
 void CC_CDECL S4R_CTextMsgHandler_SetVtableOnly()
@@ -508,8 +507,8 @@ void CTextMsgHandler::Refresh(int force, int lParamHighByte)
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
-/* 0x4F61C0 */
-bool CC_STDCALL CTextMsgHandler::HandleEvent(void *, CEvn_Event *ev)
+/* 0x4F61C0 (stdcall, the object as the first stack argument, the event; ret 8; returns al) */
+bool CC_STDCALL CTextMsgHandler::HandleEvent(CEvn_Event *ev)
 {
     switch (ev->type) {
     case engine::EvnEventType::kMessageActivate:
@@ -531,6 +530,14 @@ bool CC_STDCALL CTextMsgHandler::HandleEvent(void *, CEvn_Event *ev)
     return false;
 }
 
+/* hook thunk of 0x4F61C0 (the exe's slot 0 address): the object is the first stack argument; forwards to the member */
+bool CC_STDCALL S4R_CTextMsgHandler_HandleEvent(void *self, engine::CEvn_Event *ev)
+{
+    const bool result = static_cast<game::CTextMsgHandler *>(self)->game::CTextMsgHandler::HandleEvent(ev);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4F0B70: switch the 11 message classes (the table at 0x5E8AFC: indices into the class arrays) on or off by
    a bit mask: the class' flag is 1 when its bits at 0x7D1580 meet the mask. Entries mapped to 5 are left. */
 void CC_CDECL S4R_ApplyClassMask(unsigned mask)
@@ -547,7 +554,7 @@ void CC_CDECL S4R_ApplyClassMask(unsigned mask)
 /* 0x4F5820 */
 bool game::CTextMsgHandler::RegisterEventHandle()
 {
-    return engine::IEventEngine::Current()->RegisterHandle(Globals().object);
+    return engine::IEventEngine::Current()->RegisterHandle(static_cast<void *>(&Instance()));
 }
 
 bool CC_CDECL S4R_CTextMsgHandler_RegisterEventHandle()

@@ -10,7 +10,6 @@
 #include "game/movement/WalkTables.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/roles/buildings/CDarkTempleRole.hpp"
@@ -40,14 +39,14 @@ using game::simulation::ObjectKind;
 using game::simulation::SettlerKind;
 
 /* 0x0048FB20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-void CDarkTribe::SetVtableOnly()
+void CDarkTribe::ConstructInstance()
 {
-    StoreVtable(&CDarkTribe::Object(), reinterpret_cast<const void *>(kVtable));
+    ::new (static_cast<void *>(&CDarkTribe::Object())) CDarkTribe;
 }
 
 void CC_CDECL S4R_CDarkTribe_SetVtableOnly()
 {
-    CDarkTribe::SetVtableOnly();
+    CDarkTribe::ConstructInstance();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -326,10 +325,8 @@ uint32_t CDarkTribe::Slot2(uint32_t id)
         /* 0x0048F020 (stdcall, the id and r; ret 8; rebuilt as SettlerTakesBuilding) */
         return SettlerTakesBuilding(id, static_cast<uint32_t>(r));
     }
-    /* the vtable slot 1 of this (0x0048F1F0, Slot1, rebuilt; thiscall, the id and 0; the callee cleans its arguments); still
-       called through its address, as the original does */
-    void **vtbl = *reinterpret_cast<void ***>(this);
-    return ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t))vtbl[1])(this, id, 0);
+    /* virtual slot 1 of this (0x0048F1F0) */
+    return static_cast<uint32_t>(Slot1(id, 0));
 }
 
 /* 0x0048F670 (thiscall on no object: ecx is overwritten before any read, so the member is static; four arguments: the id, x, y
@@ -424,10 +421,8 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
     } else {
         const uint8_t bit6Clear = static_cast<uint8_t>((~flagBytes[cell] >> 6) & 1);
         const uint32_t mask4 = (want != 0) ? 4u : 0u;
-        /* virtual slot 7 of this (0x48F9A0, Slot7 of this class; thiscall, the cell and the flag; ret 8) */
-        void **vtbl = *reinterpret_cast<void ***>(this);
-        const uint32_t slot7 = ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t))vtbl[0x1C / 4])(this, cell, flag);
-        if (static_cast<uint8_t>(slot7) != 0) {
+        /* virtual slot 7 of this (0x48F9A0) */
+        if (Slot7(cell, static_cast<uint8_t>(flag))) {
             if (bit6Clear == 0) {
                 int32_t foundX = 0;
                 int32_t foundY = 0;
@@ -762,60 +757,56 @@ bool CDarkTribe::Slot7(uint32_t cell, uint8_t flag)
 
 int32_t CC_THISCALL S4R_CDarkTribe_Slot0(CDarkTribe *self, uint32_t id)
 {
-    /* static member: the object is not read */
-    (void)self;
-    int32_t result = CDarkTribe::Slot0(id);
+    int32_t result = self->CDarkTribe::Slot0(id);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int32_t CC_THISCALL S4R_CDarkTribe_Slot1(CDarkTribe *self, uint32_t id, uint32_t flag)
 {
-    int32_t result = self->Slot1(id, flag);
+    int32_t result = self->CDarkTribe::Slot1(id, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot2(CDarkTribe *self, uint32_t id)
 {
-    uint32_t result = self->Slot2(id);
+    uint32_t result = self->CDarkTribe::Slot2(id);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot3(CDarkTribe *self, uint32_t a, uint32_t b, uint32_t flag)
 {
-    uint32_t result = self->Slot3(a, b, flag);
+    uint32_t result = self->CDarkTribe::Slot3(a, b, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 uint32_t CC_THISCALL S4R_CDarkTribe_Slot4(CDarkTribe *self, uint32_t a, uint32_t b, uint32_t c)
 {
-    uint32_t result = self->Slot4(a, b, c);
+    uint32_t result = self->CDarkTribe::Slot4(a, b, c);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 bool CC_THISCALL S4R_CDarkTribe_Slot5(CDarkTribe *self, uint32_t player, uint32_t x, uint32_t y)
 {
-    bool result = self->Slot5(player, x, y);
+    bool result = self->CDarkTribe::Slot5(player, x, y);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 bool CC_THISCALL S4R_CDarkTribe_Slot7(CDarkTribe *self, uint32_t cell, uint8_t flag)
 {
-    /* static member: the object is not read */
-    (void)self;
-    bool result = CDarkTribe::Slot7(cell, flag);
+    bool result = self->CDarkTribe::Slot7(cell, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 ObjectBase *CC_THISCALL S4R_CDarkTribe_Slot6(CDarkTribe *self, uint32_t id)
 {
-    ObjectBase *result = self->Slot6(id);
+    ObjectBase *result = self->CDarkTribe::Slot6(id);
     S4R_NO_TAIL_JUMP();
     return result;
 }

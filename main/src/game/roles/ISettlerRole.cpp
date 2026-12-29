@@ -124,13 +124,11 @@ uint8_t ReadByteField(msvc6::IStream &stream)
     return (uint8_t)value;
 }
 
-/* one entry of an entity list: the persistence registry's reader (0x4088D0), then the RTTI cast of the game (0x5B03B0, cdecl,
-   five arguments: the object, the offset 0, the source and destination type descriptors, the isReference flag) */
+/* one entry of an entity list: the persistence registry's reader (0x4088D0), then the object as a task (the original casts
+   with __RTDynamicCast, 0x5B03B0) */
 game::tasks::CEntityTask *ReadEntityObject(msvc6::IStream &stream)
 {
-    void *obj = S4R_PersistenceRegistry_ReadObject(&stream);
-    return static_cast<game::tasks::CEntityTask *>(msvc6::RTDynamicCast(
-        obj, 0, game::RttiTypes::CPersistence() /* CPersistence type info */, (const void *)0x00626D38u /* CEntityTask type info */, 1));
+    return game::tasks::CEntityTask::FromPersistent(S4R_PersistenceRegistry_ReadObject(&stream));
 }
 
 /* a float field (+0x24, +0x28): the original skips the spaces, then reads the characters up to the next space (the space
@@ -757,7 +755,6 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::t
 
     /* the first record (type 7), the rest of it zero */
     game::tasks::CEntityTask rec = {};
-    rec.vtbl = reinterpret_cast<void *>(0x005C3018u);
     rec.type = 7;
     rec.dir = 0xFF;
     rec.duration = 0xFF;

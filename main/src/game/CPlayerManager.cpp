@@ -10,7 +10,6 @@
 /* game/CPlayerManager.cpp - CPlayerManager: Load (0x4F1430, slot 0) and Save (0x4F14B0, slot 1). */
 #include "config/MagicConfigTables.hpp"
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/SPlayerBlock.hpp"
 
@@ -19,14 +18,14 @@ namespace {
 } /* namespace */
 
 /* 0x004F0E40 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-void game::CPlayerManager::SetVtableOnly()
+void game::CPlayerManager::ConstructInstance()
 {
-    StoreVtable(game::CPlayerManager::SaveData(), reinterpret_cast<const void *>(game::CPlayerManager::kVtable));
+    ::new (static_cast<void *>(s_storage)) CPlayerManager;
 }
 
 void CC_CDECL S4R_CPlayerManager_SetVtableOnly()
 {
-    game::CPlayerManager::SetVtableOnly();
+    game::CPlayerManager::ConstructInstance();
     S4R_NO_TAIL_JUMP();
 }
 
@@ -46,7 +45,7 @@ namespace game {
 /* 0x4F1430 (slot 0): the count is read between 0 and 0xC (slot 1), the local player is a dword (slot 2). For each player
    the game data is loaded first, then its lists are reset; then the CPlayerInfo records follow. The object argument is
    the global manager and is not used. */
-void CPlayerManager::Load(void *stream)
+void CC_STDCALL CPlayerManager::Load(void *stream)
 {
     NumPlayers() = (int)STREAM_READ_INDEX(stream, 0, 0xC);
     LocalPlayer() = (int)STREAM_READ_DWORD(stream);
@@ -60,7 +59,7 @@ void CPlayerManager::Load(void *stream)
 
 /* 0x4F14B0 (slot 1): the count and the local player are written as dwords (slot 5), then the game data of each player,
    then the CPlayerInfo of each player. */
-void CPlayerManager::Save(void *stream)
+void CC_STDCALL CPlayerManager::Save(void *stream)
 {
     STREAM_WRITE_DWORD(stream, (uint32_t)NumPlayers());
     STREAM_WRITE_DWORD(stream, (uint32_t)LocalPlayer());
@@ -182,11 +181,13 @@ void CC_CDECL S4R_CPlayerManager_InitPlayerBlock(int player)
 /* 0x4F1430 (slot 0) */
 void CC_STDCALL S4R_CPlayerManager_Load(game::CPlayerManager *self, void *stream)
 {
-    self->Load(stream);
+    self->CPlayerManager::Load(stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4F14B0 (slot 1) */
 void CC_STDCALL S4R_CPlayerManager_Save(game::CPlayerManager *self, void *stream)
 {
-    self->Save(stream);
+    self->CPlayerManager::Save(stream);
+    S4R_NO_TAIL_JUMP();
 }

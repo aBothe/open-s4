@@ -2,7 +2,7 @@
  * @file CAnimal.cpp
  * @brief CAnimal (RTTI CAnimal, vtable 0x5C2F90, 0xAC bytes)
  * @details
- *   the constructor 0x413310 (`Construct`): the moving base, the sentinel of the ring list at +0x68, the position, the flag 0x80, the kind word at +0xC, the count of the kind's table at +0x26 (`KindTableCount`, 0x586050, read from the object at 0xA32A1C). The write of the byte at +0x19 is overwritten by the position, as in the original.
+ *   the constructor 0x413310: the moving base, the sentinel of the ring list at +0x68, the position, the flag 0x80, the kind word at +0xC, the count of the kind's table at +0x26 (`KindTableCount`, 0x586050, read from the object at 0xA32A1C). The write of the byte at +0x19 is overwritten by the position, as in the original.
  *
  *   `src/game/animals/CAnimal.cpp` (update)
  *   also 0x416D10 (`AddKindTasks`, cdecl, animal and kind): the kind's tasks (types 0x11, 0x10, 6, 6 and 0x1B, with job counts from 0x586120, the graphics system, kept original as a boundary) appended to the animal's ring (the task list at +0x64/+0x68, the count at +0x6C). The default case (kinds without a case) uses the animal's pointer as the job id, as the original does (possible bug, not confirmed). Checked: the registration runs 8 times in a Romans 1 start (kinds 1, 5, 7, 9, 16; the 8 land animals), identical seed trace with and without the hook. Not verified: the content of the task lists (the teardown dump found no objects: the object table is cleared before the animal manager's teardown).
@@ -30,13 +30,13 @@
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "game/tasks/CEntityEvent.hpp"
+#include "game/objects/CBuilding.hpp"
 
 using game::simulation::ObjectFlags;
 
 namespace game {
 namespace animals {
-
-#define ANIMAL_VTBL   ((void *)0x005C2F90u)
 
 /* 0x586050 (thiscall, one argument): (the entry at index of the table at +0x77C, minus 0x14) / 4 */
 uint32_t KindTableCount(void *obj, int index)
@@ -47,10 +47,8 @@ uint32_t KindTableCount(void *obj, int index)
 }
 
 /* 0x413310 (thiscall, four arguments) */
-CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
+CAnimal::CAnimal(int x, int y, int kind, int id) : MovingEntity(id)
 {
-    game::simulation::MovingEntity::Construct(id);
-    ((uint8_t *)this)[0x19] = (uint8_t)id;
     RingNode *node = util::NewBytes<RingNode>(0x20);
     if (node != 0) {
         node->next = node;
@@ -58,8 +56,7 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
     }
     ring = node;
     ringCount = 0;
-    StoreExeVtable(ANIMAL_VTBL);
-    pos = y * 0x10000 + x; /* overwrites the byte stored above (kept as in the original) */
+    pos = y * 0x10000 + x; /* the original stores the id's low byte at +0x19 first, which this overwrites */
     this->game::simulation::ObjectBase::kind = game::simulation::ObjectKind::Animal;   /* the parameter `kind` is the animal's kind index, not this byte */
     this->type = (uint16_t)kind;
     state = 0;
@@ -68,7 +65,6 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
     stateTicks = 0;
     soundHandle = -1;
     gfxJob = (uint16_t)KindTableCount(resources::CGfxManager::Current(), kind);
-    return this;
 }
 
 /* 0x418910 (thiscall, one argument) */
@@ -141,7 +137,6 @@ static void AppendTask(CAnimal *animal, const game::tasks::CEntityTask *task)
 static game::tasks::CEntityTask MakeTask(uint8_t type, uint8_t value, uint16_t id)
 {
     game::tasks::CEntityTask t;
-    t.vtbl = (void *)0x005C3018u;
     t.type = type;
     t.entity = 0;
     t.dir = 0xFF;
@@ -213,9 +208,8 @@ void AddKindTasks(CAnimal *animal, int kind)
    two unwind actions: after the base load the state is 0 (MovingEntity::Destruct, 0x479CD0); after the ring list is made the state is 1
    (the ring free, 0x413DE0 on the list at +0x64 in the exe; List::Destroy here). The allocator byte of the list is the stream slot's
    low byte in the original: stored as 0 here (uninitialized). */
-CAnimal *CAnimal::ConstructForLoad(msvc6::IStream &stream)
+CAnimal::CAnimal(msvc6::IStream &stream) : MovingEntity(stream)
 {
-    game::simulation::MovingEntity::Read(&stream); /* 0x479D70 */
     msvc6::UnwindGuard onBaseThrow([this] { game::simulation::MovingEntity::Destruct(); }); /* 0x479CD0 */
 
     /* the ring list at +0x64: the allocator byte (pad64[0]), then a self-linked sentinel of 0x20 bytes at +0x68, the count 0 */
@@ -226,8 +220,6 @@ CAnimal *CAnimal::ConstructForLoad(msvc6::IStream &stream)
     ring = sentinel;
     ringCount = 0;
     msvc6::UnwindGuard onRingThrow([this] { reinterpret_cast<msvc6::List<uint32_t> *>(&pad64)->Destroy(); }); /* the list at +0x64 */
-
-    StoreExeVtable(ANIMAL_VTBL);
 
     unsigned version = 0;
     stream >> (&version);
@@ -260,15 +252,13 @@ CAnimal *CAnimal::ConstructForLoad(msvc6::IStream &stream)
 
     onRingThrow.Dismiss();
     onBaseThrow.Dismiss();
-    return this;
 }
 
-/* 0x413410 (thiscall, no arguments; ret 0): the destructor body. The vtable of CAnimal (0x5C2F90) is stored; every node
-   of the ring list is unlinked and freed (ringCount drops per node), the sentinel is freed, the ring is cleared, then the
-   base destructor (MovingEntity::Destruct, 0x479CD0) runs last. Same shape as CLandAnimal::Destruct. */
-void CAnimal::DtorBody()
+/* 0x413410 (thiscall, no arguments; ret 0): the destructor body. Every node of the ring list is unlinked and freed
+   (ringCount drops per node), the sentinel is freed, the ring is cleared, then the base destructor
+   (MovingEntity::Destruct, 0x479CD0) runs last. CLandAnimal's destructor (0x418000) has the same body inlined. */
+CAnimal::~CAnimal()
 {
-    StoreExeVtable(ANIMAL_VTBL);
     RingNode *sentinel = ring;
     RingNode *node = sentinel->next;
     while (node != sentinel) {
@@ -285,14 +275,10 @@ void CAnimal::DtorBody()
     game::simulation::MovingEntity::Destruct();
 }
 
-/* 0x4133F0 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor. DtorBody; with bit 0
-   of the flags the object is freed with operator delete (game_delete, 0x5AFEF6). */
-CAnimal *CAnimal::ScalarDeleting(unsigned flags)
+uint32_t CAnimal::ReceiveEvent(void *event)
 {
-    DtorBody();
-    if ((flags & 1) != 0)
-        game_delete(this);
-    return this;
+    reinterpret_cast<game::simulation::CBuilding *>(this)->PostEvent(static_cast<const game::tasks::CEntityEvent *>(event)); /* 0x471130 */
+    return 0;
 }
 
 }
@@ -301,7 +287,9 @@ CAnimal *CAnimal::ScalarDeleting(unsigned flags)
 /* the hook entries */
 game::animals::CAnimal *CC_THISCALL S4R_CAnimal_Construct(game::animals::CAnimal *self, int x, int y, int kind, int id)
 {
-    return self->Construct(x, y, kind, id);
+    game::animals::CAnimal *const result = ::new (static_cast<void *>(self)) game::animals::CAnimal(x, y, kind, id);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x10 of this function */
+    return result;
 }
 
 /* 0x413410 */
@@ -314,14 +302,15 @@ CC_THISCALL void S4R_CAnimal_AppendTask(game::animals::CAnimal *self, const game
 
 void CC_THISCALL S4R_CAnimal_DtorBody(game::animals::CAnimal *self)
 {
-    self->DtorBody();
+    self->CAnimal::~CAnimal();
     S4R_NO_TAIL_JUMP();
 }
 
 /* the hook entry of ConstructForLoad (0x413470: thiscall, one stack argument, the stream; ret 4; returns this) */
 game::animals::CAnimal *CC_THISCALL S4R_CAnimal_ConstructForLoad(game::animals::CAnimal *self, void *stream)
 {
-    game::animals::CAnimal *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    game::animals::CAnimal *const result =
+        ::new (static_cast<void *>(self)) game::animals::CAnimal(*static_cast<msvc6::IStream *>(stream));
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
@@ -329,9 +318,11 @@ game::animals::CAnimal *CC_THISCALL S4R_CAnimal_ConstructForLoad(game::animals::
 /* 0x4133F0 */
 game::animals::CAnimal *CC_THISCALL S4R_CAnimal_ScalarDeleting(game::animals::CAnimal *self, unsigned flags)
 {
-    game::animals::CAnimal *result = self->ScalarDeleting(flags);
+    self->CAnimal::~CAnimal();
+    if ((flags & 1) != 0)
+        game_delete(self); /* 0x5AFEF6 */
     S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
 }
 
 uint32_t CC_THISCALL S4R_KindTableCount(void *obj, int index)

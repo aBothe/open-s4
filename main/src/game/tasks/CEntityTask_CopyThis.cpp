@@ -1,6 +1,5 @@
 /* game/tasks/CEntityTask_CopyThis.cpp - CEntityTask: the thiscall copy 0x452850 (the copy constructor with this as the destination).
-   Same body as the cdecl copy 0x413E30 (S4R_CEntityTask_Copy): the CPersistence vtable (0x5C2224) first, the payload (+4..+0x15),
-   then the CEntityTask vtable (0x5C3018), which is the one left in place. Returns this (eax) as the listing does. */
+   Same body as the cdecl copy 0x413E30 (S4R_CEntityTask_Copy), the copy constructor. Returns this (eax) as the listing does. */
 #include "msvc6.h"
 #include "game/tasks/CEntityTask.hpp"
 

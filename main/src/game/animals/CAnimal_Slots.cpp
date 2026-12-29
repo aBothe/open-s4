@@ -74,7 +74,9 @@ void CC_THISCALL S4R_CAnimal_SetFlagBit31(game::animals::CAnimal *self, int unus
 
 uint8_t CC_THISCALL S4R_CAnimal_ReturnFalse(game::animals::CAnimal *self)
 {
-    return self->ReturnFalse() ? 1 : 0;
+    const bool result = self->CAnimal::ReturnFalse();
+    S4R_NO_TAIL_JUMP();
+    return result ? 1 : 0;
 }
 
 void CC_THISCALL S4R_CAnimal_NoOpSlot8(game::animals::CAnimal *self, int unused)

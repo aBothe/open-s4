@@ -24,9 +24,7 @@ constexpr int32_t kSearchRadius = 1;
 constexpr uint32_t kAbsentId = 0xFFFFFFFFu;
 
 /* slot 13 of CEcoManager: the object's position of an id (stdcall; returns al) */
-using ObjectPositionFn = uint8_t(CC_STDCALL *)(void *unusedArgument, uint32_t id, uint32_t *x, int32_t *y);
 /* slot 66 of CEcoManager: the level query (stdcall, five stack arguments) */
-using LevelQueryFn = uint32_t(CC_STDCALL *)(void *object, uint32_t player, uint32_t targetLevel, const CEcoManager::LevelQuery *query, CEcoRecord *out);
 
 } /* namespace */
 
@@ -63,8 +61,7 @@ CEcoRecord *CEcoManager::RecordNearObjects(void *object, CEcoRecord *out, uint32
         for (uint32_t index = 0; index < 3 && allPositionsKnown; ++index) {
             if (ids[index] == kAbsentId)
                 continue;
-            const auto objectPosition = reinterpret_cast<ObjectPositionFn>(VFUNC(object, 13));
-            allPositionsKnown = objectPosition(object, ids[index], reinterpret_cast<uint32_t *>(&x[index]), &y[index]) != 0;
+            allPositionsKnown = static_cast<const CEcoManager *>(object)->Slot13(ids[index], reinterpret_cast<uint32_t *>(&x[index]), &y[index]) != 0;
         }
 
         if (allPositionsKnown) {
@@ -76,8 +73,7 @@ CEcoRecord *CEcoManager::RecordNearObjects(void *object, CEcoRecord *out, uint32
                 result.cellAndLevel[3] = kSearchLevel;
                 CEcoRecord::CopyReusingItems(reinterpret_cast<const CEcoRecord *>(static_cast<uintptr_t>(foundAddress)), &result);
                 if (targetLevel != kSearchLevel) {
-                    const auto levelQuery = reinterpret_cast<LevelQueryFn>(VFUNC(object, 66));
-                    levelQuery(object, player, targetLevel, reinterpret_cast<const CEcoManager::LevelQuery *>(&result), &temp);
+                    static_cast<const CEcoManager *>(object)->Slot66(player, targetLevel, reinterpret_cast<const CEcoManager::LevelQuery *>(&result), &temp);
                     result.Assign(temp);
                 }
             }

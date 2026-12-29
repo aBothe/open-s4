@@ -25,7 +25,7 @@ int CreateAnimal(int x, int y, int kind)
     void *block = AllocBlock(0xAC);
     CLandAnimal *animal = 0;
     if (block != 0)
-        animal = ((CLandAnimal *)block)->Construct(x, y, kind, id);
+        animal = ::new (block) CLandAnimal(x, y, kind, id);
     if (animal != 0) {
         AddKindTasks(animal, kind);
         animal->SetKind(FindKind(kind));

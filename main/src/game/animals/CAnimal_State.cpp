@@ -27,7 +27,7 @@ namespace animals {
 #define OBJECT_SUBSTATE(self, value) S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(self), (value)) /* 0x470C70 */
 
 /* CAnimal::SetRecord (0x413950) is virtual slot 32 of the animal vtables (0x5C2F90 and CLandAnimal 0x5C3558 agree),
-   so the calls below are direct calls of the member */
+   no class overrides it */
 
 /* the case of SetRecord by the sub-state byte (taskType - 6, 0..21) */
 static const uint8_t kSubStateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2};
@@ -151,7 +151,7 @@ void CAnimal::SetState5()
 }
 
 /* the hook entries (thiscall) */
-void CC_THISCALL S4R_CAnimal_SetRecord(game::animals::CAnimal *self, int flag) { self->SetRecord(flag); }
+void CC_THISCALL S4R_CAnimal_SetRecord(game::animals::CAnimal *self, int flag) { self->CAnimal::SetRecord(flag); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CAnimal_SetPending(game::animals::CAnimal *self, int flag) { self->SetPending(flag); }
 void CC_THISCALL S4R_CAnimal_SetState2(game::animals::CAnimal *self, int flag) { self->SetState2(flag); }
 void CC_THISCALL S4R_CAnimal_SetState3(game::animals::CAnimal *self, int flag) { self->SetState3(flag); }

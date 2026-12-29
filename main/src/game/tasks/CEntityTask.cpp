@@ -2,53 +2,34 @@
  * @file CEntityTask.cpp
  * @brief CEntityTask (RTTI, vtable 0x5C3018, 0x18 bytes, CEntityTask.hpp)
  * @details
- *   the copy constructor 0x413E30: the CPersistence vtable (0x5C2224) first, the payload (+4..+0x15), then the CEntityTask vtable. Boundary: none (leaf). Checked: `checkrets` 2150 hooks, 0 mismatches; dark-test seed trace identical with the hook skipped and on (6 of 6). Not confirmed by a test: the copy is reached only from the persistence loader (0x4088D0 and the thief loader 0x45D900, still original), which the seed runs do not exercise.
+ *   the copy constructor 0x413E30: the CPersistence vtable, the payload (+4..+0x15), then the CEntityTask vtable (here the implicit copy constructor). Boundary: none (leaf). Checked: `checkrets` 2150 hooks, 0 mismatches; dark-test seed trace identical with the hook skipped and on (6 of 6). Not confirmed by a test: the copy is reached only from the persistence loader (0x4088D0 and the thief loader 0x45D900, still original), which the seed runs do not exercise.
  */
 
-/* game/tasks/CEntityTask.cpp - CEntityTask: the copy 0x413E30.
-   The copy stores the CPersistence vtable (0x5C2224) first, copies the payload (+4..+0x15, the fields of the
-   record) and then stores the CEntityTask vtable, so the derived vtable is the one left in place. */
+/* game/tasks/CEntityTask.cpp - CEntityTask: the save and load of a record, the copy 0x413E30 and the element moves of the
+   task vector. */
 #include "msvc6.h"
 #include "game/persistence/PersistentClassIds.hpp"
-#include "game/persistence/CPersistence.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/tasks/CEntityTask.hpp"
 #include "engine/bbsupport/CBBException.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "engine/bbsupport/CBBException.hpp"
 
-#define VTBL_ENTITYTASK ((const void *)0x005C3018u)
-
-/* 0x413E30 (cdecl; ret 0): copy constructor: destination, source */
+/* 0x413E30 (cdecl; ret 0): copy constructor: destination (raw memory), source */
 void CC_CDECL S4R_CEntityTask_Copy(void *dst, const void *src)
 {
-    game::tasks::CEntityTask *d = static_cast<game::tasks::CEntityTask *>(dst);
-    const game::tasks::CEntityTask *s = static_cast<const game::tasks::CEntityTask *>(src);
-
-    d->vtbl = const_cast<void *>(VTBL_CPersistence);
-    d->type = s->type;
-    d->entity = s->entity;
-    d->dir = s->dir;
-    d->duration = s->duration;
-    d->frames = s->frames;
-    d->trigger = s->trigger;
-    d->x = s->x;
-    d->y = s->y;
-    d->gfxJob = s->gfxJob;
-    d->word10 = s->word10;
-    d->word12 = s->word12;
-    d->visible = s->visible;
-    d->forward = s->forward;
-    d->vtbl = const_cast<void *>(VTBL_ENTITYTASK);
+    ::new (dst) game::tasks::CEntityTask(*static_cast<const game::tasks::CEntityTask *>(src));
 }
-
 
 /* 0x472E00 (thiscall, ret 4): the base record (0x408740), then ' ' 1 ' ', then the fields, each as ' ' value ' ':
    type, entity, dir, duration, frames, trigger (ints; dir, duration and frames are signed bytes), x and y (signed
    shorts), gfxJob, word10, word12 (uint16), visible and forward (the bool overload, the low byte of the value). */
 void game::tasks::CEntityTask::Write(msvc6::OStream &stream)
 {
-    S4R_ObjectBase_WriteStamp(reinterpret_cast<game::simulation::ObjectBase *>(this), &stream); /* 0x408740: the base record */
+    /* 0x408740: the base record */
+    stream << ' ';
+    stream << static_cast<unsigned>(SaveClassId());
+    stream << ' ';
 
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<int>(type) << ' ';
@@ -71,21 +52,31 @@ void game::tasks::CEntityTask::Write(msvc6::OStream &stream)
 /* the hook thunk: the callee pops its stream argument (ret 4) */
 void CC_THISCALL S4R_CEntityTask_Write(game::tasks::CEntityTask *self, msvc6::OStream *stream)
 {
-    self->Write(*stream);
+    self->CEntityTask::Write(*stream);
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x413EB0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x62C728 */
-int32_t game::tasks::CEntityTask::ReturnGlobal62C728()
+/* 0x413EB0 (slot 0): the global at 0x62C728 */
+int game::tasks::CEntityTask::SaveClassId()
 {
-    return reinterpret_cast<int32_t &>(::game::persistence::PersistentClassIds::entityTask);
+    return static_cast<int>(::game::persistence::PersistentClassIds::entityTask);
 }
 
 int32_t CC_THISCALL S4R_CEntityTask_ReturnGlobal62C728(game::tasks::CEntityTask *self)
 {
-    const int32_t result = self->ReturnGlobal62C728();
+    const int32_t result = self->CEntityTask::SaveClassId();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+game::tasks::CEntityTask *game::tasks::CEntityTask::FromPersistent(void *object)
+{
+    if (object == nullptr)
+        return nullptr;
+    /* slot 0 is the class id in every persistent class; the object is read as ObjectBase only for that call */
+    if (static_cast<game::simulation::ObjectBase *>(object)->SaveClassId() != ::game::persistence::PersistentClassIds::entityTask)
+        game::persistence::ThrowInvalidEntityVersion();
+    return static_cast<CEntityTask *>(object);
 }
 
 /* 0x46B2C0 (stdcall, ret 0xC; first, last, dst): copies the records from first up to last (not included) to dst, each
@@ -122,19 +113,6 @@ void CC_STDCALL S4R_CEntityTask_FillRange(game::tasks::CEntityTask *dst, uint32_
 
 namespace game::tasks {
 
-namespace {
-
-/* the bytes +4 .. +0x15 of a record: the part the original's element copies move (the vptr at +0 is left alone) */
-void CopyRecordTail(CEntityTask *dst, const CEntityTask *src)
-{
-    const uint8_t *from = reinterpret_cast<const uint8_t *>(src);
-    uint8_t *to = reinterpret_cast<uint8_t *>(dst);
-    for (uint32_t i = 4; i < 0x16; ++i)
-        to[i] = from[i];
-}
-
-} /* namespace */
-
 /* 0x46AEC0 (thiscall; ret 0): ListCount */
 int32_t CEntityTask::ListCount(const msvc6::Vector<CEntityTask> *list)
 {
@@ -147,7 +125,7 @@ CEntityTask *CEntityTask::ListEraseRange(msvc6::Vector<CEntityTask> *list, CEnti
     CEntityTask *out = first;
     CEntityTask *end = list->last;
     for (CEntityTask *src = last; src != end; ++src, ++out)
-        CopyRecordTail(out, src);
+        *out = *src;
     list->last = out;
     return first;
 }
@@ -157,7 +135,7 @@ CEntityTask *CEntityTask::CopyRecords(const CEntityTask *first, const CEntityTas
 {
     CEntityTask *out = dst;
     for (const CEntityTask *src = first; src != last; ++src, ++out)
-        CopyRecordTail(out, src);
+        *out = *src;
     return out;
 }
 
@@ -165,7 +143,7 @@ CEntityTask *CEntityTask::CopyRecords(const CEntityTask *first, const CEntityTas
 CEntityTask *CEntityTask::FillRecords(CEntityTask *dst, CEntityTask *end, const CEntityTask *value)
 {
     for (CEntityTask *out = dst; out != end; ++out)
-        CopyRecordTail(out, value);
+        *out = *value;
     return end;
 }
 
@@ -176,7 +154,7 @@ CEntityTask *CEntityTask::CopyRecordsBackward(const CEntityTask *first, const CE
     for (const CEntityTask *src = last; src != first;) {
         --src;
         --out;
-        CopyRecordTail(out, src);
+        *out = *src;
     }
     return out;
 }
@@ -228,7 +206,6 @@ namespace game::tasks {
 /* 0x472CE0 (thiscall, one stack argument: the stream; ret 4; returns this): the load of one task record (see the header) */
 CEntityTask *CEntityTask::Read(msvc6::IStream &stream)
 {
-    vtbl = reinterpret_cast<void *>(0x005C3018u);
     unsigned version = 0;
     stream >> &version;
     if (version != 1u) {
@@ -266,6 +243,7 @@ CEntityTask *CEntityTask::Read(msvc6::IStream &stream)
 
 game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_Read(game::tasks::CEntityTask *self, msvc6::IStream *stream)
 {
+    ::new (static_cast<void *>(self)) game::tasks::CEntityTask; /* the fields are read below */
     game::tasks::CEntityTask *r = self->Read(*stream);
     S4R_NO_TAIL_JUMP();
     return r;

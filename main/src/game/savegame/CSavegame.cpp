@@ -134,7 +134,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteObject(0x85, 0, &game::statistics::CStatistic::Instance(), "STATISTIC1", 0);
     w.WriteObject(0x89, 0, &game::statistics::CStatisticArchive::Instance(), "STATISTIC2", 0);
     w.WriteObject(0x86, 0, ::CGroupMgr::Current(), "GROUPS", 0);
-    reinterpret_cast<game::trade::CInternationalTrader *>(l->traders)->Construct();
+    ::new (static_cast<void *>(l->traders)) game::trade::CInternationalTrader();
     l->tradersAlive = true;
     w.WriteObject(0xA7, 0, l->traders, "TRADERS", 0);
     l->logo = VTBL_CUserLogoChunk;
@@ -144,7 +144,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     f->Close();
     BBSupportTracePrintF(1, "All done.");
     l->tradersAlive = false;
-    reinterpret_cast<game::trade::CInternationalTrader *>(l->traders)->SetVtableOnly();
+    reinterpret_cast<game::trade::CInternationalTrader *>(l->traders)->~CInternationalTrader();
     l->fileAlive = false;
     f->io::CMapFile::~CMapFile();
 }
@@ -154,7 +154,7 @@ static void UnwindLocals(game::savegame::SaveLocals *l)
 {
     if (l->tradersAlive) {
         l->tradersAlive = false;
-        reinterpret_cast<game::trade::CInternationalTrader *>(l->traders)->SetVtableOnly();
+        reinterpret_cast<game::trade::CInternationalTrader *>(l->traders)->~CInternationalTrader();
     }
     if (l->fileAlive) {
         l->fileAlive = false;
@@ -235,9 +235,8 @@ using LoadVehiclesFn = void (CC_THISCALL *)(util::BlockPool *, io::CMapFile *);
 static void __attribute__((noinline)) ReadTraderChunk(io::CMapFile *f)
 {
     alignas(8) uint8_t storage[TRADERS_SIZE];
-    game::trade::CInternationalTrader *const trader = reinterpret_cast<game::trade::CInternationalTrader *>(storage);
-    trader->Construct();
-    msvc6::UnwindGuard release([trader] { trader->SetVtableOnly(); });
+    game::trade::CInternationalTrader *const trader = ::new (static_cast<void *>(storage)) game::trade::CInternationalTrader();
+    msvc6::UnwindGuard release([trader] { trader->~CInternationalTrader(); });
     f->ReadChunk(0xA7, 0, trader, 0);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_InternationalTrader\t\tok");
 }

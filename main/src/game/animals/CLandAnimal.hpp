@@ -10,18 +10,29 @@
 namespace game {
 namespace animals {
 
-class CLandAnimal : public CAnimal {
+/* The virtual table 0x5C3558: CAnimal's with slots 0, 1, 2, 8, 9, 15 and 31 replaced. Every animal of the game is one. */
+class CLandAnimal final : public CAnimal {
 public:
     /* 0x417F30 (thiscall, four arguments): the animal's constructor, then the land animal's fields; the ring list of
        the animal is emptied (it is empty for a new object) */
-    CLandAnimal *Construct(int x, int y, int kind, int id);
+    CLandAnimal(int x, int y, int kind, int id);
     /* 0x418060 (thiscall, one stack argument: the stream; ret 4; returns this): the land animal's load constructor. The animal's load
-       (CAnimal::ConstructForLoad, 0x413470) first; its unwind action is CAnimal::DtorBody (0x413410). Then the vptr 0x5C3558, the
+       (0x413470) first; its unwind action is the animal's destructor (0x413410), which runs as the base of this object. Then the
        version: from 1 on six dwords (+0x88, +0x8C, +0x90, +0x9C, +0xA0, +0xA4), +0xA8 = -1, +0x98 = +0x94 = 0; from 2 on the dword
        +0xA8 and a short whose low byte is the flag of the kind entry; from 3 on the dwords +0x98 and +0x94. Then the ring list is
        emptied, the task list is the ring list object (+0x58), the kind's tasks are added (AddKindTasks) and the kind entry is set
        (0x4183D0, CAnimal::SetKindEntry, rebuilt; called as a member). No throw. */
-    CLandAnimal *ConstructForLoad(msvc6::IStream &stream);
+    explicit CLandAnimal(msvc6::IStream &stream);
+    /* 2: the body is 0x418000 (CAnimal's, inlined), the scalar deleting destructor 0x417FE0 */
+    ~CLandAnimal() override = default;
+    /* the memory is a block of the animal pool */
+    static void operator delete(void *block);
+
+    int SaveClassId() override { return GetClassWord(); }                        /* 0: 0x417FD0 */
+    void WriteSaveRecord(msvc6::OStream &stream) override { Dump(stream); }      /* 1: 0x418230 */
+    void ApplyDamage(int amount) override { ResetFlagsToState4(amount); }        /* 8: 0x419220 */
+    void EntitySlot9(int value) override { RemoveFromManager(value); }           /* 9: 0x419240 */
+    unsigned EntitySlot15() override { return GetRecordSize(); }                 /* 15: 0x419260 */
     /* 0x419240 (thiscall, one argument, unused): virtual slot 9 of the land animal: the animal (its id, the word at +8)
        leaves the animal manager (CAnimalManager::Remove) */
     void RemoveFromManager(int unused);
@@ -59,11 +70,7 @@ public:
     /* 0x418BD0 (thiscall, no arguments; ret 0): the target search of the land animal; the direction index (0..5) or -1 */
     int TargetSearch();
     /* 0x418570 (thiscall, no arguments; ret 0): the per-tick lifecycle step of the land animal (CLandAnimal_Lifecycle.cpp) */
-    void Lifecycle();
-    /* 0x418000 (thiscall, no arguments; ret 0): the destructor body (the ring list is freed, then the base destructor) */
-    void Destruct();
-    /* 0x417FE0 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor; returns the object */
-    CLandAnimal *ScalarDeleting(unsigned flags);
+    void Lifecycle() override;                                                   /* 31 */
     /* 0x417FD0 (thiscall, no arguments; ret 0): virtual slot 0; the dword at 0x6276A0 */
     int GetClassWord();
     /* the dword that GetClassWord returns (the global at 0x6276A0; its meaning is not known) */

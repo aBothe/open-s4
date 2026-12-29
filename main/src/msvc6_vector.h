@@ -65,14 +65,20 @@ template <class T> struct Vector {
         if (this == &source)
             return *this;
         const unsigned count = source.Size();
+        unsigned constructed = Size(); /* the elements of the buffer that exist and are assigned over */
         if (count > Size() && count > (first ? static_cast<unsigned>(end - first) : 0u)) {
             if (first != nullptr)
                 game_delete(first);
             first = util::NewArray<T>(count);
             end = first + count;
+            constructed = 0;
         }
-        for (unsigned i = 0; i < count; ++i)
-            first[i] = source.first[i];
+        for (unsigned i = 0; i < count; ++i) {
+            if (i < constructed)
+                first[i] = source.first[i];
+            else
+                CopyConstruct(first + i, source.first[i]);
+        }
         last = first + count;
         return *this;
     }
@@ -92,6 +98,10 @@ template <class T> struct Vector {
     /* 0x4632A0 and 0x4635C0 (thiscall, dest and src as stack arguments; ret 8): copies the elements from src up to last to
      * dest, sets last after the copied ones, and returns dest. With dest = first and src = last the list is emptied. */
     T *CopyDown(T *dest, const T *src);
+
+private:
+    /* copy constructs an element in raw memory (a class with a vptr gets it here; assignment does not write it) */
+    static void CopyConstruct(T *place, const T &value) { ::new (static_cast<void *>(place)) T(value); }
 };
 
 static_assert(sizeof(Vector<uint16_t>) == 0x10, "msvc6::Vector is 0x10 bytes");
@@ -118,11 +128,11 @@ template <class T> void Vector<T>::InsertN(T *pos, unsigned count, const T *valu
             if (pos != oldEnd) {
                 T *dst = pos + count;
                 for (T *src = pos; src != oldEnd; src++, dst++)
-                    *dst = *src;
+                    CopyConstruct(dst, *src);
             }
             T *tail = oldEnd;
             for (unsigned i = count - after; i != 0; i--)
-                *tail++ = *value;
+                CopyConstruct(tail++, *value);
             for (T *p = pos; p != oldEnd; p++)
                 *p = *value;
         } else {
@@ -130,7 +140,7 @@ template <class T> void Vector<T>::InsertN(T *pos, unsigned count, const T *valu
             if (count != 0) {
                 T *dst = last;
                 for (T *src = last - count; src != last; src++, dst++)
-                    *dst = *src;
+                    CopyConstruct(dst, *src);
             }
             T *dst = last;
             for (T *src = last - count; src != pos;) {
@@ -152,11 +162,11 @@ template <class T> void Vector<T>::InsertN(T *pos, unsigned count, const T *valu
     T *block = util::NewArray<T>(newCap);
     T *out = block;
     for (T *src = first; src != pos; src++)
-        *out++ = *src;
+        CopyConstruct(out++, *src);
     for (unsigned i = count; i != 0; i--)
-        *out++ = *value;
+        CopyConstruct(out++, *value);
     for (T *src = pos; src != last; src++)
-        *out++ = *src;
+        CopyConstruct(out++, *src);
     if (first != 0)
         game_delete(first);
     end = block + newCap;

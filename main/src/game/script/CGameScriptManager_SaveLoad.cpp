@@ -161,7 +161,7 @@ void CGameScriptManager::SaveBody(void *s)
 
 /* 0x47eb70 (ret 8, vtable slot 0): the script chunk from the stream: the text (kept as the buffer, not run here),
    then the state. The loaded game starts the text again (state 2, see Start). */
-void CGameScriptManager::LoadChunk(void *s)
+void CC_STDCALL CGameScriptManager::LoadChunk(void *s)
 {
     ReadDwordExpect(s, kChunkStart);
     buffer = NULL;
@@ -178,7 +178,7 @@ void CGameScriptManager::LoadChunk(void *s)
 }
 
 /* 0x47ebe0 (ret 8, vtable slot 1): the script chunk to the stream */
-void CGameScriptManager::SaveChunk(void *s)
+void CC_STDCALL CGameScriptManager::SaveChunk(void *s)
 {
     WriteDwordSlot(s, 6, kChunkStart);
     WriteDwordSlot(s, 5, bufferSize);
@@ -192,8 +192,16 @@ void CGameScriptManager::SaveChunk(void *s)
 }
 
 /* hook entry points: stdcall, the object and the stream as the arguments (ret 8, the vtable calls them so) */
-void CC_STDCALL S4R_CGameScriptManager_LoadChunk(game::script::CGameScriptManager *self, void *s) { self->LoadChunk(s); }
-void CC_STDCALL S4R_CGameScriptManager_SaveChunk(game::script::CGameScriptManager *self, void *s) { self->SaveChunk(s); }
+void CC_STDCALL S4R_CGameScriptManager_LoadChunk(game::script::CGameScriptManager *self, void *s)
+{
+    self->game::script::CGameScriptManager::LoadChunk(s);
+    S4R_NO_TAIL_JUMP();
+}
+void CC_STDCALL S4R_CGameScriptManager_SaveChunk(game::script::CGameScriptManager *self, void *s)
+{
+    self->game::script::CGameScriptManager::SaveChunk(s);
+    S4R_NO_TAIL_JUMP();
+}
 
 /* hook entry: 0x0047E8F0 (thiscall, two stack arguments out and n; ret 8) */
 void CC_THISCALL S4R_CGameScriptManager_GetVars(game::script::CGameScriptManager *self, double *out, int n)

@@ -11,21 +11,6 @@
 
 using game::ecosector::CEcoManager;
 
-namespace {
-
-/* the object's vtable slots 11, 32, 34, 59 and 61 are called as the original calls them: the object is a stack argument */
-using SearchFindObjectFn = uint32_t(CC_STDCALL *)(void *, uint32_t, int32_t);
-using SearchPlayerFn     = int32_t(CC_STDCALL *)(void *);
-using SearchRowFn        = uint32_t(CC_STDCALL *)(void *);
-using SearchCellTestFn   = uint32_t(CC_STDCALL *)(void *, int32_t, uint32_t, uint32_t);
-
-template <class Fn> Fn Slot(const void *object, int index)
-{
-    return reinterpret_cast<Fn>((*static_cast<void *const *const *>(object))[index]);
-}
-
-} /* namespace */
-
 /* 0x4F7160 (thiscall on the singleton: row, column; ret 8): the word of the table at +0x81C, 0 for a row of 5 or more (the row
    is compared as signed) */
 uint32_t CEcoManager::TableWord81C(int32_t row, uint32_t column) const
@@ -52,7 +37,7 @@ uint32_t CEcoManager::StepSiteSearch(uint32_t kind, uint32_t *kindDword)
             memset(memory, 0, sizeof(CEcoPointerList)); /* the constructor 0x4FE0C0 zeroes the object */
         list = static_cast<CEcoPointerList *>(memory);
     }
-    const int32_t player = Slot<SearchPlayerFn>(this, 32)(this);
+    const int32_t player = Slot32();
 
     if (tables->cleared1AF[kind] == 0) {
         if (tables->cleared2A8[kind] == 0) {
@@ -109,8 +94,8 @@ uint32_t CEcoManager::StepSiteSearch(uint32_t kind, uint32_t *kindDword)
         int32_t mode = ObjectKindIsNotThree();
         if (kind >= 0xE && kind <= 0x12)
             mode = 4;
-        const int32_t value = static_cast<int32_t>(Slot<SearchCellTestFn>(this, 61)(this, mode, x, y));
-        const int32_t row = static_cast<int32_t>(Slot<SearchRowFn>(this, 34)(this));
+        const int32_t value = static_cast<int32_t>(Slot61(static_cast<int32_t>(mode), x, y));
+        const int32_t row = static_cast<int32_t>(Slot34());
         const int32_t steps = value / static_cast<int32_t>(Singleton()->TableWord81C(row, kind));
         if (steps < 1) {
             tables->cleared3F7D8[kind] = 0x100;
@@ -130,11 +115,11 @@ uint32_t CEcoManager::StepSiteSearch(uint32_t kind, uint32_t *kindDword)
             const uint32_t px = static_cast<uint32_t>(cell % 16) + x * 16;
             const uint32_t py = static_cast<uint32_t>(cell >> 4) + y * 16;
             const uint32_t position = (py << 16) + px;
-            if (Slot<SearchCellTestFn>(this, 59)(this, static_cast<int32_t>(px), py, 0x70) != 0)
+            if (Slot59(static_cast<int32_t>(px), py, 0x70) != 0)
                 continue;
-            if (Slot<SearchCellTestFn>(this, 59)(this, static_cast<int32_t>(px), py, 0x60) != 0)
+            if (Slot59(static_cast<int32_t>(px), py, 0x60) != 0)
                 continue;
-            if (Slot<SearchFindObjectFn>(this, 11)(this, kind, static_cast<int32_t>(position)) != 0)
+            if (Slot11(static_cast<int32_t>(kind), static_cast<int32_t>(position)) != 0)
                 continue;
             const game::buildings::LevellingRating score = game::buildings::CBuildingLists::Instance().FindSite427610(
                 static_cast<int>(px), static_cast<int>(py), player, static_cast<int>(kind), 0);

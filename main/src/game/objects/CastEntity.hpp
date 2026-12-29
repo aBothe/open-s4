@@ -1,8 +1,8 @@
 /* game/objects/CastEntity.hpp - the runtime cast of a shared object from IEntity.
  *
  * The exe casts with __RTDynamicCast (0x5B03B0). That reads the type data in front of the vtable, which the rebuilt classes
- * do not have: the deco objects (IDecoObject and its six subclasses) and the vehicles (CVehicle and its subclasses) are
- * answered here by their class id, everything else still has the exe's vtable and goes to the exe's cast.
+ * do not have: the deco objects (IDecoObject and its six subclasses), the vehicles (CVehicle and its subclasses) and the
+ * land animals are answered here by their class id, everything else still has the exe's vtable and goes to the exe's cast.
  */
 #ifndef S4R_GAME_OBJECTS_CASTENTITY_HPP
 #define S4R_GAME_OBJECTS_CASTENTITY_HPP
@@ -63,6 +63,10 @@ inline void *CastEntity(void *object, const void *toType)
         return nullptr;
     }
     const int classId = base->SaveClassId();
+    if (classId == game::persistence::PersistentClassIds::landAnimal) {
+        const bool moving = IsSameType(toType, game::RttiTypes::IAnimatedEntity()) || IsSameType(toType, game::RttiTypes::IMovingEntity());
+        return moving ? object : nullptr;
+    }
     if (IsVehicleClassId(classId))
         return CastVehicle(object, classId, toType);
     return msvc6::RTDynamicCast(object, 0, game::RttiTypes::IEntity(), toType, 0);

@@ -390,7 +390,7 @@ void CEcoSectorManager::ClearSlot(int index)
 {
     CEcoSector *sec = slots[index];
     if (sec) {
-        S4R_CEcoSector_Destruct(sec);
+        sec->~CEcoSector();
         game_delete(sec);
     }
     slots[index] = nullptr;
@@ -442,7 +442,7 @@ void CEcoSectorManager::Reset()
     for (int i = 1; i <= 0x3FFF; i++) {
         CEcoSector *sec = slots[i];
         if (sec) {
-            S4R_CEcoSector_Destruct(sec);
+            sec->~CEcoSector();
             game_delete(sec);
             slots[i] = nullptr;
         }
@@ -790,8 +790,7 @@ int CEcoSectorManager::AddSector(int owner)
 {
     const int index = FindFreeSlot();
     void *const block = msvc6::OperatorNew(0x3C8u);
-    CEcoSector *const created = static_cast<CEcoSector *>(
-        S4R_CEcoSector_Ctor(block, static_cast<uint8_t>(owner), static_cast<uint32_t>(index)));
+    CEcoSector *const created = ::new (block) CEcoSector(static_cast<uint8_t>(owner), static_cast<uint32_t>(index));
     game::CPlayerManager::GameData(owner).AppendSlot(static_cast<uint16_t>(index));
     const int32_t aiEventData = created->aiEventData;
     game::ai::CAIMain::Current()->Event(0xD, owner, index, aiEventData);
