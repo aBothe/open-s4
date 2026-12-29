@@ -7,7 +7,6 @@
 #define S4R_ROLECONSTANTS_HPP
 
 #include "game/map/Landscape.hpp"
-#include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/roles/GoalTable.hpp"

@@ -2,7 +2,7 @@
 #ifndef S4R_GAME_OBJECTS_SETTLERKIND_HPP
 #define S4R_GAME_OBJECTS_SETTLERKIND_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::simulation {
 

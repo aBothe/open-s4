@@ -3,7 +3,6 @@
 #ifndef S4R_INSTALLATIONTABLES_HPP
 #define S4R_INSTALLATIONTABLES_HPP
 
-#include "msvc6.h"
 #include "game/SConfigFileEntry.hpp"
 #include "game/SGfxFileEntry.hpp"
 

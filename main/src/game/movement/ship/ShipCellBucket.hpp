@@ -4,7 +4,7 @@
 #ifndef S4R_GAME_MOVEMENT_SHIP_SHIPCELLBUCKET_HPP
 #define S4R_GAME_MOVEMENT_SHIP_SHIPCELLBUCKET_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game {
 namespace movement {

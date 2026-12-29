@@ -2,7 +2,6 @@
 #ifndef S4R_ROLES_SETTLERS_SETTLERHELPERS_HPP
 #define S4R_ROLES_SETTLERS_SETTLERHELPERS_HPP
 
-#include "msvc6.h"
 #include "game/ai/CAIMain.hpp"
 
 namespace game {

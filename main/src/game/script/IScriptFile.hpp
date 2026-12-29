@@ -2,7 +2,6 @@
 #ifndef S4R_ISCRIPTFILE_HPP
 #define S4R_ISCRIPTFILE_HPP
 
-#include "msvc6.h"
 
 namespace game::script {
 

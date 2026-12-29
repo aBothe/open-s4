@@ -8,7 +8,6 @@
 #define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWBLIT_HPP
 
 #include <stdint.h>
-#include "msvc6.h"
 
 namespace engine::gfxengine::objectdraw {
 

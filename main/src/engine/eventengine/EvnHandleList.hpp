@@ -9,7 +9,8 @@
 #ifndef S4R_EVENTENGINE_EVNHANDLELIST_HPP
 #define S4R_EVENTENGINE_EVNHANDLELIST_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "engine/eventengine/EvnNode.hpp"
 
 namespace engine {

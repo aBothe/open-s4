@@ -10,7 +10,6 @@
 #ifndef UTIL_SOLDIER_WATCH_HPP
 #define UTIL_SOLDIER_WATCH_HPP
 
-#include "msvc6.h"
 
 namespace util {
 

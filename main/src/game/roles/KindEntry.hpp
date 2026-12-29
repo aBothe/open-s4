@@ -5,7 +5,8 @@
 #define S4R_GAME_ROLES_KINDENTRY_HPP
 
 #include "game/buildings/BuildingInfoMemory.hpp"
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace game {
 namespace roles {

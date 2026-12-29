@@ -8,7 +8,7 @@
 #ifndef S4R_FUTUREEVENTKIND_HPP
 #define S4R_FUTUREEVENTKIND_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 /* the value is the dword the caller passes (the stack argument of Schedule, ret 0x14); the record keeps only the low byte */
 enum class FutureEventKind : uint32_t {

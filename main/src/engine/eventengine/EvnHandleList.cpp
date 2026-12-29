@@ -2,6 +2,7 @@
  * EvnHandleList.cpp - the handle list of EventEngine.dll (engine::eventengine::EvnHandleList): construction, node allocation,
  * insert, erase and free. Each member is the port of one function of the listing. The hook thunks are in EventEngineHooks.cpp.
  */
+#include "msvc6.h"
 #include "engine/eventengine/EvnHandleList.hpp"
 #include "UnwindGuard.hpp"
 

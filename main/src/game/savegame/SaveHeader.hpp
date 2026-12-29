@@ -2,7 +2,7 @@
 #ifndef S4R_GAME_SAVEGAME_SAVEHEADER_HPP
 #define S4R_GAME_SAVEGAME_SAVEHEADER_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::savegame {
 

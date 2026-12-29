@@ -5,7 +5,7 @@
 
 #include "FutureEventKind.hpp"
 #include "io/ISaveChunkObject.hpp"
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::simulation {
 

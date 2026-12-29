@@ -7,7 +7,6 @@
 #include "engine/guiengine/GuiImports.hpp"
 #include <stddef.h>
 #include <stdint.h>
-#include "msvc6.h"
 #include "engine/guiengine/GuiControl.hpp"
 #include "engine/guiengine/GuiDialogRecord.hpp"
 

@@ -4,7 +4,8 @@
 #ifndef S4R_CINFOEXCHANGEEX_HPP
 #define S4R_CINFOEXCHANGEEX_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "game/info/CInfoExchange.hpp"
 
 namespace game::info {

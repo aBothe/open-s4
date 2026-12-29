@@ -2,7 +2,7 @@
 #ifndef S4R_SSLOTREQUEST_HPP
 #define S4R_SSLOTREQUEST_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::net {
 

@@ -2,7 +2,6 @@
 #ifndef S4R_GAME_SCRIPT_SSCRIPTREFS_HPP
 #define S4R_GAME_SCRIPT_SSCRIPTREFS_HPP
 
-#include "msvc6.h"
 #include "game/script/SLuaHolder.hpp"
 
 namespace game::script {

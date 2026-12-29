@@ -3,7 +3,6 @@
 #ifndef S4R_IO_STREAM_STRSTREAMBUF_HPP
 #define S4R_IO_STREAM_STRSTREAMBUF_HPP
 
-#include "msvc6.h"
 
 namespace io::stream {
 

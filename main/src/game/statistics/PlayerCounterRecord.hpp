@@ -8,7 +8,8 @@
 #define S4R_PLAYERCOUNTERRECORD_HPP
 
 #include "game/CPlayerManager.hpp"
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "game/statistics/EncodedMana.hpp"
 
 namespace game::statistics {

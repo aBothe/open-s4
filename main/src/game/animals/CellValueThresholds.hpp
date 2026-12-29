@@ -5,7 +5,6 @@
 #define S4R_GAME_ANIMALS_CELLVALUETHRESHOLDS_HPP
 
 #include "config/ConfigVariables.hpp"
-#include "msvc6.h"
 
 namespace game {
 namespace animals {

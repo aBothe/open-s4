@@ -5,7 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_VIEWFRAME_HPP
 #define S4R_ENGINE_GFXENGINE_LANDSCAPE_VIEWFRAME_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace engine::gfxengine::landscape {
 

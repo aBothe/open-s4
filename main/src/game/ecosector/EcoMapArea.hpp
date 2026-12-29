@@ -3,7 +3,8 @@
 #ifndef S4R_GAME_ECOSECTOR_ECOMAPAREA_HPP
 #define S4R_GAME_ECOSECTOR_ECOMAPAREA_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace game::ecosector {
 

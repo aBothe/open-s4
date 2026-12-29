@@ -7,7 +7,6 @@
 #define S4R_ENGINE_GFXENGINE_FPUCONTROL_HPP
 
 #include "engine/gfxengine/GfxImports.hpp"
-#include "msvc6.h"
 
 namespace engine::gfxengine {
 

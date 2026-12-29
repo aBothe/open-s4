@@ -3,7 +3,8 @@
 #ifndef S4R_ROLEEVENT_HPP
 #define S4R_ROLEEVENT_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace game {
 namespace roles {

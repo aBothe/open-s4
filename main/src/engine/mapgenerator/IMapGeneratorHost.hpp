@@ -11,7 +11,6 @@
 #define S4R_ENGINE_MAPGENERATOR_IMAPGENERATORHOST_HPP
 
 #include <stdint.h>
-#include "msvc6.h"
 
 namespace engine {
 namespace mapgenerator {

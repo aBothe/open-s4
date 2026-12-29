@@ -1,7 +1,7 @@
 #ifndef S4R_IO_CHUNKENTRY_HPP
 #define S4R_IO_CHUNKENTRY_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace io {
 

@@ -4,7 +4,6 @@
 #define S4R_SCREENSHOTCOUNTER_HPP
 
 #include "config/ConfigVariables.hpp"
-#include "msvc6.h"
 
 namespace game {
 

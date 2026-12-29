@@ -2,7 +2,6 @@
 #ifndef S4R_GAME_ENTITYTASKNODE_HPP
 #define S4R_GAME_ENTITYTASKNODE_HPP
 
-#include "msvc6.h"
 #include "game/tasks/CEntityTask.hpp"
 
 namespace game::tasks {

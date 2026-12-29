@@ -3,7 +3,6 @@
 #ifndef S4R_SCAMPAIGNMENUSTATE_HPP
 #define S4R_SCAMPAIGNMENUSTATE_HPP
 
-#include "msvc6.h"
 
 namespace game::states::campaigns {
 struct SCampaignMenuState {

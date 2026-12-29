@@ -6,7 +6,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_BODYSTATE_HPP
 #define S4R_ENGINE_GFXENGINE_LANDSCAPE_BODYSTATE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "engine/gfxengine/landscape/ViewFrame.hpp"
 
 namespace engine::gfxengine::landscape {

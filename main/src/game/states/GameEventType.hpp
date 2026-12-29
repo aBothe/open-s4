@@ -7,7 +7,6 @@
 #ifndef S4R_GAME_STATES_GAMEEVENTTYPE_HPP
 #define S4R_GAME_STATES_GAMEEVENTTYPE_HPP
 
-#include "msvc6.h"
 
 namespace game::states::game {
 

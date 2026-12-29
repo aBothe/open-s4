@@ -3,7 +3,7 @@
 #ifndef S4R_CECOSITECANDIDATE_HPP
 #define S4R_CECOSITECANDIDATE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "game/buildings/LevellingRating.hpp"
 
 namespace game::ecosector {

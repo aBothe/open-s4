@@ -2,7 +2,6 @@
 #ifndef S4R_CMAPOBJECT_HPP
 #define S4R_CMAPOBJECT_HPP
 
-#include "msvc6.h"
 
 /* CMapObject.cpp */
 

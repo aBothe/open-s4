@@ -2,7 +2,6 @@
 #ifndef S4R_SSTARTSCREENS_HPP
 #define S4R_SSTARTSCREENS_HPP
 
-#include "msvc6.h"
 
 namespace addons {
 struct SStartScreens {

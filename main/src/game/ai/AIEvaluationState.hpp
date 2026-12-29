@@ -3,7 +3,7 @@
 #ifndef S4R_GAME_AI_AIEVALUATIONSTATE_HPP
 #define S4R_GAME_AI_AIEVALUATIONSTATE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::ai {
 

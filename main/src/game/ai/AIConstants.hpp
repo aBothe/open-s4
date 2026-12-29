@@ -12,7 +12,7 @@
 #define S4R_AICONSTANTS_HPP
 
 #include "game/ai/AIEvaluationState.hpp"
-#include "msvc6.h"
+#include <stdint.h>
 #include "util/CRandom.hpp"
 #include "game/map/CellCoord.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"

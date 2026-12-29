@@ -6,7 +6,6 @@
 #ifndef S4R_UTIL_SCOMMANDLINE_HPP
 #define S4R_UTIL_SCOMMANDLINE_HPP
 
-#include "msvc6.h"
 
 namespace util {
 

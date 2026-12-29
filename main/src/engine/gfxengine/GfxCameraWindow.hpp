@@ -4,7 +4,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXCAMERAWINDOW_HPP
 #define S4R_ENGINE_GFXENGINE_GFXCAMERAWINDOW_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "engine/gfxengine/GfxDevice.hpp"
 
 namespace engine::gfxengine {

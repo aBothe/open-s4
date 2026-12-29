@@ -2,7 +2,7 @@
 #ifndef S4R_GAME_ECOSECTOR_SUPPLYKINDTABLENODE_HPP
 #define S4R_GAME_ECOSECTOR_SUPPLYKINDTABLENODE_HPP
 
-#include "msvc6.h"
+#include <stddef.h>
 #include "game/ecosector/supply/SupplyKindTableEntry.hpp"
 
 namespace game::ecosector::supply {

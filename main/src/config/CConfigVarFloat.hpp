@@ -7,7 +7,8 @@
 #ifndef S4R_CONFIG_CCONFIGVARFLOAT_HPP
 #define S4R_CONFIG_CCONFIGVARFLOAT_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "config/CConfigVar.hpp"
 
 namespace config {

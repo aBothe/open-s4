@@ -7,7 +7,7 @@
 #define S4R_GAME_MAP_ECOSECTORRECORDCACHE_HPP
 
 #include "game/map/CTilingState.hpp"
-#include "msvc6.h"
+#include <stdint.h>
 #include "game/map/EcoSectorRecordIndex.hpp"
 
 namespace game::map {

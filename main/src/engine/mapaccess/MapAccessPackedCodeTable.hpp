@@ -8,7 +8,8 @@
 #ifndef S4R_ENGINE_MAPACCESS_MAPACCESSPACKEDCODETABLE_HPP
 #define S4R_ENGINE_MAPACCESS_MAPACCESSPACKEDCODETABLE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "engine/mapaccess/MapAccessPackedCode.hpp"
 
 namespace engine {

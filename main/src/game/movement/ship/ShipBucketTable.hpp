@@ -4,7 +4,6 @@
 #define S4R_SHIPBUCKETTABLE_HPP
 
 #include "game/movement/ship/ShipCellBucket.hpp"
-#include "msvc6.h"
 
 namespace game::movement::ship {
 

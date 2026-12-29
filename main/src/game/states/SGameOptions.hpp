@@ -2,7 +2,7 @@
 #ifndef S4R_GAME_STATES_SGAMEOPTIONS_HPP
 #define S4R_GAME_STATES_SGAMEOPTIONS_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "engine/ScreenMode.hpp"
 #include "game/states/SPlayerOption.hpp"
 

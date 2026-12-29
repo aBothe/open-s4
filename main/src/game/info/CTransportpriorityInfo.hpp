@@ -7,7 +7,8 @@
 #ifndef S4R_CTRANSPORTPRIORITYINFO_HPP
 #define S4R_CTRANSPORTPRIORITYINFO_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "game/info/CInfoExchange.hpp"
 #include "game/GoodKind.hpp"
 

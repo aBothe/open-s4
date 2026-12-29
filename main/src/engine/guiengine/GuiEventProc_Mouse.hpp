@@ -5,7 +5,6 @@
 #define S4R_GUI_GUIEVENTPROC_MOUSE_HPP
 
 #include <stdint.h>
-#include "msvc6.h"
 
 namespace engine::guiengine {
 

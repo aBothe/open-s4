@@ -4,7 +4,6 @@
 #ifndef S4R_GAME_ENTITYLOAD_HPP
 #define S4R_GAME_ENTITYLOAD_HPP
 
-#include "msvc6.h"
 #include "game/EntityConstants.hpp"
 
 namespace game::persistence {

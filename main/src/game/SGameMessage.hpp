@@ -2,7 +2,7 @@
 #ifndef S4R_GAME_SGAMEMESSAGE_HPP
 #define S4R_GAME_SGAMEMESSAGE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game {
 

@@ -2,7 +2,6 @@
 #ifndef S4R_GAME_SCRIPT_SSCRIPTREGENTRY_HPP
 #define S4R_GAME_SCRIPT_SSCRIPTREGENTRY_HPP
 
-#include "msvc6.h"
 
 namespace game::script {
 

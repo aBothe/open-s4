@@ -4,7 +4,8 @@
 #ifndef S4R_CFERRYLOADINFO_HPP
 #define S4R_CFERRYLOADINFO_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "game/info/CInfoExchange.hpp"
 
 namespace game::info {

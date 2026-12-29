@@ -3,7 +3,7 @@
 #define S4R_SPOLLMESSAGE_HPP
 
 #include <stddef.h>
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::net {
 

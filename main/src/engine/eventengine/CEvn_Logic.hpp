@@ -6,7 +6,8 @@
 #ifndef S4R_EVENTENGINE_CEVN_LOGIC_HPP
 #define S4R_EVENTENGINE_CEVN_LOGIC_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "engine/eventengine/CEvn_Event.hpp"
 
 namespace engine {

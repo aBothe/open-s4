@@ -3,7 +3,7 @@
 #ifndef S4R_GAME_BUILDINGS_BUILDINGPATCHRECORD_HPP
 #define S4R_GAME_BUILDINGS_BUILDINGPATCHRECORD_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::buildings {
 

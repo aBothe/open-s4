@@ -2,7 +2,8 @@
 #ifndef S4R_VIEWPOSITION_HPP
 #define S4R_VIEWPOSITION_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace game {
 

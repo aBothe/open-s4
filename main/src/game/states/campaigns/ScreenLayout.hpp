@@ -2,7 +2,7 @@
 #ifndef S4R_GAME_STATES_CAMPAIGNS_SCREENLAYOUT_HPP
 #define S4R_GAME_STATES_CAMPAIGNS_SCREENLAYOUT_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "game/states/campaigns/ButtonText.hpp"
 #include "game/states/campaigns/ButtonEnable.hpp"
 

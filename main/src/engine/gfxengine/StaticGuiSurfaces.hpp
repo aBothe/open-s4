@@ -4,7 +4,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_STATICGUISURFACES_HPP
 #define S4R_ENGINE_GFXENGINE_STATICGUISURFACES_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "engine/IGfxEngine.hpp"
 
 namespace engine::gfxengine {

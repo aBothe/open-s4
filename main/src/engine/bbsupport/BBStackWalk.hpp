@@ -10,7 +10,8 @@
 #ifndef S4R_ENGINE_BBSUPPORT_BBSTACKWALK_HPP
 #define S4R_ENGINE_BBSUPPORT_BBSTACKWALK_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace engine {
 namespace bbsupport {

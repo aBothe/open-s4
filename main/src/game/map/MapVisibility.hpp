@@ -3,7 +3,6 @@
 #ifndef S4R_GAME_MAPVISIBILITY_HPP
 #define S4R_GAME_MAPVISIBILITY_HPP
 
-#include "msvc6.h"
 #include "game/map/CFogging.hpp"
 
 namespace game::map {

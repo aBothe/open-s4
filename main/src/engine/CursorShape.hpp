@@ -3,7 +3,7 @@
 #ifndef S4R_ENGINE_CURSORSHAPE_HPP
 #define S4R_ENGINE_CURSORSHAPE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace engine {
 

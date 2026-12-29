@@ -2,7 +2,6 @@
 #ifndef S4R_GAME_FOGLEVEL_HPP
 #define S4R_GAME_FOGLEVEL_HPP
 
-#include "msvc6.h"
 
 namespace game::map {
 

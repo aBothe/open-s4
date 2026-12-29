@@ -12,6 +12,7 @@
    0x45D250 (Dump, slot 1).
    Not rebuilt yet (original code): the constructor body 0x45D1A0 (exception frame and a stream read),
    and the other secondary slots. The other slots are the soldier's functions (CSoldierRole.cpp). */
+#include "msvc6.h"
 #include "game/RttiTypes.hpp"
 #include "msvc6_runtime.hpp"
 #include "UnwindGuard.hpp"

@@ -2,7 +2,6 @@
 #ifndef S4R_GAME_STATES_CAMPAIGNS_BUTTONENABLE_HPP
 #define S4R_GAME_STATES_CAMPAIGNS_BUTTONENABLE_HPP
 
-#include "msvc6.h"
 
 namespace game::states::addons::aocampaign {
 

@@ -7,7 +7,6 @@
 #ifndef S4R_GAME_OBJECTS_CASTENTITY_HPP
 #define S4R_GAME_OBJECTS_CASTENTITY_HPP
 
-#include "msvc6.h"
 #include "game/RttiTypes.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/persistence/PersistentClassIds.hpp"

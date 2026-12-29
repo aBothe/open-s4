@@ -6,7 +6,6 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include "msvc6.h"
 
 namespace engine::gfxengine {
 

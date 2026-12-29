@@ -5,7 +5,7 @@
 #ifndef S4R_GAME_MINIMAPPALETTE_HPP
 #define S4R_GAME_MINIMAPPALETTE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "game/objects/ObjectBase.hpp"
 #include "game/MiniMapColor.hpp"
 #include "game/MiniMapCategory.hpp"

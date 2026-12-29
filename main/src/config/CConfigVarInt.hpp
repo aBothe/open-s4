@@ -7,7 +7,8 @@
 #ifndef S4R_CONFIG_CCONFIGVARINT_HPP
 #define S4R_CONFIG_CCONFIGVARINT_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "config/CConfigVar.hpp"
 
 namespace config {

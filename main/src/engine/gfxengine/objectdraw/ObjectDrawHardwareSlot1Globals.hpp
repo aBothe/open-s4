@@ -7,7 +7,6 @@
 
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
-#include "msvc6.h"
 
 namespace engine::gfxengine::objectdraw {
 

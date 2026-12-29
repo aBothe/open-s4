@@ -5,7 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_LAYERGRID_HPP
 #define S4R_ENGINE_GFXENGINE_LAYERGRID_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "engine/gfxengine/TerrainCells.hpp"
 
 namespace engine::gfxengine {

@@ -3,7 +3,7 @@
 #ifndef S4R_WALKTABLESMEMORY_HPP
 #define S4R_WALKTABLESMEMORY_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::movement {
 

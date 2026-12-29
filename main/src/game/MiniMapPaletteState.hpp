@@ -6,7 +6,8 @@
 #ifndef S4R_GAME_MINIMAPPALETTESTATE_HPP
 #define S4R_GAME_MINIMAPPALETTESTATE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "game/MiniMapColor.hpp"
 
 namespace game {

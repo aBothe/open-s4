@@ -5,7 +5,6 @@
 #define S4R_GAME_GOALFINDER_HPP
 
 #include "game/CDarkTribe.hpp"
-#include "msvc6.h"
 
 class CDarkTribe;
 

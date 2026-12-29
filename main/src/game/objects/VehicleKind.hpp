@@ -2,7 +2,7 @@
 #ifndef S4R_GAME_OBJECTS_VEHICLEKIND_HPP
 #define S4R_GAME_OBJECTS_VEHICLEKIND_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::simulation {
 

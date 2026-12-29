@@ -2,7 +2,7 @@
 #ifndef S4R_ENGINE_CELLKIND_HPP
 #define S4R_ENGINE_CELLKIND_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace engine {
 

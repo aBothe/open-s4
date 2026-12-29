@@ -10,7 +10,7 @@
 #ifndef S4R_GAME_MAPCELL_HPP
 #define S4R_GAME_MAPCELL_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "engine/CellKind.hpp"
 
 namespace game::map {

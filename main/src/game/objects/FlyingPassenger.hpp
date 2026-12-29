@@ -3,7 +3,7 @@
 #ifndef S4R_FLYINGPASSENGER_HPP
 #define S4R_FLYINGPASSENGER_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::simulation {
 

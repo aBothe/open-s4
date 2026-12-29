@@ -2,7 +2,8 @@
 #ifndef S4R_GAME_FOGREVEALNODE_HPP
 #define S4R_GAME_FOGREVEALNODE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace game::map {
 

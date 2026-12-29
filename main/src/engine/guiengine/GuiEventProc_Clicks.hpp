@@ -6,7 +6,6 @@
 #define S4R_GUI_GUIEVENTPROC_CLICKS_HPP
 
 #include <stdint.h>
-#include "msvc6.h"
 
 namespace engine::guiengine {
 

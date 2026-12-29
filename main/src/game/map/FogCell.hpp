@@ -2,7 +2,8 @@
 #ifndef S4R_GAME_FOGCELL_HPP
 #define S4R_GAME_FOGCELL_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "game/map/FogMask.hpp"
 
 namespace game::map {

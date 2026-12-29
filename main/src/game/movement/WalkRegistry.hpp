@@ -2,7 +2,6 @@
 #ifndef S4R_GAME_MOVEMENT_WALKREGISTRY_HPP
 #define S4R_GAME_MOVEMENT_WALKREGISTRY_HPP
 
-#include "msvc6.h"
 #include "game/map/MapPosition.hpp"
 #include "game/simulation/ObjectProperties.hpp"
 

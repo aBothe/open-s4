@@ -5,7 +5,7 @@
 #define S4R_GAME_ROLES_SETTLERTABLES_HPP
 
 #include <stddef.h>
-#include "msvc6.h"
+#include <stdint.h>
 #include "game/roles/SettlerTypeEntry.hpp"
 
 namespace game {

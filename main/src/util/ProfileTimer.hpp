@@ -7,7 +7,8 @@
 #ifndef S4R_UTIL_PROFILETIMER_HPP
 #define S4R_UTIL_PROFILETIMER_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace util {
 

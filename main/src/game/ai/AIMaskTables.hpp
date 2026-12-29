@@ -4,7 +4,7 @@
 #define S4R_GAME_AI_AIMASKTABLES_HPP
 
 #include "game/PlayerTeams.hpp"
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game {
 namespace ai {

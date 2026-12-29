@@ -7,7 +7,7 @@
 
 #include "engine/gfxengine/drawobjects/DrawObjects.hpp"
 #include "engine/WinApi.hpp"
-#include "msvc6.h"
+#include <stdint.h>
 #include "engine/IGfxEngine.hpp"
 #include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxCursor.hpp"

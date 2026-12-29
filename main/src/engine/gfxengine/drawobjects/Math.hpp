@@ -7,7 +7,6 @@
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stddef.h>
 #include <stdint.h>
-#include "msvc6.h"
 #include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine::drawobjects {

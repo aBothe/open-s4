@@ -4,7 +4,8 @@
 #ifndef S4R_GAME_ASTAR_PATHSEARCHSTATE_HPP
 #define S4R_GAME_ASTAR_PATHSEARCHSTATE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace game::astar {
 

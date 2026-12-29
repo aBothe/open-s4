@@ -7,7 +7,6 @@
 #ifndef S4R_GAME_MISC_CPERFORMANCEDISPLAY_HPP
 #define S4R_GAME_MISC_CPERFORMANCEDISPLAY_HPP
 
-#include "msvc6.h"
 
 namespace game::misc {
 

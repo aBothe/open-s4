@@ -6,7 +6,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_CORNERSAMPLE_HPP
 #define S4R_ENGINE_GFXENGINE_LANDSCAPE_CORNERSAMPLE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "engine/CellKind.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"

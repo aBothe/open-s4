@@ -5,7 +5,7 @@
 #ifndef S4R_MAGICCONFIGTABLES_HPP
 #define S4R_MAGICCONFIGTABLES_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "config/TStaticConfigIntArray.hpp"
 
 namespace config {

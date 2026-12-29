@@ -4,7 +4,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_SHADEFORMAT_HPP
 #define S4R_ENGINE_GFXENGINE_SHADEFORMAT_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace engine::gfxengine {
 

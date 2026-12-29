@@ -3,7 +3,7 @@
 #define S4R_CCAMERAFOLLOW_HPP
 
 #include "game/InGameDialogState.hpp"
-#include "msvc6.h"
+#include <stdint.h>
 
 /* CGameRun.cpp: the camera that follows an object (S4R_UpdateCamera) and the cell the view stays on when nothing is followed */
 namespace game {

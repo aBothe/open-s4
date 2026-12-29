@@ -21,7 +21,8 @@
 #ifndef S4R_OBJECTPROPERTIES_HPP
 #define S4R_OBJECTPROPERTIES_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "game/map/MapPosition.hpp"
 #include "game/objects/ObjectFlags.hpp"
 

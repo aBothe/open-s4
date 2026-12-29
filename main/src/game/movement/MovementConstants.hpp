@@ -5,7 +5,7 @@
 #ifndef S4R_GAME_MOVEMENT_MOVEMENTCONSTANTS_HPP
 #define S4R_GAME_MOVEMENT_MOVEMENTCONSTANTS_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game {
 namespace movement {

@@ -3,7 +3,7 @@
 #ifndef S4R_WALKCELLLIST_HPP
 #define S4R_WALKCELLLIST_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::movement {
 

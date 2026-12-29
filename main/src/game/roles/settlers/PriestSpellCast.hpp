@@ -7,7 +7,7 @@
 #include "config/MagicConfigTables.hpp"
 #include "config/SpellConfigs.hpp"
 #include "config/ConfigVariables.hpp"
-#include "msvc6.h"
+#include <stdint.h>
 #include "game/objects/ObjectFlags.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/map/Landscape.hpp"

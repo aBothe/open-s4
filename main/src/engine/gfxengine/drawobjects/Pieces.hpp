@@ -6,7 +6,6 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include "msvc6.h"
 #include "engine/gfxengine/drawobjects/Frame.hpp"
 #include "engine/gfxengine/drawobjects/Status.hpp"
 #include "engine/gfxengine/drawobjects/Step.hpp"

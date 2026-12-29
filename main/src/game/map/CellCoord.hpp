@@ -4,7 +4,7 @@
 #ifndef S4R_GAME_MAP_CELLCOORD_HPP
 #define S4R_GAME_MAP_CELLCOORD_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "game/map/MapPosition.hpp"
 
 namespace game::map {

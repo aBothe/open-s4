@@ -5,7 +5,7 @@
 #ifndef S4R_SLOBBYRECORD_HPP
 #define S4R_SLOBBYRECORD_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::net {
 

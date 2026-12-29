@@ -2,7 +2,7 @@
 #ifndef S4R_GAME_BUILDINGSITEGRID_HPP
 #define S4R_GAME_BUILDINGSITEGRID_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::buildings {
 

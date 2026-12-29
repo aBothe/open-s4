@@ -7,7 +7,7 @@
 #define S4R_ROLES_BUILDINGS_BUILDINGTYPETABLE_HPP
 
 #include "game/buildings/BuildingInfoMemory.hpp"
-#include "msvc6.h"
+#include <stdint.h>
 #include "game/objects/ObjectBase.hpp"
 
 namespace game {

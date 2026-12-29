@@ -8,7 +8,8 @@
 #define S4R_GAME_MAP_CELLOBJECTRECORD_HPP
 
 #include "game/movement/WalkTablesMemory.hpp"
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace game::map {
 

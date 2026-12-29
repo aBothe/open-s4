@@ -4,7 +4,7 @@
 #ifndef S4R_SARCHIVEWRITESTATE_HPP
 #define S4R_SARCHIVEWRITESTATE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace io {
 namespace archive {

@@ -5,7 +5,7 @@
 #define S4R_GAME_SIMULATION_KINDHEADTABLE_HPP
 
 #include "game/simulation/OwnerTables.hpp"
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::simulation {
 

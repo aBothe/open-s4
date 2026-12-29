@@ -6,7 +6,6 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include "msvc6.h"
 #include "engine/gfxengine/GfxMapCell.hpp"
 #include "engine/gfxengine/drawobjects/DelayedDraw.hpp"
 #include "engine/gfxengine/drawobjects/ListDraw.hpp"

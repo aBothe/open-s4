@@ -6,7 +6,8 @@
 #ifndef S4R_STATISTICPLAYERRECORD_HPP
 #define S4R_STATISTICPLAYERRECORD_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace game::statistics {
 

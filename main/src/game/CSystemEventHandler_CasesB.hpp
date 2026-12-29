@@ -4,7 +4,7 @@
 #ifndef S4R_CSYSTEMEVENTHANDLER_CASESB_HPP
 #define S4R_CSYSTEMEVENTHANDLER_CASESB_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game {
 namespace system_event {

@@ -3,7 +3,7 @@
 #ifndef S4R_TYPEBYTETABLE_HPP
 #define S4R_TYPEBYTETABLE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "game/roles/SettlerTables.hpp"
 
 namespace game::simulation {

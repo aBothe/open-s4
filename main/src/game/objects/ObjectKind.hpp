@@ -2,7 +2,7 @@
 #ifndef S4R_GAME_OBJECTS_OBJECTKIND_HPP
 #define S4R_GAME_OBJECTS_OBJECTKIND_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::simulation {
 

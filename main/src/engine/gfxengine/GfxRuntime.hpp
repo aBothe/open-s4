@@ -7,7 +7,8 @@
 #define S4R_ENGINE_GFXENGINE_GFXRUNTIME_HPP
 
 #include "engine/gfxengine/GfxImports.hpp"
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxSurfaceFactory.hpp"
 

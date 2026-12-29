@@ -3,7 +3,6 @@
 #ifndef S4R_GAME_GUISTRINGS_HPP
 #define S4R_GAME_GUISTRINGS_HPP
 
-#include "msvc6.h"
 
 namespace game {
 

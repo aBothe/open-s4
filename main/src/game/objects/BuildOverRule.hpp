@@ -2,7 +2,7 @@
 #ifndef S4R_GAME_OBJECTS_BUILDOVERRULE_HPP
 #define S4R_GAME_OBJECTS_BUILDOVERRULE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::simulation {
 

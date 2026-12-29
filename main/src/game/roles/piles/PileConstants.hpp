@@ -5,7 +5,6 @@
 #define S4R_ROLES_PILES_PILECONSTANTS_HPP
 
 #include "game/map/TileRecord.hpp"
-#include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 

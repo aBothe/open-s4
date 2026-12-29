@@ -3,7 +3,8 @@
 #ifndef S4R_CECOPLAYERTABLES_HPP
 #define S4R_CECOPLAYERTABLES_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "game/ecosector/CEcoBlockQueue.hpp"
 #include "game/ecosector/CEcoListItemList.hpp"
 #include "game/ecosector/CEcoSiteCandidateList.hpp"

@@ -2,7 +2,7 @@
 #ifndef S4R_COBJECTVIEW_HPP
 #define S4R_COBJECTVIEW_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "game/objects/ObjectBase.hpp"
 
 /* CObjectView.cpp */

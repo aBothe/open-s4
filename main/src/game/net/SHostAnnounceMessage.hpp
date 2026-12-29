@@ -7,7 +7,7 @@
 #ifndef S4R_SHOSTANNOUNCEMESSAGE_HPP
 #define S4R_SHOSTANNOUNCEMESSAGE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::net {
 

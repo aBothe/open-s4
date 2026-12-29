@@ -2,7 +2,6 @@
 #ifndef S4R_GAME_MINIMAPCATEGORY_HPP
 #define S4R_GAME_MINIMAPCATEGORY_HPP
 
-#include "msvc6.h"
 
 namespace game {
 

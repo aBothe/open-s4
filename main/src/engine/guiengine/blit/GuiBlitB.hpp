@@ -5,7 +5,6 @@
 #define S4R_GUI_GUIBLITB_HPP
 
 #include <stdint.h>
-#include "msvc6.h"
 
 namespace engine::guiengine::blit {
 

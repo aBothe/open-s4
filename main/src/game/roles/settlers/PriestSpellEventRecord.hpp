@@ -5,7 +5,7 @@
 #define S4R_PRIESTSPELLEVENTRECORD_HPP
 
 #include <stddef.h>
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game {
 namespace roles {

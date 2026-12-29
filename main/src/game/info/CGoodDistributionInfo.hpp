@@ -4,7 +4,8 @@
 #ifndef S4R_CGOODDISTRIBUTIONINFO_HPP
 #define S4R_CGOODDISTRIBUTIONINFO_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "game/info/CInfoExchange.hpp"
 #include "game/GoodKind.hpp"
 #include "game/ecosector/supply/BuildingSupplyPriority.hpp"

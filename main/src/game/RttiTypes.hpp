@@ -4,7 +4,6 @@
 #ifndef S4R_GAME_RTTITYPES_HPP
 #define S4R_GAME_RTTITYPES_HPP
 
-#include "msvc6.h"
 
 namespace game {
 

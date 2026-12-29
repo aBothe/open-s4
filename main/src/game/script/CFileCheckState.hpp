@@ -3,7 +3,6 @@
 #define S4R_CFILECHECKSTATE_HPP
 
 #include <stdint.h>
-#include "msvc6.h"
 
 namespace game::script {
 /* The state of the installation's file checks (ScriptFileChecks.cpp, InstallationCheck.cpp of the original). No object:

@@ -3,7 +3,8 @@
 #ifndef S4R_GAME_AI_CAIRESOURCEMAPSTATE_HPP
 #define S4R_GAME_AI_CAIRESOURCEMAPSTATE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace game::ai {
 

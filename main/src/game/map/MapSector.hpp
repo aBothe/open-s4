@@ -5,7 +5,8 @@
 #define S4R_GAME_MAPSECTOR_HPP
 
 #include "game/ai/CAIResourceMap.hpp"
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace game::map {
 

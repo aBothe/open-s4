@@ -6,7 +6,8 @@
 #ifndef S4R_ENGINE_MAPACCESS_MAPACCESSPACKEDCODE_HPP
 #define S4R_ENGINE_MAPACCESS_MAPACCESSPACKEDCODE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace engine {
 namespace mapaccess {

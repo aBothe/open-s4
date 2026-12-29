@@ -3,7 +3,7 @@
 #ifndef S4R_GAME_OBJECTS_OBJECTFLAGS_HPP
 #define S4R_GAME_OBJECTS_OBJECTFLAGS_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 #include "game/objects/ObjectClass.hpp"
 
 namespace game::simulation {

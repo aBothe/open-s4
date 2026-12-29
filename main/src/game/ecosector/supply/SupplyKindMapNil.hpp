@@ -2,7 +2,6 @@
 #ifndef S4R_GAME_ECOSECTOR_SUPPLYKINDMAPNIL_HPP
 #define S4R_GAME_ECOSECTOR_SUPPLYKINDMAPNIL_HPP
 
-#include "msvc6.h"
 #include "game/ecosector/supply/SupplyKindNode.hpp"
 
 namespace game::ecosector::supply {

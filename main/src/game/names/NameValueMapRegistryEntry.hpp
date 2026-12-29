@@ -4,7 +4,7 @@
 #ifndef S4R_NAMEVALUEMAPREGISTRYENTRY_HPP
 #define S4R_NAMEVALUEMAPREGISTRYENTRY_HPP
 
-#include "msvc6.h"
+#include <stddef.h>
 #include "util/RegistryEntry.hpp"
 
 namespace game::names {

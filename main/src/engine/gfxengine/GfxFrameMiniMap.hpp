@@ -4,7 +4,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXFRAMEMINIMAP_HPP
 #define S4R_ENGINE_GFXENGINE_GFXFRAMEMINIMAP_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace engine::gfxengine {
 

@@ -3,7 +3,8 @@
 #ifndef S4R_SEQUENCEDDECOOBJECT_HPP
 #define S4R_SEQUENCEDDECOOBJECT_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "game/objects/IDecoObject.hpp"
 
 namespace game::simulation {

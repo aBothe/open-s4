@@ -5,7 +5,6 @@
 #ifndef S4R_CBUILDINGINFO_HPP
 #define S4R_CBUILDINGINFO_HPP
 
-#include "msvc6.h"
 #include "game/info/CInfoExchange.hpp"
 
 namespace game::info {

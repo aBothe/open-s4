@@ -2,7 +2,7 @@
 #ifndef S4R_GAME_ECOSECTOR_ECOSECTORQUEUE_HPP
 #define S4R_GAME_ECOSECTOR_ECOSECTORQUEUE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game::ecosector {
 

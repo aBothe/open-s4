@@ -5,7 +5,8 @@
 #ifndef S4R_UTIL_REGISTRYENTRY_HPP
 #define S4R_UTIL_REGISTRYENTRY_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace util {
 

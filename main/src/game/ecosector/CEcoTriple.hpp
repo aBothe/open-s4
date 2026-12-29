@@ -4,7 +4,8 @@
 #ifndef S4R_CECOTRIPLE_HPP
 #define S4R_CECOTRIPLE_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 
 namespace game::ecosector {
 

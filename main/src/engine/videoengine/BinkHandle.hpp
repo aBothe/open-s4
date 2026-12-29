@@ -6,7 +6,7 @@
 #ifndef S4R_VIDEOENGINE_BINKHANDLE_HPP
 #define S4R_VIDEOENGINE_BINKHANDLE_HPP
 
-#include "msvc6.h"
+#include <stddef.h>
 
 namespace engine {
 namespace videoengine {

@@ -9,7 +9,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "engine/CellKind.hpp"
-#include "msvc6.h"
 
 namespace engine {
 namespace mapgenerator {

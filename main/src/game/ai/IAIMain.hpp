@@ -4,7 +4,6 @@
 #ifndef S4R_IAIMAIN_HPP
 #define S4R_IAIMAIN_HPP
 
-#include "msvc6.h"
 #include "game/map/MapPosition.hpp"
 #include "io/ISaveChunkObject.hpp"
 

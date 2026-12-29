@@ -7,7 +7,8 @@
 #ifndef S4R_CSMALLTEMPLEINFO_HPP
 #define S4R_CSMALLTEMPLEINFO_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "game/info/CBuildingInfo.hpp"
 
 namespace game::info {

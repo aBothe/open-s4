@@ -5,7 +5,6 @@
 #ifndef S4R_WALKKINDS_HPP
 #define S4R_WALKKINDS_HPP
 
-#include "msvc6.h"
 
 namespace game {
 namespace movement {

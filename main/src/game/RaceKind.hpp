@@ -4,7 +4,7 @@
 #ifndef S4R_RACEKIND_HPP
 #define S4R_RACEKIND_HPP
 
-#include "msvc6.h"
+#include <stdint.h>
 
 namespace game {
 
