@@ -40,7 +40,7 @@ using msvc6::MsvcString;
 #define VTBL_CBBException ((const void *)0x005C1B88u)
 
 /* KERNEL32 IsBadReadPtr, called through its import slot as the original does */
-#define CSAVEFILE_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\LoadSave\\CSaveFile.cpp"
+#define CSAVEFILE_CPP "LoadSave\\CSaveFile.cpp"
 /* 0x582500 (cdecl, two arguments: the image, the section name; ret 0): the section's name, read as the 8-byte field of the header and
  * compared with the string up to the string's terminator (a mismatch or a zero in the name ends the compare, as in the original). */
 static bool PeSectionNameIs(const uint8_t *section, const char *name)

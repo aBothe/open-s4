@@ -13,17 +13,50 @@ namespace game::states::menus {
 class CStateEndStatistic : public CGameState {   /* statistics after a game (dialog 0xD); 4 bytes, vtable 0x5D8EC8 */
 public:
 
-    static const int *Name() { return reinterpret_cast<const int *>(0x005FE834u); }
-    static const int *Color() { return reinterpret_cast<const int *>(0x005FE854u); }
-    static const int *Team() { return reinterpret_cast<const int *>(0x005FE874u); }
-    static const int *Race() { return reinterpret_cast<const int *>(0x005FE894u); }
-    static const int *Winner() { return reinterpret_cast<const int *>(0x005FE8B4u); }
-    static const int *Column0() { return reinterpret_cast<const int *>(0x005FE720u); }
-    static const int *Column1() { return reinterpret_cast<const int *>(0x005FE740u); }
-    static const int *Column2() { return reinterpret_cast<const int *>(0x005FE760u); }
-    static const int *Column3() { return reinterpret_cast<const int *>(0x005FE780u); }
-    static const int *Column4() { return reinterpret_cast<const int *>(0x005FE7A0u); }
-    static const int *Score() { return reinterpret_cast<const int *>(0x005FE7C0u); }
+    static const int *Name() {
+        static constexpr int values[8] = { 0xA08, 0xA09, 0xA0A, 0xA0B, 0xA0C, 0xA0D, 0xA0E, 0xA0F };
+        return values;
+    }
+    static const int *Color() {
+        static constexpr int values[8] = { 0xA10, 0xA11, 0xA12, 0xA13, 0xA14, 0xA15, 0xA16, 0xA17 };
+        return values;
+    }
+    static const int *Team() {
+        static constexpr int values[8] = { 0xA22, 0xA23, 0xA24, 0xA25, 0xA26, 0xA27, 0xA28, 0xA29 };
+        return values;
+    }
+    static const int *Race() {
+        static constexpr int values[8] = { 0xA1A, 0xA1B, 0xA1C, 0xA1D, 0xA1E, 0xA1F, 0xA20, 0xA21 };
+        return values;
+    }
+    static const int *Winner() {
+        static constexpr int values[8] = { 0xA2A, 0xA2B, 0xA2C, 0xA2D, 0xA2E, 0xA2F, 0xA30, 0xA31 };
+        return values;
+    }
+    static const int *Column0() {
+        static constexpr int values[8] = { 0xA32, 0xA33, 0xA34, 0xA35, 0xA36, 0xA37, 0xA38, 0xA39 };
+        return values;
+    }
+    static const int *Column1() {
+        static constexpr int values[8] = { 0xA3A, 0xA3B, 0xA3C, 0xA3D, 0xA3E, 0xA3F, 0xA40, 0xA41 };
+        return values;
+    }
+    static const int *Column2() {
+        static constexpr int values[8] = { 0xA42, 0xA43, 0xA44, 0xA45, 0xA46, 0xA47, 0xA48, 0xA49 };
+        return values;
+    }
+    static const int *Column3() {
+        static constexpr int values[8] = { 0xA4A, 0xA4B, 0xA4C, 0xA4D, 0xA4E, 0xA4F, 0xA50, 0xA51 };
+        return values;
+    }
+    static const int *Column4() {
+        static constexpr int values[8] = { 0xA52, 0xA53, 0xA54, 0xA55, 0xA56, 0xA57, 0xA58, 0xA59 };
+        return values;
+    }
+    static const int *Score() {
+        static constexpr int values[8] = { 0xA5A, 0xA5B, 0xA5C, 0xA5D, 0xA5E, 0xA5F, 0xA60, 0xA61 };
+        return values;
+    }
     static const int *ColorImage() { return reinterpret_cast<const int *>(0x005FE7E0u); }
     static const int *TeamImage() { return reinterpret_cast<const int *>(0x005FE7FCu); }
     static const int *RaceImage() { return reinterpret_cast<const int *>(0x005FE820u); }
@@ -41,8 +74,14 @@ public:
     static int &DetailScroll() { static int value; return value; }
     /* the row count of the last InitDetails (0xA0BB8C, right after the scroll position) */
     static int &DetailRowCount() { static int value; return value; }
-    static const int *DetailControlsA() { return reinterpret_cast<const int *>(0x005FDBB4u); }
-    static const int *DetailControlsB() { return reinterpret_cast<const int *>(0x005FDBDCu); }
+    static const int *DetailControlsA() {
+        static constexpr int values[10] = { 0x843, 0x844, 0x845, 0x846, 0x847, 0x848, 0x849, 0x84A, 0x84B, 0x84C };
+        return values;
+    }
+    static const int *DetailControlsB() {
+        static constexpr int values[10] = { 0x84D, 0x84E, 0x84F, 0x850, 0x851, 0x852, 0x853, 0x854, 0x855, 0x856 };
+        return values;
+    }
     static void *Obj653FA8() { return ::CClipboard::Instance(); } /* the pointer at 0x653FA8 in the original */
 
     explicit CStateEndStatistic(int param);        /* 0x4c3f30 */

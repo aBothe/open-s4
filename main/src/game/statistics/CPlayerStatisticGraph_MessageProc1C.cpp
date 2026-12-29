@@ -43,13 +43,8 @@ constexpr int32_t CONTROL_LARGEST_DOWN = 0x643;
 constexpr int32_t CONTROL_LARGEST_UP = 0x644;
 
 /* the width of the image 299.0 (0x602BC4) and the factor 1/15 of the x scale (0x602A08) */
-const uintptr_t kWidthAddress1C = 0x00602BC4u;
-const uintptr_t kLabelScaleAddress = 0x00602A08u;
-
-float FloatAt(uintptr_t address)
-{
-    return *reinterpret_cast<const float *>(address);
-}
+const float kPanelWidth1C = 0x1.2b00000000000p+8f;
+const float kLabelColumnScale = 0x1.1111120000000p-4f;
 
 /* the click tails (0x56C8A0 with the mode texts, 0x56C9F8 without): a redraw of the panel unless suppressRedraw is set */
 void RedrawAfterClick(CPlayerStatisticGraph &graph, bool withModeTexts)
@@ -70,7 +65,7 @@ void Initialise(CPlayerStatisticGraph &graph)
     graph.playerCount = 0;
     S4R_CPlayerStatisticGraph_RedrawRescaled1C();
     S4R_CPlayerStatisticGraph_RefreshLegend1C();
-    graph.xScale = FloatAt(kWidthAddress1C) * FloatAt(kLabelScaleAddress);
+    graph.xScale = kPanelWidth1C * kLabelColumnScale;
     graph.mode = 0;
     graph.series = 0;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();

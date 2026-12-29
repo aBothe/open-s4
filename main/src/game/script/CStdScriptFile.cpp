@@ -24,7 +24,7 @@ namespace game::script {
    destructor's own). An exception destroys it and leaves the object as a bare IScriptFile; the buffer is not freed there. */
 CStdScriptFile *CStdScriptFile::Construct(const char *name)
 {
-    static const char *const kSourceFile = "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Script\\ScriptFile.cpp";
+    static const char *const kSourceFile = "Script\\ScriptFile.cpp";
 
     StoreVtable(this, reinterpret_cast<const void *>(0x005D6624u));
     m_data = NULL;

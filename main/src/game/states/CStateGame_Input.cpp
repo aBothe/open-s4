@@ -1037,7 +1037,7 @@ static void ToGuiController(CStateGame *self, const CEvn_Event *ev, unsigned lin
 {
     void *ctl = *(void **)((char *)self + 0xB0);
     if (!((bool (CC_THISCALL *)(void *, const CEvn_Event *))VFUNC(ctl, 1))(ctl, ev) &&
-        BBSupportDbgReport(1, "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Main\\States\\StateGameII.cpp" /* source file of StateGameII.cpp */, line, msg) == 1)
+        BBSupportDbgReport(1, "Main\\States\\StateGameII.cpp" /* source file of StateGameII.cpp */, line, msg) == 1)
         __debugbreak();
 }
 

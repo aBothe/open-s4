@@ -47,7 +47,7 @@ constexpr uint32_t kDefaultKind = 5u;
 
 /* the debug report of the default leaf: the message, the file (VehicleMgr.cpp) and the line 0x2D2 */
 const char *const kReportMessage = "The program can't use this vehicle at the moment!";
-const char *const kReportFile = "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\MapObjects\\VehicleMgr.cpp";
+const char *const kReportFile = "MapObjects\\VehicleMgr.cpp";
 constexpr uint32_t kReportLine = 0x2D2u;
 
 struct Args {

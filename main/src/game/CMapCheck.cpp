@@ -5,11 +5,12 @@
 
 namespace {
 
-/* the four seed words of the table fill (names unknown; see FillTable) */
-inline const uint32_t &SeedKeyWordA1() { return *reinterpret_cast<const uint32_t *>(0x0065D500u); }
-inline const uint32_t &SeedKeyWordA2() { return *reinterpret_cast<const uint32_t *>(0x0065D504u); }
-inline const uint32_t &SeedKeyWordB1() { return *reinterpret_cast<const uint32_t *>(0x0065D514u); }
-inline const uint32_t &SeedKeyWordB2() { return *reinterpret_cast<const uint32_t *>(0x0065D518u); }
+/* the four seed words of the table fill (names unknown; see FillTable). Their values are the exe's data words at
+   0x65D500, 0x65D504, 0x65D514 and 0x65D518, which nothing writes. */
+inline uint32_t SeedKeyWordA1() { return 0xE4B4B115u; }
+inline uint32_t SeedKeyWordA2() { return 0x0003E7FCu; }
+inline uint32_t SeedKeyWordB1() { return 0x2156DDABu; }
+inline uint32_t SeedKeyWordB2() { return 0x0005D240u; }
 /* the text "ao_settle1" that record 1 gets */
 inline const char *SeedTextAoSettle1() { return "ao_settle1"; }
 /* the table of 16-byte records at 0x65D520 (record 2 is the zeroed end) */

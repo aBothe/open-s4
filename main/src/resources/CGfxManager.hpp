@@ -81,15 +81,11 @@ public:
     /* written by GetJobFrameImage only: the direction list (other files), or the image (building files) */
     static uintptr_t &LastGetterH() { static uintptr_t value{}; return value; } /* 0xA3270C */
     static uintptr_t * &LastJob() { static uintptr_t *value{}; return value; } /* 0xA329F0 */
-    /* number of directions of a job, by file */
-    static const int *DirectionCounts() { return reinterpret_cast<const int *>(0x00604A30u); }
-    /* per file (bytes): 1 for the files whose sil list is walked by FindImageEntry (guess: the files that have a sequence index) */
-    static const uint8_t *SequenceIndexFlags() { return reinterpret_cast<const uint8_t *>(0x00604AD8u); }
     /* the files of the landscape objects (5), of two kinds of objects (3, 3) and of the accessory icons (7) */
-    static int &FileObjects() { return GAME_VAR(int, 0x0066629Cu); }
-    static int &FileObjects2() { return GAME_VAR(int, 0x006662A0u); }
-    static int &FileObjects3() { return GAME_VAR(int, 0x006662A4u); }
-    static int &FileIcons() { return GAME_VAR(int, 0x006662A8u); }
+    static int FileObjects() { return 5; }
+    static int FileObjects2() { return 3; }
+    static int FileObjects3() { return 3; }
+    static int FileIcons() { return 7; }
 
     CGfxManager(bool highColor, bool addOn, bool missionCD);
     ~CGfxManager() noexcept(false);

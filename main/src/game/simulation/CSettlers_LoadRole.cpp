@@ -47,7 +47,7 @@ game::roles::ISettlerRole *CSettlers::LoadRole(msvc6::IStream &stream, int kind)
     }
     default:
         /* kind 6 (planter) and every kind outside 1..0x18 */
-        if (BBSupportDbgReportF(1, "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\MapObjects\\Settler\\SettlerMgr.cpp",
+        if (BBSupportDbgReportF(1, "MapObjects\\Settler\\SettlerMgr.cpp",
                                 0x6BF, "Can't load settler role %d", kind) == 1)
             __debugbreak();
         return nullptr;

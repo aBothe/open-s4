@@ -38,22 +38,46 @@ namespace {
 /* the product id of the game (0xA31AE8); the ProductID line of the ini file must carry its low byte */
 const uint32_t &ProductIdGlobal() { return reinterpret_cast<const uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::GENERAL_ProductID)); }
 
-/* A string constant of the executable, by its address (the keys, the messages and the BBSupport expressions below). */
-const char *Text(uintptr_t address)
-{
-    return reinterpret_cast<const char *>(address);
-}
+/* The messages of the ini reader, the text of the exe at these addresses (I0 to I20 are the ids in the texts). */
+const char *const kIniDamagedMessageI0 = "Error (I0) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I0) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI19 = "Error (I19) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I19) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI18 = "Error (I18) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I18) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI17 = "Error (I17) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I17) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI16 = "Error (I16) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I16) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI15 = "Error (I15) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I15) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI14 = "Error (I14) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I14) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI20 = "Error (I20) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I20) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI13 = "Error (I13) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I13) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI12 = "Error (I12) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I12) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI11 = "Error (I11) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I11) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI10 = "Error (I10) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I10) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI9 = "Error (I9) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I9) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI8 = "Error (I8) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I8) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI9A = "Error (I9A) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I9A) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI8A = "Error (I8A) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I8A) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI9C = "Error (I9C) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I9C) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI8C = "Error (I8C) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I8C) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI8B = "Error (I8B) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I8B) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI7 = "Error (I7) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I7) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI6 = "Error (I6) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I6) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kMapFileNotLoadedMessage = "The desired map file could not be loaded!\nDie gew\374nschte Karte konnte nicht geladen werden!";
+const char *const kIniDamagedMessageI5 = "Error (I5) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I5) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI4 = "Error (I4) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I4) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI9B = "Error (I9B) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I9B) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI3 = "Error (I3) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I3) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI2 = "Error (I2) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I2) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
+const char *const kIniDamagedMessageI1 = "Error (I1) reading internet game description file! File seems to be damaged!\nPlease try again!\n\n\nFehler (I1) beim Einlesen der Internetspiel-Verbindungsdatei. Die Datei ist m\366glicherweise besch\344digt!\nBitte versuchen Sie es erneut!";
 
 /* The source file of the report ("D:\Src\...\Net\GameHost.cpp"). */
 const char *GameHostSourceFile()
 {
-    return "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Net\\GameHost.cpp";
+    return "Net\\GameHost.cpp";
 }
 
 /* BBSupportDbgReport(1, GameHost.cpp, line, expression): an int3 when the answer is 1; the reader goes on in every case. */
-void ReportIniFailure(uint32_t line, uintptr_t expressionAddress)
+void ReportIniFailure(uint32_t line, const char *expression)
 {
-    if (BBSupportDbgReport(1, GameHostSourceFile(), line, Text(expressionAddress)) == 1)
+    if (BBSupportDbgReport(1, GameHostSourceFile(), line, expression) == 1)
         __asm__ volatile("int3");
 }
 
@@ -179,7 +203,7 @@ bool CGameHost::LoadIni(const char *iniName)
             iniPath.ReleaseShared(); /* 0x57569A: not on the throw path, which resumes at 0x5756BB */
         } else {
             S4R_Trace("GameHost.cpp: Net game ini file %s could not be opened for reading!", path); /* "GameHost.cpp: Net game ini file %s could not be opened for reading!" */
-            ReportIniFailure(0x45B, 0x00652C30u);
+            ReportIniFailure(0x45B, kIniDamagedMessageI0);
         }
     }
 
@@ -197,7 +221,7 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(buffer, "GameID=");    /* "GameID=" */
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <GameID>!"); /* "...malformed in phase <GameID>!" */
-            ReportIniFailure(0x477, 0x00663D4Cu);
+            ReportIniFailure(0x477, kIniDamagedMessageI1);
         }
         crt_strtol(value + 7, &numberEnd, 10);
     }
@@ -207,13 +231,13 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(buffer, "GameName=");    /* "GameName=" */
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <GameName>!"); /* "...malformed in phase <GameName>!" */
-            ReportIniFailure(0x481, 0x00663BE4u);
+            ReportIniFailure(0x481, kIniDamagedMessageI2);
         }
         char *nameStart = value + 9;
         char *lineEnd = crt_strstr(nameStart, "\n");   /* "\n" */
         if (lineEnd == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed after phase <GameName>!"); /* "...malformed after phase <GameName>!" */
-            ReportIniFailure(0x488, 0x00663AB4u);
+            ReportIniFailure(0x488, kIniDamagedMessageI3);
         }
         const uint32_t nameLength = static_cast<uint32_t>(lineEnd - nameStart);
         const uint32_t wideCount = static_cast<uint32_t>(crt_mbstowcs(wideName, nameStart, nameLength));
@@ -231,13 +255,13 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(buffer, "SaveGame=");    /* "SaveGame=" */
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <SaveGame>!"); /* "...malformed in phase <SaveGame>!" */
-            ReportIniFailure(0x49C, 0x00663BE4u);
+            ReportIniFailure(0x49C, kIniDamagedMessageI2);
         }
         const long saveGameTag = crt_strtol(value + 9, &numberEnd, 10);
         isSaveGame = (saveGameTag == 1);
         if (saveGameTag < 0 || saveGameTag > 1) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed! invalid SaveGameTag %d", static_cast<int>(saveGameTag)); /* "...invalid SaveGameTag %d" */
-            ReportIniFailure(0x4A3, 0x0066393Cu);
+            ReportIniFailure(0x4A3, kIniDamagedMessageI9B);
         }
     }
 
@@ -262,14 +286,14 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(buffer, "MapName=");    /* "MapName=" */
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <MapName>!"); /* "...malformed in phase <MapName>!" */
-            ReportIniFailure(0x4CF, 0x00663810u);
+            ReportIniFailure(0x4CF, kIniDamagedMessageI4);
         }
         char *nameStart = value + 8;
         afterMapName = nameStart;
         char *lineEnd = crt_strstr(nameStart, "\n");   /* "\n" */
         if (lineEnd == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed after phase <MapName>!"); /* "...malformed after phase <MapName>!" */
-            ReportIniFailure(0x4D6, 0x006636E0u);
+            ReportIniFailure(0x4D6, kIniDamagedMessageI5);
         }
         *lineEnd = 0;
         mapLine.Init(nameStart);
@@ -289,7 +313,7 @@ bool CGameHost::LoadIni(const char *iniName)
          * notTwo = clan); the callee owns the name argument */
         const bool loaded = settings->LoadMap(mapNameArgument, 0, 0, 1, 1, 0, -1, -1, isLadderGame, isClanGame);
         if (!loaded) {
-            ReportIniFailure(0x4E3, 0x00663640u); /* "map file could not be loaded" */
+            ReportIniFailure(0x4E3, kMapFileNotLoadedMessage); /* "map file could not be loaded" */
         }
         game::CGameSettings::Current()->m_name.Assign(gameNameText);
         /* 0x575B26 is shared by both branches; the tail (BBGC) is at 0x575D2F, see the next block */
@@ -307,7 +331,7 @@ bool CGameHost::LoadIni(const char *iniName)
 
         if (!S4R_CheckSaveFileAddOns(titleWithExe.CStr(), saveHeader)) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed after phase <MapName>, can't load %s!", titleWithExe.CStr()); /* "...malformed after phase <MapName>, can't load %s!" */
-            ReportIniFailure(0x4F2, 0x00663640u);
+            ReportIniFailure(0x4F2, kMapFileNotLoadedMessage);
         }
 
         /* the path "Save\" + title.exe; the settings are read from the save's header (S4R_ReadSaveSettings, 0x4E69F0) */
@@ -332,12 +356,12 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(afterMapName, "ProductID=");    /* "ProductID=" */
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <ProductID>!"); /* "...malformed in phase <ProductID>!" */
-            ReportIniFailure(0x502, 0x006634B8u);
+            ReportIniFailure(0x502, kIniDamagedMessageI6);
         }
         const uint32_t productId = static_cast<uint32_t>(crt_strtol(value + 10, &numberEnd, 10)) & 0xFF;
         if (productId != ProductIdGlobal()) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase! Wrong Product ID %d!", static_cast<int>(productId)); /* "...Wrong Product ID %d!" */
-            ReportIniFailure(0x50C, 0x00663380u);
+            ReportIniFailure(0x50C, kIniDamagedMessageI7);
         }
     }
 
@@ -346,12 +370,12 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(buffer, "GameMode=");          /* "GameMode=" */
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <GameMode>!"); /* "...malformed in phase <GameMode>!" */
-            ReportIniFailure(0x515, 0x00663250u);
+            ReportIniFailure(0x515, kIniDamagedMessageI8B);
         }
         settings->m_30c = static_cast<int>(crt_strtol(value + 9, &numberEnd, 10));
         if (settings->m_30c <= 0 || settings->m_30c >= 6) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed! invalid game mode %d", settings->m_30c); /* "...invalid game mode %d" */
-            ReportIniFailure(0x51C, 0x0066393Cu);
+            ReportIniFailure(0x51C, kIniDamagedMessageI9B);
         }
     }
 
@@ -360,12 +384,12 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(buffer, "Resources=");          /* "Resources=" */
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <Resources>!"); /* "...malformed in phase <Resources>!" */
-            ReportIniFailure(0x525, 0x006630D4u);
+            ReportIniFailure(0x525, kIniDamagedMessageI8C);
         }
         settings->m_mapData28 = static_cast<int>(crt_strtol(value + 10, &numberEnd, 10)) + 1;
         if (settings->m_mapData28 < 1 || settings->m_mapData28 > 3) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed! invalid game mode %d", settings->m_30c); /* the listing prints the game mode here */
-            ReportIniFailure(0x52C, 0x00662FE8u);
+            ReportIniFailure(0x52C, kIniDamagedMessageI9C);
         }
     }
 
@@ -374,13 +398,13 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(buffer, "NumberOfTeams=");          /* "NumberOfTeams=" */
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <NumOfTeams>!"); /* "...malformed in phase <NumOfTeams>!" */
-            ReportIniFailure(0x535, 0x00662EB4u);
+            ReportIniFailure(0x535, kIniDamagedMessageI8A);
         }
         if (settings->m_30c != 2)
             settings->m_teamCount = static_cast<int>(crt_strtol(value + 14, &numberEnd, 10));
         if (settings->m_teamCount < 2 || settings->m_teamCount > 8) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed! Too many Teams %d", settings->m_teamCount); /* "...Too many Teams %d" */
-            ReportIniFailure(0x541, 0x00662D84u);
+            ReportIniFailure(0x541, kIniDamagedMessageI9A);
         }
     }
 
@@ -390,7 +414,7 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(buffer, "NumberOfPlayers=");
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <NumberOfPlayers>!"); /* "...malformed in phase <NumberOfPlayers>!" */
-            ReportIniFailure(0x54A, 0x00662C50u);
+            ReportIniFailure(0x54A, kIniDamagedMessageI8);
         }
         numberOfPlayers = static_cast<int32_t>(crt_strtol(value + 16, &numberEnd, 10));
     }
@@ -405,7 +429,7 @@ bool CGameHost::LoadIni(const char *iniName)
         settings->m_playerCount = settings->m_sessionPlayerCount;
     if (settings->m_sessionPlayerCount < 2 || settings->m_sessionPlayerCount > 8) {
         S4R_Trace("GameHost.cpp: Internet game ini file malformed! Too many players %d", settings->m_sessionPlayerCount); /* "...Too many players %d" */
-        ReportIniFailure(0x567, 0x00662B24u);
+        ReportIniFailure(0x567, kIniDamagedMessageI9);
     }
 
     /* "IsTrojan=" (optional): its value is or-ed into addOnFlags and copied to the add-on flags (0xA15880) */
@@ -434,12 +458,12 @@ bool CGameHost::LoadIni(const char *iniName)
         char *ipValue = crt_strstr(buffer, keyText);
         if (ipValue == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <PlayerIP%d>!", playerIndex); /* "...malformed in phase <PlayerIP%d>!" */
-            ReportIniFailure(0x589, 0x006629F0u);
+            ReportIniFailure(0x589, kIniDamagedMessageI10);
         }
         char *ipEnd = crt_strstr(ipValue, "\n");
         if (ipEnd == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed after phase <PlayerIP%d>!", playerIndex); /* "...malformed after phase <PlayerIP%d>!" */
-            ReportIniFailure(0x58F, 0x006628B8u);
+            ReportIniFailure(0x58F, kIniDamagedMessageI11);
         }
         *ipEnd = 0;
         msvc6::MsvcString ipText;                       /* the by-value argument of the engine call (listing: at esp) */
@@ -458,12 +482,12 @@ bool CGameHost::LoadIni(const char *iniName)
         char *nameValue = crt_strstr(buffer, keyText);
         if (nameValue == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <PlayerName%d>!", playerIndex); /* "...malformed in phase <PlayerName%d>!" */
-            ReportIniFailure(0x5A2, 0x00662784u);
+            ReportIniFailure(0x5A2, kIniDamagedMessageI12);
         }
         char *nameEnd = crt_strstr(nameValue, "\n");
         if (nameEnd == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed after phase <PlayerName%d>!", playerIndex); /* "...malformed after phase <PlayerName%d>!" */
-            ReportIniFailure(0x5A8, 0x0066264Cu);
+            ReportIniFailure(0x5A8, kIniDamagedMessageI13);
         }
         const uint32_t nameLength = static_cast<uint32_t>(nameEnd - (nameValue + 12));
         const uint32_t nameWideCount = static_cast<uint32_t>(crt_mbstowcs(wideName, nameValue + 12, nameLength));
@@ -478,7 +502,7 @@ bool CGameHost::LoadIni(const char *iniName)
         char *idValue = crt_strstr(buffer, keyText);
         if (idValue == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <PlayerID%d>!", playerIndex); /* "...malformed in phase <PlayerID%d>!" */
-            ReportIniFailure(0x5B8, 0x00662518u);
+            ReportIniFailure(0x5B8, kIniDamagedMessageI20);
         }
         settings->m_dbPlayerId[playerIndex] = static_cast<int32_t>(crt_strtol(idValue + 10, &numberEnd, 10));
 
@@ -493,12 +517,12 @@ bool CGameHost::LoadIni(const char *iniName)
             char *shortcutValue = crt_strstr(buffer, keyText);
             if (shortcutValue == nullptr) {
                 S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <PlayerIP%d>!", playerIndex); /* "...malformed in phase <PlayerIP%d>!" (the listing's text) */
-                ReportIniFailure(0x5CA, 0x006629F0u);
+                ReportIniFailure(0x5CA, kIniDamagedMessageI10);
             }
             char *shortcutEnd = crt_strstr(shortcutValue, "\n");
             if (shortcutEnd == nullptr) {
                 S4R_Trace("GameHost.cpp: Internet game ini file malformed after phase <PlayerIP%d>!", playerIndex); /* "...malformed after phase <PlayerIP%d>!" (the listing's text) */
-                ReportIniFailure(0x5D0, 0x006628B8u);
+                ReportIniFailure(0x5D0, kIniDamagedMessageI11);
             }
             const uint32_t shortcutLength = static_cast<uint32_t>(shortcutEnd - (shortcutValue + 14));
             const uint32_t shortcutWideCount = static_cast<uint32_t>(crt_mbstowcs(wideName, shortcutValue + 14, shortcutLength));
@@ -554,12 +578,12 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(buffer, "SessionID=");
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <SessionID>!"); /* "...malformed in phase <SessionID>!" */
-            ReportIniFailure(0x612, 0x006623E4u);
+            ReportIniFailure(0x612, kIniDamagedMessageI14);
         }
         char *lineEnd = crt_strstr(value, "\n");
         if (lineEnd == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed after phase <SessionID>!"); /* "...malformed after phase <SessionID>!" */
-            ReportIniFailure(0x618, 0x006622B0u);
+            ReportIniFailure(0x618, kIniDamagedMessageI15);
         }
         *lineEnd = 0;
         settings->m_2dc.Assign(value + 10);
@@ -571,12 +595,12 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(buffer, "ProcedureServer=");
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <ProcedureServer>!"); /* "...malformed in phase <ProcedureServer>!" */
-            ReportIniFailure(0x624, 0x00662178u);
+            ReportIniFailure(0x624, kIniDamagedMessageI16);
         }
         char *lineEnd = crt_strstr(value, "\n");
         if (lineEnd == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed after phase <ProcedureServer>!"); /* "...malformed after phase <ProcedureServer>!" */
-            ReportIniFailure(0x62A, 0x0066203Cu);
+            ReportIniFailure(0x62A, kIniDamagedMessageI17);
         }
         *lineEnd = 0;
         settings->m_2ec.Assign(value + 16);
@@ -588,12 +612,12 @@ bool CGameHost::LoadIni(const char *iniName)
         char *value = crt_strstr(buffer, "ProcedureServerPort=");
         if (value == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed in phase <g_szProcServerPort>!"); /* "...malformed in phase <g_szProcServerPort>!" */
-            ReportIniFailure(0x634, 0x00661F00u);
+            ReportIniFailure(0x634, kIniDamagedMessageI18);
         }
         char *lineEnd = crt_strstr(value, "\n");
         if (lineEnd == nullptr) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed after phase <g_szProcServerPort>!"); /* "...malformed after phase <g_szProcServerPort>!" */
-            ReportIniFailure(0x63A, 0x00661DC0u);
+            ReportIniFailure(0x63A, kIniDamagedMessageI19);
         }
         *lineEnd = 0;
         settings->procedureServerPort = static_cast<uint16_t>(crt_strtol(value + 20, &numberEnd, 10));

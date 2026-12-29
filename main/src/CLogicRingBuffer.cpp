@@ -77,7 +77,7 @@ uint32_t CLogicRingBuffer::LoadSavedEntries(void *stream)
             BBSupportTracePrint(3, "FATAL ERROR: Can't write to logic ringbuffer during load!");
             BBSupportTracePrintF(3, "->          Event#: %d", static_cast<unsigned>(i));
             const int answer = BBSupportDbgReport(
-                1,"D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\main\\LogicRingBuffer.h", 0x30u, "Internal error (L0)- aborting!\nInterner Fehler (L0) aufgetreten! Programm wird abgebrochen!");
+                1,"main\\LogicRingBuffer.h", 0x30u, "Internal error (L0)- aborting!\nInterner Fehler (L0) aufgetreten! Programm wird abgebrochen!");
             if (answer == 1) {
                 __asm__ volatile("int3");
             }

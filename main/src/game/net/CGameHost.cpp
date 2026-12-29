@@ -104,7 +104,7 @@ bool CGameHost::TickReady(bool commit)
     if (!stacks->ChannelEmpty(0)) {
         NetLog::Hold(NetLog::HoldReason::kChannelNotEmpty, stacks->tick658, stacks->tick654, 0);
         if (BBSupportDbgReport(
-                1, "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Net\\GameHost.cpp", 0xBCA, "Internal Error (N0) occured! Aborting...\nInterner Fehler (N0) aufgetreten. Das Programm wird beendet!") == 1)
+                1, "Net\\GameHost.cpp", 0xBCA, "Internal Error (N0) occured! Aborting...\nInterner Fehler (N0) aufgetreten. Das Programm wird beendet!") == 1)
             __asm__ volatile("int3");
         return false;
     }

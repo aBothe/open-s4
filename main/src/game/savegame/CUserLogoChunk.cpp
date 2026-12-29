@@ -16,7 +16,7 @@ constexpr int OPEN_READ = 6;
 constexpr int OPEN_WRITE = 0xA;
 
 /* the extensions of the logo files: entries of 5 bytes (".gfx", ".gil", ...), ended by an empty one */
-const char *LogoExtensions() { return reinterpret_cast<const char *>(0x006268ACu); }
+const char kLogoExtensions[] = ".gfx\0.gil\0.p24\0.p25\0.p26\0.p44\0.p45\0.p46\0.pi2\0.pi4\0\0\0\0\0\0";
 constexpr int EXTENSION_BYTES = 5;
 
 void LogoPath(char *path, const char *extension)
@@ -40,7 +40,7 @@ void CUserLogoChunk::Load(io::stream::CMemStream &stream)
     stream.Read(&version, 4);
     if (version != 0)
         ThrowInvalidMap();
-    for (const char *extension = LogoExtensions(); *extension != '\0'; extension += EXTENSION_BYTES) {
+    for (const char *extension = kLogoExtensions; *extension != '\0'; extension += EXTENSION_BYTES) {
         char path[0x100];
         LogoPath(path, extension);
         io::CFileEx file;
@@ -62,7 +62,7 @@ void CUserLogoChunk::Save(io::stream::CMemStream &stream)
     stream.WriteTag(CHUNK_BEGIN);
     const uint32_t version = 0;
     stream.WriteBytes(&version, 4);
-    for (const char *extension = LogoExtensions(); *extension != '\0'; extension += EXTENSION_BYTES) {
+    for (const char *extension = kLogoExtensions; *extension != '\0'; extension += EXTENSION_BYTES) {
         char path[0x100];
         LogoPath(path, extension);
         io::CFileEx file;

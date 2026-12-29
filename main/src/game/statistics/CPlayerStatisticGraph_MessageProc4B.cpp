@@ -41,13 +41,8 @@ constexpr int32_t CONTROL_LARGEST_DOWN = 0x617;
 constexpr int32_t CONTROL_TEXT = 0x610;           /* the value control that the texts of 0x613..0x615 go to */
 
 /* the width of the image 299.0 (0x602AE8) and the factor 1/15 of the x scale (0x602A08) */
-const uintptr_t kWidthAddress4B = 0x00602AE8u;
-const uintptr_t kLabelScaleAddress = 0x00602A08u;
-
-float FloatAt(uintptr_t address)
-{
-    return *reinterpret_cast<const float *>(address);
-}
+const float kPanelWidth4B = 0x1.2b00000000000p+8f;
+const float kLabelColumnScale = 0x1.1111120000000p-4f;
 
 /* the text "%" of the data (0x66149C, the value text of dialog 0x4B) */
 const char *PercentText()
@@ -74,7 +69,7 @@ void Initialise(CPlayerStatisticGraph &graph)
     graph.suppressRedraw = 1;
     S4R_CPlayerStatisticGraph_RedrawRescaled4B();
     S4R_CPlayerStatisticGraph_RefreshLegend4B();
-    graph.xScale = FloatAt(kWidthAddress4B) * FloatAt(kLabelScaleAddress);
+    graph.xScale = kPanelWidth4B * kLabelColumnScale;
     graph.mode = 0;
     graph.series = 0;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();

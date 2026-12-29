@@ -59,7 +59,7 @@ using msvc6::CatchTypeFrame;
 using engine::ISoundEngine;
 using msvc6::MsvcString;
 
-#define SOUNDMANAGER_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Main\\SoundManager.cpp"
+#define SOUNDMANAGER_CPP "Main\\SoundManager.cpp"
 
 
 /* the sound ids (0x6D of them): samples first .. first + count - 1 of snd\0.snd */
@@ -67,9 +67,10 @@ namespace resources {
 struct SoundFxEntry { unsigned first, count, unused; };
 }
 #define SOUND_FX_COUNT    0x6D
-#define kVolumeScale       ((const float *)0x005F4CC0u)        /* 1e-6: the product of four 0..100 factors */
-#define kPercent           ((const float *)0x005F4CBCu)        /* 0.01 */
-#define kZoomBase          ((const float *)0x005F4CC4u)        /* 20.0 */
+/* the float constants of the exe's data (never written): 1e-6 (the product of four 0..100 factors), 0.01 and 20.0 */
+static const float kVolumeScale = 9.999999974752427e-07f; /* 1e-6 */
+static const float kPercent = 0.009999999776482582f; /* 0.01 */
+static const float kZoomBase = 20.0f; /* 20.0 */
 
 /* music: the names of the six playlists */
 
@@ -85,6 +86,154 @@ struct AmbientSlot {
 };
 }
 #define AMBIENT_SLOTS      6
+
+/* the sound id table (0x5F47A0 in the exe): samples first .. first + count - 1; SoundFx checks the id against SOUND_FX_COUNT */
+static const resources::SoundFxEntry kSoundFx[SOUND_FX_COUNT] = {
+    { 0x0, 0x1, 0x0 },
+    { 0x1, 0x21, 0x0 },
+    { 0x22, 0x1, 0x0 },
+    { 0x23, 0x1, 0x0 },
+    { 0x24, 0x8, 0x0 },
+    { 0x2C, 0xA, 0x0 },
+    { 0x36, 0x1, 0x0 },
+    { 0x37, 0x1, 0x0 },
+    { 0x38, 0x1, 0x0 },
+    { 0x39, 0x1, 0x0 },
+    { 0x3A, 0x1, 0x0 },
+    { 0x3B, 0x1, 0x0 },
+    { 0x3C, 0x7, 0x0 },
+    { 0x43, 0x2, 0x0 },
+    { 0x45, 0x1, 0x0 },
+    { 0x46, 0x5, 0x0 },
+    { 0x4B, 0x3, 0x0 },
+    { 0x4E, 0x6, 0x0 },
+    { 0x54, 0xC, 0x0 },
+    { 0x60, 0xA, 0x0 },
+    { 0x6A, 0x1, 0x0 },
+    { 0x6B, 0x1, 0x0 },
+    { 0x6C, 0x7, 0x0 },
+    { 0x73, 0x5, 0x0 },
+    { 0x78, 0x1, 0x0 },
+    { 0x79, 0x1, 0x0 },
+    { 0x7A, 0x2, 0x0 },
+    { 0x7C, 0x4, 0x0 },
+    { 0x80, 0x5, 0x0 },
+    { 0x85, 0x2, 0x0 },
+    { 0x87, 0x3, 0x0 },
+    { 0x8A, 0x2, 0x0 },
+    { 0x8C, 0x4, 0x0 },
+    { 0x90, 0x3, 0x0 },
+    { 0x93, 0x3, 0x0 },
+    { 0x96, 0x8, 0x0 },
+    { 0x9E, 0x1, 0x0 },
+    { 0x9F, 0x3, 0x0 },
+    { 0xA2, 0x3, 0x0 },
+    { 0xA5, 0x2, 0x0 },
+    { 0xA7, 0x4, 0x0 },
+    { 0xAB, 0x19, 0x0 },
+    { 0xC4, 0x2, 0x0 },
+    { 0xC6, 0x1, 0x0 },
+    { 0xC7, 0x1, 0x0 },
+    { 0xC8, 0x3, 0x0 },
+    { 0xCB, 0x8, 0x0 },
+    { 0xD3, 0x3, 0x0 },
+    { 0xD6, 0x3, 0x0 },
+    { 0xD9, 0x2, 0x0 },
+    { 0xDB, 0x2, 0x0 },
+    { 0xDD, 0x5, 0x0 },
+    { 0xE2, 0x2, 0x0 },
+    { 0xE4, 0x1, 0x0 },
+    { 0xE5, 0x5, 0x0 },
+    { 0xEA, 0x1, 0x0 },
+    { 0xEB, 0x1, 0x0 },
+    { 0xEC, 0x1, 0x0 },
+    { 0xED, 0x1, 0x0 },
+    { 0xEE, 0x1, 0x0 },
+    { 0xEF, 0x1, 0x0 },
+    { 0xF0, 0x1, 0x0 },
+    { 0xF1, 0x1, 0x0 },
+    { 0xF2, 0x1, 0x0 },
+    { 0xF3, 0x1, 0x0 },
+    { 0xF4, 0x1, 0x0 },
+    { 0xF5, 0x1, 0x0 },
+    { 0xF6, 0x1, 0x0 },
+    { 0xF7, 0x1, 0x0 },
+    { 0xF8, 0x1, 0x0 },
+    { 0xF9, 0x1, 0x0 },
+    { 0xFA, 0x1, 0x0 },
+    { 0xFB, 0x1, 0x0 },
+    { 0xFC, 0x1, 0x0 },
+    { 0xFD, 0x1, 0x0 },
+    { 0xFE, 0x1, 0x0 },
+    { 0xFF, 0x1, 0x0 },
+    { 0x100, 0x1, 0x0 },
+    { 0x101, 0x1, 0x0 },
+    { 0x102, 0x1, 0x0 },
+    { 0x103, 0x1, 0x0 },
+    { 0x104, 0x1, 0x0 },
+    { 0x105, 0x1, 0x0 },
+    { 0x106, 0x1, 0x0 },
+    { 0x107, 0x1, 0x0 },
+    { 0x108, 0x1, 0x0 },
+    { 0x109, 0x1, 0x0 },
+    { 0x10A, 0x4, 0x0 },
+    { 0x10E, 0x1, 0x0 },
+    { 0x10F, 0x1, 0x0 },
+    { 0x110, 0x1, 0x0 },
+    { 0x111, 0x1, 0x0 },
+    { 0x112, 0x1, 0x0 },
+    { 0x113, 0x1, 0x0 },
+    { 0x114, 0x1, 0x0 },
+    { 0x115, 0x1, 0x0 },
+    { 0x116, 0x6, 0x0 },
+    { 0x11C, 0x1, 0x0 },
+    { 0x11D, 0x1, 0x0 },
+    { 0x11E, 0x1, 0x0 },
+    { 0x11F, 0x1, 0x0 },
+    { 0x120, 0x1, 0x0 },
+    { 0x121, 0x3, 0x0 },
+    { 0x124, 0x2, 0x0 },
+    { 0x126, 0x1, 0x0 },
+    { 0x127, 0x1, 0x0 },
+    { 0x128, 0x3, 0x0 },
+    { 0x12B, 0x1, 0x0 },
+    { 0x12C, 0x1, 0x0 },
+};
+/* the six playlist names, indexed by the playlist (0x65D7A0 in the exe) */
+static const char *const kPlaylistNames[6] = {
+    "SETTLE",
+    "FIGHT",
+    "SEA",
+    "DARK",
+    "STARTMENU",
+    "CREDITS",
+};
+/* the six ambient sounds of Update: the flag mask (0x65D7B8 in the exe) and the sound id (0x65D7D0) */
+static const uint32_t kAmbientMask[AMBIENT_SLOTS] = {
+    0x1,
+    0x2,
+    0x10,
+    0x8,
+    0x20,
+    0x4,
+};
+static const unsigned kAmbientSound[AMBIENT_SLOTS] = {
+    0x0,
+    0x23,
+    0x0,
+    0x50,
+    0x3D,
+    0x24,
+};
+/* the six sounds of GUI events, see S4R_GuiSound (0x661980 in the exe) */
+static const unsigned kGuiSounds[6] = {
+    0x6,
+    0x7,
+    0xB,
+    0xA,
+    0x4C,
+    0x4E,
+};
 
 /* object at *0x66063C: vfunc 8 (x, y) is false for map positions the sound manager has to keep silent
    (presumably the fog of war of the local player) */
@@ -105,8 +254,120 @@ static int MulFtol(int v, const float *k)
     return r;
 }
 
+/* the name of each sound id (0x5F23B4 in the exe: name and id pairs, of which only the names are read) */
+static const char *const kSoundNames[SOUND_FX_COUNT] = {
+    "SOUND_NO_SOUND",
+    "SOUND_AMB_BIRD",
+    "SOUND_AMB_CRUSHBIGHOUSE",
+    "SOUND_AMB_CRUSHSMALLHOUSE",
+    "SOUND_BUILD_DIG",
+    "SOUND_BUILD_HAMMER",
+    "SOUND_GUI_BUILDBUTTONDOWN",
+    "SOUND_GUI_BUILDBUTTONUP",
+    "SOUND_GUI_MAINBUTTONDOWN",
+    "SOUND_GUI_MAINBUTTONUP",
+    "SOUND_GUI_SUBBUTTONDOWN",
+    "SOUND_GUI_SUBBUTTONUP",
+    "SOUND_WORK_AXE",
+    "SOUND_WORK_PICKAXE",
+    "SOUND_WORK_PLANT",
+    "SOUND_WORK_FARMERSEED",
+    "SOUND_WORK_FARMERHARVEST",
+    "SOUND_WORK_GETWATER",
+    "SOUND_FIGHT_SWORD",
+    "SOUND_FIGHT_BOW",
+    "SOUND_WORK_MILLDRIVE",
+    "SOUND_WORK_MELT_DOOR",
+    "SOUND_WORK_MELT",
+    "SOUND_WORK_SAWMILL",
+    "SOUND_WORK_HEAL",
+    "SOUND_ANIMAL_SEAGUL",
+    "SOUND_ANIMAL_BEAR",
+    "SOUND_ANIMAL_BUG",
+    "SOUND_ANIMAL_FISH",
+    "SOUND_ANIMAL_DOLPHIN",
+    "SOUND_ANIMAL_DUG",
+    "SOUND_ANIMAL_DONKEY",
+    "SOUND_ANIMAL_JAGUAR",
+    "SOUND_ANIMAL_SHEEP",
+    "SOUND_ANIMAL_PIG",
+    "SOUND_AMB_OCEAN",
+    "SOUND_AMB_RIVER",
+    "SOUND_WORK_GEOLOGIST",
+    "SOUND_WORK_GEOLOGIST_FOUND",
+    "SOUND_WORK_SMITH_HAMMER",
+    "SOUND_WORK_SMITH_COOL",
+    "SOUND_FIGHT_DIE",
+    "SOUND_WORK_LOOKOUTTOWER",
+    "SOUND_WORK_FISHER_RODOUT",
+    "SOUND_WORK_FISHER_RODIN",
+    "SOUND_WORK_FISHER_CATCH",
+    "SOUND_IDLE_SNIFF",
+    "SOUND_AMB_RAIN",
+    "SOUND_AMB_FIRE",
+    "SOUND_FIGHT_FIREBALL",
+    "SOUND_WORK_MINER",
+    "SOUND_AMB_THUNDER",
+    "SOUND_MISC_BELL",
+    "SOUND_AMB_BEES",
+    "SOUND_MISC_HEAL",
+    "SOUND_MAGIC_MAGIC01",
+    "SOUND_MAGIC_MAGIC02",
+    "SOUND_MAGIC_MAGIC03",
+    "SOUND_MAGIC_MAGIC04",
+    "SOUND_MAGIC_MAGIC05",
+    "SOUND_MAGIC_FRIGHTENSOLDIERS",
+    "SOUND_AMB_WIND",
+    "SOUND_MAGIC_THORSHAMMER",
+    "SOUND_MAGIC_TELEPORT",
+    "SOUND_MAGIC_SMELTSNOW",
+    "SOUND_MAGIC_GIFTOFGOD",
+    "SOUND_MAGIC_FERTILITY",
+    "SOUND_MAGIC_CHANGEGOOD",
+    "SOUND_MAGIC_BARBARIAN",
+    "SOUND_ANIMAL_BURN",
+    "SOUND_MAGIC_BLOODRUSH",
+    "SOUND_MAGIC_STONECURSE",
+    "SOUND_MAGIC_DEFENSESHIELD",
+    "SOUND_MAGIC_INCREASEANIMALS",
+    "SOUND_MAGIC_FOODFISH",
+    "SOUND_MAGIC_JUPITERS_LIGTHNING",
+    "SOUND_GUI_BELL01",
+    "SOUND_GUI_BELL02",
+    "SOUND_GUI_HEAL01",
+    "SOUND_GUI_HEAL02",
+    "SOUND_AMB_DESERT",
+    "SOUND_MAGIC_RAISERANK",
+    "SOUND_MAGIC_FREEZESOLDIERS",
+    "SOUND_MAGIC_REFRESHRESOURCES",
+    "SOUND_MAGIC_PUNISHSOLDIERS",
+    "SOUND_AMB_IMPACTTARGET",
+    "SOUND_AMB_IMPACTWATER",
+    "SOUND_IDLE_NEWSPAPER",
+    "SOUND_CRUSH_SMALLBUILDING",
+    "SOUND_CRUSH_BIGBUILDING",
+    "SOUND_AMB_ATTACKBIGBUILDING",
+    "SOUND_AMB_ATTACKSMALLBUILDING",
+    "SOUND_AMB_WATERHITATARGET",
+    "SOUND_MAGIC_SLAVE",
+    "SOUND_GUI_CLICK01",
+    "SOUND_GUI_CLICK02",
+    "SOUND_WORK_TREEFALL",
+    "SOUND_MAGIC_DARKDRY",
+    "SOUND_MAGIC_MAGICDOOR",
+    "SOUND_MAGIC_MANAKOPTERTURN",
+    "SOUND_MAGIC_MANAKOPTERROTOR",
+    "SOUND_EFFECTS_MANAKOPTEREXPLODE",
+    "SOUND_FIGHT_BACKPACKCATAPULTIST",
+    "SOUND_FIGHT_WARMACHINEBALLIST",
+    "SOUND_EFFECTS_EXPLOSIONAMMOMAKER",
+    "SOUND_AMB_HORN",
+    "SOUND_AMB_SNORE",
+    "SOUND_WORK_SUNFLOWER",
+    "SOUND_AMB_MAGICSTONES",
+};
 /* 0x4F31E0: name of a sound id */
-static const char *SoundName(unsigned id) { return id < SOUND_FX_COUNT ? CSoundManager::SoundNames()[id * 2] : "<INVALID>"; }
+static const char *SoundName(unsigned id) { return id < SOUND_FX_COUNT ? kSoundNames[id] : "<INVALID>"; }
 
 /* s += text, through a temporary (the original appends in place; the result is the same) */
 static void StrAppend(MsvcString *s, const char *text)
@@ -180,7 +441,7 @@ CSoundManager::CSoundManager()
     m_sampleVolumes = NULL;
     /* m_sampleCount is left for OpenSoundFiles, as in the original */
     for (int i = 0; i < 101; i++) /* fild/fmul/fstp: the product is exact before the rounding to float */
-        m_levels[i] = (float)((double)i * (double)*kPercent);
+        m_levels[i] = (float)((double)i * (double)kPercent);
 }
 
 /* 0x4F3410 */
@@ -287,7 +548,7 @@ bool CSoundManager::OpenSoundFiles()
 int CSoundManager::CalcVolume(int a, int b, int c)
 {
     int product = (int)((unsigned)m_masterVolume * (unsigned)a * (unsigned)b * (unsigned)c);
-    int scaled = MulFtol(product, kVolumeScale);
+    int scaled = MulFtol(product, &kVolumeScale);
     if (scaled > 0x7F)
         return 0x7F;
     return scaled < 0 ? 0 : scaled;
@@ -322,9 +583,9 @@ void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
                      "fadds  %[k]\n\t"
                      "calll  *%[ftol]\n\t"
                      : "=&a"(zoom)
-                     : [z] "m"(zoomScale), [k] "m"(*kZoomBase), [ftol] "m"(kFtol)
+                     : [z] "m"(zoomScale), [k] "m"(kZoomBase), [ftol] "m"(kFtol)
                      : "edx", "ecx", "st", "memory");
-    *volume = MulFtol(*volume * zoom, kPercent);
+    *volume = MulFtol(*volume * zoom, &kPercent);
     *pan    = sx * 127 / outputWidth;
     /* quirk of the original kept: the sound volume is applied twice here (and once more in PlaySoundFX) */
     *volume = CalcVolume(m_soundVolume, *volume, m_soundVolume);
@@ -342,7 +603,7 @@ unsigned CSoundManager::PlaySoundFX(unsigned id, int volume, int pan, int a, int
     }
     if (!engine::ISoundEngine::Current())
         return 0;
-    const SoundFxEntry &fx  = SoundFx()[id];
+    const SoundFxEntry &fx  = kSoundFx[id];
     unsigned            idx = (unsigned)crt_rand() % fx.count + fx.first;
     if (idx > m_sampleCount) /* bug of the original kept: > instead of >=, idx == count reads past the table */
         return 0;
@@ -380,7 +641,7 @@ unsigned CSoundManager::PlayGuiSound(unsigned id)
 void CC_CDECL S4R_GuiSound(int which)
 {
     if (which >= 0 && which < 6)
-        resources::CSoundManager::Current()->PlayGuiSound(CSoundManager::GuiSounds()[which]);
+        resources::CSoundManager::Current()->PlayGuiSound(kGuiSounds[which]);
 }
 
 /* 0x4F37A0: a speech file (mission briefings) */
@@ -579,7 +840,7 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
     tmp.Free();
     for (int list = 0; list < 6; list++) {
         MSVCP60_Concat(&tmp2, &sectionBase, "_");
-        MSVCP60_Concat(&tmp, &tmp2, CSoundManager::PlaylistNames()[list]);
+        MSVCP60_Concat(&tmp, &tmp2, kPlaylistNames[list]);
         section.Assign(tmp);
         tmp.Free();
         tmp2.Free();
@@ -660,10 +921,10 @@ void CSoundManager::Update()
         volume = 0;
     for (int i = 0; i < AMBIENT_SLOTS; i++) {
         AmbientSlot &slot = AmbientSlots()[i];
-        if (sector->flags & (uint8_t)AmbientMask()[i]) {
+        if (sector->flags & (uint8_t)kAmbientMask[i]) {
             if (!engine::ISoundEngine::Current()->IsRunning(slot.handle)) {
                 /* start silent and fade in over 0.5 s */
-                unsigned handle = PlaySoundFX(AmbientSound()[i], 0, pan, 100, 1);
+                unsigned handle = PlaySoundFX(kAmbientSound[i], 0, pan, 100, 1);
                 if ((int)handle > 0) {
                     slot.handle = handle;
                     engine::ISoundEngine::Current()->Fade(handle, volume, 500);

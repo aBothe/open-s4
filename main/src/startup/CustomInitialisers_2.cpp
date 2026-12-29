@@ -84,7 +84,7 @@ void CC_CDECL Initialise_0059EBF0()
     const uint32_t streams = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(IAT_PTR(0x005C16A4u))); /* MSVCRT _iob */
     GAME_VAR(uint32_t, 0x00A32ED8u) = streams;
     GAME_VAR(uint32_t, 0x00A32EDCu) = reinterpret_cast<uintptr_t>("(stdin)");
-    GAME_VAR(uint32_t, 0x00A32EE0u) = 0x00666798u;
+    GAME_VAR(uint32_t, 0x00A32EE0u) = reinterpret_cast<uintptr_t>("r");
     GAME_VAR(uint32_t, 0x00A32EE4u) = 0xFFFFFF9Du;
     GAME_VAR(uint32_t, 0x00A32EE8u) = reinterpret_cast<uintptr_t>("(internal)");
     GAME_VAR(uint32_t, 0x00A32EECu) = 0;
@@ -93,7 +93,7 @@ void CC_CDECL Initialise_0059EBF0()
     GAME_VAR(uint32_t, 0x00A32EF8u) = 3;
     GAME_VAR(uint32_t, 0x00A32EFCu) = streams + 0x20u;
     GAME_VAR(uint32_t, 0x00A32F00u) = reinterpret_cast<uintptr_t>("(stdout)");
-    GAME_VAR(uint32_t, 0x00A32F04u) = 0x00666794u;
+    GAME_VAR(uint32_t, 0x00A32F04u) = reinterpret_cast<uintptr_t>("w");
     GAME_VAR(uint32_t, 0x00A32F08u) = 0xFFFFFF9Du;
     GAME_VAR(uint32_t, 0x00A32F0Cu) = reinterpret_cast<uintptr_t>("(internal)");
     GAME_VAR(uint32_t, 0x00A32F10u) = 0;
@@ -102,7 +102,7 @@ void CC_CDECL Initialise_0059EBF0()
     GAME_VAR(uint32_t, 0x00A32F1Cu) = 3;
     GAME_VAR(uint32_t, 0x00A32F20u) = streams + 0x40u;
     GAME_VAR(uint32_t, 0x00A32F24u) = reinterpret_cast<uintptr_t>("(stderr)");
-    GAME_VAR(uint32_t, 0x00A32F28u) = 0x00666794u;
+    GAME_VAR(uint32_t, 0x00A32F28u) = reinterpret_cast<uintptr_t>("w");
     GAME_VAR(uint32_t, 0x00A32F2Cu) = 0xFFFFFF9Du;
     GAME_VAR(uint32_t, 0x00A32F30u) = reinterpret_cast<uintptr_t>("(internal)");
     GAME_VAR(uint32_t, 0x00A32F34u) = 0;

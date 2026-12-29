@@ -1351,7 +1351,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
             name = "Unknown";
         }
         const int report = BBSupportDbgReportF(
-            0,reinterpret_cast<const char *>(0x006287B8u), 0x32Cu, "Rainer: No building role for building %i (%s) of race %i!",
+            0,"MapObjects\\Building\\BuildingMgr.cpp", 0x32Cu, "Rainer: No building role for building %i (%s) of race %i!",
             static_cast<int>(index), name, static_cast<int>(group));
         if (report == 0) {
             __asm__ volatile("int3");

@@ -49,6 +49,15 @@ util::PerfTimer *CC_THISCALL S4R_PerfTimer_ResetAfterFrequencySetup(util::PerfTi
     return result;
 }
 
+namespace {
+
+/* 0x666CF8: the format of the lap summary (its buffer is 0xA32B80) */
+const char kLapSummaryFormat[] = "%5i x %6.3f ms = %9.1f ms, %5.2f%%";
+/* 0x666D1C: the format of the lap history (its buffer is 0xA32BC8) */
+const char kLapHistoryFormat[] = "%i x %.3f ms = %.1f ms, %5.2f%% (%.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f)";
+
+} /* namespace */
+
 /* 0x59B110 LapSummaryText (thiscall, no argument, plain ret; x87) (original listing, to its last ret):
  *   0059b110 sub esp, 0x10
  *   0059b113 lea eax, [esp + 8]
@@ -139,7 +148,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::Perf
         "sub esp, 8\n\t"
         "fstp qword ptr [esp]\n\t"
         "push ecx\n\t"
-        ".byte 0x68\n\t.long 0x666CF8\n\t"
+        "lea eax, %[lapSummaryFormat]\n\t" "push eax\n\t"
         "push 0x40\n\t"
         ".byte 0x68\n\t.long 0xA32B80\n\t"
         "call dword ptr [0x5C1770]\n\t"
@@ -148,7 +157,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::Perf
         "pop esi\n\t"
         "add esp, 0x10\n\t"
         "ret\n\t"
-        ".att_syntax prefix\n\t");
+        ".att_syntax prefix\n\t" : : [lapSummaryFormat] "m"(kLapSummaryFormat));
 }
 
 /* 0x59B1B0 LapHistoryText (thiscall, no argument, plain ret; x87) (original listing, to its last ret):
@@ -442,7 +451,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::Perf
         "sub esp, 8\n\t"
         "fstp qword ptr [esp]\n\t"
         "push edx\n\t"
-        ".byte 0x68\n\t.long 0x666D1C\n\t"
+        "lea eax, %[lapHistoryFormat]\n\t" "push eax\n\t"
         "push 0x100\n\t"
         ".byte 0x68\n\t.long 0xA32BC8\n\t"
         "call dword ptr [0x5C1770]\n\t"
@@ -452,5 +461,5 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::Perf
         "mov esp, ebp\n\t"
         "pop ebp\n\t"
         "ret\n\t"
-        ".att_syntax prefix\n\t");
+        ".att_syntax prefix\n\t" : : [lapHistoryFormat] "m"(kLapHistoryFormat));
 }

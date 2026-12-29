@@ -57,8 +57,100 @@ using resources::GfxImage;
 using engine::IGfxEngine;
 using msvc6::MsvcString;
 
-#define GFXMANAGER_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\GfxManager.cpp"
+#define GFXMANAGER_CPP "GfxManager.cpp"
+/* the message of a failed open of the gfx files (the exe text at 0x6666EC) */
+static const char *const kOpenFilesFailedMessage = "Could not open all necessary files!\nEs konnten nicht alle notwendigen Dateien ge\366ffnet werden!";
 #define VTBL_CGfxManager ((const void *)0x00604B0Cu)
+/* per file (GFX_FILES = 42 entries, the exe's table at 0x604A30; the next table starts right after it): number of directions of a job */
+static const int kDirectionCounts[GFX_FILES] = {
+    1,
+    1,
+    1,
+    8,
+    16,
+    16,
+    16,
+    1,
+    6,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    6,
+    6,
+    6,
+    6,
+    6,
+    0,
+    0,
+    0,
+    1,
+    1,
+    6,
+    6,
+    6,
+    6,
+    6,
+    0,
+    16,
+    16,
+    0,
+    1,
+    0,
+    0,
+};
+/* per file (42 bytes at 0x604AD8): 1 for the files whose sil list is walked by FindImageEntry */
+static const uint8_t kSequenceIndexFlags[GFX_FILES] = {
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+};
 
 
 /* MSVCP60 std::string members not in msvc6.h */
@@ -692,13 +784,13 @@ void *CC_STDCALL S4R_GfxReload(int what, bool high, bool software)
         int file = m->m_altLandscape ? 0x29 : 2;
         int line = m->m_altLandscape ? 0x8AF : 0x8B7;
         if (!m->EnableGfxFile(file, 10, true, -1)) {
-            if (BBSupportDbgReport(1, GFXMANAGER_CPP, line, (const char *)0x006666ECu) == 1)
+            if (BBSupportDbgReport(1, GFXMANAGER_CPP, line, kOpenFilesFailedMessage) == 1)
                 __builtin_debugtrap();
         }
         uint8_t *data = resources::CGfxManager::Current()->gfx[file].data;
         if (data)
             return data + 0x14;
-        if (BBSupportDbgReport(1, GFXMANAGER_CPP, line + 3, (const char *)0x006666ECu) == 1)
+        if (BBSupportDbgReport(1, GFXMANAGER_CPP, line + 3, kOpenFilesFailedMessage) == 1)
             __builtin_debugtrap();
         return NULL;
     }
@@ -762,7 +854,7 @@ unsigned CGfxManager::GetJobFrameCount(unsigned file, unsigned job, int dir)
     int d = dir;
     for (;;) {
         d++;
-        if (d == CGfxManager::DirectionCounts()[file]) {
+        if (d == kDirectionCounts[file]) {
             job++;
             p++;
             if (job >= jil[file].count)
@@ -917,7 +1009,7 @@ bool CGfxManager::FindImageEntry(unsigned file, unsigned value, int *indexOut, i
                     } while (IndexEntry(dil[file], *entryOut) == gilBase + 0x14);
                 }
             }
-            if (SequenceIndexFlags()[file] != 0) {
+            if (kSequenceIndexFlags[file] != 0) {
                 /* the job of the direction: the one before the first jil entry (a pointer into dil[file]) past it */
                 const uintptr_t dilBase = reinterpret_cast<uintptr_t>(dil[file].data);
                 const uint32_t jobs = jil[file].count;
@@ -937,7 +1029,7 @@ bool CGfxManager::FindImageEntry(unsigned file, unsigned value, int *indexOut, i
         *entryOut = directionCount - 1;
         *subEntryOut = 0;
         *frameOut = static_cast<int32_t>(GetJobFrameCount(file, static_cast<unsigned>(*entryOut), 0)) - 1;
-        if (SequenceIndexFlags()[file] != 0)
+        if (kSequenceIndexFlags[file] != 0)
             *indexOut = static_cast<int32_t>(jil[file].count) - 1;
         return true;
     }
@@ -945,7 +1037,7 @@ bool CGfxManager::FindImageEntry(unsigned file, unsigned value, int *indexOut, i
     /* other files: the jil entries are the jobs, each a pointer into the dil list of its job; the dil entries index gil */
     const uint32_t jobCount = jil[file].count;
     if (jobCount != 0) {
-        const uint32_t lastDirectionIndex = static_cast<uint32_t>(DirectionCounts()[file]) - 1;
+        const uint32_t lastDirectionIndex = static_cast<uint32_t>(kDirectionCounts[file]) - 1;
         const uintptr_t gilBase = reinterpret_cast<uintptr_t>(gil[file].data);
         for (uint32_t job = 0; job < jobCount; ++job) {
             const uintptr_t *directions = reinterpret_cast<const uintptr_t *>(IndexEntry(jil[file], static_cast<int32_t>(job)));
@@ -977,7 +1069,7 @@ bool CGfxManager::FindImageEntry(unsigned file, unsigned value, int *indexOut, i
             const uintptr_t *holder = reinterpret_cast<const uintptr_t *>(IndexEntry(jil[file], *entryOut));
             const int32_t holderPosition = IndexListPosition(holder[*subEntryOut], gilBase);
             *frameOut = static_cast<int32_t>(value) - holderPosition;
-            if (SequenceIndexFlags()[file] != 0) {
+            if (kSequenceIndexFlags[file] != 0) {
                 const uint32_t sequenceCount = sil[file].count;
                 bool sequenceFound = false;
                 for (uint32_t sequence = 0; sequence < sequenceCount; ++sequence) {
@@ -999,7 +1091,7 @@ bool CGfxManager::FindImageEntry(unsigned file, unsigned value, int *indexOut, i
     *entryOut = static_cast<int32_t>(jobCount) - 1;
     *subEntryOut = static_cast<int32_t>(dil[file].count) - 1;
     *frameOut = static_cast<int32_t>(GetJobFrameCount(file, static_cast<unsigned>(*entryOut), static_cast<int>(dil[file].count) - 1)) - 1;
-    if (SequenceIndexFlags()[file] != 0)
+    if (kSequenceIndexFlags[file] != 0)
         *indexOut = static_cast<int32_t>(sil[file].count) - 1;
     return true;
 }

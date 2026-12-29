@@ -141,7 +141,7 @@ void CC_CDECL S4R_LuaCommand_482BB0(void)
    for a break, which is an int3 in the original */
 void CC_CDECL S4R_LuaCommand_482BD0(void)
 {
-    if (BBSupportDbgReport(1, "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Script\\Script.cpp", 0x943u,
+    if (BBSupportDbgReport(1, "Script\\Script.cpp", 0x943u,
                            "SCRIPT: Debug.FatalError() called.") == 1)
         __asm__ volatile("int3");
 }

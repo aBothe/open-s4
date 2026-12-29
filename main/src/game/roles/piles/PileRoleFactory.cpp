@@ -15,7 +15,7 @@
 
 namespace game::roles::piles {
 
-#define PILE_MGR_SOURCE_FILE   ((const char *)0x00627A10u)   /* "D:\Src\...\MapObjects\Pile\PileMgr.cpp" */
+#define PILE_MGR_SOURCE_FILE   "MapObjects\\Pile\\PileMgr.cpp"
 #define PILE_MGR_INTERNAL_MSG  ("Internal Error (P0)! Aborting!\nInterner Fehler (P0) aufgetreten! Programm wird beendet!")   /* "Internal Error (P0)! Aborting! ..." */
 #define PILE_MGR_LINE          0x1B4                          /* the line of the internal error in PileMgr.cpp */
 /* the import BB_Support.dll!BBSupportDbgReport (int, const char *, unsigned, const char *; stdcall) */
