@@ -44,10 +44,14 @@ namespace roles {
 
 class IBuildingRole {
 public:
-    static int32_t &BaseImageTick() { return GAME_VAR(int32_t, 0x0072C27Cu); } /* guess: the tick of the last base image step (0x0072C27C, int32 use) */
-    static uint8_t &BaseImagesReady() { return GAME_VAR(uint8_t, 0x0072C278u); } /* bit 0: the base images are stored (guess) */
-    static int32_t &BaseImageFrames() { return GAME_VAR(int32_t, 0x0072C274u); } /* the frame count of the base images (from S4R_GfxObjectFrames) */
-    static int32_t &BaseImageFrame() { return GAME_VAR(int32_t, 0x0072C280u); } /* the current base image frame (guess) */
+    static inline int32_t s_baseImageTick = 0; /* 0x0072C27C */
+    static int32_t &BaseImageTick() { return s_baseImageTick; } /* guess: the tick of the last base image step (0x0072C27C, int32 use) */
+    static inline uint8_t s_baseImagesReady = 0; /* 0x0072C278 */
+    static uint8_t &BaseImagesReady() { return s_baseImagesReady; } /* bit 0: the base images are stored (guess) */
+    static inline int32_t s_baseImageFrames = 0; /* 0x0072C274 */
+    static int32_t &BaseImageFrames() { return s_baseImageFrames; } /* the frame count of the base images (from S4R_GfxObjectFrames) */
+    static inline int32_t s_baseImageFrame = 0; /* 0x0072C280 */
+    static int32_t &BaseImageFrame() { return s_baseImageFrame; } /* the current base image frame (guess) */
     /* one job of the building, eight bytes, ten of them at +0x4C: the job id (the second argument of the graphics job count
        0x586140) and the counter of the job's cycle */
     struct Job {

@@ -27,6 +27,16 @@ static const struct {
     const char *name;
 } kMovedRanges[] = {
     {0x00738A4Cu, 0x40000u, "CObjectList"},
+    {0x00653E60u, 4, "CStateSlideshow::Surface"},
+    {0x0065D830u, 4, "CSoundManager::MusicHandle"},
+    {0x00661518u, 4, "CStateLobbyGameSettings::SelectedSlot"},
+    {0x00661780u, 4, "CGuiEventHandler::BarBlinkCounter"},
+    {0x0072C274u, 4, "IBuildingRole::BaseImageFrames"},
+    {0x0072C278u, 1, "IBuildingRole::BaseImagesReady"},
+    {0x0072C27Cu, 4, "IBuildingRole::BaseImageTick"},
+    {0x0072C280u, 4, "IBuildingRole::BaseImageFrame"},
+    {0x0072C41Cu, 4, "CHJBMgr::ActivePlayer"},
+    {0x006556E0u, 1, "WindowActiveFlag"},
     {0x00628180u, 4, "PersistentClassIds::building"},
     {0x0062A044u, 4, "PersistentClassIds::settler"},
     {0x00627750u, 4, "PersistentClassIds::pile"},

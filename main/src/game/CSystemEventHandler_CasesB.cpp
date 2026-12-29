@@ -37,7 +37,8 @@ int32_t &CommandLineFlag()
 /* the flag of case 0x16 (0x6556E0): 1 after a non-zero wParam, 0 after a zero one. Meaning is a guess from WM_ACTIVATE */
 uint8_t &WindowActiveFlag()
 {
-    return GAME_VAR(uint8_t, 0x006556E0u);
+    static uint8_t active = 1; /* 0x006556E0 */
+    return active;
 }
 
 /* the render configuration the game hands to GfxEngine (0x7B9398); the same block as the static RenderConfig in

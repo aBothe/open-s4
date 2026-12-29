@@ -101,7 +101,8 @@ public:
     /* the bar blink's image flag at 0xA18276 (name is a guess from the use: toggled by the bar blink) */
     static uint8_t &BarBlinkFlag() { return ::game::InGameDialogState::Instance().barBlinkFlag; }
     /* the bar blink's countdown (0x661780): the blink of the bar dialog restarts it at 5 */
-    static int32_t &BarBlinkCounter() { return GAME_VAR(int32_t, 0x00661780u); }
+    static inline int32_t s_barBlinkCounter = 5; /* 0x00661780 */
+    static int32_t &BarBlinkCounter() { return s_barBlinkCounter; }
     /* 0x563500 (cdecl, one stack argument: flags; ret 0; no caller reads eax): sets controls 0x266..0x269 of dialog 0 from bits 0..3 */
     static void SelectMenuButtons(uint32_t flags);
     /* 0x562AD0 (cdecl, no arguments; ret 0; eax = true): the menu list gets three rows (controls 0x3BE..0x3C4 of the menu dialog),

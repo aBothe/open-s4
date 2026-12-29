@@ -1,4 +1,5 @@
 /* game/unnamed/UnownedCalls_SweepK4.cpp - the free functions of UnownedCalls_SweepK4.hpp */
+#include "game/states/CStateSlideshow.hpp"
 #include "game/trade/CInternationalTrader.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
@@ -27,7 +28,7 @@ void *const *KindEntryTable()
 /* 0x653E60: the GUI surface handle that CStateSlideshow::Surface names for the slides; this function destroys it */
 int32_t GuiSurfaceHandle()
 {
-    return GAME_VAR(int32_t, 0x00653E60u);
+    return ::game::states::menus::CStateSlideshow::Surface();
 }
 
 } /* namespace */

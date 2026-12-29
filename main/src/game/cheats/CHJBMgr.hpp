@@ -26,7 +26,8 @@ public:
     /* -1 after Reset, 0 after Activate (0x629BC8) */
     static int &ResetFlag() { return GAME_VAR(int, 0x00629BC8u); }
     /* the player the cheat is on for, 0 none (0x72C41C) */
-    static int &ActivePlayer() { return GAME_VAR(int, 0x0072C41Cu); }
+    static inline int s_activePlayer = 0; /* 0x0072C41C */
+    static int &ActivePlayer() { return s_activePlayer; }
     /* set to 1 when the cheat's graphics file 0x19 loaded (0xA329F5) */
     int         asker;     /* +0x04: the player who asked, 0 none */
     uint8_t     votes[9];  /* +0x08: the answers of players 1..8 (index 0 unused) */

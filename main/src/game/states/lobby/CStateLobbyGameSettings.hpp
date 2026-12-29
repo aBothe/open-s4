@@ -143,7 +143,8 @@ public:
     static bool CheckReady();
 
     /* 0x00661518: the selected slot of the settings screen */
-    static int32_t &SelectedSlot() { return GAME_VAR(int32_t, 0x00661518u); }
+    static inline int32_t s_selectedSlot = -1; /* 0x00661518 */
+    static int32_t &SelectedSlot() { return s_selectedSlot; }
     /* 0x00A15860: the click gate of the slot buttons */
     static uint8_t &ClickGate() { static uint8_t value; return value; }
     /* 0x007B7672: the skip flag of the settings screen */

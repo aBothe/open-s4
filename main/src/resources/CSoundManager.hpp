@@ -25,7 +25,8 @@ public:
     static const int &ExpectedSamples1() { static const int value = 300; return value; }
     static const int &ExpectedSamples2() { static const int value = 1; return value; }
     /* the playlist handle StartPlaylist returned (-1 at start) */
-    static unsigned &MusicHandle() { return GAME_VAR(unsigned, 0x0065D830u); }
+    static inline unsigned s_musicHandle = 0xFFFFFFFFu; /* 0x0065D830 */
+    static unsigned &MusicHandle() { return s_musicHandle; }
     /* the six ambient slots of Update (handle and fades; the exe's data at 0x65D7E8) */
     static AmbientSlot *AmbientSlots() { return reinterpret_cast<AmbientSlot *>(0x0065D7E8u); }
     CSoundManager();                                             /* 0x4f3380 */
