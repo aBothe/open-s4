@@ -362,6 +362,7 @@ for address, name in ((0x7B4430, "CampaignMapFormats"), (0x7B4490, "CampaignSpee
 for address, name in ((0x7B75D8, "connectNameLimit"), (0x7B7618, "summaryRecord"), (0x7B76E8, "mapScreenObject"), (0x7B7758, "singleText")):
     MOVED[address] = "reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().%s)" % name
 MOVED[0x681E00] = "reinterpret_cast<uintptr_t>(&game::map::LandscapeState::Instance().worldManagerVtable)"
+MOVED[0x794F38] = "reinterpret_cast<uintptr_t>(&game::simulation::CLogic::StartupTimer())"
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

@@ -1572,7 +1572,7 @@ static void RunStaticInitialisers()
     msvc6::AtExit(S4R_ReleaseTables4B0AD0);
     startup::ConstructImported<0x00794F51u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00794F50u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_PerfTimer_InitCounters, 0x00794F38u);
+    startup::CallThis(S4R_PerfTimer_InitCounters, reinterpret_cast<uintptr_t>(&game::simulation::CLogic::StartupTimer()));
     startup::ConstructImported<0x00795405u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00795404u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_SpellConfigs_InitEffectsRoman();

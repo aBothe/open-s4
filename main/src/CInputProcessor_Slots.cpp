@@ -134,11 +134,11 @@ static inline const int32_t &NeighbourOrder(uint32_t index) { return *reinterpre
 /* the process-wide pointer to the CNetInputProcessor object (its slot 0 handles the game commands) */
 static inline void *const &NetInputProcessorObject() { return *reinterpret_cast<void *const *>(0x00651514u); }
 /* the image handle that the cursor marker's building image is written to (0x586370 in ShowCursorMarker) */
-static inline uintptr_t &CursorBuildingImage() { return *reinterpret_cast<uintptr_t *>(0x00794C2Cu); }
+static inline uintptr_t &CursorBuildingImage() { return reinterpret_cast<uintptr_t &>(CInputProcessor::CursorMarker()[3]); } /* 0x794C2C, inside the marker record */
 /* the flag byte of the released tables: bit 0 set by S4R_ReleaseTables4B0AD0 once */
-static inline uint8_t &TablesReleasedFlag() { return *reinterpret_cast<uint8_t *>(0x00794F18u); }
+static inline uint8_t &TablesReleasedFlag() { static uint8_t flag{}; return flag; } /* 0x794F18 */
 /* the byte block that S4R_InitTables4B0AA0 stores its argument in (the initial state of the tables); its meaning is not known */
-static inline uint8_t *ByteBlockAt794F20() { return reinterpret_cast<uint8_t *>(0x00794F20u); }
+static inline uint8_t *ByteBlockAt794F20() { return reinterpret_cast<uint8_t *>(&::game::trade::CInternationalTrader::Table()); }
 /* the row-mask table of 16 dwords, indexed by a nibble of a row word (see S4R_RowMaskConflict523020) */
 static inline const uint32_t *RowMaskNibbleTable() { return reinterpret_cast<const uint32_t *>(0x005F91CCu); }
 

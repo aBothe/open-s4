@@ -20,9 +20,9 @@ public:
     static inline const uint32_t kVtable = 0x005D76E8u; /* CInternationalTrader's vtable, stored at +0x00 */
     /* the table of the entries: a vector of dwords (the entries' addresses) whose object is at 0x794F20 (its byte 0 is the
        flag byte the table init stores), so first is at 0x794F24, last at 0x794F28 and end at 0x794F2C */
-    static msvc6::Vector<uint32_t> &Table() { return *reinterpret_cast<msvc6::Vector<uint32_t> *>(0x00794F20u); }
+    static msvc6::Vector<uint32_t> &Table() { alignas(4) static uint8_t storage[sizeof(msvc6::Vector<uint32_t>)]{}; return *reinterpret_cast<msvc6::Vector<uint32_t> *>(storage); } /* 0x794F20 */
     /* the one-time flag byte of the table, set by the table init and cleared by its reset (0x794F30) */
-    static uint8_t &TableInitialized() { return GAME_VAR(uint8_t, 0x00794F30u); }
+    static uint8_t &TableInitialized() { static uint8_t value{}; return value; } /* 0x794F30 */
 
     /* the object's own dwords (the object is 0x14 bytes in CSavegame; these are the first three): */
     uint32_t vtable;    /* +0x00: the vptr, stored by SetVtableOnly and Construct */

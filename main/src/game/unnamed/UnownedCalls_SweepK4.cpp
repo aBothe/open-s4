@@ -1,4 +1,5 @@
 /* game/unnamed/UnownedCalls_SweepK4.cpp - the free functions of UnownedCalls_SweepK4.hpp */
+#include "game/trade/CInternationalTrader.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
 #include "msvc6_runtime.hpp"
@@ -20,7 +21,7 @@ using TablePairFn = uint32_t *(CC_CDECL *)(uint32_t index, uint32_t *firstOut, u
 /* 0x794F24: the table of the kind entries, indexed by the high nibble of a kind byte */
 void *const *KindEntryTable()
 {
-    return GAME_VAR(void *const *, 0x00794F24u);
+    return *reinterpret_cast<void *const **>(reinterpret_cast<uint8_t *>(&::game::trade::CInternationalTrader::Table()) + 4);
 }
 
 /* 0x653E60: the GUI surface handle that CStateSlideshow::Surface names for the slides; this function destroys it */

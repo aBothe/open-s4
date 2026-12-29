@@ -484,17 +484,17 @@ public:
     msvc6::Vector<uint16_t> selectedIds; /* +0x70: the selected object ids (0x794C08: first at +0x74, last at +0x78) */
 
     /* the object's globals that lie outside the 0x80 bytes (the fields of other static objects of the same unit) */
-    static int32_t &ScanRow()          { return GAME_VAR(int32_t, 0x00794B8Cu); } /* the cell row the site scan is at */
-    static int32_t &ScanRepeatCounter(){ return GAME_VAR(int32_t, 0x00794B90u); } /* counts the pump calls in the scan's repeat mode */
-    static uint8_t &ScanDone()         { return GAME_VAR(uint8_t, 0x00794C18u); } /* set when the first scan finished */
-    static uint8_t &CursorMarkerShown(){ return GAME_VAR(uint8_t, 0x00794EFCu); }
-    static uint8_t &ScanRowPending()   { return GAME_VAR(uint8_t, 0x00794F00u); } /* the next scan call starts a row */
-    static uint32_t &BoxAllIterations(){ return GAME_VAR(uint32_t, 0x00794F04u); } /* wide search of SelectSameKindAround */
-    static uint32_t &BoxSector()       { return GAME_VAR(uint32_t, 0x00794F08u); } /* the sector SelectSameKindAround collects in */
-    static int32_t &CursorCellX()      { return GAME_VAR(int32_t, 0x00794F0Cu); } /* the cell UpdateSiteCursor last drew */
-    static int32_t &CursorCellY()      { return GAME_VAR(int32_t, 0x00794F10u); }
+    static int32_t &ScanRow()          { static int32_t value{}; return value; } /* 0x794B8C: the cell row the site scan is at */
+    static int32_t &ScanRepeatCounter(){ static int32_t value{}; return value; } /* 0x794B90: counts the pump calls in the scan's repeat mode */
+    static uint8_t &ScanDone()         { static uint8_t value{}; return value; } /* 0x794C18: set when the first scan finished */
+    static uint8_t &CursorMarkerShown(){ return reinterpret_cast<uint8_t *>(CursorMarker())[0x794EFC - 0x794C20]; } /* inside the marker record */
+    static uint8_t &ScanRowPending()   { static uint8_t value{}; return value; } /* 0x794F00: the next scan call starts a row */
+    static uint32_t &BoxAllIterations(){ static uint32_t value{}; return value; } /* 0x794F04: wide search of SelectSameKindAround */
+    static uint32_t &BoxSector()       { static uint32_t value{}; return value; } /* 0x794F08: the sector SelectSameKindAround collects in */
+    static int32_t &CursorCellX()      { static int32_t value{}; return value; } /* 0x794F0C: the cell UpdateSiteCursor last drew */
+    static int32_t &CursorCellY()      { static int32_t value{}; return value; } /* 0x794F10 */
     /* the gfx marker record of the cursor cell (flag, x, y) at 0x794C20 */
-    static int32_t *CursorMarker()     { return reinterpret_cast<int32_t *>(0x00794C20u); }
+    static int32_t *CursorMarker()     { static int32_t marker[0xB8]{}; return marker; } /* 0xB8 dwords: the constructor clears them all */
 };
 
 static_assert(sizeof(CInputProcessor) == 0x80, "CInputProcessor size (the last member ends at 0x80)");
