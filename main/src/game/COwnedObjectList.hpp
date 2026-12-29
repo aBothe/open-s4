@@ -5,7 +5,7 @@
  * Layout, from the functions below and the base constructor 0x58F6E0 (the constructors and destructors are not ported):
  *   +0x00 vtable (0x604D18 for this base; the derived vtables 0x604D30 and 0x604D48 are not mapped)
  *   +0x04 name: MsvcString (16 bytes; the base constructor 0x58EF50 builds it from its argument)
- *   +0x14 padding (4 bytes)
+ *   +0x14 owner: the list the constructor is given
  *   +0x18 flag byte (the base constructor stores its argument here)
  *   +0x1C begin: first slot of the element vector (void *)
  *   +0x20 end: one past the last slot
@@ -78,9 +78,17 @@ public:
      * virtual slot 5 is called with the argument (the slot is a guess: it writes the element, as the XML writer uses it). */
     void **CallElementsSlot5(void *argument);
 
+    /* 0x58F8A0 in the exe: the element is appended to the vector (+0x18); when its slot 3 answers false for 3, reserved28
+       is cleared. */
+    void Append(void *element);
+
+    /* 0x590170 in the exe: the element of the match number `index` of FindNamed(name, argument), counted from 0; when there
+       are fewer matches, the dword at 0xA32A60. */
+    uint32_t NamedElement(const char *name, int32_t index, void *argument);
+
     void *vtable;                       /* +0x00 */
     msvc6::MsvcString name;             /* +0x04 */
-    uint8_t padding14[4];               /* +0x14 (not used by the functions) */
+    COwnedObjectList *owner;            /* +0x14 */
     uint8_t flag;                       /* +0x18 */
     void **begin;                       /* +0x1C */
     void **end;                         /* +0x20 */

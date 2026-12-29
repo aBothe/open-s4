@@ -8,19 +8,11 @@
 
 namespace {
 
-/* the name part of the base constructor 0x58EF50 (XmlNode::Construct; thiscall, owner and source; ret 8): it builds the name
- * at +0x04, stores the owner at +0x14 and writes the vtable 0x604CE8 last. This class uses the same layout for its name. */
-const uintptr_t kNameConstructorAddr = 0x0058EF50u;
-/* the name part of the destructor 0x58F0B0 (XmlNode::DestroyBase; thiscall, no arguments; ret 0): vtable 0x604CE8, name released */
-const uintptr_t kNameDestructorAddr = 0x0058F0B0u;
 /* the vtable this base writes (the derived classes overwrite it after their constructor) */
 const uintptr_t kListVtable = 0x00604D18u;
 /* the element protocol (see the header): slot 0 is the deleting destructor, called with flag 1 */
 constexpr unsigned kElementSlotDelete = 0;
 constexpr uint32_t kDeleteFlag = 1u;
-
-typedef void(CC_THISCALL *NameConstructFn)(void *, game::COwnedObjectList *, const msvc6::MsvcString *);
-typedef void(CC_THISCALL *NameDestructFn)(void *);
 
 } /* namespace */
 
@@ -31,7 +23,11 @@ namespace game {
  * written last. */
 COwnedObjectList *COwnedObjectList::Construct(COwnedObjectList *owner, const msvc6::MsvcString *source)
 {
-    reinterpret_cast<NameConstructFn>(kNameConstructorAddr)(this, owner, source);
+    /* the name part (0x58EF50 in the exe): a copy of the source string, then the owner */
+    name.InitEmpty();
+    name.allocator = source->allocator;
+    name.Assign(*source);
+    this->owner = owner;
     flag = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(source) & 0xFFu);
     begin = nullptr;
     end = nullptr;
@@ -57,7 +53,8 @@ void COwnedObjectList::DestroyBody()
     begin = nullptr;
     end = nullptr;
     capacityEnd = nullptr;
-    reinterpret_cast<NameDestructFn>(kNameDestructorAddr)(this);
+    /* the name part (0x58F0B0 in the exe; its vtable store on the dead object is left out) */
+    name.Free();
 }
 
 } /* namespace game */

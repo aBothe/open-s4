@@ -50,10 +50,10 @@ bool RefreshingDialogProc(int32_t event, int32_t ctrl, int32_t param, void (*ref
     return true;
 }
 
-/* 0x554560 (event 0 calls 0x5544F0, which is not rebuilt) */
+/* 0x554560 (event 0 calls 0x5544F0, which is a bare ret) */
 bool CC_CDECL S4R_DialogProc_554560(int32_t event, int32_t ctrl, int32_t param)
 {
-    return RefreshingDialogProc(event, ctrl, param, [] { reinterpret_cast<void (CC_CDECL *)()>(0x005544F0u)(); });
+    return RefreshingDialogProc(event, ctrl, param, [] {});
 }
 
 /* 0x554720 (event 0 refreshes dialog 0x23) */

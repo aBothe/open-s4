@@ -4,12 +4,11 @@
  */
 
 #include "game/COwnedObjectList.hpp"
+#include "msvc6_vector.h"
 
 namespace {
 /* the element slot called with the target (slot 4, thiscall, one argument; returns eax) */
 constexpr unsigned kElementSlotPush = 4;
-/* the target's push (0x58F8A0; the owner list's push: thiscall, the target in ecx, one argument; ret 4). Not rebuilt yet: called by its address. */
-const uintptr_t kTargetPushAddr = 0x0058F8A0u;
 } // namespace
 
 namespace game {
@@ -21,8 +20,29 @@ void COwnedObjectList::PushResultsTo(void *target)
     for (void **slot = begin; slot < end; ++slot) {
         void *const element = *slot;
         const uint32_t result = reinterpret_cast<uint32_t(CC_THISCALL *)(void *, void *)>(VFUNC(element, kElementSlotPush))(element, target);
-        reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(kTargetPushAddr)(target, result);
+        static_cast<COwnedObjectList *>(target)->Append(reinterpret_cast<void *>(result));
     }
+}
+
+void COwnedObjectList::Append(void *element)
+{
+    reinterpret_cast<msvc6::Vector<void *> *>(&flag)->PushBack(element);
+    if (!reinterpret_cast<bool(CC_THISCALL *)(void *, int32_t)>(VFUNC(element, 3))(element, 3))
+        reserved28 = 0;
+}
+
+uint32_t COwnedObjectList::NamedElement(const char *name, int32_t index, void *argument)
+{
+    const uint32_t &none = *reinterpret_cast<const uint32_t *>(0x00A32A60u);
+    void **position = begin;
+    for (int32_t i = 0; i < index; ++i) {
+        if (!S4R_COwnedObjectList_FindNamedCopy(this, name, argument, &position))
+            return none;
+        ++position;
+    }
+    if (!S4R_COwnedObjectList_FindNamedCopy(this, name, argument, &position))
+        return none;
+    return reinterpret_cast<uint32_t>(*position);
 }
 
 } /* namespace game */

@@ -137,6 +137,35 @@ template <class T> struct DequeRecord {
     uint32_t          mapSize; /* +0x28: the slot count of the map (not read by the rebuilt code) */
     uint32_t          count;  /* +0x2C: the element count */
 
+    /* pop_front's end of a block (0x472150 in the exe for CEntityEvent): the block is freed and begin moves to the next one;
+       a deque that is empty now loses its iterators and its map */
+    void PopFrontBlock()
+    {
+        OperatorDelete(*begin.node++);
+        if (count == 0) {
+            begin = DequeIterator<T>{};
+            end = DequeIterator<T>{};
+            OperatorDelete(map);
+        } else {
+            begin.Init(*begin.node, begin.node);
+        }
+    }
+
+    /* pop_back's end of a block (0x472270): the same from the back */
+    void PopBackBlock()
+    {
+        OperatorDelete(*end.node--);
+        if (count == 0) {
+            if (begin.node != end.node)
+                OperatorDelete(*begin.node);
+            begin = DequeIterator<T>{};
+            end = DequeIterator<T>{};
+            OperatorDelete(map);
+        } else {
+            end.Init(*end.node + DequeIterator<T>::BlockElems, end.node);
+        }
+    }
+
     /* _Growmap (0x4795A0 in the exe for uint16_t): a new map of the given slot count with the used block pointers from a
        quarter of the way in; the old map is freed. Returns the slot of the first copied pointer. */
     T **GrowMap(uint32_t slots)

@@ -4,8 +4,7 @@
  *   1. the vtable is VTBL_ConfigManager (0x604EF0);
  *   2. every section of the list (the list at +0x14, its nodes in order) is destroyed (ConfigSection::DestructBody, 0x595610) and
  *      deleted;
- *   3. the list's nodes are erased one by one (0x59A8A0: the node's successor is the out value, the node is freed, the size is
- *      decreased), then the list's head is freed and its head and size are cleared. The original's second loop over the list
+ *   3. the list's nodes are erased one by one (msvc6::List::Erase, 0x59A8A0 in the exe), then the list's head is freed and its head and size are cleared. The original's second loop over the list
  *      (0x59A8E0) only runs while nodes are left; the first loop removes them all, so it is not reproduced;
  *   4. the sections map is erased from its first node to its head (0x59A070, whose nodes' keys are released and nodes freed), its head
  *      freed, and its head and size cleared;
@@ -21,17 +20,6 @@
 using config::CConfigManager;
 using config::ConfigSection;
 using msvc6::ListNode;
-
-namespace {
-
-/* 0x59A8A0 (thiscall: ecx = the list; stack: the out successor, then the node; ret 8): removes the node from the list, frees it,
- * decreases the size, and stores the node's successor in out */
-void EraseListNode(msvc6::List<uint32_t> *list, ListNode<uint32_t> **out, ListNode<uint32_t> *node)
-{
-    ((void (CC_THISCALL *)(void *, ListNode<uint32_t> **, ListNode<uint32_t> *))0x0059A8A0u)(list, out, node);
-}
-
-} /* namespace */
 
 /* 0x596270 (thiscall, no arguments; plain ret): the body of the manager's destructor (see the file header) */
 void CConfigManager::DestructBody()
@@ -50,9 +38,7 @@ void CConfigManager::DestructBody()
 
     /* 3. the list nodes are erased from the first; the successor is read before the node is freed */
     while (list.head->next != list.head) {
-        ListNode<uint32_t> *node = list.head->next;
-        ListNode<uint32_t> *successor = nullptr;
-        EraseListNode(&list, &successor, node);
+        list.Erase(list.head->next);
     }
     msvc6::OperatorDelete(list.head);
     list.head = nullptr;

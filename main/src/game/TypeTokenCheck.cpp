@@ -4,6 +4,7 @@
  * still ecx, the caller's this); then the five compares, each equal -> mov eax,0xA32AC8; the result is left in eax otherwise. */
 #include "s4.h"
 #include "game/TypeTokenCheck.hpp"
+#include "game/COwnedObjectList.hpp"
 
 namespace {
 
@@ -14,7 +15,6 @@ const uint32_t kTokenD = 0x00A32B08u;
 const uint32_t kTokenE = 0x00A32A98u;
 const uint32_t kCanonicalToken = kTokenB;
 
-const uintptr_t kResolveCallee = 0x00590170u; /* thiscall, three stack arguments, ret 12 */
 
 bool IsKnownToken(uint32_t value)
 {
@@ -23,8 +23,8 @@ bool IsKnownToken(uint32_t value)
 
 uint32_t ResolveWithCallee(void *self, uint32_t a, uint32_t b)
 {
-    /* the original pushes 1, then b, then a: the declared order (a, b, 1) gives the same stack */
-    const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))kResolveCallee)(self, a, b, 1u);
+    const uint32_t result = static_cast<game::COwnedObjectList *>(self)->NamedElement(
+        reinterpret_cast<const char *>(a), static_cast<int32_t>(b), reinterpret_cast<void *>(1u));
     if (IsKnownToken(result)) {
         return kCanonicalToken;
     }

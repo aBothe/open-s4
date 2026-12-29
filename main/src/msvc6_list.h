@@ -51,6 +51,17 @@ template <class T> struct List {
         size = 0;
     }
 
+    /* erase: the node is unlinked and freed; returns the node behind it */
+    ListNode<T> *Erase(ListNode<T> *node)
+    {
+        ListNode<T> *const next = node->next;
+        node->prev->next = next;
+        next->prev = node->prev;
+        game_delete(node);
+        --size;
+        return next;
+    }
+
     /* swap: the sentinels and the sizes change places, the allocator bytes stay */
     void Swap(List &other)
     {

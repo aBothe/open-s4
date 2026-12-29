@@ -5,11 +5,22 @@
 #include "msvc6.h"
 #include "msvc6_deque.h"
 
+/* the deque's block pops (0x472150 and 0x472270 in the exe): the transcribed code calls them through these pointers */
+namespace {
+
+void CC_THISCALL EventDequePopFrontBlock(msvc6::DequeRecord<game::tasks::CEntityEvent> *deque) { deque->PopFrontBlock(); }
+void CC_THISCALL EventDequePopBackBlock(msvc6::DequeRecord<game::tasks::CEntityEvent> *deque) { deque->PopBackBlock(); }
+
+}
+
+extern "C" __attribute__((used)) const void *const s4r_target_472150 __asm__("s4r_target_472150") =
+    reinterpret_cast<const void *>(&EventDequePopFrontBlock);
+extern "C" __attribute__((used)) const void *const s4r_target_472270 __asm__("s4r_target_472270") =
+    reinterpret_cast<const void *>(&EventDequePopBackBlock);
+
 /* the callees, at their original addresses (some are hooked by their own entries) */
 extern "C" __attribute__((used)) const unsigned int s4r_target_471870 __asm__("s4r_target_471870") = 0x00471870u;
 extern "C" __attribute__((used)) const unsigned int s4r_target_471CC0 __asm__("s4r_target_471CC0") = 0x00471CC0u;
-extern "C" __attribute__((used)) const unsigned int s4r_target_472150 __asm__("s4r_target_472150") = 0x00472150u;
-extern "C" __attribute__((used)) const unsigned int s4r_target_472270 __asm__("s4r_target_472270") = 0x00472270u;
 extern "C" __attribute__((used)) const unsigned int s4r_target_472330 __asm__("s4r_target_472330") = 0x00472330u;
 extern "C" __attribute__((used)) const unsigned int s4r_target_4723C0 __asm__("s4r_target_4723C0") = 0x004723C0u;
 extern "C" __attribute__((used)) const unsigned int s4r_target_4723E0 __asm__("s4r_target_4723E0") = 0x004723E0u;
