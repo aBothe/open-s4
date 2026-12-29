@@ -9,19 +9,18 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "UnwindGuard.hpp"
+#include "game/roles/buildings/DarkTempleTables.hpp"
 #include "game/roles/buildings/CDarkTempleRole.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/CAIMain.hpp"
+
+#include "CDarkTempleRole_KeyTable.inc"
 
 namespace {
 
 /* the once-only flag of the tables (0x72C344), the index table (67 bytes at 0x72C2E4), the entry table (six dwords at 0x72C32C) and
    the six keys (six signed dwords at 0x5C53F0) */
 uint8_t tablesInitialised = 0; /* 0x0072C344 */
-const uintptr_t kIndexTable = 0x0072C2E4u;
-constexpr uint32_t kIndexTableBytes = 67;
-const uintptr_t kEntryTable = 0x0072C32Cu;
-const uintptr_t kKeyTable = 0x005C53F0u;
 constexpr int32_t kKeyCount = 6;
 
 /* the one-time fill of the index and entry tables (the body after the flag test of the original) */
@@ -29,20 +28,18 @@ void FillDarkTempleTables()
 {
     tablesInitialised = 1;
 
-    uint8_t *const indexTable = reinterpret_cast<uint8_t *>(kIndexTable);
-    for (uint32_t i = 0; i < kIndexTableBytes; ++i)
-        indexTable[i] = 0;
-
-    void **const entryTable = reinterpret_cast<void **>(kEntryTable);
-    for (int32_t i = 0; i < kKeyCount; ++i)
-        entryTable[i] = nullptr;
+    using game::roles::buildings::DarkTempleTables;
+    for (uint8_t &index : DarkTempleTables::indexByKey)
+        index = 0;
+    for (void *&entry : DarkTempleTables::entries)
+        entry = nullptr;
 
     for (int32_t i = 0; i < kKeyCount; ++i) {
-        const int32_t key = reinterpret_cast<const int32_t *>(kKeyTable)[i];
+        const int32_t key = kDarkTempleKeys[i];
         if (key > 0) {
-            indexTable[key] = static_cast<uint8_t>(i);
+            DarkTempleTables::indexByKey[key] = static_cast<uint8_t>(i);
             void *const entry = game::ai::CAIMain::GlobalForKind(key);
-            entryTable[i] = entry;
+            DarkTempleTables::entries[i] = entry;
         }
     }
 }

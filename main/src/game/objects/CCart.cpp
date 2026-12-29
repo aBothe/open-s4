@@ -607,9 +607,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
     const uint8_t flag = this->QueueWalkTasks(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
     game::simulation::CShip::EventFlag() = static_cast<uint8_t>(game::simulation::CShip::EventFlag() | flag);
     reinterpret_cast<VoidArgFn>(objVtable[0xA4 / 4])(obj, thisId);
-    void *const hub = ::CGroupMgr::Current();
-    void *const *const hubVtable = *reinterpret_cast<void *const *const *>(hub);
-    reinterpret_cast<VoidArgFn>(hubVtable[0x1C / 4])(hub, thisId);
+    ::CGroupMgr::Current()->CallProcessTable(thisId);
     if (this->HasFlag(ObjectFlags::Selected)) {
         game::CInputProcessor::Instance().RemoveId(static_cast<int>(thisId));
     }

@@ -30,6 +30,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/objects/TypeByteTable.hpp"
 #include "game/RaceKind.hpp"
+#include "io/stream/CMemStream.hpp"
 using game::CGameSettings;
 using game::CGameType;
 using game::buildings::CBuildingLists;
@@ -44,19 +45,85 @@ static int32_t &AsInt(uint32_t &word) { return reinterpret_cast<int32_t &>(word)
 static_assert(sizeof(CStatistic) == 0x9A70, "CStatistic layout");
 static_assert(offsetof(CStatistic, players) == 0x04, "players");
 static_assert(offsetof(CStatistic, tail) == 0x9A6C, "tail");
-
-CStatistic CStatistic::s_instance;
+static_assert(sizeof(CStatistic) == sizeof CStatistic::s_storage, "CStatistic storage");
 
 /* ------------------------------------------------------------------------ */
 /* CStatistic                                                                */
 /* ------------------------------------------------------------------------ */
 
+/* the values are zeroed; the vptr is the class's own, stored by the compiler */
+CStatistic::CStatistic() { Reset(); }
+
 /* 0x4B8D00 */
 CStatistic *CStatistic::Construct()
 {
-    vtable = (const void *)0x005D7D1Cu;
-    Reset();
+    ::new (static_cast<void *>(this)) CStatistic();
     return this;
+}
+
+#define STREAM_READ(stream, buf, count) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->Read((buf), (count)))
+#define STREAM_READ_INDEX(stream, min, max) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->ReadIndex((min), (max)))
+#define STREAM_READ_DWORD_EXPECT(stream, value) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->ReadDwordExpect((value)))
+#define STREAM_WRITE(stream, buf, count) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteBytes((buf), (count)))
+#define STREAM_WRITE_DWORD(stream, value) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteDword((value)))
+#define STREAM_WRITE_TAG(stream, tag) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteTag((tag)))
+
+/* The stream calls use the slot layout of CMemStream (io/stream): slot 0 reads bytes (stdcall: stream, buf, count), slot 3
+ * reads a dword that must equal the value (stdcall: stream, value), slot 4 writes bytes (stdcall: stream, buf, count), slot 6
+ * writes a dword (stdcall: stream, value). Slots 1 and 5 are used as the listing calls them; their meaning is not named here. */
+
+/* 0x4B8D60 (CStatistic::Load, vtable slot 0 of CStatistic and CEndStatistic; stdcall, object and stream; ret 8). The
+ * object is the first stack argument; ecx is not read. Listing: Reset (0x4B8D20); the tag 0x2D6EBB9B (slot 3); the version
+ * is slot 1 (stream, 3, 4); the record size is 0x1124 when the version is 3, else slot 1 (stream, 0, 0x1128); nine reads
+ * of the record size through slot 0 at this + 4 + 0x1128 * p; when the version is 4 or more, the tag 0x2D6EBBFB (slot 3). */
+void CC_STDCALL S4R_CStatistic_Load(CStatistic *self, void *stream)
+{
+    self->CStatistic::Load(stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_STDCALL CStatistic::Load(void *stream)
+{
+    Reset();
+    STREAM_READ_DWORD_EXPECT(stream, 0x2D6EBB9Bu);
+    uint32_t version = STREAM_READ_INDEX(stream, 3, 4);
+    uint32_t recordSize;
+    if (version == 3)
+        recordSize = 0x1124;
+    else
+        recordSize = STREAM_READ_INDEX(stream, 0, 0x1128);
+    char *block = reinterpret_cast<char *>(this) + 4;
+    for (int p = 0; p < 9; p++) {
+        STREAM_READ(stream, block, recordSize);
+        block += 0x1128;
+    }
+    if (version >= 4)
+        STREAM_READ_DWORD_EXPECT(stream, 0x2D6EBBFBu);
+}
+
+/* 0x4B8DE0 (CStatistic::Save, vtable slot 1 of CStatistic and CEndStatistic; stdcall, object and stream; ret 8). Listing:
+ * CStatistic::Update (0x4BA120) on the object; the tag 0x2D6EBB9B (slot 6); slot 5 (stream, 4); slot 5 (stream, 0x1128);
+ * the 0x9A68 bytes at this + 4 (slot 4); the tag 0x2D6EBBFB (slot 6). */
+void CC_STDCALL S4R_CStatistic_Save(CStatistic *self, void *stream)
+{
+    self->CStatistic::Save(stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_STDCALL CStatistic::Save(void *stream)
+{
+    S4R_Statistic_Update(reinterpret_cast<char *>(this));
+    STREAM_WRITE_TAG(stream, 0x2D6EBB9Bu);
+    STREAM_WRITE_DWORD(stream, 4);
+    STREAM_WRITE_DWORD(stream, 0x1128);
+    STREAM_WRITE(stream, reinterpret_cast<char *>(this) + 4, 0x9A68);
+    STREAM_WRITE_TAG(stream, 0x2D6EBBFBu);
 }
 
 /* 0x4B8D20 */
@@ -511,7 +578,7 @@ uint32_t game::statistics::CStatistic::PlayerWordBC8(uint32_t player)
 /* 0x4B9BB0: thunk to CStatistic::PlayerWordBC8 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWordBC8(game::statistics::CStatistic *self, uint32_t player)
 {
-    const uint32_t result = self->PlayerWordBC8(player);
+    const uint32_t result = self->CStatistic::PlayerWordBC8(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }

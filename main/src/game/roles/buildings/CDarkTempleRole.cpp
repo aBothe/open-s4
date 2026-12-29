@@ -9,6 +9,7 @@
    Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
    and the callee 0x42A660 (called by its address).
    Also rebuilt: 0x42EFF0 (CurseEnemies) and 0x42F360 (SpawnCurseSparks). */
+#include "game/roles/buildings/DarkTempleTables.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
@@ -43,6 +44,8 @@
 #include "game/CPlayerManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CLogic.hpp"
+
+#include "CDarkTempleRole_KeyTable.inc"
 
 /* game globals and original functions */
 #define DARK_KIND           0x12                        /* the kind number (slot 28), a guess */
@@ -464,7 +467,7 @@ void game::roles::buildings::CDarkTempleRole::UpdateCounter(int32_t index, int32
 {
     if (index <= 0 || index >= 0x43)
         return;
-    const uint8_t k = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072C2E4u))[index];
+    const uint8_t k = DarkTempleTables::indexByKey[index];
     if (k == 0)
         return;
     int32_t &counter = counters[k];
@@ -540,7 +543,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
     }
 
     /* the table of entries at 0x72C32C: the value at +8 of the entry of the timer's index */
-    void *const entry = reinterpret_cast<void *const *>(0x0072C32Cu)[timer];
+    void *const entry = DarkTempleTables::entries[timer];
     const uint32_t value = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(entry) + 8);
     /* eax is kept whole, as the original leaves it (the flag is its low byte) */
     eax = game::statistics::CStatistic::TrySubtractMana(player, value);
@@ -551,7 +554,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
 
     if (counters[timer] < 100)
         counters[timer] -= 1;
-    const uint32_t key = *reinterpret_cast<const uint32_t *>(0x005C53F0u + 4u * static_cast<uint32_t>(timer));
+    const uint32_t key = static_cast<uint32_t>(kDarkTempleKeys[timer]);
     PlaceSettler(player, key, 1);
     game::statistics::CStatistic::Instance().CountPlayerSlot(player, key);
     if (timer == 1)
@@ -815,11 +818,11 @@ game::roles::buildings::CDarkTempleRole *game::roles::buildings::CDarkTempleRole
         stream >> (itemsBegin + i);
 
     for (int32_t i = 0; i < 6; ++i) {
-        const int32_t key = reinterpret_cast<const int32_t *>(0x005C53F0u)[i];
+        const int32_t key = kDarkTempleKeys[i];
         if (key > 0) {
-            *reinterpret_cast<uint8_t *>(0x0072C2E4u + static_cast<uintptr_t>(key)) = static_cast<uint8_t>(i);
+            DarkTempleTables::indexByKey[key] = static_cast<uint8_t>(i);
             void *const entry = game::ai::CAIMain::GlobalForKind(key);
-            reinterpret_cast<void **>(0x0072C32Cu)[i] = entry;
+            DarkTempleTables::entries[i] = entry;
         }
     }
     return this;

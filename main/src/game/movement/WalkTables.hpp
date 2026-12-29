@@ -71,7 +71,7 @@ struct WalkTables {
 
     /* 0x525CE0 (cdecl, no arguments; plain ret): releases a pending cell reset, zeroes the table at 0x9A4190 (0x5280
        dwords) and the type table 0x9B8B90 (0x46 dwords), sets the id table 0x9B8CAC (0x10000 dwords) to -1, zeroes the
-       6 dwords at 0x9A4174, fills 0x9B8B90 from the pair list at 0x5F95D0 and 0x9A4174 from the pair list at 0x5F96C0
+       6 dwords at 0x9A4174, fills 0x9B8B90 from the pair list at kPairListB and 0x9A4174 from the pair list at kPairListA
        (each record: key, value; a negative key ends the list), runs CWalkingCells::Reset and sets the pending dword to 1. */
     static void Initialize();
 };

@@ -3,7 +3,7 @@
  * @brief -
  * @details
  *   the rebuilt methods of CFogging (CFogging.hpp): the reset, and the cell visibility test that the view and the
- *   sound manager call through the vtable (VFUNC index 8 = byte offset 0x20).
+ *   sound manager call (the virtual slot 8 = byte offset 0x20 of the object).
  */
 
 /* CFogging.cpp - the rebuilt methods of CFogging (CFogging.hpp) */
@@ -441,7 +441,7 @@ void CFogging::CommitFlag4D()
     unknownFlag04 = 0;
     unknownFlag4E = 0;
     unknownFlag4C = unknownFlag4D;
-    CallUpdate();
+    Update();
 }
 
 /* 0x51a430 (ret 4) */
@@ -459,16 +459,16 @@ bool CFogging::SectorRowsDone()
     return sectorRow3C >= rows;
 }
 
-uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(CFogging *self, int index) { return self->CellLevelsPrimary(index); }
-uint32_t CC_THISCALL S4R_CFogging_CellLevelsSecondary(CFogging *self, int index) { return self->CellLevelsSecondary(index); }
-uint32_t CC_THISCALL S4R_CFogging_GridPrimary(CFogging *self, int index) { return self->GridPrimary(index); }
-uint32_t CC_THISCALL S4R_CFogging_GridSecondary(CFogging *self, int index) { return self->GridSecondary(index); }
-bool CC_THISCALL S4R_CFogging_IsLifted(CFogging *self) { return self->IsLifted(); }
-void CC_THISCALL S4R_CFogging_SetLifted(CFogging *self, uint32_t lift) { self->SetLifted(static_cast<game::map::CFogging::FogLift>(lift)); }
-void CC_THISCALL S4R_CFogging_SetFlag4D(CFogging *self, uint32_t value) { self->SetFlag4D(value); }
-void CC_THISCALL S4R_CFogging_CommitFlag4D(CFogging *self) { self->CommitFlag4D(); }
-void CC_THISCALL S4R_CFogging_SetByte34(CFogging *self, uint32_t value) { self->SetByte34(value); }
-bool CC_THISCALL S4R_CFogging_SectorRowsDone(CFogging *self) { return self->SectorRowsDone(); }
+uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(CFogging *self, int index) { auto result = self->CFogging::CellLevelsPrimary(index); S4R_NO_TAIL_JUMP(); return result; }
+uint32_t CC_THISCALL S4R_CFogging_CellLevelsSecondary(CFogging *self, int index) { auto result = self->CFogging::CellLevelsSecondary(index); S4R_NO_TAIL_JUMP(); return result; }
+uint32_t CC_THISCALL S4R_CFogging_GridPrimary(CFogging *self, int index) { auto result = self->CFogging::GridPrimary(index); S4R_NO_TAIL_JUMP(); return result; }
+uint32_t CC_THISCALL S4R_CFogging_GridSecondary(CFogging *self, int index) { auto result = self->CFogging::GridSecondary(index); S4R_NO_TAIL_JUMP(); return result; }
+bool CC_THISCALL S4R_CFogging_IsLifted(CFogging *self) { auto result = self->CFogging::IsLifted(); S4R_NO_TAIL_JUMP(); return result; }
+void CC_THISCALL S4R_CFogging_SetLifted(CFogging *self, uint32_t lift) { self->CFogging::SetLifted(static_cast<game::map::CFogging::FogLift>(lift)); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CFogging_SetFlag4D(CFogging *self, uint32_t value) { self->CFogging::SetFlag4D(value); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CFogging_CommitFlag4D(CFogging *self) { self->CFogging::CommitFlag4D(); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CFogging_SetByte34(CFogging *self, uint32_t value) { self->CFogging::SetByte34(value); S4R_NO_TAIL_JUMP(); }
+bool CC_THISCALL S4R_CFogging_SectorRowsDone(CFogging *self) { auto result = self->CFogging::SectorRowsDone(); S4R_NO_TAIL_JUMP(); return result; }
 /* 0x51b6c0 (ret 0x10). The owner test and the list link follow the disassembly:
    - bit = (1 << level) >> 1 (the shift count is the low five bits of level), tested against the owner table entry of
      the local player (0x807700 + 4 * g_localPlayer); no match leaves the list as it is.
@@ -512,7 +512,8 @@ void CFogging::AddRevealRecord(uint32_t x, uint32_t y, uint32_t untilTick, uint3
 
 void CC_THISCALL S4R_CFogging_AddRevealRecord(CFogging *self, uint32_t x, uint32_t y, uint32_t untilTick, uint32_t level)
 {
-    self->AddRevealRecord(x, y, untilTick, level);
+    self->CFogging::AddRevealRecord(x, y, untilTick, level);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* the save stream (io::stream::CMemStream): its members dispatch through the stream's vtable slots */
@@ -526,7 +527,7 @@ void CC_THISCALL S4R_CFogging_AddRevealRecord(CFogging *self, uint32_t x, uint32
 /* 0x51b750 (vfunc 0, stdcall: this, stream). The order of the reads is the original's: the grid bytes first, then the
    list is emptied, the flags are cleared, the tag (0x6eabcb05..07), the records for tags 6 and 7, the flags for tag 7
    and the end dword 0x6eabcbff for tag 7. */
-void CFogging::ReadState(void *stream)
+void CC_STDCALL CFogging::ReadState(void *stream)
 {
     const uint32_t n = (uint32_t)((::game::map::Landscape::Get().Size()) * (::game::map::Landscape::Get().Size()));
     uint8_t *buf = util::NewBytes<uint8_t>(n);
@@ -595,7 +596,7 @@ void CFogging::ReadState(void *stream)
 
 /* 0x51b8d0 (vfunc 4, stdcall: this, stream): the mirror of ReadState. The original's record is 16 bytes: three dwords,
    then the level as one byte; the other three bytes of that dword were the stack's (unset) bytes, and are written as 0. */
-void CFogging::WriteState(void *stream)
+void CC_STDCALL CFogging::WriteState(void *stream)
 {
     const uint32_t n = (uint32_t)((::game::map::Landscape::Get().Size()) * (::game::map::Landscape::Get().Size()));
     uint8_t *buf = util::NewBytes<uint8_t>(n);
@@ -622,14 +623,18 @@ void CFogging::WriteState(void *stream)
     STREAM_WRITE_DWORD_6(stream, 0x6EABCBFFu);
 }
 
-void CC_STDCALL S4R_CFogging_ReadState(CFogging *self, void *stream) { self->ReadState(stream); }
-void CC_STDCALL S4R_CFogging_WriteState(CFogging *self, void *stream) { self->WriteState(stream); }
+void CC_STDCALL S4R_CFogging_ReadState(CFogging *self, void *stream) { self->CFogging::ReadState(stream); S4R_NO_TAIL_JUMP(); }
+void CC_STDCALL S4R_CFogging_WriteState(CFogging *self, void *stream) { self->CFogging::WriteState(stream); S4R_NO_TAIL_JUMP(); }
 
-/* 0x51a2a0 (thiscall, no arguments, returns this). The original pushes ecx and reads the byte at [esp+3], which is the
-   high byte of the object's address (the value the constructor stores at +0x40; 0 for the static object at 0x81fe48). */
-CFogging *CFogging::Construct()
+/* 0x51a2a0 (thiscall, no arguments, returns this): the constructor. The original stores the high byte of the object's
+   address at +0x40 (0 for the static object at 0x81fe48). Placement new at the storage; the vptr is the compiler's. */
+CFogging *CFogging::Construct(void *storage)
 {
-    vtable = (void *)0x005F7E40u;
+    return new (storage) CFogging();
+}
+
+CFogging::CFogging()
+{
     byte40 = (uint8_t)((reinterpret_cast<uintptr_t>(this) >> 24) & 0xFF);
 
     FogRevealNode *head = util::NewBytes<FogRevealNode>(sizeof(FogRevealNode));
@@ -657,12 +662,10 @@ CFogging *CFogging::Construct()
     unknownFlag4D = 0;
     unknownFlag4E = 0;
 
-    vtable = (void *)0x005F7DECu;
-    return this;
 }
 
-/* 0x51a250 (thiscall, ret 0): the destructor body. Each record is unlinked and freed, then the list head. */
-void CFogging::Destruct()
+/* 0x51a250 (thiscall, ret 0): the destructor (non-virtual: the vtable has no destructor slot). Each record is unlinked and freed, then the list head. */
+CFogging::~CFogging()
 {
     FogRevealNode *head = revealList;
     if (head != NULL) {
@@ -682,8 +685,8 @@ void CFogging::Destruct()
 }
 
 void CC_STDCALL S4R_CFogging_SliceRows(int index, int count, int *start, int *end) { SliceRows(index, count, start, end); }
-CFogging *CC_THISCALL S4R_CFogging_ctor(CFogging *self) { return self->Construct(); }
-void CC_THISCALL S4R_CFogging_Destruct(CFogging *self) { self->Destruct(); }
+CFogging *CC_THISCALL S4R_CFogging_ctor(CFogging *self) { return CFogging::Construct(self); }
+void CC_THISCALL S4R_CFogging_Destruct(CFogging *self) { self->~CFogging(); }
 
 /* 0x51a6e0 (ret 8). The table is read from memory: count word at 0x66E5D6, entries of four bytes at 0x66E6F0
    (dx, dy, level). Each cell is lowered to the entry's level only when its primary level is higher. */
@@ -1029,22 +1032,22 @@ void CFogging::Update()
     SetByte34(0);
 }
 
-void CC_THISCALL S4R_CFogging_AttachGrid(CFogging *self, FogCell *grid, uint8_t *levels) { self->AttachGrid(grid, levels); }
+void CC_THISCALL S4R_CFogging_AttachGrid(CFogging *self, FogCell *grid, uint8_t *levels) { self->CFogging::AttachGrid(grid, levels); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CFogging_RefreshRows(CFogging *self, int startRow, int endRow) { self->RefreshRows(startRow, endRow); }
-void CC_THISCALL S4R_CFogging_SwitchMode(CFogging *self) { self->SwitchMode(); }
+void CC_THISCALL S4R_CFogging_SwitchMode(CFogging *self) { self->CFogging::SwitchMode(); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CFogging_SweepSectors(CFogging *self) { self->SweepSectors(); }
 bool CC_THISCALL S4R_CFogging_ScanSector(CFogging *self, int col, int row) { return self->ScanSector(col, row); }
 void CC_THISCALL S4R_CFogging_ClearSecondaryRows(CFogging *self, int startRow, int endRow) { self->ClearSecondaryRows(startRow, endRow); }
 void CC_THISCALL S4R_CFogging_ClearSectorLevels(CFogging *self) { self->ClearSectorLevels(); }
 void CC_THISCALL S4R_CFogging_CopyLevelRows(CFogging *self, int start, int end) { self->CopyLevelRows(start, end); }
 void CC_THISCALL S4R_CFogging_CopyLevelsToGrid(CFogging *self) { self->CopyLevelsToGrid(); }
-void CC_THISCALL S4R_CFogging_Update(CFogging *self) { self->Update(); }
+void CC_THISCALL S4R_CFogging_Update(CFogging *self) { self->CFogging::Update(); S4R_NO_TAIL_JUMP(); }
 
 void CC_THISCALL S4R_CFogging_ObjectSightPass(CFogging *self, int arg) { self->ObjectSightPass(arg); }
 void CC_THISCALL S4R_CFogging_SightRing(CFogging *self, int x, int y, uint32_t ring) { self->SightRing(x, y, ring); }
 void CC_THISCALL S4R_CFogging_Spread(CFogging *self, int x, int y) { self->Spread(x, y); }
-void CC_THISCALL S4R_CFogging_Stamp(CFogging *self, int x, int y, uint32_t level) { self->Stamp(x, y, level); }
+void CC_THISCALL S4R_CFogging_Stamp(CFogging *self, int x, int y, uint32_t level) { self->CFogging::Stamp(x, y, level); S4R_NO_TAIL_JUMP(); }
 
-void CC_THISCALL S4R_CFogging_Reset(CFogging *self) { self->Reset(); }
-void CC_THISCALL S4R_CFogging_FillLevels(CFogging *self, int arg) { self->FillLevels(arg); }
-bool CC_THISCALL S4R_CFogging_IsCellVisible(CFogging *self, int x, int y) { return self->IsCellVisible(x, y); }
+void CC_THISCALL S4R_CFogging_Reset(CFogging *self) { self->CFogging::Reset(); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CFogging_FillLevels(CFogging *self, int arg) { self->CFogging::FillLevels(arg); S4R_NO_TAIL_JUMP(); }
+bool CC_THISCALL S4R_CFogging_IsCellVisible(CFogging *self, int x, int y) { auto result = self->CFogging::IsCellVisible(x, y); S4R_NO_TAIL_JUMP(); return result; }

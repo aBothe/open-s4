@@ -192,9 +192,7 @@ int32_t AddCounter4C(void *obj, uint32_t add)
 /* the view object at 0x66063C (CFogging): its virtual slot 8 (+0x20) with (x, y); the bool is in al (callee cleans) */
 bool FogCellTest(int32_t x, int32_t y)
 {
-    void *fog = static_cast<void *>(game::map::CFogging::Current());
-    void **vtbl = *reinterpret_cast<void ***>(fog);
-    return ((bool (CC_THISCALL *)(void *, int32_t, int32_t))(uintptr_t)vtbl[8])(fog, x, y);
+    return game::map::CFogging::Current()->IsCellVisible(x, y);
 }
 
 /* the game's random generator: the CRandom at +0x4C of the CStateGame object at 0xA32A04 (the same as CMushroom) */

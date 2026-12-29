@@ -341,7 +341,7 @@ void CC_CDECL S4R_LuaCommand_483D30(void)
 
     game::map::CFogging *const dialog = game::map::CFogging::Current();
     const uint32_t flag = ((uint32_t)enabled & ~0xFFu) | (enabled != 0 ? 1u : 0u);
-    ((ObjectSlot13Fn)VirtualAt(dialog, SLOT_13))(dialog, (int)flag);
+    dialog->SetByte34(flag);
 }
 
 /* 0x4826D0 (cdecl; ret 0): five arguments (player..y). When player - 1 is below the count at 0x7D207C, spell is 0..7, and x and y

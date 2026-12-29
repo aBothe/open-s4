@@ -142,7 +142,7 @@ void CC_CDECL ReloadBuildingInfo() { S4R_LoadBuildingInfoOnce_420B10(&S4R_Buildi
 void CC_CDECL ResetFogging()
 {
     game::map::CFogging *const fogging = game::map::CFogging::Current();
-    reinterpret_cast<void(CC_THISCALL *)(void *)>(VFUNC(fogging, 12))(fogging);
+    fogging->CommitFlag4D();
 }
 void CC_CDECL EnableAllControls() { S4R_CTutorial_ClearStateTables(); }                      /* 0x486F70 */
 void CC_CDECL DeleteWorldCursor() { S4R_CTutorial_ReleaseHandle(&CTutorial::Instance()); } /* 0x487310 */

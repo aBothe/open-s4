@@ -540,7 +540,7 @@ int CSoundManager::CalcVolume(int a, int b, int c)
 /* 0x4F4B20: volume (0..127) and pan (0 left .. 127 right) of a sound at map position x, y */
 void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
 {
-    if (!game::map::CFogging::Current()->CallIsCellVisible(x, y)) {
+    if (!game::map::CFogging::Current()->IsCellVisible(x, y)) {
         *volume = 0;
         *pan    = 0x7F;
         return;

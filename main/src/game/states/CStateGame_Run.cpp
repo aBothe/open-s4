@@ -36,6 +36,7 @@
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/statistics/CStatistic.hpp"
+#include "game/statistics/StatisticSnapshot.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateAOSplash.hpp"
@@ -225,9 +226,10 @@ void CStateGame::OnGameEnd()
     /* keep the statistics of this game */
     CEndStatistic::Instance().MarkGameEnd();
     {
-        ::game::statistics::CStatistic copy;
-        copy.vtable = (const void *)0x005D7D1Cu;
-        memcpy(copy.players, reinterpret_cast<const char *>(&::game::statistics::CStatistic::Instance()) + 4, sizeof copy.players + sizeof copy.tail);
+        /* the copy of the statistics without the vptr (the players and the tail; Store reads nothing else) */
+        ::game::statistics::StatisticSnapshot copy;
+        memcpy(copy.bytes + sizeof(void *), reinterpret_cast<const char *>(&::game::statistics::CStatistic::Instance()) + sizeof(void *),
+               sizeof(::game::statistics::CStatistic) - sizeof(void *));
         CEndStatistic::Instance().Store(copy);
     }
     if (!CGameType::Current()->IsType4())

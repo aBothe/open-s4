@@ -94,14 +94,10 @@ static void Trace(const char *format)
 /* The view follows an object (id at 0xA18262, its +4 at 0xA18264) while it is valid and on a visible
    cell, moving with it from cell to cell; otherwise it stays on the cell at 0xA1826C / 0xA18270.
    A cell (x, y) is at view position X = (x - y/2) * W - 87 - W/24 * 40, Y = y * W/2 - W/24 * 10 - 95
-   (W = 0x66177C) minus the render height of the cell. The x87 code is written out as the original's,
-   instruction by instruction (fsubp st(1) / st(2) as bytes, since assemblers disagree on their AT&T
-   names), so that the rounding is the same. */
+   (W = 0x66177C) minus the render height of the cell. The original computes this in x87 code (listings below); the
+   values are only drawn, so this is plain C++: at a higher x87 precision than double a view position of the original
+   could differ by a pixel. */
 #define RTDynamicCast msvc6::RTDynamicCast
-
-#define X87_FSUBP_ST1 ".byte 0xDE, 0xE9\n\t" /* fsubp st(1), st: st(1) = st(1) - st(0), pop */
-#define X87_FSUBP_ST2 ".byte 0xDE, 0xEA\n\t" /* fsubp st(2), st */
-#define X87_CLOBBERS  "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
 
 // Origin (inferred): compiler-generated from ordinary C++ (MSVC-style codegen: 2 _ftol calls for the float->int casts, x87 ops fmul/fild/fld/fsubp)
 // Float->int: _ftol truncation (call 0x5B043E, 2x)
@@ -149,71 +145,18 @@ static void Trace(const char *format)
 //  004E4F26  pop ebx
 //  004E4F27  add esp, 0x14
 //  004E4F2A  ret
-/* the view position of a cell without height (0x4E4F9F, 0x4E4F2B, 0x4E4E90) */
-static void CellToView(const int *x, const int *y, int *vx, int *vy)
+/* the view position of a cell minus its render height (0x4E4CC2, 0x4E4DA7, 0x4E4E90) */
+static void CellToView(int x, int y, int height, int &viewX, int &viewY)
 {
-    __asm__ volatile("fildl  %[scale]\n\t"
-                     "fildl  %[y]\n\t"
-                     "fld    %%st(1)\n\t"
-                     "fmull  0x5DC460\n\t"
-                     "fld    %%st(2)\n\t"
-                     "fmull  0x5C5D18\n\t"
-                     "fmul   %%st(2), %%st\n\t"
-                     "fld    %%st(1)\n\t"
-                     "fmull  0x5DC458\n\t" X87_FSUBP_ST1
-                     "fsubl  0x5DC450\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[vy]\n\t"
-                     "fildl  %[x]\n\t"
-                     "fxch   %%st(2)\n\t"
-                     "fmull  0x5C5D18\n\t" X87_FSUBP_ST2
-                     "fxch   %%st(1)\n\t"
-                     "fmul   %%st(2), %%st\n\t"
-                     "fsubl  0x5DC440\n\t"
-                     "fxch   %%st(1)\n\t"
-                     "fmull  0x5DC448\n\t" X87_FSUBP_ST1
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[vx]\n\t"
-                     "fstp   %%st(0)\n\t"
-                     : [vx] "=m"(*vx), [vy] "=m"(*vy)
-                     : [x] "m"(*x), [y] "m"(*y), [scale] "m" (::game::CameraView::triangleSize), [ftol] "m"(kFtol)
-                     : X87_CLOBBERS);
+    const double width = ::game::CameraView::triangleSize;
+    const double scale = width * (1.0 / 24.0);
+    viewX = static_cast<int>((x - y * 0.5) * width - 87.0 - scale * 40.0);
+    viewY = static_cast<int>(y * width * 0.5 - scale * 10.0 - 95.0 - height);
 }
 
 // Origin (inferred): compiler-generated from ordinary C++ (MSVC-style codegen: 2 _ftol calls for the float->int casts, x87 ops fmul/fild/fld/fsubp)
 // Float->int: _ftol truncation (call 0x5B043E, 2x)
 // Original 0x004E4CC2-0x004E4DA1 (68 insns, too long to list; end from ret + padding)
-/* the followed object's cell minus its render height h (0x4E4CC2) */
-static void ObjectCellToView(const int *x, const int *y, const int *h, int *vx, int *vy)
-{
-    __asm__ volatile("fildl  %[scale]\n\t"
-                     "fildl  %[y]\n\t"
-                     "fld    %%st(1)\n\t"
-                     "fmull  0x5DC460\n\t"
-                     "fld    %%st(2)\n\t"
-                     "fmull  0x5C5D18\n\t"
-                     "fmul   %%st(2), %%st\n\t"
-                     "fld    %%st(1)\n\t"
-                     "fmull  0x5DC458\n\t" X87_FSUBP_ST1
-                     "fisubl %[h]\n\t"
-                     "fsubl  0x5DC450\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[vy]\n\t"
-                     "fildl  %[x]\n\t"
-                     "fxch   %%st(2)\n\t"
-                     "fmull  0x5C5D18\n\t" X87_FSUBP_ST2
-                     "fxch   %%st(1)\n\t"
-                     "fmul   %%st(2), %%st\n\t"
-                     "fxch   %%st(1)\n\t"
-                     "fmull  0x5DC448\n\t" X87_FSUBP_ST1
-                     "fsubl  0x5DC440\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[vx]\n\t"
-                     "fstp   %%st(0)\n\t"
-                     : [vx] "=m"(*vx), [vy] "=m"(*vy)
-                     : [x] "m"(*x), [y] "m"(*y), [scale] "m" (::game::CameraView::triangleSize), [h] "m"(*h), [ftol] "m"(kFtol)
-                     : X87_CLOBBERS);
-}
 
 // Origin (inferred): compiler-generated from ordinary C++ (MSVC-style codegen: 2 _ftol calls for the float->int casts, x87 ops fmul/fild/fld/fsubp)
 // Float->int: _ftol truncation (call 0x5B043E, 2x)
@@ -249,36 +192,6 @@ static void ObjectCellToView(const int *x, const int *y, const int *h, int *vx, 
 //  004E4E0D  mov ebp, dword ptr [esp + 0x18]
 //  004E4E11  cdq
 //  004E4E12  fstp st(0)
-/* the cell the object moves to, minus its render height h (0x4E4DA7); the terms in another order */
-static void TargetCellToView(const int *x, const int *y, const int *h, int *vx, int *vy)
-{
-    __asm__ volatile("fildl  %[y]\n\t"
-                     "fildl  %[scale]\n\t"
-                     "fld    %%st(0)\n\t"
-                     "fmull  0x5DC460\n\t"
-                     "fildl  %[x]\n\t"
-                     "fld    %%st(3)\n\t"
-                     "fmull  0x5C5D18\n\t" X87_FSUBP_ST1
-                     "fmul   %%st(2), %%st\n\t"
-                     "fsubl  0x5DC440\n\t"
-                     "fld    %%st(1)\n\t"
-                     "fmull  0x5DC448\n\t" X87_FSUBP_ST1
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[vx]\n\t"
-                     "fxch   %%st(1)\n\t"
-                     "fmull  0x5C5D18\n\t"
-                     "fmul   %%st(2), %%st\n\t"
-                     "fxch   %%st(1)\n\t"
-                     "fmull  0x5DC458\n\t" X87_FSUBP_ST1
-                     "fsubl  0x5DC450\n\t"
-                     "fisubl %[h]\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[vy]\n\t"
-                     "fstp   %%st(0)\n\t"
-                     : [vx] "=m"(*vx), [vy] "=m"(*vy)
-                     : [x] "m"(*x), [y] "m"(*y), [scale] "m" (::game::CameraView::triangleSize), [h] "m"(*h), [ftol] "m"(kFtol)
-                     : X87_CLOBBERS);
-}
 
 // Origin (inferred): compiler-generated from ordinary C++ (MSVC-style codegen: 4 _ftol calls for the float->int casts, x87 ops fmul/fild/fstp)
 // Float->int: _ftol truncation (call 0x5B043E, 4x)
@@ -328,25 +241,8 @@ static void TargetCellToView(const int *x, const int *y, const int *h, int *vx, 
 //  004E4E8B  pop ebx
 //  004E4E8C  add esp, 0x14
 //  004E4E8F  ret
-/* (int)(d * (1/255.0) * progress) for both distances (0x4E4E14) */
-static void StepTowards(const int *progress, const int *dx, const int *dy, int *sx, int *sy)
-{
-    __asm__ volatile("fildl  %[p]\n\t"
-                     "fildl  %[dx]\n\t"
-                     "fmull  0x5DC438\n\t"
-                     "fmul   %%st(1), %%st\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[sx]\n\t"
-                     "fildl  %[dy]\n\t"
-                     "fmull  0x5DC438\n\t"
-                     "fmul   %%st(1), %%st\n\t"
-                     "calll  *%[ftol]\n\t"
-                     "movl   %%eax, %[sy]\n\t"
-                     "fstp   %%st(0)\n\t"
-                     : [sx] "=m"(*sx), [sy] "=m"(*sy)
-                     : [p] "m"(*progress), [dx] "m"(*dx), [dy] "m"(*dy), [ftol] "m"(kFtol)
-                     : X87_CLOBBERS);
-}
+/* the share of a distance that the remaining step (progress, 0-255) covers (0x4E4E14) */
+static int StepShare(int distance, int progress) { return static_cast<int>(distance * (1.0 / 255.0) * progress); }
 
 static int RenderHeightAt(int x, int y)
 {
@@ -357,7 +253,7 @@ static int RenderHeightAt(int x, int y)
 static void ViewOnStoredCell()
 {
     int vx, vy;
-    CellToView(&game::CCameraFollow::ViewCellX(), &game::CCameraFollow::ViewCellY(), &vx, &vy);
+    CellToView(game::CCameraFollow::ViewCellX(), game::CCameraFollow::ViewCellY(), 0, vx, vy);
     engine::IGfxEngine::Current()->SetCameraViewPosition(vx, vy);
 }
 
@@ -378,7 +274,7 @@ void CC_CDECL S4R_UpdateCamera()
         const int x = pos.X(), y = pos.Y();
         const int height = RenderHeightAt(x, y) + game::cheats::PlayerManacopters::SpriteLift(*obj);
         int viewX = 0, viewY = 0;
-        ObjectCellToView(&x, &y, &height, &viewX, &viewY);
+        CellToView(x, y, height, viewX, viewY);
         engine::IGfxEngine::Current()->SetCameraViewPosition(viewX, viewY);
         return;
     }
@@ -393,7 +289,7 @@ void CC_CDECL S4R_UpdateCamera()
     game::CCameraFollow::ViewCellX() = obj->pos.X();
     game::CCameraFollow::ViewCellY() = obj->pos.Y();
     pos          = obj->pos;
-    if (!::game::map::CFogging::Current()->CallIsCellVisible(pos.X(), pos.Y())) {
+    if (!::game::map::CFogging::Current()->IsCellVisible(pos.X(), pos.Y())) {
         /* the cell is not visible: stop following */
         game::CCameraFollow::ViewCellX() = obj->pos.X();
         game::CCameraFollow::ViewCellY() = obj->pos.Y();
@@ -407,7 +303,7 @@ void CC_CDECL S4R_UpdateCamera()
     if (moving) {
         pos   = obj->pos;
         int x = pos.X(), y = pos.Y();
-        ObjectCellToView(&x, &y, &h, &vx, &vy);
+        CellToView(x, y, h, vx, vy);
         int progress = moving->stepRemaining; /* of the step to the next cell, 0-255 */
         if (progress) {
             switch (moving->heading) { /* the cell the step started from: one step against the heading */
@@ -420,12 +316,11 @@ void CC_CDECL S4R_UpdateCamera()
             }
             int h2 = RenderHeightAt(x, y);
             int tx, ty;
-            TargetCellToView(&x, &y, &h2, &tx, &ty);
+            CellToView(x, y, h2, tx, ty);
             int dx = vx - tx, dy = vy - ty;
             dx = dx < 0 ? -dx : dx;
             dy = dy < 0 ? -dy : dy;
-            int sx, sy;
-            StepTowards(&progress, &dx, &dy, &sx, &sy);
+            const int sx = StepShare(dx, progress), sy = StepShare(dy, progress);
             vx = vx > tx ? vx - sx : vx + sx;
             vy = vy > ty ? vy - sy : vy + sy;
         }
@@ -463,14 +358,8 @@ void CC_CDECL S4R_UpdateCamera()
 //  004CAFE3  ret
 bool CC_CDECL S4R_CheckPlayTimeReminder()
 {
-    long long tick = static_cast<unsigned>(game::CGameClock::Instance().GetTick());
-    unsigned  sec;
-    __asm__ volatile("fildll %[t]\n\t"
-                     "fmuls  0x5D6548\n\t" /* 0.071f: seconds per tick */
-                     "calll  *%[ftol]\n\t"
-                     : "=a"(sec)
-                     : [t] "m"(tick), [ftol] "m"(kFtol)
-                     : "edx", "ecx", "st", "memory");
+    /* 0.071f: seconds per tick */
+    const unsigned sec = static_cast<unsigned>(static_cast<double>(static_cast<unsigned>(game::CGameClock::Instance().GetTick())) * 0.071f);
     if (game::CPlayTimeReminder::LastReminder() + 1800 < sec) {
         game::CPlayTimeReminder::LastReminder() = sec;
         CTextMsgHandler::ShowPlayerMessage(0x1BD, ::game::CPlayerManager::LocalPlayer());
@@ -524,11 +413,13 @@ static void TraceSeed()
         sumLevel = sumLevel * 31 + level[i];
         sumWord  = sumWord * 31 + word[i];
     }
+    /* the vptr differs from build to build: the original's value is hashed in its place, so that traces stay comparable */
+    static const uint8_t kOriginalVtableBytes[4] = {0x1C, 0x7D, 0x5D, 0x00};
     /* the statistics object (0x9A70 bytes) and the player colours */
     unsigned       sumStat = 0;
     const uint8_t *stat    = (const uint8_t *)&CStatistic::Instance();
     for (unsigned i = 0; i < 0x9A70; i++)
-        sumStat = sumStat * 31 + stat[i];
+        sumStat = sumStat * 31 + (i < 4 ? kOriginalVtableBytes[i] : stat[i]);
     for (unsigned i = 0; i < 8 * 3; i++)
         sumStat = sumStat * 31 + ((const unsigned *)&::game::MiniMapPaletteState::Instance().playerColours[1])[i];
     S4R_Log("tick %u: seed %08X counter %u levels %08X words %08X stat %08X", tick, CGameType::Current()->random.seed, CGameType::Current()->random.counter, sumLevel,
@@ -603,9 +494,7 @@ bool CC_CDECL S4R_GameRun_Exit()
     util::CTraceRing::Evaluation().Stop();
 
     {
-        void *fogging = game::map::CFogging::Current();
-        void **vtable = *reinterpret_cast<void ***>(fogging);
-        ((void (CC_THISCALL *)(void *))vtable[3])(fogging);
+        game::map::CFogging::Current()->Reset();
     }
     ::engine::IGfxEngine::Current()->SetObjectLayerAccess(nullptr, nullptr, nullptr);
     {

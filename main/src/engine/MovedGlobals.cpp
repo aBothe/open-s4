@@ -31,6 +31,8 @@ static const struct {
     {0x0066177Cu, 4, "CameraView::triangleSize"},
     {0x00A340E4u, 4, "lua_state"},
     {0x0072C344u, 1, "CDarkTempleRole tables flag"},
+    {0x0072C2E4u, 67, "DarkTempleTables::indexByKey"},
+    {0x0072C32Cu, 24, "DarkTempleTables::entries"},
     {0x00653E60u, 4, "CStateSlideshow::Surface"},
     {0x0065D830u, 4, "CSoundManager::MusicHandle"},
     {0x00661518u, 4, "CStateLobbyGameSettings::SelectedSlot"},

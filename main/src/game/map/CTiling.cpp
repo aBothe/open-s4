@@ -304,7 +304,7 @@ void game::map::CTiling::ResetTables()
         return;
     IsActive() = 0;
     game::map::CFogging *const fog = game::map::CFogging::Current();
-    fog->CallReset();
+    fog->Reset();
     game::movement::ship::CShipRegistry::CleanUp();
     TileIdGrid(0) = nullptr;
     TileIdGrid(1) = nullptr;
@@ -336,7 +336,7 @@ void game::map::CTiling::Init(int32_t width, void *cells, void *flags, void *tab
     }
     SetBorderFlags();
     game::map::CFogging *const fog = game::map::CFogging::Current();
-    fog->CallAttachGrid(cells, extra);
+    fog->AttachGrid(static_cast<game::map::FogCell *>(cells), static_cast<uint8_t *>(extra));
     game::movement::ship::CShipRegistry::Begin(static_cast<uint16_t *>(table128));
     BuildBlocks();
     BuildTileNeighbourLists();
@@ -359,7 +359,7 @@ void game::map::CTiling::Tick()
     if (IsActive() != 0)
         CompactWordPool(0x10);
     game::map::CFogging *const fog = game::map::CFogging::Current();
-    fog->CallSwitchMode();
+    fog->SwitchMode();
 }
 
 void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self)
@@ -1671,7 +1671,7 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
         TileIdGrid(0)[cell] = static_cast<uint16_t>(owner);
         UpdateEdgeFlagsAround(x, y);
         game::map::CFogging *const fog = game::map::CFogging::Current();
-        fog->CallStamp(x, y, owner);
+        fog->Stamp(x, y, owner);
         return;
     }
 
@@ -1735,7 +1735,7 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
     UpdateEdgeFlagsAround(x, y);
     FillEnclosedArea(x, y);
     game::map::CFogging *const fog = game::map::CFogging::Current();
-    fog->CallStamp(x, y, owner);
+    fog->Stamp(x, y, owner);
 }
 
 void CC_THISCALL S4R_CTiling_ChangeCellOwner(game::map::CTiling *self, int32_t x, int32_t y, uint32_t owner)
@@ -3159,7 +3159,7 @@ void game::map::CTiling::FillEnclosedArea(int32_t x, int32_t y)
                     if (excluded(at) && deepKind(at) && tileKind(at) != kind) {
                         TileIdGrid(0)[at] = static_cast<uint16_t>(kind);
                         CFogging *const fog = CFogging::Current();
-                        fog->CallStamp(cx, cy, kind);
+                        fog->Stamp(cx, cy, kind);
                         for (int32_t k = 0; k < 6; ++k) {
                             ring[tail] = packed + DeltaAt(static_cast<uint32_t>(k));
                             tail = (tail + 1) & 0xFFFu;

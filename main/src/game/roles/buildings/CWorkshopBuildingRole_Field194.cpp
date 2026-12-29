@@ -2,6 +2,10 @@
    other kindShares helpers (0x4435D0, 0x443400) are in CWorkshopBuildingRole.cpp. */
 #include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 
+namespace {
+#include "CWorkshopBuildingRole_Field194.inc"
+}
+
 namespace game {
 namespace roles {
 namespace buildings {
@@ -11,7 +15,7 @@ namespace buildings {
 bool CWorkshopBuildingRole::IsKindSetInField194(int32_t kind)
 {
     for (int32_t index = 0; index < 5; ++index) {
-        if (reinterpret_cast<const uint32_t *>(0x00629460u)[index] == static_cast<uint32_t>(kind) && kindShares[index] != 0)
+        if (kField194Kinds[index] == static_cast<uint32_t>(kind) && kindShares[index] != 0)
             return true;
     }
     return false;

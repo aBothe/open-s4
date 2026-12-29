@@ -51,7 +51,6 @@ void TileWalkQueue::Push(uint32_t a, uint32_t b)
    come from 0x5F91B4, the six cell offsets from 0x86AD48 (set from W at run time). */
 uint32_t TileWalkQueue::FloodFill(TileIdSet *set, uint32_t tid, uint32_t pos)
 {
-    const uint32_t kMarkOffsetsAddr = 0x005F91B4u;
     constexpr uint32_t kRingSize = 0x100u;
     constexpr uint32_t kSetMinId = 10u;
     constexpr uint32_t kSetIdSpan = 0x7FF4u;
@@ -79,7 +78,7 @@ uint32_t TileWalkQueue::FloodFill(TileIdSet *set, uint32_t tid, uint32_t pos)
     ring[0] = start;
     marks[start] = mark;
 
-    const int32_t *markOffsets = reinterpret_cast<const int32_t *>(kMarkOffsetsAddr);
+    const int32_t *markOffsets = CTiling::kWalkDeltas;
 
     while (head != tail)
     {

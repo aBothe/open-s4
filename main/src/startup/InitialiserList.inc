@@ -281,7 +281,7 @@ static void CC_CDECL Destroy_0049FD40()
 
 static void CC_CDECL Destroy_004A4070()
 {
-    startup::CallThis(S4R_CEndStatistic_Destruct, reinterpret_cast<uintptr_t>(&game::CEndStatistic::s_instance));
+    startup::CallThis(S4R_CEndStatistic_Destruct, reinterpret_cast<uintptr_t>(&game::CEndStatistic::Instance()));
 }
 
 static void CC_CDECL Destroy_004A9680()
@@ -541,7 +541,7 @@ static void CC_CDECL Destroy_004B4390()
 
 static void CC_CDECL Destroy_004BA950()
 {
-    startup::CallThis(S4R_CStatisticArchive_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::statistics::CStatisticArchive::s_instance));
+    startup::CallThis(S4R_CStatisticArchive_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::statistics::CStatisticArchive::Instance()));
 }
 
 static void CC_CDECL Destroy_004BCD70()
@@ -1399,7 +1399,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x00789960u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x00789C39u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00789C38u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CEndStatistic_Construct, reinterpret_cast<uintptr_t>(&game::CEndStatistic::s_instance));
+    startup::CallThis(S4R_CEndStatistic_Construct, reinterpret_cast<uintptr_t>(&game::CEndStatistic::Instance()));
     msvc6::AtExit(Destroy_004A4070);
     startup::ConstructImported<0x007937CDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007937CCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
@@ -1713,12 +1713,12 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x00795928u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x00795931u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00795930u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CStatistic_Construct, reinterpret_cast<uintptr_t>(&game::statistics::CStatistic::s_instance));
+    startup::CallThis(S4R_CStatistic_Construct, reinterpret_cast<uintptr_t>(&game::statistics::CStatistic::Instance()));
     S4R_ConfigVarInit_163();
     S4R_ConfigVarInit_164();
     startup::ConstructImported<0x007B3F91u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B3F90u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CStatisticArchive_Init, reinterpret_cast<uintptr_t>(&game::statistics::CStatisticArchive::s_instance));
+    startup::CallThis(S4R_CStatisticArchive_Init, reinterpret_cast<uintptr_t>(&game::statistics::CStatisticArchive::Instance()));
     msvc6::AtExit(Destroy_004BA950);
     startup::ConstructImported<0x007B3F95u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B3F94u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ

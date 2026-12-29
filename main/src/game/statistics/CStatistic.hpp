@@ -8,17 +8,24 @@
 
 /* CStatistic.cpp */
 
-/* CStatistic (RTTI, vtable 0x5D7D1C): the statistics of the running game, one at 0x795938. 0x9A70 bytes:
-   the vtable, 0x269A dwords of values and one more dword. Its per-tick update (S4R_Statistic_*) is in game::statistics::CStatistic.cpp. */
+/* CStatistic (RTTI name CStatistic): the statistics of the running game, one at 0x795938 in the exe. 0x9A70 bytes:
+   the vptr, 0x269A dwords of values and one more dword. Its per-tick update (S4R_Statistic_*) is in game::statistics::CStatistic.cpp.
+   Virtual slots in this order: 0 Load and 1 Save (stdcall, the object as the first stack argument, which the savegame's
+   generic writer and reader call through the slots), 2 PlayerWordBC8 (thiscall). CEndStatistic derives from it. */
 namespace game::statistics {
 struct CStatistic {
-    static CStatistic &Instance() { return s_instance; }
-    static CStatistic s_instance; /* 0x795938 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    static CStatistic &Instance() { return *reinterpret_cast<CStatistic *>(s_storage); }
+    /* 0x795938 in the exe: the rebuild's own storage (engine/MovedGlobals.cpp), constructed by the start-up code through Construct() */
+    alignas(8) static uint8_t s_storage[0x9A70];
+    /* the constructor zeroes the values (Reset) */
+    CStatistic();
+    virtual void __attribute__((stdcall)) Load(void *stream); /* slot 0, 0x4B8D60: ret 8 */
+    virtual void __attribute__((stdcall)) Save(void *stream); /* slot 1, 0x4B8DE0: ret 8 */
     /* 0x7964F8: per player record a pair of dwords, the damage scale for the own team and (+4) for other teams; byteOffset is
        8 * slot or the player's record offset, as the callers compute it */
     static const uint32_t &DamageScaleAt(uint32_t byteOffset)
     {
-        return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(&s_instance) + 0xBC0 + byteOffset);
+        return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(s_storage) + 0xBC0 + byteOffset);
     }
     /* 1 once the start values are copied (CopyStartValues, 0x79F3C4). The snapshot step of the update uses the same byte. */
     static uint8_t &StartValuesCopiedFlag() { static uint8_t value{}; return value; }
@@ -30,12 +37,12 @@ struct CStatistic {
     static int32_t &ClampedSubtrahend() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_VikingWarmachineShotCost); }
     /* the divisor of the statistic (1000 when not positive) (0x79F3B0) */
     static int &StatDivisor() { return ::config::ConfigVariables::Value(::config::ConfigVariable::LOGIC_FightingStrengthDivisor); }
-    const void          *vtable;
     /* +0x04: the player records, players[p] at +4 + 0x1128 * p (players[0] unused); the layout is in StatisticPlayerRecord.hpp */
     StatisticPlayerRecord players[9];
     int32_t              tail;    /* +0x9A6C: kept apart from the values */
 
-    CStatistic *Construct(); /* 0x4b8d00 */
+    /* 0x4b8d00 (thiscall, no argument; ret 0; returns this): placement-new of the object at this, the start-up code's call */
+    CStatistic *Construct();
     void        Reset();     /* 0x4b8d20: all values 0 */
     /* 0x4B9630 (thiscall, two stack arguments: the player and the amount; ret 8): adds the amount to the dword at +0xA04 of the
        player's record (records are 0x1128 bytes apart). The field's name is not known: dummy name. */
@@ -132,7 +139,7 @@ struct CStatistic {
 
     /* 0x4B9BB0 (thiscall, one stack argument: the player; ret 4; virtual slot 2): the dword at +0xBC8 of the player's block
        (stride 0x1128). The name is a guess: the field's meaning is not known. */
-    uint32_t    PlayerWordBC8(uint32_t player);
+    virtual uint32_t PlayerWordBC8(uint32_t player);
 
     /* 0x4B9220 (thiscall, one stack argument: the player; ret 4): the dword at +0x220 of the player's block
        (stride 0x1128). The name is a guess: the field's meaning is not known. */
@@ -277,7 +284,13 @@ struct CStatistic {
        The name is a guess; the script getter at 0x486960 (S4R_LuaStatValueC) reads it. */
     static uint32_t CodedSlotWordTable(uint32_t player, uint32_t slot);
 };
+
+alignas(8) inline uint8_t CStatistic::s_storage[0x9A70];
 }
+
+/* the savegame stream functions, the bodies of vtable slots 0 and 1 (CStatistic.cpp; stdcall, object and stream, ret 8) */
+void CC_STDCALL S4R_CStatistic_Load(game::statistics::CStatistic *self, void *stream); /* 0x4B8D60 */
+void CC_STDCALL S4R_CStatistic_Save(game::statistics::CStatistic *self, void *stream);  /* 0x4B8DE0 */
 
 game::statistics::CStatistic *CC_THISCALL S4R_CStatistic_Construct(game::statistics::CStatistic *self);
 void CC_THISCALL S4R_CStatistic_CopyStartValues(game::statistics::CStatistic *self);

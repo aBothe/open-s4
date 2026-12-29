@@ -18,6 +18,7 @@
  * the same CRC-16 as the chunk records (S4R_RecordChecksum). The loader's file reads call the driver through 0x59DD00.
  */
 #include "s4.h"
+#include "PackedDecoderTables.hpp"
 #include "util/GameHeap.hpp"
 #include "io/PackedDecoder.hpp"
 #include "io/PackedEncoder.hpp"
@@ -30,8 +31,6 @@ namespace io {
 
 namespace {
 
-#define PK_FIRST_GROUPS  ((const uint32_t *)0x00667B60u)   /* 32 dwords: the 16 groups of the first table */
-#define PK_FIRST_SORTED  ((const uint32_t *)0x00667BE0u)   /* 137 dwords (274 words): the symbols of the first table */
 #define PK_LEN_BITS      ((const int32_t *)0x006675C8u)    /* 8-byte entries by symbol: extra bits (i32) +0 */
 #define PK_LEN_BASE      ((const int32_t *)0x006675CCu)    /* the same entries: base (i32) +4 */
 #define PK_DIST_BITS     ((const int32_t *)0x00667E48u)    /* 8-byte entries by slot: extra bits (i32) +0 */
@@ -88,10 +87,10 @@ void PackedDecoder::Construct()
     for (unsigned i = 0; i < 0x224 / 4; i++)
         ((uint32_t *)counts)[i] = 0;
     for (unsigned i = 0; i < 32; i++)
-        groups[i] = PK_FIRST_GROUPS[i];
+        groups[i] = ::io::kFirstGroups[i];
     sorted = util::NewBytes<uint16_t>(0x224);
     for (unsigned i = 0; i < 0x224 / 4; i++)
-        ((uint32_t *)sorted)[i] = PK_FIRST_SORTED[i];
+        ((uint32_t *)sorted)[i] = ::io::kFirstSorted[i];
 
     bits = 0;
     nbits = 0;

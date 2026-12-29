@@ -30,20 +30,8 @@
 #include "game/CPlayerManager.hpp"
 #include "io/stream/CMemStream.hpp"
 
-game::CEndStatistic game::CEndStatistic::s_instance;
+static_assert(sizeof(game::CEndStatistic) == sizeof game::CEndStatistic::s_storage, "CEndStatistic storage");
 
-#define STREAM_READ(stream, buf, count) \
-    (reinterpret_cast<io::stream::CMemStream *>(stream)->Read((buf), (count)))
-#define STREAM_READ_INDEX(stream, min, max) \
-    (reinterpret_cast<io::stream::CMemStream *>(stream)->ReadIndex((min), (max)))
-#define STREAM_READ_DWORD_EXPECT(stream, value) \
-    (reinterpret_cast<io::stream::CMemStream *>(stream)->ReadDwordExpect((value)))
-#define STREAM_WRITE(stream, buf, count) \
-    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteBytes((buf), (count)))
-#define STREAM_WRITE_DWORD(stream, value) \
-    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteDword((value)))
-#define STREAM_WRITE_TAG(stream, tag) \
-    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteTag((tag)))
 using game::CEndStatistic;
 using game::statistics::CStatistic;
 using game::CGameSettings;
@@ -100,18 +88,22 @@ msvc6::MsvcWString *CC_CDECL S4R_PlayerRecordName(msvc6::MsvcWString *out, int p
 /* CEndStatistic                                                             */
 /* ------------------------------------------------------------------------ */
 
-/* 0x4A4110. bug of the original kept: the string's allocator byte is copied from an uninitialised stack
-   slot (the value never matters; here it is 0) */
-CEndStatistic *CEndStatistic::Construct()
+/* the base CStatistic is constructed first (its values zeroed), then the name and the player names, then Clear. bug of the
+   original kept: the string's allocator byte is copied from an uninitialised stack slot (the value never matters; here it is 0) */
+CEndStatistic::CEndStatistic()
 {
-    game::statistics::CStatistic::Construct();
     mapName.allocator = 0;
     mapName.ptr       = NULL;
     mapName.len       = 0;
     mapName.res       = 0;
     S4R_EhVectorConstructorIterator(names, sizeof(msvc6::MsvcWString), 9, msvcp_wstring_ctor, msvcp_wstring_dtor);
-    vtable = (const void *)0x005D70BCu;
     Clear();
+}
+
+/* 0x4A4110 (thiscall, no argument; returns this): placement-new of the object at this (the start-up code's call) */
+CEndStatistic *CEndStatistic::Construct()
+{
+    ::new (static_cast<void *>(this)) CEndStatistic();
     return this;
 }
 
@@ -146,9 +138,9 @@ void CEndStatistic::Clear()
 void CEndStatistic::MarkGameEnd() { numPlayers = game::CPlayerManager::NumPlayers(); }
 
 /* 0x4A42A0 */
-void CEndStatistic::Store(game::statistics::CStatistic stats)
+void CEndStatistic::Store(game::statistics::StatisticSnapshot stats)
 {
-    game::statistics::CStatistic::Assign(&stats);
+    game::statistics::CStatistic::Assign(reinterpret_cast<game::statistics::CStatistic *>(&stats));
     numPlayers = game::CPlayerManager::NumPlayers();
     char *gameType = (char *)CGameType::Current();
     gameTime = *(int *)gameType;
@@ -177,7 +169,7 @@ CEndStatistic *CC_THISCALL S4R_CEndStatistic_Construct(CEndStatistic *self) { re
 void CC_THISCALL S4R_CEndStatistic_Destruct(CEndStatistic *self) { self->Destruct(); }
 void CC_THISCALL S4R_CEndStatistic_Clear(CEndStatistic *self) { self->Clear(); }
 void CC_THISCALL S4R_CEndStatistic_MarkGameEnd(CEndStatistic *self) { self->MarkGameEnd(); }
-void CC_THISCALL S4R_CEndStatistic_Store(CEndStatistic *self, game::statistics::CStatistic stats) { self->Store(stats); }
+void CC_THISCALL S4R_CEndStatistic_Store(CEndStatistic *self, game::statistics::StatisticSnapshot stats) { self->Store(stats); }
 const char *CC_THISCALL S4R_CEndStatistic_MapName(CEndStatistic *self) { return self->MapName(); }
 msvc6::MsvcWString *CC_THISCALL S4R_CEndStatistic_PlayerName(CEndStatistic *self, msvc6::MsvcWString *out, int player)
 {
@@ -191,45 +183,3 @@ uint8_t CC_THISCALL S4R_CEndStatistic_HasGameInfo(CEndStatistic *self) { return 
 int CC_THISCALL S4R_CEndStatistic_GameInfo(CEndStatistic *self) { return self->GameInfo(); }
 int CC_THISCALL S4R_CEndStatistic_GameTime(CEndStatistic *self) { return self->GameTime(); }
 
-/* The stream calls below use the slot layout of CMemStream (see CStatisticArchive.cpp): slot 0 reads bytes (stdcall:
- * stream, buf, count), slot 3 reads a dword that must equal the value (stdcall: stream, value), slot 4 writes bytes
- * (stdcall: stream, buf, count), slot 6 writes a dword (stdcall: stream, value). Slots 1 and 5 are used as the listing
- * calls them; their meaning is not named here. */
-
-/* 0x4B8D60 (CStatistic::Load, vtable slot 0 of CStatistic and CEndStatistic; stdcall, object and stream; ret 8). The
- * object is the first stack argument; ecx is not read. Listing: Reset (0x4B8D20); the tag 0x2D6EBB9B (slot 3); the version
- * is slot 1 (stream, 3, 4); the record size is 0x1124 when the version is 3, else slot 1 (stream, 0, 0x1128); nine reads
- * of the record size through slot 0 at this + 4 + 0x1128 * p; when the version is 4 or more, the tag 0x2D6EBBFB (slot 3). */
-void CC_STDCALL S4R_CStatistic_Load(CStatistic *self, void *stream)
-{
-    self->Reset();
-    STREAM_READ_DWORD_EXPECT(stream, 0x2D6EBB9Bu);
-    uint32_t version = STREAM_READ_INDEX(stream, 3, 4);
-    uint32_t recordSize;
-    if (version == 3)
-        recordSize = 0x1124;
-    else
-        recordSize = STREAM_READ_INDEX(stream, 0, 0x1128);
-    char *block = reinterpret_cast<char *>(self) + 4;
-    for (int p = 0; p < 9; p++) {
-        STREAM_READ(stream, block, recordSize);
-        block += 0x1128;
-    }
-    if (version >= 4)
-        STREAM_READ_DWORD_EXPECT(stream, 0x2D6EBBFBu);
-    S4R_NO_TAIL_JUMP();
-}
-
-/* 0x4B8DE0 (CStatistic::Save, vtable slot 1 of CStatistic and CEndStatistic; stdcall, object and stream; ret 8). Listing:
- * CStatistic::Update (0x4BA120) on the object; the tag 0x2D6EBB9B (slot 6); slot 5 (stream, 4); slot 5 (stream, 0x1128);
- * the 0x9A68 bytes at this + 4 (slot 4); the tag 0x2D6EBBFB (slot 6). */
-void CC_STDCALL S4R_CStatistic_Save(CStatistic *self, void *stream)
-{
-    S4R_Statistic_Update(reinterpret_cast<char *>(self));
-    STREAM_WRITE_TAG(stream, 0x2D6EBB9Bu);
-    STREAM_WRITE_DWORD(stream, 4);
-    STREAM_WRITE_DWORD(stream, 0x1128);
-    STREAM_WRITE(stream, reinterpret_cast<char *>(self) + 4, 0x9A68);
-    STREAM_WRITE_TAG(stream, 0x2D6EBBFBu);
-    S4R_NO_TAIL_JUMP();
-}

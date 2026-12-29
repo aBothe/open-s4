@@ -1,0 +1,23 @@
+/* exe 0x627FF8: the key table, 20 records (key, slot); the record with key 0 at 0x628090 ends the list (KeySlot::Table) */
+static constexpr KeySlot kKeySlots[20] = {
+    {0x0000001Du, 0},
+    {0x0000001Eu, 1},
+    {0x0000001Fu, 2},
+    {0x00000020u, 3},
+    {0x00000021u, 4},
+    {0x00000022u, 5},
+    {0x00000023u, 6},
+    {0x00000024u, 7},
+    {0x00000025u, 8},
+    {0x00000026u, 6},
+    {0x00000027u, 7},
+    {0x00000028u, 8},
+    {0x00000029u, 6},
+    {0x0000002Au, 7},
+    {0x0000002Bu, 8},
+    {0x0000002Cu, 9},
+    {0x0000003Du, 6},
+    {0x0000003Eu, 7},
+    {0x0000003Fu, 8},
+    {0x00000000u, -1},
+};

@@ -1793,16 +1793,15 @@ bool CInputProcessor::SelectGroup(const engine::CEvn_Event &event)
         return false;
     }
     const uint32_t player = LocalPlayerIndex();
-    void *obj = ::CGroupMgr::Current();
-    void *const *vt = *reinterpret_cast<void *const *const *>(obj);
-    /* slot 3 (vtable +0xC): the count, thiscall with (player, n) */
-    const int32_t count = ((int32_t (CC_THISCALL *)(void *, uint32_t, int32_t))vt[3])(obj, player, n);
+    CGroupMgr *const groupMgr = ::CGroupMgr::Current();
+    /* the count of the group (n) of the local player */
+    const int32_t count = groupMgr->ValueAt68(player, static_cast<uint32_t>(n));
     if (count <= 0) {
         return false;
     }
     lastGroup = n;
-    /* slot 4 (vtable +0x10): the id list, thiscall with (player, n) */
-    const uint16_t *ids = reinterpret_cast<const uint16_t *(CC_THISCALL *)(void *, uint32_t, int32_t)>(vt[4])(obj, player, n);
+    /* the id list of the group (n) of the local player */
+    const uint16_t *ids = reinterpret_cast<const uint16_t *>(groupMgr->AddressAt6C(player, static_cast<uint32_t>(n)));
     if (flag == 0) {
         ClearIds();
     } else {

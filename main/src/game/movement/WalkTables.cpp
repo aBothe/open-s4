@@ -31,8 +31,7 @@ constexpr uint32_t kIdTableCount = 0x10000u;
 /* the type table of 6 dwords (0x9A4174) */
 constexpr uint32_t kTypeValueACount = 6u;
 /* the pair lists: records of (key, value) dwords; a negative key ends the list */
-const uintptr_t kPairListB = 0x005F95D0u;
-const uintptr_t kPairListA = 0x005F96C0u;
+#include "WalkTables_PairLists.inc"
 
 int32_t *DwordTable(uintptr_t address)
 {
@@ -40,9 +39,8 @@ int32_t *DwordTable(uintptr_t address)
 }
 
 /* the records of a pair list fill a dword table: table[key] = value, while key >= 0 */
-void FillFromPairs(int32_t *table, uintptr_t list)
+void FillFromPairs(int32_t *table, const int32_t *record)
 {
-    const int32_t *record = reinterpret_cast<const int32_t *>(list);
     for (; record[0] >= 0; record += 2)
         table[record[0]] = record[1];
 }

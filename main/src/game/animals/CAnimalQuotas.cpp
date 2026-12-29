@@ -444,7 +444,7 @@ void CAnimalQuotas::ContinueAnimalMove(int32_t effect, int32_t, int32_t, uint32_
         return;
     if (entry->soundInterval != 100 && crt_rand() % 100 + 1 > entry->soundInterval)
         return;
-    if (!game::map::CFogging::Current()->CallIsCellVisible(cellX, cellY))
+    if (!game::map::CFogging::Current()->IsCellVisible(cellX, cellY))
         return;
     const unsigned handle = sounds->PlaySoundFXAt(static_cast<unsigned>(entry->sound), cellX, cellY, 0);
     effects->WriteEntryValue(effect, static_cast<int32_t>(handle));

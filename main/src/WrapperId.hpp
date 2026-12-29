@@ -23,12 +23,6 @@
     X(CEffects_SetPartnerPair, 0x4A3DE0, "wrapper:CEffects::CallSetPartnerPair") \
     X(CEffects_RefillFromPartner, 0x4A3E20, "wrapper:CEffects::CallRefillFromPartner") \
     X(CFerryShip_PickNearbyCell, 0x466B70, "wrapper:CFerryShip::CallPickNearbyCell") \
-    X(CGroupMgr_RemoveWord, 0x4747E0, "wrapper:CGroupMgr::CallRemoveWord") \
-    X(CGroupMgr_ClearEntries, 0x474610, "wrapper:CGroupMgr::CallClearEntries") \
-    X(CGroupMgr_ProcessTable, 0x474900, "wrapper:CGroupMgr::CallProcessTable") \
-    X(CGroupMgr_DrainEntry, 0x474970, "wrapper:CGroupMgr::CallDrainEntry") \
-    X(CGroupMgr_AddWord, 0x4746B0, "wrapper:CGroupMgr::CallAddWord") \
-    X(CGroupMgr_DispatchTasks, 0x474C70, "wrapper:CGroupMgr::CallDispatchTasks") \
     X(CRingBuffer_PutTailEntry, 0x4E72A0, "wrapper:CRingBuffer_CEvn_Logic::CallPutTailEntry") \
     X(CRingBuffer_SaveHead, 0x4E7370, "wrapper:CRingBuffer_CEvn_Logic::CallSaveHead") \
     X(CRingBuffer_SavedHeadIsNotTail, 0x4E7380, "wrapper:CRingBuffer_CEvn_Logic::CallSavedHeadIsNotTail") \
@@ -37,12 +31,6 @@
     X(CAIMain_HasPlayer, 0x50B0C0, "wrapper:CAIMain::CallHasPlayer") \
     X(CAIMain_ForwardPlayerRecordField, 0x50B3C0, "wrapper:CAIMain::CallForwardPlayerRecordField") \
     X(CAnimal_UpdateByState, 0x413780, "wrapper:CAnimal::CallUpdateByState") \
-    X(CFogging_IsCellVisible, 0x51B630, "wrapper:CFogging::CallIsCellVisible") \
-    X(CFogging_Update, 0x51B080, "wrapper:CFogging::CallUpdate") \
-    X(CFogging_AttachGrid, 0x51AD30, "wrapper:CFogging::CallAttachGrid") \
-    X(CFogging_Reset, 0x51AD90, "wrapper:CFogging::CallReset") \
-    X(CFogging_SwitchMode, 0x51B130, "wrapper:CFogging::CallSwitchMode") \
-    X(CFogging_Stamp, 0x51B4C0, "wrapper:CFogging::CallStamp") \
     X(CTiling_ResetTables, 0x522660, "wrapper:CTiling::CallResetTables") \
     X(CTiling_Init, 0x5225B0, "wrapper:CTiling::CallInit") \
     X(CWalking_SetPosition, 0x523A20, "wrapper:CWalking::CallSetPosition") \
@@ -57,7 +45,6 @@
     X(CEntityTask_Write, 0x472E00, "wrapper:CEntityTask::CallWrite") \
     X(CAITaskForce_Delete, 0x514750, "wrapper:CAITaskForce::CallDelete") \
     X(CAIMain_Start, 0x50AED0, "wrapper:CAIMain::CallStart") \
-    X(CFogging_SetLifted, 0x51A3A0, "wrapper:CFogging::CallSetLifted") \
     X(CTiling_ReturnGlobalDifference, 0x522F10, "wrapper:CTiling::CallReturnGlobalDifference") \
     X(CTiling_ExcludeCellRing, 0x5226C0, "wrapper:CTiling::CallExcludeCellRing") \
     X(CTiling_SetCellBit9, 0x522750, "wrapper:CTiling::CallSetCellBit9") \
@@ -65,7 +52,6 @@
     X(CTiling_ClearCellBit9, 0x5229C0, "wrapper:CTiling::CallClearCellBit9") \
     X(CTiling_ChangeCellOwner, 0x522B40, "wrapper:CTiling::CallChangeCellOwner") \
     X(CFileEx_GetSize, 0x58A2B0, "wrapper:CFileEx::CallGetSize") \
-    X(CFogging_SectorRowsDone, 0x51A450, "wrapper:CFogging::CallSectorRowsDone") \
     X(ISettlerRole_SetWord20, 0x444A90, "wrapper:ISettlerRole::CallSetWord20") \
     X(ISettlerRole_StartWalkTasks, 0x459260, "wrapper:ISettlerRole::CallStartWalkTasks") \
     X(MovingEntity_ClearEvents, 0x471340, "wrapper:MovingEntity::CallClearEvents") \
@@ -102,8 +88,6 @@
     X(CDarkTribe_Slot4, 0x48F640, "wrapper:CDarkTribe::CallSlot4") \
     X(CDarkTribe_Slot5, 0x48F840, "wrapper:CDarkTribe::CallSlot5") \
     X(CDarkTribe_Slot6, 0x48EE30, "wrapper:CDarkTribe::CallSlot6") \
-    X(CGroupMgr_ValueAt68, 0x474650, "wrapper:CGroupMgr::CallValueAt68") \
-    X(CGroupMgr_AddressAt6C, 0x474680, "wrapper:CGroupMgr::CallAddressAt6C") \
     X(CAIShaman_SearchByMask, 0x514360, "wrapper:CAIShaman::CallSearchByMask") \
     X(CAIShaman_NearestObject, 0x5143C0, "wrapper:CAIShaman::CallNearestObject") \
     X(CAIShaman_FindNearby, 0x5144C0, "wrapper:CAIShaman::CallFindNearby")

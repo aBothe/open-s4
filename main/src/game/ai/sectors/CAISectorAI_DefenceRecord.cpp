@@ -30,15 +30,14 @@ namespace game::ai::sectors {
 
 namespace {
 /* the (dx, dy) dword pairs of the inner ring (8 blocks) and of the outer ring (16 blocks) */
-const uint32_t kInnerRing = 0x005F62D8u;
-const uint32_t kOuterRing = 0x005F6318u;
+#include "CAISectorAI_DefenceRecord.inc"
 
 /* the block offset i of a ring: its dx and dy dwords, eight bytes per pair */
-int32_t RingDeltaX(uint32_t ring, uint32_t i) { return GAME_VAR(int32_t, ring + 8 * i); }
-int32_t RingDeltaY(uint32_t ring, uint32_t i) { return GAME_VAR(int32_t, ring + 8 * i + 4); }
+int32_t RingDeltaX(const int32_t *ring, uint32_t i) { return ring[2 * i]; }
+int32_t RingDeltaY(const int32_t *ring, uint32_t i) { return ring[2 * i + 1]; }
 
 /* counts the blocks of one ring (dx, dy pairs) around (bx, by) whose byte has the player's bit or a bit of the mask */
-void TallyRing(uint32_t ring, uint32_t pairs, uint32_t bx, uint32_t by, uint32_t bit, uint32_t mask, uint32_t &own, uint32_t &enemy)
+void TallyRing(const int32_t *ring, uint32_t pairs, uint32_t bx, uint32_t by, uint32_t bit, uint32_t mask, uint32_t &own, uint32_t &enemy)
 {
     for (uint32_t i = 0; i < pairs; ++i) {
         const uint32_t x = static_cast<uint32_t>(RingDeltaX(ring, i)) + bx;

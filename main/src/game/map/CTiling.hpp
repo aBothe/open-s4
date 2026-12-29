@@ -35,7 +35,7 @@ public:
     /* 0x5F8134 (byte pairs, stride 4 per step): the signed dx (at 0x5F8134) and dy (at 0x5F8135) of the 720 probe steps of FindNeighbour */
     static inline const uintptr_t kProbeSteps = 0x005F8134u;
     /* 0x5F91B4 (six dwords): the six neighbour deltas of the walk queue (TileWalkQueue reads the same address as kMarkOffsets). */
-    static inline const uintptr_t kWalkDeltas = 0x005F91B4u;
+#include "CTiling_Tables.inc"
 
     /* 0x8F3E0C (the cell count of each eco sector) is EcoSectorCells in EcoSectorCells.hpp. */
     /* 0x86BE00 (the search cursor) and 0x86BE04 (the record index per eco sector id) are EcoSectorRecordCache in EcoSectorRecordCache.hpp. */
@@ -98,7 +98,7 @@ public:
     static uint8_t &ProbeStepDx(uint32_t i) { return GAME_VAR(uint8_t, kProbeSteps + 4u * i); }
     static uint8_t &ProbeStepDy(uint32_t i) { return GAME_VAR(uint8_t, kProbeSteps + 1u + 4u * i); }
     /* the delta k (0x5F91B4 + 4k) of the six walk neighbours (read only) */
-    static int32_t WalkDelta(uint32_t k) { return GAME_VAR(int32_t, kWalkDeltas + 4u * k); }
+    static int32_t WalkDelta(uint32_t k) { return kWalkDeltas[k]; }
     /* the position delta i (0x5F7FC8 + 4i, see kDeltaTable) (read only) */
     static uint32_t DeltaAt(uint32_t i) { return kDeltaTable[i]; }
     /* the entry count left by Publish for the last block (0x8348C8); BuildBlocks adds it to the block total */
@@ -133,8 +133,7 @@ public:
     static int32_t &NeighbourOffset19(uintptr_t byteOffset) { return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(CTilingState::Instance().neighbourOffsets19) + byteOffset); }
     /* five dwords at 0x5F91A0 (below kWalkDeltas): each one is an index k, and the 19-entry offset table is read at 4k
        (CTilingBlock::BuildFlagged walks them; the name is by use) */
-    static inline const uintptr_t kNeighbourSlotIndices = 0x005F91A0u;
-    static uint32_t &NeighbourSlotIndex(uintptr_t byteOffset) { return GAME_VAR(uint32_t, kNeighbourSlotIndices + byteOffset); }
+    static uint32_t NeighbourSlotIndex(uintptr_t byteOffset) { return kNeighbourSlotIndices[byteOffset / 4]; }
 
     /* 0x522DA0 (thiscall, one argument, ret 4; vtable slot 9): the int32 at the table 0x849D34 indexed by the argument,
        not below 0 (the table is not named yet) */

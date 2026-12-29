@@ -129,9 +129,6 @@ int CC_CDECL S4R_LuaGetCurrentZoomFactor(void)
    eax is setge al (a bool), so the low byte the caller keeps is the bool; the rebuilt call returns 0 or 1. */
 static uint32_t CallFogSectorRowsDone(game::map::CFogging *fog)
 {
-    S4R_COUNT_WRAPPER(CFogging_SectorRowsDone);
-    if (S4R_WRAPPER_VIRTUAL(CFogging_SectorRowsDone))
-        return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(fog, 14))(fog);
     return fog->SectorRowsDone() ? 1u : 0u;
 }
 
@@ -290,11 +287,7 @@ int CC_CDECL S4R_LuaKind1ByAttackerTotal(void)
 /* vtable slot 10 of the fog object (CFogging::SetLifted, 0x51A3A0; the only body of the slot, rebuilt): called directly */
 static void CallFogSetLifted(game::map::CFogging *fog, game::map::CFogging::FogLift lift)
 {
-    S4R_COUNT_WRAPPER(CFogging_SetLifted);
-    if (S4R_WRAPPER_VIRTUAL(CFogging_SetLifted))
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(fog, 10))(fog, static_cast<uint32_t>(lift));
-    else
-        fog->SetLifted(lift);
+    fog->SetLifted(lift);
 }
 
 /* 0x486AA0 (cdecl, one argument; ret 0): virtual slot 10 (offset 0x28) of the fog object (0x66063C), thiscall with one stack

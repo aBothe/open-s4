@@ -52,11 +52,7 @@ namespace {
 /* vtable slot 10 of the fog object (CFogging::SetLifted, 0x51A3A0; the only body of the slot, rebuilt): called directly */
 static void CallFogSetLifted(::game::map::CFogging *fog, ::game::map::CFogging::FogLift lift)
 {
-    S4R_COUNT_WRAPPER(CFogging_SetLifted);
-    if (S4R_WRAPPER_VIRTUAL(CFogging_SetLifted))
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(fog, 10))(fog, static_cast<uint32_t>(lift));
-    else
-        fog->SetLifted(lift);
+    fog->SetLifted(lift);
 }
 
 void CallFogSlot10()

@@ -156,9 +156,8 @@ int CC_CDECL S4R_LuaSetFlagSlot11(void)
 
     game::map::CFogging *const object = game::map::CFogging::Current();
     const uint32_t flag = ((uint32_t)value & 0xFFFFFF00u) | (value != 0 ? 1u : 0u);
-    using Slot11 = int(CC_THISCALL *)(game::map::CFogging *, uint32_t);
-    void **vtable = reinterpret_cast<void **>(object->vtable);
-    return reinterpret_cast<Slot11>(vtable[11])(object, flag);
+    object->SetFlag4D(flag);
+    return static_cast<int>(flag & 0xFFu);
 }
 
 /* 0x484C60 (cdecl, no arguments; plain ret): the int at +0x20 of the object at 0xA32A04, read unsigned, times the float at

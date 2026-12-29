@@ -33,10 +33,7 @@ uint16_t WordAt(uint32_t addr)
 /* the vtable slot 0x20 of the object (thiscall: this, the high and low words of a position; returns a bool) */
 bool CallSlot20(uint32_t object, uint32_t hi, uint32_t lo)
 {
-    const uintptr_t vtbl = *reinterpret_cast<const uintptr_t *>(static_cast<uintptr_t>(object));
-    const uintptr_t fn = *reinterpret_cast<const uintptr_t *>(vtbl + 0x20u);
-    return ((uint8_t(CC_THISCALL *)(void *, uint32_t, uint32_t))fn)(
-               reinterpret_cast<void *>(static_cast<uintptr_t>(object)), hi, lo) != 0;
+    return reinterpret_cast<game::map::CFogging *>(static_cast<uintptr_t>(object))->IsCellVisible(static_cast<int>(hi), static_cast<int>(lo));
 }
 
 /* the map cell of a position: y (the high word, signed) times the stride plus x (the low word) */

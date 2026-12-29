@@ -151,7 +151,7 @@ void CAnimal::PlaySoundAtPosition(int sound)
     int x = at.X();
     int y = at.Y();
     game::map::CFogging *const view = game::map::CFogging::Current();
-    if (view->CallIsCellVisible(x, y) == 0)
+    if (view->IsCellVisible(x, y) == 0)
         return;
     soundHandle = UPD_SOUND_PLAY(resources::CSoundManager::Current(), sound, x, y);
 }

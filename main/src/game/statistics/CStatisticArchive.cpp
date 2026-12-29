@@ -11,7 +11,6 @@
  * slot 0 reads bytes (stdcall: stream, buf, count), slot 3 reads a dword that must equal the expected value (stdcall:
  * stream, expected), slot 4 writes bytes (stdcall: stream, buf, count) and slot 6 writes a dword (stdcall: stream, value). */
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "game/statistics/CStatisticArchive.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/CPlayerManager.hpp"
@@ -19,7 +18,8 @@
 
 #include "io/stream/CMemStream.hpp"
 
-game::statistics::CStatisticArchive game::statistics::CStatisticArchive::s_instance;
+static_assert(sizeof(game::statistics::CStatisticArchive) == sizeof game::statistics::CStatisticArchive::s_storage,
+              "CStatisticArchive storage");
 
 #define STREAM_READ(stream, buf, count) \
     (reinterpret_cast<io::stream::CMemStream *>(stream)->Read((buf), (count)))
@@ -32,11 +32,17 @@ game::statistics::CStatisticArchive game::statistics::CStatisticArchive::s_insta
 
 namespace game::statistics {
 
-/* 0x4BA960 (thiscall, no argument): the vtable, the header values, and the three big tables zeroed (rep stosd of
-   0x1B90 dwords each); the header values are in the order of the constructor's stores */
+/* 0x4BA960 (thiscall, no argument; returns this): placement-new of the object at this */
 CStatisticArchive *CStatisticArchive::Init()
 {
-    vtable = VTBL_CStatisticArchive;
+    ::new (static_cast<void *>(this)) CStatisticArchive();
+    return this;
+}
+
+/* the header values and the three big tables zeroed (rep stosd of 0x1B90 dwords each); the header values are in the order
+   of the constructor's stores. The vptr is stored by the compiler. */
+CStatisticArchive::CStatisticArchive()
+{
     tail04 = 0;
     tail10 = 0;
     head10 = 0x10;
@@ -58,13 +64,12 @@ CStatisticArchive *CStatisticArchive::Init()
     head40 = 0;
     __builtin_memset(tableC, 0, sizeof tableC);
     head04 = 0xA;
-    return this;
 }
 
-/* 0x4BAA10 (thiscall, ret 0): the vtable only */
+/* 0x4BAA10 (thiscall, ret 0): the exit path's call. The vptr is already the class's own (the constructor stored it), and the
+   class has no destructor, so nothing is left to do. */
 void CStatisticArchive::SetVtableOnly()
 {
-    StoreVtable(this, VTBL_CStatisticArchive);
 }
 
 /* 0x4BAA20 (slot 0): the tag, then a flag; with the flag 1 five dwords (read and not checked), the three big tables
@@ -304,13 +309,15 @@ uint32_t CC_THISCALL S4R_CStatisticArchive_ArchivePlayerWordE40(game::statistics
 /* 0x4BAA20 (slot 0) */
 void CC_STDCALL S4R_CStatisticArchive_Load(game::statistics::CStatisticArchive *self, void *stream)
 {
-    self->Load(stream);
+    self->game::statistics::CStatisticArchive::Load(stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4BAAE0 (slot 1) */
 void CC_STDCALL S4R_CStatisticArchive_Save(game::statistics::CStatisticArchive *self, void *stream)
 {
-    self->Save(stream);
+    self->game::statistics::CStatisticArchive::Save(stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 namespace game::statistics {

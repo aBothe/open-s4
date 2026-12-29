@@ -1,7 +1,7 @@
-/* game/statistics/CStatisticArchive.hpp - CStatisticArchive (RTTI, vtable 0x5D7E00): the archive of the statistics of the game, one
- * object at 0x79F3C8 (a global; the byte scan finds the address at 0x4B293D, 0x4E5A49 and 0x4E61CC, not checked as code).
+/* game/statistics/CStatisticArchive.hpp - CStatisticArchive (RTTI name CStatisticArchive): the archive of the statistics of the game, one
+ * object at 0x79F3C8 in the exe (a global; the byte scan finds the address at 0x4B293D, 0x4E5A49 and 0x4E61CC, not checked as code).
  * Its constructor (0x4BA960) fills three tables of 0x1B90 dwords (0x6E40 bytes each) with zeros and sets the small
- * header values below; the vtable has two slots: Load (0x4BAA20) and Save (0x4BAAE0), both stdcall with the object
+ * header values below; the virtual slots are Load (slot 0, 0x4BAA20) and Save (slot 1, 0x4BAAE0), both stdcall with the object
  * and the stream as two arguments (ret 8). The archive is written as a flag (1 = data follows), five dwords (Save
  * writes 9, 0x31, 0x10, 0x10, 0x10; Load reads them and does not check them) and four blocks: 0x6E40 bytes at +0x44,
  * 0x6E40 at +0x6E84, 0x6E40 at +0xDCC4 and 0xC4 at +0x14B04. Load reads the blocks only when the flag is 1.
@@ -14,16 +14,22 @@
 
 namespace game::statistics {
 
-#define VTBL_CStatisticArchive   ((const void *)0x005D7E00u)
 #define CSTATISTICARCHIVE_TAG    0x2D6ECC9Bu  /* the tag dword before the archive (Load checks it, Save writes it) */
 #define CSTATISTICARCHIVE_BLOCK  0x6E40u      /* the size of the three big tables */
 
 class CStatisticArchive {
 public:
-    static CStatisticArchive &Instance() { return s_instance; }
-    static CStatisticArchive s_instance; /* 0x79F3C8 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    static CStatisticArchive &Instance() { return *reinterpret_cast<CStatisticArchive *>(s_storage); }
+    /* 0x79F3C8 in the exe: the rebuild's own storage (engine/MovedGlobals.cpp), constructed by the start-up code through Init() */
+    alignas(8) static uint8_t s_storage[0x14BC8];
 
-    const void *vtable;      /* +0x00: VTBL_CStatisticArchive */
+    /* the constructor is the body of 0x4BA960 (the header values and the zeroed tables) */
+    CStatisticArchive();
+    /* vtable slot 0, 0x4BAA20 (stdcall, the object and the stream as two stack arguments; ret 8) */
+    virtual void __attribute__((stdcall)) Load(void *stream);
+    /* vtable slot 1, 0x4BAAE0 (stdcall, the same arguments; ret 8) */
+    virtual void __attribute__((stdcall)) Save(void *stream);
+
     int32_t     head04;      /* +0x04: 0xA (the constructor) */
     int32_t     head08;      /* +0x08: 0 */
     int32_t     head0C;      /* +0x0C: -1 */
@@ -48,17 +54,12 @@ public:
     int32_t     tail10;      /* +0x14B10: zeroed by the constructor; inside the last block */
     uint8_t     tailEnd[0xB4]; /* +0x14B14: the rest of the last block */
 
-    /* 0x4BA960 (thiscall, no argument, returns this): the constructor body (the vtable store and the zeroed tables) */
+    /* 0x4BA960 (thiscall, no argument, returns this): placement-new of the object at this (the start-up code's call) */
     CStatisticArchive *Init();
 
-    /* 0x4BAA10 (thiscall, no argument, ret 0): the vtable only (the static object is set up this way at exit: 0x4BA950) */
+    /* 0x4BAA10 (thiscall, no argument, ret 0): the exit path's call (0x4BA950). The vptr is the class's own from the constructor,
+       and the class has no destructor, so there is nothing left to do. */
     void SetVtableOnly();
-
-    /* 0x4BAA20 (stdcall, the object and the stream as two arguments; ret 8): slot 0 */
-    void Load(void *stream);
-
-    /* 0x4BAAE0 (stdcall, the object and the stream as two arguments; ret 8): slot 1 */
-    void Save(void *stream);
 
     /* 0x4BABC0 (thiscall, no arguments; ret 0): Tick, called by CLogic every 0x348 ticks and at the start. Three counter pairs
        advance: head18 (wraps at head08, then head0C counts up to head10) and head2C with head20 (head2C wraps at head1C or while
@@ -96,8 +97,10 @@ public:
     uint32_t StoreSeries(uint32_t value, uint32_t player, uint32_t series);
 };
 
-static_assert(offsetof(CStatisticArchive, vtable) == 0x00, "CStatisticArchive::vtable");
+alignas(8) inline uint8_t CStatisticArchive::s_storage[0x14BC8];
+
 static_assert(sizeof(CStatisticArchive) == 0x14BC8, "CStatisticArchive size: Save writes 0xC4 bytes from tail04");
+static_assert(offsetof(CStatisticArchive, head04) == 0x04, "CStatisticArchive::head04 (the vptr is at +0)");
 static_assert(offsetof(CStatisticArchive, head40) == 0x40, "CStatisticArchive::head40");
 static_assert(offsetof(CStatisticArchive, tableA) == 0x44, "CStatisticArchive::tableA");
 static_assert(offsetof(CStatisticArchive, tableB) == 0x6E84, "CStatisticArchive::tableB");
