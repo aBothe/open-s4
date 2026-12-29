@@ -606,17 +606,17 @@ static void CC_CDECL Destroy_004EAB80()
 
 static void CC_CDECL Destroy_004F0990()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D14F0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(game::MiniMapPaletteState::Instance().redVariable));
 }
 
 static void CC_CDECL Destroy_004F09F0()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D14D8u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(game::MiniMapPaletteState::Instance().greenVariable));
 }
 
 static void CC_CDECL Destroy_004F0A50()
 {
-    startup::CallThis(S4R_CConfigVar_SetVtableOnly, 0x007D14C0u);
+    startup::CallThis(S4R_CConfigVar_SetVtableOnly, reinterpret_cast<uintptr_t>(game::MiniMapPaletteState::Instance().blueVariable));
 }
 
 static void CC_CDECL Destroy_004F2F90()

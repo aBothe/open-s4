@@ -4,8 +4,8 @@
      2. 18 dwords from the own colour slot (0x7D1470) are set to -1;
      3. the 132 dwords of the kind table (0x7D1580) are cleared, and the 132 category dwords (0x7D1790) are set to 5;
      4. the single values of the kinds and the category table are set (listed below, the addresses in the comments);
-     5. 12 dwords are copied into 0x7D1470..0x7D149F from three unnamed .data tables: for k = 0..3,
-        dword 3k = A[k], 3k+1 = B[k], 3k+2 = C[k] (A at 0x7D14F8, B at 0x7D14E0, C at 0x7D14C8, 4 bytes each). The first
+     5. 12 dwords are copied into 0x7D1470..0x7D149F from three config variables: for k = 0..3,
+        dword 3k = A[k], 3k+1 = B[k], 3k+2 = C[k] (the values of the "R", "G" and "B" variables, 4 bytes each). The first
         nine dwords are the own, allied and enemy colours (CPlayerViewColors) and the last three the other objects' colour;
      6. S4R_UpdatePlayerColors (0x4F0BC0, hooked) runs;
      7. for each player p = 1..NumPlayers: the graphics engine's GetPlayerColor (the colour of the player's record,
@@ -21,19 +21,11 @@
 namespace game {
 namespace {
 
-/* the unnamed .data tables the copy reads (4 dwords each, see the file comment) */
-const uint32_t kCopySourceA = 0x007D14F8u;
-const uint32_t kCopySourceB = 0x007D14E0u;
-const uint32_t kCopySourceC = 0x007D14C8u;
-
 constexpr int      kCopyBlocks       = 4;   /* three dwords each: 12 dwords */
 constexpr int      kMinusOneDwords   = 18;  /* 0x48 bytes from 0x7D1470 are set to -1; the copy overwrites the first 12 */
 constexpr int      kLayerSwitchCount = 6;
 constexpr unsigned kKindCount        = 0x84; /* 132 kinds are cleared and set */
 constexpr int      kDefaultCategory  = 5;
-
-/* the dword before the category table (0x7D177C, the kind -5): not known, set to 8 */
-const uint32_t kBeforeCategoryTable = 0x007D177Cu;
 
 } /* namespace */
 
@@ -68,12 +60,12 @@ void MiniMapPalette::Initialise()
     CategoryRef(10) = 0;                /* 0x7D17B8 */
     CategoryRef(22) = 1;                /* 0x7D17E8: the settler with a role (the key kSettlerWithRoleKey) */
     CategoryRef(127) = 3;               /* 0x7D198C */
-    *reinterpret_cast<int *>(kBeforeCategoryTable) = 8;
+    KindRef(127) = 8;                   /* 0x7D177C: the dword before the category table */
 
     /* 5. the copy: the three unnamed tables into the colour slots */
-    const int *a = reinterpret_cast<const int *>(kCopySourceA);
-    const int *b = reinterpret_cast<const int *>(kCopySourceB);
-    const int *c = reinterpret_cast<const int *>(kCopySourceC);
+    const int *a = reinterpret_cast<const int *>(::game::MiniMapPaletteState::Instance().redVariable + 8);   /* 0x7D14F8 */
+    const int *b = reinterpret_cast<const int *>(::game::MiniMapPaletteState::Instance().greenVariable + 8); /* 0x7D14E0 */
+    const int *c = reinterpret_cast<const int *>(::game::MiniMapPaletteState::Instance().blueVariable + 8);  /* 0x7D14C8 */
     for (int k = 0; k < kCopyBlocks; k++) {
         colours[3 * k]     = a[k];
         colours[3 * k + 1] = b[k];

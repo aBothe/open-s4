@@ -2,6 +2,7 @@
 #ifndef S4R_CPLAYERVIEWCOLORS_HPP
 #define S4R_CPLAYERVIEWCOLORS_HPP
 
+#include "game/MiniMapPaletteState.hpp"
 #include "msvc6.h"
 
 /* CGameRun.cpp (S4R_UpdatePlayerColors): the player colours as seen by the local player. Three dwords per player from
@@ -9,10 +10,10 @@
 namespace game {
 struct CPlayerViewColors {
     /* the colour of player p (1..8): 0xC bytes per player from 0x7D1410 */
-    static int *Of(int p) { return reinterpret_cast<int *>(0x007D1410u + 0xC * (p - 1)); }
-    static int *Own() { return reinterpret_cast<int *>(0x007D1470u); }
-    static int *Ally() { return reinterpret_cast<int *>(0x007D147Cu); }
-    static int *Enemy() { return reinterpret_cast<int *>(0x007D1488u); }
+    static int *Of(int p) { return reinterpret_cast<int *>(&::game::MiniMapPaletteState::Instance().playerColours[p]); }
+    static int *Own() { return reinterpret_cast<int *>(&::game::MiniMapPaletteState::Instance().playerColours[9]); }
+    static int *Ally() { return reinterpret_cast<int *>(&::game::MiniMapPaletteState::Instance().playerColours[10]); }
+    static int *Enemy() { return reinterpret_cast<int *>(&::game::MiniMapPaletteState::Instance().playerColours[11]); }
 };
 }
 

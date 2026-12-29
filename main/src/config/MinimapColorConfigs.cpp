@@ -2,6 +2,7 @@
  * MinimapColorConfigs.cpp - the start-up initialisers of the three TStaticConfigIntArray globals of section "MINIMAP_COLORS" (see
  * MinimapColorConfigs.hpp)
  */
+#include "game/MiniMapPaletteState.hpp"
 #include "s4.h"
 #include "config/MinimapColorConfigs.hpp"
 
@@ -16,7 +17,7 @@ const char *const kMinimapColorsSection = "MINIMAP_COLORS";
 TStaticConfigIntArray *MinimapColorConfigs::InitRed()
 {
     const int32_t values[4] = {0xFF, 0xFF, 0xFF, 0xBF};
-    return reinterpret_cast<TStaticConfigIntArray *>(0x007D14F0u)
+    return reinterpret_cast<TStaticConfigIntArray *>(::game::MiniMapPaletteState::Instance().redVariable)
         ->Initialise(kMinimapColorsSection, "R", values);
 }
 
@@ -24,7 +25,7 @@ TStaticConfigIntArray *MinimapColorConfigs::InitRed()
 TStaticConfigIntArray *MinimapColorConfigs::InitGreen()
 {
     const int32_t values[4] = {0xFF, 0xFF, 0xFF, 0xBF};
-    return reinterpret_cast<TStaticConfigIntArray *>(0x007D14D8u)
+    return reinterpret_cast<TStaticConfigIntArray *>(::game::MiniMapPaletteState::Instance().greenVariable)
         ->Initialise(kMinimapColorsSection, "G", values);
 }
 
@@ -32,7 +33,7 @@ TStaticConfigIntArray *MinimapColorConfigs::InitGreen()
 TStaticConfigIntArray *MinimapColorConfigs::InitBlue()
 {
     const int32_t values[4] = {0xFF, 0xFF, 0xFF, 0xBF};
-    return reinterpret_cast<TStaticConfigIntArray *>(0x007D14C0u)
+    return reinterpret_cast<TStaticConfigIntArray *>(::game::MiniMapPaletteState::Instance().blueVariable)
         ->Initialise(kMinimapColorsSection, "B", values);
 }
 

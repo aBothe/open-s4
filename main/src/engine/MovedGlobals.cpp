@@ -97,6 +97,8 @@ static const struct {
     {0x00A18258u, 0x4u, "InGameDialogState"},
     {0x00A18262u, 0x12u, "InGameDialogState"},
     {0x00A18276u, 0x1u, "InGameDialogState"},
+    {0x007D1410u, 0xA8u, "MiniMapPaletteState"}, /* below it the trace ring still writes its tail */
+    {0x007D14C0u, 0x4E0u, "MiniMapPaletteState"},
     {0x007D19ACu, 0x6D8u, "CPlayerManager"},
     {0x008327A4u, 0x2104u, "CTilingState"},
     {0x008348B8u, 0x35488u, "CTilingState"}, /* up to SpareWordPoolDword, which kMoved watches */

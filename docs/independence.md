@@ -29,12 +29,12 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 |---|---|---|---|---|
 | code addresses | 4602 | 729 | 678 | 647 |
 | vtable addresses | 351 | 351 | 351 | 351 |
-| data addresses written | 4294 | 3784 | 3776 | 1074 |
-| data addresses only read | 445 | 442 | 440 | 274 |
-| data addresses only passed around | 1165 | 1162 | 1152 | 1028 |
+| data addresses written | 4294 | 3784 | 3776 | 976 |
+| data addresses only read | 445 | 442 | 440 | 234 |
+| data addresses only passed around | 1165 | 1162 | 1152 | 1024 |
 | constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 1151 |
 | import slots | 410 | 410 | 408 | 408 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 4125 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 4109 |
 | calls to exe functions without a hook | not counted | not counted | 29 | 0 |
 | wipe allow list | 6949 functions | 2073 functions | 140 functions (none of the exe) | 140 functions |
 
@@ -69,7 +69,7 @@ by ports. `independence.py` counts the function entries the sources name that ha
 
 The 219 integer configuration variables are `config::ConfigVariables`, indexed by `ConfigVariable` (`<section>_<key>`).
 The 35 supply priority variables are `SupplyPriorityVars` in the same
-way. The variables of the in-game dialogs (`0xA17A94` to `0xA18276`, `0xA30C90` to `0xA30E38`) are `game::InGameDialogState`. The tiling variables and the tile record table (`0x8327A4` to `0x9A4148`), with the `CTiling` object among them, are `game::map::CTilingState`. The statics of the menu states belong to their accessors, the map file name formats to
+way. The variables of the in-game dialogs (`0xA17A94` to `0xA18276`, `0xA30C90` to `0xA30E38`) are `game::InGameDialogState`. The tiling variables and the tile record table (`0x8327A4` to `0x9A4148`), with the `CTiling` object among them, are `game::map::CTilingState`. The minimap palette (`0x7D1404` to `0x7D19A0`, with its three config variables) is `game::MiniMapPaletteState`. The statics of the menu states belong to their accessors, the map file name formats to
 `util::MapFileNameFormats`. The player table (`0x7D19AC` to `0x7D2084`) is the members of `game::CPlayerManager`.
 `S4REBUILD_WATCHMOVED=1` also fills the old places of all of these.
 

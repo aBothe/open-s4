@@ -355,6 +355,8 @@ for address, name in sorted({
     MOVED[address] = ("reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At("
                       "game::ecosector::supply::SupplyPriorityVariable::%s))" % name)
 MOVED[0x841D30] = "reinterpret_cast<uintptr_t>(game::map::CTilingState::Instance().sectorSlots)"
+for address, colour in ((0x7D14C0, "blue"), (0x7D14D8, "green"), (0x7D14F0, "red")):
+    MOVED[address] = "reinterpret_cast<uintptr_t>(game::MiniMapPaletteState::Instance().%sVariable)" % colour
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

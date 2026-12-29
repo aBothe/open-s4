@@ -20,6 +20,7 @@
  * loops). The logic is in CLogic.cpp, the sound in CSoundManager.cpp; AI, tiling, script and animals are
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
+#include "game/MiniMapPaletteState.hpp"
 #include "engine/MovedGlobals.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/map/MapVisibility.hpp"
@@ -528,7 +529,7 @@ static void TraceSeed()
     for (unsigned i = 0; i < 0x9A70; i++)
         sumStat = sumStat * 31 + stat[i];
     for (unsigned i = 0; i < 8 * 3; i++)
-        sumStat = sumStat * 31 + ((const unsigned *)0x007D1410u)[i];
+        sumStat = sumStat * 31 + ((const unsigned *)&::game::MiniMapPaletteState::Instance().playerColours[1])[i];
     S4R_Log("tick %u: seed %08X counter %u levels %08X words %08X stat %08X", tick, CGameType::Current()->random.seed, CGameType::Current()->random.counter, sumLevel,
             sumWord, sumStat);
 }

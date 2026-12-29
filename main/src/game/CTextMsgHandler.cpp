@@ -14,6 +14,7 @@
  * (Refresh, event 0x267 / 0x268 / 0x279 / 0x27A with the texts and classifications in an array at
  * 0x7D20E8). Their timers run down every 20th tick (HandleEvent, event 0x15).
  */
+#include "game/MiniMapPaletteState.hpp"
 #include "s4.h"
 #include "resources/CTextManager.hpp"
 #include "config/CConfigManager.hpp"
@@ -528,10 +529,10 @@ void CC_CDECL S4R_ApplyClassMask(unsigned mask)
 {
     for (const int *p = (const int *)0x005E8AFCu; (uintptr_t)p < 0x005E8B28u; p++) {
         int idx = *p;
-        int to  = ((int *)0x007D1790u)[idx];
+        int to  = ::game::MiniMapPaletteState::Instance().categories[idx];
         if (to == 5)
             continue;
-        ((int *)0x007D1508u)[to] = (((unsigned *)0x007D1580u)[idx] & mask) ? 1 : 0;
+        ::game::MiniMapPaletteState::Instance().layerSwitches[to] = (::game::MiniMapPaletteState::Instance().kinds[idx] & mask) ? 1 : 0;
     }
 }
 
