@@ -1780,7 +1780,7 @@ CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void 
 
     *reinterpret_cast<uint32_t *>(base) = kBaseVtable;
     msvc6::EhVectorConstructorIterator(base + kFirstArrayOffset, kSubArrayC_Size, kPlayerCount,
-                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_Reset),
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(reinterpret_cast<void *>(&S4R_CEcoBlockQueue_Reset)),
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_DtorBody));
     msvc6::EhVectorConstructorIterator(base + kSecondArrayOffset, 0x10, kPlayerCount,
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7680u),

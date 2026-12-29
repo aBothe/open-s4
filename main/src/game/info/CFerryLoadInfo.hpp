@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CFerryLoadInfo : public CInfoExchange {
+class CFerryLoadInfo final : public CInfoExchange {
 public:
     /* The object at 0x007945d8 (a global of the original; the accessor is the only place of its address). */
     static CFerryLoadInfo &Instance() { return *reinterpret_cast<CFerryLoadInfo *>(s_storage); }

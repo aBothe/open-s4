@@ -53,19 +53,11 @@ namespace game::ai::darktribe {
 
 
 /* 0x5114E0 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CAIAgentDarkTribeSquadManager::DtorBody()
+CAIAgentDarkTribeSquadManager::~CAIAgentDarkTribeSquadManager()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x5114C0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeSquadManager *CAIAgentDarkTribeSquadManager::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 /* 0x5049A0 (ret 0xC, thiscall; arguments: the slot, the type argument and the limit). The chain of the type (owner+0xC4 +
    4 * index, index = TYPE_TABLE[typeArg]) is matched against the entries of the slot (owner+0x20 + 4 * slot, entries at +0x10,
@@ -252,15 +244,7 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t budget)
 } /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
-void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DtorBody(CAIAgentDarkTribeSquadManager *self)
-{
-    self->DtorBody();
-}
 
-CAIAgentDarkTribeSquadManager *CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DeletingDtor(CAIAgentDarkTribeSquadManager *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_AttachMembers(CAIAgentDarkTribeSquadManager *self, uint32_t slot, uint32_t typeArg, uint32_t limit)
 {
@@ -279,5 +263,19 @@ void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_MarkObjects(CAIAgentDarkTribe
 
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(CAIAgentDarkTribeSquadManager *self, uint32_t time, uint32_t budget)
 {
-    return self->Tick(time, budget);
+    return self->CAIAgentDarkTribeSquadManager::Tick(time, budget);
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DtorBody(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeSquadManager::~CAIAgentDarkTribeSquadManager();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::darktribe::CAIAgentDarkTribeSquadManager *CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t flags)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeSquadManager::~CAIAgentDarkTribeSquadManager();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

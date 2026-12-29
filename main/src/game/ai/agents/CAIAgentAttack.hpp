@@ -24,7 +24,7 @@ class CAINormalSectorAI;
 }
 
 namespace game::ai::agents {
-class CAIAgentAttack : public CAIAgent {
+class CAIAgentAttack final : public CAIAgent {
 public:
     sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     uint32_t        state;           /* +0x28: the state of the tick's switch (0 to 3); the save and load write it as the index (0 to 3) */
@@ -39,14 +39,13 @@ public:
     uint32_t        countHi;         /* +0x4C: the high word of the count; cleared by Reset; saved */
 
     /* the rebuilt members; the hook thunks S4R_CAIAgentAttack_* below call these */
-    CAIAgentAttack *Ctor();  /* 0x503540 (ret 0) */
-    void DtorBody();  /* 0x5035C0 (ret 0) */
-    CAIAgentAttack *DeletingDtor(uint32_t flags);  /* 0x5035A0 (slot 0, ret 4) */
+    CAIAgentAttack();
+    ~CAIAgentAttack();
     void Init();  /* 0x5037D0 (ret 0) */
     void Reset();  /* 0x503820 (ret 0) */
-    void Load(io::stream::CMemStream &stream);  /* 0x5035D0 (slot 3, ret 8) */
-    void Save(io::stream::CMemStream &stream);  /* 0x503680 (slot 4, ret 8) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x504020 (slot 1, ret 8) */
+    void Load(io::stream::CMemStream &stream) override;  /* 0x5035D0 (slot 3, ret 8) */
+    void Save(io::stream::CMemStream &stream) override;  /* 0x503680 (slot 4, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x504020 (slot 1, ret 8) */
     uint8_t AssignAttackers(uint32_t arg);  /* 0x503B00 (ret 4) */
     int32_t CountMode3Nodes();  /* 0x503CF0 (ret 0) */
     void RemoveNodesOfMode(uint32_t mode);  /* 0x503D50 (ret 4) */

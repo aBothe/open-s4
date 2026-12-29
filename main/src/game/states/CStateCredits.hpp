@@ -9,7 +9,7 @@
    dialog procedure 0x534DE0 is DialogProc1, the scroll step is Scroll (0x534CB0); 0x534A90 is DialogProc4 here. Any key
    or mouse click ends it with command 0x6D, which returns to the main menu. */
 namespace game::states::menus {
-class CStateCredits : public CGameState {
+class CStateCredits final : public CGameState {
 public:
 
     static msvc6::MsvcString &UnusedString() { static msvc6::MsvcString string; return string; } /* 0xA0AD58: built and released, never read */

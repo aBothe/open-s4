@@ -9,7 +9,7 @@
  * Its start screen is dialog 0 of the Mission CD 3 (::addons::CMissionCD3, procedure 0x549D70). Its campaigns are 0x15..0x18;
  * the back command goes to the main menu. */
 namespace game::states::addons {
-class CStateXMD3Campaigns : public CGameState {
+class CStateXMD3Campaigns final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */

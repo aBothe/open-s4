@@ -16,7 +16,7 @@ namespace game::states::lobby {
 
 static_assert(sizeof(msvc6::MsvcWString) == 0x10, "MsvcWString is the 16-byte std::wstring header");
 
-class CStateLobbyConnect : public ::game::states::CGameState {
+class CStateLobbyConnect final : public ::game::states::CGameState {
 public:
 
     static msvc6::MsvcString &Name() { return ::game::LobbyScreenState::Instance().connectName; } /* the narrow name (set to "" by the ctor) */

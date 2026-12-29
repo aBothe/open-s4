@@ -223,7 +223,7 @@ void CC_CDECL CGameStateHandler::Shutdown()
     }
     if (resources::CGfxManager::Current()) {
         CGfxManager *obj = resources::CGfxManager::Current();
-        obj->~CGfxManager();
+        obj->CGfxManager::~CGfxManager();
         game_delete(obj);
         resources::CGfxManager::Current() = NULL;
     }

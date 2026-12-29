@@ -93,7 +93,7 @@ void CMapObjectMgr::LogicUpdate()
             continue;
         object->RemoveFlag(ObjectFlags::OnUpdateList);
         if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
-            entry->format = "LogicUpdate(): id %u, type %u / %u"; /* "LogicUpdate(): id %u, type %u / %u" */
+            entry->format = kLogicUpdateTraceFormat;
             entry->a = id;
             entry->b = static_cast<uint8_t>(object->kind);
             entry->c = object->type;

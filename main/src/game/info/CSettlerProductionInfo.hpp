@@ -12,7 +12,7 @@
 
 namespace game::info {
 
-class CSettlerProductionInfo : public CInfoExchange {
+class CSettlerProductionInfo final : public CInfoExchange {
 public:
     /* The record size: slot 1 of the class returns it (S4R_CSettlerProductionInfo_GetSize). */
     static constexpr uint32_t kSize = 0xA0;

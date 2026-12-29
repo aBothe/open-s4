@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CBuildingSiteInfo : public CBuildingInfo {
+class CBuildingSiteInfo final : public CBuildingInfo {
 public:
     /* The object at 0x00794af0 (a global of the original; the accessor is the only place of its address). */
     static CBuildingSiteInfo &Instance() { return *reinterpret_cast<CBuildingSiteInfo *>(s_storage); }

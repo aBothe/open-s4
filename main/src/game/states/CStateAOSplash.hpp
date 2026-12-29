@@ -10,7 +10,7 @@
  * "Menu\GuiSetAOStartscreens.dat", procedure 0x532AD0 original) shown before the add-on's menus. Esc ends it and
  * stops the music and the sounds; event 0x1F57 ends it without that. */
 namespace game::states::addons {
-class CStateAOSplash : public CGameState {
+class CStateAOSplash final : public CGameState {
 public:
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */
     static DWORD &LastRender() { static DWORD value{}; return value; }

@@ -54,7 +54,7 @@ uint32_t CSettlerProductionInfo::Command(CSettlerProductionInfo *record, uint32_
     uint8_t *object = nullptr;
     if (index != 0) {
         object = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[index]);
-        owned = static_cast<uint32_t>(object[0x12]) == game::CPlayerManager::LocalPlayer();
+        owned = static_cast<uint32_t>(object[0x12]) == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
     }
 
     if (owned) {

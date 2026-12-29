@@ -12,7 +12,7 @@
  * vtable 0x5D9724). Its dialog is 1 (procedure 0x549480 original); the buttons 0x9D8, 0x9D9 and 0x9DB send the commands
  * 0x34 (the check of the chosen type), 0x35 (the lobby connect screen) and 0x36 (back to the main menu); Esc sends 0x36. */
 namespace game::states::lobby {
-class CStateLobbyMultiplayerType : public ::game::states::CGameState {
+class CStateLobbyMultiplayerType final : public ::game::states::CGameState {
 public:
 
     static uint8_t &FrameInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */

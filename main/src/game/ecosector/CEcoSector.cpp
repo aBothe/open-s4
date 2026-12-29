@@ -554,7 +554,6 @@ static game::roles::IBuildingRole *BuildingRoleOf(game::simulation::ObjectBase *
    rebuilt members of that role. */
 uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
 {
-    using PileKindFn = uint32_t (CC_THISCALL *)(void *);
     uint32_t bestId = 0;
     uint32_t bestOwner = 0;
     int32_t bestDistance = 0xFFFF;

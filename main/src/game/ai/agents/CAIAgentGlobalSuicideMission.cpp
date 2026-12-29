@@ -57,19 +57,11 @@ static T &AIField(void *base, uint32_t offset)
 
 namespace game::ai::agents {
 /* 0x50CAE0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CAIAgentGlobalSuicideMission::DtorBody()
+CAIAgentGlobalSuicideMission::~CAIAgentGlobalSuicideMission()
 {
-    CAIAgent::DtorBody();
 }
 
 /* 0x50CAC0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentGlobalSuicideMission *CAIAgentGlobalSuicideMission::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 /* 0x506BE0 (ret 8): slot 3, the load (stdcall: the agent, the stream). The tag 0xA59F8000, the index (1, min 1, max 1),
    the base's part (0x503110), the tag 0xA59F8002 and the tag 0xA59F8001. */
@@ -219,13 +211,25 @@ void CAIAgentGlobalSuicideMission::SetOwner(players::CAIPlayerAI *newOwner)
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
-void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DtorBody(CAIAgentGlobalSuicideMission *self) { self->DtorBody(); }
-CAIAgentGlobalSuicideMission *CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DeletingDtor(CAIAgentGlobalSuicideMission *self, uint32_t flags) { return self->DeletingDtor(flags); }
-void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream) { self->Load(*stream); }
-void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream) { self->Save(*stream); }
-uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
+void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream) { self->CAIAgentGlobalSuicideMission::Load(*stream); }
+void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream) { self->CAIAgentGlobalSuicideMission::Save(*stream); }
+uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t budget) { return self->CAIAgentGlobalSuicideMission::Tick(now, budget); }
 void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_SetOwner(CAIAgentGlobalSuicideMission *self, game::ai::players::CAIPlayerAI *owner)
 {
     self->SetOwner(owner);
     S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DtorBody(game::ai::agents::CAIAgentGlobalSuicideMission *self)
+{
+    self->game::ai::agents::CAIAgentGlobalSuicideMission::~CAIAgentGlobalSuicideMission();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::agents::CAIAgentGlobalSuicideMission *CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DeletingDtor(game::ai::agents::CAIAgentGlobalSuicideMission *self, uint32_t flags)
+{
+    self->game::ai::agents::CAIAgentGlobalSuicideMission::~CAIAgentGlobalSuicideMission();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

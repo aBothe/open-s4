@@ -10,7 +10,7 @@
  * the Mission CD start screens (procedure 0x5468B0). Its buttons send 0x1B66 (campaign 8, wParam = mission 0..2) and
  * 0x1B67 (campaign 9, wParam = mission 0..2); Esc and the back button send 0x1B68 (back to the campaigns menu). */
 namespace game::states::addons {
-class CStateMDCampaignsEcoConflict : public CGameState {
+class CStateMDCampaignsEcoConflict final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */

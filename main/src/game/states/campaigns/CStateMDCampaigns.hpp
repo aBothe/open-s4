@@ -9,7 +9,7 @@
  * of the Mission CD (::addons::CMissionCD, dialog 0 of its screens, procedure 0x5462B0 rebuilt here). Its buttons send the
  * commands 0x1B5A-0x1B5F: back to the main menu (Esc too), and the states of the Mission CD's campaigns. */
 namespace game::states::addons {
-class CStateMDCampaigns : public CGameState {
+class CStateMDCampaigns final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */

@@ -11,7 +11,7 @@
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
 namespace game::states::campaigns {
-class CStateBriefing : public CGameState {       /* mission briefing (dialog 0xA); 0x10 bytes, vtable 0x5D8A54 */
+class CStateBriefing final : public CGameState {       /* mission briefing (dialog 0xA); 0x10 bytes, vtable 0x5D8A54 */
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* 0x7B442A */

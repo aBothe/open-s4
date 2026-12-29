@@ -10,13 +10,19 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace game::ai::sectors {
+class CAINormalSectorAI;
+}
+
 namespace game::ai::agents {
-class CAIAgentGardeners : public CAIAgent {
+class CAIAgentGardeners final : public CAIAgent {
 public:
+    /* the constructor is the exe's (not rebuilt): only the base constructor is named here */
+    explicit CAIAgentGardeners(const char *agentName) : CAIAgent(agentName), owner(nullptr) {}
+    ~CAIAgentGardeners() override;
+    sectors::CAINormalSectorAI *owner;  /* +0x24: the agent's owner (zeroed by the constructor) */
     /* the functions; the hook thunks S4R_CAIAgentGardeners_* below call these */
-    void DtorBody();                          /* 0x512C20 (ret 0) */
-    CAIAgentGardeners *DeletingDtor(uint32_t flags); /* 0x512C00 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t budget);     /* 0x505800 (slot 1, ret 8: returns 0) */
+    uint32_t Tick(uint32_t now, uint32_t budget) override;     /* 0x505800 (slot 1, ret 8: returns 0) */
 };
 }
 

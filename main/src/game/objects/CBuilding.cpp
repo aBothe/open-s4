@@ -405,7 +405,7 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
     }
 
     /* the message for the active player's hall kind */
-    if (hallX == game::CPlayerManager::LocalPlayer()) {
+    if (hallX == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer())) {
         game::CTextMsgHandler::ShowMessageAt(0x9A6, static_cast<int>(hallX), static_cast<int>(x), static_cast<int>(y)); /* 0x4F5E80 */
     }
 

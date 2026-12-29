@@ -40,6 +40,13 @@
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeDarkGardeners.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeMushroomFarms.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeRecruitment.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeShamans.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeManakopters.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeSquadManager.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeManakopterHalls.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -86,7 +93,7 @@ void CAIDarkTribeSectorAI::Load(io::stream::CMemStream &stream)
     char *base = reinterpret_cast<char *>(this);
     for (uint32_t off : kParts) {
         void *part = base + off;
-        VtableSlot<PartStreamFn>(part, 0x0C)(part, &stream);
+        static_cast<game::ai::agents::CAIAgent *>(part)->Load(stream);
     }
 
     stream.ReadDwordExpect(kTagEnd);
@@ -104,7 +111,7 @@ void CAIDarkTribeSectorAI::Save(io::stream::CMemStream &stream)
     char *base = reinterpret_cast<char *>(this);
     for (uint32_t off : kParts) {
         void *part = base + off;
-        VtableSlot<PartStreamFn>(part, 0x10)(part, &stream);
+        static_cast<game::ai::agents::CAIAgent *>(part)->Save(stream);
     }
 
     stream.WriteTag(kTagEnd);
@@ -266,23 +273,16 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t i
 {
     char *const base = reinterpret_cast<char *>(this);
     CAISectorAI::Construct(static_cast<uint8_t *>(secondary));
-    reinterpret_cast<game::ai::darktribe::CAIAgentDarkTribeAttack *>(base + kPart108)->Ctor();
+    ::new (static_cast<void *>(base + kPart108)) game::ai::darktribe::CAIAgentDarkTribeAttack();
 
-    /* an agent: the CAIAgent constructor with the name (a string of the game), +0x24 (and +0x28) cleared, its vtable */
-    auto agent = [base](uint32_t offset, uint32_t name, uint32_t vtable, bool word28) {
-        reinterpret_cast<game::ai::agents::CAIAgent *>(base + offset)->Construct(reinterpret_cast<const char *>(name));
-        *reinterpret_cast<uint32_t *>(base + offset + 0x24) = 0;
-        if (word28)
-            *reinterpret_cast<uint32_t *>(base + offset + 0x28) = 0;
-        *reinterpret_cast<uint32_t *>(base + offset) = vtable;
-    };
-    agent(kPart14C, reinterpret_cast<uintptr_t>("dark gardeners"), 0x005F7238u, false); /* dark gardeners */
-    agent(kPart174, reinterpret_cast<uintptr_t>("mushroom farms"), 0x005F7220u, false); /* mushroom farms */
-    agent(kPart19C, reinterpret_cast<uintptr_t>("dark tribe recruitment"), 0x005F7208u, false); /* dark tribe recruitment */
-    agent(kPart1C4, reinterpret_cast<uintptr_t>("shamans"), 0x005F71F0u, false); /* shamans */
-    agent(kPart1EC, reinterpret_cast<uintptr_t>("manakopters"), 0x005F71D8u, false); /* manakopters */
-    agent(kPart214, reinterpret_cast<uintptr_t>("dark tribe squad manager"), 0x005F71C0u, true);  /* dark tribe squad manager */
-    agent(kPart240, reinterpret_cast<uintptr_t>("manakopterhalls"), 0x005F71A8u, true);  /* manakopterhalls */
+    /* the agents: each is built by its class's constructor (the name of the original; the owner and the words after it are zeroed there) */
+    ::new (static_cast<void *>(base + kPart14C)) game::ai::darktribe::CAIAgentDarkTribeDarkGardeners("dark gardeners");
+    ::new (static_cast<void *>(base + kPart174)) game::ai::darktribe::CAIAgentDarkTribeMushroomFarms("mushroom farms");
+    ::new (static_cast<void *>(base + kPart19C)) game::ai::darktribe::CAIAgentDarkTribeRecruitment("dark tribe recruitment");
+    ::new (static_cast<void *>(base + kPart1C4)) game::ai::darktribe::CAIAgentDarkTribeShamans("shamans");
+    ::new (static_cast<void *>(base + kPart1EC)) game::ai::darktribe::CAIAgentDarkTribeManakopters("manakopters");
+    ::new (static_cast<void *>(base + kPart214)) game::ai::darktribe::CAIAgentDarkTribeSquadManager("dark tribe squad manager");
+    ::new (static_cast<void *>(base + kPart240)) game::ai::darktribe::CAIAgentDarkTribeManakopterHalls("manakopterhalls");
 
     /* five task forces; the player index is read from the secondary base for each one */
     auto force = [base, secondary](uint32_t offset) {

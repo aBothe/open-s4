@@ -13,14 +13,15 @@ class CAINormalSectorAI;
 }
 
 namespace game::ai::agents {
-class CAIAgentTowerOccupation : public CAIAgent {
+class CAIAgentTowerOccupation final : public CAIAgent {
 public:
+    /* the constructor is the exe's (not rebuilt): only the base constructor is named here */
+    explicit CAIAgentTowerOccupation(const char *agentName) : CAIAgent(agentName), owner(nullptr) {}
+    ~CAIAgentTowerOccupation() override;
     sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
     /* the functions; the hook thunks S4R_CAIAgentTowerOccupation_* below call these */
-    void DtorBody();  /* 0x512B90 (ret 0) */
-    CAIAgentTowerOccupation *DeletingDtor(uint32_t flags);  /* 0x512B70 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x506460 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x506460 (slot 1, ret 8) */
 };
 }
 

@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CAddToolSideBarInfo : public CInfoExchange {
+class CAddToolSideBarInfo final : public CInfoExchange {
 public:
     /* The object at 0x00794a10 (a global of the original; the accessor is the only place of its address). */
     static CAddToolSideBarInfo &Instance() { return *reinterpret_cast<CAddToolSideBarInfo *>(s_storage); }

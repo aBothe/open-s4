@@ -10,7 +10,7 @@
    the procedure DialogProc (0x542C60, CStateEcoStatistic_DialogProc.cpp). Esc (key 0x0D) closes it; Esc (key 0x0B) sends
    command 0x5D, which this state does not handle. */
 namespace game::states::menus {
-class CStateEcoStatistic : public CGameState {
+class CStateEcoStatistic final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* 0x7B457C: bit 0: the last render time is set */

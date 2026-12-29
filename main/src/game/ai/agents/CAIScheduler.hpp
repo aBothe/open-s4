@@ -17,20 +17,21 @@ public:
     uint32_t        count;           /* +0x24: the number of agents on the list (Unlink decrements, InsertSorted increments) */
     CAIAgent       *head;            /* +0x28: the first agent of the list (its prev is null) */
 
+    /* 0x5031B0 (thiscall, no arguments; ret 0; returns this): the constructor. The agent constructor runs with the name
+       "Scheduler", then count and head are cleared. */
+    CAIScheduler();
+    /* 0x5031F0 (ret 0): the destructor body. ClearChildren runs first; then the agent's part (its vptr, Detach). */
+    ~CAIScheduler();
+
     /* the functions; the hook thunks S4R_CAIScheduler_* below call these */
     void Detach(CAIAgent *node);  /* 0x5032E0 (ret 4) */
     void Unlink(CAIAgent *node);  /* 0x503300 (ret 4) */
     void InsertSorted(CAIAgent *node);  /* 0x503280 (ret 4) */
     void SetKey(CAIAgent *node, uint32_t key);  /* 0x503370 (ret 8) */
-    /* 0x5031B0 (thiscall, no arguments; ret 0; returns this): the constructor. The agent constructor runs with the name
-       "Scheduler" (CAIAgent::Construct, 0x5030A0), then the vtable 0x5F59A8 is stored and count and head are cleared. */
-    CAIScheduler *Construct();
     /* 0x503240 (thiscall, a node and three arguments; ret 0x10): the node leaves its parent's list (Detach on node->parent, when it
        has one), gets key1 = 0, reserved08[0] = a, reserved08[1] = b and key2 = c, and is inserted into this list (InsertSorted). */
     void Init(CAIAgent *node, uint32_t a, uint32_t b, uint32_t c);
     void ClearChildren();  /* 0x503350 (ret 0): detaches every child, so the list is empty afterwards */
-    void DtorBody();  /* 0x5031F0 (ret 0): stores the scheduler vtable 0x5F59A8, ClearChildren, then the agent body (0x5030F0) */
-    CAIScheduler *ScalarDtor(uint32_t flags);  /* 0x5031D0 (slot 0, thiscall, ret 4): DtorBody, then game_delete when bit 0 is set; returns this */
     /* 0x5033A0 (slot 1, thiscall, ret 8): walks the list in key1 order while a child is due (key1 <= now) and affordable (its cost
        reserved08[1] <= budget). Each child's slot 1 is called with (now, budget); its result packs a delay (result >> 12) and units
        (result & 0xFFF). A zero delay becomes reserved08[0] (or 1), zero units become reserved08[1], and units are at least 1.

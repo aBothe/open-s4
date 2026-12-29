@@ -21,12 +21,6 @@
 
 namespace {
 
-/* the empty text "" of the game's data (0x6829C4) */
-const char *EmptyText()
-{
-    return "";
-}
-
 /* the fields of a std::string the stub writes directly, without _Tidy; the allocator byte has no value */
 void ZeroString(msvc6::MsvcString &object)
 {

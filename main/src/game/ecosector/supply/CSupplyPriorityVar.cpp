@@ -12,9 +12,6 @@ namespace game::ecosector::supply {
 
 namespace {
 
-/* the original strings: the section BUILDINGSUPPLYPRIORITY (0x64EDE0), and the keys (see the initializers) */
-const char *At(uintptr_t address) { return reinterpret_cast<const char *>(address); }
-
 }
 
 /* 0x48B3C0 (thiscall, ret 0x20): the base part with the flags 2 and 6, then the vtable 0x5D68E0 and the ints */

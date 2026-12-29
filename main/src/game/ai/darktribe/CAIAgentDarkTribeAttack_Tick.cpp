@@ -290,5 +290,5 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t now, uint32_t budget)
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(CAIAgentDarkTribeAttack *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(now, budget);
+    return self->CAIAgentDarkTribeAttack::Tick(now, budget);
 }

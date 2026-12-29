@@ -22,7 +22,6 @@ namespace {
 
 inline uint32_t &O32(uint8_t *out, unsigned off) { return *reinterpret_cast<uint32_t *>(out + off); }
 inline uint8_t &O8(uint8_t *out, unsigned off) { return *(out + off); }
-inline uint32_t Global(uint32_t addr) { return *reinterpret_cast<uint32_t *>(addr); }
 
 inline game::map::MapPosition TilePosAt(unsigned tile)
 {

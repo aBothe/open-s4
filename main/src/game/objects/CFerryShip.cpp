@@ -424,7 +424,6 @@ void CC_THISCALL S4R_CFerryShip_CompactEntries(game::simulation::CFerryShip *sel
 /* 0x4659C0 (thiscall, no arguments; ret 0): ProcessEntries (see CFerryShip.hpp). */
 void game::simulation::CFerryShip::ProcessEntries()
 {
-    char *self = reinterpret_cast<char *>(this);
     if (this->HasFlag(ObjectFlags::OutOfAction))
         return;
     int32_t cellA = 0;
@@ -585,7 +584,6 @@ bool CC_THISCALL S4R_CFerryShip_ObjectCheck(game::simulation::CFerryShip *self, 
    eax on the true path is the loop counter with its low byte set to 1; the bool gives 1 for fewer than 256 entries. */
 bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
 {
-    using Slot37Fn = void(CC_THISCALL *)(void *, uint32_t);
     using Slot50Fn = void(CC_THISCALL *)(void *, int);
     const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(s4r_slot_crt_dynamic_cast);
     for (uint32_t i = 0;; ++i) {
@@ -662,7 +660,6 @@ bool CC_THISCALL S4R_CFerryShip_ReleaseUnmarkedEntries(game::simulation::CFerryS
    frame is not used here. The pushed entry is always found, since the table holds the object under its own id. */
 bool game::simulation::CFerryShip::AddFlaggedEntry(uint32_t id)
 {
-    using Slot37Fn = void(CC_THISCALL *)(void *, uint32_t);
     ObjectBase *const obj = CObjectList::Instance()[id];
     if (obj == nullptr)
         return false;
@@ -712,7 +709,6 @@ bool CC_THISCALL S4R_CFerryShip_AddFlaggedEntry(game::simulation::CFerryShip *se
    event is built field by field, as the original stores it. */
 void game::simulation::CFerryShip::ApplyEntries()
 {
-    using Slot20Fn = void(CC_THISCALL *)(void *, void *);
     for (uint32_t i = 0;; ++i) {
         FerryEntry *const first = entries.first;
         if (first == nullptr)
@@ -768,7 +764,6 @@ void CC_THISCALL S4R_CFerryShip_ApplyEntries(game::simulation::CFerryShip *self)
    writes at +0x20 (kept). The other words of the frame are not written by the original, and they are zero here. */
 void game::simulation::CFerryShip::EraseEntry(uint32_t key)
 {
-    using Slot20Fn = void(CC_THISCALL *)(void *, void *);
     FerryEntry *found = nullptr;
     if (entries.first != nullptr) {
         const int32_t count = static_cast<int32_t>(reinterpret_cast<uint8_t *>(entries.last) - reinterpret_cast<uint8_t *>(entries.first)) / 24;
@@ -928,7 +923,6 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
         return;
     }
 
-    using Slot20Fn = void(CC_THISCALL *)(void *, void *);
     for (uint32_t i = 0;; ++i) {
         FerryEntry *const first = entries.first;
         if (first == nullptr)

@@ -47,7 +47,7 @@ public:
     uint8_t *Object() const { return object_; }
 
 private:
-    uint8_t blockBytes_[0xE0];   /* +0x00: the BlockList, read through Blocks() */
+    [[maybe_unused]] uint8_t blockBytes_[0xE0];   /* +0x00: the BlockList, read through Blocks() */
     int32_t positionX_;          /* +0xE0 */
     int32_t positionY_;          /* +0xE4 */
     int32_t radius_;             /* +0xE8 */

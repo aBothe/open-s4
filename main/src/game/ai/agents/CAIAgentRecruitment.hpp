@@ -14,17 +14,16 @@ class CAINormalSectorAI;
 }
 
 namespace game::ai::agents {
-class CAIAgentRecruitment : public CAIAgent {
+class CAIAgentRecruitment final : public CAIAgent {
 public:
     sectors::CAINormalSectorAI *owner;  /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     uint32_t field28;                   /* +0x28: zeroed by the constructor (0x5066A0); its use is not known yet */
 
 
     /* the functions; the hook thunks S4R_CAIAgentRecruitment_* below call these */
-    CAIAgentRecruitment *Ctor();  /* 0x5066A0 (thiscall, no arguments; ret 0; returns this): the constructor */
-    void DtorBody();  /* 0x5066E0 (ret 0) */
-    CAIAgentRecruitment *DeletingDtor(uint32_t flags);  /* 0x5066C0 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x5066F0 (slot 1, ret 8) */
+    CAIAgentRecruitment();
+    ~CAIAgentRecruitment();
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x5066F0 (slot 1, ret 8) */
 };
 }
 

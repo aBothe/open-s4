@@ -13,14 +13,15 @@ class CAINormalSectorAI;
 }
 
 namespace game::ai::agents {
-class CAIAgentThieves : public CAIAgent {
+class CAIAgentThieves final : public CAIAgent {
 public:
+    /* the constructor is the exe's (not rebuilt): only the base constructor is named here */
+    explicit CAIAgentThieves(const char *agentName) : CAIAgent(agentName), owner(nullptr) {}
+    ~CAIAgentThieves() override;
     sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
     /* the functions; the hook thunks S4R_CAIAgentThieves_* below call these */
-    void DtorBody();  /* 0x512CB0 (ret 0) */
-    CAIAgentThieves *DeletingDtor(uint32_t flags);  /* 0x512C90 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x506440 (slot 1, ret 8: returns 0) */
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x506440 (slot 1, ret 8: returns 0) */
 };
 }
 

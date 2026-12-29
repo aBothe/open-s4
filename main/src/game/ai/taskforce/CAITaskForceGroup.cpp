@@ -32,7 +32,7 @@ CAITaskForceGroup::~CAITaskForceGroup() { ClearAll(); }
 
 /* in-place destruction of the owner's member: the destructor on this */
 void CAITaskForceGroup::DtorBody() {
-    this->~CAITaskForceGroup();
+    this->CAITaskForceGroup::~CAITaskForceGroup();
 }
 
 /* 0x514D00: for each list, the first task force is saved with its next one, then deleted through slot 2 with flag 1

@@ -8,7 +8,7 @@
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
 namespace game::states::campaigns {
-class CStateLocalType : public CGameState {      /* "Single Player" screen (dialog 7); 4 bytes, vtable 0x5D9808 */
+class CStateLocalType final : public CGameState {      /* "Single Player" screen (dialog 7); 4 bytes, vtable 0x5D9808 */
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; }

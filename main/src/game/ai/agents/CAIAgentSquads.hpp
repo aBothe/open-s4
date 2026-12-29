@@ -16,7 +16,7 @@ class CAINormalSectorAI;
 }
 
 namespace game::ai::agents {
-class CAIAgentSquads : public CAIAgent {
+class CAIAgentSquads final : public CAIAgent {
 public:
     sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
@@ -35,10 +35,9 @@ public:
     void LinkNodes(uint32_t slot);
 
     /* the rebuilt members; the hook thunks S4R_CAIAgentSquads_* below call these */
-    CAIAgentSquads *Ctor();  /* 0x506DD0 (ret 0) */
-    void DtorBody();  /* 0x506E10 (ret 0) */
-    CAIAgentSquads *DeletingDtor(uint32_t flags);  /* 0x506DF0 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x506F80 (slot 1, ret 8) */
+    CAIAgentSquads();
+    ~CAIAgentSquads();
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x506F80 (slot 1, ret 8) */
 };
 }
 

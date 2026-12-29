@@ -109,7 +109,7 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
 /* 0x599610 (cdecl, no argument; ret 0): if CConfigManager::Manager() (0xA32B6C) is set, calls its vtable slot 0 with 1 (deleting), clears the pointer, sets the flag at 0xA32B70. */
 void CC_CDECL S4R_CConfigManager_DeleteManager_599610()
 {
-    static uint8_t deleted; /* 0xA32B70 */
+    [[maybe_unused]] static uint8_t deleted; /* 0xA32B70, only written */
     if (config::CConfigManager *const manager = config::CConfigManager::Manager()) {
         reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(VFUNC(manager, 0))(manager, 1);
         config::CConfigManager::Manager() = nullptr;

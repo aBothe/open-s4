@@ -20,16 +20,17 @@ class CAIPlayerAI;
 }
 
 namespace game::ai::agents {
-class CAIAgentGlobalSuicideMission : public CAIAgent {
+class CAIAgentGlobalSuicideMission final : public CAIAgent {
 public:
+    /* the constructor is the exe's (not rebuilt): only the base constructor is named here */
+    explicit CAIAgentGlobalSuicideMission(const char *agentName) : CAIAgent(agentName), owner(nullptr) {}
+    ~CAIAgentGlobalSuicideMission() override;
     players::CAIPlayerAI *owner;           /* +0x24: the player's AI, set by 0x506920 from the owner's constructor (0x50CA8D) */
 
     /* the functions; the hook thunks S4R_CAIAgentGlobalSuicideMission_* below call these */
-    void DtorBody();  /* 0x50CAE0 (ret 0) */
-    CAIAgentGlobalSuicideMission *DeletingDtor(uint32_t flags);  /* 0x50CAC0 (slot 0, ret 4) */
-    void Load(io::stream::CMemStream &stream);  /* 0x506BE0 (slot 3, ret 8) */
-    void Save(io::stream::CMemStream &stream);  /* 0x506C20 (slot 4, ret 8) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x506A00 (slot 1, ret 8) */
+    void Load(io::stream::CMemStream &stream) override;  /* 0x506BE0 (slot 3, ret 8) */
+    void Save(io::stream::CMemStream &stream) override;  /* 0x506C20 (slot 4, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x506A00 (slot 1, ret 8) */
     /* 0x506920 (thiscall, one argument; ret 4): sets the owner (+0x24). The owner's constructor (0x50CA8D) calls it. */
     void SetOwner(players::CAIPlayerAI *newOwner);
 };

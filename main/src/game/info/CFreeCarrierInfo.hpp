@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CFreeCarrierInfo : public CInfoExchange {
+class CFreeCarrierInfo final : public CInfoExchange {
 public:
     /* The object at 0x00793f70 (a global of the original; the accessor is the only place of its address). */
     static CFreeCarrierInfo &Instance() { return *reinterpret_cast<CFreeCarrierInfo *>(s_storage); }

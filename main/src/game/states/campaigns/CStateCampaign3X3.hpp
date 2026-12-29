@@ -8,7 +8,7 @@
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
 namespace game::states::campaigns {
-class CStateCampaign3X3 : public CGameState {    /* "The Three Races Campaign" (dialog 8); 4 bytes, vtable 0x5D8B38 */
+class CStateCampaign3X3 final : public CGameState {    /* "The Three Races Campaign" (dialog 8); 4 bytes, vtable 0x5D8B38 */
 public:
 
     static uint8_t * MiscData01() { static uint8_t data[0x104]{}; return data + 4; } /* 0x7B8D10: Data01..04, 16 encrypted bytes; SetCampaignProgress does not check its index, hence the room around them */

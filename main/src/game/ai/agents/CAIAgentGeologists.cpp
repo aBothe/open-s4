@@ -202,7 +202,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t now, uint32_t budget)
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
-uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
+uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint32_t now, uint32_t budget) { return self->CAIAgentGeologists::Tick(now, budget); }
 void CC_THISCALL S4R_CAIAgentGeologists_FillRecord(CAIAgentGeologists::GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex)
 {
     CAIAgentGeologists::FillRecord(rec, position, startIndex, endIndex);
@@ -211,3 +211,5 @@ bool CC_THISCALL S4R_CAIAgentGeologists_NextCell(CAIAgentGeologists::GeoRecord *
 {
     return CAIAgentGeologists::NextCell(rec, x, y);
 }
+
+/* hook entry points (thin thunks; the members are called qualified) */

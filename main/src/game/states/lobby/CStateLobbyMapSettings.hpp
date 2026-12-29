@@ -20,7 +20,7 @@ namespace game::states::lobby {
 
 static_assert(sizeof(msvc6::MsvcString) == 0x10, "MsvcString is the 16-byte std::string header");
 
-class CStateLobbyMapSettings : public ::game::states::CGameState {
+class CStateLobbyMapSettings final : public ::game::states::CGameState {
 public:
 
     static CMapEntry ** Entries() { return reinterpret_cast<CMapEntry **>(::game::LobbyScreenState::Instance().mapEntries); } /* the list: 1000 pointers */

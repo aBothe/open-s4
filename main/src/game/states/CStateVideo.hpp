@@ -9,7 +9,7 @@
  * 0x6534DC, index = the parameter). It replaces the GUI, plays the video in 640x480 and ends when the video
  * stops or a key / mouse event comes in (see HandleEvent). Created by its factory (0x4DDE70, vtable 0x5DA65C). */
 namespace game::states::menus {
-class CStateVideo : public CGameState {
+class CStateVideo final : public CGameState {
 public:
 
     static const char *const * VideoFileNames() { return reinterpret_cast<const char *const *>(0x006534DCu); } /* "Video\\S4.bik", BB_Logo, Intro, Cut1..3 */

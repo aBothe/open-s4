@@ -12,7 +12,7 @@
 
 namespace game::info {
 
-class CSmallTempleInfo : public CBuildingInfo {
+class CSmallTempleInfo final : public CBuildingInfo {
 public:
     /* The record size: slot 1 of the class returns it (S4R_CSmallTempleInfo_GetSize). */
     static constexpr uint32_t kSize = 0x1C;

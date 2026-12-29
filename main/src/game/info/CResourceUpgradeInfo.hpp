@@ -12,7 +12,7 @@
 
 namespace game::info {
 
-class CResourceUpgradeInfo : public CBuildingInfo {
+class CResourceUpgradeInfo final : public CBuildingInfo {
 public:
     /* The record size: slot 1 of the class returns it (S4R_CResourceUpgradeInfo_GetSize). */
     static constexpr uint32_t kSize = 0x34;

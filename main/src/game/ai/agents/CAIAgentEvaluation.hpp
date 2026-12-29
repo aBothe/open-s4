@@ -9,16 +9,15 @@
 #include "game/ai/agents/CAIAgent.hpp"
 
 namespace game::ai::agents {
-class CAIAgentEvaluation : public CAIAgent {
+class CAIAgentEvaluation final : public CAIAgent {
 public:
     uint32_t        index;           /* +0x24: the player the tick evaluates now (1..count; the tick wraps to 1). CAIMain's Start sets it to 1 */
     uint8_t        *entries;         /* +0x28: the array of the per-player entries, 0x58 bytes each, indexed by the player (entry p at entries + 0x58 * p). The constructor's argument (0x7D8978 for the manager's sub-object). The entries' class is not rebuilt */
 
     /* the rebuilt members; the hook thunks S4R_CAIAgentEvaluation_* below call these */
-    CAIAgentEvaluation *Ctor(void *entries);  /* 0x505440 (ret 4) */
-    void DtorBody();  /* 0x505490 (ret 0) */
-    CAIAgentEvaluation *DeletingDtor(uint32_t flags);  /* 0x505470 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x5054A0 (slot 1, ret 8) */
+    CAIAgentEvaluation(void *entries);
+    ~CAIAgentEvaluation();
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x5054A0 (slot 1, ret 8) */
 };
 }
 

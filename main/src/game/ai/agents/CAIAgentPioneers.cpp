@@ -110,19 +110,11 @@ uint32_t BlockOf(int32_t x, int32_t y)
 
 namespace game::ai::agents {
 /* 0x505F60 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CAIAgentPioneers::DtorBody()
+CAIAgentPioneers::~CAIAgentPioneers()
 {
-    CAIAgent::DtorBody();
 }
 
 /* 0x505F40 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentPioneers *CAIAgentPioneers::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 /* 0x505F70 (thiscall, two stack arguments: x, y; ret 8; returns bool; see the header). The record chain and the block words are read
    as the original does; the candidate is stored only when the difference is below candidateDistance (signed). */
@@ -323,9 +315,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t now, uint32_t budget)
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
-void CC_THISCALL S4R_CAIAgentPioneers_DtorBody(CAIAgentPioneers *self) { self->DtorBody(); }
-CAIAgentPioneers *CC_THISCALL S4R_CAIAgentPioneers_DeletingDtor(CAIAgentPioneers *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
+uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t now, uint32_t budget) { return self->CAIAgentPioneers::Tick(now, budget); }
 /* 0x505F70: thunk to CAIAgentPioneers::CandidateCheck (thiscall, two stack arguments, ret 8; returns bool in al) */
 bool CC_THISCALL S4R_CAIAgentPioneers_CandidateCheck(CAIAgentPioneers *self, int32_t x, int32_t y)
 {
@@ -340,4 +330,18 @@ bool CC_THISCALL S4R_CAIAgentPioneers_Refresh(CAIAgentPioneers *self, int32_t *x
     const bool result = self->Refresh(x, y);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+void CC_THISCALL S4R_CAIAgentPioneers_DtorBody(game::ai::agents::CAIAgentPioneers *self)
+{
+    self->game::ai::agents::CAIAgentPioneers::~CAIAgentPioneers();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::agents::CAIAgentPioneers *CC_THISCALL S4R_CAIAgentPioneers_DeletingDtor(game::ai::agents::CAIAgentPioneers *self, uint32_t flags)
+{
+    self->game::ai::agents::CAIAgentPioneers::~CAIAgentPioneers();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

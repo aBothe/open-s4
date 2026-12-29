@@ -28,19 +28,11 @@ using game::ai::agents::CAIAgentSuicideMissions;
 
 namespace game::ai::agents {
 /* 0x512BC0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CAIAgentSuicideMissions::DtorBody()
+CAIAgentSuicideMissions::~CAIAgentSuicideMissions()
 {
-    CAIAgent::DtorBody();
 }
 
 /* 0x512BA0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentSuicideMissions *CAIAgentSuicideMissions::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 /* 0x5064D0 (ret 8): slot 1, the tick (the first argument is the time: it is compared with the entries' times). If the
    owner has no missions (its count at +0x9C is 0), the result is the agent's reserved word at +0x08 times 0xA000, with
@@ -79,6 +71,18 @@ uint32_t CAIAgentSuicideMissions::Tick(uint32_t now, uint32_t budget)
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
-void CC_THISCALL S4R_CAIAgentSuicideMissions_DtorBody(CAIAgentSuicideMissions *self) { self->DtorBody(); }
-CAIAgentSuicideMissions *CC_THISCALL S4R_CAIAgentSuicideMissions_DeletingDtor(CAIAgentSuicideMissions *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentSuicideMissions_Tick(CAIAgentSuicideMissions *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
+uint32_t CC_THISCALL S4R_CAIAgentSuicideMissions_Tick(CAIAgentSuicideMissions *self, uint32_t now, uint32_t budget) { return self->CAIAgentSuicideMissions::Tick(now, budget); }
+
+/* hook entry points (thin thunks; the members are called qualified) */
+void CC_THISCALL S4R_CAIAgentSuicideMissions_DtorBody(game::ai::agents::CAIAgentSuicideMissions *self)
+{
+    self->game::ai::agents::CAIAgentSuicideMissions::~CAIAgentSuicideMissions();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::agents::CAIAgentSuicideMissions *CC_THISCALL S4R_CAIAgentSuicideMissions_DeletingDtor(game::ai::agents::CAIAgentSuicideMissions *self, uint32_t flags)
+{
+    self->game::ai::agents::CAIAgentSuicideMissions::~CAIAgentSuicideMissions();
+    if (flags & 1)
+        game_delete(self);
+    return self;
+}

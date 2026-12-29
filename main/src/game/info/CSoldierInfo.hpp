@@ -12,7 +12,7 @@
 
 namespace game::info {
 
-class CSoldierInfo : public CInfoExchange {
+class CSoldierInfo final : public CInfoExchange {
 public:
     /* The record size: slot 1 of the class returns it (S4R_CSoldierInfo_GetSize). */
     static constexpr uint32_t kSize = 0x98;

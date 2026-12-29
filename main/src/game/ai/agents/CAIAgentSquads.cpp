@@ -67,7 +67,6 @@ using game::ai::agents::SAISquadListEntry;
 using game::ai::agents::SAISquadTable;
 using game::ai::agents::SAISquadTableEntry;
 
-#define AI_VTABLE_CAIAGENTSQUADS ((const void *)0x005F5F48u)
 #define AI_SQUADS_NAME           ("squad management")   /* 'squad management' */
 
 /* the game's globals of the squad tick and its tables */
@@ -91,48 +90,25 @@ static int32_t PlayerRecordWord(uint32_t player, uint32_t off)
 namespace game::ai::agents {
 /* 0x506DD0 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
    one stores its own vtable next; the owner starts at zero. */
-CAIAgentSquads *CAIAgentSquads::Ctor()
+CAIAgentSquads::CAIAgentSquads() : CAIAgent(AI_SQUADS_NAME)
 {
-    S4R_CAIAgent_Ctor(this, AI_SQUADS_NAME);
-    this->vtable = AI_VTABLE_CAIAGENTSQUADS;
     this->owner = nullptr;
-    return this;
 }
 } /* namespace game::ai::agents */
 
-CAIAgentSquads *CC_THISCALL S4R_CAIAgentSquads_Ctor(CAIAgentSquads *self)
-{
-    return self->Ctor();
-}
 
 namespace game::ai::agents {
 /* 0x506E10 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CAIAgentSquads::DtorBody()
+CAIAgentSquads::~CAIAgentSquads()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 } /* namespace game::ai::agents */
 
-void CC_THISCALL S4R_CAIAgentSquads_DtorBody(CAIAgentSquads *self)
-{
-    self->DtorBody();
-}
 
 namespace game::ai::agents {
 /* 0x506DF0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentSquads *CAIAgentSquads::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 } /* namespace game::ai::agents */
 
-CAIAgentSquads *CC_THISCALL S4R_CAIAgentSquads_DeletingDtor(CAIAgentSquads *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 namespace game::ai::agents {
 /* 0x506E20 (ret 12, thiscall; arguments: the slot a1, the type argument a2, the limit a3). AttachMembers. The chain of the
@@ -607,5 +583,23 @@ uint32_t CAIAgentSquads::Tick(uint32_t now, uint32_t budget)
 
 uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(now, budget);
+    return self->CAIAgentSquads::Tick(now, budget);
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+game::ai::agents::CAIAgentSquads *CC_THISCALL S4R_CAIAgentSquads_Ctor(game::ai::agents::CAIAgentSquads *self)
+{
+    return ::new (static_cast<void *>(self)) CAIAgentSquads();
+}
+void CC_THISCALL S4R_CAIAgentSquads_DtorBody(game::ai::agents::CAIAgentSquads *self)
+{
+    self->game::ai::agents::CAIAgentSquads::~CAIAgentSquads();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::agents::CAIAgentSquads *CC_THISCALL S4R_CAIAgentSquads_DeletingDtor(game::ai::agents::CAIAgentSquads *self, uint32_t flags)
+{
+    self->game::ai::agents::CAIAgentSquads::~CAIAgentSquads();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

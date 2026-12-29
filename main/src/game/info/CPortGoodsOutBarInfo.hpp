@@ -12,7 +12,7 @@
 
 namespace game::info {
 
-class CPortGoodsOutBarInfo : public CInfoExchange {
+class CPortGoodsOutBarInfo final : public CInfoExchange {
 public:
     /* The record size: slot 1 of the class returns it (S4R_CPortGoodsOutBarInfo_GetSize). */
     static constexpr uint32_t kSize = 0x34;

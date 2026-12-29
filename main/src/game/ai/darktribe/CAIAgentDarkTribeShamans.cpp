@@ -41,19 +41,11 @@ namespace game::ai::darktribe {
 #define AI_DT_SHAMANS_DRAW_BASE  0xC8          /* 200: added to flagsStamp with the draw */
 
 /* 0x511470 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CAIAgentDarkTribeShamans::DtorBody()
+CAIAgentDarkTribeShamans::~CAIAgentDarkTribeShamans()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x511450 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeShamans *CAIAgentDarkTribeShamans::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 /* 0x504E10 (slot 1, ret 8, thiscall; arg1 is the game time T, budget is not read). Returns 0 (see the header). */
 uint32_t CAIAgentDarkTribeShamans::Tick(uint32_t time, uint32_t budget)
@@ -93,17 +85,23 @@ uint32_t CAIAgentDarkTribeShamans::Tick(uint32_t time, uint32_t budget)
 } /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
-void CC_THISCALL S4R_CAIAgentDarkTribeShamans_DtorBody(CAIAgentDarkTribeShamans *self)
-{
-    self->DtorBody();
-}
 
-CAIAgentDarkTribeShamans *CC_THISCALL S4R_CAIAgentDarkTribeShamans_DeletingDtor(CAIAgentDarkTribeShamans *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(CAIAgentDarkTribeShamans *self, uint32_t time, uint32_t budget)
 {
-    return self->Tick(time, budget);
+    return self->CAIAgentDarkTribeShamans::Tick(time, budget);
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+void CC_THISCALL S4R_CAIAgentDarkTribeShamans_DtorBody(game::ai::darktribe::CAIAgentDarkTribeShamans *self)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeShamans::~CAIAgentDarkTribeShamans();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::darktribe::CAIAgentDarkTribeShamans *CC_THISCALL S4R_CAIAgentDarkTribeShamans_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeShamans *self, uint32_t flags)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeShamans::~CAIAgentDarkTribeShamans();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

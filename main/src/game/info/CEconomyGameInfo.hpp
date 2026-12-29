@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CEconomyGameInfo : public CInfoExchange {
+class CEconomyGameInfo final : public CInfoExchange {
 public:
     /* The object at 0x007949b0 (a global of the original; the accessor is the only place of its address). */
     static CEconomyGameInfo &Instance() { return *reinterpret_cast<CEconomyGameInfo *>(s_storage); }

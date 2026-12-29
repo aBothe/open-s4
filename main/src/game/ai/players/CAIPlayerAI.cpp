@@ -114,7 +114,7 @@ void CAIPlayerAI::Load(io::stream::CMemStream &stream)
         void *partF = Part(this, CAIPlayerAI::kPartF);
         VtableSlot<PartStreamFn>(partF, 0x00)(partF, &stream);
         void *partG = Part(this, CAIPlayerAI::kPartG);
-        VtableSlot<PartStreamFn>(partG, 0x0C)(partG, &stream);
+        static_cast<game::ai::agents::CAIAgent *>(partG)->Load(stream);
         void *partH = Part(this, CAIPlayerAI::kPartH);
         VtableSlot<PartStreamFn>(partH, 0x00)(partH, &stream);
     }
@@ -138,7 +138,7 @@ void CAIPlayerAI::Save(io::stream::CMemStream &stream)
     }
 
     void *partG = Part(this, CAIPlayerAI::kPartG);
-    VtableSlot<PartStreamFn>(partG, 0x10)(partG, &stream);
+    static_cast<game::ai::agents::CAIAgent *>(partG)->Save(stream);
     void *partH = Part(this, CAIPlayerAI::kPartH);
     VtableSlot<PartStreamFn>(partH, 0x04)(partH, &stream);
 
@@ -524,7 +524,7 @@ void CAIPlayerAI::ConstructBase(void *object, int32_t player, uint32_t flag)
     /* the scheduler at +0x1C */
     game::ai::agents::CAIScheduler *const scheduler =
         reinterpret_cast<game::ai::agents::CAIScheduler *>(base + kDtorScheduler);
-    scheduler->Construct();
+    ::new (static_cast<void *>(scheduler)) game::ai::agents::CAIScheduler();
 
     /* the list count and the eight dwords from +0x4C are cleared */
     self->listCount = 0;
@@ -544,12 +544,9 @@ void CAIPlayerAI::ConstructBase(void *object, int32_t player, uint32_t flag)
         *reinterpret_cast<uint32_t *>(base + offset) = 0x005F6958u;
     }
 
-    /* the global suicide mission agent at +0x214: CAIAgent::Construct with the name, owner cleared, vtable 0x5F6940 */
+    /* the global suicide mission agent at +0x214: built by its constructor with the name (the owner is zeroed there) */
     game::ai::agents::CAIAgentGlobalSuicideMission *const suicide =
-        reinterpret_cast<game::ai::agents::CAIAgentGlobalSuicideMission *>(base + 0x214);
-    static_cast<game::ai::agents::CAIAgent *>(suicide)->Construct("global suicide");
-    suicide->owner = nullptr;
-    *reinterpret_cast<uint32_t *>(base + 0x214) = 0x005F6940u;
+        ::new (static_cast<void *>(base + 0x214)) game::ai::agents::CAIAgentGlobalSuicideMission("global suicide");
 
     /* the squad task force of the suicide target at +0x23C: CAITaskForceSquad::Construct (player, subtype 4, flags 0) */
     reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(base + 0x23C)->Construct(static_cast<uint32_t>(player), 4, 0u);

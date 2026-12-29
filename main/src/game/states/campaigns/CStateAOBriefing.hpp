@@ -13,7 +13,7 @@
  * button (0x1F55) go back to the campaign screen of the campaign (the table of the original). Its state is the same as
  * CStateBriefing's (the single player briefing), with the Add-On's dialog, map files and campaign numbers. */
 namespace game::states::addons {
-class CStateAOBriefing : public CGameState {
+class CStateAOBriefing final : public CGameState {
 public:
 
     static msvc6::MsvcString * SpeechFormat() { static msvc6::MsvcString strings[6]{}; return strings; } /* six strings of 0x10 bytes: the speech file of campaign - 0xB */

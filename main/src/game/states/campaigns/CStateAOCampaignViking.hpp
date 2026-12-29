@@ -10,7 +10,7 @@
  * (procedure 0x5321E0 original). Its mission buttons 0x70..0x73 start the briefings of missions 0..3 (command 0x1F4D),
  * the back button 0x6F and Esc send 0x1F4E (back to the Add-On campaigns menu). */
 namespace game::states::addons {
-class CStateAOCampaignViking : public CGameState {
+class CStateAOCampaignViking final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */

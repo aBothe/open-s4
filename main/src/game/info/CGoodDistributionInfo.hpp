@@ -11,7 +11,7 @@
 
 namespace game::info {
 
-class CGoodDistributionInfo : public CInfoExchange {
+class CGoodDistributionInfo final : public CInfoExchange {
 public:
     /* The object at 0x00794398 (a global of the original; the accessor is the only place of its address). */
     static CGoodDistributionInfo &Instance() { return *reinterpret_cast<CGoodDistributionInfo *>(s_storage); }

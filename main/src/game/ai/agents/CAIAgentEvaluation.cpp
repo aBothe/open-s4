@@ -22,7 +22,6 @@
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentEvaluation;
 
-#define AI_VTABLE_CAIAGENTEVALUATION ((const void *)0x005F5C54u)
 #define AI_EVAL_NAME                 ("player evaluation")   /* 'player evaluation' */
 #define AI_EVAL_TRACE_FORMAT         ("Evaluating player %i")   /* 'Evaluating player %i' */
 
@@ -31,50 +30,27 @@ using game::ai::agents::CAIAgentEvaluation;
 namespace game::ai::agents {
 /* 0x505440 (ret 4): the constructor (thiscall; the argument is the entries array). The base's constructor stores the
    base vtable first, so this one stores its own vtable after it (the original's order). The index starts at 1. */
-CAIAgentEvaluation *CAIAgentEvaluation::Ctor(void *entries)
+CAIAgentEvaluation::CAIAgentEvaluation(void *entries) : CAIAgent(AI_EVAL_NAME)
 {
-    S4R_CAIAgent_Ctor(this, AI_EVAL_NAME);
-    this->vtable = AI_VTABLE_CAIAGENTEVALUATION;
     this->entries = static_cast<uint8_t *>(entries);
     this->index = 1;
-    return this;
 }
 } /* namespace game::ai::agents */
 
-CAIAgentEvaluation *CC_THISCALL S4R_CAIAgentEvaluation_Ctor(CAIAgentEvaluation *self, void *entries)
-{
-    return self->Ctor(entries);
-}
 
 namespace game::ai::agents {
 /* 0x505490 (ret 0): the body. The original jumps to the base body (0x5030F0), which sets the base vtable and leaves the
    scheduler's list; the same call here. */
-void CAIAgentEvaluation::DtorBody()
+CAIAgentEvaluation::~CAIAgentEvaluation()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 } /* namespace game::ai::agents */
 
-void CC_THISCALL S4R_CAIAgentEvaluation_DtorBody(CAIAgentEvaluation *self)
-{
-    self->DtorBody();
-}
 
 namespace game::ai::agents {
 /* 0x505470 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentEvaluation *CAIAgentEvaluation::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 } /* namespace game::ai::agents */
 
-CAIAgentEvaluation *CC_THISCALL S4R_CAIAgentEvaluation_DeletingDtor(CAIAgentEvaluation *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 namespace game::ai::agents {
 /* 0x5054A0 (ret 8): slot 1, the tick. The index moves to the next player (wrapping to 1 past the last player), the
@@ -101,5 +77,23 @@ uint32_t CAIAgentEvaluation::Tick(uint32_t now, uint32_t budget)
 
 uint32_t CC_THISCALL S4R_CAIAgentEvaluation_Tick(CAIAgentEvaluation *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(now, budget);
+    return self->CAIAgentEvaluation::Tick(now, budget);
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+game::ai::agents::CAIAgentEvaluation *CC_THISCALL S4R_CAIAgentEvaluation_Ctor(game::ai::agents::CAIAgentEvaluation *self, void *entries)
+{
+    return ::new (static_cast<void *>(self)) CAIAgentEvaluation(entries);
+}
+void CC_THISCALL S4R_CAIAgentEvaluation_DtorBody(game::ai::agents::CAIAgentEvaluation *self)
+{
+    self->game::ai::agents::CAIAgentEvaluation::~CAIAgentEvaluation();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::agents::CAIAgentEvaluation *CC_THISCALL S4R_CAIAgentEvaluation_DeletingDtor(game::ai::agents::CAIAgentEvaluation *self, uint32_t flags)
+{
+    self->game::ai::agents::CAIAgentEvaluation::~CAIAgentEvaluation();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

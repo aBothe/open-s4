@@ -17,18 +17,17 @@ class CAINormalSectorAI;
 }
 
 namespace game::ai::agents {
-class CAIAgentEvalDefence : public CAIAgent {
+class CAIAgentEvalDefence final : public CAIAgent {
 public:
     sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     uint32_t        value;           /* +0x28: a value of the evaluation, zero when built; Load reads it after the tag 0xA59F5002 and Save writes it. Its meaning is not known, named after its use */
 
     /* the rebuilt members; the hook thunks S4R_CAIAgentEvalDefence_* below call these */
-    CAIAgentEvalDefence *Ctor();  /* 0x5056C0 (ret 0) */
-    void DtorBody();  /* 0x505700 (ret 0) */
-    CAIAgentEvalDefence *DeletingDtor(uint32_t flags);  /* 0x5056E0 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x505710 (slot 1, ret 8) */
-    void Load(io::stream::CMemStream &stream);  /* 0x505720 (slot 3, ret 8) */
-    void Save(io::stream::CMemStream &stream);  /* 0x505770 (slot 4, ret 8) */
+    CAIAgentEvalDefence();
+    ~CAIAgentEvalDefence();
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x505710 (slot 1, ret 8) */
+    void Load(io::stream::CMemStream &stream) override;  /* 0x505720 (slot 3, ret 8) */
+    void Save(io::stream::CMemStream &stream) override;  /* 0x505770 (slot 4, ret 8) */
     /* 0x5057D0 (thiscall, one argument; ret 4): sets the owner (+0x24). */
     void SetOwner(sectors::CAINormalSectorAI *newOwner);
 };

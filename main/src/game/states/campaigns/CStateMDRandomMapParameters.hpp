@@ -13,7 +13,7 @@
  * constructor 0x4DAB80 (flag = the factory's int: 0 opens dialog 7, otherwise dialog 6). The dialog is opened by Open
  * (0x4DBC70) on g_currentDialog with the procedure 0x548070 (S4R_CStateMDRandomMapParameters_DialogProcedure). */
 namespace game::states::addons {
-class CStateMDRandomMapParameters : public CGameState {
+class CStateMDRandomMapParameters final : public CGameState {
 public:
     /* the "Neue Welt" check box of the random map screen and its label, shown when Mission CD 2 is available */
     static constexpr int kNewWorldCheckbox      = 0x7E9;

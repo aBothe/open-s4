@@ -57,12 +57,6 @@ const void *LocalCommandVtable()
     return reinterpret_cast<const void *>(static_cast<uintptr_t>(0x005C2524u));
 }
 
-/* the vtable of an object (virtual slot k is the dword at k * 4) */
-void *const *VTableOf(const void *obj)
-{
-    return *reinterpret_cast<void *const *const *>(obj);
-}
-
 /* the role of a building (every caller has a building from 0x4B7A60 or 0x4B7A90) */
 game::roles::IBuildingRole *RoleOf(const ObjectBase *obj)
 {

@@ -15,8 +15,10 @@ class CAINormalSectorAI;
 }
 
 namespace game::ai::agents {
-class CAIAgentGeologists : public CAIAgent {
+class CAIAgentGeologists final : public CAIAgent {
 public:
+    /* the constructor is the exe's (not rebuilt): only the base constructor is named here */
+    explicit CAIAgentGeologists(const char *agentName) : CAIAgent(agentName), owner(nullptr) {}
     sectors::CAINormalSectorAI *owner;  /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
 
@@ -37,7 +39,7 @@ public:
     /* 0x505620 (ret 8): the next cell of the record's table walk; the cell goes to the two outputs (both 0 when none) */
     static bool NextCell(GeoRecord *rec, uint32_t *x, uint32_t *y);
 
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x505810 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x505810 (slot 1, ret 8) */
 };
 }
 

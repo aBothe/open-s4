@@ -21,7 +21,7 @@ namespace game::states::game {
 /* The running game (state factory 0x4C4850, vtable 0x5D8FB0). Still original except the function that
  * ends the game (CStateGame_Run.cpp), the constructor (Construct) and the factory (Create, CStateGame_Create.cpp); the members are
  * reached through their offsets. */
-class CStateGame : public CGameState {
+class CStateGame final : public CGameState {
 public:
 
     /* 0x4C4950 (thiscall, one stack argument that is not read; ret 4; returns this): the constructor, run on the block the

@@ -10,7 +10,7 @@
  * mission 0 plays the intro video first when the video setting is on), the back button 0x5A and Esc send 0x1F50 (back
  * to the Add-On campaigns menu). */
 namespace game::states::addons {
-class CStateAOCampaignTrojan : public CGameState {
+class CStateAOCampaignTrojan final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */

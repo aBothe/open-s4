@@ -9,7 +9,7 @@
 
 /* main menu, CStateMainMenu.cpp; 0x10 bytes, vtable 0x5D9904 in the original */
 namespace game::states::menus {
-class CStateMainMenu : public CGameState {
+class CStateMainMenu final : public CGameState {
 public:
     explicit CStateMainMenu(int param);                /* 0x4d4aa0 */
     ~CStateMainMenu() override;                        /* 0x4d5150 (deleting: 0x4d5130) */

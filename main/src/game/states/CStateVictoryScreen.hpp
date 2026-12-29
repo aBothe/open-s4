@@ -9,7 +9,7 @@
 /* The victory screen (state factory 0x4DD7F0, vtable 0x5DA578; 4 bytes) after winning a mission (dialog 0xC of
    the start screens, its dialog procedure 0x540B80 is original). Any key or mouse click ends it. */
 namespace game::states::menus {
-class CStateVictoryScreen : public CGameState {
+class CStateVictoryScreen final : public CGameState {
 public:
     static uint8_t &RenderInit() { static uint8_t value{}; return value; }
     static DWORD &LastRender() { static DWORD value{}; return value; }

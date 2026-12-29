@@ -11,6 +11,9 @@ namespace io { class CMapFile; }
 
 namespace game::simulation {
 
+/* the trace line of a logic update; RegisterForLogicUpdate compares the pointer, so both sides use this one object */
+inline constexpr char kLogicUpdateTraceFormat[] = "LogicUpdate(): id %u, type %u / %u";
+
 class CMapObjectMgr {
 public:
     uint32_t pad00;                              /* +0x00: not read by the rebuilt code */

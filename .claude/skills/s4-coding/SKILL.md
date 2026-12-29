@@ -127,6 +127,8 @@ signature and `ret` size.
 ## Real classes
 - A class of the game is a C++ class with `virtual` methods, inheritance, a real constructor and destructor. No exe
   vtable address, no vtable member, no `VFUNC` or raw vptr read on it. A family converts as a whole.
+- A converted class that nothing derives from is `final`. Base classes are not, and a class that still gets its vtable
+  from a raw store is not (the compiler would call its methods directly).
 - The build has no RTTI: identify a type with a virtual method or a type id, not with `msvc6::RTDynamicCast`.
 - The DLL runs no dynamic initialisers: no namespace-scope or static object with a constructor. Use
   `alignas(8) static uint8_t s_storage[N];` (`alignas` on declaration and definition) and placement new.

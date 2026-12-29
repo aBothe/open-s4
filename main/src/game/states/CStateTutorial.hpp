@@ -11,7 +11,7 @@
    button: dialog 0xB (its dialog procedure 0x5433B0 is original) lists the tutorial missions; command 0x68
    loads the chosen tutorial map and starts the game. */
 namespace game::states::menus {
-class CStateTutorial : public CGameState {
+class CStateTutorial final : public CGameState {
 public:
 
     static msvc6::MsvcString * MapFormat() { return &::util::MapFileNameFormats::tutorial; } /* printf format of the tutorial maps' names */

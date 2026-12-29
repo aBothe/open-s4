@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CEyeCatcherBarInfo : public CInfoExchange {
+class CEyeCatcherBarInfo final : public CInfoExchange {
 public:
     /* The object at 0x007943e0 (a global of the original; the accessor is the only place of its address). */
     static CEyeCatcherBarInfo &Instance() { return *reinterpret_cast<CEyeCatcherBarInfo *>(s_storage); }

@@ -11,7 +11,7 @@
  * menu): when it ends, the file DEMO.HTM of the game folder is opened with the shell. A key (0x20) or a click
  * (event 7) ends it. */
 namespace game::states::menus {
-class CStateSlideshow : public CGameState {
+class CStateSlideshow final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; }

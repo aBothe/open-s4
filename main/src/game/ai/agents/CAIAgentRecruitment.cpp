@@ -25,39 +25,23 @@ using game::ai::agents::CAIAgentRecruitment;
 
 namespace game::ai::agents {
 /* 0x5066E0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CAIAgentRecruitment::DtorBody()
+CAIAgentRecruitment::~CAIAgentRecruitment()
 {
-    CAIAgent::DtorBody();
 }
 
 /* 0x5066C0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentRecruitment *CAIAgentRecruitment::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 #define AI_RECRUITMENT_NAME          ("recruitment")   /* 'recruitment' */
-#define AI_VTABLE_CAIAGENTRECRUITMENT ((const void *)0x005F5D88u)
 
 /* 0x5066A0 (ret 0): the constructor (thiscall, no arguments; returns this in eax). The base constructor (0x5030A0) is called
    with the name 'recruitment' first; then this class's vtable, the owner and the field at +0x28 are stored. Init is not called. */
-CAIAgentRecruitment *CAIAgentRecruitment::Ctor()
+CAIAgentRecruitment::CAIAgentRecruitment() : CAIAgent(AI_RECRUITMENT_NAME)
 {
-    S4R_CAIAgent_Ctor(this, AI_RECRUITMENT_NAME);
-    this->vtable = AI_VTABLE_CAIAGENTRECRUITMENT;
     this->owner = nullptr;
     this->field28 = 0;
-    return this;
 }
 } /* namespace game::ai::agents */
 
-CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_Ctor(CAIAgentRecruitment *self)
-{
-    return self->Ctor();
-}
 
 /* ---- the tick (slot 1, 0x5066F0) ----
    Boundary (original, called as they are): 0x508AF0 (count of candidates for the owner's record at esi, with 0x18),
@@ -141,6 +125,22 @@ uint32_t CAIAgentRecruitment::Tick(uint32_t now, uint32_t budget)
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
-void CC_THISCALL S4R_CAIAgentRecruitment_DtorBody(CAIAgentRecruitment *self) { self->DtorBody(); }
-CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_DeletingDtor(CAIAgentRecruitment *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(CAIAgentRecruitment *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
+uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(CAIAgentRecruitment *self, uint32_t now, uint32_t budget) { return self->CAIAgentRecruitment::Tick(now, budget); }
+
+/* hook entry points (thin thunks; the members are called qualified) */
+game::ai::agents::CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_Ctor(game::ai::agents::CAIAgentRecruitment *self)
+{
+    return ::new (static_cast<void *>(self)) CAIAgentRecruitment();
+}
+void CC_THISCALL S4R_CAIAgentRecruitment_DtorBody(game::ai::agents::CAIAgentRecruitment *self)
+{
+    self->game::ai::agents::CAIAgentRecruitment::~CAIAgentRecruitment();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::agents::CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_DeletingDtor(game::ai::agents::CAIAgentRecruitment *self, uint32_t flags)
+{
+    self->game::ai::agents::CAIAgentRecruitment::~CAIAgentRecruitment();
+    if (flags & 1)
+        game_delete(self);
+    return self;
+}

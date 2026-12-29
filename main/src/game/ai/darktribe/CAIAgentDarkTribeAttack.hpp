@@ -25,7 +25,7 @@ class CAIDarkTribeSectorAI;
 }
 
 namespace game::ai::darktribe {
-class CAIAgentDarkTribeAttack : public agents::CAIAgent {
+class CAIAgentDarkTribeAttack final : public agents::CAIAgent {
 public:
     sectors::CAIDarkTribeSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     uint32_t        state;           /* +0x28: the state of the tick (0 to 7, see above); 0 at Init; Load and Save write it as an index from 0 to 7 */
@@ -36,12 +36,11 @@ public:
     uint32_t        targets;         /* +0x40: the count of the kind list's nodes ordered by OrderKindList (set by the CHECK and WAIT_FOR_RETURN states); 0 at Init; saved */
 
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
-    CAIAgentDarkTribeAttack *Ctor();  /* 0x501B00 (ret 0) */
-    void DtorBody();  /* 0x501B90 (ret 0) */
-    CAIAgentDarkTribeAttack *DeletingDtor(uint32_t flags);  /* 0x501B70 (slot 0, ret 4) */
+    CAIAgentDarkTribeAttack();
+    ~CAIAgentDarkTribeAttack();
     void Init();  /* 0x501CE0 (ret 0) */
-    void Load(io::stream::CMemStream &stream);  /* 0x501BA0 (slot 3, ret 8) */
-    void Save(io::stream::CMemStream &stream);  /* 0x501C50 (slot 4, ret 8) */
+    void Load(io::stream::CMemStream &stream) override;  /* 0x501BA0 (slot 3, ret 8) */
+    void Save(io::stream::CMemStream &stream) override;  /* 0x501C50 (slot 4, ret 8) */
     uint8_t HasCountedNode();  /* 0x501D50 (ret 0) */
     uint8_t HasKindNode(uint32_t wanted);  /* 0x501D80 (ret 4) */
     uint8_t Locate();  /* 0x501DC0 (ret 0) */
@@ -67,7 +66,7 @@ public:
     /* 0x5087A0 (cdecl, four stack arguments: the player, x, y, mode; ret 0; the result is eax): the nearest flying object of the
        player's bucket 1 to (x, y), with the mask 2 when the low byte of mode is not zero, else 0 (FlyingEntityBuckets::FindNearest). */
     static uint32_t NearestFlyingObject(uint32_t player, uint32_t x, uint32_t y, uint32_t mode);
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x502BC0 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x502BC0 (slot 1, ret 8) */
     /* 0x502840 (thiscall, no stack arguments, ret 0; returns a signed int: 1, -1 or the count of the visited nodes): the attack's
        check, called by the tick in the ATTACK state. See CAIAgentDarkTribeAttack_Check.cpp. */
     int32_t Check();

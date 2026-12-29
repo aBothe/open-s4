@@ -211,12 +211,6 @@ void LoadTypeElement(AdvXmlDocument *document, game::names::CNameValueMap *map, 
         LoadRecord(document, map, record, type);
 }
 
-/* the byte of a global at a fixed address (the original's mov al, [address]) */
-uint8_t &ByteGlobal(uintptr_t address)
-{
-    return *reinterpret_cast<uint8_t *>(address);
-}
-
 /* the dword of a global at a fixed address */
 int32_t &DwordGlobal(uintptr_t address)
 {

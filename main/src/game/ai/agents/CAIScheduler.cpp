@@ -12,7 +12,7 @@
  *   ScalarDtor (slot 0, 0x5031D0, thiscall): the deleting destructor; it calls DtorBody.
  *   DtorBody (0x5031F0): stores the scheduler vtable 0x5F59A8, calls ClearChildren (0x503350), which detaches every child (Detach),
  *   then runs the agent body (0x5030F0). The original SEH frame of the body is not modelled.
- *   Construct (0x5031B0) calls the agent constructor 0x5030A0 (rebuilt: CAIAgent::Construct), then stores 0x5F59A8, and Init (0x503240, ret 0x10).
+ *   the constructor (0x5031B0) is CAIScheduler(): the base constructor with the name "Scheduler", then count and head are zeroed; Init (0x503240, ret 0x10).
  */
 
 /*
@@ -102,15 +102,12 @@ void CAIScheduler::ClearChildren()
         Detach(head);
 }
 
-/* 0x5031B0 (thiscall, no arguments; ret 0; returns this): the constructor. The agent constructor (0x5030A0, rebuilt as
-   CAIAgent::Construct) runs with the name "Scheduler" first; then the vtable 0x5F59A8, count 0 and head null. */
-CAIScheduler *CAIScheduler::Construct()
+/* 0x5031B0 (thiscall, no arguments; ret 0; returns this): the constructor. The agent constructor runs with the name
+   "Scheduler"; then count 0 and head null. */
+CAIScheduler::CAIScheduler() : CAIAgent("Scheduler")
 {
-    CAIAgent::Construct("Scheduler");
-    *reinterpret_cast<uint32_t *>(this) = 0x005F59A8u;
-    this->count = 0;
-    this->head = nullptr;
-    return this;
+    count = 0;
+    head = nullptr;
 }
 
 /* 0x503240 (thiscall, a node and three arguments; ret 0x10): the node leaves the list of its parent (Detach on the parent, when
@@ -126,22 +123,10 @@ void CAIScheduler::Init(CAIAgent *node, uint32_t a, uint32_t b, uint32_t c)
     InsertSorted(node);
 }
 
-/* 0x5031F0 (ret 0): the scheduler body. Stores the scheduler vtable, clears the children, then runs the agent body.
-   The original SEH frame (fs:[0]) around this body is not modelled: nothing in this path throws. */
-void CAIScheduler::DtorBody()
+/* 0x5031F0 (ret 0): the scheduler body. Clears the children, then the agent's part (the compiler runs ~CAIAgent). */
+CAIScheduler::~CAIScheduler()
 {
-    *reinterpret_cast<uint32_t *>(this) = 0x005F59A8u;
     ClearChildren();
-    CAIAgent::DtorBody();
-}
-
-/* 0x5031D0 (slot 0, thiscall, flags, ret 4): the deleting destructor. Frees the object when bit 0 of flags is set. */
-CAIScheduler *CAIScheduler::ScalarDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
 }
 /* 0x5033A0 (slot 1, thiscall, now and budget, ret 8): the tick of the scheduler. Each due child (key1 <= now, cost within the
    budget) runs its slot 1 with (now, budget); the child is unlinked, re-timed and re-inserted, and the budget is spent. The return
@@ -198,9 +183,12 @@ void CC_THISCALL S4R_CAIScheduler_Unlink(CAIScheduler *self, CAIAgent *node) { s
 void CC_THISCALL S4R_CAIScheduler_InsertSorted(CAIScheduler *self, CAIAgent *node) { self->InsertSorted(node); }
 void CC_THISCALL S4R_CAIScheduler_SetKey(CAIScheduler *self, CAIAgent *node, uint32_t key) { self->SetKey(node, key); }
 void CC_THISCALL S4R_CAIScheduler_ClearChildren(CAIScheduler *self) { self->ClearChildren(); }
-void CC_THISCALL S4R_CAIScheduler_DtorBody(CAIScheduler *self) { self->DtorBody(); }
+void CC_THISCALL S4R_CAIScheduler_DtorBody(CAIScheduler *self) {
+    self->CAIScheduler::~CAIScheduler();
+    S4R_NO_TAIL_JUMP();
+}
 CAIScheduler *CC_THISCALL S4R_CAIScheduler_Construct(CAIScheduler *self) {
-    CAIScheduler *r = self->Construct();
+    CAIScheduler *r = ::new (static_cast<void *>(self)) CAIScheduler();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
     return r;
@@ -217,7 +205,10 @@ uint32_t CC_THISCALL S4R_CAIScheduler_Tick(CAIScheduler *self, uint32_t now, uin
     return r;
 }
 CAIScheduler *CC_THISCALL S4R_CAIScheduler_ScalarDtor(CAIScheduler *self, uint32_t flags) {
-    CAIScheduler *r = self->ScalarDtor(flags);
+    self->CAIScheduler::~CAIScheduler();
+    if (flags & 1)
+        game_delete(self);
+    CAIScheduler *r = self;
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
     return r;

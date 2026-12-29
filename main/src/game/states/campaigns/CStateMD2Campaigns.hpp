@@ -9,7 +9,7 @@
  * dialog 0 of the Mission CD 2 (::addons::CMissionCD2, procedure 0x544550). The campaigns are 0x11..0x14, the missions are
  * 0x23xx events; the back command goes to the main menu. */
 namespace game::states::addons {
-class CStateMD2Campaigns : public CGameState {
+class CStateMD2Campaigns final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */

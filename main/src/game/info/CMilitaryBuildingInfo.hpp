@@ -12,7 +12,7 @@
 
 namespace game::info {
 
-class CMilitaryBuildingInfo : public CBuildingInfo {
+class CMilitaryBuildingInfo final : public CBuildingInfo {
 public:
     /* The record size: slot 1 of the class returns it (S4R_CMilitaryBuildingInfo_GetSize). */
     static constexpr uint32_t kSize = 0x3C;

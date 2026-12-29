@@ -22,19 +22,11 @@ using game::ai::agents::CAIAgentMovingHome;
 
 namespace game::ai::agents {
 /* 0x512BF0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CAIAgentMovingHome::DtorBody()
+CAIAgentMovingHome::~CAIAgentMovingHome()
 {
-    CAIAgent::DtorBody();
 }
 
 /* 0x512BD0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentMovingHome *CAIAgentMovingHome::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 } /* namespace game::ai::agents */
 
 /* ---- the tick (slot 1, 0x506580) ----
@@ -119,6 +111,18 @@ uint32_t CAIAgentMovingHome::Tick(uint32_t now, uint32_t budget)
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
-void CC_THISCALL S4R_CAIAgentMovingHome_DtorBody(CAIAgentMovingHome *self) { self->DtorBody(); }
-CAIAgentMovingHome *CC_THISCALL S4R_CAIAgentMovingHome_DeletingDtor(CAIAgentMovingHome *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentMovingHome_Tick(CAIAgentMovingHome *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
+uint32_t CC_THISCALL S4R_CAIAgentMovingHome_Tick(CAIAgentMovingHome *self, uint32_t now, uint32_t budget) { return self->CAIAgentMovingHome::Tick(now, budget); }
+
+/* hook entry points (thin thunks; the members are called qualified) */
+void CC_THISCALL S4R_CAIAgentMovingHome_DtorBody(game::ai::agents::CAIAgentMovingHome *self)
+{
+    self->game::ai::agents::CAIAgentMovingHome::~CAIAgentMovingHome();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::agents::CAIAgentMovingHome *CC_THISCALL S4R_CAIAgentMovingHome_DeletingDtor(game::ai::agents::CAIAgentMovingHome *self, uint32_t flags)
+{
+    self->game::ai::agents::CAIAgentMovingHome::~CAIAgentMovingHome();
+    if (flags & 1)
+        game_delete(self);
+    return self;
+}

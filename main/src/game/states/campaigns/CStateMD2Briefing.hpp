@@ -12,7 +12,7 @@
  * factory, param = mission << 16 | campaign), 0x10 bytes, vtable 0x5D99F4. The screens are the Mission CD 2's dialog 1
  * (procedure 0x543DB0). Its states come from CStateMD2Campaigns (the back and mission events push this state). */
 namespace game::states::addons {
-class CStateMD2Briefing : public CGameState {
+class CStateMD2Briefing final : public CGameState {
 public:
 
     static msvc6::MsvcString * MapFormat() { return ::util::MapFileNameFormats::missionCd2; } /* the four map file formats, filled by the original's static init */

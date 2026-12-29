@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CGroupSideBarInfo : public CInfoExchange {
+class CGroupSideBarInfo final : public CInfoExchange {
 public:
     /* The object at 0x00794b58 (a global of the original; the accessor is the only place of its address). */
     static CGroupSideBarInfo &Instance() { return *reinterpret_cast<CGroupSideBarInfo *>(s_storage); }

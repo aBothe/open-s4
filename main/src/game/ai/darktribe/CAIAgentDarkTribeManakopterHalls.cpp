@@ -46,19 +46,11 @@ namespace game::ai::darktribe {
 #define AI_DT_HALLS_TIME_DIVISOR 14u                          /* the time quotient: (+0x20) / 14 */
 
 /* 0x511510 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CAIAgentDarkTribeManakopterHalls::DtorBody()
+CAIAgentDarkTribeManakopterHalls::~CAIAgentDarkTribeManakopterHalls()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x5114F0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeManakopterHalls *CAIAgentDarkTribeManakopterHalls::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 /* 0x505250 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0, or 7 * P+0x50 << 13 when a hall
    was counted (see the header of this file). A zero time returns 0 at once. */
@@ -119,27 +111,33 @@ void CAIAgentDarkTribeManakopterHalls::Save(io::stream::CMemStream &stream)
 } /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
-void CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(CAIAgentDarkTribeManakopterHalls *self)
-{
-    self->DtorBody();
-}
 
-CAIAgentDarkTribeManakopterHalls *CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DeletingDtor(CAIAgentDarkTribeManakopterHalls *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t budget)
 {
-    return self->Tick(time, budget);
+    return self->CAIAgentDarkTribeManakopterHalls::Tick(time, budget);
 }
 
 void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(CAIAgentDarkTribeManakopterHalls *self, io::stream::CMemStream *stream)
 {
-    self->Load(*stream);
+    self->CAIAgentDarkTribeManakopterHalls::Load(*stream);
 }
 
 void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Save(CAIAgentDarkTribeManakopterHalls *self, io::stream::CMemStream *stream)
 {
-    self->Save(*stream);
+    self->CAIAgentDarkTribeManakopterHalls::Save(*stream);
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+void CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeManakopterHalls::~CAIAgentDarkTribeManakopterHalls();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, uint32_t flags)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeManakopterHalls::~CAIAgentDarkTribeManakopterHalls();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

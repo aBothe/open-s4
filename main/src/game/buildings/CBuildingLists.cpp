@@ -1308,11 +1308,6 @@ void PutDword424AF0(uint8_t *obj, uint32_t offset, uint32_t value)
     *reinterpret_cast<uint32_t *>(obj + offset) = value;
 }
 
-void PutByte424AF0(uint8_t *obj, uint32_t offset, uint8_t value)
-{
-    *reinterpret_cast<uint8_t *>(obj + offset) = value;
-}
-
 uint8_t HighByte424AF0(const uint8_t *obj)
 {
     return static_cast<uint8_t>(reinterpret_cast<uintptr_t>(obj) >> 24);
@@ -1530,7 +1525,6 @@ uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self)
 /* 0x429A30 (thiscall, no stack args; ret 0): straight-line; clears the words at +0x14, +0x16, +0x18, +0x1A and the byte at +0x1C. */
 void CC_THISCALL S4R_RoleClearFields429A30(void *self)
 {
-    uint8_t *const obj = static_cast<uint8_t *>(self);
     game::roles::IBuildingRole *const role = static_cast<game::roles::IBuildingRole *>(self);
     role->searchCursor0 = 0;
     role->searchLimit0 = 0;

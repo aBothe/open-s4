@@ -102,7 +102,7 @@ namespace game::ai {
 CAIMain *CAIMain::Construct()
 {
     this->vtable = AI_VTABLE_IAIMAIN;
-    this->Scheduler()->Construct();
+    ::new (static_cast<void *>(this->Scheduler())) game::ai::agents::CAIScheduler();
     S4R_CAIAgentEvaluation_Ctor(&this->evaluation, &game::ai::CAIEvaluationTable::Instance());   /* the evaluation sub-object (0x505440, rebuilt) */
     this->Scheduler()->Init(this->SubObject(), 0x0F, 0x100, 8);
     this->vtable = AI_VTABLE_CAIMAIN;

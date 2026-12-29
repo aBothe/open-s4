@@ -21,8 +21,11 @@ class CAINormalSectorAI;
 }
 
 namespace game::ai::agents {
-class CAIAgentPioneers : public CAIAgent {
+class CAIAgentPioneers final : public CAIAgent {
 public:
+    /* the constructor is the exe's (not rebuilt): only the base constructor is named here */
+    explicit CAIAgentPioneers(const char *agentName) : CAIAgent(agentName), owner(nullptr) {}
+    ~CAIAgentPioneers() override;
     sectors::CAINormalSectorAI *owner;        /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     int32_t   cacheX;       /* +0x28: the cached target cell x (kept while the stamp is recent) */
     int32_t   cacheY;       /* +0x2C: the cached target cell y */
@@ -35,9 +38,7 @@ public:
     int32_t   candidateDistance;/* +0x44: the best candidate's distance (0x7FFFFFFF at the start) */
 
     /* the functions; the hook thunks S4R_CAIAgentPioneers_* below call these */
-    void DtorBody();  /* 0x505F60 (ret 0) */
-    CAIAgentPioneers *DeletingDtor(uint32_t flags);  /* 0x505F40 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x5061A0 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x5061A0 (slot 1, ret 8) */
     /* 0x506010 (thiscall, two stack arguments: the x and y pointers; ret 8; returns bool): the refresh of the cache. Takes the
        cell of (*x, *y) (the record low word must not be 0), then scans the ring of 49 block offsets around the owner's block. */
     bool Refresh(int32_t *x, int32_t *y);

@@ -464,7 +464,7 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
         int k = 0;
         if (pairs[0].key != 0) {
             for (;;) {
-                if (pairs[k].key == entries[i].kind)
+                if (pairs[k].key == static_cast<uint32_t>(entries[i].kind))
                     break;
                 ++k;
                 if (pairs[k].key == 0)

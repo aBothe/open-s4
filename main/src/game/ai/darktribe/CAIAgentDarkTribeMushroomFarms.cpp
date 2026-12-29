@@ -38,19 +38,11 @@ namespace game::ai::darktribe {
 #define AI_DT_MUSHROOM_DRAW_MASK    0x7F        /* the draw: bits 16 to 22 of the seed */
 
 /* 0x511410 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CAIAgentDarkTribeMushroomFarms::DtorBody()
+CAIAgentDarkTribeMushroomFarms::~CAIAgentDarkTribeMushroomFarms()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x5113F0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeMushroomFarms *CAIAgentDarkTribeMushroomFarms::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 /* the object's kind tests (stdcall: the object first, then the kind; slots 4 and 5) */
 static uint8_t MushroomTestSlot4(void *obj, uint32_t kind)
@@ -105,17 +97,23 @@ uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t budget)
 } /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
-void CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_DtorBody(CAIAgentDarkTribeMushroomFarms *self)
-{
-    self->DtorBody();
-}
 
-CAIAgentDarkTribeMushroomFarms *CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_DeletingDtor(CAIAgentDarkTribeMushroomFarms *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_Tick(CAIAgentDarkTribeMushroomFarms *self, uint32_t time, uint32_t budget)
 {
-    return self->Tick(time, budget);
+    return self->CAIAgentDarkTribeMushroomFarms::Tick(time, budget);
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+void CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_DtorBody(game::ai::darktribe::CAIAgentDarkTribeMushroomFarms *self)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeMushroomFarms::~CAIAgentDarkTribeMushroomFarms();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::darktribe::CAIAgentDarkTribeMushroomFarms *CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeMushroomFarms *self, uint32_t flags)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeMushroomFarms::~CAIAgentDarkTribeMushroomFarms();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

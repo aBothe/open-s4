@@ -47,19 +47,11 @@ namespace game::ai::darktribe {
 #define AI_DT_GARDENERS_ORDER_KIND  5           /* the order's mode (slot 8) */
 
 /* 0x5113E0 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CAIAgentDarkTribeDarkGardeners::DtorBody()
+CAIAgentDarkTribeDarkGardeners::~CAIAgentDarkTribeDarkGardeners()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x5113C0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeDarkGardeners *CAIAgentDarkTribeDarkGardeners::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 /* the object's virtual calls (stdcall: the object is the first argument; slot 2 takes an id, slot 3 takes nothing more) */
 static uint32_t GardenersValueOfId(void *obj, uint32_t id)
@@ -142,17 +134,23 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t budget)
 } /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
-void CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DtorBody(CAIAgentDarkTribeDarkGardeners *self)
-{
-    self->DtorBody();
-}
 
-CAIAgentDarkTribeDarkGardeners *CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DeletingDtor(CAIAgentDarkTribeDarkGardeners *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_Tick(CAIAgentDarkTribeDarkGardeners *self, uint32_t time, uint32_t budget)
 {
-    return self->Tick(time, budget);
+    return self->CAIAgentDarkTribeDarkGardeners::Tick(time, budget);
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+void CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DtorBody(game::ai::darktribe::CAIAgentDarkTribeDarkGardeners *self)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeDarkGardeners::~CAIAgentDarkTribeDarkGardeners();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::darktribe::CAIAgentDarkTribeDarkGardeners *CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeDarkGardeners *self, uint32_t flags)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeDarkGardeners::~CAIAgentDarkTribeDarkGardeners();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

@@ -11,12 +11,6 @@
 
 namespace {
 
-/* the global log stream (a guess, see the file header) */
-void *LogStream()
-{
-    return CTrace::LogStream();
-}
-
 /* the basic_ios part of a stream: the virtual base, at the offset stored in the vtable (+4) */
 uint8_t *IosOf(void *stream)
 {

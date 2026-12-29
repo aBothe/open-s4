@@ -939,7 +939,7 @@ CGfxManager *CC_THISCALL S4R_CGfxManager_ctor(CGfxManager *self, bool highColor,
 {
     return new (self) CGfxManager(highColor, addOn, missionCD);
 }
-void CC_THISCALL S4R_CGfxManager_dtor(CGfxManager *self) { self->~CGfxManager(); }
+void CC_THISCALL S4R_CGfxManager_dtor(CGfxManager *self) { self->CGfxManager::~CGfxManager(); }
 bool CC_THISCALL S4R_CGfxManager_Init(CGfxManager *self) { return self->Init(); }
 void CC_THISCALL S4R_CGfxManager_SetAltLandscape(CGfxManager *self, bool on) { self->SetAltLandscape(on); }
 bool CC_THISCALL S4R_CGfxManager_EnableGfxFile(CGfxManager *self, int file, int type, bool mapped, int version)

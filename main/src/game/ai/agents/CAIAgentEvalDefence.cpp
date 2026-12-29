@@ -21,7 +21,6 @@
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentEvalDefence;
 
-#define AI_VTABLE_CAIAGENTEVALDEFENCE ((const void *)0x005F5D40u)
 static inline const char * AiEvaldefName() { return "defence evaluation"; } /* 'defence evaluation' */
 
 /* the tags of the defence part, after the base's part (the original's values) */
@@ -33,49 +32,26 @@ static inline const char * AiEvaldefName() { return "defence evaluation"; } /* '
 namespace game::ai::agents {
 /* 0x5056C0 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
    one stores its own vtable after it (the original's order). The owner and the value start at zero. */
-CAIAgentEvalDefence *CAIAgentEvalDefence::Ctor()
+CAIAgentEvalDefence::CAIAgentEvalDefence() : CAIAgent(AiEvaldefName())
 {
-    S4R_CAIAgent_Ctor(this, AiEvaldefName());
-    this->vtable = AI_VTABLE_CAIAGENTEVALDEFENCE;
     this->owner = nullptr;
     this->value = 0;
-    return this;
 }
 } /* namespace game::ai::agents */
 
-CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_Ctor(CAIAgentEvalDefence *self)
-{
-    return self->Ctor();
-}
 
 namespace game::ai::agents {
 /* 0x505700 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CAIAgentEvalDefence::DtorBody()
+CAIAgentEvalDefence::~CAIAgentEvalDefence()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 } /* namespace game::ai::agents */
 
-void CC_THISCALL S4R_CAIAgentEvalDefence_DtorBody(CAIAgentEvalDefence *self)
-{
-    self->DtorBody();
-}
 
 namespace game::ai::agents {
 /* 0x5056E0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentEvalDefence *CAIAgentEvalDefence::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 } /* namespace game::ai::agents */
 
-CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_DeletingDtor(CAIAgentEvalDefence *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 namespace game::ai::agents {
 /* 0x505710 (ret 8): slot 1, the tick. Runs the defence evaluation of the owner (0x5123B0) and returns 0. The two
@@ -91,7 +67,7 @@ uint32_t CAIAgentEvalDefence::Tick(uint32_t now, uint32_t budget)
 
 uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(CAIAgentEvalDefence *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(now, budget);
+    return self->CAIAgentEvalDefence::Tick(now, budget);
 }
 
 namespace game::ai::agents {
@@ -110,7 +86,7 @@ void CAIAgentEvalDefence::Load(io::stream::CMemStream &stream)
 
 void CC_STDCALL S4R_CAIAgentEvalDefence_Load(CAIAgentEvalDefence *self, io::stream::CMemStream *stream)
 {
-    self->Load(*stream);
+    self->CAIAgentEvalDefence::Load(*stream);
 }
 
 namespace game::ai::agents {
@@ -129,7 +105,7 @@ void CAIAgentEvalDefence::Save(io::stream::CMemStream &stream)
 
 void CC_STDCALL S4R_CAIAgentEvalDefence_Save(CAIAgentEvalDefence *self, io::stream::CMemStream *stream)
 {
-    self->Save(*stream);
+    self->CAIAgentEvalDefence::Save(*stream);
 }
 
 namespace game::ai::agents {
@@ -144,4 +120,22 @@ void CC_THISCALL S4R_CAIAgentEvalDefence_SetOwner(CAIAgentEvalDefence *self, gam
 {
     self->SetOwner(owner);
     S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+game::ai::agents::CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_Ctor(game::ai::agents::CAIAgentEvalDefence *self)
+{
+    return ::new (static_cast<void *>(self)) CAIAgentEvalDefence();
+}
+void CC_THISCALL S4R_CAIAgentEvalDefence_DtorBody(game::ai::agents::CAIAgentEvalDefence *self)
+{
+    self->game::ai::agents::CAIAgentEvalDefence::~CAIAgentEvalDefence();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::agents::CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_DeletingDtor(game::ai::agents::CAIAgentEvalDefence *self, uint32_t flags)
+{
+    self->game::ai::agents::CAIAgentEvalDefence::~CAIAgentEvalDefence();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

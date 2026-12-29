@@ -26,7 +26,6 @@
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentAttack;
 
-#define AI_VTABLE_CAIAGENTATTACK ((const void *)0x005F5A94u)
 static const char *AttackName() { return "attack"; } /* 'attack' */
 
 /* the tags of the attack part, after the base's part (the original's values) */
@@ -38,50 +37,27 @@ namespace game::ai::agents {
 /* 0x503540 (ret 0): the constructor (thiscall, no arguments; the original's EH frame for the Init call is not
    reproduced: Init cannot throw). The base constructor stores the base vtable first, so this one stores its own
    vtable next (the vptr rule), then the owner and the start values. */
-CAIAgentAttack *CAIAgentAttack::Ctor()
+CAIAgentAttack::CAIAgentAttack() : CAIAgent(AttackName())
 {
-    S4R_CAIAgent_Ctor(this, AttackName());
-    this->vtable = AI_VTABLE_CAIAGENTATTACK;
     this->owner = nullptr;
     Init();
-    return this;
 }
 } /* namespace game::ai::agents */
 
-CAIAgentAttack *CC_THISCALL S4R_CAIAgentAttack_Ctor(CAIAgentAttack *self)
-{
-    return self->Ctor();
-}
 
 namespace game::ai::agents {
 /* 0x5035C0 (ret 0): the body. The original jumps to the base body (0x5030F0), which sets the base vtable and leaves
    the scheduler's list; the same call here. */
-void CAIAgentAttack::DtorBody()
+CAIAgentAttack::~CAIAgentAttack()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 } /* namespace game::ai::agents */
 
-void CC_THISCALL S4R_CAIAgentAttack_DtorBody(CAIAgentAttack *self)
-{
-    self->DtorBody();
-}
 
 namespace game::ai::agents {
 /* 0x5035A0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentAttack *CAIAgentAttack::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 } /* namespace game::ai::agents */
 
-CAIAgentAttack *CC_THISCALL S4R_CAIAgentAttack_DeletingDtor(CAIAgentAttack *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 namespace game::ai::agents {
 /* 0x5037D0 (ret 0, thiscall: this = the agent): Init. The state, the step and the strength start at zero; one draw of
@@ -148,7 +124,7 @@ void CAIAgentAttack::Load(io::stream::CMemStream &stream)
 
 void CC_STDCALL S4R_CAIAgentAttack_Load(CAIAgentAttack *self, io::stream::CMemStream *stream)
 {
-    self->Load(*stream);
+    self->CAIAgentAttack::Load(*stream);
 }
 
 namespace game::ai::agents {
@@ -176,7 +152,7 @@ void CAIAgentAttack::Save(io::stream::CMemStream &stream)
 
 void CC_STDCALL S4R_CAIAgentAttack_Save(CAIAgentAttack *self, io::stream::CMemStream *stream)
 {
-    self->Save(*stream);
+    self->CAIAgentAttack::Save(*stream);
 }
 
 
@@ -264,5 +240,23 @@ uint32_t CAIAgentAttack::Tick(uint32_t now, uint32_t budget)
 
 uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(CAIAgentAttack *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(now, budget);
+    return self->CAIAgentAttack::Tick(now, budget);
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+game::ai::agents::CAIAgentAttack *CC_THISCALL S4R_CAIAgentAttack_Ctor(game::ai::agents::CAIAgentAttack *self)
+{
+    return ::new (static_cast<void *>(self)) CAIAgentAttack();
+}
+void CC_THISCALL S4R_CAIAgentAttack_DtorBody(game::ai::agents::CAIAgentAttack *self)
+{
+    self->game::ai::agents::CAIAgentAttack::~CAIAgentAttack();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::agents::CAIAgentAttack *CC_THISCALL S4R_CAIAgentAttack_DeletingDtor(game::ai::agents::CAIAgentAttack *self, uint32_t flags)
+{
+    self->game::ai::agents::CAIAgentAttack::~CAIAgentAttack();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

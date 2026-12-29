@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CBarracksInfo : public CBuildingInfo {
+class CBarracksInfo final : public CBuildingInfo {
 public:
     /* The object at 0x00794230 (a global of the original; the accessor is the only place of its address). */
     static CBarracksInfo &Instance() { return *reinterpret_cast<CBarracksInfo *>(s_storage); }

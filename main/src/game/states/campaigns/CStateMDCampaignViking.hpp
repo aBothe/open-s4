@@ -10,7 +10,7 @@
  * CD start screens (procedure 0x546EB0). Its mission buttons send 0x1B64 (wParam = mission 0..4), Esc and the back button
  * send 0x1B65 (back to the campaigns menu, CStateMDCampaigns). */
 namespace game::states::addons {
-class CStateMDCampaignViking : public CGameState {
+class CStateMDCampaignViking final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */

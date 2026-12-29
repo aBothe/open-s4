@@ -334,7 +334,7 @@ bool CC_CDECL S4R_InitGfxManager()
     if (!mgr->Init()) {
         CGfxManager *obj = resources::CGfxManager::Current();
         if (obj) {
-            obj->~CGfxManager();
+            obj->CGfxManager::~CGfxManager();
             util::Free(obj);
         }
         resources::CGfxManager::Current() = NULL;

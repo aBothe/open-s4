@@ -12,7 +12,7 @@
  * campaign), 0x10 bytes, vtable 0x5DA740. The screens are the Mission CD 3's dialog 1 (procedure 0x549870). Its states come from
  * CStateXMD3Campaigns (factory 0x4DF860, the back event pushes it). */
 namespace game::states::addons {
-class CStateXMD3Briefing : public CGameState {
+class CStateXMD3Briefing final : public CGameState {
 public:
 
     static msvc6::MsvcString * MapFormat() { return ::util::MapFileNameFormats::missionCd3; } /* four map file formats (filled by the original's static init) */

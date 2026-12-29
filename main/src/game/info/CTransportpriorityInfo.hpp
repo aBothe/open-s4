@@ -13,7 +13,7 @@
 
 namespace game::info {
 
-class CTransportpriorityInfo : public CInfoExchange {
+class CTransportpriorityInfo final : public CInfoExchange {
 public:
     /* The record size: slot 1 of the class returns it (S4R_CTransportpriorityInfo_GetSize). */
     static constexpr uint32_t kSize = 0x88;

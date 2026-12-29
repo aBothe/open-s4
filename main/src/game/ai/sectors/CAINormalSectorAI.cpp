@@ -63,6 +63,14 @@
 #include "game/ai/agents/CAIAgentEvalDefence.hpp"
 #include "game/ai/agents/CAIAgentIntruderCombat.hpp"
 #include "game/ai/agents/CAIAgentSquads.hpp"
+#include "game/ai/agents/CAIAgentEvalOffence.hpp"
+#include "game/ai/agents/CAIAgentGeologists.hpp"
+#include "game/ai/agents/CAIAgentGardeners.hpp"
+#include "game/ai/agents/CAIAgentMovingHome.hpp"
+#include "game/ai/agents/CAIAgentNormalSector.hpp"
+#include "game/ai/agents/CAIAgentSuicideMissions.hpp"
+#include "game/ai/agents/CAIAgentThieves.hpp"
+#include "game/ai/agents/CAIAgentTowerOccupation.hpp"
 
 using game::ai::sectors::CAINormalSectorAI;
 
@@ -127,25 +135,20 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
         *reinterpret_cast<uint32_t *>(base + kForces[i]) = 0x005F6958u;
     }
 
-    /* the agents; the named ones are a CAIAgent with +0x24 cleared and their own vtable */
-    auto agent = [base](uint32_t offset, uint32_t name, uint32_t vtable) {
-        reinterpret_cast<agents::CAIAgent *>(base + offset)->Construct(reinterpret_cast<const char *>(name));
-        *reinterpret_cast<uint32_t *>(base + offset + 0x24) = 0;
-        *reinterpret_cast<uint32_t *>(base + offset) = vtable;
-    };
-    reinterpret_cast<agents::CAIAgentAttack *>(base + kPartAF4)->Ctor();
-    reinterpret_cast<agents::CAIAgentEvalDefence *>(base + kPartB44)->Ctor();
-    agent(kPartB70, reinterpret_cast<uintptr_t>("offence evaluation"), 0x005F73E4u); /* offence evaluation */
-    agent(kPartB98, reinterpret_cast<uintptr_t>("geologists"), 0x005F73CCu); /* geologists */
-    agent(kPartBC0, reinterpret_cast<uintptr_t>("gardeners"), 0x005F73B4u); /* gardeners */
-    reinterpret_cast<agents::CAIAgentIntruderCombat *>(base + kPartBE8)->Ctor();
-    agent(kPartC14, reinterpret_cast<uintptr_t>("moving home"), 0x005F739Cu); /* moving home */
-    S4R_CAIAgentNormalSector_Ctor_505F10(reinterpret_cast<agents::CAIAgent *>(base + kPartC3C));
+    /* the agents: each is built by its class's constructor (the name of the original; the owner is zeroed there) */
+    ::new (static_cast<void *>(base + kPartAF4)) agents::CAIAgentAttack();
+    ::new (static_cast<void *>(base + kPartB44)) agents::CAIAgentEvalDefence();
+    ::new (static_cast<void *>(base + kPartB70)) agents::CAIAgentEvalOffence("offence evaluation");
+    ::new (static_cast<void *>(base + kPartB98)) agents::CAIAgentGeologists("geologists");
+    ::new (static_cast<void *>(base + kPartBC0)) agents::CAIAgentGardeners("gardeners");
+    ::new (static_cast<void *>(base + kPartBE8)) agents::CAIAgentIntruderCombat();
+    ::new (static_cast<void *>(base + kPartC14)) agents::CAIAgentMovingHome("moving home");
+    agents::CAIAgentNormalSectorConstruct(reinterpret_cast<agents::CAIAgent *>(base + kPartC3C));
     S4R_CAIAgentRecruitment_Ctor(reinterpret_cast<game::ai::agents::CAIAgentRecruitment *>(base + kPartC84));
-    agent(kPartCB0, reinterpret_cast<uintptr_t>("suicide missions"), 0x005F7384u); /* suicide missions */
-    reinterpret_cast<agents::CAIAgentSquads *>(base + kPartCD8)->Ctor();
-    agent(kPartD00, reinterpret_cast<uintptr_t>("thieves"), 0x005F736Cu); /* thieves */
-    agent(kPartD28, reinterpret_cast<uintptr_t>("tower occupation"), 0x005F7354u); /* tower occupation */
+    ::new (static_cast<void *>(base + kPartCB0)) agents::CAIAgentSuicideMissions("suicide missions");
+    ::new (static_cast<void *>(base + kPartCD8)) agents::CAIAgentSquads();
+    ::new (static_cast<void *>(base + kPartD00)) agents::CAIAgentThieves("thieves");
+    ::new (static_cast<void *>(base + kPartD28)) agents::CAIAgentTowerOccupation("tower occupation");
 
     *reinterpret_cast<uint32_t *>(base + kChildCount) = 0;
     for (uint32_t i = 0; i < 0x200; ++i)
@@ -214,7 +217,7 @@ void CAINormalSectorAI::Load(io::stream::CMemStream &stream)
     }
     for (uint32_t off : kGroup2) {
         void *part = base + off;
-        VtableSlot<PartStreamFn>(part, 0x0C)(part, &stream);
+        static_cast<game::ai::agents::CAIAgent *>(part)->Load(stream);
     }
 
     stream.ReadDwordExpect(kTagEnd);
@@ -236,7 +239,7 @@ void CAINormalSectorAI::Save(io::stream::CMemStream &stream)
     }
     for (uint32_t off : kGroup2) {
         void *part = base + off;
-        VtableSlot<PartStreamFn>(part, 0x10)(part, &stream);
+        static_cast<game::ai::agents::CAIAgent *>(part)->Save(stream);
     }
 
     stream.WriteTag(kTagEnd);

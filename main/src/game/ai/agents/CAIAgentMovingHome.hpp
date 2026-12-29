@@ -15,15 +15,16 @@ class CAINormalSectorAI;
 }
 
 namespace game::ai::agents {
-class CAIAgentMovingHome : public CAIAgent {
+class CAIAgentMovingHome final : public CAIAgent {
 public:
+    /* the constructor is the exe's (not rebuilt): only the base constructor is named here */
+    explicit CAIAgentMovingHome(const char *agentName) : CAIAgent(agentName), owner(nullptr) {}
+    ~CAIAgentMovingHome() override;
     sectors::CAINormalSectorAI *owner;  /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
 
     /* the functions; the hook thunks S4R_CAIAgentMovingHome_* below call these */
-    void DtorBody();  /* 0x512BF0 (ret 0) */
-    CAIAgentMovingHome *DeletingDtor(uint32_t flags);  /* 0x512BD0 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x506580 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x506580 (slot 1, ret 8) */
 };
 }
 

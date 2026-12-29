@@ -15,14 +15,15 @@ class CAIDarkTribeSectorAI;
 }
 
 namespace game::ai::darktribe {
-class CAIAgentDarkTribeRecruitment : public agents::CAIAgent {
+class CAIAgentDarkTribeRecruitment final : public agents::CAIAgent {
 public:
+    /* the constructor is the exe's (not rebuilt): only the base constructor is named here */
+    explicit CAIAgentDarkTribeRecruitment(const char *agentName) : CAIAgent(agentName), owner(nullptr) {}
+    ~CAIAgentDarkTribeRecruitment() override;
     sectors::CAIDarkTribeSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
-    void DtorBody();  /* 0x511440 (ret 0) */
-    CAIAgentDarkTribeRecruitment *DeletingDtor(uint32_t flags);  /* 0x511420 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t unusedArg1, uint32_t unusedArg2);  /* 0x504640 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t unusedArg1, uint32_t unusedArg2) override;  /* 0x504640 (slot 1, ret 8) */
     /* 0x5048E0 (cdecl, six arguments, ret 0): the scale of the recruitment (no use of the object) */
     static int32_t Scale(int32_t sum, int32_t factorA, int32_t offsetA, int32_t factorB, int32_t offsetB, int32_t cap);
 

@@ -29,19 +29,11 @@ using game::ai::darktribe::CAIAgentDarkTribeRecruitment;
 namespace game::ai::darktribe {
 
 /* 0x511440 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CAIAgentDarkTribeRecruitment::DtorBody()
+CAIAgentDarkTribeRecruitment::~CAIAgentDarkTribeRecruitment()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x511420 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeRecruitment *CAIAgentDarkTribeRecruitment::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 /* clamp of the original's range checks (signed): the value is kept between lo and hi */
 static int32_t RecruitClamp(int32_t v, int32_t lo, int32_t hi)
@@ -149,22 +141,28 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t unusedArg1, uint32_t unused
 } /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
-void CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DtorBody(CAIAgentDarkTribeRecruitment *self)
-{
-    self->DtorBody();
-}
 
-CAIAgentDarkTribeRecruitment *CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DeletingDtor(CAIAgentDarkTribeRecruitment *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_Tick(CAIAgentDarkTribeRecruitment *self, uint32_t unusedArg1, uint32_t unusedArg2)
 {
-    return self->Tick(unusedArg1, unusedArg2);
+    return self->CAIAgentDarkTribeRecruitment::Tick(unusedArg1, unusedArg2);
 }
 
 int32_t CC_CDECL S4R_CAIAgentDarkTribeRecruitment_Scale(int32_t sum, int32_t factorA, int32_t offsetA, int32_t factorB, int32_t offsetB, int32_t cap)
 {
     return CAIAgentDarkTribeRecruitment::Scale(sum, factorA, offsetA, factorB, offsetB, cap);
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+void CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DtorBody(game::ai::darktribe::CAIAgentDarkTribeRecruitment *self)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeRecruitment::~CAIAgentDarkTribeRecruitment();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::darktribe::CAIAgentDarkTribeRecruitment *CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeRecruitment *self, uint32_t flags)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeRecruitment::~CAIAgentDarkTribeRecruitment();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

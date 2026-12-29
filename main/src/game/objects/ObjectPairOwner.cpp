@@ -25,11 +25,6 @@ game::simulation::CBuilding *ObjectAt(uint32_t id)
     return static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
 }
 
-uint32_t DwordAt(uint32_t addr)
-{
-    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(addr));
-}
-
 uint16_t WordAt(uint32_t addr)
 {
     return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(addr));

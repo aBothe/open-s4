@@ -37,7 +37,7 @@ int CMapObjectMgr::RegisterForLogicUpdate(int delta, int id)
     if (ring.next >= 0) {
         const int last = (ring.next - 1) & 0x7FF;
         const util::STraceEntry &entry = ring.entries[last];
-        if (entry.format == "LogicUpdate(): id %u, type %u / %u" /* "LogicUpdate(): id %u, type %u / %u" */
+        if (entry.format == kLogicUpdateTraceFormat
             && entry.a == static_cast<unsigned>(id)) {
             ring.next = last;
             format = "LogicUpdate() + RegisterForLogicUpdate(): id %u, type %u / %u, delta ticks %u"; /* "LogicUpdate() + RegisterForLogicUpdate(): ..." */

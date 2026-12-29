@@ -9,7 +9,7 @@
  * start screens (procedure 0x535270 original). A campaign choice pushes the intro videos (when ShowVideos is on),
  * the briefing of the chosen mission, or the single player type menu. */
 namespace game::states::campaigns {
-class CStateCampaignDark : public CGameState {
+class CStateCampaignDark final : public CGameState {
 public:
 
     static int &Progress() { static int value{}; return value; } /* 0x7B4504: GetCampaignProgress(4) when the menu opens */

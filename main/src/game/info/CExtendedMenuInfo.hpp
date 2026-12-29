@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CExtendedMenuInfo : public CInfoExchange {
+class CExtendedMenuInfo final : public CInfoExchange {
 public:
     /* The object at 0x00794610 (a global of the original; the accessor is the only place of its address). */
     static CExtendedMenuInfo &Instance() { return *reinterpret_cast<CExtendedMenuInfo *>(s_storage); }

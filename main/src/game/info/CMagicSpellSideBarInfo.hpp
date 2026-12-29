@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CMagicSpellSideBarInfo : public CInfoExchange {
+class CMagicSpellSideBarInfo final : public CInfoExchange {
 public:
     /* The object at 0x007941a8 (a global of the original; the accessor is the only place of its address). */
     static CMagicSpellSideBarInfo &Instance() { return *reinterpret_cast<CMagicSpellSideBarInfo *>(s_storage); }

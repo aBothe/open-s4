@@ -28,7 +28,6 @@ using game::ai::darktribe::CAIAgentDarkTribeAttack;
 
 namespace game::ai::darktribe {
 
-#define AI_VTABLE_DARKTRIBEATTACK ((const void *)0x005F58A4u)
 static const char *DarkTribeAttackName() { return "dark attack"; } /* 'dark attack' */
 
 /* the tags of the attack part, after the base's part (the original's values; Load expects them in this order) */
@@ -42,29 +41,18 @@ static const char *DarkTribeAttackName() { return "dark attack"; } /* 'dark atta
 /* 0x501B00 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
    one stores its own vtable next (the vptr rule), then zeroes the owner (the original zeroes it before the vtable; the
    order of the two stores is not observable) and runs Init. */
-CAIAgentDarkTribeAttack *CAIAgentDarkTribeAttack::Ctor()
+CAIAgentDarkTribeAttack::CAIAgentDarkTribeAttack() : CAIAgent(DarkTribeAttackName())
 {
-    S4R_CAIAgent_Ctor(this, DarkTribeAttackName());
-    this->vtable = AI_VTABLE_DARKTRIBEATTACK;
     this->owner = nullptr;
     Init();
-    return this;
 }
 
 /* 0x501B90 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CAIAgentDarkTribeAttack::DtorBody()
+CAIAgentDarkTribeAttack::~CAIAgentDarkTribeAttack()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x501B70 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeAttack *CAIAgentDarkTribeAttack::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 /* 0x501CE0 (ret 0, thiscall): Init. The kind, candidateKind and valueE start at zero and candidateRank at -1. Without an owner the
    nextTime is zero. With an owner, the record P of the owner's player (AIPlayerRecordSlot + index * 0x17C) gives the
@@ -133,20 +121,8 @@ void CAIAgentDarkTribeAttack::Save(io::stream::CMemStream &stream)
 } /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
-CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_Ctor(CAIAgentDarkTribeAttack *self)
-{
-    return self->Ctor();
-}
 
-void CC_THISCALL S4R_CAIAgentDarkTribeAttack_DtorBody(CAIAgentDarkTribeAttack *self)
-{
-    self->DtorBody();
-}
 
-CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_DeletingDtor(CAIAgentDarkTribeAttack *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_Init(CAIAgentDarkTribeAttack *self)
 {
@@ -155,10 +131,28 @@ void CC_THISCALL S4R_CAIAgentDarkTribeAttack_Init(CAIAgentDarkTribeAttack *self)
 
 void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Load(CAIAgentDarkTribeAttack *self, io::stream::CMemStream *stream)
 {
-    self->Load(*stream);
+    self->CAIAgentDarkTribeAttack::Load(*stream);
 }
 
 void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Save(CAIAgentDarkTribeAttack *self, io::stream::CMemStream *stream)
 {
-    self->Save(*stream);
+    self->CAIAgentDarkTribeAttack::Save(*stream);
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+game::ai::darktribe::CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_Ctor(game::ai::darktribe::CAIAgentDarkTribeAttack *self)
+{
+    return ::new (static_cast<void *>(self)) CAIAgentDarkTribeAttack();
+}
+void CC_THISCALL S4R_CAIAgentDarkTribeAttack_DtorBody(game::ai::darktribe::CAIAgentDarkTribeAttack *self)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeAttack::~CAIAgentDarkTribeAttack();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::darktribe::CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t flags)
+{
+    self->game::ai::darktribe::CAIAgentDarkTribeAttack::~CAIAgentDarkTribeAttack();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

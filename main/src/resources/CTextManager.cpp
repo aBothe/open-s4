@@ -68,7 +68,6 @@ bool CTextManager::Load(const char *path, bool append)
 CTextManager *CTextManager::Construct(int language)
 {
     typedef int (CC_CDECL *SprintfFn)(char *, const char *, ...);
-    typedef void (CC_CDECL *TraceFn)(unsigned, const char *, ...);
 
     vtbl = reinterpret_cast<const void *>(0x005F4DA0u);
     char format[19];

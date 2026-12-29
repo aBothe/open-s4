@@ -427,15 +427,6 @@ int32_t CC_THISCALL S4R_CFutureEvents_ReturnZeroSlot7(CFutureEvents *self, int32
 
 namespace {
 
-/* The stream of the save (an archive, not rebuilt yet). Its vtable slots are stdcall members with the stream as the first
- * stack argument. The slots these functions call: 0 reads a block (buffer, count), 1 is called with 0x60000 twice (load only,
- * meaning not known), 2 reads a count, 3 checks a chunk tag, 4 writes a block (buffer, count), 5 writes a count, 6 writes a
- * chunk tag. */
-void **StreamSlots(void *stream)
-{
-    return *static_cast<void ***>(stream);
-}
-
 void StreamReadBlock(void *stream, void *buffer, uint32_t count)
 {
     reinterpret_cast<io::stream::CMemStream *>(stream)->Read(buffer, count);

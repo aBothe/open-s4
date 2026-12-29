@@ -642,7 +642,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
             SetTarget(settler, result);
             const uint16_t word = game::roles::GoalTable::Word(entry, 0);
             game::roles::GoalTable::Send(settler, kind, word);
-            if (settler->Player() == game::CPlayerManager::LocalPlayer())
+            if (settler->Player() == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer()))
                 game::CInputProcessor::Instance().RemoveId(settler->id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, settler->id);
             settler->flags = settler->flags & ~(ObjectFlags::SettlerGoal | ObjectFlags::Selected);

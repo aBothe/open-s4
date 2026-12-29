@@ -33,7 +33,6 @@
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentIntruderCombat;
 
-#define AI_VTABLE_CAIAGENTINTRUDERCOMBAT ((const void *)0x005F5D58u)
 static const char *IntruderName() { return "intruder combat"; } /* 'intruder combat' */
 /* six kinds (0x2E, 0x30, 0x31, 0x2F, 0x32, 0x2D), read by NextScan */
 static const uint32_t *IntruderKindTable() { return reinterpret_cast<const uint32_t *>(0x0065E760u); }
@@ -57,49 +56,26 @@ static T &AIField(void *base, uint32_t offset)
 namespace game::ai::agents {
 /* 0x505A60 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
    one stores its own vtable next; the owner and the field at +0x28 start at zero. */
-CAIAgentIntruderCombat *CAIAgentIntruderCombat::Ctor()
+CAIAgentIntruderCombat::CAIAgentIntruderCombat() : CAIAgent(IntruderName())
 {
-    S4R_CAIAgent_Ctor(this, IntruderName());
-    this->vtable = AI_VTABLE_CAIAGENTINTRUDERCOMBAT;
     this->owner = nullptr;
     this->kindIndex = 0;
-    return this;
 }
 } /* namespace game::ai::agents */
 
-CAIAgentIntruderCombat *CC_THISCALL S4R_CAIAgentIntruderCombat_Ctor(CAIAgentIntruderCombat *self)
-{
-    return self->Ctor();
-}
 
 namespace game::ai::agents {
 /* 0x505AA0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CAIAgentIntruderCombat::DtorBody()
+CAIAgentIntruderCombat::~CAIAgentIntruderCombat()
 {
-    S4R_CAIAgent_DtorBody(this);
 }
 } /* namespace game::ai::agents */
 
-void CC_THISCALL S4R_CAIAgentIntruderCombat_DtorBody(CAIAgentIntruderCombat *self)
-{
-    self->DtorBody();
-}
 
 namespace game::ai::agents {
 /* 0x505A80 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentIntruderCombat *CAIAgentIntruderCombat::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 } /* namespace game::ai::agents */
 
-CAIAgentIntruderCombat *CC_THISCALL S4R_CAIAgentIntruderCombat_DeletingDtor(CAIAgentIntruderCombat *self, uint32_t flags)
-{
-    return self->DeletingDtor(flags);
-}
 
 namespace game::ai::agents {
 /* 0x505BE0 (ret 4): sends the object 'id' to a free place near its own position (the default place of the owner, +0xF8
@@ -415,5 +391,23 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t now, uint32_t budget)
 
 uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_Tick(CAIAgentIntruderCombat *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(now, budget);
+    return self->CAIAgentIntruderCombat::Tick(now, budget);
+}
+
+/* hook entry points (thin thunks; the members are called qualified) */
+game::ai::agents::CAIAgentIntruderCombat *CC_THISCALL S4R_CAIAgentIntruderCombat_Ctor(game::ai::agents::CAIAgentIntruderCombat *self)
+{
+    return ::new (static_cast<void *>(self)) CAIAgentIntruderCombat();
+}
+void CC_THISCALL S4R_CAIAgentIntruderCombat_DtorBody(game::ai::agents::CAIAgentIntruderCombat *self)
+{
+    self->game::ai::agents::CAIAgentIntruderCombat::~CAIAgentIntruderCombat();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::agents::CAIAgentIntruderCombat *CC_THISCALL S4R_CAIAgentIntruderCombat_DeletingDtor(game::ai::agents::CAIAgentIntruderCombat *self, uint32_t flags)
+{
+    self->game::ai::agents::CAIAgentIntruderCombat::~CAIAgentIntruderCombat();
+    if (flags & 1)
+        game_delete(self);
+    return self;
 }

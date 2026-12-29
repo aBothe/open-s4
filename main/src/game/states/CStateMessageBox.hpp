@@ -9,7 +9,7 @@
    (dialog 0x14, its dialog procedure 0x53EF70 is original) until Esc, Space or the dialog's button. The parameter
    is a text id, or (from 0xEFC up) a pointer to the text. */
 namespace game::states::menus {
-class CStateMessageBox : public CGameState {
+class CStateMessageBox final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; }

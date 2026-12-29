@@ -9,7 +9,7 @@
  * (procedure 0x5300B0 original). Its button 0x17 starts the briefing of mission 1 (command 0x1F53), the back button
  * 0x18 returns to the Add-On campaigns menu (command 0x1F54). */
 namespace game::states::addons {
-class CStateAOCampaignBonus : public CGameState {
+class CStateAOCampaignBonus final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */

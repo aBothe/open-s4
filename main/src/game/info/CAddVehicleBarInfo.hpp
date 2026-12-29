@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CAddVehicleBarInfo : public CInfoExchange {
+class CAddVehicleBarInfo final : public CInfoExchange {
 public:
     /* The object at 0x007945c0 (a global of the original; the accessor is the only place of its address). */
     static CAddVehicleBarInfo &Instance() { return *reinterpret_cast<CAddVehicleBarInfo *>(s_storage); }

@@ -26,19 +26,11 @@ using game::ai::taskforce::CAITaskForceMember;
 
 namespace game::ai::agents {
 /* 0x512B90 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CAIAgentTowerOccupation::DtorBody()
+CAIAgentTowerOccupation::~CAIAgentTowerOccupation()
 {
-    CAIAgent::DtorBody();
 }
 
 /* 0x512B70 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentTowerOccupation *CAIAgentTowerOccupation::DeletingDtor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
-}
 
 /* 0x506460 (ret 8): slot 1, the tick. If the owner's tower list is empty, the result is 0x20; otherwise every entry is
    visited, and the owner is told the member's id (0x510440) unless the record (0x508400) of the member's pairedId has the
@@ -71,6 +63,18 @@ uint32_t CAIAgentTowerOccupation::Tick(uint32_t now, uint32_t budget)
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
-void CC_THISCALL S4R_CAIAgentTowerOccupation_DtorBody(CAIAgentTowerOccupation *self) { self->DtorBody(); }
-CAIAgentTowerOccupation *CC_THISCALL S4R_CAIAgentTowerOccupation_DeletingDtor(CAIAgentTowerOccupation *self, uint32_t flags) { return self->DeletingDtor(flags); }
-uint32_t CC_THISCALL S4R_CAIAgentTowerOccupation_Tick(CAIAgentTowerOccupation *self, uint32_t now, uint32_t budget) { return self->Tick(now, budget); }
+uint32_t CC_THISCALL S4R_CAIAgentTowerOccupation_Tick(CAIAgentTowerOccupation *self, uint32_t now, uint32_t budget) { return self->CAIAgentTowerOccupation::Tick(now, budget); }
+
+/* hook entry points (thin thunks; the members are called qualified) */
+void CC_THISCALL S4R_CAIAgentTowerOccupation_DtorBody(game::ai::agents::CAIAgentTowerOccupation *self)
+{
+    self->game::ai::agents::CAIAgentTowerOccupation::~CAIAgentTowerOccupation();
+    S4R_NO_TAIL_JUMP();
+}
+game::ai::agents::CAIAgentTowerOccupation *CC_THISCALL S4R_CAIAgentTowerOccupation_DeletingDtor(game::ai::agents::CAIAgentTowerOccupation *self, uint32_t flags)
+{
+    self->game::ai::agents::CAIAgentTowerOccupation::~CAIAgentTowerOccupation();
+    if (flags & 1)
+        game_delete(self);
+    return self;
+}

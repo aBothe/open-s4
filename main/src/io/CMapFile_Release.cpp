@@ -4,6 +4,9 @@
 #include "io/ChunkEntry.hpp"
 #include "io/ChunkInsertResult.hpp"
 
+/* the original leaves a stack address in eax on these paths; it is returned as it does */
+#pragma clang diagnostic ignored "-Wreturn-stack-address"
+
 namespace io {
 
 uint32_t CMapFile::ReleaseChunk(uint32_t id, uint32_t a)

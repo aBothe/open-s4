@@ -34,7 +34,6 @@ namespace {
 
 /* the pointer at 0x681DFC to the cell word table (one uint16 per cell, row-major with the map width): the tile record index of the cell */
 /* the player records (48 bytes each, indexed by the player): their first dword is the first argument of CreateRole */
-constexpr uintptr_t PLAYER_RECORD_SIZE = 48;
 /* the limit of the settler count: the add is refused from here on */
 constexpr uint16_t SETTLER_LIMIT = 0x7FFF;
 /* the kind that gets a flee role object when the cell belongs to another player */

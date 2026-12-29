@@ -9,14 +9,19 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace game::ai::sectors {
+class CAIDarkTribeSectorAI;
+}
+
 namespace game::ai::darktribe {
-class CAIAgentDarkTribeManakopters : public agents::CAIAgent {
+class CAIAgentDarkTribeManakopters final : public agents::CAIAgent {
 public:
+    explicit CAIAgentDarkTribeManakopters(const char *agentName) : CAIAgent(agentName), owner(nullptr) {}
+    ~CAIAgentDarkTribeManakopters() override;
+    sectors::CAIDarkTribeSectorAI *owner;  /* +0x24: the agent's owner (zeroed by the constructor) */
 
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
-    void DtorBody();  /* 0x5114B0 (ret 0) */
-    CAIAgentDarkTribeManakopters *DeletingDtor(uint32_t flags);  /* 0x511490 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x511480 (slot 1, ret 8, stub) */
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x511480 (slot 1, ret 8, stub) */
 };
 }
 

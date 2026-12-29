@@ -14,19 +14,18 @@ class CAINormalSectorAI;
 }
 
 namespace game::ai::agents {
-class CAIAgentIntruderCombat : public CAIAgent {
+class CAIAgentIntruderCombat final : public CAIAgent {
 public:
     sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     uint32_t        kindIndex;       /* +0x28: the index (0 to 5) of the kind the next scan uses (NextScan, 0x505C70); zeroed by the constructor */
 
     /* the rebuilt members; the hook thunks S4R_CAIAgentIntruderCombat_* below call these */
-    CAIAgentIntruderCombat *Ctor();  /* 0x505A60 (ret 0) */
-    void DtorBody();  /* 0x505AA0 (ret 0) */
-    CAIAgentIntruderCombat *DeletingDtor(uint32_t flags);  /* 0x505A80 (slot 0, ret 4) */
+    CAIAgentIntruderCombat();
+    ~CAIAgentIntruderCombat();
     void SendToFreePlace(uint32_t id);  /* 0x505BE0 (ret 4) */
     uint32_t NextScan();  /* 0x505C70 (ret 0) */
     uint32_t ScanKind(uint32_t kind);  /* 0x505CA0 (ret 4) */
-    uint32_t Tick(uint32_t now, uint32_t budget);  /* 0x505AB0 (slot 1, ret 8: returns 0) */
+    uint32_t Tick(uint32_t now, uint32_t budget) override;  /* 0x505AB0 (slot 1, ret 8: returns 0) */
 };
 }
 

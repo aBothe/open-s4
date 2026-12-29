@@ -13,14 +13,15 @@ class CAIDarkTribeSectorAI;
 }
 
 namespace game::ai::darktribe {
-class CAIAgentDarkTribeShamans : public agents::CAIAgent {
+class CAIAgentDarkTribeShamans final : public agents::CAIAgent {
 public:
+    /* the constructor is the exe's (not rebuilt): only the base constructor is named here */
+    explicit CAIAgentDarkTribeShamans(const char *agentName) : CAIAgent(agentName), owner(nullptr) {}
+    ~CAIAgentDarkTribeShamans() override;
     sectors::CAIDarkTribeSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
-    void DtorBody();  /* 0x511470 (ret 0) */
-    CAIAgentDarkTribeShamans *DeletingDtor(uint32_t flags);  /* 0x511450 (slot 0, ret 4) */
-    uint32_t Tick(uint32_t time, uint32_t budget);  /* 0x504E10 (slot 1, ret 8) */
+    uint32_t Tick(uint32_t time, uint32_t budget) override;  /* 0x504E10 (slot 1, ret 8) */
 };
 }
 

@@ -9,7 +9,7 @@
  * the add-on start screens, procedure 0x530D60 original), opened over the main menu's screens. Its HandleEvent is
  * still the original code (0x4BF5A0): it starts the add-on campaigns and the add-on's briefings. */
 namespace game::states::addons {
-class CStateAOCampaigns : public CGameState {
+class CStateAOCampaigns final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */

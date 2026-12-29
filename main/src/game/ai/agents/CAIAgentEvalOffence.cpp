@@ -64,5 +64,7 @@ uint32_t CAIAgentEvalOffence::Tick(uint32_t now, uint32_t budget)
 
 uint32_t CC_THISCALL S4R_CAIAgentEvalOffence_Tick(CAIAgentEvalOffence *self, uint32_t now, uint32_t budget)
 {
-    return self->Tick(now, budget);
+    const uint32_t result = self->Tick(now, budget);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

@@ -17,7 +17,7 @@
  * Rebuilt here: the factory 0x4D1120, the ctor 0x4D1180 (Construct), Run 0x4D1280, the body 0x4D1260, the deleting dtor 0x4D1240 and HandleEvent 0x4D1270
  * (a forwarder to 0x4CE550), and SetupSettings 0x4D1300. Still original: slot 4 0x4D14C0 (called by address from the ctor). */
 namespace game::states::lobby {
-class CStateLobbyLoadMP : public CStateLobbyGameSettings {
+class CStateLobbyLoadMP final : public CStateLobbyGameSettings {
 public:
 
     static uint8_t &FrameInit() { return ::game::LobbyScreenState::Instance().loadFrameInit; } /* bit 0: the last render time is set (its own pair, not GameSettings') */

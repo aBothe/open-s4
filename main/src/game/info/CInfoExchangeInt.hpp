@@ -9,7 +9,7 @@
 
 namespace game::info {
 
-class CInfoExchangeInt : public CInfoExchange {
+class CInfoExchangeInt final : public CInfoExchange {
 public:
     /* The object at 0x007940e0 (a global of the original; the accessor is the only place of its address). */
     static CInfoExchangeInt &Instance() { return *reinterpret_cast<CInfoExchangeInt *>(s_storage); }

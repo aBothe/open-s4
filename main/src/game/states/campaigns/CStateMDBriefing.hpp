@@ -12,7 +12,7 @@
  * Mission CD's dialog 5 (procedure 0x5452D0). Its states come from CStateMDCampaigns (the campaign states push it) and
  * the mission OK starts the map through the Mission CD's map files. */
 namespace game::states::addons {
-class CStateMDBriefing : public CGameState {
+class CStateMDBriefing final : public CGameState {
 public:
 
     static msvc6::MsvcString * MapFormat() { static msvc6::MsvcString formats[6]{}; return formats; } /* six strings of 0x10 bytes: the map file formats */

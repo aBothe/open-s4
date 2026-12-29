@@ -9,7 +9,7 @@
  * (procedure 0x531360 original). Its mission buttons 0x4D..0x50 start the briefings of missions 0..3 (command 0x1F47),
  * the back button 0x51 sends 0x1F52 (Esc sends it too): back to the Add-On campaigns menu. */
 namespace game::states::addons {
-class CStateAOCampaignsSettle : public CGameState {
+class CStateAOCampaignsSettle final : public CGameState {
 public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */
