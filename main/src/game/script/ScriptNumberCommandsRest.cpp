@@ -344,7 +344,7 @@ void CC_CDECL S4R_LuaDebugEventByName(void)
     const int id = S4R_CGameScriptManager_LookupNameValue(name);
     if (id == 0xEFC)
         return;
-    const uint32_t value = *reinterpret_cast<const uint32_t *>(uintptr_t(0x005CC9D8u) + 8u * static_cast<uint32_t>(id));
+    const uint32_t value = CGameScriptManager::NameTableValue(static_cast<unsigned>(id));
 
     engine::IEventEngine *events = engine::IEventEngine::Current();
     if (events != nullptr) {

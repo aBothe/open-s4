@@ -42,7 +42,10 @@ const uintptr_t kChoiceImageTable = 0x005FDEFCu;    /* by choiceValue */
 const uintptr_t kPlayerTypeTable = 0x005FDF18u;
 
 /* texts of the game's data: "-" (no value), "%u" and "%u / %u" */
-const uintptr_t kDashText = 0x00661524u;
+/* 0x661524: the text "-" with its terminator (a char array), generated */
+const char kDashText[2] = {
+    0x2D, 0x00,
+};
 const char *const kNumberText = "%u";
 const char *const kNumberPairText = "%u / %u";
 
@@ -70,7 +73,6 @@ int32_t TypeImage(int32_t type) { return TableEntry(kPlayerTypeTable, 3 * type);
 int32_t TypeSecondImage(int32_t type) { return TableEntry(kPlayerTypeTable, 3 * type + 1); }
 int32_t TypeTooltip(int32_t type) { return TableEntry(kPlayerTypeTable, 3 * type + 2); }
 
-const char *GameText(uintptr_t address) { return reinterpret_cast<const char *>(address); }
 
 bool IsComputerType(int32_t type) { return type == 2 || type == 3; }
 
@@ -172,7 +174,7 @@ void RedrawOpenRow(int player, const int32_t *row)
     if (slot.displayedNumber != 0)
         winapi::user32::wsprintfA(text, kNumberText, slot.displayedNumber);
     else
-        __builtin_memcpy(text, GameText(kDashText), 2); /* "-" with its terminator */
+        __builtin_memcpy(text, kDashText, 2); /* "-" with its terminator */
     GuiEngine()->SetText(Dialog(), row[6], text);
 
     GuiEngine()->SetImages(Dialog(), row[7], TableEntry(kState28ImageTable, slot.state28), 0);

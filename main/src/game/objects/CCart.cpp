@@ -618,6 +618,14 @@ void CCart::HandleObjectReached(uint32_t objectId)
     reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, Player(), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
 }
 
+// BEGIN exe table kCartDirectionOffsets
+/* exe 0x5F7FC8: the offset added to the old position for direction kinds 0..5 */
+static constexpr uint32_t kCartDirectionOffsets[6] = {
+    0x00000001u, 0x00010001u, 0x00010000u, 0xFFFFFFFFu,
+    0xFFFEFFFFu, 0xFFFF0000u,
+};
+// END exe table kCartDirectionOffsets
+
 /* 0x46E400 (thiscall, one argument: the flags; ret 4; CCart vtable slot 54). The low nibble of the flags is a direction index.
    When it is below 6, the position moves by the packed delta of the table at 0x5F7FC8, the object's vtable slots 0xC8 (old position)
    and 0x14 and 0x18 (the cell index of the new position) are asked, and when both answer, slot 0xC4 is called with the new position,
@@ -636,7 +644,7 @@ void CCart::ApplyDirection(uint32_t flags)
     const uint32_t kind = bits & 0xFu;
     if (kind < 6u) {
         const uint32_t oldPos = static_cast<uint32_t>(static_cast<int>(pos));
-        const uint32_t newPos = *reinterpret_cast<const uint32_t *>(0x005F7FC8u + 4u * kind) + oldPos;
+        const uint32_t newPos = kCartDirectionOffsets[kind] + oldPos;
         const int32_t width = game::map::Landscape::Get().Size();
         const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(newPos) >> 16) * static_cast<uint32_t>(width)
                               + (newPos & 0xFFFFu);

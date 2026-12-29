@@ -295,5 +295,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 289 | Object id reader 0x40C470 | With a null stream it still reads the dword at address 4 and faults. | kept |
 | 290 | 0x420600 | The store overwrites a row of the table and has no other effect; the result is always 0x50. | kept |
 | 291 | BB_Support.dll symbol path 0x180027AD | The `;` before the module directory is written one byte past the end of the old value, so the old NUL stays and the directory never becomes part of the symbol path variable. | kept |
+| 292 | Start-up value tables, 0x4EBE8A | The table of animal land kinds at 0x5DCEB0 is registered with 17 rows but holds 14; the last three are the first rows of the building table that follows it at 0x5DCF20 (`BUILDING_NO_BUILDING` and two more). | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

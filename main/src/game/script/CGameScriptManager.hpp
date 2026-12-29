@@ -57,6 +57,8 @@ public:
     /* 0x484B90 (cdecl, one argument (the name); ret 0): the value of the name table entry (table at 0x5CC9D8, 0xEFC entries of
        {value, name}) whose name equals the argument; 0xEFC when none does, or when the argument is null or empty. */
     static int CC_CDECL LookupNameValue(const char *name);
+    /* the value of name table entry id (the dword at 0x5CC9D8 + 8 * id in the exe); id is below 0xEFC */
+    static uint32_t NameTableValue(unsigned id);
     void Update(unsigned tick);                              /* 0x47dd10 (ret 4): the script part of a game tick */
 private:
     static void ChangeEvent(CGameScriptManager *m, int ev, int fnIndex, bool add);

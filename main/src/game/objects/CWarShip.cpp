@@ -176,8 +176,16 @@ void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* Entry 4 - q of the table at base, with the original's signed clamp: idx = 4 - q; a negative idx becomes 0, an idx above 4 becomes 4. */
-static uint32_t WarShipLevelPick(uint32_t base, uint32_t q)
+// BEGIN exe table kLevelPickTable
+/* exe 0x62C4F8: the level table of the war ship, indexed by 4 - q clamped to 0..4 */
+static constexpr uint32_t kLevelPickTable[5] = {
+    0x0000004Cu, 0x0000004Du, 0x0000004Eu, 0x0000004Fu,
+    0x00000050u,
+};
+// END exe table kLevelPickTable
+
+/* Entry 4 - q of kLevelPickTable, with the original's signed clamp: idx = 4 - q; a negative idx becomes 0, an idx above 4 becomes 4. */
+static uint32_t WarShipLevelPick(uint32_t q)
 {
     uint32_t idx = 4u - q;
     if (static_cast<int32_t>(idx) < 0) {
@@ -185,7 +193,7 @@ static uint32_t WarShipLevelPick(uint32_t base, uint32_t q)
     } else if (static_cast<int32_t>(idx) > 4) {
         idx = 4u;
     }
-    return *reinterpret_cast<const uint32_t *>(base + 4u * idx);
+    return kLevelPickTable[idx];
 }
 
 /* 0x46D1F0 (thiscall, no arguments; ret 0): see CWarShip.hpp. The original's SEH-free path; eax is the entry. */
@@ -198,7 +206,7 @@ uint32_t game::simulation::CWarShip::LevelTableEntry()
     const uint8_t byte20 = this->playerAndRace;
     if ((byte20 & 0xFu) != 1u) {
         const uint32_t q = (static_cast<uint32_t>(ammoCount) * 4u) / rec->ammoCapacity54;
-        return WarShipLevelPick(0x0062C4F8u, q);
+        return WarShipLevelPick(q);
     }
     int32_t n = ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_VikingWarmachineShotCost);
     if (n <= 0) {
@@ -213,7 +221,7 @@ uint32_t game::simulation::CWarShip::LevelTableEntry()
     if (r > cap) {
         r = cap;
     }
-    return WarShipLevelPick(0x0062C4F8u, (r * 4u) / cap);
+    return WarShipLevelPick((r * 4u) / cap);
 }
 
 uint32_t CC_THISCALL S4R_CWarShip_LevelTableEntry(game::simulation::CWarShip *self)

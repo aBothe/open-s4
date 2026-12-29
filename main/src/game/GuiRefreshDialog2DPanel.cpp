@@ -32,10 +32,18 @@ const uintptr_t kGroupRowMid = (reinterpret_cast<uintptr_t>(&::game::info::CSold
 const uintptr_t kGroupRowLast = (reinterpret_cast<uintptr_t>(&::game::info::CSoldierInfo::s_instance) + 0x50u);  /* row of the right column: the middle row plus 0x24 */
 constexpr uintptr_t kRowStride = 0x0C;
 constexpr uintptr_t kGroupCount = 3;
-constexpr uintptr_t kPairStride = 0x08;
-const uintptr_t kPairsFirst = 0x005FBE34u;    /* text of the first row, slider = +4 */
-const uintptr_t kPairsMid = 0x005FBE1Cu;      /* text of the middle row, slider = +4 */
-const uintptr_t kPairsLast = 0x005FBE4Cu;     /* text of the last row, slider = +4 */
+/* 0x5FBE34: text and slider of the first row of each group (3 pairs; slider at +1), generated */
+const int32_t kPairsFirst[6] = {
+    0x0584, 0x0593, 0x0585, 0x0594, 0x0586, 0x0595,
+};
+/* 0x5FBE1C: text and slider of the middle row of each group (3 pairs), generated */
+const int32_t kPairsMid[6] = {
+    0x0587, 0x0596, 0x0588, 0x0597, 0x0589, 0x0598,
+};
+/* 0x5FBE4C: text and slider of the last row of each group (3 pairs), generated */
+const int32_t kPairsLast[6] = {
+    0x058A, 0x0599, 0x058B, 0x059A, 0x058C, 0x059B,
+};
 
 /* the events of the pending flag: a CEvn_Logic of type 0x1CC, then a CEvn_Event of type 0x260 */
 constexpr unsigned kMessageLogicType = 0x1CC;
@@ -73,10 +81,9 @@ void CC_CDECL S4R_RefreshDialog2DPanel(void)
         return;
 
     for (uintptr_t k = 0; k < kGroupCount; ++k) {
-        const uintptr_t pair = kPairStride * k;
-        S4R_RefreshPercentRow2D(Row(kGroupRowFirst + kRowStride * k), Dword(kPairsFirst + pair), Dword(kPairsFirst + pair + 4));
-        S4R_RefreshPercentRow2D(Row(kGroupRowMid + kRowStride * k), Dword(kPairsMid + pair), Dword(kPairsMid + pair + 4));
-        S4R_RefreshPercentRow2D(Row(kGroupRowLast + kRowStride * k), Dword(kPairsLast + pair), Dword(kPairsLast + pair + 4));
+        S4R_RefreshPercentRow2D(Row(kGroupRowFirst + kRowStride * k), kPairsFirst[2 * k], kPairsFirst[2 * k + 1]);
+        S4R_RefreshPercentRow2D(Row(kGroupRowMid + kRowStride * k), kPairsMid[2 * k], kPairsMid[2 * k + 1]);
+        S4R_RefreshPercentRow2D(Row(kGroupRowLast + kRowStride * k), kPairsLast[2 * k], kPairsLast[2 * k + 1]);
     }
 
     S4R_RefreshPercentRow2D(Row(kFixedRowA), kFixedRowATextCtrl, kFixedRowASliderCtrl);

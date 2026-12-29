@@ -52,7 +52,15 @@ public:
         int32_t ctrlB;     /* +4: gets the value B */
         int32_t imageCtrl; /* +8: gets the image */
 
-        static const CountRowControls &At(int32_t k) { return reinterpret_cast<const CountRowControls *>(0x006019F4u)[k]; }
+        /* seven records of three dwords (ctrlA, ctrlB, imageCtrl), generated from the exe: the loop of RefreshCountRows runs k = 0..6 */
+        /* 0x6019F4: the count row controls, generated */
+        static constexpr int32_t kRecords[21] = {
+            0x0289, 0x0290, 0x0297, 0x028A, 0x0291, 0x0298,
+            0x028B, 0x0292, 0x0299, 0x028C, 0x0293, 0x029A,
+            0x028D, 0x0294, 0x029B, 0x028E, 0x0295, 0x029C,
+            0x028F, 0x0296, 0x029D,
+        };
+        static const CountRowControls &At(int32_t k) { return reinterpret_cast<const CountRowControls *>(kRecords)[k]; }
     };
     /* the value row k of the seven count rows at 0x7949B8 + 12k: the stat index, value A and value B (the names are guesses from the reads) */
     struct CountRow {

@@ -49,10 +49,14 @@ constexpr uintptr_t kRowPairArgOffset = 1;
 constexpr int32_t kRightColumnFirstRow = 10;
 constexpr int32_t kRowsPerColumn = 10;
 
-/* the control pairs: (control A, control B) of each row, two dwords per row at 0x5FA3E4 */
-const uintptr_t kRowCtrlsBase = 0x005FA3E4u;
-constexpr uintptr_t kRowCtrlStride = 8;
-constexpr uintptr_t kRowCtrlBOffset = 4;
+/* 0x5FA3E4: the control pairs (A, B) of the rows 0..19, generated; rows 0..9 and 10..19 are the loops of S4R_RefreshRaceRows */
+const int32_t kRowControlPairs[40] = {
+    0x03E9, 0x03D3, 0x03EA, 0x03D4, 0x03EB, 0x03D5, 0x03EC, 0x03D6,
+    0x03ED, 0x03D7, 0x03EE, 0x03D8, 0x03EF, 0x03D9, 0x03F0, 0x03DA,
+    0x03F1, 0x03DB, 0x03F2, 0x03DC, 0x03F3, 0x03DD, 0x03F4, 0x03DE,
+    0x03F5, 0x03DF, 0x03F6, 0x03E0, 0x03F7, 0x03E1, 0x03F8, 0x03E2,
+    0x03F9, 0x03E3, 0x03FA, 0x03E4, 0x03FB, 0x03E5, 0x03FC, 0x03E6,
+};
 
 /* the race records: one 200-byte record per race at 0x5FA000 (index 0xA094E0), ten blocks of 0x14 bytes: two image dwords and two tooltip
    dwords (the last dword of a block is not used here) */
@@ -73,8 +77,8 @@ uint8_t RowKind(int32_t row) { return GAME_VAR(uint8_t, kRowPairsBase + kRowPair
 int32_t RowArg(int32_t row) { return GAME_VAR(int8_t, kRowPairsBase + kRowPairStride * static_cast<uintptr_t>(row) + kRowPairArgOffset); }
 
 /* the control pair of a row */
-int32_t RowCtrlA(int32_t row) { return GAME_VAR(int32_t, kRowCtrlsBase + kRowCtrlStride * static_cast<uintptr_t>(row)); }
-int32_t RowCtrlB(int32_t row) { return GAME_VAR(int32_t, kRowCtrlsBase + kRowCtrlStride * static_cast<uintptr_t>(row) + kRowCtrlBOffset); }
+int32_t RowCtrlA(int32_t row) { return kRowControlPairs[2 * row]; }
+int32_t RowCtrlB(int32_t row) { return kRowControlPairs[2 * row + 1]; }
 
 /* a dword of a block of the race record: field is one of kBlockImage .. kBlockText2 */
 int32_t RaceBlockValue(int32_t race, int32_t block, int32_t field)

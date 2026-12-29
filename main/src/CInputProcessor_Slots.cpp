@@ -129,11 +129,59 @@ static inline const uint16_t &SecondStepCount() { return *reinterpret_cast<const
 static inline const uint8_t &FirstSpiralControlByte() { return *reinterpret_cast<const uint8_t *>(0x0066E6EEu); }
 /* a byte that guards the one-time init of the icon node pool (bit 0 set by its first use in MarkWorkingAreaCells) */
 static inline uint8_t &MarkNodePoolInitFlag() { return *reinterpret_cast<uint8_t *>(0x00A340FEu); }
+// BEGIN exe table kWorkingAreaRingValues3
+/* exe 0x5C4874: the byte at 4 * j of the ring walk for at most 5 cells */
+static constexpr uint8_t kWorkingAreaRingValues3[3] = {
+    0x0Au, 0x0Cu, 0x0Fu,
+};
+// END exe table kWorkingAreaRingValues3
+
+// BEGIN exe table kWorkingAreaRingValues4
+/* exe 0x5C4880: the byte at 4 * j of the ring walk for more than 5 cells */
+static constexpr uint8_t kWorkingAreaRingValues4[4] = {
+    0x0Au, 0x0Bu, 0x0Du, 0x0Fu,
+};
+// END exe table kWorkingAreaRingValues4
+
+// BEGIN exe table kSiteEntryKind1F
+/* exe 0x5C48A4: the site search table of kind 0x1F, indexed by the candidate 0..7 */
+static constexpr int32_t kSiteEntryKind1F[8] = {
+    58, 59, 60, 61,
+    62, 63, 76, 77,
+};
+// END exe table kSiteEntryKind1F
+
+// BEGIN exe table kSiteEntryKind20
+/* exe 0x5C48C4: the site search table of kind 0x20, indexed by the candidate 0..7 */
+static constexpr int32_t kSiteEntryKind20[8] = {
+    52, 53, 54, 55,
+    56, 57, 78, 79,
+};
+// END exe table kSiteEntryKind20
+
+// BEGIN exe table kNeighbourOrder
+/* exe 0x5C48E4: the order of the neighbours (0..5), indexed by the best candidate 0..7 */
+static constexpr int32_t kNeighbourOrder[8] = {
+    2, 3, 3, 5,
+    5, 0, 4, 1,
+};
+// END exe table kNeighbourOrder
+
+// BEGIN exe table kRowMaskNibbleTable
+/* exe 0x5F91CC: the row-mask table of 16 dwords, indexed by a nibble of a row word */
+static constexpr uint32_t kRowMaskNibbleTable[16] = {
+    0x00000000u, 0xFF000000u, 0x00FF0000u, 0xFFFF0000u,
+    0x0000FF00u, 0xFF00FF00u, 0x00FFFF00u, 0xFFFFFF00u,
+    0x000000FFu, 0xFF0000FFu, 0x00FF00FFu, 0xFFFF00FFu,
+    0x0000FFFFu, 0xFF00FFFFu, 0x00FFFFFFu, 0xFFFFFFFFu,
+};
+// END exe table kRowMaskNibbleTable
+
 /* the table of the site search for kind 0x1F and the table for kind 0x20 (see S4R_SiteSearch428440) */
-static inline const int32_t *SiteEntryTableKind1F() { return reinterpret_cast<const int32_t *>(0x005C48A4u); }
-static inline const int32_t *SiteEntryTableKind20() { return reinterpret_cast<const int32_t *>(0x005C48C4u); }
+static inline const int32_t *SiteEntryTableKind1F() { return kSiteEntryKind1F; }
+static inline const int32_t *SiteEntryTableKind20() { return kSiteEntryKind20; }
 /* the order of the six neighbours that the site search recurses into (indexed by the best candidate) */
-static inline const int32_t &NeighbourOrder(uint32_t index) { return *reinterpret_cast<const int32_t *>(0x005C48E4u + index * 4u); }
+static inline const int32_t &NeighbourOrder(uint32_t index) { return kNeighbourOrder[index]; }
 /* the process-wide pointer to the CNetInputProcessor object (its slot 0 handles the game commands) */
 static inline void *NetInputProcessorObject() { return &CNetInputProcessor::Object(); }
 /* the image handle that the cursor marker's building image is written to (0x586370 in ShowCursorMarker) */
@@ -143,7 +191,7 @@ static inline uint8_t &TablesReleasedFlag() { static uint8_t flag{}; return flag
 /* the byte block that S4R_InitTables4B0AA0 stores its argument in (the initial state of the tables); its meaning is not known */
 static inline uint8_t *ByteBlockAt794F20() { return reinterpret_cast<uint8_t *>(&::game::trade::CInternationalTrader::Table()); }
 /* the row-mask table of 16 dwords, indexed by a nibble of a row word (see S4R_RowMaskConflict523020) */
-static inline const uint32_t *RowMaskNibbleTable() { return reinterpret_cast<const uint32_t *>(0x005F91CCu); }
+static inline const uint32_t *RowMaskNibbleTable() { return kRowMaskNibbleTable; }
 
 /* 0x4AF330 (slot 8; thiscall, one stack argument, unused; ret 4) */
 bool CInputProcessor::EmptySelectionReturnFalse(int)
@@ -1343,7 +1391,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
     const int32_t x0 = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y0 = static_cast<int32_t>(packed) >> 16;
     const int32_t steps = count > 5 ? 4 : 3;
-    const uint8_t *ring = reinterpret_cast<const uint8_t *>(count > 5 ? 0x005C4880u : 0x005C4874u);
+    const uint8_t *ring = count > 5 ? kWorkingAreaRingValues4 : kWorkingAreaRingValues3;
     int32_t prevHi = -1;
     int32_t running = count;
     for (int32_t j = 0; j < steps; j++) {
@@ -1352,7 +1400,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
         if (hi > prevHi) {
             const uint16_t first = RingFirstWord(static_cast<uint32_t>(hi));
             const uint16_t last = game::CellOffsetTable::LastStepOfRing(static_cast<uint32_t>(hi));
-            const uint8_t value = ring[4 * j];
+            const uint8_t value = ring[j];
             for (uint32_t m = first; first <= last && m <= last; m++) {
                 const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * m);
                 const uint32_t px = static_cast<uint32_t>(x0 + offset[-1]);

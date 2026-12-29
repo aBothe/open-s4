@@ -32,8 +32,6 @@ extern "C" uint32_t S4R_AIScriptingObject = 0;
 
 namespace {
 
-/* the constants of the library: {name, int} entries, a null name ends the table */
-const uintptr_t kConstantTable = 0x005F6E60u;
 /* the C functions of the library, {name, function}: two tables (SScriptRegEntry), each ends with a null name */
 const uintptr_t kFunctionTableA = 0x005F6EC0u;
 const uintptr_t kFunctionTableB = 0x005F6EE8u;
@@ -42,6 +40,9 @@ struct ConstantEntry {
     const char *name;
     int32_t     value;
 };
+
+/* the constants of the library (0x5F6E60 in the exe): {name, int} entries, a null name ends the table */
+#include "game/ai/CAIScriptingConstants.inc"
 
 /* the Lua calls of the game's Lua, by address (CDECL). The names are those of CGameScriptManager.cpp; the bodies were
    checked against the original. lua_settable is 0x5A3820 (it takes table, key and value); 0x5A37F0 is another function. */
@@ -74,7 +75,7 @@ void CAIScripting::Slot0()
     LuaPushValue(library);
     LuaSetGlobalPop("AI");
 
-    for (const ConstantEntry *e = reinterpret_cast<const ConstantEntry *>(kConstantTable); e->name; e++) {
+    for (const ConstantEntry *e = kConstantEntries; e->name; e++) {
         LuaPushValue(library);
         LuaPushString(e->name);
         LuaPushNumber(static_cast<double>(e->value));

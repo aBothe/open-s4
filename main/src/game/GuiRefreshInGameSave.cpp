@@ -22,7 +22,11 @@ const int kControl39F = 0x39F;
 
 /* the ten row controls of the in-game save dialog (read-only data of the original at 0x601D98) */
 const int kRowCount = 10;
-const int32_t *RowControls() { return reinterpret_cast<const int32_t *>(0x00601D98u); }
+/* 0x601D98: the ten row controls of the save dialog (rows i = 0..9), generated */
+const int32_t kRowControls[10] = {
+    0x0393, 0x0394, 0x0395, 0x0396, 0x0397, 0x0398, 0x0399, 0x039A, 0x039B, 0x039C,
+};
+const int32_t *RowControls() { return kRowControls; }
 
 /* the OK button's enable flag in a network game: a game type exists and its flag 67 is clear */
 bool OkButtonEnabled()

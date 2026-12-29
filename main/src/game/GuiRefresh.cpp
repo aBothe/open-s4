@@ -52,9 +52,21 @@ int8_t Dialog30CountFlag() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t
 uint32_t Dialog30Total() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddSoldierSideBarInfo::s_instance) + 0x14u)); }
 
 /* the control ids of the three groups of dialog 0x30: 8-byte entries of read-only data (row i at +8 i); the first dword is the control id */
-const int32_t *Dialog30ControlsFirst() { return reinterpret_cast<const int32_t *>(0x005FFB54u); }
-const int32_t *Dialog30ControlsSecond() { return reinterpret_cast<const int32_t *>(0x005FFB6Cu); }
-const int32_t *Dialog30ControlsThird() { return reinterpret_cast<const int32_t *>(0x005FFB84u); }
+/* 0x5FFB54: the first control of each row 0..2 (8-byte entries; dword 0 of entry i at [2 * i]), generated */
+const int32_t kDialog30ControlsFirst[6] = {
+    0x0096, 0x008C, 0x0097, 0x008D, 0x0098, 0x008E,
+};
+/* 0x5FFB6C: the second control of each row 0..2 (8-byte entries), generated */
+const int32_t kDialog30ControlsSecond[6] = {
+    0x0099, 0x008F, 0x009A, 0x0090, 0x009B, 0x0091,
+};
+/* 0x5FFB84: the third control of each row 0..2 (8-byte entries), generated */
+const int32_t kDialog30ControlsThird[6] = {
+    0x009C, 0x0092, 0x009D, 0x0093, 0x009E, 0x0094,
+};
+const int32_t *Dialog30ControlsFirst() { return kDialog30ControlsFirst; }
+const int32_t *Dialog30ControlsSecond() { return kDialog30ControlsSecond; }
+const int32_t *Dialog30ControlsThird() { return kDialog30ControlsThird; }
 
 /* the busy flag of the selection list of dialog 0x32 (0xA17AA4): set while S4R_RefreshSelectionFlags runs */
 /* the 43 (index, flag) byte pairs of the selection list, from 0x794080 (the flag of pair k is at 0x794081 + 2k) */
@@ -337,7 +349,14 @@ const int kDialog1FSlotCount = 36; /* the loop of the original: 0x794894 .. 0x79
 SDialog1FSlot *Dialog1FSlots() { return reinterpret_cast<SDialog1FSlot *>((reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0x28u)); }
 
 /* the control id of each slot (dword table 0x602894, read-only data of the exe) */
-const int32_t *Dialog1FControls() { return reinterpret_cast<const int32_t *>(0x00602894u); }
+/* 0x602894: the control of each slot k = 0..35 (kDialog1FSlotCount), generated */
+const int32_t kDialog1FControlIds[36] = {
+    0x0503, 0x0524, 0x0525, 0x0526, 0x0527, 0x0528, 0x0529, 0x052A, 0x052B,
+    0x052C, 0x052D, 0x052E, 0x052F, 0x0530, 0x0531, 0x0532, 0x0533, 0x0534,
+    0x0535, 0x0536, 0x0537, 0x0538, 0x0539, 0x053A, 0x053B, 0x053B, 0x053C,
+    0x053D, 0x053E, 0x053F, 0x0540, 0x0541, 0x0542, 0x0543, 0x0544, 0x0545,
+};
+const int32_t *Dialog1FControls() { return kDialog1FControlIds; }
 
 } /* namespace */
 

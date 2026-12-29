@@ -26,8 +26,11 @@ public:
 
     static CLocalStatisticGraph &Instance() { static CLocalStatisticGraph graph{}; return graph; }
 
+    /* 0x6029F8: the constant 299, the width of the plot area and of the panel graphs (exe value, generated) */
+    static constexpr float kPlotWidth = 0x1.2bp+8f;
     /* 0x6029FC: the constant 179, the height of the plot area in pixels (the axis marks and the curves use it) */
-    static const float &Height() { return GAME_VAR(const float, 0x006029FCu); }
+    static constexpr float kHeight = 0x1.66p+7f;
+    static const float &Height() { return kHeight; }
 
     /* 0x5687D0 (cdecl, no arguments: static object; ret 0; no caller reads eax): draws the graph into the owner image 0x5BF */
     void Draw();

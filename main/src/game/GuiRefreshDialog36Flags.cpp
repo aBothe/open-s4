@@ -28,7 +28,11 @@ int8_t RowRule(int32_t r) { return static_cast<int8_t>(GAME_VAR(uint8_t, (reinte
 uint8_t &KeyFlag(int32_t key) { return ::game::InGameDialogState::Instance().dialog36Categories[key].hidden; }
 
 /* the nine player entries: the control of entry k (dwords at 0x6615C0 + 4k, read-only data) */
-int32_t PlayerControl(int32_t k) { return GAME_VAR(int32_t, 0x006615C0u + 4u * static_cast<uint32_t>(k)); }
+/* 0x6615C0: the control of the nine player entries (k = 0..8, the loop of the caller), generated */
+const int32_t kPlayerControlIds[9] = {
+    0x0355, 0x0354, 0x0353, 0x0352, 0x0351, 0x0350, 0x034F, 0x034E, 0x009A,
+};
+int32_t PlayerControl(int32_t k) { return kPlayerControlIds[k]; }
 
 /* the colour of player k + 1 (CPlayerInfo::colour at +0x14 of the record 0x7D19B0 + 0x30 * (k + 1); the address is 0x7D19F4 + 0x30k). It is the
    index of the pair table below. */

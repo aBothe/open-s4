@@ -43,6 +43,37 @@ namespace game {
 namespace roles {
 namespace buildings {
 
+// BEGIN exe table kField194Kinds
+/* exe 0x629460: the kinds of the five field-194 bytes, indexed by the kind cursor */
+static constexpr uint32_t kField194Kinds[5] = {
+    0x00000001u, 0x00000002u, 0x00000003u, 0x00000004u,
+    0x00000005u,
+};
+// END exe table kField194Kinds
+
+// BEGIN exe table kKeyIndexPairs
+/* exe 0x629408: (key, index) pairs; the walk stops at the pair with key 0 (entry 5) */
+static constexpr uint32_t kKeyIndexPairs[12] = {
+    0x00000001u, 0x00000000u, 0x00000002u, 0x00000001u,
+    0x00000003u, 0x00000002u, 0x00000004u, 0x00000003u,
+    0x00000005u, 0x00000004u, 0x00000000u, 0xFFFFFFFFu,
+};
+// END exe table kKeyIndexPairs
+
+// BEGIN exe table kFillKeysType17
+/* exe 0x62944C: the three keys of the fill for building type 0x17 */
+static constexpr uint32_t kFillKeysType17[3] = {
+    0x00000004u, 0x00000005u, 0x00000000u,
+};
+// END exe table kFillKeysType17
+
+// BEGIN exe table kFillKeysOther
+/* exe 0x629438: the three keys of the fill for the other building types */
+static constexpr uint32_t kFillKeysOther[3] = {
+    0x00000001u, 0x00000002u, 0x00000003u,
+};
+// END exe table kFillKeysOther
+
 /* 0x4435D0 (thiscall, no stack arguments; ret 0; returns al): true when one of the five bytes of kindShares is not zero. */
 bool CWorkshopBuildingRole::AnyField194Set()
 {
@@ -61,7 +92,7 @@ bool CWorkshopBuildingRole::TakeNextField194Kind()
     uint32_t index = kindCursor % 5u;
     for (int32_t i = 0; i < 5; ++i) {
         if (kindShares[index] != 0) {
-            currentKind = static_cast<uint8_t>(reinterpret_cast<const uint32_t *>(0x00629460u)[index]);
+            currentKind = static_cast<uint8_t>(kField194Kinds[index]);
             index = (index + 1) % 5u;
             kindCursor = static_cast<uint8_t>(index);
             return true;
@@ -775,7 +806,7 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_Slot22(game::roles::buildings::CWorks
    header comment. The table at 0x629408 has 8-byte entries (key, index); the byte is this + index + 0x194 (the index is not checked). */
 void game::roles::buildings::CWorkshopBuildingRole::AdjustField194(uint32_t key, int32_t delta)
 {
-    const uint32_t *table = reinterpret_cast<const uint32_t *>(0x00629408u);
+    const uint32_t *table = kKeyIndexPairs;
     uint32_t i = 0;
     if (table[0] != 0) {
         for (;;) {
@@ -921,11 +952,11 @@ uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReleaseHolder(game::roles::buildin
    in AdjustField194. */
 uint32_t game::roles::buildings::CWorkshopBuildingRole::FillVehicleBarInfo(game::info::CAddVehicleBarInfo &info, uint8_t flag)
 {
-    const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x00629408u); /* (key, index) pairs */
+    const uint32_t *const table = kKeyIndexPairs; /* (key, index) pairs */
     for (int i = 0; i < 3; ++i) {
         const game::simulation::ObjectBase *const building = game::simulation::CObjectList::Instance()[ownerId];
-        const uint32_t key = building->type == 0x17 ? reinterpret_cast<const uint32_t *>(0x0062944Cu)[i]
-                                                    : reinterpret_cast<const uint32_t *>(0x00629438u)[i];
+        const uint32_t key = building->type == 0x17 ? kFillKeysType17[i]
+                                                    : kFillKeysOther[i];
         uint32_t n = 0;
         if (table[0] != 0) {
             for (;;) {

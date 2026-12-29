@@ -36,11 +36,13 @@ constexpr float kMaximumLargest = 9999.0f;
 constexpr float kOpeningLargest = 100.0f;
 
 /* the float constants of the listing, read from the game's data */
-const float &PlotWidth() { return GAME_VAR(const float, 0x006029F8u); }    /* 299.0 */
+const float &PlotWidth() { return CLocalStatisticGraph::kPlotWidth; }    /* 299.0 */
 /* 0x602A08: 1/15 as a float */
 const float kXScaleFactor = 0x1.1111120000000p-4f;
 const float &XScaleFactor() { return kXScaleFactor; }
-const float &ZoomStepFactor() { return GAME_VAR(const float, 0x00602A10u); } /* 0.1 */
+/* 0x602A10: 0.1, the zoom step (exe value, generated) */
+const float kZoomStepFactor = 0x1.99999ap-4f;
+const float &ZoomStepFactor() { return kZoomStepFactor; }
 
 /* 0x56941A: xScale = 299.0 * (1/15) with one rounding to single precision (listing: fld [0x6029F8]; fmul [0x602A08]; fstp [0xA30CD8]) */
 float ProductOfFloats(float factor, float otherFactor)

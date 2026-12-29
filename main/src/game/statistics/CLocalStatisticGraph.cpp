@@ -20,7 +20,7 @@ namespace {
 /* 0x5C71E0: the float 1.0 */
 const float kOneFloat = 0x1.0000000000000p+0f;
 const float &ConstantOne() { return kOneFloat; }
-const float &PanelGraphWidth() { return GAME_VAR(const float, 0x006029F8u); }  /* 299.0f, the width of the panel graphs */
+const float &PanelGraphWidth() { return CLocalStatisticGraph::kPlotWidth; } /* 299.0f, the width of the panel graphs */
 /* 0x602A08: 1/15 as a float */
 const float kLabelColumnScale = 0x1.1111120000000p-4f;
 const float &LabelColumnScale() { return kLabelColumnScale; }

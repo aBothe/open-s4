@@ -9,6 +9,7 @@
    0x4E1350, 0x4E13D0, 0x4E1390) with their helpers (0x4E11F0, 0x4E1250), and the file routine FileRoutine (0x4E0F60). */
 #include "s4.h"
 #include "game/InstallationCheck.hpp"
+#include "game/InstallationTables.hpp"
 #include "game/info/CInstallationInfo.hpp"
 #include "game/SConfigFileEntry.hpp"
 #include "game/SGfxFileEntry.hpp"
@@ -19,9 +20,6 @@
 #include "util/GameHeap.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
-/* the start-up tables (the same tables as the installation check: InstallationCheck.cpp) */
-#define CONFIG_STARTUP_TABLE      ((const ::SConfigFileEntry *)0x005DB980u)  /* ends at a null name */
-#define GFX_STARTUP_TABLE         ((const ::SGfxFileEntry *)0x005DBA40u)     /* ends at a negative index */
 
 using msvc6::CatchTypeFrame;
 
@@ -55,7 +53,7 @@ void CInstallationInfo::Construct() {
  * runs through the selected files and is returned in eax: WinMain keeps it, and joining a multiplayer game compares it. */
 uint32_t CInstallationInfo::LoadStartupConfigs() {
     uint32_t checksum = 1;
-    for (const ::SConfigFileEntry *entry = CONFIG_STARTUP_TABLE; entry->name != nullptr; entry++) {
+    for (const ::SConfigFileEntry *entry = game::InstallationTables::ConfigFiles(); entry->name != nullptr; entry++) {
         if (static_cast<uint8_t>(entry->pad) != 0)
             checksum = LoadConfigFile(entry->name, checksum);
     }
@@ -70,7 +68,7 @@ uint32_t CInstallationInfo::RunStartResources() {
 /* 0x4E1390 (slot 2): the graphics table; the loop ends at the first negative index. The checksum chains as in slot 0. */
 uint32_t CInstallationInfo::LoadStartupGfx() {
     uint32_t checksum = 1;
-    for (const ::SGfxFileEntry *entry = GFX_STARTUP_TABLE; entry->index >= 0; entry++) {
+    for (const ::SGfxFileEntry *entry = game::InstallationTables::GfxFiles(); entry->index >= 0; entry++) {
         if (static_cast<uint8_t>(entry->pad) != 0)
             checksum = LoadGfxIndex(entry->index, checksum);
     }

@@ -32,6 +32,12 @@ using msvc6::CatchTypeFrame;
 #include "io/archive/CLibraryArchive.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "config/ConfigTableEntry.hpp"
+
+using config::ConfigTableEntry;
+
+/* the 15 static configuration tables the exe registers at start-up (0x5DC720 to 0x5E8588 and 0x5F4E90 in the exe) */
+#include "startup/StaticConfigTables.inc"
 
 /* 0x4f69b0 - printf-style trace into the BB_Support log (called from ~270 places) */
 void CC_CDECL S4R_Trace(const char *fmt, ...)
@@ -411,16 +417,17 @@ ATOM CC_CDECL S4R_RegisterWindowClass(HINSTANCE hInstance)
 /* 0x4ebd70 - register the static configuration tables, then the command line */
 bool CC_CDECL S4R_RegisterConfigTables()
 {
-    const struct { uintptr_t table; int count; } tables[] = {
-        {0x005DCF20u, 0x17B}, {0x005DDAF8u, 0x123}, {0x005DC9D0u, 0x060}, {0x005DCCD0u, 0x012},
-        {0x005DF550u, 0x02B}, {0x005DC720u, 0x056}, {0x005DF6A8u, 0x1B2}, {0x005E0438u, 0x006},
-        {0x005F4E90u, 0x00E}, {0x005E0610u, 0x06D}, {0x005E8588u, 0x042}, {0x005E8158u, 0x086},
-        {0x005E0978u, 0x77E}, {0x005E4568u, 0x77F}, {0x005DCEB0u, 0x011},
+    const struct { const config::ConfigTableEntry *table; int count; } tables[] = {
+        {kStaticConfigTable0, 0x17B},  {kStaticConfigTable1, 0x123},  {kStaticConfigTable2, 0x060},
+        {kStaticConfigTable3, 0x012},  {kStaticConfigTable4, 0x02B},  {kStaticConfigTable5, 0x056},
+        {kStaticConfigTable6, 0x1B2},  {kStaticConfigTable7, 0x006},  {kStaticConfigTable8, 0x00E},
+        {kStaticConfigTable9, 0x06D},  {kStaticConfigTable10, 0x042}, {kStaticConfigTable11, 0x086},
+        {kStaticConfigTable12, 0x77E}, {kStaticConfigTable13, 0x77F}, {kStaticConfigTable14, 0x011},
     };
 
     config::CConfigManager::Current() = S4R_GetConfig();
     for (size_t i = 0; i < sizeof tables / sizeof tables[0]; i++)
-        config::CConfigManager::Current()->RegisterTable((const void *)tables[i].table, tables[i].count);
+        config::CConfigManager::Current()->RegisterTable(tables[i].table, tables[i].count);
     S4R_LoadConfigFiles();
     config::CConfigManager::Current()->SetCommandLine("COMMANDLINE", util::SCommandLine::Argc(), util::SCommandLine::Argv());
     return true;

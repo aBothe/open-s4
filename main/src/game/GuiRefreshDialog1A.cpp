@@ -30,10 +30,26 @@ int32_t EntryValue(int32_t i) { return GAME_VAR(int32_t, (reinterpret_cast<uintp
 
 /* the per-entry dword tables (read-only data): the image control 0x661764, the text control 0x661728, the slider control 0x66173C and the
    visibility control 0x661750. Each has five dwords. */
-int32_t ImageControl(int32_t i) { return GAME_VAR(int32_t, 0x00661764u + 4u * static_cast<uint32_t>(i)); }
-int32_t TextControl(int32_t i) { return GAME_VAR(int32_t, 0x00661728u + 4u * static_cast<uint32_t>(i)); }
-int32_t SliderControl(int32_t i) { return GAME_VAR(int32_t, 0x0066173Cu + 4u * static_cast<uint32_t>(i)); }
-int32_t VisibilityControl(int32_t i) { return GAME_VAR(int32_t, 0x00661750u + 4u * static_cast<uint32_t>(i)); }
+/* 0x661764: the image control of each entry 0..4 (kEntries), generated */
+const int32_t kImageControlIds[5] = {
+    0x030F, 0x0310, 0x0311, 0x0312, 0x0313,
+};
+/* 0x661728: the text control of each entry 0..4, generated */
+const int32_t kTextControlIds[5] = {
+    0x0320, 0x0321, 0x0322, 0x0323, 0x0324,
+};
+/* 0x66173C: the slider control of each entry 0..4, generated */
+const int32_t kSliderControlIds[5] = {
+    0x031B, 0x031C, 0x031D, 0x031E, 0x031F,
+};
+/* 0x661750: the visibility control of each entry 0..4, generated */
+const int32_t kVisibilityControlIds[5] = {
+    0x0316, 0x0317, 0x0318, 0x0319, 0x031A,
+};
+int32_t ImageControl(int32_t i) { return kImageControlIds[i]; }
+int32_t TextControl(int32_t i) { return kTextControlIds[i]; }
+int32_t SliderControl(int32_t i) { return kSliderControlIds[i]; }
+int32_t VisibilityControl(int32_t i) { return kVisibilityControlIds[i]; }
 
 /* the value kept per entry (0xA1823C[i], five dwords; the same array as CInfoPanel::SliderValues) */
 int32_t &SliderValue(int32_t i) { return ::game::InGameDialogState::Instance().dialog1ASliderValues[i]; }

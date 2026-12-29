@@ -450,6 +450,8 @@ struct NameTableEntry {
     const char *name;  /* +4 */
 };
 static_assert(sizeof(NameTableEntry) == 8, "a name table entry is eight bytes");
+/* the 0xEFC entries of the name table (0x5CC9D8 in the exe), copied from the exe into the generated include */
+#include "game/script/ScriptNameTable.inc"
 }
 
 /* the value of a name that is not in the name table, which holds as many entries: 0xEFC */
@@ -468,7 +470,7 @@ int CC_CDECL CGameScriptManager::LookupNameValue(const char *name)
     const unsigned kEntries = kNotFound;
     if (name == nullptr || *name == '\0')
         return static_cast<int>(kNotFound);
-    const NameTableEntry *table = reinterpret_cast<const NameTableEntry *>(static_cast<uintptr_t>(0x005CC9D8u));
+    const NameTableEntry *table = kNameTableEntries;
     for (unsigned i = 0; i < kEntries; i++) {
         const char *a = name;
         const char *b = table[i].name;
@@ -480,6 +482,13 @@ int CC_CDECL CGameScriptManager::LookupNameValue(const char *name)
             return table[i].value;
     }
     return static_cast<int>(kNotFound);
+}
+
+/* the value of name table entry id (0 .. 0xEFC - 1), the id that LookupNameValue gave (0x5CC9D8 + 8 * id in the exe; the
+   sender of the event 0x263 reads the dword there) */
+uint32_t CGameScriptManager::NameTableValue(unsigned id)
+{
+    return static_cast<uint32_t>(kNameTableEntries[id].value);
 }
 
 /* 0x4850B0 (cdecl, no arguments; ret 0): every player (1 .. the count at 0x8076D0) whose state flag is odd, and for whom

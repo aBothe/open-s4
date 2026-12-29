@@ -30,23 +30,19 @@ namespace game::statistics {
 
 namespace {
 
-/* 0.1 (the step), 10.0 (the lower limit), 9999.0 (the upper limit of a step; the clamp value is the same float) */
-const uintptr_t kStepFactorAddress = 0x00602A10u;
-const uintptr_t kLowerLimitAddress = 0x00602A00u;
-const uintptr_t kUpperStepLimitAddress = 0x00602A0Cu;
-
-float FloatAt(uintptr_t address)
-{
-    return *reinterpret_cast<const float *>(address);
-}
+/* 0x602A10: 0.1 (the step), 0x602A00: 10.0 (the lower limit), 0x602A0C: 9999.0 (the upper limit of a step; the clamp value is the
+   same float). Exe values, generated. */
+const float kStepFactor = 0x1.99999ap-4f;
+const float kLowerLimit = 0x1.4p+3f;
+const float kUpperStepLimit = 0x1.3878p+13f;
 
 } /* namespace */
 
 /* 0x56C7EA (dialog 0x1C) and 0x56B130 (dialog 0x4B): the value goes down by a tenth, at least 10, then the redraw */
 void CPlayerStatisticGraph::ShrinkLargest(void (*redrawRescaled)())
 {
-    largest = largest - largest * FloatAt(kStepFactorAddress);
-    if (largest < FloatAt(kLowerLimitAddress))
+    largest = largest - largest * kStepFactor;
+    if (largest < kLowerLimit)
         largest = 10.0f;
     redrawRescaled();
 }
@@ -54,8 +50,8 @@ void CPlayerStatisticGraph::ShrinkLargest(void (*redrawRescaled)())
 /* 0x56CA48 and 0x56C826 (dialog 0x1C), 0x56B3C9 and 0x56B173 (dialog 0x4B): the value goes up by a tenth, at most 9999, then the redraw */
 void CPlayerStatisticGraph::GrowLargest(void (*redrawRescaled)())
 {
-    largest = largest + largest * FloatAt(kStepFactorAddress);
-    if (largest > FloatAt(kUpperStepLimitAddress))
+    largest = largest + largest * kStepFactor;
+    if (largest > kUpperStepLimit)
         largest = 9999.0f;
     redrawRescaled();
 }
