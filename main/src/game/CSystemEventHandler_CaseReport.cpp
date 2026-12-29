@@ -29,6 +29,7 @@
  * The allocator byte of the original's std::string temporaries (copied from the slot's argument byte) is not read by the
  * rebuilt string code and is not reproduced.
  */
+#include "util/StaticStrings.hpp"
 #include <windows.h>
 #include "s4.h"
 #include "msvc6.h"
@@ -91,7 +92,7 @@ const char *ReportDescription()
 /* the report file name "Bugreport\Message.txt": the static string at 0x7B8E80 (StaticStrings.hpp) */
 MsvcString &ReportFileName()
 {
-    return GAME_VAR(MsvcString, 0x007B8E80u);
+    return ::util::BugreportFileNameString();
 }
 
 /* BBSupportGetTraceFilePath of BB_Support.dll (stdcall; the import slot 0x5C107C) */

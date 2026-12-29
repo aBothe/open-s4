@@ -51,13 +51,13 @@ void UnshareBuffer(msvc6::MsvcString *text)
 /* 0x7B8EB0 */
 msvc6::MsvcString &FrameStatisticsLine::StatisticsText()
 {
-    return *reinterpret_cast<msvc6::MsvcString *>(0x007B8EB0u);
+    alignas(4) static uint8_t storage[16]{}; return reinterpret_cast<msvc6::MsvcString &>(storage); /* 0x7B8EB0 */
 }
 
 /* 0x7B8EA0 */
 msvc6::MsvcString &FrameStatisticsLine::CombinedText()
 {
-    return *reinterpret_cast<msvc6::MsvcString *>(0x007B8EA0u);
+    alignas(4) static uint8_t storage[16]{}; return reinterpret_cast<msvc6::MsvcString &>(storage); /* 0x7B8EA0 */
 }
 
 /* 0x581760 (cdecl, eight arguments; ret 0). Original order: statistics = a copy of the sprintf result (the formatted text is

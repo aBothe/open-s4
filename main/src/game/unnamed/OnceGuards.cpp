@@ -1,22 +1,23 @@
 /* game/unnamed/OnceGuards.cpp - the once-guards of OnceGuards.hpp */
+#include "msvc6_string.h"
+#include "config/CConfigVar.hpp"
+#include "game/trace/FrameStatisticsLine.hpp"
+#include "game/trace/TraceText.hpp"
 #include "msvc6.h"
 #include "game/unnamed/OnceGuards.hpp"
 
 namespace {
 
-using ConstructorFunction = void(CC_THISCALL *)(void *self);
+/* the once-guard byte of the three trace strings (0x7B8E78) */
+uint8_t traceStringGuard = 0;
 
-/* the once-guard byte at guardAddress (a global of the game) */
-inline uint8_t &OnceGuardByte(uintptr_t guardAddress) { return GAME_VAR(uint8_t, guardAddress); }
-
-/* the guard: a byte at guardAddress, a set bit means the constructor has run; the bit is set before the constructor is called, as the original does */
-inline void RunOnceGuard(uintptr_t guardAddress, uint8_t bit, uintptr_t objectAddress, uintptr_t constructorAddress)
+/* the guard: a byte, a set bit means the string is released; the bit is set before the string is released, as the original does */
+inline void RunOnceGuard(uint8_t &guard, uint8_t bit, void *object)
 {
-    uint8_t &guard = OnceGuardByte(guardAddress);
     if (guard & bit)
         return;
     guard = static_cast<uint8_t>(guard | bit);
-    reinterpret_cast<ConstructorFunction>(constructorAddress)(reinterpret_cast<void *>(objectAddress));
+    S4R_MsvcString_ClearAndRelease(static_cast<msvc6::MsvcString *>(object));
 }
 
 } /* namespace */
@@ -24,27 +25,31 @@ inline void RunOnceGuard(uintptr_t guardAddress, uint8_t bit, uintptr_t objectAd
 /* 0x4E9BE0 (cdecl, no arguments; ret 0) */
 void CC_CDECL S4R_OnceGuard_4E9BE0(void)
 {
-    RunOnceGuard(0x007B8E78u, 0x01, 0x007B8E90u, 0x004E9C00u);
+    RunOnceGuard(traceStringGuard, 0x01, &::game::trace::TraceText::Current());
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E9D40 (cdecl, no arguments; ret 0) */
 void CC_CDECL S4R_OnceGuard_4E9D40(void)
 {
-    RunOnceGuard(0x007B8E78u, 0x02, 0x007B8EB0u, 0x004E9C00u);
+    RunOnceGuard(traceStringGuard, 0x02, &::game::trace::FrameStatisticsLine::StatisticsText());
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4E9D90 (cdecl, no arguments; ret 0) */
 void CC_CDECL S4R_OnceGuard_4E9D90(void)
 {
-    RunOnceGuard(0x007B8E78u, 0x04, 0x007B8EA0u, 0x004E9C00u);
+    RunOnceGuard(traceStringGuard, 0x04, &::game::trace::FrameStatisticsLine::CombinedText());
     S4R_NO_TAIL_JUMP();
 }
 
 /* 0x501AE0 (cdecl, no arguments; ret 0) */
 void CC_CDECL S4R_OnceGuard_501AE0(void)
 {
-    RunOnceGuard(0x007D2818u, 0x01, 0x007D2820u, 0x00431300u);
+    uint8_t &guard = GAME_VAR(uint8_t, 0x007D2818u);
+    if (!(guard & 0x01)) {
+        guard = static_cast<uint8_t>(guard | 0x01);
+        S4R_CConfigVar_SetVtableOnly(reinterpret_cast<config::CConfigVar *>(0x007D2820u));
+    }
     S4R_NO_TAIL_JUMP();
 }

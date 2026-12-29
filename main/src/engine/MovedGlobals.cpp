@@ -117,6 +117,8 @@ static const struct {
     {0x007B8CF0u, 0x30u, "configuration strings and campaign progress"},
     {0x007B8E10u, 0x10u, "configuration strings and campaign progress"},
     {0x007B8E50u, 0x10u, "configuration strings and campaign progress"},
+    {0x007B8E78u, 0x1u, "trace and report strings"},
+    {0x007B8E80u, 0x40u, "trace and report strings"},
     {0x007B872Eu, 0x1u, "menu state statics"},
     {0x007B8730u, 0x8u, "menu state statics"},
     {0x007B873Au, 0x1u, "menu state statics"},

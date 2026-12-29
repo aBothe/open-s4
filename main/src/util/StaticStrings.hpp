@@ -12,6 +12,14 @@
 
 namespace util {
 
+/* the report file name "Bugreport\Message.txt" (0x7B8E80) */
+inline msvc6::MsvcString &BugreportFileNameString()
+{
+    alignas(4) static uint8_t storage[sizeof(msvc6::MsvcString)]{};
+    return reinterpret_cast<msvc6::MsvcString &>(storage);
+}
+
+
 /* The string object at `objectAddress` (its allocator byte at +0, ptr at +4, len at +8, res at +0xC). */
 inline msvc6::MsvcString &StaticStringAt(uintptr_t objectAddress)
 {

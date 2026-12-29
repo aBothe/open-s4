@@ -1927,11 +1927,11 @@ static void RunStaticInitialisers()
     S4R_Crc32_InitTable();
     startup::ConstructImported<0x007B8EC1u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B8EC0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_StaticString_Construct_4E9BB0, 0x007B8E90u);
+    startup::CallThis(S4R_StaticString_Construct_4E9BB0, reinterpret_cast<uintptr_t>(&game::trace::TraceText::Current()));
     msvc6::AtExit(S4R_OnceGuard_4E9BE0);
-    startup::CallThis(S4R_StaticString_Construct_4E9BB0, 0x007B8EB0u);
+    startup::CallThis(S4R_StaticString_Construct_4E9BB0, reinterpret_cast<uintptr_t>(&game::trace::FrameStatisticsLine::StatisticsText()));
     msvc6::AtExit(S4R_OnceGuard_4E9D40);
-    startup::CallThis(S4R_StaticString_Construct_4E9BB0, 0x007B8EA0u);
+    startup::CallThis(S4R_StaticString_Construct_4E9BB0, reinterpret_cast<uintptr_t>(&game::trace::FrameStatisticsLine::CombinedText()));
     msvc6::AtExit(S4R_OnceGuard_4E9D90);
     S4R_StaticStringInit_4E9DC0();
     msvc6::AtExit(S4R_StaticString_4E9EB0);

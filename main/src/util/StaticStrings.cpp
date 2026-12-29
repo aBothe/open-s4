@@ -100,7 +100,7 @@ void CC_CDECL S4R_StaticString_4E83D0(void)
  * assign at 0x4E9DC0, BugreportStringInitialiser.cpp) */
 void CC_CDECL S4R_StaticString_4E9EB0(void)
 {
-    ReleaseStaticString(0x007B8E80u);
+    ReleaseStaticString(reinterpret_cast<uintptr_t>(&util::BugreportFileNameString()));
     S4R_NO_TAIL_JUMP();
 }
 
