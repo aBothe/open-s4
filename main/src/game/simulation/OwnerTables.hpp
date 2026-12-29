@@ -26,6 +26,8 @@ struct OwnerTables {
     /* 0x46B620 (thiscall, no arguments; ret 0; returns this): the constructor. It builds a list of ten block sizes (0x140, 0xC4,
        0xC4, 0xC4, 0xD4, 0x128, 0xD4, 0xD4, 0xD4, 0x140), takes the largest as the block size of the pool (blocks of 0x20 per
        chunk, no debug), frees the list and clears the tables (ClearOwnerTables). */
+    static OwnerTables &Instance() { return *reinterpret_cast<OwnerTables *>(&util::BlockPool::Instance()); } /* 0x731EF8 */
+
     OwnerTables *Construct();
 
     /* 0x46C2D0 (thiscall, four stack arguments: player, type, x, y; ret 0x10; returns the id in eax): NearestOfBucket (the name is a

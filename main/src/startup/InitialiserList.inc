@@ -1252,7 +1252,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x00731EF5u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x007320C5u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007320C4u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_OwnerTables_Construct, 0x00731EF8u);
+    startup::CallThis(S4R_OwnerTables_Construct, reinterpret_cast<uintptr_t>(&game::simulation::OwnerTables::Instance()));
     msvc6::AtExit(Destroy_0046B5D0);
     startup::ConstructImported<0x00732B91u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00732B90u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ

@@ -10,6 +10,7 @@
  *   (see CVehicle.hpp). Its callers are the ferry and transport step slots (0x466E00, 0x468E20, not rebuilt) and the
  *   ship step 0x467600 (not rebuilt).
  */
+#include "game/simulation/OwnerTables.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6_list.h"
 #include "s4.h"
@@ -446,7 +447,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
     this->RemoveFlag(ObjectFlags::UnderConstruction);
 
     /* the 6-byte record of the bucket (word0C + 6 * owner): counter A drops to zero, counter B rises */
-    uint16_t *counters = reinterpret_cast<uint16_t *>(0x00731F16u);
+    uint16_t *counters = reinterpret_cast<uint16_t *>(game::simulation::OwnerTables::Instance().counters1C + 2); /* 0x731F16 */
     uint16_t *countA = counters + 3 * (word0C + 6 * owner);
     if (*countA != 0)
         *countA = static_cast<uint16_t>(*countA - 1);

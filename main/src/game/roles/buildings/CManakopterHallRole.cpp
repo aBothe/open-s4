@@ -248,7 +248,7 @@ uint8_t game::roles::buildings::CManakopterHallRole::CheckBuilding(game::simulat
     if (static_cast<int32_t>(counter184) < static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedCounter184()))
         return 0;
     const unsigned player = building->Player();
-    if (reinterpret_cast<const uint32_t *>(0x00732BC8u)[player * 2] != 0)
+    if ((&game::simulation::FlyingEntityBuckets::Instance().heads[1])[player * 2] != 0)
         return 0;
     active = 3;
     building->RegisterForLogicUpdate(1);
@@ -267,7 +267,7 @@ uint8_t CC_THISCALL S4R_CManakopterHallRole_CheckBuilding(game::roles::buildings
 bool game::roles::buildings::CManakopterHallRole::FindPlacement(game::simulation::ObjectBase *building)
 {
     const unsigned player = building->Player();
-    if (reinterpret_cast<const uint32_t *>(0x00732BC8u)[player * 2] != 0)
+    if ((&game::simulation::FlyingEntityBuckets::Instance().heads[1])[player * 2] != 0)
         return false;
     if (static_cast<int32_t>(field17C) >= static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedField17C())
         && static_cast<int32_t>(counter180) >= static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedCounter180())

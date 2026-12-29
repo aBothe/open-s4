@@ -6,6 +6,7 @@
  * settler when the kind is below 67 (CSettlers::AddSettler with count 0). Last, the chunk is released (CMapFile::ReleaseChunk).
  * The original's eax after the release is the release's result (the address of a local); it is returned as is.
  */
+#include "game/simulation/OwnerTables.hpp"
 #include "s4.h"
 #include "game/simulation/CSettlers.hpp"
 #include "game/simulation/AddToOwnerBucket.hpp"
@@ -23,7 +24,6 @@ constexpr uint32_t RECORD_OFFSET_KIND = 4;
 constexpr uint32_t RECORD_OFFSET_PLAYER = 5;
 constexpr uint32_t KIND_BUCKET_BASE = 200; /* kinds from 200 on are owner bucket entries of kind - 200 */
 constexpr uint32_t SETTLER_KIND_COUNT = 67; /* kinds below 67 are settlers (the grids have 67 columns) */
-const uint32_t OWNER_TABLES_ADDR = 0x00731EF8u;
 constexpr uint32_t PRODUCT_KIND_NONE = 0xFFFFFFFFu;
 
 /* little-endian reads of the record fields (the records are not aligned) */
@@ -37,9 +37,9 @@ uint32_t ReadByte(const uint8_t *p)
     return p[0];
 }
 
-void *OwnerTables()
+void *VehicleTables()
 {
-    return reinterpret_cast<void *>(static_cast<uintptr_t>(OWNER_TABLES_ADDR));
+    return static_cast<void *>(&game::simulation::OwnerTables::Instance());
 }
 
 }
@@ -57,7 +57,7 @@ uint32_t LoadRecords(CSettlers &self, io::CMapFile &file, uint32_t id)
         const uint32_t kind = ReadByte(rec + RECORD_OFFSET_KIND);
         const uint32_t player = ReadByte(rec + RECORD_OFFSET_PLAYER);
         if (kind >= KIND_BUCKET_BASE) {
-            AddToOwnerBucket(OwnerTables(), x, y, player, kind - KIND_BUCKET_BASE, PRODUCT_KIND_NONE, 0);
+            AddToOwnerBucket(VehicleTables(), x, y, player, kind - KIND_BUCKET_BASE, PRODUCT_KIND_NONE, 0);
         } else if (kind < SETTLER_KIND_COUNT) {
             self.AddSettler(x, y, player, kind, 0);
         }

@@ -510,6 +510,7 @@ MOVED[0xA0BB90] = "reinterpret_cast<uintptr_t>(&game::CLineList::Shared())"
 MOVED[0x682A38] = "reinterpret_cast<uintptr_t>(&game::simulation::CDecoObjects::Instance())"
 MOVED[0x72E144] = "reinterpret_cast<uintptr_t>(&game::roles::SettlerTables::Instance().sabotageChance)"
 MOVED[0x72E148] = "reinterpret_cast<uintptr_t>(game::roles::SettlerTables::Instance().entries)"
+MOVED[0x731EF8] = "reinterpret_cast<uintptr_t>(&game::simulation::OwnerTables::Instance())"
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

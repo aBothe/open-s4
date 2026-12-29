@@ -15,6 +15,7 @@
  *   when notifyAi is 1 the AI manager (0x65F01C) gets CallEvent(0x19, player, id, 1) (virtual slot 11).
  */
 
+#include "game/simulation/OwnerTables.hpp"
 #include "game/RingStepTable.hpp"
 #include "s4.h"
 #include "msvc6_runtime.hpp"
@@ -53,7 +54,7 @@ SLuaHolder *CurrentLuaHolder()
 /* the object pool of the vehicles (0x731EF8), the `this` of AddToOwnerBucket */
 void *VehiclePool()
 {
-    return reinterpret_cast<void *>(0x00731EF8u);
+    return static_cast<void *>(&game::simulation::OwnerTables::Instance());
 }
 
 }

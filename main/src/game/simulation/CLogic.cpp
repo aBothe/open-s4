@@ -15,6 +15,7 @@
  * original. Everything here is part of the synchronised simulation, so the random numbers are drawn
  * exactly as the original draws them.
  */
+#include "game/simulation/OwnerTables.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
@@ -374,7 +375,7 @@ void CLogic::DtorBody()
     game::simulation::CPileManager::Instance()->ClearCreations();
     game::buildings::CBuildingLists::Instance().Clear(); /* 0x423EA0 */
     game::simulation::CSettlers::Instance().ClearGrids(); /* 0x454AF0 */
-    S4R_ClearOwnerTables(reinterpret_cast<void *>(0x00731EF8u)); /* 0x46BCD0 */
+    S4R_ClearOwnerTables(static_cast<void *>(&game::simulation::OwnerTables::Instance())); /* 0x46BCD0 */
     game::ecosector::CEcoSectorManager::Instance().Reset(); /* 0x49FE50 */
     game::statistics::CStatistic::Instance().Reset(); /* 0x4B8D20 */
     FlyingEntityBuckets::Instance().ClearBuckets(); /* 0x46EDE0 */

@@ -3,6 +3,7 @@
    0x442940 (slot 28), 0x442B40 (slot 1, the dump), 0x443630 (slot 5), 0x443370 (AdjustField194), 0x4439C0 (ReleaseHolder),
    0x4428D0 (the constructor, Construct) and 0x442D40 (ResetState, also used by slot 6).
    Not rebuilt: see the header. */
+#include "game/simulation/OwnerTables.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "util/PointAcceptedForKind.hpp"
 #include "CInputProcessor.hpp"
@@ -174,7 +175,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         const uint32_t kind = static_cast<uint32_t>(ProductKindOfBuilding(obj));
         const uint32_t player = obj->Player();
         const uint16_t result = reinterpret_cast<uint16_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t, uint32_t)>(
-            0x0046BD00u)(reinterpret_cast<void *>(0x00731EF8u), a, b, player, currentKind, kind, 1u);
+            0x0046BD00u)(static_cast<void *>(&game::simulation::OwnerTables::Instance()), a, b, player, currentKind, kind, 1u);
         holderId = result;
         if (result != 0)
             AdjustField194(currentKind, -1);

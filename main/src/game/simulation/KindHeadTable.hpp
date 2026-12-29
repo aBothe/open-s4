@@ -4,13 +4,14 @@
 #ifndef S4R_GAME_SIMULATION_KINDHEADTABLE_HPP
 #define S4R_GAME_SIMULATION_KINDHEADTABLE_HPP
 
+#include "game/simulation/OwnerTables.hpp"
 #include "msvc6.h"
 
 namespace game::simulation {
 
 struct KindHeadTable {
     /* the head id of the list of the kind of the player (index kind + 6 * player, a word at 0x732058) */
-    static uint16_t Head(uint32_t kind, uint32_t player) { return reinterpret_cast<const uint16_t *>(0x00732058u)[kind + 6u * player]; }
+    static uint16_t Head(uint32_t kind, uint32_t player) { return reinterpret_cast<const uint16_t *>(game::simulation::OwnerTables::Instance().tables160)[kind + 6u * player]; }
 };
 
 }
