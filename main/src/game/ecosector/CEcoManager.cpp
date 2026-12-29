@@ -1452,7 +1452,7 @@ bool CEcoManager::Slot51(const void *object, int32_t value, uint32_t x, uint32_t
 bool CC_THISCALL S4R_CEcoManager_Slot51(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y, int32_t radius)
 {
     const bool r = CEcoManager::Slot51(object, value, x, y, radius);
-    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0x14 here (no tail jump to Slot51) */
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0x14 here (no tail jump to Slot51) */
     return r;
 }
 
@@ -2494,14 +2494,14 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot35(CEcoManager *, const void *object, ui
 bool CC_THISCALL S4R_CEcoManager_ClearPlayer(CEcoManager *, void *object, uint32_t player)
 {
     const bool r = CEcoManager::ClearPlayer(object, player);
-    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 8 here (no tail jump to ClearPlayer) */
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 here (no tail jump to ClearPlayer) */
     return r;
 }
 
 void CC_THISCALL S4R_CEcoManager_DtorBody(CEcoManager *self)
 {
     self->DtorBody();
-    __asm__ __volatile__("" ::: "memory");   /* keeps the ret here (no tail jump to DtorBody) */
+    S4R_NO_TAIL_JUMP();   /* keeps the ret here (no tail jump to DtorBody) */
 }
 
 /* 0x4F75A0 (thiscall, no arguments; ret 0): the base-part store of IAIEcoManager's vptr kBaseVtable (0x5F53BC) */
@@ -2513,7 +2513,7 @@ void CEcoManager::SetVtableOnly()
 void CC_THISCALL S4R_CEcoManager_SetVtableOnly(CEcoManager *self)
 {
     self->SetVtableOnly();
-    __asm__ __volatile__("" ::: "memory");   /* keeps the ret here (no tail jump to SetVtableOnly) */
+    S4R_NO_TAIL_JUMP();   /* keeps the ret here (no tail jump to SetVtableOnly) */
 }
 
 void *CC_THISCALL S4R_CEcoManager_DeletingDtor(CEcoManager *self, uint32_t flags)
@@ -2524,21 +2524,21 @@ void *CC_THISCALL S4R_CEcoManager_DeletingDtor(CEcoManager *self, uint32_t flags
 bool CC_THISCALL S4R_CEcoManager_Slot5(CEcoManager *, void *object, uint32_t player, uint32_t arg)
 {
     const bool r = CEcoManager::Slot5(object, player, arg);
-    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0xC here (no tail jump to Slot5) */
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC here (no tail jump to Slot5) */
     return r;
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot2(CEcoManager *, void *object, uint32_t player, uint32_t x, uint32_t y)
 {
     const uint32_t r = CEcoManager::Slot2(object, player, x, y);
-    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0x10 here (no tail jump to Slot2) */
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0x10 here (no tail jump to Slot2) */
     return r;
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot3(CEcoManager *, void *object, uint32_t player)
 {
     const uint32_t r = CEcoManager::Slot3(object, player);
-    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 8 here (no tail jump to Slot3) */
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 here (no tail jump to Slot3) */
     return r;
 }
 
@@ -2670,7 +2670,7 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot62(game::ecosector::CEcoManager *self, v
     (void)self;
     const int32_t count = game::ecosector::CEcoManager::Slot62(source, player, out);
     /* the function returns the count, so the thunk keeps its own return (see the checkrets note in SKILL.md) */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return count;
 }
 
@@ -2735,7 +2735,7 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot67(game::ecosector::CEcoManager *self, v
     (void)self;
     const int32_t result = game::ecosector::CEcoManager::Slot67(source, first, second, third);
     /* the function returns 0, so the thunk keeps its own return (see the checkrets note in SKILL.md) */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
@@ -2743,7 +2743,7 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot68(game::ecosector::CEcoManager *self, v
 {
     (void)self;
     const int32_t result = game::ecosector::CEcoManager::Slot68(source, first, second, third);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 

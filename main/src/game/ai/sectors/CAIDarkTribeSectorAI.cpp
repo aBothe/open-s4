@@ -415,7 +415,7 @@ void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot1(CAIDarkTribeSectorAI *self)
 {
     self->Slot1();
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x511880 (slot 7, ret 0x10): thunk to CAIDarkTribeSectorAI::Slot7 (thiscall, four stack arguments) */
@@ -423,7 +423,7 @@ void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot7(CAIDarkTribeSectorAI *self, uint
 {
     self->Slot7(a, b, c, d);
     /* not a tail call: a jump at the end would hide this slot's ret 0x10 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x511540 (slot 4): thunk to CAIDarkTribeSectorAI::ScalarDtor (thiscall, one stack argument, ret 4) */
@@ -431,7 +431,7 @@ CAIDarkTribeSectorAI *CC_THISCALL S4R_CAIDarkTribeSectorAI_ScalarDtor(CAIDarkTri
 {
     CAIDarkTribeSectorAI *r = self->ScalarDtor(flags);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
@@ -440,7 +440,7 @@ void CC_THISCALL S4R_CAIDarkTribeSectorAI_DtorBody(CAIDarkTribeSectorAI *self)
 {
     self->DtorBody();
     /* not a tail call: a jump at the end would hide this ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50A140: thunk to CAIDarkTribeSectorAI::Entries16::Release (thiscall, no argument, ret 0) */
@@ -448,7 +448,7 @@ void CC_THISCALL S4R_CAIDarkTribeSectorAI_Entries16_Release(CAIDarkTribeSectorAI
 {
     self->Release();
     /* not a tail call: a jump at the end would hide this thunk's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x511520 to CAIDarkTribeSectorAI::Slot8 (thiscall, ret 0) */
@@ -474,5 +474,5 @@ void CC_THISCALL S4R_CAIDarkTribeSectorAI_RegisterAgent(CAIDarkTribeSectorAI *se
 {
     self->RegisterAgent(agent, number, a, b);
     /* not a tail call: a jump at the end would hide this function's ret 0x10 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }

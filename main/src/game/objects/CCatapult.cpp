@@ -628,7 +628,7 @@ void CC_THISCALL S4R_CCatapult_DtorBody(game::simulation::CCatapult *self)
 {
     self->DtorBody();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags)

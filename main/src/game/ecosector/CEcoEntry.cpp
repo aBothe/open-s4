@@ -21,6 +21,6 @@ uint32_t CC_THISCALL S4R_CEcoEntry_SetByte1E(game::ecosector::CEcoEntry *self, i
 {
     const uint32_t r = self->SetByte1E(value);
     /* the call is not a tail jump, so the thunk keeps its own ret 4 (see the checkrets note in SKILL.md) */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }

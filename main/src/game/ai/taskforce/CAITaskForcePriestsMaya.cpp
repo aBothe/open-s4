@@ -28,6 +28,6 @@ int32_t CAITaskForcePriestsMaya::Search(int32_t type, int32_t startX, int32_t st
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForcePriestsMaya_ScalarDtor_516CC0(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
     game::ai::taskforce::CAITaskForce *r = self->ScalarDtor(flags);
     /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }

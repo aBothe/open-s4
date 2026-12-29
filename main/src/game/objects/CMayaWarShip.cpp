@@ -51,7 +51,7 @@ void *CC_THISCALL S4R_CMayaWarShip_DeletingDestructor(game::simulation::CMayaWar
 {
     void *result = self->DeletingDestructor(flags);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
@@ -64,7 +64,7 @@ uint32_t CC_THISCALL S4R_CMayaWarShip_ReturnEight(game::simulation::CMayaWarShip
 {
     const uint32_t result = self->ReturnEight();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 

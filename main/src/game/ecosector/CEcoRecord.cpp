@@ -158,7 +158,7 @@ void CC_CDECL S4R_CEcoRecord_CopyFrom(game::ecosector::CEcoRecord *dst, const ga
 {
     game::ecosector::CEcoRecord::CopyFrom(dst, src);
     /* the last call is not a tail jump, so the thunk keeps its own cdecl return (see the checkrets note in SKILL.md) */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 bool CC_STDCALL S4R_CEcoRecord_CopyReusingItems(const game::ecosector::CEcoRecord *src, game::ecosector::CEcoRecord *dst)
@@ -169,5 +169,5 @@ bool CC_STDCALL S4R_CEcoRecord_CopyReusingItems(const game::ecosector::CEcoRecor
 void CC_THISCALL S4R_CEcoRecord_ClearItems(game::ecosector::CEcoRecord *self)
 {
     self->ClearItems();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }

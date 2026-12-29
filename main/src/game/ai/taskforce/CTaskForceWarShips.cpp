@@ -34,6 +34,6 @@ bool CTaskForceWarShips::EntityIsWarShip(uint32_t entity) {
 bool CC_STDCALL S4R_CTaskForceWarShips_IsAddEntityOk_5179A0(uint32_t entity) {
     bool r = game::ai::taskforce::CTaskForceWarShips::EntityIsWarShip(entity);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }

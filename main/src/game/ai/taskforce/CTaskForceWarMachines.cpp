@@ -113,19 +113,19 @@ void CTaskForceWarMachines::StepState() {
 bool CC_THISCALL S4R_CTaskForceWarMachines_IsAddEntityOk_5176D0(game::ai::taskforce::CTaskForceWarMachines *self, uint32_t entity) {
     bool r = self->IsAddEntityOk(entity);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CTaskForceWarMachines_ScalarDtor_515300(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
     game::ai::taskforce::CAITaskForce *r = self->ScalarDtor(flags);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 void CC_THISCALL S4R_CTaskForceWarMachines_RunStates_517830(game::ai::taskforce::CTaskForceWarMachines *self) {
     self->StepState();
     /* not a tail call: keeps the ret 0 of this slot visible to tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }

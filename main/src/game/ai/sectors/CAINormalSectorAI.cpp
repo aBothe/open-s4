@@ -688,7 +688,7 @@ void CC_THISCALL S4R_CAINormalSectorAI_Slot8(CAINormalSectorAI *self)
 {
     self->Slot8();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x512CC0 (slot 9): thunk to CAINormalSectorAI::Slot9 (thiscall, ret 0) */
@@ -708,7 +708,7 @@ CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_ScalarDtor(CAINormalSectorA
 {
     CAINormalSectorAI *r = self->ScalarDtor(flags);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
@@ -717,7 +717,7 @@ void CC_THISCALL S4R_CAINormalSectorAI_ChildArray_Destroy(CAINormalSectorAI::Chi
 {
     self->Destroy();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x512650: thunk to CAINormalSectorAI::Construct (thiscall, two stack arguments, ret 8; returns this) */
@@ -733,7 +733,7 @@ void CC_THISCALL S4R_CAINormalSectorAI_DtorBody(CAINormalSectorAI *self)
 {
     self->DtorBody();
     /* not a tail call: a jump at the end would hide this ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x5134A0 (slot 7): thunk to CAINormalSectorAI::Slot7 (thiscall, four stack arguments, ret 0x10) */
@@ -741,7 +741,7 @@ void CC_THISCALL S4R_CAINormalSectorAI_Slot7(CAINormalSectorAI *self, uint32_t a
 {
     self->Slot7(a, b, c, d);
     /* not a tail call: a jump at the end would hide this slot's ret 0x10 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x513290 (thiscall, four stack arguments, ret 0x10): thunk to CAINormalSectorAI::PushRecordToChildren */
@@ -749,7 +749,7 @@ void CC_THISCALL S4R_CAINormalSectorAI_PushRecordToChildren(CAINormalSectorAI *s
 {
     self->PushRecordToChildren(a, b, c, d);
     /* not a tail call: a jump at the end would hide the ret 0x10 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x513BF0 (slot 1): thunk to CAINormalSectorAI::Slot1 (stdcall, the object first, ret 4) */
@@ -757,7 +757,7 @@ void CC_STDCALL S4R_CAINormalSectorAI_Slot1(CAINormalSectorAI *self)
 {
     self->Slot1();
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x5136E0 (slot 10): thunk to CAINormalSectorAI::Slot10 (thiscall, one stack argument, ret 4) */
@@ -813,7 +813,7 @@ bool CC_THISCALL S4R_CAINormalSectorAI_OwnsSectorStrongly(CAINormalSectorAI *sel
 {
     const bool result = self->OwnsSectorStrongly(key);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
@@ -822,7 +822,7 @@ void CC_THISCALL S4R_CAINormalSectorAI_AddChild(CAINormalSectorAI *self, uint32_
 {
     self->AddChild(key, value);
     /* not a tail call: a jump at the end would hide this function's ret 8 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x513A80: thunk to CAINormalSectorAI::PruneChildren (thiscall, no argument, ret 0) */
@@ -830,7 +830,7 @@ void CC_THISCALL S4R_CAINormalSectorAI_PruneChildren(CAINormalSectorAI *self)
 {
     self->PruneChildren();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x513970: thunk to CAINormalSectorAI::HasChild (thiscall, one stack argument, ret 4) */
@@ -856,7 +856,7 @@ void CC_THISCALL S4R_CAINormalSectorAI_OrderEntryToCell(CAINormalSectorAI *self,
 {
     self->OrderEntryToCell(*entry);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x513260 (thiscall, four stack arguments: the agent, its number, a, b; ret 0x10): RegisterAgent, see the header. The order is
@@ -874,5 +874,5 @@ void CC_THISCALL S4R_CAINormalSectorAI_RegisterAgent(CAINormalSectorAI *self, vo
 {
     self->RegisterAgent(agent, number, a, b);
     /* not a tail call: a jump at the end would hide this function's ret 0x10 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }

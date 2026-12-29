@@ -175,24 +175,24 @@ void CAITaskForceShamans::StepState() {
 void CC_THISCALL S4R_CAITaskForceShamans_StepState_517AB0(game::ai::taskforce::CAITaskForceShamans *self) {
     self->StepState();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAITaskForceShamans_SendEvent1C_5086A0(uint32_t id, int32_t data0) {
     game::ai::taskforce::CAITaskForceShamans::SendEvent1C(id, data0);
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 uint8_t CC_CDECL S4R_CAITaskForceShamans_SendEvent3IfKind36_508800(uint32_t id, int32_t data0) {
     const bool sent = game::ai::taskforce::CAITaskForceShamans::SendEvent3IfKind36(id, data0);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return sent ? 1 : 0;
 }
 
 uint8_t CC_CDECL S4R_CAITaskForceShamans_IsShamanGoalStateAtMostZero_5087D0(uint32_t id) {
     const bool r = game::ai::taskforce::CAITaskForceShamans::IsShamanGoalStateAtMostZero(id);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
@@ -204,6 +204,6 @@ namespace game::ai::taskforce {
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceShamans_ScalarDtor_515390(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
     game::ai::taskforce::CAITaskForce *r = self->ScalarDtor(flags);
     /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }

@@ -439,7 +439,7 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskFo
 {
     const bool r = self->Assign(kind, b, c);
     /* not a tail call: a jump at the end would hide this slot's ret 0xC from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
@@ -447,13 +447,13 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskFo
 void CC_CDECL S4R_CAITaskForceDerived_SendResult(uint32_t id, int32_t a, int32_t b) {
     game::ai::taskforce::CAITaskForceDerived::SendResult(id, a, b);
     /* not a tail call: a jump at the end would hide this plain ret from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CAITaskForceDerived_TimedRetarget_516DD0(game::ai::taskforce::CAITaskForceDerived *self) {
     self->TimedRetarget();
     /* not a tail call: a jump at the end would hide this slot's plain ret from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t startX, int32_t startY, int32_t unusedArg)

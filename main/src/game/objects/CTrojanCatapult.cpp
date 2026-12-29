@@ -66,7 +66,7 @@ void *CC_THISCALL S4R_CTrojanCatapult_DeletingDestructor(game::simulation::CTroj
 {
     void *result = self->DeletingDestructor(flags);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
@@ -74,7 +74,7 @@ void CC_THISCALL S4R_CTrojanCatapult_DtorBody(game::simulation::CTrojanCatapult 
 {
     self->DtorBody();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CTrojanCatapult_FreeBlock_464D80(void *block)

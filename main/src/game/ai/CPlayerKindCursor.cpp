@@ -104,7 +104,7 @@ uint32_t CPlayerKindCursor::SeekCountedAfterFound()
     while (id != 0 && !CountsForKind(id)) {
         /* bug of the original kept: no ChainNext here, so the same id is tested again. The empty asm keeps the compiler from
            assuming the loop ends (forward progress), so the endless loop stays a loop. */
-        __asm__ volatile("" ::: "memory");
+        S4R_NO_TAIL_JUMP();
     }
     found = id;
     return id;

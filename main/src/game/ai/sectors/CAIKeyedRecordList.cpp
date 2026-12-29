@@ -101,7 +101,7 @@ int32_t CC_THISCALL S4R_CAIKeyedRecordList_FindIndex(game::ai::sectors::CAIKeyed
 {
     const int32_t result = self->FindIndex(key);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
@@ -109,19 +109,19 @@ int32_t CC_THISCALL S4R_CAIKeyedRecordList_FindIndex(game::ai::sectors::CAIKeyed
 void CC_THISCALL S4R_CAIKeyedRecordList_EraseAt(game::ai::sectors::CAIKeyedRecordList *self, int32_t index)
 {
     self->EraseAt(index);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50B5B0: thunk to CAIKeyedRecordList::RemoveKey (thiscall, one stack argument, ret 4) */
 void CC_THISCALL S4R_CAIKeyedRecordList_RemoveKey(game::ai::sectors::CAIKeyedRecordList *self, uint32_t key)
 {
     self->RemoveKey(key);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50B5D0: thunk to CAIKeyedRecordList::Insert (thiscall, two stack arguments, ret 8) */
 void CC_THISCALL S4R_CAIKeyedRecordList_Insert(game::ai::sectors::CAIKeyedRecordList *self, uint32_t key, uint32_t third)
 {
     self->Insert(key, third);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }

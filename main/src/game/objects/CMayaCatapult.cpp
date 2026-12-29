@@ -67,7 +67,7 @@ uint32_t CC_THISCALL S4R_CMayaCatapult_ClassConstant(game::simulation::CMayaCata
 {
     const uint32_t result = self->ClassConstant();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
@@ -75,7 +75,7 @@ void *CC_THISCALL S4R_CMayaCatapult_DeletingDestructor(game::simulation::CMayaCa
 {
     void *result = self->DeletingDestructor(flags);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
@@ -83,7 +83,7 @@ void CC_THISCALL S4R_CMayaCatapult_DtorBody(game::simulation::CMayaCatapult *sel
 {
     self->DtorBody();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CMayaCatapult_FreeBlock_464B80(void *block)

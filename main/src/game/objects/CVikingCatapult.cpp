@@ -109,14 +109,14 @@ void CC_THISCALL S4R_CVikingCatapult_IgnoreArgument(game::simulation::CVikingCat
 {
     self->IgnoreArgument(argument);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 uint32_t CC_THISCALL S4R_CVikingCatapult_ReturnByte20HighNibble(game::simulation::CVikingCatapult *self)
 {
     const uint32_t result = self->ReturnByte20HighNibble();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
@@ -124,14 +124,14 @@ void *CC_THISCALL S4R_CVikingCatapult_DeletingDestructor(game::simulation::CViki
 {
     void *result = self->DeletingDestructor(flags);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 void CC_THISCALL S4R_CVikingCatapult_DtorBody(game::simulation::CVikingCatapult *self)
 {
     self->DtorBody();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CVikingCatapult_FreeBlock_464900(void *block)
@@ -149,7 +149,7 @@ uint32_t CC_THISCALL S4R_CVikingCatapult_CompareOwnerStat(game::simulation::CVik
 {
     const uint32_t result = self->CompareOwnerStat();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
@@ -157,7 +157,7 @@ uint32_t CC_THISCALL S4R_CVikingCatapult_OwnerStatShare(game::simulation::CVikin
 {
     const uint32_t result = self->OwnerStatShare();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 namespace game::simulation {

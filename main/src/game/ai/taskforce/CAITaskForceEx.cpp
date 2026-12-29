@@ -344,7 +344,7 @@ bool CAITaskForceEx::ScanPath()
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
     game::ai::taskforce::CAITaskForce *r = self->ScalarDtor(flags);
     /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
@@ -366,14 +366,14 @@ void CC_THISCALL S4R_CAITaskForceEx_PopTarget(game::ai::taskforce::CAITaskForceE
 uint8_t CC_THISCALL S4R_CAITaskForce_AssignKind_517A20(game::ai::taskforce::CAITaskForceEx *self, uint32_t kind, uint32_t id, uint32_t bits) {
     const bool r = self->AssignKind(kind, id, bits);
     /* not a tail call: a jump at the end would hide this slot's ret 0xC from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 /* 0x517C10 (thiscall, ret 0xC; bool) */
 uint8_t CC_THISCALL S4R_CAITaskForce_AssignKindTable_517C10(game::ai::taskforce::CAITaskForceEx *self, uint32_t kind, uint32_t id, uint32_t bits) {
     const bool r = self->AssignKindTable(kind, id, bits);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 

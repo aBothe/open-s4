@@ -106,7 +106,7 @@ void CC_THISCALL S4R_CEcoListItemList_Insert(game::ecosector::CEcoListItemList *
 {
     self->Insert(pos, count, value);
     /* the last call is not a tail jump, so the thunk keeps its own thiscall return (see the checkrets note in SKILL.md) */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CEcoListItemList_ReleaseStorage(game::ecosector::CEcoListItemList *self)

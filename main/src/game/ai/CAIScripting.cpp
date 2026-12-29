@@ -96,7 +96,7 @@ void CAIScripting::Slot0()
     LuaEndBlock();
     /* not a tail call: a tail jump through a register hides this slot's ret from tools/checkrets.py. The callee is
        cdecl with no stack arguments, so the ret stays 0 either way. */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CAIScripting_Slot0(CAIScripting *self)

@@ -190,18 +190,18 @@ void CC_THISCALL S4R_CAIScheduler_DtorBody(CAIScheduler *self) {
 CAIScheduler *CC_THISCALL S4R_CAIScheduler_Construct(CAIScheduler *self) {
     CAIScheduler *r = ::new (static_cast<void *>(self)) CAIScheduler();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 void CC_THISCALL S4R_CAIScheduler_Init(CAIScheduler *self, CAIAgent *node, uint32_t a, uint32_t b, uint32_t c) {
     self->Init(node, a, b, c);
     /* not a tail call: a jump at the end would hide this slot's ret 0x10 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 uint32_t CC_THISCALL S4R_CAIScheduler_Tick(CAIScheduler *self, uint32_t now, uint32_t budget) {
     uint32_t r = self->Tick(now, budget);
     /* not a tail call: a jump at the end would hide this slot's ret 8 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 CAIScheduler *CC_THISCALL S4R_CAIScheduler_ScalarDtor(CAIScheduler *self, uint32_t flags) {
@@ -210,6 +210,6 @@ CAIScheduler *CC_THISCALL S4R_CAIScheduler_ScalarDtor(CAIScheduler *self, uint32
         game_delete(self);
     CAIScheduler *r = self;
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }

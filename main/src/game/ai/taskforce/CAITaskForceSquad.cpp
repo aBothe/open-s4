@@ -353,7 +353,7 @@ void CAITaskForceEx::Tick()
     if (subState != AI_TF_SUB_2) {
         RunSubState();
         /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
-        __asm__ __volatile__("" ::: "memory");
+        S4R_NO_TAIL_JUMP();
         return;
     }
     if (state == AI_TF_STATE_SIX) {
@@ -413,7 +413,7 @@ uint8_t CC_THISCALL S4R_CAITaskForceSquad_Assign(game::ai::taskforce::CAITaskFor
 {
     const bool r = self->Assign(kind, id, bits);
     /* not a tail call: keeps the ret 0xC of this slot visible to tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
@@ -497,6 +497,6 @@ game::ai::taskforce::CAITaskForceSquad *CC_THISCALL S4R_CAITaskForceSquad_Constr
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceSquad_ScalarDtor_5164C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
     game::ai::taskforce::CAITaskForce *r = self->ScalarDtor(flags);
     /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }

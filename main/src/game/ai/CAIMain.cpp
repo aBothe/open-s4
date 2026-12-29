@@ -673,14 +673,14 @@ void CC_THISCALL S4R_CAIMain_ForwardPlayerRecordField(CAIMain *self, int player)
     (void)self;
     CAIMain::ForwardPlayerRecordField(player);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void *CC_THISCALL S4R_CAIMain_GlobalForKind(CAIMain *self, int kind)
 {
     (void)self;
     void *r = CAIMain::GlobalForKind(kind);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
@@ -688,7 +688,7 @@ void CC_THISCALL S4R_CAIMain_NoOpSlot14(CAIMain *self, int arg)
 {
     (void)self;
     CAIMain::NoOpSlot14(arg);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50AEC0 (slot 2, thiscall, no ret of its own): the original is a tail jump, not a body. It loads the global at 0x65F36C

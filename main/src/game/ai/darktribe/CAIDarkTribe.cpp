@@ -1371,7 +1371,7 @@ void CC_STDCALL S4R_CAIDarkTribe_Slot1_4FEEF0(void *self)
     S4R_CAIDarkTribe_ExpandFrontier_500700(self);
     S4R_CAIDarkTribe_RecordSweep_500F30(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CAIDarkTribe_CopyTail_5016E0(void *self, uint32_t *dest, uint32_t *begin) { CAIDarkTribe::CopyTail(self, dest, begin); }

@@ -45,7 +45,7 @@ void *CC_THISCALL S4R_CTrojanWarShip_DeletingDestructor(game::simulation::CTroja
 {
     void *result = self->DeletingDestructor(flags);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 

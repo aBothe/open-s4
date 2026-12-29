@@ -290,7 +290,7 @@ void CC_THISCALL S4R_CCatapultMixin_NotifyOwner(game::simulation::CCatapultMixin
 {
     self->NotifyOwner();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CCatapultMixin_Slot4(game::simulation::CCatapultMixin *self, uint32_t unusedA)

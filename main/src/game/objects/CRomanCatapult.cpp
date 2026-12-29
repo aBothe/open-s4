@@ -63,7 +63,7 @@ void *CC_THISCALL S4R_CRomanCatapult_DeletingDestructor(game::simulation::CRoman
 {
     void *result = self->DeletingDestructor(flags);
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
@@ -76,7 +76,7 @@ void CC_THISCALL S4R_CRomanCatapult_DtorBody(game::simulation::CRomanCatapult *s
 {
     self->DtorBody();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CRomanCatapult_FreeBlock_4646F0(void *block)

@@ -132,29 +132,29 @@ bool CAITaskForceManakopters::IsReadyOf(uint32_t id) {
 uint8_t CC_THISCALL S4R_CAITaskForceManakopters_AssignKind_517E20(game::ai::taskforce::CAITaskForceManakopters *self, uint32_t kind, uint32_t id, uint32_t bits) {
     const bool r = self->Assign(kind, id, bits);
     /* not a tail call: a jump at the end would hide this slot's ret 0xC from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 void CC_THISCALL S4R_CAITaskForceManakopters_StepState_517D60(game::ai::taskforce::CAITaskForceManakopters *self) {
     self->StepState();
     /* not a tail call: see above */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAITaskForceManakopters_UnloadPassengersOf_508730(uint32_t id) {
     game::ai::taskforce::CAITaskForceManakopters::UnloadPassengersOf(id);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CAITaskForceManakopters_SetTargetOf_508750(uint32_t id, int32_t x, int32_t y) {
     game::ai::taskforce::CAITaskForceManakopters::SetTargetOf(id, x, y);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 uint8_t CC_CDECL S4R_CAITaskForceManakopters_IsReadyOf_508780(uint32_t id) {
     const bool r = game::ai::taskforce::CAITaskForceManakopters::IsReadyOf(id);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
@@ -166,6 +166,6 @@ namespace game::ai::taskforce {
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceManakopters_ScalarDtor_5153C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
     game::ai::taskforce::CAITaskForce *r = self->ScalarDtor(flags);
     /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }

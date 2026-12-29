@@ -491,7 +491,7 @@ void CC_STDCALL S4R_CAIPlayerAI_Tick(CAIPlayerAI *self)
 {
     self->Tick();
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50D510 (slot 5): thunk to CAIPlayerAI::NoOpSlot5 (thiscall, ret 0) */
@@ -623,7 +623,7 @@ void CC_STDCALL S4R_CAIPlayerAI_Release(CAIPlayerAI *player)
 {
     CAIPlayerAI::Release(player);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50C4C0: thunk to CAIPlayerAI::InitPool (cdecl, no arguments, ret 0) */

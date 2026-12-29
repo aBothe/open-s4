@@ -122,7 +122,7 @@ void CC_THISCALL S4R_CConfigVar_NoOpSlot8(CConfigVar *, uint32_t)
  * plain CConfigVar afterwards, as in the original */
 CConfigVar::~CConfigVar()
 {
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x431180 (slot 2): the default value of the variable is the empty string at 0x6829C4, so the original's copy of n bytes

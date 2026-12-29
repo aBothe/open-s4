@@ -57,6 +57,6 @@ void CC_THISCALL S4R_SAISquadList_RefreshIfStale(SAISquadList *self)
 {
     self->RefreshIfStale();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
