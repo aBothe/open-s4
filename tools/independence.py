@@ -9,6 +9,7 @@ data sections are read, and what the exe's static initializers use as long as th
 moved globals, and EXCLUDED. Each address is counted once, in the category the exe's own layout gives it:
 
   code       in .text
+  unhooked   a function entry the sources name that has no hook: calling it runs the exe's code
   import     a slot of the exe's import address table
   vtable     the start of a vtable with a complete object locator
   constant   the rest of .rdata, and the initialised part of .data where the DLL never writes
@@ -51,7 +52,7 @@ EXCLUDED = {
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("exe")
 parser.add_argument("--dll", default=os.path.join(ROOT, "build", "S4Rebuild.dll"))
-parser.add_argument("--list", choices=CATEGORIES)
+parser.add_argument("--list", choices=CATEGORIES + ("unhooked",))
 parser.add_argument("--runs", action="store_true", help="show the tables of the DLL's data that hold many exe addresses")
 parser.add_argument("--check", action="store_true")
 parser.add_argument("--update", action="store_true")
@@ -320,6 +321,14 @@ if arguments.runs:
         run.append(rva)
     sys.exit()
 
+with open(os.path.join(SOURCES, "dllmain.cpp"), encoding="latin-1") as source:
+    hooked = {int(x, 16) for x in re.findall(r"^\s*\{0x([0-9A-Fa-f]+),\s*\{", source.read(), re.M)}
+# not by the DLL: a call on a path no test runs may be folded or left out, the sources name it all the same
+# (configvars.inc only records which initialiser a variable came from; dllmain.cpp names the start of .text)
+unhooked = sorted(value for value, files in literals.items()
+                  if value in function_starts and value not in hooked and files - {"configvars.inc", "dllmain.cpp"})
+by_category["unhooked"] = unhooked
+
 if arguments.list:
     for value in by_category[arguments.list]:
         print("%08X %4d %s" % (value, uses[value], ",".join(sorted(literals.get(value, ())))))
@@ -327,6 +336,7 @@ if arguments.list:
 
 figures = {"dll " + name: len(by_category[name]) for name in CATEGORIES}
 figures["source literals"] = len(literals)
+figures["unhooked calls"] = len(unhooked)
 with open(os.path.join(SOURCES, "engine", "versions", "Allow1516.inc")) as include:
     reasons = collections.Counter(re.findall(r'\{0x[0-9A-F]{8}, "(.*)"\},', include.read()))
 for reason, count in reasons.items():
