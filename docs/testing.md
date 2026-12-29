@@ -68,3 +68,6 @@ registrations and the object memory must match. Roles whose step is not rebuilt 
 `python -I tools\test\emu\draw_diff.py` runs the StepAndDraw methods (virtual slot 5) on fake objects, original against rebuilt,
 and compares the callee calls, the objects and the draw record afterwards. Run it after changing one of them; the seed traces
 do not see the drawing.
+
+`tools/test/screens.ps1 [-Name n]` reaches screens no other route does: the credits, a mission won by the chat cheats,
+the end statistic and a player's details. Compare its screenshots with a run of the build before the change.
