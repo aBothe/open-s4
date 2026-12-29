@@ -1,6 +1,7 @@
 /* game/GuiRefreshDialog36Flags.cpp - GUI refresh of dialog 0x36 (see GuiRefreshDialog36Flags.hpp). Free functions: the owner is not known. The
    names are guesses from the reads: the rows are the 16-byte records of 0xA17E78 (key, ctrlA, ctrlB, value; the same rows as
    S4R_RefreshDialog36Rows in GuiRefreshDialogs.cpp). The flag bytes at 0xA17E58 + 8k and the busy flag 0xA18128 are not named. */
+#include "game/info/CPortGoodsTradeBarInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog36Flags.hpp"
 #include "game/CPlayerManager.hpp"
@@ -24,7 +25,7 @@ int32_t RowCtrlA(int32_t r) { return GAME_VAR(int32_t, kRowBase + 16u * static_c
 int32_t &RowValue(int32_t r) { return GAME_VAR(int32_t, kRowBase + 16u * static_cast<uint32_t>(r) + 12u); }
 
 /* the rule bytes of the rows (0x794B29 + r, read as signed bytes: a row is active when the rule is above 0) */
-int8_t RowRule(int32_t r) { return static_cast<int8_t>(GAME_VAR(uint8_t, 0x00794B29u + static_cast<uint32_t>(r))); }
+int8_t RowRule(int32_t r) { return static_cast<int8_t>(GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsTradeBarInfo::s_instance) + 0x11u) + static_cast<uint32_t>(r))); }
 
 /* the flag bytes of the keys: one byte per key at 0xA17E58 + 8k (cleared by an active row of the key k; 1 at the start) */
 uint8_t &KeyFlag(int32_t key) { return GAME_VAR(uint8_t, 0x00A17E58u + 8u * static_cast<uint32_t>(key)); }
@@ -41,7 +42,7 @@ int32_t PairImage2(int32_t index) { return GAME_VAR(int32_t, 0x006615E0u + 8u * 
 int32_t PairImage(int32_t index) { return GAME_VAR(int32_t, 0x006615E4u + 8u * static_cast<uint32_t>(index)); }
 
 /* the rule byte of player entry k (0x794B21 + k) */
-uint8_t PlayerRule(int32_t k) { return GAME_VAR(uint8_t, 0x00794B21u + static_cast<uint32_t>(k)); }
+uint8_t PlayerRule(int32_t k) { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsTradeBarInfo::s_instance) + 0x9u) + static_cast<uint32_t>(k)); }
 
 /* the player count (0x7D207C, signed) and the local player (0x7D2080, one-based) */
 int32_t PlayerCount() { return game::CPlayerManager::NumPlayers(); }

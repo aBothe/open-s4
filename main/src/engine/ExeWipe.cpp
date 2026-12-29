@@ -73,6 +73,8 @@ const Region *RegionOf(uintptr_t address)
     return nullptr;
 }
 
+extern "C" IMAGE_DOS_HEADER __ImageBase;
+
 LONG CALLBACK RestoreOnHit(EXCEPTION_POINTERS *pointers)
 {
     const uintptr_t at = reinterpret_cast<uintptr_t>(pointers->ExceptionRecord->ExceptionAddress);
@@ -87,7 +89,10 @@ LONG CALLBACK RestoreOnHit(EXCEPTION_POINTERS *pointers)
         const uintptr_t from = region->starts[index];
         const uintptr_t end = index + 1 < region->count ? region->starts[index + 1] : region->textEnd;
         DWORD           protection;
-        S4R_Log("WIPE reached %08X in %08X", static_cast<unsigned>(at), static_cast<unsigned>(from));
+        /* at a function's entry the dword on the stack is the return address */
+        const unsigned returnAddress = at == from ? *reinterpret_cast<const unsigned *>(pointers->ContextRecord->Esp) : 0;
+        S4R_Log("WIPE reached %08X in %08X, return address %08X (the DLL is at %08X)", static_cast<unsigned>(at),
+                static_cast<unsigned>(from), returnAddress, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&__ImageBase)));
         VirtualProtect(reinterpret_cast<void *>(from), end - from, PAGE_EXECUTE_READWRITE, &protection);
         memcpy(reinterpret_cast<void *>(from), region->original + (from - region->starts[0]), end - from);
         FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void *>(from), end - from);

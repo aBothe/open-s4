@@ -2,6 +2,7 @@
    of CGuiEventHandler_Panels (kTypeRefresh). The listing was read to its last ret (0x52BA91). The image of the state and its text come
    from game::GuiKindImages (the race and the type), and the image of a row kind from game::GuiKindImages::MaterialImage. The state bytes
    0x794AC0..0x794AC8 and the rows are written by other code; their owner is not known, so they keep their addresses. */
+#include "game/info/CResourceUpgradeInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog13.hpp"
 #include "game/GuiKindImages.hpp"
@@ -33,8 +34,8 @@ constexpr uint8_t kSliderHidden = 0xFF;
 
 /* the value rows: 2 bytes each, the kind (signed; above 0 shows the row) at +0 and the value (signed) at +1. Five rows at 0x794ACC and
    ten rows at 0x794AD6 (contiguous: the second table follows the first). */
-const uintptr_t kRowsFirst = 0x00794ACCu;
-const uintptr_t kRowsSecond = 0x00794AD6u;
+const uintptr_t kRowsFirst = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x14u);
+const uintptr_t kRowsSecond = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x1Eu);
 constexpr int kRowsFirstCount = 5;
 constexpr int kRowsSecondCount = 10;
 constexpr uintptr_t kRowStride = 2;

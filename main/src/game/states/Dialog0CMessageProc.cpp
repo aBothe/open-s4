@@ -18,6 +18,7 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
+#include "game/info/CEyeCatcherBarInfo.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -59,19 +60,19 @@ uint32_t &CommandBlockDword(uintptr_t address)
 /* the block at 0x7943E0 that the command 0x1CA takes as its lParam: the listing writes these thirteen dwords before the send */
 void WriteCommandBlock()
 {
-    CommandBlockDword(0x007943E4u) = 0x1B;
-    CommandBlockDword(0x007943E8u) = 0x40;
-    CommandBlockDword(0x007943F8u) = 0x41;
-    CommandBlockDword(0x00794408u) = 0x42;
-    CommandBlockDword(0x00794418u) = 0x43;
-    CommandBlockDword(0x00794428u) = 0x44;
-    CommandBlockDword(0x00794438u) = 0x45;
-    CommandBlockDword(0x00794448u) = 0x46;
-    CommandBlockDword(0x00794458u) = 0x47;
-    CommandBlockDword(0x00794468u) = 0x48;
-    CommandBlockDword(0x00794478u) = 0x49;
-    CommandBlockDword(0x00794488u) = 0x4A;
-    CommandBlockDword(0x00794498u) = 0x4B;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0x4u)) = 0x1B;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0x8u)) = 0x40;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0x18u)) = 0x41;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0x28u)) = 0x42;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0x38u)) = 0x43;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0x48u)) = 0x44;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0x58u)) = 0x45;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0x68u)) = 0x46;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0x78u)) = 0x47;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0x88u)) = 0x48;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0x98u)) = 0x49;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0xA8u)) = 0x4A;
+    CommandBlockDword((reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance) + 0xB8u)) = 0x4B;
 }
 
 /* the send of a command with a plain 0x260 event after the first logic: with bit 16 the logic 0x1CC, the plain event 0x260 and the
@@ -93,7 +94,7 @@ void CommandBlockKey(bool bit16)
 {
     if (bit16) {
         WriteCommandBlock();
-        SendLogic(0x1CA, 0, 0x007943E0u);
+        SendLogic(0x1CA, 0, reinterpret_cast<uintptr_t>(&::game::info::CEyeCatcherBarInfo::s_instance));
         return;
     }
     SendLogic(0x1CC, 0, 0);

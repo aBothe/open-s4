@@ -12,7 +12,8 @@ namespace game::info {
 class CInfoExchangeInt : public CInfoRecord {
 public:
     /* The object at 0x007940e0 (a global of the original; the accessor is the only place of its address). */
-    static CInfoExchangeInt &Instance() { return GAME_VAR(CInfoExchangeInt, 0x007940e0u); }
+    static CInfoExchangeInt &Instance() { return s_instance; }
+    static CInfoExchangeInt s_instance; /* 0x7940E0 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
     /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
     static inline const uint32_t kVtable = 0x005d7384u;
     /* The size of the record: slot 1 returns it (0x004a8d00: mov eax, 0xc). */

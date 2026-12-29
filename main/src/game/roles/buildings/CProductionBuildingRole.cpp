@@ -428,8 +428,8 @@ struct ItemPair {
 static_assert(sizeof(ItemPair) == 2, "ItemPair is two bytes");
 
 /* the pairs of list B start at 0x794ACC and the pairs of list A at 0x794AD6 (fixed bases, as the original writes them) */
-const uint32_t kPairsListB = 0x00794ACCu;
-const uint32_t kPairsListA = 0x00794AD6u;
+const uint32_t kPairsListB = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x14u);
+const uint32_t kPairsListA = (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x1Eu);
 
 /* the virtual slots 10 and 15 of each listed object, stored as pairs from the base (slot 10 first, as the original calls) */
 void StoreItemPairs(const uint16_t *begin, const uint16_t *end, ItemPair *pairs)

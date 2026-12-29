@@ -1,5 +1,6 @@
 /* game/GuiRefreshDialog20.cpp - GUI refresh of dialog 0x20 (see GuiRefreshDialog20.hpp). The dwords and bytes at 0x793F78..0x793FA4 lie in
    the range of CFreeCarrierInfo (0x793F70, 0x38 bytes); that record's owner is not confirmed, so the values carry only their offsets. */
+#include "game/info/CFreeCarrierInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog20.hpp"
 #include "game/GuiStrings.hpp"
@@ -66,18 +67,18 @@ void CC_CDECL S4R_RefreshDialog20Values(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    const bool enable = Flag(0x00793FA4u);
+    const bool enable = Flag((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0x34u));
     for (int32_t ctrl = 0x2F3; ctrl <= 0x2F7; ++ctrl)
         gui->EnableControl(kDialog20, ctrl, enable);
-    ShowCountOrHide(gui, 0x2F0, Value(0x00793F80u));
-    ShowUnsigned(gui, 0x2FA, Value(0x00793F84u));
-    ShowSigned(gui, 0x304, Value(0x00793F88u));
-    SetPlainText(gui, 0x307, Value(0x00793F90u));
-    ShowUnsigned(gui, 0x2FB, Value(0x00793F94u));
-    ShowSigned(gui, 0x305, Value(0x00793F98u));
-    SetPlainText(gui, 0x306, Value(0x00793FA0u));
-    ShowCountOrHide(gui, 0x2FE, Value(0x00793F78u));
-    ShowCountOrHide(gui, 0x2FF, Value(0x00793F7Cu));
-    gui->SetImages(kDialog20, 0x2F1, Flag(0x00793F9Cu) ? 0x1BB : 0x1F6, 0);
-    gui->SetImages(kDialog20, 0x2F2, Flag(0x00793F8Cu) ? 0x1B5 : 0x1F4, 0);
+    ShowCountOrHide(gui, 0x2F0, Value((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0x10u)));
+    ShowUnsigned(gui, 0x2FA, Value((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0x14u)));
+    ShowSigned(gui, 0x304, Value((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0x18u)));
+    SetPlainText(gui, 0x307, Value((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0x20u)));
+    ShowUnsigned(gui, 0x2FB, Value((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0x24u)));
+    ShowSigned(gui, 0x305, Value((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0x28u)));
+    SetPlainText(gui, 0x306, Value((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0x30u)));
+    ShowCountOrHide(gui, 0x2FE, Value((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0x8u)));
+    ShowCountOrHide(gui, 0x2FF, Value((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0xCu)));
+    gui->SetImages(kDialog20, 0x2F1, Flag((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0x2Cu)) ? 0x1BB : 0x1F6, 0);
+    gui->SetImages(kDialog20, 0x2F2, Flag((reinterpret_cast<uintptr_t>(&::game::info::CFreeCarrierInfo::s_instance) + 0x1Cu)) ? 0x1B5 : 0x1F4, 0);
 }

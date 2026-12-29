@@ -20,6 +20,8 @@
 #include "CInputProcessor.hpp"
 #include "game/CPlayerManager.hpp"
 
+game::info::CSettlerStatisticInfo game::info::CSettlerStatisticInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004A9120 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */

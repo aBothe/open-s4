@@ -20,6 +20,8 @@
 #include "game/ecosector/CEcoManager.hpp"
 #include "CInputProcessor.hpp"
 
+game::info::CSettlerProductionInfo game::info::CSettlerProductionInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004A9160 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */

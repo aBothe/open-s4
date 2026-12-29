@@ -13,6 +13,7 @@
 #ifndef S4R_CSTORAGEBUILDINGROLE_HPP
 #define S4R_CSTORAGEBUILDINGROLE_HPP
 
+#include "game/info/CStorageInfo.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -34,16 +35,16 @@ namespace buildings {
 
 class CStorageBuildingRole : public IBuildingRole {
 public:
-    static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x0079459Cu); } /* +4 of the block at 0x794598: the event kind (6) */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x007945A0u); } /* +8: the type byte */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x007945A1u); } /* +9: the race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x007945A2u); } /* +0xA: cleared */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x007945A3u); } /* +0xB: set to 1 */
-    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x007945A4u); } /* +0xC: the object's working flag */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x007945A5u); } /* +0xD: cleared */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x007945A7u); } /* +0xF: BuildingTableValue(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x007945A8u); } /* +0x10: BuildingTableValue(player, type, 1) */
-    static uint8_t &StatByte11() { return GAME_VAR(uint8_t, 0x007945A9u); } /* +0x11: cleared */
+    static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0x4u)); } /* +4 of the block at 0x794598: the event kind (6) */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0x8u)); } /* +8: the type byte */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0x9u)); } /* +9: the race */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0xAu)); } /* +0xA: cleared */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0xBu)); } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0xCu)); } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0xDu)); } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0xFu)); } /* +0xF: BuildingTableValue(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0x10u)); } /* +0x10: BuildingTableValue(player, type, 1) */
+    static uint8_t &StatByte11() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0x11u)); } /* +0x11: cleared */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x006293E0u); } /* the role's type id (slot 0) */
     /* 0x439DE0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */

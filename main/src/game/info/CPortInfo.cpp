@@ -11,6 +11,8 @@
    0x004A8E80. */
 #include "game/info/CPortInfo.hpp"
 
+game::info::CPortInfo game::info::CPortInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004A8E60 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */

@@ -115,7 +115,7 @@ static void RegisterWithFlag(uint8_t flag69, const void *fn, const void *info);
    (CInfoPanel, CCameraFollow, CellOffsetTable, CTiling, BuildingInfoLoadedFlag); the names below are local guesses from
    the readers and writers, one line each */
 /* the key of the good distribution: set by RegisterGoodDistributionInfo (0x4AB5E0) from the event's wParam, read by SendSupplyPriorities */
-static inline uint32_t &GoodDistributionKey() { return *reinterpret_cast<uint32_t *>(0x007943D4u); }
+static inline uint32_t &GoodDistributionKey() { return *reinterpret_cast<uint32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::s_instance) + 0x3Cu)); }
 /* the count of working area offsets: the dword at +0x1EC of a 848-byte building type record (0x68CFB0), see MarkWorkingAreaCells */
 static inline const int32_t &WorkingAreaOffsetCount(uint32_t row) { return *reinterpret_cast<const int32_t *>(0x0068D19Cu + 848u * row); }
 /* the first word of the start/end pair of ring hi (the end word is CellOffsetTable::LastStepOfRing); the name is a guess */

@@ -17,6 +17,7 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
+#include "game/info/CAddVehicleBarInfo.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -88,7 +89,7 @@ constexpr int TIP_FE_B = 22;  /* control 0xFE, second set of the tooltips */
 /* the state of the bar (0xA17B6C; written by the init and msg 3, read by msg 3 and the command event) */
 int32_t &BarState() { return GAME_VAR(int32_t, 0x00A17B6Cu); }
 /* the kind byte of the vehicle that selects the bar's controls (0x7945C8; the name is a guess from its use in InitDialog) */
-uint8_t &VehicleKindByte() { return GAME_VAR(uint8_t, 0x007945C8u); }
+uint8_t &VehicleKindByte() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CAddVehicleBarInfo::s_instance) + 0x8u)); }
 /* the mode byte of the bar (0xA17B70; 0 or 1, set by the init) */
 
 engine::IGuiEngine *Gui() { return engine::IGuiEngine::Current(); }

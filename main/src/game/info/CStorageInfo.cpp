@@ -11,6 +11,8 @@
    0x004A8EC0. */
 #include "game/info/CStorageInfo.hpp"
 
+game::info::CStorageInfo game::info::CStorageInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004A8EA0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */

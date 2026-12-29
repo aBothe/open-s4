@@ -12,7 +12,8 @@ namespace game::info {
 class CAddToolSideBarInfo : public CInfoRecord {
 public:
     /* The object at 0x00794a10 (a global of the original; the accessor is the only place of its address). */
-    static CAddToolSideBarInfo &Instance() { return GAME_VAR(CAddToolSideBarInfo, 0x00794a10u); }
+    static CAddToolSideBarInfo &Instance() { return s_instance; }
+    static CAddToolSideBarInfo s_instance; /* 0x794A10 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
     /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
     static inline const uint32_t kVtable = 0x005d74d4u;
     /* The size of the record: slot 1 returns it (0x004a9410: mov eax, 0x10). */

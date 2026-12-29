@@ -8,6 +8,8 @@
 /* game/info/CGoodDistributionInfo.cpp - the constructor and the slot 1 size function of CGoodDistributionInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CGoodDistributionInfo.hpp"
 
+game::info::CGoodDistributionInfo game::info::CGoodDistributionInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004a9260 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d748c at +0. */

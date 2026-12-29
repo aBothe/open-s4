@@ -8,6 +8,8 @@
 /* game/info/CAddToolSideBarInfo.cpp - the constructor and the slot 1 size function of CAddToolSideBarInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CAddToolSideBarInfo.hpp"
 
+game::info::CAddToolSideBarInfo game::info::CAddToolSideBarInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004a93f0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d74d4 at +0. */

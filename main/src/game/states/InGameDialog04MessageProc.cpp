@@ -19,6 +19,7 @@
  * local player (CPlayerInfo::race): race 1 gives 0x19, 0x1A, 0x15, 0x26; race 2 gives 0x1B, 0x1C, 0x16, 0x29; race 4 gives 0x40,
  * 0x41, 0x16, 0x3D; any other race gives 0x18, 0x16, 0 and 0x23.
  */
+#include "game/info/CSettlerStatisticInfo.hpp"
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
@@ -49,9 +50,9 @@ const uint32_t PROC_1D = 0x005674E0u;
 /* the header dword of the table, and entry 31 (0x794988), both 0x1D (the dialog number, the value the original keeps in esi) */
 constexpr uint32_t STAT_HEADER = 0x1D;
 constexpr uint32_t STAT_ENTRY_31 = 0x1D;
-uint32_t &StatHeader() { return GAME_VAR(uint32_t, 0x0079486Cu); }
+uint32_t &StatHeader() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0x4u)); }
 /* the key dword of statistic entry index (the entries are 8 bytes from 0x794890) */
-uint32_t &StatKey(unsigned index) { return GAME_VAR(uint32_t, 0x00794890u + 8 * index); }
+uint32_t &StatKey(unsigned index) { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CSettlerStatisticInfo::s_instance) + 0x28u) + 8 * index); }
 void SetStatKey(unsigned index, uint32_t key)
 {
     StatKey(index) = key;

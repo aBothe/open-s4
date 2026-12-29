@@ -8,6 +8,7 @@
 #ifndef S4R_CMILITARYBUILDINGROLE_HPP
 #define S4R_CMILITARYBUILDINGROLE_HPP
 
+#include "game/info/CMilitaryBuildingInfo.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
@@ -27,15 +28,15 @@ namespace buildings {
 
 class CMilitaryBuildingRole : public IBuildingRole {
 public:
-    static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x00794254u); } /* +4 of the block at 0x794250: the event kind (4) */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794258u); } /* +8: the type byte */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794259u); } /* +9: the race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x0079425Au); } /* +0xA: the hasTarget value (guess) */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x0079425Bu); } /* +0xB: cleared */
-    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x0079425Cu); } /* +0xC: the object's working flag */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x0079425Du); } /* +0xD: cleared */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x0079425Fu); } /* +0xF: MilitaryTableValue(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794260u); } /* +0x10: MilitaryTableValue(player, type, 1) */
+    static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0x4u)); } /* +4 of the block at 0x794250: the event kind (4) */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0x8u)); } /* +8: the type byte */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0x9u)); } /* +9: the race */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0xAu)); } /* +0xA: the hasTarget value (guess) */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0xBu)); } /* +0xB: cleared */
+    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0xCu)); } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0xDu)); } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0xFu)); } /* +0xF: MilitaryTableValue(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0x10u)); } /* +0x10: MilitaryTableValue(player, type, 1) */
     static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, 0x0066E5CAu); } /* the limit (fourth field) of the NeighbourWalk in SeekGarrisonTarget (guess) */
     static uint8_t &DebugTraceFlag() { return game::buildings::CBuildingLists::Instance().chunkRecordsLoading; } /* 0x6E7E4C: non-zero: ApproachSettler only marks the owned area */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x006291E4u); } /* the role's type id (slot 0) */

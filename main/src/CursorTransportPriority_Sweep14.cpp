@@ -4,6 +4,7 @@
  * object nothing happens at all. Sibling of 0x4A1B00, which takes its sector from the sector table instead of the cursor.
  * The SEH frame (0x5B6199) is not reproduced: its unwind action (0x5B6190) destroys the event through IAT 0x5C10A0, and only an
  * exception inside a callee reaches it. */
+#include "game/info/CTransportpriorityInfo.hpp"
 #include "CursorTransportPriority_Sweep14.hpp"
 #include "CInputProcessor.hpp"
 #include "engine/IEventEngine.hpp"
@@ -16,7 +17,7 @@ void CC_CDECL S4R_CursorChangeTransportPriority4A1A60(uint32_t good, int32_t cha
         return;
     ((void(CC_THISCALL *)(void *, uint32_t, int32_t))0x0049CCE0u)(cursorObject, good, change);
     engine::IEventEngine *const events = engine::IEventEngine::Current();
-    engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelRefresh, 0, 0x007944C8u);
+    engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelRefresh, 0, reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::s_instance));
     if (events != nullptr)
         events->SendAMessage(ev);
 }

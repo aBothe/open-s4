@@ -8,6 +8,8 @@
 /* game/info/CEyeCatcherBarInfo.cpp - the constructor and the slot 1 size function of CEyeCatcherBarInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CEyeCatcherBarInfo.hpp"
 
+game::info::CEyeCatcherBarInfo game::info::CEyeCatcherBarInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004a94f0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d7504 at +0. */

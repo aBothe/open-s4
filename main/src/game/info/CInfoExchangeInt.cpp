@@ -12,6 +12,8 @@
 #include "engine/IEventEngine.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 
+game::info::CInfoExchangeInt game::info::CInfoExchangeInt::s_instance;
+
 using game::simulation::SettlerKind;
 
 using game::simulation::ObjectFlags;
@@ -47,7 +49,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
         return eax;
     }
 
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E4u)) = 10u;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CInfoExchangeInt::s_instance) + 0x4u))) = 10u;
     game::info::CInfoExchangeInt::Instance().exchangeFlag = 0u;
     const uint32_t type = object->type;
     eax = type;

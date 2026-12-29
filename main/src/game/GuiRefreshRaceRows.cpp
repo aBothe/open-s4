@@ -1,6 +1,7 @@
 /* game/GuiRefreshRaceRows.cpp - GUI refresh of dialog 0x10 (see GuiRefreshRaceRows.hpp). Free functions: no class is known as their owner.
    The busy flag 0xA094DC, the race index 0xA094E0, the header bytes at 0x794258..0x79425F, the row pairs at 0x794264 and the control pairs at
    0x5FA3E4 are not named by other code; they are read as the original reads them. */
+#include "game/info/CMilitaryBuildingInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshRaceRows.hpp"
 #include "game/GuiKindImages.hpp"
@@ -39,7 +40,7 @@ const int32_t kBlockOfKind[kKindBlockCount] = {
 };
 
 /* the row pairs: 20 pairs of (kind byte, signed argument byte) at 0x794264; rows 0..9 are the left column and rows 10..19 the right one */
-const uintptr_t kRowPairsBase = 0x00794264u;
+const uintptr_t kRowPairsBase = (reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0x14u);
 constexpr uintptr_t kRowPairStride = 2;
 constexpr uintptr_t kRowPairArgOffset = 1;
 constexpr int32_t kRightColumnFirstRow = 10;

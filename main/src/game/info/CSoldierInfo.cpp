@@ -19,6 +19,8 @@
 #include "game/CPlayerManager.hpp"
 #include "CInputProcessor.hpp"
 
+game::info::CSoldierInfo game::info::CSoldierInfo::s_instance;
+
 using game::simulation::SettlerKind;
 
 namespace game::info {

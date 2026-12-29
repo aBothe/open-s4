@@ -2,6 +2,7 @@
    The mode word 0x794294 is set by CCart::Slot37 (0x15). The three kind tables are indexed by the kind of the local player's record:
    0x5FC4C8 (branch 0x16), 0x5FC504 (branch 0x18) and 0x5FC4F0 (other modes); each entry is 35 dwords (140 bytes) per kind. The
    tooltips of a goods kind are the dwords at 0x5FC754 and 0x5FC758 (20 bytes per kind). */
+#include "game/info/CVehicleLoadInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog29Goods.hpp"
 #include "game/GuiKindImages.hpp"
@@ -22,15 +23,15 @@ const int kDialog29 = 0x29;
 /* the flags of the panel (bytes, guessed from the writes of CCart::Slot37): 0x79438B (the plan flag, shown on control 0x6B5), 0x79438A
    (the sector match, chooses the image of control 0x6D6 in mode 0x15 and shows 0x6D6 otherwise), 0x794388 (the within-limits flag
    of control 0x6D7) and 0x794389 (the direct-damage flag: the text format of the entries and the counter) */
-uint8_t PlanFlag() { return GAME_VAR(uint8_t, 0x0079438Bu); }
+uint8_t PlanFlag() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0xFBu)); }
 
 /* the garrison counter (0x79438C, two counters) and the global limit sum (0x794390) of CCart::Slot37 */
 
 /* the goods table: fifteen 12-byte entries from 0x794298 (kind, current count, maximum); the loop stops at 0x79434C */
 const int kGoodsCount = 15;
-int32_t GoodsKind(int i) { return GAME_VAR(int32_t, 0x00794298u + 12u * static_cast<uint32_t>(i)); }
-int32_t GoodsCurrent(int i) { return GAME_VAR(int32_t, 0x00794298u + 12u * static_cast<uint32_t>(i) + 4u); }
-int32_t GoodsMaximum(int i) { return GAME_VAR(int32_t, 0x00794298u + 12u * static_cast<uint32_t>(i) + 8u); }
+int32_t GoodsKind(int i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0x8u) + 12u * static_cast<uint32_t>(i)); }
+int32_t GoodsCurrent(int i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0x8u) + 12u * static_cast<uint32_t>(i) + 4u); }
+int32_t GoodsMaximum(int i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CVehicleLoadInfo::s_instance) + 0x8u) + 12u * static_cast<uint32_t>(i) + 8u); }
 
 /* the controls of the entries: 8-byte pairs from 0x5FCAA4 (the text control, first dword) and 0x5FCAA8 (the image control) */
 int32_t TextControl(int i) { return GAME_VAR(int32_t, 0x005FCAA4u + 8u * static_cast<uint32_t>(i)); }

@@ -458,7 +458,7 @@ namespace {
 /* the init guard byte of the icon node pool (bit 0 set once the pool is initialised) at 0xA340FD */
 inline uint8_t &IconNodePoolGuardByte() { return *reinterpret_cast<uint8_t *>(0x00A340FDu); }
 /* the pair table of the trade piles (the ids and values of slot 10 and 15) at 0x794674 */
-inline uint8_t *TradePairTable() { return reinterpret_cast<uint8_t *>(0x00794674u); }
+inline uint8_t *TradePairTable() { return reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x14u)); }
 
 /* the pool of the icon nodes (0xA34540) for slot 12 and slot 3: the guard is bit 0 of the byte at 0xA340FD (the walk of
  * TSparseMapU8 uses 0xA340FC, so the two pools are not initialised by each other). The first free runs the pool init 0x4036E0
@@ -2981,7 +2981,7 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794660; wParam 0 */
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
-    engine::CEvn_Event event(eventType, 0, 0x00794660u);
+    engine::CEvn_Event event(eventType, 0, reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance));
     engine::IEventEngine::Current()->SendAMessage(event);
 }
 

@@ -11,6 +11,8 @@
    0x004A94D0. */
 #include "game/info/CPortGoodsTradeBarInfo.hpp"
 
+game::info::CPortGoodsTradeBarInfo game::info::CPortGoodsTradeBarInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004A94B0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */

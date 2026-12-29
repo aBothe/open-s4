@@ -3,6 +3,7 @@
 #ifndef S4R_GUIREFRESHPANELS_HPP
 #define S4R_GUIREFRESHPANELS_HPP
 
+#include "game/info/CWeaponSideBarInfo.hpp"
 #include "msvc6.h"
 
 /* 0x5530C0 (cdecl, no arguments; ret 0): nothing when the GUI engine does not exist (0xA32A0C). Otherwise the busy flag 0xA18140 is set,
@@ -21,7 +22,7 @@ inline uint8_t &Dialog2EBusyFlag() { return GAME_VAR(uint8_t, 0x00A18140u); }
 namespace GuiRefreshPanels {
 
 /* 0x00794830 */
-inline uint8_t &Dialog2EFlag() { return GAME_VAR(uint8_t, 0x00794830u); }
+inline uint8_t &Dialog2EFlag() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CWeaponSideBarInfo::s_instance) + 0x8u)); }
 
 } /* namespace GuiRefreshPanels */
 

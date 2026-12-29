@@ -19,6 +19,7 @@
  *  - the sub-object at +0x22C is constructed by 0x488090 (sub-object size 0x14, up to +0x240); the destructor
  *    calls CSupplyKindTable::Destroy (0x49E120) with this+0x230, which is the sub-object's own member +4 (see CEcoSector_Dtor.cpp).
  */
+#include "game/info/CWeaponSideBarInfo.hpp"
 #include "game/CPlayerManager.hpp"
 #include "util/ByteRanges.hpp"
 #include "s4.h"
@@ -32,7 +33,7 @@
 #include "msvc6_deque.h"
 
 /* the global byte table at 0x79483C (stride 12), read by the constructor's copy */
-inline uint8_t *GlobalByteTable() { return reinterpret_cast<uint8_t *>(0x0079483Cu); }
+inline uint8_t *GlobalByteTable() { return reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CWeaponSideBarInfo::s_instance) + 0x14u)); }
 /* entry 0 is at 0x79483C, entry 1 at 0x794848, entry 2 at 0x794854, entry 3 at 0x794860: the first byte of each */
 inline uint8_t &GlobalByteTableEntry(uint32_t entry) { return GlobalByteTable()[12u * entry]; }
 

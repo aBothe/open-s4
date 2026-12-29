@@ -4,6 +4,7 @@
  *        slot 0, the event handler (0x004BC040).
  */
 
+#include "game/info/SBuildingMenu.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
@@ -30,7 +31,7 @@ void CC_CDECL S4R_CTutorial_SetVtableOnly()
 /* the signed byte at 0x793FB0 (the active menu kind, read by the script as gActiveMenu minus 0xD60) */
 static int8_t ActiveMenuByte()
 {
-    return GAME_VAR(int8_t, 0x00793FB0u);
+    return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::SBuildingMenu::s_instance) + 0x8u));
 }
 
 int32_t CTutorial::ManagerInt(uint32_t offset)

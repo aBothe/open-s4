@@ -11,6 +11,8 @@
    0x004A8DC0. */
 #include "game/info/CResourceCollectorInfo.hpp"
 
+game::info::CResourceCollectorInfo game::info::CResourceCollectorInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004A8DA0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */

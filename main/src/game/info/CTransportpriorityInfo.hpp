@@ -22,7 +22,8 @@ public:
     static constexpr uint32_t kSize = 0x88;
 
     /* The object of the original: the global at 0x007944C8. */
-    static CTransportpriorityInfo &Instance() { return GAME_VAR(CTransportpriorityInfo, 0x007944C8u); }
+    static CTransportpriorityInfo &Instance() { return s_instance; }
+    static CTransportpriorityInfo s_instance; /* 0x7944C8 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
 
     /* 0x004A9220 (no arguments; ret): the constructor, vtable store, then +0x04 dword, +0x08 byte and +0x0C dword cleared (no +0x09..+0x0B writes). Named method, not a C++ constructor: the object
        is at a fixed address. */

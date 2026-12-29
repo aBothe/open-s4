@@ -5,6 +5,7 @@
    0x4396B0 (slot 19, the x87 placement in inline asm). Not rebuilt: the stream constructor 0x439440.
    The EH frame of 0x4396B0 (handler 0x5B2E78) is not reproduced: it only cleans up the local event record while unwinding
    (the normal path just resets the record's vptr, which is done). */
+#include "game/info/CSmallTempleInfo.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6_stream.h"
@@ -355,7 +356,7 @@ static_assert(offsetof(TempleMessageRecord, slot15Value) == 0x14, "slot15Value")
 static_assert(offsetof(TempleMessageRecord, statValue) == 0x18, "statValue");
 
 /* the message record of slot 22 (0x7944A8), filled by Slot22 and sent with its event */
-TempleMessageRecord &TempleMessageRecordGlobal() { return *reinterpret_cast<TempleMessageRecord *>(0x007944A8u); }
+TempleMessageRecord &TempleMessageRecordGlobal() { return *reinterpret_cast<TempleMessageRecord *>(reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance)); }
 
 }
 

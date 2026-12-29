@@ -29,12 +29,12 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 |---|---|---|---|---|
 | code addresses | 4602 | 729 | 678 | 678 |
 | vtable addresses | 351 | 351 | 351 | 351 |
-| data addresses written | 4294 | 3784 | 3776 | 3768 |
-| data addresses only read | 445 | 442 | 440 | 372 |
-| data addresses only passed around | 1165 | 1162 | 1152 | 1121 |
-| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 1150 |
+| data addresses written | 4294 | 3784 | 3776 | 3450 |
+| data addresses only read | 445 | 442 | 440 | 305 |
+| data addresses only passed around | 1165 | 1162 | 1152 | 1076 |
+| constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 1151 |
 | import slots | 410 | 410 | 408 | 408 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 5292 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 5021 |
 | wipe allow list | 6949 functions | 2073 functions | 140 functions (none of the exe) | 140 functions |
 
 The first move of step 3 raised `written` by 7, `read` by 5 and `constant` by 1 (after the second move: 2, 3 and 1; after the third only `constant` is up, by 1). The sources name no new address: with
@@ -204,6 +204,7 @@ back to zero later, a stray read gets the fill byte. A move also needs: no addre
 | `CTextScroller` (two) | `0xA09D30`, `0xA0A548` | `0x7F0` each |
 | `CStatisticArchive` | `0x79F3C8` | `0x14BC8` |
 | `CInputProcessor` | `0x794B98` | `0x80` (without the two `iostream` init objects at `+0x6C`) |
+| the 36 info panel records (`game::info`, extent from each class's `GetSize`) | `0x793F20` .. `0x794B84` | each its own |
 
 For the rest, a move needs the whole structure around an address to be known and moved as one object. That is the real
 cost of this point: most of the area is arrays and objects reached from a base, not single variables.

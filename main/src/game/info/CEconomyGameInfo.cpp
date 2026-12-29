@@ -8,6 +8,8 @@
 /* game/info/CEconomyGameInfo.cpp - the constructor and the slot 1 size function of CEconomyGameInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CEconomyGameInfo.hpp"
 
+game::info::CEconomyGameInfo game::info::CEconomyGameInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004a92b0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d7498 at +0. */

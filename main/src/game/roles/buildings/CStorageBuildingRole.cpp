@@ -2,6 +2,7 @@
    0x439E00 (its body), 0x439D90 (slot 0), 0x43A3D0 (slot 3), 0x439DC0 (slot 10), 0x439DB0 (slot 13), 0x43A790 (slot 17),
    0x439DD0 (slot 23), 0x439DA0 (slot 28), 0x43A020 (slot 1, the dump), 0x43A400 (slot 5), 0x43A2C0 (slot 7),
    0x43A310 (slot 8, Slot8), 0x43A6F0 (slot 14, FindPileIdForKey), 0x43AE10 (SumForKey). Not rebuilt: see the header. */
+#include "game/info/CStorageInfo.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "msvc6.h"
@@ -424,7 +425,7 @@ void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t 
     game::roles::buildings::CStorageBuildingRole::StatByte11() = 0;
 
     /* the listed objects (the id vector +0x1B0 to +0x1B4): both bytes of a pair are cleared when slot 10 gives zero */
-    uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x007945ACu);
+    uint8_t *const pairs = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance) + 0x14u));
     for (uint32_t i = 0; ids != nullptr && i < StorageListCount(ids, idsEnd); ++i) {
         game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[ids[i]];
         if (((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 10))(listed) == 0) {
@@ -438,7 +439,7 @@ void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t 
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794598; wParam 0 */
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
-    engine::CEvn_Event event(eventType, 0, 0x00794598u);
+    engine::CEvn_Event event(eventType, 0, reinterpret_cast<uintptr_t>(&::game::info::CStorageInfo::s_instance));
     engine::IEventEngine::Current()->SendAMessage(event);
 }
 

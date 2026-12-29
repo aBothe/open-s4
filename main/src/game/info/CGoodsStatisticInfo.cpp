@@ -21,6 +21,8 @@
 #include "game/info/CExtendedMenuInfo.hpp"
 #include "game/CPlayerManager.hpp"
 
+game::info::CGoodsStatisticInfo game::info::CGoodsStatisticInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004a91e0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d7474 at +0. */
@@ -89,9 +91,9 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t refresh, ui
 void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void)
 {
     S4R_CInfoRecord_Reset(&game::info::CEconomyGameInfo::Instance());
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x007949B4u)) = 0x24u;
-    uint32_t *entry = reinterpret_cast<uint32_t *>(uintptr_t(0x007949BCu));
-    for (uint32_t i = 0; entry < reinterpret_cast<uint32_t *>(uintptr_t(0x00794A10u)); ++i, entry += 3) {
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::s_instance) + 0x4u))) = 0x24u;
+    uint32_t *entry = reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CEconomyGameInfo::s_instance) + 0xCu)));
+    for (uint32_t i = 0; entry < reinterpret_cast<uint32_t *>(uintptr_t(reinterpret_cast<uintptr_t>(&::game::info::CAddToolSideBarInfo::s_instance))); ++i, entry += 3) {
         const uint8_t *const kinds = reinterpret_cast<const uint8_t *>(game::CGameType::Current());
         const uint32_t kind = kinds[0x68u + i];
         entry[-1] = kind;
@@ -139,29 +141,29 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
             }
         }
     }
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794618u)) = sum;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x8u))) = sum;
     /* CEcoSectorManager::Value (0x4A1620): the player's eco value */
     const uint32_t playerEcoValue = static_cast<uint32_t>(game::ecosector::CEcoSectorManager::Instance().Value(static_cast<int>(player)));
     auto kindSum = [self, player](uint32_t kind) {
         return static_cast<game::statistics::CStatistic *>(self)->KindCount(player, kind);
     };
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x0079461Cu)) = playerEcoValue;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0xCu))) = playerEcoValue;
     const uint32_t kind07Sum = kindSum(7u);
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794620u)) = kind07Sum;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x10u))) = kind07Sum;
     const uint32_t kind20Sum = kindSum(0x20u);
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794624u)) = kind20Sum;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x14u))) = kind20Sum;
     const uint32_t kind0ESum = kindSum(0xEu);
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794628u)) = kind0ESum;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x18u))) = kind0ESum;
     const uint32_t kind26Sum = kindSum(0x26u);
     const uint32_t kind22Sum = kindSum(0x22u);
     const uint32_t kind08Sum = kindSum(8u);
     const uint32_t kind06Sum = kindSum(6u);
     const uint32_t kind05Sum = kindSum(5u);
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x0079462Cu)) = kind26Sum + kind22Sum + kind08Sum + kind06Sum + kind05Sum;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x1Cu))) = kind26Sum + kind22Sum + kind08Sum + kind06Sum + kind05Sum;
     const uint32_t kind18Sum = kindSum(0x18u);
     const uint32_t kind0BSum = kindSum(0xBu);
     const uint32_t kind09Sum = kindSum(9u);
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794630u)) = kind18Sum + kind0BSum + kind09Sum;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x20u))) = kind18Sum + kind0BSum + kind09Sum;
     /* the table sums at base + 4 * 67 player */
     const uint32_t k = player * 67u;
     auto at = [k](uint32_t base) { return *reinterpret_cast<const uint32_t *>(uintptr_t(base) + 4u * k); };
@@ -169,15 +171,15 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
                            at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA14))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA34))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA30))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA2C))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA28))) +
                            at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA24))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA20))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA10))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA0C))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA08))) +
                            at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA04))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0x9FC))) + at(reinterpret_cast<uintptr_t>(game::simulation::CSettlers::ByteAt(0xA00)));
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794634u)) = total;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x24u))) = total;
     uint8_t *const row = static_cast<uint8_t *>(self) + 4392u * player;
     const int32_t x = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(row + 0xBC4u));
     const int32_t y = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(row + 0xBC0u));
-    *reinterpret_cast<int32_t *>(uintptr_t(0x00794638u)) = static_cast<int32_t>(static_cast<uint32_t>(x) * 100u) >> 8;
-    *reinterpret_cast<int32_t *>(uintptr_t(0x0079463Cu)) = static_cast<int32_t>(static_cast<uint32_t>(y) * 100u) >> 8;
+    *reinterpret_cast<int32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x28u))) = static_cast<int32_t>(static_cast<uint32_t>(x) * 100u) >> 8;
+    *reinterpret_cast<int32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x2Cu))) = static_cast<int32_t>(static_cast<uint32_t>(y) * 100u) >> 8;
     const uint32_t lastValue = static_cast<game::statistics::CStatistic *>(self)->PlayerWord1064(player);
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794640u)) = lastValue;
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x00794614u)) = 0x25u;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x30u))) = lastValue;
+    *reinterpret_cast<uint32_t *>(uintptr_t((reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x4u))) = 0x25u;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     if (events != nullptr) {
         engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelRefresh, 0u, reinterpret_cast<uintptr_t>(&game::info::CExtendedMenuInfo::Instance()));

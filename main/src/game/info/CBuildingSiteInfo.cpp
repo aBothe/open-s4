@@ -8,6 +8,8 @@
 /* game/info/CBuildingSiteInfo.cpp - the constructor and the slot 1 size function of CBuildingSiteInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CBuildingSiteInfo.hpp"
 
+game::info::CBuildingSiteInfo game::info::CBuildingSiteInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004a8d60 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d739c at +0. */

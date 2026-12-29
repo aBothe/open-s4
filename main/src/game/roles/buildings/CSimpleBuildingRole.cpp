@@ -6,6 +6,7 @@
    0x438BF0 (slot 3, Step).
    Not rebuilt yet (original code): the stream constructor (0x438920).
    Also rebuilt: slot 19 (0x438B00). */
+#include "game/info/CResourceCollectorInfo.hpp"
 #include "game/roles/buildings/BuildingFootprintTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -521,7 +522,7 @@ static_assert(offsetof(SimpleMessageRecord, entryByte) == 0x11, "entryByte");
 static_assert(offsetof(SimpleMessageRecord, pad15) == 0x15, "pad15");
 
 /* the copy of the record at 0x793F20 (the other building types, kind 2) */
-inline SimpleMessageRecord &OtherTypeMessageRecord() { return *reinterpret_cast<SimpleMessageRecord *>(0x00793F20u); }
+inline SimpleMessageRecord &OtherTypeMessageRecord() { return *reinterpret_cast<SimpleMessageRecord *>(reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::s_instance)); }
 
 }
 
@@ -556,7 +557,7 @@ void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::Objec
 
     const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event ev(type, 0, typeIs1B ? static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CBuildingInfoEx::Instance()))
-                                            : 0x00793F20u);
+                                            : reinterpret_cast<uintptr_t>(&::game::info::CResourceCollectorInfo::s_instance));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

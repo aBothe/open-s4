@@ -29,6 +29,7 @@
 #ifndef S4R_CTRADINGBUILDINGROLE_HPP
 #define S4R_CTRADINGBUILDINGROLE_HPP
 
+#include "game/info/CPortInfo.hpp"
 #include "msvc6.h"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
@@ -59,16 +60,16 @@ namespace buildings {
 
 class CTradingBuildingRole : public IBuildingRole {
 public:
-    static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x00794664u); } /* +4 of the block at 0x794660: the event kind (5) */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794668u); } /* +8: the type byte */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794669u); } /* +9: the race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x0079466Au); } /* +0xA: the hasTarget value (guess) */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x0079466Bu); } /* +0xB: set to 1 */
-    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x0079466Cu); } /* +0xC: the object's working flag */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x0079466Du); } /* +0xD: cleared */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x0079466Fu); } /* +0xF: BuildingTableValue(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794670u); } /* +0x10: BuildingTableValue(player, type, 1) */
-    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, 0x00794671u); } /* +0x11: the footprint byte 0x1DE, or 0 */
+    static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x4u)); } /* +4 of the block at 0x794660: the event kind (5) */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x8u)); } /* +8: the type byte */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x9u)); } /* +9: the race */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0xAu)); } /* +0xA: the hasTarget value (guess) */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0xBu)); } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0xCu)); } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0xDu)); } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0xFu)); } /* +0xF: BuildingTableValue(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x10u)); } /* +0x10: BuildingTableValue(player, type, 1) */
+    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x11u)); } /* +0x11: the footprint byte 0x1DE, or 0 */
     static uint32_t &IconLinkX() { return GAME_VAR(uint32_t, 0x0072C3B0u); } /* the x of the icon line drawn by DrawIconLinkTo (guess) */
     static int32_t &IconLinkY() { return GAME_VAR(int32_t, 0x0072C3B4u); } /* the y of the icon line drawn by DrawIconLinkTo (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x006293E4u); } /* the role's type id (slot 0) */

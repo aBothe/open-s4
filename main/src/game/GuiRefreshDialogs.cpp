@@ -3,6 +3,9 @@
    each: kind, count, byte02, byte03), CEyeCatcherBarInfo (entries of 16 bytes at +8: id, finishedCount, underConstructionCount, flags) and CGoodsStatisticInfo
    (+8 flag, pairs at +0xC). The dialog rows and art records are global tables of the original; their names are guesses from the use.
    The GUI engine is GuiEngine2 (IGuiEngine); the texts come from CTextManager (null: nothing for 0x554030). */
+#include "game/info/SBuildingMenu.hpp"
+#include "game/info/CPortGoodsOutBarInfo.hpp"
+#include "game/info/CGroupSideBarInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/GuiStrings.hpp"
@@ -38,7 +41,7 @@ int32_t *VehicleBarSlots() { return reinterpret_cast<int32_t *>(0x00A17B5Cu); }
 constexpr int kDialog35Rows = 42;
 /* dialog 0x35: the current key, the flag byte of a key and the count byte of a row (read at 0x54F510) */
 uint8_t &Dialog35KeyFlag(int32_t key) { return GAME_VAR(uint8_t, 0x00A17E28u + 8 * key); }
-int8_t Dialog35Count(int32_t row) { return GAME_VAR(int8_t, 0x00793F41u + row); }
+int8_t Dialog35Count(int32_t row) { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsOutBarInfo::s_instance) + 0x9u) + row); }
 
 int32_t *Dialog35Rows() { return reinterpret_cast<int32_t *>(0x00A17B88u); }
 int32_t *Dialog35Art() { return reinterpret_cast<int32_t *>(0x00600368u); }
@@ -111,7 +114,7 @@ const int32_t *InGameSaveRowControls() { return reinterpret_cast<const int32_t *
 
 /* the nine controls of dialog 0x37 (read-only data at 0x600BB0) and the state of each (nine dwords at 0x794B60; 0 hidden, 1 to 4 an image) */
 const int32_t *Dialog37Controls() { return reinterpret_cast<const int32_t *>(0x00600BB0u); }
-const int32_t *Dialog37States() { return reinterpret_cast<const int32_t *>(0x00794B60u); }
+const int32_t *Dialog37States() { return reinterpret_cast<const int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CGroupSideBarInfo::s_instance) + 0x8u)); }
 
 /* the four slider values of dialog 0x2E, kept by S4R_RefreshDialog2ESliders (dwords at 0xA18144) */
 int32_t *Dialog2ESliderValues() { return reinterpret_cast<int32_t *>(0x00A18144u); }
@@ -236,7 +239,7 @@ void CC_CDECL S4R_SetRowValueTextsDialog13(int32_t value1, int32_t value2, int32
 namespace {
 
 /* the ten records of 16 bytes at 0x793FB4 read by the row refreshes below: key, value1, value2 and one unused dword */
-const uint32_t kRowRecordBase = 0x00793FB4u;
+const uint32_t kRowRecordBase = (reinterpret_cast<uintptr_t>(&::game::info::SBuildingMenu::s_instance) + 0xCu);
 constexpr uint32_t kRowRecordStride = 0x10;
 constexpr uint32_t kRowRecordCount = 10;
 

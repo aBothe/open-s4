@@ -11,6 +11,8 @@
    0x004A9550. */
 #include "game/info/CStorageSideBarInfo.hpp"
 
+game::info::CStorageSideBarInfo game::info::CStorageSideBarInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004A9530 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */

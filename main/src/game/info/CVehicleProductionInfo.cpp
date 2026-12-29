@@ -11,6 +11,8 @@
    0x004A8F80. */
 #include "game/info/CVehicleProductionInfo.hpp"
 
+game::info::CVehicleProductionInfo game::info::CVehicleProductionInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004A8F60 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */

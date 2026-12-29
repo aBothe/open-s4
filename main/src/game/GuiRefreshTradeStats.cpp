@@ -3,6 +3,7 @@
    The image of the statistic, the text of the type and the image of a trade kind come from game::GuiKindImages. The table of the control
    pairs (0x5FA8B4) and of the kind records (0x5FA564) are read at their addresses. The dialog's name is not known: the controls are the
    ids of the original's calls. */
+#include "game/info/CPortInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshTradeStats.hpp"
 #include "game/GuiKindImages.hpp"
@@ -57,7 +58,7 @@ static_assert(offsetof(KindRecord, tooltipText2) == 4, "tooltipText2");
 
 /* the busy byte of the panel refresh (0xA094E4): 1 while the refresh runs, 0 when it is done */
 
-const int8_t *TradePairs() { return reinterpret_cast<const int8_t *>(0x00794674u); }
+const int8_t *TradePairs() { return reinterpret_cast<const int8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::s_instance) + 0x14u)); }
 const ControlPair *ControlPairs() { return reinterpret_cast<const ControlPair *>(0x005FA8B4u); }
 const KindRecord *KindRecords() { return reinterpret_cast<const KindRecord *>(0x005FA564u); }
 

@@ -11,6 +11,8 @@
    0x004A8E00. */
 #include "game/info/CResourceUpgradeInfo.hpp"
 
+game::info::CResourceUpgradeInfo game::info::CResourceUpgradeInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004A8DE0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */

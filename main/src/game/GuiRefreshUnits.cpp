@@ -1,5 +1,6 @@
 /* game/GuiRefreshUnits.cpp - GUI refresh functions of the in-game panels 0x28 and 0x2A (see GuiRefreshUnits.hpp). The GUI engine is
    GuiEngine2 (IGuiEngine); the texts come from CTextManager. The ferry load info is game::info::CFerryLoadInfo (at 0x7945D8). */
+#include "game/info/CVehicleInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshUnits.hpp"
 #include "game/GuiRefresh.hpp"
@@ -12,7 +13,7 @@
 namespace {
 
 /* the row records of dialog 0x28 (0x794060): three pairs of dwords, (kind, value), 8 bytes each */
-int32_t *Dialog28Records() { return reinterpret_cast<int32_t *>(0x00794060u); }
+int32_t *Dialog28Records() { return reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CVehicleInfo::s_instance) + 0x8u)); }
 
 /* the ferry values of dialog 0x2A: count values from index first, each shown as "%u" on the control of its table entry. The table
    (0x5F9EF0, 0x5F9EC8 or 0x5F9F18) has one 8-byte entry per value: the control is the first dword of the entry. */

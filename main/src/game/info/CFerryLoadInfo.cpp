@@ -8,6 +8,8 @@
 /* game/info/CFerryLoadInfo.cpp - the constructor and the slot 1 size function of CFerryLoadInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CFerryLoadInfo.hpp"
 
+game::info::CFerryLoadInfo game::info::CFerryLoadInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004a90a0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d7438 at +0. */

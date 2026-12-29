@@ -8,6 +8,8 @@
 /* game/info/CAddVehicleBarInfo.cpp - the constructor and the slot 1 size function of CAddVehicleBarInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CAddVehicleBarInfo.hpp"
 
+game::info::CAddVehicleBarInfo game::info::CAddVehicleBarInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004a9570 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d751c at +0. */

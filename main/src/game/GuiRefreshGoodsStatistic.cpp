@@ -1,5 +1,6 @@
 /* game/GuiRefreshGoodsStatistic.cpp - GUI refresh of the goods statistic texts on dialog 1 (see GuiRefreshGoodsStatistic.hpp).
    The values are the dwords that CGoodsStatisticInfo writes (0x794618..0x794640); their names are guesses from that writer. */
+#include "game/info/CExtendedMenuInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshGoodsStatistic.hpp"
 #include "game/GuiStrings.hpp"
@@ -29,9 +30,9 @@ struct GoodsText {
 
 /* the texts in the order of the original (each one is an independent SetText) */
 const GoodsText kGoodsTexts[] = {
-    {0x26E, 0x00794620u, false}, {0x26F, 0x00794624u, false}, {0x270, 0x0079462Cu, false}, {0x271, 0x00794628u, false},
-    {0x276, 0x00794630u, false}, {0x277, 0x00794618u, false}, {0x278, 0x0079461Cu, false}, {0x279, 0x00794634u, false},
-    {0x27D, 0x00794638u, true},  {0x27E, 0x0079463Cu, true},  {0x27F, 0x00794640u, false},
+    {0x26E, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x10u), false}, {0x26F, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x14u), false}, {0x270, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x1Cu), false}, {0x271, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x18u), false},
+    {0x276, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x20u), false}, {0x277, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x8u), false}, {0x278, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0xCu), false}, {0x279, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x24u), false},
+    {0x27D, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x28u), true},  {0x27E, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x2Cu), true},  {0x27F, (reinterpret_cast<uintptr_t>(&::game::info::CExtendedMenuInfo::s_instance) + 0x30u), false},
 };
 
 } /* namespace */

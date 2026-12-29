@@ -2,6 +2,7 @@
    0x41D6A0 (slot 0), 0x41D6B0 (slot 10), 0x41D6C0 (slot 11), 0x41D680 (slot 17), 0x41DAF0 (slot 19), 0x41E3B0 (slot 20),
    0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup), 0x41D850 (slot 1, the dump),
    0x41D960 (slot 6, the start with the piles), 0x41E220 (slot 22, the event), 0x41DB60 (slot 3, the step). */
+#include "game/info/CBarracksInfo.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/ecosector/KeySlot.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
@@ -325,10 +326,10 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
         if (i >= static_cast<uint32_t>(idsEnd - ids))
             break;
         game::simulation::ObjectBase *first = game::simulation::CObjectList::Instance()[ids[i]];
-        reinterpret_cast<uint8_t *>(0x00794245u)[2 * i] =
+        reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::s_instance) + 0x15u))[2 * i] =
             static_cast<uint8_t>(first->CallGetHealth());
         game::simulation::ObjectBase *second = game::simulation::CObjectList::Instance()[ids[i]];
-        reinterpret_cast<uint8_t *>(0x00794244u)[2 * i] =
+        reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::s_instance) + 0x14u))[2 * i] =
             static_cast<uint8_t>(second->CallSlot15());
     }
     /* the event: a CEvn_Event of the original's stack layout (0x24 bytes: the 0x18 of CEvn_Event, then the dword at +0x20) */
@@ -346,7 +347,7 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
     ev.vtable = CEvn_Event_vftable;
     ev.type = (static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     ev.wParam = 0;
-    ev.lParam = 0x00794230u;
+    ev.lParam = reinterpret_cast<uintptr_t>(&::game::info::CBarracksInfo::s_instance);
     /* extra: the first word of the event engine's current handle, 0 when there is none (the same as the inline constructor) */
     void **target = events != nullptr ? events->CurrentHandle() : nullptr;
     ev.extra = target != nullptr ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(*target)) : 0;

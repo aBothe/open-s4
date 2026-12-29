@@ -8,6 +8,8 @@
 /* game/info/CExtendedMenuInfo.cpp - the constructor and the slot 1 size function of CExtendedMenuInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CExtendedMenuInfo.hpp"
 
+game::info::CExtendedMenuInfo game::info::CExtendedMenuInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004a92f0 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d74a4 at +0. */

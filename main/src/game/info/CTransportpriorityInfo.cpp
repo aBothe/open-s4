@@ -11,6 +11,8 @@
    0x004A9240. */
 #include "game/info/CTransportpriorityInfo.hpp"
 
+game::info::CTransportpriorityInfo game::info::CTransportpriorityInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004A9220 (no arguments; ret): the constructor. Original order: vtable store, then +0x04 dword, +0x08 byte and +0x0C dword cleared (no +0x09..+0x0B writes). */

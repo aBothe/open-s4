@@ -9,6 +9,7 @@
    Also here: ReleaseBuildingObjects (0x4347D0), TryReservePlace (0x433180), ReleaseIdToSettler (0x4335C0) and ApproachSettler
    (0x432430), the members called by the raw address before.
    Not rebuilt yet (original code): 0x432CA0 (slot 5) and the factory 0x424E52 (the allocation and the constructor's stores). */
+#include "game/info/CMilitaryBuildingInfo.hpp"
 #include "CFutureEvents.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
@@ -697,7 +698,7 @@ static void MilitarySetPair(uint8_t *base, int32_t k, uint8_t type, uint8_t valu
    (flag) or 0x25A goes to the event engine with the lParam 0x794250. */
 void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 {
-    S4R_CInfoRecord_Reset(reinterpret_cast<game::info::CInfoRecord *>(0x00794250u));
+    S4R_CInfoRecord_Reset(reinterpret_cast<game::info::CInfoRecord *>(reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance)));
     game::roles::buildings::CMilitaryBuildingRole::StatKind() = 4;
 
     const uint32_t player = object->Player();
@@ -712,8 +713,8 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
     game::roles::buildings::CMilitaryBuildingRole::StatCount1() = static_cast<uint8_t>(MilitaryTableValue(player, type, 1));
     game::roles::buildings::CMilitaryBuildingRole::StatByteA() = hasTarget;
 
-    uint8_t *const listA = reinterpret_cast<uint8_t *>(0x00794279u);
-    uint8_t *const listB = reinterpret_cast<uint8_t *>(0x00794265u);
+    uint8_t *const listA = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0x29u));
+    uint8_t *const listB = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance) + 0x15u));
     /* the lists start with class2Capacity and class3Capacity entries of type 0xFE and value 0 */
     for (int32_t k = 0; k < static_cast<int32_t>(class2Capacity); ++k)
         MilitarySetPair(listA, k, 0xFE, 0);
@@ -755,7 +756,7 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
 
     /* the event: 0x25C when the flag's low byte is set, else 0x25A; wParam 0; lParam the record at 0x794250 */
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
-    engine::CEvn_Event event(eventType, 0, 0x00794250u);
+    engine::CEvn_Event event(eventType, 0, reinterpret_cast<uintptr_t>(&::game::info::CMilitaryBuildingInfo::s_instance));
     engine::IEventEngine::Current()->SendAMessage(event);
 }
 

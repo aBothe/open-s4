@@ -475,7 +475,7 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
     game::roles::buildings::CMineRole::StatByteE() = static_cast<uint8_t>(AverageTable1A8());
 
     /* the id list (+0x18C to +0x190): both values of each listed object, no test (the pairs are written in full) */
-    uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x00794ACCu);
+    uint8_t *const pairs = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x14u));
     for (uint32_t i = 0; idsBegin != nullptr && i < MineListCount(idsBegin, idsEnd); ++i) {
         game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[idsBegin[i]];
         pairs[2 * i + 1] = static_cast<uint8_t>(listed->CallGetHealth());

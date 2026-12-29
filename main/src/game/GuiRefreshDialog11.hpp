@@ -3,6 +3,7 @@
 #ifndef S4R_GUIREFRESHDIALOG11_HPP
 #define S4R_GUIREFRESHDIALOG11_HPP
 
+#include "game/info/SBuildingMenu.hpp"
 #include "msvc6.h"
 
 /* 0x555CA0 (cdecl, no arguments; plain ret): nothing when the GUI engine does not exist (0xA32A0C). Otherwise the busy flag 0xA18210 is
@@ -16,7 +17,7 @@ void CC_CDECL S4R_RefreshDialog11Rows(void);
 namespace GuiRefreshDialog11 {
 
 /* 0x00793FB1 */
-inline uint8_t &Byte793FB1() { return GAME_VAR(uint8_t, 0x00793FB1u); }
+inline uint8_t &Byte793FB1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::SBuildingMenu::s_instance) + 0x9u)); }
 
 } /* namespace GuiRefreshDialog11 */
 

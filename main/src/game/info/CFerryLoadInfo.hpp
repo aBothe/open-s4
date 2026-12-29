@@ -12,7 +12,8 @@ namespace game::info {
 class CFerryLoadInfo : public CInfoRecord {
 public:
     /* The object at 0x007945d8 (a global of the original; the accessor is the only place of its address). */
-    static CFerryLoadInfo &Instance() { return GAME_VAR(CFerryLoadInfo, 0x007945d8u); }
+    static CFerryLoadInfo &Instance() { return s_instance; }
+    static CFerryLoadInfo s_instance; /* 0x7945D8 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
     /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
     static inline const uint32_t kVtable = 0x005d7438u;
     /* The size of the record: slot 1 returns it (0x004a90c0: mov eax, 0x38). */

@@ -8,6 +8,8 @@
 /* game/info/CGroupSideBarInfo.cpp - the constructor and the slot 1 size function of CGroupSideBarInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CGroupSideBarInfo.hpp"
 
+game::info::CGroupSideBarInfo game::info::CGroupSideBarInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004a9370 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d74bc at +0. */

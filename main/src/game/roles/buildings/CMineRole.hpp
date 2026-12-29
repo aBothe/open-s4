@@ -15,6 +15,7 @@
 #ifndef S4R_CMINEROLE_HPP
 #define S4R_CMINEROLE_HPP
 
+#include "game/info/CResourceUpgradeInfo.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -33,27 +34,27 @@ namespace buildings {
 
 class CMineRole : public game::roles::IBuildingRole {
 public:
-    static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x00794ABCu); } /* +4 of the block at 0x794AB8: the event kind (3) */
-    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794AC0u); } /* +8: low byte of the type word */
-    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794AC1u); } /* +9: the race */
-    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x00794AC2u); } /* +0xA: the hasTarget value (guess) */
-    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x00794AC3u); } /* +0xB: set to 1 */
-    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x00794AC4u); } /* +0xC: the object's working flag */
-    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x00794AC5u); } /* +0xD: cleared */
-    static uint8_t &StatByteE() { return GAME_VAR(uint8_t, 0x00794AC6u); } /* +0xE: cleared, then AverageTable1A8() */
-    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x00794AC7u); } /* +0xF: CountOf(player, type, 0) */
-    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794AC8u); } /* +0x10: CountOf(player, type, 1) */
-    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, 0x00794AC9u); } /* +0x11: the footprint byte 0x1DE */
-    static uint32_t &StatDword14() { return GAME_VAR(uint32_t, 0x00794ACCu); } /* +0x14: cleared (guess) */
-    static uint32_t &StatDword18() { return GAME_VAR(uint32_t, 0x00794AD0u); } /* +0x18: cleared (guess) */
-    static uint16_t &StatWord1C() { return GAME_VAR(uint16_t, 0x00794AD4u); } /* +0x1C: cleared (guess) */
-    static uint32_t &StatDword1E() { return GAME_VAR(uint32_t, 0x00794AD6u); } /* +0x1E as a dword: cleared (guess) */
-    static uint8_t &StatByte1E() { return GAME_VAR(uint8_t, 0x00794AD6u); } /* +0x1E as a byte: VFUNC slot 15 of the watched object (guess) */
-    static uint8_t &StatByte1F() { return GAME_VAR(uint8_t, 0x00794AD7u); } /* +0x1F: VFUNC slot 10 of the watched object (guess) */
-    static uint32_t &StatDword22() { return GAME_VAR(uint32_t, 0x00794ADAu); } /* +0x22: cleared (guess) */
-    static uint32_t &StatDword26() { return GAME_VAR(uint32_t, 0x00794ADEu); } /* +0x26: cleared (guess) */
-    static uint32_t &StatDword2A() { return GAME_VAR(uint32_t, 0x00794AE2u); } /* +0x2A: cleared (guess) */
-    static uint32_t &StatDword2E() { return GAME_VAR(uint32_t, 0x00794AE6u); } /* +0x2E: cleared (guess) */
+    static uint32_t &StatKind() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x4u)); } /* +4 of the block at 0x794AB8: the event kind (3) */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x8u)); } /* +8: low byte of the type word */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x9u)); } /* +9: the race */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0xAu)); } /* +0xA: the hasTarget value (guess) */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0xBu)); } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0xCu)); } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0xDu)); } /* +0xD: cleared */
+    static uint8_t &StatByteE() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0xEu)); } /* +0xE: cleared, then AverageTable1A8() */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0xFu)); } /* +0xF: CountOf(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x10u)); } /* +0x10: CountOf(player, type, 1) */
+    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x11u)); } /* +0x11: the footprint byte 0x1DE */
+    static uint32_t &StatDword14() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x14u)); } /* +0x14: cleared (guess) */
+    static uint32_t &StatDword18() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x18u)); } /* +0x18: cleared (guess) */
+    static uint16_t &StatWord1C() { return GAME_VAR(uint16_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x1Cu)); } /* +0x1C: cleared (guess) */
+    static uint32_t &StatDword1E() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x1Eu)); } /* +0x1E as a dword: cleared (guess) */
+    static uint8_t &StatByte1E() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x1Eu)); } /* +0x1E as a byte: VFUNC slot 15 of the watched object (guess) */
+    static uint8_t &StatByte1F() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x1Fu)); } /* +0x1F: VFUNC slot 10 of the watched object (guess) */
+    static uint32_t &StatDword22() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x22u)); } /* +0x22: cleared (guess) */
+    static uint32_t &StatDword26() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x26u)); } /* +0x26: cleared (guess) */
+    static uint32_t &StatDword2A() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x2Au)); } /* +0x2A: cleared (guess) */
+    static uint32_t &StatDword2E() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CResourceUpgradeInfo::s_instance) + 0x2Eu)); } /* +0x2E: cleared (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00629218u); } /* the role's type id (slot 0) */
     /* 0x434B10 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629218) */
     int TypeId();

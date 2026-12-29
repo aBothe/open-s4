@@ -4,6 +4,7 @@
    guesses from what the refresh reads.
    The images and the type text come from game::GuiKindImages. The GUI engine's SetImages takes a fourth int after the image: the
    original's spare zero is that argument, so the port passes zero. */
+#include "game/info/CSmallTempleInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshSelectionInfo.hpp"
 #include "game/GuiKindImages.hpp"
@@ -30,25 +31,25 @@ constexpr int kBufSize = 0x20;
 /* the busy flag of the panel refreshes (0xA094F8; the dispatcher clears it before the call; not named elsewhere) */
 
 /* the selected object's type (the low byte of its type word, 0x7944B0; signed in the original) */
-int32_t SelType() { return GAME_VAR(int8_t, 0x007944B0u); }
+int32_t SelType() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance) + 0x8u)); }
 /* the race (the low nibble of the byte at +0x20, 0x7944B1; signed in the original) */
-int32_t SelRace() { return GAME_VAR(int8_t, 0x007944B1u); }
+int32_t SelRace() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance) + 0x9u)); }
 /* the visibility of control 0x573 (0x7944B2, a byte copied from the object) */
-bool SelStateFlag() { return GAME_VAR(uint8_t, 0x007944B2u) != 0; }
+bool SelStateFlag() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance) + 0xAu)) != 0; }
 /* the visibility of control 0x56D (0x7944B3, always 1 from its writer) */
-bool SelCheckVisible() { return GAME_VAR(uint8_t, 0x007944B3u) != 0; }
+bool SelCheckVisible() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance) + 0xBu)) != 0; }
 /* the selection of 0x56D is the inverse of this flag (0x7944B4, bit 12 of the dword at +0x14) */
-bool SelCheckFlag() { return GAME_VAR(uint8_t, 0x007944B4u) != 0; }
+bool SelCheckFlag() { return GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance) + 0xCu)) != 0; }
 /* the count shown as "+n" when above 0 (0x7944B7, from 0x4261D0; signed in the original) */
-int32_t SelPlusCount() { return GAME_VAR(int8_t, 0x007944B7u); }
+int32_t SelPlusCount() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance) + 0xFu)); }
 /* the count shown as "%u" (0x7944B8, from 0x4261D0; signed in the original) */
-int32_t SelCount() { return GAME_VAR(int8_t, 0x007944B8u); }
+int32_t SelCount() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance) + 0x10u)); }
 /* the row of the info table, 0 for none (0x7944BC, from a virtual call of the object's class; signed in the original) */
-int32_t SelRow() { return GAME_VAR(int8_t, 0x007944BCu); }
+int32_t SelRow() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance) + 0x14u)); }
 /* the sign of this value picks the font of the row (0x7944BD, from a virtual call of the object's class; signed in the original) */
-int32_t SelRowSign() { return GAME_VAR(int8_t, 0x007944BDu); }
+int32_t SelRowSign() { return GAME_VAR(int8_t, (reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance) + 0x15u)); }
 /* the number shown on 0x577 (0x7944C0, from 0x4B72F0; a dword) */
-uint32_t SelNumber() { return GAME_VAR(uint32_t, 0x007944C0u); }
+uint32_t SelNumber() { return GAME_VAR(uint32_t, (reinterpret_cast<uintptr_t>(&::game::info::CSmallTempleInfo::s_instance) + 0x18u)); }
 
 /* the format "+%u" (read-only data; GuiRefreshDialogs.cpp uses the same string) */
 const char *PlusUnsignedFormat() { return "+%u"; }

@@ -8,6 +8,8 @@
 /* game/info/CMagicSpellSideBarInfo.cpp - the constructor and the slot 1 size function of CMagicSpellSideBarInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CMagicSpellSideBarInfo.hpp"
 
+game::info::CMagicSpellSideBarInfo game::info::CMagicSpellSideBarInfo::s_instance;
+
 namespace game::info {
 
 /* 0x004a9330 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d74b0 at +0. */

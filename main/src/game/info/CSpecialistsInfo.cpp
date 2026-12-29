@@ -17,6 +17,8 @@
 #include "engine/IEventEngine.hpp"
 #include "CInputProcessor.hpp"
 
+game::info::CSpecialistsInfo game::info::CSpecialistsInfo::s_instance;
+
 using game::simulation::SettlerKind;
 
 namespace game::info {

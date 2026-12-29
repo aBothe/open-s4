@@ -21,7 +21,8 @@ public:
     static constexpr uint32_t kSize = 0x148;
 
     /* The object of the original: the global at 0x00794868. */
-    static CSettlerStatisticInfo &Instance() { return GAME_VAR(CSettlerStatisticInfo, 0x00794868u); }
+    static CSettlerStatisticInfo &Instance() { return s_instance; }
+    static CSettlerStatisticInfo s_instance; /* 0x794868 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
 
     /* 0x004A9120 (no arguments; ret): the constructor, clear +0x04, then the vtable store at +0x00. Named method, not a C++ constructor: the object
        is at a fixed address. */

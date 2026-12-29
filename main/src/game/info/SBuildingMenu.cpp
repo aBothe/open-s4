@@ -10,6 +10,8 @@
 /* game/info/SBuildingMenu.cpp - the slot 1 size function of SBuildingMenu (0x4A9100); the vtable and the struct are in the header. */
 #include "game/info/SBuildingMenu.hpp"
 
+game::info::SBuildingMenu game::info::SBuildingMenu::s_instance;
+
 namespace game::info {
 
 /* 0x004A90E0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
