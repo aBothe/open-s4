@@ -14,6 +14,7 @@
  * Rebuilt too: SetupSettings 0x4D1300. Not rebuilt: slot 4 0x4D14C0 (original code, called by address); the GameSettings ctor 0x4CD0A0,
  * body 0x4CD690 is called through the boundary define below; HandleEvent 0x4CE550 is rebuilt.
  */
+#include "game/LobbyScreenState.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "util/GameHeap.hpp"
@@ -129,7 +130,7 @@ CStateLobbyLoadMP *CStateLobbyLoadMP::Construct(int unused)
     SetupSettings();
     msvc6::MsvcString title;
     ::game::CGameSettings::Current()->GetMapTitle(&title);
-    FillMapRecord(reinterpret_cast<Record *>(0x007B7618u), &title);
+    FillMapRecord(reinterpret_cast<Record *>(::game::LobbyScreenState::Instance().summaryRecord), &title);
     title.ReleaseShared();
     return this;
 }

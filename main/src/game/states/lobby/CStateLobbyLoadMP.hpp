@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATELOBBYLOADMP_HPP
 #define S4R_CSTATELOBBYLOADMP_HPP
 
+#include "game/LobbyScreenState.hpp"
 #include "msvc6.h"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 
@@ -19,8 +20,8 @@ namespace game::states::lobby {
 class CStateLobbyLoadMP : public CStateLobbyGameSettings {
 public:
 
-    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B76D4u); } /* bit 0: the last render time is set (its own pair, not GameSettings') */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B76D8u); }
+    static uint8_t &FrameInit() { return ::game::LobbyScreenState::Instance().loadFrameInit; } /* bit 0: the last render time is set (its own pair, not GameSettings') */
+    static DWORD &LastRender() { return reinterpret_cast<DWORD &>(::game::LobbyScreenState::Instance().loadLastRender); }
 
     static ::game::states::CGameState *CC_CDECL Create(int unused); /* 0x4d1120 */
     bool Run() override;                     /* 0x4d1280 */

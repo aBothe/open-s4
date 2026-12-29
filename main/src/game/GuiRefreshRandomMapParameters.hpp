@@ -3,6 +3,7 @@
 #ifndef S4R_GUIREFRESHRANDOMMAPPARAMETERS_HPP
 #define S4R_GUIREFRESHRANDOMMAPPARAMETERS_HPP
 
+#include "game/LobbyScreenState.hpp"
 #include "msvc6.h"
 
 /* 0x5472F0 (cdecl, no arguments; ret 0): the add-on flags (bit 0 at 0xA15880) are set from the add-on objects (CAddOn and CMissionCD2,
@@ -36,7 +37,7 @@ inline uint8_t &Byte17290() { return GAME_VAR(uint8_t, 0x00A17290u); }
 namespace GuiRefreshRandomMapParameters {
 
 /* 0x007B76EC */
-inline uint8_t &Byte76EC() { return GAME_VAR(uint8_t, 0x007B76ECu); }
+inline uint8_t &Byte76EC() { return ::game::LobbyScreenState::Instance().byte76EC; }
 
 } /* namespace GuiRefreshRandomMapParameters */
 

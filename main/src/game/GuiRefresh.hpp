@@ -4,6 +4,7 @@
 #ifndef S4R_GUIREFRESH_HPP
 #define S4R_GUIREFRESH_HPP
 
+#include "game/LobbyScreenState.hpp"
 #include "game/InGameDialogState.hpp"
 #include "game/info/CSettlerProductionInfo.hpp"
 #include "msvc6.h"
@@ -105,7 +106,7 @@ inline uint8_t &Dialog1FBusyFlag() { return ::game::InGameDialogState::Instance(
 namespace GuiRefresh {
 
 /* 0x007B76BC */
-inline int32_t &SettingsPageDialog() { return GAME_VAR(int32_t, 0x007B76BCu); }
+inline int32_t &SettingsPageDialog() { return ::game::LobbyScreenState::Instance().settingsPageDialog; }
 
 } /* namespace GuiRefresh */
 

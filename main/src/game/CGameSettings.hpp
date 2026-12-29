@@ -2,6 +2,7 @@
 #ifndef S4R_CGAMESETTINGS_HPP
 #define S4R_CGAMESETTINGS_HPP
 
+#include "game/LobbyScreenState.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "game/SJoiningPlayer.hpp"
@@ -19,13 +20,13 @@ public:
     /* the AI level chosen in the menus (0x7B874C); saved to ConfiguredAILevel() on leaving them */
     static int &ChosenAILevel() { static int value{}; return value; }
     /* the state flag read by StateCode (0x4CF410); not decoded further */
-    static uint8_t &StateCodeFlag() { return GAME_VAR(uint8_t, 0x007B76C3u); }
+    static uint8_t &StateCodeFlag() { return ::game::LobbyScreenState::Instance().stateCodeFlag; }
     /* the map checksum object of the original (an object, slot 0 = checksum of the map data, slot 1 = the map file) */
     static void *&MapChecksumObject() { return GAME_VAR(void *, 0x0065D550u); }
     /* the game type a new game starts with (0x00A31B30) */
     static int &GameTypeDefault() { return ::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_NetworkTimeDelta); }
     /* L"": the empty name of a player or of the game type (the string at 0x7B76D0) */
-    static const wchar_t *EmptyName() { return reinterpret_cast<const wchar_t *>(0x007B76D0u); }
+    static const wchar_t *EmptyName() { return ::game::LobbyScreenState::Instance().emptyName; }
     /* 0x4D0EB0 (stdcall, one argument; ret 4): true when the byte n after m_2d4 equals one of the bytes 0..n-1 before it
      * (guess: a per-slot tag list; the element type is not verified) */
     static bool ByteRepeatsBefore(int n);

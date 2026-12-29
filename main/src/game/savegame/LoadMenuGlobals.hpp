@@ -4,6 +4,7 @@
 #ifndef S4R_LOADMENUGLOBALS_HPP
 #define S4R_LOADMENUGLOBALS_HPP
 
+#include "game/LobbyScreenState.hpp"
 #include "game/InGameDialogState.hpp"
 #include "msvc6.h"
 
@@ -11,8 +12,8 @@ namespace game::savegame {
 
 struct LoadMenuGlobals {
     /* the render timers of the two menus (RenderMenu in LoadStateCommon.hpp): the init flag and the last render tick */
-    static uint8_t &TypeRenderInit() { return GAME_VAR(uint8_t, 0x007B75C8u); } /* function statics of the Run members */
-    static DWORD &TypeLastRender() { return GAME_VAR(DWORD, 0x007B75C4u); }
+    static uint8_t &TypeRenderInit() { return ::game::LobbyScreenState::Instance().loadTypeRenderInit; } /* function statics of the Run members */
+    static DWORD &TypeLastRender() { return reinterpret_cast<DWORD &>(::game::LobbyScreenState::Instance().loadTypeLastRender); }
     static uint8_t &GameRenderInit() { return GAME_VAR(uint8_t, 0x007B75B8u); }
     static DWORD &GameLastRender() { return GAME_VAR(DWORD, 0x007B6610u); }
 

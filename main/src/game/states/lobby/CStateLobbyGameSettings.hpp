@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATELOBBYGAMESETTINGS_HPP
 #define S4R_CSTATELOBBYGAMESETTINGS_HPP
 
+#include "game/LobbyScreenState.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "msvc6_string.h"
@@ -24,15 +25,15 @@ public:
 
     struct Record;
     /* the static record of the summary panel (0x7B7618), which the constructor passes to FillRecord */
-    static Record &SummaryRecord() { return *reinterpret_cast<Record *>(0x007B7618u); }
+    static Record &SummaryRecord() { return *reinterpret_cast<Record *>(::game::LobbyScreenState::Instance().summaryRecord); }
 
-    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B76CEu); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B76C8u); }
-    static uint8_t &LastCode() { return GAME_VAR(uint8_t, 0x007B76C1u); }
-    static uint8_t &SkipApply() { return GAME_VAR(uint8_t, 0x007B7673u); }
-    static uint8_t &ApplyOnDtor() { return GAME_VAR(uint8_t, 0x007B76C0u); }
-    static uint8_t &LobbyReadyFlag() { return GAME_VAR(uint8_t, 0x007B76ACu); } /* the result of CheckReady (name is a guess) */
-    static uint8_t &CodeFlag() { return GAME_VAR(uint8_t, 0x007B76C4u); } /* set by CodeStep (its name is not known) */
+    static uint8_t &FrameInit() { return ::game::LobbyScreenState::Instance().settingsFrameInit; } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return reinterpret_cast<DWORD &>(::game::LobbyScreenState::Instance().settingsLastRender); }
+    static uint8_t &LastCode() { return ::game::LobbyScreenState::Instance().lastCode; }
+    static uint8_t &SkipApply() { return ::game::LobbyScreenState::Instance().skipApply; }
+    static uint8_t &ApplyOnDtor() { return ::game::LobbyScreenState::Instance().applyOnDestruction; }
+    static uint8_t &LobbyReadyFlag() { return ::game::LobbyScreenState::Instance().lobbyReadyFlag; } /* the result of CheckReady (name is a guess) */
+    static uint8_t &CodeFlag() { return ::game::LobbyScreenState::Instance().codeFlag; } /* set by CodeStep (its name is not known) */
 
     static constexpr int GS_DIRTY_COUNT = 8;   /* the flag bytes at +0x8054..+0x805B (Run loops over them) */
     static constexpr int GS_RECORD_COUNT = 8;  /* the player records at +0x004 (one per settings player slot) */
@@ -143,19 +144,19 @@ public:
     /* 0x00A15860: the click gate of the slot buttons */
     static uint8_t &ClickGate() { return GAME_VAR(uint8_t, 0x00A15860u); }
     /* 0x007B7672: the skip flag of the settings screen */
-    static uint8_t &SkipFlag7672() { return GAME_VAR(uint8_t, 0x007B7672u); }
+    static uint8_t &SkipFlag7672() { return ::game::LobbyScreenState::Instance().skipFlag7672; }
     /* 0x007B7674: when zero, the constructor resets the cursor shape after it opened the dialog (the name is a guess) */
-    static uint8_t &CursorFlag7674() { return GAME_VAR(uint8_t, 0x007B7674u); }
+    static uint8_t &CursorFlag7674() { return ::game::LobbyScreenState::Instance().cursorFlag7674; }
     /* 0x00A1585A: the open-in-progress flag, set while the open message runs (OpenBusy; the name is a guess) */
     static uint8_t &OpenBusy() { return GAME_VAR(uint8_t, 0x00A1585Au); }
     /* 0x00A15854: the line count of the list at 0xA0BB90 (LineTopLimit; the name is a guess) */
     static int32_t &LineTopLimit() { return GAME_VAR(int32_t, 0x00A15854u); }
     /* 0x007B7698: the user's logo image of the settings screen (UserLogoImage) */
-    static int32_t &UserLogoImage() { return GAME_VAR(int32_t, 0x007B7698u); }
+    static int32_t &UserLogoImage() { return ::game::LobbyScreenState::Instance().userLogoImage; }
     /* 0x007B76C2: the select flag of the control 0x8C4, the local player's toggle (SelectFlag76C2) */
-    static uint8_t &SelectFlag76C2() { return GAME_VAR(uint8_t, 0x007B76C2u); }
+    static uint8_t &SelectFlag76C2() { return ::game::LobbyScreenState::Instance().selectFlag76C2; }
     /* 0x007B765C: the record table of the settings screen (a pointer stored at the address) */
-    static Record *&Records() { return GAME_VAR(Record *, 0x007B765Cu); }
+    static Record *&Records() { return reinterpret_cast<Record * &>(::game::LobbyScreenState::Instance().playerRecords); }
     /* 0x00A31B00: the lower limit of a player's value (m_258) that gives the slot state 0 (the names are guesses: the value
        limits of Update, state 1 below PlayerValueLimitHigh, state 2 from there) */
     static uint32_t &PlayerValueLimitLow() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_PingGood)); }

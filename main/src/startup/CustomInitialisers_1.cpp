@@ -1,6 +1,7 @@
 /* startup/CustomInitialisers_1.cpp - the static initializers and atexit destructors of S4_Main.exe that the generator cannot
    write (InitialiserList.inc declares them), first part; see CustomInitialisers_2.cpp. */
 
+#include "game/LobbyScreenState.hpp"
 #include "game/CPlayerManager.hpp"
 #include "startup/StaticInitialisers.hpp"
 #include "msvc6_ehvec.h"
@@ -92,9 +93,9 @@ void CC_CDECL Destroy_00487EE0()
 /* 0x004D18C0 (cdecl, no arguments; ret 0): once per run, 3 std::string elements of 16 bytes at 0x7B7758 are destroyed */
 void CC_CDECL Destroy_004D18C0()
 {
-    if (!startup::FirstDestruction(0x007B76E0u, 0x01))
+    if (!startup::FirstDestruction(reinterpret_cast<uintptr_t>(&::game::LobbyScreenState::Instance().stringsDestroyed), 0x01))
         return;
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B7758u, 16, 3, msvcp_string_dtor);
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(&::game::LobbyScreenState::Instance().singleText), 16, 3, msvcp_string_dtor);
 }
 
 /* 0x004E2A40 (cdecl, no arguments; ret 0): once per run, 11 std::string elements of 16 bytes at 0x7B8A28 are destroyed */

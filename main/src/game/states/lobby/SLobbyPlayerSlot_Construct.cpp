@@ -1,11 +1,11 @@
 /* game/states/lobby/SLobbyPlayerSlot_Construct.cpp - the element constructor of SLobbyPlayerSlot (0x4D0550) */
+#include "game/LobbyScreenState.hpp"
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
 #include "UnwindGuard.hpp"
 
 namespace {
 
 /* the text the name is assigned from: the empty wide literal L"" in .data (0x7B76D0, zero bytes in the exe) */
-const uintptr_t kRecordNameTextAddress = 0x007B76D0u;
 /* the longest length the listing accepts before it calls _Xlen (npos - 2 of the wide string) */
 constexpr unsigned kLargestWideTextLength = 0x7FFFFFFD;
 
@@ -20,7 +20,7 @@ uint8_t &WideBufferCount(msvc6::MsvcWString &name)
 namespace game::states::lobby {
 
 /* 0x4D0550 (thiscall, no arguments; plain ret; returns this). Listing: the element's name is the wide string at +8. Its allocator
- * byte is a stack byte with no value (the empty allocator). The name is then assigned the text at kRecordNameTextAddress: the
+ * byte is a stack byte with no value (the empty allocator). The name is then assigned the text at CGameSettings::EmptyName(): the
  * branches follow the listing of basic_string::assign (shared buffer with a count not 0 or 0xFF: _Copy, or with an empty text the
  * count is decremented and _Tidy(false); otherwise an empty text is _Tidy(true), and a buffer smaller than the text or above 0x1F
  * is _Tidy(true) and _Copy). The branches that take an empty text jump past the length and terminator writes. Then the fields
@@ -36,7 +36,7 @@ SLobbyPlayerSlot *SLobbyPlayerSlot::Construct()
 
     msvc6::UnwindGuard nameOnThrow([this] { name.Free(); });
 
-    const wchar_t *text   = reinterpret_cast<const wchar_t *>(kRecordNameTextAddress);
+    const wchar_t *text   = ::game::LobbyScreenState::Instance().emptyName;
     const unsigned length = static_cast<unsigned>(crt_wcslen(text));
     if (length > kLargestWideTextLength)
         msvcp_xlen();

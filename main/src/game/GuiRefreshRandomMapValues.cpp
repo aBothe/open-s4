@@ -2,6 +2,7 @@
    GuiRefreshRandomMapValues.hpp). Free functions in an anonymous namespace. The original's stack frame holds its text buffers at
    esp+0x20 (0x100 bytes); they are local arrays here. The original's exception frame has no cleanup of its own (the event is a plain
    CEvn_Event), so no unwinding is needed. */
+#include "game/LobbyScreenState.hpp"
 #include "s4.h"
 #include "game/GuiRefreshRandomMapValues.hpp"
 #include "game/GuiRefresh.hpp"
@@ -27,7 +28,7 @@ namespace {
 /* 0xA17290 (not named): the select flag of control 0x7D6; cleared by this refresh before the counts */
 /* 0xA171D0 (not named): enables control 0x7D5; when set, the preview text of control 0x7BF is shown */
 /* 0x7B7740 (not named): a narrow text of the screen (the control 0x7D3); a null pointer shows the empty text */
-const char *&NarrowText7740() { return GAME_VAR(const char *, 0x007B7740u); }
+const char *&NarrowText7740() { return const_cast<const char *&>(::game::LobbyScreenState::Instance().editText.ptr); }
 
 /* the text of a string id, as the text manager gives it (GetText, slot 1 of the original) */
 const char *TextOf(int id) { return resources::CTextManager::Current()->GetText(id); }

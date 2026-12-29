@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATEMAINMENU_HPP
 #define S4R_CSTATEMAINMENU_HPP
 
+#include "game/LobbyScreenState.hpp"
 #include "msvc6.h"
 #include "s4.h"
 #include "game/states/CGameState.hpp"
@@ -19,7 +20,7 @@ public:
     static uint8_t &MenuRenderInit() { static uint8_t value{}; return value; } /* function-static guard of Run */
     static DWORD &MenuLastRender() { static DWORD value{}; return value; }
     /* the dialog id of the open setup / map screen (set by the menus and the lobby's map settings) */
-    static int &CurrentDialog() { return GAME_VAR(int, 0x007B774Cu); }
+    static int &CurrentDialog() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().mainMenuDialog); }
     /* main menu table built by S4R_BuildMainScreen: [button position][add-on combination] of {command, text id,
        visible}, [12][16] */
     static int MenuPositionCount() { return 12; }

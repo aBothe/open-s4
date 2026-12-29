@@ -576,17 +576,17 @@ static void CC_CDECL Destroy_004CAC00()
 
 static void CC_CDECL Destroy_004CBE40()
 {
-    startup::CallThis(S4R_StaticStringsAt7B75D8_Destroy, 0x007B75D8u);
+    startup::CallThis(S4R_StaticStringsAt7B75D8_Destroy, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().connectNameLimit));
 }
 
 static void CC_CDECL Destroy_004CCF10()
 {
-    startup::CallThis(S4R_StaticStringsAt7B7618_Destroy, 0x007B7618u);
+    startup::CallThis(S4R_StaticStringsAt7B7618_Destroy, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().summaryRecord));
 }
 
 static void CC_CDECL Destroy_004D1790()
 {
-    startup::CallThis(S4R_StaticStringsAt7B76E8_Destroy, 0x007B76E8u);
+    startup::CallThis(S4R_StaticStringsAt7B76E8_Destroy, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().mapScreenObject));
 }
 
 static void CC_CDECL Destroy_004D63E0()
@@ -1783,19 +1783,19 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x007B75C0u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x007B75D2u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B75D1u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_StaticStringsAt7B75D8_Construct, 0x007B75D8u);
+    startup::CallThis(S4R_StaticStringsAt7B75D8_Construct, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().connectNameLimit));
     msvc6::AtExit(Destroy_004CBE40);
     startup::ConstructImported<0x007B76CDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B76CCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_StaticStringsAt7B7618_Construct, 0x007B7618u);
+    startup::CallThis(S4R_StaticStringsAt7B7618_Construct, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().summaryRecord));
     msvc6::AtExit(Destroy_004CCF10);
     startup::ConstructImported<0x007B76DDu, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B76DCu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x007B872Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B872Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_StaticStringsAt7B76E8_Construct, 0x007B76E8u);
+    startup::CallThis(S4R_StaticStringsAt7B76E8_Construct, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().mapScreenObject));
     msvc6::AtExit(Destroy_004D1790);
-    startup::CallStandard(S4R_EhVectorConstructorIterator, 0x007B7758u, 16, 3, IAT_PTR(0x005C14CCu), IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(&game::LobbyScreenState::Instance().singleText), 16, 3, IAT_PTR(0x005C14CCu), IAT_PTR(0x005C1530u));
     msvc6::AtExit(Destroy_004D18C0);
     startup::ConstructImported<0x007B8739u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B8738u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ

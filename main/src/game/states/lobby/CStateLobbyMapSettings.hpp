@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATELOBBYMAPSETTINGS_HPP
 #define S4R_CSTATELOBBYMAPSETTINGS_HPP
 
+#include "game/LobbyScreenState.hpp"
 #include <stddef.h>
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -22,28 +23,28 @@ static_assert(sizeof(msvc6::MsvcString) == 0x10, "MsvcString is the 16-byte std:
 class CStateLobbyMapSettings : public ::game::states::CGameState {
 public:
 
-    static CMapEntry ** Entries() { return reinterpret_cast<CMapEntry **>(0x007B778Cu); } /* the list: 1000 pointers */
-    static msvc6::MsvcString &SingleText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B7758u); } /* "Singleplayer" */
-    static msvc6::MsvcString &MultiText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B7768u); } /* "Multiplayer" */
-    static msvc6::MsvcString &UserText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B7778u); } /* "User" */
+    static CMapEntry ** Entries() { return reinterpret_cast<CMapEntry **>(::game::LobbyScreenState::Instance().mapEntries); } /* the list: 1000 pointers */
+    static msvc6::MsvcString &SingleText() { return ::game::LobbyScreenState::Instance().singleText; } /* "Singleplayer" */
+    static msvc6::MsvcString &MultiText() { return ::game::LobbyScreenState::Instance().multiText; } /* "Multiplayer" */
+    static msvc6::MsvcString &UserText() { return ::game::LobbyScreenState::Instance().userText; } /* "User" */
 
 
-    static uint8_t &NetError() { return GAME_VAR(uint8_t, 0x007B7788u); } /* set by the ctor (0); the HandleEvent (original) reads it */
-    static int &IsMulti() { return GAME_VAR(int, 0x007B76F4u); } /* the list mode: 0 (SingleText), 1 (MultiText) or 2 (UserText); the ctor sets 1 when the flag is set, the HandleEvent sets 2 too */
-    static int &SelectedIndex() { return GAME_VAR(int, 0x007B7704u); } /* the index given to SelectEntry by ScanMaps (-1 when the list is empty) */
-    static msvc6::MsvcString &SelectedText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B7714u); } /* the player text of the selected map (a copy of the settings +0x2C4) */
-    static uint8_t &Flag24() { return GAME_VAR(uint8_t, 0x007B7724u); } /* 1 when the selected entry's flags 0x30..0x33 sum to more than 1 */
-    static uint8_t &Flag25() { return GAME_VAR(uint8_t, 0x007B7725u); } /* 1 when the selected entry's cycleC is 0 */
-    static uint8_t &Flag28() { return GAME_VAR(uint8_t, 0x007B7728u); } /* 1 when the selected entry's setupCount is not 1 */
-    static CMapEntry **&Cursor() { return GAME_VAR(CMapEntry **, 0x007B76F8u); } /* the list cursor: the start of the list (0x7B778C) */
-    static int &Count() { return GAME_VAR(int, 0x007B76F0u); } /* the number of entries */
+    static uint8_t &NetError() { return ::game::LobbyScreenState::Instance().netError; } /* set by the ctor (0); the HandleEvent (original) reads it */
+    static int &IsMulti() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().mapListMode); } /* the list mode: 0 (SingleText), 1 (MultiText) or 2 (UserText); the ctor sets 1 when the flag is set, the HandleEvent sets 2 too */
+    static int &SelectedIndex() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().selectedMapIndex); } /* the index given to SelectEntry by ScanMaps (-1 when the list is empty) */
+    static msvc6::MsvcString &SelectedText() { return ::game::LobbyScreenState::Instance().selectedText; } /* the player text of the selected map (a copy of the settings +0x2C4) */
+    static uint8_t &Flag24() { return ::game::LobbyScreenState::Instance().flag24; } /* 1 when the selected entry's flags 0x30..0x33 sum to more than 1 */
+    static uint8_t &Flag25() { return ::game::LobbyScreenState::Instance().flag25; } /* 1 when the selected entry's cycleC is 0 */
+    static uint8_t &Flag28() { return ::game::LobbyScreenState::Instance().flag28; } /* 1 when the selected entry's setupCount is not 1 */
+    static CMapEntry **&Cursor() { return reinterpret_cast<CMapEntry ** &>(::game::LobbyScreenState::Instance().mapCursor); } /* the list cursor: the start of the list (0x7B778C) */
+    static int &Count() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().mapCount); } /* the number of entries */
     static uint8_t &FrameInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set (RunFrame) */
     static DWORD &LastRender() { static DWORD value{}; return value; } /* the last render (timeGetTime) */
 
     static int &ListScroll() { return GAME_VAR(int, 0x00A15884u); } /* the entry shown in the first row of the list */
     static uint8_t &ListRedrawing() { return GAME_VAR(uint8_t, 0x00A1587Au); } /* 1 while RefreshList fills the rows */
     /* the text of the edit field 0x9BE (at most 8 characters; guess: the password of the game) */
-    static msvc6::MsvcString &EditText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B773Cu); }
+    static msvc6::MsvcString &EditText() { return ::game::LobbyScreenState::Instance().editText; }
     static const int LIST_ROWS = 7;            /* rows of the list, six controls each (the table at 0x5FE328) */
 
     static const int LIST_SLOTS = 1000;        /* the list at 0x7B778C: 1000 pointers (0xFA0 bytes) */
