@@ -50,17 +50,18 @@
 #include "game/map/Landscape.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/CGroupMgr.hpp"
+#include "game/roles/SettlerTables.hpp"
 
 namespace {
 
 /* the dword table at 0x731D7C by the settler's race: the damage scale of the random step */
-uint32_t RaceDamageScale(uint32_t race) { return GAME_VAR(uint32_t, 0x00731D7Cu + 4u * race); }
+uint32_t RaceDamageScale(uint32_t race) { return (&game::roles::SettlerTables::Instance().raceDamageScale[0])[race]; }
 
 /* the dword table at 0x629FC0 by the settler's type: the factor of the spiral walk's values */
 uint32_t SpiralWalkScale(uint32_t type) { return GAME_VAR(uint32_t, 0x00629FC0u + 4u * type); }
 
 /* the dword table at 0x731CCC by the settler's type: the threshold of the second random step */
-uint32_t TypeChanceThreshold(uint32_t type) { return GAME_VAR(uint32_t, 0x00731CCCu + 4u * type); }
+uint32_t TypeChanceThreshold(uint32_t type) { return reinterpret_cast<const uint32_t *>(reinterpret_cast<uint8_t *>(game::roles::SettlerTables::Instance().entries) + 0x3B84)[type]; /* 0x731CCC, inside the entries */ }
 
 } /* namespace */
 
@@ -1079,7 +1080,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
             const uint32_t race = static_cast<uint32_t>(settler->Race());
             const uint32_t type = settler->type;
             const uint32_t index = race * 70u + type;
-            const uint8_t entryByte = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E14Fu))[44u * index];
+            const uint8_t entryByte = game::roles::SettlerTables::Instance().entries[index].damageFactor;
             int32_t dmg = SoldierBaseDamage(settler) * static_cast<int32_t>(entryByte);
             dmg = (dmg + 0x7F) >> 8;
             if (dmg == 0)

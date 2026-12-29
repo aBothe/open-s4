@@ -5,6 +5,7 @@
 
 #include "s4.h"
 #include "util/CStdCargoCounter.hpp"
+#include "game/roles/SettlerTables.hpp"
 
 /* 0x46AC80 (thiscall, no arguments; ret): the pointer at +4 is passed to 0x5AFEF6 (cdecl, one argument), then +4, +8 and +0xC are
    zeroed. */
@@ -39,7 +40,7 @@ void CStdCargoCounter::Count(uint32_t kind, uint32_t index)
     buffer = (void *)((uintptr_t)buffer + 1);
     if (kind == 1) {
         count8++;
-        uint32_t t = ((const uint8_t *)0x0072E0FCu)[index];
+        uint32_t t = game::roles::SettlerTables::Instance().classBytes[index];
         if (t == 0) {
             count14++;
             return;

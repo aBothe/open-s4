@@ -17,6 +17,7 @@
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/roles/SettlerTables.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -26,12 +27,12 @@ using game::simulation::CObjectList;
 
 /* the byte table of the goal check (0x452DF0, not identified): one row per kind of the goal object (kind = byte
    +0x20 & 0xF); the reduction is the first byte of the row. The row size is 385 * 8 bytes. */
-#define GOAL_REDUCE_ROW         3080
+#define GOAL_REDUCE_ROW         70 /* entries of one race */
 
-/* the reduction of the goal check for a kind: the first byte of its row (table at 0x0072E8DC, see above) */
+/* the reduction of the goal check for a kind: the first byte of its row (the entry of type 44 of the race, see above) */
 static uint8_t GoalReductionOfKind(unsigned kind)
 {
-    return GAME_VAR(uint8_t, 0x0072E8DCu + kind * GOAL_REDUCE_ROW);
+    return game::roles::SettlerTables::Instance().entries[44u + kind * GOAL_REDUCE_ROW].goalReduction;
 }
 
 /* the ISettlerRole vtable that the base destructor body stores (0x452CB0) */

@@ -44,6 +44,7 @@
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/CellOffsetTable.hpp"
+#include "game/roles/SettlerTables.hpp"
 
 game::simulation::CSettlers game::simulation::CSettlers::s_instance;
 
@@ -56,8 +57,6 @@ namespace {
 /* the tables of the constructor (0x454A30): the flag table of the types is TypeByteTable (0x72E0B4); the class byte table (0x72E0FC,
    0x46 bytes like it) and the role table (0x72E148, 0xF0A dwords) are zeroed; the keyed records at 0x5C9120 (4 bytes each, the key
    in byte 0, zero-terminated) give the two byte tables their values */
-const uintptr_t kClassByteTableAddress = 0x0072E0FCu;
-const uintptr_t kRoleTableAddress = 0x0072E148u;
 const uintptr_t kKeyedRecordsAddress = 0x005C9120u;
 constexpr unsigned kByteTableSize = 0x46;
 constexpr unsigned kRoleTableDwords = 0xF0A;
@@ -197,8 +196,8 @@ CSettlers *CSettlers::Construct()
     settlerValuesLoadGuard = 0; /* the byte at +0x1A (the original stores a byte, not the word) */
 
     uint8_t *const typeFlags = const_cast<uint8_t *>(TypeByteTable::Entries());
-    uint8_t *const classBytes = reinterpret_cast<uint8_t *>(kClassByteTableAddress);
-    uint32_t *const roles = reinterpret_cast<uint32_t *>(kRoleTableAddress);
+    uint8_t *const classBytes = game::roles::SettlerTables::Instance().classBytes;
+    uint32_t *const roles = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(game::roles::SettlerTables::Instance().entries));
     __builtin_memset(typeFlags, 0, kByteTableSize);
     __builtin_memset(classBytes, 0, kByteTableSize);
     __builtin_memset(roles, 0, kRoleTableDwords * sizeof(uint32_t));

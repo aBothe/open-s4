@@ -2083,6 +2083,7 @@ static const hooks::Hook kHooks[] = {
 #define CONFIG_VAR(n, thunk, bytes, name, section, key, def) \
     {thunk, {S4R_UNPAREN bytes}, (void *)S4R_ConfigVarInit_##n, "init " section "." key},
 #include "config/configvars.inc"
+#include "game/roles/SettlerTables.hpp"
 #undef CONFIG_VAR
     /* walking objects (game/movement): the constructors of the four kinds, the factory, the cell registry and
        the influence of the walkers on the cells */

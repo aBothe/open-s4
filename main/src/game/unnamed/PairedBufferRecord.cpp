@@ -1,6 +1,7 @@
 /* game/unnamed/PairedBufferRecord.cpp - 0x4549F0, the element destructor of the 350-record array at 0x72E148 */
 #include "game/unnamed/PairedBufferRecord.hpp"
 #include "msvc6_ehvec.h"
+#include "game/roles/SettlerTables.hpp"
 
 namespace game::unnamed {
 
@@ -40,7 +41,6 @@ uint8_t &ArrayDestroyGuard()
 }
 
 /* the array of 350 records at 0x72E148 */
-const uintptr_t kRecordArrayAddress = 0x0072E148u;
 constexpr uint32_t kRecordArrayCount = 0x15Eu;
 
 /* the element destructor 0x4549F0 as the CRT iterator calls it (thiscall, the element address) */
@@ -58,7 +58,7 @@ void PairedBufferRecord::DestroyArrayAtExit()
     if ((guard & 1u) != 0)
         return;
     guard = static_cast<uint8_t>(guard | 1u);
-    msvc6::EhVectorDestructorIterator(reinterpret_cast<void *>(kRecordArrayAddress), sizeof(PairedBufferRecord),
+    msvc6::EhVectorDestructorIterator(game::roles::SettlerTables::Instance().entries, sizeof(PairedBufferRecord),
                                       static_cast<int32_t>(kRecordArrayCount), DestroyRecordElement);
 }
 

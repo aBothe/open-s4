@@ -4,12 +4,13 @@
 #define S4R_TYPEBYTETABLE_HPP
 
 #include "msvc6.h"
+#include "game/roles/SettlerTables.hpp"
 
 namespace game::simulation {
 
 struct TypeByteTable {
     /* 0x72E0B4 (bytes, by type number) */
-    static const uint8_t *Entries() { return reinterpret_cast<const uint8_t *>(0x0072E0B4u); }
+    static const uint8_t *Entries() { return game::roles::SettlerTables::Instance().typeFlags; }
 };
 
 } /* namespace game::simulation */

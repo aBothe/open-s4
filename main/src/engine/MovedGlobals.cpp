@@ -328,6 +328,7 @@ static const struct {
     {0x00732F68u, 0x4u, "group, settler draw and walk globals"},
     {0x00732F80u, 0xB78u, "group, settler draw and walk globals"},
     {0x00733B00u, 0x4F4Cu, "group, settler draw and walk globals"},
+    {0x0072E0B4u, 0x3CDCu, "settler tables"},
     {0x007B872Eu, 0x1u, "menu state statics"},
     {0x007B8730u, 0x8u, "menu state statics"},
     {0x007B873Au, 0x1u, "menu state statics"},

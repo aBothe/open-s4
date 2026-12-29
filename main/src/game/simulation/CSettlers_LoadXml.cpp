@@ -26,6 +26,7 @@
 #include "game/names/NameValueMapHolder.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
 #include "game/simulation/CSettlers.hpp"
+#include "game/roles/SettlerTables.hpp"
 
 namespace game::simulation {
 
@@ -255,46 +256,45 @@ void FillRaceEntries()
    and are copied to the dwords 0x62A0B4, 0x62A0B8 and 0x62A0BC. */
 void SetTableGlobals()
 {
-    const uintptr_t kPercentBase = 0x0072E8DFu;
-    constexpr uintptr_t kPercentStride = 3080u; /* 8 * 385, per index j */
-    const uintptr_t kPercentTable = 0x00731D7Cu;
+    game::roles::SettlerTables &tables = game::roles::SettlerTables::Instance();
+    constexpr unsigned kEntriesPerRace = game::roles::SettlerTables::kTypeCount;
+    const auto percentByte = [&tables](unsigned index) -> uint8_t & { return tables.entries[index].damageFactor; };
 
-    const uint8_t firstPercentByte = ByteGlobal(kPercentBase);
-    const int32_t firstBase = firstPercentByte > 0 ? firstPercentByte : 10;
-    DwordGlobal(kPercentTable) = (firstBase << 8) / 100;
-    for (uintptr_t index = 1; index < 5; ++index) {
-        const uint8_t indexByte = ByteGlobal(kPercentBase + kPercentStride * index);
-        DwordGlobal(kPercentTable + 4 * index) = indexByte > 0 ? DwordGlobal(kPercentTable) : (static_cast<int32_t>(indexByte) << 8) / 100;
+    const int32_t firstBase = percentByte(44) > 0 ? percentByte(44) : 10;
+    tables.raceDamageScale[0] = (firstBase << 8) / 100;
+    for (unsigned race = 1; race < 5; ++race) {
+        const uint8_t raceByte = percentByte(44 + kEntriesPerRace * race);
+        tables.raceDamageScale[race] = raceByte > 0 ? tables.raceDamageScale[0] : (static_cast<uint32_t>(raceByte) << 8) / 100;
     }
 
-    if (ByteGlobal(0x0072E753u) == 0)
-        ByteGlobal(0x0072E753u) = 3;
-    if (ByteGlobal(0x0072E77Fu) == 0)
-        ByteGlobal(0x0072E77Fu) = 5;
-    if (ByteGlobal(0x0072E7ABu) == 0)
-        ByteGlobal(0x0072E7ABu) = 7;
+    if (percentByte(35) == 0)
+        percentByte(35) = 3;
+    if (percentByte(36) == 0)
+        percentByte(36) = 5;
+    if (percentByte(37) == 0)
+        percentByte(37) = 7;
 
     /* (value << 16) / 100 of unsigned bytes that are not zero; a zero byte leaves its dword alone */
-    const auto storeScaled = [](uintptr_t byteAddress, uintptr_t dwordAddress) {
-        const uint8_t value = ByteGlobal(byteAddress);
+    const auto storeScaled = [&percentByte](unsigned index, uint32_t &result) {
+        const uint8_t value = percentByte(index);
         if (value != 0)
-            DwordGlobal(dwordAddress) = static_cast<int32_t>((static_cast<uint32_t>(value) << 16) / 100u);
+            result = (static_cast<uint32_t>(value) << 16) / 100u;
     };
-    storeScaled(0x0073006Bu, 0x00731D70u);
-    storeScaled(0x00730097u, 0x00731D74u);
-    storeScaled(0x007300C3u, 0x00731D78u);
+    storeScaled(181, tables.scaledPercents[0]);
+    storeScaled(182, tables.scaledPercents[1]);
+    storeScaled(183, tables.scaledPercents[2]);
 
-    if (ByteGlobal(0x007303DBu) == 0)
-        ByteGlobal(0x007303DBu) = 0x37;
-    DwordGlobal(0x0062A0B4u) = ByteGlobal(0x007303DBu);
-    if (ByteGlobal(0x00730407u) == 0)
-        ByteGlobal(0x00730407u) = 0x41;
-    DwordGlobal(0x0062A0B8u) = ByteGlobal(0x00730407u);
-    if (ByteGlobal(0x00730433u) == 0)
-        ByteGlobal(0x00730433u) = 0x4B;
-    DwordGlobal(0x0062A0BCu) = ByteGlobal(0x00730433u);
+    if (percentByte(201) == 0)
+        percentByte(201) = 0x37;
+    DwordGlobal(0x0062A0B4u) = percentByte(201);
+    if (percentByte(202) == 0)
+        percentByte(202) = 0x41;
+    DwordGlobal(0x0062A0B8u) = percentByte(202);
+    if (percentByte(203) == 0)
+        percentByte(203) = 0x4B;
+    DwordGlobal(0x0062A0BCu) = percentByte(203);
 
-    storeScaled(0x0072E937u, 0x0072E144u);
+    storeScaled(46, tables.sabotageChance);
 }
 
 } /* namespace */

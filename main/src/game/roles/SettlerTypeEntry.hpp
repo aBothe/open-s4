@@ -16,7 +16,7 @@ struct SettlerTypeEntry {
     uint8_t pad01;             /* +0x01 */
     uint8_t maxHealth;         /* +0x02: the health cap of the type (the settler's maximal hitpoints) */
     uint8_t towerGoal;         /* +0x03: the goal byte read by CTowerSoldier (the goal of the settler type) */
-    uint8_t pad04;             /* +0x04 */
+    uint8_t goalReduction;     /* +0x04: the reduction of the goal check, read from the entry of type 44 of each race */
     uint8_t sectorGoal;        /* +0x05: the goal of the sector search (SectorTables); 0 for none */
     uint8_t pileSlotArg;       /* +0x06: the first argument of 0x40EE20 (read by CFarmBuildingRole) */
     uint8_t damageFactor;      /* +0x07: the factor of the soldier's base damage (CSoldierRole) */
@@ -28,7 +28,7 @@ struct SettlerTypeEntry {
     uint8_t pad20[0x0C];       /* +0x20: the low nibble is the race of the object (read as a byte by the callers) */
 
     /* the entry k of the table at 0x72E148 (index = type + 70 * race) */
-    static SettlerTypeEntry &At(unsigned index) { return reinterpret_cast<SettlerTypeEntry *>(0x0072E148u)[index]; }
+    static SettlerTypeEntry &At(unsigned index);
 
     /* the record that recordAddress points to (zero-extended to a pointer, as the original reads it) */
     uint8_t *Record() const { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(recordAddress)); }

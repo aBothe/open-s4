@@ -25,6 +25,7 @@
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/CTextMsgHandler.hpp"
+#include "game/roles/SettlerTables.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -885,7 +886,7 @@ namespace game::ecosector {
    index is the pile kind the settler must fetch from (0 for none). The index is the original's 11 * index dwords, so 44 * index bytes. */
 static uint8_t RequiredPileKind(uint32_t index)
 {
-    return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E14Du + 44u * index));
+    return game::roles::SettlerTables::Instance().entries[index].sectorGoal;
 }
 
 /* posts an entity event (the event record of the original: vtable 0x5C2524, then the event, the type 0 and the three data words) */

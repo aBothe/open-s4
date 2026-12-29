@@ -2,6 +2,7 @@
    The thunk S4R_ObjectStoreWordAtAnchor is declared in game/objects/ObjectBase.hpp, which dllmain.cpp includes. */
 #include "game/objects/ObjectBase.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/roles/SettlerTables.hpp"
 
 namespace game {
 namespace objects {
@@ -15,7 +16,7 @@ uint16_t ObjectStoreWordAtAnchor(game::simulation::ObjectBase *obj)
 {
     const uint32_t race = static_cast<uint32_t>(obj->Race());
     const uint32_t recordIndex = 11u * (static_cast<uint32_t>(obj->type) + 70u * race);
-    const uint32_t recordAddress = reinterpret_cast<const uint32_t *>(0x0072E154u)[recordIndex];
+    const uint32_t recordAddress = game::roles::SettlerTables::Instance().entries[recordIndex / 11u].recordAddress;
     const int32_t offset = static_cast<int8_t>(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(recordAddress))[0x0D]);
 
     const int32_t x = obj->pos.X();

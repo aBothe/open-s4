@@ -71,6 +71,7 @@
 #include "game/simulation/CLogic.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/roles/SettlerTables.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::ClassValue;
@@ -200,7 +201,7 @@ namespace {
 inline const int8_t &NeighbourOffsetDx(uint32_t index) { return *reinterpret_cast<const int8_t *>(0x0066E6ECu + 4u * index); }
 inline const int8_t &NeighbourOffsetDy(uint32_t index) { return *reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * index); }
 /* the goal byte of a goal index (44 bytes per entry, the byte at +3) in the goal table at 0x72E148 */
-inline const uint8_t &GoalTableByte(uint32_t goalIndex) { return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E14Bu + 44u * goalIndex)); }
+inline const uint8_t &GoalTableByte(uint32_t goalIndex) { return game::roles::SettlerTables::Instance().entries[goalIndex].towerGoal; }
 /* the dword global at 0x731E30 that the neighbour case adds the goal byte to (its name is not known) */
 /* the dword at 0x731E30 added to the settler's goal byte to form byte2F (its meaning is not known) */
 inline const uint32_t &GoalIndexBase() { return reinterpret_cast<const uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::LOGIC_TowerStoneThrowerExtraDmg)); }

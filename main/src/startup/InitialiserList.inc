@@ -1198,8 +1198,8 @@ static void RunStaticInitialisers()
     startup::CallThis(S4R_CSettlers_Construct, reinterpret_cast<uintptr_t>(&game::simulation::CSettlers::s_instance));
     msvc6::AtExit(Destroy_004548F0);
     S4R_StoreRangeConstants_454900();
-    GAME_VAR(uint32_t, 0x0072E144u) = 0xC000u;
-    startup::CallStandard(S4R_EhVectorConstructorIterator, 0x0072E148u, 44, 350, 0x004549C0u, 0x004549F0u);
+    GAME_VAR(uint32_t, reinterpret_cast<uintptr_t>(&game::roles::SettlerTables::Instance().sabotageChance)) = 0xC000u;
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::roles::SettlerTables::Instance().entries), 44, 350, 0x004549C0u, 0x004549F0u);
     msvc6::AtExit(S4R_PairedBufferRecord_DestroyArrayAtExit);
     startup::ConstructImported<0x00731D91u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00731D90u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ

@@ -4,6 +4,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/roles/SettlerTables.hpp"
 
 namespace game {
 namespace objects {
@@ -23,7 +24,7 @@ bool WalkNeighbourCallbacks(game::simulation::ObjectBase *target, game::simulati
     const uint32_t race = static_cast<uint32_t>(source->Race());
     const uint32_t recordIndex = 11u * (static_cast<uint32_t>(source->type) + 70u * race);
     const uint8_t *const record = reinterpret_cast<const uint8_t *>(
-        static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0072E154u)[recordIndex]));
+        static_cast<uintptr_t>(game::roles::SettlerTables::Instance().entries[recordIndex / 11u].recordAddress));
     const uint8_t *const entry = record + 8 * index;
     const NeighbourCallback callback = *reinterpret_cast<const NeighbourCallback *>(entry);
     const int32_t offsetX = static_cast<int8_t>(entry[0x05]);
