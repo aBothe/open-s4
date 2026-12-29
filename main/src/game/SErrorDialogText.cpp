@@ -14,6 +14,6 @@ void CC_CDECL S4R_SErrorDialogText_Release(void)
  * listing stores the top byte of the saved ecx as the allocator byte; it is written as the empty allocator (0). */
 void CC_CDECL S4R_SErrorDialogText_Init(void)
 {
-    msvc6::InitMsvcStringFromLiteral(*game::SErrorDialogText::Text(), reinterpret_cast<const char *>(0x006829C4u));
+    msvc6::InitMsvcStringFromLiteral(*game::SErrorDialogText::Text(), "");
     S4R_NO_TAIL_JUMP();
 }

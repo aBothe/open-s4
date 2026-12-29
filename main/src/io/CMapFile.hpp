@@ -107,10 +107,10 @@ namespace io {
 class CMapFile {
 public:
     /* the shared nil nodes of the two trees and their reference counts (VC6 _Tree): 0x6829C0 / 0x6829B8 and 0x6829BC / 0x6829B4 */
-    static io::MapNode *&Nil1() { return GAME_VAR(io::MapNode *, 0x006829C0u); }
-    static int &NilCount1() { return GAME_VAR(int, 0x006829BCu); }
-    static io::MapNode *&Nil2() { return GAME_VAR(io::MapNode *, 0x006829B8u); }
-    static int &NilCount2() { return GAME_VAR(int, 0x006829B4u); }
+    static io::MapNode *&Nil1() { static io::MapNode *value; return value; }
+    static int &NilCount1() { static int value; return value; }
+    static io::MapNode *&Nil2() { static io::MapNode *value; return value; }
+    static int &NilCount2() { static int value; return value; }
     const void *vptr;          /* +0x00 */
     uint8_t     closed;        /* +0x04: cleared by Close */
     uint8_t     isOpen;        /* +0x05: set by Open, cleared by Close */

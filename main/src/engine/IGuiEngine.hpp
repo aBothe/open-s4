@@ -25,7 +25,7 @@ public:
     /* g_pGuiEngine (0xA32A0C): the pointer variable of the GUI engine object (reference: the game assigns it) */
     static IGuiEngine * &Current() { static IGuiEngine *value{}; return value; } /* 0xA32A0C */
     /* the empty text "" of the game's data (0x6829C4): the text of controls without text, and a null-like string argument */
-    static const char *EmptyText() { return reinterpret_cast<const char *>(0x006829C4u); }
+    static const char *EmptyText() { return ""; }
     /* 0x4D70A0 and 0x4DF110 (stdcall, one argument: the GUI set; ret 4; returns al): creates the global engine (Current()) with the
      * dialog procedure `proc` and resizes it to the main window; false when the engine exists already or the version is wrong. */
     static bool CreateCurrent(void *guiSet, GuiDialogProc proc);

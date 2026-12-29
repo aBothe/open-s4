@@ -24,7 +24,7 @@ namespace {
 /* the empty text "" of the game's data (0x6829C4) */
 const char *EmptyText()
 {
-    return reinterpret_cast<const char *>(0x006829C4u);
+    return "";
 }
 
 /* the fields of a std::string the stub writes directly, without _Tidy; the allocator byte has no value */

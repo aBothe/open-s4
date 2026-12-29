@@ -27,7 +27,7 @@ const void *const kBaseVtable = reinterpret_cast<const void *>(0x00604518u);
 /* the class vtable, stored once the sentinels and the message are set */
 const void *const kCSimpleNetVtable = reinterpret_cast<const void *>(0x006044ACu);
 /* the text the message starts from: the zero-filled tail of .data, see CSimpleNet.hpp (read at run time, not assumed empty) */
-const char *const kLiteralText = reinterpret_cast<const char *>(0x006829C4u);
+const char *const kLiteralText = "";
 /* the sizes of the nodes of the two list sentinels: the address list's node, and the resend list's node (a SendBlock and its links) */
 constexpr uint32_t kAddressListSentinelBytes = 0xAC;
 constexpr uint32_t kResendListSentinelBytes = 0x81C;

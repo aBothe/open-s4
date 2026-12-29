@@ -24,9 +24,9 @@ struct AnimalKind {
     uint8_t  pad25[3];
 
     /* the kind table at 0x68C9A0 (the kinds 0 to 17, see FindKind) */
-    static AnimalKind *Kinds() { return reinterpret_cast<AnimalKind *>(0x0068C9A0u); }
+    static AnimalKind *Kinds() { static AnimalKind kinds[18]; return kinds; }
     /* the effect table at 0x68CC78 (the effects 0 to 7, see FindEffect) */
-    static AnimalKind *Effects() { return reinterpret_cast<AnimalKind *>(0x0068CC78u); }
+    static AnimalKind *Effects() { static AnimalKind effects[8]; return effects; }
 };
 
 static_assert(sizeof(AnimalKind) == 0x28, "kind entry size");

@@ -157,7 +157,7 @@ CStateGame *CStateGame::Construct(int)
 
         BBSupportTracePrintF(1, "GameInfo:");
         BBSupportTracePrintF(1, "--------------------------------------------------");
-        BBSupportTracePrintF(1, reinterpret_cast<const char *>(0x006829C4u)); /* a text buffer used as the format */
+        BBSupportTracePrintF(1, ""); /* a text buffer used as the format */
         BBSupportTracePrintF(1, "MapName:        %s", ::game::CGameSettings::Current()->m_mapFile.CStr());
         {
             msvc6::MsvcString name;

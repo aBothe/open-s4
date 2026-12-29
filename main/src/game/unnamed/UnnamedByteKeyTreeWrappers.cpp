@@ -5,6 +5,8 @@
  * argument (byte 2 of the temporary) and its value the byte at its first (byte 3); a node whose key exists is freed again.
  * The temporary is the entry ecx itself (push ecx), so the key and value are bytes 2 and 3 of the ecx on entry. The entry ecx is
  * the thunk's only argument here (thiscall, no stack argument: the register is taken as `this` by the hook). */
+#include "game/persistence/CLoadedObjectMap.hpp"
+#include "game/persistence/CPersistenceRegistry.hpp"
 #include "s4.h"
 #include "game/unnamed/UnnamedByteKeyTreeWrappers.hpp"
 
@@ -13,9 +15,7 @@ namespace {
 using ByteKeyTreeInsertFn = void *(CC_THISCALL *)(void *tree, const uint8_t *firstByte, const uint8_t *secondByte);
 
 const uintptr_t kInsertFunction408E60 = 0x00408E60u;
-const uintptr_t kTreeRegistry6829E0 = 0x006829E0u;
 const uintptr_t kInsertFunction40C560 = 0x0040C560u;
-const uintptr_t kTreeLoadedObjects682A08 = 0x00682A08u;
 
 /* the four bytes of the original's `push ecx` temporary, little-endian: byte 0 is the low byte of the entry ecx */
 struct EntryEcxBytes {
@@ -36,14 +36,14 @@ void *InsertEntryEcxBytes(uintptr_t insertFunction, uintptr_t tree, uintptr_t en
 
 void *CC_THISCALL S4R_ByteKeyTreeInsert408610(uintptr_t entryEcx)
 {
-    void *const tree = InsertEntryEcxBytes(kInsertFunction408E60, kTreeRegistry6829E0, entryEcx);
+    void *const tree = InsertEntryEcxBytes(kInsertFunction408E60, reinterpret_cast<uintptr_t>(&game::persistence::PersistenceRegistry()), entryEcx);
     S4R_NO_TAIL_JUMP();
     return tree;
 }
 
 void *CC_THISCALL S4R_ByteKeyTreeInsert40BF60(uintptr_t entryEcx)
 {
-    void *const tree = InsertEntryEcxBytes(kInsertFunction40C560, kTreeLoadedObjects682A08, entryEcx);
+    void *const tree = InsertEntryEcxBytes(kInsertFunction40C560, reinterpret_cast<uintptr_t>(&game::persistence::CLoadedObjectMap::Tree()), entryEcx);
     S4R_NO_TAIL_JUMP();
     return tree;
 }

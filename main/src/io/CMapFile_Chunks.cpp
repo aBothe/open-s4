@@ -32,7 +32,7 @@ void CMapFile::WriteChunk(unsigned id, unsigned a, unsigned size, const void *da
 {
     if (!data) {
         size = 0;
-        data = (const void *)0x006829C4u; /* the original's empty string */
+        data = (const void *)""; /* the original's empty string */
     }
     uint8_t *buf;
     unsigned packedLen;

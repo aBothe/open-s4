@@ -55,7 +55,7 @@ constexpr int32_t kDefaultChance = 100;
 /* the C string at 0x006829C4: zeros in the file image, filled (or left empty) by the game at run time */
 const char *RunTimeName()
 {
-    return reinterpret_cast<const char *>(0x006829C4u);
+    return "";
 }
 
 /* the C library's atoi, through the import slot 0x5C176C (cdecl) */

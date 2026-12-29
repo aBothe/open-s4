@@ -1039,7 +1039,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x00682A2Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x00682A31u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00682A30u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CDecoObjects_Construct, 0x00682A38u);
+    startup::CallThis(S4R_CDecoObjects_Construct, reinterpret_cast<uintptr_t>(&game::simulation::CDecoObjects::Instance()));
     msvc6::AtExit(Destroy_0040DF70);
     startup::ConstructImported<0x0068C97Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x0068C97Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ

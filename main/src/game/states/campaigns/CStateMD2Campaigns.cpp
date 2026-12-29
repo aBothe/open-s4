@@ -37,7 +37,6 @@ using ::game::states::addons::CStateMD2Campaigns;
 #define MD2C_CTRL_LEVEL1        0x721
 #define MD2C_CTRL_BACK          0x722
 #define MD2C_CLICK_COUNT        23
-#define MD2C_TEXT_EMPTY_ID      0x6829C4u /* the empty tooltip text (the original's constant string) */
 
 /* the events (CEvn_Event type) of the buttons and of the campaign states */
 #define MD2C_EV_CAMPAIGN_14     0x232D   /* controls 0x72D..0x731 (wParam = mission): push campaign 0x14 */

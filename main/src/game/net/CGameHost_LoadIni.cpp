@@ -87,7 +87,7 @@ const char *TextOrEmpty(const char *text)
     if (text != nullptr)
         return text;
     const char *nullStr = static_cast<const char *>(IAT_PTR(0x005C1478u));
-    return nullStr != nullptr ? nullStr : Text(0x006829C4u);
+    return nullStr != nullptr ? nullStr : "";
 }
 
 /* releases a wide string when the scope ends: the listing's gameNameText ([ebp-0x30]) is released at every exit of the function */

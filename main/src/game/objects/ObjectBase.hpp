@@ -62,7 +62,7 @@ public:
     /* the class's vtable in the binary */
     static void *Vtable() { return reinterpret_cast<void *>(0x005CBEE0u); }
     /* the global that slot 0 (StampValue) returns */
-    static int &Stamp() { return *reinterpret_cast<int *>(0x006829F0u); }
+    static int &Stamp() { static int stamp; return stamp; } /* 0x6829F0 */
     /* the attacker of the damage that is being dealt: NotifyWithValue (slot 7) sets it around SubHealth (slot 8), which gives it
        to CMapObjectMgr::Kill; 0 otherwise */
     static int &Attacker() { return *reinterpret_cast<int *>(0x00732F68u); }

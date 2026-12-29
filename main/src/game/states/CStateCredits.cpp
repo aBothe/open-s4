@@ -337,11 +337,11 @@ bool CC_CDECL game::states::menus::CStateCredits::DialogProc1(int event, int, in
         S4R_GuiSound((param & 0x10000) != 0 ? 1 : 0);
         break;
     case 8:
-        engine::IGuiEngine::Current()->SetTooltip(reinterpret_cast<const char *>(0x006829C4u));
+        engine::IGuiEngine::Current()->SetTooltip("");
         break;
     case 9:
         if (param == -1)
-            engine::IGuiEngine::Current()->SetTooltipExt(reinterpret_cast<const char *>(0x006829C4u));
+            engine::IGuiEngine::Current()->SetTooltipExt("");
         else
             engine::IGuiEngine::Current()->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
         break;

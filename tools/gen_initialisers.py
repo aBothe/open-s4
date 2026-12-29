@@ -507,6 +507,7 @@ MOVED[0x68CFB0] = "reinterpret_cast<uintptr_t>(&game::buildings::BuildingInfoMem
 MOVED[0xA0AD58] = "reinterpret_cast<uintptr_t>(&game::states::menus::CStateCredits::UnusedString())"
 MOVED[0xA0AD78] = "reinterpret_cast<uintptr_t>(game::states::menus::StatDetailEntry::Table())"
 MOVED[0xA0BB90] = "reinterpret_cast<uintptr_t>(&game::CLineList::Shared())"
+MOVED[0x682A38] = "reinterpret_cast<uintptr_t>(&game::simulation::CDecoObjects::Instance())"
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

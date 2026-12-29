@@ -17,7 +17,7 @@ void CAIEvaluationTable::TraceAllTotals() const
 {
     const int32_t highestPlayer = game::PlayerTeams::HighestPlayer();
     for (int32_t player = 1; player <= highestPlayer; ++player) {
-        S4R_AILog(reinterpret_cast<const char *>(0x006829C4u));
+        S4R_AILog("");
         S4R_AILog("Player %i evaluation...", player);
         entries[player].TraceTotals();
     }

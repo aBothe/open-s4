@@ -76,7 +76,7 @@ struct RegistryMap {
     };
     using Value = RegistryEntry;
 
-    static Node *Nil() { return GAME_VAR(Node *, 0x006829F8u); }
+    static Node *Nil() { return reinterpret_cast<Node *>(game::persistence::PersistenceRegistryNil()); }
     static int &Color(Node *node) { return node->color; }
     static bool Less(const Value &value, const Node *node) { return value.classId < node->classId; }
     static void Construct(Node *node, const Value &value)

@@ -70,7 +70,7 @@ constexpr int32_t kControlPreviewOwner = 0x7E6;
 
 /* the flag bytes and the objects of the original that this procedure reads and writes */
 const wchar_t *NamePrefix() { return reinterpret_cast<const wchar_t *>(0x00661540u); } /* the wide text the start puts before the name */
-const char *TooltipWithoutText() { return reinterpret_cast<const char *>(0x006829C4u); } /* the tooltip of text id -1 */
+const char *TooltipWithoutText() { return ""; } /* the tooltip of text id -1 */
 
 int32_t CurrentDialog() { return ::game::states::menus::CStateMainMenu::CurrentDialog(); }
 engine::IGuiEngine *Gui() { return engine::IGuiEngine::Current(); }
