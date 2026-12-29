@@ -22,16 +22,13 @@ namespace movement {
 namespace {
 
 /* the unnamed table of 0x5280 dwords, zeroed by Initialize (ends where the type table 0x9B8B90 starts) */
-const uintptr_t kUnnamedTable = 0x009A4190u;
 /* the count of dwords in that table */
 constexpr uint32_t kUnnamedTableCount = 0x5280u;
 /* the type table of 0x46 dwords, indexed by the word at +0x0C (WalkTables::TypeValueB, 0x9B8B90) */
 constexpr uint32_t kTypeValueBCount = 0x46u;
 /* the id table of 0x10000 dwords (0x9B8CAC), -1 when an id is not registered */
-const uintptr_t kIdTable = 0x009B8CACu;
 constexpr uint32_t kIdTableCount = 0x10000u;
 /* the type table of 6 dwords (0x9A4174) */
-const uintptr_t kTypeValueATable = 0x009A4174u;
 constexpr uint32_t kTypeValueACount = 6u;
 /* the pair lists: records of (key, value) dwords; a negative key ends the list */
 const uintptr_t kPairListB = 0x005F95D0u;
@@ -66,7 +63,7 @@ void WalkTables::Initialize()
 {
     ReleaseCellReset();
 
-    int32_t *const unnamed = DwordTable(kUnnamedTable);
+    int32_t *const unnamed = DwordTable(reinterpret_cast<uintptr_t>(WalkTablesMemory::Instance().cellRows));
     for (uint32_t i = 0; i < kUnnamedTableCount; ++i)
         unnamed[i] = 0;
 
@@ -74,11 +71,11 @@ void WalkTables::Initialize()
     for (uint32_t i = 0; i < kTypeValueBCount; ++i)
         typeB[i] = 0;
 
-    int32_t *const ids = DwordTable(kIdTable);
+    int32_t *const ids = DwordTable(reinterpret_cast<uintptr_t>(WalkTablesMemory::Instance().idPositions));
     for (uint32_t i = 0; i < kIdTableCount; ++i)
         ids[i] = -1;
 
-    int32_t *const typeA = DwordTable(kTypeValueATable);
+    int32_t *const typeA = DwordTable(reinterpret_cast<uintptr_t>(WalkTablesMemory::Instance().typeValueA));
     for (uint32_t i = 0; i < kTypeValueACount; ++i)
         typeA[i] = 0;
 

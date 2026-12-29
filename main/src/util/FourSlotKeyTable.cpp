@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "util/FourSlotKeyTable.hpp"
+#include "game/movement/ship/ShipBucketTable.hpp"
 
 namespace util {
 
@@ -14,7 +15,7 @@ bool FourSlotKeyTable::Contains(int32_t key)
     const uint32_t lowPart = static_cast<uint32_t>((key >> 4) & 0xFFF);
     const int32_t highPart = key >> 20;
     const uint32_t bucketIndex = lowPart + (static_cast<uint32_t>(highPart) << 6);
-    const uintptr_t bucketAddress = kTableAddress + (static_cast<uintptr_t>(bucketIndex) << 4);
+    const uintptr_t bucketAddress = reinterpret_cast<uintptr_t>(game::movement::ship::ShipBucketTable::Instance().buckets) + (static_cast<uintptr_t>(bucketIndex) << 4);
 
     for (uintptr_t slotIndex = 0; slotIndex < 4; ++slotIndex) {
         const int32_t slotKey = *reinterpret_cast<const int32_t *>(bucketAddress + slotIndex * 4);

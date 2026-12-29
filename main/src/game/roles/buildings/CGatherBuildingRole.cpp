@@ -4,6 +4,7 @@
    0x430630 (slot 7, the type setter with the 0x72E154 kind table).
    Also rebuilt: slot 3 (0x4307F0, the step: the state machine, see Step), slot 5 (0x430A20), slot 6 (0x4306A0) and slot 22
    (0x430AA0). Not rebuilt yet (original code): the stream constructor (0x430540). */
+#include "game/movement/WalkTablesMemory.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/roles/buildings/BuildingFootprintTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
@@ -75,7 +76,7 @@ int32_t CGatherBuildingRole::FindNearest(int x, int y, int32_t radius, bool chec
     for (uint32_t i = 0; i < list.count; ++i) {
         const game::map::BlockCell &block = list.cells[i];
         const uint32_t blockIndex = static_cast<uint32_t>((block.y << 6) + block.x);
-        uint16_t id = *reinterpret_cast<const uint16_t *>(0x009A469Cu + 20u * blockIndex);
+        uint16_t id = *reinterpret_cast<const uint16_t *>(::game::movement::WalkTablesMemory::Instance().FirstCell() + 0xC + 20u * blockIndex);
         while (id != 0) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
             const int32_t pos = static_cast<int32_t>(obj->pos);

@@ -1,5 +1,6 @@
 /* game/map/BlockObjectCursor.cpp - see BlockObjectCursor.hpp. Originals: Initialise 0x51C550 (thiscall, five stack arguments, ret
    0x14, returns this) and Next 0x51C5D0 (thiscall, no arguments, ret 0, returns al). */
+#include "game/movement/WalkTablesMemory.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
@@ -21,7 +22,6 @@ constexpr uintptr_t kObjectKindOffset = 0x20;      /* byte: the kind in the high
 constexpr uintptr_t kObjectNextIdOffset = 0x1E;    /* word: the next object of the block chain */
 
 /* the block table at 0x820324: nine words per block (indexed 9 * block + team) and the head ids at 0x9A4690, 20 bytes per block */
-const uintptr_t kBlockHeadAddress = 0x009A4690u;
 constexpr uint32_t kBlockTeamCountsPerBlock = 9;
 constexpr int32_t kMinimumTeamCountDifference = 0x10;
 
@@ -108,7 +108,7 @@ bool BlockObjectCursor::Next()
             objectId = 0;
             continue;
         }
-        objectId = ReadWord(reinterpret_cast<const uint8_t *>(kBlockHeadAddress), 20u * blockIndex);
+        objectId = ReadWord(reinterpret_cast<const uint8_t *>(reinterpret_cast<uintptr_t>(::game::movement::WalkTablesMemory::Instance().FirstCell())), 20u * blockIndex);
     }
 }
 

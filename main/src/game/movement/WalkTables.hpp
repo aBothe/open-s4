@@ -3,6 +3,7 @@
 #ifndef S4R_WALKTABLES_HPP
 #define S4R_WALKTABLES_HPP
 
+#include "game/movement/WalkTablesMemory.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/map/LandscapeState.hpp"
 #include "msvc6.h"
@@ -38,16 +39,16 @@ struct WalkTables {
     static int &CellLimit() { return ::game::map::LandscapeState::Instance().cellCount; }
 
     /* 0x9A4174 (ints): by word at +0x0C, for flags with bit 2 or 6 */
-    static const int *TypeValueA() { return reinterpret_cast<const int *>(0x009A4174u); }
+    static const int *TypeValueA() { return WalkTablesMemory::Instance().typeValueA; }
 
     /* 0x9B8B90 (ints): by word at +0x0C, for flags with bit 0 */
-    static int *TypeValueB() { return reinterpret_cast<int *>(0x009B8B90u); }
+    static int *TypeValueB() { return WalkTablesMemory::Instance().typeValueB; }
 
     /* 0x9B8CAC: by id, the position; the dword -1 (x and y 0xFFFF) when not registered */
-    static game::map::MapPosition *IdPositions() { return reinterpret_cast<game::map::MapPosition *>(0x009B8CACu); }
+    static game::map::MapPosition *IdPositions() { return reinterpret_cast<game::map::MapPosition *>(WalkTablesMemory::Instance().idPositions); }
 
     /* 0x9A4690: the cell lists, per cell and group a head id and a count (5 entries per cell) */
-    static WalkCellList *CellLists() { return reinterpret_cast<WalkCellList *>(0x009A4690u); }
+    static WalkCellList *CellLists() { return reinterpret_cast<WalkCellList *>(WalkTablesMemory::Instance().FirstCell()); }
 
     /* 0x820324 (shorts): nine shorts per cell */
     static int16_t *CellShorts() { return CWalkingCells::Table(); }

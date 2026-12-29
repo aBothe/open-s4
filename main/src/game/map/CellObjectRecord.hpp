@@ -7,13 +7,14 @@
 #ifndef S4R_GAME_MAP_CELLOBJECTRECORD_HPP
 #define S4R_GAME_MAP_CELLOBJECTRECORD_HPP
 
+#include "game/movement/WalkTablesMemory.hpp"
 #include "msvc6.h"
 
 namespace game::map {
 
 struct CellObjectRecord {
     /* the table at 0x9A4698: the entry of one cell (20 bytes; the cell index times 20) */
-    static CellObjectRecord &At(uint32_t index) { return reinterpret_cast<CellObjectRecord *>(0x009A4698u)[index]; }
+    static CellObjectRecord &At(uint32_t index) { return reinterpret_cast<CellObjectRecord *>(::game::movement::WalkTablesMemory::Instance().FirstCell() + 8)[index]; }
 
     uint16_t firstObjectId;   /* +0x00: the first object id of the cell's chain; 0 when none */
     uint8_t  pad02[4];        /* +0x02 */

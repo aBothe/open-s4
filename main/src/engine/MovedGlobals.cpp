@@ -285,6 +285,8 @@ static const struct {
     {0x007B45A4u, 0x2000u, "problem description"},
     {0x007B93F4u, 0x4u, "map check object"},
     {0x00A32B74u, 0x8u, "section key map nil"},
+    {0x009A4174u, 0x54B38u, "walk tables"},
+    {0x009F8CB4u, 0x10800u, "ship buckets"},
     {0x007B872Eu, 0x1u, "menu state statics"},
     {0x007B8730u, 0x8u, "menu state statics"},
     {0x007B873Au, 0x1u, "menu state statics"},

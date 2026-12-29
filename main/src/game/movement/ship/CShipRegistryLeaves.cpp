@@ -26,6 +26,12 @@ static uint32_t BucketOffset(game::map::MapPosition p)
     return b << 4;
 }
 
+/* the start of the bucket table, for the byte offsets from it that the original uses (0x9F8CB4) */
+static uint32_t ShipTableAddress()
+{
+    return (uint32_t)reinterpret_cast<uintptr_t>(&ShipBucketTable::Instance());
+}
+
 static uint32_t &Dword(uint32_t addr)
 {
     return *(uint32_t *)(uintptr_t)addr;
@@ -44,13 +50,13 @@ uint32_t *CShipRegistryLeaves::FindFreeSlot(game::map::MapPosition pos)
     }
     if (bucket.slots[3] != 0)                         /* the bucket's overflow slot is taken */
         return nullptr;
-    if (Dword(0x009F8CC0u + off) != 0)                 /* table B: the overflow of this bucket */
+    if (Dword(ShipTableAddress() + 0xCu + off) != 0)                 /* table B: the overflow of this bucket */
         return nullptr;
-    if (Dword(0x009F94C0u + off) != 0)                 /* table C: the overflow of this bucket */
+    if (Dword(ShipTableAddress() + 0x80Cu + off) != 0)                 /* table C: the overflow of this bucket */
         return nullptr;
     uint32_t col = pos.x >> 4;
     if ((int32_t)col > 0) {
-        if (Dword(0x009F8CB0u + off) != 0)             /* table B: the overflow of the bucket before */
+        if (Dword(ShipTableAddress() - 0x4u + off) != 0)             /* table B: the overflow of the bucket before */
             return nullptr;
         if (TableA()[index - 1].slots[3] != 0)        /* table A: the overflow of the bucket before */
             return nullptr;
@@ -58,7 +64,7 @@ uint32_t *CShipRegistryLeaves::FindFreeSlot(game::map::MapPosition pos)
     if ((int32_t)col < 0x3F) {
         if (TableA()[index + 1].slots[3] != 0)        /* table A: the overflow of the bucket after */
             return nullptr;
-        if (Dword(0x009F94D0u + off) != 0)             /* table C: the overflow of the bucket after */
+        if (Dword(ShipTableAddress() + 0x81Cu + off) != 0)             /* table C: the overflow of the bucket after */
             return nullptr;
     }
     return &bucket.slots[3];
@@ -187,12 +193,12 @@ int CShipRegistryLeaves::CollectAround(uint32_t *list, uint32_t p)
     const uint32_t index = (row << 6) + col;
     const uint32_t off = index << 4;
     CollectFromBucket(list, TableA()[index].slots, p);    /* table A, the bucket */
-    CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F8CB4u + off), p);        /* table B, the bucket */
-    CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F94B4u + off), p);        /* table C, the bucket */
+    CollectFromBucket(list, reinterpret_cast<const uint32_t *>(ShipTableAddress() + 0x0u + off), p);        /* table B, the bucket */
+    CollectFromBucket(list, reinterpret_cast<const uint32_t *>(ShipTableAddress() + 0x800u + off), p);        /* table C, the bucket */
     if ((int32_t)col > 0) {
         CollectFromBucket(list, TableA()[index - 1].slots, p);    /* table A, the previous bucket */
-        CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F8CA4u + off), p);    /* table B, the previous bucket */
-        CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F94A4u + off), p);    /* table C, the previous bucket */
+        CollectFromBucket(list, reinterpret_cast<const uint32_t *>(ShipTableAddress() - 0x10u + off), p);    /* table B, the previous bucket */
+        CollectFromBucket(list, reinterpret_cast<const uint32_t *>(ShipTableAddress() + 0x7F0u + off), p);    /* table C, the previous bucket */
     }
     if (col < 0x3F) {
         CollectNear(list, col + 1, row, p);

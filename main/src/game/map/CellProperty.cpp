@@ -2,6 +2,7 @@
  * CellProperty.cpp - the cell property getters of the table at 0x665500 (see CellProperty.hpp). Each getter reads the map
  * globals through Landscape and TileRecord. No EH frame in any of them.
  */
+#include "game/movement/WalkTablesMemory.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/map/CTilingState.hpp"
 #include "game/animals/CAnimalManager.hpp"
@@ -111,7 +112,7 @@ static_assert(offsetof(SecondaryPropertyRow, value) == 0x04, "SecondaryPropertyR
 PropertyRow *PropertyRows() { return reinterpret_cast<PropertyRow *>(0x00665500u); }
 SecondaryPropertyRow *SecondaryPropertyRows() { return reinterpret_cast<SecondaryPropertyRow *>(0x006657D0u); }
 /* the 4-byte entries of the table at 0x9A4692, indexed by a byte distance of 4 * index (the original's form) */
-const uint16_t &WarMapEntityWordAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(0x009A4692u + index * 4u); }
+const uint16_t &WarMapEntityWordAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(::game::movement::WalkTablesMemory::Instance().FirstCell() + 2 + index * 4u); }
 
 /* _strnicmp of the game's C runtime import (the slot at 0x5C1614, cdecl) */
 int StrNiCmp(const char *a, const char *b, size_t count)
