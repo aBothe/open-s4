@@ -13,7 +13,6 @@ namespace {
 
 /* the section argument of the base constructor (the string at 0x628DAC) and the vptr the constructor stores (0x5F6F4C) */
 const char *const kSectionAddress = "AI";
-const uintptr_t kVtableAddress = 0x005F6F4Cu;
 /* the value of an argument that is not given */
 constexpr int32_t kNotGiven = static_cast<int32_t>(0x80000000u);
 
@@ -42,15 +41,7 @@ CAIConfigIntEx *CAIConfigIntEx::Construct(const char *key, int32_t value, int32_
     if (third == kNotGiven)
         third = value;
 
-    /* the CConfigVar base constructor registers the variable (section, key, 2, 3); the object is its own base part */
-    S4R_ConfigVarBase_ctor(reinterpret_cast<::config::CConfigVar *>(this), reinterpret_cast<const char *>(kSectionAddress), key, 2, 3);
-
-    m_key = key;
-    m_value = value;
-    m_third = third;
-    m_fourth = fourth;
-    m_vptr = reinterpret_cast<const void *>(kVtableAddress);
-    return this;
+    return ::new (this) CAIConfigIntEx(reinterpret_cast<const char *>(kSectionAddress), key, value, third, fourth);
 }
 
 } /* namespace game::ai::config */

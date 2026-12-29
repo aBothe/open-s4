@@ -12,23 +12,20 @@
 #include "config/CConfigVar.hpp"
 
 namespace config {
-class CConfigVarString : public CConfigVar { /* vtable 0x604E5C (no RTTI); the object holds a std::string at +8 */
+class CConfigVarString final : public CConfigVar { /* no RTTI; the object holds a std::string at +8 */
 public:
-    /* 0x599B40 (thiscall, no argument, plain ret): the destructor body of this class. Stores this vtable, releases the string
-     * at +8, clears its pointer, length and capacity, then stores the CConfigVar vtable (0x5C5A40). */
-    void DestructBody();
-    /* 0x599B20 (slot 9 of the vtable, thiscall, ret 4): the scalar deleting destructor. Runs DestructBody, then deletes the
-     * object when flags bit 0 is set (test byte [esp+8], 1). Returns this. */
-    CConfigVarString *DeletingDestructor(uint32_t flags);
+    /* writes no field: the caller fills the object */
+    CConfigVarString() : CConfigVar(KeepFields{}) {}
+    /* 0x599B40 (the body) and 0x599B20 (slot 9): releases the string */
+    ~CConfigVarString() override;
+    /* 0x5997F0 (slot 2; ret 4; returns out): out = a copy of the text */
+    msvc6::MsvcString *StringValue(msvc6::MsvcString *out) override;
+    /* 0x5999E0 (slot 5; ret 4): the text = *src */
+    void SetString(const msvc6::MsvcString *src) override;
+    /* 0x599930 (slot 6; ret 4): the text = text (a C string) */
+    void SetText(const char *text) override;
 
     msvc6::MsvcString m_text; /* +8: the std::string, released by the destructor */
-
-    /* 0x5997F0 (virtual slot 2 of 0x604E5C; thiscall, one stack argument: out; ret 4; returns out): out = a copy of the text */
-    msvc6::MsvcString *Value(msvc6::MsvcString *out);
-    /* 0x5999E0 (virtual slot 5; thiscall, one stack argument: the source; ret 4): the text = *src */
-    void SetString(const msvc6::MsvcString *src);
-    /* 0x599930 (virtual slot 6; thiscall, one stack argument: the text; ret 4): the text = text (a C string) */
-    void SetText(const char *text);
 };
 }
 

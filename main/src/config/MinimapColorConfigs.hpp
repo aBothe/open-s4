@@ -14,17 +14,17 @@ namespace config {
 class MinimapColorConfigs {
 public:
     /* 0x4F08E0 (cdecl, no argument, plain ret; returns eax): global 0x7D14F0, section "MINIMAP_COLORS", key "R" (0x65D5A0) */
-    static TStaticConfigIntArray *InitRed();
+    static TStaticConfigIntArray<4> *InitRed();
     /* 0x4F09B0 (cdecl, no argument, plain ret; returns eax): global 0x7D14D8, section "MINIMAP_COLORS", key "G" (0x65D604) */
-    static TStaticConfigIntArray *InitGreen();
+    static TStaticConfigIntArray<4> *InitGreen();
     /* 0x4F0A10 (cdecl, no argument, plain ret; returns eax): global 0x7D14C0, section "MINIMAP_COLORS", key "B" (0x65D608) */
-    static TStaticConfigIntArray *InitBlue();
+    static TStaticConfigIntArray<4> *InitBlue();
 };
 }
 
 /* hook thunks of the initialisers above (file scope; cdecl, no argument, plain ret) */
-config::TStaticConfigIntArray *CC_CDECL S4R_MinimapColorConfigs_InitRed(void);   /* 0x4F08E0 */
-config::TStaticConfigIntArray *CC_CDECL S4R_MinimapColorConfigs_InitGreen(void); /* 0x4F09B0 */
-config::TStaticConfigIntArray *CC_CDECL S4R_MinimapColorConfigs_InitBlue(void);  /* 0x4F0A10 */
+config::TStaticConfigIntArray<4> *CC_CDECL S4R_MinimapColorConfigs_InitRed(void);   /* 0x4F08E0 */
+config::TStaticConfigIntArray<4> *CC_CDECL S4R_MinimapColorConfigs_InitGreen(void); /* 0x4F09B0 */
+config::TStaticConfigIntArray<4> *CC_CDECL S4R_MinimapColorConfigs_InitBlue(void);  /* 0x4F0A10 */
 
 #endif

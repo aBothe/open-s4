@@ -13,8 +13,19 @@
 namespace config {
 
 /* No constructor: see CConfigVarInt.hpp. */
-class CConfigVarFloat : public CConfigVar {
+class CConfigVarFloat final : public CConfigVar {
 public:
+    /* writes no field */
+    CConfigVarFloat() : CConfigVar(KeepFields{}) {}
+    int32_t IntValue() override;                                         /* 0x599780 */
+    float FloatValue() override { return m_value; }                      /* 0x599790 */
+    int32_t SetFromFloat(float value) override;                          /* 0x5997B0 */
+    int32_t SetValue(int32_t value) override                             /* 0x5997A0 */
+    {
+        m_value = static_cast<float>(value);
+        return value;
+    }
+
     float m_value; /* +8: the float value (the same four bytes the slots 0x5997A0 and 0x5997B0 store) */
 };
 

@@ -16,16 +16,19 @@ using game::ai::config::CAIConfigIntEx;
 /* 0x5100A0 (slot 3) and 0x510090 (slot 4): lea eax, [ecx+8]; ret (no arguments, the address of the value) */
 int32_t *CC_THISCALL S4R_CAIConfigIntEx_ValueAddress(CAIConfigIntEx *self)
 {
-    return &self->m_value;
+    int32_t *const result = self->CAIConfigIntEx::ArrayAddress();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x50ED00 (slot 9): scalar deleting destructor. push esi; mov esi, ecx; call 0x50ED20 (the base body stores the vtable 0x5C5A40);
  * delete when the flags argument has bit 0 (test byte [esp+8], 1; call 0x5AFEF6); returns the object. ret 4. */
 CAIConfigIntEx *CC_THISCALL S4R_CAIConfigIntEx_DeletingDestructor(CAIConfigIntEx *self, int32_t flags)
 {
-    reinterpret_cast<config::CConfigVar *>(self)->DtorBody();
+    self->CAIConfigIntEx::~CAIConfigIntEx();
     if (flags & 1)
         operator delete(self);
+    S4R_NO_TAIL_JUMP();
     return self;
 }
 

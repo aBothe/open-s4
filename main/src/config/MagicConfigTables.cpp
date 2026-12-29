@@ -8,7 +8,7 @@ namespace config {
 
 namespace {
 
-typedef TStaticConfigIntArray &(*ArrayAccessor)();
+typedef TStaticConfigIntArray<8> &(*ArrayAccessor)();
 
 constexpr uint32_t kArrayCount = MagicConfigTables::ArrayTableCount * MagicConfigTables::kRaceCount;
 
@@ -34,9 +34,9 @@ constexpr ConfigVariable kValues[MagicConfigTables::ValueTableCount * MagicConfi
 
 }
 
-TStaticConfigIntArray *const *MagicConfigTables::ByRace(ArrayTable table)
+TStaticConfigIntArray<8> *const *MagicConfigTables::ByRace(ArrayTable table)
 {
-    static TStaticConfigIntArray *arrays[kArrayCount];
+    static TStaticConfigIntArray<8> *arrays[kArrayCount];
     for (uint32_t i = 0; i < kArrayCount; i++)
         arrays[i] = &kArrays[i]();
     return arrays + table * kRaceCount;

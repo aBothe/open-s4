@@ -60,9 +60,9 @@ const uint32_t kMilitaryShieldAddress = 0x00434860u;
 
 int32_t PriestSpellCast::CreatePresents()
 {
-    const config::TStaticConfigIntArray *chances = PresentChances()[race];
-    const config::TStaticConfigIntArray *goods = PresentGoods()[race];
-    const config::TStaticConfigIntArray *amounts = PresentAmounts()[race];
+    const config::TStaticConfigIntArray<8> *chances = PresentChances()[race];
+    const config::TStaticConfigIntArray<8> *goods = PresentGoods()[race];
+    const config::TStaticConfigIntArray<8> *amounts = PresentAmounts()[race];
     const game::map::Landscape land = game::map::Landscape::Get();
 
     int32_t created = 0;

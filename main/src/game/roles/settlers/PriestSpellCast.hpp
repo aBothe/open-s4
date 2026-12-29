@@ -13,7 +13,7 @@
 #include "game/map/Landscape.hpp"
 
 namespace config {
-class TStaticConfigIntArray;
+template <int N> class TStaticConfigIntArray;
 }
 
 namespace game {
@@ -126,7 +126,7 @@ private:
     }
 
     /* the int arrays of the section "MAGIC" by race (value i of an array is m_values[i]) */
-    typedef config::TStaticConfigIntArray *const *ConfigByRace;
+    typedef config::TStaticConfigIntArray<8> *const *ConfigByRace;
     static ConfigByRace PresentGoods() { return ::config::MagicConfigTables::ByRace(::config::MagicConfigTables::PresentGoods); }
     static ConfigByRace PresentChances() { return ::config::MagicConfigTables::ByRace(::config::MagicConfigTables::PresentChances); }
     static ConfigByRace PresentAmounts() { return ::config::MagicConfigTables::ByRace(::config::MagicConfigTables::PresentAmounts); }

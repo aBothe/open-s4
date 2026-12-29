@@ -42,10 +42,6 @@ namespace {
 
 /* the vtables of the variables built here (no RTTI records). The string variable is built with 0x604E84 and the class's vtable
  * is stored when its text is complete. The int array is built by CConfigVarArray::Construct (which stores its own vtable). */
-const uintptr_t kVtableInt = 0x00604E0Cu;
-const uintptr_t kVtableFloat = 0x00604E34u;
-const uintptr_t kVtableStringBuilding = 0x00604E84u;
-const uintptr_t kVtableString = 0x00604E5Cu;
 
 /* the kind (byte +5) of each variable; the count (byte +6) is 1 for the scalars */
 constexpr uint8_t kKindInt = 1;
@@ -109,14 +105,6 @@ ValueNode *InsertKeyNode(ConfigSection *section, const MsvcString *key)
     return node;
 }
 
-/* the 32-bit pattern of a float argument, as the slot stores it */
-int32_t FloatBits(float value)
-{
-    int32_t bits = 0;
-    __builtin_memcpy(&bits, &value, sizeof bits);
-    return bits;
-}
-
 } /* namespace */
 
 /* 0x595920 (thiscall, two stack arguments: the key (const std::string &) and the int; ret 8) */
@@ -126,13 +114,13 @@ void ConfigSection::StoreInt(const MsvcString *key, int32_t value)
     if (found != KeyMapHead(this) && found->element.value != 0) {
         CConfigVar *variable = ElementOf(found);
         /* virtual slot 8 of the int variable: stores the int (0x599720) */
-        ((void (CC_THISCALL *)(void *, int32_t))VFUNC(variable, 8))(variable, value);
+        variable->SetValue(value);
         return;
     }
 
     CConfigVarInt *variable = util::NewBytes<CConfigVarInt>(0xC);
     if (variable != nullptr) {
-        variable->m_vptr = reinterpret_cast<const void *>(kVtableInt);
+        ::new (variable) CConfigVarInt;
         variable->m_valid = 0;
         variable->m_flag5 = kKindInt;
         variable->m_flag6 = kScalarCount;
@@ -150,13 +138,13 @@ void ConfigSection::StoreFloat(const MsvcString *key, float value)
     if (found != KeyMapHead(this) && found->element.value != 0) {
         CConfigVar *variable = ElementOf(found);
         /* virtual slot 7 of the float variable: stores the four bytes (0x5997B0) */
-        ((void (CC_THISCALL *)(void *, int32_t))VFUNC(variable, 7))(variable, FloatBits(value));
+        variable->SetFromFloat(value);
         return;
     }
 
     CConfigVarFloat *variable = util::NewBytes<CConfigVarFloat>(0xC);
     if (variable != nullptr) {
-        variable->m_vptr = reinterpret_cast<const void *>(kVtableFloat);
+        ::new (variable) CConfigVarFloat;
         variable->m_valid = 0;
         variable->m_flag5 = kKindFloat;
         variable->m_flag6 = kScalarCount;
@@ -174,7 +162,7 @@ void ConfigSection::StoreString(const MsvcString *key, const MsvcString *value)
     if (found != KeyMapHead(this) && found->element.value != 0) {
         CConfigVar *variable = ElementOf(found);
         /* virtual slot 5 of the string variable: SetString (0x5999E0) */
-        ((void (CC_THISCALL *)(void *, const MsvcString *))VFUNC(variable, 5))(variable, value);
+        variable->SetString(value);
         return;
     }
 
@@ -187,7 +175,7 @@ void ConfigSection::StoreString(const MsvcString *key, const MsvcString *value)
         }
     });
     if (variable != nullptr) {
-        variable->m_vptr = reinterpret_cast<const void *>(kVtableStringBuilding);
+        ::new (variable) CConfigVarString;
         variable->m_valid = 0;
         variable->m_flag5 = kKindString;
         variable->m_flag6 = kScalarCount;
@@ -197,7 +185,6 @@ void ConfigSection::StoreString(const MsvcString *key, const MsvcString *value)
         variable->m_text.len = 0;
         variable->m_text.res = 0;
         variable->m_text.Assign(*value);
-        variable->m_vptr = reinterpret_cast<const void *>(kVtableString);
     }
 
     MsvcString keyCopy;

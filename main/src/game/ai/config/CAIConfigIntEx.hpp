@@ -11,11 +11,20 @@
 
 #include "msvc6.h"
 
+#include "config/CConfigVar.hpp"
+
 namespace game::ai::config {
-class CAIConfigIntEx {
+class CAIConfigIntEx final : public ::config::CConfigVar {
 public:
-    int32_t *ValueAddress();                              /* 0x5100A0 (slot 3) and 0x510090 (slot 4): lea eax, [ecx+8]; ret */
-    CAIConfigIntEx *DeletingDestructor(int32_t flags);    /* 0x50ED00 (slot 9): ret 4 */
+    /* the values as Construct resolves them; registers itself under section and key */
+    CAIConfigIntEx(const char *section, const char *key, int32_t value, int32_t third, int32_t fourth)
+        : ::config::CConfigVar(section, key, 2, 3), m_value(value), m_third(third), m_fourth(fourth), m_key(key) {}
+    /* 0x5100A0 (slot 3) and 0x510090 (slot 4): the address of the three values */
+    int32_t *ArrayStart() override { return &m_value; }
+    int32_t *ArrayAddress() override { return &m_value; }
+    /* slot 9 (0x50ED00) */
+    ~CAIConfigIntEx() override {}
+
     /* 0x0050EE50 (cdecl, no arguments; ret 0; eax = the object): the default of the global at 0x00806CF0u */
     static game::ai::config::CAIConfigIntEx *RegisterAttackThresholdTotal();
     /* 0x0050EEA0 (cdecl, no arguments; ret 0; eax = the object): the default of the global at 0x00806CC0u */
@@ -44,15 +53,13 @@ public:
     /* 0x0050F3A0 (cdecl, no arguments; ret 0; eax = the object): the registration of "DTManakopterLimit" at 0x00806CD8u */
     static game::ai::config::CAIConfigIntEx *RegisterDTManakopterLimit();
 
-    const void *m_vptr;   /* +0x00: the vtable 0x5F6F4C (set by the constructor, not read) */
-    uint8_t     m_flags[4]; /* +0x04: the CConfigVar flag bytes (not read yet) */
     int32_t     m_value;  /* +0x08: the value (its address is returned by slots 3 and 4) */
     int32_t     m_third;  /* +0x0C: the constructor's third value (set from the value when not given) */
     int32_t     m_fourth; /* +0x10: the constructor's fourth value (set from the third, then the value, when not given) */
     const char *m_key;    /* +0x14: the key argument of the constructor */
 
     /* 0x50EC90 (thiscall, four stack arguments: key, value, third, fourth; ret 0x10; returns this). 0x80000000 means "not given".
-     * Calls the CConfigVar base constructor (0x599320) with the section and the key, then stores the vptr 0x5F6F4C and the values. */
+     * Calls the CConfigVar base constructor (0x599320) with the section and the key, then stores the values. */
     CAIConfigIntEx *Construct(const char *key, int32_t value, int32_t third, int32_t fourth);
 public:
     /* the global objects of the registrations, each named after its key */

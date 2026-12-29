@@ -16,7 +16,7 @@ namespace {
 /* virtual slot 8 of a configuration variable: the store of a raw dword (CStaticConfigVarInt: m_value; the base CConfigVar: no-op) */
 void StoreRawZero(void *variable)
 {
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(variable, 8))(variable, 0u);
+    static_cast<config::CConfigVar *>(variable)->SetValue(0);
 }
 
 } /* namespace */

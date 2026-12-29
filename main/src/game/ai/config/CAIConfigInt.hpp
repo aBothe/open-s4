@@ -13,15 +13,15 @@
 #define S4R_CAICONFIGINT_HPP
 
 #include "msvc6.h"
+#include "config/CConfigVar.hpp"
 
 namespace game::ai::config {
-class CAIConfigInt {
+class CAIConfigInt final : public ::config::CStaticConfigVarInt {
 public:
-    int32_t GetValue();                              /* 0x431290 (slot 0, ret 0) */
-    float   GetFloat();                              /* 0x4312A0 (slot 1, ret 0; x87 return) */
-    void SetFromFloat(float value);                  /* 0x4312C0 (slot 7, ret 4) */
-    void SetValue(int32_t value);                    /* 0x4312B0 (slot 8, ret 4) */
-    CAIConfigInt *DeletingDestructor(int32_t flags); /* 0x4312E0 (slot 9, ret 4) */
+    CAIConfigInt(const char *key, int32_t value) : ::config::CStaticConfigVarInt("AI", key, value) {}
+    /* slot 9 (0x4312E0) */
+    ~CAIConfigInt() override {}
+
     /* 0x431150 (thiscall, two arguments: the key and the default value; ret 8; returns this): the constructor. It calls the
        ConfigVarBase constructor 0x599320 with the section "AI" (the string at 0x628DAC), the key, 1 and 1, then stores the
        vtable 0x5C5A14 and the value at +8. */
@@ -91,11 +91,6 @@ public:
     static CAIConfigInt &RomanMilitarySpellChanceSoldierVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807350 */
     static CAIConfigInt &TrojanMilitarySpellChanceSoldierVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807360 */
     static CAIConfigInt &VikingMilitarySpellChanceAttackVar() { alignas(4) static uint8_t storage[0x0C]{}; return reinterpret_cast<CAIConfigInt &>(storage); } /* 0x807370 */
-
-    const void *m_vptr;   /* +0x00: the vtable 0x5C5A14 (set by the constructor) */
-    uint8_t     m_valid;  /* +0x04: the CConfigVar base flags */
-    uint8_t     m_flag5, m_flag6, m_flag7;
-    int32_t     m_value;  /* +0x08: the value (GetValue and the setters) */
 public:
     /* static registrations: each constructs one global with its key and values */
     static game::ai::config::CAIConfigInt *RegisterDTManakopterRequiredMana();   /* 0x431130 (cdecl; global 0x0072C380) */

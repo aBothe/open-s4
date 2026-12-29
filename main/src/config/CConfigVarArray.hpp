@@ -13,25 +13,21 @@
 #include "config/CConfigVar.hpp"
 
 namespace config {
-class CConfigVarArray : public CConfigVar { /* vtable 0x604F34 (no RTTI); the object holds a heap buffer at +8 */
+class CConfigVarArray final : public CConfigVar { /* no RTTI; the object holds a heap buffer at +8 */
 public:
-    /* 0x599300 (thiscall, no argument, plain ret): the destructor body of this class */
-    void DestructBody();
-    /* 0x5992E0 (slot 9 of the vtable, thiscall, ret 4): the scalar deleting destructor. Runs DestructBody, then deletes the
-     * object when flags bit 0 is set (test byte [esp+8], 1). Returns this. */
-    CConfigVarArray *DeletingDestructor(uint32_t flags);
-    /* 0x599BA0 (slot 3) and 0x599B90 (slot 4), thiscall, no argument, plain ret: returns the buffer at +8 (GUESS: a getter) */
-    void *Buffer() const;
+    /* writes no field: Construct fills the object */
+    CConfigVarArray() : CConfigVar(KeepFields{}) {}
+    /* 0x599BA0 (slot 3) and 0x599B90 (slot 4): the buffer at +8 */
+    int32_t *ArrayStart() override { return static_cast<int32_t *>(m_buffer); }
+    int32_t *ArrayAddress() override { return static_cast<int32_t *>(m_buffer); }
+    /* 0x599300 (the body) and 0x5992E0 (slot 9): frees the buffer */
+    ~CConfigVarArray() override;
     /* 0x599240 (thiscall, two stack arguments: the source dwords (null = zeros) and their count; ret 8): the constructor.
      * The caller allocates the object (0xC bytes) and calls this; the base constructor 0x599320 is not called. Stores
-     * +4 = 0, +5 = 2 (this class; the other game variables have 1), +6 = count as a byte, +7 = 0, then the vtable 0x604F34,
-     * then allocates count * 4 bytes into +8 and copies or zero-fills them. The unwind action of the original (state 0,
-     * 0x5C0430 jumps to 0x5996F0) is CConfigVar::SetVtableOnly on this object. Returns this. */
+     * +4 = 0, +5 = 2 (this class; the other game variables have 1), +6 = count as a byte, +7 = 0, then allocates
+     * count * 4 bytes into +8 and copies or zero-fills them. The unwind action of the original (state 0, 0x5C0430 jumps to
+     * 0x5996F0) is CConfigVar::SetVtableOnly on this object. Returns this. */
     CConfigVarArray *Construct(const void *source, uint32_t count);
-    /* 0x599390 (slot 19 of the vtable, thiscall, flags as one stack argument, ret 4): the scalar deleting destructor whose
-     * body is CConfigVar::SetVtableOnly (0x599C90), not CConfigVarArray's destructor body: it stores the CConfigVar vtable,
-     * then deletes the object when flags bit 0 is set (test byte [esp+8], 1). Returns this. */
-    CConfigVarArray *DeletingDestructorVtableOnly(uint32_t flags);
 
     void *m_buffer; /* +8: the heap buffer, freed by the destructor (operator delete 0x5AFEF6) */
 };

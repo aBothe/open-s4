@@ -14,8 +14,19 @@ namespace config {
 
 /* No constructor: the objects are made by util::NewBytes and their fields are set by the caller (the base constructor would
  * register the variable). */
-class CConfigVarInt : public CConfigVar {
+class CConfigVarInt final : public CConfigVar {
 public:
+    /* writes no field */
+    CConfigVarInt() : CConfigVar(KeepFields{}) {}
+    int32_t IntValue() override { return m_value; }                     /* 0x599700 */
+    float FloatValue() override { return static_cast<float>(m_value); } /* 0x599710 */
+    int32_t SetFromFloat(float value) override;                          /* 0x599730 */
+    int32_t SetValue(int32_t value) override                             /* 0x599720 */
+    {
+        m_value = value;
+        return value;
+    }
+
     int32_t m_value; /* +8: the int value (the cell the slots 0x599700 .. 0x599730 read and write) */
 };
 

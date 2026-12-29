@@ -44,7 +44,7 @@ void ConfigSection::DestructBody()
             CConfigVar *element = ElementOf(iterator);
             if (element->m_valid == 0) {
                 /* virtual slot 9 of the variable: the scalar deleting destructor, flags 1 (delete the object) */
-                ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(element, 9))(element, 1);
+                delete element;
                 iterator->element.value = 0;
             }
         }

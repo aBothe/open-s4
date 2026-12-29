@@ -142,7 +142,7 @@ namespace config {
  *   0059991f pop ecx
  *   00599920 ret 4
  */
-msvc6::MsvcString *CConfigVarString::Value(msvc6::MsvcString *out)
+msvc6::MsvcString *CConfigVarString::StringValue(msvc6::MsvcString *out)
 {
     /* the original (0x5997F0) copies the allocator byte of m_text into out, clears ptr, len and res with plain stores (no _Tidy),
      * then assigns the text (assign(text, 0, npos)) */
@@ -301,19 +301,19 @@ void CConfigVarString::SetString(const msvc6::MsvcString *src)
 /* thiscall thunks of the members above */
 msvc6::MsvcString *CC_THISCALL S4R_CConfigVarString_Value(config::CConfigVarString *self, msvc6::MsvcString *out)
 {
-    msvc6::MsvcString *const result = self->Value(out);
+    msvc6::MsvcString *const result = self->config::CConfigVarString::StringValue(out);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 void CC_THISCALL S4R_CConfigVarString_SetText(config::CConfigVarString *self, const char *text)
 {
-    self->SetText(text);
+    self->config::CConfigVarString::SetText(text);
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CConfigVarString_SetString(config::CConfigVarString *self, const msvc6::MsvcString *src)
 {
-    self->SetString(src);
+    self->config::CConfigVarString::SetString(src);
     S4R_NO_TAIL_JUMP();
 }

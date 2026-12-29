@@ -4,55 +4,67 @@
 
 #include "msvc6.h"
 
-/* Configuration variables (BaseLib). Static objects of the game; they keep the original vtables
- * because the configuration manager (original code) calls their virtual functions, so these
- * classes declare no virtual functions of their own. CConfigManager.cpp */
+/* Configuration variables (BaseLib). The configuration manager keeps pointers to them and reads and writes them through the
+ * virtuals of CConfigVar. The order of the virtuals is the slot order of the original vtable (0x5C5A40). CConfigManager.cpp */
 namespace config {
-class CConfigVar {               /* 8 bytes; RTTI ".?AVCConfigVar@@" (vtable 0x5C5A40) */
+class CConfigVar {               /* 8 bytes; RTTI ".?AVCConfigVar@@" */
 public:
+    /* selects the constructor that writes no field: for objects made without registering themselves (the values of a
+     * configuration section) and to make an object a plain CConfigVar again */
+    struct KeepFields {};
+    explicit CConfigVar(KeepFields) {}
     CConfigVar(const char *section, const char *key, int a, int b); /* 0x599320: registers itself */
-    const void *m_vptr;
-    uint8_t     m_valid;         /* +4: set to 1 by the constructor */
-    uint8_t     m_flag5, m_flag6; /* +5, +6: constructor arguments, both 1 for every variable of the game */
-    uint8_t     m_flag7;         /* +7: 0 */
 
-    /* 0x50ED20: the base destructor body; stores the vtable 0x5C5A40 (mov [ecx], 0x5C5A40; ret). Called by the derived destructors. */
-    void DtorBody();
-    /* 0x431300, 0x48B430, 0x4B30C0, 0x4F0970, 0x5996C0, 0x5996F0, 0x599770, 0x5997E0 and 0x599C90 (thiscall, no arguments, ret 0):
-     * the base-part store of CConfigVar, the same vptr store as DtorBody without the rest of its body. Only the vptr at +0x00. */
+    /* slot 0 (0x431310): the value as an int */
+    virtual int32_t IntValue() { return 0; }
+    /* slot 1 (0x431320; x87 return): the value as a float */
+    virtual float FloatValue() { return 0.0f; }
+    /* slot 2 (0x431180; the hidden result string; ret 4): the value as a string; "" here */
+    virtual msvc6::MsvcString *StringValue(msvc6::MsvcString *out);
+    /* slot 3 (0x431260): the start of the number array, null for the scalar variables (GUESS: no caller found) */
+    virtual int32_t *ArrayStart() { return nullptr; }
+    /* slot 4 (0x431250): the address of the number array, null for the scalar variables */
+    virtual int32_t *ArrayAddress() { return nullptr; }
+    /* slot 5 (0x431280) */
+    virtual void SetString(const msvc6::MsvcString *) {}
+    /* slot 6 (0x431270) */
+    virtual void SetText(const char *) {}
+    /* slot 7 (0x431340): returns what the original leaves in eax */
+    virtual int32_t SetFromFloat(float) { return 0; }
+    /* slot 8 (0x431330) */
+    virtual int32_t SetValue(int32_t) { return 0; }
+    /* slot 9 (0x431350; a second copy at 0x599390) */
+    virtual ~CConfigVar();
+
+    /* 0x50ED20, 0x431300, 0x48B430, 0x4B30C0, 0x4F0970, 0x5996C0, 0x5996F0, 0x599770, 0x5997E0, 0x599C90: the object is a plain
+     * CConfigVar from here on (the original stores its base vtable); no field changes */
     void SetVtableOnly();
     /* the once-guard of a static CConfigVar (0x431380, 0x4313E0, 0x431440, 0x4599B0, 0x459A10, 0x459A70, 0x459AD0, 0x46F640, 0x46F6A0,
      * 0x48B450): when bit is clear in the flag byte at flagAddress, the bit is set and SetVtableOnly runs on the object at objectAddress. */
     static void OnceVtableGuard(uintptr_t flagAddress, uint8_t bit, uintptr_t objectAddress);
-    /* 0x431350 (slot 9 of 0x5C5A40, thiscall, ret 4): the scalar deleting destructor. Runs DtorBody, then deletes the object when
-     * flags bit 0 is set (test byte [esp+4], 1; call 0x5AFEF6). Returns this. */
-    CConfigVar *DeletingDestructor(uint32_t flags);
-    /* 0x431180 (slot 2 of 0x5C5A40, thiscall, one stack argument, ret 4): the default value as a std::string, written through
-     * the out argument. The original ignores this (ecx is overwritten by its strlen of the empty constant at 0x6829C4), so the
-     * result is "". Its first store writes the low byte of the out argument into the allocator byte; it is kept as written. */
-    msvc6::MsvcString *DefaultString(msvc6::MsvcString *out) const;
 
-    /* The four virtual reads below stay vtable calls: CAIConfigInt, CAIConfigIntEx and the TStaticConfigIntArray classes
-     * override them. They are named here so the callers read the same as the members. */
-    /* vtable slot 0 (thiscall, no argument; ret 0; returns eax): the value as an int (CConfigVar's own body returns 0) */
-    int32_t IntValue() { return reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(this, 0))(this); }
-    /* vtable slot 1 (thiscall, no argument; ret 0; returns the float on the x87 stack): the value as a float */
-    float FloatValue() { return reinterpret_cast<float (CC_THISCALL *)(void *)>(VFUNC(this, 1))(this); }
-    /* vtable slot 2 (thiscall, the hidden result string; ret 4): the current value as a string. The string variables override
-     * DefaultString here, so this must not call DefaultString directly (every string setting reads as "" then). */
-    void StringValue(msvc6::MsvcString *out)
-    {
-        reinterpret_cast<msvc6::MsvcString *(CC_THISCALL *)(void *, msvc6::MsvcString *)>(VFUNC(this, 2))(this, out);
-    }
-    /* vtable slot 4 (thiscall, no argument; ret 0; returns eax): the address of the number array, null for the scalar variables */
-    int32_t *ArrayAddress() { return reinterpret_cast<int32_t *(CC_THISCALL *)(void *)>(VFUNC(this, 4))(this); }
+    uint8_t     m_valid;         /* +4: set to 1 by the constructor */
+    uint8_t     m_flag5, m_flag6; /* +5, +6: constructor arguments, both 1 for every variable of the game */
+    uint8_t     m_flag7;         /* +7: 0 */
 };
 }
 namespace config {
-class CStaticConfigVarInt : public CConfigVar { /* 0xC bytes; vtable 0x5C6E78 */
+class CStaticConfigVarInt : public CConfigVar { /* 0xC bytes */
 public:
     CStaticConfigVarInt(const char *section, const char *key, int def); /* 0x4498c0 */
-    ~CStaticConfigVarInt();                                             /* 0x449910 */
+    ~CStaticConfigVarInt() override;                                    /* 0x449910 */
+    int32_t IntValue() override { return m_value; }                     /* 0x431290 */
+    float FloatValue() override { return static_cast<float>(m_value); } /* 0x4312A0 */
+    int32_t SetFromFloat(float value) override                          /* 0x4312C0 */
+    {
+        m_value = static_cast<int32_t>(value);
+        return m_value;
+    }
+    int32_t SetValue(int32_t value) override                            /* 0x4312B0 */
+    {
+        m_value = value;
+        return value;
+    }
     int m_value;                 /* +8: what the game reads, e.g. g_cfgPlayIntro is ShowVideos.m_value */
 };
 }
@@ -89,8 +101,5 @@ int32_t CC_THISCALL S4R_CConfigVar_SetCellRaw(config::CConfigVar *self, int32_t 
 int64_t CC_THISCALL S4R_CConfigVarFloat_GetCellAsInt(config::CConfigVar *self);                   /* 0x599780: fld [ecx+8]; jmp _ftol */
 float CC_THISCALL S4R_CConfigVarFloat_GetCell(config::CConfigVar *self);                          /* 0x599790: fld [ecx+8]; ret */
 void CC_THISCALL S4R_CConfigVarFloat_SetCellFromInt(config::CConfigVar *self, int32_t v);         /* 0x5997A0: fild v; fstp [ecx+8]; ret 4 */
-#define VTBL_StaticConfigVarInt ((const void *)0x005C6E78u) /* CStaticConfigVarInt (CConfigVar<int>) */
-#define VTBL_ConfigVarBase      ((const void *)0x00604F5Cu) /* base class during construction */
-#define VTBL_ConfigVar          ((const void *)0x005C5A40u) /* CConfigVar: set by the destructor */
 
 #endif

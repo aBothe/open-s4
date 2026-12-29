@@ -27,11 +27,7 @@ namespace {
  * gets the section "AI" (0x628DAC), the key, 1 and 1; then the vtable 0x5C5A14 is stored and the default goes to +8 */
 CAIConfigInt *CAIConfigInt::Construct(const char *key, int32_t value)
 {
-    S4R_ConfigVarBase_ctor(reinterpret_cast<::config::CConfigVar *>(this),
-        "AI", key, 1, 1);
-    this->m_vptr = reinterpret_cast<const void *>(0x005C5A14u);
-    this->m_value = value;
-    return this;
+    return ::new (this) CAIConfigInt(key, value);
 }
 
 CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_Construct(CAIConfigInt *self, const char *key, int32_t value)
@@ -55,39 +51,46 @@ CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostShaman()
     return result;
 }
 
-/* 0x431290 (slot 0): returns the value (mov eax, [ecx+8]; ret) */
+/* 0x431290 (slot 0): returns the value */
 int32_t CC_THISCALL S4R_CAIConfigInt_GetValue(CAIConfigInt *self)
 {
-    return self->m_value;
+    const int32_t result = self->config::CStaticConfigVarInt::IntValue();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
-/* 0x4312A0 (slot 1): returns the value as a float on the x87 stack (fild [ecx+8]; ret) */
+/* 0x4312A0 (slot 1): the value as a float (fild [ecx+8]; ret) */
 float CC_THISCALL S4R_CAIConfigInt_GetFloat(CAIConfigInt *self)
 {
-    return static_cast<float>(self->m_value);
+    const float result = self->config::CStaticConfigVarInt::FloatValue();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
-/* 0x4312C0 (slot 7): the float argument, truncated (fld [esp+4]; call _ftol; mov [esi+8], eax; ret 4) */
+/* 0x4312C0 (slot 7): the float argument, truncated */
 void CC_THISCALL S4R_CAIConfigInt_SetFromFloat(CAIConfigInt *self, float value)
 {
-    self->m_value = static_cast<int32_t>(value);
+    self->config::CStaticConfigVarInt::SetFromFloat(value);
+    S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4312B0 (slot 8): mov eax, [esp+4]; mov [ecx+8], eax; ret 4 */
+/* 0x4312B0 (slot 8) */
 void CC_THISCALL S4R_CAIConfigInt_SetValue(CAIConfigInt *self, int32_t value)
 {
-    self->m_value = value;
+    self->config::CStaticConfigVarInt::SetValue(value);
+    S4R_NO_TAIL_JUMP();
 }
 
-/* 0x4312E0 (slot 9): scalar deleting destructor. The base destructor body (0x50ED20, the store of the base vtable 0x5C5A40)
- * runs, then the object is deleted when flags bit 0 is set (test byte [esp+8], 1; call 0x5AFEF6). Returns the object. */
+/* 0x4312E0 (slot 9): the scalar deleting destructor */
 CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_DeletingDestructor(CAIConfigInt *self, int32_t flags)
 {
-    reinterpret_cast<::config::CConfigVar *>(self)->DtorBody();
+    self->CAIConfigInt::~CAIConfigInt();
     if (flags & 1)
         operator delete(self);
+    S4R_NO_TAIL_JUMP();
     return self;
 }
+
 
 /* 0x459980 (cdecl; ret 0; eax = the object): push 5; push "DTManaCostRot" (0x62BEC8); mov ecx, 0x731DA0; call 0x431150 (Construct) */
 CAIConfigInt *CAIConfigInt::RegisterDTManaCostRot()

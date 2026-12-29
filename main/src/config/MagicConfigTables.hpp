@@ -23,7 +23,7 @@ public:
     /* the single values that follow (0x5D7978) */
     enum ValueTable : uint32_t { ConvertGoodSources, ConvertGoodTargets, TerrainSources, TerrainTargets, ValueTableCount };
 
-    static TStaticConfigIntArray *const *ByRace(ArrayTable table);
+    static TStaticConfigIntArray<8> *const *ByRace(ArrayTable table);
     /* the table as the readers see it: a row of dwords per race; dword 2 + i is value i */
     static const int32_t *const *Rows(ArrayTable table) { return reinterpret_cast<const int32_t *const *>(ByRace(table)); }
     static int32_t Value(ValueTable table, uint32_t race);

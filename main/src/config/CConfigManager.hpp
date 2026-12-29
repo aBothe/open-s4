@@ -307,7 +307,7 @@ static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::NameMap::Map,
 static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::NameMap::Map, size) == 0x10, "map size");
 }
 /* config entry: vfunc 5 = set from a std::string */
-#define ConfigEntry_SetString(e, s) ((void (CC_THISCALL *)(void *, const msvc6::MsvcString *))VFUNC(e, 5))(e, s)
+#define ConfigEntry_SetString(e, s) static_cast<config::CConfigVar *>(e)->SetString(s)
 
 void CC_THISCALL S4R_CConfigManager_Slot1(config::CConfigManager *self, const char *path); /* 0x596780 */
 config::CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(config::CConfigManager *self, uint8_t flags); /* 0x599CB0 */

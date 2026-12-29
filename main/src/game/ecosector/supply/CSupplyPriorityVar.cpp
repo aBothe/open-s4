@@ -14,12 +14,11 @@ namespace {
 
 }
 
-/* 0x48B3C0 (thiscall, ret 0x20): the base part with the flags 2 and 6, then the vtable 0x5D68E0 and the ints */
+/* 0x48B3C0 (thiscall, ret 0x20): the base part with the flags 2 and 6, then the ints */
 CSupplyPriorityVar::CSupplyPriorityVar(const char *section, const char *key, int shared, int byTribe0, int byTribe1,
     int byTribe2, int byTribe3, int byTribe4)
     : config::CConfigVar(section, key, 2, 6)
 {
-    m_vptr = VTBL_CSupplyPriorityVar;
     m_shared = shared;
     m_byTribe[0] = byTribe0;
     m_byTribe[1] = byTribe1;

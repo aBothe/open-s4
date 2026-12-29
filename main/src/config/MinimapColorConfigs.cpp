@@ -14,48 +14,48 @@ const char *const kMinimapColorsSection = "MINIMAP_COLORS";
 }
 
 /* 0x4F08E0 (cdecl; no argument; plain ret; eax = the result of 0x4F0910) */
-TStaticConfigIntArray *MinimapColorConfigs::InitRed()
+TStaticConfigIntArray<4> *MinimapColorConfigs::InitRed()
 {
     const int32_t values[4] = {0xFF, 0xFF, 0xFF, 0xBF};
-    return reinterpret_cast<TStaticConfigIntArray *>(::game::MiniMapPaletteState::Instance().redVariable)
-        ->Initialise(kMinimapColorsSection, "R", values);
+    return ::new (::game::MiniMapPaletteState::Instance().redVariable)
+        TStaticConfigIntArray<4>(kMinimapColorsSection, "R", values);
 }
 
 /* 0x4F09B0 (cdecl; no argument; plain ret; eax = the result of 0x4F0910) */
-TStaticConfigIntArray *MinimapColorConfigs::InitGreen()
+TStaticConfigIntArray<4> *MinimapColorConfigs::InitGreen()
 {
     const int32_t values[4] = {0xFF, 0xFF, 0xFF, 0xBF};
-    return reinterpret_cast<TStaticConfigIntArray *>(::game::MiniMapPaletteState::Instance().greenVariable)
-        ->Initialise(kMinimapColorsSection, "G", values);
+    return ::new (::game::MiniMapPaletteState::Instance().greenVariable)
+        TStaticConfigIntArray<4>(kMinimapColorsSection, "G", values);
 }
 
 /* 0x4F0A10 (cdecl; no argument; plain ret; eax = the result of 0x4F0910) */
-TStaticConfigIntArray *MinimapColorConfigs::InitBlue()
+TStaticConfigIntArray<4> *MinimapColorConfigs::InitBlue()
 {
     const int32_t values[4] = {0xFF, 0xFF, 0xFF, 0xBF};
-    return reinterpret_cast<TStaticConfigIntArray *>(::game::MiniMapPaletteState::Instance().blueVariable)
-        ->Initialise(kMinimapColorsSection, "B", values);
+    return ::new (::game::MiniMapPaletteState::Instance().blueVariable)
+        TStaticConfigIntArray<4>(kMinimapColorsSection, "B", values);
 }
 
 } /* namespace config */
 
-config::TStaticConfigIntArray *CC_CDECL S4R_MinimapColorConfigs_InitRed(void)
+config::TStaticConfigIntArray<4> *CC_CDECL S4R_MinimapColorConfigs_InitRed(void)
 {
-    config::TStaticConfigIntArray *const result = config::MinimapColorConfigs::InitRed();
+    config::TStaticConfigIntArray<4> *const result = config::MinimapColorConfigs::InitRed();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-config::TStaticConfigIntArray *CC_CDECL S4R_MinimapColorConfigs_InitGreen(void)
+config::TStaticConfigIntArray<4> *CC_CDECL S4R_MinimapColorConfigs_InitGreen(void)
 {
-    config::TStaticConfigIntArray *const result = config::MinimapColorConfigs::InitGreen();
+    config::TStaticConfigIntArray<4> *const result = config::MinimapColorConfigs::InitGreen();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-config::TStaticConfigIntArray *CC_CDECL S4R_MinimapColorConfigs_InitBlue(void)
+config::TStaticConfigIntArray<4> *CC_CDECL S4R_MinimapColorConfigs_InitBlue(void)
 {
-    config::TStaticConfigIntArray *const result = config::MinimapColorConfigs::InitBlue();
+    config::TStaticConfigIntArray<4> *const result = config::MinimapColorConfigs::InitBlue();
     S4R_NO_TAIL_JUMP();
     return result;
 }

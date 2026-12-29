@@ -11,8 +11,9 @@
  */
 #include "config/ConfigVariables.hpp"
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "config/CConfigVar.hpp"
+#include "config/CConfigVarInt.hpp"
+#include "config/CConfigVarFloat.hpp"
 #include "config/CConfigManager.hpp"
 
 using config::CConfigVar;
@@ -29,7 +30,6 @@ CConfigVar::CConfigVar(const char *section, const char *key, int a, int b)
     m_valid = 1;
     m_flag6 = (uint8_t)b;
     m_flag7 = 0;
-    m_vptr  = VTBL_ConfigVarBase;
     S4R_GetConfig()->Register(section, key, this);
 }
 
@@ -37,12 +37,11 @@ CConfigVar::CConfigVar(const char *section, const char *key, int a, int b)
 CStaticConfigVarInt::CStaticConfigVarInt(const char *section, const char *key, int def)
     : CConfigVar(section, key, 1, 1)
 {
-    m_vptr  = VTBL_StaticConfigVarInt;
     m_value = def;
 }
 
 /* 0x449910 - the vtable of CConfigVar is set back (by the inlined base destructor) */
-CStaticConfigVarInt::~CStaticConfigVarInt() { m_vptr = VTBL_ConfigVar; }
+CStaticConfigVarInt::~CStaticConfigVarInt() {}
 
 /* Entry points for the hooks: original code calls the constructors and destructors directly
  * (CConfigVar's constructor also from other derived classes such as CAIConfigInt). */
@@ -72,18 +71,19 @@ CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_DeletingDtor(CStaticConfigVarInt 
 /* ------------------------------------------------------------------------ */
 
 /* 0x431310 (slot 0): xor eax, eax; ret */
-int32_t CC_THISCALL S4R_CConfigVar_ReturnZeroSlot0(CConfigVar *)
+int32_t CC_THISCALL S4R_CConfigVar_ReturnZeroSlot0(CConfigVar *self)
 {
-    return 0;
+    const int32_t result = self->CConfigVar::IntValue();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
-/* the float constant that slot 1 loads (fld dword ptr [0x5C5168]; the file holds 0.0) */
-static const float *const kZeroFloat = reinterpret_cast<const float *>(0x005C5168u);
-
-/* 0x431320 (slot 1): fld dword ptr [0x5C5168]; ret (a float return on the x87 stack) */
-float CC_THISCALL S4R_CConfigVar_ReturnZeroFloatSlot1(CConfigVar *)
+/* 0x431320 (slot 1): fld dword ptr [0x5C5168] (0.0); ret */
+float CC_THISCALL S4R_CConfigVar_ReturnZeroFloatSlot1(CConfigVar *self)
 {
-    return *kZeroFloat;
+    const float result = self->CConfigVar::FloatValue();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x431260 (slot 3): xor eax, eax; ret */
@@ -118,16 +118,17 @@ void CC_THISCALL S4R_CConfigVar_NoOpSlot8(CConfigVar *, uint32_t)
 {
 }
 
-/* 0x50ED20: mov dword ptr [ecx], 0x5C5A40; ret (the base destructor body) */
-void CConfigVar::DtorBody()
+/* the barrier keeps the compiler from dropping the store of the base vtable: a destroyed static variable must read as a
+ * plain CConfigVar afterwards, as in the original */
+CConfigVar::~CConfigVar()
 {
-    m_vptr = VTBL_ConfigVar;
+    __asm__ __volatile__("" ::: "memory");
 }
 
 /* 0x431180 (slot 2): the default value of the variable is the empty string at 0x6829C4, so the original's copy of n bytes
  * (n = 0) and its grow and throw paths are not reached. Here: the out string is cleared, then tidied with keep = true
  * (MSVCP60 _Tidy, the import 0x5C153C), the same calls in the same order as the original. */
-msvc6::MsvcString *CConfigVar::DefaultString(msvc6::MsvcString *out) const
+msvc6::MsvcString *CConfigVar::StringValue(msvc6::MsvcString *out)
 {
     out->allocator = (uint8_t)(uintptr_t)out; /* quirk of the original kept: the low byte of the out pointer */
     out->ptr = 0;
@@ -137,25 +138,16 @@ msvc6::MsvcString *CConfigVar::DefaultString(msvc6::MsvcString *out) const
     return out;
 }
 
-/* 0x431350 (slot 9): the scalar deleting destructor. The base body runs first; the object is deleted when bit 0 of flags is set. */
-CConfigVar *CConfigVar::DeletingDestructor(uint32_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        operator delete(this);
-    return this;
-}
-
 void CC_THISCALL S4R_CConfigVar_DtorBody(CConfigVar *self)
 {
-    self->DtorBody();
+    self->SetVtableOnly();
 }
 
 /* 0x431300, 0x48B430, 0x4B30C0, 0x4F0970, 0x5996C0, 0x5996F0, 0x599770, 0x5997E0 and 0x599C90 (thiscall, ret 0): the base-part
    store of the vptr 0x5C5A40 and nothing else. */
 void CConfigVar::SetVtableOnly()
 {
-    StoreVtable(this, VTBL_ConfigVar);
+    ::new (this) CConfigVar(KeepFields{});
 }
 
 /* the once-guard of the static initialisers (see the declaration): the flag bit is tested, set, and then the object's vptr is stored */
@@ -177,81 +169,99 @@ void CC_THISCALL S4R_CConfigVar_SetVtableOnly(CConfigVar *self)
 
 CConfigVar *CC_THISCALL S4R_CConfigVar_DeletingDestructor(CConfigVar *self, uint32_t flags)
 {
-    CConfigVar *r = self->DeletingDestructor(flags);
-    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
-    __asm__ __volatile__("" ::: "memory");
-    return r;
+    self->SetVtableOnly();
+    if (flags & 1)
+        operator delete(self);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 /* ------------------------------------------------------------------------ */
 /* The value cell (+8) of the int and float variables (vtables 0x604E0C and 0x604E34)                       */
 /* ------------------------------------------------------------------------ */
 
-/* the cell as the int it is; CStaticConfigVarInt::m_value is the same 4 bytes */
-static int32_t &ValueCell(CConfigVar *self)
+/* The value cell (+8) of the int and float variables */
+static config::CConfigVarInt &IntVariable(CConfigVar *self) { return *static_cast<config::CConfigVarInt *>(self); }
+static config::CConfigVarFloat &FloatVariable(CConfigVar *self) { return *static_cast<config::CConfigVarFloat *>(self); }
+
+/* _ftol: 64 bits in edx:eax, 0x8000000000000000 for NaN and out-of-range values */
+static int64_t TruncateLikeFtol(float value)
 {
-    return reinterpret_cast<config::CStaticConfigVarInt *>(self)->m_value;
+    if (value > -9.2233720368547758e18f && value < 9.2233720368547758e18f)
+        return static_cast<int64_t>(value);
+    return static_cast<int64_t>(0x8000000000000000LL);
 }
 
-/* the cell read as a float (the bits are kept as the original's fld dword does) */
-static float LoadFloatCell(CConfigVar *self)
+namespace config {
+
+/* 0x599730 (ret 4): fld dword ptr [esp+4]; ftol; mov [ecx+8], eax; the result stays in eax */
+int32_t CConfigVarInt::SetFromFloat(float value)
 {
-    union { int32_t bits; float value; } cell;
-    cell.bits = ValueCell(self);
-    return cell.value;
+    m_value = static_cast<int32_t>(TruncateLikeFtol(value));
+    return m_value;
+}
+
+/* 0x599780: fld dword ptr [ecx+8]; jmp _ftol */
+int32_t CConfigVarFloat::IntValue() { return static_cast<int32_t>(TruncateLikeFtol(m_value)); }
+
+/* 0x5997B0 (ret 4): mov [ecx+8], dword argument; eax = the argument */
+int32_t CConfigVarFloat::SetFromFloat(float value)
+{
+    m_value = value;
+    return __builtin_bit_cast(int32_t, value);
+}
+
 }
 
 /* 0x599700 (int variable, slot 0, ret 0): mov eax, [ecx+8] */
 int32_t CC_THISCALL S4R_CConfigVarInt_GetCell(CConfigVar *self)
 {
-    return ValueCell(self);
+    const int32_t result = IntVariable(self).CConfigVarInt::IntValue();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x599710 (int variable, slot 1, ret 0): fild dword ptr [ecx+8] leaves the exact integer as a double on the x87 stack */
 double CC_THISCALL S4R_CConfigVarInt_GetCellAsFloat(CConfigVar *self)
 {
-    return (double)ValueCell(self);
+    return static_cast<double>(IntVariable(self).m_value);
 }
 
-/* 0x599730 (int variable, slot 7, ret 4): fld dword ptr [esp+4]; ftol; mov [ecx+8], eax. _ftol returns 0x8000000000000000 for NaN
- * and out-of-range values, whose low dword is 0; the result (low dword) is also left in eax, the value the original returns. */
+/* 0x599730 (int variable, slot 7, ret 4) */
 int32_t CC_THISCALL S4R_CConfigVarInt_SetCellFromFloat(CConfigVar *self, float v)
 {
-    int64_t truncated = 0x8000000000000000LL;
-    if (v > -9.2233720368547758e18f && v < 9.2233720368547758e18f)
-        truncated = (int64_t)v;
-    ValueCell(self) = (int32_t)truncated;
-    return ValueCell(self);
+    const int32_t result = IntVariable(self).CConfigVarInt::SetFromFloat(v);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
-/* 0x599720 (int variable, slot 8, ret 4) and 0x5997B0 (float variable, slot 7, ret 4): mov [ecx+8], dword argument; eax = argument */
+/* 0x599720 (int variable, slot 8, ret 4) and 0x5997B0 (float variable, slot 7, ret 4): the same code, a store of the dword */
 int32_t CC_THISCALL S4R_CConfigVar_SetCellRaw(CConfigVar *self, int32_t v)
 {
-    ValueCell(self) = v;
-    return v;
+    const int32_t result = IntVariable(self).CConfigVarInt::SetValue(v);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
-/* 0x599780 (float variable, slot 0, ret 0): fld dword ptr [ecx+8]; jmp _ftol (truncation, 64-bit result in edx:eax) */
+/* 0x599780 (float variable, slot 0, ret 0; 64-bit result in edx:eax) */
 int64_t CC_THISCALL S4R_CConfigVarFloat_GetCellAsInt(CConfigVar *self)
 {
-    float v = LoadFloatCell(self);
-    if (v > -9.2233720368547758e18f && v < 9.2233720368547758e18f)
-        return (int64_t)v;
-    return (int64_t)0x8000000000000000LL;
+    return TruncateLikeFtol(FloatVariable(self).m_value);
 }
 
-/* 0x599790 (float variable, slot 1, ret 0): fld dword ptr [ecx+8]; ret (the float on the x87 stack) */
+/* 0x599790 (float variable, slot 1, ret 0): fld dword ptr [ecx+8]; ret */
 float CC_THISCALL S4R_CConfigVarFloat_GetCell(CConfigVar *self)
 {
-    return LoadFloatCell(self);
+    const float result = FloatVariable(self).CConfigVarFloat::FloatValue();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
-/* 0x5997A0 (float variable, slot 8, ret 4): fild dword ptr [esp+4]; fstp dword ptr [ecx+8] (one rounding to float, as the cast) */
+/* 0x5997A0 (float variable, slot 8, ret 4): fild dword ptr [esp+4]; fstp dword ptr [ecx+8] (one rounding, as the cast) */
 void CC_THISCALL S4R_CConfigVarFloat_SetCellFromInt(CConfigVar *self, int32_t v)
 {
-    union { int32_t bits; float value; } cell;
-    cell.value = (float)v;
-    ValueCell(self) = cell.bits;
+    FloatVariable(self).CConfigVarFloat::SetValue(v);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* The static initializers. Per variable the original has four little functions:
@@ -307,7 +317,7 @@ static void ConfigVarInit(const ConfigVarDef *d, void (CC_CDECL *destroy)())
 /* thiscall thunk of 0x431180 (slot 2); the original does not use this (it is overwritten by its own code) */
 msvc6::MsvcString *CC_THISCALL S4R_CConfigVar_DefaultString(CConfigVar *self, msvc6::MsvcString *out)
 {
-    msvc6::MsvcString *result = self->DefaultString(out);
+    msvc6::MsvcString *result = self->CConfigVar::StringValue(out);
     S4R_NO_TAIL_JUMP();
     return result;
 }
