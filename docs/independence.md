@@ -254,3 +254,36 @@ a lower bound and says little about converting a class that still writes the ori
 The two month tables (0x653EDC, 0x653F24; 12 entries of 6 bytes) are read from the exe. Writing them into the code as
 their first entry had broken the date of new saves. A constant may only be written into the code when the original never
 indexes it.
+
+## Engine DLLs and other first-party DLLs
+
+The goal also covers the game's own DLLs. Order: the exe first (the steps above), then the DLLs, smallest first.
+Third-party libraries stay: `mss32.dll`, `binkw32.dll`, `ddraw.dll`, `DbgHelp.dll` and the Microsoft runtime.
+
+`python -I tools\enginedependence.py <S4_Main.exe>` recounts the table and `--update` refuses a rise against
+`tools/enginedependence_baseline.json`. "Imports" are the exports that the exe or a game DLL imports, "open" are
+functions without a hook row (statically linked library code included), "addresses", "slots" and "names" are what the
+sources still take from the DLL: fixed addresses, the exe's import slots and mangled names.
+
+| DLL | Loaded | Imports | Functions | Hooked | Open | Data B | Resources B | Addresses | Slots | Names |
+|---|---|---|---|---|---|---|---|---|---|---|
+| VideoEngine | yes | 9 | 30 | 21 | 12 | 40 | 0 | 69 | 9 | 0 |
+| EventEngine | yes | 18 | 93 | 55 | 43 | 516 | 0 | 190 | 28 | 0 |
+| SoundEngine | no (replaced) | 28 | 221 | 151 | 73 | 672 | 0 | 578 | 29 | 0 |
+| BB_Support | yes | 26 | 141 | 92 | 58 | 3488 | 0 | 411 | 23 | 0 |
+| MapAccess | yes | 12 | 150 | 71 | 84 | 5392 | 0 | 346 | 12 | 0 |
+| GuiEngine2 | yes | 34 | 135 | 81 | 57 | 28304 | 0 | 249 | 34 | 0 |
+| MapGenerator | yes | 3 | 89 | 66 | 23 | 32180 | 0 | 176 | 3 | 0 |
+| EconomyAI | yes | 1 | 839 | 346 | 543 | 9624 | 0 | 1461 | 1 | 0 |
+| GfxEngine | yes | 86 | 323 | 286 | 64 | 531634 | 16976 | 326 | 81 | 0 |
+| S4_BBGCClient | yes | 1 | 427 | 0 | 427 | 36684 | 0 | 0 | 1 | 0 |
+| RTComp | yes | 0 | 359 | 0 | 359 | 11344 | 0 | 19 | 0 | 0 |
+| Utility | for screenshots | 0 | 334 | 0 | 334 | 4836 | 0 | 19 | 0 | 0 |
+| SaveGameAccess | no (unused) | 0 | 126 | 0 | 126 | 6576 | 0 | 0 | 0 | 0 |
+
+- "Loaded" was read from the module list of a running romans1 game on 2026-12-29.
+- A DLL the exe imports statically cannot just be deleted. The launcher already removes the import of
+  `SoundEngine.dll` in the new process, and `S4Rebuild.dll` fills the import slots; the others go the same way.
+- `S4_BBGCClient.dll` is the client of Blue Byte's Game Channel (one export used), `RTComp.dll` the run-time
+  compiler that the start-up loads through `GetLibInstance`, `Utility.dll` writes the JPEG screenshots.
+- Not counted: exports fetched with `GetProcAddress` and calls through vtables.

@@ -1,0 +1,145 @@
+{
+ "VideoEngine": {
+  "imports": 9,
+  "functions": 30,
+  "hooked": 21,
+  "open": 12,
+  "data": 40,
+  "resources": 0,
+  "addresses": 69,
+  "slots": 9,
+  "names": 0
+ },
+ "EventEngine": {
+  "imports": 18,
+  "functions": 93,
+  "hooked": 55,
+  "open": 43,
+  "data": 516,
+  "resources": 0,
+  "addresses": 190,
+  "slots": 28,
+  "names": 0
+ },
+ "SoundEngine": {
+  "imports": 28,
+  "functions": 221,
+  "hooked": 151,
+  "open": 73,
+  "data": 672,
+  "resources": 0,
+  "addresses": 578,
+  "slots": 29,
+  "names": 0
+ },
+ "BB_Support": {
+  "imports": 26,
+  "functions": 141,
+  "hooked": 92,
+  "open": 58,
+  "data": 3488,
+  "resources": 0,
+  "addresses": 411,
+  "slots": 23,
+  "names": 0
+ },
+ "MapAccess": {
+  "imports": 12,
+  "functions": 150,
+  "hooked": 71,
+  "open": 84,
+  "data": 5392,
+  "resources": 0,
+  "addresses": 346,
+  "slots": 12,
+  "names": 0
+ },
+ "GuiEngine2": {
+  "imports": 34,
+  "functions": 135,
+  "hooked": 81,
+  "open": 57,
+  "data": 28304,
+  "resources": 0,
+  "addresses": 249,
+  "slots": 34,
+  "names": 0
+ },
+ "MapGenerator": {
+  "imports": 3,
+  "functions": 89,
+  "hooked": 66,
+  "open": 23,
+  "data": 32180,
+  "resources": 0,
+  "addresses": 176,
+  "slots": 3,
+  "names": 0
+ },
+ "EconomyAI": {
+  "imports": 1,
+  "functions": 839,
+  "hooked": 346,
+  "open": 543,
+  "data": 9624,
+  "resources": 0,
+  "addresses": 1461,
+  "slots": 1,
+  "names": 0
+ },
+ "GfxEngine": {
+  "imports": 86,
+  "functions": 323,
+  "hooked": 286,
+  "open": 64,
+  "data": 531634,
+  "resources": 16976,
+  "addresses": 326,
+  "slots": 81,
+  "names": 0
+ },
+ "S4_BBGCClient": {
+  "imports": 1,
+  "functions": 427,
+  "hooked": 0,
+  "open": 427,
+  "data": 36684,
+  "resources": 0,
+  "addresses": 0,
+  "slots": 1,
+  "names": 0
+ },
+ "RTComp": {
+  "imports": 0,
+  "functions": 359,
+  "hooked": 0,
+  "open": 359,
+  "data": 11344,
+  "resources": 0,
+  "addresses": 19,
+  "slots": 0,
+  "names": 0
+ },
+ "Utility": {
+  "imports": 0,
+  "functions": 334,
+  "hooked": 0,
+  "open": 334,
+  "data": 4836,
+  "resources": 0,
+  "addresses": 19,
+  "slots": 0,
+  "names": 0
+ },
+ "SaveGameAccess": {
+  "imports": 0,
+  "functions": 126,
+  "hooked": 0,
+  "open": 126,
+  "data": 6576,
+  "resources": 0,
+  "addresses": 0,
+  "slots": 0,
+  "names": 0
+ }
+}
