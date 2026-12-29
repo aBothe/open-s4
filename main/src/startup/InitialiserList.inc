@@ -561,12 +561,12 @@ static void CC_CDECL Destroy_004C0D80()
 
 static void CC_CDECL Destroy_004C10F0()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B4430u, 16, 6, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::campaigns::CStateBriefing::CampaignMapFormats()), 16, 6, IAT_PTR(0x005C1530u));
 }
 
 static void CC_CDECL Destroy_004C12F0()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B4490u, 16, 6, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::campaigns::CStateBriefing::CampaignSpeechFormats()), 16, 6, IAT_PTR(0x005C1530u));
 }
 
 static void CC_CDECL Destroy_004CAC00()

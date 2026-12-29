@@ -55,7 +55,7 @@ public:
     static uint8_t &ExtrasEconomyGame() { return ::game::InGameDialogState::Instance().extrasEconomyGame; } /* set when dialog 8 opens */
     static unsigned &RenderSkipLimit() { return reinterpret_cast<unsigned &>(::config::ConfigVariables::Value(::config::ConfigVariable::GFXOPTIONS_RenderSlice)); } /* render history below this: render although on time */
     static unsigned &CurrentTick() { return GAME_VAR(unsigned, 0x00A329FCu); }
-    static engine::CursorShape &SavedCursor() { return GAME_VAR(engine::CursorShape, 0x007B4590u); }
+    static engine::CursorShape &SavedCursor() { static engine::CursorShape value{}; return value; } /* 0x7B4590 */
 
     static CStateGame *&Current() { return GAME_VAR(CStateGame *, 0x00A32A04u); } /* the pointer at 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */
     /* the game speed (0x652250): 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */

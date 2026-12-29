@@ -31,9 +31,9 @@ public:
     static void *&Obj65D6D0() { return GAME_VAR(void *, 0x0065D6D0u); }
     static int &FirstHidden() { return ::game::CEndStatistic::Instance().tail; } /* subtracted from the player count: the rows shown */
     static uint8_t &StrengthPage() { return GAME_VAR(uint8_t, 0x00A161B2u); } /* set by the 0xA18 / 0xA19 buttons */
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B4580u); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B4584u); }
-    static int &DetailsOpen() { return GAME_VAR(int, 0x007B458Cu); }
+    static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* 0x7B4580 */
+    static DWORD &LastRender() { static DWORD value{}; return value; } /* 0x7B4584 */
+    static int &DetailsOpen() { static int value{}; return value; } /* 0x7B458C */
     /* the details dialog 0x15 (CStateEndStatistic_Details.cpp): the scroll position of its rows, the index of the first row shown
        (0xA0BB88, right after the 100 entries of StatDetailEntry; the dialog procedure 0x538AF0 stores it) and the ten control ids
        of the first and the second text of a row (0x5FDBB4 and 0x5FDBDC) */

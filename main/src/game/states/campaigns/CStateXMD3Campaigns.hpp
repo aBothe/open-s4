@@ -14,10 +14,10 @@ public:
 
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */
     static DWORD &LastRender() { static DWORD value{}; return value; }
-    static int &ProgressCamp15() { return GAME_VAR(int, 0x007B4548u); } /* GetCampaignProgress(0x15) */
-    static int &ProgressCamp17() { return GAME_VAR(int, 0x007B4550u); } /* GetCampaignProgress(0x17) */
-    static int &ProgressCamp16() { return GAME_VAR(int, 0x007B454Cu); } /* GetCampaignProgress(0x16) */
-    static int &ProgressCamp18() { return GAME_VAR(int, 0x007B4554u); } /* GetCampaignProgress(0x18) */
+    static int &ProgressCamp15() { static int value{}; return value; } /* 0x7B4548: GetCampaignProgress(0x15) */
+    static int &ProgressCamp17() { static int value{}; return value; } /* 0x7B4550: GetCampaignProgress(0x17) */
+    static int &ProgressCamp16() { static int value{}; return value; } /* 0x7B454C: GetCampaignProgress(0x16) */
+    static int &ProgressCamp18() { static int value{}; return value; } /* 0x7B4554: GetCampaignProgress(0x18) */
 
     explicit CStateXMD3Campaigns(int unused);                /* 0x4df8c0 */
     ~CStateXMD3Campaigns() override;                         /* 0x4df9a0 (deleting: 0x4df980) */

@@ -357,6 +357,8 @@ for address, name in sorted({
 MOVED[0x841D30] = "reinterpret_cast<uintptr_t>(game::map::CTilingState::Instance().sectorSlots)"
 for address, colour in ((0x7D14C0, "blue"), (0x7D14D8, "green"), (0x7D14F0, "red")):
     MOVED[address] = "reinterpret_cast<uintptr_t>(game::MiniMapPaletteState::Instance().%sVariable)" % colour
+for address, name in ((0x7B4430, "CampaignMapFormats"), (0x7B4490, "CampaignSpeechFormats")):
+    MOVED[address] = "reinterpret_cast<uintptr_t>(game::states::campaigns::CStateBriefing::%s())" % name
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

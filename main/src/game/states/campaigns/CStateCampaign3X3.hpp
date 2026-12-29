@@ -14,8 +14,8 @@ public:
     static uint8_t * MiscData01() { return reinterpret_cast<uint8_t *>(0x007B8D10u); } /* Data01..04: 16 encrypted bytes */
 
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B4558u); }
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B455Cu); }
+    static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* 0x7B4558 */
+    static DWORD &LastRender() { static DWORD value{}; return value; } /* 0x7B455C */
     static int &MiscData05() { return GAME_VAR(int, 0x007B8CB8u); }
     /* 0x655520: the key "Data05" of the campaign progress in Config\MiscData2.cfg (GetInt and write of MiscData05) */
     static const char *Data05Key() { return "Data05"; }

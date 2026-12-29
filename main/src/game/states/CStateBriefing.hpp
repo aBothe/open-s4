@@ -13,16 +13,16 @@ namespace game::states::campaigns {
 class CStateBriefing : public CGameState {       /* mission briefing (dialog 0xA); 0x10 bytes, vtable 0x5D8A54 */
 public:
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B442Au); }
-    static uint8_t &IsCampaign() { return GAME_VAR(uint8_t, 0x007B4424u); }
-    static uint8_t &PictureShown() { return GAME_VAR(uint8_t, 0x007B4425u); }
-    static int &Campaign() { return GAME_VAR(int, 0x007B441Cu); }
-    static int &Mission() { return GAME_VAR(int, 0x007B4420u); }
+    static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* 0x7B442A */
+    static uint8_t &IsCampaign() { static uint8_t value{}; return value; } /* 0x7B4424 */
+    static uint8_t &PictureShown() { static uint8_t value{}; return value; } /* 0x7B4425 */
+    static int &Campaign() { static int value{}; return value; } /* 0x7B441C */
+    static int &Mission() { static int value{}; return value; } /* 0x7B4420 */
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43D0u); }
     /* std::string formats built by static initializers (0x4C0F20, 0x4C1120), index campaign - 1:
        "Map\Campaign\roman%02i.map"..., "Snd\Campaign\roman%02i.mp3"... */
-    static msvc6::MsvcString *CampaignMapFormats() { return reinterpret_cast<msvc6::MsvcString *>(0x007B4430u); }
-    static msvc6::MsvcString *CampaignSpeechFormats() { return reinterpret_cast<msvc6::MsvcString *>(0x007B4490u); }
+    static msvc6::MsvcString *CampaignMapFormats() { static msvc6::MsvcString formats[6]{}; return formats; } /* 0x7B4430 */
+    static msvc6::MsvcString *CampaignSpeechFormats() { static msvc6::MsvcString formats[6]{}; return formats; } /* 0x7B4490 */
     static void CC_CDECL InitMapFormats();         /* 0x4C0F20: the static initializer's part for CampaignMapFormats() */
     static void CC_CDECL InitSpeechFormats();      /* 0x4C1120: the static initializer's part for CampaignSpeechFormats() */
     /* [campaign * 12 + mission] */

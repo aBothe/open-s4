@@ -14,7 +14,7 @@ public:
 
     static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B439Au); } /* bit 0: the last render time is set */
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B4394u); }
-    static int &Progress() { return GAME_VAR(int, 0x007B4520u); } /* GetCampaignProgress(AOROMAN_CAMPAIGN) when the screen opens */
+    static int &Progress() { static int value{}; return value; } /* 0x7B4520: GetCampaignProgress(AOROMAN_CAMPAIGN) when the screen opens */
 
     explicit CStateAOCampaignRoman(int unused);               /* 0x4bf0e0 (the factory passes one unused int) */
     ~CStateAOCampaignRoman() override;                        /* 0x4bf190 (deleting: 0x4bf170) */

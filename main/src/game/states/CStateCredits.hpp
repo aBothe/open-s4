@@ -13,8 +13,8 @@ class CStateCredits : public CGameState {
 public:
 
     static int32_t &Dialog4Reset() { return GAME_VAR(int32_t, 0x00A0AD3Cu); } /* set to -1 by dialog 0x11 (its name is not known) */
-    static uint8_t &FrameDrawn() { return GAME_VAR(uint8_t, 0x007B4570u); } /* a frame is rendered and waits to be shown */
-    static DWORD &LastShow() { return GAME_VAR(DWORD, 0x007B456Cu); } /* the time its show may be repeated */
+    static uint8_t &FrameDrawn() { static uint8_t value{}; return value; } /* 0x7B4570: a frame is rendered and waits to be shown */
+    static DWORD &LastShow() { static DWORD value{}; return value; } /* 0x7B456C: the time its show may be repeated */
     /* the scroll step's state (Scroll, 0x534CB0): the wait counter (ticks left before the next step), the phase counter, the
        speed (float, the pixels per step as a float), the direction (+1 or -1), the vertical position (1 to 0x1B8) and the phase
        limit of a wrap. The names are guesses from their use. */

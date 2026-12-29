@@ -13,8 +13,8 @@ namespace game::states::menus {
 class CStateEcoStatistic : public CGameState {
 public:
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B457Cu); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B4578u); }
+    static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* 0x7B457C: bit 0: the last render time is set */
+    static DWORD &LastRender() { static DWORD value{}; return value; } /* 0x7B4578 */
 
     explicit CStateEcoStatistic(int param);           /* 0x4c37e0 */
     ~CStateEcoStatistic() override;                   /* 0x4c3880 (deleting: 0x4c3860) */
