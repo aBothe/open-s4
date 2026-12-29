@@ -86,9 +86,8 @@ void CC_CDECL S4R_CWalkingCells_Add(int x, int y, int group, int delta) { game::
    0x8327A4 to 1 */
 uint32_t game::movement::CWalkingCells::Reset()
 {
-    uint32_t *const words = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x0081FEA4u));
-    for (uint32_t i = 0; i < 0x4A40u; ++i)
-        words[i] = 0;
+    for (uint32_t i = 0; i < kWordCount; ++i)
+        Words()[i] = 0;
     ResetFlag() = 1;
     return 0;
 }

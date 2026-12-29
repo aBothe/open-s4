@@ -1,5 +1,6 @@
 /* game/map/BlockObjectCursor.cpp - see BlockObjectCursor.hpp. Originals: Initialise 0x51C550 (thiscall, five stack arguments, ret
    0x14, returns this) and Next 0x51C5D0 (thiscall, no arguments, ret 0, returns al). */
+#include "game/movement/CWalkingCells.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/map/BlockObjectCursor.hpp"
@@ -20,7 +21,6 @@ constexpr uintptr_t kObjectKindOffset = 0x20;      /* byte: the kind in the high
 constexpr uintptr_t kObjectNextIdOffset = 0x1E;    /* word: the next object of the block chain */
 
 /* the block table at 0x820324: nine words per block (indexed 9 * block + team) and the head ids at 0x9A4690, 20 bytes per block */
-const uintptr_t kBlockTeamCountAddress = 0x00820324u;
 const uintptr_t kBlockHeadAddress = 0x009A4690u;
 constexpr uint32_t kBlockTeamCountsPerBlock = 9;
 constexpr int32_t kMinimumTeamCountDifference = 0x10;
@@ -101,8 +101,8 @@ bool BlockObjectCursor::Next()
         ++blockCursor_;
         const uint32_t blockIndex = (static_cast<uint32_t>(cell.y) << 6) + static_cast<uint32_t>(cell.x);
 
-        const uint16_t teamCountOfBlock = reinterpret_cast<const uint16_t *>(kBlockTeamCountAddress)[kBlockTeamCountsPerBlock * blockIndex];
-        const uint16_t teamCountOfTeam = reinterpret_cast<const uint16_t *>(kBlockTeamCountAddress)[kBlockTeamCountsPerBlock * blockIndex + teamIndex_];
+        const uint16_t teamCountOfBlock = reinterpret_cast<const uint16_t *>(::game::movement::CWalkingCells::Table())[kBlockTeamCountsPerBlock * blockIndex];
+        const uint16_t teamCountOfTeam = reinterpret_cast<const uint16_t *>(::game::movement::CWalkingCells::Table())[kBlockTeamCountsPerBlock * blockIndex + teamIndex_];
         if (static_cast<int32_t>(teamCountOfBlock) - static_cast<int32_t>(teamCountOfTeam) < kMinimumTeamCountDifference)
         {
             objectId = 0;

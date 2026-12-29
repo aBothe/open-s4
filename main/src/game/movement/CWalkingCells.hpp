@@ -10,11 +10,16 @@
 namespace game {
 namespace movement {
 
-/* The influence table at 0x820324: nine shorts per cell (cell = x + 64 * y). Entry 0 of a cell takes every
+/* The influence table (0x820324 in the original): nine shorts per cell (cell = x + 64 * y). Entry 0 of a cell takes every
    change; entry `group` of the cell takes it too (the group's value is from the table at 0x8076DC). The class
    name is a guess: the original has no such class. */
 class CWalkingCells {
 public:
+    static constexpr uint32_t kWordCount = 0x4A40;
+    /* the block that Reset clears (0x81FEA4 to 0x8327A4): 0x480 bytes that a negative y reaches into, then the table */
+    static uint32_t *Words() { static uint32_t words[kWordCount]{}; return words; }
+    /* the influence table (0x820324) */
+    static int16_t *Table() { return reinterpret_cast<int16_t *>(Words() + 0x120); }
     /* 0x51BE00 (cdecl): the centre cell gets a weight (the delta, times 8 when the delta is 2 or more in
        size); the eight neighbours get the delta itself. The original has no bounds test for y. */
     static void Add(int x, int y, int group, int delta);

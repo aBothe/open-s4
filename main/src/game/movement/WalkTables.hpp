@@ -3,6 +3,7 @@
 #ifndef S4R_WALKTABLES_HPP
 #define S4R_WALKTABLES_HPP
 
+#include "game/movement/CWalkingCells.hpp"
 #include "game/map/LandscapeState.hpp"
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
@@ -49,7 +50,7 @@ struct WalkTables {
     static WalkCellList *CellLists() { return reinterpret_cast<WalkCellList *>(0x009A4690u); }
 
     /* 0x820324 (shorts): nine shorts per cell */
-    static int16_t *CellShorts() { return reinterpret_cast<int16_t *>(0x00820324u); }
+    static int16_t *CellShorts() { return CWalkingCells::Table(); }
 
     /* 0x9F8CAC (dword): set to 1 by Initialize (the end of 0x525CE0), cleared by ReleaseCellReset. The original has no
        name; it is the dword just behind the id table 0x9B8CAC (0x10000 dwords). Nonzero means the cell influence

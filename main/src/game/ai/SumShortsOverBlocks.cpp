@@ -4,6 +4,7 @@
  * index = cx * 64 + cy: a = word 0x820324[team + 9 * index], b = word 0x820324[9 * index], sumA += a, sumB += b - a (dword
  * arithmetic). Blocks outside the grid are skipped. Then out[0] = sumA, out[1] = sumB.
  * The original's outer loop variable starts at -2 and the cell index is taken before its team offset is added. */
+#include "game/movement/CWalkingCells.hpp"
 #include "game/PlayerTeams.hpp"
 #include "s4.h"
 #include "game/ai/SumShortsOverBlocks.hpp"
@@ -12,7 +13,6 @@ namespace game::ai {
 
 namespace {
 
-const uintptr_t kShortTableAddress = 0x00820324u;
 constexpr int32_t kBlockGridWidth = 0x40;
 constexpr int32_t kBlockRadius = 2;
 constexpr int32_t kCellStride = 9;
@@ -25,7 +25,7 @@ void CC_CDECL S4R_SumShortsOverBlocks_5092A0(int32_t player, int32_t y, int32_t 
     const int32_t team = ::game::PlayerTeams::State().team[player];
     const int32_t blockX = x >> 4;
     const int32_t blockY = y >> 4;
-    const uint16_t *const shorts = reinterpret_cast<const uint16_t *>(kShortTableAddress);
+    const uint16_t *const shorts = reinterpret_cast<const uint16_t *>(::game::movement::CWalkingCells::Table());
 
     uint32_t sumA = 0;
     uint32_t sumB = 0;
