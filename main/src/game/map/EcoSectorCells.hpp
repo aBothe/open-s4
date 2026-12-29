@@ -5,6 +5,7 @@
 #ifndef S4R_GAME_MAP_ECOSECTORCELLS_HPP
 #define S4R_GAME_MAP_ECOSECTORCELLS_HPP
 
+#include "game/map/CTilingState.hpp"
 #include "msvc6.h"
 #include "game/map/EcoSector.hpp"
 
@@ -12,16 +13,15 @@ namespace game::map {
 
 class EcoSectorCells {
 public:
-    /* the table's address in S4_Main.exe; 0x4000 EcoSector entries */
-    static inline const uintptr_t kAddress = 0x008F3E0Cu;
+    /* 0x4000 EcoSector entries (CTilingState::ecoSectorCells) */
     static constexpr uint32_t kEntryCount = 0x4000;
 
     /* the entry of an eco sector id; the caller checks the id, as the original does */
-    static EcoSector &At(uint32_t id) { return reinterpret_cast<EcoSector *>(kAddress)[id]; }
+    static EcoSector &At(uint32_t id) { return reinterpret_cast<EcoSector *>(CTilingState::Instance().ecoSectorCells)[id]; }
 
-    /* the dword of eco sector id at kAddress + 4 * id, the cell count the tiling code adds to and subtracts from (CTiling.cpp
+    /* the dword of eco sector id, the cell count the tiling code adds to and subtracts from (CTiling.cpp
        uses this 4-byte stride; the name is by use) */
-    static uint32_t &CellCountWord(uintptr_t id) { return GAME_VAR(uint32_t, kAddress + 4u * id); }
+    static uint32_t &CellCountWord(uintptr_t id) { return CTilingState::Instance().ecoSectorCells[id]; }
 
     /* every entry to -1 (unused), the first step of RebuildSectors */
     static void MarkAllUnused()

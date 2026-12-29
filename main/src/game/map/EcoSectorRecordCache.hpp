@@ -6,6 +6,7 @@
 #ifndef S4R_GAME_MAP_ECOSECTORRECORDCACHE_HPP
 #define S4R_GAME_MAP_ECOSECTORRECORDCACHE_HPP
 
+#include "game/map/CTilingState.hpp"
 #include "msvc6.h"
 #include "game/map/EcoSectorRecordIndex.hpp"
 
@@ -13,23 +14,21 @@ namespace game::map {
 
 class EcoSectorRecordCache {
 public:
-    /* the addresses in S4_Main.exe: the cursor (a tile record index, 10 .. the record count), then the table */
-    static inline const uintptr_t kCursorAddress = 0x0086BE00u;
-    static inline const uintptr_t kAddress = 0x0086BE04u;
+    /* the cursor (a tile record index, 10 .. the record count) and the table are in CTilingState */
     static constexpr uint32_t kEntryCount = 0x4000;
 
     /* the entry of an eco sector id; the caller checks the id, as the original does */
-    static EcoSectorRecordIndex &At(uint32_t id) { return reinterpret_cast<EcoSectorRecordIndex *>(kAddress)[id]; }
+    static EcoSectorRecordIndex &At(uint32_t id) { return reinterpret_cast<EcoSectorRecordIndex *>(CTilingState::Instance().recordCache)[id]; }
 
-    static int32_t Cursor() { return *reinterpret_cast<int32_t *>(kCursorAddress); }
-    static void SetCursor(int32_t record) { *reinterpret_cast<int32_t *>(kCursorAddress) = record; }
+    static int32_t Cursor() { return CTilingState::Instance().recordCacheCursor; }
+    static void SetCursor(int32_t record) { CTilingState::Instance().recordCacheCursor = record; }
 
     /* the cursor and every entry to 0, the entries as 0x2000 dwords as RebuildSectors does */
     static void Clear()
     {
         SetCursor(0);
         for (uint32_t i = 0; i < kEntryCount / 2; ++i) {
-            reinterpret_cast<uint32_t *>(kAddress)[i] = 0;
+            reinterpret_cast<uint32_t *>(CTilingState::Instance().recordCache)[i] = 0;
         }
     }
 };

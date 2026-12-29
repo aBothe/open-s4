@@ -860,6 +860,7 @@ void S4R_Log(const char *fmt, ...)
 #include "game/ecosector/supply/SupplyPriorityVars.hpp"
 #include "util/MapFileNameFormats.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/map/CTilingState.hpp"
 #include "startup/InitialiserList.inc"
 
 /* 0x5B063A, the exe's entry point (the C runtime's WinMainCRTStartup): what it does before and after WinMain, with the

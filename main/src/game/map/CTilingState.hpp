@@ -1,5 +1,5 @@
-/* game/map/CTilingState.hpp - CTilingState (name is a guess): the variables of CTiling, 0x904060 to 0x9A4148 in the exe, all
-   zero at the start. The layout is the exe's: the CTiling object starts at vtable, and the head index, the end sentinel and
+/* game/map/CTilingState.hpp - CTilingState (name is a guess): the variables of CTiling and of the tile code around it, 0x8327A4 to
+   0x9A4148 in the exe, all zero at the start. The layout is the exe's, as neighbouring tables overrun into each other: the CTiling object starts at vtable, and the head index, the end sentinel and
    two free list words lie inside the record table (CTiling's accessors). A variable of the rebuild now
    (engine/MovedGlobals.cpp). */
 #ifndef S4R_GAME_MAP_CTILINGSTATE_HPP
@@ -12,6 +12,72 @@ namespace game::map {
 struct CTilingState {
     static CTilingState &Instance() { return s_instance; }
 
+    /* the owner bytes of the 16 x 16 blocks (0x832828), inside blockScratch */
+    uint8_t *BlockOwnerBytes() { return reinterpret_cast<uint8_t *>(blockScratch) + 0x80; }
+    /* the level bytes of the blocks (0x86ADBC), inside blockCounters */
+    uint8_t *BlockLevels() { return reinterpret_cast<uint8_t *>(blockCounters) + 0x40; }
+
+    /* 0x8327A4: CWalkingCells::ResetFlag */
+    uint32_t walkingCellsResetFlag;
+    /* 0x8327A8 (0x840 dwords): cleared by RebuildBlockTables; it is the row above the owner bytes (kBlockOwnerBits - 0x80). */
+    /* 0x832828: one byte of owner bits per 16 x 16 block (2 bytes per block, 0x80 per row of blocks); MarkOwnerBits sets them,
+       BlockOwners and RebuildBlockTables fill them. */
+    uint32_t blockScratch[0x840];
+    uint8_t  staticObjectBytes[0x10]; /* guard bytes of the C++ library's static objects; not used */
+    /* 0x8348B8 (dword): the last eco sector id handed out when no eco sector manager is used (RebuildSectors). */
+    uint32_t nextEcoSectorId;
+    uint32_t unused8BC;
+    /* 0x8348C0: the CTilingBlock object */
+    /* 0x8348C8 (dword): the entry count that CTilingBlock::Publish leaves for each block (BuildBlocks reads it after Publish). Name by use. */
+    uint8_t  blockObject[0x921C];
+    /* 0x83DADC: 19 dwords, dy * W + dx of the byte pairs at 0x66E6EC; Setup writes them, CTilingBlock::BuildFlagged reads them. */
+    int32_t  neighbourOffsets19[19];
+    uint32_t initWordB;
+    /* 0x83DB2C: the row above the tile chains and the chains from 0x83DC2C (RelinkTiles clears all of it) */
+    /* 0x83DC2C: the head and tail record of the tile chain of each block (a word each, 4 bytes per block), used by LinkTile,
+       UnlinkTile, BlockOwners and ClearOwnerBits. */
+    uint32_t blockChainWords[0x1080];
+    uint32_t unusedD2C;
+    /* 0x841D30: the sector slot block (AllocateSlot, FreeSlot, ResetBlockTable), see SectorSlots() */
+    uint8_t  sectorSlots[0x8004];
+    /* 0x849D34 (dword per sector id): the number of cells of each sector. CountSectors adds one per cell with that sector. */
+    int32_t  sectorCells[0x8001];
+    /* 0x869D38 (dword, signed): the first-free mark of the word pool 0x873E04 (TileLinks::FirstFreeMark). CompactWordPool moves it. */
+    int32_t  wordPoolFirstFree;
+    /* 0x869D3C (dword): the tile count, the highest record in use (AllocRecord raises it, RebuildFreeList and ReserveTiles
+       move it; Publish takes the count plus one as the base of the new records). */
+    uint32_t tileCount;
+    uint32_t unusedD40[2];
+    /* 0x869D48 (0x400 dwords, one bit per record index): the visit marks of FloodEcoSectorCells. The callers clear them (0x521BA0 does, with
+       rep stosd of 0x400 dwords). */
+    uint32_t visitWords[0x400];
+    /* 0x86AD48 (six dwords): the offsets of the six neighbours of a cell in the grid (set by Setup, see the header of Setup). */
+    int32_t  neighbourOffsets6[6];
+    /* 0x86AD60 (six dwords): a second copy of the neighbour offsets (kNeighbourOffsets6), written by Setup from the same values
+       (dx + dy * W). No reader is found in this class; the name is by use. */
+    int32_t  neighbourOffsetCopy[6];
+    uint8_t  staticObjectBytes2[4];
+    /* 0x86AD7C (0x420 dwords): the block counters that BuildBlocks clears (name by use). The byte grid kBlockLevels starts 0x40 further. */
+    /* 0x86ADBC (one byte per block, 0x40 per block row): the block level bytes that BuildBlocks adds to. CAnimalManager::MapLevel
+       is the same address under another name (a guess from its use there). */
+    int32_t  blockCounters[0x420];
+    /* 0x86BDFC (dword, signed): the top mark of the word pool 0x873E04 (TileLinks::TopMark). CompactWordPool moves it. */
+    int32_t  wordPoolTop;
+    /* 0x86BE00, 0x86BE04: EcoSectorRecordCache */
+    int32_t  recordCacheCursor;
+    uint16_t recordCache[0x4000];
+    /* 0x873E04: the word pool of the tile link lists (TileRecord::WordPool) */
+    uint16_t wordPool[0x3FFFE];
+    /* 0x8F3E00: the head of the second pool (TileLinks) */
+    uint8_t  secondPoolHead[4];
+    /* 0x8F3E04 and 0x83DB28 (dwords): cleared by InitRecords; no other use is found in the rebuild. Names by use. */
+    uint32_t initWordA;
+    /* 0x8F3E08 (dword): the flag of FlushPendingRecord, see FlushPendingFlag() */
+    uint32_t flushPendingFlag;
+    /* 0x8F3E0C: EcoSectorCells */
+    uint32_t ecoSectorCells[0x4001];
+    /* 0x903E10: the TileWalkQueue object */
+    uint8_t  walkQueue[0x250];
     /* 0x904060 (dword): the number of records in use (RebuildFreeList sets it, AllocRecord and FreeRecord move it). */
     int32_t  usedTileCount;
     /* 0x904064 (dword): the table index (pass) of the last GatherNeighbourhood call. The name is a guess from that use. */
@@ -90,12 +156,28 @@ private:
 
 inline CTilingState CTilingState::s_instance{};
 
-static_assert(offsetof(CTilingState, recordList) == 0x18, "CTilingState::recordList");
-static_assert(offsetof(CTilingState, vtable) == 0x90, "CTilingState::vtable");
-static_assert(offsetof(CTilingState, records) == 0x98, "CTilingState::records");
-static_assert(offsetof(CTilingState, lastFreeTile) == 0xA0088, "CTilingState::lastFreeTile");
-static_assert(offsetof(CTilingState, gridWidth) == 0xA00D4, "CTilingState::gridWidth");
-static_assert(sizeof(CTilingState) == 0xA00E8, "CTilingState");
+static_assert(offsetof(CTilingState, blockScratch) == 0x4, "CTilingState::blockScratch");
+static_assert(offsetof(CTilingState, nextEcoSectorId) == 0x2114, "CTilingState::nextEcoSectorId");
+static_assert(offsetof(CTilingState, blockObject) == 0x211C, "CTilingState::blockObject");
+static_assert(offsetof(CTilingState, neighbourOffsets19) == 0xB338, "CTilingState::neighbourOffsets19");
+static_assert(offsetof(CTilingState, blockChainWords) == 0xB388, "CTilingState::blockChainWords");
+static_assert(offsetof(CTilingState, sectorSlots) == 0xF58C, "CTilingState::sectorSlots");
+static_assert(offsetof(CTilingState, sectorCells) == 0x17590, "CTilingState::sectorCells");
+static_assert(offsetof(CTilingState, wordPoolFirstFree) == 0x37594, "CTilingState::wordPoolFirstFree");
+static_assert(offsetof(CTilingState, visitWords) == 0x375A4, "CTilingState::visitWords");
+static_assert(offsetof(CTilingState, neighbourOffsets6) == 0x385A4, "CTilingState::neighbourOffsets6");
+static_assert(offsetof(CTilingState, blockCounters) == 0x385D8, "CTilingState::blockCounters");
+static_assert(offsetof(CTilingState, recordCache) == 0x39660, "CTilingState::recordCache");
+static_assert(offsetof(CTilingState, wordPool) == 0x41660, "CTilingState::wordPool");
+static_assert(offsetof(CTilingState, ecoSectorCells) == 0xC1668, "CTilingState::ecoSectorCells");
+static_assert(offsetof(CTilingState, walkQueue) == 0xD166C, "CTilingState::walkQueue");
+static_assert(offsetof(CTilingState, usedTileCount) == 0xD18BC, "CTilingState::usedTileCount");
+static_assert(offsetof(CTilingState, recordList) == 0xD18D4, "CTilingState::recordList");
+static_assert(offsetof(CTilingState, vtable) == 0xD194C, "CTilingState::vtable");
+static_assert(offsetof(CTilingState, records) == 0xD1954, "CTilingState::records");
+static_assert(offsetof(CTilingState, lastFreeTile) == 0x171944, "CTilingState::lastFreeTile");
+static_assert(offsetof(CTilingState, gridWidth) == 0x171990, "CTilingState::gridWidth");
+static_assert(sizeof(CTilingState) == 0x1719A4, "CTilingState");
 
 } // namespace game::map
 

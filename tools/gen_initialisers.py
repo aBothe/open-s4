@@ -354,6 +354,7 @@ for address, name in sorted({
 }.items()):
     MOVED[address] = ("reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At("
                       "game::ecosector::supply::SupplyPriorityVariable::%s))" % name)
+MOVED[0x841D30] = "reinterpret_cast<uintptr_t>(game::map::CTilingState::Instance().sectorSlots)"
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

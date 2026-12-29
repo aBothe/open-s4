@@ -98,6 +98,10 @@ static const struct {
     {0x00A18262u, 0x12u, "InGameDialogState"},
     {0x00A18276u, 0x1u, "InGameDialogState"},
     {0x007D19ACu, 0x6D8u, "CPlayerManager"},
+    {0x008327A4u, 0x2104u, "CTilingState"},
+    {0x008348B8u, 0x35488u, "CTilingState"}, /* up to SpareWordPoolDword, which kMoved watches */
+    {0x00869D44u, 0x1034u, "CTilingState"},
+    {0x0086AD7Cu, 0x992E4u, "CTilingState"},
     {0x00904060u, 0xA00E8u, "CTilingState"},
     {0x00A30C90u, 0x5u, "GUI dialog variables"},
     {0x00A30C9Cu, 0x1u, "GUI dialog variables"},

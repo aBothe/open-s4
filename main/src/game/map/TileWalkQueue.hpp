@@ -4,6 +4,7 @@
 #ifndef S4R_GAME_MAP_TILEWALKQUEUE_HPP
 #define S4R_GAME_MAP_TILEWALKQUEUE_HPP
 
+#include "game/map/CTilingState.hpp"
 #include "msvc6.h"
 #include "game/map/TileIdSet.hpp"
 
@@ -12,7 +13,7 @@ namespace game::map {
 class TileWalkQueue {
 public:
     /* the queue object at 0x903E10 */
-    static TileWalkQueue *Instance() { return reinterpret_cast<TileWalkQueue *>(0x00903E10u); }
+    static TileWalkQueue *Instance() { return reinterpret_cast<TileWalkQueue *>(::game::map::CTilingState::Instance().walkQueue); }
 
     /* 0x51FAC0 (thiscall, no stack arguments; returns this in eax): the count byte at +0xC becomes zero and the 0x90 dwords
        from +0xD on become -1. */

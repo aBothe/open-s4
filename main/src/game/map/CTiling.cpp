@@ -540,7 +540,7 @@ void game::map::CTiling::UpdateEdgeFlagsForBlocks()
     const int32_t blocks = GridWidth() >> 4;
     if (blocks <= 0)
         return;
-    const uint8_t *const table = reinterpret_cast<const uint8_t *>(kBlockOwnerBits);
+    const uint8_t *const table = ::game::map::CTilingState::Instance().BlockOwnerBytes();
     for (int32_t row = 0; row < blocks; ++row) {
         for (int32_t col = 0; col < blocks; ++col) {
             if (table[0x80 * row + 2 * col] == 0)
@@ -848,7 +848,7 @@ void game::map::CTiling::LinkTile(int32_t tile)
     TileRecord &rec = TileRecord::At(i);
     const int32_t key = static_cast<int32_t>(static_cast<int>(rec.Position()));
     const uint32_t cell = BlockIndex::Of(MapPosition(key)).Index();
-    uint16_t *const cellWord = reinterpret_cast<uint16_t *>(kBlockTileChains + 4u * cell);
+    uint16_t *const cellWord = reinterpret_cast<uint16_t *>(&::game::map::CTilingState::Instance().blockChainWords[0x40u + cell]);
     const uint16_t head = cellWord[0];
     if (head == 0) {
         cellWord[0] = static_cast<uint16_t>(i);
@@ -887,7 +887,7 @@ void game::map::CTiling::UnlinkTile(int32_t tile)
     TileRecord &rec = TileRecord::At(i);
     const int32_t key = static_cast<int32_t>(static_cast<int>(rec.Position()));
     const uint32_t cell = BlockIndex::Of(MapPosition(key)).Index();
-    uint16_t *const cellWord = reinterpret_cast<uint16_t *>(kBlockTileChains + 4u * cell);
+    uint16_t *const cellWord = reinterpret_cast<uint16_t *>(&::game::map::CTilingState::Instance().blockChainWords[0x40u + cell]);
     const uint16_t prev = rec.PrevId();
     const uint16_t next = rec.NextId();
     if (prev == 0) {
@@ -964,23 +964,23 @@ void game::map::CTiling::MarkOwnerBits(MapPosition pos, uint32_t owner)
     const BlockIndex block = BlockIndex::Of(pos);
     const uint32_t offset = block.Offset(2u);
     const int32_t blockX = block.X();
-    auto byteAt = [offset](uint32_t base) -> uint8_t & { return *reinterpret_cast<uint8_t *>(base + offset); };
-    if (byteAt(kBlockOwnerBits) & bit) {
+    auto byteAt = [offset](int32_t delta) -> uint8_t & { return ::game::map::CTilingState::Instance().BlockOwnerBytes()[static_cast<int32_t>(offset) + delta]; };
+    if (byteAt(0) & bit) {
         return;
     }
-    byteAt(kBlockOwnerBits) |= bit;
-    byteAt(0x008327A9u) |= bit;
+    byteAt(0) |= bit;
+    byteAt(-127) |= bit;
     BlockFlagByte(offset) |= bit;
-    byteAt(0x008328A9u) |= bit;
+    byteAt(129) |= bit;
     if (blockX > 0) {
-        byteAt(0x008327A7u) |= bit;
-        byteAt(0x00832827u) |= bit;
-        byteAt(0x008328A7u) |= bit;
+        byteAt(-129) |= bit;
+        byteAt(-1) |= bit;
+        byteAt(127) |= bit;
     }
     if (blockX < 0x3F) {
-        byteAt(0x008327ABu) |= bit;
-        byteAt(0x0083282Bu) |= bit;
-        byteAt(0x008328ABu) |= bit;
+        byteAt(-125) |= bit;
+        byteAt(3) |= bit;
+        byteAt(131) |= bit;
     }
 }
 
@@ -1038,13 +1038,13 @@ uint32_t CC_CDECL S4R_CTiling_CopyTile(uint32_t source)
 uint8_t game::map::CTiling::BlockFlags(int32_t x, int32_t y)
 {
     const uint32_t offset = BlockIndex(x, y).Offset(2u);
-    auto at = [offset](uint32_t base) -> uint8_t { return *reinterpret_cast<uint8_t *>(base + offset); };
-    uint8_t value = static_cast<uint8_t>(at(0x008328A8u) | at(kBlockOwnerBits) | at(0x008327A8u));
+    auto at = [offset](int32_t delta) -> uint8_t { return ::game::map::CTilingState::Instance().BlockOwnerBytes()[static_cast<int32_t>(offset) + delta]; };
+    uint8_t value = static_cast<uint8_t>(at(128) | at(0) | at(-128));
     if (x > 0) {
-        value = static_cast<uint8_t>(value | at(0x008328A6u) | at(0x00832826u) | at(0x008327A6u));
+        value = static_cast<uint8_t>(value | at(126) | at(-2) | at(-130));
     }
     if (x < 0x3F) {
-        value = static_cast<uint8_t>(value | at(0x008328AAu) | at(0x0083282Au) | at(0x008327AAu));
+        value = static_cast<uint8_t>(value | at(130) | at(2) | at(-126));
     }
     return value;
 }
@@ -1061,7 +1061,7 @@ uint32_t CC_CDECL S4R_CTiling_BlockFlags(int32_t x, int32_t y)
 uint32_t game::map::CTiling::BlockOwners(int32_t x, int32_t y)
 {
     uint32_t mask = 0;
-    for (uint16_t id = *reinterpret_cast<uint16_t *>(kBlockTileChains + 4u * BlockIndex(x, y).Index()); id != 0;
+    for (uint16_t id = BlockTileHead(BlockIndex(x, y).Index()); id != 0;
          id = TileRecord::At(id).NextId()) {
         const uint32_t owner = TileRecord::At(id).OwningPlayer();
         mask |= static_cast<uint32_t>(static_cast<int32_t>(1u << owner) >> 1);
@@ -1112,14 +1112,14 @@ void game::map::CTiling::ClearOwnerBits(MapPosition pos, uint32_t owner)
     }
     const BlockIndex block = BlockIndex::Of(pos);
     const uint32_t ownerFlag = 0x10u << (owner & 31u);
-    for (uint16_t id = *reinterpret_cast<uint16_t *>(kBlockTileChains + 4u * block.Index()); id != 0;
+    for (uint16_t id = BlockTileHead(block.Index()); id != 0;
          id = TileRecord::At(id).NextId()) {
         if (TileRecord::At(id).Flags() & ownerFlag) {
             return;
         }
     }
     const uint32_t bit = static_cast<uint32_t>(static_cast<int32_t>(1u << (owner & 31u)) >> 1);
-    uint8_t *const entry = reinterpret_cast<uint8_t *>(kBlockOwnerBits + block.Offset(2u));
+    uint8_t *const entry = ::game::map::CTilingState::Instance().BlockOwnerBytes() + block.Offset(2u);
     *entry = static_cast<uint8_t>(*entry & ~bit);
 }
 
@@ -1175,7 +1175,7 @@ void CC_CDECL S4R_CTiling_FreeRecord(uint32_t index)
 /* 0x51E6D0 (see the header) */
 void game::map::CTiling::RelinkTiles()
 {
-    uint32_t *const cellWords = reinterpret_cast<uint32_t *>(0x0083DB2Cu);
+    uint32_t *const cellWords = ::game::map::CTilingState::Instance().blockChainWords;
     for (uint32_t k = 0; k < 0x1080u; ++k) {
         cellWords[k] = 0;
     }
@@ -1786,7 +1786,7 @@ void game::map::CTiling::SplitOwnerEcoSectors(uint32_t owner)
     if (id <= 0)
         return;
 
-    __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(kVisitBits)), 0, 0x400u * 4u);
+    __builtin_memset(::game::map::CTilingState::Instance().visitWords, 0, 0x400u * 4u);
     frame[11] = frame[17];
     const uint32_t ecoOfFirst = TileRecord::At(frame[17]).EcoSector();
     frame[5] = FloodEcoSectorCells(frame[17]);
@@ -1806,7 +1806,7 @@ void game::map::CTiling::SplitOwnerEcoSectors(uint32_t owner)
     if (extra <= 0)
         return;
 
-    __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(kVisitBits)), 0, 0x400u * 4u);
+    __builtin_memset(::game::map::CTilingState::Instance().visitWords, 0, 0x400u * 4u);
     int32_t best = static_cast<int32_t>(frame[5]);
     int32_t argmax = 0;
     for (int32_t m = 1; m <= extra; ++m) {
@@ -2455,7 +2455,7 @@ void game::map::CTiling::SplitRecordRuns()
         return;
 
     const uint32_t first = static_cast<uint32_t>(frame[1]);
-    __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(kVisitBits)), 0, 0x400u * 4u);
+    __builtin_memset(::game::map::CTilingState::Instance().visitWords, 0, 0x400u * 4u);
     const uint32_t firstSector = TileRecord::At(first).Sector();
     FloodFlagClass(first);
 

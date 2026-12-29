@@ -24,62 +24,19 @@ public:
     /* 0x6606E0 (a string): the source path "...\Pathing\TilesAndLinks.cpp", the file argument of the debug reports of the tile
        pool (CTiling.cpp and TileLinks.cpp, BBSupportDbgReport) */
     static const char *SourceFile() { return reinterpret_cast<const char *>(0x006606E0u); }
-    /* The game's tiling globals: the ones of 0x904060 to 0x9A4148 are members of CTilingState; the others stay at their
+    /* The game's tiling globals: the ones of 0x8327A4 to 0x9A4148 are members of CTilingState; the others stay at their
        addresses. Each name comes from its uses in this class; the original's own names are not known. */
 
 
-    /* 0x869D3C (dword): the tile count, the highest record in use (AllocRecord raises it, RebuildFreeList and ReserveTiles
-       move it; Publish takes the count plus one as the base of the new records). */
-    static inline const uintptr_t kTileCount = 0x00869D3Cu;
-    /* 0x83DADC: 19 dwords, dy * W + dx of the byte pairs at 0x66E6EC; Setup writes them, CTilingBlock::BuildFlagged reads them. */
-    static inline const uintptr_t kNeighbourOffsets19 = 0x0083DADCu;
-    /* 0x832828: one byte of owner bits per 16 x 16 block (2 bytes per block, 0x80 per row of blocks); MarkOwnerBits sets them,
-       BlockOwners and RebuildBlockTables fill them. */
-    static inline const uintptr_t kBlockOwnerBits = 0x00832828u;
-    /* 0x83DC2C: the head and tail record of the tile chain of each block (a word each, 4 bytes per block), used by LinkTile,
-       UnlinkTile, BlockOwners and ClearOwnerBits. */
-    static inline const uintptr_t kBlockTileChains = 0x0083DC2Cu;
 
-    /* 0x869D48 (0x400 dwords, one bit per record index): the visit marks of FloodEcoSectorCells. The callers clear them (0x521BA0 does, with
-       rep stosd of 0x400 dwords). */
-    static inline const uintptr_t kVisitBits = 0x00869D48u;
-    /* 0x869D38 (dword, signed): the first-free mark of the word pool 0x873E04 (TileLinks::FirstFreeMark). CompactWordPool moves it. */
-    static inline const uintptr_t kWordPoolFirstFree = 0x00869D38u;
-    /* 0x86BDFC (dword, signed): the top mark of the word pool 0x873E04 (TileLinks::TopMark). CompactWordPool moves it. */
-    static inline const uintptr_t kWordPoolTop = 0x0086BDFCu;
     /* 0x5F7FC8 (dwords, by index): the position deltas that AdjustCurrentRecordPos adds to a record's position. */
     static inline const uintptr_t kDeltaTable = 0x005F7FC8u;
-    /* 0x86AD48 (six dwords): the offsets of the six neighbours of a cell in the grid (set by Setup, see the header of Setup). */
-    static inline const uintptr_t kNeighbourOffsets6 = 0x0086AD48u;
-    /* 0x8F3E08 (dword): the flag of FlushPendingRecord, see FlushPendingFlag() */
-    static inline const uintptr_t kFlushPendingFlag = 0x008F3E08u;
-    /* 0x841D30: the sector slot block (AllocateSlot, FreeSlot, ResetBlockTable), see SectorSlots() */
-    static inline const uintptr_t kSectorSlots = 0x00841D30u;
-    /* 0x86AD60 (six dwords): a second copy of the neighbour offsets (kNeighbourOffsets6), written by Setup from the same values
-       (dx + dy * W). No reader is found in this class; the name is by use. */
-    static inline const uintptr_t kNeighbourOffsetCopy = 0x0086AD60u;
-    /* 0x86AD7C (0x420 dwords): the block counters that BuildBlocks clears (name by use). The byte grid kBlockLevels starts 0x40 further. */
-    static inline const uintptr_t kBlockCounters = 0x0086AD7Cu;
-    /* 0x86ADBC (one byte per block, 0x40 per block row): the block level bytes that BuildBlocks adds to. CAnimalManager::MapLevel
-       is the same address under another name (a guess from its use there). */
-    static inline const uintptr_t kBlockLevels = 0x0086ADBCu;
-    /* 0x8327A8 (0x840 dwords): cleared by RebuildBlockTables; it is the row above the owner bytes (kBlockOwnerBits - 0x80). */
-    static inline const uintptr_t kBlockScratch = 0x008327A8u;
     /* 0x5F8134 (byte pairs, stride 4 per step): the signed dx (at 0x5F8134) and dy (at 0x5F8135) of the 720 probe steps of FindNeighbour */
     static inline const uintptr_t kProbeSteps = 0x005F8134u;
     /* 0x5F91B4 (six dwords): the six neighbour deltas of the walk queue (TileWalkQueue reads the same address as kMarkOffsets). */
     static inline const uintptr_t kWalkDeltas = 0x005F91B4u;
-    /* 0x8348C8 (dword): the entry count that CTilingBlock::Publish leaves for each block (BuildBlocks reads it after Publish). Name by use. */
-    static inline const uintptr_t kLastBlockEntries = 0x008348C8u;
-    /* 0x8F3E04 and 0x83DB28 (dwords): cleared by InitRecords; no other use is found in the rebuild. Names by use. */
-    static inline const uintptr_t kInitWordA = 0x008F3E04u;
-    static inline const uintptr_t kInitWordB = 0x0083DB28u;
 
-    /* 0x849D34 (dword per sector id): the number of cells of each sector. CountSectors adds one per cell with that sector. */
-    static inline const uintptr_t kSectorCells = 0x00849D34u;
     /* 0x8F3E0C (the cell count of each eco sector) is EcoSectorCells in EcoSectorCells.hpp. */
-    /* 0x8348B8 (dword): the last eco sector id handed out when no eco sector manager is used (RebuildSectors). */
-    static inline const uintptr_t kNextEcoSectorId = 0x008348B8u;
     /* 0x86BE00 (the search cursor) and 0x86BE04 (the record index per eco sector id) are EcoSectorRecordCache in EcoSectorRecordCache.hpp. */
 
     /* the tiling object (the exe reaches it through the pointer at 0x5F916C) */
@@ -92,7 +49,7 @@ public:
     static uint32_t &IsActive() { return CTilingState::Instance().isActive; } /* 0x9A40F8 */
     static uint32_t &GeometrySet() { return CTilingState::Instance().geometrySet; } /* 0x9A4130 */
     static uint32_t &LastFreeTile() { return CTilingState::Instance().lastFreeTile; } /* 0x9A40E8 */
-    static uint32_t &TileCount() { return GAME_VAR(uint32_t, kTileCount); } /* 0x869D3C */
+    static uint32_t &TileCount() { return CTilingState::Instance().tileCount; } /* 0x869D3C */
     static int32_t &UsedTileCount() { return CTilingState::Instance().usedTileCount; } /* 0x904060 */
     static uint32_t &NextFreeTile() { return *reinterpret_cast<uint32_t *>(CTilingState::Instance().records + 0xBC); } /* 0x9041B4 */
     static int32_t &RecordCount() { return CTilingState::Instance().recordCount; } /* 0x904068 */
@@ -105,37 +62,37 @@ public:
     static uint32_t &ScanMatches() { return CTilingState::Instance().scanMatches; } /* 0x904098 */
     static uint32_t &PendingRecord() { return CTilingState::Instance().pendingRecord; } /* 0x90409C */
     static uint32_t &PendingFlag() { return CTilingState::Instance().pendingFlag; } /* 0x9040D4 */
-    static uint32_t &NextEcoSectorId() { return GAME_VAR(uint32_t, kNextEcoSectorId); } /* 0x8348B8 */
-    static int32_t &WordPoolFirstFree() { return GAME_VAR(int32_t, kWordPoolFirstFree); } /* 0x869D38 */
-    static int32_t &WordPoolTop() { return GAME_VAR(int32_t, kWordPoolTop); } /* 0x86BDFC */
+    static uint32_t &NextEcoSectorId() { return CTilingState::Instance().nextEcoSectorId; } /* 0x8348B8 */
+    static int32_t &WordPoolFirstFree() { return CTilingState::Instance().wordPoolFirstFree; } /* 0x869D38 */
+    static int32_t &WordPoolTop() { return CTilingState::Instance().wordPoolTop; } /* 0x86BDFC */
     /* the pointers of the cell tables: the pass grids of the tile ids (0x9A4124 + 4 * pass) and the cell tables */
     static uint16_t *&TileIdGrid(uint32_t pass) { return CTilingState::Instance().tileIdGrids[pass]; }
     static uint8_t *&CellFlagTable() { return CTilingState::Instance().cellFlags; } /* 0x9A4140 */
     static uint8_t *&CellRecordTable() { return CTilingState::Instance().cellRecords; } /* 0x9A413C */
     /* the owner byte at 0x832828 + offset (kBlockOwnerBits; the offset is 128 per block row, 2 per block) */
-    static uint8_t &BlockOwnerByte(uint32_t offset) { return GAME_VAR(uint8_t, kBlockOwnerBits + offset); }
+    static uint8_t &BlockOwnerByte(uint32_t offset) { return CTilingState::Instance().BlockOwnerBytes()[offset]; }
     /* the flag byte of the block at 0x832829 + offset (the second byte of each block's pair; 2 bytes per block, 0x80 per row) */
-    static uint8_t &BlockFlagByte(uint32_t offset) { return GAME_VAR(uint8_t, kBlockOwnerBits + 1u + offset); }
+    static uint8_t &BlockFlagByte(uint32_t offset) { return CTilingState::Instance().BlockOwnerBytes()[1u + offset]; }
     /* the head word of the tile chain of a block (0x83DC2C + 4 * block, low word; the tail is the high word) */
-    static uint16_t &BlockTileHead(uint32_t block) { return GAME_VAR(uint16_t, kBlockTileChains + 4u * block); }
+    static uint16_t &BlockTileHead(uint32_t block) { return *reinterpret_cast<uint16_t *>(&CTilingState::Instance().blockChainWords[0x40u + block]); }
     /* the offset of neighbour k (0 to 5) of a cell in the grid (0x86AD48; set by Setup) */
-    static int32_t &NeighbourOffset(uint32_t k) { return GAME_VAR(int32_t, kNeighbourOffsets6 + 4u * k); }
+    static int32_t &NeighbourOffset(uint32_t k) { return CTilingState::Instance().neighbourOffsets6[k]; }
     /* the flag at 0x8F3E08: set by InitRecords, tested and cleared by FlushPendingRecord (the name is a guess from those uses) */
-    static uint32_t &FlushPendingFlag() { return GAME_VAR(uint32_t, kFlushPendingFlag); }
+    static uint32_t &FlushPendingFlag() { return CTilingState::Instance().flushPendingFlag; }
     /* the sector slot block at 0x841D30 that AllocateSlot, FreeSlot and ResetBlockTable take (the name is a guess) */
-    static void *SectorSlots() { return reinterpret_cast<void *>(static_cast<uintptr_t>(kSectorSlots)); }
+    static void *SectorSlots() { return CTilingState::Instance().sectorSlots; }
     /* the tile record index in entry i of the record list (count RecordCount(), entries from 0x904078; n + 1 entries) */
     static uint32_t &RecordListAt(uintptr_t i) { return CTilingState::Instance().recordList[i]; }
     /* the copy of the neighbour offsets at 0x86AD60 (kNeighbourOffsetCopy), k = 0 .. 5; Setup writes it (name by use) */
-    static int32_t &NeighbourOffsetCopy(uint32_t k) { return GAME_VAR(int32_t, kNeighbourOffsetCopy + 4u * k); }
+    static int32_t &NeighbourOffsetCopy(uint32_t k) { return CTilingState::Instance().neighbourOffsetCopy[k]; }
     /* the six neighbour offsets of UpdateEdgeFlag (0x9040D8 + 4k): k = 0 is -1 - W, 1 is -W, 2 is -1, 3 is 1, 4 is W, 5 is W + 1 */
     static int32_t &EdgeNeighbourOffset(uint32_t k) { return CTilingState::Instance().edgeNeighbourOffsets[k]; }
     /* the block counter i (0x86AD7C + 4i, i below 0x420), cleared by BuildBlocks (name by use) */
-    static int32_t &BlockCounter(uint32_t i) { return GAME_VAR(int32_t, kBlockCounters + 4u * i); }
+    static int32_t &BlockCounter(uint32_t i) { return CTilingState::Instance().blockCounters[i]; }
     /* the block level byte at 0x86ADBC + offset (offset = 0x40 per block row + one per block; name by use) */
-    static uint8_t &BlockLevelByte(uint32_t offset) { return GAME_VAR(uint8_t, kBlockLevels + offset); }
+    static uint8_t &BlockLevelByte(uint32_t offset) { return CTilingState::Instance().BlockLevels()[offset]; }
     /* the scratch dword i at 0x8327A8 + 4i (i below 0x840), cleared by RebuildBlockTables */
-    static uint32_t &BlockScratch(uint32_t i) { return GAME_VAR(uint32_t, kBlockScratch + 4u * i); }
+    static uint32_t &BlockScratch(uint32_t i) { return CTilingState::Instance().blockScratch[i]; }
     /* the signed dx and dy of probe step i (0x5F8134 + 4i and 0x5F8135 + 4i), read by FindNeighbour */
     static uint8_t &ProbeStepDx(uint32_t i) { return GAME_VAR(uint8_t, kProbeSteps + 4u * i); }
     static uint8_t &ProbeStepDy(uint32_t i) { return GAME_VAR(uint8_t, kProbeSteps + 1u + 4u * i); }
@@ -144,12 +101,12 @@ public:
     /* the position delta i (0x5F7FC8 + 4i, see kDeltaTable) (read only) */
     static uint32_t DeltaAt(uint32_t i) { return GAME_VAR(uint32_t, kDeltaTable + 4u * i); }
     /* the entry count left by Publish for the last block (0x8348C8); BuildBlocks adds it to the block total */
-    static int32_t &LastBlockEntries() { return GAME_VAR(int32_t, kLastBlockEntries); }
+    static int32_t &LastBlockEntries() { return *reinterpret_cast<int32_t *>(CTilingState::Instance().blockObject + 8); }
     /* the tag InitRecords stores (0x9A40F4) */
     static uint32_t &InitTag() { return CTilingState::Instance().initTag; }
     /* the words InitRecords clears (0x8F3E04, 0x83DB28; names by use) */
-    static uint32_t &InitWordA() { return GAME_VAR(uint32_t, kInitWordA); }
-    static uint32_t &InitWordB() { return GAME_VAR(uint32_t, kInitWordB); }
+    static uint32_t &InitWordA() { return CTilingState::Instance().initWordA; }
+    static uint32_t &InitWordB() { return CTilingState::Instance().initWordB; }
     /* the head index 9 (0x9041C4) and the end sentinel 0x7FFF (0x9A40D8) that InitRecords stores */
     static uint32_t &InitHeadIndex() { return *reinterpret_cast<uint32_t *>(CTilingState::Instance().records + 0xCC); }
     static uint32_t &InitEndSentinel() { return *reinterpret_cast<uint32_t *>(CTilingState::Instance().records + 0x9FFE0); }
@@ -157,7 +114,7 @@ public:
     static uint32_t &FreeListSpareA() { return *reinterpret_cast<uint32_t *>(CTilingState::Instance().records + 0xB8); }
     static uint32_t &FreeListSpareB() { return CTilingState::Instance().freeListSpareB; }
     /* the sector cell count of sector i (0x849D34 + 4i; CountSectors, RelabelSector users; name by use) */
-    static int32_t &SectorCells(uintptr_t sector) { return GAME_VAR(int32_t, kSectorCells + 4u * sector); }
+    static int32_t &SectorCells(uintptr_t sector) { return CTilingState::Instance().sectorCells[sector]; }
     /* the flagged tile count of owner i (0x9A4100 + 4i, i below 9; BuildBlocks counts, the owner change moves it; name by use) */
     static uint32_t &FlaggedTilesByOwner(uintptr_t owner) { return CTilingState::Instance().flaggedTilesByOwner[owner]; }
     /* the delta index of slot i (0x9040A0 + 4i; BuildRecordList and GatherNeighbourhood users; name by use) */
@@ -165,14 +122,14 @@ public:
     /* the probe value k (0x9040BC + 4k, k below 6; GatherNeighbourhood fills them, BuildRecordList reads them; name by use) */
     static uint32_t &ProbeValue(uintptr_t k) { return CTilingState::Instance().probeValues[k]; }
     /* the visit word i (0x869D48 + 4i; one bit per record index; FloodFlagClass and FloodEcoSectorCells mark it; name by use) */
-    static uint32_t &VisitWord(uintptr_t i) { return GAME_VAR(uint32_t, kVisitBits + 4u * i); }
+    static uint32_t &VisitWord(uintptr_t i) { return CTilingState::Instance().visitWords[i]; }
     /* the flags of the pending record (0x904070; SetPendingRecord stores them; the name is a guess, see kPendingFlags) */
     static uint32_t &PendingFlags() { return CTilingState::Instance().pendingFlags; }
     /* the extra pointer of Setup (0x9A4144; Init hands it to the fog object with the cells; name by use) */
     static void *&CellExtra() { return CTilingState::Instance().cellExtra; }
     /* the offset-table entry at byte offset k (0x83DADC + k, k = 0, 4, .., 0x48; Setup writes it, BuildFlagged reads it through
        kNeighbourOffsets19; the name is by use) */
-    static int32_t &NeighbourOffset19(uintptr_t byteOffset) { return GAME_VAR(int32_t, kNeighbourOffsets19 + byteOffset); }
+    static int32_t &NeighbourOffset19(uintptr_t byteOffset) { return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(CTilingState::Instance().neighbourOffsets19) + byteOffset); }
     /* five dwords at 0x5F91A0 (below kWalkDeltas): each one is an index k, and the 19-entry offset table is read at 4k
        (CTilingBlock::BuildFlagged walks them; the name is by use) */
     static inline const uintptr_t kNeighbourSlotIndices = 0x005F91A0u;

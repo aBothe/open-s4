@@ -7,6 +7,7 @@
 #ifndef S4R_GAME_MAP_CTILINGBLOCK_HPP
 #define S4R_GAME_MAP_CTILINGBLOCK_HPP
 
+#include "game/map/CTilingState.hpp"
 #include "msvc6.h"
 
 namespace game::map {
@@ -14,7 +15,7 @@ namespace game::map {
 class CTilingBlock {
 public:
     /* the block object at 0x8348C0 */
-    static CTilingBlock *Instance() { return reinterpret_cast<CTilingBlock *>(0x008348C0u); }
+    static CTilingBlock *Instance() { return reinterpret_cast<CTilingBlock *>(::game::map::CTilingState::Instance().blockObject); }
 
     /* 0x51F850 (thiscall, two stack arguments, ret 8): fills the 16 x 16 cell words of the block at tile
        (blockX + column, blockY + row). Each tile takes its owner nibble, its kind from table 0x681CF8 and the two flag bits

@@ -2236,7 +2236,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x0086AD79u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x0086AD78u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     S4R_CTiling_SetVtableOnly();
-    S4R_CTiling_ResetBlockTable(reinterpret_cast<void *>(0x00841D30u));
+    S4R_CTiling_ResetBlockTable(reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(game::map::CTilingState::Instance().sectorSlots)));
     S4R_CTilingBlock_ClearLists();
     S4R_TileWalkQueue_ResetInstance();
     startup::ConstructImported<0x009A4159u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ

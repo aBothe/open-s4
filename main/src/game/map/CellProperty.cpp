@@ -2,6 +2,7 @@
  * CellProperty.cpp - the cell property getters of the table at 0x665500 (see CellProperty.hpp). Each getter reads the map
  * globals through Landscape and TileRecord. No EH frame in any of them.
  */
+#include "game/map/CTilingState.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/RttiTypes.hpp"
 #include "msvc6.h"
@@ -216,7 +217,7 @@ uint32_t CellProperty::OwnerId(int32_t x, int32_t y)
 uint32_t CellProperty::OwnerBits1(int32_t x, int32_t y)
 {
     const uint32_t block = ((static_cast<uint32_t>(y >> 4)) << 6) + static_cast<uint32_t>(x >> 4);
-    return reinterpret_cast<const uint8_t *>(CTiling::kBlockOwnerBits)[block * 2u];
+    return ::game::map::CTilingState::Instance().BlockOwnerBytes()[block * 2u];
 }
 
 /* 0x580F20 (stdcall; ret 8): the word of the cell (table 0x681E08); when it is nonzero and the object is an IAnimatedEntity,

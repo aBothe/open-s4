@@ -13,6 +13,7 @@
    The allocator 0x51F030 is AllocateLinks (a static of TileLinks, ported); the free 0x51E920 is still original.
    Checked: checkrets 0 mismatches; random map 3190 of 3190 installed, 27 E06D7363 lines (baseline); with S4REBUILD_COUNT=1 the hooks counted
    Create 114, ReplaceEntry 2, Release 142, ReleaseEntries 52, AppendEntry 1776, RemoveFromRecord 1236. */
+#include "game/map/CTilingState.hpp"
 #include "s4.h"
 #include "game/map/TileLinks.hpp"
 #include "game/map/TileRecord.hpp"
@@ -33,30 +34,30 @@ void TouchLinks()
 /* the first-free mark of the word pool (0x869D38, signed) and the top mark (0x86BDFC, signed) */
 int32_t &FirstFreeMark()
 {
-    return *reinterpret_cast<int32_t *>(0x00869D38u);
+    return ::game::map::CTilingState::Instance().wordPoolFirstFree;
 }
 
 int32_t &TopMark()
 {
-    return *reinterpret_cast<int32_t *>(0x0086BDFCu);
+    return ::game::map::CTilingState::Instance().wordPoolTop;
 }
 
 namespace {
 
 /* the header bytes and words of the two pools that ResetPools clears (the names are by use: the first pool 0x873E04, the
    second pool 0x8F3E00); the dword at 0x869D40 is cleared by ResetFirstFreeToTop and set by ResetPools (not named) */
-uint16_t &FirstPoolHeadWordAt6() { return GAME_VAR(uint16_t, 0x00873E06u); }
-uint8_t &FirstPoolHeadByteAt5() { return GAME_VAR(uint8_t, 0x00873E05u); }
-uint8_t &SecondPoolHeadByte() { return GAME_VAR(uint8_t, 0x008F3E00u); }
-uint8_t &SecondPoolHeadByteAt1() { return GAME_VAR(uint8_t, 0x008F3E01u); }
-uint16_t &SecondPoolHeadWordAt2() { return GAME_VAR(uint16_t, 0x008F3E02u); }
+uint16_t &FirstPoolHeadWordAt6() { return ::game::map::CTilingState::Instance().wordPool[1]; }
+uint8_t &FirstPoolHeadByteAt5() { return reinterpret_cast<uint8_t *>(::game::map::CTilingState::Instance().wordPool)[1]; }
+uint8_t &SecondPoolHeadByte() { return ::game::map::CTilingState::Instance().secondPoolHead[0]; }
+uint8_t &SecondPoolHeadByteAt1() { return ::game::map::CTilingState::Instance().secondPoolHead[1]; }
+uint16_t &SecondPoolHeadWordAt2() { return *reinterpret_cast<uint16_t *>(&::game::map::CTilingState::Instance().secondPoolHead[2]); }
 int32_t &SpareWordPoolDword()
 {
     static int32_t value;
     return value;
 }
 /* the dwords of the first pool from 0x873E08 on (0x1FFFE of them, up to the second pool) */
-uint32_t *FirstPoolDwordsFromAt8() { return reinterpret_cast<uint32_t *>(0x00873E08u); }
+uint32_t *FirstPoolDwordsFromAt8() { return reinterpret_cast<uint32_t *>(&::game::map::CTilingState::Instance().wordPool[2]); }
 
 } /* namespace */
 
