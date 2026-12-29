@@ -1,5 +1,6 @@
 /* game/map/BlockObjectCursor.cpp - see BlockObjectCursor.hpp. Originals: Initialise 0x51C550 (thiscall, five stack arguments, ret
    0x14, returns this) and Next 0x51C5D0 (thiscall, no arguments, ret 0, returns al). */
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/map/BlockObjectCursor.hpp"
 #include "game/map/BlockCell.hpp"
@@ -13,7 +14,6 @@ namespace game::map {
 namespace {
 
 /* the object table at 0x738A4C (one pointer per object id) and the byte and word offsets of an object record */
-const uintptr_t kObjectTableAddress = 0x00738A4Cu;
 constexpr uintptr_t kObjectOwnerOffset = 0x14;     /* dword: the owner in the low nibble */
 constexpr uintptr_t kObjectPositionOffset = 0x18;  /* dword: x low word, y high word */
 constexpr uintptr_t kObjectKindOffset = 0x20;      /* byte: the kind in the high nibble */
@@ -27,7 +27,7 @@ constexpr int32_t kMinimumTeamCountDifference = 0x10;
 
 uint8_t *ObjectAt(uint32_t objectId)
 {
-    return reinterpret_cast<uint8_t *const *>(kObjectTableAddress)[objectId];
+    return reinterpret_cast<uint8_t *const *>(game::simulation::CObjectList::Instance().entries)[objectId];
 }
 
 uint32_t ReadDword(const uint8_t *base, uintptr_t offset)

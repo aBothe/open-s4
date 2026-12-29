@@ -12,13 +12,13 @@
  *       if c: building's virtual slot 3 (+0xC) on building.
  *   map->ReleaseChunk(chunkId, 0) (0x404780, thiscall, ret 8); chunkRecordsLoading = 0.
  * The virtual call on the building is left virtual on purpose: its target is not known to be a direct call. */
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/BuildingListsChunkRecords.hpp"
 #include "game/buildings/BuildingChunkRecord.hpp"
 
 namespace {
 
-const uintptr_t kBuildingTableAddress = 0x00738A4Cu;   /* dword pointers to the buildings, indexed by building id */
 constexpr uintptr_t kRecordStride = 0x14u;                   /* bytes per record of the chunk */
 const uintptr_t kFindChunkCallee = 0x004043E0u;          /* thiscall on the map (chunk id, 0, &count, 0); ret 0x10 */
 const uintptr_t kPlaceBuildingCallee = 0x00424750u;      /* thiscall (x, y, player, type, 0); ret 0x14 */
@@ -43,7 +43,7 @@ typedef void (CC_THISCALL *ReleaseChunkFn)(void *map, int32_t chunkId, int32_t z
 
 void *BuildingById(uint32_t id)
 {
-    return reinterpret_cast<void *const *>(kBuildingTableAddress)[id];
+    return reinterpret_cast<void *const *>(game::simulation::CObjectList::Instance().entries)[id];
 }
 
 } /* namespace */

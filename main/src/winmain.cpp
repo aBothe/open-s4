@@ -259,6 +259,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
     if (util::SAppGlobals::InstanceMutex())
         CloseHandle(util::SAppGlobals::InstanceMutex());
     engine::gfxengine::S4R_GfxCheckMovedState();
+    engine::MovedGlobals::Check();
     S4R_Log("main loop left, normal exit");
     return (int)msg.wParam;
 }

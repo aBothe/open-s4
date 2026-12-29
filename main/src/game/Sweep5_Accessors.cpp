@@ -6,13 +6,14 @@
  *   game tables or globals, has no callee, and keeps the original's return value in eax.
  */
 
+#include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
 #include "game/Sweep5_Accessors.hpp"
 
 namespace {
 
 /* the pointer table of the entries by index (0x738A4C, the object table) */
-const uint8_t *const &ObjectTableEntryAt(uint32_t index) { return reinterpret_cast<const uint8_t *const *>(0x00738A4Cu)[index]; }
+const uint8_t *const &ObjectTableEntryAt(uint32_t index) { return reinterpret_cast<const uint8_t *const *>(game::simulation::CObjectList::Instance().entries)[index]; }
 /* the dword table (0x807080) indexed by player and kind: the caller computes b + 14 * a (names by use, not known) */
 const uint32_t &PlayerKindDwordTableAt(uint32_t index) { return reinterpret_cast<const uint32_t *>(0x00807080u)[index]; }
 /* the counter of S4R_CounterIncrementCapped_572BF0 (0xA31260; the name is not known) */

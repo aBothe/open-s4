@@ -1,6 +1,6 @@
-/* game/simulation/CObjectList.hpp - the shared object list at 0x738A4C: one ObjectBase pointer per object id (ids are 16-bit), 0 = no
+/* game/simulation/CObjectList.hpp - the shared object list (0x738A4C in the exe): one ObjectBase pointer per object id (ids are 16-bit), 0 = no
    object. The original has no class for it (a guess, named after its job; `game::simulation::CObjectList`). Settlers, buildings,
-   animals, vehicles and piles all share it, and `CObjectList::Instance()[id]` is the only access to the address.
+   animals, vehicles and piles all share it, and `CObjectList::Instance()[id]` is the only access to it.
    `Register` (0x475FE0), `AllocId` (0x475F50) and `Delete` (0x4763F0) and the id counters (`LastId`, `PeakId`, `NextSerial`,
    `SearchStart`) belong to it. The counters are not fields of the list (0x778A4C, right after it, is another static,
    std::_Winit), so they are static accessors. Code that reads a kind's fields past ObjectBase casts the element to the derived
@@ -17,7 +17,9 @@ class CObjectList {
 public:
     static constexpr unsigned CAPACITY = 0x10000;
 
-    static CObjectList &Instance() { return *reinterpret_cast<CObjectList *>(0x00738A4Cu); }
+    static CObjectList &Instance() { return s_instance; }
+    /* the exe's table was at 0x738A4C; it is this variable now (engine/MovedGlobals.cpp) */
+    static CObjectList s_instance;
 
     /* 0x778A50: the highest id in use. Register raises it, Delete lowers it. */
     static int &LastId() { return *reinterpret_cast<int *>(0x00778A50u); }

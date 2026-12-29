@@ -2,6 +2,7 @@
  * @file DrainMatchingEntries.cpp
  * @brief game::unnamed::DrainMatchingEntries (DrainMatchingEntries.hpp): table-driven loop of helper calls on one object.
  */
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/unnamed/DrainMatchingEntries.hpp"
 
@@ -14,7 +15,6 @@ using EntryAction = void(CC_THISCALL *)(void *target, uint32_t key);
 const uintptr_t kFirstIndexMethodAddress = 0x00426020u;
 const uintptr_t kEntryProbeAddress = 0x004202D0u;
 const uintptr_t kEntryActionAddress = 0x0043AED0u;
-const uintptr_t kTableAddress = 0x00738A4Cu;
 const uintptr_t kGlobalCallerObjectAddress = 0x006E4F80u;
 constexpr uintptr_t kKindOffset = 0x0A;
 constexpr uint8_t kRequiredKind = 8;
@@ -35,7 +35,7 @@ uint32_t DrainMatchingEntries(void *self)
     }
     /* the listing has no exit after this point except through the callees' state changes (kept as is) */
     for (;;) {
-        const uint8_t *entry = reinterpret_cast<const uint8_t *>(reinterpret_cast<const uint32_t *>(kTableAddress)[index]);
+        const uint8_t *entry = reinterpret_cast<const uint8_t *>(reinterpret_cast<const uint32_t *>(game::simulation::CObjectList::Instance().entries)[index]);
         uint8_t *candidate = nullptr;
         if (entry != nullptr && entry[kKindOffset] == kRequiredKind) {
             candidate = const_cast<uint8_t *>(entry);

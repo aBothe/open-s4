@@ -11,6 +11,7 @@
  *   (0x68CF60) and the statistic (0x795938).
  */
 
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/objects/CPile.hpp"
 #include "lua/LuaCore.hpp"
@@ -98,7 +99,7 @@ uint8_t CellFlagByte(int32_t x, int32_t y)
 /* the object of a word id (0x738A4C: one pointer per id); null for id 0 */
 const uint8_t *ObjectOfId(uint16_t id)
 {
-    return *reinterpret_cast<const uint8_t *const *>(uintptr_t(0x00738A4Cu) + 4u * static_cast<uint32_t>(id));
+    return reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance().entries[static_cast<uint32_t>(id)]);
 }
 
 /* the kind word of an object (+0xC) */
@@ -378,7 +379,7 @@ void AddSettlerWithEvent(int32_t x, int32_t y, uint32_t kind)
     ev.data0 = static_cast<int32_t>(game::simulation::FlyingEntityBuckets::Instance().lastSpawnedId);
     ev.data1 = 0;
     ev.data2 = 0;
-    void *object = *reinterpret_cast<void *const *>(uintptr_t(0x00738A4Cu) + 4u * id);
+    void *object = game::simulation::CObjectList::Instance().entries[id];
     reinterpret_cast<void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *)>(VFUNC(object, 20))(object, &ev);
 }
 

@@ -1,4 +1,5 @@
 /* game/unnamed/UnownedCalls_SweepK4.cpp - the free functions of UnownedCalls_SweepK4.hpp */
+#include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
 #include "msvc6_runtime.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -82,7 +83,7 @@ uint32_t *CC_CDECL S4R_UnownedCalls_TableValuePair(uint32_t index, uint32_t *fir
 /* 0x4B7A30 (cdecl, two stack arguments; returns the object or 0) */
 void *CC_CDECL S4R_UnownedCalls_FindIndexedObjectWithWord(uint32_t index, uint32_t word)
 {
-    uint8_t *object = reinterpret_cast<uint8_t *>(reinterpret_cast<void *const *>(0x00738A4Cu)[index]);
+    uint8_t *object = reinterpret_cast<uint8_t *>(reinterpret_cast<void *const *>(game::simulation::CObjectList::Instance().entries)[index]);
     void *result = nullptr;
     if (object != nullptr && object[0xA] == 1 && (*reinterpret_cast<uint32_t *>(object + 0x14) & 0x2000000u) != 0)
     {

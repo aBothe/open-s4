@@ -23,6 +23,7 @@
  *   Checked against the disassembly to the last ret of each function; not run in the game.
  */
 
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -42,7 +43,6 @@ namespace game::script {
 namespace {
 
 /* the object table: one pointer per id, id 0 is none (the original's table 0x738A4C) */
-const uint32_t kObjectTable = 0x00738A4Cu;
 /* the arguments of the original that mean "any" (the pile kind, the player) */
 constexpr int32_t kAnyValue = -1;
 /* the highest pile kind and the largest radius (exclusive bounds of the original's compares) */
@@ -57,7 +57,7 @@ SLuaHolder *CurrentLuaHolder()
 
 game::simulation::ObjectBase *ObjectOfId(uint32_t id)
 {
-    return reinterpret_cast<game::simulation::ObjectBase *const *>(kObjectTable)[id];
+    return game::simulation::CObjectList::Instance().entries[id];
 }
 
 /* the cell of step `step` of the ring around (x, y), when it is inside the map; false otherwise */

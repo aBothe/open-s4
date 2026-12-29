@@ -12,6 +12,8 @@ using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
+CObjectList CObjectList::s_instance;
+
 /* 0x475FE0 (cdecl, three arguments) */
 void CObjectList::Register(int id, ObjectBase *obj, bool serial)
 {

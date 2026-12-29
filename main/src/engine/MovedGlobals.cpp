@@ -18,6 +18,21 @@ static const struct {
     {reinterpret_cast<const void *>(0x009F8CACu), 4, "WalkTables::CellResetPending"},
 };
 
+/* whole structures: too large for a watchpoint, so their old places are filled and compared. A stray read gets the fill
+   byte, which shows as a crash or another seed trace, though not for certain. */
+/* volatile: the places stay data words, which tools/independence.py leaves out; folded into code they would count */
+static const struct {
+    volatile uintptr_t place;
+    size_t      size;
+    const char *name;
+} kMovedRanges[] = {
+    {0x00738A4Cu, 0x40000u, "CObjectList"},
+};
+static constexpr unsigned kRangeCount = sizeof(kMovedRanges) / sizeof(kMovedRanges[0]);
+static constexpr uint8_t  kFill       = 0xCD;
+static bool g_filled;
+static bool g_rangeWritten[kRangeCount];
+
 static const unsigned kCount = sizeof(kMoved) / sizeof(kMoved[0]);
 static_assert(kCount <= 4, "the processor has four watchpoints");
 static bool g_written[kCount];
@@ -44,6 +59,11 @@ void MovedGlobals::Watch()
     if (GetEnvironmentVariableA("S4REBUILD_WATCHMOVED", value, sizeof value) == 0)
         return;
 
+    for (const auto &range : kMovedRanges)
+        __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(range.place)), kFill, range.size);
+    g_filled = true;
+    S4R_Log("moved globals: filled %u old structures", kRangeCount);
+
     AddVectoredExceptionHandler(1, OnWatchpoint);
     CONTEXT context = {};
     context.ContextFlags = CONTEXT_DEBUG_REGISTERS;
@@ -56,6 +76,22 @@ void MovedGlobals::Watch()
     }
     const BOOL set = SetThreadContext(GetCurrentThread(), &context);
     S4R_Log("moved globals: %s %u old places", set ? "watching" : "could not watch", kCount);
+}
+
+void MovedGlobals::Check()
+{
+    if (!g_filled)
+        return;
+    for (unsigned n = 0; n < kRangeCount; n++) {
+        const uint8_t *const place = reinterpret_cast<const uint8_t *>(kMovedRanges[n].place);
+        for (size_t offset = 0; offset < kMovedRanges[n].size && !g_rangeWritten[n]; offset++) {
+            if (place[offset] != kFill) {
+                g_rangeWritten[n] = true;
+                S4R_Log("moved structure written at its old place: %s, offset 0x%X", kMovedRanges[n].name,
+                        static_cast<unsigned>(offset));
+            }
+        }
+    }
 }
 
 } // namespace engine

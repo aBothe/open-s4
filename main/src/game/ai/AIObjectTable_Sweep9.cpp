@@ -2,13 +2,13 @@
  * @file AIObjectTable_Sweep9.cpp
  * @brief Four lookups of the sweep K=9 in the object table (0x738A4C) and the sector table (0x7798A4); see AIObjectTable_Sweep9.hpp.
  */
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/AIObjectTable_Sweep9.hpp"
 
 namespace game::ai {
 
 namespace {
-const uintptr_t kObjectTableAddress = 0x00738A4Cu; /* dword pointers to the objects, indexed by id */
 const uintptr_t kSectorTableAddress = 0x007798A4u;  /* dword pointers to the sector entries, indexed by id */
 constexpr uint32_t kSectorTableIdLimit = 0x4000u;
 constexpr uint32_t kBuildingKind = 8u;
@@ -23,7 +23,7 @@ uint8_t *TableEntry(uintptr_t tableAddress, uint32_t id)
 /* 0x508490 (cdecl; plain ret): the entry is read without a check, as the original does. */
 void ReadObjectFieldsAt0A0C18(uint32_t id, uint32_t *byteField, uint32_t *wordField, uint32_t *dwordField)
 {
-    uint8_t *const object = TableEntry(kObjectTableAddress, id);
+    uint8_t *const object = TableEntry(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance().entries), id);
     *byteField = *(object + 0x0A);
     *wordField = *reinterpret_cast<const uint16_t *>(object + 0x0C);
     *dwordField = *reinterpret_cast<const uint32_t *>(object + 0x18);
@@ -32,7 +32,7 @@ void ReadObjectFieldsAt0A0C18(uint32_t id, uint32_t *byteField, uint32_t *wordFi
 /* 0x508A80 (cdecl; plain ret): the building test is the byte at +0x0A equal to 8. */
 int32_t BuildingFlag1DOrMinusOne(uint32_t id)
 {
-    uint8_t *const object = TableEntry(kObjectTableAddress, id);
+    uint8_t *const object = TableEntry(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance().entries), id);
     if (object == nullptr || *(object + 0x0A) != kBuildingKind)
         return -1;
     uint8_t *const list = *reinterpret_cast<uint8_t *const *>(object + 0x58);
@@ -54,7 +54,7 @@ bool ReplaceIdWithBuildingWord2A(int32_t *idPointer, uint32_t *result)
     const int32_t id = *idPointer;
     if (id <= 0)
         return false;
-    uint8_t *object = TableEntry(kObjectTableAddress, static_cast<uint32_t>(id));
+    uint8_t *object = TableEntry(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance().entries), static_cast<uint32_t>(id));
     if (object == nullptr || *(object + 0x0A) != kBuildingKind)
         object = nullptr;
     const uint32_t word = *reinterpret_cast<const uint16_t *>(reinterpret_cast<uintptr_t>(object) + 0x2A);

@@ -178,7 +178,8 @@ def source_literals():
         if os.path.basename(folder) == "versions":
             continue
         for name in files:
-            if not name.endswith((".cpp", ".hpp", ".h", ".inc", ".c")):
+            # MovedGlobals.cpp names the old places of what has moved, only to watch them
+            if name == "MovedGlobals.cpp" or not name.endswith((".cpp", ".hpp", ".h", ".inc", ".c")):
                 continue
             with open(os.path.join(folder, name), encoding="latin-1") as source:
                 code = source.read()

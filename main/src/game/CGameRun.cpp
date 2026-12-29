@@ -20,6 +20,7 @@
  * loops). The logic is in CLogic.cpp, the sound in CSoundManager.cpp; AI, tiling, script and animals are
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
+#include "engine/MovedGlobals.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
@@ -567,6 +568,7 @@ bool CC_CDECL S4R_GameRun_Run()
     S4R_Statistic_Update((char *)&CStatistic::Instance());
     Trace("--> End of CGameRun::Run(): seed 0x%08x, counter %u"); /* "--> End of CGameRun::Run()" */
     TraceSeed();
+    engine::MovedGlobals::Check(); /* TEST ONLY: S4REBUILD_WATCHMOVED=1 */
     util::SoldierWatchTick(); /* TEST ONLY: debug watch, active only with S4REBUILD_WATCH=1 */
     return true;
 }

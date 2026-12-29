@@ -3,6 +3,7 @@
  * @brief game::ai::FindNearestKeyedEntry (0x508BB0, cdecl; see NearestKeyedEntry.hpp). The name is a guess.
  */
 
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/NearestKeyedEntry.hpp"
 #include "game/ai/KeyedObjectEntry.hpp"
@@ -17,7 +18,6 @@ namespace {
 const uint32_t kListHeadLookupAddr = 0x00426020u;
 const uint32_t kListHeadOwnerAddr = 0x006E4F80u;
 /* the object table (one pointer per id) */
-const uint32_t kObjectTableAddr = 0x00738A4Cu;
 /* the 20-byte records at 0x9040FC (table A, the tile id grid of pass 0, is CTiling::TileIdGrid(0)) */
 const uint32_t kRecordBase = 0x009040FCu;
 constexpr uint32_t kRecordSize = 20u;
@@ -39,7 +39,7 @@ uint8_t FindNearestKeyedEntry(uint32_t listArgument, uint32_t listSecondArgument
         const int32_t width = game::map::Landscape::SizeGlobal();
         const uint16_t *tableA = game::map::CTiling::TileIdGrid(0);
         do {
-            KeyedObjectEntry *const entry = reinterpret_cast<KeyedObjectEntry *const *>(static_cast<uintptr_t>(kObjectTableAddr))[id];
+            KeyedObjectEntry *const entry = reinterpret_cast<KeyedObjectEntry *const *>(game::simulation::CObjectList::Instance().entries)[id];
 
             /* the cell of the entry: y * width + x of its +0x4C position (signed high word) */
             const int32_t cellY = static_cast<int32_t>(entry->cell) >> 16;
@@ -65,7 +65,7 @@ uint8_t FindNearestKeyedEntry(uint32_t listArgument, uint32_t listSecondArgument
         return 0;
     }
 
-    KeyedObjectEntry *const winner = reinterpret_cast<KeyedObjectEntry *const *>(static_cast<uintptr_t>(kObjectTableAddr))[bestId];
+    KeyedObjectEntry *const winner = reinterpret_cast<KeyedObjectEntry *const *>(game::simulation::CObjectList::Instance().entries)[bestId];
     out[0] = bestId;
     out[1] = winner->anchor & 0xFFFFu;
     out[2] = static_cast<uint32_t>(static_cast<int32_t>(winner->anchor) >> 16);

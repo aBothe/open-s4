@@ -6,6 +6,7 @@
  *        others) stay hooks of their own; the callees are called by their original address, which reaches the hook.
  *        Field offsets are on the object (this) as bytes; the entry table at 0x738A4C holds entry pointers indexed by id.
  */
+#include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
 #include "game/ai/CursorEntryTails_Sweep10.hpp"
 
@@ -13,7 +14,6 @@ namespace {
 
 /* The table of entry pointers (indexed by an id) and the flag mask the original tests in an entry's dword at +0x14.
    The meaning of the mask is not known; the name only says which test it is. */
-const uintptr_t kEntryPointerTableAddress = 0x00738A4Cu;
 constexpr uint32_t kEntryFlags3000000 = 0x03000000;
 constexpr uint32_t kEntryFlagsOffset = 0x14;
 
@@ -26,7 +26,7 @@ int32_t &Field(void *self, uintptr_t offset)
 /* Entry pointer of the id (0 is no entry); the original reads [id * 4 + 0x738A4C]. */
 uint8_t *EntryAt(int32_t id)
 {
-    return reinterpret_cast<uint8_t *const *>(kEntryPointerTableAddress)[static_cast<uint32_t>(id)];
+    return reinterpret_cast<uint8_t *const *>(game::simulation::CObjectList::Instance().entries)[static_cast<uint32_t>(id)];
 }
 
 bool EntryHasFlags(int32_t id, uint32_t mask)

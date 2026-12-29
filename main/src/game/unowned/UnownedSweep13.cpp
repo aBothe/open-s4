@@ -1,5 +1,6 @@
 /* game/unowned/UnownedSweep13.cpp - the functions of sweep 13 with no identified owner (see UnownedSweep13.hpp). Every function
  * here keeps the original's argument order, its ret size and its eax result, where a caller could read it. */
+#include "game/simulation/CObjectList.hpp"
 #include "game/unowned/UnownedSweep13.hpp"
 
 #include "game/map/Landscape.hpp"
@@ -107,7 +108,7 @@ bool ScanIndexedRecordsWithinLimits(void *self, uint32_t unusedArgument)
     const int32_t byteCount = static_cast<int32_t>(*reinterpret_cast<uintptr_t *>(bytes + 0x18C) -
                                                    reinterpret_cast<uintptr_t>(begin));
     const uint32_t wordCount = static_cast<uint32_t>(byteCount >> 1);
-    void *const *recordTable = reinterpret_cast<void *const *>(0x00738A4Cu);
+    void *const *recordTable = reinterpret_cast<void *const *>(game::simulation::CObjectList::Instance().entries);
     for (uint32_t index = 0; index < wordCount; ++index) {
         const uint32_t recordId = begin[index];
         const uint8_t *record = static_cast<const uint8_t *>(recordTable[recordId]);
