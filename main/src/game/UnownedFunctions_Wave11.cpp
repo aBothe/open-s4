@@ -7,15 +7,59 @@
 #include "msvc6_ehvec.h"
 #include "UnwindGuard.hpp"
 #include "config/CConfigManager.hpp"
+#include "game/SortedEntry.hpp"
+#include "msvc6_list.h"
+
+/* the std::list<SortedEntry> instances that 0x57D810 uses (0x57DB00, 0x57C010, 0x57DAE0, 0x57DB30, 0x57DB60 and 0x57DC30 in the
+   exe): the transcribed code calls them through these pointers */
+namespace {
+
+using SortedList = msvc6::List<game::SortedEntry>;
+using SortedNode = msvc6::ListNode<game::SortedEntry>;
+
+void CC_THISCALL SortedListConstruct(SortedList *list)
+{
+    list->InitEmpty(); /* the allocator byte is stored from an uninitialised stack byte in the original */
+}
+
+void CC_THISCALL SortedListDestroy(SortedList *list)
+{
+    for (SortedNode *node = list->head->next; node != list->head; node = node->next)
+        ((void (CC_THISCALL *)(game::SortedEntry *, int))node->value.vtable[2])(&node->value, 0);
+    list->Destroy();
+}
+
+void CC_THISCALL SortedListBegin(SortedList *list, SortedNode **result) { *result = list->head->next; }
+
+void CC_THISCALL SortedListSwap(SortedList *list, SortedList *other) { list->Swap(*other); }
+
+void CC_THISCALL SortedListMerge(SortedList *list, SortedList *other)
+{
+    list->Merge(*other, [](const game::SortedEntry &a, const game::SortedEntry &b) { return a.sortKey < b.sortKey; });
+}
+
+void CC_THISCALL SortedListSplice(SortedList *, SortedNode *where, SortedList *, SortedNode *first, SortedNode *last)
+{
+    SortedList::Splice(where, first, last);
+}
+
+}
 
 /* the callees, at their original addresses (some are hooked by their own entries) */
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5795D0 __asm__("s4r_w11u_target_5795D0") = 0x005795D0u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57C010 __asm__("s4r_w11u_target_57C010") = 0x0057C010u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57D810 __asm__("s4r_w11u_target_57D810") = 0x0057D810u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DAE0 __asm__("s4r_w11u_target_57DAE0") = 0x0057DAE0u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB30 __asm__("s4r_w11u_target_57DB30") = 0x0057DB30u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB60 __asm__("s4r_w11u_target_57DB60") = 0x0057DB60u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DC30 __asm__("s4r_w11u_target_57DC30") = 0x0057DC30u;
+extern "C" __attribute__((used)) const void *const s4r_w11u_target_57C010 __asm__("s4r_w11u_target_57C010") =
+    reinterpret_cast<const void *>(&SortedListDestroy);
+extern "C" __attribute__((used)) const void *const s4r_w11u_target_57DB00 __asm__("s4r_w11u_target_57DB00") =
+    reinterpret_cast<const void *>(&SortedListConstruct);
+extern "C" __attribute__((used)) const void *const s4r_w11u_target_57DAE0 __asm__("s4r_w11u_target_57DAE0") =
+    reinterpret_cast<const void *>(&SortedListBegin);
+extern "C" __attribute__((used)) const void *const s4r_w11u_target_57DB30 __asm__("s4r_w11u_target_57DB30") =
+    reinterpret_cast<const void *>(&SortedListSwap);
+extern "C" __attribute__((used)) const void *const s4r_w11u_target_57DB60 __asm__("s4r_w11u_target_57DB60") =
+    reinterpret_cast<const void *>(&SortedListMerge);
+extern "C" __attribute__((used)) const void *const s4r_w11u_target_57DC30 __asm__("s4r_w11u_target_57DC30") =
+    reinterpret_cast<const void *>(&SortedListSplice);
 extern "C" __attribute__((used)) const void *const s4r_w11u_target_5B0286 __asm__("s4r_w11u_target_5B0286") =
     reinterpret_cast<const void *>(&S4R_EhVectorDestructorIterator);
 extern "C" __attribute__((used)) const void *const s4r_w11u_target_5B03B6 __asm__("s4r_w11u_target_5B03B6") =
@@ -83,8 +127,8 @@ __attribute__((naked)) void CC_THISCALL S4R_ProcessBlocks_57D810(void *self)
         "add esp, 4\n"
         "mov dword ptr [esp + 0xc], eax\n"
         "mov dword ptr [esp + 0x10], ebx\n"
-        ".byte 0x68\n\t.long 0x57C010\n"
-        ".byte 0x68\n\t.long 0x57DB00\n"
+        "push dword ptr [s4r_w11u_target_57C010]\n"
+        "push dword ptr [s4r_w11u_target_57DB00]\n"
         "push 0x10\n"
         "lea ecx, [esp + 0x3c]\n"
         "push 0xc\n"
@@ -295,7 +339,7 @@ __attribute__((naked)) void CC_THISCALL S4R_ProcessBlocks_57D810(void *self)
         "pop edi\n"
         "pop esi\n"
         "L57D810_57DA97:\n"
-        ".byte 0x68\n\t.long 0x57C010\n"
+        "push dword ptr [s4r_w11u_target_57C010]\n"
         "push 0x10\n"
         "lea eax, [esp + 0x38]\n"
         "push 0xc\n"

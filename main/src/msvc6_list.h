@@ -50,6 +50,51 @@ template <class T> struct List {
         head = nullptr;
         size = 0;
     }
+
+    /* swap: the sentinels and the sizes change places, the allocator bytes stay */
+    void Swap(List &other)
+    {
+        ListNode<T> *const otherHead = other.head;
+        other.head = head;
+        head = otherHead;
+        const unsigned otherSize = other.size;
+        other.size = size;
+        size = otherSize;
+    }
+
+    /* _Splice: the nodes first up to last are moved in front of where; the sizes are the caller's to adjust */
+    static void Splice(ListNode<T> *where, ListNode<T> *first, ListNode<T> *last)
+    {
+        last->prev->next = where;
+        first->prev->next = last;
+        where->prev->next = first;
+        ListNode<T> *const before = where->prev;
+        where->prev = last->prev;
+        last->prev = first->prev;
+        first->prev = before;
+    }
+
+    /* merge of two sorted lists; other is empty afterwards */
+    template <class Less> void Merge(List &other, Less less)
+    {
+        if (&other == this)
+            return;
+        ListNode<T> *mine = head->next;
+        ListNode<T> *theirs = other.head->next;
+        while (mine != head && theirs != other.head) {
+            if (less(theirs->value, mine->value)) {
+                ListNode<T> *const following = theirs->next;
+                Splice(mine, theirs, following);
+                theirs = following;
+            } else {
+                mine = mine->next;
+            }
+        }
+        if (theirs != other.head)
+            Splice(head, theirs, other.head);
+        size += other.size;
+        other.size = 0;
+    }
 };
 
 static_assert(sizeof(List<uint32_t>) == 0x0C, "msvc6::List is 0x0C bytes");

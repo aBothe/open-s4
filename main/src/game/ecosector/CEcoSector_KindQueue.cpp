@@ -25,9 +25,6 @@
 
 namespace game::ecosector {
 
-/* 0x4795A0 (thiscall, one stack argument: the number of map slots; ret 4; returns the start of the copied slots) */
-using GrowMapFn = uint16_t **(CC_THISCALL *)(void *, uint32_t);
-
 uint32_t CEcoSector::PushToKindQueue(uint32_t id, uint32_t kind)
 {
     msvc6::DequeRecord<uint16_t> *const rec =
@@ -60,7 +57,7 @@ uint32_t CEcoSector::PushToKindQueue(uint32_t id, uint32_t kind)
         } else {
             /* no free slot: a new map of twice the used slots; the copy starts at its middle */
             const uint32_t used = static_cast<uint32_t>(rec->end.node - rec->begin.node) + 1u;
-            uint16_t **const grown = ((GrowMapFn)0x004795A0u)(rec, 2u * used);
+            uint16_t **const grown = rec->GrowMap(2u * used);
             uint16_t **const newSlot = grown + used;
             *newSlot = block;
             msvc6::DequeIterator<uint16_t> first;

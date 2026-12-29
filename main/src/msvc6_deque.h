@@ -137,6 +137,21 @@ template <class T> struct DequeRecord {
     uint32_t          mapSize; /* +0x28: the slot count of the map (not read by the rebuilt code) */
     uint32_t          count;  /* +0x2C: the element count */
 
+    /* _Growmap (0x4795A0 in the exe for uint16_t): a new map of the given slot count with the used block pointers from a
+       quarter of the way in; the old map is freed. Returns the slot of the first copied pointer. */
+    T **GrowMap(uint32_t slots)
+    {
+        T **const grown = static_cast<T **>(OperatorNew(slots * sizeof(T *)));
+        T **const start = grown + (slots >> 2);
+        T **out = start;
+        for (T **node = begin.node; node != end.node + 1; ++node)
+            *out++ = *node;
+        OperatorDelete(map);
+        map = grown;
+        mapSize = slots;
+        return start;
+    }
+
     /* the number of elements from a to b (b not before a) */
     static int Distance(const DequeIterator<T> &a, const DequeIterator<T> &b)
     {

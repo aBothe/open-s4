@@ -5,43 +5,38 @@
 #include "s4.h"
 #include "game/unnamed/LookupFieldByKey.hpp"
 
-namespace {
-
-using LowerBoundMethod = void *(CC_THISCALL *)(void *list, const uint32_t *keyPointer);
-using RecordForKeyMethod = void *(CC_THISCALL *)(void *list, const uint32_t *keyPointer);
-using StoreRecordMethod = void(CC_THISCALL *)(void *record, void **outSlot, const uint32_t *keyPointer);
-
-const uintptr_t kLowerBoundAddress = 0x0048E520u;
-const uintptr_t kRecordForKeyAddress = 0x0048C370u;
-const uintptr_t kStoreRecordAddress = 0x0048D9C0u;
-constexpr uintptr_t kListOffset = 0x4;
-constexpr uintptr_t kEndSentinelOffset = 0x8;
-constexpr uintptr_t kNodeKeyOffset = 0xC;
-constexpr uintptr_t kRecordDwordOffset = 0x10;
-
-} /* namespace */
+#include "game/ecosector/supply/CSupplyKindTable.hpp"
+#include "game/ecosector/supply/SupplyKindTableNil.hpp"
 
 namespace game::unnamed {
 
+/* The object holds a CSupplyKindTable at +4. A kind the table does not have gives 0. Else the kind's map gets the entry
+   {secondArgument, 0} unless it has that key, and the priority of the key is returned. */
 uint32_t LookupFieldByKey(void *self, uint32_t key, uint32_t secondArgument)
 {
-    uint8_t *list = static_cast<uint8_t *>(self) + kListOffset;
-    uint32_t keySlot = key; /* the argument slot the listing rewrites with the same value */
-    uint8_t *node = static_cast<uint8_t *>(reinterpret_cast<LowerBoundMethod>(kLowerBoundAddress)(list, &keySlot));
-    const uintptr_t endSentinel = *reinterpret_cast<const uintptr_t *>(static_cast<uint8_t *>(self) + kEndSentinelOffset);
+    using namespace game::ecosector::supply;
 
-    const bool nodeIsEnd = reinterpret_cast<uintptr_t>(node) == endSentinel;
-    const bool keyBelowNode = !nodeIsEnd && static_cast<int32_t>(key) < static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(node + kNodeKeyOffset));
-    if (nodeIsEnd || keyBelowNode) {
-        return 0;
+    CSupplyKindTable &table = *reinterpret_cast<CSupplyKindTable *>(static_cast<uint8_t *>(self) + 4);
+    const int kind = static_cast<int>(key);
+
+    /* lower_bound of the table (0x48E520 in the exe) */
+    SupplyKindTableNode *node = table.map.head;
+    for (SupplyKindTableNode *x = table.map.head->parent; x != SupplyKindTableNil::Node();) {
+        if (x->value.kind < kind) {
+            x = x->right;
+        } else {
+            node = x;
+            x = x->left;
+        }
     }
+    if (node == table.map.head || kind < node->value.kind)
+        return 0;
 
-    void *record = reinterpret_cast<RecordForKeyMethod>(kRecordForKeyAddress)(list, &keySlot);
-    uint32_t outRecord = 0;
-    /* the listing passes the second argument here (not the key), with a zero dword behind it */
-    uint32_t secondSlot[2] = { secondArgument, 0 };
-    reinterpret_cast<StoreRecordMethod>(kStoreRecordAddress)(record, reinterpret_cast<void **>(&outRecord), secondSlot);
-    return *reinterpret_cast<const uint32_t *>(outRecord + kRecordDwordOffset);
+    /* the insert of the kind's map (0x48D9C0 in the exe, the twin of CSupplyKindMap::Insert) */
+    const SupplyKindEntry entry = {static_cast<int>(secondArgument), 0};
+    SupplyInsertResult<SupplyKindNode> result;
+    table.At(&kind)->Insert(&result, &entry);
+    return static_cast<uint32_t>(result.node->value.priority);
 }
 
 } /* namespace game::unnamed */
