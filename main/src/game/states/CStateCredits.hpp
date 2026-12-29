@@ -12,18 +12,19 @@ namespace game::states::menus {
 class CStateCredits : public CGameState {
 public:
 
-    static int32_t &Dialog4Reset() { return GAME_VAR(int32_t, 0x00A0AD3Cu); } /* set to -1 by dialog 0x11 (its name is not known) */
+    static msvc6::MsvcString &UnusedString() { static msvc6::MsvcString string; return string; } /* 0xA0AD58: built and released, never read */
+    static int32_t &Dialog4Reset() { static int32_t value; return value; } /* set to -1 by dialog 0x11 (its name is not known) */
     static uint8_t &FrameDrawn() { static uint8_t value{}; return value; } /* 0x7B4570: a frame is rendered and waits to be shown */
     static DWORD &LastShow() { static DWORD value{}; return value; } /* 0x7B456C: the time its show may be repeated */
     /* the scroll step's state (Scroll, 0x534CB0): the wait counter (ticks left before the next step), the phase counter, the
        speed (float, the pixels per step as a float), the direction (+1 or -1), the vertical position (1 to 0x1B8) and the phase
        limit of a wrap. The names are guesses from their use. */
-    static int32_t &ScrollWait() { return GAME_VAR(int32_t, 0x00A0AD4Cu); }
-    static int32_t &ScrollPhase() { return GAME_VAR(int32_t, 0x00A0AD40u); }
+    static int32_t &ScrollWait() { static int32_t value; return value; }
+    static int32_t &ScrollPhase() { static int32_t value; return value; }
     static float &ScrollSpeed() { return GAME_VAR(float, 0x00661488u); }
-    static int32_t &ScrollDir() { return GAME_VAR(int32_t, 0x00A0AD38u); }
-    static int32_t &ScrollY() { return GAME_VAR(int32_t, 0x00A0AD50u); }
-    static int32_t &ScrollPhaseLimit() { return GAME_VAR(int32_t, 0x00A0AD48u); }
+    static int32_t &ScrollDir() { static int32_t value; return value; }
+    static int32_t &ScrollY() { static int32_t value; return value; }
+    static int32_t &ScrollPhaseLimit() { static int32_t value; return value; }
     static constexpr float kScrollStep = 1.3f;  /* the speed falls by this (0x5FDA08) from phase 15 on */
     static constexpr float kScrollFloor = 1.0f; /* the speed is held at this (0x5C71E0) */
 

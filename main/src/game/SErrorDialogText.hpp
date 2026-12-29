@@ -7,7 +7,7 @@
 namespace game {
 struct SErrorDialogText {
     /* 0xA15890: std::string shown by the error dialog (0x14) */
-    static msvc6::MsvcString *Text() { return reinterpret_cast<msvc6::MsvcString *>(0x00A15890u); }
+    static msvc6::MsvcString *Text() { static msvc6::MsvcString string; return &string; }
 };
 }
 

@@ -38,9 +38,9 @@ public:
     /* the details dialog 0x15 (CStateEndStatistic_Details.cpp): the scroll position of its rows, the index of the first row shown
        (0xA0BB88, right after the 100 entries of StatDetailEntry; the dialog procedure 0x538AF0 stores it) and the ten control ids
        of the first and the second text of a row (0x5FDBB4 and 0x5FDBDC) */
-    static int &DetailScroll() { return GAME_VAR(int, 0x00A0BB88u); }
+    static int &DetailScroll() { static int value; return value; }
     /* the row count of the last InitDetails (0xA0BB8C, right after the scroll position) */
-    static int &DetailRowCount() { return GAME_VAR(int, 0x00A0BB8Cu); }
+    static int &DetailRowCount() { static int value; return value; }
     static const int *DetailControlsA() { return reinterpret_cast<const int *>(0x005FDBB4u); }
     static const int *DetailControlsB() { return reinterpret_cast<const int *>(0x005FDBDCu); }
     static void *Obj653FA8() { return ::CClipboard::Instance(); } /* the pointer at 0x653FA8 in the original */

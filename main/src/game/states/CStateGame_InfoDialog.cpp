@@ -9,6 +9,7 @@
  * the message, wParam, lParam; the GUI engine calls it) and its text helper (0x53EF00): the texts of the dialog's two
  * labels (0x9CE, 0x9CF) and the bottom line (0x9D7), the tooltips, the GUI sound, and the event 0x72 to the event engine.
  */
+#include "game/SErrorDialogText.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"
@@ -30,7 +31,7 @@ using resources::CTextManager;
 /* the bottom line's text pointer at 0xA15894 (NULL when none is set) */
 const char *BottomLineText()
 {
-    return GAME_VAR(const char *, 0x00A15894u);
+    return game::SErrorDialogText::Text()->ptr;
 }
 
 /* 0x53EF00 (no arguments): the texts of the info dialog: the two texts of the text table, and the bottom line (the

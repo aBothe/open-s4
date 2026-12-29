@@ -17,8 +17,8 @@ struct LoadMenuGlobals {
     static uint8_t &GameRenderInit() { static uint8_t value{}; return value; }
     static DWORD &GameLastRender() { static DWORD value{}; return value; }
 
-    static int &Selected() { return GAME_VAR(int, 0x00A15864u); }      /* index of the chosen save */
-    static int &Scroll() { return GAME_VAR(int, 0x00A1586Cu); }        /* index of the first row */
+    static int &Selected() { static int value; return value; }      /* index of the chosen save */
+    static int &Scroll() { static int value; return value; }        /* index of the first row */
     /* the first row of the save list; added to the row clicked. Written by 0x55E6A0 (reset to 0 when the dialog is shown)
      * and by 0x55EB3C (one row up or down, the wheel handlers 0x55E952 and 0x55E979) */
     static int &DialogScroll() { return ::game::InGameDialogState::Instance().dialogScroll; }

@@ -971,12 +971,12 @@ static void CC_CDECL Destroy_005261A0()
 
 static void CC_CDECL Destroy_00534A60()
 {
-    startup::CallThis(S4R_MsvcString_ClearAndRelease, 0x00A0AD58u);
+    startup::CallThis(S4R_MsvcString_ClearAndRelease, reinterpret_cast<uintptr_t>(&game::states::menus::CStateCredits::UnusedString()));
 }
 
 static void CC_CDECL Destroy_00535A40()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x00A0AD78u, 36, 100, 0x00535A90u);
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::menus::StatDetailEntry::Table()), 36, 100, 0x00535A90u);
 }
 
 static void CC_CDECL Destroy_0059BC30()
@@ -2311,17 +2311,17 @@ static void RunStaticInitialisers()
     S4R_CStateBriefing_InitBodyScroller();
     startup::ConstructImported<0x00A0AD45u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00A0AD44u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_StaticString_Construct_4E9BB0, 0x00A0AD58u);
+    startup::CallThis(S4R_StaticString_Construct_4E9BB0, reinterpret_cast<uintptr_t>(&game::states::menus::CStateCredits::UnusedString()));
     msvc6::AtExit(Destroy_00534A60);
     startup::ConstructImported<0x00A0AD69u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00A0AD68u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x00A0AD71u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00A0AD70u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallStandard(S4R_EhVectorConstructorIterator, 0x00A0AD78u, 36, 100, 0x00535A60u, 0x00535A90u);
+    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<uintptr_t>(game::states::menus::StatDetailEntry::Table()), 36, 100, 0x00535A60u, 0x00535A90u);
     msvc6::AtExit(Destroy_00535A40);
     startup::ConstructImported<0x00A15859u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00A15858u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CLineList_InitializeFields, 0x00A0BB90u);
+    startup::CallThis(S4R_CLineList_InitializeFields, reinterpret_cast<uintptr_t>(&game::CLineList::Shared()));
     startup::ConstructImported<0x00A15869u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00A15868u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x00A15871u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ

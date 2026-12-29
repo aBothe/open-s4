@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATELOBBYGAMESETTINGS_HPP
 #define S4R_CSTATELOBBYGAMESETTINGS_HPP
 
+#include "game/CLineList.hpp"
 #include "game/LobbyScreenState.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
@@ -142,15 +143,15 @@ public:
     /* 0x00661518: the selected slot of the settings screen */
     static int32_t &SelectedSlot() { return GAME_VAR(int32_t, 0x00661518u); }
     /* 0x00A15860: the click gate of the slot buttons */
-    static uint8_t &ClickGate() { return GAME_VAR(uint8_t, 0x00A15860u); }
+    static uint8_t &ClickGate() { static uint8_t value; return value; }
     /* 0x007B7672: the skip flag of the settings screen */
     static uint8_t &SkipFlag7672() { return ::game::LobbyScreenState::Instance().skipFlag7672; }
     /* 0x007B7674: when zero, the constructor resets the cursor shape after it opened the dialog (the name is a guess) */
     static uint8_t &CursorFlag7674() { return ::game::LobbyScreenState::Instance().cursorFlag7674; }
     /* 0x00A1585A: the open-in-progress flag, set while the open message runs (OpenBusy; the name is a guess) */
-    static uint8_t &OpenBusy() { return GAME_VAR(uint8_t, 0x00A1585Au); }
+    static uint8_t &OpenBusy() { static uint8_t value; return value; }
     /* 0x00A15854: the line count of the list at 0xA0BB90 (LineTopLimit; the name is a guess) */
-    static int32_t &LineTopLimit() { return GAME_VAR(int32_t, 0x00A15854u); }
+    static int32_t &LineTopLimit() { return ::game::CLineList::Shared().top; }
     /* 0x007B7698: the user's logo image of the settings screen (UserLogoImage) */
     static int32_t &UserLogoImage() { return ::game::LobbyScreenState::Instance().userLogoImage; }
     /* 0x007B76C2: the select flag of the control 0x8C4, the local player's toggle (SelectFlag76C2) */

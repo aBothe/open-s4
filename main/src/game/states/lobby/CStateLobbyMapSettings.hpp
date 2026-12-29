@@ -41,8 +41,8 @@ public:
     static uint8_t &FrameInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set (RunFrame) */
     static DWORD &LastRender() { static DWORD value{}; return value; } /* the last render (timeGetTime) */
 
-    static int &ListScroll() { return GAME_VAR(int, 0x00A15884u); } /* the entry shown in the first row of the list */
-    static uint8_t &ListRedrawing() { return GAME_VAR(uint8_t, 0x00A1587Au); } /* 1 while RefreshList fills the rows */
+    static int &ListScroll() { static int value; return value; } /* the entry shown in the first row of the list */
+    static uint8_t &ListRedrawing() { static uint8_t value; return value; } /* 1 while RefreshList fills the rows */
     /* the text of the edit field 0x9BE (at most 8 characters; guess: the password of the game) */
     static msvc6::MsvcString &EditText() { return ::game::LobbyScreenState::Instance().editText; }
     static const int LIST_ROWS = 7;            /* rows of the list, six controls each (the table at 0x5FE328) */

@@ -16,7 +16,7 @@ void CC_CDECL S4R_RefreshRandomMapParameters(void);
 namespace GuiRefreshRandomMapParameters {
 
 /* 0x00A15881 */
-inline uint8_t &Byte15881() { return GAME_VAR(uint8_t, 0x00A15881u); }
+inline uint8_t &Byte15881() { static uint8_t value; return value; }
 
 } /* namespace GuiRefreshRandomMapParameters */
 

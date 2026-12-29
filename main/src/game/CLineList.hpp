@@ -52,7 +52,7 @@ public:
     int32_t FillControl(int32_t line, int32_t ctrl);
 
     /* the global list the next function uses (the object at 0xA0BB90; the name is a guess) */
-    static CLineList &Shared() { return GAME_VAR(CLineList, 0x00A0BB90u); }
+    static CLineList &Shared() { alignas(4) static uint8_t storage[0x9CC8]; return *reinterpret_cast<CLineList *>(storage); }
     /* 0x5392F0 (cdecl, one argument: the text; ret): AddLine on Shared(), then SetTop(count - 1) so the new last line
        is shown, then GUI sound 1 (pointer enters a control) */
     static void AddLineShowLast(const char *text);
@@ -63,6 +63,7 @@ static_assert(offsetof(CLineList, anchor) == 0x9CB8, "CLineList::anchor at +0x9C
 static_assert(offsetof(CLineList, count) == 0x9CBC, "CLineList::count at +0x9CBC");
 static_assert(offsetof(CLineList, controlCount) == 0x9CC0, "CLineList::controlCount at +0x9CC0");
 static_assert(offsetof(CLineList, top) == 0x9CC4, "CLineList::top at +0x9CC4");
+static_assert(sizeof(CLineList) == 0x9CC8, "CLineList size");
 static_assert(sizeof(CLineList::Control) == 0xC, "CLineList::Control is 12 bytes");
 }
 

@@ -8,30 +8,17 @@
  *   reproduced: all seven callers (0x53DFCD to 0x53E015, and the code at 0x53EBFA) set al themselves afterwards.
  */
 
+#include "game/states/lobby/CStateLobbyMapSettings.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "game/EventSettlerSend.hpp"
 
 namespace game {
 
-namespace {
-
-/* the value base of the settler events (the global read at 0xA15884) and the last value sent (0xA1587C) */
-uint32_t &SettlerValueBase()
-{
-    return *reinterpret_cast<uint32_t *>(0x00A15884u);
-}
-uint32_t &LastSettlerValue()
-{
-    return *reinterpret_cast<uint32_t *>(0x00A1587Cu);
-}
-
-}
-
 /* 0x53D5F0 (cdecl, one argument, plain ret): see the header. */
 void CC_CDECL S4R_SendSettlerEvent47(uint32_t value)
 {
-    const uint32_t wParam = value + SettlerValueBase();
+    const uint32_t wParam = value + static_cast<uint32_t>(states::lobby::CStateLobbyMapSettings::ListScroll()); /* 0xA15884 */
     LastSettlerValue() = wParam;
     engine::CEvn_Event event(0x47u, wParam, 0);
     engine::IEventEngine::Current()->SendAMessage(event);

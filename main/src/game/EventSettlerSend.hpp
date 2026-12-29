@@ -10,6 +10,9 @@ namespace game {
    argument + 0xA15884 in 0xA1587C and sends the event 0x47 with that value as wParam through the event engine (0xA32A10). */
 void CC_CDECL S4R_SendSettlerEvent47(uint32_t value);
 
+/* 0xA1587C: the last value sent with the event 0x47 */
+inline uint32_t &LastSettlerValue() { static uint32_t value; return value; }
+
 }
 
 #endif
