@@ -100,7 +100,7 @@ These cheats do not work in multiplayer games.
 
 You need **The Settlers IV Gold, version 2.50.1516** (for example the GOG release).
 
-**Please buy the original game**, for example *The Settlers 4 Gold* on [GOG](https://www.gog.com). S4Rebuild does not replace it: it needs your installation with its graphics, sounds, maps and campaigns, and buying it supports the people who keep the game available.
+**Please buy the original game**, for example on [GOG](https://www.gog.com).
 
 **German Gold+ Edition:** install the official patch to version 2.50.1516 first. The patched exe asks for the game CD as usual, and S4Rebuild keeps that check. The "Die Neue Welt" (Mission CD 2) button and the "Neue Welt!" check box on the random map screen appear when the Mission CD 2 files are installed. S4Rebuild recognises add-ons by their files, so it also shows a "Große Feldzüge" (Mission CD 3) button. If you do not have that add-on, starting one of its missions only asks for its CD.
 
