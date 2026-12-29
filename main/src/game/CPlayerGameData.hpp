@@ -1,5 +1,5 @@
 /* game/CPlayerGameData.hpp - CPlayerGameData (RTTI, vtable 0x5E8D18): the part of a player's game data that is saved.
- * Its constructor is 0x4F0F90 (Construct, EH frame): it stores the vtable at +0x00, a zero at +0x80,
+ * Its constructor is 0x4F0F90 (EH frame, the real constructor; the vptr at +0x00 is the compiler's): a zero at +0x80,
  * a list sentinel at +0x84 and the count at +0x88. The CPlayerManager code calls Load and Save for each record at
  * 0x4F1466 and 0x4F14E5 (original; the manager's vtable 0x5E8D00 has only slots 0 to 2).
  *
@@ -8,7 +8,7 @@
  * counted blocks: 0x70 bytes at +0x08 and 8 bytes at +0x78. A counted block is a dword count and the bytes; on Load the
  * count must be between 1 and the block size, and the rest of the block is zeroed.
  *
- * The object's other fields are not known; only the saved part is named here. The size of the object is not known.
+ * The object's other fields are not known; only the saved part is named here. The size of the object is 0x90.
  * Namespace game. */
 #ifndef S4R_CPLAYERGAMEDATA_HPP
 #define S4R_CPLAYERGAMEDATA_HPP
@@ -18,12 +18,10 @@
 
 namespace game {
 
-#define VTBL_CPlayerGameData      ((const void *)0x005E8D18u)
 #define CPLAYERGAMEDATA_TAG       0x76234526u  /* the version dword of the record (the same in Load and Save) */
 
 class CPlayerGameData {
 public:
-    const void *vtable;      /* +0x00: VTBL_CPlayerGameData (stored by the constructor, not rebuilt) */
     uint32_t    playerLostMarker; /* +0x04: the lost marker of ScriptPlayerLostNatives; set to 0x536034CF by Reset; not read or written by Load and Save */
     SPlayerBlock keyBlock;     /* +0x08: the first saved counted block (max 0x70 bytes): the key sequences (SPlayerBlock's layout, 0x4B8860) */
     uint8_t     block78[8];    /* +0x78: the second saved counted block (max 8 bytes) */
@@ -35,17 +33,20 @@ public:
 
     /* 0x4F0F90 (thiscall, no arguments; ret 0; returns this): the constructor. The sentinel is made first; if Reset throws, the
        list is freed (the original's unwind action: std::list destructor 0x47A500 on this + 0x80). */
-    CPlayerGameData *Construct();
+    CPlayerGameData();
+
+    /* the destructor: frees the slot list (FreeSlotList) */
+    ~CPlayerGameData();
 
     /* 0x4B88C0 (thiscall, no arguments; ret 0): Reset. Sets playerLostMarker to 0x536034CF, runs SPlayerBlock::Init (0x4B8860) on keyBlock,
        zeroes block78, frees every node of the slot list (slotNodeCount goes down by one per node) and stores the list's first node in slotListFirst. */
     void Reset();
 
     /* 0x4B89B0 (stdcall, the object and the stream as two arguments; ret 8): slot 0 */
-    void Load(void *stream);
+    virtual void CC_STDCALL Load(void *stream);
 
     /* 0x4B89F0 (stdcall, the object and the stream as two arguments; ret 8): slot 1 */
-    void Save(void *stream);
+    virtual void CC_STDCALL Save(void *stream);
 
     /* one node of the slot list at +0x84: next and previous link, then the word (an eco sector slot) */
     struct SlotNode {
@@ -71,7 +72,6 @@ public:
     void RemoveSlot(uint16_t slot);
 };
 
-static_assert(offsetof(CPlayerGameData, vtable) == 0x00, "CPlayerGameData::vtable");
 static_assert(offsetof(CPlayerGameData, playerLostMarker) == 0x04, "CPlayerGameData::playerLostMarker");
 static_assert(offsetof(CPlayerGameData, keyBlock) == 0x08, "CPlayerGameData::keyBlock");
 static_assert(offsetof(CPlayerGameData, block78) == 0x78, "CPlayerGameData::block78");
@@ -80,6 +80,7 @@ static_assert(offsetof(CPlayerGameData, slotListSentinel) == 0x84, "CPlayerGameD
 static_assert(offsetof(CPlayerGameData, slotNodeCount) == 0x88, "CPlayerGameData::slotNodeCount");
 static_assert(offsetof(CPlayerGameData, slotListFirst) == 0x8C, "CPlayerGameData::slotListFirst");
 static_assert(sizeof(CPlayerGameData::SlotNode) == 0xC, "CPlayerGameData::SlotNode");
+static_assert(sizeof(CPlayerGameData) == 0x90, "CPlayerGameData size");
 
 } /* namespace game */
 

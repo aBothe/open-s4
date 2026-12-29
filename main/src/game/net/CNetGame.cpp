@@ -144,7 +144,7 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int messa
         void *obj = game_new(0x65C);
         void *made = NULL;
         if (obj)
-            made = reinterpret_cast<CMessageStacks *>(obj)->Construct(playerCount, 0, game::CGameSettings::Current()->m_298);
+            made = new (obj) CMessageStacks(playerCount, 0, game::CGameSettings::Current()->m_298);
         S4R_CGameHost_SetStacksOnce(host, (CMessageStacks *)made);
         return true;
     }

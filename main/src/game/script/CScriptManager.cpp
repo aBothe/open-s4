@@ -30,7 +30,6 @@ namespace game::script {
 /* 0x487c60: the holder's Lua state gets reg_func; the manager is the current one */
 CScriptManager::CScriptManager(SLuaHolder *h)
 {
-    vtable = (const void *)0x005D6724u;
     holder = h;
     count  = 0;
     for (int i = 0; i < 0x40; i++)

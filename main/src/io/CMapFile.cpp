@@ -35,7 +35,6 @@ using msvc6::MsvcString;
 
 
 #define CFile_GetPosition(cf) (((long (CC_THISCALL *)(void *))VFUNC(cf, 4))(cf))
-#define VTBL_CMapFile     ((const void *)0x005C1B40u)
 #define VTBL_IFile_base   ((const void *)0x005C1B48u)
 #define VTBL_CBBException ((const void *)0x005C1B88u)
 
@@ -286,7 +285,7 @@ static void ClearSubtree(MapNode *node, MapNode *nil)
 /* 0x403810 */
 CMapFile *CC_THISCALL S4R_CMapFile_ctor(CMapFile *self, int flag)
 {
-    self->Construct((uint8_t)flag);
+    new (self) CMapFile((uint8_t)flag);
     return self; /* the original returns this in eax (mov eax, esi), the callers use it */
 }
 
@@ -301,7 +300,7 @@ void CC_THISCALL S4R_CMapFile_SetClosedFlag(CMapFile *self)
     self->SetClosedFlag();
 }
 
-void CMapFile::Construct(uint8_t a)
+CMapFile::CMapFile(uint8_t a)
 {
     closed = 0;
     isOpen = 0;
@@ -337,35 +336,32 @@ void CMapFile::Construct(uint8_t a)
     h2->right     = h2;
     trees2.head   = h2;
 
-    vptr = VTBL_CMapFile;
     for (unsigned i = 0; i < 256; i++)
         table[i] = 0;
 }
 
-/* 0x403ce0 (the deleting destructor 0x4039d0, ScalarDtor, calls it) */
-void CC_FASTCALL S4R_CMapFile_dtor(CMapFile *self) { self->Destruct(); }
-
-/* 0x4039d0 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor, virtual slot 0 of the
-   vtable 0x5C1B40: Destruct (0x403CE0), then game_delete when bit 0 of the flags is set */
-CMapFile *CMapFile::ScalarDtor(uint8_t flags)
+/* 0x403ce0 (thiscall, no arguments; ret 0): the destructor body, run by the deleting destructor below */
+void CC_FASTCALL S4R_CMapFile_dtor(CMapFile *self)
 {
-    Destruct();
-    if ((flags & 1) != 0)
-        game_delete(this);
-    return this;
+    self->CMapFile::~CMapFile();
+    S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4039d0 (thiscall, one stack argument: the flags; ret 4; returns this): the scalar deleting destructor. The vtable's slot 0
+   is the compiler's deleting destructor, which does the same: the destructor body, then game_delete when bit 0 is set. */
 CMapFile *CC_THISCALL S4R_CMapFile_ScalarDtor(CMapFile *self, uint8_t flags)
 {
-    CMapFile *result = self->ScalarDtor(flags);
+    self->CMapFile::~CMapFile();
+    if ((flags & 1) != 0)
+        game_delete(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
 }
 
-void CMapFile::Destruct()
+/* 0x403ce0 body: the destructor (virtual, see CMapFile.hpp) */
+CMapFile::~CMapFile() noexcept(false)
 {
-    vptr = VTBL_CMapFile;
     if (isOpen)
         Close();
 

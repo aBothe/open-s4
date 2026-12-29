@@ -32,18 +32,18 @@ namespace game {
 class CPlayerManager {
 public:
     static inline const uint32_t kVtable = 0x005E8D00u; /* stored at +0x00 of the object */
-    static CPlayerManager &Instance() { return s_instance; }
+    static CPlayerManager &Instance() { return Stored(); }
     /* the object, as a save's PLAYERS chunk (0x8C) reads and writes it through the vtable */
-    static void *SaveData() { return &s_instance; }
+    static void *SaveData() { return &Stored(); }
 
     /* 0x004F0E40 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();
     /* the player count and the local player */
-    static int &NumPlayers() { return s_instance.numPlayers; }
-    static int &LocalPlayer() { return s_instance.localPlayer; }
+    static int &NumPlayers() { return Stored().numPlayers; }
+    static int &LocalPlayer() { return Stored().localPlayer; }
 
     /* the record of player i (1 to NumPlayers) */
-    static info::CPlayerInfo &Info(int player) { return s_instance.players[player]; }
+    static info::CPlayerInfo &Info(int player) { return Stored().players[player]; }
 
     /* the team of player i, the global table at 0x8076DC (0 when the player is not active); players with the same team
        are allied */
@@ -52,9 +52,9 @@ public:
     /* the flags of the reset (the names are guessed from the code): ResetDone is set to 1 at the end of ResetPlayers and
        cleared by ResetFlags; QueryDone is cleared by ResetPlayers and ResetFlags and set by Query; Field2078 is only
        cleared by ResetPlayers (its use is not known) */
-    static int &ResetDone() { return s_instance.resetDone; }
-    static int &QueryDone() { return s_instance.queryDone; }
-    static int &Field2078() { return s_instance.field2078; }
+    static int &ResetDone() { return Stored().resetDone; }
+    static int &QueryDone() { return Stored().queryDone; }
+    static int &Field2078() { return Stored().field2078; }
 
     /* 0x4F11C0 (cdecl, no arguments; ret 0): calls ResetFlags, clears Field2078, NumPlayers and LocalPlayer, then for each
        of the nine records (i = 0 to 8) the CPlayerInfo reset (CPlayerInfo::Reset, rebuilt) and the game data's reset
@@ -78,7 +78,7 @@ public:
     static void InitPlayerBlock(int player);
 
     /* the saved game data of player i */
-    static CPlayerGameData &GameData(int player) { return s_instance.gameData[player]; }
+    static CPlayerGameData &GameData(int player) { return Stored().gameData[player]; }
 
     /* 0x4F1430 (slot 0, stdcall, ret 8): the count (slot 1 of the stream, between 0 and 0xC), the local player (slot 2),
        then for each player: the game data's Load and the reset of its lists (0x4B8A30, not rebuilt: called as an
@@ -99,14 +99,18 @@ public:
     int               localPlayer;
 
 private:
-    static CPlayerManager s_instance;
+    static CPlayerManager &Stored() { return *reinterpret_cast<CPlayerManager *>(s_storage); }
+    /* the one object as raw storage (zero at start, as the typed static was): a typed static would need a dynamic
+       initialiser, which the DLL never runs */
+    alignas(8) static uint8_t s_storage[0x6D8];
 };
 
-inline CPlayerManager CPlayerManager::s_instance{};
+alignas(8) inline uint8_t CPlayerManager::s_storage[0x6D8];
 
 static_assert(sizeof(CPlayerGameData) == 0x90, "CPlayerGameData is 0x90 bytes");
 static_assert(offsetof(CPlayerManager, gameData) == 0x1B4, "CPlayerManager::gameData");
 static_assert(offsetof(CPlayerManager, localPlayer) == 0x6D4, "CPlayerManager::localPlayer");
+static_assert(sizeof(CPlayerManager) == 0x6D8, "CPlayerManager size (s_storage)");
 
 } /* namespace game */
 

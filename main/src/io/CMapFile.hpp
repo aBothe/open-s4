@@ -111,7 +111,7 @@ public:
     static int &NilCount1() { static int value; return value; }
     static io::MapNode *&Nil2() { static io::MapNode *value; return value; }
     static int &NilCount2() { static int value; return value; }
-    const void *vptr;          /* +0x00 */
+    /* +0x00: the vtable pointer (the compiler's; slot 0 is the deleting destructor, the only virtual member) */
     uint8_t     closed;        /* +0x04: cleared by Close */
     uint8_t     isOpen;        /* +0x05: set by Open, cleared by Close */
     uint8_t     inited;        /* +0x06: set by the constructor */
@@ -126,14 +126,15 @@ public:
     unsigned    table[256];    /* +0x7C: the chunk table, cleared by Close */
     unsigned    pad47c;        /* +0x47C */
 
-    /* the members (the object is built in place by the callers) */
-    void     Construct(uint8_t flag);                             /* 0x403810 */
-    void     Destruct();                                          /* 0x403CE0 */
+    /* 0x403810 (thiscall, one stack argument: the flag; the hook runs it in place): the constructor */
+    CMapFile(uint8_t flag);
+    /* 0x403CE0 (the body of the destructor; slot 0 of the vtable is the deleting destructor the compiler generates, which
+       0x4039D0 maps to the same body and game_delete): the destructor */
+    virtual ~CMapFile() noexcept(false);
     /* 0x582500 (cdecl, two arguments: the image, the section name; ret 0; eax = the PointerToRawData of the section, else 0): the
        file offset of the raw data of the named PE section in a loaded image. MZ, PE and the section table are checked with
        IsBadReadPtr (KERNEL32, import slot 0x5C135C); the name is compared up to its terminator. */
     static uint32_t PeSectionRawOffset(const void *image, const char *name);
-    CMapFile *ScalarDtor(uint8_t flags);                          /* 0x4039D0 (slot 0, thiscall, ret 4): Destruct, then game_delete when bit 0 is set */
     void     Open(const msvc6::MsvcString *name, unsigned mode, bool check); /* 0x403F90 */
     void     Close();                                             /* 0x404220 */
     void     SetClosedFlag();                                     /* 0x4043D0 (thiscall, no arguments; ret 0): sets the byte at +4 (closed) to 1 */

@@ -60,7 +60,7 @@ void RebuildStacksAndNotify(game::net::CGameHost &host)
     if (block != nullptr) {
         const uint32_t quotient = static_cast<uint32_t>(
             (static_cast<uint64_t>(static_cast<uint32_t>(game::CGameSettings::Current()->timeDelayMs)) * 0xE6C2B449u) >> 38);
-        made = reinterpret_cast<game::net::CMessageStacks *>(block)->Construct(
+        made = new (block) game::net::CMessageStacks(
             game::CGameSettings::Current()->m_sessionPlayerCount, static_cast<int>(quotient), game::CGameSettings::Current()->m_298);
     }
     host.stacks = made; /* the original stores the result after Construct returns: the old stacks stay when it throws */

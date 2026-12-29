@@ -96,7 +96,7 @@ struct SaveLocals {
 static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
 {
     io::CMapFile *f = (io::CMapFile *)l->file;   /* the bytes of the local chunk file */
-    f->Construct(0);
+    new (f) io::CMapFile(0);
     l->fileAlive = true;
     BBSupportTracePrintF(1, "Opening file...");
     f->Open(path, 2, true);
@@ -146,7 +146,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     l->tradersAlive = false;
     reinterpret_cast<game::trade::CInternationalTrader *>(l->traders)->SetVtableOnly();
     l->fileAlive = false;
-    f->Destruct();
+    f->io::CMapFile::~CMapFile();
 }
 
 /* what the original unwinds before a catch body: the traders' list, then the chunk file */
@@ -158,7 +158,7 @@ static void UnwindLocals(game::savegame::SaveLocals *l)
     }
     if (l->fileAlive) {
         l->fileAlive = false;
-        ((io::CMapFile *)l->file)->Destruct();
+        ((io::CMapFile *)l->file)->io::CMapFile::~CMapFile();
     }
 }
 
@@ -284,8 +284,8 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
 
     alignas(8) uint8_t storage[sizeof(io::CMapFile)];
     io::CMapFile *const f = reinterpret_cast<io::CMapFile *>(storage);
-    f->Construct(0);
-    msvc6::UnwindGuard closeFile([f] { f->Destruct(); });
+    new (f) io::CMapFile(0);
+    msvc6::UnwindGuard closeFile([f] { f->io::CMapFile::~CMapFile(); });
     f->Open(&fileName, 1, true);
     BBSupportTracePrintF(1, "\tOpen map file\t\tok");
     game::movement::WalkTables::Initialize();

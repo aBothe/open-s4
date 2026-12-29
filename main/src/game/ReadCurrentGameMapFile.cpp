@@ -30,13 +30,13 @@ bool CC_CDECL S4R_ReadCurrentGameMapFile_4E6560()
     io::CMapFile *const mapFile = reinterpret_cast<io::CMapFile *>(mapFileStorage);
     S4R_CMapFile_ctor(mapFile, 0);
 
-    msvc6::UnwindGuard destructOnThrow([mapFile] { mapFile->Destruct(); });
+    msvc6::UnwindGuard destructOnThrow([mapFile] { mapFile->io::CMapFile::~CMapFile(); });
     mapFile->Close();
     mapFile->SetClosedFlag();
     S4R_LoadMapFile_4022D0(mapFile, ::game::states::game::CStateGame::Current()->MapSize28());
     mapFile->Close();
     destructOnThrow.Dismiss();
-    mapFile->Destruct();
+    mapFile->io::CMapFile::~CMapFile();
     return true;
 }
 

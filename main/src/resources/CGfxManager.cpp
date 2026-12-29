@@ -60,7 +60,6 @@ using msvc6::MsvcString;
 #define GFXMANAGER_CPP "GfxManager.cpp"
 /* the message of a failed open of the gfx files (the exe text at 0x6666EC) */
 static const char *const kOpenFilesFailedMessage = "Could not open all necessary files!\nEs konnten nicht alle notwendigen Dateien ge\366ffnet werden!";
-#define VTBL_CGfxManager ((const void *)0x00604B0Cu)
 /* per file (GFX_FILES = 42 entries, the exe's table at 0x604A30; the next table starts right after it): number of directions of a job */
 static const int kDirectionCounts[GFX_FILES] = {
     1,
@@ -263,7 +262,6 @@ CGfxManager::CGfxManager(bool highColor, bool addOn, bool missionCD)
     m_path.InitEmpty();
     m_error.InitEmpty();
     m_highColor = highColor;
-    vptr        = VTBL_CGfxManager;
     memset(gfx, 0, sizeof(gfx));
     memset(palette, 0, sizeof(palette));
     memset(paletteIndex, 0, sizeof(paletteIndex));
@@ -283,7 +281,6 @@ CGfxManager::CGfxManager(bool highColor, bool addOn, bool missionCD)
 /* 0x583C30 */
 CGfxManager::~CGfxManager() noexcept(false)
 {
-    vptr = VTBL_CGfxManager;
     DisableGfxFile(-1);
     EraseAndFree(&m_error);
     m_path.Free();
@@ -910,6 +907,29 @@ static bool GetJobRange(CGfxManager *m, unsigned file, int job, int *first, int 
 }
 
 /* ------------------------------------------------------------------------ */
+/* the two GUI image getters: vtable slots 0 and 1 (outside the hooks below) */
+/* ------------------------------------------------------------------------ */
+
+/* 0x585E30 (vtable slot 0): image idx of the GUI file; zeroes the 0x2D0-byte result when idx is too big */
+void CGfxManager::GetGuiImage(uintptr_t *out, unsigned idx)
+{
+    int f = m_guiFile;
+    if (idx > gil[f].count) { /* bug of the original kept: idx == count passes */
+        memset(out, 0, 0xB4 * 4);
+        return;
+    }
+    out[0] = gil[f].data[5 + idx];
+    out[1] = paletteIndex[f][5 + idx];
+}
+
+/* 0x585E80 (vtable slot 1): image 2 * (idx - 1) of file 1 */
+void CGfxManager::GetGuiImage2(uintptr_t *out, int idx, int unused)
+{
+    out[0] = gil[1].data[5 + 2 * (idx - 1)];
+    out[1] = paletteIndex[1][5 + 2 * (idx - 1)];
+}
+
+/* ------------------------------------------------------------------------ */
 /* hooks: the members, and the getters still called by the original code   */
 /* ------------------------------------------------------------------------ */
 
@@ -1111,23 +1131,17 @@ bool CC_THISCALL S4R_CGfxManager_GetJobRange(CGfxManager *self, unsigned file, i
     return GetJobRange(self, file, job, first, last);
 }
 
-/* 0x585E30 (vtable slot 0): image idx of the GUI file; zeroes the 0x2D0-byte result when idx is too big */
+/* the hooks of the two slots: the members are called qualified, so the thunks are not jumps (no virtual dispatch here) */
 void CC_THISCALL S4R_GfxGetGuiImage(CGfxManager *self, uintptr_t *out, unsigned idx)
 {
-    int f = self->m_guiFile;
-    if (idx > self->gil[f].count) { /* bug of the original kept: idx == count passes */
-        memset(out, 0, 0xB4 * 4);
-        return;
-    }
-    out[0] = self->gil[f].data[5 + idx];
-    out[1] = self->paletteIndex[f][5 + idx];
+    self->CGfxManager::GetGuiImage(out, idx);
+    S4R_NO_TAIL_JUMP();
 }
 
-/* 0x585E80 (vtable slot 1): image 2 * (idx - 1) of file 1 */
 void CC_THISCALL S4R_GfxGetGuiImage2(CGfxManager *self, uintptr_t *out, int idx, int unused)
 {
-    out[0] = self->gil[1].data[5 + 2 * (idx - 1)];
-    out[1] = self->paletteIndex[1][5 + 2 * (idx - 1)];
+    self->CGfxManager::GetGuiImage2(out, idx, unused);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x585FA0: frames of a settler job (files 20..) */

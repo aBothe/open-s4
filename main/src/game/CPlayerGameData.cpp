@@ -2,7 +2,7 @@
  * @file CPlayerGameData.cpp
  * @brief CPlayerGameData (namespace game)
  * @details
- *   CPlayerGameData: Load 0x4B89B0 and Save 0x4B89F0 (slots 0 and 1) with their counted-block helpers 0x4B8930 and 0x4B8980. The constructor 0x4F0F90 (EH frame, vtable store) is Construct. Read in full.
+ *   CPlayerGameData: Load 0x4B89B0 and Save 0x4B89F0 (slots 0 and 1) with their counted-block helpers 0x4B8930 and 0x4B8980. The constructor 0x4F0F90 (EH frame) is CPlayerGameData::CPlayerGameData. Read in full.
  */
 
 /* game/CPlayerGameData.cpp - CPlayerGameData: Load (0x4B89B0, slot 0) and Save (0x4B89F0, slot 1), and their counted
@@ -88,9 +88,9 @@ void CPlayerGameData::Reset()
 
 
 /* 0x4F0F90 (thiscall, no arguments; ret 0; returns this): the constructor. The sentinel is allocated and linked to itself, the
-   count is zero, the vtable is stored, then Reset runs; if Reset throws, the list is freed (the unwind action of the original,
+   count is zero, then Reset runs; if Reset throws, the list is freed (the unwind action of the original,
    0x47A500, the std::list destructor, on this + 0x80). The stack byte the original copies into flag80 is not an argument; zero is stored. */
-CPlayerGameData *CPlayerGameData::Construct()
+CPlayerGameData::CPlayerGameData()
 {
     flag80 = 0;
     SlotNode *const sentinel = static_cast<SlotNode *>(OPERATOR_NEW(sizeof(SlotNode)));
@@ -98,11 +98,15 @@ CPlayerGameData *CPlayerGameData::Construct()
     sentinel->prev = sentinel;
     slotListSentinel = sentinel;
     slotNodeCount = 0;
-    vtable = VTBL_CPlayerGameData;
     msvc6::UnwindGuard freeSlotList([this] { FreeSlotList(); });
     Reset();
     freeSlotList.Dismiss();
-    return this;
+}
+
+/* the destructor: the slot list is freed (the body of 0x4F1040, FreeSlotList) */
+CPlayerGameData::~CPlayerGameData()
+{
+    FreeSlotList();
 }
 
 /* unlinks and frees each node between the sentinel and itself; slotNodeCount goes down by one per node */
@@ -185,19 +189,21 @@ void CC_THISCALL S4R_CPlayerGameData_Reset(game::CPlayerGameData *self)
 /* 0x4F0F90 (thiscall, no arguments; ret 0; returns self) */
 game::CPlayerGameData *CC_THISCALL S4R_CPlayerGameData_Construct(game::CPlayerGameData *self)
 {
-    return self->Construct();
+    return new (self) game::CPlayerGameData();
 }
 
 /* 0x4B89B0 (slot 0) */
 void CC_STDCALL S4R_CPlayerGameData_Load(game::CPlayerGameData *self, void *stream)
 {
-    self->Load(stream);
+    self->game::CPlayerGameData::Load(stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4B89F0 (slot 1) */
 void CC_STDCALL S4R_CPlayerGameData_Save(game::CPlayerGameData *self, void *stream)
 {
-    self->Save(stream);
+    self->game::CPlayerGameData::Save(stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4B8A30 (thiscall, ret 4) */

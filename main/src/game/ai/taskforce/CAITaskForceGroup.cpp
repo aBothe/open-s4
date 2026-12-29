@@ -18,20 +18,21 @@
 
 namespace game::ai::taskforce {
 
-/* 0x514C90: mov [edx], VTBL; the 0x22 dwords after the vtable are zeroed; +0x04 = the argument; returns this */
+/* 0x514C90: +0x04 = the argument; the counts and the lists start at zero (their initialisers); the vptr is the compiler's */
+CAITaskForceGroup::CAITaskForceGroup(uint32_t argument) : arg(argument) {}
+
+/* in-place construction of the owner's member: the constructor on this */
 CAITaskForceGroup *CAITaskForceGroup::Construct(uint32_t argument) {
-    vtable = VTBL_CAITaskForceGroup;
-    uint32_t *words = reinterpret_cast<uint32_t *>(this);
-    for (int i = 1; i < 0x23; ++i)
-        words[i] = 0;
-    arg = argument;
+    new (this) CAITaskForceGroup(argument);
     return this;
 }
 
-/* 0x514CC0: mov [ecx], VTBL; jmp 0x514D00 (the lists are cleared) */
+/* 0x514CC0: the lists are cleared (the original's vptr store is the compiler's) */
+CAITaskForceGroup::~CAITaskForceGroup() { ClearAll(); }
+
+/* in-place destruction of the owner's member: the destructor on this */
 void CAITaskForceGroup::DtorBody() {
-    vtable = VTBL_CAITaskForceGroup;
-    ClearAll();
+    this->~CAITaskForceGroup();
 }
 
 /* 0x514D00: for each list, the first task force is saved with its next one, then deleted through slot 2 with flag 1
@@ -257,11 +258,13 @@ void CAITaskForceGroup::Load(io::stream::CMemStream &stream)
 /* 0x514DE0: thunk to CAITaskForceGroup::Load */
 void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::taskforce::CAITaskForceGroup *self, io::stream::CMemStream *stream)
 {
-    self->Load(*stream);
+    self->CAITaskForceGroup::Load(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x514ED0: thunk to CAITaskForceGroup::Save */
 void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::taskforce::CAITaskForceGroup *self, io::stream::CMemStream *stream)
 {
-    self->Save(*stream);
+    self->CAITaskForceGroup::Save(*stream);
+    S4R_NO_TAIL_JUMP();
 }

@@ -307,12 +307,12 @@ void CGameScriptManager::Start()
     loadState = 3;
 }
 
-/* 0x47d940 (ret 0): the registry is deleted through its vtable (flag 1), the Lua state is closed and freed, the text
+/* 0x47d940 (ret 0): the registry is deleted (its deleting destructor, the old slot 0 with flag 1), the Lua state is closed and freed, the text
    is freed; the load state and the callback are cleared (the start state is left as it is, as in the original) */
 void CGameScriptManager::Release()
 {
     if (refs) {
-        ((void (CC_THISCALL *)(void *, int))VFUNC(refs, 0))(refs, 1);
+        delete reinterpret_cast<game::script::CScriptManager *>(refs);
         refs = NULL;
     }
     if (lua) {

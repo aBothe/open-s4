@@ -1,8 +1,8 @@
 /* game/ai/CAITaskForceGroup.hpp - CAITaskForceGroup (RTTI, vtable 0x5F762C): the owner of the task forces. It keeps the
    task forces in nine per-type lists (the list index is CAITaskForce::listIndex, the lists are linked by listPrev and
    listNext), and counts them: the total, per type and per subtype (CAITaskForce::subtype).
-   Verified here (disassembly): the constructor (0x514C90, stores the vtable, zeroes the body and keeps its argument at
-   +0x04), the destructor body (0x514CC0, which stores the vtable and clears the lists), the clearing of the lists
+   Verified here (disassembly): the constructor (0x514C90, zeroes the body and keeps its argument at
+   +0x04), the destructor body (0x514CC0, which clears the lists), the clearing of the lists
    (0x514D00: each task force is deleted through its slot 2), AddTaskForce (0x514D30) and RemoveTaskForce (0x514D80).
    Rebuilt: slot 1, the save (0x514ED0; it walks eight lists from +0x6C, so the list at +0x68 is not saved; see the .cpp). Rebuilt: slot 0, the load (0x514DE0, which takes its members from the bucket 0x514CD0). Not rebuilt: CreateTaskForce (0x514CD0 is the bucket getter, see AIConstants.hpp); the factory 0x515060 is not analysed yet, which
    factory 0x515060, not analysed yet). The binary's size of the object is 0x8C (the constructor zeroes up to there).
@@ -20,8 +20,6 @@ namespace game::ai::taskforce {
 
 class CAITaskForce;
 
-#define VTBL_CAITaskForceGroup  ((const void *)0x005F762Cu)
-
 /* number of per-type lists and of per-type counts (the lists start at +0x68, the counts at +0x0C) */
 constexpr int kTaskForceTypeCount = 9;
 /* number of subtype counters (+0x30..+0x64, up to the lists; the highest subtype the binary uses is not checked) */
@@ -30,19 +28,21 @@ constexpr int kTaskForceSubtypeCount = 14;
 class CAITaskForceGroup {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
-    void Load(io::stream::CMemStream &stream);                                             /* 0x514DE0 (slot 0, ret 8) */
-    void Save(io::stream::CMemStream &stream);                                             /* 0x514ED0 (slot 1, ret 8) */
+    virtual void CC_STDCALL Load(io::stream::CMemStream &stream);                                             /* 0x514DE0 (slot 0, ret 8) */
+    virtual void CC_STDCALL Save(io::stream::CMemStream &stream);                                             /* 0x514ED0 (slot 1, ret 8) */
 
-    const void *vtable;                                  /* +0x00: VTBL_CAITaskForceGroup */
     uint32_t arg;                                        /* +0x04: the constructor's argument (passed to the factory 0x515060) */
-    int32_t count;                                       /* +0x08: all task forces in the lists */
-    int32_t typeCounts[kTaskForceTypeCount];             /* +0x0C: task forces per list (type) */
-    int32_t subtypeCounts[kTaskForceSubtypeCount];       /* +0x30: task forces per subtype */
-    CAITaskForce *lists[kTaskForceTypeCount];            /* +0x68: first task force of each list */
+    int32_t count = 0;                                       /* +0x08: all task forces in the lists */
+    int32_t typeCounts[kTaskForceTypeCount] = {};             /* +0x0C: task forces per list (type) */
+    int32_t subtypeCounts[kTaskForceSubtypeCount] = {};       /* +0x30: task forces per subtype */
+    CAITaskForce *lists[kTaskForceTypeCount] = {};            /* +0x68: first task force of each list */
 
-    /* 0x514C90 (thiscall, one argument, ret 4): stores the vtable, zeroes the body and keeps the argument; returns this */
+    /* 0x514C90 (thiscall, one argument, ret 4): the constructor; the argument is kept at +0x04, the counts and lists start at zero */
+    CAITaskForceGroup(uint32_t argument);
+    /* 0x514CC0 (thiscall, ret 0): the destructor: clears the lists */
+    ~CAITaskForceGroup();
+    /* in-place construction and destruction of the owner's member (CAISectorAI, not converted yet) */
     CAITaskForceGroup *Construct(uint32_t argument);
-    /* 0x514CC0 (thiscall, ret 0): the destructor body: stores the vtable, then clears the lists */
     void DtorBody();
     /* 0x514D00 (thiscall, ret 0): deletes every task force of every list (through its slot 2, with flag 1) */
     void ClearAll();
@@ -57,7 +57,6 @@ public:
 };
 
 static_assert(sizeof(CAITaskForceGroup) == 0x8C, "CAITaskForceGroup: the constructor zeroes up to +0x8C");
-static_assert(offsetof(CAITaskForceGroup, vtable) == 0x00, "CAITaskForceGroup::vtable");
 static_assert(offsetof(CAITaskForceGroup, arg) == 0x04, "CAITaskForceGroup::arg");
 static_assert(offsetof(CAITaskForceGroup, count) == 0x08, "CAITaskForceGroup::count");
 static_assert(offsetof(CAITaskForceGroup, typeCounts) == 0x0C, "CAITaskForceGroup::typeCounts");

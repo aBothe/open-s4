@@ -18,11 +18,10 @@ public:
     /* the name the C function S4R_ScriptRegFunc is registered under: "reg_func" (0x5D6714) */
     static const char *RegName() { return "reg_func"; }
     explicit CScriptManager(SLuaHolder *holder);      /* 0x487c60 */
-    ~CScriptManager() noexcept(false);                                /* 0x487cd0 (deleting: 0x487cb0) */
+    virtual ~CScriptManager() noexcept(false);        /* 0x487cd0 (body); slot 0 of the vtable is the deleting dtor 0x487cb0 */
     int  FindRef(int value);                          /* 0x487cf0: index of the registered function equal to value, -1 */
     void Register();                                  /* 0x487d50: the argument 1 of the script call is registered */
 
-    const void *vtable;                               /* +0x00 */
     SLuaHolder *holder;                               /* +0x04 */
     int         count;                                /* +0x08: number of registered functions (at most 0x40) */
     int         refs[0x40];                           /* +0x0C: Lua references of the registered functions */
@@ -32,6 +31,7 @@ public:
 
 static_assert(offsetof(game::script::CScriptManager, refs) == 0x0C, "CScriptManager layout");
 static_assert(offsetof(game::script::CScriptManager, enabled) == 0x10C, "CScriptManager layout");
+static_assert(sizeof(game::script::CScriptManager) == 0x110, "CScriptManager size");
 
 /* the C function the scripts call as reg_func(f) (0x487de0) */
 void CC_CDECL S4R_ScriptRegFunc();

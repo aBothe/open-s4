@@ -34,7 +34,8 @@ struct GfxIndexList {           /* an index list read into memory */
 namespace resources {
 class CGfxManager {             /* 0xCA8 bytes, vtable 0x604B0C (two GUI image getters) */
 public:
-    const void  *vptr;                      /* +0x000 */
+    /* +0x000: the vtable pointer, the compiler's. Slot 0 is GetGuiImage and slot 1 GetGuiImage2; GuiEngine2 calls slot 0 through
+       the object it holds (its owner), so the two stay the only virtual members, in this order, and the destructor is not virtual. */
     resources::GfxMapped    palette[GFX_FILES];        /* +0x004 */
     uintptr_t   *paletteIndex[GFX_FILES];   /* +0x2A4: .pil / .pi2, entries relative to the palette */
     resources::GfxIndexList gil[GFX_FILES];            /* +0x34C: -> pointers into gfx[n].data */
@@ -58,11 +59,15 @@ public:
     /* g_pGfxManager (0xA32A1C): the pointer variable of the object (reference: the game assigns it) */
     static CGfxManager * &Current() { static CGfxManager *value{}; return value; } /* 0xA32A1C */
 
-    /* vtable slot 1 (GfxGetGuiImage2, S4R_GfxGetGuiImage2 0x585E80; thiscall, three stack arguments (out, idx, unused); ret 0xC; no
-       result). Named Call<Name> because the class has a rebuilt body of that name. */
+    /* vtable slot 0 (0x585E30; thiscall, two stack arguments (out, idx); ret 8; no result): the image idx of the GUI file. */
+    virtual void GetGuiImage(uintptr_t *out, unsigned idx);
+    /* vtable slot 1 (0x585E80; thiscall, three stack arguments (out, idx, unused); ret 0xC; no result) */
+    virtual void GetGuiImage2(uintptr_t *out, int idx, int unused);
+
+    /* the GUI image getter (a virtual call, slot 1). Named Call<Name> because the class has a member of that name. */
     void CallGetGuiImage2(void *out, uint32_t idx, int unused)
     {
-        S4R_GfxGetGuiImage2(this, reinterpret_cast<uintptr_t *>(out), static_cast<int>(idx), unused);
+        GetGuiImage2(reinterpret_cast<uintptr_t *>(out), static_cast<int>(idx), unused);
     }
 
     /* the globals of the class (its functions read and write them, see CGfxManager.cpp) */
