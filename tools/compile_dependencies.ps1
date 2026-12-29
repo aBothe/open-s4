@@ -11,8 +11,12 @@ $zigVersion = (cmd /c "$Zig version") -join " "
 
 function Get-Key([string[]]$Files, [string]$Flags) {
     $text = "$zigVersion|$Flags"
-    foreach ($file in ($Files | Sort-Object)) { $text += "|$file=" + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash }
     $sha = [System.Security.Cryptography.SHA256]::Create()
+    # not Get-FileHash: started from PowerShell 7 (the nightly workflow), Windows PowerShell cannot load it
+    foreach ($file in ($Files | Sort-Object)) {
+        $content = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $file).ProviderPath)
+        $text += "|$file=" + [BitConverter]::ToString($sha.ComputeHash($content)).Replace("-", "")
+    }
     $bytes = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($text))
     return (-join ($bytes | ForEach-Object { $_.ToString("x2") })).Substring(0, 24)
 }
