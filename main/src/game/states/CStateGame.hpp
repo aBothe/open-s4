@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATEGAME_HPP
 #define S4R_CSTATEGAME_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "config/ConfigVariables.hpp"
 #include "engine/CursorShape.hpp"
 #include "msvc6.h"
@@ -51,7 +52,7 @@ public:
     static int &ChatMask() { return ::config::ConfigVariables::Value(::config::ConfigVariable::GAMESETTINGS_ChatMessageFilter); } /* the players the chat goes to, bit n = player n + 1 */
     static DWORD &DesyncTimeRandom() { return GAME_VAR(DWORD, 0x007B65E8u); }
     static DWORD &DesyncTimeUpdate() { return GAME_VAR(DWORD, 0x007B65ECu); }
-    static uint8_t &ExtrasEconomyGame() { return GAME_VAR(uint8_t, 0x00A30E38u); } /* set when dialog 8 opens */
+    static uint8_t &ExtrasEconomyGame() { return ::game::InGameDialogState::Instance().extrasEconomyGame; } /* set when dialog 8 opens */
     static unsigned &RenderSkipLimit() { return reinterpret_cast<unsigned &>(::config::ConfigVariables::Value(::config::ConfigVariable::GFXOPTIONS_RenderSlice)); } /* render history below this: render although on time */
     static unsigned &CurrentTick() { return GAME_VAR(unsigned, 0x00A329FCu); }
     static engine::CursorShape &SavedCursor() { return GAME_VAR(engine::CursorShape, 0x007B4590u); }

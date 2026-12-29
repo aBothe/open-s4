@@ -19,6 +19,7 @@
  * imported destructor (IAT 0x5C109C). The port keeps that with msvc6::UnwindGuard; the fs:[0] restore is the C++ runtime's.
  * The value 0xA30CB0 is the global that S4R_RefreshDialog1D clears; its meaning is not known, so it is named by its use here.
  */
+#include "game/InGameDialogState.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
@@ -41,7 +42,7 @@ constexpr unsigned CONTROL_EVENT_LAST = 0x4DF;
 constexpr unsigned EVENT_TYPE = 0x1B9;
 
 /* 0x00A30CB0: the value the controls set and the events send as wParam (set to 0 by S4R_RefreshDialog1D) */
-int &Dialog1DValue() { return GAME_VAR(int, 0x00A30CB0u); }
+int &Dialog1DValue() { return ::game::InGameDialogState::Instance().dialog1DValue; }
 
 /* the race of the local player: the dword of the record at 0x7D19B4 + 0x30 * the local player */
 int LocalRace()

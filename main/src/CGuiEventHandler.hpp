@@ -19,7 +19,7 @@ public:
     static CGuiEventHandler *&Current() { return GAME_VAR(CGuiEventHandler *, 0x00A32A30u); }
 
     /* the flags of the last SelectMenuButtons call (0xA30C90, written only there in the rebuilt code) */
-    static uint32_t &MenuButtonFlags() { return GAME_VAR(uint32_t, 0x00A30C90u); }
+    static uint32_t &MenuButtonFlags() { return ::game::InGameDialogState::Instance().menuButtonFlags; }
     /* the scroll position given to CMenuItemList::Refresh by the row functions (0xA30C84) */
     static int32_t &MenuScrollPosition() { return ::CMenuItemList::Instance().scroll; }
     /* the font word of menu row k, controls 0x3BE + k (0xA18284, 0xA18294, 0xA182A4, 0xA182B4) */
@@ -97,7 +97,7 @@ public:
     /* the tooltip shake's countdown (0x66197C): ShakeTooltip counts it down and restarts it at 3 */
     static int32_t &TooltipShakeCounter() { return GAME_VAR(int32_t, 0x0066197Cu); }
     /* the tooltip shake's direction flag at 0xA30E2E (name is a guess from the use: toggled by ShakeTooltip) */
-    static uint8_t &TooltipShakeFlag() { return GAME_VAR(uint8_t, 0x00A30E2Eu); }
+    static uint8_t &TooltipShakeFlag() { return ::game::InGameDialogState::Instance().tooltipShake; }
     /* the bar blink's image flag at 0xA18276 (name is a guess from the use: toggled by the bar blink) */
     static uint8_t &BarBlinkFlag() { return ::game::InGameDialogState::Instance().barBlinkFlag; }
     /* the bar blink's countdown (0x661780): the blink of the bar dialog restarts it at 5 */

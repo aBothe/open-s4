@@ -88,7 +88,7 @@ void CC_CDECL S4R_RefreshDialog28Text(void)
 }
 
 /* the dword that the refresh of dialog 0x1D clears; its meaning is not known */
-static int &Dialog1DFlag() { return GAME_VAR(int, 0x00A30CB0u); }
+static int &Dialog1DFlag() { return ::game::InGameDialogState::Instance().dialog1DValue; }
 
 /* 0x567490 (see the header): the flag 0xA30CB0 is cleared first, as the original does before its test. */
 void CC_CDECL S4R_RefreshDialog1D(void)

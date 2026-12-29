@@ -8,6 +8,7 @@
  *   The originals leave a value in eax (a count, or what the last call left); the rebuilt members are void, as no reader of eax was found at their call sites.
  *   Selftest against the original code: `tools\test\emu\priority_selftest.py`.
  */
+#include "game/InGameDialogState.hpp"
 #include "game/info/CTransportpriorityInfo.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
@@ -39,9 +40,9 @@ inline TransportButtonRecord &ButtonRecord(int32_t index) { return reinterpret_c
 inline int32_t &ButtonRecordIndex(int i) { return reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::s_instance) + 0x10u))[i]; }     /* 0x7944D8[i] */
 inline int32_t &ButtonRecordCount() { return *reinterpret_cast<int32_t *>((reinterpret_cast<uintptr_t>(&::game::info::CTransportpriorityInfo::s_instance) + 0xCu)); }           /* 0x7944D4 */
 inline int32_t &ButtonControl(int i) { return reinterpret_cast<int32_t *>(0x006618F4u)[i]; }       /* 0x6618F4[i]: control id */
-inline int32_t &ButtonSelectedValue() { return *reinterpret_cast<int32_t *>(0x00A30D98u); }        /* 0xA30D98 */
-inline int32_t &ButtonLastIndex(int i) { return reinterpret_cast<int32_t *>(0x00A30DA0u)[i]; }     /* 0xA30DA0[i] */
-inline uint8_t &ButtonsBusy() { return *reinterpret_cast<uint8_t *>(0x00A30D9Cu); }                /* 0xA30D9C: 1 while refreshing */
+inline int32_t &ButtonSelectedValue() { return ::game::InGameDialogState::Instance().transportSelection; }        /* 0xA30D98 */
+inline int32_t &ButtonLastIndex(int i) { return ::game::InGameDialogState::Instance().transportSlots[i]; }     /* 0xA30DA0[i] */
+inline uint8_t &ButtonsBusy() { return ::game::InGameDialogState::Instance().transportBusy; }                /* 0xA30D9C: 1 while refreshing */
 
 } /* namespace */
 

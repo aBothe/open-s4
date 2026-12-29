@@ -3,6 +3,7 @@
 #ifndef S4R_GUIREFRESHDIALOG24BUTTONS_HPP
 #define S4R_GUIREFRESHDIALOG24BUTTONS_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "msvc6.h"
 
 /* 0x564DD0 (cdecl, no arguments; ret 0): nothing when the GUI engine does not exist (0xA32A0C). Otherwise the busy flag 0xA30CA0 is set;
@@ -16,7 +17,7 @@ void CC_CDECL S4R_RefreshDialog24Buttons(void);
 namespace GuiRefreshDialog24Buttons {
 
 /* 0x00A30CA0 */
-inline uint8_t &Dialog24BusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA0u); }
+inline uint8_t &Dialog24BusyFlag() { return ::game::InGameDialogState::Instance().dialog24Busy; }
 
 } /* namespace GuiRefreshDialog24Buttons */
 

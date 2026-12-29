@@ -4,6 +4,7 @@
 #ifndef S4R_GUIREFRESHOPTIONS_HPP
 #define S4R_GUIREFRESHOPTIONS_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "msvc6.h"
 
 /* 0x5646D0 (cdecl, no arguments; ret 0): nothing when the GUI engine does not exist (0xA32A0C). Otherwise the busy flag 0xA30C9C is set,
@@ -37,21 +38,21 @@ void CC_CDECL S4R_RefreshOptionsDialog27Texts(void);
 namespace GuiRefreshOptions {
 
 /* 0x00A30C9C */
-inline uint8_t &OptionsBusyFlag() { return GAME_VAR(uint8_t, 0x00A30C9Cu); }
+inline uint8_t &OptionsBusyFlag() { return ::game::InGameDialogState::Instance().optionsBusy; }
 
 } /* namespace GuiRefreshOptions */
 
 namespace GuiRefreshOptions {
 
 /* 0x00A30CA4 */
-inline uint8_t &MsgLevelBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA4u); }
+inline uint8_t &MsgLevelBusyFlag() { return ::game::InGameDialogState::Instance().messageLevelBusy; }
 
 } /* namespace GuiRefreshOptions */
 
 namespace GuiRefreshOptions {
 
 /* 0x00A30CA8 */
-inline uint8_t &SoundBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA8u); }
+inline uint8_t &SoundBusyFlag() { return ::game::InGameDialogState::Instance().soundBusy; }
 
 } /* namespace GuiRefreshOptions */
 

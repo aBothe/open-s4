@@ -98,7 +98,7 @@ inline uint8_t &SelectionBusyFlag() { return ::game::InGameDialogState::Instance
 namespace GuiRefresh {
 
 /* 0x00A30CBC */
-inline uint8_t &Dialog1FBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CBCu); }
+inline uint8_t &Dialog1FBusyFlag() { return ::game::InGameDialogState::Instance().dialog1FBusy; }
 
 } /* namespace GuiRefresh */
 
