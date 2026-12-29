@@ -48,6 +48,8 @@ using io::CFile;
 using msvc6::CatchTypeFrame; /* CATCH_TYPE_TRY names it unqualified */
 using msvc6::MsvcString;
 
+extern char S4R_ProblemDescription[0x2000]; /* ProblemReportDialog.cpp */
+
 namespace game::system_event {
 
 namespace {
@@ -86,7 +88,7 @@ HINSTANCE ApplicationInstance()
 /* the 0x2000-byte description text the report dialog writes at 0x7B45A4 (ProblemReportDialog.cpp) */
 const char *ReportDescription()
 {
-    return reinterpret_cast<const char *>(static_cast<uintptr_t>(0x007B45A4u));
+    return S4R_ProblemDescription;
 }
 
 /* the report file name "Bugreport\Message.txt": the static string at 0x7B8E80 (StaticStrings.hpp) */

@@ -14,6 +14,7 @@
  *   Height reads the same global as Width (0x6829A8) in the original. The rebuild keeps that read as it is.
  */
 
+#include "game/CTutorial.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "lua/LuaCore.hpp"
@@ -119,7 +120,7 @@ int CC_CDECL S4R_LuaHeight(void)
 /* 0x486BE0 (cdecl, plain ret): GetCurrentZoomFactor. The dword at 0x7B3F9C, read as an int (fild). */
 int CC_CDECL S4R_LuaGetCurrentZoomFactor(void)
 {
-    int r = PushDword(0x007B3F9Cu);
+    int r = PushDword(reinterpret_cast<uintptr_t>(&CTutorial::State().object[1]));
     S4R_NO_TAIL_JUMP();
     return r;
 }

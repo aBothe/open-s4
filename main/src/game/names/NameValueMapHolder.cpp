@@ -11,16 +11,16 @@ namespace game::names {
 
 namespace {
 
-/* the holder is a global at a fixed address; bit 0 of the guard byte means it is made */
-const uintptr_t kHolderAddress = 0x00779878u;
-const uintptr_t kGuardAddress = 0x00779870u;
+/* the holder is a global (0x779878 in the original); bit 0 of the guard byte means it is made */
+alignas(4) uint8_t g_holder[sizeof(NameValueMapHolder)];
+uint8_t g_guard;
 
 } /* namespace */
 
 /* 0x48FF00 (cdecl, atexit): when the holder owns a table, the table's destructor runs and the block is freed */
 void NameValueMapHolder::Destroy()
 {
-    NameValueMapHolder *const holder = reinterpret_cast<NameValueMapHolder *>(kHolderAddress);
+    NameValueMapHolder *const holder = reinterpret_cast<NameValueMapHolder *>(g_holder);
     if (holder->owns == 0)
         return;
     CNameValueMap *const map = holder->map;
@@ -46,8 +46,8 @@ void NameValueMapHolder::ReleaseTable()
 /* 0x48FE80 (cdecl, no arguments; ret 0; returns the holder): see the header. */
 NameValueMapHolder *NameValueMapHolder::Instance()
 {
-    NameValueMapHolder *const holder = reinterpret_cast<NameValueMapHolder *>(kHolderAddress);
-    uint8_t *const guard = reinterpret_cast<uint8_t *>(kGuardAddress);
+    NameValueMapHolder *const holder = reinterpret_cast<NameValueMapHolder *>(g_holder);
+    uint8_t *const guard = &g_guard;
     if ((*guard & 1u) == 0) {
         *guard |= 1u;
         CNameValueMap *map = nullptr;

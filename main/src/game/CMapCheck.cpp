@@ -20,7 +20,7 @@ inline CMapCheck::Record *TableRecords() { return reinterpret_cast<CMapCheck::Re
 /* 0x004F0660 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void CMapCheck::SetVtableOnly()
 {
-    StoreVtable(reinterpret_cast<void *>(CMapCheck::kInstance), reinterpret_cast<const void *>(CMapCheck::kVtable));
+    StoreVtable(&CMapCheck::Object(), reinterpret_cast<const void *>(CMapCheck::kVtable));
 }
 
 void CC_CDECL S4R_CMapCheck_SetVtableOnly()

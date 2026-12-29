@@ -24,7 +24,6 @@ namespace game {
 namespace {
 
 /* the game's global values used by the effects (addresses of the S4_Main.exe image) */
-const uint32_t kRecordOutputAddr = 0x00789968u;          /* the record PopRing draws into (edx of a draw handler) */
 const uint32_t kFillFreeHeadSpanOriginalAddr = 0x004A22C0u; /* the original fill of FillFreeHeadSpan (not rebuilt) */
 
 /* the resource ids and fixed numbers of the effects */
@@ -1341,17 +1340,17 @@ uint32_t CEffects::PopRing()
             return 0;
         }
         const int32_t otherAge = static_cast<int32_t>(tick - static_cast<uint32_t>(other.startTick));
-        reinterpret_cast<DrawFn>(other.drawHandler)(&other, reinterpret_cast<void *>(kRecordOutputAddr), otherAge);
+        reinterpret_cast<DrawFn>(other.drawHandler)(&other, static_cast<void *>(CEffects::Output().record), otherAge);
         const int32_t age = static_cast<int32_t>(tick - static_cast<uint32_t>(entry.startTick));
-        reinterpret_cast<DrawFn>(entry.drawHandler)(&entry, reinterpret_cast<void *>(kRecordOutputAddr), age);
+        reinterpret_cast<DrawFn>(entry.drawHandler)(&entry, static_cast<void *>(CEffects::Output().record), age);
     } else {
         const int32_t age = static_cast<int32_t>(tick - static_cast<uint32_t>(entry.startTick));
-        reinterpret_cast<DrawFn>(entry.drawHandler)(&entry, reinterpret_cast<void *>(kRecordOutputAddr), age);
+        reinterpret_cast<DrawFn>(entry.drawHandler)(&entry, static_cast<void *>(CEffects::Output().record), age);
     }
 #if S4R_PLAYER_MANACOPTERS
     /* not in the original: the selection mark of the player's manacopters, with their health as for ships. The record is reused and
        the renderer queues both for every effect, so they are set for each entry. */
-    simulation::DrawRecord &record = *reinterpret_cast<simulation::DrawRecord *>(kRecordOutputAddr);
+    simulation::DrawRecord &record = *reinterpret_cast<simulation::DrawRecord *>(CEffects::Output().record);
     uint8_t healthFrame = 0;
     const bool selected = cheats::PlayerManacopters::IsSelectedBody(index, healthFrame);
     record.selectionMark = selected ? simulation::SelectionMark::Ship : simulation::SelectionMark::None;
@@ -1359,7 +1358,7 @@ uint32_t CEffects::PopRing()
 #endif
     CEffects::PopPosX() = static_cast<uint32_t>(entry.x);
     CEffects::PopPosY() = static_cast<uint32_t>(entry.y);
-    return kRecordOutputAddr;
+    return reinterpret_cast<uintptr_t>(CEffects::Output().record);
 }
 
 /* 0x4A38F0 (see the header): fills the free-list head with the animal effect (Entry::Fill) */
@@ -1394,7 +1393,7 @@ void CEffects::Load(io::stream::CMemStream &stream)
     sweepCursor = 0;
     sweepTick = 0;
     __builtin_memset(frameCounts, 0, sizeof(frameCounts));
-    __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(kRecordOutputAddr)), 0, 0xB4u * 4u);
+    __builtin_memset(&Output(), 0, sizeof(PopOutput));
     /* the entries from index 2 on (index 0 and 1 are not in the loop) */
     for (uint32_t index = 2; index < kEntryCount; ++index) {
         Entry &entry = entries[index];
@@ -1465,7 +1464,7 @@ CEffects *CEffects::Construct()
     sweepCursor = 0;
     sweepTick = 0;
     __builtin_memset(frameCounts, 0, sizeof(frameCounts));
-    __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(kRecordOutputAddr)), 0, 0xB4u * 4u);
+    __builtin_memset(&Output(), 0, sizeof(PopOutput));
 
     engine::IGfxEngine::Current()->SetEffectSystemInterfacePtr(this);
     onThrow.Dismiss();

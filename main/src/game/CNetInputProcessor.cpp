@@ -92,7 +92,7 @@ void *RoleCast(const ObjectBase *obj, const void *dst)
 /* 0x4B87D0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void CNetInputProcessor::SetVtableOnly()
 {
-    StoreVtable(reinterpret_cast<void *>(kInstance), reinterpret_cast<const void *>(kVtable));
+    StoreVtable(&CNetInputProcessor::Object(), reinterpret_cast<const void *>(kVtable));
 }
 
 /* 0x4B7BB0 (virtual slot 0; thiscall, one stack argument: the CEvn_Logic command; ret 4). The sync trace line is written

@@ -1,6 +1,7 @@
 /* startup/CustomInitialisers_2.cpp - the static initializers and atexit destructors of S4_Main.exe that the generator cannot
    write (InitialiserList.inc declares them). Each is the function at its address in the listing, in the order of the table.
    The destructors are not registered here: the table entry calls atexit with them. */
+#include "game/AlertSlots.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "msvc6.h"
@@ -44,7 +45,7 @@ void CC_THISCALL DestroyAlertSlot(void *) {}
    byte, the destructor 0x487EC0 does nothing) */
 void CC_CDECL Initialise_00487E80()
 {
-    startup::CallStandard(S4R_EhVectorConstructorIterator, reinterpret_cast<void *>(0x007792F8u), 0x10u, 0xF,
+    startup::CallStandard(S4R_EhVectorConstructorIterator, static_cast<void *>(&game::AlertSlots::Instance()), 0x10u, 0xF,
                           &ConstructAlertSlot, &DestroyAlertSlot);
 }
 

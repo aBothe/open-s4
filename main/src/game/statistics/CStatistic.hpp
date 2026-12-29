@@ -21,7 +21,7 @@ struct CStatistic {
         return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(&s_instance) + 0xBC0 + byteOffset);
     }
     /* 1 once the start values are copied (CopyStartValues, 0x79F3C4). The snapshot step of the update uses the same byte. */
-    static uint8_t &StartValuesCopiedFlag() { return GAME_VAR(uint8_t, 0x0079F3C4u); }
+    static uint8_t &StartValuesCopiedFlag() { static uint8_t value{}; return value; }
     /* the int at 0x795770: the amount of AddClampedAmount, clamped to 1..99 */
     static int32_t &ClampedAmount() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_ManaPerDonation); }
     /* the int at 0x795058: the amount of AddClampedAmountB, clamped to 0..999 (its name is not known) */

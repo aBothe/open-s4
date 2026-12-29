@@ -42,10 +42,23 @@ public:
     static const float &DirectionK2() { static const float value = -0x1.561b820000000p-1f; /* -0.668178618 */ return value; }
     static const float &DirectionK3() { static const float value = 0x1.a8279a0000000p-2f; /* 0.414213568 */ return value; }
     /* the flags set by PopRing (0x789C32 set to 1, 0x789C31 set to 0) and the x and y of the last drawn entry */
-    static uint8_t &PopFlag32() { return GAME_VAR(uint8_t, 0x00789C32u); }
-    static uint8_t &PopFlag31() { return GAME_VAR(uint8_t, 0x00789C31u); }
-    static uint32_t &PopPosX() { return GAME_VAR(uint32_t, 0x00789C28u); }
-    static uint32_t &PopPosY() { return GAME_VAR(uint32_t, 0x00789C2Cu); }
+    /* what PopRing hands to the graphics engine (0x789968 in the original): the record the draw handlers write, then the
+       words PopRing sets itself. The clears of the record reach over all of it. */
+    struct PopOutput {
+        uint8_t record[0x2C0];
+        uint32_t x;
+        uint32_t y;
+        uint8_t unknown2C8;
+        uint8_t flag31;
+        uint8_t flag32;
+        uint8_t unknown2CB[5];
+    };
+    static_assert(sizeof(PopOutput) == 0x2D0, "CEffects::PopOutput is 0x2D0 bytes");
+    static PopOutput &Output() { static PopOutput output{}; return output; }
+    static uint8_t &PopFlag32() { return Output().flag32; }
+    static uint8_t &PopFlag31() { return Output().flag31; }
+    static uint32_t &PopPosX() { return Output().x; }
+    static uint32_t &PopPosY() { return Output().y; }
     /* The kinds of an entry (byte +0). The draw handler of a kind is the dword at 0x650070 + 4 * kind (the fill functions
        copy it into entry +0x34, and PopRing calls it). */
     static const uint8_t kKindFree = 0;         /* not in use; the entry is on the free list */

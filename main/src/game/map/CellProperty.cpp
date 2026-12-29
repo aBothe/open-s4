@@ -2,6 +2,7 @@
  * CellProperty.cpp - the cell property getters of the table at 0x665500 (see CellProperty.hpp). Each getter reads the map
  * globals through Landscape and TileRecord. No EH frame in any of them.
  */
+#include "game/script/CGameScriptManager.hpp"
 #include "game/map/CTilingState.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/RttiTypes.hpp"
@@ -448,7 +449,7 @@ uint32_t CatapultTileIndex(int32_t x, int32_t y)
    include the scripting layer */
 uint8_t *GameScriptManagerPointer()
 {
-    return GAME_VAR(uint8_t *, 0x007792A0u);
+    return reinterpret_cast<uint8_t *&>(game::script::CGameScriptManager::OfGameRun());
 }
 
 } /* namespace */

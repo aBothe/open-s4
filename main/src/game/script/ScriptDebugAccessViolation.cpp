@@ -28,19 +28,19 @@ namespace game::script {
 
 namespace {
 
-const uint32_t kFlagAddress = 0x007792C6u;  /* the flag byte of the command; bit 0 means the command has run */
-const uint32_t kValueAddress = 0x007792C0u; /* the dword the command stores after its read */
 
 /* the flag byte of the command (kFlagAddress) */
 uint8_t &RunFlag()
 {
-    return GAME_VAR(uint8_t, kFlagAddress);
+    static uint8_t value{};
+    return value;
 }
 
 /* the dword the command stores after its read (kValueAddress) */
 uint32_t &ReadValue()
 {
-    return GAME_VAR(uint32_t, kValueAddress);
+    static uint32_t value{};
+    return value;
 }
 
 } /* namespace */

@@ -2,6 +2,7 @@
 #ifndef S4R_CGAMESETTINGS_HPP
 #define S4R_CGAMESETTINGS_HPP
 
+#include "game/CMapCheck.hpp"
 #include "game/LobbyScreenState.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
@@ -22,7 +23,7 @@ public:
     /* the state flag read by StateCode (0x4CF410); not decoded further */
     static uint8_t &StateCodeFlag() { return ::game::LobbyScreenState::Instance().stateCodeFlag; }
     /* the map checksum object of the original (an object, slot 0 = checksum of the map data, slot 1 = the map file) */
-    static void *&MapChecksumObject() { return GAME_VAR(void *, 0x0065D550u); }
+    static void *MapChecksumObject() { return ::CMapCheck::Instance(); }
     /* the game type a new game starts with (0x00A31B30) */
     static int &GameTypeDefault() { return ::config::ConfigVariables::Value(::config::ConfigVariable::NETWORK_NetworkTimeDelta); }
     /* L"": the empty name of a player or of the game type (the string at 0x7B76D0) */

@@ -9,15 +9,24 @@
 #include "msvc6_msvcp.h"
 #include "msvc6/StringMapNode.hpp"
 
+/* the shared nil nodes and their counts (0x779884 / 0x779880 and 0xA32B78 / 0xA32B74 in the original); named symbols for the
+ * inline asm that reads them */
+extern "C" {
+extern void *S4R_NameMapNil;
+extern int S4R_NameMapNilReferences;
+extern void *S4R_SectionKeyMapNil;
+extern int S4R_SectionKeyMapNilReferences;
+}
+
 namespace msvc6 {
 
-template <uintptr_t NilAddress, uintptr_t NilReferencesAddress> struct StringMap {
+template <void **NilWord, int *NilReferencesWord> struct StringMap {
     using Node = StringMapNode;
     using Value = StringIntPair;
     using Map = msvc6::Tree<StringMapNode>;
 
-    static Node *&Nil() { return GAME_VAR(Node *, NilAddress); }
-    static int &NilReferences() { return GAME_VAR(int, NilReferencesAddress); }
+    static Node *&Nil() { return *reinterpret_cast<Node **>(NilWord); }
+    static int &NilReferences() { return *NilReferencesWord; }
 
     /* the policy of msvc6_tree.h */
     static int &Color(Node *node) { return node->color; }
@@ -125,9 +134,9 @@ private:
 };
 
 /* the names of the game's constants (CNameValueMap) and the sections of the configuration (CConfigManager) */
-using NameMap = StringMap<0x00779884, 0x00779880>;
+using NameMap = StringMap<&S4R_NameMapNil, &S4R_NameMapNilReferences>;
 /* the keys of a configuration section (ConfigSection) */
-using SectionKeyMap = StringMap<0x00A32B78, 0x00A32B74>;
+using SectionKeyMap = StringMap<&S4R_SectionKeyMapNil, &S4R_SectionKeyMapNilReferences>;
 
 } /* namespace msvc6 */
 

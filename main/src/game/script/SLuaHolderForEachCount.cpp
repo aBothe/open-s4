@@ -60,7 +60,8 @@ namespace {
 /* the number of calls the foreach callback has made (the global at 0x7792B4) */
 int32_t &ForEachCount()
 {
-    return GAME_VAR(int32_t, 0x007792B4u);
+    static int32_t count;
+    return count;
 }
 
 /* the C closure that foreach calls for each entry: counts the call (the original 0x47F9E0, inc dword [0x7792B4]; plain ret) */

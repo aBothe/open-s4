@@ -1,6 +1,7 @@
 /* startup/CustomInitialisers_1.cpp - the static initializers and atexit destructors of S4_Main.exe that the generator cannot
    write (InitialiserList.inc declares them), first part; see CustomInitialisers_2.cpp. */
 
+#include "game/AlertSlots.hpp"
 #include "util/CTrace.hpp"
 #include "game/states/campaigns/CStateAOBriefing.hpp"
 #include "config/CConfigManager.hpp"
@@ -90,7 +91,7 @@ void CC_THISCALL DestroyNothing(void *) {}
 /* 0x00487EE0 (cdecl, no arguments; ret 0): 15 elements of 16 bytes at 0x7792F8 are destroyed; the element destructor 0x487EC0 is a plain ret */
 void CC_CDECL Destroy_00487EE0()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007792F8u, 16, 15, DestroyNothing);
+    startup::CallStandard(S4R_EhVectorDestructorIterator, &game::AlertSlots::Instance(), 16, 15, DestroyNothing);
 }
 
 /* 0x004D18C0 (cdecl, no arguments; ret 0): once per run, 3 std::string elements of 16 bytes at 0x7B7758 are destroyed */

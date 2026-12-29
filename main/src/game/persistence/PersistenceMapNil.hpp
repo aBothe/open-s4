@@ -2,6 +2,7 @@
 #ifndef S4R_GAME_PERSISTENCEMAPNIL_HPP
 #define S4R_GAME_PERSISTENCEMAPNIL_HPP
 
+#include "msvc6/SharedMapNil.hpp"
 #include "msvc6.h"
 #include "msvc6_map.h"
 
@@ -13,8 +14,8 @@ typedef msvc6::TreeNode<msvc6::Opaque<0x10>> PersistenceMapNode;
 /* The shared nil node of the maps of this base (0x77985C): the first constructed object allocates it; the original names
    it as the list head. Its reference count (0x779858) is incremented under _Lockit. */
 struct PersistenceMapNil {
-    static PersistenceMapNode *&Node() { return GAME_VAR(PersistenceMapNode *, 0x0077985Cu); }
-    static int &Refs() { return GAME_VAR(int, 0x00779858u); }
+    static PersistenceMapNode *&Node() { return reinterpret_cast<PersistenceMapNode *&>(S4R_SharedMapNil()); }
+    static int &Refs() { static int value{}; return value; }
 };
 
 } /* namespace game::persistence */

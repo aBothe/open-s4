@@ -4,6 +4,7 @@
 #ifndef S4R_GAME_GOALFINDER_HPP
 #define S4R_GAME_GOALFINDER_HPP
 
+#include "game/CDarkTribe.hpp"
 #include "msvc6.h"
 
 class CDarkTribe;
@@ -12,7 +13,7 @@ namespace game {
 
 struct GoalFinder {
     /* 0x64F0C0: the pointer to the goal finder, the static CDarkTribe object at 0x0077986C */
-    static ::CDarkTribe *Current() { return reinterpret_cast<::CDarkTribe *>(*reinterpret_cast<void **>(0x0064F0C0u)); }
+    static ::CDarkTribe *Current() { return reinterpret_cast<::CDarkTribe *>(&::CDarkTribe::Object()); }
 };
 
 } /* namespace game */

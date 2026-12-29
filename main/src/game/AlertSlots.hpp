@@ -37,7 +37,7 @@ public:
     void Add(int x, int y);
 
     /* the table of the 15 slots at 0x7792F8 (one object, not a pointer: the game constructs it there) */
-    static AlertSlots &Instance() { return *reinterpret_cast<AlertSlots *>(0x007792F8u); }
+    static AlertSlots &Instance() { alignas(4) static uint8_t storage[SLOT_COUNT * 0x10]{}; return reinterpret_cast<AlertSlots &>(storage); }
 
 private:
     static int CurrentTick();

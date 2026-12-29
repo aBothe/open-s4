@@ -7,6 +7,7 @@
  *   SetOrderArgument (0x4ACB10, slot 168): this+0x14 = the dword at the argument's +8, returns true.
  *   All are thiscall with one stack argument (ret 4).
  */
+#include "game/CNetInputProcessor.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
 #include "game/cheats/PlayerManacopters.hpp"
 #include "game/info/CFerryLoadInfo.hpp"
@@ -132,7 +133,7 @@ static inline const int32_t *SiteEntryTableKind20() { return reinterpret_cast<co
 /* the order of the six neighbours that the site search recurses into (indexed by the best candidate) */
 static inline const int32_t &NeighbourOrder(uint32_t index) { return *reinterpret_cast<const int32_t *>(0x005C48E4u + index * 4u); }
 /* the process-wide pointer to the CNetInputProcessor object (its slot 0 handles the game commands) */
-static inline void *const &NetInputProcessorObject() { return *reinterpret_cast<void *const *>(0x00651514u); }
+static inline void *NetInputProcessorObject() { return &CNetInputProcessor::Object(); }
 /* the image handle that the cursor marker's building image is written to (0x586370 in ShowCursorMarker) */
 static inline uintptr_t &CursorBuildingImage() { return reinterpret_cast<uintptr_t &>(CInputProcessor::CursorMarker()[3]); } /* 0x794C2C, inside the marker record */
 /* the flag byte of the released tables: bit 0 set by S4R_ReleaseTables4B0AD0 once */

@@ -19,7 +19,7 @@ using game::script::CGameScriptManager;
 /* 0x004BBE20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void CTutorial::SetVtableOnly()
 {
-    StoreVtable(reinterpret_cast<void *>(kInstance), reinterpret_cast<const void *>(kVtable));
+    StoreVtable(CTutorial::State().object, reinterpret_cast<const void *>(kVtable));
 }
 
 void CC_CDECL S4R_CTutorial_SetVtableOnly()
@@ -168,7 +168,7 @@ int32_t CTutorial::ClearStateTables()
 {
     CTutorial::StateWord0() = 0;
     CTutorial::StateWord1() = 0;
-    uint32_t *const table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007B4120u));
+    uint32_t *const table = CTutorial::State().flags;
     const int dwordCount = 0x5D;
     for (int k = 0; k < dwordCount; ++k)
         table[k] = 0;
@@ -207,7 +207,7 @@ void CTutorial::Teardown()
     ResetGuiSize();
     engine::IGuiEngine::Current()->SetDlgToIgnore(0x24, false);
     engine::IGuiEngine::Current()->SetCtrlStatusCallback(nullptr);
-    engine::IEventEngine::Current()->UnRegisterHandle(reinterpret_cast<void *>(static_cast<uintptr_t>(kInstance)));
+    engine::IEventEngine::Current()->UnRegisterHandle(CTutorial::State().object);
 }
 
 void CC_THISCALL S4R_CTutorial_Teardown(CTutorial *self)
@@ -230,7 +230,7 @@ void CTutorial::ClearFlag(uint32_t index)
 {
     if (index >= 0xB8Bu)
         return;
-    uint32_t *const table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007B4120u));
+    uint32_t *const table = CTutorial::State().flags;
     table[index >> 5] &= ~(1u << (index & 0x1F));
 }
 
@@ -249,16 +249,12 @@ void CC_STDCALL S4R_CTutorial_ClearFlag(uint32_t index)
 namespace {
 
 /* the control bit table (0x007B3FA8, 0x5D dwords) that Init sets to ones */
-const uintptr_t kCtrlBitTable = 0x007B3FA8u;
 /* the GUI dialog that the tutorial ignores (0x24) */
 constexpr int kTutorialDialog = 0x24;
 /* the first argument of the sender's slot 10 (0x39) */
 constexpr uint32_t kSenderHandleKind = 0x39;
 
 /* the flag tables of the callbacks (words of 32 bits, indexed by the control or flag number >> 5) */
-const uintptr_t kStateWord0Table = 0x007B4298u;
-const uintptr_t kFlagWordTable = 0x007B42A4u;
-const uintptr_t kFlagTable = 0x007B4120u;
 
 uint32_t *WordOf(uintptr_t table, uint32_t index)
 {
@@ -295,14 +291,14 @@ void *CTutorial::EventSender()
    (xor) before its last stores, so eax is zero at the ret, and the port returns 0. */
 int32_t CTutorial::Init()
 {
-    uint32_t *const bits = reinterpret_cast<uint32_t *>(kCtrlBitTable);
+    uint32_t *const bits = reinterpret_cast<uint32_t *>(reinterpret_cast<uintptr_t>(&CTutorial::State().controlBits));
     const uint32_t bitWords = 0x5Du;
     for (uint32_t k = 0; k < bitWords; ++k)
         bits[k] = 0xFFFFFFFFu;
     engine::IGuiEngine::Current()->SetDlgToIgnore(kTutorialDialog, true);
     engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(&S4R_CTutorial_CtrlStatusA));
     ResetGuiSize();
-    engine::IEventEngine::Current()->RegisterHandle(reinterpret_cast<void *>(static_cast<uintptr_t>(kInstance)));
+    engine::IEventEngine::Current()->RegisterHandle(CTutorial::State().object);
     engine::IGuiEngine::Current()->SetDlgToIgnore(kTutorialDialog, true);
     engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(&S4R_CTutorial_CtrlStatusB));
     ClearStateTables();
@@ -361,7 +357,7 @@ uint8_t CTutorial::CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, u
     (void)unusedFirstArgument;
     (void)unusedSecondArgument;
     (void)unusedThirdArgument;
-    SetBitOf(kCtrlBitTable, control, enable != 0);
+    SetBitOf(reinterpret_cast<uintptr_t>(&CTutorial::State().controlBits), control, enable != 0);
     return enable;
 }
 
@@ -371,12 +367,12 @@ uint8_t CTutorial::CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, u
 bool CTutorial::CtrlStatusB(uint32_t stateBit, uint32_t control, uint32_t flagBit, uint8_t enable, uint8_t gate)
 {
     if ((gate & 6) == 0)
-        SetBitOf(kCtrlBitTable, control, enable != 0);
-    if (BitOf(kStateWord0Table, stateBit))
+        SetBitOf(reinterpret_cast<uintptr_t>(&CTutorial::State().controlBits), control, enable != 0);
+    if (BitOf(reinterpret_cast<uintptr_t>(&CTutorial::State().stateWords), stateBit))
         return true;
-    if (BitOf(kFlagWordTable, flagBit))
+    if (BitOf(reinterpret_cast<uintptr_t>(&CTutorial::State().flagWord), flagBit))
         return true;
-    return !BitOf(kFlagTable, control);
+    return !BitOf(reinterpret_cast<uintptr_t>(&CTutorial::State().flags), control);
 }
 
 uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t unusedFirstArgument, uint32_t control, uint32_t unusedSecondArgument, uint8_t enable, uint32_t unusedThirdArgument)

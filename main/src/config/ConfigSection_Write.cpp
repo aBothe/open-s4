@@ -22,6 +22,7 @@
  *   }
  * The value string is freed when a throw leaves the loop (the unwind action of the state that holds it).
  */
+#include "msvc6/StringMap.hpp"
 #include "msvc6.h"
 #include "msvc6_crt.h"
 #include "msvc6_string.h"
@@ -52,7 +53,7 @@ constexpr int kSnprintfLimit = 0x1FF;
 /* the nil node of the section key maps (the tree's sentinel, shared by all sections) */
 ValueNode *KeyMapNil()
 {
-    return GAME_VAR(ValueNode *, 0x00A32B78u);
+    return static_cast<ValueNode *>(S4R_SectionKeyMapNil);
 }
 
 /* the element of a key node: the CConfigVar pointer at +0x1C (ValueNode::value holds it as a 32-bit word) */

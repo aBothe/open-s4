@@ -17,21 +17,30 @@ public:
 
     static inline const uint32_t kVtable = 0x005D7FBCu; /* stored at +0x00 of the object */
 
-    static inline const uint32_t kInstance = 0x007B3F98u; /* the global object */
+    /* the global object and its tables (0x7B3F98 to 0x7B42AB in the original), one block */
+    struct Globals {
+        uint32_t object[4];
+        uint32_t controlBits[0x5E];
+        uint32_t flags[0x5E];
+        uint32_t stateWords[3];
+        uint32_t flagWord;
+        uint32_t testRunning;            /* the byte is used */
+    };
+    static Globals &State() { static Globals state{}; return state; }
 
     /* the global object (0x007B3F98) */
-    static CTutorial &Instance() { return *reinterpret_cast<CTutorial *>(static_cast<uintptr_t>(kInstance)); }
+    static CTutorial &Instance() { return reinterpret_cast<CTutorial &>(State().object); }
     /* the byte at 0x7B42A8: set to 1 before a test and kept when the test fails, 0 after the test (the name is a guess) */
-    static uint8_t &TestRunning() { return GAME_VAR(uint8_t, 0x007B42A8u); }
+    static uint8_t &TestRunning() { return reinterpret_cast<uint8_t &>(State().testRunning); }
     /* the dwords at 0x7B4298, 0x7B429C, 0x7B42A0 (cleared by ClearStateTables); their meaning is not known yet */
-    static uint32_t &StateWord0() { return GAME_VAR(uint32_t, 0x007B4298u); }
-    static uint32_t &StateWord1() { return GAME_VAR(uint32_t, 0x007B429Cu); }
-    static uint32_t &StateWord2() { return GAME_VAR(uint32_t, 0x007B42A0u); }
+    static uint32_t &StateWord0() { return State().stateWords[0]; }
+    static uint32_t &StateWord1() { return State().stateWords[1]; }
+    static uint32_t &StateWord2() { return State().stateWords[2]; }
     /* the dword at 0x7B42A4: a bit set per flag by SetFlag22 (bit index & 0x1F) */
-    static uint32_t &FlagWord() { return GAME_VAR(uint32_t, 0x007B42A4u); }
+    static uint32_t &FlagWord() { return State().flagWord; }
     /* the flag table at 0x007B4120 (0x5D dwords; ClearFlag clears its bits): dword `index` (the game words 0x7B416C, 0x7B419C,
        0x7B41A4, 0x7B4194 and 0x7B41F4 of the tutorial's flag setup are dwords 19, 31, 33, 29 and 53 of it) */
-    static uint32_t &FlagDword(uint32_t index) { return GAME_VAR(uint32_t, 0x007B4120u + 4u * index); }
+    static uint32_t &FlagDword(uint32_t index) { return State().flags[index]; }
 
     /* +0x00: the vtable pointer (kVtable) */
     uint32_t vtable;

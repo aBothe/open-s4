@@ -41,7 +41,7 @@ using game::simulation::SettlerKind;
 /* 0x0048FB20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void CDarkTribe::SetVtableOnly()
 {
-    StoreVtable(reinterpret_cast<void *>(kInstance), reinterpret_cast<const void *>(kVtable));
+    StoreVtable(&CDarkTribe::Object(), reinterpret_cast<const void *>(kVtable));
 }
 
 void CC_CDECL S4R_CDarkTribe_SetVtableOnly()
