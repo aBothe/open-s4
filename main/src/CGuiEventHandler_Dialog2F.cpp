@@ -8,6 +8,7 @@
  * bit 16 of wParam. Both play the click sound. 8 and 9 the tooltips (plain and ext; the text id of lParam, -1 is the empty
  * text). All other messages return true.
  */
+#include "game/InGameDialogState.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -21,7 +22,7 @@ constexpr int32_t kDialog = 0x2F;
 constexpr int32_t kOpenControl = 0xE4;
 
 /* the mode word of this dialog (0xA17B54; written by the clicks 0xE3..0xE9, sent by the commands; its meaning is not known) */
-int32_t &Mode() { return GAME_VAR(int32_t, 0x00A17B54u); }
+int32_t &Mode() { return ::game::InGameDialogState::Instance().dialog2FMode; }
 
 /* the type of the command events (CEvn_Logic) of this dialog */
 constexpr unsigned kEventDialogCommand = 0x1CE;

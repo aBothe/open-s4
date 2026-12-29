@@ -5,6 +5,7 @@
  */
 
 /* game/info/CInfoPanel.cpp - the bodies of the functions listed in CInfoPanel.hpp. */
+#include "game/InGameDialogState.hpp"
 #include "s4.h"
 #include "game/info/CInfoPanel.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -22,7 +23,7 @@ namespace {
 /* the tables of 5 dwords (dialog 0x1A controls) and of the entries (controls), and the slider values of the entries */
 int32_t *ImageControls() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x0066173Cu)); }
 int32_t *TextControls() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x00661728u)); }
-int32_t *SliderValues() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x00A1823Cu)); }
+int32_t *SliderValues() { return ::game::InGameDialogState::Instance().dialog1ASliderValues; }
 
 /* GuiEngine2 GetSliderPosition (stdcall; this, dialog, control; returns the position) */
 int32_t GetSliderPosition(engine::IGuiEngine *engine, int32_t dialog, int32_t ctrl)

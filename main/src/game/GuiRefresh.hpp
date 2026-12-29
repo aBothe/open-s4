@@ -4,6 +4,7 @@
 #ifndef S4R_GUIREFRESH_HPP
 #define S4R_GUIREFRESH_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "game/info/CSettlerProductionInfo.hpp"
 #include "msvc6.h"
 #include "game/GuiPercentRow.hpp"
@@ -90,7 +91,7 @@ inline uint8_t &PendingSelectFlag() { return GAME_VAR(uint8_t, 0x00A094F1u); }
 namespace GuiRefresh {
 
 /* 0x00A17AA4 */
-inline uint8_t &SelectionBusyFlag() { return GAME_VAR(uint8_t, 0x00A17AA4u); }
+inline uint8_t &SelectionBusyFlag() { return ::game::InGameDialogState::Instance().selectionBusy; }
 
 } /* namespace GuiRefresh */
 

@@ -8,6 +8,7 @@
  * clear) and send a plain event 0x23; 0x24B..0x24D send a plain event 0x24 with wParam 0, 1 or 2; every handled control then plays
  * the click sound. 8 and 9 the tooltips (plain and ext; the text id of lParam, -1 is the empty text). All other messages return true.
  */
+#include "game/InGameDialogState.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -34,7 +35,7 @@ constexpr unsigned kEventCommand = 0x24;
 constexpr uint32_t kFlagOffset[kFlagControls] = {0x170, 0x18C, 0x1A8, 0x1C4, 0x1E0, 0x1FC, 0x218, 0x234};
 
 /* the busy flag of the refresh (0xA18220, set by S4R_RefreshDialog3ARows) and the opening flag (0xA18223) */
-uint8_t &OpeningFlag() { return GAME_VAR(uint8_t, 0x00A18223u); }
+uint8_t &OpeningFlag() { return ::game::InGameDialogState::Instance().dialog3AOpening; }
 
 /* the byte of CStateGame at the offset (the owner is read without a null check, as the original does) */
 uint8_t &StateByte(uint32_t offset)

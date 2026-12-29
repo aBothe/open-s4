@@ -2,17 +2,18 @@
 #ifndef S4R_CCAMERAFOLLOW_HPP
 #define S4R_CCAMERAFOLLOW_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "msvc6.h"
 
 /* CGameRun.cpp: the camera that follows an object (S4R_UpdateCamera) and the cell the view stays on when nothing is followed */
 namespace game {
 struct CCameraFollow {
     /* the object followed (its index in CObjectList) and its serial, 0 none (0xA18262 and 0xA18264) */
-    static uint16_t &FollowId() { return GAME_VAR(uint16_t, 0x00A18262u); }
-    static int &FollowTag() { return GAME_VAR(int, 0x00A18264u); }
+    static uint16_t &FollowId() { return ::game::InGameDialogState::Instance().followId; }
+    static int &FollowTag() { return ::game::InGameDialogState::Instance().followTag; }
     /* the cell the view stays on (0xA1826C and 0xA18270) */
-    static int &ViewCellX() { return GAME_VAR(int, 0x00A1826Cu); }
-    static int &ViewCellY() { return GAME_VAR(int, 0x00A18270u); }
+    static int &ViewCellX() { return ::game::InGameDialogState::Instance().viewCellX; }
+    static int &ViewCellY() { return ::game::InGameDialogState::Instance().viewCellY; }
 };
 }
 

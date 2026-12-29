@@ -18,6 +18,7 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
+#include "game/InGameDialogState.hpp"
 #include "game/info/CEyeCatcherBarInfo.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
@@ -36,7 +37,7 @@ constexpr unsigned KEY_FIRST = 0x21D;
 /* the busy byte 0xA1821C: set while S4R_RefreshDialog12Rows runs; the key 0x233 does nothing while it is set */
 uint8_t &BusyByteA1821C()
 {
-    return GAME_VAR(uint8_t, 0x00A1821Cu);
+    return ::game::InGameDialogState::Instance().dialog12Busy;
 }
 
 /* the case of each key of msg 3 (index 0..0x16): 0 to 8 are the cases of OnCommandKey, 9 is no case */

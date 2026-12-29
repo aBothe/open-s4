@@ -5,6 +5,7 @@
 #ifndef S4R_CGUIEVENTHANDLER_HPP
 #define S4R_CGUIEVENTHANDLER_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "CMenuItemList.hpp"
 #include "msvc6.h"
 
@@ -24,9 +25,9 @@ public:
     /* the font word of menu row k, controls 0x3BE + k (0xA18284, 0xA18294, 0xA182A4, 0xA182B4) */
     static int32_t &MenuRowFont(unsigned k) { return ::CMenuItemList::Instance().RowAt(static_cast<int32_t>(k))->ctrlB; }
     /* the wait dialog's countdown: non-zero picks the countdown from the start tick (guess: a flag) (0xA18224) */
-    static uint8_t &WaitCountdownActive() { return GAME_VAR(uint8_t, 0x00A18224u); }
+    static uint8_t &WaitCountdownActive() { return ::game::InGameDialogState::Instance().waitCountdownActive; }
     /* the countdown's start value in seconds (0xA18228) */
-    static int32_t &WaitCountdownStart() { return GAME_VAR(int32_t, 0x00A18228u); }
+    static int32_t &WaitCountdownStart() { return ::game::InGameDialogState::Instance().waitCountdownStart; }
 
     /* 0x5634D0 (cdecl, no arguments; ret 0; not virtual): closes the dialog at +0x28 (dialog28) of the handler at 0xA32A30 when it
        is open, and sets it to -1. The eax of the original (the CloseDialog result) is not read by any caller. */
@@ -98,7 +99,7 @@ public:
     /* the tooltip shake's direction flag at 0xA30E2E (name is a guess from the use: toggled by ShakeTooltip) */
     static uint8_t &TooltipShakeFlag() { return GAME_VAR(uint8_t, 0x00A30E2Eu); }
     /* the bar blink's image flag at 0xA18276 (name is a guess from the use: toggled by the bar blink) */
-    static uint8_t &BarBlinkFlag() { return GAME_VAR(uint8_t, 0x00A18276u); }
+    static uint8_t &BarBlinkFlag() { return ::game::InGameDialogState::Instance().barBlinkFlag; }
     /* the bar blink's countdown (0x661780): the blink of the bar dialog restarts it at 5 */
     static int32_t &BarBlinkCounter() { return GAME_VAR(int32_t, 0x00661780u); }
     /* 0x563500 (cdecl, one stack argument: flags; ret 0; no caller reads eax): sets controls 0x266..0x269 of dialog 0 from bits 0..3 */

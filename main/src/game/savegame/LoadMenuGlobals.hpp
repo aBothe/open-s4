@@ -4,6 +4,7 @@
 #ifndef S4R_LOADMENUGLOBALS_HPP
 #define S4R_LOADMENUGLOBALS_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "msvc6.h"
 
 namespace game::savegame {
@@ -19,7 +20,7 @@ struct LoadMenuGlobals {
     static int &Scroll() { return GAME_VAR(int, 0x00A1586Cu); }        /* index of the first row */
     /* the first row of the save list; added to the row clicked. Written by 0x55E6A0 (reset to 0 when the dialog is shown)
      * and by 0x55EB3C (one row up or down, the wheel handlers 0x55E952 and 0x55E979) */
-    static int &DialogScroll() { return GAME_VAR(int, 0x00A18258u); }
+    static int &DialogScroll() { return ::game::InGameDialogState::Instance().dialogScroll; }
     /* [18]: name and text control of each row */
     static const int (*Rows())[2] { return reinterpret_cast<const int (*)[2]>(0x005FE01Cu); }
 };

@@ -1,6 +1,7 @@
 /* game/GuiRefreshDialog36Flags.cpp - GUI refresh of dialog 0x36 (see GuiRefreshDialog36Flags.hpp). Free functions: the owner is not known. The
    names are guesses from the reads: the rows are the 16-byte records of 0xA17E78 (key, ctrlA, ctrlB, value; the same rows as
    S4R_RefreshDialog36Rows in GuiRefreshDialogs.cpp). The flag bytes at 0xA17E58 + 8k and the busy flag 0xA18128 are not named. */
+#include "game/InGameDialogState.hpp"
 #include "game/info/CPortGoodsTradeBarInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog36Flags.hpp"
@@ -17,18 +18,14 @@ const int kDialog36 = 0x36;
 
 /* the current key of dialog 0x36 (0xA18130) */
 
-/* the rows: 43 records of 16 bytes from 0xA17E78 (row r at 0xA17E78 + 16r). The fields are the key (+0), ctrlA (+4), ctrlB (+8, -1 when the row
-   has no second control) and the value (+0xC: the rule byte, sign-extended, written by this refresh). */
-const uintptr_t kRowBase = 0x00A17E78u;
-int32_t RowKey(int32_t r) { return GAME_VAR(int32_t, kRowBase + 16u * static_cast<uint32_t>(r)); }
-int32_t RowCtrlA(int32_t r) { return GAME_VAR(int32_t, kRowBase + 16u * static_cast<uint32_t>(r) + 4u); }
-int32_t &RowValue(int32_t r) { return GAME_VAR(int32_t, kRowBase + 16u * static_cast<uint32_t>(r) + 12u); }
+/* the rows are InGameDialogState::dialog36Rows; value is the rule byte, sign-extended, written by this refresh */
+::game::DialogGoodsRow &Row(int32_t r) { return ::game::InGameDialogState::Instance().dialog36Rows[r]; }
 
 /* the rule bytes of the rows (0x794B29 + r, read as signed bytes: a row is active when the rule is above 0) */
 int8_t RowRule(int32_t r) { return static_cast<int8_t>(GAME_VAR(uint8_t, (reinterpret_cast<uintptr_t>(&::game::info::CPortGoodsTradeBarInfo::s_instance) + 0x11u) + static_cast<uint32_t>(r))); }
 
 /* the flag bytes of the keys: one byte per key at 0xA17E58 + 8k (cleared by an active row of the key k; 1 at the start) */
-uint8_t &KeyFlag(int32_t key) { return GAME_VAR(uint8_t, 0x00A17E58u + 8u * static_cast<uint32_t>(key)); }
+uint8_t &KeyFlag(int32_t key) { return ::game::InGameDialogState::Instance().dialog36Categories[key].hidden; }
 
 /* the nine player entries: the control of entry k (dwords at 0x6615C0 + 4k, read-only data) */
 int32_t PlayerControl(int32_t k) { return GAME_VAR(int32_t, 0x006615C0u + 4u * static_cast<uint32_t>(k)); }
@@ -63,20 +60,20 @@ void CC_CDECL S4R_RefreshDialog36Flags(void)
     const int32_t key = ::GuiRefreshDialog36Flags::Dialog36Key();
     for (int32_t r = 1; r < 43; ++r) {
         const bool active = RowRule(r) > 0;
-        const int32_t rowKey = RowKey(r);
+        const int32_t rowKey = Row(r).category;
         if (active) {
             KeyFlag(rowKey) = 0;
-            RowValue(r) = static_cast<int32_t>(RowRule(r));
+            Row(r).value = static_cast<int32_t>(RowRule(r));
         }
         if (rowKey != key)
             continue;
 
-        const int32_t ctrlA = RowCtrlA(r);
+        const int32_t ctrlA = Row(r).control;
         if (!active) {
             gui->SetControlVisibility(kDialog36, ctrlA, false);
             continue;
         }
-        const int32_t value = RowValue(r);
+        const int32_t value = Row(r).value;
         if ((value & 4) != 0)
             gui->SetImages(kDialog36, ctrlA, 0xA1, 0);
         else if (value == 8)

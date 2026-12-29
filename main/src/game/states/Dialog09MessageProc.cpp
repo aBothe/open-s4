@@ -20,6 +20,7 @@
  *   0x17D info 4 lParam 0x28    0x17E info 5 lParam 0x29    0x17F info 6 lParam 0x2A    0x191 info 7 lParam 0x0E
  *   0x18A: msg 3 only (the busy case), no info row and no logic of msg 7.
  */
+#include "game/InGameDialogState.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -35,7 +36,7 @@ namespace {
 /* the busy byte of the dialog 9 row records (0xA1820C): set by S4R_RefreshDialog9Rows while it runs */
 uint8_t &Dialog9BusyByte()
 {
-    return GAME_VAR(uint8_t, 0x00A1820Cu);
+    return ::game::InGameDialogState::Instance().dialog9Busy;
 }
 
 /* the lParam of msg 7 that picks the logic 0x1E6 (the others pick 0x1B6) */

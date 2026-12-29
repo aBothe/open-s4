@@ -1,6 +1,7 @@
 /* game/GuiRefreshDialog1A.cpp - GUI refresh of dialog 0x1A (see GuiRefreshDialog1A.hpp). Free functions: the owner of the table at 0x7943A0 is
    not known. The owner global 0x7943A4 (EntryOwner) and the kind of an entry are the arguments of the image (OwnerKindImage) and the
    text (TypeText) of game::GuiKindImages. */
+#include "game/InGameDialogState.hpp"
 #include "game/info/CGoodDistributionInfo.hpp"
 #include "s4.h"
 #include "game/GuiRefreshDialog1A.hpp"
@@ -35,7 +36,7 @@ int32_t SliderControl(int32_t i) { return GAME_VAR(int32_t, 0x0066173Cu + 4u * s
 int32_t VisibilityControl(int32_t i) { return GAME_VAR(int32_t, 0x00661750u + 4u * static_cast<uint32_t>(i)); }
 
 /* the value kept per entry (0xA1823C[i], five dwords; the same array as CInfoPanel::SliderValues) */
-int32_t &SliderValue(int32_t i) { return GAME_VAR(int32_t, 0x00A1823Cu + 4u * static_cast<uint32_t>(i)); }
+int32_t &SliderValue(int32_t i) { return ::game::InGameDialogState::Instance().dialog1ASliderValues[i]; }
 
 } /* namespace */
 

@@ -13,6 +13,7 @@
  * the tooltip from lParam. 0x52F2A0 takes the sound bit from lParam, the event word and the bit of the 0x6E1 event
  * from wParam, the tooltip from lParam.
  */
+#include "game/InGameDialogState.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -46,11 +47,9 @@ constexpr unsigned EVENT_STATE_20 = 0x1BA;         /* dialog 0x20: the state eve
 constexpr int DIALOG_20 = 0x20;
 constexpr int CTRL_20_FIRST = 0x2F3;
 constexpr int CTRL_20_SELECT = 0x2FD;
-const uintptr_t STATE_20_ADDR = 0x00A18234u;    /* the dialog's state word (set by the events, read by the state event) */
 
 /* dialog 0x02 (camera): the triangle size and the hovered object (0 none) */
 const uintptr_t CAMERA_TRIANGLE_ADDR = 0x0066177Cu;
-const uintptr_t CAMERA_ITEM_ADDR = 0x00A18268u;
 constexpr int CAMERA_ENABLE_X = 0x10;
 constexpr int CAMERA_ENABLE_Y = 0x332;
 constexpr int CAMERA_ENABLE_W = 0xAE;
@@ -67,7 +66,7 @@ void SendPlain(unsigned type, unsigned wParam, unsigned lParam)
 /* the state word of dialog 0x20 (0xA18234) */
 int &StateOf20()
 {
-    return GAME_VAR(int, STATE_20_ADDR);
+    return ::game::InGameDialogState::Instance().dialog20State;
 }
 
 /* the camera's triangle size (0x66177C); the engine gets it shifted left 16 */
@@ -79,7 +78,7 @@ int &CameraTriangle()
 /* the object last hovered by the camera procedure (0xA18268), null for none */
 game::simulation::ObjectBase *&CameraItem()
 {
-    return GAME_VAR(game::simulation::ObjectBase *, CAMERA_ITEM_ADDR);
+    return ::game::InGameDialogState::Instance().hoveredCameraItem;
 }
 
 /* the camera window tail of the procedure: EnableCameraWindow with the fixed rectangle, then the triangle size on the engine */

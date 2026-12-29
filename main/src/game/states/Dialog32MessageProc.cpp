@@ -14,6 +14,7 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
+#include "game/InGameDialogState.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -32,7 +33,7 @@ constexpr unsigned EVENT_COMMAND = 0x1D4;
 /* the busy flag of the list (0xA17AA4): set while S4R_RefreshSelectionFlags runs; the controls send nothing then */
 
 /* the mode of the list (0xA17AA0): read by the refresh 0x54B260 and by the controls 0xD0, 0xDA, 0xDB and 0xDC */
-int32_t &Dialog32Mode() { return GAME_VAR(int32_t, 0x00A17AA0u); }
+int32_t &Dialog32Mode() { return ::game::InGameDialogState::Instance().dialog32Mode; }
 
 /* the first dword of the local player's record of the table at 0x7D19B4 (stride 0x30: the record's +4 in CPlayerInfo, the race) */
 int32_t LocalPlayerRecordWord()
@@ -40,59 +41,59 @@ int32_t LocalPlayerRecordWord()
     return game::CPlayerManager::Info(game::CPlayerManager::LocalPlayer()).race;
 }
 
-/* one dword of the list that the refresh writes: its address and its value (kNoControl: the original's -1 in eax) */
+/* one dword of the list that the refresh writes: its index and its value (kNoControl: the original's -1 in eax) */
 struct ListSlotStore {
-    uintptr_t address;
+    unsigned index; /* into InGameDialogState::selectionControls */
     int32_t value;
 };
 constexpr int32_t kNoControl = -1;
 
-/* the stores every mode makes, first; each address is written once in a table, so their order does not matter */
+/* the stores every mode makes, first; each index is written once in a table, so their order does not matter */
 const ListSlotStore kCommonSlots[] = {
-    {0x00A17B00u, 0xBD}, {0x00A17AC4u, 0xBE}, {0x00A17B28u, 0xBF}, {0x00A17AFCu, 0xC0}, {0x00A17AF8u, 0xC1},
-    {0x00A17AE4u, 0xC2}, {0x00A17AE0u, 0xC3}, {0x00A17AD0u, 0xC4}, {0x00A17AB8u, 0xC5}, {0x00A17AF0u, 0xC6},
-    {0x00A17B0Cu, 0xC7}, {0x00A17B14u, 0xC8}, {0x00A17B1Cu, 0xC9}, {0x00A17B24u, 0xCA}, {0x00A17B18u, 0xCB},
-    {0x00A17B30u, 0xCC}, {0x00A17AC8u, 0xCD}, {0x00A17AB4u, 0xCE}, {0x00A17B2Cu, 0xCF}, {0x00A17ACCu, 0xD1},
-    {0x00A17AD4u, 0xD2}, {0x00A17B08u, 0xD3}, {0x00A17AD8u, 0xD4}, {0x00A17AE8u, 0xD5}, {0x00A17B38u, 0xD6},
-    {0x00A17B20u, kNoControl}, {0x00A17B10u, kNoControl}, {0x00A17ADCu, kNoControl}, {0x00A17B44u, kNoControl},
+    {22, 0xBD}, {7, 0xBE}, {32, 0xBF}, {21, 0xC0}, {20, 0xC1},
+    {15, 0xC2}, {14, 0xC3}, {10, 0xC4}, {4, 0xC5}, {18, 0xC6},
+    {25, 0xC7}, {27, 0xC8}, {29, 0xC9}, {31, 0xCA}, {28, 0xCB},
+    {34, 0xCC}, {8, 0xCD}, {3, 0xCE}, {33, 0xCF}, {9, 0xD1},
+    {11, 0xD2}, {24, 0xD3}, {12, 0xD4}, {16, 0xD5}, {36, 0xD6},
+    {30, kNoControl}, {26, kNoControl}, {13, kNoControl}, {39, kNoControl},
 };
 
 /* mode 1: the commands of controls 0xDA, 0xDC and 0xDB go to their slots */
 const ListSlotStore kModeOneSlots[] = {
-    {0x00A17B04u, 0xDA}, {0x00A17AF4u, 0xDC}, {0x00A17ABCu, 0xDB},
-    {0x00A17B40u, kNoControl}, {0x00A17B48u, kNoControl}, {0x00A17B4Cu, kNoControl}, {0x00A17B50u, kNoControl},
-    {0x00A17AB0u, kNoControl}, {0x00A17B3Cu, kNoControl}, {0x00A17AECu, kNoControl}, {0x00A17AC0u, kNoControl},
-    {0x00A17B34u, kNoControl}, {0x00A17AACu, kNoControl},
+    {23, 0xDA}, {19, 0xDC}, {5, 0xDB},
+    {38, kNoControl}, {40, kNoControl}, {41, kNoControl}, {42, kNoControl},
+    {2, kNoControl}, {37, kNoControl}, {17, kNoControl}, {6, kNoControl},
+    {35, kNoControl}, {1, kNoControl},
 };
 
 /* mode 2 */
 const ListSlotStore kModeTwoSlots[] = {
-    {0x00A17AC0u, 0xDB}, {0x00A17AECu, 0xD0}, {0x00A17B34u, 0xDA}, {0x00A17AACu, 0xDC},
-    {0x00A17B40u, kNoControl}, {0x00A17B48u, kNoControl}, {0x00A17B4Cu, kNoControl}, {0x00A17B50u, kNoControl},
-    {0x00A17AB0u, kNoControl}, {0x00A17B3Cu, kNoControl}, {0x00A17B04u, kNoControl}, {0x00A17AF4u, kNoControl},
-    {0x00A17ABCu, kNoControl},
+    {6, 0xDB}, {17, 0xD0}, {35, 0xDA}, {1, 0xDC},
+    {38, kNoControl}, {40, kNoControl}, {41, kNoControl}, {42, kNoControl},
+    {2, kNoControl}, {37, kNoControl}, {23, kNoControl}, {19, kNoControl},
+    {5, kNoControl},
 };
 
 /* mode 4 */
 const ListSlotStore kModeFourSlots[] = {
-    {0x00A17B40u, 0xDB}, {0x00A17B48u, 0xD0}, {0x00A17B4Cu, 0xDA}, {0x00A17B50u, 0xDC},
-    {0x00A17AACu, kNoControl}, {0x00A17B34u, kNoControl}, {0x00A17AC0u, kNoControl}, {0x00A17AB0u, kNoControl},
-    {0x00A17B3Cu, kNoControl}, {0x00A17B04u, kNoControl}, {0x00A17AF4u, kNoControl}, {0x00A17ABCu, kNoControl},
-    {0x00A17AECu, kNoControl},
+    {38, 0xDB}, {40, 0xD0}, {41, 0xDA}, {42, 0xDC},
+    {1, kNoControl}, {35, kNoControl}, {6, kNoControl}, {2, kNoControl},
+    {37, kNoControl}, {23, kNoControl}, {19, kNoControl}, {5, kNoControl},
+    {17, kNoControl},
 };
 
 /* every other mode (0, 3, 5 and up) */
 const ListSlotStore kOtherModeSlots[] = {
-    {0x00A17AB0u, 0xD0}, {0x00A17B3Cu, 0xDA},
-    {0x00A17B40u, kNoControl}, {0x00A17B48u, kNoControl}, {0x00A17B4Cu, kNoControl}, {0x00A17B50u, kNoControl},
-    {0x00A17AECu, kNoControl}, {0x00A17AC0u, kNoControl}, {0x00A17B34u, kNoControl}, {0x00A17AACu, kNoControl},
-    {0x00A17B04u, kNoControl}, {0x00A17AF4u, kNoControl}, {0x00A17ABCu, kNoControl},
+    {2, 0xD0}, {37, 0xDA},
+    {38, kNoControl}, {40, kNoControl}, {41, kNoControl}, {42, kNoControl},
+    {17, kNoControl}, {6, kNoControl}, {35, kNoControl}, {1, kNoControl},
+    {23, kNoControl}, {19, kNoControl}, {5, kNoControl},
 };
 
 void StoreSlots(const ListSlotStore *slots, unsigned count)
 {
     for (unsigned i = 0; i < count; ++i)
-        *reinterpret_cast<int32_t *>(slots[i].address) = slots[i].value;
+        ::game::InGameDialogState::Instance().selectionControls[slots[i].index] = slots[i].value;
 }
 
 /* 0x54B260 (cdecl, no arguments; ret 0): nothing when the text manager does not exist; otherwise the common slots, then the slots of the mode */

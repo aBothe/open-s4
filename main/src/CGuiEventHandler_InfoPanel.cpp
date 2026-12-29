@@ -13,6 +13,7 @@
  *   others:       nothing.
  * 8 and 9 the tooltips (the text of lParam, the empty text for -1). All other messages return true.
  */
+#include "game/InGameDialogState.hpp"
 #include "game/info/CGoodDistributionInfo.hpp"
 #include "s4.h"
 #include "game/info/CInfoPanel.hpp"
@@ -54,7 +55,7 @@ int32_t &SelectedRow() { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&
 
 /* the entries' second dwords (0x7943AC + 8i) and the slider values kept per entry (0xA1823C[i]) */
 int32_t &EntryValue(int32_t i) { return GAME_VAR(int32_t, (reinterpret_cast<uintptr_t>(&::game::info::CGoodDistributionInfo::s_instance) + 0x14u) + 8u * static_cast<uint32_t>(i)); }
-int32_t &SliderValue(int32_t i) { return GAME_VAR(int32_t, 0x00A1823Cu + 4u * static_cast<uint32_t>(i)); }
+int32_t &SliderValue(int32_t i) { return ::game::InGameDialogState::Instance().dialog1ASliderValues[i]; }
 
 /* a CEvn_Logic of the type with the wParam and lParam 0 (player 0), sent to the event engine */
 void SendLogic(unsigned type, unsigned wParam)

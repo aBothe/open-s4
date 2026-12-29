@@ -12,6 +12,7 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
+#include "game/InGameDialogState.hpp"
 #include "game/info/CWeaponSideBarInfo.hpp"
 #include "s4.h"
 #include "Win32Imports.h"
@@ -34,10 +35,10 @@ constexpr unsigned kCommandType = 0x1CE;
 /* the busy byte 0xA18140: 1 while the record loop of msg 0 runs (also read by msgs 2 and 3) */
 
 /* the selection word 0xA1813C: the wParam of the commands of the keys 0x6E6..0x6EB, set by the keys and cleared by msg 0 */
-int32_t &SelectionWord() { return GAME_VAR(int32_t, 0x00A1813Cu); }
+int32_t &SelectionWord() { return ::game::InGameDialogState::Instance().selectionWord; }
 
 /* the four slider values 0xA18144 (slot 0), 0xA18148 (1), 0xA1814C (2) and 0xA18150 (3), kept by the record cases */
-int32_t &SliderValue(int slot) { return GAME_VAR(int32_t, 0x00A18144u + 4 * slot); }
+int32_t &SliderValue(int slot) { return ::game::InGameDialogState::Instance().dialog2ESliderValues[slot]; }
 
 /* the flag byte 0x794830: the selection of control 0x6F2 is its inverse (the flag of the enable calls of GuiRefreshPanels) */
 

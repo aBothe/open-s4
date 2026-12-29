@@ -3,6 +3,7 @@
 #ifndef S4R_GUIREFRESHDIALOG3A_HPP
 #define S4R_GUIREFRESHDIALOG3A_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "msvc6.h"
 
 /* 0x55BE50 (cdecl, no arguments; plain ret): nothing when the GUI engine does not exist (0xA32A0C). Otherwise the busy flag 0xA18220 is
@@ -19,7 +20,7 @@ void CC_CDECL S4R_RefreshDialog3ARows(void);
 namespace GuiRefreshDialog3A {
 
 /* 0x00A18220 */
-inline uint8_t &Dialog3ABusyFlag() { return GAME_VAR(uint8_t, 0x00A18220u); }
+inline uint8_t &Dialog3ABusyFlag() { return ::game::InGameDialogState::Instance().dialog3ABusy; }
 
 } /* namespace GuiRefreshDialog3A */
 

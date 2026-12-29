@@ -6,6 +6,7 @@
 #ifndef S4R_GUIREFRESHDIALOGS_HPP
 #define S4R_GUIREFRESHDIALOGS_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "msvc6.h"
 
 /* 0x54D570 (cdecl, two arguments: the slot index and the blank flag byte; ret 0): the entry slot[index] of the vehicle bar
@@ -108,28 +109,28 @@ void CC_CDECL S4R_RefreshDialog36Texts(void);
 namespace GuiRefreshDialogs {
 
 /* 0x00A17B70 */
-inline uint8_t &VehicleBarMode() { return GAME_VAR(uint8_t, 0x00A17B70u); }
+inline uint8_t &VehicleBarMode() { return ::game::InGameDialogState::Instance().vehicleBarMode; }
 
 } /* namespace GuiRefreshDialogs */
 
 namespace GuiRefreshDialogs {
 
 /* 0x00A17E4C */
-inline int32_t &Dialog35SelectedRow() { return GAME_VAR(int32_t, 0x00A17E4Cu); }
+inline int32_t &Dialog35SelectedRow() { return ::game::InGameDialogState::Instance().dialog35SelectedRow; }
 
 } /* namespace GuiRefreshDialogs */
 
 namespace GuiRefreshDialogs {
 
 /* 0x00A17E50 */
-inline int32_t &Dialog35Key() { return GAME_VAR(int32_t, 0x00A17E50u); }
+inline int32_t &Dialog35Key() { return ::game::InGameDialogState::Instance().dialog35Category; }
 
 } /* namespace GuiRefreshDialogs */
 
 namespace GuiRefreshDialogs {
 
 /* 0x00A18154 */
-inline uint8_t &GoodsBusyFlag() { return GAME_VAR(uint8_t, 0x00A18154u); }
+inline uint8_t &GoodsBusyFlag() { return ::game::InGameDialogState::Instance().goodsBusy; }
 
 } /* namespace GuiRefreshDialogs */
 

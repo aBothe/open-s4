@@ -3,6 +3,7 @@
 #ifndef S4R_GUIREFRESHDIALOG36FLAGS_HPP
 #define S4R_GUIREFRESHDIALOG36FLAGS_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "msvc6.h"
 
 /* 0x5502F0 (cdecl, no arguments; ret 0; no check of the GUI engine). The busy flag 0xA18128 is set and the four flags at 0xA17E58 + 8k
@@ -17,14 +18,14 @@ void CC_CDECL S4R_RefreshDialog36Flags(void);
 namespace GuiRefreshDialog36Flags {
 
 /* 0x00A18128 */
-inline uint8_t &Dialog36BusyFlag() { return GAME_VAR(uint8_t, 0x00A18128u); }
+inline uint8_t &Dialog36BusyFlag() { return ::game::InGameDialogState::Instance().dialog36Busy; }
 
 } /* namespace GuiRefreshDialog36Flags */
 
 namespace GuiRefreshDialog36Flags {
 
 /* 0x00A18130 */
-inline int32_t &Dialog36Key() { return GAME_VAR(int32_t, 0x00A18130u); }
+inline int32_t &Dialog36Key() { return ::game::InGameDialogState::Instance().dialog36Category; }
 
 } /* namespace GuiRefreshDialog36Flags */
 

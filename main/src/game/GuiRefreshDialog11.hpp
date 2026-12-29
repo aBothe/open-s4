@@ -3,6 +3,7 @@
 #ifndef S4R_GUIREFRESHDIALOG11_HPP
 #define S4R_GUIREFRESHDIALOG11_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "game/info/SBuildingMenu.hpp"
 #include "msvc6.h"
 
@@ -24,7 +25,7 @@ inline uint8_t &Byte793FB1() { return GAME_VAR(uint8_t, (reinterpret_cast<uintpt
 namespace GuiRefreshDialog11 {
 
 /* 0x00A18210 */
-inline uint8_t &Byte18210() { return GAME_VAR(uint8_t, 0x00A18210u); }
+inline uint8_t &Byte18210() { return ::game::InGameDialogState::Instance().dialog11Busy; }
 
 } /* namespace GuiRefreshDialog11 */
 

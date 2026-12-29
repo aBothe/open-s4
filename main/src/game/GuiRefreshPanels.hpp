@@ -3,6 +3,7 @@
 #ifndef S4R_GUIREFRESHPANELS_HPP
 #define S4R_GUIREFRESHPANELS_HPP
 
+#include "game/InGameDialogState.hpp"
 #include "game/info/CWeaponSideBarInfo.hpp"
 #include "msvc6.h"
 
@@ -15,7 +16,7 @@ void CC_CDECL S4R_RefreshDialog2EEnables(void);
 namespace GuiRefreshPanels {
 
 /* 0x00A18140 */
-inline uint8_t &Dialog2EBusyFlag() { return GAME_VAR(uint8_t, 0x00A18140u); }
+inline uint8_t &Dialog2EBusyFlag() { return ::game::InGameDialogState::Instance().dialog2EBusy; }
 
 } /* namespace GuiRefreshPanels */
 

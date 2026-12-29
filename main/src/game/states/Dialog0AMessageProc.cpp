@@ -16,6 +16,7 @@
  *   msg 8 / 9: the tooltip of lParam (the empty text for -1), the plain or the extended one.
  * All other messages return true.
  */
+#include "game/InGameDialogState.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -31,7 +32,7 @@ namespace {
 /* the busy byte of the dialog 0xA row records (0xA18214): set by S4R_RefreshDialog10Rows while it runs */
 uint8_t &Dialog10BusyByte()
 {
-    return GAME_VAR(uint8_t, 0x00A18214u);
+    return ::game::InGameDialogState::Instance().dialog10Busy;
 }
 
 /* the lParam of msg 7 that picks the logic 0x1E6 (the others pick 0x1B6) */

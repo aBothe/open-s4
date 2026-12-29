@@ -8,6 +8,7 @@
  * 0xA0..0xA5 send the command (see OnClick). 8 and 9 the tooltips (plain and ext; the text id of lParam, -1 is the empty text).
  * All other messages return true.
  */
+#include "game/InGameDialogState.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -22,7 +23,7 @@ namespace {
 constexpr int32_t kDialog = 0x30;
 
 /* the mode word of this dialog (0xA17A94; written by the clicks, sent as wParam of the commands; its meaning is not known) */
-int32_t &Mode() { return GAME_VAR(int32_t, 0x00A17A94u); }
+int32_t &Mode() { return ::game::InGameDialogState::Instance().dialog30Mode; }
 /* the control selected when the dialog opens (0x5FFB58, 0x8C at the start; its meaning is not known) */
 const int32_t &SelectedControl() { static const int32_t value = 140; return value; }
 

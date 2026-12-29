@@ -1,6 +1,7 @@
 /* game/GuiRefresh.cpp - GUI refresh functions of the game screens (see GuiRefresh.hpp). Free functions: no class is known as their
    owner. The dialogs are guesses from the controls they change: 0x2B and 0x2F for the number labels, 0x32 for the selection list. The
    current dialog (0x7B774C) is CStateMainMenu::CurrentDialog. The GUI engine is GuiEngine2 (IGuiEngine); texts come from CTextManager. */
+#include "game/InGameDialogState.hpp"
 #include "game/info/CStorageSideBarInfo.hpp"
 #include "game/info/CSpecialistsInfo.hpp"
 #include "game/info/CSettlerStatisticInfo.hpp"
@@ -59,7 +60,7 @@ const int32_t *Dialog30ControlsThird() { return reinterpret_cast<const int32_t *
 /* the 43 (index, flag) byte pairs of the selection list, from 0x794080 (the flag of pair k is at 0x794081 + 2k) */
 const int8_t *SelectionPairs() { return reinterpret_cast<const int8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CStorageSideBarInfo::s_instance) + 0x8u)); }
 /* the control id of each index of the selection list (dword table at 0xA17AA8) */
-const int32_t *SelectionControls() { return reinterpret_cast<const int32_t *>(0x00A17AA8u); }
+const int32_t *SelectionControls() { return ::game::InGameDialogState::Instance().selectionControls; }
 
 } /* namespace */
 
