@@ -21,7 +21,7 @@ public:
        limit of a wrap. The names are guesses from their use. */
     static int32_t &ScrollWait() { static int32_t value; return value; }
     static int32_t &ScrollPhase() { static int32_t value; return value; }
-    static float &ScrollSpeed() { return GAME_VAR(float, 0x00661488u); }
+    static float &ScrollSpeed() { static float value = 20.0f; return value; } /* 0x661488 */
     static int32_t &ScrollDir() { static int32_t value; return value; }
     static int32_t &ScrollY() { static int32_t value; return value; }
     static int32_t &ScrollPhaseLimit() { static int32_t value; return value; }

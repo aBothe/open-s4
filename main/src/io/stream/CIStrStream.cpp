@@ -27,14 +27,14 @@ void SetVtable(void *object, uint32_t vftable)
     *static_cast<uint32_t *>(object) = vftable;
 }
 
-/* S4_Main's vbtable of std::istrstream */
-const uint32_t ISTRSTREAM_VBTABLE = 0x005C91A4u;
+/* the vbtable of std::istrstream (the exe's at 0x5C91A4): no vbptr offset, the virtual base at OFF_VBASE */
+const int32_t ISTRSTREAM_VBTABLE[2] = {0, OFF_VBASE};
 
 }
 
 uint32_t CIStrStream::Construct(const char *text)
 {
-    SetVtable(raw, ISTRSTREAM_VBTABLE);
+    SetVtable(raw, reinterpret_cast<uint32_t>(ISTRSTREAM_VBTABLE));
     msvcp_ios_base_ctor(raw + OFF_VBASE);
     *reinterpret_cast<void **>(raw + OFF_VBASE) = msvcp_basic_ios_vftable;
     msvcp_istream_ctor(raw, raw + OFF_STREAMBUF, false, 0);

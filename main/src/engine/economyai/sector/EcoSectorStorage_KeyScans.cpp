@@ -25,18 +25,6 @@ constexpr int32_t kKindNine = 9;
  * count that EcoSectorStorage::StatusCode compares. Open, not ported here: called by its address. */
 using CountKind2ByKey54Fn = int32_t(CC_THISCALL *)(void *self, int32_t key54);
 
-/* Slot 17 of the evaluator's vtable (VFUNC index 17 = the original offset +0x44), stdcall with the evaluator as its first
- * argument and the record's key30 as the second; the result is eax (signed compares). */
-using EvaluatorSlotSeventeenFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t key30);
-
-/* Slot 39 of the evaluator's vtable (VFUNC index 39 = the original offset +0x9C), stdcall with the evaluator as its first argument
- * and the code as the second; the result is eax. */
-using EvaluatorSlotThirtyNineFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t code);
-
-/* Slot 40 of the evaluator's vtable (VFUNC index 40 = the original offset +0xA0), stdcall with the evaluator, the kind and the out
- * block; the callee writes the block's begin and end. */
-using EvaluatorSlotFortyFn = void(CC_STDCALL *)(void *evaluator, int32_t kind, EcoSectorStorage::EvaluatorPointList *pointList);
-
 } /* namespace */
 
 /* 0x1980CF30 (thiscall, three arguments: the key2C to find, the new key2C, the new key30; ret 0xC): each kind 2 record that is not
@@ -102,9 +90,7 @@ int32_t EcoSectorStorage::CountKind9AboveEvaluatorValue(int32_t key2C, int32_t t
             continue;
         if (record->value38 <= 1 || record->key34 == 1 || threshold == 0)
             continue;
-        void *evaluator = parent->evaluatorObject;
-        const int32_t evaluatorValue = reinterpret_cast<EvaluatorSlotSeventeenFn>(
-            reinterpret_cast<uintptr_t>(VFUNC(evaluator, 17)))(evaluator, record->key30);
+        const int32_t evaluatorValue = static_cast<int32_t>(parent->evaluatorObject->Slot17(record->key30));
         if (evaluatorValue > threshold)
             ++count;
     }
@@ -157,9 +143,7 @@ int32_t EcoSectorStorage::StatusCode()
 {
     constexpr int32_t kStatusCodeA = 0x29;
     constexpr int32_t kStatusCodeB = 0x2A;
-    void *evaluator = parent->evaluatorObject;
-    const int32_t evaluatorValue = reinterpret_cast<EvaluatorSlotThirtyNineFn>(
-        reinterpret_cast<uintptr_t>(VFUNC(evaluator, 39)))(evaluator, kStatusCodeA);
+    const int32_t evaluatorValue = static_cast<int32_t>(parent->evaluatorObject->Slot39(kStatusCodeA));
     if (evaluatorValue > 2)
         return kStatusCodeB;
 
@@ -178,8 +162,7 @@ int32_t EcoSectorStorage::CollectKeyedPairs(int32_t kind, int32_t *pairs)
 {
     EvaluatorPointList pointList{};
     pointList.kindByte = static_cast<uint8_t>(kind);
-    void *evaluator = parent->evaluatorObject;
-    reinterpret_cast<EvaluatorSlotFortyFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 40)))(evaluator, kind, &pointList);
+    parent->evaluatorObject->Slot40(kind, &pointList);
 
     pairs[0] = 0;
     int32_t count = 0;

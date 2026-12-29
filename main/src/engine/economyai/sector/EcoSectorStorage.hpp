@@ -74,10 +74,16 @@ public:
      * whose key30 and key34 are the arguments, or 0. */
     EcoSectorRecord *FindKind9ByKeys30And34(int32_t key30, int32_t key34);
 
+    /* the caller's buffer of CopyKind9Entries: the entries follow a header of 0x0C bytes (not known) */
+    struct OutputBuffer {
+        uint8_t header[0x0C];
+        OutputEntry entries[1];
+    };
+
     /* 0x1980BA00 (thiscall, one argument: the output buffer; ret 4; bool in al): copies the kind 9 records that are not
      * excluded into the buffer, starting at the first free entry, and marks the entry after the last one free. Returns true
      * when at least one record was copied. */
-    bool CopyKind9Entries(OutputEntry *entries);
+    bool CopyKind9Entries(OutputEntry *bufferStart);
 
     /* 0x1980BA80 (thiscall, two arguments: x, then y; ret 8): the first record of kind 9 whose packedPoint44 has the low 16
      * bits equal to x (zero extended, compared with the full argument) and the high 16 bits (arithmetic shift) equal to y,
@@ -334,6 +340,7 @@ static_assert(offsetof(EcoSectorStorage, counter) == 0x10, "EcoSectorStorage::co
 static_assert(offsetof(EcoSectorStorage, parent) == 0x24, "EcoSectorStorage::parent");
 static_assert(offsetof(EcoSectorStorage, parentSecondDword) == 0x28, "EcoSectorStorage::parentSecondDword");
 static_assert(sizeof(EcoSectorStorage::OutputEntry) == 0x2C, "EcoSectorStorage::OutputEntry size");
+static_assert(offsetof(EcoSectorStorage::OutputBuffer, entries) == 0x0C, "EcoSectorStorage::OutputBuffer::entries");
 
 /* hook thunks: the original calling convention and ret N of each entry */
 int32_t CC_THISCALL S4R_EcoSectorStorage_NextRecordId(EcoSectorStorage *self);

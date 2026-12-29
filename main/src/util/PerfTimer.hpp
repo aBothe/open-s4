@@ -21,11 +21,16 @@ namespace util {
 class PerfTimer {
 public:
     /* the milliseconds per tick of the counter (0xA32CC8), set by the frequency setup 0x59AEC0 */
-    static double &MillisecondsPerTick() { return GAME_VAR(double, 0x00A32CC8u); }
+    static inline double s_millisecondsPerTick = 0.0;
+    static double &MillisecondsPerTick() { return s_millisecondsPerTick; }
 
     /* the flag that the frequency setup 0x59AEC0 has run (0xA32CF0) and the counts per second it read (0xA32BC0) */
-    static uint32_t &FrequencyReady() { return GAME_VAR(uint32_t, 0x00A32CF0u); }
-    static int64_t &Frequency() { return GAME_VAR(int64_t, 0x00A32BC0u); }
+    static uint32_t &FrequencyReady() { static uint32_t value{}; return value; }
+    static int64_t &Frequency() { static int64_t value{}; return value; }
+
+    /* the texts of the lap reports (0xA32B80 and 0xA32BC8), written by the inline asm */
+    static inline char s_lapSummaryText[0x40] = {};
+    static inline char s_lapHistoryText[0x100] = {};
 
     /* 0x59AE90 (thiscall, no argument; plain ret): if the frequency is not set yet (the DWORD at 0xA32CF0), it calls the original
      * frequency setup 0x59AEC0; then start and total become 0. Returns this (eax). mark, ring and count are not touched. */
@@ -74,7 +79,7 @@ uint32_t CC_THISCALL S4R_PerfTimer_AddSinceMark(util::PerfTimer *self); /* 0x59B
 void CC_CDECL S4R_PerfTimer_SetupFrequency(); /* 0x59AEC0 */
 double CC_THISCALL S4R_PerfTimer_AverageLapMs(util::PerfTimer *self); /* 0x59B0D0 (x87: st0) */
 util::PerfTimer *CC_THISCALL S4R_PerfTimer_ResetAfterFrequencySetup(util::PerfTimer *self); /* 0x59B030 */
-char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::PerfTimer *self); /* 0x59B110 (naked x87 body; returns the buffer 0xA32B80) */
-char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::PerfTimer *self); /* 0x59B1B0 (naked x87 body; returns the buffer 0xA32BC8) */
+char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::PerfTimer *self); /* 0x59B110 (naked x87 body; returns s_lapSummaryText) */
+char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::PerfTimer *self); /* 0x59B1B0 (naked x87 body; returns s_lapHistoryText) */
 
 #endif

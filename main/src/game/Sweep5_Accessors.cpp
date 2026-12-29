@@ -12,6 +12,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
 #include "game/Sweep5_Accessors.hpp"
+#include "CGuiEventHandler.hpp"
 
 namespace {
 
@@ -23,7 +24,7 @@ const uint32_t &PlayerKindDwordTableAt(uint32_t index) { return game::ai::taskfo
 int32_t &CappedCounter() { static int32_t counter; return counter; } /* 0xA31260 */
 /* the dword that gates the flag of S4R_SetFlagWhenA32A3CNonZero_56DA40 (0xA32A3C), and the flag it sets (0x66197C) */
 const uint32_t &GateDword() { return reinterpret_cast<const uint32_t &>(::resources::CTextManager::Current()); }
-uint32_t &FlagDword() { return GAME_VAR(uint32_t, 0x0066197Cu); }
+int32_t &FlagDword() { return CGuiEventHandler::TooltipShakeCounter(); }
 /* the 16-bit block table (0x7DB3A8) indexed by 21 * (c * 64 + b) + (a >> 4) (the caller's index) */
 const uint16_t &BlockWordTableAt(int32_t index) { return reinterpret_cast<const uint16_t *>(::game::map::MapSector::Table())[index]; }
 

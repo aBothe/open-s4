@@ -14,20 +14,10 @@ namespace engine::economyai {
 
 namespace {
 
-/* slot 4 of the evaluator's vtable (VFUNC index 4 = the original offset +0x10): stdcall, the evaluator and the key2C */
-using EvaluatorStdcallVoidKeyFn = void(CC_STDCALL *)(void *evaluator, int32_t key);
-
-/* the evaluator object of the agent's storage (storage->parent->evaluatorObject) */
-void *EvaluatorOf(EcoSectorStorage *storage)
-{
-    return storage->parent->evaluatorObject;
-}
-
 /* calls slot 4 of the evaluator with the agent's key2C and sets the phase to 3 (the step both slots end with) */
 void StepEvaluatorSlotFour(EcoSectorStorage *storage, uint32_t key2C, int32_t &phase)
 {
-    void *evaluator = EvaluatorOf(storage);
-    reinterpret_cast<EvaluatorStdcallVoidKeyFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 4)))(evaluator, static_cast<int32_t>(key2C));
+    storage->parent->evaluatorObject->Slot4(key2C);
     phase = 3;
 }
 

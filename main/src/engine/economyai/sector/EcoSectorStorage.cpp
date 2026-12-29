@@ -14,6 +14,8 @@
 
 namespace engine::economyai {
 
+using game::ecosector::IAIEcoManager;
+
 namespace {
 
 /* 0x19802C30 (EcoNodeList::Append; thiscall, one argument: the node; ret 4; returns 1): appends the node to the list */
@@ -29,10 +31,6 @@ using KindSixRecordCalleeFn = uint32_t(CC_THISCALL *)(void *record, int32_t firs
 /* 0x19807B00 (thiscall, no arguments; ret 0): the body of the economy object's destructor (empty) */
 using EconomyObjectDestroyFn = void(CC_THISCALL *)(void *economyObject);
 
-/* Slot 13 of the evaluator's vtable (VFUNC index 13 = the original offset +0x34), stdcall with four arguments (the object,
- * the record's key, and two out pointers; the callee cleans the stack, ret 0x10). */
-using EvaluatorSlotFn = void(CC_STDCALL *)(void *evaluator, int32_t key, uint32_t *secondOut, uint32_t *firstOut);
-
 /* 0x1980DB90 (thiscall, one argument: the code; ret 4; returns eax): the limit of a code (the meaning is not known; the
  * name is a guess from its use in CountForCodeWithinLimit) */
 using LimitForCodeFn = int32_t(CC_THISCALL *)(void *self, int32_t code);
@@ -42,10 +40,6 @@ constexpr int32_t kStorageKindZero = 0;
 constexpr int32_t kStorageKindOne = 1;
 constexpr int32_t kStorageKindTwo = 2;
 constexpr int32_t kStorageKindFour = 4;
-
-/* The parent's slot 3 (VFUNC index 3 = the original offset +0x0C), stdcall with the object as its only argument; the result
- * is read in al. */
-using ParentSlotThreeFn = uint8_t(CC_STDCALL *)(void *parent);
 
 /* 0x19807B10 (thiscall on the economy object, nine int32 arguments, ret 0x24; no result) */
 using BuildEconomySlotFn = void(CC_THISCALL *)(void *economyObject, int32_t arg1, int32_t arg2, int32_t arg3, int32_t arg4,
@@ -63,26 +57,12 @@ using VectorEraseRangeFn = void(CC_THISCALL *)(void *vector, int32_t *first, int
 /* 0x19810180 (thiscall on a vector, three arguments: position, count, value pointer; ret 0xC): insert of count copies */
 using VectorInsertFillFn = void(CC_THISCALL *)(void *vector, int32_t *position, uint32_t count, const int32_t *value);
 
-/* 0x19809C00 (thiscall, two arguments: first, second; ret 8; returns the classification) */
 using ObjectConstructFn = void *(CC_THISCALL *)(void *self);            /* 0x198142D0: no arguments, returns self */
 using VoidThisNoArgumentFn = void(CC_THISCALL *)(void *self);         /* 0x198144B0 */
 using ByteThisNoArgumentFn = uint8_t(CC_THISCALL *)(void *self);      /* 0x1980FD10: no arguments, returns a bool in al */
 using ListRemoveRecordFn = void(CC_THISCALL *)(void *list, void *record); /* 0x19802E30 */
+/* 0x19809C00 (thiscall, two arguments: first, second; ret 8; returns the classification) */
 using ClassifyFn = int32_t(CC_THISCALL *)(void *self, int32_t first, int32_t second);
-
-/* The parent's evaluator slots (the slot index is the original offset / 4; the meanings are not known). */
-using EvaluatorSlotThirtyFn = void(CC_STDCALL *)(void *evaluator, int32_t value, int32_t *localOut, int32_t *firstOut); /* +0x78 */
-using EvaluatorSlotThirtyOneFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t value);                                /* +0x7C */
-using EvaluatorSlotTwentyNineThiscallFn = int32_t(CC_THISCALL *)(void *evaluator, int32_t value);                      /* +0x128 */
-using EvaluatorSlotThirtySevenThiscallFn = void(CC_THISCALL *)(void *evaluator, int32_t index, int32_t *firstOut,
-                                                               int32_t *secondOut);                                    /* +0x12C */
-using EvaluatorSlotIntFourFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t result, int32_t first, int32_t second); /* +0xA4, +0xB0 */
-using EvaluatorSlotBoolFourFn = bool(CC_STDCALL *)(void *evaluator, int32_t mode, int32_t second, int32_t first);     /* +0xF0 */
-using EvaluatorSlotBoolThreeFn = bool(CC_STDCALL *)(void *evaluator, int32_t second, int32_t first);                  /* +0xC4 */
-
-/* The evaluator slots of 0x1980BF40 that are not in the aliases above (the slot index is the original offset / 4). */
-using EvaluatorSlotIntThreeFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t first, int32_t second);   /* +0x104 */
-using EvaluatorSlotVoidThreeFn = void(CC_STDCALL *)(void *evaluator, int32_t first, int32_t second, int32_t third); /* +0x74 */
 
 /* 0x19809C00-style distance of the listing: with dx and dy, the Manhattan sum when their signs differ, else the larger
  * absolute value. */
@@ -100,9 +80,6 @@ using ListFindByIndexFn = void *(CC_THISCALL *)(void *list, int32_t index);
 
 /* 0x19803600 (thiscall, one argument: the key; ret 4; returns al): tests the kind 3 record found by FindRecordByKind(3) */
 using KindThreeRecordTestFn = uint8_t(CC_THISCALL *)(void *record, int32_t key);
-
-/* The output buffer of CopyKind9Entries: the first entry starts 0x0C bytes into it (the header is not known). */
-constexpr uintptr_t kOutputEntriesOffset = 0x0C;
 
 /* The kinds the scans compare (the number is the value of EcoSectorRecord::kind). */
 constexpr int32_t kKindTwo = 2;
@@ -245,9 +222,9 @@ EcoSectorRecord *EcoSectorStorage::FindKind9ByKeys30And34(int32_t key30, int32_t
  *   the nonzero keys in front of it). Then each record that is not excluded and has kind 9 is copied into the next entry:
  *   key = key2C, key3C, key40, 0 at +0x0C, packedPoint44 at +0x14, and the key of the following entry is set to 0.
  *   The copy has no bounds check, as in the original. */
-bool EcoSectorStorage::CopyKind9Entries(OutputEntry *entriesBase)
+bool EcoSectorStorage::CopyKind9Entries(OutputEntry *bufferStart)
 {
-    OutputEntry *entries = reinterpret_cast<OutputEntry *>(reinterpret_cast<uint8_t *>(entriesBase) + kOutputEntriesOffset);
+    OutputEntry *entries = reinterpret_cast<OutputBuffer *>(bufferStart)->entries;
 
     uint32_t freeIndex = 0;
     if (entries[0].key != 0) {
@@ -345,9 +322,8 @@ int32_t EcoSectorStorage::CountForCode(int32_t code)
         const int32_t total = first + second + third + fourth;
         return total / 2 + 1;
     }
-    case 7: { /* 0x1980BAF5: bit 4 of the parent's slot 3 result, as 2 or 0 */
-        void *parent = this->parent;
-        const uint8_t parentResult = reinterpret_cast<ParentSlotThreeFn>(reinterpret_cast<uintptr_t>(VFUNC(parent, 3)))(parent);
+    case 7: { /* 0x1980BAF5: bit 4 of the parent's slot 3 (Value) result, as 2 or 0 */
+        const uint8_t parentResult = static_cast<uint8_t>(parent->Value());
         return static_cast<int32_t>(parentResult & 0x10u) >> 3;
     }
     case 11: { /* 0x1980BB61: LimitForCode(12) + LimitForCode(9) + 1 */
@@ -356,8 +332,7 @@ int32_t EcoSectorStorage::CountForCode(int32_t code)
         return first + second + 1;
     }
     case 14: { /* 0x1980BB80: needs bit 4 of the parent's slot 3 result; then by kind */
-        void *parent = this->parent;
-        const uint8_t parentResult = reinterpret_cast<ParentSlotThreeFn>(reinterpret_cast<uintptr_t>(VFUNC(parent, 3)))(parent);
+        const uint8_t parentResult = static_cast<uint8_t>(parent->Value());
         if ((parentResult & 0x10u) == 0)
             return 0;
         if (kind == kStorageKindTwo)
@@ -490,8 +465,8 @@ int32_t EcoSectorStorage::ClassifyAtCell(int32_t firstArgument, int32_t secondAr
 {
     int32_t first = firstArgument;
     int32_t local = 0;
-    void *evaluator = parent->evaluatorObject;
-    reinterpret_cast<EvaluatorSlotThirtyFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 30)))(evaluator, first, &local, &first);
+    IAIEcoManager *const evaluator = parent->evaluatorObject;
+    evaluator->Slot30(first, reinterpret_cast<uint32_t *>(&local), reinterpret_cast<uint32_t *>(&first));
 
     const int32_t localRounded = (local + (local < 0 ? 0xF : 0)) >> 4;
     const int32_t firstRounded = (first + (first < 0 ? 0xF : 0)) >> 4;
@@ -501,11 +476,9 @@ int32_t EcoSectorStorage::ClassifyAtCell(int32_t firstArgument, int32_t secondAr
     if (result == -6 || result == -3 || result == -2)
         return CountMatchingCells(secondArgument, local, first);
     if (result == 0 || result == 16 || result == 32 || result == 80)
-        return reinterpret_cast<EvaluatorSlotIntFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 41)))(
-            evaluator, result, localRounded, firstRounded);
+        return static_cast<int32_t>(evaluator->Slot41(result, localRounded, firstRounded));
     if (result == 96 || result == 112)
-        return reinterpret_cast<EvaluatorSlotIntFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 44)))(
-            evaluator, result, localRounded, firstRounded);
+        return static_cast<int32_t>(evaluator->Slot44(result, localRounded, firstRounded));
     return 0;
 }
 
@@ -515,44 +488,35 @@ int32_t EcoSectorStorage::CountMatchingCells(int32_t firstArgument, int32_t seco
 {
     const int32_t secondRounded = (secondArgument + (secondArgument < 0 ? 0xF : 0)) >> 4;
     const int32_t thirdRounded = (thirdArgument + (thirdArgument < 0 ? 0xF : 0)) >> 4;
-    void *evaluator = parent->evaluatorObject;
-    const int32_t localA = reinterpret_cast<EvaluatorSlotThirtyOneFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 31)))(
-        evaluator, firstArgument);
+    IAIEcoManager *const evaluator = parent->evaluatorObject;
+    const int32_t localA = evaluator->Slot31(firstArgument);
     const int32_t result = reinterpret_cast<ClassifyFn>(0x19809C00u)(
         reinterpret_cast<void *>(static_cast<uintptr_t>(parentSecondDword)), firstArgument, kind);
 
     if (result == -6) {
-        const int32_t n = reinterpret_cast<EvaluatorSlotTwentyNineThiscallFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 74)))(
-            evaluator, 0x14);
+        const int32_t n = evaluator->Slot74(0x14);
         int32_t count = 0;
         for (int32_t index = 0; index < n; ++index) {
             int32_t cellA = 0;
             int32_t cellB = 0;
-            reinterpret_cast<EvaluatorSlotThirtySevenThiscallFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 75)))(
-                evaluator, index, &cellB, &cellA);
-            const bool matched = reinterpret_cast<EvaluatorSlotBoolFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 60)))(
-                evaluator, 5, cellB + secondArgument, cellA + thirdArgument);
+            evaluator->Slot75(index, &cellB, &cellA);
+            const bool matched = evaluator->Slot60(5, cellB + secondArgument, cellA + thirdArgument);
             if (matched)
                 ++count;
         }
         return count;
     }
     if (result <= -4 || result > -2)
-        return reinterpret_cast<EvaluatorSlotIntFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 44)))(
-            evaluator, result, secondRounded, thirdRounded);
+        return static_cast<int32_t>(evaluator->Slot44(result, secondRounded, thirdRounded));
 
     int32_t count = 0;
-    const int32_t n = reinterpret_cast<EvaluatorSlotTwentyNineThiscallFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 74)))(
-        evaluator, localA);
+    const int32_t n = evaluator->Slot74(localA);
     for (int32_t index = 0; index < n; ++index) {
         int32_t cellA = 0;
         int32_t cellB = 0;
-        reinterpret_cast<EvaluatorSlotThirtySevenThiscallFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 75)))(
-            evaluator, index, &cellB, &cellA);
-        const bool matched = reinterpret_cast<EvaluatorSlotBoolFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 60)))(
-            evaluator, 2, cellB + secondArgument, cellA + thirdArgument);
-        if (matched && reinterpret_cast<EvaluatorSlotBoolThreeFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 49)))(
-                           evaluator, cellB + secondArgument, cellA + thirdArgument))
+        evaluator->Slot75(index, &cellB, &cellA);
+        const bool matched = evaluator->Slot60(2, cellB + secondArgument, cellA + thirdArgument);
+        if (matched && evaluator->Slot49(cellB + secondArgument, cellA + thirdArgument))
             ++count;
     }
     return count;
@@ -564,12 +528,11 @@ bool EcoSectorStorage::UpdateBestCell(int32_t firstArgument, int32_t secondArgum
 {
     (void)unusedThird;
     (void)unusedFourth;
-    void *evaluator = parent->evaluatorObject;
+    IAIEcoManager *const evaluator = parent->evaluatorObject;
 
     uint32_t secondOutUnsigned13 = 0;
-    uint32_t firstOutUnsigned13 = 0;
-    reinterpret_cast<EvaluatorSlotFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 13)))(evaluator, firstArgument, &secondOutUnsigned13,
-                                                                                        &firstOutUnsigned13);
+    int32_t firstOutUnsigned13 = 0;
+    evaluator->Slot13(firstArgument, &secondOutUnsigned13, &firstOutUnsigned13);
     const int32_t secondOut13 = static_cast<int32_t>(secondOutUnsigned13);
     const int32_t firstOut13 = static_cast<int32_t>(firstOutUnsigned13);
     /* the packed point P of the listing: high 16 bits firstOut13, low 16 bits secondOut13 (added, not or-ed) */
@@ -579,8 +542,7 @@ bool EcoSectorStorage::UpdateBestCell(int32_t firstArgument, int32_t secondArgum
     const int32_t best0 = ClassifyAtCell(firstArgument, secondArgument);
     int32_t localOut30 = 0;
     int32_t firstOut30 = 0;
-    reinterpret_cast<EvaluatorSlotThirtyFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 30)))(evaluator, firstArgument, &localOut30,
-                                                                                            &firstOut30);
+    evaluator->Slot30(firstArgument, reinterpret_cast<uint32_t *>(&localOut30), reinterpret_cast<uint32_t *>(&firstOut30));
 
     bool keptAny = false;
     int32_t cellX = 0;
@@ -600,22 +562,21 @@ bool EcoSectorStorage::UpdateBestCell(int32_t firstArgument, int32_t secondArgum
             const int32_t centreY = y * 16 + 8;
             switch (rangeKind) {
             case -6:
-                value = reinterpret_cast<EvaluatorSlotIntFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 61)))(evaluator, 2, x, y);
+                value = static_cast<int32_t>(evaluator->Slot61(2, x, y));
                 break;
             case -3:
-                value = reinterpret_cast<EvaluatorSlotIntFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 61)))(evaluator, 5, x, y);
+                value = static_cast<int32_t>(evaluator->Slot61(5, x, y));
                 break;
             case -2:
-                value = reinterpret_cast<EvaluatorSlotIntFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 61)))(evaluator, 6, x, y);
+                value = static_cast<int32_t>(evaluator->Slot61(6, x, y));
                 break;
             case -1:
                 if (secondArgument == 5) {
-                    if (reinterpret_cast<EvaluatorSlotBoolThreeFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 58)))(evaluator, x, y))
+                    if (evaluator->Slot58(x, y))
                         value = 500;
-                    if (reinterpret_cast<EvaluatorSlotBoolThreeFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 57)))(evaluator, x, y))
+                    if (evaluator->Slot57(x, y))
                         value = 1000;
-                    const int32_t point = reinterpret_cast<EvaluatorSlotIntThreeFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 65)))(
-                        evaluator, x, y);
+                    const int32_t point = static_cast<int32_t>(evaluator->Slot65(x, y));
                     const int32_t dx = (packedPoint & 0xFFFF) - (point & 0xFFFF);
                     const int32_t dy = (packedPoint >> 16) - (point >> 16);
                     value -= PackedPointDistance(dx, dy);
@@ -623,17 +584,17 @@ bool EcoSectorStorage::UpdateBestCell(int32_t firstArgument, int32_t secondArgum
                 break;
             case 0:
                 if ((ForwardToKind6Record(x, y) & 0xFFu) != 0 ||
-                    reinterpret_cast<EvaluatorSlotBoolThreeFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 57)))(evaluator, x, y))
-                    value = reinterpret_cast<EvaluatorSlotIntFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 41)))(evaluator, rangeKind, x, y);
+                    evaluator->Slot57(x, y))
+                    value = static_cast<int32_t>(evaluator->Slot41(rangeKind, x, y));
                 break;
             case 16:
             case 32:
             case 80:
-                value = reinterpret_cast<EvaluatorSlotIntFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 41)))(evaluator, rangeKind, x, y);
+                value = static_cast<int32_t>(evaluator->Slot41(rangeKind, x, y));
                 break;
             case 96:
             case 112:
-                value = reinterpret_cast<EvaluatorSlotIntFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 44)))(evaluator, rangeKind, x, y);
+                value = static_cast<int32_t>(evaluator->Slot44(rangeKind, x, y));
                 break;
             default:
                 break;
@@ -644,8 +605,7 @@ bool EcoSectorStorage::UpdateBestCell(int32_t firstArgument, int32_t secondArgum
                 cellX = centreX;
                 cellY = centreY;
                 if (secondArgument == 5) {
-                    const int32_t point = reinterpret_cast<EvaluatorSlotIntThreeFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 65)))(
-                        evaluator, x, y);
+                    const int32_t point = static_cast<int32_t>(evaluator->Slot65(x, y));
                     cellX = point & 0xFFFF;
                     cellY = point >> 16;
                 }
@@ -655,8 +615,7 @@ bool EcoSectorStorage::UpdateBestCell(int32_t firstArgument, int32_t secondArgum
     }
 
     if (keptAny)
-        reinterpret_cast<EvaluatorSlotVoidThreeFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 29)))(evaluator, firstArgument, cellX,
-                                                                                                    cellY);
+        evaluator->Slot29(firstArgument, cellX, cellY);
     return keptAny;
 }
 
@@ -739,16 +698,14 @@ bool EcoSectorStorage::ScanRecordsFromCursor()
             break;
         }
 
-        int32_t &continueScanFlag = *reinterpret_cast<int32_t *>(record->continueScanFlag);
-        continueScanFlag = 0;
+        record->continueScanFlag = 0;
         if (record->subKind == 1) {
-            if (reinterpret_cast<ByteThisNoArgumentFn>(VFUNC(record, 4))(record) != 0 &&
-                reinterpret_cast<ByteThisNoArgumentFn>(VFUNC(record, 5))(record) != 0)
+            if (record->Slots().Slot4() != 0 && record->Slots().Slot5() != 0)
                 record->subKind = 2;
         }
         if (record->subKind == 2) {
-            if (reinterpret_cast<ByteThisNoArgumentFn>(VFUNC(record, 2))(record) == 1)
-                reinterpret_cast<VoidThisNoArgumentFn>(VFUNC(record, 3))(record);
+            if (record->Slots().Slot2() == 1)
+                record->Slots().Slot3();
         }
 
         if (record->subKind == EcoSectorRecord::kExcludedSubKind) {
@@ -760,7 +717,7 @@ bool EcoSectorStorage::ScanRecordsFromCursor()
 
         ++recordCursor;
         result = true;
-        if (continueScanFlag != 1)
+        if (record->continueScanFlag != 1)
             break;
         result = false;
         ++iteration;
@@ -805,14 +762,12 @@ bool EcoSectorStorage::FindBestCellInWindow(int32_t firstArgument, int32_t secon
     (void)unusedThird;
     (void)unusedFourth;
     (void)unusedFifth;
-    void *evaluator = parent->evaluatorObject;
+    IAIEcoManager *const evaluator = parent->evaluatorObject;
 
-    const int32_t step0 = reinterpret_cast<EvaluatorSlotThirtyOneFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 31)))(
-        evaluator, secondArgument);
+    const int32_t step0 = evaluator->Slot31(secondArgument);
     uint32_t secondOutUnsigned13 = 0;
-    uint32_t firstOutUnsigned13 = 0;
-    reinterpret_cast<EvaluatorSlotFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 13)))(evaluator, firstArgument, &secondOutUnsigned13,
-                                                                                        &firstOutUnsigned13);
+    int32_t firstOutUnsigned13 = 0;
+    evaluator->Slot13(firstArgument, &secondOutUnsigned13, &firstOutUnsigned13);
     const int32_t centreSecond = static_cast<int32_t>(secondOutUnsigned13);
     const int32_t centreFirst = static_cast<int32_t>(firstOutUnsigned13);
     const int32_t r = reinterpret_cast<ClassifyFn>(0x19809C00u)(
@@ -820,10 +775,8 @@ bool EcoSectorStorage::FindBestCellInWindow(int32_t firstArgument, int32_t secon
 
     int32_t localOut30 = 0;
     int32_t firstOut30 = 0;
-    reinterpret_cast<EvaluatorSlotThirtyFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 30)))(evaluator, firstArgument, &localOut30,
-                                                                                            &firstOut30);
-    int32_t best = reinterpret_cast<EvaluatorSlotIntFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 27)))(
-        evaluator, secondArgument, localOut30, firstOut30);
+    evaluator->Slot30(firstArgument, reinterpret_cast<uint32_t *>(&localOut30), reinterpret_cast<uint32_t *>(&firstOut30));
+    int32_t best = static_cast<int32_t>(evaluator->Slot27(secondArgument, localOut30, firstOut30));
 
     bool keptAny = false;
     int32_t cellX = 0;
@@ -844,8 +797,7 @@ bool EcoSectorStorage::FindBestCellInWindow(int32_t firstArgument, int32_t secon
     for (int32_t x = centreSecond - 16; x <= centreSecond + 16; x += step) {
         for (int32_t y = centreFirst - 16; y <= centreFirst + 16; y += step) {
             if (r == -6 || r == -3 || r == -2)
-                score = reinterpret_cast<EvaluatorSlotIntFourFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 27)))(
-                    evaluator, secondArgument, x, y);
+                score = static_cast<int32_t>(evaluator->Slot27(secondArgument, x, y));
             if (score > best) {
                 best = score;
                 cellX = x;
@@ -856,8 +808,7 @@ bool EcoSectorStorage::FindBestCellInWindow(int32_t firstArgument, int32_t secon
     }
 
     if (keptAny)
-        reinterpret_cast<EvaluatorSlotVoidThreeFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 29)))(evaluator, firstArgument, cellX,
-                                                                                                    cellY);
+        evaluator->Slot29(firstArgument, cellX, cellY);
     return keptAny;
 }
 
@@ -939,19 +890,16 @@ void EcoSectorStorage::ReleaseOwnedObjects()
  *   call (the original loads [parent + 0x18] each time). The result is always true (bl = 1 in the listing). */
 bool EcoSectorStorage::EvaluateRecords()
 {
-    uint32_t outputs[2] = {0, 0};
+    uint32_t unusedX = 0;
+    int32_t unusedY = 0;
     EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
     while (record != nullptr) {
         if (record->subKind != EcoSectorRecord::kExcludedSubKind) {
             if (record->kind == kKindTwo && record->key30 != 1) {
-                void *evaluator = parent->evaluatorObject;
-                reinterpret_cast<EvaluatorSlotFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 13)))(
-                    evaluator, record->key2C, &outputs[1], &outputs[0]);
+                parent->evaluatorObject->Slot13(record->key2C, &unusedX, &unusedY);
             }
             if (record->kind == kKindNine && record->key34 != 1) {
-                void *evaluator = parent->evaluatorObject;
-                reinterpret_cast<EvaluatorSlotFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 13)))(
-                    evaluator, record->key30, &outputs[1], &outputs[0]);
+                parent->evaluatorObject->Slot13(record->key30, &unusedX, &unusedY);
             }
         }
         record = reinterpret_cast<EcoSectorRecord *>(record->listNode.next);

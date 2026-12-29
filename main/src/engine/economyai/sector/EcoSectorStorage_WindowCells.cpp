@@ -2,7 +2,7 @@
  * EcoSectorStorage_WindowCells.cpp - EcoSectorStorage::CollectWindowCellsAroundKind6Points (0x1980EFE0, EconomyAI.dll), the
  * window scan around the packed points of the kind 6 record. Name is a guess from the listing. The listing's callees are
  * called as follows: FindRecordByKind, EcoAllocatedRecord::Construct and EcoRateRecord::Construct are rebuilt members and
- * are called directly; the evaluator's slots are virtual calls through VFUNC (stdcall, the object first); 0x19813EF0,
+ * are called directly; the evaluator's slots are the IAIEcoManager's virtuals; 0x19813EF0,
  * 0x19813FF0, 0x19810110, 0x19805180, 0x19808F00 and 0x19808F30 are open and called by address; EconomyNew and
  * EconomyDelete are the DLL's operator new and delete. The vector's push_back is inlined here (the listing has no call to
  * an insert helper for it).
@@ -50,16 +50,6 @@ using CopyDwordRangeFn = int32_t *(CC_STDCALL *)(int32_t *first, int32_t *last, 
 
 /* 0x19808F30 (stdcall, three arguments: out, count, source; ret 0xC): writes count copies of the dword at source to out. */
 using FillDwordsFn = void(CC_STDCALL *)(int32_t *out, int32_t count, const int32_t *source);
-
-/* Slot 49 of the evaluator (VFUNC index 49 = offset 0xC4), stdcall with the object first: the cell is excluded when the
- * result is not 0. The two offsets are cell * 16 + 8 (the listing passes them so). */
-using EvaluatorExcludesCellFn = uint8_t(CC_STDCALL *)(void *evaluator, int32_t xOffset, int32_t yOffset);
-
-/* Slot 59 of the evaluator (VFUNC index 59 = offset 0xEC), stdcall with four arguments: object, code, x, y; returns eax. */
-using EvaluatorCodeValueFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t code, int32_t x, int32_t y);
-
-/* Slot 57 of the evaluator (VFUNC index 57 = offset 0xE4), stdcall: object, x, y; the result is read in al. */
-using EvaluatorCellByteFn = uint8_t(CC_STDCALL *)(void *evaluator, int32_t x, int32_t y);
 
 /* The inlined push_back of the listing (0x1980F204..0x1980F35A). With free room the cell is written at end and end moves on.
  * Otherwise the vector is rebuilt: its size is S (0x19810110), the new capacity is S + max(S, 1) dwords, the old elements
@@ -136,31 +126,15 @@ int32_t EcoSectorStorage::CollectWindowCellsAroundKind6Points(int32_t unusedFirs
         uint32_t rateSum = 0;
         for (int32_t cellX = pointX - kWindowHalfSize; cellX < pointX + kWindowHalfSize; ++cellX) {
             for (int32_t cellY = pointY - kWindowHalfSize; cellY < pointY + kWindowHalfSize; ++cellY) {
-                void *evaluator = parent->evaluatorObject;
-                const uint8_t excluded = reinterpret_cast<EvaluatorExcludesCellFn>(
-                    reinterpret_cast<uintptr_t>(VFUNC(evaluator, 49)))(evaluator, cellX * 16 + 8, cellY * 16 + 8);
-                if (excluded != 0)
+                if (parent->evaluatorObject->Slot49(cellX * 16 + 8, cellY * 16 + 8))
                     continue;
 
-                evaluator = parent->evaluatorObject;
-                rateSum += static_cast<uint32_t>(reinterpret_cast<EvaluatorCodeValueFn>(
-                    reinterpret_cast<uintptr_t>(VFUNC(evaluator, 59)))(evaluator, 0x10, cellX, cellY));
-                evaluator = parent->evaluatorObject;
-                rateSum += static_cast<uint32_t>(reinterpret_cast<EvaluatorCodeValueFn>(
-                    reinterpret_cast<uintptr_t>(VFUNC(evaluator, 59)))(evaluator, 0x30, cellX, cellY));
-                evaluator = parent->evaluatorObject;
-                rateSum += static_cast<uint32_t>(reinterpret_cast<EvaluatorCodeValueFn>(
-                    reinterpret_cast<uintptr_t>(VFUNC(evaluator, 59)))(evaluator, 0x20, cellX, cellY));
-                evaluator = parent->evaluatorObject;
-                const uint32_t cellByte = reinterpret_cast<EvaluatorCellByteFn>(
-                    reinterpret_cast<uintptr_t>(VFUNC(evaluator, 57)))(evaluator, cellX, cellY);
-                rateSum += 20u * (cellByte & 0xFFu);
-                evaluator = parent->evaluatorObject;
-                rateSum += static_cast<uint32_t>(reinterpret_cast<EvaluatorCodeValueFn>(
-                    reinterpret_cast<uintptr_t>(VFUNC(evaluator, 59)))(evaluator, 0x60, cellX, cellY));
-                evaluator = parent->evaluatorObject;
-                rateSum += static_cast<uint32_t>(reinterpret_cast<EvaluatorCodeValueFn>(
-                    reinterpret_cast<uintptr_t>(VFUNC(evaluator, 59)))(evaluator, 0x50, cellX, cellY));
+                rateSum += parent->evaluatorObject->Slot59(0x10, cellX, cellY);
+                rateSum += parent->evaluatorObject->Slot59(0x30, cellX, cellY);
+                rateSum += parent->evaluatorObject->Slot59(0x20, cellX, cellY);
+                rateSum += 20u * static_cast<uint32_t>(parent->evaluatorObject->Slot57(cellX, cellY));
+                rateSum += parent->evaluatorObject->Slot59(0x60, cellX, cellY);
+                rateSum += parent->evaluatorObject->Slot59(0x50, cellX, cellY);
 
                 EcoRateRecord *rateRecord = nullptr;
                 void *rateRecordBlock = EconomyNew(kRateBlockSize);
@@ -180,8 +154,7 @@ int32_t EcoSectorStorage::CollectWindowCellsAroundKind6Points(int32_t unusedFirs
     }
 
     if (rateList != nullptr)
-        reinterpret_cast<EcoAllocatedRecord *(CC_THISCALL *)(void *, uint32_t)>(
-            reinterpret_cast<uintptr_t>(VFUNC(rateList, 0)))(rateList, 1u);
+        rateList->DeletingDestructor(1u);
 
     if (cells->begin == nullptr)
         return 0;

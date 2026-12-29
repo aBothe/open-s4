@@ -14,7 +14,7 @@ class CStateAOSplash final : public CGameState {
 public:
     static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */
     static DWORD &LastRender() { static DWORD value{}; return value; }
-    static uint8_t &EscFlag() { return GAME_VAR(uint8_t, 0x00A0A530u); } /* cleared by Esc (its use is not known) */
+    static uint8_t &EscFlag() { static uint8_t value{}; return value; } /* 0xA0A530: cleared by Esc (its use is not known) */
 
     explicit CStateAOSplash(int param);               /* 0x4c0700 */
     ~CStateAOSplash() override;                       /* 0x4c07a0 (deleting: 0x4c0780) */

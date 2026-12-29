@@ -240,7 +240,7 @@ CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(CHJBMgr *self)
     return self;
 }
 
-/* 0x44E3C0 (cdecl, no arguments; ret 0; returns eax): the static initializer of the CHJBMgr object (0x72C408). The original sets
+/* 0x44E3C0 (cdecl, no arguments; ret 0; returns eax): the static initializer of the CHJBMgr object. The original sets
    ecx to the object and jumps to the constructor 0x44E0D0, so the constructor's result (this) is the result. */
 CHJBMgr *CC_CDECL S4R_CHJBMgr_StaticInit()
 {

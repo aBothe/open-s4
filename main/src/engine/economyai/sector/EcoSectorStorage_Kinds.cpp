@@ -1,7 +1,7 @@
 /*
  * EcoSectorStorage_Kinds.cpp - two members of EcoSectorStorage in EconomyAI.dll: ScoreRecordsForCode (0x1980EDF0) and
- * UpdateKindSevenNodes (0x1980F860). Each body follows its listing branch by branch. The evaluator's slots are called through
- * its vtable (VFUNC index = the original offset / 4). Callees outside the ported code are called by address through the
+ * UpdateKindSevenNodes (0x1980F860). Each body follows its listing branch by branch. The evaluator is the exe's eco manager
+ * (IAIEcoManager). Callees outside the ported code are called by address through the
  * aliases below.
  */
 #include "msvc6.h"
@@ -15,19 +15,12 @@
 
 namespace engine::economyai {
 
+using game::ecosector::IAIEcoManager;
+
 namespace {
 
 /* 0x19807710 (thiscall on a kind 5 record, two arguments: first, second; ret 8; bool in al; meaning not known) */
 using RecordTestFn = bool(CC_THISCALL *)(void *record, int32_t first, int32_t second);
-
-/* Evaluator slots 58 (+0xE8) and 56 (+0xE0): stdcall, three arguments (the object, first, second), bool in al */
-using EvaluatorSlotBoolFn = bool(CC_STDCALL *)(void *evaluator, int32_t first, int32_t second);
-
-/* Evaluator slot 61 (+0xF4): stdcall, four arguments (the object, result, first, second), returns eax */
-using EvaluatorSlotIntFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t result, int32_t first, int32_t second);
-
-/* Evaluator slot 13 (+0x34): stdcall, four arguments (the object, value, secondOut, firstOut); the callee writes both outs */
-using EvaluatorSlotOutFn = void(CC_STDCALL *)(void *evaluator, int32_t value, int32_t *secondOut, int32_t *firstOut);
 
 constexpr int32_t kRecordKindFive = 5;
 constexpr int32_t kRecordKindSix = 6;
@@ -111,20 +104,16 @@ int32_t EcoSectorStorage::ScoreRecordsForCode(int32_t code, int32_t first, int32
 {
     int32_t score = 0;
     if (code < 5 || (code > 6 && code != kCodeExcludedFromScore)) {
-        void *evaluator = parent->evaluatorObject;
-        const bool slotFiftyEight = reinterpret_cast<EvaluatorSlotBoolFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 58)))(
-            evaluator, first, second);
-        const bool slotFiftySix = reinterpret_cast<EvaluatorSlotBoolFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 56)))(
-            evaluator, first, second);
+        IAIEcoManager *const evaluator = parent->evaluatorObject;
+        const bool slotFiftyEight = evaluator->Slot58(first, second);
+        const bool slotFiftySix = evaluator->Slot56(first, second);
         if (slotFiftyEight || slotFiftySix)
             score = 2;
         if ((ForwardToKind6Record(first, second) & 0xFFu) != 0)
             score += 10;
     }
 
-    void *evaluator = parent->evaluatorObject;
-    if (reinterpret_cast<EvaluatorSlotIntFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 61)))(evaluator, kEvaluatorSlotPlusTwo,
-                                                                                               first, second) > 0)
+    if (static_cast<int32_t>(parent->evaluatorObject->Slot61(kEvaluatorSlotPlusTwo, first, second)) > 0)
         score += 30;
 
     EcoSectorRecord *record = reinterpret_cast<EcoSectorRecord *>(records->head);
@@ -147,11 +136,9 @@ int32_t EcoSectorStorage::ScoreRecordsForCode(int32_t code, int32_t first, int32
  * The name is a guess from these steps. */
 void EcoSectorStorage::UpdateKindSevenNodes(int32_t value)
 {
-    void *evaluator = parent->evaluatorObject;
-    int32_t secondOut = 0;
+    uint32_t secondOut = 0;
     int32_t firstOut = 0;
-    reinterpret_cast<EvaluatorSlotOutFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 13)))(evaluator, value, &secondOut,
-                                                                                           &firstOut);
+    parent->evaluatorObject->Slot13(value, &secondOut, &firstOut);
 
     for (int32_t index = 0; index < records->count; ++index) {
         EcoNode *node = reinterpret_cast<EcoNode *>(records->FindByIndex(index));

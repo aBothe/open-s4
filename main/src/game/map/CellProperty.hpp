@@ -13,9 +13,9 @@ namespace game::map {
 class CellProperty {
 public:
     /* 0x00A325A4: the game mode the cell getters read; the row lookup (LookupRowByTag) also uses it as its row counter */
-    static int32_t &InGameMode() { return GAME_VAR(int32_t, 0x00A325A4u); }
+    static int32_t &InGameMode() { static int32_t value{}; return value; }
     /* 0x006654F8: the table index of the row the last lookup found (-1 after a lookup that found none) */
-    static int32_t &LastRowIndex() { return GAME_VAR(int32_t, 0x006654F8u); }
+    static int32_t &LastRowIndex() { static int32_t value = -1; return value; }
     /* 0x580C70 (stdcall; ret 8; table tag 0x4B "Flag: Deco Object"): bit 6 of the cell flags */
     static uint32_t FlagDecoObject(int32_t x, int32_t y);
     /* 0x580CA0 (stdcall; ret 8; tag 0x68 "Flag: Dig"): bit 4 of the cell flags */

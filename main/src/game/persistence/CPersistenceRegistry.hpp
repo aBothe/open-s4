@@ -38,7 +38,8 @@ inline PersistenceRegistryNode *PersistenceRegistryNil()
 /* the id handed out to a class registered with id 0: post-increment (a guess from 0x408770; the global has no RTTI name) */
 inline uint32_t &NextFreeClassId()
 {
-    return *reinterpret_cast<uint32_t *>(0x006267B4u);
+    static uint32_t id = 1; /* 0x006267B4 */
+    return id;
 }
 
 /* 1 once RegisterClasses has run (0x6829FE) */

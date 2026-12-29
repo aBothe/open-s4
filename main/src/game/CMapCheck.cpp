@@ -16,8 +16,9 @@ inline uint32_t SeedKeyWordB1() { return 0x2156DDABu; }
 inline uint32_t SeedKeyWordB2() { return 0x0005D240u; }
 /* the text "ao_settle1" that record 1 gets */
 inline const char *SeedTextAoSettle1() { return "ao_settle1"; }
-/* the table of 16-byte records at 0x65D520 (record 2 is the zeroed end) */
-inline game::CMapCheck::Record *TableRecords() { return reinterpret_cast<game::CMapCheck::Record *>(0x0065D520u); }
+/* the table of 16-byte records (0x65D520; record 2 is the zeroed end). Record 0's text is the exe's initial one. */
+game::CMapCheck::Record s_records[3] = {{"4 isles", 0, 0, 0}, {nullptr, 0, 0, 0}, {nullptr, 0, 0, 0}};
+inline game::CMapCheck::Record *TableRecords() { return s_records; }
 
 } /* namespace */
 

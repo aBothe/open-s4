@@ -212,7 +212,8 @@ def translate(instructions):
 
 # the once-guard bytes of the destructors that a moved object owns (the byte is a variable now, not an exe address)
 GUARDS = {
-    0x7793E8: "reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags())",
+    0x7793E8 + i: "reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags(%d))" % i
+    for i in range(5)
 }
 
 

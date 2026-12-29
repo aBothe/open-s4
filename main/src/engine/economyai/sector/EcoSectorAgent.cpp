@@ -19,6 +19,8 @@
 
 namespace engine::economyai {
 
+using game::ecosector::IAIEcoManager;
+
 namespace {
 
 /* ---- callee aliases (the original address is in each comment) ---- */
@@ -46,15 +48,6 @@ using EconomyObjectQueryFn = int32_t(CC_THISCALL *)(void *economyObject, int32_t
 
 /* 0x1980DB90 (LimitForCode: thiscall on the storage, one argument, the code; ret 4; returns eax). */
 using StorageLimitForCodeFn = int32_t(CC_THISCALL *)(void *storage, int32_t code);
-
-/* Evaluator slots (VFUNC index = original offset / 4). The stdcall ones take the evaluator object as their first argument. */
-using EvaluatorStdcallIntTwoFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t value, int32_t second);      /* slot 14 */
-using EvaluatorStdcallBoolOneFn = bool(CC_STDCALL *)(void *evaluator, int32_t key);                       /* slot 21 */
-using EvaluatorStdcallVoidOneFn = void(CC_STDCALL *)(void *evaluator, int32_t key);                       /* slot 69 */
-using EvaluatorStdcallVoidThreeFn = void(CC_STDCALL *)(void *evaluator, int32_t key, int32_t first, int32_t second); /* 68 */
-using EvaluatorStdcallVoidWithAddressFn = void(CC_STDCALL *)(void *evaluator, int32_t key, int32_t address); /* slot 63, ret 0xC */
-using EvaluatorStdcallIntWithPointerFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t state, void *header); /* 47 */
-using EvaluatorThiscallBoolOneFn = bool(CC_THISCALL *)(void *evaluator, int32_t key);                     /* 76 */
 
 /* PackedPointDistance (the same as EcoSectorStorage.cpp, which keeps its copy in an anonymous namespace). */
 int32_t PackedPointDistance(int32_t dx, int32_t dy)
@@ -91,7 +84,7 @@ bool VectorIsNonEmpty(const EcoSectorAgent::Entry *begin, const EcoSectorAgent::
 }
 
 /* The evaluator object of the agent's storage (storage->parent->evaluatorObject). */
-void *EvaluatorOf(EcoSectorStorage *storage)
+IAIEcoManager *EvaluatorOf(EcoSectorStorage *storage)
 {
     return storage->parent->evaluatorObject;
 }
@@ -138,7 +131,7 @@ void AddEstimatesOfVector(EcoSectorAgent *agent, EcoSectorStorage *storage, EcoS
 bool EcoSectorAgent::UpdateEntries()
 {
     EcoSectorRecord *kindSixRecord = storage->FindRecordByKind(6);
-    void *evaluator = EvaluatorOf(storage);
+    IAIEcoManager *const evaluator = EvaluatorOf(storage);
 
     /* The listing's first test: when vector A or B has entries, the estimate section runs. */
     const bool aNonEmpty = VectorIsNonEmpty(vectorABegin44, vectorAEnd48);
@@ -174,13 +167,11 @@ bool EcoSectorAgent::UpdateEntries()
         if (pushPath) {
             flag70 = 1;
             /* the listing pushes ecx (= this + 0x40) before the key, so slot 63 takes three stack arguments (ret 0xC) */
-            reinterpret_cast<EvaluatorStdcallVoidWithAddressFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 63)))(
-                evaluator, pushValue, AddressAsWord(&resultAt40));
+            evaluator->Slot63(pushValue, &resultAt40);
             return false;
         }
         flag70 = 0;
-        const int32_t result = reinterpret_cast<EvaluatorStdcallIntWithPointerFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 47)))(
-            evaluator, state58, &modeAt30);
+        const int32_t result = static_cast<int32_t>(evaluator->Slot47(state58, &modeAt30));
         if (result == 0)
             phase14 = 3;
         return false;
@@ -211,12 +202,12 @@ bool EcoSectorAgent::UpdateEntries()
 bool EcoSectorAgent::ChooseAction()
 {
     EcoSectorRecord *kindThreeRecord = storage->FindRecordByKind(3);
-    void *evaluator = EvaluatorOf(storage);
+    IAIEcoManager *const evaluator = EvaluatorOf(storage);
     int32_t local18 = 0;
     int32_t local14 = 0;
 
     if (modeAt30 != 1) {
-        if (!reinterpret_cast<EvaluatorThiscallBoolOneFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 76)))(evaluator, key2C)) {
+        if (!evaluator->Slot76(key2C)) {
             phase14 = 3;
             return false;
         }
@@ -230,13 +221,11 @@ bool EcoSectorAgent::ChooseAction()
             keepRunning = true;
         else if (modeAt30 == 1)
             keepRunning = true;
-        else if (reinterpret_cast<EvaluatorStdcallBoolOneFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 21)))(evaluator, key2C))
+        else if (static_cast<uint8_t>(evaluator->Slot21(key2C)) != 0)
             keepRunning = true;
-        else if (reinterpret_cast<EvaluatorStdcallIntTwoFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 14)))(
-                     evaluator, kindThreeRecord->key5C, 10) <= 3)
+        else if (static_cast<int32_t>(evaluator->Slot14(kindThreeRecord->key5C, 10)) <= 3)
             keepRunning = true;
-        else if (reinterpret_cast<EvaluatorStdcallIntTwoFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 14)))(
-                     evaluator, kindThreeRecord->key5C, 20) <= 3)
+        else if (static_cast<int32_t>(evaluator->Slot14(kindThreeRecord->key5C, 20)) <= 3)
             keepRunning = true;
         if (!keepRunning) {
             flag65 = 0;
@@ -292,14 +281,14 @@ bool EcoSectorAgent::ChooseAction()
         const int32_t count = storage->CountMatchingCells(1, local18, local14);
         if (count > ProductionRecordOf(storage, state).unknown10 && flag59() == 0) {
             flag59() = 1;
-            reinterpret_cast<EvaluatorStdcallVoidOneFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 69)))(evaluator, key);
+            evaluator->Slot69(key);
         }
         if (count >= ProductionRecordOf(storage, state).unknown0C)
             return false;
         if (flag59() == 0)
             return false;
         flag59() = 0;
-        reinterpret_cast<EvaluatorStdcallVoidOneFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 69)))(evaluator, key);
+        evaluator->Slot69(key);
         return false;
     }
     case 2: { /* states 4, 5 and 6 */
@@ -352,7 +341,7 @@ bool EcoSectorAgent::ChooseAction()
             return false;
         if (flag59() != 0)
             return false;
-        reinterpret_cast<EvaluatorStdcallVoidThreeFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 68)))(evaluator, key, 0x1D, 2);
+        evaluator->Slot68(key, 0x1D, 2);
         flag59() = 1;
         return false;
     }

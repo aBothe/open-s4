@@ -94,7 +94,7 @@ public:
     /* 0x56D9A0 (cdecl, no arguments; ret 0): moves the tooltip dialog 0x39 by 10 pixels up/left or down/right in turn */
     static void ShakeTooltip();
     /* the tooltip shake's countdown (0x66197C): ShakeTooltip counts it down and restarts it at 3 */
-    static int32_t &TooltipShakeCounter() { return GAME_VAR(int32_t, 0x0066197Cu); }
+    static int32_t &TooltipShakeCounter() { static int32_t value = 3; return value; }
     /* the tooltip shake's direction flag at 0xA30E2E (name is a guess from the use: toggled by ShakeTooltip) */
     static uint8_t &TooltipShakeFlag() { return ::game::InGameDialogState::Instance().tooltipShake; }
     /* the bar blink's image flag at 0xA18276 (name is a guess from the use: toggled by the bar blink) */

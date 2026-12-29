@@ -18,8 +18,9 @@ namespace util {
 /* the milliseconds per tick of util::PerfTimer (0xA32CC8, set by the frequency setup) and the threshold 1000.0 (0x604F88) */
 
 #define PROFILE_TICK_THRESHOLD  1000.0 /* 0x00604F88 */
-/* the report buffer, 0x20 bytes at 0xA32CD0 (static, read by the callers as the text) */
-#define PROFILE_REPORT_BUFFER   (reinterpret_cast<char *>(static_cast<uintptr_t>(0x00A32CD0u)))
+/* the report buffer (0xA32CD0; static, read by the callers as the text) */
+static char s_profileReport[0x20];
+#define PROFILE_REPORT_BUFFER   s_profileReport
 
 /* 0x59AF30 ElapsedMs (original listing, to its last ret):
  *   0059af30 sub esp, 8

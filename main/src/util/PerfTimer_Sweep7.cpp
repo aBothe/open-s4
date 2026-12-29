@@ -51,9 +51,9 @@ util::PerfTimer *CC_THISCALL S4R_PerfTimer_ResetAfterFrequencySetup(util::PerfTi
 
 namespace {
 
-/* 0x666CF8: the format of the lap summary (its buffer is 0xA32B80) */
+/* 0x666CF8: the format of the lap summary (the buffer of 0xA32B80) */
 const char kLapSummaryFormat[] = "%5i x %6.3f ms = %9.1f ms, %5.2f%%";
-/* 0x666D1C: the format of the lap history (its buffer is 0xA32BC8) */
+/* 0x666D1C: the format of the lap history (the buffer of 0xA32BC8) */
 const char kLapHistoryFormat[] = "%i x %.3f ms = %.1f ms, %5.2f%% (%.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f)";
 
 } /* namespace */
@@ -105,7 +105,7 @@ const char kLapHistoryFormat[] = "%i x %.3f ms = %.1f ms, %5.2f%% (%.2f, %.2f, %
  *   0059b1a5 add esp, 0x10
  *   0059b1a8 ret
  */
-/* hook entry point: naked, the whole body is the listing above (ecx = this, eax = the buffer 0xA32B80 at the end) */
+/* hook entry point: naked, the whole body is the listing above (ecx = this, eax = s_lapSummaryText at the end) */
 __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::PerfTimer *self)
 {
     __asm__(".intel_syntax noprefix\n\t"
@@ -140,7 +140,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::Perf
         "fdivr st(1)\n\t"
         "fmul qword ptr [0x604F98]\n\t"
         "fstp qword ptr [esp + 8]\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp]\n\t"
         "mov eax, 0x59B0D0\n\t"
         "call eax\n\t"
@@ -150,14 +150,16 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::Perf
         "push ecx\n\t"
         "lea eax, %[lapSummaryFormat]\n\t" "push eax\n\t"
         "push 0x40\n\t"
-        ".byte 0x68\n\t.long 0xA32B80\n\t"
+        "lea eax, %[lapSummaryText]\n\t" "push eax\n\t"
         "call dword ptr [0x5C1770]\n\t"
         "add esp, 0x28\n\t"
-        "mov eax, 0xA32B80\n\t"
+        "lea eax, %[lapSummaryText]\n\t"
         "pop esi\n\t"
         "add esp, 0x10\n\t"
         "ret\n\t"
-        ".att_syntax prefix\n\t" : : [lapSummaryFormat] "m"(kLapSummaryFormat));
+        ".att_syntax prefix\n\t" : : [lapSummaryFormat] "m"(kLapSummaryFormat),
+        [lapSummaryText] "m"(util::PerfTimer::s_lapSummaryText),
+        [millisecondsPerTick] "m"(util::PerfTimer::s_millisecondsPerTick));
 }
 
 /* 0x59B1B0 LapHistoryText (thiscall, no argument, plain ret; x87) (original listing, to its last ret):
@@ -308,7 +310,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapSummaryText(util::Perf
  *   0059b3c8 pop ebp
  *   0059b3c9 ret
  */
-/* hook entry point: naked, the whole body is the listing above (ecx = this, eax = the buffer 0xA32BC8 at the end) */
+/* hook entry point: naked, the whole body is the listing above (ecx = this, eax = s_lapHistoryText at the end) */
 __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::PerfTimer *self)
 {
     __asm__(".intel_syntax noprefix\n\t"
@@ -351,7 +353,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::Perf
         "sub esp, 8\n\t"
         "and ecx, 0xf\n\t"
         "sub esp, 8\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "sub esp, 8\n\t"
         "sub esp, 8\n\t"
         "fstp qword ptr [esp + 0x28]\n\t"
@@ -360,7 +362,7 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::Perf
         "sub esp, 8\n\t"
         "and edx, 0xf\n\t"
         "sub esp, 8\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "sub esp, 8\n\t"
         "sub esp, 8\n\t"
         "fstp qword ptr [esp + 0x40]\n\t"
@@ -369,55 +371,55 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::Perf
         "sub esp, 8\n\t"
         "and ecx, 0xf\n\t"
         "sub esp, 8\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 0x48]\n\t"
         "fild qword ptr [esi + edx*8 + 0x20]\n\t"
         "lea edx, [eax + 5]\n\t"
         "and edx, 0xf\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 0x40]\n\t"
         "fild qword ptr [esi + ecx*8 + 0x20]\n\t"
         "lea ecx, [eax + 6]\n\t"
         "and ecx, 0xf\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 0x38]\n\t"
         "fild qword ptr [esi + edx*8 + 0x20]\n\t"
         "lea edx, [eax + 7]\n\t"
         "and edx, 0xf\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 0x30]\n\t"
         "fild qword ptr [esi + ecx*8 + 0x20]\n\t"
         "lea ecx, [eax - 8]\n\t"
         "and ecx, 0xf\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 0x28]\n\t"
         "fild qword ptr [esi + edx*8 + 0x20]\n\t"
         "lea edx, [eax - 7]\n\t"
         "and edx, 0xf\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 0x20]\n\t"
         "fild qword ptr [esi + ecx*8 + 0x20]\n\t"
         "lea ecx, [eax - 6]\n\t"
         "and ecx, 0xf\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 0x18]\n\t"
         "fild qword ptr [esi + edx*8 + 0x20]\n\t"
         "lea edx, [eax - 5]\n\t"
         "and edx, 0xf\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 0x10]\n\t"
         "fild qword ptr [esi + ecx*8 + 0x20]\n\t"
         "lea ecx, [eax - 4]\n\t"
         "and ecx, 0xf\n\t"
         "sub esp, 8\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 0x10]\n\t"
         "fild qword ptr [esi + edx*8 + 0x20]\n\t"
         "lea edx, [eax - 3]\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 8]\n\t"
         "fild qword ptr [esi + ecx*8 + 0x20]\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp]\n\t"
         "and edx, 0xf\n\t"
         "sub esp, 8\n\t"
@@ -428,22 +430,22 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::Perf
         "dec eax\n\t"
         "and eax, 0xf\n\t"
         "sub esp, 8\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "sub esp, 8\n\t"
         "sub esp, 8\n\t"
         "fstp qword ptr [esp + 0x20]\n\t"
         "fild qword ptr [esi + ecx*8 + 0x20]\n\t"
         "mov ecx, esi\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 0x18]\n\t"
         "fild qword ptr [esi + eax*8 + 0x20]\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp + 0x10]\n\t"
         "fild qword ptr [esp + 0x98]\n\t"
         "fdivr st(1)\n\t"
         "fmul qword ptr [0x604F98]\n\t"
         "fstp qword ptr [esp + 8]\n\t"
-        "fmul qword ptr [0xA32CC8]\n\t"
+        "fmul qword ptr %[millisecondsPerTick]\n\t"
         "fstp qword ptr [esp]\n\t"
         "mov eax, 0x59B0D0\n\t"
         "call eax\n\t"
@@ -453,13 +455,15 @@ __attribute__((naked)) char *CC_THISCALL S4R_PerfTimer_LapHistoryText(util::Perf
         "push edx\n\t"
         "lea eax, %[lapHistoryFormat]\n\t" "push eax\n\t"
         "push 0x100\n\t"
-        ".byte 0x68\n\t.long 0xA32BC8\n\t"
+        "lea eax, %[lapHistoryText]\n\t" "push eax\n\t"
         "call dword ptr [0x5C1770]\n\t"
         "add esp, 0xa8\n\t"
-        "mov eax, 0xA32BC8\n\t"
+        "lea eax, %[lapHistoryText]\n\t"
         "pop esi\n\t"
         "mov esp, ebp\n\t"
         "pop ebp\n\t"
         "ret\n\t"
-        ".att_syntax prefix\n\t" : : [lapHistoryFormat] "m"(kLapHistoryFormat));
+        ".att_syntax prefix\n\t" : : [lapHistoryFormat] "m"(kLapHistoryFormat),
+        [lapHistoryText] "m"(util::PerfTimer::s_lapHistoryText),
+        [millisecondsPerTick] "m"(util::PerfTimer::s_millisecondsPerTick));
 }

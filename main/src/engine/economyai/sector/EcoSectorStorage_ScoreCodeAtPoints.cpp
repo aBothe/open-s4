@@ -9,10 +9,13 @@
 #include <stdint.h>
 #include "msvc6.h"
 #include "engine/economyai/support/EconomyMemory.hpp"
+#include "engine/economyai/sector/EcoPackedCellVector.hpp"
 #include "engine/economyai/sector/EcoSectorParent.hpp"
 #include "engine/economyai/sector/EcoSectorStorage.hpp"
 
 namespace engine::economyai {
+
+using game::ecosector::IAIEcoManager;
 
 namespace {
 
@@ -21,19 +24,6 @@ using StorageCodePointFn = int32_t(CC_THISCALL *)(void *storage, int32_t code, i
 
 /* 0x1980EDF0 (thiscall on the storage, three arguments: code, x, y; ret 0xC; returns eax). Name not known. */
 using StorageCodeCellFn = int32_t(CC_THISCALL *)(void *storage, int32_t code, int32_t x, int32_t y);
-
-/* Evaluator slot 13 (offset 0x34): (evaluator, key, uint32 *secondOut, uint32 *firstOut), stdcall. */
-using EvaluatorKeyOutputsFn = void(CC_STDCALL *)(void *evaluator, int32_t key, int32_t *secondOut, int32_t *firstOut);
-
-/* Evaluator slot 40 (offset 0xA0): (evaluator, code, out vector of keys), stdcall. The vector is four dwords: the first one
- * is not read here, then begin (the second dword), end (the third) and the capacity. */
-using EvaluatorCodeKeysFn = void(CC_STDCALL *)(void *evaluator, int32_t code, int32_t *keyVector);
-
-/* Evaluator slots 57 and 58 (offsets 0xE4 and 0xE8): (evaluator, x, y), stdcall, bool in al. */
-using EvaluatorCellBoolFn = bool(CC_STDCALL *)(void *evaluator, int32_t x, int32_t y);
-
-/* Evaluator slot 65 (offset 0x104): (evaluator, x, y), stdcall, returns the packed point in eax. */
-using EvaluatorCellPointFn = int32_t(CC_STDCALL *)(void *evaluator, int32_t x, int32_t y);
 
 /* PackedPointDistance (the same as EcoSectorStorage.cpp and EcoSectorAgent.cpp keep their copies). */
 int32_t PackedPointDistance(int32_t dx, int32_t dy)
@@ -68,16 +58,16 @@ int32_t EcoSectorStorage::ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t 
                                             int32_t flagWord, int32_t value)
 {
     int32_t result = 0;
-    /* the key vector of the case 4: [0] not read, [1] begin, [2] end, [3] capacity (the listing's L18, L1C, L20, L24) */
-    int32_t keyVector[4] = {0, 0, 0, 0};
+    /* the key vector of the case 4 (the listing's L18 .. L24), a vc6 std::vector of dwords */
+    EcoPackedCellVector keys{};
 
     if (static_cast<uint32_t>(code - 1) > 0x51u) {
         /* the listing's exit with the buffer of the keys (still null): the result stays 0 */
-        EconomyDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(keyVector[1]))));
+        EconomyDelete(keys.begin);
         return result;
     }
 
-    void *evaluator = parent->evaluatorObject;
+    IAIEcoManager *const evaluator = parent->evaluatorObject;
     const uint8_t caseNumber = kCaseForCode[code - 1];
 
     switch (caseNumber) {
@@ -132,9 +122,8 @@ int32_t EcoSectorStorage::ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t 
 
         /* the distance of the evaluator's cell (slot 65) of the scaled point from the first point; 25 when slot 57 says no */
         int32_t distanceA = 25;
-        if (reinterpret_cast<EvaluatorCellBoolFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 57)))(evaluator, scaledX, scaledY)) {
-            const int32_t cell = reinterpret_cast<EvaluatorCellPointFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 65)))(
-                evaluator, scaledX, scaledY);
+        if (evaluator->Slot57(scaledX, scaledY)) {
+            const int32_t cell = static_cast<int32_t>(evaluator->Slot65(scaledX, scaledY));
             const int32_t cellX = cell & 0xFFFF;
             const int32_t cellY = cell >> 16;
             distanceA = PackedPointDistance(cellX - pointX, cellY - pointY);
@@ -147,9 +136,9 @@ int32_t EcoSectorStorage::ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t 
             cellX = scaledX;
             cellY = scaledY;
         }
-        if (reinterpret_cast<EvaluatorCellBoolFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 58)))(evaluator, cellX, cellY))
+        if (evaluator->Slot58(cellX, cellY))
             result = 25 * (60 - distanceA) - distanceB;
-        if (reinterpret_cast<EvaluatorCellBoolFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 57)))(evaluator, cellX, cellY))
+        if (evaluator->Slot57(cellX, cellY))
             result = 25 * (80 - distanceA) - distanceB;
         break;
     }
@@ -163,22 +152,22 @@ int32_t EcoSectorStorage::ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t 
         const int32_t pointY = pointA >> 16;
 
         /* the evaluator fills the key vector for the code (slot 40) */
-        reinterpret_cast<EvaluatorCodeKeysFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 40)))(evaluator, code, keyVector);
+        evaluator->Slot40(code, &keys);
 
         /* each key: its cell (slot 13 gives the second and first outputs) within 20 / mode of the first point costs 1000 */
         for (uint32_t index = 0;; ++index) {
-            const int32_t begin = keyVector[1];
-            if (begin == 0)
+            if (keys.begin == nullptr)
                 break;
-            const int32_t count = (keyVector[2] - begin) >> 2;
+            const int32_t count = static_cast<int32_t>(reinterpret_cast<uintptr_t>(keys.end) -
+                                                       reinterpret_cast<uintptr_t>(keys.begin)) >>
+                                  2;
             if (index >= static_cast<uint32_t>(count))
                 break;
-            const int32_t key = reinterpret_cast<int32_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(begin)))[index];
-            int32_t secondOut = 0;
+            const int32_t key = keys.begin[index];
+            uint32_t secondOut = 0;
             int32_t firstOut = 0;
-            reinterpret_cast<EvaluatorKeyOutputsFn>(reinterpret_cast<uintptr_t>(VFUNC(evaluator, 13)))(evaluator, key, &secondOut,
-                                                                                                    &firstOut);
-            const int32_t distance = PackedPointDistance(pointX - secondOut, pointY - firstOut);
+            evaluator->Slot13(key, &secondOut, &firstOut);
+            const int32_t distance = PackedPointDistance(pointX - static_cast<int32_t>(secondOut), pointY - firstOut);
             if (distance < 20 / mode)
                 result -= 1000;
         }
@@ -193,7 +182,7 @@ int32_t EcoSectorStorage::ScoreCodeAtPoints(int32_t code, int32_t mode, int32_t 
         break;
     }
 
-    EconomyDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(keyVector[1]))));
+    EconomyDelete(keys.begin);
     return result;
 }
 

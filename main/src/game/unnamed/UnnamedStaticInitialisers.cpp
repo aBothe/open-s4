@@ -10,8 +10,7 @@
 
 namespace {
 
-const uintptr_t kDwordPairAddress = 0x007792C8u;
-const uintptr_t kConfigVarOnceFlagsAddress = 0x007793E9u;
+uint32_t s_dwordPair[2]; /* 0x007792C8: nothing reads it */
 
 void WriteKindFlag(uint32_t kind, uint8_t value)
 {
@@ -22,8 +21,8 @@ void WriteKindFlag(uint32_t kind, uint8_t value)
 
 int32_t CC_CDECL S4R_ZeroDwordPairAt7792C8()
 {
-    *reinterpret_cast<uint32_t *>(kDwordPairAddress) = 0;
-    *reinterpret_cast<uint32_t *>(kDwordPairAddress + 4) = 0;
+    s_dwordPair[0] = 0;
+    s_dwordPair[1] = 0;
     return 0;
 }
 
@@ -63,7 +62,8 @@ void CC_CDECL S4R_KindFlagTableAt681CF8_Init()
 
 void CC_CDECL S4R_ConfigVarOnceGuardAt779818()
 {
-    config::CConfigVar::OnceVtableGuard(kConfigVarOnceFlagsAddress, 0x01, reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At(
+    config::CConfigVar::OnceVtableGuard(
+        reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::DestructionFlags(1)), 0x01, reinterpret_cast<uintptr_t>(&game::ecosector::supply::SupplyPriorityVars::At(
         game::ecosector::supply::SupplyPriorityVariable::CoalWeaponsmith)));
     S4R_NO_TAIL_JUMP();
 }

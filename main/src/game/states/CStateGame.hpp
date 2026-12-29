@@ -63,7 +63,7 @@ public:
 
     static CStateGame *&Current() { return reinterpret_cast<CStateGame *&>(::game::CGameClock::Current()); } /* 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */
     /* the game speed (0x652250): 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */
-    static int &GameSpeed() { return GAME_VAR(int, 0x00652250u); }
+    static int &GameSpeed() { static int value = 1; return value; }
     bool Run() override; /* 0x4c54a0: one frame (CStateGame_Run.cpp) */
     void OnGameEnd();    /* 0x4c5b90, called by Run */
     bool DrawGame();       /* 0x4c6110: render the frame of the game (CGameStateHandler_Render.cpp) */

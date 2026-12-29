@@ -1,6 +1,8 @@
 /*
- * EcoSectorAgent.hpp - an object of EconomyAI.dll with the vtable 0x1981609C (base record table 0x198160D0 in its slots 0, 1 and
- * the other base slots). The class name is a guess: the object owns an EcoSectorStorage (+0x28), keeps a list of budget
+ * EcoSectorAgent.hpp - an object of EconomyAI.dll. Note: the "vtable 0x1981609C slot N" numbers below are not one class:
+ * 0x1981609C is a table of 11 pure virtual slots and the higher indices run on into the six-slot tables of several record
+ * classes (slot 32 is slot 3 of 0x19816110, 44 is slot 3 of 0x19816140, 88 and 89 are slots 2 and 3 of 0x198161F4, 113 and
+ * 114 are slots 4 and 5 of 0x19816250). The functions are still members of this one merged view. The class name is a guess: the object owns an EcoSectorStorage (+0x28), keeps a list of budget
  * estimates (its key at +0x2C is an EcoAllocatedRecord, see UpdateEntries) and chooses a planning action per call (ChooseAction).
  * Its other fields are named from their use in the two functions below; the constructor and the other virtual slots are not
  * ported. The vector at +0x30 holds 12-byte entries; the dword at +0x30 is also compared as a mode by ChooseAction.
@@ -16,6 +18,7 @@
 
 namespace engine::economyai {
 
+class EcoAllocatedRecord;
 class EcoSectorStorage;
 
 class EcoSectorAgent {
@@ -30,6 +33,14 @@ public:
         int16_t xAt06;          /* +0x06: x of the entry's point (signed 16 bit) */
         int16_t yAt08;          /* +0x08: y of the entry's point (signed 16 bit) */
         int16_t unknownAt0A;    /* +0x0A: not read */
+    };
+
+    /* a vc6 std::vector of entries, as the eco manager's slots 45 and 62 fill it (game::ecosector::CEcoTripleList) */
+    struct EntryVector {
+        uint32_t unknown00;     /* +0x00: not read */
+        Entry *begin;           /* +0x04 */
+        Entry *end;             /* +0x08 */
+        Entry *capacityEnd;     /* +0x0C */
     };
 
     /* 0x19804B10 (thiscall, no arguments; ret 0; returns al): finds the kind 6 record of the storage, then either adds budget
@@ -113,9 +124,9 @@ public:
     int32_t valueAt50;               /* +0x50: the product id of the key2C search (RecomputeCellRecords) */
     union {
         int32_t state54;             /* +0x54: the planning state (ChooseAction switches on state - 1) */
-        /* +0x54 as an owned object (vtable, deleting destructor with flags 1) in RecomputeCellRecords: the two readings of the
-         * dword conflict; both are kept as one dword in a union until the owner is settled. */
-        void *ownedObject54;
+        /* +0x54 in RecomputeCellRecords (table 0x198161F4): the record it owns. Only that function and the class's constructor
+         * (0x19806DB0, stores 0) are known to write it. The two readings belong to different record classes (see the top). */
+        EcoAllocatedRecord *ownedObject54;
     };
     /* +0x58: the dword UpdateEntries switches on (state + 6 is the case). ChooseAction uses its byte at +0x59 as flag59; the two
      * overlap in the original and are kept as one dword with an accessor for the byte. */
@@ -170,6 +181,9 @@ bool CC_THISCALL S4R_EcoSectorAgent_ReturnsTrueSlot57(EcoSectorAgent *self);
 bool CC_THISCALL S4R_EcoSectorAgent_ReturnsTrueSlot66(EcoSectorAgent *self);
 bool CC_THISCALL S4R_EcoSectorAgent_ReturnsTrueSlot72(EcoSectorAgent *self);
 bool CC_THISCALL S4R_EcoSectorAgent_AddDemandRecord(EcoSectorAgent *self);
+
+static_assert(sizeof(EcoSectorAgent::Entry) == 0x0C, "EcoSectorAgent::Entry size");
+static_assert(sizeof(EcoSectorAgent::EntryVector) == 0x10, "EcoSectorAgent::EntryVector size");
 
 } /* namespace engine::economyai */
 

@@ -6,7 +6,8 @@ namespace util {
 namespace {
 
 /* the init flag byte of the table (bit 0: the table is built) */
-inline uint8_t &TableInitFlagByte() { return *reinterpret_cast<uint8_t *>(0x00A34104u); }
+uint8_t s_tableInitFlag; /* 0x00A34104 */
+inline uint8_t &TableInitFlagByte() { return s_tableInitFlag; }
 /* the 256 dwords of the table */
 inline uint32_t *TableEntries() { return Crc32::s_table; }
 

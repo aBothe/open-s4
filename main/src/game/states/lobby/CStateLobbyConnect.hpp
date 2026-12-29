@@ -31,7 +31,7 @@ public:
     static int &NameLimit() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().connectNameLimit); } /* 11: set by the ctor; its reader is not in this file */
     static int &SessionCount() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().connectSessionCount); }
     static char **&Sessions() { return reinterpret_cast<char ** &>(::game::LobbyScreenState::Instance().connectSessions); } /* the session list (its end is +0x5A4 of the state) */
-    static int &Scroll() { return GAME_VAR(int, 0x00A0A538u); }
+    static int &Scroll() { static int value{}; return value; } /* 0xA0A538 */
     /* 0x7B75E0: one dword between SessionCount and Sessions; its reader is not identified. SetScrollTarget stores Scroll() plus its argument here. */
     static int &ScrollTarget() { return reinterpret_cast<int &>(::game::LobbyScreenState::Instance().connectScrollTarget); }
 

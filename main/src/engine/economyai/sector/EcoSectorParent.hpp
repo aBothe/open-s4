@@ -1,14 +1,15 @@
 /*
- * EcoSectorParent.hpp - the object passed as the first argument to the EcoSectorStorage constructor of EconomyAI.dll (the
- * constructor is not ported yet). The class name is a guess: only the three fields the ported code reads are named; the
- * object's other fields are not known. The object's +0x18 is an object with a vtable whose slot 13 is called by
- * EcoSectorStorage::EvaluateRecords.
+ * EcoSectorParent.hpp - the object passed as the first argument to the EcoSectorStorage constructor of EconomyAI.dll. It is
+ * the EcoSectorAiObject (EcoSectorAiObject::Initialize passes itself to 0x1980B5E0, its only caller); this view names the
+ * fields that the storage and its records read. +0x0C, +0x14, +0x18 and +0x20 are EcoSectorAiObject's partA, partC,
+ * firstArgument (the IAIEcoManager of the exe) and value.
  */
 #ifndef S4R_ENGINE_ECONOMYAI_ECOSECTORPARENT_HPP
 #define S4R_ENGINE_ECONOMYAI_ECOSECTORPARENT_HPP
 
 #include <stddef.h>
 #include <stdint.h>
+#include "game/ecosector/IAIEcoManager.hpp"
 
 namespace engine::economyai {
 
@@ -22,13 +23,21 @@ public:
     uint8_t unknown10[0x04];
     /* +0x14: copied to the owner's +0x28 by its constructor (meaning not known) */
     uint32_t key14;
-    /* +0x18: the object whose vtable slot 13 is called for each record (EcoSectorStorage::EvaluateRecords); its class is not known */
-    void *evaluatorObject;
+    /* +0x18: the eco manager of the exe; the records and the storage ask it about the map (its slots) */
+    game::ecosector::IAIEcoManager *evaluatorObject;
+    /* +0x1C: not known */
+    uint8_t unknown1C[0x04];
+    /* +0x20: EcoSectorAiObject's value */
+    int32_t value;
+
+    /* 0x19811450 (slot 3 of the object's table 0x19816284; stdcall, ret 4; returns eax): the value at +0x20 */
+    int32_t Value() const { return value; }
 };
 
 static_assert(offsetof(EcoSectorParent, key0C) == 0x0C, "EcoSectorParent::key0C");
 static_assert(offsetof(EcoSectorParent, key14) == 0x14, "EcoSectorParent::key14");
 static_assert(offsetof(EcoSectorParent, evaluatorObject) == 0x18, "EcoSectorParent::evaluatorObject");
+static_assert(offsetof(EcoSectorParent, value) == 0x20, "EcoSectorParent::value");
 
 } /* namespace engine::economyai */
 

@@ -22,16 +22,20 @@ namespace util {
 
 class TSparseMapU8 final {
 public:
-    /* the node pool of every sparse map, at 0xA34540 (not yet initialised until the guard of 0x403670 is set) */
-    static BlockPool &Nodes() { return *reinterpret_cast<BlockPool *>(0x00A34540u); }
+    /* the node pool of every sparse map (0xA34540; not yet initialised until the guard of 0x403670 is set) */
+    static BlockPool &Nodes()
+    {
+        alignas(4) static uint8_t storage[sizeof(BlockPool)];
+        return *reinterpret_cast<BlockPool *>(storage);
+    }
     /* the icon layer map: a pointer at 0x681CEC to the TSparseMapU8 of the icon lists (the icon code and the save and the release
      * read it; the release clears it). A reference, because the game stores the pointer. */
     static TSparseMapU8 *&IconLayer() { static TSparseMapU8 *layer{}; /* 0x681CEC */
         return layer; }
     /* the init guard of the node pool used by FreeNode and the icon code (bit 0 set once the pool is initialised) */
-    static uint8_t &NodePoolInitGuard() { return *reinterpret_cast<uint8_t *>(0x00A340FCu); }
+    static uint8_t &NodePoolInitGuard() { static uint8_t value{}; return value; } /* 0xA340FC */
     /* the init guard of the node pool used by SparsePool and the line drawer (bit 0 set once the pool is initialised) */
-    static uint8_t &SparsePoolInitGuard() { return *reinterpret_cast<uint8_t *>(0x00A34520u); }
+    static uint8_t &SparsePoolInitGuard() { static uint8_t value{}; return value; } /* 0xA34520 */
     /* 0x4036C0 (cdecl, no arguments; ret 0): the atexit dtor of the node pool: the pool's ReleaseChunks (0x588870). It is registered
      * with atexit (0x5B0204) by FreeNode and SparsePool (TSparseMapU8.cpp) when the pool is first initialised. */
     static int32_t ReleaseNodesAtExit();

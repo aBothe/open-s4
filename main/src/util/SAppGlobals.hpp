@@ -12,7 +12,7 @@
 namespace util {
 
 struct SAppGlobals {
-    static HINSTANCE &Instance() { return GAME_VAR(HINSTANCE, 0x00A325A8u); }      /* the module handle of S4_Main.exe */
+    static HINSTANCE &Instance() { static HINSTANCE value{}; return value; }        /* 0xA325A8: the module handle of S4_Main.exe */
     static HANDLE &InstanceMutex() { static HANDLE value{}; return value; } /* 0xA326B8: the "S4.EXE" mutex (one instance) */
     static HWND &MainWindow() { static HWND value{}; return value; } /* 0xA326AC: the main window, created by WinMain */
 

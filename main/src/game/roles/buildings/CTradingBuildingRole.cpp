@@ -458,7 +458,8 @@ int CTradingBuildingRole::KindSlot28()
 namespace {
 
 /* the init guard byte of the icon node pool (bit 0 set once the pool is initialised) at 0xA340FD */
-inline uint8_t &IconNodePoolGuardByte() { return *reinterpret_cast<uint8_t *>(0x00A340FDu); }
+uint8_t s_iconNodePoolGuard;
+inline uint8_t &IconNodePoolGuardByte() { return s_iconNodePoolGuard; }
 /* the pair table of the trade piles (the ids and values of slot 10 and 15) at 0x794674 */
 inline uint8_t *TradePairTable() { return reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(&::game::info::CPortInfo::Instance()) + 0x14u)); }
 

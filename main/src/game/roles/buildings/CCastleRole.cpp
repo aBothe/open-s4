@@ -49,15 +49,14 @@ void CCastleRole::SetEntry(game::simulation::ObjectBase *object)
     typeEntry = BuildingTypeEntryOf(object);
 }
 
-const uint32_t CASTLE_JOBS = 0x0072C290u;
 constexpr uint32_t CASTLE_JOB  = 0xAD;
 
 /* 0x42DA30 (thiscall, two arguments: the object and the out block; ret 8; slot 5) */
 void game::roles::buildings::CCastleRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
-    ImageJobBlock() = CASTLE_JOB;
+    ImageJobBlock()[0] = CASTLE_JOB;
     GetBuildingImage(resources::CGfxManager::Current(), &record, building.Race(), building.type, 1,
-                     reinterpret_cast<void *>(CASTLE_JOBS));
+                     ImageJobBlock());
     const uint32_t savedWord20 = record.word20;
     CMilitaryBuildingRole::StepAndDraw(building, record);
     record.word20Backup = savedWord20;

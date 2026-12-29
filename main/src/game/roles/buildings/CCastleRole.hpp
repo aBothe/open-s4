@@ -31,8 +31,9 @@ public:
     int32_t RoleKind() override { return static_cast<int32_t>(Kind()); }
 
     static int &GlobalTypeId() { return ::game::persistence::PersistentClassIds::castleRole; }
-    /* 0x0072C290: not the role's jobs; the name is a guess */
-    static uint32_t &ImageJobBlock() { return GAME_VAR(uint32_t, 0x0072C290u); }
+    /* 0x0072C290: the ten (job, frame) pairs that the building image lookup reads and clamps; only the first job is set.
+       Not the role's jobs; the name is a guess */
+    static uint32_t *ImageJobBlock() { static uint32_t pairs[20]; return pairs; }
     /* 0x42D9B0 (thiscall, one argument: the stream; ret 4) */
     void Dump(msvc6::OStream &stream) override;
 

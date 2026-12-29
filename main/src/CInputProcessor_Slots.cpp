@@ -129,7 +129,8 @@ static inline const uint16_t &SecondStepCount() { return *reinterpret_cast<const
 /* the first control byte of the spiral table at 0x66E6EE, the start value of the ring walk of FindWorkingAreaCell */
 static inline uint8_t FirstSpiralControlByte() { return static_cast<uint8_t>(::game::CellOffsetTable::Spiral()[2]); }
 /* a byte that guards the one-time init of the icon node pool (bit 0 set by its first use in MarkWorkingAreaCells) */
-static inline uint8_t &MarkNodePoolInitFlag() { return *reinterpret_cast<uint8_t *>(0x00A340FEu); }
+static uint8_t s_markNodePoolInitFlag; /* 0x00A340FE */
+static inline uint8_t &MarkNodePoolInitFlag() { return s_markNodePoolInitFlag; }
 // BEGIN exe table kWorkingAreaRingValues3
 /* exe 0x5C4874: the byte at 4 * j of the ring walk for at most 5 cells */
 static constexpr uint8_t kWorkingAreaRingValues3[3] = {

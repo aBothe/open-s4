@@ -39,7 +39,7 @@ public:
     /* the object of the handler at Globals().object (constructed by SetVtableOnly) */
     static CTextMsgHandler &Instance() { return *reinterpret_cast<CTextMsgHandler *>(Globals().object); }
     /* the maximum number of visible messages (0x65DCA0) */
-    static unsigned &MaxMessages() { return GAME_VAR(unsigned, 0x0065DCA0u); }
+    static unsigned &MaxMessages() { static unsigned value = 50; return value; }
     /* the shown time, halved into the message's timer (0x7D20C8) */
     static int &MsgDuration() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MSG_DISPLAYTIMES_DefaultMessageTimeOut); }
     /* counts the ticks until Age (every 20th) (0x7D2728) */
