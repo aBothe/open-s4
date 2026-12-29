@@ -129,7 +129,7 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
             MsvcString  s;
             s.InitEmpty();
             static_cast<CRandomMaps *>(CStateEndStatistic::Obj65D6D0())->CallParseMapName(text, &s);
-            static_cast<CClipboard *>(CStateEndStatistic::Obj653FA8())->CallSetFromString(&s);
+            static_cast<CClipboard *>(CStateEndStatistic::Obj653FA8())->SetFromString(&s);
             s.Free();
         }
         break;

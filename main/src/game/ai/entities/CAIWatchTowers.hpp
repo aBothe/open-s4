@@ -1,12 +1,15 @@
-/* game/ai/CAIWatchTowers.hpp - CAIWatchTowers (vtable 0x5F7A48; the RTTI name "CAIWatchTowers" is in the exe): the AI's list of
-   watch towers. It keeps up to 100 entries of 8 bytes (+0x10 + 8 * i; an entry whose first dword is -1 is free) and a time-sliced
+/* game/ai/CAIWatchTowers.hpp - CAIWatchTowers (the exe's vtable 0x5F7A48; the RTTI name "CAIWatchTowers" is in the exe): the AI's list
+   of watch towers. It keeps up to 100 entries of 8 bytes (+0x10 + 8 * i; an entry whose first dword is -1 is free) and a time-sliced
    walk over them: each tick takes the entry count of live entries as its step and visits entries from a cursor, calling the
    callback at +0x330 (stdcall: the entry index, the flags of the entry's update) when the update asks for it (flags bit 1).
-   Rebuilt: all eight virtual slots (0x518180 Init, 0x5181B0 ClearFlag, 0x5182C0 SetCallbackSuppressed, 0x5182F0 ResetCallback,
-   0x5181C0 Allocate, 0x5181F0 Remove, 0x518220 Tick, 0x518280 UpdateEntries). Rebuilt helpers: ResetEntry (0x517FF0), SetEntry
-   (0x517FD0) and Release (0x518120); the entry update UpdateEntry (0x518000) and its setter SetEntryValue (0x517FB0) are rebuilt too.
+   Rebuilt: all eight virtual slots (slot 0 Init 0x518180, slot 1 ClearFlag 0x5181B0, slot 2 SetCallbackSuppressed 0x5182C0, slot 3
+   ResetCallback 0x5182F0, slot 4 Allocate 0x5181C0, slot 5 Remove 0x5181F0, slot 6 Tick 0x518220, slot 7 UpdateEntries 0x518280), in
+   the exe's slot order. Rebuilt helpers: ResetEntry (0x517FF0), SetEntry (0x517FD0) and Release (0x518120); the entry update
+   UpdateEntry (0x518000) and its setter SetEntryValue (0x517FB0) are rebuilt too.
+   The vtable pointer is the compiler's (the exe's 0x5F7A48 is not written). The object is the DLL variable behind Instance(): the
+   exe's old place 0x807380 is a moved global (engine/MovedGlobals.cpp) and ConstructGlobal constructs it.
    The field names are guesses from the code: +8 is the live count (Allocate adds one, Remove takes one), +0xC the top index.
-   The class has no base. Namespace game::ai. */
+   The class has no base. Namespace game::ai::entities. */
 #ifndef S4R_CAIWATCHTOWERS_HPP
 #define S4R_CAIWATCHTOWERS_HPP
 
@@ -15,15 +18,20 @@
 namespace game::ai::entities {
 class CAIWatchTowers {
 public:
-    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
-    void Init();                                                         /* 0x518180 (slot 0, ret 0) */
-    void ClearFlag();                                                    /* 0x5181B0 (slot 1, ret 0) */
-    void SetCallbackSuppressed(uint32_t suppressed);                     /* 0x5182C0 (slot 2, ret 4) */
-    void ResetCallback();                                                /* 0x5182F0 (slot 3, ret 0) */
-    uint32_t Allocate(uint32_t a, uint32_t b, uint32_t c);               /* 0x5181C0 (slot 4, ret 0xC) */
-    void Remove(uint32_t index);                                         /* 0x5181F0 (slot 5, ret 4) */
-    void Tick();                                                         /* 0x518220 (slot 6, ret 0) */
-    void UpdateEntries();                                                /* 0x518280 (slot 7, ret 0) */
+    /* 0x518160 (thiscall, no arguments; ret 0): the constructor body. Flag 0 and callback 0x5182B0; the other fields are left as
+       they are. The vtable pointer is stored by the compiler. */
+    CAIWatchTowers();
+
+    /* the virtual slots, in the exe's slot order (the thunks below call them qualified, not through the vtable) */
+    virtual void Init();                                                 /* 0x518180 (slot 0, ret 0) */
+    virtual void ClearFlag();                                            /* 0x5181B0 (slot 1, ret 0) */
+    virtual void SetCallbackSuppressed(uint32_t suppressed);             /* 0x5182C0 (slot 2, ret 4) */
+    virtual void ResetCallback();                                        /* 0x5182F0 (slot 3, ret 0) */
+    virtual uint32_t Allocate(uint32_t a, uint32_t b, uint32_t c);       /* 0x5181C0 (slot 4, ret 0xC) */
+    virtual void Remove(uint32_t index);                                 /* 0x5181F0 (slot 5, ret 4) */
+    virtual void Tick();                                                 /* 0x518220 (slot 6, ret 0) */
+    virtual void UpdateEntries();                                        /* 0x518280 (slot 7, ret 0) */
+
     uint32_t AllocateIndex();                                            /* 0x518110 (ret 0): used and top go up by one; returns the new top */
     bool InUse(uint32_t index);                                          /* 0x518150 (ret 4): index <= used, unsigned compare */
     uint32_t NextUsed(uint32_t from);                                    /* 0x5180C0 (ret 4): the next entry in use after from; 0 when none */
@@ -45,20 +53,11 @@ public:
     /* 0x5182B0 (stdcall, two stack arguments: index, flags; ret 8): the no-op callback. It does nothing; the tick calls the callback
        when an entry's flags have bit 1, and nothing reads its result. */
     static void NoOpCallback(uint32_t index, uint32_t flags);
-    /* 0x518310 (cdecl, no arguments; ret 0; eax = the object): constructs the global at 0x807380 through 0x518160 */
+    /* 0x518310 (cdecl, no arguments; ret 0; eax = the object): constructs the global (Instance) with the constructor */
     static CAIWatchTowers *ConstructGlobal();
-    /* the global object at 0x807380 (built by ConstructGlobal) */
-    static CAIWatchTowers &Instance()
-    {
-        alignas(4) static uint8_t storage[0x33C]{};
-        static_assert(sizeof(CAIWatchTowers) == sizeof storage, "CAIWatchTowers size");
-        return reinterpret_cast<CAIWatchTowers &>(storage);
-    }
-    /* 0x518160 (thiscall, no arguments; ret 0; eax = this): the constructor body. The vptr becomes 0x5F7A48, flag 0 and
-       callback 0x5182B0; the other fields are left as they are. Returns this (the original leaves it in eax). */
-    CAIWatchTowers *ConstructInPlace();
+    /* the global object (the DLL variable of CAIWatchTowers.cpp, zero-filled until ConstructGlobal constructs it) */
+    static CAIWatchTowers &Instance();
 
-    uint32_t vptr;          /* +0x00: the vtable 0x5F7A48 (set by the constructor; not read by the rebuilt slots) */
     uint8_t  flag;          /* +0x04: set by Init, cleared by ClearFlag */
     uint8_t  pad05[3];
     int32_t  used;          /* +0x08: the live entries (Allocate adds one, Remove takes one); the tick's step */
@@ -70,6 +69,7 @@ public:
 };
 }
 
+static_assert(sizeof(game::ai::entities::CAIWatchTowers) == 0x33C, "CAIWatchTowers size");
 static_assert(offsetof(game::ai::entities::CAIWatchTowers, flag) == 0x04, "CAIWatchTowers layout");
 static_assert(offsetof(game::ai::entities::CAIWatchTowers, used) == 0x08, "CAIWatchTowers layout");
 static_assert(offsetof(game::ai::entities::CAIWatchTowers, top) == 0x0C, "CAIWatchTowers layout");

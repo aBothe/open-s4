@@ -41,6 +41,9 @@ FASTCALL = {"S4R_ShipRegistry_IncCounter": "0x%08X", "S4R_CTiling_ResetBlockTabl
 # (tools/excluded.txt); what still reads their addresses only compares them.
 DROPPED = {0x58E3B0, 0x58E4D0, 0x58E5F0, 0x58E760, 0x58E940, 0x590FD0}
 
+# Constructors of converted classes: no hook row (the object is ours), but the start-up list still calls them.
+CONSTRUCTORS = {0x4E2590: "S4R_CClipboard_ConstructInstance();"}
+
 pe = pefile.PE(sys.argv[1])
 assert pe.sections[0].Misc_VirtualSize == 0x1BF737, "not the exe of 2.50.1516"
 base = pe.OPTIONAL_HEADER.ImageBase
@@ -231,7 +234,10 @@ def emit(entry):
     if stub in DROPPED:
         kinds["old XML parser, dropped"] += 1
         return ["/* %08X: dropped, a static object of the old XML parser */" % stub]
-    if stub in hooks:
+    if stub in CONSTRUCTORS:
+        kinds["hooked function"] += 1
+        result = [CONSTRUCTORS[stub]]
+    elif stub in hooks:
         kinds["hooked function"] += 1
         result = [hooked_call(hooks[stub])]
     else:

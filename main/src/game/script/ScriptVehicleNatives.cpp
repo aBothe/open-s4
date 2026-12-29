@@ -251,7 +251,6 @@ void CC_CDECL S4R_LuaGetFerryCargoInArea(void)
 
     CStdCargoCounter counter;
     counter.ClearAll();
-    counter.vtable = 0x005D6530u;
 
     if (game::script::ScriptArgChecks::PlayerHasTeam(kFunctionName, player) &&
         game::script::ScriptArgChecks::CellInMap(kFunctionName, static_cast<uint32_t>(x), static_cast<uint32_t>(y)) &&

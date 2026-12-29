@@ -33,7 +33,7 @@ uint32_t CStdCargoCounter::ClearAll()
     return 0;
 }
 
-/* 0x46ABF0: the +4 field is raised by 1 on every call (the original does this too, and Reset later frees the same field, so
+/* 0x46ABF0 (virtual slot 0): the +4 field is raised by 1 on every call (the original does this too, and Reset later frees the same field, so
  * after a counted call Reset passes a small integer to 0x5AFEF6; kept as found, see docs/open-points.md, section 3.6). */
 void CStdCargoCounter::Count(uint32_t kind, uint32_t index)
 {
@@ -78,6 +78,6 @@ uint32_t CC_THISCALL S4R_CStdCargoCounter_ClearAll(CStdCargoCounter *self)
 
 void CC_THISCALL S4R_CStdCargoCounter_Count(CStdCargoCounter *self, uint32_t kind, uint32_t index)
 {
-    self->Count(kind, index);
+    self->CStdCargoCounter::Count(kind, index);
     S4R_NO_TAIL_JUMP();
 }

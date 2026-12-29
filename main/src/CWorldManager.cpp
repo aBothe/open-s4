@@ -15,8 +15,6 @@
 #include "game/movement/WalkTables.hpp"
 #include "util/TSparseMapU8.hpp"
 
-/* the game's vtable of CWorldManager (its slot 0 is the deleting destructor) */
-#define VTBL_CWorldManager ((const void *)0x005C1A54u)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
@@ -59,41 +57,36 @@ void CWorldManager::ReleaseGlobals()
     }
 }
 
-void CWorldManager::Construct()
+CWorldManager::CWorldManager()
 {
-    *reinterpret_cast<const void **>(this) = VTBL_CWorldManager;
     game::map::Landscape::SizeGlobal() = 0;
     game::movement::WalkTables::CellLimit() = 0;
     util::TSparseMapU8::IconLayer() = nullptr;
 }
 
+CWorldManager::~CWorldManager() noexcept(false)
+{
+    ReleaseGlobals();
+}
+
+/* 0x401590 (thiscall; ret): the constructor of the global object, run in place by the start-up code */
 CWorldManager *CC_THISCALL S4R_CWorldManager_Construct(CWorldManager *self)
 {
-    self->Construct();
+    new (self) CWorldManager();
     S4R_NO_TAIL_JUMP();
     return self; /* the original leaves this in eax */
 }
 
-void CWorldManager::DtorBody()
-{
-    *reinterpret_cast<const void **>(this) = VTBL_CWorldManager;
-    ReleaseGlobals();
-}
-
-void *CWorldManager::DeletingDestructor(uint8_t flags)
-{
-    DtorBody();
-    if (flags & 1)
-        OPERATOR_DELETE(this);
-    return this;
-}
-
+/* 0x4015B0 (thiscall, one stack argument; ret 4): the scalar deleting destructor; the body runs the destructor, the bit 0 of
+   flags frees the object. Returns this. */
 void *CC_THISCALL S4R_CWorldManager_DeletingDestructor(CWorldManager *self, uint8_t flags)
 {
-    void *r = self->DeletingDestructor(flags);
+    self->CWorldManager::~CWorldManager();
+    if (flags & 1)
+        OPERATOR_DELETE(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
-    return r;
+    return self;
 }
 
 void CC_CDECL S4R_CWorldManager_ReleaseGlobals(void)

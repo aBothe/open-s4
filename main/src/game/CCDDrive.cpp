@@ -1,6 +1,7 @@
 /* game/CCDDrive.cpp - the CD drive check (0x4DFE10, 0x4DFE50, 0x4DFDC0), see game/CCDDrive.hpp */
 #include "s4.h"
 #include "game/CCDDrive.hpp"
+#include "io/CFileSystem.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_msvcp.h"
@@ -17,12 +18,9 @@ namespace {
 bool HasCdCheck() { return S4R_CCDDRIVE_SUBDIR[0] != '\0'; }
 } // namespace
 
-/* the vtable of CCDDrive (RTTI ".?AVCCDDrive@@") */
-static inline const uintptr_t kCCDDriveVtable = 0x005DA930u;
-
-/* 0x4DFDA0 (thiscall, no arguments, ret 0; this comes back in eax): stores the vtable, zeroes the cache at +4 and the letter bytes
- * at +8 */
-CCDDrive::CCDDrive() : vtable(kCCDDriveVtable), driveTypeCache(0)
+/* 0x4DFDA0 (thiscall, no arguments, ret 0; this comes back in eax): zeroes the cache at +4 and the letter bytes at +8 (the vptr
+ * is stored by the compiler) */
+CCDDrive::CCDDrive() : driveTypeCache(0)
 {
     for (int i = 0; i < S4R_CCDDRIVE_NAME_COUNT; ++i)
         driveLetters[i] = 0;
@@ -33,6 +31,18 @@ CCDDrive *CC_THISCALL S4R_CCDDrive_ctor(CCDDrive *self)
     new (self) CCDDrive();
     S4R_NO_TAIL_JUMP();
     return self;
+}
+
+/* io::CFileSystem's two slots are this object's: StartupCheck is vtable slot 1 (SetDriveLetter; a letter or 0 in al, read as a bool)
+ * and FindFile is slot 2 (FindOnDrive). The file system's header only declares them. */
+bool io::CFileSystem::StartupCheck(int a)
+{
+    return reinterpret_cast<CCDDrive *>(this)->SetDriveLetter(a) != 0;
+}
+
+bool io::CFileSystem::FindFile(msvc6::MsvcString *out, const char *pattern, int flags)
+{
+    return reinterpret_cast<CCDDrive *>(this)->FindOnDrive(out, pattern, static_cast<uint32_t>(flags));
 }
 
 /* 0x4DFDC0 (cdecl): a null or empty path finds nothing; otherwise FindFirstFileA decides, and its handle is closed */
@@ -83,7 +93,7 @@ int CCDDrive::ProbeDrive(char letter)
 
 uint32_t CC_THISCALL S4R_CCDDrive_DriveType(CCDDrive *self, char letter)
 {
-    uint32_t type = self->DriveType(letter);
+    uint32_t type = self->CCDDrive::DriveType(letter);
     S4R_NO_TAIL_JUMP();
     return type;
 }
@@ -140,25 +150,19 @@ char CCDDrive::SetDriveLetter(int32_t index)
 
 char CC_THISCALL S4R_CCDDrive_SetDriveLetter(CCDDrive *self, int32_t index)
 {
-    char result = self->SetDriveLetter(index);
+    char result = self->CCDDrive::SetDriveLetter(index);
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
 int CC_THISCALL S4R_CCDDrive_ProbeDrive(CCDDrive *self, char letter)
 {
-    int index = self->ProbeDrive(letter);
+    int index = self->CCDDrive::ProbeDrive(letter);
     S4R_NO_TAIL_JUMP();
     return index;
 }
 
 /* MSVCP60 std::string _Copy(n) (thiscall, one argument; import 0x5C155C), not in msvc6_string.h */
-/* SetDriveLetter through the vtable (slot 1), as the listing calls it: the object's dword at +0 is the vtable */
-static char CallSetDriveLetter(CCDDrive *self, int32_t index)
-{
-    void **vt = *(void ***)self;
-    return ((char (CC_THISCALL *)(CCDDrive *, int32_t))vt[1])(self, index);
-}
 
 /* The store at the end of FindOnDrive (0x4E01B3..0x4E0257 and 0x4E0320..0x4E03C6, the same code twice): copies the n bytes at
  * src into the string, reusing its buffer when the reference count byte in front of it allows it. Returns nothing; the caller
@@ -215,7 +219,7 @@ bool CCDDrive::FindOnDrive(msvc6::MsvcString *out, const char *name, uint32_t fl
         __builtin_memset(searched, 0, sizeof(searched));
         __builtin_memset(path, 0, sizeof(path));
         for (int32_t index = 1; index < S4R_CCDDRIVE_NAME_COUNT; ++index) {
-            letter = CallSetDriveLetter(this, index);
+            letter = SetDriveLetter(index);
             if (letter == 0)
                 continue;
             if (searched[(uint8_t)letter] != 0)
@@ -231,12 +235,12 @@ bool CCDDrive::FindOnDrive(msvc6::MsvcString *out, const char *name, uint32_t fl
     }
 
     if ((flags & 2) != 0) {
-        letter = CallSetDriveLetter(this, 1);
+        letter = SetDriveLetter(1);
         goto foundLetter;
     }
     for (int32_t index = 1; index < S4R_CCDDRIVE_NAME_COUNT; ++index) {
         if ((flags & (1u << index)) != 0) {
-            letter = CallSetDriveLetter(this, index);
+            letter = SetDriveLetter(index);
             if (letter != 0)
                 goto tailCheck;
         }
@@ -285,7 +289,7 @@ storeText:
 
 bool CC_THISCALL S4R_CCDDrive_FindOnDrive(CCDDrive *self, msvc6::MsvcString *out, const char *name, uint32_t flags)
 {
-    bool result = self->FindOnDrive(out, name, flags);
+    bool result = self->CCDDrive::FindOnDrive(out, name, flags);
     S4R_NO_TAIL_JUMP();
     return result;
 }

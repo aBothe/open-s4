@@ -14,25 +14,16 @@
    4. Unless loadFile is nonzero, call the XML loader (0x0046C810, LoadXml) on this. */
 #include <string.h>
 
-#include "StoreVtable.hpp"
 #include "game/objects/VehicleTypeData.hpp"
 #include "game/info/CVehicleInfoMgr.hpp"
-
-/* 0x0046CDF0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-void game::info::CVehicleInfoMgr::SetVtableOnly()
-{
-    StoreVtable(game::info::CVehicleInfoMgr::GlobalObject(), reinterpret_cast<const void *>(game::info::CVehicleInfoMgr::kVtable));
-}
-
-void CC_CDECL S4R_CVehicleInfoMgr_SetVtableOnly()
-{
-    game::info::CVehicleInfoMgr::SetVtableOnly();
-    S4R_NO_TAIL_JUMP();
-}
 
 namespace game::info {
 
 namespace {
+
+/* the DLL variable of the global object (the exe's old place 0x732B94 is a moved global): zero-filled, so no constructor runs at
+   start-up; SetVtableOnly constructs it */
+alignas(4) uint8_t kVehicleInfoMgrStorage[sizeof(CVehicleInfoMgr)] = {};
 
 /* One 12-byte node of the list at 0x005CB058: the record index parts d and c, and the pointer p to the 23 record dwords. */
 struct InfoNode {
@@ -44,6 +35,18 @@ struct InfoNode {
 static_assert(sizeof(InfoNode) == 12, "CVehicleInfoMgr: a list node is 12 bytes");
 
 } /* namespace */
+
+/* the global object: the DLL variable above (not a function-local static) */
+CVehicleInfoMgr &CVehicleInfoMgr::Instance()
+{
+    return *reinterpret_cast<CVehicleInfoMgr *>(kVehicleInfoMgrStorage);
+}
+
+/* 0x0046CDF0 (cdecl, no arguments; ret 0): constructs the global object; the compiler stores its vtable pointer and nothing else */
+void CVehicleInfoMgr::SetVtableOnly()
+{
+    new (&Instance()) CVehicleInfoMgr();
+}
 
 /* 0x0046C790 (thiscall, two byte arguments; ret 8): see the header. */
 void CVehicleInfoMgr::Init(uint8_t force, uint8_t loadFile) {
@@ -70,8 +73,15 @@ void CVehicleInfoMgr::Init(uint8_t force, uint8_t loadFile) {
 
 } /* namespace game::info */
 
+/* 0x0046CDF0: hook thunk of CVehicleInfoMgr::SetVtableOnly (cdecl, no arguments; ret 0) */
+void CC_CDECL S4R_CVehicleInfoMgr_SetVtableOnly()
+{
+    game::info::CVehicleInfoMgr::SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* Hook entry point: the init 0x0046C790. The thunk passes the two byte arguments through and returns as the original (ret 8). */
 void CC_THISCALL S4R_CVehicleInfoMgr_Init(game::info::CVehicleInfoMgr *self, uint8_t force, uint8_t loadFile) {
-    self->Init(force, loadFile);
+    self->CVehicleInfoMgr::Init(force, loadFile);
     S4R_NO_TAIL_JUMP();
 }

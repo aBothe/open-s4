@@ -8,13 +8,12 @@
 /* CRegistry.cpp - CRegistry (CRegistry.hpp) */
 #include "s4.h"
 
-#include "StoreVtable.hpp"
 #include "addons/CRegistry.hpp"
 
-/* 0x004F3070 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+/* 0x004F3070 (cdecl, no arguments; ret 0): constructs the global object in place */
 void addons::CRegistry::SetVtableOnly()
 {
-    StoreVtable(&addons::CRegistry::Object(), reinterpret_cast<const void *>(addons::CRegistry::kVtable));
+    new (&addons::CRegistry::Object()) addons::CRegistry();
 }
 
 void CC_CDECL S4R_CRegistry_SetVtableOnly()
@@ -37,4 +36,9 @@ bool CRegistry::KeyExists(const char *key)
     return true;
 }
 
-bool CC_THISCALL S4R_Registry_KeyExists(void *self, const char *key) { return ((CRegistry *)self)->KeyExists(key); }
+bool CC_THISCALL S4R_Registry_KeyExists(void *self, const char *key)
+{
+    const bool result = static_cast<CRegistry *>(self)->CRegistry::KeyExists(key);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

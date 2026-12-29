@@ -2,7 +2,7 @@
  * @file CAIWatchTowers.cpp
  * @brief CAIWatchTowers (namespace game::ai): the eight virtual slots (0x518180 to 0x518280).
  * @details
- *   The vtable is 0x5F7A48 (no base class).
+ *   No base class. The vtable is the compiler's; the exe's 0x5F7A48 is no longer written.
  */
 
 /*
@@ -21,6 +21,10 @@
 using game::ai::entities::CAIWatchTowers;
 
 namespace {
+
+/* the DLL variable of the global watch-tower object (the exe's old place 0x807380 is a moved global): zero-filled, so no
+   constructor runs at start-up; ConstructGlobal constructs it */
+alignas(4) uint8_t kWatchTowersStorage[sizeof(CAIWatchTowers)] = {};
 
 /* the entry update's offset table (0x518000, read from the exe with pefile at 0x5F8131 .. 0x5F817C): 19 (dx, dy) pairs of signed
    bytes, in order; the original reads them from the record at byte -1 (dx) and byte 0 (dy) of each four-byte step. */
@@ -41,6 +45,19 @@ uint8_t *EntryAt(CAIWatchTowers *self, uint32_t index)
 } /* namespace */
 
 namespace game::ai::entities {
+
+/* the global object: the DLL variable above (not a function-local static) */
+CAIWatchTowers &CAIWatchTowers::Instance()
+{
+    return *reinterpret_cast<CAIWatchTowers *>(kWatchTowersStorage);
+}
+
+/* 0x518160 (thiscall, no arguments; ret 0): the constructor body (see the header). The compiler stores the vtable pointer. */
+CAIWatchTowers::CAIWatchTowers()
+{
+    flag = 0;
+    callback = kNoOpCallback;
+}
 
 /* 0x518180 (ret 0): slot 0, Init. Resets the entry array, then the flag, used, top and the cursor and counter. */
 void CAIWatchTowers::Init()
@@ -230,52 +247,52 @@ void CAIWatchTowers::NoOpCallback(uint32_t, uint32_t)
 
 } /* namespace game::ai::entities */
 
-/* 0x518180: thunk to CAIWatchTowers::Init */
+/* 0x518180: thunk to CAIWatchTowers::Init (qualified: a direct call, not through the vtable) */
 void CC_THISCALL S4R_CAIWatchTowers_Init(CAIWatchTowers *self)
 {
-    self->Init();
+    self->CAIWatchTowers::Init();
 }
 
 /* 0x5181B0: thunk to CAIWatchTowers::ClearFlag */
 void CC_THISCALL S4R_CAIWatchTowers_ClearFlag(CAIWatchTowers *self)
 {
-    self->ClearFlag();
+    self->CAIWatchTowers::ClearFlag();
 }
 
 /* 0x5182C0: thunk to CAIWatchTowers::SetCallbackSuppressed */
 void CC_THISCALL S4R_CAIWatchTowers_SetCallbackSuppressed(CAIWatchTowers *self, uint32_t suppressed)
 {
-    self->SetCallbackSuppressed(suppressed);
+    self->CAIWatchTowers::SetCallbackSuppressed(suppressed);
 }
 
 /* 0x5182F0: thunk to CAIWatchTowers::ResetCallback */
 void CC_THISCALL S4R_CAIWatchTowers_ResetCallback(CAIWatchTowers *self)
 {
-    self->ResetCallback();
+    self->CAIWatchTowers::ResetCallback();
 }
 
 /* 0x5181C0: thunk to CAIWatchTowers::Allocate */
 uint32_t CC_THISCALL S4R_CAIWatchTowers_Allocate(CAIWatchTowers *self, uint32_t a, uint32_t b, uint32_t c)
 {
-    return self->Allocate(a, b, c);
+    return self->CAIWatchTowers::Allocate(a, b, c);
 }
 
 /* 0x5181F0: thunk to CAIWatchTowers::Remove */
 void CC_THISCALL S4R_CAIWatchTowers_Remove(CAIWatchTowers *self, uint32_t index)
 {
-    self->Remove(index);
+    self->CAIWatchTowers::Remove(index);
 }
 
 /* 0x518220: thunk to CAIWatchTowers::Tick */
 void CC_THISCALL S4R_CAIWatchTowers_Tick(CAIWatchTowers *self)
 {
-    self->Tick();
+    self->CAIWatchTowers::Tick();
 }
 
 /* 0x518280: thunk to CAIWatchTowers::UpdateEntries */
 void CC_THISCALL S4R_CAIWatchTowers_UpdateEntries(CAIWatchTowers *self)
 {
-    self->UpdateEntries();
+    self->CAIWatchTowers::UpdateEntries();
 }
 
 /* 0x518110: thunk to CAIWatchTowers::AllocateIndex */
@@ -339,26 +356,18 @@ uint32_t CC_THISCALL S4R_CAIWatchTowers_NextUsed(CAIWatchTowers *self, uint32_t 
     return next;
 }
 
-/* 0x518160 (thiscall, no arguments; ret 0; eax = this): the constructor body (see the header) */
-game::ai::entities::CAIWatchTowers *game::ai::entities::CAIWatchTowers::ConstructInPlace()
-{
-    vptr = 0x005F7A48u;
-    flag = 0;
-    callback = 0x005182B0u;
-    return this;
-}
-
+/* 0x518160 (thiscall, no arguments; ret 0; eax = this): the constructor, placed at self */
 game::ai::entities::CAIWatchTowers *CC_THISCALL S4R_CAIWatchTowers_ConstructInPlace(game::ai::entities::CAIWatchTowers *self)
 {
-    game::ai::entities::CAIWatchTowers *const result = self->ConstructInPlace();
+    game::ai::entities::CAIWatchTowers *const result = new (self) game::ai::entities::CAIWatchTowers();
     S4R_NO_TAIL_JUMP();
     return result;
 }
 
-/* 0x518310 (cdecl, no arguments; ret 0; eax = the object): the global at 0x807380 is built by ConstructInPlace (0x518160) */
+/* 0x518310 (cdecl, no arguments; ret 0; eax = the object): constructs the global object (Instance) */
 game::ai::entities::CAIWatchTowers *game::ai::entities::CAIWatchTowers::ConstructGlobal()
 {
-    return Instance().ConstructInPlace();
+    return new (&Instance()) CAIWatchTowers();
 }
 
 game::ai::entities::CAIWatchTowers *CC_CDECL S4R_CAIWatchTowers_ConstructGlobal()

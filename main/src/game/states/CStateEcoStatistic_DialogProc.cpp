@@ -52,7 +52,7 @@ void SendStatisticText(int param)
     copy.res = 0;
     msvc6::UnwindGuard freeCopy([&copy] { copy.Free(); }); /* unwind state 1: ~basic_string of the original */
     static_cast<CRandomMaps *>(CStateEndStatistic::Obj65D6D0())->CallParseMapName(text, &copy);
-    static_cast<CClipboard *>(CStateEndStatistic::Obj653FA8())->CallSetFromString(&copy);
+    static_cast<CClipboard *>(CStateEndStatistic::Obj653FA8())->SetFromString(&copy);
     freeCopy.Dismiss();
     copy.ReleaseShared(); /* the original releases the buffer inline: count 0 or 0xFF frees it, else the count goes down */
 }

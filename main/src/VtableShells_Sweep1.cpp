@@ -6,10 +6,10 @@
 #include "s4.h"
 #include "VtableShells_Sweep1.hpp"
 
-/* 0x4015D0: stores the vtable 0x5C1A54 and runs ReleaseGlobals (0x4018E0, hooked); the original tail-jumps to it */
+/* 0x4015D0: the destructor body of CWorldManager (stores its vtable and runs ReleaseGlobals, 0x4018E0; the original tail-jumps to it) */
 void CC_THISCALL S4R_CWorldManager_DtorBody_4015D0(CWorldManager *self)
 {
-    self->DtorBody();
+    self->CWorldManager::~CWorldManager();
     S4R_NO_TAIL_JUMP();
 }
 

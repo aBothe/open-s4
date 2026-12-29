@@ -8,7 +8,6 @@
  * (USER32, KERNEL32, MSVCP60, MSVCRT), called through their IAT slots as the original does.
  */
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "CClipboard.hpp"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
@@ -36,13 +35,12 @@ int32_t CClipboard::SetFromString(const msvc6::MsvcString *text)
     if (text->len == 0u)
         return static_cast<int32_t>(reinterpret_cast<uintptr_t>(text));
     const char *const s = (text->ptr != nullptr) ? text->ptr : MsvcString_Nullstr;
-    void *const *const vtable = *reinterpret_cast<void *const *const *>(this);
-    return reinterpret_cast<int32_t(CC_THISCALL *)(CClipboard *, const char *)>(vtable[1])(this, s);
+    return SetText(s);
 }
 
 int32_t CC_THISCALL S4R_CClipboard_SetFromString(CClipboard *self, const msvc6::MsvcString *text)
 {
-    const int32_t r = self->SetFromString(text);
+    const int32_t r = self->CClipboard::SetFromString(text);
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -70,7 +68,7 @@ int32_t CClipboard::SetText(const char *text)
 
 int32_t CC_THISCALL S4R_CClipboard_SetText(CClipboard *self, const char *text)
 {
-    const int32_t r = self->SetText(text);
+    const int32_t r = self->CClipboard::SetText(text);
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -158,19 +156,19 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
 
 int32_t CC_THISCALL S4R_CClipboard_GetText(CClipboard *self, msvc6::MsvcString *out, int32_t maxLen)
 {
-    const int32_t r = self->GetText(out, maxLen);
+    const int32_t r = self->CClipboard::GetText(out, maxLen);
     S4R_NO_TAIL_JUMP();
     return r;
 }
 
-/* 0x4E2590 (see the header): one store of the vptr at the global object, nothing else (no return value) */
-void CClipboard::SetVtableOnly()
+/* 0x4E2590 (see the header): constructs the object in the DLL storage; the vptr is the one of the class */
+void CClipboard::ConstructInstance()
 {
-    StoreVtable(Instance(), reinterpret_cast<const void *>(kVtable));
+    new (Instance()) CClipboard();
 }
 
-void CC_CDECL S4R_CClipboard_SetVtableOnly()
+void CC_CDECL S4R_CClipboard_ConstructInstance()
 {
-    CClipboard::SetVtableOnly();
+    CClipboard::ConstructInstance();
     S4R_NO_TAIL_JUMP();
 }

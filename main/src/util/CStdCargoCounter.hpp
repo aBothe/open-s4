@@ -1,6 +1,8 @@
-/* util/CStdCargoCounter.hpp - the CStdCargoCounter class (RTTI CStdCargoCounter, vtable 0x5D6530; its only code slot is the counter
-   0x46ABF0, rebuilt as Count). Layout as far as read: +0 the vtable, +4 a pointer that Reset frees (Count also adds 1 to it, see
-   Count), +8 .. +0x28 counters. The name is a guess. */
+/* util/CStdCargoCounter.hpp - the CStdCargoCounter class (RTTI CStdCargoCounter, vtable 0x5D6530 in the exe; the RTTI has no entry
+   for it). Its only virtual slot is slot 0, the counter 0x46ABF0, rebuilt as Count: the exe's vehicle code (the slot 45 bodies that
+   Vehicles.GetFerryCargoInArea calls) reads the counter's vtable pointer and calls slot 0, so the slot order is kept. The vtable is
+   the compiler's; the exe's 0x5D6530 is no longer written. Layout: +0 the vtable pointer, +4 a pointer that Reset frees (Count also
+   adds 1 to it, see Count), +8 .. +0x28 counters. The name is a guess. */
 #ifndef S4R_CSTDCARGOCOUNTER_HPP
 #define S4R_CSTDCARGOCOUNTER_HPP
 
@@ -8,8 +10,9 @@
 
 class CStdCargoCounter {
 public:
-    /* the vtable pointer (0x5D6530 for CStdCargoCounter itself) */
-    uintptr_t vtable;
+    /* the vtable pointer is stored by the compiler and nothing else; the fields are set by ClearAll (the original did the same) */
+    CStdCargoCounter() {}
+
     /* +4: the pointer freed by Reset (0x5AFEF6) */
     void *buffer;
     /* +8 and +0xC: counters, cleared by Reset */
@@ -32,12 +35,16 @@ public:
        freeing anything. The original leaves eax 0 at the ret. The name is a guess. */
     uint32_t ClearAll();
 
-    /* 0x46ABF0 (thiscall, two stack arguments; ret 8): counts one event. Every call first adds 1 to +4 (the field Reset
-       frees, see the comment on Count in CStdCargoCounter.cpp). kind 1 adds 1 to +8 and reads the byte table at 0x72E0FC by index: 0 adds 1 to +0x14;
-       otherwise +0x10 gets 1 and one of +0x18, +0x1C, +0x20, +0x24 gets 1 (by index - 1 through a jump table, 0..3 only).
-       kind 4 adds 1 to +0xC and, for index 5, 1 to +0x28. */
-    void Count(uint32_t kind, uint32_t index);
+    /* 0x46ABF0 (thiscall, two stack arguments; ret 8), virtual slot 0: counts one event. Every call first adds 1 to +4 (the field
+       Reset frees, see the comment on Count in CStdCargoCounter.cpp). kind 1 adds 1 to +8 and reads the byte table at 0x72E0FC by
+       index: 0 adds 1 to +0x14; otherwise +0x10 gets 1 and one of +0x18, +0x1C, +0x20, +0x24 gets 1 (by index - 1 through a jump
+       table, 0..3 only). kind 4 adds 1 to +0xC and, for index 5, 1 to +0x28. */
+    virtual void Count(uint32_t kind, uint32_t index);
 };
+
+static_assert(sizeof(CStdCargoCounter) == 0x2C, "CStdCargoCounter: vtable pointer and ten dwords");
+static_assert(offsetof(CStdCargoCounter, buffer) == 0x04, "CStdCargoCounter: +4");
+static_assert(offsetof(CStdCargoCounter, count28) == 0x28, "CStdCargoCounter: +0x28");
 
 /* the hook entry (thiscall) */
 void CC_THISCALL S4R_CStdCargoCounter_Reset(CStdCargoCounter *self);

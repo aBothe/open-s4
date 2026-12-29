@@ -205,7 +205,7 @@ void CopyCodeCommand()
     S4R_GuiSound(2);
     CClipboard *const clipboard = static_cast<CClipboard *>(::game::states::menus::CStateEndStatistic::Obj653FA8()); /* taken before the text, as in the original */
     const char *text = Gui()->GetText(CurrentDialog(), kControlCodeText);
-    clipboard->CallSetText(text);
+    clipboard->SetText(text);
 }
 
 /* 0x548E68 (control 0x7E5, paste the code): the clipboard gives a string; a code of eight or more characters is parsed
@@ -221,7 +221,7 @@ void PasteCodeCommand()
     code.len = 0;
     code.res = 0;
     msvc6::UnwindGuard releaseCode([&code] { code.ReleaseShared(); });
-    static_cast<CClipboard *>(::game::states::menus::CStateEndStatistic::Obj653FA8())->CallGetText(&code, 8);
+    static_cast<CClipboard *>(::game::states::menus::CStateEndStatistic::Obj653FA8())->GetText(&code, 8);
     const char *text = code.ptr != nullptr ? code.ptr : msvcp_string_nullstr;
     if (text == nullptr)
         return;

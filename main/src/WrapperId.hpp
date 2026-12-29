@@ -109,9 +109,6 @@
     X(CRandomMaps_ResolveMapName, 0x4F2C20, "wrapper:CRandomMaps::CallResolveMapName") \
     X(CRandomMaps_ReturnDword0CIfFlag04, 0x4F2F30, "wrapper:CRandomMaps::CallReturnDword0CIfFlag04") \
     X(CRandomMaps_ReturnDword08Plus0xC4IfFlag04, 0x4F2F40, "wrapper:CRandomMaps::CallReturnDword08Plus0xC4IfFlag04") \
-    X(CClipboard_SetFromString, 0x4E2350, "wrapper:CClipboard::CallSetFromString") \
-    X(CClipboard_SetText, 0x4E22D0, "wrapper:CClipboard::CallSetText") \
-    X(CClipboard_GetText, 0x4E2370, "wrapper:CClipboard::CallGetText") \
     X(CFutureEvents_Schedule, 0x4A4A00, "wrapper:CFutureEvents::CallSchedule") \
     X(CDarkTribe_Slot0, 0x48F0C0, "wrapper:CDarkTribe::CallSlot0") \
     X(CDarkTribe_Slot1, 0x48F1F0, "wrapper:CDarkTribe::CallSlot1") \

@@ -1,7 +1,7 @@
-/* util/CTrace.hpp - the CTrace class (RTTI name CTrace, vtable 0x5F4FE0; one virtual function, the scalar deleting destructor
-   0x4F68E0). Layout: +0 the vtable, +4 a serial, +8 a value, +0xC the next trace in the global list. The globals: 0x7D27E4 is the
-   last serial handed out (named by Register), 0x7D27E8 is the number of traces registered (the print routine 0x4F6970 shows it),
-   0x7D27EC is the head of the list of all registered traces. Nothing unlinks an object. */
+/* util/CTrace.hpp - the CTrace class (RTTI name CTrace, vtable 0x5F4FE0). Its one virtual function is the scalar deleting destructor
+   (vtable slot 0, 0x4F68E0). Layout: +0 the vtable, +4 a serial, +8 a value, +0xC the next trace in the global list. The globals:
+   0x7D27E4 is the last serial handed out (named by Register), 0x7D27E8 is the number of traces registered (the print routine 0x4F6970
+   shows it), 0x7D27EC is the head of the list of all registered traces. Nothing unlinks an object. */
 #ifndef S4R_CTRACE_HPP
 #define S4R_CTRACE_HPP
 
@@ -9,8 +9,12 @@
 
 class CTrace {
 public:
-    /* the vtable pointer (0x5F4FE0 for CTrace itself) */
-    uintptr_t vtable;
+    /* the object starts with the vptr (the class's own vtable); the constructor leaves the other fields as they are */
+    CTrace() {}
+
+    /* vtable slot 0 (0x4F68E0): the deleting destructor; the object is freed when the call asks for it */
+    virtual ~CTrace() {}
+
     /* +4: the serial of this trace (from LastSerial) */
     uint32_t serial;
     /* +8: the value given to Register */
@@ -25,16 +29,8 @@ public:
     /* the log stream of all traces, an std::ofstream (0x7D2738 in the original; the virtual base is at +0x58) */
     static uint8_t *LogStream() { alignas(8) static uint8_t stream[0xB0]{}; return stream; }
 
-    /* 0x4F6950 (thiscall, no arguments; ret): the base destructor. It only stores the CTrace vtable (0x5F4FE0) into the object, so a
-       derived object is left with the CTrace vtable. The deleting destructor 0x4F68E0 calls it first. */
-    void BaseDestructor();
-
-    /* 0x4F68E0 (thiscall, one argument: the flags; ret 4; slot 0 of the vtable): the scalar deleting destructor. Runs BaseDestructor,
-       then frees the object (0x5AFEF6) when bit 0 of the flags is set. Returns this. */
-    CTrace *DeletingDestructor(uint32_t flags);
-
-    /* 0x4F6900 (thiscall, one argument that is not read; ret 4): stores the CTrace vtable into the object and returns the object
-       (eax). The argument is unused by the original; its meaning is not known. */
+    /* 0x4F6900 (thiscall, one argument that is not read; ret 4): constructs the trace in place (the constructor stores the vptr
+       only) and returns the object (eax). The argument is unused by the original; its meaning is not known. */
     CTrace *Init(uint32_t unused);
 
     /* 0x4F6910 (thiscall, one argument: the value; ret 4): the serial is the last serial plus one (also stored in the global), the
@@ -56,12 +52,15 @@ public:
 };
 
 /* the hook entries (thiscall) */
-void CC_THISCALL S4R_CTrace_BaseDestructor(CTrace *self);
-CTrace *CC_THISCALL S4R_CTrace_DeletingDestructor(CTrace *self, uint32_t flags);
 CTrace *CC_THISCALL S4R_CTrace_Init(CTrace *self, uint32_t unused);
 void CC_THISCALL S4R_CTrace_Register(CTrace *self, uint32_t value);
 void CC_THISCALL S4R_CTrace_LinkAtHead(CTrace *self, uint32_t unused);
 CTrace *CC_THISCALL S4R_CTrace_CopyValueFrom(CTrace *self, const CTrace *source);
 void *CC_THISCALL S4R_CTrace_WriteLogLine(CTrace *self); /* 0x4F69F0 (thiscall, ret 0; eax = the log stream) */
+
+static_assert(offsetof(CTrace, serial) == 0x4, "CTrace::serial");
+static_assert(offsetof(CTrace, value) == 0x8, "CTrace::value");
+static_assert(offsetof(CTrace, next) == 0xC, "CTrace::next");
+static_assert(sizeof(CTrace) == 0x10, "CTrace");
 
 #endif
