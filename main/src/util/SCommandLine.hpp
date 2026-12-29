@@ -11,8 +11,8 @@
 namespace util {
 
 struct SCommandLine {
-    static unsigned &Argc() { return GAME_VAR(unsigned, 0x00A32690u); }     /* number of arguments */
-    static char **&Argv() { return GAME_VAR(char **, 0x00A3267Cu); }        /* the arguments, Argc() of them */
+    static unsigned &Argc() { static unsigned value{}; return value; } /* 0xA32690: number of arguments */
+    static char ** &Argv() { static char **value{}; return value; } /* 0xA3267C: the arguments, Argc() of them */
 };
 
 }
