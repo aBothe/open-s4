@@ -12,8 +12,8 @@ namespace game::states::addons {
 class CStateAOCampaigns : public CGameState {
 public:
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B439Cu); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43A0u); }
+    static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { static DWORD value{}; return value; }
 
     explicit CStateAOCampaigns(int unused);           /* 0x4bf4b0 */
     ~CStateAOCampaigns() override;                    /* 0x4bf550 (deleting: 0x4bf530) */

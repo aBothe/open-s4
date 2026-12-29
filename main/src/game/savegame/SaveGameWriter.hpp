@@ -5,6 +5,7 @@
 #ifndef S4R_SAVEGAMEWRITER_HPP
 #define S4R_SAVEGAMEWRITER_HPP
 
+#include "game/unnamed/StaticStringsAt7B43D8.hpp"
 #include "msvc6.h"
 #include "io/CMapFile.hpp"
 #include "game/simulation/CObjectView.hpp"
@@ -21,7 +22,7 @@ namespace savegame {
 class SaveGameWriter {
 public:
     /* 0x007B4400: the extra text of dialog 0x23 (a text pointer), copied into the save header */
-    static const char *&Dialog23ExtraText() { return GAME_VAR(const char *, 0x007B4400u); }
+    static const char *&Dialog23ExtraText() { return const_cast<const char *&>(::game::unnamed::StaticStringsAt7B43D8::Instance().stringAt24.ptr); } /* the pointer of that string */
     explicit SaveGameWriter(io::CMapFile *file) : file_(file) {}
 
     io::CMapFile *File() const { return file_; }

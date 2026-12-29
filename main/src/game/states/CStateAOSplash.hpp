@@ -12,8 +12,8 @@
 namespace game::states::addons {
 class CStateAOSplash : public CGameState {
 public:
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B43C4u); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43C8u); }
+    static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { static DWORD value{}; return value; }
     static uint8_t &EscFlag() { return GAME_VAR(uint8_t, 0x00A0A530u); } /* cleared by Esc (its use is not known) */
 
     explicit CStateAOSplash(int param);               /* 0x4c0700 */

@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATEBRIEFING_HPP
 #define S4R_CSTATEBRIEFING_HPP
 
+#include "game/unnamed/StaticStringsAt7B43D8.hpp"
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
 #include "msvc6_string.h"
@@ -18,7 +19,7 @@ public:
     static uint8_t &PictureShown() { static uint8_t value{}; return value; } /* 0x7B4425 */
     static int &Campaign() { static int value{}; return value; } /* 0x7B441C */
     static int &Mission() { static int value{}; return value; } /* 0x7B4420 */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43D0u); }
+    static DWORD &LastRender() { static DWORD value{}; return value; }
     /* std::string formats built by static initializers (0x4C0F20, 0x4C1120), index campaign - 1:
        "Map\Campaign\roman%02i.map"..., "Snd\Campaign\roman%02i.mp3"... */
     static msvc6::MsvcString *CampaignMapFormats() { static msvc6::MsvcString formats[6]{}; return formats; } /* 0x7B4430 */
@@ -29,10 +30,10 @@ public:
     static const int *BriefingImages() { return reinterpret_cast<const int *>(0x005FD844u); }
 
     /* the texts of the briefing dialog: std::strings at fixed addresses, filled by the briefing states and the save loader */
-    static msvc6::MsvcString &TitleText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43DCu); }    /* control 0x814 */
-    static msvc6::MsvcString &BodyText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43ECu); }     /* the scrolling text */
-    static msvc6::MsvcString &SubtitleText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43FCu); } /* control 0x815 */
-    static msvc6::MsvcString &PictureText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B440Cu); }  /* control 0x80A */
+    static msvc6::MsvcString &TitleText() { return ::game::unnamed::StaticStringsAt7B43D8::Instance().stringAt04; }    /* control 0x814 */
+    static msvc6::MsvcString &BodyText() { return ::game::unnamed::StaticStringsAt7B43D8::Instance().stringAt14; }     /* the scrolling text */
+    static msvc6::MsvcString &SubtitleText() { return ::game::unnamed::StaticStringsAt7B43D8::Instance().stringAt24; } /* control 0x815 */
+    static msvc6::MsvcString &PictureText() { return ::game::unnamed::StaticStringsAt7B43D8::Instance().stringAt34; }  /* control 0x80A */
     explicit CStateBriefing(int param);            /* 0x4c1310: param = mission << 16 | campaign */
     ~CStateBriefing() override;                    /* 0x4c15f0 (deleting: 0x4c15d0) */
     bool Run() override;                           /* 0x4c1ee0 */

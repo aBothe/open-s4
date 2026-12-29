@@ -16,6 +16,13 @@ struct StaticStringsAt7B43D8 {
     msvc6::MsvcString stringAt24; /* +0x24 */
     msvc6::MsvcString stringAt34; /* +0x34 */
 
+    static StaticStringsAt7B43D8 &Instance()
+    {
+        alignas(4) static uint8_t storage[0x44]{};
+        static_assert(sizeof(StaticStringsAt7B43D8) == sizeof storage, "StaticStringsAt7B43D8 size");
+        return reinterpret_cast<StaticStringsAt7B43D8 &>(storage);
+    }
+
     /* 0x4C0D90 (thiscall, no arguments; ret 0): releases the strings in the original's order (+0x34, +0x24, +0x14, +0x04) */
     void Destroy();
 

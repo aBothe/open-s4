@@ -12,7 +12,7 @@ void CC_CDECL S4R_RefreshAddOnPicture(void); /* GuiRefreshAddOnPicture.cpp */
 namespace GuiRefreshAddOnPicture {
 
 /* 0x007B43CC */
-inline int32_t &PictureIndex() { return GAME_VAR(int32_t, 0x007B43CCu); }
+inline int32_t &PictureIndex() { static int32_t value{}; return value; }
 
 } /* namespace GuiRefreshAddOnPicture */
 

@@ -11,6 +11,7 @@
  *   - every other path: nothing in a network game (netGame != 0 returns false). Otherwise wParam 0x41..0x7A is looked up in
  *     KeyGroupTable (13 = no group, false). The groups select controls of the menu dialogs (see OnShortcut below).
  */
+#include "game/unnamed/StaticStringsAt7B43D8.hpp"
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
@@ -45,7 +46,7 @@ constexpr int32_t kDialog4 = 4;
 constexpr int32_t kDialog5 = 5;
 
 /* the flag at 0x7B4404 (name not decoded): when it is set, group 5 selects its controls without the mode test */
-uint32_t &ShortcutFlag() { return GAME_VAR(uint32_t, 0x007B4404u); }
+uint32_t &ShortcutFlag() { return reinterpret_cast<uint32_t &>(::game::unnamed::StaticStringsAt7B43D8::Instance().stringAt24.len); } /* the length of the briefing's subtitle */
 /* the game type's mode index (CGameType +0x50); group 5 selects its controls when it is 3 */
 constexpr int kModeThree = 3;
 

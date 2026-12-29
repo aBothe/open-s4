@@ -16,13 +16,13 @@ namespace game::states::addons {
 class CStateAOBriefing : public CGameState {
 public:
 
-    static msvc6::MsvcString * SpeechFormat() { return reinterpret_cast<msvc6::MsvcString *>(0x007B42C0u); } /* six strings of 0x10 bytes: the speech file of campaign - 0xB */
-    static msvc6::MsvcString * MapFormat() { return reinterpret_cast<msvc6::MsvcString *>(0x007B4320u); } /* six strings of 0x10 bytes: the map file of campaign - 0xB */
+    static msvc6::MsvcString * SpeechFormat() { static msvc6::MsvcString strings[6]{}; return strings; } /* six strings of 0x10 bytes: the speech file of campaign - 0xB */
+    static msvc6::MsvcString * MapFormat() { static msvc6::MsvcString strings[6]{}; return strings; } /* six strings of 0x10 bytes: the map file of campaign - 0xB */
     static const int * Images() { return reinterpret_cast<const int *>(0x005FCD98u); } /* [12 * (campaign - 0xB) + mission] */
 
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B42BAu); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B4380u); }
+    static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { static DWORD value{}; return value; }
 
     /* the scrolling text of the dialog: the object at 0x00A09518 */
     static ::game::CTextScroller &Scroller() { return *reinterpret_cast<::game::CTextScroller *>(0x00A09518u); }

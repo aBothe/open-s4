@@ -546,17 +546,17 @@ static void CC_CDECL Destroy_004BA950()
 
 static void CC_CDECL Destroy_004BCD70()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B4320u, 16, 6, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::addons::CStateAOBriefing::MapFormat()), 16, 6, IAT_PTR(0x005C1530u));
 }
 
 static void CC_CDECL Destroy_004BCFD0()
 {
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B42C0u, 16, 6, IAT_PTR(0x005C1530u));
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(game::states::addons::CStateAOBriefing::SpeechFormat()), 16, 6, IAT_PTR(0x005C1530u));
 }
 
 static void CC_CDECL Destroy_004C0D80()
 {
-    startup::CallThis(S4R_StaticStringsAt7B43D8_Destroy, 0x007B43D8u);
+    startup::CallThis(S4R_StaticStringsAt7B43D8_Destroy, reinterpret_cast<uintptr_t>(&game::unnamed::StaticStringsAt7B43D8::Instance()));
 }
 
 static void CC_CDECL Destroy_004C10F0()
@@ -1753,7 +1753,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x007B43C5u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x007B4429u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B4428u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_StaticStringsAt7B43D8_Construct, 0x007B43D8u);
+    startup::CallThis(S4R_StaticStringsAt7B43D8_Construct, reinterpret_cast<uintptr_t>(&game::unnamed::StaticStringsAt7B43D8::Instance()));
     msvc6::AtExit(Destroy_004C0D80);
     ::game::states::campaigns::CStateBriefing::InitMapFormats();
     msvc6::AtExit(Destroy_004C10F0);

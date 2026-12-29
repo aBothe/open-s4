@@ -12,8 +12,8 @@ namespace game::states::addons {
 class CStateAOCampaignsSettle : public CGameState {
 public:
 
-    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B43AEu); } /* bit 0: the last render time is set */
-    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43A8u); }
+    static uint8_t &RenderInit() { static uint8_t value{}; return value; } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { static DWORD value{}; return value; }
     static int &Progress() { static int value{}; return value; } /* 0x7B452C: GetCampaignProgress(AOSETTLE_CAMPAIGN) when the screen opens */
 
     explicit CStateAOCampaignsSettle(int unused);             /* 0x4bfaa0 (the factory passes one unused int) */

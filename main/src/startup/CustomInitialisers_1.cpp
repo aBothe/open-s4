@@ -1,6 +1,7 @@
 /* startup/CustomInitialisers_1.cpp - the static initializers and atexit destructors of S4_Main.exe that the generator cannot
    write (InitialiserList.inc declares them), first part; see CustomInitialisers_2.cpp. */
 
+#include "game/states/campaigns/CStateAOBriefing.hpp"
 #include "config/CConfigManager.hpp"
 #include "util/SSystemInfo.hpp"
 #include "game/LobbyScreenState.hpp"
@@ -34,9 +35,8 @@ void ZeroString(msvc6::MsvcString &object)
 }
 
 /* a global std::string: the empty allocator, _Tidy(false), then the text */
-void AssignGlobalString(uint32_t address, const char *text)
+void AssignGlobalString(msvc6::MsvcString &object, const char *text)
 {
-    msvc6::MsvcString &object = GAME_VAR(msvc6::MsvcString, address);
     object.InitEmpty();
     object.Assign(text);
 }
@@ -46,13 +46,13 @@ void AssignGlobalString(uint32_t address, const char *text)
 /* 0x004BCB40 (cdecl, no arguments; ret 0): the map file names of the campaigns, the strings at 0x7B4320 .. 0x7B4370 */
 void CC_CDECL Initialise_004BCB40()
 {
-    ZeroString(GAME_VAR(msvc6::MsvcString, 0x007B4320u));
-    GAME_VAR(msvc6::MsvcString, 0x007B4320u).Assign("Map\\Campaign\\ao_roman%01i.map");
-    AssignGlobalString(0x007B4330u, "Map\\Campaign\\ao_viking%01i.map");
-    AssignGlobalString(0x007B4340u, "Map\\Campaign\\ao_maya%01i.map");
-    AssignGlobalString(0x007B4350u, "Map\\Campaign\\ao_settle%01i.map");
-    AssignGlobalString(0x007B4360u, "Map\\Campaign\\ao_trojan%02i.map");
-    AssignGlobalString(0x007B4370u, "Map\\Campaign\\ao_bonus.map");
+    ZeroString(game::states::addons::CStateAOBriefing::MapFormat()[0]);
+    game::states::addons::CStateAOBriefing::MapFormat()[0].Assign("Map\\Campaign\\ao_roman%01i.map");
+    AssignGlobalString(game::states::addons::CStateAOBriefing::MapFormat()[1], "Map\\Campaign\\ao_viking%01i.map");
+    AssignGlobalString(game::states::addons::CStateAOBriefing::MapFormat()[2], "Map\\Campaign\\ao_maya%01i.map");
+    AssignGlobalString(game::states::addons::CStateAOBriefing::MapFormat()[3], "Map\\Campaign\\ao_settle%01i.map");
+    AssignGlobalString(game::states::addons::CStateAOBriefing::MapFormat()[4], "Map\\Campaign\\ao_trojan%02i.map");
+    AssignGlobalString(game::states::addons::CStateAOBriefing::MapFormat()[5], "Map\\Campaign\\ao_bonus.map");
 }
 
 /* 0x00408640 (cdecl, no arguments; ret 0): the persistence registry tree is destroyed (the original's 0x408650) */
