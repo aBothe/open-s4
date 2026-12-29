@@ -4,6 +4,7 @@
    0x43C8C0 (slot 3), 0x43D500 (NotifyOwnerList), 0x441750 (NotifyOwnerListPair), 0x43FBB0 (ClearShipTarget), 0x440DF0
    (RouteCartGoods), 0x4405A0 (ClearDonkeyTarget), 0x43EA00 (IsDispatchDue), 0x43E230 (SumCountersForIndex), 0x441690
    (ChooseOwnerAction), 0x441430 (SumTradeAmounts). Not rebuilt: see the header. */
+#include "msvc6_vector.h"
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/trade/CInternationalTrader.hpp"
@@ -4041,10 +4042,6 @@ CC_THISCALL uint32_t S4R_CTradingBuildingRole_BlockShipId(game::roles::buildings
 /* 0x43B4A0 (thiscall, one argument: the stream; ret 4; returns this): see CTradingBuildingRole.hpp. */
 game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBuildingRole::ConstructForLoad(msvc6::IStream &stream)
 {
-    /* the VC6 insert of the entry vector (a std::vector instance, kept as the original): position, count, value */
-    using InsertEntriesFn = void (CC_THISCALL *)(void *vector, Entry2A0 *pos, unsigned count, const Entry2A0 *value);
-    const auto insertEntries = reinterpret_cast<InsertEntriesFn>(0x004423F0u);
-
     IBuildingRole::LoadFromStream(stream); /* 0x428D70 */
 
     /* the allocator byte of each vector comes from the argument slot, which still holds the stream */
@@ -4170,7 +4167,8 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
                 readBool(entry.flag8);
                 value = &entry;
             }
-            insertEntries(&entriesAlloc, entries2A4, 1, value);
+            /* the entry vector is a VC6 vector (its insert is 0x4423F0 in the exe) */
+            reinterpret_cast<msvc6::Vector<Entry2A0> *>(&entriesAlloc)->PushBack(*value);
         }
     }
 

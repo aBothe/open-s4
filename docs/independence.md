@@ -27,14 +27,15 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 
 | Figure | step 0 | step 1 | step 2 | step 3 so far |
 |---|---|---|---|---|
-| code addresses | 4602 | 729 | 678 | 678 |
+| code addresses | 4602 | 729 | 678 | 647 |
 | vtable addresses | 351 | 351 | 351 | 351 |
 | data addresses written | 4294 | 3784 | 3776 | 3450 |
 | data addresses only read | 445 | 442 | 440 | 305 |
 | data addresses only passed around | 1165 | 1162 | 1152 | 1076 |
 | constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 | 1151 |
 | import slots | 410 | 410 | 408 | 408 |
-| addresses the sources write as literals | 5413 | 5413 | 5359 | 5021 |
+| addresses the sources write as literals | 5413 | 5413 | 5359 | 4991 |
+| calls to exe functions without a hook | not counted | not counted | 29 | 0 |
 | wipe allow list | 6949 functions | 2073 functions | 140 functions (none of the exe) | 140 functions |
 
 The first move of step 3 raised `written` by 7, `read` by 5 and `constant` by 1 (after the second move: 2, 3 and 1; after the third only `constant` is up, by 1). The sources name no new address: with
@@ -51,6 +52,10 @@ At step 0 the allow list held 4879 "static initializer" rows: 3624 initializer g
 their constructor stubs and `atexit` registrars), 1210 `atexit` destructors, 16 STL helpers and 29 helpers never rebuilt.
 They are gone. The "C runtime" row rose by 3 in step 1: four stubs behind the `_initterm` thunk (`0x5B08A6` to
 `0x5B08C1`) were kept alive as part of that thunk's row, and are listed by themselves since the thunk is hooked.
+
+The wipe test only shows what a route runs. Step 2 ended with 29 calls into unrebuilt exe code on paths that no route
+took (`selection.ps1` later reached two). All are replaced: VC6 container instances by the `msvc6` templates, the rest
+by ports. `independence.py` counts the function entries the sources name that have no hook (`--list unhooked`).
 
 ## Steps
 

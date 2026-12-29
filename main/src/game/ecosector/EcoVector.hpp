@@ -60,7 +60,7 @@ struct EcoVector {
 
     /* 0x476FD0 (thiscall, three stack arguments pos, count, value; ret 0xC): vector<deque>::insert(pos, count, value). pos is the
        address of a record of this vector (or end). Records are copied with the deque copy constructor (0x478290) and assigned
-       with the deque assignment (0x4783A0, original). */
+       with the deque assignment (DequeRecord::Assign, 0x4783A0 in the exe). */
     void InsertQueues(uint32_t pos, uint32_t count, const msvc6::DequeRecord<uint16_t> *value);
 
     /* 0x49DE90 (thiscall, two stack arguments: newCount in records, the address of the value record; ret 8; no result read by its
@@ -133,6 +133,11 @@ struct EcoVector {
     /* 0x49E8A0 (stdcall, three stack arguments dst, count, value; ret 0xC; no this): copy-assigns the EcoVector at value to count
        EcoVector records from dst, dst + 16, ... (CopyAssign, 0x49FB90, for each). Nothing when count is 0. */
     static void FillRange(uint32_t dst, uint32_t count, uint32_t value);
+
+    /* vector<vector<word>>::insert(pos, value) (0x49E570 in the exe), for a list of EcoVector records: a copy of value goes in
+       front of the record at pos. The original copies the records it moves and frees the old ones; here they are moved as they
+       are, which leaves the same contents. */
+    void InsertVector(uint32_t pos, const EcoVector &value);
 
 };
 static_assert(sizeof(EcoVector) == 0x10, "EcoVector is 0x10 bytes");

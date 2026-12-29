@@ -166,21 +166,6 @@ template <class T> struct DequeRecord {
         }
     }
 
-    /* _Growmap (0x4795A0 in the exe for uint16_t): a new map of the given slot count with the used block pointers from a
-       quarter of the way in; the old map is freed. Returns the slot of the first copied pointer. */
-    T **GrowMap(uint32_t slots)
-    {
-        T **const grown = static_cast<T **>(OperatorNew(slots * sizeof(T *)));
-        T **const start = grown + (slots >> 2);
-        T **out = start;
-        for (T **node = begin.node; node != end.node + 1; ++node)
-            *out++ = *node;
-        OperatorDelete(map);
-        map = grown;
-        mapSize = slots;
-        return start;
-    }
-
     /* the number of elements from a to b (b not before a) */
     static int Distance(const DequeIterator<T> &a, const DequeIterator<T> &b)
     {
@@ -348,6 +333,22 @@ template <class T> struct DequeRecord {
         end.node = copied + used;
     }
 
+    /* push_back (0x479240 in the exe for uint16_t): end always names a free slot; a new block is bought as soon as the last
+       one of the current block is taken */
+    void PushBack(T value)
+    {
+        const bool hasRoom = count != 0 && end.cur != end.blockEnd;
+        if (!hasRoom)
+            BuyBack();
+        T *const place = end.cur;
+        end.cur = place + 1;
+        if (place)
+            *place = value;
+        if (hasRoom && end.cur == end.blockEnd)
+            BuyBack();
+        count++;
+    }
+
     /* push_front, inlined in the original: a new block when the deque is empty or begin is at its block's start */
     void PushFront(T value)
     {
@@ -447,6 +448,35 @@ template <class T> struct DequeRecord {
         /* the result: begin + before (0x4781F0 on a copy of begin) */
         *result = begin;
         result->Add(before);
+    }
+
+    /* operator= (0x4783A0 in the exe for uint16_t): the common elements are overwritten, then the rest of this deque is
+       erased or the rest of the source is pushed at the back */
+    void Assign(const DequeRecord &source)
+    {
+        if (this == &source)
+            return;
+        DequeIterator<T> in = source.begin;
+        DequeIterator<T> out = begin;
+        if (source.count <= count) {
+            while (in.cur != source.end.cur) {
+                *out.cur = *in.cur;
+                in.Increment();
+                out.Increment();
+            }
+            DequeIterator<T> following;
+            Erase(&following, out, end);
+        } else {
+            for (uint32_t i = count; i != 0; i--) {
+                *out.cur = *in.cur;
+                in.Increment();
+                out.Increment();
+            }
+            while (in.cur != source.end.cur) {
+                PushBack(*in.cur);
+                in.Increment();
+            }
+        }
     }
 };
 

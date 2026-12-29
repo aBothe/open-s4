@@ -28,10 +28,10 @@ inline void CopyConstructQueue(uint32_t dst, uint32_t src)
     S4R_DequeRecord_CopyConstruct(RecordAt(dst), RecordAt(src));
 }
 
-/* the deque assignment operator, still original (0x4783A0, thiscall, one stack argument; ret 4) */
+/* the deque assignment operator between a record address and a record */
 inline void AssignQueue(uint32_t dst, const msvc6::DequeRecord<uint16_t> *src)
 {
-    ((void(CC_THISCALL *)(void *, const void *))0x004783A0u)(RecordAt(dst), src);
+    RecordAt(dst)->Assign(*src);
 }
 
 inline uint8_t &ByteAt(uintptr_t address)
@@ -511,6 +511,33 @@ uint32_t EcoVector::CopyBytes(uint32_t first, uint32_t last, uint32_t out)
     for (uintptr_t s = first; s != last; ++s, ++d)
         *reinterpret_cast<uint8_t *>(d) = *reinterpret_cast<const uint8_t *>(s);
     return static_cast<uint32_t>(d);
+}
+
+void EcoVector::InsertVector(uint32_t pos, const EcoVector &value)
+{
+    EcoVector *const first = reinterpret_cast<EcoVector *>(begin);
+    EcoVector *const last = reinterpret_cast<EcoVector *>(end);
+    const int32_t size = Count16();
+    const int32_t index = static_cast<int32_t>(pos - begin) >> 4;
+    if (capacity != end) {
+        for (EcoVector *record = last; record != first + index; --record)
+            *record = record[-1];
+        CopyAssign(first + index, &value);
+        end += sizeof(EcoVector);
+        return;
+    }
+
+    const int32_t newCapacity = size + (size > 1 ? size : 1);
+    EcoVector *const block = static_cast<EcoVector *>(msvc6::OperatorNew(static_cast<uint32_t>(newCapacity) * sizeof(EcoVector)));
+    for (int32_t i = 0; i < index; ++i)
+        block[i] = first[i];
+    CopyAssign(block + index, &value);
+    for (int32_t i = index; i < size; ++i)
+        block[i + 1] = first[i];
+    msvc6::OperatorDelete(first);
+    begin = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(block));
+    end = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(block + size + 1));
+    capacity = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(block + newCapacity));
 }
 
 } /* namespace game::ecosector */

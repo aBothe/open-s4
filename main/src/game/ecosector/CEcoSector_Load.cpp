@@ -23,12 +23,8 @@ namespace game::ecosector {
 namespace {
 
 /* original callees: STL instances and the sub-object that is not rebuilt */
-using QueuePushFn             = void(CC_THISCALL *)(msvc6::DequeRecord<uint16_t> *self, const uint32_t *value);
-using InsertVectorFn          = void *(CC_THISCALL *)(EcoVector *self, uint32_t pos, const msvc6::Vector<uint16_t> *value);
 using InsertByteFn            = void *(CC_THISCALL *)(EcoVector *self, uint32_t pos, const uint8_t *value);
 
-const auto kQueuePush             = reinterpret_cast<QueuePushFn>(0x00479240u);             /* ret 4 */
-const auto kInsertVector          = reinterpret_cast<InsertVectorFn>(0x0049E570u);          /* ret 8 */
 const auto kInsertByte            = reinterpret_cast<InsertByteFn>(0x0049E2F0u);            /* ret 8 */
 
 /* a byte field is stored as a short; value is the one short slot of the original's frame, kept when a read fails */
@@ -153,8 +149,8 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
         for (int32_t i = 0; i < count; ++i) {
             uint32_t id = 0;
             stream >> (reinterpret_cast<int32_t *>(&id));
-            const uint32_t pushed = id; /* the push stores the low word */
-            kQueuePush(reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(kindQueues.begin) + kind, &pushed);
+            /* the push stores the low word */
+            (reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(kindQueues.begin) + kind)->PushBack(static_cast<uint16_t>(id));
         }
     }
 
@@ -170,7 +166,7 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
         words.Construct(&tag);
         msvc6::UnwindGuard wordsGuard([&words] { msvc6::OperatorDelete(words.first); });
         LoadWordVector(stream, words);
-        kInsertVector(&wordArrayRecords, wordArrayRecords.end, &words);
+        wordArrayRecords.InsertVector(wordArrayRecords.end, reinterpret_cast<const EcoVector &>(words));
         /* the guard frees the temporary at the end of the pass, as the original does */
     }
 

@@ -31,49 +31,7 @@ uint32_t CEcoSector::PushToKindQueue(uint32_t id, uint32_t kind)
         reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(static_cast<uintptr_t>(kindQueues.begin) + static_cast<uintptr_t>(kind) * 0x30u);
     const uint16_t word = static_cast<uint16_t>(id);
 
-    if (rec->count != 0 && rec->end.cur != rec->end.blockEnd) {
-        uint16_t *const cur = rec->end.cur;
-        rec->end.cur = cur + 1;
-        if (cur != nullptr)
-            *cur = word;
-        if (rec->end.cur == rec->end.blockEnd)
-            rec->BuyBack();
-    } else {
-        uint16_t *const block = static_cast<uint16_t *>(msvc6::DequeAlloc(MSVC_DEQUE_BLOCK_BYTES));
-        if (rec->count == 0) {
-            rec->mapSize = 2;
-            rec->map = static_cast<uint16_t **>(msvc6::DequeAlloc(2u * sizeof(uint16_t *)));
-            rec->map[1] = block;
-            uint16_t *const elem = block + 0x400; /* the original adds 0x800 bytes to the block's address */
-            rec->begin.Init(elem, &rec->map[1]);
-            rec->end = rec->begin;
-        } else if (rec->end.node < rec->map + (rec->mapSize - 1u)) {
-            /* a free slot after end.node: the block takes it */
-            rec->end.node += 1;
-            *rec->end.node = block;
-            msvc6::DequeIterator<uint16_t> last;
-            last.Init(block, rec->end.node);
-            rec->end = last;
-        } else {
-            /* no free slot: a new map of twice the used slots; the copy starts at its middle */
-            const uint32_t used = static_cast<uint32_t>(rec->end.node - rec->begin.node) + 1u;
-            uint16_t **const grown = rec->GrowMap(2u * used);
-            uint16_t **const newSlot = grown + used;
-            *newSlot = block;
-            msvc6::DequeIterator<uint16_t> first;
-            first.Init(rec->begin.cur, grown);
-            rec->begin = first;
-            msvc6::DequeIterator<uint16_t> last;
-            last.Init(block, newSlot);
-            rec->end = last;
-        }
-        /* the tail of the original (0x49C85D): the word goes to end.cur, which moves on by one element */
-        uint16_t *const cur = rec->end.cur;
-        rec->end.cur = cur + 1;
-        if (cur != nullptr)
-            *cur = word;
-    }
-    rec->count += 1;
+    rec->PushBack(word);
     return rec->count;
 }
 
