@@ -3,6 +3,7 @@
  *
  * Callees by original address: 0x408BD0 (cdecl, one argument, returns the id), 0x408740 (thiscall, one argument), 0x40C090 (cdecl,
  * two arguments: the object and the id). The MSVCP60 operators come from the IAT (msvc6_msvcp.h). */
+#include "game/persistence/CUnique.hpp"
 #include "game/persistence/UniqueStream_Sweep13.hpp"
 
 #include "msvc6_msvcp.h"
@@ -66,15 +67,12 @@ void *WriteLastUniqueIdSpaced(void *stream)
     return msvcp_ostream_put_char(afterId, ' ');
 }
 
-/* 0x40C4E0 (thiscall, one argument: the stream; ret 4; returns this). The vptr 0x5C2224 is stored before the read; the vptr
- * 0x5C2218 after the id is stored at +4. */
+/* 0x40C4E0 (thiscall, one argument: the stream; ret 4; returns this). The original stores the base's vptr before the read,
+ * which nothing can see. */
 void *ConstructUniqueFromStream(void *self, void *stream)
 {
-    uintptr_t *vtable = static_cast<uintptr_t *>(self);
-    *vtable = 0x005C2224u;
     const uint32_t id = CallReadUniqueId(stream);
-    static_cast<uint32_t *>(self)[1] = id;
-    *vtable = 0x005C2218u;
+    ::new (self) CUnique(id);
     CallSetUnique(id, self);
     return self;
 }
@@ -83,7 +81,7 @@ void *ConstructUniqueFromStream(void *self, void *stream)
 void *WriteUniqueIdOfObject(void *self, void *stream)
 {
     CallWriteStamp(self, stream);
-    const uint32_t id = static_cast<uint32_t *>(self)[1];
+    const uint32_t id = static_cast<const CUnique *>(self)->id;
     void *afterFirstSpace = msvcp_ostream_put_char(stream, ' ');
     void *afterId = msvcp_ostream_put_ulong(afterFirstSpace, id);
     return msvcp_ostream_put_char(afterId, ' ');

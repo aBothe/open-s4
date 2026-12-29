@@ -3,8 +3,7 @@
  *
  * Order of the original (every read is a member operator>> of basic_istream, through the import slots):
  *   1. an int, read and never used;
- *   2. a short that must be 1, else the invalid-map exception is thrown (the exception object is built by 0x404200,
- *      which stores only its vtable 0x5C1B88; the throw info is CBBException's 0x60C650);
+ *   2. a short that must be 1, else the invalid-map exception is thrown (throw info CBBException's 0x60C650);
  *   3. a short kind (default -1) and an int argument (default -1); the walker is CWalking::Create(kind, arg & 0xF).
  *      When the factory returns NULL, nothing more is read and NULL is returned.
  *   4. the full int argument becomes the flags at +0x30 (stateFlags), then the reads of +0x08, +0x0C, +0x10, +0x14,
@@ -13,6 +12,7 @@
  * The original's SEH frame is not reproduced: nothing between the walker's creation and its return can throw except the
  * stream reads, and a failed read leaves the walker unused (the original has the same frame of the caller).
  */
+#include "CS4InvalidMapException.hpp"
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
 #include "game/EntityConstants.hpp"
@@ -31,11 +31,7 @@ CWalking *CWalking::ReadFromStream(msvc6::IStream &in)
     int16_t version = 1;
     in >> &version;
     if (version != 1) {
-        /* the invalid-map exception, built as the original's 0x404200 does (its vtable only) */
-        struct {
-            void *vtbl;
-        } exception = {INVALID_MAP_EXCEPTION_VTBL};
-        CXX_THROW_CALL(&exception, engine::bbsupport::CBBException::ThrowInfo());
+        CS4InvalidMapException::Throw();
     }
 
     int16_t kind = -1;

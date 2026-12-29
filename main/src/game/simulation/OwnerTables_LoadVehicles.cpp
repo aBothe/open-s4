@@ -16,6 +16,7 @@
  *      game::persistence::ThrowInvalidEntityVersion, which is also the version exit).
  *   5. The exception mask is restored (normal path only); the stream and the text are destroyed on every path.
  */
+#include "CS4InvalidMapException.hpp"
 #include "s4.h"
 #include "game/simulation/OwnerTables.hpp"
 #include "game/simulation/BucketUnlink.hpp"
@@ -37,12 +38,11 @@ namespace game::simulation {
 
 namespace {
 
-/* the original's throw for a null object: the invalid-map exception (vtable 0x5C1B88, throw info 0x60C650), the same
-   bits as game::persistence::ThrowInvalidEntityVersion. Never returns. */
+/* the original's throw for a null object: the invalid-map exception (throw info 0x60C650), the same
+   as game::persistence::ThrowInvalidEntityVersion. Never returns. */
 __attribute__((noinline)) void ThrowInvalidMapException()
 {
-    void *exception = INVALID_MAP_EXCEPTION_VTBL;
-    CXX_THROW_CALL(&exception, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }

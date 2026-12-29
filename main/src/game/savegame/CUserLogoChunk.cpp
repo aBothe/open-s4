@@ -1,5 +1,6 @@
 /* game/savegame/CUserLogoChunk.cpp - see CUserLogoChunk.hpp. The original's EH frames only destroy the file object and
    are not reproduced. */
+#include "CS4InvalidMapException.hpp"
 #include "game/savegame/CUserLogoChunk.hpp"
 
 #include "game/EntityConstants.hpp"
@@ -24,22 +25,15 @@ void LogoPath(char *path, const char *extension)
     crt_sprintf(path, "Gfx\\%d%s", 1, extension);
 }
 
-/* the invalid-map exception: an object that is only its vtable, thrown with _CxxThrowException. Does not return. */
-void ThrowInvalidMap()
-{
-    const void *exception = reinterpret_cast<const void *>(0x005C1B88u);
-    msvc6::CxxThrowException(&exception, engine::bbsupport::CBBException::ThrowInfo());
-}
-
 } /* namespace */
 
-void CUserLogoChunk::Load(io::stream::CMemStream &stream)
+void CC_STDCALL CUserLogoChunk::Load(io::stream::CMemStream &stream)
 {
     stream.ReadDwordExpect(CHUNK_BEGIN);
     uint32_t version;
     stream.Read(&version, 4);
     if (version != 0)
-        ThrowInvalidMap();
+        CS4InvalidMapException::Throw();
     for (const char *extension = kLogoExtensions; *extension != '\0'; extension += EXTENSION_BYTES) {
         char path[0x100];
         LogoPath(path, extension);
@@ -55,7 +49,7 @@ void CUserLogoChunk::Load(io::stream::CMemStream &stream)
     stream.ReadDwordExpect(CHUNK_END);
 }
 
-void CUserLogoChunk::Save(io::stream::CMemStream &stream)
+void CC_STDCALL CUserLogoChunk::Save(io::stream::CMemStream &stream)
 {
     stream.WriteTag(CHUNK_BEGIN);
     const uint32_t version = 0;
@@ -78,12 +72,12 @@ void CUserLogoChunk::Save(io::stream::CMemStream &stream)
 
 } /* namespace game::savegame */
 
-void CC_STDCALL S4R_CUserLogoChunk_Load(void *, io::stream::CMemStream *stream)
+void CC_STDCALL S4R_CUserLogoChunk_Load(void *self, io::stream::CMemStream *stream)
 {
-    game::savegame::CUserLogoChunk::Load(*stream);
+    static_cast<game::savegame::CUserLogoChunk *>(self)->game::savegame::CUserLogoChunk::Load(*stream);
 }
 
-void CC_STDCALL S4R_CUserLogoChunk_Save(void *, io::stream::CMemStream *stream)
+void CC_STDCALL S4R_CUserLogoChunk_Save(void *self, io::stream::CMemStream *stream)
 {
-    game::savegame::CUserLogoChunk::Save(*stream);
+    static_cast<game::savegame::CUserLogoChunk *>(self)->game::savegame::CUserLogoChunk::Save(*stream);
 }

@@ -20,7 +20,6 @@
  * they build is raw storage that the original fills field by field and never destroys with its destructor.
  */
 #include "s4.h"
-#include "StoreVtable.hpp"
 #include "io/FileCommon.hpp"
 #include "io/OpenFileList.hpp"
 #include "io/CFile.hpp"
@@ -241,11 +240,38 @@ io::CFile *CC_THISCALL S4R_CFile_ScalarDeleting(CFile *self, uint8_t flags)
     return self;
 }
 
-/* 0x403AD0 (thiscall, no arguments; ret 0): the base-part store of the IFSNode vptr 0x5C1B48, and nothing else. Only the original's
- * callers use it: the rebuilt code builds its objects with the compiler's vptr. */
+namespace io {
+namespace {
+
+/* what the original's IFSNode vtable holds: slots 3 to 5 are pure calls. IFSNode is abstract here, so the plain node that
+ * 0x403AD0 builds is this class */
+class PlainFileSystemNode final : public IFSNode {
+public:
+    msvc6::MsvcString *ReturnNameAddress() override
+    {
+        game_purecall();
+        return nullptr;
+    }
+    long GetSize() override
+    {
+        game_purecall();
+        return 0;
+    }
+    int32_t CallSlot2OfArgument(void *) override
+    {
+        game_purecall();
+        return 0;
+    }
+};
+
+} /* namespace */
+} /* namespace io */
+
+/* 0x403AD0 (thiscall, no arguments; ret 0): the base-part store of the IFSNode vptr, and nothing else. Nothing in the exe
+ * calls it: the rebuilt code builds its objects with the compiler's vptr. */
 void CC_THISCALL S4R_CFile_SetVtableOnly(CFile *self)
 {
-    StoreVtable(self, VTBL_IFile_base);
+    ::new (static_cast<void *>(self)) io::PlainFileSystemNode;
     S4R_NO_TAIL_JUMP();
 }
 

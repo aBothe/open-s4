@@ -78,9 +78,7 @@ CEntityEvent *CEntityEvent::Read(msvc6::IStream &stream)
     unsigned version = 0;
     stream >> &version;
     if (version != 1u) {
-        uint32_t exc = 0;
-        S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(reinterpret_cast<CS4InvalidMapException *>(&exc)); /* 0x404200 */
-        msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
+        CS4InvalidMapException::Throw();
     }
     stream >> &event;
     stream >> &type;

@@ -1,6 +1,6 @@
-/* game/persistence/CPersistence.hpp - the base of the persistent objects (RTTI CPersistence, vtable 0x5C2224): two virtual
+/* game/persistence/CPersistence.hpp - the base of the persistent objects (RTTI CPersistence): two virtual
    slots, the class stamp and the save; no destructor slot and no fields. CEcoSector and CBuildingSupplyPriority derive
-   from it. CEntityTask still stores the exe's vtable by hand (VTBL_CPersistence). */
+   from it. */
 #ifndef S4R_CPERSISTENCE_HPP
 #define S4R_CPERSISTENCE_HPP
 
@@ -8,8 +8,6 @@
 #include "msvc6_stream.h"
 
 namespace game::persistence {
-
-#define VTBL_CPersistence        ((const void *)0x005C2224u)
 
 class CPersistence {
 public:

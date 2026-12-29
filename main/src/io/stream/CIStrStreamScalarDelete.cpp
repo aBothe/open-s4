@@ -2,6 +2,7 @@
    sub-object (the virtual base at +0x58). The original: the object start is ecx - 0x58; the istrstream destructor
    (??1istrstream@std@@UAE@XZ) and the basic_ios destructor (??1?$basic_ios@DU?$char_traits@D@std@@@std@@UAE@XZ) run with ecx = the
    ios sub-object; then operator delete of the object start when bit 0 of the flag argument is set; returns the object start. */
+#include "io/stream/CIStrStreamIos.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_msvcp.h"
@@ -12,6 +13,11 @@ namespace {
 /* the offset of the ios_base virtual base within the CIStrStream object (io/stream/CIStrStream.hpp) */
 constexpr uintptr_t kIosBaseOffset = 0x58;
 
+}
+
+void *io::stream::CIStrStreamIos::DeletingDestructor(uint32_t flags)
+{
+    return S4R_CIStrStreamScalarDelete_455180(this, flags);
 }
 
 void *CC_THISCALL S4R_CIStrStreamScalarDelete_455180(void *iosBase, uint32_t flags)

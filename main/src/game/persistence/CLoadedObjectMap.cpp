@@ -2,6 +2,7 @@
  * CLoadedObjectMap.cpp - CLoadedObjectMap::Set (0x40C090): the original inlines std::map::insert. The tree operations
  * (_Insert 0x40CB10, iterator::_Dec 0x40CE00, lower_bound 0x40CD80 in the exe) are those of msvc6_tree.h.
  */
+#include "game/persistence/SerialError.hpp"
 #include "s4.h"
 #include "game/persistence/CLoadedObjectMap.hpp"
 #include "msvc6_tree.h"
@@ -85,9 +86,7 @@ uint32_t CLoadedObjectMap::ReadId(msvc6::IStream &in)
     const int32_t *const vbtable = *reinterpret_cast<const int32_t *const *>(&in);
     const uint8_t state = reinterpret_cast<const uint8_t *>(&in)[vbtable[1] + 4];
     if (state & 6) {
-        /* the (de)-serialisation error: an object of its vtable alone (0x5C1F8C), with the throw info 0x60C8F8 */
-        const void *exception = reinterpret_cast<const void *>(0x005C1F8Cu);
-        msvc6::CxxThrowException(&exception, reinterpret_cast<const void *>(0x0060C8F8u));
+        SerialError::Throw();
     }
     return id;
 }

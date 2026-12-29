@@ -1,5 +1,4 @@
-/* game/persistence/UniqueStream_Sweep13.hpp - the stream functions of the unique id (RTTI CUnique, vtable 0x5C2218, whose base
- * CPersistence has the vtable 0x5C2224; the id is the dword at +4). The owner class is not rebuilt yet, so these are free
+/* game/persistence/UniqueStream_Sweep13.hpp - the stream functions of the unique id (CUnique.hpp). The stream functions are free
  * functions in game::persistence (sweep 13). The global at 0x626874 holds the id last read by ReadUniqueIdIfGood. */
 #ifndef S4R_GAME_PERSISTENCE_UNIQUESTREAM_SWEEP13_HPP
 #define S4R_GAME_PERSISTENCE_UNIQUESTREAM_SWEEP13_HPP
@@ -17,8 +16,8 @@ uint32_t ReadUniqueIdIfGood(void *stream);
  * long)), then ' '. Returns the stream (eax). */
 void *WriteLastUniqueIdSpaced(void *stream);
 
-/* 0x40C4E0 (thiscall, one argument: the stream; ret 4; returns this): the constructor of CUnique. The vptr 0x5C2224 is stored, the id
- * is read from the stream, then the id goes to +4, the vptr becomes 0x5C2218 and 0x40C090 (cdecl: id, this, as the caller pushes them) runs. */
+/* 0x40C4E0 (thiscall, one argument: the stream; ret 4; returns this): the constructor of CUnique. The id is read from the
+ * stream, the object is built with it and 0x40C090 (cdecl: id, this, as the caller pushes them) runs. */
 void *ConstructUniqueFromStream(void *self, void *stream);
 
 /* 0x40C520 (thiscall, one argument: the stream; ret 4; returns the stream as eax): 0x408740 (thiscall, this and the stream), then ' ',

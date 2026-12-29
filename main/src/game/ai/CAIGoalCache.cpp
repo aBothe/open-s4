@@ -1,8 +1,6 @@
 /**
  * @file CAIGoalCache.cpp
  * @brief CAIGoalCache (namespace game::ai): Load (slot 0, 0x50B720) and Save (slot 1, 0x50B770).
- * @details
- *   The vtable is 0x5F73FC.
  */
 
 /*
@@ -30,7 +28,7 @@ namespace game::ai {
 /* 0x50B720 (ret 8): slot 0, Load. The stream's checks are (1, 1), (0x20, 0x20) and (0xC, 0xC); the dword is read with
    (0, 0x20) into +4 (the original pushes 0x20, then 0, so the stack arguments are 0 then 0x20), then the block of 0x180
    bytes is read into +8. */
-void CAIGoalCache::Load(io::stream::CMemStream &stream)
+void CC_STDCALL CAIGoalCache::Load(io::stream::CMemStream &stream)
 {
     stream.ReadIndex(1, 1);
     stream.ReadIndex(0x20, 0x20);
@@ -41,7 +39,7 @@ void CAIGoalCache::Load(io::stream::CMemStream &stream)
 
 /* 0x50B770 (ret 8): slot 1, Save. The stream gets the values 1, 0x20, 0xC and the dword at +4, then the block of 0x180
    bytes from +8. */
-void CAIGoalCache::Save(io::stream::CMemStream &stream)
+void CC_STDCALL CAIGoalCache::Save(io::stream::CMemStream &stream)
 {
     stream << 1;
     stream << 0x20;
@@ -52,5 +50,13 @@ void CAIGoalCache::Save(io::stream::CMemStream &stream)
 } /* namespace game::ai */
 
 /* hook entry points: thin thunks to the members */
-void CC_STDCALL S4R_CAIGoalCache_Load(CAIGoalCache *self, io::stream::CMemStream *stream) { self->Load(*stream); }
-void CC_STDCALL S4R_CAIGoalCache_Save(CAIGoalCache *self, io::stream::CMemStream *stream) { self->Save(*stream); }
+void CC_STDCALL S4R_CAIGoalCache_Load(CAIGoalCache *self, io::stream::CMemStream *stream)
+{
+    self->CAIGoalCache::Load(*stream);
+    S4R_NO_TAIL_JUMP();
+}
+void CC_STDCALL S4R_CAIGoalCache_Save(CAIGoalCache *self, io::stream::CMemStream *stream)
+{
+    self->CAIGoalCache::Save(*stream);
+    S4R_NO_TAIL_JUMP();
+}

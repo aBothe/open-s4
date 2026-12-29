@@ -1,11 +1,6 @@
 /**
  * @file SerialError.cpp
- * @brief game::persistence::SerialError: the message of the (de)-serialisation error (vtable 0x5C1F8C, slot 0).
- */
-
-/*
- * SerialError.cpp - the message slot 0x408970: mov eax, 0x626830 (the string literal); ret. No stack argument and no read of
- * the object.
+ * @brief game::persistence::SerialError: the message and the throw of the persistence (de)-serialisation error.
  */
 #include "game/persistence/SerialError.hpp"
 
@@ -13,6 +8,12 @@
 static inline const char * SerialErrorMessage() { return "persistence (de)-serialisation error"; }
 
 namespace game::persistence {
+
+void SerialError::Throw()
+{
+    SerialError error;
+    msvc6::CxxThrowException(&error, reinterpret_cast<const void *>(0x0060C8F8u));
+}
 
 const char *SerialError::What()
 {
@@ -23,7 +24,7 @@ const char *SerialError::What()
 
 const char *CC_THISCALL S4R_SerialError_What(game::persistence::SerialError *self)
 {
-    const char *r = self->What();
+    const char *r = self->SerialError::What();
     S4R_NO_TAIL_JUMP();
     return r;
 }

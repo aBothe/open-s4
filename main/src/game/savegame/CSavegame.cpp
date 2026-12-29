@@ -35,6 +35,7 @@
  * frames (msvc6.h, CATCH_TYPE_TRY); the objects the original destroys while unwinding (the chunk file
  * and the traders' list) are destroyed by hand before the catch body, in the same order.
  */
+#include "game/savegame/CUserLogoChunk.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
@@ -69,7 +70,6 @@
 #include "game/CEffects.hpp"
 #include "UnwindGuard.hpp"
 #include "CInputProcessor.hpp"
-#include "game/savegame/SaveHeader.hpp"
 #include "msvc6_crt.h"
 #include "BBSupportImports.h"
 #include "msvc6_msvcp.h"
@@ -81,7 +81,6 @@ using msvc6::MsvcString;
 /* the parts that write themselves */
 /* the traders' list, built for the save only (0x14 bytes) */
 #define TRADERS_SIZE                 0x14
-#define VTBL_CUserLogoChunk          ((const void *)0x005D9914u)
 
 
 
@@ -89,7 +88,7 @@ namespace game::savegame {
 struct SaveLocals {
     alignas(8) uint8_t file[CHUNKFILE_SIZE];
     alignas(8) uint8_t traders[TRADERS_SIZE];
-    const void        *logo; /* a CUserLogoChunk: only its vtable */
+    CUserLogoChunk     logo;
     volatile bool      fileAlive, tradersAlive;
 };
 }
@@ -140,7 +139,6 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     ::new (static_cast<void *>(l->traders)) game::trade::CInternationalTrader();
     l->tradersAlive = true;
     w.WriteObject(0xA7, 0, l->traders, "TRADERS", 0);
-    l->logo = VTBL_CUserLogoChunk;
     w.WriteObject(0x88, 0, (void *)&l->logo, "LOGO", 0);
     w.WriteObject(0x87, 0, ::game::map::MapVisibilityObject(), "FOG", 0);
     BBSupportTracePrintF(1, "Closing file...");
@@ -336,9 +334,8 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     f->ReadChunk(0x96, 0, game::ai::CAIMain::Current(), 1);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_AI\t\tok");
 
-    /* the GENERAL chunk again, for the random generator's state (only the vptr is set before the read) */
+    /* the GENERAL chunk again, for the random generator's state (only constructed before the read) */
     game::savegame::CGameChunkGeneral general;
-    general.vptr = VTBL_SaveHeader;
     f->ReadChunk(0x82, 0, &general, 0);
     game::CGameType::Running().tick = game::CGameSettings::Current()->m_298;
     game::CGameType &running = game::CGameType::Running();

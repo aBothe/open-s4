@@ -11,6 +11,7 @@
  *   - the allocator byte of each std::string is padding; the listing stores flags there, which nothing reads.
  *   - the C++ exception of the file open is caught by type, CBBFileException (the listing's funclet at 0x575A5E).
  */
+#include "game/savegame/CGameChunkGeneral.hpp"
 #include "config/ConfigVariables.hpp"
 #include "s4.h"
 #include "msvc6_string.h"
@@ -308,12 +309,11 @@ bool CGameHost::LoadIni(const char *iniName)
         msvc6::OperatorPlusCStr(&titleWithExe, &mapLine, ".exe"); /* ".exe" */
         mapLine.ReleaseShared();
 
-        /* the header object: CGameChunkGeneral, 0x858 bytes, with the vtable 0x5D91B0 at +0 (the rest is filled by the reader) */
-        alignas(8) uint8_t saveHeader[0x858];
-        __builtin_memset(saveHeader, 0, sizeof(saveHeader));
-        *reinterpret_cast<uint32_t *>(saveHeader) = 0x005D91B0u;
+        /* the header object (the rest is filled by the reader) */
+        game::savegame::CGameChunkGeneral saveHeader;
+        saveHeader.ClearFields();
 
-        if (!S4R_CheckSaveFileAddOns(titleWithExe.CStr(), saveHeader)) {
+        if (!S4R_CheckSaveFileAddOns(titleWithExe.CStr(), &saveHeader)) {
             S4R_Trace("GameHost.cpp: Internet game ini file malformed after phase <MapName>, can't load %s!", titleWithExe.CStr()); /* "...malformed after phase <MapName>, can't load %s!" */
             ReportIniFailure(0x4F2, kMapFileNotLoadedMessage);
         }
@@ -323,7 +323,7 @@ bool CGameHost::LoadIni(const char *iniName)
         saveFolder.Init("Save\\");
         msvc6::MsvcString savePath;                 /* [ebp-0x150] */
         msvc6::OperatorPlusString(&savePath, &saveFolder, &titleWithExe);
-        S4R_ReadSaveSettings(&savePath, game::CGameSettings::Current(), saveHeader);
+        S4R_ReadSaveSettings(&savePath, game::CGameSettings::Current(), &saveHeader);
         savePath.ReleaseShared();
         saveFolder.ReleaseShared();
         titleWithExe.ReleaseShared();

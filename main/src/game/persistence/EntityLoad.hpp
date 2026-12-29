@@ -4,16 +4,16 @@
 #ifndef S4R_GAME_ENTITYLOAD_HPP
 #define S4R_GAME_ENTITYLOAD_HPP
 
+#include "CS4InvalidMapException.hpp"
 #include "game/EntityConstants.hpp"
 
 namespace game::persistence {
 
-/* 0x5B0280 with the invalid-map exception object (vtable 0x5C1B88) and its throw info (0x60C650): the version of an entity
+/* the invalid-map exception (0x5B0280, throw info 0x60C650): the version of an entity
    record is not 1. Never returns. */
 __attribute__((noinline)) inline void ThrowInvalidEntityVersion()
 {
-    void *exception = INVALID_MAP_EXCEPTION_VTBL;
-    CXX_THROW_CALL(&exception, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }

@@ -1,5 +1,5 @@
 /* io/stream/CIStrStream.hpp - a std::istrstream as the settler loader builds it (MSVCP60, the imports of S4_Main; the
- * vtables of the istrstream itself are S4_Main's own): the istream part at +0, the strstreambuf at +8, the virtual base
+ * vbtable of the istrstream is S4_Main's own, the virtual base gets the class CIStrStreamIos): the istream part at +0, the strstreambuf at +8, the virtual base
  * ios_base at +0x58. The values are read with msvc6::IStream (msvc6_stream.h). The exception mask is badbit | failbit
  * while the object lives. */
 #ifndef S4R_CISTRSTREAM_HPP

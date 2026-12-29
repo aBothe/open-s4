@@ -8,6 +8,7 @@
 /*
  * SaveLoader.cpp - the loader 0x4D5C50: the header of the chosen save into new game settings, the network object and the next state
  */
+#include "game/savegame/CUserLogoChunk.hpp"
 #include "s4.h"
 #include "game/states/StateFactories.hpp"
 #include "game/savegame/LoadStateCommon.hpp"
@@ -17,7 +18,7 @@
 #include "io/CMapFile.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/CMapHeader.hpp"
-#include "game/savegame/SaveHeader.hpp"
+#include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "BBSupportImports.h"
@@ -43,8 +44,8 @@ struct FileExceptionInfo {
 namespace game::savegame {
 struct LoaderLocals {
     alignas(8) uint8_t file[CHUNKFILE_SIZE];
-    SaveHeader         header;
-    const void        *logo; /* a CUserLogoChunk: only its vtable */
+    game::savegame::CGameChunkGeneral header;
+    CUserLogoChunk     logo;
 };
 }
 
@@ -53,7 +54,7 @@ using game::savegame::LoaderLocals;
 
 /* ---------------------------------------------------------------------------
  * 0x4e69f0: the settings of a save or a map from the loader's header. Arguments: the path of the save, the
- * CGameSettings to fill, the SaveHeader. The header is read by its byte offsets: +0x4 flags (bits 20 and 21),
+ * CGameSettings to fill, the CGameChunkGeneral. The header is read by its byte offsets: +0x4 flags (bits 20 and 21),
  * +0x8 campaign, +0xC mission, +0x10 game kind, +0x20 map size, +0x24 the wide name, +0x64 the map file name,
  * +0x180 the player count, +0x184 the team count, +0x188 the players (0x54 bytes each: +0x0 type, +0x4 the wide
  * name, +0x44 slot, +0x48 and +0x4C two ints, +0x50 team), +0x428, +0x82D..+0x84C.
@@ -251,7 +252,6 @@ static int __attribute__((noinline)) TryReadInvalidMap(LoaderLocals *l, const Ms
 bool CC_CDECL S4R_LoadSave(MsvcString name)
 {
     LoaderLocals l;
-    l.header.vtable = VTBL_SaveHeader;
     resources::CGfxManager::Current()->DisableGfxFile(1);
 
     MsvcString tmp;
@@ -263,7 +263,6 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     tmp.Free();
 
     S4R_CMapFile_ctor(CHUNKFILE(l.file), 0);
-    l.logo = VTBL_CUserLogoChunk;
 
     FileExceptionInfo exc;
     int               r = TryReadInvalidMap(&l, &name, &exc);
@@ -289,7 +288,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     S4R_ReadSaveSettings(&name, (CGameSettings *)gs, &l.header);
     game::CGameSettings::Current()->m_isSavegame = 1;
 
-    ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(l.header.subtitle);
+    ::game::states::campaigns::CStateBriefing::SubtitleText().Assign(l.header.dir);
 
     if (game::net::CNetGame::Current()) {
         CppDeleteObject(game::net::CNetGame::Current(), 0);

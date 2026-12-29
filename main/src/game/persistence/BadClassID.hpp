@@ -1,17 +1,22 @@
 /* game/persistence/BadClassID.hpp - CPersistence::BadClassID, the persistence bad-class-ID error (RTTI
- * .?AVBadClassID@CPersistence@@, vtable 0x5C1F84). The original nests it in CPersistence; it has its own header here, as the
- * task asks for one header per type. Slot 0 of its vtable is the message function (0x408980; the name What is a guess). */
+ * .?AVBadClassID@CPersistence@@). The original nests it in CPersistence; it has its own header here, as the task asks for one
+ * header per type. */
 #ifndef S4R_GAME_PERSISTENCE_BADCLASSID_HPP
 #define S4R_GAME_PERSISTENCE_BADCLASSID_HPP
 
-#include "msvc6.h"
+#include "game/persistence/Error.hpp"
 
 namespace game::persistence {
 
-struct BadClassID {
-    /* 0x408980 (vtable slot 0 of 0x5C1F84; thiscall, no stack argument, ret; returns the message 'persistence bad class ID'
-     * at 0x626858). The object is not read. */
-    const char *What();
+class BadClassID final : public Error {
+public:
+    /* 0x408980 (virtual slot 0; thiscall, no stack argument, ret; returns the message
+     * 'persistence bad class ID' at 0x626858). The object is not read. */
+    const char *What() override;
+
+    /* throws a new object with the game's throw info 0x60C8E8 (on an unknown class id); does not return (not declared so: the callers
+     * keep their ret) */
+    static void Throw();
 };
 
 }

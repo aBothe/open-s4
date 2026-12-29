@@ -289,13 +289,10 @@ static msvc6::IStream &InStamp(msvc6::IStream &s, uint32_t *p)
     return *(msvc6::IStream *)msvcp_istream_get_ulong(&s, p);
 }
 
-/* the version error of the original: the exception object is built by 0x404200 and thrown with CBBException's throw
-   info (0x60C650), the same pattern as CAIMain_Save.cpp */
+/* the version error of the original: the invalid-map exception */
 static __attribute__((noinline)) void ThrowPriorityVersionError()
 {
-    unsigned char ex[0x100];
-    reinterpret_cast<CS4InvalidMapException *>(ex)->SetVtableOnlyReturnThis();
-    msvc6::CxxThrowException(ex, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
 }
 
 /* 0x4A57D0 (thiscall, ret 4): the reader of Save. The stamp (dropped), the version (1, else the throw), ready (bool),

@@ -1,4 +1,5 @@
 /* game/unnamed/UnownedCalls_SweepK4.cpp - the free functions of UnownedCalls_SweepK4.hpp */
+#include "game/states/CGameState.hpp"
 #include "game/states/CStateSlideshow.hpp"
 #include "game/trade/CInternationalTrader.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -95,15 +96,15 @@ void *CC_CDECL S4R_UnownedCalls_FindIndexedObjectWithWord(uint32_t index, uint32
     return result;
 }
 
-/* 0x4BC9F0 (cdecl, no arguments; returns the new object or 0). The vptr is the original CGameState vtable 0x5D816C. */
+/* 0x4BC9F0 (cdecl, no arguments; returns the new object or 0). A new base game state (new CGameState). */
 void *CC_CDECL S4R_UnownedCalls_NewVptr5D816C(void)
 {
     void *block = msvc6::OperatorNew(4u);
     if (block == nullptr)
         return nullptr;
-    *reinterpret_cast<uintptr_t *>(block) = 0x005D816Cu;
+    game::states::CGameState *const state = ::new (block) game::states::CGameState;
     S4R_NO_TAIL_JUMP();
-    return block;
+    return state;
 }
 
 /* 0x4C52E0 (thiscall, no arguments; ret 0). The listing stores the high byte of the value it received in ecx (the byte at

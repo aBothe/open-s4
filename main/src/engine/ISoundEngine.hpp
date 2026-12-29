@@ -7,8 +7,11 @@
 
 /* SoundEngine.dll (Miles based): music streams in playlists, samples from memory, speech files, voice chat */
 namespace engine {
-class ISoundEngine {
+class ISoundEngine final {
 public:
+    /* The object is built by the constructor of SoundEngine.dll; the game then constructs its own class over it, which only
+       stores the vptr (no data member here). Slot 0 is the deleting destructor. */
+    virtual ~ISoundEngine();
     /* g_pSoundEngine (0xA32A14): the pointer variable of the sound engine object (reference: the game assigns it) */
     static ISoundEngine * &Current() { static ISoundEngine *value{}; return value; } /* 0xA32A14 */
     void VCSetMicVolume(int v) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C17FCu))(this, v); }
@@ -52,7 +55,7 @@ public:
     bool ChangePan(unsigned h, int pan) { return ((bool (CC_STDCALL *)(ISoundEngine *, unsigned, int))IAT_PTR(0x005C1854u))(this, h, pan); }
     int  GetVolume(unsigned h) { return ((int (CC_STDCALL *)(ISoundEngine *, unsigned))IAT_PTR(0x005C1858u))(this, h); }
 
-    /* 0x4EC8E0 (vtable slot 0 of 0x5E879C; thiscall, one stack argument; ret 4): calls the base destructor of SoundEngine.dll
+    /* 0x4EC8E0 (vtable slot 0; thiscall, one stack argument; ret 4): calls the base destructor of SoundEngine.dll
      * (IAT 0x5C1814, ecx = this), then frees the object when bit 0 of flags is set. Returns this. */
     void *DeletingDestructor(uint8_t flags);
 };
@@ -61,7 +64,6 @@ public:
 void *CC_THISCALL S4R_ISoundEngine_DeletingDestructor(engine::ISoundEngine *self, uint8_t flags); /* 0x4EC8E0 */
 #define GetSoundInterfaceVersion  ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C1810u))
 #define ISoundEngine_ctor         ((engine::ISoundEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C1824u))
-#define VTBL_SoundEngine          ((const void *)0x005E879Cu) /* S4_Main's vtable of ISoundEngine (deleting destructor 0x4EC8E0) */
 #define SOUND_INTERFACE_VERSION   0x97
 #define ISoundEngine_Perform(e)   ((engine::ISoundEngine *)(e))->Perform()
 

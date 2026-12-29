@@ -393,8 +393,7 @@ bool CC_CDECL S4R_InitSoundEngine()
         ISoundEngine *engine = NULL;
         if (mem) {
             ISoundEngine_ctor(mem);
-            *(const void **)mem = VTBL_SoundEngine;
-            engine              = (ISoundEngine *)mem;
+            engine = ::new (mem) ISoundEngine;
         }
         engine::ISoundEngine::Current() = engine;
         if (engine) {

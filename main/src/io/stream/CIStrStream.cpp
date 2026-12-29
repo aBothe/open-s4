@@ -5,6 +5,7 @@
 #include "io/stream/StrStreamBuf.hpp"
 #include "s4.h"
 #include "io/stream/CIStrStream.hpp"
+#include "io/stream/CIStrStreamIos.hpp"
 #include "msvc6_msvcp.h"
 
 namespace io {
@@ -15,17 +16,10 @@ namespace {
 constexpr int OFF_STREAMBUF = 0x08; /* the strstreambuf */
 constexpr int OFF_VBASE     = 0x58; /* the ios_base of the most derived object */
 
-/* the fields of the ios_base: its vtable, the state, the exception mask */
-struct IosBase {
-    const void *vftable;
-    int         state;
-    uint32_t    exceptMask;
-};
-
-IosBase &VBase(uint8_t *raw)
+CIStrStreamIos &VBase(uint8_t *raw)
 {
     const int32_t *vbtable = *reinterpret_cast<const int32_t **>(raw);
-    return *reinterpret_cast<IosBase *>(raw + vbtable[1]);
+    return *reinterpret_cast<CIStrStreamIos *>(raw + vbtable[1]);
 }
 
 void SetVtable(void *object, uint32_t vftable)
@@ -33,9 +27,8 @@ void SetVtable(void *object, uint32_t vftable)
     *static_cast<uint32_t *>(object) = vftable;
 }
 
-/* S4_Main's vbtable and vftable of std::istrstream */
+/* S4_Main's vbtable of std::istrstream */
 const uint32_t ISTRSTREAM_VBTABLE = 0x005C91A4u;
-const uint32_t ISTRSTREAM_VFTABLE = 0x005C91A0u;
 
 }
 
@@ -46,8 +39,8 @@ uint32_t CIStrStream::Construct(const char *text)
     *reinterpret_cast<void **>(raw + OFF_VBASE) = msvcp_basic_ios_vftable;
     msvcp_istream_ctor(raw, raw + OFF_STREAMBUF, false, 0);
     StrStreamBuf::Construct(raw + OFF_STREAMBUF, text, 0);
-    IosBase &ios = VBase(raw);
-    SetVtable(&ios, ISTRSTREAM_VFTABLE);
+    ::new (static_cast<void *>(&VBase(raw))) CIStrStreamIos; /* the stream's own vptr for the virtual base */
+    CIStrStreamIos &ios = VBase(raw);
     const uint32_t old = ios.exceptMask;
     ios.exceptMask = 6; /* exceptions(badbit | failbit) */
     msvcp_ios_base_clear(&ios, ios.state, false);
@@ -56,16 +49,16 @@ uint32_t CIStrStream::Construct(const char *text)
 
 void CIStrStream::RestoreMask(uint32_t old)
 {
-    IosBase &ios = VBase(raw);
+    CIStrStreamIos &ios = VBase(raw);
     ios.exceptMask = old & 7;
     msvcp_ios_base_clear(&ios, ios.state, false);
 }
 
 void CIStrStream::Destroy()
 {
-    IosBase &ios = VBase(raw);
+    CIStrStreamIos &ios = VBase(raw);
     msvcp_istrstream_dtor(&ios);
-    ios.vftable = msvcp_basic_ios_vftable;
+    *reinterpret_cast<void **>(&ios) = msvcp_basic_ios_vftable;
     msvcp_ios_base_dtor(&ios);
 }
 

@@ -12,6 +12,7 @@
    0x45D250 (Dump, slot 1).
    Not rebuilt yet (original code): the constructor body 0x45D1A0 (exception frame and a stream read),
    and the other secondary slots. The other slots are the soldier's functions (CSoldierRole.cpp). */
+#include "game/persistence/SerialError.hpp"
 #include "msvc6.h"
 #include "game/RttiTypes.hpp"
 #include "msvc6_runtime.hpp"
@@ -416,15 +417,9 @@ void CC_THISCALL S4R_CSquadLeaderRole_SpreadMembers(game::roles::settlers::CSqua
 
 /* 0x4089C0 (cdecl, the stream; ret 0; returns the new object or null): the object reader of the squad leader. The original
    reads an unsigned long and drops it; a stream whose fail or bad bits (the byte at the virtual base displacement + 4,
-   bits 2 and 4) are set throws the serial error (vtable 0x5C1F8C, throw info 0x60C8F8; as CPersistenceRegistry.cpp).
+   bits 2 and 4) are set throws the serial error (as CPersistenceRegistry.cpp).
    Then a 0x74-byte block is allocated and CSquadLeaderRole::Load (0x45D1A0) reads the object into it. The block is
    released when the load throws, as the original's frame does; a null block gives null. */
-namespace {
-struct SerialErrorObject {
-    const void *vtable;
-};
-}
-
 void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(msvc6::IStream *stream)
 {
     msvc6::IStream &in = *stream;
@@ -435,11 +430,8 @@ void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(msvc6::IStream *stream)
     const void *const vtbl = *reinterpret_cast<const void *const *>(stream);
     const int32_t disp = static_cast<const int32_t *>(vtbl)[1];
     const uint8_t state = reinterpret_cast<const uint8_t *>(stream)[disp + 4];
-    if (state & 6) {
-        SerialErrorObject exc;
-        exc.vtable = reinterpret_cast<const void *>(0x005C1F8Cu);
-        msvc6::CxxThrowException(&exc, reinterpret_cast<const void *>(0x0060C8F8u));
-    }
+    if (state & 6)
+        game::persistence::SerialError::Throw();
 
     void *const block = msvc6::OperatorNew(0x74);
     msvc6::UnwindGuard onThrow([&] { msvc6::OperatorDelete(block); });

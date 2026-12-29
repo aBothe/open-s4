@@ -162,8 +162,7 @@ static void CopyWide(wchar_t *dst, unsigned cap, const wchar_t *src)
 void SaveGameWriter::SaveGeneral()
 {
     CGameChunkGeneral obj;
-    memset(&obj, 0, sizeof obj);
-    obj.vptr = (const void *)0x005D91B0u;
+    obj.ClearFields();
     char *G = reinterpret_cast<char *>(game::CGameSettings::Current());
     const char *A = reinterpret_cast<const char *>(game::CGameType::Current());
 
@@ -207,9 +206,9 @@ void SaveGameWriter::SaveGeneral()
         flags |= 0x200000;
     obj.flags = flags;
 
-    obj.f08 = GF(uint32_t, 0x2B4);
-    obj.f0c = GF(uint32_t, 0x2B8);
-    obj.f10 = GF(uint32_t, 0x290);
+    obj.campaign = GF(uint32_t, 0x2B4);
+    obj.mission = GF(uint32_t, 0x2B8);
+    obj.kind = GF(uint32_t, 0x290);
     obj.f14 = util::SAppGlobals::VersionMajor();
     obj.f18 = util::SAppGlobals::VersionMinor();
     obj.f1c = util::SAppGlobals::VersionBuild();

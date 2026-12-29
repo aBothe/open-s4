@@ -61,7 +61,6 @@ static_assert(offsetof(CFile, msvcFile) == 0x2C, "msvcFile");
 
 } /* namespace io */
 
-#define VTBL_IFile_base     ((const void *)0x005C1B48u)
 #define VTBL_CFile          ((const void *)0x005C1B68u)
 #define FILE_H              "..\\BaseLib\\Include\\File.h"
 /* CFile.cpp: io::CFile (this = the io::CFile) */

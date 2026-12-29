@@ -7,6 +7,7 @@
  * CFutureEvents.cpp - CFutureEvents. The destructor body (0x4A48D0) only restores the base vtable of the CBBObject part; the
  * deleting destructor (0x4A48A0) gets the CBBObject pointer, frees the whole object and returns its address.
  */
+#include "CS4InvalidMapException.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
 #include "s4.h"
@@ -442,16 +443,10 @@ void StreamWriteTag(void *stream, uint32_t tag)
     reinterpret_cast<io::stream::CMemStream *>(stream)->WriteTag(tag);
 }
 
-/* the bad-count exit of the load: an exception object with only its vtable (0x5C1B88, the invalid-map exception that the
- * original's 0x404200 writes), thrown with _CxxThrowException (0x5B0280) and the throw info 0x60C650. Does not return. */
-struct LoadException {
-    const void *vtable;
-};
-
+/* the bad-count exit of the load: the invalid-map exception. Does not return. */
 void ThrowLoadError()
 {
-    LoadException exc = {reinterpret_cast<const void *>(0x005C1B88u)};
-    msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
 }
 
 } /* namespace */

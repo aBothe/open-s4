@@ -8,6 +8,7 @@
 /*
  * MovingEntity.cpp - MovingEntity (MovingEntity.hpp): the constructor 0x479C50.
  */
+#include "CS4InvalidMapException.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "s4.h"
@@ -139,11 +140,7 @@ game::simulation::MovingEntity *MovingEntity::Read(msvc6::IStream *stream)
     uint32_t version = 0;
     in >> &version;
     if (version != 1u) {
-        /* the exception object (its vtable only) and its throw info, as the original builds them */
-        struct {
-            void *vtbl;
-        } exception = {INVALID_MAP_EXCEPTION_VTBL};
-        CXX_THROW_CALL(&exception, engine::bbsupport::CBBException::ThrowInfo());
+        CS4InvalidMapException::Throw();
     }
 
     int16_t value = 0;

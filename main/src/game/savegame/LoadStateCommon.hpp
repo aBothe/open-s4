@@ -75,6 +75,4 @@ static inline void RenderMenu(uint8_t &init, DWORD &last)
 static inline void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
 static inline void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
 
-#define VTBL_CUserLogoChunk ((const void *)0x005D9914u)
-
 #endif

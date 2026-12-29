@@ -1,5 +1,6 @@
 /* IBuildingRole.cpp - IBuildingRole (IBuildingRole.hpp): 0x41CFB0 (slot 2), 0x429E00 (slot 4), 0x42A630 (slot 20),
    0x429A50 (slot 26), 0x4297D0 (slot 27) and the forwarding and empty slots 9, 12, 15, 16, 18, 19, 21, 29, 31 */
+#include "CS4InvalidMapException.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/objects/CPile.hpp"
@@ -270,14 +271,10 @@ void IBuildingRole::Dump(msvc6::OStream &stream)
 
 namespace {
 
-/* the bad-version exception of the reader: an object with only its vptr, thrown with the game's throw call (as in
-   CBuildingSiteRole, which uses the same object and throw info) */
+/* the bad-version exception of the reader (as in CBuildingSiteRole) */
 void __attribute__((noinline)) ThrowRoleVersion()
 {
-    struct {
-        const void *vptr;
-    } exc = {reinterpret_cast<const void *>(0x005C1B88u)};
-    CXX_THROW_CALL(&exc, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
     for (;;) {
     } /* not reached: the throw call does not return */
 }

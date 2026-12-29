@@ -37,6 +37,7 @@
  * Bug of the original kept: the list indices are not checked against 32 (a count above 32 writes past the vector's 32 records).
  * Not built here and not run: the syntax check only.
  */
+#include "CS4InvalidMapException.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_deque.h"
@@ -64,15 +65,9 @@ static_assert(sizeof(Record) == 0x30, "list records are 0x30 bytes");
 constexpr uint32_t kMapObjectsChunkId = 0xAA;
 constexpr uint32_t kMapObjectsVersion = 1;
 
-/* the invalid-map exception: an object with only its vtable (0x5C1B88), thrown with the info 0x60C650 (CBBException::ThrowInfo) */
-struct InvalidMapException {
-    const void *vtable;
-};
-
 void ThrowInvalidMap()
 {
-    InvalidMapException exception = {reinterpret_cast<const void *>(0x005C1B88u)};
-    msvc6::CxxThrowException(&exception, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
 }
 
 /* 0x477DA0 is BuyBack, 0x476E40 is Drain. The original's push_back of one word at the back of a record (0x475DAC-0x475DEE):

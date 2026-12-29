@@ -3,7 +3,7 @@
  * @brief ISettlerRole (RTTI, vtable 0x5C67A8)
  * @details
  *   `src/game/roles/ISettlerRole.cpp` (class ISettlerRole, `game/roles/ISettlerRole.hpp`)
- *   the base load 0x458710 (thiscall, the stream; returns the role): stores the vtable, reads the version (a dword; 0 throws at once), then the fields in the original's order: the bytes +0x04..+0x07, the word +0x08, the bytes +0x0A and +0x0B, the shorts +0x0E and +0x10, the word +0x12, the int +0x18 (the target position), the int +0x1C (the previous position), the word +0x20 (the target object's id), the word +0x22, the float tokens +0x24 and +0x28 (text, read as in the original and converted with atof). Version 2 adds the word +0x14 and the byte +0x0C; 3 and up is read like 2 and then thrown. The error is the invalid-map exception object (vtable 0x5C1B88, throw info 0x60C650, `_CxxThrowException` 0x5B0280, as EntityLoad.hpp). Boundary (original or imports): the MSVCP60 stream operators, atof (MSVCRT), the throw. The byte +0x0C is named `queueSkipCount` (the queue count of the gardener, dark gardener and thief, which read it through ROLE_BYTE_SKIP). Bug of the original kept: BUGS.md 139. Checked: `checkrets.py` 2153 hooks, 0 mismatches; dark-test seed trace identical with the hook skipped and on (6 of 6). Not reached by the test: no save is loaded on dark-test, so the loader is checked by reading only.
+ *   the base load 0x458710 (thiscall, the stream; returns the role): stores the vtable, reads the version (a dword; 0 throws at once), then the fields in the original's order: the bytes +0x04..+0x07, the word +0x08, the bytes +0x0A and +0x0B, the shorts +0x0E and +0x10, the word +0x12, the int +0x18 (the target position), the int +0x1C (the previous position), the word +0x20 (the target object's id), the word +0x22, the float tokens +0x24 and +0x28 (text, read as in the original and converted with atof). Version 2 adds the word +0x14 and the byte +0x0C; 3 and up is read like 2 and then thrown. The error is the invalid-map exception (throw info 0x60C650, `_CxxThrowException` 0x5B0280, as EntityLoad.hpp). Boundary (original or imports): the MSVCP60 stream operators, atof (MSVCRT), the throw. The byte +0x0C is named `queueSkipCount` (the queue count of the gardener, dark gardener and thief, which read it through ROLE_BYTE_SKIP). Bug of the original kept: BUGS.md 139. Checked: `checkrets.py` 2153 hooks, 0 mismatches; dark-test seed trace identical with the hook skipped and on (6 of 6). Not reached by the test: no save is loaded on dark-test, so the loader is checked by reading only.
  *   `ISettlerRole::FindCellNear` (0x459630, thiscall, the object and an index; ret 8): the ring search of a settler role. It walks the
  *   neighbour offsets of the index range (words 0x66E5B8 / 0x66E5BE, int8 pairs at 0x66E6EC + 4n), takes the first neighbour that is
  *   on the map, in the start cell's sector (high word of the records at 0x9040FC) and has no 0x77 flag bit, and stores (ny << 16) + nx
@@ -21,6 +21,7 @@
  */
 
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40, 0x4504B0 */
+#include "CS4InvalidMapException.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/RingStepTable.hpp"
 #include "game/objects/SelectionMark.hpp"
@@ -100,19 +101,9 @@ void ISettlerRole::Construct()
     walkY = 0.0f;
 }
 
-/* the exception of a bad version: an object with only its vtable (0x5C1B88, the invalid-map exception of EntityLoad.hpp),
-   thrown with the game's _CxxThrowException (0x5B0280) and the throw info 0x60C650 */
-namespace {
-struct SettlerLoadException {
-    const void *vtable;
-};
-
-} /* namespace */
-
 void ThrowSettlerLoadError()
 {
-    SettlerLoadException exc = {(const void *)0x005C1B88u};
-    msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
 }
 
 /* a byte field of the stream: the original reads a 16-bit value (0x5C151C) and stores its low byte. Shared with the

@@ -347,12 +347,12 @@ void CC_CDECL S4R_CreateEventEngine()
         return;
     }
 
-    /* new IEventEngine: the constructor exported by EventEngine.dll, then the vtable of the game's
-     * own copy of the class (RTTI ".?AVIEventEngine@@", vtable 0x604958, destructor 0x583230). */
+    /* new IEventEngine: the constructor exported by EventEngine.dll, then the game's own
+     * class (RTTI ".?AVIEventEngine@@", destructor 0x583230) over it. */
     IEventEngine *engine = util::NewBytes<IEventEngine>(0x28);
     if (engine) {
         IEventEngine_ctor(engine);
-        *(void **)engine = VTBL_IEventEngine;
+        ::new (static_cast<void *>(engine)) engine::IEventEngine;
     }
     engine::IEventEngine::Current() = engine;
     engine->SetGuiEventProc(GuiEngine2_EventProc);

@@ -1,6 +1,7 @@
 /* io/stream/StreamValueReaders_Sweep12.cpp - the scalar readers of 0x408A50 .. 0x408E20 (sweep 12). Calling convention of each
  * original: cdecl, one stack argument (the stream), the return width as in the header. Every reader ends with the stream
- * state test of the listing: failbit or badbit (mask 6) throws (de)-serialisation error, object 0x5C1F8C, info 0x60C8F8. */
+ * state test of the listing: failbit or badbit (mask 6) throws (de)-serialisation error, SerialError, info 0x60C8F8. */
+#include "game/persistence/SerialError.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_crt.h"
@@ -11,11 +12,10 @@
 
 namespace {
 
-/* the throw of the failed read: an object of its vtable alone (0x5C1F8C), thrown with the info 0x60C8F8 (as CLoadedObjectMap::ReadId) */
+/* the throw of the failed read: the (de)-serialisation error (as CLoadedObjectMap::ReadId) */
 void ThrowStreamReadError()
 {
-    const void *exception = reinterpret_cast<const void *>(0x005C1F8Cu);
-    msvc6::CxxThrowException(&exception, reinterpret_cast<const void *>(0x0060C8F8u));
+    game::persistence::SerialError::Throw();
 }
 
 /* the state test after a read: failbit (2) or badbit (4) of the stream's iostate */

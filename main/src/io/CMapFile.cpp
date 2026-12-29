@@ -17,6 +17,7 @@
  * sub-object's file (0x406DE0). The EH frame of 0x406DE0 (unwinding only, no catch block) is not
  * reproduced. Errors are thrown as the original does (CBBException, ThrowInfo 0x60C650).
  */
+#include "CS4InvalidMapException.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "io/CFile.hpp"
@@ -35,7 +36,6 @@ using msvc6::MsvcString;
 
 
 #define CFile_GetPosition(cf) (((long (CC_THISCALL *)(void *))VFUNC(cf, 4))(cf))
-#define VTBL_CBBException ((const void *)0x005C1B88u)
 
 /* KERNEL32 IsBadReadPtr, called through its import slot as the original does */
 #define CSAVEFILE_CPP "LoadSave\\CSaveFile.cpp"
@@ -88,13 +88,10 @@ uint32_t CC_CDECL S4R_CMapFile_PeSectionRawOffset(const void *image, const char 
     return result;
 }
 
-/* the exception of Open and Close: the object is its vtable only (0x404200 writes it) */
+/* the exception of Open and Close */
 void __attribute__((noinline)) S4R_ThrowCBBException()
 {
-    struct {
-        const void *vptr;
-    } exc = {VTBL_CBBException};
-    msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }

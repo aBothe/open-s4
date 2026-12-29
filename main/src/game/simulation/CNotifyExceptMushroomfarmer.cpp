@@ -1,8 +1,8 @@
 /**
  * @file CNotifyExceptMushroomfarmer.cpp
- * @brief CNotifyExceptMushroomfarmer (namespace game::simulation, vtable 0x5C5318)
+ * @brief CNotifyExceptMushroomfarmer (namespace game::simulation)
  * @details
- *   the filter of slot 0, 0x42E700: 0 for a settler (kind 1) whose word at +0x0C is 0x35, else 1. The notifying caller 0x42E680 stays original. Checked: romans1 seed trace identical with the hook skipped (7 of 7 lines); not triggered in game.
+ *   the filter of slot 0, 0x42E700: 0 for a settler (kind 1) whose word at +0x0C is 0x35, else 1. Checked: romans1 seed trace identical with the hook skipped (7 of 7 lines); not triggered in game.
  */
 
 /*
@@ -29,5 +29,5 @@ int CNotifyExceptMushroomfarmer::Filter(const ObjectBase *object)
 
 int CC_THISCALL S4R_CNotifyExceptMushroomfarmer_Filter(game::simulation::CNotifyExceptMushroomfarmer *self, const game::simulation::ObjectBase *object)
 {
-    return self->Filter(object);
+    return self->CNotifyExceptMushroomfarmer::Filter(object);
 }

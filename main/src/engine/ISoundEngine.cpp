@@ -4,7 +4,7 @@
  */
 
 /*
- * ISoundEngine.cpp - the deleting destructor of ISoundEngine (0x4EC8E0, vtable 0x5E879C, slot 0). The interface's own
+ * ISoundEngine.cpp - the deleting destructor of ISoundEngine (0x4EC8E0, slot 0). The interface's own
  * destructor is the one of SoundEngine.dll (IAT 0x5C1814, ??1ISoundEngine@@UAE@XZ); the game calls it first, then frees the
  * object when bit 0 of the flags is set. The methods are the IAT wrappers of ISoundEngine.hpp.
  */
@@ -18,9 +18,14 @@ using engine::ISoundEngine;
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
-void *ISoundEngine::DeletingDestructor(uint8_t flags)
+ISoundEngine::~ISoundEngine()
 {
     ISoundEngine_BaseDestructor(this);
+}
+
+void *ISoundEngine::DeletingDestructor(uint8_t flags)
+{
+    this->ISoundEngine::~ISoundEngine();
     if (flags & 1)
         OPERATOR_DELETE(this);
     return this;

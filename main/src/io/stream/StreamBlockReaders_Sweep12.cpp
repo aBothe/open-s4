@@ -1,6 +1,7 @@
 /* io/stream/StreamBlockReaders_Sweep12.cpp - 0x408480, 0x4084F0 and 0x408D40 (sweep 12). The CMemStream calls are the listing's:
  * InitDefault (0x408100), InitWrap (0x408140), InitEmpty (0x408170), InitOwned(false) (0x4081A0), Dtor (0x408130). The release
  * of the temporary string is the one the listing inlines (count byte at ptr - 1: 0 or 0xFF frees, else decrement). */
+#include "game/persistence/SerialError.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_msvcp.h"
@@ -13,11 +14,10 @@
 
 namespace {
 
-/* the throw of a failed read: the same object and info as CLoadedObjectMap::ReadId (0x5C1F8C, 0x60C8F8) */
+/* the throw of a failed read: the same error as CLoadedObjectMap::ReadId */
 void ThrowQuotedReadError()
 {
-    const void *exception = reinterpret_cast<const void *>(0x005C1F8Cu);
-    msvc6::CxxThrowException(&exception, reinterpret_cast<const void *>(0x0060C8F8u));
+    game::persistence::SerialError::Throw();
 }
 
 }

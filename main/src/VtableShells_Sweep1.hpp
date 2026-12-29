@@ -1,7 +1,7 @@
 /* VtableShells_Sweep1.hpp - hook entries for the destructor bodies and the vtable-only constructor shells of the classes
  * CWorldManager (0x4015D0 destructor body, already in the class), CS4InvalidMapException (0x4041D0 destructor body; 0x404210 a
- * ret-4 store of its vtable) and the three CPersistence error classes (0x408990, 0x4089A0, 0x4089B0: stores of their vtables).
- * Each original stores the vtable of its class and returns this in eax (the constructor shells) or runs the class's DtorBody. */
+ * copy constructor) and the three CPersistence error classes (0x408990, 0x4089A0, 0x4089B0: copy constructors).
+ * A copy constructor returns this in eax; the objects are their vptr only. */
 #ifndef S4R_VTABLESHELLS_SWEEP1_HPP
 #define S4R_VTABLESHELLS_SWEEP1_HPP
 

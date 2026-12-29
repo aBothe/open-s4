@@ -8,8 +8,6 @@
 #include "msvc6.h"
 #include "engine/bbsupport/CBBException.hpp"
 
-/* the exception of an entity save with a bad version (CS4InvalidMapException): its vtable and its throw info */
-#define INVALID_MAP_EXCEPTION_VTBL    ((void *)0x005C1B88u)
 /* 0x5B0280 (stdcall, the exception object and the throw info; does not return): _CxxThrowException */
 #define CXX_THROW_CALL(object, info)  msvc6::CxxThrowException((object), (info))
 /* 0x5AFEF6 (cdecl, one argument: the block; ret 0): operator delete */

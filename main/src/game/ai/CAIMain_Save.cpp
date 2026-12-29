@@ -35,13 +35,10 @@ using io::stream::CMemStream;
 
 /* original helpers (addresses; the stack cleanup from tools\rets.py) */
 
-/* the overflow-style error of the original: the exception object is built by 0x404200 and thrown with CBBException's
-   throw info (0x60C650); the same pattern as io/stream/CMemStream.cpp */
+/* the overflow-style error of the original: the invalid-map exception */
 static __attribute__((noinline)) void ThrowAiLoadError()
 {
-    unsigned char ex[0x100];
-    reinterpret_cast<CS4InvalidMapException *>(ex)->SetVtableOnlyReturnThis();
-    CXX_THROW_CALL(ex, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
 }
 
 namespace game::ai {

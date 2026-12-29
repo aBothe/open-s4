@@ -11,6 +11,7 @@
  * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slot 4 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
+#include "CS4InvalidMapException.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
@@ -1295,14 +1296,10 @@ bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex)
    runtime type data, so the type id is compared (a work-up role may be a ranch, a military role a castle), and a wrong class
    throws the invalid-map object (the original throws bad_cast). The original's default
    (a type above 0x15) runs the throw code at 0x425CD0 (ThrowUnknownRoleType) without reading the stream. */
-/* 0x425CD0 (cdecl, no arguments; ret 0; does not return): the exception object has only the vtable 0x5C1B88 (what 0x404200
-   stores) and is thrown with the throw info 0x60C650, as IAnimatedEntity does for the same exception. */
+/* 0x425CD0 (cdecl, no arguments; ret 0; does not return): throws the invalid-map exception */
 void game::simulation::CBuilding::ThrowUnknownRoleType()
 {
-    struct {
-        void *vtbl;
-    } exception = {INVALID_MAP_EXCEPTION_VTBL};
-    CXX_THROW_CALL(&exception, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
 }
 
 game::roles::IBuildingRole *game::simulation::CBuilding::LoadRole(void *stream, unsigned type)

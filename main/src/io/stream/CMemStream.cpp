@@ -32,12 +32,10 @@ namespace stream {
 #define LIB_FREE           msvc6::OperatorDelete
 #define LIB_NEW            msvc6::OperatorNew
 
-/* the overflow path of the original: the exception object is built by 0x404200 and thrown through 0x5b0280 */
+/* the overflow path of the original: the invalid-map exception */
 static __attribute__((noinline)) void Overflow()
 {
-    unsigned char ex[0x100];
-    reinterpret_cast<CS4InvalidMapException *>(ex)->SetVtableOnlyReturnThis();
-    game_CxxThrowException(ex, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
 }
 
 /* 0x408100 (the constructor): the fields of a stream with nothing in it; the vtable pointer is set by the compiler */

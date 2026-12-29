@@ -46,8 +46,6 @@ constexpr uint16_t kNewHostMessageKind = 0x3FF;
 constexpr uint32_t kHostPacketId = 0xC21;
 /* the name units copied into the message (wcsncpy count; the unit after them is zero) */
 constexpr unsigned kNameUnits = 31;
-/* the vtable of CGameChunkGeneral (0x5D91B0): the probe's first dword */
-const uintptr_t kChunkGeneralVtable = 0x005D91B0u;
 
 /* offsets in the list-B record (the record starts at the node's key, +8 of the node) */
 constexpr uint32_t kRecordNameOffset = 0x49;                 /* C string of the map or game name */
@@ -129,7 +127,6 @@ bool CGameHost::OnNewHostRecord(uint32_t index)
     msvcp_string_append(&title, ".exe", 4);
 
     game::savegame::CGameChunkGeneral probe;
-    probe.vptr = reinterpret_cast<const void *>(kChunkGeneralVtable);
     CRandomMaps *const fileManager = static_cast<CRandomMaps *>(::game::states::menus::CStateEndStatistic::Obj65D6D0());
     fileManager->CallResolveMapName(&title);
 

@@ -6,6 +6,7 @@
    ClaimSectorFor7, ClaimSectorFor32, ClaimSectorByFlagA, ClaimSectorByFlag9). The base constructors
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses; 0x428D70 is hooked
    to IBuildingRole::LoadFromStream, so the call below runs the port. */
+#include "CS4InvalidMapException.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
@@ -48,7 +49,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and originals */
-#define SITE_EXC_VTBL          ((const void *)0x005C1B88u)      /* the exception object's vptr (only the vptr is stored) */
 
 #define SITE_ATOF(p)            crt_atof(p)                     /* MSVCRT atof */
 
@@ -105,13 +105,10 @@ int32_t CBuildingSiteRole::CanPlaceAt(int32_t x, int32_t y)
 
 namespace {
 
-/* the exception of a bad version: an object with only its vptr, thrown with _CxxThrowException (the game's, as in CDecoObject) */
+/* the exception of a bad version */
 void __attribute__((noinline)) ThrowSiteVersion()
 {
-    struct {
-        const void *vptr;
-    } exc = {SITE_EXC_VTBL};
-    CXX_THROW_CALL(&exc, engine::bbsupport::CBBException::ThrowInfo());
+    CS4InvalidMapException::Throw();
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }

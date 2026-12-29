@@ -1,11 +1,6 @@
 /**
  * @file BadClassID.cpp
- * @brief game::persistence::BadClassID: the message of the bad-class-ID error (vtable 0x5C1F84, slot 0).
- */
-
-/*
- * BadClassID.cpp - the message slot 0x408980: mov eax, 0x626858 (the string literal); ret. No stack argument and no read of
- * the object.
+ * @brief game::persistence::BadClassID: the message and the throw of the persistence bad-class-ID error.
  */
 #include "game/persistence/BadClassID.hpp"
 
@@ -13,6 +8,12 @@
 static const char *BadClassIdMessage() { return "persistence bad class ID"; }
 
 namespace game::persistence {
+
+void BadClassID::Throw()
+{
+    BadClassID error;
+    msvc6::CxxThrowException(&error, reinterpret_cast<const void *>(0x0060C8E8u));
+}
 
 const char *BadClassID::What()
 {
@@ -23,7 +24,7 @@ const char *BadClassID::What()
 
 const char *CC_THISCALL S4R_BadClassID_What(game::persistence::BadClassID *self)
 {
-    const char *r = self->What();
+    const char *r = self->BadClassID::What();
     S4R_NO_TAIL_JUMP();
     return r;
 }

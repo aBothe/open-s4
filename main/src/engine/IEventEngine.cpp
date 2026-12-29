@@ -4,7 +4,7 @@
  */
 
 /*
- * IEventEngine.cpp - the deleting destructor of IEventEngine (0x583230, vtable 0x604958, slot 0). The interface's own
+ * IEventEngine.cpp - the deleting destructor of IEventEngine (0x583230, slot 0). The interface's own
  * destructor is the one of EventEngine.dll (IAT 0x5C108C, ??1IEventEngine@@UAE@XZ); the game calls it first, then frees the
  * object when bit 0 of the flags is set. The methods are the IAT wrappers of IEventEngine.hpp.
  */
@@ -18,9 +18,14 @@ using engine::IEventEngine;
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
-void *IEventEngine::DeletingDestructor(uint8_t flags)
+IEventEngine::~IEventEngine()
 {
     IEventEngine_BaseDestructor(this);
+}
+
+void *IEventEngine::DeletingDestructor(uint8_t flags)
+{
+    this->IEventEngine::~IEventEngine();
     if (flags & 1)
         OPERATOR_DELETE(this);
     return this;

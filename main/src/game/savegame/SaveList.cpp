@@ -18,7 +18,7 @@
 #include "game/savegame/CStateLoadGame.hpp"
 #include "io/CMapFile.hpp"
 #include "game/map/CMapHeader.hpp"
-#include "game/savegame/SaveHeader.hpp"
+#include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/savegame/SaveEntry.hpp"
 #include "game/savegame/MsvcFindData.hpp"
 #include "msvc6_crt.h"
@@ -26,7 +26,7 @@
 using addons::IExtraCD;
 using engine::IGuiEngine;
 using game::states::menus::SaveEntry;
-using game::savegame::SaveHeader;
+using game::savegame::CGameChunkGeneral;
 using msvc6::CatchAllFrame;
 using msvc6::MsvcFindData;
 using msvc6::MsvcString;
@@ -38,7 +38,7 @@ struct SaveHeaderLocals {
     alignas(8) uint8_t file[CHUNKFILE_SIZE];
     MsvcString         path;
     volatile bool      pathAlive;
-    SaveHeader         header;
+    CGameChunkGeneral  header;
 };
 }
 
@@ -53,15 +53,14 @@ static __attribute__((noinline)) bool ReadSaveHeaderTry(SaveHeaderLocals *l, con
     S4R_CMapFile_Open(CHUNKFILE(l->file), &l->path, 1, 0);
     l->pathAlive = false;
     l->path.Free();
-    l->header.vtable = VTBL_SaveHeader;
     if (!S4R_MapAddOnsAvailable(l->file, &l->header)) {
         S4R_CMapFile_Close(CHUNKFILE(l->file));
         return false;
     }
     S4R_CMapFile_Close(CHUNKFILE(l->file));
-    text->Assign(l->header.text);
+    text->Assign(l->header.date);
 
-    const SaveHeader &h = l->header;
+    const CGameChunkGeneral &h = l->header;
     switch (saveType) {
     case 1:
     case 2:

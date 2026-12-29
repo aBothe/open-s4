@@ -28,8 +28,9 @@
 
 /*
  * CAINormalSectorAI.cpp - the normal AI of one sector (CAINormalSectorAI.hpp). The stream is a io::stream::CMemStream. The
- * keyed lists are still called through their vtables as stdcall (the object, then the stream): Load slot 0, Save slot 1.
+ * first five parts are CAIGoalCache objects (Load slot 0, Save slot 1).
  */
+#include "game/ai/CAIGoalCache.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "s4.h"
@@ -84,16 +85,6 @@ const uint32_t kGroup1[] = {
 const uint32_t kGroup2[] = {
     0xAF4, 0xB44, 0xB70, 0xB98, 0xBC0, 0xBE8, 0xC14, 0xC3C, 0xC84, 0xCB0, 0xCD8, 0xD00, 0xD28};
 
-typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
-
-/* the vtable entry at byteOffset of obj, for the keyed lists (their class is not converted here) */
-template <typename Fn>
-Fn VtableSlot(void *obj, uint32_t byteOffset)
-{
-    void **vtable = *reinterpret_cast<void ***>(obj);
-    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
-}
-
 /* the global dword at 0x7D8950 (the counter used by record type 28) */
 uint32_t &GlobalCounter7D8950()
 {
@@ -112,10 +103,10 @@ CAINormalSectorAI::CAINormalSectorAI(void *secondary, int32_t packedPos)
 {
     char *const base = reinterpret_cast<char *>(this);
 
-    /* the five value lists: the vtable, then 0x50B510 */
+    /* the five goal caches, each then reset as a keyed list (0x50B510) */
     static const uint32_t kLists[5] = {kPart108, kPart294, kPart420, kPart5AC, kPart738};
     for (uint32_t i = 0; i < 5; ++i) {
-        *reinterpret_cast<uint32_t *>(base + kLists[i]) = 0x005F73FCu;
+        ::new (static_cast<void *>(base + kLists[i])) game::ai::CAIGoalCache;
         reinterpret_cast<CAIKeyedRecordList *>(base + kLists[i])->Reset();
     }
 
@@ -206,7 +197,7 @@ void CAINormalSectorAI::Load(io::stream::CMemStream &stream)
         if (off >= kPart8C4)
             static_cast<taskforce::CAITaskForce *>(part)->Load(stream);
         else
-            VtableSlot<PartStreamFn>(part, 0x00)(part, &stream);
+            static_cast<game::ai::CAIGoalCache *>(part)->Load(stream);
     }
     for (uint32_t off : kGroup2) {
         void *part = base + off;
@@ -231,7 +222,7 @@ void CAINormalSectorAI::Save(io::stream::CMemStream &stream)
         if (off >= kPart8C4)
             static_cast<taskforce::CAITaskForce *>(part)->Save(stream);
         else
-            VtableSlot<PartStreamFn>(part, 0x04)(part, &stream);
+            static_cast<game::ai::CAIGoalCache *>(part)->Save(stream);
     }
     for (uint32_t off : kGroup2) {
         void *part = base + off;

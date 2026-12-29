@@ -8,7 +8,7 @@
  *             0x7D207C), then calls 0x4B73E0 (cdecl) with it and the two out-pointers; returns the second out-pointer (eax of 0x4B73E0).
  *   0x4B7A30: cdecl, two arguments: pointer table 0x738A4C[index]; returns the object when its byte +0xA is 1, bit 0x2000000 of the dword
  *             at +0x14 is set and its word at +0xC equals the second argument; otherwise 0.
- *   0x4BC9F0: cdecl, no arguments: new(4) (operator new 0x5B0242) with the vptr 0x5D816C; returns 0 when the allocation fails.
+ *   0x4BC9F0: cdecl, no arguments: new(4) (operator new 0x5B0242) as a new CGameState; returns 0 when the allocation fails.
  *   0x4C52E0: thiscall, no arguments: the listing reads the high byte of its own ecx after 'push ecx' (the byte at [esp+3]) and stores it
  *             at +0, then zeroes the dwords at +4, +8 and +0xC. The rebuilt function does the same with the high byte of this.
  *   0x4E1E60: cdecl, no arguments: IGfxEngine::DestroyGuiSurface (import, stdcall) on the engine at 0xA32A08 with the int at 0x653E60;

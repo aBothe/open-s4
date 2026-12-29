@@ -2,7 +2,7 @@
  * @file CGameChunkGeneral.cpp
  * @brief CGameChunkGeneral
  * @details
- *   the GENERAL chunk of a save (class CGameChunkGeneral, 0x858 bytes, vtable 0x5D91B0): the writer (0x4E6E90) fills it from the settings and the globals and passes it to the chunk writer 0x404F80 as chunk 0x82; its serializer (vtable slot 1, 0x407AC0), its CRC-32 checksum at +0x840 (0x407CE0 with 0x407F80, 0x407F30, 0x407EF0) and the date string (0x4E2070, "Dec 7th, 2026, 04:55PM" or day first). The getter 0x57A2E0 (the original calls it with ECX = `[g_pNetGame+8]`) is read directly in the rebuild, as `*(*(host+0x14)+0x654)`. Checked: a save written with the rebuilt GENERAL (413681 bytes, the original's 414363 in the same state) loads in the rebuilt game with the mission on screen; the trace shows Saving and All done with no exception; the original game loads the same save (screen not compared in detail). The bugs 75-78 of `BUGS.md` are in this file
+ *   the GENERAL chunk of a save (class CGameChunkGeneral, 0x858 bytes): the writer (0x4E6E90) fills it from the settings and the globals and passes it to the chunk writer 0x404F80 as chunk 0x82; its serializer (vtable slot 1, 0x407AC0), its CRC-32 checksum at +0x840 (0x407CE0 with 0x407F80, 0x407F30, 0x407EF0) and the date string (0x4E2070, "Dec 7th, 2026, 04:55PM" or day first). The getter 0x57A2E0 (the original calls it with ECX = `[g_pNetGame+8]`) is read directly in the rebuild, as `*(*(host+0x14)+0x654)`. Checked: a save written with the rebuilt GENERAL (413681 bytes, the original's 414363 in the same state) loads in the rebuilt game with the mission on screen; the trace shows Saving and All done with no exception; the original game loads the same save (screen not compared in detail). The bugs 75-78 of `BUGS.md` are in this file
  */
 
 /*
@@ -79,13 +79,14 @@ static void WriteDword6(void *s, uint32_t v)
 }
 
 /* 0x407AC0: the fields in the order of the file format (stdcall: the object, the stream) */
-void CC_STDCALL S4R_CGameChunkGeneral_Save(void *selfp, void *s)
+void CC_STDCALL CGameChunkGeneral::Save(io::stream::CMemStream &stream)
 {
-    CGameChunkGeneral *self = (CGameChunkGeneral *)selfp;
+    CGameChunkGeneral *const self = this;
+    void *const s = &stream;
     WriteDword6(s, 0x2D642B9B);
     WriteDword5(s, 8);
     WriteBytes(s, &self->flags, 4);
-    WriteBytes(s, &self->f10, 4);
+    WriteBytes(s, &self->kind, 4);
     WriteBytes(s, &self->f14, 4);
     WriteBytes(s, &self->f18, 4);
     WriteBytes(s, &self->f1c, 4);
@@ -110,8 +111,8 @@ void CC_STDCALL S4R_CGameChunkGeneral_Save(void *selfp, void *s)
     WriteBytes(s, &self->f838, 4);
     WriteBytes(s, &self->f848, 4);
     WriteBytes(s, &self->f84c, 4);
-    WriteBytes(s, &self->f08, 1);
-    WriteBytes(s, &self->f0c, 4);
+    WriteBytes(s, &self->campaign, 1);
+    WriteBytes(s, &self->mission, 4);
     WriteDword6(s, 0x2D642B9C);
     WriteDword6(s, 0x7D642B9B);
     WriteBytes(s, self->dir, 0x400);
@@ -152,7 +153,7 @@ static void ReadMarker(void *s, uint32_t marker)
 /* 0x4077C0: the fields in the order of the file format, each block gated by the version (3 to 8). The object's
  * defaults (the directory cleared, the flags of the last blocks) are set before the reads. A version outside 1..8
  * raises the original's error: the log line and the exception 0x60C650 thrown through 0x5B0280. */
-uint32_t CGameChunkGeneral::Load(void *s)
+uint32_t CGameChunkGeneral::LoadVersion(void *s)
 {
     for (uint32_t k = 0; k < 0x400; k++)
         dir[k] = 0;
@@ -172,7 +173,7 @@ uint32_t CGameChunkGeneral::Load(void *s)
     ReadBytes(s, &version, 4);
     if (version >= 3) {
         ReadBytes(s, &flags, 4);
-        ReadBytes(s, &f10, 4);
+        ReadBytes(s, &kind, 4);
         ReadBytes(s, &f14, 4);
         ReadBytes(s, &f18, 4);
         ReadBytes(s, &f1c, 4);
@@ -192,8 +193,8 @@ uint32_t CGameChunkGeneral::Load(void *s)
         ReadBytes(s, &small, 1);
         if (small >= 0x19)
             small = 0;
-        f08 = small;
-        ReadBytes(s, &f0c, 4);
+        campaign = small;
+        ReadBytes(s, &mission, 4);
         ReadMarker(s, 0x2D642B9C);
     }
     if (version >= 4) {
@@ -224,19 +225,27 @@ uint32_t CGameChunkGeneral::Load(void *s)
         ReadMarker(s, 0x1D642B9F);
     }
     if (version < 1 || version > 8) {
-        /* the original's error: the log line (3, 0x62675C), then the exception object (its vptr 0x5C1B88) thrown */
+        /* the original's error: the log line (3, 0x62675C), then the invalid-map exception */
         BBSupportTracePrintF(3, "Defect CGameChunkGeneral data!");
-        alignas(8) uint8_t exception[0x10] = {};
-        reinterpret_cast<CS4InvalidMapException *>(exception)->SetVtableOnlyReturnThis();
-        msvc6::CxxThrowException(exception,
-                                                                            engine::bbsupport::CBBException::ThrowInfo());
+        CS4InvalidMapException::Throw();
     }
     return version;
 }
 
+void CC_STDCALL CGameChunkGeneral::Load(io::stream::CMemStream &stream)
+{
+    LoadVersion(&stream);
+}
+
+void CC_STDCALL S4R_CGameChunkGeneral_Save(void *self, void *stream)
+{
+    static_cast<CGameChunkGeneral *>(self)->CGameChunkGeneral::Save(*static_cast<io::stream::CMemStream *>(stream));
+    S4R_NO_TAIL_JUMP();
+}
+
 uint32_t CC_STDCALL S4R_CGameChunkGeneral_Load(void *selfp, void *s)
 {
-    uint32_t version = static_cast<CGameChunkGeneral *>(selfp)->Load(s);
+    uint32_t version = static_cast<CGameChunkGeneral *>(selfp)->LoadVersion(s);
     S4R_NO_TAIL_JUMP();
     return version;
 }
@@ -249,7 +258,7 @@ void CC_FASTCALL S4R_CGameChunkGeneral_Crc(void *selfp)
     CGameChunkGeneral *self = (CGameChunkGeneral *)selfp;
     uint32_t crc = 0;
     CrcBytes(&crc, &self->flags, 4);
-    CrcBytes(&crc, &self->f10, 4);
+    CrcBytes(&crc, &self->kind, 4);
     CrcBytes(&crc, &self->f14, 4);
     CrcBytes(&crc, &self->f18, 4);
     CrcBytes(&crc, &self->f1c, 4);

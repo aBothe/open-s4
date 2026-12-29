@@ -24,8 +24,11 @@ class IEventEngine;
 
 
 namespace engine {
-class IEventEngine {
+class IEventEngine final {
 public:
+    /* The object is built by the constructor of EventEngine.dll; the game then constructs its own class over it, which only
+       stores the vptr (no data member here). Slot 0 is the deleting destructor. */
+    virtual ~IEventEngine();
     bool    SendAMessage(CEvn_Event &ev) { return ((bool (CC_STDCALL *)(IEventEngine *, CEvn_Event *))IAT_PTR(0x005C10A4u))(this, &ev); }
     bool    DispatchSystemMessages() { return ((bool (CC_STDCALL *)(IEventEngine *))IAT_PTR(0x005C10C8u))(this); }
     WNDPROC GetEventFunction() { return ((WNDPROC (CC_STDCALL *)(IEventEngine *))IAT_PTR(0x005C10B4u))(this); }
@@ -43,7 +46,7 @@ public:
     /* g_pEventEngine (0xA32A10): the pointer variable of the event engine object (reference: the game assigns it) */
     static IEventEngine * &Current() { static IEventEngine *value{}; return value; } /* 0xA32A10 */
 
-    /* 0x583230 (vtable slot 0 of 0x604958; thiscall, one stack argument; ret 4): calls the base destructor of EventEngine.dll
+    /* 0x583230 (vtable slot 0; thiscall, one stack argument; ret 4): calls the base destructor of EventEngine.dll
      * (IAT 0x5C108C, ecx = this), then frees the object when bit 0 of flags is set. Returns this. */
     void *DeletingDestructor(uint8_t flags);
 };
@@ -74,14 +77,14 @@ struct CEvn_Logic : CEvn_Event {
     }
     static void FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_);
     /* 0x4E73E0 (thiscall, no argument; ret 0): the element constructor of the CRingBuffer<CEvn_Logic> entries. It calls the
-     * imported default constructor (IAT 0x5C1094), then stores the game's own CEvn_Logic vtable 0x5DC46C (slot 2 is
-     * VectorDeletingDestructor), as the original does. */
+     * imported default constructor (IAT 0x5C1094), then constructs the game's own class of the event over it
+     * (CEvn_LogicEntry; slot 2 is VectorDeletingDestructor), as the original does. */
     static void ConstructDefault(CEvn_Logic *self);
     /* 0x57C0B0 (cdecl, two stack arguments: dst, src; plain ret; returns dst): copies the event src into dst (+4 to +0x17, +0x18,
      * +0x1C, the player byte +0x1E and the byte +0x1F; the unnamed byte +0x1D is not copied), then dst gets the logic event vtable.
      * A null dst returns at once; a null src faults, as the original does. */
     static void *CopyTo(void *dst, const void *src);
-    /* 0x402FE0 (vtable slot 2 of 0x5DC46C; thiscall, one stack argument; ret 4): the scalar deleting destructor when flags bit 2
+    /* 0x402FE0 (slot 2 of CEvn_LogicEntry; thiscall, one stack argument; ret 4): the scalar deleting destructor when flags bit 2
      * is clear (element destructor through IAT 0x5C109C, then free when bit 0 is set; returns this). With bit 2 (array) the element
      * count is the cookie at this-4; the CRT iterator 0x5B0286 destroys the elements, the block at this-4 is freed when bit 0 is
      * set, and the result is this-4. */
@@ -101,11 +104,6 @@ inline void engine::CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, unsig
     ev->player  = player_;
     ev->logic18 = 0;
     ev->logic1c = 0;
-}
-inline void engine::CEvn_Logic::ConstructDefault(CEvn_Logic *self)
-{
-    ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1094u))(self);
-    self->vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005DC46Cu));
 }
 inline void *engine::CEvn_Logic::CopyTo(void *dst, const void *src)
 {
@@ -128,8 +126,5 @@ inline void *engine::CEvn_Logic::CopyTo(void *dst, const void *src)
 /* ??0CEvn_Event@@QAE@ABV0@@Z (EventEngine.dll): the copy constructor, thiscall, one stack argument (the source) */
 #define CEvn_Event_copy_ctor          ((void(CC_THISCALL *)(void *, const void *))IAT_PTR(0x005C1090u))
 #define EVENTENGINE_INTERFACE_VERSION 5
-
-/* S4_Main's vtable of IEventEngine (RTTI name ".?AVIEventEngine@@") */
-#define VTBL_IEventEngine     ((void *)0x00604958u)
 
 #endif

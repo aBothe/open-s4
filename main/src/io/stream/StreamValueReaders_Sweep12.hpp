@@ -1,6 +1,6 @@
 /* io/stream/StreamValueReaders_Sweep12.hpp - the scalar readers of a text stream, one function per MSVCP60 operator>> slot
  * (sweep 12). Each reads one value with the operator of its type, then fails the way the original does when the stream has
- * failbit or badbit set: the (de)-serialisation exception (0x5C1F8C with the throw info 0x60C8F8). Implementation:
+ * failbit or badbit set: the (de)-serialisation exception (SerialError, throw info 0x60C8F8). Implementation:
  * io/stream/StreamValueReaders_Sweep12.cpp.
  *
  * The original reuses the argument slot of the stream pointer as the destination of the value, so a value that is not stored
