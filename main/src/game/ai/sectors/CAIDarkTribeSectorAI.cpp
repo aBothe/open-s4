@@ -276,13 +276,13 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t i
             *reinterpret_cast<uint32_t *>(base + offset + 0x28) = 0;
         *reinterpret_cast<uint32_t *>(base + offset) = vtable;
     };
-    agent(kPart14C, 0x0065FA64u, 0x005F7238u, false); /* dark gardeners */
-    agent(kPart174, 0x0065FA54u, 0x005F7220u, false); /* mushroom farms */
-    agent(kPart19C, 0x0065FA3Cu, 0x005F7208u, false); /* dark tribe recruitment */
-    agent(kPart1C4, 0x0065FA34u, 0x005F71F0u, false); /* shamans */
-    agent(kPart1EC, 0x0065FA28u, 0x005F71D8u, false); /* manakopters */
-    agent(kPart214, 0x0065FA0Cu, 0x005F71C0u, true);  /* dark tribe squad manager */
-    agent(kPart240, 0x0065F9FCu, 0x005F71A8u, true);  /* manakopterhalls */
+    agent(kPart14C, reinterpret_cast<uintptr_t>("dark gardeners"), 0x005F7238u, false); /* dark gardeners */
+    agent(kPart174, reinterpret_cast<uintptr_t>("mushroom farms"), 0x005F7220u, false); /* mushroom farms */
+    agent(kPart19C, reinterpret_cast<uintptr_t>("dark tribe recruitment"), 0x005F7208u, false); /* dark tribe recruitment */
+    agent(kPart1C4, reinterpret_cast<uintptr_t>("shamans"), 0x005F71F0u, false); /* shamans */
+    agent(kPart1EC, reinterpret_cast<uintptr_t>("manakopters"), 0x005F71D8u, false); /* manakopters */
+    agent(kPart214, reinterpret_cast<uintptr_t>("dark tribe squad manager"), 0x005F71C0u, true);  /* dark tribe squad manager */
+    agent(kPart240, reinterpret_cast<uintptr_t>("manakopterhalls"), 0x005F71A8u, true);  /* manakopterhalls */
 
     /* five task forces; the player index is read from the secondary base for each one */
     auto force = [base, secondary](uint32_t offset) {

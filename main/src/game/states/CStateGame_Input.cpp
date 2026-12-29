@@ -957,7 +957,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             strcpy(buf, ::game::CGameSettings::Current()->m_mapFile.CStr());
             /* bug of the original kept: for a map name shorter than ".MAP" this points before buf */
             crt_mbsupr((unsigned char *)buf + strlen(buf) - strlen(".MAP"));
-            if (unsigned char *ext = crt_mbsstr((unsigned char *)buf, (const unsigned char *)0x00652828u /* ".MAP" */))
+            if (unsigned char *ext = crt_mbsstr((unsigned char *)buf, (const unsigned char *)".MAP"))
                 *ext = 0;
             MsvcString path;
             path.InitEmpty();
@@ -1037,7 +1037,7 @@ static void ToGuiController(CStateGame *self, const CEvn_Event *ev, unsigned lin
 {
     void *ctl = *(void **)((char *)self + 0xB0);
     if (!((bool (CC_THISCALL *)(void *, const CEvn_Event *))VFUNC(ctl, 1))(ctl, ev) &&
-        BBSupportDbgReport(1, (const char *)0x00652408u /* source file of StateGameII.cpp */, line, msg) == 1)
+        BBSupportDbgReport(1, "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Main\\States\\StateGameII.cpp" /* source file of StateGameII.cpp */, line, msg) == 1)
         __debugbreak();
 }
 

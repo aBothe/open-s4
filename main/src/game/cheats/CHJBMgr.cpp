@@ -141,15 +141,13 @@ bool CHJBMgr::Validate()
    bytes from offset 0x400000 and must have the Adler-32 0xB2E8003A. Any file error means no. */
 bool CHJBMgr::CheckDataFile()
 {
-    char name[12];
-    __builtin_memcpy(name, (const void *)0x00629C60u, 12); /* "HJB2001.dat" */
     msvc6::MsvcString found;
     found.allocator = 0;
     found.ptr       = NULL;
     found.len       = 0;
     found.res       = 0;
     io::CFileSystem *fs = ::io::CFileSystem::Current();
-    fs->FindFile(&found, name, 0x100010);
+    fs->FindFile(&found, "HJB2001.dat", 0x100010);
     if (found.len == 0) {
         found.Free();
         return false;

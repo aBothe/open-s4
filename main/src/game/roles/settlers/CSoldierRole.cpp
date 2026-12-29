@@ -854,7 +854,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
     /* the default (0x45CC01) */
     if (settler->HasNoFlag(game::simulation::ObjectFlags::EventHandled)) {
         S4R_Trace(
-            reinterpret_cast<const char *>(static_cast<uintptr_t>(0x0062C004u)), type);
+            "ConvertEventIntoGoal SoldierRole - unknown event %u", type);
         settler->RegisterForLogicUpdate(1);
     }
 }

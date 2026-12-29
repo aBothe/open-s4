@@ -306,7 +306,7 @@ void CAIResourceMap::Init()
 
     if (width > 0x400 || (width & 0xF) != 0) {
         /* the report of the original: the message, the line 0x308 and the file of AI_ResourceMap.cpp; a breakpoint when it answers 1 */
-        const int answer = BBSupportDbgReport(1, reinterpret_cast<const char *>(0x0065F300u), 0x308,
+        const int answer = BBSupportDbgReport(1, "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\AI\\AI_ResourceMap.cpp", 0x308,
                                                      "CInit(): Invalid map width or height!");
         if (answer == 1)
             __asm__ volatile("int3");

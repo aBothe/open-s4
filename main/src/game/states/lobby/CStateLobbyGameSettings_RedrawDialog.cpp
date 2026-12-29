@@ -43,8 +43,8 @@ const uintptr_t kPlayerTypeTable = 0x005FDF18u;
 
 /* texts of the game's data: "-" (no value), "%u" and "%u / %u" */
 const uintptr_t kDashText = 0x00661524u;
-const uintptr_t kNumberText = 0x0062CC14u;
-const uintptr_t kNumberPairText = 0x00661528u;
+const char *const kNumberText = "%u";
+const char *const kNumberPairText = "%u / %u";
 
 /* the player type value that is a computer (CGameSettings: 1 human, 2 and 3 computer) */
 constexpr int32_t kHumanPlayerType = 1;
@@ -170,7 +170,7 @@ void RedrawOpenRow(int player, const int32_t *row)
 
     char text[kTextBufferSize];
     if (slot.displayedNumber != 0)
-        winapi::user32::wsprintfA(text, GameText(kNumberText), slot.displayedNumber);
+        winapi::user32::wsprintfA(text, kNumberText, slot.displayedNumber);
     else
         __builtin_memcpy(text, GameText(kDashText), 2); /* "-" with its terminator */
     GuiEngine()->SetText(Dialog(), row[6], text);
@@ -244,10 +244,10 @@ void CC_CDECL CStateLobbyGameSettings::RedrawDialog()
     SetWideText(Dialog(), 0x861, summary.m_name.CStr());
     GuiEngine()->SetText(Dialog(), 0x868, summary.m_text14.CStr());
     char text[kTextBufferSize];
-    winapi::user32::wsprintfA(text, GameText(kNumberText), summary.m_054);
+    winapi::user32::wsprintfA(text, kNumberText, summary.m_054);
     GuiEngine()->SetText(Dialog(), 0x862, text);
     GuiEngine()->SetText(Dialog(), 0x860, summary.m_text24.CStr());
-    winapi::user32::wsprintfA(text, GameText(kNumberPairText), summary.m_048, summary.m_04c);
+    winapi::user32::wsprintfA(text, kNumberPairText, summary.m_048, summary.m_04c);
     GuiEngine()->SetText(Dialog(), 0x85F, text);
 
     /* the selected player's images (none without a selection) and the user logo */

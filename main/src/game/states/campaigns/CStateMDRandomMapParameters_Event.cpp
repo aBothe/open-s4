@@ -59,7 +59,7 @@ using msvc6::MsvcWString;
 
 /* addresses of the original code that this handler calls or uses as factories (the boundary of README.md) */
 #define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
-#define ADDR_TRACE_NET_ERROR     0x006528A4u   /* "GameHost: Unrecoverable network error ..." */
+#define ADDR_TRACE_NET_ERROR     reinterpret_cast<uintptr_t>("GameHost: Unrecoverable network error while starting network for Creating Game!")   /* "GameHost: Unrecoverable network error ..." */
 #define TEXT_NET_ERROR           0x962        /* the text of the network error (CTextManager, slot 1) */
 #define ERROR_DIALOG             0x14         /* dialog 20 */
 #define GUI_CTRL_PREVIEW_SET     0x7D6        /* SetImages control of the preview (0x4DBB0E) */

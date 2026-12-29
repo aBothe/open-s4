@@ -10,7 +10,7 @@
 namespace game::ai::agents {
 
 namespace {
-const uintptr_t kNormalSectorName = 0x0065E9A8u;   /* 'unknown normal sector' */
+const char *const kNormalSectorName = "unknown normal sector";   /* 'unknown normal sector' */
 const uintptr_t kNormalSectorVtable = 0x005F5D70u; /* the vtable of the class (guess, see the header comment) */
 constexpr int kTailFieldCount = 4;                      /* four dwords after the base, zeroed by the constructor */
 } /* namespace */

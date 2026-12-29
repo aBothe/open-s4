@@ -32,7 +32,7 @@ const uint16_t &BlockWordTableAt(int32_t index) { return reinterpret_cast<const 
 uint32_t FirstDwordOfRecordOrInvalid(uint32_t tableAddress, uint32_t index, uint32_t count)
 {
     if (index >= count)
-        return 0x005F4350u;
+        return reinterpret_cast<uintptr_t>("<INVALID>");
     return reinterpret_cast<const uint32_t *>(tableAddress)[index * 2];
 }
 

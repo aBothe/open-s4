@@ -12,7 +12,7 @@ namespace game::ai::config {
 namespace {
 
 /* the section argument of the base constructor (the string at 0x628DAC) and the vptr the constructor stores (0x5F6F4C) */
-const uintptr_t kSectionAddress = 0x00628DACu;
+const char *const kSectionAddress = "AI";
 const uintptr_t kVtableAddress = 0x005F6F4Cu;
 /* the value of an argument that is not given */
 constexpr int32_t kNotGiven = static_cast<int32_t>(0x80000000u);

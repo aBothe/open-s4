@@ -916,7 +916,7 @@ uint32_t game::map::CTiling::AllocRecord()
         RebuildFreeList();
         if (UsedTileCount() >= 0x7FF5) {
             if (BBSupportDbgReport(
-                    1, CTiling::SourceFile(), 0x167u, reinterpret_cast<const char *>(0x00660728u)) == 1) {
+                    1, CTiling::SourceFile(), 0x167u, "Tiling: Out of tiles!") == 1) {
                 __asm__ __volatile__("int3");
             }
             return 0;
@@ -929,7 +929,7 @@ uint32_t game::map::CTiling::AllocRecord()
         idx = NextFreeTile();
         if (idx - 10u > 0x7FF4u) {
             if (BBSupportDbgReport(
-                    1, CTiling::SourceFile(), 0x17Du, reinterpret_cast<const char *>(0x00660674u)) == 1) {
+                    1, CTiling::SourceFile(), 0x17Du, "Tiling: No free tile found!") == 1) {
                 __asm__ __volatile__("int3");
             }
             return 0;

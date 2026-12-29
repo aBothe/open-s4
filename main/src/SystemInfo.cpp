@@ -335,5 +335,5 @@ void CC_CDECL S4R_ShowFatalError(const char *text)
     HWND active = GetActiveWindow();
     if (active != NULL)
         owner = GetLastActivePopup(active);
-    util::ShowMessage(owner, text, (LPCSTR)0x00651AB4u, 0x52010);
+    util::ShowMessage(owner, text, "S4", 0x52010);
 }

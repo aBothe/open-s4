@@ -4,7 +4,7 @@
 namespace {
 
 /* the text "Not supported in release builds!" in the game's read-only data */
-const uintptr_t kNotSupportedInReleaseTextAddress = 0x00651518u;
+const char *const kNotSupportedInReleaseTextAddress = "Not supported in release builds!";
 
 } // namespace
 

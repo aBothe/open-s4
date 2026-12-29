@@ -204,13 +204,13 @@ public:
     static uint32_t FindObjectInSector(void *visitor, int32_t arg2, int32_t pos); /* 0x4F8720 (slot 11, ret 0xC, static: ecx is not read) */
     static uint8_t TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y); /* 0x4F87E0 (slot 13, ret 0x10, static; the first stack argument is not read) */
     static uint32_t ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y); /* 0x4F87A0 (slot 12, ret 0xC, static; the first stack argument is not read) */
-    static inline const uint32_t kSwitchBuildingStatusText = 0x0065E158u; /* the message text "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i" */
+    static inline const char *const kSwitchBuildingStatusText = "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i"; /* the message text "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i" */
     static inline const uint32_t kEventLogicVtableGlobal = 0x005C10ACu; /* the vtable address of CEvn_Logic, stored as the event's first dword */
     static const uint32_t kSwitchBuildingEventId = engine::EvnEventType::kSwitchBuildingStatus; /* the event id slot 69 posts */
     static const uint32_t kNodeLinkOffset = 0x18;               /* the offset of the sender link in the node */
     static const uint32_t kRequestVtableSlot = 0x80;            /* the request's vtable slot slot 69 calls with the request as its only argument */
-    static inline const uint32_t kConstructBuildingText = 0x0065DF84u; /* "CEcoManager::ConstructBuilding(): player %i, eco-sector %i, building type %i, position (%i, %i)" */
-    static inline const uint32_t kDestroyBuildingText = 0x0065DFE4u;    /* "CEcoManager::DestroyBuilding(): player %i, eco-sector %i, building id %i" */
+    static inline const char *const kConstructBuildingText = "CEcoManager::ConstructBuilding(): player %i, eco-sector %i, building type %i, position (%i, %i)"; /* "CEcoManager::ConstructBuilding(): player %i, eco-sector %i, building type %i, position (%i, %i)" */
+    static inline const char *const kDestroyBuildingText = "CEcoManager::DestroyBuilding(): player %i, eco-sector %i, building id %i";    /* "CEcoManager::DestroyBuilding(): player %i, eco-sector %i, building id %i" */
     static const uint32_t kConstructBuildingEventId = engine::EvnEventType::kConstructBuilding; /* the event id slot 25 posts */
     static const uint32_t kDestroyBuildingEventId = engine::EvnEventType::kDestroyBuilding; /* the event id slot 26 posts */
 
@@ -237,7 +237,7 @@ public:
         uint32_t player;
     };
     static uint32_t Slot69(SectorStatusRequest *request, uint32_t buildingId); /* 0x4FABC0 (slot 69, stdcall, ret 8) */
-    static inline const uint32_t kSendNetMessageText = 0x0065E1A8u;     /* the message text "CEcoManager::SendNetMessage(): player %i, eco-sector %i" */
+    static inline const char *const kSendNetMessageText = "CEcoManager::SendNetMessage(): player %i, eco-sector %i";     /* the message text "CEcoManager::SendNetMessage(): player %i, eco-sector %i" */
     static const uint32_t kNetMessageId = 0x13A3;               /* the message id slot 70 packs its third and fourth arguments for */
     static DebugLogEntry *NextDebugLogEntry();                  /* the next debug log entry, or null when the ring's index is negative */
     static uint32_t NodeLinkValue();                            /* the value the sender node's link points to, or 0 */

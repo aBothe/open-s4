@@ -135,17 +135,17 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
     };
     reinterpret_cast<agents::CAIAgentAttack *>(base + kPartAF4)->Ctor();
     reinterpret_cast<agents::CAIAgentEvalDefence *>(base + kPartB44)->Ctor();
-    agent(kPartB70, 0x0065FD04u, 0x005F73E4u); /* offence evaluation */
-    agent(kPartB98, 0x0065FCF8u, 0x005F73CCu); /* geologists */
-    agent(kPartBC0, 0x0065FCECu, 0x005F73B4u); /* gardeners */
+    agent(kPartB70, reinterpret_cast<uintptr_t>("offence evaluation"), 0x005F73E4u); /* offence evaluation */
+    agent(kPartB98, reinterpret_cast<uintptr_t>("geologists"), 0x005F73CCu); /* geologists */
+    agent(kPartBC0, reinterpret_cast<uintptr_t>("gardeners"), 0x005F73B4u); /* gardeners */
     reinterpret_cast<agents::CAIAgentIntruderCombat *>(base + kPartBE8)->Ctor();
-    agent(kPartC14, 0x0065FCE0u, 0x005F739Cu); /* moving home */
+    agent(kPartC14, reinterpret_cast<uintptr_t>("moving home"), 0x005F739Cu); /* moving home */
     S4R_CAIAgentNormalSector_Ctor_505F10(reinterpret_cast<agents::CAIAgent *>(base + kPartC3C));
     S4R_CAIAgentRecruitment_Ctor(reinterpret_cast<game::ai::agents::CAIAgentRecruitment *>(base + kPartC84));
-    agent(kPartCB0, 0x0065FCCCu, 0x005F7384u); /* suicide missions */
+    agent(kPartCB0, reinterpret_cast<uintptr_t>("suicide missions"), 0x005F7384u); /* suicide missions */
     reinterpret_cast<agents::CAIAgentSquads *>(base + kPartCD8)->Ctor();
-    agent(kPartD00, 0x0065FCC4u, 0x005F736Cu); /* thieves */
-    agent(kPartD28, 0x0065FCB0u, 0x005F7354u); /* tower occupation */
+    agent(kPartD00, reinterpret_cast<uintptr_t>("thieves"), 0x005F736Cu); /* thieves */
+    agent(kPartD28, reinterpret_cast<uintptr_t>("tower occupation"), 0x005F7354u); /* tower occupation */
 
     *reinterpret_cast<uint32_t *>(base + kChildCount) = 0;
     for (uint32_t i = 0; i < 0x200; ++i)

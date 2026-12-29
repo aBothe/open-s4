@@ -47,7 +47,7 @@ void CNetGame::SendTo(CEvn_Event *ev, uint8_t mask)
 uint32_t CNetGame::SendNetMessage(uint32_t type, uint32_t wParam, uint32_t lParam, uint32_t player)
 {
     if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
-        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(0x00664980u));
+        entry->format = "INetworkEngine::SendNetMessage(): msg %u, owner %i, wparam 0x%08x, wparam 0x%08x.";
         entry->a = type;
         entry->b = player;
         entry->c = wParam;
@@ -73,7 +73,7 @@ uint32_t CNetGame::Send(engine::CEvn_Event *evBase)
 {
     engine::CEvn_Logic *const ev = reinterpret_cast<engine::CEvn_Logic *>(evBase);
     if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
-        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(0x00664980u));
+        entry->format = "INetworkEngine::SendNetMessage(): msg %u, owner %i, wparam 0x%08x, wparam 0x%08x.";
         entry->a = ev->type;
         entry->b = ev->player;
         entry->c = ev->wParam;

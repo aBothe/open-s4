@@ -253,7 +253,7 @@ bool CGameHost::Poll()
                 static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(to, 0xC21, buf, 0x22, 0, 1);
                 const char *const name = static_cast<game::net::CSimpleNet *>(engine)->CallStoreAddressAndConvert(
                     static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]));
-                S4R_Trace(reinterpret_cast<const char *>(verdict == 0 ? 0x00661BD4u : 0x00661BA4u), i, name);
+                S4R_Trace(reinterpret_cast<const char *>(verdict == 0 ? "GameHost.cpp: Boosting player index %u, IP %s!" : "GameHost.cpp: Restrain player index %u, IP %s!"), i, name);
             }
             syncSamples[i] = 0;
             syncSum[i]     = 0;

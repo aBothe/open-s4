@@ -109,7 +109,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
 
     /* the trace line 0x65153C (the original writes the record inline into the sync ring 0x65D588) */
     if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
-        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(0x0065153Cu));
+        entry->format = "CNetInputProcessor::Process(): msg %i, owner %i, wparam 0x%08x, lparam 0x%08x";
         entry->a = type;
         entry->b = sender;
         entry->c = wParam;

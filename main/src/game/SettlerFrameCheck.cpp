@@ -31,7 +31,7 @@ static_assert(sizeof(JobNameEntry) == 8, "JobNameEntry");
 const char *CC_CDECL S4R_SettlerJobName(uint32_t job)
 {
     if (job >= static_cast<uint32_t>(kJobCount))
-        return reinterpret_cast<const char *>(static_cast<uintptr_t>(0x005F4350u));
+        return "<INVALID>";
     /* the table is read from its first name pointer, 0x5EA05C, so the entries of JobNameEntry start 4 bytes before it */
     return reinterpret_cast<const JobNameEntry *>(static_cast<uintptr_t>(0x005EA058u))[job].name;
 }

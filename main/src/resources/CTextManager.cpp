@@ -72,7 +72,7 @@ CTextManager *CTextManager::Construct(int language)
 
     vtbl = reinterpret_cast<const void *>(0x005F4DA0u);
     char format[19];
-    __builtin_memcpy(format, reinterpret_cast<const void *>(0x0065DB80u), sizeof format);
+    __builtin_memcpy(format, "Txt\\S4_Texts.dat%d", sizeof format);
     BBSupportTracePrintF(1u,"Init strings for language %i...", language);
     const SprintfFn print = crt_sprintf; /* MSVCRT sprintf (the import slot 0x5C1780) */
     char path[32];

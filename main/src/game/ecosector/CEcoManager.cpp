@@ -1000,7 +1000,7 @@ void CEcoManager::PostLogicEvent(uint32_t *block)
 uint32_t CEcoManager::Slot69(SectorStatusRequest *request, uint32_t buildingId)
 {
     if (DebugLogEntry *entry = NextDebugLogEntry()) {
-        entry->textAddress = kSwitchBuildingStatusText;
+        entry->textAddress = reinterpret_cast<uint32_t>(kSwitchBuildingStatusText);
         entry->first = request->player;
         entry->second = request->sector;
         entry->third = buildingId;
@@ -1040,7 +1040,7 @@ uint8_t CEcoManager::Slot76(SectorTarget *target, uint32_t id)
 uint32_t CEcoManager::Slot70(SectorStatusRequest *request, uint32_t messageId, uint32_t wParam, uint32_t lParam, uint32_t arg5, uint32_t arg6)
 {
     if (DebugLogEntry *entry = NextDebugLogEntry()) {
-        entry->textAddress = kSendNetMessageText;
+        entry->textAddress = reinterpret_cast<uint32_t>(kSendNetMessageText);
         entry->first = request->player;
         entry->second = request->sector;
     }
@@ -1069,7 +1069,7 @@ uint32_t CEcoManager::Slot70(SectorStatusRequest *request, uint32_t messageId, u
 uint32_t CEcoManager::Slot25(SectorStatusRequest *request, uint32_t buildingType, uint32_t x, uint32_t y)
 {
     if (DebugLogEntry *entry = NextDebugLogEntry()) {
-        entry->textAddress = kConstructBuildingText;
+        entry->textAddress = reinterpret_cast<uint32_t>(kConstructBuildingText);
         entry->first = request->player;
         entry->second = request->sector;
         entry->third = buildingType;
@@ -1097,7 +1097,7 @@ uint32_t CEcoManager::Slot25(SectorStatusRequest *request, uint32_t buildingType
 uint32_t CEcoManager::Slot26(SectorStatusRequest *request, uint32_t buildingId)
 {
     if (DebugLogEntry *entry = NextDebugLogEntry()) {
-        entry->textAddress = kDestroyBuildingText;
+        entry->textAddress = reinterpret_cast<uint32_t>(kDestroyBuildingText);
         entry->first = request->player;
         entry->second = request->sector;
         entry->third = buildingId;

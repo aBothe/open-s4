@@ -950,7 +950,7 @@ bool CSimpleNet::SendBroadcastOverNodes(const uint8_t *record)
             S4R_SN_SLOT21_CALL(this, buf);
         }
         const uint32_t boundAddr = senderAddr.address;
-        S4R_SIMPLENET_TRACE_MSG_NONE(reinterpret_cast<const char *>(boundAddr != nodeAddr ? 0x006653DCu : 0x00665424u), nodeText);
+        S4R_SIMPLENET_TRACE_MSG_NONE(reinterpret_cast<const char *>(boundAddr != nodeAddr ? "SimpleNet.cpp: Socket couldn't be bound for Broadcast message over %s!" : "SimpleNet.cpp: Broadcast message sending over interface %s!"), nodeText);
 
         if (!S4R_SN_SLOT19_CALL(this, record))
             ok = false;

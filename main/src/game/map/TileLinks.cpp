@@ -271,7 +271,7 @@ uint8_t *TileLinks::AllocateLinks(uint32_t count)
     if (third != 0)
         return reinterpret_cast<uint8_t *>(TileRecord::WordPool() + third);
     if (BBSupportDbgReport(
-            1, CTiling::SourceFile(), 0x558u, reinterpret_cast<const char *>(0x00660790u)) == 1) {
+            1, CTiling::SourceFile(), 0x558u, "Tiling: Out of links!") == 1) {
         __asm__ __volatile__("int3");
     }
     return reinterpret_cast<uint8_t *>(TileRecord::WordPool());

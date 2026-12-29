@@ -23,7 +23,7 @@ public:
     static void SetVtableOnly();
     /* 0x6606E0 (a string): the source path "...\Pathing\TilesAndLinks.cpp", the file argument of the debug reports of the tile
        pool (CTiling.cpp and TileLinks.cpp, BBSupportDbgReport) */
-    static const char *SourceFile() { return reinterpret_cast<const char *>(0x006606E0u); }
+    static const char *SourceFile() { return "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Pathing\\TilesAndLinks.cpp"; }
     /* The game's tiling globals: the ones of 0x8327A4 to 0x9A4148 are members of CTilingState; the others stay at their
        addresses. Each name comes from its uses in this class; the original's own names are not known. */
 

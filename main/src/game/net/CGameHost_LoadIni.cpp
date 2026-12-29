@@ -47,7 +47,7 @@ const char *Text(uintptr_t address)
 /* The source file of the report ("D:\Src\...\Net\GameHost.cpp"). */
 const char *GameHostSourceFile()
 {
-    return Text(0x00663D10u);
+    return "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Net\\GameHost.cpp";
 }
 
 /* BBSupportDbgReport(1, GameHost.cpp, line, expression): an int3 when the answer is 1; the reader goes on in every case. */
@@ -743,7 +743,7 @@ bool CGameHost::LoadIni(const char *iniName)
 
     /* the statement: "{ ? = CALL proc_create_game( '%s', %d, %d, %d, %d, %d, %d, %d, %d, '' ) }" with the escaped name, 3, 0,
      * the test value, IsClanGame (m_usePlayerName2), the ladder flag (isLadderGame), 0, 0 and m_mapChecksum (0x576D83..0x576D8F) */
-    crt_sprintf(sqlStatement, Text(0x00661D28u), sqlEscaped, 3, 0, mapFileTestValue, settings->m_usePlayerName2 != 0 ? 1 : 0,
+    crt_sprintf(sqlStatement, "{ ? = CALL proc_create_game( '%s', %d, %d, %d, %d, %d, %d, %d, %d, '' ) }", sqlEscaped, 3, 0, mapFileTestValue, settings->m_usePlayerName2 != 0 ? 1 : 0,
                 settings->isLadderGame != 0 ? 1 : 0, 0, 0, settings->m_mapChecksum);
 
     /* proc_create_game: vfunc slot 3 (offset 0xC) with the client, the statement and &game id (listing [ebp+8]); the
