@@ -13,29 +13,21 @@
 /*
  * CMapFile_Read.cpp - the chunk finder and the chunk reader of CMapFile (io/CMapFile.hpp): FindChunk (0x4043E0), ReadChunk
  * (0x404EA0, called through CMapFile::ReadChunk (0x404EA0) by the map header and the save loader before) and FindSaveChunk (0x404750).
- * The tree inserts (0x405190 for trees1, 0x405500 for trees2) are still original and are called by address; their pair argument
- * is {key, value} with value 0.
  */
 #include "s4.h"
 #include "io/CMapFile.hpp"
+#include "io/ChunkEntry.hpp"
+#include "io/ChunkInsertResult.hpp"
 #include "io/PackedDecoder.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "util/GameHeap.hpp"
 #include "BBSupportImports.h"
 
+using io::ChunkEntry;
+using io::ChunkInsertResult;
 using io::CMapFile;
 using io::MapNode;
 using io::stream::CMemStream;
-
-/* 0x405190 (trees1) and 0x405500 (trees2): the VC6 _Tree::insert of the pair {key, value} (thiscall, two stack arguments;
- * ret 8). The first argument receives a pair<iterator, bool>: the node at +0 and the "inserted" byte at +4, so the caller's
- * slot has two dwords. */
-static MapNode *CallInsert(uint32_t address, io::MapTree *tree, const uint32_t *pair)
-{
-    uint32_t result[2] = {0, 0};
-    ((void (CC_THISCALL *)(void *, uint32_t *, const uint32_t *))address)(tree, result, pair);
-    return (MapNode *)(uintptr_t)result[0];
-}
 
 namespace io {
 
@@ -60,12 +52,13 @@ uint8_t *CMapFile::FindChunk(uint32_t id, uint32_t a, uint32_t *extra, uint32_t 
 
     if (iter != head) {
         /* cache hit: one use more; trees1 gives the data */
-        uint32_t pair[2] = {key, 0};
-        iter = CallInsert(0x00405500u, &trees2, pair);
+        const ChunkEntry pair = {key, nullptr};
+        ChunkInsertResult result;
+        iter = trees2.Insert2(&result, &pair)->node;
         iter->value = (void *)((uintptr_t)iter->value + 1);
         if (id16 < 0x100 && (a & 0xFFFF) == 0)
             *extra = table[id16];
-        return (uint8_t *)CallInsert(0x00405190u, &trees1, pair)->value;
+        return (uint8_t *)trees1.Insert1(&result, &pair)->node->value;
     }
 
     /* cache miss */
@@ -140,9 +133,10 @@ uint8_t *CMapFile::FindChunk(uint32_t id, uint32_t a, uint32_t *extra, uint32_t 
         *size = sizeOut;
     util::Free(data);
 
-    uint32_t pair[2] = {key, 0};
-    CallInsert(0x00405190u, &trees1, pair)->value = out;
-    CallInsert(0x00405500u, &trees2, pair)->value = (void *)1;
+    const ChunkEntry pair = {key, nullptr};
+    ChunkInsertResult result;
+    trees1.Insert1(&result, &pair)->node->value = out;
+    trees2.Insert2(&result, &pair)->node->value = (void *)1;
     return out;
 }
 

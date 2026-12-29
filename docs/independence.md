@@ -27,15 +27,15 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 
 | Figure | step 0 | step 1 | step 2 so far |
 |---|---|---|---|
-| code addresses | 4602 | 729 | 717 |
+| code addresses | 4602 | 729 | 708 |
 | vtable addresses | 351 | 351 | 351 |
 | data addresses written | 4294 | 3784 | 3784 |
 | data addresses only read | 445 | 442 | 442 |
 | data addresses only passed around | 1165 | 1162 | 1162 |
 | constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 |
 | import slots | 410 | 410 | 410 |
-| addresses the sources write as literals | 5413 | 5413 | 5400 |
-| wipe allow list | 6949 functions | 2073 functions | 177 functions |
+| addresses the sources write as literals | 5413 | 5413 | 5391 |
+| wipe allow list | 6949 functions | 2073 functions | 167 functions |
 
 The figures also count what the exe's static initializers reference for as long as the exe runs them (the step-0 column
 was recounted that way, so it differs from the first measurement). The data figures count every field the compiler folded
@@ -121,7 +121,7 @@ What still runs original code of the exe (functions on the list):
 
 | Reason | Functions |
 |---|---|
-| MSVC6 STL and iostream instances | 33 |
+| MSVC6 STL and iostream instances | 23 |
 | import thunks those call (`operator new`, `operator delete`, `free`) | 3 |
 | `CNameValueMap` destructor (only frees an STL tree) | 1 |
 

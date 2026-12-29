@@ -33,6 +33,11 @@ struct MapNode {
 };
 }
 
+namespace io {
+struct ChunkEntry;
+struct ChunkInsertResult;
+}
+
 /* a tree object inside io::CMapFile (0x10 bytes): its header node and count */
 namespace io {
 struct MapTree {
@@ -60,6 +65,16 @@ struct MapTree {
     /* 0x406810 (tree 2, nil g_nil2; thiscall, one argument: the pointer to the key; ret 4; eax = the node): VC6 lower_bound.
        The result is the head when no key is >= the key. */
     io::MapNode *LowerBound2(const uint32_t *key);
+
+    /* VC6 insert, lower_bound, upper_bound and std::distance (io/CMapFile_Tree.cpp) */
+    ChunkInsertResult *Insert1(ChunkInsertResult *result, const ChunkEntry *entry); /* 0x405190, 0x405090 (ret 8) */
+    ChunkInsertResult *Insert2(ChunkInsertResult *result, const ChunkEntry *entry); /* 0x405500 (ret 8) */
+    MapNode **LowerBoundInto1(MapNode **out, const uint32_t *key);                  /* 0x406610 (ret 8) */
+    MapNode **LowerBoundInto2(MapNode **out, const uint32_t *key);                  /* 0x406320 (ret 8) */
+    MapNode **UpperBoundInto1(MapNode **out, const uint32_t *key);                  /* 0x406650 (ret 8) */
+    MapNode **UpperBoundInto2(MapNode **out, const uint32_t *key);                  /* 0x4067D0 (ret 8) */
+    static void Distance1(MapNode *first, MapNode *last, int *count);               /* 0x406B10 (cdecl, ret 0) */
+    static void Distance2(MapNode *first, MapNode *last, int *count);               /* 0x406B70 (cdecl, ret 0) */
 
     /* 0x406690 (tree 1, nil g_nil1) and 0x406840 (tree 2, nil g_nil2): VC6 _Lrotate of the node x (thiscall, one argument;
        ret 4; eax = the right child y, which takes x's place). The same body as the rotation inside the erase. */
@@ -187,6 +202,15 @@ void CC_THISCALL S4R_MapFileSub_Seek(io::MapFileSub *self, long offset, int orig
 bool CC_THISCALL S4R_MapFileSub_OpenWithSivMap(io::MapFileSub *self, const msvc6::MsvcString *name, unsigned mode); /* 0x406de0 */
 io::MapNode **CC_THISCALL S4R_MapTree_EraseNode1(io::MapTree *self, io::MapNode **out, io::MapNode *node); /* 0x405850 (ret 8) */
 io::MapNode **CC_THISCALL S4R_MapTree_EraseNode2(io::MapTree *self, io::MapNode **out, io::MapNode *node); /* 0x405f20 (ret 8) */
+
+io::ChunkInsertResult *CC_THISCALL S4R_MapTree_Insert1(io::MapTree *self, io::ChunkInsertResult *result, const io::ChunkEntry *entry);
+io::ChunkInsertResult *CC_THISCALL S4R_MapTree_Insert2(io::MapTree *self, io::ChunkInsertResult *result, const io::ChunkEntry *entry);
+io::MapNode **CC_THISCALL S4R_MapTree_LowerBoundInto1(io::MapTree *self, io::MapNode **out, const uint32_t *key);
+io::MapNode **CC_THISCALL S4R_MapTree_LowerBoundInto2(io::MapTree *self, io::MapNode **out, const uint32_t *key);
+io::MapNode **CC_THISCALL S4R_MapTree_UpperBoundInto1(io::MapTree *self, io::MapNode **out, const uint32_t *key);
+io::MapNode **CC_THISCALL S4R_MapTree_UpperBoundInto2(io::MapTree *self, io::MapNode **out, const uint32_t *key);
+void CC_CDECL S4R_MapTree_Distance1(io::MapNode *first, io::MapNode *last, int *count);
+void CC_CDECL S4R_MapTree_Distance2(io::MapNode *first, io::MapNode *last, int *count);
 
 /* the chunk finder (io/CMapFile_Read.cpp); the hook entry point (thiscall, the file in ECX; ret 0x10) */
 uint8_t *CC_THISCALL S4R_CMapFile_FindChunk(io::CMapFile *self, uint32_t id, uint32_t a, uint32_t *extra, uint32_t *size); /* 0x4043e0 */

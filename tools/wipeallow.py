@@ -21,7 +21,7 @@ SOURCES = os.path.join(HERE, "..", "main", "src")
 
 # functions not rebuilt that the tests reach, read one by one; an entry is only written while a log shows it reached
 REASONS = {
-    "MSVC6 std::map/_Tree instance, called by address": "405190 405500 405C90 406320 4063A0 406610 406650 4067D0 406B10 406B70 409380",
+    "MSVC6 std::map/_Tree instance, called by address": "409380",
     "MSVCP60 strstreambuf constructor emitted into the exe": "455060",
     "MSVC6 std::list copy instance": "4580D0 458270",
     "MSVC6 std::vector::insert instance (its port was not verified)": "471430",

@@ -11,25 +11,17 @@
 
 /*
  * CMapFile_WriteBlock.cpp - CMapFile::WriteBlock (0x404950), called four times by CMapGeneratorHost::WriteBlocks.
- * The tree inserts (0x405190 for trees1, 0x405500 for trees2) and the tree find of trees1 (0x405090, the out pair
- * {iterator, inserted} and the key pointer; ret 8) are still original and are called by address, as FindChunk does.
- * The original's lower bound is the member LowerBound2 (the same as 0x406320 with the result in eax).
  */
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
+#include "io/ChunkEntry.hpp"
+#include "io/ChunkInsertResult.hpp"
 
+using io::ChunkEntry;
+using io::ChunkInsertResult;
 using io::CMapFile;
 using io::MapNode;
-
-/* 0x405190 (trees1) and 0x405500 (trees2): VC6 _Tree::insert of the pair {key, value} (thiscall, ret 8). The first
- * argument receives the pair<iterator, bool>: the node at +0 and the "inserted" byte at +4. Returns the node. */
-static MapNode *InsertPair(uint32_t address, io::MapTree *tree, const uint32_t *pair)
-{
-    uint32_t result[2] = {0, 0};
-    ((void (CC_THISCALL *)(void *, uint32_t *, const uint32_t *))address)(tree, result, pair);
-    return (MapNode *)(uintptr_t)result[0];
-}
 
 /* 0x404950 (thiscall on the file, five stack arguments: kind, sub, data, size, zero; ret 0x14) */
 void CMapFile::WriteBlock(unsigned kind, unsigned sub, const void *data, unsigned size, unsigned zero)
@@ -48,28 +40,28 @@ void CMapFile::WriteBlock(unsigned kind, unsigned sub, const void *data, unsigne
 
     if (found != head) {
         /* known key: trees1 gives the old block, which is freed and replaced; trees2 counts one use more */
-        const uint32_t pairZero[2] = {key, 0};
-        MapNode *node1 = InsertPair(0x00405190u, &trees1, pairZero);
+        const ChunkEntry pairZero = {key, nullptr};
+        ChunkInsertResult result;
+        MapNode *node1 = trees1.Insert1(&result, &pairZero)->node;
         util::Free(static_cast<uint8_t *>(node1->value));
 
-        MapNode *node2 = InsertPair(0x00405500u, &trees2, pairZero);
+        MapNode *node2 = trees2.Insert2(&result, &pairZero)->node;
         node2->value = reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(node2->value) + 1);
 
-        /* trees1 (0x405090, the out pair and the key pointer; ret 8) finds the node of the key */
-        uint32_t out[2] = {0, 0};
-        ((void (CC_THISCALL *)(void *, uint32_t *, const uint32_t *))0x00405090u)(&trees1, out, &key);
-        MapNode *node = (MapNode *)(uintptr_t)out[0];
+        /* 0x405090, another copy of trees1's insert, finds the node of the key */
+        MapNode *node = trees1.Insert1(&result, &pairZero)->node;
         node->value = block;
 
         if (kind < 0x100 && sub == 0)
             table[kind] = zero;
     } else {
         /* new key: trees2 gets it with one use, trees1 gets the block */
-        const uint32_t pairOne[2] = {key, 1};
-        InsertPair(0x00405500u, &trees2, pairOne);
+        const ChunkEntry pairOne = {key, reinterpret_cast<void *>(1)};
+        ChunkInsertResult result;
+        trees2.Insert2(&result, &pairOne);
 
-        const uint32_t pairBlock[2] = {key, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(block))};
-        InsertPair(0x00405190u, &trees1, pairBlock);
+        const ChunkEntry pairBlock = {key, block};
+        trees1.Insert1(&result, &pairBlock);
     }
 }
 

@@ -1,13 +1,13 @@
 {
- "dll code": 717,
+ "dll code": 708,
  "dll vtable": 351,
  "dll written": 3784,
  "dll read": 442,
  "dll address": 1162,
  "dll constant": 1149,
  "dll import": 410,
- "source literals": 5400,
- "allow MSVC6 std::map/_Tree instance, called by address": 11,
+ "source literals": 5391,
+ "allow MSVC6 std::map/_Tree instance, called by address": 1,
  "allow MSVCP60 strstreambuf constructor emitted into the exe": 1,
  "allow MSVC6 std::list copy instance": 2,
  "allow MSVC6 std::map<std::string> instance of the configuration manager": 11,
@@ -38,5 +38,5 @@
  "allow MapAccess.dll: C runtime": 1,
  "allow MapGenerator.dll: C runtime": 2,
  "allow MapGenerator.dll: import thunk": 3,
- "allow list total": 177
+ "allow list total": 167
 }
