@@ -4,6 +4,7 @@
 #ifndef S4R_PRIESTSPELLCAST_HPP
 #define S4R_PRIESTSPELLCAST_HPP
 
+#include "config/MagicConfigTables.hpp"
 #include "config/SpellConfigs.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
@@ -124,16 +125,11 @@ private:
         }
     }
 
-    /* The tables of five pointers (by race) to the config int arrays of the section "MAGIC" (value i of an array is
-       m_values[i]): PresentGoods, PresentChances, PresentAmounts, ConvertGood*Src / Dst and Terrain*Src / Dst */
+    /* the int arrays of the section "MAGIC" by race (value i of an array is m_values[i]) */
     typedef config::TStaticConfigIntArray *const *ConfigByRace;
-    static ConfigByRace PresentGoods() { return reinterpret_cast<ConfigByRace>(0x005D793Cu); }
-    static ConfigByRace PresentChances() { return reinterpret_cast<ConfigByRace>(0x005D7950u); }
-    static ConfigByRace PresentAmounts() { return reinterpret_cast<ConfigByRace>(0x005D7964u); }
-    static ConfigByRace ConvertGoodSources() { return reinterpret_cast<ConfigByRace>(0x005D7978u); }
-    static ConfigByRace ConvertGoodTargets() { return reinterpret_cast<ConfigByRace>(0x005D798Cu); }
-    static ConfigByRace TerrainSources() { return reinterpret_cast<ConfigByRace>(0x005D79A0u); }
-    static ConfigByRace TerrainTargets() { return reinterpret_cast<ConfigByRace>(0x005D79B4u); }
+    static ConfigByRace PresentGoods() { return ::config::MagicConfigTables::ByRace(::config::MagicConfigTables::PresentGoods); }
+    static ConfigByRace PresentChances() { return ::config::MagicConfigTables::ByRace(::config::MagicConfigTables::PresentChances); }
+    static ConfigByRace PresentAmounts() { return ::config::MagicConfigTables::ByRace(::config::MagicConfigTables::PresentAmounts); }
     /* the values of "LightningBoltDamageMin" and "LightningBoltDamageMax" (the CConfigVar objects at 0x795828 and 0x7957C8) */
     static int32_t LightningBoltDamageMin() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_LightningBoltDamageMin); }
     static int32_t LightningBoltDamageMax() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_LightningBoltDamageMax); }

@@ -1,5 +1,6 @@
 /* PriestSpellCast_Land.cpp - the priest spells that act on the land (entries of the spell table at 0x5D79C8, see
    PriestSpellCast.hpp): 0x4B5340, 0x4B5500, 0x4B59B0, 0x4B5EA0, 0x4B6550, 0x4B6710 and 0x4B6CF0 */
+#include "config/MagicConfigTables.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
@@ -51,9 +52,9 @@ void PlaceSplashes(int32_t effect, int32_t x, int32_t y)
 
 int32_t PriestSpellCast::ConvertTerrain()
 {
-    const int32_t source = TerrainSources()[race]->m_values[0];
+    const int32_t source = ::config::MagicConfigTables::Value(::config::MagicConfigTables::TerrainSources, race);
     int32_t sourceGroup = source & 0xF0;
-    if (sourceGroup == 0 || source == TerrainTargets()[race]->m_values[0])
+    if (sourceGroup == 0 || source == ::config::MagicConfigTables::Value(::config::MagicConfigTables::TerrainTargets, race))
         sourceGroup = -1;
     const int32_t radius = tableValue - 2 >= 0 ? tableValue - 2 : 0;
     const game::map::Landscape land = game::map::Landscape::Get();

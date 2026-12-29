@@ -2,6 +2,7 @@
 #ifndef S4R_CSTATEENDSTATISTIC_HPP
 #define S4R_CSTATEENDSTATISTIC_HPP
 
+#include "CClipboard.hpp"
 #include "game/CEndStatistic.hpp"
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
@@ -42,7 +43,7 @@ public:
     static int &DetailRowCount() { return GAME_VAR(int, 0x00A0BB8Cu); }
     static const int *DetailControlsA() { return reinterpret_cast<const int *>(0x005FDBB4u); }
     static const int *DetailControlsB() { return reinterpret_cast<const int *>(0x005FDBDCu); }
-    static void *&Obj653FA8() { return GAME_VAR(void *, 0x00653FA8u); }
+    static void *Obj653FA8() { return ::CClipboard::Instance(); } /* the pointer at 0x653FA8 in the original */
 
     explicit CStateEndStatistic(int param);        /* 0x4c3f30 */
     ~CStateEndStatistic() override;                /* 0x4c4050 (deleting: 0x4c4030) */

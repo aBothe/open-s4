@@ -8,6 +8,7 @@
 #ifndef S4R_CPRIESTROLE_HPP
 #define S4R_CPRIESTROLE_HPP
 
+#include "config/MagicConfigTables.hpp"
 #include "config/ConfigVariables.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
@@ -31,7 +32,7 @@ public:
     static int32_t &SpellLimitBase() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_SpellCostMaxIncrease); } /* the base of the spell limit in CastSpell (guess) */
     static int32_t &ThresholdValue() { return ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_DefaultSpellRange); }
     /* the dword table at 0x005D78EC: the row pointer of each race (the row holds the spell values; dword 2 + spell) */
-    static const uint32_t *RowPointerTable() { return reinterpret_cast<const uint32_t *>(0x005D78ECu); }
+    static const uint32_t *RowPointerTable() { return reinterpret_cast<const uint32_t *>(::config::MagicConfigTables::Rows(::config::MagicConfigTables::SpellRadii)); }
     /* the thiscall spell handlers, indexed by spell + 8 * race (dword table at 0x005D79C8) */
     static void *const *SpellHandlerTable() { return reinterpret_cast<void *const *>(0x005D79C8u); }
     /* 0x451E80 (slot 18, thiscall, no arguments; ret 0): the role id of the priest (9) */

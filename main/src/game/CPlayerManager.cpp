@@ -8,15 +8,13 @@
  */
 
 /* game/CPlayerManager.cpp - CPlayerManager: Load (0x4F1430, slot 0) and Save (0x4F14B0, slot 1). */
+#include "config/MagicConfigTables.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/SPlayerBlock.hpp"
 
 namespace {
-
-/* 0x5D78D8: an array of five pointers, one per race (index = CPlayerInfo::race); each points at a table of dwords */
-const uintptr_t kRaceSeedTables = 0x005D78D8u;
 
 } /* namespace */
 
@@ -100,7 +98,7 @@ void CPlayerManager::InitPlayerBlock(int player)
     const uint32_t race = static_cast<uint32_t>(Info(player).race);
     if (race >= 5)
         return;
-    const uint32_t *const *const raceTables = reinterpret_cast<const uint32_t *const *>(kRaceSeedTables);
+    const uint32_t *const *const raceTables = reinterpret_cast<const uint32_t *const *>(::config::MagicConfigTables::Rows(::config::MagicConfigTables::SpellCosts));
     const uint32_t *const seeds = raceTables[race];
     uint32_t key = 0x93476345u;
     for (int k = 0; k < 8; ++k) {

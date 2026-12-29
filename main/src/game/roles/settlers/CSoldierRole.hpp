@@ -31,7 +31,6 @@ namespace settlers {
 class CSoldierRole : public ISelectableSettlerRole {
 public:
     static uint16_t &GarrisonCount() { return GAME_VAR(uint16_t, 0x0066E5D2u); } /* the count of the object loop in ConvertEventIntoGoal (guess) */
-    static uint8_t *&ConfigTable() { return GAME_VAR(uint8_t *, 0x005D78A4u); } /* the pointer to the config table of Slot7 (guess) */
     static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, 0x0066E5CEu); } /* the limit (fourth field) of the NeighbourWalk in Slot7 (guess) */
     static uint32_t &TickDelay() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MedicTicksToRegeneration)); } /* the tick period of the attack-charge recharge in Slot7 (guess) */
     static uint32_t &AttackChargesLimit() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MedicNumberOfHealings)); } /* the bound of attackCharges in Slot7, read as a dword (guess) */

@@ -25,8 +25,6 @@ class CDecoObject;
 
 class CPlant : public ObjectBase {
 public:
-    /* the pointer at 0x5D78A8 to a record; the count at +8 gives the registration delay (the pointer's name is a guess) */
-    static uint8_t *AnchorRecord() { return GAME_VAR(uint8_t *, 0x005D78A8u); }
     /* 0x411AF0 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626C80 */
     int ClassWord();
     /* the dword at 0x626C80, returned by slot 0 (ClassWord) */

@@ -96,7 +96,7 @@ typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
 
 /* Settings: the GAMESETTINGS values are CConfigManager's statics (config/CConfigManager.hpp), from 0x7B8B80 to 0x7B8E68 */
 
-/* Objects reached through global pointers: engine::SDisplayInfo (engine/SDisplayInfo.hpp), addons::SStartScreens
+/* Objects reached through global pointers: addons::SStartScreens
    (addons/SStartScreens.hpp) */
 
 /* the state handler's globals (CGameStateHandler, StateList: accessors in their headers) */

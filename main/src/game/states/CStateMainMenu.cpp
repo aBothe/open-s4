@@ -59,7 +59,6 @@
 #include "game/GameState.hpp"
 #include "config/CConfigManager.hpp"
 #include "addons/SStartScreens.hpp"
-#include "engine/SDisplayInfo.hpp"
 #include "game/SErrorDialogText.hpp"
 /* the commit of this build (tools\gen_build_info.ps1); the fallback is for checks without the build's include path */
 #if __has_include("BuildInfo.generated.hpp")
@@ -426,7 +425,7 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
                 m_keySequence = 0;
         }
         if (ev->wParam == 3 && m_keySequence == 2 && modifiers) {
-            bool ok = static_cast<game::info::CInstallationInfo *>(engine::SDisplayInfo::Object())->CallCheckInstallation(0);
+            bool ok = (&game::info::CInstallationInfo::Instance())->CallCheckInstallation(0);
             util::ShowMessage(util::SAppGlobals::MainWindow(), ok ? "Check successful." : "Check failed!", "Installation check",
                         ok ? MB_ICONINFORMATION : MB_ICONWARNING);
         }

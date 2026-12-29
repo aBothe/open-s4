@@ -46,8 +46,6 @@ inline const int8_t *NeighbourOffsetTable() { return reinterpret_cast<const int8
 inline uint32_t &RatioTableEntryAt(uint32_t index) { return *reinterpret_cast<uint32_t *>(0x62C1F0u + 4u * index); }
 /* the level table of the Viking and the other races (indexed by 4 - q) at 0x62C1DC */
 inline uint32_t &LevelTableFirstEntry() { return *reinterpret_cast<uint32_t *>(0x62C1DCu); }
-/* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
-inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(0x5D78ACu); }
 /* the byte global at 0x732BB0 added to the health step (its name is not known) */
 inline const uint8_t &HealthStepByte() { return reinterpret_cast<const uint8_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Vehicle_WheelerRepairRate)); }
 /* the dword global at 0x5CB7F8 read by Slot36 (its name is not known) */
@@ -412,8 +410,7 @@ uint32_t game::simulation::CCatapult::LevelTableEntry()
         return 0;
     }
     if (Race() == game::RaceKind::Vikings) {
-        uint8_t *kindRecord = RecordPointerGlobal();
-        int32_t kindCount = *reinterpret_cast<int32_t *>(kindRecord + 8);
+        int32_t kindCount = ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_VikingWarmachineShotCost);
         if (kindCount <= 0) {
             kindCount = 1;
         }

@@ -14,6 +14,7 @@
    0x45C550, 0x45C1E0, 0x45D010, 0x45D050, 0x45D060 and the interface slots 0x458F20, 0x458C10, 0x444A90,
    0x444AA0, 0x4597F0, 0x452DF0, 0x444AC0, 0x459410, 0x459440, 0x459870, 0x459860, 0x459750, 0x459260,
    0x452D90-0x452DD0 (see the notes at the end of CSquadLeaderRole.cpp). */
+#include "config/ConfigVariables.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
@@ -997,8 +998,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
             if (dmg == 0)
                 dmg += 1;
             if (settler->HasFlag(game::simulation::ObjectFlags::SettlerTask)) {
-                const uint8_t *config = game::roles::settlers::CSoldierRole::ConfigTable();
-                const int32_t factor = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(config + 8));
+                const int32_t factor = ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_BloodlustDmgIncrease256);
                 dmg += (factor * dmg + 0x7F) >> 8;
             }
             if ((reinterpret_cast<const uint8_t *>(this)[0x2D] & 0x08) != 0) {

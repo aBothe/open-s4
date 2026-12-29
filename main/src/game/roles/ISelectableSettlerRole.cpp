@@ -11,6 +11,7 @@
    0x452D30 (the dump, slot 1), 0x452CC0 (the stream constructor, Load). Not rebuilt (original code): 0x458920 (the
    base dump of ISettlerRole, called by its address), 0x458C10, 0x4597F0, 0x459260, 0x459860,
    0x459870, 0x459890, 0x459470 (ISettlerRole's base release), 0x40C510 (returns the global 0x6829F0). */
+#include "config/ConfigVariables.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
@@ -145,8 +146,7 @@ int ISelectableSettlerRole::AdjustForGoal(int value)
     if (static_cast<uint32_t>(goal->serial) & 0x20000000u)
         return 0;
     if (goal->HasFlag(ObjectFlags::Bit21)) {
-        uint8_t *scaleSource = GoalScaleSource();
-        int32_t scale = *reinterpret_cast<int32_t *>(scaleSource + 8);
+        int32_t scale = ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_ShieldDmgDecrease256);
         value = static_cast<int32_t>(static_cast<uint32_t>(scale) * static_cast<uint32_t>(value)) >> 8;
     }
     const game::RaceKind kind = goal->Race();

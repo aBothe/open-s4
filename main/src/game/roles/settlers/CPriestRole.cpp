@@ -9,6 +9,7 @@
 /* CPriestRole.cpp - CPriestRole (CPriestRole.hpp): 0x452490 (QueueStep, slot 9), 0x4521E0 (LogicStep, slot 10), 0x452030 (Dump, slot 1),
    0x452510 (HandleEvent, slot 14), 0x4520D0 (Assign, slot 11), 0x451EA0 (ScalarDelete, slot 2), 0x451E80 (RoleId, slot 18),
    0x451E90 (Slot0Value, slot 0), 0x4520C0 (WalkRegister, slot 3), 0x452840 (OwnSelectionMark, slot 27) */
+#include "config/MagicConfigTables.hpp"
 #include "CFutureEvents.hpp"
 #include "s4.h"
 #include "game/CPlayerManager.hpp"
@@ -154,7 +155,7 @@ void CPriestRole::DestroyBody()
    times 14. */
 int32_t CPriestRole::SpellDuration(int32_t race, int32_t spell)
 {
-    int32_t duration = reinterpret_cast<const int32_t *const *>(0x005D7928u)[race][spell + 2];
+    int32_t duration = ::config::MagicConfigTables::Rows(::config::MagicConfigTables::SpellDurations)[race][spell + 2];
     if (duration < 1)
         duration = 1;
     else if (duration > 600)
@@ -167,12 +168,12 @@ int32_t CPriestRole::SpellDuration(int32_t race, int32_t spell)
    game's generator picks a value from lowest to highest. */
 int32_t CPriestRole::SpellAmount(int32_t race, int32_t spell)
 {
-    int32_t low = reinterpret_cast<const int32_t *const *>(0x005D7900u)[race][spell + 2];
+    int32_t low = ::config::MagicConfigTables::Rows(::config::MagicConfigTables::SpellLimitsMinimum)[race][spell + 2];
     if (low < 1)
         low = 1;
     else if (low > 1000)
         low = 1000;
-    int32_t high = reinterpret_cast<const int32_t *const *>(0x005D7914u)[race][spell + 2];
+    int32_t high = ::config::MagicConfigTables::Rows(::config::MagicConfigTables::SpellLimitsMaximum)[race][spell + 2];
     if (high < 1)
         high = 1;
     else if (high > 1000)
@@ -234,7 +235,7 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
         ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t, uint32_t))VFUNC(net, 3))(
             net, 3, 0xC, id, packed, (flags << 16) | static_cast<uint32_t>(y));
     } else {
-        int32_t tableValue = reinterpret_cast<const int32_t *const *>(0x005D78ECu)[race][spell + 2];
+        int32_t tableValue = ::config::MagicConfigTables::Rows(::config::MagicConfigTables::SpellRadii)[race][spell + 2];
         if (tableValue < 0)
             tableValue = 0;
         else if (tableValue > 30)
@@ -258,7 +259,7 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
         record.flags00 |= 1;
         record.mana04.Set(static_cast<uint32_t>(mana - price));
         const int32_t raise = static_cast<int32_t>(static_cast<uint32_t>(game::roles::settlers::CPriestRole::SpellRaiseBase() >> ((flags >> 1) & 1u)) << 8) / 100;
-        int32_t percent = reinterpret_cast<const int32_t *const *>(0x005D78D8u)[race][spell + 2];
+        int32_t percent = ::config::MagicConfigTables::Rows(::config::MagicConfigTables::SpellCosts)[race][spell + 2];
         if (percent < 1)
             percent = 1;
         else if (percent > 1000)

@@ -2,6 +2,7 @@
  * @file CVikingWarShip.cpp
  * @brief CVikingWarShip (CVikingWarShip.hpp): the Viking kind's getter.
  */
+#include "config/ConfigVariables.hpp"
 #include "s4.h"
 #include "game/objects/CVikingWarShip.hpp"
 #include "game/objects/CWarShip.hpp"
@@ -34,13 +35,10 @@ void *CVikingWarShip::DeletingDestructor(uint32_t flags)
 
 namespace {
 
-/* the global pointer at 0x5D78AC to a record (the original's; its dword at +8 is the count) */
-uint8_t *GlobalRecordPointer() { return GAME_VAR(uint8_t *, 0x005D78ACu); }
-
-/* the count at 0x5D78AC + 8 (the original's global pointer to a record); 1 when it is not positive */
+/* the configured shot cost; 1 when it is not positive */
 uint32_t StatCountOrOne()
 {
-    const int32_t n = *reinterpret_cast<int32_t *>(GlobalRecordPointer() + 8);
+    const int32_t n = ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_VikingWarmachineShotCost);
     return n > 0 ? static_cast<uint32_t>(n) : 1u;
 }
 

@@ -31,7 +31,6 @@
 #include "TestSwitches.hpp"
 #include "util/MessageBox.hpp"
 #include "engine/IEventEngine.hpp"
-#include "engine/SDisplayInfo.hpp"
 #include "resources/CTextManager.hpp"
 #include "io/PackedEncoder.hpp"
 #include "io/PackedDecoder.hpp"
@@ -212,7 +211,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
         return 0;
     }
 
-    game::info::CInstallationInfo *const installationInfo = static_cast<game::info::CInstallationInfo *>(engine::SDisplayInfo::Object());
+    game::info::CInstallationInfo *const installationInfo = (&game::info::CInstallationInfo::Instance());
     util::SAppGlobals::DisplayValue0() = static_cast<int>(installationInfo->CallLoadStartupConfigs());
     util::SAppGlobals::DisplayValue1() = static_cast<int>(installationInfo->CallRunStartResources());
     util::SAppGlobals::DisplayValue2() = static_cast<int>(installationInfo->CallLoadStartupGfx());

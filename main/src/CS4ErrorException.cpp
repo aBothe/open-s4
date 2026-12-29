@@ -65,7 +65,7 @@ bool CS4ErrorException::CopyTextTo(char *buf, uint32_t size)
     if (buf == nullptr || size == 0)
         return true;
     buf[0] = 0;
-    CErrorMessages *const provider = *reinterpret_cast<CErrorMessages *const *>(static_cast<uintptr_t>(0x00654550u));
+    CErrorMessages *const provider = static_cast<CErrorMessages *>(CErrorMessages::Instance());
     const char *src = provider->CallText(reinterpret_cast<const uint32_t *>(reinterpret_cast<char *>(this) + 4));
     if (src == nullptr)
         return true;

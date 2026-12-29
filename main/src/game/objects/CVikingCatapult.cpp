@@ -2,6 +2,7 @@
  * @file CVikingCatapult.cpp
  * @brief CVikingCatapult (CVikingCatapult.hpp): the Viking kind's getter.
  */
+#include "config/ConfigVariables.hpp"
 #include "s4.h"
 #include "game/objects/CVikingCatapult.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -16,16 +17,10 @@ namespace game::simulation {
 
 namespace {
 
-/* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
-uint8_t *StatRecordPointer()
-{
-    return GAME_VAR(uint8_t *, 0x005D78ACu);
-}
-
-/* the count at 0x5D78AC + 8 (the original's global pointer to a record); 1 when it is not positive */
+/* the configured shot cost; 1 when it is not positive */
 uint32_t StatCountOrOne()
 {
-    const int32_t n = *reinterpret_cast<int32_t *>(StatRecordPointer() + 8);
+    const int32_t n = ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_VikingWarmachineShotCost);
     return n > 0 ? static_cast<uint32_t>(n) : 1u;
 }
 

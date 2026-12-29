@@ -5,6 +5,7 @@
  *   Partial: the members of CWarShip.hpp (slots 0, 2, 5, 27, 36, 47, 55, 63 and the dtor body). The constructor is not rebuilt yet.
  */
 
+#include "config/ConfigVariables.hpp"
 #include "game/objects/RingScan.hpp"
 #include "msvc6_stream.h"
 #include "msvc6.h"
@@ -34,8 +35,6 @@ namespace {
 
 /* the dword global at 0x5CA4DC, added to a ship's timer (timerA4); the same global as CTransportShip reads. The name is a guess */
 inline const uint32_t &ShipTimerInterval() { static const uint32_t value = 20; return value; }
-/* the global pointer at 0x5D78AC to a record (the same global as CVikingWarShip and CWarShip read) */
-inline uint8_t *RecordPointerGlobal() { return *reinterpret_cast<uint8_t **>(0x005D78ACu); }
 
 }
 
@@ -201,8 +200,7 @@ uint32_t game::simulation::CWarShip::LevelTableEntry()
         const uint32_t q = (static_cast<uint32_t>(ammoCount) * 4u) / rec->ammoCapacity54;
         return WarShipLevelPick(0x0062C4F8u, q);
     }
-    const uint8_t *g = RecordPointerGlobal();
-    int32_t n = *reinterpret_cast<const int32_t *>(g + 8);
+    int32_t n = ::config::ConfigVariables::Value(::config::ConfigVariable::MAGIC_VikingWarmachineShotCost);
     if (n <= 0) {
         n = 1;
     }

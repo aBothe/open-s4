@@ -1,5 +1,6 @@
 /* PriestSpellCast_Goods.cpp - the priest spells that act on goods, buildings and animals (entries of the spell table at
    0x5D79C8, see PriestSpellCast.hpp): 0x4B4EE0, 0x4B5180, 0x4B5BA0, 0x4B5D70, 0x4B67C0, 0x4B6950 and 0x4B6A40 */
+#include "config/MagicConfigTables.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
@@ -121,8 +122,8 @@ void PriestSpellCast::GetConvertGoods(uint32_t race, int32_t *source, int32_t *t
     int32_t src = 0;
     int32_t dst = 0;
     if (race < 5) {
-        src = ConvertGoodSources()[race]->m_values[0];
-        dst = ConvertGoodTargets()[race]->m_values[0];
+        src = ::config::MagicConfigTables::Value(::config::MagicConfigTables::ConvertGoodSources, race);
+        dst = ::config::MagicConfigTables::Value(::config::MagicConfigTables::ConvertGoodTargets, race);
         if (static_cast<uint32_t>(src) >= GOOD_END)
             src = 0;
         if (static_cast<uint32_t>(dst) >= GOOD_END)
@@ -134,8 +135,8 @@ void PriestSpellCast::GetConvertGoods(uint32_t race, int32_t *source, int32_t *t
 
 int32_t PriestSpellCast::ConvertGoods()
 {
-    const uint32_t source = static_cast<uint32_t>(ConvertGoodSources()[race]->m_values[0]);
-    const uint32_t target = static_cast<uint32_t>(ConvertGoodTargets()[race]->m_values[0]);
+    const uint32_t source = static_cast<uint32_t>(::config::MagicConfigTables::Value(::config::MagicConfigTables::ConvertGoodSources, race));
+    const uint32_t target = static_cast<uint32_t>(::config::MagicConfigTables::Value(::config::MagicConfigTables::ConvertGoodTargets, race));
     if (source == 0 || source >= GOOD_END || target == 0 || target >= GOOD_END)
         return 0;
     /* the spell goes on while fewer than `least` goods are converted and no pile may take the sum above `most` */
