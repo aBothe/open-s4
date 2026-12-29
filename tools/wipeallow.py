@@ -25,9 +25,7 @@ REASONS = {
     "MSVCP60 strstreambuf constructor emitted into the exe": "455060",
     "MSVC6 std::list copy instance": "4580D0 458270",
     "MSVC6 std::vector::insert instance (its port was not verified)": "471430",
-    "CNameValueMap destructor: only frees its STL tree, not rebuilt": "48FBC0",
-    "MSVC6 std::map<std::string> instance of the configuration manager": "4583F0 496080 4962D0 496450 496AF0 496B40 496BE0 496F10 497040 4970F0 497380",
-    "MSVC6 std::map<std::string> instance of the key and section maps": "599F90 59A150 59A840 59A8F0 59AB60 59ACB0 59AD10",
+    "MSVC6 std::map<std::string> instance of the configuration manager": "4583F0",
 }
 
 pe = pefile.PE(sys.argv[1])

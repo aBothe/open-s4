@@ -1,6 +1,6 @@
 /* game/names/NameValueMapHolder.cpp - NameValueMapHolder::Instance (0x48FE80) and its atexit destructor (0x48FF00, here the
-   static Destroy: the registration of the original is replaced by this one). The destructor of the table is the original's
-   0x48FBC0 (thiscall, no arguments, ret 0; not rebuilt), called by address. */
+   static Destroy: the registration of the original is replaced by this one). The table's destructor
+   (0x48FBC0) is that of its map. */
 #include "msvc6.h"
 #include "msvc6_heap.h"
 #include "msvc6_crt.h"
@@ -14,9 +14,6 @@ namespace {
 /* the holder is a global at a fixed address; bit 0 of the guard byte means it is made */
 const uintptr_t kHolderAddress = 0x00779878u;
 const uintptr_t kGuardAddress = 0x00779870u;
-/* 0x48FBC0: the destructor body of CNameValueMap (thiscall, no arguments; ret 0; not rebuilt) */
-typedef void (CC_THISCALL *NameValueMapDestructorFn)(CNameValueMap *self);
-const uintptr_t kNameValueMapDestructorAddress = 0x0048FBC0u;
 
 } /* namespace */
 
@@ -29,12 +26,12 @@ void NameValueMapHolder::Destroy()
     CNameValueMap *const map = holder->map;
     if (map == nullptr)
         return;
-    reinterpret_cast<NameValueMapDestructorFn>(kNameValueMapDestructorAddress)(map);
+    msvc6::NameMap::Destroy(map->map);
     msvc6::OperatorDelete(map);
 }
 
 /* 0x4963D0 (cdecl, no arguments; ret 0): the holder is made by Instance first (0x48FE80), then owns is cleared, the table is
-   destroyed by the original's 0x48FBC0 and freed; the map pointer stays in the holder, as the original leaves it. */
+   destroyed and freed; the map pointer stays in the holder, as the original leaves it. */
 void NameValueMapHolder::ReleaseTable()
 {
     NameValueMapHolder *const holder = Instance();
@@ -42,7 +39,7 @@ void NameValueMapHolder::ReleaseTable()
     holder->owns = 0;
     if (map == nullptr)
         return;
-    reinterpret_cast<NameValueMapDestructorFn>(kNameValueMapDestructorAddress)(map);
+    msvc6::NameMap::Destroy(map->map);
     msvc6::OperatorDelete(map);
 }
 

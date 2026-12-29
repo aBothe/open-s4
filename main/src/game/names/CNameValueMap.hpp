@@ -6,26 +6,15 @@
 #define S4R_CNAMEVALUEMAP_HPP
 
 #include "msvc6.h"
-#include "msvc6_map.h"
-#include "game/names/NameValuePair.hpp"
-#include "game/names/NameValueInsertResult.hpp"
+#include "msvc6/StringMap.hpp"
 
 namespace game::names {
 
 class CNameValueMap {
 public:
-    /* How the original builds a row's pair and inserts it: CopiedKey (0x496450, 38 rows) copies the name back into the
-     * pair around the insert; DirectKey (0x4962D0, 135 rows) copies the pair through a second pair and inserts that. */
-    enum class RowForm : uint8_t { CopiedKey, DirectKey };
-    /* The string import that assigns the row's name: assign(const char *, length) (0x5C156C), operator=(const char *)
-     * (0x5C13C0), assign(const char *) (0x5C1510, the row TRIGGER_STOP_SLOT4). */
-    enum class NameAssign : uint8_t { Length, Operator, AssignCString };
-
     struct Row {
         const char *name;
         int32_t     value;
-        RowForm     form;
-        NameAssign  nameAssign;
     };
     static const Row kRows[];   /* 173 rows in the original's insertion order */
 
@@ -37,7 +26,7 @@ public:
      * or is empty). The name is a guess from its use. */
     int32_t ValueByName(const msvc6::MsvcString *name);
 
-    msvc6::Tree<msvc6::TreeNode<NameValuePair>> map;   /* +0x00 */
+    msvc6::NameMap::Map map;   /* +0x00 */
 };
 static_assert(sizeof(CNameValueMap) == 0x10, "CNameValueMap is the 0x10-byte tree");
 

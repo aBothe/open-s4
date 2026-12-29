@@ -19,8 +19,6 @@
 #include "config/ConfigSection.hpp"
 
 using config::CConfigManager;
-using config::ConfigMapNil;
-using config::ConfigMapNode;
 using config::ConfigSection;
 using msvc6::ListNode;
 
@@ -31,14 +29,6 @@ namespace {
 void EraseListNode(msvc6::List<uint32_t> *list, ListNode<uint32_t> **out, ListNode<uint32_t> *node)
 {
     ((void (CC_THISCALL *)(void *, ListNode<uint32_t> **, ListNode<uint32_t> *))0x0059A8A0u)(list, out, node);
-}
-
-/* 0x59A070 (thiscall: ecx = the sections map; stack: the out node, the first node and the last node; ret 0xC): std::map::erase(first,
- * last) of the sections map, which releases the keys and frees the nodes */
-void EraseSectionRange(CConfigManager *manager, ConfigMapNode *first, ConfigMapNode *last)
-{
-    ConfigMapNode *out = nullptr;
-    ((void (CC_THISCALL *)(void *, ConfigMapNode **, ConfigMapNode *, ConfigMapNode *))0x0059A070u)(&manager->sections, &out, first, last);
 }
 
 } /* namespace */
@@ -68,24 +58,8 @@ void CConfigManager::DestructBody()
     list.head = nullptr;
     list.size = 0;
 
-    /* 4. the sections map is erased, its head freed, and its head and size cleared */
-    ConfigMapNode *const mapHead = sections.head;
-    EraseSectionRange(this, mapHead->left, mapHead);
-    msvc6::OperatorDelete(sections.head);
-    sections.head = nullptr;
-    sections.size = 0;
-
-    /* 5. the shared nil node of the sections map: its count is decreased under _Lockit; the node is freed when the count reaches 0 */
-    char lock[4];
-    MSVCP60_Lockit_ctor(lock);
-    ConfigMapNode *releasedNil = nullptr;
-    if (--ConfigMapNil::Refs() == 0) {
-        releasedNil = ConfigMapNil::Node();
-        ConfigMapNil::Node() = nullptr;
-    }
-    MSVCP60_Lockit_dtor(lock);
-    if (releasedNil != nullptr)
-        msvc6::OperatorDelete(releasedNil);
+    /* 4. and 5. the sections map is erased, its head freed and its reference to the shared nil node released */
+    msvc6::NameMap::Destroy(sections);
 
     /* 6. the base part of the manager is what remains */
     vtable = BaseVtable();

@@ -29,13 +29,6 @@ using ValueNode = config::CConfigManager::ValueNode;
 
 namespace {
 
-/* 0x496450 (thiscall on the sections map; stack: the result pair<iterator, bool>, then the key pair (const pair *); ret 8): the
- * insert-or-find of the key. The key pair is copied by the map when the key is new. */
-void InsertSectionKey(CConfigManager *manager, MsvcPairIterBool *result, const ConfigKeyValue *keyValue)
-{
-    ((void (CC_THISCALL *)(void *, MsvcPairIterBool *, const ConfigKeyValue *))0x00496450u)(&manager->sections, result, keyValue);
-}
-
 } /* namespace */
 
 /* 0x598020 (virtual slot 7; thiscall, two stack arguments: the table (const ConfigTableEntry *) and its count; ret 8) */
@@ -56,14 +49,13 @@ void CConfigManager::RegisterTableEntries(const ConfigTableEntry *table, int32_t
         keyValue.value = 0;
         msvc6::UnwindGuard releaseKey([&keyValue] { keyValue.key.ReleaseShared(); });
 
-        MsvcPairIterBool inserted;
-        InsertSectionKey(this, &inserted, &keyValue);
+        bool inserted;
+        ValueNode *node = msvc6::NameMap::Insert(sections, {keyValue.key, keyValue.value}, inserted);
         /* the key pair's string is freed on the normal path (Tidy with keep = false), released by the guard only on a throw */
         releaseKey.Dismiss();
         keyValue.key.Free();
 
-        ValueNode *node = reinterpret_cast<ValueNode *>(static_cast<uintptr_t>(inserted.first));
-        node->value = row->value;
+        node->element.value = row->value;
         /* releaseName runs here: the name is released after the node is set */
     }
 }

@@ -1,19 +1,17 @@
 {
- "dll code": 708,
+ "dll code": 687,
  "dll vtable": 351,
  "dll written": 3784,
  "dll read": 442,
  "dll address": 1162,
  "dll constant": 1149,
- "dll import": 410,
- "source literals": 5391,
+ "dll import": 408,
+ "source literals": 5368,
  "allow MSVC6 std::map/_Tree instance, called by address": 1,
  "allow MSVCP60 strstreambuf constructor emitted into the exe": 1,
  "allow MSVC6 std::list copy instance": 2,
- "allow MSVC6 std::map<std::string> instance of the configuration manager": 11,
+ "allow MSVC6 std::map<std::string> instance of the configuration manager": 1,
  "allow MSVC6 std::vector::insert instance (its port was not verified)": 1,
- "allow CNameValueMap destructor: only frees its STL tree, not rebuilt": 1,
- "allow MSVC6 std::map<std::string> instance of the key and section maps": 7,
  "allow import thunk called by original STL instances": 3,
  "allow BB_Support.dll: thunk or stub": 5,
  "allow BB_Support.dll: game code not rebuilt yet": 4,
@@ -38,5 +36,5 @@
  "allow MapAccess.dll: C runtime": 1,
  "allow MapGenerator.dll: C runtime": 2,
  "allow MapGenerator.dll: import thunk": 3,
- "allow list total": 167
+ "allow list total": 149
 }

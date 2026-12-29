@@ -8,7 +8,7 @@
 #define S4R_CONFIG_CONFIGSECTION_HPP
 
 #include "msvc6.h"
-#include "msvc6_map.h"
+#include "msvc6/StringMap.hpp"
 #include "msvc6_string.h"
 
 namespace config {
@@ -17,7 +17,7 @@ class CConfigVar;
 
 struct ConfigSection {
     msvc6::MsvcString name; /* +0x00: the section's name (std::string, copied by the constructor) */
-    msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>> keys; /* +0x10: the std::map of the section's keys (0x10 bytes: head +0x14, size +0x1C) */
+    msvc6::SectionKeyMap::Map keys; /* +0x10: the std::map of the section's keys (0x10 bytes: head +0x14, size +0x1C) */
 
     /* 0x595370 (thiscall, one stack argument: the name, a const std::string * (the pointer itself); ret 4; returns this): the
      * constructor of a section block (ConfigSection_Construct.cpp). Called on a new 0x20-byte block by FindSection. */
@@ -47,8 +47,8 @@ struct ConfigSection {
 static_assert(sizeof(ConfigSection) == 0x20, "ConfigSection is 0x20 bytes");
 static_assert(offsetof(ConfigSection, name) == 0x00, "ConfigSection::name");
 static_assert(offsetof(ConfigSection, keys) == 0x10, "ConfigSection::keys");
-static_assert(offsetof(ConfigSection, keys) + offsetof(msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>>, head) == 0x14, "keys head");
-static_assert(offsetof(ConfigSection, keys) + offsetof(msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>>, size) == 0x1C, "keys size");
+static_assert(offsetof(ConfigSection, keys) + offsetof(msvc6::SectionKeyMap::Map, head) == 0x14, "keys head");
+static_assert(offsetof(ConfigSection, keys) + offsetof(msvc6::SectionKeyMap::Map, size) == 0x1C, "keys size");
 
 }
 
@@ -57,7 +57,7 @@ bool CC_THISCALL S4R_ConfigSection_Write(config::ConfigSection *self, const char
 
 /* 0x599BB0 (thiscall: ecx = the key map of a section, one stack argument: the key (const std::string &); ret 4; returns the address
  * of the element of the key, inserted when missing). Called on ConfigSection::keys (CConfigManagerValues.cpp). */
-void *CC_THISCALL S4R_ConfigSection_KeyValue_599BB0(msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>> *keys, const msvc6::MsvcString *key);
+void *CC_THISCALL S4R_ConfigSection_KeyValue_599BB0(msvc6::SectionKeyMap::Map *keys, const msvc6::MsvcString *key);
 
 /* hook thunk of config::ConfigSection::ConstructWithName (0x595370, ConfigSection_Construct.cpp): thiscall, one stack argument (the
  * name), ret 4; returns this */

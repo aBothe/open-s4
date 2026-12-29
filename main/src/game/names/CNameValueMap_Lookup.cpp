@@ -21,20 +21,6 @@ namespace game::names {
 namespace {
 
 /* a node of the name map: the links, the pair (+0x0C), the colour after the pair (1 black, 0 red) */
-struct NameValueNode {
-    NameValueNode *left;
-    NameValueNode *parent;
-    NameValueNode *right;
-    NameValuePair  pair;
-    int32_t        color;
-};
-static_assert(offsetof(NameValueNode, pair) == 0x0C, "NameValueNode::pair");
-static_assert(offsetof(NameValueNode, pair) + offsetof(NameValuePair, value) == 0x1C, "NameValueNode value");
-
-/* 0x496F10 (thiscall on the map, one argument: the key, ret 4): _Tree::lower_bound of the name map */
-typedef NameValueNode *(CC_THISCALL *NameLowerBoundFn)(CNameValueMap *map, const msvc6::MsvcString *key);
-const uintptr_t kNameLowerBoundAddress = 0x00496F10u;
-
 } // namespace
 
 int32_t CNameValueMap::ValueByName(const msvc6::MsvcString *name)
@@ -42,15 +28,8 @@ int32_t CNameValueMap::ValueByName(const msvc6::MsvcString *name)
     if (name->len == 0) {
         return 0;
     }
-    NameValueNode *const node = reinterpret_cast<NameLowerBoundFn>(kNameLowerBoundAddress)(this, name);
-    NameValueNode *const head = reinterpret_cast<NameValueNode *>(map.head);
-    if (node == head) {
-        return 0;
-    }
-    if (msvcp_string_less(name, &node->pair.name)) {
-        return 0;
-    }
-    return node->pair.value;
+    const msvc6::StringMapNode *const node = msvc6::NameMap::Find(map, *name);
+    return node != map.head ? node->element.value : 0;
 }
 
 } // namespace game::names

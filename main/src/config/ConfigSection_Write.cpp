@@ -58,7 +58,7 @@ ValueNode *KeyMapNil()
 /* the element of a key node: the CConfigVar pointer at +0x1C (ValueNode::value holds it as a 32-bit word) */
 CConfigVar *ElementOf(const ValueNode *node)
 {
-    return reinterpret_cast<CConfigVar *>(static_cast<uintptr_t>(static_cast<uint32_t>(node->value)));
+    return reinterpret_cast<CConfigVar *>(static_cast<uintptr_t>(static_cast<uint32_t>(node->element.value)));
 }
 
 /* in-order successor of a key node (_Tree::_Increment with the section nil node) */
@@ -145,9 +145,9 @@ __attribute__((noinline)) void WriteSectionBody(ConfigSection *section, CFile *f
     crt_snprintf(buffer, kSnprintfLimit, "[%s]\r\n{\r\n", section->name.CStr());
     WriteText(file, buffer);
 
-    ValueNode *head = reinterpret_cast<ValueNode *>(section->keys.head);
+    ValueNode *head = section->keys.head;
     for (ValueNode *node = head->left; node != head; node = NextKeyNode(node)) {
-        FormatVariable(file, buffer, node->key.CStr(), ElementOf(node), &value);
+        FormatVariable(file, buffer, node->element.key.CStr(), ElementOf(node), &value);
         WriteText(file, buffer);
     }
 

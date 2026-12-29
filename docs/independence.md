@@ -27,15 +27,15 @@ header). `--list <category>` prints the addresses with their source files, `--ch
 
 | Figure | step 0 | step 1 | step 2 so far |
 |---|---|---|---|
-| code addresses | 4602 | 729 | 708 |
+| code addresses | 4602 | 729 | 687 |
 | vtable addresses | 351 | 351 | 351 |
 | data addresses written | 4294 | 3784 | 3784 |
 | data addresses only read | 445 | 442 | 442 |
 | data addresses only passed around | 1165 | 1162 | 1162 |
 | constants (`.rdata`, initialised `.data` never written) | 1412 | 1150 | 1149 |
-| import slots | 410 | 410 | 410 |
-| addresses the sources write as literals | 5413 | 5413 | 5391 |
-| wipe allow list | 6949 functions | 2073 functions | 167 functions |
+| import slots | 410 | 410 | 408 |
+| addresses the sources write as literals | 5413 | 5413 | 5368 |
+| wipe allow list | 6949 functions | 2073 functions | 149 functions |
 
 The figures also count what the exe's static initializers reference for as long as the exe runs them (the step-0 column
 was recounted that way, so it differs from the first measurement). The data figures count every field the compiler folded
@@ -86,6 +86,12 @@ such dword of `.rdata` and the initialised `.data` to the imported function, bef
 bytes (`FF 25`) with a slot inside the import address table. Only `operator new`, `operator delete` and `free` are still
 reached, by direct calls from the STL instances that are not ported yet.
 
+## String maps
+
+The `std::map<std::string, int>` instances of the configuration manager, its sections and the game's enumeration names
+are `msvc6/StringMap.hpp` (over `msvc6_tree.h`). They differ only in the shared nil node of their element type. The maps
+stay at their old addresses in VC6's layout, so the next steps can move them.
+
 ## Data wipe test (the list of what still reads the exe's data)
 
 `S4REBUILD_DATAWIPE=<milliseconds>` closes the pages of the exe's `.data` again every period; an access is logged as
@@ -121,9 +127,8 @@ What still runs original code of the exe (functions on the list):
 
 | Reason | Functions |
 |---|---|
-| MSVC6 STL and iostream instances | 23 |
+| MSVC6 STL and iostream instances | 6 |
 | import thunks those call (`operator new`, `operator delete`, `free`) | 3 |
-| `CNameValueMap` destructor (only frees an STL tree) | 1 |
 
 Until step 2 the list also held all 1348 functions of the C runtime and unwind area (from `0x5AF000`) and 551 import
 thunks, without evidence that they ran. The list now holds only what the routes reach: a function on a path no test takes

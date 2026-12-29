@@ -125,9 +125,8 @@ bool CC_CDECL S4R_ReturnFalse_48FBB0(void)
  * ret 0; operator delete 0x5AFEF6 is cdecl with one argument. */
 void *CC_THISCALL S4R_ReleaseStringAndDeleteIfFlagged_497500(void *self, uint32_t flags)
 {
-    typedef void (CC_THISCALL *StringReleaseFunction)(void *self);
     typedef void (CC_CDECL *OperatorDeleteFunction)(void *block);
-    reinterpret_cast<StringReleaseFunction>(static_cast<uintptr_t>(0x004961E0u))(self);
+    static_cast<msvc6::MsvcString *>(self)->ReleaseShared();
     if ((flags & 1u) != 0)
         reinterpret_cast<OperatorDeleteFunction>(s4r_slot_crt_free)(self);
     return self;

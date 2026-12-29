@@ -30,7 +30,7 @@ namespace {
 /* the key map's head node (the end of the map) */
 ValueNode *KeyMapHead(const ConfigSection *section)
 {
-    return reinterpret_cast<ValueNode *>(section->keys.head);
+    return section->keys.head;
 }
 
 /* 0x599F90 (thiscall: ecx = the key map; stack: the out iterator, then the key (const std::string &); ret 8): std::map::find.
@@ -38,14 +38,14 @@ ValueNode *KeyMapHead(const ConfigSection *section)
 ValueNode *FindKeyNode(ConfigSection *section, const MsvcString *key)
 {
     ValueNode *node = nullptr;
-    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))0x00599F90u)(&section->keys, &node, key);
+    node = msvc6::SectionKeyMap::Find(section->keys, *key);
     return node;
 }
 
 /* the element of a key node: the CConfigVar pointer at +0x1C (ValueNode::value holds it as a 32-bit word) */
 void *ElementOf(const ValueNode *node)
 {
-    return reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(node->value)));
+    return reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(node->element.value)));
 }
 
 } /* namespace */
@@ -263,7 +263,7 @@ config::CConfigVar *CC_THISCALL S4R_CConfigManager_FindVar(CConfigManager *self,
  * element): a copy of the key is made (its allocator byte copied from the argument, the other fields empty, then assign), the map's
  * insert-or-find (0x59A150: the out iterator, then the key; ecx = the map) is called with it, the copy is released and the element
  * (+0x1C of the node) is the result. The copy is an UnwindGuard, as the original's EH frame releases it. */
-void *CC_THISCALL S4R_ConfigSection_KeyValue_599BB0(msvc6::Tree<msvc6::TreeNode<msvc6::Opaque<0x10>>> *keys, const MsvcString *key)
+void *CC_THISCALL S4R_ConfigSection_KeyValue_599BB0(msvc6::SectionKeyMap::Map *keys, const MsvcString *key)
 {
     ValueNode *node = nullptr;
     {
@@ -274,9 +274,10 @@ void *CC_THISCALL S4R_ConfigSection_KeyValue_599BB0(msvc6::Tree<msvc6::TreeNode<
         keyCopy.res = 0;
         keyCopy.Assign(*key);
         msvc6::UnwindGuard release([&keyCopy] { keyCopy.ReleaseShared(); });
-        ((void(CC_THISCALL *)(void *, ValueNode **, const MsvcString *))0x0059A150u)(keys, &node, &keyCopy);
+        bool inserted;
+        node = msvc6::SectionKeyMap::Insert(*keys, {keyCopy, 0}, inserted);
     }
-    void *const value = static_cast<void *>(&node->value);
+    void *const value = static_cast<void *>(&node->element.value);
     S4R_NO_TAIL_JUMP();
     return value;
 }

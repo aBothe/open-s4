@@ -43,8 +43,6 @@
 using io::CFileSystem;
 
 using config::CConfigManager;
-using config::ConfigMapNil;
-using config::ConfigMapNode;
 using msvc6::CatchAllFrame;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
@@ -57,10 +55,6 @@ extern const unsigned g_configVarCount; /* CConfigVar.cpp: the size of the table
 /* 0x5994E0 - the configuration manager singleton                            */
 /* ------------------------------------------------------------------------ */
 
-/* a node of the configuration map: 0x14 bytes of links and element (0x10), the colour int at +0x20 (0x24 bytes in all) */
-static_assert(sizeof(ConfigMapNode) + 4 == 0x24, "the map node is 0x24 bytes");
-static_assert(offsetof(ConfigMapNode, value) == 0x10, "map node value");
-
 CConfigManager *CC_CDECL S4R_GetConfig()
 {
     if (CConfigManager::Manager())
@@ -71,38 +65,11 @@ CConfigManager *CC_CDECL S4R_GetConfig()
     CConfigManager *mgr = util::NewBytes<CConfigManager>(0x20);
     if (mgr) {
         mgr->vtable = CConfigManager::BaseVtable();
-        msvc6::Tree<ConfigMapNode> &map = mgr->sections;
+        msvc6::NameMap::Map &map = mgr->sections;
         map.compare = 0; /* empty comparator / allocator objects */
         map.alloc   = 0;
         map.multi   = 0;
-
-        /* std::map<...> m; - VC6 trees share one nil node per type, reference counted under a lock. A node is the
-         * 0x14 bytes of links and the element, then the colour int: 0x24 bytes for the 0x10-byte element. */
-        ConfigMapNode *node     = util::NewBytes<ConfigMapNode>(0x24);
-        ConfigMapNode *unneeded = node;
-        node->parent            = NULL;
-        msvc6::TreeColor(node)  = 1; /* black */
-        char lock[4];
-        MSVCP60_Lockit_ctor(lock);
-        if (!ConfigMapNil::Node()) {
-            ConfigMapNil::Node() = node;
-            node->left           = NULL;
-            node->right          = NULL;
-            unneeded             = NULL;
-        }
-        ConfigMapNil::Refs()++;
-        MSVCP60_Lockit_dtor(lock);
-        if (unneeded)
-            game_delete(unneeded);
-
-        /* header node: left/right point to itself, parent = nil, colour red */
-        ConfigMapNode *head = util::NewBytes<ConfigMapNode>(0x24);
-        head->parent        = ConfigMapNil::Node();
-        msvc6::TreeColor(head) = 0;
-        map.head            = head;
-        map.size            = 0;
-        head->left          = head;
-        head->right         = head;
+        msvc6::NameMap::Init(map);
 
         /* std::list<...> (0xC bytes, the sentinel points to itself) */
         mgr->list.alloc = 0;
@@ -446,24 +413,19 @@ bool CC_THISCALL S4R_CConfigManager_LoadFile(CConfigManager *self, const char *p
    The temporary is destroyed before the node is read; it is the frame's only unwind action. */
 int32_t config::CConfigManager::LookupValue(const char *name)
 {
-    static_assert(sizeof(ValueNode) == 0x24 && offsetof(ValueNode, value) == 0x1C, "map node");
     if (name == nullptr || name[0] == '\0')
         return -1;
 
-    ValueNode *const head = reinterpret_cast<ValueNode *>(sections.head);
+    ValueNode *const head = sections.head;
     ValueNode *found = head;
     {
         msvc6::MsvcString key;
         key.Init(name);
         msvc6::UnwindGuard destroy([&key] { key.Free(); });
 
-        ValueNode *bound = nullptr;
-        ((void (CC_THISCALL *)(void *, ValueNode **, const msvc6::MsvcString *))0x0059A840u)(&sections, &bound, &key);
-        const auto less = reinterpret_cast<bool (CC_CDECL *)(const msvc6::MsvcString *, const msvc6::MsvcString *)>(IAT_PTR(0x005C1518u));
-        if (bound != head && !less(&key, &bound->key))
-            found = bound;
+        found = msvc6::NameMap::Find(sections, key);
     }
-    return found != head ? found->value : -1;
+    return found != head ? found->element.value : -1;
 }
 
 int32_t CC_THISCALL S4R_CConfigManager_LookupValue(config::CConfigManager *self, const char *name)

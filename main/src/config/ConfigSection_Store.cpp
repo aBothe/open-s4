@@ -59,31 +59,31 @@ constexpr uint8_t kScalarCount = 1;
 ValueNode *FindKeyNode(ConfigSection *section, const MsvcString *key)
 {
     ValueNode *node = nullptr;
-    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))0x00599F90u)(&section->keys, &node, key);
+    node = msvc6::SectionKeyMap::Find(section->keys, *key);
     return node;
 }
 
 /* 0x59AB60 (thiscall: ecx = the key map; one stack argument: the key; ret 4): std::map::lower_bound (the head when none) */
 ValueNode *LowerBoundKeyNode(ConfigSection *section, const MsvcString *key)
 {
-    return ((ValueNode * (CC_THISCALL *)(void *, const MsvcString *))0x0059AB60u)(&section->keys, key);
+    return msvc6::SectionKeyMap::LowerBound(section->keys, *key);
 }
 
 /* the head node of the map: the end of the iteration */
 ValueNode *KeyMapHead(const ConfigSection *section)
 {
-    return reinterpret_cast<ValueNode *>(section->keys.head);
+    return section->keys.head;
 }
 
 /* the variable of a key node: its value holds the CConfigVar pointer as a 32-bit word */
 CConfigVar *ElementOf(const ValueNode *node)
 {
-    return reinterpret_cast<CConfigVar *>(static_cast<uintptr_t>(static_cast<uint32_t>(node->value)));
+    return reinterpret_cast<CConfigVar *>(static_cast<uintptr_t>(static_cast<uint32_t>(node->element.value)));
 }
 
 void SetElementOf(ValueNode *node, const void *element)
 {
-    node->value = static_cast<int32_t>(reinterpret_cast<uintptr_t>(element));
+    node->element.value = static_cast<int32_t>(reinterpret_cast<uintptr_t>(element));
 }
 
 /* the key is copied as the original does: the allocator byte, then an assign of the whole key. The copy is released by the caller. */
@@ -104,7 +104,8 @@ ValueNode *InsertKeyNode(ConfigSection *section, const MsvcString *key)
     MsvcString keyCopy;
     CopyKey(key, &keyCopy);
     msvc6::UnwindGuard release([&keyCopy] { keyCopy.ReleaseShared(); });
-    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))0x0059A150u)(&section->keys, &node, &keyCopy);
+    bool inserted;
+    node = msvc6::SectionKeyMap::Insert(section->keys, {keyCopy, 0}, inserted);
     return node;
 }
 
@@ -122,7 +123,7 @@ int32_t FloatBits(float value)
 void ConfigSection::StoreInt(const MsvcString *key, int32_t value)
 {
     ValueNode *found = FindKeyNode(this, key);
-    if (found != KeyMapHead(this) && found->value != 0) {
+    if (found != KeyMapHead(this) && found->element.value != 0) {
         CConfigVar *variable = ElementOf(found);
         /* virtual slot 8 of the int variable: stores the int (0x599720) */
         ((void (CC_THISCALL *)(void *, int32_t))VFUNC(variable, 8))(variable, value);
@@ -146,7 +147,7 @@ void ConfigSection::StoreInt(const MsvcString *key, int32_t value)
 void ConfigSection::StoreFloat(const MsvcString *key, float value)
 {
     ValueNode *found = FindKeyNode(this, key);
-    if (found != KeyMapHead(this) && found->value != 0) {
+    if (found != KeyMapHead(this) && found->element.value != 0) {
         CConfigVar *variable = ElementOf(found);
         /* virtual slot 7 of the float variable: stores the four bytes (0x5997B0) */
         ((void (CC_THISCALL *)(void *, int32_t))VFUNC(variable, 7))(variable, FloatBits(value));
@@ -170,7 +171,7 @@ void ConfigSection::StoreFloat(const MsvcString *key, float value)
 void ConfigSection::StoreString(const MsvcString *key, const MsvcString *value)
 {
     ValueNode *found = FindKeyNode(this, key);
-    if (found != KeyMapHead(this) && found->value != 0) {
+    if (found != KeyMapHead(this) && found->element.value != 0) {
         CConfigVar *variable = ElementOf(found);
         /* virtual slot 5 of the string variable: SetString (0x5999E0) */
         ((void (CC_THISCALL *)(void *, const MsvcString *))VFUNC(variable, 5))(variable, value);
@@ -204,7 +205,8 @@ void ConfigSection::StoreString(const MsvcString *key, const MsvcString *value)
     msvc6::UnwindGuard releaseKey([&keyCopy] { keyCopy.ReleaseShared(); });
     discardVariable.Dismiss();
     ValueNode *node = nullptr;
-    ((void (CC_THISCALL *)(void *, ValueNode **, const MsvcString *))0x0059A150u)(&keys, &node, &keyCopy);
+    bool inserted;
+    node = msvc6::SectionKeyMap::Insert(keys, {keyCopy, 0}, inserted);
     SetElementOf(node, variable);
 }
 
@@ -212,7 +214,7 @@ void ConfigSection::StoreString(const MsvcString *key, const MsvcString *value)
 void ConfigSection::StoreIntArray(const MsvcString *key, const int32_t *values, uint32_t count)
 {
     ValueNode *found = FindKeyNode(this, key);
-    if (found != KeyMapHead(this) && found->value != 0) {
+    if (found != KeyMapHead(this) && found->element.value != 0) {
         CConfigVar *variable = ElementOf(found);
         if (variable->m_flag5 == kKindIntArray && variable->m_flag6 == count) {
             int32_t *buffer = variable->ArrayAddress();
@@ -246,7 +248,7 @@ void ConfigSection::SetVariableIfMissing(const MsvcString *key, CConfigVar *vari
     /* operator< of std::string (cdecl, the import the lookup of CConfigManager uses) */
     const auto less = reinterpret_cast<bool (CC_CDECL *)(const MsvcString *, const MsvcString *)>(IAT_PTR(0x005C1518u));
     ValueNode *const head = KeyMapHead(this);
-    ValueNode *found = (lower != head && !less(key, &lower->key)) ? lower : head;
+    ValueNode *found = (lower != head && !less(key, &lower->element.key)) ? lower : head;
     if (found != head && ElementOf(found) != nullptr)
         return;
 

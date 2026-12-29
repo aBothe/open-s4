@@ -26,27 +26,6 @@ using msvc6::MsvcString;
 namespace {
 
 /* a node of a section key map (the element is 0x10 bytes; its colour is at +0x20) */
-using KeyNode = msvc6::TreeNode<msvc6::Opaque<0x10>>;
-
-/* the shared nil node of the section key maps (0xA32B78) and its reference count (0xA32B74), both under _Lockit; the same pair is
- * released by ConfigSection::DestructBody (ConfigSection_Destruct.cpp) */
-KeyNode *&SharedNilNode()
-{
-    return GAME_VAR(KeyNode *, 0x00A32B78u);
-}
-
-int &SharedNilRefs()
-{
-    return GAME_VAR(int, 0x00A32B74u);
-}
-
-/* 0x595510 (thiscall: ecx = the key map, the section's +0x10; plain ret): erases the key map, frees its head and releases the shared
- * nil node. Called by address: it is the unwind action of state 1 and is not rebuilt yet. */
-void EraseKeyMapOriginal(msvc6::Tree<KeyNode> *keys)
-{
-    ((void (CC_THISCALL *)(void *))0x00595510u)(keys);
-}
-
 } /* namespace */
 
 /* 0x595370 (thiscall, one stack argument: the name; ret 4; returns this) */
@@ -67,38 +46,10 @@ ConfigSection *ConfigSection::ConstructWithName(const MsvcString *sectionName)
     /* state 0 of the original's frame: a throw releases the name (it has no buffer yet) */
     msvc6::UnwindGuard releaseName([this] { msvcp_string_dtor(&name); });
 
-    /* the shared nil node: allocated first, kept by the first section, otherwise freed after the lock is released */
-    KeyNode *candidateNil = util::NewBytes<KeyNode>(0x24);
-    candidateNil->parent = nullptr;
-    msvc6::TreeColor(candidateNil) = 1;
-
-    char lock[4];
-    MSVCP60_Lockit_ctor(lock);
-    KeyNode *unusedNil = nullptr;
-    if (SharedNilNode() == nullptr) {
-        SharedNilNode() = candidateNil;
-        candidateNil->left = nullptr;
-        candidateNil->right = nullptr;
-    } else {
-        unusedNil = candidateNil;
-    }
-    ++SharedNilRefs();
-    MSVCP60_Lockit_dtor(lock);
-    if (unusedNil != nullptr)
-        msvc6::OperatorDelete(unusedNil);
-
-    /* the key map's head: parent the shared nil, red, linked to itself on both sides; the size is 0 */
-    KeyNode *const nil = SharedNilNode();
-    KeyNode *const head = util::NewBytes<KeyNode>(0x24);
-    head->parent = nil;
-    msvc6::TreeColor(head) = 0;
-    keys.head = head;
-    keys.size = 0;
-    head->left = head;
-    head->right = head;
+    msvc6::SectionKeyMap::Init(keys);
 
     /* state 1 of the original's frame: a throw erases the key map, then releases the name (the guards run in reverse order) */
-    msvc6::UnwindGuard eraseKeyMap([this] { EraseKeyMapOriginal(&keys); });
+    msvc6::UnwindGuard eraseKeyMap([this] { msvc6::SectionKeyMap::Destroy(keys); });
 
     /* name.assign(*sectionName, 0, npos): the count is the argument's length, or npos when that is smaller */
     const unsigned npos = MSVCP60_npos;

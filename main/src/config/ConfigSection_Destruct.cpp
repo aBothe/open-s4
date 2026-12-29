@@ -25,40 +25,9 @@ using ValueNode = config::CConfigManager::ValueNode;
 
 namespace {
 
-/* the shared nil node of the section key maps (0xA32B78) and its reference count (0xA32B74), both under _Lockit */
-ValueNode *&KeyMapNilNode()
-{
-    return GAME_VAR(ValueNode *, 0x00A32B78u);
-}
-
-int &KeyMapNilRefs()
-{
-    return GAME_VAR(int, 0x00A32B74u);
-}
-
-ValueNode *KeyMapHead(const ConfigSection *section)
-{
-    return reinterpret_cast<ValueNode *>(section->keys.head);
-}
-
-/* the variable of a key node: its value holds the CConfigVar pointer as a 32-bit word */
 CConfigVar *ElementOf(const ValueNode *node)
 {
-    return reinterpret_cast<CConfigVar *>(static_cast<uintptr_t>(static_cast<uint32_t>(node->value)));
-}
-
-/* 0x59A020 (thiscall: ecx = the iterator; no argument; plain ret): std::map's increment of *it */
-void IncrementKeyNode(ValueNode **iterator)
-{
-    ((void (CC_THISCALL *)(ValueNode **))0x0059A020u)(iterator);
-}
-
-/* 0x599EB0 (thiscall: ecx = the key map; stack: the out iterator, the first node and the last node; ret 0xC): std::map::erase(first,
- * last). Erasing from the first node to the head empties the map: the key of each node is released and the node freed. */
-void EraseKeyRange(ConfigSection *section, ValueNode *first, ValueNode *last)
-{
-    ValueNode *out = nullptr;
-    ((void (CC_THISCALL *)(void *, ValueNode **, ValueNode *, ValueNode *))0x00599EB0u)(&section->keys, &out, first, last);
+    return reinterpret_cast<CConfigVar *>(static_cast<uintptr_t>(static_cast<uint32_t>(node->element.value)));
 }
 
 } /* namespace */
@@ -66,39 +35,24 @@ void EraseKeyRange(ConfigSection *section, ValueNode *first, ValueNode *last)
 /* 0x595610 (thiscall, no arguments; plain ret): the body of ConfigSection's destructor (see the file header) */
 void ConfigSection::DestructBody()
 {
-    ValueNode *const head = KeyMapHead(this);
+    ValueNode *const head = keys.head;
 
     /* 1. the variables the section owns (valid byte 0) are deleted through slot 9 */
     ValueNode *iterator = head->left;
     while (iterator != head) {
-        if (iterator->value != 0) {
+        if (iterator->element.value != 0) {
             CConfigVar *element = ElementOf(iterator);
             if (element->m_valid == 0) {
                 /* virtual slot 9 of the variable: the scalar deleting destructor, flags 1 (delete the object) */
                 ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(element, 9))(element, 1);
-                iterator->value = 0;
+                iterator->element.value = 0;
             }
         }
-        IncrementKeyNode(&iterator);
+        msvc6::SectionKeyMap::Next(iterator);
     }
 
-    /* 2. the map is erased, its head freed, and its head and size cleared */
-    EraseKeyRange(this, head->left, head);
-    msvc6::OperatorDelete(head);
-    keys.head = nullptr;
-    keys.size = 0;
-
-    /* 3. the shared nil node: its count is decreased under _Lockit; the node is freed when the count reaches 0 */
-    char lock[4];
-    MSVCP60_Lockit_ctor(lock);
-    ValueNode *releasedNil = nullptr;
-    if (--KeyMapNilRefs() == 0) {
-        releasedNil = KeyMapNilNode();
-        KeyMapNilNode() = nullptr;
-    }
-    MSVCP60_Lockit_dtor(lock);
-    if (releasedNil != nullptr)
-        msvc6::OperatorDelete(releasedNil);
+    /* 2. and 3. the map is erased, its head freed and its reference to the shared nil node released */
+    msvc6::SectionKeyMap::Destroy(keys);
 
     /* 4. the name (std::string at +0x00) is released: the buffer's count, or the buffer itself, then the fields are cleared */
     name.ReleaseShared();

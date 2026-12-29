@@ -4,9 +4,10 @@
    listing. */
 #include "game/UnownedFunctions_Wave11.hpp"
 #include "msvc6.h"
+#include "UnwindGuard.hpp"
+#include "config/CConfigManager.hpp"
 
 /* the callees, at their original addresses (some are hooked by their own entries) */
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_496450 __asm__("s4r_w11u_target_496450") = 0x00496450u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5795D0 __asm__("s4r_w11u_target_5795D0") = 0x005795D0u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57C010 __asm__("s4r_w11u_target_57C010") = 0x0057C010u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57D810 __asm__("s4r_w11u_target_57D810") = 0x0057D810u;
@@ -14,8 +15,6 @@ extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DAE0 __asm
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB30 __asm__("s4r_w11u_target_57DB30") = 0x0057DB30u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DB60 __asm__("s4r_w11u_target_57DB60") = 0x0057DB60u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_57DC30 __asm__("s4r_w11u_target_57DC30") = 0x0057DC30u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_599D30 __asm__("s4r_w11u_target_599D30") = 0x00599D30u;
-extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_59AB60 __asm__("s4r_w11u_target_59AB60") = 0x0059AB60u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B0286 __asm__("s4r_w11u_target_5B0286") = 0x005B0286u;
 extern "C" __attribute__((used)) const unsigned int s4r_w11u_target_5B03B6 __asm__("s4r_w11u_target_5B03B6") = 0x005B03B6u;
 
@@ -349,145 +348,47 @@ __attribute__((naked)) void CC_CDECL S4R_NoOp_50FE10()
         ".att_syntax\n");
 }
 
-/* 0x5957B0 (thiscall, one stack argument; ret 4; returns al): looks up the key (argument) in the string-keyed map at this + 0x10 (lookup 0x59AB60, MSVCP60 string comparison); returns al = 1 when the found value differs from the dword at this + 0x14. Owner not known. */
-__attribute__((naked)) uint8_t CC_THISCALL S4R_KeyDiffersFromCount_5957B0(void *self, const void *key)
+namespace {
+
+/* the value the string-keyed map holds for the key, inserted as 0 when the key is new (the body of 0x599D30) */
+int32_t *SectionValue(msvc6::NameMap::Map &map, const msvc6::MsvcString &key)
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "push ecx\n"
-        "push ebx\n"
-        "mov ebx, dword ptr [esp + 0xc]\n"
-        "push esi\n"
-        "push edi\n"
-        "mov edi, ecx\n"
-        "push ebx\n"
-        "lea esi, [edi + 0x10]\n"
-        "mov ecx, esi\n"
-        "call dword ptr [s4r_w11u_target_59AB60]\n"
-        "mov ecx, dword ptr [esi + 4]\n"
-        "mov dword ptr [esp + 0x14], eax\n"
-        "cmp eax, ecx\n"
-        "je L5957B0_5957E8\n"
-        "add eax, 0xc\n"
-        "push eax\n"
-        "push ebx\n"
-        "call dword ptr [0x5C1518]\n"
-        "add esp, 8\n"
-        "test al, al\n"
-        "jne L5957B0_5957E8\n"
-        "lea eax, [esp + 0x14]\n"
-        "jmp L5957B0_5957F3\n"
-        "L5957B0_5957E8:\n"
-        "mov eax, dword ptr [esi + 4]\n"
-        "mov dword ptr [esp + 0xc], eax\n"
-        "lea eax, [esp + 0xc]\n"
-        "L5957B0_5957F3:\n"
-        "mov eax, dword ptr [eax]\n"
-        "mov edx, dword ptr [edi + 0x14]\n"
-        "xor ecx, ecx\n"
-        "cmp eax, edx\n"
-        "setne cl\n"
-        "pop edi\n"
-        "pop esi\n"
-        "mov al, cl\n"
-        "pop ebx\n"
-        "pop ecx\n"
-        "ret 4\n"
-        ".att_syntax\n");
+    msvc6::MsvcString keyCopy;
+    keyCopy.allocator = key.allocator;
+    keyCopy.ptr = nullptr;
+    keyCopy.len = 0;
+    keyCopy.res = 0;
+    keyCopy.Assign(key);
+    msvc6::UnwindGuard release([&keyCopy] { keyCopy.ReleaseShared(); });
+    bool inserted;
+    return &msvc6::NameMap::Insert(map, {keyCopy, 0}, inserted)->element.value;
+}
+
+} /* namespace */
+
+/* 0x5957B0 (thiscall, one stack argument; ret 4; returns al): looks up the key (argument) in the string-keyed map at this + 0x10 (a ConfigSection's key map); returns al = 1 when the map has the key. */
+uint8_t CC_THISCALL S4R_KeyDiffersFromCount_5957B0(void *self, const void *key)
+{
+    config::ConfigSection *const section = static_cast<config::ConfigSection *>(self);
+    const bool found = msvc6::SectionKeyMap::Find(section->keys, *static_cast<const msvc6::MsvcString *>(key)) != section->keys.head;
+    S4R_NO_TAIL_JUMP();
+    return found;
 }
 
 /* 0x597ED0 (thiscall, two stack arguments; ret 8): calls 0x599D30 on this + 4 with the first argument, then stores the second argument at the pointer it returned. Owner not known. */
-__attribute__((naked)) void CC_THISCALL S4R_AssignThroughField_597ED0(void *self, const void *key, uint32_t value)
+void CC_THISCALL S4R_AssignThroughField_597ED0(void *self, const void *key, uint32_t value)
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "mov eax, dword ptr [esp + 4]\n"
-        "add ecx, 4\n"
-        "push eax\n"
-        "call dword ptr [s4r_w11u_target_599D30]\n"
-        "mov ecx, dword ptr [esp + 8]\n"
-        "mov dword ptr [eax], ecx\n"
-        "ret 8\n"
-        ".att_syntax\n");
+    config::CConfigManager *const manager = static_cast<config::CConfigManager *>(self);
+    *SectionValue(manager->sections, *static_cast<const msvc6::MsvcString *>(key)) = static_cast<int32_t>(value);
+    S4R_NO_TAIL_JUMP();
 }
 
-/* 0x599D30 (thiscall, one stack argument; ret 4; returns eax = this + 0x1C): assigns the MsvcString argument into a local, runs 0x496450 on it and returns the address this + 0x1C. Exception frame kept from the listing (handler 0x5C04F8). */
-__attribute__((naked)) void CC_THISCALL S4R_StringAssignAt1C_599D30(void *self, const void *source)
+/* 0x599D30 (thiscall, one stack argument; ret 4; returns eax = this + 0x1C): this is a section map; returns the address of the value it holds for the key, inserted when new. */
+int32_t *CC_THISCALL S4R_StringAssignAt1C_599D30(void *self, const void *source)
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "push -1\n"
-        ".byte 0x68\n\t.long 0x5C04F8\n"
-        "mov eax, dword ptr fs:[0]\n"
-        "push eax\n"
-        "mov dword ptr fs:[0], esp\n"
-        "sub esp, 0x1c\n"
-        "mov eax, dword ptr [esp + 0x2c]\n"
-        "mov edx, dword ptr [0x5C1558]\n"
-        "push ebx\n"
-        "push esi\n"
-        "mov esi, ecx\n"
-        "xor ebx, ebx\n"
-        "mov cl, byte ptr [eax]\n"
-        "mov dword ptr [esp + 0x14], ebx\n"
-        "mov byte ptr [esp + 0x10], cl\n"
-        "mov dword ptr [esp + 0x18], ebx\n"
-        "mov dword ptr [esp + 0x1c], ebx\n"
-        "mov ecx, dword ptr [edx]\n"
-        "push ecx\n"
-        "push ebx\n"
-        "push eax\n"
-        "lea ecx, [esp + 0x1c]\n"
-        "call dword ptr [0x5C1594]\n"
-        "mov dword ptr [esp + 0x20], ebx\n"
-        "lea edx, [esp + 0x10]\n"
-        "lea eax, [esp + 8]\n"
-        "push edx\n"
-        "push eax\n"
-        "mov ecx, esi\n"
-        "mov dword ptr [esp + 0x34], ebx\n"
-        "call dword ptr [s4r_w11u_target_496450]\n"
-        "mov eax, dword ptr [esp + 0x14]\n"
-        "cmp eax, ebx\n"
-        "je L599D30_599DE9\n"
-        "lea ecx, [eax - 1]\n"
-        "mov al, byte ptr [eax - 1]\n"
-        "cmp al, bl\n"
-        "je L599D30_599DC6\n"
-        "cmp al, 0xff\n"
-        "je L599D30_599DC6\n"
-        "dec al\n"
-        "pop esi\n"
-        "mov byte ptr [ecx], al\n"
-        "mov ecx, dword ptr [esp + 4]\n"
-        "pop ebx\n"
-        "lea eax, [ecx + 0x1c]\n"
-        "mov ecx, dword ptr [esp + 0x1c]\n"
-        "mov dword ptr fs:[0], ecx\n"
-        "add esp, 0x28\n"
-        "ret 4\n"
-        "L599D30_599DC6:\n"
-        "push ecx\n"
-        "call dword ptr [__imp__s4r_crt_free]\n"
-        "mov edx, dword ptr [esp + 0xc]\n"
-        "add esp, 4\n"
-        "pop esi\n"
-        "lea eax, [edx + 0x1c]\n"
-        "pop ebx\n"
-        "mov ecx, dword ptr [esp + 0x1c]\n"
-        "mov dword ptr fs:[0], ecx\n"
-        "add esp, 0x28\n"
-        "ret 4\n"
-        "L599D30_599DE9:\n"
-        "mov eax, dword ptr [esp + 8]\n"
-        "mov ecx, dword ptr [esp + 0x24]\n"
-        "pop esi\n"
-        "add eax, 0x1c\n"
-        "pop ebx\n"
-        "mov dword ptr fs:[0], ecx\n"
-        "add esp, 0x28\n"
-        "ret 4\n"
-        ".att_syntax\n");
+    int32_t *const value = SectionValue(*static_cast<msvc6::NameMap::Map *>(self), *static_cast<const msvc6::MsvcString *>(source));
+    S4R_NO_TAIL_JUMP();
+    return value;
 }
 
 /* 0x50F710 (arguments not known; ret 0 when the object is null): if CAIMain::Current() (0x65F01C) is set, tail-jumps to its vtable slot 9 (+0x24) keeping the caller arguments. */

@@ -2,16 +2,9 @@
  * @file ByteTripleRecord.cpp
  * @brief game::unnamed::ByteTripleRecord::Initialise (ByteTripleRecord.hpp): sets three bytes and calls 0x496B40 on the record.
  */
+#include "msvc6/StringMap.hpp"
 #include "s4.h"
 #include "game/unnamed/ByteTripleRecord.hpp"
-
-namespace {
-
-using PlainThiscallMethod = void(CC_THISCALL *)(void *self);
-
-const uintptr_t kFinishInitialiseAddress = 0x00496B40u;
-
-} /* namespace */
 
 namespace game::unnamed {
 
@@ -22,7 +15,7 @@ ByteTripleRecord *ByteTripleRecord::Initialise(const void *firstSource, uint32_t
     byteAtZero = *static_cast<const uint8_t *>(thirdSource);
     byteAtEight = static_cast<uint8_t>(secondByte);
     byteAtOne = *static_cast<const uint8_t *>(firstSource);
-    reinterpret_cast<PlainThiscallMethod>(kFinishInitialiseAddress)(this);
+    msvc6::NameMap::Init(*reinterpret_cast<msvc6::NameMap::Map *>(this));
     return this;
 }
 

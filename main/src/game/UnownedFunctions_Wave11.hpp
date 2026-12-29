@@ -40,7 +40,7 @@ uint8_t CC_THISCALL S4R_KeyDiffersFromCount_5957B0(void *self, const void *key);
 void CC_THISCALL S4R_AssignThroughField_597ED0(void *self, const void *key, uint32_t value);
 
 /* 0x599D30 (thiscall, one stack argument; ret 4; returns eax = this + 0x1C): assigns the MsvcString argument into a local, runs 0x496450 on it and returns the address this + 0x1C. Exception frame kept from the listing (handler 0x5C04F8). */
-void CC_THISCALL S4R_StringAssignAt1C_599D30(void *self, const void *source);
+int32_t *CC_THISCALL S4R_StringAssignAt1C_599D30(void *self, const void *source);
 
 /* 0x50F710 (arguments not known; ret 0 when the object is null): if CAIMain::Current() (0x65F01C) is set, tail-jumps to its vtable slot 9 (+0x24) keeping the caller arguments. */
 void CC_CDECL S4R_ForwardToAiSlot9_50F710();
