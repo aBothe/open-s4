@@ -52,7 +52,6 @@
     X(CWalking_SetPosition, 0x523A20, "wrapper:CWalking::CallSetPosition") \
     X(CWalking_Walk, 0x523EA0, "wrapper:CWalking::CallWalk") \
     X(CWalking_Priority, 0x524BD0, "wrapper:CWalking::CallPriority") \
-    X(CClientList_ScalarDeleting, 0x572E40, "wrapper:CClientList::CallScalarDeleting") \
     X(ObjectBase_SetPosAndRegister, 0x472960, "wrapper:ObjectBase::CallSetPosAndRegister") \
     X(ObjectBase_UnregisterAndHold, 0x4729B0, "wrapper:ObjectBase::CallUnregisterAndHold") \
     X(ObjectBase_NotifyWithValue, 0x472910, "wrapper:ObjectBase::CallNotifyWithValue") \

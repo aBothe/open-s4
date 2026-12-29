@@ -22,6 +22,7 @@ using game::net::SMsgNode;
  * the vtable is stored last. The original's new is not checked for null. */
 CMessageStack *CMessageStack::Construct()
 {
+    ::new (this) CMessageStack(KeepFields{});
     topByte04 = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
     SMsgNode *const sentinel = static_cast<SMsgNode *>(game_new(0x28));
     sentinel->next = sentinel;
@@ -31,7 +32,6 @@ CMessageStack *CMessageStack::Construct()
     flag           = 0;
     stamp18        = 0;
     state          = -1;
-    vtable         = VTBL_CMessageStack;
     return this;
 }
 
@@ -101,9 +101,8 @@ void CMessageStack::Clear()
    another (the next one is read before the unlink), each payload is destroyed with its slot 2 (flag 0) and the node is
    deleted; the count goes down with each node; the head (the sentinel) is deleted last and the head and count are
    zeroed. The original's test for a null object is not kept: the vtable store before it would fault on null. */
-void CMessageStack::DestructBody()
+CMessageStack::~CMessageStack()
 {
-    vtable = VTBL_CMessageStack;
     SMsgNode *sentinel = head;
     SMsgNode *node     = sentinel->next;
     while (node != sentinel) {
@@ -118,15 +117,6 @@ void CMessageStack::DestructBody()
     game_delete(sentinel);
     head  = NULL;
     count = 0;
-}
-
-/* 0x57D4F0 (thiscall, ret 4): the scalar deleting destructor; bit 0 of the flags deletes the object; returns this */
-CMessageStack *CMessageStack::ScalarDeleting(uint32_t flags)
-{
-    DestructBody();
-    if (flags & 1)
-        game_delete(this);
-    return this;
 }
 
 CMessageStack *CC_THISCALL S4R_CMessageStack_Construct(CMessageStack *self)
@@ -165,8 +155,15 @@ void *CC_CDECL S4R_CEvn_Logic_CopyTo(void *dst, const void *src)
 }
 
 void CC_THISCALL S4R_CMessageStack_Clear(CMessageStack *self) { self->Clear(); }
-CMessageStack *CC_THISCALL S4R_CMessageStack_ScalarDeleting(CMessageStack *self, uint32_t flags) { return self->ScalarDeleting(flags); }
-void CC_THISCALL S4R_CMessageStack_DestructBody(CMessageStack *self) { self->DestructBody(); }
+CMessageStack *CC_THISCALL S4R_CMessageStack_ScalarDeleting(CMessageStack *self, uint32_t flags)
+{
+    self->CMessageStack::~CMessageStack();
+    if (flags & 1)
+        game_delete(self);
+    S4R_NO_TAIL_JUMP();
+    return self;
+}
+void CC_THISCALL S4R_CMessageStack_DestructBody(CMessageStack *self) { self->CMessageStack::~CMessageStack(); }
 
 /* 0x57D5E0 (thiscall, one stack argument: out; ret 4; returns out). The first node's event (node + 8) is copied into a local event
  * (+4 to +0x13, the bytes +0x14..+0x17, +0x18, +0x1C, +0x1E and +0x1F; the logic event vtable), then the node is unlinked, its event

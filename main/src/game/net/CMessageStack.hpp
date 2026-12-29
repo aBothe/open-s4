@@ -12,11 +12,12 @@ struct CEvn_Logic;
 /* CMessageStack.cpp */
 
 /* A stack of messages of one player (the name is a guess): a std::list in +8 / +0xC */
-#define VTBL_CMessageStack ((const void *)0x00604214u)
-
 namespace game::net {
 struct CMessageStack {
-    const void *vtable; /* +0x00: VTBL_CMessageStack (RTTI CMsgStack) */
+    struct KeepFields {};
+    explicit CMessageStack(KeepFields) {}
+    virtual ~CMessageStack(); /* slot 0: releases all nodes and deletes the head (RTTI CMsgStack) */
+
     uint8_t    topByte04; /* +0x04: the top byte of this, stored by Construct (the original reads it from the stack; not used) */
     char       pad05[3];
     SMsgNode  *head;  /* +0x08: the list's head node */
@@ -31,10 +32,6 @@ struct CMessageStack {
     /* 0x57d580 (thiscall, one stack argument: the event; ret 4; returns eax = timeGetTime()): a new node (0x28 bytes) goes to the
        end of the list and gets a copy of the event at +8 (0x57C0B0); count goes up; the stamp (+0x18) is the time. */
     uint32_t Append(engine::CEvn_Logic *ev);
-    CMessageStack *ScalarDeleting(uint32_t flags); /* 0x57d4f0 (ret 4): slot 0; bit 0 of flags deletes the object */
-    /* vtable slot 0 (thiscall, one argument: the flags; ret 4): ScalarDeleting */
-    void CallScalarDeleting(uint32_t flags) { ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 0))(this, flags); }
-    void DestructBody();                           /* 0x57d510: the vtable, all nodes released, the head deleted */
     void Clear(); /* 0x57d720: remove and release all */
     /* 0x57d5e0 (thiscall, one stack argument: out; ret 4; returns out): out gets the first event of the list, whose node is
        released; the count goes down. An empty list is not checked for. */
@@ -49,7 +46,6 @@ struct CMessageStack {
        argument and the stamp (+0x18) the time. The name is a guess. */
     uint32_t SetState(int32_t value);
 };
-static_assert(offsetof(CMessageStack, vtable) == 0x00, "CMessageStack::vtable");
 static_assert(offsetof(CMessageStack, head) == 0x08, "CMessageStack::head");
 static_assert(offsetof(CMessageStack, count) == 0x0C, "CMessageStack::count");
 static_assert(offsetof(CMessageStack, state) == 0x10, "CMessageStack::state");

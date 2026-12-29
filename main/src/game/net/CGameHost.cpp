@@ -575,7 +575,7 @@ CGameHost::~CGameHost()
         stacks = NULL;
     }
     if (clients) {
-        clients->CallScalarDeleting(1);
+        delete clients;
         clients = NULL;
     }
     if (sendTarget) {

@@ -34,7 +34,7 @@ bool CClientList::Remove(unsigned addr)
         c->f1c     = c[1].f1c;
     }
     CClient *dead = last - 1;
-    ((void (CC_THISCALL *)(void *, int))dead->vtable[0])(dead, 0);
+    dead->~CClient();
     last--;
     return true;
 }
@@ -63,7 +63,7 @@ bool CClientList::EraseAt(unsigned index)
     for (CClient *c = first + index; c + 1 != last; c++)
         CopyClientFields(c, c + 1);
     CClient *dead = last - 1;
-    ((void (CC_THISCALL *)(void *, int))dead->vtable[0])(dead, 0);
+    dead->~CClient();
     last--;
     return true;
 }
@@ -79,7 +79,7 @@ bool CC_THISCALL S4R_CClientList_EraseAt(CClientList *self, unsigned index)
 void CClientList::DestroyRange(CClient *first, CClient *last)
 {
     for (CClient *c = first; c != last; c++)
-        ((void (CC_THISCALL *)(void *, int))c->vtable[0])(c, 0);
+        c->~CClient();
 }
 
 void CC_STDCALL S4R_CClientList_DestroyRange(CClient *first, CClient *last)
@@ -109,11 +109,11 @@ void CC_CDECL S4R_CClientList_CopyOne(CClient *dst, const CClient *src)
 /* 0x572E20 (thiscall, no arguments; ret 0; returns this): see the header. */
 CClientList *CClientList::Construct()
 {
+    ::new (this) CClientList(KeepFields{});
     pad4[0] = static_cast<char>(reinterpret_cast<uintptr_t>(this) >> 24);
     first        = NULL;
     last         = NULL;
     capacityEnd  = NULL;
-    vtable       = reinterpret_cast<void **>(static_cast<uintptr_t>(0x00603C74u));
     return this;
 }
 
@@ -185,37 +185,29 @@ CClient *CC_CDECL S4R_CClientList_CopyBackward(const CClient *first, const CClie
    array (game_delete, 0x5AFEF6) and clears the three pointers. */
 static_assert(sizeof(CClient) == 0x20, "CClient is 0x20 bytes: the destructor loop steps by 0x20 as the original");
 
-void CClientList::DestructBody()
+CClientList::~CClientList()
 {
-    vtable = reinterpret_cast<void **>(static_cast<uintptr_t>(0x00603C74u));
     for (CClient *c = first; c != last; c++)
-        ((void (CC_THISCALL *)(void *, int))c->vtable[0])(c, 0);
+        c->~CClient();
     game_delete(first);
     first = nullptr;
     last = nullptr;
     capacityEnd = nullptr;
 }
 
-/* 0x572E40 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor of the vtable slot 0 */
-CClientList *CClientList::ScalarDeleting(uint8_t flags)
-{
-    DestructBody();
-    if ((flags & 1) != 0)
-        game_delete(this);
-    return this;
-}
-
 void CC_THISCALL S4R_CClientList_DestructBody(CClientList *self)
 {
-    self->DestructBody();
+    self->CClientList::~CClientList();
     S4R_NO_TAIL_JUMP();
 }
 
 CClientList *CC_THISCALL S4R_CClientList_ScalarDeleting(CClientList *self, uint8_t flags)
 {
-    CClientList *result = self->ScalarDeleting(flags);
+    self->CClientList::~CClientList();
+    if (flags & 1)
+        game_delete(self);
     S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
 }
 
 /* 0x5732B0 (thiscall, no arguments; ret 0; returns al): true when the flag byte at +4 of every client is set. The list starts

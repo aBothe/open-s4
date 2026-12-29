@@ -19,7 +19,7 @@ bool CClientList::AddClient(unsigned addr, unsigned fieldAt1C)
     if (ContainsAddress(addr))
         return false;
 
-    CClient candidate;
+    CClient candidate{CClient::KeepFields{}};
     candidate.Construct(addr, fieldAt1C);
 
     CClient *const oldFirst = first;
@@ -46,7 +46,6 @@ bool CClientList::AddClient(unsigned addr, unsigned fieldAt1C)
         last = newFirst + size + 1;
     }
 
-    candidate.SetVtableOnly();
     return false;
 }
 

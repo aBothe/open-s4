@@ -338,7 +338,7 @@ CMessageStacks::~CMessageStacks() noexcept(false)
         for (int pl = 0; pl < players; pl++) {
             CMessageStack **slot = At(ch, pl);
             if (*slot) {
-                (*slot)->CallScalarDeleting(1);
+                delete *slot;
                 *slot = NULL;
             }
         }

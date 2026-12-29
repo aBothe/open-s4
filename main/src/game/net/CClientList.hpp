@@ -4,14 +4,16 @@
 
 #include "msvc6.h"
 #include "game/net/CClient.hpp"
-#include "WrapperTrace.hpp"
 
 /* CClientList.cpp */
 
 /* the clients of the session (RTTI CClientList, vtable 0x603C74): a std::vector<CClient> in +8 / +0xC */
 namespace game::net {
 struct CClientList {
-    void    **vtable;   /* +0x00: the vtable 0x603C74; the destructor body stores it */
+    struct KeepFields {};
+    explicit CClientList(KeepFields) {}
+    virtual ~CClientList(); /* slot 0: destroys every client, frees the array, clears the pointers */
+
     char     pad4[4];   /* +0x04..+0x07 */
     CClient *first, *last; /* +0x08 and +0x0C: the clients (0x20 bytes each) */
     void    *capacityEnd;  /* +0x10: the end of the allocated block (the vector's capacity end); not read by Remove */
@@ -32,21 +34,6 @@ struct CClientList {
     /* 0x573580 (cdecl; ret 0; returns the new begin): copies [first, last) backwards so that it ends at destEnd */
     static CClient *CopyBackward(const CClient *first, const CClient *last, CClient *destEnd);
 
-    /* 0x572E60 (thiscall, no arguments; ret 0): the destructor body. It stores the vtable, runs the slot 0 of every client
-       with flag 0 (the client's destructor without its delete), frees the array and clears the three pointers. */
-    void DestructBody();
-    /* 0x572E40 (thiscall, one argument: the flags; ret 4; returns this): slot 0 of the vtable 0x603C74, the scalar deleting
-       destructor: DestructBody (0x572E60), then game_delete when bit 0 of the flags is set. */
-    __attribute__((noinline)) CClientList *ScalarDeleting(uint8_t flags);
-    /* vtable slot 0 (thiscall, one argument: the flags; ret 4): ScalarDeleting */
-    void CallScalarDeleting(uint32_t flags) /* slot 0: the only body; result unused */
-    {
-        S4R_COUNT_WRAPPER(CClientList_ScalarDeleting);
-        if (S4R_WRAPPER_VIRTUAL(CClientList_ScalarDeleting))
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 0))(this, flags);
-        else
-            ScalarDeleting(static_cast<uint8_t>(flags));
-    }
     /* 0x5732B0 (thiscall, no arguments; ret 0; returns al): true when the flag byte at +4 of every client is set, and true for
        an empty list. The name is a guess: the byte is read as a flag and nothing else is named yet. */
     bool AllFlagged() const;
@@ -73,7 +60,6 @@ struct CClientList {
        client unless one has the address already; CClientList_Add.cpp says how the block grows */
     bool AddClient(unsigned addr, unsigned fieldAt1C);
 };
-static_assert(offsetof(CClientList, vtable) == 0x00, "vtable");
 static_assert(offsetof(CClientList, first) == 0x08, "first");
 static_assert(offsetof(CClientList, last) == 0x0C, "last");
 static_assert(offsetof(CClientList, capacityEnd) == 0x10, "capacityEnd");

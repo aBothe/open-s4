@@ -9,23 +9,17 @@
 /* a connected client of the session (RTTI CClient, vtable 0x603B98; 0x20 bytes) */
 namespace game::net {
 struct CClient {
-    /* CClient's vtable, stored at +0x00 */
-    static inline const uint32_t kVtable = 0x00603B98u;
+    /* for construction in place: only the vtable is set */
+    struct KeepFields {};
+    explicit CClient(KeepFields) {}
+    virtual ~CClient() {} /* slot 0; the original's stores the vtable only */
 
-    void   **vtable;  /* +0x00: slot 0 the destructor */
     uint8_t  b04;     /* +0x04 */
     char     pad5[3];
     unsigned address; /* +0x08: the network address */
     unsigned f0c, f10, f14, f18, f1c;
 
     bool MatchesAddress(unsigned addr) { return address == addr; } /* 0x572d80 (ret 4) */
-
-    /* 0x572D70 (thiscall, no arguments; ret 0): stores the vtable 0x603B98 only */
-    void SetVtableOnly();
-
-    /* 0x572CC0 (thiscall, one argument: the flags; ret 4; returns this): slot 0 of the vtable 0x603B98, the scalar deleting
-       destructor: SetVtableOnly (0x572D70), then game_delete when bit 0 of the flags is set */
-    CClient *ScalarDeleting(uint8_t flags);
 
     /* 0x572CE0 (thiscall, one argument: the source client; ret 4; returns this): the copy constructor. The vtable 0x603B98,
        the address, f10, f14, f1c and b04 are copied, f0c is zeroed (f18 is not copied). */
