@@ -3,6 +3,8 @@
  * Not ported: the other cases and the switch itself. The listener at 0x7B93D4 has no class yet; its vtable slot 2 takes
  * the event. The flags 0x7B8D58 and 0x6556E0 have no owner yet (names from their use, see below). */
 
+#include "game/states/CGameState.hpp"
+#include "game/CGameStateHandler.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -23,7 +25,7 @@ namespace {
 /* the listener (0x7B93D4): the object that gets the events the switch does not handle; vtable slot 2 takes the event */
 void *&Listener()
 {
-    return GAME_VAR(void *, 0x007B93D4u);
+    return reinterpret_cast<void *&>(::game::states::CGameState::Current());
 }
 
 /* the flag of case 0x19 (0x7B8D58): read there, cleared when the "netgame" value differs; its meaning is not known */
@@ -42,7 +44,7 @@ uint8_t &WindowActiveFlag()
  * CGameStateHandler_Render.cpp */
 ::engine::SGfxRenderConfiguration &GameRenderConfiguration()
 {
-    return GAME_VAR(::engine::SGfxRenderConfiguration, 0x007B9398u);
+    return ::game::CGameStateHandler::RenderConfiguration();
 }
 
 /* SW_MINIMIZE, the argument of ShowWindow in case 0x16 */

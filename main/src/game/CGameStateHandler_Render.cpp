@@ -54,7 +54,7 @@ using engine::CEvn_Event;
 /* the graphics configuration the engine was created with (0x7B9398), read on each use */
 static SGfxRenderConfiguration &RenderConfig()
 {
-    return *reinterpret_cast<SGfxRenderConfiguration *>(0x007B9398u);
+    return ::game::CGameStateHandler::RenderConfiguration();
 }
 /* std::string::append(const char *, size_t) of MSVCP60 */
 
