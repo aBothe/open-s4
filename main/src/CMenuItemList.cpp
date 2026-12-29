@@ -6,6 +6,8 @@
 #include "msvc6_crt.h"
 #include "game/GuiStrings.hpp"
 
+CMenuItemList CMenuItemList::s_instance;
+
 /* 0x562320 (thiscall, no arguments; ret 0): the static initializer's part: selected -1; count, rowCount and scroll 0 */
 void CMenuItemList::InitializeFields()
 {

@@ -12,6 +12,9 @@
 #include "config/CConfigManager.hpp"
 #include "msvc6_crt.h"
 #include "game/GuiStrings.hpp"
+
+game::CTextScroller game::CTextScroller::s_instance;
+game::CTextScroller game::CTextScroller::s_addOnScroller;
 using game::CTextScroller;
 
 #define mbs_ninc ((char *(CC_CDECL *)(const char *, size_t))crt_mbsninc)

@@ -34,6 +34,12 @@ static const struct {
     {0x00789C40u, 0x9B8Cu, "CEndStatistic"},
     {0x0068CDB8u, 0x188u, "CAnimalManager"},
     {0x007B8ED0u, 0x4C4u, "CGameSettings"},
+    {0x00A18278u, 0x18A10u, "CMenuItemList"},
+    {0x00A09D30u, 0x7F0u, "CTextScroller of the add-on screens"},
+    {0x00A0A548u, 0x7F0u, "CTextScroller"},
+    {0x0079F3C8u, 0x14BC8u, "CStatisticArchive"},
+    {0x00794B98u, 0x6Cu, "CInputProcessor"},
+    {0x00794C08u, 0x10u, "CInputProcessor selected ids"},
 };
 static constexpr unsigned kRangeCount = sizeof(kMovedRanges) / sizeof(kMovedRanges[0]);
 static constexpr uint8_t  kFill       = 0xCD;

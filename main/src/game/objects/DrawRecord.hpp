@@ -5,6 +5,7 @@
 #ifndef S4R_DRAWRECORD_HPP
 #define S4R_DRAWRECORD_HPP
 
+#include "CInputProcessor.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectFlags.hpp"
@@ -39,9 +40,9 @@ struct DrawRecord {
     static DrawRecord &Instance() { return *reinterpret_cast<DrawRecord *>(kAddress); }
 
     /* the byte at 0x794C02: the first of the two pick flags (the name A is a guess from the two addresses) */
-    static uint8_t &PickFlagA() { return GAME_VAR(uint8_t, 0x00794C02u); }
+    static uint8_t &PickFlagA() { return GAME_VAR(uint8_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x6A))); }
     /* the byte at 0x794BCC: the second pick flag (the name B is a guess) */
-    static uint8_t &PickFlagB() { return GAME_VAR(uint8_t, 0x00794BCCu); }
+    static uint8_t &PickFlagB() { return GAME_VAR(uint8_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x34))); }
 
     /* the screen-value recording (0x470E50, RecordOnScreenValue) of the object, run before its draw when either of the two
        pick flags is set */

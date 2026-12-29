@@ -12,6 +12,8 @@
 #include "s4.h"
 #include "CInputProcessor.hpp"
 
+game::CInputProcessor game::CInputProcessor::s_instance;
+
 namespace game {
 
 /* the vtable stored first (0x5D75FC, RTTI CInputProcessor) and the final vtable stored before the block at +4 is freed */

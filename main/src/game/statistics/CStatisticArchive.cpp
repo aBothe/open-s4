@@ -19,6 +19,8 @@
 
 #include "io/stream/CMemStream.hpp"
 
+game::statistics::CStatisticArchive game::statistics::CStatisticArchive::s_instance;
+
 #define STREAM_READ(stream, buf, count) \
     (reinterpret_cast<io::stream::CMemStream *>(stream)->Read((buf), (count)))
 #define STREAM_READ_EXPECT(stream, value) \

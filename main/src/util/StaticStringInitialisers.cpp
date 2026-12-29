@@ -3,6 +3,7 @@
  * Each original starts with `push ecx` and reads its flag byte from [esp+3]: the top byte of the incoming ecx. The
  * static-initialiser wrappers do not set ecx to a fixed value, so the thunks read it from their register argument.
  */
+#include "CInputProcessor.hpp"
 #include "util/ConstructorInitialise.hpp"
 #include "util/StaticStrings.hpp"
 #include "util/StaticStringInitialisers.hpp"
@@ -26,7 +27,7 @@ inline void InitStaticWideStringAt(uintptr_t objectAddress, uintptr_t registerVa
 /* 0x4A96A0 (thiscall, the flag from ecx; ret 0): the record at 0x794C08 (the same 16-byte layout as a string) */
 void CC_THISCALL S4R_StaticStringInit_4A96A0(uintptr_t registerValue)
 {
-    InitStaticStringAt(0x00794C08u, registerValue);
+    InitStaticStringAt(reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x70)), registerValue);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -786,7 +786,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                                                               settler->Race(), word);
             settler->CallSetGoal(lookup, word);
             if (static_cast<int32_t>(settler->Player()) == game::CPlayerManager::LocalPlayer())
-                reinterpret_cast<game::CInputProcessor *>(static_cast<uintptr_t>(0x00794B98u))->RemoveId(static_cast<int>(settlerId));
+                reinterpret_cast<game::CInputProcessor *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x0))))->RemoveId(static_cast<int>(settlerId));
             ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 41))(obj, settlerId);
             settler->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::SettlerGoal);
             ::CGroupMgr::Current()->CallProcessTable(settlerId);

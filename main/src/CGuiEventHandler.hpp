@@ -5,6 +5,7 @@
 #ifndef S4R_CGUIEVENTHANDLER_HPP
 #define S4R_CGUIEVENTHANDLER_HPP
 
+#include "CMenuItemList.hpp"
 #include "msvc6.h"
 
 namespace engine {
@@ -19,9 +20,9 @@ public:
     /* the flags of the last SelectMenuButtons call (0xA30C90, written only there in the rebuilt code) */
     static uint32_t &MenuButtonFlags() { return GAME_VAR(uint32_t, 0x00A30C90u); }
     /* the scroll position given to CMenuItemList::Refresh by the row functions (0xA30C84) */
-    static int32_t &MenuScrollPosition() { return GAME_VAR(int32_t, 0x00A30C84u); }
+    static int32_t &MenuScrollPosition() { return ::CMenuItemList::Instance().scroll; }
     /* the font word of menu row k, controls 0x3BE + k (0xA18284, 0xA18294, 0xA182A4, 0xA182B4) */
-    static int32_t &MenuRowFont(unsigned k) { return GAME_VAR(int32_t, 0x00A18284u + 0x10 * k); }
+    static int32_t &MenuRowFont(unsigned k) { return ::CMenuItemList::Instance().RowAt(static_cast<int32_t>(k))->ctrlB; }
     /* the wait dialog's countdown: non-zero picks the countdown from the start tick (guess: a flag) (0xA18224) */
     static uint8_t &WaitCountdownActive() { return GAME_VAR(uint8_t, 0x00A18224u); }
     /* the countdown's start value in seconds (0xA18228) */

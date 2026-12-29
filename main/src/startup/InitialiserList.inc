@@ -286,7 +286,7 @@ static void CC_CDECL Destroy_004A4070()
 
 static void CC_CDECL Destroy_004A9680()
 {
-    startup::CallThis(S4R_CInputProcessor_DtorBody, 0x00794B98u);
+    startup::CallThis(S4R_CInputProcessor_DtorBody, reinterpret_cast<uintptr_t>(&game::CInputProcessor::s_instance));
 }
 
 static void CC_CDECL Destroy_004B30E0()
@@ -541,7 +541,7 @@ static void CC_CDECL Destroy_004B4390()
 
 static void CC_CDECL Destroy_004BA950()
 {
-    startup::CallThis(S4R_CStatisticArchive_SetVtableOnly, 0x0079F3C8u);
+    startup::CallThis(S4R_CStatisticArchive_SetVtableOnly, reinterpret_cast<uintptr_t>(&game::statistics::CStatisticArchive::s_instance));
 }
 
 static void CC_CDECL Destroy_004BCD70()
@@ -1562,7 +1562,7 @@ static void RunStaticInitialisers()
     S4R_CAddVehicleBarInfo_Construct();
     startup::ConstructImported<0x00794C05u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00794C04u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CInputProcessor_Construct, 0x00794B98u);
+    startup::CallThis(S4R_CInputProcessor_Construct, reinterpret_cast<uintptr_t>(&game::CInputProcessor::s_instance));
     msvc6::AtExit(Destroy_004A9680);
     S4R_StaticStringInit_4A96A0(0);
     msvc6::AtExit(S4R_CInputProcessor_ReleaseSelectionIds);
@@ -1718,7 +1718,7 @@ static void RunStaticInitialisers()
     S4R_ConfigVarInit_164();
     startup::ConstructImported<0x007B3F91u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B3F90u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CStatisticArchive_Init, 0x0079F3C8u);
+    startup::CallThis(S4R_CStatisticArchive_Init, reinterpret_cast<uintptr_t>(&game::statistics::CStatisticArchive::s_instance));
     msvc6::AtExit(Destroy_004BA950);
     startup::ConstructImported<0x007B3F95u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B3F94u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
@@ -2432,7 +2432,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x00A18274u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x00A30C89u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00A30C88u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CMenuItemList_InitializeFields, 0x00A18278u);
+    startup::CallThis(S4R_CMenuItemList_InitializeFields, reinterpret_cast<uintptr_t>(&CMenuItemList::s_instance));
     startup::ConstructImported<0x00A30C96u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00A30C95u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x00A30C99u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ

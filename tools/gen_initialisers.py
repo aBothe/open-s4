@@ -271,7 +271,10 @@ MOVED = {0x795938: "reinterpret_cast<uintptr_t>(&game::statistics::CStatistic::s
          0x779890: "reinterpret_cast<uintptr_t>(&game::ecosector::CEcoSectorManager::s_instance)",
          0x789C40: "reinterpret_cast<uintptr_t>(&game::CEndStatistic::s_instance)",
          0x68CDB8: "reinterpret_cast<uintptr_t>(&game::animals::CAnimalManager::s_instance)",
-         0x7B8ED0: "reinterpret_cast<uintptr_t>(&game::CGameSettings::s_instance)"}
+         0x7B8ED0: "reinterpret_cast<uintptr_t>(&game::CGameSettings::s_instance)",
+         0xA18278: "reinterpret_cast<uintptr_t>(&CMenuItemList::s_instance)",
+         0x79F3C8: "reinterpret_cast<uintptr_t>(&game::statistics::CStatisticArchive::s_instance)",
+         0x794B98: "reinterpret_cast<uintptr_t>(&game::CInputProcessor::s_instance)"}
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

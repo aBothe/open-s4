@@ -12,8 +12,10 @@
 namespace game {
 struct CTextScroller {
     /* 0x00A09D30: the second scroller object (add-on picture and splash texts) */
-    static CTextScroller &AddOnScroller() { return GAME_VAR(CTextScroller, 0x00A09D30u); }
-    static CTextScroller &Instance() { return GAME_VAR(CTextScroller, 0x00A0A548u); } /* the object at 0xA0A548 (g_briefingScroller) */
+    static CTextScroller &AddOnScroller() { return s_addOnScroller; }
+    static CTextScroller s_addOnScroller; /* 0xA09D30 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    static CTextScroller &Instance() { return s_instance; }
+    static CTextScroller s_instance; /* 0xA0A548 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
     const char *lines[500]; /* +0x000: start of each line */
     int         count;      /* +0x7D0 */
     int         current;    /* +0x7D4: first visible line */

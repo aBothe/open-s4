@@ -118,7 +118,7 @@ bool CStateGame::InitGameRun()
     /* the group manager's slot 2 (no arguments), then the event tables of the input processor */
     CGroupMgr *const groupMgr = CGroupMgr::Current();
     groupMgr->CallClearEntries();
-    S4R_ResetEventTables4AA550(reinterpret_cast<uint8_t *>(0x00794B98u));
+    S4R_ResetEventTables4AA550(reinterpret_cast<uint8_t *>(reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x0))));
 
     /* E: 0x1C bytes, the CLogicRingBuffer; its element buffer (0x8004 bytes) is built while E is being set up */
     void *blockE = game_new(0x1C);

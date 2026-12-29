@@ -74,16 +74,16 @@ const uint32_t &CEvnEventVtableGlobal() { return GAME_VAR(const uint32_t, 0x005C
 
 /* the screen-value recording of 0x470E50 (the names are guesses from its reads and writes): the player the pick is for,
    the colour mode, the saved colour, the visible rectangle, and the u16 vector of the picked building ids */
-const uint32_t &ScreenValuePlayer() { return GAME_VAR(const uint32_t, 0x00794BD0u); }
-const int32_t &ScreenValueMode() { return GAME_VAR(const int32_t, 0x00794BFCu); }
-uint32_t &ScreenValueSavedColour() { return GAME_VAR(uint32_t, 0x00794BE4u); }
-const int32_t &ScreenValueMinX() { return GAME_VAR(const int32_t, 0x00794BD4u); }
-const int32_t &ScreenValueMinY() { return GAME_VAR(const int32_t, 0x00794BD8u); }
-const int32_t &ScreenValueMaxX() { return GAME_VAR(const int32_t, 0x00794BDCu); }
-const int32_t &ScreenValueMaxY() { return GAME_VAR(const int32_t, 0x00794BE0u); }
-uint8_t *&ScreenValueBegin() { return GAME_VAR(uint8_t *, 0x00794BF0u); }
-uint8_t *&ScreenValueEnd() { return GAME_VAR(uint8_t *, 0x00794BF4u); }
-uint8_t *&ScreenValueCapacityEnd() { return GAME_VAR(uint8_t *, 0x00794BF8u); }
+const uint32_t &ScreenValuePlayer() { return GAME_VAR(const uint32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x38))); }
+const int32_t &ScreenValueMode() { return GAME_VAR(const int32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x64))); }
+uint32_t &ScreenValueSavedColour() { return GAME_VAR(uint32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x4C))); }
+const int32_t &ScreenValueMinX() { return GAME_VAR(const int32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x3C))); }
+const int32_t &ScreenValueMinY() { return GAME_VAR(const int32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x40))); }
+const int32_t &ScreenValueMaxX() { return GAME_VAR(const int32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x44))); }
+const int32_t &ScreenValueMaxY() { return GAME_VAR(const int32_t, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x48))); }
+uint8_t *&ScreenValueBegin() { return GAME_VAR(uint8_t *, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x58))); }
+uint8_t *&ScreenValueEnd() { return GAME_VAR(uint8_t *, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x5C))); }
+uint8_t *&ScreenValueCapacityEnd() { return GAME_VAR(uint8_t *, reinterpret_cast<uintptr_t>(::game::CInputProcessor::ByteAt(0x60))); }
 
 }
 

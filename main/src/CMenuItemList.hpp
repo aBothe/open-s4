@@ -20,7 +20,8 @@ public:
         int32_t item;   /* +0xC: stored by WrapItem */
     };
 
-    static CMenuItemList &Instance() { return GAME_VAR(CMenuItemList, 0x00A18278u); } /* the object at 0xA18278 */
+    static CMenuItemList &Instance() { return s_instance; }
+    static CMenuItemList s_instance; /* 0xA18278 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
 
     /* 0x562320 (thiscall, no arguments; ret 0): the static initializer's part: selected -1; count, rowCount and scroll 0 */
     void InitializeFields();

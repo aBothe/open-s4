@@ -20,7 +20,8 @@ namespace game::statistics {
 
 class CStatisticArchive {
 public:
-    static CStatisticArchive &Instance() { return GAME_VAR(CStatisticArchive, 0x0079F3C8u); } /* the global object */
+    static CStatisticArchive &Instance() { return s_instance; }
+    static CStatisticArchive s_instance; /* 0x79F3C8 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
 
     const void *vtable;      /* +0x00: VTBL_CStatisticArchive */
     int32_t     head04;      /* +0x04: 0xA (the constructor) */
@@ -45,7 +46,7 @@ public:
     int32_t     tail04;      /* +0x14B04: the last block (0xC4 bytes, +0x14B04..+0x14BC8); zeroed by the constructor */
     uint8_t     tailPad08[8]; /* +0x14B08: inside the last block */
     int32_t     tail10;      /* +0x14B10: zeroed by the constructor; inside the last block */
-    uint8_t     tailEnd[0xB0]; /* +0x14B14: the rest of the last block */
+    uint8_t     tailEnd[0xB4]; /* +0x14B14: the rest of the last block */
 
     /* 0x4BA960 (thiscall, no argument, returns this): the constructor body (the vtable store and the zeroed tables) */
     CStatisticArchive *Init();
@@ -96,6 +97,7 @@ public:
 };
 
 static_assert(offsetof(CStatisticArchive, vtable) == 0x00, "CStatisticArchive::vtable");
+static_assert(sizeof(CStatisticArchive) == 0x14BC8, "CStatisticArchive size: Save writes 0xC4 bytes from tail04");
 static_assert(offsetof(CStatisticArchive, head40) == 0x40, "CStatisticArchive::head40");
 static_assert(offsetof(CStatisticArchive, tableA) == 0x44, "CStatisticArchive::tableA");
 static_assert(offsetof(CStatisticArchive, tableB) == 0x6E84, "CStatisticArchive::tableB");
