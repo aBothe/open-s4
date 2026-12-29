@@ -67,7 +67,7 @@ struct EntryQueue {
 EntryQueue *&Queue() { return reinterpret_cast<EntryQueue *&>(::game::StateList::Head()); }
 
 /* 0xA31270: the frame counter of PumpFrame */
-int32_t &FrameCounter() { return GAME_VAR(int32_t, 0x00A31270u); }
+int32_t &FrameCounter() { static int32_t counter; return counter; } /* 0xA31270 */
 
 } /* namespace */
 

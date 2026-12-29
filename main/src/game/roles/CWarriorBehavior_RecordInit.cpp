@@ -56,10 +56,10 @@ const uint32_t kFindFarOrFlyingTarget = 0x0047C950u;
 
 void CWarriorBehavior::InitRecordTable()
 {
-    __builtin_memcpy(reinterpret_cast<void *>(0x00778A68u), kInitialRecordWords, sizeof kInitialRecordWords);
+    __builtin_memcpy(RecordStorage(), kInitialRecordWords, sizeof kInitialRecordWords);
 #if S4R_PLAYER_MANACOPTERS
     /* not in the original: blowgun warriors and backpack catapultists attack flying entities too, such as the cheat's manacopters */
-    Record *const records = reinterpret_cast<Record *>(0x00778A68u);
+    Record *const records = reinterpret_cast<Record *>(RecordStorage());
     const int flyingAwareStates[] = {kBlowgunWarriorState, kBackpackCatapultistState};
     for (const int state : flyingAwareStates) {
         records[state].findNear = reinterpret_cast<decltype(Record::findNear)>(kFindRangedOrFlyingTarget);

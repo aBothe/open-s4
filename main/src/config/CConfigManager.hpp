@@ -48,7 +48,7 @@ public:
     /* g_pConfig (0xA32A34): the pointer variable the game reads its configuration through (reference: assigned at start-up) */
     static CConfigManager * &Current() { static CConfigManager *value{}; return value; } /* 0xA32A34 */
     /* g_pConfigManager (0xA32B6C): the singleton behind GetConfig (0x5994E0), created on first use */
-    static CConfigManager *&Manager() { return GAME_VAR(CConfigManager *, 0x00A32B6Cu); }
+    static CConfigManager *&Manager() { static CConfigManager *manager; return manager; } /* 0xA32B6C */
     /* the vtables of the manager: the base part while it is built (0x604EAC), the class after (0x604EF0) */
     static const void *BaseVtable() { return reinterpret_cast<const void *>(0x00604EACu); }
     static const void *Vtable() { return reinterpret_cast<const void *>(0x00604EF0u); }

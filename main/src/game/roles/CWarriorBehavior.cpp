@@ -29,7 +29,7 @@
 using game::simulation::SettlerKind;
 
 /* the record table: 100-byte records, one per warrior state (Init indexes it with state * 100) */
-static inline uintptr_t WarriorRecordTable() { return 0x00778A68u; }
+static inline uintptr_t WarriorRecordTable() { return reinterpret_cast<uintptr_t>(game::roles::CWarriorBehavior::RecordStorage()); }
 #define WARRIOR_RECORD_SIZE     100
 /* the vtable of the mixin itself (RTTI CWarriorBehavior) */
 #define WARRIOR_BEHAVIOR_VTABLE 0x005CC704u

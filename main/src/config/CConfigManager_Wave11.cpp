@@ -1,4 +1,5 @@
 /* CConfigManager_Wave11.cpp - BaseLib configuration manager lifetime (sweep 11); see CConfigManager_Wave11.hpp */
+#include "config/CConfigManager.hpp"
 #include "msvc6/StringMap.hpp"
 #include "config/CConfigManager_Wave11.hpp"
 #include "msvc6.h"
@@ -106,19 +107,12 @@ __attribute__((naked)) void *CC_CDECL S4R_CConfigManager_Create_5993B0()
 }
 
 /* 0x599610 (cdecl, no argument; ret 0): if CConfigManager::Manager() (0xA32B6C) is set, calls its vtable slot 0 with 1 (deleting), clears the pointer, sets the flag at 0xA32B70. */
-__attribute__((naked)) void CC_CDECL S4R_CConfigManager_DeleteManager_599610()
+void CC_CDECL S4R_CConfigManager_DeleteManager_599610()
 {
-    __asm__ __volatile__(
-        ".intel_syntax noprefix\n"
-        "mov ecx, dword ptr [0xA32B6C]\n"
-        "test ecx, ecx\n"
-        "je L599610_59962A\n"
-        "mov eax, dword ptr [ecx]\n"
-        "push 1\n"
-        "call dword ptr [eax]\n"
-        "mov dword ptr [0xA32B6C], 0\n"
-        "L599610_59962A:\n"
-        "mov byte ptr [0xA32B70], 1\n"
-        "ret\n"
-        ".att_syntax\n");
+    static uint8_t deleted; /* 0xA32B70 */
+    if (config::CConfigManager *const manager = config::CConfigManager::Manager()) {
+        reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(VFUNC(manager, 0))(manager, 1);
+        config::CConfigManager::Manager() = nullptr;
+    }
+    deleted = 1;
 }

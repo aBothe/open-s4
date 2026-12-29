@@ -19,7 +19,7 @@ namespace game::net {
 class CGameHost {
 public:
     /* the game host of the process (0xA31BF8), written only by Construct (0x574174); NULL without a network game */
-    static CGameHost *&Current() { return *reinterpret_cast<CGameHost **>(0x00A31BF8u); }
+    static CGameHost *&Current() { static CGameHost *current; return current; } /* 0xA31BF8 */
 
     const void     *vptr;         /* +0x00: vtable 0x603F64 (CGameHost); the base class's 0x5D7608 after the destructor body */
     void           *handlerTable; /* +4: a pointer to a table of function pointers, filled by InstallHandlerTable; deleted by the body */
@@ -113,7 +113,7 @@ public:
     /* 0x5754c0 (thiscall, one stack argument: the ini file name; ret 4; returns al = 1): reads the net game ini file */
     bool  LoadIni(const char *iniName);
     /* the game database connection (BBGC), or NULL: the pointer variable at 0xA31AF0 (reference: the session assigns it) */
-    static void *&DatabaseConnection() { return GAME_VAR(void *, 0x00A31AF0u); }
+    static void *&DatabaseConnection() { static void *connection; return connection; } /* 0xA31AF0 */
     /* the timeouts of the host, in milliseconds, and the ratio threshold of the sync test. Names are by use (the readers are the
        functions named in their comments in CGameHost_Session.cpp; no string or RTTI names them). */
     /* login: the give-up count is this value / 1000 retries of one second (0xA31BD0) */

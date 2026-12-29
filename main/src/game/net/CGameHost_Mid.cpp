@@ -206,8 +206,9 @@ uint32_t game::net::CGameHost::ReceivedPayloadLength()
    record (0xA312BC). A CEvn_Logic built from them goes to SendAMessage. The globals are not named yet. The name is a guess. */
 bool game::net::CGameHost::OnRecordEvent(const void *record)
 {
-    const uintptr_t kBuffer = 0xA3129Cu, kType = 0xA312A0u, kWParam = 0xA312A4u, kLParam = 0xA312A8u;
-    const uintptr_t kBlockPtr = 0xA312B4u, kBlockArea = 0xA312BCu, kLogicLen = 0xA312B8u, kPlayer = 0xA312BAu;
+    alignas(4) static uint8_t storage[0x424]; /* 0xA3129C: a CEvn_Logic with its data block behind it */
+    const uintptr_t kBuffer = reinterpret_cast<uintptr_t>(storage), kType = kBuffer + 4, kWParam = kBuffer + 8, kLParam = kBuffer + 0xC;
+    const uintptr_t kBlockPtr = kBuffer + 0x18, kBlockArea = kBuffer + 0x20, kLogicLen = kBuffer + 0x1C, kPlayer = kBuffer + 0x1E;
     const uint16_t length = static_cast<uint16_t>(ReceivedPayloadLength());
     __builtin_memcpy(reinterpret_cast<void *>(kBuffer), record, length);
     uint32_t logicBlock = *reinterpret_cast<const uint32_t *>(kBlockPtr);
@@ -344,7 +345,8 @@ const char    kEmptyNarrow[1] = {0};
 /* the event global of 0x57ADC0 (0xA316C0): a CEvn_Logic filled from the received record, with its data block behind it (+0x20) */
 engine::CEvn_Logic &ReceivedRecordEvent()
 {
-    return *reinterpret_cast<engine::CEvn_Logic *>(static_cast<uintptr_t>(0x00A316C0u));
+    alignas(4) static uint8_t storage[0x420];
+    return *reinterpret_cast<engine::CEvn_Logic *>(storage);
 }
 
 /* stores a value at a packed (unaligned) offset of the packet; the offsets are the original's byte positions */

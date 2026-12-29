@@ -9,6 +9,7 @@
 #ifndef S4R_CCATAPULTMIXIN_HPP
 #define S4R_CCATAPULTMIXIN_HPP
 
+#include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
 #include "game/objects/CVehicle.hpp"
 
@@ -17,7 +18,7 @@ namespace game::simulation {
 class CCatapultMixin {
 public:
     /* the dword at 0x778A50: the highest index of the object table that the kind 5 step accepts (the name is a guess) */
-    static uint32_t &IndexLimit() { return GAME_VAR(uint32_t, 0x00778A50u); }
+    static uint32_t &IndexLimit() { return reinterpret_cast<uint32_t &>(game::simulation::CObjectList::LastId()); }
     /* 0x4641E0 (thiscall, one stack argument, not read; ret 4): virtual slot 1 of the mixin. Asks the owner's walker
        (CVehicle::walker, +0x54) for the state of its position (walker slot 3, one argument: the packed position of the
        owner, +0x18). The result goes to AdvanceWalkResult with the flag 0. Returns the owner's byte +0x64 (flags64).

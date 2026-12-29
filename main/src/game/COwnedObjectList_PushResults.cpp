@@ -33,7 +33,7 @@ void COwnedObjectList::Append(void *element)
 
 uint32_t COwnedObjectList::NamedElement(const char *name, int32_t index, void *argument)
 {
-    const uint32_t &none = *reinterpret_cast<const uint32_t *>(0x00A32A60u);
+    const uint32_t &none = NoneToken();
     void **position = begin;
     for (int32_t i = 0; i < index; ++i) {
         if (!S4R_COwnedObjectList_FindNamedCopy(this, name, argument, &position))

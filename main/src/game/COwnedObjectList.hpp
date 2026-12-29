@@ -85,6 +85,8 @@ public:
     /* 0x590170 in the exe: the element of the match number `index` of FindNamed(name, argument), counted from 0; when there
        are fewer matches, the dword at 0xA32A60. */
     uint32_t NamedElement(const char *name, int32_t index, void *argument);
+    /* 0xA32A60: what NamedElement answers without a match; a start-up initialiser sets it */
+    static uint32_t &NoneToken() { static uint32_t token; return token; }
 
     void *vtable;                       /* +0x00 */
     msvc6::MsvcString name;             /* +0x04 */

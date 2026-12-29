@@ -74,6 +74,8 @@ public:
     /* 0x47A5F0 (cdecl, no arguments; plain ret; static; the static initializer of the record table 0x778A68, called once at
        start-up through the entry 0x47A5E0; defined in CWarriorBehavior_RecordInit.cpp) */
     static void InitRecordTable();
+    /* 0x778A68: the 21 records of 100 bytes that InitRecordTable fills */
+    static uint8_t *RecordStorage() { alignas(4) static uint8_t storage[21 * 100]; return storage; }
 
     static constexpr uint8_t kFarEnemy = 0x02; /* stateFlags: the enemy came from the far search */
 

@@ -2545,7 +2545,7 @@ static void RunStaticInitialisers()
     startup::ConstructImported<0x00A32A4Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
     startup::ConstructImported<0x00A32B5Du, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x00A32B5Cu, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    GAME_VAR(uint32_t, 0x00A32A60u) = 0xA32AC8u;
+    GAME_VAR(uint32_t, reinterpret_cast<uintptr_t>(&game::COwnedObjectList::NoneToken())) = 0xA32AC8u;
     /* 0058E3B0: dropped, a static object of the old XML parser */
     /* 0058E4D0: dropped, a static object of the old XML parser */
     /* 0058E5F0: dropped, a static object of the old XML parser */

@@ -22,9 +22,9 @@ public:
     static CObjectList s_instance;
 
     /* 0x778A50: the highest id in use. Register raises it, Delete lowers it. */
-    static int &LastId() { return *reinterpret_cast<int *>(0x00778A50u); }
+    static int &LastId() { static int lastId; return lastId; }
     /* 0x778A54: the highest id ever registered (Delete leaves it) */
-    static int &PeakId() { return *reinterpret_cast<int *>(0x00778A54u); }
+    static int &PeakId() { static int peakId; return peakId; }
     /* 0x62C97C: the serial number of the next object registered with one */
     static int &NextSerial() { return *reinterpret_cast<int *>(0x0062C97Cu); }
     /* 0x62C978: where AllocId starts to search */

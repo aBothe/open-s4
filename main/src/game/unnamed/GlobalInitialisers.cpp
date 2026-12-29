@@ -1,4 +1,5 @@
 /* game/unnamed/GlobalInitialisers.cpp - the four static initialisers of GlobalInitialisers.hpp */
+#include "game/states/campaigns/CStateAOBriefing.hpp"
 #include "util/CTraceRing.hpp"
 #include "msvc6.h"
 #include "game/CTextScroller.hpp"
@@ -49,6 +50,6 @@ void CC_CDECL S4R_NoCdFndInit_581BE0(void)
  * 3, 7, so the callee sees (7, 3, 7, 0x0E, 7) */
 void CC_CDECL S4R_TextScrollerInit_52FB30(void)
 {
-    reinterpret_cast<game::CTextScroller *>(0x00A09518u)->Init(7, 3, 7, 0x0E, 7);
+    game::states::addons::CStateAOBriefing::Scroller().Init(7, 3, 7, 0x0E, 7);
     S4R_NO_TAIL_JUMP();
 }
