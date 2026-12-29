@@ -1,5 +1,6 @@
 /* game/net/CGameHost_ResolveNameThroughEngine.cpp - CGameHost::ResolveNameThroughEngine (0x4CCCF0) */
 #include "game/net/CGameHost.hpp"
+#include "game/net/CSimpleNet.hpp"
 #include "UnwindGuard.hpp"
 
 /* 0x4CCCF0 (thiscall, the name as one argument by value; ret 0x10; returns eax). Listing: the name is an argument, so the callee
@@ -35,7 +36,7 @@ uint32_t game::net::CGameHost::ResolveNameThroughEngine(msvc6::MsvcString name)
         msvcp_string_eos(&text, count);
     }
 
-    const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, msvc6::MsvcString))VFUNC(engine, 16))(engine, text);
+    const uint32_t result = static_cast<game::net::CSimpleNet *>(engine)->ConvertAddressString(text.allocator, text.ptr, text.len, text.res);
     name.ReleaseShared();
     nameOnThrow.Dismiss();
     return result;

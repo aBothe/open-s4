@@ -1,6 +1,6 @@
 /**
  * @file CNetInputProcessor.cpp
- * @brief CNetInputProcessor: the vptr store of the global object (0x004B87D0, vtable 0x005D7B6C) and the game command
+ * @brief CNetInputProcessor: the construction of the object (0x004B87D0; the original vtable was 0x005D7B6C) and the game command
  *        dispatch, virtual slot 0 of that vtable (Process, 0x004B7BB0).
  */
 
@@ -83,10 +83,10 @@ void *RoleCast(const ObjectBase *obj, const void *dst)
 
 } /* namespace */
 
-/* 0x4B87D0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
-void CNetInputProcessor::SetVtableOnly()
+/* 0x4B87D0 (cdecl, no arguments; ret 0): constructs the object at Instance(); the vptr is the one of the class */
+void CNetInputProcessor::ConstructInstance()
 {
-    StoreVtable(&CNetInputProcessor::Object(), reinterpret_cast<const void *>(kVtable));
+    new (Instance()) CNetInputProcessor();
 }
 
 /* 0x4B7BB0 (virtual slot 0; thiscall, one stack argument: the CEvn_Logic command; ret 4). The sync trace line is written
@@ -477,7 +477,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
 
 void CC_CDECL S4R_CNetInputProcessor_SetVtableOnly()
 {
-    CNetInputProcessor::SetVtableOnly();
+    CNetInputProcessor::ConstructInstance();
     S4R_NO_TAIL_JUMP();
 }
 

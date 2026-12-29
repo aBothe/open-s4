@@ -34,7 +34,7 @@ bool game::net::CGameHost::OnGameInitFinished(const void *message)
     } else {
         const uint32_t sender = net->ReturnDword17C();
         clients->SetFlagByAddress(sender, 1);
-        S4R_Trace("CGameHost.cpp: Client %s is finished with game init!", net->CallStoreAddressAndConvert(sender));
+        S4R_Trace("CGameHost.cpp: Client %s is finished with game init!", net->StoreAddressAndConvert(sender));
     }
 
     if (!clients->AllFlagged()) {

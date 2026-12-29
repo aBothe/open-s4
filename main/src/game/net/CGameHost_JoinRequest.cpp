@@ -47,13 +47,13 @@ constexpr uint32_t kSlotRequestOffset = 0x63;
 /* engine slot 9 (0x24), thiscall, no argument: the address the engine reports for this side of the session (the name is a guess) */
 uint32_t EngineAddress(void *engine)
 {
-    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(engine, 9))(engine);
+    return static_cast<game::net::CSimpleNet *>(engine)->ReturnDword17C();
 }
 
 /* engine slot 8 (CallSendPacket): the two-byte reply goes to the address with the packet id, sendMode 1, flag 1 */
 void SendReply(void *engine, uint32_t address, uint16_t kind)
 {
-    static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(address, kReplyPacketId, &kind, sizeof(kind), 1, 1);
+    static_cast<game::net::CSimpleNet *>(engine)->SendPacket(address, kReplyPacketId, &kind, sizeof(kind), 1, 1);
 }
 
 /* 0x572ED0 (thiscall on the client list, two stack arguments: the address, the index; callee cleans) */
@@ -95,7 +95,7 @@ bool CGameHost::OnJoinRequest(const void *payload)
        already hold the old address. */
     const uint32_t previousAddress = static_cast<game::net::CSimpleNet *>(engine)->UseLocalAddressTowards(senderAddress);
     if (previousAddress != 0) {
-        const int address = static_cast<int>(static_cast<game::net::CSimpleNet *>(engine)->CallReturnDword10());
+        const int address = static_cast<int>(static_cast<game::net::CSimpleNet *>(engine)->ReturnDword10());
         if (settings->m_hostAddress == static_cast<int>(previousAddress))
             settings->m_hostAddress = address;
         for (unsigned i = 0; i < 9; ++i) {

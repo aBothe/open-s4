@@ -99,8 +99,7 @@ void StartNetGame(uint8_t flag, int dialogId)
 {
     engine::IGfxEngine::Current()->SetCursorShape(true, engine::CursorShape::Hourglass);
     if (CNetGame::Current() != nullptr) {
-        void **vtable = *reinterpret_cast<void ***>(CNetGame::Current());
-        ((void(CC_THISCALL *)(void *, int))vtable[0])(CNetGame::Current(), 1);
+        CNetGame::Current()->DeletingDestructor(1);
         CNetGame::Current() = nullptr;
     }
 

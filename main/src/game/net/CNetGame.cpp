@@ -101,18 +101,22 @@ engine::CEvn_Logic *CNetGame::FetchHostEvent(engine::CEvn_Logic *out)
     return host->NextEvent(out);
 }
 
-/* 0x57C6B0 - constructor: fields as in the original (the host is made later by Start), returns this */
+/* 0x57C6B0 - constructor: fields as in the original (the host is made later by Start) */
+CNetGame::CNetGame(bool flag)
+{
+    isHost   = 0;
+    pad05[0] = 0;
+    pad05[1] = 0;
+    host     = NULL;
+    usesNetwork   = flag;
+    setup10  = SetupA();
+    setup14  = SetupB();
+}
+
+/* 0x57C6B0 thunk: the constructor on the block given (placement new); returns this */
 void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
 {
-    self->isHost   = 0;
-    self->pad05[0] = 0;
-    self->pad05[1] = 0;
-    self->host     = NULL;
-    self->usesNetwork   = flag;
-    self->setup10  = CNetGame::SetupA();
-    self->setup14  = CNetGame::SetupB();
-    self->vptr     = VTBL_CNetGame;
-    return self;
+    return new (self) CNetGame(flag);
 }
 
 /* Original helpers that Start calls (direct calls to their addresses; each is kept for the reason given):
@@ -256,11 +260,15 @@ uint32_t CC_THISCALL S4R_CNetGame_SendNetMessage(CNetGame *self, uint32_t type, 
 void CNetGame::DtorBody()
 {
     CGameHost *h = host;
-    vptr = VTBL_CNetGame;
     if (h) {
         h->CallDeletingDestructor(1);
         host = NULL;
     }
+}
+
+CNetGame::~CNetGame()
+{
+    DtorBody();
 }
 
 /* 0x57C6F0 - the scalar deleting destructor: runs the body, then frees the object when bit 0 of flags is set */

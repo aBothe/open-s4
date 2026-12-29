@@ -255,7 +255,7 @@ void game::net::CGameHost::SendToHostAddress(int32_t kind, const void *payload, 
     CSimpleNet *const net = static_cast<CSimpleNet *>(engine);
     if (net == nullptr)
         return;
-    net->CallSendPacket(static_cast<uint32_t>(game::CGameSettings::Current()->m_hostAddress), 0xC21u, message, size, sendMode, flag);
+    net->SendPacket(static_cast<uint32_t>(game::CGameSettings::Current()->m_hostAddress), 0xC21u, message, size, sendMode, flag);
 }
 
 bool CC_THISCALL S4R_CGameHost_OnRecordEvent(game::net::CGameHost *self, const void *arg)
@@ -409,7 +409,7 @@ bool game::net::CGameHost::OnSendGameSettings(const void *)
     util::BoundedCopy::Chars(reinterpret_cast<char *>(packet + 0x42), mapFile, 0x100);
     game::net::CSimpleNet *const net = static_cast<game::net::CSimpleNet *>(engine);
     const unsigned address = net->ReturnDword17C();
-    net->CallSendPacket(address, 0xC21, packet, 0x162, 0, 1);
+    net->SendPacket(address, 0xC21, packet, 0x162, 0, 1);
     return true;
 }
 

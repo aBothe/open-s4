@@ -83,12 +83,12 @@ bool game::net::CGameHost::OnJoinRecordFromClient(const void *message)
 
     if (!(accepted && gfxIndexOk)) {
         uint16_t rejectKind = 0x418;
-        net->CallSendPacket(sender, 0xC21u, &rejectKind, 2, 1, 1);
+        net->SendPacket(sender, 0xC21u, &rejectKind, 2, 1, 1);
     }
 
     CClientList *const clientList = clients;
     if (clientList->ContainsAddress(sender)) {
-        S4R_Trace("CGameHost: RegConnect for IP %s already got !!", net->CallStoreAddressAndConvert(sender));
+        S4R_Trace("CGameHost: RegConnect for IP %s already got !!", net->StoreAddressAndConvert(sender));
     } else {
         game::CGameSettings *const settings = game::CGameSettings::Current();
         const uint32_t sessionCount = static_cast<uint32_t>(settings->m_sessionPlayerCount);
@@ -102,12 +102,12 @@ bool game::net::CGameHost::OnJoinRecordFromClient(const void *message)
         }
 
         if (!known) {
-            S4R_Trace("CGameHost: Unknown Client IP %s tried to connect :( !!!", net->CallStoreAddressAndConvert(sender));
+            S4R_Trace("CGameHost: Unknown Client IP %s tried to connect :( !!!", net->StoreAddressAndConvert(sender));
         } else {
             InsertClientAddress(clientList, sender, index);
             uint16_t acceptKind = 0x409;
-            net->CallSendPacket(sender, 0xC21u, &acceptKind, 2, 1, 1);
-            S4R_Trace("CGameHost: RegConnect IP %s", net->CallStoreAddressAndConvert(sender));
+            net->SendPacket(sender, 0xC21u, &acceptKind, 2, 1, 1);
+            S4R_Trace("CGameHost: RegConnect IP %s", net->StoreAddressAndConvert(sender));
 
             /* the slot of the sender for the statement: the first of the nine entries with its address; the index 8 gives 0
                and no entry gives 9, which reads the next array (the original does the same) */

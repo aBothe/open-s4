@@ -56,10 +56,10 @@ static const void *CGameHostVtable() { return reinterpret_cast<const void *>(0x0
 static const void *CGameHostBaseVtable() { return reinterpret_cast<const void *>(0x005D7608u); }
 
 /* the network engine's functions through its vtable (INetworkEngine; the slot numbers are the original's) */
-#define NET_SEND(eng, addr, id, buf, size) static_cast<game::net::CSimpleNet *>(eng)->CallSendPacket(addr, id, buf, size, 1, 1)
-#define NET_ADDRESS_NAME(eng, addr)        static_cast<game::net::CSimpleNet *>(eng)->CallStoreAddressAndConvert(addr)
-#define NET_FORGET(eng, addr)              static_cast<game::net::CSimpleNet *>(eng)->CallRemoveMessagesForAddress(addr)
-#define NET_IS_LOCAL(eng, addr)            static_cast<game::net::CSimpleNet *>(eng)->CallIsListedOrCurrent(addr)
+#define NET_SEND(eng, addr, id, buf, size) static_cast<game::net::CSimpleNet *>(eng)->SendPacket(addr, id, buf, size, 1, 1)
+#define NET_ADDRESS_NAME(eng, addr)        static_cast<game::net::CSimpleNet *>(eng)->StoreAddressAndConvert(addr)
+#define NET_FORGET(eng, addr)              static_cast<game::net::CSimpleNet *>(eng)->RemoveMessagesForAddress(addr)
+#define NET_IS_LOCAL(eng, addr)            static_cast<game::net::CSimpleNet *>(eng)->IsListedOrCurrent(addr)
 
 
 int CGameHost::Tick2() { return stacks->Tick2(); } /* 0x57A2D0 */
@@ -130,7 +130,7 @@ bool CGameHost::IsLocalAddress(unsigned addr)
    at +0xC4 and jumps through its vtable, so a missing engine faults there as well. */
 uint32_t CGameHost::LocalAddress()
 {
-    return static_cast<game::net::CSimpleNet *>(engine)->CallReturnDword10();
+    return static_cast<game::net::CSimpleNet *>(engine)->ReturnDword10();
 }
 
 /* 0x574680 (thiscall, one stack argument; ret 4): the original pushes 0, then 0x3F4 when the flag is nonzero (else 0x3EF),
@@ -203,7 +203,7 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
                 *(uint16_t *)buf = 0x40F;
                 __builtin_memcpy(buf + 2, ev, 0x20);
                 __builtin_memcpy(buf + 0x22, (const void *)(uintptr_t)ev->logic18, len);
-                static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(game::CPlayerManager::Info(p).netAddress, 0xC21, buf, (int)(len + 0x22), 1, 1);
+                static_cast<game::net::CSimpleNet *>(engine)->SendPacket(game::CPlayerManager::Info(p).netAddress, 0xC21, buf, (int)(len + 0x22), 1, 1);
                 S4R_Trace("GameHost.cpp: Delivering Async Msg to Owner %d!", p);
             }
         }
@@ -243,8 +243,8 @@ bool CGameHost::DropPlayer(unsigned addr)
             if (game::CGameSettings::Current()->m_playerType[j] != 1)
                 continue;
             game::CGameSettings::Current()->m_hostAddress = game::CGameSettings::Current()->m_address[j];
-            S4R_Trace("GameHost.cpp: Host lost! New Host is %s", static_cast<game::net::CSimpleNet *>(engine)->CallStoreAddressAndConvert((unsigned)game::CGameSettings::Current()->m_hostAddress));
-            if (static_cast<game::net::CSimpleNet *>(engine)->CallIsListedOrCurrent((unsigned)game::CGameSettings::Current()->m_hostAddress)) {
+            S4R_Trace("GameHost.cpp: Host lost! New Host is %s", static_cast<game::net::CSimpleNet *>(engine)->StoreAddressAndConvert((unsigned)game::CGameSettings::Current()->m_hostAddress));
+            if (static_cast<game::net::CSimpleNet *>(engine)->IsListedOrCurrent((unsigned)game::CGameSettings::Current()->m_hostAddress)) {
                 isHost = 1;
                 b09    = 0;
                 S4R_Trace("GameHost.cpp: We are new Host!!!");
@@ -264,7 +264,7 @@ bool CGameHost::DropPlayer(unsigned addr)
     S4R_Trace("GameHost.cpp: Message stack index#%d set to AI in Tick %d!", (int)i, Tick2());
     if (!clients->Remove((unsigned)game::CGameSettings::Current()->m_address[i]))
         S4R_Trace("GameHost.cpp: Player index#%d could not be removed from client list!", (int)i);
-    static_cast<game::net::CSimpleNet *>(engine)->CallRemoveMessagesForAddress((unsigned)game::CGameSettings::Current()->m_address[i]);
+    static_cast<game::net::CSimpleNet *>(engine)->RemoveMessagesForAddress((unsigned)game::CGameSettings::Current()->m_address[i]);
     int p = 1;
     for (; p <= game::CPlayerManager::NumPlayers(); p++)
         if (game::CPlayerManager::Info(p).netAddress == addr)
@@ -597,7 +597,7 @@ void CGameHost::DestructBody()
         unk44 = NULL;
     }
     if (engine) {
-        static_cast<game::net::CSimpleNet *>(engine)->CallDelete();
+        static_cast<game::net::CSimpleNet *>(engine)->Delete();
         engine = NULL;
     }
     for (int k = 0; k < 8; ++k) {
@@ -890,9 +890,9 @@ bool CGameHost::OnClientGone(const void *)
     game::net::CSimpleNet *const net = static_cast<game::net::CSimpleNet *>(engine);
     const unsigned address = net->ReturnDword17C();
     S4R_CGameSettings_ClaimSlot(static_cast<int32_t>(address), -1);
-    net->CallRemoveMessagesForAddress(address);
+    net->RemoveMessagesForAddress(address);
     if (!clients->Remove(address)) {
-        const char *const name = net->CallStoreAddressAndConvert(address);
+        const char *const name = net->StoreAddressAndConvert(address);
         S4R_Trace("GameHost.cpp: Unable to removed client ip %s!", name);
     }
     S4R_CStateLobbyGameSettings_RedrawStep();

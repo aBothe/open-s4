@@ -47,7 +47,7 @@ bool CGameHost::OnStartHostSearch(uint32_t address)
     S4R_Trace("Start searching Host .... ");
     const uint16_t kind = 0x3E8;
     const unsigned to = (address != 0) ? static_cast<unsigned>(address) : 0xFFFFFFFFu;
-    static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(to, 0xC21, &kind, 2, 0, 1);
+    static_cast<game::net::CSimpleNet *>(engine)->SendPacket(to, 0xC21, &kind, 2, 0, 1);
     ExpireListB();
     return true;
 }
@@ -92,12 +92,12 @@ bool CGameHost::OnSyncReportB(const uint8_t *record)
 bool CGameHost::OnRemoveSlot(uint32_t slot)
 {
     const uint32_t address = static_cast<uint32_t>(game::CGameSettings::Current()->m_address[slot]);
-    static_cast<game::net::CSimpleNet *>(engine)->CallRemoveMessagesForAddress(address);
+    static_cast<game::net::CSimpleNet *>(engine)->RemoveMessagesForAddress(address);
     S4R_CGameSettings_ClaimSlot(static_cast<int32_t>(address), -1);
     clients->Remove(address);
     game::CGameSettings::Current()->m_isFreeSlot[slot] = 1;
     const uint16_t kind = 0x41D;
-    static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(address, 0xC21, &kind, 2, 0, 1);
+    static_cast<game::net::CSimpleNet *>(engine)->SendPacket(address, 0xC21, &kind, 2, 0, 1);
     S4R_CStateLobbyGameSettings_RedrawStep();
     return true;
 }
@@ -133,7 +133,7 @@ bool CGameHost::OnSendLocalPlayerIndex(const void *)
     const uint8_t index = static_cast<uint8_t>(game::CPlayerManager::LocalPlayer() - 1);
     game::net::CSimpleNet *const net = static_cast<game::net::CSimpleNet *>(engine);
     const unsigned address = net->ReturnDword17C();
-    net->CallSendPacket(address, 0xC21, &index, 1, 0, 1);
+    net->SendPacket(address, 0xC21, &index, 1, 0, 1);
     return true;
 }
 

@@ -20,6 +20,7 @@
 #include "io/CFile.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/net/CGameHost.hpp"
+#include "game/net/CSimpleNet.hpp"
 #include "util/BoundedCopy.hpp"
 #include "util/CKeyValueText.hpp"
 #include "game/AddOnFlags.hpp"
@@ -469,8 +470,8 @@ bool CGameHost::LoadIni(const char *iniName)
         msvc6::MsvcString ipText;                       /* the by-value argument of the engine call (listing: at esp) */
         ipText.Init(ipValue + 10);
         void *engine = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xC4);
-        /* TODO check: MsvcString by value in a thiscall (callee pops 0x10, as the listing's ret 0x10 shows) */
-        const uint32_t playerAddress = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, msvc6::MsvcString)>(VFUNC(engine, 16))(engine, ipText);
+        /* the string goes as its four dwords (the callee releases its shared buffer, as the listing's ret 0x10 shows) */
+        const uint32_t playerAddress = static_cast<game::net::CSimpleNet *>(engine)->ConvertAddressString(ipText.allocator, ipText.ptr, ipText.len, ipText.res);
         playerAddresses[playerIndex] = static_cast<int32_t>(playerAddress);
         if (settings->m_isSavegame == 0)
             settings->m_address[playerIndex] = static_cast<int32_t>(playerAddress);
@@ -544,13 +545,13 @@ bool CGameHost::LoadIni(const char *iniName)
     int32_t localPlayer = localSlot;   /* the listing's edi */
     if (localSlot >= 0 && localSlot < 8) {
         /* the slot is taken: vfunc slot 17 (offset 0x44) of the engine with its address */
-        reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(engine, 17))(engine, playerAddresses[localSlot]);
+        static_cast<game::net::CSimpleNet *>(engine)->SetDwordB4(playerAddresses[localSlot]);
     } else {
         /* no valid slot: the first player whose address the engine accepts (vfunc slot 15, offset 0x3C) is the local one */
         if (localSlot >= 8)
             localPlayer = -1;
         for (int32_t searchIndex = 0; searchIndex < numberOfPlayers; ++searchIndex) {
-            if (reinterpret_cast<uint8_t (CC_THISCALL *)(void *, int32_t)>(VFUNC(engine, 15))(engine, playerAddresses[searchIndex]) != 0) {
+            if (static_cast<game::net::CSimpleNet *>(engine)->IsListedOrCurrent(playerAddresses[searchIndex])) {
                 localPlayer = searchIndex;
                 break;
             }
@@ -627,8 +628,7 @@ bool CGameHost::LoadIni(const char *iniName)
     /* "GameHost.cpp: Host is %s": the host's name text from the engine (vfunc slot 11, offset 0x2C) of m_hostAddress */
     {
         void *engineForHost = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xC4);
-        const char *hostText = reinterpret_cast<const char *(CC_THISCALL *)(void *, int32_t)>(VFUNC(engineForHost, 11))(
-            engineForHost, settings->m_hostAddress);
+        const char *hostText = static_cast<game::net::CSimpleNet *>(engineForHost)->StoreAddressAndConvert(settings->m_hostAddress);
         S4R_Trace("GameHost.cpp: Host is %s", hostText);
     }
     settings->openSlotCount = 0;
@@ -665,7 +665,7 @@ bool CGameHost::LoadIni(const char *iniName)
     /* the host's own engine answers whether the host address is local (vfunc slot 15, offset 0x3C): then this machine is the
      * host: isHost (+8) = 1, b09 (+9) = 0, and 0x3EF and 0x41B go to sendTarget (0x576B1B). Else the proc server path (0x576B78). */
     void *hostEngine = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xC4);
-    if (reinterpret_cast<uint8_t (CC_THISCALL *)(void *, int32_t)>(VFUNC(hostEngine, 15))(hostEngine, settings->m_hostAddress) != 0) {
+    if (static_cast<game::net::CSimpleNet *>(hostEngine)->IsListedOrCurrent(settings->m_hostAddress)) {
         void *sendTargetForHost = this->sendTarget;
         this->b09 = 0;
         this->isHost = 1;

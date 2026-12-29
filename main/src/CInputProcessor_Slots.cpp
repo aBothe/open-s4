@@ -182,8 +182,6 @@ static inline const int32_t *SiteEntryTableKind1F() { return kSiteEntryKind1F; }
 static inline const int32_t *SiteEntryTableKind20() { return kSiteEntryKind20; }
 /* the order of the six neighbours that the site search recurses into (indexed by the best candidate) */
 static inline const int32_t &NeighbourOrder(uint32_t index) { return kNeighbourOrder[index]; }
-/* the process-wide pointer to the CNetInputProcessor object (its slot 0 handles the game commands) */
-static inline void *NetInputProcessorObject() { return &CNetInputProcessor::Object(); }
 /* the image handle that the cursor marker's building image is written to (0x586370 in ShowCursorMarker) */
 static inline uintptr_t &CursorBuildingImage() { return reinterpret_cast<uintptr_t &>(CInputProcessor::CursorMarker()[3]); } /* 0x794C2C, inside the marker record */
 /* the flag byte of the released tables: bit 0 set by S4R_ReleaseTables4B0AD0 once */
@@ -2042,10 +2040,8 @@ void CInputProcessor::RunUpdatePump()
         engine::CEvn_Logic &event = *reinterpret_cast<engine::CEvn_Logic *>(out);
         uint32_t type = event.type;
         if (type >= 0x1389u && type <= 0x13BCu) {
-            /* a game command: CNetInputProcessor::Process (slot 0 of the object at *0x651514) */
-            void *obj = NetInputProcessorObject();
-            void *const *vt = *reinterpret_cast<void *const *const *>(obj);
-            ((void (CC_THISCALL *)(void *, uint8_t *))vt[0])(obj, out);
+            /* a game command: CNetInputProcessor::Process (virtual slot 0 of the object) */
+            CNetInputProcessor::Instance()->Process(&event);
         } else if (type == 0x1DDu) {
             if ((event.wParam & 0x14) != 0) {
                 type = 0x1AAu;

@@ -4,11 +4,11 @@
  *
  *   while the engine has a message (slot 6 with -1): pop it (slot 7); a failed pop is traced with the engine's error text;
  *   a message goes to HandleMessage (its sender, then its kind). Names are by use; the engine's slots 6, 7 and 9 are not
- *   wrapped in CSimpleNet, so they are called through VFUNC (as CGameHost.cpp does).
+ *   wrapped in CSimpleNet, so they are called as virtual members of CSimpleNet (as CGameHost.cpp does).
  *
  * The send target (CGameHost +0x0C) and the client list (+0x10) are read as the listing does. Calls of the original that are
  * rebuilt: CClientList::ContainsAddress (0x5730C0), IndexOfAddress (0x573160), S4R_ListDispatch (0x59BAB0),
- * CStateLobbyGameSettings::RedrawStep (0x57D300), the trace (0x4F69B0), CSimpleNet slots 2, 8 and 15 (wrappers).
+ * CStateLobbyGameSettings::RedrawStep (0x57D300), the trace (0x4F69B0), CSimpleNet slots 2, 8 and 15 (virtual members).
  */
 #include "s4.h"
 #include "msvc6.h"
@@ -74,7 +74,7 @@ bool IsDirectListKind(uint16_t kind)
 /* slot 6 (thiscall, one argument, ret 4; returns bool): wait for a message, the timeout in ms (-1: no limit) */
 bool WaitForMessage(void *engine, int32_t timeoutMs)
 {
-    return reinterpret_cast<bool (CC_THISCALL *)(void *, int32_t)>(VFUNC(engine, 6))(engine, timeoutMs);
+    return static_cast<game::net::CSimpleNet *>(engine)->SelectSockets(timeoutMs);
 }
 
 /* slot 7 (thiscall, two arguments: the message pointer out and a dword out; ret 8; returns bool): pop the front message */
@@ -96,7 +96,7 @@ CSimpleNet *Net(CGameHost *self) { return static_cast<CSimpleNet *>(self->engine
 void TracePopFailed(void *engine)
 {
     MsvcString error; /* the out string of slot 2; released after the trace, as the listing does */
-    MsvcString *const text = static_cast<CSimpleNet *>(engine)->CallCopyBufferTo(&error);
+    MsvcString *const text = static_cast<CSimpleNet *>(engine)->CopyBufferTo(&error);
     msvc6::UnwindGuard releaseError([&] { error.ReleaseShared(); }); /* armed only once the engine has filled it */
     S4R_Trace("Gamehost.cpp: PopMessage() failed with error %s!", text->CStr());
 }
@@ -108,7 +108,7 @@ void AnswerPing(CGameHost *self, SPollMessage *msg)
     if (!self->clients->ContainsAddress(CurrentSender(self->engine)))
         return;
     msg->kind = kKindStamp;
-    Net(self)->CallSendPacket(CurrentSender(self->engine), kKindReplySend, msg, 6, 0, 1);
+    Net(self)->SendPacket(CurrentSender(self->engine), kKindReplySend, msg, 6, 0, 1);
     if (static_cast<const SSendTargetHead *>(self->sendTarget)->state08 == 5)
         self->unk24 = winapi::winmm::timeGetTime();
 }
@@ -147,7 +147,7 @@ void TraceUnknownSender(uint16_t kind, uint32_t sender)
 /* one message: from this machine it is ignored; then by kind */
 void HandleMessage(CGameHost *self, SPollMessage *msg)
 {
-    if (Net(self)->CallIsListedOrCurrent(CurrentSender(self->engine))) {
+    if (Net(self)->IsListedOrCurrent(CurrentSender(self->engine))) {
         S4R_Trace("CGameHost.cpp: Msg from localhost ignored!");
         return;
     }

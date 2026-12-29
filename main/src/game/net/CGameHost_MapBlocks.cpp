@@ -101,7 +101,7 @@ void SendMapBlocksToAll(game::net::CGameHost &host)
             const uint32_t offset = block * kMapBlockSize;
             const uint32_t count  = offset + kMapBlockSize <= size ? kMapBlockSize : size - offset;
             __builtin_memcpy(packet + 6, static_cast<const uint8_t *>(host.ownedPtr98[slot]) + offset, count);
-            static_cast<game::net::CSimpleNet *>(host.engine)->CallSendPacket(address, kMapBlockSendKind, packet, kMapBlockPacketSize, 1, 1);
+            static_cast<game::net::CSimpleNet *>(host.engine)->SendPacket(address, kMapBlockSendKind, packet, kMapBlockPacketSize, 1, 1);
             S4R_Trace("GameHost.cpp: Map block sent. Block %d!", block);
             host.unk58[slot] = block + 1;
             continue;

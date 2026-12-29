@@ -106,8 +106,7 @@ void DeleteNetGame()
 {
     game::net::CNetGame *netGame = game::net::CNetGame::Current();
     if (netGame != nullptr) {
-        void **vtable = *(void ***)netGame;
-        ((void (CC_THISCALL *)(void *, int))vtable[0])(netGame, 1);
+        netGame->DeletingDestructor(1);
     }
     game::net::CNetGame::Current() = nullptr;
 }

@@ -146,8 +146,8 @@ bool CGameHost::OnNewHostRecord(uint32_t index)
 
     game::net::CSimpleNet *const net = static_cast<game::net::CSimpleNet *>(engine);
     const uint32_t firstClientAddress = clients->AddressAt(0);
-    net->CallSendPacket(firstClientAddress, kHostPacketId, &message, sizeof(message), 1, 1);
-    S4R_Trace("GameHost.cpp: Got new Host %s", net->CallStoreAddressAndConvert(firstClientAddress));
+    net->SendPacket(firstClientAddress, kHostPacketId, &message, sizeof(message), 1, 1);
+    S4R_Trace("GameHost.cpp: Got new Host %s", net->StoreAddressAndConvert(firstClientAddress));
     lobbyRequestStamp = winapi::winmm::timeGetTime();
     return true;
 }

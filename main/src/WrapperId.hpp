@@ -54,15 +54,6 @@
     X(CWalking_Priority, 0x524BD0, "wrapper:CWalking::CallPriority") \
     X(CClientList_ScalarDeleting, 0x572E40, "wrapper:CClientList::CallScalarDeleting") \
     X(CGameHost_DeletingDestructor, 0x574270, "wrapper:CGameHost::CallDeletingDestructor") \
-    X(CSimpleNet_Delete, 0x57EBF0, "wrapper:CSimpleNet::CallDelete") \
-    X(CSimpleNet_ReturnByteCC, 0x57EC10, "wrapper:CSimpleNet::CallReturnByteCC") \
-    X(CSimpleNet_CopyBufferTo, 0x57EC20, "wrapper:CSimpleNet::CallCopyBufferTo") \
-    X(CSimpleNet_ReturnDword10, 0x57ED60, "wrapper:CSimpleNet::CallReturnDword10") \
-    X(CSimpleNet_PollNodes, 0x580170, "wrapper:CSimpleNet::CallPollNodes") \
-    X(CSimpleNet_SendPacket, 0x57FF80, "wrapper:CSimpleNet::CallSendPacket") \
-    X(CSimpleNet_StoreAddressAndConvert, 0x580590, "wrapper:CSimpleNet::CallStoreAddressAndConvert") \
-    X(CSimpleNet_RemoveMessagesForAddress, 0x57FEE0, "wrapper:CSimpleNet::CallRemoveMessagesForAddress") \
-    X(CSimpleNet_IsListedOrCurrent, 0x5805B0, "wrapper:CSimpleNet::CallIsListedOrCurrent") \
     X(ObjectBase_SetPosAndRegister, 0x472960, "wrapper:ObjectBase::CallSetPosAndRegister") \
     X(ObjectBase_UnregisterAndHold, 0x4729B0, "wrapper:ObjectBase::CallUnregisterAndHold") \
     X(ObjectBase_NotifyWithValue, 0x472910, "wrapper:ObjectBase::CallNotifyWithValue") \

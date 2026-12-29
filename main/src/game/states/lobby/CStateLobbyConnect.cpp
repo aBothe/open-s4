@@ -134,8 +134,7 @@ CStateLobbyConnect::CStateLobbyConnect(int)
         InitSession(&sessions[i]);
 
     if (::game::net::CNetGame::Current() != nullptr) {
-        void **vt = *(void ***)::game::net::CNetGame::Current();
-        ((void (CC_THISCALL *)(void *, int))vt[0])(::game::net::CNetGame::Current(), 1);
+        ::game::net::CNetGame::Current()->DeletingDestructor(1);
         ::game::net::CNetGame::Current() = nullptr;
     }
     CStateLobbyConnect::ErrorShown() = 0;
@@ -199,8 +198,7 @@ bool CStateLobbyConnect::Run()
                 /* fatal: the network object is dropped, the failure is traced, the message and the multiplayer type menu
                  * are pushed; the frame returns without a render */
                 if (::game::net::CNetGame::Current() != nullptr) {
-                    void **vt = *(void ***)::game::net::CNetGame::Current();
-                    ((void (CC_THISCALL *)(void *, int))vt[0])(::game::net::CNetGame::Current(), 1);
+                    ::game::net::CNetGame::Current()->DeletingDestructor(1);
                     ::game::net::CNetGame::Current() = nullptr;
                 }
                 CStateLobbyConnect::ErrorShown() = 1;

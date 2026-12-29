@@ -54,7 +54,7 @@ bool CGameHost::OnJoinRecord(const void *mode)
         SJoinRecord record = {};
         record.flag = 1;
         net->UseLocalAddressTowards(static_cast<uint32_t>(settings->m_hostAddress)); /* not part of the original */
-        record.engineAddress = net->CallReturnDword10();
+        record.engineAddress = net->ReturnDword10();
         record.version0 = util::SAppGlobals::FileVersionMS();
         record.version1 = util::SAppGlobals::FileVersionLS();
         record.version2 = static_cast<uint32_t>(::util::SAppGlobals::DisplayValue0());
@@ -86,11 +86,11 @@ bool CGameHost::OnJoinRecord(const void *mode)
     for (unsigned i = 0; i < 9; ++i) {
         if (settings->m_address[i] == 0)
             continue;
-        const uint32_t localAddress = net->CallReturnDword10();
+        const uint32_t localAddress = net->ReturnDword10();
         if (static_cast<uint32_t>(settings->m_address[i]) == localAddress)
             continue;
         AddClientToList(this->clients, static_cast<uint32_t>(settings->m_address[i]), i);
-        const char *text = net->CallStoreAddressAndConvert(static_cast<uint32_t>(settings->m_address[i]));
+        const char *text = net->StoreAddressAndConvert(static_cast<uint32_t>(settings->m_address[i]));
         S4R_Trace("GameHost.cpp: Adding client %s to list !", text);
     }
     return true;

@@ -22,10 +22,6 @@ namespace game::net {
 
 namespace {
 
-/* the vtable stored first by the constructor (a base part; nothing reads the vtable before it is replaced) */
-const void *const kBaseVtable = reinterpret_cast<const void *>(0x00604518u);
-/* the class vtable, stored once the sentinels and the message are set */
-const void *const kCSimpleNetVtable = reinterpret_cast<const void *>(0x006044ACu);
 /* the text the message starts from: the zero-filled tail of .data, see CSimpleNet.hpp (read at run time, not assumed empty) */
 const char *const kLiteralText = "";
 /* the sizes of the nodes of the two list sentinels: the address list's node, and the resend list's node (a SendBlock and its links) */
@@ -43,11 +39,9 @@ void *NewSelfLinkedNode(uint32_t bytes)
 
 } /* namespace */
 
-/* 0x57EA30 (thiscall, no stack argument; plain ret; returns this): see the file header */
-CSimpleNet *CSimpleNet::Construct()
+/* 0x57EA30 (thiscall, no stack argument; plain ret; returns this): see the file header. The vtable is stored by the compiler. */
+CSimpleNet::CSimpleNet()
 {
-    vtable = kBaseVtable;
-
     addressList.unknown0 = 0;
     addressList.sentinel = NewSelfLinkedNode(kAddressListSentinelBytes);
     addressList.count = 0;
@@ -64,7 +58,6 @@ CSimpleNet *CSimpleNet::Construct()
     message.res = 0;
     msvc6::UnwindGuard releaseMessage([this] { message.ReleaseShared(); });
 
-    vtable = kCSimpleNetVtable;
     sendSequence = 0;
     __builtin_memset(unknown194, 0, sizeof unknown194);
     sentCount18C = 0;
@@ -101,7 +94,6 @@ CSimpleNet *CSimpleNet::Construct()
     freeAddressList.Dismiss();
     freeResendList.Dismiss();
     releaseMessage.Dismiss();
-    return this;
 }
 
 } /* namespace game::net */
@@ -109,7 +101,7 @@ CSimpleNet *CSimpleNet::Construct()
 /* 0x57EA30: the thunk; the constructor's result is this, returned in eax */
 void *CC_THISCALL S4R_CSimpleNet_Construct(game::net::CSimpleNet *self)
 {
-    void *const result = self->Construct();
+    new (self) game::net::CSimpleNet();
     S4R_NO_TAIL_JUMP();
-    return result;
+    return self;
 }

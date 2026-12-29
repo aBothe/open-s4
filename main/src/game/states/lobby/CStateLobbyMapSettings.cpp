@@ -39,6 +39,7 @@
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
 #include "game/GuiRefreshRandomMapParameters.hpp"
+#include "game/net/CNetGame.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CMapEntry;
@@ -102,8 +103,7 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
     ::GuiRefreshRandomMapParameters::Byte76EC() = flag;
 
     if (::game::net::CNetGame::Current() != nullptr) {
-        void **vt = *(void ***)::game::net::CNetGame::Current();
-        ((void (CC_THISCALL *)(void *, int))vt[0])(::game::net::CNetGame::Current(), 1);
+        ::game::net::CNetGame::Current()->DeletingDestructor(1);
         ::game::net::CNetGame::Current() = nullptr;
     }
 

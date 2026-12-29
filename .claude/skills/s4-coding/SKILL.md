@@ -233,6 +233,10 @@ way, keep the original listing as a comment above the function.
 as a stdcall argument, and the compiler's thiscall slot reads it as the first parameter. Search for `VFUNC` and also
 for byte-offset helpers (`VtableSlot<...>(part, 0x0C)`, offset / 4 = slot); a grep for `VFUNC` alone misses them.
 
+**Declaration order is vtable order**, the virtual destructor included: a destructor declared first takes slot 0 and
+shifts every other slot. Declare the virtuals in the original's slot order (a destructor in slot 2 is declared third),
+then compare the built vtable with the original's, slot by slot.
+
 ## MSVC6 ABI (`main\src\msvc6.h`, `s4.h`)
 - Compiled with `zig clang --target=i686-pc-windows-msvc -fexceptions -fcxx-exceptions -fno-rtti`, linked with zig's
   MinGW tools; `runtime.cpp` supplies `new`/`delete` (the game's), `_purecall` and `__chkstk`. No standard headers
