@@ -229,6 +229,10 @@ way, keep the original listing as a comment above the function.
 
 **Bugs of the original** are kept, marked `/* bug of the original kept: ... */`. Reporting them is in `s4-rebuild`.
 
+**Converting a class to C++ virtuals.** Every raw slot call on its objects must go: the old callers pass the object
+as a stdcall argument, and the compiler's thiscall slot reads it as the first parameter. Search for `VFUNC` and also
+for byte-offset helpers (`VtableSlot<...>(part, 0x0C)`, offset / 4 = slot); a grep for `VFUNC` alone misses them.
+
 ## MSVC6 ABI (`main\src\msvc6.h`, `s4.h`)
 - Compiled with `zig clang --target=i686-pc-windows-msvc -fexceptions -fcxx-exceptions -fno-rtti`, linked with zig's
   MinGW tools; `runtime.cpp` supplies `new`/`delete` (the game's), `_purecall` and `__chkstk`. No standard headers
