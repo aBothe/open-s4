@@ -7,7 +7,7 @@
 namespace GameRunFlags {
 
 /* 0x007B8B64: set to 1 when the game state starts the run (CStateGame_InitGameRun) and cleared by the game run (CGameRun.cpp) */
-inline uint8_t &Byte7B8B64() { return GAME_VAR(uint8_t, 0x007B8B64u); }
+inline uint8_t &Byte7B8B64() { static uint8_t value{}; return value; } /* 0x7B8B64 */
 
 } /* namespace GameRunFlags */
 

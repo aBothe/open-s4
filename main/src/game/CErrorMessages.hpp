@@ -10,7 +10,7 @@
 class CErrorMessages {
 public:
     /* the dword at 0x7B8B44: counts the message names that the table does not know (the name is a guess from the use) */
-    static uint32_t &Failures() { return GAME_VAR(uint32_t, 0x007B8B44u); }
+    static uint32_t &Failures() { static uint32_t value{}; return value; } /* 0x7B8B44 */
     struct Entry {
         const char *text; /* +0x00 */
         const void *aux;  /* +0x04 */
@@ -33,7 +33,7 @@ public:
     static uint32_t CC_FASTCALL ReadCode(const uint32_t *code);
 
     static inline const uint32_t kVtable = 0x005DC0E8u;   /* CErrorMessages' vtable, stored at +0x00 */
-    static inline const uint32_t kInstance = 0x007B8B3Cu; /* the global object the store at 0x4E3B20 writes (its owner is not named) */
+    static void *Instance() { static const void *vtablePointer = nullptr; return &vtablePointer; } /* 0x007B8B3C: the global object the store at 0x4E3B20 writes (its owner is not named) */
 
     /* 0x4E3B20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();

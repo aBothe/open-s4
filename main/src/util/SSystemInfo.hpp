@@ -8,32 +8,33 @@
 #define S4R_UTIL_SSYSTEMINFO_HPP
 
 #include "msvc6.h"
+#include "util/SystemInformationBlock.hpp"
 
 namespace util {
 
 struct SSystemInfo {
     /* the block itself (0x17 dwords): CheckSystem clears it before the checks */
-    static void *Block() { return reinterpret_cast<void *>(0x007B8AD8u); }
+    static SystemInformationBlock &Block() { static SystemInformationBlock block{}; return block; } /* 0x7B8AD8 */
 
-    static int &OsType() { return GAME_VAR(int, 0x007B8AD8u); }                  /* index into OsNames() */
+    static int &OsType() { return Block().osType; }                  /* index into OsNames() */
     static constexpr int kOsWindowsNt4 = 10;
-    static char &HasMMX() { return GAME_VAR(char, 0x007B8AFCu); }                /* 1 when CPUID(1) edx bit 23 (MMX) is set */
-    static char &HasWinsock2() { return GAME_VAR(char, 0x007B8B30u); }           /* set by CheckSystem from the Winsock loader */
+    static char &HasMMX() { return Block().hasMMX; }                /* 1 when CPUID(1) edx bit 23 (MMX) is set */
+    static char &HasWinsock2() { return Block().hasWinsock2; }           /* set by CheckSystem from the Winsock loader */
 
-    static DWORD &PlatformId() { return GAME_VAR(DWORD, 0x007B8ADCu); }          /* dwPlatformId of GetVersionEx */
-    static DWORD &Major() { return GAME_VAR(DWORD, 0x007B8AE0u); }               /* dwMajorVersion */
-    static DWORD &Minor() { return GAME_VAR(DWORD, 0x007B8AE4u); }               /* dwMinorVersion */
-    static msvc6::MsvcString &Csd() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B8AE8u); } /* std::string: szCSDVersion ("Service Pack n") */
+    static DWORD &PlatformId() { return Block().platformId; }          /* dwPlatformId of GetVersionEx */
+    static DWORD &Major() { return Block().major; }               /* dwMajorVersion */
+    static DWORD &Minor() { return Block().minor; }               /* dwMinorVersion */
+    static msvc6::MsvcString &Csd() { return Block().csd; } /* std::string: szCSDVersion ("Service Pack n") */
 
-    static DWORD &NumCPUs() { return GAME_VAR(DWORD, 0x007B8B00u); }            /* dwNumberOfProcessors */
-    static DWORD &CpuSpeed() { return GAME_VAR(DWORD, 0x007B8B04u); }           /* 4th result of the speed measurement (S4R_CpuSpeed (0x4E30E0)) */
-    static DWORD &TotalPhys() { return GAME_VAR(DWORD, 0x007B8B08u); }          /* MEMORYSTATUS.dwTotalPhys */
-    static DWORD &TotalPage() { return GAME_VAR(DWORD, 0x007B8B0Cu); }          /* MEMORYSTATUS.dwTotalPageFile (traced as "virtual") */
-    static DWORD &FreePhys() { return GAME_VAR(DWORD, 0x007B8B10u); }           /* MEMORYSTATUS.dwAvailPhys */
-    static DWORD &FreePage() { return GAME_VAR(DWORD, 0x007B8B14u); }           /* MEMORYSTATUS.dwAvailPageFile (traced as "virtual") */
+    static DWORD &NumCPUs() { return Block().numberOfProcessors; }            /* dwNumberOfProcessors */
+    static DWORD &CpuSpeed() { return Block().cpuSpeed; }           /* 4th result of the speed measurement (S4R_CpuSpeed (0x4E30E0)) */
+    static DWORD &TotalPhys() { return Block().totalPhysical; }          /* MEMORYSTATUS.dwTotalPhys */
+    static DWORD &TotalPage() { return Block().totalPage; }          /* MEMORYSTATUS.dwTotalPageFile (traced as "virtual") */
+    static DWORD &FreePhys() { return Block().freePhysical; }           /* MEMORYSTATUS.dwAvailPhys */
+    static DWORD &FreePage() { return Block().freePage; }           /* MEMORYSTATUS.dwAvailPageFile (traced as "virtual") */
 
     /* std::string names of the OS types, 16 bytes each */
-    static msvc6::MsvcString *OsNames() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8A28u); }
+    static msvc6::MsvcString *OsNames() { alignas(4) static uint8_t names[11 * sizeof(msvc6::MsvcString)]{}; return reinterpret_cast<msvc6::MsvcString *>(names); }
 
     static constexpr int kNumOsNames = 11;
     /* 0x4E2720 (cdecl, no arguments; ret 0): the static initializer of OsNames() (SSystemInfo_OsNames.cpp) */

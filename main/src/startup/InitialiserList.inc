@@ -1865,7 +1865,7 @@ static void RunStaticInitialisers()
     S4R_CClipboard_SetVtableOnly();
     startup::ConstructImported<0x007B8A23u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x007B8A22u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_StaticStringsAt7B8AD8_Construct, 0x007B8AD8u);
+    startup::CallThis(S4R_StaticStringsAt7B8AD8_Construct, reinterpret_cast<uintptr_t>(&util::SSystemInfo::Block()));
     msvc6::AtExit(S4R_SSystemInfo_ReleaseStrings);
     S4R_SSystemInfo_ConstructOsNames();
     msvc6::AtExit(Destroy_004E2A40);

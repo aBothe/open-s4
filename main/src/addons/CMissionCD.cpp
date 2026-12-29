@@ -28,7 +28,6 @@ static const char *const FILES_MISSIONCD[] = {
 IExtraCD *CMissionCD::Create()
 {
     current = new CMissionCD;
-    GAME_VAR(IExtraCD *, 0x007B8B4Cu) = current;
     return current;
 }
 

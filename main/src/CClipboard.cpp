@@ -166,7 +166,7 @@ int32_t CC_THISCALL S4R_CClipboard_GetText(CClipboard *self, msvc6::MsvcString *
 /* 0x4E2590 (see the header): one store of the vptr at the global object, nothing else (no return value) */
 void CClipboard::SetVtableOnly()
 {
-    StoreVtable(reinterpret_cast<void *>(kInstance), reinterpret_cast<const void *>(kVtable));
+    StoreVtable(Instance(), reinterpret_cast<const void *>(kVtable));
 }
 
 void CC_CDECL S4R_CClipboard_SetVtableOnly()

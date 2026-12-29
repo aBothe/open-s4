@@ -68,9 +68,9 @@ public:
     static uint32_t ReadCmosSeconds();
 
     /* the CPU globals the start-up fills (SystemInfo.cpp reads them, CpuProbe.cpp writes the stepping, model and family) */
-    static unsigned long &NotIntel() { return GAME_VAR(unsigned long, 0x007B8B34u); } /* DWORD: set when the vendor is not "GenuineIntel" */
-    static uint8_t &Stepping() { return GAME_VAR(uint8_t, 0x007B8B38u); }            /* CPUID(1) stepping (low 4 bits) */
-    static uint8_t &Model() { return GAME_VAR(uint8_t, 0x007B8B39u); }               /* CPUID(1) model */
+    static unsigned long &NotIntel() { static unsigned long value{}; return value; } /* 0x7B8B34: DWORD: set when the vendor is not "GenuineIntel" */
+    static uint8_t &Stepping() { static uint8_t value{}; return value; } /* 0x7B8B38: CPUID(1) stepping (low 4 bits) */
+    static uint8_t &Model() { static uint8_t value{}; return value; } /* 0x7B8B39: CPUID(1) model */
     static uint16_t &Family() { return GAME_VAR(uint16_t, 0x0065403Au); }            /* CPUID(1) family */
     static char *Vendor() { return reinterpret_cast<char *>(0x0065401Cu); }          /* 12 bytes: CPUID(0) ebx, edx, ecx */
 };

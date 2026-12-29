@@ -267,7 +267,7 @@ void CC_CDECL S4R_FreeCommandLine()
 /* 0x4e2a70 - fill the system information block (util::SSystemInfo::Block()) and refuse to run on unsupported systems */
 bool CC_CDECL S4R_CheckSystem(bool traceInfo)
 {
-    memset(util::SSystemInfo::Block(), 0, 0x17 * sizeof(int));
+    memset(&util::SSystemInfo::Block(), 0, sizeof(util::SystemInformationBlock));
 
     if (!S4R_CheckOS())
         S4R_Trace("DebugInfo.cpp: Error calling CheckOS(); LastError: %d", GetLastError());

@@ -29,7 +29,7 @@ uint32_t CC_FASTCALL S4R_CErrorMessages_ReadCode(const uint32_t *code)
 /* 0x4E3B20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void CErrorMessages::SetVtableOnly()
 {
-    StoreVtable(reinterpret_cast<void *>(kInstance), reinterpret_cast<const void *>(kVtable));
+    StoreVtable(Instance(), reinterpret_cast<const void *>(kVtable));
 }
 
 void CC_CDECL S4R_CErrorMessages_SetVtableOnly()

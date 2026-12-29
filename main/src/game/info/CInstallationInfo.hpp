@@ -25,7 +25,7 @@ public:
     const void *vtable;   /* +0x00: VTBL_CInstallationInfo (the constructor stores it); the object has no other data */
 
     /* The one object, at its fixed address (0x7B89EC). */
-    static CInstallationInfo &Instance() { return *reinterpret_cast<CInstallationInfo *>(0x007B89ECu); }
+    static CInstallationInfo &Instance() { alignas(4) static uint8_t storage[4]{}; return reinterpret_cast<CInstallationInfo &>(storage); }
 
     /* 0x4E1990 (thiscall, ret 0): the constructor; stores the vtable. */
     void Construct();

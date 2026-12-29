@@ -39,7 +39,6 @@ static const char *const FILES_ADDON[] = {
 IExtraCD *CAddOn::Create()
 {
     current = new CAddOn;
-    GAME_VAR(IExtraCD *, 0x007B8B50u) = current;
     return current;
 }
 

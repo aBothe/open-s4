@@ -1,6 +1,7 @@
 /* startup/CustomInitialisers_1.cpp - the static initializers and atexit destructors of S4_Main.exe that the generator cannot
    write (InitialiserList.inc declares them), first part; see CustomInitialisers_2.cpp. */
 
+#include "util/SSystemInfo.hpp"
 #include "game/LobbyScreenState.hpp"
 #include "game/CPlayerManager.hpp"
 #include "startup/StaticInitialisers.hpp"
@@ -101,15 +102,17 @@ void CC_CDECL Destroy_004D18C0()
 /* 0x004E2A40 (cdecl, no arguments; ret 0): once per run, 11 std::string elements of 16 bytes at 0x7B8A28 are destroyed */
 void CC_CDECL Destroy_004E2A40()
 {
-    if (!startup::FirstDestruction(0x007B8A20u, 0x01))
+    static uint8_t destroyed = 0; /* 0x7B8A20 */
+    if (!startup::FirstDestruction(reinterpret_cast<uintptr_t>(&destroyed), 0x01))
         return;
-    startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B8A28u, 16, 11, msvcp_string_dtor);
+    startup::CallStandard(S4R_EhVectorDestructorIterator, reinterpret_cast<uintptr_t>(util::SSystemInfo::OsNames()), 16, 11, msvcp_string_dtor);
 }
 
 /* 0x004E8040 (cdecl, no arguments; ret 0): once per run, 9 std::wstring elements of 16 bytes at 0x7B8BA8 are destroyed */
 void CC_CDECL Destroy_004E8040()
 {
-    if (!startup::FirstDestruction(0x007B8B73u, 0x40))
+    static uint8_t destroyed = 0; /* bit 0x40 of 0x7B8B73 */
+    if (!startup::FirstDestruction(reinterpret_cast<uintptr_t>(&destroyed), 0x40))
         return;
     startup::CallStandard(S4R_EhVectorDestructorIterator, 0x007B8BA8u, 16, 9, msvcp_wstring_dtor);
 }

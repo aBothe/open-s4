@@ -13,7 +13,8 @@ namespace {
 /* the guard byte at 0x7B8A21: bit 0x01 is set once the strings are released */
 uint8_t &ReleaseGuardByte()
 {
-    return GAME_VAR(uint8_t, 0x007B8A21u);
+    static uint8_t guard = 0; /* 0x7B8A21 */
+    return guard;
 }
 
 } /* namespace */
@@ -27,7 +28,7 @@ void SSystemInfo::ReleaseStrings()
     guard = static_cast<uint8_t>(guard | 0x01);
 
     /* block +0x44: the string at 0x7B8B1C (its use is not known; the original releases it first) */
-    reinterpret_cast<msvc6::MsvcString *>(0x007B8B1Cu)->ReleaseShared();
+    Block().unknownString.ReleaseShared();
     Csd().ReleaseShared();
 }
 

@@ -413,6 +413,7 @@ MOVED[0x795870] = "reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentC
 MOVED[0x795898] = "reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentGoodsViking())"
 MOVED[0x7958D0] = "reinterpret_cast<uintptr_t>(&config::PresentConfigs::PresentGoodsRoman())"
 MOVED[0x7958F8] = "reinterpret_cast<uintptr_t>(&config::SpellConfigs::SpellCostsMaya())"
+MOVED[0x7B8AD8] = "reinterpret_cast<uintptr_t>(&util::SSystemInfo::Block())"
 for old, new in MOVED.items():
     calls = [statement.replace("0x%08Xu" % old, new) for statement in calls]
     functions = [function.replace("0x%08Xu" % old, new) for function in functions]

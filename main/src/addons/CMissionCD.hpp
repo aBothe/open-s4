@@ -12,9 +12,8 @@ namespace addons {
 class CMissionCD : public CExtraCD {   /* Extra1: Mission CD */
 public:
     /* the object of this add-on, null before it is made */
-    static IExtraCD *Current() { return current != nullptr ? current : GAME_VAR(IExtraCD *, 0x007B8B4Cu); }
-    /* makes the object. Its pointer is also stored at 0x7B8B4C, where the original stored it: functions of the exe that are
-       not rebuilt (0x53DDA0) read it there. */
+    static IExtraCD *Current() { return current; }
+    /* makes the object */
     static IExtraCD *Create();
     void ShowStartScreen(int a, int b) override; /* 0x4e4480 */
     bool Detect() override;                      /* 0x4e4430 */
