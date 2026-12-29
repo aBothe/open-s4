@@ -4,6 +4,7 @@
  *        2 (0x0048F2D0), 4 (0x0048F640) and 6 (0x0048EE30).
  */
 
+#include "game/RingStepTable.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -214,7 +215,7 @@ int32_t CC_STDCALL S4R_CDarkTribe_SearchNearestId(uint32_t id)
    access violation, kept. */
 uint32_t CDarkTribe::SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *foundX, int32_t *foundY)
 {
-    const uint16_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * kind);
+    const uint16_t count = *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + 4u * kind);
     const int32_t width = game::map::Landscape::Get().Size();
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const uint16_t *objectWords = game::map::Landscape::Get().ObjectStore();

@@ -9,6 +9,7 @@
    Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
    and the callee 0x42A660 (called by its address).
    Also rebuilt: 0x42EFF0 (CurseEnemies) and 0x42F360 (SpawnCurseSparks). */
+#include "game/RingStepTable.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -279,8 +280,8 @@ CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTem
    (two signed bytes per entry of 4), the range of entry indices from the two words at 0x66E5BC + tableIdx * 4. */
 void game::roles::buildings::CDarkTempleRole::SpawnCurseSparks(int32_t count, int32_t x, int32_t y, uint32_t tableIdx)
 {
-    const uint32_t first = reinterpret_cast<const uint16_t *>(0x0066E5BCu)[tableIdx * 2];
-    const uint32_t range = reinterpret_cast<const uint16_t *>(0x0066E5BCu)[tableIdx * 2 + 1] - first;
+    const uint32_t first = reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x04u))[tableIdx * 2];
+    const uint32_t range = reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x04u))[tableIdx * 2 + 1] - first;
     int32_t n = count * 3;
     if (n > 0x28)
         n = 0x28;
@@ -322,7 +323,7 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
 
     const uint32_t mask = game::ai::AIMaskTables::SearchMasks()[player];
     int32_t size = game::map::Landscape::Get().Size();
-    const int32_t last = reinterpret_cast<const uint16_t *>(0x0066E5BCu)[tableIdx * 2 + 1];
+    const int32_t last = reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x04u))[tableIdx * 2 + 1];
     int32_t i = 0;
     int32_t examined = 0;
     int32_t hits = 0;

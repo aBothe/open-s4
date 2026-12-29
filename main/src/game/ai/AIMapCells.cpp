@@ -11,6 +11,7 @@
  * AIMapCells.cpp - the readers listed in AIMapCells.hpp. Each one reads a table of the map and returns a word, a bit or a
  * flag. The original code is a leaf with no calls (checked from the disassembly).
  */
+#include "game/RingStepTable.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -52,7 +53,6 @@ inline uint32_t TableBWord(game::map::CellIndex cell)
 /* the ring tables of 0x508D50 and 0x509370: the offset count of ring r is a word at 0x66E5BE + 4 * r; the offsets are signed byte
    pairs at 0x66E6EC + 4 * i (dx) and 0x66E6ED + 4 * i (dy). The GAME_VAR reads of the ring code use the accessors of AIMapCells.hpp;
    the pointer-cast reads below keep these constants. */
-const uint32_t kRingCountTable = 0x0066E5BEu;
 const uint32_t kRingOffsetTable = 0x0066E6ECu;
 
 /* the map width in cells, read at 0x6829A8 */
@@ -556,7 +556,7 @@ int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius4_51D120(int32_t x, int32
  * position (y << 16 | x), otherwise -1. */
 int32_t CC_CDECL S4R_AIMapCell_NearestKind_508D50(int32_t kind, int32_t x0, int32_t y0, uint32_t ring)
 {
-    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(game::ai::kRingCountTable + ring * 4));
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + ring * 4));
     const uint32_t width = game::ai::MapWidthCells();
     const int8_t *offsets = reinterpret_cast<const int8_t *>(game::ai::kRingOffsetTable);
     for (int32_t i = 0; i <= count; ++i) {
@@ -584,7 +584,7 @@ bool RingFindsRecordLow(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range
         return false;
     const int32_t x0 = static_cast<int32_t>(*x);
     const int32_t y0 = static_cast<int32_t>(*y);
-    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(kRingCountTable + range * 4));
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + range * 4));
     const uint32_t width = MapWidthCells();
     const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);
     for (int32_t i = 0; i <= count; ++i) {
@@ -605,7 +605,7 @@ bool RingFindsRecordLow(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range
  * one of RingFreeOfFlag4. */
 bool RingNoForeignOwnerOnHighKind(int32_t x, int32_t y, uint32_t ring, uint32_t player)
 {
-    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(kRingCountTable + ring * 4));
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + ring * 4));
     const uint32_t width = MapWidthCells();
     const uint16_t *words = game::map::CTiling::TileIdGrid(0); /* the tile word per cell */
     const uint8_t *cells = game::map::Landscape::Get().Bytes();
@@ -628,7 +628,7 @@ bool RingNoForeignOwnerOnHighKind(int32_t x, int32_t y, uint32_t ring, uint32_t 
  * width, unsigned) has flag bit 2 (0x04 of the flag byte table at 0x681CF0); true when no such cell exists. */
 bool RingFreeOfFlag4(int32_t x, int32_t y, uint32_t ring)
 {
-    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(kRingCountTable + ring * 4));
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + ring * 4));
     const uint32_t width = MapWidthCells();
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);
@@ -647,7 +647,7 @@ bool RingFreeOfFlag4(int32_t x, int32_t y, uint32_t ring)
  * with the test inverted: false when an on-map cell of the ring has flag bit 2 clear; true when every on-map cell has it set. */
 bool RingAllFlag4(int32_t x, int32_t y, uint32_t ring)
 {
-    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(kRingCountTable + ring * 4));
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + ring * 4));
     const uint32_t width = MapWidthCells();
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);

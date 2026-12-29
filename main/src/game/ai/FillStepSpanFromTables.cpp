@@ -3,6 +3,7 @@
  * is read as 0x4A (an unsigned compare); out[3] = the word of the table 0x66E5BC at index a2 (no clamp). The table words are
  * loaded with the high half of the dword cleared. The table 0x66E5BE is CellOffsetTable::LastStepOfRing; 0x66E5BC is not named
  * there and is read by its address. */
+#include "game/RingStepTable.hpp"
 #include "s4.h"
 #include "game/ai/FillStepSpanFromTables.hpp"
 
@@ -10,8 +11,6 @@ namespace game::ai {
 
 namespace {
 
-const uintptr_t kLastStepTableAddress = 0x0066E5BEu;
-const uintptr_t kSecondTableAddress = 0x0066E5BCu;
 constexpr uint32_t kLastStepClampLimit = 0x4Bu;
 constexpr uint32_t kLastStepClampValue = 0x4Au;
 
@@ -29,8 +28,8 @@ uint32_t *CC_THISCALL S4R_FillStepSpanFromTables_505590(uint32_t *out, uint32_t 
     out[0] = first;
     out[1] = second;
     const uint32_t clampedRadius = radius < kLastStepClampLimit ? radius : kLastStepClampValue;
-    out[2] = StrideWordAt(kLastStepTableAddress, clampedRadius);
-    out[3] = StrideWordAt(kSecondTableAddress, secondIndex);
+    out[2] = StrideWordAt(::game::RingStepTable::Bytes(0x06u), clampedRadius);
+    out[3] = StrideWordAt(::game::RingStepTable::Bytes(0x04u), secondIndex);
     return out;
 }
 

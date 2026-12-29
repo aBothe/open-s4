@@ -5,6 +5,7 @@
  * The ship step 0x467600 is called at its original address (not rebuilt yet). The state word at +0x14 is read after
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
+#include "game/RingStepTable.hpp"
 #include "game/map/LandscapeState.hpp"
 #include "msvc6_stream.h"
 #include "UnwindGuard.hpp"
@@ -205,7 +206,7 @@ namespace {
 
 /* the neighbour table of the ferry's footprint: an entry of 4 bytes per index at 0x66E5BE (the count word), and the offset
    pairs 4 bytes apart from 0x66E6EC (x) and 0x66E6ED (y) (the index k of the pair; see the header) */
-const uint16_t &NeighbourCountAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index); }
+const uint16_t &NeighbourCountAt(uint32_t index) { return *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + 4u * index); }
 const uint8_t &NeighbourOffsetXAt(uint32_t k) { return *reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * k); }
 const uint8_t &NeighbourOffsetYAt(uint32_t k) { return *reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * k); }
 

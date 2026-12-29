@@ -24,7 +24,7 @@ struct SettlerTables {
     uint32_t scaledPercents[3];           /* 0x731D70 */
     uint32_t raceDamageScale[5];          /* 0x731D7C */
 
-    static SettlerTables &Instance() { alignas(4) static uint8_t storage[0x3CDC]; return *reinterpret_cast<SettlerTables *>(storage); }
+    static SettlerTables &Instance() { return *reinterpret_cast<SettlerTables *>(SettlerTablesStorage()); }
 };
 
 static_assert(sizeof(SettlerTables) == 0x3CDC, "the settler tables are 0x72E0B4..0x731D90");

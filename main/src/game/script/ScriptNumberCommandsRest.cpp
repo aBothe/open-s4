@@ -11,6 +11,7 @@
  *   (0x68CF60) and the statistic (0x795938).
  */
 
+#include "game/RingStepTable.hpp"
 #include "game/PlayerTeams.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
@@ -112,7 +113,7 @@ uint16_t ObjectKind(const uint8_t *object)
 /* the count of the spiral ring table (0x66E5BE, a word at 4 * ring) */
 uint16_t SpiralCount(int ring)
 {
-    return *reinterpret_cast<const uint16_t *>(uintptr_t(0x0066E5BEu) + 4u * static_cast<uint32_t>(ring));
+    return *reinterpret_cast<const uint16_t *>(uintptr_t(::game::RingStepTable::Bytes(0x06u)) + 4u * static_cast<uint32_t>(ring));
 }
 
 /* the signed dx of spiral entry i (the byte before the dy byte) */

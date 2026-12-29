@@ -1,6 +1,7 @@
 #ifndef GAME_OBJECTS_RINGSCAN_HPP
 #define GAME_OBJECTS_RINGSCAN_HPP
 
+#include "game/RingStepTable.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "msvc6.h"
@@ -27,7 +28,7 @@ namespace simulation {
 template <class Mixin>
 uint8_t ScanRingForTarget(void *self, Mixin &mixin, uint32_t x, int32_t y)
 {
-    const uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5C6u);
+    const uint32_t count = *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x0Eu));
     const int8_t *ring = game::movement::WalkTables::Spiral();
     uint32_t i = 0;
     do {

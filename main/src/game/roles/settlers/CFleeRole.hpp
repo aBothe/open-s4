@@ -8,6 +8,7 @@
 #ifndef S4R_CFLEEROLE_HPP
 #define S4R_CFLEEROLE_HPP
 
+#include "game/RingStepTable.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
@@ -23,7 +24,7 @@ namespace settlers {
 class CFleeRole : public ISettlerRole {
 public:
     static uint32_t &GlobalSlot0Value() { return GAME_VAR(uint32_t, 0x00629730u); } /* the role type id of slot 0 (the global of Slot0Value) */
-    static uint16_t &SectorSearchLimit() { return GAME_VAR(uint16_t, 0x0066E686u); } /* the limit of the sector loop in FindCellNearSector (guess) */
+    static uint16_t &SectorSearchLimit() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0xCEu)); } /* the limit of the sector loop in FindCellNearSector (guess) */
     /* 0x449C20 (fastcall: this in ecx; ret 0; returns this): the base constructor (ISettlerRole::Construct, 0x4586C0), then the
        vtable 0x5C7000 at +0x00 */
     CFleeRole *Construct();

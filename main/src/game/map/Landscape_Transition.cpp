@@ -1,6 +1,7 @@
 /* game/map/Landscape_Transition.cpp - Landscape::TransitionStep (original 0x4A5080): the jump tables of the original, one
    per transition, written as switches. Landscape::SpreadTransition (original 0x4A4EF0) spreads a transition over the cells
    around a position and calls the building site, the deco pool and the goal finder. */
+#include "game/RingStepTable.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/map/Landscape.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -15,7 +16,6 @@ namespace {
 using engine::CellKind;
 
 /* the addresses of the spread (S4_Main.exe image) */
-const uint32_t kScanLastIndexAddress = 0x0066E5CAu;      /* word: the last index of the scan offsets, inclusive */
 const uint32_t kScanOffsetsAddress = 0x0066E6ECu;        /* 4 bytes per index: signed dx at +0, dy at +1 */
 const uint32_t kNeighbourOffsetsAddress = 0x005F7F68u;   /* six int32 pairs (dx, dy), 8 bytes each */
 const uint32_t kSpreadValueTableAddress = 0x00650144u;   /* int32 per level + 5 * transition: the value of SetCellKindAndTile */
@@ -69,7 +69,7 @@ int32_t Landscape::SpreadTransition(int32_t x, int32_t y, int32_t level, int32_t
     const uint32_t width = static_cast<uint32_t>(landscape.Size());
     bool foundStepFour = false;                          /* a neighbour in the map had TransitionStep 4 */
     if (level == kScanLevel) {
-        const int32_t lastIndex = *reinterpret_cast<const uint16_t *>(kScanLastIndexAddress);
+        const int32_t lastIndex = *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x12u));
         for (int32_t index = 0; index <= lastIndex; ++index) {
             const int32_t offsetX = *reinterpret_cast<const int8_t *>(kScanOffsetsAddress + 4u * static_cast<uint32_t>(index));
             const int32_t offsetY = *reinterpret_cast<const int8_t *>(kScanOffsetsAddress + 4u * static_cast<uint32_t>(index) + 1u);

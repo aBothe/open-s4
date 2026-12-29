@@ -24,6 +24,7 @@
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition, MapCellRecordLow, MapCellRecordNibble,
  * MapCellIsRock.
  */
+#include "game/RingStepTable.hpp"
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/map/MapPosition.hpp"
@@ -45,8 +46,6 @@ namespace {
 using GeoRecord = CAIAgentGeologists::GeoRecord;
 
 /* the two 16-bit tables FillRecord reads (stride 4); the end index is clamped to kRecordEndClamp when it is kRecordEndLimit or more */
-const uint32_t kRecordStartTable = 0x0066E5BCu;
-const uint32_t kRecordEndTable = 0x0066E5BEu;
 constexpr uint32_t kRecordEndLimit = 0x4B;
 constexpr uint32_t kRecordEndClamp = 0x4A;
 /* the walk tables of NextCell: signed bytes with stride 4 (the x step at kCellDxTable, the y step at kCellDyTable) */
@@ -97,8 +96,8 @@ void CAIAgentGeologists::FillRecord(GeoRecord *rec, uint32_t position, uint32_t 
     rec->y = static_cast<uint32_t>(static_cast<int32_t>(position) >> 16);
     if (endIndex >= kRecordEndLimit)
         endIndex = kRecordEndClamp;
-    rec->endIndex = *reinterpret_cast<const uint16_t *>(kRecordEndTable + endIndex * 4);
-    rec->startIndex = *reinterpret_cast<const uint16_t *>(kRecordStartTable + startIndex * 4);
+    rec->endIndex = *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + endIndex * 4);
+    rec->startIndex = *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x04u) + startIndex * 4);
 }
 
 /* 0x505810 (ret 8): slot 1, the tick. Returns 0x80 when the candidate list is empty, else 0. */

@@ -15,6 +15,7 @@
  *   when notifyAi is 1 the AI manager (0x65F01C) gets CallEvent(0x19, player, id, 1) (virtual slot 11).
  */
 
+#include "game/RingStepTable.hpp"
 #include "s4.h"
 #include "msvc6_runtime.hpp"
 #include "game/CPlayerManager.hpp"
@@ -209,7 +210,7 @@ void CC_CDECL S4R_LuaKillVehicles(void)
         return;
     }
 
-    game::map::NeighbourWalk walk = {0, x, y, static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * static_cast<uint32_t>(radius)))};
+    game::map::NeighbourWalk walk = {0, x, y, static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + 4u * static_cast<uint32_t>(radius)))};
     int32_t cellX = 0;
     int32_t cellY = 0;
     while (walk.Step(&cellX, &cellY)) {

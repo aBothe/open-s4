@@ -34,6 +34,7 @@
  */
 
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
+#include "game/RingStepTable.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/buildings/CManakopterHallRole.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -293,7 +294,7 @@ uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
 
     int32_t x0 = *xp;
     int32_t y0 = *yp;
-    uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4 * kind);
+    uint32_t count = *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + 4 * kind);
     uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     uint32_t found = 0;
 

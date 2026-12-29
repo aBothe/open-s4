@@ -9,13 +9,13 @@
  *         result = 0x424750(this, x, y, player, kindCode, 0); if flag: 0x426C20(this, result, 0); return result.
  *   return 0.
  * unusedArg5 is never read. The callees are called at their addresses with the original conventions. */
+#include "game/RingStepTable.hpp"
 #include "s4.h"
 #include "game/NearbySiteSearch.hpp"
 #include "game/map/Landscape.hpp"
 
 namespace {
 
-const uintptr_t kCountTableAddress = 0x0066E5BEu;  /* uint16 per index, index stride 4 */
 const uintptr_t kOffsetTableAddress = 0x0066E6ECu; /* int8 x at +0, int8 y at +1, entry stride 4 */
 
 const uintptr_t kFlagCallee = 0x004262E0u;         /* cdecl (index): 1 for two building-kind codes, else 0 */
@@ -45,7 +45,7 @@ int32_t CC_THISCALL S4R_SearchNearbySites_424940(game::buildings::CBuildingLists
     const bool flag = reinterpret_cast<NearbyFlagFn>(kFlagCallee)(kindCode) != 0;
     const int32_t delta = flag ? 2 : 0;
 
-    const uint32_t count = *reinterpret_cast<const uint16_t *>(kCountTableAddress + 4u * static_cast<uint32_t>(index));
+    const uint32_t count = *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + 4u * static_cast<uint32_t>(index));
     for (uint32_t i = 0; i < count; ++i) {
         const uintptr_t entry = kOffsetTableAddress + 4u * static_cast<uintptr_t>(i);
         const int32_t x = static_cast<int32_t>(*reinterpret_cast<const int8_t *>(entry)) + centerX;

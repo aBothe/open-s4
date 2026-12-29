@@ -516,8 +516,9 @@ bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n
             int32_t i = 0;
             for (; i < len; ++i) {
                 const uint32_t idx = static_cast<uint32_t>(cursorStart + i);
-                const int32_t dx = game::movement::WalkTables::Spiral()[4u * idx];
-                const int32_t dy = game::CellOffsetTable::Steps()[4u * idx];
+                const int8_t *const step = game::CellOffsetTable::Steps() + 4u * idx;
+                const int32_t dx = step[-1];
+                const int32_t dy = step[0];
                 const int32_t cx = x + dx;
                 const int32_t cy = y + dy;
 

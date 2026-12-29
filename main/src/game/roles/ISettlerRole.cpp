@@ -21,6 +21,7 @@
  */
 
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40, 0x4504B0 */
+#include "game/RingStepTable.hpp"
 #include "game/objects/SelectionMark.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/map/TileRecord.hpp"
@@ -356,8 +357,8 @@ bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int in
     const int startX = (uint16_t)at.X();
     const int startY = at.Y();
     const int width = game::map::Landscape::Get().Size();
-    const int low = *(const uint16_t *)(0x0066E5B8u + index * 4);
-    const int high = *(const uint16_t *)(0x0066E5BEu + index * 4);
+    const int low = *(const uint16_t *)(::game::RingStepTable::Bytes(0x00u) + index * 4);
+    const int high = *(const uint16_t *)(::game::RingStepTable::Bytes(0x06u) + index * 4);
     for (int n = high; n >= low; --n)
     {
         const int dx = *(const int8_t *)(0x0066E6ECu + n * 4);

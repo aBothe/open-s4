@@ -7,6 +7,7 @@
  * the goods to a pile of that kind with room; the second part, for the cursors from 0x66E6ED on, at cursor (dy) and cursor - 1
  * (dx) creates a new pile on a free cell. The walk stops when the count is used up or the spiral ends.
  */
+#include "game/RingStepTable.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -23,7 +24,6 @@ namespace {
 
 /* the spiral table: the cursor runs from kSpiralStart to kSpiralEnd in steps of 4 (the table is read at cursor + 0xC8 and
    cursor + 0xC7 in the first part and at cursor and cursor - 1 in the second) */
-const uintptr_t kSpiralStart = 0x0066E625u;
 const uintptr_t kSpiralEnd   = 0x00678261u;
 /* the second part runs for the cursors from here on */
 const uintptr_t kSecondPartStart = 0x0066E6EDu;
@@ -56,7 +56,7 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
         return;
     const int width = game::map::Landscape::Get().Size();
     int remaining = count;
-    uintptr_t cursor = kSpiralStart;
+    uintptr_t cursor = ::game::RingStepTable::Bytes(0x6Du);
     do {
         /* first part: a pile of the value in the cell with room (the pile's slot 15 gives its value, the role type 3) */
         int ty = y + SpiralByte(cursor + 0xC8);

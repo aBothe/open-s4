@@ -32,6 +32,7 @@
  * The refresh 0x506010 is rebuilt as CAIAgentPioneers::Refresh.
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition; Landscape::Size() (the width at 0x6829A8).
  */
+#include "game/RingStepTable.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/map/NeighbourWalk.hpp"
@@ -64,7 +65,7 @@ static_assert(sizeof(PioneerWalk) == 0x14, "PioneerWalk layout");
 /* the end index of the neighbour walk: the word at 0x66E5DE (zero-extended) */
 const uint16_t &NeighbourEndWord()
 {
-    return *reinterpret_cast<const uint16_t *>(0x0066E5DEu);
+    return *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x26u));
 }
 
 int32_t NeighbourEnd()

@@ -14,6 +14,7 @@
  *   functions' call sites and the deco save.
  */
 
+#include "game/RingStepTable.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -183,13 +184,12 @@ namespace {
 /* The ring tables of the game: the offset pairs at 0x66E6EC (dx at +4k, dy at +4k+1, signed bytes) and the 16-bit range words
    at 0x66E5BC (one per index, 4-byte stride). Both are read by 0x40E730, 0x40EB20 and 0x40ECA0 in the same way. */
 const uintptr_t kRingOffsets = 0x0066E6ECu;
-const uintptr_t kRangeWords = 0x0066E5BCu;
 /* the full ring of the pile walks: 100 entries (0x66E6EC up to 0x66E87C) */
 constexpr uint32_t kFullRingCount = 100;
 
 int32_t RingDx(uint32_t k) { return *reinterpret_cast<const int8_t *>(kRingOffsets + 4u * k); }
 int32_t RingDy(uint32_t k) { return *reinterpret_cast<const int8_t *>(kRingOffsets + 4u * k + 1u); }
-uint32_t RangeWord(uint32_t index) { return *reinterpret_cast<const uint16_t *>(kRangeWords + 4u * index); }
+uint32_t RangeWord(uint32_t index) { return *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x04u) + 4u * index); }
 
 /* the map width, the cell flag bytes, the word table of 0x6829A4 and the word table of 0x681E08 (all through Landscape) */
 int32_t MapWidth() { return game::map::Landscape::Get().Size(); }

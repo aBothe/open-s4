@@ -18,6 +18,7 @@
  *   The command pushes nothing when the walk completes; it pushes lua_pushnumber(0) only on the early exit above.
  */
 
+#include "game/RingStepTable.hpp"
 #include "s4.h"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
@@ -44,7 +45,7 @@ SLuaHolder *CurrentLuaHolder()
 /* the word table of the walk kinds (0x66E5BE, 4 bytes per kind; the word is the last step of the kind) */
 uint32_t WalkEndOfKind(uint32_t kind)
 {
-    return *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * kind);
+    return *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x06u) + 4u * kind);
 }
 
 /* virtual slot 6 of an object (the settler's AddHealthCapped, 0x4547B0): returns the value the slot returns (the health) */

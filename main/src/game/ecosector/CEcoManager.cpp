@@ -53,6 +53,7 @@
  * CEcoManager.cpp - the static members of CEcoManager (CEcoManager.hpp) and their thiscall hook thunks. Slots 71 and 72
  * (0x4FAE00, 0x4FAE20) forward to 0x4B9610 and 0x4B9660 and stay original.
  */
+#include "game/RingStepTable.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/map/CTilingState.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
@@ -107,10 +108,8 @@ using game::ecosector::CEcoManager;
 namespace {
 
 /* the word table of slot 74 (stride 4) and the byte table of slot 75 (stride 4, the second byte at +1) */
-const uint32_t kWordTable = 0x0066E5C0u;
 const uint32_t kByteTable = 0x0066E6ECu;
 /* the word slot 27 reads at 0x66E5BE + 4 * r: the last index of the neighbour pairs (the ring tables read it the same way) */
-const uint32_t kSlot27LastWords = 0x0066E5BEu;
 /* the dword table of slot 34 (stride 48) */
 /* the dword tables of slots 31 and 35 (stride 848) */
 inline uint32_t kLookupTable848Slot31() { return (::game::buildings::BuildingInfoAddress() + 0x1ECu); }
@@ -863,7 +862,7 @@ uint32_t CEcoManager::Slot27(const void *object, uint32_t value, uint32_t x, uin
     int32_t r = reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *, uint32_t)>(slot31)(vptr, object, value);
     if (r > 7)
         r = 7;
-    const int32_t last = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(kSlot27LastWords + 4u * static_cast<uint32_t>(r))));
+    const int32_t last = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(::game::RingStepTable::Bytes(0x06u) + 4u * static_cast<uint32_t>(r))));
     switch (value) {
     case 11:
         return CountNeighbourCells(x, y, last, 0x10, false);
@@ -2061,7 +2060,7 @@ int32_t CEcoManager::Field20OfGlobalObject()
 /* 0x4FAE50 (slot 74): the word at 0x66E5C0 + index * 4 (zero extended), minus one (dec eax); ret 4 */
 int32_t CEcoManager::WordTableMinusOne(uint32_t index)
 {
-    const uint16_t word = *reinterpret_cast<const uint16_t *>(kWordTable + index * 4);
+    const uint16_t word = *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x08u) + index * 4);
     return static_cast<int32_t>(word) - 1;
 }
 

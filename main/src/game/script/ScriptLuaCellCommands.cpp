@@ -21,6 +21,7 @@
  *   and CellProperty::SetRowTagByName (the rebuilt functions; the tag keeps its low byte).
  */
 
+#include "game/RingStepTable.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/CDarkTribe.hpp"
 #include "s4.h"
@@ -64,7 +65,6 @@ namespace {
 #define OBJECT_FLAGS_BYTE    0x20u
 
 /* the tables read by address (see the file comment) */
-static inline const uint32_t kRingCountWords = 0x0066E5BEu; /* 4-byte steps: the count of the ring (RingOffsetCount) */
 #define SPIRAL_RECORD_SIZE    0x350u
 #define SPIRAL_RADIUS_OFFSET  0x38u
 
@@ -289,7 +289,7 @@ void CC_CDECL S4R_LuaCommand_482350(void)
     const int start = (flag != 0) ? (clamped & 1) : clamped;
     const int rounds = (clamped - start + 2) >> 1;
     for (int round = 0; round < rounds; ++round) {
-        const uintptr_t base = kRingCountWords + 4u * (uintptr_t)(start + 2 * round);
+        const uintptr_t base = ::game::RingStepTable::Bytes(0x06u) + 4u * (uintptr_t)(start + 2 * round);
         const int lo2 = (int)WordAt(base - 2u);
         const int hi2 = (endIsCurrent != 0) ? (int)WordAt(base) : (int)WordAt(base + 2u) - 1;
         if (lo2 > hi2)

@@ -5,6 +5,7 @@
 #ifndef S4R_CFOGGING_HPP
 #define S4R_CFOGGING_HPP
 
+#include "game/RingStepTable.hpp"
 #include "game/PlayerTeams.hpp"
 #include "msvc6.h"
 #include "game/map/FogCell.hpp"
@@ -31,9 +32,9 @@ struct CFogging {
     /* the base dword of the heap block key (HeapBlockKeyOk, SetLifted); the name is a guess from those uses */
     static uint32_t &HeapBlockBase() { return reinterpret_cast<uint32_t &>(::game::PlayerTeams::State().setPlayerCount); }
     /* the count of the spread entries at 0x66E5D6 (Spread, ClearSectorLevels); the name is a guess */
-    static uint16_t &SpreadCount() { return GAME_VAR(uint16_t, 0x0066E5D6u); }
+    static uint16_t &SpreadCount() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x1Eu)); }
     /* the count of the sight ring at 0x66E5BE + 4 * ring (SightRing); the name is a guess */
-    static uint16_t &SightRingCount(uint32_t ring) { return GAME_VAR(uint16_t, 0x0066E5BEu + 4u * ring); }
+    static uint16_t &SightRingCount(uint32_t ring) { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x06u) + 4u * ring); }
 
     void     *vtable;        /* +0x00 */
     uint8_t   unknownFlag04; /* +0x04: cleared by Reset (meaning not known) */

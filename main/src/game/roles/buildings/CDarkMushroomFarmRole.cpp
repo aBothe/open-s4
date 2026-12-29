@@ -2,6 +2,7 @@
    destructor), 0x425A30 (its body), 0x4259E0 (slot 0), 0x4259F0 (slot 10), 0x4259A0 (slot 13), 0x4259B0 (slot 14),
    0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable), 0x42E120 (slot 5), 0x42DD70 (slot 6), and the slot 3 helper 0x42E330.
    Not rebuilt: see the header. */
+#include "game/RingStepTable.hpp"
 #include "game/CDarkTribe.hpp"
 #include "game/CGameClock.hpp"
 #include "game/CGameType.hpp"
@@ -514,7 +515,7 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SearchTargetCell(game::simul
         return false;
 
     const uint32_t limitRow = *reinterpret_cast<const uint32_t *>(entry + 0x1EC);
-    const int32_t limit = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0066E5BEu) + 4u * limitRow);
+    const int32_t limit = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(::game::RingStepTable::Bytes(0x06u)) + 4u * limitRow);
     const uint32_t bound = static_cast<uint32_t>(game::map::Landscape::Get().Size());
 
     const uint32_t packedPos = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point50);

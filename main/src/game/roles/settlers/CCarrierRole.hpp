@@ -7,6 +7,7 @@
 #ifndef S4R_CCARRIERROLE_HPP
 #define S4R_CCARRIERROLE_HPP
 
+#include "game/RingStepTable.hpp"
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
@@ -23,7 +24,7 @@ class CCarrierRole : public ISettlerRole {
 public:
     static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x006294BCu); } /* the value ReturnGlobal returns (guess: a role id) */
     /* 0x66E5FA: the number of the search offsets minus one (read by the carrier search and by CSettlers) */
-    static uint16_t &SearchCount() { return GAME_VAR(uint16_t, 0x0066E5FAu); }
+    static uint16_t &SearchCount() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x42u)); }
     /* 0x4450E0 (thiscall, no arguments; ret 0; returns this): the base constructor, the vtable 0x5C6904 at +0, the
        fields cleared, and the random word +0x36 (see CCarrierRole.cpp) */
     CCarrierRole *Construct();

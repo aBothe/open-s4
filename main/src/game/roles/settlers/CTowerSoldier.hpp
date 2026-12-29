@@ -4,6 +4,7 @@
 #ifndef S4R_CTOWERSOLDIER_HPP
 #define S4R_CTOWERSOLDIER_HPP
 
+#include "game/RingStepTable.hpp"
 #include "msvc6.h"
 #include "game/roles/SettlerRoleId.hpp"
 #include "msvc6_stream.h"
@@ -19,8 +20,8 @@ namespace settlers {
 
 class CTowerSoldier : public ISettlerRole {
 public:
-    static uint32_t &RivalFirstWord() { return GAME_VAR(uint32_t, 0x0066E5C0u); } /* the first word of the rival range in FindRivalTarget (guess) */
-    static uint16_t &RivalLastWord() { return GAME_VAR(uint16_t, 0x0066E60Eu); } /* the last word of the rival range in FindRivalTarget (guess) */
+    static uint32_t &RivalFirstWord() { return GAME_VAR(uint32_t, ::game::RingStepTable::Bytes(0x08u)); } /* the first word of the rival range in FindRivalTarget (guess) */
+    static uint16_t &RivalLastWord() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x56u)); } /* the last word of the rival range in FindRivalTarget (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062C0C0u); }
     /* 0x45E8B0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. ISettlerRole::Load
        (0x458710) first, then the vtable 0x5C9A1C at +0x00; the version (unsigned) must be 1, else the settler exception

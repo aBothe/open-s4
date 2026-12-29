@@ -9,6 +9,7 @@
 #ifndef S4R_CSOLDIERROLE_HPP
 #define S4R_CSOLDIERROLE_HPP
 
+#include "game/RingStepTable.hpp"
 #include "config/ConfigVariables.hpp"
 #include "msvc6.h"
 #include "game/roles/SettlerRoleId.hpp"
@@ -30,8 +31,8 @@ namespace settlers {
 
 class CSoldierRole : public ISelectableSettlerRole {
 public:
-    static uint16_t &GarrisonCount() { return GAME_VAR(uint16_t, 0x0066E5D2u); } /* the count of the object loop in ConvertEventIntoGoal (guess) */
-    static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, 0x0066E5CEu); } /* the limit (fourth field) of the NeighbourWalk in Slot7 (guess) */
+    static uint16_t &GarrisonCount() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x1Au)); } /* the count of the object loop in ConvertEventIntoGoal (guess) */
+    static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x16u)); } /* the limit (fourth field) of the NeighbourWalk in Slot7 (guess) */
     static uint32_t &TickDelay() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MedicTicksToRegeneration)); } /* the tick period of the attack-charge recharge in Slot7 (guess) */
     static uint32_t &AttackChargesLimit() { return reinterpret_cast<uint32_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MedicNumberOfHealings)); } /* the bound of attackCharges in Slot7, read as a dword (guess) */
     static uint8_t &InitialAttackCharges() { return reinterpret_cast<uint8_t &>(::config::ConfigVariables::Value(::config::ConfigVariable::Logic_MedicNumberOfHealings)); } /* the byte that starts attackCharges (guess) */

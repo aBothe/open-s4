@@ -4,6 +4,7 @@
  *        0x4F1730)
  */
 
+#include "game/RingStepTable.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -195,7 +196,7 @@ void CC_THISCALL S4R_CMapGeneratorHost_MarkCellsByKindTable(CMapGeneratorHost *s
    is the end of the part of the list for the table value v (the end index, not a count of its own). */
 static uint32_t OffsetListEnd(uint32_t v)
 {
-    return GAME_VAR(uint16_t, 0x0066E5BCu + 4u * v);
+    return GAME_VAR(uint16_t, ::game::RingStepTable::Bytes(0x04u) + 4u * v);
 }
 
 static int32_t OffsetDx(uint32_t k)

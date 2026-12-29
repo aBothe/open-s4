@@ -3,6 +3,7 @@
  * @brief CHJBRole (slot 39, 0x44E4A0)
  */
 
+#include "game/RingStepTable.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -259,7 +260,7 @@ int32_t CHJBRole::FindKeyCell(int32_t x, int32_t y, uint32_t key)
         return -1;
 
     const int32_t width = game::map::Landscape::Get().Size();
-    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(uintptr_t(0x0066E5FAu)));
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(uintptr_t(::game::RingStepTable::Bytes(0x42u))));
     const int8_t *ring = game::CellOffsetTable::Steps();
     int32_t bestX = -1;
     int32_t bestY = -1;

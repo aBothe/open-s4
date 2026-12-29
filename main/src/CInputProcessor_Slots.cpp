@@ -7,6 +7,7 @@
  *   SetOrderArgument (0x4ACB10, slot 168): this+0x14 = the dword at the argument's +8, returns true.
  *   All are thiscall with one stack argument (ret 4).
  */
+#include "game/RingStepTable.hpp"
 #include "game/buildings/BuildingInfoMemory.hpp"
 #include "game/CNetInputProcessor.hpp"
 #include "game/cheats/PlayerManacoptersFlag.hpp"
@@ -121,9 +122,9 @@ static inline uint32_t &GoodDistributionKey() { return *reinterpret_cast<uint32_
 /* the count of working area offsets: the dword at +0x1EC of a 848-byte building type record (0x68CFB0), see MarkWorkingAreaCells */
 static inline const int32_t &WorkingAreaOffsetCount(uint32_t row) { return *reinterpret_cast<const int32_t *>((::game::buildings::BuildingInfoAddress() + 0x1ECu) + 848u * row); }
 /* the first word of the start/end pair of ring hi (the end word is CellOffsetTable::LastStepOfRing); the name is a guess */
-static inline const uint16_t &RingFirstWord(uint32_t index) { return *reinterpret_cast<const uint16_t *>(0x0066E5BCu + 4u * index); }
+static inline const uint16_t &RingFirstWord(uint32_t index) { return *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x04u) + 4u * index); }
 /* a second step count, read as the last index of a ring loop (like CellOffsetTable::StepCount); the owner is not known */
-static inline const uint16_t &SecondStepCount() { return *reinterpret_cast<const uint16_t *>(0x0066E5D2u); }
+static inline const uint16_t &SecondStepCount() { return *reinterpret_cast<const uint16_t *>(::game::RingStepTable::Bytes(0x1Au)); }
 /* the first control byte of the spiral table at 0x66E6EE, the start value of the ring walk of FindWorkingAreaCell */
 static inline const uint8_t &FirstSpiralControlByte() { return *reinterpret_cast<const uint8_t *>(0x0066E6EEu); }
 /* a byte that guards the one-time init of the icon node pool (bit 0 set by its first use in MarkWorkingAreaCells) */
@@ -5379,7 +5380,7 @@ uint32_t CC_CDECL S4R_CursorIndex4A1D00(void)
         S4R_NO_TAIL_JUMP();
         return 0;
     }
-    const uint32_t count = *reinterpret_cast<const uint16_t *>(uintptr_t(0x0066E5FAu));
+    const uint32_t count = *reinterpret_cast<const uint16_t *>(uintptr_t(::game::RingStepTable::Bytes(0x42u)));
     const uint8_t *const cells = reinterpret_cast<const uint8_t *>(game::map::Landscape::Get().TerritoryIndex());
     const uint8_t *const objects = reinterpret_cast<const uint8_t *>(game::map::Landscape::Get().TileIds());
     for (uint32_t i = 0; i <= count; ++i) {

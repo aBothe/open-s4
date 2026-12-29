@@ -6,6 +6,7 @@
    0x438BF0 (slot 3, Step).
    Not rebuilt yet (original code): the stream constructor (0x438920).
    Also rebuilt: slot 19 (0x438B00). */
+#include "game/RingStepTable.hpp"
 #include "game/info/CResourceCollectorInfo.hpp"
 #include "game/roles/buildings/BuildingFootprintTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
@@ -110,7 +111,7 @@ namespace {
 /* the word table at 0x66E5BE (four bytes per entry, indexed by the count at the type entry's +0x1EC): the wrap limit of the cursor */
 inline const uint16_t &SearchLimitWord(uint32_t index)
 {
-    return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0066E5BEu + 4u * index));
+    return *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(::game::RingStepTable::Bytes(0x06u) + 4u * index));
 }
 
 }

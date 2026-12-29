@@ -2,6 +2,7 @@
  * game/objects/CHive.cpp - the class word (0x410C50), the scalar deleting destructor (0x410C60) and the destructor helper (0x410CE0)
  * of CHive (CHive.hpp).
  */
+#include "game/RingStepTable.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/objects/CHive.hpp"
@@ -78,7 +79,7 @@ game::simulation::DrawRecord *game::simulation::CHive::StepAndDraw()
 namespace {
 
 /* the start index of the ring scan: the word at 0x66E5C4 (read as a dword, masked to 16 bits by the caller) */
-uint32_t RingStartIndexDword() { return GAME_VAR(uint32_t, 0x0066E5C4u); }
+uint32_t RingStartIndexDword() { return GAME_VAR(uint32_t, ::game::RingStepTable::Bytes(0x0Cu)); }
 
 } /* namespace */
 
