@@ -8,6 +8,7 @@
 #ifndef S4R_CMILITARYBUILDINGROLE_HPP
 #define S4R_CMILITARYBUILDINGROLE_HPP
 
+#include "game/buildings/CBuildingLists.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -36,7 +37,7 @@ public:
     static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x0079425Fu); } /* +0xF: MilitaryTableValue(player, type, 0) */
     static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794260u); } /* +0x10: MilitaryTableValue(player, type, 1) */
     static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, 0x0066E5CAu); } /* the limit (fourth field) of the NeighbourWalk in SeekGarrisonTarget (guess) */
-    static uint8_t &DebugTraceFlag() { return GAME_VAR(uint8_t, 0x006E7E4Cu); } /* non-zero: ApproachSettler only marks the owned area. Written during play through another address, so it is no standalone flag (name is a guess) */
+    static uint8_t &DebugTraceFlag() { return game::buildings::CBuildingLists::Instance().chunkRecordsLoading; } /* 0x6E7E4C: non-zero: ApproachSettler only marks the owned area */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x006291E4u); } /* the role's type id (slot 0) */
     /* one entry of the table of the garrison images (0x628E60): 5 entries for each race and building type */
     struct GarrisonImage {

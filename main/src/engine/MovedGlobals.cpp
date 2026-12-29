@@ -28,6 +28,7 @@ static const struct {
 } kMovedRanges[] = {
     {0x00738A4Cu, 0x40000u, "CObjectList"},
     {0x00795938u, 0x9A70u, "CStatistic"},
+    {0x006E4F80u, 0x472F4u, "CBuildingLists"},
 };
 static constexpr unsigned kRangeCount = sizeof(kMovedRanges) / sizeof(kMovedRanges[0]);
 static constexpr uint8_t  kFill       = 0xCD;

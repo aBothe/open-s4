@@ -25,7 +25,10 @@ class CMapFile;
 
 namespace game::buildings {
 struct CBuildingLists {
-    static CBuildingLists &Instance() { return GAME_VAR(CBuildingLists, 0x006E4F80u); } /* the object at 0x6E4F80 */
+    static CBuildingLists &Instance() { return s_instance; }
+    static CBuildingLists s_instance; /* 0x6E4F80 in the exe; a variable of the rebuild now (engine/MovedGlobals.cpp) */
+    /* the byte at an offset from the object, for code that indexes past a member as the original does */
+    static uint8_t *ByteAt(uint32_t offset) { return reinterpret_cast<uint8_t *>(&s_instance) + offset; }
 
     static constexpr int kPlayers = 9;            /* player 0 is none */
     static constexpr int kBuildingTypes = 83;

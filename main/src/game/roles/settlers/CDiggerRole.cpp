@@ -1,6 +1,7 @@
 /* CDiggerRole.cpp - CDiggerRole (CDiggerRole.hpp): 0x4475C0, 0x4475F0, 0x447600, 0x4475E0, 0x447740, 0x447750, 0x447770,
    0x4477A0, 0x4477F0, 0x447A10, 0x447980, 0x447A60, 0x4476D0 (the dump), 0x447D70 (LevelSiteCell, the cell check). Not rebuilt:
    the stream constructor (0x447630) and the base functions. The walk step 0x447AB0 is WalkStep. */
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -192,7 +193,7 @@ bool CDiggerRole::LevelSiteCell(game::simulation::ObjectBase *settler)
         offset += static_cast<uint32_t>(x - targetCellX) << 5;
         offset -= static_cast<uint32_t>(targetCellY);
         offset += static_cast<uint32_t>(y);
-        *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x006E803Du + offset)) = 0;
+        *game::buildings::CBuildingLists::ByteAt(0x30BD + offset) = 0;
         *flag = static_cast<uint8_t>(*flag & 0xEF);
         *flag = static_cast<uint8_t>(*flag & 0xDF);
     }
@@ -235,7 +236,7 @@ void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
     const int32_t width = game::map::Landscape::Get().Size();
     uint8_t *const cells = game::map::Landscape::Get().Bytes();
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
-    uint8_t *const grid = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x006E7E4Eu));
+    uint8_t *const grid = game::buildings::CBuildingLists::ByteAt(0x2ECE);
 
     uint32_t counter = 0;
     for (;;) {

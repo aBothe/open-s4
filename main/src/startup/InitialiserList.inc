@@ -1101,7 +1101,7 @@ static void RunStaticInitialisers()
     msvc6::AtExit(S4R_BuildingFootprint_DestroyTableAtExit);
     startup::ConstructImported<0x006E4F79u, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x006E4F78u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ
-    startup::CallThis(S4R_CBuildingLists_Construct, 0x006E4F80u);
+    startup::CallThis(S4R_CBuildingLists_Construct, reinterpret_cast<uintptr_t>(&game::buildings::CBuildingLists::s_instance));
     msvc6::AtExit(Destroy_00423E20);
     startup::ConstructImported<0x0072C27Au, 0x005C13B4u, 0x005C1524u>(); // ??0Init@ios_base@std@@QAE@XZ
     startup::ConstructImported<0x0072C279u, 0x005C1528u, 0x005C152Cu>(); // ??0_Winit@std@@QAE@XZ

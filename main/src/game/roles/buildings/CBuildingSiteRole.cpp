@@ -510,7 +510,7 @@ bool CBuildingSiteRole::CrushBuilding()
         const int32_t slot = gridSlot + static_cast<int32_t>(obj->Player()) * 30;
         for (int32_t yi = 0; yi < 31; yi++) {
             for (int32_t xi = 0; xi < 31; xi++) {
-                if (reinterpret_cast<uint8_t *>(0x006E7E4Eu)[slot * 1025 + 32 * xi + yi] == 0)
+                if (game::buildings::CBuildingLists::ByteAt(0x2ECE)[slot * 1025 + 32 * xi + yi] == 0)
                     continue;
                 const int32_t cellX = x + xi - 15;
                 const int32_t cellY = y + yi - 15;
@@ -518,7 +518,7 @@ bool CBuildingSiteRole::CrushBuilding()
                 *cellFlags &= 0xEF;
             }
         }
-        reinterpret_cast<uint8_t *>(0x006E7E4Du)[slot * 1025] = 0;
+        game::buildings::CBuildingLists::ByteAt(0x2ECD)[slot * 1025] = 0;
         gridSlot = -1;
     }
 
@@ -1240,7 +1240,7 @@ void CBuildingSiteRole::ClearGridSlot(int32_t player)
     siteMode = 4;
     if (gridSlot != -1) {
         const int32_t slot = gridSlot + player * 30;
-        reinterpret_cast<uint8_t *>(0x006E7E4Du)[slot * 1025] = 0;
+        game::buildings::CBuildingLists::ByteAt(0x2ECD)[slot * 1025] = 0;
         gridSlot = -1;
     }
     const int32_t n = static_cast<int32_t>(OwnerCellRecordWord());

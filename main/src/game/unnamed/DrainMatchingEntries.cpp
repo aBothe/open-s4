@@ -2,6 +2,7 @@
  * @file DrainMatchingEntries.cpp
  * @brief game::unnamed::DrainMatchingEntries (DrainMatchingEntries.hpp): table-driven loop of helper calls on one object.
  */
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/unnamed/DrainMatchingEntries.hpp"
@@ -15,7 +16,7 @@ using EntryAction = void(CC_THISCALL *)(void *target, uint32_t key);
 const uintptr_t kFirstIndexMethodAddress = 0x00426020u;
 const uintptr_t kEntryProbeAddress = 0x004202D0u;
 const uintptr_t kEntryActionAddress = 0x0043AED0u;
-const uintptr_t kGlobalCallerObjectAddress = 0x006E4F80u;
+
 constexpr uintptr_t kKindOffset = 0x0A;
 constexpr uint8_t kRequiredKind = 8;
 constexpr uintptr_t kTargetOffset = 0x58;
@@ -29,7 +30,7 @@ namespace game::unnamed {
 uint32_t DrainMatchingEntries(void *self)
 {
     const uint32_t byteValue = *(static_cast<uint8_t *>(self) + kByteOffset);
-    const uint32_t index = reinterpret_cast<FirstIndexMethod>(kFirstIndexMethodAddress)(reinterpret_cast<void *>(kGlobalCallerObjectAddress), byteValue, 0x22u);
+    const uint32_t index = reinterpret_cast<FirstIndexMethod>(kFirstIndexMethodAddress)(&game::buildings::CBuildingLists::Instance(), byteValue, 0x22u);
     if (index == 0) {
         return 0;
     }

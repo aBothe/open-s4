@@ -6,6 +6,7 @@
  *        others) stay hooks of their own; the callees are called by their original address, which reaches the hook.
  *        Field offsets are on the object (this) as bytes; the entry table at 0x738A4C holds entry pointers indexed by id.
  */
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
 #include "game/ai/CursorEntryTails_Sweep10.hpp"
@@ -189,7 +190,7 @@ int32_t CC_THISCALL S4R_StoreSecondAndZeroFirst_50C160(void *self, int32_t first
 int32_t CC_THISCALL S4R_FirstObjectThenSeekFound_50C180(void *self)
 {
     const int32_t object = reinterpret_cast<int32_t(CC_THISCALL *)(void *, int32_t, int32_t)>(0x00426020u)(
-        reinterpret_cast<void *>(0x006E4F80u), Field(self, 0x08), Field(self, 0x00));
+        static_cast<void *>(&game::buildings::CBuildingLists::Instance()), Field(self, 0x08), Field(self, 0x00));
     Field(self, 0x04) = object;
     const int32_t result = CallThiscallEntry(0x0050C1D0u, self);
     S4R_NO_TAIL_JUMP();

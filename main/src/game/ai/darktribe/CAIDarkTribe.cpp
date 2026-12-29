@@ -1176,8 +1176,8 @@ uint64_t CAIDarkTribe::Slot6(int32_t x, int32_t y, uint32_t flagArg)
 void CAIDarkTribe::RequestManakopterHall()
 {
     /* the unnamed per-player tables: a limit (0x72C22C) and the timer origin (0x72C250), dwords by player */
-    static const int32_t *const kHallLimit = reinterpret_cast<const int32_t *>(0x0072C22Cu);
-    static const uint32_t *const kHallOrigin = reinterpret_cast<const uint32_t *>(0x0072C250u);
+    const int32_t *const kHallLimit = game::buildings::CBuildingLists::Instance().manakopterHallCount;
+    const uint32_t *const kHallOrigin = reinterpret_cast<const uint32_t *>(game::buildings::CBuildingLists::Instance().manakopterHallTime);
     /* the player records: a pointer table indexed by 95 * player (AIPlayerRecordSlot, 0x805F50) */
     static const uint8_t *const *const kPlayerRecords = reinterpret_cast<const uint8_t *const *>(0x00805F50u);
 

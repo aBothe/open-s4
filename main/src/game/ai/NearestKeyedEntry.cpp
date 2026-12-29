@@ -3,6 +3,7 @@
  * @brief game::ai::FindNearestKeyedEntry (0x508BB0, cdecl; see NearestKeyedEntry.hpp). The name is a guess.
  */
 
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "game/ai/NearestKeyedEntry.hpp"
@@ -16,7 +17,6 @@ namespace game::ai {
 namespace {
 /* the list head lookup (thiscall on this object; two stack arguments; ret 8) */
 const uint32_t kListHeadLookupAddr = 0x00426020u;
-const uint32_t kListHeadOwnerAddr = 0x006E4F80u;
 /* the object table (one pointer per id) */
 /* the 20-byte records at 0x9040FC (table A, the tile id grid of pass 0, is CTiling::TileIdGrid(0)) */
 const uint32_t kRecordBase = 0x009040FCu;
@@ -30,7 +30,7 @@ using ListHeadLookupFn = uint32_t(CC_THISCALL *)(void *self, uint32_t listArgume
 uint8_t FindNearestKeyedEntry(uint32_t listArgument, uint32_t listSecondArgument, uint32_t x, uint32_t y, uint32_t key, uint32_t *out)
 {
     const uint32_t head = reinterpret_cast<ListHeadLookupFn>(static_cast<uintptr_t>(kListHeadLookupAddr))(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(kListHeadOwnerAddr)), listArgument, listSecondArgument);
+        &game::buildings::CBuildingLists::Instance(), listArgument, listSecondArgument);
 
     uint32_t id = head;
     int32_t best = kDistanceBound;

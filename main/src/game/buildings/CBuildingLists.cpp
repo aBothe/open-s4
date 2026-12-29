@@ -109,6 +109,8 @@ CBuildingLists *CBuildingLists::Construct()
     return this;
 }
 
+game::buildings::CBuildingLists game::buildings::CBuildingLists::s_instance;
+
 namespace {
 
 /* CObjectList: the object of each id (id 0 is none) */
